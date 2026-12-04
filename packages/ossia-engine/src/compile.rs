@@ -25,7 +25,7 @@ impl Engine {
         context: &RunContext,
     ) -> Result<RenderManifest, AppError> {
         context.check()?;
-        source::validate(snapshot.source(), &self.root, &self.version)?;
+        source::validate(snapshot.source(), &self.root.join(RENDER_DATA))?;
         let formats: BTreeSet<_> = options.formats.iter().copied().collect();
         if formats.is_empty() {
             return Err(AppError::new(

@@ -124,9 +124,8 @@ fn fixture() -> Fixture {
         fs::create_dir_all(&path).unwrap();
         fs::write(path.join("stub"), b"stub").unwrap();
     }
-    fs::create_dir_all(root.join("share/lilypond/2.26.0/ly")).unwrap();
     fs::write(
-        root.join("share/lilypond/2.26.0/ly/english.ly"),
+        root.join("lilytub/share/lilytub/ly/english.ly"),
         "% standard",
     )
     .unwrap();

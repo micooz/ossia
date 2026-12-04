@@ -239,7 +239,7 @@ function notices(manifest) {
     '',
     `Ossia ${manifest.appVersion} (${manifest.target})`,
     '',
-    'The LilyPond engine and its complete license tree are included under `licenses/engine/`.',
+    'The LilyTub engraver, the LilyPond converters and their complete license trees are included under `licenses/engine/`.',
     'Offline LilyPond manuals and their original notices are included under `docs/` and `licenses/documentation/`.',
     'Ossia itself is GPL-3.0-or-later; the full license text is `licenses/Ossia-GPL-3.0-or-later.txt`.',
     'Audio sample sources, licenses, and processing are recorded in `ui/audio/manifest.json`; Salamander Grand Piano V2 by Alexander Holm is licensed under CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/).',

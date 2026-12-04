@@ -2,6 +2,8 @@
 
 `ENGINE.lock` is a versioned JSON lock shared by the Rust engine and the Node development installer. Runtime code does not download, unpack or repair resources. LilyPond and its converters are fixed at 2.26.0.
 
+Scores are engraved by [LilyTub](https://github.com/ad-si/LilyTub), a Rust port of LilyPond 2.26.0 that produces the same SVG and MIDI output and writes PDF without Ghostscript. The LilyPond tree is kept for its converters (`musicxml2ly`, `midi2ly`, `convert-ly`). LilyTub is a Cargo dependency of the workspace crate `packages/ossia-lilytub`, locked in `Cargo.lock`; `ENGINE.lock` only names the binary as each target's `lilypond` tool. The installer builds that crate with `cargo build --release --locked` (Rust 1.92 or later) for the target and copies the binary to `lilytub/bin/lilytub`. The binary carries LilyTub's data tree; the installer runs it with `--ossia-write-data` to write the tree to `lilytub/share/lilytub`. For a foreign target, it builds the crate for the host as well and writes the data with that binary, since the data does not depend on the target. The engine runs LilyTub as a separate process and always sets `LILYTUB_DATADIR` to that data tree, so a value in the user's environment cannot select another one and LilyTub never extracts its embedded copy to the user's cache directory. LilyTub's license and the license texts of the crates linked into it go to `licenses/lilytub/`.
+
 ## Release targets
 
 | Target | Preparation | Validation |

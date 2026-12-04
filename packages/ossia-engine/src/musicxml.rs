@@ -23,7 +23,7 @@ impl Engine {
     ) -> Result<Vec<u8>> {
         context.check()?;
         let original = snapshot.source();
-        source::validate(original, &self.root, &self.version)?;
+        source::validate(original, &self.root.join(RENDER_DATA))?;
         let derived = source::unchanged(original);
         let scratch = Scratch::new(&self.scratch_root)?;
         fs::write(scratch.path().join("score.ly"), &derived.text).map_err(io_error)?;

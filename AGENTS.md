@@ -10,8 +10,14 @@ subcommand is given.
   protocol/schema versions.
 - `packages/ossia-score`: pure in-memory analysis. It must not use files, a
   database, the network or LilyPond processes, and must not depend on Tauri.
-- `packages/ossia-engine`: bundled LilyPond toolchain, conversion/compilation,
-  process supervision and render artifacts.
+- `packages/ossia-engine`: bundled LilyTub engraver and LilyPond converters,
+  conversion/compilation, process supervision and render artifacts. It runs
+  every tool as a separate process with `LILYTUB_DATADIR` set to the engine's
+  `lilytub/share/lilytub`.
+- `packages/ossia-lilytub`: the `lilytub` binary, built from the `lilytub`
+  crate locked in `Cargo.lock`. `pnpm engine:install` builds it for the target,
+  copies it to the engine tree and runs it with `--ossia-write-data` to write
+  its data tree there.
 - `packages/ossia-library`: SQLite, content-addressed snapshots, the public
   `score.ly`, edit ownership, versions and recovery.
 - `packages/ossia-backend`: single-instance local backend, IPC, HTTP, jobs,

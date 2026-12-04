@@ -1,0 +1,18 @@
+[package]
+name = "ossia-lilytub"
+description = "LilyTub engraver binary installed into Ossia's engine tree"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+# The lilytub crate requires Rust 1.92.
+rust-version = "1.92"
+publish = false
+
+# Named like LilyTub's own binary, so the engine tree has `lilytub/bin/lilytub`.
+[[bin]]
+name = "lilytub"
+path = "src/main.rs"
+
+[dependencies]
+# Default features: `embedded-data` provides `lilytub::boot::write_data`.
+lilytub = "=0.1.11"

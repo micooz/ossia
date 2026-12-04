@@ -1,16 +1,20 @@
 {
   "schemaVersion": 1,
   "version": "2.26.0",
-  "recipeRevision": "ossia-p02-1",
+  "recipeRevision": "ossia-p03-2",
   "targets": {
     "darwin-arm64": {
       "requiredDirectories": [
         "share/lilypond/2.26.0/ly",
         "share/lilypond/2.26.0/scm",
         "share/lilypond/2.26.0/fonts",
-        "licenses"
+        "licenses",
+        "lilytub/share/lilytub/ly",
+        "lilytub/share/lilytub/scm",
+        "lilytub/share/lilytub/fonts",
+        "licenses/lilytub"
       ],
-      "engineBuildId": "lilypond-2.26.0-darwin-arm64-ossia-p02-1-18ffc454fef3",
+      "engineBuildId": "lilytub-0.1.11-lilypond-2.26.0-darwin-arm64-ossia-p03-2-18ffc454fef3",
       "status": "upstream-archive",
       "archive": {
         "file": "lilypond-2.26.0-darwin-arm64.tar.gz",
@@ -21,7 +25,7 @@
       },
       "tools": {
         "lilypond": {
-          "program": "bin/lilypond",
+          "program": "lilytub/bin/lilytub",
           "args": []
         },
         "musicxml2ly": {
@@ -61,9 +65,13 @@
         "share/lilypond/2.26.0/ly",
         "share/lilypond/2.26.0/scm",
         "share/lilypond/2.26.0/fonts",
-        "licenses"
+        "licenses",
+        "lilytub/share/lilytub/ly",
+        "lilytub/share/lilytub/scm",
+        "lilytub/share/lilytub/fonts",
+        "licenses/lilytub"
       ],
-      "engineBuildId": "lilypond-2.26.0-darwin-x86_64-ossia-p02-1-6dcbca34b13a",
+      "engineBuildId": "lilytub-0.1.11-lilypond-2.26.0-darwin-x86_64-ossia-p03-2-6dcbca34b13a",
       "status": "upstream-archive",
       "archive": {
         "file": "lilypond-2.26.0-darwin-x86_64.tar.gz",
@@ -74,7 +82,7 @@
       },
       "tools": {
         "lilypond": {
-          "program": "bin/lilypond",
+          "program": "lilytub/bin/lilytub",
           "args": []
         },
         "musicxml2ly": {
@@ -114,9 +122,13 @@
         "share/lilypond/2.26.0/ly",
         "share/lilypond/2.26.0/scm",
         "share/lilypond/2.26.0/fonts",
-        "licenses"
+        "licenses",
+        "lilytub/share/lilytub/ly",
+        "lilytub/share/lilytub/scm",
+        "lilytub/share/lilytub/fonts",
+        "licenses/lilytub"
       ],
-      "engineBuildId": "lilypond-2.26.0-linux-x86_64-ossia-p02-1-cd8a097a9f52",
+      "engineBuildId": "lilytub-0.1.11-lilypond-2.26.0-linux-x86_64-ossia-p03-2-cd8a097a9f52",
       "status": "upstream-archive",
       "archive": {
         "file": "lilypond-2.26.0-linux-x86_64.tar.gz",
@@ -127,7 +139,7 @@
       },
       "tools": {
         "lilypond": {
-          "program": "bin/lilypond",
+          "program": "lilytub/bin/lilytub",
           "args": []
         },
         "musicxml2ly": {
@@ -167,9 +179,13 @@
         "share/lilypond/2.26.0/ly",
         "share/lilypond/2.26.0/scm",
         "share/lilypond/2.26.0/fonts",
-        "licenses"
+        "licenses",
+        "lilytub/share/lilytub/ly",
+        "lilytub/share/lilytub/scm",
+        "lilytub/share/lilytub/fonts",
+        "licenses/lilytub"
       ],
-      "engineBuildId": "lilypond-2.26.0-mingw-x86_64-ossia-p02-1-14ddddc233b4",
+      "engineBuildId": "lilytub-0.1.11-lilypond-2.26.0-mingw-x86_64-ossia-p03-2-14ddddc233b4",
       "status": "upstream-archive",
       "archive": {
         "file": "lilypond-2.26.0-mingw-x86_64.zip",
@@ -180,7 +196,7 @@
       },
       "tools": {
         "lilypond": {
-          "program": "bin/lilypond.exe",
+          "program": "lilytub/bin/lilytub.exe",
           "args": []
         },
         "musicxml2ly": {

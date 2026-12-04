@@ -38,10 +38,9 @@ impl Engine {
         options.image_href_resolver.resolve_string = Box::new(|_, _| None);
         options.image_href_resolver.resolve_data = Box::new(|_, _, _| None);
         options.fontdb_mut().load_system_fonts();
-        options.fontdb_mut().load_fonts_dir(
-            self.root
-                .join(format!("share/lilypond/{}/fonts", self.version)),
-        );
+        options
+            .fontdb_mut()
+            .load_fonts_dir(self.root.join(crate::resources::RENDER_DATA).join("fonts"));
         let svg = std::str::from_utf8(svg)
             .map_err(|_| AppError::new(ErrorCode::InvalidEncoding, "preview SVG is not UTF-8"))?;
         let normalized = crate::source::normalize_svg_colors(svg)?;

@@ -18,7 +18,7 @@ pub use ossia_types::*;
 pub use pdf::{overlay_pdf_drawing, protect_pdf, select_pdf_pages};
 use process::{executable_path, run, tool_path, Scratch};
 pub use process::{Cancellation, RunContext};
-use resources::{resource_files, Inventory, Target};
+use resources::{resource_files, Inventory, Target, RENDER_DATA};
 use serde::Serialize;
 use std::{
     collections::BTreeSet,
@@ -233,6 +233,7 @@ impl Engine {
             &tool_path(&self.root, &tool.program)?,
             &prefix,
             args,
+            &self.root.join(RENDER_DATA),
             scratch,
             self.log_root.as_deref(),
             context,
@@ -412,7 +413,7 @@ impl Engine {
             }
         }
         if !text.is_empty() {
-            source::validate(&text, &self.root, &self.version)?;
+            source::validate(&text, &self.root.join(RENDER_DATA))?;
         } else {
             blocking.push("empty input or converted source".into());
         }

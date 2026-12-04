@@ -22,7 +22,8 @@ pub(crate) use version::check_migration_input;
 pub(crate) use version::check_version;
 
 /// Static single-file validation is a dependency boundary, not a Scheme sandbox.
-pub(crate) fn validate(source: &str, engine_root: &Path, version: &str) -> Result<(), AppError> {
+/// `data` is the renderer's data tree; includes must name a file in its `ly/`.
+pub(crate) fn validate(source: &str, data: &Path) -> Result<(), AppError> {
     let tokens = match scan(source) {
         Ok(tokens) => tokens,
         Err(error @ scanner::ScanError::RestrictedCommand(_)) => return Err(error.into_app_error()),
@@ -53,7 +54,7 @@ pub(crate) fn validate(source: &str, engine_root: &Path, version: &str) -> Resul
             else {
                 return Err(AppError::unsupported("dynamic include is not supported"));
             };
-            let standard = engine_root.join("share/lilypond").join(version).join("ly");
+            let standard = data.join("ly");
             let file = crate::cache::confined(&standard, name)
                 .map_err(|_| AppError::unsupported("external include is not supported"))?;
             if !file.is_file() {

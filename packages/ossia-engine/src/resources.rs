@@ -48,6 +48,10 @@ pub(crate) struct ResourceFile {
     pub(crate) executable: bool,
 }
 
+/// LilyTub's data tree (`scm/`, `ly/`, `fonts/`, `ps/`) inside the engine root,
+/// next to the `lilytub/bin` executable that renders every score.
+pub(crate) const RENDER_DATA: &str = "lilytub/share/lilytub";
+
 pub(crate) fn load_lock() -> Result<Lock, AppError> {
     serde_json::from_str(include_str!("../../../vendor/ENGINE.lock"))
         .map_err(|_| failure("engine-lock", "invalid embedded engine lock"))
