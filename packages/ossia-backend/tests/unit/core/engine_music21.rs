@@ -21,7 +21,6 @@ fn audio_reuses_cached_midi_and_binds_confirmation_to_notation() {
         home.path(),
         &UiPreferences {
             muscriptor_enabled: true,
-            muscriptor_model: variant,
             muscriptor_models: Some(vec![variant]),
             ..UiPreferences::default()
         },

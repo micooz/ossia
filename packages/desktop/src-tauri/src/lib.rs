@@ -445,7 +445,6 @@ async fn management_preferences_change(
         ossia_omr_provider: previous.ossia_omr_provider,
         audiveris_enabled: previous.audiveris_enabled,
         muscriptor_enabled: previous.muscriptor_enabled,
-        muscriptor_model: previous.muscriptor_model,
         muscriptor_models: previous.muscriptor_models.clone(),
         mobimml_piano_enabled: previous.mobimml_piano_enabled,
         audiveris_languages: previous.audiveris_languages.clone(),

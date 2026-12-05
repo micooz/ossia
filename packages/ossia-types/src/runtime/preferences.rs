@@ -70,7 +70,7 @@ pub enum StartupAction {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema, TS, PartialEq, Eq)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[serde(rename_all = "camelCase")]
 pub struct UiPreferences {
     pub theme: UiTheme,
     pub language: Option<UiLanguage>,
@@ -94,7 +94,6 @@ pub struct UiPreferences {
     #[serde(default)]
     pub github_token: Option<String>,
     #[serde(default)]
-    #[serde(alias = "omrService")]
     pub ossia_omr_provider: OssiaOmrProvider,
     /// User intent to enable local Audiveris; this does not indicate service availability.
     #[serde(default)]
@@ -102,10 +101,7 @@ pub struct UiPreferences {
     /// Whether local MuScriptor audio transcription is enabled.
     #[serde(default)]
     pub muscriptor_enabled: bool,
-    /// Legacy single-model selection, used when the model list is absent.
-    #[serde(default)]
-    pub muscriptor_model: crate::MuscriptorVariant,
-    /// Enabled models; None preserves the selection stored by older versions.
+    /// Enabled models.
     #[serde(default)]
     pub muscriptor_models: Option<Vec<crate::MuscriptorVariant>>,
     /// Whether local piano transcription is enabled.
@@ -115,21 +111,17 @@ pub struct UiPreferences {
     pub audiveris_languages: Vec<AudiverisLanguage>,
     /// None denotes preferences saved before the explicit OMR switch existed.
     #[serde(default)]
-    #[serde(alias = "omrEnabled")]
     pub ossia_omr_enabled: Option<bool>,
     /// Custom OMR server address; unused by the built-in Ossia OMR service.
     #[serde(default)]
-    #[serde(alias = "omrUrl")]
     pub ossia_omr_url: Option<String>,
     /// Persisted only; management UI receives a masked snapshot.
     #[ts(skip)]
     #[serde(default)]
-    #[serde(alias = "omrToken")]
     pub ossia_omr_token: Option<String>,
     /// Persisted only; management UI receives a masked snapshot.
     #[ts(skip)]
     #[serde(default)]
-    #[serde(alias = "omrCustomToken")]
     pub ossia_omr_custom_token: Option<String>,
 }
 
@@ -162,7 +154,6 @@ impl Default for UiPreferences {
             ossia_omr_provider: OssiaOmrProvider::Custom,
             audiveris_enabled: false,
             muscriptor_enabled: false,
-            muscriptor_model: crate::MuscriptorVariant::default(),
             muscriptor_models: Some(Vec::new()),
             mobimml_piano_enabled: false,
             audiveris_languages: Vec::new(),
@@ -177,9 +168,7 @@ impl Default for UiPreferences {
 impl UiPreferences {
     /// Resolve enabled models from the saved selection.
     pub fn muscriptor_models(&self) -> Vec<crate::MuscriptorVariant> {
-        self.muscriptor_models
-            .clone()
-            .unwrap_or_else(|| vec![self.muscriptor_model])
+        self.muscriptor_models.clone().unwrap_or_default()
     }
 
     /// Resolve OMR state for both current and legacy preferences.

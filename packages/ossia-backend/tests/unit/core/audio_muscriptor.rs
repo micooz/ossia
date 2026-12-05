@@ -107,7 +107,7 @@ fn confirmation_reuses_original_model_after_selection_changes() {
     let home = tempfile::tempdir().unwrap();
     let preferences = UiPreferences {
         muscriptor_enabled: true,
-        muscriptor_model: MuscriptorVariant::MediumFp16,
+        muscriptor_models: Some(vec![MuscriptorVariant::MediumFp16]),
         ..UiPreferences::default()
     };
     crate::preferences::save(home.path(), &preferences).unwrap();
@@ -173,7 +173,7 @@ fn rejects_model_change_after_job_submission() {
     let home = tempfile::tempdir().unwrap();
     let preferences = UiPreferences {
         muscriptor_enabled: true,
-        muscriptor_model: MuscriptorVariant::SmallFp32,
+        muscriptor_models: Some(vec![MuscriptorVariant::SmallFp32]),
         ..UiPreferences::default()
     };
     crate::preferences::save(home.path(), &preferences).unwrap();

@@ -65,7 +65,7 @@ impl Manager {
                 }
             })
             .collect();
-        let model = preferences.muscriptor_model;
+        let model = selected.first().copied().unwrap_or_default();
         let current = models.iter().find(|entry| entry.model == model).unwrap();
         Ok(MuscriptorInstallStatus {
             model,

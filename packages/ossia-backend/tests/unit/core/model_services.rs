@@ -179,8 +179,7 @@ fn selected_model_controls_audio_readiness() {
     let home = tempfile::tempdir().unwrap();
     let mut preferences = UiPreferences {
         muscriptor_enabled: true,
-        muscriptor_model: ossia_types::MuscriptorVariant::SmallFp32,
-        muscriptor_models: None,
+        muscriptor_models: Some(vec![ossia_types::MuscriptorVariant::SmallFp32]),
         ..UiPreferences::default()
     };
     crate::preferences::save(home.path(), &preferences).unwrap();
@@ -198,7 +197,7 @@ fn selected_model_controls_audio_readiness() {
         select_audio(home.path(), None, ossia_types::InputFormat::Wav).unwrap(),
         "muscriptor-small-fp32"
     );
-    preferences.muscriptor_model = ossia_types::MuscriptorVariant::MediumFp16;
+    preferences.muscriptor_models = Some(vec![ossia_types::MuscriptorVariant::MediumFp16]);
     crate::preferences::save(home.path(), &preferences).unwrap();
     assert_eq!(
         select_audio(home.path(), None, ossia_types::InputFormat::Wav)
@@ -213,8 +212,7 @@ fn legacy_model_preferences_and_multiple_model_services() {
     let home = tempfile::tempdir().unwrap();
     let mut preferences = UiPreferences {
         muscriptor_enabled: true,
-        muscriptor_model: ossia_types::MuscriptorVariant::SmallFp32,
-        muscriptor_models: None,
+        muscriptor_models: Some(vec![ossia_types::MuscriptorVariant::SmallFp32]),
         ..UiPreferences::default()
     };
     assert_eq!(

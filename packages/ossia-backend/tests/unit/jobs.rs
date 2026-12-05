@@ -110,7 +110,7 @@ fn confirmed_audio_can_be_queued_after_switching_to_an_uninstalled_model() {
     let home = tempfile::tempdir().unwrap();
     let preferences = UiPreferences {
         muscriptor_enabled: true,
-        muscriptor_model: ossia_types::MuscriptorVariant::MediumFp16,
+        muscriptor_models: Some(vec![ossia_types::MuscriptorVariant::MediumFp16]),
         ..UiPreferences::default()
     };
     crate::preferences::save(home.path(), &preferences).unwrap();
