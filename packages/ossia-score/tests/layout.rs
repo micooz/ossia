@@ -43,6 +43,20 @@ fn point(index: &ScoreIndex, layout: &ScoreLayout, page: u32, x: f64, y: f64) ->
 }
 
 #[test]
+fn invalid_rectangle_does_not_hide_other_page_geometry() {
+    let source = "Music = { c'1 | } \\score { \\new Staff \\Music }";
+    let index = build_index(source);
+    let svg = "<svg viewBox='0 0 100 100'><g transform='translate(2 3)'><rect x='0' y='5' width='1' height='-0.24'/><rect x='10' y='20' width='4' height='3'/></g></svg>";
+    let page = build_layout(&index, &[SvgPage { page: 1, svg }])
+        .unwrap()
+        .pages
+        .remove(0);
+    assert_eq!(page.view_box.unwrap().x1, 100.);
+    assert_eq!(page.elements.len(), 1);
+    assert_eq!(page.elements[0].bbox.x0, 12.);
+}
+
+#[test]
 fn parallel_staves_and_all_pages_have_one_global_measure_grid() {
     let (source, pages) = rendered("polyphonic-pages");
     let (index, layout) = layout(&source, &pages);

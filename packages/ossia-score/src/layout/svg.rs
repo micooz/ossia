@@ -164,18 +164,20 @@ pub(crate) fn read_svg(
                         let w = num("width", 0.)?;
                         let h = num("height", 0.)?;
                         if w < 0. || h < 0. {
-                            return Err(AppError::invalid("negative SVG dimensions"));
+                            // SVG renderers ignore rectangles with negative dimensions.
+                            None
+                        } else {
+                            let local = BBox {
+                                x0: x,
+                                y0: y,
+                                x1: x + w,
+                                y1: y + h,
+                            };
+                            if frame.link_rect {
+                                link_local = Some(local);
+                            }
+                            Some(frame.matrix.bbox(local)?)
                         }
-                        let local = BBox {
-                            x0: x,
-                            y0: y,
-                            x1: x + w,
-                            y1: y + h,
-                        };
-                        if frame.link_rect {
-                            link_local = Some(local);
-                        }
-                        Some(frame.matrix.bbox(local)?)
                     }
                     "polygon" | "polyline" => {
                         let points = numbers(
