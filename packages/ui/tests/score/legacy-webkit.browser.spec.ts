@@ -56,3 +56,36 @@ test('opens score dialogs without native dialog methods', async ({ context, page
   await expect(page.getByRole('heading', { name: '恢复至此版本？' })).toBeVisible();
   await page.locator('.confirm-dialog').getByRole('button', { name: '取消' }).click();
 });
+
+test('score menus keep keyboard highlighting without focus outlines', async ({ context, page }) => {
+  await mockScoreRuntime(context);
+  await page.goto(`/scores?documentId=${firstId}`);
+  const title = page.getByRole('button', { name: /选择乐谱/ });
+  await title.focus();
+  await expect(title).toHaveCSS('outline-style', 'none');
+  await expect(title).toHaveCSS('box-shadow', 'none');
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('menuitemradio', { name: '另一份乐谱' })).toBeVisible();
+  await page.keyboard.press('ArrowDown');
+  const item = page.locator('.score-title-menu [role="menuitemradio"][data-highlighted]');
+  await expect(item).toBeFocused();
+  await expect(item).toHaveAttribute('data-highlighted', '');
+  await expect(item).toHaveCSS('outline-style', 'none');
+  await expect(item).toHaveCSS('box-shadow', 'none');
+});
+
+test('selects and QR panels do not show focus outlines', async ({ context, page }) => {
+  await mockScoreRuntime(context, { webBaseUrl: 'http://192.168.1.2:3211' });
+  await page.goto(`/scores?documentId=${firstId}`);
+  await page.getByRole('button', { name: '乐谱设置' }).click();
+  const dialog = page.getByRole('dialog', { name: '乐谱设置' });
+  const language = dialog.getByLabel('界面语言');
+  await language.focus();
+  await expect(language).toHaveCSS('outline-style', 'none');
+  await expect(language).toHaveCSS('box-shadow', 'none');
+  await dialog.getByRole('button', { name: '关闭' }).click();
+  await page.locator('.topbar-qr').click();
+  const panel = page.locator('.score-qr-panel');
+  await expect(panel).toBeVisible();
+  await expect(panel).toHaveCSS('outline-style', 'none');
+});

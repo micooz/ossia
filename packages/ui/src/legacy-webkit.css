@@ -65,11 +65,6 @@ button {
     }
   }
 
-  :focus-visible {
-    outline: none;
-    box-shadow: 0 0 0 2px var(--accent-border, var(--accent));
-  }
-
   .audio-experimental-notice {
     border: 1px solid var(--audio-notice-border);
     background: var(--audio-notice-background);
@@ -208,6 +203,7 @@ button {
   dialog .export-dialog-close:focus-visible,
   .toast-close:hover,
   .ui-button[data-variant='ghost']:hover:not(:disabled),
+  .ui-button[data-variant='ghost']:focus-visible,
   .ui-button[data-variant='ghost'][data-state='open'],
   .score-controls .segmented .segment-button:hover:not(:disabled),
   .score-annotation-voice:hover:not(:disabled),

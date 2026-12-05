@@ -91,6 +91,7 @@
   background: transparent;
 }
 .ui-button[data-variant='ghost']:hover:not(:disabled),
+.ui-button[data-variant='ghost']:focus-visible,
 .ui-button[data-variant='ghost'][data-state='open'] {
   border-color: var(--rule);
   background: color-mix(in srgb, var(--ink) 6%, var(--paper));

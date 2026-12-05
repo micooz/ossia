@@ -1,5 +1,6 @@
 @import '../agent-edit-frame.css';
 @import './styles/shell.css';
+@import '../components/settings-select.css';
 @import './styles/settings-controls.css';
 @import './styles/library-grid.css';
 @import './styles/library-list.css';

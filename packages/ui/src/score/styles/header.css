@@ -361,6 +361,7 @@
   block-size: auto;
 }
 .score-topbar .ui-button[data-variant='ghost']:hover:not(:disabled),
+.score-topbar .ui-button[data-variant='ghost']:focus-visible,
 .score-topbar .ui-button[data-variant='ghost'][data-state='open'],
 .score-topbar .ui-button[data-variant='ghost'][aria-pressed='true'] {
   border-color: transparent;

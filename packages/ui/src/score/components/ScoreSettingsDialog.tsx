@@ -51,6 +51,7 @@ export function ScoreSettingsDialog({
         <div className="score-settings-language">
           <label htmlFor={`${controlsId}-language`}>{t('interfaceLanguage')}</label>
           <select
+            className="settings-select"
             id={`${controlsId}-language`}
             value={language}
             disabled={savingLanguage}
@@ -95,6 +96,7 @@ export function ScoreSettingsDialog({
                   </th>
                   <td>
                     <select
+                      className="settings-select"
                       id={`${controlsId}-${index}`}
                       disabled={saving || !settings.settings}
                       value={settings.settings?.instruments[part.id] ?? 'auto'}
