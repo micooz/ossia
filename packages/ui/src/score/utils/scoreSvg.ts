@@ -101,6 +101,10 @@ interface BrowserScheduler {
   ) => Promise<Awaited<T>>;
 }
 
+function throwIfAborted(signal: AbortSignal) {
+  if (signal.aborted) throw signal.reason ?? new DOMException('Aborted', 'AbortError');
+}
+
 /** Import inert drawing primitives only, with page-instance-local references. */
 export function parseScoreSvg(source: string, prefix: string, signal: AbortSignal) {
   const scheduler = (globalThis as typeof globalThis & { scheduler?: BrowserScheduler }).scheduler;
@@ -117,7 +121,7 @@ async function importDrawing(
   signal: AbortSignal,
   scheduler: BrowserScheduler | undefined,
 ) {
-  signal.throwIfAborted();
+  throwIfAborted(signal);
   const parsed = new DOMParser().parseFromString(source, 'image/svg+xml');
   if (
     parsed.querySelector('parsererror') ||
@@ -174,7 +178,7 @@ async function importDrawing(
   let deadline = performance.now() + 4;
   let step = work.next();
   while (!step.done) {
-    signal.throwIfAborted();
+    throwIfAborted(signal);
     if (performance.now() >= deadline) {
       if (scheduler?.yield) await scheduler.yield();
       else await new Promise<void>((resolve) => setTimeout(resolve, 0));
@@ -182,7 +186,7 @@ async function importDrawing(
     }
     step = work.next();
   }
-  signal.throwIfAborted();
+  throwIfAborted(signal);
   const svg = step.value;
   if (!(svg instanceof SVGSVGElement)) throw new Error('Missing score SVG root');
   svg.classList.add('score-image');

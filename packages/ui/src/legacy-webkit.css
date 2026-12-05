@@ -436,3 +436,10 @@ button {
     }
   }
 }
+.shared-dialog[data-dialog-fallback] + .backdrop,
+.export-dialog[data-dialog-fallback] + .backdrop,
+.confirm-dialog[data-dialog-fallback] + .backdrop {
+  background: rgb(10 10 14 / 48%);
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
+}

@@ -133,12 +133,26 @@ export function makeApi(language: () => UiLanguage, signal?: AbortSignal) {
       post<LocateOutcome>(`/documents/${documentId}/locate`, body),
     geometry: (key: string) => json<RenderGeometry>(`/renders/${key}/geometry`),
     playback: (key: string) => json<ScorePlayback>(`/renders/${key}/playback`),
-    page: async (key: string, page: number, pageSignal?: AbortSignal) =>
-      (
-        await request(`/renders/${key}/pages/${page}`, {
-          signal: pageSignal && signal ? AbortSignal.any([pageSignal, signal]) : pageSignal,
-        })
-      ).blob(),
+    page: async (key: string, page: number, pageSignal?: AbortSignal) => {
+      if (!pageSignal || !signal) {
+        return (await request(`/renders/${key}/pages/${page}`, { signal: pageSignal })).blob();
+      }
+      const controller = new AbortController();
+      const abort = () => controller.abort();
+      if (pageSignal.aborted || signal.aborted) abort();
+      else {
+        pageSignal.addEventListener('abort', abort, { once: true });
+        signal.addEventListener('abort', abort, { once: true });
+      }
+      try {
+        return await (
+          await request(`/renders/${key}/pages/${page}`, { signal: controller.signal })
+        ).blob();
+      } finally {
+        pageSignal.removeEventListener('abort', abort);
+        signal.removeEventListener('abort', abort);
+      }
+    },
     renderVersion: (id: string, version: string) =>
       post<Job>(`/documents/${id}/versions/${version}/render`),
     edit: (args: EditArgs) => post<null>(`/documents/${args.documentId}/edits`, args),
@@ -229,12 +243,12 @@ export const selectionKey = (target: SelectionTarget) =>
 export function delay(ms: number, signal?: AbortSignal): Promise<void> {
   return new Promise((resolve, reject) => {
     if (signal?.aborted) {
-      reject(signal.reason);
+      reject(signal.reason ?? new DOMException('Aborted', 'AbortError'));
       return;
     }
     const abort = () => {
       clearTimeout(timer);
-      reject(signal?.reason);
+      reject(signal?.reason ?? new DOMException('Aborted', 'AbortError'));
     };
     const timer = setTimeout(() => {
       signal?.removeEventListener('abort', abort);

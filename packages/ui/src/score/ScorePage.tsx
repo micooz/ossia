@@ -12,6 +12,7 @@ import type {
   Version,
 } from '../generated/protocol.ts';
 import { I18nProvider, useI18n } from '../i18n.tsx';
+import { registerDialogFallback } from '../polyfills.ts';
 import { ScoreFeatureToolbar } from './components/ScoreFeatureToolbar.tsx';
 import { RestoreDialog, ScorePageHeader, ScoreWorkspace } from './components/ScorePageSections.tsx';
 import { useDrawing } from './hooks/useDrawing.ts';
@@ -228,8 +229,11 @@ function ScoreApp({
     if (fullscreen.active && (!doc || notFound)) fullscreen.exit();
   }, [doc, fullscreen.active, fullscreen.exit, notFound]);
   useEffect(() => {
-    if (confirm) dialog.current?.showModal();
-    else dialog.current?.close();
+    const element = dialog.current;
+    if (!element) return;
+    registerDialogFallback(element);
+    if (confirm) element.showModal();
+    else if (element.open) element.close();
   }, [confirm]);
   useEffect(() => {
     if (!notice) return;

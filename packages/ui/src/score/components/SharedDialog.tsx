@@ -4,6 +4,7 @@ import { useId, useRef } from 'react';
 
 import { Button } from '../../components/ui/button.tsx';
 import { useI18n } from '../../i18n.tsx';
+import { registerDialogFallback } from '../../polyfills.ts';
 
 /** Native modal shell shared by the score page's settings and help dialogs. */
 export function SharedDialog({
@@ -35,7 +36,10 @@ export function SharedDialog({
         aria-label={triggerLabel}
         data-tooltip={triggerLabel}
         onClick={() => {
-          if (!dialog.current?.open) dialog.current?.showModal();
+          const element = dialog.current;
+          if (!element || element.open) return;
+          registerDialogFallback(element);
+          element.showModal();
         }}
       >
         {triggerIcon}

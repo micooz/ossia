@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client';
 import { matchSystemLanguage } from '../i18n.tsx';
 import { ScorePage } from './ScorePage.tsx';
 
+import 'dialog-polyfill/dist/dialog-polyfill.css';
 import './score.css';
 import '../components/dialog-scrollbar.css';
 import '../legacy-webkit.css';

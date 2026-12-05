@@ -26,6 +26,7 @@ import type {
   Version,
 } from '../../generated/protocol.ts';
 import { useI18n } from '../../i18n.tsx';
+import { registerDialogFallback } from '../../polyfills.ts';
 import type { DrawingController } from '../hooks/useDrawing.ts';
 import type { Api } from '../utils/api.ts';
 import { readExportSettings, rememberExportSettings } from '../utils/exportSettingsMemory.ts';
@@ -185,8 +186,11 @@ export function ExportDialog({
       (drawing.ready && !drawing.error && !drawing.saving));
 
   useEffect(() => {
+    const element = dialog.current;
+    if (!element) return;
+    registerDialogFallback(element);
     if (!open) {
-      dialog.current?.close();
+      if (element.open) element.close();
       return;
     }
     setVisiblePage(1);
@@ -195,7 +199,7 @@ export function ExportDialog({
     setMaxMeasure(null);
     setExportError('');
     setExporting(false);
-    if (!dialog.current?.open) dialog.current?.showModal();
+    if (!element.open) element.showModal();
   }, [open]);
 
   useEffect(() => {

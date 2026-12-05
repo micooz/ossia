@@ -2,6 +2,62 @@ import { expect, test } from '@playwright/test';
 
 import { firstId, mockScoreRuntime } from './score-runtime.ts';
 
+test('loads score pages without AbortSignal.any', async ({ context, page }) => {
+  await context.addInitScript(() => {
+    Object.defineProperty(AbortSignal, 'any', { value: undefined, configurable: true });
+  });
+  await mockScoreRuntime(context);
+  await page.goto(`/scores?documentId=${firstId}`);
+  await expect(page.locator('.score-image')).toHaveCount(2);
+});
+
+test('page and lifetime signals both cancel page requests without AbortSignal.any', async ({
+  context,
+  page,
+}) => {
+  await context.addInitScript(() => {
+    Object.defineProperty(AbortSignal, 'any', { value: undefined, configurable: true });
+  });
+  await mockScoreRuntime(context);
+  await page.goto(`/scores?documentId=${firstId}`);
+  await expect(page.locator('.score-image')).toHaveCount(2);
+  const results = await page.evaluate(async () => {
+    const modulePath = '/src/score/utils/api.ts';
+    const { makeApi } = await import(/* @vite-ignore */ modulePath);
+    const originalFetch = window.fetch;
+    window.fetch = (_input, init) =>
+      new Promise((_resolve, reject) => {
+        const signal = init?.signal;
+        if (signal?.aborted) reject(new DOMException('Aborted', 'AbortError'));
+        else
+          signal?.addEventListener('abort', () =>
+            reject(new DOMException('Aborted', 'AbortError')),
+          );
+      });
+    try {
+      const outcomes = [];
+      for (const source of ['page', 'lifetime', 'already-aborted']) {
+        const lifetime = new AbortController();
+        const pageRequest = new AbortController();
+        if (source === 'already-aborted') pageRequest.abort();
+        const pending = makeApi(() => 'zh-CN', lifetime.signal).page('key', 1, pageRequest.signal);
+        if (source === 'page') pageRequest.abort();
+        if (source === 'lifetime') lifetime.abort();
+        outcomes.push(
+          await pending.then(
+            () => 'resolved',
+            (error: Error) => error.name,
+          ),
+        );
+      }
+      return outcomes;
+    } finally {
+      window.fetch = originalFetch;
+    }
+  });
+  expect(results).toEqual(['AbortError', 'AbortError', 'AbortError']);
+});
+
 test('version renders and immutable render assets are reused when switching back', async ({
   context,
   page,
