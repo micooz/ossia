@@ -562,7 +562,9 @@ test('audio model description follows platform support and service state', async
     };
   });
   await page.getByRole('button', { name: '音频转谱', exact: true }).click();
-  await expect(page.getByText('此平台尚未完成验证，暂不可安装。')).toBeVisible();
+  await expect(
+    page.getByText('当前操作系统不支持运行此模型，目前支持 macOS (Apple Silicon) 和 Windows x64 操作系统。'),
+  ).toBeVisible();
   await expect(community).toHaveCount(0);
   await expect(
     page.getByText('MuScriptor 是开源多乐器音频转写模型', { exact: false }),
