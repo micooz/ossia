@@ -389,7 +389,8 @@ export const zhCN: Record<MessageKey, string> = {
   audioLicense: '许可：{license}',
   audioSourceWebsite: '查看模型来源',
   audioModelOptionInstalled: '{model}（已安装）',
-  audioUnsupported: '当前操作系统不支持运行此模型，目前支持 macOS (Apple Silicon) 和 Windows x64 操作系统。',
+  audioUnsupported:
+    '当前操作系统不支持运行此模型，目前支持 macOS (Apple Silicon) 和 Windows x64 操作系统。',
   audioDownloading: '下载中…{percent}%',
   audioDownload: '下载',
   audioCancelDownload: '取消下载',
