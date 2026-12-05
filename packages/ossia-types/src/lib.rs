@@ -565,44 +565,10 @@ pub use docs::*;
 mod omr;
 pub use omr::*;
 
+mod mobimml_piano;
+pub use mobimml_piano::*;
+mod muscriptor;
+pub use muscriptor::*;
+
 mod paths;
 pub use paths::*;
-
-/// Canonical MuScriptor instrument group names and conditioning IDs.
-pub const MUSCRIPTOR_INSTRUMENT_GROUPS: [(&str, u32); 35] = [
-    ("acoustic_piano", 0),
-    ("electric_piano", 1),
-    ("chromatic_percussion", 2),
-    ("organ", 3),
-    ("acoustic_guitar", 4),
-    ("clean_electric_guitar", 5),
-    ("distorted_electric_guitar", 6),
-    ("acoustic_bass", 7),
-    ("electric_bass", 8),
-    ("violin", 9),
-    ("viola", 10),
-    ("cello", 11),
-    ("contrabass", 12),
-    ("orchestral_harp", 13),
-    ("timpani", 14),
-    ("string_ensemble", 15),
-    ("synth_strings", 16),
-    ("voice", 17),
-    ("orchestra_hit", 18),
-    ("trumpet", 19),
-    ("trombone", 20),
-    ("tuba", 21),
-    ("french_horn", 22),
-    ("brass_section", 23),
-    ("soprano_and_alto_sax", 24),
-    ("tenor_sax", 25),
-    ("baritone_sax", 26),
-    ("oboe", 27),
-    ("english_horn", 28),
-    ("bassoon", 29),
-    ("clarinet", 30),
-    ("flutes", 31),
-    ("synth_lead", 32),
-    ("synth_pad", 33),
-    ("drums", 36),
-];
