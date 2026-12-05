@@ -64,6 +64,8 @@ pub(crate) fn known_command(cmd: &str) -> bool {
                 | "glissando"
                 | "harmonic"
                 | "laissezVibrer"
+                | "sustainOn"
+                | "sustainOff"
                 | "breathe"
                 | "bold"
                 | "mp"

@@ -2,6 +2,22 @@ use super::resolve_pitches;
 use crate::SourceMap;
 
 #[test]
+fn pedal_anchors_do_not_break_pitch_evidence() {
+    let source = r"{ c'4 <>\sustainOn d'4 <>\sustainOff }";
+    let span = SourceMap::new(source).span(0, source.len()).unwrap();
+    let result = resolve_pitches(source, span).unwrap();
+    assert_eq!(result.unsupported, None);
+    assert_eq!(
+        result
+            .events
+            .iter()
+            .map(|event| event.pitches[0])
+            .collect::<Vec<_>>(),
+        [60, 62]
+    );
+}
+
+#[test]
 fn german_include_distinguishes_b_flat_and_h_natural() {
     let source = "\\include \"deutsch.ly\"\n{ b'4 h'4 }";
     let start = source.find('{').unwrap();

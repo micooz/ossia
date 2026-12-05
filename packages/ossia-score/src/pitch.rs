@@ -360,6 +360,15 @@ pub fn resolve_pitches(source: &str, span: SourceSpan) -> Result<PitchResult, Ap
                 return Err(AppError::invalid("unmatched chord close"));
             };
             if members.is_empty() {
+                if tokens[i + 1..]
+                    .iter()
+                    .find(|token| !token.trivia())
+                    .and_then(|token| token.command())
+                    .is_some_and(|command| matches!(command, "sustainOn" | "sustainOff"))
+                {
+                    i += 1;
+                    continue;
+                }
                 return Ok(unsupported("empty chord"));
             }
             ref_di = members[0].di;
