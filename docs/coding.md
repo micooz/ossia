@@ -40,3 +40,11 @@
   and explicitly declare the integration test targets in the crate's manifest.
 - Verify styles through component behavior and the toolchain. Do not test
   stylesheets or source files with regular-expression assertions.
+
+## WebKit compatibility
+
+- The desktop UI must work with the system WebKit on macOS 12. Keep fallbacks
+  for unsupported CSS features in `packages/ui/src/legacy-webkit.css`, shared
+  by the management, library and score entries. When adding `color-mix()`,
+  container queries or subgrid, provide and verify a fallback there. Test
+  light and dark themes when a fallback depends on theme colors.

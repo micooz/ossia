@@ -6,6 +6,7 @@ import { ScorePage } from './ScorePage.tsx';
 
 import './score.css';
 import '../components/dialog-scrollbar.css';
+import '../legacy-webkit.css';
 
 const element = document.getElementById('root');
 if (!element) throw new Error('missing #root');

@@ -13,6 +13,7 @@ import { platformName } from './types.ts';
 
 import './main.css';
 import '../components/dialog-scrollbar.css';
+import '../legacy-webkit.css';
 
 if ('__TAURI_INTERNALS__' in window) {
   document.addEventListener('contextmenu', (event) => event.preventDefault());

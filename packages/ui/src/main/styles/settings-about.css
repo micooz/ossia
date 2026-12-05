@@ -306,6 +306,10 @@
   opacity: 0.55;
 }
 
+.github-token-input:focus {
+  border-color: var(--accent-border);
+}
+
 .github-token-masked {
   display: inline-flex;
   height: 30px;

@@ -119,6 +119,9 @@
   min-block-size: 8rem;
   resize: none;
 }
+.ui-input:focus {
+  border-color: var(--accent-border);
+}
 .ui-checkbox,
 .ui-checkbox:hover:not(:disabled) {
   display: inline-grid;

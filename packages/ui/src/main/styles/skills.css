@@ -9,7 +9,7 @@
   top: calc(-1 * var(--page-content-padding-top));
   z-index: 2;
   background: var(--page);
-  border-bottom: 1px solid var(--line);
+  box-shadow: inset 0 -1px var(--line);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -85,7 +85,6 @@
 }
 .skills-categories {
   align-self: stretch;
-  margin-bottom: -1px;
   display: flex;
   gap: 24px;
   min-width: 0;
