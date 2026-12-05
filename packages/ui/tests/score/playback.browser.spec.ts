@@ -486,3 +486,36 @@ test('starting playback places the first playhead frame on the auditioned note',
   );
   expect(Number(samples[0])).toBeCloseTo(61.5, 1);
 });
+
+test('starting inside a sustained note resumes its sample at the elapsed offset', async ({
+  context,
+}) => {
+  const timeline = playback([system(1, 0, 2)]);
+  timeline.notes[0]!.durationSeconds = 1.8;
+  const { page } = await pageWithPlayback(context, timeline);
+  const overlay = page.locator('.overlay').first();
+  const box = (await overlay.boundingBox())!;
+  await overlay.click({ position: { x: box.width * 0.61, y: (box.height * 25) / 140 } });
+  await page.evaluate(() => {
+    const offsets: number[] = [];
+    (window as unknown as { sampleOffsets: number[] }).sampleOffsets = offsets;
+    const original: typeof AudioBufferSourceNode.prototype.start = Reflect.get(
+      AudioBufferSourceNode.prototype,
+      'start',
+    );
+    AudioBufferSourceNode.prototype.start = function (when, offset, duration) {
+      offsets.push(offset ?? 0);
+      original.call(this, when, offset, duration);
+    };
+  });
+  await page.getByRole('button', { name: '播放', exact: true }).click();
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        (window as unknown as { sampleOffsets: number[] }).sampleOffsets.some(
+          (offset) => offset > 0.5,
+        ),
+      ),
+    )
+    .toBe(true);
+});

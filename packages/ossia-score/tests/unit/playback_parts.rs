@@ -45,6 +45,8 @@ fn piano_staves_share_a_setting_without_merging_other_instruments() {
     assert!(index.staves[0].piano_group.is_some());
     assert_eq!(index.staves[0].piano_group, index.staves[1].piano_group);
     let midi = MidiFile {
+        sustain: vec![],
+        end_tick: 0,
         format: 1,
         division: MidiDivision::Ppqn {
             ticks_per_quarter: 96,
@@ -128,6 +130,8 @@ fn program_change_is_applied_to_later_notes_even_with_a_named_staff() {
         r#"\score { \new Staff = "solo" \with { instrumentName = "Violin" } { c'4 d'4 } }"#,
     );
     let midi = MidiFile {
+        sustain: vec![],
+        end_tick: 0,
         format: 1,
         division: MidiDivision::Ppqn {
             ticks_per_quarter: 96,
@@ -217,6 +221,8 @@ fn program_change_is_applied_to_later_notes_even_with_a_named_staff() {
 fn context_identifier_does_not_override_explicit_midi_instrument() {
     let index = build_index(r#"\score { \new Staff = "violin" { c'4 } }"#);
     let midi = MidiFile {
+        sustain: vec![],
+        end_tick: 0,
         format: 1,
         division: MidiDivision::Ppqn {
             ticks_per_quarter: 96,
@@ -267,6 +273,8 @@ fn unique_staff_identity_survives_reordering_and_ambiguous_identity_does_not() {
     fn ids(source: &str) -> Vec<(String, String)> {
         let index = build_index(source);
         let midi = MidiFile {
+            sustain: vec![],
+            end_tick: 0,
             format: 1,
             division: MidiDivision::Ppqn {
                 ticks_per_quarter: 96,

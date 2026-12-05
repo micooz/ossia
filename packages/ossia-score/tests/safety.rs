@@ -1,6 +1,33 @@
 use ossia_score::*;
 
 #[test]
+fn midi_retains_sustain_events_and_end_time() {
+    let track = [0, 0xb1, 64, 127, 12, 0xb1, 64, 63, 8, 0xff, 0x2f, 0];
+    let mut bytes = b"MThd\0\0\0\x06\0\0\0\x01\0\x60MTrk".to_vec();
+    bytes.extend_from_slice(&(track.len() as u32).to_be_bytes());
+    bytes.extend_from_slice(&track);
+    let midi = parse_midi(&bytes).unwrap();
+    assert_eq!(midi.sustain.len(), 2);
+    assert_eq!(
+        (
+            midi.sustain[0].time,
+            midi.sustain[0].channel,
+            midi.sustain[0].down
+        ),
+        (0, 1, true)
+    );
+    assert_eq!(
+        (
+            midi.sustain[1].time,
+            midi.sustain[1].channel,
+            midi.sustain[1].down
+        ),
+        (12, 1, false)
+    );
+    assert_eq!(midi.end_tick, 20);
+}
+
+#[test]
 fn midi_retains_track_name_and_timed_channel_program_changes() {
     let track = [
         0, 0xff, 0x03, 6, b'G', b'u', b'i', b't', b'a', b'r', 0, 0xc1, 24, 12, 0xc1, 40, 0, 0xc2,

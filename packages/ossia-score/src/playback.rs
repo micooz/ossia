@@ -11,6 +11,7 @@ mod groups;
 mod matching;
 mod ornaments;
 mod parts;
+mod pedal;
 mod source;
 mod systems;
 mod timing;
@@ -165,7 +166,9 @@ pub fn build_playback(
         })
     });
     let parts = parts::assign_parts(index, midi, &programs, &mut notes, &mut groups);
-    let mut notes = ornaments::expand(index, layout, midi, ppqn, &pages, &mut groups, notes);
+    let mut attacks = ornaments::expand(index, layout, midi, ppqn, &pages, &mut groups, notes);
+    pedal::apply(&mut attacks, midi, ppqn);
+    let mut notes: Vec<_> = attacks.into_iter().map(|(note, ..)| note).collect();
     fermatas.apply(&mut notes, &mut groups, &mut systems);
     notes.sort_by(|a, b| {
         a.start_seconds

@@ -44,6 +44,68 @@ fn compile_playback(source: &str) -> (ScoreLayout, MidiFile, ScorePlayback, Scor
 
 #[test]
 #[ignore = "requires native LilyPond 2.26.0"]
+fn native_sustain_and_fermata_share_the_expressive_timeline() {
+    let source = r#"\version "2.26.0"
+\score {
+  \new Staff { \time 4/4 \tempo 4 = 60 c'4\sustainOn d'4\fermata e'4\sustainOff f'4 | }
+  \layout {} \midi {}
+}
+
+"#;
+    let (_, midi, playback, _) = compile_playback(source);
+    assert!(midi.sustain.iter().any(|event| event.down));
+    assert!(midi.sustain.iter().any(|event| !event.down));
+    let first = playback.notes.iter().find(|note| note.pitch == 60).unwrap();
+    assert!((first.start_seconds - 0.).abs() < 0.001);
+    assert!((first.duration_seconds - 3.).abs() < 0.001, "{first:?}");
+    let group = playback
+        .groups
+        .iter()
+        .find(|group| group.pitches.contains(&60))
+        .unwrap();
+    assert_eq!(group.duration_seconds, Some(1.));
+    let mut isolated = playback.clone();
+    isolated.notes.retain(|note| note.pitch == 60);
+    let audio_root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../ui/public/audio");
+    let render = |timeline: &ScorePlayback| {
+        let wav = render_wav(timeline, &audio_root, &RunContext::default()).unwrap();
+        let mut reader = hound::WavReader::new(std::io::Cursor::new(wav)).unwrap();
+        reader
+            .samples::<i16>()
+            .map(Result::unwrap)
+            .collect::<Vec<_>>()
+    };
+    let held = render(&isolated);
+    isolated.notes[0].duration_seconds = 1.;
+    let released = render(&isolated);
+    let window = (44_100 * 2 * 2)..(44_100 * 2 * 2 + 8_000);
+    assert!(held[window.clone()].iter().any(|sample| *sample != 0));
+    assert!(released[window].iter().all(|sample| *sample == 0));
+}
+
+#[test]
+#[ignore = "requires native LilyPond 2.26.0"]
+fn native_ornament_attacks_follow_sustain_pedal() {
+    let source = r#"\version "2.26.0"
+\score {
+  \new Staff { \time 4/4 \tempo 4 = 60 c'4\sustainOn\trill d'4\sustainOff e'2 | }
+  \layout {} \midi {}
+}
+"#;
+    let (_, _, playback, _) = compile_playback(source);
+    let attacks: Vec<_> = playback
+        .notes
+        .iter()
+        .filter(|note| note.ornament_anchor.is_some())
+        .collect();
+    assert!(attacks.len() > 2);
+    assert!(attacks.iter().any(
+        |note| note.start_seconds + note.duration_seconds > 0.9 && note.duration_seconds > 0.1
+    ));
+}
+
+#[test]
+#[ignore = "requires native LilyPond 2.26.0"]
 fn native_fermatas_hold_the_release_once_and_shift_all_voices() {
     let source = r#"\version "2.26.0"
 \score {

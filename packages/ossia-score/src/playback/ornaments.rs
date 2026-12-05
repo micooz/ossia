@@ -149,7 +149,7 @@ pub(super) fn expand(
     pages: &[GeometryPage],
     groups: &mut [PlaybackNoteGroup],
     mut notes: Vec<Attack>,
-) -> Vec<PlaybackNote> {
+) -> Vec<Attack> {
     let objects = layout.pages.iter().flat_map(|page| &page.objects);
     let mut seen = HashSet::new();
     let ornaments = objects
@@ -167,7 +167,7 @@ pub(super) fn expand(
         .collect::<Vec<_>>();
     let has_graces = objects.clone().any(super::graces::is_marked);
     if (ornaments.is_empty() && !has_graces) || midi_is_articulated(index) {
-        return notes.into_iter().map(|(note, ..)| note).collect();
+        return notes;
     }
 
     let midi_origin = super::engraved::midi_origin(index, layout, ppqn);
@@ -220,11 +220,15 @@ pub(super) fn expand(
         .flatten()
         .collect::<HashMap<_, _>>();
     let mut expanded = Vec::new();
-    for (index, (note, ..)) in notes.into_iter().enumerate() {
+    for (index, (note, tick, track, channel)) in notes.into_iter().enumerate() {
         if let Some(sequence) = changes.remove(&index) {
-            expanded.extend(sequence);
+            expanded.extend(
+                sequence
+                    .into_iter()
+                    .map(|note| (note, tick, track, channel)),
+            );
         } else {
-            expanded.push(note);
+            expanded.push((note, tick, track, channel));
         }
     }
     expanded

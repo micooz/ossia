@@ -198,11 +198,27 @@ export function useScorePlayback(
       resumeReadyRef.current = false;
       publishPosition(safeOffset);
       if (!keepPlaying) return;
+      for (const note of timeline.notes) {
+        if (note.startSeconds >= safeOffset - 0.0001) break;
+        const elapsed = safeOffset - note.startSeconds;
+        const remaining = note.durationSeconds - elapsed;
+        if (remaining <= 0) continue;
+        void scoreAudio
+          .play(
+            [note.pitch],
+            anchorRef.current + safeOffset,
+            remaining,
+            settingsRef.current?.instruments[note.partId] ?? note.instrument,
+            true,
+            elapsed,
+          )
+          .catch(onError);
+      }
       setPhase('playing');
       schedule();
       tick();
     },
-    [clearScheduler, enabled, publishPosition, schedule, setPhase, tick],
+    [clearScheduler, enabled, onError, publishPosition, schedule, setPhase, tick],
   );
 
   const play = useCallback(async () => {

@@ -3,6 +3,8 @@ use crate::MidiTimeSignature;
 
 fn midi(signatures: &[(u64, u8, u32)]) -> MidiFile {
     MidiFile {
+        sustain: vec![],
+        end_tick: 0,
         format: 1,
         division: MidiDivision::Ppqn {
             ticks_per_quarter: 384,

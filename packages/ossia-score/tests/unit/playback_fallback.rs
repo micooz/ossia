@@ -100,6 +100,8 @@ fn tied_continuations_do_not_consume_or_join_a_new_midi_attack() {
             ],
         }];
         let midi = MidiFile {
+            sustain: vec![],
+            end_tick: 0,
             format: 1,
             division: MidiDivision::Ppqn {
                 ticks_per_quarter: 480,

@@ -69,6 +69,7 @@ export class ScoreAudio {
     duration: number,
     instrument: SampleInstrument,
     exactDuration = false,
+    offset = 0,
   ) {
     const state = await this.load([instrument]);
     const bank = await this.bank(state, instrument);
@@ -84,12 +85,14 @@ export class ScoreAudio {
       const gain = state.context.createGain();
       source.buffer = buffer;
       source.playbackRate.value = 2 ** ((pitch - sample.pitch) / 12);
+      const sampleOffset = offset * source.playbackRate.value;
+      if (sampleOffset >= buffer.duration) continue;
       gain.gain.setValueAtTime(MASTER_GAIN * bank.gain, when);
       gain.gain.setValueAtTime(MASTER_GAIN * bank.gain, when + length);
       gain.gain.exponentialRampToValueAtTime(0.001 * bank.gain, when + length + RELEASE_SECONDS);
       source.connect(gain);
       gain.connect(state.master);
-      source.start(when);
+      source.start(when, sampleOffset);
       source.stop(when + length + RELEASE_SECONDS + 0.02);
       this.sources.add(source);
       source.onended = () => {

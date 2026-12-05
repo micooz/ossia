@@ -62,6 +62,14 @@ pub struct MidiProgram {
     pub channel: u8,
     pub program: u8,
 }
+/// A MIDI damper pedal change on a channel at an absolute tick.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct MidiSustain {
+    pub time: u64,
+    pub channel: u8,
+    pub down: bool,
+}
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct MidiFile {
@@ -70,6 +78,10 @@ pub struct MidiFile {
     pub tracks: Vec<MidiTrack>,
     pub time_signatures: Vec<MidiTimeSignature>,
     pub tempos: Vec<MidiTempo>,
+    #[serde(default)]
+    pub sustain: Vec<MidiSustain>,
+    #[serde(default)]
+    pub end_tick: u64,
 }
 pub(crate) struct Reader<'a> {
     pub(crate) bytes: &'a [u8],
@@ -166,6 +178,8 @@ pub fn parse_midi(bytes: &[u8]) -> Result<MidiFile, AppError> {
     let mut tracks = Vec::new();
     let mut time_signatures = Vec::<(usize, MidiTimeSignature)>::new();
     let mut tempos = Vec::<(usize, MidiTempo)>::new();
+    let mut sustain = Vec::new();
+    let mut end_tick = 0;
     for track in 0..usize::from(ntracks) {
         if r.take(4)? != b"MTrk" {
             return Err(AppError::invalid("bad MIDI track header"));
@@ -206,6 +220,13 @@ pub fn parse_midi(bytes: &[u8]) -> Result<MidiFile, AppError> {
                         None
                     };
                     let key = (status & 0xf, first);
+                    if status & 0xf0 == 0xb0 && first == 64 {
+                        sustain.push(MidiSustain {
+                            time,
+                            channel: status & 0xf,
+                            down: second.unwrap_or(0) >= 64,
+                        });
+                    }
                     if status & 0xf0 == 0xc0 {
                         programs.push(MidiProgram {
                             time,
@@ -312,6 +333,7 @@ pub fn parse_midi(bytes: &[u8]) -> Result<MidiFile, AppError> {
         if !ended {
             return Err(AppError::invalid("MIDI track has no end-of-track event"));
         }
+        end_tick = end_tick.max(time);
         tracks.push(MidiTrack {
             track,
             name,
@@ -323,10 +345,13 @@ pub fn parse_midi(bytes: &[u8]) -> Result<MidiFile, AppError> {
         return Err(AppError::invalid("unexpected bytes after MIDI tracks"));
     }
     time_signatures.sort_by_key(|(track, signature)| (signature.tick, *track));
+    sustain.sort_by_key(|event| event.time);
     time_signatures.dedup_by_key(|(_, signature)| signature.tick);
     tempos.sort_by_key(|(track, tempo)| (tempo.tick, *track));
     tempos.dedup_by_key(|(_, tempo)| tempo.tick);
     Ok(MidiFile {
+        sustain,
+        end_tick,
         format,
         division,
         tracks,

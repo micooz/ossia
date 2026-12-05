@@ -32,6 +32,8 @@ fn fixture(pitches: &[u8]) -> (ScoreIndex, ScoreLayout, Vec<GeometryPage>, MidiF
         })
         .collect();
     let midi = MidiFile {
+        sustain: vec![],
+        end_tick: 0,
         format: 1,
         division: MidiDivision::Ppqn {
             ticks_per_quarter: 480,
