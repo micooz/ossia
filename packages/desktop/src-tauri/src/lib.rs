@@ -994,6 +994,37 @@ pub(crate) fn open_external(target: &str) -> Result<()> {
     Ok(())
 }
 
+fn startup_error_message(
+    error: &str,
+    preferences_path: Option<&std::path::Path>,
+    language: UiLanguage,
+) -> (&'static str, String) {
+    let (title, intro, label) = if language == UiLanguage::ZhCn {
+        ("Ossia 无法启动", "启动时发生错误。", "配置文件")
+    } else {
+        (
+            "Ossia could not start",
+            "An error occurred during startup.",
+            "Preferences file",
+        )
+    };
+    let location = preferences_path
+        .map(|path| format!("\n\n{label}: {}", path.display()))
+        .unwrap_or_default();
+    (title, format!("{intro}\n\n{error}{location}"))
+}
+
+fn show_startup_error(error: &str, preferences_path: Option<&std::path::Path>) {
+    let (title, message) =
+        startup_error_message(error, preferences_path, preferences::system_language());
+    eprintln!("ossia: {message}");
+    rfd::MessageDialog::new()
+        .set_title(title)
+        .set_description(message)
+        .set_level(rfd::MessageLevel::Error)
+        .show();
+}
+
 pub fn run(config: Result<server::Config>, show_main_window: bool) {
     ossia_backend::diagnostics::event("info", "desktop.start", serde_json::json!({}));
     let config = config.and_then(|config| {
@@ -1014,6 +1045,14 @@ pub fn run(config: Result<server::Config>, show_main_window: bool) {
         Ok(config) => preferences::initialize(config),
         Err(error) => Err(error.clone()),
     };
+    if let Err(error) = &initial_preferences {
+        let preferences_path = config
+            .as_ref()
+            .ok()
+            .map(|config| config.home.join("preferences.json"));
+        show_startup_error(&error.to_string(), preferences_path.as_deref());
+        return;
+    }
     let autostart_args = match &config {
         Ok(config) => preferences::autostart_args(config),
         Err(_) => Vec::new(),
@@ -1157,8 +1196,15 @@ pub fn run(config: Result<server::Config>, show_main_window: bool) {
             update::runtime::update_token_set,
             update::runtime::open_external_url
         ])
-        .build(tauri::generate_context!())
-        .expect("error while building ossia desktop");
+        .build(tauri::generate_context!());
+
+    let app = match app {
+        Ok(app) => app,
+        Err(error) => {
+            show_startup_error(&error.to_string(), None);
+            return;
+        }
+    };
 
     app.run(|handle, event| match event {
         tauri::RunEvent::ExitRequested { api, .. } => {
