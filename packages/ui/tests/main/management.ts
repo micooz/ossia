@@ -408,6 +408,14 @@ export async function mockManagement(
       progress: 0,
       error: null,
     }));
+    const mobimml = {
+      supported: true,
+      enabled: false,
+      installed: false,
+      downloading: false,
+      progress: 0,
+      error: null as string | null,
+    };
     const muscriptor = {
       model: 'medium-int4',
       installedModels: [] as string[],
@@ -531,6 +539,27 @@ export async function mockManagement(
             preferences.ossiaOmrUrl = args.change.url;
           }
           return { ...preferences };
+        }
+        if (command === 'management_mobimml_piano_status') return { ...mobimml };
+        if (command === 'management_mobimml_piano_set_enabled') {
+          mobimml.enabled = Boolean(args?.enabled);
+          mobimml.downloading = mobimml.enabled && !mobimml.installed;
+          mobimml.progress = mobimml.downloading ? 40 : 0;
+          return null;
+        }
+        if (command === 'management_mobimml_piano_cancel') {
+          mobimml.downloading = false;
+          return null;
+        }
+        if (command === 'management_mobimml_piano_reinstall') {
+          mobimml.downloading = true;
+          mobimml.progress = 40;
+          return null;
+        }
+        if (command === 'management_mobimml_piano_delete') {
+          mobimml.enabled = false;
+          mobimml.installed = false;
+          return null;
         }
         if (command === 'management_muscriptor_status') {
           const snapshot = {

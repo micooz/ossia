@@ -2,6 +2,7 @@
 mod audiveris_install;
 mod audiveris_languages;
 mod download_source;
+mod mobimml_piano_install;
 mod muscriptor_install;
 mod preferences;
 mod tray;
@@ -72,6 +73,7 @@ struct Management {
     audiveris_install: audiveris_install::AudiverisInstallManager,
     audiveris_languages: audiveris_languages::AudiverisLanguageManager,
     muscriptor_install: muscriptor_install::Manager,
+    mobimml_piano_install: mobimml_piano_install::Manager,
 }
 
 fn config(state: &tauri::State<'_, Management>) -> Result<server::Config> {
@@ -445,6 +447,7 @@ async fn management_preferences_change(
         muscriptor_enabled: previous.muscriptor_enabled,
         muscriptor_model: previous.muscriptor_model,
         muscriptor_models: previous.muscriptor_models.clone(),
+        mobimml_piano_enabled: previous.mobimml_piano_enabled,
         audiveris_languages: previous.audiveris_languages.clone(),
         ossia_omr_enabled: previous.ossia_omr_enabled,
         ossia_omr_url: previous.ossia_omr_url.clone(),
@@ -530,6 +533,75 @@ async fn management_preferences_change(
         }
     }
     preferences::snapshot(&app, &next)
+}
+
+#[tauri::command]
+async fn management_mobimml_piano_status(
+    state: tauri::State<'_, Management>,
+) -> Result<ossia_types::MobimmlPianoStatus> {
+    state.mobimml_piano_install.status(&config(&state)?.home)
+}
+
+#[tauri::command]
+async fn management_mobimml_piano_set_enabled(
+    state: tauri::State<'_, Management>,
+    enabled: bool,
+) -> Result<()> {
+    let home = config(&state)?.home;
+    if enabled && !ossia_backend::muscriptor::supported() {
+        return Err(AppError::new(
+            ErrorCode::RuntimeUnavailable,
+            "Piano Transcription (ByteDance) is not supported on this platform",
+        ));
+    }
+    let _file_guard = ossia_backend::preferences::lock(&home)?;
+    let _guard = state
+        .preferences_lock
+        .lock()
+        .map_err(|_| storage("preferences lock is poisoned"))?;
+    let mut preferences = ossia_backend::preferences::load(&home)?;
+    preferences.mobimml_piano_enabled = enabled;
+    ossia_backend::preferences::save(&home, &preferences)?;
+    if enabled && !ossia_backend::mobimml_piano::installed(&home) {
+        state.mobimml_piano_install.install(home);
+    }
+    if !enabled {
+        state.mobimml_piano_install.cancel();
+    }
+    Ok(())
+}
+
+#[tauri::command]
+async fn management_mobimml_piano_cancel(state: tauri::State<'_, Management>) -> Result<()> {
+    state.mobimml_piano_install.cancel();
+    Ok(())
+}
+
+#[tauri::command]
+async fn management_mobimml_piano_delete(state: tauri::State<'_, Management>) -> Result<()> {
+    let home = config(&state)?.home;
+    {
+        let _guard = ossia_backend::preferences::lock(&home)?;
+        let mut preferences = ossia_backend::preferences::load(&home)?;
+        preferences.mobimml_piano_enabled = false;
+        ossia_backend::preferences::save(&home, &preferences)?;
+    }
+    state.mobimml_piano_install.delete(&home).await
+}
+
+#[tauri::command]
+async fn management_mobimml_piano_reinstall(state: tauri::State<'_, Management>) -> Result<()> {
+    let home = config(&state)?.home;
+    if !ossia_backend::muscriptor::supported()
+        || !ossia_backend::preferences::load(&home)?.mobimml_piano_enabled
+    {
+        return Err(AppError::new(
+            ErrorCode::RuntimeUnavailable,
+            "Piano Transcription (ByteDance) is not enabled or supported",
+        ));
+    }
+    state.mobimml_piano_install.install(home);
+    Ok(())
 }
 
 #[tauri::command]
@@ -960,6 +1032,7 @@ pub fn run(config: Result<server::Config>, show_main_window: bool) {
         audiveris_install: audiveris_install::AudiverisInstallManager::default(),
         audiveris_languages: audiveris_languages::AudiverisLanguageManager::default(),
         muscriptor_install: muscriptor_install::Manager::default(),
+        mobimml_piano_install: mobimml_piano_install::Manager::default(),
     };
     if let (Ok(config), Ok(preferences)) = (&config, &initial_preferences) {
         if preferences.audiveris_enabled {
@@ -975,6 +1048,14 @@ pub fn run(config: Result<server::Config>, show_main_window: bool) {
                         .reinstall(config.home.clone(), model);
                 }
             }
+        }
+        if preferences.mobimml_piano_enabled
+            && ossia_backend::muscriptor::supported()
+            && !ossia_backend::mobimml_piano::installed(&config.home)
+        {
+            management
+                .mobimml_piano_install
+                .install(config.home.clone());
         }
         for &language in &preferences.audiveris_languages {
             management
@@ -1041,6 +1122,11 @@ pub fn run(config: Result<server::Config>, show_main_window: bool) {
             management_preferences_change,
             management_ossia_omr_settings_set,
             management_muscriptor_status,
+            management_mobimml_piano_status,
+            management_mobimml_piano_set_enabled,
+            management_mobimml_piano_cancel,
+            management_mobimml_piano_delete,
+            management_mobimml_piano_reinstall,
             management_muscriptor_set_enabled,
             management_muscriptor_set_model,
             management_muscriptor_cancel_download,

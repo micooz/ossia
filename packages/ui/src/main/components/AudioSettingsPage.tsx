@@ -7,6 +7,7 @@ import { describe } from '../../errors.ts';
 import type { MuscriptorInstallStatus, MuscriptorVariant } from '../../generated/protocol.ts';
 import { useI18n } from '../../i18n.tsx';
 import { DeleteDownloadButton } from './DeleteDownloadButton.tsx';
+import { MobimmlPianoSettings } from './MobimmlPianoSettings.tsx';
 
 const projectUrl = 'https://github.com/muscriptor/muscriptor';
 const issuesUrl = 'https://github.com/micooz/ossia/issues';
@@ -319,6 +320,7 @@ export function AudioSettingsPage({
               })}
           </div>
         </section>
+        <MobimmlPianoSettings native={native} notify={notify} />
       </div>
     </section>
   );

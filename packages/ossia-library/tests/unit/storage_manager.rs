@@ -86,6 +86,21 @@ fn audio_cache_counts_and_evicts_old_results_preserving_originals_and_confirmati
 }
 
 #[test]
+fn mobimml_piano_cache_respects_confirmation_protection() {
+    let fixture = Fixture::new();
+    let root = fixture.library.home().join("imports/audio/mobimml-piano");
+    let name = format!("{}-{}-1-{}", "a".repeat(64), "b".repeat(40), "c".repeat(64));
+    let path = root.join(name);
+    fs::create_dir_all(&path).unwrap();
+    fs::write(path.join("output.mid"), b"midi").unwrap();
+    fs::write(path.join("confirmation-token"), b"").unwrap();
+    let entries = audio_cache::entries(fixture.library.home()).unwrap();
+    let entry = entries.iter().find(|e| e.path == path).unwrap();
+    assert!(entry.protected);
+    assert!(entry.bytes >= 4);
+}
+
+#[test]
 fn retention_prunes_terminal_jobs_but_keeps_newest_and_active_receipts() {
     let fixture = Fixture::new();
     let now = db::now_millis();

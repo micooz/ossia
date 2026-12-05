@@ -108,6 +108,9 @@ pub struct UiPreferences {
     /// Enabled models; None preserves the selection stored by older versions.
     #[serde(default)]
     pub muscriptor_models: Option<Vec<crate::MuscriptorVariant>>,
+    /// Whether local piano transcription is enabled.
+    #[serde(default)]
+    pub mobimml_piano_enabled: bool,
     #[serde(default)]
     pub audiveris_languages: Vec<AudiverisLanguage>,
     /// None denotes preferences saved before the explicit OMR switch existed.
@@ -161,6 +164,7 @@ impl Default for UiPreferences {
             muscriptor_enabled: false,
             muscriptor_model: crate::MuscriptorVariant::default(),
             muscriptor_models: Some(Vec::new()),
+            mobimml_piano_enabled: false,
             audiveris_languages: Vec::new(),
             ossia_omr_enabled: Some(false),
             ossia_omr_url: None,

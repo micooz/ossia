@@ -13,13 +13,16 @@ fn main() {
         .is_some_and(|arg| arg == "__audio_worker")
     {
         let args: Vec<_> = std::env::args_os().skip(2).collect();
-        if args.first().and_then(|arg| arg.to_str()) != Some("muscriptor") {
-            eprintln!("Unknown audio transcription worker");
-            std::process::exit(1);
-        }
-        let result = ossia_transcription::muscriptor::run(&args[1..]);
+        let result = match args.first().and_then(|arg| arg.to_str()) {
+            Some("muscriptor") => ossia_transcription::muscriptor::run(&args[1..]),
+            Some("mobimml-piano") => ossia_transcription::mobimml_piano::run(&args[1..]),
+            _ => {
+                eprintln!("Unknown audio transcription worker");
+                std::process::exit(1);
+            }
+        };
         if let Err(error) = result {
-            eprintln!("MuScriptor worker: {error:#}");
+            eprintln!("Audio worker: {error:#}");
             std::process::exit(1);
         }
         return;

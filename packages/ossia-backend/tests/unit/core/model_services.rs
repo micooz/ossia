@@ -36,6 +36,27 @@ fn audio_capability_reports_supported_options() {
 }
 
 #[test]
+fn mobimml_piano_is_independent_and_has_no_instrument_options() {
+    let home = tempfile::tempdir().unwrap();
+    let preferences = UiPreferences {
+        mobimml_piano_enabled: true,
+        ..UiPreferences::default()
+    };
+    crate::preferences::save(home.path(), &preferences).unwrap();
+    let services = list(home.path()).unwrap();
+    assert_eq!(services.len(), 1);
+    let value = serde_json::to_value(&services[0]).unwrap();
+    assert_eq!(value["id"], "mobimml-piano");
+    assert_eq!(value["name"], "Piano Transcription (ByteDance)");
+    assert_eq!(
+        value["capabilities"][0]["audioOptions"],
+        serde_json::json!([])
+    );
+    assert_eq!(value["ready"], false);
+    assert!(fingerprint(home.path(), "mobimml-piano").unwrap().is_some());
+}
+
+#[test]
 fn all_muscriptor_variants_report_instrument_names() {
     let home = tempfile::tempdir().unwrap();
     let preferences = UiPreferences {

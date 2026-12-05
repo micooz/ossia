@@ -9,7 +9,7 @@ use std::{
     time::Duration,
 };
 
-static WORKER: Mutex<()> = Mutex::new(());
+pub(super) static WORKER: Mutex<()> = Mutex::new(());
 
 fn cache_path(
     root: &Path,
@@ -270,7 +270,7 @@ pub(super) fn transcribe(
     Ok((midi, retained, source, variant))
 }
 
-fn configure_worker(command: &mut Command) {
+pub(super) fn configure_worker(command: &mut Command) {
     #[cfg(unix)]
     {
         use std::os::unix::process::CommandExt;
@@ -286,7 +286,7 @@ fn configure_worker(command: &mut Command) {
     let _ = command;
 }
 
-fn discard_corrupt(root: &Path, path: &Path) -> Result<()> {
+pub(super) fn discard_corrupt(root: &Path, path: &Path) -> Result<()> {
     let cleanup = tempfile::Builder::new()
         .prefix(".invalid-")
         .tempdir_in(root)
@@ -295,7 +295,7 @@ fn discard_corrupt(root: &Path, path: &Path) -> Result<()> {
     Ok(())
 }
 
-fn atomic_write(path: &Path, bytes: &[u8]) -> Result<()> {
+pub(super) fn atomic_write(path: &Path, bytes: &[u8]) -> Result<()> {
     use std::io::Write;
     let mut file = tempfile::NamedTempFile::new_in(
         path.parent()
@@ -310,7 +310,7 @@ fn atomic_write(path: &Path, bytes: &[u8]) -> Result<()> {
     }
 }
 
-fn terminate(child: &mut std::process::Child) {
+pub(super) fn terminate(child: &mut std::process::Child) {
     #[cfg(unix)]
     unsafe {
         // The worker was started as its own process-group leader.

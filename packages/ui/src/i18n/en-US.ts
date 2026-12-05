@@ -394,6 +394,10 @@ export const enUS = {
   audioExperimentalNotice:
     'This feature is experimental. If you encounter any problems, please report them to the developer.',
   audioReportIssue: 'Report an issue on GitHub',
+  mobimmlPianoEnabled: 'Enable local Piano Transcription (ByteDance) service',
+  mobimmlPianoDescription:
+    'Piano Transcription (ByteDance) is an open-source solo piano transcription model. Model weights are licensed under CC BY 4.0.',
+  mobimmlPianoProjectWebsite: 'View the piano transcription project on GitHub',
   audioModelDescription:
     'MuScriptor is an open-source multi-instrument audio transcription model licensed under CC BY-NC 4.0 for non-commercial use.',
   audioCommunityDescription:

@@ -94,6 +94,27 @@ pub(crate) fn list(home: &Path) -> Result<Vec<ModelService>> {
             });
         }
     }
+    if preferences.mobimml_piano_enabled {
+        let installed = crate::mobimml_piano::installed(home);
+        services.push(ModelService {
+            id: "mobimml-piano",
+            name: "Piano Transcription (ByteDance)",
+            location: "local",
+            capabilities: vec![ModelCapability {
+                id: "audio_transcription",
+                formats: vec!["wav"],
+                languages: None,
+                audio_options: Some(vec![]),
+                instruments: None,
+            }],
+            ready: installed,
+            status: if installed {
+                "installed"
+            } else {
+                "not-installed"
+            },
+        });
+    }
     if preferences.ossia_omr_enabled() {
         let (id, name) = match preferences.ossia_omr_provider {
             OssiaOmrProvider::Ossia => ("ossia", "Ossia OMR"),
@@ -263,6 +284,9 @@ fn select_audio_from(
 
 /// Bind queued remote operations to the address and key selected at submission.
 pub(crate) fn fingerprint(home: &Path, service: &str) -> Result<Option<ossia_types::ContentHash>> {
+    if service == "mobimml-piano" {
+        return Ok(Some(mobimml_piano_fingerprint()));
+    }
     if let Some(variant) = muscriptor_variant(service) {
         return Ok(Some(muscriptor_fingerprint(variant)));
     }
@@ -274,6 +298,19 @@ pub(crate) fn fingerprint(home: &Path, service: &str) -> Result<Option<ossia_typ
     }
     let preferences = crate::preferences::load(home)?;
     fingerprint_preferences(&preferences, service)
+}
+
+pub(super) fn mobimml_piano_fingerprint() -> ossia_types::ContentHash {
+    ossia_types::ContentHash::of(
+        format!(
+            "{}:{}:{}:{}",
+            crate::mobimml_piano::REPOSITORY,
+            crate::mobimml_piano::REVISION,
+            crate::mobimml_piano::SHA256,
+            crate::mobimml_piano::ADAPTER_VERSION
+        )
+        .as_bytes(),
+    )
 }
 
 pub(super) fn muscriptor_fingerprint(

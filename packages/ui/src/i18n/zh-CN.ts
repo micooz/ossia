@@ -376,6 +376,10 @@ export const zhCN: Record<MessageKey, string> = {
     '音频转写模型可以将音频转换为 MIDI，再由 Agent 整理为可读乐谱。可以同时配置多个，Agent 会自动使用它们。',
   audioExperimentalNotice: '此功能目前处于实验性阶段，如遇问题请反馈给开发者。',
   audioReportIssue: '在 GitHub 上反馈问题',
+  mobimmlPianoEnabled: '启用 Piano Transcription (ByteDance) 本地服务',
+  mobimmlPianoDescription:
+    'Piano Transcription (ByteDance) 是开源钢琴独奏转写模型，模型权重采用 CC BY 4.0 许可。',
+  mobimmlPianoProjectWebsite: '在 GitHub 上查看钢琴转写项目',
   audioModelDescription: 'MuScriptor 是开源多乐器音频转写模型，采用 CC BY-NC 4.0 非商用许可。',
   audioCommunityDescription: '以下模型由社区提供，请在下载和使用前查看所选模型的许可及使用条件。',
   deleteDownload: '删除',

@@ -1,4 +1,5 @@
 //! Audio transcription routing; each provider owns its execution and artifacts.
+mod mobimml_piano;
 mod muscriptor;
 
 use crate::{invalid, Result};
@@ -12,6 +13,14 @@ pub(super) struct Transcription {
     pub retained: PathBuf,
     pub original: PathBuf,
     pub model: AudioTranscriptionModel,
+}
+
+pub(super) fn confirmed_mobimml_piano(
+    home: &Path,
+    input: &[u8],
+    confirmation: &ContentHash,
+) -> bool {
+    mobimml_piano::confirmed(home, input, confirmation)
 }
 
 pub(super) fn confirmed_variant(
@@ -31,6 +40,24 @@ pub(super) fn transcribe(
     context: &RunContext,
 ) -> Result<Transcription> {
     match context.model_service.as_deref() {
+        Some("mobimml-piano") if format == InputFormat::Wav => {
+            let (bytes, retained, original) =
+                mobimml_piano::transcribe(home, input, confirmation, context)?;
+            Ok(Transcription {
+                bytes,
+                format: InputFormat::Midi,
+                retained,
+                original,
+                model: AudioTranscriptionModel {
+                    model: crate::mobimml_piano::REPOSITORY.into(),
+                    variant: None,
+                    instruments: None,
+                    revision: crate::mobimml_piano::REVISION.into(),
+                    runtime: "ONNX Runtime 1.31 CPU".into(),
+                    adapter_version: crate::mobimml_piano::ADAPTER_VERSION.into(),
+                },
+            })
+        }
         Some(service)
             if super::model_services::muscriptor_variant(service).is_some()
                 && format == InputFormat::Wav =>

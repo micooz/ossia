@@ -524,6 +524,74 @@ test('new recognition settings default to custom service', async ({ page }) => {
   await expect(omr.getByLabel('访问密钥')).toHaveValue('');
 });
 
+test('Piano Transcription (ByteDance) is independently enabled and its download can be cancelled', async ({
+  page,
+}) => {
+  await mockManagement(page);
+  await page.goto('/main.html');
+  await page.getByRole('button', { name: '音频转谱', exact: true }).click();
+  const piano = page.getByRole('switch', {
+    name: '启用 Piano Transcription (ByteDance) 本地服务',
+  });
+  const muscriptor = page.getByRole('switch', { name: '启用 MuScriptor 本地服务' });
+  const groups = page.locator('.settings-groups > .settings-group');
+  await expect(groups.nth(0)).toContainText('MuScriptor');
+  await expect(groups.nth(1)).toContainText('Piano Transcription (ByteDance)');
+  await expect(
+    page.getByText(
+      'Piano Transcription (ByteDance) 是开源钢琴独奏转写模型，模型权重采用 CC BY 4.0 许可。',
+    ),
+  ).toBeVisible();
+  await expect(page.getByRole('link', { name: '在 GitHub 上查看钢琴转写项目' })).toHaveAttribute(
+    'href',
+    'https://github.com/bytedance/piano_transcription',
+  );
+  await expect(
+    page.getByRole('link', { name: '查看模型来源: Piano Transcription (ByteDance)' }),
+  ).toHaveAttribute('href', 'https://huggingface.co/LanOss/mobimml-piano-transcription');
+  await expect(piano).not.toBeChecked();
+  await piano.click();
+  await expect(piano).toBeChecked();
+  await expect(muscriptor).not.toBeChecked();
+  await expect(page.getByRole('progressbar', { name: '下载中…40%' })).toBeVisible();
+  await expect(page.getByText('下载中…40%', { exact: true })).toBeVisible();
+  await piano.click();
+  await expect(piano).not.toBeChecked();
+  await expect(page.getByRole('progressbar')).toHaveCount(0);
+  await piano.click();
+  await expect(page.getByRole('progressbar', { name: '下载中…40%' })).toBeVisible();
+});
+
+test('piano model displays installed status and download errors like MuScriptor', async ({
+  page,
+}) => {
+  await mockManagement(page);
+  await page.goto('/main.html');
+  await page.evaluate(() => {
+    type Bridge = { invoke: (command: string, args?: unknown) => Promise<unknown> };
+    const bridge = (window as unknown as { __TAURI_INTERNALS__: Bridge }).__TAURI_INTERNALS__;
+    const original = bridge.invoke;
+    bridge.invoke = async (command, args) => {
+      const result = await original(command, args);
+      return command === 'management_mobimml_piano_status'
+        ? { ...(result as object), installed: true, error: '下载校验失败' }
+        : result;
+    };
+  });
+  await page.getByRole('button', { name: '音频转谱', exact: true }).click();
+  const piano = page.locator('.settings-group').filter({
+    has: page.getByRole('switch', { name: '启用 Piano Transcription (ByteDance) 本地服务' }),
+  });
+  await expect(piano.getByText('模型大小：147 MiB · 已下载', { exact: false })).toBeVisible();
+  await expect(piano.getByText('已下载', { exact: true })).toHaveCount(0);
+  await expect(piano.getByText('下载校验失败')).toHaveCount(0);
+  await expect(
+    page.getByText(
+      'Piano Transcription (ByteDance)：下载校验失败 可在“设置 → 关于”切换下载源后重试。',
+    ),
+  ).toBeVisible();
+});
+
 test('audio models can be enabled independently and download automatically', async ({ page }) => {
   await mockManagement(page);
   await page.goto('/main.html');

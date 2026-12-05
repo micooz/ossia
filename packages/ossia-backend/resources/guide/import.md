@@ -107,6 +107,9 @@ If no service is ready, tell the user where to configure one in **Model services
 Audio transcription**; MCP and CLI cannot change settings.
 MuScriptor models appear as separate services. A queued task remains bound to its
 chosen model and fails if that model is disabled before it starts.
+Piano Transcription (ByteDance) (`mobimml-piano`) is a local model for solo piano and includes
+sustain pedal events. It does not accept an instrument constraint. Compare its
+MIDI and score draft with the original recording.
 
 Each audio capability lists its supported `audioOptions`. Pass only supported
 options to `ossia_convert` or `ossia_import`; unsupported options are errors.
@@ -116,12 +119,12 @@ unknown or incomplete. Choose options from information available from the user;
 do not guess to fill them. Reuse the same list for a confirmation retry.
 
 Use `ossia_convert` to inspect a candidate or `ossia_import` to create a score.
-For MuScriptor, input must be PCM or 32-bit float WAV, 8–192 kHz, up to eight
+For local audio models, input must be PCM or 32-bit float WAV, 8–192 kHz, up to eight
 channels and 30 minutes. Its result is a MIDI draft; a confirmation retry reuses
 that result, including its original model, even if other models are enabled or disabled.
 The report provides the retained input as `audioOriginal`, output as
 `audioSource`, its format as `audioSourceFormat`, and model details including the
-selected `audioModel.variant` as `audioModel`. Audio results without a confirmation
+selected `audioModel.variant` when applicable as `audioModel`. Audio results without a confirmation
 marker are cache entries and may be removed by storage cleanup; transcribe the
 audio again if the reported MIDI is no longer available.
 

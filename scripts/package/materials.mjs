@@ -171,6 +171,11 @@ function notices(manifest) {
     'Audio sample sources, licenses, and processing are recorded in `ui/audio/manifest.json`; Salamander Grand Piano V2 by Alexander Holm is licensed under CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/).',
     '',
   ];
+  lines.push(
+    'MobiMML Piano uses an ONNX conversion of High-resolution Piano Transcription by Qiuqiang Kong and collaborators (https://doi.org/10.5281/zenodo.4034264); the checkpoint is distributed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).',
+    'The Rust decoder adapts the MIT-licensed piano_transcription_inference; its license is included as `licenses/mobimml-piano-inference-MIT.txt`.',
+    '',
+  );
   const groups = new Map();
   for (const dep of manifest.npmDependencies) {
     const key = dep.license || 'unknown';
@@ -207,6 +212,10 @@ export function materials(stage, target, entry, music21BsdPath) {
   const licenses = path.join(destination, 'licenses');
   fs.mkdirSync(licenses, { recursive: true });
   fs.copyFileSync(path.join(ROOT, 'LICENSE'), path.join(licenses, 'Ossia-GPL-3.0-or-later.txt'));
+  fs.copyFileSync(
+    path.join(ROOT, 'packages/ossia-transcription/src/mobimml_piano/UPSTREAM-LICENSE'),
+    path.join(licenses, 'mobimml-piano-inference-MIT.txt'),
+  );
   const engineLicenses = path.join(licenses, 'engine');
   fs.mkdirSync(engineLicenses, { recursive: true });
   fs.cpSync(

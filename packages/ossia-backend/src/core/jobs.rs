@@ -331,7 +331,18 @@ impl Runtime {
                     args.audio_options.as_ref(),
                 )
             });
-            if let Some(variant) = confirmed {
+            if args.confirmation.as_ref().is_some_and(|token| {
+                super::audio::confirmed_mobimml_piano(self.library.home(), &bytes, token)
+            }) {
+                if args
+                    .model_service
+                    .as_deref()
+                    .is_some_and(|id| id != "mobimml-piano")
+                {
+                    return Err(invalid("confirmation belongs to a different audio model"));
+                }
+                Some("mobimml-piano".to_string())
+            } else if let Some(variant) = confirmed {
                 let service = model_services::muscriptor_service(variant).0;
                 if !crate::preferences::load(self.library.home())?.muscriptor_enabled {
                     return Err(AppError::new(
