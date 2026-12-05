@@ -166,9 +166,9 @@
   position: absolute;
   inset-inline-end: 4px;
   inset-block-start: 50%;
-  inline-size: 2rem;
-  block-size: 2rem;
-  min-block-size: 2rem;
+  inline-size: 26px;
+  block-size: 26px;
+  min-block-size: 26px;
   transform: translateY(-50%);
   border-color: transparent;
   background: transparent;

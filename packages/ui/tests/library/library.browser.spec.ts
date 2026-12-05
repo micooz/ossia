@@ -38,6 +38,10 @@ test('library browses paginated scores with previews, search, sorting and layout
   });
   await page.goto('/');
   await expect(page.getByRole('heading', { name: '我的乐谱' })).toBeVisible();
+  const search = page.getByPlaceholder('搜索乐谱').locator('..');
+  await expect(search).toHaveCSS('border-top-style', 'solid');
+  await expect(search).toHaveCSS('border-top-width', '1px');
+  await expect(search).toHaveCSS('background-color', 'rgb(255, 255, 255)');
   await expect(page.locator('.score-card-title')).toHaveText(['Beta', 'Alpha']);
   await expect(page.locator('.score-preview-image')).toHaveCount(2);
   await expect(page.getByRole('button', { name: '已归档' })).toHaveCount(0);

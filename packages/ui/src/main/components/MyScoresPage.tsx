@@ -31,6 +31,8 @@ import {
 import { ScoreCard } from './ScoreCard.tsx';
 import { Segmented } from './ui.tsx';
 
+import '../../components/ui/ui.css';
+
 interface MyScoresPageProps {
   browser?: boolean;
   native: boolean;
@@ -332,7 +334,7 @@ export function MyScoresPage({
       </div>
 
       <div className="scores-toolbar">
-        <label className="score-search">
+        <label className="score-search ui-input">
           <Search aria-hidden="true" />
           <span className="visually-hidden">{t('searchScores')}</span>
           <input

@@ -89,3 +89,19 @@ test('selects and QR panels do not show focus outlines', async ({ context, page 
   await expect(panel).toBeVisible();
   await expect(panel).toHaveCSS('outline-style', 'none');
 });
+
+test('export input remains visible in light and dark themes', async ({ context, page }) => {
+  await mockScoreRuntime(context);
+  await page.goto(`/scores?documentId=${firstId}`);
+  await page.getByRole('button', { name: '导出', exact: true }).click();
+  const input = page.getByLabel('文件名');
+  const colors: string[] = [];
+  for (const theme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme: theme });
+    await input.focus();
+    await expect(input).toBeVisible();
+    await expect(input).toHaveCSS('outline-style', 'none');
+    colors.push(await input.evaluate((element) => getComputedStyle(element).backgroundColor));
+  }
+  expect(colors[0]).not.toBe(colors[1]);
+});

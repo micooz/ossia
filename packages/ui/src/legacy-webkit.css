@@ -77,9 +77,9 @@ button {
     color: var(--skills-notice-text);
   }
 
-  .score-search:focus-within {
+  .ui-input:focus,
+  .ui-input:focus-within {
     border-color: var(--accent);
-    box-shadow: 0 0 0 2px rgba(242, 185, 30, 0.2);
   }
 
   .agent-chip.is-on,

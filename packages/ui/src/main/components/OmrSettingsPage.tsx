@@ -3,6 +3,7 @@ import { ExternalLink } from 'lucide-react';
 import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react';
 
 import type { ToastKind } from '../../components/Toast.tsx';
+import { Input } from '../../components/ui/input.tsx';
 import { describe } from '../../errors.ts';
 import type {
   AudiverisInstallStatus,
@@ -418,7 +419,7 @@ export function OmrSettingsPage({
                       <span className="setting-note">{t('omrUrlDescription')}</span>
                     </div>
                     <div className="github-token-control">
-                      <input
+                      <Input
                         className="github-token-input omr-settings-input"
                         type="text"
                         inputMode="url"
@@ -465,7 +466,7 @@ export function OmrSettingsPage({
                       </div>
                     ) : (
                       <div className="omr-settings-inline">
-                        <input
+                        <Input
                           className="github-token-input omr-settings-input"
                           type="password"
                           autoComplete="off"

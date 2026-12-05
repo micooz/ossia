@@ -104,24 +104,39 @@
   opacity: 0.5;
   cursor: default;
 }
+:root {
+  --ui-field-height: 34px;
+}
 .ui-input {
   inline-size: 100%;
-  min-block-size: 2.35rem;
-  padding: 0.38rem 0.55rem;
+  min-block-size: var(--ui-field-height);
+  padding: 0 9px;
   border: 1px solid var(--rule, var(--line));
-  border-radius: 8px;
+  border-radius: 9px;
   background: var(--paper, var(--surface));
   color: var(--ink, var(--text));
   font: inherit;
-  font-size: max(1rem, 1em);
+  font-size: 12px;
   font-weight: 400;
 }
 .ui-textarea {
   min-block-size: 8rem;
+  padding-block: 0.38rem;
   resize: none;
 }
-.ui-input:focus {
-  border-color: var(--accent-border);
+.ui-input:focus,
+.ui-input:focus-within {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--line, var(--rule)));
+}
+.ui-input:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+@media (max-width: 680px) {
+  .ui-input:not(.score-search),
+  .score-search.ui-input input {
+    font-size: 16px;
+  }
 }
 .ui-checkbox,
 .ui-checkbox:hover:not(:disabled) {

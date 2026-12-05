@@ -83,6 +83,9 @@ test('About saves the update source and GitHub token', async ({ page }) => {
   await expect(tokenRow).toBeVisible();
   expect((await source.boundingBox())!.y).toBeLessThan((await tokenRow.boundingBox())!.y);
   expect((await source.boundingBox())!.y).toBeLessThan((await channel.boundingBox())!.y);
+  expect((await page.getByLabel('GitHub Token').boundingBox())!.height).toBe(
+    (await tokenRow.getByRole('button', { name: '保存' }).boundingBox())!.height,
+  );
   await page.getByLabel('GitHub Token').fill('github_pat_test');
   await page.locator('.update-token-row').getByRole('button', { name: '保存' }).click();
   await expect(page.getByText('••••••••test')).toBeVisible();

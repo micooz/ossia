@@ -1,6 +1,7 @@
 import { ArrowUpCircle, ExternalLink } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
+import { Input } from '../../components/ui/input.tsx';
 import type {
   ManagementPreferences,
   UpdateChannel,
@@ -331,7 +332,7 @@ export function AboutPage({
                           void saveToken(token);
                         }}
                       >
-                        <input
+                        <Input
                           className="github-token-input"
                           id="update-github-token"
                           type="password"

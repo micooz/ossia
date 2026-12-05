@@ -433,6 +433,9 @@ test('score recognition settings save a masked key and survive ordinary preferen
   const keyCenter = await center(omr.getByLabel('访问密钥'));
   const saveCenter = await center(omr.getByRole('button', { name: '保存', exact: true }));
   expect(Math.abs(keyCenter - saveCenter)).toBeLessThan(2);
+  expect((await omr.getByLabel('访问密钥').boundingBox())!.height).toBe(
+    (await omr.getByRole('button', { name: '保存', exact: true }).boundingBox())!.height,
+  );
   await omr.getByLabel('访问密钥').fill('ossia-token');
   await omr.getByRole('button', { name: '保存', exact: true }).click();
 
