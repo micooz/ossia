@@ -190,6 +190,8 @@ fn main() {
         LayoutOutcome,
         RuntimeEvent,
         AudioOptions,
+        MidiNotationEngine,
+        MidiNotation,
         ImportArgs,
         ConvertArgs,
         ContextArgs,

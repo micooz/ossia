@@ -5,6 +5,49 @@ use ossia_backend::*;
 use serde_json::json;
 use std::{sync::atomic::Ordering, time::Duration};
 
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn midi_notation_reaches_convert_and_import_jobs() {
+    let f = Fixture::new(true).await;
+    f.engine.notation_contexts.lock().unwrap().clear();
+    let options = MidiNotation {
+        engine: MidiNotationEngine::Music21,
+        tempo_bpm: Some(134),
+    };
+    let convert = ConvertArgs {
+        midi_notation: Some(options.clone()),
+        audio_options: None,
+        model_service: None,
+        path: "input.mid".into(),
+        format: Some(InputFormat::Midi),
+        verify_render: false,
+        include_source: false,
+        migrate_lilypond: false,
+        wait_ms: Some(5000),
+    };
+    let job = f.runtime.convert(convert, common::SOURCE.to_vec()).unwrap();
+    assert_eq!(job.state, JobState::Done);
+    let import = ImportArgs {
+        midi_notation: Some(options.clone()),
+        audio_options: None,
+        model_service: None,
+        title: None,
+        format: Some(InputFormat::Midi),
+        path: "input.mid".into(),
+        confirmation: None,
+        author: None,
+        expect: None,
+        reference: None,
+        wait_ms: Some(5000),
+    };
+    let job = f.runtime.import(import, common::SOURCE.to_vec()).unwrap();
+    assert_eq!(job.state, JobState::Done);
+    assert_eq!(
+        &*f.engine.notation_contexts.lock().unwrap(),
+        &[Some(options.clone()), Some(options)]
+    );
+    f.finish().await;
+}
+
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn long_conversion_survives_the_previous_ipc_deadline() {
     let f = Fixture::new(true).await;
@@ -45,6 +88,7 @@ async fn conversion_can_be_polled_and_cancelled_while_running_or_queued() {
     let f = Fixture::new(true).await;
     f.engine.hold.store(true, Ordering::Release);
     let args = ConvertArgs {
+        midi_notation: None,
         audio_options: None,
         model_service: None,
         path: "input.ly".into(),
@@ -89,6 +133,7 @@ async fn conversion_errors_are_recorded_on_the_job() {
         .runtime
         .convert(
             ConvertArgs {
+                midi_notation: None,
                 audio_options: None,
                 model_service: None,
                 path: "input.ly".into(),
@@ -127,6 +172,7 @@ async fn queued_conversion_keeps_the_selected_service_configuration() {
     );
     f.engine.hold.store(true, Ordering::Release);
     let local = ConvertArgs {
+        midi_notation: None,
         audio_options: None,
         model_service: None,
         path: "input.ly".into(),
@@ -144,6 +190,7 @@ async fn queued_conversion_keeps_the_selected_service_configuration() {
         .runtime
         .convert(
             ConvertArgs {
+                midi_notation: None,
                 audio_options: None,
                 model_service: Some("custom".into()),
                 path: "input.pdf".into(),
@@ -188,6 +235,7 @@ fn unfinished_conversion_is_interrupted_on_restart() {
     let job = runtime
         .convert(
             ConvertArgs {
+                midi_notation: None,
                 audio_options: None,
                 model_service: None,
                 path: "input.ly".into(),
@@ -213,6 +261,7 @@ fn unfinished_conversion_is_interrupted_on_restart() {
 async fn migration_uses_the_engine_and_keeps_the_original_unpublished() {
     let f = Fixture::new(true).await;
     let args = ConvertArgs {
+        midi_notation: None,
         audio_options: None,
         model_service: None,
         path: "old.ly".into(),
@@ -234,6 +283,7 @@ async fn migration_uses_the_engine_and_keeps_the_original_unpublished() {
     assert!(report.source.unwrap().contains("2.26.0"));
     assert_eq!(f.runtime.library.document_count().unwrap(), 1);
     let args = ConvertArgs {
+        midi_notation: None,
         audio_options: None,
         model_service: None,
         path: "input.mid".into(),
@@ -253,6 +303,7 @@ async fn migration_uses_the_engine_and_keeps_the_original_unpublished() {
 async fn convert_render_preflight_keeps_the_candidate_source() {
     let f = Fixture::new(true).await;
     let args = ConvertArgs {
+        midi_notation: None,
         audio_options: None,
         model_service: None,
         path: "input.ly".into(),
@@ -281,6 +332,7 @@ async fn convert_render_preflight_keeps_the_candidate_source() {
         f.runtime
             .convert(
                 ConvertArgs {
+                    midi_notation: None,
                     audio_options: None,
                     model_service: None,
                     path: "input.ly".into(),
@@ -308,6 +360,7 @@ async fn convert_omits_source_unless_requested() {
         f.runtime
             .convert(
                 ConvertArgs {
+                    midi_notation: None,
                     audio_options: None,
                     model_service: None,
                     path: "input.ly".into(),

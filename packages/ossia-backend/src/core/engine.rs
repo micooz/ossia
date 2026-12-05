@@ -8,6 +8,10 @@ use std::{
     path::{Path, PathBuf},
 };
 
+#[cfg(test)]
+#[path = "../../tests/unit/core/engine_music21.rs"]
+mod music21_tests;
+
 /// Routes score conversion between the local engine and transcription services.
 ///
 /// Rendering, rasterization and audio generation always delegate to the local engine.
@@ -40,6 +44,7 @@ impl RuntimeEngine {
         report.input_hash = ContentHash::of(input);
         report.engine_build_id = self.build_id.clone();
         report.model_service.clone_from(&context.model_service);
+        report.midi_notation.clone_from(&context.midi_notation);
         if report.status == ImportStatus::Refused && confirmation.is_some() {
             return Err(AppError::new(
                 ErrorCode::ImportRefused,
@@ -52,6 +57,7 @@ impl RuntimeEngine {
                     &report.input_hash,
                     &self.build_id,
                     &context.model_service,
+                    &context.midi_notation,
                     &report.source_hash,
                     &report.losses,
                     model,
@@ -61,6 +67,7 @@ impl RuntimeEngine {
                     &report.input_hash,
                     &self.build_id,
                     &context.model_service,
+                    &context.midi_notation,
                     &report.source_hash,
                     &report.losses,
                 ))

@@ -1,6 +1,22 @@
 use super::*;
 
 #[test]
+fn midi_notation_validates_format_engine_and_tempo() {
+    let mut options = MidiNotation {
+        engine: MidiNotationEngine::Music21,
+        tempo_bpm: Some(134),
+    };
+    assert!(validate_midi_notation(Some(&options), InputFormat::Midi).is_ok());
+    assert!(validate_midi_notation(Some(&options), InputFormat::Wav).is_ok());
+    assert!(validate_midi_notation(Some(&options), InputFormat::MusicXml).is_err());
+    options.tempo_bpm = Some(0);
+    assert!(validate_midi_notation(Some(&options), InputFormat::Midi).is_err());
+    options.tempo_bpm = Some(120);
+    options.engine = MidiNotationEngine::Midi2ly;
+    assert!(validate_midi_notation(Some(&options), InputFormat::Midi).is_err());
+}
+
+#[test]
 fn instrument_options_are_canonical_and_model_specific() {
     let mut options = ossia_types::AudioOptions {
         instruments: Some(vec![
@@ -40,6 +56,7 @@ fn instrument_options_are_canonical_and_model_specific() {
 #[test]
 fn long_score_import_has_more_time_than_an_ordinary_check() {
     let work = Work::Import(ImportWork {
+        midi_notation: None,
         audio_options: None,
         model_service: None,
         model_service_config: None,
@@ -114,6 +131,7 @@ fn confirmed_audio_can_be_queued_after_switching_to_an_uninstalled_model() {
         "http://localhost:3211".into(),
     );
     let args = ossia_types::ImportArgs {
+        midi_notation: None,
         audio_options: None,
         model_service: None,
         title: None,

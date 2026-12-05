@@ -44,6 +44,7 @@ impl EngineBackend for FixtureEngine {
             .map_err(|error| AppError::new(ErrorCode::InvalidEncoding, error.to_string()))?
             .to_owned();
         Ok(ImportReport {
+            midi_notation: None,
             model_service: None,
             status: ImportStatus::Clean,
             input_hash: ContentHash::of(input),

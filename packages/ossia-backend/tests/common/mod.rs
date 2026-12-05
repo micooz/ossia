@@ -33,6 +33,7 @@ pub struct Engine {
     pub legacy_render: AtomicBool,
     pub omr_source: Mutex<Option<String>>,
     pub model_contexts: Mutex<Vec<(Option<String>, Option<ContentHash>)>>,
+    pub notation_contexts: Mutex<Vec<Option<MidiNotation>>>,
     pub active: AtomicUsize,
     pub peak: AtomicUsize,
     pub documents: Mutex<Vec<DocumentId>>,
@@ -48,6 +49,7 @@ impl Default for Engine {
             legacy_render: AtomicBool::new(false),
             omr_source: Mutex::new(None),
             model_contexts: Mutex::new(Vec::new()),
+            notation_contexts: Mutex::new(Vec::new()),
             active: AtomicUsize::new(0),
             peak: AtomicUsize::new(0),
             documents: Mutex::new(Vec::new()),
@@ -100,6 +102,10 @@ impl EngineBackend for Engine {
         context: &RunContext,
     ) -> Result<ImportReport> {
         context.check()?;
+        self.notation_contexts
+            .lock()
+            .unwrap()
+            .push(context.midi_notation.clone());
         self.model_contexts.lock().unwrap().push((
             context.model_service.clone(),
             context.model_service_config.clone(),
@@ -107,6 +113,7 @@ impl EngineBackend for Engine {
         let source = String::from_utf8(input.to_vec())
             .map_err(|e| AppError::new(ErrorCode::InvalidEncoding, e.to_string()))?;
         Ok(ImportReport {
+            midi_notation: None,
             model_service: None,
             status: ImportStatus::Clean,
             input_hash: ContentHash::of(input),

@@ -329,6 +329,9 @@ pub struct ImportReport {
     /// Model service used for this conversion, when applicable.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub model_service: Option<String>,
+    /// MIDI notation settings used for the conversion, when selected.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub midi_notation: Option<MidiNotation>,
     /// Retained transcription MusicXML for this conversion, when applicable.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub omr_source: Option<String>,

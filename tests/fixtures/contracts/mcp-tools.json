@@ -395,6 +395,38 @@
             "tiff"
           ],
           "type": "string"
+        },
+        "MidiNotation": {
+          "additionalProperties": false,
+          "description": "Options for converting MIDI to notation.",
+          "properties": {
+            "engine": {
+              "$ref": "#/$defs/MidiNotationEngine"
+            },
+            "tempoBpm": {
+              "default": null,
+              "description": "Quarter notes per minute, from 4 to 1000; supported by music21 only.",
+              "format": "uint16",
+              "maximum": 65535,
+              "minimum": 0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "engine"
+          ],
+          "type": "object"
+        },
+        "MidiNotationEngine": {
+          "description": "MIDI notation conversion engine.",
+          "enum": [
+            "midi2ly",
+            "music21"
+          ],
+          "type": "string"
         }
       },
       "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -428,6 +460,18 @@
           "default": false,
           "description": "Include candidate source, including refused candidates.",
           "type": "boolean"
+        },
+        "midiNotation": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MidiNotation"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Optional MIDI notation conversion settings, also used for audio transcription."
         },
         "migrateLilypond": {
           "default": false,
@@ -591,6 +635,38 @@
           ],
           "type": "string"
         },
+        "MidiNotation": {
+          "additionalProperties": false,
+          "description": "Options for converting MIDI to notation.",
+          "properties": {
+            "engine": {
+              "$ref": "#/$defs/MidiNotationEngine"
+            },
+            "tempoBpm": {
+              "default": null,
+              "description": "Quarter notes per minute, from 4 to 1000; supported by music21 only.",
+              "format": "uint16",
+              "maximum": 65535,
+              "minimum": 0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "engine"
+          ],
+          "type": "object"
+        },
+        "MidiNotationEngine": {
+          "description": "MIDI notation conversion engine.",
+          "enum": [
+            "midi2ly",
+            "music21"
+          ],
+          "type": "string"
+        },
         "MusicExpectation": {
           "additionalProperties": false,
           "description": "Only explicitly supplied conditions are checked.",
@@ -745,6 +821,18 @@
               "type": "null"
             }
           ]
+        },
+        "midiNotation": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MidiNotation"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Optional MIDI notation conversion settings, also used for audio transcription."
         },
         "modelService": {
           "default": null,

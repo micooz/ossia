@@ -468,6 +468,7 @@ async fn list_defaults_to_twenty_items() {
             .runtime
             .import(
                 ImportArgs {
+                    midi_notation: None,
                     audio_options: None,
                     model_service: None,
                     title: Some(format!("extra-{index}")),
@@ -517,6 +518,7 @@ async fn import_infers_path_metadata_and_can_wait_for_completion() {
         .runtime
         .import(
             ImportArgs {
+                midi_notation: None,
                 audio_options: None,
                 model_service: None,
                 title: None,
@@ -561,6 +563,7 @@ async fn convert_and_import_share_the_playback_confirmation() {
     assert_eq!(report.status, ImportStatus::NeedsConfirmation);
     assert!(report.playback_error.is_some());
     let args = ImportArgs {
+        midi_notation: None,
         audio_options: None,
         model_service: None,
         title: None,
@@ -647,6 +650,7 @@ async fn layout_reports_page_structure_from_a_completed_job() {
         .runtime
         .import(
             ImportArgs {
+                midi_notation: None,
                 audio_options: None,
                 model_service: None,
                 title: Some("layout".into()),
@@ -705,6 +709,7 @@ async fn model_service_is_required_and_playback_confirmation_is_bound_to_it() {
     .unwrap();
     assert_eq!(report.status, ImportStatus::NeedsConfirmation);
     let args = ImportArgs {
+        midi_notation: None,
         audio_options: None,
         model_service: Some("ossia".into()),
         title: None,

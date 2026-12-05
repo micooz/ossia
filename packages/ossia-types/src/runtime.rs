@@ -193,9 +193,33 @@ pub struct AudioOptions {
     pub instruments: Option<Vec<String>>,
 }
 
+/// MIDI notation conversion engine.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema, TS)]
+#[serde(rename_all = "lowercase")]
+pub enum MidiNotationEngine {
+    #[default]
+    Midi2ly,
+    Music21,
+}
+
+/// Options for converting MIDI to notation.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema, TS)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct MidiNotation {
+    pub engine: MidiNotationEngine,
+    /// Quarter notes per minute, from 4 to 1000; supported by music21 only.
+    #[serde(default)]
+    #[ts(optional)]
+    pub tempo_bpm: Option<u16>,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema, TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ImportArgs {
+    /// Optional MIDI notation conversion settings, also used for audio transcription.
+    #[serde(default)]
+    #[ts(optional)]
+    pub midi_notation: Option<MidiNotation>,
     /// Selected enabled model service for transcription inputs.
     #[serde(default)]
     #[ts(optional)]
@@ -218,6 +242,10 @@ pub struct ImportArgs {
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema, TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ConvertArgs {
+    /// Optional MIDI notation conversion settings, also used for audio transcription.
+    #[serde(default)]
+    #[ts(optional)]
+    pub midi_notation: Option<MidiNotation>,
     /// Selected enabled model service for transcription inputs.
     #[serde(default)]
     #[ts(optional)]

@@ -106,6 +106,7 @@ async fn performance_evidence_filters_by_measure_and_exposes_pitch_names() {
         .runtime
         .import(
             ImportArgs {
+                midi_notation: None,
                 audio_options: None,
                 model_service: None,
                 title: Some("measured".into()),
@@ -154,6 +155,7 @@ async fn partial_measures_are_not_given_guessed_performance_numbers() {
         .runtime
         .import(
             ImportArgs {
+                midi_notation: None,
                 audio_options: None,
                 model_service: None,
                 title: Some("pickup".into()),
@@ -338,6 +340,7 @@ async fn import_returns_reference_verification_at_the_top_level() {
         .runtime
         .import(
             ImportArgs {
+                midi_notation: None,
                 audio_options: None,
                 model_service: None,
                 title: Some("reference copy".into()),
@@ -374,6 +377,7 @@ async fn source_pitch_evidence_covers_common_transpose_and_voice_forms() {
         .runtime
         .import(
             ImportArgs {
+                midi_notation: None,
                 audio_options: None,
                 model_service: None,
                 title: Some("subset".into()),

@@ -151,6 +151,14 @@ fn confirmation_reuses_original_model_after_selection_changes() {
             > old
     );
     assert_eq!(variant, MuscriptorVariant::SmallFp32);
+    context.midi_notation = Some(ossia_types::MidiNotation {
+        engine: ossia_types::MidiNotationEngine::Music21,
+        tempo_bpm: Some(134),
+    });
+    let (reused, reused_path, _, _) =
+        transcribe(home.path(), input, Some(&token), &context).unwrap();
+    assert_eq!(reused, midi);
+    assert_eq!(reused_path, cache.join("output.mid"));
     let other_token = ContentHash::of(b"unknown candidate");
     assert_eq!(
         transcribe(home.path(), input, Some(&other_token), &context)

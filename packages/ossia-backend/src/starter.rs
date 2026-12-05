@@ -149,6 +149,7 @@ async fn import_scores(runtime: &Runtime, scores: &[StarterScore]) -> Result<()>
         }
         let job = runtime.import(
             ImportArgs {
+                midi_notation: None,
                 audio_options: None,
                 model_service: None,
                 title: Some(score.title.clone()),

@@ -18,6 +18,23 @@ mod tests;
 use work::{output_destination, ConvertWork, ImportWork, OutputDestination};
 pub(super) use work::{Pending, Work};
 
+fn validate_midi_notation(options: Option<&MidiNotation>, format: InputFormat) -> Result<()> {
+    if let Some(options) = options {
+        if format != InputFormat::Midi && !format.is_audio() {
+            return Err(invalid("midiNotation requires MIDI or audio input"));
+        }
+        if let Some(bpm) = options.tempo_bpm {
+            if options.engine != MidiNotationEngine::Music21 {
+                return Err(invalid("tempoBpm requires the music21 engine"));
+            }
+            if !(4..=1000).contains(&bpm) {
+                return Err(invalid("tempoBpm must be between 4 and 1000"));
+            }
+        }
+    }
+    Ok(())
+}
+
 fn validate_audio_options(
     options: Option<&mut ossia_types::AudioOptions>,
     format: InputFormat,
@@ -143,6 +160,7 @@ impl Runtime {
         let timeout = job_timeout(&work);
         let mut context = RunContext::new(timeout);
         if let Work::Import(args) = &work {
+            context.midi_notation.clone_from(&args.midi_notation);
             context.model_service.clone_from(&args.model_service);
             context.audio_options.clone_from(&args.audio_options);
             context
@@ -150,6 +168,7 @@ impl Runtime {
                 .clone_from(&args.model_service_config);
         }
         if let Work::Convert(args) = &work {
+            context.midi_notation.clone_from(&args.args.midi_notation);
             context.model_service.clone_from(&args.model_service);
             context.audio_options.clone_from(&args.args.audio_options);
             context
@@ -232,6 +251,7 @@ impl Runtime {
             .format
             .or_else(|| input_format_from_path(&args.path))
             .ok_or_else(|| invalid("convert format is required when it cannot be inferred"))?;
+        validate_midi_notation(args.midi_notation.as_ref(), format)?;
         if args.migrate_lilypond && format != InputFormat::Ly {
             return Err(invalid("migrateLilypond requires LilyPond input"));
         }
@@ -293,6 +313,7 @@ impl Runtime {
             .ok_or_else(|| {
                 invalid("import format is required when it cannot be inferred from the path")
             })?;
+        validate_midi_notation(args.midi_notation.as_ref(), format)?;
         if let Some(instruments) = args
             .audio_options
             .as_mut()
@@ -371,6 +392,7 @@ impl Runtime {
         let job = self.enqueue(
             job,
             Work::Import(ImportWork {
+                midi_notation: args.midi_notation,
                 audio_options: args.audio_options,
                 model_service,
                 model_service_config,

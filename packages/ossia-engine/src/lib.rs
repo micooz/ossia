@@ -5,6 +5,7 @@ mod cache;
 mod compile;
 pub use compile::render_options_hash;
 mod diagnostics;
+mod midi_notation;
 mod musicxml;
 mod mxl;
 mod pdf;
@@ -308,6 +309,7 @@ impl Engine {
                     &serde_json::to_vec(&(
                         &report.input_hash,
                         self.build_id(),
+                        &context.midi_notation,
                         &report.source_hash,
                         &report.losses,
                     ))
@@ -347,11 +349,29 @@ impl Engine {
                 } else {
                     None
                 };
-                let input =
-                    source::strip_musicxml_source_paths(extracted.as_deref().unwrap_or(input));
+                let midi_xml = if format == InputFormat::Midi
+                    && context
+                        .midi_notation
+                        .as_ref()
+                        .is_some_and(|options| options.engine == MidiNotationEngine::Music21)
+                {
+                    Some(midi_notation::convert(
+                        input,
+                        context.midi_notation.as_ref().unwrap(),
+                        context,
+                    )?)
+                } else {
+                    None
+                };
+                let input = source::strip_musicxml_source_paths(
+                    midi_xml
+                        .as_deref()
+                        .or(extracted.as_deref())
+                        .unwrap_or(input),
+                );
                 let scratch = Scratch::new(&self.scratch_root)?;
-                let (tool, name, conversion_format) = match format {
-                    InputFormat::MusicXml | InputFormat::Mxl => {
+                let (tool, name, conversion_format) = match (format, midi_xml.is_some()) {
+                    (InputFormat::MusicXml | InputFormat::Mxl, _) | (InputFormat::Midi, true) => {
                         ("musicxml2ly", "input.musicxml", InputFormat::MusicXml)
                     }
                     _ => ("midi2ly", "input.mid", InputFormat::Midi),
@@ -434,8 +454,14 @@ impl Engine {
         let source_hash = (!text.is_empty()).then(|| ContentHash::of(text.as_bytes()));
         let token = if status == ImportStatus::NeedsConfirmation {
             Some(ContentHash::of(
-                &serde_json::to_vec(&(&input_hash, self.build_id(), &source_hash, &losses))
-                    .unwrap(),
+                &serde_json::to_vec(&(
+                    &input_hash,
+                    self.build_id(),
+                    &context.midi_notation,
+                    &source_hash,
+                    &losses,
+                ))
+                .unwrap(),
             ))
         } else {
             None
@@ -461,6 +487,9 @@ impl Engine {
         };
         Ok(ImportReport {
             model_service: None,
+            midi_notation: (format == InputFormat::Midi)
+                .then(|| context.midi_notation.clone())
+                .flatten(),
             status,
             input_hash,
             engine_build_id: self.build_id().into(),

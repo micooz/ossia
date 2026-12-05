@@ -200,6 +200,7 @@ impl Library {
                     &report.input_hash,
                     &report.engine_build_id,
                     &context.model_service,
+                    &context.midi_notation,
                     &report.source_hash,
                     &report.losses,
                     error,

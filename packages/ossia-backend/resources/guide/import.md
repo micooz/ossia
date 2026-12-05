@@ -33,8 +33,21 @@ from the extension. `title` defaults from the filename and `author` defaults to
 | `.musicxml`, `.xml`                              | MusicXML converted locally by `musicxml2ly`.                                                                                                                                                                                       |
 | `.mxl`                                           | Compressed MusicXML converted locally; the archive must contain exactly one rootfile in `META-INF/container.xml`.                                                                                                                  |
 | `.wav`                                           | Uses an enabled audio transcription service; see the workflow below.                                                                                                                                                               |
-| `.mid`, `.midi`                                  | MIDI converted locally by `midi2ly`.                                                                                                                                                                                               |
+| `.mid`, `.midi`                                  | MIDI converted locally by `midi2ly` by default, or optionally by music21.                                                                                                                                                          |
 | `.pdf`, `.png`, `.jpg`, `.jpeg`, `.tif`, `.tiff` | `ossia_import` and `ossia_convert` use an enabled score transcription service. Without one, follow the visual transcription workflow below. Transcription may take up to 30 minutes and must return exactly one MusicXML movement. |
+
+For MIDI and WAV inputs, `midiNotation` selects the notation converter. The
+default is `{"engine":"midi2ly"}`. Use
+`{"engine":"music21","tempoBpm":134}` to select music21 and provide an
+estimated quarter-note tempo from 4 to 1000 BPM. Without `tempoBpm`, music21
+uses the MIDI tempo map, or the MIDI default of 120 BPM if none is present.
+An override preserves event times before quantization and requires a format 0 or
+1 MIDI with ticks-per-quarter timing. music21 quantizes timing and does not
+estimate tempo or split piano hands. If rhythms are fragmented, try music21 with
+a tempo estimated from the audio or note timings when available. Compare the
+candidate with the MIDI and inspect conversion losses before choosing it. Retry
+confirmation with the same options. Audio transcription caches its MIDI independently
+of these notation options.
 
 ## Import reports and validation
 
