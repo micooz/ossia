@@ -1,0 +1,389 @@
+import { spawn, spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import net from 'node:net';
+import os from 'node:os';
+import path from 'node:path';
+
+import {
+  APP_BUNDLE,
+  APP_VERSION,
+  BUILD_STAMP,
+  ROOT,
+  STARTER_MANIFEST,
+  run,
+  specFor,
+} from './common.mjs';
+import { windowsInstallerArgs, withWindowsInstallState } from './windows-install-state.mjs';
+
+async function freePort() {
+  const server = net.createServer();
+  await new Promise((resolve, reject) => {
+    server.once('error', reject);
+    server.listen(0, '127.0.0.1', resolve);
+  });
+  const port = server.address().port;
+  await new Promise((resolve, reject) =>
+    server.close((error) => (error ? reject(error) : resolve())),
+  );
+  return port;
+}
+
+function wait(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function processExit(child) {
+  return new Promise((resolve) => {
+    if (child.exitCode !== null || child.signalCode !== null) resolve();
+    else child.once('exit', resolve);
+  });
+}
+
+async function terminate(child) {
+  if (!child || child.exitCode !== null || child.signalCode !== null) return;
+  child.kill('SIGTERM');
+  await Promise.race([processExit(child), wait(3000)]);
+  if (child.exitCode === null && child.signalCode === null) {
+    child.kill('SIGKILL');
+    await Promise.race([processExit(child), wait(1000)]);
+  }
+}
+
+async function waitFor(check, timeout = 30000) {
+  const start = Date.now();
+  while (Date.now() - start < timeout) {
+    try {
+      if (await check()) return;
+    } catch {}
+    await wait(200);
+  }
+  throw new Error('timed out waiting for packaged backend');
+}
+
+/** Wait for starter imports and previews while they continue making progress. */
+export async function waitForStarterPreviews(
+  baseUrl,
+  starters,
+  { fetcher = fetch, now = Date.now, pause = wait, timeout = 150_000 } = {},
+) {
+  const imported = new Set();
+  const ready = new Set();
+  let importJob;
+  let importStarted;
+  let lastProgress = now();
+  while (ready.size < starters.length) {
+    const response = await fetcher(`${baseUrl}/api/v1/library/scores?limit=200&offset=0`);
+    if (!response.ok) throw new Error(`starter score list returned HTTP ${response.status}`);
+    const page = await response.json();
+    const documents = new Map(page.items.map((score) => [score.title, score.documentId]));
+    for (const { title } of starters) {
+      const documentId = documents.get(title);
+      if (!documentId || ready.has(title)) continue;
+      if (!imported.has(title)) {
+        imported.add(title);
+        lastProgress = now();
+      }
+      const previewResponse = await fetcher(
+        `${baseUrl}/api/v1/library/scores/${encodeURIComponent(documentId)}/preview`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ retry: false }),
+        },
+      );
+      if (!previewResponse.ok) {
+        throw new Error(`starter preview ${title} returned HTTP ${previewResponse.status}`);
+      }
+      const preview = await previewResponse.json();
+      if (preview.state === 'failed') {
+        throw new Error(`starter preview ${title} failed: ${JSON.stringify(preview.error)}`);
+      }
+      if (preview.state === 'ready') {
+        ready.add(title);
+        lastProgress = now();
+      }
+    }
+    if (ready.size === starters.length) return;
+    const statusResponse = await fetcher(`${baseUrl}/api/v1/status`);
+    if (!statusResponse.ok)
+      throw new Error(`starter status returned HTTP ${statusResponse.status}`);
+    const status = await statusResponse.json();
+    const currentImport = status.jobs.find((job) => job.kind === 'import-request');
+    if (importJob && currentImport?.jobId !== importJob) {
+      const jobResponse = await fetcher(`${baseUrl}/api/v1/jobs/${encodeURIComponent(importJob)}`);
+      if (!jobResponse.ok) throw new Error(`starter import returned HTTP ${jobResponse.status}`);
+      const { job } = await jobResponse.json();
+      if (job.state !== 'done') {
+        throw new Error(`starter import ${job.state}: ${JSON.stringify(job.error)}`);
+      }
+      importJob = undefined;
+      lastProgress = now();
+    }
+    if (currentImport && currentImport.jobId !== importJob) {
+      importJob = currentImport.jobId;
+      importStarted = now();
+      lastProgress = now();
+    }
+    // Starter imports have their own ten-minute deadline in the backend.
+    const stalled = importJob
+      ? now() - importStarted >= 10 * 60_000
+      : now() - lastProgress >= timeout;
+    if (stalled) {
+      const missing = starters.filter(({ title }) => !ready.has(title)).map(({ title }) => title);
+      throw new Error(
+        `timed out waiting for starter previews: ${missing.join(', ')}; import job: ${importJob ?? 'none'}`,
+      );
+    }
+    await pause(200);
+  }
+}
+
+const EXECUTABLE_NAMES = new Set(['ossia', 'ossia.exe', 'ossia-desktop', 'ossia-desktop.exe']);
+
+export function inspectPayload(root) {
+  let executable;
+  let resources;
+  const pending = [root];
+  while (pending.length) {
+    const directory = pending.pop();
+    const entries = fs.readdirSync(directory, { withFileTypes: true });
+    if (
+      !resources &&
+      fs.existsSync(path.join(directory, 'engine/resources.json')) &&
+      fs.existsSync(path.join(directory, 'ui/index.html'))
+    ) {
+      resources = directory;
+    }
+    for (const entry of entries) {
+      const absolute = path.join(directory, entry.name);
+      if (entry.isDirectory()) {
+        pending.push(absolute);
+      } else if (entry.isFile() && EXECUTABLE_NAMES.has(entry.name.toLowerCase())) {
+        if (process.platform !== 'win32' && (fs.statSync(absolute).mode & 0o111) === 0) continue;
+        executable = absolute;
+      }
+    }
+  }
+  if (!executable) throw new Error(`packaged executable not found under ${root}`);
+  if (!resources) throw new Error(`packaged resources not found under ${root}`);
+  for (const relative of [
+    'engine/resources.json',
+    'ui/index.html',
+    'ui/audio/manifest.json',
+    'docs/lilypond/2.26.0/manifest.json',
+  ]) {
+    if (!fs.existsSync(path.join(resources, relative))) {
+      throw new Error(`packaged resources are missing ${relative} under ${resources}`);
+    }
+  }
+  const audio = path.join(resources, 'ui/audio');
+  const catalog = JSON.parse(fs.readFileSync(path.join(audio, 'manifest.json'), 'utf8'));
+  for (const [instrument, entry] of Object.entries(catalog.instruments)) {
+    if (!entry.samples?.length) throw new Error(`packaged audio has no ${instrument} samples`);
+    for (const sample of entry.samples) {
+      for (const format of ['ogg', 'mp3']) {
+        const relative = sample[format];
+        if (
+          typeof relative !== 'string' ||
+          path.isAbsolute(relative) ||
+          relative.split('/').includes('..')
+        ) {
+          throw new Error(`invalid packaged ${instrument} sample path: ${relative}`);
+        }
+        if (!fs.existsSync(path.join(audio, relative))) {
+          throw new Error(`packaged ${instrument} sample is missing: ${relative}`);
+        }
+      }
+    }
+  }
+  return { executable, resources };
+}
+
+async function verifyPayload(root, label, entry) {
+  const { executable, resources } = inspectPayload(root);
+  verifyMaterials(resources, entry, run('git', ['rev-parse', 'HEAD']).trim());
+  const version = run(executable, ['--version']).trim();
+  if (!version.includes(APP_VERSION)) {
+    throw new Error(
+      `${label} executable reports ${JSON.stringify(version)}, expected ${APP_VERSION}`,
+    );
+  }
+  const inventory = JSON.parse(fs.readFileSync(path.join(resources, 'engine/resources.json')));
+  if (inventory.engineBuildId !== entry.engineBuildId) {
+    throw new Error(`${label} bundled engine does not match the lock`);
+  }
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'ossia-smoke-home-'));
+  try {
+    const doctor = JSON.parse(run(executable, ['--home', home, 'doctor']));
+    if (!doctor.engine?.ok) {
+      throw new Error(`${label} doctor failed: ${JSON.stringify(doctor.engine)}`);
+    }
+    const port = await freePort();
+    const child = spawn(executable, ['--home', home, '--port', String(port), 'serve'], {
+      stdio: 'ignore',
+      windowsHide: true,
+    });
+    try {
+      try {
+        await waitFor(async () => {
+          const response = await fetch(`http://127.0.0.1:${port}/`);
+          return response.ok && (await response.text()).includes('Ossia');
+        });
+      } catch (error) {
+        if (child.exitCode !== null) {
+          throw new Error(`${label} backend exited with code ${child.exitCode}`);
+        }
+        throw error;
+      }
+      const status = JSON.parse(run(executable, ['--home', home, 'status']));
+      if (!status.runtime?.webBaseUrl) throw new Error(`${label} status has no webBaseUrl`);
+      const starters = JSON.parse(fs.readFileSync(STARTER_MANIFEST, 'utf8')).scores;
+      await waitForStarterPreviews(`http://127.0.0.1:${port}`, starters);
+    } finally {
+      try {
+        run(executable, ['--home', home, 'stop']);
+      } catch {}
+      await terminate(child);
+    }
+  } finally {
+    fs.rmSync(home, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
+  }
+}
+
+/** Verify that the installed payload contains its license and source information. */
+export function verifyMaterials(resources, entry, commit) {
+  const licenses = path.join(resources, 'licenses');
+  for (const relative of [
+    'Ossia-GPL-3.0-or-later.txt',
+    'THIRD-PARTY-NOTICES.md',
+    'SOURCE-MANIFEST.json',
+    'BUILD-INFO.json',
+    'engine',
+    'documentation',
+    'rust',
+    'npm',
+  ]) {
+    if (!fs.existsSync(path.join(licenses, relative))) {
+      throw new Error(`packaged license materials are missing ${relative}`);
+    }
+  }
+  const manifest = JSON.parse(fs.readFileSync(path.join(licenses, 'SOURCE-MANIFEST.json'), 'utf8'));
+  const build = JSON.parse(fs.readFileSync(path.join(licenses, 'BUILD-INFO.json'), 'utf8'));
+  if (
+    build.commit !== commit ||
+    manifest.source?.commit !== build.commit ||
+    manifest.commit !== build.commit ||
+    manifest.source?.tag !== build.buildStamp ||
+    manifest.source?.url !== `https://github.com/micooz/ossia/archive/${build.commit}.tar.gz` ||
+    manifest.appVersion !== APP_VERSION ||
+    build.appVersion !== APP_VERSION ||
+    build.buildStamp !== BUILD_STAMP ||
+    manifest.target !== build.target ||
+    build.engineBuildId !== entry.engineBuildId
+  ) {
+    throw new Error('packaged source and build information do not match');
+  }
+}
+
+async function verifyDmg(dmgPath, entry) {
+  const mount = fs.mkdtempSync(path.join(os.tmpdir(), 'ossia-dmg-'));
+  try {
+    run('hdiutil', ['attach', '-nobrowse', '-readonly', '-mountpoint', mount, dmgPath]);
+    await verifyPayload(mount, 'DMG', entry);
+  } finally {
+    try {
+      run('hdiutil', ['detach', mount, '-quiet', '-force']);
+    } catch {}
+    fs.rmSync(mount, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
+  }
+}
+
+function temporaryDirectory(prefix) {
+  const base = process.env.RUNNER_TEMP || os.tmpdir();
+  const directory = fs.mkdtempSync(path.join(base, prefix));
+  if (process.platform !== 'win32' || !/\s/.test(directory)) return directory;
+  return fs.mkdtempSync(path.join(process.env.SystemDrive || 'C:', prefix));
+}
+
+function findFile(root, match) {
+  const pending = [root];
+  while (pending.length) {
+    const directory = pending.pop();
+    for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+      const absolute = path.join(directory, entry.name);
+      if (entry.isDirectory()) pending.push(absolute);
+      else if (entry.isFile() && match(entry.name)) return absolute;
+    }
+  }
+}
+
+async function installWindows(installer, root) {
+  const result = spawnSync(installer, windowsInstallerArgs(root), {
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'pipe'],
+    windowsHide: true,
+  });
+  if (result.error) throw result.error;
+  if (result.status !== 0) {
+    throw new Error(`Windows installer failed (${result.status}): ${result.stderr.trim()}`);
+  }
+  await waitFor(() => inspectPayload(root));
+}
+
+async function uninstallWindows(root) {
+  if (!fs.existsSync(root)) return;
+  const uninstaller = findFile(root, (name) => /^uninstall.*\.exe$/i.test(name));
+  if (uninstaller) {
+    const result = spawnSync(uninstaller, ['/S'], {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'pipe'],
+      windowsHide: true,
+    });
+    if (result.error) throw result.error;
+    if (result.status !== 0) {
+      throw new Error(`Windows uninstaller failed (${result.status}): ${result.stderr.trim()}`);
+    }
+  }
+  await waitFor(() => !fs.existsSync(root), 10000).catch(() => {});
+  fs.rmSync(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
+}
+
+export async function verifyArtifacts(target, artifactDir, files, entry) {
+  const spec = specFor(target);
+  if (spec.platform === 'macos') {
+    await verifyPayload(path.join(artifactDir, APP_BUNDLE), 'app bundle', entry);
+    const disk = files.find((file) => file.endsWith('.dmg'));
+    await verifyDmg(disk, entry);
+    const zip = files.find((file) => file.endsWith('.zip'));
+    const root = temporaryDirectory('ossia-zip-');
+    try {
+      run('ditto', ['-x', '-k', zip, root]);
+      await verifyPayload(root, 'ZIP', entry);
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true });
+    }
+    return;
+  }
+  if (spec.platform === 'windows') {
+    const installer = files.find((file) => file.endsWith('.exe'));
+    const root = temporaryDirectory('ossia-install-');
+    const config = JSON.parse(
+      fs.readFileSync(path.join(ROOT, 'packages/desktop/src-tauri/tauri.conf.json'), 'utf8'),
+    );
+    const productName = config.productName;
+    const manufacturer = config.bundle?.publisher;
+    if (!productName || !manufacturer) {
+      throw new Error('Windows packaging requires productName and bundle.publisher');
+    }
+    await withWindowsInstallState({ productName, manufacturer }, async () => {
+      try {
+        await installWindows(installer, root);
+        await verifyPayload(root, 'Windows installer', entry);
+      } finally {
+        await uninstallWindows(root);
+      }
+    });
+    return;
+  }
+  throw new Error(`unsupported package platform: ${spec.platform}`);
+}
