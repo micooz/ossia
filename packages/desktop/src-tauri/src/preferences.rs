@@ -16,6 +16,35 @@ pub fn initialize(config: &server::Config) -> Result<UiPreferences> {
     Ok(preferences)
 }
 
+pub fn rollback(
+    home: &std::path::Path,
+    previous: &UiPreferences,
+    saved: &UiPreferences,
+) -> Result<()> {
+    let _guard = ossia_backend::preferences::lock(home)?;
+    let mut current = ossia_backend::preferences::load(home)?;
+    macro_rules! restore {
+        ($($field:ident),+ $(,)?) => {
+            $(if previous.$field != saved.$field && current.$field == saved.$field {
+                current.$field = previous.$field;
+            })+
+        };
+    }
+    restore!(
+        theme,
+        language,
+        tray_click_action,
+        startup_action,
+        storage_cache_limit,
+        storage_auto_cleanup,
+        lan_access,
+        auto_download,
+        update_channel,
+        update_source,
+    );
+    ossia_backend::preferences::save(home, &current)
+}
+
 pub fn system_language() -> UiLanguage {
     sys_locale::get_locale()
         .as_deref()

@@ -120,7 +120,36 @@ fn integrator(config: &server::Config) -> Result<ossia_integrations::Integrator>
 async fn stop_runtime(config: &server::Config) -> Result<()> {
     let discovery = ipc::connect(&config.home).await?;
     ipc::call(&discovery.endpoint, "stop", json!({})).await?;
+    let deadline = tokio::time::Instant::now() + Duration::from_secs(20);
+    while ipc::connect(&config.home)
+        .await
+        .is_ok_and(|current| current.runtime.instance_id == discovery.runtime.instance_id)
+    {
+        if tokio::time::Instant::now() >= deadline {
+            return Err(AppError::new(
+                ErrorCode::Conflict,
+                "runtime did not stop within 20 seconds",
+            ));
+        }
+        tokio::time::sleep(Duration::from_millis(50)).await;
+    }
     Ok(())
+}
+
+async fn restart_after_preferences_save(
+    config: &server::Config,
+    file_guard: std::fs::File,
+    executable: &std::path::Path,
+    parent_pid: u32,
+) -> Result<ipc::Discovery> {
+    // The backend migrates preferences at startup and needs this same file lock.
+    drop(file_guard);
+    match stop_runtime(config).await {
+        Ok(()) => {}
+        Err(error) if error.code == ErrorCode::RuntimeUnavailable => {}
+        Err(error) => return Err(error),
+    }
+    server::ensure_runtime_owned(config, executable, parent_pid).await
 }
 
 async fn notify_runtime_language(
@@ -446,21 +475,19 @@ async fn management_preferences_change(
         return Err(error);
     }
     if lan_changed && was_running {
-        let restart = async {
-            match stop_runtime(&config).await {
-                Ok(()) => {}
-                Err(error) if error.code == ErrorCode::RuntimeUnavailable => {}
-                Err(error) => return Err(error),
+        let restart = match std::env::current_exe() {
+            Ok(executable) => {
+                restart_after_preferences_save(&config, file_guard, &executable, std::process::id())
+                    .await
             }
-            let executable = std::env::current_exe().map_err(storage)?;
-            server::ensure_runtime_owned(&config, &executable, std::process::id()).await?;
-            Ok(())
-        }
-        .await;
+            Err(error) => {
+                drop(file_guard);
+                Err(storage(error))
+            }
+        };
         if let Err(error) = restart {
-            if let Ok(preferences_lock) = state.preferences_lock.lock() {
-                let _ = ossia_backend::preferences::save(&config.home, &previous);
-                drop(preferences_lock);
+            if let Err(rollback_error) = preferences::rollback(&config.home, &previous, &next) {
+                eprintln!("ossia: cannot restore preferences: {rollback_error}");
             }
             let _ = tray::apply(
                 &app,
@@ -474,6 +501,8 @@ async fn management_preferences_change(
             }
             return Err(error);
         }
+    } else {
+        drop(file_guard);
     }
     if previous.update_channel != next.update_channel
         || previous.update_source != next.update_source
@@ -492,7 +521,6 @@ async fn management_preferences_change(
             service.set_source(next.update_source);
         }
     }
-    drop(file_guard);
     drop(runtime_guard);
     if previous.language != next.language {
         if let Err(error) = notify_runtime_language(&config, next.language).await {

@@ -2,6 +2,23 @@ use super::*;
 use std::path::PathBuf;
 
 #[test]
+fn rollback_preserves_unrelated_changes() {
+    let root = tempfile::tempdir().unwrap();
+    let previous = UiPreferences::default();
+    let mut saved = previous.clone();
+    saved.lan_access = true;
+    let mut concurrent = saved.clone();
+    concurrent.audiveris_enabled = true;
+    ossia_backend::preferences::save(root.path(), &concurrent).unwrap();
+
+    rollback(root.path(), &previous, &saved).unwrap();
+
+    let restored = ossia_backend::preferences::load(root.path()).unwrap();
+    assert!(!restored.lan_access);
+    assert!(restored.audiveris_enabled);
+}
+
+#[test]
 fn autostart_args_preserve_runtime_configuration() {
     let config = server::Config {
         home: PathBuf::from("/tmp/ossia home"),

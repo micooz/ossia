@@ -62,3 +62,45 @@ async fn snapshot_reports_normalized_data_paths() {
     assert!(!status.home.contains(r"\\?\"));
     assert!(!status.engine_root.contains(r"\\?\"));
 }
+
+#[tokio::test]
+#[ignore = "requires OSSIA_TEST_EXECUTABLE and OSSIA_TEST_LILYPOND_ROOT"]
+async fn changing_lan_access_restarts_the_running_backend() {
+    let root = tempfile::tempdir().unwrap();
+    let home = root.path().canonicalize().unwrap();
+    let executable = std::path::PathBuf::from(std::env::var_os("OSSIA_TEST_EXECUTABLE").unwrap());
+    let engine = std::path::PathBuf::from(std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").unwrap());
+    let config = server::Config {
+        home: home.clone(),
+        port: 0,
+        engine_root: engine,
+        docs_root: root.path().join("docs"),
+        static_dir: None,
+        dev_origin: None,
+        listen: None,
+        public_url: None,
+    };
+    let mut runtime = server::ensure_runtime_owned(&config, &executable, std::process::id())
+        .await
+        .unwrap();
+    for enabled in [true, false] {
+        let guard = ossia_backend::preferences::lock(&home).unwrap();
+        let mut settings = ossia_backend::preferences::load(&home).unwrap();
+        settings.lan_access = enabled;
+        ossia_backend::preferences::save(&home, &settings).unwrap();
+        let previous_id = runtime.runtime.instance_id;
+        runtime = restart_after_preferences_save(&config, guard, &executable, std::process::id())
+            .await
+            .unwrap();
+        assert_ne!(runtime.runtime.instance_id, previous_id);
+        assert_eq!(
+            ossia_backend::preferences::load(&home).unwrap().lan_access,
+            enabled
+        );
+        assert_eq!(
+            ipc::connect(&home).await.unwrap().runtime.instance_id,
+            runtime.runtime.instance_id
+        );
+    }
+    stop_runtime(&config).await.unwrap();
+}
