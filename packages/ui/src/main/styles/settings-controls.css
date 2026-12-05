@@ -285,6 +285,21 @@ code.setting-value {
   background: color-mix(in srgb, var(--danger) 5%, var(--surface));
 }
 
+.settings-lan-confirm.is-enabling {
+  border-color: color-mix(in srgb, var(--accent) 28%, var(--line));
+  background: color-mix(in srgb, var(--accent) 5%, var(--surface));
+}
+
+.settings-lan-confirm .action-row button.primary,
+.settings-lan-confirm .action-row button.danger {
+  background: var(--surface);
+}
+
+.settings-lan-confirm .action-row button.primary:hover:not(:disabled),
+.settings-lan-confirm .action-row button.danger:hover:not(:disabled) {
+  background: var(--hover-surface);
+}
+
 .confirm-card p {
   margin: 0;
   color: var(--muted);

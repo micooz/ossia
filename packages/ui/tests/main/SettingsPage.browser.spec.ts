@@ -228,6 +228,15 @@ test('LAN access requires confirmation and shows the restarted service address',
   const confirm = page.getByRole('alertdialog', { name: '开启局域网访问？' });
   await expect(confirm).toHaveText(/更改此设置会重启本地服务，正在执行的编辑任务会被取消。/);
   await expect(confirm).not.toContainText('服务没有用户身份验证');
+  const enableColors = await confirm.evaluate((element) => {
+    const button = element.querySelector('.action-row button:last-child')!;
+    return {
+      border: getComputedStyle(element).borderColor,
+      background: getComputedStyle(element).backgroundColor,
+      button: getComputedStyle(button).color,
+      buttonBackground: getComputedStyle(button).backgroundColor,
+    };
+  });
   await confirm.getByRole('button', { name: '开启' }).click();
   await expect(lan).toBeChecked();
   await expect(page.getByRole('region', { name: '行为' }).locator('code')).toHaveText(
@@ -239,6 +248,19 @@ test('LAN access requires confirmation and shows the restarted service address',
   await expect(disable).toContainText(
     '其他局域网设备将无法再打开乐谱。更改此设置会重启本地服务，正在执行的编辑任务会被取消。',
   );
+  const disableColors = await disable.evaluate((element) => {
+    const button = element.querySelector('.action-row button:last-child')!;
+    return {
+      border: getComputedStyle(element).borderColor,
+      background: getComputedStyle(element).backgroundColor,
+      button: getComputedStyle(button).color,
+      buttonBackground: getComputedStyle(button).backgroundColor,
+    };
+  });
+  expect(disableColors.border).not.toBe(enableColors.border);
+  expect(disableColors.background).not.toBe(enableColors.background);
+  expect(disableColors.button).not.toBe(enableColors.button);
+  expect(disableColors.buttonBackground).toBe(enableColors.buttonBackground);
   await disable.getByRole('button', { name: '取消' }).click();
   await expect(lan).toBeChecked();
 });
@@ -563,7 +585,9 @@ test('audio model description follows platform support and service state', async
   });
   await page.getByRole('button', { name: '音频转谱', exact: true }).click();
   await expect(
-    page.getByText('当前操作系统不支持运行此模型，目前支持 macOS (Apple Silicon) 和 Windows x64 操作系统。'),
+    page.getByText(
+      '当前操作系统不支持运行此模型，目前支持 macOS (Apple Silicon) 和 Windows x64 操作系统。',
+    ),
   ).toBeVisible();
   await expect(community).toHaveCount(0);
   await expect(

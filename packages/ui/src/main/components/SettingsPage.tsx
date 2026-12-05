@@ -183,7 +183,7 @@ export function SettingsPage({
           </div>
           {pendingLanAccess !== null && (
             <div
-              className="confirm-card settings-lan-confirm"
+              className={`confirm-card settings-lan-confirm${pendingLanAccess ? ' is-enabling' : ''}`}
               role="alertdialog"
               aria-labelledby="lan-confirm-title"
             >
@@ -200,7 +200,7 @@ export function SettingsPage({
                   {t('cancel')}
                 </button>
                 <button
-                  className={pendingLanAccess ? 'danger' : 'primary'}
+                  className={pendingLanAccess ? 'primary' : 'danger'}
                   type="button"
                   disabled={disabled}
                   onClick={onConfirmLanAccess}
