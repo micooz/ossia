@@ -49,6 +49,12 @@ candidate with the MIDI and inspect conversion losses before choosing it. Retry
 confirmation with the same options. Audio transcription caches its MIDI independently
 of these notation options.
 
+The `midi2ly` path preserves sustain pedal (MIDI CC 64) as LilyPond pedal
+markings when each affected staff has one unambiguous MIDI channel. Half-pedal
+values are converted to on/off and reported as a loss. Unmappable pedal events
+and pedal events on the music21 path are also reported as losses; inspect the
+report before confirming the import.
+
 ## Import reports and validation
 
 Direct `.ly` imports require one consistent top-level `\version` declaration

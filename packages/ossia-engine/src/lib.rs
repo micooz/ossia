@@ -6,6 +6,7 @@ mod compile;
 pub use compile::render_options_hash;
 mod diagnostics;
 mod midi_notation;
+mod midi_pedal;
 mod musicxml;
 mod mxl;
 mod pdf;
@@ -341,6 +342,7 @@ impl Engine {
                 })?
                 .to_owned(),
             InputFormat::MusicXml | InputFormat::Mxl | InputFormat::Midi => {
+                let original_input = input;
                 if format == InputFormat::Midi {
                     ossia_score::parse_midi(input)?;
                 }
@@ -409,7 +411,22 @@ impl Engine {
                 }
                 match fs::read_to_string(scratch.path().join("converted.ly")) {
                     Ok(text) => {
-                        source::normalize_conversion(&text, scratch.path(), conversion_format)?
+                        let text =
+                            source::normalize_conversion(&text, scratch.path(), conversion_format)?;
+                        if format == InputFormat::Midi {
+                            if conversion_format == InputFormat::Midi {
+                                let (text, pedal_losses) =
+                                    midi_pedal::preserve(original_input, &text)?;
+                                losses.extend(pedal_losses);
+                                text
+                            } else {
+                                let (_, pedal_losses) = midi_pedal::preserve(original_input, "")?;
+                                losses.extend(pedal_losses);
+                                text
+                            }
+                        } else {
+                            text
+                        }
                     }
                     Err(_) if !output.success => String::new(),
                     Err(_) => {
