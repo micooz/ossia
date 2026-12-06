@@ -126,10 +126,18 @@ async fn stop_runtime(config: &server::Config) -> Result<()> {
     let discovery = ipc::connect(&config.home).await?;
     ipc::call(&discovery.endpoint, "stop", json!({})).await?;
     let deadline = tokio::time::Instant::now() + Duration::from_secs(20);
-    while ipc::connect(&config.home)
-        .await
-        .is_ok_and(|current| current.runtime.instance_id == discovery.runtime.instance_id)
-    {
+    loop {
+        if let Ok(current) = ipc::connect(&config.home).await {
+            if current.runtime.instance_id != discovery.runtime.instance_id {
+                return Err(AppError::new(
+                    ErrorCode::Conflict,
+                    "another Ossia backend started during shutdown",
+                ));
+            }
+        }
+        if ossia_backend::model_paths::library_lock_available(&config.home)? {
+            return Ok(());
+        }
         if tokio::time::Instant::now() >= deadline {
             return Err(AppError::new(
                 ErrorCode::Conflict,
@@ -138,7 +146,51 @@ async fn stop_runtime(config: &server::Config) -> Result<()> {
         }
         tokio::time::sleep(Duration::from_millis(50)).await;
     }
-    Ok(())
+}
+
+async fn prepare_model_migration(config: &server::Config) -> Result<()> {
+    prepare_model_migration_with_timeout(config, Duration::from_secs(30)).await
+}
+
+async fn prepare_model_migration_with_timeout(
+    config: &server::Config,
+    timeout: Duration,
+) -> Result<()> {
+    let deadline = tokio::time::Instant::now() + timeout;
+    loop {
+        match ossia_backend::model_paths::migrate_desktop(&config.home) {
+            Ok(()) => return Ok(()),
+            Err(error) if error.code == ErrorCode::LibraryBusy => {
+                if let Ok(discovery) = ipc::connect(&config.home).await {
+                    match ipc::call(&discovery.endpoint, "status", json!({})).await {
+                        Ok(status) => {
+                            let jobs = status
+                                .get("jobs")
+                                .and_then(|jobs| jobs.as_array())
+                                .ok_or_else(|| {
+                                    storage("Cannot inspect running jobs before model migration")
+                                })?;
+                            if jobs.is_empty() {
+                                match ipc::call(&discovery.endpoint, "stop", json!({})).await {
+                                    Ok(_) => {}
+                                    Err(error) if error.code == ErrorCode::RuntimeUnavailable => {}
+                                    Err(error) => return Err(error),
+                                }
+                            }
+                        }
+                        Err(error) if error.code == ErrorCode::RuntimeUnavailable => {}
+                        Err(error) => return Err(error),
+                    }
+                }
+                if tokio::time::Instant::now() >= deadline {
+                    return Err(AppError::new(ErrorCode::LibraryBusy,
+                        "Model migration is waiting for the existing Ossia backend to finish its work; retry after it stops"));
+                }
+                tokio::time::sleep(Duration::from_millis(100)).await;
+            }
+            Err(error) => return Err(error),
+        }
+    }
 }
 
 async fn restart_after_preferences_save(
@@ -1093,7 +1145,7 @@ pub fn run(config: Result<server::Config>, show_main_window: bool) {
         );
     }
     if let Ok(config) = &config {
-        if let Err(error) = ossia_backend::model_paths::migrate_desktop(&config.home) {
+        if let Err(error) = tauri::async_runtime::block_on(prepare_model_migration(config)) {
             show_startup_error(&error.to_string(), None);
             return;
         }

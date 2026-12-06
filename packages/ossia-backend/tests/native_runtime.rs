@@ -807,3 +807,38 @@ async fn native_crash_stale_endpoint_edit_recovery_port_conflict() {
         std::fs::write(path,serde_json::to_vec_pretty(&json!({"platform":std::env::consts::OS,"arch":std::env::consts::ARCH,"sigkillRecovery":true,"staleEndpointReplaced":true,"sourceBytesPreserved":true,"editCapabilityResume":true,"oldViewAndTokenInvalidated":true,"occupiedPortRejected":true,"explicitStopRemovesDiscovery":true})).unwrap()).unwrap();
     }
 }
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+#[ignore = "requires OSSIA_TEST_EXECUTABLE and OSSIA_TEST_LILYPOND_ROOT"]
+async fn existing_mcp_connection_survives_backend_restart() {
+    let executable = PathBuf::from(std::env::var_os("OSSIA_TEST_EXECUTABLE").unwrap());
+    let engine = PathBuf::from(std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").unwrap());
+    let root = tempfile::tempdir().unwrap();
+    let home = root.path().canonicalize().unwrap();
+    let library = ossia_library::Library::open(&home).unwrap();
+    library.finish_initial_documents().unwrap();
+    drop(library);
+    let mut cmd = command(&executable, &home, &engine);
+    cmd.arg("mcp");
+    let client = ClientConfig::default()
+        .serve(TokioChildProcess::new(cmd).unwrap())
+        .await
+        .unwrap();
+    call(&client, "ossia_status", json!({})).await;
+    let first = ipc::connect(&home).await.unwrap();
+    ipc::call(&first.endpoint, "stop", json!({})).await.unwrap();
+    let started = Instant::now();
+    while !model_paths::library_lock_available(&home).unwrap() {
+        assert!(started.elapsed() < Duration::from_secs(20));
+        tokio::time::sleep(Duration::from_millis(50)).await;
+    }
+    let (exit, _) = cli(&executable, &home, &engine, "status", None).await;
+    assert_eq!(exit, 0);
+    let next = ipc::connect(&home).await.unwrap();
+    let _cleanup = Cleanup {
+        endpoint: next.endpoint.clone(),
+    };
+    assert_ne!(first.runtime.instance_id, next.runtime.instance_id);
+    call(&client, "ossia_status", json!({})).await;
+    client.cancel().await.unwrap();
+}

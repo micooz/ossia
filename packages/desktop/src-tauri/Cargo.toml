@@ -57,6 +57,8 @@ dunce = "1"
 
 [dev-dependencies]
 tempfile.workspace = true
+ossia-library = { path = "../../ossia-library" }
+rusqlite = { version = "0.43.0", default-features = false, features = ["bundled"] }
 
 [[test]]
 name = "audio_worker"

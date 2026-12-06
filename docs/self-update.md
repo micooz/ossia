@@ -90,8 +90,11 @@ matching checksum entry is an error.
   adds `/R` and preserves arguments with `/ARGS`.
 
 Before an install, Ossia stops the local backend and cancels running tasks;
-uncommitted source files are preserved. A failed install restarts the backend if
-it was running before. A successful install schedules the new executable with
+uncommitted source files are preserved. The updater waits for the library lock
+to be released before installing. If an existing backend owns an older model
+layout at desktop startup, Ossia waits for its active jobs and requests a stop
+before migrating the model files. A failed install restarts the backend if it
+was running before. A successful install schedules the new executable with
 the original arguments and exits. The relaunch log is
 `<data-directory>/logs/relaunch.log`.
 

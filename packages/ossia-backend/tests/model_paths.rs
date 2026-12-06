@@ -75,11 +75,13 @@ fn rejects_migration_while_backend_owns_library() {
     let home = tempfile::tempdir().unwrap();
     write(home.path(), "audio/beat-this/v1/model", b"model");
     let library = ossia_library::Library::open(home.path()).unwrap();
+    assert!(!library_lock_available(home.path()).unwrap());
     let error = migrate_desktop(home.path()).unwrap_err().to_string();
     assert!(error.contains("Exit the running Ossia backend"));
     assert!(home.path().join("audio/beat-this/v1/model").exists());
     migrate_backend(home.path()).unwrap();
     drop(library);
+    assert!(library_lock_available(home.path()).unwrap());
     assert!(home.path().join("models/audio/beat-this/v1/model").exists());
 }
 

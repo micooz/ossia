@@ -164,6 +164,27 @@ fn validate_lock(path: &Path) -> Result<()> {
     Ok(())
 }
 
+/// Check whether the backend has released the library lock.
+pub fn library_lock_available(home: &Path) -> Result<bool> {
+    let path = home.join("library.lock");
+    validate_lock(&path)?;
+    let lock = match OpenOptions::new().read(true).write(true).open(&path) {
+        Ok(lock) => lock,
+        Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(true),
+        Err(error) => return Err(crate::storage(error)),
+    };
+    match lock.try_lock_exclusive() {
+        Ok(()) => Ok(true),
+        Err(error)
+            if error.kind() == io::ErrorKind::WouldBlock
+                || (cfg!(windows) && matches!(error.raw_os_error(), Some(32 | 33))) =>
+        {
+            Ok(false)
+        }
+        Err(error) => Err(crate::storage(error)),
+    }
+}
+
 /// Migrate before desktop model checks, while excluding an existing backend.
 pub fn migrate_desktop(home: &Path) -> Result<()> {
     if !has_legacy(home)? {
