@@ -36,3 +36,7 @@ async fn main() {
         std::process::exit(1);
     }
 }
+
+#[cfg(test)]
+#[path = "../tests/main.rs"]
+mod tests;

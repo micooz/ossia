@@ -271,45 +271,5 @@ fn parse_mebibytes(value: &str) -> Option<u64> {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn current_environment_setting_takes_precedence_over_legacy() {
-        const CURRENT: &str = "OSSIA_API_TEST_CURRENT_SETTING";
-        const LEGACY: &str = "OSSIA_API_TEST_LEGACY_SETTING";
-        std::env::remove_var(CURRENT);
-        std::env::set_var(LEGACY, "legacy");
-        assert_eq!(env_value(CURRENT, LEGACY).unwrap(), "legacy");
-        std::env::set_var(CURRENT, "current");
-        assert_eq!(env_value(CURRENT, LEGACY).unwrap(), "current");
-        std::env::set_var(CURRENT, "");
-        assert_eq!(env_value(CURRENT, LEGACY).unwrap(), "");
-        std::env::remove_var(CURRENT);
-        std::env::remove_var(LEGACY);
-    }
-
-    #[test]
-    fn token_rejects_line_breaks() {
-        assert!(validate_token("secret").is_ok());
-        assert!(validate_token("secret\nnext").is_err());
-        assert!(validate_token("").is_err());
-    }
-
-    #[test]
-    fn languages_are_normalized_and_deduplicated() {
-        assert_eq!(
-            parse_languages(" eng,chi_sim ").unwrap(),
-            ["eng", "chi_sim"]
-        );
-        assert!(parse_languages("eng/chi").is_err());
-    }
-
-    #[test]
-    fn heap_units_are_mebibytes() {
-        assert_eq!(heap_limit("java-options=-Xmx1G"), Some(1024));
-        assert_eq!(parse_mebibytes("1g"), Some(1024));
-        assert_eq!(parse_mebibytes("1300M"), Some(1300));
-        assert_eq!(parse_mebibytes("1048576"), Some(1));
-    }
-}
+#[path = "../tests/config.rs"]
+mod tests;

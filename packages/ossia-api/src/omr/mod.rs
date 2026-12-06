@@ -111,3 +111,7 @@ impl Running {
         let _ = self.worker.join();
     }
 }
+
+#[cfg(test)]
+#[path = "../../tests/omr/mod.rs"]
+mod tests;
