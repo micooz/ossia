@@ -19,18 +19,8 @@ use work::{output_destination, ConvertWork, ImportWork, OutputDestination};
 pub(super) use work::{Pending, Work};
 
 fn validate_midi_notation(options: Option<&MidiNotation>, format: InputFormat) -> Result<()> {
-    if let Some(options) = options {
-        if format != InputFormat::Midi && !format.is_audio() {
-            return Err(invalid("midiNotation requires MIDI or audio input"));
-        }
-        if let Some(bpm) = options.tempo_bpm {
-            if options.engine != MidiNotationEngine::Music21 {
-                return Err(invalid("tempoBpm requires the music21 engine"));
-            }
-            if !(4..=1000).contains(&bpm) {
-                return Err(invalid("tempoBpm must be between 4 and 1000"));
-            }
-        }
+    if options.is_some() && format != InputFormat::Midi && !format.is_audio() {
+        return Err(invalid("midiNotation requires MIDI or audio input"));
     }
     Ok(())
 }
@@ -47,12 +37,7 @@ fn validate_musicxml_converter(
         return Err(invalid("musicxmlConverter requires a MusicXML conversion"));
     }
     if (format == InputFormat::Midi || format.is_audio())
-        && !notation.is_some_and(|n| {
-            matches!(
-                n.engine,
-                MidiNotationEngine::Music21 | MidiNotationEngine::Automatic
-            )
-        })
+        && !notation.is_some_and(|n| n.engine == MidiNotationEngine::Ossia)
     {
         return Err(invalid(
             "musicxmlConverter for MIDI or audio requires a MusicXML-producing midiNotation engine",

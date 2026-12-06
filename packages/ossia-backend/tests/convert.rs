@@ -10,8 +10,7 @@ async fn midi_notation_reaches_convert_and_import_jobs() {
     let f = Fixture::new(true).await;
     f.engine.notation_contexts.lock().unwrap().clear();
     let options = MidiNotation {
-        engine: MidiNotationEngine::Music21,
-        tempo_bpm: Some(134),
+        engine: MidiNotationEngine::Ossia,
     };
     let convert = ConvertArgs {
         musicxml_converter: None,

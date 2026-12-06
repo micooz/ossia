@@ -1,12 +1,11 @@
 #![doc = include_str!("../README.md")]
 mod audio;
 pub use audio::render_wav;
-mod automatic_notation;
 mod cache;
 mod compile;
+mod ossia_notation;
 pub use compile::render_options_hash;
 mod diagnostics;
-mod midi_notation;
 mod midi_pedal;
 mod musicxml;
 mod musicxml_direct;
@@ -388,10 +387,7 @@ impl Engine {
                 let scratch = Scratch::new(&self.scratch_root)?;
                 let midi_xml = if let Some(midi) = midi {
                     match context.midi_notation.as_ref() {
-                        Some(options) if options.engine == MidiNotationEngine::Music21 => {
-                            Some(midi_notation::convert(input, options, context)?)
-                        }
-                        Some(options) if options.engine == MidiNotationEngine::Automatic => {
+                        Some(options) if options.engine == MidiNotationEngine::Ossia => {
                             if midi.format > 1
                                 || !matches!(midi.division, ossia_score::MidiDivision::Ppqn { .. })
                             {
@@ -399,12 +395,7 @@ impl Engine {
                                     "automatic notation requires format 0 or 1 MIDI with ticks-per-quarter timing",
                                 ));
                             }
-                            if options.tempo_bpm.is_some() {
-                                return Err(AppError::invalid(
-                                    "tempoBpm requires the music21 engine",
-                                ));
-                            }
-                            let result = automatic_notation::convert(
+                            let result = ossia_notation::convert(
                                 input,
                                 performance_audio,
                                 self.audio_root.as_deref(),
@@ -546,7 +537,7 @@ impl Engine {
             || context
                 .midi_notation
                 .as_ref()
-                .is_some_and(|options| options.engine == MidiNotationEngine::Automatic))
+                .is_some_and(|options| options.engine == MidiNotationEngine::Ossia))
             && index.measure_count().is_err()
             && ossia_score::tokenize(&text)
                 .iter()

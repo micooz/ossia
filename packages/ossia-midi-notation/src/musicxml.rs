@@ -46,7 +46,7 @@ pub fn write_musicxml_with_pickup(
     }
     if signatures
         .iter()
-        .any(|s| s.numerator == 0 || !matches!(s.denominator, 4 | 8))
+        .any(|s| s.numerator == 0 || !matches!(s.denominator, 1 | 2 | 4 | 8 | 16))
         || signatures.windows(2).any(|s| s[0].tick >= s[1].tick)
         || (pickup_ticks > 0
             && (!pickup_ticks.is_multiple_of(120)

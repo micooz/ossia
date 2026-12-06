@@ -402,17 +402,6 @@
           "properties": {
             "engine": {
               "$ref": "#/$defs/MidiNotationEngine"
-            },
-            "tempoBpm": {
-              "default": null,
-              "description": "Quarter notes per minute, from 4 to 1000; supported by music21 only.",
-              "format": "uint16",
-              "maximum": 65535,
-              "minimum": 0,
-              "type": [
-                "integer",
-                "null"
-              ]
             }
           },
           "required": [
@@ -421,11 +410,10 @@
           "type": "object"
         },
         "MidiNotationEngine": {
-          "description": "MIDI notation conversion engine. Automatic is an experimental piano workflow.",
+          "description": "MIDI notation conversion engine. Ossia is an experimental piano workflow.",
           "enum": [
             "midi2ly",
-            "music21",
-            "automatic"
+            "ossia"
           ],
           "type": "string"
         },
@@ -662,17 +650,6 @@
           "properties": {
             "engine": {
               "$ref": "#/$defs/MidiNotationEngine"
-            },
-            "tempoBpm": {
-              "default": null,
-              "description": "Quarter notes per minute, from 4 to 1000; supported by music21 only.",
-              "format": "uint16",
-              "maximum": 65535,
-              "minimum": 0,
-              "type": [
-                "integer",
-                "null"
-              ]
             }
           },
           "required": [
@@ -681,11 +658,10 @@
           "type": "object"
         },
         "MidiNotationEngine": {
-          "description": "MIDI notation conversion engine. Automatic is an experimental piano workflow.",
+          "description": "MIDI notation conversion engine. Ossia is an experimental piano workflow.",
           "enum": [
             "midi2ly",
-            "music21",
-            "automatic"
+            "ossia"
           ],
           "type": "string"
         },

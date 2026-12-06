@@ -52,8 +52,8 @@ one rootfile in `META-INF/container.xml`.
 For MusicXML and MXL, `musicxmlConverter` selects the MusicXML-to-LilyPond
 converter. The default is `"musicxml2ly"`; `"music21"` selects the experimental
 Rust converter. The option also applies to MusicXML returned by OMR and to the
-MusicXML intermediate produced by `midiNotation` engines `"music21"` and
-`"automatic"`. It does not replace beat detection or MIDI quantization.
+MusicXML intermediate produced by the `"ossia"` MIDI notation engine.
+It does not replace beat detection or MIDI quantization.
 The experimental converter can omit notation or
 layout, and currently accepts UTF-8 MusicXML only. Some scores cannot be indexed
 by voice or measure, limiting editing and navigation. Review the loss report
@@ -63,30 +63,23 @@ notation options.
 ### MIDI (`.mid`, `.midi`)
 
 `midiNotation` selects the notation converter for MIDI and audio transcription
-results. The default is `{"engine":"midi2ly"}`. Use
-`{"engine":"music21","tempoBpm":134}` to select music21 and provide an
-estimated quarter-note tempo from 4 to 1000 BPM. Without `tempoBpm`, music21
-uses the MIDI tempo map, or the MIDI default of 120 BPM if none is present.
-An override preserves event times before quantization and requires a format 0 or
-1 MIDI with ticks-per-quarter timing. music21 quantizes timing and does not
-estimate tempo or split piano hands. If rhythms are fragmented, try music21 with
-a tempo estimated from the audio or note timings when available. Compare the
-candidate with the MIDI and inspect conversion losses before choosing it. Retry
-confirmation with the same options.
+results. The default is `{"engine":"midi2ly"}`.
 
-Use `{"engine":"automatic"}` to try automatic piano notation on a performance
-MIDI or a WAV transcribed to piano MIDI. Enable and download Beat This! in the
-audio transcription settings first. Automatic notation rejects `tempoBpm` and
-uses the original WAV to detect beats, or synthesizes piano audio for MIDI input.
-Beat detection runs locally; meter estimation, quantization and MusicXML
-generation run in Rust. Inspect the inferred bars, rhythm and loss report before
-confirming. This path currently reports MIDI velocity and sustain pedal as losses.
+Use `{"engine":"ossia"}` to try experimental piano notation on performance MIDI
+or WAV transcribed to piano MIDI. When Beat This! is enabled and downloaded, it
+detects beats from the original WAV or from synthesized piano audio for MIDI input.
+Otherwise, notation uses the MIDI tempo and time signatures, defaulting to 120 BPM
+and 4/4 when absent. MIDI metadata may not reflect the performance, especially for
+audio transcription. This mode does not infer pickup measures and requires meter
+changes on bar lines; tempo and time signature events must be in the first track.
+Inspect bars, rhythm and the loss report before confirming. The generated score
+does not retain MIDI velocity or sustain pedal events, or MIDI tempo when using
+the MIDI grid.
 
 The `midi2ly` path preserves sustain pedal (MIDI CC 64) as LilyPond pedal
 markings when each affected staff has one unambiguous MIDI channel. Half-pedal
 values are converted to on/off and reported as a loss. Unmappable pedal events
-and pedal events on the music21 path are also reported as losses; inspect the
-report before confirming the import.
+are also reported as losses; inspect the report before confirming the import.
 
 ### Audio (`.wav`)
 

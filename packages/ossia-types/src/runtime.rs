@@ -193,14 +193,13 @@ pub struct AudioOptions {
     pub instruments: Option<Vec<String>>,
 }
 
-/// MIDI notation conversion engine. Automatic is an experimental piano workflow.
+/// MIDI notation conversion engine. Ossia is an experimental piano workflow.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema, TS)]
 #[serde(rename_all = "lowercase")]
 pub enum MidiNotationEngine {
     #[default]
     Midi2ly,
-    Music21,
-    Automatic,
+    Ossia,
 }
 
 /// MusicXML-to-LilyPond converter. The Rust converter is experimental.
@@ -217,10 +216,6 @@ pub enum MusicXmlConverter {
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct MidiNotation {
     pub engine: MidiNotationEngine,
-    /// Quarter notes per minute, from 4 to 1000; supported by music21 only.
-    #[serde(default)]
-    #[ts(optional)]
-    pub tempo_bpm: Option<u16>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema, TS)]

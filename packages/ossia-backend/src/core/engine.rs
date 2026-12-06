@@ -8,10 +8,6 @@ use std::{
     path::{Path, PathBuf},
 };
 
-#[cfg(test)]
-#[path = "../../tests/core/engine_music21.rs"]
-mod music21_tests;
-
 /// Routes score conversion between the local engine and transcription services.
 ///
 /// Rendering, rasterization and audio generation always delegate to the local engine.
@@ -175,15 +171,17 @@ impl EngineBackend for RuntimeEngine {
             && context
                 .midi_notation
                 .as_ref()
-                .is_some_and(|options| options.engine == MidiNotationEngine::Automatic)
+                .is_some_and(|options| options.engine == MidiNotationEngine::Ossia)
         {
-            if !crate::preferences::load(&self.home)?.beat_this_enabled
-                || !crate::beat_this::installed(&self.home)
-            {
-                return Err(invalid("Automatic notation requires the Beat This! model; enable and download it in audio transcription settings"));
-            }
             automatic_context = context.clone();
-            automatic_context.beat_this_model_dir = Some(crate::beat_this::model_dir(&self.home));
+            if crate::preferences::load(&self.home)?.beat_this_enabled
+                && crate::beat_this::installed(&self.home)
+            {
+                automatic_context.beat_this_model_dir =
+                    Some(crate::beat_this::model_dir(&self.home));
+            } else {
+                automatic_context.beat_this_model_dir = None;
+            }
             &automatic_context
         } else {
             context
@@ -194,7 +192,7 @@ impl EngineBackend for RuntimeEngine {
             let mut report = if context
                 .midi_notation
                 .as_ref()
-                .is_some_and(|options| options.engine == MidiNotationEngine::Automatic)
+                .is_some_and(|options| options.engine == MidiNotationEngine::Ossia)
                 && output.format == InputFormat::Midi
             {
                 self.engine

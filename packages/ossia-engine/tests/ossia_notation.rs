@@ -3,7 +3,7 @@ use ossia_midi_notation::PerformanceNote;
 use std::path::PathBuf;
 
 #[test]
-fn missing_model_is_reported_before_processing_input() {
+fn invalid_midi_is_rejected_without_a_model() {
     let dir = tempfile::tempdir().unwrap();
     let scratch = Scratch::new(dir.path()).unwrap();
     let error = match convert(
@@ -16,7 +16,61 @@ fn missing_model_is_reported_before_processing_input() {
         Ok(_) => panic!("missing model should fail"),
         Err(error) => error,
     };
-    assert_eq!(error.code, ErrorCode::RuntimeUnavailable);
+    assert_ne!(error.code, ErrorCode::RuntimeUnavailable);
+}
+
+#[test]
+fn notation_without_model_uses_midi_grid_and_reports_uncertainty() {
+    use midly::{
+        num::{u15, u28, u4, u7},
+        Format, Header, MetaMessage, MidiMessage, Smf, Timing, TrackEvent, TrackEventKind,
+    };
+    let track = vec![
+        TrackEvent {
+            delta: u28::new(0),
+            kind: TrackEventKind::Midi {
+                channel: u4::new(0),
+                message: MidiMessage::NoteOn {
+                    key: u7::new(60),
+                    vel: u7::new(80),
+                },
+            },
+        },
+        TrackEvent {
+            delta: u28::new(480),
+            kind: TrackEventKind::Midi {
+                channel: u4::new(0),
+                message: MidiMessage::NoteOff {
+                    key: u7::new(60),
+                    vel: u7::new(0),
+                },
+            },
+        },
+        TrackEvent {
+            delta: u28::new(0),
+            kind: TrackEventKind::Meta(MetaMessage::EndOfTrack),
+        },
+    ];
+    let mut midi = Vec::new();
+    Smf {
+        header: Header {
+            format: Format::SingleTrack,
+            timing: Timing::Metrical(u15::new(480)),
+        },
+        tracks: vec![track],
+    }
+    .write_std(&mut midi)
+    .unwrap();
+    let dir = tempfile::tempdir().unwrap();
+    let scratch = Scratch::new(dir.path()).unwrap();
+    let result = convert(&midi, None, None, &scratch, &RunContext::default()).unwrap();
+    assert!(String::from_utf8(result.xml)
+        .unwrap()
+        .contains("<beats>4</beats>"));
+    assert!(result
+        .losses
+        .iter()
+        .any(|loss| loss.contains("may not match")));
 }
 
 #[test]

@@ -1,25 +1,20 @@
 use super::*;
 
 #[test]
-fn midi_notation_validates_format_engine_and_tempo() {
-    let mut options = MidiNotation {
-        engine: MidiNotationEngine::Music21,
-        tempo_bpm: Some(134),
-    };
-    assert!(validate_midi_notation(Some(&options), InputFormat::Midi).is_ok());
-    assert!(validate_midi_notation(Some(&options), InputFormat::Wav).is_ok());
-    assert!(validate_midi_notation(Some(&options), InputFormat::MusicXml).is_err());
-    options.tempo_bpm = Some(0);
-    assert!(validate_midi_notation(Some(&options), InputFormat::Midi).is_err());
-    options.tempo_bpm = Some(120);
-    options.engine = MidiNotationEngine::Midi2ly;
-    assert!(validate_midi_notation(Some(&options), InputFormat::Midi).is_err());
-    options.engine = MidiNotationEngine::Automatic;
-    assert!(validate_midi_notation(Some(&options), InputFormat::Midi).is_err());
-    options.tempo_bpm = None;
-    assert!(validate_midi_notation(Some(&options), InputFormat::Midi).is_ok());
-    assert!(validate_midi_notation(Some(&options), InputFormat::Wav).is_ok());
-    assert!(validate_midi_notation(Some(&options), InputFormat::MusicXml).is_err());
+fn midi_notation_validates_input_format() {
+    for engine in [MidiNotationEngine::Midi2ly, MidiNotationEngine::Ossia] {
+        let options = MidiNotation { engine };
+        assert!(validate_midi_notation(Some(&options), InputFormat::Midi).is_ok());
+        assert!(validate_midi_notation(Some(&options), InputFormat::Wav).is_ok());
+        assert!(validate_midi_notation(Some(&options), InputFormat::MusicXml).is_err());
+    }
+    assert!(serde_json::from_value::<MidiNotation>(json!({"engine":"music21"})).is_err());
+    assert!(serde_json::from_value::<MidiNotation>(json!({"engine":"automaticMidi"})).is_err());
+    assert!(serde_json::from_value::<MidiNotation>(json!({"engine":"automatic"})).is_err());
+    assert!(
+        serde_json::from_value::<MidiNotation>(json!({"engine":"automatic", "tempoBpm":134}))
+            .is_err()
+    );
 }
 
 #[test]
@@ -29,17 +24,13 @@ fn musicxml_converter_requires_a_musicxml_intermediate() {
     assert!(validate_musicxml_converter(converter, None, InputFormat::Mxl).is_ok());
     assert!(validate_musicxml_converter(converter, None, InputFormat::Ly).is_err());
     assert!(validate_musicxml_converter(converter, None, InputFormat::Midi).is_err());
-    for engine in [MidiNotationEngine::Music21, MidiNotationEngine::Automatic] {
-        let notation = MidiNotation {
-            engine,
-            tempo_bpm: None,
-        };
-        assert!(validate_musicxml_converter(converter, Some(&notation), InputFormat::Midi).is_ok());
-        assert!(validate_musicxml_converter(converter, Some(&notation), InputFormat::Wav).is_ok());
-    }
+    let notation = MidiNotation {
+        engine: MidiNotationEngine::Ossia,
+    };
+    assert!(validate_musicxml_converter(converter, Some(&notation), InputFormat::Midi).is_ok());
+    assert!(validate_musicxml_converter(converter, Some(&notation), InputFormat::Wav).is_ok());
     let notation = MidiNotation {
         engine: MidiNotationEngine::Midi2ly,
-        tempo_bpm: None,
     };
     assert!(validate_musicxml_converter(converter, Some(&notation), InputFormat::Midi).is_err());
 }

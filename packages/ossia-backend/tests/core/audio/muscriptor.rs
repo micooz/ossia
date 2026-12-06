@@ -152,8 +152,7 @@ fn confirmation_reuses_original_model_after_selection_changes() {
     );
     assert_eq!(variant, MuscriptorVariant::SmallFp32);
     context.midi_notation = Some(ossia_types::MidiNotation {
-        engine: ossia_types::MidiNotationEngine::Music21,
-        tempo_bpm: Some(134),
+        engine: ossia_types::MidiNotationEngine::Ossia,
     });
     let (reused, reused_path, _, _) =
         transcribe(home.path(), input, Some(&token), &context).unwrap();

@@ -59,10 +59,6 @@ name = "native_jianpu"
 path = "tests/native_jianpu.rs"
 
 [[test]]
-name = "native_music21"
-path = "tests/native_music21.rs"
-
-[[test]]
 name = "native_musicxml"
 path = "tests/native_musicxml.rs"
 
