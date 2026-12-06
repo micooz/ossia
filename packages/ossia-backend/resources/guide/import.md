@@ -27,38 +27,10 @@ file must be at most 128 MiB. `format` is optional and is otherwise inferred
 from the extension. `title` defaults from the filename and `author` defaults to
 `"Ossia"`.
 
-| Input                                            | Handling                                                                                                                                                                                                                           |
-| ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `.ly`                                            | UTF-8 LilyPond source; imported directly.                                                                                                                                                                                          |
-| `.musicxml`, `.xml`                              | MusicXML converted locally by `musicxml2ly`.                                                                                                                                                                                       |
-| `.mxl`                                           | Compressed MusicXML converted locally; the archive must contain exactly one rootfile in `META-INF/container.xml`.                                                                                                                  |
-| `.wav`                                           | Uses an enabled audio transcription service; see the workflow below.                                                                                                                                                               |
-| `.mid`, `.midi`                                  | MIDI converted locally by `midi2ly` by default, or optionally by music21.                                                                                                                                                          |
-| `.pdf`, `.png`, `.jpg`, `.jpeg`, `.tif`, `.tiff` | `ossia_import` and `ossia_convert` use an enabled score transcription service. Without one, follow the visual transcription workflow below. Transcription may take up to 30 minutes and must return exactly one MusicXML movement. |
+### LilyPond (`.ly`)
 
-For MIDI and WAV inputs, `midiNotation` selects the notation converter. The
-default is `{"engine":"midi2ly"}`. Use
-`{"engine":"music21","tempoBpm":134}` to select music21 and provide an
-estimated quarter-note tempo from 4 to 1000 BPM. Without `tempoBpm`, music21
-uses the MIDI tempo map, or the MIDI default of 120 BPM if none is present.
-An override preserves event times before quantization and requires a format 0 or
-1 MIDI with ticks-per-quarter timing. music21 quantizes timing and does not
-estimate tempo or split piano hands. If rhythms are fragmented, try music21 with
-a tempo estimated from the audio or note timings when available. Compare the
-candidate with the MIDI and inspect conversion losses before choosing it. Retry
-confirmation with the same options. Audio transcription caches its MIDI independently
-of these notation options.
-
-The `midi2ly` path preserves sustain pedal (MIDI CC 64) as LilyPond pedal
-markings when each affected staff has one unambiguous MIDI channel. Half-pedal
-values are converted to on/off and reported as a loss. Unmappable pedal events
-and pedal events on the music21 path are also reported as losses; inspect the
-report before confirming the import.
-
-## Import reports and validation
-
-Direct `.ly` imports require one consistent top-level `\version` declaration
-between 2.24.0 and the bundled LilyPond version. Missing, malformed, conflicting,
+LilyPond source is imported directly and must be UTF-8. It requires one
+consistent top-level `\version` declaration between 2.24.0 and the bundled LilyPond version. Missing, malformed, conflicting,
 older or newer declarations are refused before a score is created. To migrate an
 older file, call `ossia_convert` with `migrateLilypond: true` and
 `includeSource: true`. Ossia runs its bundled `convert-ly` on a temporary copy;
@@ -72,32 +44,54 @@ MIDI preparation is checked separately: a modern source can still have an
 unsupported structure such as `\book`. In that case `playbackError` explains the
 failure and confirmation imports a viewable score without playback.
 
-Clean import means conversion succeeded, not musical or engraving correctness.
-`ossia_convert` runs the same checks and conversion without publishing a
-document or version. On import, the original input stays under `original/input.*`,
-`inputHash` is its hash, and Audiveris warnings are diagnostics rather than
-blocking losses. A completed convert job's `result` is a compact `ImportReport`;
-set `includeSource: true` to include `ImportReport.source` when readable text exists,
-including refused candidates. Use it to inspect or repair generated sources
-before import; import summaries still omit `source`.
-By default `ossia_convert` also compiles the candidate with interactive SVG
-anchors and checks MIDI. An SVG failure returns `status: "refused"` and adds the reason to
-`blocking`. Pass
-`verifyRender: false` only for fast inspection.
-A failed import keeps the converted source and format errors under `error.detail`.
-OMR transcriptions are retained under `imports/omr/` by input, service and result hash and
-reported as `omrSource`. Audiveris page layout and breaks are not copied into
-the converted source.
-A null report `measures` count means unavailable; read `measureCountReason`.
-`noteEvents` counts written note tokens, not performed MIDI notes. MIDI/token
-differences are diagnostics, not proof of musical intent; an unavailable
-difference result is not proof of no change.
+### MusicXML (`.musicxml`, `.xml`, `.mxl`)
 
-Inspect the rendered score for beams, clefs, spacing, and collisions. Successful
-compilation and MIDI checks alone cannot establish readability or fidelity to a
-reference.
+MusicXML is converted locally. A compressed `.mxl` archive must contain exactly
+one rootfile in `META-INF/container.xml`.
 
-## Audio transcription
+For MusicXML and MXL, `musicxmlConverter` selects the MusicXML-to-LilyPond
+converter. The default is `"musicxml2ly"`; `"music21"` selects the experimental
+Rust converter. The option also applies to MusicXML returned by OMR and to the
+MusicXML intermediate produced by `midiNotation` engines `"music21"` and
+`"automatic"`. It does not replace beat detection or MIDI quantization.
+The experimental converter can omit notation or
+layout, and currently accepts UTF-8 MusicXML only. Some scores cannot be indexed
+by voice or measure, limiting editing and navigation. Review the loss report
+and the rendered score before confirming. Retry with the same converter and
+notation options.
+
+### MIDI (`.mid`, `.midi`)
+
+`midiNotation` selects the notation converter for MIDI and audio transcription
+results. The default is `{"engine":"midi2ly"}`. Use
+`{"engine":"music21","tempoBpm":134}` to select music21 and provide an
+estimated quarter-note tempo from 4 to 1000 BPM. Without `tempoBpm`, music21
+uses the MIDI tempo map, or the MIDI default of 120 BPM if none is present.
+An override preserves event times before quantization and requires a format 0 or
+1 MIDI with ticks-per-quarter timing. music21 quantizes timing and does not
+estimate tempo or split piano hands. If rhythms are fragmented, try music21 with
+a tempo estimated from the audio or note timings when available. Compare the
+candidate with the MIDI and inspect conversion losses before choosing it. Retry
+confirmation with the same options.
+
+Use `{"engine":"automatic"}` to try automatic piano notation on a performance
+MIDI or a WAV transcribed to piano MIDI. Enable and download Beat This! in the
+audio transcription settings first. Automatic notation rejects `tempoBpm` and
+uses the original WAV to detect beats, or synthesizes piano audio for MIDI input.
+Beat detection runs locally; meter estimation, quantization and MusicXML
+generation run in Rust. Inspect the inferred bars, rhythm and loss report before
+confirming. This path currently reports MIDI velocity and sustain pedal as losses.
+
+The `midi2ly` path preserves sustain pedal (MIDI CC 64) as LilyPond pedal
+markings when each affected staff has one unambiguous MIDI channel. Half-pedal
+values are converted to on/off and reported as a loss. Unmappable pedal events
+and pedal events on the music21 path are also reported as losses; inspect the
+report before confirming the import.
+
+### Audio (`.wav`)
+
+When transcription produces MIDI, the notation options above apply. Audio
+transcription caches its MIDI independently of those options.
 
 Call `ossia_model_services` and select a ready `audio_transcription` service that
 supports the input format. If several match, pass the chosen `id` as `modelService`;
@@ -135,7 +129,9 @@ audio and the LilyPond draft to decide meter, rhythm and voices; check the score
 and playback as needed. If you cannot analyze the audio, say so instead of claiming
 an audio comparison. Conversion and compilation do not prove transcription accuracy.
 
-## Image and PDF transcription
+### Image and PDF (`.pdf`, `.png`, `.jpg`, `.jpeg`, `.tif`, `.tiff`)
+
+Transcription may take up to 30 minutes and must return exactly one MusicXML movement.
 
 Score transcription is optional. Call `ossia_model_services` (CLI: `ossia
 model-services`) to list enabled services, their capabilities, location, and
@@ -183,3 +179,30 @@ enter its access key there. A custom service also needs an HTTPS base URL (HTTP
 is accepted for loopback). The services store keys separately. Do not ask for a
 key in chat or on a command line. Do not probe the endpoint with a guessed key
 or edit `preferences.json` directly.
+
+## Import reports and validation
+
+Clean import means conversion succeeded, not musical or engraving correctness.
+`ossia_convert` runs the same checks and conversion without publishing a
+document or version. On import, the original input stays under `original/input.*`,
+`inputHash` is its hash, and Audiveris warnings are diagnostics rather than
+blocking losses. A completed convert job's `result` is a compact `ImportReport`;
+set `includeSource: true` to include `ImportReport.source` when readable text exists,
+including refused candidates. Use it to inspect or repair generated sources
+before import; import summaries still omit `source`.
+By default `ossia_convert` also compiles the candidate with interactive SVG
+anchors and checks MIDI. An SVG failure returns `status: "refused"` and adds the reason to
+`blocking`. Pass
+`verifyRender: false` only for fast inspection.
+A failed import keeps the converted source and format errors under `error.detail`.
+OMR transcriptions are retained under `imports/omr/` by input, service and result hash and
+reported as `omrSource`. Audiveris page layout and breaks are not copied into
+the converted source.
+A null report `measures` count means unavailable; read `measureCountReason`.
+`noteEvents` counts written note tokens, not performed MIDI notes. MIDI/token
+differences are diagnostics, not proof of musical intent; an unavailable
+difference result is not proof of no change.
+
+Inspect the rendered score for beams, clefs, spacing, and collisions. Successful
+compilation and MIDI checks alone cannot establish readability or fidelity to a
+reference.
