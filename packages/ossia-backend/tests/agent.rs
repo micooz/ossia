@@ -576,6 +576,12 @@ async fn convert_and_import_share_the_playback_confirmation() {
         wait_ms: Some(5_000),
     };
     let job = f.runtime.import(args, SOURCE.to_vec()).unwrap();
+    assert_eq!(
+        job.state,
+        JobState::Done,
+        "import job failed: {:?}",
+        job.error
+    );
     let outcome: ImportOutcome = serde_json::from_value(job.result.unwrap()).unwrap();
     assert!(outcome.report.confirmed);
     assert!(outcome.document.is_some());

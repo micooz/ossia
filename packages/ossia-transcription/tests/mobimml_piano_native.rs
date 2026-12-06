@@ -1,3 +1,5 @@
+#![cfg(feature = "muscriptor")]
+
 #[test]
 #[ignore = "requires OSSIA_TEST_PIANO_MODEL and OSSIA_TEST_PIANO_WAV"]
 fn real_piano_model_produces_midi() {
