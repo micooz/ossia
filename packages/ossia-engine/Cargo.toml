@@ -63,6 +63,10 @@ name = "native_musicxml"
 path = "tests/native_musicxml.rs"
 
 [[test]]
+name = "native_melody"
+path = "tests/native_melody.rs"
+
+[[test]]
 name = "native_pedal"
 path = "tests/native_pedal.rs"
 

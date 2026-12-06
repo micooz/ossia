@@ -1,6 +1,6 @@
-//! Construct a two-staff MusicXML score from quantized piano notes.
+//! Construct a MusicXML score from quantized single-instrument notes.
 
-use crate::QuantizedNote;
+use crate::{NotationInstrument, QuantizedNote};
 use ossia_types::AppError;
 use std::fmt::Write;
 
@@ -30,7 +30,7 @@ pub(crate) fn write_musicxml(
     notes: &[QuantizedNote],
     signatures: &[TimeSignature],
 ) -> Result<String, AppError> {
-    write_musicxml_with_pickup(notes, signatures, 0)
+    write_musicxml_with_pickup(notes, signatures, 0, NotationInstrument::Piano)
 }
 
 /// Write a score with an optional shortened first measure, in 480-division ticks.
@@ -38,6 +38,7 @@ pub fn write_musicxml_with_pickup(
     notes: &[QuantizedNote],
     signatures: &[TimeSignature],
     pickup_ticks: u64,
+    instrument: NotationInstrument,
 ) -> Result<String, AppError> {
     if notes.is_empty() || signatures.is_empty() || signatures[0].tick != 0 {
         return Err(AppError::invalid(
@@ -67,7 +68,7 @@ pub fn write_musicxml_with_pickup(
     sorted.sort_by_key(|note| (note.start_tick, note.pitch, note.end_tick));
     let mut groups: [Vec<Chord>; 2] = [Vec::new(), Vec::new()];
     for note in sorted {
-        let staff = usize::from(note.pitch < 60);
+        let staff = usize::from(instrument == NotationInstrument::Piano && note.pitch < 60);
         if let Some(chord) = groups[staff]
             .last_mut()
             .filter(|chord| chord.start_tick == note.start_tick)
@@ -117,7 +118,17 @@ pub fn write_musicxml_with_pickup(
             .collect()
     });
 
-    let mut xml = String::from("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<score-partwise version=\"4.0\"><part-list><score-part id=\"P1\"><part-name>Piano</part-name></score-part></part-list><part id=\"P1\">");
+    let (name, program, sound) = match instrument {
+        NotationInstrument::Piano => ("Piano", 1, "keyboard.piano"),
+        NotationInstrument::Violin => ("Violin", 41, "strings.violin"),
+        NotationInstrument::Cello => ("Cello", 43, "strings.cello"),
+        NotationInstrument::Flute => ("Flute", 74, "wind.flutes.flute"),
+    };
+    let mut xml = if instrument == NotationInstrument::Piano {
+        String::from("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<score-partwise version=\"4.0\"><part-list><score-part id=\"P1\"><part-name>Piano</part-name></score-part></part-list><part id=\"P1\">")
+    } else {
+        format!("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<score-partwise version=\"4.0\"><part-list><score-part id=\"P1\"><part-name>{name}</part-name><score-instrument id=\"I1\"><instrument-name>{name}</instrument-name><instrument-sound>{sound}</instrument-sound></score-instrument><midi-instrument id=\"I1\"><midi-channel>1</midi-channel><midi-program>{program}</midi-program></midi-instrument></score-part></part-list><part id=\"P1\">")
+    };
     let mut start = 0u64;
     let mut index = 0;
     let mut number = 1;
@@ -156,12 +167,23 @@ pub fn write_musicxml_with_pickup(
         if start == 0 || signature.tick == start {
             write!(xml, "<attributes><divisions>{DIVISIONS}</divisions><time><beats>{}</beats><beat-type>{}</beat-type></time>", signature.numerator, signature.denominator).unwrap();
             if start == 0 {
-                xml.push_str("<staves>2</staves><clef number=\"1\"><sign>G</sign><line>2</line></clef><clef number=\"2\"><sign>F</sign><line>4</line></clef>");
+                if instrument == NotationInstrument::Piano {
+                    xml.push_str("<staves>2</staves><clef number=\"1\"><sign>G</sign><line>2</line></clef><clef number=\"2\"><sign>F</sign><line>4</line></clef>");
+                } else if instrument == NotationInstrument::Cello {
+                    xml.push_str("<clef><sign>F</sign><line>4</line></clef>");
+                } else {
+                    xml.push_str("<clef><sign>G</sign><line>2</line></clef>");
+                }
             }
             xml.push_str("</attributes>");
         }
         let mut first_voice = true;
-        for (staff, staff_voices) in voices.iter().enumerate() {
+        let staff_count = if instrument == NotationInstrument::Piano {
+            2
+        } else {
+            1
+        };
+        for (staff, staff_voices) in voices.iter().take(staff_count).enumerate() {
             for (voice_index, boundaries) in other_voice_boundaries[staff].iter().enumerate() {
                 if !first_voice {
                     write!(xml, "<backup><duration>{measure_len}</duration></backup>").unwrap();

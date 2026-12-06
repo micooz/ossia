@@ -1,4 +1,48 @@
-use crate::{quantize_notes, NotationGrid, PerformanceNote};
+use crate::{quantize_notes, simplify_melody_gaps, NotationGrid, PerformanceNote, QuantizedNote};
+
+#[test]
+fn melody_short_gaps_are_inferred_without_changing_attacks_or_long_rests() {
+    let note = |pitch, start_tick, end_tick| QuantizedNote {
+        pitch,
+        velocity: 90,
+        start_tick,
+        end_tick,
+    };
+    let mut notes = vec![
+        note(60, 0, 240),
+        note(62, 480, 600),
+        note(64, 1440, 1680),
+        note(64, 1920, 2160),
+    ];
+    assert_eq!(simplify_melody_gaps(&mut notes), 2);
+    assert_eq!(
+        notes
+            .iter()
+            .map(|n| (n.start_tick, n.end_tick))
+            .collect::<Vec<_>>(),
+        vec![(0, 480), (480, 600), (1440, 1920), (1920, 2160)]
+    );
+}
+
+#[test]
+fn melody_gap_simplification_refuses_polyphony_and_keeps_short_articulations() {
+    let note = |pitch, start_tick, end_tick| QuantizedNote {
+        pitch,
+        velocity: 90,
+        start_tick,
+        end_tick,
+    };
+    let mut polyphonic = vec![note(60, 0, 480), note(64, 240, 360), note(65, 480, 720)];
+    let original = polyphonic.clone();
+    assert_eq!(simplify_melody_gaps(&mut polyphonic), 0);
+    assert_eq!(polyphonic, original);
+    let mut sustained = vec![note(48, 0, 1920), note(60, 240, 480), note(62, 720, 960)];
+    let original = sustained.clone();
+    assert_eq!(simplify_melody_gaps(&mut sustained), 0);
+    assert_eq!(sustained, original);
+    let mut staccato = vec![note(60, 0, 120), note(62, 480, 600)];
+    assert_eq!(simplify_melody_gaps(&mut staccato), 0);
+}
 
 #[test]
 fn maps_variable_tempo_and_resolves_same_pitch_collisions() {

@@ -3,8 +3,8 @@ use crate::{
     RunContext, SampleInstrument, ScorePlayback, Scratch,
 };
 use ossia_midi_notation::{
-    decode_pulses, infer_meter_grid, quantize_notes, read_piano_midi, write_musicxml_with_pickup,
-    PianoPerformance,
+    decode_pulses, infer_meter_grid, quantize_notes, read_performance_midi, simplify_melody_gaps,
+    write_musicxml_with_pickup, NotationInstrument, Performance,
 };
 use std::{
     fs::{self, File},
@@ -17,6 +17,7 @@ const ACTIVATION_LIMIT: u64 = 256 * 1024 * 1024;
 pub(crate) struct Notation {
     pub xml: Vec<u8>,
     pub losses: Vec<String>,
+    pub instrument: NotationInstrument,
 }
 
 pub(crate) fn convert(
@@ -26,7 +27,7 @@ pub(crate) fn convert(
     scratch: &Scratch,
     context: &RunContext,
 ) -> Result<Notation, AppError> {
-    let performance = read_piano_midi(midi)?;
+    let performance = read_performance_midi(midi)?;
     let using_midi_grid = context.beat_this_model_dir.is_none();
     let (grid, signatures, pickup_ticks) = if let Some(model_dir) =
         context.beat_this_model_dir.as_deref()
@@ -132,12 +133,50 @@ pub(crate) fn convert(
         (grid, signatures, 0)
     };
     context.report_progress("ossia-notation", None);
-    let quantized = quantize_notes(&grid, &performance.notes)?;
-    let xml = write_musicxml_with_pickup(&quantized.notes, &signatures, pickup_ticks)?.into_bytes();
+    let mut quantized = quantize_notes(&grid, &performance.notes)?;
+    let inferred_durations = if performance.instrument != NotationInstrument::Piano {
+        simplify_melody_gaps(&mut quantized.notes)
+    } else {
+        0
+    };
+    let xml = write_musicxml_with_pickup(
+        &quantized.notes,
+        &signatures,
+        pickup_ticks,
+        performance.instrument,
+    )?
+    .into_bytes();
     let mut losses = vec![
         "Automatic notation quantized the original MIDI timing".into(),
         "MIDI note velocities are not retained in the score".into(),
     ];
+    if inferred_durations > 0 {
+        losses.push(format!("Ossia inferred written durations for {inferred_durations} melody notes across short gaps; score playback does not retain their original note-off timing"));
+    }
+    if !using_midi_grid {
+        losses.push("The opening bar and pickup are inferred; leading silence or earlier complete rests cannot be recovered reliably from a single performance".into());
+    }
+    if !performance.instrument_explicit {
+        losses.push("MIDI has no explicit instrument program for some notes; the default piano program was used".into());
+    }
+    if matches!(
+        performance.instrument,
+        NotationInstrument::Flute | NotationInstrument::Cello
+    ) {
+        losses.push(
+            "Ossia playback has no matching sample bank for this instrument and uses piano samples"
+                .into(),
+        );
+    }
+    if !using_midi_grid
+        && recording.is_none()
+        && performance.instrument != ossia_midi_notation::NotationInstrument::Piano
+    {
+        losses.push(
+            "Beat detection used synthesized piano audio as a proxy for the source instrument"
+                .into(),
+        );
+    }
     if using_midi_grid {
         losses.push("Beat detection unavailable; notation uses MIDI tempo and time signatures (default 120 BPM and 4/4 when missing), which may not match the performance".into());
         losses.push("MIDI tempo is not retained in the generated score".into());
@@ -157,11 +196,37 @@ pub(crate) fn convert(
             quantized.clamped_onsets
         ));
     }
-    Ok(Notation { xml, losses })
+    Ok(Notation {
+        xml,
+        losses,
+        instrument: performance.instrument,
+    })
+}
+
+pub(crate) fn set_melody_instrument(
+    source: String,
+    instrument: NotationInstrument,
+) -> Result<String, AppError> {
+    let name = match instrument {
+        NotationInstrument::Piano => return Ok(source),
+        NotationInstrument::Violin => "violin",
+        NotationInstrument::Cello => "cello",
+        NotationInstrument::Flute => "flute",
+    };
+    if !source.contains("\\clef") {
+        return Err(AppError::unsupported(
+            "converted melody is missing its clef",
+        ));
+    }
+    Ok(source.replacen(
+        "\\clef",
+        &format!("\\set Staff.midiInstrument = \"{name}\" \\clef"),
+        1,
+    ))
 }
 
 fn synthesize(
-    performance: &PianoPerformance,
+    performance: &Performance,
     midi: &[u8],
     samples: Option<&Path>,
     context: &RunContext,

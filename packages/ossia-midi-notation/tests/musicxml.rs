@@ -1,4 +1,61 @@
-use crate::{write_musicxml, write_musicxml_with_pickup, QuantizedNote, TimeSignature};
+use crate::{
+    write_musicxml, write_musicxml_with_pickup, NotationInstrument, QuantizedNote, TimeSignature,
+};
+
+#[test]
+fn melody_instruments_use_one_staff_and_preserve_pitch_and_program() {
+    let notes = [
+        QuantizedNote {
+            pitch: 60,
+            velocity: 80,
+            start_tick: 0,
+            end_tick: 480,
+        },
+        QuantizedNote {
+            pitch: 64,
+            velocity: 80,
+            start_tick: 480,
+            end_tick: 960,
+        },
+    ];
+    let meters = [TimeSignature {
+        tick: 0,
+        numerator: 4,
+        denominator: 4,
+    }];
+    for (instrument, name, program, clef) in [
+        (NotationInstrument::Flute, "Flute", "74", "G"),
+        (NotationInstrument::Violin, "Violin", "41", "G"),
+        (NotationInstrument::Cello, "Cello", "43", "F"),
+    ] {
+        let xml = write_musicxml_with_pickup(&notes, &meters, 0, instrument).unwrap();
+        let doc = roxmltree::Document::parse(&xml).unwrap();
+        let text = |tag| {
+            doc.descendants()
+                .find(|n| n.has_tag_name(tag))
+                .and_then(|n| n.text())
+        };
+        assert_eq!(text("part-name"), Some(name));
+        assert_eq!(text("midi-program"), Some(program));
+        assert_eq!(text("sign"), Some(clef));
+        assert_eq!(
+            doc.descendants().filter(|n| n.has_tag_name("clef")).count(),
+            1
+        );
+        assert_eq!(
+            doc.descendants()
+                .filter(|n| n.has_tag_name("pitch"))
+                .count(),
+            2
+        );
+        assert_eq!(
+            doc.descendants()
+                .filter(|n| n.has_tag_name("backup"))
+                .count(),
+            0
+        );
+    }
+}
 
 #[test]
 fn pickup_retains_the_full_time_signature_and_shortens_the_first_measure() {
@@ -13,7 +70,7 @@ fn pickup_retains_the_full_time_signature_and_shortens_the_first_measure() {
         numerator: 4,
         denominator: 4,
     }];
-    let xml = write_musicxml_with_pickup(&notes, &meters, 480).unwrap();
+    let xml = write_musicxml_with_pickup(&notes, &meters, 480, NotationInstrument::Piano).unwrap();
     let document = roxmltree::Document::parse(&xml).unwrap();
     let measures: Vec<_> = document
         .descendants()
@@ -47,7 +104,7 @@ fn pickup_retains_the_full_time_signature_and_shortens_the_first_measure() {
             .text(),
         Some("480")
     );
-    assert!(write_musicxml_with_pickup(&notes, &meters, 1920).is_err());
+    assert!(write_musicxml_with_pickup(&notes, &meters, 1920, NotationInstrument::Piano).is_err());
 }
 
 #[test]

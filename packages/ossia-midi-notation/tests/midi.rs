@@ -1,8 +1,81 @@
-use crate::read_piano_midi;
+use crate::read_performance_midi;
 use midly::{
     num::{u15, u28, u4, u7},
     Format, Header, MetaMessage, MidiMessage, Smf, Timing, TrackEvent, TrackEventKind,
 };
+
+fn melody(programs_and_notes: &[(u8, u8, u8)]) -> Vec<u8> {
+    let mut track = Vec::new();
+    for &(channel, program, pitch) in programs_and_notes {
+        let event = |delta, message| TrackEvent {
+            delta: u28::new(delta),
+            kind: TrackEventKind::Midi {
+                channel: u4::new(channel),
+                message,
+            },
+        };
+        track.push(event(
+            0,
+            MidiMessage::ProgramChange {
+                program: u7::new(program),
+            },
+        ));
+        track.push(event(
+            0,
+            MidiMessage::NoteOn {
+                key: u7::new(pitch),
+                vel: u7::new(80),
+            },
+        ));
+        track.push(event(
+            480,
+            MidiMessage::NoteOff {
+                key: u7::new(pitch),
+                vel: u7::new(0),
+            },
+        ));
+    }
+    track.push(TrackEvent {
+        delta: u28::new(0),
+        kind: TrackEventKind::Meta(MetaMessage::EndOfTrack),
+    });
+    let file = Smf {
+        header: Header {
+            format: Format::SingleTrack,
+            timing: Timing::Metrical(u15::new(480)),
+        },
+        tracks: vec![track],
+    };
+    let mut bytes = Vec::new();
+    file.write_std(&mut bytes).unwrap();
+    bytes
+}
+
+#[test]
+fn recognizes_single_instrument_and_rejects_mixed_instruments() {
+    use crate::NotationInstrument;
+    for (program, instrument) in [
+        (73, NotationInstrument::Flute),
+        (40, NotationInstrument::Violin),
+        (42, NotationInstrument::Cello),
+    ] {
+        let result = read_performance_midi(&melody(&[(2, program, 60)])).unwrap();
+        assert_eq!(result.instrument, instrument);
+        assert!(result.instrument_explicit);
+        assert_eq!(
+            result.note_sources,
+            [crate::PerformanceSource {
+                track: 0,
+                channel: 2,
+                program: Some(program)
+            }]
+        );
+        assert_eq!(result.notes[0].end_seconds, 0.5);
+    }
+    assert!(read_performance_midi(&melody(&[(0, 40, 60), (1, 73, 72)])).is_err());
+    assert!(read_performance_midi(&melody(&[(0, 40, 60), (0, 42, 60)])).is_err());
+    assert!(read_performance_midi(&melody(&[(9, 0, 60)])).is_err());
+}
 
 #[test]
 fn combines_piano_tracks_and_preserves_a_controller_track() {
@@ -60,8 +133,16 @@ fn combines_piano_tracks_and_preserves_a_controller_track() {
     };
     let mut bytes = Vec::new();
     smf.write_std(&mut bytes).unwrap();
-    let result = read_piano_midi(&bytes).unwrap();
+    let result = read_performance_midi(&bytes).unwrap();
     assert_eq!(result.notes.len(), 2);
+    assert_eq!(
+        result
+            .note_sources
+            .iter()
+            .map(|source| (source.track, source.channel, source.program))
+            .collect::<Vec<_>>(),
+        [(1, 0, None), (2, 0, None)]
+    );
     assert_eq!(result.pedal.len(), 2);
     assert_eq!(result.pedal[0].value, 127);
     assert_eq!(result.pedal[1].seconds, 0.5);

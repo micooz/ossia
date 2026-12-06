@@ -9,11 +9,14 @@ mod quantization;
 
 pub use beat_decode::{decode_pulses, PulseCandidates, PulseTrack};
 pub use meter::{infer_meter_grid, MeterGrid};
-pub use midi::{read_piano_midi, PerformancePedal, PianoPerformance};
+pub use midi::{
+    read_performance_midi, NotationInstrument, Performance, PerformancePedal, PerformanceSource,
+};
 pub use midi_grid::midi_notation_grid;
 pub use musicxml::{write_musicxml_with_pickup, TimeSignature};
 pub use quantization::{
-    quantize_notes, NotationGrid, PerformanceNote, QuantizedNote, QuantizedNotes,
+    quantize_notes, simplify_melody_gaps, NotationGrid, PerformanceNote, QuantizedNote,
+    QuantizedNotes,
 };
 
 #[cfg(test)]

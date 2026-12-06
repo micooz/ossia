@@ -67,6 +67,35 @@ pub struct QuantizedNotes {
     pub clamped_onsets: usize,
 }
 
+/// Infer written melody durations across short articulation gaps.
+///
+/// Leaves overlapping neighborhoods untouched and returns the number of inferred ends.
+pub fn simplify_melody_gaps(notes: &mut [QuantizedNote]) -> usize {
+    notes.sort_by_key(|note| note.start_tick);
+    let mut inferred = 0;
+    let mut previous_end = 0;
+    for index in 0..notes.len().saturating_sub(1) {
+        if index > 0 {
+            previous_end = previous_end.max(notes[index - 1].end_tick);
+        }
+        if previous_end > notes[index].start_tick
+            || notes[index].end_tick > notes[index + 1].start_tick
+            || (index + 2 < notes.len() && notes[index + 1].end_tick > notes[index + 2].start_tick)
+        {
+            continue;
+        }
+        let next = notes[index + 1].start_tick;
+        let note = &mut notes[index];
+        let gap = next - note.end_tick;
+        let duration = note.end_tick - note.start_tick;
+        if gap > 0 && gap <= 240 && duration >= gap {
+            note.end_tick = next;
+            inferred += 1;
+        }
+    }
+    inferred
+}
+
 /// Quantize notes to sixteenth notes and truncate overlapping equal pitches.
 pub fn quantize_notes(
     grid: &NotationGrid,

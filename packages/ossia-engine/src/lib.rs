@@ -385,6 +385,7 @@ impl Engine {
                     None
                 };
                 let scratch = Scratch::new(&self.scratch_root)?;
+                let mut notation_instrument = None;
                 let midi_xml = if let Some(midi) = midi {
                     match context.midi_notation.as_ref() {
                         Some(options) if options.engine == MidiNotationEngine::Ossia => {
@@ -402,6 +403,7 @@ impl Engine {
                                 &scratch,
                                 context,
                             )?;
+                            notation_instrument = Some(result.instrument);
                             losses.extend(result.losses);
                             Some(result.xml)
                         }
@@ -487,6 +489,11 @@ impl Engine {
                             text
                         } else {
                             source::normalize_conversion(&text, scratch.path(), conversion_format)?
+                        };
+                        let text = if let Some(instrument) = notation_instrument {
+                            ossia_notation::set_melody_instrument(text, instrument)?
+                        } else {
+                            text
                         };
                         if format == InputFormat::Midi {
                             if conversion_format == InputFormat::Midi {

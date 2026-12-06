@@ -1,4 +1,4 @@
-//! Parse piano performance MIDI while preserving key velocities and pedal values.
+//! Parse single-instrument performance MIDI.
 
 use crate::PerformanceNote;
 use midly::{Format, MetaMessage, MidiMessage, Smf, Timing, TrackEventKind};
@@ -12,15 +12,37 @@ pub struct PerformancePedal {
     pub value: u8,
 }
 
-/// A single acoustic piano performance.
-#[derive(Debug)]
-pub struct PianoPerformance {
-    pub notes: Vec<PerformanceNote>,
-    pub pedal: Vec<PerformancePedal>,
+/// Instruments supported by the notation writer.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum NotationInstrument {
+    Piano,
+    Violin,
+    Cello,
+    Flute,
 }
 
-/// Parse a format 0 or 1 MIDI file containing acoustic grand piano tracks.
-pub fn read_piano_midi(input: &[u8]) -> Result<PianoPerformance, AppError> {
+/// Source information for one MIDI note.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub struct PerformanceSource {
+    pub track: usize,
+    pub channel: u8,
+    /// Explicit program in effect at the note onset, if present.
+    pub program: Option<u8>,
+}
+
+/// A single-instrument performance.
+#[derive(Debug)]
+pub struct Performance {
+    pub notes: Vec<PerformanceNote>,
+    pub pedal: Vec<PerformancePedal>,
+    pub instrument: NotationInstrument,
+    pub instrument_explicit: bool,
+    /// Source information in the same order as `notes`.
+    pub note_sources: Vec<PerformanceSource>,
+}
+
+/// Parse format 0 or 1 MIDI for one supported instrument.
+pub fn read_performance_midi(input: &[u8]) -> Result<Performance, AppError> {
     let midi = Smf::parse(input).map_err(|error| AppError::invalid(error.to_string()))?;
     let ticks_per_quarter = match midi.header.timing {
         Timing::Metrical(value)
@@ -30,7 +52,7 @@ pub fn read_piano_midi(input: &[u8]) -> Result<PianoPerformance, AppError> {
         }
         _ => {
             return Err(AppError::invalid(
-                "piano MIDI requires format 0 or 1 and ticks-per-quarter timing",
+                "instrument MIDI requires format 0 or 1 and ticks-per-quarter timing",
             ))
         }
     };
@@ -64,14 +86,39 @@ pub fn read_piano_midi(input: &[u8]) -> Result<PianoPerformance, AppError> {
         (elapsed + (tick - current) as f64 * f64::from(tempo))
             / (ticks_per_quarter as f64 * 1_000_000.0)
     };
+    let mut program_changes = [const { Vec::new() }; 16];
+    for (track_index, track) in midi.tracks.iter().enumerate() {
+        let mut tick = 0u64;
+        for (event_index, event) in track.iter().enumerate() {
+            tick = tick
+                .checked_add(u64::from(event.delta.as_int()))
+                .ok_or_else(|| AppError::invalid("MIDI time overflow"))?;
+            if let TrackEventKind::Midi {
+                channel,
+                message: MidiMessage::ProgramChange { program },
+            } = event.kind
+            {
+                program_changes[channel.as_int() as usize].push((
+                    tick,
+                    track_index,
+                    event_index,
+                    program.as_int(),
+                ));
+            }
+        }
+    }
+    for changes in &mut program_changes {
+        changes.sort_unstable();
+    }
     let mut notes = Vec::new();
     let mut controls = Vec::new();
     let mut selected = BTreeSet::new();
+    let mut selected_instrument = None;
+    let mut instrument_explicit = true;
     for (track_index, track) in midi.tracks.iter().enumerate() {
         let mut tick = 0u64;
-        let mut programs = [0u8; 16];
-        let mut active = BTreeMap::<(u8, u8), Vec<(u64, u8)>>::new();
-        for event in track {
+        let mut active = BTreeMap::<(u8, u8), Vec<(u64, u8, Option<u8>)>>::new();
+        for (event_index, event) in track.iter().enumerate() {
             tick = tick
                 .checked_add(u64::from(event.delta.as_int()))
                 .ok_or_else(|| AppError::invalid("MIDI time overflow"))?;
@@ -80,35 +127,62 @@ pub fn read_piano_midi(input: &[u8]) -> Result<PianoPerformance, AppError> {
             };
             let channel = channel.as_int();
             match message {
-                MidiMessage::ProgramChange { program } => {
-                    programs[channel as usize] = program.as_int()
-                }
                 MidiMessage::NoteOn { key, vel } if vel.as_int() > 0 => {
-                    if channel == 9 || programs[channel as usize] != 0 {
+                    let changes = &program_changes[channel as usize];
+                    let index = changes.partition_point(|&(t, track, event, _)| {
+                        (t, track, event) <= (tick, track_index, event_index)
+                    });
+                    let program = index.checked_sub(1).map(|i| changes[i].3);
+                    instrument_explicit &= program.is_some();
+                    let instrument =
+                        match (channel, program.unwrap_or(0)) {
+                            (9, _) => {
+                                return Err(AppError::unsupported(
+                                    "percussion notation is not supported",
+                                ))
+                            }
+                            (_, 0) => NotationInstrument::Piano,
+                            (_, 40) => NotationInstrument::Violin,
+                            (_, 42) => NotationInstrument::Cello,
+                            (_, 73) => NotationInstrument::Flute,
+                            _ => return Err(AppError::unsupported(
+                                "Ossia notation supports acoustic piano, violin, cello and flute",
+                            )),
+                        };
+                    if selected_instrument.is_some_and(|previous| previous != instrument) {
                         return Err(AppError::unsupported(
-                            "automatic notation requires one acoustic grand piano",
+                            "Ossia notation requires a single instrument",
                         ));
                     }
+                    selected_instrument = Some(instrument);
                     selected.insert(channel);
-                    active
-                        .entry((channel, key.as_int()))
-                        .or_default()
-                        .push((tick, vel.as_int()));
+                    active.entry((channel, key.as_int())).or_default().push((
+                        tick,
+                        vel.as_int(),
+                        program,
+                    ));
                 }
                 MidiMessage::NoteOff { key, .. } | MidiMessage::NoteOn { key, .. } => {
                     if let Some(open) = active.get_mut(&(channel, key.as_int())) {
                         let mut retained = Vec::new();
-                        for &(start, velocity) in open.iter() {
+                        for &(start, velocity, program) in open.iter() {
                             if start == tick {
-                                retained.push((start, velocity));
+                                retained.push((start, velocity, program));
                                 continue;
                             }
-                            notes.push(PerformanceNote {
-                                pitch: key.as_int(),
-                                velocity,
-                                start_seconds: seconds(start),
-                                end_seconds: seconds(tick),
-                            });
+                            notes.push((
+                                PerformanceNote {
+                                    pitch: key.as_int(),
+                                    velocity,
+                                    start_seconds: seconds(start),
+                                    end_seconds: seconds(tick),
+                                },
+                                PerformanceSource {
+                                    track: track_index,
+                                    channel,
+                                    program,
+                                },
+                            ));
                         }
                         *open = retained;
                     }
@@ -120,11 +194,11 @@ pub fn read_piano_midi(input: &[u8]) -> Result<PianoPerformance, AppError> {
             }
         }
         if active.values().any(|notes| !notes.is_empty()) {
-            return Err(AppError::invalid("piano MIDI contains unterminated notes"));
+            return Err(AppError::invalid("MIDI contains unterminated notes"));
         }
     }
     if selected.is_empty() {
-        return Err(AppError::invalid("piano MIDI has no notes"));
+        return Err(AppError::invalid("MIDI has no notes"));
     }
     let mut pedal: Vec<_> = controls
         .into_iter()
@@ -136,8 +210,21 @@ pub fn read_piano_midi(input: &[u8]) -> Result<PianoPerformance, AppError> {
         .collect();
     pedal.sort_by(|a, b| a.seconds.total_cmp(&b.seconds).then(a.value.cmp(&b.value)));
     pedal.dedup();
-    notes.sort_by(|a, b| a.start_seconds.total_cmp(&b.start_seconds));
-    Ok(PianoPerformance { notes, pedal })
+    notes.sort_by(|a, b| a.0.start_seconds.total_cmp(&b.0.start_seconds));
+    let (notes, note_sources) = notes.into_iter().unzip();
+    let instrument = selected_instrument.unwrap();
+    if instrument != NotationInstrument::Piano && selected.len() != 1 {
+        return Err(AppError::unsupported(
+            "melody notation requires one note-bearing MIDI channel",
+        ));
+    }
+    Ok(Performance {
+        notes,
+        pedal,
+        instrument,
+        instrument_explicit,
+        note_sources,
+    })
 }
 
 #[cfg(test)]

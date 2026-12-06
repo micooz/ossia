@@ -193,7 +193,7 @@ pub struct AudioOptions {
     pub instruments: Option<Vec<String>>,
 }
 
-/// MIDI notation conversion engine. Ossia is an experimental piano workflow.
+/// MIDI notation conversion engine. Ossia is experimental.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema, TS)]
 #[serde(rename_all = "lowercase")]
 pub enum MidiNotationEngine {

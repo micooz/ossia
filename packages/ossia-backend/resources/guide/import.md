@@ -65,9 +65,17 @@ notation options.
 `midiNotation` selects the notation converter for MIDI and audio transcription
 results. The default is `{"engine":"midi2ly"}`.
 
-Use `{"engine":"ossia"}` to try experimental piano notation on performance MIDI
-or WAV transcribed to piano MIDI. When Beat This! is enabled and downloaded, it
+Use `{"engine":"ossia"}` to try experimental notation on performance MIDI
+or WAV transcribed to MIDI. It supports acoustic piano and single-instrument
+violin, cello and flute MIDI. Melody instruments require an explicit MIDI program
+and one note-bearing channel; inputs with different instruments are rejected.
+MIDI without an explicit program uses the MIDI default piano program and reports
+that the instrument is uncertain. When Beat This! is enabled and downloaded, it
 detects beats from the original WAV or from synthesized piano audio for MIDI input.
+The synthesized piano is a proxy for other instruments, and its beat detection
+accuracy has not been established for them.
+Exported MIDI retains the instrument. Ossia playback uses piano samples for
+flute and cello because their sample banks are not included.
 Otherwise, notation uses the MIDI tempo and time signatures, defaulting to 120 BPM
 and 4/4 when absent. MIDI metadata may not reflect the performance, especially for
 audio transcription. This mode does not infer pickup measures and requires meter

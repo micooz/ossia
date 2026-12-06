@@ -76,7 +76,7 @@ fn notation_without_model_uses_midi_grid_and_reports_uncertainty() {
 #[test]
 fn synthesized_piano_uses_midi_velocity() {
     let samples = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../ui/public/audio");
-    let make = |velocity| PianoPerformance {
+    let make = |velocity| Performance {
         notes: vec![PerformanceNote {
             pitch: 60,
             velocity,
@@ -84,6 +84,9 @@ fn synthesized_piano_uses_midi_velocity() {
             end_seconds: 0.3,
         }],
         pedal: Vec::new(),
+        instrument: ossia_midi_notation::NotationInstrument::Piano,
+        instrument_explicit: true,
+        note_sources: Vec::new(),
     };
     let loud = synthesize(&make(127), b"test", Some(&samples), &RunContext::default()).unwrap();
     let soft = synthesize(&make(32), b"test", Some(&samples), &RunContext::default()).unwrap();
