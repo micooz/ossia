@@ -117,13 +117,12 @@ impl Runtime {
                 return Ok(());
             }
         };
-        if self
-            .state()
-            .suppressed_previews
-            .remove(&id)
-            .is_some_and(|hash| hash == doc.source_hash)
         {
-            return Ok(());
+            let mut state = self.state();
+            if state.suppressed_previews.get(&id) == Some(&doc.source_hash) {
+                return Ok(());
+            }
+            state.suppressed_previews.remove(&id);
         }
         let (pending_match, running) = {
             let state = self.state();

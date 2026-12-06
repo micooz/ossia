@@ -88,8 +88,20 @@ async fn write_source_can_suppress_the_automatic_preview() {
         })
         .unwrap();
     assert_eq!(written.source_hash, ContentHash::of(source.as_bytes()));
+    tokio::time::sleep(Duration::from_millis(1800)).await;
+    std::fs::write(&f.doc.source_path, source).unwrap();
     tokio::time::sleep(Duration::from_millis(900)).await;
     assert_eq!(f.runtime.library.list_jobs().unwrap().len(), before);
+    let changed = f.save(b"\\score { { g'1 } }");
+    until(|| {
+        f.runtime
+            .library
+            .list_jobs()
+            .unwrap()
+            .iter()
+            .any(|job| job.source_hash.as_ref() == Some(&changed))
+    })
+    .await;
     watcher.abort();
     f.finish().await;
 }

@@ -171,6 +171,7 @@ async fn install_from(
     if *cancelled.borrow() {
         return Err(failure("Download cancelled"));
     }
+    drop(file);
     let destination = model::model_dir(home);
     if destination.exists() {
         let backup = tempfile::Builder::new()
