@@ -731,3 +731,21 @@ test('an older model status response does not undo a model switch', async ({ pag
   );
   await expect(model).toBeChecked();
 });
+
+test('Beat This model can be enabled and its download cancelled independently', async ({
+  page,
+}) => {
+  await mockManagement(page);
+  await page.goto('/main.html');
+  await page.getByRole('button', { name: '音频转谱', exact: true }).click();
+  const beat = page.getByRole('switch', { name: '启用 Beat This! 本地拍点检测' });
+  const piano = page.getByRole('switch', { name: '启用 Piano Transcription (ByteDance) 本地服务' });
+  await expect(beat).not.toBeChecked();
+  await beat.click();
+  await expect(beat).toBeChecked();
+  await expect(piano).not.toBeChecked();
+  await expect(page.getByRole('progressbar', { name: '下载中…40%' })).toBeVisible();
+  await beat.click();
+  await expect(beat).not.toBeChecked();
+  await expect(page.getByRole('progressbar')).toHaveCount(0);
+});

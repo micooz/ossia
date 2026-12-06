@@ -19,6 +19,7 @@ impl EngineBackend for TestEngine {
         context.check()?;
         let source = String::from_utf8(input.to_vec()).unwrap();
         Ok(ImportReport {
+            musicxml_converter: None,
             midi_notation: None,
             model_service: None,
             status: ImportStatus::Clean,

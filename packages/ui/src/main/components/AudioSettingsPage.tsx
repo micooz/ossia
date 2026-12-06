@@ -6,6 +6,7 @@ import type { ToastKind } from '../../components/Toast.tsx';
 import { describe } from '../../errors.ts';
 import type { MuscriptorInstallStatus, MuscriptorVariant } from '../../generated/protocol.ts';
 import { useI18n } from '../../i18n.tsx';
+import { BeatThisSettings } from './BeatThisSettings.tsx';
 import { DeleteDownloadButton } from './DeleteDownloadButton.tsx';
 import { MobimmlPianoSettings } from './MobimmlPianoSettings.tsx';
 
@@ -321,6 +322,7 @@ export function AudioSettingsPage({
           </div>
         </section>
         <MobimmlPianoSettings native={native} notify={notify} />
+        <BeatThisSettings native={native} notify={notify} />
       </div>
     </section>
   );

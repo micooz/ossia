@@ -3,12 +3,19 @@
 pub mod audiveris;
 pub mod formats;
 
+#[cfg(feature = "local-audio")]
+mod audio;
+
 type Result<T> = std::result::Result<T, ossia_types::AppError>;
 
 /// Local MuScriptor audio transcription adapter.
-#[cfg(feature = "muscriptor")]
+#[cfg(feature = "local-audio")]
 pub mod muscriptor;
 
 /// Local piano audio transcription adapter.
-#[cfg(feature = "muscriptor")]
+#[cfg(feature = "local-audio")]
 pub mod mobimml_piano;
+
+/// Beat This! audio feature and beat activation inference.
+#[cfg(feature = "local-audio")]
+pub mod beat_this;

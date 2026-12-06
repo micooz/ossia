@@ -14,6 +14,34 @@ fn midi_notation_validates_format_engine_and_tempo() {
     options.tempo_bpm = Some(120);
     options.engine = MidiNotationEngine::Midi2ly;
     assert!(validate_midi_notation(Some(&options), InputFormat::Midi).is_err());
+    options.engine = MidiNotationEngine::Automatic;
+    assert!(validate_midi_notation(Some(&options), InputFormat::Midi).is_err());
+    options.tempo_bpm = None;
+    assert!(validate_midi_notation(Some(&options), InputFormat::Midi).is_ok());
+    assert!(validate_midi_notation(Some(&options), InputFormat::Wav).is_ok());
+    assert!(validate_midi_notation(Some(&options), InputFormat::MusicXml).is_err());
+}
+
+#[test]
+fn musicxml_converter_requires_a_musicxml_intermediate() {
+    let converter = Some(MusicXmlConverter::Music21);
+    assert!(validate_musicxml_converter(converter, None, InputFormat::MusicXml).is_ok());
+    assert!(validate_musicxml_converter(converter, None, InputFormat::Mxl).is_ok());
+    assert!(validate_musicxml_converter(converter, None, InputFormat::Ly).is_err());
+    assert!(validate_musicxml_converter(converter, None, InputFormat::Midi).is_err());
+    for engine in [MidiNotationEngine::Music21, MidiNotationEngine::Automatic] {
+        let notation = MidiNotation {
+            engine,
+            tempo_bpm: None,
+        };
+        assert!(validate_musicxml_converter(converter, Some(&notation), InputFormat::Midi).is_ok());
+        assert!(validate_musicxml_converter(converter, Some(&notation), InputFormat::Wav).is_ok());
+    }
+    let notation = MidiNotation {
+        engine: MidiNotationEngine::Midi2ly,
+        tempo_bpm: None,
+    };
+    assert!(validate_musicxml_converter(converter, Some(&notation), InputFormat::Midi).is_err());
 }
 
 #[test]
@@ -56,6 +84,7 @@ fn instrument_options_are_canonical_and_model_specific() {
 #[test]
 fn long_score_import_has_more_time_than_an_ordinary_check() {
     let work = Work::Import(ImportWork {
+        musicxml_converter: None,
         midi_notation: None,
         audio_options: None,
         model_service: None,
@@ -131,6 +160,7 @@ fn confirmed_audio_can_be_queued_after_switching_to_an_uninstalled_model() {
         "http://localhost:3211".into(),
     );
     let args = ossia_types::ImportArgs {
+        musicxml_converter: None,
         midi_notation: None,
         audio_options: None,
         model_service: None,

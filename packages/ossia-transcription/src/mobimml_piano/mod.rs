@@ -23,7 +23,7 @@ pub fn run(args: &[std::ffi::OsString]) -> Result<()> {
     if args.len() != 3 {
         bail!("usage: audio worker piano MODEL.onnx INPUT.wav OUTPUT.mid");
     }
-    let samples = crate::muscriptor::audio::read_wav(&PathBuf::from(&args[1]))?;
+    let samples = crate::audio::read_wav(&PathBuf::from(&args[1]))?;
     let duration = samples.len() as f64 / 16_000.;
     let env = ort::init()
         .with_execution_providers([ort::ep::CPU::default().build()])

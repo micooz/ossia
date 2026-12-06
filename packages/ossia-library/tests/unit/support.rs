@@ -45,6 +45,7 @@ impl EngineBackend for TestEngine {
             })
         };
         Ok(ImportReport {
+            musicxml_converter: None,
             midi_notation: None,
             model_service: None,
             status: if refused {

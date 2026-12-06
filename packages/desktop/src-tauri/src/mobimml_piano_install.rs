@@ -31,7 +31,7 @@ impl Manager {
         let preferences = ossia_backend::preferences::load(home)?;
         let state = self.state.lock().unwrap_or_else(|e| e.into_inner());
         Ok(ossia_types::MobimmlPianoStatus {
-            supported: ossia_backend::muscriptor::supported(),
+            supported: ossia_backend::audio_models::supported(),
             enabled: preferences.mobimml_piano_enabled,
             installed: ossia_backend::mobimml_piano::installed(home),
             downloading: state.downloading,

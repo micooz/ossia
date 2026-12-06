@@ -394,6 +394,10 @@ export const enUS = {
   audioExperimentalNotice:
     'This feature is experimental. If you encounter any problems, please report them to the developer.',
   audioReportIssue: 'Report an issue on GitHub',
+  beatThisEnabled: 'Enable local Beat This! beat detection',
+  beatThisDescription:
+    'Beat This! detects beats and downbeats for automatic notation. Model weights use the MIT license.',
+  beatThisProjectWebsite: 'View Beat This! on GitHub',
   mobimmlPianoEnabled: 'Enable local Piano Transcription (ByteDance) service',
   mobimmlPianoDescription:
     'Piano Transcription (ByteDance) is an open-source solo piano transcription model. Model weights are licensed under CC BY 4.0.',

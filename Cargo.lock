@@ -2910,8 +2910,7 @@ checksum = "743fb55ba31b18fb1ecef6bdc9aa2743314978ac084044301a7eee33fb99a20d"
 [[package]]
 name = "music21"
 version = "0.22.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "fcd2d24eb434a986f29d34e0564c3ab279b448d9129acb110331e7349e45421c"
+source = "git+https://github.com/micooz/music21-rs.git?rev=b4813053612a65c2be88054ad54a2ad32c3ab77e#b4813053612a65c2be88054ad54a2ad32c3ab77e"
 dependencies = [
  "fraction",
  "itertools",
@@ -3593,6 +3592,7 @@ version = "0.1.0"
 dependencies = [
  "dunce",
  "ossia-backend",
+ "ossia-engine",
  "ossia-integrations",
  "ossia-transcription",
  "ossia-types",
@@ -3623,6 +3623,7 @@ dependencies = [
  "lopdf",
  "midly",
  "music21",
+ "ossia-midi-notation",
  "ossia-score",
  "ossia-types",
  "png",
@@ -3675,6 +3676,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "ossia-midi-notation"
+version = "0.1.0"
+dependencies = [
+ "midly",
+ "ossia-types",
+ "roxmltree 0.21.2",
+]
+
+[[package]]
 name = "ossia-score"
 version = "0.1.0"
 dependencies = [
@@ -3696,6 +3706,7 @@ dependencies = [
  "ort",
  "ossia-types",
  "quick-xml 0.42.0",
+ "serde",
  "serde_json",
  "tempfile",
  "windows-sys 0.101.0",

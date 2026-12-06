@@ -10,6 +10,9 @@ subcommand is given.
   protocol/schema versions.
 - `packages/ossia-score`: pure in-memory analysis. It must not use files, a
   database, the network or LilyPond processes, and must not depend on Tauri.
+- `packages/ossia-midi-notation`: in-memory performance MIDI interpretation,
+  meter inference, quantization and MusicXML generation; model inference and
+  process management belong to other crates.
 - `packages/ossia-engine`: bundled LilyPond toolchain, conversion/compilation,
   process supervision and render artifacts.
 - `packages/ossia-library`: SQLite, content-addressed snapshots, the public
@@ -33,6 +36,7 @@ subcommand is given.
 Allowed dependency direction:
 `ossia-types` → `ossia-score` → `ossia-engine` → `ossia-library` →
 `ossia-backend`; each crate in that chain may depend only on crates before it.
+`ossia-midi-notation` depends on `ossia-types` and is used by `ossia-engine`.
 `ossia-integrations` and `ossia-transcription` depend on `ossia-types` and are
 used by the backend and desktop. `ossia-api` depends on `ossia-types` and
 `ossia-transcription`, independently of the backend. One backend instance owns

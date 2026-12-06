@@ -1,4 +1,4 @@
-use ossia_backend::{audiveris, mobimml_piano, muscriptor, ocr_data};
+use ossia_backend::{audiveris, beat_this, mobimml_piano, muscriptor, ocr_data};
 use ossia_types::AudiverisLanguage;
 use serde_json::{json, Value};
 
@@ -10,6 +10,9 @@ fn main() {
         entries.push(json!({"group":"audiveris", "path":format!("audiveris/{version}/{name}"), "url":format!("https://github.com/Audiveris/audiveris/releases/download/{version}/{name}"), "size":size, "sha256":sha256}));
     }
     let release = ocr_data::target();
+    for (name, size, sha256) in beat_this::FILES {
+        entries.push(json!({"group":"beat-this", "path":format!("beat-this/{}/{}/{}", beat_this::REPOSITORY, beat_this::REVISION, name), "url":format!("https://huggingface.co/{}/resolve/{}/{}", beat_this::REPOSITORY, beat_this::REVISION, name), "size":size, "sha256":sha256}));
+    }
     entries.push(json!({"group":"mobimml-piano", "path":format!("mobimml-piano/{}/{}/{}", mobimml_piano::REPOSITORY, mobimml_piano::REVISION, mobimml_piano::FILENAME), "url":format!("https://huggingface.co/{}/resolve/{}/{}", mobimml_piano::REPOSITORY, mobimml_piano::REVISION, mobimml_piano::FILENAME), "size":mobimml_piano::SIZE, "sha256":mobimml_piano::SHA256}));
     for language in [AudiverisLanguage::Eng, AudiverisLanguage::ChiSim] {
         let code = ocr_data::code(language);

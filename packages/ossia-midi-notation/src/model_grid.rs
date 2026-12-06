@@ -1,0 +1,178 @@
+//! Integrate pulse candidates and symbolic evidence into a meter grid.
+
+use crate::{
+    beat_likelihood, boundary_strength, build_meter_grid, choose_pulses,
+    corroborated_count_changes, local_intervals, meter_probabilities, meter_weights,
+    opening_pulses, persistent_switches, section_weights, solve_meter_path, stable_count_changes,
+    subdivision_confidence, ternary_support, MeterEvidence, MeterGrid, PerformanceNote,
+    PulseCandidates, PulseChoice,
+};
+use ossia_types::AppError;
+
+fn nearest(beats: &[f64], time: f64) -> usize {
+    let right = beats
+        .partition_point(|v| *v < time)
+        .clamp(1, beats.len() - 1);
+    if (beats[right - 1] - time).abs() < (beats[right] - time).abs() {
+        right - 1
+    } else {
+        right
+    }
+}
+
+/// Infer the beat-to-notation grid and meter changes from model and MIDI evidence.
+pub fn infer_meter_grid(
+    candidates: &PulseCandidates,
+    notes: &[PerformanceNote],
+    views: &[Vec<[f32; 2]>],
+) -> Result<MeterGrid, AppError> {
+    let (choice, compound) = choose_pulses(candidates, notes)?;
+    let track = match choice {
+        PulseChoice::Adaptive => &candidates.adaptive,
+        PulseChoice::Meter => &candidates.meter,
+        PulseChoice::Guarded => &candidates.guarded,
+    };
+    let beats = opening_pulses(&track.beats, notes)?;
+    let local = local_intervals(&beats)?;
+    let mut strong = beat_likelihood(&beats, track, notes, &meter_probabilities(views)?)?;
+    let attack = subdivision_confidence(&beats, notes)?;
+    let phase = ternary_support(&beats, notes)?;
+    let cue: Vec<_> = attack
+        .iter()
+        .zip(phase)
+        .map(|(a, p)| {
+            let v = (0.62 * a + 0.38 * p).clamp(-1.0, 1.0);
+            if compound {
+                (0.40 + 0.56 * v).clamp(-1.0, 1.0)
+            } else {
+                v
+            }
+        })
+        .collect();
+    let mut marks: Vec<_> = track
+        .downbeats
+        .iter()
+        .map(|&t| nearest(&beats, t))
+        .collect();
+    marks.sort_unstable();
+    marks.dedup();
+    let mut counts = [0usize; 5];
+    for pair in marks.windows(2) {
+        let gap = pair[1] - pair[0];
+        if gap < counts.len() {
+            counts[gap] += 1;
+        }
+    }
+    let dominant = (2..=4).max_by_key(|&i| (counts[i], 4 - i)).unwrap();
+    let trusted = marks.len() >= 9 && counts[dominant] as f64 / (marks.len() - 1) as f64 >= 0.72;
+    let mut changes = if compound {
+        Vec::new()
+    } else {
+        stable_count_changes(&beats, &track.downbeats, 8)?
+    };
+    if !changes.is_empty() {
+        changes = corroborated_count_changes(&changes, &boundary_strength(&beats, notes)?)?;
+    }
+    let mut templates = if compound {
+        vec![0, 3, 4]
+    } else {
+        vec![0, 1, 2]
+    };
+    let first_attack = notes
+        .iter()
+        .map(|n| n.start_seconds)
+        .fold(f64::INFINITY, f64::min);
+    let last_attack = notes
+        .iter()
+        .map(|n| n.start_seconds)
+        .fold(f64::NEG_INFINITY, f64::max);
+    let mut first = nearest(&beats, first_attack);
+    if first > 0 && beats[first] > first_attack + 0.17 * local[first] {
+        first -= 1;
+    }
+    let last = (first + 2)
+        .max(beats.partition_point(|t| *t < last_attack))
+        .min(beats.len() - 1);
+    let mut anchor = None;
+    if trusted && !compound && changes.is_empty() {
+        templates = vec![dominant - 2];
+        for &i in &marks {
+            strong[i] += 1.8;
+        }
+        if marks[0] >= first && marks[0] <= first + dominant {
+            anchor = Some(marks[0]);
+        }
+    }
+    let n = beats.len();
+    let mut cadence = vec![[0.0; 5]; n];
+    let mut boundary = vec![0.0; n];
+    let mut allowed = vec![false; n];
+    let mut required = vec![false; n];
+    let mut arrivals = vec![0; n];
+    let allow_changes = compound || !changes.is_empty();
+    let switch_cost = if compound { 4.1 } else { 5.0 };
+    if compound {
+        let empty = MeterEvidence {
+            times: &beats,
+            strength: &strong,
+            subdivision: &cue,
+            local_interval: &local,
+            first,
+            last,
+            templates: &templates,
+            first_anchor: anchor,
+            allow_changes,
+            switch_cost,
+            cadence: &cadence,
+            boundary: &boundary,
+            allowed: &vec![true; n],
+            required: &required,
+            arrivals: &arrivals,
+        };
+        let (original, _) = solve_meter_path(&empty)?;
+        let (_, energy) = meter_weights(&beats, notes, 4.0)?;
+        let novelty = boundary_strength(&beats, notes)?;
+        let (bonus, landmarks) = section_weights(&energy, &novelty)?;
+        cadence = bonus;
+        for &i in &landmarks {
+            allowed[i] = true;
+        }
+        for pair in original.windows(2) {
+            let index = pair[1].pulse;
+            if pair[0].template != pair[1].template
+                && landmarks.iter().all(|i| i.abs_diff(index) > 6)
+            {
+                allowed[index] = true;
+            }
+        }
+        (required, arrivals) = persistent_switches(&energy, &landmarks)?;
+        boundary = novelty.iter().map(|x| 7.0 * x).collect();
+    } else {
+        for index in changes {
+            allowed[index] = true;
+        }
+    }
+    let input = MeterEvidence {
+        times: &beats,
+        strength: &strong,
+        subdivision: &cue,
+        local_interval: &local,
+        first,
+        last,
+        templates: &templates,
+        first_anchor: anchor,
+        allow_changes,
+        switch_cost,
+        cadence: &cadence,
+        boundary: &boundary,
+        allowed: &allowed,
+        required: &required,
+        arrivals: &arrivals,
+    };
+    let (bars, _) = solve_meter_path(&input)?;
+    build_meter_grid(&beats, &bars, notes)
+}
+
+#[cfg(test)]
+#[path = "../tests/model_grid.rs"]
+mod tests;

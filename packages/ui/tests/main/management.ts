@@ -416,6 +416,14 @@ export async function mockManagement(
       progress: 0,
       error: null as string | null,
     };
+    const beatThis = {
+      supported: true,
+      enabled: false,
+      installed: false,
+      downloading: false,
+      progress: 0,
+      error: null as string | null,
+    };
     const muscriptor = {
       model: 'medium-int4',
       installedModels: [] as string[],
@@ -539,6 +547,18 @@ export async function mockManagement(
             preferences.ossiaOmrUrl = args.change.url;
           }
           return { ...preferences };
+        }
+        if (command === 'management_beat_this_status') return { ...beatThis };
+        if (command === 'management_beat_this_set_enabled') {
+          beatThis.enabled = Boolean(args?.enabled);
+          beatThis.downloading = beatThis.enabled && !beatThis.installed;
+          beatThis.progress = beatThis.downloading ? 40 : 0;
+          return null;
+        }
+        if (command === 'management_beat_this_delete') {
+          beatThis.enabled = false;
+          beatThis.installed = false;
+          return null;
         }
         if (command === 'management_mobimml_piano_status') return { ...mobimml };
         if (command === 'management_mobimml_piano_set_enabled') {

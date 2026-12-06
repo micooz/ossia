@@ -19,7 +19,8 @@ fn music21_converts_and_renders_real_midi() {
             .unwrap();
         if let Some(token) = &report.confirmation {
             let mut changed = context.clone();
-            changed.midi_notation.as_mut().unwrap().tempo_bpm = Some(134);
+            changed.midi_notation.as_mut().unwrap().tempo_bpm =
+                if bpm.is_some() { None } else { Some(134) };
             assert_eq!(
                 engine
                     .convert(&input, InputFormat::Midi, Some(token), &changed)

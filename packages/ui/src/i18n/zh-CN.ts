@@ -376,6 +376,9 @@ export const zhCN: Record<MessageKey, string> = {
     '音频转写模型可以将音频转换为 MIDI，再由 Agent 整理为可读乐谱。可以同时配置多个，Agent 会自动使用它们。',
   audioExperimentalNotice: '此功能目前处于实验性阶段，如遇问题请反馈给开发者。',
   audioReportIssue: '在 GitHub 上反馈问题',
+  beatThisEnabled: '启用 Beat This! 本地拍点检测',
+  beatThisDescription: 'Beat This! 用于检测拍点和强拍，供自动记谱使用。模型采用 MIT 许可。',
+  beatThisProjectWebsite: '在 GitHub 上查看 Beat This! 项目',
   mobimmlPianoEnabled: '启用 Piano Transcription (ByteDance) 本地服务',
   mobimmlPianoDescription:
     'Piano Transcription (ByteDance) 是开源钢琴独奏转写模型，模型权重采用 CC BY 4.0 许可。',

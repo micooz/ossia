@@ -193,12 +193,22 @@ pub struct AudioOptions {
     pub instruments: Option<Vec<String>>,
 }
 
-/// MIDI notation conversion engine.
+/// MIDI notation conversion engine. Automatic is an experimental piano workflow.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema, TS)]
 #[serde(rename_all = "lowercase")]
 pub enum MidiNotationEngine {
     #[default]
     Midi2ly,
+    Music21,
+    Automatic,
+}
+
+/// MusicXML-to-LilyPond converter. The Rust converter is experimental.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema, TS)]
+#[serde(rename_all = "lowercase")]
+pub enum MusicXmlConverter {
+    #[default]
+    Musicxml2ly,
     Music21,
 }
 
@@ -216,6 +226,10 @@ pub struct MidiNotation {
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema, TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ImportArgs {
+    /// Converter for MusicXML, including transcription and notation intermediates.
+    #[serde(default)]
+    #[ts(optional)]
+    pub musicxml_converter: Option<MusicXmlConverter>,
     /// Optional MIDI notation conversion settings, also used for audio transcription.
     #[serde(default)]
     #[ts(optional)]
@@ -242,6 +256,10 @@ pub struct ImportArgs {
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema, TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ConvertArgs {
+    /// Converter for MusicXML, including transcription and notation intermediates.
+    #[serde(default)]
+    #[ts(optional)]
+    pub musicxml_converter: Option<MusicXmlConverter>,
     /// Optional MIDI notation conversion settings, also used for audio transcription.
     #[serde(default)]
     #[ts(optional)]

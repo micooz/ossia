@@ -74,7 +74,7 @@ impl Manager {
                 .filter(|entry| entry.installed)
                 .map(|entry| entry.model)
                 .collect(),
-            supported: ossia_backend::muscriptor::supported(),
+            supported: ossia_backend::audio_models::supported(),
             enabled: preferences.muscriptor_enabled,
             installed: current.installed,
             downloading: current.downloading,
@@ -137,7 +137,7 @@ impl Manager {
 
     pub fn reinstall(&self, home: std::path::PathBuf, model: MuscriptorVariant) {
         self.cancel(model);
-        if !ossia_backend::muscriptor::supported() {
+        if !ossia_backend::audio_models::supported() {
             return;
         }
         let inner = self.task(model);

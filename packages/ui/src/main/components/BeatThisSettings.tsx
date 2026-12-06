@@ -1,0 +1,179 @@
+import { invoke } from '@tauri-apps/api/core';
+import { ExternalLink } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+
+import type { ToastKind } from '../../components/Toast.tsx';
+import { describe } from '../../errors.ts';
+import type { BeatThisStatus } from '../../generated/protocol.ts';
+import { useI18n } from '../../i18n.tsx';
+import { DeleteDownloadButton } from './DeleteDownloadButton.tsx';
+
+const modelUrl = 'https://huggingface.co/nilsbc/beat-this-onnx';
+const projectUrl = 'https://github.com/CPJKU/beat_this';
+
+export function BeatThisSettings({
+  native,
+  notify,
+}: {
+  native: boolean;
+  notify: (message: string, kind?: ToastKind) => void;
+}) {
+  const { t } = useI18n();
+  const [status, setStatus] = useState<BeatThisStatus | null>(null);
+  const [busy, setBusy] = useState(false);
+  const busyRef = useRef(false);
+  const requestId = useRef(0);
+  const lastError = useRef<string | null>(null);
+  const lastDownloadError = useRef<string | null>(null);
+  const refresh = useCallback(async () => {
+    const next = await invoke<BeatThisStatus>('management_beat_this_status');
+    setStatus(next);
+  }, []);
+  useEffect(() => {
+    if (!native) return;
+    let active = true;
+    const poll = () => {
+      if (busyRef.current) return;
+      const request = ++requestId.current;
+      void invoke<BeatThisStatus>('management_beat_this_status')
+        .then((s) => {
+          if (active && request === requestId.current && !busyRef.current) {
+            setStatus(s);
+            lastError.current = null;
+          }
+        })
+        .catch((error) => {
+          if (active && request === requestId.current && !busyRef.current) {
+            const message = describe(error);
+            if (message !== lastError.current) notify(message, 'error');
+            lastError.current = message;
+          }
+        });
+    };
+    poll();
+    const timer = window.setInterval(poll, 1000);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+    };
+  }, [native, notify]);
+  useEffect(() => {
+    if (!status) return;
+    if (status.error && status.error !== lastDownloadError.current) {
+      notify(`Beat This!：${status.error} ${t('downloadSourceRetry')}`, 'error');
+    }
+    lastDownloadError.current = status.error;
+  }, [status, notify, t]);
+  async function action(command: string, args?: Record<string, unknown>) {
+    busyRef.current = true;
+    requestId.current++;
+    setBusy(true);
+    try {
+      await invoke(command, args);
+      await refresh();
+    } catch (error) {
+      notify(describe(error), 'error');
+    } finally {
+      busyRef.current = false;
+      setBusy(false);
+    }
+  }
+  return (
+    <section className="settings-group" aria-labelledby="beat-this-title">
+      <h2 className="settings-group-title" id="beat-this-title">
+        Beat This!
+        <a
+          className="omr-docs-link audiveris-link"
+          href={projectUrl}
+          target="_blank"
+          rel="noreferrer"
+          aria-label={t('beatThisProjectWebsite')}
+          title={t('beatThisProjectWebsite')}
+          onClick={(event) => {
+            if (native) {
+              event.preventDefault();
+              void invoke('open_external_url', { url: projectUrl }).catch((error) =>
+                notify(describe(error), 'error'),
+              );
+            }
+          }}
+        >
+          <ExternalLink aria-hidden="true" />
+        </a>
+      </h2>
+      <div className="settings-list">
+        <div className="settings-row">
+          <div className="setting-copy">
+            <span className="setting-label" id="beat-this-label">
+              {t('beatThisEnabled')}
+            </span>
+            <span className="setting-note" id="beat-this-description">
+              {t('beatThisDescription')}
+              <br />
+              {t('audioSource', { source: 'nilsbc/beat-this-onnx' })}{' '}
+              <a
+                className="omr-docs-link audiveris-link"
+                href={modelUrl}
+                target="_blank"
+                rel="noreferrer"
+                aria-label={`${t('audioSourceWebsite')}: Beat This!`}
+                title={t('audioSourceWebsite')}
+                onClick={(event) => {
+                  if (native) {
+                    event.preventDefault();
+                    void invoke('open_external_url', { url: modelUrl }).catch((error) =>
+                      notify(describe(error), 'error'),
+                    );
+                  }
+                }}
+              >
+                <ExternalLink aria-hidden="true" />
+              </a>
+              {' · '}
+              {t(status?.installed ? 'audioModelSize' : 'audioDownloadSize', { size: '84 MiB' })}
+              {status?.installed && ` · ${t('audioInstalled')}`}
+            </span>
+            {status && !status.supported && (
+              <span className="setting-note">{t('audioUnsupported')}</span>
+            )}
+          </div>
+          <div className="omr-install-control">
+            {status?.downloading && (
+              <span
+                className="setting-note"
+                role="progressbar"
+                aria-label={t('audioDownloading', { percent: status.progress })}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={status.progress}
+              >
+                {t('audioDownloading', { percent: status.progress })}
+              </span>
+            )}
+            {status?.installed && (
+              <DeleteDownloadButton
+                label="Beat This!"
+                disabled={busy || status.downloading}
+                onDelete={() => void action('management_beat_this_delete')}
+              />
+            )}
+            <button
+              className="switch"
+              type="button"
+              role="switch"
+              aria-labelledby="beat-this-label"
+              aria-describedby="beat-this-description"
+              aria-checked={status?.enabled ?? false}
+              disabled={!native || busy || !status?.supported}
+              onClick={() =>
+                void action('management_beat_this_set_enabled', { enabled: !status?.enabled })
+              }
+            >
+              <span />
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

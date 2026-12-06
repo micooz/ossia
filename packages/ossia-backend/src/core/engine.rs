@@ -25,6 +25,10 @@ pub(crate) struct RuntimeEngine {
 impl RuntimeEngine {
     pub fn new(engine: Engine, home: PathBuf, audio_root: Option<PathBuf>) -> Self {
         let build_id = format!("{}+omr.1", engine.build_id());
+        let engine = match &audio_root {
+            Some(root) => engine.with_audio_root(root.clone()),
+            None => engine,
+        };
         Self {
             engine,
             home,
@@ -45,6 +49,7 @@ impl RuntimeEngine {
         report.engine_build_id = self.build_id.clone();
         report.model_service.clone_from(&context.model_service);
         report.midi_notation.clone_from(&context.midi_notation);
+        report.musicxml_converter = context.musicxml_converter;
         if report.status == ImportStatus::Refused && confirmation.is_some() {
             return Err(AppError::new(
                 ErrorCode::ImportRefused,
@@ -58,6 +63,7 @@ impl RuntimeEngine {
                     &self.build_id,
                     &context.model_service,
                     &context.midi_notation,
+                    &context.musicxml_converter,
                     &report.source_hash,
                     &report.losses,
                     model,
@@ -68,6 +74,7 @@ impl RuntimeEngine {
                     &self.build_id,
                     &context.model_service,
                     &context.midi_notation,
+                    &context.musicxml_converter,
                     &report.source_hash,
                     &report.losses,
                 ))
@@ -163,12 +170,39 @@ impl EngineBackend for RuntimeEngine {
         confirmation: Option<&ContentHash>,
         context: &RunContext,
     ) -> Result<ImportReport> {
+        let mut automatic_context;
+        let context = if (format == InputFormat::Midi || format.is_audio())
+            && context
+                .midi_notation
+                .as_ref()
+                .is_some_and(|options| options.engine == MidiNotationEngine::Automatic)
+        {
+            if !crate::preferences::load(&self.home)?.beat_this_enabled
+                || !crate::beat_this::installed(&self.home)
+            {
+                return Err(invalid("Automatic notation requires the Beat This! model; enable and download it in audio transcription settings"));
+            }
+            automatic_context = context.clone();
+            automatic_context.beat_this_model_dir = Some(crate::beat_this::model_dir(&self.home));
+            &automatic_context
+        } else {
+            context
+        };
         if format.is_audio() {
             let output =
                 super::audio::transcribe(&self.home, input, format, confirmation, context)?;
-            let mut report = self
-                .engine
-                .convert(&output.bytes, output.format, None, context)?;
+            let mut report = if context
+                .midi_notation
+                .as_ref()
+                .is_some_and(|options| options.engine == MidiNotationEngine::Automatic)
+                && output.format == InputFormat::Midi
+            {
+                self.engine
+                    .convert_performance_midi(&output.bytes, input, context)?
+            } else {
+                self.engine
+                    .convert(&output.bytes, output.format, None, context)?
+            };
             report.audio_original = Some(path_text(&output.original));
             report.audio_source = Some(path_text(&output.retained));
             report.audio_source_format = Some(output.format);

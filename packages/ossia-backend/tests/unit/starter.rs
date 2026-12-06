@@ -28,6 +28,7 @@ impl EngineBackend for TestEngine {
         let source = String::from_utf8(input.to_vec())
             .map_err(|error| AppError::new(ErrorCode::InvalidEncoding, error.to_string()))?;
         Ok(ImportReport {
+            musicxml_converter: None,
             midi_notation: None,
             model_service: None,
             status: ImportStatus::Clean,

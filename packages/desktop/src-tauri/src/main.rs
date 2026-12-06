@@ -4,6 +4,25 @@
 )]
 
 fn main() {
+    if std::env::args_os()
+        .nth(1)
+        .is_some_and(|arg| arg == "__musicxml_worker")
+    {
+        let args: Vec<_> = std::env::args_os().skip(2).collect();
+        let ignore_layout = match args.as_slice() {
+            [] => false,
+            [arg] if arg == "--ignore-page-layout" => true,
+            _ => {
+                eprintln!("invalid MusicXML worker arguments");
+                std::process::exit(1);
+            }
+        };
+        if let Err(error) = ossia_engine::run_musicxml_worker(ignore_layout) {
+            eprintln!("MusicXML worker: {}", error.message);
+            std::process::exit(1);
+        }
+        return;
+    }
     #[cfg(any(
         all(target_os = "macos", target_arch = "aarch64"),
         all(target_os = "windows", target_arch = "x86_64")
@@ -16,6 +35,7 @@ fn main() {
         let result = match args.first().and_then(|arg| arg.to_str()) {
             Some("muscriptor") => ossia_transcription::muscriptor::run(&args[1..]),
             Some("mobimml-piano") => ossia_transcription::mobimml_piano::run(&args[1..]),
+            Some("beat-this") => ossia_transcription::beat_this::run(&args[1..]),
             _ => {
                 eprintln!("Unknown audio transcription worker");
                 std::process::exit(1);

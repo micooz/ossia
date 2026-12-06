@@ -1,6 +1,8 @@
 mod agent;
 mod agent_response;
+pub mod audio_models;
 pub mod audiveris;
+pub mod beat_this;
 mod browser;
 pub mod cli;
 mod core;

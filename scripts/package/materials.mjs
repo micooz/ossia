@@ -264,6 +264,7 @@ export function materials(stage, target, entry, music21BsdPath) {
       version: entry.version,
       engineBuildId: entry.engineBuildId,
       archive: entry.archive,
+      patches: engineLock.patches,
       source: engineSource ?? null,
     },
     source: {
@@ -276,6 +277,7 @@ export function materials(stage, target, entry, music21BsdPath) {
     npmDependencies: npm,
     sourceReferences: [
       'LilyPond 2.26.0 engine archives are referenced by checksum in vendor/ENGINE.lock.',
+      'The locked LilyPond patches are included under licenses/engine/ossia-patches/.',
       'Rust registry sources are identified by cargo metadata and copied license files where available.',
       `The music21 BSD license is fetched from ${MUSIC21_BSD_URL} (SHA-256 ${MUSIC21_BSD_SHA256}).`,
       'npm production sources are identified by pnpm licenses list.',

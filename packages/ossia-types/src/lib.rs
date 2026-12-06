@@ -329,6 +329,9 @@ pub struct ImportReport {
     /// Model service used for this conversion, when applicable.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub model_service: Option<String>,
+    /// MusicXML converter selected for this conversion, when supplied.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub musicxml_converter: Option<MusicXmlConverter>,
     /// MIDI notation settings used for the conversion, when selected.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub midi_notation: Option<MidiNotation>,
@@ -567,6 +570,8 @@ pub use omr::*;
 
 mod mobimml_piano;
 pub use mobimml_piano::*;
+mod beat_this;
+pub use beat_this::*;
 mod muscriptor;
 pub use muscriptor::*;
 

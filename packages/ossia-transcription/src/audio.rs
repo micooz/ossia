@@ -5,7 +5,12 @@ const TARGET_RATE: u32 = 16_000;
 const MAX_SECONDS: u64 = 30 * 60;
 
 /// Read PCM or float WAV, mix to mono, and resample with a low-pass filter.
-pub fn read_wav(path: &Path) -> Result<Vec<f32>> {
+pub(crate) fn read_wav(path: &Path) -> Result<Vec<f32>> {
+    read_wav_at_rate(path, TARGET_RATE)
+}
+
+/// Read a WAV and resample it to the requested model input rate.
+pub(crate) fn read_wav_at_rate(path: &Path, target_rate: u32) -> Result<Vec<f32>> {
     if std::fs::metadata(path).context("cannot stat WAV")?.len() > 128 * 1024 * 1024 {
         bail!("WAV exceeds the 128 MiB input limit");
     }
@@ -41,19 +46,19 @@ pub fn read_wav(path: &Path) -> Result<Vec<f32>> {
         .chunks_exact(usize::from(spec.channels))
         .map(|frame| frame.iter().sum::<f32>() / f32::from(spec.channels))
         .collect();
-    let output = resample(&mono, spec.sample_rate);
+    let output = resample_to(&mono, spec.sample_rate, target_rate);
     if output.is_empty() {
         bail!("WAV is too short to transcribe");
     }
     Ok(output)
 }
 
-fn resample(samples: &[f32], rate: u32) -> Vec<f32> {
-    if rate == TARGET_RATE {
+fn resample_to(samples: &[f32], rate: u32, target_rate: u32) -> Vec<f32> {
+    if rate == target_rate {
         return samples.to_vec();
     }
-    let count = (samples.len() as u64 * u64::from(TARGET_RATE) / u64::from(rate)) as usize;
-    let ratio = f64::from(rate) / f64::from(TARGET_RATE);
+    let count = (samples.len() as u64 * u64::from(target_rate) / u64::from(rate)) as usize;
+    let ratio = f64::from(rate) / f64::from(target_rate);
     let cutoff = (1.0 / ratio).min(1.0);
     let radius = 32_i64;
     (0..count)
@@ -78,5 +83,5 @@ fn resample(samples: &[f32], rate: u32) -> Vec<f32> {
 }
 
 #[cfg(test)]
-#[path = "../../tests/unit/muscriptor/audio.rs"]
+#[path = "../tests/unit/audio.rs"]
 mod tests;

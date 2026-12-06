@@ -1,6 +1,7 @@
 #![cfg(feature = "gui")]
 mod audiveris_install;
 mod audiveris_languages;
+mod beat_this_install;
 mod download_source;
 mod mobimml_piano_install;
 mod muscriptor_install;
@@ -74,6 +75,7 @@ struct Management {
     audiveris_languages: audiveris_languages::AudiverisLanguageManager,
     muscriptor_install: muscriptor_install::Manager,
     mobimml_piano_install: mobimml_piano_install::Manager,
+    beat_this_install: beat_this_install::Manager,
 }
 
 fn config(state: &tauri::State<'_, Management>) -> Result<server::Config> {
@@ -447,6 +449,7 @@ async fn management_preferences_change(
         muscriptor_enabled: previous.muscriptor_enabled,
         muscriptor_models: previous.muscriptor_models.clone(),
         mobimml_piano_enabled: previous.mobimml_piano_enabled,
+        beat_this_enabled: previous.beat_this_enabled,
         audiveris_languages: previous.audiveris_languages.clone(),
         ossia_omr_enabled: previous.ossia_omr_enabled,
         ossia_omr_url: previous.ossia_omr_url.clone(),
@@ -542,12 +545,59 @@ async fn management_mobimml_piano_status(
 }
 
 #[tauri::command]
+async fn management_beat_this_status(
+    state: tauri::State<'_, Management>,
+) -> Result<ossia_types::BeatThisStatus> {
+    state.beat_this_install.status(&config(&state)?.home)
+}
+
+#[tauri::command]
+async fn management_beat_this_set_enabled(
+    state: tauri::State<'_, Management>,
+    enabled: bool,
+) -> Result<()> {
+    let home = config(&state)?.home;
+    if enabled && !ossia_backend::audio_models::supported() {
+        return Err(AppError::new(
+            ErrorCode::RuntimeUnavailable,
+            "Beat This! is not supported on this platform",
+        ));
+    }
+    let _file_guard = ossia_backend::preferences::lock(&home)?;
+    let _guard = state
+        .preferences_lock
+        .lock()
+        .map_err(|_| storage("preferences lock is poisoned"))?;
+    let mut preferences = ossia_backend::preferences::load(&home)?;
+    preferences.beat_this_enabled = enabled;
+    ossia_backend::preferences::save(&home, &preferences)?;
+    if enabled && !ossia_backend::beat_this::installed(&home) {
+        state.beat_this_install.install(home);
+    } else if !enabled {
+        state.beat_this_install.cancel();
+    }
+    Ok(())
+}
+
+#[tauri::command]
+async fn management_beat_this_delete(state: tauri::State<'_, Management>) -> Result<()> {
+    let home = config(&state)?.home;
+    {
+        let _guard = ossia_backend::preferences::lock(&home)?;
+        let mut preferences = ossia_backend::preferences::load(&home)?;
+        preferences.beat_this_enabled = false;
+        ossia_backend::preferences::save(&home, &preferences)?;
+    }
+    state.beat_this_install.delete(&home).await
+}
+
+#[tauri::command]
 async fn management_mobimml_piano_set_enabled(
     state: tauri::State<'_, Management>,
     enabled: bool,
 ) -> Result<()> {
     let home = config(&state)?.home;
-    if enabled && !ossia_backend::muscriptor::supported() {
+    if enabled && !ossia_backend::audio_models::supported() {
         return Err(AppError::new(
             ErrorCode::RuntimeUnavailable,
             "Piano Transcription (ByteDance) is not supported on this platform",
@@ -591,7 +641,7 @@ async fn management_mobimml_piano_delete(state: tauri::State<'_, Management>) ->
 #[tauri::command]
 async fn management_mobimml_piano_reinstall(state: tauri::State<'_, Management>) -> Result<()> {
     let home = config(&state)?.home;
-    if !ossia_backend::muscriptor::supported()
+    if !ossia_backend::audio_models::supported()
         || !ossia_backend::preferences::load(&home)?.mobimml_piano_enabled
     {
         return Err(AppError::new(
@@ -616,7 +666,7 @@ async fn management_muscriptor_set_enabled(
     enabled: bool,
 ) -> Result<()> {
     let config = config(&state)?;
-    if enabled && !ossia_backend::muscriptor::supported() {
+    if enabled && !ossia_backend::audio_models::supported() {
         return Err(AppError::new(
             ErrorCode::RuntimeUnavailable,
             "MuScriptor is not supported on this platform",
@@ -706,7 +756,7 @@ async fn management_muscriptor_reinstall(
 ) -> Result<()> {
     let home = config(&state)?.home;
     let preferences = ossia_backend::preferences::load(&home)?;
-    if !ossia_backend::muscriptor::supported()
+    if !ossia_backend::audio_models::supported()
         || !preferences.muscriptor_enabled
         || !preferences.muscriptor_models().contains(&model)
     {
@@ -1071,6 +1121,7 @@ pub fn run(config: Result<server::Config>, show_main_window: bool) {
         audiveris_languages: audiveris_languages::AudiverisLanguageManager::default(),
         muscriptor_install: muscriptor_install::Manager::default(),
         mobimml_piano_install: mobimml_piano_install::Manager::default(),
+        beat_this_install: beat_this_install::Manager::default(),
     };
     if let (Ok(config), Ok(preferences)) = (&config, &initial_preferences) {
         if preferences.audiveris_enabled {
@@ -1088,12 +1139,18 @@ pub fn run(config: Result<server::Config>, show_main_window: bool) {
             }
         }
         if preferences.mobimml_piano_enabled
-            && ossia_backend::muscriptor::supported()
+            && ossia_backend::audio_models::supported()
             && !ossia_backend::mobimml_piano::installed(&config.home)
         {
             management
                 .mobimml_piano_install
                 .install(config.home.clone());
+        }
+        if preferences.beat_this_enabled
+            && ossia_backend::audio_models::supported()
+            && !ossia_backend::beat_this::installed(&config.home)
+        {
+            management.beat_this_install.install(config.home.clone());
         }
         for &language in &preferences.audiveris_languages {
             management
@@ -1165,6 +1222,9 @@ pub fn run(config: Result<server::Config>, show_main_window: bool) {
             management_mobimml_piano_cancel,
             management_mobimml_piano_delete,
             management_mobimml_piano_reinstall,
+            management_beat_this_status,
+            management_beat_this_set_enabled,
+            management_beat_this_delete,
             management_muscriptor_set_enabled,
             management_muscriptor_set_model,
             management_muscriptor_cancel_download,

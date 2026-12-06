@@ -18,6 +18,7 @@ impl EngineBackend for TestEngine {
     ) -> Result<ImportReport> {
         context.check()?;
         Ok(ImportReport {
+            musicxml_converter: None,
             midi_notation: None,
             model_service: None,
             status: ImportStatus::Clean,

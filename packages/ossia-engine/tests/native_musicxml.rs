@@ -4,6 +4,71 @@ use std::{path::PathBuf, process::Command, time::Duration};
 
 const LEAD_SHEET: &str = include_str!("../../../tests/fixtures/musicxml/chinese-lead-sheet.ly");
 
+#[test]
+#[ignore = "requires native LilyPond 2.26.0"]
+fn native_musicxml_import_keeps_inline_clef_and_tied_note() {
+    use ossia_engine::{CompileOptions, RenderFormat};
+    use ossia_score::{parse_midi, MidiDivision};
+
+    let root = PathBuf::from(std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").unwrap());
+    let work = tempfile::tempdir().unwrap();
+    let run = RunContext::default();
+    let engine = Engine::verify(&root, &work.path().join("scratch"), &run).unwrap();
+    let report = engine
+        .convert(
+            include_bytes!("../../../tests/fixtures/musicxml/inline-clef.musicxml"),
+            InputFormat::MusicXml,
+            None,
+            &run,
+        )
+        .unwrap();
+    let source = report.source.unwrap();
+    let snapshot = SourceSnapshot::new(DocumentId::new(), source.as_bytes().to_vec()).unwrap();
+    let assets = work.path().join("assets");
+    let rendered = engine
+        .compile(
+            &snapshot,
+            &CompileOptions {
+                formats: vec![RenderFormat::Midi],
+                point_and_click: false,
+            },
+            &assets,
+            &run,
+        )
+        .unwrap();
+    let midi =
+        parse_midi(&std::fs::read(assets.join(rendered.midi.unwrap().path)).unwrap()).unwrap();
+    let MidiDivision::Ppqn { ticks_per_quarter } = midi.division else {
+        panic!("expected MIDI ticks per quarter");
+    };
+    let mut notes: Vec<_> = midi
+        .tracks
+        .iter()
+        .flat_map(|track| &track.notes)
+        .map(|note| (note.note, note.time, note.duration.unwrap()))
+        .collect();
+    notes.sort_unstable();
+    let beat = u64::from(ticks_per_quarter);
+    assert_eq!(notes, [(55, 4 * beat, 4 * beat), (72, 0, 8 * beat)]);
+
+    let roundtrip = export(&engine, &source, &run);
+    let doc = Document::parse(std::str::from_utf8(&roundtrip).unwrap()).unwrap();
+    let part = named(doc.root_element(), "part")[0];
+    let bars = named(part, "measure");
+    let divisions = value(named(bars[0], "attributes")[0], "divisions");
+    let inline = named(bars[1], "attributes")
+        .into_iter()
+        .find(|&attrs| !named(attrs, "clef").is_empty())
+        .expect("the imported upper staff must still change clef");
+    let clef = named(inline, "clef")[0];
+    assert_eq!(clef.attribute("number"), Some("1"));
+    assert_eq!(value(clef, "sign"), "F");
+    assert_eq!(value(clef, "line"), "4");
+    let seek = inline.prev_sibling_element().unwrap();
+    assert!(seek.has_tag_name("forward"));
+    assert_eq!(value(seek, "duration"), divisions);
+}
+
 fn export(engine: &Engine, source: &str, run: &RunContext) -> Vec<u8> {
     let snapshot = SourceSnapshot::new(DocumentId::new(), source.as_bytes().to_vec()).unwrap();
     engine

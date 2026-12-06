@@ -26,12 +26,14 @@ pnpm verify:selection
 pnpm verify:selection doraemon-original bach-sheep-four-hands sor-original-locations
 ```
 
-## MusicXML export
+## MusicXML import and export
 
 Run `pnpm verify:musicxml` with the installed LilyPond engine. CI runs this
-suite on Linux. It checks
-complete scores and focused excerpts covering grace notes, cross-staff voices,
-guitar tablature, chord diagrams, mid-measure repeats, and alternative endings.
+suite on Linux. The import regression checks that a mid-measure clef stays on
+the correct staff and beat, with the tied note still playing as one attack.
+Export cases cover complete scores and focused excerpts with grace notes,
+cross-staff voices, guitar tablature, chord diagrams, mid-measure repeats, and
+alternative endings.
 
 Set `OSSIA_TEST_MUSICXML_XSD` to a local MusicXML 4.0 schema with its imports
 resolved locally to enable offline schema validation with `xmllint`.

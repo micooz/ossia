@@ -87,19 +87,12 @@ pub fn model(variant: MuscriptorVariant) -> Model {
     }
 }
 
-pub fn supported() -> bool {
-    cfg!(any(
-        all(target_os = "macos", target_arch = "aarch64"),
-        all(target_os = "windows", target_arch = "x86_64")
-    ))
-}
-
 pub fn model_dir(home: &Path, variant: MuscriptorVariant) -> PathBuf {
     home.join("audio/muscriptor").join(model(variant).revision)
 }
 
 pub fn installed(home: &Path, variant: MuscriptorVariant) -> bool {
-    supported()
+    crate::audio_models::supported()
         && model(variant).files.iter().all(|(name, size, _)| {
             std::fs::metadata(model_dir(home, variant).join(name))
                 .is_ok_and(|m| m.is_file() && m.len() == *size)

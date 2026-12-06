@@ -14,6 +14,7 @@ async fn midi_notation_reaches_convert_and_import_jobs() {
         tempo_bpm: Some(134),
     };
     let convert = ConvertArgs {
+        musicxml_converter: None,
         midi_notation: Some(options.clone()),
         audio_options: None,
         model_service: None,
@@ -27,6 +28,7 @@ async fn midi_notation_reaches_convert_and_import_jobs() {
     let job = f.runtime.convert(convert, common::SOURCE.to_vec()).unwrap();
     assert_eq!(job.state, JobState::Done);
     let import = ImportArgs {
+        musicxml_converter: None,
         midi_notation: Some(options.clone()),
         audio_options: None,
         model_service: None,
@@ -88,6 +90,7 @@ async fn conversion_can_be_polled_and_cancelled_while_running_or_queued() {
     let f = Fixture::new(true).await;
     f.engine.hold.store(true, Ordering::Release);
     let args = ConvertArgs {
+        musicxml_converter: None,
         midi_notation: None,
         audio_options: None,
         model_service: None,
@@ -133,6 +136,7 @@ async fn conversion_errors_are_recorded_on_the_job() {
         .runtime
         .convert(
             ConvertArgs {
+                musicxml_converter: None,
                 midi_notation: None,
                 audio_options: None,
                 model_service: None,
@@ -172,6 +176,7 @@ async fn queued_conversion_keeps_the_selected_service_configuration() {
     );
     f.engine.hold.store(true, Ordering::Release);
     let local = ConvertArgs {
+        musicxml_converter: None,
         midi_notation: None,
         audio_options: None,
         model_service: None,
@@ -190,6 +195,7 @@ async fn queued_conversion_keeps_the_selected_service_configuration() {
         .runtime
         .convert(
             ConvertArgs {
+                musicxml_converter: None,
                 midi_notation: None,
                 audio_options: None,
                 model_service: Some("custom".into()),
@@ -235,6 +241,7 @@ fn unfinished_conversion_is_interrupted_on_restart() {
     let job = runtime
         .convert(
             ConvertArgs {
+                musicxml_converter: None,
                 midi_notation: None,
                 audio_options: None,
                 model_service: None,
@@ -261,6 +268,7 @@ fn unfinished_conversion_is_interrupted_on_restart() {
 async fn migration_uses_the_engine_and_keeps_the_original_unpublished() {
     let f = Fixture::new(true).await;
     let args = ConvertArgs {
+        musicxml_converter: None,
         midi_notation: None,
         audio_options: None,
         model_service: None,
@@ -283,6 +291,7 @@ async fn migration_uses_the_engine_and_keeps_the_original_unpublished() {
     assert!(report.source.unwrap().contains("2.26.0"));
     assert_eq!(f.runtime.library.document_count().unwrap(), 1);
     let args = ConvertArgs {
+        musicxml_converter: None,
         midi_notation: None,
         audio_options: None,
         model_service: None,
@@ -303,6 +312,7 @@ async fn migration_uses_the_engine_and_keeps_the_original_unpublished() {
 async fn convert_render_preflight_keeps_the_candidate_source() {
     let f = Fixture::new(true).await;
     let args = ConvertArgs {
+        musicxml_converter: None,
         midi_notation: None,
         audio_options: None,
         model_service: None,
@@ -332,6 +342,7 @@ async fn convert_render_preflight_keeps_the_candidate_source() {
         f.runtime
             .convert(
                 ConvertArgs {
+                    musicxml_converter: None,
                     midi_notation: None,
                     audio_options: None,
                     model_service: None,
@@ -360,6 +371,7 @@ async fn convert_omits_source_unless_requested() {
         f.runtime
             .convert(
                 ConvertArgs {
+                    musicxml_converter: None,
                     midi_notation: None,
                     audio_options: None,
                     model_service: None,

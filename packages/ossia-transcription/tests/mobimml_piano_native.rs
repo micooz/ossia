@@ -1,4 +1,4 @@
-#![cfg(feature = "muscriptor")]
+#![cfg(feature = "local-audio")]
 
 #[test]
 #[ignore = "requires OSSIA_TEST_PIANO_MODEL and OSSIA_TEST_PIANO_WAV"]

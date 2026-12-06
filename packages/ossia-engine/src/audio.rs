@@ -125,10 +125,27 @@ pub fn render_wav(
     audio_root: &Path,
     context: &RunContext,
 ) -> Result<Vec<u8>, AppError> {
+    render_wav_with_gains(playback, audio_root, context, None)
+}
+
+pub(crate) fn render_wav_with_gains(
+    playback: &ScorePlayback,
+    audio_root: &Path,
+    context: &RunContext,
+    gains: Option<&[f32]>,
+) -> Result<Vec<u8>, AppError> {
     if playback.notes.is_empty() {
         return Err(AppError::unsupported(
             "audio output requires at least one sounding note",
         ));
+    }
+    if gains.is_some_and(|gains| {
+        gains.len() != playback.notes.len()
+            || gains
+                .iter()
+                .any(|v| !v.is_finite() || !(0.0..=1.0).contains(v))
+    }) {
+        return Err(AppError::invalid("invalid note gains"));
     }
 
     context.check()?;
@@ -147,7 +164,7 @@ pub fn render_wav(
     })?;
     let mut sample_names = Vec::<&str>::new();
     let mut plans = Vec::with_capacity(playback.notes.len());
-    for note in &playback.notes {
+    for (index, note) in playback.notes.iter().enumerate() {
         let instrument = note.instrument.catalog_key();
         let bank = catalog
             .instruments
@@ -187,7 +204,7 @@ pub fn render_wav(
             hold_seconds + RELEASE_SECONDS + STOP_TAIL_SECONDS,
         ))?;
         plans.push(NotePlan {
-            gain: bank.gain,
+            gain: bank.gain * gains.map_or(1.0, |gains| gains[index]),
             sample,
             start_frame,
             hold_frames,

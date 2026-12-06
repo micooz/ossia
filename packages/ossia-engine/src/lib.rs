@@ -1,6 +1,7 @@
 #![doc = include_str!("../README.md")]
 mod audio;
 pub use audio::render_wav;
+mod automatic_notation;
 mod cache;
 mod compile;
 pub use compile::render_options_hash;
@@ -8,6 +9,8 @@ mod diagnostics;
 mod midi_notation;
 mod midi_pedal;
 mod musicxml;
+mod musicxml_direct;
+pub use musicxml_direct::run_worker as run_musicxml_worker;
 mod mxl;
 mod pdf;
 mod process;
@@ -311,6 +314,7 @@ impl Engine {
                         &report.input_hash,
                         self.build_id(),
                         &context.midi_notation,
+                        &context.musicxml_converter,
                         &report.source_hash,
                         &report.losses,
                     ))
@@ -330,11 +334,41 @@ impl Engine {
         context: &RunContext,
         options: ConvertOptions,
     ) -> Result<ImportReport, AppError> {
+        self.convert_input(input, format, confirmation, context, options, None)
+    }
+
+    /// Convert transcribed MIDI using the original recording for beat detection.
+    pub fn convert_performance_midi(
+        &self,
+        midi: &[u8],
+        wav: &[u8],
+        context: &RunContext,
+    ) -> Result<ImportReport, AppError> {
+        self.convert_input(
+            midi,
+            InputFormat::Midi,
+            None,
+            context,
+            ConvertOptions::default(),
+            Some(wav),
+        )
+    }
+
+    fn convert_input(
+        &self,
+        input: &[u8],
+        format: InputFormat,
+        confirmation: Option<&ContentHash>,
+        context: &RunContext,
+        options: ConvertOptions,
+        performance_audio: Option<&[u8]>,
+    ) -> Result<ImportReport, AppError> {
         context.check()?;
         let input_hash = ContentHash::of(input);
         let mut losses = Vec::new();
         let mut blocking = Vec::new();
         let mut diagnostics = Vec::new();
+        let mut direct_musicxml_used = false;
         let text = match format {
             InputFormat::Ly => std::str::from_utf8(input)
                 .map_err(|_| {
@@ -343,25 +377,45 @@ impl Engine {
                 .to_owned(),
             InputFormat::MusicXml | InputFormat::Mxl | InputFormat::Midi => {
                 let original_input = input;
-                if format == InputFormat::Midi {
-                    ossia_score::parse_midi(input)?;
-                }
+                let midi = (format == InputFormat::Midi)
+                    .then(|| ossia_score::parse_midi(input))
+                    .transpose()?;
                 let extracted = if format == InputFormat::Mxl {
                     Some(mxl::extract(input)?)
                 } else {
                     None
                 };
-                let midi_xml = if format == InputFormat::Midi
-                    && context
-                        .midi_notation
-                        .as_ref()
-                        .is_some_and(|options| options.engine == MidiNotationEngine::Music21)
-                {
-                    Some(midi_notation::convert(
-                        input,
-                        context.midi_notation.as_ref().unwrap(),
-                        context,
-                    )?)
+                let scratch = Scratch::new(&self.scratch_root)?;
+                let midi_xml = if let Some(midi) = midi {
+                    match context.midi_notation.as_ref() {
+                        Some(options) if options.engine == MidiNotationEngine::Music21 => {
+                            Some(midi_notation::convert(input, options, context)?)
+                        }
+                        Some(options) if options.engine == MidiNotationEngine::Automatic => {
+                            if midi.format > 1
+                                || !matches!(midi.division, ossia_score::MidiDivision::Ppqn { .. })
+                            {
+                                return Err(AppError::invalid(
+                                    "automatic notation requires format 0 or 1 MIDI with ticks-per-quarter timing",
+                                ));
+                            }
+                            if options.tempo_bpm.is_some() {
+                                return Err(AppError::invalid(
+                                    "tempoBpm requires the music21 engine",
+                                ));
+                            }
+                            let result = automatic_notation::convert(
+                                input,
+                                performance_audio,
+                                self.audio_root.as_deref(),
+                                &scratch,
+                                context,
+                            )?;
+                            losses.extend(result.losses);
+                            Some(result.xml)
+                        }
+                        _ => None,
+                    }
                 } else {
                     None
                 };
@@ -371,7 +425,16 @@ impl Engine {
                         .or(extracted.as_deref())
                         .unwrap_or(input),
                 );
-                let scratch = Scratch::new(&self.scratch_root)?;
+                let direct_musicxml = context.musicxml_converter
+                    == Some(MusicXmlConverter::Music21)
+                    && (matches!(format, InputFormat::MusicXml | InputFormat::Mxl)
+                        || midi_xml.is_some());
+                direct_musicxml_used = direct_musicxml;
+                if context.musicxml_converter == Some(MusicXmlConverter::Music21)
+                    && !direct_musicxml
+                {
+                    return Err(AppError::invalid("music21 MusicXML conversion requires MusicXML input or a MIDI notation engine that produces MusicXML"));
+                }
                 let (tool, name, conversion_format) = match (format, midi_xml.is_some()) {
                     (InputFormat::MusicXml | InputFormat::Mxl, _) | (InputFormat::Midi, true) => {
                         ("musicxml2ly", "input.musicxml", InputFormat::MusicXml)
@@ -386,7 +449,25 @@ impl Engine {
                     args.push("--npl");
                 }
                 args.push(name);
-                let output = self.run(tool, &args, &scratch, context)?;
+                let output = if direct_musicxml {
+                    let executable = std::env::current_exe().map_err(io_error)?;
+                    let mut worker_args = vec!["__musicxml_worker"];
+                    if options.ignore_page_layout {
+                        worker_args.push("--ignore-page-layout");
+                    }
+                    let output = process::run(
+                        &executable,
+                        &[],
+                        &worker_args,
+                        &scratch,
+                        self.log_root.as_deref(),
+                        context,
+                    )?;
+                    losses.push("The experimental music21 MusicXML converter may omit notation, layout, or other score information".into());
+                    output
+                } else {
+                    self.run(tool, &args, &scratch, context)?
+                };
                 diagnostics =
                     diagnostics::parse(&output.log, scratch.path(), &self.root, None, None);
                 for line in output.log.lines() {
@@ -411,8 +492,11 @@ impl Engine {
                 }
                 match fs::read_to_string(scratch.path().join("converted.ly")) {
                     Ok(text) => {
-                        let text =
-                            source::normalize_conversion(&text, scratch.path(), conversion_format)?;
+                        let text = if direct_musicxml {
+                            text
+                        } else {
+                            source::normalize_conversion(&text, scratch.path(), conversion_format)?
+                        };
                         if format == InputFormat::Midi {
                             if conversion_format == InputFormat::Midi {
                                 let (text, pedal_losses) =
@@ -457,6 +541,19 @@ impl Engine {
         } else {
             blocking.push("empty input or converted source".into());
         }
+        let index = ossia_score::build_index(&text);
+        if (direct_musicxml_used
+            || context
+                .midi_notation
+                .as_ref()
+                .is_some_and(|options| options.engine == MidiNotationEngine::Automatic))
+            && index.measure_count().is_err()
+            && ossia_score::tokenize(&text)
+                .iter()
+                .any(|token| token.kind == ossia_score::TokenKind::Note)
+        {
+            losses.push("The converted source cannot yet be indexed by voice or measure; score editing and navigation may be limited".into());
+        }
         losses.sort();
         losses.dedup();
         blocking.sort();
@@ -475,6 +572,7 @@ impl Engine {
                     &input_hash,
                     self.build_id(),
                     &context.midi_notation,
+                    &context.musicxml_converter,
                     &source_hash,
                     &losses,
                 ))
@@ -497,13 +595,13 @@ impl Engine {
                 ));
             }
         }
-        let index = ossia_score::build_index(&text);
         let (measures, measure_count_reason) = match index.measure_count() {
             Ok(count) => (Some(count), None),
             Err(reason) => (None, Some(reason)),
         };
         Ok(ImportReport {
             model_service: None,
+            musicxml_converter: context.musicxml_converter,
             midi_notation: (format == InputFormat::Midi)
                 .then(|| context.midi_notation.clone())
                 .flatten(),

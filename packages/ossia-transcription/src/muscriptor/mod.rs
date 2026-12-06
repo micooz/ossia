@@ -1,4 +1,4 @@
-pub(crate) mod audio;
+use crate::audio;
 mod instrument;
 mod medium_fp16;
 mod mel;

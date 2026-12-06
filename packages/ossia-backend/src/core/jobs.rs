@@ -35,6 +35,32 @@ fn validate_midi_notation(options: Option<&MidiNotation>, format: InputFormat) -
     Ok(())
 }
 
+fn validate_musicxml_converter(
+    converter: Option<MusicXmlConverter>,
+    notation: Option<&MidiNotation>,
+    format: InputFormat,
+) -> Result<()> {
+    if converter.is_none() {
+        return Ok(());
+    }
+    if matches!(format, InputFormat::Ly) {
+        return Err(invalid("musicxmlConverter requires a MusicXML conversion"));
+    }
+    if (format == InputFormat::Midi || format.is_audio())
+        && !notation.is_some_and(|n| {
+            matches!(
+                n.engine,
+                MidiNotationEngine::Music21 | MidiNotationEngine::Automatic
+            )
+        })
+    {
+        return Err(invalid(
+            "musicxmlConverter for MIDI or audio requires a MusicXML-producing midiNotation engine",
+        ));
+    }
+    Ok(())
+}
+
 fn validate_audio_options(
     options: Option<&mut ossia_types::AudioOptions>,
     format: InputFormat,
@@ -161,6 +187,7 @@ impl Runtime {
         let mut context = RunContext::new(timeout);
         if let Work::Import(args) = &work {
             context.midi_notation.clone_from(&args.midi_notation);
+            context.musicxml_converter = args.musicxml_converter;
             context.model_service.clone_from(&args.model_service);
             context.audio_options.clone_from(&args.audio_options);
             context
@@ -169,6 +196,7 @@ impl Runtime {
         }
         if let Work::Convert(args) = &work {
             context.midi_notation.clone_from(&args.args.midi_notation);
+            context.musicxml_converter = args.args.musicxml_converter;
             context.model_service.clone_from(&args.model_service);
             context.audio_options.clone_from(&args.args.audio_options);
             context
@@ -252,6 +280,7 @@ impl Runtime {
             .or_else(|| input_format_from_path(&args.path))
             .ok_or_else(|| invalid("convert format is required when it cannot be inferred"))?;
         validate_midi_notation(args.midi_notation.as_ref(), format)?;
+        validate_musicxml_converter(args.musicxml_converter, args.midi_notation.as_ref(), format)?;
         if args.migrate_lilypond && format != InputFormat::Ly {
             return Err(invalid("migrateLilypond requires LilyPond input"));
         }
@@ -314,6 +343,7 @@ impl Runtime {
                 invalid("import format is required when it cannot be inferred from the path")
             })?;
         validate_midi_notation(args.midi_notation.as_ref(), format)?;
+        validate_musicxml_converter(args.musicxml_converter, args.midi_notation.as_ref(), format)?;
         if let Some(instruments) = args
             .audio_options
             .as_mut()
@@ -404,6 +434,7 @@ impl Runtime {
             job,
             Work::Import(ImportWork {
                 midi_notation: args.midi_notation,
+                musicxml_converter: args.musicxml_converter,
                 audio_options: args.audio_options,
                 model_service,
                 model_service_config,

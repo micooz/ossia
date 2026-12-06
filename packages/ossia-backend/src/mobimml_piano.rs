@@ -13,7 +13,7 @@ pub fn model_dir(home: &Path) -> PathBuf {
 }
 
 pub fn installed(home: &Path) -> bool {
-    crate::muscriptor::supported()
+    crate::audio_models::supported()
         && std::fs::metadata(model_dir(home).join(FILENAME))
             .is_ok_and(|m| m.is_file() && m.len() == SIZE)
 }

@@ -421,9 +421,18 @@
           "type": "object"
         },
         "MidiNotationEngine": {
-          "description": "MIDI notation conversion engine.",
+          "description": "MIDI notation conversion engine. Automatic is an experimental piano workflow.",
           "enum": [
             "midi2ly",
+            "music21",
+            "automatic"
+          ],
+          "type": "string"
+        },
+        "MusicXmlConverter": {
+          "description": "MusicXML-to-LilyPond converter. The Rust converter is experimental.",
+          "enum": [
+            "musicxml2ly",
             "music21"
           ],
           "type": "string"
@@ -485,6 +494,18 @@
             "string",
             "null"
           ]
+        },
+        "musicxmlConverter": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MusicXmlConverter"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Converter for MusicXML, including transcription and notation intermediates."
         },
         "path": {
           "description": "Absolute input file path; maximum size 128 MiB.",
@@ -660,10 +681,11 @@
           "type": "object"
         },
         "MidiNotationEngine": {
-          "description": "MIDI notation conversion engine.",
+          "description": "MIDI notation conversion engine. Automatic is an experimental piano workflow.",
           "enum": [
             "midi2ly",
-            "music21"
+            "music21",
+            "automatic"
           ],
           "type": "string"
         },
@@ -688,6 +710,14 @@
             }
           },
           "type": "object"
+        },
+        "MusicXmlConverter": {
+          "description": "MusicXML-to-LilyPond converter. The Rust converter is experimental.",
+          "enum": [
+            "musicxml2ly",
+            "music21"
+          ],
+          "type": "string"
         },
         "QuarterTime": {
           "additionalProperties": false,
@@ -841,6 +871,18 @@
             "string",
             "null"
           ]
+        },
+        "musicxmlConverter": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MusicXmlConverter"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Converter for MusicXML, including transcription and notation intermediates."
         },
         "path": {
           "type": "string"

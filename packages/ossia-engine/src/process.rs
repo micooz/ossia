@@ -30,8 +30,12 @@ pub struct RunContext {
     pub model_service: Option<String>,
     /// Parameters for the selected audio transcription service.
     pub audio_options: Option<ossia_types::AudioOptions>,
+    /// Converter for MusicXML input and intermediates.
+    pub musicxml_converter: Option<ossia_types::MusicXmlConverter>,
     /// Settings for converting MIDI to notation.
     pub midi_notation: Option<ossia_types::MidiNotation>,
+    /// Installed Beat This! model directory resolved by the backend.
+    pub beat_this_model_dir: Option<PathBuf>,
     /// Fingerprint of the selected service configuration at submission.
     pub model_service_config: Option<ossia_types::ContentHash>,
     /// Deadline for the entire operation, including cache lock waits and all passes.
@@ -45,6 +49,8 @@ impl RunContext {
             model_service: None,
             audio_options: None,
             midi_notation: None,
+            beat_this_model_dir: None,
+            musicxml_converter: None,
             model_service_config: None,
             deadline: Instant::now() + timeout,
             progress: Arc::new(Mutex::new(None)),

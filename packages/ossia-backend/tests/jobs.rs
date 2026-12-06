@@ -652,6 +652,7 @@ async fn running_import_restore_output_cancellation_finishes_before_publishing()
         .runtime
         .import(
             ImportArgs {
+                musicxml_converter: None,
                 midi_notation: None,
                 audio_options: None,
                 model_service: None,
