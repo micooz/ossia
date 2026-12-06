@@ -153,7 +153,7 @@ async fn install_files(
     if *cancelled.borrow() {
         return Err(failure("Download cancelled"));
     }
-    let root = home.join("audio/beat-this");
+    let root = ossia_backend::model_paths::audio(home, "beat-this");
     fs::create_dir_all(&root).map_err(failure)?;
     let stage = tempfile::Builder::new()
         .prefix(".install-")

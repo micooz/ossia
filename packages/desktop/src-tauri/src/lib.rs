@@ -1092,6 +1092,12 @@ pub fn run(config: Result<server::Config>, show_main_window: bool) {
             serde_json::json!({"errorCode":error.code}),
         );
     }
+    if let Ok(config) = &config {
+        if let Err(error) = ossia_backend::model_paths::migrate_desktop(&config.home) {
+            show_startup_error(&error.to_string(), None);
+            return;
+        }
+    }
     let initial_preferences = match &config {
         Ok(config) => preferences::initialize(config),
         Err(error) => Err(error.clone()),

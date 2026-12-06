@@ -88,7 +88,7 @@ pub fn model(variant: MuscriptorVariant) -> Model {
 }
 
 pub fn model_dir(home: &Path, variant: MuscriptorVariant) -> PathBuf {
-    home.join("audio/muscriptor").join(model(variant).revision)
+    crate::model_paths::audio(home, "muscriptor").join(model(variant).revision)
 }
 
 pub fn installed(home: &Path, variant: MuscriptorVariant) -> bool {

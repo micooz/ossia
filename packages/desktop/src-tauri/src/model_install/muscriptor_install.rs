@@ -283,7 +283,7 @@ where
             state.waiting = false;
         }
     }
-    let root = home.join("audio/muscriptor");
+    let root = ossia_backend::model_paths::audio(home, "muscriptor");
     fs::create_dir_all(&root).map_err(failure)?;
     let stage = tempfile::Builder::new()
         .prefix(".install-")

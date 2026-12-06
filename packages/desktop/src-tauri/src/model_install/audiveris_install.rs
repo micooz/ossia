@@ -91,7 +91,7 @@ impl AudiverisInstallManager {
         preferences.audiveris_enabled = false;
         ossia_backend::preferences::save(home, &preferences)?;
         for version in ossia_backend::audiveris::VERSIONS {
-            let path = home.join("omr/audiveris").join(version);
+            let path = ossia_backend::model_paths::audiveris(home).join(version);
             match std::fs::remove_dir_all(path) {
                 Ok(()) => {}
                 Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
@@ -222,7 +222,7 @@ async fn install_from_source(
         .ok_or_else(|| failure("Unsupported Audiveris installer"))?;
     #[cfg(all(target_os = "windows", target_arch = "x86_64"))]
     let home = dunce::simplified(home);
-    let root = home.join("omr").join("audiveris");
+    let root = ossia_backend::model_paths::audiveris(home);
     fs::create_dir_all(&root).map_err(failure)?;
     let stage = tempfile::Builder::new()
         .prefix(".install-")
@@ -578,7 +578,7 @@ mod windows_tests {
         assert_eq!(installed(home.path()), Some(false));
         let dir = home
             .path()
-            .join("omr/audiveris/5.11.0/Program Files/Audiveris");
+            .join("models/omr/audiveris/5.11.0/Program Files/Audiveris");
         fs::create_dir_all(&dir).unwrap();
         fs::write(dir.join("Audiveris.exe"), b"").unwrap();
         assert_eq!(installed(home.path()), Some(true));
@@ -611,11 +611,11 @@ mod update_tests {
         let home = tempfile::tempdir().unwrap();
         let version = home
             .path()
-            .join("omr/audiveris")
+            .join("models/omr/audiveris")
             .join(ossia_backend::audiveris::TARGET_VERSION);
         std::fs::create_dir_all(&version).unwrap();
         std::fs::write(version.join("installed"), b"test").unwrap();
-        let ocr = home.path().join("omr/tessdata/eng.traineddata");
+        let ocr = home.path().join("models/omr/tessdata/eng.traineddata");
         std::fs::create_dir_all(ocr.parent().unwrap()).unwrap();
         std::fs::write(&ocr, b"data").unwrap();
         let mut preferences = ossia_backend::preferences::load(home.path()).unwrap();

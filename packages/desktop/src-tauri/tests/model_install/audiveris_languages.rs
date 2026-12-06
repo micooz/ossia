@@ -200,7 +200,7 @@ async fn cancelled_update_keeps_existing_file() {
 #[test]
 fn delete_removes_only_the_selected_language_and_disables_it() {
     let home = tempfile::tempdir().unwrap();
-    let directory = home.path().join("omr/tessdata");
+    let directory = home.path().join("models/omr/tessdata");
     std::fs::create_dir_all(&directory).unwrap();
     std::fs::write(
         ocr_data::path(home.path(), AudiverisLanguage::Eng),

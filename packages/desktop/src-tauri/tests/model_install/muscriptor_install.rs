@@ -248,7 +248,7 @@ async fn checksum_failure_does_not_install_partial_model() {
         !ossia_backend::muscriptor::model_dir(home.path(), MuscriptorVariant::MediumInt4).exists()
     );
     assert_eq!(
-        std::fs::read_dir(home.path().join("audio/muscriptor"))
+        std::fs::read_dir(home.path().join("models/audio/muscriptor"))
             .unwrap()
             .count(),
         0
@@ -291,7 +291,7 @@ async fn cancellation_during_download_removes_staging_files() {
     server.join().unwrap();
     assert!(error.message.contains("cancelled"));
     assert_eq!(
-        std::fs::read_dir(home.path().join("audio/muscriptor"))
+        std::fs::read_dir(home.path().join("models/audio/muscriptor"))
             .unwrap()
             .count(),
         0
@@ -398,7 +398,7 @@ async fn interrupted_download_preserves_existing_model() {
     server.join().unwrap();
     assert_eq!(std::fs::read(installed.join("existing")).unwrap(), b"keep");
     assert_eq!(
-        std::fs::read_dir(home.path().join("audio/muscriptor"))
+        std::fs::read_dir(home.path().join("models/audio/muscriptor"))
             .unwrap()
             .count(),
         1
@@ -450,7 +450,7 @@ async fn disk_full_preserves_existing_model_and_cleans_staging() {
     assert!(error.message.contains("space") || error.message.contains("28"));
     assert_eq!(std::fs::read(installed.join("existing")).unwrap(), b"keep");
     assert_eq!(
-        std::fs::read_dir(home.path().join("audio/muscriptor"))
+        std::fs::read_dir(home.path().join("models/audio/muscriptor"))
             .unwrap()
             .count(),
         1

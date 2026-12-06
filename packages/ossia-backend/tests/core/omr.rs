@@ -188,7 +188,7 @@ fn local_transcription_executes_installed_tool_and_returns_warning_without_ocr()
     let home = tempfile::tempdir().unwrap();
     let executable = home
         .path()
-        .join("omr/audiveris/5.11.0/Audiveris.app/Contents/MacOS/Audiveris");
+        .join("models/omr/audiveris/5.11.0/Audiveris.app/Contents/MacOS/Audiveris");
     std::fs::create_dir_all(executable.parent().unwrap()).unwrap();
     std::fs::write(&executable, "#!/bin/sh\nwhile [ \"$1\" != '-output' ]; do shift; done\nmkdir -p \"$2\"\nprintf '<score-partwise/>' > \"$2/test.xml\"\n").unwrap();
     std::fs::set_permissions(&executable, std::fs::Permissions::from_mode(0o755)).unwrap();

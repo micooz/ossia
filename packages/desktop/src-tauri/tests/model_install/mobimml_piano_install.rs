@@ -137,7 +137,7 @@ async fn cancellation_during_download_removes_staging_file() {
     server.join().unwrap();
     assert!(result.unwrap_err().message.contains("cancelled"));
     assert_eq!(
-        fs::read_dir(home.path().join("audio/mobimml-piano"))
+        fs::read_dir(home.path().join("models/audio/mobimml-piano"))
             .unwrap()
             .count(),
         0

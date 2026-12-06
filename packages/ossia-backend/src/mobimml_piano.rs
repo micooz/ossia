@@ -9,7 +9,7 @@ pub const SHA256: &str = "6ec4f07640837df2fcd2cede9c540865acff341def93fbd6432548
 pub const ADAPTER_VERSION: &str = "1";
 
 pub fn model_dir(home: &Path) -> PathBuf {
-    home.join("audio/mobimml-piano").join(REVISION)
+    crate::model_paths::audio(home, "mobimml-piano").join(REVISION)
 }
 
 pub fn installed(home: &Path) -> bool {

@@ -18,7 +18,7 @@ pub const FILES: [(&str, u64, &str); 2] = [
 ];
 
 pub fn model_dir(home: &Path) -> PathBuf {
-    home.join("audio/beat-this").join(REVISION)
+    crate::model_paths::audio(home, "beat-this").join(REVISION)
 }
 
 pub fn installed(home: &Path) -> bool {

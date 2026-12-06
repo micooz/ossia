@@ -240,6 +240,8 @@ pub async fn serve(config: Config) -> Result<()> {
             .map_err(|error| startup_error("configuration", error))?,
     )
     .map_err(|error| startup_error("configuration", error))?;
+    crate::model_paths::migrate_backend(library.home())
+        .map_err(|error| startup_error("configuration", error))?;
     crate::preferences::migrate(library.home())
         .map_err(|error| startup_error("configuration", error))?;
     let ui_preferences = crate::preferences::load(library.home())

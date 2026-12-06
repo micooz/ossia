@@ -39,7 +39,7 @@ fn installed_from<'a>(home: &Path, versions: &[&'a str]) -> Option<(&'a str, Pat
 
 /// Locate the executable of a managed release.
 pub fn executable(home: &Path, version: &str) -> Option<PathBuf> {
-    let root = home.join("omr/audiveris").join(version);
+    let root = crate::model_paths::audiveris(home).join(version);
     #[cfg(target_os = "macos")]
     {
         let path = root.join("Audiveris.app/Contents/MacOS/Audiveris");
@@ -86,7 +86,7 @@ mod tests {
         let versions = ["5.11.0", "5.12.0"];
         let executable = |version: &str| {
             home.path()
-                .join("omr/audiveris")
+                .join("models/omr/audiveris")
                 .join(version)
                 .join("Audiveris.app/Contents/MacOS/Audiveris")
         };

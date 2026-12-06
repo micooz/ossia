@@ -35,7 +35,7 @@ pub(super) fn transcribe(
         )
     })?;
     let languages = super::services::languages(home, &preferences);
-    fs::create_dir_all(home.join("omr/tessdata")).map_err(crate::storage)?;
+    fs::create_dir_all(crate::model_paths::tessdata(home)).map_err(crate::storage)?;
     let jobs = home.join("omr/jobs");
     fs::create_dir_all(&jobs).map_err(crate::storage)?;
     let job = tempfile::Builder::new()
@@ -55,7 +55,7 @@ pub(super) fn transcribe(
         fs::create_dir_all(&path).map_err(crate::storage)?;
         path
     } else {
-        home.join("omr/tessdata")
+        crate::model_paths::tessdata(home)
     };
     let config = ossia_models::audiveris::process::ProcessConfig {
         audiveris_bin: executable,

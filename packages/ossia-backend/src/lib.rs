@@ -13,6 +13,7 @@ pub mod ipc;
 pub mod mcp;
 mod midi_notes;
 pub mod mobimml_piano;
+pub mod model_paths;
 pub mod muscriptor;
 pub mod ocr_data;
 pub mod preferences;

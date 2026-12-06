@@ -130,7 +130,7 @@ async fn install_from(
     if expected_size == 0 {
         return Err(failure("Model file size is invalid"));
     }
-    let root = home.join("audio/mobimml-piano");
+    let root = ossia_backend::model_paths::audio(home, "mobimml-piano");
     fs::create_dir_all(&root).map_err(failure)?;
     let stage = tempfile::Builder::new()
         .prefix(".install-")

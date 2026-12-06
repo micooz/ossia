@@ -45,8 +45,7 @@ pub fn metadata(release: &Release, language: AudiverisLanguage) -> (u64, &'stati
 
 /// Location used by Audiveris for managed language data.
 pub fn path(home: &Path, language: AudiverisLanguage) -> PathBuf {
-    home.join("omr/tessdata")
-        .join(format!("{}.traineddata", code(language)))
+    crate::model_paths::tessdata(home).join(format!("{}.traineddata", code(language)))
 }
 
 /// Whether the file has the length of a supported release.

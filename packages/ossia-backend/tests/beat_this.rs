@@ -5,7 +5,7 @@ use std::fs::{self, File};
 fn installed_requires_both_files_at_the_pinned_revision_with_expected_sizes() {
     let home = tempfile::tempdir().unwrap();
     let dir = model_dir(home.path());
-    assert!(dir.starts_with(home.path().join("audio/beat-this")));
+    assert!(dir.starts_with(home.path().join("models/audio/beat-this")));
     assert_eq!(dir.file_name().unwrap(), REVISION);
     assert!(!installed(home.path()));
     fs::create_dir_all(&dir).unwrap();

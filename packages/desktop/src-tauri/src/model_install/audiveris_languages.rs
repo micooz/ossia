@@ -260,7 +260,7 @@ async fn download_from_source(
     let code = ocr_data::code(language);
     let release = ocr_data::target();
     let (total, expected) = ocr_data::metadata(release, language);
-    let directory = home.join("omr/tessdata");
+    let directory = ossia_backend::model_paths::tessdata(home);
     fs::create_dir_all(&directory).map_err(failure)?;
     let mut temporary = tempfile::Builder::new()
         .prefix(".language-")
