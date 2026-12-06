@@ -57,5 +57,5 @@ pub(super) fn select_token(logits: &[f32], condition: Option<&InstrumentConditio
 }
 
 #[cfg(test)]
-#[path = "../../tests/unit/muscriptor/instrument.rs"]
+#[path = "../../tests/muscriptor/instrument.rs"]
 mod tests;

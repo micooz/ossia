@@ -458,5 +458,5 @@ pub async fn connect(home: &Path) -> Result<Discovery> {
 }
 
 #[cfg(test)]
-#[path = "../tests/unit/ipc.rs"]
+#[path = "../tests/ipc.rs"]
 mod tests;

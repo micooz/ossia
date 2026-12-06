@@ -201,5 +201,5 @@ pub fn protect_pdf(bytes: &[u8], password: &str) -> Result<Vec<u8>, AppError> {
 }
 
 #[cfg(test)]
-#[path = "../tests/unit/pdf.rs"]
+#[path = "../tests/pdf.rs"]
 mod tests;

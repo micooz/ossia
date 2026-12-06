@@ -1,4 +1,5 @@
 [package]
+autotests = false
 name = "ossia-backend"
 version.workspace = true
 edition.workspace = true
@@ -79,3 +80,67 @@ windows-sys = { version = "0.101", features = ["Win32_UI_WindowsAndMessaging"] }
 rusqlite = { version = "0.43.0", default-features = false, features = ["bundled"] }
 reqwest = { version = "0.13", default-features = false, features = ["json", "multipart", "stream"] }
 rmcp = { version = "3.10", features = ["client", "transport-child-process"] }
+
+[[test]]
+name = "agent"
+path = "tests/agent.rs"
+
+[[test]]
+name = "context"
+path = "tests/context.rs"
+
+[[test]]
+name = "convert"
+path = "tests/convert.rs"
+
+[[test]]
+name = "drawing_agent"
+path = "tests/drawing_agent.rs"
+
+[[test]]
+name = "element_selection"
+path = "tests/element_selection.rs"
+
+[[test]]
+name = "evidence"
+path = "tests/evidence.rs"
+
+[[test]]
+name = "http_ipc"
+path = "tests/http_ipc.rs"
+
+[[test]]
+name = "jobs"
+path = "tests/jobs.rs"
+
+[[test]]
+name = "management"
+path = "tests/management.rs"
+
+[[test]]
+name = "metadata"
+path = "tests/metadata.rs"
+
+[[test]]
+name = "native_agent"
+path = "tests/native_agent.rs"
+
+[[test]]
+name = "native_runtime"
+path = "tests/native_runtime.rs"
+
+[[test]]
+name = "playback"
+path = "tests/playback.rs"
+
+[[test]]
+name = "storage"
+path = "tests/storage.rs"
+
+[[test]]
+name = "trash"
+path = "tests/trash.rs"
+
+[[test]]
+name = "watch"
+path = "tests/watch.rs"

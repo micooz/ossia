@@ -25,7 +25,7 @@ mod install;
 pub use install::InstallOutcome;
 
 #[cfg(test)]
-#[path = "../../tests/unit/update_service.rs"]
+#[path = "../../tests/update/service.rs"]
 mod tests;
 
 struct ActiveDownload {

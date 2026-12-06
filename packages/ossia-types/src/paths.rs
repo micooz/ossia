@@ -101,5 +101,5 @@ fn is_windows_absolute(value: &str) -> bool {
 }
 
 #[cfg(test)]
-#[path = "../tests/unit/paths.rs"]
+#[path = "../tests/paths.rs"]
 mod tests;

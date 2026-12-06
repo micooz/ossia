@@ -328,5 +328,5 @@ impl Documentation {
 }
 
 #[cfg(test)]
-#[path = "../tests/unit/documentation.rs"]
+#[path = "../tests/documentation.rs"]
 mod tests;

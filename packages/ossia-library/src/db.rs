@@ -5,7 +5,7 @@ use serde::{de::DeserializeOwned, Serialize};
 use std::str::FromStr;
 
 #[cfg(test)]
-#[path = "../tests/unit/db.rs"]
+#[path = "../tests/db.rs"]
 mod tests;
 
 pub(crate) fn encode(value: &impl Serialize) -> Result<String> {

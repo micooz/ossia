@@ -3,7 +3,7 @@ use ossia_score::SourceMap;
 use serde::{Deserialize, Serialize};
 
 #[cfg(test)]
-#[path = "../tests/unit/recovery.rs"]
+#[path = "../tests/recovery.rs"]
 mod tests;
 
 #[derive(Serialize, Deserialize)]

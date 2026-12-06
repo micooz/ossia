@@ -137,5 +137,5 @@ pub(crate) fn has_music_filters(
 pub const GUIDE: &str = include_str!("../resources/guide.md");
 
 #[cfg(test)]
-#[path = "../tests/unit/guide.rs"]
+#[path = "../tests/guide.rs"]
 mod tests;

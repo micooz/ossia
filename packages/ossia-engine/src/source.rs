@@ -4,7 +4,7 @@ use ossia_types::{AppError, ErrorCode, InputFormat, RenderFormat};
 use std::{ops::Range, path::Path};
 
 #[cfg(test)]
-#[path = "../tests/unit/source.rs"]
+#[path = "../tests/source.rs"]
 mod tests;
 
 #[derive(Debug, Clone)]

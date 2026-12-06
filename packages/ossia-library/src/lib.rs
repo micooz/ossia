@@ -23,7 +23,7 @@ mod source;
 mod storage;
 mod storage_manager;
 #[cfg(test)]
-#[path = "../tests/unit/support.rs"]
+#[path = "../tests/support.rs"]
 mod test_support;
 mod trash;
 mod workflow;

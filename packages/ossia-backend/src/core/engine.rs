@@ -9,7 +9,7 @@ use std::{
 };
 
 #[cfg(test)]
-#[path = "../../tests/unit/core/engine_music21.rs"]
+#[path = "../../tests/core/engine_music21.rs"]
 mod music21_tests;
 
 /// Routes score conversion between the local engine and transcription services.

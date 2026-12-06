@@ -365,5 +365,5 @@ pub(super) fn note_groups(
 }
 
 #[cfg(test)]
-#[path = "../../tests/unit/playback_engraved.rs"]
+#[path = "../../tests/playback/engraved.rs"]
 mod tests;

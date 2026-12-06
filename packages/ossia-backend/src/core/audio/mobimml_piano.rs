@@ -218,5 +218,5 @@ fn verify_model(home: &Path, context: &RunContext) -> Result<()> {
 }
 
 #[cfg(test)]
-#[path = "../../../tests/unit/core/audio_mobimml_piano.rs"]
+#[path = "../../../tests/core/audio/mobimml_piano.rs"]
 mod tests;

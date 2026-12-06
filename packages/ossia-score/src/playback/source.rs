@@ -163,7 +163,7 @@ fn mask_metadata_references(source: &str) -> String {
 }
 
 #[cfg(test)]
-#[path = "../../tests/unit/playback_source.rs"]
+#[path = "../../tests/playback/source.rs"]
 mod tests;
 
 fn score_transpositions(index: &ScoreIndex) -> HashMap<String, Option<i32>> {

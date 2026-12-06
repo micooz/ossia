@@ -135,7 +135,7 @@ fn embedded_manifest_and_resources_are_valid() {
     assert!(scores[0].input.starts_with(b"\\version \"2.26.0\""));
     assert_eq!(
         scores[4].input,
-        include_bytes!("../../../ossia-integrations/resources/skill/ossia/references/jianpu.ly")
+        include_bytes!("../../ossia-integrations/resources/skill/ossia/references/jianpu.ly")
     );
 }
 

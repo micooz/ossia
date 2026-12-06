@@ -443,5 +443,5 @@ fn vertical_distance(staff: &StaffGeometry, y: f64) -> f64 {
 }
 
 #[cfg(test)]
-#[path = "../../tests/unit/layout_systems.rs"]
+#[path = "../../tests/layout/systems.rs"]
 mod tests;

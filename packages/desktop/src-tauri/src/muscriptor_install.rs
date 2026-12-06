@@ -354,5 +354,5 @@ where
 }
 
 #[cfg(test)]
-#[path = "../tests/unit/muscriptor_install.rs"]
+#[path = "../tests/muscriptor_install.rs"]
 mod tests;

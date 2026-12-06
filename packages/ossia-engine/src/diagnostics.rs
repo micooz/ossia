@@ -4,7 +4,7 @@ use ossia_types::{Diagnostic, EnginePosition, Severity};
 use std::path::Path;
 
 #[cfg(test)]
-#[path = "../tests/unit/diagnostics.rs"]
+#[path = "../tests/diagnostics.rs"]
 mod tests;
 
 pub(crate) fn redact(text: &str, scratch: &Path, engine: &Path) -> String {

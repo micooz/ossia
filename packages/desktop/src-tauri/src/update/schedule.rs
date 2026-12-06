@@ -39,5 +39,5 @@ fn interval(channel: UpdateChannel) -> Duration {
 }
 
 #[cfg(test)]
-#[path = "../../tests/unit/update_schedule.rs"]
+#[path = "../../tests/update/schedule.rs"]
 mod tests;

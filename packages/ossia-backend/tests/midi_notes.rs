@@ -10,7 +10,7 @@ fn tempo_changes_affect_seconds_after_the_change() {
 
 #[test]
 fn midi_inspection_returns_bounded_note_events() {
-    let bytes = include_bytes!("../../../../tests/fixtures/inputs/midi-valid.mid");
+    let bytes = include_bytes!("../../../tests/fixtures/inputs/midi-valid.mid");
     let args = MidiNotesArgs {
         path: "test.mid".into(),
         offset: Some(0),

@@ -188,5 +188,5 @@ fn encode_quantized_png(pixmap: &tiny_skia::Pixmap, quality: u8) -> Result<Vec<u
 }
 
 #[cfg(test)]
-#[path = "../tests/unit/raster.rs"]
+#[path = "../tests/raster.rs"]
 mod tests;

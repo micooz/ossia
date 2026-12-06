@@ -529,5 +529,5 @@ fn trim_overlapping_notes(notes: Vec<Note>) -> Vec<Note> {
 }
 
 #[cfg(test)]
-#[path = "../../tests/unit/muscriptor/tokenizer.rs"]
+#[path = "../../tests/muscriptor/tokenizer.rs"]
 mod tests;

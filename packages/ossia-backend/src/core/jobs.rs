@@ -12,7 +12,7 @@ mod work;
 mod worker;
 
 #[cfg(test)]
-#[path = "../../tests/unit/jobs.rs"]
+#[path = "../../tests/core/jobs.rs"]
 mod tests;
 
 use work::{output_destination, ConvertWork, ImportWork, OutputDestination};

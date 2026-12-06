@@ -396,5 +396,5 @@ mod tests {
 }
 
 #[cfg(all(test, unix))]
-#[path = "../../tests/unit/process.rs"]
+#[path = "../../tests/audiveris/process.rs"]
 mod process_tests;

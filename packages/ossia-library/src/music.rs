@@ -35,5 +35,5 @@ impl Library {
 }
 
 #[cfg(test)]
-#[path = "../tests/unit/music.rs"]
+#[path = "../tests/music.rs"]
 mod tests;

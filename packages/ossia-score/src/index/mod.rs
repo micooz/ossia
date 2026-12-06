@@ -732,5 +732,5 @@ fn decoration_assignments(
 }
 
 #[cfg(test)]
-#[path = "../../tests/unit/index.rs"]
+#[path = "../../tests/index.rs"]
 mod tests;

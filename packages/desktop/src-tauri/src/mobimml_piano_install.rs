@@ -192,5 +192,5 @@ async fn install_from(
 }
 
 #[cfg(test)]
-#[path = "../tests/unit/mobimml_piano_install.rs"]
+#[path = "../tests/mobimml_piano_install.rs"]
 mod tests;

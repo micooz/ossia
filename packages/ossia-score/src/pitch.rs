@@ -9,7 +9,7 @@ mod commands;
 mod names;
 
 #[cfg(test)]
-#[path = "../tests/unit/pitch.rs"]
+#[path = "../tests/pitch.rs"]
 mod tests;
 
 pub(crate) use commands::known_command;

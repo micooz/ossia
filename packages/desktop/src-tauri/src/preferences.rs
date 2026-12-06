@@ -193,5 +193,5 @@ pub fn action_from_value(value: u8) -> TrayClickAction {
 }
 
 #[cfg(test)]
-#[path = "../tests/unit/preferences.rs"]
+#[path = "../tests/preferences.rs"]
 mod tests;

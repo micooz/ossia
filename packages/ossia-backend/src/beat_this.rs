@@ -30,5 +30,5 @@ pub fn installed(home: &Path) -> bool {
 }
 
 #[cfg(test)]
-#[path = "../tests/unit/beat_this.rs"]
+#[path = "../tests/beat_this.rs"]
 mod tests;

@@ -1,4 +1,5 @@
 [package]
+autotests = false
 name = "ossia-transcription"
 version.workspace = true
 edition.workspace = true
@@ -33,3 +34,7 @@ windows-sys = { version = "0.101", features = [
 
 [dev-dependencies]
 tempfile.workspace = true
+
+[[test]]
+name = "mobimml_piano_native"
+path = "tests/mobimml_piano_native.rs"

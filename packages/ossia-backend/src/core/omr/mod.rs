@@ -66,5 +66,5 @@ pub(crate) fn retain_musicxml(
 }
 
 #[cfg(test)]
-#[path = "../../../tests/unit/core/omr.rs"]
+#[path = "../../../tests/core/omr.rs"]
 mod tests;

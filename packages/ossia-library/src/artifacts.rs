@@ -499,5 +499,5 @@ fn publish_musicxml(path: &Path, bytes: &[u8], context: &RunContext) -> Result<(
 }
 
 #[cfg(test)]
-#[path = "../tests/unit/artifacts.rs"]
+#[path = "../tests/artifacts.rs"]
 mod tests;

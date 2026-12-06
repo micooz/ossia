@@ -2,7 +2,7 @@ use super::Lexeme;
 use ossia_types::AppError;
 
 #[cfg(test)]
-#[path = "../../tests/unit/source/scanner.rs"]
+#[path = "../../tests/source/scanner.rs"]
 mod tests;
 
 #[derive(Debug)]

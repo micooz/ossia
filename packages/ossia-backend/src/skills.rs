@@ -549,5 +549,5 @@ mod agent;
 pub use agent::{agent_change, agent_list, agent_read};
 
 #[cfg(test)]
-#[path = "../tests/unit/skills.rs"]
+#[path = "../tests/skills.rs"]
 mod tests;

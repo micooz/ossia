@@ -162,5 +162,5 @@ impl Runtime {
 }
 
 #[cfg(test)]
-#[path = "../../tests/unit/core/analysis.rs"]
+#[path = "../../tests/core/analysis.rs"]
 mod tests;

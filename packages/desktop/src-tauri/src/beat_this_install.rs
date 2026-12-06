@@ -227,5 +227,5 @@ async fn install_files(
 }
 
 #[cfg(test)]
-#[path = "../tests/unit/beat_this_install.rs"]
+#[path = "../tests/beat_this_install.rs"]
 mod tests;

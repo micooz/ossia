@@ -9,7 +9,7 @@ use std::{
 };
 
 #[cfg(test)]
-#[path = "../tests/unit/cache.rs"]
+#[path = "../tests/cache.rs"]
 mod tests;
 
 pub(crate) fn confined(root: &Path, relative: &str) -> Result<PathBuf, AppError> {

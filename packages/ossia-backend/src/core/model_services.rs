@@ -345,5 +345,5 @@ pub(super) fn fingerprint_preferences(
 }
 
 #[cfg(test)]
-#[path = "../../tests/unit/core/model_services.rs"]
+#[path = "../../tests/core/model_services.rs"]
 mod tests;

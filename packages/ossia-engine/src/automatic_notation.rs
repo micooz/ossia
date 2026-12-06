@@ -227,5 +227,5 @@ fn read_output(scratch: &Scratch, name: &str, limit: u64) -> Result<Vec<u8>, App
 }
 
 #[cfg(test)]
-#[path = "../tests/unit/automatic_notation.rs"]
+#[path = "../tests/automatic_notation.rs"]
 mod tests;

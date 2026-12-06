@@ -50,7 +50,7 @@ fn score_instrument(source: &str) -> Option<ossia_types::SampleInstrument> {
 }
 
 #[cfg(test)]
-#[path = "../../tests/unit/playback_parts.rs"]
+#[path = "../../tests/playback/parts.rs"]
 mod tests;
 
 /// Connect MIDI performers to source voices only where the existing note mapping agrees.

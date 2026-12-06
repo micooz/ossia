@@ -354,5 +354,5 @@ fn verify_model(home: &Path, variant: MuscriptorVariant, context: &RunContext) -
 }
 
 #[cfg(test)]
-#[path = "../../../tests/unit/core/audio_muscriptor.rs"]
+#[path = "../../../tests/core/audio/muscriptor.rs"]
 mod tests;

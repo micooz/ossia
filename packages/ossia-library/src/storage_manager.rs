@@ -8,7 +8,7 @@ mod retention;
 use files::{count, database_size, directory_size, file_size};
 
 #[cfg(test)]
-#[path = "../tests/unit/storage_manager.rs"]
+#[path = "../tests/storage_manager.rs"]
 mod tests;
 
 const CORE_WARNING_BYTES: u64 = 2 * 1024 * 1024 * 1024;

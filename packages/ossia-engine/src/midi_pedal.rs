@@ -147,5 +147,5 @@ fn track_name(mut index: usize) -> String {
 }
 
 #[cfg(test)]
-#[path = "../tests/unit/midi_pedal.rs"]
+#[path = "../tests/midi_pedal.rs"]
 mod tests;

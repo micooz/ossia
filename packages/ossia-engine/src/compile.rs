@@ -13,7 +13,7 @@ pub fn render_options_hash(point_and_click: bool) -> ContentHash {
 }
 
 #[cfg(test)]
-#[path = "../tests/unit/compile.rs"]
+#[path = "../tests/compile.rs"]
 mod tests;
 
 impl Engine {

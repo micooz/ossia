@@ -117,7 +117,7 @@ pub(super) fn measure_times(
 }
 
 #[cfg(test)]
-#[path = "../../tests/unit/playback_timing.rs"]
+#[path = "../../tests/playback/timing.rs"]
 mod tests;
 
 pub(super) fn midi_clusters(

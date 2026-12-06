@@ -83,5 +83,5 @@ fn resample_to(samples: &[f32], rate: u32, target_rate: u32) -> Vec<f32> {
 }
 
 #[cfg(test)]
-#[path = "../tests/unit/audio.rs"]
+#[path = "../tests/audio.rs"]
 mod tests;

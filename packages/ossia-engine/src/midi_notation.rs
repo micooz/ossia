@@ -92,5 +92,5 @@ pub(crate) fn convert(
 }
 
 #[cfg(test)]
-#[path = "../tests/unit/midi_notation.rs"]
+#[path = "../tests/midi_notation.rs"]
 mod tests;

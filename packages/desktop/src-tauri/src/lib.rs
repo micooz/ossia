@@ -1289,5 +1289,5 @@ pub fn run(config: Result<server::Config>, show_main_window: bool) {
 }
 
 #[cfg(test)]
-#[path = "../tests/unit/lib.rs"]
+#[path = "../tests/lib.rs"]
 mod tests;

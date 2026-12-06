@@ -1,4 +1,5 @@
 [package]
+autotests = false
 name = "ossia-desktop"
 version.workspace = true
 description = "Ossia — piano score editor with a local engraving engine"
@@ -56,3 +57,7 @@ dunce = "1"
 
 [dev-dependencies]
 tempfile.workspace = true
+
+[[test]]
+name = "audio_worker"
+path = "tests/audio_worker.rs"

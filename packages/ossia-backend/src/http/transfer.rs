@@ -114,5 +114,5 @@ pub(super) fn event_data(event: &RuntimeEvent) -> String {
 }
 
 #[cfg(test)]
-#[path = "../../tests/unit/http_transfer.rs"]
+#[path = "../../tests/http/transfer.rs"]
 mod tests;

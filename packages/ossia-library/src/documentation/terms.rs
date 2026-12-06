@@ -24,5 +24,5 @@ pub(super) fn expand(query: &str) -> String {
 }
 
 #[cfg(test)]
-#[path = "../../tests/unit/documentation/terms.rs"]
+#[path = "../../tests/documentation/terms.rs"]
 mod tests;

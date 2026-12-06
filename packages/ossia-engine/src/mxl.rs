@@ -108,5 +108,5 @@ fn rootfile_attribute(element: &BytesStart<'_>) -> Result<String, AppError> {
 }
 
 #[cfg(test)]
-#[path = "../tests/unit/mxl.rs"]
+#[path = "../tests/mxl.rs"]
 mod tests;

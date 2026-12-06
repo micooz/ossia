@@ -190,5 +190,5 @@ impl Library {
 }
 
 #[cfg(test)]
-#[path = "../tests/unit/page_output.rs"]
+#[path = "../tests/page_output.rs"]
 mod tests;

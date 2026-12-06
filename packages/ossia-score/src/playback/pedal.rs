@@ -46,5 +46,5 @@ pub(super) fn apply(notes: &mut [Attack], midi: &MidiFile, ppqn: u64) {
 }
 
 #[cfg(test)]
-#[path = "../../tests/unit/playback_pedal.rs"]
+#[path = "../../tests/playback/pedal.rs"]
 mod tests;

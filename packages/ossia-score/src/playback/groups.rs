@@ -925,7 +925,7 @@ pub(super) fn note_groups(
 }
 
 #[cfg(test)]
-#[path = "../../tests/unit/playback_ties.rs"]
+#[path = "../../tests/playback/groups.rs"]
 mod tests;
 
 fn vertical_distance(value: f64, top: f64, bot: f64) -> f64 {

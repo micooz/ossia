@@ -507,5 +507,5 @@ async fn run_integrate(
 }
 
 #[cfg(test)]
-#[path = "../tests/unit/cli.rs"]
+#[path = "../tests/cli.rs"]
 mod tests;

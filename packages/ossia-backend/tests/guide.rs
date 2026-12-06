@@ -39,28 +39,19 @@ fn guide_is_materialized_in_the_data_directory() {
     assert_eq!(std::fs::read(&path).unwrap(), GUIDE.as_bytes());
 
     let docs = [
-        (
-            "mcp-cli.md",
-            include_str!("../../resources/guide/mcp-cli.md"),
-        ),
-        ("skills.md", include_str!("../../resources/guide/skills.md")),
-        (
-            "editing.md",
-            include_str!("../../resources/guide/editing.md"),
-        ),
-        ("import.md", include_str!("../../resources/guide/import.md")),
+        ("mcp-cli.md", include_str!("../resources/guide/mcp-cli.md")),
+        ("skills.md", include_str!("../resources/guide/skills.md")),
+        ("editing.md", include_str!("../resources/guide/editing.md")),
+        ("import.md", include_str!("../resources/guide/import.md")),
         (
             "evidence.md",
-            include_str!("../../resources/guide/evidence.md"),
+            include_str!("../resources/guide/evidence.md"),
         ),
-        (
-            "library.md",
-            include_str!("../../resources/guide/library.md"),
-        ),
-        ("output.md", include_str!("../../resources/guide/output.md")),
+        ("library.md", include_str!("../resources/guide/library.md")),
+        ("output.md", include_str!("../resources/guide/output.md")),
         (
             "operations.md",
-            include_str!("../../resources/guide/operations.md"),
+            include_str!("../resources/guide/operations.md"),
         ),
     ];
     for (name, content) in docs {

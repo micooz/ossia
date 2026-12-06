@@ -1,7 +1,7 @@
 use crate::*;
 
 #[cfg(test)]
-#[path = "../tests/unit/score_settings.rs"]
+#[path = "../tests/score_settings.rs"]
 mod tests;
 
 impl Library {

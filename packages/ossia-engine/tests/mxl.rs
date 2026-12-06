@@ -3,13 +3,13 @@ use crate::ErrorCode;
 use std::io::Write;
 use zip::{write::SimpleFileOptions, ZipWriter};
 
-const MUSICXML: &[u8] = include_bytes!("../../../../tests/fixtures/inputs/xml-clean.musicxml");
+const MUSICXML: &[u8] = include_bytes!("../../../tests/fixtures/inputs/xml-clean.musicxml");
 
 #[test]
 fn extracts_the_declared_rootfile() {
     assert_eq!(
         extract(include_bytes!(
-            "../../../../tests/fixtures/inputs/xml-clean.mxl"
+            "../../../tests/fixtures/inputs/xml-clean.mxl"
         ))
         .unwrap(),
         MUSICXML

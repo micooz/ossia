@@ -467,7 +467,7 @@ struct VisualOnset {
 }
 
 #[cfg(test)]
-#[path = "../../tests/unit/playback_fallback.rs"]
+#[path = "../../tests/playback/fallback.rs"]
 mod tests;
 
 struct PerformanceOnset {

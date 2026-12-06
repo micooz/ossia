@@ -1,4 +1,5 @@
 [package]
+autotests = false
 name = "ossia-engine"
 version.workspace = true
 edition.workspace = true
@@ -40,3 +41,51 @@ windows-sys = { version = "0.101", features = [
 
 [dev-dependencies]
 roxmltree = "0.21"
+
+[[test]]
+name = "audio"
+path = "tests/audio.rs"
+
+[[test]]
+name = "native_coloring"
+path = "tests/native_coloring.rs"
+
+[[test]]
+name = "native_engine"
+path = "tests/native_engine.rs"
+
+[[test]]
+name = "native_jianpu"
+path = "tests/native_jianpu.rs"
+
+[[test]]
+name = "native_music21"
+path = "tests/native_music21.rs"
+
+[[test]]
+name = "native_musicxml"
+path = "tests/native_musicxml.rs"
+
+[[test]]
+name = "native_pedal"
+path = "tests/native_pedal.rs"
+
+[[test]]
+name = "native_playback_ornaments"
+path = "tests/native_playback_ornaments.rs"
+
+[[test]]
+name = "native_selection"
+path = "tests/native_selection.rs"
+
+[[test]]
+name = "playback_external"
+path = "tests/playback_external.rs"
+
+[[test]]
+name = "score_native_crosscheck"
+path = "tests/score_native_crosscheck.rs"
+
+[[test]]
+name = "workflows"
+path = "tests/workflows.rs"

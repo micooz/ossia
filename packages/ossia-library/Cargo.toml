@@ -1,4 +1,5 @@
 [package]
+autotests = false
 name = "ossia-library"
 version.workspace = true
 edition.workspace = true
@@ -21,3 +22,27 @@ tempfile = "3"
 
 [dev-dependencies]
 png = "=0.18.1"
+
+[[test]]
+name = "initial_documents"
+path = "tests/initial_documents.rs"
+
+[[test]]
+name = "library_workflows"
+path = "tests/library_workflows.rs"
+
+[[test]]
+name = "management"
+path = "tests/management.rs"
+
+[[test]]
+name = "native_library"
+path = "tests/native_library.rs"
+
+[[test]]
+name = "native_musicxml"
+path = "tests/native_musicxml.rs"
+
+[[test]]
+name = "trash"
+path = "tests/trash.rs"

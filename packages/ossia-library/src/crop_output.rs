@@ -426,5 +426,5 @@ pub(super) fn write_new(path: &Path, bytes: &[u8]) -> Result<()> {
 }
 
 #[cfg(test)]
-#[path = "../tests/unit/crop_output.rs"]
+#[path = "../tests/crop_output.rs"]
 mod tests;

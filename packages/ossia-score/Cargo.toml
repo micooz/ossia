@@ -1,4 +1,5 @@
 [package]
+autotests = false
 name = "ossia-score"
 version.workspace = true
 edition.workspace = true
@@ -11,3 +12,47 @@ serde_json.workspace = true
 ossia-types = { path = "../ossia-types" }
 regex.workspace = true
 quick-xml.workspace = true
+
+[[test]]
+name = "analysis"
+path = "tests/analysis.rs"
+
+[[test]]
+name = "fixtures"
+path = "tests/fixtures.rs"
+
+[[test]]
+name = "instruments"
+path = "tests/instruments.rs"
+
+[[test]]
+name = "layout"
+path = "tests/layout.rs"
+
+[[test]]
+name = "lexer"
+path = "tests/lexer.rs"
+
+[[test]]
+name = "midi_range"
+path = "tests/midi_range.rs"
+
+[[test]]
+name = "playback"
+path = "tests/playback.rs"
+
+[[test]]
+name = "safety"
+path = "tests/safety.rs"
+
+[[test]]
+name = "selection"
+path = "tests/selection.rs"
+
+[[test]]
+name = "selection_source"
+path = "tests/selection_source.rs"
+
+[[test]]
+name = "verification"
+path = "tests/verification.rs"
