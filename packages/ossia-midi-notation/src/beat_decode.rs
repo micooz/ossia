@@ -117,7 +117,7 @@ fn median(values: &[f64]) -> f64 {
     let mut values = values.to_vec();
     values.sort_by(f64::total_cmp);
     let middle = values.len() / 2;
-    if values.len() % 2 == 0 {
+    if values.len().is_multiple_of(2) {
         (values[middle - 1] + values[middle]) / 2.0
     } else {
         values[middle]
@@ -341,8 +341,8 @@ fn infer_bars(beats: &[f64], activation: &[[f64; 2]], midi: &[f64], switch_cost:
             }
             let last = i - meter;
             let mut best = -1e8;
-            for j in 0..3 {
-                let value = dp[last][j] - if j != k { switch_cost } else { 0.0 };
+            for (j, &prior) in dp[last].iter().enumerate() {
+                let value = prior - if j != k { switch_cost } else { 0.0 };
                 if value > best {
                     best = value;
                     previous[i][k] = j as i8;
@@ -355,7 +355,7 @@ fn infer_bars(beats: &[f64], activation: &[[f64; 2]], midi: &[f64], switch_cost:
     let mut finish = (n - 1, 0usize);
     for i in n.saturating_sub(4)..n {
         for k in 0..3 {
-            if n - i - 1 >= INTERVALS[k] {
+            if n - i > INTERVALS[k] {
                 continue;
             }
             let value = dp[i][k] - 0.65 * (sum[n] - sum[i + 1]);

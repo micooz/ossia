@@ -49,7 +49,7 @@ pub fn write_musicxml_with_pickup(
         .any(|s| s.numerator == 0 || !matches!(s.denominator, 4 | 8))
         || signatures.windows(2).any(|s| s[0].tick >= s[1].tick)
         || (pickup_ticks > 0
-            && (pickup_ticks % 120 != 0
+            && (!pickup_ticks.is_multiple_of(120)
                 || pickup_ticks
                     >= u64::from(signatures[0].numerator) * 4 * DIVISIONS
                         / u64::from(signatures[0].denominator)))
@@ -162,8 +162,7 @@ pub fn write_musicxml_with_pickup(
         }
         let mut first_voice = true;
         for (staff, staff_voices) in voices.iter().enumerate() {
-            let voice_count = staff_voices.len().max(1);
-            for voice_index in 0..voice_count {
+            for (voice_index, boundaries) in other_voice_boundaries[staff].iter().enumerate() {
                 if !first_voice {
                     write!(xml, "<backup><duration>{measure_len}</duration></backup>").unwrap();
                 }
@@ -194,7 +193,7 @@ pub fn write_musicxml_with_pickup(
                 // A compound eighth-note meter groups three eighths per beat.
                 let beat_ticks = if signature.denominator == 8
                     && signature.numerator >= 6
-                    && signature.numerator % 3 == 0
+                    && signature.numerator.is_multiple_of(3)
                 {
                     720
                 } else {
@@ -231,7 +230,6 @@ pub fn write_musicxml_with_pickup(
                         // musicxml2ly switches between single- and multi-voice
                         // stem directions when another voice enters or exits.
                         // Ending the beam there avoids joining opposite stems.
-                        let boundaries = &other_voice_boundaries[staff][voice_index];
                         let boundary_index = boundaries.partition_point(|time| *time <= at);
                         if boundaries
                             .get(boundary_index)

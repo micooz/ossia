@@ -149,12 +149,14 @@ pub fn repeated_groups(features: &[[f64; 4]]) -> Result<Vec<[f64; 2]>, AppError>
     Ok(energy)
 }
 
+type MeterWeights = (Vec<[f64; 5]>, Vec<[f64; 2]>);
+
 /// Combine periodic texture evidence into the five meter template scores.
 pub fn meter_weights(
     beats: &[f64],
     notes: &[PerformanceNote],
     strength: f64,
-) -> Result<(Vec<[f64; 5]>, Vec<[f64; 2]>), AppError> {
+) -> Result<MeterWeights, AppError> {
     if !strength.is_finite() {
         return Err(AppError::invalid("invalid meter evidence strength"));
     }

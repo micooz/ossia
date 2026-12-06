@@ -8,7 +8,7 @@ fn test_server() -> (String, std::thread::JoinHandle<()>) {
         for body in [b"one".as_slice(), b"two".as_slice()] {
             let (mut stream, _) = listener.accept().unwrap();
             let mut request = [0; 1024];
-            stream.read(&mut request).unwrap();
+            assert!(stream.read(&mut request).unwrap() > 0);
             write!(
                 stream,
                 "HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",

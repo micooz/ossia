@@ -114,7 +114,7 @@ pub fn solve_meter_path(input: &MeterEvidence<'_>) -> Result<(Vec<MeterBar>, f64
                     let mut intervals = input.local_interval[i..=j].to_vec();
                     intervals.sort_by(f64::total_cmp);
                     let middle = intervals.len() / 2;
-                    let estimate = if intervals.len() % 2 == 0 {
+                    let estimate = if intervals.len().is_multiple_of(2) {
                         (intervals[middle - 1] + intervals[middle]) / 2.0
                     } else {
                         intervals[middle]
