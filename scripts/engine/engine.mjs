@@ -19,7 +19,12 @@ export function hostTarget(platform = process.platform, arch = process.arch) {
 }
 export function parseLock(text) {
   const lock = JSON.parse(text);
-  if (lock.schemaVersion !== 1 || lock.version !== '2.26.0' || !lock.targets)
+  if (
+    lock.schemaVersion !== 1 ||
+    lock.version !== '2.26.0' ||
+    !lock.targets ||
+    !Array.isArray(lock.patches)
+  )
     throw new Error('unsupported engine lock');
   return lock;
 }
@@ -27,7 +32,13 @@ export function readLock(root = ROOT, target = hostTarget()) {
   const lock = parseLock(fs.readFileSync(path.join(root, 'vendor/ENGINE.lock'), 'utf8'));
   const entry = lock.targets[target];
   if (!entry) throw new Error(`unlocked engine target: ${target}`);
-  return { ...entry, version: lock.version, target, tag: `${lock.version}-${target}` };
+  return {
+    ...entry,
+    version: lock.version,
+    patches: lock.patches,
+    target,
+    tag: `${lock.version}-${target}`,
+  };
 }
 function confined(root, relative) {
   if (
@@ -219,6 +230,27 @@ async function ensureArchive(root, lock, opts) {
   }
   return archive;
 }
+function applyPatches(root, stage, lock) {
+  for (const patch of lock.patches) {
+    const source = confined(root, `vendor/${patch.file}`);
+    if (sha256(source) !== patch.sha256)
+      throw new Error(`engine patch checksum mismatch: ${patch.file}`);
+    const converter = lock.tools.musicxml2ly.args[0];
+    confined(stage, converter);
+    // The upstream Windows archive uses bin/musicxml2ly.py for the same script.
+    const diff = fs
+      .readFileSync(source, 'utf8')
+      .replace(/^((?:--- a|\+\+\+ b)\/)libexec\/musicxml2ly$/gm, (_, prefix) => prefix + converter);
+    execFileSync('git', ['apply', '--no-index', '--whitespace=nowarn', '-'], {
+      cwd: stage,
+      input: diff,
+    });
+    const notices = path.join(stage, 'licenses', 'ossia-patches');
+    fs.mkdirSync(notices, { recursive: true });
+    fs.copyFileSync(source, path.join(notices, path.basename(patch.file)));
+  }
+}
+
 export async function install(root = ROOT, opts = {}) {
   const lock = readLock(root, opts.target ?? hostTarget());
   const archive = await ensureArchive(root, lock, opts);
@@ -241,6 +273,7 @@ export async function install(root = ROOT, opts = {}) {
     await run('tar', ['-xf', archive, '-C', stage, '--strip-components=1'], {
       maxBuffer: 16 << 20,
     });
+    applyPatches(root, stage, lock);
     await refreshGoMtimes(stage);
     writeInventory(stage, lock);
     verifyTree(stage, lock, lock.target === hostTarget() && !opts.skipNative);

@@ -1,0 +1,115 @@
+--- a/libexec/musicxml2ly
++++ b/libexec/musicxml2ly
+@@ -5558,13 +5558,16 @@
+ 
+ 
+ def update_score_setup(score_structure, part_list, voices, parts):
++    parts_by_id = {getattr(part, 'id', None): part for part in parts}
+     for part_definition in part_list:
+         part_id = part_definition.id
++        source_part = parts_by_id.get(part_id)
+         nv_dict = voices.get(part_id)
+         if not nv_dict:
+             if len(part_list) == len(voices) == 1:
+                 # If there is only one part, infer the ID.
+                 nv_dict = list(voices.values())[0]
++                source_part = parts[0]
+                 voices[part_id] = nv_dict
+             else:
+                 ly.warning(_('unknown part in part-list: %s') % part_id)
+@@ -5620,6 +5623,15 @@
+         part = score_structure.find_part(part_id)
+         if part is not None:
+             part.set_part_information(staves_info)
++            if source_part is not None and source_part.inline_clefs:
++                clefs = [(time, number, musicxml_clef_staff_details_to_lily(attrs))
++                         for time, number, attrs in source_part.inline_clefs]
++                clefs.sort(key=lambda item: item[0])
++                part.inline_clefs = {
++                    staff_id: [(time, event) for time, number, event in clefs
++                               if number is None or number == (staff_id or '1')]
++                    for staff_id, _ in staves_info
++                }
+ 
+     sounds = []
+     for part in parts:
+--- a/share/lilypond/2.26.0/python/musicexp.py
++++ b/share/lilypond/2.26.0/python/musicexp.py
+@@ -4952,12 +4952,33 @@
+         self.sound = None
+         self.barline = None
+         self.spanbar_to_staff_below = None
++        self.inline_clefs = {}
+ 
+     def needs_with(self):
+         return False
+ 
+     def print_ly_context_mods(self, printer):
+         pass
++
++    @staticmethod
++    def print_inline_clefs(printer, clefs):
++        # A regular Voice routes clef properties to the enclosing Staff.
++        # NullVoice would retain them in its own context.
++        printer(r'\new Voice {')
++        printer.newline()
++        cursor = 0
++        for moment, clef in clefs:
++            if moment > cursor:
++                duration = moment - cursor
++                printer(r'\skip 1*%s/%s' % (duration.numerator,
++                                             duration.denominator))
++            if not clef.visible or clef.type == 'none':
++                printer(r'\once \omit Staff.Clef')
++            clef.print_ly(printer)
++            printer.newline()
++            cursor = moment
++        printer('}')
++        printer.newline()
+ 
+     def print_ly_contents(self, printer):
+         if not self.id or not self.part_information:
+@@ -5023,6 +5044,9 @@
+             printer.newline()
+             printer(r'\mergeDifferentlyHeadedOn')
+             printer.newline()
++            clefs = self.inline_clefs.get(staff_id)
++            if clefs:
++                self.print_inline_clefs(printer, clefs)
+             n = 0
+             nr_voices = len(voices)
+ 
+--- a/share/lilypond/2.26.0/python/musicxml.py
++++ b/share/lilypond/2.26.0/python/musicxml.py
+@@ -2155,14 +2155,29 @@
+                 stem._children = [hash_text]
+                 main_note._content['stem'] = stem
+ 
+-        # Fill `elements` array.
++        # Keep mid-measure clef-only changes on the staff timeline.
++        # In a note voice, a change during a sustained note can be inserted
++        # before the note and move its onset when the voice is written.
+         measures = part.get_typed_children(Measure)
++        part.inline_clefs = []
+         elements = []
+         for m in measures:
+             elements.append(m)
+             if m.partial > 0:
+                 elements.append(Partial(m.partial))
+-            elements.extend(m.get_all_children())
++            for element in m.get_all_children():
++                if isinstance(element, Attributes) and element._measure_position:
++                    children = [c for c in element.get_all_children()
++                                if not isinstance(c, Hash_text)]
++                    if children and all(c.get_name() == 'clef' for c in children):
++                        for clef in children:
++                            attributes = copy.copy(element)
++                            attributes._children = [clef]
++                            part.inline_clefs.append((element._when,
++                                                      getattr(clef, 'number', None),
++                                                      attributes))
++                        continue
++                elements.append(element)
+ 
+         # LilyPond needs to know properties of the end of some spanners
+         # before the spanner code gets actually emitted (and sometimes vice
