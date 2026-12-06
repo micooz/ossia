@@ -32,6 +32,10 @@ tempfile = "3"
 # Avoid accumulating unpacked debug objects on macOS during repeated builds.
 # https://github.com/rust-lang/rust/issues/161824
 split-debuginfo = "packed"
+# Keep backtrace locations while limiting debug bundle size.
+debug = "line-tables-only"
+# Limit disk use from incremental caches across build and test variants.
+incremental = false
 
 [profile.dev.package."*"]
 # Reduce build artifacts while retaining debug info for workspace crates.
