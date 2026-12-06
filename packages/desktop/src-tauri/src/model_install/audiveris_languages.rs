@@ -353,5 +353,5 @@ fn failure(error: impl std::fmt::Display) -> AppError {
 }
 
 #[cfg(test)]
-#[path = "../tests/audiveris_languages.rs"]
+#[path = "../../tests/model_install/audiveris_languages.rs"]
 mod tests;

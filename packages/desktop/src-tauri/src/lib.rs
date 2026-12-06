@@ -1,14 +1,15 @@
 #![cfg(feature = "gui")]
-mod audiveris_install;
-mod audiveris_languages;
-mod beat_this_install;
 mod download_source;
-mod mobimml_piano_install;
-mod muscriptor_install;
+mod model_install;
 mod preferences;
 mod tray;
 mod update;
 mod window;
+
+use model_install::{
+    audiveris_install, audiveris_languages, beat_this_install, mobimml_piano_install,
+    muscriptor_install,
+};
 
 use ossia_backend::{
     ipc, normalize_outbound_error, path_text, server, AgentManualIntegration, AgentsChange,
