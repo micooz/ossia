@@ -132,5 +132,5 @@ fn clip_playback(
 }
 
 #[cfg(test)]
-#[path = "../tests/audio_output.rs"]
+#[path = "../../tests/output/audio_output.rs"]
 mod tests;

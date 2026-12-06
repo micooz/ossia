@@ -1,22 +1,19 @@
 #![doc = include_str!("../README.md")]
 mod api;
 mod artifacts;
-mod audio_output;
 pub use artifacts::render_key;
-mod crop_output;
 mod db;
 mod document;
 mod documentation;
 mod drafts;
 mod drawing;
-mod drawing_output;
 mod evidence;
 mod initial;
 pub use documentation::Documentation;
 mod lifecycle;
 mod management;
 mod music;
-mod page_output;
+mod output;
 mod recovery;
 mod score_settings;
 mod source;

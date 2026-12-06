@@ -248,7 +248,7 @@ impl Library {
                 .iter()
                 .find(|page| page.page == region.page)
                 .ok_or_else(not_found)?;
-            let svg = crate::drawing_output::overlay_svg(
+            let svg = crate::output::drawing_output::overlay_svg(
                 &self.read_artifact(&page.artifact)?,
                 region.page,
                 drawing,
@@ -401,7 +401,7 @@ fn crop_svg(
     Ok(output.into_bytes())
 }
 
-pub(super) fn write_new(path: &Path, bytes: &[u8]) -> Result<()> {
+pub(crate) fn write_new(path: &Path, bytes: &[u8]) -> Result<()> {
     let mut file = match OpenOptions::new().write(true).create_new(true).open(path) {
         Ok(file) => file,
         Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => {
@@ -426,5 +426,5 @@ pub(super) fn write_new(path: &Path, bytes: &[u8]) -> Result<()> {
 }
 
 #[cfg(test)]
-#[path = "../tests/crop_output.rs"]
+#[path = "../../tests/output/crop_output.rs"]
 mod tests;

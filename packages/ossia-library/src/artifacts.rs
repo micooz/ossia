@@ -321,7 +321,7 @@ impl Library {
                     .iter()
                     .find(|page_asset| page_asset.page == page)
                     .ok_or_else(not_found)?;
-                crate::drawing_output::overlay_svg(
+                crate::output::drawing_output::overlay_svg(
                     &self.read_artifact(&asset.artifact)?,
                     page,
                     drawing,
@@ -341,7 +341,7 @@ impl Library {
                     .iter()
                     .find(|page_asset| page_asset.page == page)
                     .ok_or_else(not_found)?;
-                let svg = crate::drawing_output::overlay_svg(
+                let svg = crate::output::drawing_output::overlay_svg(
                     &self.read_artifact(&asset.artifact)?,
                     page,
                     drawing,
@@ -412,7 +412,7 @@ impl Library {
         if request.format == OutputFormat::MusicXml {
             publish_musicxml(destination, &bytes, context)?;
         } else {
-            crate::crop_output::write_new(destination, &bytes)?;
+            crate::output::crop_output::write_new(destination, &bytes)?;
         }
         let media_type = match request.format {
             OutputFormat::Ly => "text/plain; charset=utf-8",

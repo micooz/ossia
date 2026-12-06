@@ -126,7 +126,7 @@ impl Library {
                 .iter()
                 .find(|asset| asset.page == *page)
                 .ok_or_else(not_found)?;
-            let svg = crate::drawing_output::overlay_svg(
+            let svg = crate::output::drawing_output::overlay_svg(
                 &self.read_artifact(&asset.artifact)?,
                 *page,
                 drawing,
@@ -153,7 +153,7 @@ impl Library {
             };
             let name = format!("page-{:03}.{}", page, extension);
             let staged = staging.path().join(&name);
-            crate::crop_output::write_new(&staged, &bytes)?;
+            crate::output::crop_output::write_new(&staged, &bytes)?;
             let path = parent.join(directory_name).join(&name);
             files.push(OutputFile {
                 page: *page,
@@ -190,5 +190,5 @@ impl Library {
 }
 
 #[cfg(test)]
-#[path = "../tests/page_output.rs"]
+#[path = "../../tests/output/page_output.rs"]
 mod tests;

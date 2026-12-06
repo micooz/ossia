@@ -3,7 +3,7 @@ use regex::Regex;
 use std::sync::OnceLock;
 
 #[cfg(test)]
-#[path = "../tests/drawing_output.rs"]
+#[path = "../../tests/output/drawing_output.rs"]
 mod tests;
 
 /// Add drawing strokes in the original SVG coordinate space before rasterizing or cropping.
