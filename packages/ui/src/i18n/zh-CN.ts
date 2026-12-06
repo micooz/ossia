@@ -383,7 +383,7 @@ export const zhCN: Record<MessageKey, string> = {
   mobimmlPianoEnabled: '启用 Piano Transcription (ByteDance) 模型',
   mobimmlPianoDescription: '钢琴独奏音频转写模型，模型权重采用 CC BY 4.0 许可。',
   mobimmlPianoProjectWebsite: '在 GitHub 上查看钢琴转写项目',
-  audioModelDescription: 'MuScriptor 是开源多乐器音频转写模型，采用 CC BY-NC 4.0 非商用许可。',
+  audioModelDescription: '多乐器音频转写模型，采用 CC BY-NC 4.0 非商用许可。',
   audioCommunityDescription: '以下模型由社区提供，请在下载和使用前查看所选模型的许可及使用条件。',
   deleteDownload: '删除',
   confirmShort: '确认删除',

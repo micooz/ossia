@@ -713,7 +713,7 @@ test('audio model description follows platform support and service state', async
   ).toBeVisible();
   await expect(community).toHaveCount(0);
   await expect(
-    page.getByText('MuScriptor 是开源多乐器音频转写模型', { exact: false }),
+    page.getByText('多乐器音频转写模型，采用 CC BY-NC 4.0 非商用许可。', { exact: false }),
   ).toBeVisible();
 });
 

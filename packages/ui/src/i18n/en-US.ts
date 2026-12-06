@@ -404,7 +404,7 @@ export const enUS = {
     'A solo piano audio transcription model. Model weights are licensed under CC BY 4.0.',
   mobimmlPianoProjectWebsite: 'View the piano transcription project on GitHub',
   audioModelDescription:
-    'MuScriptor is an open-source multi-instrument audio transcription model licensed under CC BY-NC 4.0 for non-commercial use.',
+    'A multi-instrument audio transcription model licensed under CC BY-NC 4.0 for non-commercial use.',
   audioCommunityDescription:
     'The models below are provided by the community. Review the selected model’s license and conditions before downloading and use.',
   deleteDownload: 'Delete',
