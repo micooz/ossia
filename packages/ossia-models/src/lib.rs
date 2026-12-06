@@ -1,4 +1,5 @@
-//! Transcription input validation and shared model adapters.
+//! Shared model adapters, input preprocessing, execution and output validation.
+//! Service selection, job management and model installation belong to callers.
 
 pub mod audiveris;
 pub mod formats;

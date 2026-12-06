@@ -33,7 +33,7 @@ const watchRoots = [
   'packages/ossia-backend',
   'packages/ossia-integrations',
   'packages/ossia-api',
-  'packages/ossia-transcription',
+  'packages/ossia-models',
   'packages/desktop/src-tauri',
 ];
 const watchedPatterns = [

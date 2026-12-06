@@ -213,7 +213,7 @@ export function materials(stage, target, entry, music21BsdPath) {
   fs.mkdirSync(licenses, { recursive: true });
   fs.copyFileSync(path.join(ROOT, 'LICENSE'), path.join(licenses, 'Ossia-GPL-3.0-or-later.txt'));
   fs.copyFileSync(
-    path.join(ROOT, 'packages/ossia-transcription/src/mobimml_piano/UPSTREAM-LICENSE'),
+    path.join(ROOT, 'packages/ossia-models/src/mobimml_piano/UPSTREAM-LICENSE'),
     path.join(licenses, 'mobimml-piano-inference-MIT.txt'),
   );
   const engineLicenses = path.join(licenses, 'engine');

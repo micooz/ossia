@@ -2,7 +2,7 @@
 
 `ossia-api` hosts Ossia model services over HTTP. It currently provides optical
 music recognition (OMR) using Audiveris. Audio transcription is not implemented.
-The API and local backend share transcription execution through `ossia-transcription`;
+The API and local backend share transcription execution through `ossia-models`;
 the API owns its own HTTP interface, authentication and job queue.
 
 See the [deployment guide](deploy/README.md) ([中文](deploy/README_zh.md)).
@@ -36,5 +36,5 @@ the `OSSIA_API_*` value takes precedence when both are present. OMR uses
 `AUDIVERIS_BIN`, `OSSIA_OMR_LANGUAGES` and `OSSIA_OMR_MAX_JOB_SECONDS`.
 
 ```sh
-cargo test -p ossia-api -p ossia-transcription
+cargo test -p ossia-api -p ossia-models
 ```

@@ -19,8 +19,8 @@ subcommand is given.
   `score.ly`, edit ownership, versions and recovery.
 - `packages/ossia-backend`: single-instance local backend, IPC, HTTP, jobs,
   file watching, document contexts/events, CLI and MCP.
-- `packages/ossia-transcription`: shared transcription input validation and
-  model adapters, used by the backend and standalone API.
+- `packages/ossia-models`: shared model adapters, input preprocessing, execution
+  and output validation, used by the backend, desktop and standalone API.
 - `packages/ossia-api`: standalone HTTP model service with authentication and a
   persistent job queue; currently it exposes Audiveris OMR.
 - `packages/ossia-integrations`: Agent host detection and integration lifecycle;
@@ -37,9 +37,9 @@ Allowed dependency direction:
 `ossia-types` → `ossia-score` → `ossia-engine` → `ossia-library` →
 `ossia-backend`; each crate in that chain may depend only on crates before it.
 `ossia-midi-notation` depends on `ossia-types` and is used by `ossia-engine`.
-`ossia-integrations` and `ossia-transcription` depend on `ossia-types` and are
+`ossia-integrations` and `ossia-models` depend on `ossia-types` and are
 used by the backend and desktop. `ossia-api` depends on `ossia-types` and
-`ossia-transcription`, independently of the backend. One backend instance owns
+`ossia-models`, independently of the backend. One backend instance owns
 each data directory.
 
 The browser pages talk to the backend over HTTP, which listens on loopback by

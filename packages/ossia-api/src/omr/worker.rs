@@ -1,5 +1,5 @@
 use super::{process, queue::Queue, CancelSignal};
-use ossia_transcription::audiveris;
+use ossia_models::audiveris;
 use ossia_types::{AppError, Diagnostic, ErrorCode, JobId, JobState};
 use std::{
     collections::HashMap,

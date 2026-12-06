@@ -11,7 +11,7 @@ pub(super) fn transcribe(
     input: &[u8],
     context: &RunContext,
 ) -> Result<(Vec<u8>, Vec<Diagnostic>)> {
-    ossia_transcription::formats::validate(format, None, None, input)?;
+    ossia_models::formats::validate(format, None, None, input)?;
     let _guard = loop {
         context.check()?;
         match LOCAL_WORKER.try_lock() {
@@ -57,7 +57,7 @@ pub(super) fn transcribe(
     } else {
         home.join("omr/tessdata")
     };
-    let config = ossia_transcription::audiveris::process::ProcessConfig {
+    let config = ossia_models::audiveris::process::ProcessConfig {
         audiveris_bin: executable,
         tessdata_dir: tessdata,
         languages: languages.iter().map(|s| (*s).to_string()).collect(),
@@ -65,7 +65,7 @@ pub(super) fn transcribe(
         log_limit_bytes: 4 * 1024 * 1024,
         temporary_log: true,
     };
-    let (_, mut diagnostics) = ossia_transcription::audiveris::transcribe(
+    let (_, mut diagnostics) = ossia_models::audiveris::transcribe(
         job.path(),
         &source,
         &config,

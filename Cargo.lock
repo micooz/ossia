@@ -3533,7 +3533,7 @@ version = "0.1.0"
 dependencies = [
  "axum",
  "clap",
- "ossia-transcription",
+ "ossia-models",
  "ossia-types",
  "reqwest",
  "rusqlite",
@@ -3562,8 +3562,8 @@ dependencies = [
  "ossia-engine",
  "ossia-integrations",
  "ossia-library",
+ "ossia-models",
  "ossia-score",
- "ossia-transcription",
  "ossia-types",
  "percent-encoding",
  "reqwest",
@@ -3594,7 +3594,7 @@ dependencies = [
  "ossia-backend",
  "ossia-engine",
  "ossia-integrations",
- "ossia-transcription",
+ "ossia-models",
  "ossia-types",
  "reqwest",
  "rfd",
@@ -3685,18 +3685,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "ossia-score"
-version = "0.1.0"
-dependencies = [
- "ossia-types",
- "quick-xml 0.42.0",
- "regex",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "ossia-transcription"
+name = "ossia-models"
 version = "0.1.0"
 dependencies = [
  "anyhow",
@@ -3710,6 +3699,17 @@ dependencies = [
  "serde_json",
  "tempfile",
  "windows-sys 0.101.0",
+]
+
+[[package]]
+name = "ossia-score"
+version = "0.1.0"
+dependencies = [
+ "ossia-types",
+ "quick-xml 0.42.0",
+ "regex",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]

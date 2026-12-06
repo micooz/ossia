@@ -33,9 +33,9 @@ fn main() {
     {
         let args: Vec<_> = std::env::args_os().skip(2).collect();
         let result = match args.first().and_then(|arg| arg.to_str()) {
-            Some("muscriptor") => ossia_transcription::muscriptor::run(&args[1..]),
-            Some("mobimml-piano") => ossia_transcription::mobimml_piano::run(&args[1..]),
-            Some("beat-this") => ossia_transcription::beat_this::run(&args[1..]),
+            Some("muscriptor") => ossia_models::muscriptor::run(&args[1..]),
+            Some("mobimml-piano") => ossia_models::mobimml_piano::run(&args[1..]),
+            Some("beat-this") => ossia_models::beat_this::run(&args[1..]),
             _ => {
                 eprintln!("Unknown audio transcription worker");
                 std::process::exit(1);

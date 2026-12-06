@@ -139,7 +139,7 @@ jobs:
       - run: pnpm test:scripts:portable
       - run: pnpm exec vp test tests/scripts/platform/unix
       - run: cargo fmt --all -- --check
-      - run: cargo test -p ossia-score -p ossia-types -p ossia-api -p ossia-transcription --lib --bins --tests -- --test-threads=1
+      - run: cargo test -p ossia-score -p ossia-types -p ossia-api -p ossia-models --lib --bins --tests -- --test-threads=1
 
   check-windows:
     runs-on: windows-2022

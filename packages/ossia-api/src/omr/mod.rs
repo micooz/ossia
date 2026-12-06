@@ -1,7 +1,7 @@
 mod api;
 use crate::Config;
-use ossia_transcription::audiveris::process;
-use ossia_transcription::formats;
+use ossia_models::audiveris::process;
+use ossia_models::formats;
 mod queue;
 mod worker;
 
