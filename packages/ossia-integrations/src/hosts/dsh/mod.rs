@@ -11,7 +11,7 @@ mod detect;
 mod lifecycle;
 mod status;
 #[cfg(test)]
-#[path = "../../tests/dsh/mod.rs"]
+#[path = "../../../tests/hosts/dsh/mod.rs"]
 mod tests;
 
 const PLUGIN: &str = "ossia-dsh-plugin";

@@ -8,7 +8,7 @@ use std::{
 pub(crate) struct ClaudeDesktop;
 
 #[cfg(test)]
-#[path = "../../tests/claude_desktop/mod.rs"]
+#[path = "../../../tests/hosts/claude_desktop/mod.rs"]
 mod tests;
 
 fn config(ctx: &AgentContext) -> PathBuf {

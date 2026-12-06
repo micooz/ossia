@@ -7,43 +7,29 @@ use std::{
     path::{Path, PathBuf},
 };
 
-mod detect;
 mod lifecycle;
 mod status;
 #[cfg(test)]
-#[path = "../../tests/workbuddy/mod.rs"]
+#[path = "../../../tests/hosts/claude_code/mod.rs"]
 mod tests;
 
-const MARKETPLACE: &str = "ossia-workbuddy";
+const MARKETPLACE: &str = "ossia-claude";
 const PLUGIN: &str = "ossia";
-const PLUGIN_ID: &str = "ossia@ossia-workbuddy";
+const PLUGIN_ID: &str = "ossia@ossia-claude";
 
-pub(crate) struct WorkBuddy {
-    instance: detect::AppInstance,
-}
+pub(crate) struct ClaudeCode;
 
-pub(crate) fn instances(paths: &HostPaths) -> Vec<WorkBuddy> {
-    detect::instances(paths)
-        .into_iter()
-        .map(|instance| WorkBuddy { instance })
-        .collect()
-}
-
-pub(crate) fn app_candidates(home: &Path) -> Vec<PathBuf> {
-    detect::app_candidates(home)
-}
-
-impl AgentAdapter for WorkBuddy {
+impl AgentAdapter for ClaudeCode {
     fn id(&self) -> &str {
-        &self.instance.id
+        "claude"
     }
 
     fn name(&self) -> &str {
-        "WorkBuddy"
+        "Claude"
     }
 
     fn icon(&self) -> &str {
-        "workbuddy"
+        "claude"
     }
 
     fn method(&self) -> InstallMethod {
@@ -51,23 +37,57 @@ impl AgentAdapter for WorkBuddy {
     }
 
     fn profile(&self) -> &'static str {
-        "desktop"
+        "code"
+    }
+
+    fn visible_profile(&self) -> Option<&'static str> {
+        Some("code")
     }
 
     fn reload_hint(&self) -> AgentNotice {
-        AgentNotice::WorkbuddyReloadAndTrust
+        AgentNotice::RestartSession {
+            agent: "Claude Code".into(),
+        }
     }
 
-    fn detect(&self, _paths: &HostPaths) -> Option<DetectedAgent> {
-        detect::detect(&self.instance).ok().flatten()
+    fn detect(&self, paths: &HostPaths) -> Option<DetectedAgent> {
+        self.detect_with_env(paths, &command::AgentEnvironment::new())
+            .ok()
+            .flatten()
     }
-
     fn detect_with_env(
         &self,
-        _: &HostPaths,
-        _: &command::AgentEnvironment,
+        paths: &HostPaths,
+        resolver: &command::AgentEnvironment,
     ) -> Result<Option<DetectedAgent>, AppError> {
-        detect::detect(&self.instance)
+        let Some((executable, shell_discovered)) = resolver.find(
+            "claude",
+            paths.claude_bin.as_deref(),
+            scan::common_bin("claude"),
+        ) else {
+            return Ok(None);
+        };
+        let root = std::env::var_os("CLAUDE_CONFIG_DIR")
+            .map(PathBuf::from)
+            .filter(|path| path.is_absolute())
+            .unwrap_or_else(|| paths.workbuddy_home.join(".claude"));
+        let env = command::host_env("CLAUDE_CONFIG_DIR", &root);
+        let (env, text) =
+            resolver.probe(&executable, env, &["plugin", "--help"], shell_discovered)?;
+        let version = text
+            .split_whitespace()
+            .next()
+            .unwrap_or_default()
+            .to_string();
+        Ok(Some(DetectedAgent {
+            command: executable.clone(),
+            command_args: Vec::new(),
+            executable,
+            version,
+            config_root: root,
+            profile: "code",
+            env,
+        }))
     }
 
     fn config_path(&self, ctx: &AgentContext) -> PathBuf {
@@ -113,12 +133,12 @@ impl AgentAdapter for WorkBuddy {
 fn storage_key(config_root: &Path) -> String {
     let mut hash = ContentHash::of(normalize_path(&path_text(config_root)).as_bytes()).to_string();
     hash.truncate(12);
-    format!("workbuddy-{hash}")
+    format!("claude-{hash}")
 }
 
 fn shared_instance_root(ctx: &AgentContext) -> PathBuf {
     ctx.shared_root()
-        .join("workbuddy")
+        .join("claude")
         .join(storage_key(&ctx.detected.config_root))
 }
 
@@ -131,9 +151,7 @@ fn plugin_dir(ctx: &AgentContext) -> PathBuf {
 }
 
 fn plugin_manifest_path(ctx: &AgentContext) -> PathBuf {
-    plugin_dir(ctx)
-        .join(".codebuddy-plugin")
-        .join("plugin.json")
+    plugin_dir(ctx).join(".claude-plugin").join("plugin.json")
 }
 
 fn known_marketplaces_path(detected: &DetectedAgent) -> PathBuf {
@@ -199,9 +217,9 @@ fn marketplace_entry(ctx: &AgentContext) -> Result<Option<Value>, AppError> {
 
 fn marketplace_path(entry: &Value) -> Option<&str> {
     entry
-        .get("installLocation")
+        .pointer("/source/path")
         .and_then(Value::as_str)
-        .or_else(|| entry.pointer("/source/path").and_then(Value::as_str))
+        .or_else(|| entry.get("installLocation").and_then(Value::as_str))
 }
 
 fn same_path(left: &str, right: &Path) -> bool {
@@ -264,7 +282,7 @@ fn plugin_files(ctx: &AgentContext) -> Result<(String, Vec<FilePlan>), AppError>
     let files = vec![
         json_file(
             marketplace_root(ctx)
-                .join(".codebuddy-plugin")
+                .join(".claude-plugin")
                 .join("marketplace.json"),
             marketplace,
             "marketplace",
@@ -319,7 +337,7 @@ fn plugin_version(
     server: &Value,
 ) -> String {
     let mut identity = Vec::new();
-    identity.extend_from_slice(b"ossia-workbuddy\0");
+    identity.extend_from_slice(b"ossia-claude\0");
     identity.extend_from_slice(&TEMPLATE_VERSION.to_be_bytes());
     for bytes in [skill, piano, single_staff, guitar_tab, jianpu, icon] {
         identity.extend_from_slice(&(bytes.len() as u64).to_be_bytes());
@@ -341,5 +359,19 @@ fn delete_entries(entries: &[ManagedEntry]) -> Result<(), AppError> {
 }
 
 fn cleanup_shared_dir(ctx: &AgentContext) {
-    let _ = fs::remove_dir_all(shared_instance_root(ctx));
+    let root = shared_instance_root(ctx);
+    for path in [
+        root.join("marketplace/plugins/ossia/skills/ossia/references"),
+        root.join("marketplace/plugins/ossia/skills/ossia"),
+        root.join("marketplace/plugins/ossia/skills"),
+        root.join("marketplace/plugins/ossia/.claude-plugin"),
+        root.join("marketplace/plugins/ossia/assets"),
+        root.join("marketplace/plugins/ossia"),
+        root.join("marketplace/plugins"),
+        root.join("marketplace/.claude-plugin"),
+        root.join("marketplace"),
+        root,
+    ] {
+        let _ = fs::remove_dir(path);
+    }
 }

@@ -65,5 +65,5 @@ fn installation_candidates(root: PathBuf) -> Vec<PathBuf> {
 }
 
 #[cfg(test)]
-#[path = "../../tests/dsh/detect.rs"]
+#[path = "../../../tests/hosts/dsh/detect.rs"]
 mod tests;

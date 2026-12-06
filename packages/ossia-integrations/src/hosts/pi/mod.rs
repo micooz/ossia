@@ -5,7 +5,7 @@ use std::{fs, path::PathBuf};
 pub(crate) struct Pi;
 
 #[cfg(test)]
-#[path = "../../tests/pi/mod.rs"]
+#[path = "../../../tests/hosts/pi/mod.rs"]
 mod tests;
 
 fn config(ctx: &AgentContext) -> PathBuf {

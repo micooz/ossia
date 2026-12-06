@@ -12,7 +12,7 @@ mod detect;
 mod lifecycle;
 mod status;
 #[cfg(test)]
-#[path = "../../tests/codex/mod.rs"]
+#[path = "../../../tests/hosts/codex/mod.rs"]
 mod tests;
 
 const MARKETPLACE: &str = "ossia-local";

@@ -61,5 +61,5 @@ fn msix_candidates(roots: impl IntoIterator<Item = PathBuf>) -> Vec<PathBuf> {
 mod msix;
 
 #[cfg(test)]
-#[path = "../../tests/codex/detect.rs"]
+#[path = "../../../tests/hosts/codex/detect.rs"]
 mod tests;

@@ -284,5 +284,5 @@ fn version_key(value: &str) -> Vec<u64> {
 }
 
 #[cfg(test)]
-#[path = "../../tests/workbuddy/detect.rs"]
+#[path = "../../../tests/hosts/workbuddy/detect.rs"]
 mod tests;

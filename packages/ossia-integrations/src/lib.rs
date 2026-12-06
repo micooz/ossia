@@ -1,18 +1,14 @@
 mod agent;
-mod antigravity;
-mod claude_code;
-mod claude_desktop;
-mod codex;
 mod command;
-mod dsh;
 mod files;
+mod hosts;
 pub mod launcher;
-mod pi;
 mod record;
 mod registry;
 mod resources;
 mod scan;
-mod workbuddy;
+
+use hosts::{antigravity, claude_code, claude_desktop, codex, dsh, pi, workbuddy};
 
 pub use record::{ManagedEntry, ManagedRecord, TEMPLATE_VERSION};
 use resources::{Resource, ResourceSource};
