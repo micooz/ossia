@@ -87,7 +87,7 @@ test('downloaded dependencies require confirmation and can be removed individual
     await expect(page.getByRole('button', { name: `删除 ${label}`, exact: true })).toHaveCount(0);
   }
   await page.getByRole('button', { name: '音频转谱', exact: true }).click();
-  const muscriptor = page.getByRole('switch', { name: '启用 MuScriptor 本地服务' });
+  const muscriptor = page.getByRole('switch', { name: '启用 MuScriptor 模型' });
   await expect(page.getByRole('switch', { name: 'Small FP32' })).toHaveCount(0);
   await muscriptor.click();
   await expect(page.getByRole('button', { name: '删除 Small FP32', exact: true })).toBeVisible();

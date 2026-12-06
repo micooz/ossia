@@ -6,7 +6,7 @@ test('model download errors appear once in a toast and can recur after retry', a
   await mockManagement(page);
   await page.goto('/main.html');
   await page.getByRole('button', { name: '音频转谱', exact: true }).click();
-  await page.getByRole('switch', { name: '启用 MuScriptor 本地服务' }).click();
+  await page.getByRole('switch', { name: '启用 MuScriptor 模型' }).click();
   await page.evaluate(() => {
     type Bridge = { invoke: (command: string, args?: unknown) => Promise<unknown> };
     const bridge = (window as unknown as { __TAURI_INTERNALS__: Bridge }).__TAURI_INTERNALS__;

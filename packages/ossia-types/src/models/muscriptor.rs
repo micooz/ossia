@@ -52,6 +52,7 @@ pub struct MuscriptorInstallStatus {
 #[serde(rename_all = "camelCase")]
 pub struct MuscriptorModelStatus {
     pub model: MuscriptorVariant,
+    pub recommended: bool,
     pub enabled: bool,
     pub installed: bool,
     pub downloading: bool,

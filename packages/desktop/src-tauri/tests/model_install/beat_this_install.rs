@@ -1,4 +1,10 @@
 use super::*;
+
+#[test]
+fn status_marks_beat_this_as_recommended() {
+    let home = tempfile::tempdir().unwrap();
+    assert!(Manager::default().status(home.path()).unwrap().recommended);
+}
 use std::io::{Read, Write};
 
 fn test_server() -> (String, std::thread::JoinHandle<()>) {

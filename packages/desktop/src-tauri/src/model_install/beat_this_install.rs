@@ -31,6 +31,7 @@ impl Manager {
         let preferences = ossia_backend::preferences::load(home)?;
         let state = self.state.lock().unwrap_or_else(|e| e.into_inner());
         Ok(ossia_types::BeatThisStatus {
+            recommended: true,
             supported: ossia_backend::audio_models::supported(),
             enabled: preferences.beat_this_enabled,
             installed: ossia_backend::beat_this::installed(home),

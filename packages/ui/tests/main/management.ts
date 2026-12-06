@@ -417,6 +417,7 @@ export async function mockManagement(
       error: null as string | null,
     };
     const beatThis = {
+      recommended: true,
       supported: true,
       enabled: false,
       installed: false,
@@ -435,6 +436,7 @@ export async function mockManagement(
       error: null as string | null,
       models: ['small-fp32', 'medium-int4', 'medium-fp16'].map((model) => ({
         model,
+        recommended: model === 'medium-fp16',
         enabled: model === 'medium-int4',
         installed: false,
         downloading: false,

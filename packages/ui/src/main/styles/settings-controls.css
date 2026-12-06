@@ -103,6 +103,38 @@
   font-weight: 550;
 }
 
+.setting-label-with-badge {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.setting-badge {
+  padding: 1px 6px;
+  border: 1px solid #f1d685;
+  border-radius: 4px;
+  background: #fff1bd;
+  color: #795500;
+  font-size: 11px;
+  font-weight: 550;
+  line-height: 1.4;
+}
+
+:root[data-theme='dark'] .setting-badge {
+  border-color: #a9893f;
+  background: #665224;
+  color: #ffe39a;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .setting-badge {
+    border-color: #a9893f;
+    background: #665224;
+    color: #ffe39a;
+  }
+}
+
 .setting-copy {
   display: grid;
   gap: 3px;

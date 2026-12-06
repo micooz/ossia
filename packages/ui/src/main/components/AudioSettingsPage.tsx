@@ -246,8 +246,13 @@ export function AudioSettingsPage({
                 return (
                   <div className="settings-row" key={model.id}>
                     <div className="setting-copy">
-                      <span className="setting-label" id={id}>
-                        {model.label}
+                      <span className="setting-label setting-label-with-badge">
+                        <span id={id}>{model.label}</span>
+                        {state.recommended && (
+                          <span className="setting-badge" id={`${id}-recommended`}>
+                            {t('modelRecommended')}
+                          </span>
+                        )}
                       </span>
                       <span className="setting-note" id={`${id}-description`}>
                         {t('audioSource', { source: model.source })}{' '}
@@ -308,7 +313,7 @@ export function AudioSettingsPage({
                         type="button"
                         role="switch"
                         aria-labelledby={id}
-                        aria-describedby={`${id}-description ${id}-license`}
+                        aria-describedby={`${state.recommended ? `${id}-recommended ` : ''}${id}-description ${id}-license`}
                         aria-checked={state.enabled}
                         disabled={!native || busy || !status.supported || !status.enabled}
                         onClick={() => void setModel(model.id, !state.enabled)}
@@ -321,8 +326,8 @@ export function AudioSettingsPage({
               })}
           </div>
         </section>
-        <MobimmlPianoSettings native={native} notify={notify} />
         <BeatThisSettings native={native} notify={notify} />
+        <MobimmlPianoSettings native={native} notify={notify} />
       </div>
     </section>
   );

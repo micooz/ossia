@@ -531,17 +531,18 @@ test('Piano Transcription (ByteDance) is independently enabled and its download 
   await page.goto('/main.html');
   await page.getByRole('button', { name: '音频转谱', exact: true }).click();
   const piano = page.getByRole('switch', {
-    name: '启用 Piano Transcription (ByteDance) 本地服务',
+    name: '启用 Piano Transcription (ByteDance) 模型',
   });
-  const muscriptor = page.getByRole('switch', { name: '启用 MuScriptor 本地服务' });
+  const muscriptor = page.getByRole('switch', { name: '启用 MuScriptor 模型' });
   const groups = page.locator('.settings-groups > .settings-group');
   await expect(groups.nth(0)).toContainText('MuScriptor');
-  await expect(groups.nth(1)).toContainText('Piano Transcription (ByteDance)');
-  await expect(
-    page.getByText(
-      'Piano Transcription (ByteDance) 是开源钢琴独奏转写模型，模型权重采用 CC BY 4.0 许可。',
-    ),
-  ).toBeVisible();
+  await expect(groups.nth(1)).toContainText('Beat This!');
+  await expect(groups.nth(2)).toContainText('Piano Transcription (ByteDance)');
+  await expect(groups.nth(1).getByText('推荐', { exact: true })).toBeVisible();
+  await expect(groups.nth(1)).toContainText(
+    '拍点检测模型，用于提升 MIDI 转可读乐谱的质量，模型权重采用 MIT 许可。',
+  );
+  await expect(page.getByText('钢琴独奏音频转写模型，模型权重采用 CC BY 4.0 许可。')).toBeVisible();
   await expect(page.getByRole('link', { name: '在 GitHub 上查看钢琴转写项目' })).toHaveAttribute(
     'href',
     'https://github.com/bytedance/piano_transcription',
@@ -580,7 +581,7 @@ test('piano model displays installed status and download errors like MuScriptor'
   });
   await page.getByRole('button', { name: '音频转谱', exact: true }).click();
   const piano = page.locator('.settings-group').filter({
-    has: page.getByRole('switch', { name: '启用 Piano Transcription (ByteDance) 本地服务' }),
+    has: page.getByRole('switch', { name: '启用 Piano Transcription (ByteDance) 模型' }),
   });
   await expect(piano.getByText('模型大小：147 MiB · 已下载', { exact: false })).toBeVisible();
   await expect(piano.getByText('已下载', { exact: true })).toHaveCount(0);
@@ -596,12 +597,23 @@ test('audio models can be enabled independently and download automatically', asy
   await mockManagement(page);
   await page.goto('/main.html');
   await page.getByRole('button', { name: '音频转谱', exact: true }).click();
-  const enabled = page.getByRole('switch', { name: '启用 MuScriptor 本地服务' });
+  const enabled = page.getByRole('switch', { name: '启用 MuScriptor 模型' });
   const small = page.getByRole('switch', { name: 'Small FP32' });
   const medium = page.getByRole('switch', { name: 'Medium INT4' });
   await expect(small).toHaveCount(0);
   await enabled.click();
   await expect(page.getByText('许可：CC BY-NC 4.0', { exact: true })).toHaveCount(3);
+  const recommendedModel = page.getByRole('switch', { name: 'Medium FP16', exact: true });
+  await expect(recommendedModel).toHaveAccessibleDescription(/推荐/);
+  await expect(page.getByText('推荐', { exact: true })).toHaveCount(2);
+  for (const label of [page.locator('#muscriptor-medium-fp16'), page.locator('#beat-this-label')]) {
+    const bounds = await label.evaluate((element) => {
+      const text = element.getBoundingClientRect();
+      const badge = element.nextElementSibling!.getBoundingClientRect();
+      return Math.abs(text.top + text.height / 2 - (badge.top + badge.height / 2));
+    });
+    expect(bounds).toBeLessThan(1);
+  }
   await expect(medium).toBeChecked();
   await expect(small).not.toBeChecked();
   await small.click();
@@ -629,6 +641,45 @@ test('audio models can be enabled independently and download automatically', asy
     .toBe(true);
 });
 
+test('model recommendations follow backend status', async ({ page }) => {
+  await mockManagement(page);
+  await page.goto('/main.html');
+  await page.evaluate(() => {
+    const bridge = (
+      window as unknown as {
+        __TAURI_INTERNALS__: { invoke: (command: string, args?: unknown) => Promise<unknown> };
+      }
+    ).__TAURI_INTERNALS__;
+    const original = bridge.invoke;
+    bridge.invoke = async (command, args) => {
+      const result = await original(command, args);
+      if (command === 'management_beat_this_status') {
+        return { ...(result as object), recommended: false };
+      }
+      if (command === 'management_muscriptor_status') {
+        const status = result as { models: { model: string; recommended: boolean }[] };
+        return {
+          ...status,
+          models: status.models.map((model) => ({
+            ...model,
+            recommended: model.model === 'small-fp32',
+          })),
+        };
+      }
+      return result;
+    };
+  });
+  await page.getByRole('button', { name: '音频转谱', exact: true }).click();
+  await page.getByRole('switch', { name: '启用 MuScriptor 模型' }).click();
+  await expect(page.getByRole('switch', { name: 'Small FP32' })).toHaveAccessibleDescription(
+    /推荐/,
+  );
+  await expect(page.getByRole('switch', { name: 'Medium FP16' })).not.toHaveAccessibleDescription(
+    /推荐/,
+  );
+  await expect(page.getByText('推荐', { exact: true })).toHaveCount(1);
+});
+
 test('audio model description follows platform support and service state', async ({ page }) => {
   await mockManagement(page);
   await page.goto('/main.html');
@@ -636,7 +687,7 @@ test('audio model description follows platform support and service state', async
   const community = page.getByText(
     '以下模型由社区提供，请在下载和使用前查看所选模型的许可及使用条件。',
   );
-  const enabled = page.getByRole('switch', { name: '启用 MuScriptor 本地服务' });
+  const enabled = page.getByRole('switch', { name: '启用 MuScriptor 模型' });
   await expect(community).toHaveCount(0);
   await enabled.click();
   await expect(community).toBeVisible();
@@ -680,7 +731,7 @@ test('audio settings keep their state while refreshing after navigation', async 
       ),
     )
     .toBe(true);
-  const enabled = page.getByRole('switch', { name: '启用 MuScriptor 本地服务' });
+  const enabled = page.getByRole('switch', { name: '启用 MuScriptor 模型' });
   await expect(enabled).toHaveCount(0);
   await page.evaluate(() =>
     (window as Window & { releaseMuscriptorStatus?: () => boolean }).releaseMuscriptorStatus?.(),
@@ -712,7 +763,7 @@ test('an older model status response does not undo a model switch', async ({ pag
   await mockManagement(page);
   await page.goto('/main.html');
   await page.getByRole('button', { name: '音频转谱', exact: true }).click();
-  await page.getByRole('switch', { name: '启用 MuScriptor 本地服务' }).click();
+  await page.getByRole('switch', { name: '启用 MuScriptor 模型' }).click();
   const model = page.getByRole('switch', { name: 'Small FP32' });
   await page.evaluate(() =>
     (window as Window & { holdMuscriptorStatus?: () => void }).holdMuscriptorStatus?.(),
@@ -738,8 +789,8 @@ test('Beat This model can be enabled and its download cancelled independently', 
   await mockManagement(page);
   await page.goto('/main.html');
   await page.getByRole('button', { name: '音频转谱', exact: true }).click();
-  const beat = page.getByRole('switch', { name: '启用 Beat This! 本地拍点检测' });
-  const piano = page.getByRole('switch', { name: '启用 Piano Transcription (ByteDance) 本地服务' });
+  const beat = page.getByRole('switch', { name: '启用 Beat This! 拍点检测模型' });
+  const piano = page.getByRole('switch', { name: '启用 Piano Transcription (ByteDance) 模型' });
   await expect(beat).not.toBeChecked();
   await beat.click();
   await expect(beat).toBeChecked();

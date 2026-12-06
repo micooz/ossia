@@ -1,6 +1,19 @@
 use super::*;
 
 #[test]
+fn status_marks_medium_fp16_as_recommended() {
+    let home = tempfile::tempdir().unwrap();
+    let status = Manager::default().status(home.path()).unwrap();
+    let recommended: Vec<_> = status
+        .models
+        .iter()
+        .filter(|model| model.recommended)
+        .map(|model| model.model)
+        .collect();
+    assert_eq!(recommended, vec![MuscriptorVariant::MediumFp16]);
+}
+
+#[test]
 fn cancel_downloading_stops_active_and_waiting_models_only() {
     let manager = Manager::default();
     let (cancel, receiver) = tokio::sync::watch::channel(false);

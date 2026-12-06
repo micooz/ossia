@@ -4,6 +4,7 @@ use crate::*;
 #[derive(Debug, Clone, Serialize, Deserialize, schemars::JsonSchema, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
 pub struct BeatThisStatus {
+    pub recommended: bool,
     pub supported: bool,
     pub enabled: bool,
     pub installed: bool,

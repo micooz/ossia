@@ -56,6 +56,7 @@ impl Manager {
                 let state = task.lock().unwrap_or_else(|e| e.into_inner());
                 MuscriptorModelStatus {
                     model,
+                    recommended: model == MuscriptorVariant::MediumFp16,
                     enabled: selected.contains(&model),
                     installed: ossia_backend::muscriptor::installed(home, model),
                     downloading: state.downloading,

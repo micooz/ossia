@@ -394,13 +394,14 @@ export const enUS = {
   audioExperimentalNotice:
     'This feature is experimental. If you encounter any problems, please report them to the developer.',
   audioReportIssue: 'Report an issue on GitHub',
-  beatThisEnabled: 'Enable local Beat This! beat detection',
+  beatThisEnabled: 'Enable Beat This! beat detection model',
+  modelRecommended: 'Recommended',
   beatThisDescription:
-    'Beat This! detects beats and downbeats for automatic notation. Model weights use the MIT license.',
+    'A beat detection model that improves the quality of readable scores converted from MIDI. Model weights are licensed under MIT.',
   beatThisProjectWebsite: 'View Beat This! on GitHub',
-  mobimmlPianoEnabled: 'Enable local Piano Transcription (ByteDance) service',
+  mobimmlPianoEnabled: 'Enable Piano Transcription (ByteDance) model',
   mobimmlPianoDescription:
-    'Piano Transcription (ByteDance) is an open-source solo piano transcription model. Model weights are licensed under CC BY 4.0.',
+    'A solo piano audio transcription model. Model weights are licensed under CC BY 4.0.',
   mobimmlPianoProjectWebsite: 'View the piano transcription project on GitHub',
   audioModelDescription:
     'MuScriptor is an open-source multi-instrument audio transcription model licensed under CC BY-NC 4.0 for non-commercial use.',
@@ -411,7 +412,7 @@ export const enUS = {
   audioDownloadSize: 'Additional download: {size}',
   audioModelSize: 'Model size: {size}',
   audioProjectWebsite: 'View MuScriptor on GitHub',
-  audioEnabled: 'Enable local MuScriptor service',
+  audioEnabled: 'Enable MuScriptor model',
   audioModel: 'Select model',
   audioSource: 'Source: {source}',
   audioLicense: 'License: {license}',

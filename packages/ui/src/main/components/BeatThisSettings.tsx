@@ -104,8 +104,13 @@ export function BeatThisSettings({
       <div className="settings-list">
         <div className="settings-row">
           <div className="setting-copy">
-            <span className="setting-label" id="beat-this-label">
-              {t('beatThisEnabled')}
+            <span className="setting-label setting-label-with-badge">
+              <span id="beat-this-label">{t('beatThisEnabled')}</span>
+              {status?.recommended && (
+                <span className="setting-badge" id="beat-this-recommended">
+                  {t('modelRecommended')}
+                </span>
+              )}
             </span>
             <span className="setting-note" id="beat-this-description">
               {t('beatThisDescription')}
@@ -162,7 +167,7 @@ export function BeatThisSettings({
               type="button"
               role="switch"
               aria-labelledby="beat-this-label"
-              aria-describedby="beat-this-description"
+              aria-describedby={`${status?.recommended ? 'beat-this-recommended ' : ''}beat-this-description`}
               aria-checked={status?.enabled ?? false}
               disabled={!native || busy || !status?.supported}
               onClick={() =>
