@@ -1,4 +1,4 @@
-use crate::{solve_meter_path, MeterEvidence};
+use super::{solve_meter_path, MeterEvidence};
 #[test]
 fn stable_four_pulse_bars_follow_strong_pulses() {
     let times: Vec<_> = (0..21).map(|i| i as f64 * 0.5).collect();

@@ -82,7 +82,8 @@ pub fn corroborated_count_changes(
         .collect())
 }
 
-use crate::{subdivision_confidence, PerformanceNote, PulseCandidates, PulseTrack};
+use super::subdivision::subdivision_confidence;
+use crate::{PerformanceNote, PulseCandidates, PulseTrack};
 
 /// The pulse candidate selected for meter estimation.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -180,5 +181,5 @@ pub fn choose_pulses(
 }
 
 #[cfg(test)]
-#[path = "../tests/meter.rs"]
+#[path = "../../tests/meter/selection.rs"]
 mod tests;

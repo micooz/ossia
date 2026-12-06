@@ -1,7 +1,8 @@
-use crate::{
+use super::{
     boundary_strength, meter_weights, persistent_switches, pulse_features, repeated_groups,
-    section_weights, PerformanceNote,
+    section_weights,
 };
+use crate::PerformanceNote;
 
 #[test]
 fn constant_texture_has_no_periodic_meter_preference() {

@@ -202,5 +202,5 @@ pub fn solve_meter_path(input: &MeterEvidence<'_>) -> Result<(Vec<MeterBar>, f64
 }
 
 #[cfg(test)]
-#[path = "../tests/meter_path.rs"]
+#[path = "../../tests/meter/path.rs"]
 mod tests;

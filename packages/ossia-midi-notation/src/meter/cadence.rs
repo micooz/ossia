@@ -379,5 +379,5 @@ pub fn boundary_strength(beats: &[f64], notes: &[PerformanceNote]) -> Result<Vec
 }
 
 #[cfg(test)]
-#[path = "../tests/cadence.rs"]
+#[path = "../../tests/meter/cadence.rs"]
 mod tests;

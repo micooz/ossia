@@ -215,5 +215,5 @@ pub fn ternary_support(beats: &[f64], notes: &[PerformanceNote]) -> Result<Vec<f
 }
 
 #[cfg(test)]
-#[path = "../tests/meter_features.rs"]
+#[path = "../../tests/meter/features.rs"]
 mod tests;

@@ -1,6 +1,7 @@
 //! Construct a notation-time grid from inferred bar starts.
 
-use crate::{MeterBar, NotationGrid, PerformanceNote, TimeSignature};
+use super::path::MeterBar;
+use crate::{NotationGrid, PerformanceNote, TimeSignature};
 use ossia_types::AppError;
 
 const METERS: [(usize, u8, u8); 5] = [(2, 2, 4), (3, 3, 4), (4, 4, 4), (2, 6, 8), (3, 9, 8)];
@@ -157,5 +158,5 @@ pub fn build_meter_grid(
 }
 
 #[cfg(test)]
-#[path = "../tests/meter_grid.rs"]
+#[path = "../../tests/meter/grid.rs"]
 mod tests;

@@ -1,4 +1,5 @@
-use crate::{build_meter_grid, MeterBar, PerformanceNote, TimeSignature};
+use super::{build_meter_grid, MeterBar};
+use crate::{PerformanceNote, TimeSignature};
 
 #[test]
 fn maps_meter_changes_at_bar_boundaries() {

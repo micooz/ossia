@@ -1,12 +1,12 @@
 //! Integrate pulse candidates and symbolic evidence into a meter grid.
 
-use crate::{
+use super::{
     beat_likelihood, boundary_strength, build_meter_grid, choose_pulses,
     corroborated_count_changes, local_intervals, meter_probabilities, meter_weights,
     opening_pulses, persistent_switches, section_weights, solve_meter_path, stable_count_changes,
-    subdivision_confidence, ternary_support, MeterEvidence, MeterGrid, PerformanceNote,
-    PulseCandidates, PulseChoice,
+    subdivision_confidence, ternary_support, MeterEvidence, MeterGrid, PulseChoice,
 };
+use crate::{PerformanceNote, PulseCandidates};
 use ossia_types::AppError;
 
 fn nearest(beats: &[f64], time: f64) -> usize {
@@ -174,5 +174,5 @@ pub fn infer_meter_grid(
 }
 
 #[cfg(test)]
-#[path = "../tests/model_grid.rs"]
+#[path = "../../tests/meter/inference.rs"]
 mod tests;

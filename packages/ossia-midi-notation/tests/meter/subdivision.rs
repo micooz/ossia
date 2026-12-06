@@ -1,4 +1,5 @@
-use crate::{subdivision_confidence, PerformanceNote};
+use super::subdivision_confidence;
+use crate::PerformanceNote;
 fn notes(divisions: usize) -> Vec<PerformanceNote> {
     (0..12 * divisions)
         .map(|i| {

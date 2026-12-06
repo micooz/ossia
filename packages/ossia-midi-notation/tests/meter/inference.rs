@@ -1,4 +1,5 @@
-use crate::{infer_meter_grid, PerformanceNote, PulseCandidates, PulseTrack};
+use super::infer_meter_grid;
+use crate::{PerformanceNote, PulseCandidates, PulseTrack};
 #[test]
 fn stable_quarter_pulses_form_a_regular_four_four_grid() {
     let beats: Vec<_> = (0..33).map(|i| i as f64 * 0.5).collect();

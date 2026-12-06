@@ -99,5 +99,5 @@ pub fn subdivision_confidence(
 }
 
 #[cfg(test)]
-#[path = "../tests/subdivision.rs"]
+#[path = "../../tests/meter/subdivision.rs"]
 mod tests;

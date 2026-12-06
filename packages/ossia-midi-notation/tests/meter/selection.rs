@@ -1,4 +1,4 @@
-use crate::{corroborated_count_changes, stable_count_changes};
+use super::{corroborated_count_changes, stable_count_changes};
 
 #[test]
 fn requires_stable_counts_and_independent_change_evidence() {
@@ -20,7 +20,8 @@ fn requires_stable_counts_and_independent_change_evidence() {
 
 #[test]
 fn keeps_the_adaptive_candidate_without_compound_evidence() {
-    use crate::{choose_pulses, PerformanceNote, PulseCandidates, PulseChoice, PulseTrack};
+    use super::{choose_pulses, PulseChoice};
+    use crate::{PerformanceNote, PulseCandidates, PulseTrack};
     let beats: Vec<_> = (0..=16).map(|i| i as f64 * 0.5).collect();
     let notes: Vec<_> = beats
         .iter()

@@ -1,7 +1,7 @@
-use crate::{
+use super::{
     beat_likelihood, local_intervals, meter_probabilities, opening_pulses, ternary_support,
-    PerformanceNote, PulseTrack,
 };
+use crate::{PerformanceNote, PulseTrack};
 fn note(t: f64) -> PerformanceNote {
     PerformanceNote {
         pitch: 48,
