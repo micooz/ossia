@@ -1,6 +1,6 @@
 ---
 name: ossia
-description: Create, browse, edit, render, version, export, delete, and recover scores in a local Ossia library.
+description: Create, import, arrange, edit, render, and export scores with Ossia; browse and manage the local score library.
 ---
 
 # Ossia

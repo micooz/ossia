@@ -124,27 +124,28 @@ pub(super) fn plugin_files(ctx: &AgentContext) -> Result<Vec<FilePlan>, AppError
     });
     let interface = json!({
         "displayName": "Ossia",
-        "shortDescription": "Create, edit, engrave, and export scores in your local Ossia library.",
-        "longDescription": "Create, edit, engrave, and export scores in your local Ossia library. Browse scores, inspect and edit source, preview changes, and manage version history.",
+        "shortDescription": "Create music scores with AI",
+        "longDescription": "Create and arrange music through conversation. Import sheet music, MIDI, MusicXML, or audio, then refine and export your scores. Keep your work organized in your local Ossia library.",
         "developerName": "Ossia Contributors",
         "websiteURL": "https://github.com/micooz/ossia",
         "category": "Productivity",
         "capabilities": ["Read", "Write"],
         "composerIcon": "./assets/ossia.svg",
         "logo": "./assets/ossia.svg",
-        "defaultPrompt": ["Open my Ossia score library", "Edit the selected score measure"],
+        "defaultPrompt": ["Create a short piano piece", "Import a score and help me check it", "Arrange a score for piano four hands"],
     });
     let manifest = json!({
         "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
         "name": PLUGIN,
         "version": env!("CARGO_PKG_VERSION"),
-        "description": "Local score creation, editing, engraving, and export through the Ossia runtime.",
+        "description": "Create, arrange, and edit music scores with Ossia. Import sheet music or audio, refine notation, and export scores or audio.",
         "author": {"name": "Ossia"},
+        "homepage": "https://github.com/micooz/ossia",
         "license": "GPL-3.0-or-later",
         "keywords": ["score", "music", "lilypond", "mcp"],
         "skills": "./skills/",
         "mcpServers": "./mcp.json",
-        "extensions": {"com.openai": {"interface": interface}},
+        "interface": interface,
     });
     let portable_mcp = json!({
         "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
@@ -176,6 +177,16 @@ pub(super) fn plugin_files(ctx: &AgentContext) -> Result<Vec<FilePlan>, AppError
             path: root.join("skills/ossia/SKILL.md"),
             bytes: skill.into_bytes(),
             kind: "skill",
+        },
+        FilePlan {
+            path: root.join("skills/ossia/agents/openai.yaml"),
+            bytes: b"interface:\n  icon_small: \"./assets/ossia.svg\"\n  icon_large: \"./assets/ossia.svg\"\n".to_vec(),
+            kind: "skill-metadata",
+        },
+        FilePlan {
+            path: root.join("skills/ossia/assets/ossia.svg"),
+            bytes: icon.clone(),
+            kind: "skill-asset",
         },
         FilePlan {
             path: root.join("skills/ossia/references/piano.ly"),

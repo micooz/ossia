@@ -52,26 +52,34 @@ fn plugin_files_point_to_the_absolute_runtime_and_shared_root() {
         integrator.paths().codex_home.join("config.toml")
     );
     let files = plugin_files(&ctx).unwrap();
-    assert_eq!(files.len(), 9);
+    assert_eq!(files.len(), 11);
     let manifest = files
         .iter()
         .find(|file| file.kind == "plugin-manifest")
         .unwrap();
     assert!(manifest.path.ends_with(".codex-plugin/plugin.json"));
     let manifest: Value = serde_json::from_slice(&manifest.bytes).unwrap();
-    assert_eq!(
-        manifest["extensions"]["com.openai"]["interface"]["composerIcon"],
-        "./assets/ossia.svg"
-    );
-    assert_eq!(
-        manifest["extensions"]["com.openai"]["interface"]["logo"],
-        "./assets/ossia.svg"
-    );
+    assert_eq!(manifest["interface"]["composerIcon"], "./assets/ossia.svg");
+    assert_eq!(manifest["interface"]["logo"], "./assets/ossia.svg");
     let icon = files.iter().find(|file| file.kind == "asset").unwrap();
     assert_eq!(
         icon.path,
         plugin_dir(integrator.shared_root()).join("assets/ossia.svg")
     );
+    let skill_icon = files
+        .iter()
+        .find(|file| file.kind == "skill-asset")
+        .unwrap();
+    assert_eq!(skill_icon.bytes, icon.bytes);
+    assert!(skill_icon.path.ends_with("skills/ossia/assets/ossia.svg"));
+    let skill_metadata = files
+        .iter()
+        .find(|file| file.kind == "skill-metadata")
+        .unwrap();
+    assert!(skill_metadata
+        .path
+        .ends_with("skills/ossia/agents/openai.yaml"));
+    assert!(String::from_utf8_lossy(&skill_metadata.bytes).contains("./assets/ossia.svg"));
     assert!(!files
         .iter()
         .any(|file| file.path == plugin_dir(integrator.shared_root()).join("plugin.json")));
