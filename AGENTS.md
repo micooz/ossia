@@ -1,7 +1,7 @@
 # Project architecture
 
 Ossia is a local-first score editor. Rust owns the core; Vite + React owns the
-browser score page; Tauri owns the management window.
+browser library and score pages; Tauri owns the management window.
 `packages/desktop/src-tauri` is the shipping app entry: it dispatches CLI
 subcommands without creating a Tauri window, and starts the GUI when no
 subcommand is given.
@@ -22,8 +22,9 @@ subcommand is given.
   persistent job queue; currently it exposes Audiveris OMR.
 - `packages/ossia-integrations`: Agent host detection and integration lifecycle;
   it stays independent of the backend's HTTP/IPC implementation.
-- `packages/ui`: score SPA (`scores.html`) and separate management entry
-  (`main.html`); it owns display and interaction, not parsing or version state.
+- `packages/ui`: browser library (`index.html`) and score (`scores.html`) pages,
+  plus the management entry (`main.html`); it owns display and interaction,
+  not parsing or version state.
 - `packages/ossia-integrations/resources`: embedded Skill, score templates,
   icon and DSH resources. Host adapters construct their plugin configuration.
 - `packages/ossia-backend/resources/guide.md` and `resources/guide/`: embedded
@@ -37,11 +38,11 @@ used by the backend and desktop. `ossia-api` depends on `ossia-types` and
 `ossia-transcription`, independently of the backend. One backend instance owns
 each data directory.
 
-The score page talks to the backend over HTTP, which listens on loopback by
+The browser pages talk to the backend over HTTP, which listens on loopback by
 default and can be configured for LAN access. CLI operations and MCP call the
 same backend operations over IPC and start the resident backend on demand.
-Closing a page or MCP connection does not stop compilation. The browser score
-page has no Tauri privileges; only the `management` window does.
+Closing a page or MCP connection does not stop compilation. Browser pages have
+no Tauri privileges; only the `management` window does.
 PDF and image transcription can send source files to a configured remote OMR
 service; the desktop updater also accesses the network.
 
