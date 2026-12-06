@@ -4,6 +4,7 @@ use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, HashSet};
 
 mod locator;
+mod music21;
 mod rhythm;
 mod syntax;
 pub use locator::resolve_locator;
@@ -37,6 +38,9 @@ pub struct VoiceRegion {
     pub name: String,
     pub span: SourceSpan,
     pub music_span: SourceSpan,
+    /// Source expressions for voices whose music is split across the score.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub music_fragments: Vec<SourceSpan>,
     pub measures: Vec<Measure>,
     #[serde(default)]
     pub measure_groups: Vec<Vec<Measure>>,
@@ -45,6 +49,13 @@ pub struct VoiceRegion {
 }
 
 impl VoiceRegion {
+    pub(crate) fn music_spans(&self) -> &[SourceSpan] {
+        if self.music_fragments.is_empty() {
+            std::slice::from_ref(&self.music_span)
+        } else {
+            &self.music_fragments
+        }
+    }
     pub(crate) fn indexed_measures(&self) -> impl Iterator<Item = &Measure> {
         let groups_empty = self.measure_groups.is_empty();
         self.measure_groups
@@ -453,7 +464,21 @@ pub fn build_index(source: &str) -> ScoreIndex {
                     } else {
                         task.staff
                     };
-                    if matches!(what, "Staff" | "TabStaff")
+                    let segmented = if matches!(what, "Staff" | "TabStaff") {
+                        staff.and_then(|staff_index| {
+                            music21::voices(source, &syntax, open, end, staff_index)
+                        })
+                    } else {
+                        None
+                    };
+                    if let Some(segmented) = segmented {
+                        if let Some(staff) = staff {
+                            staves[staff]
+                                .voices
+                                .extend(segmented.iter().map(|v| v.name.clone()));
+                        }
+                        voices.extend(segmented);
+                    } else if matches!(what, "Staff" | "TabStaff")
                         && t[open].raw == "{"
                         && !t[open + 1..end - 1].iter().any(|v| {
                             v.command().is_some_and(|c| {
@@ -591,6 +616,7 @@ pub fn build_index(source: &str) -> ScoreIndex {
     let rendered_measures = if capability == LocationCapability::Measure
         && reason.is_none()
         && parallel_staves.is_empty()
+        && voices.iter().all(|voice| voice.music_fragments.is_empty())
     {
         rendered_measure_sequence(&voices, &staves)
     } else {

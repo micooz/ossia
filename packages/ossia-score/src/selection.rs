@@ -351,7 +351,9 @@ fn object_region(
     let voice = source_span
         .and_then(|span| {
             index.voices.iter().find(|v| {
-                span.byte_start >= v.music_span.byte_start && span.byte_end <= v.music_span.byte_end
+                v.music_spans().iter().any(|music| {
+                    span.byte_start >= music.byte_start && span.byte_end <= music.byte_end
+                })
             })
         })
         .map(|v| v.name.clone());

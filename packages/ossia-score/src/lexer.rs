@@ -320,7 +320,10 @@ pub fn tokenize(source: &str) -> Vec<Token> {
                 stack.push(mode);
                 mode = if raw == "<<" {
                     Mode::Music
-                } else if text_command(last_cmd) || mode == Mode::Text {
+                } else if (text_command(last_cmd)
+                    && !(last_cmd == "context" && mode == Mode::Music))
+                    || mode == Mode::Text
+                {
                     Mode::Text
                 } else {
                     Mode::Music

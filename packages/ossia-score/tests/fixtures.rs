@@ -380,3 +380,18 @@ fn document_note_language_cannot_silently_change_pitch_interpretation() {
     assert!(pitch.unsupported.is_some());
     assert!(pitch.events.is_empty());
 }
+
+#[test]
+fn indexes_pickup_when_printed_measure_numbers_begin_at_the_first_full_bar() {
+    let source = "\\version \"2.26.0\"\nMusic = { \\time 4/4 \\partial 4 c'4 \\bar \"|\" d'1 \\bar \"|\" % 1\n e'1 \\bar \"|\" % 2\n }\n\\score { \\new Staff \\Music }";
+    let index = build_index(source);
+    assert_eq!(index.measure_count(), Ok(3));
+    assert_eq!(
+        index.voices[0]
+            .measures
+            .iter()
+            .map(|m| (m.measure_start, m.measure_end))
+            .collect::<Vec<_>>(),
+        [(1, 1), (2, 2), (3, 3)]
+    );
+}

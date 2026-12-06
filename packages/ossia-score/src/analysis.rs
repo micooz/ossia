@@ -1,4 +1,4 @@
-use crate::{build_index, resolve_pitches, tokenize, MidiDivision, MidiFile, TokenKind};
+use crate::{build_index, tokenize, MidiDivision, MidiFile, TokenKind};
 use ossia_types::*;
 use std::collections::BTreeSet;
 
@@ -14,41 +14,43 @@ pub fn analyze_source(source: &str) -> SourceAnalysis {
         }
     };
     let names: BTreeSet<_> = index.staves.iter().flat_map(|s| s.voices.iter()).collect();
+    let tokens = tokenize(source);
+    let map = crate::SourceMap::new(source);
     let voices = (!names.is_empty()).then_some(names.len());
     let mut events = Vec::new();
     for name in names {
         if let Some(voice) = index.voice(name) {
-            match resolve_pitches(source, voice.music_span) {
-                Ok(result) => {
-                    if let Some(reason) = result.unsupported {
-                        reasons.push(format!("{name}: {reason}"));
+            for span in voice.music_spans() {
+                match crate::pitch::resolve_pitches_with_tokens(source, *span, &tokens, &map) {
+                    Ok(result) => {
+                        if let Some(reason) = result.unsupported {
+                            reasons.push(format!("{name}: {reason}"));
+                        }
+                        for event in result.events.into_iter().filter(|e| !e.pitches.is_empty()) {
+                            events.push(WrittenEvent {
+                                voice: event.voice.map_or_else(
+                                    || name.clone(),
+                                    |branch| format!("{name}[{branch}]"),
+                                ),
+                                span: event.span,
+                                pitches: event.pitches,
+                                pitch_tokens: event
+                                    .members
+                                    .iter()
+                                    .map(|member| member.raw.clone())
+                                    .collect(),
+                                measure: index
+                                    .measure_at(event.span.byte_start)
+                                    .map(|measure| measure.measure_start),
+                            });
+                        }
                     }
-                    for event in result.events.into_iter().filter(|e| !e.pitches.is_empty()) {
-                        events.push(WrittenEvent {
-                            voice: event
-                                .voice
-                                .map_or_else(|| name.clone(), |branch| format!("{name}[{branch}]")),
-                            span: event.span,
-                            pitches: event.pitches,
-                            pitch_tokens: event
-                                .members
-                                .iter()
-                                .map(|member| member.raw.clone())
-                                .collect(),
-                            measure: index
-                                .measure_at(event.span.byte_start)
-                                .map(|measure| measure.measure_start),
-                        });
-                    }
+                    Err(error) => reasons.push(format!("{name}: {error}")),
                 }
-                Err(error) => reasons.push(format!("{name}: {error}")),
             }
         }
     }
-    let count = tokenize(source)
-        .iter()
-        .filter(|t| t.kind == TokenKind::Note)
-        .count();
+    let count = tokens.iter().filter(|t| t.kind == TokenKind::Note).count();
     SourceAnalysis {
         status: if reasons.is_empty() {
             AnalysisStatus::Complete

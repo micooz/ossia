@@ -69,9 +69,13 @@ pub fn music_identity_with_index(index: &ScoreIndex, source: &str) -> MusicIdent
             if region.capability != crate::LocationCapability::Measure {
                 reliable = false;
             }
-            let text = &source[region.music_span.byte_start..region.music_span.byte_end];
+            let raw = region
+                .music_spans()
+                .iter()
+                .flat_map(|span| musical_tokens(&tokenize(&source[span.byte_start..span.byte_end])))
+                .collect();
             voices.push(IdentityVoice {
-                raw: musical_tokens(&tokenize(text)),
+                raw,
                 measures: region
                     .indexed_measures()
                     .map(|measure| (measure.measure_start, measure.measure_end))

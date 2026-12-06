@@ -38,7 +38,7 @@ pub(crate) fn measures(index: &ScoreIndex, layout: &ScoreLayout) -> Option<Engra
         .iter()
         .flat_map(|staff| &staff.voices)
         .filter_map(|voice| index.voice(voice))
-        .map(|voice| voice.music_span)
+        .flat_map(|voice| voice.music_spans().iter().copied())
         .collect::<Vec<_>>();
     for (page_index, page) in layout.pages.iter().enumerate() {
         if page.page as usize != page_index + 1 || page.systems.is_empty() {

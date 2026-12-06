@@ -1,6 +1,6 @@
 use crate::{
     index::{unsupported_token, Syntax},
-    tokenize, Mode, SourceMap, TokenKind,
+    tokenize, Mode, SourceMap, Token, TokenKind,
 };
 use ossia_types::{AppError, SourceSpan};
 use serde::{Deserialize, Serialize};
@@ -147,9 +147,18 @@ fn unsupported(reason: impl Into<String>) -> PitchResult {
 /// literal source tokens. Opaque music returns no prediction. Note-on timing,
 /// ties, articulations and duration are outside this interface.
 pub fn resolve_pitches(source: &str, span: SourceSpan) -> Result<PitchResult, AppError> {
+    let tokens = tokenize(source);
     let map = SourceMap::new(source);
+    resolve_pitches_with_tokens(source, span, &tokens, &map)
+}
+
+pub(crate) fn resolve_pitches_with_tokens(
+    source: &str,
+    span: SourceSpan,
+    document_tokens: &[Token],
+    map: &SourceMap<'_>,
+) -> Result<PitchResult, AppError> {
     let text = map.slice(span)?;
-    let document_tokens = tokenize(source);
     let mut german = false;
     for (i, token) in document_tokens.iter().enumerate() {
         if token.command() == Some("language") {

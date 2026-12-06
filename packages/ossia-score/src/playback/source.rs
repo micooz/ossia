@@ -1,11 +1,14 @@
 use super::{SourcePlaybackEvent, SourcePlaybackMember};
-use crate::{resolve_pitches, PitchEventKind, ScoreIndex, SourceMap};
+use crate::{PitchEventKind, ScoreIndex, SourceMap};
 use ossia_types::SourceSpan;
 use std::collections::{HashMap, HashSet};
 use std::ops::Range;
 
-pub(super) fn source_members(source: &str, event: &crate::PitchEvent) -> Vec<SourcePlaybackMember> {
-    let map = SourceMap::new(source);
+pub(super) fn source_members(
+    source: &str,
+    event: &crate::PitchEvent,
+    map: &SourceMap<'_>,
+) -> Vec<SourcePlaybackMember> {
     let mut cursor = event.span.byte_start;
     event
         .members
@@ -28,6 +31,9 @@ pub(super) fn source_events(index: &ScoreIndex) -> Vec<SourcePlaybackEvent> {
     let muted_ranges = muted_ranges(index.source());
     let transpositions = score_transpositions(index);
     let pitch_source = mask_metadata_references(index.source());
+    let pitch_tokens = crate::tokenize(&pitch_source);
+    let pitch_map = SourceMap::new(&pitch_source);
+    let source_map = SourceMap::new(index.source());
     let mut events = Vec::new();
     let mut seen = HashSet::new();
     for staff in &index.staves {
@@ -35,57 +41,64 @@ pub(super) fn source_events(index: &ScoreIndex) -> Vec<SourcePlaybackEvent> {
             let Some(voice) = index.voice(name) else {
                 continue;
             };
-            let Ok(resolved) = resolve_pitches(&pitch_source, voice.music_span) else {
-                continue;
-            };
-            for event in resolved.events {
-                let Some(offset) = transpositions.get(name).copied().unwrap_or(Some(0)) else {
+            for span in voice.music_spans() {
+                let Ok(resolved) = crate::pitch::resolve_pitches_with_tokens(
+                    &pitch_source,
+                    *span,
+                    &pitch_tokens,
+                    &pitch_map,
+                ) else {
                     continue;
                 };
-                let members = source_members(index.source(), &event)
-                    .into_iter()
-                    .filter_map(|mut member| {
-                        member.pitch = u8::try_from(i32::from(member.pitch) + offset).ok()?;
-                        Some(member)
-                    })
-                    .collect();
-                let pitches: Vec<_> = event
-                    .pitches
-                    .into_iter()
-                    .filter_map(|pitch| u8::try_from(pitch + offset).ok())
-                    .collect();
-                if matches!(event.kind, PitchEventKind::Note | PitchEventKind::Chord)
-                    && pitches.is_empty()
-                {
-                    continue;
+                for event in resolved.events {
+                    let Some(offset) = transpositions.get(name).copied().unwrap_or(Some(0)) else {
+                        continue;
+                    };
+                    let members = source_members(index.source(), &event, &source_map)
+                        .into_iter()
+                        .filter_map(|mut member| {
+                            member.pitch = u8::try_from(i32::from(member.pitch) + offset).ok()?;
+                            Some(member)
+                        })
+                        .collect();
+                    let pitches: Vec<_> = event
+                        .pitches
+                        .into_iter()
+                        .filter_map(|pitch| u8::try_from(pitch + offset).ok())
+                        .collect();
+                    if matches!(event.kind, PitchEventKind::Note | PitchEventKind::Chord)
+                        && pitches.is_empty()
+                    {
+                        continue;
+                    }
+                    let measure = index.measure_at(event.span.byte_start);
+                    let muted = muted_ranges
+                        .iter()
+                        .any(|range| range.contains(&event.span.byte_start));
+                    let voice = event
+                        .voice
+                        .map_or_else(|| name.clone(), |branch| format!("{name}[{branch}]"));
+                    if !seen.insert((
+                        event.span.byte_start,
+                        event.span.byte_end,
+                        staff.staff_index,
+                        voice.clone(),
+                        pitches.clone(),
+                    )) {
+                        continue;
+                    }
+                    events.push(SourcePlaybackEvent {
+                        span: event.span,
+                        staff_index: staff.staff_index,
+                        voice,
+                        kind: event.kind,
+                        pitches,
+                        members,
+                        measure_start: measure.map(|measure| measure.measure_start),
+                        measure_end: measure.map(|measure| measure.measure_end),
+                        muted,
+                    });
                 }
-                let measure = index.measure_at(event.span.byte_start);
-                let muted = muted_ranges
-                    .iter()
-                    .any(|range| range.contains(&event.span.byte_start));
-                let voice = event
-                    .voice
-                    .map_or_else(|| name.clone(), |branch| format!("{name}[{branch}]"));
-                if !seen.insert((
-                    event.span.byte_start,
-                    event.span.byte_end,
-                    staff.staff_index,
-                    voice.clone(),
-                    pitches.clone(),
-                )) {
-                    continue;
-                }
-                events.push(SourcePlaybackEvent {
-                    span: event.span,
-                    staff_index: staff.staff_index,
-                    voice,
-                    kind: event.kind,
-                    pitches,
-                    members,
-                    measure_start: measure.map(|measure| measure.measure_start),
-                    measure_end: measure.map(|measure| measure.measure_end),
-                    muted,
-                });
             }
         }
     }

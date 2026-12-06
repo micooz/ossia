@@ -245,6 +245,7 @@ pub(crate) fn region(
         name,
         span,
         music_span,
+        music_fragments: Vec::new(),
         measures,
         measure_groups,
         capability: if reason.is_some() {
@@ -318,6 +319,10 @@ fn parse_measure_body(
     let mut has_music = false;
     let mut trailing_music = false;
     let mut marked = HashSet::new();
+    let has_pickup = events
+        .iter()
+        .any(|token| token.command() == Some("partial"));
+    let mut marker_offset = None;
     for (index, t) in events.iter().enumerate() {
         if t.byte_start < 2 || t.byte_end > body.len() + 2 {
             continue;
@@ -362,6 +367,13 @@ fn parse_measure_body(
                 .and_then(|s| s.trim().parse::<u32>().ok())
             {
                 if let Some(last) = measures.last_mut() {
+                    let offset = *marker_offset.get_or_insert_with(|| {
+                        u32::from(has_pickup && n.checked_add(1) == Some(last.measure_start))
+                    });
+                    let Some(n) = n.checked_add(offset) else {
+                        reason.get_or_insert("measure marker exceeds supported range".into());
+                        continue;
+                    };
                     if n < last.measure_start {
                         reason.get_or_insert("non-monotonic measure marker".into());
                     } else {

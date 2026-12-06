@@ -47,3 +47,74 @@ Music = \relative c' {
         vec![(1, 1), (2, 2)]
     );
 }
+
+#[test]
+fn named_voice_context_is_music_but_layout_context_is_not() {
+    let source = r#"\score { \new Staff { \context Voice = "melody" { c'4 d'4 } } } \layout { \context { \Voice \override Stem.direction = #UP } }"#;
+    let notes: Vec<_> = tokenize(source)
+        .into_iter()
+        .filter(|t| t.kind == TokenKind::Note)
+        .map(|t| t.raw)
+        .collect();
+    assert_eq!(notes, ["c'4", "d'4"]);
+}
+
+#[test]
+fn repeated_named_voice_fragments_are_indexed_by_measure() {
+    let source = r#"\version "2.24"
+\score { \new Staff = "P1" {
+  << { << \context Voice = "ossia-voice-1" { c'2 d'2 }
+             \context Voice = "ossia-voice-2" { e'1 } >> }
+     \new Voice { \time 4/4 } >> \bar "|" %{ end measure 1 %}
+  << { << \context Voice = "ossia-voice-1" { f'1 }
+             \context Voice = "ossia-voice-2" { g'2 a'2 } >> }
+     \new Voice { } >> \bar "|" %{ end measure 2 %}
+} }"#;
+    let index = build_index(source);
+    assert_eq!(index.measure_count(), Ok(2), "{index:?}");
+    let report = ossia_score::analyze_source(source);
+    assert_eq!(report.events.len(), 6, "{report:?}");
+    assert_eq!(
+        report
+            .events
+            .iter()
+            .filter(|event| event.measure == Some(2))
+            .count(),
+        3
+    );
+    let location = ossia_score::resolve_locator(
+        &index,
+        &ossia_score::Locator {
+            staff_index: 0,
+            measure_start: 2,
+            measure_end: 2,
+            voice: None,
+        },
+    )
+    .unwrap();
+    assert_eq!(location.spans.len(), 2);
+    assert!(location.spans.iter().all(|span| {
+        let text = &source[span.byte_start..span.byte_end];
+        !text.contains("c'2") && !text.contains("e'1") && !text.contains('{') && !text.contains('}')
+    }));
+}
+
+#[test]
+fn segmented_voice_index_refuses_sequential_voices_and_repeats() {
+    let sequential = r#"\score { \new Staff {
+      << { { \context Voice = "ossia-voice-1" { c'1 }
+             \context Voice = "ossia-voice-2" { d'1 } } }
+         \new Voice { \time 4/4 } >> \bar "|"
+    } }"#;
+    assert!(build_index(sequential).measure_count().is_err());
+    let repeated = r#"\score { \new Staff {
+      \repeat volta 2 { << { \context Voice = "ossia-voice-1" { c'1 } }
+        \new Voice { \time 4/4 } >> \bar "|" }
+    } }"#;
+    assert!(build_index(repeated).measure_count().is_err());
+    let transposed = r#"\score { \new Staff { \transpose c d {
+      << { \context Voice = "ossia-voice-1" { c'1 } }
+         \new Voice { \time 4/4 } >> \bar "|"
+    } } }"#;
+    assert!(build_index(transposed).measure_count().is_err());
+}

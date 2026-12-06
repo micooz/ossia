@@ -7,12 +7,12 @@ use uuid::Uuid;
 
 pub const PROTOCOL_VERSION: u32 = 16;
 /// Version of interactive SVG metadata and derived render caches.
-pub const INTERACTION_VERSION: u32 = 12;
+pub const INTERACTION_VERSION: u32 = 13;
 pub const SCHEMA_VERSION: u32 = 4;
 /// Default loopback port for installed builds. Development launchers select 3211.
 pub const DEFAULT_BACKEND_PORT: u16 = 3212;
 /// Semantic version of derived music evidence. Increment when evidence changes.
-pub const EVIDENCE_ANALYSIS_VERSION: u32 = 5;
+pub const EVIDENCE_ANALYSIS_VERSION: u32 = 6;
 
 macro_rules! identifier {
     ($($name:ident),+ $(,)?) => {$ (
