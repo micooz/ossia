@@ -568,12 +568,8 @@ pub use docs::*;
 mod omr;
 pub use omr::*;
 
-mod mobimml_piano;
-pub use mobimml_piano::*;
-mod beat_this;
-pub use beat_this::*;
-mod muscriptor;
-pub use muscriptor::*;
+mod models;
+pub use models::*;
 
 mod paths;
 pub use paths::*;
