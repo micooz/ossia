@@ -1,7 +1,7 @@
 use crate::*;
 
 #[cfg(test)]
-#[path = "../tests/drawing.rs"]
+#[path = "../../tests/documents/drawing.rs"]
 mod tests;
 
 impl Library {

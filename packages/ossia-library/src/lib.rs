@@ -3,10 +3,8 @@ mod api;
 mod artifacts;
 pub use artifacts::render_key;
 mod db;
-mod document;
 mod documentation;
-mod drafts;
-mod drawing;
+mod documents;
 mod evidence;
 mod initial;
 pub use documentation::Documentation;
@@ -15,16 +13,12 @@ mod management;
 mod music;
 mod output;
 mod recovery;
-mod score_settings;
-mod source;
 mod storage;
 mod storage_manager;
 #[cfg(test)]
 #[path = "../tests/support.rs"]
 mod test_support;
 mod trash;
-mod workflow;
-mod versions;
 
 pub use ossia_engine::{CompileOptions, Engine, RunContext};
 pub use ossia_types::*;
