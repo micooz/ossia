@@ -57,11 +57,9 @@ ask the user to select and annotate again after editing.
 
 ## Freehand drawing data
 
-Use `ossia_read_drawing` to inspect a score's shared drawing, optionally filtered
-by one-based `page`. Results contain global zero-based stroke indices and a
-`revision`; follow `nextOffset` with the same `page` and `expectedRevision`.
-The default page contains up to 25 strokes; `limit` may be 1–100. A single
-stroke that exceeds the response limit must be exported to a file instead.
+Use `ossia_read_drawing` to inspect a score's shared drawing. Follow `nextOffset`
+with the same page filter and revision. A stroke that exceeds the response
+limit must be exported to a file instead.
 
 For backup or migration, pass an absolute, unused `outputPath` to export the
 complete drawing as JSON. Import it into the destination with
@@ -70,15 +68,9 @@ complete drawing as JSON. Import it into the destination with
 limited to 32 MiB; existing output files are never overwritten. The exported
 revision belongs to the source and does not authorize a destination write.
 
-For local changes use `change: {"kind":"edit","edits":[...]}` with `add`,
-`delete` or `replace` edits. Delete and replace take a global `index`, and add
-and replace take a `stroke`; all indices address the original revision. Added
-strokes are appended. Use `change: {"kind":"replace","strokes":[]}` to clear
-all ink. For example, `edits: [{"kind":"delete","index":3},
-{"kind":"add","stroke":{"page":1,"width":0.01,"color":"black",
-"points":[{"x":0.5,"y":0.5}]}}]` deletes one stroke and appends one.
-Coordinates and width are page-relative; point coordinates are in 0–1, width
-is greater than 0 and at most 1, and color is black, blue, green, yellow or red.
+For local changes, `change.kind:"edit"` applies edits to the original revision;
+`change: {"kind":"replace","strokes":[]}` clears all ink. Coordinates and width
+are page-relative: points are in 0–1 and width is greater than 0 and at most 1.
 Read again after a conflict rather than overwriting another editor's changes.
 Drawings are independent of score versions; a different layout may place strokes
 over different notation.
@@ -97,8 +89,8 @@ over different notation.
    Set `includeLineSpans:true` when the returned page will be edited. `lineSpans`
    mirrors each returned line fragment, including a partial first or last line,
    so the span can be passed directly to `ossia_write_source`.
-4. Use `ossia_write_source` with `change.kind = "edit"` and up to 65,536
-   non-overlapping edits, within 16 MiB of edit payload and a 1 MiB result.
+4. Use `ossia_write_source` with `change.kind = "edit"` and non-overlapping edits:
+   at most 65,536 edits, 16 MiB of edit payload and a 1 MiB result.
    Every edit supplies an exact `span`, its `expectedText`, and
    `replacement`; empty expected text inserts and empty replacement deletes.
    Reserve `change.kind = "replace"` for a deliberate whole-file rewrite. Do not
@@ -125,25 +117,17 @@ URLs and workspaces; refresh context, then explicitly resume interrupted work.
 
 ## Library title
 
-Use `ossia_update_metadata` with `documentId` and `title` to change the library
-name. Surrounding whitespace is removed; blank, control-character and
-over-200-character titles are rejected. The operation works during an active edit
-and does not change `score.ly`, rendering or version history. To change the title
-printed on the score, edit the LilyPond `\header` field through the source
-workflow instead.
+Use `ossia_update_metadata` to change the library name, including during an
+active edit. To change the title printed on the score, edit the LilyPond
+`\header` field through the source workflow instead.
 
 ## LilyPond reference
 
-Use `ossia_docs` with action `search` before guessing unfamiliar syntax, octave
-rules, engraving commands or layout properties. Read promising results with
-`read` and the returned `chapterId`; `offset` and `nextOffset` page long chapters.
-Search takes `query`; local search accepts some Chinese terms such as 八度, 时值
-and 谱号. `matchMode:"all"` requires every parsed keyword and is the default;
-`matchMode:"any"` combines them with OR. Identifiers split at punctuation, so
-prefer the shortest distinctive command or property name. Zero-hit results
-include `querySuggestions`. Search and chapter results include the authoritative
-LilyPond URL and installed documentation version. `ossia_status.documentation`
-reports a missing or damaged package; score editing remains available.
+Use `ossia_docs` before guessing unfamiliar syntax, octave rules, engraving
+commands or layout properties. Search accepts some Chinese terms such as 八度,
+时值 and 谱号. Identifiers split at punctuation, so prefer the shortest
+distinctive command or property name. `ossia_status.documentation` reports a
+missing or damaged package; score editing remains available.
 
 Outside `\relative`, a plain `c` is C3 and `c'` is middle C. Do not infer an
 octave from note names; verify the performed pitches. Official examples may use

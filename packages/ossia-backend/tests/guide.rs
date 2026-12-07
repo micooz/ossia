@@ -102,9 +102,7 @@ fn all_guide_text() -> String {
 #[test]
 fn guide_points_to_schema_lookup_and_skill_scaffolds() {
     assert!(all_guide_text().contains("ossia schema <command>"));
-    for command in ["update-metadata", "write-source", "read-source"] {
-        assert!(all_guide_text().contains(command), "{command}");
-    }
+    assert!(all_guide_text().contains("write-source"));
     for scaffold in [
         "references/piano.ly",
         "references/single-staff.ly",

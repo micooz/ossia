@@ -4,14 +4,9 @@ For the edit workflow, see [Create and edit](editing.md). For rendered structure
 
 ## Immutable evidence and reference checks
 
-Use `ossia_evidence` when you need to inspect an existing version or completed
-job without editing it. It accepts `{"kind":"version","versionId":"…"}` or
-`{"kind":"job","jobId":"…"}`, plus `section` (`summary`, `performance` or
-`source`), `offset`, `limit`, `waitMs` and optional music filters. The first
-request may create a durable evidence job; later requests reuse the report for
-the same source, engine build and analysis version. Evidence never creates a
-version or changes the current source. Music events appear only in the bounded
-`page`; `job.result` is null.
+Use `ossia_evidence` to inspect an existing version or completed job without
+editing it. The first request may create a durable evidence job; later requests
+reuse the report. Music events appear in the bounded `page`; `job.result` is null.
 
 `measureRange` is an inclusive one-based range. It filters both source and
 performance notes by their own measure number. `voice` filters source events;
@@ -63,16 +58,7 @@ public-domain reference merely to validate an ordinary new score. If the user
 does provide a reference file, import it once as a normal document and use its
 `versionId`; there is no direct external-file reference API.
 
-Use `measureRange` on source or performance evidence to keep the answer small:
-
-```json
-{
-  "source": { "kind": "version", "versionId": "…" },
-  "section": "performance",
-  "measureRange": { "start": 17, "end": 17 },
-  "limit": 64
-}
-```
+Use `measureRange` on source or performance evidence to keep the answer small.
 
 ## Musical checks
 
@@ -83,21 +69,8 @@ MIDI note-ons are different counts: repeats, ties and unused definitions matter.
 are null, not a verified zero. MIDI time uses `{numerator, denominator}` fractions
 of a quarter note; duration is key-release time and excludes pedal acoustics.
 
-For the single-staff scaffold in [Create and edit](editing.md), an exact expectation could be:
-
-```json
-{
-  "expect": {
-    "noteCount": 8,
-    "tracks": [{ "track": 1, "channel": 0, "pitches": [60, 62, 64, 65, 67, 69, 71, 72] }]
-  }
-}
-```
-
-These values belong to the example; use the requested pitches, timing, track and
-channel for the actual score. Read actual track/channel identifiers from the
-report. Track expectations also
-accept `notes` with `pitch`, `start` and `duration` fractions. Simultaneous notes
+Use the requested pitches and timing for expectations, and read actual track and
+channel identifiers from the report. Simultaneous notes
 sort by pitch. Missing timing, SMPTE and format-2 cannot pass timing conditions.
 Empty expectations and zero denominators are invalid.
 

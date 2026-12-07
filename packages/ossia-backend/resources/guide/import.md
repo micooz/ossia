@@ -49,16 +49,11 @@ failure and confirmation imports a viewable score without playback.
 MusicXML is converted locally. A compressed `.mxl` archive must contain exactly
 one rootfile in `META-INF/container.xml`.
 
-For MusicXML and MXL, `musicxmlConverter` selects the MusicXML-to-LilyPond
-converter. The default is `"musicxml2ly"`; `"music21"` selects the experimental
-Rust converter. The option also applies to MusicXML returned by OMR and to the
-MusicXML intermediate produced by the `"ossia"` MIDI notation engine.
-It does not replace beat detection or MIDI quantization.
-The experimental converter can omit notation or
-layout, and currently accepts UTF-8 MusicXML only. Some scores cannot be indexed
-by voice or measure, limiting editing and navigation. Review the loss report
-and the rendered score before confirming. Retry with the same converter and
-notation options.
+`musicxmlConverter` also applies to OMR and the MusicXML produced by the Ossia
+MIDI notation engine. The default is `"musicxml2ly"`; `"music21"` selects an
+experimental converter that accepts UTF-8 MusicXML and may omit notation or
+layout. Review the loss report and rendered score before confirming; retry with
+the same options.
 
 ### MIDI (`.mid`, `.midi`)
 
@@ -69,25 +64,17 @@ Use `{"engine":"ossia"}` to try experimental notation on performance MIDI
 or WAV transcribed to MIDI. It supports acoustic piano and single-instrument
 violin, cello and flute MIDI. Melody instruments require an explicit MIDI program
 and one note-bearing channel; inputs with different instruments are rejected.
-MIDI without an explicit program uses the MIDI default piano program and reports
-that the instrument is uncertain. When Beat This! is enabled and downloaded, it
-detects beats from the original WAV or from synthesized piano audio for MIDI input.
-The synthesized piano is a proxy for other instruments, and its beat detection
-accuracy has not been established for them.
-Exported MIDI retains the instrument. Ossia playback uses piano samples for
-flute and cello because their sample banks are not included.
-Otherwise, notation uses the MIDI tempo and time signatures, defaulting to 120 BPM
-and 4/4 when absent. MIDI metadata may not reflect the performance, especially for
-audio transcription. This mode does not infer pickup measures and requires meter
-changes on bar lines; tempo and time signature events must be in the first track.
-Inspect bars, rhythm and the loss report before confirming. The generated score
-does not retain MIDI velocity or sustain pedal events, or MIDI tempo when using
-the MIDI grid.
+MIDI without a program is treated as piano with an uncertainty warning. Beat
+This!, when enabled and downloaded, detects beats from the original WAV or
+synthesized piano for MIDI input. Otherwise, notation uses MIDI tempo and meter
+(default 120 BPM and 4/4); tempo and meter events must be in the first track,
+and meter changes must fall on bar lines. This mode does not infer pickups.
+These estimates may differ from the performance. Review the score and loss
+report, especially for tempo, meter, velocity and sustain pedal. Flute and cello
+playback uses piano samples.
 
-The `midi2ly` path preserves sustain pedal (MIDI CC 64) as LilyPond pedal
-markings when each affected staff has one unambiguous MIDI channel. Half-pedal
-values are converted to on/off and reported as a loss. Unmappable pedal events
-are also reported as losses; inspect the report before confirming the import.
+`midi2ly` preserves sustain pedal markings where channel mapping is unambiguous;
+the Ossia engine does not retain pedal or velocity.
 
 ### Audio (`.wav`)
 
@@ -100,11 +87,8 @@ honor the user's choice. Wait for one model to finish before trying another. Tel
 the user before sending audio to a remote service.
 If no service is ready, tell the user where to configure one in **Model services →
 Audio transcription**; MCP and CLI cannot change settings.
-MuScriptor models appear as separate services. A queued task remains bound to its
-chosen model and fails if that model is disabled before it starts.
-Piano Transcription (ByteDance) (`mobimml-piano`) is a local model for solo piano and includes
-sustain pedal events. It does not accept an instrument constraint. Compare its
-MIDI and score draft with the original recording.
+Piano Transcription (ByteDance) (`mobimml-piano`) is a local model for solo piano;
+it produces pedal events and does not accept an instrument constraint.
 
 Each audio capability lists its supported `audioOptions`. Pass only supported
 options to `ossia_convert` or `ossia_import`; unsupported options are errors.
@@ -113,19 +97,15 @@ recording, not the desired output instrument. Leave it unset when the set is
 unknown or incomplete. Choose options from information available from the user;
 do not guess to fill them. Reuse the same list for a confirmation retry.
 
-Use `ossia_convert` to inspect a candidate or `ossia_import` to create a score.
 For local audio models, input must be PCM or 32-bit float WAV, 8–192 kHz, up to eight
 channels and 30 minutes. Its result is a MIDI draft; a confirmation retry reuses
 that result, including its original model, even if other models are enabled or disabled.
-The report provides the retained input as `audioOriginal`, output as
-`audioSource`, its format as `audioSourceFormat`, and model details including the
-selected `audioModel.variant` when applicable as `audioModel`. Audio results without a confirmation
-marker are cache entries and may be removed by storage cleanup; transcribe the
-audio again if the reported MIDI is no longer available.
+The report provides the retained input as `audioOriginal` and transcription as
+`audioSource`, with model details in `audioModel`. Unconfirmed audio results may
+be removed by storage cleanup; transcribe again if the MIDI is unavailable.
 
-For MIDI output, call `ossia_midi_notes` with
-`{"path":"<audioSource>","offset":0,"limit":128}` and follow `nextOffset` to
-inspect pitches, instruments and timing in seconds. The tool accepts MIDI format 0 or 1 with ticks-per-quarter timing. Use these events, the source
+For MIDI output, use `ossia_midi_notes` on `audioSource` and follow `nextOffset`.
+The tool accepts MIDI format 0 or 1 with ticks-per-quarter timing. Use these events, the source
 audio and the LilyPond draft to decide meter, rhythm and voices; check the score
 and playback as needed. If you cannot analyze the audio, say so instead of claiming
 an audio comparison. Conversion and compilation do not prove transcription accuracy.
@@ -184,21 +164,13 @@ or edit `preferences.json` directly.
 ## Import reports and validation
 
 Clean import means conversion succeeded, not musical or engraving correctness.
-`ossia_convert` runs the same checks and conversion without publishing a
-document or version. On import, the original input stays under `original/input.*`,
-`inputHash` is its hash, and Audiveris warnings are diagnostics rather than
-blocking losses. A completed convert job's `result` is a compact `ImportReport`;
-set `includeSource: true` to include `ImportReport.source` when readable text exists,
-including refused candidates. Use it to inspect or repair generated sources
-before import; import summaries still omit `source`.
-By default `ossia_convert` also compiles the candidate with interactive SVG
-anchors and checks MIDI. An SVG failure returns `status: "refused"` and adds the reason to
-`blocking`. Pass
-`verifyRender: false` only for fast inspection.
+Use `includeSource: true` on `ossia_convert` to inspect or repair the candidate,
+including a refused candidate; import summaries omit source. Conversion checks
+the render by default; use `verifyRender: false` only for fast inspection. An
+SVG failure refuses the candidate, while Audiveris warnings are diagnostics.
 A failed import keeps the converted source and format errors under `error.detail`.
-OMR transcriptions are retained under `imports/omr/` by input, service and result hash and
-reported as `omrSource`. Audiveris page layout and breaks are not copied into
-the converted source.
+OMR results are reported as `omrSource`. Audiveris page layout and breaks are not
+copied into the converted source.
 A null report `measures` count means unavailable; read `measureCountReason`.
 `noteEvents` counts written note tokens, not performed MIDI notes. MIDI/token
 differences are diagnostics, not proof of musical intent; an unavailable
