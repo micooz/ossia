@@ -144,10 +144,6 @@
 .figures figure {
   margin: 0;
 }
-.figures figure:not(.figure-floating) img {
-  border-radius: 8px;
-  border: 1px solid rgba(34, 31, 24, 0.09);
-}
 .figures figcaption {
   font-size: 0.8rem;
   color: var(--muted);
