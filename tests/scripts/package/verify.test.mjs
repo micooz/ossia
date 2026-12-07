@@ -131,6 +131,10 @@ test('installed materials identify the matching source and build', () => {
     for (const directory of ['engine', 'documentation', 'rust', 'npm']) {
       fs.mkdirSync(path.join(licenses, directory), { recursive: true });
     }
+    fs.mkdirSync(path.join(licenses, 'copisteria'));
+    for (const file of ['LICENSE', 'NOTICE', 'MUSICOCR-LICENSE']) {
+      fs.writeFileSync(path.join(licenses, 'copisteria', file), 'notice');
+    }
     for (const file of ['Ossia-GPL-3.0-or-later.txt', 'THIRD-PARTY-NOTICES.md']) {
       fs.writeFileSync(path.join(licenses, file), 'notice');
     }
@@ -156,6 +160,12 @@ test('installed materials identify the matching source and build', () => {
     fs.writeFileSync(path.join(licenses, 'BUILD-INFO.json'), JSON.stringify(build));
     fs.writeFileSync(path.join(licenses, 'SOURCE-MANIFEST.json'), JSON.stringify(manifest));
     assert.doesNotThrow(() => verifyMaterials(root, { engineBuildId: 'engine' }, commit));
+    fs.rmSync(path.join(licenses, 'copisteria', 'NOTICE'));
+    assert.throws(
+      () => verifyMaterials(root, { engineBuildId: 'engine' }, commit),
+      /copisteria\/NOTICE/,
+    );
+    fs.writeFileSync(path.join(licenses, 'copisteria', 'NOTICE'), 'notice');
     const originalVersion = APP_VERSION;
     const originalStamp = BUILD_STAMP;
     try {

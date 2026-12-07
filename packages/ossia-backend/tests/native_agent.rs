@@ -94,6 +94,189 @@ impl Drop for Stop {
     }
 }
 
+fn prepare_copisteria(home: &Path, models: &Path) {
+    std::fs::create_dir_all(copisteria::model_dir(home)).unwrap();
+    for (name, _, _) in copisteria::FILES {
+        let destination = copisteria::model_dir(home).join(name);
+        if std::fs::hard_link(models.join(name), &destination).is_err() {
+            std::fs::copy(models.join(name), destination).unwrap();
+        }
+    }
+    let preferences = UiPreferences {
+        copisteria_enabled: true,
+        ..UiPreferences::default()
+    };
+    preferences::save(home, &preferences).unwrap();
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+#[ignore = "requires desktop executable, locked engine, pinned Copisteria models and score fixture"]
+async fn copisteria_imports_a_score_in_an_isolated_home() {
+    let bin = PathBuf::from(std::env::var_os("OSSIA_TEST_EXECUTABLE").unwrap());
+    let engine = PathBuf::from(std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").unwrap());
+    let models = PathBuf::from(std::env::var_os("OSSIA_COPISTERIA_MODELS").unwrap());
+    let image = PathBuf::from(std::env::var_os("OSSIA_COPISTERIA_INK_PNG").unwrap());
+    let work = tempfile::tempdir().unwrap();
+    let home = work.path().join("home");
+    prepare_copisteria(&home, &models);
+    let initial = cli(
+        &bin,
+        &home,
+        &engine,
+        work.path(),
+        "import",
+        json!({
+            "path": image, "modelService": "copisteria", "title": "OMR test", "waitMs": 30000
+        }),
+    )
+    .await;
+    let discovery = ipc::connect(&home.canonicalize().unwrap()).await.unwrap();
+    let _stop = Stop(discovery.endpoint);
+    let mut job: Job = serde_json::from_value(initial).unwrap();
+    let start = Instant::now();
+    while matches!(job.state, JobState::Queued | JobState::Running) {
+        assert!(start.elapsed() < Duration::from_secs(120));
+        let outcome = cli(
+            &bin,
+            &home,
+            &engine,
+            work.path(),
+            "job",
+            json!({
+                "jobId": job.job_id, "action": "get", "detail": "full", "waitMs": 30000
+            }),
+        )
+        .await;
+        job = serde_json::from_value::<JobOutcome>(outcome).unwrap().job;
+    }
+    assert_eq!(job.state, JobState::Done, "{job:?}");
+    let result = job.result.unwrap();
+    assert_eq!(result["report"]["status"], "clean");
+    assert_eq!(result["report"]["modelService"], "copisteria");
+    assert_eq!(result["music"]["performance"]["notesTotal"], 70);
+    assert!(result["document"]["documentId"].is_string());
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+#[ignore = "requires desktop executable, locked engine, pinned Copisteria models and two-page PDF"]
+async fn copisteria_job_cancellation_does_not_commit_partial_output() {
+    let bin = PathBuf::from(std::env::var_os("OSSIA_TEST_EXECUTABLE").unwrap());
+    let engine = PathBuf::from(std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").unwrap());
+    let models = PathBuf::from(std::env::var_os("OSSIA_COPISTERIA_MODELS").unwrap());
+    let pdf = PathBuf::from(std::env::var_os("OSSIA_COPISTERIA_INK_PDF").unwrap());
+    let work = tempfile::tempdir().unwrap();
+    let home = work.path().join("home");
+    prepare_copisteria(&home, &models);
+    let initial = cli(
+        &bin,
+        &home,
+        &engine,
+        work.path(),
+        "convert",
+        json!({
+            "path": pdf, "modelService": "copisteria", "waitMs": 0
+        }),
+    )
+    .await;
+    let discovery = ipc::connect(&home.canonicalize().unwrap()).await.unwrap();
+    let _stop = Stop(discovery.endpoint);
+    let job: Job = serde_json::from_value(initial).unwrap();
+    let start = Instant::now();
+    let job_root = home.join("omr/jobs");
+    while !job_root.is_dir() || std::fs::read_dir(&job_root).unwrap().next().is_none() {
+        assert!(start.elapsed() < Duration::from_secs(30));
+        tokio::time::sleep(Duration::from_millis(25)).await;
+    }
+    cli(
+        &bin,
+        &home,
+        &engine,
+        work.path(),
+        "job",
+        json!({
+            "jobId": job.job_id, "action": "cancel", "detail": "full"
+        }),
+    )
+    .await;
+    let outcome = cli(
+        &bin,
+        &home,
+        &engine,
+        work.path(),
+        "job",
+        json!({
+            "jobId": job.job_id, "action": "get", "detail": "full", "waitMs": 30000
+        }),
+    )
+    .await;
+    let cancelled = serde_json::from_value::<JobOutcome>(outcome).unwrap().job;
+    assert_eq!(cancelled.state, JobState::Cancelled, "{cancelled:?}");
+    assert!(std::fs::read_dir(job_root).unwrap().next().is_none());
+    let imports = home.join("imports/omr");
+    assert!(!imports.exists() || std::fs::read_dir(imports).unwrap().next().is_none());
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+#[ignore = "requires pinned Copisteria models and the third Clementi original photo"]
+async fn copisteria_reports_render_warnings_before_import() {
+    let bin = PathBuf::from(std::env::var_os("OSSIA_TEST_EXECUTABLE").unwrap());
+    let engine = PathBuf::from(std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").unwrap());
+    let models = PathBuf::from(std::env::var_os("OSSIA_COPISTERIA_MODELS").unwrap());
+    let image = PathBuf::from(std::env::var_os("OSSIA_COPISTERIA_REAL_PNG").unwrap());
+    let work = tempfile::tempdir().unwrap();
+    let home = work.path().join("home");
+    prepare_copisteria(&home, &models);
+    let result = cli(
+        &bin,
+        &home,
+        &engine,
+        work.path(),
+        "import",
+        json!({
+            "path": image, "modelService": "copisteria", "waitMs": 30000
+        }),
+    )
+    .await;
+    let discovery = ipc::connect(&home.canonicalize().unwrap()).await.unwrap();
+    let _stop = Stop(discovery.endpoint);
+    let job: Job = serde_json::from_value(result).unwrap();
+    assert_eq!(job.state, JobState::Done, "{job:?}");
+    let result = job.result.unwrap();
+    assert!(result["document"].is_null());
+    assert_eq!(result["report"]["status"], "needs-confirmation");
+    assert!(result["report"]["diagnostics"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|d| d["message"]
+            .as_str()
+            .is_some_and(|s| s.contains("discarding event"))));
+    let converted = cli(
+        &bin,
+        &home,
+        &engine,
+        work.path(),
+        "convert",
+        json!({
+            "path": image, "modelService": "copisteria", "waitMs": 30000
+        }),
+    )
+    .await;
+    let converted: Job = serde_json::from_value(converted).unwrap();
+    assert_eq!(converted.state, JobState::Done);
+    let confirmation = converted.result.unwrap()["confirmation"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    assert_eq!(result["report"]["confirmation"], confirmation);
+    let confirmed = cli(&bin, &home, &engine, work.path(), "import", json!({
+        "path": image, "modelService": "copisteria", "confirmation": confirmation, "waitMs": 30000
+    })).await;
+    let confirmed: Job = serde_json::from_value(confirmed).unwrap();
+    assert_eq!(confirmed.state, JobState::Done, "{confirmed:?}");
+    assert!(confirmed.result.unwrap()["document"]["documentId"].is_string());
+}
+
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 #[ignore = "requires OSSIA_TEST_EXECUTABLE and OSSIA_TEST_LILYPOND_ROOT"]
 async fn skill_management_cli_and_mcp_share_a_custom_home() {

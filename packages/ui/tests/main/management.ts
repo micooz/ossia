@@ -425,6 +425,14 @@ export async function mockManagement(
       progress: 0,
       error: null as string | null,
     };
+    const copisteria = {
+      supported: true,
+      enabled: false,
+      installed: false,
+      downloading: false,
+      progress: 0,
+      error: null as string | null,
+    };
     const muscriptor = {
       model: 'medium-fp8',
       installedModels: [] as string[],
@@ -562,6 +570,25 @@ export async function mockManagement(
             preferences.ossiaOmrUrl = args.change.url;
           }
           return { ...preferences };
+        }
+        if (command === 'management_copisteria_status') return { ...copisteria };
+        if (command === 'management_copisteria_set_enabled') {
+          copisteria.enabled = Boolean(args?.enabled);
+          copisteria.downloading = copisteria.enabled && !copisteria.installed;
+          copisteria.progress = copisteria.downloading ? 40 : 0;
+          copisteria.error = null;
+          return null;
+        }
+        if (command === 'management_copisteria_reinstall') {
+          copisteria.downloading = true;
+          copisteria.progress = 40;
+          copisteria.error = null;
+          return null;
+        }
+        if (command === 'management_copisteria_delete') {
+          copisteria.enabled = false;
+          copisteria.installed = false;
+          return null;
         }
         if (command === 'management_beat_this_status') return { ...beatThis };
         if (command === 'management_beat_this_set_enabled') {

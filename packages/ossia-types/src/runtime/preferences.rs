@@ -98,6 +98,9 @@ pub struct UiPreferences {
     /// User intent to enable local Audiveris; this does not indicate service availability.
     #[serde(default)]
     pub audiveris_enabled: bool,
+    /// User intent to enable local Copisteria OMR.
+    #[serde(default)]
+    pub copisteria_enabled: bool,
     /// Whether local MuScriptor audio transcription is enabled.
     #[serde(default)]
     pub muscriptor_enabled: bool,
@@ -162,6 +165,7 @@ impl Default for UiPreferences {
             github_token: None,
             ossia_omr_provider: OssiaOmrProvider::Custom,
             audiveris_enabled: false,
+            copisteria_enabled: false,
             muscriptor_enabled: false,
             muscriptor_models: Some(Vec::new()),
             realesrgan_enabled: false,

@@ -1,6 +1,7 @@
 pub mod audio_models;
 pub mod audiveris;
 pub mod beat_this;
+pub mod copisteria;
 pub mod mobimml_piano;
 pub mod model_paths;
 pub mod muscriptor;

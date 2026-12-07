@@ -7,8 +7,8 @@ mod update;
 mod window;
 
 use model_install::{
-    audiveris_install, audiveris_languages, beat_this_install, mobimml_piano_install,
-    muscriptor_install, realesrgan_install,
+    audiveris_install, audiveris_languages, beat_this_install, copisteria_install,
+    mobimml_piano_install, muscriptor_install, realesrgan_install,
 };
 
 use ossia_backend::{
@@ -78,6 +78,7 @@ struct Management {
     realesrgan_install: realesrgan_install::Manager,
     mobimml_piano_install: mobimml_piano_install::Manager,
     beat_this_install: beat_this_install::Manager,
+    copisteria_install: copisteria_install::Manager,
 }
 
 fn config(state: &tauri::State<'_, Management>) -> Result<server::Config> {
@@ -500,6 +501,7 @@ async fn management_preferences_change(
         github_token: previous.github_token.clone(),
         ossia_omr_provider: previous.ossia_omr_provider,
         audiveris_enabled: previous.audiveris_enabled,
+        copisteria_enabled: previous.copisteria_enabled,
         muscriptor_enabled: previous.muscriptor_enabled,
         muscriptor_models: previous.muscriptor_models.clone(),
         realesrgan_enabled: previous.realesrgan_enabled,
@@ -605,6 +607,74 @@ async fn management_beat_this_status(
     state: tauri::State<'_, Management>,
 ) -> Result<ossia_types::BeatThisStatus> {
     state.beat_this_install.status(&config(&state)?.home)
+}
+
+#[tauri::command]
+async fn management_copisteria_status(
+    state: tauri::State<'_, Management>,
+) -> Result<ossia_types::CopisteriaStatus> {
+    state.copisteria_install.status(&config(&state)?.home)
+}
+
+#[tauri::command]
+async fn management_copisteria_set_enabled(
+    state: tauri::State<'_, Management>,
+    enabled: bool,
+) -> Result<()> {
+    let home = config(&state)?.home;
+    if enabled && !ossia_backend::copisteria::supported() {
+        return Err(AppError::new(
+            ErrorCode::RuntimeUnavailable,
+            "Copisteria is not supported on this platform",
+        ));
+    }
+    let _file_guard = ossia_backend::preferences::lock(&home)?;
+    let _guard = state
+        .preferences_lock
+        .lock()
+        .map_err(|_| storage("preferences lock is poisoned"))?;
+    let mut preferences = ossia_backend::preferences::load(&home)?;
+    preferences.copisteria_enabled = enabled;
+    ossia_backend::preferences::save(&home, &preferences)?;
+    if enabled && !state.copisteria_install.status(&home)?.installed {
+        state.copisteria_install.install(home);
+    } else if !enabled {
+        state.copisteria_install.cancel();
+    }
+    Ok(())
+}
+
+#[tauri::command]
+async fn management_copisteria_cancel(state: tauri::State<'_, Management>) -> Result<()> {
+    state.copisteria_install.cancel();
+    Ok(())
+}
+
+#[tauri::command]
+async fn management_copisteria_delete(state: tauri::State<'_, Management>) -> Result<()> {
+    let home = config(&state)?.home;
+    {
+        let _guard = ossia_backend::preferences::lock(&home)?;
+        let mut preferences = ossia_backend::preferences::load(&home)?;
+        preferences.copisteria_enabled = false;
+        ossia_backend::preferences::save(&home, &preferences)?;
+    }
+    state.copisteria_install.delete(&home).await
+}
+
+#[tauri::command]
+async fn management_copisteria_reinstall(state: tauri::State<'_, Management>) -> Result<()> {
+    let home = config(&state)?.home;
+    if !ossia_backend::copisteria::supported()
+        || !ossia_backend::preferences::load(&home)?.copisteria_enabled
+    {
+        return Err(AppError::new(
+            ErrorCode::RuntimeUnavailable,
+            "Copisteria is not enabled or supported",
+        ));
+    }
+    state.copisteria_install.install(home);
+    Ok(())
 }
 
 #[tauri::command]
@@ -1269,6 +1339,7 @@ pub fn run(config: Result<server::Config>, show_main_window: bool) {
         realesrgan_install: realesrgan_install::Manager::default(),
         mobimml_piano_install: mobimml_piano_install::Manager::default(),
         beat_this_install: beat_this_install::Manager::default(),
+        copisteria_install: copisteria_install::Manager::default(),
     };
     if let (Ok(config), Ok(preferences)) = (&config, &initial_preferences) {
         if preferences.audiveris_enabled {
@@ -1307,6 +1378,12 @@ pub fn run(config: Result<server::Config>, show_main_window: bool) {
             && !ossia_backend::beat_this::installed(&config.home)
         {
             management.beat_this_install.install(config.home.clone());
+        }
+        if preferences.copisteria_enabled
+            && ossia_backend::copisteria::supported()
+            && !ossia_backend::copisteria::installed(&config.home)
+        {
+            management.copisteria_install.install(config.home.clone());
         }
         for &language in &preferences.audiveris_languages {
             management
@@ -1385,6 +1462,11 @@ pub fn run(config: Result<server::Config>, show_main_window: bool) {
             management_beat_this_status,
             management_beat_this_set_enabled,
             management_beat_this_delete,
+            management_copisteria_status,
+            management_copisteria_set_enabled,
+            management_copisteria_cancel,
+            management_copisteria_delete,
+            management_copisteria_reinstall,
             management_muscriptor_set_enabled,
             management_muscriptor_set_model,
             management_muscriptor_cancel_download,

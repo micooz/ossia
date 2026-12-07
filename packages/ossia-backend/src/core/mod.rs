@@ -27,6 +27,7 @@ mod omr;
 mod storage;
 mod trash;
 mod watch;
+mod worker;
 pub(crate) use engine::RuntimeEngine;
 use jobs::Pending;
 
@@ -315,6 +316,7 @@ impl Runtime {
                     report.confirmed = false;
                     report.diagnostics.extend(render.diagnostics);
                 } else {
+                    ossia_library::add_recognition_render_diagnostics(&mut report, &render)?;
                     report.playback_error = render
                         .format_errors
                         .iter()

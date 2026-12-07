@@ -1,3 +1,4 @@
+use super::super::worker::{configure_worker, terminate};
 use crate::{AppError, ErrorCode, Result};
 use ossia_engine::RunContext;
 use ossia_types::{ContentHash, MuscriptorVariant};
@@ -320,22 +321,6 @@ pub(super) fn transcribe(
     Ok((midi, retained, source, variant))
 }
 
-pub(super) fn configure_worker(command: &mut Command) {
-    #[cfg(unix)]
-    {
-        use std::os::unix::process::CommandExt;
-        command.process_group(0);
-    }
-    #[cfg(windows)]
-    {
-        use std::os::windows::process::CommandExt;
-        use windows_sys::Win32::System::Threading::CREATE_NO_WINDOW;
-        command.creation_flags(CREATE_NO_WINDOW);
-    }
-    #[cfg(not(any(unix, windows)))]
-    let _ = command;
-}
-
 pub(super) fn discard_corrupt(root: &Path, path: &Path) -> Result<()> {
     let cleanup = tempfile::Builder::new()
         .prefix(".invalid-")
@@ -358,16 +343,6 @@ pub(super) fn atomic_write(path: &Path, bytes: &[u8]) -> Result<()> {
         Err(error) if error.error.kind() == std::io::ErrorKind::AlreadyExists => Ok(()),
         Err(error) => Err(crate::storage(error.error)),
     }
-}
-
-pub(super) fn terminate(child: &mut std::process::Child) {
-    #[cfg(unix)]
-    unsafe {
-        // The worker was started as its own process-group leader.
-        libc::kill(-(child.id() as i32), libc::SIGKILL);
-    }
-    let _ = child.kill();
-    let _ = child.wait();
 }
 
 fn verify_model(home: &Path, variant: MuscriptorVariant, context: &RunContext) -> Result<()> {

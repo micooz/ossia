@@ -1,0 +1,190 @@
+import { invoke } from '@tauri-apps/api/core';
+import { ExternalLink } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+
+import type { ToastKind } from '../../components/Toast.tsx';
+import { describe } from '../../errors.ts';
+import type { CopisteriaStatus } from '../../generated/protocol.ts';
+import { useI18n } from '../../i18n.tsx';
+import { DeleteDownloadButton } from './DeleteDownloadButton.tsx';
+
+const projectUrl = 'https://github.com/kobimusic/copisteria';
+const modelUrl = 'https://huggingface.co/ossia-music/copisteria-onnx';
+
+export function CopisteriaSettings({
+  native,
+  notify,
+}: {
+  native: boolean;
+  notify: (message: string, kind?: ToastKind) => void;
+}) {
+  const { t } = useI18n();
+  const [status, setStatus] = useState<CopisteriaStatus | null>(null);
+  const [busy, setBusy] = useState(false);
+  const busyRef = useRef(false);
+  const request = useRef(0);
+  const lastStatusError = useRef<string | null>(null);
+  const lastDownloadError = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (!native) return;
+    let active = true;
+    const poll = () => {
+      if (busyRef.current) return;
+      const id = ++request.current;
+      void invoke<CopisteriaStatus>('management_copisteria_status')
+        .then((next) => {
+          if (active && id === request.current && !busyRef.current) {
+            setStatus(next);
+            lastStatusError.current = null;
+          }
+        })
+        .catch((error) => {
+          if (active && id === request.current && !busyRef.current) {
+            const message = describe(error);
+            if (message !== lastStatusError.current) notify(message, 'error');
+            lastStatusError.current = message;
+          }
+        });
+    };
+    poll();
+    const timer = window.setInterval(poll, 1000);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+    };
+  }, [native, notify]);
+
+  useEffect(() => {
+    if (status?.error && status.error !== lastDownloadError.current)
+      notify(`Copisteria：${status.error} ${t('downloadSourceRetry')}`, 'error');
+    lastDownloadError.current = status?.error ?? null;
+  }, [status, notify, t]);
+
+  async function action(command: string, args?: Record<string, unknown>) {
+    busyRef.current = true;
+    request.current++;
+    setBusy(true);
+    try {
+      await invoke(command, args);
+      setStatus(await invoke<CopisteriaStatus>('management_copisteria_status'));
+    } catch (error) {
+      notify(describe(error), 'error');
+    } finally {
+      busyRef.current = false;
+      setBusy(false);
+    }
+  }
+  function link(url: string, label: string) {
+    return (
+      <a
+        className="omr-docs-link audiveris-link"
+        href={url}
+        target="_blank"
+        rel="noreferrer"
+        aria-label={label}
+        title={label}
+        onClick={(event) => {
+          if (native) {
+            event.preventDefault();
+            void invoke('open_external_url', { url }).catch((error) =>
+              notify(describe(error), 'error'),
+            );
+          }
+        }}
+      >
+        <ExternalLink aria-hidden="true" />
+      </a>
+    );
+  }
+  return (
+    <section className="settings-group" aria-labelledby="copisteria-title">
+      <h2 className="settings-group-title" id="copisteria-title">
+        Copisteria {link(projectUrl, t('copisteriaProjectWebsite'))}
+      </h2>
+      <div className="settings-list">
+        <div className="settings-row">
+          <div className="setting-copy">
+            <span className="setting-label" id="copisteria-label">
+              {t('copisteriaEnabled')}
+            </span>
+            <span className="setting-note" id="copisteria-description">
+              {t('copisteriaDescription')}
+              <br />
+              {t('audioSource', { source: 'ossia-music/copisteria-onnx' })}{' '}
+              {link(modelUrl, t('audioSourceWebsite'))}
+              {' · '}
+              {t(status?.installed ? 'audioModelSize' : 'audioDownloadSize', { size: '118 MiB' })}
+              {status?.installed && ` · ${t('audioInstalled')}`}
+              <br />
+              {t('audioLicense', { license: 'Apache-2.0' })}
+            </span>
+            {status && !status.supported && (
+              <span className="setting-note">{t('omrLocalUnsupported')}</span>
+            )}
+            {status?.error && (
+              <span className="setting-note" role="status">
+                {status.error}
+              </span>
+            )}
+          </div>
+          <div className="omr-install-control">
+            {status?.downloading && (
+              <span
+                className="setting-note"
+                role="progressbar"
+                aria-label={t('audioDownloading', { percent: status.progress })}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={status.progress}
+              >
+                {t('audioDownloading', { percent: status.progress })}
+              </span>
+            )}
+            {status &&
+              !status.downloading &&
+              !status.installed &&
+              (status.error || status.enabled) && (
+                <button
+                  className="secondary-button"
+                  type="button"
+                  disabled={busy || !status.supported}
+                  onClick={() =>
+                    void action(
+                      status.enabled
+                        ? 'management_copisteria_reinstall'
+                        : 'management_copisteria_set_enabled',
+                      status.enabled ? undefined : { enabled: true },
+                    )
+                  }
+                >
+                  {t('audioRetry')}
+                </button>
+              )}
+            {status?.installed && (
+              <DeleteDownloadButton
+                label="Copisteria"
+                disabled={busy || status.downloading}
+                onDelete={() => void action('management_copisteria_delete')}
+              />
+            )}
+            <button
+              className="switch"
+              type="button"
+              role="switch"
+              aria-labelledby="copisteria-label"
+              aria-describedby="copisteria-description"
+              aria-checked={status?.enabled ?? false}
+              disabled={!native || busy || !status?.supported}
+              onClick={() =>
+                void action('management_copisteria_set_enabled', { enabled: !status?.enabled })
+              }
+            >
+              <span />
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

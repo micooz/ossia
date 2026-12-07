@@ -1,5 +1,6 @@
 mod client;
 pub(super) mod config;
+mod copisteria;
 mod local;
 pub(super) use super::model_services as services;
 
@@ -26,6 +27,9 @@ pub(crate) fn transcribe(
         .ok_or_else(|| crate::invalid("model service was not selected"))?;
     if service == "audiveris" {
         return local::transcribe(home, format, input, context);
+    }
+    if service == "copisteria" {
+        return copisteria::transcribe(home, format, input, context);
     }
     let preferences = crate::preferences::load(home)?;
     if services::fingerprint_preferences(&preferences, service)? != context.model_service_config {

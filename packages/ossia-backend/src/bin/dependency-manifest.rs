@@ -1,4 +1,6 @@
-use ossia_backend::{audiveris, beat_this, mobimml_piano, muscriptor, ocr_data, realesrgan};
+use ossia_backend::{
+    audiveris, beat_this, copisteria, mobimml_piano, muscriptor, ocr_data, realesrgan,
+};
 use ossia_types::{AudiverisLanguage, RealEsrganVariant};
 use serde_json::{json, Value};
 
@@ -18,6 +20,9 @@ fn main() {
         entries.push(json!({"group":"beat-this", "path":format!("beat-this/{}/{}/{}", beat_this::REPOSITORY, beat_this::REVISION, name), "url":format!("https://huggingface.co/{}/resolve/{}/{}", beat_this::REPOSITORY, beat_this::REVISION, name), "size":size, "sha256":sha256}));
     }
     entries.push(json!({"group":"mobimml-piano", "path":format!("mobimml-piano/{}/{}/{}", mobimml_piano::REPOSITORY, mobimml_piano::REVISION, mobimml_piano::FILENAME), "url":format!("https://huggingface.co/{}/resolve/{}/{}", mobimml_piano::REPOSITORY, mobimml_piano::REVISION, mobimml_piano::FILENAME), "size":mobimml_piano::SIZE, "sha256":mobimml_piano::SHA256}));
+    for (name, size, sha256) in copisteria::FILES {
+        entries.push(json!({"group":"copisteria", "path":format!("copisteria/{}/{}/{name}", copisteria::REPOSITORY, copisteria::REVISION), "url":format!("https://huggingface.co/{}/resolve/{}/{name}", copisteria::REPOSITORY, copisteria::REVISION), "size":size, "sha256":sha256}));
+    }
     for language in [AudiverisLanguage::Eng, AudiverisLanguage::ChiSim] {
         let code = ocr_data::code(language);
         let (size, sha256) = ocr_data::metadata(release, language);

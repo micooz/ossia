@@ -36,6 +36,44 @@ fn audio_capability_reports_supported_options() {
 }
 
 #[test]
+fn copisteria_requires_enablement_and_reports_supported_formats() {
+    let home = tempfile::tempdir().unwrap();
+    assert!(list(home.path())
+        .unwrap()
+        .iter()
+        .all(|s| s.id != "copisteria"));
+    assert!(select(home.path(), Some("copisteria")).is_err());
+
+    let mut preferences = UiPreferences {
+        copisteria_enabled: true,
+        ..UiPreferences::default()
+    };
+    crate::preferences::save(home.path(), &preferences).unwrap();
+    let services = list(home.path()).unwrap();
+    let value =
+        serde_json::to_value(services.iter().find(|s| s.id == "copisteria").unwrap()).unwrap();
+    assert_eq!(value["ready"], false);
+    assert_eq!(value["status"], "not-installed");
+    assert_eq!(
+        value["capabilities"][0]["formats"],
+        serde_json::json!(["pdf", "png", "jpeg"])
+    );
+    assert_eq!(select(home.path(), None).unwrap(), "copisteria");
+    assert!(fingerprint(home.path(), "copisteria").unwrap().is_some());
+
+    preferences.audiveris_enabled = true;
+    crate::preferences::save(home.path(), &preferences).unwrap();
+    assert_eq!(
+        select(home.path(), Some("copisteria")).unwrap(),
+        "copisteria"
+    );
+    assert_eq!(
+        select(home.path(), None).unwrap_err().detail.unwrap()["reason"],
+        "model-service-required"
+    );
+}
+
+#[test]
 fn mobimml_piano_is_independent_and_has_no_instrument_options() {
     let home = tempfile::tempdir().unwrap();
     let preferences = UiPreferences {

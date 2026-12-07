@@ -95,6 +95,7 @@ fn main() {
         OmrCapabilities,
         OssiaOmrSettingsChange,
         AudiverisInstallStatus,
+        CopisteriaStatus,
         MuscriptorInstallStatus,
         MobimmlPianoStatus,
         BeatThisStatus,

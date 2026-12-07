@@ -14,6 +14,7 @@ import type {
 } from '../../generated/protocol.ts';
 import { useI18n } from '../../i18n.tsx';
 import { AudiverisLanguages } from './AudiverisLanguages.tsx';
+import { CopisteriaSettings } from './CopisteriaSettings.tsx';
 import { DeleteDownloadButton } from './DeleteDownloadButton.tsx';
 import { RealEsrganSettings } from './RealEsrganSettings.tsx';
 import { Segmented } from './ui.tsx';
@@ -338,6 +339,7 @@ export function OmrSettingsPage({
             )}
           </div>
         </section>
+        <CopisteriaSettings native={native} notify={notify} />
         <RealEsrganSettings native={native} notify={notify} />
         <section className="settings-group" aria-labelledby="ossia-omr-title">
           <h2 className="settings-group-title" id="ossia-omr-title">

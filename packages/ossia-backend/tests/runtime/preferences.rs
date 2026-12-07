@@ -269,6 +269,7 @@ fn legacy_preferences_use_the_default_storage_limit() {
             github_token: None,
             ossia_omr_provider: OssiaOmrProvider::Ossia,
             audiveris_enabled: false,
+            copisteria_enabled: false,
             muscriptor_enabled: false,
             muscriptor_models: Some(Vec::new()),
             realesrgan_enabled: false,
@@ -315,6 +316,7 @@ fn round_trips_all_preferences() {
         github_token: Some("github_pat_secret".into()),
         ossia_omr_provider: OssiaOmrProvider::Custom,
         audiveris_enabled: true,
+        copisteria_enabled: true,
         muscriptor_enabled: true,
         muscriptor_models: Some(vec![
             ossia_types::MuscriptorVariant::SmallFp32,

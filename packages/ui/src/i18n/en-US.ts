@@ -136,6 +136,9 @@ export const enUS = {
   omrLocalAvailableVersion: ' Update available: {version}.',
   omrLocalUpdate: 'Update',
   omrLocalInstall: 'Enable Audiveris model',
+  copisteriaEnabled: 'Enable Copisteria model',
+  copisteriaDescription: 'Recognizes staff notation in PDF, PNG, and JPEG files.',
+  copisteriaProjectWebsite: 'Copisteria project website',
   omrLocalLicense:
     'Audiveris is open-source optical music recognition (OMR) software licensed under AGPL-3.0-or-later.',
   omrLocalDownloadDescription:

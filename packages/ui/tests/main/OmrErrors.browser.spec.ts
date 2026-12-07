@@ -10,6 +10,117 @@ async function openRecognition(page: Page) {
   await page.getByRole('button', { name: '乐谱识别' }).click();
 }
 
+test('Copisteria download can be enabled and cancelled', async ({ page }, testInfo) => {
+  await openRecognition(page);
+  const toggle = page.getByRole('switch', { name: '启用 Copisteria 模型' });
+  await expect(toggle).toHaveAttribute('aria-checked', 'false');
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-checked', 'true');
+  await expect(page.getByRole('progressbar', { name: '下载中…40%' })).toBeVisible();
+  await page.locator('#copisteria-title').scrollIntoViewIfNeeded();
+  await page.screenshot({ path: testInfo.outputPath('copisteria-light.png') });
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.screenshot({ path: testInfo.outputPath('copisteria-dark.png') });
+  await expect(page.getByRole('button', { name: '取消下载' })).toHaveCount(0);
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-checked', 'false');
+  await expect(page.getByRole('progressbar', { name: '下载中…40%' })).toHaveCount(0);
+});
+
+test('Copisteria reports a failed download and can retry', async ({ page }) => {
+  await openRecognition(page);
+  await page.evaluate(() => {
+    type Bridge = { invoke: (command: string, args?: unknown) => Promise<unknown> };
+    const bridge = (window as unknown as { __TAURI_INTERNALS__: Bridge }).__TAURI_INTERNALS__;
+    const original = bridge.invoke;
+    let failed = true;
+    bridge.invoke = async (command, args) => {
+      if (command === 'management_copisteria_status' && failed) {
+        return {
+          supported: true,
+          enabled: false,
+          installed: false,
+          downloading: false,
+          progress: 0,
+          error: 'Checksum mismatch',
+        };
+      }
+      if (command === 'management_copisteria_set_enabled') failed = false;
+      return original(command, args);
+    };
+  });
+  await expect(page.locator('.toast-region').getByRole('alert')).toContainText('Checksum mismatch');
+  await page.getByRole('button', { name: '重试下载' }).click();
+  await expect(page.getByRole('progressbar', { name: '下载中…40%' })).toBeVisible();
+  await expect(page.getByRole('switch', { name: '启用 Copisteria 模型' })).toHaveAttribute(
+    'aria-checked',
+    'true',
+  );
+});
+
+test('Copisteria retries an enabled model with a checksum error', async ({ page }) => {
+  await openRecognition(page);
+  await page.evaluate(() => {
+    type Bridge = { invoke: (command: string, args?: unknown) => Promise<unknown> };
+    const bridge = (window as unknown as { __TAURI_INTERNALS__: Bridge }).__TAURI_INTERNALS__;
+    const original = bridge.invoke;
+    let damaged = true;
+    bridge.invoke = async (command, args) => {
+      if (command === 'management_copisteria_status')
+        return {
+          supported: true,
+          enabled: true,
+          installed: false,
+          downloading: !damaged,
+          progress: damaged ? 0 : 40,
+          error: damaged ? 'Copisteria model checksum mismatch' : null,
+        };
+      if (command === 'management_copisteria_reinstall') {
+        damaged = false;
+        return null;
+      }
+      return original(command, args);
+    };
+  });
+  await expect(page.getByText('Copisteria model checksum mismatch', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: '重试下载' }).click();
+  await expect(page.getByRole('progressbar', { name: '下载中…40%' })).toBeVisible();
+});
+
+test('Copisteria shows installed size and deletes the downloaded model', async ({ page }) => {
+  await openRecognition(page);
+  await page.evaluate(() => {
+    type Bridge = { invoke: (command: string, args?: unknown) => Promise<unknown> };
+    const bridge = (window as unknown as { __TAURI_INTERNALS__: Bridge }).__TAURI_INTERNALS__;
+    const original = bridge.invoke;
+    let installed = true;
+    bridge.invoke = async (command, args) => {
+      if (command === 'management_copisteria_status')
+        return {
+          supported: true,
+          enabled: installed,
+          installed,
+          downloading: false,
+          progress: 0,
+          error: null,
+        };
+      if (command === 'management_copisteria_delete') {
+        installed = false;
+        return null;
+      }
+      return original(command, args);
+    };
+  });
+  await expect(page.getByText('模型大小：118 MiB', { exact: false })).toBeVisible();
+  await page.getByRole('button', { name: '删除 Copisteria' }).click();
+  await page.getByRole('button', { name: '确认删除 Copisteria' }).click();
+  await expect(page.getByRole('switch', { name: '启用 Copisteria 模型' })).toHaveAttribute(
+    'aria-checked',
+    'false',
+  );
+  await expect(page.getByRole('button', { name: '删除 Copisteria' })).toHaveCount(0);
+});
+
 test('keeps language settings visible while refreshing after navigation', async ({ page }) => {
   await openRecognition(page);
   await page.getByRole('switch', { name: '启用 Audiveris 模型' }).click();

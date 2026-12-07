@@ -1,4 +1,5 @@
-use super::muscriptor::{atomic_write, configure_worker, discard_corrupt, terminate, WORKER};
+use super::super::worker::{configure_worker, terminate};
+use super::muscriptor::{atomic_write, discard_corrupt, WORKER};
 use crate::{AppError, ErrorCode, Result};
 use ossia_engine::RunContext;
 use ossia_types::ContentHash;

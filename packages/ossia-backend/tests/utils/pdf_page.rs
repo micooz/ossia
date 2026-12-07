@@ -32,6 +32,25 @@ fn renders_selected_page_and_respects_rotation_and_crop() {
 }
 
 #[test]
+fn recognition_rasterization_preserves_page_order_and_existing_files() {
+    let root = tempfile::tempdir().unwrap();
+    let input = root.path().join("input.pdf");
+    let pages = root.path().join("pages");
+    fs::create_dir(&pages).unwrap();
+    fs::write(&input, sample_pdf()).unwrap();
+    assert!(rasterize_pdf_for_recognition(&input, &pages, 1).is_err());
+    assert_eq!(fs::read_dir(&pages).unwrap().count(), 0);
+    let paths = rasterize_pdf_for_recognition(&input, &pages, 2).unwrap();
+    assert_eq!(paths.len(), 2);
+    assert_eq!(paths[0].file_name().unwrap(), "page-0001.png");
+    assert_eq!(paths[1].file_name().unwrap(), "page-0002.png");
+    let original = fs::read(&paths[0]).unwrap();
+    assert!(original.starts_with(b"\x89PNG\r\n\x1a\n"));
+    assert!(rasterize_pdf_for_recognition(&input, &pages, 2).is_err());
+    assert_eq!(fs::read(&paths[0]).unwrap(), original);
+}
+
+#[test]
 fn rejects_invalid_input_page_and_dimensions() {
     assert!(render_bytes(b"not a pdf".to_vec(), 1, 300).is_err());
     assert!(render_bytes(sample_pdf(), 0, 300).is_err());

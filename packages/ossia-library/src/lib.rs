@@ -6,6 +6,7 @@ mod db;
 mod documentation;
 mod documents;
 mod evidence;
+mod import_diagnostics;
 mod initial;
 pub use documentation::Documentation;
 mod lifecycle;
@@ -20,6 +21,7 @@ mod storage_manager;
 mod test_support;
 mod trash;
 
+pub use import_diagnostics::add_recognition_render_diagnostics;
 pub use ossia_engine::{CompileOptions, Engine, RunContext};
 pub use ossia_types::*;
 use rusqlite::{params, Connection, OptionalExtension};
@@ -171,6 +173,7 @@ impl Library {
         if !svg {
             return Err(import_error(compile_error(&render), &report, Some(&render)));
         }
+        add_recognition_render_diagnostics(&mut report, &render)?;
         report.playback_error = render
             .format_errors
             .iter()

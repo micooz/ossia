@@ -262,6 +262,9 @@ export function verifyMaterials(resources, entry, commit) {
     'documentation',
     'rust',
     'npm',
+    'copisteria/LICENSE',
+    'copisteria/NOTICE',
+    'copisteria/MUSICOCR-LICENSE',
   ]) {
     if (!fs.existsSync(path.join(licenses, relative))) {
       throw new Error(`packaged license materials are missing ${relative}`);

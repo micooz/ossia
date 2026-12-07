@@ -1,0 +1,159 @@
+//! Supervise the local Copisteria worker for an OMR job.
+use crate::{AppError, ErrorCode, Result};
+use ossia_engine::RunContext;
+use ossia_types::{Diagnostic, OmrSourceFormat, Severity};
+use std::{
+    fs, io,
+    path::Path,
+    process::{Child, Command, Stdio},
+    sync::Mutex,
+    time::Duration,
+};
+
+static WORKER: Mutex<()> = Mutex::new(());
+const MAX_OUTPUT: u64 = 128 * 1024 * 1024;
+const MAX_LOG: u64 = 1024 * 1024;
+
+pub(super) fn transcribe(
+    home: &Path,
+    format: OmrSourceFormat,
+    input: &[u8],
+    context: &RunContext,
+) -> Result<(Vec<u8>, Vec<Diagnostic>)> {
+    context.check()?;
+    ossia_models::formats::validate(format, None, None, input)?;
+    if matches!(format, OmrSourceFormat::Tiff) {
+        return Err(crate::invalid("Copisteria does not yet support TIFF input"));
+    }
+    let preferences = crate::preferences::load(home)?;
+    if !preferences.copisteria_enabled || !crate::copisteria::installed(home) {
+        return Err(AppError::new(
+            ErrorCode::RuntimeUnavailable,
+            "Copisteria is not enabled and installed",
+        ));
+    }
+    if context.model_service_config.as_ref() != Some(&super::services::copisteria_fingerprint()) {
+        return Err(AppError::new(
+            ErrorCode::Conflict,
+            "Copisteria model changed; submit the operation again",
+        ));
+    }
+    let _guard = loop {
+        context.check()?;
+        match WORKER.try_lock() {
+            Ok(guard) => break guard,
+            Err(std::sync::TryLockError::WouldBlock) => {
+                std::thread::sleep(Duration::from_millis(50))
+            }
+            Err(_) => {
+                return Err(AppError::new(
+                    ErrorCode::RuntimeUnavailable,
+                    "Copisteria worker is unavailable",
+                ))
+            }
+        }
+    };
+    crate::copisteria::verify_with(home, &|| {
+        context.check().map_err(|e| io::Error::other(e.message))
+    })
+    .map_err(|error| {
+        context
+            .check()
+            .err()
+            .unwrap_or_else(|| crate::storage(error))
+    })?;
+    context.check()?;
+    let root = home.join("omr/jobs");
+    fs::create_dir_all(&root).map_err(crate::storage)?;
+    let job = tempfile::Builder::new()
+        .prefix("copisteria-")
+        .tempdir_in(&root)
+        .map_err(crate::storage)?;
+    let extension = match format {
+        OmrSourceFormat::Pdf => "pdf",
+        OmrSourceFormat::Png => "png",
+        OmrSourceFormat::Jpeg => "jpg",
+        OmrSourceFormat::Tiff => unreachable!(),
+    };
+    let source = job.path().join(format!("input.{extension}"));
+    fs::write(&source, input).map_err(crate::storage)?;
+    let out = job.path().join("out");
+    fs::create_dir(&out).map_err(crate::storage)?;
+    let output = out.join("result.xml");
+    let log_path = job.path().join("worker.log");
+    let log = fs::File::create(&log_path).map_err(crate::storage)?;
+    let mut command = Command::new(std::env::current_exe().map_err(crate::storage)?);
+    command
+        .arg("__copisteria_worker")
+        .arg(crate::copisteria::model_dir(home))
+        .arg(&output)
+        .arg(&source)
+        .stdin(Stdio::null())
+        .stdout(log.try_clone().map_err(crate::storage)?)
+        .stderr(log);
+    super::super::worker::configure_worker(&mut command);
+    context.report_progress("recognizing-score", None);
+    let mut child = command.spawn().map_err(|e| {
+        AppError::new(
+            ErrorCode::RuntimeUnavailable,
+            format!("Cannot start Copisteria worker: {e}"),
+        )
+    })?;
+    wait_worker(&mut child, &log_path, context)?;
+    if fs::metadata(&output).map_err(crate::storage)?.len() > MAX_OUTPUT {
+        return Err(crate::invalid("Copisteria output is too large"));
+    }
+    context.report_progress("validating-score", None);
+    let xml = fs::read(output).map_err(crate::storage)?;
+    ossia_models::musicxml::validate_score(&xml)?;
+    let diagnostics = vec![Diagnostic {
+        severity: Severity::Warning,
+        message:
+            "Copisteria recognition may omit beams and other notation; review the imported score"
+                .into(),
+        raw_position: None,
+        position: None,
+    }];
+    Ok((xml, diagnostics))
+}
+
+fn wait_worker(child: &mut Child, log_path: &Path, context: &RunContext) -> Result<()> {
+    let status = loop {
+        if let Err(error) = context.check() {
+            super::super::worker::terminate(child);
+            return Err(error);
+        }
+        if fs::metadata(log_path).is_ok_and(|m| m.len() > MAX_LOG) {
+            super::super::worker::terminate(child);
+            return Err(AppError::new(
+                ErrorCode::CompileFailed,
+                "Copisteria worker log exceeded its limit",
+            ));
+        }
+        match child.try_wait() {
+            Ok(Some(status)) => break status,
+            Ok(None) => {}
+            Err(error) => {
+                super::super::worker::terminate(child);
+                return Err(crate::storage(error));
+            }
+        }
+        std::thread::sleep(Duration::from_millis(50));
+    };
+    context.check()?;
+    if !status.success() {
+        let message = fs::read_to_string(log_path).unwrap_or_default();
+        return Err(AppError::new(
+            ErrorCode::CompileFailed,
+            format!(
+                "Copisteria worker failed: {}",
+                message.chars().take(2000).collect::<String>().trim()
+            ),
+        ));
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+#[path = "../../../tests/core/omr/copisteria.rs"]
+mod tests;

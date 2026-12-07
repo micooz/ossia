@@ -65,6 +65,27 @@ pub(crate) fn list(home: &Path) -> Result<Vec<ModelService>> {
             },
         });
     }
+    if preferences.copisteria_enabled {
+        let installed = crate::copisteria::installed(home);
+        services.push(ModelService {
+            id: "copisteria",
+            name: "Copisteria",
+            location: "local",
+            capabilities: vec![ModelCapability {
+                id: "score_transcription",
+                formats: vec!["pdf", "png", "jpeg"],
+                languages: None,
+                audio_options: None,
+                instruments: None,
+            }],
+            ready: installed,
+            status: if installed {
+                "installed"
+            } else {
+                "not-installed"
+            },
+        });
+    }
     if preferences.realesrgan_enabled {
         for model in &preferences.realesrgan_models {
             let (id, name) = match model {
@@ -318,6 +339,9 @@ fn select_audio_from(
 
 /// Bind queued remote operations to the address and key selected at submission.
 pub(crate) fn fingerprint(home: &Path, service: &str) -> Result<Option<ossia_types::ContentHash>> {
+    if service == "copisteria" {
+        return Ok(Some(copisteria_fingerprint()));
+    }
     if service == "mobimml-piano" {
         return Ok(Some(mobimml_piano_fingerprint()));
     }
@@ -332,6 +356,21 @@ pub(crate) fn fingerprint(home: &Path, service: &str) -> Result<Option<ossia_typ
     }
     let preferences = crate::preferences::load(home)?;
     fingerprint_preferences(&preferences, service)
+}
+
+pub(super) fn copisteria_fingerprint() -> ossia_types::ContentHash {
+    let files: Vec<_> = crate::copisteria::FILES
+        .iter()
+        .map(|(name, size, hash)| (*name, *size, *hash))
+        .collect();
+    let bytes = serde_json::to_vec(&(
+        crate::copisteria::REPOSITORY,
+        crate::copisteria::REVISION,
+        crate::copisteria::ADAPTER_VERSION,
+        files,
+    ))
+    .expect("static Copisteria model metadata");
+    ossia_types::ContentHash::of(&bytes)
 }
 
 pub(super) fn mobimml_piano_fingerprint() -> ossia_types::ContentHash {

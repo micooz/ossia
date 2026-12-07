@@ -3,7 +3,28 @@
     windows_subsystem = "windows"
 )]
 
+#[cfg(any(
+    all(target_os = "macos", target_arch = "aarch64"),
+    all(target_os = "windows", target_arch = "x86_64")
+))]
+mod copisteria_worker;
+
 fn main() {
+    #[cfg(any(
+        all(target_os = "macos", target_arch = "aarch64"),
+        all(target_os = "windows", target_arch = "x86_64")
+    ))]
+    if std::env::args_os()
+        .nth(1)
+        .is_some_and(|arg| arg == "__copisteria_worker")
+    {
+        let args: Vec<_> = std::env::args_os().skip(2).collect();
+        if let Err(error) = copisteria_worker::run(&args) {
+            eprintln!("Copisteria worker: {error:#}");
+            std::process::exit(1);
+        }
+        return;
+    }
     #[cfg(any(
         all(target_os = "macos", target_arch = "aarch64"),
         all(target_os = "windows", target_arch = "x86_64")

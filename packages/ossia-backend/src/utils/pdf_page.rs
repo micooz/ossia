@@ -7,7 +7,7 @@ use serde_json::{json, Value};
 use std::{
     fs,
     io::Write,
-    path::Path,
+    path::{Path, PathBuf},
     process::{Command, Stdio},
     sync::Mutex,
     time::{Duration, Instant},
@@ -147,6 +147,15 @@ fn render_bytes(
 ) -> std::result::Result<(Vec<u8>, Value), String> {
     validate_parameters(page, dpi)?;
     let pdf = Pdf::new(bytes).map_err(|e| format!("invalid or unsupported PDF: {e:?}"))?;
+    render_document_page(&pdf, page, dpi)
+}
+
+fn render_document_page(
+    pdf: &Pdf,
+    page: u32,
+    dpi: u32,
+) -> std::result::Result<(Vec<u8>, Value), String> {
+    validate_parameters(page, dpi)?;
     let pages = pdf.pages();
     let p = pages
         .get((page - 1) as usize)
@@ -186,6 +195,38 @@ fn render_bytes(
         png,
         json!({"pageCount": pages.len(), "width": width, "height": height}),
     ))
+}
+
+/// Rasterize all pages for a supervised local recognition worker.
+/// The output directory must be a private, initially empty job directory.
+pub fn rasterize_pdf_for_recognition(
+    input: &Path,
+    directory: &Path,
+    max_pages: usize,
+) -> std::result::Result<Vec<PathBuf>, String> {
+    let metadata = fs::symlink_metadata(input).map_err(|e| e.to_string())?;
+    if !metadata.is_file() || metadata.len() == 0 || metadata.len() > MAX_INPUT {
+        return Err("invalid PDF input size".into());
+    }
+    let pdf = Pdf::new(fs::read(input).map_err(|e| e.to_string())?)
+        .map_err(|e| format!("invalid or unsupported PDF: {e:?}"))?;
+    let count = pdf.pages().len();
+    if count == 0 || count > max_pages.min(256) {
+        return Err("invalid PDF page count".into());
+    }
+    let mut paths = Vec::with_capacity(count);
+    for page in 1..=count {
+        let (png, _) = render_document_page(&pdf, page as u32, 200)?;
+        let path = directory.join(format!("page-{page:04}.png"));
+        let mut file = fs::OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(&path)
+            .map_err(|e| e.to_string())?;
+        file.write_all(&png).map_err(|e| e.to_string())?;
+        paths.push(path);
+    }
+    Ok(paths)
 }
 
 #[cfg(test)]

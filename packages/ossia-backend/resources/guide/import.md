@@ -186,6 +186,14 @@ but lyrics and other text may be missing. Ask the user to configure services in
 **Model services → Score transcription**; MCP and CLI cannot change settings.
 Changes apply to subsequent operations without restarting the backend.
 
+Local Copisteria supports PDF, PNG and JPEG. It can omit
+beams and other notation, and conversion may report rhythmic conflicts. Inspect
+the original and the resulting score, including markings and playback; do not
+infer accuracy from a successful job or render. TIFF requires another service.
+Copisteria cannot yet reconstruct multi-measure rests and may refuse scores
+with them. It may also refuse repeat endings whose extent is unclear. Use
+another recognition service in those cases.
+
 For online transcription, the user can select **Ossia OMR** or **Custom** and
 enter its access key there. A custom service also needs an HTTPS base URL (HTTP
 is accepted for loopback). The services store keys separately. Do not ask for a
