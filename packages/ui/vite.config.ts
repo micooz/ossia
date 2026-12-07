@@ -7,7 +7,9 @@ import type { Connect, Plugin } from 'vite';
 
 import { createDevProxyLogging } from './dev-proxy.ts';
 
-const devProxyLogging = createDevProxyLogging(createLogger());
+const devOrigin = 'http://127.0.0.1:5173';
+const backendOrigin = 'http://127.0.0.1:3211';
+const devProxyLogging = createDevProxyLogging(createLogger(), { devOrigin, backendOrigin });
 
 function skillResources(): Plugin {
   return {
@@ -75,7 +77,7 @@ export default defineConfig(({ mode }) => {
       strictPort: true,
       proxy: {
         '/api': {
-          target: 'http://127.0.0.1:3211',
+          target: backendOrigin,
           changeOrigin: true,
           configure: devProxyLogging.configure,
         },

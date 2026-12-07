@@ -1,6 +1,9 @@
 import type { Logger, ProxyOptions } from 'vite';
 
-export function createDevProxyLogging(base: Logger) {
+export function createDevProxyLogging(
+  base: Logger,
+  { devOrigin, backendOrigin }: { devOrigin: string; backendOrigin: string },
+) {
   let unavailable = false;
   const logger: Logger = {
     ...base,
@@ -22,6 +25,9 @@ export function createDevProxyLogging(base: Logger) {
     },
   };
   const configure: NonNullable<ProxyOptions['configure']> = (proxy) => {
+    proxy.on('proxyReq', (request, incoming) => {
+      if (incoming.headers.origin === devOrigin) request.setHeader('origin', backendOrigin);
+    });
     proxy.on('proxyRes', () => {
       unavailable = false;
     });
