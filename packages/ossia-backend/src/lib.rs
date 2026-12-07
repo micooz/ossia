@@ -24,6 +24,7 @@ pub mod skills;
 mod starter;
 pub mod update_status;
 mod utils;
+pub use utils::run_pdf_worker;
 pub use core::*;
 pub use ossia_types::*;
 use input::read_input_file;

@@ -132,6 +132,8 @@ If low image quality may be causing transcription failure or inaccuracies, use
 `ossia_utils` (CLI: `ossia utils`) with `action: "resize-image"` to enlarge a
 PNG or JPEG copy and retry; pass `path`, a new `outputPath` ending in `.png`,
 and `scale`. Compare the result with the original.
+For a PDF, use `ossia_utils` with `action: "pdf-to-image"`, `path`, a new
+PNG `outputPath`, 1-based `page`, and `dpi` (such as 300), then retry the image.
 
 Compare the candidate with the original image or PDF, including notes, rhythm,
 voices and markings. If the result is unusable or materially inaccurate, try

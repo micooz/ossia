@@ -3,6 +3,9 @@ use serde::Deserialize;
 use serde_json::Value;
 
 mod image_resize;
+mod pdf_page;
+
+pub use pdf_page::run_pdf_worker;
 
 /// Run a local utility selected by action.
 #[derive(Debug, Deserialize, schemars::JsonSchema)]
@@ -18,6 +21,18 @@ pub enum UtilsArgs {
         /// Scale applied to both dimensions, greater than 1 and at most 4.
         scale: f64,
     },
+    /// Render one PDF page into a new PNG file.
+    PdfToImage {
+        /// Absolute path to a PDF file.
+        path: String,
+        /// Absolute path to a new PNG file; existing files are never overwritten.
+        #[serde(rename = "outputPath")]
+        output_path: String,
+        /// Page number, starting at 1.
+        page: u32,
+        /// Rendering resolution in DPI, from 72 to 600.
+        dpi: u32,
+    },
 }
 
 pub(crate) fn run(args: UtilsArgs) -> Result<Value> {
@@ -29,6 +44,15 @@ pub(crate) fn run(args: UtilsArgs) -> Result<Value> {
         } => {
             let bytes = crate::read_input_file(&path, "resize image")?;
             image_resize::resize(&path, &output_path, scale, &bytes)
+        }
+        UtilsArgs::PdfToImage {
+            path,
+            output_path,
+            page,
+            dpi,
+        } => {
+            let bytes = crate::read_input_file(&path, "render PDF page")?;
+            pdf_page::render(&path, &output_path, page, dpi, &bytes)
         }
     }
 }

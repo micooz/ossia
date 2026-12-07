@@ -70,6 +70,8 @@ export function collectRustLicenses(packages, destination, { music21BsdPath } = 
       files.push(music21BsdPath);
       files.push(path.join(manifestDir, 'README.md'));
     }
+    if (pkg.name === 'hayro-font') files.push(path.join(manifestDir, 'assets', 'LICENSE_FOXIT'));
+    if (pkg.name === 'hayro-cmap') files.push(path.join(manifestDir, 'assets', 'LICENSE.txt'));
     if (pkg.license_file) {
       const declared = path.resolve(manifestDir, pkg.license_file);
       if (fs.existsSync(declared)) files.push(declared);

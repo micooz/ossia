@@ -17,6 +17,7 @@ ossia-engine = { path = "../ossia-engine" }
 ossia-library = { path = "../ossia-library" }
 ossia-integrations = { path = "../ossia-integrations" }
 image = { version = "=0.25.10", default-features = false, features = ["png", "jpeg"] }
+hayro = "=0.9.0"
 serde.workspace = true
 serde_json.workspace = true
 serde-saphyr = { version = "2", default-features = false, features = ["deserialize", "serialize"] }
@@ -78,6 +79,7 @@ windows-sys = { version = "0.101", features = [
 windows-sys = { version = "0.101", features = ["Win32_UI_WindowsAndMessaging"] }
 
 [dev-dependencies]
+lopdf = { version = "=0.47.0", default-features = false }
 rusqlite = { version = "0.43.0", default-features = false, features = ["bundled"] }
 reqwest = { version = "0.13", default-features = false, features = ["json", "multipart", "stream"] }
 rmcp = { version = "3.10", features = ["client", "transport-child-process"] }

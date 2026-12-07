@@ -63,3 +63,7 @@ rusqlite = { version = "0.43.0", default-features = false, features = ["bundled"
 [[test]]
 name = "audio_worker"
 path = "tests/audio_worker.rs"
+
+[[test]]
+name = "pdf_worker"
+path = "tests/pdf_worker.rs"

@@ -67,6 +67,34 @@ test('Rust materials include copyright notices alongside an explicit license fil
   }
 });
 
+test('Hayro embedded font and CMap licenses are included', () => {
+  const root = temporaryRoot();
+  try {
+    const packages = ['hayro-font', 'hayro-cmap'].map((name) => {
+      const source = path.join(root, name);
+      fs.mkdirSync(path.join(source, 'assets'), { recursive: true });
+      fs.writeFileSync(path.join(source, 'LICENSE-MIT'), 'crate license');
+      fs.writeFileSync(
+        path.join(source, 'assets', name === 'hayro-font' ? 'LICENSE_FOXIT' : 'LICENSE.txt'),
+        'asset license',
+      );
+      return {
+        name,
+        version: '1',
+        manifest_path: path.join(source, 'Cargo.toml'),
+        license: 'MIT',
+        source: 'registry',
+      };
+    });
+    const destination = path.join(root, 'licenses');
+    const entries = collectRustLicenses(packages, destination);
+    assert.ok(entries[0].licenseFiles.includes('hayro-font@1/LICENSE_FOXIT'));
+    assert.ok(entries[1].licenseFiles.includes('hayro-cmap@1/LICENSE.txt'));
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test('music21 materials include its AGPL and upstream BSD licenses', () => {
   const root = temporaryRoot();
   try {

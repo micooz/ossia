@@ -6,6 +6,16 @@
 fn main() {
     if std::env::args_os()
         .nth(1)
+        .is_some_and(|arg| arg == "__pdf_worker")
+    {
+        if let Err(error) = ossia_backend::run_pdf_worker() {
+            eprintln!("PDF worker: {error}");
+            std::process::exit(1);
+        }
+        return;
+    }
+    if std::env::args_os()
+        .nth(1)
         .is_some_and(|arg| arg == "__musicxml_worker")
     {
         let args: Vec<_> = std::env::args_os().skip(2).collect();

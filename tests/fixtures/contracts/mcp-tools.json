@@ -133,6 +133,44 @@
             "scale"
           ],
           "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Render one PDF page into a new PNG file.",
+          "properties": {
+            "action": {
+              "const": "pdf-to-image",
+              "type": "string"
+            },
+            "dpi": {
+              "description": "Rendering resolution in DPI, from 72 to 600.",
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "outputPath": {
+              "description": "Absolute path to a new PNG file; existing files are never overwritten.",
+              "type": "string"
+            },
+            "page": {
+              "description": "Page number, starting at 1.",
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "path": {
+              "description": "Absolute path to a PDF file.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "path",
+            "outputPath",
+            "page",
+            "dpi"
+          ],
+          "type": "object"
         }
       ],
       "title": "UtilsArgs",
