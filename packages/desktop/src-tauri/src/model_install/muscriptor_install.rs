@@ -36,6 +36,7 @@ struct State {
     waiting: bool,
     progress: u8,
     error: Option<String>,
+    cleanup_error: Option<String>,
 }
 
 impl Manager {
@@ -56,15 +57,24 @@ impl Manager {
             .map(|model| {
                 let task = self.task(model);
                 let state = task.lock().unwrap_or_else(|e| e.into_inner());
+                let installed = ossia_backend::muscriptor::installed_release(home, model);
+                let target = ossia_backend::muscriptor::model(model);
                 MuscriptorModelStatus {
                     model,
                     recommended: model == MuscriptorVariant::MediumFp16,
                     enabled: selected.contains(&model),
-                    installed: ossia_backend::muscriptor::installed(home, model),
+                    installed: installed.is_some(),
+                    installed_version: installed.map(|release| release.revision.to_owned()),
+                    installed_source: installed.map(|release| release.repository.to_owned()),
+                    target_version: target.revision.to_owned(),
+                    target_source: target.repository.to_owned(),
+                    update_available: installed
+                        .is_some_and(|release| release.revision != target.revision),
                     downloading: state.downloading,
                     waiting: state.waiting,
                     progress: state.progress,
                     error: state.error.clone(),
+                    cleanup_error: state.cleanup_error.clone(),
                 }
             })
             .collect();
@@ -126,6 +136,18 @@ impl Manager {
     pub async fn delete(&self, home: &Path, model: MuscriptorVariant) -> Result<()> {
         self.cancel(model);
         let _install_guard = install_lock(model).lock().await;
+        let _publisher = ossia_backend::model_lease::try_exclusive(
+            home,
+            &format!("install-{}", ossia_backend::muscriptor::lease_name(model)),
+        )
+        .map_err(failure)?
+        .ok_or_else(|| failure("MuScriptor is being updated; retry shortly"))?;
+        let _lease = ossia_backend::model_lease::try_mutation(
+            home,
+            ossia_backend::muscriptor::lease_name(model),
+        )
+        .map_err(failure)?
+        .ok_or_else(|| failure("MuScriptor is in use; retry after the current task finishes"))?;
         let _preferences_guard = ossia_backend::preferences::lock(home)?;
         self.cancel(model);
         let mut preferences = ossia_backend::preferences::load(home)?;
@@ -133,12 +155,10 @@ impl Manager {
         models.retain(|item| *item != model);
         preferences.muscriptor_models = Some(models);
         ossia_backend::preferences::save(home, &preferences)?;
-        let path = ossia_backend::muscriptor::model_dir(home, model);
-        match fs::remove_dir_all(path) {
-            Ok(()) => Ok(()),
-            Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(()),
-            Err(error) => Err(failure(error)),
+        for release in ossia_backend::muscriptor::releases(model) {
+            remove_release(home, model, &release)?;
         }
+        Ok(())
     }
 
     pub fn reinstall(&self, home: std::path::PathBuf, model: MuscriptorVariant) {
@@ -163,9 +183,84 @@ impl Manager {
                 }
                 Err(error) => Err(error),
             };
+            let installed = result.is_ok();
             finish_install(&home, &inner, generation, model, result);
+            if installed {
+                start_cleanup(home, model, inner);
+            }
         });
     }
+    pub fn cleanup(&self, home: std::path::PathBuf, model: MuscriptorVariant) {
+        start_cleanup(home, model, self.task(model));
+    }
+}
+
+fn remove_release(
+    home: &Path,
+    variant: MuscriptorVariant,
+    release: &ossia_backend::muscriptor::Model,
+) -> Result<()> {
+    match fs::remove_dir_all(ossia_backend::muscriptor::release_dir(
+        home, variant, release,
+    )) {
+        Ok(()) => Ok(()),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(()),
+        Err(error) => Err(failure(error)),
+    }
+}
+
+fn start_cleanup(home: std::path::PathBuf, variant: MuscriptorVariant, state: Arc<Mutex<State>>) {
+    tauri::async_runtime::spawn(async move {
+        loop {
+            let guard = install_lock(variant).lock().await;
+            let result = cleanup(&home, variant);
+            drop(guard);
+            match result {
+                Ok(true) => {
+                    state
+                        .lock()
+                        .unwrap_or_else(|e| e.into_inner())
+                        .cleanup_error = None;
+                    return;
+                }
+                Ok(false) => tokio::time::sleep(Duration::from_secs(1)).await,
+                Err(error) => {
+                    state
+                        .lock()
+                        .unwrap_or_else(|e| e.into_inner())
+                        .cleanup_error = Some(error.message);
+                    return;
+                }
+            }
+        }
+    });
+}
+
+fn cleanup(home: &Path, variant: MuscriptorVariant) -> Result<bool> {
+    use ossia_backend::muscriptor as model;
+    let target = model::model(variant);
+    if model::installed_release(home, variant)
+        .is_none_or(|release| release.revision != target.revision)
+    {
+        return Ok(true);
+    }
+    let obsolete: Vec<_> = model::releases(variant)
+        .iter()
+        .filter(|release| release.revision != target.revision)
+        .map(|release| {
+            ossia_backend::model_lease::Obsolete::Directory(model::release_dir(
+                home, variant, release,
+            ))
+        })
+        .collect();
+    ossia_backend::model_lease::cleanup(
+        home,
+        model::lease_name(variant),
+        &model::release_dir(home, variant, &target),
+        target.files,
+        &obsolete,
+    )
+    .map_err(failure)
 }
 
 fn finish_install(
@@ -181,7 +276,7 @@ fn finish_install(
         return;
     }
     let mut error = result.err().map(|error| error.message);
-    if error.is_some() {
+    if error.is_some() && !ossia_backend::muscriptor::installed(home, model) {
         let rollback = file_guard.and_then(|_guard| {
             let mut preferences = ossia_backend::preferences::load(home)?;
             let mut models = preferences.muscriptor_models();
@@ -336,10 +431,21 @@ where
         }
         done += size;
     }
-    if *cancelled.borrow() {
+    let _publisher = super::publish_lease(
+        home,
+        ossia_backend::muscriptor::lease_name(variant),
+        &mut cancelled,
+    )
+    .await?;
+    let state = inner.lock().unwrap_or_else(|e| e.into_inner());
+    if *cancelled.borrow() || state.generation != generation {
         return Err(failure("Download cancelled"));
     }
-    let destination = ossia_backend::muscriptor::model_dir(home, variant);
+    let destination = ossia_backend::muscriptor::release_dir(
+        home,
+        variant,
+        &ossia_backend::muscriptor::model(variant),
+    );
     let parent = destination
         .parent()
         .ok_or_else(|| failure("Invalid model path"))?;
@@ -360,6 +466,7 @@ where
     } else {
         fs::rename(stage.path(), &destination).map_err(failure)?;
     }
+    drop(state);
     Ok(())
 }
 

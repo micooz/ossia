@@ -22,10 +22,6 @@ use std::{
     time::Duration,
 };
 
-#[cfg(any(
-    target_os = "macos",
-    all(target_os = "windows", target_arch = "x86_64")
-))]
 static INSTALL_LOCK: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
 
 pub(crate) fn installed(home: &Path) -> Option<bool> {
@@ -51,6 +47,7 @@ struct Inner {
     downloading: bool,
     progress: u8,
     error: Option<String>,
+    cleanup_error: Option<String>,
 }
 
 impl AudiverisInstallManager {
@@ -67,6 +64,7 @@ impl AudiverisInstallManager {
             downloading: state.downloading,
             progress: state.progress,
             error: state.error.clone(),
+            cleanup_error: state.cleanup_error.clone(),
         }
     }
 
@@ -78,13 +76,19 @@ impl AudiverisInstallManager {
         self.start(home, true, true);
     }
 
+    pub fn cleanup(&self, home: std::path::PathBuf) {
+        start_cleanup(home, self.inner.clone());
+    }
+
     pub async fn delete(&self, home: &Path) -> Result<()> {
         self.set_enabled(home.to_path_buf(), false);
-        #[cfg(any(
-            target_os = "macos",
-            all(target_os = "windows", target_arch = "x86_64")
-        ))]
         let _install_guard = INSTALL_LOCK.lock().await;
+        let _publisher = ossia_backend::model_lease::try_exclusive(home, "install-audiveris")
+            .map_err(failure)?
+            .ok_or_else(|| failure("Audiveris is being updated; retry shortly"))?;
+        let _lease = ossia_backend::model_lease::try_mutation(home, "audiveris")
+            .map_err(failure)?
+            .ok_or_else(|| failure("Audiveris is in use; retry after the current task finishes"))?;
         let _guard = ossia_backend::preferences::lock(home)?;
         self.set_enabled(home.to_path_buf(), false);
         let mut preferences = ossia_backend::preferences::load(home)?;
@@ -144,9 +148,83 @@ impl AudiverisInstallManager {
                 let _ = (receiver, source);
                 Err(failure("Unsupported platform"))
             };
+            let installed = result.is_ok();
             finish_install(&home, &inner, generation, result, !update);
+            if installed {
+                start_cleanup(home, inner);
+            }
         });
     }
+}
+
+fn start_cleanup(home: std::path::PathBuf, inner: Arc<Mutex<Inner>>) {
+    tauri::async_runtime::spawn(async move {
+        loop {
+            let guard = INSTALL_LOCK.lock().await;
+            let result = cleanup(&home);
+            drop(guard);
+            match result {
+                Ok(true) => {
+                    inner
+                        .lock()
+                        .unwrap_or_else(|e| e.into_inner())
+                        .cleanup_error = None;
+                    return;
+                }
+                Ok(false) => tokio::time::sleep(std::time::Duration::from_secs(1)).await,
+                Err(error) => {
+                    inner
+                        .lock()
+                        .unwrap_or_else(|e| e.into_inner())
+                        .cleanup_error = Some(error.message);
+                    return;
+                }
+            }
+        }
+    });
+}
+
+fn cleanup(home: &Path) -> Result<bool> {
+    cleanup_versions(
+        home,
+        ossia_backend::audiveris::TARGET_VERSION,
+        ossia_backend::audiveris::VERSIONS,
+    )
+}
+
+fn cleanup_versions(home: &Path, target: &str, versions: &[&str]) -> Result<bool> {
+    if ossia_backend::audiveris::executable(home, target).is_none() {
+        return Ok(true);
+    }
+    if !versions.iter().any(|version| {
+        *version != target
+            && ossia_backend::model_paths::audiveris(home)
+                .join(version)
+                .exists()
+    }) {
+        return Ok(true);
+    }
+    let Some(_publisher) =
+        ossia_backend::model_lease::try_exclusive(home, "install-audiveris").map_err(failure)?
+    else {
+        return Ok(false);
+    };
+    let Some(_lease) =
+        ossia_backend::model_lease::try_mutation(home, "audiveris").map_err(failure)?
+    else {
+        return Ok(false);
+    };
+    for version in versions {
+        if *version == target {
+            continue;
+        }
+        match std::fs::remove_dir_all(ossia_backend::model_paths::audiveris(home).join(version)) {
+            Ok(()) => {}
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
+            Err(error) => return Err(failure(error)),
+        }
+    }
+    Ok(true)
 }
 
 fn self_update_available(home: &Path) -> bool {
@@ -200,6 +278,7 @@ async fn install_from_source(
         guard = INSTALL_LOCK.lock() => guard,
         _ = cancelled.changed() => return Err(failure("Installation cancelled")),
     };
+    let _publisher = super::publish_lease(home, "audiveris", &mut cancelled).await?;
     if *cancelled.borrow() {
         return Err(failure("Installation cancelled"));
     }
@@ -605,6 +684,26 @@ mod windows_tests {
 #[cfg(test)]
 mod update_tests {
     use super::*;
+
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn old_version_is_removed_only_after_running_recognition_finishes() {
+        let home = tempfile::tempdir().unwrap();
+        let root = ossia_backend::model_paths::audiveris(home.path());
+        let old = root.join("old/Audiveris.app/Contents/MacOS/Audiveris");
+        let new = root.join("new/Audiveris.app/Contents/MacOS/Audiveris");
+        for path in [&old, &new] {
+            std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+            std::fs::write(path, b"executable").unwrap();
+        }
+        let job = ossia_backend::model_lease::shared(home.path(), "audiveris").unwrap();
+        assert!(!cleanup_versions(home.path(), "new", &["old", "new"]).unwrap());
+        assert!(old.exists());
+        drop(job);
+        assert!(cleanup_versions(home.path(), "new", &["old", "new"]).unwrap());
+        assert!(!old.exists());
+        assert!(new.exists());
+    }
 
     #[tokio::test]
     async fn delete_disables_audiveris_and_preserves_ocr_data() {

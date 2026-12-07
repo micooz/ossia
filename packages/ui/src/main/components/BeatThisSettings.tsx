@@ -1,34 +1,44 @@
 import { invoke } from '@tauri-apps/api/core';
 import { ExternalLink } from 'lucide-react';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import type { ToastKind } from '../../components/Toast.tsx';
-import { describe } from '../../errors.ts';
+import { describe, describeModelError } from '../../errors.ts';
 import type { BeatThisStatus } from '../../generated/protocol.ts';
 import { useI18n } from '../../i18n.tsx';
 import { DeleteDownloadButton } from './DeleteDownloadButton.tsx';
 
-const modelUrl = 'https://huggingface.co/ossia-music/beat-this-onnx';
 const projectUrl = 'https://github.com/CPJKU/beat_this';
 
 export function BeatThisSettings({
   native,
   notify,
+  status,
+  setStatus,
 }: {
   native: boolean;
   notify: (message: string, kind?: ToastKind) => void;
+  status: BeatThisStatus | null;
+  setStatus: (status: BeatThisStatus) => void;
 }) {
   const { t } = useI18n();
-  const [status, setStatus] = useState<BeatThisStatus | null>(null);
+  const mounted = useRef(false);
+  const modelSource =
+    status?.installedSource ?? status?.targetSource ?? 'ossia-music/beat-this-onnx';
+  const modelUrl = `https://huggingface.co/${modelSource}`;
   const [busy, setBusy] = useState(false);
   const busyRef = useRef(false);
   const requestId = useRef(0);
   const lastError = useRef<string | null>(null);
   const lastDownloadError = useRef<string | null>(null);
-  const refresh = useCallback(async () => {
-    const next = await invoke<BeatThisStatus>('management_beat_this_status');
-    setStatus(next);
+  const lastCleanupError = useRef<string | null>(null);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
   }, []);
+
   useEffect(() => {
     if (!native) return;
     let active = true;
@@ -56,13 +66,17 @@ export function BeatThisSettings({
       active = false;
       window.clearInterval(timer);
     };
-  }, [native, notify]);
+  }, [native, notify, setStatus]);
   useEffect(() => {
     if (!status) return;
     if (status.error && status.error !== lastDownloadError.current) {
       notify(`Beat This!：${status.error} ${t('downloadSourceRetry')}`, 'error');
     }
     lastDownloadError.current = status.error;
+    if (status.cleanupError && status.cleanupError !== lastCleanupError.current) {
+      notify(t('modelCleanupFailed', { model: 'Beat This!', error: status.cleanupError }), 'error');
+    }
+    lastCleanupError.current = status.cleanupError;
   }, [status, notify, t]);
   async function action(command: string, args?: Record<string, unknown>) {
     busyRef.current = true;
@@ -70,9 +84,10 @@ export function BeatThisSettings({
     setBusy(true);
     try {
       await invoke(command, args);
-      await refresh();
+      const next = await invoke<BeatThisStatus>('management_beat_this_status');
+      if (mounted.current) setStatus(next);
     } catch (error) {
-      notify(describe(error), 'error');
+      notify(describeModelError(error, t('modelBackendIncompatible')), 'error');
     } finally {
       busyRef.current = false;
       setBusy(false);
@@ -115,7 +130,7 @@ export function BeatThisSettings({
             <span className="setting-note" id="beat-this-description">
               {t('beatThisDescription')}
               <br />
-              {t('audioSource', { source: 'ossia-music/beat-this-onnx' })}{' '}
+              {t('audioSource', { source: modelSource })}{' '}
               <a
                 className="omr-docs-link audiveris-link"
                 href={modelUrl}
@@ -134,9 +149,11 @@ export function BeatThisSettings({
               >
                 <ExternalLink aria-hidden="true" />
               </a>
-              {' · '}
-              {t(status?.installed ? 'audioModelSize' : 'audioDownloadSize', { size: '84 MiB' })}
+              {status && ' · '}
+              {status &&
+                t(status.installed ? 'audioModelSize' : 'audioDownloadSize', { size: '84 MiB' })}
               {status?.installed && ` · ${t('audioInstalled')}`}
+              {status?.updateAvailable && ` · ${t('modelUpdateAvailable')}`}
               <br />
               {t('audioLicense', { license: 'MIT' })}
             </span>
@@ -145,6 +162,17 @@ export function BeatThisSettings({
             )}
           </div>
           <div className="omr-install-control">
+            {status?.updateAvailable && !status.downloading && (
+              <button
+                className="secondary-button"
+                type="button"
+                aria-label={t('modelUpdateAction', { model: 'Beat This!' })}
+                disabled={!native || busy}
+                onClick={() => void action('management_beat_this_update')}
+              >
+                {t('omrLocalUpdate')}
+              </button>
+            )}
             {status?.downloading && (
               <span
                 className="setting-note"
@@ -157,6 +185,17 @@ export function BeatThisSettings({
                 {t('audioDownloading', { percent: status.progress })}
               </span>
             )}
+            {status?.downloading && status.installed && (
+              <button
+                className="secondary-button"
+                type="button"
+                aria-label={t('modelCancelUpdateAction', { model: 'Beat This!' })}
+                disabled={!native || busy}
+                onClick={() => void action('management_beat_this_cancel')}
+              >
+                {t('cancel')}
+              </button>
+            )}
             {status?.installed && (
               <DeleteDownloadButton
                 label="Beat This!"
@@ -164,20 +203,26 @@ export function BeatThisSettings({
                 onDelete={() => void action('management_beat_this_delete')}
               />
             )}
-            <button
-              className="switch"
-              type="button"
-              role="switch"
-              aria-labelledby="beat-this-label"
-              aria-describedby={`${status?.recommended ? 'beat-this-recommended ' : ''}beat-this-description`}
-              aria-checked={status?.enabled ?? false}
-              disabled={!native || busy || !status?.supported}
-              onClick={() =>
-                void action('management_beat_this_set_enabled', { enabled: !status?.enabled })
-              }
-            >
-              <span />
-            </button>
+            {native && !status ? (
+              <span className="setting-note" role="status">
+                {t('loading')}
+              </span>
+            ) : (
+              <button
+                className="switch"
+                type="button"
+                role="switch"
+                aria-labelledby="beat-this-label"
+                aria-describedby={`${status?.recommended ? 'beat-this-recommended ' : ''}beat-this-description`}
+                aria-checked={status?.enabled ?? false}
+                disabled={!native || busy || !status?.supported}
+                onClick={() =>
+                  void action('management_beat_this_set_enabled', { enabled: !status?.enabled })
+                }
+              >
+                <span />
+              </button>
+            )}
           </div>
         </div>
       </div>

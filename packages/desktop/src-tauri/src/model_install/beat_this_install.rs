@@ -21,6 +21,7 @@ struct State {
     downloading: bool,
     progress: u8,
     error: Option<String>,
+    cleanup_error: Option<String>,
 }
 fn failure(error: impl std::fmt::Display) -> AppError {
     AppError::new(ErrorCode::StorageError, error.to_string())
@@ -30,14 +31,22 @@ impl Manager {
     pub fn status(&self, home: &Path) -> Result<ossia_types::BeatThisStatus> {
         let preferences = ossia_backend::preferences::load(home)?;
         let state = self.state.lock().unwrap_or_else(|e| e.into_inner());
+        let installed = ossia_backend::beat_this::installed_release(home);
+        let target = ossia_backend::beat_this::target();
         Ok(ossia_types::BeatThisStatus {
             recommended: true,
             supported: ossia_backend::audio_models::supported(),
             enabled: preferences.beat_this_enabled,
-            installed: ossia_backend::beat_this::installed(home),
+            installed: installed.is_some(),
+            installed_version: installed.map(|release| release.revision.to_owned()),
+            installed_source: installed.map(|release| release.repository.to_owned()),
+            target_version: target.revision.to_owned(),
+            target_source: target.repository.to_owned(),
+            update_available: installed.is_some_and(|release| release.revision != target.revision),
             downloading: state.downloading,
             progress: state.progress,
             error: state.error.clone(),
+            cleanup_error: state.cleanup_error.clone(),
         })
     }
     pub fn cancel(&self) {
@@ -61,7 +70,8 @@ impl Manager {
         let shared = self.state.clone();
         tauri::async_runtime::spawn(async move {
             let result = install(&home, receiver, shared.clone(), generation).await;
-            if result.is_err() {
+            let installed = result.is_ok();
+            if result.is_err() && !ossia_backend::beat_this::installed(&home) {
                 if let Ok(_file_guard) = ossia_backend::preferences::lock(&home) {
                     let mut state = shared.lock().unwrap_or_else(|e| e.into_inner());
                     if state.generation == generation {
@@ -84,18 +94,93 @@ impl Manager {
                     state.error = result.err().map(|e| e.message);
                 }
             }
+            drop(state);
+            if installed {
+                start_cleanup(home, shared);
+            }
         });
+    }
+    pub fn cleanup(&self, home: PathBuf) {
+        start_cleanup(home, self.state.clone());
     }
     pub async fn delete(&self, home: &Path) -> Result<()> {
         self.cancel();
         let _guard = INSTALL.lock().await;
-        let path = ossia_backend::beat_this::model_dir(home);
-        match fs::remove_dir_all(path) {
-            Ok(()) => Ok(()),
-            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(()),
-            Err(e) => Err(failure(e)),
+        let _publisher = ossia_backend::model_lease::try_exclusive(home, "install-beat-this")
+            .map_err(failure)?
+            .ok_or_else(|| failure("Beat This! is being updated; retry shortly"))?;
+        let _lease = ossia_backend::model_lease::try_mutation(home, "beat-this")
+            .map_err(failure)?
+            .ok_or_else(|| {
+                failure("Beat This! is in use; retry after the current task finishes")
+            })?;
+        for release in ossia_backend::beat_this::RELEASES {
+            remove_release(home, release)?;
         }
+        let _preferences = ossia_backend::preferences::lock(home)?;
+        let mut preferences = ossia_backend::preferences::load(home)?;
+        preferences.beat_this_enabled = false;
+        ossia_backend::preferences::save(home, &preferences)?;
+        Ok(())
     }
+}
+
+fn remove_release(home: &Path, release: &ossia_backend::beat_this::Release) -> Result<()> {
+    match fs::remove_dir_all(ossia_backend::beat_this::release_dir(home, release)) {
+        Ok(()) => Ok(()),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(()),
+        Err(error) => Err(failure(error)),
+    }
+}
+
+fn start_cleanup(home: PathBuf, state: Arc<Mutex<State>>) {
+    tauri::async_runtime::spawn(async move {
+        loop {
+            let guard = INSTALL.lock().await;
+            let result = cleanup(&home);
+            drop(guard);
+            match result {
+                Ok(true) => {
+                    state
+                        .lock()
+                        .unwrap_or_else(|e| e.into_inner())
+                        .cleanup_error = None;
+                    return;
+                }
+                Ok(false) => tokio::time::sleep(Duration::from_secs(1)).await,
+                Err(error) => {
+                    state
+                        .lock()
+                        .unwrap_or_else(|e| e.into_inner())
+                        .cleanup_error = Some(error.message);
+                    return;
+                }
+            }
+        }
+    });
+}
+
+fn cleanup(home: &Path) -> Result<bool> {
+    use ossia_backend::beat_this as model;
+    let target = model::target();
+    if model::installed_release(home).is_none_or(|release| release.revision != target.revision) {
+        return Ok(true);
+    }
+    let obsolete: Vec<_> = model::RELEASES
+        .iter()
+        .filter(|release| release.revision != target.revision)
+        .map(|release| {
+            ossia_backend::model_lease::Obsolete::Directory(model::release_dir(home, release))
+        })
+        .collect();
+    ossia_backend::model_lease::cleanup(
+        home,
+        "beat-this",
+        &model::release_dir(home, target),
+        target.files,
+        &obsolete,
+    )
+    .map_err(failure)
 }
 
 async fn install(
@@ -106,20 +191,18 @@ async fn install(
 ) -> Result<()> {
     use ossia_backend::beat_this as model;
     let source = ossia_backend::preferences::load(home)?.update_source;
-    let files: Vec<_> = model::FILES
+    let target = model::target();
+    let files: Vec<_> = target
+        .files
         .iter()
         .map(|(name, size, hash)| {
             let upstream = format!(
                 "https://huggingface.co/{}/resolve/{}/{}",
-                model::REPOSITORY,
-                model::REVISION,
-                name
+                target.repository, target.revision, name
             );
             let path = format!(
                 "beat-this/{}/{}/{}",
-                model::REPOSITORY,
-                model::REVISION,
-                name
+                target.repository, target.revision, name
             );
             DownloadFile {
                 name,
@@ -205,10 +288,12 @@ async fn install_files(
         drop(output);
         received += size;
     }
-    if *cancelled.borrow() {
+    let _publisher = super::publish_lease(home, "beat-this", &mut cancelled).await?;
+    let current = state.lock().unwrap_or_else(|e| e.into_inner());
+    if *cancelled.borrow() || current.generation != generation {
         return Err(failure("Download cancelled"));
     }
-    let destination = model::model_dir(home);
+    let destination = model::release_dir(home, model::target());
     if destination.exists() {
         let backup = tempfile::Builder::new()
             .prefix(".old-")
@@ -224,6 +309,7 @@ async fn install_files(
     } else {
         fs::rename(stage.path(), &destination).map_err(failure)?;
     }
+    drop(current);
     Ok(())
 }
 

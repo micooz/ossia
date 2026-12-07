@@ -3,8 +3,13 @@ import { ExternalLink } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
 import type { ToastKind } from '../../components/Toast.tsx';
-import { describe } from '../../errors.ts';
-import type { MuscriptorInstallStatus, MuscriptorVariant } from '../../generated/protocol.ts';
+import { describe, describeModelError } from '../../errors.ts';
+import type {
+  BeatThisStatus,
+  MobimmlPianoStatus,
+  MuscriptorInstallStatus,
+  MuscriptorVariant,
+} from '../../generated/protocol.ts';
 import { useI18n } from '../../i18n.tsx';
 import { BeatThisSettings } from './BeatThisSettings.tsx';
 import { DeleteDownloadButton } from './DeleteDownloadButton.tsx';
@@ -38,11 +43,19 @@ export function AudioSettingsPage({
   notify,
   status,
   setStatus,
+  beatThisStatus,
+  setBeatThisStatus,
+  pianoStatus,
+  setPianoStatus,
 }: {
   native: boolean;
   notify: (message: string, kind?: ToastKind) => void;
   status: MuscriptorInstallStatus | null;
   setStatus: (status: MuscriptorInstallStatus) => void;
+  beatThisStatus: BeatThisStatus | null;
+  setBeatThisStatus: (status: BeatThisStatus) => void;
+  pianoStatus: MobimmlPianoStatus | null;
+  setPianoStatus: (status: MobimmlPianoStatus) => void;
 }) {
   const { t } = useI18n();
   const mounted = useRef(false);
@@ -51,6 +64,7 @@ export function AudioSettingsPage({
   const statusRequest = useRef(0);
   const lastError = useRef<string | null>(null);
   const lastModelErrors = useRef<Partial<Record<MuscriptorVariant, string | null>>>({});
+  const lastCleanupErrors = useRef<Partial<Record<MuscriptorVariant, string | null>>>({});
 
   useEffect(() => {
     mounted.current = true;
@@ -97,6 +111,14 @@ export function AudioSettingsPage({
         errors.push(`${label}：${model.error}`);
       }
       lastModelErrors.current[model.model] = model.error;
+      if (model.cleanupError && model.cleanupError !== lastCleanupErrors.current[model.model]) {
+        const label = models.find((item) => item.id === model.model)?.label ?? model.model;
+        notify(
+          t('modelCleanupFailed', { model: `MuScriptor ${label}`, error: model.cleanupError }),
+          'error',
+        );
+      }
+      lastCleanupErrors.current[model.model] = model.cleanupError;
     }
     if (errors.length) notify(`${errors.join('；')} ${t('downloadSourceRetry')}`, 'error');
   }, [status, notify, t]);
@@ -144,6 +166,22 @@ export function AudioSettingsPage({
       if (mounted.current) setStatus(value);
     } catch (error) {
       notify(describe(error), 'error');
+    } finally {
+      busyRef.current = false;
+      setBusy(false);
+    }
+  }
+
+  async function modelAction(command: string, model: MuscriptorVariant) {
+    busyRef.current = true;
+    statusRequest.current++;
+    setBusy(true);
+    try {
+      await invoke(command, { model });
+      const value = await invoke<MuscriptorInstallStatus>('management_muscriptor_status');
+      if (mounted.current) setStatus(value);
+    } catch (error) {
+      notify(describeModelError(error, t('modelBackendIncompatible')), 'error');
     } finally {
       busyRef.current = false;
       setBusy(false);
@@ -238,11 +276,12 @@ export function AudioSettingsPage({
                 )}
               </div>
             </div>
-            {status?.enabled &&
+            {(status?.enabled || status?.models.some((entry) => entry.updateAvailable)) &&
               models.map((model) => {
                 const state = status.models.find((entry) => entry.model === model.id);
                 if (!state) return null;
                 const id = `muscriptor-${model.id}`;
+                const source = state.installedSource ?? state.targetSource ?? model.source;
                 return (
                   <div className="settings-row" key={model.id}>
                     <div className="setting-copy">
@@ -255,10 +294,10 @@ export function AudioSettingsPage({
                         )}
                       </span>
                       <span className="setting-note" id={`${id}-description`}>
-                        {t('audioSource', { source: model.source })}{' '}
+                        {t('audioSource', { source })}{' '}
                         <a
                           className="omr-docs-link audiveris-link"
-                          href={`https://huggingface.co/${model.source}`}
+                          href={`https://huggingface.co/${source}`}
                           target="_blank"
                           rel="noreferrer"
                           aria-label={`${t('audioSourceWebsite')}: ${model.label}`}
@@ -266,7 +305,7 @@ export function AudioSettingsPage({
                             if (native) {
                               event.preventDefault();
                               void invoke('open_external_url', {
-                                url: `https://huggingface.co/${model.source}`,
+                                url: `https://huggingface.co/${source}`,
                               }).catch((error) => notify(describe(error), 'error'));
                             }
                           }}
@@ -278,12 +317,26 @@ export function AudioSettingsPage({
                           size: model.size,
                         })}
                         {state.installed && ` · ${t('audioInstalled')}`}
+                        {state.updateAvailable && ` · ${t('modelUpdateAvailable')}`}
                       </span>
                       <span className="setting-note" id={`${id}-license`}>
                         {t('audioLicense', { license: 'CC BY-NC 4.0' })}
                       </span>
                     </div>
                     <div className="omr-install-control">
+                      {state.updateAvailable && !state.downloading && (
+                        <button
+                          className="secondary-button"
+                          type="button"
+                          aria-label={t('modelUpdateAction', {
+                            model: `MuScriptor ${model.label}`,
+                          })}
+                          disabled={!native || busy}
+                          onClick={() => void modelAction('management_muscriptor_update', model.id)}
+                        >
+                          {t('omrLocalUpdate')}
+                        </button>
+                      )}
                       {state.waiting && (
                         <span className="setting-note" role="status">
                           {t('audioWaiting')}
@@ -300,6 +353,21 @@ export function AudioSettingsPage({
                         >
                           {t('audioDownloading', { percent: state.progress })}
                         </span>
+                      )}
+                      {state.installed && state.downloading && (
+                        <button
+                          className="secondary-button"
+                          type="button"
+                          aria-label={t('modelCancelUpdateAction', {
+                            model: `MuScriptor ${model.label}`,
+                          })}
+                          disabled={!native || busy}
+                          onClick={() =>
+                            void modelAction('management_muscriptor_cancel_download', model.id)
+                          }
+                        >
+                          {t('cancel')}
+                        </button>
                       )}
                       {state.installed && (
                         <DeleteDownloadButton
@@ -326,8 +394,18 @@ export function AudioSettingsPage({
               })}
           </div>
         </section>
-        <BeatThisSettings native={native} notify={notify} />
-        <MobimmlPianoSettings native={native} notify={notify} />
+        <BeatThisSettings
+          native={native}
+          notify={notify}
+          status={beatThisStatus}
+          setStatus={setBeatThisStatus}
+        />
+        <MobimmlPianoSettings
+          native={native}
+          notify={notify}
+          status={pianoStatus}
+          setStatus={setPianoStatus}
+        />
       </div>
     </section>
   );

@@ -27,6 +27,7 @@ pub(super) fn transcribe(
             }
         }
     };
+    let _lease = crate::model_lease::shared(home, "audiveris").map_err(crate::storage)?;
     let preferences = crate::preferences::load(home)?;
     let executable = super::services::executable(home).ok_or_else(|| {
         AppError::new(

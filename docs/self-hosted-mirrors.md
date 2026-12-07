@@ -128,7 +128,7 @@ Compare the downloaded SHA-256 with `assets[].digest`.
 ## Model service dependencies
 
 The Ossia source serves pinned Audiveris installers, Tesseract language data,
-Real-ESRGAN, Beat This!, Piano Transcription and MuScriptor model files at `GET <base-url>/dependencies/<project>/<version-or-revision>/<original-file-name>`.
+Copisteria, Real-ESRGAN, Beat This!, Piano Transcription and MuScriptor model files at `GET <base-url>/dependencies/<project>/<version-or-revision>/<original-file-name>`.
 The client verifies the expected size and SHA-256 before installation. The
 dependency manifest provides the exact upstream URLs, object paths and checksums:
 
@@ -139,6 +139,16 @@ cargo run -p ossia-backend --bin dependency-manifest
 Keep historical objects at their original URLs so older clients remain usable.
 Publish required third-party notices under `dependencies/notices/`; the index
 maps each manifest group to an immutable, SHA-256-named notice file.
+
+Model updates are selected by the application release, not by polling upstream.
+Keep each compatible installed release in the model's backend release catalog,
+including its files, checksums, directory layout and worker interface. Append
+the new target and keep the previous worker compatible until users can update.
+The dependency manifest contains the target artifacts only. Verify inference
+with both old and new exports and test a failed update before publishing the
+new client. After a successful update, Ossia removes old managed files once
+active jobs release them. A resident backend with different model manifests must be restarted after its
+current work finishes before a model update can start.
 
 ## Publishing mirrors
 
@@ -158,7 +168,7 @@ JSON file with an entry for every `group` in the manifest:
 }
 ```
 
-Add entries for every manifest group, including `tessdata`, `realesrgan`,
+Add entries for every manifest group, including `tessdata`, `copisteria`, `realesrgan`,
 `beat-this`, `mobimml-piano` and each `muscriptor/<repository>` group. Do not
 approve a group without verifying its terms. MuScriptor models have
 non-commercial restrictions and additional conditions; review each converted

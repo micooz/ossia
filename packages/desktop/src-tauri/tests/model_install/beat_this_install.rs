@@ -6,6 +6,105 @@ fn status_marks_beat_this_as_recommended() {
     assert!(Manager::default().status(home.path()).unwrap().recommended);
 }
 
+#[test]
+fn old_release_is_installed_and_offers_an_update() {
+    if !ossia_backend::audio_models::supported() {
+        return;
+    }
+    let home = tempfile::tempdir().unwrap();
+    let old = &ossia_backend::beat_this::RELEASES[0];
+    let dir = ossia_backend::beat_this::release_dir(home.path(), old);
+    fs::create_dir_all(&dir).unwrap();
+    for (name, size, _) in old.files {
+        File::create(dir.join(name))
+            .unwrap()
+            .set_len(*size)
+            .unwrap();
+    }
+    let status = Manager::default().status(home.path()).unwrap();
+    assert!(status.installed && status.update_available);
+    assert_eq!(status.installed_version.as_deref(), Some(old.revision));
+    assert_eq!(status.installed_source.as_deref(), Some(old.repository));
+    assert_eq!(
+        status.target_source,
+        ossia_backend::beat_this::target().repository
+    );
+    assert!(!status.downloading);
+}
+
+#[tokio::test]
+async fn cleanup_failure_reports_a_separate_error_and_keeps_the_old_release() {
+    if !ossia_backend::audio_models::supported() {
+        return;
+    }
+    let home = tempfile::tempdir().unwrap();
+    for release in ossia_backend::beat_this::RELEASES {
+        let dir = ossia_backend::beat_this::release_dir(home.path(), release);
+        fs::create_dir_all(&dir).unwrap();
+        for (name, size, _) in release.files {
+            File::create(dir.join(name))
+                .unwrap()
+                .set_len(*size)
+                .unwrap();
+        }
+    }
+    let old =
+        ossia_backend::beat_this::release_dir(home.path(), &ossia_backend::beat_this::RELEASES[0]);
+    let manager = Manager::default();
+    manager.cleanup(home.path().to_owned());
+    let deadline = tokio::time::Instant::now() + Duration::from_secs(5);
+    loop {
+        let status = manager.status(home.path()).unwrap();
+        if status.cleanup_error.is_some() {
+            assert!(status.installed);
+            assert!(status.error.is_none());
+            assert!(old.exists());
+            break;
+        }
+        assert!(tokio::time::Instant::now() < deadline);
+        tokio::time::sleep(Duration::from_millis(20)).await;
+    }
+}
+
+#[tokio::test]
+#[ignore = "downloads the current Beat This! models and needs OSSIA_TEST_LEGACY_BEAT_THIS_DIR"]
+async fn upgrades_a_real_legacy_model_without_interrupting_an_active_user() {
+    let source = PathBuf::from(std::env::var_os("OSSIA_TEST_LEGACY_BEAT_THIS_DIR").unwrap());
+    let home = tempfile::tempdir().unwrap();
+    let old = &ossia_backend::beat_this::RELEASES[0];
+    let old_dir = ossia_backend::beat_this::release_dir(home.path(), old);
+    fs::create_dir_all(&old_dir).unwrap();
+    for (name, _, _) in old.files {
+        fs::hard_link(source.join(name), old_dir.join(name)).unwrap();
+    }
+    let mut preferences = ossia_backend::preferences::load(home.path()).unwrap();
+    preferences.update_source = ossia_types::UpdateSource::Github;
+    preferences.beat_this_enabled = true;
+    ossia_backend::preferences::save(home.path(), &preferences).unwrap();
+    let user = ossia_backend::model_lease::shared(home.path(), "beat-this").unwrap();
+    let manager = Manager::default();
+    assert!(manager.status(home.path()).unwrap().update_available);
+    manager.install(home.path().to_owned());
+    let deadline = tokio::time::Instant::now() + Duration::from_secs(180);
+    loop {
+        let status = manager.status(home.path()).unwrap();
+        if !status.downloading {
+            assert!(status.error.is_none(), "{:?}", status.error);
+            assert!(!status.update_available);
+            break;
+        }
+        assert!(old_dir.exists());
+        assert!(tokio::time::Instant::now() < deadline);
+        tokio::time::sleep(Duration::from_millis(100)).await;
+    }
+    assert!(old_dir.exists());
+    drop(user);
+    while old_dir.exists() {
+        assert!(tokio::time::Instant::now() < deadline);
+        tokio::time::sleep(Duration::from_millis(100)).await;
+    }
+}
+
 #[cfg(any(
     all(target_os = "macos", target_arch = "aarch64"),
     all(target_os = "windows", target_arch = "x86_64")

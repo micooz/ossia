@@ -12,16 +12,20 @@ fn main() {
         entries.push(json!({"group":"audiveris", "path":format!("audiveris/{version}/{name}"), "url":format!("https://github.com/Audiveris/audiveris/releases/download/{version}/{name}"), "size":size, "sha256":sha256}));
     }
     let release = ocr_data::target();
+    let realesrgan_target = realesrgan::target();
     for model in [RealEsrganVariant::Fp32, RealEsrganVariant::X4Fp32] {
         let (name, size, sha256) = realesrgan::file(model);
-        entries.push(json!({"group":"realesrgan", "path":format!("realesrgan/{}/{}/{name}", realesrgan::REPOSITORY, realesrgan::REVISION), "url":format!("https://huggingface.co/{}/resolve/{}/{name}", realesrgan::REPOSITORY, realesrgan::REVISION), "size":size, "sha256":sha256}));
+        entries.push(json!({"group":"realesrgan", "path":format!("realesrgan/{}/{}/{name}", realesrgan_target.repository, realesrgan_target.revision), "url":format!("https://huggingface.co/{}/resolve/{}/{name}", realesrgan_target.repository, realesrgan_target.revision), "size":size, "sha256":sha256}));
     }
-    for (name, size, sha256) in beat_this::FILES {
-        entries.push(json!({"group":"beat-this", "path":format!("beat-this/{}/{}/{}", beat_this::REPOSITORY, beat_this::REVISION, name), "url":format!("https://huggingface.co/{}/resolve/{}/{}", beat_this::REPOSITORY, beat_this::REVISION, name), "size":size, "sha256":sha256}));
+    let beat_target = beat_this::target();
+    for &(name, size, sha256) in beat_target.files {
+        entries.push(json!({"group":"beat-this", "path":format!("beat-this/{}/{}/{}", beat_target.repository, beat_target.revision, name), "url":format!("https://huggingface.co/{}/resolve/{}/{}", beat_target.repository, beat_target.revision, name), "size":size, "sha256":sha256}));
     }
-    entries.push(json!({"group":"mobimml-piano", "path":format!("mobimml-piano/{}/{}/{}", mobimml_piano::REPOSITORY, mobimml_piano::REVISION, mobimml_piano::FILENAME), "url":format!("https://huggingface.co/{}/resolve/{}/{}", mobimml_piano::REPOSITORY, mobimml_piano::REVISION, mobimml_piano::FILENAME), "size":mobimml_piano::SIZE, "sha256":mobimml_piano::SHA256}));
-    for (name, size, sha256) in copisteria::FILES {
-        entries.push(json!({"group":"copisteria", "path":format!("copisteria/{}/{}/{name}", copisteria::REPOSITORY, copisteria::REVISION), "url":format!("https://huggingface.co/{}/resolve/{}/{name}", copisteria::REPOSITORY, copisteria::REVISION), "size":size, "sha256":sha256}));
+    let piano = mobimml_piano::target();
+    entries.push(json!({"group":"mobimml-piano", "path":format!("mobimml-piano/{}/{}/{}", piano.repository, piano.revision, piano.filename), "url":format!("https://huggingface.co/{}/resolve/{}/{}", piano.repository, piano.revision, piano.filename), "size":piano.size, "sha256":piano.sha256}));
+    let copisteria_target = copisteria::target();
+    for &(name, size, sha256) in copisteria_target.files {
+        entries.push(json!({"group":"copisteria", "path":format!("copisteria/{}/{}/{name}", copisteria_target.repository, copisteria_target.revision), "url":format!("https://huggingface.co/{}/resolve/{}/{name}", copisteria_target.repository, copisteria_target.revision), "size":size, "sha256":sha256}));
     }
     for language in [AudiverisLanguage::Eng, AudiverisLanguage::ChiSim] {
         let code = ocr_data::code(language);

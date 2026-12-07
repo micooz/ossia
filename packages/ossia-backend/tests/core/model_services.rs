@@ -268,7 +268,7 @@ fn legacy_model_preferences_and_multiple_model_services() {
         vec!["muscriptor-small-fp32", "muscriptor-medium-fp16"]
     );
     assert_ne!(
-        muscriptor_fingerprint(ossia_types::MuscriptorVariant::SmallFp32),
-        muscriptor_fingerprint(ossia_types::MuscriptorVariant::MediumFp16)
+        muscriptor_fingerprint(home.path(), ossia_types::MuscriptorVariant::SmallFp32),
+        muscriptor_fingerprint(home.path(), ossia_types::MuscriptorVariant::MediumFp16)
     );
 }

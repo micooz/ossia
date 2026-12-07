@@ -2,12 +2,292 @@ import { expect, test, type Locator } from '@playwright/test';
 
 import { mockManagement } from './management.ts';
 
+test('installed audio models offer explicit updates and preserve their switches on cancellation', async ({
+  page,
+}) => {
+  await mockManagement(page);
+  await page.goto('/main.html');
+  await page.evaluate(() => {
+    type Bridge = { invoke: (command: string, args?: { model?: string }) => Promise<unknown> };
+    const bridge = (window as unknown as { __TAURI_INTERNALS__: Bridge }).__TAURI_INTERNALS__;
+    const original = bridge.invoke;
+    const active = new Set<string>();
+    const common = {
+      installed: true,
+      installedVersion: 'old1234567890',
+      installedSource: 'community/legacy',
+      targetVersion: 'new1234567890',
+      targetSource: 'ossia-music/current',
+      updateAvailable: true,
+    };
+    bridge.invoke = async (command, args) => {
+      const key = command.includes('muscriptor')
+        ? `muscriptor:${args?.model ?? 'small-fp32'}`
+        : command.includes('beat_this')
+          ? 'beat'
+          : 'piano';
+      if (command.endsWith('_update')) {
+        active.add(key);
+        return null;
+      }
+      if (
+        command === 'management_muscriptor_cancel_download' ||
+        command === 'management_beat_this_cancel' ||
+        command === 'management_mobimml_piano_cancel'
+      ) {
+        active.delete(key);
+        return null;
+      }
+      const result = await original(command, args);
+      if (command === 'management_muscriptor_status') {
+        const status = result as { models: Array<{ model: string }> };
+        return {
+          ...status,
+          enabled: true,
+          models: status.models.map((model) =>
+            model.model === 'small-fp32'
+              ? {
+                  ...model,
+                  ...common,
+                  enabled: true,
+                  downloading: active.has('muscriptor:small-fp32'),
+                  progress: 40,
+                }
+              : model,
+          ),
+        };
+      }
+      if (
+        command === 'management_beat_this_status' ||
+        command === 'management_mobimml_piano_status'
+      ) {
+        return {
+          ...(result as object),
+          ...common,
+          enabled: true,
+          downloading: active.has(key),
+          progress: 40,
+        };
+      }
+      return result;
+    };
+  });
+  await page.getByRole('button', { name: '音频转谱', exact: true }).click();
+  for (const name of [
+    'Small FP32',
+    '启用 Beat This! 拍点检测模型',
+    '启用 Piano Transcription (ByteDance) 模型',
+  ]) {
+    const row = page.getByRole('switch', { name, exact: true }).locator('xpath=../..');
+    await expect(row).toContainText('可更新');
+    await expect(row).not.toContainText('old123456789');
+    await expect(row).not.toContainText('new123456789');
+    await expect(row).toContainText('来源：community/legacy');
+    await expect(row).not.toContainText('更新来源');
+    await row.getByRole('button', { name: /^更新 / }).click();
+    await expect(row.getByRole('progressbar')).toBeVisible();
+    expect(
+      await row.getByRole('progressbar').evaluate((el) => el.nextElementSibling?.textContent),
+    ).toBe('取消');
+    await expect(row.getByRole('switch')).toBeChecked();
+    await row.getByRole('button', { name: /^取消更新 / }).click();
+    await expect(row.getByRole('progressbar')).toHaveCount(0);
+    await expect(row.getByRole('switch')).toBeChecked();
+  }
+  await page.evaluate(() =>
+    (window as Window & { emitLanguage?: (language: string) => void }).emitLanguage?.('en-US'),
+  );
+  const englishRow = page
+    .getByRole('switch', { name: 'Small FP32', exact: true })
+    .locator('xpath=../..');
+  await expect(englishRow).toContainText('Update available');
+  await expect(englishRow).not.toContainText('old123456789');
+  await expect(englishRow).not.toContainText('new123456789');
+  await expect(
+    englishRow.getByRole('button', { name: 'Update MuScriptor Small FP32' }),
+  ).toBeVisible();
+});
+
+test('installed score models offer independent update and cancellation controls', async ({
+  page,
+}) => {
+  await mockManagement(page);
+  await page.goto('/main.html');
+  await page.evaluate(() => {
+    type Bridge = { invoke: (command: string, args?: { model?: string }) => Promise<unknown> };
+    const bridge = (window as unknown as { __TAURI_INTERNALS__: Bridge }).__TAURI_INTERNALS__;
+    const original = bridge.invoke;
+    const active = new Set<string>();
+    const common = {
+      installed: true,
+      installedVersion: 'old1234567890',
+      installedSource: 'community/legacy',
+      targetVersion: 'new1234567890',
+      targetSource: 'ossia-music/current',
+      updateAvailable: true,
+    };
+    bridge.invoke = async (command, args) => {
+      const key = command.includes('realesrgan') ? `real:${args?.model ?? 'fp32'}` : 'copisteria';
+      if (
+        command === 'management_copisteria_update' ||
+        command === 'management_realesrgan_update'
+      ) {
+        active.add(key);
+        return null;
+      }
+      if (
+        command === 'management_copisteria_cancel' ||
+        command === 'management_realesrgan_cancel'
+      ) {
+        active.delete(key);
+        return null;
+      }
+      const result = await original(command, args);
+      if (command === 'management_copisteria_status')
+        return {
+          ...(result as object),
+          ...common,
+          enabled: true,
+          downloading: active.has(key),
+          progress: 40,
+        };
+      if (command === 'management_realesrgan_status') {
+        const status = result as { models: Array<{ model: string }> };
+        return {
+          ...status,
+          enabled: true,
+          models: status.models.map((model) =>
+            model.model === 'fp32'
+              ? {
+                  ...model,
+                  ...common,
+                  enabled: true,
+                  downloading: active.has('real:fp32'),
+                  progress: 40,
+                }
+              : model,
+          ),
+        };
+      }
+      return result;
+    };
+  });
+  await page.getByRole('button', { name: '乐谱识别', exact: true }).click();
+  for (const name of ['启用 Copisteria 模型', 'x2 FP32']) {
+    const row = page.getByRole('switch', { name, exact: true }).locator('xpath=../..');
+    await expect(row).toContainText('可更新');
+    await expect(row).not.toContainText('old123456789');
+    await expect(row).not.toContainText('new123456789');
+    await expect(row).toContainText('来源：community/legacy');
+    await expect(row).not.toContainText('更新来源');
+    await row.getByRole('button', { name: /^更新 / }).click();
+    await expect(row.getByRole('progressbar')).toBeVisible();
+    expect(
+      await row.getByRole('progressbar').evaluate((el) => el.nextElementSibling?.textContent),
+    ).toBe('取消');
+    await expect(row.getByRole('switch')).toBeChecked();
+    await row.getByRole('button', { name: /^取消更新 / }).click();
+    await expect(row.getByRole('progressbar')).toHaveCount(0);
+    await expect(row.getByRole('switch')).toBeChecked();
+  }
+});
+
+test('cleanup failures explain the restart retry without suggesting a download source', async ({
+  page,
+}) => {
+  await mockManagement(page);
+  await page.goto('/main.html');
+  await page.evaluate(() => {
+    type Bridge = { invoke: (command: string, args?: unknown) => Promise<unknown> };
+    const bridge = (window as unknown as { __TAURI_INTERNALS__: Bridge }).__TAURI_INTERNALS__;
+    const original = bridge.invoke;
+    bridge.invoke = async (command, args) => {
+      const result = await original(command, args);
+      return command === 'management_beat_this_status'
+        ? { ...(result as object), installed: true, cleanupError: 'permission denied' }
+        : result;
+    };
+  });
+  await page.getByRole('button', { name: '音频转谱', exact: true }).click();
+  await expect(
+    page.getByText(
+      'Beat This! 已更新，但无法清理旧文件：permission denied。Ossia 将在重启后重试。',
+    ),
+  ).toBeVisible();
+  await expect(page.getByText(/permission denied.*切换下载源/)).toHaveCount(0);
+});
+
+test('a failed update keeps the previous model enabled and offers retry', async ({ page }) => {
+  await mockManagement(page);
+  await page.goto('/main.html');
+  await page.evaluate(() => {
+    type Bridge = { invoke: (command: string, args?: unknown) => Promise<unknown> };
+    const bridge = (window as unknown as { __TAURI_INTERNALS__: Bridge }).__TAURI_INTERNALS__;
+    const original = bridge.invoke;
+    bridge.invoke = async (command, args) => {
+      const result = await original(command, args);
+      return command === 'management_beat_this_status'
+        ? {
+            ...(result as object),
+            enabled: true,
+            installed: true,
+            installedVersion: 'old1234567890',
+            targetVersion: 'new1234567890',
+            updateAvailable: true,
+            error: 'checksum failed',
+          }
+        : result;
+    };
+  });
+  await page.getByRole('button', { name: '音频转谱', exact: true }).click();
+  const row = page
+    .getByRole('switch', { name: '启用 Beat This! 拍点检测模型' })
+    .locator('xpath=../..');
+  await expect(row.getByRole('switch')).toBeChecked();
+  await expect(row).not.toContainText('old123456789');
+  await expect(row.getByRole('button', { name: '更新 Beat This!' })).toBeVisible();
+  await expect(page.getByText(/Beat This!：checksum failed/)).toBeVisible();
+});
+
+test('an incompatible backend prompts for a restart before updating', async ({ page }) => {
+  await mockManagement(page);
+  await page.goto('/main.html');
+  await page.evaluate(() => {
+    type Bridge = { invoke: (command: string, args?: unknown) => Promise<unknown> };
+    const bridge = (window as unknown as { __TAURI_INTERNALS__: Bridge }).__TAURI_INTERNALS__;
+    const original = bridge.invoke;
+    bridge.invoke = async (command, args) => {
+      if (command === 'management_beat_this_update') {
+        throw { message: 'incompatible', detail: { reason: 'model-backend-incompatible' } };
+      }
+      const result = await original(command, args);
+      return command === 'management_beat_this_status'
+        ? {
+            ...(result as object),
+            enabled: true,
+            installed: true,
+            installedVersion: 'old1234567890',
+            targetVersion: 'new1234567890',
+            updateAvailable: true,
+          }
+        : result;
+    };
+  });
+  await page.getByRole('button', { name: '音频转谱', exact: true }).click();
+  await page.getByRole('button', { name: '更新 Beat This!' }).click();
+  await expect(
+    page.getByText('当前 Ossia 服务的版本不兼容。请等待正在进行的任务结束，重启服务后重试更新。'),
+  ).toBeVisible();
+  await expect(page.getByRole('switch', { name: '启用 Beat This! 拍点检测模型' })).toBeChecked();
+});
+
 test('Real-ESRGAN variants are enabled and cancelled independently', async ({ page }) => {
   await mockManagement(page);
   await page.goto('/main.html');
   await page.getByRole('button', { name: '乐谱识别', exact: true }).click();
   await expect(page.locator('.settings-group-title')).toHaveText([
     'Audiveris',
+    'Copisteria',
     'Real-ESRGAN',
     'Ossia OMR',
   ]);
@@ -382,10 +662,14 @@ test('updates each OCR language only when requested', async ({ page }, testInfo)
   const chinese = page.getByRole('button', { name: '更新简体中文识别数据' });
   await expect(english).toBeVisible();
   await expect(chinese).toBeVisible();
-  await expect(page.getByText(/版本：4.1.0（已下载），可更新至 4.2.0。/)).toHaveCount(2);
+  await expect(page.getByText(/，已下载，可更新。/)).toHaveCount(2);
+  await expect(page.getByText(/4\.[12]\.0/)).toHaveCount(0);
   await page.screenshot({ path: testInfo.outputPath('ocr-updates.png') });
   await english.click();
   await expect(page.getByText('下载中…40%')).toHaveCount(1);
+  expect(
+    await page.getByText('下载中…40%').evaluate((el) => el.nextElementSibling?.textContent),
+  ).toBe('取消');
   await expect(english).toHaveCount(0);
   await expect(chinese).toBeVisible();
   await expect(page.getByRole('switch', { name: '英文识别' })).toHaveAttribute(
@@ -745,6 +1029,166 @@ test('audio model description follows platform support and service state', async
   await expect(
     page.getByText('多乐器音频转写模型，采用 CC BY-NC 4.0 非商用许可。', { exact: false }),
   ).toBeVisible();
+});
+
+for (const model of [
+  {
+    page: '音频转谱',
+    name: '启用 Beat This! 拍点检测模型',
+    command: 'management_beat_this_status',
+  },
+  {
+    page: '音频转谱',
+    name: '启用 Piano Transcription (ByteDance) 模型',
+    command: 'management_mobimml_piano_status',
+  },
+  {
+    page: '乐谱识别',
+    name: '启用 Real-ESRGAN 图片高清化模型',
+    command: 'management_realesrgan_status',
+  },
+] as const) {
+  test(`${model.name} keeps its state while refreshing after navigation`, async ({ page }) => {
+    await mockManagement(page);
+    await page.goto('/main.html');
+    await page.evaluate((command) => {
+      type Bridge = { invoke: (command: string, args?: unknown) => Promise<unknown> };
+      const bridge = (window as unknown as { __TAURI_INTERNALS__: Bridge }).__TAURI_INTERNALS__;
+      const original = bridge.invoke;
+      let held = true;
+      let pending = false;
+      let enabled = true;
+      let release: (() => void) | undefined;
+      Object.assign(window, {
+        holdModel: () => {
+          held = true;
+        },
+        modelHeld: () => pending,
+        releaseModel: () => {
+          held = false;
+          release?.();
+        },
+        changeModel: () => {
+          enabled = false;
+        },
+      });
+      bridge.invoke = async (name, args) => {
+        if (name !== command) return original(name, args);
+        if (held) {
+          pending = true;
+          await new Promise<void>((resolve) => {
+            release = resolve;
+          });
+          pending = false;
+        }
+        const result = (await original(name, args)) as { models?: Array<object> };
+        return {
+          ...result,
+          enabled,
+          installed: true,
+          models: result.models?.map((item) => ({ ...item, enabled: true })),
+        };
+      };
+    }, model.command);
+    const control = page.getByRole('switch', { name: model.name, exact: true });
+    await page.getByRole('button', { name: model.page, exact: true }).click();
+    await expect
+      .poll(() =>
+        page.evaluate(() => (window as unknown as { modelHeld: () => boolean }).modelHeld()),
+      )
+      .toBe(true);
+    await expect(control).toHaveCount(0);
+    await page.evaluate(() => (window as unknown as { releaseModel: () => void }).releaseModel());
+    await expect(control).toBeChecked();
+    if (model.command === 'management_realesrgan_status')
+      await expect(page.getByRole('switch', { name: 'x2 FP32', exact: true })).toBeChecked();
+    await page.getByRole('button', { name: '常规', exact: true }).click();
+    await page.evaluate(() => {
+      (window as unknown as { holdModel: () => void }).holdModel();
+      (window as unknown as { changeModel: () => void }).changeModel();
+    });
+    await page.getByRole('button', { name: model.page, exact: true }).click();
+    await expect
+      .poll(() =>
+        page.evaluate(() => (window as unknown as { modelHeld: () => boolean }).modelHeld()),
+      )
+      .toBe(true);
+    await expect(control).toBeChecked();
+    if (model.command === 'management_realesrgan_status')
+      await expect(page.getByRole('switch', { name: 'x2 FP32', exact: true })).toBeChecked();
+    await page.evaluate(() => (window as unknown as { releaseModel: () => void }).releaseModel());
+    await expect(control).not.toBeChecked();
+  });
+}
+
+test('Copisteria keeps its state while refreshing after navigation', async ({ page }) => {
+  await mockManagement(page);
+  await page.goto('/main.html');
+  await page.evaluate(() => {
+    type Bridge = { invoke: (command: string, args?: unknown) => Promise<unknown> };
+    const bridge = (window as unknown as { __TAURI_INTERNALS__: Bridge }).__TAURI_INTERNALS__;
+    const original = bridge.invoke;
+    let held = true;
+    let pending = false;
+    let release: (() => void) | undefined;
+    let enabled = true;
+    Object.assign(window, {
+      holdCopisteria: () => {
+        held = true;
+      },
+      copisteriaHeld: () => pending,
+      releaseCopisteria: () => {
+        held = false;
+        release?.();
+      },
+      changeCopisteria: () => {
+        enabled = false;
+      },
+    });
+    bridge.invoke = async (command, args) => {
+      if (command !== 'management_copisteria_status') return original(command, args);
+      if (held) {
+        pending = true;
+        await new Promise<void>((resolve) => {
+          release = resolve;
+        });
+        pending = false;
+      }
+      return { ...((await original(command, args)) as object), enabled, installed: true };
+    };
+  });
+  const switchControl = page.getByRole('switch', { name: '启用 Copisteria 模型' });
+  await page.getByRole('button', { name: '乐谱识别', exact: true }).click();
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        (window as unknown as Window & { copisteriaHeld: () => boolean }).copisteriaHeld(),
+      ),
+    )
+    .toBe(true);
+  await expect(switchControl).toHaveCount(0);
+  await page.evaluate(() =>
+    (window as unknown as Window & { releaseCopisteria: () => void }).releaseCopisteria(),
+  );
+  await expect(switchControl).toBeChecked();
+  await page.getByRole('button', { name: '常规', exact: true }).click();
+  await page.evaluate(() => {
+    (window as unknown as Window & { holdCopisteria: () => void }).holdCopisteria();
+    (window as unknown as Window & { changeCopisteria: () => void }).changeCopisteria();
+  });
+  await page.getByRole('button', { name: '乐谱识别', exact: true }).click();
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        (window as unknown as Window & { copisteriaHeld: () => boolean }).copisteriaHeld(),
+      ),
+    )
+    .toBe(true);
+  await expect(switchControl).toBeChecked();
+  await page.evaluate(() =>
+    (window as unknown as Window & { releaseCopisteria: () => void }).releaseCopisteria(),
+  );
+  await expect(switchControl).not.toBeChecked();
 });
 
 test('audio settings keep their state while refreshing after navigation', async ({ page }) => {

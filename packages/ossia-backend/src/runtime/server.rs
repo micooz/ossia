@@ -324,6 +324,19 @@ pub async fn serve(config: Config) -> Result<()> {
         config.static_dir.as_ref().map(|path| path.join("audio")),
     );
     let runtime = Runtime::new(library, Arc::new(engine), url);
+    // The marker cannot outlive the library lock it identifies.
+    struct ModelLeaseCapability {
+        _marker: std::fs::File,
+        _library: Arc<ossia_library::Library>,
+    }
+    let _model_lease_capability = ModelLeaseCapability {
+        _marker: crate::model_lease::shared(
+            runtime.library.home(),
+            &crate::model_lease::capability_name(),
+        )
+        .map_err(storage)?,
+        _library: runtime.library.clone(),
+    };
     runtime.initialize_documentation(&config.docs_root);
     runtime.initialize_ui_language(ui_preferences.language);
     watch_parent(runtime.clone());

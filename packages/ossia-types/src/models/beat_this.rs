@@ -8,9 +8,15 @@ pub struct BeatThisStatus {
     pub supported: bool,
     pub enabled: bool,
     pub installed: bool,
+    pub installed_version: Option<String>,
+    pub installed_source: Option<String>,
+    pub target_version: String,
+    pub target_source: String,
+    pub update_available: bool,
     pub downloading: bool,
     pub progress: u8,
     pub error: Option<String>,
+    pub cleanup_error: Option<String>,
 }
 
 /// Model files required for local Beat This! inference.

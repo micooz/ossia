@@ -2,7 +2,7 @@ import { invoke } from '@tauri-apps/api/core';
 import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react';
 
 import type { ToastKind } from '../../components/Toast.tsx';
-import { describe } from '../../errors.ts';
+import { describe, describeModelError } from '../../errors.ts';
 import type { AudiverisLanguage, AudiverisLanguageStatus } from '../../generated/protocol.ts';
 import { useI18n } from '../../i18n.tsx';
 import { DeleteDownloadButton } from './DeleteDownloadButton.tsx';
@@ -98,6 +98,21 @@ export function AudiverisLanguages({
       );
       if (mounted.current) setLanguages(value);
     } catch (error) {
+      notify(describeModelError(error, t('modelBackendIncompatible')), 'error');
+    } finally {
+      setPending(null);
+    }
+  }
+
+  async function cancel(language: AudiverisLanguageStatus) {
+    setPending(language.language);
+    try {
+      await invoke('management_audiveris_language_cancel', { language: language.language });
+      const value = await invoke<AudiverisLanguageStatus[]>(
+        'management_audiveris_languages_status',
+      );
+      if (mounted.current) setLanguages(value);
+    } catch (error) {
       notify(describe(error), 'error');
     } finally {
       setPending(null);
@@ -146,16 +161,8 @@ export function AudiverisLanguages({
               </span>
               <span className="setting-note" id={`${id}-description`}>
                 {note}
-                {language.installedVersion &&
-                  t('omrLanguageVersion', { version: language.installedVersion })}
-                {language.installed &&
-                  t(
-                    language.installedVersion
-                      ? 'omrLanguageDownloaded'
-                      : 'omrLanguageDownloadedUnknown',
-                  )}
-                {language.updateAvailable &&
-                  t('omrLanguageAvailableVersion', { version: language.targetVersion })}
+                {language.installed && t('omrLanguageDownloadedUnknown')}
+                {language.updateAvailable && t('omrLanguageUpdateAvailable')}
                 {language.installed && t('omrLanguageEnd')}
               </span>
             </div>
@@ -164,6 +171,17 @@ export function AudiverisLanguages({
                 <span className="setting-note" role="status">
                   {t('omrLocalDownloading', { percent: language.progress })}
                 </span>
+              )}
+              {language.downloading && language.installed && (
+                <button
+                  className="secondary-button"
+                  type="button"
+                  aria-label={t('modelCancelUpdateAction', { model: label })}
+                  disabled={disabled || pending !== null}
+                  onClick={() => void cancel(language)}
+                >
+                  {t('cancel')}
+                </button>
               )}
               {language.updateAvailable && !language.downloading && (
                 <button

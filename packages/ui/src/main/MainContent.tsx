@@ -24,12 +24,16 @@ import type {
   AgentsSnapshot,
   AudiverisInstallStatus,
   AudiverisLanguageStatus,
+  BeatThisStatus,
+  CopisteriaStatus,
   ManagementPreferences,
   ManagementPreferencesChange,
   ManagementSnapshot,
+  MobimmlPianoStatus,
   MuscriptorInstallStatus,
   OssiaOmrProvider,
   OssiaOmrSettingsChange,
+  RealEsrganInstallStatus,
   StartupAction,
   StorageCacheLimit,
   StorageCleanupReport,
@@ -79,6 +83,10 @@ export function MainContent({ native, preferences, setPreferences, notify }: Mai
   const [muscriptorStatus, setMuscriptorStatus] = useState<MuscriptorInstallStatus | null>(null);
   const [audiverisStatus, setAudiverisStatus] = useState<AudiverisInstallStatus | null>(null);
   const [audiverisLanguages, setAudiverisLanguages] = useState<AudiverisLanguageStatus[]>([]);
+  const [copisteriaStatus, setCopisteriaStatus] = useState<CopisteriaStatus | null>(null);
+  const [beatThisStatus, setBeatThisStatus] = useState<BeatThisStatus | null>(null);
+  const [pianoStatus, setPianoStatus] = useState<MobimmlPianoStatus | null>(null);
+  const [realEsrganStatus, setRealEsrganStatus] = useState<RealEsrganInstallStatus | null>(null);
   const serviceDialog = useRef<HTMLDialogElement>(null);
   const [openingDirectory, setOpeningDirectory] = useState(false);
   const [pendingAgents, setPendingAgents] = useState<string[]>([]);
@@ -777,6 +785,10 @@ export function MainContent({ native, preferences, setPreferences, notify }: Mai
               setInstallStatus={setAudiverisStatus}
               languages={audiverisLanguages}
               setLanguages={setAudiverisLanguages}
+              copisteriaStatus={copisteriaStatus}
+              setCopisteriaStatus={setCopisteriaStatus}
+              realEsrganStatus={realEsrganStatus}
+              setRealEsrganStatus={setRealEsrganStatus}
               onOssiaOmrSave={saveOssiaOmrSettings}
               onOssiaOmrClearToken={clearOssiaOmrToken}
               notify={notify}
@@ -791,6 +803,10 @@ export function MainContent({ native, preferences, setPreferences, notify }: Mai
               notify={notify}
               status={muscriptorStatus}
               setStatus={setMuscriptorStatus}
+              beatThisStatus={beatThisStatus}
+              setBeatThisStatus={setBeatThisStatus}
+              pianoStatus={pianoStatus}
+              setPianoStatus={setPianoStatus}
             />
           )}
           {page === 'general' && (

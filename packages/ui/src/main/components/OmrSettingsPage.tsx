@@ -4,13 +4,15 @@ import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from 
 
 import type { ToastKind } from '../../components/Toast.tsx';
 import { Input } from '../../components/ui/input.tsx';
-import { describe } from '../../errors.ts';
+import { describe, describeModelError } from '../../errors.ts';
 import type {
   AudiverisInstallStatus,
   AudiverisLanguageStatus,
+  CopisteriaStatus,
   ManagementPreferences,
   OssiaOmrProvider,
   OssiaOmrSettingsChange,
+  RealEsrganInstallStatus,
 } from '../../generated/protocol.ts';
 import { useI18n } from '../../i18n.tsx';
 import { AudiverisLanguages } from './AudiverisLanguages.tsx';
@@ -27,6 +29,10 @@ export function OmrSettingsPage({
   setInstallStatus,
   languages,
   setLanguages,
+  copisteriaStatus,
+  setCopisteriaStatus,
+  realEsrganStatus,
+  setRealEsrganStatus,
   onOssiaOmrSave,
   onOssiaOmrClearToken,
   onAudiverisChanged,
@@ -39,6 +45,10 @@ export function OmrSettingsPage({
   setInstallStatus: Dispatch<SetStateAction<AudiverisInstallStatus | null>>;
   languages: AudiverisLanguageStatus[];
   setLanguages: Dispatch<SetStateAction<AudiverisLanguageStatus[]>>;
+  copisteriaStatus: CopisteriaStatus | null;
+  setCopisteriaStatus: (status: CopisteriaStatus) => void;
+  realEsrganStatus: RealEsrganInstallStatus | null;
+  setRealEsrganStatus: (status: RealEsrganInstallStatus) => void;
   onOssiaOmrSave: (change: OssiaOmrSettingsChange) => Promise<boolean>;
   onOssiaOmrClearToken: (service: OssiaOmrProvider) => Promise<boolean>;
   onAudiverisChanged: (enabled: boolean) => void;
@@ -54,6 +64,7 @@ export function OmrSettingsPage({
   const [ossiaOmrBusy, setOssiaOmrBusy] = useState(false);
   const [audiverisDeleting, setAudiverisDeleting] = useState(false);
   const lastInstallError = useRef<string | null>(null);
+  const lastCleanupError = useRef<string | null>(null);
   const lastStatusError = useRef<string | null>(null);
   const audiverisChange = useRef(0);
   const mounted = useRef(false);
@@ -103,6 +114,11 @@ export function OmrSettingsPage({
         .catch((reason) => notify(describe(reason), 'error'));
     }
     lastInstallError.current = error;
+    const cleanupError = installStatus?.cleanupError ?? null;
+    if (cleanupError && cleanupError !== lastCleanupError.current) {
+      notify(t('modelCleanupFailed', { model: 'Audiveris', error: cleanupError }), 'error');
+    }
+    lastCleanupError.current = cleanupError;
   }, [installStatus, notify, onAudiverisChanged, t]);
 
   async function toggleAudiveris() {
@@ -121,6 +137,16 @@ export function OmrSettingsPage({
   async function updateAudiveris() {
     try {
       await invoke('management_audiveris_update');
+      const value = await invoke<AudiverisInstallStatus>('management_audiveris_install_status');
+      if (mounted.current) setInstallStatus(value);
+    } catch (error) {
+      notify(describeModelError(error, t('modelBackendIncompatible')), 'error');
+    }
+  }
+
+  async function cancelAudiveris() {
+    try {
+      await invoke('management_audiveris_cancel');
       const value = await invoke<AudiverisInstallStatus>('management_audiveris_install_status');
       if (mounted.current) setInstallStatus(value);
     } catch (error) {
@@ -296,6 +322,17 @@ export function OmrSettingsPage({
                     {t('omrLocalDownloading', { percent: installStatus.progress })}
                   </span>
                 )}
+                {installStatus?.downloading && installStatus.installed && (
+                  <button
+                    className="secondary-button"
+                    type="button"
+                    aria-label={t('modelCancelUpdateAction', { model: 'Audiveris' })}
+                    disabled={disabled}
+                    onClick={() => void cancelAudiveris()}
+                  >
+                    {t('cancel')}
+                  </button>
+                )}
                 {installStatus?.updateAvailable && !installStatus.downloading && (
                   <button
                     className="secondary-button"
@@ -313,19 +350,25 @@ export function OmrSettingsPage({
                     onDelete={() => void deleteAudiveris()}
                   />
                 )}
-                <button
-                  className="switch"
-                  type="button"
-                  role="switch"
-                  aria-labelledby="audiveris-enabled-label"
-                  aria-describedby="audiveris-enabled-description"
-                  aria-checked={preferences?.audiverisEnabled ?? false}
-                  disabled={disabled || audiverisDeleting || !installStatus?.supported}
-                  data-unavailable={!installStatus?.supported || undefined}
-                  onClick={() => void toggleAudiveris()}
-                >
-                  <span />
-                </button>
+                {native && !preferences ? (
+                  <span className="setting-note" role="status">
+                    {t('loading')}
+                  </span>
+                ) : (
+                  <button
+                    className="switch"
+                    type="button"
+                    role="switch"
+                    aria-labelledby="audiveris-enabled-label"
+                    aria-describedby="audiveris-enabled-description"
+                    aria-checked={preferences?.audiverisEnabled ?? false}
+                    disabled={disabled || audiverisDeleting || !installStatus?.supported}
+                    data-unavailable={!installStatus?.supported || undefined}
+                    onClick={() => void toggleAudiveris()}
+                  >
+                    <span />
+                  </button>
+                )}
               </div>
             </div>
             {native && (
@@ -339,8 +382,18 @@ export function OmrSettingsPage({
             )}
           </div>
         </section>
-        <CopisteriaSettings native={native} notify={notify} />
-        <RealEsrganSettings native={native} notify={notify} />
+        <CopisteriaSettings
+          native={native}
+          notify={notify}
+          status={copisteriaStatus}
+          setStatus={setCopisteriaStatus}
+        />
+        <RealEsrganSettings
+          native={native}
+          notify={notify}
+          status={realEsrganStatus}
+          setStatus={setRealEsrganStatus}
+        />
         <section className="settings-group" aria-labelledby="ossia-omr-title">
           <h2 className="settings-group-title" id="ossia-omr-title">
             Ossia OMR
@@ -355,27 +408,33 @@ export function OmrSettingsPage({
                   {t('omrEnabledDescription')}
                 </span>
               </div>
-              <button
-                className="switch"
-                type="button"
-                role="switch"
-                aria-labelledby="omr-enabled-label"
-                aria-describedby="omr-enabled-description"
-                aria-checked={preferences?.ossiaOmrEnabled ?? false}
-                disabled={disabled || ossiaOmrBusy}
-                onClick={() =>
-                  void onOssiaOmrSave({
-                    provider: ossiaOmrProvider,
-                    enabled: !preferences?.ossiaOmrEnabled,
-                    url: null,
-                    token: null,
-                    clearUrl: false,
-                    clearToken: false,
-                  })
-                }
-              >
-                <span />
-              </button>
+              {native && !preferences ? (
+                <span className="setting-note" role="status">
+                  {t('loading')}
+                </span>
+              ) : (
+                <button
+                  className="switch"
+                  type="button"
+                  role="switch"
+                  aria-labelledby="omr-enabled-label"
+                  aria-describedby="omr-enabled-description"
+                  aria-checked={preferences?.ossiaOmrEnabled ?? false}
+                  disabled={disabled || ossiaOmrBusy}
+                  onClick={() =>
+                    void onOssiaOmrSave({
+                      provider: ossiaOmrProvider,
+                      enabled: !preferences?.ossiaOmrEnabled,
+                      url: null,
+                      token: null,
+                      clearUrl: false,
+                      clearToken: false,
+                    })
+                  }
+                >
+                  <span />
+                </button>
+              )}
             </div>
             {preferences?.ossiaOmrEnabled && (
               <>

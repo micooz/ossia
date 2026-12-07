@@ -1,5 +1,23 @@
 use super::*;
 
+#[tokio::test]
+async fn language_replacement_waits_for_active_recognition_and_can_be_cancelled() {
+    let home = tempfile::tempdir().unwrap();
+    let recognition = ossia_backend::model_lease::shared(home.path(), "audiveris").unwrap();
+    let (cancel, mut receiver) = tokio::sync::watch::channel(false);
+    let mut waiting = Box::pin(wait_for_mutation(home.path(), &mut receiver));
+    assert!(
+        tokio::time::timeout(Duration::from_millis(100), &mut waiting)
+            .await
+            .is_err()
+    );
+    cancel.send(true).unwrap();
+    assert!(waiting.await.unwrap_err().message.contains("cancelled"));
+    drop(recognition);
+    let (_cancel, mut receiver) = tokio::sync::watch::channel(false);
+    assert!(wait_for_mutation(home.path(), &mut receiver).await.is_ok());
+}
+
 #[test]
 fn failed_initial_download_disables_only_its_language() {
     let home = tempfile::tempdir().unwrap();

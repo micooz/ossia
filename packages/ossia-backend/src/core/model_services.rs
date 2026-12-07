@@ -340,13 +340,13 @@ fn select_audio_from(
 /// Bind queued remote operations to the address and key selected at submission.
 pub(crate) fn fingerprint(home: &Path, service: &str) -> Result<Option<ossia_types::ContentHash>> {
     if service == "copisteria" {
-        return Ok(Some(copisteria_fingerprint()));
+        return Ok(Some(copisteria_fingerprint(home)));
     }
     if service == "mobimml-piano" {
-        return Ok(Some(mobimml_piano_fingerprint()));
+        return Ok(Some(mobimml_piano_fingerprint(home)));
     }
     if let Some(variant) = muscriptor_variant(service) {
-        return Ok(Some(muscriptor_fingerprint(variant)));
+        return Ok(Some(muscriptor_fingerprint(home, variant)));
     }
     if list(home)?
         .iter()
@@ -358,45 +358,62 @@ pub(crate) fn fingerprint(home: &Path, service: &str) -> Result<Option<ossia_typ
     fingerprint_preferences(&preferences, service)
 }
 
-pub(super) fn copisteria_fingerprint() -> ossia_types::ContentHash {
-    let files: Vec<_> = crate::copisteria::FILES
+pub(super) fn copisteria_fingerprint(home: &Path) -> ossia_types::ContentHash {
+    copisteria_release_fingerprint(crate::copisteria::active(home))
+}
+
+pub(super) fn copisteria_release_fingerprint(
+    model: &crate::copisteria::Release,
+) -> ossia_types::ContentHash {
+    let files: Vec<_> = model
+        .files
         .iter()
         .map(|(name, size, hash)| (*name, *size, *hash))
         .collect();
     let bytes = serde_json::to_vec(&(
-        crate::copisteria::REPOSITORY,
-        crate::copisteria::REVISION,
-        crate::copisteria::ADAPTER_VERSION,
+        model.repository,
+        model.revision,
+        model.adapter_version,
         files,
     ))
     .expect("static Copisteria model metadata");
     ossia_types::ContentHash::of(&bytes)
 }
 
-pub(super) fn mobimml_piano_fingerprint() -> ossia_types::ContentHash {
+pub(super) fn mobimml_piano_fingerprint(home: &Path) -> ossia_types::ContentHash {
+    mobimml_piano_release_fingerprint(crate::mobimml_piano::active(home))
+}
+
+pub(super) fn mobimml_piano_release_fingerprint(
+    model: &crate::mobimml_piano::Release,
+) -> ossia_types::ContentHash {
     ossia_types::ContentHash::of(
         format!(
             "{}:{}:{}:{}",
-            crate::mobimml_piano::REPOSITORY,
-            crate::mobimml_piano::REVISION,
-            crate::mobimml_piano::SHA256,
-            crate::mobimml_piano::ADAPTER_VERSION
+            model.repository, model.revision, model.sha256, model.adapter_version
         )
         .as_bytes(),
     )
 }
 
 pub(super) fn muscriptor_fingerprint(
+    home: &Path,
     variant: ossia_types::MuscriptorVariant,
 ) -> ossia_types::ContentHash {
-    let model = crate::muscriptor::model(variant);
+    muscriptor_release_fingerprint(variant, &crate::muscriptor::active(home, variant))
+}
+
+pub(super) fn muscriptor_release_fingerprint(
+    variant: ossia_types::MuscriptorVariant,
+    model: &crate::muscriptor::Model,
+) -> ossia_types::ContentHash {
     ossia_types::ContentHash::of(
         format!(
             "{}:{}:{}:{}",
             model.repository,
             model.revision,
             variant.id(),
-            crate::muscriptor::ADAPTER_VERSION
+            model.adapter_version
         )
         .as_bytes(),
     )

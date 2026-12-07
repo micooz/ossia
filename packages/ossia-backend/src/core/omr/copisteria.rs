@@ -20,6 +20,8 @@ pub(super) fn transcribe(
     input: &[u8],
     context: &RunContext,
 ) -> Result<(Vec<u8>, Vec<Diagnostic>)> {
+    let _lease = crate::model_lease::shared(home, "copisteria").map_err(crate::storage)?;
+    let model = crate::copisteria::active(home);
     context.check()?;
     ossia_models::formats::validate(format, None, None, input)?;
     if matches!(format, OmrSourceFormat::Tiff) {
@@ -32,7 +34,9 @@ pub(super) fn transcribe(
             "Copisteria is not enabled and installed",
         ));
     }
-    if context.model_service_config.as_ref() != Some(&super::services::copisteria_fingerprint()) {
+    if context.model_service_config.as_ref()
+        != Some(&super::services::copisteria_release_fingerprint(model))
+    {
         return Err(AppError::new(
             ErrorCode::Conflict,
             "Copisteria model changed; submit the operation again",
@@ -53,7 +57,7 @@ pub(super) fn transcribe(
             }
         }
     };
-    crate::copisteria::verify_with(home, &|| {
+    crate::copisteria::verify_release_with(home, model, &|| {
         context.check().map_err(|e| io::Error::other(e.message))
     })
     .map_err(|error| {
@@ -85,7 +89,7 @@ pub(super) fn transcribe(
     let mut command = Command::new(std::env::current_exe().map_err(crate::storage)?);
     command
         .arg("__copisteria_worker")
-        .arg(crate::copisteria::model_dir(home))
+        .arg(crate::copisteria::release_dir(home, model))
         .arg(&output)
         .arg(&source)
         .stdin(Stdio::null())

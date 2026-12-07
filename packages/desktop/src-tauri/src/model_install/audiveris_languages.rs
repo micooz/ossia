@@ -147,6 +147,9 @@ impl AudiverisLanguageManager {
     }
 
     pub fn delete(&self, home: &Path, language: AudiverisLanguage) -> Result<()> {
+        let _lease = ossia_backend::model_lease::try_mutation(home, "audiveris")
+            .map_err(failure)?
+            .ok_or_else(|| failure("Audiveris is in use; retry after the current task finishes"))?;
         let _guard = ossia_backend::preferences::lock(home)?;
         self.set_enabled(home.to_path_buf(), language, false);
         let mut preferences = ossia_backend::preferences::load(home)?;
@@ -315,6 +318,7 @@ async fn download_from_source(
     if size != total || actual != expected {
         return Err(failure("Language data checksum mismatch"));
     }
+    let _lease = wait_for_mutation(home, &mut cancelled).await?;
     let tasks = tasks.lock().unwrap_or_else(|error| error.into_inner());
     if *cancelled.borrow()
         || tasks
@@ -327,6 +331,26 @@ async fn download_from_source(
         .persist(ocr_data::path(home, language))
         .map_err(failure)?;
     Ok(())
+}
+
+async fn wait_for_mutation(
+    home: &Path,
+    cancelled: &mut tokio::sync::watch::Receiver<bool>,
+) -> Result<ossia_backend::model_lease::Mutation> {
+    loop {
+        if *cancelled.borrow() {
+            return Err(failure("Language download cancelled"));
+        }
+        if let Some(lease) =
+            ossia_backend::model_lease::try_mutation(home, "audiveris").map_err(failure)?
+        {
+            return Ok(lease);
+        }
+        tokio::select! {
+            _ = tokio::time::sleep(Duration::from_millis(200)) => {},
+            _ = cancelled.changed() => return Err(failure("Language download cancelled")),
+        }
+    }
 }
 
 #[cfg(test)]

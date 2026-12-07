@@ -1,5 +1,29 @@
 use super::*;
 
+#[test]
+fn old_release_remains_available_and_reports_the_update() {
+    if !ossia_backend::audio_models::supported() {
+        return;
+    }
+    let home = tempfile::tempdir().unwrap();
+    let old = &ossia_backend::mobimml_piano::RELEASES[0];
+    let dir = ossia_backend::mobimml_piano::release_dir(home.path(), old);
+    std::fs::create_dir_all(&dir).unwrap();
+    std::fs::File::create(dir.join(old.filename))
+        .unwrap()
+        .set_len(old.size)
+        .unwrap();
+    let status = Manager::default().status(home.path()).unwrap();
+    assert!(status.installed && status.update_available);
+    assert_eq!(status.installed_version.as_deref(), Some(old.revision));
+    assert_eq!(status.installed_source.as_deref(), Some(old.repository));
+    assert_eq!(
+        status.target_source,
+        ossia_backend::mobimml_piano::target().repository
+    );
+    assert!(!status.downloading);
+}
+
 #[cfg(any(
     all(target_os = "macos", target_arch = "aarch64"),
     all(target_os = "windows", target_arch = "x86_64")

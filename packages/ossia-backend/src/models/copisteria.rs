@@ -32,6 +32,50 @@ pub const FILES: [(&str, u64, &str); 4] = [
     ),
 ];
 
+/// A compatible Copisteria export and its worker interface.
+pub struct Release {
+    pub repository: &'static str,
+    pub revision: &'static str,
+    pub adapter_version: &'static str,
+    pub files: &'static [(&'static str, u64, &'static str)],
+}
+
+/// Compatible exports, oldest first; the last is the download target.
+pub const RELEASES: &[Release] = &[Release {
+    repository: REPOSITORY,
+    revision: REVISION,
+    adapter_version: ADAPTER_VERSION,
+    files: &FILES,
+}];
+
+pub fn target() -> &'static Release {
+    &RELEASES[RELEASES.len() - 1]
+}
+
+pub fn release_dir(home: &Path, release: &Release) -> PathBuf {
+    model_root(home).join(release.revision)
+}
+
+pub fn installed_release(home: &Path) -> Option<&'static Release> {
+    if !supported() {
+        return None;
+    }
+    installed_from(home, RELEASES)
+}
+
+fn installed_from<'a>(home: &Path, releases: &'a [Release]) -> Option<&'a Release> {
+    releases.iter().rev().find(|release| {
+        release.files.iter().all(|(name, size, _)| {
+            std::fs::metadata(release_dir(home, release).join(name))
+                .is_ok_and(|m| m.is_file() && m.len() == *size)
+        })
+    })
+}
+
+pub fn active(home: &Path) -> &'static Release {
+    installed_release(home).unwrap_or_else(target)
+}
+
 /// Platform support for the bundled ONNX runtime.
 pub fn supported() -> bool {
     cfg!(any(
@@ -47,16 +91,12 @@ pub fn model_root(home: &Path) -> PathBuf {
 
 /// Directory of the pinned model revision.
 pub fn model_dir(home: &Path) -> PathBuf {
-    model_root(home).join(REVISION)
+    release_dir(home, active(home))
 }
 
 /// Whether all expected files of the pinned revision are present.
 pub fn installed(home: &Path) -> bool {
-    supported()
-        && FILES.iter().all(|(name, size, _)| {
-            std::fs::metadata(model_dir(home).join(name))
-                .is_ok_and(|m| m.is_file() && m.len() == *size)
-        })
+    installed_release(home).is_some()
 }
 
 fn verify_file(
@@ -104,8 +144,16 @@ pub fn verify(home: &Path) -> io::Result<()> {
 
 /// Revalidate the model with a caller-provided cancellation check.
 pub fn verify_with(home: &Path, check: &dyn Fn() -> io::Result<()>) -> io::Result<()> {
-    for (name, size, hash) in FILES {
-        verify_file(&model_dir(home).join(name), size, hash, check)?;
+    verify_release_with(home, active(home), check)
+}
+
+pub fn verify_release_with(
+    home: &Path,
+    release: &Release,
+    check: &dyn Fn() -> io::Result<()>,
+) -> io::Result<()> {
+    for &(name, size, hash) in release.files {
+        verify_file(&release_dir(home, release).join(name), size, hash, check)?;
     }
     Ok(())
 }

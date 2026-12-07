@@ -3,7 +3,7 @@ import { ExternalLink } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
 import type { ToastKind } from '../../components/Toast.tsx';
-import { describe } from '../../errors.ts';
+import { describe, describeModelError } from '../../errors.ts';
 import type { RealEsrganInstallStatus, RealEsrganVariant } from '../../generated/protocol.ts';
 import { useI18n } from '../../i18n.tsx';
 import { DeleteDownloadButton } from './DeleteDownloadButton.tsx';
@@ -16,17 +16,29 @@ const models: { id: RealEsrganVariant; label: string; size: string }[] = [
 export function RealEsrganSettings({
   native,
   notify,
+  status,
+  setStatus,
 }: {
   native: boolean;
   notify: (message: string, kind?: ToastKind) => void;
+  status: RealEsrganInstallStatus | null;
+  setStatus: (status: RealEsrganInstallStatus) => void;
 }) {
   const { t } = useI18n();
-  const [status, setStatus] = useState<RealEsrganInstallStatus | null>(null);
+  const mounted = useRef(false);
   const [busy, setBusy] = useState(false);
   const busyRef = useRef(false);
   const request = useRef(0);
   const errors = useRef<Partial<Record<RealEsrganVariant, string | null>>>({});
+  const cleanupErrors = useRef<Partial<Record<RealEsrganVariant, string | null>>>({});
   const statusError = useRef<string | null>(null);
+
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (!native) return;
@@ -54,7 +66,7 @@ export function RealEsrganSettings({
       active = false;
       window.clearInterval(timer);
     };
-  }, [native, notify]);
+  }, [native, notify, setStatus]);
 
   useEffect(() => {
     if (!status) return;
@@ -64,6 +76,14 @@ export function RealEsrganSettings({
         notify(`${label}：${item.error} ${t('downloadSourceRetry')}`, 'error');
       }
       errors.current[item.model] = item.error;
+      if (item.cleanupError && item.cleanupError !== cleanupErrors.current[item.model]) {
+        const label = models.find((model) => model.id === item.model)?.label ?? item.model;
+        notify(
+          t('modelCleanupFailed', { model: `Real-ESRGAN ${label}`, error: item.cleanupError }),
+          'error',
+        );
+      }
+      cleanupErrors.current[item.model] = item.cleanupError;
     }
   }, [status, notify, t]);
 
@@ -74,9 +94,9 @@ export function RealEsrganSettings({
     try {
       await invoke(command, args);
       const next = await invoke<RealEsrganInstallStatus>('management_realesrgan_status');
-      setStatus(next);
+      if (mounted.current) setStatus(next);
     } catch (error) {
-      notify(describe(error), 'error');
+      notify(describeModelError(error, t('modelBackendIncompatible')), 'error');
     } finally {
       busyRef.current = false;
       setBusy(false);
@@ -121,7 +141,9 @@ export function RealEsrganSettings({
           </div>
           <div className="omr-install-control">
             {native && !status ? (
-              <span className="setting-note">{t('loading')}</span>
+              <span className="setting-note" role="status">
+                {t('loading')}
+              </span>
             ) : (
               <button
                 className="switch"
@@ -140,11 +162,14 @@ export function RealEsrganSettings({
             )}
           </div>
         </div>
-        {status?.enabled &&
+        {(status?.enabled || status?.models.some((entry) => entry.updateAvailable)) &&
           models.map((model) => {
             const item = status.models.find((entry) => entry.model === model.id);
             if (!item) return null;
             const id = `realesrgan-${model.id}`;
+            const source =
+              item.installedSource ?? item.targetSource ?? 'ossia-music/realesrgan-onnx';
+            const modelUrl = `https://huggingface.co/${source}`;
             return (
               <div className="settings-row" key={model.id}>
                 <div className="setting-copy">
@@ -152,10 +177,10 @@ export function RealEsrganSettings({
                     {model.label}
                   </span>
                   <span className="setting-note" id={`${id}-description`}>
-                    {t('audioSource', { source: 'ossia-music/realesrgan-onnx' })}{' '}
+                    {t('audioSource', { source })}{' '}
                     <a
                       className="omr-docs-link audiveris-link"
-                      href="https://huggingface.co/ossia-music/realesrgan-onnx"
+                      href={modelUrl}
                       target="_blank"
                       rel="noreferrer"
                       aria-label={`${t('audioSourceWebsite')}: ${model.label}`}
@@ -163,7 +188,7 @@ export function RealEsrganSettings({
                         if (native) {
                           event.preventDefault();
                           void invoke('open_external_url', {
-                            url: 'https://huggingface.co/ossia-music/realesrgan-onnx',
+                            url: modelUrl,
                           }).catch((error) => notify(describe(error), 'error'));
                         }
                       }}
@@ -175,12 +200,26 @@ export function RealEsrganSettings({
                       size: model.size,
                     })}
                     {item.installed && ` · ${t('audioInstalled')}`}
+                    {item.updateAvailable && ` · ${t('modelUpdateAvailable')}`}
                   </span>
                   <span className="setting-note" id={`${id}-license`}>
                     {t('audioLicense', { license: 'BSD-3-Clause' })}
                   </span>
                 </div>
                 <div className="omr-install-control">
+                  {item.updateAvailable && !item.downloading && (
+                    <button
+                      className="secondary-button"
+                      type="button"
+                      aria-label={t('modelUpdateAction', { model: `Real-ESRGAN ${model.label}` })}
+                      disabled={!native || busy}
+                      onClick={() =>
+                        void change('management_realesrgan_update', { model: model.id })
+                      }
+                    >
+                      {t('omrLocalUpdate')}
+                    </button>
+                  )}
                   {item.waiting && (
                     <span className="setting-note" role="status">
                       {t('audioWaiting')}
@@ -198,6 +237,21 @@ export function RealEsrganSettings({
                       {t('audioDownloading', { percent: item.progress })}
                     </span>
                   )}
+                  {item.installed && item.downloading && (
+                    <button
+                      className="secondary-button"
+                      type="button"
+                      aria-label={t('modelCancelUpdateAction', {
+                        model: `Real-ESRGAN ${model.label}`,
+                      })}
+                      disabled={!native || busy}
+                      onClick={() =>
+                        void change('management_realesrgan_cancel', { model: model.id })
+                      }
+                    >
+                      {t('cancel')}
+                    </button>
+                  )}
                   {item.installed && (
                     <DeleteDownloadButton
                       label={model.label}
@@ -214,7 +268,7 @@ export function RealEsrganSettings({
                     aria-labelledby={id}
                     aria-describedby={`${id}-description ${id}-license`}
                     aria-checked={item.enabled}
-                    disabled={!native || busy || !status.supported}
+                    disabled={!native || busy || !status.supported || !status.enabled}
                     onClick={() => {
                       if (!item.enabled) errors.current[model.id] = null;
                       void change('management_realesrgan_set_model', {

@@ -63,6 +63,8 @@ pub(crate) fn run(
     bytes: &[u8],
     context: &RunContext,
 ) -> Result<Value> {
+    let _lease =
+        crate::model_lease::shared(home, crate::realesrgan::lease_name(model)).map_err(storage)?;
     let _guard = loop {
         context.check()?;
         match WORKER.try_lock() {
@@ -74,8 +76,13 @@ pub(crate) fn run(
         }
     };
     validate(home, path, output_path, model, bytes)?;
-    let model_path = crate::realesrgan::model_path(home, model);
-    let (_, expected_size, expected_hash) = crate::realesrgan::file(model);
+    let release = crate::realesrgan::installed_release(home, model)
+        .ok_or_else(|| storage("Real-ESRGAN model is not installed"))?;
+    let model_path = crate::realesrgan::release_path(home, release, model)
+        .ok_or_else(|| storage("Real-ESRGAN model is not installed"))?;
+    let (_, expected_size, expected_hash) = release
+        .file(model)
+        .ok_or_else(|| storage("Real-ESRGAN model is not installed"))?;
     let mut model_file = fs::File::open(&model_path).map_err(storage)?;
     let mut hash = Sha256::new();
     let mut total = 0u64;

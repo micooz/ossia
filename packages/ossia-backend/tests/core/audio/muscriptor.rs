@@ -26,16 +26,23 @@ fn int4_unconditioned_cache_keeps_old_confirmations_available() {
     crate::preferences::save(home.path(), &prefs).unwrap();
     let mut context = RunContext::new(Duration::from_secs(5));
     context.model_service = Some("muscriptor-medium-int4".into());
-    context.model_service_config = Some(
-        super::super::super::model_services::muscriptor_fingerprint(MuscriptorVariant::MediumInt4),
-    );
+    context.model_service_config =
+        Some(super::super::super::model_services::muscriptor_fingerprint(
+            home.path(),
+            MuscriptorVariant::MediumInt4,
+        ));
     assert_eq!(
         confirmed_variant(home.path(), input, &token, None),
         Some(MuscriptorVariant::MediumInt4)
     );
-    let (result, path, _, _) = transcribe(home.path(), input, Some(&token), &context).unwrap();
+    let (result, path, _, _, cached_model) =
+        transcribe(home.path(), input, Some(&token), &context).unwrap();
     assert_eq!(result, midi);
     assert_eq!(path, legacy.join("output.mid"));
+    assert_eq!(
+        cached_model.revision,
+        crate::muscriptor::model(MuscriptorVariant::MediumInt4).revision
+    );
 }
 
 #[test]
@@ -133,10 +140,13 @@ fn confirmation_reuses_original_model_after_selection_changes() {
     fs::write(cache.join(format!("confirmation-{token}")), b"").unwrap();
     let mut context = RunContext::new(Duration::from_secs(5));
     context.model_service = Some("muscriptor-small-fp32".into());
-    context.model_service_config = Some(
-        super::super::super::model_services::muscriptor_fingerprint(MuscriptorVariant::SmallFp32),
-    );
-    let (result, _, _, variant) = transcribe(home.path(), input, Some(&token), &context).unwrap();
+    context.model_service_config =
+        Some(super::super::super::model_services::muscriptor_fingerprint(
+            home.path(),
+            MuscriptorVariant::SmallFp32,
+        ));
+    let (result, _, _, variant, _) =
+        transcribe(home.path(), input, Some(&token), &context).unwrap();
     assert_eq!(result, midi);
     assert!(
         fs::metadata(cache.join("output.mid"))
@@ -150,7 +160,7 @@ fn confirmation_reuses_original_model_after_selection_changes() {
         engine: ossia_types::MidiNotationEngine::Ossia,
         ..Default::default()
     });
-    let (reused, reused_path, _, _) =
+    let (reused, reused_path, _, _, _) =
         transcribe(home.path(), input, Some(&token), &context).unwrap();
     assert_eq!(reused, midi);
     assert_eq!(reused_path, cache.join("output.mid"));
@@ -174,9 +184,11 @@ fn rejects_model_change_after_job_submission() {
     crate::preferences::save(home.path(), &preferences).unwrap();
     let mut context = RunContext::new(Duration::from_secs(5));
     context.model_service = Some("muscriptor-small-fp32".into());
-    context.model_service_config = Some(
-        super::super::super::model_services::muscriptor_fingerprint(MuscriptorVariant::MediumInt4),
-    );
+    context.model_service_config =
+        Some(super::super::super::model_services::muscriptor_fingerprint(
+            home.path(),
+            MuscriptorVariant::MediumInt4,
+        ));
     assert_eq!(
         transcribe(home.path(), b"audio", None, &context)
             .unwrap_err()
@@ -210,12 +222,19 @@ fn legacy_small_confirmation_is_reused_after_model_migration() {
     crate::preferences::save(home.path(), &prefs).unwrap();
     let mut context = RunContext::new(Duration::from_secs(5));
     context.model_service = Some("muscriptor-small-fp32".into());
-    context.model_service_config = Some(
-        super::super::super::model_services::muscriptor_fingerprint(MuscriptorVariant::SmallFp32),
-    );
-    let (result, path, _, _) = transcribe(home.path(), input, Some(&token), &context).unwrap();
+    context.model_service_config =
+        Some(super::super::super::model_services::muscriptor_fingerprint(
+            home.path(),
+            MuscriptorVariant::SmallFp32,
+        ));
+    let (result, path, _, _, cached_model) =
+        transcribe(home.path(), input, Some(&token), &context).unwrap();
     assert_eq!(result, midi);
     assert_eq!(path, legacy.join("output.mid"));
+    assert_eq!(
+        cached_model.revision,
+        "15dd43dd431b7b12c0fb2f771bb57dea0cc2d7fa"
+    );
 }
 
 #[test]

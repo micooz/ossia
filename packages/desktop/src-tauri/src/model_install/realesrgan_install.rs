@@ -33,6 +33,7 @@ struct State {
     waiting: bool,
     progress: u8,
     error: Option<String>,
+    cleanup_error: Option<String>,
 }
 fn failure(error: impl std::fmt::Display) -> AppError {
     AppError::new(ErrorCode::StorageError, error.to_string())
@@ -54,14 +55,23 @@ impl Manager {
             .map(|model| {
                 let task = self.task(model);
                 let state = task.lock().unwrap_or_else(|e| e.into_inner());
+                let installed = ossia_backend::realesrgan::installed_release(home, model);
+                let target = ossia_backend::realesrgan::target();
                 RealEsrganModelStatus {
                     model,
                     enabled: preferences.realesrgan_models.contains(&model),
-                    installed: ossia_backend::realesrgan::installed(home, model),
+                    installed: installed.is_some(),
+                    installed_version: installed.map(|release| release.revision.to_owned()),
+                    installed_source: installed.map(|release| release.repository.to_owned()),
+                    target_version: target.revision.to_owned(),
+                    target_source: target.repository.to_owned(),
+                    update_available: installed
+                        .is_some_and(|release| release.revision != target.revision),
                     downloading: state.downloading,
                     waiting: state.waiting,
                     progress: state.progress,
                     error: state.error.clone(),
+                    cleanup_error: state.cleanup_error.clone(),
                 }
             })
             .collect();
@@ -99,16 +109,27 @@ impl Manager {
     pub async fn delete(&self, home: &Path, model: RealEsrganVariant) -> Result<()> {
         self.cancel(model);
         let _guard = install_lock(model).lock().await;
+        let _publisher = ossia_backend::model_lease::try_exclusive(
+            home,
+            &format!("install-{}", ossia_backend::realesrgan::lease_name(model)),
+        )
+        .map_err(failure)?
+        .ok_or_else(|| failure("Real-ESRGAN is being updated; retry shortly"))?;
+        let _lease = ossia_backend::model_lease::try_mutation(
+            home,
+            ossia_backend::realesrgan::lease_name(model),
+        )
+        .map_err(failure)?
+        .ok_or_else(|| failure("Real-ESRGAN is in use; retry after the current task finishes"))?;
         let _preferences = ossia_backend::preferences::lock(home)?;
         self.cancel(model);
         let mut preferences = ossia_backend::preferences::load(home)?;
         preferences.realesrgan_models.retain(|item| *item != model);
         ossia_backend::preferences::save(home, &preferences)?;
-        match fs::remove_file(ossia_backend::realesrgan::model_path(home, model)) {
-            Ok(()) => Ok(()),
-            Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(()),
-            Err(error) => Err(failure(error)),
+        for release in ossia_backend::realesrgan::RELEASES {
+            remove_release(home, release, model)?;
         }
+        Ok(())
     }
     pub fn install(&self, home: PathBuf, model: RealEsrganVariant) {
         self.cancel(model);
@@ -131,28 +152,116 @@ impl Manager {
                 }
                 Err(error) => Err(error),
             };
-            let preferences_guard = ossia_backend::preferences::lock(&home);
-            let mut state = task.lock().unwrap_or_else(|e| e.into_inner());
-            if state.generation != generation {
-                return;
+            if finish_install(&home, &task, generation, model, result) {
+                start_cleanup(home, model, task);
             }
-            let mut error = result.err().map(|e| e.message);
-            if error.is_some() {
-                let rollback = preferences_guard.and_then(|_guard| {
-                    let mut preferences = ossia_backend::preferences::load(&home)?;
-                    preferences.realesrgan_models.retain(|item| *item != model);
-                    ossia_backend::preferences::save(&home, &preferences)
-                });
-                if let Err(e) = rollback {
-                    error = Some(format!("{}; cannot disable model: {e}", error.unwrap()));
-                }
-            }
-            state.downloading = false;
-            state.waiting = false;
-            state.cancel = None;
-            state.error = error;
         });
     }
+    pub fn cleanup(&self, home: PathBuf, model: RealEsrganVariant) {
+        start_cleanup(home, model, self.task(model));
+    }
+}
+
+fn finish_install(
+    home: &Path,
+    task: &Mutex<State>,
+    generation: u64,
+    model: RealEsrganVariant,
+    result: Result<()>,
+) -> bool {
+    let installed = result.is_ok();
+    let preferences_guard = ossia_backend::preferences::lock(home);
+    let mut state = task.lock().unwrap_or_else(|e| e.into_inner());
+    if state.generation != generation {
+        return false;
+    }
+    let mut error = result.err().map(|e| e.message);
+    if error.is_some() && !ossia_backend::realesrgan::installed(home, model) {
+        let rollback = preferences_guard.and_then(|_guard| {
+            let mut preferences = ossia_backend::preferences::load(home)?;
+            preferences.realesrgan_models.retain(|item| *item != model);
+            ossia_backend::preferences::save(home, &preferences)
+        });
+        if let Err(e) = rollback {
+            error = Some(format!("{}; cannot disable model: {e}", error.unwrap()));
+        }
+    }
+    state.downloading = false;
+    state.waiting = false;
+    state.cancel = None;
+    state.error = error;
+    installed
+}
+
+fn remove_release(
+    home: &Path,
+    release: &ossia_backend::realesrgan::Release,
+    model: RealEsrganVariant,
+) -> Result<()> {
+    let Some(path) = ossia_backend::realesrgan::release_path(home, release, model) else {
+        return Ok(());
+    };
+    match fs::remove_file(path) {
+        Ok(()) => Ok(()),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(()),
+        Err(error) => Err(failure(error)),
+    }
+}
+
+fn start_cleanup(home: PathBuf, model: RealEsrganVariant, state: Arc<Mutex<State>>) {
+    tauri::async_runtime::spawn(async move {
+        loop {
+            let guard = install_lock(model).lock().await;
+            let result = cleanup(&home, model);
+            drop(guard);
+            match result {
+                Ok(true) => {
+                    state
+                        .lock()
+                        .unwrap_or_else(|e| e.into_inner())
+                        .cleanup_error = None;
+                    return;
+                }
+                Ok(false) => tokio::time::sleep(Duration::from_secs(1)).await,
+                Err(error) => {
+                    state
+                        .lock()
+                        .unwrap_or_else(|e| e.into_inner())
+                        .cleanup_error = Some(error.message);
+                    return;
+                }
+            }
+        }
+    });
+}
+
+fn cleanup(home: &Path, variant: RealEsrganVariant) -> Result<bool> {
+    use ossia_backend::realesrgan as model;
+    let target = model::target();
+    if model::installed_release(home, variant)
+        .is_none_or(|release| release.revision != target.revision)
+    {
+        return Ok(true);
+    }
+    let path = model::release_path(home, target, variant)
+        .ok_or_else(|| failure("Invalid model target"))?;
+    let parent = path.parent().ok_or_else(|| failure("Invalid model path"))?;
+    let obsolete: Vec<_> = model::RELEASES
+        .iter()
+        .filter(|release| release.revision != target.revision)
+        .filter_map(|release| {
+            model::release_path(home, release, variant)
+                .map(ossia_backend::model_lease::Obsolete::File)
+        })
+        .collect();
+    ossia_backend::model_lease::cleanup(
+        home,
+        model::lease_name(variant),
+        parent,
+        &[model::file(variant)],
+        &obsolete,
+    )
+    .map_err(failure)
 }
 
 async fn download(
@@ -171,14 +280,16 @@ async fn download(
         }
     }
     let (name, expected_size, expected_hash) = ossia_backend::realesrgan::file(model);
-    let destination = ossia_backend::realesrgan::model_path(home, model);
+    let target = ossia_backend::realesrgan::target();
+    let destination = ossia_backend::realesrgan::release_path(home, target, model)
+        .ok_or_else(|| failure("Invalid model target"))?;
     let root = destination
         .parent()
         .ok_or_else(|| failure("Invalid model path"))?;
     fs::create_dir_all(root).map_err(failure)?;
     let mut stage = tempfile::NamedTempFile::new_in(root).map_err(failure)?;
-    let repo = ossia_backend::realesrgan::REPOSITORY;
-    let rev = ossia_backend::realesrgan::REVISION;
+    let repo = target.repository;
+    let rev = target.revision;
     let url = crate::download_source::url(
         source,
         &format!("https://huggingface.co/{repo}/resolve/{rev}/{name}"),
@@ -213,16 +324,88 @@ async fn download(
     if size != expected_size || digest != expected_hash {
         return Err(failure("Model file checksum mismatch"));
     }
-    if *cancelled.borrow() {
+    let _publisher = super::publish_lease(
+        home,
+        ossia_backend::realesrgan::lease_name(model),
+        &mut cancelled,
+    )
+    .await?;
+    let state = task.lock().unwrap_or_else(|e| e.into_inner());
+    if *cancelled.borrow() || state.generation != generation {
         return Err(failure("Download cancelled"));
     }
     stage.persist(&destination).map_err(|e| failure(e.error))?;
+    drop(state);
     Ok(())
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn old_x2_export_is_detected_independently_of_x4() {
+        let home = tempfile::tempdir().unwrap();
+        let old = &ossia_backend::realesrgan::RELEASES[0];
+        let path =
+            ossia_backend::realesrgan::release_path(home.path(), old, RealEsrganVariant::Fp32)
+                .unwrap();
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        fs::File::create(&path)
+            .unwrap()
+            .set_len(old.fp32.1)
+            .unwrap();
+        let status = Manager::default().status(home.path()).unwrap();
+        let x2 = status
+            .models
+            .iter()
+            .find(|entry| entry.model == RealEsrganVariant::Fp32)
+            .unwrap();
+        let x4 = status
+            .models
+            .iter()
+            .find(|entry| entry.model == RealEsrganVariant::X4Fp32)
+            .unwrap();
+        assert!(x2.installed && x2.update_available);
+        assert_eq!(x2.installed_version.as_deref(), Some(old.revision));
+        assert_eq!(x2.installed_source.as_deref(), Some(old.repository));
+        assert_eq!(
+            x2.target_source,
+            ossia_backend::realesrgan::target().repository
+        );
+        assert!(!x2.downloading && !x4.installed && !x4.update_available);
+    }
+
+    #[test]
+    fn failed_update_keeps_the_old_model_selected() {
+        let home = tempfile::tempdir().unwrap();
+        let variant = RealEsrganVariant::Fp32;
+        let old = &ossia_backend::realesrgan::RELEASES[0];
+        let path = ossia_backend::realesrgan::release_path(home.path(), old, variant).unwrap();
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        fs::File::create(path).unwrap().set_len(old.fp32.1).unwrap();
+        let preferences = ossia_types::UiPreferences {
+            realesrgan_enabled: true,
+            realesrgan_models: vec![variant],
+            ..Default::default()
+        };
+        ossia_backend::preferences::save(home.path(), &preferences).unwrap();
+        let state = Mutex::new(State::default());
+        assert!(!finish_install(
+            home.path(),
+            &state,
+            0,
+            variant,
+            Err(failure("network failed"))
+        ));
+        let preferences = ossia_backend::preferences::load(home.path()).unwrap();
+        assert!(preferences.realesrgan_enabled);
+        assert_eq!(preferences.realesrgan_models, vec![variant]);
+        assert_eq!(
+            state.lock().unwrap().error.as_deref(),
+            Some("network failed")
+        );
+    }
 
     #[cfg(any(
         all(target_os = "macos", target_arch = "aarch64"),

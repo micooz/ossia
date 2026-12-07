@@ -21,10 +21,12 @@ struct State {
     downloading: bool,
     progress: u8,
     error: Option<String>,
+    cleanup_error: Option<String>,
     verification: Option<Verification>,
 }
 struct Verification {
     home: PathBuf,
+    revision: &'static str,
     files: Vec<(u64, Option<std::time::SystemTime>)>,
     error: Option<String>,
 }
@@ -36,10 +38,13 @@ impl Manager {
     pub fn status(&self, home: &Path) -> Result<ossia_types::CopisteriaStatus> {
         let preferences = ossia_backend::preferences::load(home)?;
         let mut state = self.state.lock().unwrap_or_else(|e| e.into_inner());
-        let present = ossia_backend::copisteria::installed(home);
+        let installed = ossia_backend::copisteria::installed_release(home);
+        let present = installed.is_some();
         let verification_error = if present {
-            let directory = ossia_backend::copisteria::model_dir(home);
-            let files: Vec<_> = ossia_backend::copisteria::FILES
+            let release = installed.unwrap();
+            let directory = ossia_backend::copisteria::release_dir(home, release);
+            let files: Vec<_> = release
+                .files
                 .iter()
                 .filter_map(|(name, _, _)| {
                     fs::metadata(directory.join(name))
@@ -47,16 +52,16 @@ impl Manager {
                         .map(|m| (m.len(), m.modified().ok()))
                 })
                 .collect();
-            if state
-                .verification
-                .as_ref()
-                .is_none_or(|v| v.home != home || v.files != files)
-            {
-                let error = ossia_backend::copisteria::verify(home)
-                    .err()
-                    .map(|e| e.to_string());
+            if state.verification.as_ref().is_none_or(|v| {
+                v.home != home || v.revision != release.revision || v.files != files
+            }) {
+                let error =
+                    ossia_backend::copisteria::verify_release_with(home, release, &|| Ok(()))
+                        .err()
+                        .map(|e| e.to_string());
                 state.verification = Some(Verification {
                     home: home.to_owned(),
+                    revision: release.revision,
                     files,
                     error,
                 });
@@ -70,9 +75,18 @@ impl Manager {
             supported: ossia_backend::copisteria::supported(),
             enabled: preferences.copisteria_enabled,
             installed: present && verification_error.is_none(),
+            installed_version: installed.map(|release| release.revision.to_owned()),
+            installed_source: installed.map(|release| release.repository.to_owned()),
+            target_version: ossia_backend::copisteria::target().revision.to_owned(),
+            target_source: ossia_backend::copisteria::target().repository.to_owned(),
+            update_available: verification_error.is_none()
+                && installed.is_some_and(|release| {
+                    release.revision != ossia_backend::copisteria::target().revision
+                }),
             downloading: state.downloading,
             progress: state.progress,
             error: state.error.clone().or(verification_error),
+            cleanup_error: state.cleanup_error.clone(),
         })
     }
     pub fn cancel(&self) {
@@ -96,6 +110,7 @@ impl Manager {
         let shared = self.state.clone();
         tauri::async_runtime::spawn(async move {
             let result = install(&home, receiver, shared.clone(), generation).await;
+            let installed = result.is_ok();
             if result.is_err() && !ossia_backend::copisteria::installed(&home) {
                 if let Ok(_file_guard) = ossia_backend::preferences::lock(&home) {
                     let mut state = shared.lock().unwrap_or_else(|e| e.into_inner());
@@ -119,18 +134,93 @@ impl Manager {
                     state.error = result.err().map(|e| e.message);
                 }
             }
+            drop(state);
+            if installed {
+                start_cleanup(home, shared);
+            }
         });
+    }
+    pub fn cleanup(&self, home: PathBuf) {
+        start_cleanup(home, self.state.clone());
     }
     pub async fn delete(&self, home: &Path) -> Result<()> {
         self.cancel();
         let _guard = INSTALL.lock().await;
-        let path = ossia_backend::copisteria::model_dir(home);
-        match fs::remove_dir_all(path) {
-            Ok(()) => Ok(()),
-            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(()),
-            Err(e) => Err(failure(e)),
+        let _publisher = ossia_backend::model_lease::try_exclusive(home, "install-copisteria")
+            .map_err(failure)?
+            .ok_or_else(|| failure("Copisteria is being updated; retry shortly"))?;
+        let _lease = ossia_backend::model_lease::try_mutation(home, "copisteria")
+            .map_err(failure)?
+            .ok_or_else(|| {
+                failure("Copisteria is in use; retry after the current task finishes")
+            })?;
+        for release in ossia_backend::copisteria::RELEASES {
+            remove_release(home, release)?;
         }
+        let _preferences = ossia_backend::preferences::lock(home)?;
+        let mut preferences = ossia_backend::preferences::load(home)?;
+        preferences.copisteria_enabled = false;
+        ossia_backend::preferences::save(home, &preferences)?;
+        Ok(())
     }
+}
+
+fn remove_release(home: &Path, release: &ossia_backend::copisteria::Release) -> Result<()> {
+    match fs::remove_dir_all(ossia_backend::copisteria::release_dir(home, release)) {
+        Ok(()) => Ok(()),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(()),
+        Err(error) => Err(failure(error)),
+    }
+}
+
+fn start_cleanup(home: PathBuf, state: Arc<Mutex<State>>) {
+    tauri::async_runtime::spawn(async move {
+        loop {
+            let guard = INSTALL.lock().await;
+            let result = cleanup(&home);
+            drop(guard);
+            match result {
+                Ok(true) => {
+                    state
+                        .lock()
+                        .unwrap_or_else(|e| e.into_inner())
+                        .cleanup_error = None;
+                    return;
+                }
+                Ok(false) => tokio::time::sleep(Duration::from_secs(1)).await,
+                Err(error) => {
+                    state
+                        .lock()
+                        .unwrap_or_else(|e| e.into_inner())
+                        .cleanup_error = Some(error.message);
+                    return;
+                }
+            }
+        }
+    });
+}
+
+fn cleanup(home: &Path) -> Result<bool> {
+    use ossia_backend::copisteria as model;
+    let target = model::target();
+    if model::installed_release(home).is_none_or(|release| release.revision != target.revision) {
+        return Ok(true);
+    }
+    let obsolete: Vec<_> = model::RELEASES
+        .iter()
+        .filter(|release| release.revision != target.revision)
+        .map(|release| {
+            ossia_backend::model_lease::Obsolete::Directory(model::release_dir(home, release))
+        })
+        .collect();
+    ossia_backend::model_lease::cleanup(
+        home,
+        "copisteria",
+        &model::release_dir(home, target),
+        target.files,
+        &obsolete,
+    )
+    .map_err(failure)
 }
 
 async fn install(
@@ -141,20 +231,18 @@ async fn install(
 ) -> Result<()> {
     use ossia_backend::copisteria as model;
     let source = ossia_backend::preferences::load(home)?.update_source;
-    let files: Vec<_> = model::FILES
+    let target = model::target();
+    let files: Vec<_> = target
+        .files
         .iter()
         .map(|(name, size, hash)| {
             let upstream = format!(
                 "https://huggingface.co/{}/resolve/{}/{}",
-                model::REPOSITORY,
-                model::REVISION,
-                name
+                target.repository, target.revision, name
             );
             let path = format!(
                 "copisteria/{}/{}/{}",
-                model::REPOSITORY,
-                model::REVISION,
-                name
+                target.repository, target.revision, name
             );
             DownloadFile {
                 name,
@@ -240,11 +328,12 @@ async fn install_files(
         drop(output);
         received += size;
     }
+    let _publisher = super::publish_lease(home, "copisteria", &mut cancelled).await?;
     let commit = state.lock().unwrap_or_else(|e| e.into_inner());
     if *cancelled.borrow() || commit.generation != generation {
         return Err(failure("Download cancelled"));
     }
-    let destination = model::model_dir(home);
+    let destination = model::release_dir(home, model::target());
     if destination.exists() {
         let backup = tempfile::Builder::new()
             .prefix(".old-")

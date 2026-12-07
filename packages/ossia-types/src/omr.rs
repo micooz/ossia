@@ -127,6 +127,8 @@ pub struct AudiverisInstallStatus {
     /// Downloaded package bytes as an integer percentage.
     pub progress: u8,
     pub error: Option<String>,
+    /// Failure to remove an obsolete installation after an update.
+    pub cleanup_error: Option<String>,
 }
 
 /// OCR language data supported by the local Audiveris integration.

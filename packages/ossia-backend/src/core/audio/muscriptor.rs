@@ -12,6 +12,7 @@ use std::{
 
 pub(super) static WORKER: Mutex<()> = Mutex::new(());
 
+#[cfg(test)]
 fn cache_path(
     root: &Path,
     hash: &ContentHash,
@@ -19,18 +20,24 @@ fn cache_path(
     options: Option<&ossia_types::AudioOptions>,
 ) -> PathBuf {
     let model = crate::muscriptor::model(variant);
+    cache_path_for(root, hash, variant, options, &model)
+}
+
+fn cache_path_for(
+    root: &Path,
+    hash: &ContentHash,
+    variant: MuscriptorVariant,
+    options: Option<&ossia_types::AudioOptions>,
+    model: &crate::muscriptor::Model,
+) -> PathBuf {
     let base = if variant == MuscriptorVariant::MediumInt4 {
-        format!(
-            "{hash}-{}-{}",
-            model.revision,
-            crate::muscriptor::ADAPTER_VERSION
-        )
+        format!("{hash}-{}-{}", model.revision, model.adapter_version)
     } else {
         format!(
             "{hash}-{}-{}-{}",
             model.revision,
             variant.id(),
-            crate::muscriptor::ADAPTER_VERSION
+            model.adapter_version
         )
     };
     match options.and_then(|o| o.instruments.as_ref()) {
@@ -81,7 +88,7 @@ fn confirmed_cache(
     input: &[u8],
     confirmation: &ContentHash,
     options: Option<&ossia_types::AudioOptions>,
-) -> Option<(MuscriptorVariant, PathBuf)> {
+) -> Option<(MuscriptorVariant, PathBuf, crate::muscriptor::Model)> {
     let root = home.join("imports/audio/muscriptor");
     let hash = ContentHash::of(input);
     let marker = format!("confirmation-{confirmation}");
@@ -89,13 +96,15 @@ fn confirmed_cache(
         .into_iter()
         .chain(std::iter::once(MuscriptorVariant::MediumInt4))
         .find_map(|variant| {
-            let current = cache_path(&root, &hash, variant, options);
-            if current.join(&marker).is_file() {
-                return Some((variant, current));
+            for model in crate::muscriptor::releases(variant).iter().rev() {
+                let current = cache_path_for(&root, &hash, variant, options, model);
+                if current.join(&marker).is_file() {
+                    return Some((variant, current, *model));
+                }
             }
             if let Some(old) = legacy_variant_cache(&root, &hash, variant, options) {
                 if old.join(&marker).is_file() {
-                    return Some((variant, old));
+                    return Some((variant, old, crate::muscriptor::releases(variant)[0]));
                 }
             }
             if variant == MuscriptorVariant::MediumInt4
@@ -103,7 +112,7 @@ fn confirmed_cache(
             {
                 let old = legacy_int4_cache(&root, &hash);
                 if old.join(&marker).is_file() {
-                    return Some((variant, old));
+                    return Some((variant, old, crate::muscriptor::model(variant)));
                 }
             }
             None
@@ -116,7 +125,7 @@ pub(super) fn confirmed_variant(
     confirmation: &ContentHash,
     options: Option<&ossia_types::AudioOptions>,
 ) -> Option<MuscriptorVariant> {
-    confirmed_cache(home, input, confirmation, options).map(|(variant, _)| variant)
+    confirmed_cache(home, input, confirmation, options).map(|(variant, _, _)| variant)
 }
 
 pub(super) fn transcribe(
@@ -124,17 +133,29 @@ pub(super) fn transcribe(
     input: &[u8],
     confirmation: Option<&ContentHash>,
     context: &RunContext,
-) -> Result<(Vec<u8>, PathBuf, PathBuf, MuscriptorVariant)> {
+) -> Result<(
+    Vec<u8>,
+    PathBuf,
+    PathBuf,
+    MuscriptorVariant,
+    crate::muscriptor::Model,
+)> {
     let preferences = crate::preferences::load(home)?;
     let selected = context
         .model_service
         .as_deref()
         .and_then(super::super::model_services::muscriptor_variant)
         .ok_or_else(|| crate::invalid("unknown MuScriptor model"))?;
+    let _lease = crate::model_lease::shared(home, crate::muscriptor::lease_name(selected))
+        .map_err(crate::storage)?;
+    let selected_model = crate::muscriptor::active(home, selected);
     if context.model_service_config.as_ref()
-        != Some(&super::super::model_services::muscriptor_fingerprint(
-            selected,
-        ))
+        != Some(
+            &super::super::model_services::muscriptor_release_fingerprint(
+                selected,
+                &selected_model,
+            ),
+        )
     {
         return Err(AppError::new(
             ErrorCode::Conflict,
@@ -155,7 +176,11 @@ pub(super) fn transcribe(
     } else {
         selected
     };
-    let model = crate::muscriptor::model(variant);
+    let model = if variant == selected {
+        selected_model
+    } else {
+        crate::muscriptor::active(home, variant)
+    };
     if !preferences.muscriptor_enabled
         || (confirmation.is_none()
             && (!preferences.muscriptor_models().contains(&selected)
@@ -183,9 +208,9 @@ pub(super) fn transcribe(
     };
     fs::create_dir_all(&root).map_err(crate::storage)?;
     let source = root.join(format!("{hash}.wav"));
-    let cache = if let Some(token) = confirmation {
+    let (cache_model, cache) = if let Some(token) = confirmation {
         confirmed_cache(home, input, token, context.audio_options.as_ref())
-            .map(|(_, path)| path)
+            .map(|(_, path, cached_model)| (cached_model, path))
             .ok_or_else(|| {
                 AppError::new(
                     ErrorCode::Conflict,
@@ -193,7 +218,16 @@ pub(super) fn transcribe(
                 )
             })?
     } else {
-        cache_path(&root, &hash, variant, context.audio_options.as_ref())
+        (
+            model,
+            cache_path_for(
+                &root,
+                &hash,
+                variant,
+                context.audio_options.as_ref(),
+                &model,
+            ),
+        )
     };
     let retained = cache.join("output.mid");
     if !source.exists() {
@@ -228,7 +262,7 @@ pub(super) fn transcribe(
             .open(&retained)
             .and_then(|file| file.set_modified(std::time::SystemTime::now()))
             .map_err(crate::storage)?;
-        return Ok((midi, retained, source, variant));
+        return Ok((midi, retained, source, variant, cache_model));
     }
     if cache.exists() {
         discard_corrupt(&root, &cache)?;
@@ -242,7 +276,7 @@ pub(super) fn transcribe(
             "Audio confirmation result is unavailable; convert again",
         ));
     }
-    verify_model(home, variant, context)?;
+    verify_model(home, variant, &model, context)?;
     let job = tempfile::Builder::new()
         .prefix(".audio-")
         .tempdir_in(&root)
@@ -257,7 +291,7 @@ pub(super) fn transcribe(
         command.arg(worker);
     }
     command
-        .arg(crate::muscriptor::model_dir(home, variant))
+        .arg(crate::muscriptor::release_dir(home, variant, &model))
         .arg(&source)
         .arg(&output)
         .stdin(Stdio::null())
@@ -318,7 +352,7 @@ pub(super) fn transcribe(
     .map_err(crate::storage)?;
     fs::remove_file(&log_path).map_err(crate::storage)?;
     fs::rename(job.path(), &cache).map_err(crate::storage)?;
-    Ok((midi, retained, source, variant))
+    Ok((midi, retained, source, variant, model))
 }
 
 pub(super) fn discard_corrupt(root: &Path, path: &Path) -> Result<()> {
@@ -345,12 +379,18 @@ pub(super) fn atomic_write(path: &Path, bytes: &[u8]) -> Result<()> {
     }
 }
 
-fn verify_model(home: &Path, variant: MuscriptorVariant, context: &RunContext) -> Result<()> {
+fn verify_model(
+    home: &Path,
+    variant: MuscriptorVariant,
+    model: &crate::muscriptor::Model,
+    context: &RunContext,
+) -> Result<()> {
     use sha2::{Digest, Sha256};
     use std::io::Read;
-    for (name, size, expected) in crate::muscriptor::model(variant).files {
-        let mut file = fs::File::open(crate::muscriptor::model_dir(home, variant).join(name))
-            .map_err(crate::storage)?;
+    for (name, size, expected) in model.files {
+        let mut file =
+            fs::File::open(crate::muscriptor::release_dir(home, variant, model).join(name))
+                .map_err(crate::storage)?;
         let mut hash = Sha256::new();
         let mut total = 0u64;
         let mut buffer = [0u8; 64 * 1024];

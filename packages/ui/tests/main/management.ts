@@ -396,6 +396,7 @@ export async function mockManagement(
       downloading: false,
       progress: 0,
       error: null,
+      cleanupError: null,
     };
     const audiverisLanguages = ['eng', 'chi_sim'].map((language) => ({
       language,
@@ -415,6 +416,7 @@ export async function mockManagement(
       downloading: false,
       progress: 0,
       error: null as string | null,
+      cleanupError: null,
     };
     const beatThis = {
       recommended: true,
@@ -424,6 +426,7 @@ export async function mockManagement(
       downloading: false,
       progress: 0,
       error: null as string | null,
+      cleanupError: null,
     };
     const copisteria = {
       supported: true,
@@ -432,6 +435,7 @@ export async function mockManagement(
       downloading: false,
       progress: 0,
       error: null as string | null,
+      cleanupError: null,
     };
     const muscriptor = {
       model: 'medium-fp8',
@@ -451,6 +455,7 @@ export async function mockManagement(
         waiting: false,
         progress: 0,
         error: null as string | null,
+        cleanupError: null,
       })),
     };
     const realesrgan = {
@@ -464,6 +469,7 @@ export async function mockManagement(
         waiting: false,
         progress: 0,
         error: null as string | null,
+        cleanupError: null,
       })),
     };
     let callbackId = 0;

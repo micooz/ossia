@@ -166,6 +166,15 @@ impl EngineBackend for RuntimeEngine {
         confirmation: Option<&ContentHash>,
         context: &RunContext,
     ) -> Result<ImportReport> {
+        let _beat_lease = if (format == InputFormat::Midi || format.is_audio())
+            && context.midi_notation.as_ref().is_some_and(|options| {
+                options.engine == MidiNotationEngine::Ossia
+                    && options.beat_source.unwrap_or_default() != MidiBeatSource::Midi
+            }) {
+            Some(crate::model_lease::shared(&self.home, "beat-this").map_err(crate::storage)?)
+        } else {
+            None
+        };
         let mut automatic_context;
         let context =
             if (format == InputFormat::Midi || format.is_audio())

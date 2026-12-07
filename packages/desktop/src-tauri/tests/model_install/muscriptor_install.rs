@@ -83,6 +83,159 @@ fn failed_download_disables_only_its_model_and_ignores_stale_failures() {
     );
 }
 
+#[test]
+fn failed_reinstall_keeps_existing_model_enabled() {
+    if !ossia_backend::audio_models::supported() {
+        return;
+    }
+    let home = tempfile::tempdir().unwrap();
+    let model = MuscriptorVariant::SmallFp32;
+    let preferences = ossia_types::UiPreferences {
+        muscriptor_enabled: true,
+        muscriptor_models: Some(vec![model]),
+        ..Default::default()
+    };
+    ossia_backend::preferences::save(home.path(), &preferences).unwrap();
+    let dir = ossia_backend::muscriptor::model_dir(home.path(), model);
+    std::fs::create_dir_all(&dir).unwrap();
+    for (name, size, _) in ossia_backend::muscriptor::model(model).files {
+        std::fs::File::create(dir.join(name))
+            .unwrap()
+            .set_len(*size)
+            .unwrap();
+    }
+    let state = Mutex::new(State::default());
+    finish_install(
+        home.path(),
+        &state,
+        0,
+        model,
+        Err(failure("download failed")),
+    );
+    assert_eq!(
+        ossia_backend::preferences::load(home.path())
+            .unwrap()
+            .muscriptor_models(),
+        vec![model]
+    );
+    assert_eq!(
+        state.lock().unwrap().error.as_deref(),
+        Some("download failed")
+    );
+}
+
+#[test]
+fn older_compatible_model_is_usable_and_offers_an_update() {
+    if !ossia_backend::audio_models::supported() {
+        return;
+    }
+    let home = tempfile::tempdir().unwrap();
+    let variant = MuscriptorVariant::SmallFp32;
+    let previous = ossia_backend::muscriptor::releases(variant)[0];
+    let dir = ossia_backend::muscriptor::release_dir(home.path(), variant, &previous);
+    std::fs::create_dir_all(&dir).unwrap();
+    for (name, size, _) in previous.files {
+        std::fs::File::create(dir.join(name))
+            .unwrap()
+            .set_len(*size)
+            .unwrap();
+    }
+    let preferences = ossia_types::UiPreferences {
+        muscriptor_enabled: true,
+        muscriptor_models: Some(vec![variant]),
+        ..Default::default()
+    };
+    ossia_backend::preferences::save(home.path(), &preferences).unwrap();
+    let status = Manager::default().status(home.path()).unwrap();
+    let model = status
+        .models
+        .iter()
+        .find(|entry| entry.model == variant)
+        .unwrap();
+    assert!(model.installed);
+    assert!(model.update_available);
+    assert_eq!(model.installed_version.as_deref(), Some(previous.revision));
+    assert_eq!(model.installed_source.as_deref(), Some(previous.repository));
+    assert_eq!(
+        model.target_source,
+        ossia_backend::muscriptor::model(variant).repository
+    );
+    assert!(!model.downloading);
+    assert_eq!(
+        ossia_backend::muscriptor::active(home.path(), variant).worker,
+        Some("small-fp32")
+    );
+    let state = Mutex::new(State::default());
+    finish_install(
+        home.path(),
+        &state,
+        0,
+        variant,
+        Err(failure("network failed")),
+    );
+    assert_eq!(
+        ossia_backend::preferences::load(home.path())
+            .unwrap()
+            .muscriptor_models(),
+        vec![variant]
+    );
+    assert!(dir.exists());
+}
+
+#[tokio::test]
+#[ignore = "downloads the current Small FP32 model and needs OSSIA_TEST_LEGACY_MUSCRIPTOR_DIR"]
+async fn upgrades_a_real_legacy_model_and_cleans_it_after_the_user_finishes() {
+    let old_source =
+        std::path::PathBuf::from(std::env::var_os("OSSIA_TEST_LEGACY_MUSCRIPTOR_DIR").unwrap());
+    let home = tempfile::tempdir().unwrap();
+    let variant = MuscriptorVariant::SmallFp32;
+    let previous = ossia_backend::muscriptor::releases(variant)[0];
+    let old_dir = ossia_backend::muscriptor::release_dir(home.path(), variant, &previous);
+    std::fs::create_dir_all(&old_dir).unwrap();
+    for (name, _, _) in previous.files {
+        std::fs::hard_link(old_source.join(name), old_dir.join(name)).unwrap();
+    }
+    let preferences = ossia_types::UiPreferences {
+        update_source: ossia_types::UpdateSource::Github,
+        muscriptor_enabled: true,
+        muscriptor_models: Some(vec![variant]),
+        ..Default::default()
+    };
+    ossia_backend::preferences::save(home.path(), &preferences).unwrap();
+    let user = ossia_backend::model_lease::shared(
+        home.path(),
+        ossia_backend::muscriptor::lease_name(variant),
+    )
+    .unwrap();
+    let manager = Manager::default();
+    assert!(manager.status(home.path()).unwrap().models[0].update_available);
+    manager.reinstall(home.path().to_owned(), variant);
+    let deadline = tokio::time::Instant::now() + Duration::from_secs(300);
+    loop {
+        let status = manager.status(home.path()).unwrap();
+        let current = status
+            .models
+            .iter()
+            .find(|model| model.model == variant)
+            .unwrap();
+        if !current.downloading {
+            assert!(current.error.is_none(), "{:?}", current.error);
+            assert!(!current.update_available);
+            break;
+        }
+        assert!(old_dir.exists());
+        assert!(tokio::time::Instant::now() < deadline);
+        tokio::time::sleep(Duration::from_millis(100)).await;
+    }
+    assert!(old_dir.exists());
+    drop(user);
+    while old_dir.exists() {
+        assert!(tokio::time::Instant::now() < deadline);
+        tokio::time::sleep(Duration::from_millis(100)).await;
+    }
+    assert!(ossia_backend::muscriptor::installed(home.path(), variant));
+}
+
 #[tokio::test]
 async fn different_models_download_at_the_same_time() {
     use std::io::{Read, Write};

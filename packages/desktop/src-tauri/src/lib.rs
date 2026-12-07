@@ -90,6 +90,17 @@ fn storage(error: impl std::fmt::Display) -> AppError {
     AppError::new(ErrorCode::StorageError, error.to_string())
 }
 
+fn ensure_model_update_backend(home: &std::path::Path) -> Result<()> {
+    ossia_backend::model_lease::try_mutation(home, "upgrade-gate")
+        .map_err(storage)?
+        .ok_or_else(|| AppError {
+            code: ErrorCode::RuntimeUnavailable,
+            message: "An incompatible Ossia backend is running. Restart it after its current work finishes, then retry the model update".into(),
+            detail: Some(json!({"reason": "model-backend-incompatible"})),
+        })?;
+    Ok(())
+}
+
 async fn snapshot(config: &server::Config) -> ManagementSnapshot {
     let (runtime, error) = match ipc::connect(&config.home).await {
         Ok(discovery) => (Some(discovery.runtime), None),
@@ -654,12 +665,6 @@ async fn management_copisteria_cancel(state: tauri::State<'_, Management>) -> Re
 #[tauri::command]
 async fn management_copisteria_delete(state: tauri::State<'_, Management>) -> Result<()> {
     let home = config(&state)?.home;
-    {
-        let _guard = ossia_backend::preferences::lock(&home)?;
-        let mut preferences = ossia_backend::preferences::load(&home)?;
-        preferences.copisteria_enabled = false;
-        ossia_backend::preferences::save(&home, &preferences)?;
-    }
     state.copisteria_install.delete(&home).await
 }
 
@@ -672,6 +677,21 @@ async fn management_copisteria_reinstall(state: tauri::State<'_, Management>) ->
         return Err(AppError::new(
             ErrorCode::RuntimeUnavailable,
             "Copisteria is not enabled or supported",
+        ));
+    }
+    state.copisteria_install.install(home);
+    Ok(())
+}
+
+#[tauri::command]
+async fn management_copisteria_update(state: tauri::State<'_, Management>) -> Result<()> {
+    let home = config(&state)?.home;
+    ensure_model_update_backend(&home)?;
+    let status = state.copisteria_install.status(&home)?;
+    if !status.supported || !status.update_available || status.downloading {
+        return Err(AppError::new(
+            ErrorCode::RuntimeUnavailable,
+            "Copisteria update is unavailable",
         ));
     }
     state.copisteria_install.install(home);
@@ -709,13 +729,28 @@ async fn management_beat_this_set_enabled(
 #[tauri::command]
 async fn management_beat_this_delete(state: tauri::State<'_, Management>) -> Result<()> {
     let home = config(&state)?.home;
-    {
-        let _guard = ossia_backend::preferences::lock(&home)?;
-        let mut preferences = ossia_backend::preferences::load(&home)?;
-        preferences.beat_this_enabled = false;
-        ossia_backend::preferences::save(&home, &preferences)?;
-    }
     state.beat_this_install.delete(&home).await
+}
+
+#[tauri::command]
+async fn management_beat_this_update(state: tauri::State<'_, Management>) -> Result<()> {
+    let home = config(&state)?.home;
+    ensure_model_update_backend(&home)?;
+    let status = state.beat_this_install.status(&home)?;
+    if !status.supported || !status.update_available || status.downloading {
+        return Err(AppError::new(
+            ErrorCode::RuntimeUnavailable,
+            "Beat This! update is unavailable",
+        ));
+    }
+    state.beat_this_install.install(home);
+    Ok(())
+}
+
+#[tauri::command]
+async fn management_beat_this_cancel(state: tauri::State<'_, Management>) -> Result<()> {
+    state.beat_this_install.cancel();
+    Ok(())
 }
 
 #[tauri::command]
@@ -756,12 +791,6 @@ async fn management_mobimml_piano_cancel(state: tauri::State<'_, Management>) ->
 #[tauri::command]
 async fn management_mobimml_piano_delete(state: tauri::State<'_, Management>) -> Result<()> {
     let home = config(&state)?.home;
-    {
-        let _guard = ossia_backend::preferences::lock(&home)?;
-        let mut preferences = ossia_backend::preferences::load(&home)?;
-        preferences.mobimml_piano_enabled = false;
-        ossia_backend::preferences::save(&home, &preferences)?;
-    }
     state.mobimml_piano_install.delete(&home).await
 }
 
@@ -774,6 +803,21 @@ async fn management_mobimml_piano_reinstall(state: tauri::State<'_, Management>)
         return Err(AppError::new(
             ErrorCode::RuntimeUnavailable,
             "Piano Transcription (ByteDance) is not enabled or supported",
+        ));
+    }
+    state.mobimml_piano_install.install(home);
+    Ok(())
+}
+
+#[tauri::command]
+async fn management_mobimml_piano_update(state: tauri::State<'_, Management>) -> Result<()> {
+    let home = config(&state)?.home;
+    ensure_model_update_backend(&home)?;
+    let status = state.mobimml_piano_install.status(&home)?;
+    if !status.supported || !status.update_available || status.downloading {
+        return Err(AppError::new(
+            ErrorCode::RuntimeUnavailable,
+            "Piano model update is unavailable",
         ));
     }
     state.mobimml_piano_install.install(home);
@@ -811,9 +855,9 @@ async fn management_realesrgan_set_enabled(
     preferences.realesrgan_enabled = enabled;
     if !enabled {
         let cancelled = state.realesrgan_install.cancel_downloading();
-        preferences
-            .realesrgan_models
-            .retain(|model| !cancelled.contains(model));
+        preferences.realesrgan_models.retain(|model| {
+            !cancelled.contains(model) || ossia_backend::realesrgan::installed(&home, *model)
+        });
     }
     ossia_backend::preferences::save(&home, &preferences)?;
     if enabled {
@@ -866,6 +910,38 @@ async fn management_realesrgan_delete(
 }
 
 #[tauri::command]
+async fn management_realesrgan_update(
+    state: tauri::State<'_, Management>,
+    model: ossia_types::RealEsrganVariant,
+) -> Result<()> {
+    let home = config(&state)?.home;
+    ensure_model_update_backend(&home)?;
+    let status = state.realesrgan_install.status(&home)?;
+    if !status.supported
+        || !status
+            .models
+            .iter()
+            .any(|entry| entry.model == model && entry.update_available && !entry.downloading)
+    {
+        return Err(AppError::new(
+            ErrorCode::RuntimeUnavailable,
+            "Real-ESRGAN update is unavailable",
+        ));
+    }
+    state.realesrgan_install.install(home, model);
+    Ok(())
+}
+
+#[tauri::command]
+async fn management_realesrgan_cancel(
+    state: tauri::State<'_, Management>,
+    model: ossia_types::RealEsrganVariant,
+) -> Result<()> {
+    state.realesrgan_install.cancel(model);
+    Ok(())
+}
+
+#[tauri::command]
 async fn management_muscriptor_set_enabled(
     state: tauri::State<'_, Management>,
     enabled: bool,
@@ -887,7 +963,9 @@ async fn management_muscriptor_set_enabled(
     if !enabled {
         let cancelled = state.muscriptor_install.cancel_downloading();
         let mut models = preferences.muscriptor_models();
-        models.retain(|model| !cancelled.contains(model));
+        models.retain(|model| {
+            !cancelled.contains(model) || ossia_backend::muscriptor::installed(&config.home, *model)
+        });
         preferences.muscriptor_models = Some(models);
     }
     ossia_backend::preferences::save(&config.home, &preferences)?;
@@ -981,6 +1059,29 @@ async fn management_muscriptor_reinstall(
 }
 
 #[tauri::command]
+async fn management_muscriptor_update(
+    state: tauri::State<'_, Management>,
+    model: ossia_types::MuscriptorVariant,
+) -> Result<()> {
+    let home = config(&state)?.home;
+    ensure_model_update_backend(&home)?;
+    let status = state.muscriptor_install.status(&home)?;
+    if !status.supported
+        || !status
+            .models
+            .iter()
+            .any(|entry| entry.model == model && entry.update_available && !entry.downloading)
+    {
+        return Err(AppError::new(
+            ErrorCode::RuntimeUnavailable,
+            "MuScriptor update is unavailable",
+        ));
+    }
+    state.muscriptor_install.reinstall(home, model);
+    Ok(())
+}
+
+#[tauri::command]
 async fn management_audiveris_install_status(
     state: tauri::State<'_, Management>,
 ) -> Result<ossia_types::AudiverisInstallStatus> {
@@ -1008,9 +1109,10 @@ async fn management_audiveris_set_enabled(
     preferences.audiveris_enabled = enabled;
     if !enabled {
         let cancelled = state.audiveris_languages.cancel_downloading();
-        preferences
-            .audiveris_languages
-            .retain(|language| !cancelled.contains(language));
+        preferences.audiveris_languages.retain(|language| {
+            !cancelled.contains(language)
+                || ossia_backend::ocr_data::installed(&config.home, *language)
+        });
     }
     ossia_backend::preferences::save(&config.home, &preferences)?;
     state.audiveris_install.set_enabled(config.home, enabled);
@@ -1019,7 +1121,17 @@ async fn management_audiveris_set_enabled(
 
 #[tauri::command]
 async fn management_audiveris_update(state: tauri::State<'_, Management>) -> Result<()> {
-    state.audiveris_install.update(config(&state)?.home);
+    let home = config(&state)?.home;
+    ensure_model_update_backend(&home)?;
+    state.audiveris_install.update(home);
+    Ok(())
+}
+
+#[tauri::command]
+async fn management_audiveris_cancel(state: tauri::State<'_, Management>) -> Result<()> {
+    state
+        .audiveris_install
+        .set_enabled(config(&state)?.home, false);
     Ok(())
 }
 
@@ -1076,9 +1188,20 @@ async fn management_audiveris_language_update(
     state: tauri::State<'_, Management>,
     language: ossia_types::AudiverisLanguage,
 ) -> Result<()> {
+    let home = config(&state)?.home;
+    ensure_model_update_backend(&home)?;
+    state.audiveris_languages.update(home, language);
+    Ok(())
+}
+
+#[tauri::command]
+async fn management_audiveris_language_cancel(
+    state: tauri::State<'_, Management>,
+    language: ossia_types::AudiverisLanguage,
+) -> Result<()> {
     state
         .audiveris_languages
-        .update(config(&state)?.home, language);
+        .set_enabled(config(&state)?.home, language, false);
     Ok(())
 }
 
@@ -1369,6 +1492,7 @@ pub fn run(config: Result<server::Config>, show_main_window: bool) {
                 .audiveris_install
                 .set_enabled(config.home.clone(), true);
         }
+        management.audiveris_install.cleanup(config.home.clone());
         if preferences.muscriptor_enabled {
             for model in preferences.muscriptor_models() {
                 if !ossia_backend::muscriptor::installed(&config.home, model) {
@@ -1377,6 +1501,11 @@ pub fn run(config: Result<server::Config>, show_main_window: bool) {
                         .reinstall(config.home.clone(), model);
                 }
             }
+        }
+        for model in ossia_backend::muscriptor::VARIANTS {
+            management
+                .muscriptor_install
+                .cleanup(config.home.clone(), model);
         }
         if preferences.realesrgan_enabled {
             for &model in &preferences.realesrgan_models {
@@ -1387,6 +1516,14 @@ pub fn run(config: Result<server::Config>, show_main_window: bool) {
                 }
             }
         }
+        for model in [
+            ossia_types::RealEsrganVariant::Fp32,
+            ossia_types::RealEsrganVariant::X4Fp32,
+        ] {
+            management
+                .realesrgan_install
+                .cleanup(config.home.clone(), model);
+        }
         if preferences.mobimml_piano_enabled
             && ossia_backend::audio_models::supported()
             && !ossia_backend::mobimml_piano::installed(&config.home)
@@ -1395,18 +1532,23 @@ pub fn run(config: Result<server::Config>, show_main_window: bool) {
                 .mobimml_piano_install
                 .install(config.home.clone());
         }
+        management
+            .mobimml_piano_install
+            .cleanup(config.home.clone());
         if preferences.beat_this_enabled
             && ossia_backend::audio_models::supported()
             && !ossia_backend::beat_this::installed(&config.home)
         {
             management.beat_this_install.install(config.home.clone());
         }
+        management.beat_this_install.cleanup(config.home.clone());
         if preferences.copisteria_enabled
             && ossia_backend::copisteria::supported()
             && !ossia_backend::copisteria::installed(&config.home)
         {
             management.copisteria_install.install(config.home.clone());
         }
+        management.copisteria_install.cleanup(config.home.clone());
         for &language in &preferences.audiveris_languages {
             management
                 .audiveris_languages
@@ -1480,31 +1622,40 @@ pub fn run(config: Result<server::Config>, show_main_window: bool) {
             management_realesrgan_set_enabled,
             management_realesrgan_set_model,
             management_realesrgan_delete,
+            management_realesrgan_update,
+            management_realesrgan_cancel,
             management_mobimml_piano_status,
             management_mobimml_piano_set_enabled,
             management_mobimml_piano_cancel,
             management_mobimml_piano_delete,
             management_mobimml_piano_reinstall,
+            management_mobimml_piano_update,
             management_beat_this_status,
             management_beat_this_set_enabled,
             management_beat_this_delete,
+            management_beat_this_update,
+            management_beat_this_cancel,
             management_copisteria_status,
             management_copisteria_set_enabled,
             management_copisteria_cancel,
             management_copisteria_delete,
             management_copisteria_reinstall,
+            management_copisteria_update,
             management_muscriptor_set_enabled,
             management_muscriptor_set_model,
             management_muscriptor_cancel_download,
             management_muscriptor_delete,
             management_muscriptor_reinstall,
+            management_muscriptor_update,
             management_audiveris_install_status,
             management_audiveris_set_enabled,
             management_audiveris_update,
+            management_audiveris_cancel,
             management_audiveris_delete,
             management_audiveris_languages_status,
             management_audiveris_language_set_enabled,
             management_audiveris_language_update,
+            management_audiveris_language_cancel,
             management_audiveris_language_delete,
             management_autostart_set,
             management_storage_status,

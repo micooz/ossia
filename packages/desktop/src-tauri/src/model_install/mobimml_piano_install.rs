@@ -21,6 +21,7 @@ struct State {
     downloading: bool,
     progress: u8,
     error: Option<String>,
+    cleanup_error: Option<String>,
 }
 fn failure(error: impl std::fmt::Display) -> AppError {
     AppError::new(ErrorCode::StorageError, error.to_string())
@@ -30,13 +31,21 @@ impl Manager {
     pub fn status(&self, home: &Path) -> Result<ossia_types::MobimmlPianoStatus> {
         let preferences = ossia_backend::preferences::load(home)?;
         let state = self.state.lock().unwrap_or_else(|e| e.into_inner());
+        let installed = ossia_backend::mobimml_piano::installed_release(home);
+        let target = ossia_backend::mobimml_piano::target();
         Ok(ossia_types::MobimmlPianoStatus {
             supported: ossia_backend::audio_models::supported(),
             enabled: preferences.mobimml_piano_enabled,
-            installed: ossia_backend::mobimml_piano::installed(home),
+            installed: installed.is_some(),
+            installed_version: installed.map(|release| release.revision.to_owned()),
+            installed_source: installed.map(|release| release.repository.to_owned()),
+            target_version: target.revision.to_owned(),
+            target_source: target.repository.to_owned(),
+            update_available: installed.is_some_and(|release| release.revision != target.revision),
             downloading: state.downloading,
             progress: state.progress,
             error: state.error.clone(),
+            cleanup_error: state.cleanup_error.clone(),
         })
     }
     pub fn cancel(&self) {
@@ -60,24 +69,100 @@ impl Manager {
         let shared = self.state.clone();
         tauri::async_runtime::spawn(async move {
             let result = install(&home, receiver, shared.clone(), generation).await;
+            let installed = result.is_ok();
             let mut state = shared.lock().unwrap_or_else(|e| e.into_inner());
             if state.generation == generation {
                 state.downloading = false;
                 state.cancel = None;
                 state.error = result.err().map(|e| e.message);
             }
+            drop(state);
+            if installed {
+                start_cleanup(home, shared);
+            }
         });
+    }
+    pub fn cleanup(&self, home: PathBuf) {
+        start_cleanup(home, self.state.clone());
     }
     pub async fn delete(&self, home: &Path) -> Result<()> {
         self.cancel();
         let _guard = INSTALL.lock().await;
-        let path = ossia_backend::mobimml_piano::model_dir(home);
-        match fs::remove_dir_all(path) {
-            Ok(()) => Ok(()),
-            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(()),
-            Err(e) => Err(failure(e)),
+        let _publisher = ossia_backend::model_lease::try_exclusive(home, "install-mobimml-piano")
+            .map_err(failure)?
+            .ok_or_else(|| failure("Piano model is being updated; retry shortly"))?;
+        let _lease = ossia_backend::model_lease::try_mutation(home, "mobimml-piano")
+            .map_err(failure)?
+            .ok_or_else(|| {
+                failure("Piano model is in use; retry after the current task finishes")
+            })?;
+        for release in ossia_backend::mobimml_piano::RELEASES {
+            remove_release(home, release)?;
         }
+        let _preferences = ossia_backend::preferences::lock(home)?;
+        let mut preferences = ossia_backend::preferences::load(home)?;
+        preferences.mobimml_piano_enabled = false;
+        ossia_backend::preferences::save(home, &preferences)?;
+        Ok(())
     }
+}
+
+fn remove_release(home: &Path, release: &ossia_backend::mobimml_piano::Release) -> Result<()> {
+    match fs::remove_dir_all(ossia_backend::mobimml_piano::release_dir(home, release)) {
+        Ok(()) => Ok(()),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(()),
+        Err(error) => Err(failure(error)),
+    }
+}
+
+fn start_cleanup(home: PathBuf, state: Arc<Mutex<State>>) {
+    tauri::async_runtime::spawn(async move {
+        loop {
+            let guard = INSTALL.lock().await;
+            let result = cleanup(&home);
+            drop(guard);
+            match result {
+                Ok(true) => {
+                    state
+                        .lock()
+                        .unwrap_or_else(|e| e.into_inner())
+                        .cleanup_error = None;
+                    return;
+                }
+                Ok(false) => tokio::time::sleep(Duration::from_secs(1)).await,
+                Err(error) => {
+                    state
+                        .lock()
+                        .unwrap_or_else(|e| e.into_inner())
+                        .cleanup_error = Some(error.message);
+                    return;
+                }
+            }
+        }
+    });
+}
+
+fn cleanup(home: &Path) -> Result<bool> {
+    use ossia_backend::mobimml_piano as model;
+    let target = model::target();
+    if model::installed_release(home).is_none_or(|release| release.revision != target.revision) {
+        return Ok(true);
+    }
+    let obsolete: Vec<_> = model::RELEASES
+        .iter()
+        .filter(|release| release.revision != target.revision)
+        .map(|release| {
+            ossia_backend::model_lease::Obsolete::Directory(model::release_dir(home, release))
+        })
+        .collect();
+    ossia_backend::model_lease::cleanup(
+        home,
+        "mobimml-piano",
+        &model::release_dir(home, target),
+        &[(target.filename, target.size, target.sha256)],
+        &obsolete,
+    )
+    .map_err(failure)
 }
 
 async fn install(
@@ -87,18 +172,15 @@ async fn install(
     generation: u64,
 ) -> Result<()> {
     use ossia_backend::mobimml_piano as model;
+    let target = model::target();
     let source = ossia_backend::preferences::load(home)?.update_source;
     let upstream = format!(
         "https://huggingface.co/{}/resolve/{}/{}",
-        model::REPOSITORY,
-        model::REVISION,
-        model::FILENAME
+        target.repository, target.revision, target.filename
     );
     let path = format!(
         "mobimml-piano/{}/{}/{}",
-        model::REPOSITORY,
-        model::REVISION,
-        model::FILENAME
+        target.repository, target.revision, target.filename
     );
     let url = crate::download_source::url(source, &upstream, &path);
     install_from(
@@ -107,8 +189,8 @@ async fn install(
         state,
         generation,
         &url,
-        model::SIZE,
-        model::SHA256,
+        target.size,
+        target.sha256,
     )
     .await
 }
@@ -141,7 +223,7 @@ async fn install_from(
         .build()
         .map_err(failure)?;
     let mut response = tokio::select! { response = client.get(url).send() => response.map_err(|e| failure(e.without_url()))?.error_for_status().map_err(|e| failure(e.without_url()))?, _ = cancelled.changed() => return Err(failure("Download cancelled")) };
-    let mut file = File::create(stage.path().join(model::FILENAME)).map_err(failure)?;
+    let mut file = File::create(stage.path().join(model::target().filename)).map_err(failure)?;
     let mut hash = Sha256::new();
     let mut size = 0u64;
     loop {
@@ -168,11 +250,13 @@ async fn install_from(
     if size != expected_size || actual != expected_hash {
         return Err(failure("Model file checksum mismatch"));
     }
-    if *cancelled.borrow() {
+    let _publisher = super::publish_lease(home, "mobimml-piano", &mut cancelled).await?;
+    let current = state.lock().unwrap_or_else(|e| e.into_inner());
+    if *cancelled.borrow() || current.generation != generation {
         return Err(failure("Download cancelled"));
     }
     drop(file);
-    let destination = model::model_dir(home);
+    let destination = model::release_dir(home, model::target());
     if destination.exists() {
         let backup = tempfile::Builder::new()
             .prefix(".old-")
@@ -188,6 +272,7 @@ async fn install_from(
     } else {
         fs::rename(stage.path(), &destination).map_err(failure)?;
     }
+    drop(current);
     Ok(())
 }
 

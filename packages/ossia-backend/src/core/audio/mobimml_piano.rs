@@ -10,30 +10,47 @@ use std::{
     time::Duration,
 };
 
-fn cache(root: &Path, hash: &ContentHash) -> PathBuf {
+fn cache(model: &crate::mobimml_piano::Release, root: &Path, hash: &ContentHash) -> PathBuf {
     root.join(format!(
         "{hash}-{}-{}-{}",
-        crate::mobimml_piano::REVISION,
-        crate::mobimml_piano::ADAPTER_VERSION,
-        crate::mobimml_piano::SHA256
+        model.revision, model.adapter_version, model.sha256
     ))
 }
 
 pub(super) fn confirmed(home: &Path, input: &[u8], confirmation: &ContentHash) -> bool {
-    cache(
-        &home.join("imports/audio/mobimml-piano"),
-        &ContentHash::of(input),
-    )
-    .join(format!("confirmation-{confirmation}"))
-    .is_file()
+    confirmed_cache(home, input, confirmation).is_some()
+}
+
+fn confirmed_cache(
+    home: &Path,
+    input: &[u8],
+    confirmation: &ContentHash,
+) -> Option<(&'static crate::mobimml_piano::Release, PathBuf)> {
+    let root = home.join("imports/audio/mobimml-piano");
+    let hash = ContentHash::of(input);
+    crate::mobimml_piano::RELEASES
+        .iter()
+        .rev()
+        .find_map(|model| {
+            let path = cache(model, &root, &hash);
+            path.join(format!("confirmation-{confirmation}"))
+                .is_file()
+                .then_some((model, path))
+        })
 }
 
 pub(super) fn transcribe(
     home: &Path,
+    model: &'static crate::mobimml_piano::Release,
     input: &[u8],
     confirmation: Option<&ContentHash>,
     context: &RunContext,
-) -> Result<(Vec<u8>, PathBuf, PathBuf)> {
+) -> Result<(
+    Vec<u8>,
+    PathBuf,
+    PathBuf,
+    &'static crate::mobimml_piano::Release,
+)> {
     let preferences = crate::preferences::load(home)?;
     if !preferences.mobimml_piano_enabled
         || (confirmation.is_none() && !crate::mobimml_piano::installed(home))
@@ -44,7 +61,7 @@ pub(super) fn transcribe(
         ));
     }
     if context.model_service_config.as_ref()
-        != Some(&super::super::model_services::mobimml_piano_fingerprint())
+        != Some(&super::super::model_services::mobimml_piano_release_fingerprint(model))
     {
         return Err(AppError::new(
             ErrorCode::Conflict,
@@ -79,7 +96,16 @@ pub(super) fn transcribe(
             "Retained audio was damaged; retry to transcribe again",
         ));
     }
-    let cache = cache(&root, &hash);
+    let (cache_model, cache) = if let Some(token) = confirmation {
+        confirmed_cache(home, input, token).ok_or_else(|| {
+            AppError::new(
+                ErrorCode::Conflict,
+                "Audio confirmation result is unavailable; convert again",
+            )
+        })?
+    } else {
+        (model, cache(model, &root, &hash))
+    };
     let retained = cache.join("output.mid");
     if retained.exists() {
         if fs::metadata(&retained).map_err(crate::storage)?.len() > 32 * 1024 * 1024 {
@@ -101,7 +127,7 @@ pub(super) fn transcribe(
             .open(&retained)
             .and_then(|f| f.set_modified(std::time::SystemTime::now()))
             .map_err(crate::storage)?;
-        return Ok((midi, retained, source));
+        return Ok((midi, retained, source, cache_model));
     }
     if cache.exists() {
         discard_corrupt(&root, &cache)?;
@@ -115,7 +141,7 @@ pub(super) fn transcribe(
             "Audio confirmation result is unavailable; convert again",
         ));
     }
-    verify_model(home, context)?;
+    verify_model(home, model, context)?;
     let job = tempfile::Builder::new()
         .prefix(".audio-")
         .tempdir_in(&root)
@@ -127,7 +153,7 @@ pub(super) fn transcribe(
     command
         .arg("__audio_worker")
         .arg("mobimml-piano")
-        .arg(crate::mobimml_piano::model_dir(home).join(crate::mobimml_piano::FILENAME))
+        .arg(crate::mobimml_piano::release_dir(home, model).join(model.filename))
         .arg(&source)
         .arg(&output)
         .stdin(Stdio::null())
@@ -183,14 +209,18 @@ pub(super) fn transcribe(
     .map_err(crate::storage)?;
     fs::remove_file(&log_path).map_err(crate::storage)?;
     fs::rename(job.path(), &cache).map_err(crate::storage)?;
-    Ok((midi, retained, source))
+    Ok((midi, retained, source, model))
 }
 
-fn verify_model(home: &Path, context: &RunContext) -> Result<()> {
+fn verify_model(
+    home: &Path,
+    model: &crate::mobimml_piano::Release,
+    context: &RunContext,
+) -> Result<()> {
     use sha2::{Digest, Sha256};
     use std::io::Read;
     let mut file =
-        fs::File::open(crate::mobimml_piano::model_dir(home).join(crate::mobimml_piano::FILENAME))
+        fs::File::open(crate::mobimml_piano::release_dir(home, model).join(model.filename))
             .map_err(crate::storage)?;
     let mut hash = Sha256::new();
     let mut total = 0u64;
@@ -202,7 +232,7 @@ fn verify_model(home: &Path, context: &RunContext) -> Result<()> {
             break;
         }
         total += n as u64;
-        if total > crate::mobimml_piano::SIZE {
+        if total > model.size {
             return Err(crate::storage("Piano model size mismatch"));
         }
         hash.update(&buffer[..n]);
@@ -212,7 +242,7 @@ fn verify_model(home: &Path, context: &RunContext) -> Result<()> {
         .iter()
         .map(|b| format!("{b:02x}"))
         .collect::<String>();
-    if total != crate::mobimml_piano::SIZE || actual != crate::mobimml_piano::SHA256 {
+    if total != model.size || actual != model.sha256 {
         return Err(crate::storage("Piano model checksum mismatch"));
     }
     Ok(())
