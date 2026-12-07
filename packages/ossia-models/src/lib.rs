@@ -3,6 +3,11 @@
 
 pub mod audiveris;
 pub mod formats;
+pub mod musicxml;
+
+/// Native ONNX inference for the Copisteria symbol detector.
+#[cfg(feature = "copisteria")]
+pub mod copisteria;
 
 /// Real-ESRGAN image enhancement adapter.
 #[cfg(feature = "image-enhancement")]

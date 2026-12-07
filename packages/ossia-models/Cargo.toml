@@ -9,11 +9,13 @@ rust-version.workspace = true
 [features]
 local-audio = ["dep:anyhow", "dep:half", "dep:hound", "dep:ort"]
 image-enhancement = ["dep:anyhow", "dep:image", "dep:ort"]
+copisteria = ["dep:anyhow", "dep:image", "dep:num-rational", "dep:ort", "dep:tempfile"]
 muscriptor = ["local-audio"]
 
 [dependencies]
 anyhow = { version = "1", optional = true }
 hound = { version = "3", optional = true }
+num-rational = { version = "0.4", optional = true }
 half = { version = "2", optional = true }
 image = { version = "=0.25.10", default-features = false, features = [
   "png",
@@ -24,6 +26,7 @@ ossia-types = { path = "../ossia-types" }
 serde_json.workspace = true
 serde.workspace = true
 quick-xml.workspace = true
+tempfile = { workspace = true, optional = true }
 
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"
@@ -43,3 +46,8 @@ tempfile.workspace = true
 [[test]]
 name = "mobimml_piano_native"
 path = "tests/mobimml_piano/native.rs"
+
+[[test]]
+name = "copisteria_native"
+path = "tests/copisteria/native.rs"
+required-features = ["copisteria"]
