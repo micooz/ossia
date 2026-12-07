@@ -47,6 +47,8 @@ fn endpoint(home: &Path) -> Result<PathBuf> {
 }
 
 pub fn listen(home: &Path) -> Result<Listener> {
+    let runtime = tauri::async_runtime::handle();
+    let _guard = runtime.inner().enter();
     ipc::listen(&endpoint(home)?)
 }
 

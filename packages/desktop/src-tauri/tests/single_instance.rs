@@ -1,6 +1,12 @@
 use super::*;
 
 #[test]
+fn listener_starts_from_a_synchronous_desktop_thread() {
+    let root = tempfile::tempdir().unwrap();
+    let _listener = listen(root.path()).unwrap();
+}
+
+#[test]
 fn lock_owner_process() {
     let Some(home) = std::env::var_os("OSSIA_TEST_DESKTOP_LOCK_HOME") else {
         return;
