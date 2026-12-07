@@ -1,6 +1,63 @@
 use super::build_index;
 
 #[test]
+fn music21_numbered_slurs_keep_measure_locations() {
+    let source = include_str!("../../../tests/fixtures/musicxml-conversion/overlapping-slurs.ly");
+    let index = build_index(source);
+    assert_eq!(index.measure_count(), Ok(2), "{index:#?}");
+    let voice = index.voice(&index.staves[0].voices[0]).unwrap();
+    let measures = voice.indexed_measures().collect::<Vec<_>>();
+    assert_eq!(measures.len(), 2);
+    assert!(source[measures[0].span.byte_start..measures[0].span.byte_end].contains("\\=1("));
+    assert!(!source[measures[1].span.byte_start..measures[1].span.byte_end].contains("\\=1)"));
+    assert!(source[measures[1].span.byte_start..measures[1].span.byte_end].contains("\\=2)"));
+}
+
+#[test]
+fn music21_lyrics_and_repeated_measure_keep_source_locations() {
+    let source = include_str!("../../../tests/fixtures/musicxml-conversion/expressions.ly");
+    let index = build_index(source);
+    assert_eq!(index.measure_count(), Ok(1), "{index:#?}");
+    assert_eq!(index.staves.len(), 1);
+    assert_eq!(index.staves[0].voices.len(), 1);
+    let selection = crate::measure_selection(
+        &index,
+        &ossia_types::Locator {
+            staff_index: 0,
+            measure_start: 1,
+            measure_end: 1,
+            voice: None,
+        },
+    )
+    .unwrap();
+    assert!(selection
+        .spans
+        .iter()
+        .any(|span| source[span.byte_start..span.byte_end].contains("g' 4")));
+}
+
+#[test]
+fn music21_repeat_tracks_each_measure_and_rejects_nested_repeat() {
+    let source = r#"\score { \new Staff = "P" {
+      \repeat volta 2 {
+        << { << \context Voice = "ossia-voice-1" { c'1 } \addlyrics { "one" } >> } \new Voice { \time 4/4 } >> \bar "|"
+        << { << \context Voice = "ossia-voice-1" { d'1 } \addlyrics { "two" } >> } \new Voice { <>\p } >>
+      }
+      << { << \context Voice = "ossia-voice-1" { e'1 } >> } \new Voice { } >> \bar "|."
+    } }"#;
+    let index = build_index(source);
+    assert_eq!(index.measure_count(), Ok(3), "{index:#?}");
+    let voice = index.voice(&index.staves[0].voices[0]).unwrap();
+    let measures = voice.indexed_measures().collect::<Vec<_>>();
+    assert_eq!(measures.len(), 3);
+    for (measure, pitch) in measures.iter().zip(["c'1", "d'1", "e'1"]) {
+        assert!(source[measure.span.byte_start..measure.span.byte_end].contains(pitch));
+    }
+    let nested = source.replace("d'1", "\\repeat volta 2 { d'1 }");
+    assert!(build_index(&nested).measure_count().is_err());
+}
+
+#[test]
 fn scaled_silence_preserves_a_shared_span_and_the_following_number() {
     let source = r#"Music = { \time 3/4 c'2. s2.*2*2 | d'2. | } \score { \new Staff \Music }"#;
     let index = build_index(source);

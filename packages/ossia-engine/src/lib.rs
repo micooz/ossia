@@ -430,6 +430,15 @@ impl Engine {
                 {
                     return Err(AppError::invalid("music21 MusicXML conversion requires MusicXML input or a MIDI notation engine that produces MusicXML"));
                 }
+                if direct_musicxml {
+                    let features = musicxml_direct::unsupported_features(&input, context)?;
+                    if !features.is_empty() {
+                        losses.push(format!(
+                            "The experimental music21 MusicXML converter may not fully preserve: {}",
+                            features.join(", ")
+                        ));
+                    }
+                }
                 let (tool, name, conversion_format) = match (format, midi_xml.is_some()) {
                     (InputFormat::MusicXml | InputFormat::Mxl, _) | (InputFormat::Midi, true) => {
                         ("musicxml2ly", "input.musicxml", InputFormat::MusicXml)

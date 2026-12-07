@@ -26,8 +26,41 @@ pub(super) fn voices(
     let mut context_parent = None;
     let mut stack: Vec<usize> = Vec::new();
     let mut metadata_voices = Vec::new();
+    let mut repeats = Vec::new();
     let mut position = open + 1;
     while position < end - 1 {
+        if t[position].command() == Some("addlyrics") {
+            let (_, limit) = syntax.expression(position + 1, end)?;
+            position = limit;
+            continue;
+        }
+        if t[position].command() == Some("repeat") {
+            if syntax.depth[position] != base
+                || !repeats.is_empty()
+                || t.get(position + 1)?.raw != "volta"
+                || t.get(position + 2)?
+                    .raw
+                    .parse::<u32>()
+                    .ok()
+                    .filter(|count| *count > 0)
+                    .is_none()
+                || t.get(position + 3)?.raw != "{"
+            {
+                return None;
+            }
+            repeats.push(syntax.close[position + 3]?);
+            position += 3;
+            continue;
+        }
+        if repeats.last() == Some(&position) {
+            if segment_count > 0 {
+                number = number.checked_add(1)?;
+                segment_count = 0;
+                context_parent = None;
+                used.clear();
+            }
+            repeats.pop();
+        }
         if unsupported_token(&t[position]) {
             return None;
         }
@@ -42,7 +75,7 @@ pub(super) fn voices(
         }) {
             return None;
         }
-        if syntax.depth[position] == base && t[position].command() == Some("bar") {
+        if syntax.depth[position] == base + repeats.len() && t[position].command() == Some("bar") {
             if segment_count == 0 || t.get(position + 1)?.kind != TokenKind::String {
                 return None;
             }
@@ -108,6 +141,16 @@ pub(super) fn voices(
             position = limit;
             continue;
         }
+        if t[position].kind == TokenKind::ChordO
+            && metadata_voices
+                .iter()
+                .any(|range| range.contains(&position))
+            && t.get(position + 1)
+                .is_some_and(|next| next.kind == TokenKind::ChordC)
+        {
+            position += 2;
+            continue;
+        }
         if matches!(
             t[position].kind,
             TokenKind::Note | TokenKind::Rest | TokenKind::ChordO
@@ -128,7 +171,7 @@ pub(super) fn voices(
         }
         position += 1;
     }
-    if segment_count != 0 || number == 1 || by_name.is_empty() {
+    if segment_count != 0 || number == 1 || by_name.is_empty() || !repeats.is_empty() {
         return None;
     }
     Some(

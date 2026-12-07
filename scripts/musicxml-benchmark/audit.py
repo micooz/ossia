@@ -1,0 +1,98 @@
+from collections import Counter, defaultdict
+from functools import lru_cache
+from fractions import Fraction as F
+import json, xml.etree.ElementTree as ET
+STEP=dict(zip('CDEFGAB',(0,2,4,5,7,9,11)))
+
+def parse_xml(path):
+    notes=[]; clefs=defaultdict(dict); boundaries=[]
+    for part in ET.parse(path).getroot().findall('part'):
+        origin=F(0); div=1; nstaff=1
+        for bar in part.findall('measure'):
+            boundaries.append(origin)
+            cur=high=chord=F(0)
+            for el in bar:
+                duration=F(int(el.findtext('duration','0')),div)
+                if el.tag=='attributes':
+                    div=int(el.findtext('divisions',str(div))); nstaff=int(el.findtext('staves',str(nstaff)))
+                    for c in el.findall('clef'):
+                        sign=c.findtext('sign'); line=int(c.findtext('line',{'G':'2','F':'4','C':'3'}.get(sign,'3')))
+                        glyph=('clefs.'+sign,2*(line-3),int(c.findtext('clef-octave-change','0'))*7)
+                        for sid in ([c.get('number')] if c.get('number') else map(str,range(1,nstaff+1))): clefs[sid][origin+cur]=glyph
+                elif el.tag=='note' and el.find('grace') is None:
+                    if el.find('chord') is None: chord=cur;cur+=duration
+                    high=max(high,chord+duration)
+                    p=el.find('pitch')
+                    if p is not None:
+                        pitch=12*(1+int(p.findtext('octave')))+STEP[p.findtext('step')]+F(p.findtext('alter','0'))
+                        ties={t.get('type') for t in el.findall('tie')}
+                        notes.append((int(pitch),origin+chord,duration,el.findtext('voice','1'),el.findtext('staff','1'),'start' in ties))
+                elif el.tag=='backup':cur-=duration
+                elif el.tag=='forward':cur+=duration;high=max(high,cur)
+            origin+=high
+    return notes,clefs,boundaries
+
+def parse_ly(path):
+    contexts={}; notes=[]; tied=set(); clefs=defaultdict(dict)
+    for line in path.read_text().splitlines():
+        e=json.loads(line)
+        if e[0]=='context': contexts[e[1]]=(e[2],e[3],e[4]); continue
+        if e[0]=='clef':
+            glyph,line,trans=e[4];clefs[e[1]][4*F(*e[2][0])]=(glyph.removesuffix('_change'),line,trans)
+        if e[0] not in ('note','tied-head') or F(*e[2][1]):continue
+        kind,cid,t,loc,p=e; idx,oct,alt=p[0]; pitch=int(12*(oct+1)+STEP['CDEFGAB'[idx]]+F(*alt)); pos=4*F(*t[0])
+        if kind=='tied-head':tied.add((cid,pos,pitch));continue
+        parent=cid
+        while parent in contexts and contexts[parent][1] not in ('Staff','TabStaff','RhythmicStaff'): parent=contexts[parent][0]
+        notes.append((pitch,pos,4*F(*p[1][0]),str(cid),str(parent)))
+    return [(*n,(int(n[3]),n[1],n[0]) in tied) for n in notes],{str(k):v for k,v in clefs.items()},contexts
+
+def pairs(src,dst,field):
+    left=sorted({x[field] for x in src}); right=sorted({x[field] for x in dst})
+    # Match groups using exact pitch/onset/length overlap; labels may differ.
+    a={k:Counter(x[:3] for x in src if x[field]==k) for k in left}
+    b={k:Counter(x[:3] for x in dst if x[field]==k) for k in right}
+    weights=[[sum((a[x]&b[y]).values()) for y in right] for x in left]
+    if len(right)>18: return {},0
+    @lru_cache(None)
+    def dp(i,mask):
+        if i==len(left):return (0,())
+        best=dp(i+1,mask); best=(best[0],(-1,)+best[1])
+        for j in range(len(right)):
+            if not mask>>j&1:
+                v,rest=dp(i+1,mask|1<<j); cand=(v+weights[i][j],(j,)+rest)
+                if cand[0]>best[0]:best=cand
+        return best
+    score,idx=dp(0,0);return {left[i]:right[j] for i,j in enumerate(idx) if j>=0 and weights[i][j]},score
+
+def purify(clefs, mapped=None):
+    out=[]
+    for staff,timeline in clefs.items():
+        if mapped is not None:
+            if staff not in mapped:continue
+            staff=mapped[staff]
+        prev=None
+        for pos,clef in sorted(timeline.items()):
+            if clef!=prev:
+                out.append((staff,pos,clef));prev=clef
+    return Counter(out)
+
+def evaluate(d):
+    a,ac,boundaries=parse_xml(d/'input.musicxml'); b,bc,contexts=parse_ly(d/'notation.jsonl')
+    aa=Counter(n[:2] for n in a);bb=Counter(n[:2] for n in b)
+    al=Counter(n[:3] for n in a);bl=Counter(n[:3] for n in b)
+    at=Counter(n[:3] for n in a if n[5]);bt=Counter(n[:3] for n in b if n[5])
+    vm,vscore=pairs(a,b,3); sm,sscore=pairs(a,b,4)
+    # Compare voice grouping within each input measure. This tolerates generated
+    # temporary context IDs while still requiring simultaneous voices to stay apart.
+    from bisect import bisect_right
+    ag=defaultdict(list); bg=defaultdict(list)
+    for n in a:ag[bisect_right(boundaries,n[1])-1].append(n)
+    for n in b:bg[bisect_right(boundaries,n[1])-1].append(n)
+    local_voice=0; local_unchecked=0
+    for i, group in ag.items():
+        if len({n[3] for n in bg[i]})>18:local_unchecked+=1;continue
+        local_voice+=pairs(group,bg[i],3)[1]
+    inv={v:k for k,v in sm.items()}
+    cs=purify(ac);cd=purify(bc,inv)
+    return {'source_notes':len(a),'dest_notes':len(b),'onset_match':sum((aa&bb).values()),'duration_and_onset_match':sum((al&bl).values()),'ties_source':sum(at.values()),'ties_dest':sum(bt.values()),'ties_matched':sum((at&bt).values()),'voice_matched_notes_global_context':vscore if len(set(n[3] for n in b))<=18 else None,'voice_matched_notes_per_measure':local_voice,'voice_unchecked_measures':local_unchecked,'source_voices':len(set(n[3] for n in a)),'dest_voices':len(set(n[3] for n in b)),'voice_map':vm,'staff_map':sm,'source_clefs_including_initial':sum(cs.values()),'dest_clefs_including_initial_mapped':sum(cd.values()),'clefs_matched':sum((cs&cd).values()),'unmapped_dest_clef_staffs':sorted(set(bc)-set(inv))}

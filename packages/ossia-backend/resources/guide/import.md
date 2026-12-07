@@ -52,8 +52,10 @@ one rootfile in `META-INF/container.xml`.
 `musicxmlConverter` also applies to OMR and the MusicXML produced by the Ossia
 MIDI notation engine. The default is `"musicxml2ly"`; `"music21"` selects an
 experimental converter that accepts UTF-8 MusicXML and may omit notation or
-layout. Review the loss report and rendered score before confirming; retry with
-the same options.
+layout. It supports basic repeats, dynamics, sustain pedal, slurs and
+staccato; the report identifies these categories as potentially incomplete
+when present. This list is not exhaustive. Review the loss report and rendered
+score before confirming; retry with the same options.
 
 ### MIDI (`.mid`, `.midi`)
 

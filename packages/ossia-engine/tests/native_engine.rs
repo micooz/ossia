@@ -311,6 +311,134 @@ fn native_midi_preserves_scaled_skip_timing() {
 }
 
 #[test]
+#[ignore = "requires native LilyPond 2.26.0"]
+fn native_playback_records_folded_volta_repeat_once() {
+    let root = PathBuf::from(std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").unwrap());
+    let work = tempfile::tempdir().unwrap();
+    let context = RunContext::new(Duration::from_secs(180));
+    let engine = Engine::verify(&root, &work.path().join("scratch"), &context).unwrap();
+    let source =
+        r#"\version "2.26.0" \score { \new Staff { \repeat volta 2 { c'4 d'4 e'2 } } \layout {} }"#;
+    let snapshot = SourceSnapshot::new(DocumentId::new(), source.as_bytes().to_vec()).unwrap();
+    let assets = work.path().join("assets");
+    let render = engine
+        .compile(
+            &snapshot,
+            &CompileOptions {
+                formats: vec![RenderFormat::Svg, RenderFormat::Midi],
+                point_and_click: true,
+            },
+            &assets,
+            &context,
+        )
+        .unwrap();
+    assert!(
+        render.format_errors.is_empty(),
+        "{:?}",
+        render.format_errors
+    );
+    let midi = ossia_score::parse_midi(&fs::read(assets.join(render.midi.unwrap().path)).unwrap())
+        .unwrap();
+    let pitches: Vec<_> = midi
+        .tracks
+        .iter()
+        .flat_map(|track| &track.notes)
+        .map(|note| note.note)
+        .collect();
+    assert_eq!(pitches, [60, 62, 64]);
+    let pages = render
+        .pages
+        .iter()
+        .map(|page| {
+            (
+                page.page,
+                fs::read_to_string(assets.join(&page.artifact.path)).unwrap(),
+            )
+        })
+        .collect::<Vec<_>>();
+    let index = ossia_score::build_index(source);
+    let layout = ossia_score::build_layout(
+        &index,
+        &pages
+            .iter()
+            .map(|(page, svg)| ossia_score::SvgPage { page: *page, svg })
+            .collect::<Vec<_>>(),
+    )
+    .unwrap();
+    let playback =
+        ossia_score::build_playback(&index, &layout, &midi, ContentHash::of(source.as_bytes()))
+            .unwrap();
+    assert_eq!(
+        playback
+            .notes
+            .iter()
+            .map(|note| note.pitch)
+            .collect::<Vec<_>>(),
+        [60, 62, 64]
+    );
+}
+
+#[test]
+#[ignore = "requires native LilyPond 2.26.0"]
+fn native_music21_lyrics_render_and_measures_are_locatable() {
+    let root = PathBuf::from(std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").unwrap());
+    let work = tempfile::tempdir().unwrap();
+    let context = RunContext::new(Duration::from_secs(180));
+    let engine = Engine::verify(&root, &work.path().join("scratch"), &context).unwrap();
+    let xml = include_str!("../../../tests/fixtures/musicxml-conversion/expressions.musicxml");
+    let score = music21::musicxml::from_musicxml_for_lilypond(xml).unwrap();
+    let source =
+        music21::lily::to_lilypond(&score, &music21::lily::LilyOptions::default()).unwrap();
+    let index = ossia_score::build_index(&source);
+    assert_eq!(index.measure_count(), Ok(1), "{index:#?}");
+    let snapshot = SourceSnapshot::new(DocumentId::new(), source.as_bytes().to_vec()).unwrap();
+    let assets = work.path().join("assets");
+    let render = engine
+        .compile(
+            &snapshot,
+            &CompileOptions {
+                formats: vec![RenderFormat::Svg, RenderFormat::Midi],
+                point_and_click: true,
+            },
+            &assets,
+            &context,
+        )
+        .unwrap();
+    assert!(
+        render.format_errors.is_empty(),
+        "{:?}",
+        render.format_errors
+    );
+    let svg = fs::read_to_string(assets.join(&render.pages[0].artifact.path)).unwrap();
+    assert!(svg.contains("Hello") && svg.contains("world"));
+    assert!(!render
+        .diagnostics
+        .iter()
+        .any(|d| d.message.contains("alignBelowContext")));
+    let midi = ossia_score::parse_midi(&fs::read(assets.join(render.midi.unwrap().path)).unwrap())
+        .unwrap();
+    let layout = ossia_score::build_layout(
+        &index,
+        &[ossia_score::SvgPage {
+            page: render.pages[0].page,
+            svg: &svg,
+        }],
+    )
+    .unwrap();
+    let playback =
+        ossia_score::build_playback(&index, &layout, &midi, ContentHash::of(source.as_bytes()))
+            .unwrap();
+    assert_eq!(
+        playback
+            .notes
+            .iter()
+            .map(|note| note.pitch)
+            .collect::<Vec<_>>(),
+        [67, 69]
+    );
+}
+
+#[test]
 #[ignore = "requires OSSIA_TEST_LILYPOND_ROOT and OSSIA_TEST_LY_INPUTS"]
 fn native_midi_export_from_external_sources() {
     let root = PathBuf::from(std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").unwrap());
@@ -719,4 +847,196 @@ fn omr_conversion_can_drop_musicxml_page_layout() {
     let compact = compact.source.unwrap();
     assert!(!compact.contains("paper-width"));
     assert!(!compact.contains("paper-height"));
+}
+
+#[test]
+#[ignore = "requires native LilyPond 2.26.0"]
+fn native_music21_repaired_beam_playback_is_locatable() {
+    let root = PathBuf::from(std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").unwrap());
+    let work = tempfile::tempdir().unwrap();
+    let context = RunContext::new(Duration::from_secs(180));
+    let engine = Engine::verify(&root, &work.path().join("scratch"), &context).unwrap();
+    let xml = r#"<score-partwise version="4.0"><part-list><score-part id="P1"><part-name>Piano</part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>2</divisions><time><beats>2</beats><beat-type>4</beat-type></time></attributes>
+<note><pitch><step>C</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>eighth</type><beam number="1">begin</beam></note>
+<note><pitch><step>D</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>eighth</type><beam number="1">continue</beam></note>
+<note><pitch><step>E</step><octave>4</octave></pitch><duration>2</duration><voice>1</voice><type>quarter</type></note></measure></part></score-partwise>"#;
+    let score = music21::musicxml::from_musicxml_for_lilypond(xml).unwrap();
+    let source =
+        music21::lily::to_lilypond(&score, &music21::lily::LilyOptions::default()).unwrap();
+    let index = ossia_score::build_index(&source);
+    assert_eq!(index.measure_count(), Ok(1), "{index:#?}");
+    let snapshot = SourceSnapshot::new(DocumentId::new(), source.as_bytes().to_vec()).unwrap();
+    let assets = work.path().join("assets");
+    let render = engine
+        .compile(
+            &snapshot,
+            &CompileOptions {
+                formats: vec![RenderFormat::Svg, RenderFormat::Midi],
+                point_and_click: true,
+            },
+            &assets,
+            &context,
+        )
+        .unwrap();
+    assert!(
+        render.format_errors.is_empty(),
+        "{:?}",
+        render.format_errors
+    );
+    let svg = fs::read_to_string(assets.join(&render.pages[0].artifact.path)).unwrap();
+    assert!(!svg.is_empty());
+    let midi = ossia_score::parse_midi(&fs::read(assets.join(render.midi.unwrap().path)).unwrap())
+        .unwrap();
+    let layout = ossia_score::build_layout(
+        &index,
+        &[ossia_score::SvgPage {
+            page: render.pages[0].page,
+            svg: &svg,
+        }],
+    )
+    .unwrap();
+    let playback =
+        ossia_score::build_playback(&index, &layout, &midi, ContentHash::of(source.as_bytes()))
+            .unwrap();
+    assert!(source.contains("]"), "{source}");
+    assert!(
+        render
+            .diagnostics
+            .iter()
+            .all(|d| !d.message.contains("beam")),
+        "{:?}",
+        render.diagnostics
+    );
+    for pitch in [60, 62, 64] {
+        assert!(
+            playback
+                .groups
+                .iter()
+                .any(|group| group.pitches.contains(&pitch)
+                    && !group.element_ids.is_empty()
+                    && group.start_seconds.is_some()),
+            "{:#?}",
+            playback.groups
+        );
+    }
+    assert_eq!(
+        playback
+            .notes
+            .iter()
+            .map(|note| note.pitch)
+            .collect::<Vec<_>>(),
+        [60, 62, 64]
+    );
+}
+
+#[test]
+#[ignore = "requires native LilyPond 2.26.0 and cross-staff slur support"]
+fn native_music21_cross_staff_slurs_preserve_playback_and_location() {
+    let root = PathBuf::from(std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").unwrap());
+    let work = tempfile::tempdir().unwrap();
+    let context = RunContext::new(Duration::from_secs(180));
+    let engine = Engine::verify(&root, &work.path().join("scratch"), &context).unwrap();
+    let xml = include_str!("../../../tests/fixtures/musicxml-cross-staff-slurs.musicxml");
+    let no_slurs = regex::Regex::new(r#"<slur type="(?:start|stop)" number="[123]"/>"#)
+        .unwrap()
+        .replace_all(xml, "");
+    let mut results = Vec::new();
+    for (name, input) in [("slurs", xml), ("plain", no_slurs.as_ref())] {
+        let score = music21::musicxml::from_musicxml_for_lilypond(input).unwrap();
+        let source =
+            music21::lily::to_lilypond(&score, &music21::lily::LilyOptions::default()).unwrap();
+        let index = ossia_score::build_index(&source);
+        assert_eq!(index.measure_count(), Ok(2), "{index:#?}");
+        let snapshot = SourceSnapshot::new(DocumentId::new(), source.as_bytes().to_vec()).unwrap();
+        let assets = work.path().join(name);
+        let render = engine
+            .compile(
+                &snapshot,
+                &CompileOptions {
+                    formats: vec![RenderFormat::Svg, RenderFormat::Midi],
+                    point_and_click: true,
+                },
+                &assets,
+                &context,
+            )
+            .unwrap();
+        assert!(
+            render.format_errors.is_empty(),
+            "{:?}",
+            render.format_errors
+        );
+        let pages: Vec<_> = render
+            .pages
+            .iter()
+            .map(|page| {
+                (
+                    page.page,
+                    fs::read_to_string(assets.join(&page.artifact.path)).unwrap(),
+                )
+            })
+            .collect();
+        let midi = ossia_score::parse_midi(
+            &fs::read(assets.join(render.midi.as_ref().unwrap().path.clone())).unwrap(),
+        )
+        .unwrap();
+        let layout = ossia_score::build_layout(
+            &index,
+            &pages
+                .iter()
+                .map(|(page, svg)| ossia_score::SvgPage { page: *page, svg })
+                .collect::<Vec<_>>(),
+        )
+        .unwrap();
+        let playback =
+            ossia_score::build_playback(&index, &layout, &midi, ContentHash::of(source.as_bytes()))
+                .unwrap();
+        let notes = playback
+            .notes
+            .iter()
+            .map(|note| {
+                (
+                    note.pitch,
+                    note.start_seconds.to_bits(),
+                    note.duration_seconds.to_bits(),
+                )
+            })
+            .collect::<Vec<_>>();
+        let mut groups = playback
+            .groups
+            .iter()
+            .map(|group| {
+                (
+                    group.pitches.clone(),
+                    group.staff_index,
+                    group.start_seconds.map(f64::to_bits),
+                    group.duration_seconds.map(f64::to_bits),
+                    group.element_ids.len(),
+                )
+            })
+            .collect::<Vec<_>>();
+        groups.sort();
+        let slur_warnings: Vec<_> = render
+            .diagnostics
+            .iter()
+            .filter(|diagnostic| diagnostic.message.contains("slur"))
+            .map(|diagnostic| diagnostic.message.clone())
+            .collect();
+        let slur_pieces = pages
+            .iter()
+            .map(|(_, svg)| svg.matches("ossia:Slur:").count())
+            .sum::<usize>();
+        results.push((notes, groups, slur_warnings, slur_pieces));
+    }
+    assert_eq!(results[0].0.len(), 12);
+    assert_eq!(results[0].0, results[1].0, "cross-staff slurs changed MIDI");
+    assert_eq!(
+        results[0].1, results[1].1,
+        "cross-staff slurs changed note locations"
+    );
+    assert!(results[0].2.is_empty(), "{:?}", results[0].2);
+    assert!(
+        results[0].3 >= 4,
+        "expected three slurs including a broken slur; found {} pieces",
+        results[0].3
+    );
 }
