@@ -15,7 +15,7 @@ const INSTRUCTIONS: &str = concat!(
     "Start with ossia_guide; read its text and call it for relevant linked guides. Use ossia_status and ossia_list as needed. ",
     "Keep standalone IDs, hashes and editId private; score URLs are user-facing, so include them for score tasks. ",
     "Describe results in musical terms, not field names. ",
-    "Mutate only on an explicit request. ",
+    "Change scores/settings only on explicit request. ",
     "Use section pages for long evidence; detail:\"full\" is diagnostics only. ",
     "Do not infer pitch or timing from preview pixels.",
 );
@@ -91,6 +91,7 @@ pub fn tools() -> Vec<Tool> {
         ),
         read_tool::<EmptyArgs>("ossia_model_services", "List enabled model services, their capabilities, location and configuration status. See the import guide for choosing a transcription service."),
         read_tool::<crate::midi_notes::MidiNotesArgs>("ossia_midi_notes", "Read a bounded page of MIDI notes with pitches, instruments and timing in seconds. See the import guide."),
+        write_tool::<crate::utils::UtilsArgs>("ossia_utils", "Run a local utility selected by action. See the action schema for arguments and the Ossia guide for workflows.", false),
         read_tool::<ListArgs>(
             "ossia_list",
             "List compact documents with limit/offset. Returns DocumentPage; does not load render or check history.",
@@ -287,6 +288,7 @@ mod tests {
                 "ossia_status",
                 "ossia_model_services",
                 "ossia_midi_notes",
+                "ossia_utils",
                 "ossia_list",
                 "ossia_skills_list",
                 "ossia_skills_read",

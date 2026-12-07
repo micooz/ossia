@@ -48,6 +48,10 @@ pub enum Command {
     MidiNotes {
         json: String,
     },
+    /// Run a local utility using MCP-compatible JSON arguments.
+    Utils {
+        json: String,
+    },
     Stop,
     /// Print an Agent guide document and its materialized path.
     Guide {
@@ -406,6 +410,7 @@ pub async fn run(args: Args) -> Result<Option<serde_json::Value>> {
                 Command::Status => ("status", "{}".into()),
                 Command::ModelServices => ("model_services", "{}".into()),
                 Command::MidiNotes { json } => ("midi_notes", json),
+                Command::Utils { json } => ("utils", json),
                 Command::List { json } => ("list", json),
                 Command::SkillsList { json } => ("skills_list", json),
                 Command::SkillsRead { json } => ("skills_read", json),

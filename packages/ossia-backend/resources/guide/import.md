@@ -128,6 +128,11 @@ service's `id` as `modelService`. Honor an explicit user choice or restriction.
 A remote service uploads the original input: clearly tell the user before using
 it. Use the same service when retrying a confirmation.
 
+If low image quality may be causing transcription failure or inaccuracies, use
+`ossia_utils` (CLI: `ossia utils`) with `action: "resize-image"` to enlarge a
+PNG or JPEG copy and retry; pass `path`, a new `outputPath` ending in `.png`,
+and `scale`. Compare the result with the original.
+
 Compare the candidate with the original image or PDF, including notes, rhythm,
 voices and markings. If the result is unusable or materially inaccurate, try
 other enabled, ready services that support the input, unless the user restricted

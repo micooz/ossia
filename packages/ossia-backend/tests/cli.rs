@@ -10,6 +10,15 @@ fn installed_cli_defaults_to_port_3212() {
 }
 
 #[test]
+fn utils_command_accepts_mcp_arguments() {
+    let json =
+        r#"{"action":"resize-image","path":"/tmp/a.png","outputPath":"/tmp/b.png","scale":2}"#;
+    let args = Args::try_parse_from(["ossia", "utils", json]).unwrap();
+    assert!(matches!(args.command, Some(Command::Utils { json: value }) if value == json));
+    assert_eq!(tool_schema("utils").unwrap()["name"], "ossia_utils");
+}
+
+#[test]
 fn schema_accepts_cli_and_mcp_operation_names() {
     let cli = tool_schema("import").unwrap();
     let mcp = tool_schema("ossia_import").unwrap();

@@ -737,3 +737,21 @@ async fn model_service_is_required_and_playback_confirmation_is_bound_to_it() {
     assert_eq!(job.error.unwrap().code, ErrorCode::Conflict);
     f.finish().await;
 }
+
+#[tokio::test]
+async fn utils_resize_image_via_ipc() {
+    let f = Fixture::new(false).await;
+    let dir = tempfile::tempdir().unwrap();
+    let input = dir.path().join("original.png");
+    let output = dir.path().join("enlarged.png");
+    image::RgbImage::from_pixel(12, 10, image::Rgb([40, 70, 90]))
+        .save(&input)
+        .unwrap();
+    let args = json!({"action":"resize-image", "path":input, "outputPath":output, "scale":2.0});
+    let outcome = ipc::dispatch(&f.runtime, "utils", args.clone()).unwrap();
+    assert_eq!(outcome["width"], 24);
+    assert_eq!(outcome["height"], 20);
+    assert!(output.exists());
+    assert!(ipc::dispatch(&f.runtime, "utils", args).is_err());
+    f.finish().await;
+}

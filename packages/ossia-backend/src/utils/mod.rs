@@ -1,0 +1,34 @@
+use crate::Result;
+use serde::Deserialize;
+use serde_json::Value;
+
+mod image_resize;
+
+/// Run a local utility selected by action.
+#[derive(Debug, Deserialize, schemars::JsonSchema)]
+#[serde(tag = "action", rename_all = "kebab-case", deny_unknown_fields)]
+pub enum UtilsArgs {
+    /// Enlarge a PNG or JPEG into a new PNG file.
+    ResizeImage {
+        /// Absolute path to a PNG or JPEG image.
+        path: String,
+        /// Absolute path to a new PNG file; existing files are never overwritten.
+        #[serde(rename = "outputPath")]
+        output_path: String,
+        /// Scale applied to both dimensions, greater than 1 and at most 4.
+        scale: f64,
+    },
+}
+
+pub(crate) fn run(args: UtilsArgs) -> Result<Value> {
+    match args {
+        UtilsArgs::ResizeImage {
+            path,
+            output_path,
+            scale,
+        } => {
+            let bytes = crate::read_input_file(&path, "resize image")?;
+            image_resize::resize(&path, &output_path, scale, &bytes)
+        }
+    }
+}

@@ -189,6 +189,7 @@ pub async fn call(endpoint: &str, method: &str, params: Value) -> Result<Value> 
     .await?;
     let response_timeout = match method {
         "docs" => Duration::from_secs(60),
+        "utils" => Duration::from_secs(120),
         "convert"
         | "import"
         | "check"
@@ -322,6 +323,10 @@ pub fn dispatch(runtime: &Runtime, method: &str, params: Value) -> Result<Value>
             let bytes = read_input_file(&args.path, "midi notes")?;
             crate::midi_notes::inspect(&bytes, &args)
         }
+        "utils" => {
+            let args: crate::utils::UtilsArgs = decode(params)?;
+            crate::utils::run(args)
+        }
         "list" => value(runtime.agent_list(decode(params)?)?),
         "update_metadata" => value(runtime.update_metadata(decode(params)?)?),
         "context" => value(runtime.agent_context(decode::<ContextArgs>(params)?.document_id)?),
@@ -386,31 +391,6 @@ pub fn dispatch(runtime: &Runtime, method: &str, params: Value) -> Result<Value>
         )),
         _ => Err(invalid("unknown runtime operation")),
     }
-}
-
-fn read_input_file(path: &str, operation: &str) -> Result<Vec<u8>> {
-    let path = Path::new(path);
-    if !path.is_absolute() {
-        return Err(invalid(format!("{operation} path must be absolute")));
-    }
-    let input_error = |error| storage(format!("{operation} input {}: {error}", path.display()));
-    let metadata = std::fs::metadata(path).map_err(input_error)?;
-    if !metadata.is_file() || metadata.len() > 128 * 1024 * 1024 {
-        return Err(invalid(format!(
-            "{operation} requires a file of at most 128 MiB"
-        )));
-    }
-    let mut bytes = Vec::new();
-    use std::io::Read;
-    std::fs::File::open(path)
-        .map_err(input_error)?
-        .take(128 * 1024 * 1024 + 1)
-        .read_to_end(&mut bytes)
-        .map_err(input_error)?;
-    if bytes.len() > 128 * 1024 * 1024 {
-        return Err(invalid(format!("{operation} exceeds 128 MiB")));
-    }
-    Ok(bytes)
 }
 
 pub fn read_discovery(home: &Path) -> Result<Discovery> {
