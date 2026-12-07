@@ -53,7 +53,7 @@ test('downloaded dependencies require confirmation and can be removed individual
     };
   });
   await page.getByRole('button', { name: '乐谱识别', exact: true }).click();
-  const audiveris = page.getByRole('switch', { name: '启用 Audiveris 本地服务' });
+  const audiveris = page.getByRole('switch', { name: '启用 Audiveris 模型' });
   await expect(page.getByRole('switch', { name: '英文识别' })).toHaveCount(0);
   await audiveris.click();
   await expect(page.getByRole('button', { name: '删除 英文识别', exact: true })).toBeVisible();

@@ -127,9 +127,8 @@ export const zhCN: Record<MessageKey, string> = {
   omrTokenDescription: '用于身份验证。',
   omrLocalAvailableVersion: '可更新至 {version}。',
   omrLocalUpdate: '更新',
-  omrLocalInstall: '启用 Audiveris 本地服务',
-  omrLocalLicense:
-    'Audiveris 是开源 OMR 软件，使用 AGPL-3.0-or-later 许可证，本地安装表示接受此许可。',
+  omrLocalInstall: '启用 Audiveris 模型',
+  omrLocalLicense: 'Audiveris 是开源光学乐谱识别（OMR）软件，使用 AGPL-3.0-or-later 许可证。',
   omrLocalDownloadDescription: '启用后将下载 Audiveris{version}，安装包约 85 MB。',
   omrLocalInstalledDescription: 'Audiveris{version} 已下载到本地。',
   omrDocsPunctuation: '。',

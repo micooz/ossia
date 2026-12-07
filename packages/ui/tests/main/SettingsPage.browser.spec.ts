@@ -297,7 +297,7 @@ test('starts and cancels the Audiveris download independently', async ({ page })
   await mockManagement(page);
   await page.goto('/main.html');
   await page.getByRole('button', { name: '乐谱识别' }).click();
-  const toggle = page.getByRole('switch', { name: '启用 Audiveris 本地服务' });
+  const toggle = page.getByRole('switch', { name: '启用 Audiveris 模型' });
   await expect(page.getByText('启用后将下载 Audiveris 5.11.0，安装包约 85 MB。')).toBeVisible();
   await toggle.click();
   await expect(toggle).toHaveAttribute('aria-checked', 'true');
@@ -352,7 +352,7 @@ test('updates each OCR language only when requested', async ({ page }, testInfo)
   await mockManagement(page);
   await page.goto('/main.html');
   await page.getByRole('button', { name: '乐谱识别' }).click();
-  await page.getByRole('switch', { name: '启用 Audiveris 本地服务' }).click();
+  await page.getByRole('switch', { name: '启用 Audiveris 模型' }).click();
   await page.evaluate(() => {
     type Bridge = { invoke: (command: string, args?: { language?: string }) => Promise<unknown> };
     const bridge = (window as unknown as { __TAURI_INTERNALS__: Bridge }).__TAURI_INTERNALS__;
@@ -402,7 +402,7 @@ test('downloads and cancels OCR languages independently', async ({ page }, testI
   await mockManagement(page);
   await page.goto('/main.html');
   await page.getByRole('button', { name: '乐谱识别' }).click();
-  await page.getByRole('switch', { name: '启用 Audiveris 本地服务' }).click();
+  await page.getByRole('switch', { name: '启用 Audiveris 模型' }).click();
   const english = page.getByRole('switch', { name: '英文识别' });
   const chinese = page.getByRole('switch', { name: '简体中文识别' });
   await english.click();
@@ -416,9 +416,9 @@ test('downloads and cancels OCR languages independently', async ({ page }, testI
   await expect(english).toHaveAttribute('aria-checked', 'false');
   await expect(chinese).toHaveAttribute('aria-checked', 'true');
   await expect(page.getByText('下载中…40%')).toHaveCount(1);
-  await page.getByRole('switch', { name: '启用 Audiveris 本地服务' }).click();
+  await page.getByRole('switch', { name: '启用 Audiveris 模型' }).click();
   await expect(chinese).toHaveCount(0);
-  await page.getByRole('switch', { name: '启用 Audiveris 本地服务' }).click();
+  await page.getByRole('switch', { name: '启用 Audiveris 模型' }).click();
   await expect(chinese).not.toBeChecked();
   await expect(page.getByText('下载中…40%')).toHaveCount(0);
 });

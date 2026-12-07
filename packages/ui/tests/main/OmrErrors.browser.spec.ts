@@ -12,7 +12,7 @@ async function openRecognition(page: Page) {
 
 test('keeps language settings visible while refreshing after navigation', async ({ page }) => {
   await openRecognition(page);
-  await page.getByRole('switch', { name: '启用 Audiveris 本地服务' }).click();
+  await page.getByRole('switch', { name: '启用 Audiveris 模型' }).click();
   await expect(page.getByRole('switch', { name: '英文识别' })).toBeVisible();
   await expect(page.getByRole('switch', { name: '简体中文识别' })).toBeVisible();
   await page.getByRole('button', { name: '音频转谱' }).click();
@@ -49,7 +49,7 @@ test('keeps language settings visible while refreshing after navigation', async 
 for (const target of ['audiveris', 'eng', 'chi_sim'] as const) {
   test(`${target} download error is shown once in a toast`, async ({ page }, testInfo) => {
     await openRecognition(page);
-    await page.getByRole('switch', { name: '启用 Audiveris 本地服务' }).click();
+    await page.getByRole('switch', { name: '启用 Audiveris 模型' }).click();
     await page.evaluate((target) => {
       type Bridge = { invoke: (command: string, args?: unknown) => Promise<unknown> };
       const bridge = (window as unknown as { __TAURI_INTERNALS__: Bridge }).__TAURI_INTERNALS__;
@@ -89,7 +89,7 @@ for (const target of ['audiveris', 'eng', 'chi_sim'] as const) {
     );
     await expect(toast).toContainText('可在“设置 → 关于”切换下载源后重试。');
     if (target === 'audiveris') {
-      await expect(page.getByRole('switch', { name: '启用 Audiveris 本地服务' })).toHaveAttribute(
+      await expect(page.getByRole('switch', { name: '启用 Audiveris 模型' })).toHaveAttribute(
         'aria-checked',
         'false',
       );
@@ -111,7 +111,7 @@ test('installed files have installed descriptions even when a language is disabl
   page,
 }) => {
   await openRecognition(page);
-  await page.getByRole('switch', { name: '启用 Audiveris 本地服务' }).click();
+  await page.getByRole('switch', { name: '启用 Audiveris 模型' }).click();
   await page.evaluate(() => {
     type Bridge = { invoke: (command: string, args?: unknown) => Promise<unknown> };
     const bridge = (window as unknown as { __TAURI_INTERNALS__: Bridge }).__TAURI_INTERNALS__;
@@ -161,7 +161,7 @@ test('installed files have installed descriptions even when a language is disabl
     'aria-checked',
     'false',
   );
-  await page.getByRole('switch', { name: '启用 Audiveris 本地服务' }).click();
+  await page.getByRole('switch', { name: '启用 Audiveris 模型' }).click();
   await expect(page.getByText('Audiveris 5.11.0 已下载到本地。')).toBeVisible();
 });
 

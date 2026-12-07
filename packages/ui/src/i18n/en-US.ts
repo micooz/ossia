@@ -135,9 +135,9 @@ export const enUS = {
   omrTokenDescription: 'Used for authentication.',
   omrLocalAvailableVersion: ' Update available: {version}.',
   omrLocalUpdate: 'Update',
-  omrLocalInstall: 'Enable the local Audiveris service',
+  omrLocalInstall: 'Enable Audiveris model',
   omrLocalLicense:
-    'Audiveris is open-source OMR software licensed under AGPL-3.0-or-later. Installing it locally accepts this license.',
+    'Audiveris is open-source optical music recognition (OMR) software licensed under AGPL-3.0-or-later.',
   omrLocalDownloadDescription:
     'Enabling downloads and installs Audiveris{version} (approximately 85 MB).',
   omrLocalInstalledDescription: 'Audiveris{version} is downloaded locally.',
