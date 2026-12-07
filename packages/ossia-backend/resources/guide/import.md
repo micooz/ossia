@@ -190,9 +190,11 @@ Local Copisteria supports PDF, PNG and JPEG. It can omit
 beams and other notation, and conversion may report rhythmic conflicts. Inspect
 the original and the resulting score, including markings and playback; do not
 infer accuracy from a successful job or render. TIFF requires another service.
-Copisteria cannot yet reconstruct multi-measure rests and may refuse scores
-with them. It may also refuse repeat endings whose extent is unclear. Use
-another recognition service in those cases.
+Copisteria cannot yet reconstruct multi-measure rests. It refuses some, but
+others can be missed and silently shorten the score. Repeat endings across
+systems or pages are not reliably supported and may be refused or missed.
+Check measure counts and playback against the original, and use another
+recognition service when these structures are present.
 
 For online transcription, the user can select **Ossia OMR** or **Custom** and
 enter its access key there. A custom service also needs an HTTPS base URL (HTTP
