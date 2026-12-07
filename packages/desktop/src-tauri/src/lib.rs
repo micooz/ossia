@@ -2,6 +2,7 @@
 mod download_source;
 mod model_install;
 mod preferences;
+mod single_instance;
 mod tray;
 mod update;
 mod window;
@@ -1287,6 +1288,27 @@ fn show_startup_error(error: &str, preferences_path: Option<&std::path::Path>) {
 
 pub fn run(config: Result<server::Config>, show_main_window: bool) {
     ossia_backend::diagnostics::event("info", "desktop.start", serde_json::json!({}));
+    let _instance = match &config {
+        Ok(config) => match single_instance::acquire(&config.home) {
+            Ok(Some(owner)) => Some(owner),
+            Ok(None) => {
+                if show_main_window {
+                    if let Err(error) = tauri::async_runtime::block_on(single_instance::activate(
+                        &config.home,
+                        Duration::from_secs(30),
+                    )) {
+                        show_startup_error(&error.to_string(), None);
+                    }
+                }
+                return;
+            }
+            Err(error) => {
+                show_startup_error(&error.to_string(), None);
+                return;
+            }
+        },
+        Err(_) => None,
+    };
     let config = config.and_then(|config| {
         ossia_integrations::launcher::publish(
             &config.home,
@@ -1414,6 +1436,10 @@ pub fn run(config: Result<server::Config>, show_main_window: bool) {
                 preferences::show_on_startup(preferences.startup_action, show_main_window),
                 language,
             )?;
+            if let Ok(config) = &config {
+                let listener = single_instance::listen(&config.home)?;
+                single_instance::serve(listener, app.handle().clone());
+            }
             tray::install(app.handle(), language, preferences.tray_click_action)?;
             if let Ok(config) = config.clone() {
                 watch_language(app.handle().clone(), config, language);

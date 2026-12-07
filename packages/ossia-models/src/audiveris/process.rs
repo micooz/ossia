@@ -318,7 +318,11 @@ fn diagnostics(log: &str, job_dir: &Path) -> Vec<Diagnostic> {
     let mut messages = BTreeSet::new();
     for line in log.lines() {
         let lower = line.to_ascii_lowercase();
-        if !(lower.contains("warn") || lower.contains("error")) {
+        if !(lower.contains("warn")
+            || lower.contains("error")
+            || lower.contains("exception")
+            || lower.contains("failed"))
+        {
             continue;
         }
         let message = redact(line, &job, &home);
@@ -332,7 +336,10 @@ fn diagnostics(log: &str, job_dir: &Path) -> Vec<Diagnostic> {
     messages
         .into_iter()
         .map(|message| Diagnostic {
-            severity: if message.to_ascii_lowercase().contains("error") {
+            severity: if ["error", "exception", "failed"]
+                .iter()
+                .any(|word| message.to_ascii_lowercase().contains(word))
+            {
                 Severity::Error
             } else {
                 Severity::Warning

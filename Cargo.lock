@@ -3776,6 +3776,8 @@ name = "ossia-desktop"
 version = "0.1.0"
 dependencies = [
  "dunce",
+ "fs2",
+ "interprocess",
  "ossia-backend",
  "ossia-engine",
  "ossia-integrations",

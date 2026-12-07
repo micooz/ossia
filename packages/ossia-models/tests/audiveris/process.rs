@@ -68,6 +68,15 @@ mod process_tests {
     }
 
     #[test]
+    fn failed_process_returns_unlabelled_stderr() {
+        let (_root, job, config) = fixture("echo 'Failed to launch JVM' >&2; exit 5");
+        let error = run(&job, &job.join("input.pdf"), &config, &|| Ok(())).unwrap_err();
+        let detail = error.detail.unwrap();
+        assert_eq!(detail["exitCode"], 5);
+        assert_eq!(detail["diagnostics"][0]["message"], "Failed to launch JVM");
+    }
+
+    #[test]
     fn transcription_retains_warnings_when_output_is_invalid() {
         let (_root, job, config) = fixture("echo 'WARN unreadable passage' >&2");
         let validating = std::cell::Cell::new(false);
@@ -87,4 +96,15 @@ mod process_tests {
             .unwrap()
             .contains("unreadable passage"));
     }
+}
+
+#[test]
+fn diagnostics_include_unlabelled_startup_failures() {
+    let log = "Exception in thread main at /private/user/score.pdf\nFailed to launch JVM";
+    let diagnostics = diagnostics(log, Path::new("/tmp/jobs/one"));
+    assert_eq!(diagnostics.len(), 2);
+    assert!(diagnostics.iter().all(|d| d.severity == Severity::Error));
+    assert!(diagnostics
+        .iter()
+        .all(|d| !d.message.contains("/private/user")));
 }
