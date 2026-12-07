@@ -777,7 +777,12 @@ async fn utils_enhance_image_requires_enabled_model_and_rejects_corrupt_weights(
     preferences.realesrgan_models = vec![RealEsrganVariant::Fp32];
     preferences::save(home, &preferences).unwrap();
     let services = ipc::dispatch(&f.runtime, "model_services", json!({})).unwrap();
-    let model_service = services.as_array().unwrap().iter().find(|service| service["id"] == "realesrgan-x2-fp32").unwrap();
+    let model_service = services
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|service| service["id"] == "realesrgan-x2-fp32")
+        .unwrap();
     assert_eq!(model_service["capabilities"][0]["id"], "image_enhancement");
     assert_eq!(model_service["ready"], false);
     let model = realesrgan::model_path(home, RealEsrganVariant::Fp32);
