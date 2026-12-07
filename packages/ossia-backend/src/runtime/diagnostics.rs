@@ -473,10 +473,14 @@ mod tests {
         let home = tempfile::tempdir().unwrap();
         let directory = ensure_directory(home.path()).unwrap();
         let executable = std::env::current_exe().unwrap();
+        let test_name = format!(
+            "{}::concurrent_process_writer",
+            module_path!().split_once("::").unwrap().1
+        );
         let mut children: Vec<_> = (0..4)
             .map(|_| {
                 std::process::Command::new(&executable)
-                    .args(["--exact", "diagnostics::tests::concurrent_process_writer"])
+                    .args(["--exact", &test_name])
                     .env(VARIABLE, &directory)
                     .spawn()
                     .unwrap()

@@ -29,7 +29,7 @@ struct SkillIndex {
 }
 
 fn skill_groups() -> Result<Vec<BuiltinSkillGroup>> {
-    let index: SkillIndex = toml::from_str(include_str!("../resources/skills/index.toml"))
+    let index: SkillIndex = toml::from_str(include_str!("../../../resources/skills/index.toml"))
         .map_err(|error| storage(format!("Invalid built-in skill index: {error}")))?;
     let mut categories = std::collections::HashSet::new();
     let mut skills = std::collections::HashSet::new();
@@ -549,5 +549,5 @@ mod agent;
 pub use agent::{agent_change, agent_list, agent_read};
 
 #[cfg(test)]
-#[path = "../tests/skills.rs"]
+#[path = "../../../tests/agent/skills/mod.rs"]
 mod tests;

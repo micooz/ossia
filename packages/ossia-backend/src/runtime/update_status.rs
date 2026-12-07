@@ -71,5 +71,5 @@ pub fn clear(home: &Path) -> Result<()> {
 }
 
 #[cfg(test)]
-#[path = "../tests/update_status.rs"]
+#[path = "../../tests/runtime/update_status.rs"]
 mod tests;

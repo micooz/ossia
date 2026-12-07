@@ -269,5 +269,5 @@ pub fn save(home: &Path, preferences: &UiPreferences) -> Result<()> {
 }
 
 #[cfg(test)]
-#[path = "../tests/preferences.rs"]
+#[path = "../../tests/runtime/preferences.rs"]
 mod tests;

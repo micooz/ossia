@@ -348,5 +348,5 @@ fn job_args(query: &str, job_id: JobId, action: JobAction) -> Result<JobArgs> {
 }
 
 #[cfg(test)]
-#[path = "../tests/http.rs"]
+#[path = "../../../tests/transport/http/mod.rs"]
 mod tests;

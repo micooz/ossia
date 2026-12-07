@@ -244,5 +244,5 @@ pub fn migrate_backend(home: &Path) -> Result<()> {
 }
 
 #[cfg(test)]
-#[path = "../tests/model_paths.rs"]
+#[path = "../../tests/models/model_paths.rs"]
 mod tests;

@@ -15,35 +15,35 @@ pub struct GuideArgs {
 const DOCUMENTS: &[(&str, &str)] = &[
     (
         "guide/mcp-cli.md",
-        include_str!("../resources/guide/mcp-cli.md"),
+        include_str!("../../resources/guide/mcp-cli.md"),
     ),
     (
         "guide/skills.md",
-        include_str!("../resources/guide/skills.md"),
+        include_str!("../../resources/guide/skills.md"),
     ),
     (
         "guide/editing.md",
-        include_str!("../resources/guide/editing.md"),
+        include_str!("../../resources/guide/editing.md"),
     ),
     (
         "guide/import.md",
-        include_str!("../resources/guide/import.md"),
+        include_str!("../../resources/guide/import.md"),
     ),
     (
         "guide/evidence.md",
-        include_str!("../resources/guide/evidence.md"),
+        include_str!("../../resources/guide/evidence.md"),
     ),
     (
         "guide/library.md",
-        include_str!("../resources/guide/library.md"),
+        include_str!("../../resources/guide/library.md"),
     ),
     (
         "guide/output.md",
-        include_str!("../resources/guide/output.md"),
+        include_str!("../../resources/guide/output.md"),
     ),
     (
         "guide/operations.md",
-        include_str!("../resources/guide/operations.md"),
+        include_str!("../../resources/guide/operations.md"),
     ),
 ];
 

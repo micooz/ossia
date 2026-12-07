@@ -78,5 +78,5 @@ fn seconds(tick: u64, ppqn: u64, tempos: &[MidiTempo]) -> f64 {
 }
 
 #[cfg(test)]
-#[path = "../tests/midi_notes.rs"]
+#[path = "../../tests/importing/midi_notes.rs"]
 mod tests;

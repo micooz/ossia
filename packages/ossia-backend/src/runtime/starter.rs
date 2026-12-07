@@ -211,5 +211,5 @@ fn confined_path(value: &str) -> bool {
 }
 
 #[cfg(test)]
-#[path = "../tests/starter.rs"]
+#[path = "../../tests/runtime/starter.rs"]
 mod tests;

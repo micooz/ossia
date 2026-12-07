@@ -1,37 +1,27 @@
+mod models;
+pub use models::{
+    audio_models, audiveris, beat_this, mobimml_piano, model_paths, muscriptor, ocr_data,
+    realesrgan,
+};
 mod agent;
-mod agent_response;
-pub mod audio_models;
-pub mod audiveris;
-pub mod beat_this;
-mod browser;
-pub mod cli;
+pub(crate) use agent::{agent_response, guide};
+pub use agent::{mcp, skills};
+mod transport;
+pub use transport::{cli, http, ipc};
+mod runtime;
+pub use runtime::{diagnostics, preferences, server, update_status};
+pub(crate) use runtime::{runtime_spawn, starter};
+mod importing;
+pub(crate) use importing::{input, midi_notes};
 mod core;
-pub mod diagnostics;
-mod guide;
-pub mod http;
-mod input;
-pub mod ipc;
-pub mod mcp;
-mod midi_notes;
-pub mod mobimml_piano;
-pub mod model_paths;
-pub mod muscriptor;
-pub mod realesrgan;
-pub mod ocr_data;
-pub mod preferences;
-mod runtime_spawn;
-pub mod server;
-pub mod skills;
-mod starter;
-pub mod update_status;
 mod utils;
-pub use utils::run_pdf_worker;
 pub use core::*;
-pub use ossia_types::*;
 use input::read_input_file;
+pub use ossia_types::*;
 use serde::Serialize;
 use serde_json::Value;
 use std::io::Write;
+pub use utils::run_pdf_worker;
 
 pub(crate) static STARTUP_LOG: std::sync::OnceLock<std::path::PathBuf> = std::sync::OnceLock::new();
 pub(crate) static PARENT_PID: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);

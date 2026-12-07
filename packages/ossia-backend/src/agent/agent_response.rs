@@ -120,5 +120,5 @@ pub(crate) fn compact(method: &str, args: &Value, mut result: Value) -> Result<V
 }
 
 #[cfg(test)]
-#[path = "../tests/agent_response.rs"]
+#[path = "../../tests/agent/agent_response.rs"]
 mod tests;
