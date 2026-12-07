@@ -99,6 +99,12 @@ pub fn run(
     // Windows shell folder lookup requires the real user profile.
     #[cfg(not(windows))]
     command.env("USERPROFILE", &home);
+    #[cfg(target_os = "macos")]
+    {
+        let mut options = std::env::var_os("JAVA_TOOL_OPTIONS").unwrap_or_default();
+        options.push(" -Djava.awt.headless=true");
+        command.env("JAVA_TOOL_OPTIONS", options);
+    }
     #[cfg(unix)]
     {
         use std::os::unix::process::CommandExt;

@@ -19,6 +19,15 @@ fn fixture(script: &str) -> (tempfile::TempDir, PathBuf, ProcessConfig) {
     (root, job, config)
 }
 
+#[cfg(target_os = "macos")]
+#[test]
+fn macos_transcription_runs_java_headless() {
+    let (_root, job, config) = fixture(
+        "case \"$JAVA_TOOL_OPTIONS\" in *-Djava.awt.headless=true*) exit 0;; *) exit 1;; esac",
+    );
+    run(&job, &job.join("input.pdf"), &config, &|| Ok(())).unwrap();
+}
+
 #[test]
 fn cancellation_terminates_descendants() {
     let (root, job, config) = fixture("(sleep 1; touch ../../escaped) & wait");
