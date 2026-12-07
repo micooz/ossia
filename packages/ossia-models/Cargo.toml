@@ -42,4 +42,4 @@ tempfile.workspace = true
 
 [[test]]
 name = "mobimml_piano_native"
-path = "tests/mobimml_piano_native.rs"
+path = "tests/mobimml_piano/native.rs"

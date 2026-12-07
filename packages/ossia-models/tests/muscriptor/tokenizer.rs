@@ -255,3 +255,36 @@ fn note_cleanup() {
         (1.0, 1.0 + MINIMUM_NOTE_DURATION_SEC)
     );
 }
+
+/// Resolve loosely-typed instrument tokens to conditioning class ids.
+/// Matching is case-insensitive; a non-exact token may be a substring that
+/// matches exactly one group name.
+fn instrument_class_ids(names: &[impl AsRef<str>]) -> std::result::Result<Vec<u32>, String> {
+    let mut ids = Vec::with_capacity(names.len());
+    for name in names {
+        let t = name.as_ref().trim().to_lowercase();
+        if let Some((_, gid)) = GROUP_NAMES.iter().find(|(n, _)| *n == t) {
+            ids.push(*gid);
+            continue;
+        }
+        let hits: Vec<&(&str, u32)> = GROUP_NAMES.iter().filter(|(n, _)| n.contains(&t)).collect();
+        match hits.as_slice() {
+            [(_, gid)] => ids.push(*gid),
+            [] => {
+                let valid: Vec<&str> = GROUP_NAMES.iter().map(|(n, _)| *n).collect();
+                return Err(format!(
+                    "unknown instrument name {t:?}; valid names: {}",
+                    valid.join(", ")
+                ));
+            }
+            _ => {
+                let matches: Vec<&str> = hits.iter().map(|(n, _)| *n).collect();
+                return Err(format!(
+                    "ambiguous instrument name {t:?}: matches {}",
+                    matches.join(", ")
+                ));
+            }
+        }
+    }
+    Ok(ids)
+}
