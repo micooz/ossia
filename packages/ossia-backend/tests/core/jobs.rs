@@ -3,7 +3,10 @@ use super::*;
 #[test]
 fn midi_notation_validates_input_format() {
     for engine in [MidiNotationEngine::Midi2ly, MidiNotationEngine::Ossia] {
-        let options = MidiNotation { engine };
+        let options = MidiNotation {
+            engine,
+            ..Default::default()
+        };
         assert!(validate_midi_notation(Some(&options), InputFormat::Midi).is_ok());
         assert!(validate_midi_notation(Some(&options), InputFormat::Wav).is_ok());
         assert!(validate_midi_notation(Some(&options), InputFormat::MusicXml).is_err());
@@ -18,6 +21,37 @@ fn midi_notation_validates_input_format() {
 }
 
 #[test]
+fn midi_grid_options_validate_and_serialize() {
+    let legacy: MidiNotation = serde_json::from_value(json!({"engine":"ossia"})).unwrap();
+    assert_eq!(
+        serde_json::to_value(legacy).unwrap(),
+        json!({"engine":"ossia"})
+    );
+    let options: MidiNotation = serde_json::from_value(json!({
+        "engine": "ossia", "beatSource": "midi", "timeSignature": {"numerator": 3, "denominator": 4},
+        "startOffsetMs": 500, "pickupSixteenths": 4
+    })).unwrap();
+    assert!(validate_midi_notation(Some(&options), InputFormat::Midi).is_ok());
+    assert_eq!(
+        serde_json::to_value(&options).unwrap()["beatSource"],
+        "midi"
+    );
+    for bad in [
+        json!({"engine":"midi2ly", "beatSource":"midi"}),
+        json!({"engine":"ossia", "timeSignature":{"numerator":0,"denominator":4}}),
+        json!({"engine":"ossia", "timeSignature":{"numerator":4,"denominator":3}}),
+        json!({"engine":"ossia", "timeSignature":{"numerator":3,"denominator":4},"pickupSixteenths":12}),
+    ] {
+        let value: MidiNotation = serde_json::from_value(bad).unwrap();
+        assert!(validate_midi_notation(Some(&value), InputFormat::Midi).is_err());
+    }
+    assert!(serde_json::from_value::<MidiNotation>(
+        json!({"engine":"ossia", "beatSource":"guess"})
+    )
+    .is_err());
+}
+
+#[test]
 fn musicxml_converter_requires_a_musicxml_intermediate() {
     let converter = Some(MusicXmlConverter::Music21);
     assert!(validate_musicxml_converter(converter, None, InputFormat::MusicXml).is_ok());
@@ -26,11 +60,13 @@ fn musicxml_converter_requires_a_musicxml_intermediate() {
     assert!(validate_musicxml_converter(converter, None, InputFormat::Midi).is_err());
     let notation = MidiNotation {
         engine: MidiNotationEngine::Ossia,
+        ..Default::default()
     };
     assert!(validate_musicxml_converter(converter, Some(&notation), InputFormat::Midi).is_ok());
     assert!(validate_musicxml_converter(converter, Some(&notation), InputFormat::Wav).is_ok());
     let notation = MidiNotation {
         engine: MidiNotationEngine::Midi2ly,
+        ..Default::default()
     };
     assert!(validate_musicxml_converter(converter, Some(&notation), InputFormat::Midi).is_err());
 }

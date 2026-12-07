@@ -1,10 +1,11 @@
+mod grid;
 mod source;
 
 pub(crate) use source::{set_instruments_and_pedal, set_playback_tempos};
 
 use crate::{
-    audio, diagnostics, failure, io_error, process, AppError, ContentHash, ErrorCode, PlaybackNote,
-    RunContext, SampleInstrument, ScorePlayback, Scratch,
+    audio, diagnostics, failure, io_error, process, AppError, ContentHash, ErrorCode,
+    MidiBeatSource, PlaybackNote, RunContext, SampleInstrument, ScorePlayback, Scratch,
 };
 use ossia_midi_notation::{
     decode_pulses, infer_meter_grid, quantize_notes, read_performance_midi, simplify_melody_gaps,
@@ -62,7 +63,22 @@ pub(crate) fn convert(
     context: &RunContext,
 ) -> Result<Notation, AppError> {
     let performance = read_performance_midi(midi)?;
-    if let Some(model_dir) = context.beat_this_model_dir.as_deref() {
+    let options = context.midi_notation.as_ref();
+    let beat_source = options
+        .and_then(|value| value.beat_source)
+        .unwrap_or_default();
+    let model_dir = if beat_source == MidiBeatSource::Midi {
+        None
+    } else {
+        context.beat_this_model_dir.as_deref()
+    };
+    if beat_source == MidiBeatSource::BeatThis && model_dir.is_none() {
+        return Err(AppError::new(
+            ErrorCode::RuntimeUnavailable,
+            "Beat This! must be enabled and downloaded for the selected beat source",
+        ));
+    }
+    if let Some(model_dir) = model_dir {
         if [
             ossia_types::BEAT_THIS_LOGMEL_FILE,
             ossia_types::BEAT_THIS_MODEL_FILE,
@@ -86,13 +102,18 @@ pub(crate) fn convert(
             .iter()
             .map(|note| note.start_seconds)
             .fold(f64::INFINITY, f64::min);
-    let skip_short = context.beat_this_model_dir.is_some() && recording.is_none() && span < 1.0;
-    let mut using_midi_grid = context.beat_this_model_dir.is_none() || skip_short;
+    let skip_short = model_dir.is_some()
+        && beat_source == MidiBeatSource::Auto
+        && recording.is_none()
+        && span < 1.0;
+    let mut using_midi_grid = model_dir.is_none() || skip_short;
     let mut short_grid_fallback = skip_short;
-    let (grid, signatures, pickup_ticks) = if let Some(model_dir) = context
-        .beat_this_model_dir
-        .as_deref()
-        .filter(|_| !skip_short)
+    let fixed_meter = options
+        .and_then(|value| value.time_signature)
+        .map(|s| (s.numerator, s.denominator));
+    let midi_grid = || ossia_midi_notation::midi_notation_grid_with_meter(midi, fixed_meter);
+    let (grid, signatures, pickup_ticks) = if let Some(model_dir) =
+        model_dir.filter(|_| !skip_short)
     {
         let model_paths = [
             model_dir.join(ossia_types::BEAT_THIS_LOGMEL_FILE),
@@ -189,8 +210,8 @@ pub(crate) fn convert(
         })();
         match detected {
             Ok(result) => result,
-            Err(_) if recording.is_none() && span <= 4.0 => {
-                let (grid, signatures) = ossia_midi_notation::midi_notation_grid(midi)?;
+            Err(_) if beat_source == MidiBeatSource::Auto && recording.is_none() && span <= 4.0 => {
+                let (grid, signatures) = midi_grid()?;
                 using_midi_grid = true;
                 short_grid_fallback = true;
                 (grid, signatures, 0)
@@ -198,9 +219,16 @@ pub(crate) fn convert(
             Err(error) => return Err(error),
         }
     } else {
-        let (grid, signatures) = ossia_midi_notation::midi_notation_grid(midi)?;
+        let (grid, signatures) = midi_grid()?;
         (grid, signatures, 0)
     };
+    let first_attack = performance
+        .notes
+        .iter()
+        .map(|note| note.start_seconds)
+        .fold(f64::INFINITY, f64::min);
+    let (grid, signatures, pickup_ticks) =
+        grid::apply_options(grid, signatures, pickup_ticks, options, first_attack)?;
     context.report_progress("ossia-notation", None);
     let mut by_channel = BTreeMap::new();
     for (note, source) in performance.notes.iter().zip(&performance.note_sources) {
@@ -290,7 +318,7 @@ pub(crate) fn convert(
     if inferred_durations > 0 {
         losses.push(format!("Ossia inferred written durations for {inferred_durations} melody notes across short gaps; score playback does not retain their original note-off timing"));
     }
-    if !using_midi_grid {
+    if !using_midi_grid && options.is_none_or(|value| value.start_offset_ms.is_none()) {
         losses.push("The opening bar and pickup are inferred; leading silence or earlier complete rests cannot be recovered reliably from a single performance".into());
     }
     if !performance.instrument_explicit {
@@ -327,7 +355,26 @@ pub(crate) fn convert(
         );
     }
     if using_midi_grid {
-        losses.push("Beat detection unavailable; notation uses MIDI tempo and time signatures (default 120 BPM and 4/4 when missing), which may not match the performance".into());
+        if beat_source == MidiBeatSource::Midi && fixed_meter.is_some() {
+            losses.push("Notation uses the selected MIDI tempo (default 120 BPM when missing) and the supplied time signature; they may not match the performance".into());
+        } else if beat_source == MidiBeatSource::Midi {
+            losses.push("Notation uses the selected MIDI tempo and time signatures (default 120 BPM and 4/4 when missing), which may not match the performance".into());
+        } else if fixed_meter.is_some() {
+            losses.push("Beat detection unavailable; notation uses MIDI tempo (default 120 BPM when missing) and the supplied time signature, which may not match the performance".into());
+        } else {
+            losses.push("Beat detection unavailable; notation uses MIDI tempo and time signatures (default 120 BPM and 4/4 when missing), which may not match the performance".into());
+        }
+    }
+    if fixed_meter.is_some() {
+        losses.push("A fixed time signature was supplied; input or inferred time signature changes are not retained".into());
+    }
+    if options
+        .is_some_and(|value| value.start_offset_ms.is_some() && value.pickup_sixteenths.is_none())
+    {
+        losses.push(
+            "The supplied score start uses a complete first measure unless a pickup is specified"
+                .into(),
+        );
     }
     if short_grid_fallback {
         losses.push("Beat detection could not infer a grid from this short input; MIDI tempo and time signatures were used instead".into());

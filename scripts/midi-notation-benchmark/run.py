@@ -134,9 +134,16 @@ def main():
     parser.add_argument("--only-external", action="store_true", help="Skip generated fixtures")
     parser.add_argument("--mode", action="append", choices=("midi2ly", "ossia-grid", "ossia-beat"),
                         help="Run only the selected mode; may be repeated")
+    parser.add_argument("--ossia-options", default="{}", help="JSON object of MIDI notation options applied to Ossia modes")
     parser.add_argument("--case", action="append", nargs=3, default=[], metavar=("NAME", "MIDI", "REFERENCE"),
                         help="Additional input and reference MIDI; use '-' if reference is unavailable")
     args = parser.parse_args()
+    try:
+        options = json.loads(args.ossia_options)
+        if not isinstance(options, dict) or "engine" in options:
+            raise ValueError("expected an object without engine")
+    except (ValueError, json.JSONDecodeError) as error:
+        parser.error(f"invalid --ossia-options: {error}")
     if not re.fullmatch(r"[0-9a-f]{40}", args.beat_revision):
         parser.error("beat revision must be a 40-character lowercase hexadecimal identifier")
     desktop, engine = args.desktop.resolve(strict=True), args.engine_root.resolve(strict=True)
@@ -156,6 +163,10 @@ def main():
         parser.error("modes must not be repeated")
     if "ossia-beat" in modes and not args.beat_model_dir:
         parser.error("ossia-beat requires --beat-model-dir")
+    if options.get("beatSource") == "beat-this" and "ossia-grid" in modes:
+        parser.error("beatSource beat-this requires ossia-beat mode")
+    if options.get("beatSource") == "midi" and "ossia-beat" in modes:
+        parser.error("beatSource midi requires ossia-grid mode")
     rows = []
     with tempfile.TemporaryDirectory(prefix="ossia-midi-benchmark-") as tmp:
         tmp = Path(tmp)
@@ -188,7 +199,9 @@ def main():
                     rows.append(row)
                     started = time.monotonic()
                     try:
-                        job = call("convert", {"path": str(midi), "midiNotation": {"engine": "midi2ly" if mode == "midi2ly" else "ossia"}, "includeSource": True, "waitMs": 30000})
+                        notation = {"engine": "midi2ly"} if mode == "midi2ly" else {"engine": "ossia", **options}
+                        row["midi_notation"] = notation
+                        job = call("convert", {"path": str(midi), "midiNotation": notation, "includeSource": True, "waitMs": 30000})
                         while job.get("state") in ("queued", "running"):
                             job = call("job", {"jobId": job["jobId"], "action": "get", "waitMs": 30000, "detail": "full"})
                         (dest / "report.json").write_text(json.dumps(job, indent=2, ensure_ascii=False) + "\n")

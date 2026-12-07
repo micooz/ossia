@@ -60,6 +60,18 @@ impl NotationGrid {
             + (seconds - self.seconds[left]) * (self.quarters[left + 1] - self.quarters[left])
                 / (self.seconds[left + 1] - self.seconds[left]))
     }
+
+    /// Shift score position zero to the supplied performance time without changing tempo.
+    pub fn anchored_at(&self, seconds: f64) -> Result<Self, AppError> {
+        if seconds < 0.0 {
+            return Err(AppError::invalid("score start time must be non-negative"));
+        }
+        let offset = self.position(seconds)?;
+        Self::new(
+            self.seconds.clone(),
+            self.quarters.iter().map(|q| q - offset).collect(),
+        )
+    }
 }
 
 /// One note with performance time in seconds.

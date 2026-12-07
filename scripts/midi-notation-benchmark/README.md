@@ -36,6 +36,10 @@ different port for concurrent runs. Repeat `--mode` to select a subset of
 `midi2ly`, `ossia-grid` and `ossia-beat`. The reference must be score-aligned format
 0/1 MIDI with ticks-per-quarter timing. The tool reports failure and exits
 nonzero for harness failures; a converter's reported rejection is data.
+Use `--ossia-options '{"beatSource":"midi","timeSignature":{"numerator":3,"denominator":4},"startOffsetMs":500,"pickupSixteenths":4}'`
+to repeat a run with known notation options. Options apply only to Ossia modes
+and are recorded in each result row. Select `ossia-beat` and a model directory
+for `beatSource: "beat-this"`; that explicit choice does not allow fallback.
 
 ```sh
 /tmp/ossia-midi-bench-venv/bin/python scripts/midi-notation-benchmark/run.py \

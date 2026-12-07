@@ -363,6 +363,9 @@ impl Engine {
         performance_audio: Option<&[u8]>,
     ) -> Result<ImportReport, AppError> {
         context.check()?;
+        if let Some(notation) = &context.midi_notation {
+            notation.validate()?;
+        }
         let input_hash = ContentHash::of(input);
         let mut losses = Vec::new();
         let mut blocking = Vec::new();

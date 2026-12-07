@@ -4,6 +4,17 @@ use ossia_types::AppError;
 
 /// Build a score grid from the conductor track, using MIDI defaults when absent.
 pub fn midi_notation_grid(input: &[u8]) -> Result<(NotationGrid, Vec<TimeSignature>), AppError> {
+    midi_notation_grid_with_meter(input, None)
+}
+
+/// Build a MIDI timing grid, optionally replacing all input time signatures.
+pub fn midi_notation_grid_with_meter(
+    input: &[u8],
+    fixed_meter: Option<(u8, u8)>,
+) -> Result<(NotationGrid, Vec<TimeSignature>), AppError> {
+    if fixed_meter.is_some_and(|(n, d)| n == 0 || !matches!(d, 1 | 2 | 4 | 8 | 16)) {
+        return Err(AppError::invalid("invalid fixed time signature"));
+    }
     let midi = Smf::parse(input).map_err(|error| AppError::invalid(error.to_string()))?;
     let ppqn = match midi.header.timing {
         Timing::Metrical(value)
@@ -38,6 +49,9 @@ pub fn midi_notation_grid(input: &[u8]) -> Result<(NotationGrid, Vec<TimeSignatu
                     tempos.push((tick, tempo.as_int()));
                 }
                 TrackEventKind::Meta(MetaMessage::TimeSignature(numerator, exponent, _, _)) => {
+                    if fixed_meter.is_some() {
+                        continue;
+                    }
                     if track_index != 0 || numerator == 0 || exponent > 4 {
                         return Err(AppError::invalid("MIDI time signatures must be in the first track with a denominator from 1 to 16"));
                     }
@@ -67,7 +81,13 @@ pub fn midi_notation_grid(input: &[u8]) -> Result<(NotationGrid, Vec<TimeSignatu
             }
         }
     }
-    if signatures.first().is_none_or(|s| s.tick != 0) {
+    if let Some((numerator, denominator)) = fixed_meter {
+        signatures.push(TimeSignature {
+            tick: 0,
+            numerator,
+            denominator,
+        });
+    } else if signatures.first().is_none_or(|s| s.tick != 0) {
         signatures.insert(
             0,
             TimeSignature {

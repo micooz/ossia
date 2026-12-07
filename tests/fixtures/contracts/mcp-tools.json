@@ -521,12 +521,62 @@
           ],
           "type": "string"
         },
+        "MidiBeatSource": {
+          "description": "Source of the beat grid used by Ossia MIDI notation.",
+          "enum": [
+            "auto",
+            "midi",
+            "beat-this"
+          ],
+          "type": "string"
+        },
         "MidiNotation": {
           "additionalProperties": false,
           "description": "Options for converting MIDI to notation.",
           "properties": {
+            "beatSource": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/MidiBeatSource"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Timing grid source; defaults to automatic model selection."
+            },
             "engine": {
               "$ref": "#/$defs/MidiNotationEngine"
+            },
+            "pickupSixteenths": {
+              "description": "Length of the opening pickup in sixteenth notes; zero means a complete first bar.",
+              "format": "uint16",
+              "maximum": 65535,
+              "minimum": 0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "startOffsetMs": {
+              "description": "Time in the original MIDI/audio, in milliseconds, corresponding to the score start.",
+              "format": "uint64",
+              "minimum": 0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "timeSignature": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/MidiTimeSignature"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Use this fixed time signature instead of the inferred or MIDI signatures."
             }
           },
           "required": [
@@ -535,12 +585,35 @@
           "type": "object"
         },
         "MidiNotationEngine": {
-          "description": "MIDI notation conversion engine. Ossia is an experimental piano workflow.",
+          "description": "MIDI notation conversion engine. Ossia is experimental.",
           "enum": [
             "midi2ly",
             "ossia"
           ],
           "type": "string"
+        },
+        "MidiTimeSignature": {
+          "additionalProperties": false,
+          "description": "Fixed written time signature.",
+          "properties": {
+            "denominator": {
+              "format": "uint8",
+              "maximum": 255,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "numerator": {
+              "format": "uint8",
+              "maximum": 255,
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "numerator",
+            "denominator"
+          ],
+          "type": "object"
         },
         "MusicXmlConverter": {
           "description": "MusicXML-to-LilyPond converter. The Rust converter is experimental.",
@@ -769,12 +842,62 @@
           ],
           "type": "string"
         },
+        "MidiBeatSource": {
+          "description": "Source of the beat grid used by Ossia MIDI notation.",
+          "enum": [
+            "auto",
+            "midi",
+            "beat-this"
+          ],
+          "type": "string"
+        },
         "MidiNotation": {
           "additionalProperties": false,
           "description": "Options for converting MIDI to notation.",
           "properties": {
+            "beatSource": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/MidiBeatSource"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Timing grid source; defaults to automatic model selection."
+            },
             "engine": {
               "$ref": "#/$defs/MidiNotationEngine"
+            },
+            "pickupSixteenths": {
+              "description": "Length of the opening pickup in sixteenth notes; zero means a complete first bar.",
+              "format": "uint16",
+              "maximum": 65535,
+              "minimum": 0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "startOffsetMs": {
+              "description": "Time in the original MIDI/audio, in milliseconds, corresponding to the score start.",
+              "format": "uint64",
+              "minimum": 0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "timeSignature": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/MidiTimeSignature"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Use this fixed time signature instead of the inferred or MIDI signatures."
             }
           },
           "required": [
@@ -783,12 +906,35 @@
           "type": "object"
         },
         "MidiNotationEngine": {
-          "description": "MIDI notation conversion engine. Ossia is an experimental piano workflow.",
+          "description": "MIDI notation conversion engine. Ossia is experimental.",
           "enum": [
             "midi2ly",
             "ossia"
           ],
           "type": "string"
+        },
+        "MidiTimeSignature": {
+          "additionalProperties": false,
+          "description": "Fixed written time signature.",
+          "properties": {
+            "denominator": {
+              "format": "uint8",
+              "maximum": 255,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "numerator": {
+              "format": "uint8",
+              "maximum": 255,
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "numerator",
+            "denominator"
+          ],
+          "type": "object"
         },
         "MusicExpectation": {
           "additionalProperties": false,

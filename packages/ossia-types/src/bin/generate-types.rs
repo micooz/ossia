@@ -197,6 +197,8 @@ fn main() {
         AudioOptions,
         MusicXmlConverter,
         MidiNotationEngine,
+        MidiBeatSource,
+        MidiTimeSignature,
         MidiNotation,
         ImportArgs,
         ConvertArgs,

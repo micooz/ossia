@@ -48,4 +48,14 @@ fn accepts_bar_aligned_meter_changes_and_rejects_mid_bar_changes() {
         (1440, 6, 8)
     );
     assert!(midi_notation_grid(&midi(&[(0, initial), (480, next)])).is_err());
+    let (_, fixed) =
+        midi_notation_grid_with_meter(&midi(&[(0, initial), (480, next)]), Some((4, 4))).unwrap();
+    assert_eq!(
+        fixed,
+        [TimeSignature {
+            tick: 0,
+            numerator: 4,
+            denominator: 4
+        }]
+    );
 }

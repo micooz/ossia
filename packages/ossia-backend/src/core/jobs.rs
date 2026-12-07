@@ -22,6 +22,9 @@ fn validate_midi_notation(options: Option<&MidiNotation>, format: InputFormat) -
     if options.is_some() && format != InputFormat::Midi && !format.is_audio() {
         return Err(invalid("midiNotation requires MIDI or audio input"));
     }
+    if let Some(options) = options {
+        options.validate()?;
+    }
     Ok(())
 }
 

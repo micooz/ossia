@@ -85,6 +85,36 @@ fn notation_without_model_uses_midi_grid_and_reports_uncertainty() {
         .iter()
         .any(|loss| loss.contains("may not match")));
 
+    context.midi_notation = Some(crate::MidiNotation {
+        engine: crate::MidiNotationEngine::Ossia,
+        beat_source: Some(crate::MidiBeatSource::Midi),
+        time_signature: Some(crate::MidiTimeSignature {
+            numerator: 3,
+            denominator: 4,
+        }),
+        start_offset_ms: Some(0),
+        pickup_sixteenths: Some(4),
+    });
+    context.beat_this_model_dir = Some(dir.path().join("missing-model"));
+    let explicit = convert(&midi, None, None, &scratch, &context).unwrap();
+    let xml = String::from_utf8(explicit.xml).unwrap();
+    assert!(xml.contains("<beats>3</beats>"));
+    assert!(xml.contains("implicit=\"yes\""));
+    assert!(explicit
+        .losses
+        .iter()
+        .any(|loss| loss.contains("fixed time signature")));
+    context.midi_notation.as_mut().unwrap().beat_source = Some(crate::MidiBeatSource::BeatThis);
+    context.beat_this_model_dir = None;
+    assert_eq!(
+        convert(&midi, None, None, &scratch, &context)
+            .err()
+            .unwrap()
+            .code,
+        ErrorCode::RuntimeUnavailable
+    );
+    context.midi_notation = None;
+
     let model_dir = dir.path().join("beat");
     std::fs::create_dir(&model_dir).unwrap();
     for name in [

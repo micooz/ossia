@@ -12,7 +12,7 @@ pub use meter::{infer_meter_grid, MeterGrid};
 pub use midi::{
     read_performance_midi, NotationInstrument, Performance, PerformancePedal, PerformanceSource,
 };
-pub use midi_grid::midi_notation_grid;
+pub use midi_grid::{midi_notation_grid, midi_notation_grid_with_meter};
 pub use musicxml::{
     write_musicxml_parts, write_musicxml_with_metadata, write_musicxml_with_pickup, NotationPart,
     TimeSignature,

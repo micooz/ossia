@@ -86,6 +86,7 @@ fn melody_instruments_convert_render_and_preserve_notes() {
     let mut context = RunContext::default();
     context.midi_notation = Some(MidiNotation {
         engine: MidiNotationEngine::Ossia,
+        ..Default::default()
     });
     context.notation_title = Some("Test & Title".into());
     let engine = Engine::verify(&root, &work.path().join("scratch"), &context).unwrap();

@@ -11,6 +11,7 @@ async fn midi_notation_reaches_convert_and_import_jobs() {
     f.engine.notation_contexts.lock().unwrap().clear();
     let options = MidiNotation {
         engine: MidiNotationEngine::Ossia,
+        ..Default::default()
     };
     let convert = ConvertArgs {
         musicxml_converter: None,

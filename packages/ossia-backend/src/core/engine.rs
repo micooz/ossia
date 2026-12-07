@@ -167,25 +167,36 @@ impl EngineBackend for RuntimeEngine {
         context: &RunContext,
     ) -> Result<ImportReport> {
         let mut automatic_context;
-        let context = if (format == InputFormat::Midi || format.is_audio())
-            && context
-                .midi_notation
-                .as_ref()
-                .is_some_and(|options| options.engine == MidiNotationEngine::Ossia)
-        {
-            automatic_context = context.clone();
-            if crate::preferences::load(&self.home)?.beat_this_enabled
-                && crate::beat_this::installed(&self.home)
+        let context =
+            if (format == InputFormat::Midi || format.is_audio())
+                && context
+                    .midi_notation
+                    .as_ref()
+                    .is_some_and(|options| options.engine == MidiNotationEngine::Ossia)
             {
-                automatic_context.beat_this_model_dir =
-                    Some(crate::beat_this::model_dir(&self.home));
+                automatic_context = context.clone();
+                let source = context
+                    .midi_notation
+                    .as_ref()
+                    .and_then(|n| n.beat_source)
+                    .unwrap_or_default();
+                let available = source != MidiBeatSource::Midi
+                    && crate::preferences::load(&self.home)?.beat_this_enabled
+                    && crate::beat_this::installed(&self.home);
+                if available {
+                    automatic_context.beat_this_model_dir =
+                        Some(crate::beat_this::model_dir(&self.home));
+                } else {
+                    automatic_context.beat_this_model_dir = None;
+                    if source == MidiBeatSource::BeatThis {
+                        return Err(AppError::new(ErrorCode::RuntimeUnavailable,
+                        "Beat This! must be enabled and downloaded for the selected beat source"));
+                    }
+                }
+                &automatic_context
             } else {
-                automatic_context.beat_this_model_dir = None;
-            }
-            &automatic_context
-        } else {
-            context
-        };
+                context
+            };
         if format.is_audio() {
             let output =
                 super::audio::transcribe(&self.home, input, format, confirmation, context)?;

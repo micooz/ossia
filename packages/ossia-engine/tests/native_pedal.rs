@@ -112,6 +112,7 @@ fn native_ossia_preserves_ensemble_unisons_programs_and_pedal() {
     let mut context = RunContext::default();
     context.midi_notation = Some(MidiNotation {
         engine: MidiNotationEngine::Ossia,
+        ..Default::default()
     });
     let report = engine
         .convert(&ensemble_with_pedal(), InputFormat::Midi, None, &context)

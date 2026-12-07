@@ -216,6 +216,71 @@ pub enum MusicXmlConverter {
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct MidiNotation {
     pub engine: MidiNotationEngine,
+    /// Timing grid source; defaults to automatic model selection.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub beat_source: Option<MidiBeatSource>,
+    /// Use this fixed time signature instead of the inferred or MIDI signatures.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub time_signature: Option<MidiTimeSignature>,
+    /// Time in the original MIDI/audio, in milliseconds, corresponding to the score start.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub start_offset_ms: Option<u64>,
+    /// Length of the opening pickup in sixteenth notes; zero means a complete first bar.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub pickup_sixteenths: Option<u16>,
+}
+
+/// Source of the beat grid used by Ossia MIDI notation.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema, TS)]
+#[serde(rename_all = "kebab-case")]
+pub enum MidiBeatSource {
+    #[default]
+    Auto,
+    Midi,
+    BeatThis,
+}
+
+/// Fixed written time signature.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema, TS)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct MidiTimeSignature {
+    pub numerator: u8,
+    pub denominator: u8,
+}
+
+impl MidiNotation {
+    /// Validate options that do not depend on the input's inferred meter.
+    pub fn validate(&self) -> Result<(), AppError> {
+        if self.engine == MidiNotationEngine::Midi2ly
+            && (self.beat_source.is_some()
+                || self.time_signature.is_some()
+                || self.start_offset_ms.is_some()
+                || self.pickup_sixteenths.is_some())
+        {
+            return Err(AppError::invalid(
+                "beat and meter options require the ossia MIDI notation engine",
+            ));
+        }
+        if let Some(meter) = self.time_signature {
+            if meter.numerator == 0 || !matches!(meter.denominator, 1 | 2 | 4 | 8 | 16) {
+                return Err(AppError::invalid(
+                    "timeSignature requires a positive numerator and denominator 1, 2, 4, 8 or 16",
+                ));
+            }
+            if self.pickup_sixteenths.is_some_and(|pickup| {
+                u32::from(pickup) * u32::from(meter.denominator) >= u32::from(meter.numerator) * 16
+            }) {
+                return Err(AppError::invalid(
+                    "pickup must be shorter than a full measure",
+                ));
+            }
+        }
+        Ok(())
+    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema, TS)]

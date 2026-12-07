@@ -71,8 +71,20 @@ This!, when enabled and downloaded, detects beats from the original WAV or
 synthesized piano for MIDI input. Otherwise, notation uses MIDI tempo and meter
 (default 120 BPM and 4/4); tempo and meter events must be in the first track,
 and meter changes must fall on bar lines. Very short MIDI inputs that cannot
-yield a beat grid also use the MIDI grid and report the fallback. This mode does
-not infer pickups.
+yield a beat grid also use the MIDI grid and report the fallback. The MIDI grid
+does not infer pickups.
+
+For Ossia notation, optional `midiNotation` fields allow a known timing grid to
+be supplied: `beatSource` is `auto`, `midi`, or `beat-this`; the latter requires
+the enabled and downloaded model and does not silently fall back. `timeSignature`
+is an object such as `{"numerator":3,"denominator":4}` and replaces all input or
+inferred meter changes; it does not alter the beat level detected by Beat This!.
+`startOffsetMs` gives the time in the original MIDI or WAV corresponding to the
+start of the score and cannot be later than the first note. It starts a complete
+bar unless `pickupSixteenths` specifies the opening pickup length in sixteenth
+notes. A retained meter change must remain representable and bar-aligned after
+shifting the start. These fields require `engine: "ossia"`; pass the same options
+when confirming an import.
 These estimates may differ from the performance. Review the score and loss
 report, especially for tempo, meter, velocity and sustain pedal. Flute, cello and
 guitar playback uses piano samples. Guitar notes use sounding pitch without an
