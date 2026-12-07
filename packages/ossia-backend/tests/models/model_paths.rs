@@ -49,7 +49,10 @@ fn merges_disjoint_entries_and_preserves_conflicts_for_retry() {
     write(home.path(), "audio/muscriptor/v2/model", b"other");
     let error = migrate_desktop(home.path()).unwrap_err().to_string();
     assert!(error.contains("destination already exists"));
-    assert!(error.contains("audio/muscriptor/v1/model"));
+    let model_path = ["audio", "muscriptor", "v1", "model"]
+        .iter()
+        .collect::<std::path::PathBuf>();
+    assert!(error.contains(&*model_path.to_string_lossy()));
     assert_eq!(
         fs::read(home.path().join("audio/muscriptor/v1/model")).unwrap(),
         b"old"

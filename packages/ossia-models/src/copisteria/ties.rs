@@ -135,7 +135,7 @@ pub(super) fn resolve_ties(score: &ScoreAssembly) -> HashMap<Location, TieMark> 
             if across && curve[2] < right - 3.0 * spacing {
                 continue;
             }
-            if !across && !(z[0] - 1.5 * spacing <= curve[2] && curve[2] <= z[2] + 0.5 * spacing) {
+            if !(across || z[0] - 1.5 * spacing <= curve[2] && curve[2] <= z[2] + 0.5 * spacing) {
                 continue;
             }
             let cy = (curve[1] + curve[3]) / 2.0;
