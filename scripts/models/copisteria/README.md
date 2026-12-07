@@ -20,3 +20,49 @@ python scripts/models/copisteria/export.py --cache /tmp/copisteria-build --out /
 The exported models use opset 17. Before updating the published model, run the
 export checks, ONNX validation, and end-to-end score comparisons on supported
 platforms; record any unverified behavior in the model card.
+
+`generate-reference.mjs` records detector, context-model and part-planning
+comparisons from the pinned MusicOCR runner. For the part-planning comparison,
+add `export { planParts, alignSystems, barState, voices };` to a disposable copy of its
+`src/pipeline/copisteria/write.js`; these exports do not change its algorithm.
+After installing the runner's Node dependencies, run:
+
+```sh
+node scripts/models/copisteria/generate-reference.mjs RUNNER MODEL_DIR PAGE.png OUTPUT_DIR
+```
+
+The output contains source-image pixels, intermediate predictions and the
+reference writer's MusicXML; it is not an independent accuracy score.
+
+For ink-layout comparisons, also add
+`export { inkStavesFrom, inkStaves, lineStarts, segment };` to the disposable
+runner's `src/pipeline/copisteria/front.js`, then run:
+
+```sh
+node scripts/models/copisteria/generate-ink-reference.mjs RUNNER MODEL_DIR PAGE.png OUTPUT_DIR
+```
+
+The current ink reference uses the first-page fixture in
+`packages/ossia-models/tests/copisteria/fixtures/ink-layout.ly`, rendered by
+LilyPond at 140 dpi. Its forced cut at x=255 is specific to that image.
+For arpeggio comparison, render `packages/ossia-models/tests/copisteria/fixtures/arpeggio.ly`
+at 170 dpi and pass the PNG to `generate-reference.mjs`; set
+`OSSIA_COPISTERIA_ARPEGGIO_REFERENCE` to the generated directory when running
+the ignored `arpeggios_match_reference_writer` test.
+
+For octave and pedal lines, render `packages/ossia-models/tests/copisteria/fixtures/spanners.ly`
+at 170 dpi, generate `written.musicxml` with the reference runner, and run the
+Ossia worker on that PNG. Compare directions and per-measure pitches with
+`python3 scripts/models/copisteria/compare-spanners.py REFERENCE.musicxml ACTUAL.musicxml`.
+This checks representation, not visual accuracy or pedal playback fidelity.
+
+For a two-staff score rendered to MIDI by LilyPond, compare a fixed-meter
+opening against a two-track reference MIDI with the runner's token alignment:
+
+```sh
+node scripts/models/copisteria/score-rendered-midi.mjs RUNNER REFERENCE.mid RENDERED.midi MEASURES QUARTERS_PER_MEASURE [REFERENCE_START_QUARTERS]
+```
+
+This compares sounding MIDI notes, including rendered grace notes, and is not
+directly comparable to the runner's MusicXML scorer, which skips grace notes.
+Track order must correspond to the two hands in both files.

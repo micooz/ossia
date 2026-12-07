@@ -1,0 +1,27 @@
+{
+  "datasetRevision": "afc815c75c42e83a79c03feb6da8a35e77d4c6b8",
+  "modelRevision": "935a273ac188f733af745639a741adaaa180b118",
+  "samples": [
+    {
+      "id": "bach-bwv858",
+      "path": "Bach/Prelude/bwv_858",
+      "measures": 26,
+      "quarters": 78,
+      "sha256": "add21b9e896976286179be237544cdce737f452bfacd9182b45e2c4f4427deb5"
+    },
+    {
+      "id": "mozart-k332-1",
+      "path": "Mozart/Piano_Sonatas/12-1",
+      "measures": 37,
+      "quarters": 111,
+      "sha256": "7407b620265969098b4b1288ae6ec64e2c8a77d2641273c8fc350562f429ed7c"
+    },
+    {
+      "id": "brahms-op118-2",
+      "path": "Brahms/Six_Pieces_op_118/2",
+      "measures": 25,
+      "quarters": 73,
+      "sha256": "d0255807351bc0b836067784c1cb6d4e923979bdf55105c1f8d533d724ccfe08"
+    }
+  ]
+}
