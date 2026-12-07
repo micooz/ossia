@@ -7,7 +7,7 @@ use std::{
 
 pub const REPOSITORY: &str = "ossia-music/copisteria-onnx";
 pub const REVISION: &str = "935a273ac188f733af745639a741adaaa180b118";
-pub const ADAPTER_VERSION: &str = "8";
+pub const ADAPTER_VERSION: &str = "9";
 /// Model files, exact byte sizes and SHA-256 checksums.
 pub const FILES: [(&str, u64, &str); 4] = [
     (

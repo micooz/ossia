@@ -69,19 +69,63 @@ fn ending_stops_at_the_end_of_its_second_measure() {
 }
 
 #[test]
-fn ending_in_multiple_parts_is_not_silently_dropped() {
+fn ending_is_applied_to_all_aligned_parts() {
     let mut score = score_with_annotations(super::super::MeasureAnnotations {
         endings: vec!["1".into()],
         ending_span: Some(1),
+        right_bar: Some("barLine_repeat_end".into()),
         ..Default::default()
     });
     score
         .parts
         .extend(score_with_annotations(Default::default()).parts);
+    let xml = write_musicxml_draft(&score).unwrap();
+    assert_eq!(
+        xml.matches("<ending number=\"1\" type=\"start\"/>").count(),
+        2
+    );
+    assert_eq!(
+        xml.matches("<ending number=\"1\" type=\"stop\"/>").count(),
+        2
+    );
+    assert_eq!(xml.matches("<repeat direction=\"backward\"/>").count(), 2);
+}
+
+#[test]
+fn refuses_conflicting_endings_between_parts() {
+    let mut score = score_with_annotations(super::super::MeasureAnnotations {
+        endings: vec!["1".into()],
+        ending_span: Some(1),
+        ..Default::default()
+    });
+    score.parts.extend(
+        score_with_annotations(super::super::MeasureAnnotations {
+            endings: vec!["2".into()],
+            ending_span: Some(1),
+            ..Default::default()
+        })
+        .parts,
+    );
     assert!(write_musicxml_draft(&score)
         .unwrap_err()
         .to_string()
-        .contains("multiple parts"));
+        .contains("conflicting repeat endings"));
+}
+
+#[test]
+fn refuses_repeat_endings_when_part_measure_counts_differ() {
+    let mut score = score_with_annotations(super::super::MeasureAnnotations {
+        endings: vec!["1".into()],
+        ending_span: Some(1),
+        ..Default::default()
+    });
+    let mut other = score_with_annotations(Default::default()).parts.remove(0);
+    other.measures.clear();
+    score.parts.push(other);
+    assert!(write_musicxml_draft(&score)
+        .unwrap_err()
+        .to_string()
+        .contains("misaligned parts"));
 }
 
 #[test]

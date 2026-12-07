@@ -246,16 +246,43 @@ pub fn write_musicxml_draft(score: &ScoreAssembly) -> Result<String> {
     if score.parts.is_empty() {
         bail!("cannot write an empty Copisteria score");
     }
-    if score.parts.len() > 1
-        && score
-            .parts
-            .iter()
-            .flat_map(|p| &p.measures)
-            .flat_map(|m| &m.staves)
-            .flatten()
-            .any(|s| !s.annotations.endings.is_empty())
-    {
-        bail!("Copisteria cannot yet synchronize repeat endings across multiple parts");
+    let count = score.parts[0].measures.len();
+    let has_endings = score
+        .parts
+        .iter()
+        .flat_map(|p| &p.measures)
+        .flat_map(|m| &m.staves)
+        .flatten()
+        .any(|s| !s.annotations.endings.is_empty());
+    if has_endings && score.parts.iter().any(|p| p.measures.len() != count) {
+        bail!("Copisteria cannot synchronize repeat endings across misaligned parts");
+    }
+    let mut endings: Vec<Option<(String, usize)>> = vec![None; count];
+    let mut repeat_starts = vec![false; count];
+    let mut repeat_ends = vec![false; count];
+    if has_endings {
+        for part in &score.parts {
+            for (index, measure) in part.measures.iter().enumerate() {
+                for staff in measure.staves.iter().flatten() {
+                    let a = &staff.annotations;
+                    repeat_starts[index] |= a.left_repeat;
+                    repeat_ends[index] |= a.right_bar.as_deref() == Some("barLine_repeat_end");
+                    if let Some(name) = a.endings.first() {
+                        if a.endings.len() != 1 {
+                            bail!("ambiguous repeat ending numbers");
+                        }
+                        let value = (
+                            name.clone(),
+                            a.ending_span.context("missing repeat ending extent")?,
+                        );
+                        if endings[index].as_ref().is_some_and(|other| *other != value) {
+                            bail!("conflicting repeat endings between parts or staves");
+                        }
+                        endings[index] = Some(value);
+                    }
+                }
+            }
+        }
     }
     let ties = resolve_ties(score);
     let slurs = super::slurs::resolve_slurs(score, &ties)?;
@@ -265,15 +292,6 @@ pub fn write_musicxml_draft(score: &ScoreAssembly) -> Result<String> {
     let mut divisions = 1i64;
     for part in &score.parts {
         for measure in &part.measures {
-            let mut staves = measure.staves.iter().flatten();
-            if let Some(first) = staves.next() {
-                if staves.any(|s| {
-                    !s.annotations.endings.is_empty()
-                        && s.annotations.endings != first.annotations.endings
-                }) {
-                    bail!("Copisteria cannot reconcile repeat endings between staves");
-                }
-            }
             for staff in measure.staves.iter().flatten() {
                 if staff.annotations.multirest {
                     bail!("Copisteria cannot determine the number of measures in a multi-measure rest; use another recognition service");
@@ -321,6 +339,17 @@ pub fn write_musicxml_draft(score: &ScoreAssembly) -> Result<String> {
         for (measure_index, measure) in part.measures.iter().enumerate() {
             write!(xml, "<measure number=\"{}\">", measure_index + 1).unwrap();
             let reference = measure.staves.iter().flatten().next();
+            if reference.is_none()
+                && has_endings
+                && (endings[measure_index].is_some()
+                    || ending_end
+                        .as_ref()
+                        .is_some_and(|(end, _)| *end == measure_index)
+                    || repeat_starts[measure_index]
+                    || repeat_ends[measure_index])
+            {
+                bail!("repeat boundary is missing a staff in an aligned part");
+            }
             if let Some(reference) = reference {
                 xml.push_str("<attributes>");
                 if measure_index == 0 {
@@ -369,16 +398,20 @@ pub fn write_musicxml_draft(score: &ScoreAssembly) -> Result<String> {
                 }
                 xml.push_str("</attributes>");
                 previous = Some(reference.state.clone());
-                if reference.annotations.left_repeat || !reference.annotations.endings.is_empty() {
+                let left_repeat = reference.annotations.left_repeat
+                    || (has_endings && repeat_starts[measure_index]);
+                let ending = if has_endings {
+                    endings[measure_index].as_ref()
+                } else {
+                    None
+                };
+                if left_repeat || ending.is_some() {
                     xml.push_str("<barline location=\"left\">");
-                    if reference.annotations.left_repeat {
+                    if left_repeat {
                         xml.push_str("<bar-style>heavy-light</bar-style>");
                     }
-                    if let Some(ending) = reference.annotations.endings.first() {
-                        let span = reference
-                            .annotations
-                            .ending_span
-                            .context("missing repeat ending extent")?;
+                    if let Some((ending, span)) = ending {
+                        let span = *span;
                         if span == 0
                             || measure_index + span > part.measures.len()
                             || ending_end.is_some()
@@ -395,7 +428,7 @@ pub fn write_musicxml_draft(score: &ScoreAssembly) -> Result<String> {
                         }
                         write!(xml, "<ending number=\"{ending}\" type=\"start\"/>").unwrap();
                     }
-                    if reference.annotations.left_repeat {
+                    if left_repeat {
                         xml.push_str("<repeat direction=\"forward\"/>");
                     }
                     xml.push_str("</barline>");
@@ -511,7 +544,9 @@ pub fn write_musicxml_draft(score: &ScoreAssembly) -> Result<String> {
                     .as_ref()
                     .filter(|(end, _)| *end == measure_index)
                     .map(|(_, n)| n.clone());
-                if annotations.right_bar.is_some() || ending.is_some() {
+                let repeat_end = annotations.right_bar.as_deref() == Some("barLine_repeat_end")
+                    || (has_endings && repeat_ends[measure_index]);
+                if annotations.right_bar.is_some() || ending.is_some() || repeat_end {
                     xml.push_str("<barline location=\"right\">");
                     if let Some(right) = &annotations.right_bar {
                         let style = match right.as_str() {
@@ -527,7 +562,7 @@ pub fn write_musicxml_draft(score: &ScoreAssembly) -> Result<String> {
                         write!(xml, "<ending number=\"{ending}\" type=\"stop\"/>").unwrap();
                         ending_end = None;
                     }
-                    if annotations.right_bar.as_deref() == Some("barLine_repeat_end") {
+                    if repeat_end {
                         xml.push_str("<repeat direction=\"backward\"/>");
                     }
                     xml.push_str("</barline>");
