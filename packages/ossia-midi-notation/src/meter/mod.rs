@@ -1,5 +1,6 @@
 //! Infer notation grids and time signatures from pulse and note evidence.
 
+pub(crate) mod beat_decode;
 mod cadence;
 mod features;
 mod grid;

@@ -479,5 +479,5 @@ fn write_note(
 }
 
 #[cfg(test)]
-#[path = "../tests/musicxml.rs"]
+#[path = "../../tests/musicxml/mod.rs"]
 mod tests;

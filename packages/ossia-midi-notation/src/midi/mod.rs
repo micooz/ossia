@@ -1,5 +1,8 @@
 //! Parse performance MIDI while retaining source channels and programs.
 
+mod grid;
+pub use grid::{midi_notation_grid, midi_notation_grid_with_meter};
+
 use crate::PerformanceNote;
 use midly::{Format, MetaMessage, MidiMessage, Smf, Timing, TrackEventKind};
 use ossia_types::AppError;
@@ -233,5 +236,5 @@ pub fn read_performance_midi(input: &[u8]) -> Result<Performance, AppError> {
 }
 
 #[cfg(test)]
-#[path = "../tests/midi.rs"]
+#[path = "../../tests/midi/mod.rs"]
 mod tests;

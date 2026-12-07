@@ -121,5 +121,5 @@ pub fn midi_notation_grid_with_meter(
 }
 
 #[cfg(test)]
-#[path = "../tests/midi_grid.rs"]
+#[path = "../../tests/midi/grid.rs"]
 mod tests;

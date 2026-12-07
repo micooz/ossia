@@ -22,7 +22,7 @@ pub fn meter_probabilities(views: &[Vec<[f32; 2]>]) -> Result<Vec<[f64; 2]>, App
                 .collect();
             for (target, value) in probabilities
                 .iter_mut()
-                .zip(crate::beat_decode::gaussian(&sigmoid, 0.8))
+                .zip(super::beat_decode::gaussian(&sigmoid, 0.8))
             {
                 target[channel] += value / views.len() as f64;
             }

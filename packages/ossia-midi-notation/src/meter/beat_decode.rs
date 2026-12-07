@@ -487,5 +487,5 @@ pub fn decode_pulses(
 }
 
 #[cfg(test)]
-#[path = "../tests/beat_decode.rs"]
+#[path = "../../tests/meter/beat_decode.rs"]
 mod tests;
