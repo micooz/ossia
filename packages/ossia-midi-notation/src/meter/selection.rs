@@ -127,6 +127,40 @@ pub fn choose_pulses(
     let (fraction, median) = compound_fraction(candidates[0].1)?;
     let likely_compound = fraction >= 0.22 && median > 0.025;
     if !likely_compound {
+        // The adaptive path can follow the three subdivisions of each compound
+        // beat. Evaluate an independently decoded slower track on its own scale.
+        let mut slower = None;
+        for (choice, track) in &candidates[1..] {
+            let ratio = track.beats.len() as f64 / primary.len() as f64;
+            if !(0.28..=0.45).contains(&ratio) {
+                continue;
+            }
+            let aligned = track
+                .beats
+                .iter()
+                .filter(|time| {
+                    let right = primary
+                        .partition_point(|beat| beat < *time)
+                        .clamp(1, primary.len() - 1);
+                    (primary[right - 1] - **time)
+                        .abs()
+                        .min((primary[right] - **time).abs())
+                        <= 0.095
+                })
+                .count() as f64
+                / track.beats.len() as f64;
+            let (fraction, median) = compound_fraction(track)?;
+            if aligned >= 0.8
+                && fraction >= 0.55
+                && median >= 0.15
+                && slower.is_none_or(|(_, best)| fraction > best)
+            {
+                slower = Some((*choice, fraction));
+            }
+        }
+        if let Some((choice, _)) = slower {
+            return Ok((choice, true));
+        }
         return Ok((PulseChoice::Adaptive, false));
     }
     let mut selected = PulseChoice::Adaptive;

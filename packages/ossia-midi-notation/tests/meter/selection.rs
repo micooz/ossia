@@ -56,3 +56,44 @@ fn keeps_the_adaptive_candidate_without_compound_evidence() {
     };
     assert!(choose_pulses(&invalid, &notes).is_err());
 }
+
+#[test]
+fn selects_slower_compound_candidate_when_fast_pulses_are_subdivisions() {
+    use super::{choose_pulses, PulseChoice};
+    use crate::{PerformanceNote, PulseCandidates, PulseTrack};
+    let fast: Vec<_> = (0..=72).map(|i| i as f64 * 0.2).collect();
+    let slow: Vec<_> = fast.iter().step_by(3).copied().collect();
+    let notes: Vec<_> = fast
+        .iter()
+        .map(|time| PerformanceNote {
+            pitch: 60,
+            velocity: 80,
+            start_seconds: *time,
+            end_seconds: time + 0.1,
+        })
+        .collect();
+    let fast_track = PulseTrack {
+        beats: fast,
+        downbeats: vec![],
+    };
+    let candidates = PulseCandidates {
+        adaptive: fast_track.clone(),
+        meter: PulseTrack {
+            beats: slow,
+            downbeats: vec![],
+        },
+        guarded: fast_track,
+    };
+    assert_eq!(
+        choose_pulses(&candidates, &notes).unwrap(),
+        (PulseChoice::Meter, true)
+    );
+    let mut misaligned = candidates;
+    for beat in &mut misaligned.meter.beats {
+        *beat += 0.1;
+    }
+    assert_eq!(
+        choose_pulses(&misaligned, &notes).unwrap(),
+        (PulseChoice::Adaptive, false)
+    );
+}
