@@ -1,5 +1,5 @@
-use ossia_backend::{audiveris, beat_this, mobimml_piano, muscriptor, ocr_data};
-use ossia_types::AudiverisLanguage;
+use ossia_backend::{audiveris, beat_this, mobimml_piano, muscriptor, ocr_data, realesrgan};
+use ossia_types::{AudiverisLanguage, RealEsrganVariant};
 use serde_json::{json, Value};
 
 fn main() {
@@ -10,6 +10,10 @@ fn main() {
         entries.push(json!({"group":"audiveris", "path":format!("audiveris/{version}/{name}"), "url":format!("https://github.com/Audiveris/audiveris/releases/download/{version}/{name}"), "size":size, "sha256":sha256}));
     }
     let release = ocr_data::target();
+    for model in [RealEsrganVariant::Fp32, RealEsrganVariant::Fp16] {
+        let (name, size, sha256) = realesrgan::file(model);
+        entries.push(json!({"group":"realesrgan", "path":format!("realesrgan/{}/{}/{name}", realesrgan::REPOSITORY, realesrgan::REVISION), "url":format!("https://huggingface.co/{}/resolve/{}/{name}", realesrgan::REPOSITORY, realesrgan::REVISION), "size":size, "sha256":sha256}));
+    }
     for (name, size, sha256) in beat_this::FILES {
         entries.push(json!({"group":"beat-this", "path":format!("beat-this/{}/{}/{}", beat_this::REPOSITORY, beat_this::REVISION, name), "url":format!("https://huggingface.co/{}/resolve/{}/{}", beat_this::REPOSITORY, beat_this::REVISION, name), "size":size, "sha256":sha256}));
     }

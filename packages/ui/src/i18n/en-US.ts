@@ -396,11 +396,14 @@ export const enUS = {
   modelServices: 'Model services',
   audioTranscription: 'Audio transcription',
   audioDescription:
-    'Audio transcription models convert audio to MIDI, which the agent can then arrange into a readable score. You can configure multiple models, and the agent will automatically use them.',
+    'Ossia provides the models below to improve the quality and efficiency of audio transcription. You can configure multiple models, and the agent will automatically use them.',
   audioExperimentalNotice:
     'This feature is experimental. If you encounter any problems, please report them to the developer.',
   audioReportIssue: 'Report an issue on GitHub',
   beatThisEnabled: 'Enable Beat This! beat detection model',
+  realesrganEnabled: 'Enable Real-ESRGAN image enhancement',
+  realesrganDescription: 'Improve transcription success and quality for low-resolution images.',
+  realesrganProjectWebsite: 'View Real-ESRGAN on GitHub',
   modelRecommended: 'Recommended',
   beatThisDescription:
     'A beat detection model that improves the quality of readable scores converted from MIDI. Model weights are licensed under MIT.',
@@ -435,9 +438,9 @@ export const enUS = {
   audioWaiting: 'Waiting to download',
   scoreTranscription: 'Score transcription',
   scoreTranscriptionDescription:
-    'Use optical music recognition (OMR) to transcribe images and PDFs faster. You can configure multiple OMR services, and the agent will automatically use them.',
+    'Ossia provides the services and models below to improve the quality and efficiency of image and PDF transcription. You can configure multiple options, and the agent will automatically use them.',
   scoreTranscriptionOptional:
-    'OMR is optional. Without a configured service, the agent uses its own capabilities to recognize scores, which may take longer.',
+    'These services and models are optional. Without them, the agent relies on its own capabilities to recognize scores, which may take more time and cost more.',
   openScoresInBrowser: 'Open My Scores in browser',
   myScores: 'My scores',
   myScoresDescription: 'Browse, search and manage scores stored on this computer.',

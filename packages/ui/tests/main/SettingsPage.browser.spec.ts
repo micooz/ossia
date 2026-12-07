@@ -2,6 +2,34 @@ import { expect, test, type Locator } from '@playwright/test';
 
 import { mockManagement } from './management.ts';
 
+test('Real-ESRGAN variants are enabled and cancelled independently', async ({ page }) => {
+  await mockManagement(page);
+  await page.goto('/main.html');
+  await page.getByRole('button', { name: '乐谱识别', exact: true }).click();
+  await expect(page.locator('.settings-group-title')).toHaveText([
+    'Audiveris',
+    'Real-ESRGAN',
+    'Ossia OMR',
+  ]);
+  await expect(page.getByText('用于提升低分辨率图片转谱成功率和质量。')).toBeVisible();
+  await page.getByRole('link', { name: '在 GitHub 上查看 Real-ESRGAN' }).click();
+  await expect
+    .poll(() => page.evaluate(() => (window as Window & { openedLinks?: string[] }).openedLinks))
+    .toContain('https://github.com/xinntao/Real-ESRGAN');
+  await page.getByRole('switch', { name: '启用 Real-ESRGAN 图片高清化模型' }).click();
+  const fp32 = page.getByRole('switch', { name: 'x2 FP32' });
+  const fp16 = page.getByRole('switch', { name: 'x2 FP16' });
+  await fp32.click();
+  await expect(fp32).toBeChecked();
+  await expect(fp16).not.toBeChecked();
+  await fp16.click();
+  await expect(fp16).toBeChecked();
+  await expect(page.getByRole('progressbar', { name: '下载中…40%' })).toHaveCount(2);
+  await fp32.click();
+  await expect(fp32).not.toBeChecked();
+  await expect(fp16).toBeChecked();
+});
+
 test('about description keeps a consistent maximum width across fonts', async ({ page }) => {
   await page.setViewportSize({ width: 1600, height: 720 });
   await mockManagement(page);
@@ -508,7 +536,9 @@ test('new recognition settings default to custom service', async ({ page }) => {
   await page.getByRole('button', { name: '乐谱识别' }).click();
   await expect(page.getByRole('heading', { name: '乐谱识别', exact: true })).toBeVisible();
   await expect(
-    page.getByText('OMR 是可选的，没有配置时，Agent 将使用自身能力识别乐谱，可能需要更长时间。'),
+    page.getByText(
+      '这些服务或模型是可选的，没有配置时，Agent 将依赖自身能力识别乐谱，可能需要更多时间和花费。',
+    ),
   ).toBeVisible();
   await page.reload();
   await expect(page.getByRole('heading', { name: '乐谱识别', exact: true })).toBeVisible();

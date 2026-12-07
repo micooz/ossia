@@ -445,6 +445,19 @@ export async function mockManagement(
         error: null as string | null,
       })),
     };
+    const realesrgan = {
+      supported: true,
+      enabled: false,
+      models: ['fp32', 'fp16'].map((model) => ({
+        model,
+        enabled: false,
+        installed: false,
+        downloading: false,
+        waiting: false,
+        progress: 0,
+        error: null as string | null,
+      })),
+    };
     let callbackId = 0;
     const callbacks = new Map<number, (event: unknown) => void>();
     const eventHandlers = new Map<string, number>();
@@ -581,6 +594,34 @@ export async function mockManagement(
         if (command === 'management_mobimml_piano_delete') {
           mobimml.enabled = false;
           mobimml.installed = false;
+          return null;
+        }
+        if (command === 'management_realesrgan_status') {
+          return { ...realesrgan, models: realesrgan.models.map((model) => ({ ...model })) };
+        }
+        if (command === 'management_realesrgan_set_enabled') {
+          realesrgan.enabled = Boolean(args?.enabled);
+          for (const model of realesrgan.models) {
+            if (!realesrgan.enabled && model.downloading) model.enabled = false;
+            model.downloading = realesrgan.enabled && model.enabled && !model.installed;
+          }
+          return null;
+        }
+        if (command === 'management_realesrgan_set_model') {
+          const model = realesrgan.models.find((item) => item.model === args?.model);
+          if (model) {
+            model.enabled = Boolean(args?.enabled);
+            model.downloading = model.enabled && !model.installed;
+            model.progress = model.downloading ? 40 : 0;
+          }
+          return null;
+        }
+        if (command === 'management_realesrgan_delete') {
+          const model = realesrgan.models.find((item) => item.model === args?.model);
+          if (model) {
+            model.enabled = false;
+            model.installed = false;
+          }
           return null;
         }
         if (command === 'management_muscriptor_status') {

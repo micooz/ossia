@@ -86,6 +86,7 @@ fn validate_audio_options(
 
 fn job_timeout(work: &Work) -> Duration {
     match work {
+        Work::EnhanceImage { .. } => Duration::from_secs(30 * 60),
         Work::Import(ImportWork { format, .. }) if format.is_omr() || format.is_audio() => {
             Duration::from_secs(30 * 60)
         }
@@ -108,6 +109,34 @@ fn job_timeout(work: &Work) -> Duration {
 }
 
 impl Runtime {
+    /// Queue an image enhancement using an enabled Real-ESRGAN model.
+    pub fn enhance_image(
+        &self,
+        path: String,
+        output_path: String,
+        model: ossia_types::RealEsrganVariant,
+        bytes: Vec<u8>,
+    ) -> Result<Job> {
+        self.available()?;
+        crate::utils::image_enhance::validate(
+            self.library.home(),
+            &path,
+            &output_path,
+            model,
+            &bytes,
+        )?;
+        let job = self.library.create_job("enhance-image", None, None)?;
+        self.enqueue(
+            job,
+            Work::EnhanceImage {
+                path,
+                output_path,
+                model,
+                bytes,
+            },
+            false,
+        )
+    }
     pub(super) fn enqueue(&self, job: Job, work: Work, preview: bool) -> Result<Job> {
         let mut state = self.state();
         if let Err(mut error) = self.available() {

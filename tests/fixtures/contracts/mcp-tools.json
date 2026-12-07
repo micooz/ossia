@@ -101,9 +101,48 @@
     "name": "ossia_utils",
     "description": "Run a local utility selected by action. See the action schema for arguments and the Ossia guide for workflows.",
     "inputSchema": {
+      "$defs": {
+        "RealEsrganVariant": {
+          "description": "Real-ESRGAN x2 model precision.",
+          "enum": [
+            "fp32",
+            "fp16"
+          ],
+          "type": "string"
+        }
+      },
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "description": "Run a local utility selected by action.",
       "oneOf": [
+        {
+          "additionalProperties": false,
+          "description": "Enhance an image with a native 2x Real-ESRGAN model as an asynchronous job.",
+          "properties": {
+            "action": {
+              "const": "enhance-image",
+              "type": "string"
+            },
+            "model": {
+              "$ref": "#/$defs/RealEsrganVariant",
+              "description": "Enabled model precision."
+            },
+            "outputPath": {
+              "description": "Absolute path to a new PNG output.",
+              "type": "string"
+            },
+            "path": {
+              "description": "Absolute path to a PNG or JPEG image.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "path",
+            "outputPath",
+            "model"
+          ],
+          "type": "object"
+        },
         {
           "additionalProperties": false,
           "description": "Enlarge a PNG or JPEG into a new PNG file.",

@@ -8,7 +8,7 @@ mod window;
 
 use model_install::{
     audiveris_install, audiveris_languages, beat_this_install, mobimml_piano_install,
-    muscriptor_install,
+    muscriptor_install, realesrgan_install,
 };
 
 use ossia_backend::{
@@ -75,6 +75,7 @@ struct Management {
     audiveris_install: audiveris_install::AudiverisInstallManager,
     audiveris_languages: audiveris_languages::AudiverisLanguageManager,
     muscriptor_install: muscriptor_install::Manager,
+    realesrgan_install: realesrgan_install::Manager,
     mobimml_piano_install: mobimml_piano_install::Manager,
     beat_this_install: beat_this_install::Manager,
 }
@@ -501,6 +502,8 @@ async fn management_preferences_change(
         audiveris_enabled: previous.audiveris_enabled,
         muscriptor_enabled: previous.muscriptor_enabled,
         muscriptor_models: previous.muscriptor_models.clone(),
+        realesrgan_enabled: previous.realesrgan_enabled,
+        realesrgan_models: previous.realesrgan_models.clone(),
         mobimml_piano_enabled: previous.mobimml_piano_enabled,
         beat_this_enabled: previous.beat_this_enabled,
         audiveris_languages: previous.audiveris_languages.clone(),
@@ -711,6 +714,84 @@ async fn management_muscriptor_status(
     state: tauri::State<'_, Management>,
 ) -> Result<ossia_types::MuscriptorInstallStatus> {
     state.muscriptor_install.status(&config(&state)?.home)
+}
+
+#[tauri::command]
+async fn management_realesrgan_status(
+    state: tauri::State<'_, Management>,
+) -> Result<ossia_types::RealEsrganInstallStatus> {
+    state.realesrgan_install.status(&config(&state)?.home)
+}
+
+#[tauri::command]
+async fn management_realesrgan_set_enabled(
+    state: tauri::State<'_, Management>,
+    enabled: bool,
+) -> Result<()> {
+    let home = config(&state)?.home;
+    if enabled && !ossia_backend::audio_models::supported() {
+        return Err(AppError::new(
+            ErrorCode::RuntimeUnavailable,
+            "Real-ESRGAN is not supported on this platform",
+        ));
+    }
+    let _guard = ossia_backend::preferences::lock(&home)?;
+    let mut preferences = ossia_backend::preferences::load(&home)?;
+    preferences.realesrgan_enabled = enabled;
+    if !enabled {
+        let cancelled = state.realesrgan_install.cancel_downloading();
+        preferences
+            .realesrgan_models
+            .retain(|model| !cancelled.contains(model));
+    }
+    ossia_backend::preferences::save(&home, &preferences)?;
+    if enabled {
+        for model in preferences.realesrgan_models {
+            if !ossia_backend::realesrgan::installed(&home, model) {
+                state.realesrgan_install.install(home.clone(), model);
+            }
+        }
+    }
+    Ok(())
+}
+
+#[tauri::command]
+async fn management_realesrgan_set_model(
+    state: tauri::State<'_, Management>,
+    model: ossia_types::RealEsrganVariant,
+    enabled: bool,
+) -> Result<()> {
+    let home = config(&state)?.home;
+    let _guard = ossia_backend::preferences::lock(&home)?;
+    let mut preferences = ossia_backend::preferences::load(&home)?;
+    if enabled && (!preferences.realesrgan_enabled || !ossia_backend::audio_models::supported()) {
+        return Err(AppError::new(
+            ErrorCode::RuntimeUnavailable,
+            "Real-ESRGAN is not enabled or supported",
+        ));
+    }
+    preferences.realesrgan_models.retain(|item| *item != model);
+    if enabled {
+        preferences.realesrgan_models.push(model);
+    }
+    ossia_backend::preferences::save(&home, &preferences)?;
+    if enabled && !ossia_backend::realesrgan::installed(&home, model) {
+        state.realesrgan_install.install(home, model);
+    } else if !enabled {
+        state.realesrgan_install.cancel(model);
+    }
+    Ok(())
+}
+
+#[tauri::command]
+async fn management_realesrgan_delete(
+    state: tauri::State<'_, Management>,
+    model: ossia_types::RealEsrganVariant,
+) -> Result<()> {
+    state
+        .realesrgan_install
+        .delete(&config(&state)?.home, model)
+        .await
 }
 
 #[tauri::command]
@@ -1179,6 +1260,7 @@ pub fn run(config: Result<server::Config>, show_main_window: bool) {
         audiveris_install: audiveris_install::AudiverisInstallManager::default(),
         audiveris_languages: audiveris_languages::AudiverisLanguageManager::default(),
         muscriptor_install: muscriptor_install::Manager::default(),
+        realesrgan_install: realesrgan_install::Manager::default(),
         mobimml_piano_install: mobimml_piano_install::Manager::default(),
         beat_this_install: beat_this_install::Manager::default(),
     };
@@ -1194,6 +1276,15 @@ pub fn run(config: Result<server::Config>, show_main_window: bool) {
                     management
                         .muscriptor_install
                         .reinstall(config.home.clone(), model);
+                }
+            }
+        }
+        if preferences.realesrgan_enabled {
+            for &model in &preferences.realesrgan_models {
+                if !ossia_backend::realesrgan::installed(&config.home, model) {
+                    management
+                        .realesrgan_install
+                        .install(config.home.clone(), model);
                 }
             }
         }
@@ -1276,6 +1367,10 @@ pub fn run(config: Result<server::Config>, show_main_window: bool) {
             management_preferences_change,
             management_ossia_omr_settings_set,
             management_muscriptor_status,
+            management_realesrgan_status,
+            management_realesrgan_set_enabled,
+            management_realesrgan_set_model,
+            management_realesrgan_delete,
             management_mobimml_piano_status,
             management_mobimml_piano_set_enabled,
             management_mobimml_piano_cancel,

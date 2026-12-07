@@ -4,6 +4,27 @@
 )]
 
 fn main() {
+    #[cfg(any(
+        all(target_os = "macos", target_arch = "aarch64"),
+        all(target_os = "windows", target_arch = "x86_64")
+    ))]
+    if std::env::args_os()
+        .nth(1)
+        .is_some_and(|arg| arg == "__realesrgan_worker")
+    {
+        let args: Vec<_> = std::env::args_os().skip(2).collect();
+        if args.len() != 3 {
+            eprintln!("invalid Real-ESRGAN worker arguments");
+            std::process::exit(1);
+        }
+        if let Err(error) =
+            ossia_models::realesrgan::run(args[0].as_ref(), args[1].as_ref(), args[2].as_ref())
+        {
+            eprintln!("Real-ESRGAN worker: {error:#}");
+            std::process::exit(1);
+        }
+        return;
+    }
     if std::env::args_os()
         .nth(1)
         .is_some_and(|arg| arg == "__pdf_worker")

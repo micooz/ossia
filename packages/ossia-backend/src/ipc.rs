@@ -325,7 +325,22 @@ pub fn dispatch(runtime: &Runtime, method: &str, params: Value) -> Result<Value>
         }
         "utils" => {
             let args: crate::utils::UtilsArgs = decode(params)?;
-            crate::utils::run(args)
+            match args {
+                crate::utils::UtilsArgs::EnhanceImage {
+                    path,
+                    output_path,
+                    model,
+                } => {
+                    let bytes = read_input_file(&path, "enhance image")?;
+                    value(crate::agent::summarize_job(runtime.enhance_image(
+                        path,
+                        output_path,
+                        model,
+                        bytes,
+                    )?))
+                }
+                args => crate::utils::run(args),
+            }
         }
         "list" => value(runtime.agent_list(decode(params)?)?),
         "update_metadata" => value(runtime.update_metadata(decode(params)?)?),

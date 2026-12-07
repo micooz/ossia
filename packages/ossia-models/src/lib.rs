@@ -4,6 +4,10 @@
 pub mod audiveris;
 pub mod formats;
 
+/// Real-ESRGAN image enhancement adapter.
+#[cfg(feature = "image-enhancement")]
+pub mod realesrgan;
+
 #[cfg(feature = "local-audio")]
 mod audio;
 

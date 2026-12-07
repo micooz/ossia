@@ -2,6 +2,12 @@ use super::*;
 use std::path::PathBuf;
 
 pub(crate) enum Work {
+    EnhanceImage {
+        path: String,
+        output_path: String,
+        model: ossia_types::RealEsrganVariant,
+        bytes: Vec<u8>,
+    },
     Check,
     Evidence,
     VersionRender(DocumentId, VersionId),

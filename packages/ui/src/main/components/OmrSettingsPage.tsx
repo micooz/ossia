@@ -15,6 +15,7 @@ import type {
 import { useI18n } from '../../i18n.tsx';
 import { AudiverisLanguages } from './AudiverisLanguages.tsx';
 import { DeleteDownloadButton } from './DeleteDownloadButton.tsx';
+import { RealEsrganSettings } from './RealEsrganSettings.tsx';
 import { Segmented } from './ui.tsx';
 
 export function OmrSettingsPage({
@@ -337,6 +338,7 @@ export function OmrSettingsPage({
             )}
           </div>
         </section>
+        <RealEsrganSettings native={native} notify={notify} />
         <section className="settings-group" aria-labelledby="ossia-omr-title">
           <h2 className="settings-group-title" id="ossia-omr-title">
             Ossia OMR

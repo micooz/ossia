@@ -755,3 +755,42 @@ async fn utils_resize_image_via_ipc() {
     assert!(ipc::dispatch(&f.runtime, "utils", args).is_err());
     f.finish().await;
 }
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn utils_enhance_image_requires_enabled_model_and_rejects_corrupt_weights() {
+    if !audio_models::supported() {
+        return;
+    }
+    let f = Fixture::new(true).await;
+    let dir = tempfile::tempdir().unwrap();
+    let input = dir.path().join("original.png");
+    let output = dir.path().join("enhanced.png");
+    image::RgbImage::from_pixel(13, 11, image::Rgb([40, 70, 90]))
+        .save(&input)
+        .unwrap();
+    let args = json!({"action":"enhance-image", "path":input, "outputPath":output, "model":"fp32"});
+    assert!(ipc::dispatch(&f.runtime, "utils", args.clone()).is_err());
+
+    let home = f.runtime.library.home();
+    let mut preferences = preferences::load(home).unwrap();
+    preferences.realesrgan_enabled = true;
+    preferences.realesrgan_models = vec![RealEsrganVariant::Fp32];
+    preferences::save(home, &preferences).unwrap();
+    let services = ipc::dispatch(&f.runtime, "model_services", json!({})).unwrap();
+    let model_service = services.as_array().unwrap().iter().find(|service| service["id"] == "realesrgan-x2-fp32").unwrap();
+    assert_eq!(model_service["capabilities"][0]["id"], "image_enhancement");
+    assert_eq!(model_service["ready"], false);
+    let model = realesrgan::model_path(home, RealEsrganVariant::Fp32);
+    fs::create_dir_all(model.parent().unwrap()).unwrap();
+    fs::File::create(model)
+        .unwrap()
+        .set_len(realesrgan::file(RealEsrganVariant::Fp32).1)
+        .unwrap();
+    let submitted = ipc::dispatch(&f.runtime, "utils", args).unwrap();
+    let id = serde_json::from_value(submitted["jobId"].clone()).unwrap();
+    let job = f.runtime.wait_for_job(id, Some(30_000)).unwrap();
+    assert_eq!(job.state, JobState::Error);
+    assert!(job.error.unwrap().message.contains("checksum"));
+    assert!(!output.exists());
+    f.finish().await;
+}

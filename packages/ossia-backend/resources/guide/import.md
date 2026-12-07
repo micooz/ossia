@@ -132,6 +132,9 @@ If low image quality may be causing transcription failure or inaccuracies, use
 `ossia_utils` (CLI: `ossia utils`) with `action: "resize-image"` to enlarge a
 PNG or JPEG copy and retry; pass `path`, a new `outputPath` ending in `.png`,
 and `scale`. Compare the result with the original.
+When `ossia_model_services` lists a ready `image_enhancement` model, `ossia_utils` can also run
+`action: "enhance-image"` with `path`, a new PNG `outputPath`, and `model`
+(`"fp32"` or `"fp16"`); wait for the returned job before using its output.
 For a PDF, use `ossia_utils` with `action: "pdf-to-image"`, `path`, a new
 PNG `outputPath`, 1-based `page`, and `dpi` (such as 300), then retry the image.
 

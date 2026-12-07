@@ -2,6 +2,7 @@ use crate::Result;
 use serde::Deserialize;
 use serde_json::Value;
 
+pub(crate) mod image_enhance;
 mod image_resize;
 mod pdf_page;
 
@@ -11,6 +12,16 @@ pub use pdf_page::run_pdf_worker;
 #[derive(Debug, Deserialize, schemars::JsonSchema)]
 #[serde(tag = "action", rename_all = "kebab-case", deny_unknown_fields)]
 pub enum UtilsArgs {
+    /// Enhance an image with a native 2x Real-ESRGAN model as an asynchronous job.
+    EnhanceImage {
+        /// Absolute path to a PNG or JPEG image.
+        path: String,
+        /// Absolute path to a new PNG output.
+        #[serde(rename = "outputPath")]
+        output_path: String,
+        /// Enabled model precision.
+        model: ossia_types::RealEsrganVariant,
+    },
     /// Enlarge a PNG or JPEG into a new PNG file.
     ResizeImage {
         /// Absolute path to a PNG or JPEG image.
@@ -37,6 +48,7 @@ pub enum UtilsArgs {
 
 pub(crate) fn run(args: UtilsArgs) -> Result<Value> {
     match args {
+        UtilsArgs::EnhanceImage { .. } => Err(crate::invalid("enhance-image requires a job")),
         UtilsArgs::ResizeImage {
             path,
             output_path,

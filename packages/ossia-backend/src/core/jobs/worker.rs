@@ -35,6 +35,19 @@ impl Runtime {
         let result: Result<Value> = (|| {
             task.context.check()?;
             match task.work {
+                Work::EnhanceImage {
+                    path,
+                    output_path,
+                    model,
+                    bytes,
+                } => crate::utils::image_enhance::run(
+                    self.library.home(),
+                    &path,
+                    &output_path,
+                    model,
+                    &bytes,
+                    &task.context,
+                ),
                 Work::Check => unreachable!(),
                 Work::Evidence => {
                     let snapshot = self

@@ -378,10 +378,13 @@ export const zhCN: Record<MessageKey, string> = {
   modelServices: '模型服务',
   audioTranscription: '音频转谱',
   audioDescription:
-    '音频转写模型可以将音频转换为 MIDI，再由 Agent 整理为可读乐谱。可以同时配置多个，Agent 会自动使用它们。',
+    'Ossia 提供下面的模型来优化音频转谱的质量和效率，可以同时配置多个，Agent 会自动使用它们。',
   audioExperimentalNotice: '此功能目前处于实验性阶段，如遇问题请反馈给开发者。',
   audioReportIssue: '在 GitHub 上反馈问题',
   beatThisEnabled: '启用 Beat This! 拍点检测模型',
+  realesrganEnabled: '启用 Real-ESRGAN 图片高清化模型',
+  realesrganDescription: '用于提升低分辨率图片转谱成功率和质量。',
+  realesrganProjectWebsite: '在 GitHub 上查看 Real-ESRGAN',
   modelRecommended: '推荐',
   beatThisDescription: '拍点检测模型，用于提升 MIDI 转可读乐谱的质量，模型权重采用 MIT 许可。',
   beatThisProjectWebsite: '在 GitHub 上查看 Beat This! 项目',
@@ -412,9 +415,9 @@ export const zhCN: Record<MessageKey, string> = {
   audioWaiting: '等待下载',
   scoreTranscription: '乐谱识别',
   scoreTranscriptionDescription:
-    '利用光学乐谱识别（OMR）技术，加速图像、PDF 转谱，可以同时配置多个，Agent 会自动使用它们。',
+    'Ossia 提供下面的服务或模型来优化图片、PDF 转谱质量和效率，可以同时配置多个，Agent 会自动使用它们。',
   scoreTranscriptionOptional:
-    'OMR 是可选的，没有配置时，Agent 将使用自身能力识别乐谱，可能需要更长时间。',
+    '这些服务或模型是可选的，没有配置时，Agent 将依赖自身能力识别乐谱，可能需要更多时间和花费。',
   openScoresInBrowser: '在浏览器中打开我的乐谱',
   myScores: '我的乐谱',
   myScoresDescription: '浏览、搜索和管理保存在本机的乐谱。',

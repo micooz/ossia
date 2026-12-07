@@ -65,6 +65,38 @@ pub(crate) fn list(home: &Path) -> Result<Vec<ModelService>> {
             },
         });
     }
+    if preferences.realesrgan_enabled {
+        for model in &preferences.realesrgan_models {
+            let (id, name) = match model {
+                ossia_types::RealEsrganVariant::Fp32 => {
+                    ("realesrgan-x2-fp32", "Real-ESRGAN x2 FP32")
+                }
+                ossia_types::RealEsrganVariant::Fp16 => {
+                    ("realesrgan-x2-fp16", "Real-ESRGAN x2 FP16")
+                }
+            };
+            let installed =
+                crate::audio_models::supported() && crate::realesrgan::installed(home, *model);
+            services.push(ModelService {
+                id,
+                name,
+                location: "local",
+                capabilities: vec![ModelCapability {
+                    id: "image_enhancement",
+                    formats: vec!["png", "jpeg"],
+                    languages: None,
+                    audio_options: None,
+                    instruments: None,
+                }],
+                ready: installed,
+                status: if installed {
+                    "installed"
+                } else {
+                    "not-installed"
+                },
+            });
+        }
+    }
     if preferences.muscriptor_enabled {
         for variant in preferences.muscriptor_models() {
             let installed = crate::muscriptor::installed(home, variant);

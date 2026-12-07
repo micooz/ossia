@@ -104,6 +104,12 @@ pub struct UiPreferences {
     /// Enabled models.
     #[serde(default)]
     pub muscriptor_models: Option<Vec<crate::MuscriptorVariant>>,
+    /// Whether Real-ESRGAN image enhancement is enabled.
+    #[serde(default)]
+    pub realesrgan_enabled: bool,
+    /// Enabled Real-ESRGAN model variants.
+    #[serde(default)]
+    pub realesrgan_models: Vec<crate::RealEsrganVariant>,
     /// Whether local piano transcription is enabled.
     #[serde(default)]
     pub mobimml_piano_enabled: bool,
@@ -158,6 +164,8 @@ impl Default for UiPreferences {
             audiveris_enabled: false,
             muscriptor_enabled: false,
             muscriptor_models: Some(Vec::new()),
+            realesrgan_enabled: false,
+            realesrgan_models: Vec::new(),
             mobimml_piano_enabled: false,
             beat_this_enabled: false,
             audiveris_languages: Vec::new(),

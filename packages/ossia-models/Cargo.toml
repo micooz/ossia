@@ -8,12 +8,17 @@ rust-version.workspace = true
 
 [features]
 local-audio = ["dep:anyhow", "dep:half", "dep:hound", "dep:ort"]
+image-enhancement = ["dep:anyhow", "dep:image", "dep:ort"]
 muscriptor = ["local-audio"]
 
 [dependencies]
 anyhow = { version = "1", optional = true }
 hound = { version = "3", optional = true }
 half = { version = "2", optional = true }
+image = { version = "=0.25.10", default-features = false, features = [
+  "png",
+  "jpeg",
+], optional = true }
 ort = { version = "=2.0.0-rc.15", features = ["ndarray", "half"], optional = true }
 ossia-types = { path = "../ossia-types" }
 serde_json.workspace = true

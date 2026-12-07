@@ -3878,6 +3878,7 @@ dependencies = [
  "anyhow",
  "half",
  "hound",
+ "image",
  "libc",
  "ort",
  "ossia-types",
