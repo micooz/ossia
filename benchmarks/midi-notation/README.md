@@ -14,7 +14,7 @@ Python 3 and `mido==1.3.3` are required. For example on macOS arm64:
 cargo build -p ossia-desktop --no-default-features --locked
 python3 -m venv /tmp/ossia-midi-bench-venv
 /tmp/ossia-midi-bench-venv/bin/pip install 'mido==1.3.3'
-/tmp/ossia-midi-bench-venv/bin/python scripts/midi-notation-benchmark/run.py \
+/tmp/ossia-midi-bench-venv/bin/python benchmarks/midi-notation/run.py \
   --desktop target/debug/ossia-desktop \
   --engine-root vendor/lilypond/2.26.0-darwin-arm64 \
   --output /tmp/ossia-midi-results
@@ -42,7 +42,7 @@ and are recorded in each result row. Select `ossia-beat` and a model directory
 for `beatSource: "beat-this"`; that explicit choice does not allow fallback.
 
 ```sh
-/tmp/ossia-midi-bench-venv/bin/python scripts/midi-notation-benchmark/run.py \
+/tmp/ossia-midi-bench-venv/bin/python benchmarks/midi-notation/run.py \
   --desktop target/debug/ossia-desktop \
   --engine-root vendor/lilypond/2.26.0-darwin-arm64 \
   --output /tmp/ossia-midi-asap --only-external \
@@ -52,8 +52,8 @@ for `beatSource: "beat-this"`; that explicit choice does not allow fallback.
                  /path/to/asap/Bach/Prelude/bwv_860/midi_score.mid
 ```
 
-`prepare_urmp.py SOURCE OUTPUT` prepares the three URMP performance MIDI and
-reference tracks used in [RESULTS.md](RESULTS.md). SOURCE contains the
+`prepare_urmp.py SOURCE OUTPUT` prepares three URMP performance MIDI and
+reference tracks. SOURCE contains the
 `08_Spring_fl_vn` and `01_Jupiter_vn_vc` folders with their original note
 annotations and score MIDI. The benchmark's URMP inputs come from an
 [identified data mirror](https://huggingface.co/datasets/J1mmymm/MIMuT_Data_v2/tree/3a62b3a1c8bb263a6a6ac37559070339ddb81080/data/urmp/urmp_yourmt3_16k),
@@ -88,13 +88,12 @@ String counts of pedal commands do not verify their placement; check MIDI CC64
 times. Probe success does not assess visual quality, key signatures, beam
 quality, measure-line correctness or score-to-audio fidelity. No aggregate
 threshold is a substitute for checking the relevant corpus and failure cases.
-See [RESULTS.md](RESULTS.md) for the measured scope and remaining work.
 
-Audit unit tests: `python -m unittest discover -s scripts/midi-notation-benchmark -p 'test_*.py'`.
+Audit unit tests: `python -m unittest discover -s benchmarks/midi-notation -p 'test_*.py'`.
 To check the experimental MusicXML converter's imported MIDI and pedal channels:
 
 ```sh
-/tmp/ossia-midi-bench-venv/bin/python scripts/midi-notation-benchmark/check_music21.py \
+/tmp/ossia-midi-bench-venv/bin/python benchmarks/midi-notation/check_music21.py \
   --desktop target/debug/ossia-desktop \
   --engine-root vendor/lilypond/2.26.0-darwin-arm64
 ```

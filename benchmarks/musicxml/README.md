@@ -6,7 +6,7 @@ additional MusicXML corpus can be supplied as positional arguments.
 
 ```sh
 cargo build -p ossia-desktop --no-default-features
-python3 scripts/musicxml-benchmark/run.py \
+python3 benchmarks/musicxml/run.py \
   --desktop target/debug/ossia-desktop \
   --lilypond-bin vendor/lilypond/2.26.0-darwin-arm64/bin \
   --output /tmp/musicxml-comparison.json
@@ -22,7 +22,7 @@ Check sustain timing between notes, staccato duration, dynamic velocities and
 an unfolded repeat in MIDI:
 
 ```sh
-python3 scripts/musicxml-benchmark/check_playback.py \
+python3 benchmarks/musicxml/check_playback.py \
   --desktop target/debug/ossia-desktop \
   --lilypond-bin vendor/lilypond/2.26.0-darwin-arm64/bin
 ```
