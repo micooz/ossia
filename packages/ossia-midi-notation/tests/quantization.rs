@@ -71,6 +71,21 @@ fn maps_variable_tempo_and_resolves_same_pitch_collisions() {
 }
 
 #[test]
+fn reports_shortened_same_pitch_overlap() {
+    let grid = NotationGrid::new(vec![0.0, 1.0], vec![0.0, 2.0]).unwrap();
+    let note = |start_seconds, end_seconds| PerformanceNote {
+        pitch: 60,
+        velocity: 90,
+        start_seconds,
+        end_seconds,
+    };
+    let output = quantize_notes(&grid, &[note(0.0, 1.0), note(0.5, 1.5)]).unwrap();
+    assert_eq!(output.truncated, 1);
+    assert_eq!(output.collisions, 0);
+    assert_eq!(output.notes[0].end_tick, output.notes[1].start_tick);
+}
+
+#[test]
 fn rejects_invalid_grids_and_notes() {
     assert!(NotationGrid::new(vec![0.0, 0.0], vec![0.0, 1.0]).is_err());
     assert!(NotationGrid::new(vec![0.0, 1.0], vec![0.0, f64::NAN]).is_err());

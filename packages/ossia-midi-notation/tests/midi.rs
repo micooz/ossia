@@ -52,7 +52,23 @@ fn melody(programs_and_notes: &[(u8, u8, u8)]) -> Vec<u8> {
 }
 
 #[test]
-fn recognizes_single_instrument_and_rejects_mixed_instruments() {
+fn accepts_guitar_and_keeps_multiple_instrument_sources() {
+    for program in 24..=31 {
+        assert_eq!(
+            crate::NotationInstrument::from_program(program).unwrap(),
+            crate::NotationInstrument::Guitar(program)
+        );
+    }
+    let guitar = read_performance_midi(&melody(&[(0, 24, 60)])).unwrap();
+    assert_eq!(guitar.note_sources[0].program, Some(24));
+    let ensemble = read_performance_midi(&melody(&[(0, 0, 60), (1, 73, 60)])).unwrap();
+    assert_eq!(ensemble.notes.len(), 2);
+    assert_eq!(ensemble.note_sources[0].channel, 0);
+    assert_eq!(ensemble.note_sources[1].channel, 1);
+}
+
+#[test]
+fn recognizes_instruments_and_rejects_channel_program_changes() {
     use crate::NotationInstrument;
     for (program, instrument) in [
         (73, NotationInstrument::Flute),
@@ -60,7 +76,11 @@ fn recognizes_single_instrument_and_rejects_mixed_instruments() {
         (42, NotationInstrument::Cello),
     ] {
         let result = read_performance_midi(&melody(&[(2, program, 60)])).unwrap();
-        assert_eq!(result.instrument, instrument);
+        assert_eq!(
+            crate::NotationInstrument::from_program(result.note_sources[0].program.unwrap())
+                .unwrap(),
+            instrument
+        );
         assert!(result.instrument_explicit);
         assert_eq!(
             result.note_sources,
@@ -72,7 +92,7 @@ fn recognizes_single_instrument_and_rejects_mixed_instruments() {
         );
         assert_eq!(result.notes[0].end_seconds, 0.5);
     }
-    assert!(read_performance_midi(&melody(&[(0, 40, 60), (1, 73, 72)])).is_err());
+    assert!(read_performance_midi(&melody(&[(0, 40, 60), (1, 73, 72)])).is_ok());
     assert!(read_performance_midi(&melody(&[(0, 40, 60), (0, 42, 60)])).is_err());
     assert!(read_performance_midi(&melody(&[(9, 0, 60)])).is_err());
 }
@@ -125,6 +145,16 @@ fn combines_piano_tracks_and_preserves_a_controller_track() {
                         value: u7::new(0),
                     }),
                 ),
+                evt(
+                    0,
+                    TrackEventKind::Midi {
+                        channel: u4::new(1),
+                        message: MidiMessage::Controller {
+                            controller: u7::new(64),
+                            value: u7::new(127),
+                        },
+                    },
+                ),
                 evt(0, TrackEventKind::Meta(MetaMessage::EndOfTrack)),
             ],
             note(48),
@@ -146,4 +176,49 @@ fn combines_piano_tracks_and_preserves_a_controller_track() {
     assert_eq!(result.pedal.len(), 2);
     assert_eq!(result.pedal[0].value, 127);
     assert_eq!(result.pedal[1].seconds, 0.5);
+    assert!(result.unmapped_pedal);
+}
+
+#[test]
+fn overlapping_same_pitch_releases_one_attack_at_a_time() {
+    let midi = |delta, message| TrackEvent {
+        delta: u28::new(delta),
+        kind: TrackEventKind::Midi {
+            channel: u4::new(0),
+            message,
+        },
+    };
+    let on = MidiMessage::NoteOn {
+        key: u7::new(60),
+        vel: u7::new(90),
+    };
+    let off = MidiMessage::NoteOff {
+        key: u7::new(60),
+        vel: u7::new(0),
+    };
+    let mut bytes = Vec::new();
+    Smf {
+        header: Header {
+            format: Format::SingleTrack,
+            timing: Timing::Metrical(u15::new(480)),
+        },
+        tracks: vec![vec![
+            midi(0, on),
+            midi(240, on),
+            midi(240, off),
+            midi(240, off),
+        ]],
+    }
+    .write_std(&mut bytes)
+    .unwrap();
+    let result = read_performance_midi(&bytes).unwrap();
+    assert_eq!(result.notes.len(), 2);
+    assert_eq!(
+        (result.notes[0].start_seconds, result.notes[0].end_seconds),
+        (0.0, 0.5)
+    );
+    assert_eq!(
+        (result.notes[1].start_seconds, result.notes[1].end_seconds),
+        (0.25, 0.75)
+    );
 }

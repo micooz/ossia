@@ -404,7 +404,7 @@ impl Engine {
                                 &scratch,
                                 context,
                             )?;
-                            notation_instrument = Some(result.instrument);
+                            notation_instrument = Some((result.instruments, result.pedal));
                             notation_tempos = Some(result.tempos);
                             losses.extend(result.losses);
                             Some(result.xml)
@@ -501,8 +501,8 @@ impl Engine {
                         } else {
                             source::normalize_conversion(&text, scratch.path(), conversion_format)?
                         };
-                        let text = if let Some(instrument) = notation_instrument {
-                            ossia_notation::set_melody_instrument(text, instrument)?
+                        let text = if let Some((instruments, pedal)) = notation_instrument {
+                            ossia_notation::set_instruments_and_pedal(text, &instruments, &pedal)?
                         } else {
                             text
                         };
@@ -518,8 +518,6 @@ impl Engine {
                                 losses.extend(pedal_losses);
                                 text
                             } else {
-                                let (_, pedal_losses) = midi_pedal::preserve(original_input, "")?;
-                                losses.extend(pedal_losses);
                                 text
                             }
                         } else {

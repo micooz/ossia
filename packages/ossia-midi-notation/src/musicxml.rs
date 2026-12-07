@@ -1,4 +1,8 @@
-//! Construct a MusicXML score from quantized single-instrument notes.
+//! Construct a MusicXML score from quantized instrument parts.
+
+mod parts;
+
+pub use parts::{write_musicxml_parts, NotationPart};
 
 use crate::{NotationInstrument, QuantizedNote};
 use ossia_types::AppError;
@@ -52,6 +56,22 @@ pub fn write_musicxml_with_metadata(
     title: Option<&str>,
     tempos: &[(u64, f64)],
 ) -> Result<String, AppError> {
+    write_part(notes, signatures, pickup_ticks, instrument, title, tempos)
+}
+
+fn write_part(
+    notes: &[QuantizedNote],
+    signatures: &[TimeSignature],
+    pickup_ticks: u64,
+    instrument: NotationInstrument,
+    title: Option<&str>,
+    tempos: &[(u64, f64)],
+) -> Result<String, AppError> {
+    if let NotationInstrument::Guitar(program) = instrument {
+        if !(24..=31).contains(&program) {
+            return Err(AppError::invalid("invalid guitar MIDI program"));
+        }
+    }
     if notes.is_empty() || signatures.is_empty() || signatures[0].tick != 0 {
         return Err(AppError::invalid(
             "a score needs notes and an initial time signature",
@@ -135,6 +155,7 @@ pub fn write_musicxml_with_metadata(
         NotationInstrument::Violin => ("Violin", 41, "strings.violin"),
         NotationInstrument::Cello => ("Cello", 43, "strings.cello"),
         NotationInstrument::Flute => ("Flute", 74, "wind.flutes.flute"),
+        NotationInstrument::Guitar(program) => ("Guitar", u16::from(program) + 1, "pluck.guitar"),
     };
     let mut xml = if instrument == NotationInstrument::Piano {
         String::from("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<score-partwise version=\"4.0\"><part-list><score-part id=\"P1\"><part-name>Piano</part-name></score-part></part-list><part id=\"P1\">")

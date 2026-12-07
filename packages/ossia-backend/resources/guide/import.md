@@ -63,20 +63,27 @@ score before confirming; retry with the same options.
 results. The default is `{"engine":"midi2ly"}`.
 
 Use `{"engine":"ossia"}` to try experimental notation on performance MIDI
-or WAV transcribed to MIDI. It supports acoustic piano and single-instrument
-violin, cello and flute MIDI. Melody instruments require an explicit MIDI program
-and one note-bearing channel; inputs with different instruments are rejected.
+or WAV transcribed to MIDI. It supports acoustic piano, guitar, violin, cello
+and flute, including multiple instruments on separate MIDI channels. A channel
+cannot change instruments, and percussion and other programs are not supported.
 MIDI without a program is treated as piano with an uncertainty warning. Beat
 This!, when enabled and downloaded, detects beats from the original WAV or
 synthesized piano for MIDI input. Otherwise, notation uses MIDI tempo and meter
 (default 120 BPM and 4/4); tempo and meter events must be in the first track,
-and meter changes must fall on bar lines. This mode does not infer pickups.
+and meter changes must fall on bar lines. Very short MIDI inputs that cannot
+yield a beat grid also use the MIDI grid and report the fallback. This mode does
+not infer pickups.
 These estimates may differ from the performance. Review the score and loss
-report, especially for tempo, meter, velocity and sustain pedal. Flute and cello
-playback uses piano samples.
+report, especially for tempo, meter, velocity and sustain pedal. Flute, cello and
+guitar playback uses piano samples. Guitar notes use sounding pitch without an
+octave-transposing clef.
 
-`midi2ly` preserves sustain pedal markings where channel mapping is unambiguous;
-the Ossia engine does not retain pedal or velocity.
+Both notation paths preserve sustain pedal on/off markings where channel mapping
+is unambiguous. Half-pedal values are reduced to on/off; unmapped events and timing
+adjustments are reported. The Ossia engine maps pedal changes onto the selected
+notation grid; generated MIDI has LilyPond's tick resolution. Its two piano
+staves receive the pedal independently when both contain notes. The Ossia engine
+does not retain note velocity.
 
 ### Audio (`.wav`)
 

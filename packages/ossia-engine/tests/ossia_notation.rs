@@ -3,6 +3,16 @@ use ossia_midi_notation::PerformanceNote;
 use std::path::PathBuf;
 
 #[test]
+fn simultaneous_pedal_changes_keep_the_final_state() {
+    let mut events = vec![(0, true), (0, false), (12, true), (24, false)];
+    assert!(coalesce_pedal(&mut events));
+    assert_eq!(events, [(12, true), (24, false)]);
+    let mut events = vec![(0, true), (12, false), (12, true), (24, false)];
+    assert!(coalesce_pedal(&mut events));
+    assert_eq!(events, [(0, true), (24, false)]);
+}
+
+#[test]
 fn invalid_midi_is_rejected_without_a_model() {
     let dir = tempfile::tempdir().unwrap();
     let scratch = Scratch::new(dir.path()).unwrap();
@@ -74,6 +84,18 @@ fn notation_without_model_uses_midi_grid_and_reports_uncertainty() {
         .losses
         .iter()
         .any(|loss| loss.contains("may not match")));
+
+    let model_dir = dir.path().join("beat");
+    std::fs::create_dir(&model_dir).unwrap();
+    for name in [
+        ossia_types::BEAT_THIS_LOGMEL_FILE,
+        ossia_types::BEAT_THIS_MODEL_FILE,
+    ] {
+        std::fs::write(model_dir.join(name), b"placeholder").unwrap();
+    }
+    context.beat_this_model_dir = Some(model_dir);
+    let short = convert(&midi, None, None, &scratch, &context).unwrap();
+    assert!(short.losses.iter().any(|loss| loss.contains("short input")));
 }
 
 #[test]
@@ -87,7 +109,7 @@ fn synthesized_piano_uses_midi_velocity() {
             end_seconds: 0.3,
         }],
         pedal: Vec::new(),
-        instrument: ossia_midi_notation::NotationInstrument::Piano,
+        unmapped_pedal: false,
         instrument_explicit: true,
         note_sources: Vec::new(),
     };

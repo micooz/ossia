@@ -108,6 +108,12 @@ fn melody_instruments_convert_render_and_preserve_notes() {
             [48, 50, 52, 53, 55, 57, 55, 53, 52, 50, 48, 47],
             "bass",
         ),
+        (
+            "Guitar",
+            24,
+            [60, 62, 64, 65, 67, 69, 67, 65, 64, 62, 60, 59],
+            "treble",
+        ),
     ] {
         let report = engine
             .convert(

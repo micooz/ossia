@@ -86,6 +86,8 @@ pub struct QuantizedNotes {
     pub notes: Vec<QuantizedNote>,
     pub collisions: usize,
     pub clamped_onsets: usize,
+    /// Same-pitch notes shortened by a later attack.
+    pub truncated: usize,
 }
 
 /// Infer written melody durations across short articulation gaps.
@@ -164,10 +166,14 @@ pub fn quantize_notes(
     }
     let mut result = Vec::with_capacity(notes.len());
     let mut collisions = 0;
+    let mut truncated = 0;
     for pitch in by_pitch {
         for (index, note) in pitch.iter().enumerate() {
             let mut note = *note;
             if let Some(next) = pitch.get(index + 1) {
+                truncated += usize::from(
+                    note.end_tick > next.start_tick && note.start_tick < next.start_tick,
+                );
                 note.end_tick = note.end_tick.min(next.start_tick);
             }
             if note.end_tick <= note.start_tick {
@@ -181,6 +187,7 @@ pub fn quantize_notes(
         notes: result,
         collisions,
         clamped_onsets,
+        truncated,
     })
 }
 

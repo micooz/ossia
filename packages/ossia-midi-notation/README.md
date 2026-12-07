@@ -8,8 +8,9 @@ owned by other crates.
 
 ## Instruments
 
-The notation path supports piano, violin, cello and flute. Piano uses a fixed
-pitch split between two staves; melody instruments use one staff.
+The notation path supports piano, guitar, violin, cello and flute on separate
+MIDI channels. Piano uses a fixed pitch split between two staves; other
+instruments use one staff. Channel program changes and percussion are rejected.
 
 ## Timing and notation
 
@@ -25,5 +26,6 @@ The output playback follows the grid with tempo rounded to whole beats per minut
 
 ## Reported losses
 
-The crate reports quantization collisions and clamped attacks. The caller must
-also report that MIDI velocity and sustain values are not retained in the score.
+The crate reports quantization collisions, shortened overlapping notes and
+clamped attacks. The caller reports omitted MIDI velocity and any sustain
+events or partial-pedal values that cannot be retained.
