@@ -40,7 +40,7 @@ fn failed_download_disables_only_its_model_and_ignores_stale_failures() {
         muscriptor_enabled: true,
         muscriptor_models: Some(vec![
             MuscriptorVariant::SmallFp32,
-            MuscriptorVariant::MediumInt4,
+            MuscriptorVariant::MediumFp8,
         ]),
         ..Default::default()
     };
@@ -75,7 +75,7 @@ fn failed_download_disables_only_its_model_and_ignores_stale_failures() {
     assert!(saved.muscriptor_enabled);
     assert_eq!(
         saved.muscriptor_models(),
-        vec![MuscriptorVariant::MediumInt4]
+        vec![MuscriptorVariant::MediumFp8]
     );
     assert_eq!(
         state.lock().unwrap().error.as_deref(),
@@ -199,17 +199,17 @@ async fn cancellation_before_download_leaves_no_model() {
         receiver,
         Arc::new(Mutex::new(State::default())),
         0,
-        MuscriptorVariant::MediumInt4,
+        MuscriptorVariant::MediumFp8,
     )
     .await;
     assert!(result.is_err());
     assert!(
-        !ossia_backend::muscriptor::model_dir(home.path(), MuscriptorVariant::MediumInt4).exists()
+        !ossia_backend::muscriptor::model_dir(home.path(), MuscriptorVariant::MediumFp8).exists()
     );
 }
 
 #[tokio::test]
-#[ignore = "downloads the pinned 213 MiB community model"]
+#[ignore = "downloads the pinned Medium FP8 model"]
 async fn downloads_and_checks_the_pinned_model() {
     let home = tempfile::tempdir().unwrap();
     let (_sender, receiver) = tokio::sync::watch::channel(false);
@@ -218,13 +218,13 @@ async fn downloads_and_checks_the_pinned_model() {
         receiver,
         Arc::new(Mutex::new(State::default())),
         0,
-        MuscriptorVariant::MediumInt4,
+        MuscriptorVariant::MediumFp8,
     )
     .await
     .unwrap();
     assert!(ossia_backend::muscriptor::installed(
         home.path(),
-        MuscriptorVariant::MediumInt4
+        MuscriptorVariant::MediumFp8
     ));
 }
 
@@ -250,7 +250,7 @@ async fn checksum_failure_does_not_install_partial_model() {
         0,
         &format!("http://{address}"),
         &[("model.onnx", 4, "wrong")],
-        MuscriptorVariant::MediumInt4,
+        MuscriptorVariant::MediumFp8,
         |path: &Path| File::create(path),
     )
     .await
@@ -258,7 +258,7 @@ async fn checksum_failure_does_not_install_partial_model() {
     server.join().unwrap();
     assert!(error.message.contains("checksum"));
     assert!(
-        !ossia_backend::muscriptor::model_dir(home.path(), MuscriptorVariant::MediumInt4).exists()
+        !ossia_backend::muscriptor::model_dir(home.path(), MuscriptorVariant::MediumFp8).exists()
     );
     assert_eq!(
         std::fs::read_dir(home.path().join("models/audio/muscriptor"))
@@ -295,7 +295,7 @@ async fn cancellation_during_download_removes_staging_files() {
         0,
         &format!("http://{address}"),
         &[("model.onnx", 100, "unused")],
-        MuscriptorVariant::MediumInt4,
+        MuscriptorVariant::MediumFp8,
         |path: &Path| File::create(path),
     )
     .await
@@ -359,7 +359,7 @@ async fn model_variants_install_independently() {
 }
 
 #[tokio::test]
-#[ignore = "downloads approximately 1 GiB of pinned community models"]
+#[ignore = "downloads the pinned Small FP32 and Medium FP16 models"]
 async fn downloads_and_checks_additional_models() {
     let home = tempfile::tempdir().unwrap();
     for variant in [MuscriptorVariant::SmallFp32, MuscriptorVariant::MediumFp16] {
@@ -472,8 +472,8 @@ async fn disk_full_preserves_existing_model_and_cleans_staging() {
 #[tokio::test]
 async fn delete_removes_only_the_selected_model_and_disables_it() {
     let home = tempfile::tempdir().unwrap();
-    let selected = MuscriptorVariant::SmallFp32;
-    let other = MuscriptorVariant::MediumInt4;
+    let selected = MuscriptorVariant::MediumFp16;
+    let other = MuscriptorVariant::MediumFp8;
     for model in [selected, other] {
         std::fs::create_dir_all(ossia_backend::muscriptor::model_dir(home.path(), model)).unwrap();
     }
@@ -492,4 +492,56 @@ async fn delete_removes_only_the_selected_model_and_disables_it() {
             .muscriptor_models(),
         vec![other]
     );
+}
+
+#[cfg(any(
+    all(target_os = "macos", target_arch = "aarch64"),
+    all(target_os = "windows", target_arch = "x86_64")
+))]
+async fn live_download_and_infer(source: ossia_types::UpdateSource) {
+    let home = tempfile::tempdir().unwrap();
+    let worker = std::env::var_os("OSSIA_TEST_DESKTOP").expect("OSSIA_TEST_DESKTOP is required");
+    let audio = std::env::var_os("OSSIA_TEST_MUSCRIPTOR_WAV")
+        .expect("OSSIA_TEST_MUSCRIPTOR_WAV is required");
+    for variant in ossia_backend::muscriptor::VARIANTS {
+        let (_sender, receiver) = tokio::sync::watch::channel(false);
+        let state = Arc::new(Mutex::new(State::default()));
+        install_from_source(home.path(), receiver, state, 0, variant, source)
+            .await
+            .unwrap();
+        assert!(ossia_backend::muscriptor::installed(home.path(), variant));
+        let model = ossia_backend::muscriptor::model(variant);
+        let output = home.path().join(format!("{}.mid", variant.id()));
+        let status = std::process::Command::new(&worker)
+            .arg("__audio_worker")
+            .arg("muscriptor")
+            .arg(model.worker.unwrap())
+            .arg(ossia_backend::muscriptor::model_dir(home.path(), variant))
+            .arg(&audio)
+            .arg(&output)
+            .status()
+            .unwrap();
+        assert!(status.success(), "{}", variant.id());
+        assert!(fs::read(output).unwrap().starts_with(b"MThd"));
+    }
+}
+
+#[cfg(any(
+    all(target_os = "macos", target_arch = "aarch64"),
+    all(target_os = "windows", target_arch = "x86_64")
+))]
+#[tokio::test]
+#[ignore = "downloads three MuScriptor variants and requires OSSIA_TEST_DESKTOP and OSSIA_TEST_MUSCRIPTOR_WAV"]
+async fn downloads_official_models_and_runs_inference() {
+    live_download_and_infer(ossia_types::UpdateSource::Github).await;
+}
+
+#[cfg(any(
+    all(target_os = "macos", target_arch = "aarch64"),
+    all(target_os = "windows", target_arch = "x86_64")
+))]
+#[tokio::test]
+#[ignore = "downloads three MuScriptor variants and requires OSSIA_TEST_DESKTOP and OSSIA_TEST_MUSCRIPTOR_WAV"]
+async fn downloads_mirrored_models_and_runs_inference() {
+    live_download_and_infer(ossia_types::UpdateSource::Ossia).await;
 }

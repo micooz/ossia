@@ -138,9 +138,10 @@ fn confirmed_audio_can_be_queued_after_switching_to_an_uninstalled_model() {
     let token = ContentHash::of(b"confirmed result");
     let previous = crate::muscriptor::model(ossia_types::MuscriptorVariant::SmallFp32);
     let cache = home.path().join("imports/audio/muscriptor").join(format!(
-        "{}-{}-{}",
+        "{}-{}-{}-{}",
         ContentHash::of(input),
         previous.revision,
+        ossia_types::MuscriptorVariant::SmallFp32.id(),
         crate::muscriptor::ADAPTER_VERSION
     ));
     std::fs::create_dir_all(&cache).unwrap();

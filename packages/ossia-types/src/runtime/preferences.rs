@@ -108,7 +108,7 @@ pub struct UiPreferences {
     #[serde(default)]
     pub realesrgan_enabled: bool,
     /// Enabled Real-ESRGAN model variants.
-    #[serde(default)]
+    #[serde(default, deserialize_with = "deserialize_realesrgan_models")]
     pub realesrgan_models: Vec<crate::RealEsrganVariant>,
     /// Whether local piano transcription is enabled.
     #[serde(default)]
@@ -180,7 +180,12 @@ impl Default for UiPreferences {
 impl UiPreferences {
     /// Resolve enabled models from the saved selection.
     pub fn muscriptor_models(&self) -> Vec<crate::MuscriptorVariant> {
-        self.muscriptor_models.clone().unwrap_or_default()
+        self.muscriptor_models
+            .clone()
+            .unwrap_or_default()
+            .into_iter()
+            .filter(|model| *model != crate::MuscriptorVariant::MediumInt4)
+            .collect()
     }
 
     /// Resolve OMR state for both current and legacy preferences.
@@ -262,4 +267,24 @@ pub struct ManagementSnapshot {
     pub engine_root: String,
     pub runtime: Option<RuntimeInfo>,
     pub error: Option<AppError>,
+}
+
+fn deserialize_realesrgan_models<'de, D>(
+    deserializer: D,
+) -> Result<Vec<crate::RealEsrganVariant>, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    use serde::de::Error;
+    Vec::<String>::deserialize(deserializer)?
+        .into_iter()
+        .filter_map(|value| match value.as_str() {
+            "fp32" => Some(Ok(crate::RealEsrganVariant::Fp32)),
+            "x4-fp32" => Some(Ok(crate::RealEsrganVariant::X4Fp32)),
+            "fp16" => None,
+            _ => Some(Err(D::Error::custom(format!(
+                "unknown Real-ESRGAN variant: {value}"
+            )))),
+        })
+        .collect()
 }

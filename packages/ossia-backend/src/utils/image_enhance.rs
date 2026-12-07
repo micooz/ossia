@@ -112,6 +112,10 @@ pub(crate) fn run(
         .arg(model_path)
         .arg(&input)
         .arg(&result)
+        .arg(match model {
+            RealEsrganVariant::Fp32 => "2",
+            RealEsrganVariant::X4Fp32 => "4",
+        })
         .stdin(Stdio::null())
         .stdout(Stdio::from(stdout))
         .stderr(Stdio::from(stderr))

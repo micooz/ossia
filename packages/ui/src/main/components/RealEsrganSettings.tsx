@@ -10,7 +10,7 @@ import { DeleteDownloadButton } from './DeleteDownloadButton.tsx';
 
 const models: { id: RealEsrganVariant; label: string; size: string }[] = [
   { id: 'fp32', label: 'x2 FP32', size: '64 MiB' },
-  { id: 'fp16', label: 'x2 FP16', size: '32 MiB' },
+  { id: 'x4-fp32', label: 'x4 FP32', size: '64 MiB' },
 ];
 
 export function RealEsrganSettings({
@@ -152,10 +152,10 @@ export function RealEsrganSettings({
                     {model.label}
                   </span>
                   <span className="setting-note" id={`${id}-description`}>
-                    {t('audioSource', { source: 'skillsafe-ai/realesrgan-x2plus' })}{' '}
+                    {t('audioSource', { source: 'ossia-music/realesrgan-onnx' })}{' '}
                     <a
                       className="omr-docs-link audiveris-link"
-                      href="https://huggingface.co/skillsafe-ai/realesrgan-x2plus"
+                      href="https://huggingface.co/ossia-music/realesrgan-onnx"
                       target="_blank"
                       rel="noreferrer"
                       aria-label={`${t('audioSourceWebsite')}: ${model.label}`}
@@ -163,7 +163,7 @@ export function RealEsrganSettings({
                         if (native) {
                           event.preventDefault();
                           void invoke('open_external_url', {
-                            url: 'https://huggingface.co/skillsafe-ai/realesrgan-x2plus',
+                            url: 'https://huggingface.co/ossia-music/realesrgan-onnx',
                           }).catch((error) => notify(describe(error), 'error'));
                         }
                       }}

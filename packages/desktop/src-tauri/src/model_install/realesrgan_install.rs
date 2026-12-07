@@ -10,14 +10,14 @@ use std::{
     time::Duration,
 };
 
-const MODELS: [RealEsrganVariant; 2] = [RealEsrganVariant::Fp32, RealEsrganVariant::Fp16];
+const MODELS: [RealEsrganVariant; 2] = [RealEsrganVariant::Fp32, RealEsrganVariant::X4Fp32];
 
 fn install_lock(model: RealEsrganVariant) -> &'static tokio::sync::Mutex<()> {
     static FP32: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
     static FP16: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
     match model {
         RealEsrganVariant::Fp32 => &FP32,
-        RealEsrganVariant::Fp16 => &FP16,
+        RealEsrganVariant::X4Fp32 => &FP16,
     }
 }
 
@@ -224,17 +224,80 @@ async fn download(
 mod tests {
     use super::*;
 
+    #[cfg(any(
+        all(target_os = "macos", target_arch = "aarch64"),
+        all(target_os = "windows", target_arch = "x86_64")
+    ))]
+    async fn live_download_and_infer(source: ossia_types::UpdateSource) {
+        let home = tempfile::tempdir().unwrap();
+        for (model, scale) in [(RealEsrganVariant::Fp32, 2), (RealEsrganVariant::X4Fp32, 4)] {
+            let (_sender, receiver) = tokio::sync::watch::channel(false);
+            download(
+                home.path(),
+                model,
+                receiver,
+                Arc::new(Mutex::new(State::default())),
+                0,
+                source,
+            )
+            .await
+            .unwrap();
+            let model_path = ossia_backend::realesrgan::model_path(home.path(), model);
+            let input = std::env::var_os("OSSIA_TEST_IMAGE").expect("OSSIA_TEST_IMAGE is required");
+            let output = home.path().join("output.png");
+            let worker =
+                std::env::var_os("OSSIA_TEST_DESKTOP").expect("OSSIA_TEST_DESKTOP is required");
+            let status = std::process::Command::new(worker)
+                .arg("__realesrgan_worker")
+                .arg(&model_path)
+                .arg(input)
+                .arg(&output)
+                .arg(scale.to_string())
+                .status()
+                .unwrap();
+            assert!(status.success());
+            let bytes = fs::read(output).unwrap();
+            assert_eq!(&bytes[..8], b"\x89PNG\r\n\x1a\n");
+            let width = u32::from_be_bytes(bytes[16..20].try_into().unwrap());
+            let height = u32::from_be_bytes(bytes[20..24].try_into().unwrap());
+            assert_eq!((width, height), (151 * scale, 137 * scale));
+        }
+    }
+
+    #[cfg(any(
+        all(target_os = "macos", target_arch = "aarch64"),
+        all(target_os = "windows", target_arch = "x86_64")
+    ))]
+    #[tokio::test]
+    #[ignore = "downloads both Real-ESRGAN models and runs inference"]
+    async fn downloads_official_models_and_runs_inference() {
+        live_download_and_infer(ossia_types::UpdateSource::Github).await;
+    }
+
+    #[cfg(any(
+        all(target_os = "macos", target_arch = "aarch64"),
+        all(target_os = "windows", target_arch = "x86_64")
+    ))]
+    #[tokio::test]
+    #[ignore = "downloads both Real-ESRGAN models and runs inference"]
+    async fn downloads_mirrored_models_and_runs_inference() {
+        live_download_and_infer(ossia_types::UpdateSource::Ossia).await;
+    }
+
     #[test]
     fn cancelling_downloads_is_independent_per_variant() {
         let manager = Manager::default();
         let fp32 = manager.task(RealEsrganVariant::Fp32);
-        let fp16 = manager.task(RealEsrganVariant::Fp16);
+        let x4 = manager.task(RealEsrganVariant::X4Fp32);
         fp32.lock().unwrap().downloading = true;
-        fp16.lock().unwrap().downloading = true;
+        x4.lock().unwrap().downloading = true;
         manager.cancel(RealEsrganVariant::Fp32);
         assert!(!fp32.lock().unwrap().downloading);
-        assert!(fp16.lock().unwrap().downloading);
-        assert_eq!(manager.cancel_downloading(), vec![RealEsrganVariant::Fp16]);
+        assert!(x4.lock().unwrap().downloading);
+        assert_eq!(
+            manager.cancel_downloading(),
+            vec![RealEsrganVariant::X4Fp32]
+        );
     }
 
     #[tokio::test]
@@ -257,18 +320,18 @@ mod tests {
             !ossia_backend::realesrgan::model_path(home.path(), RealEsrganVariant::Fp32).exists()
         );
         assert!(
-            ossia_backend::realesrgan::model_path(home.path(), RealEsrganVariant::Fp16).exists()
+            ossia_backend::realesrgan::model_path(home.path(), RealEsrganVariant::X4Fp32).exists()
         );
         assert_eq!(
             ossia_backend::preferences::load(home.path())
                 .unwrap()
                 .realesrgan_models,
-            vec![RealEsrganVariant::Fp16]
+            vec![RealEsrganVariant::X4Fp32]
         );
     }
 
     #[tokio::test]
-    #[ignore = "downloads the pinned FP16 model"]
+    #[ignore = "downloads the pinned x4 model"]
     async fn downloads_and_verifies_real_model() {
         if !ossia_backend::audio_models::supported() {
             return;
@@ -276,19 +339,19 @@ mod tests {
         let home = tempfile::tempdir().unwrap();
         let preferences = ossia_types::UiPreferences {
             realesrgan_enabled: true,
-            realesrgan_models: vec![RealEsrganVariant::Fp16],
+            realesrgan_models: vec![RealEsrganVariant::X4Fp32],
             ..Default::default()
         };
         ossia_backend::preferences::save(home.path(), &preferences).unwrap();
         let manager = Manager::default();
-        manager.install(home.path().to_path_buf(), RealEsrganVariant::Fp16);
+        manager.install(home.path().to_path_buf(), RealEsrganVariant::X4Fp32);
         let deadline = std::time::Instant::now() + Duration::from_secs(180);
         loop {
             let status = manager.status(home.path()).unwrap();
             let model = status
                 .models
                 .iter()
-                .find(|entry| entry.model == RealEsrganVariant::Fp16)
+                .find(|entry| entry.model == RealEsrganVariant::X4Fp32)
                 .unwrap();
             if !model.downloading {
                 assert!(model.error.is_none(), "{:?}", model.error);

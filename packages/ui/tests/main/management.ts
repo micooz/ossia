@@ -426,7 +426,7 @@ export async function mockManagement(
       error: null as string | null,
     };
     const muscriptor = {
-      model: 'medium-int4',
+      model: 'medium-fp8',
       installedModels: [] as string[],
       supported: true,
       enabled: false,
@@ -434,10 +434,10 @@ export async function mockManagement(
       downloading: false,
       progress: 0,
       error: null as string | null,
-      models: ['small-fp32', 'medium-int4', 'medium-fp16'].map((model) => ({
+      models: ['small-fp32', 'medium-fp8', 'medium-fp16'].map((model) => ({
         model,
         recommended: model === 'medium-fp16',
-        enabled: model === 'medium-int4',
+        enabled: model === 'medium-fp8',
         installed: false,
         downloading: false,
         waiting: false,
@@ -448,7 +448,7 @@ export async function mockManagement(
     const realesrgan = {
       supported: true,
       enabled: false,
-      models: ['fp32', 'fp16'].map((model) => ({
+      models: ['fp32', 'x4-fp32'].map((model) => ({
         model,
         enabled: false,
         installed: false,

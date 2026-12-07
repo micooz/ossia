@@ -94,3 +94,18 @@ fn omitted_edit_author_defaults_to_ossia() {
     .unwrap();
     assert_eq!(edit.author, DEFAULT_AUTHOR);
 }
+
+#[test]
+fn legacy_realesrgan_preferences_keep_x2_and_drop_retired_fp16() {
+    let mut input = serde_json::to_value(ossia_types::UiPreferences::default()).unwrap();
+    input["realesrganEnabled"] = serde_json::json!(true);
+    input["realesrganModels"] = serde_json::json!(["fp32", "fp16"]);
+    let preferences: ossia_types::UiPreferences = serde_json::from_value(input).unwrap();
+    assert!(preferences.realesrgan_enabled);
+    assert_eq!(
+        preferences.realesrgan_models,
+        vec![ossia_types::RealEsrganVariant::Fp32]
+    );
+    let encoded = serde_json::to_value(preferences).unwrap();
+    assert_eq!(encoded["realesrganModels"], serde_json::json!(["fp32"]));
+}

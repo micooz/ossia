@@ -10,7 +10,7 @@ fn main() {
         entries.push(json!({"group":"audiveris", "path":format!("audiveris/{version}/{name}"), "url":format!("https://github.com/Audiveris/audiveris/releases/download/{version}/{name}"), "size":size, "sha256":sha256}));
     }
     let release = ocr_data::target();
-    for model in [RealEsrganVariant::Fp32, RealEsrganVariant::Fp16] {
+    for model in [RealEsrganVariant::Fp32, RealEsrganVariant::X4Fp32] {
         let (name, size, sha256) = realesrgan::file(model);
         entries.push(json!({"group":"realesrgan", "path":format!("realesrgan/{}/{}/{name}", realesrgan::REPOSITORY, realesrgan::REVISION), "url":format!("https://huggingface.co/{}/resolve/{}/{name}", realesrgan::REPOSITORY, realesrgan::REVISION), "size":size, "sha256":sha256}));
     }
@@ -23,6 +23,7 @@ fn main() {
         let (size, sha256) = ocr_data::metadata(release, language);
         entries.push(json!({"group":"tessdata", "path":format!("tessdata/{}/{code}.traineddata", release.version), "url":format!("https://raw.githubusercontent.com/tesseract-ocr/tessdata/{}/{code}.traineddata", release.version), "size":size, "sha256":sha256}));
     }
+    let mut muscriptor_paths = std::collections::HashMap::new();
     for variant in muscriptor::VARIANTS {
         let model = muscriptor::model(variant);
         for &(name, size, sha256) in model.files {
@@ -30,7 +31,16 @@ fn main() {
                 "{}/{}/{}",
                 model.repository, model.revision, model.directory
             );
-            entries.push(json!({"group":format!("muscriptor/{}", model.repository), "path":format!("muscriptor/{}/{name}", dir.trim_end_matches('/')), "url":format!("https://huggingface.co/{}/resolve/{}/{name}", model.repository, format!("{}/{}", model.revision, model.directory).trim_end_matches('/')), "size":size, "sha256":sha256}));
+            let path = format!("muscriptor/{}/{name}", dir.trim_end_matches('/'));
+            if let Some(previous) = muscriptor_paths.insert(path.clone(), (size, sha256)) {
+                assert_eq!(
+                    previous,
+                    (size, sha256),
+                    "conflicting MuScriptor artifact metadata"
+                );
+                continue;
+            }
+            entries.push(json!({"group":format!("muscriptor/{}", model.repository), "path":path, "url":format!("https://huggingface.co/{}/resolve/{}/{name}", model.repository, format!("{}/{}", model.revision, model.directory).trim_end_matches('/')), "size":size, "sha256":sha256}));
         }
     }
     println!("{}", serde_json::to_string_pretty(&entries).unwrap());

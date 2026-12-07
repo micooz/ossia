@@ -13,13 +13,16 @@ fn main() {
         .is_some_and(|arg| arg == "__realesrgan_worker")
     {
         let args: Vec<_> = std::env::args_os().skip(2).collect();
-        if args.len() != 3 {
+        if args.len() != 4 || !matches!(args[3].to_str(), Some("2" | "4")) {
             eprintln!("invalid Real-ESRGAN worker arguments");
             std::process::exit(1);
         }
-        if let Err(error) =
-            ossia_models::realesrgan::run(args[0].as_ref(), args[1].as_ref(), args[2].as_ref())
-        {
+        if let Err(error) = ossia_models::realesrgan::run(
+            args[0].as_ref(),
+            args[1].as_ref(),
+            args[2].as_ref(),
+            if args[3] == "2" { 2 } else { 4 },
+        ) {
             eprintln!("Real-ESRGAN worker: {error:#}");
             std::process::exit(1);
         }

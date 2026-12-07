@@ -114,13 +114,8 @@ fn confirmation_reuses_original_model_after_selection_changes() {
     let input = b"original audio";
     let input_hash = ContentHash::of(input);
     let token = ContentHash::of(b"confirmed candidate");
-    let model = crate::muscriptor::model(MuscriptorVariant::SmallFp32);
     let root = home.path().join("imports/audio/muscriptor");
-    let cache = root.join(format!(
-        "{input_hash}-{}-{}",
-        model.revision,
-        crate::muscriptor::ADAPTER_VERSION
-    ));
+    let cache = cache_path(&root, &input_hash, MuscriptorVariant::SmallFp32, None);
     fs::create_dir_all(&cache).unwrap();
     let midi = include_bytes!(concat!(
         env!("CARGO_MANIFEST_DIR"),
@@ -153,6 +148,7 @@ fn confirmation_reuses_original_model_after_selection_changes() {
     assert_eq!(variant, MuscriptorVariant::SmallFp32);
     context.midi_notation = Some(ossia_types::MidiNotation {
         engine: ossia_types::MidiNotationEngine::Ossia,
+        ..Default::default()
     });
     let (reused, reused_path, _, _) =
         transcribe(home.path(), input, Some(&token), &context).unwrap();
@@ -186,5 +182,48 @@ fn rejects_model_change_after_job_submission() {
             .unwrap_err()
             .code,
         ErrorCode::Conflict
+    );
+}
+
+#[test]
+fn legacy_small_confirmation_is_reused_after_model_migration() {
+    let home = tempfile::tempdir().unwrap();
+    let input = b"audio-small";
+    let hash = ContentHash::of(input);
+    let token = ContentHash::of(b"confirmation-small");
+    let root = home.path().join("imports/audio/muscriptor");
+    let legacy = legacy_variant_cache(&root, &hash, MuscriptorVariant::SmallFp32, None).unwrap();
+    let current = cache_path(&root, &hash, MuscriptorVariant::SmallFp32, None);
+    assert_ne!(legacy, current);
+    fs::create_dir_all(&legacy).unwrap();
+    let midi = include_bytes!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../tests/fixtures/inputs/midi-valid.mid"
+    ));
+    fs::write(legacy.join("output.mid"), midi).unwrap();
+    fs::write(legacy.join("output.sha256"), ContentHash::of(midi).as_str()).unwrap();
+    fs::write(legacy.join(format!("confirmation-{token}")), b"").unwrap();
+    let prefs = UiPreferences {
+        muscriptor_enabled: true,
+        ..UiPreferences::default()
+    };
+    crate::preferences::save(home.path(), &prefs).unwrap();
+    let mut context = RunContext::new(Duration::from_secs(5));
+    context.model_service = Some("muscriptor-small-fp32".into());
+    context.model_service_config = Some(
+        super::super::super::model_services::muscriptor_fingerprint(MuscriptorVariant::SmallFp32),
+    );
+    let (result, path, _, _) = transcribe(home.path(), input, Some(&token), &context).unwrap();
+    assert_eq!(result, midi);
+    assert_eq!(path, legacy.join("output.mid"));
+}
+
+#[test]
+fn medium_variants_do_not_share_cached_transcriptions() {
+    let root = Path::new("/tmp/test-muscriptor-cache");
+    let hash = ContentHash::of(b"audio");
+    assert_ne!(
+        cache_path(root, &hash, MuscriptorVariant::MediumFp16, None),
+        cache_path(root, &hash, MuscriptorVariant::MediumFp8, None)
     );
 }

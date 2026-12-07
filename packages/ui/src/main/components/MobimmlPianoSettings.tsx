@@ -8,7 +8,7 @@ import type { MobimmlPianoStatus } from '../../generated/protocol.ts';
 import { useI18n } from '../../i18n.tsx';
 import { DeleteDownloadButton } from './DeleteDownloadButton.tsx';
 
-const modelUrl = 'https://huggingface.co/LanOss/mobimml-piano-transcription';
+const modelUrl = 'https://huggingface.co/ossia-music/piano-transcription-onnx';
 const projectUrl = 'https://github.com/bytedance/piano_transcription';
 
 export function MobimmlPianoSettings({
@@ -113,7 +113,7 @@ export function MobimmlPianoSettings({
             <span className="setting-note" id="mobimml-piano-description">
               {t('mobimmlPianoDescription')}
               <br />
-              {t('audioSource', { source: 'LanOss/mobimml-piano-transcription' })}{' '}
+              {t('audioSource', { source: 'ossia-music/piano-transcription-onnx' })}{' '}
               <a
                 className="omr-docs-link audiveris-link"
                 href={modelUrl}
@@ -135,6 +135,8 @@ export function MobimmlPianoSettings({
               {' · '}
               {t(status?.installed ? 'audioModelSize' : 'audioDownloadSize', { size: '147 MiB' })}
               {status?.installed && ` · ${t('audioInstalled')}`}
+              <br />
+              {t('audioLicense', { license: 'CC BY 4.0' })}
             </span>
             {status && !status.supported && (
               <span className="setting-note">{t('audioUnsupported')}</span>

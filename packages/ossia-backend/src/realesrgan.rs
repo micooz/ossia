@@ -1,24 +1,24 @@
-//! Metadata for the optional Real-ESRGAN x2 ONNX models.
+//! Metadata for the optional Real-ESRGAN ONNX models.
 
 use ossia_types::RealEsrganVariant as Variant;
 use std::path::{Path, PathBuf};
 
 /// Published model repository and fixed revision.
-pub const REPOSITORY: &str = "skillsafe-ai/realesrgan-x2plus";
-pub const REVISION: &str = "8166b63ed4baafea3c2867a01050c6af919527d7";
+pub const REPOSITORY: &str = "ossia-music/realesrgan-onnx";
+pub const REVISION: &str = "b87499df2d33499ec1af6e6478d803c09223a519";
 
 /// File name, byte length and SHA-256 of the pinned export.
 pub fn file(variant: Variant) -> (&'static str, u64, &'static str) {
     match variant {
         Variant::Fp32 => (
-            "model.onnx",
-            67_076_136,
-            "7eb5e9eb507df603c0c04b49b23c86a362e0a01575bfbbac891d970f9c331888",
+            "realesrgan_x2_fp32.onnx",
+            67_075_989,
+            "324915896310b5fe5e23b9a8e3c39eea7d2325ce7d47843dcf7bd70b2b7fc953",
         ),
-        Variant::Fp16 => (
-            "model_fp16.onnx",
-            33_771_615,
-            "382dc047b478d71200ff76e9fdb920953106a8ac63380ca7370aba357c44cc5f",
+        Variant::X4Fp32 => (
+            "realesrgan_x4_fp32.onnx",
+            67_051_650,
+            "ec90f9f71386729be0d7ffb324ac4c61a55f3539c8e7ff42ab57984952005ce9",
         ),
     }
 }

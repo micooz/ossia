@@ -18,16 +18,16 @@ test('Real-ESRGAN variants are enabled and cancelled independently', async ({ pa
     .toContain('https://github.com/xinntao/Real-ESRGAN');
   await page.getByRole('switch', { name: '启用 Real-ESRGAN 图片高清化模型' }).click();
   const fp32 = page.getByRole('switch', { name: 'x2 FP32' });
-  const fp16 = page.getByRole('switch', { name: 'x2 FP16' });
+  const x4 = page.getByRole('switch', { name: 'x4 FP32' });
   await fp32.click();
   await expect(fp32).toBeChecked();
-  await expect(fp16).not.toBeChecked();
-  await fp16.click();
-  await expect(fp16).toBeChecked();
+  await expect(x4).not.toBeChecked();
+  await x4.click();
+  await expect(x4).toBeChecked();
   await expect(page.getByRole('progressbar', { name: '下载中…40%' })).toHaveCount(2);
   await fp32.click();
   await expect(fp32).not.toBeChecked();
-  await expect(fp16).toBeChecked();
+  await expect(x4).toBeChecked();
 });
 
 test('about description keeps a consistent maximum width across fonts', async ({ page }) => {
@@ -569,17 +569,17 @@ test('Piano Transcription (ByteDance) is independently enabled and its download 
   await expect(groups.nth(1)).toContainText('Beat This!');
   await expect(groups.nth(2)).toContainText('Piano Transcription (ByteDance)');
   await expect(groups.nth(1).getByText('推荐', { exact: true })).toBeVisible();
-  await expect(groups.nth(1)).toContainText(
-    '拍点检测模型，用于提升 MIDI 转可读乐谱的质量，模型权重采用 MIT 许可。',
-  );
-  await expect(page.getByText('钢琴独奏音频转写模型，模型权重采用 CC BY 4.0 许可。')).toBeVisible();
+  await expect(groups.nth(1)).toContainText('拍点检测模型，用于提升 MIDI 转可读乐谱的质量。');
+  await expect(groups.nth(1)).toContainText('许可：MIT');
+  await expect(groups.nth(2)).toContainText('钢琴独奏音频转写模型。');
+  await expect(groups.nth(2)).toContainText('许可：CC BY 4.0');
   await expect(page.getByRole('link', { name: '在 GitHub 上查看钢琴转写项目' })).toHaveAttribute(
     'href',
     'https://github.com/bytedance/piano_transcription',
   );
   await expect(
     page.getByRole('link', { name: '查看模型来源: Piano Transcription (ByteDance)' }),
-  ).toHaveAttribute('href', 'https://huggingface.co/LanOss/mobimml-piano-transcription');
+  ).toHaveAttribute('href', 'https://huggingface.co/ossia-music/piano-transcription-onnx');
   await expect(piano).not.toBeChecked();
   await piano.click();
   await expect(piano).toBeChecked();
@@ -629,7 +629,7 @@ test('audio models can be enabled independently and download automatically', asy
   await page.getByRole('button', { name: '音频转谱', exact: true }).click();
   const enabled = page.getByRole('switch', { name: '启用 MuScriptor 模型' });
   const small = page.getByRole('switch', { name: 'Small FP32' });
-  const medium = page.getByRole('switch', { name: 'Medium INT4' });
+  const medium = page.getByRole('switch', { name: 'Medium FP8' });
   await expect(small).toHaveCount(0);
   await enabled.click();
   await expect(page.getByText('许可：CC BY-NC 4.0', { exact: true })).toHaveCount(3);
@@ -768,7 +768,7 @@ test('audio settings keep their state while refreshing after navigation', async 
   );
   await enabled.click();
   await expect(enabled).toBeChecked();
-  await expect(page.getByRole('switch', { name: 'Medium INT4' })).toBeChecked();
+  await expect(page.getByRole('switch', { name: 'Medium FP8' })).toBeChecked();
   await page.getByRole('button', { name: '常规', exact: true }).click();
   await page.evaluate(() =>
     (window as Window & { holdMuscriptorStatus?: () => void }).holdMuscriptorStatus?.(),
@@ -782,7 +782,7 @@ test('audio settings keep their state while refreshing after navigation', async 
     )
     .toBe(true);
   await expect(enabled).toBeChecked();
-  await expect(page.getByRole('switch', { name: 'Medium INT4' })).toBeChecked();
+  await expect(page.getByRole('switch', { name: 'Medium FP8' })).toBeChecked();
   await page.evaluate(() =>
     (window as Window & { releaseMuscriptorStatus?: () => boolean }).releaseMuscriptorStatus?.(),
   );

@@ -22,7 +22,7 @@ test('model download errors appear once in a toast and can recur after retry', a
         return {
           ...status,
           models: status.models.map((model) =>
-            model.model === 'medium-int4'
+            model.model === 'medium-fp8'
               ? {
                   ...model,
                   enabled: failed ? false : model.enabled,
@@ -39,14 +39,14 @@ test('model download errors appear once in a toast and can recur after retry', a
     };
   });
   const toast = page.locator('.toast-region').getByRole('alert');
-  await expect(toast).toContainText('Medium INT4：Model download failed');
+  await expect(toast).toContainText('Medium FP8：Model download failed');
   await expect(toast).toContainText('可在“设置 → 关于”切换下载源后重试。');
   await expect(page.locator('.settings-list [role="alert"]')).toHaveCount(0);
   await toast.getByRole('button').click();
   await expect(toast).toHaveCount(0);
   await page.waitForTimeout(1200);
   await expect(toast).toHaveCount(0);
-  const model = page.getByRole('switch', { name: 'Medium INT4' });
+  const model = page.getByRole('switch', { name: 'Medium FP8' });
   await expect(model).not.toBeChecked();
   await expect(page.getByRole('button', { name: '重试下载' })).toHaveCount(0);
   await model.click();
@@ -54,6 +54,6 @@ test('model download errors appear once in a toast and can recur after retry', a
   await page.evaluate(() =>
     (window as Window & { failAudioDownload?: () => void }).failAudioDownload?.(),
   );
-  await expect(toast).toContainText('Medium INT4：Model download failed');
+  await expect(toast).toContainText('Medium FP8：Model download failed');
   await expect(model).not.toBeChecked();
 });

@@ -20,6 +20,7 @@ pub enum MuscriptorVariant {
     #[default]
     MediumInt4,
     MediumFp16,
+    MediumFp8,
 }
 
 impl MuscriptorVariant {
@@ -28,6 +29,7 @@ impl MuscriptorVariant {
             Self::SmallFp32 => "small-fp32",
             Self::MediumInt4 => "medium-int4",
             Self::MediumFp16 => "medium-fp16",
+            Self::MediumFp8 => "medium-fp8",
         }
     }
 }

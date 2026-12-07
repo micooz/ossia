@@ -103,10 +103,10 @@
     "inputSchema": {
       "$defs": {
         "RealEsrganVariant": {
-          "description": "Real-ESRGAN x2 model precision.",
+          "description": "Real-ESRGAN model variant.",
           "enum": [
             "fp32",
-            "fp16"
+            "x4-fp32"
           ],
           "type": "string"
         }

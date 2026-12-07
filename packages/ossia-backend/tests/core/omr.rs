@@ -253,12 +253,12 @@ fn audio_service_does_not_affect_score_service_selection() {
     let home = tempfile::tempdir().unwrap();
     let preferences = UiPreferences {
         muscriptor_enabled: true,
-        muscriptor_models: Some(vec![ossia_types::MuscriptorVariant::MediumInt4]),
+        muscriptor_models: Some(vec![ossia_types::MuscriptorVariant::MediumFp8]),
         audiveris_enabled: true,
         ..UiPreferences::default()
     };
     crate::preferences::save(home.path(), &preferences).unwrap();
-    let variant = ossia_types::MuscriptorVariant::MediumInt4;
+    let variant = ossia_types::MuscriptorVariant::MediumFp8;
     let model = crate::muscriptor::model_dir(home.path(), variant);
     std::fs::create_dir_all(&model).unwrap();
     for (name, size, _) in crate::muscriptor::model(variant).files {
@@ -270,7 +270,7 @@ fn audio_service_does_not_affect_score_service_selection() {
     assert_eq!(super::select(home.path(), None).unwrap(), "audiveris");
     assert_eq!(
         super::services::select_audio(home.path(), None, ossia_types::InputFormat::Wav).unwrap(),
-        "muscriptor-medium-int4"
+        "muscriptor-medium-fp8"
     );
     assert!(super::services::select_audio(
         home.path(),

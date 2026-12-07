@@ -838,6 +838,12 @@ async fn management_muscriptor_set_model(
     model: ossia_types::MuscriptorVariant,
     enabled: bool,
 ) -> Result<()> {
+    if enabled && !ossia_backend::muscriptor::VARIANTS.contains(&model) {
+        return Err(AppError::new(
+            ErrorCode::RuntimeUnavailable,
+            "MuScriptor model is no longer supported",
+        ));
+    }
     let home = config(&state)?.home;
     let _file_guard = ossia_backend::preferences::lock(&home)?;
     let _guard = state

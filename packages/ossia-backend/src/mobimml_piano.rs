@@ -1,11 +1,11 @@
 //! Pinned local piano transcription model.
 use std::path::{Path, PathBuf};
 
-pub const REPOSITORY: &str = "LanOss/mobimml-piano-transcription";
-pub const REVISION: &str = "7dff58faf160d4c0bf13be48e30e614faecdba72";
+pub const REPOSITORY: &str = "ossia-music/piano-transcription-onnx";
+pub const REVISION: &str = "909c172ce0fc045c2953644aa7b9c85a7d428447";
 pub const FILENAME: &str = "piano_transcription.onnx";
-pub const SIZE: u64 = 154_214_201;
-pub const SHA256: &str = "6ec4f07640837df2fcd2cede9c540865acff341def93fbd6432548dee169195a";
+pub const SIZE: u64 = 154_214_202;
+pub const SHA256: &str = "0e451a3dc04c4eba1b7ba980264ccaeafe45b115252d3d5892bbc5764c45356e";
 pub const ADAPTER_VERSION: &str = "1";
 
 pub fn model_dir(home: &Path) -> PathBuf {

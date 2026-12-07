@@ -127,8 +127,8 @@ Compare the downloaded SHA-256 with `assets[].digest`.
 
 ## Model service dependencies
 
-The Ossia source serves pinned Audiveris installers, Tesseract language data and
-MuScriptor model files at `GET <base-url>/dependencies/<project>/<version-or-revision>/<original-file-name>`.
+The Ossia source serves pinned Audiveris installers, Tesseract language data,
+Real-ESRGAN, Beat This!, Piano Transcription and MuScriptor model files at `GET <base-url>/dependencies/<project>/<version-or-revision>/<original-file-name>`.
 The client verifies the expected size and SHA-256 before installation. The
 dependency manifest provides the exact upstream URLs, object paths and checksums:
 
@@ -158,7 +158,8 @@ JSON file with an entry for every `group` in the manifest:
 }
 ```
 
-Add entries for `tessdata` and each `muscriptor/<repository>` group. Do not
+Add entries for every manifest group, including `tessdata`, `realesrgan`,
+`beat-this`, `mobimml-piano` and each `muscriptor/<repository>` group. Do not
 approve a group without verifying its terms. MuScriptor models have
 non-commercial restrictions and additional conditions; review each converted
 model individually.

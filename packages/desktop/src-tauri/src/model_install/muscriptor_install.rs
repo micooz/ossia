@@ -6,10 +6,12 @@ fn install_lock(variant: MuscriptorVariant) -> &'static tokio::sync::Mutex<()> {
     static SMALL_FP32: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
     static MEDIUM_INT4: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
     static MEDIUM_FP16: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+    static MEDIUM_FP8: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
     match variant {
         MuscriptorVariant::SmallFp32 => &SMALL_FP32,
         MuscriptorVariant::MediumInt4 => &MEDIUM_INT4,
         MuscriptorVariant::MediumFp16 => &MEDIUM_FP16,
+        MuscriptorVariant::MediumFp8 => &MEDIUM_FP8,
     }
 }
 
@@ -66,7 +68,10 @@ impl Manager {
                 }
             })
             .collect();
-        let model = selected.first().copied().unwrap_or_default();
+        let model = selected
+            .first()
+            .copied()
+            .unwrap_or(MuscriptorVariant::MediumFp16);
         let current = models.iter().find(|entry| entry.model == model).unwrap();
         Ok(MuscriptorInstallStatus {
             model,
@@ -335,6 +340,10 @@ where
         return Err(failure("Download cancelled"));
     }
     let destination = ossia_backend::muscriptor::model_dir(home, variant);
+    let parent = destination
+        .parent()
+        .ok_or_else(|| failure("Invalid model path"))?;
+    fs::create_dir_all(parent).map_err(failure)?;
     if destination.exists() {
         let backup = tempfile::Builder::new()
             .prefix(".old-")

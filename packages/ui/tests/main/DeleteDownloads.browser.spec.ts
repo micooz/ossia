@@ -98,7 +98,7 @@ test('downloaded dependencies require confirmation and can be removed individual
   await page.screenshot({ path: testInfo.outputPath('audio-downloads.png') });
   for (const [label, key] of [
     ['Small FP32', 'small-fp32'],
-    ['Medium INT4', 'medium-int4'],
+    ['Medium FP8', 'medium-fp8'],
     ['Medium FP16', 'medium-fp16'],
   ] as const) {
     await page.getByRole('button', { name: `删除 ${label}`, exact: true }).click();

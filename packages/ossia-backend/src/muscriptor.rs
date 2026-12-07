@@ -5,8 +5,8 @@ use std::path::{Path, PathBuf};
 pub const ADAPTER_VERSION: &str = "1";
 pub const VARIANTS: [MuscriptorVariant; 3] = [
     MuscriptorVariant::SmallFp32,
-    MuscriptorVariant::MediumInt4,
     MuscriptorVariant::MediumFp16,
+    MuscriptorVariant::MediumFp8,
 ];
 
 /// Immutable model origin, download manifest and worker interface.
@@ -44,43 +44,56 @@ pub fn model(variant: MuscriptorVariant) -> Model {
             ],
         },
         MuscriptorVariant::SmallFp32 => Model {
-            repository: "unifolia/muscriptor-small-onnx",
-            revision: "15dd43dd431b7b12c0fb2f771bb57dea0cc2d7fa",
+            repository: "ossia-music/muscriptor-onnx",
+            revision: "814800ba90dd65ea13d4af84814ad51c820a9a0a",
             directory: "",
-            worker: Some("small-fp32"),
+            worker: Some("unified-small-fp32"),
             files: &[
                 (
-                    "muscriptor-small-cond.onnx",
-                    6_799_538,
-                    "bfdd8edb30affe9f085cf145400cbd3b320822946468a42d88664d2cd1d91d6b",
+                    "small-conditioner.onnx",
+                    6_779_526,
+                    "a9bd52b8857555e49999e8c8d826e9cfdbf6a8dd765663fb71410d1ffe4ebdeb",
                 ),
                 (
-                    "muscriptor-small-lm.onnx",
-                    405_211_928,
-                    "88231c3343ecb11f8e3cba4dbf22835e7398122425025a5c00c60e4dfd2e1c66",
+                    "small-decoder-fp32.onnx",
+                    405_205_710,
+                    "df826801dc26f767080b190af5d2d6961aca20617306f75bc9a84d1a4a8aa237",
                 ),
             ],
         },
         MuscriptorVariant::MediumFp16 => Model {
-            repository: "happytunesai/muscriptor-medium-onnx",
-            revision: "89d0c7a60707c5442cd68046c98f28dbf94e0dbd",
+            repository: "ossia-music/muscriptor-onnx",
+            revision: "814800ba90dd65ea13d4af84814ad51c820a9a0a",
             directory: "",
-            worker: Some("medium-fp16"),
+            worker: Some("unified-medium-fp16"),
             files: &[
                 (
-                    "frontend.onnx",
-                    8_332_373,
-                    "16cb0d7fbb48de0acf8e254af77af436d7dfadb730e44a23d0dc3fb88c345f3e",
+                    "medium-conditioner.onnx",
+                    8_334_986,
+                    "211f5d5cf75e46e39dace1174c3dc923c1de0fb94b43b5af091796ed50a0eae7",
                 ),
                 (
-                    "decoder.onnx",
-                    58_612,
-                    "d2715d62f04e83bc55705b8220fecc73edee4cf45424619cb27ca2ca9045d551",
+                    "medium-decoder-fp16.onnx",
+                    613_140_981,
+                    "cd56ffdaed50f793c9ed51be148f1516337f4aa40f8a3f61ed0163d0d638ca8e",
+                ),
+            ],
+        },
+        MuscriptorVariant::MediumFp8 => Model {
+            repository: "ossia-music/muscriptor-onnx",
+            revision: "814800ba90dd65ea13d4af84814ad51c820a9a0a",
+            directory: "",
+            worker: Some("unified-medium-fp8"),
+            files: &[
+                (
+                    "medium-conditioner.onnx",
+                    8_334_986,
+                    "211f5d5cf75e46e39dace1174c3dc923c1de0fb94b43b5af091796ed50a0eae7",
                 ),
                 (
-                    "decoder.onnx.data",
-                    626_089_984,
-                    "f028d32fa0d231c7896a7c3db5f26c64311044b1c9502efe6f7dcd5b17083100",
+                    "medium-decoder-fp8.onnx",
+                    312_146_310,
+                    "317de63ddca17188c3b42b8994c412590d60fe1ebd18720cb0ed2f9166a22e81",
                 ),
             ],
         },
@@ -88,7 +101,12 @@ pub fn model(variant: MuscriptorVariant) -> Model {
 }
 
 pub fn model_dir(home: &Path, variant: MuscriptorVariant) -> PathBuf {
-    crate::model_paths::audio(home, "muscriptor").join(model(variant).revision)
+    let root = crate::model_paths::audio(home, "muscriptor").join(model(variant).revision);
+    if variant == MuscriptorVariant::MediumInt4 {
+        root
+    } else {
+        root.join(variant.id())
+    }
 }
 
 pub fn installed(home: &Path, variant: MuscriptorVariant) -> bool {

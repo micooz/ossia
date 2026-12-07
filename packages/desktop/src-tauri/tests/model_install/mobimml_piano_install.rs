@@ -1,5 +1,54 @@
 use super::*;
 
+#[cfg(any(
+    all(target_os = "macos", target_arch = "aarch64"),
+    all(target_os = "windows", target_arch = "x86_64")
+))]
+async fn download_and_infer(source: ossia_types::UpdateSource) {
+    let home = tempfile::tempdir().unwrap();
+    let mut preferences = ossia_backend::preferences::load(home.path()).unwrap();
+    preferences.update_source = source;
+    ossia_backend::preferences::save(home.path(), &preferences).unwrap();
+    let (_sender, receiver) = tokio::sync::watch::channel(false);
+    let state = Arc::new(Mutex::new(State::default()));
+    install(home.path(), receiver, state.clone(), 0)
+        .await
+        .unwrap();
+    assert!(ossia_backend::mobimml_piano::installed(home.path()));
+    assert_eq!(state.lock().unwrap().progress, 100);
+    let model = ossia_backend::mobimml_piano::model_dir(home.path())
+        .join(ossia_backend::mobimml_piano::FILENAME);
+    let input = std::env::var_os("OSSIA_TEST_PIANO_WAV").expect("OSSIA_TEST_PIANO_WAV is required");
+    let output = home.path().join("output.mid");
+    ossia_models::mobimml_piano::run(&[
+        model.into_os_string(),
+        input,
+        output.clone().into_os_string(),
+    ])
+    .unwrap();
+    assert!(fs::read(output).unwrap().starts_with(b"MThd"));
+}
+
+#[cfg(any(
+    all(target_os = "macos", target_arch = "aarch64"),
+    all(target_os = "windows", target_arch = "x86_64")
+))]
+#[tokio::test]
+#[ignore = "downloads the piano model and requires OSSIA_TEST_PIANO_WAV"]
+async fn downloads_official_source_and_runs_inference() {
+    download_and_infer(ossia_types::UpdateSource::Github).await;
+}
+
+#[cfg(any(
+    all(target_os = "macos", target_arch = "aarch64"),
+    all(target_os = "windows", target_arch = "x86_64")
+))]
+#[tokio::test]
+#[ignore = "downloads the piano model and requires OSSIA_TEST_PIANO_WAV"]
+async fn downloads_ossia_mirror_and_runs_inference() {
+    download_and_infer(ossia_types::UpdateSource::Ossia).await;
+}
+
 #[tokio::test]
 async fn cancellation_before_download_preserves_existing_model() {
     let home = tempfile::tempdir().unwrap();

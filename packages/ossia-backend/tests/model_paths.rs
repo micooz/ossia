@@ -107,6 +107,7 @@ fn migrated_files_remain_installed() {
                 .path()
                 .join("audio/muscriptor")
                 .join(muscriptor::model(variant).revision)
+                .join(variant.id())
                 .join(name),
             *size,
         );

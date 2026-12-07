@@ -1,4 +1,4 @@
-//! Tiled inference for the Real-ESRGAN x2 model.
+//! Tiled inference for the Real-ESRGAN models.
 
 use anyhow::{anyhow, bail, Result};
 use image::{DynamicImage, ImageDecoder, ImageReader, RgbImage};
@@ -10,8 +10,11 @@ const PAD: u32 = 16;
 const MAX_EDGE: u32 = 20_000;
 const MAX_OUTPUT_PIXELS: u64 = 19_000_000;
 
-/// Enhance one image using an ONNX model and save its native 2x PNG output.
-pub fn run(model: &Path, input: &Path, output: &Path) -> Result<()> {
+/// Enhance one image using an ONNX model and save its native-scale PNG output.
+pub fn run(model: &Path, input: &Path, output: &Path, scale: u32) -> Result<()> {
+    if !matches!(scale, 2 | 4) {
+        bail!("unsupported Real-ESRGAN scale");
+    }
     let mut reader = ImageReader::open(input)?.with_guessed_format()?;
     let mut limits = image::Limits::default();
     limits.max_image_width = Some(MAX_EDGE);
@@ -21,10 +24,10 @@ pub fn run(model: &Path, input: &Path, output: &Path) -> Result<()> {
     let mut decoder = reader.into_decoder()?;
     let (width, height) = decoder.dimensions();
     let out_width = width
-        .checked_mul(2)
+        .checked_mul(scale)
         .ok_or_else(|| anyhow!("image too wide"))?;
     let out_height = height
-        .checked_mul(2)
+        .checked_mul(scale)
         .ok_or_else(|| anyhow!("image too tall"))?;
     if out_width > MAX_EDGE
         || out_height > MAX_EDGE
@@ -54,7 +57,7 @@ pub fn run(model: &Path, input: &Path, output: &Path) -> Result<()> {
         .with_intra_threads(4)
         .map_err(|error| anyhow!("{error}"))?
         .commit_from_file(model)?;
-    let mut result = RgbImage::new(width * 2, height * 2);
+    let mut result = RgbImage::new(width * scale, height * scale);
     let total = width.div_ceil(TILE) * height.div_ceil(TILE);
     let mut done = 0;
     for y in (0..height).step_by(TILE as usize) {
@@ -83,15 +86,22 @@ pub fn run(model: &Path, input: &Path, output: &Path) -> Result<()> {
             let tensor = Tensor::from_array(([1usize, 3, h, w], pixels))?;
             let outputs = session.run(ort::inputs!["input" => tensor])?;
             let (shape, values) = outputs["output"].try_extract_tensor::<f32>()?;
-            if shape.as_ref() != [1, 3, (h * 2) as i64, (w * 2) as i64]
+            if shape.as_ref()
+                != [
+                    1,
+                    3,
+                    (h * scale as usize) as i64,
+                    (w * scale as usize) as i64,
+                ]
                 || values.iter().any(|v| !v.is_finite())
             {
                 bail!("invalid Real-ESRGAN output");
             }
-            let (ow, oh) = (w * 2, h * 2);
-            for oy in y * 2..bottom * 2 {
-                for ox in x * 2..right * 2 {
-                    let offset = (oy - top_pad * 2) as usize * ow + (ox - left_pad * 2) as usize;
+            let (ow, oh) = (w * scale as usize, h * scale as usize);
+            for oy in y * scale..bottom * scale {
+                for ox in x * scale..right * scale {
+                    let offset =
+                        (oy - top_pad * scale) as usize * ow + (ox - left_pad * scale) as usize;
                     let pixel = result.get_pixel_mut(ox, oy);
                     for channel in 0..3 {
                         pixel[channel] = (values[channel * ow * oh + offset] * 255.0)

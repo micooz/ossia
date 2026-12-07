@@ -5,6 +5,7 @@ mod mel;
 mod midi;
 mod small;
 mod tokenizer;
+mod unified;
 use anyhow::{anyhow, Result};
 use ort::{
     memory::{AllocationDevice, Allocator, AllocatorType, MemoryInfo, MemoryType},
@@ -44,6 +45,14 @@ fn spectrogram(samples: &[f32]) -> Vec<f32> {
 }
 /// Run the CPU transcription worker with model directory, input WAV and output MIDI paths.
 pub fn run(args: &[std::ffi::OsString]) -> Result<()> {
+    if (args.len() == 4 || args.len() == 5) && args[0] == "unified-small-fp32" {
+        return unified::run(&args[1..], "unified-small-fp32");
+    }
+    if (args.len() == 4 || args.len() == 5)
+        && (args[0] == "unified-medium-fp16" || args[0] == "unified-medium-fp8")
+    {
+        return unified::run(&args[1..], &args[0].to_string_lossy());
+    }
     if (args.len() == 4 || args.len() == 5) && args[0] == "small-fp32" {
         return small::run(&args[1..]);
     }

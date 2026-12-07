@@ -271,6 +271,8 @@ fn legacy_preferences_use_the_default_storage_limit() {
             audiveris_enabled: false,
             muscriptor_enabled: false,
             muscriptor_models: Some(Vec::new()),
+            realesrgan_enabled: false,
+            realesrgan_models: Vec::new(),
             mobimml_piano_enabled: false,
             beat_this_enabled: false,
             audiveris_languages: Vec::new(),
@@ -318,6 +320,8 @@ fn round_trips_all_preferences() {
             ossia_types::MuscriptorVariant::SmallFp32,
             ossia_types::MuscriptorVariant::MediumFp16,
         ]),
+        realesrgan_enabled: true,
+        realesrgan_models: vec![ossia_types::RealEsrganVariant::X4Fp32],
         mobimml_piano_enabled: true,
         beat_this_enabled: true,
         audiveris_languages: vec![crate::AudiverisLanguage::Eng],
@@ -483,4 +487,12 @@ fn download_source_defaults_and_existing_choices_are_preserved() {
             "{saved}"
         );
     }
+}
+
+#[test]
+fn retired_muscriptor_int4_is_not_implicitly_replaced() {
+    let mut preferences = UiPreferences::default();
+    preferences.muscriptor_enabled = true;
+    preferences.muscriptor_models = Some(vec![ossia_types::MuscriptorVariant::MediumInt4]);
+    assert!(preferences.muscriptor_models().is_empty());
 }

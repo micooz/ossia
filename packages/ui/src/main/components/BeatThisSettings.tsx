@@ -137,6 +137,8 @@ export function BeatThisSettings({
               {' · '}
               {t(status?.installed ? 'audioModelSize' : 'audioDownloadSize', { size: '84 MiB' })}
               {status?.installed && ` · ${t('audioInstalled')}`}
+              <br />
+              {t('audioLicense', { license: 'MIT' })}
             </span>
             {status && !status.supported && (
               <span className="setting-note">{t('audioUnsupported')}</span>

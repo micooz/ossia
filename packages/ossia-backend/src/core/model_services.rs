@@ -71,8 +71,8 @@ pub(crate) fn list(home: &Path) -> Result<Vec<ModelService>> {
                 ossia_types::RealEsrganVariant::Fp32 => {
                     ("realesrgan-x2-fp32", "Real-ESRGAN x2 FP32")
                 }
-                ossia_types::RealEsrganVariant::Fp16 => {
-                    ("realesrgan-x2-fp16", "Real-ESRGAN x2 FP16")
+                ossia_types::RealEsrganVariant::X4Fp32 => {
+                    ("realesrgan-x4-fp32", "Real-ESRGAN x4 FP32")
                 }
             };
             let installed =
@@ -219,12 +219,14 @@ pub(crate) fn muscriptor_service(
         SmallFp32 => ("muscriptor-small-fp32", "MuScriptor Small FP32"),
         MediumInt4 => ("muscriptor-medium-int4", "MuScriptor Medium INT4"),
         MediumFp16 => ("muscriptor-medium-fp16", "MuScriptor Medium FP16"),
+        MediumFp8 => ("muscriptor-medium-fp8", "MuScriptor Medium FP8"),
     }
 }
 
 pub(crate) fn muscriptor_variant(id: &str) -> Option<ossia_types::MuscriptorVariant> {
     crate::muscriptor::VARIANTS
         .into_iter()
+        .chain(std::iter::once(ossia_types::MuscriptorVariant::MediumInt4))
         .find(|variant| muscriptor_service(*variant).0 == id)
 }
 
@@ -351,9 +353,10 @@ pub(super) fn muscriptor_fingerprint(
     let model = crate::muscriptor::model(variant);
     ossia_types::ContentHash::of(
         format!(
-            "{}:{}:{}",
+            "{}:{}:{}:{}",
             model.repository,
             model.revision,
+            variant.id(),
             crate::muscriptor::ADAPTER_VERSION
         )
         .as_bytes(),

@@ -1,13 +1,14 @@
 use crate::*;
 
-/// Real-ESRGAN x2 model precision.
+/// Real-ESRGAN model variant.
 #[derive(
     Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, schemars::JsonSchema, ts_rs::TS,
 )]
 #[serde(rename_all = "kebab-case")]
 pub enum RealEsrganVariant {
     Fp32,
-    Fp16,
+    #[serde(rename = "x4-fp32")]
+    X4Fp32,
 }
 
 /// Download and selection state for one Real-ESRGAN model.

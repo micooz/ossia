@@ -17,19 +17,19 @@ const models: { id: MuscriptorVariant; label: string; size: string; source: stri
     id: 'small-fp32',
     label: 'Small FP32',
     size: '393 MiB',
-    source: 'unifolia/muscriptor-small-onnx',
+    source: 'ossia-music/muscriptor-onnx',
   },
   {
-    id: 'medium-int4',
-    label: 'Medium INT4',
-    size: '213 MiB',
-    source: 'happyme531/muscriptor-medium-onnx',
+    id: 'medium-fp8',
+    label: 'Medium FP8',
+    size: '306 MiB',
+    source: 'ossia-music/muscriptor-onnx',
   },
   {
     id: 'medium-fp16',
     label: 'Medium FP16',
-    size: '605 MiB',
-    source: 'happytunesai/muscriptor-medium-onnx',
+    size: '593 MiB',
+    source: 'ossia-music/muscriptor-onnx',
   },
 ];
 

@@ -406,11 +406,10 @@ export const enUS = {
   realesrganProjectWebsite: 'View Real-ESRGAN on GitHub',
   modelRecommended: 'Recommended',
   beatThisDescription:
-    'A beat detection model that improves the quality of readable scores converted from MIDI. Model weights are licensed under MIT.',
+    'A beat detection model that improves the quality of readable scores converted from MIDI.',
   beatThisProjectWebsite: 'View Beat This! on GitHub',
   mobimmlPianoEnabled: 'Enable Piano Transcription (ByteDance) model',
-  mobimmlPianoDescription:
-    'A solo piano audio transcription model. Model weights are licensed under CC BY 4.0.',
+  mobimmlPianoDescription: 'A solo piano audio transcription model.',
   mobimmlPianoProjectWebsite: 'View the piano transcription project on GitHub',
   audioModelDescription:
     'A multi-instrument audio transcription model licensed under CC BY-NC 4.0 for non-commercial use.',
