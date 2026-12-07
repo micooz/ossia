@@ -6,8 +6,10 @@ import agentEn from './screenshots/10-agent-connected-en.png';
 import agentZh from './screenshots/10-agent-connected.png';
 import updatesEn from './screenshots/13-update-settings-en.png';
 import updatesZh from './screenshots/13-update-settings.png';
-import omrEn from './screenshots/14-omr-settings-en.png';
-import omrZh from './screenshots/14-omr-settings.png';
+import audioEn from './screenshots/model-audio-en.webp';
+import audioZh from './screenshots/model-audio-zh.webp';
+import omrEn from './screenshots/model-score-en.webp';
+import omrZh from './screenshots/model-score-zh.webp';
 import { detectInstallerTarget } from './site-platform.js';
 import translations from './translations.json';
 
@@ -24,6 +26,7 @@ const localeImages = {
   agent: { en: agentEn, zh: agentZh },
   updates: { en: updatesEn, zh: updatesZh },
   omr: { en: omrEn, zh: omrZh },
+  audio: { en: audioEn, zh: audioZh },
 };
 const languageButton = document.querySelector('.language');
 const meta = document.querySelector('meta[name="description"]');

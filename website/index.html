@@ -998,33 +998,33 @@
               <h3><span data-i18n="omr.title">Recognize images &amp; PDFs</span></h3>
               <p>
                 <span data-i18n="omr.description">
-                  Optical music recognition (OMR) is optional. Under Model services → Score
-                  recognition, enable local Audiveris or configure Ossia OMR or a self-hosted online
-                  service. Audiveris requires a download; optional language data supports English
-                  and Simplified Chinese lyrics and score text. Online services require an access
-                  key and upload the original file; a self-hosted service also requires its address.
-                  Without a configured service, the agent may still recognize the score using its
-                  own capabilities. Check the result against the original.
+                  Under Model services → Score transcription, enable local services or download
+                  models to help your agent recognize images and PDFs. You can configure multiple
+                  options. Online services upload the original file. Without a configured service or
+                  model, your agent may still recognize the score using its own capabilities. Check
+                  the result against the original.
                 </span>
               </p>
               <p>
                 <a
                   href="https://github.com/micooz/ossia/blob/main/packages/ossia-api/deploy/README.md"
                   data-i18n="omr.selfHostingLink"
-                  >Ossia OMR self-hosting guide</a
+                  >Ossia API self-hosting guide</a
                 >
               </p>
               <div class="figures figures-single">
                 <figure>
                   <a
-                    href="./assets/screenshots/14-omr-settings-en.png"
+                    href="./assets/screenshots/model-score-en.webp"
                     data-lightbox=""
                     aria-label="View full image: Score transcription settings"
                     data-i18n-aria-label="omr.settingsImageLink"
                     ><img
-                      src="./assets/screenshots/14-omr-settings-en.png"
+                      src="./assets/screenshots/model-score-en.webp"
                       data-locale-image="omr"
                       alt="Score transcription settings"
+                      width="1440"
+                      height="997"
                       loading="lazy"
                       decoding="async"
                       data-i18n-alt="omr.settingsImageAlt"
@@ -1039,15 +1039,35 @@
               <h3><span data-i18n="audio.title">Transcribe audio</span></h3>
               <p>
                 <span data-i18n="audio.description">
-                  Audio transcription is experimental. On an Apple Silicon Mac, enable the local
-                  MuScriptor service and at least one model under Model services → Audio
-                  transcription. The model files are downloaded when first enabled. Ask your agent
-                  to import an audio recording as a score; it can convert the audio to WAV if needed
-                  and refine the resulting MIDI draft. Check the rhythm, pitches, and voices against
-                  the original audio. MuScriptor models use the CC BY-NC 4.0 non-commercial license.
+                  Audio transcription is experimental. Under Model services → Audio transcription,
+                  download and enable models for your agent to use. You can configure multiple
+                  models. Ask your agent to import audio as a score, then check and refine the
+                  result against the original. Review each model’s license and terms before use.
                 </span>
               </p>
               <p><code data-i18n="audio.example">/ossia Import this audio as a score.</code></p>
+              <div class="figures figures-single">
+                <figure>
+                  <a
+                    href="./assets/screenshots/model-audio-en.webp"
+                    data-lightbox=""
+                    aria-label="View full image: Audio transcription settings"
+                    data-i18n-aria-label="audio.settingsImageLink"
+                    ><img
+                      src="./assets/screenshots/model-audio-en.webp"
+                      data-locale-image="audio"
+                      alt="Audio transcription settings"
+                      width="1440"
+                      height="997"
+                      loading="lazy"
+                      decoding="async"
+                      data-i18n-alt="audio.settingsImageAlt"
+                  /></a>
+                  <figcaption>
+                    <span data-i18n="audio.settingsImageCaption">Audio transcription settings</span>
+                  </figcaption>
+                </figure>
+              </div>
             </section>
             <section id="faq">
               <h3><span data-i18n="faq.title">Frequently asked questions</span></h3>
@@ -1059,10 +1079,10 @@
                 </summary>
                 <p>
                   <span data-i18n="faq.importAnswer"
-                    >Yes. Under Model services → Score transcription, you can enable local Audiveris
-                    or configure an online OMR service to help convert PDFs or images into scores.
-                    OMR is optional; a capable agent may also be able to recognize a score without
-                    it. Check the result against the original.</span
+                    >Yes. Under Model services → Score transcription, you can enable a local service
+                    or download additional models. These services and models are optional. Without
+                    them, your agent may still be able to recognize a score when using a capable
+                    model. Check the result against the original.</span
                   >
                 </p>
               </details>

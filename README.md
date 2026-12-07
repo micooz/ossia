@@ -7,7 +7,7 @@
     <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0--or--later-111111?style=flat-square" alt="License: GPL-3.0-or-later"></a>
   </p>
   <p>
-    <a href="#features">Features</a> | <a href="#use-cases">Use cases</a> | <a href="#quick-start">Quick start</a> | <a href="#tips">Tips</a> | <a href="#qa">Q&amp;A</a> | <a href="#development">Development</a> | <a href="#license">License</a><br>
+    <a href="#features">Features</a> | <a href="#use-cases">Use cases</a> | <a href="#quick-start">Quick start</a> | <a href="#model-services">Model services</a> | <a href="#tips">Tips</a> | <a href="#qa">Q&amp;A</a> | <a href="#development">Development</a> | <a href="#license">License</a><br>
     English · <a href="README_zh.md">简体中文</a>
   </p>
 </div>
@@ -144,6 +144,27 @@ Ossia supports several export formats, each with its own options. Choose the opt
 
 <img src="docs/readme-assets/export-en.webp" alt="Score export panel" width="720">
 
+## Model services
+
+Ossia can use open-source software and open-weight models to assist with transcription. In the management window, download and enable services or models under **Model services**. You can configure several options for your agent to use as needed.
+
+> Most image and audio transcription models are not supported on Intel Macs; they currently support only Apple Silicon Macs and Windows x64.
+> Intel Macs can still use local Audiveris or an online OMR service.
+
+### Score transcription
+
+When importing a score from an image or PDF, use Audiveris or Copisteria for local recognition. Real-ESRGAN can also upscale and enhance low-resolution images to assist recognition. You can configure an online OMR service as well. Check the result against the original score.
+
+<img src="docs/readme-assets/model-score-en.webp" alt="Score transcription model services" width="720">
+
+### Audio transcription
+
+When importing audio, use MuScriptor to transcribe multiple instruments or Piano Transcription for solo piano. Beat This! can help detect beats and improve the readability of scores converted from MIDI. Check the result against the original audio and work with your agent to refine the notation and layout.
+
+<img src="docs/readme-assets/model-audio-en.webp" alt="Audio transcription model services" width="720">
+
+Model licenses and terms vary. For example, MuScriptor is licensed for non-commercial use. Review each model's terms before downloading and using it.
+
 ## Tips
 
 ### Local data
@@ -171,15 +192,15 @@ Under **Settings → About**, you can enable automatic update downloads and choo
 
 ### Q: Can Ossia import scores from PDFs or images?
 
-Yes. For optical music recognition (OMR), under **Model services → Score transcription**, you can enable local Audiveris or configure Ossia OMR or a self-hosted online service to help convert PDFs or images into scores. Local Audiveris requires a download; optional language data supports English and Simplified Chinese lyrics and score text. Online services upload the original file.
+Yes. Under **Model services → Score transcription**, you can enable a local service or download additional models.
 
-OMR is optional. Without a configured service, your agent may still be able to recognize a score when using a capable model. Check the result against the original.
+These services and models are optional. Without them, your agent may still be able to recognize a score when using a capable model. Check the result against the original.
 
 > To run your own service, see the [Ossia API self-hosting guide](packages/ossia-api/deploy/README.md).
 
 ### Q: Can Ossia transcribe audio?
 
-Audio transcription is experimental. On an Apple Silicon Mac, configure a model under **Model services → Audio transcription**, then ask your agent to import WAV audio as a score:
+Audio transcription is experimental. Configure a model under **Model services → Audio transcription**, then ask your agent to transcribe audio into a score:
 
 > /ossia Import audio.wav as a score.
 
@@ -212,20 +233,37 @@ Ossia is made possible by open-source software and its community. Thanks to thes
 
 ### Software
 
-| Project                                                      | Use                                      | License                                                                                                                                                 |
-| ------------------------------------------------------------ | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [LilyPond](https://lilypond.org/)                            | Music engraving and format conversion    | The main program is [GPL-3.0-or-later](https://github.com/lilypond/lilypond/blob/master/LICENSE); documentation, fonts, and some files have other terms |
-| [Audiveris](https://github.com/Audiveris/audiveris)          | Optical music recognition                | [AGPL-3.0-or-later](https://github.com/Audiveris/audiveris/blob/master/LICENSE)                                                                         |
-| [Rust](https://www.rust-lang.org/)                           | Core application and backend development | Primarily [MIT and Apache-2.0](https://github.com/rust-lang/rust#license); some components use other licenses                                           |
-| [Tauri](https://tauri.app/)                                  | Desktop application framework            | [MIT or Apache-2.0](https://github.com/tauri-apps/tauri/blob/dev/ARCHITECTURE.md#license)                                                               |
-| [React](https://react.dev/)                                  | User interface                           | [MIT](https://github.com/facebook/react/blob/main/LICENSE)                                                                                              |
-| [Vite](https://vite.dev/)                                    | Frontend build tool                      | [MIT](https://github.com/vitejs/vite/blob/main/LICENSE)                                                                                                 |
-| [SQLite](https://sqlite.org/)                                | Local score library                      | [Public domain](https://sqlite.org/copyright.html)                                                                                                      |
-| [resvg](https://github.com/linebender/resvg)                 | SVG rendering                            | MIT or Apache-2.0                                                                                                                                       |
-| [libimagequant](https://github.com/ImageOptim/libimagequant) | PNG image quantization                   | GPL-3.0-or-later                                                                                                                                        |
+| Project                                                          | Use                                      | License                                                                                                                                                                                                                            |
+| ---------------------------------------------------------------- | ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [LilyPond](https://lilypond.org/)                                | Music engraving and format conversion    | The main program is [GPL-3.0-or-later](https://github.com/lilypond/lilypond/blob/master/LICENSE); documentation, fonts, and some files have other terms                                                                            |
+| [Rust](https://www.rust-lang.org/)                               | Core application and backend development | Primarily [MIT and Apache-2.0](https://github.com/rust-lang/rust#license); some components use other licenses                                                                                                                      |
+| [Tauri](https://tauri.app/)                                      | Desktop application framework            | [MIT or Apache-2.0](https://github.com/tauri-apps/tauri/blob/dev/ARCHITECTURE.md#license)                                                                                                                                          |
+| [React](https://react.dev/)                                      | User interface                           | [MIT](https://github.com/facebook/react/blob/main/LICENSE)                                                                                                                                                                         |
+| [Vite](https://vite.dev/)                                        | Frontend build tool                      | [MIT](https://github.com/vitejs/vite/blob/main/LICENSE)                                                                                                                                                                            |
+| [SQLite](https://sqlite.org/)                                    | Local score library                      | [Public domain](https://sqlite.org/copyright.html)                                                                                                                                                                                 |
+| [resvg](https://github.com/linebender/resvg)                     | SVG rendering                            | MIT or Apache-2.0                                                                                                                                                                                                                  |
+| [libimagequant](https://github.com/ImageOptim/libimagequant)     | PNG image quantization                   | GPL-3.0-or-later                                                                                                                                                                                                                   |
+| [ONNX Runtime](https://github.com/microsoft/onnxruntime)         | Local model inference                    | [MIT](https://github.com/microsoft/onnxruntime/blob/main/LICENSE)                                                                                                                                                                  |
+| [hayro](https://github.com/LaurenzV/hayro)                       | PDF page rendering                       | [MIT or Apache-2.0](https://github.com/LaurenzV/hayro#license)                                                                                                                                                                     |
+| [lopdf](https://github.com/J-F-Liu/lopdf)                        | PDF file processing                      | [MIT](https://github.com/J-F-Liu/lopdf/blob/master/LICENSE)                                                                                                                                                                        |
+| [music21-rs](https://github.com/micooz/music21-rs)               | Experimental MusicXML conversion         | [AGPL-3.0-only](https://github.com/micooz/music21-rs/blob/d3b2d22bce407fb1c4a10cdd8d255b0127aa9309/LICENSE); includes [BSD-3-Clause](https://github.com/float3/music21/blob/640186c9d224b1dc7b369b37f81bf8757794971b/LICENSE) code |
+| [Tokio](https://tokio.rs/)                                       | Async runtime                            | [MIT](https://github.com/tokio-rs/tokio/blob/master/LICENSE)                                                                                                                                                                       |
+| [Axum](https://github.com/tokio-rs/axum)                         | HTTP server                              | [MIT](https://github.com/tokio-rs/axum/blob/main/LICENSE)                                                                                                                                                                          |
+| [MCP Rust SDK](https://github.com/modelcontextprotocol/rust-sdk) | MCP interface for agents                 | [Apache-2.0](https://github.com/modelcontextprotocol/rust-sdk/blob/main/LICENSE)                                                                                                                                                   |
 
 - These are major projects, not a complete list.
 - The installer includes `THIRD-PARTY-NOTICES.md` and `licenses/` with further dependency and license information.
+
+### Models
+
+| Project                                                                                                         | Use                                  | License                                                                                         |
+| --------------------------------------------------------------------------------------------------------------- | ------------------------------------ | ----------------------------------------------------------------------------------------------- |
+| [Audiveris](https://github.com/Audiveris/audiveris)                                                             | Optical music recognition            | [AGPL-3.0-or-later](https://github.com/Audiveris/audiveris/blob/master/LICENSE)                 |
+| [Copisteria / copista](https://huggingface.co/kobimusic/copista-28m) by KobiMusic                               | Local optical music recognition      | [Apache-2.0](https://huggingface.co/kobimusic/copista-28m)                                      |
+| [MuScriptor](https://huggingface.co/MuScriptor/muscriptor-medium) by Mirelo and Kyutai                          | Multi-instrument audio transcription | [CC BY-NC 4.0 and additional terms of use](https://huggingface.co/MuScriptor/muscriptor-medium) |
+| [High-resolution Piano Transcription](https://github.com/bytedance/piano_transcription) by Qiuqiang Kong et al. | Piano audio transcription            | Model weights: [CC BY 4.0](https://doi.org/10.5281/zenodo.4034264)                              |
+| [Beat This!](https://github.com/CPJKU/beat_this)                                                                | Beat and downbeat detection          | [MIT](https://github.com/CPJKU/beat_this#license)                                               |
+| [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN)                                                           | Image upscaling and enhancement      | Code: [BSD-3-Clause](https://github.com/xinntao/Real-ESRGAN/blob/master/LICENSE)                |
 
 ### Data and audio samples
 

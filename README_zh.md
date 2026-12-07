@@ -7,7 +7,7 @@
     <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0--or--later-111111?style=flat-square" alt="许可证：GPL-3.0-or-later"></a>
   </p>
   <p>
-    <a href="#ossia-的功能">功能</a> | <a href="#ossia-的使用案例">案例</a> | <a href="#快速开始">快速开始</a> | <a href="#小贴士">小贴士</a> | <a href="#qa">Q&amp;A</a> | <a href="#开发指引">开发</a> | <a href="#许可证">许可</a><br>
+    <a href="#ossia-的功能">功能</a> | <a href="#ossia-的使用案例">案例</a> | <a href="#快速开始">快速开始</a> | <a href="#模型服务">模型服务</a> | <a href="#小贴士">小贴士</a> | <a href="#qa">Q&amp;A</a> | <a href="#开发指引">开发</a> | <a href="#许可证">许可</a><br>
     <a href="README.md">English</a> · 简体中文
   </p>
 </div>
@@ -144,6 +144,27 @@ Ossia 支持多种导出格式，不同导出格式具备不同的参数选项�
 
 <img src="docs/readme-assets/export-zh.webp" alt="乐谱导出面板" width="720">
 
+## 模型服务
+
+Ossia 可以使用开源软件和开放权重模型辅助转谱。在管理窗口的「模型服务」中按需下载并启用服务或模型，可以同时配置多个，供 Agent 根据任务使用。
+
+> Intel Mac 不支持大多数图片或音频转谱模型，目前仅支持 Apple Silicon Mac 和 Windows x64。
+> Intel Mac 仍可使用本地 Audiveris 或在线 OMR 服务。
+
+### 乐谱识别
+
+导入图片或 PDF 乐谱时，可使用 Audiveris 或 Copisteria 在本地识别乐谱；对于低分辨率图片，还可以使用 Real-ESRGAN 放大和增强图像，辅助识别。也可以配置在线 OMR 服务。识别结果应与原谱对照检查。
+
+<img src="docs/readme-assets/model-score-zh.webp" alt="乐谱识别模型服务" width="720">
+
+### 音频转谱
+
+导入音频时，可使用 MuScriptor 转写多乐器音频，或使用 Piano Transcription 转写钢琴独奏；Beat This! 可以辅助检测节拍，改善 MIDI 转换后的乐谱可读性。转写结果仍需对照原音频检查，并通过 Agent 调整记谱和排版。
+
+<img src="docs/readme-assets/model-audio-zh.webp" alt="音频转谱模型服务" width="720">
+
+模型的许可证和使用条件各不相同，例如 MuScriptor 采用非商业许可；请在下载和使用前查看模型说明。
+
 ## 小贴士
 
 ### 本地数据
@@ -171,15 +192,15 @@ Ossia 将乐谱库、导入原件和版本历史保存在本地，可以从管�
 
 ### Q: Ossia 支持导入 PDF、图片乐谱吗？
 
-支持。你可以在「模型服务 → 乐谱识别」中启用光学乐谱识别（OMR）服务，包括本地 Audiveris、Ossia OMR 和自部署在线服务，辅助将 PDF 或图片转换成乐谱。本地 Audiveris 需要下载安装，还可以按需下载语言数据，识别英文和简体中文歌词及谱面文字。在线服务会上传原文件。
+支持。你可以在「模型服务 → 乐谱识别」中启用本地服务或下载额外模型。
 
-OMR 是可选的；没有配置服务时，配合能力较强的模型，Agent 仍可能识别出乐谱。识别结果需要对照原谱检查。
+这些服务或模型是可选的；没有配置时，配合能力较强的模型，Agent 仍可能识别出乐谱。识别结果需要对照原谱检查。
 
 > 如果你想自己部署服务，请参阅 [Ossia API 自部署指南](packages/ossia-api/deploy/README_zh.md)。
 
 ### Q: Ossia 支持音频转谱吗？
 
-已实验性支持。在 Apple Silicon Mac 上，可以在「模型服务 → 音频转谱」中配置音频转写模型，后向 Agent 指派 WAV 音频转谱任务：
+已实验性支持。可以在「模型服务 → 音频转谱」中配置音频转写模型，后向 Agent 指派音频转谱任务：
 
 > /ossia 把 audio.wav 导入为乐谱。
 
@@ -212,20 +233,37 @@ Ossia 的诞生离不开开源软件和社区，感谢以下开源项目及其�
 
 ### 软件
 
-| 项目                                                         | 用途               | 许可证                                                                                                                  |
-| ------------------------------------------------------------ | ------------------ | ----------------------------------------------------------------------------------------------------------------------- |
-| [LilyPond](https://lilypond.org/)                            | 乐谱排版与格式转换 | 主程序为 [GPL-3.0-or-later](https://github.com/lilypond/lilypond/blob/master/LICENSE)；文档、字体及部分文件采用其他条款 |
-| [Audiveris](https://github.com/Audiveris/audiveris)          | 光学乐谱识别       | [AGPL-3.0-or-later](https://github.com/Audiveris/audiveris/blob/master/LICENSE)                                         |
-| [Rust](https://www.rust-lang.org/)                           | 核心程序与后端开发 | 主要为 [MIT 和 Apache-2.0](https://github.com/rust-lang/rust#license)；部分组件采用其他许可证                           |
-| [Tauri](https://tauri.app/)                                  | 桌面应用框架       | [MIT 或 Apache-2.0](https://github.com/tauri-apps/tauri/blob/dev/ARCHITECTURE.md#license)                               |
-| [React](https://react.dev/)                                  | 用户界面           | [MIT](https://github.com/facebook/react/blob/main/LICENSE)                                                              |
-| [Vite](https://vite.dev/)                                    | 前端构建工具       | [MIT](https://github.com/vitejs/vite/blob/main/LICENSE)                                                                 |
-| [SQLite](https://sqlite.org/)                                | 本地乐谱库         | [Public domain](https://sqlite.org/copyright.html)                                                                      |
-| [resvg](https://github.com/linebender/resvg)                 | SVG 渲染           | MIT 或 Apache-2.0                                                                                                       |
-| [libimagequant](https://github.com/ImageOptim/libimagequant) | PNG 图像量化       | GPL-3.0-or-later                                                                                                        |
+| 项目                                                             | 用途                 | 许可证                                                                                                                                                                                                                         |
+| ---------------------------------------------------------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [LilyPond](https://lilypond.org/)                                | 乐谱排版与格式转换   | 主程序为 [GPL-3.0-or-later](https://github.com/lilypond/lilypond/blob/master/LICENSE)；文档、字体及部分文件采用其他条款                                                                                                        |
+| [Rust](https://www.rust-lang.org/)                               | 核心程序与后端开发   | 主要为 [MIT 和 Apache-2.0](https://github.com/rust-lang/rust#license)；部分组件采用其他许可证                                                                                                                                  |
+| [Tauri](https://tauri.app/)                                      | 桌面应用框架         | [MIT 或 Apache-2.0](https://github.com/tauri-apps/tauri/blob/dev/ARCHITECTURE.md#license)                                                                                                                                      |
+| [React](https://react.dev/)                                      | 用户界面             | [MIT](https://github.com/facebook/react/blob/main/LICENSE)                                                                                                                                                                     |
+| [Vite](https://vite.dev/)                                        | 前端构建工具         | [MIT](https://github.com/vitejs/vite/blob/main/LICENSE)                                                                                                                                                                        |
+| [SQLite](https://sqlite.org/)                                    | 本地乐谱库           | [Public domain](https://sqlite.org/copyright.html)                                                                                                                                                                             |
+| [resvg](https://github.com/linebender/resvg)                     | SVG 渲染             | MIT 或 Apache-2.0                                                                                                                                                                                                              |
+| [libimagequant](https://github.com/ImageOptim/libimagequant)     | PNG 图像量化         | GPL-3.0-or-later                                                                                                                                                                                                               |
+| [ONNX Runtime](https://github.com/microsoft/onnxruntime)         | 本地模型推理         | [MIT](https://github.com/microsoft/onnxruntime/blob/main/LICENSE)                                                                                                                                                              |
+| [hayro](https://github.com/LaurenzV/hayro)                       | PDF 页面渲染         | [MIT 或 Apache-2.0](https://github.com/LaurenzV/hayro#license)                                                                                                                                                                 |
+| [lopdf](https://github.com/J-F-Liu/lopdf)                        | PDF 文件处理         | [MIT](https://github.com/J-F-Liu/lopdf/blob/master/LICENSE)                                                                                                                                                                    |
+| [music21-rs](https://github.com/micooz/music21-rs)               | 实验性 MusicXML 转换 | [AGPL-3.0-only](https://github.com/micooz/music21-rs/blob/d3b2d22bce407fb1c4a10cdd8d255b0127aa9309/LICENSE)；包含 [BSD-3-Clause](https://github.com/float3/music21/blob/640186c9d224b1dc7b369b37f81bf8757794971b/LICENSE) 代码 |
+| [Tokio](https://tokio.rs/)                                       | 异步运行时           | [MIT](https://github.com/tokio-rs/tokio/blob/master/LICENSE)                                                                                                                                                                   |
+| [Axum](https://github.com/tokio-rs/axum)                         | HTTP 服务            | [MIT](https://github.com/tokio-rs/axum/blob/main/LICENSE)                                                                                                                                                                      |
+| [MCP Rust SDK](https://github.com/modelcontextprotocol/rust-sdk) | Agent 的 MCP 接口    | [Apache-2.0](https://github.com/modelcontextprotocol/rust-sdk/blob/main/LICENSE)                                                                                                                                               |
 
 - 这里列出的是主要项目，并非完整清单。
 - 发行安装包中的 `THIRD-PARTY-NOTICES.md` 和 `licenses/` 包含更多依赖及许可信息。
+
+### 模型
+
+| 项目                                                                                                        | 用途             | 许可证                                                                             |
+| ----------------------------------------------------------------------------------------------------------- | ---------------- | ---------------------------------------------------------------------------------- |
+| [Audiveris](https://github.com/Audiveris/audiveris)                                                         | 光学乐谱识别     | [AGPL-3.0-or-later](https://github.com/Audiveris/audiveris/blob/master/LICENSE)    |
+| [Copisteria / copista](https://huggingface.co/kobimusic/copista-28m)（KobiMusic）                           | 本地光学乐谱识别 | [Apache-2.0](https://huggingface.co/kobimusic/copista-28m)                         |
+| [MuScriptor](https://huggingface.co/MuScriptor/muscriptor-medium)（Mirelo 和 Kyutai）                       | 多乐器音频转写   | [CC BY-NC 4.0 及附加使用条件](https://huggingface.co/MuScriptor/muscriptor-medium) |
+| [High-resolution Piano Transcription](https://github.com/bytedance/piano_transcription)（Qiuqiang Kong 等） | 钢琴音频转写     | 模型权重：[CC BY 4.0](https://doi.org/10.5281/zenodo.4034264)                      |
+| [Beat This!](https://github.com/CPJKU/beat_this)                                                            | 节拍和强拍检测   | [MIT](https://github.com/CPJKU/beat_this#license)                                  |
+| [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN)                                                       | 图像放大与增强   | 代码：[BSD-3-Clause](https://github.com/xinntao/Real-ESRGAN/blob/master/LICENSE)   |
 
 ### 数据与音频采样
 

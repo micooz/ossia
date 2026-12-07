@@ -408,12 +408,12 @@
     "zh": "识别图片与 PDF"
   },
   "omr.description": {
-    "en": "Optical music recognition (OMR) is optional. Under Model services → Score transcription, enable local Audiveris or configure Ossia OMR or a self-hosted online service. Audiveris requires a download; optional language data supports English and Simplified Chinese lyrics and score text. Online services require an access key and upload the original file; a self-hosted service also requires its address. Without a configured service, the agent may still recognize the score using its own capabilities. Check the result against the original.",
-    "zh": "光学乐谱识别（OMR）是可选的。你可以在“模型服务 → 乐谱识别”中启用本地 Audiveris，或配置 Ossia OMR、自部署在线服务。本地 Audiveris 需要下载安装，还可以按需下载语言数据，识别英文和简体中文歌词及谱面文字。在线服务需要访问密钥，并会上传原文件；自部署服务还需填写服务地址。没有配置服务时，Agent 仍可能使用自身能力识别乐谱。识别结果需要对照原谱检查。"
+    "en": "Under Model services → Score transcription, enable local services or download models to help your agent recognize images and PDFs. You can configure multiple options. Online services upload the original file. Without a configured service or model, your agent may still recognize the score using its own capabilities. Check the result against the original.",
+    "zh": "在“模型服务 → 乐谱识别”中启用本地服务或下载模型，可以帮助 Agent 识别图片和 PDF 乐谱，并可同时配置多个选项。在线服务会上传原文件。没有配置时，Agent 仍可能使用自身能力识别乐谱。请对照原谱检查结果。"
   },
   "omr.selfHostingLink": {
-    "en": "Ossia OMR self-hosting guide",
-    "zh": "Ossia OMR 自部署指南"
+    "en": "Ossia API self-hosting guide",
+    "zh": "Ossia API 自部署指南"
   },
   "omr.settingsImageLink": {
     "en": "View full image: Score transcription settings",
@@ -432,8 +432,20 @@
     "zh": "音频转谱"
   },
   "audio.description": {
-    "en": "Audio transcription is experimental. On an Apple Silicon Mac, enable the local MuScriptor service and at least one model under Model services → Audio transcription. The model files are downloaded when first enabled. Ask your agent to import an audio recording as a score; it can convert the audio to WAV if needed and refine the resulting MIDI draft. Check the rhythm, pitches, and voices against the original audio. MuScriptor models use the CC BY-NC 4.0 non-commercial license.",
-    "zh": "音频转谱目前处于实验性阶段。在 Apple Silicon Mac 上，前往“模型服务 → 音频转谱”，启用 MuScriptor 本地服务和至少一个模型，首次启用时会下载模型文件。让 Agent 将音频导入为乐谱；必要时 Agent 可以将音频转换为 WAV，并整理生成的 MIDI 草稿。请对照原音频检查节奏、音高和声部。MuScriptor 模型采用 CC BY-NC 4.0 非商用许可。"
+    "en": "Audio transcription is experimental. Under Model services → Audio transcription, download and enable models for your agent to use. You can configure multiple models. Ask your agent to import audio as a score, then check and refine the result against the original. Review each model’s license and terms before use.",
+    "zh": "音频转谱目前处于实验性阶段。在“模型服务 → 音频转谱”中下载并启用模型，供 Agent 使用，也可以同时配置多个模型。让 Agent 将音频导入为乐谱，并对照原音频检查和调整结果。使用前请查看各模型的许可和使用条件。"
+  },
+  "audio.settingsImageLink": {
+    "en": "View full image: Audio transcription settings",
+    "zh": "查看大图：音频转谱设置"
+  },
+  "audio.settingsImageAlt": {
+    "en": "Audio transcription settings",
+    "zh": "音频转谱设置"
+  },
+  "audio.settingsImageCaption": {
+    "en": "Audio transcription settings",
+    "zh": "音频转谱设置"
   },
   "audio.example": {
     "en": "/ossia Import this audio as a score.",
@@ -448,8 +460,8 @@
     "zh": "Ossia 支持导入 PDF、图片乐谱吗？"
   },
   "faq.importAnswer": {
-    "en": "Yes. Under Model services → Score transcription, you can enable local Audiveris or configure an online OMR service to help convert PDFs or images into scores. OMR is optional; a capable agent may also be able to recognize a score without it. Check the result against the original.",
-    "zh": "支持。你可以在“模型服务 → 乐谱识别”中启用本地 Audiveris 或配置在线 OMR 服务，帮助将 PDF 或图片转换成乐谱。OMR 是可选的；没有配置服务时，配合能力较强的模型，Agent 仍可能识别出乐谱。识别结果需要对照原谱检查。"
+    "en": "Yes. Under Model services → Score transcription, you can enable a local service or download additional models. These services and models are optional. Without them, your agent may still be able to recognize a score when using a capable model. Check the result against the original.",
+    "zh": "支持。你可以在“模型服务 → 乐谱识别”中启用本地服务或下载额外模型。这些服务或模型是可选的；没有配置时，配合能力较强的模型，Agent 仍可能识别出乐谱。识别结果需要对照原谱检查。"
   },
   "faq.audioQuestion": {
     "en": "Can Ossia transcribe audio?",
