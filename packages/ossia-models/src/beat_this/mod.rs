@@ -151,12 +151,7 @@ impl BeatThis {
             let warped = resize(&mel, BINS, warped_frames);
             let logits = self.predict(&warped)?;
             let flattened: Vec<f32> = logits.iter().flat_map(|row| *row).collect();
-            views.push(
-                resize(&flattened, 2, frames)
-                    .chunks_exact(2)
-                    .map(|pair| [pair[0], pair[1]])
-                    .collect(),
-            );
+            views.push(resize(&flattened, 2, frames).as_chunks::<2>().0.to_vec());
         }
         Ok(Activations { frames, views })
     }

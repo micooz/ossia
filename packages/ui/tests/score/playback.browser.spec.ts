@@ -317,7 +317,7 @@ test('historical versions expose playback, audition and restore controls', async
     .getByRole('dialog', { name: '乐谱设置' })
     .getByRole('button', { name: '关闭' })
     .click();
-  await page.locator('.score-version-control button').click();
+  await page.locator('.score-version-trigger').click();
   await page.getByRole('menuitemradio', { name: /版本 1/ }).click();
   await expect(page.locator('.score-image')).toHaveCount(2);
   await expect(page.getByRole('button', { name: '打开标注' })).toHaveCount(0);

@@ -342,7 +342,7 @@ test('long score titles do not overlap the version selector', async ({ context, 
   await page.setViewportSize({ width: 800, height: 800 });
   await page.goto(`/scores?documentId=${firstId}`);
   const score = page.locator('.score-title-trigger');
-  const version = page.locator('.score-version-control button');
+  const version = page.locator('.score-version-trigger');
   await expect(score.locator('.score-title-label')).toHaveText(title);
   for (const width of [800, 700, 640, 1200]) {
     await page.setViewportSize({ width, height: 800 });
@@ -495,7 +495,7 @@ test('fullscreen remains available for draft and historical scores with a focus-
   await expect(page.locator('.score-topbar')).toBeVisible();
   await expect(fullscreen).toBeFocused();
 
-  await page.locator('.score-version-control button').click();
+  await page.locator('.score-version-trigger').click();
   await page.getByRole('menuitemradio', { name: /版本 1/ }).click();
   await expect(page.getByRole('button', { name: '恢复至此版本' })).toBeVisible();
   await expect(fullscreen).toBeVisible();

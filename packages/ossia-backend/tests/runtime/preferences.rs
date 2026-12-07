@@ -493,8 +493,10 @@ fn download_source_defaults_and_existing_choices_are_preserved() {
 
 #[test]
 fn retired_muscriptor_int4_is_not_implicitly_replaced() {
-    let mut preferences = UiPreferences::default();
-    preferences.muscriptor_enabled = true;
-    preferences.muscriptor_models = Some(vec![ossia_types::MuscriptorVariant::MediumInt4]);
+    let preferences = UiPreferences {
+        muscriptor_enabled: true,
+        muscriptor_models: Some(vec![ossia_types::MuscriptorVariant::MediumInt4]),
+        ..UiPreferences::default()
+    };
     assert!(preferences.muscriptor_models().is_empty());
 }

@@ -11,6 +11,7 @@ pub use pdf_page::{rasterize_pdf_for_recognition, run_pdf_worker};
 /// Run a local utility selected by action.
 #[derive(Debug, Deserialize, schemars::JsonSchema)]
 #[serde(tag = "action", rename_all = "kebab-case", deny_unknown_fields)]
+#[allow(clippy::enum_variant_names)]
 pub enum UtilsArgs {
     /// Enhance an image with a native 2x Real-ESRGAN model as an asynchronous job.
     EnhanceImage {

@@ -16,7 +16,7 @@ test('layout and pan position persist per score and version', async ({ context, 
   await page.waitForTimeout(250);
   const draftLeft = (await host.boundingBox())!.x;
 
-  await page.locator('.score-version-control button').click();
+  await page.locator('.score-version-trigger').click();
   await page.getByRole('menuitemradio', { name: /版本 1/ }).click();
   await expect(page.locator('.score-pages.vertical')).toHaveCount(1);
   await scroll.dispatchEvent('wheel', { deltaX: 0, deltaY: 320 });
@@ -33,17 +33,17 @@ test('layout and pan position persist per score and version', async ({ context, 
   await expect(page.locator('.score-pages.vertical')).toHaveCount(1);
   await expect.poll(async () => (await host.boundingBox())!.y).toBeCloseTo(versionTop, 0);
 
-  await page.locator('.score-version-control button').click();
+  await page.locator('.score-version-trigger').click();
   await page.getByRole('menuitemradio', { name: /版本 2/ }).click();
   await expect(page.locator('.score-pages.horizontal')).toHaveCount(1);
   await expect.poll(async () => (await host.boundingBox())!.x).toBeCloseTo(draftLeft, 0);
 
-  await page.locator('.score-version-control button').click();
+  await page.locator('.score-version-trigger').click();
   await page.getByRole('menuitemradio', { name: /版本 1/ }).click();
   await expect(page.locator('.score-pages.vertical')).toHaveCount(1);
   await expect.poll(async () => (await host.boundingBox())!.y).toBeCloseTo(versionTop, 0);
 
-  await page.locator('.score-version-control button').click();
+  await page.locator('.score-version-trigger').click();
   await page.getByRole('menuitemradio', { name: /版本 2/ }).click();
   await page.reload();
   await expect(page.locator('.score-image')).toHaveCount(2);
@@ -69,7 +69,7 @@ test('zoom persists per version across reloads', async ({ context, page }) => {
   await expect(page.locator('.score-image')).toHaveCount(2);
   await expect(zoom).toHaveText('150%');
 
-  await page.locator('.score-version-control button').click();
+  await page.locator('.score-version-trigger').click();
   await page.getByRole('menuitemradio', { name: /版本 1/ }).click();
   await expect(zoom).toHaveText('100%');
   await page.locator('.score-view').hover();
@@ -83,7 +83,7 @@ test('zoom persists per version across reloads', async ({ context, page }) => {
   await expect(page.locator('.score-version-control').getByRole('button')).toHaveText('版本 1');
   await expect(zoom).toHaveText('75%');
 
-  await page.locator('.score-version-control button').click();
+  await page.locator('.score-version-trigger').click();
   await page.getByRole('menuitemradio', { name: /版本 2/ }).click();
   await expect(zoom).toHaveText('150%');
 });

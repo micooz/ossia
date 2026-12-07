@@ -273,7 +273,7 @@ test('score loading stages use the rendered score background', async ({ context,
     .evaluate((node) => getComputedStyle(node).backgroundColor);
   expect(initialBackground).toBe(renderedBackground);
 
-  await page.locator('.score-version-control button').click();
+  await page.locator('.score-version-trigger').click();
   await page.getByRole('menuitemradio', { name: /版本 1/ }).click();
   try {
     await expect(loading).toBeVisible();

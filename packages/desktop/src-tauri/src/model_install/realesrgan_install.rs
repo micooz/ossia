@@ -486,9 +486,11 @@ mod tests {
     #[tokio::test]
     async fn deleting_one_model_preserves_the_other() {
         let home = tempfile::tempdir().unwrap();
-        let mut preferences = ossia_types::UiPreferences::default();
-        preferences.realesrgan_enabled = true;
-        preferences.realesrgan_models = MODELS.to_vec();
+        let preferences = ossia_types::UiPreferences {
+            realesrgan_enabled: true,
+            realesrgan_models: MODELS.to_vec(),
+            ..ossia_types::UiPreferences::default()
+        };
         ossia_backend::preferences::save(home.path(), &preferences).unwrap();
         for model in MODELS {
             let path = ossia_backend::realesrgan::model_path(home.path(), model);

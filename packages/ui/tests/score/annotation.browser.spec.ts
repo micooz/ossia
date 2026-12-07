@@ -572,12 +572,12 @@ test('history playback hides annotation controls and leaves annotation mode', as
   await mockScoreRuntime(context);
   await page.goto(`/scores?documentId=${firstId}`);
   await enableAnnotations(page);
-  await page.locator('.score-version-control button').click();
+  await page.locator('.score-version-trigger').click();
   await page.getByRole('menuitemradio', { name: /版本 1/ }).click();
   await expect(page.locator('.score-feature-toolbar')).toBeVisible();
   await expect(page.getByRole('button', { name: '打开标注' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: '播放', exact: true })).toBeVisible();
-  await page.locator('.score-version-control button').click();
+  await page.locator('.score-version-trigger').click();
   await page.getByRole('menuitemradio', { name: /版本 2/ }).click();
   await expect(page.getByRole('button', { name: '打开标注' })).toHaveAttribute(
     'aria-pressed',

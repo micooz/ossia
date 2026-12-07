@@ -538,7 +538,7 @@ test('the same page drawing is visible in historical versions', async ({ context
   await page.mouse.move(box.x + box.width * 0.5, box.y + box.height * 0.3);
   await page.mouse.up();
   await expect.poll(() => runtime.drawings.get(firstId)?.strokes.length).toBe(1);
-  await page.locator('.score-version-control button').click();
+  await page.locator('.score-version-trigger').click();
   await page.getByRole('menuitemradio', { name: /版本 1/ }).click();
   await expect(host.locator('.score-freehand-layer polyline')).toHaveCount(1);
 });

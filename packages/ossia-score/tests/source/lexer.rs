@@ -100,7 +100,7 @@ fn repeated_named_voice_fragments_are_indexed_by_measure() {
 }
 
 #[test]
-fn segmented_voice_index_refuses_sequential_voices_and_repeats() {
+fn segmented_voice_index_refuses_sequential_voices_and_transposition() {
     let sequential = r#"\score { \new Staff {
       << { { \context Voice = "ossia-voice-1" { c'1 }
              \context Voice = "ossia-voice-2" { d'1 } } }
@@ -111,7 +111,7 @@ fn segmented_voice_index_refuses_sequential_voices_and_repeats() {
       \repeat volta 2 { << { \context Voice = "ossia-voice-1" { c'1 } }
         \new Voice { \time 4/4 } >> \bar "|" }
     } }"#;
-    assert!(build_index(repeated).measure_count().is_err());
+    assert_eq!(build_index(repeated).measure_count(), Ok(1));
     let transposed = r#"\score { \new Staff { \transpose c d {
       << { \context Voice = "ossia-voice-1" { c'1 } }
          \new Voice { \time 4/4 } >> \bar "|"

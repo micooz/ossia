@@ -48,7 +48,7 @@ test('agent draft compilation preserves its last displayed score', async ({ cont
   });
   h.change();
 
-  await expect(page.locator('.score-version-control button')).toHaveText('当前草稿');
+  await expect(page.locator('.score-version-trigger')).toHaveText('当前草稿');
   await expect(page.locator('.score-loading-state')).toHaveCount(0);
   await expect(page.locator('.score-image')).toHaveCount(2);
 
@@ -83,7 +83,7 @@ test('an active edit without a render or pending job does not keep loading', asy
   h.states[0]!.dirty = true;
   await page.goto(`/scores?documentId=${firstId}`);
 
-  await expect(page.locator('.score-version-control button')).toHaveText('正在编辑');
+  await expect(page.locator('.score-version-trigger')).toHaveText('正在编辑');
   await expect(page.getByRole('heading', { name: '尚无可用谱面' })).toBeVisible();
   await expect(page.locator('.score-loading-state')).toHaveCount(0);
 });
@@ -171,7 +171,7 @@ test('stale source clears selection without exposing diagnostics and reconnect w
   await expect(page.locator('.annotation-box')).toHaveCount(0);
   await page.waitForTimeout(100);
   await expect(page.locator('.toast')).toHaveCount(0);
-  await page.locator('.score-version-control button').click();
+  await page.locator('.score-version-trigger').click();
   await expect(page.getByText('上次成功结果：', { exact: false })).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.locator('.diagnostics')).toHaveCount(0);
