@@ -203,6 +203,7 @@ fn main() {
         CheckArgs,
         CommitArgs,
         HistoryArgs,
+        DeleteVersionsArgs,
         RestoreArgs,
         OutputSource,
         OutputFormat,

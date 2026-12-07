@@ -75,6 +75,12 @@ export const enUS = {
   agentGuideSkill: '2. Add the Ossia Skill:',
   version: 'Version',
   currentVersion: 'Version {seq} (current)',
+  selectVersionForDeletion: 'Select version {seq} for deletion',
+  deleteSelectedVersions: 'Delete selected ({count})',
+  deleteVersionsTitle: 'Delete historical versions?',
+  deleteVersionsFailed: 'Could not delete versions. Please try again.',
+  deleteVersionsBody:
+    'The {count} selected versions will be deleted and cannot be restored from version history.',
   language: 'Language',
   interfaceLanguage: 'Interface language',
   theme: 'Color theme',

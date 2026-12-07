@@ -320,6 +320,12 @@ pub(super) async fn api(
                     offset: pagination.offset,
                 })?)?
             }
+            ("POST", ["documents", doc, "versions", "delete"]) => {
+                let document_id = id(doc)?;
+                let args: DeleteVersionsArgs = decode(data)?;
+                runtime.delete_versions(document_id, &args.version_ids)?;
+                value(())?
+            }
             ("POST", ["documents", doc, "restore"]) => {
                 let document_id = id(doc)?;
                 let args: RestoreArgs = decode(data)?;

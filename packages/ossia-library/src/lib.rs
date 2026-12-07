@@ -24,6 +24,7 @@ mod storage_manager;
 mod test_support;
 mod trash;
 mod workflow;
+mod versions;
 
 pub use ossia_engine::{CompileOptions, Engine, RunContext};
 pub use ossia_types::*;

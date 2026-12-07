@@ -442,6 +442,7 @@ impl Runtime {
         let snapshot = self.library.version_snapshot(args.version_id)?;
         let document_id = snapshot.document_id();
         let _mutation = self.begin_document_mutation(document_id)?;
+        self.library.get_version(document_id, args.version_id)?;
         let job = self
             .library
             .create_job("restore", Some(document_id), None)?;
@@ -474,6 +475,9 @@ impl Runtime {
         };
         let document_id = snapshot.document_id();
         let _mutation = self.begin_document_mutation(document_id)?;
+        if let OutputSource::Version { version_id } = &args.source {
+            self.library.get_version(document_id, *version_id)?;
+        }
         if args.include_drawing == Some(true)
             && !matches!(
                 args.format,

@@ -508,6 +508,46 @@ async fn http_document_routes_support_localhost_without_tokens_or_views() {
         .await
         .unwrap();
     assert_eq!(versions.items.len(), 1);
+    let pending = runtime
+        .library
+        .create_job("version-render", Some(document.document_id), None)
+        .unwrap();
+    let blocked = client
+        .post(format!(
+            "{api}/documents/{}/versions/delete",
+            document.document_id
+        ))
+        .json(&json!({"versionIds": [document.head_version_id]}))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(blocked.status(), 409);
+    let error: Value = blocked.json().await.unwrap();
+    assert!(error["error"]["message"]
+        .as_str()
+        .unwrap()
+        .contains("active version tasks"));
+    runtime
+        .library
+        .transition_job(
+            pending.job_id,
+            JobState::Queued,
+            JobState::Cancelled,
+            "cancelled",
+            None,
+            None,
+        )
+        .unwrap();
+    let protected = client
+        .post(format!(
+            "{api}/documents/{}/versions/delete",
+            document.document_id
+        ))
+        .json(&json!({"versionIds": [document.head_version_id]}))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(protected.status(), 409);
     let mut edit: EditSession = client
         .post(format!("{api}/documents/{}/edits", document.document_id))
         .json(&json!({"action":"begin","documentId":document.document_id,"baseVersionId":document.head_version_id,"expectedSourceHash":document.source_hash}))

@@ -351,6 +351,12 @@ pub struct HistoryArgs {
     #[serde(default)]
     pub offset: usize,
 }
+/// Historical version identifiers to remove from one document.
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema, TS)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct DeleteVersionsArgs {
+    pub version_ids: Vec<VersionId>,
+}
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema, TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct RestoreArgs {

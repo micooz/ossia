@@ -3,6 +3,26 @@ use serde_json::json;
 use std::time::{Duration, Instant};
 
 impl Runtime {
+    /// Delete historical versions only when no version-dependent work is active.
+    pub fn delete_versions(&self, document: DocumentId, versions: &[VersionId]) -> Result<()> {
+        self.available()?;
+        self.with_document_lifecycle(document, || {
+            let busy = self.library.list_active_jobs()?.iter().any(|job| {
+                job.document_id == Some(document)
+                    && matches!(job.kind.as_str(), "restore" | "version-render" | "output")
+            });
+            if busy {
+                return Err(AppError::new(
+                    ErrorCode::Conflict,
+                    "score has active version tasks; retry after they finish",
+                ));
+            }
+            self.library.delete_versions(document, versions)?;
+            self.emit("versions-changed", Some(document), None, json!({}));
+            Ok(())
+        })
+    }
+
     /// Move one score into the recoverable trash after checking its source and active work.
     pub fn delete_document(&self, args: DeleteArgs) -> Result<TrashedDocumentSummary> {
         self.available()?;

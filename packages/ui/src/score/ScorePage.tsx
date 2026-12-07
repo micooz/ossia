@@ -206,20 +206,27 @@ function ScoreApp({
   }, [documentId]);
   useEffect(() => {
     if (
-      !historyVersion ||
       !state.versionsReady ||
+      state.versionsLoading ||
       !documentId ||
-      state.context?.document.documentId !== documentId ||
-      state.versions.some((version) => version.versionId === historyVersion)
+      documentIdRef.current !== documentId ||
+      state.documentId !== documentId
     )
       return;
-    selectVersion(null);
+    if (historyVersion && !state.versions.some((version) => version.versionId === historyVersion)) {
+      selectVersion(null);
+    }
+    if (compareVersion && !state.versions.some((version) => version.versionId === compareVersion)) {
+      setCompareVersion(null);
+    }
   }, [
+    compareVersion,
     documentId,
     historyVersion,
     selectVersion,
-    state.context?.document.documentId,
+    state.documentId,
     state.versions,
+    state.versionsLoading,
     state.versionsReady,
   ]);
   useEffect(() => {
@@ -539,6 +546,7 @@ function ScoreApp({
         scoreSettings={scoreSettings}
         playbackParts={settingsParts}
         onError={onError}
+        onRefreshVersions={refresh}
       />
       <ScoreWorkspace
         api={api}

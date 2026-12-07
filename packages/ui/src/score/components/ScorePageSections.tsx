@@ -59,6 +59,7 @@ interface ScorePageHeaderProps {
   scoreSettings: ReturnType<typeof useScoreSettings>;
   playbackParts: PlaybackPart[] | null;
   onError: (error: unknown) => void;
+  onRefreshVersions: () => Promise<unknown>;
 }
 
 export function ScorePageHeader({
@@ -82,6 +83,7 @@ export function ScorePageHeader({
   scoreSettings,
   playbackParts,
   onError,
+  onRefreshVersions,
 }: ScorePageHeaderProps) {
   const { t } = useI18n();
   const rightRef = useRef<HTMLDivElement>(null);
@@ -113,6 +115,10 @@ export function ScorePageHeader({
         );
   const versionControl = doc && !notFound && (
     <ScoreVersionMenu
+      api={api}
+      documentId={doc.documentId}
+      onError={onError}
+      onRefresh={onRefreshVersions}
       versions={versions}
       draftAvailable={draftAvailable}
       editing={doc.editState === 'active'}

@@ -233,6 +233,101 @@
   flex: 0 1 auto;
   min-inline-size: 0;
 }
+
+.score-version-menu {
+  padding-inline-end: 0.8rem;
+}
+.score-version-row {
+  position: relative;
+}
+.score-version-row .ui-menu-item-body {
+  grid-column: 2;
+}
+.score-version-checkbox {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  display: grid;
+  box-sizing: border-box;
+  align-content: start;
+  justify-items: center;
+  inline-size: 2.05rem;
+  padding-block-start: 0.7rem;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+}
+.score-version-checkbox input {
+  appearance: none;
+  display: grid;
+  place-content: center;
+  inline-size: 1rem;
+  block-size: 1rem;
+  margin: 0;
+  border: 1px solid var(--ink-soft);
+  border-radius: 3px;
+  background: var(--paper);
+  cursor: pointer;
+}
+.score-version-checkbox input:checked {
+  border-color: var(--accent-text);
+  background: var(--accent-text);
+}
+.score-version-checkbox input:checked::before {
+  content: '';
+  inline-size: 0.25rem;
+  block-size: 0.5rem;
+  margin-block-start: -0.12rem;
+  border: solid var(--paper);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.score-version-checkbox input:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 2px;
+}
+@media (forced-colors: active) {
+  .score-version-checkbox input {
+    appearance: auto;
+  }
+  .score-version-checkbox input:checked::before {
+    content: none;
+  }
+}
+.score-version-row:hover .score-version-checkbox,
+.score-version-row:focus-within .score-version-checkbox,
+.score-version-row[data-selected='true'] .score-version-checkbox {
+  opacity: 1;
+  pointer-events: auto;
+}
+.score-version-row[data-deletable='true']:hover .ui-menu-indicator,
+.score-version-row[data-deletable='true']:focus-within .ui-menu-indicator,
+.score-version-row[data-selected='true'] .ui-menu-indicator {
+  visibility: hidden;
+}
+.score-version-delete.ui-menu-item {
+  position: sticky;
+  inset-block-end: -0.3rem;
+  display: block;
+  margin-block-start: 0.3rem;
+  padding: 0.65rem 0.6rem;
+  border-block-start: 1px solid var(--rule);
+  border-radius: 0;
+  background: var(--paper);
+  color: var(--accent-text);
+  font-size: 0.8rem;
+  text-align: center;
+  white-space: nowrap;
+}
+@media (hover: none) {
+  .score-version-checkbox {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .score-version-row[data-deletable='true'] .ui-menu-indicator {
+    visibility: hidden;
+  }
+}
 .topbar-right[data-compact-version-label='true'] .score-version-trigger .score-selector-label,
 .topbar-right[data-compact-version-label='true'] .score-version-trigger .score-selector-chevron {
   display: none;

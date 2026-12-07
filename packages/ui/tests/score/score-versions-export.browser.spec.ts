@@ -1,7 +1,149 @@
 import { expect, test } from '@playwright/test';
 
 import type { ScorePlayback } from '../../src/generated/protocol.ts';
-import { firstId, hash, mockScoreRuntime, olderVersionId, secondId } from './score-runtime.ts';
+import {
+  firstId,
+  hash,
+  mockScoreRuntime,
+  olderVersionId,
+  secondId,
+  versionId,
+} from './score-runtime.ts';
+
+test('manages historical versions with confirmation and retry', async ({ context, page }) => {
+  await mockScoreRuntime(context);
+  let attempts = 0;
+  await page.route('**/api/v1/documents/*/versions?*', async (route) => {
+    if (attempts < 2) return route.fallback();
+    await route.fulfill({
+      json: {
+        items: [
+          {
+            versionId,
+            documentId: firstId,
+            seq: 2,
+            parentVersionId: null,
+            sourceHash: hash,
+            origin: 'edit',
+            author: 'test',
+            summary: '当前版本',
+            createdAt: '2026-11-10T00:00:00Z',
+          },
+        ],
+        total: 1,
+        offset: 0,
+        nextOffset: null,
+      },
+    });
+  });
+  await page.route('**/api/v1/documents/*/versions/delete', async (route) => {
+    expect(route.request().postDataJSON()).toEqual({ versionIds: [olderVersionId] });
+    attempts++;
+    if (attempts === 1) {
+      await route.fulfill({
+        status: 500,
+        json: { error: { code: 'storage-error', message: 'failed' } },
+      });
+    } else {
+      await route.fulfill({ json: null });
+    }
+  });
+  await page.goto(`/scores?documentId=${firstId}`);
+  await page.locator('.score-version-control').getByRole('button').click();
+  await page.getByRole('menuitemradio', { name: /版本 1/ }).click();
+  await page.locator('.score-version-control').getByRole('button').click();
+  const viewedRow = page.getByRole('menuitemradio', { name: /版本 1/ });
+  await viewedRow.hover();
+  const rowWidth = await viewedRow.boundingBox();
+  const bodyWidth = await viewedRow.locator('.ui-menu-item-body').boundingBox();
+  expect(bodyWidth!.width).toBeGreaterThan(rowWidth!.width / 2);
+  await expect(page.getByRole('checkbox', { name: '选择删除版本 2' })).toHaveCount(0);
+  await page.getByRole('menuitemradio', { name: /版本 1/ }).hover();
+  await page.getByRole('checkbox', { name: '选择删除版本 1' }).check();
+  await page.getByRole('menuitem', { name: '删除所选版本（1）' }).click();
+  const confirmation = page.getByRole('dialog', { name: '删除历史版本？' });
+  await expect(confirmation).toContainText('无法通过版本历史恢复');
+  await confirmation.getByRole('button', { name: '永久删除' }).click();
+  await expect(confirmation).toBeVisible();
+  await expect(confirmation.getByRole('alert')).toHaveText('删除失败，请重试。');
+  await confirmation.getByRole('button', { name: '永久删除' }).click();
+  await expect(confirmation).toBeHidden();
+  expect(attempts).toBe(2);
+  await expect(page.locator('.score-version-trigger')).toHaveText('版本 2（当前）');
+});
+
+test('selects multiple history versions in the menu', async ({ context, page }) => {
+  await mockScoreRuntime(context, { versionCount: 4 });
+  await page.goto(`/scores?documentId=${firstId}`);
+  await page.locator('.score-version-control').getByRole('button').click();
+  const row = page.getByRole('menuitemradio', { name: /版本 3/ });
+  await row.hover();
+  const bounds = (await row.boundingBox())!;
+  await page.mouse.click(bounds.x + 8, bounds.y + bounds.height - 3);
+  await expect(page.getByRole('checkbox', { name: '选择删除版本 3' })).toBeChecked();
+  await expect(page.locator('.score-version-trigger')).toHaveText('版本 4（当前）');
+  const second = page.getByRole('menuitemradio', { name: /版本 2/ });
+  await second.focus();
+  await page.keyboard.press('Space');
+  await expect(page.getByRole('checkbox', { name: '选择删除版本 2' })).toBeChecked();
+  await expect(page.getByRole('menuitem', { name: '删除所选版本（2）' })).toBeVisible();
+  await page.getByRole('menuitem', { name: '删除所选版本（2）' }).click();
+  const dialog = page.getByRole('dialog', { name: '删除历史版本？' });
+  await expect(dialog).toContainText('2 个版本');
+  await dialog.getByRole('button', { name: '取消' }).click();
+  await expect(page.getByRole('menuitem', { name: '删除所选版本（2）' })).toBeVisible();
+});
+
+test('other score pages leave a deleted historical version', async ({ context, page }) => {
+  const runtime = await mockScoreRuntime(context);
+  let deleted = false;
+  await context.route('**/api/v1/documents/*/versions?*', async (route) => {
+    if (!deleted) return route.fallback();
+    await route.fulfill({
+      json: {
+        items: [
+          {
+            versionId,
+            documentId: firstId,
+            seq: 2,
+            parentVersionId: null,
+            sourceHash: hash,
+            origin: 'edit',
+            author: 'test',
+            summary: '当前版本',
+            createdAt: '2026-11-10T00:00:00Z',
+          },
+        ],
+        total: 1,
+        offset: 0,
+        nextOffset: null,
+      },
+    });
+  });
+  await context.route('**/api/v1/documents/*/versions/delete', async (route) => {
+    deleted = true;
+    runtime.emit('versions-changed', firstId);
+    await route.fulfill({ json: null });
+  });
+  const other = await context.newPage();
+  await Promise.all([
+    page.goto(`/scores?documentId=${firstId}`),
+    other.goto(`/scores?documentId=${firstId}`),
+  ]);
+  await other.locator('.score-version-trigger').click();
+  await other.getByRole('menuitemradio', { name: /版本 1/ }).click();
+  await expect(other.locator('.score-version-trigger')).toHaveText('版本 1');
+  await page.locator('.score-version-trigger').click();
+  await page.getByRole('menuitemradio', { name: /版本 1/ }).hover();
+  await page.getByRole('checkbox', { name: '选择删除版本 1' }).check();
+  await page.getByRole('menuitem', { name: '删除所选版本（1）' }).click();
+  await page
+    .getByRole('dialog', { name: '删除历史版本？' })
+    .getByRole('button', { name: '永久删除' })
+    .click();
+  await expect(other.locator('.score-version-trigger')).toHaveText('版本 2（当前）');
+  await other.close();
+});
 
 test('version selection, restore order and export dialog use the viewed version', async ({
   context,
@@ -207,7 +349,7 @@ test('version selection, restore order and export dialog use the viewed version'
   await expect(dialog).not.toBeVisible();
   await page.getByRole('button', { name: '恢复至此版本' }).click();
   await expect(page.getByRole('heading', { name: '恢复至此版本？' })).toBeVisible();
-  const confirmDialog = page.locator('.confirm-dialog');
+  const confirmDialog = page.getByRole('dialog', { name: '恢复至此版本？' });
   await expect(confirmDialog.locator('.confirm-dialog-footer')).toBeVisible();
   await expect(confirmDialog).toHaveCSS('outline-style', 'none');
   await page.getByRole('button', { name: '确认恢复' }).click();

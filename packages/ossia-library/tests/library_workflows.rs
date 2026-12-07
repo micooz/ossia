@@ -763,6 +763,75 @@ fn failed_svg_and_partial_formats_have_independent_commit_gates() {
 }
 
 #[test]
+fn delete_versions_preserves_ancestry_and_rejects_invalid_batches() {
+    let f = Fixture::new();
+    let a = f.doc.head_version_id.unwrap();
+    let b = f.change("B");
+    let c = f.change("C");
+    let d = f.change("D");
+    let e = f.change("E");
+    let doc = f.doc.document_id;
+
+    assert_eq!(
+        f.library
+            .delete_versions(doc, &[b.version_id, e.version_id])
+            .unwrap_err()
+            .code,
+        ErrorCode::Conflict
+    );
+    assert_eq!(f.library.history(doc).unwrap().len(), 5);
+    assert!(f
+        .library
+        .delete_versions(doc, &[b.version_id, VersionId::new()])
+        .is_err());
+    assert_eq!(f.library.history(doc).unwrap().len(), 5);
+
+    f.library
+        .delete_versions(
+            doc,
+            &[b.version_id, c.version_id, e.parent_version_id.unwrap()],
+        )
+        .unwrap();
+    let history = f.library.history(doc).unwrap();
+    assert_eq!(history.len(), 2);
+    assert_eq!(history[0].version_id, a);
+    assert_eq!(history[1].version_id, e.version_id);
+    assert_eq!(history[1].parent_version_id, Some(a));
+    assert_eq!(history[1].seq, 5);
+    assert!(f.library.version_snapshot(d.version_id).is_err());
+    let next = f.change("F");
+    assert_eq!(next.seq, 6);
+    assert_eq!(next.parent_version_id, Some(e.version_id));
+    assert_eq!(f.restore(a).unwrap().seq, 7);
+}
+
+#[test]
+fn delete_nonconsecutive_versions_preserves_shared_snapshots() {
+    let f = Fixture::new();
+    let a = f.doc.head_version_id.unwrap();
+    let b = f.change("B");
+    let c = f.restore(a).unwrap();
+    let d = f.change("D");
+    let e = f.restore(a).unwrap();
+
+    f.library
+        .delete_versions(f.doc.document_id, &[b.version_id, d.version_id])
+        .unwrap();
+    let history = f.library.history(f.doc.document_id).unwrap();
+    assert_eq!(
+        history.iter().map(|v| v.seq).collect::<Vec<_>>(),
+        vec![1, 3, 5]
+    );
+    assert_eq!(history[1].parent_version_id, Some(a));
+    assert_eq!(history[2].parent_version_id, Some(c.version_id));
+    assert_eq!(
+        f.library.version_snapshot(e.version_id).unwrap().bytes(),
+        b"A c'1"
+    );
+    assert_eq!(f.restore(c.version_id).unwrap().seq, 6);
+}
+
+#[test]
 fn restore_appends_distinct_nodes_even_when_content_repeats() {
     let f = Fixture::new();
     let a = f.doc.head_version_id.unwrap();

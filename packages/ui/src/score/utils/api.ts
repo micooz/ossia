@@ -1,6 +1,7 @@
 import type {
   AgentStatus,
   DocumentPage,
+  DeleteVersionsArgs,
   Drawing,
   DocumentSummary,
   EditArgs,
@@ -120,6 +121,8 @@ export function makeApi(language: () => UiLanguage, signal?: AbortSignal) {
         offset = page.nextOffset;
       }
     },
+    deleteVersions: (id: string, versionIds: string[]) =>
+      post<null>(`/documents/${id}/versions/delete`, { versionIds } satisfies DeleteVersionsArgs),
     selection: (documentId: string, body: Selection) =>
       json<DocumentContext>(`/documents/${documentId}/selection`, {
         method: 'PUT',
