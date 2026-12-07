@@ -465,6 +465,18 @@ dialog::backdrop {
   border-block-start: 1px solid var(--rule);
   background: var(--paper);
 }
+.confirm-dialog-footer .ui-button[data-variant='outline'],
+.confirm-dialog-footer .ui-button[data-variant='outline']:hover:not(:disabled) {
+  border-color: transparent;
+}
+.confirm-dialog-footer .ui-button[data-variant='outline']:hover:not(:disabled) {
+  background: var(--hover-surface, var(--paper));
+  background: color-mix(in srgb, var(--ink) 6%, var(--paper));
+}
+.confirm-dialog-footer .ui-button:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 2px;
+}
 .confirm-dialog .confirm-dialog-submit {
   border-color: transparent;
   background: var(--accent);

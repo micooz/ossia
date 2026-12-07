@@ -63,7 +63,28 @@ test('manages historical versions with confirmation and retry', async ({ context
   await page.getByRole('menuitem', { name: '删除所选版本（1）' }).click();
   const confirmation = page.getByRole('dialog', { name: '删除历史版本？' });
   await expect(confirmation).toContainText('无法通过版本历史恢复');
-  await confirmation.getByRole('button', { name: '永久删除' }).click();
+  const cancel = confirmation.getByRole('button', { name: '取消' });
+  const borderBefore = await cancel.evaluate((element) => getComputedStyle(element).borderColor);
+  const backgroundBefore = await cancel.evaluate(
+    (element) => getComputedStyle(element).backgroundColor,
+  );
+  await cancel.hover();
+  await expect(cancel).toHaveCSS('border-color', borderBefore);
+  await expect(cancel).not.toHaveCSS('background-color', backgroundBefore);
+  await confirmation.getByRole('heading').hover();
+  await page.emulateMedia({ colorScheme: 'dark' });
+  const darkBorder = await cancel.evaluate((element) => getComputedStyle(element).borderColor);
+  const darkBackground = await cancel.evaluate(
+    (element) => getComputedStyle(element).backgroundColor,
+  );
+  await cancel.hover();
+  await expect(cancel).toHaveCSS('border-color', darkBorder);
+  await expect(cancel).not.toHaveCSS('background-color', darkBackground);
+  const confirm = confirmation.getByRole('button', { name: '永久删除' });
+  await page.keyboard.press('Tab');
+  await expect(confirm).toBeFocused();
+  await expect(confirm).toHaveCSS('outline-style', 'solid');
+  await confirm.click();
   await expect(confirmation).toBeVisible();
   await expect(confirmation.getByRole('alert')).toHaveText('删除失败，请重试。');
   await confirmation.getByRole('button', { name: '永久删除' }).click();
