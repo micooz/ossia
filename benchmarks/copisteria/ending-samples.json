@@ -1,0 +1,23 @@
+{
+  "datasetRevision": "afc815c75c42e83a79c03feb6da8a35e77d4c6b8",
+  "samples": [
+    {
+      "id": "schumann-kreisleriana-7",
+      "path": "Schumann/Kreisleriana/7/xml_score.musicxml",
+      "sha256": "0f4113fea8ac432866336a299e01c8b53cf875c3cf3f65f123eaf41cb479f938",
+      "pageMeasures": 31
+    },
+    {
+      "id": "beethoven-op31-3-3",
+      "path": "Beethoven/Piano_Sonatas/18-3/xml_score.musicxml",
+      "sha256": "ee35f1d80bdc45da0961b5e19aa3bcc62d989f3b8ff7030cea73c6e1d7189b3b",
+      "pageMeasures": 33
+    },
+    {
+      "id": "schumann-kreisleriana-5",
+      "path": "Schumann/Kreisleriana/5/xml_score.musicxml",
+      "sha256": "3c6614714ea193d44e8194043067bbf39d38a02acaa9c34c77c728f178bcd12b",
+      "pageMeasures": 25
+    }
+  ]
+}
