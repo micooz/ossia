@@ -2,18 +2,18 @@
 
 use std::path::{Path, PathBuf};
 
-pub const REPOSITORY: &str = "nilsbc/beat-this-onnx";
-pub const REVISION: &str = "0d66b58ee1b3b42ec5e82334949626295f3ed82b";
+pub const REPOSITORY: &str = "ossia-music/beat-this-onnx";
+pub const REVISION: &str = "9279159bf762d06d5155e609c7b69d9cbc24c0ee";
 pub const FILES: [(&str, u64, &str); 2] = [
     (
         ossia_types::BEAT_THIS_LOGMEL_FILE,
-        4_468_830,
-        "f5afa499f5a42b05ea89a214561170cd4b76f92d67d3227f7c9833e8d79bbb43",
+        4_468_053,
+        "e81a3d5994942dbe6017cad26f7d2fcedcae6cecd8cddcd1c315c85ee8bc8474",
     ),
     (
         ossia_types::BEAT_THIS_MODEL_FILE,
         83_162_700,
-        "a7e2c68b27f9db6a73416017f784ea8551a01373f4955a98db018827760c4a14",
+        "965eb62562029092f13a49651f1de5b02a19076cf07bd257fcae82edf2def66f",
     ),
 ];
 

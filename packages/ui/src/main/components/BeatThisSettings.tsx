@@ -8,7 +8,7 @@ import type { BeatThisStatus } from '../../generated/protocol.ts';
 import { useI18n } from '../../i18n.tsx';
 import { DeleteDownloadButton } from './DeleteDownloadButton.tsx';
 
-const modelUrl = 'https://huggingface.co/nilsbc/beat-this-onnx';
+const modelUrl = 'https://huggingface.co/ossia-music/beat-this-onnx';
 const projectUrl = 'https://github.com/CPJKU/beat_this';
 
 export function BeatThisSettings({
@@ -115,7 +115,7 @@ export function BeatThisSettings({
             <span className="setting-note" id="beat-this-description">
               {t('beatThisDescription')}
               <br />
-              {t('audioSource', { source: 'nilsbc/beat-this-onnx' })}{' '}
+              {t('audioSource', { source: 'ossia-music/beat-this-onnx' })}{' '}
               <a
                 className="omr-docs-link audiveris-link"
                 href={modelUrl}
