@@ -86,12 +86,71 @@ test('selects multiple history versions in the menu', async ({ context, page }) 
   await second.focus();
   await page.keyboard.press('Space');
   await expect(page.getByRole('checkbox', { name: '选择删除版本 2' })).toBeChecked();
-  await expect(page.getByRole('menuitem', { name: '删除所选版本（2）' })).toBeVisible();
-  await page.getByRole('menuitem', { name: '删除所选版本（2）' }).click();
+  const action = page.getByRole('menuitem', { name: '删除所选版本（2）' });
+  await expect(action).toBeVisible();
+  const footer = page.locator('.score-version-menu');
+  const menuBox = (await footer.boundingBox())!;
+  const actionBox = (await action.boundingBox())!;
+  await page.mouse.click(menuBox.x + 10, actionBox.y + actionBox.height / 2);
+  await expect(page.getByRole('dialog', { name: '删除历史版本？' })).toBeHidden();
+  const normalColor = await action.evaluate((element) => getComputedStyle(element).color);
+  await action.hover();
+  await expect(action).not.toHaveCSS('color', normalColor);
+  await expect(action).toHaveCSS('text-decoration-line', 'none');
+  await action.focus();
+  await page.keyboard.press('Enter');
   const dialog = page.getByRole('dialog', { name: '删除历史版本？' });
   await expect(dialog).toContainText('2 个版本');
   await dialog.getByRole('button', { name: '取消' }).click();
   await expect(page.getByRole('menuitem', { name: '删除所选版本（2）' })).toBeVisible();
+});
+
+test('keeps the delete action in place when the version list reaches the bottom', async ({
+  context,
+  page,
+}) => {
+  await mockScoreRuntime(context, { versionCount: 24 });
+  await page.goto(`/scores?documentId=${firstId}`);
+  await page.locator('.score-version-trigger').click();
+  await page.getByRole('menuitemradio', { name: /版本 23/ }).hover();
+  await page.getByRole('checkbox', { name: '选择删除版本 23' }).check();
+  const menu = page.locator('.score-version-menu');
+  const footer = page.locator('.score-version-delete-footer');
+  const measure = () =>
+    footer.evaluate((element) => {
+      const menuBox = element.closest('.score-version-menu')!.getBoundingClientRect();
+      const buttonBox = element.getBoundingClientRect();
+      const style = getComputedStyle(element);
+      return {
+        gap: menuBox.bottom - buttonBox.bottom,
+        height: buttonBox.height,
+        centerOffset:
+          (parseFloat(style.paddingTop) -
+            parseFloat(style.paddingBottom) -
+            (menuBox.bottom - buttonBox.bottom - 1)) /
+          2,
+      };
+    });
+  const before = await measure();
+  expect(Math.abs(before.centerOffset)).toBeLessThan(1.25);
+  expect(await menu.evaluate((element) => element.scrollHeight > element.clientHeight)).toBe(true);
+  await menu.evaluate((element) => {
+    element.scrollTop = (element.scrollHeight - element.clientHeight) / 2;
+  });
+  const covered = await footer.evaluate((element) => {
+    const menuBox = element.closest('.score-version-menu')!.getBoundingClientRect();
+    const buttonBox = element.getBoundingClientRect();
+    const hit = document.elementFromPoint(buttonBox.left + buttonBox.width / 2, menuBox.bottom - 3);
+    return hit === element || element.contains(hit);
+  });
+  expect(covered).toBe(true);
+  await menu.evaluate((element) => {
+    element.scrollTop = element.scrollHeight;
+  });
+  const after = await measure();
+  expect(Math.abs(after.gap - before.gap)).toBeLessThan(1);
+  expect(after.height).toBeCloseTo(before.height, 1);
+  expect(Math.abs(after.centerOffset)).toBeLessThan(1.25);
 });
 
 test('other score pages leave a deleted historical version', async ({ context, page }) => {

@@ -205,15 +205,17 @@ export function ScoreVersionMenu({
             ))}
           </DropdownMenuRadioGroup>
           {selected.length > 0 && (
-            <DropdownMenuItem
-              className="score-version-delete"
-              onSelect={() => {
-                openingConfirmation.current = true;
-                setConfirming(true);
-              }}
-            >
-              {t('deleteSelectedVersions', { count: selected.length })}
-            </DropdownMenuItem>
+            <div className="score-version-delete-footer">
+              <DropdownMenuItem
+                className="score-version-delete"
+                onSelect={() => {
+                  openingConfirmation.current = true;
+                  setConfirming(true);
+                }}
+              >
+                {t('deleteSelectedVersions', { count: selected.length })}
+              </DropdownMenuItem>
+            </div>
           )}
         </DropdownMenuContent>
       </DropdownMenu>

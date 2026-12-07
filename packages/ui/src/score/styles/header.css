@@ -305,19 +305,41 @@
 .score-version-row[data-selected='true'] .ui-menu-indicator {
   visibility: hidden;
 }
-.score-version-delete.ui-menu-item {
+.score-version-delete-footer {
   position: sticky;
-  inset-block-end: -0.3rem;
-  display: block;
+  inset-block-end: 0;
+  display: flex;
+  justify-content: center;
   margin-block-start: 0.3rem;
-  padding: 0.65rem 0.6rem;
+  padding: 0.8rem 0.6rem 0.5rem;
   border-block-start: 1px solid var(--rule);
-  border-radius: 0;
   background: var(--paper);
+}
+.score-version-delete.ui-menu-item {
+  display: block;
+  padding: 0.15rem 0.3rem;
   color: var(--accent-text);
   font-size: 0.8rem;
   text-align: center;
   white-space: nowrap;
+}
+.score-version-delete.ui-menu-item:hover,
+.score-version-delete.ui-menu-item[data-highlighted] {
+  background: transparent;
+  color: var(--ink);
+  color: color-mix(in srgb, var(--accent-text) 65%, var(--ink));
+}
+.score-version-delete.ui-menu-item:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 2px;
+}
+.score-version-delete-footer::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 100%;
+  block-size: 0.3rem;
+  background: var(--paper);
 }
 @media (hover: none) {
   .score-version-checkbox {
