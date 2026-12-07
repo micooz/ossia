@@ -63,10 +63,13 @@ fn notation_without_model_uses_midi_grid_and_reports_uncertainty() {
     .unwrap();
     let dir = tempfile::tempdir().unwrap();
     let scratch = Scratch::new(dir.path()).unwrap();
-    let result = convert(&midi, None, None, &scratch, &RunContext::default()).unwrap();
-    assert!(String::from_utf8(result.xml)
-        .unwrap()
-        .contains("<beats>4</beats>"));
+    let mut context = RunContext::default();
+    context.notation_title = Some("A & B".into());
+    let result = convert(&midi, None, None, &scratch, &context).unwrap();
+    let xml = String::from_utf8(result.xml).unwrap();
+    assert!(xml.contains("<beats>4</beats>"));
+    assert!(xml.contains("<work-title>A &amp; B</work-title>"));
+    assert!(xml.contains("<sound tempo=\"120\"/>"));
     assert!(result
         .losses
         .iter()

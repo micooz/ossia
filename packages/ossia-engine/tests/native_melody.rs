@@ -1,5 +1,5 @@
 use midly::{
-    num::{u15, u28, u4, u7},
+    num::{u15, u24, u28, u4, u7},
     Format, Header, MetaMessage, MidiMessage, Smf, Timing, TrackEvent, TrackEventKind,
 };
 use ossia_engine::*;
@@ -35,7 +35,20 @@ fn melody(program: u8, pitches: &[u8]) -> Vec<u8> {
             program: u7::new(program),
         }),
     )];
+    track.insert(
+        0,
+        event(
+            0,
+            TrackEventKind::Meta(MetaMessage::Tempo(u24::new(1_000_000))),
+        ),
+    );
     for (&pitch, &(gap, duration)) in pitches.iter().zip(&RHYTHM) {
+        if pitch == pitches[3] {
+            track.push(event(
+                0,
+                TrackEventKind::Meta(MetaMessage::Tempo(u24::new(500_000))),
+            ));
+        }
         track.push(event(
             gap,
             message(MidiMessage::NoteOn {
@@ -74,6 +87,7 @@ fn melody_instruments_convert_render_and_preserve_notes() {
     context.midi_notation = Some(MidiNotation {
         engine: MidiNotationEngine::Ossia,
     });
+    context.notation_title = Some("Test & Title".into());
     let engine = Engine::verify(&root, &work.path().join("scratch"), &context).unwrap();
     for (name, program, pitches, clef) in [
         (
@@ -109,6 +123,11 @@ fn melody_instruments_convert_render_and_preserve_notes() {
             .iter()
             .any(|loss| loss.contains("inferred written durations for 2 melody notes")));
         let source = report.source.unwrap();
+        assert!(
+            ossia_score::build_index(&source).measure_count().is_ok(),
+            "{source}"
+        );
+        assert!(source.contains("Test & Title"), "{source}");
         assert!(source.contains(name), "{name}: {source}");
         assert!(source.contains(clef), "{name}: {source}");
         let snapshot = SourceSnapshot::new(DocumentId::new(), source.into_bytes()).unwrap();
@@ -136,6 +155,21 @@ fn melody_instruments_convert_render_and_preserve_notes() {
         let ossia_score::MidiDivision::Ppqn { ticks_per_quarter } = midi.division else {
             panic!("expected PPQN")
         };
+        assert!(
+            midi.tempos
+                .iter()
+                .any(|t| t.microseconds_per_quarter == 1_000_000),
+            "{:?}",
+            midi.tempos
+        );
+        assert!(
+            midi.tempos
+                .iter()
+                .any(|t| t.microseconds_per_quarter == 500_000
+                    && t.tick == u64::from(ticks_per_quarter) * 1680 / 480),
+            "{:?}",
+            midi.tempos
+        );
         let mut actual: Vec<_> = midi
             .tracks
             .iter()

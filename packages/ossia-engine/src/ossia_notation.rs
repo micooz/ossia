@@ -4,7 +4,7 @@ use crate::{
 };
 use ossia_midi_notation::{
     decode_pulses, infer_meter_grid, quantize_notes, read_performance_midi, simplify_melody_gaps,
-    write_musicxml_with_pickup, NotationInstrument, Performance,
+    write_musicxml_with_metadata, NotationInstrument, Performance,
 };
 use std::{
     fs::{self, File},
@@ -18,6 +18,7 @@ pub(crate) struct Notation {
     pub xml: Vec<u8>,
     pub losses: Vec<String>,
     pub instrument: NotationInstrument,
+    pub tempos: Vec<(u64, f64)>,
 }
 
 pub(crate) fn convert(
@@ -139,11 +140,14 @@ pub(crate) fn convert(
     } else {
         0
     };
-    let xml = write_musicxml_with_pickup(
+    let tempos = grid.tempos();
+    let xml = write_musicxml_with_metadata(
         &quantized.notes,
         &signatures,
         pickup_ticks,
         performance.instrument,
+        context.notation_title.as_deref(),
+        &tempos[..1],
     )?
     .into_bytes();
     let mut losses = vec![
@@ -179,7 +183,6 @@ pub(crate) fn convert(
     }
     if using_midi_grid {
         losses.push("Beat detection unavailable; notation uses MIDI tempo and time signatures (default 120 BPM and 4/4 when missing), which may not match the performance".into());
-        losses.push("MIDI tempo is not retained in the generated score".into());
     }
     if !performance.pedal.is_empty() {
         losses.push("MIDI sustain pedal events are not retained in the score".into());
@@ -200,7 +203,52 @@ pub(crate) fn convert(
         xml,
         losses,
         instrument: performance.instrument,
+        tempos,
     })
+}
+
+pub(crate) fn set_playback_tempos(
+    mut source: String,
+    tempos: &[(u64, f64)],
+) -> Result<String, AppError> {
+    use std::fmt::Write;
+    let clef = source
+        .find("\\clef")
+        .ok_or_else(|| AppError::unsupported("converted notation is missing its clef"))?;
+    source.insert_str(
+        clef,
+        &format!("\\tempo 4 = {} ", (tempos[0].1.round() as u64).max(1)),
+    );
+    let score = source
+        .rfind("\\score")
+        .ok_or_else(|| AppError::unsupported("converted notation is missing its score"))?;
+    let relative = source[score..]
+        .find("<<")
+        .ok_or_else(|| AppError::unsupported("converted notation is missing its score contents"))?;
+    let at = score + relative + 2;
+    let mut voice = String::from("\n    \\new Devnull {\n");
+    for (index, &(tick, bpm)) in tempos.iter().enumerate() {
+        let bpm = bpm.round() as u64;
+        if bpm == 0 {
+            return Err(AppError::invalid("notation tempo is too small"));
+        }
+        if index > 0 {
+            writeln!(
+                voice,
+                "      \\once \\omit Score.MetronomeMark \\tempo 4 = {bpm}"
+            )
+            .unwrap();
+        }
+        if let Some((next, _)) = tempos.get(index + 1) {
+            write!(voice, "      s1*{}/1920\n", next - tick).unwrap();
+        } else {
+            voice.push_str("      s1*1/1920\n");
+        }
+    }
+    voice.push_str("    }\n");
+    let mut result = source;
+    result.insert_str(at, &voice);
+    Ok(result)
 }
 
 pub(crate) fn set_melody_instrument(

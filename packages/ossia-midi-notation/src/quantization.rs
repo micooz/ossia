@@ -10,6 +10,27 @@ pub struct NotationGrid {
 }
 
 impl NotationGrid {
+    /// Tempo changes implied by consecutive grid positions, at 480 ticks per quarter.
+    pub fn tempos(&self) -> Vec<(u64, f64)> {
+        let mut result: Vec<(u64, f64)> = Vec::new();
+        for index in 0..self.seconds.len() - 1 {
+            let tick = (self.quarters[index].max(0.0) * 480.0).round() as u64;
+            let bpm = 60.0 * (self.quarters[index + 1] - self.quarters[index])
+                / (self.seconds[index + 1] - self.seconds[index]);
+            if let Some(last) = result.last_mut().filter(|last| last.0 == tick) {
+                last.1 = bpm;
+            } else if result
+                .last()
+                .is_none_or(|last| (last.1 - bpm).abs() > 0.0001)
+            {
+                result.push((tick, bpm));
+            }
+        }
+        if result[0].0 != 0 {
+            result.insert(0, (0, result[0].1));
+        }
+        result
+    }
     /// Create a grid from matching times in seconds and quarter-note positions.
     pub fn new(seconds: Vec<f64>, quarters: Vec<f64>) -> Result<Self, AppError> {
         if seconds.len() < 2

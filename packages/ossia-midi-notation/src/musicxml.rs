@@ -40,6 +40,18 @@ pub fn write_musicxml_with_pickup(
     pickup_ticks: u64,
     instrument: NotationInstrument,
 ) -> Result<String, AppError> {
+    write_musicxml_with_metadata(notes, signatures, pickup_ticks, instrument, None, &[])
+}
+
+/// Write notation with an optional title and grid-derived quarter-note tempos.
+pub fn write_musicxml_with_metadata(
+    notes: &[QuantizedNote],
+    signatures: &[TimeSignature],
+    pickup_ticks: u64,
+    instrument: NotationInstrument,
+    title: Option<&str>,
+    tempos: &[(u64, f64)],
+) -> Result<String, AppError> {
     if notes.is_empty() || signatures.is_empty() || signatures[0].tick != 0 {
         return Err(AppError::invalid(
             "a score needs notes and an initial time signature",
@@ -129,6 +141,19 @@ pub fn write_musicxml_with_pickup(
     } else {
         format!("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<score-partwise version=\"4.0\"><part-list><score-part id=\"P1\"><part-name>{name}</part-name><score-instrument id=\"I1\"><instrument-name>{name}</instrument-name><instrument-sound>{sound}</instrument-sound></score-instrument><midi-instrument id=\"I1\"><midi-channel>1</midi-channel><midi-program>{program}</midi-program></midi-instrument></score-part></part-list><part id=\"P1\">")
     };
+    if let Some(title) = title {
+        let escaped = title
+            .replace('&', "&amp;")
+            .replace('<', "&lt;")
+            .replace('>', "&gt;")
+            .replace('"', "&quot;")
+            .replace('\'', "&apos;");
+        xml = xml.replacen(
+            "<part-list>",
+            &format!("<work><work-title>{escaped}</work-title></work><part-list>"),
+            1,
+        );
+    }
     let mut start = 0u64;
     let mut index = 0;
     let mut number = 1;
@@ -176,6 +201,17 @@ pub fn write_musicxml_with_pickup(
                 }
             }
             xml.push_str("</attributes>");
+        }
+        for &(tick, bpm) in tempos
+            .iter()
+            .filter(|(tick, _)| *tick >= start && *tick < stop)
+        {
+            if !bpm.is_finite() || bpm <= 0.0 {
+                return Err(AppError::invalid("invalid notation tempo"));
+            }
+            // musicxml2ly requires an integer initial tempo.
+            let bpm = (bpm.round() as u64).max(1);
+            write!(xml, "<direction><direction-type><words></words></direction-type><offset>{}</offset><sound tempo=\"{bpm}\"/></direction>", tick - start).unwrap();
         }
         let mut first_voice = true;
         let staff_count = if instrument == NotationInstrument::Piano {

@@ -386,6 +386,7 @@ impl Engine {
                 };
                 let scratch = Scratch::new(&self.scratch_root)?;
                 let mut notation_instrument = None;
+                let mut notation_tempos = None;
                 let midi_xml = if let Some(midi) = midi {
                     match context.midi_notation.as_ref() {
                         Some(options) if options.engine == MidiNotationEngine::Ossia => {
@@ -404,6 +405,7 @@ impl Engine {
                                 context,
                             )?;
                             notation_instrument = Some(result.instrument);
+                            notation_tempos = Some(result.tempos);
                             losses.extend(result.losses);
                             Some(result.xml)
                         }
@@ -492,6 +494,11 @@ impl Engine {
                         };
                         let text = if let Some(instrument) = notation_instrument {
                             ossia_notation::set_melody_instrument(text, instrument)?
+                        } else {
+                            text
+                        };
+                        let text = if let Some(tempos) = notation_tempos.as_deref() {
+                            ossia_notation::set_playback_tempos(text, tempos)?
                         } else {
                             text
                         };

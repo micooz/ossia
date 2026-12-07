@@ -80,6 +80,8 @@ impl Runtime {
                     )?)
                 }
                 Work::Import(args) => {
+                    let mut import_context = task.context.clone();
+                    import_context.notation_title = Some(args.title.clone());
                     if args.format.is_omr() || args.format.is_audio() {
                         self.library.transition_job(
                             task.job.job_id,
@@ -106,14 +108,14 @@ impl Runtime {
                             self.engine.as_ref(),
                             request,
                             Some(reference),
-                            &task.context,
+                            &import_context,
                         )?
                     } else {
                         self.library.import_with_expect(
                             self.engine.as_ref(),
                             request,
                             args.expect.as_ref(),
-                            &task.context,
+                            &import_context,
                         )?
                     };
                     crate::diagnostics::event(

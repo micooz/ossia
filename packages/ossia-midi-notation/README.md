@@ -21,6 +21,7 @@ note-off timing and cannot distinguish all deliberate rests or articulations.
 Beat-derived opening bars and pickups are estimates. Leading complete rests
 cannot be reliably inferred from a single performance, and meter and rhythm
 may differ from the source performance.
+The output playback follows the grid with tempo rounded to whole beats per minute.
 
 ## Reported losses
 

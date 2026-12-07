@@ -34,6 +34,8 @@ pub struct RunContext {
     pub musicxml_converter: Option<ossia_types::MusicXmlConverter>,
     /// Settings for converting MIDI to notation.
     pub midi_notation: Option<ossia_types::MidiNotation>,
+    /// Title for a newly imported automatically notated score.
+    pub notation_title: Option<String>,
     /// Installed Beat This! model directory resolved by the backend.
     pub beat_this_model_dir: Option<PathBuf>,
     /// Fingerprint of the selected service configuration at submission.
@@ -49,6 +51,7 @@ impl RunContext {
             model_service: None,
             audio_options: None,
             midi_notation: None,
+            notation_title: None,
             beat_this_model_dir: None,
             musicxml_converter: None,
             model_service_config: None,
