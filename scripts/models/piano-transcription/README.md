@@ -4,9 +4,9 @@ Exports the official `Note_pedal` checkpoint using `piano-transcription-inferenc
 
 ```sh
 python3.11 -m venv /tmp/piano-export-venv
-/tmp/piano-export-venv/bin/pip install -r scripts/piano-transcription-export/requirements.lock
+/tmp/piano-export-venv/bin/pip install -r scripts/models/piano-transcription/requirements.lock
 curl -fL 'https://zenodo.org/record/4034264/files/CRNN_note_F1%3D0.9677_pedal_F1%3D0.9186.pth?download=1' -o /tmp/piano-checkpoint.pth
-/tmp/piano-export-venv/bin/python scripts/piano-transcription-export/export.py /tmp/piano-checkpoint.pth /tmp/piano-onnx/piano_transcription.onnx
+/tmp/piano-export-venv/bin/python scripts/models/piano-transcription/export.py /tmp/piano-checkpoint.pth /tmp/piano-onnx/piano_transcription.onnx
 ```
 
 The model takes a fixed FP32 `[1, 160000]` 16 kHz mono waveform and returns the seven named note and pedal tensors expected by the Ossia worker. The export uses ONNX opset 17 and fixed batch and input lengths.
@@ -14,7 +14,7 @@ The model takes a fixed FP32 `[1, 160000]` 16 kHz mono waveform and returns the 
 To compare official PyTorch, the new export and the [existing community ONNX](https://huggingface.co/LanOss/mobimml-piano-transcription/tree/7dff58faf160d4c0bf13be48e30e614faecdba72), provide a mono 16 kHz WAV of at least 20 seconds:
 
 ```sh
-/tmp/piano-export-venv/bin/python scripts/piano-transcription-export/validate.py /tmp/piano-checkpoint.pth /tmp/piano-onnx/piano_transcription.onnx /tmp/community/piano_transcription.onnx /tmp/audio.wav --output /tmp/piano-validation.json
+/tmp/piano-export-venv/bin/python scripts/models/piano-transcription/validate.py /tmp/piano-checkpoint.pth /tmp/piano-onnx/piano_transcription.onnx /tmp/community/piano_transcription.onnx /tmp/audio.wav --output /tmp/piano-validation.json
 ```
 
 The script verifies shapes, finite values and tensor errors on silence, a padded short excerpt and two 10-second excerpts. It reports warm CPU inference timings for all three implementations. Model outputs require overlap handling and postprocessing before generating MIDI.
