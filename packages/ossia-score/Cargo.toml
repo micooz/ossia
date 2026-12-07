@@ -31,11 +31,11 @@ path = "tests/layout.rs"
 
 [[test]]
 name = "lexer"
-path = "tests/lexer.rs"
+path = "tests/source/lexer.rs"
 
 [[test]]
 name = "midi_range"
-path = "tests/midi_range.rs"
+path = "tests/midi/range.rs"
 
 [[test]]
 name = "playback"
@@ -51,7 +51,7 @@ path = "tests/selection.rs"
 
 [[test]]
 name = "selection_source"
-path = "tests/selection_source.rs"
+path = "tests/source/selection_source.rs"
 
 [[test]]
 name = "verification"
