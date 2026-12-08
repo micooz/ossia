@@ -20,9 +20,7 @@
           "kind": "muscriptor",
           "source": "audio",
           "variant": "unified-medium-fp16",
-          "instruments": [
-            "flutes"
-          ],
+          "instruments": ["flutes"],
           "model_files": {
             "medium-conditioner.onnx": "211f5d5cf75e46e39dace1174c3dc923c1de0fb94b43b5af091796ed50a0eae7",
             "medium-decoder-fp16.onnx": "cd56ffdaed50f793c9ed51be148f1516337f4aa40f8a3f61ed0163d0d638ca8e"
@@ -81,9 +79,7 @@
           "kind": "muscriptor",
           "source": "audio",
           "variant": "unified-medium-fp16",
-          "instruments": [
-            "flutes"
-          ],
+          "instruments": ["flutes"],
           "model_files": {
             "medium-conditioner.onnx": "211f5d5cf75e46e39dace1174c3dc923c1de0fb94b43b5af091796ed50a0eae7",
             "medium-decoder-fp16.onnx": "cd56ffdaed50f793c9ed51be148f1516337f4aa40f8a3f61ed0163d0d638ca8e"
