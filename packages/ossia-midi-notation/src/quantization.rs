@@ -131,10 +131,28 @@ pub fn simplify_melody_gaps(notes: &mut [QuantizedNote]) -> usize {
     inferred
 }
 
-/// Quantize notes to sixteenth notes and truncate overlapping equal pitches.
+/// Quantize notes, refining the grid when it preserves more equal-pitch attacks.
 pub fn quantize_notes(
     grid: &NotationGrid,
     notes: &[PerformanceNote],
+) -> Result<QuantizedNotes, AppError> {
+    let mut best = quantize_on_grid(grid, notes, 120)?;
+    for step in [60, 30, 15] {
+        if best.collisions == 0 {
+            break;
+        }
+        let finer = quantize_on_grid(grid, notes, step)?;
+        if finer.collisions < best.collisions {
+            best = finer;
+        }
+    }
+    Ok(best)
+}
+
+fn quantize_on_grid(
+    grid: &NotationGrid,
+    notes: &[PerformanceNote],
+    step: u64,
 ) -> Result<QuantizedNotes, AppError> {
     let mut input = notes.to_vec();
     if input.iter().any(|note| {
@@ -152,21 +170,22 @@ pub fn quantize_notes(
     let mut by_pitch: Vec<Vec<QuantizedNote>> = vec![Vec::new(); 128];
     let mut clamped_onsets = 0;
     for note in input {
-        let position = (grid.position(note.start_seconds)? * 4.0).round_ties_even();
-        let end = (grid.position(note.end_seconds)? * 4.0).round_ties_even();
-        if position > (u64::MAX / 120) as f64 || end > (u64::MAX / 120) as f64 {
+        let units = 480.0 / step as f64;
+        let position = (grid.position(note.start_seconds)? * units).round_ties_even();
+        let end = (grid.position(note.end_seconds)? * units).round_ties_even();
+        if position > (u64::MAX / step) as f64 || end > (u64::MAX / step) as f64 {
             return Err(AppError::invalid("quantized note time is too large"));
         }
         clamped_onsets += usize::from(position < 0.0);
         let start_tick = (position.max(0.0) as u64)
-            .checked_mul(120)
+            .checked_mul(step)
             .ok_or_else(|| AppError::invalid("quantized note time is too large"))?;
         let end_tick = (end.max(0.0) as u64)
-            .checked_mul(120)
+            .checked_mul(step)
             .ok_or_else(|| AppError::invalid("quantized note time is too large"))?
             .max(
                 start_tick
-                    .checked_add(120)
+                    .checked_add(step)
                     .ok_or_else(|| AppError::invalid("quantized note time is too large"))?,
             );
         by_pitch[note.pitch as usize].push(QuantizedNote {

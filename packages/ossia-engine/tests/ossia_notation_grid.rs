@@ -60,3 +60,30 @@ fn anchors_existing_meter_changes_and_rejects_unsafe_anchor() {
     };
     assert!(apply_options(grid, meter, 0, Some(&options), 1.0).is_err());
 }
+
+#[test]
+fn maps_only_unambiguous_key_changes_to_bar_boundaries() {
+    let meter = [TimeSignature {
+        tick: 0,
+        numerator: 4,
+        denominator: 4,
+    }];
+    let events = [
+        (0, 0, false),
+        (480, -1, false),
+        (1920, 2, false),
+        (2400, 3, false),
+    ];
+    let (keys, omitted) = midi_keys(&events, 480, &meter, 480, 4000, true, false);
+    assert_eq!(
+        keys.iter().map(|key| key.tick).collect::<Vec<_>>(),
+        [0, 480, 2400]
+    );
+    assert!(omitted);
+    let (keys, omitted) = midi_keys(&events, 480, &meter, 0, 4000, false, false);
+    assert_eq!(keys.iter().map(|key| key.tick).collect::<Vec<_>>(), [0]);
+    assert!(omitted);
+    let (keys, omitted) = midi_keys(&[(480, 2, false)], 480, &meter, 0, 4000, true, true);
+    assert!(keys.is_empty());
+    assert!(omitted);
+}

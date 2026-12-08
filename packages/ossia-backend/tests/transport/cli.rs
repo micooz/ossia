@@ -10,6 +10,32 @@ fn installed_cli_defaults_to_port_3212() {
 }
 
 #[test]
+fn launched_mcp_uses_its_configured_static_directory() {
+    if std::env::var_os("OSSIA_TEST_STATIC_DIR_CHILD").is_some() {
+        let args = Args::try_parse_from(["ossia", "status"]).unwrap();
+        assert_eq!(
+            args.config().unwrap().static_dir,
+            Some(PathBuf::from("/configured/ui"))
+        );
+        let args =
+            Args::try_parse_from(["ossia", "--static-dir", "/explicit/ui", "status"]).unwrap();
+        assert_eq!(
+            args.config().unwrap().static_dir,
+            Some(PathBuf::from("/explicit/ui"))
+        );
+        return;
+    }
+    let name = std::thread::current().name().unwrap().to_owned();
+    let status = std::process::Command::new(std::env::current_exe().unwrap())
+        .args(["--exact", &name, "--nocapture"])
+        .env("OSSIA_TEST_STATIC_DIR_CHILD", "1")
+        .env("OSSIA_STATIC_DIR", "/configured/ui")
+        .status()
+        .unwrap();
+    assert!(status.success());
+}
+
+#[test]
 fn utils_command_accepts_mcp_arguments() {
     let json =
         r#"{"action":"resize-image","path":"/tmp/a.png","outputPath":"/tmp/b.png","scale":2}"#;

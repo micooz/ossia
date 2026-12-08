@@ -175,6 +175,7 @@ impl Args {
         let static_dir = self
             .static_dir
             .clone()
+            .or_else(|| std::env::var_os("OSSIA_STATIC_DIR").map(PathBuf::from))
             .or_else(|| Some(resources.join("ui")));
         let docs_root = self
             .docs_root

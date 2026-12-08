@@ -8,13 +8,17 @@ owned by other crates.
 
 ## Instruments
 
-The notation path supports piano, guitar, violin, cello and flute on separate
-MIDI channels. Piano uses a fixed pitch split between two staves; other
-instruments use one staff. Channel program changes and percussion are rejected.
+The notation path supports piano, guitar, violin, cello, flute and piccolo on separate
+MIDI channels. Piano uses a fixed pitch split between two staves unless paired
+`upper` and `lower` tracks provide explicit hand assignments; other instruments
+use one staff. Channel program changes and percussion are rejected.
+Guitar uses an octave-transposing treble clef at written pitch.
+Piccolo uses sounding pitch with a standard treble clef.
 
 ## Timing and notation
 
-Notes are quantized to a sixteenth-note grid. For non-piano melodies, short
+Notes use a sixteenth-note grid, refined when a finer grid preserves more
+same-pitch attacks. For non-piano melodies, short
 gaps may be inferred as articulation and filled in the written durations;
 overlapping neighborhoods and longer rests are preserved. This changes playback
 note-off timing and cannot distinguish all deliberate rests or articulations.

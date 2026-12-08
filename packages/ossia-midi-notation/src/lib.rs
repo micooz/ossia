@@ -7,13 +7,14 @@ mod quantization;
 
 pub use meter::beat_decode::{decode_pulses, PulseCandidates, PulseTrack};
 pub use meter::{infer_meter_grid, MeterGrid};
-pub use midi::{midi_notation_grid, midi_notation_grid_with_meter};
 pub use midi::{
-    read_performance_midi, NotationInstrument, Performance, PerformancePedal, PerformanceSource,
+    midi_key_signatures, midi_named_piano_hands, read_performance_midi, MidiKeySignatures,
+    NotationInstrument, Performance, PerformancePedal, PerformanceSource,
 };
+pub use midi::{midi_notation_grid, midi_notation_grid_with_meter};
 pub use musicxml::{
-    write_musicxml_parts, write_musicxml_with_metadata, write_musicxml_with_pickup, NotationPart,
-    TimeSignature,
+    write_musicxml_parts, write_musicxml_parts_with_keys, write_musicxml_with_metadata,
+    write_musicxml_with_pickup, KeySignature, NotationPart, TimeSignature,
 };
 pub use quantization::{
     quantize_notes, simplify_melody_gaps, NotationGrid, PerformanceNote, QuantizedNote,

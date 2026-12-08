@@ -1,0 +1,159 @@
+"""Compare score playback against reference notation in quarter-note units."""
+
+from collections import Counter, defaultdict, deque
+from dataclasses import dataclass
+from fractions import Fraction
+from pathlib import Path
+
+import mido
+
+
+@dataclass(frozen=True)
+class Note:
+    pitch: int
+    start: Fraction
+    duration: Fraction
+
+
+def read_midi(path: Path) -> dict:
+    midi = mido.MidiFile(path)
+    if midi.type == 2 or midi.ticks_per_beat <= 0:
+        raise ValueError("only MIDI format 0/1 with metrical ticks is supported")
+    notes = []
+    zero_duration_notes = 0
+    signatures = set()
+    keys = set()
+    for track in midi.tracks:
+        tick = 0
+        active = defaultdict(deque)
+        for event in track:
+            tick += event.time
+            if event.type == "time_signature":
+                signatures.add((Fraction(tick, midi.ticks_per_beat), event.numerator, event.denominator))
+            elif event.type == "key_signature":
+                keys.add((Fraction(tick, midi.ticks_per_beat), event.key))
+            elif event.type == "note_on" and event.velocity:
+                if event.channel == 9:
+                    raise ValueError("percussion cannot be compared as pitched notes")
+                active[event.channel, event.note].append(tick)
+            elif event.type in ("note_off", "note_on"):
+                key = (event.channel, event.note)
+                if not active[key]:
+                    raise ValueError(f"unmatched MIDI note-off: {key}")
+                start = active[key].popleft()
+                if tick == start:
+                    zero_duration_notes += 1
+                    continue
+                if tick < start:
+                    raise ValueError(f"negative-length MIDI note: {key}")
+                notes.append(Note(event.note, Fraction(start, midi.ticks_per_beat), Fraction(tick-start, midi.ticks_per_beat)))
+        if any(active.values()):
+            raise ValueError("unterminated MIDI notes")
+    return {"notes": sorted(notes, key=lambda n: (n.start, n.pitch, n.duration)), "time_signatures": sorted(signatures), "keys": sorted(keys), "zero_duration_notes_excluded": zero_duration_notes}
+
+
+def counts(reference: list[Note], output: list[Note], duration: bool, tolerance=Fraction(1, 8)) -> dict:
+    """Maximum one-to-one matching by pitch, onset and optional duration."""
+    by_pitch = defaultdict(list)
+    for index, note in enumerate(output):
+        by_pitch[note.pitch].append((index, note))
+    candidates = []
+    for note in reference:
+        options = [(i, other) for i, other in by_pitch[note.pitch]
+                   if abs(note.start - other.start) <= tolerance
+                   and (not duration or abs(note.duration - other.duration) <= max(tolerance, note.duration / 5))]
+        options.sort(key=lambda item: (abs(note.start-item[1].start), abs(note.duration-item[1].duration)))
+        candidates.append([i for i, _ in options])
+    matched = {}
+
+    def augment(index, visited):
+        for output_index in candidates[index]:
+            if output_index in visited:
+                continue
+            visited.add(output_index)
+            if output_index not in matched or augment(matched[output_index], visited):
+                matched[output_index] = index
+                return True
+        return False
+
+    for index in range(len(reference)):
+        augment(index, set())
+    n = len(matched)
+    return {"reference": len(reference), "output": len(output), "matched": n,
+            "precision": n / len(output) if output else None,
+            "recall": n / len(reference) if reference else None,
+            "f1": 2*n / (len(reference)+len(output)) if reference or output else None}
+
+
+def complexity(notes: list[Note]) -> dict:
+    """Timing proxies, not a substitute for written notation or visual review."""
+    def on_grid(value, step):
+        return (value / step).denominator == 1
+    n = len(notes)
+    return {"notes": n,
+            "shorter_than_32nd_share": sum(note.duration < Fraction(1, 8) for note in notes) / n if n else None,
+            "onset_off_16th_grid_share": sum(not on_grid(note.start, Fraction(1, 4)) for note in notes) / n if n else None,
+            "onset_off_16th_and_triplet_grid_share": sum(not on_grid(note.start, Fraction(1, 4)) and not on_grid(note.start, Fraction(1, 3)) for note in notes) / n if n else None}
+
+
+def guitar_ledger_estimate(notes: list[Note], source: str) -> dict | None:
+    """Approximate ledger burden for a single-clef, automatically written guitar part."""
+    import re
+    clefs = set(re.findall(r'\\clef\s+"([^"]+)"', source))
+    if len(clefs) != 1 or not clefs <= {"treble", "treble_8"}:
+        return None
+    clef = next(iter(clefs))
+    # LilyPond positions sounding pitches one octave higher in treble_8.
+    shift = 12 if clef == "treble_8" else 0
+    if re.search(r"\\transposition\s+c(?=\s)", source):
+        shift += 12
+    diatonic = [0, 0, 1, 2, 2, 3, 3, 4, 5, 5, 6, 6]
+    burdens = []
+    for note in notes:
+        pitch = note.pitch + shift
+        position = 7 * (pitch // 12 - 1) + diatonic[pitch % 12]
+        burdens.append(max(0, (30-position)//2, (position-38)//2))
+    return {"clef": clef, "notes": len(burdens), "average_ledger_lines": sum(burdens)/len(burdens) if burdens else None,
+            "three_or_more_share": sum(n >= 3 for n in burdens)/len(burdens) if burdens else None,
+            "assumption": "enharmonic spelling approximated from pitch class"}
+
+
+def evaluate(reference: list[Note], output: list[Note]) -> dict:
+    a = Counter(note.pitch for note in reference)
+    b = Counter(note.pitch for note in output)
+    pitches = sum((a & b).values())
+    result = {"pitch_multiset": {"matched": pitches, "reference": len(reference), "output": len(output),
+                                  "f1": 2*pitches/(len(reference)+len(output)) if reference or output else None},
+              "onset": counts(reference, output, False),
+              "onset_and_duration": counts(reference, output, True),
+              "onset_strict": counts(reference, output, False, Fraction(1, 32)),
+              "onset_and_duration_strict": counts(reference, output, True, Fraction(1, 32)),
+              "complexity_reference": complexity(reference), "complexity_output": complexity(output)}
+    if reference and output:
+        first_reference = min(n.start for n in reference)
+        first_output = min(n.start for n in output)
+        shift = first_output - first_reference
+        aligned = [Note(n.pitch, n.start-shift, n.duration) for n in output]
+        result["first_note_alignment_diagnostic"] = {"shift_quarters": str(shift), "onset": counts(reference, aligned, False), "onset_and_duration": counts(reference, aligned, True)}
+        result["pulse_level_diagnostic"] = {}
+        for factor in (Fraction(1, 2), Fraction(2)):
+            scaled = [Note(n.pitch, (n.start-first_output)*factor+first_reference, n.duration*factor) for n in output]
+            result["pulse_level_diagnostic"][str(factor)] = {"onset": counts(reference, scaled, False), "onset_and_duration": counts(reference, scaled, True)}
+    return result
+
+
+def pitch_retention(source: list[Note], output: list[Note]) -> dict:
+    a, b = Counter(n.pitch for n in source), Counter(n.pitch for n in output)
+    return {"input": len(source), "output": len(output), "matched": sum((a & b).values()),
+            "missing": sum((a-b).values()), "extra": sum((b-a).values())}
+
+
+def notation_complexity(music: dict | None) -> dict | None:
+    if not music:
+        return None
+    source, performance = music.get("source", {}), music.get("performance", {})
+    written, attacks = source.get("noteTokens"), performance.get("notesTotal")
+    complete = source.get("status") == "complete" and performance.get("status") == "complete"
+    return {"written_noteheads": written, "performed_attacks": attacks, "voices": source.get("voices"),
+            "noteheads_per_attack": written / attacks if complete and written is not None and attacks else None,
+            "source_status": source.get("status"), "performance_status": performance.get("status")}

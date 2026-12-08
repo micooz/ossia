@@ -1,6 +1,62 @@
 use crate::AppError;
-use ossia_midi_notation::{NotationGrid, TimeSignature};
+use ossia_midi_notation::{KeySignature, NotationGrid, TimeSignature};
 use ossia_types::MidiNotation;
+
+pub(super) fn midi_keys(
+    events: &[(u64, i8, bool)],
+    ppqn: u64,
+    signatures: &[TimeSignature],
+    pickup: u64,
+    score_end: u64,
+    use_midi_grid: bool,
+    shifted: bool,
+) -> (Vec<KeySignature>, bool) {
+    let mut output = Vec::new();
+    let mut omitted = false;
+    for &(tick, fifths, minor) in events {
+        if shifted && (events.len() > 1 || tick != 0) {
+            omitted = true;
+            continue;
+        }
+        if tick != 0 && !use_midi_grid {
+            omitted = true;
+            continue;
+        }
+        let scaled = u128::from(tick) * 480;
+        if !scaled.is_multiple_of(u128::from(ppqn)) {
+            omitted = true;
+            continue;
+        }
+        let Ok(position) = u64::try_from(scaled / u128::from(ppqn)) else {
+            omitted = true;
+            continue;
+        };
+        if position >= score_end {
+            omitted = true;
+            continue;
+        }
+        let Some(meter) = signatures.iter().rev().find(|meter| meter.tick <= position) else {
+            omitted = true;
+            continue;
+        };
+        let anchor = if meter.tick == 0 && pickup > 0 {
+            pickup
+        } else {
+            meter.tick
+        };
+        let length = u64::from(meter.numerator) * 1920 / u64::from(meter.denominator);
+        if position != 0 && (position < anchor || !(position - anchor).is_multiple_of(length)) {
+            omitted = true;
+            continue;
+        }
+        output.push(KeySignature {
+            tick: position,
+            fifths,
+            minor,
+        });
+    }
+    (output, omitted)
+}
 
 pub(super) fn apply_options(
     mut grid: NotationGrid,
