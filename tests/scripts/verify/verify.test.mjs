@@ -8,6 +8,7 @@ import { runJianpuCases } from '../../../scripts/verify/jianpu-cases.mjs';
 import { runPlaybackCases } from '../../../scripts/verify/playback-cases.mjs';
 import { fixtureRenderer } from '../../../scripts/verify/render-fixture.mjs';
 import { runSelectionCases } from '../../../scripts/verify/selection-cases.mjs';
+import { runSourceCases } from '../../../scripts/verify/source-cases.mjs';
 import { runVerification } from '../../../scripts/verify/verify.mjs';
 
 vi.mock('../../../scripts/verify/audition-cases.mjs', () => ({ runAuditionCases: vi.fn() }));
@@ -19,6 +20,7 @@ vi.mock('../../../scripts/verify/render-fixture.mjs', () => ({
   fixtures: '/fixtures',
 }));
 vi.mock('../../../scripts/verify/selection-cases.mjs', () => ({ runSelectionCases: vi.fn() }));
+vi.mock('../../../scripts/verify/source-cases.mjs', () => ({ runSourceCases: vi.fn() }));
 
 beforeEach(() => vi.resetAllMocks());
 
@@ -46,6 +48,7 @@ test('renders each source once and shares its data across all three suites', asy
 
   assert.equal(await runVerification(), 0);
   assert.equal(runCropCases.mock.calls.length, 1);
+  assert.deepEqual(runSourceCases.mock.calls, [[[], { ignoreUnknown: true }]]);
   assert.equal(runJianpuCases.mock.calls.length, 1);
   assert.deepEqual(fixtureRenderer.mock.calls, [['all']]);
   assert.deepEqual(renderFixture.mock.calls, [[{ source: 'score.ly' }], [{ source: 'other.ly' }]]);
@@ -76,6 +79,12 @@ test('stops when crop regression cases fail', async () => {
   assert.equal(await runVerification(), 1);
   assert.equal(runJianpuCases.mock.calls.length, 0);
   assert.equal(runPlaybackCases.mock.calls.length, 0);
+});
+
+test('stops when source analysis regression cases fail', async () => {
+  runSourceCases.mockReturnValue(1);
+  assert.equal(await runVerification(), 1);
+  assert.equal(runCropCases.mock.calls.length, 0);
 });
 
 test('can run the playback suites separately from Jianpu', async () => {

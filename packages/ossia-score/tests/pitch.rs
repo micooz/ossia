@@ -71,3 +71,26 @@ fn relative_pitch_continues_after_nested_sequential_music() {
         [72, 69, 67, 72, 72, 76]
     );
 }
+
+#[test]
+fn grace_notes_update_relative_pitch_for_the_following_music() {
+    let source = r"\relative c'' { c4 \slashedGrace { g,16 } c4 \grace { g,16 } c4 \acciaccatura { g,16 } c4 | \appoggiatura { g,16 } c4 \afterGrace c4 { g,16 } c4 c4 | }";
+    let span = SourceMap::new(source).span(0, source.len()).unwrap();
+    let result = resolve_pitches(source, span).unwrap();
+    assert_eq!(result.unsupported, None);
+    assert_eq!(
+        result
+            .events
+            .iter()
+            .map(|event| event.pitches[0])
+            .collect::<Vec<_>>(),
+        [72, 55, 60, 43, 48, 31, 36, 19, 24, 24, 7, 12, 12]
+    );
+}
+
+#[test]
+fn unknown_grace_music_is_not_reported_as_complete() {
+    let source = r"\relative c' { c4 \grace \unknownGrace d4 }";
+    let span = SourceMap::new(source).span(0, source.len()).unwrap();
+    assert!(resolve_pitches(source, span).unwrap().unsupported.is_some());
+}

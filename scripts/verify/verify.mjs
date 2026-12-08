@@ -7,9 +7,11 @@ import { runJianpuCases } from './jianpu-cases.mjs';
 import { runPlaybackCases } from './playback-cases.mjs';
 import { fixtureRenderer, fixtures } from './render-fixture.mjs';
 import { runSelectionCases } from './selection-cases.mjs';
+import { runSourceCases } from './source-cases.mjs';
 
 /** Run the full verification suite or select playback cases by ID. */
 export async function runVerification(ids = [], { jianpu = true } = {}) {
+  if (runSourceCases(ids, { ignoreUnknown: true })) return 1;
   if (!ids.length && runCropCases()) return 1;
   if (!ids.length && jianpu) {
     console.log('Verifying Jianpu fixtures');

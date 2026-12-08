@@ -1,6 +1,6 @@
 # Verification
 
-Run the Jianpu, playback, audition and selection suites without a library or server.
+Run the source analysis, Jianpu, playback, audition and selection suites without a library or server.
 
 ```sh
 pnpm verify
@@ -24,6 +24,8 @@ pnpm verify:audition
 pnpm verify:audition sor-original-locations
 pnpm verify:selection
 pnpm verify:selection doraemon-original bach-sheep-four-hands sor-original-locations
+pnpm verify:source
+pnpm verify:source duet-grace-tuplets
 ```
 
 ## MusicXML import and export

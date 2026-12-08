@@ -28,6 +28,7 @@
     "verify:musicxml": "node scripts/verify/musicxml-cases.mjs",
     "verify:playback": "node scripts/verify/playback-cases.mjs",
     "verify:selection": "node scripts/verify/selection-cases.mjs",
+    "verify:source": "node scripts/verify/source-cases.mjs",
     "audit:audition": "node scripts/verify/audition-audit.mjs",
     "audit:jianpu": "node scripts/verify/jianpu-cases.mjs --library",
     "audit:playback": "node scripts/verify/playback-audit.mjs",
