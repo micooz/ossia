@@ -1,0 +1,38 @@
+[
+  {
+    "piece": "Bach_BWV849-02",
+    "dataset_record": 13753319,
+    "audio_sha256": "7a7b2287c53bccfc27da50c4ccbc5a4b0f9b8c3e8bd6aa5d20e01fe6c82fd4dc",
+    "midi_sha256": "d133d32d9aa1205d5b1b48ad129b74e226c7df06fb2d9d7720bd66db4fd3d971"
+  },
+  {
+    "piece": "Bartok_SZ080-03",
+    "dataset_record": 13753319,
+    "audio_sha256": "15f010c0091a9abd9e0f1c448110a3c7caf9dc19cf3acb9045bb814220ed61b1",
+    "midi_sha256": "0deeb983b449a79ee0e14347bedb3ddf9a2cbf8ef8533032f6aa1f5664abab2f"
+  },
+  {
+    "piece": "Beethoven_Op031No2-03",
+    "dataset_record": 13753319,
+    "audio_sha256": "619f37ff7e4a15daaaa6dbe57cca2ef56cf247c79e46010aab68a145d0bfec20",
+    "midi_sha256": "68a3661bade947d4d5c42798bac73650f8b45d9cb4a4afdf48a3a567f9d3e525"
+  },
+  {
+    "piece": "Chopin_Op010-04",
+    "dataset_record": 13753319,
+    "audio_sha256": "14fdc52b9ccde0935c25f4e4ad8bf3367ac3293807abcccadc4229db96ad3c5e",
+    "midi_sha256": "cd88c064f05f19d1adbf9e29ef71ad8ecf3b1e067970f1673c8aa69933d59e44"
+  },
+  {
+    "piece": "Mozart_KV265",
+    "dataset_record": 13753319,
+    "audio_sha256": "68f3ba44dbf3c55ebc4cb520c2ceef9947cef045c73f72195a0590d19967c8c3",
+    "midi_sha256": "522ddf75f7897e8adcff8d1a103beba0583bd59337311b4d8ad6a9f6023e0917"
+  },
+  {
+    "piece": "Ravel_JeuxDEau",
+    "dataset_record": 13753319,
+    "audio_sha256": "b6ce7f09906e3ebb146f4f5c1401fea6f2e3bb249384f1ac28803be81cd92b86",
+    "midi_sha256": "1eb5f8228054b3ab0f80f60447858046fb9285b0600dd99305899057ed51a9c7"
+  }
+]
