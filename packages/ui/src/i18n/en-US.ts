@@ -404,7 +404,7 @@ export const enUS = {
   integrationGroup: 'Integrations',
   libraryGroup: 'Library',
   modelServices: 'Model services',
-  duetEnabled: 'Enable DuET piano MIDI optimization model',
+  duetEnabled: 'Enable DuET piano MIDI transcription model',
   duetDescription: sharedMessages.duetDescription['en-US'],
   duetProjectWebsite: 'DuET project website',
   audioTranscription: 'Audio transcription',

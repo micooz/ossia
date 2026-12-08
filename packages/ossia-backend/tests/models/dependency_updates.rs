@@ -46,11 +46,11 @@ fn installed_old_model_is_reported_and_disappears_after_update_or_removal() {
     assert_eq!(updates[0].name, "Beat This!");
     assert_eq!(
         updates[0].description,
-        "A beat detection model that improves the quality of readable scores converted from MIDI."
+        "A beat detection model that improves Ossia's built-in algorithm for converting MIDI into readable MusicXML scores."
     );
     assert_eq!(
         available(home.path(), Some(UiLanguage::ZhCn))[0].description,
-        "拍点检测模型，用于提升 MIDI 到可读乐谱的转写效果。"
+        "拍点检测模型，用于提升 Ossia 内置 MIDI 到可读 MusicXML 乐谱算法的转写效果。"
     );
     install(target);
     assert!(available(home.path(), None).is_empty());

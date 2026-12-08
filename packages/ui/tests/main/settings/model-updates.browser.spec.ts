@@ -94,13 +94,13 @@ test('installed audio models offer explicit updates and preserve their switches 
     await expect(row.getByRole('progressbar')).toHaveCount(0);
     await expect(row.getByRole('switch')).toBeChecked();
   }
-  await expect(page.getByText('拍点检测模型，用于提升 MIDI 到可读乐谱的转写效果。')).toBeVisible();
+  await expect(page.getByText('拍点检测模型，用于提升 Ossia 内置 MIDI 到可读 MusicXML 乐谱算法的转写效果。')).toBeVisible();
   await page.evaluate(() =>
     (window as Window & { emitLanguage?: (language: string) => void }).emitLanguage?.('en-US'),
   );
   await expect(
     page.getByText(
-      'A beat detection model that improves the quality of readable scores converted from MIDI.',
+      "A beat detection model that improves Ossia's built-in algorithm for converting MIDI into readable MusicXML scores.",
     ),
   ).toBeVisible();
   const englishRow = page

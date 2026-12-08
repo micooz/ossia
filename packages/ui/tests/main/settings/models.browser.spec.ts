@@ -18,12 +18,12 @@ test('Beat This! and Piano Transcription downloads can be enabled and cancelled 
   await expect(groups.nth(1)).toContainText('DuET');
   await expect(groups.nth(1).getByText('推荐', { exact: true })).toHaveCount(0);
   await expect(groups.nth(1)).toContainText(
-    '钢琴 MIDI 转写模型，用于提升钢琴 MIDI 到可读乐谱的转写效果。',
+    '钢琴 MIDI 转写模型，用于将钢琴 MIDI 转写为可读 MusicXML 乐谱 。',
   );
   await expect(groups.nth(2)).toContainText('Beat This!');
   await expect(groups.nth(3)).toContainText('Piano Transcription (ByteDance)');
   await expect(groups.nth(2).getByText('推荐', { exact: true })).toBeVisible();
-  await expect(groups.nth(2)).toContainText('拍点检测模型，用于提升 MIDI 到可读乐谱的转写效果。');
+  await expect(groups.nth(2)).toContainText('拍点检测模型，用于提升 Ossia 内置 MIDI 到可读 MusicXML 乐谱算法的转写效果。');
   await expect(groups.nth(2)).toContainText('许可：MIT');
   await expect(groups.nth(3)).toContainText('钢琴独奏音频转写模型。');
   await expect(groups.nth(3)).toContainText('许可：CC BY 4.0');
@@ -55,7 +55,7 @@ test('Beat This! and Piano Transcription downloads can be enabled and cancelled 
   await beat.click();
   await expect(beat).not.toBeChecked();
   await expect(page.getByRole('progressbar')).toHaveCount(0);
-  const duet = page.getByRole('switch', { name: '启用 DuET 钢琴 MIDI 优化模型' });
+  const duet = page.getByRole('switch', { name: '启用 DuET 钢琴 MIDI 转写模型' });
   await expect(duet).not.toBeChecked();
   await duet.click();
   await expect(duet).toBeChecked();
@@ -109,7 +109,7 @@ test('audio models can be enabled independently and download automatically', asy
   await expect(recommendedModel).toHaveAccessibleDescription(/推荐/);
   await expect(page.getByText('推荐', { exact: true })).toHaveCount(3);
   await expect(
-    page.getByRole('switch', { name: '启用 DuET 钢琴 MIDI 优化模型' }),
+    page.getByRole('switch', { name: '启用 DuET 钢琴 MIDI 转写模型' }),
   ).not.toHaveAccessibleDescription(/推荐/);
   for (const label of [page.locator('#muscriptor-medium-fp16'), page.locator('#beat-this-label')]) {
     const bounds = await label.evaluate((element) => {

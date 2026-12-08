@@ -385,7 +385,7 @@ export const zhCN: Record<MessageKey, string> = {
   integrationGroup: '接入',
   libraryGroup: '资料库',
   modelServices: '模型服务',
-  duetEnabled: '启用 DuET 钢琴 MIDI 优化模型',
+  duetEnabled: '启用 DuET 钢琴 MIDI 转写模型',
   duetDescription: sharedMessages.duetDescription['zh-CN'],
   duetProjectWebsite: 'DuET 项目网站',
   audioTranscription: '音频转谱',
