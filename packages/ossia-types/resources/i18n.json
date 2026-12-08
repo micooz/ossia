@@ -16,12 +16,12 @@
     "en-US": "Improve transcription success and quality for low-resolution images."
   },
   "copisteriaDescription": {
-    "zh-CN": "用于五线谱识别，支持 PDF、PNG 和 JPEG。",
-    "en-US": "Recognizes staff notation in PDF, PNG, and JPEG files."
+    "zh-CN": "用于快速识别五线谱，精度较高。",
+    "en-US": "Quickly recognizes staff notation with high accuracy."
   },
   "omrLocalLicense": {
-    "zh-CN": "Audiveris 是开源光学乐谱识别（OMR）软件，使用 AGPL-3.0-or-later 许可证。",
-    "en-US": "Audiveris is open-source optical music recognition (OMR) software licensed under AGPL-3.0-or-later."
+    "zh-CN": "老牌开源乐谱识别软件，用于印刷体五线谱识别。使用 AGPL-3.0-or-later 许可证。",
+    "en-US": "A long-established open-source music recognition tool for printed staff notation. Licensed under AGPL-3.0-or-later."
   },
   "omrLanguageEnglishInstalledDescription": {
     "zh-CN": "用于识别英文歌词和谱面文字",

@@ -413,6 +413,7 @@ export const enUS = {
   beatThisEnabled: 'Enable Beat This! beat detection model',
   realesrganEnabled: 'Enable Real-ESRGAN image enhancement',
   realesrganDescription: sharedMessages.realesrganDescription['en-US'],
+  realesrganScaleDescription: 'Enhances and enlarges the original image by {scale}×.',
   realesrganProjectWebsite: 'View Real-ESRGAN on GitHub',
   modelRecommended: 'Recommended',
   beatThisDescription: sharedMessages.beatThisDescription['en-US'],

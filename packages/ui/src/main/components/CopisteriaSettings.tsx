@@ -124,8 +124,11 @@ export function CopisteriaSettings({
       <div className="settings-list">
         <div className="settings-row">
           <div className="setting-copy">
-            <span className="setting-label" id="copisteria-label">
-              {t('copisteriaEnabled')}
+            <span className="setting-label setting-label-with-badge">
+              <span id="copisteria-label">{t('copisteriaEnabled')}</span>
+              <span className="setting-badge" id="copisteria-recommended">
+                {t('modelRecommended')}
+              </span>
             </span>
             <span className="setting-note" id="copisteria-description">
               {t(status?.descriptionKey ?? 'copisteriaDescription')}
@@ -220,7 +223,7 @@ export function CopisteriaSettings({
                 type="button"
                 role="switch"
                 aria-labelledby="copisteria-label"
-                aria-describedby="copisteria-description"
+                aria-describedby="copisteria-recommended copisteria-description"
                 aria-checked={status?.enabled ?? false}
                 disabled={!native || busy || !status?.supported}
                 onClick={() =>

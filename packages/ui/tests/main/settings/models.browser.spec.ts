@@ -12,6 +12,7 @@ test('Beat This! and Piano Transcription downloads can be enabled and cancelled 
     name: '启用 Piano Transcription (ByteDance) 模型',
   });
   const muscriptor = page.getByRole('switch', { name: '启用 MuScriptor 模型' });
+  await expect(muscriptor).toHaveAccessibleDescription(/推荐/);
   const groups = page.locator('.settings-groups > .settings-group');
   await expect(groups.nth(0)).toContainText('MuScriptor');
   await expect(groups.nth(1)).toContainText('Beat This!');
@@ -93,7 +94,7 @@ test('audio models can be enabled independently and download automatically', asy
   await expect(page.getByText('许可：CC BY-NC 4.0', { exact: true })).toHaveCount(3);
   const recommendedModel = page.getByRole('switch', { name: 'Medium FP16', exact: true });
   await expect(recommendedModel).toHaveAccessibleDescription(/推荐/);
-  await expect(page.getByText('推荐', { exact: true })).toHaveCount(2);
+  await expect(page.getByText('推荐', { exact: true })).toHaveCount(3);
   for (const label of [page.locator('#muscriptor-medium-fp16'), page.locator('#beat-this-label')]) {
     const bounds = await label.evaluate((element) => {
       const text = element.getBoundingClientRect();
@@ -165,7 +166,7 @@ test('model recommendations follow backend status', async ({ page }) => {
   await expect(page.getByRole('switch', { name: 'Medium FP16' })).not.toHaveAccessibleDescription(
     /推荐/,
   );
-  await expect(page.getByText('推荐', { exact: true })).toHaveCount(1);
+  await expect(page.getByText('推荐', { exact: true })).toHaveCount(2);
 });
 
 test('audio model description follows platform support and service state', async ({ page }) => {

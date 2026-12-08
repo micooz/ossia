@@ -129,8 +129,11 @@ export function RealEsrganSettings({
       <div className="settings-list">
         <div className="settings-row">
           <div className="setting-copy">
-            <span className="setting-label" id="realesrgan-label">
-              {t('realesrganEnabled')}
+            <span className="setting-label setting-label-with-badge">
+              <span id="realesrgan-label">{t('realesrganEnabled')}</span>
+              <span className="setting-badge" id="realesrgan-recommended">
+                {t('modelRecommended')}
+              </span>
             </span>
             <span className="setting-note" id="realesrgan-description">
               {t(status?.descriptionKey ?? 'realesrganDescription')}
@@ -150,7 +153,7 @@ export function RealEsrganSettings({
                 type="button"
                 role="switch"
                 aria-labelledby="realesrgan-label"
-                aria-describedby="realesrgan-description"
+                aria-describedby="realesrgan-recommended realesrgan-description"
                 aria-checked={status?.enabled ?? false}
                 disabled={!native || busy || !status?.supported}
                 onClick={() =>
@@ -173,10 +176,17 @@ export function RealEsrganSettings({
             return (
               <div className="settings-row" key={model.id}>
                 <div className="setting-copy">
-                  <span className="setting-label" id={id}>
-                    {model.label}
+                  <span className="setting-label setting-label-with-badge">
+                    <span id={id}>{model.label}</span>
+                    {model.id === 'fp32' && (
+                      <span className="setting-badge" id={`${id}-recommended`}>
+                        {t('modelRecommended')}
+                      </span>
+                    )}
                   </span>
                   <span className="setting-note" id={`${id}-description`}>
+                    {t('realesrganScaleDescription', { scale: model.id === 'fp32' ? '2' : '4' })}
+                    <br />
                     {t('audioSource', { source })}{' '}
                     <a
                       className="omr-docs-link audiveris-link"
@@ -266,7 +276,7 @@ export function RealEsrganSettings({
                     type="button"
                     role="switch"
                     aria-labelledby={id}
-                    aria-describedby={`${id}-description ${id}-license`}
+                    aria-describedby={`${model.id === 'fp32' ? `${id}-recommended ` : ''}${id}-description ${id}-license`}
                     aria-checked={item.enabled}
                     disabled={!native || busy || !status.supported || !status.enabled}
                     onClick={() => {

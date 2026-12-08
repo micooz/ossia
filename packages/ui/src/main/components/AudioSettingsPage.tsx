@@ -241,8 +241,11 @@ export function AudioSettingsPage({
           <div className="settings-list">
             <div className="settings-row">
               <div className="setting-copy">
-                <span className="setting-label" id="muscriptor-label">
-                  {t('audioEnabled')}
+                <span className="setting-label setting-label-with-badge">
+                  <span id="muscriptor-label">{t('audioEnabled')}</span>
+                  <span className="setting-badge" id="muscriptor-recommended">
+                    {t('modelRecommended')}
+                  </span>
                 </span>
                 <span className="setting-note" id="muscriptor-description">
                   {t(status?.descriptionKey ?? 'audioModelDescription')}
@@ -266,7 +269,7 @@ export function AudioSettingsPage({
                     type="button"
                     role="switch"
                     aria-labelledby="muscriptor-label"
-                    aria-describedby="muscriptor-description"
+                    aria-describedby="muscriptor-recommended muscriptor-description"
                     aria-checked={status?.enabled ?? false}
                     disabled={!native || busy || !status?.supported}
                     onClick={() => void setEnabled(!status?.enabled)}

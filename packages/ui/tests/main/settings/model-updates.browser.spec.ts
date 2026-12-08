@@ -292,8 +292,8 @@ test('Real-ESRGAN variants are enabled and cancelled independently', async ({ pa
   await page.goto('/main.html');
   await page.getByRole('button', { name: '乐谱识别', exact: true }).click();
   await expect(page.locator('.settings-group-title')).toHaveText([
-    'Audiveris',
     'Copisteria',
+    'Audiveris',
     'Real-ESRGAN',
     'Ossia OMR',
   ]);
@@ -305,6 +305,17 @@ test('Real-ESRGAN variants are enabled and cancelled independently', async ({ pa
   await page.getByRole('switch', { name: '启用 Real-ESRGAN 图片高清化模型' }).click();
   const fp32 = page.getByRole('switch', { name: 'x2 FP32' });
   const x4 = page.getByRole('switch', { name: 'x4 FP32' });
+  await expect(
+    page.getByRole('switch', { name: '启用 Copisteria 模型' }),
+  ).toHaveAccessibleDescription(/推荐/);
+  await expect(fp32).toHaveAccessibleDescription(/推荐/);
+  await expect(fp32).toHaveAccessibleDescription(/将原始图片高清放大 2 倍/);
+  await expect(x4).toHaveAccessibleDescription(/将原始图片高清放大 4 倍/);
+  await expect(
+    page.getByRole('switch', { name: '启用 Real-ESRGAN 图片高清化模型' }),
+  ).toHaveAccessibleDescription(/推荐/);
+  await expect(x4).not.toHaveAccessibleDescription(/推荐/);
+  await expect(page.getByText('推荐', { exact: true })).toHaveCount(3);
   await fp32.click();
   await expect(fp32).toBeChecked();
   await expect(x4).not.toBeChecked();

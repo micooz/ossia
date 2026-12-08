@@ -393,6 +393,7 @@ export const zhCN: Record<MessageKey, string> = {
   beatThisEnabled: '启用 Beat This! 拍点检测模型',
   realesrganEnabled: '启用 Real-ESRGAN 图片高清化模型',
   realesrganDescription: sharedMessages.realesrganDescription['zh-CN'],
+  realesrganScaleDescription: '将原始图片高清放大 {scale} 倍。',
   realesrganProjectWebsite: '在 GitHub 上查看 Real-ESRGAN',
   modelRecommended: '推荐',
   beatThisDescription: sharedMessages.beatThisDescription['zh-CN'],

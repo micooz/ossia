@@ -265,6 +265,12 @@ export function OmrSettingsPage({
         </p>
       </div>
       <div className="settings-groups">
+        <CopisteriaSettings
+          native={native}
+          notify={notify}
+          status={copisteriaStatus}
+          setStatus={setCopisteriaStatus}
+        />
         <section className="settings-group" aria-labelledby="audiveris-title">
           <h2 className="settings-group-title" id="audiveris-title">
             Audiveris
@@ -382,12 +388,6 @@ export function OmrSettingsPage({
             )}
           </div>
         </section>
-        <CopisteriaSettings
-          native={native}
-          notify={notify}
-          status={copisteriaStatus}
-          setStatus={setCopisteriaStatus}
-        />
         <RealEsrganSettings
           native={native}
           notify={notify}
