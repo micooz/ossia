@@ -17,6 +17,7 @@ import type { Api } from '../utils/api.ts';
 import { selectionKey } from '../utils/api.ts';
 import { reportBrowserFailure } from '../utils/diagnostics.ts';
 import { cachedRenderPages, loadRenderPage } from '../utils/renderCache.ts';
+import { BASE_PAGE_WIDTH } from '../utils/scoreLayout.ts';
 import {
   selectedBounds,
   selectedElementBounds,
@@ -242,6 +243,7 @@ export const ScoreSheet = memo(function ScoreSheet({
         {playhead?.span.page === page && (
           <line
             className="score-playhead"
+            strokeWidth={(3 * (box.x1 - box.x0)) / BASE_PAGE_WIDTH}
             x1={playhead.x}
             x2={playhead.x}
             y1={playhead.span.y0}

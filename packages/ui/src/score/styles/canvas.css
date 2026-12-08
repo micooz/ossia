@@ -288,9 +288,7 @@
 }
 .score-playhead {
   stroke: var(--playback);
-  stroke-width: 3px;
   stroke-linecap: round;
-  vector-effect: non-scaling-stroke;
   pointer-events: none;
 }
 .hit-box {

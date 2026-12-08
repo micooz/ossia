@@ -10,6 +10,59 @@ import {
 } from './playback-fixture.ts';
 import { firstId, mockScoreRuntime } from './score-runtime.ts';
 
+test('playhead stroke scales with the score', async ({ context }) => {
+  const timeline = playback([system(1, 0, 30)]);
+  timeline.durationSeconds = 30;
+  const { page } = await pageWithPlayback(context, timeline);
+  await page.getByRole('button', { name: '播放', exact: true }).click();
+  const line = page.locator('.score-playhead');
+  await expect(line).toHaveAttribute('x1', '31.5', { timeout: 20_000 });
+  await page.getByRole('button', { name: '暂停', exact: true }).click();
+
+  const strokeWidth = async () => {
+    await page.locator('.page-host').first().scrollIntoViewIfNeeded();
+    const point = await line.evaluate((element) => {
+      const svgLine = element as SVGLineElement;
+      const point = svgLine.ownerSVGElement!.createSVGPoint();
+      point.x = svgLine.x1.baseVal.value;
+      point.y = (svgLine.y1.baseVal.value + svgLine.y2.baseVal.value) / 2;
+      const result = point.matrixTransform(svgLine.getScreenCTM()!);
+      return { x: result.x, y: result.y };
+    });
+    const screenshot = await page.screenshot({
+      clip: { x: Math.round(point.x - 25), y: Math.round(point.y), width: 50, height: 1 },
+    });
+    return page.evaluate(async (encoded) => {
+      const bitmap = await createImageBitmap(
+        await (await fetch(`data:image/png;base64,${encoded}`)).blob(),
+      );
+      const canvas = document.createElement('canvas');
+      canvas.width = bitmap.width;
+      canvas.height = bitmap.height;
+      const context = canvas.getContext('2d')!;
+      context.drawImage(bitmap, 0, 0);
+      const pixels = context.getImageData(0, 0, bitmap.width, 1).data;
+      let count = 0;
+      for (let i = 0; i < pixels.length; i += 4) {
+        if (pixels[i + 2]! > pixels[i]! * 1.3 && pixels[i + 2]! > pixels[i + 1]! * 1.1) count++;
+      }
+      return count;
+    }, screenshot.toString('base64'));
+  };
+
+  const widths: number[] = [];
+  for (const zoom of ['50%', '100%', '200%']) {
+    await page.locator('.score-view').hover();
+    await page.getByLabel('谱面缩放').click();
+    await page.getByRole('menuitemradio', { name: zoom, exact: true }).click();
+    await expect(page.getByLabel('谱面缩放')).toHaveText(zoom);
+    widths.push(await strokeWidth());
+  }
+  expect(widths[0]).toBeGreaterThan(0);
+  expect(widths[1]!).toBeGreaterThan(widths[0]!);
+  expect(widths[2]!).toBeGreaterThan(widths[1]!);
+});
+
 for (const [side, y] of [
   ['above', 12],
   ['below', 42],
