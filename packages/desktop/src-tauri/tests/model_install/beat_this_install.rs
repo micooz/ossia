@@ -1,9 +1,9 @@
 use super::*;
 
 #[test]
-fn status_marks_beat_this_as_recommended() {
+fn status_does_not_recommend_beat_this() {
     let home = tempfile::tempdir().unwrap();
-    assert!(Manager::default().status(home.path()).unwrap().recommended);
+    assert!(!Manager::default().status(home.path()).unwrap().recommended);
 }
 
 #[test]

@@ -41,7 +41,7 @@ export function createModelBridge(preferences: ManagementPreferences) {
   };
   const beatThis = {
     descriptionKey: 'beatThisDescription',
-    recommended: true,
+    recommended: false,
     supported: true,
     enabled: false,
     installed: false,

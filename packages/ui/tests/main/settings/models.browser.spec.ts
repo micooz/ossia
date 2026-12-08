@@ -24,7 +24,7 @@ test('Beat This! and Piano Transcription downloads can be enabled and cancelled 
     '钢琴 MIDI 转写模型，用于将钢琴 MIDI 转写为可读 MusicXML 乐谱 。',
   );
   await expect(groups.nth(3)).toContainText('Beat This!');
-  await expect(groups.nth(3).getByText('推荐', { exact: true })).toBeVisible();
+  await expect(groups.nth(3).getByText('推荐', { exact: true })).toHaveCount(0);
   await expect(groups.nth(3)).toContainText(
     '拍点检测模型，用于提升 Ossia 内置 MIDI 到可读 MusicXML 乐谱算法的转写效果。',
   );
@@ -111,18 +111,16 @@ test('audio models can be enabled independently and download automatically', asy
   await expect(page.getByText('许可：CC BY-NC 4.0', { exact: true })).toHaveCount(3);
   const recommendedModel = page.getByRole('switch', { name: 'Medium FP16', exact: true });
   await expect(recommendedModel).toHaveAccessibleDescription(/推荐/);
-  await expect(page.getByText('推荐', { exact: true })).toHaveCount(3);
+  await expect(page.getByText('推荐', { exact: true })).toHaveCount(2);
   await expect(
     page.getByRole('switch', { name: '启用 DuET 钢琴 MIDI 转写模型' }),
   ).not.toHaveAccessibleDescription(/推荐/);
-  for (const label of [page.locator('#muscriptor-medium-fp16'), page.locator('#beat-this-label')]) {
-    const bounds = await label.evaluate((element) => {
-      const text = element.getBoundingClientRect();
-      const badge = element.nextElementSibling!.getBoundingClientRect();
-      return Math.abs(text.top + text.height / 2 - (badge.top + badge.height / 2));
-    });
-    expect(bounds).toBeLessThan(1);
-  }
+  const bounds = await page.locator('#muscriptor-medium-fp16').evaluate((element) => {
+    const text = element.getBoundingClientRect();
+    const badge = element.nextElementSibling!.getBoundingClientRect();
+    return Math.abs(text.top + text.height / 2 - (badge.top + badge.height / 2));
+  });
+  expect(bounds).toBeLessThan(1);
   await expect(medium).toBeChecked();
   await expect(small).not.toBeChecked();
   await small.click();
@@ -163,7 +161,7 @@ test('model recommendations follow backend status', async ({ page }) => {
     bridge.invoke = async (command, args) => {
       const result = await original(command, args);
       if (command === 'management_beat_this_status') {
-        return { ...(result as object), recommended: false };
+        return { ...(result as object), recommended: true };
       }
       if (command === 'management_muscriptor_status') {
         const status = result as { models: { model: string; recommended: boolean }[] };
@@ -186,7 +184,10 @@ test('model recommendations follow backend status', async ({ page }) => {
   await expect(page.getByRole('switch', { name: 'Medium FP16' })).not.toHaveAccessibleDescription(
     /推荐/,
   );
-  await expect(page.getByText('推荐', { exact: true })).toHaveCount(2);
+  await expect(
+    page.getByRole('switch', { name: '启用 Beat This! 拍点检测模型' }),
+  ).toHaveAccessibleDescription(/推荐/);
+  await expect(page.getByText('推荐', { exact: true })).toHaveCount(3);
 });
 
 test('audio model description follows platform support and service state', async ({ page }) => {

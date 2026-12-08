@@ -35,7 +35,7 @@ impl Manager {
         let target = ossia_backend::beat_this::target();
         Ok(ossia_types::BeatThisStatus {
             description_key: ossia_types::DependencyDescriptionKey::BeatThisDescription,
-            recommended: true,
+            recommended: false,
             supported: ossia_backend::audio_models::supported(),
             enabled: preferences.beat_this_enabled,
             installed: installed.is_some(),
