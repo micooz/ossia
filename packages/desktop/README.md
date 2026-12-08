@@ -25,3 +25,5 @@ pnpm build:backend
 ```
 
 The last command builds the UI and the non-GUI desktop binary; prepared engine resources are managed separately.
+
+On Windows, desktop and backend development builds stop MCP processes running from the executable being rebuilt. Agent connections using those processes must reconnect after a rebuild.

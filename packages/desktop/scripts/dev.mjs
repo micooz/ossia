@@ -2,6 +2,7 @@ import { spawn } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { rustcDevEnvironment } from '../../../scripts/dev/rustc-wrapper.mjs';
 import { candidateRoots } from '../../../scripts/engine/engine.mjs';
 import { detachedChild, stopProcessTree, windows } from '../../../scripts/shared/process-tree.mjs';
 
@@ -29,7 +30,13 @@ const child = spawn(
     'http://127.0.0.1:5173',
     ...process.argv.slice(2),
   ],
-  { cwd: desktop, stdio: 'inherit', shell: windows, detached: detachedChild },
+  {
+    cwd: desktop,
+    stdio: 'inherit',
+    shell: windows,
+    detached: detachedChild,
+    env: windows ? rustcDevEnvironment(root) : process.env,
+  },
 );
 let stopping = false;
 

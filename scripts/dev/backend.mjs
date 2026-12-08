@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 import { candidateRoots } from '../engine/engine.mjs';
 import { detachedChild, stopProcessTree, windows } from '../shared/process-tree.mjs';
+import { rustcDevEnvironment } from './rustc-wrapper.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const executable = path.join(root, 'target/debug', windows ? 'ossia-desktop.exe' : 'ossia-desktop');
@@ -148,7 +149,9 @@ function startUi() {
 function buildBackend() {
   return new Promise((resolve) => {
     process.stdout.write('\n[backend] building...\n');
-    const child = spawnProcess('cargo', ['build', '-p', 'ossia-desktop', '--no-default-features']);
+    const child = spawnProcess('cargo', ['build', '-p', 'ossia-desktop', '--no-default-features'], {
+      env: windows ? rustcDevEnvironment(root) : process.env,
+    });
     build = child;
     let settled = false;
     const finish = (code) => {
