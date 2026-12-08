@@ -59,12 +59,9 @@ score before confirming; retry with the same options.
 
 ### MIDI (`.mid`, `.midi`)
 
-`midiNotation` selects the notation converter for MIDI and audio transcription
-results. The default is `{"engine":"midi2ly"}`.
-
-Use `{"engine":"ossia"}` to try experimental notation on performance MIDI
-or WAV transcribed to MIDI. It supports acoustic piano, guitar, violin, cello
-and flute, including multiple instruments on separate MIDI channels. A channel
+MIDI and WAV transcribed to MIDI use Ossia notation by default. Optional
+`midiNotation` settings use `{"engine":"ossia"}`. It supports acoustic piano,
+guitar, violin, cello and flute, including multiple instruments on separate MIDI channels. A channel
 cannot change instruments, and percussion and other programs are not supported.
 MIDI without a program is treated as piano with an uncertainty warning. Beat
 This!, when enabled and downloaded, detects beats from the original WAV or
@@ -90,7 +87,7 @@ report, especially for tempo, meter, velocity and sustain pedal. Flute, cello an
 guitar playback uses piano samples. Guitar notes use sounding pitch without an
 octave-transposing clef.
 
-Both notation paths preserve sustain pedal on/off markings where channel mapping
+Ossia notation preserves sustain pedal on/off markings where channel mapping
 is unambiguous. Half-pedal values are reduced to on/off; unmapped events and timing
 adjustments are reported. The Ossia engine maps pedal changes onto the selected
 notation grid; generated MIDI has LilyPond's tick resolution. Its two piano

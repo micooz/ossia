@@ -167,22 +167,20 @@ impl EngineBackend for RuntimeEngine {
         context: &RunContext,
     ) -> Result<ImportReport> {
         let _beat_lease = if (format == InputFormat::Midi || format.is_audio())
-            && context.midi_notation.as_ref().is_some_and(|options| {
-                options.engine == MidiNotationEngine::Ossia
-                    && options.beat_source.unwrap_or_default() != MidiBeatSource::Midi
-            }) {
+            && context
+                .midi_notation
+                .as_ref()
+                .and_then(|options| options.beat_source)
+                .unwrap_or_default()
+                != MidiBeatSource::Midi
+        {
             Some(crate::model_lease::shared(&self.home, "beat-this").map_err(crate::storage)?)
         } else {
             None
         };
         let mut automatic_context;
         let context =
-            if (format == InputFormat::Midi || format.is_audio())
-                && context
-                    .midi_notation
-                    .as_ref()
-                    .is_some_and(|options| options.engine == MidiNotationEngine::Ossia)
-            {
+            if format == InputFormat::Midi || format.is_audio() {
                 automatic_context = context.clone();
                 let source = context
                     .midi_notation
@@ -210,12 +208,7 @@ impl EngineBackend for RuntimeEngine {
             let output =
                 super::audio::transcribe(&self.home, input, format, confirmation, context)?;
             context.timing_stage(Some("converting-score"));
-            let mut report = if context
-                .midi_notation
-                .as_ref()
-                .is_some_and(|options| options.engine == MidiNotationEngine::Ossia)
-                && output.format == InputFormat::Midi
-            {
+            let mut report = if output.format == InputFormat::Midi {
                 self.engine
                     .convert_performance_midi(&output.bytes, input, context)?
             } else {

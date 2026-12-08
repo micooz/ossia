@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare Ossia MIDI notation and midi2ly through the product CLI."""
+"""Evaluate Ossia MIDI notation through the product CLI."""
 
 import argparse
 import bisect
@@ -132,7 +132,7 @@ def main():
     parser.add_argument("--beat-model-dir", type=Path, help="Directory containing logmel.onnx and beat_this_final0.onnx")
     parser.add_argument("--beat-revision", default=REVISION, help="Installed Beat This! model revision")
     parser.add_argument("--only-external", action="store_true", help="Skip generated fixtures")
-    parser.add_argument("--mode", action="append", choices=("midi2ly", "ossia-grid", "ossia-beat"),
+    parser.add_argument("--mode", action="append", choices=("ossia-grid", "ossia-beat"),
                         help="Run only the selected mode; may be repeated")
     parser.add_argument("--ossia-options", default="{}", help="JSON object of MIDI notation options applied to Ossia modes")
     parser.add_argument("--case", action="append", nargs=3, default=[], metavar=("NAME", "MIDI", "REFERENCE"),
@@ -158,7 +158,7 @@ def main():
         cases.append((name, Path(midi).resolve(strict=True), None if reference == "-" else Path(reference).resolve(strict=True)))
     if not cases:
         parser.error("at least one case is required")
-    modes = args.mode or (["midi2ly", "ossia-grid"] + (["ossia-beat"] if args.beat_model_dir else []))
+    modes = args.mode or (["ossia-grid"] + (["ossia-beat"] if args.beat_model_dir else []))
     if len(modes) != len(set(modes)):
         parser.error("modes must not be repeated")
     if "ossia-beat" in modes and not args.beat_model_dir:
@@ -199,7 +199,7 @@ def main():
                     rows.append(row)
                     started = time.monotonic()
                     try:
-                        notation = {"engine": "midi2ly"} if mode == "midi2ly" else {"engine": "ossia", **options}
+                        notation = {"engine": "ossia", **options}
                         row["midi_notation"] = notation
                         job = call("convert", {"path": str(midi), "midiNotation": notation, "includeSource": True, "waitMs": 30000})
                         while job.get("state") in ("queued", "running"):

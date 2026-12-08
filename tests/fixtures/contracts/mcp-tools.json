@@ -585,9 +585,8 @@
           "type": "object"
         },
         "MidiNotationEngine": {
-          "description": "MIDI notation conversion engine. Ossia is experimental.",
+          "description": "MIDI notation conversion engine.",
           "enum": [
-            "midi2ly",
             "ossia"
           ],
           "type": "string"
@@ -906,9 +905,8 @@
           "type": "object"
         },
         "MidiNotationEngine": {
-          "description": "MIDI notation conversion engine. Ossia is experimental.",
+          "description": "MIDI notation conversion engine.",
           "enum": [
-            "midi2ly",
             "ossia"
           ],
           "type": "string"

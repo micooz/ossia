@@ -109,14 +109,17 @@ fn native_ossia_preserves_ensemble_unisons_programs_and_pedal() {
     let work = tempfile::tempdir().unwrap();
     let engine =
         Engine::verify(&root, &work.path().join("scratch"), &RunContext::default()).unwrap();
-    let mut context = RunContext::default();
-    context.midi_notation = Some(MidiNotation {
-        engine: MidiNotationEngine::Ossia,
-        ..Default::default()
-    });
+    let context = RunContext::default();
     let report = engine
         .convert(&ensemble_with_pedal(), InputFormat::Midi, None, &context)
         .unwrap();
+    let mut explicit = RunContext::default();
+    explicit.midi_notation = Some(MidiNotation::default());
+    let explicit_report = engine
+        .convert(&ensemble_with_pedal(), InputFormat::Midi, None, &explicit)
+        .unwrap();
+    assert_eq!(report.source, explicit_report.source);
+    assert_eq!(report.losses, explicit_report.losses);
     assert_eq!(
         report.status,
         ImportStatus::NeedsConfirmation,

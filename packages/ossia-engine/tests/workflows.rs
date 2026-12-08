@@ -469,8 +469,8 @@ fn prepared_resource_verification_checks_versions_tools_and_build_identity() {
         .unwrap_err()
         .message
         .contains("locked build"));
-    let midi2ly = target["tools"]["midi2ly"].as_object().unwrap().clone();
-    let arg = midi2ly["args"].as_array().unwrap()[0].as_str().unwrap();
+    let musicxml2ly = target["tools"]["musicxml2ly"].as_object().unwrap().clone();
+    let arg = musicxml2ly["args"].as_array().unwrap()[0].as_str().unwrap();
     fs::remove_file(root.join(arg)).unwrap();
     write_inventory(root, &target);
     assert!(Engine::verify(root, &scratch, &RunContext::default())

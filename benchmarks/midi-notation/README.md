@@ -1,7 +1,6 @@
 # MIDI notation benchmark
 
-Compare the product CLI's `midi2ly` and `ossia` MIDI notation paths with the
-same input. The generated fixtures are original, small MIDI files; optional
+Evaluate the product CLI's Ossia MIDI notation using different beat sources. The generated fixtures are original, small MIDI files; optional
 external MIDI and score references are supplied by the operator. The benchmark
 uses isolated temporary data directories and does not modify the user's library.
 
@@ -21,8 +20,8 @@ python3 -m venv /tmp/ossia-midi-bench-venv
 ```
 
 The output directory must be new or empty. The default run disables Beat This!
-and compares `midi2ly` to `ossia` using the MIDI grid. Add
-`--beat-model-dir /path/to/models` for a third run using the installed Beat This!
+and uses the MIDI grid. Add
+`--beat-model-dir /path/to/models` for another run using the installed Beat This!
 revision in `ossia-backend/src/beat_this.rs`; that directory must contain the
 two model files `logmel.onnx` and `beat_this_final0.onnx`. Matching model files,
 local-audio support and Ossia's piano samples are required. The harness checks
@@ -33,7 +32,7 @@ Use `--case NAME INPUT.mid REFERENCE.mid` repeatedly for additional inputs.
 Use `-` in place of a reference when none is available, and `--only-external`
 to skip generated fixtures. `--port` selects the isolated backend port; use a
 different port for concurrent runs. Repeat `--mode` to select a subset of
-`midi2ly`, `ossia-grid` and `ossia-beat`. The reference must be score-aligned format
+`ossia-grid` and `ossia-beat`. The reference must be score-aligned format
 0/1 MIDI with ticks-per-quarter timing. The tool reports failure and exits
 nonzero for harness failures; a converter's reported rejection is data.
 Use `--ossia-options '{"beatSource":"midi","timeSignature":{"numerator":3,"denominator":4},"startOffsetMs":500,"pickupSixteenths":4}'`

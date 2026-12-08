@@ -30,7 +30,7 @@ fn validate_midi_notation(options: Option<&MidiNotation>, format: InputFormat) -
 
 fn validate_musicxml_converter(
     converter: Option<MusicXmlConverter>,
-    notation: Option<&MidiNotation>,
+    _notation: Option<&MidiNotation>,
     format: InputFormat,
 ) -> Result<()> {
     if converter.is_none() {
@@ -38,13 +38,6 @@ fn validate_musicxml_converter(
     }
     if matches!(format, InputFormat::Ly) {
         return Err(invalid("musicxmlConverter requires a MusicXML conversion"));
-    }
-    if (format == InputFormat::Midi || format.is_audio())
-        && !notation.is_some_and(|n| n.engine == MidiNotationEngine::Ossia)
-    {
-        return Err(invalid(
-            "musicxmlConverter for MIDI or audio requires a MusicXML-producing midiNotation engine",
-        ));
     }
     Ok(())
 }

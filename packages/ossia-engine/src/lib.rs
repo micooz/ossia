@@ -6,7 +6,6 @@ mod compile;
 mod ossia_notation;
 pub use compile::render_options_hash;
 mod diagnostics;
-mod midi_pedal;
 mod musicxml;
 mod musicxml_direct;
 pub use musicxml_direct::run_worker as run_musicxml_worker;
@@ -162,7 +161,7 @@ impl Engine {
                 ));
             }
         }
-        for name in ["lilypond", "musicxml2ly", "midi2ly", "convert-ly"] {
+        for name in ["lilypond", "musicxml2ly", "convert-ly"] {
             let tool = target
                 .tools
                 .get(name)
@@ -378,7 +377,6 @@ impl Engine {
                 })?
                 .to_owned(),
             InputFormat::MusicXml | InputFormat::Mxl | InputFormat::Midi => {
-                let original_input = input;
                 let midi = (format == InputFormat::Midi)
                     .then(|| ossia_score::parse_midi(input))
                     .transpose()?;
@@ -391,29 +389,24 @@ impl Engine {
                 let mut notation_instrument = None;
                 let mut notation_tempos = None;
                 let midi_xml = if let Some(midi) = midi {
-                    match context.midi_notation.as_ref() {
-                        Some(options) if options.engine == MidiNotationEngine::Ossia => {
-                            if midi.format > 1
-                                || !matches!(midi.division, ossia_score::MidiDivision::Ppqn { .. })
-                            {
-                                return Err(AppError::invalid(
+                    if midi.format > 1
+                        || !matches!(midi.division, ossia_score::MidiDivision::Ppqn { .. })
+                    {
+                        return Err(AppError::invalid(
                                     "automatic notation requires format 0 or 1 MIDI with ticks-per-quarter timing",
                                 ));
-                            }
-                            let result = ossia_notation::convert(
-                                input,
-                                performance_audio,
-                                self.audio_root.as_deref(),
-                                &scratch,
-                                context,
-                            )?;
-                            notation_instrument = Some((result.instruments, result.pedal));
-                            notation_tempos = Some(result.tempos);
-                            losses.extend(result.losses);
-                            Some(result.xml)
-                        }
-                        _ => None,
                     }
+                    let result = ossia_notation::convert(
+                        input,
+                        performance_audio,
+                        self.audio_root.as_deref(),
+                        &scratch,
+                        context,
+                    )?;
+                    notation_instrument = Some((result.instruments, result.pedal));
+                    notation_tempos = Some(result.tempos);
+                    losses.extend(result.losses);
+                    Some(result.xml)
                 } else {
                     None
                 };
@@ -442,12 +435,8 @@ impl Engine {
                         ));
                     }
                 }
-                let (tool, name, conversion_format) = match (format, midi_xml.is_some()) {
-                    (InputFormat::MusicXml | InputFormat::Mxl, _) | (InputFormat::Midi, true) => {
-                        ("musicxml2ly", "input.musicxml", InputFormat::MusicXml)
-                    }
-                    _ => ("midi2ly", "input.mid", InputFormat::Midi),
-                };
+                let (tool, name, conversion_format) =
+                    ("musicxml2ly", "input.musicxml", InputFormat::MusicXml);
                 fs::write(scratch.path().join(name), &input).map_err(io_error)?;
                 let mut args = vec!["-o", "converted.ly"];
                 if options.ignore_page_layout
@@ -514,18 +503,7 @@ impl Engine {
                         } else {
                             text
                         };
-                        if format == InputFormat::Midi {
-                            if conversion_format == InputFormat::Midi {
-                                let (text, pedal_losses) =
-                                    midi_pedal::preserve(original_input, &text)?;
-                                losses.extend(pedal_losses);
-                                text
-                            } else {
-                                text
-                            }
-                        } else {
-                            text
-                        }
+                        text
                     }
                     Err(_) if !output.success => String::new(),
                     Err(_) => {
@@ -557,11 +535,7 @@ impl Engine {
             blocking.push("empty input or converted source".into());
         }
         let index = ossia_score::build_index(&text);
-        if (direct_musicxml_used
-            || context
-                .midi_notation
-                .as_ref()
-                .is_some_and(|options| options.engine == MidiNotationEngine::Ossia))
+        if (direct_musicxml_used || format == InputFormat::Midi)
             && index.measure_count().is_err()
             && ossia_score::tokenize(&text)
                 .iter()

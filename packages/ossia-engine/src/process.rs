@@ -179,7 +179,6 @@ pub(crate) fn run(
         Some("lilypond") => "lilypond",
         Some("convert-ly") => "convert-ly",
         Some("musicxml2ly") => "musicxml2ly",
-        Some("midi2ly") => "midi2ly",
         _ => "engine-tool",
     };
     let started = Instant::now();

@@ -193,12 +193,11 @@ pub struct AudioOptions {
     pub instruments: Option<Vec<String>>,
 }
 
-/// MIDI notation conversion engine. Ossia is experimental.
+/// MIDI notation conversion engine.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema, TS)]
 #[serde(rename_all = "lowercase")]
 pub enum MidiNotationEngine {
     #[default]
-    Midi2ly,
     Ossia,
 }
 
@@ -255,16 +254,6 @@ pub struct MidiTimeSignature {
 impl MidiNotation {
     /// Validate options that do not depend on the input's inferred meter.
     pub fn validate(&self) -> Result<(), AppError> {
-        if self.engine == MidiNotationEngine::Midi2ly
-            && (self.beat_source.is_some()
-                || self.time_signature.is_some()
-                || self.start_offset_ms.is_some()
-                || self.pickup_sixteenths.is_some())
-        {
-            return Err(AppError::invalid(
-                "beat and meter options require the ossia MIDI notation engine",
-            ));
-        }
         if let Some(meter) = self.time_signature {
             if meter.numerator == 0 || !matches!(meter.denominator, 1 | 2 | 4 | 8 | 16) {
                 return Err(AppError::invalid(
