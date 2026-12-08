@@ -256,14 +256,15 @@ Ossia 的诞生离不开开源软件和社区，感谢以下开源项目及其�
 
 ### 模型
 
-| 项目                                                                                                        | 用途             | 许可证                                                                             |
-| ----------------------------------------------------------------------------------------------------------- | ---------------- | ---------------------------------------------------------------------------------- |
-| [Audiveris](https://github.com/Audiveris/audiveris)                                                         | 光学乐谱识别     | [AGPL-3.0-or-later](https://github.com/Audiveris/audiveris/blob/master/LICENSE)    |
-| [Copisteria / copista](https://huggingface.co/kobimusic/copista-28m)（KobiMusic）                           | 本地光学乐谱识别 | [Apache-2.0](https://huggingface.co/kobimusic/copista-28m)                         |
-| [MuScriptor](https://huggingface.co/MuScriptor/muscriptor-medium)（Mirelo 和 Kyutai）                       | 多乐器音频转写   | [CC BY-NC 4.0 及附加使用条件](https://huggingface.co/MuScriptor/muscriptor-medium) |
-| [High-resolution Piano Transcription](https://github.com/bytedance/piano_transcription)（Qiuqiang Kong 等） | 钢琴音频转写     | 模型权重：[CC BY 4.0](https://doi.org/10.5281/zenodo.4034264)                      |
-| [Beat This!](https://github.com/CPJKU/beat_this)                                                            | 节拍和强拍检测   | [MIT](https://github.com/CPJKU/beat_this#license)                                  |
-| [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN)                                                       | 图像放大与增强   | 代码：[BSD-3-Clause](https://github.com/xinntao/Real-ESRGAN/blob/master/LICENSE)   |
+| 项目                                                                                                        | 用途               | 许可证                                                                             |
+| ----------------------------------------------------------------------------------------------------------- | ------------------ | ---------------------------------------------------------------------------------- |
+| [Audiveris](https://github.com/Audiveris/audiveris)                                                         | 光学乐谱识别       | [AGPL-3.0-or-later](https://github.com/Audiveris/audiveris/blob/master/LICENSE)    |
+| [Copisteria / copista](https://huggingface.co/kobimusic/copista-28m)（KobiMusic）                           | 本地光学乐谱识别   | [Apache-2.0](https://huggingface.co/kobimusic/copista-28m)                         |
+| [MuScriptor](https://huggingface.co/MuScriptor/muscriptor-medium)（Mirelo 和 Kyutai）                       | 多乐器音频转写     | [CC BY-NC 4.0 及附加使用条件](https://huggingface.co/MuScriptor/muscriptor-medium) |
+| [High-resolution Piano Transcription](https://github.com/bytedance/piano_transcription)（Qiuqiang Kong 等） | 钢琴音频转写       | 模型权重：[CC BY 4.0](https://doi.org/10.5281/zenodo.4034264)                      |
+| [DuET](https://github.com/wei-zeng98/DuET)                                                                  | 钢琴演奏 MIDI 记谱 | 代码：MIT；模型权重：CC BY-NC 4.0                                                  |
+| [Beat This!](https://github.com/CPJKU/beat_this)                                                            | 节拍和强拍检测     | [MIT](https://github.com/CPJKU/beat_this#license)                                  |
+| [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN)                                                       | 图像放大与增强     | 代码：[BSD-3-Clause](https://github.com/xinntao/Real-ESRGAN/blob/master/LICENSE)   |
 
 ### 数据与音频采样
 
