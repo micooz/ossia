@@ -1,8 +1,8 @@
 use crate::{NotationGrid, TimeSignature};
-use midly::{Format, MetaMessage, Smf, Timing, TrackEventKind};
+use midly::{Format, Smf, Timing};
 use ossia_types::AppError;
 
-/// Build a score grid from the conductor track, using MIDI defaults when absent.
+/// Build a score grid from MIDI timing events, using defaults when absent.
 pub fn midi_notation_grid(input: &[u8]) -> Result<(NotationGrid, Vec<TimeSignature>), AppError> {
     midi_notation_grid_with_meter(input, None)
 }
@@ -28,57 +28,23 @@ pub fn midi_notation_grid_with_meter(
             ))
         }
     };
-    let mut tempos = vec![(0u64, 500_000u32)];
+    let tempos = super::timing::tempos(&midi)?;
     let mut signatures = Vec::new();
-    for (track_index, track) in midi.tracks.iter().enumerate() {
-        let mut tick = 0u64;
-        for event in track {
-            tick = tick
-                .checked_add(u64::from(event.delta.as_int()))
-                .ok_or_else(|| AppError::invalid("MIDI time overflow"))?;
-            match event.kind {
-                TrackEventKind::Meta(MetaMessage::Tempo(tempo)) => {
-                    if track_index != 0 || tempo.as_int() == 0 {
-                        return Err(AppError::invalid(
-                            "MIDI tempo must be valid and in the first track",
-                        ));
-                    }
-                    if tempos.last().is_some_and(|v| v.0 == tick) {
-                        tempos.pop();
-                    }
-                    tempos.push((tick, tempo.as_int()));
-                }
-                TrackEventKind::Meta(MetaMessage::TimeSignature(numerator, exponent, _, _)) => {
-                    if fixed_meter.is_some() {
-                        continue;
-                    }
-                    if track_index != 0 || numerator == 0 || exponent > 4 {
-                        return Err(AppError::invalid("MIDI time signatures must be in the first track with a denominator from 1 to 16"));
-                    }
-                    let scaled = u128::from(tick) * 480;
-                    if !scaled.is_multiple_of(u128::from(ppqn)) {
-                        return Err(AppError::invalid(
-                            "MIDI time signature is not representable on the notation grid",
-                        ));
-                    }
-                    let pos = u64::try_from(scaled / u128::from(ppqn))
-                        .map_err(|_| AppError::invalid("MIDI time signature is too large"))?;
-                    if signatures
-                        .last()
-                        .is_some_and(|s: &TimeSignature| s.tick == pos)
-                    {
-                        return Err(AppError::invalid(
-                            "multiple MIDI time signatures at the same position",
-                        ));
-                    }
-                    signatures.push(TimeSignature {
-                        tick: pos,
-                        numerator,
-                        denominator: 1 << exponent,
-                    });
-                }
-                _ => {}
+    if fixed_meter.is_none() {
+        for (tick, numerator, denominator) in super::timing::signatures(&midi)? {
+            let scaled = u128::from(tick) * 480;
+            if !scaled.is_multiple_of(u128::from(ppqn)) {
+                return Err(AppError::invalid(
+                    "MIDI time signature is not representable on the notation grid",
+                ));
             }
+            let pos = u64::try_from(scaled / u128::from(ppqn))
+                .map_err(|_| AppError::invalid("MIDI time signature is too large"))?;
+            signatures.push(TimeSignature {
+                tick: pos,
+                numerator,
+                denominator,
+            });
         }
     }
     if let Some((numerator, denominator)) = fixed_meter {

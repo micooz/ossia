@@ -1,0 +1,124 @@
+[
+  {
+    "id": "urmp-dance-muscriptor-midi",
+    "group": "model-transcribed",
+    "split": "exploratory",
+    "title": "Tchaikovsky: Dance of the Sugar Plum Fairy, flute/clarinet excerpt",
+    "instrument": "flute",
+    "style": "Romantic",
+    "publisher": "https://labsites.rochester.edu/air/projects/URMP.html",
+    "license": "Dryad metadata CC0-1.0; mirror terms require source verification",
+    "midiNotation": {
+      "engine": "ossia",
+      "beatSource": "midi"
+    },
+    "files": {
+      "input": {
+        "path": "urmp-dance-flute/muscriptor.mid",
+        "sha256": "b4106b3f2f776db6573a6d2e8b0476f08c431c1c38a957d7032d3fbcec8f0f73",
+        "derived": {
+          "kind": "muscriptor",
+          "source": "audio",
+          "variant": "unified-medium-fp16",
+          "instruments": [
+            "flutes"
+          ],
+          "model_files": {
+            "medium-conditioner.onnx": "211f5d5cf75e46e39dace1174c3dc923c1de0fb94b43b5af091796ed50a0eae7",
+            "medium-decoder-fp16.onnx": "cd56ffdaed50f793c9ed51be148f1516337f4aa40f8a3f61ed0163d0d638ca8e"
+          }
+        }
+      },
+      "reference_midi": {
+        "path": "urmp-dance-flute/reference.mid",
+        "sha256": "0bbe7f4099b0ee74b8ac4645f4ebe899b219cbad8e28ec6086b9e349f6b70c93",
+        "derived": {
+          "kind": "score_track",
+          "source": "raw_score_midi",
+          "track": 1
+        }
+      },
+      "reference_visual": {
+        "path": "urmp-dance-flute/Sco_03_Dance_fl_cl.pdf",
+        "sha256": "eab76c3b9cdbd3bf559e95661b8378774a86e90e31263db3b8b875b423bb1209",
+        "url": "https://huggingface.co/datasets/J1mmymm/MIMuT_Data_v2/resolve/3a62b3a1c8bb263a6a6ac37559070339ddb81080/data/urmp/urmp_yourmt3_16k/03_Dance_fl_cl/Sco_03_Dance_fl_cl.pdf"
+      },
+      "annotations": {
+        "path": "urmp-dance-flute/Notes_1_fl_03_Dance.txt",
+        "sha256": "eaa16ccad9ae07b5d66d1e78e29433de4d2bec834d82050f0a3eb7f4efa6c373",
+        "url": "https://huggingface.co/datasets/J1mmymm/MIMuT_Data_v2/resolve/3a62b3a1c8bb263a6a6ac37559070339ddb81080/data/urmp/urmp_yourmt3_16k/03_Dance_fl_cl/Notes_1_fl_03_Dance.txt"
+      },
+      "raw_score_midi": {
+        "path": "urmp-dance-flute/Sco_03_Dance_fl_cl.mid",
+        "sha256": "360d8c5c6d435d866e2a3018b8de609904bcc517386b4065d828413d4d369d1c",
+        "url": "https://huggingface.co/datasets/J1mmymm/MIMuT_Data_v2/resolve/3a62b3a1c8bb263a6a6ac37559070339ddb81080/data/urmp/urmp_yourmt3_16k/03_Dance_fl_cl/Sco_03_Dance_fl_cl.mid"
+      },
+      "audio": {
+        "path": "urmp-dance-flute/audio.wav",
+        "sha256": "9a6d49039909805a493c684208351e46589c38687e5ac489ffbb29f5397f876d",
+        "url": "https://huggingface.co/datasets/J1mmymm/MIMuT_Data_v2/resolve/3a62b3a1c8bb263a6a6ac37559070339ddb81080/data/urmp/urmp_yourmt3_16k/03_Dance_fl_cl/AuSep_1_fl_03_Dance.wav"
+      }
+    }
+  },
+  {
+    "id": "urmp-dance-muscriptor-beat-this",
+    "group": "model-transcribed",
+    "split": "exploratory",
+    "title": "Tchaikovsky: Dance of the Sugar Plum Fairy, flute/clarinet excerpt",
+    "instrument": "flute",
+    "style": "Romantic",
+    "publisher": "https://labsites.rochester.edu/air/projects/URMP.html",
+    "license": "Dryad metadata CC0-1.0; mirror terms require source verification",
+    "midiNotation": {
+      "engine": "ossia",
+      "beatSource": "beat-this"
+    },
+    "files": {
+      "input": {
+        "path": "urmp-dance-flute/muscriptor.mid",
+        "sha256": "b4106b3f2f776db6573a6d2e8b0476f08c431c1c38a957d7032d3fbcec8f0f73",
+        "derived": {
+          "kind": "muscriptor",
+          "source": "audio",
+          "variant": "unified-medium-fp16",
+          "instruments": [
+            "flutes"
+          ],
+          "model_files": {
+            "medium-conditioner.onnx": "211f5d5cf75e46e39dace1174c3dc923c1de0fb94b43b5af091796ed50a0eae7",
+            "medium-decoder-fp16.onnx": "cd56ffdaed50f793c9ed51be148f1516337f4aa40f8a3f61ed0163d0d638ca8e"
+          }
+        }
+      },
+      "reference_midi": {
+        "path": "urmp-dance-flute/reference.mid",
+        "sha256": "0bbe7f4099b0ee74b8ac4645f4ebe899b219cbad8e28ec6086b9e349f6b70c93",
+        "derived": {
+          "kind": "score_track",
+          "source": "raw_score_midi",
+          "track": 1
+        }
+      },
+      "reference_visual": {
+        "path": "urmp-dance-flute/Sco_03_Dance_fl_cl.pdf",
+        "sha256": "eab76c3b9cdbd3bf559e95661b8378774a86e90e31263db3b8b875b423bb1209",
+        "url": "https://huggingface.co/datasets/J1mmymm/MIMuT_Data_v2/resolve/3a62b3a1c8bb263a6a6ac37559070339ddb81080/data/urmp/urmp_yourmt3_16k/03_Dance_fl_cl/Sco_03_Dance_fl_cl.pdf"
+      },
+      "annotations": {
+        "path": "urmp-dance-flute/Notes_1_fl_03_Dance.txt",
+        "sha256": "eaa16ccad9ae07b5d66d1e78e29433de4d2bec834d82050f0a3eb7f4efa6c373",
+        "url": "https://huggingface.co/datasets/J1mmymm/MIMuT_Data_v2/resolve/3a62b3a1c8bb263a6a6ac37559070339ddb81080/data/urmp/urmp_yourmt3_16k/03_Dance_fl_cl/Notes_1_fl_03_Dance.txt"
+      },
+      "raw_score_midi": {
+        "path": "urmp-dance-flute/Sco_03_Dance_fl_cl.mid",
+        "sha256": "360d8c5c6d435d866e2a3018b8de609904bcc517386b4065d828413d4d369d1c",
+        "url": "https://huggingface.co/datasets/J1mmymm/MIMuT_Data_v2/resolve/3a62b3a1c8bb263a6a6ac37559070339ddb81080/data/urmp/urmp_yourmt3_16k/03_Dance_fl_cl/Sco_03_Dance_fl_cl.mid"
+      },
+      "audio": {
+        "path": "urmp-dance-flute/audio.wav",
+        "sha256": "9a6d49039909805a493c684208351e46589c38687e5ac489ffbb29f5397f876d",
+        "url": "https://huggingface.co/datasets/J1mmymm/MIMuT_Data_v2/resolve/3a62b3a1c8bb263a6a6ac37559070339ddb81080/data/urmp/urmp_yourmt3_16k/03_Dance_fl_cl/AuSep_1_fl_03_Dance.wav"
+      }
+    }
+  }
+]

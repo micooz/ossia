@@ -129,6 +129,214 @@ fn notation_without_model_uses_midi_grid_and_reports_uncertainty() {
 }
 
 #[test]
+fn notation_preserves_midi_key_signature_and_flat_spelling() {
+    use midly::{
+        num::{u15, u28, u4, u7},
+        Format, Header, MetaMessage, MidiMessage, Smf, Timing, TrackEvent, TrackEventKind,
+    };
+    let event = |delta, kind| TrackEvent {
+        delta: u28::new(delta),
+        kind,
+    };
+    let note = |message| TrackEventKind::Midi {
+        channel: u4::new(0),
+        message,
+    };
+    let mut midi = Vec::new();
+    Smf {
+        header: Header {
+            format: Format::Parallel,
+            timing: Timing::Metrical(u15::new(480)),
+        },
+        tracks: vec![
+            vec![event(0, TrackEventKind::Meta(MetaMessage::EndOfTrack))],
+            vec![
+                event(
+                    0,
+                    TrackEventKind::Meta(MetaMessage::KeySignature(-3, false)),
+                ),
+                event(
+                    0,
+                    note(MidiMessage::NoteOn {
+                        key: u7::new(70),
+                        vel: u7::new(90),
+                    }),
+                ),
+                event(
+                    480,
+                    note(MidiMessage::NoteOff {
+                        key: u7::new(70),
+                        vel: u7::new(0),
+                    }),
+                ),
+                event(0, TrackEventKind::Meta(MetaMessage::EndOfTrack)),
+            ],
+        ],
+    }
+    .write_std(&mut midi)
+    .unwrap();
+    let dir = tempfile::tempdir().unwrap();
+    let scratch = Scratch::new(dir.path()).unwrap();
+    let result = convert(&midi, None, None, &scratch, &RunContext::default()).unwrap();
+    let xml = String::from_utf8(result.xml).unwrap();
+    assert!(xml.contains("<fifths>-3</fifths>"), "{xml}");
+    assert!(xml.contains("<step>B</step><alter>-1</alter>"), "{xml}");
+}
+
+#[test]
+fn notation_preserves_bar_aligned_midi_key_changes() {
+    use midly::{
+        num::{u15, u28, u4, u7},
+        Format, Header, MetaMessage, MidiMessage, Smf, Timing, TrackEvent, TrackEventKind,
+    };
+    let event = |delta, kind| TrackEvent {
+        delta: u28::new(delta),
+        kind,
+    };
+    let note = |message| TrackEventKind::Midi {
+        channel: u4::new(0),
+        message,
+    };
+    let mut midi = Vec::new();
+    Smf {
+        header: Header {
+            format: Format::SingleTrack,
+            timing: Timing::Metrical(u15::new(480)),
+        },
+        tracks: vec![vec![
+            event(
+                0,
+                TrackEventKind::Meta(MetaMessage::TimeSignature(1, 2, 24, 8)),
+            ),
+            event(0, TrackEventKind::Meta(MetaMessage::KeySignature(0, false))),
+            event(
+                0,
+                note(MidiMessage::NoteOn {
+                    key: u7::new(60),
+                    vel: u7::new(90),
+                }),
+            ),
+            event(
+                480,
+                note(MidiMessage::NoteOff {
+                    key: u7::new(60),
+                    vel: u7::new(0),
+                }),
+            ),
+            event(
+                0,
+                TrackEventKind::Meta(MetaMessage::KeySignature(-1, false)),
+            ),
+            event(
+                0,
+                note(MidiMessage::NoteOn {
+                    key: u7::new(70),
+                    vel: u7::new(90),
+                }),
+            ),
+            event(
+                480,
+                note(MidiMessage::NoteOff {
+                    key: u7::new(70),
+                    vel: u7::new(0),
+                }),
+            ),
+        ]],
+    }
+    .write_std(&mut midi)
+    .unwrap();
+    let dir = tempfile::tempdir().unwrap();
+    let scratch = Scratch::new(dir.path()).unwrap();
+    let result = convert(&midi, None, None, &scratch, &RunContext::default()).unwrap();
+    let xml = String::from_utf8(result.xml).unwrap();
+    let doc = roxmltree::Document::parse(&xml).unwrap();
+    let fifths: Vec<_> = doc
+        .descendants()
+        .filter(|n| n.has_tag_name("fifths"))
+        .filter_map(|n| n.text())
+        .collect();
+    assert_eq!(fifths, ["0", "-1"]);
+    assert!(xml.contains("<step>B</step><alter>-1</alter>"));
+    assert!(!result
+        .losses
+        .iter()
+        .any(|loss| loss.contains("key signatures")));
+}
+
+#[test]
+fn named_piano_hands_share_one_part_even_when_ranges_overlap() {
+    use midly::{
+        num::{u15, u28, u4, u7},
+        Format, Header, MetaMessage, MidiMessage, Smf, Timing, TrackEvent, TrackEventKind,
+    };
+    let event = |delta, kind| TrackEvent {
+        delta: u28::new(delta),
+        kind,
+    };
+    let hand = |name: &'static [u8], channel, pitch| {
+        vec![
+            event(0, TrackEventKind::Meta(MetaMessage::TrackName(name))),
+            event(
+                0,
+                TrackEventKind::Midi {
+                    channel: u4::new(channel),
+                    message: MidiMessage::NoteOn {
+                        key: u7::new(pitch),
+                        vel: u7::new(90),
+                    },
+                },
+            ),
+            event(
+                480,
+                TrackEventKind::Midi {
+                    channel: u4::new(channel),
+                    message: MidiMessage::NoteOff {
+                        key: u7::new(pitch),
+                        vel: u7::new(0),
+                    },
+                },
+            ),
+            event(0, TrackEventKind::Meta(MetaMessage::EndOfTrack)),
+        ]
+    };
+    let mut midi = Vec::new();
+    Smf {
+        header: Header {
+            format: Format::Parallel,
+            timing: Timing::Metrical(u15::new(480)),
+        },
+        tracks: vec![hand(b"upper", 0, 60), hand(b"lower", 1, 64)],
+    }
+    .write_std(&mut midi)
+    .unwrap();
+    let dir = tempfile::tempdir().unwrap();
+    let scratch = Scratch::new(dir.path()).unwrap();
+    let result = convert(&midi, None, None, &scratch, &RunContext::default()).unwrap();
+    let xml = String::from_utf8(result.xml).unwrap();
+    let doc = roxmltree::Document::parse(&xml).unwrap();
+    assert_eq!(
+        doc.descendants().filter(|n| n.has_tag_name("part")).count(),
+        1
+    );
+    for (pitch, staff) in [("C", "1"), ("E", "2")] {
+        let note = doc
+            .descendants()
+            .find(|n| {
+                n.has_tag_name("note")
+                    && n.descendants()
+                        .any(|d| d.has_tag_name("step") && d.text() == Some(pitch))
+            })
+            .unwrap();
+        assert_eq!(
+            note.children()
+                .find(|n| n.has_tag_name("staff"))
+                .and_then(|n| n.text()),
+            Some(staff)
+        );
+    }
+}
+
+#[test]
 fn synthesized_piano_uses_midi_velocity() {
     let samples = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../ui/public/audio");
     let make = |velocity| Performance {

@@ -59,40 +59,19 @@ score before confirming; retry with the same options.
 
 ### MIDI (`.mid`, `.midi`)
 
-MIDI and WAV transcribed to MIDI use Ossia notation by default. Optional
-`midiNotation` settings use `{"engine":"ossia"}`. It supports acoustic piano,
-guitar, violin, cello and flute, including multiple instruments on separate MIDI channels. A channel
-cannot change instruments, and percussion and other programs are not supported.
-MIDI without a program is treated as piano with an uncertainty warning. Beat
-This!, when enabled and downloaded, detects beats from the original WAV or
-synthesized piano for MIDI input. Otherwise, notation uses MIDI tempo and meter
-(default 120 BPM and 4/4); tempo and meter events must be in the first track,
-and meter changes must fall on bar lines. Very short MIDI inputs that cannot
-yield a beat grid also use the MIDI grid and report the fallback. The MIDI grid
-does not infer pickups.
+MIDI and WAV transcribed to MIDI use Ossia notation by default. When Beat This!
+is available, it analyzes the original WAV or synthesized piano audio for MIDI;
+otherwise the MIDI timing grid is used. The MIDI grid does not infer pickups.
 
-For Ossia notation, optional `midiNotation` fields allow a known timing grid to
-be supplied: `beatSource` is `auto`, `midi`, or `beat-this`; the latter requires
-the enabled and downloaded model and does not silently fall back. `timeSignature`
-is an object such as `{"numerator":3,"denominator":4}` and replaces all input or
-inferred meter changes; it does not alter the beat level detected by Beat This!.
-`startOffsetMs` gives the time in the original MIDI or WAV corresponding to the
-start of the score and cannot be later than the first note. It starts a complete
-bar unless `pickupSixteenths` specifies the opening pickup length in sixteenth
-notes. A retained meter change must remain representable and bar-aligned after
-shifting the start. These fields require `engine: "ossia"`; pass the same options
-when confirming an import.
-These estimates may differ from the performance. Review the score and loss
-report, especially for tempo, meter, velocity and sustain pedal. Flute, cello and
-guitar playback uses piano samples. Guitar notes use sounding pitch without an
-octave-transposing clef.
+Use `midiNotation` with `engine: "ossia"` when a known beat source, time
+signature, score start or pickup should guide transcription. A fixed time
+signature replaces meter changes. Consult the tool schema for options and reuse
+them when confirming an import.
 
-Ossia notation preserves sustain pedal on/off markings where channel mapping
-is unambiguous. Half-pedal values are reduced to on/off; unmapped events and timing
-adjustments are reported. The Ossia engine maps pedal changes onto the selected
-notation grid; generated MIDI has LilyPond's tick resolution. Its two piano
-staves receive the pedal independently when both contain notes. The Ossia engine
-does not retain note velocity.
+Review the loss report and rendered score: inferred rhythm and voices may not
+match the performance, and successful conversion does not establish accuracy.
+MuScriptor may label its broader flutes category with the piccolo MIDI program;
+that label alone does not identify the source instrument.
 
 ### Audio (`.wav`)
 

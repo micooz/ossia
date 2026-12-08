@@ -8,8 +8,9 @@ use crate::{
     MidiBeatSource, PlaybackNote, RunContext, SampleInstrument, ScorePlayback, Scratch,
 };
 use ossia_midi_notation::{
-    decode_pulses, infer_meter_grid, quantize_notes, read_performance_midi, simplify_melody_gaps,
-    write_musicxml_parts, NotationInstrument, NotationPart, Performance,
+    decode_pulses, infer_meter_grid, midi_key_signatures, midi_named_piano_hands, quantize_notes,
+    read_performance_midi, simplify_melody_gaps, write_musicxml_parts_with_keys,
+    NotationInstrument, NotationPart, Performance,
 };
 use std::{
     collections::BTreeMap,
@@ -63,6 +64,8 @@ pub(crate) fn convert(
     context: &RunContext,
 ) -> Result<Notation, AppError> {
     let performance = read_performance_midi(midi)?;
+    let midi_keys = midi_key_signatures(midi)?;
+    let hands = midi_named_piano_hands(midi, &performance)?;
     let options = context.midi_notation.as_ref();
     let beat_source = options
         .and_then(|value| value.beat_source)
@@ -239,6 +242,7 @@ pub(crate) fn convert(
         entry.1.push(*note);
     }
     let mut quantized_parts = Vec::new();
+    let mut part_channels = Vec::new();
     let mut pedal_parts = Vec::new();
     let mut instruments = Vec::new();
     let mut inferred_durations = 0;
@@ -250,6 +254,7 @@ pub(crate) fn convert(
     let mut rounded_pedal = false;
     let mut collapsed_pedal = false;
     for (channel, (instrument, notes)) in by_channel {
+        part_channels.push(channel);
         let mut quantized = quantize_notes(&grid, &notes)?;
         if instrument != NotationInstrument::Piano {
             inferred_durations += simplify_melody_gaps(&mut quantized.notes);
@@ -294,27 +299,83 @@ pub(crate) fn convert(
             staves,
         });
     }
+    let mut assigned_staves = vec![None; quantized_parts.len()];
+    if let Some([upper, lower]) = hands {
+        // Independent pedal streams cannot be combined without changing their meaning.
+        if quantized_parts.len() == 2
+            && pedal_parts
+                .iter()
+                .filter(|part| !part.events.is_empty())
+                .count()
+                <= 1
+        {
+            let mut combined = Vec::new();
+            let mut staves = Vec::new();
+            let mut pedal_events = Vec::new();
+            for (index, notes) in quantized_parts.drain(..).enumerate() {
+                let staff = if part_channels[index] == upper {
+                    0
+                } else {
+                    debug_assert_eq!(part_channels[index], lower);
+                    1
+                };
+                staves.extend(std::iter::repeat_n(staff, notes.len()));
+                combined.extend(notes);
+                pedal_events.extend(pedal_parts[index].events.iter().copied());
+            }
+            quantized_parts.push(combined);
+            assigned_staves = vec![Some(staves)];
+            instruments = vec![NotationInstrument::Piano];
+            pedal_parts = vec![PedalPart {
+                events: pedal_events,
+                staves: [true, true],
+            }];
+        }
+    }
     let tempos = grid.tempos();
+    let score_end = quantized_parts
+        .iter()
+        .flatten()
+        .map(|note| note.end_tick)
+        .max()
+        .unwrap_or(0);
+    let (keys, omitted_key) = grid::midi_keys(
+        &midi_keys.events,
+        midi_keys.ticks_per_quarter,
+        &signatures,
+        pickup_ticks,
+        score_end,
+        using_midi_grid,
+        options
+            .and_then(|value| value.start_offset_ms)
+            .is_some_and(|offset| offset != 0),
+    );
     let parts: Vec<_> = quantized_parts
         .iter()
         .zip(&instruments)
-        .map(|(notes, instrument)| NotationPart {
+        .zip(&assigned_staves)
+        .map(|((notes, instrument), staves)| NotationPart {
             notes,
             instrument: *instrument,
+            staves: staves.as_deref(),
         })
         .collect();
-    let xml = write_musicxml_parts(
+    let xml = write_musicxml_parts_with_keys(
         &parts,
         &signatures,
         pickup_ticks,
         context.notation_title.as_deref(),
         &tempos[..1],
+        &keys,
     )?
     .into_bytes();
     let mut losses = vec![
         "Automatic notation quantized the original MIDI timing".into(),
         "MIDI note velocities are not retained in the score".into(),
     ];
+    if midi_keys.has_conflicts || omitted_key {
+        losses.push("Some MIDI key signatures conflict or cannot be mapped to bar boundaries; those key signatures were not retained".into());
+    }
     if inferred_durations > 0 {
         losses.push(format!("Ossia inferred written durations for {inferred_durations} melody notes across short gaps; score playback does not retain their original note-off timing"));
     }
@@ -327,7 +388,10 @@ pub(crate) fn convert(
     if instruments.iter().any(|instrument| {
         matches!(
             instrument,
-            NotationInstrument::Flute | NotationInstrument::Cello | NotationInstrument::Guitar(_)
+            NotationInstrument::Flute
+                | NotationInstrument::Piccolo
+                | NotationInstrument::Cello
+                | NotationInstrument::Guitar(_)
         )
     }) {
         losses.push(
@@ -335,13 +399,8 @@ pub(crate) fn convert(
                 .into(),
         );
     }
-    if instruments
-        .iter()
-        .any(|instrument| matches!(instrument, NotationInstrument::Guitar(_)))
-    {
-        losses.push(
-            "Guitar notes are written at sounding pitch without an octave-transposing clef".into(),
-        );
+    if instruments.contains(&NotationInstrument::Piccolo) {
+        losses.push("MIDI piccolo may represent MuScriptor's entire flutes family; piccolo is written at sounding pitch without an octave-transposing clef".into());
     }
     if !using_midi_grid
         && recording.is_none()

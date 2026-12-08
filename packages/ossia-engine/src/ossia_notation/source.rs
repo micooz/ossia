@@ -57,6 +57,7 @@ pub(crate) fn set_instruments_and_pedal(
             NotationInstrument::Violin => ("Violin", "violin"),
             NotationInstrument::Cello => ("Cello", "cello"),
             NotationInstrument::Flute => ("Flute", "flute"),
+            NotationInstrument::Piccolo => ("Piccolo", "piccolo"),
             NotationInstrument::Guitar(program) => (
                 "Guitar",
                 match program {

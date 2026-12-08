@@ -98,6 +98,13 @@ fn recognizes_instruments_and_rejects_channel_program_changes() {
 }
 
 #[test]
+fn accepts_piccolo_program_from_flute_transcription() {
+    let result = read_performance_midi(&melody(&[(0, 72, 72)]));
+    assert!(result.is_ok());
+    assert_eq!(result.unwrap().note_sources[0].program, Some(72));
+}
+
+#[test]
 fn combines_piano_tracks_and_preserves_a_controller_track() {
     let evt = |delta, kind| TrackEvent {
         delta: u28::new(delta),
@@ -220,5 +227,61 @@ fn overlapping_same_pitch_releases_one_attack_at_a_time() {
     assert_eq!(
         (result.notes[1].start_seconds, result.notes[1].end_seconds),
         (0.25, 0.75)
+    );
+}
+
+#[test]
+fn key_events_preserve_changes_and_report_conflicts_across_tracks() {
+    let key = |delta, fifths| TrackEvent {
+        delta: u28::new(delta),
+        kind: TrackEventKind::Meta(MetaMessage::KeySignature(fifths, false)),
+    };
+    let encode = |tracks| {
+        let mut bytes = Vec::new();
+        Smf {
+            header: Header {
+                format: Format::Parallel,
+                timing: Timing::Metrical(u15::new(480)),
+            },
+            tracks,
+        }
+        .write_std(&mut bytes)
+        .unwrap();
+        bytes
+    };
+    assert_eq!(
+        crate::midi_key_signatures(&encode(vec![vec![key(0, -3)], vec![key(0, -3)]])).unwrap(),
+        crate::MidiKeySignatures {
+            ticks_per_quarter: 480,
+            events: vec![(0, -3, false)],
+            has_conflicts: false
+        }
+    );
+    assert_eq!(
+        crate::midi_key_signatures(&encode(vec![vec![key(0, -3)], vec![key(0, 2)]])).unwrap(),
+        crate::MidiKeySignatures {
+            ticks_per_quarter: 480,
+            events: vec![],
+            has_conflicts: true
+        }
+    );
+    assert_eq!(
+        crate::midi_key_signatures(&encode(vec![vec![key(0, -3), key(480, 2)]])).unwrap(),
+        crate::MidiKeySignatures {
+            ticks_per_quarter: 480,
+            events: vec![(0, -3, false), (480, 2, false)],
+            has_conflicts: false
+        }
+    );
+    assert!(crate::midi_key_signatures(&encode(vec![vec![key(0, 8)]])).is_err());
+}
+
+#[test]
+fn unnamed_or_multi_instrument_tracks_are_not_inferred_as_hands() {
+    let bytes = melody(&[(0, 0, 60), (1, 0, 64)]);
+    let performance = read_performance_midi(&bytes).unwrap();
+    assert_eq!(
+        crate::midi_named_piano_hands(&bytes, &performance).unwrap(),
+        None
     );
 }

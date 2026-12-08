@@ -1,6 +1,7 @@
 //! Parse performance MIDI while retaining source channels and programs.
 
 mod grid;
+mod timing;
 pub use grid::{midi_notation_grid, midi_notation_grid_with_meter};
 
 use crate::PerformanceNote;
@@ -23,6 +24,7 @@ pub enum NotationInstrument {
     Violin,
     Cello,
     Flute,
+    Piccolo,
     /// General MIDI guitar program, in the range 24–31.
     Guitar(u8),
 }
@@ -34,10 +36,11 @@ impl NotationInstrument {
             0 => Ok(Self::Piano),
             40 => Ok(Self::Violin),
             42 => Ok(Self::Cello),
+            72 => Ok(Self::Piccolo),
             73 => Ok(Self::Flute),
             24..=31 => Ok(Self::Guitar(program)),
             _ => Err(AppError::unsupported(
-                "Ossia notation supports acoustic piano, guitar, violin, cello and flute",
+                "Ossia notation supports acoustic piano, guitar, violin, cello, flute and piccolo",
             )),
         }
     }
@@ -64,6 +67,112 @@ pub struct Performance {
     pub note_sources: Vec<PerformanceSource>,
 }
 
+/// Key events in source MIDI ticks, with conflicting simultaneous events omitted.
+#[derive(Debug, PartialEq, Eq)]
+pub struct MidiKeySignatures {
+    pub ticks_per_quarter: u64,
+    /// Each event is `(tick, fifths, is_minor)`.
+    pub events: Vec<(u64, i8, bool)>,
+    pub has_conflicts: bool,
+}
+
+/// Read MIDI key signatures from all tracks.
+pub fn midi_key_signatures(input: &[u8]) -> Result<MidiKeySignatures, AppError> {
+    let midi = Smf::parse(input).map_err(|error| AppError::invalid(error.to_string()))?;
+    let ppqn = match midi.header.timing {
+        Timing::Metrical(value)
+            if value.as_int() > 0 && midi.header.format != Format::Sequential =>
+        {
+            u64::from(value.as_int())
+        }
+        _ => {
+            return Err(AppError::invalid(
+                "MIDI keys require format 0 or 1 with metrical timing",
+            ))
+        }
+    };
+    let mut events = BTreeMap::<u64, Option<(i8, bool)>>::new();
+    let mut conflict = false;
+    for track in &midi.tracks {
+        let mut tick = 0u64;
+        for event in track {
+            tick = tick
+                .checked_add(u64::from(event.delta.as_int()))
+                .ok_or_else(|| AppError::invalid("MIDI time overflow"))?;
+            if let TrackEventKind::Meta(MetaMessage::KeySignature(fifths, minor)) = event.kind {
+                if !(-7..=7).contains(&fifths) {
+                    return Err(AppError::invalid("invalid MIDI key signature"));
+                }
+                events
+                    .entry(tick)
+                    .and_modify(|old| {
+                        if *old != Some((fifths, minor)) {
+                            *old = None;
+                            conflict = true;
+                        }
+                    })
+                    .or_insert(Some((fifths, minor)));
+            }
+        }
+    }
+    Ok(MidiKeySignatures {
+        ticks_per_quarter: ppqn,
+        events: events
+            .into_iter()
+            .filter_map(|(tick, value)| value.map(|(fifths, minor)| (tick, fifths, minor)))
+            .collect(),
+        has_conflicts: conflict,
+    })
+}
+
+/// Identify unambiguously named upper and lower tracks.
+pub fn midi_named_piano_hands(
+    input: &[u8],
+    performance: &Performance,
+) -> Result<Option<[u8; 2]>, AppError> {
+    let midi = Smf::parse(input).map_err(|error| AppError::invalid(error.to_string()))?;
+    let mut channels = [None, None];
+    for (index, track) in midi.tracks.iter().enumerate() {
+        let names: Vec<_> = track
+            .iter()
+            .filter_map(|event| match event.kind {
+                TrackEventKind::Meta(MetaMessage::TrackName(name)) => {
+                    std::str::from_utf8(name).ok()
+                }
+                _ => None,
+            })
+            .collect();
+        let sources: Vec<_> = performance
+            .note_sources
+            .iter()
+            .filter(|source| source.track == index)
+            .collect();
+        if sources.is_empty() {
+            continue;
+        }
+        let hand = if names.len() == 1 && names[0].trim().eq_ignore_ascii_case("upper") {
+            0
+        } else if names.len() == 1 && names[0].trim().eq_ignore_ascii_case("lower") {
+            1
+        } else {
+            return Ok(None);
+        };
+        let channel = sources[0].channel;
+        if channels[hand].is_some()
+            || sources
+                .iter()
+                .any(|s| s.channel != channel || s.program.unwrap_or(0) != 0)
+        {
+            return Ok(None);
+        }
+        channels[hand] = Some(channel);
+    }
+    match channels {
+        [Some(upper), Some(lower)] if upper != lower => Ok(Some([upper, lower])),
+        _ => Ok(None),
+    }
+}
+
 /// Parse supported instruments from format 0 or 1 MIDI.
 pub fn read_performance_midi(input: &[u8]) -> Result<Performance, AppError> {
     let midi = Smf::parse(input).map_err(|error| AppError::invalid(error.to_string()))?;
@@ -79,21 +188,7 @@ pub fn read_performance_midi(input: &[u8]) -> Result<Performance, AppError> {
             ))
         }
     };
-    let mut tempos = vec![(0u64, 500_000u32)];
-    if let Some(track) = midi.tracks.first() {
-        let mut tick = 0u64;
-        for event in track {
-            tick = tick
-                .checked_add(u64::from(event.delta.as_int()))
-                .ok_or_else(|| AppError::invalid("MIDI time overflow"))?;
-            if let TrackEventKind::Meta(MetaMessage::Tempo(value)) = event.kind {
-                if value.as_int() == 0 {
-                    return Err(AppError::invalid("invalid MIDI tempo"));
-                }
-                tempos.push((tick, value.as_int()));
-            }
-        }
-    }
+    let tempos = timing::tempos(&midi)?;
     let seconds = |tick: u64| {
         let mut current = 0u64;
         let mut tempo = 500_000u32;

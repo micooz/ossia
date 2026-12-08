@@ -3,6 +3,100 @@ use crate::{
 };
 
 #[test]
+fn spells_extreme_key_signatures_with_correct_octaves() {
+    use crate::{write_musicxml_parts_with_keys, KeySignature, NotationPart};
+    let notes = [
+        QuantizedNote {
+            pitch: 71,
+            velocity: 90,
+            start_tick: 0,
+            end_tick: 480,
+        },
+        QuantizedNote {
+            pitch: 60,
+            velocity: 90,
+            start_tick: 480,
+            end_tick: 960,
+        },
+    ];
+    let meters = [TimeSignature {
+        tick: 0,
+        numerator: 4,
+        denominator: 4,
+    }];
+    let parts = [NotationPart {
+        notes: &notes,
+        instrument: NotationInstrument::Piano,
+        staves: None,
+    }];
+    let flats = write_musicxml_parts_with_keys(
+        &parts,
+        &meters,
+        0,
+        None,
+        &[],
+        &[KeySignature {
+            tick: 0,
+            fifths: -7,
+            minor: false,
+        }],
+    )
+    .unwrap();
+    assert!(flats.contains("<step>C</step><alter>-1</alter><octave>5</octave>"));
+    let sharps = write_musicxml_parts_with_keys(
+        &parts,
+        &meters,
+        0,
+        None,
+        &[],
+        &[KeySignature {
+            tick: 0,
+            fifths: 7,
+            minor: false,
+        }],
+    )
+    .unwrap();
+    assert!(sharps.contains("<step>B</step><alter>1</alter><octave>3</octave>"));
+}
+
+#[test]
+fn equal_simultaneous_pitches_remain_on_both_explicit_staves() {
+    use crate::{write_musicxml_parts_with_keys, NotationPart};
+    let note = QuantizedNote {
+        pitch: 60,
+        velocity: 90,
+        start_tick: 0,
+        end_tick: 480,
+    };
+    let notes = [note, note];
+    let parts = [NotationPart {
+        notes: &notes,
+        instrument: NotationInstrument::Piano,
+        staves: Some(&[0, 1]),
+    }];
+    let meters = [TimeSignature {
+        tick: 0,
+        numerator: 4,
+        denominator: 4,
+    }];
+    let xml = write_musicxml_parts_with_keys(&parts, &meters, 0, None, &[], &[]).unwrap();
+    let doc = roxmltree::Document::parse(&xml).unwrap();
+    let mut staves: Vec<_> = doc
+        .descendants()
+        .filter(|n| n.has_tag_name("note") && n.children().any(|c| c.has_tag_name("pitch")))
+        .map(|n| {
+            n.children()
+                .find(|c| c.has_tag_name("staff"))
+                .unwrap()
+                .text()
+                .unwrap()
+        })
+        .collect();
+    staves.sort_unstable();
+    assert_eq!(staves, ["1", "2"]);
+}
+
+#[test]
 fn melody_instruments_use_one_staff_and_preserve_pitch_and_program() {
     let notes = [
         QuantizedNote {
@@ -25,6 +119,7 @@ fn melody_instruments_use_one_staff_and_preserve_pitch_and_program() {
     }];
     for (instrument, name, program, clef) in [
         (NotationInstrument::Flute, "Flute", "74", "G"),
+        (NotationInstrument::Piccolo, "Piccolo", "73", "G"),
         (NotationInstrument::Violin, "Violin", "41", "G"),
         (NotationInstrument::Cello, "Cello", "43", "F"),
     ] {
@@ -55,6 +150,39 @@ fn melody_instruments_use_one_staff_and_preserve_pitch_and_program() {
             0
         );
     }
+}
+
+#[test]
+fn guitar_uses_octave_clef_and_keeps_sounding_pitch_for_lilypond() {
+    let notes = [QuantizedNote {
+        pitch: 48,
+        velocity: 90,
+        start_tick: 0,
+        end_tick: 480,
+    }];
+    let meters = [TimeSignature {
+        tick: 0,
+        numerator: 4,
+        denominator: 4,
+    }];
+    let xml =
+        write_musicxml_with_pickup(&notes, &meters, 0, NotationInstrument::Guitar(24)).unwrap();
+    let doc = roxmltree::Document::parse(&xml).unwrap();
+    assert_eq!(
+        doc.descendants()
+            .find(|n| n.has_tag_name("clef-octave-change"))
+            .and_then(|n| n.text()),
+        Some("-1")
+    );
+    assert_eq!(
+        doc.descendants()
+            .find(|n| n.has_tag_name("pitch"))
+            .unwrap()
+            .children()
+            .find(|n| n.has_tag_name("octave"))
+            .and_then(|n| n.text()),
+        Some("3")
+    );
 }
 
 #[test]

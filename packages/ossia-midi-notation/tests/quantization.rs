@@ -86,6 +86,49 @@ fn reports_shortened_same_pitch_overlap() {
 }
 
 #[test]
+fn nearby_repeated_attacks_use_finer_grid_instead_of_disappearing() {
+    let grid = NotationGrid::new(vec![0.0, 1.0], vec![0.0, 2.0]).unwrap();
+    let note = |start_seconds, end_seconds| PerformanceNote {
+        pitch: 60,
+        velocity: 90,
+        start_seconds,
+        end_seconds,
+    };
+    let output = quantize_notes(&grid, &[note(0.0, 0.03), note(0.06, 0.12)]).unwrap();
+    assert_eq!(output.collisions, 0);
+    assert_eq!(output.notes.len(), 2);
+    assert!(output.notes[0].start_tick < output.notes[1].start_tick);
+}
+
+#[test]
+fn identical_attacks_remain_reported_when_finer_grid_cannot_separate_them() {
+    let grid = NotationGrid::new(vec![0.0, 1.0], vec![0.0, 2.0]).unwrap();
+    let note = PerformanceNote {
+        pitch: 60,
+        velocity: 90,
+        start_seconds: 0.0,
+        end_seconds: 0.5,
+    };
+    let output = quantize_notes(&grid, &[note, note]).unwrap();
+    assert_eq!(output.collisions, 1);
+    assert_eq!(output.notes.len(), 1);
+}
+
+#[test]
+fn very_fast_attacks_can_use_a_sixty_fourth_note_grid() {
+    let grid = NotationGrid::new(vec![0.0, 1.0], vec![0.0, 2.0]).unwrap();
+    let note = |start_seconds, end_seconds| PerformanceNote {
+        pitch: 60,
+        velocity: 90,
+        start_seconds,
+        end_seconds,
+    };
+    let output = quantize_notes(&grid, &[note(0.0, 0.01), note(0.03, 0.06)]).unwrap();
+    assert_eq!(output.collisions, 0);
+    assert_eq!(output.notes.len(), 2);
+}
+
+#[test]
 fn rejects_invalid_grids_and_notes() {
     assert!(NotationGrid::new(vec![0.0, 0.0], vec![0.0, 1.0]).is_err());
     assert!(NotationGrid::new(vec![0.0, 1.0], vec![0.0, f64::NAN]).is_err());

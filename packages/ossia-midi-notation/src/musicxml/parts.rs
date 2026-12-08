@@ -1,4 +1,4 @@
-use super::{write_part, TimeSignature};
+use super::{write_part, KeySignature, TimeSignature};
 use crate::{NotationInstrument, QuantizedNote};
 use ossia_types::AppError;
 
@@ -6,6 +6,8 @@ use ossia_types::AppError;
 pub struct NotationPart<'a> {
     pub notes: &'a [QuantizedNote],
     pub instrument: NotationInstrument,
+    /// Optional zero-based staff for each note.
+    pub staves: Option<&'a [u8]>,
 }
 
 /// Write one or more instrument parts on the same meter and tempo grid.
@@ -16,6 +18,18 @@ pub fn write_musicxml_parts(
     title: Option<&str>,
     tempos: &[(u64, f64)],
 ) -> Result<String, AppError> {
+    write_musicxml_parts_with_keys(parts, signatures, pickup_ticks, title, tempos, &[])
+}
+
+/// Write parts with bar-aligned key signatures.
+pub fn write_musicxml_parts_with_keys(
+    parts: &[NotationPart<'_>],
+    signatures: &[TimeSignature],
+    pickup_ticks: u64,
+    title: Option<&str>,
+    tempos: &[(u64, f64)],
+    keys: &[KeySignature],
+) -> Result<String, AppError> {
     if parts.is_empty() {
         return Err(AppError::invalid("a score needs at least one part"));
     }
@@ -24,12 +38,12 @@ pub fn write_musicxml_parts(
     let mut prefix = String::new();
     for (index, part) in parts.iter().enumerate() {
         let xml = write_part(
-            part.notes,
+            part,
             signatures,
             pickup_ticks,
-            part.instrument,
             title,
             if index == 0 { tempos } else { &[] },
+            keys,
         )?;
         let list_start = xml.find("<part-list>").unwrap();
         let list_end = xml.find("</part-list>").unwrap();
