@@ -194,7 +194,8 @@ async fn global_limit_same_document_serialization_and_cancel_cleanup() {
     );
     f.engine.hold.store(false, Ordering::Release);
     for job in jobs.into_iter().skip(1) {
-        assert_eq!(wait_job(&f.runtime, job.job_id).await.state, JobState::Done);
+        let actual = wait_job(&f.runtime, job.job_id).await;
+        assert_eq!(actual.state, JobState::Done, "{actual:?}");
     }
     until(|| f.engine.active.load(Ordering::SeqCst) == 0).await;
     assert_eq!(

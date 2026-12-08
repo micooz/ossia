@@ -26,6 +26,19 @@ pub fn measured_midi() -> Vec<u8> {
     midi
 }
 
+fn write_artifact(path: &Path, bytes: &[u8]) {
+    use std::io::Write;
+    let mut staged = tempfile::NamedTempFile::new_in(path.parent().unwrap()).unwrap();
+    staged.write_all(bytes).unwrap();
+    match staged.persist_noclobber(path) {
+        Ok(_) => {}
+        Err(error) if error.error.kind() == std::io::ErrorKind::AlreadyExists => {
+            assert_eq!(std::fs::read(path).unwrap(), bytes);
+        }
+        Err(error) => panic!("cannot publish test artifact: {}", error.error),
+    }
+}
+
 pub struct Engine {
     pub hold: AtomicBool,
     pub midi: AtomicBool,
@@ -205,7 +218,7 @@ impl EngineBackend for Engine {
         let hash = ContentHash::of(&bytes);
         let path = format!("assets/{hash}.svg");
         std::fs::create_dir_all(root.join("assets")).unwrap();
-        std::fs::write(root.join(&path), &bytes).unwrap();
+        write_artifact(&root.join(&path), &bytes);
         let midi =
             if self.midi.load(Ordering::Acquire) && options.formats.contains(&RenderFormat::Midi) {
                 let bytes = if snapshot.source().contains("MEASURED") {
@@ -215,7 +228,7 @@ impl EngineBackend for Engine {
                 };
                 let hash = ContentHash::of(&bytes);
                 let path = format!("assets/{hash}.mid");
-                std::fs::write(root.join(&path), &bytes).unwrap();
+                write_artifact(&root.join(&path), &bytes);
                 Some(ArtifactRef {
                     path,
                     sha256: hash,
