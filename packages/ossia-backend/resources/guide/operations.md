@@ -8,7 +8,10 @@ summaries; use paged evidence when event details are needed.
 Use `ossia_job` with `section` to read bounded evidence from a completed import/check;
 `job.result` is then null and evidence is in `analysis`. Follow `nextOffset` until
 null. For a version or a job without stored analysis, use `ossia_evidence`.
-Reserve `detail:"full"` for diagnostics.
+Use `section:"diagnostics"` to page through a completed check/import's render
+diagnostics. Pages mark shortened items with `truncated`; default summaries use
+`diagnosticsTruncated` and `diagnosticsTotal` when entries or fields are cut.
+Use `detail:"full"` for unshortened diagnostics or import reports; it can be large.
 
 Pass `waitMs` to wait for a job to reach a terminal state; it defaults to 0.
 `waitMs` is limited to 30 seconds. Poll `ossia_job` with `action:"get"` and the

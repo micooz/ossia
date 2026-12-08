@@ -71,6 +71,41 @@ fn check_summary_preserves_diagnostics_and_full_job_is_untouched() {
 }
 
 #[test]
+fn diagnostics_summary_bounds_nested_and_long_messages() {
+    let diagnostics: Vec<_> = (0..100)
+        .map(|_| json!({"severity":"warning","message":"谱".repeat(1000)}))
+        .collect();
+    let job = json!({"kind":"check","result":{"render":{
+        "pages":[],"pdf":null,"midi":null,"diagnostics":diagnostics,
+        "formatErrors":[{"error":{"detail":{"diagnostics":[{"message":"x".repeat(9000)}]}}}]}}});
+    let summary = compact("check", &json!({}), job.clone()).unwrap();
+    let render = &summary["result"]["render"];
+    assert!(serde_json::to_vec(render).unwrap().len() < 10000);
+    assert_eq!(render["diagnosticsTotal"], 100);
+    assert_eq!(render["diagnosticsTruncated"], true);
+    assert_eq!(
+        compact("job", &json!({"detail":"full"}), json!({"job":job.clone()})).unwrap()["job"],
+        job
+    );
+}
+
+#[test]
+fn diagnostics_pages_advance_within_byte_budget() {
+    let items: Vec<_> = (0..100)
+        .map(|n| json!({"severity":"warning","message":format!("{n}{}", "谱".repeat(1000))}))
+        .collect();
+    let mut offset = 0;
+    while offset < items.len() {
+        let page = diagnostic_page(&items, offset, 64);
+        assert!(!page.is_empty());
+        assert!(serde_json::to_vec(&page).unwrap().len() <= 8192);
+        assert_eq!(page[0]["truncated"], true);
+        offset += page.len();
+    }
+    assert_eq!(offset, items.len());
+}
+
+#[test]
 fn import_and_output_summaries_preserve_deliverables_and_failure_details() {
     let import = json!({"kind":"import-request","result":{"report":{"engineBuildId":"e",
         "status":"needs-confirmation","confirmation":"h","diagnostics":[{"message":"warning"}]},

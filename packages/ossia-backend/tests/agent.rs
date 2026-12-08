@@ -254,6 +254,44 @@ async fn convert_inspects_a_candidate_without_publishing_a_document() {
 async fn analysis_pages_are_bounded_and_legacy_evidence_is_explicit() {
     let f = Fixture::new(false).await;
     let source = f.doc.last_check.as_ref().unwrap().job_id;
+    let mut result = f.runtime.library.get_job(source).unwrap().result.unwrap();
+    result["render"]["diagnostics"] = json!((0..30).map(|n| json!({"severity":"warning", "message":format!("{n}: {}", "谱".repeat(1000)), "rawPosition":null, "position":null})).collect::<Vec<_>>());
+    let job = f
+        .runtime
+        .library
+        .create_job(
+            "check",
+            Some(f.doc.document_id),
+            Some(
+                &f.runtime
+                    .library
+                    .source_snapshot(f.doc.document_id)
+                    .unwrap(),
+            ),
+        )
+        .unwrap();
+    f.runtime
+        .library
+        .transition_job(
+            job.job_id,
+            JobState::Queued,
+            JobState::Running,
+            "execute",
+            None,
+            None,
+        )
+        .unwrap();
+    f.runtime
+        .library
+        .transition_job(
+            job.job_id,
+            JobState::Running,
+            JobState::Done,
+            "finished",
+            Some(result),
+            None,
+        )
+        .unwrap();
     let args = |job_id, section, offset, limit, measure_range| JobArgs {
         detail: DetailLevel::Summary,
         job_id,
@@ -279,6 +317,55 @@ async fn analysis_pages_are_bounded_and_legacy_evidence_is_explicit() {
         .unwrap();
     assert_eq!(page.items.len(), 1);
     assert!(page.total >= 1);
+    let diagnostics = f
+        .runtime
+        .analysis(&args(
+            source,
+            AnalysisSection::Diagnostics,
+            0,
+            Some(1),
+            None,
+        ))
+        .unwrap();
+    assert!(diagnostics.items.len() <= 1);
+    let mut offset = 0;
+    loop {
+        let page = f
+            .runtime
+            .job_outcome(args(
+                job.job_id,
+                AnalysisSection::Diagnostics,
+                offset,
+                Some(64),
+                None,
+            ))
+            .unwrap()
+            .analysis
+            .unwrap();
+        assert_eq!(page.total, 30);
+        assert!(!page.items.is_empty());
+        assert_eq!(page.items[0]["truncated"], true);
+        match page.next_offset {
+            Some(next) => {
+                assert!(next > offset);
+                offset = next;
+            }
+            None => {
+                assert_eq!(offset + page.items.len(), 30);
+                break;
+            }
+        }
+    }
+    assert!(f
+        .runtime
+        .analysis(&args(
+            source,
+            AnalysisSection::Diagnostics,
+            0,
+            Some(1),
+            Some(MeasureRange { start: 1, end: 1 })
+        ))
+        .is_err());
     let filtered = f
         .runtime
         .analysis(&args(

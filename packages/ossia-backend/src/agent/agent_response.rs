@@ -3,6 +3,90 @@
 use crate::{storage, Result};
 use serde_json::{json, Map, Value};
 
+const DIAGNOSTIC_BUDGET: usize = 8 * 1024;
+const DIAGNOSTIC_STRING_LIMIT: usize = 512;
+
+fn shorten_strings(value: &mut Value) -> bool {
+    match value {
+        Value::String(text) if text.len() > DIAGNOSTIC_STRING_LIMIT => {
+            let mut end = DIAGNOSTIC_STRING_LIMIT;
+            while !text.is_char_boundary(end) {
+                end -= 1;
+            }
+            text.truncate(end);
+            text.push('…');
+            true
+        }
+        Value::Array(items) => items
+            .iter_mut()
+            .fold(false, |changed, item| shorten_strings(item) | changed),
+        Value::Object(items) => items
+            .values_mut()
+            .fold(false, |changed, item| shorten_strings(item) | changed),
+        _ => false,
+    }
+}
+
+pub(crate) fn diagnostic_page(items: &[Value], offset: usize, limit: usize) -> Vec<Value> {
+    let mut remaining = DIAGNOSTIC_BUDGET;
+    let mut page = Vec::new();
+    for item in items.iter().skip(offset).take(limit) {
+        let mut item = item.clone();
+        if shorten_strings(&mut item) {
+            if let Some(object) = item.as_object_mut() {
+                object.insert("truncated".into(), json!(true));
+            }
+        }
+        let size = serde_json::to_vec(&item).map_or(usize::MAX, |bytes| bytes.len() + 1);
+        if size > remaining {
+            break;
+        }
+        remaining -= size;
+        page.push(item);
+    }
+    page
+}
+
+fn bound_diagnostics(value: &mut Value, remaining: &mut usize) {
+    match value {
+        Value::Object(object) => {
+            if let Some(Value::Array(items)) = object.get_mut("diagnostics") {
+                let total = items.len();
+                let mut kept = Vec::new();
+                let mut shortened = false;
+                for mut item in std::mem::take(items) {
+                    let changed = shorten_strings(&mut item);
+                    let size =
+                        serde_json::to_vec(&item).map_or(usize::MAX, |bytes| bytes.len() + 1);
+                    if size > *remaining {
+                        break;
+                    }
+                    *remaining -= size;
+                    shortened |= changed;
+                    kept.push(item);
+                }
+                let truncated = shortened || kept.len() < total;
+                *items = kept;
+                if truncated {
+                    object.insert("diagnosticsTotal".into(), json!(total));
+                    object.insert("diagnosticsTruncated".into(), json!(true));
+                }
+            }
+            for (key, child) in object.iter_mut() {
+                if key != "diagnostics" {
+                    bound_diagnostics(child, remaining);
+                }
+            }
+        }
+        Value::Array(items) => {
+            for item in items {
+                bound_diagnostics(item, remaining);
+            }
+        }
+        _ => {}
+    }
+}
+
 fn object(value: &mut Value) -> Result<&mut Map<String, Value>> {
     value
         .as_object_mut()
@@ -115,6 +199,12 @@ pub(crate) fn compact(method: &str, args: &Value, mut result: Value) -> Result<V
             compact_job(job)?;
         }
         _ => {}
+    }
+    if matches!(method, "check" | "convert" | "import" | "job")
+        && args.get("detail").and_then(Value::as_str) != Some("full")
+    {
+        let mut remaining = DIAGNOSTIC_BUDGET;
+        bound_diagnostics(&mut result, &mut remaining);
     }
     Ok(result)
 }

@@ -336,6 +336,7 @@ fn job_args(query: &str, job_id: JobId, action: JobAction) -> Result<JobArgs> {
                     "performance" => AnalysisSection::Performance,
                     "source" => AnalysisSection::Source,
                     "differences" => AnalysisSection::Differences,
+                    "diagnostics" => AnalysisSection::Diagnostics,
                     _ => return Err(invalid("invalid section")),
                 })
             }

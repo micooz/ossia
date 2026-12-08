@@ -409,9 +409,10 @@ pub enum AnalysisSection {
     Performance,
     Source,
     Differences,
+    Diagnostics,
 }
 
-/// A bounded page of source events, performed notes or verification differences.
+/// A bounded page of source events, performed notes, verification differences or diagnostics.
 #[derive(Debug, Clone, Serialize, Deserialize, schemars::JsonSchema, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
 pub struct AnalysisPage {

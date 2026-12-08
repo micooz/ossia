@@ -282,15 +282,18 @@ impl Runtime {
         if limit == 0 || limit > 512 {
             return Err(invalid("analysis limit must be 1..512"));
         }
-        if section == AnalysisSection::Differences
-            && has_music_filters(
-                args.measure_range,
-                args.voice.as_deref(),
-                args.track,
-                args.channel,
-            )
-        {
-            return Err(invalid("differences do not accept music filters"));
+        if matches!(
+            section,
+            AnalysisSection::Differences | AnalysisSection::Diagnostics
+        ) && has_music_filters(
+            args.measure_range,
+            args.voice.as_deref(),
+            args.track,
+            args.channel,
+        ) {
+            return Err(invalid(
+                "differences and diagnostics do not accept music filters",
+            ));
         }
         let (job, result) = self.library.checked_job(args.job_id)?;
         let all = match section {
@@ -318,12 +321,22 @@ impl Runtime {
                 .as_array()
                 .expect("serialized differences")
                 .clone(),
+            AnalysisSection::Diagnostics => value(&result.render.diagnostics)?
+                .as_array()
+                .expect("serialized diagnostics")
+                .clone(),
         };
         let total = all.len();
         if args.offset > total {
             return Err(invalid("analysis offset exceeds total"));
         }
-        let end = args.offset.saturating_add(limit).min(total);
+        let items = if section == AnalysisSection::Diagnostics {
+            crate::agent_response::diagnostic_page(&all, args.offset, limit)
+        } else {
+            let end = args.offset.saturating_add(limit).min(total);
+            all[args.offset..end].to_vec()
+        };
+        let end = args.offset + items.len();
         Ok(AnalysisPage {
             source_job_id: job.job_id,
             source_hash: result.render.source_hash,
@@ -332,7 +345,7 @@ impl Runtime {
             total,
             offset: args.offset,
             next_offset: (end < total).then_some(end),
-            items: all[args.offset..end].to_vec(),
+            items,
         })
     }
 

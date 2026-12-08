@@ -159,7 +159,7 @@ pub fn tools() -> Vec<Tool> {
         ),
         write_tool::<JobArgs>(
             "ossia_job",
-            "Get or cancel a durable job. Optionally wait with waitMs; section pages performance, source or differences evidence with the same measure filters. Default results summarize render and output files; detail=full returns the full persisted job. Returns JobOutcome.",
+            "Get or cancel a durable job. Optionally wait with waitMs; section pages performance, source, differences or diagnostics from a completed check/import. Diagnostics pages may shorten long fields; detail=full returns the full persisted job. Returns JobOutcome.",
             true,
         ),
         write_tool::<CheckArgs>(
