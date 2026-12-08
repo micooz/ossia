@@ -59,6 +59,9 @@ service; the desktop updater also accesses the network.
   register new exports in `packages/ossia-types/src/bin/generate-types.rs`, then
   run `pnpm generate:types`; never edit
   `packages/ui/src/generated/protocol.ts` by hand.
+- Shared translations in `packages/ossia-types/resources/i18n.json` are also
+  generated into `protocol.ts` as `sharedMessages` for the UI. After editing
+  them, run `pnpm generate:types`; use `pnpm check:types` to verify the result.
 - MCP tool schemas are generated from `ossia_backend::mcp::tools()`; run
   `pnpm generate:mcp`; never edit
   `tests/fixtures/contracts/mcp-tools.json` by hand.
