@@ -68,18 +68,16 @@ test('honors engine and target overrides and passes selection mode for absolute 
   ]);
 });
 
-test('requests playback and selection data in the same fixture invocation', () => {
-  fixtureRenderer('all')({ source: 'score.ly' });
+test.each([
+  ['all', '--all'],
+  ['jianpu', '--jianpu'],
+])('requests %s data from the native fixture renderer', (mode, flag) => {
+  fixtureRenderer(mode)({ source: 'score.ly' });
   assert.deepEqual(execFileSync.mock.calls[1][1], [
     path.join(root, 'bundled-engine'),
     path.join(fixtures, 'score.ly'),
-    '--all',
+    flag,
   ]);
-});
-
-test('requests the Jianpu audit data from the native executable', () => {
-  fixtureRenderer('jianpu')({ source: 'score.ly' });
-  assert.equal(execFileSync.mock.calls[1][1].at(-1), '--jianpu');
 });
 
 test('propagates a failed build and invalid renderer output', () => {
