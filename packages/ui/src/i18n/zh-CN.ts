@@ -389,6 +389,8 @@ export const zhCN: Record<MessageKey, string> = {
   duetDescription: sharedMessages.duetDescription['zh-CN'],
   duetProjectWebsite: 'DuET 项目网站',
   audioTranscription: '音频转谱',
+  audioTranscriptionModels: '音频转写模型',
+  audioAuxiliaryModels: '辅助模型',
   audioDescription:
     'Ossia 提供下面的模型来优化音频转谱的质量和效率，可以同时配置多个，Agent 会自动使用它们。',
   audioExperimentalNotice: '此功能目前处于实验性阶段，如遇问题请反馈给开发者。',
@@ -425,6 +427,7 @@ export const zhCN: Record<MessageKey, string> = {
   audioRetry: '重试下载',
   audioInstalled: '已下载',
   audioWaiting: '等待下载',
+  scoreTranscriptionModels: '乐谱转写模型',
   scoreTranscription: '乐谱识别',
   scoreTranscriptionDescription:
     'Ossia 提供下面的服务或模型来优化图片、PDF 转谱质量和效率，可以同时配置多个，Agent 会自动使用它们。',

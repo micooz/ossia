@@ -12,8 +12,8 @@
     "en-US": "A multi-instrument audio transcription model that converts audio to MIDI, licensed under CC BY-NC 4.0 for non-commercial use."
   },
   "mobimmlPianoDescription": {
-    "zh-CN": "钢琴独奏音频转写模型。",
-    "en-US": "A solo piano audio transcription model."
+    "zh-CN": "钢琴独奏音频转写模型，用于将钢琴音频转写为 MIDI。",
+    "en-US": "A solo piano audio transcription model that converts piano audio to MIDI."
   },
   "realesrganDescription": {
     "zh-CN": "用于提升低分辨率图片转谱成功率和质量。",

@@ -91,7 +91,7 @@ export function DuetSettings({
   }
   return (
     <section className="settings-group" aria-labelledby="duet-title">
-      <h2 className="settings-group-title" id="duet-title">
+      <h3 className="settings-group-title" id="duet-title">
         DuET
         <a
           className="omr-docs-link audiveris-link"
@@ -111,7 +111,7 @@ export function DuetSettings({
         >
           <ExternalLink aria-hidden="true" />
         </a>
-      </h2>
+      </h3>
       <div className="settings-list">
         <div className="settings-row">
           <div className="setting-copy">

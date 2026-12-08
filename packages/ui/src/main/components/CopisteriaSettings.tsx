@@ -118,9 +118,9 @@ export function CopisteriaSettings({
   }
   return (
     <section className="settings-group" aria-labelledby="copisteria-title">
-      <h2 className="settings-group-title" id="copisteria-title">
+      <h3 className="settings-group-title" id="copisteria-title">
         Copisteria {link(projectUrl, t('copisteriaProjectWebsite'))}
-      </h2>
+      </h3>
       <div className="settings-list">
         <div className="settings-row">
           <div className="setting-copy">

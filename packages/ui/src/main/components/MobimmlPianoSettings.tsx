@@ -104,7 +104,7 @@ export function MobimmlPianoSettings({
   }
   return (
     <section className="settings-group" aria-labelledby="mobimml-piano-title">
-      <h2 className="settings-group-title" id="mobimml-piano-title">
+      <h3 className="settings-group-title" id="mobimml-piano-title">
         Piano Transcription (ByteDance)
         <a
           className="omr-docs-link audiveris-link"
@@ -124,7 +124,7 @@ export function MobimmlPianoSettings({
         >
           <ExternalLink aria-hidden="true" />
         </a>
-      </h2>
+      </h3>
       <div className="settings-list">
         <div className="settings-row">
           <div className="setting-copy">

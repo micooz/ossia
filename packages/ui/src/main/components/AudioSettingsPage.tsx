@@ -217,8 +217,9 @@ export function AudioSettingsPage({
         </a>
       </div>
       <div className="settings-groups">
+        <h2 className="settings-divider">{t('audioTranscriptionModels')}</h2>
         <section className="settings-group" aria-labelledby="muscriptor-title">
-          <h2 className="settings-group-title" id="muscriptor-title">
+          <h3 className="settings-group-title" id="muscriptor-title">
             MuScriptor
             <a
               className="omr-docs-link audiveris-link"
@@ -238,7 +239,7 @@ export function AudioSettingsPage({
             >
               <ExternalLink aria-hidden="true" />
             </a>
-          </h2>
+          </h3>
           <div className="settings-list">
             <div className="settings-row">
               <div className="setting-copy">
@@ -398,18 +399,19 @@ export function AudioSettingsPage({
               })}
           </div>
         </section>
+        <MobimmlPianoSettings
+          native={native}
+          notify={notify}
+          status={pianoStatus}
+          setStatus={setPianoStatus}
+        />
+        <h2 className="settings-divider">{t('audioAuxiliaryModels')}</h2>
         <DuetSettings native={native} notify={notify} />
         <BeatThisSettings
           native={native}
           notify={notify}
           status={beatThisStatus}
           setStatus={setBeatThisStatus}
-        />
-        <MobimmlPianoSettings
-          native={native}
-          notify={notify}
-          status={pianoStatus}
-          setStatus={setPianoStatus}
         />
       </div>
     </section>

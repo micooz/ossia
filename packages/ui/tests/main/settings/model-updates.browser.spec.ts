@@ -94,7 +94,9 @@ test('installed audio models offer explicit updates and preserve their switches 
     await expect(row.getByRole('progressbar')).toHaveCount(0);
     await expect(row.getByRole('switch')).toBeChecked();
   }
-  await expect(page.getByText('拍点检测模型，用于提升 Ossia 内置 MIDI 到可读 MusicXML 乐谱算法的转写效果。')).toBeVisible();
+  await expect(
+    page.getByText('拍点检测模型，用于提升 Ossia 内置 MIDI 到可读 MusicXML 乐谱算法的转写效果。'),
+  ).toBeVisible();
   await page.evaluate(() =>
     (window as Window & { emitLanguage?: (language: string) => void }).emitLanguage?.('en-US'),
   );
@@ -294,9 +296,11 @@ test('Real-ESRGAN variants are enabled and cancelled independently', async ({ pa
   await expect(page.locator('.settings-group-title')).toHaveText([
     'Copisteria',
     'Audiveris',
-    'Real-ESRGAN',
     'Ossia OMR',
+    'Real-ESRGAN',
   ]);
+  await expect(page.getByRole('heading', { name: '乐谱转写模型', level: 2 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '辅助模型', level: 2 })).toBeVisible();
   await expect(page.getByText('用于提升低分辨率图片转谱成功率和质量。')).toBeVisible();
   await page.getByRole('link', { name: '在 GitHub 上查看 Real-ESRGAN' }).click();
   await expect

@@ -95,7 +95,7 @@ export function BeatThisSettings({
   }
   return (
     <section className="settings-group" aria-labelledby="beat-this-title">
-      <h2 className="settings-group-title" id="beat-this-title">
+      <h3 className="settings-group-title" id="beat-this-title">
         Beat This!
         <a
           className="omr-docs-link audiveris-link"
@@ -115,7 +115,7 @@ export function BeatThisSettings({
         >
           <ExternalLink aria-hidden="true" />
         </a>
-      </h2>
+      </h3>
       <div className="settings-list">
         <div className="settings-row">
           <div className="setting-copy">

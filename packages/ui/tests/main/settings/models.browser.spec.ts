@@ -15,18 +15,22 @@ test('Beat This! and Piano Transcription downloads can be enabled and cancelled 
   await expect(muscriptor).toHaveAccessibleDescription(/推荐/);
   const groups = page.locator('.settings-groups > .settings-group');
   await expect(groups.nth(0)).toContainText('MuScriptor');
-  await expect(groups.nth(1)).toContainText('DuET');
-  await expect(groups.nth(1).getByText('推荐', { exact: true })).toHaveCount(0);
-  await expect(groups.nth(1)).toContainText(
+  await expect(page.getByRole('heading', { name: '音频转写模型', level: 2 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '辅助模型', level: 2 })).toBeVisible();
+  await expect(groups.nth(1)).toContainText('Piano Transcription (ByteDance)');
+  await expect(groups.nth(2)).toContainText('DuET');
+  await expect(groups.nth(2).getByText('推荐', { exact: true })).toHaveCount(0);
+  await expect(groups.nth(2)).toContainText(
     '钢琴 MIDI 转写模型，用于将钢琴 MIDI 转写为可读 MusicXML 乐谱 。',
   );
-  await expect(groups.nth(2)).toContainText('Beat This!');
-  await expect(groups.nth(3)).toContainText('Piano Transcription (ByteDance)');
-  await expect(groups.nth(2).getByText('推荐', { exact: true })).toBeVisible();
-  await expect(groups.nth(2)).toContainText('拍点检测模型，用于提升 Ossia 内置 MIDI 到可读 MusicXML 乐谱算法的转写效果。');
-  await expect(groups.nth(2)).toContainText('许可：MIT');
-  await expect(groups.nth(3)).toContainText('钢琴独奏音频转写模型。');
-  await expect(groups.nth(3)).toContainText('许可：CC BY 4.0');
+  await expect(groups.nth(3)).toContainText('Beat This!');
+  await expect(groups.nth(3).getByText('推荐', { exact: true })).toBeVisible();
+  await expect(groups.nth(3)).toContainText(
+    '拍点检测模型，用于提升 Ossia 内置 MIDI 到可读 MusicXML 乐谱算法的转写效果。',
+  );
+  await expect(groups.nth(3)).toContainText('许可：MIT');
+  await expect(groups.nth(1)).toContainText('钢琴独奏音频转写模型，用于将钢琴音频转写为 MIDI。');
+  await expect(groups.nth(1)).toContainText('许可：CC BY 4.0');
   await expect(page.getByRole('link', { name: '在 GitHub 上查看钢琴转写项目' })).toHaveAttribute(
     'href',
     'https://github.com/bytedance/piano_transcription',
@@ -466,12 +470,14 @@ test('dependency descriptions use the returned translation key and follow langua
   const row = page
     .getByRole('switch', { name: '启用 Beat This! 拍点检测模型' })
     .locator('xpath=../..');
-  await expect(row).toContainText('钢琴独奏音频转写模型。');
+  await expect(row).toContainText('钢琴独奏音频转写模型，用于将钢琴音频转写为 MIDI。');
   await page.evaluate(() =>
     (window as Window & { emitLanguage?: (language: string) => void }).emitLanguage?.('en-US'),
   );
   const englishRow = page
     .getByRole('switch', { name: 'Enable Beat This! beat detection model' })
     .locator('xpath=../..');
-  await expect(englishRow).toContainText('A solo piano audio transcription model.');
+  await expect(englishRow).toContainText(
+    'A solo piano audio transcription model that converts piano audio to MIDI.',
+  );
 });

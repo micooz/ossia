@@ -105,7 +105,7 @@ export function RealEsrganSettings({
 
   return (
     <section className="settings-group" aria-labelledby="realesrgan-title">
-      <h2 className="settings-group-title" id="realesrgan-title">
+      <h3 className="settings-group-title" id="realesrgan-title">
         Real-ESRGAN
         <a
           className="omr-docs-link audiveris-link"
@@ -125,7 +125,7 @@ export function RealEsrganSettings({
         >
           <ExternalLink aria-hidden="true" />
         </a>
-      </h2>
+      </h3>
       <div className="settings-list">
         <div className="settings-row">
           <div className="setting-copy">

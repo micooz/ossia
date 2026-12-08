@@ -265,6 +265,7 @@ export function OmrSettingsPage({
         </p>
       </div>
       <div className="settings-groups">
+        <h2 className="settings-divider">{t('scoreTranscriptionModels')}</h2>
         <CopisteriaSettings
           native={native}
           notify={notify}
@@ -272,7 +273,7 @@ export function OmrSettingsPage({
           setStatus={setCopisteriaStatus}
         />
         <section className="settings-group" aria-labelledby="audiveris-title">
-          <h2 className="settings-group-title" id="audiveris-title">
+          <h3 className="settings-group-title" id="audiveris-title">
             Audiveris
             <a
               className="omr-docs-link audiveris-link"
@@ -292,7 +293,7 @@ export function OmrSettingsPage({
             >
               <ExternalLink aria-hidden="true" />
             </a>
-          </h2>
+          </h3>
           <div className="settings-list">
             <div className="settings-row">
               <div className="setting-copy">
@@ -388,16 +389,10 @@ export function OmrSettingsPage({
             )}
           </div>
         </section>
-        <RealEsrganSettings
-          native={native}
-          notify={notify}
-          status={realEsrganStatus}
-          setStatus={setRealEsrganStatus}
-        />
         <section className="settings-group" aria-labelledby="ossia-omr-title">
-          <h2 className="settings-group-title" id="ossia-omr-title">
+          <h3 className="settings-group-title" id="ossia-omr-title">
             Ossia OMR
-          </h2>
+          </h3>
           <form className="settings-list" onSubmit={(event) => void saveOssiaOmr(event)}>
             <div className="settings-row">
               <div className="setting-copy">
@@ -562,6 +557,13 @@ export function OmrSettingsPage({
             )}
           </form>
         </section>
+        <h2 className="settings-divider">{t('audioAuxiliaryModels')}</h2>
+        <RealEsrganSettings
+          native={native}
+          notify={notify}
+          status={realEsrganStatus}
+          setStatus={setRealEsrganStatus}
+        />
       </div>
     </section>
   );

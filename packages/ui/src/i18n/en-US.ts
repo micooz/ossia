@@ -408,6 +408,8 @@ export const enUS = {
   duetDescription: sharedMessages.duetDescription['en-US'],
   duetProjectWebsite: 'DuET project website',
   audioTranscription: 'Audio transcription',
+  audioTranscriptionModels: 'Audio transcription models',
+  audioAuxiliaryModels: 'Supporting models',
   audioDescription:
     'Ossia provides the models below to improve the quality and efficiency of audio transcription. You can configure multiple models, and the agent will automatically use them.',
   audioExperimentalNotice:
@@ -446,6 +448,7 @@ export const enUS = {
   audioRetry: 'Retry download',
   audioInstalled: 'Downloaded',
   audioWaiting: 'Waiting to download',
+  scoreTranscriptionModels: 'Score transcription models',
   scoreTranscription: 'Score transcription',
   scoreTranscriptionDescription:
     'Ossia provides the services and models below to improve the quality and efficiency of image and PDF transcription. You can configure multiple options, and the agent will automatically use them.',
