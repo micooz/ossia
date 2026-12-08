@@ -13,6 +13,87 @@ struct Segment<'a> {
     tie_start: bool,
 }
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+struct WrittenDuration {
+    kind: &'static str,
+    dots: u8,
+    ratio: Option<(u64, u64)>,
+}
+
+fn written_duration(ticks: u64) -> WrittenDuration {
+    const VALUES: [(&str, u64); 11] = [
+        ("maxima", 15360),
+        ("long", 7680),
+        ("breve", 3840),
+        ("whole", 1920),
+        ("half", 960),
+        ("quarter", 480),
+        ("eighth", 240),
+        ("16th", 120),
+        ("32nd", 60),
+        ("64th", 30),
+        ("128th", 15),
+    ];
+    for (kind, base) in VALUES {
+        for dots in 0..=2 {
+            let factor = (1u64 << (dots + 1)) - 1;
+            let divisor = 1u64 << dots;
+            if base * factor == ticks.saturating_mul(divisor) {
+                return WrittenDuration {
+                    kind,
+                    dots,
+                    ratio: None,
+                };
+            }
+        }
+    }
+    // Prefer conventional triplets before falling back to an exact rational value.
+    for (kind, base) in VALUES {
+        if base * 2 == ticks.saturating_mul(3) {
+            return WrittenDuration {
+                kind,
+                dots: 0,
+                ratio: Some((3, 2)),
+            };
+        }
+    }
+    let (kind, base) = VALUES
+        .into_iter()
+        .min_by_key(|(_, base)| base.abs_diff(ticks))
+        .unwrap();
+    let mut a = base;
+    let mut b = ticks;
+    while b != 0 {
+        (a, b) = (b, a % b);
+    }
+    WrittenDuration {
+        kind,
+        dots: 0,
+        ratio: Some((base / a, ticks / a)),
+    }
+}
+
+fn split_unusual_duration(ticks: u64) -> Option<(u64, u64)> {
+    let value = written_duration(ticks);
+    if value.ratio.is_none() || value.ratio == Some((3, 2)) {
+        return None;
+    }
+    // Prefer tied standard values to a spurious tuplet such as 4:5.
+    const VALUES: [u64; 27] = [
+        15360, 11520, 7680, 5760, 3840, 2880, 1920, 1440, 960, 720, 480, 360, 320, 240, 180, 160,
+        120, 90, 80, 60, 45, 40, 30, 20, 15, 10, 5,
+    ];
+    VALUES
+        .into_iter()
+        .filter(|part| *part < ticks)
+        .find_map(|first| {
+            let second = ticks - first;
+            let is_simple =
+                |duration| matches!(written_duration(duration).ratio, None | Some((3, 2)));
+            (is_simple(first) && is_simple(second)).then_some((first, second))
+        })
+}
+
 /// Serialize DuET's raw model score while retaining note positions and staves.
 pub fn write_musicxml(score: &DuetScore) -> Result<String> {
     if score.notes.is_empty() || score.bars.is_empty() {
@@ -124,14 +205,33 @@ pub fn write_musicxml(score: &DuetScore) -> Result<String> {
                     {
                         continue;
                     }
-                    segments.push(Segment {
+                    let segment = Segment {
                         note,
                         start: note.start_tick.max(bar.start_tick) - bar.start_tick,
                         end: finish.min(end) - bar.start_tick,
                         tie_stop: note.start_tick < bar.start_tick,
                         tie_start: finish > end,
-                    });
+                    };
+                    if !note.grace {
+                        if let Some((first, _)) =
+                            split_unusual_duration(segment.end - segment.start)
+                        {
+                            segments.push(Segment {
+                                end: segment.start + first,
+                                tie_start: true,
+                                ..segment
+                            });
+                            segments.push(Segment {
+                                start: segment.start + first,
+                                tie_stop: true,
+                                ..segment
+                            });
+                            continue;
+                        }
+                    }
+                    segments.push(segment);
                 }
+                segments.sort_by_key(|s| (s.start, !s.note.grace, s.note.input_id));
                 if !segments.is_empty() {
                     lanes.push((lane, segments));
                 }
@@ -168,7 +268,7 @@ pub fn write_musicxml(score: &DuetScore) -> Result<String> {
                 }
                 let mut cursor = 0;
                 let mut previous: Option<Segment<'_>> = None;
-                for s in segments {
+                for (segment_index, s) in segments.iter().enumerate() {
                     let chord = previous.is_some_and(|p| {
                         p.start == s.start && p.end == s.end && !p.note.grace && !s.note.grace
                     });
@@ -223,13 +323,105 @@ pub fn write_musicxml(score: &DuetScore) -> Result<String> {
                     if s.note.grace {
                         xml.push_str("<type>eighth</type>");
                     }
-                    if s.tie_stop || s.tie_start {
+                    let written = (!s.note.grace).then(|| written_duration(s.end - s.start));
+                    if let Some(value) = written {
+                        write!(xml, "<type>{}</type>", value.kind)?;
+                        for _ in 0..value.dots {
+                            xml.push_str("<dot/>");
+                        }
+                        if let Some((actual, normal)) = value.ratio {
+                            write!(xml, "<time-modification><actual-notes>{actual}</actual-notes><normal-notes>{normal}</normal-notes></time-modification>")?;
+                        }
+                    }
+                    let ratio = written.and_then(|value| value.ratio);
+                    let joins = |other: &Segment<'_>, left: bool| {
+                        !other.note.grace
+                            && ratio.is_some()
+                            && written_duration(other.end - other.start).ratio == ratio
+                            && other.start / 480 == s.start / 480
+                            && if left {
+                                other.end == s.start
+                                    || (other.start == s.start && other.end == s.end)
+                            } else {
+                                s.end == other.start
+                                    || (other.start == s.start && other.end == s.end)
+                            }
+                    };
+                    let tuplet_start = ratio.is_some()
+                        && !segment_index
+                            .checked_sub(1)
+                            .and_then(|i| segments.get(i))
+                            .is_some_and(|other| joins(other, true));
+                    let tuplet_stop = ratio.is_some()
+                        && !segments
+                            .get(segment_index + 1)
+                            .is_some_and(|other| joins(other, false));
+                    // Beam contiguous notes with the same written value within a beat.
+                    let beam_levels = match written.map(|v| v.kind) {
+                        Some("eighth") => 1,
+                        Some("16th") => 2,
+                        Some("32nd") => 3,
+                        Some("64th") => 4,
+                        Some("128th") => 5,
+                        _ => 0,
+                    };
+                    let is_chord_member = |index: usize| {
+                        let current = &segments[index];
+                        index
+                            .checked_sub(1)
+                            .and_then(|i| segments.get(i))
+                            .is_some_and(|n| n.start == current.start && n.end == current.end)
+                            || segments
+                                .get(index + 1)
+                                .is_some_and(|n| n.start == current.start && n.end == current.end)
+                    };
+                    let beam_neighbor = |index: usize, left: bool| {
+                        let other = &segments[index];
+                        !other.note.grace
+                            && !is_chord_member(index)
+                            && !is_chord_member(segment_index)
+                            && other.note.pitch.abs_diff(s.note.pitch) <= 7
+                            && written_duration(other.end - other.start) == written.unwrap()
+                            && other.start / 480 == s.start / 480
+                            && if left {
+                                other.end == s.start
+                            } else {
+                                s.end == other.start
+                            }
+                    };
+                    // Other active voices can change stem directions mid-beam in musicxml2ly.
+                    if beam_levels > 0 && lanes.len() == 1 {
+                        let before = segment_index
+                            .checked_sub(1)
+                            .is_some_and(|i| beam_neighbor(i, true));
+                        let after = segment_index + 1 < segments.len()
+                            && beam_neighbor(segment_index + 1, false);
+                        if before || after {
+                            let state = if !before {
+                                "begin"
+                            } else if after {
+                                "continue"
+                            } else {
+                                "end"
+                            };
+                            for level in 1..=beam_levels {
+                                write!(xml, "<beam number=\"{level}\">{state}</beam>")?;
+                            }
+                        }
+                    }
+                    if s.tie_stop || s.tie_start || tuplet_start || tuplet_stop {
                         xml.push_str("<notations>");
                         if s.tie_stop {
                             xml.push_str("<tied type=\"stop\"/>");
                         }
                         if s.tie_start {
                             xml.push_str("<tied type=\"start\"/>");
+                        }
+                        if tuplet_start {
+                            xml.push_str("<tuplet type=\"start\"/>");
+                        }
+                        if tuplet_stop {
+                            xml.push_str("<tuplet type=\"stop\"/>");
                         }
                         xml.push_str("</notations>");
                     }
