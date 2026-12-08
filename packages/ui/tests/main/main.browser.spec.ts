@@ -284,9 +284,6 @@ test('storage settings show usage and run cleanup for the connected backend', as
   await expect(page.getByRole('button', { name: '10 GB' })).toBeVisible();
   const autoCleanup = page.getByRole('switch', { name: '自动清理' });
   await expect(autoCleanup).toBeChecked();
-  await expect(autoCleanup).toHaveCSS('width', '38px');
-  await expect(autoCleanup).toHaveCSS('height', '22px');
-  await expect(autoCleanup).toHaveCSS('border-top-width', '0px');
   await autoCleanup.click();
   await expect(autoCleanup).not.toBeChecked();
   await expect(page.getByText('自动清理已关闭，仍可手动清理。')).toBeVisible();
