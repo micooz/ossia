@@ -21,7 +21,7 @@ each linked path and resolving links relative to the containing document.
 - [Rendering and output](guide/output.md): rendered structure, source locations,
   exports and output options.
 - [Operations](guide/operations.md): background jobs, paged responses and
-  application update status.
+  application and dependency update status.
 
 ## Task fit
 
@@ -31,11 +31,14 @@ counts, measures, tracks, paper sizes and note arrays in examples as examples,
 not defaults. Use optional expectations or reference comparisons only when the
 request, supplied artifact or target version establishes the expected result.
 
-## Application update notices
+## Update notices
 
 When `ossia_status.update.state` is `found` or `ready` and `stale` is false,
-briefly mention the new version after the task and suggest the About page. Do
-not proactively mention other states.
+briefly mention the new version after the task and suggest the About page. If
+`ossia_status.dependencyUpdates` is nonempty, briefly mention the dependencies,
+their described uses and indicated settings pages. Combine both notices when applicable.
+Do not proactively mention other application update states or update
+dependencies without a user request.
 For details and other states, see [Operations](guide/operations.md).
 
 ## Score links

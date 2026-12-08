@@ -1,0 +1,34 @@
+{
+  "beatThisDescription": {
+    "zh-CN": "拍点检测模型，用于提升 MIDI 转可读乐谱的质量。",
+    "en-US": "A beat detection model that improves the quality of readable scores converted from MIDI."
+  },
+  "audioModelDescription": {
+    "zh-CN": "多乐器音频转写模型，采用 CC BY-NC 4.0 非商用许可。",
+    "en-US": "A multi-instrument audio transcription model licensed under CC BY-NC 4.0 for non-commercial use."
+  },
+  "mobimmlPianoDescription": {
+    "zh-CN": "钢琴独奏音频转写模型。",
+    "en-US": "A solo piano audio transcription model."
+  },
+  "realesrganDescription": {
+    "zh-CN": "用于提升低分辨率图片转谱成功率和质量。",
+    "en-US": "Improve transcription success and quality for low-resolution images."
+  },
+  "copisteriaDescription": {
+    "zh-CN": "用于五线谱识别，支持 PDF、PNG 和 JPEG。",
+    "en-US": "Recognizes staff notation in PDF, PNG, and JPEG files."
+  },
+  "omrLocalLicense": {
+    "zh-CN": "Audiveris 是开源光学乐谱识别（OMR）软件，使用 AGPL-3.0-or-later 许可证。",
+    "en-US": "Audiveris is open-source optical music recognition (OMR) software licensed under AGPL-3.0-or-later."
+  },
+  "omrLanguageEnglishInstalledDescription": {
+    "zh-CN": "用于识别英文歌词和谱面文字",
+    "en-US": "Recognize English lyrics and score text"
+  },
+  "omrLanguageChineseInstalledDescription": {
+    "zh-CN": "用于识别简体中文歌词和谱面文字",
+    "en-US": "Recognize Simplified Chinese lyrics and score text"
+  }
+}

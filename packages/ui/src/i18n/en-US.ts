@@ -1,3 +1,4 @@
+import { sharedMessages } from '../generated/protocol.ts';
 export const enUS = {
   appName: 'Ossia',
   skills: 'Skills',
@@ -144,10 +145,9 @@ export const enUS = {
   omrLocalUpdate: 'Update',
   omrLocalInstall: 'Enable Audiveris model',
   copisteriaEnabled: 'Enable Copisteria model',
-  copisteriaDescription: 'Recognizes staff notation in PDF, PNG, and JPEG files.',
+  copisteriaDescription: sharedMessages.copisteriaDescription['en-US'],
   copisteriaProjectWebsite: 'Copisteria project website',
-  omrLocalLicense:
-    'Audiveris is open-source optical music recognition (OMR) software licensed under AGPL-3.0-or-later.',
+  omrLocalLicense: sharedMessages.omrLocalLicense['en-US'],
   omrLocalDownloadDescription:
     'Enabling downloads and installs Audiveris{version} (approximately 85 MB).',
   omrLocalInstalledDescription: 'Audiveris{version} is downloaded locally.',
@@ -159,11 +159,13 @@ export const enUS = {
   omrLanguageEnglish: 'English recognition',
   omrLanguageEnglishDescription:
     'Recognize English lyrics and score text; download approximately 23.5 MB.',
-  omrLanguageEnglishInstalledDescription: 'Recognize English lyrics and score text',
+  omrLanguageEnglishInstalledDescription:
+    sharedMessages.omrLanguageEnglishInstalledDescription['en-US'],
   omrLanguageChinese: 'Simplified Chinese recognition',
   omrLanguageChineseDescription:
     'Recognize Simplified Chinese lyrics and score text; download approximately 44.4 MB.',
-  omrLanguageChineseInstalledDescription: 'Recognize Simplified Chinese lyrics and score text',
+  omrLanguageChineseInstalledDescription:
+    sharedMessages.omrLanguageChineseInstalledDescription['en-US'],
   omrLocalUnsupported: 'This platform is not supported.',
   omrSelfHostedDocs: 'View the self-hosting guide on GitHub',
   omrAudiverisWebsite: 'View Audiveris on GitHub',
@@ -410,17 +412,15 @@ export const enUS = {
   audioReportIssue: 'Report an issue on GitHub',
   beatThisEnabled: 'Enable Beat This! beat detection model',
   realesrganEnabled: 'Enable Real-ESRGAN image enhancement',
-  realesrganDescription: 'Improve transcription success and quality for low-resolution images.',
+  realesrganDescription: sharedMessages.realesrganDescription['en-US'],
   realesrganProjectWebsite: 'View Real-ESRGAN on GitHub',
   modelRecommended: 'Recommended',
-  beatThisDescription:
-    'A beat detection model that improves the quality of readable scores converted from MIDI.',
+  beatThisDescription: sharedMessages.beatThisDescription['en-US'],
   beatThisProjectWebsite: 'View Beat This! on GitHub',
   mobimmlPianoEnabled: 'Enable Piano Transcription (ByteDance) model',
-  mobimmlPianoDescription: 'A solo piano audio transcription model.',
+  mobimmlPianoDescription: sharedMessages.mobimmlPianoDescription['en-US'],
   mobimmlPianoProjectWebsite: 'View the piano transcription project on GitHub',
-  audioModelDescription:
-    'A multi-instrument audio transcription model licensed under CC BY-NC 4.0 for non-commercial use.',
+  audioModelDescription: sharedMessages.audioModelDescription['en-US'],
   audioCommunityDescription:
     'The models below are provided by the community. Review the selected model’s license and conditions before downloading and use.',
   deleteDownload: 'Delete',

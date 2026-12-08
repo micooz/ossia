@@ -26,7 +26,7 @@
   },
   {
     "name": "ossia_status",
-    "description": "Inspect backend, engine, library, documentation, active jobs and the desktop updater's last check. update is null when unknown; checkedAt is Unix seconds and stale marks an outdated result. Returns AgentStatus.",
+    "description": "Inspect backend, library, active jobs, application update status and installed dependency updates. update is null when unknown; checkedAt is Unix seconds and stale marks an outdated result. Returns AgentStatus.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "additionalProperties": false,

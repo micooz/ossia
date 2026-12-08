@@ -34,6 +34,7 @@ impl Manager {
         let installed = ossia_backend::beat_this::installed_release(home);
         let target = ossia_backend::beat_this::target();
         Ok(ossia_types::BeatThisStatus {
+            description_key: ossia_types::DependencyDescriptionKey::BeatThisDescription,
             recommended: true,
             supported: ossia_backend::audio_models::supported(),
             enabled: preferences.beat_this_enabled,
@@ -42,7 +43,10 @@ impl Manager {
             installed_source: installed.map(|release| release.repository.to_owned()),
             target_version: target.revision.to_owned(),
             target_source: target.repository.to_owned(),
-            update_available: installed.is_some_and(|release| release.revision != target.revision),
+            update_available: ossia_backend::dependency_updates::is_update(
+                installed.map(|release| release.revision),
+                target.revision,
+            ),
             downloading: state.downloading,
             progress: state.progress,
             error: state.error.clone(),

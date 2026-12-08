@@ -128,7 +128,7 @@ export function CopisteriaSettings({
               {t('copisteriaEnabled')}
             </span>
             <span className="setting-note" id="copisteria-description">
-              {t('copisteriaDescription')}
+              {t(status?.descriptionKey ?? 'copisteriaDescription')}
               <br />
               {t('audioSource', { source: modelSource })} {link(modelUrl, t('audioSourceWebsite'))}
               {status && ' · '}

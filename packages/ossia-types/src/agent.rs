@@ -239,6 +239,60 @@ pub struct AgentStatus {
     pub documentation: DocumentationStatus,
     pub language: Option<UiLanguage>,
     pub update: Option<AgentUpdate>,
+    #[serde(default)]
+    pub dependency_updates: Vec<AgentDependencyUpdate>,
+}
+
+/// An installed dependency with an update available in this Ossia release.
+#[derive(Debug, Clone, Serialize, Deserialize, schemars::JsonSchema, ts_rs::TS)]
+#[serde(rename_all = "camelCase")]
+pub struct AgentDependencyUpdate {
+    pub name: String,
+    pub variant: Option<String>,
+    pub description: String,
+    pub settings: DependencySettings,
+}
+
+/// Translation key for a managed dependency's purpose.
+#[derive(Debug, Clone, Copy, Default, Serialize, Deserialize, schemars::JsonSchema, ts_rs::TS)]
+#[serde(rename_all = "camelCase")]
+pub enum DependencyDescriptionKey {
+    AudioModelDescription,
+    BeatThisDescription,
+    MobimmlPianoDescription,
+    RealesrganDescription,
+    CopisteriaDescription,
+    #[default]
+    OmrLocalLicense,
+    OmrLanguageEnglishInstalledDescription,
+    OmrLanguageChineseInstalledDescription,
+}
+
+impl DependencyDescriptionKey {
+    pub fn key(self) -> &'static str {
+        match self {
+            Self::AudioModelDescription => "audioModelDescription",
+            Self::BeatThisDescription => "beatThisDescription",
+            Self::MobimmlPianoDescription => "mobimmlPianoDescription",
+            Self::RealesrganDescription => "realesrganDescription",
+            Self::CopisteriaDescription => "copisteriaDescription",
+            Self::OmrLocalLicense => "omrLocalLicense",
+            Self::OmrLanguageEnglishInstalledDescription => {
+                "omrLanguageEnglishInstalledDescription"
+            }
+            Self::OmrLanguageChineseInstalledDescription => {
+                "omrLanguageChineseInstalledDescription"
+            }
+        }
+    }
+}
+
+/// Management settings page containing a dependency update.
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, schemars::JsonSchema, ts_rs::TS)]
+#[serde(rename_all = "kebab-case")]
+pub enum DependencySettings {
+    Audio,
+    ScoreRecognition,
 }
 
 /// The desktop updater's most recent check, with age evaluated at read time.

@@ -132,7 +132,7 @@ export function MobimmlPianoSettings({
               {t('mobimmlPianoEnabled')}
             </span>
             <span className="setting-note" id="mobimml-piano-description">
-              {t('mobimmlPianoDescription')}
+              {t(status?.descriptionKey ?? 'mobimmlPianoDescription')}
               <br />
               {t('audioSource', { source: modelSource })}{' '}
               <a

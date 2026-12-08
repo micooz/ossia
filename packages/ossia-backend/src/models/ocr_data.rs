@@ -57,3 +57,40 @@ pub fn installed(home: &Path, language: AudiverisLanguage) -> bool {
                 .any(|release| metadata(release, language).0 == file.len())
     })
 }
+
+/// Identify a language data release by its size and checksum.
+pub fn version_from(
+    home: &Path,
+    language: AudiverisLanguage,
+    releases: &'static [Release],
+) -> Option<&'static str> {
+    use sha2::{Digest, Sha256};
+    use std::{fs, io::Read};
+    let mut file = fs::File::open(path(home, language)).ok()?;
+    let size = file.metadata().ok()?.len();
+    if !releases
+        .iter()
+        .any(|release| metadata(release, language).0 == size)
+    {
+        return None;
+    }
+    let mut hash = Sha256::new();
+    let mut buffer = [0; 65536];
+    loop {
+        let count = file.read(&mut buffer).ok()?;
+        if count == 0 {
+            break;
+        }
+        hash.update(&buffer[..count]);
+    }
+    let digest: String = hash
+        .finalize()
+        .iter()
+        .map(|byte| format!("{byte:02x}"))
+        .collect();
+    releases
+        .iter()
+        .rev()
+        .find(|release| metadata(release, language) == (size, digest.as_str()))
+        .map(|release| release.version)
+}

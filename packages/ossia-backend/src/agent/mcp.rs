@@ -87,7 +87,7 @@ pub fn tools() -> Vec<Tool> {
         ),
         read_tool::<EmptyArgs>(
             "ossia_status",
-            "Inspect backend, engine, library, documentation, active jobs and the desktop updater's last check. update is null when unknown; checkedAt is Unix seconds and stale marks an outdated result. Returns AgentStatus.",
+            "Inspect backend, library, active jobs, application update status and installed dependency updates. update is null when unknown; checkedAt is Unix seconds and stale marks an outdated result. Returns AgentStatus.",
         ),
         read_tool::<EmptyArgs>("ossia_model_services", "List enabled model services, their capabilities, location and configuration status. See the import guide for choosing a transcription service."),
         read_tool::<crate::midi_notes::MidiNotesArgs>("ossia_midi_notes", "Read a bounded page of MIDI notes with pitches, instruments and timing in seconds. See the import guide."),

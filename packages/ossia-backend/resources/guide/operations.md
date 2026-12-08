@@ -22,7 +22,7 @@ and `progress` is null when unavailable, queued, cancelling or finished. Counts
 apply only to the current phase; use `job.state` to determine whether the whole
 job has finished. Progress updates do not end the wait.
 
-## Application update notices
+## Update notices
 
 `ossia_status` and CLI `status` include `update`, the desktop updater's last
 check, or null when no applicable check is known. The desktop performs checks
@@ -30,3 +30,9 @@ using its configured source and channel; the backend does not check for updates.
 
 If asked about updates, report the actual state and check time, including when
 it is stale or unknown.
+
+`dependencyUpdates` lists installed dependencies with updates offered by this
+Ossia release, including model variants, OCR languages and their uses. Descriptions
+follow the configured interface language, defaulting to English. `settings`
+identifies the Audio or Score Recognition settings page. This uses local
+installation state, not an upstream network check.

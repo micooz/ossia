@@ -210,6 +210,10 @@ impl Runtime {
             documentation: self.documentation_status(),
             language: self.ui_language(),
             update: crate::update_status::read(self.library.home())?,
+            dependency_updates: crate::dependency_updates::available(
+                self.library.home(),
+                self.ui_language(),
+            ),
         })
     }
 

@@ -56,6 +56,7 @@ impl AudiverisInstallManager {
         let supported = installed(home).is_some();
         let version = ossia_backend::audiveris::installed(home).map(|(version, _)| version);
         AudiverisInstallStatus {
+            description_key: ossia_types::DependencyDescriptionKey::OmrLocalLicense,
             supported,
             installed: version.is_some(),
             installed_version: version.map(str::to_owned),
@@ -228,8 +229,10 @@ fn cleanup_versions(home: &Path, target: &str, versions: &[&str]) -> Result<bool
 }
 
 fn self_update_available(home: &Path) -> bool {
-    ossia_backend::audiveris::installed(home)
-        .is_some_and(|(version, _)| version != ossia_backend::audiveris::TARGET_VERSION)
+    ossia_backend::dependency_updates::is_update(
+        ossia_backend::audiveris::installed(home).map(|(version, _)| version),
+        ossia_backend::audiveris::TARGET_VERSION,
+    )
 }
 
 fn finish_install(

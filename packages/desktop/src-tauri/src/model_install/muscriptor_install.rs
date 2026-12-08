@@ -68,8 +68,10 @@ impl Manager {
                     installed_source: installed.map(|release| release.repository.to_owned()),
                     target_version: target.revision.to_owned(),
                     target_source: target.repository.to_owned(),
-                    update_available: installed
-                        .is_some_and(|release| release.revision != target.revision),
+                    update_available: ossia_backend::dependency_updates::is_update(
+                        installed.map(|release| release.revision),
+                        target.revision,
+                    ),
                     downloading: state.downloading,
                     waiting: state.waiting,
                     progress: state.progress,
@@ -84,6 +86,7 @@ impl Manager {
             .unwrap_or(MuscriptorVariant::MediumFp16);
         let current = models.iter().find(|entry| entry.model == model).unwrap();
         Ok(MuscriptorInstallStatus {
+            description_key: ossia_types::DependencyDescriptionKey::AudioModelDescription,
             model,
             installed_models: models
                 .iter()

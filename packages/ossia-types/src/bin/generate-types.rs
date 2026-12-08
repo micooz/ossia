@@ -27,6 +27,9 @@ fn main() {
         DocumentPage,
         VersionPage,
         AgentStatus,
+        AgentDependencyUpdate,
+        DependencyDescriptionKey,
+        DependencySettings,
         AgentDocument,
         AgentMusicSummary,
         AgentCheckSummary,
@@ -254,6 +257,11 @@ fn main() {
         text.push_str(declaration);
         text.push_str("\n\n");
     }
+    let shared_messages: serde_json::Value =
+        serde_json::from_str(include_str!("../../resources/i18n.json")).unwrap();
+    text.push_str("export const sharedMessages = ");
+    text.push_str(&shared_messages.to_string());
+    text.push_str(" as const;\n\n");
     let text = format!(
         "{}\n",
         text.lines()

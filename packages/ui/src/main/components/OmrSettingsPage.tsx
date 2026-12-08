@@ -294,7 +294,7 @@ export function OmrSettingsPage({
                   {t('omrLocalInstall')}
                 </span>
                 <span className="setting-note" id="audiveris-enabled-description">
-                  {t('omrLocalLicense')}
+                  {t(installStatus?.descriptionKey ?? 'omrLocalLicense')}
                   <br />
                   {t(
                     installStatus?.installed

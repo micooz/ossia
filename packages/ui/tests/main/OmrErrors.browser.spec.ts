@@ -243,6 +243,7 @@ test('installed files have installed descriptions even when a language is disabl
         return [
           {
             language: 'eng',
+            descriptionKey: 'omrLanguageEnglishInstalledDescription',
             enabled: false,
             installed: true,
             downloading: false,
@@ -251,6 +252,7 @@ test('installed files have installed descriptions even when a language is disabl
           },
           {
             language: 'chi_sim',
+            descriptionKey: 'omrLanguageChineseInstalledDescription',
             enabled: false,
             installed: true,
             downloading: false,

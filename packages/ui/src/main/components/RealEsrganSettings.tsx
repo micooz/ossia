@@ -133,7 +133,7 @@ export function RealEsrganSettings({
               {t('realesrganEnabled')}
             </span>
             <span className="setting-note" id="realesrgan-description">
-              {t('realesrganDescription')}
+              {t(status?.descriptionKey ?? 'realesrganDescription')}
             </span>
             {status && !status.supported && (
               <span className="setting-note">{t('audioUnsupported')}</span>

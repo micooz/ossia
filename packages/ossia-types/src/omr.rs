@@ -112,6 +112,7 @@ pub struct OssiaOmrSettingsChange {
 #[derive(Debug, Clone, Default, Serialize, Deserialize, schemars::JsonSchema, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
 pub struct AudiverisInstallStatus {
+    pub description_key: crate::DependencyDescriptionKey,
     /// Whether installation is supported on this platform.
     pub supported: bool,
     /// A managed executable exists; this does not indicate service availability.
@@ -145,6 +146,7 @@ pub enum AudiverisLanguage {
 #[derive(Debug, Clone, Serialize, Deserialize, schemars::JsonSchema, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
 pub struct AudiverisLanguageStatus {
+    pub description_key: crate::DependencyDescriptionKey,
     pub language: AudiverisLanguage,
     /// User-selected language, independently of download or OCR availability.
     pub enabled: bool,

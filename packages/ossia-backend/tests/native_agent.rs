@@ -822,3 +822,41 @@ async fn mcp_agent_finds_added_skill_and_creates_score() {
     assert!(outcome.document.is_some());
     assert_eq!(outcome.music.unwrap().performance.notes.len(), 4);
 }
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+#[ignore = "requires OSSIA_TEST_EXECUTABLE and OSSIA_TEST_LILYPOND_ROOT"]
+async fn dependency_updates_match_in_cli_and_mcp() {
+    if !audio_models::supported() {
+        return;
+    }
+    let bin = PathBuf::from(std::env::var_os("OSSIA_TEST_EXECUTABLE").unwrap());
+    let engine = PathBuf::from(std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").unwrap());
+    let work = tempfile::tempdir().unwrap();
+    let home = work.path().join("library");
+    let release = &beat_this::RELEASES[0];
+    let dir = beat_this::release_dir(&home, release);
+    std::fs::create_dir_all(&dir).unwrap();
+    for (name, size, _) in release.files {
+        std::fs::File::create(dir.join(name))
+            .unwrap()
+            .set_len(*size)
+            .unwrap();
+    }
+    let docs = work.path().join("docs");
+    let status = cli(&bin, &home, &engine, &docs, "status", Value::Null).await;
+    assert_eq!(
+        status["dependencyUpdates"],
+        json!([{"name":"Beat This!","variant":null,"description":"A beat detection model that improves the quality of readable scores converted from MIDI.","settings":"audio"}])
+    );
+    let discovery = ipc::connect(&home.canonicalize().unwrap()).await.unwrap();
+    let _stop = Stop(discovery.endpoint.clone());
+    let mut c = command(&bin, &home, &engine, &docs);
+    c.arg("mcp");
+    let client = ClientConfig::default()
+        .serve(TokioChildProcess::new(c).unwrap())
+        .await
+        .unwrap();
+    let mcp_status = call(&client, "ossia_status", json!({})).await;
+    assert_eq!(mcp_status["dependencyUpdates"], status["dependencyUpdates"]);
+    client.cancel().await.unwrap();
+}

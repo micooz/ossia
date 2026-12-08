@@ -34,6 +34,7 @@ pub struct RealEsrganModelStatus {
 #[derive(Debug, Clone, Serialize, Deserialize, schemars::JsonSchema, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
 pub struct RealEsrganInstallStatus {
+    pub description_key: crate::DependencyDescriptionKey,
     pub supported: bool,
     pub enabled: bool,
     pub models: Vec<RealEsrganModelStatus>,

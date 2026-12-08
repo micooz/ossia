@@ -22,13 +22,6 @@ struct State {
     progress: u8,
     error: Option<String>,
     cleanup_error: Option<String>,
-    verification: Option<Verification>,
-}
-struct Verification {
-    home: PathBuf,
-    revision: &'static str,
-    files: Vec<(u64, Option<std::time::SystemTime>)>,
-    error: Option<String>,
 }
 fn failure(error: impl std::fmt::Display) -> AppError {
     AppError::new(ErrorCode::StorageError, error.to_string())
@@ -37,41 +30,13 @@ fn failure(error: impl std::fmt::Display) -> AppError {
 impl Manager {
     pub fn status(&self, home: &Path) -> Result<ossia_types::CopisteriaStatus> {
         let preferences = ossia_backend::preferences::load(home)?;
-        let mut state = self.state.lock().unwrap_or_else(|e| e.into_inner());
+        let state = self.state.lock().unwrap_or_else(|e| e.into_inner());
         let installed = ossia_backend::copisteria::installed_release(home);
         let present = installed.is_some();
-        let verification_error = if present {
-            let release = installed.unwrap();
-            let directory = ossia_backend::copisteria::release_dir(home, release);
-            let files: Vec<_> = release
-                .files
-                .iter()
-                .filter_map(|(name, _, _)| {
-                    fs::metadata(directory.join(name))
-                        .ok()
-                        .map(|m| (m.len(), m.modified().ok()))
-                })
-                .collect();
-            if state.verification.as_ref().is_none_or(|v| {
-                v.home != home || v.revision != release.revision || v.files != files
-            }) {
-                let error =
-                    ossia_backend::copisteria::verify_release_with(home, release, &|| Ok(()))
-                        .err()
-                        .map(|e| e.to_string());
-                state.verification = Some(Verification {
-                    home: home.to_owned(),
-                    revision: release.revision,
-                    files,
-                    error,
-                });
-            }
-            state.verification.as_ref().and_then(|v| v.error.clone())
-        } else {
-            state.verification = None;
-            None
-        };
+        let verification_error = installed
+            .and_then(|release| ossia_backend::dependency_updates::copisteria_error(home, release));
         Ok(ossia_types::CopisteriaStatus {
+            description_key: ossia_types::DependencyDescriptionKey::CopisteriaDescription,
             supported: ossia_backend::copisteria::supported(),
             enabled: preferences.copisteria_enabled,
             installed: present && verification_error.is_none(),
@@ -80,9 +45,10 @@ impl Manager {
             target_version: ossia_backend::copisteria::target().revision.to_owned(),
             target_source: ossia_backend::copisteria::target().repository.to_owned(),
             update_available: verification_error.is_none()
-                && installed.is_some_and(|release| {
-                    release.revision != ossia_backend::copisteria::target().revision
-                }),
+                && ossia_backend::dependency_updates::is_update(
+                    installed.map(|release| release.revision),
+                    ossia_backend::copisteria::target().revision,
+                ),
             downloading: state.downloading,
             progress: state.progress,
             error: state.error.clone().or(verification_error),

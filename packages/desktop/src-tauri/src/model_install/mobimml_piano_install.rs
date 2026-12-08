@@ -34,6 +34,7 @@ impl Manager {
         let installed = ossia_backend::mobimml_piano::installed_release(home);
         let target = ossia_backend::mobimml_piano::target();
         Ok(ossia_types::MobimmlPianoStatus {
+            description_key: ossia_types::DependencyDescriptionKey::MobimmlPianoDescription,
             supported: ossia_backend::audio_models::supported(),
             enabled: preferences.mobimml_piano_enabled,
             installed: installed.is_some(),
@@ -41,7 +42,10 @@ impl Manager {
             installed_source: installed.map(|release| release.repository.to_owned()),
             target_version: target.revision.to_owned(),
             target_source: target.repository.to_owned(),
-            update_available: installed.is_some_and(|release| release.revision != target.revision),
+            update_available: ossia_backend::dependency_updates::is_update(
+                installed.map(|release| release.revision),
+                target.revision,
+            ),
             downloading: state.downloading,
             progress: state.progress,
             error: state.error.clone(),

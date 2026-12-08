@@ -128,7 +128,7 @@ export function BeatThisSettings({
               )}
             </span>
             <span className="setting-note" id="beat-this-description">
-              {t('beatThisDescription')}
+              {t(status?.descriptionKey ?? 'beatThisDescription')}
               <br />
               {t('audioSource', { source: modelSource })}{' '}
               <a

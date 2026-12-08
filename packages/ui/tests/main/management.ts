@@ -388,6 +388,7 @@ export async function mockManagement(
       releaseNotesState?: UpdateSnapshot;
     };
     const audiveris = {
+      descriptionKey: 'omrLocalLicense',
       supported: true,
       installed: false,
       installedVersion: null,
@@ -400,6 +401,10 @@ export async function mockManagement(
     };
     const audiverisLanguages = ['eng', 'chi_sim'].map((language) => ({
       language,
+      descriptionKey:
+        language === 'eng'
+          ? 'omrLanguageEnglishInstalledDescription'
+          : 'omrLanguageChineseInstalledDescription',
       enabled: false,
       installed: false,
       installedVersion: null,
@@ -410,6 +415,7 @@ export async function mockManagement(
       error: null,
     }));
     const mobimml = {
+      descriptionKey: 'mobimmlPianoDescription',
       supported: true,
       enabled: false,
       installed: false,
@@ -419,6 +425,7 @@ export async function mockManagement(
       cleanupError: null,
     };
     const beatThis = {
+      descriptionKey: 'beatThisDescription',
       recommended: true,
       supported: true,
       enabled: false,
@@ -429,6 +436,7 @@ export async function mockManagement(
       cleanupError: null,
     };
     const copisteria = {
+      descriptionKey: 'copisteriaDescription',
       supported: true,
       enabled: false,
       installed: false,
@@ -438,6 +446,7 @@ export async function mockManagement(
       cleanupError: null,
     };
     const muscriptor = {
+      descriptionKey: 'audioModelDescription',
       model: 'medium-fp8',
       installedModels: [] as string[],
       supported: true,
@@ -459,6 +468,7 @@ export async function mockManagement(
       })),
     };
     const realesrgan = {
+      descriptionKey: 'realesrganDescription',
       supported: true,
       enabled: false,
       models: ['fp32', 'x4-fp32'].map((model) => ({

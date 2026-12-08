@@ -245,7 +245,7 @@ export function AudioSettingsPage({
                   {t('audioEnabled')}
                 </span>
                 <span className="setting-note" id="muscriptor-description">
-                  {t('audioModelDescription')}
+                  {t(status?.descriptionKey ?? 'audioModelDescription')}
                   {status?.supported && status.enabled && (
                     <>
                       <br />

@@ -65,8 +65,10 @@ impl Manager {
                     installed_source: installed.map(|release| release.repository.to_owned()),
                     target_version: target.revision.to_owned(),
                     target_source: target.repository.to_owned(),
-                    update_available: installed
-                        .is_some_and(|release| release.revision != target.revision),
+                    update_available: ossia_backend::dependency_updates::is_update(
+                        installed.map(|release| release.revision),
+                        target.revision,
+                    ),
                     downloading: state.downloading,
                     waiting: state.waiting,
                     progress: state.progress,
@@ -76,6 +78,7 @@ impl Manager {
             })
             .collect();
         Ok(RealEsrganInstallStatus {
+            description_key: ossia_types::DependencyDescriptionKey::RealesrganDescription,
             supported: ossia_backend::audio_models::supported(),
             enabled: preferences.realesrgan_enabled,
             models,

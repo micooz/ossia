@@ -1,3 +1,4 @@
+import { sharedMessages } from '../generated/protocol.ts';
 import type { MessageKey } from './en-US.ts';
 
 export const zhCN: Record<MessageKey, string> = {
@@ -135,9 +136,9 @@ export const zhCN: Record<MessageKey, string> = {
   omrLocalUpdate: '更新',
   omrLocalInstall: '启用 Audiveris 模型',
   copisteriaEnabled: '启用 Copisteria 模型',
-  copisteriaDescription: '用于五线谱识别，支持 PDF、PNG 和 JPEG。',
+  copisteriaDescription: sharedMessages.copisteriaDescription['zh-CN'],
   copisteriaProjectWebsite: 'Copisteria 项目主页',
-  omrLocalLicense: 'Audiveris 是开源光学乐谱识别（OMR）软件，使用 AGPL-3.0-or-later 许可证。',
+  omrLocalLicense: sharedMessages.omrLocalLicense['zh-CN'],
   omrLocalDownloadDescription: '启用后将下载 Audiveris{version}，安装包约 85 MB。',
   omrLocalInstalledDescription: 'Audiveris{version} 已下载到本地。',
   omrDocsPunctuation: '。',
@@ -147,10 +148,12 @@ export const zhCN: Record<MessageKey, string> = {
   omrLanguageUpdate: '更新{language}数据',
   omrLanguageEnglish: '英文识别',
   omrLanguageEnglishDescription: '用于识别英文歌词和谱面文字，下载约 23.5 MB。',
-  omrLanguageEnglishInstalledDescription: '用于识别英文歌词和谱面文字',
+  omrLanguageEnglishInstalledDescription:
+    sharedMessages.omrLanguageEnglishInstalledDescription['zh-CN'],
   omrLanguageChinese: '简体中文识别',
   omrLanguageChineseDescription: '用于识别简体中文歌词和谱面文字，下载约 44.4 MB。',
-  omrLanguageChineseInstalledDescription: '用于识别简体中文歌词和谱面文字',
+  omrLanguageChineseInstalledDescription:
+    sharedMessages.omrLanguageChineseInstalledDescription['zh-CN'],
   omrLocalUnsupported: '当前平台暂不支持安装。',
   omrSelfHostedDocs: '在 GitHub 查看自部署文档',
   omrAudiverisWebsite: '在 GitHub 查看 Audiveris',
@@ -389,15 +392,15 @@ export const zhCN: Record<MessageKey, string> = {
   audioReportIssue: '在 GitHub 上反馈问题',
   beatThisEnabled: '启用 Beat This! 拍点检测模型',
   realesrganEnabled: '启用 Real-ESRGAN 图片高清化模型',
-  realesrganDescription: '用于提升低分辨率图片转谱成功率和质量。',
+  realesrganDescription: sharedMessages.realesrganDescription['zh-CN'],
   realesrganProjectWebsite: '在 GitHub 上查看 Real-ESRGAN',
   modelRecommended: '推荐',
-  beatThisDescription: '拍点检测模型，用于提升 MIDI 转可读乐谱的质量。',
+  beatThisDescription: sharedMessages.beatThisDescription['zh-CN'],
   beatThisProjectWebsite: '在 GitHub 上查看 Beat This! 项目',
   mobimmlPianoEnabled: '启用 Piano Transcription (ByteDance) 模型',
-  mobimmlPianoDescription: '钢琴独奏音频转写模型。',
+  mobimmlPianoDescription: sharedMessages.mobimmlPianoDescription['zh-CN'],
   mobimmlPianoProjectWebsite: '在 GitHub 上查看钢琴转写项目',
-  audioModelDescription: '多乐器音频转写模型，采用 CC BY-NC 4.0 非商用许可。',
+  audioModelDescription: sharedMessages.audioModelDescription['zh-CN'],
   audioCommunityDescription: '以下模型由社区提供，请在下载和使用前查看所选模型的许可及使用条件。',
   deleteDownload: '删除',
   confirmShort: '确认删除',
