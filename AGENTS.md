@@ -8,6 +8,8 @@ subcommand is given.
 
 - `packages/ossia-types`: shared DTOs, typed identifiers, error codes and
   protocol/schema versions.
+- `packages/ossia-process`: cross-platform subprocess tree supervision.
+- `packages/ossia-log`: local, bounded diagnostic event recording.
 - `packages/ossia-score`: pure in-memory analysis. It must not use files, a
   database, the network or LilyPond processes, and must not depend on Tauri.
 - `packages/ossia-midi-notation`: in-memory performance MIDI interpretation,
@@ -35,12 +37,13 @@ subcommand is given.
 
 Allowed dependency direction:
 `ossia-types` → `ossia-score` → `ossia-engine` → `ossia-library` →
-`ossia-backend`; each crate in that chain may depend only on crates before it.
+`ossia-backend`; dependencies within that chain point to earlier crates.
 `ossia-midi-notation` depends on `ossia-types` and is used by `ossia-engine`.
-`ossia-integrations` and `ossia-models` depend on `ossia-types` and are
-used by the backend and desktop. `ossia-api` depends on `ossia-types` and
-`ossia-models`, independently of the backend. One backend instance owns
-each data directory.
+`ossia-process` is shared by the engine, models and backend; `ossia-log` is
+used by the backend and API. `ossia-integrations` depends on `ossia-types`;
+`ossia-models` depends on `ossia-types` and `ossia-process`. Both are used by
+the backend and desktop. `ossia-api` uses types, models and logging independently
+of the backend. One backend instance owns each data directory.
 
 The browser pages talk to the backend over HTTP, which listens on loopback by
 default and can be configured for LAN access. CLI operations and MCP call the
@@ -66,9 +69,26 @@ service; the desktop updater also accesses the network.
   `packages/desktop/src-tauri/capabilities/default.json`. Keep it scoped to the
   `management` window.
 
+# Development and verification
+
+- `pnpm setup` installs dependencies and downloads the LilyPond engine and
+  documentation. `pnpm dev:desktop` starts the development app, which uses
+  the repository's `.ossia` directory, separate from the release app.
+- Select checks for the change: `pnpm check`, `cargo test -p <crate>`,
+  `pnpm test:ui` for browser tests, and `pnpm test:ui:native` for tests using
+  the real backend. `cargo test` alone uses the workspace default members, not
+  every crate; select other crates explicitly or use `--workspace`.
+- Use `pnpm check:types` and `pnpm check:mcp` to check generated contracts
+  without rewriting them. `pnpm build:ui` builds the browser entries.
+- For score rendering, playback, selection, Jianpu or MusicXML changes, see
+  [docs/verify.md](docs/verify.md) for the relevant fixture suites, engine
+  prerequisites and native integration tests. Rebuild and restart the backend
+  after Rust changes when testing through a running app or HTTP API.
+
 # Required reading
 
 - Before changing code, follow [docs/coding.md](docs/coding.md).
 - Before changing the updater, follow [docs/self-update.md](docs/self-update.md).
+- For release procedures, follow [docs/releasing.md](docs/releasing.md).
 - When writing a commit message, follow
   [.github/COMMIT_MESSAGE_INSTRUCTIONS.md](.github/COMMIT_MESSAGE_INSTRUCTIONS.md).
