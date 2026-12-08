@@ -4,6 +4,9 @@ Evaluate the product CLI's Ossia MIDI notation using different beat sources. The
 external MIDI and score references are supplied by the operator. The benchmark
 uses isolated temporary data directories and does not modify the user's library.
 
+For pinned score, performance, and transcription cases with visual references,
+see the [corpus evaluation](corpus-evaluation/README.md).
+
 ## Run
 
 Build the desktop CLI and prepare the bundled LilyPond engine for the host.

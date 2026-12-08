@@ -12,7 +12,7 @@ from pathlib import Path
 from metrics import evaluate, guitar_ledger_estimate, notation_complexity, pitch_retention, read_midi
 
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 
 
 def digest(path):

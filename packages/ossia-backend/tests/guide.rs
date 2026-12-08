@@ -119,18 +119,14 @@ fn guide_documents_opt_in_convert_source() {
 }
 
 #[test]
-fn guide_lists_import_inputs_and_limits() {
+fn guide_lists_import_inputs() {
     for required in [
         "one local file by absolute path",
-        "128 MiB",
         "`.musicxml`, `.xml`",
         "`.mxl`",
-        "one rootfile",
         "`.mid`, `.midi`",
         "`.jpg`, `.jpeg`",
         "`.tif`, `.tiff`",
-        "one MusicXML movement",
-        "30 minutes",
         "`waitMs` is limited to 30 seconds",
     ] {
         assert!(all_guide_text().contains(required), "{required}");
@@ -143,8 +139,7 @@ fn guide_documents_model_service_selection() {
         "ossia_model_services",
         "model-services",
         "modelService",
-        "enabled it is selected automatically",
-        "remote service uploads",
+        "before uploading the original to a remote service",
         "omr-not-configured",
         "Do not probe the endpoint with a guessed key",
     ] {

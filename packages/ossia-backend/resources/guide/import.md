@@ -22,40 +22,24 @@ For score creation and editing, see [Create and edit](editing.md). For verificat
 
 ## Import inputs
 
-`ossia_import` and `ossia_convert` accept one local file by absolute path. The
-file must be at most 128 MiB. `format` is optional and is otherwise inferred
-from the extension. `title` defaults from the filename and `author` defaults to
-`"Ossia"`.
+`ossia_import` and `ossia_convert` accept one local file by absolute path;
+the format is inferred from its extension unless specified.
 
 ### LilyPond (`.ly`)
 
-LilyPond source is imported directly and must be UTF-8. It requires one
-consistent top-level `\version` declaration between 2.24.0 and the bundled LilyPond version. Missing, malformed, conflicting,
-older or newer declarations are refused before a score is created. To migrate an
-older file, call `ossia_convert` with `migrateLilypond: true` and
-`includeSource: true`. Ossia runs its bundled `convert-ly` on a temporary copy;
-the original remains unchanged. Review the returned source, diagnostics, losses
-and playback result. If the user wants to proceed, save the candidate as a new
-UTF-8 `.ly` file without overwriting an existing file and import it through
-`ossia_import`. The conversion confirmation belongs to the original input;
-inspect the import report and use its own confirmation when required. Changing
-only the version declaration does not migrate its syntax.
-MIDI preparation is checked separately: a modern source can still have an
-unsupported structure such as `\book`. In that case `playbackError` explains the
-failure and confirmation imports a viewable score without playback.
+LilyPond source requires a supported, consistent top-level `\version`. To
+migrate an older file, call `ossia_convert` with `migrateLilypond: true` and
+`includeSource: true`; review the source, diagnostics, losses and playback.
+If the user wants to proceed, save the candidate as a new `.ly` file and import
+it. Do not overwrite the original or merely change its version declaration.
+The import has its own confirmation, separate from the conversion. A supported
+version does not guarantee playback; follow the report's `playbackError`.
 
 ### MusicXML (`.musicxml`, `.xml`, `.mxl`)
 
-MusicXML is converted locally. A compressed `.mxl` archive must contain exactly
-one rootfile in `META-INF/container.xml`.
-
-`musicxmlConverter` also applies to OMR and the MusicXML produced by the Ossia
-MIDI notation engine. The default is `"musicxml2ly"`; `"music21"` selects an
-experimental converter that accepts UTF-8 MusicXML and may omit notation or
-layout. It supports basic repeats, dynamics, sustain pedal, slurs and
-staccato; the report identifies these categories as potentially incomplete
-when present. This list is not exhaustive. Review the loss report and rendered
-score before confirming; retry with the same options.
+`musicxmlConverter` also applies to OMR and the MusicXML produced by MIDI
+notation. The experimental `music21` converter may omit notation or layout;
+review the loss report and rendered score, and reuse options when confirming.
 
 ### MIDI (`.mid`, `.midi`)
 
@@ -75,65 +59,37 @@ that label alone does not identify the source instrument.
 
 ### Audio (`.wav`)
 
-When transcription produces MIDI, the notation options above apply. Audio
-transcription caches its MIDI independently of those options.
+When transcription produces MIDI, the notation options above apply. Call
+`ossia_model_services` to select a ready `audio_transcription` service that
+supports the input and requested options; honor the user's choice. Wait for one
+model to finish before trying another, and tell the user before sending audio to
+a remote service. If none is ready, direct the user to **Model services → Audio
+transcription**; MCP and CLI cannot change settings.
 
-Call `ossia_model_services` and select a ready `audio_transcription` service that
-supports the input format. If several match, pass the chosen `id` as `modelService`;
-honor the user's choice. Wait for one model to finish before trying another. Tell
-the user before sending audio to a remote service.
-If no service is ready, tell the user where to configure one in **Model services →
-Audio transcription**; MCP and CLI cannot change settings.
-Piano Transcription (ByteDance) (`mobimml-piano`) is a local model for solo piano;
-it produces pedal events and does not accept an instrument constraint.
+`audioOptions.instruments` describes the complete set of instrument categories in
+the recording, not the desired output. Leave it unset when unknown or incomplete;
+do not guess. Reuse the options for confirmation. A retry reuses the original
+transcription and model; if an unconfirmed result has been cleaned up, transcribe
+again.
 
-Each audio capability lists its supported `audioOptions`. Pass only supported
-options to `ossia_convert` or `ossia_import`; unsupported options are errors.
-`instruments` is the complete set of instrument categories present in the
-recording, not the desired output instrument. Leave it unset when the set is
-unknown or incomplete. Choose options from information available from the user;
-do not guess to fill them. Reuse the same list for a confirmation retry.
-
-For local audio models, input must be PCM or 32-bit float WAV, 8–192 kHz, up to eight
-channels and 30 minutes. Its result is a MIDI draft; a confirmation retry reuses
-that result, including its original model, even if other models are enabled or disabled.
-The report provides the retained input as `audioOriginal` and transcription as
-`audioSource`, with model details in `audioModel`. Unconfirmed audio results may
-be removed by storage cleanup; transcribe again if the MIDI is unavailable.
-
-For MIDI output, use `ossia_midi_notes` on `audioSource` and follow `nextOffset`.
-The tool accepts MIDI format 0 or 1 with ticks-per-quarter timing. Use these events, the source
-audio and the LilyPond draft to decide meter, rhythm and voices; check the score
-and playback as needed. If you cannot analyze the audio, say so instead of claiming
-an audio comparison. Conversion and compilation do not prove transcription accuracy.
+Use `ossia_midi_notes` on the report's `audioSource`, following `nextOffset`, and
+compare the draft with the source audio when possible. Check meter, rhythm,
+voices and playback. If you cannot analyze the audio, say so; successful
+conversion does not prove transcription accuracy.
 
 ### Image and PDF (`.pdf`, `.png`, `.jpg`, `.jpeg`, `.tif`, `.tiff`)
 
-Transcription may take up to 30 minutes and must return exactly one MusicXML movement.
+Call `ossia_model_services` (CLI: `ossia model-services`) to find enabled
+`score_transcription` services and their capabilities. `ready` does not prove
+recognition will succeed. Honor the user's choice or restrictions, notify them
+before uploading the original to a remote service, and use the same service
+when confirming. Use `ossia_convert` to inspect candidates and `ossia_import`
+to create the score.
 
-Score transcription is optional. Call `ossia_model_services` (CLI: `ossia
-model-services`) to list enabled services, their capabilities, location, and
-configuration status. The `score_transcription` capability lists its supported formats; local
-transcription also lists its installed and enabled OCR languages. `ready` means the
-executable is installed or remote settings are complete; it does not establish
-that a service actually works.
-
-For PDF or image inputs, use `ossia_convert` to inspect a candidate and
-`ossia_import` to create a score. When exactly one score transcription service is
-enabled it is selected automatically; when multiple are enabled, pass the chosen
-service's `id` as `modelService`. Honor an explicit user choice or restriction.
-A remote service uploads the original input: clearly tell the user before using
-it. Use the same service when retrying a confirmation.
-
-If low image quality may be causing transcription failure or inaccuracies, use
-`ossia_utils` (CLI: `ossia utils`) with `action: "resize-image"` to enlarge a
-PNG or JPEG copy and retry; pass `path`, a new `outputPath` ending in `.png`,
-and `scale`. Compare the result with the original.
-When `ossia_model_services` lists a ready `image_enhancement` model, `ossia_utils` can also run
-`action: "enhance-image"` with `path`, a new PNG `outputPath`, and `model`
-(`"fp32"` for x2 or `"x4-fp32"` for x4); wait for the returned job before using its output.
-For a PDF, use `ossia_utils` with `action: "pdf-to-image"`, `path`, a new
-PNG `outputPath`, 1-based `page`, and `dpi` (such as 300), then retry the image.
+If image quality may be causing errors, use `ossia_utils` (CLI: `ossia utils`)
+to resize an image, enhance it with a ready `image_enhancement` model, or render
+a PDF page to an image. Retry using the copy and compare with the original;
+consult the tool schema for options and wait for enhancement jobs to finish.
 
 Compare the candidate with the original image or PDF, including notes, rhythm,
 voices and markings. If the result is unusable or materially inaccurate, try
@@ -144,10 +100,9 @@ transcription accuracy. Select the best candidate, import it, then compare the
 result with the original and correct remaining errors through the editing
 workflow. Report uncertain or unreadable passages and any uncorrected errors.
 
-If a service fails, report the failure and its remedy; do not silently switch.
-Other eligible services may still be tried, subject to the user’s choice and the
-remote upload notice. If a queued remote service's address or key changes, the
-operation fails and must be submitted again.
+If a service fails, report the failure and remedy; do not silently switch.
+Other eligible services may still be tried subject to the user's choice and
+remote upload notice.
 
 If the input returns `omr-not-configured`, inspect the image or render the PDF
 pages as images with available tools, transcribe the music into a self-contained
@@ -155,44 +110,27 @@ LilyPond file, and follow [Create and edit](editing.md). Compare the rendered
 result with the input and report uncertain details. If tools cannot inspect the
 input, explain the limitation and request a usable source.
 
-An enabled but uninstalled or misconfigured service, a missing language model,
-a connection failure, or a transcription error should be reported with its
-remedy. Local Audiveris can recognize notation without OCR language models,
-but lyrics and other text may be missing. Ask the user to configure services in
-**Model services → Score transcription**; MCP and CLI cannot change settings.
-Changes apply to subsequent operations without restarting the backend.
+For service configuration, direct the user to **Model services → Score
+transcription**; MCP and CLI cannot change settings. Local Audiveris can
+recognize notation without OCR language models, but may miss lyrics and text.
 
-Local Copisteria supports PDF, PNG and JPEG. It can omit
-beams and other notation, and conversion may report rhythmic conflicts. Inspect
-the original and the resulting score, including markings and playback; do not
-infer accuracy from a successful job or render. TIFF requires another service.
-Copisteria cannot yet reconstruct multi-measure rests. It refuses some, but
-others can be missed and silently shorten the score. Repeat endings across
-systems or pages are not reliably supported and may be refused or missed.
+Copisteria can omit beams and other notation and cannot reconstruct multi-measure
+rests. It refuses some, but others can be missed and silently shorten the score.
+Repeat endings across systems or pages may also be refused or missed.
 Check measure counts and playback against the original, and use another
 recognition service when these structures are present.
 
-For online transcription, the user can select **Ossia OMR** or **Custom** and
-enter its access key there. A custom service also needs an HTTPS base URL (HTTP
-is accepted for loopback). The services store keys separately. Do not ask for a
-key in chat or on a command line. Do not probe the endpoint with a guessed key
-or edit `preferences.json` directly.
+For online transcription, the user configures the service and access key in
+settings. Do not ask for a key in chat or on a command line.
+Do not probe the endpoint with a guessed key or edit `preferences.json` directly.
 
 ## Import reports and validation
 
-Clean import means conversion succeeded, not musical or engraving correctness.
-Use `includeSource: true` on `ossia_convert` to inspect or repair the candidate,
-including a refused candidate; import summaries omit source. Conversion checks
-the render by default; use `verifyRender: false` only for fast inspection. An
-SVG failure refuses the candidate, while Audiveris warnings are diagnostics.
-A failed import keeps the converted source and format errors under `error.detail`.
-OMR results are reported as `omrSource`. Audiveris page layout and breaks are not
-copied into the converted source.
-A null report `measures` count means unavailable; read `measureCountReason`.
-`noteEvents` counts written note tokens, not performed MIDI notes. MIDI/token
-differences are diagnostics, not proof of musical intent; an unavailable
-difference result is not proof of no change.
+Use `includeSource: true` on `ossia_convert` to inspect or repair a candidate,
+including a refused candidate; import summaries omit source. Use
+`verifyRender: false` only for fast inspection. `noteEvents` counts written note
+tokens, not performed MIDI notes; an unavailable comparison does not prove no change.
+Audiveris page layout and breaks are not copied into the converted source.
 
-Inspect the rendered score for beams, clefs, spacing, and collisions. Successful
-compilation and MIDI checks alone cannot establish readability or fidelity to a
-reference.
+Inspect the rendered score for beams, clefs, spacing and collisions. Successful
+compilation and MIDI checks alone cannot establish readability or fidelity.
