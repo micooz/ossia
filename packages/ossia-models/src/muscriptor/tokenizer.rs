@@ -13,6 +13,8 @@ pub const VOCAB_SIZE: usize = 1393;
 pub const EOS_ID: u32 = 1;
 pub const DRUM_PROGRAM: i32 = 128;
 pub const MINIMUM_NOTE_DURATION_SEC: f64 = 0.01;
+const UNKNOWN_PROGRAM: i32 = -1;
+const UNKNOWN_INSTRUMENT: &str = "__unknown_muscriptor_program";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Event {
@@ -176,7 +178,7 @@ pub enum NoteEvent {
 /// Each chunk begins with a *tie prologue* — `(program, pitch)` pairs for
 /// notes sustained from the previous chunk, terminated by a `tie` token —
 /// after which open notes not in the tie set are closed at the boundary.
-/// The first chunk's prologue notes begin at the start of the audio.
+/// A prologue note not already open begins at the chunk boundary.
 #[derive(Debug, Clone, Default)]
 pub struct TokenDecoder {
     open_notes: HashMap<(i32, u8), NoteStart>,
@@ -186,16 +188,49 @@ pub struct TokenDecoder {
     start_tick: i64,
     tick_state: i64,
     program_state: Option<i32>,
+    default_program: Option<i32>,
+    observed_programs: std::collections::HashSet<i32>,
+    has_unknown_notes: bool,
     velocity_state: Option<u8>,
     in_prologue: bool,
     skip_rest: bool,
     tie_set: std::collections::HashSet<(i32, u8)>,
     chunk_started: bool,
-    first_chunk: bool,
     frame_rate: f64,
 }
 
 impl TokenDecoder {
+    /// Resolve notes missing a program only when the decoded stream identifies one instrument.
+    pub fn resolve_instruments(&self, events: &mut [NoteEvent]) -> anyhow::Result<()> {
+        if !self.has_unknown_notes {
+            return Ok(());
+        }
+        if self.observed_programs.len() != 1
+            || !self
+                .observed_programs
+                .iter()
+                .all(|program| (0..128).contains(program))
+        {
+            anyhow::bail!("MuScriptor omitted the instrument for some notes; select a single instrument and transcribe again");
+        }
+        let program = *self.observed_programs.iter().next().unwrap();
+        let instrument = instrument_for_program(program);
+        for event in events {
+            if let NoteEvent::Start(note) = event {
+                if note.instrument == UNKNOWN_INSTRUMENT {
+                    note.instrument.clone_from(&instrument);
+                }
+            }
+        }
+        Ok(())
+    }
+
+    /// Use the selected instrument until the model emits a program token.
+    pub fn with_default_program(mut self, program: Option<i32>) -> Self {
+        self.default_program = program;
+        self
+    }
+
     pub fn new(frame_rate: usize) -> Self {
         Self {
             frame_rate: frame_rate as f64,
@@ -225,9 +260,13 @@ impl TokenDecoder {
         }
     }
 
-    /// Encode the previous chunk's unfinished notes as a forced tie prelude.
+    /// Encode unfinished notes when their programs are known; otherwise let
+    /// the model predict the tie prologue.
     pub fn tie_prelude(&self) -> Vec<i64> {
         let mut keys: Vec<_> = self.open_notes.keys().copied().collect();
+        if keys.is_empty() || keys.iter().any(|(program, _)| *program == UNKNOWN_PROGRAM) {
+            return Vec::new();
+        }
         keys.sort_unstable();
         let mut tokens = Vec::with_capacity(keys.len() * 2 + 1);
         let mut last_program = None;
@@ -253,12 +292,11 @@ impl TokenDecoder {
         if self.chunk_started && self.in_prologue {
             self.close_all_at_boundary(out);
         }
-        self.first_chunk = !self.chunk_started;
         self.seek_time = seek_time;
         self.next_seek_time = next_seek_time;
         self.start_tick = (seek_time * self.frame_rate).round_ties_even() as i64;
         self.tick_state = self.start_tick;
-        self.program_state = None;
+        self.program_state = self.default_program;
         self.velocity_state = None;
         self.in_prologue = true;
         self.skip_rest = false;
@@ -308,16 +346,28 @@ impl TokenDecoder {
                         });
                     }
                 }
-                Event::Program(p) => self.program_state = Some(p),
+                Event::Program(p) => {
+                    self.observed_programs.insert(p);
+                    self.program_state = Some(p);
+                }
                 Event::Pitch(pitch) => {
-                    if let Some(program) = self.program_state {
-                        let key = (program, pitch);
-                        if self.tie_set.insert(key) && self.first_chunk {
-                            let start =
-                                self.mint(pitch, self.seek_time, instrument_for_program(program));
-                            self.open_notes.insert(key, start.clone());
-                            out.push(NoteEvent::Start(start));
+                    let program = self.program_state.unwrap_or(UNKNOWN_PROGRAM);
+                    let key = (program, pitch);
+                    if program != UNKNOWN_PROGRAM && !self.open_notes.contains_key(&key) {
+                        if let Some(open) = self.open_notes.remove(&(UNKNOWN_PROGRAM, pitch)) {
+                            self.open_notes.insert(key, open);
                         }
+                    }
+                    if self.tie_set.insert(key) && !self.open_notes.contains_key(&key) {
+                        let instrument = if program == UNKNOWN_PROGRAM {
+                            self.has_unknown_notes = true;
+                            UNKNOWN_INSTRUMENT.to_owned()
+                        } else {
+                            instrument_for_program(program)
+                        };
+                        let start = self.mint(pitch, self.seek_time, instrument);
+                        self.open_notes.insert(key, start.clone());
+                        out.push(NoteEvent::Start(start));
                     }
                 }
                 _ => {}
@@ -335,7 +385,10 @@ impl TokenDecoder {
                     self.tick_state = self.start_tick + v as i64;
                 }
             }
-            Event::Program(p) => self.program_state = Some(p),
+            Event::Program(p) => {
+                self.observed_programs.insert(p);
+                self.program_state = Some(p);
+            }
             Event::Velocity(v) => self.velocity_state = Some(v),
             Event::Drum(pitch) => {
                 let time = self.tick_state as f64 / self.frame_rate;
@@ -350,23 +403,34 @@ impl TokenDecoder {
                 }
             }
             Event::Pitch(pitch) => {
-                let (Some(program), Some(velocity)) = (self.program_state, self.velocity_state)
-                else {
+                let Some(velocity) = self.velocity_state else {
                     return;
                 };
+                let program = self.program_state.unwrap_or(UNKNOWN_PROGRAM);
                 let time = self.tick_state as f64 / self.frame_rate;
                 if self.next_seek_time.is_some_and(|next| time >= next) {
                     return;
                 }
                 let key = (program, pitch);
-                if let Some(open) = self.open_notes.remove(&key) {
+                let open = self.open_notes.remove(&key).or_else(|| {
+                    (program != UNKNOWN_PROGRAM)
+                        .then(|| self.open_notes.remove(&(UNKNOWN_PROGRAM, pitch)))
+                        .flatten()
+                });
+                if let Some(open) = open {
                     out.push(NoteEvent::End {
                         end_time: time,
                         start_index: open.index,
                     });
                 }
                 if velocity > 0 {
-                    let start = self.mint(pitch, time, instrument_for_program(program));
+                    let instrument = if program == UNKNOWN_PROGRAM {
+                        self.has_unknown_notes = true;
+                        UNKNOWN_INSTRUMENT.to_owned()
+                    } else {
+                        instrument_for_program(program)
+                    };
+                    let start = self.mint(pitch, time, instrument);
                     self.open_notes.insert(key, start.clone());
                     out.push(NoteEvent::Start(start));
                 }

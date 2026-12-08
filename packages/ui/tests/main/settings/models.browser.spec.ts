@@ -16,7 +16,7 @@ test('Beat This! and Piano Transcription downloads can be enabled and cancelled 
   const groups = page.locator('.settings-groups > .settings-group');
   await expect(groups.nth(0)).toContainText('MuScriptor');
   await expect(groups.nth(1)).toContainText('DuET');
-  await expect(groups.nth(1).getByText('推荐', { exact: true })).toBeVisible();
+  await expect(groups.nth(1).getByText('推荐', { exact: true })).toHaveCount(0);
   await expect(groups.nth(1)).toContainText(
     '钢琴 MIDI 转写模型，用于提升钢琴 MIDI 到可读乐谱的转写效果。',
   );
@@ -107,7 +107,10 @@ test('audio models can be enabled independently and download automatically', asy
   await expect(page.getByText('许可：CC BY-NC 4.0', { exact: true })).toHaveCount(3);
   const recommendedModel = page.getByRole('switch', { name: 'Medium FP16', exact: true });
   await expect(recommendedModel).toHaveAccessibleDescription(/推荐/);
-  await expect(page.getByText('推荐', { exact: true })).toHaveCount(4);
+  await expect(page.getByText('推荐', { exact: true })).toHaveCount(3);
+  await expect(
+    page.getByRole('switch', { name: '启用 DuET 钢琴 MIDI 优化模型' }),
+  ).not.toHaveAccessibleDescription(/推荐/);
   for (const label of [page.locator('#muscriptor-medium-fp16'), page.locator('#beat-this-label')]) {
     const bounds = await label.evaluate((element) => {
       const text = element.getBoundingClientRect();
@@ -179,7 +182,7 @@ test('model recommendations follow backend status', async ({ page }) => {
   await expect(page.getByRole('switch', { name: 'Medium FP16' })).not.toHaveAccessibleDescription(
     /推荐/,
   );
-  await expect(page.getByText('推荐', { exact: true })).toHaveCount(3);
+  await expect(page.getByText('推荐', { exact: true })).toHaveCount(2);
 });
 
 test('audio model description follows platform support and service state', async ({ page }) => {

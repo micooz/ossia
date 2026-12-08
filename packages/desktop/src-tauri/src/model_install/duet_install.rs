@@ -35,7 +35,7 @@ impl Manager {
         let target = ossia_backend::duet::target();
         Ok(ossia_types::DuetStatus {
             description_key: ossia_types::DependencyDescriptionKey::DuetDescription,
-            recommended: true,
+            recommended: false,
             supported: ossia_backend::audio_models::supported(),
             enabled: preferences.duet_enabled,
             installed: installed.is_some(),

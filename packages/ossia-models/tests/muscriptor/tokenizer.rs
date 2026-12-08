@@ -79,6 +79,150 @@ fn decode_simple_note() {
 }
 
 #[test]
+fn conditioned_instrument_is_used_when_model_omits_program() {
+    let mut decoder = TokenDecoder::new(100).with_default_program(Some(0));
+    let mut events = Vec::new();
+    decoder.start_chunk(0.0, None, &mut events);
+    for event in [
+        Event::Tie,
+        Event::Shift(149),
+        Event::Velocity(1),
+        Event::Pitch(60),
+        Event::Shift(176),
+        Event::Velocity(0),
+        Event::Pitch(60),
+    ] {
+        decoder.push(token(event), &mut events);
+    }
+    let notes = events_to_notes(&events);
+    assert_eq!(notes.len(), 1);
+    assert_eq!(
+        (notes[0].pitch, notes[0].onset, notes[0].offset),
+        (60, 1.49, 1.76)
+    );
+}
+
+#[test]
+fn unlabelled_notes_use_a_unique_later_program() {
+    let mut decoder = TokenDecoder::new(100);
+    let mut events = Vec::new();
+    decoder.start_chunk(0.0, Some(5.0), &mut events);
+    for event in [
+        Event::Tie,
+        Event::Shift(100),
+        Event::Velocity(1),
+        Event::Pitch(60),
+        Event::Shift(150),
+        Event::Velocity(0),
+        Event::Pitch(60),
+    ] {
+        decoder.push(token(event), &mut events);
+    }
+    decoder.start_chunk(5.0, None, &mut events);
+    for event in [Event::Program(40), Event::Tie] {
+        decoder.push(token(event), &mut events);
+    }
+    decoder.finish(&mut events);
+    decoder.resolve_instruments(&mut events).unwrap();
+    let notes = events_to_notes(&events);
+    assert_eq!(notes.len(), 1);
+    assert_eq!(notes[0].program, 40);
+}
+
+#[test]
+fn unknown_instrument_with_no_unique_program_fails() {
+    let mut decoder = TokenDecoder::new(100);
+    let mut events = Vec::new();
+    decoder.start_chunk(0.0, None, &mut events);
+    for event in [
+        Event::Tie,
+        Event::Velocity(1),
+        Event::Pitch(60),
+        Event::Shift(20),
+        Event::Velocity(0),
+        Event::Pitch(60),
+        Event::Program(0),
+        Event::Program(40),
+    ] {
+        decoder.push(token(event), &mut events);
+    }
+    decoder.finish(&mut events);
+    assert!(decoder.resolve_instruments(&mut events).is_err());
+}
+
+#[test]
+fn recovers_new_tied_notes_after_empty_chunk() {
+    let mut decoder = TokenDecoder::new(100);
+    let mut events = Vec::new();
+    decoder.start_chunk(0.0, Some(5.0), &mut events);
+    decoder.push(token(Event::Tie), &mut events);
+    decoder.start_chunk(5.0, None, &mut events);
+    for event in [
+        Event::Program(0),
+        Event::Pitch(60),
+        Event::Tie,
+        Event::Shift(50),
+        Event::Velocity(0),
+        Event::Pitch(60),
+    ] {
+        decoder.push(token(event), &mut events);
+    }
+    let notes = events_to_notes(&events);
+    assert_eq!(notes.len(), 1);
+    assert_eq!(
+        (notes[0].pitch, notes[0].onset, notes[0].offset),
+        (60, 5.0, 5.5)
+    );
+}
+
+#[test]
+fn unlabelled_sustained_note_matches_program_at_next_boundary() {
+    let mut decoder = TokenDecoder::new(100);
+    let mut events = Vec::new();
+    decoder.start_chunk(0.0, Some(5.0), &mut events);
+    for event in [
+        Event::Tie,
+        Event::Shift(450),
+        Event::Velocity(1),
+        Event::Pitch(60),
+    ] {
+        decoder.push(token(event), &mut events);
+    }
+    decoder.start_chunk(5.0, None, &mut events);
+    assert!(decoder.tie_prelude().is_empty());
+    for event in [
+        Event::Program(0),
+        Event::Pitch(60),
+        Event::Tie,
+        Event::Shift(50),
+        Event::Velocity(0),
+        Event::Pitch(60),
+    ] {
+        decoder.push(token(event), &mut events);
+    }
+    decoder.finish(&mut events);
+    decoder.resolve_instruments(&mut events).unwrap();
+    let notes = events_to_notes(&events);
+    assert_eq!(notes.len(), 1);
+    assert_eq!(
+        (notes[0].pitch, notes[0].onset, notes[0].offset),
+        (60, 4.5, 5.5)
+    );
+}
+
+#[test]
+fn unlabelled_notes_without_any_program_report_an_error() {
+    let mut decoder = TokenDecoder::new(100);
+    let mut events = Vec::new();
+    decoder.start_chunk(0.0, None, &mut events);
+    for event in [Event::Tie, Event::Velocity(1), Event::Pitch(60)] {
+        decoder.push(token(event), &mut events);
+    }
+    decoder.finish(&mut events);
+    assert!(decoder.resolve_instruments(&mut events).is_err());
+}
+
+#[test]
 fn first_chunk_prologue_preserves_notes_already_sounding() {
     let mut decoder = TokenDecoder::new(100);
     let mut events = Vec::new();
@@ -176,6 +320,33 @@ fn forced_prelude_preserves_unfinished_notes() {
         decoder.push(token(event), &mut out);
     }
     assert_eq!(events_to_notes(&out)[0].offset, 5.5);
+}
+
+#[test]
+fn empty_previous_chunk_does_not_force_a_tie_prelude() {
+    let mut decoder = TokenDecoder::new(100);
+    let mut events = Vec::new();
+    decoder.start_chunk(0.0, Some(5.0), &mut events);
+    decoder.push(token(Event::Tie), &mut events);
+    decoder.start_chunk(5.0, None, &mut events);
+    assert!(decoder.tie_prelude().is_empty());
+    for event in [
+        Event::Program(0),
+        Event::Pitch(60),
+        Event::Tie,
+        Event::Shift(50),
+        Event::Velocity(1),
+        Event::Pitch(64),
+        Event::Shift(100),
+        Event::Velocity(0),
+        Event::Pitch(64),
+    ] {
+        decoder.push(token(event), &mut events);
+    }
+    let notes = events_to_notes(&events);
+    assert_eq!(notes.len(), 1);
+    assert_eq!(notes[0].onset, 5.5);
+    assert_eq!(notes[0].offset, 6.0);
 }
 
 /// A chunk whose prologue never emits `tie` (first event is a shift) is

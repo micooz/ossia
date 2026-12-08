@@ -20,6 +20,15 @@ fn groups_and_token_mask_follow_selected_instruments() {
     assert!(c.allows(violin.unwrap()));
     assert!(!c.allows(piano.unwrap()));
     assert!(c.allows(drum.unwrap()));
+    assert_eq!(c.single_program(), None);
+    let piano = InstrumentCondition::parse(Some(&r#"["acoustic_piano"]"#.into()))
+        .unwrap()
+        .unwrap();
+    assert_eq!(piano.single_program(), Some(0));
+    let drums = InstrumentCondition::parse(Some(&r#"["drums"]"#.into()))
+        .unwrap()
+        .unwrap();
+    assert_eq!(drums.single_program(), None);
     assert!(InstrumentCondition::parse(Some(&r#"["unknown"]"#.into())).is_err());
     assert!(InstrumentCondition::parse(Some(&"[]".into())).is_err());
 }

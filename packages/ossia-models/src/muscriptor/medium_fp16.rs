@@ -49,7 +49,11 @@ pub(super) fn run(args: &[OsString]) -> Result<()> {
         MemoryType::CPUOutput,
     )?;
     let mut events = Vec::new();
-    let mut td = tokenizer::TokenDecoder::new(100);
+    let mut td = tokenizer::TokenDecoder::new(100).with_default_program(
+        condition
+            .as_ref()
+            .and_then(super::instrument::InstrumentCondition::single_program),
+    );
     let chunks = samples.len().div_ceil(80000);
     crate::audio_progress::report(0, chunks)?;
     println!(
@@ -144,6 +148,7 @@ pub(super) fn run(args: &[OsString]) -> Result<()> {
         );
     }
     td.finish(&mut events);
+    td.resolve_instruments(&mut events)?;
     let duration = samples.len() as f64 / 16_000.0;
     let mut notes = tokenizer::events_to_notes(&events);
     notes.retain(|note| note.onset < duration);

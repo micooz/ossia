@@ -2,7 +2,7 @@
 use ossia_types::MuscriptorVariant;
 use std::path::{Path, PathBuf};
 
-pub const ADAPTER_VERSION: &str = "1";
+pub const ADAPTER_VERSION: &str = "2";
 pub const VARIANTS: [MuscriptorVariant; 3] = [
     MuscriptorVariant::SmallFp32,
     MuscriptorVariant::MediumFp16,
@@ -119,7 +119,7 @@ pub fn releases(variant: MuscriptorVariant) -> Vec<Model> {
             revision: "15dd43dd431b7b12c0fb2f771bb57dea0cc2d7fa",
             directory: "",
             worker: Some("small-fp32"),
-            adapter_version: "1",
+            adapter_version: ADAPTER_VERSION,
             variant_directory: false,
             files: &[
                 (
@@ -139,7 +139,7 @@ pub fn releases(variant: MuscriptorVariant) -> Vec<Model> {
             revision: "89d0c7a60707c5442cd68046c98f28dbf94e0dbd",
             directory: "",
             worker: Some("medium-fp16"),
-            adapter_version: "1",
+            adapter_version: ADAPTER_VERSION,
             variant_directory: false,
             files: &[
                 (

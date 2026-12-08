@@ -52,7 +52,7 @@ export function createModelBridge(preferences: ManagementPreferences) {
   };
   const duet = {
     descriptionKey: 'duetDescription',
-    recommended: true,
+    recommended: false,
     supported: true,
     enabled: false,
     installed: false,

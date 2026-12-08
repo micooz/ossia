@@ -49,7 +49,11 @@ pub(super) fn run(args: &[OsString], variant: &str) -> Result<()> {
             _ => return Err(anyhow!("unknown unified MuScriptor variant")),
         }))?;
     let mut events = Vec::new();
-    let mut tokens = tokenizer::TokenDecoder::new(100);
+    let mut tokens = tokenizer::TokenDecoder::new(100).with_default_program(
+        condition
+            .as_ref()
+            .and_then(InstrumentCondition::single_program),
+    );
     let chunks = samples.len().div_ceil(80000);
     crate::audio_progress::report(0, chunks)?;
     for chunk in 0..chunks {
@@ -114,6 +118,7 @@ pub(super) fn run(args: &[OsString], variant: &str) -> Result<()> {
         crate::audio_progress::report(chunk + 1, chunks)?;
     }
     tokens.finish(&mut events);
+    tokens.resolve_instruments(&mut events)?;
     let duration = samples.len() as f64 / 16000.0;
     let mut notes = tokenizer::events_to_notes(&events);
     notes.retain(|note| note.onset < duration);

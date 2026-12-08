@@ -9,6 +9,15 @@ pub(super) struct InstrumentCondition {
 }
 
 impl InstrumentCondition {
+    /// Return the program only when the selected instrument is unambiguous.
+    pub fn single_program(&self) -> Option<i32> {
+        if self.groups.len() == 1 && !self.drums {
+            self.programs.first().copied()
+        } else {
+            None
+        }
+    }
+
     pub fn parse(value: Option<&OsString>) -> Result<Option<Self>> {
         let Some(value) = value else { return Ok(None) };
         let names: Vec<String> = serde_json::from_str(&value.to_string_lossy())?;
