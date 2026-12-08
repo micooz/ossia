@@ -87,6 +87,8 @@ service; the desktop updater also accesses the network.
   [docs/verify.md](docs/verify.md) for the relevant fixture suites, engine
   prerequisites and native integration tests. Rebuild and restart the backend
   after Rust changes when testing through a running app or HTTP API.
+- Group related changes into focused commits; commit unrelated changes
+  separately, even when they were made during the same task.
 
 # Required reading
 
