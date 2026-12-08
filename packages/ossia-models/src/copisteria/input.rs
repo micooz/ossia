@@ -48,15 +48,17 @@ pub fn recognize_raster_pages(models: &Path, pages: &[PathBuf], output: &Path) -
     }
     use crate::score_progress::{report, ScorePhase};
     report(ScorePhase::LoadingScoreModel, None)?;
-    let mut recognizer = PageRecognizer::load(models)?;
+    let mut recognizer = profile!("load-models", PageRecognizer::load(models))?;
     let mut score = ScoreAssembly::default();
     report(ScorePhase::RecognizingScore, Some((0, pages.len() as u32)))?;
     for (index, path) in pages.iter().enumerate() {
-        let (gray, width, height) =
-            read_page(path).with_context(|| format!("cannot decode page {}", index + 1))?;
-        let mut page = recognizer
-            .recognize_page(&gray, width, height)
-            .with_context(|| format!("cannot recognize page {}", index + 1))?;
+        let (gray, width, height) = profile!("decode-page", read_page(path))
+            .with_context(|| format!("cannot decode page {}", index + 1))?;
+        let mut page = profile!(
+            "recognize-page",
+            recognizer.recognize_page(&gray, width, height)
+        )
+        .with_context(|| format!("cannot recognize page {}", index + 1))?;
         let mask = super::ink_mask(&gray, width, height)?;
         super::rest_guard::reject_suspected_multirest(&page, &mask)?;
         super::ending_lines::attach_ending_spans(&mut page, &mask, index + 1 == pages.len());
@@ -75,7 +77,7 @@ pub fn recognize_raster_pages(models: &Path, pages: &[PathBuf], output: &Path) -
         )?;
     }
     report(ScorePhase::WritingScore, None)?;
-    let xml = write_musicxml_draft(&score)?;
+    let xml = profile!("write-musicxml", write_musicxml_draft(&score))?;
     let parent = output
         .parent()
         .filter(|path| !path.as_os_str().is_empty())

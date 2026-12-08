@@ -31,6 +31,64 @@ These pages are generated from digital scores, not photographs, and their
 presence in model training data is unknown. Inspect warnings and compare the
 original and generated scores; a successful render is not a correctness check.
 
+## Inference timing
+
+Build the profiling example in release mode and provide the installed model
+directory, a new output path, and one or more raster pages:
+
+```sh
+cargo build --release -p ossia-models --features copisteria-profile --example copisteria_profile
+target/release/examples/copisteria_profile MODEL_DIR NEW_OUTPUT.musicxml PAGE.png [PAGE.png ...]
+```
+
+The example reports milliseconds to stderr, including model loading, page
+decoding, each detector pass, the ONNX trunk and verifier, contextual inference,
+page recognition and MusicXML writing. Timings are nested: do not sum a parent
+with its children. `second-long-edge` is a dimension in pixels, not a duration;
+it appears only when a second detector pass runs. The total includes the
+recognition worker's raster-to-MusicXML path, but not PDF rasterization,
+backend scheduling, conversion to LilyPond or rendering. Run multiple times
+on representative inputs and compare results on the same hardware.
+
+For experiments only, set `COPISTERIA_PROFILE_THREADS` to an integer from 1 to
+64 or `COPISTERIA_PROFILE_FIRST_EDGE` to a long edge from 640 to 4096. These
+overrides are available only with the profiling feature. Changing the first
+edge changes detector inputs and may change recognition; compare output and
+recognition quality before drawing performance conclusions.
+
+To record paired runs on a set of local pages, pass a new results directory:
+
+```sh
+python3 benchmarks/copisteria/compare-first-edge.py \
+  target/release/examples/copisteria_profile MODEL_DIR NEW_RESULTS_DIR \
+  --edge 1024 samples/data/score-images/collabscore/*.jpg
+```
+
+Run `python3 samples/fetch.py` first to prepare these pages and their reference
+files; see [the sample catalog](../../samples/README.md) for source terms.
+The results include input and output hashes, timings, errors, note and measure
+counts, and the selected second-pass dimensions. Successful identical output
+shows equivalence to the baseline on that input, not correctness against the
+printed score. Both failures and differing outputs require inspection.
+
+For CollabScore pages in the local sample catalog, `compare-reference.py`
+selects the first page's measure numbers using the IIIF annotations and MEI,
+then compares the MusicXML reference and each result by part and measure:
+
+```sh
+python3 benchmarks/copisteria/compare-reference.py \
+  samples/data/score-images/collabscore/C036_0.annotations.json \
+  samples/data/score-images/collabscore/C036_0.mei \
+  samples/data/score-images/collabscore/C036_0.musicxml \
+  BASELINE.musicxml CANDIDATE.musicxml
+```
+
+The ordered-pitch F1 uses longest common subsequences of written pitch per
+measure and part. It includes tied noteheads and ignores rests, durations,
+articulations and notation layout. Chord order and transcription conventions
+can affect it. A different number of nonempty parts or measures is reported as
+incompatible instead of assigning a score; inspect those cases separately.
+
 `evaluate-rest-digits.py` tests an English OpenCV Zoo CRNN model on digits
 rendered from the multi-measure-rest fixture. It requires Python packages
 `onnxruntime`, `numpy`, and Pillow. Supply the model and LilyPond paths:

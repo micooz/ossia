@@ -64,7 +64,10 @@ impl PageRecognizer {
         height: usize,
         force_box: bool,
     ) -> Result<RecognizedPage> {
-        let (detections, _) = self.detector.detect_page(gray, width, height)?;
+        let (detections, _) = profile!(
+            "detect-page",
+            self.detector.detect_page(gray, width, height)
+        )?;
         let mut symbols = merge_detections(&detections, &self.metadata)?;
         let unframed = unframe_page(gray, width, height)?;
         let mask = ink_mask(&unframed, width, height)?;
@@ -87,7 +90,10 @@ impl PageRecognizer {
         };
         assign_staff(&mut symbols, &staves, &self.metadata)?;
         let batch = page_features(&symbols, &staves, &systems, &self.metadata)?;
-        let context = read_context(&mut self.evidence, &batch, systems.len())?;
+        let context = profile!(
+            "context",
+            read_context(&mut self.evidence, &batch, systems.len())
+        )?;
         let readings = interpret_context(&symbols, &context, &self.metadata)?;
         if ink_layout {
             let cuts = missed_bar_lines(&symbols, &staves, &systems, &readings, &mask)?;
@@ -111,7 +117,10 @@ impl PageRecognizer {
                     &revised_systems,
                     &self.metadata,
                 )?;
-                let context = read_context(&mut self.evidence, &batch, revised_systems.len())?;
+                let context = profile!(
+                    "context-revised",
+                    read_context(&mut self.evidence, &batch, revised_systems.len())
+                )?;
                 let revised_readings =
                     interpret_context(&revised_symbols, &context, &self.metadata)?;
                 return Ok(RecognizedPage {

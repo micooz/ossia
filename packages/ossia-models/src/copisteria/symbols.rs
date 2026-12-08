@@ -33,13 +33,27 @@ impl SymbolDetector {
         width: usize,
         height: usize,
     ) -> Result<(Vec<Detection>, usize)> {
-        let ink_spacing = find_staves(gray, width, height)?.spacing;
-        let first_page = prepare_gray(gray, width, height, 2048)?;
-        let first = self.detect(
-            &first_page.pixels,
-            first_page.width,
-            first_page.height,
-            first_page.scale,
+        let ink_spacing = profile!("staff-spacing", find_staves(gray, width, height))?.spacing;
+        #[cfg(feature = "copisteria-profile")]
+        let first_edge = std::env::var("COPISTERIA_PROFILE_FIRST_EDGE")
+            .ok()
+            .and_then(|v| v.parse::<usize>().ok())
+            .filter(|v| (640..=4096).contains(v))
+            .unwrap_or(2048);
+        #[cfg(not(feature = "copisteria-profile"))]
+        let first_edge = 2048;
+        let first_page = profile!(
+            "prepare-first",
+            prepare_gray(gray, width, height, first_edge)
+        )?;
+        let first = profile!(
+            "detect-first",
+            self.detect(
+                &first_page.pixels,
+                first_page.width,
+                first_page.height,
+                first_page.scale,
+            )
         )?;
         let mut spaces: Vec<f64> = first
             .iter()
@@ -65,12 +79,20 @@ impl SymbolDetector {
             (((width.max(height) as f64 * 10.6 / spacing / 32.0).round_ties_even() * 32.0) as usize)
                 .clamp(640, 4096)
         };
-        if long_edge == 2048 {
+        if long_edge == first_edge {
             return Ok((first, long_edge));
         }
-        let page = prepare_gray(gray, width, height, long_edge)?;
+        #[cfg(feature = "copisteria-profile")]
+        eprintln!("copisteria-profile\tsecond-long-edge\t{long_edge}");
+        let page = profile!(
+            "prepare-second",
+            prepare_gray(gray, width, height, long_edge)
+        )?;
         Ok((
-            self.detect(&page.pixels, page.width, page.height, page.scale)?,
+            profile!(
+                "detect-second",
+                self.detect(&page.pixels, page.width, page.height, page.scale)
+            )?,
             long_edge,
         ))
     }

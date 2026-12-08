@@ -10,6 +10,7 @@ rust-version.workspace = true
 local-audio = ["dep:anyhow", "dep:half", "dep:hound", "dep:ort"]
 image-enhancement = ["dep:anyhow", "dep:image", "dep:ort"]
 copisteria = ["dep:anyhow", "dep:image", "dep:num-rational", "dep:ort", "dep:tempfile"]
+copisteria-profile = ["copisteria"]
 muscriptor = ["local-audio"]
 
 [dependencies]
@@ -52,3 +53,8 @@ path = "tests/mobimml_piano/native.rs"
 name = "copisteria_native"
 path = "tests/copisteria/native.rs"
 required-features = ["copisteria"]
+
+[[example]]
+name = "copisteria_profile"
+path = "../../benchmarks/copisteria/profile.rs"
+required-features = ["copisteria-profile"]

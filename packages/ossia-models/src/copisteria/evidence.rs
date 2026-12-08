@@ -42,7 +42,7 @@ impl Evidence {
         let session = Session::builder(env)?
             .with_auto_device(ort::session::builder::AutoDevicePolicy::PreferCPU)
             .map_err(|error| anyhow!("{error}"))?
-            .with_intra_threads(4)
+            .with_intra_threads(super::inference_threads())
             .map_err(|error| anyhow!("{error}"))?
             .commit_from_file(directory.join("copista-evidence.onnx"))?;
         Ok(Self { session })

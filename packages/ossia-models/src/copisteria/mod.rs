@@ -1,8 +1,26 @@
 //! Copista's detector graphs. Layout interpretation and score writing are separate.
 
 use anyhow::{anyhow, bail, Result};
-use ort::{session::Session, value::Tensor};
+use ort::{
+    session::Session,
+    value::{Tensor, TensorRef},
+};
 use std::{path::Path, sync::OnceLock};
+
+macro_rules! profile {
+    ($name:expr, $expression:expr) => {{
+        #[cfg(feature = "copisteria-profile")]
+        let started = std::time::Instant::now();
+        let result = $expression;
+        #[cfg(feature = "copisteria-profile")]
+        eprintln!(
+            "copisteria-profile\t{}\t{:.3}",
+            $name,
+            started.elapsed().as_secs_f64() * 1000.0
+        );
+        result
+    }};
+}
 
 mod annotations;
 pub use annotations::{measure_annotations, Direction, MeasureAnnotations};
@@ -79,6 +97,18 @@ fn environment() -> Result<&'static ort::environment::Environment> {
     })
     .as_ref()
     .map_err(|e| anyhow!("cannot initialize Copisteria runtime: {e}"))
+}
+
+fn inference_threads() -> usize {
+    #[cfg(feature = "copisteria-profile")]
+    if let Some(value) = std::env::var("COPISTERIA_PROFILE_THREADS")
+        .ok()
+        .and_then(|v| v.parse::<usize>().ok())
+        .filter(|v| (1..=64).contains(v))
+    {
+        return value;
+    }
+    4
 }
 
 /// A contiguous FP32 tensor returned by a detector graph.
@@ -177,7 +207,7 @@ impl Detector {
             Ok(Session::builder(env)?
                 .with_auto_device(ort::session::builder::AutoDevicePolicy::PreferCPU)
                 .map_err(|error| anyhow!("{error}"))?
-                .with_intra_threads(4)
+                .with_intra_threads(inference_threads())
                 .map_err(|error| anyhow!("{error}"))?
                 .commit_from_file(directory.join(name))?)
         };
@@ -207,8 +237,8 @@ impl Detector {
         {
             bail!("invalid Copista grayscale page");
         }
-        let image = Tensor::from_array(([1, 1, height, width], pixels.to_vec()))?;
-        let output = self.trunk.run(ort::inputs!["image" => image])?;
+        let image = TensorRef::from_array_view(([1, 1, height, width], pixels))?;
+        let output = profile!("trunk", self.trunk.run(ort::inputs!["image" => image]))?;
         let read = |name| -> Result<Array> {
             let (shape, data) = output
                 .get(name)
@@ -222,11 +252,14 @@ impl Detector {
                 values: data.to_vec(),
             })
         };
-        let result = PageFeatures {
-            features: read("f")?,
-            objectness: read("obj")?,
-            regression: read("reg")?,
-        };
+        let result = profile!(
+            "trunk-output-copy",
+            PageFeatures {
+                features: read("f")?,
+                objectness: read("obj")?,
+                regression: read("reg")?,
+            }
+        );
         let h = height / 4;
         let w = width / 4;
         if result.features.shape != [1, 192, h, w]
@@ -264,16 +297,21 @@ impl Detector {
         {
             bail!("invalid Copista candidate coordinates or features");
         }
-        let f = Tensor::from_array((shape.clone(), page.features.values.clone()))?;
-        let reg = Tensor::from_array((
+        let f = profile!(
+            "verifier-input",
+            TensorRef::from_array_view((shape.clone(), page.features.values.as_slice()))
+        )?;
+        let reg = TensorRef::from_array_view((
             page.regression.shape.clone(),
-            page.regression.values.clone(),
+            page.regression.values.as_slice(),
         ))?;
         let cy = Tensor::from_array(([1, y.len()], y.to_vec()))?;
         let cx = Tensor::from_array(([1, x.len()], x.to_vec()))?;
-        let output = self
-            .verifier
-            .run(ort::inputs!["f" => f, "reg" => reg, "cy" => cy, "cx" => cx])?;
+        let output = profile!(
+            "verifier",
+            self.verifier
+                .run(ort::inputs!["f" => f, "reg" => reg, "cy" => cy, "cx" => cx])
+        )?;
         let read = |name: &str, dimensions: usize| -> Result<Array> {
             let (shape, data) = output
                 .get(name)
