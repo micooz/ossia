@@ -50,7 +50,7 @@ fn installed_old_model_is_reported_and_disappears_after_update_or_removal() {
     );
     assert_eq!(
         available(home.path(), Some(UiLanguage::ZhCn))[0].description,
-        "拍点检测模型，用于提升 MIDI 转可读乐谱的质量。"
+        "拍点检测模型，用于提升 MIDI 到可读乐谱的转写效果。"
     );
     install(target);
     assert!(available(home.path(), None).is_empty());

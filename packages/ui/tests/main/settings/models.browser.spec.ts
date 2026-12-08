@@ -23,7 +23,7 @@ test('Beat This! and Piano Transcription downloads can be enabled and cancelled 
   await expect(groups.nth(2)).toContainText('Beat This!');
   await expect(groups.nth(3)).toContainText('Piano Transcription (ByteDance)');
   await expect(groups.nth(2).getByText('推荐', { exact: true })).toBeVisible();
-  await expect(groups.nth(2)).toContainText('拍点检测模型，用于提升 MIDI 转可读乐谱的质量。');
+  await expect(groups.nth(2)).toContainText('拍点检测模型，用于提升 MIDI 到可读乐谱的转写效果。');
   await expect(groups.nth(2)).toContainText('许可：MIT');
   await expect(groups.nth(3)).toContainText('钢琴独奏音频转写模型。');
   await expect(groups.nth(3)).toContainText('许可：CC BY 4.0');

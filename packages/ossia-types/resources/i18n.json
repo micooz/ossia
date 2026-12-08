@@ -1,6 +1,6 @@
 {
   "beatThisDescription": {
-    "zh-CN": "拍点检测模型，用于提升 MIDI 转可读乐谱的质量。",
+    "zh-CN": "拍点检测模型，用于提升 MIDI 到可读乐谱的转写效果。",
     "en-US": "A beat detection model that improves the quality of readable scores converted from MIDI."
   },
   "duetDescription": {
