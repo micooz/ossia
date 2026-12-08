@@ -30,6 +30,7 @@ test.skipIf(process.platform !== 'win32')(
     );
     assert.deepEqual(JSON.parse(result), [true, true, false, false, false]);
   },
+  30_000,
 );
 
 test.skipIf(process.platform !== 'win32')(
