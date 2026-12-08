@@ -12,6 +12,7 @@ pub(super) fn transcribe(
     context: &RunContext,
 ) -> Result<(Vec<u8>, Vec<Diagnostic>)> {
     ossia_models::formats::validate(format, None, None, input)?;
+    context.timing_stage(Some("waiting-for-model"));
     let _guard = loop {
         context.check()?;
         match LOCAL_WORKER.try_lock() {
@@ -27,6 +28,7 @@ pub(super) fn transcribe(
             }
         }
     };
+    context.timing_stage(Some("preparing-model"));
     let _lease = crate::model_lease::shared(home, "audiveris").map_err(crate::storage)?;
     let preferences = crate::preferences::load(home)?;
     let executable = super::services::executable(home).ok_or_else(|| {
@@ -66,6 +68,7 @@ pub(super) fn transcribe(
         log_limit_bytes: 4 * 1024 * 1024,
         temporary_log: true,
     };
+    context.timing_stage(Some("model-inference"));
     let (_, mut diagnostics) = ossia_models::audiveris::transcribe(
         job.path(),
         &source,
@@ -73,6 +76,7 @@ pub(super) fn transcribe(
         &|| context.check(),
         &|| {},
     )?;
+    context.timing_stage(Some("validating-model-output"));
     if languages.is_empty() {
         diagnostics.push(Diagnostic {
             severity: Severity::Warning,

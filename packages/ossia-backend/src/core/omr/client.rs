@@ -66,6 +66,7 @@ impl OssiaOmrClient {
             .map_err(|error| invalid(format!("cannot build OMR upload: {error}")))?;
         let form = Form::new().text("metadata", metadata).part("file", part);
         context.check()?;
+        context.timing_stage(Some("remote-submit"));
         let job: OmrJob = phase("submit", || {
             let response = self
                 .http
@@ -76,6 +77,7 @@ impl OssiaOmrClient {
                 .map_err(http_error)?;
             decode(response)
         })?;
+        context.timing_stage(Some("remote-wait"));
         let result = phase("wait", || self.wait(&job.job_id, context));
         match result {
             Ok((bytes, diagnostics)) => Ok((bytes, diagnostics)),

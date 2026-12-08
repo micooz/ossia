@@ -10,6 +10,7 @@ rust-version.workspace = true
 toml = "1.2.3"
 
 [dependencies]
+ossia-process = { path = "../ossia-process" }
 ossia-models = { path = "../ossia-models" }
 ossia-types = { path = "../ossia-types" }
 ossia-score = { path = "../ossia-score" }

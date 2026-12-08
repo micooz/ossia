@@ -3,7 +3,7 @@ use ossia_types::{AppError, ErrorCode, JobProgress};
 use std::{
     fs,
     path::{Path, PathBuf},
-    process::{Child, Command, Stdio},
+    process::{Command, Stdio},
     sync::{
         atomic::{AtomicBool, Ordering},
         Arc, Mutex,
@@ -43,6 +43,7 @@ pub struct RunContext {
     /// Deadline for the entire operation, including cache lock waits and all passes.
     deadline: Instant,
     progress: Arc<Mutex<Option<(JobProgress, Instant)>>>,
+    stage: Arc<Mutex<Option<(String, Instant)>>>,
 }
 impl RunContext {
     pub fn new(timeout: Duration) -> Self {
@@ -57,10 +58,29 @@ impl RunContext {
             model_service_config: None,
             deadline: Instant::now() + timeout,
             progress: Arc::new(Mutex::new(None)),
+            stage: Arc::new(Mutex::new(None)),
         }
     }
+    /// Record elapsed time when a job enters a new execution stage.
+    pub fn timing_stage(&self, phase: Option<&str>) {
+        let now = Instant::now();
+        let mut stage = self.stage.lock().unwrap_or_else(|e| e.into_inner());
+        if stage
+            .as_ref()
+            .is_some_and(|(current, _)| Some(current.as_str()) == phase)
+        {
+            return;
+        }
+        if let Some((previous, started)) = stage.take() {
+            let fields = serde_json::json!({"phase": previous, "durationMs": now.duration_since(started).as_millis() as u64}).to_string();
+            tracing::info!(target: "ossia_diagnostics", event_name = "job.stage_finished", event_fields = fields.as_str());
+        }
+        *stage = phase.map(|name| (name.to_owned(), now));
+    }
+
     /// Report a stage and optional stage-local counts, limiting frequent updates.
     pub fn report_progress(&self, phase: &str, counts: Option<(u32, u32)>) {
+        self.timing_stage(Some(phase));
         let mut progress = self.progress.lock().unwrap_or_else(|e| e.into_inner());
         let now = Instant::now();
         let (completed, total) = counts.map_or((None, None), |(c, t)| (Some(c), Some(t)));
@@ -201,23 +221,11 @@ pub(crate) fn run(
         .stderr(log);
     #[cfg(windows)]
     command.env("FONTCONFIG_FILE", scratch.fontconfig());
-    #[cfg(unix)]
-    {
-        use std::os::unix::process::CommandExt;
-        command.process_group(0);
-    }
-    #[cfg(windows)]
-    {
-        use std::os::windows::process::CommandExt;
-        use windows_sys::Win32::System::Threading::{CREATE_NO_WINDOW, CREATE_SUSPENDED};
-        command.creation_flags(CREATE_SUSPENDED | CREATE_NO_WINDOW);
-    }
-    let child = command.spawn().map_err(|_| {
+    let mut tree = ossia_process::ProcessTree::spawn(&mut command).map_err(|_| {
         let fields = serde_json::json!({"tool":tool,"phase":"spawn"}).to_string();
         tracing::error!(target: "ossia_diagnostics", event_name = "engine.failed", event_fields = fields.as_str());
         failure("spawn", "cannot start engine tool")
     })?;
-    let mut tree = ProcessTree::new(child)?;
     loop {
         if let Err(error) = context.check() {
             let phase = if error.code == ErrorCode::Cancelled {
@@ -234,7 +242,7 @@ pub(crate) fn run(
             tracing::warn!(target: "ossia_diagnostics", event_name = "engine.failed", event_fields = fields.as_str());
             return Err(failure("output-limit", "engine log exceeded 16 MiB"));
         }
-        if let Some(status) = tree.child.try_wait().map_err(io_error)? {
+        if let Some(status) = tree.try_wait().map_err(io_error)? {
             let fields = serde_json::json!({"tool":tool,"success":status.success(),"exitCode":status.code(),"durationMs":started.elapsed().as_millis() as u64}).to_string();
             if status.success() {
                 tracing::debug!(target: "ossia_diagnostics", event_name = "engine.finished", event_fields = fields.as_str());
@@ -304,145 +312,6 @@ pub(crate) fn executable_path(path: &Path) -> PathBuf {
         }
     }
     path.to_path_buf()
-}
-
-struct ProcessTree {
-    child: Child,
-    terminated: bool,
-    #[cfg(windows)]
-    job: windows_job::Job,
-}
-impl ProcessTree {
-    fn new(mut child: Child) -> Result<Self, AppError> {
-        #[cfg(windows)]
-        {
-            match windows_job::Job::attach(&child) {
-                Ok(job) => Ok(Self {
-                    child,
-                    job,
-                    terminated: false,
-                }),
-                Err(error) => {
-                    let _ = child.kill();
-                    let _ = child.wait();
-                    Err(error)
-                }
-            }
-        }
-        #[cfg(not(windows))]
-        {
-            let _ = &mut child;
-            Ok(Self {
-                child,
-                terminated: false,
-            })
-        }
-    }
-    fn terminate(&mut self) {
-        if self.terminated {
-            return;
-        }
-        self.terminated = true;
-        #[cfg(unix)]
-        unsafe {
-            // The child was made process-group leader before exec; never target our own group.
-            libc::kill(-(self.child.id() as i32), libc::SIGKILL);
-        }
-        #[cfg(windows)]
-        self.job.terminate();
-        let _ = self.child.kill();
-        let _ = self.child.wait();
-    }
-}
-impl Drop for ProcessTree {
-    fn drop(&mut self) {
-        self.terminate();
-    }
-}
-
-#[cfg(windows)]
-mod windows_job {
-    use super::*;
-    use std::{
-        mem::{size_of, zeroed},
-        os::windows::io::AsRawHandle,
-    };
-    use windows_sys::Win32::{
-        Foundation::{CloseHandle, HANDLE, INVALID_HANDLE_VALUE},
-        System::{
-            Diagnostics::ToolHelp::{
-                CreateToolhelp32Snapshot, Thread32First, Thread32Next, TH32CS_SNAPTHREAD,
-                THREADENTRY32,
-            },
-            JobObjects::{
-                AssignProcessToJobObject, CreateJobObjectW, JobObjectExtendedLimitInformation,
-                SetInformationJobObject, TerminateJobObject, JOBOBJECT_EXTENDED_LIMIT_INFORMATION,
-                JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE,
-            },
-            Threading::{OpenThread, ResumeThread, THREAD_SUSPEND_RESUME},
-        },
-    };
-    pub struct Job(HANDLE);
-    impl Job {
-        pub fn attach(child: &Child) -> Result<Self, AppError> {
-            unsafe {
-                let handle = CreateJobObjectW(std::ptr::null(), std::ptr::null());
-                if handle.is_null() {
-                    return Err(failure("job", "cannot create engine job"));
-                }
-                let job = Self(handle);
-                let mut info: JOBOBJECT_EXTENDED_LIMIT_INFORMATION = zeroed();
-                info.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
-                if SetInformationJobObject(
-                    handle,
-                    JobObjectExtendedLimitInformation,
-                    &info as *const _ as _,
-                    size_of::<JOBOBJECT_EXTENDED_LIMIT_INFORMATION>() as u32,
-                ) == 0
-                    || AssignProcessToJobObject(handle, child.as_raw_handle() as _) == 0
-                {
-                    return Err(failure("job", "cannot attach engine process to job"));
-                }
-                let snapshot = CreateToolhelp32Snapshot(TH32CS_SNAPTHREAD, 0);
-                if snapshot == INVALID_HANDLE_VALUE {
-                    return Err(failure("job", "cannot find suspended engine thread"));
-                }
-                let mut entry: THREADENTRY32 = zeroed();
-                entry.dwSize = size_of::<THREADENTRY32>() as u32;
-                let mut found = false;
-                let mut ok = Thread32First(snapshot, &mut entry);
-                while ok != 0 {
-                    if entry.th32OwnerProcessID == child.id() {
-                        let thread = OpenThread(THREAD_SUSPEND_RESUME, 0, entry.th32ThreadID);
-                        if !thread.is_null() {
-                            found = ResumeThread(thread) != u32::MAX;
-                            CloseHandle(thread);
-                        }
-                        break;
-                    }
-                    ok = Thread32Next(snapshot, &mut entry);
-                }
-                CloseHandle(snapshot);
-                if !found {
-                    return Err(failure("job", "cannot resume engine thread"));
-                }
-                Ok(job)
-            }
-        }
-        pub fn terminate(&self) {
-            unsafe {
-                TerminateJobObject(self.0, 1);
-            }
-        }
-    }
-    impl Drop for Job {
-        fn drop(&mut self) {
-            unsafe {
-                TerminateJobObject(self.0, 1);
-                CloseHandle(self.0);
-            }
-        }
-    }
 }
 
 pub(crate) fn tool_path(root: &Path, relative: &str) -> Result<PathBuf, AppError> {

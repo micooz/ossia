@@ -4,7 +4,7 @@ use std::{
     collections::BTreeSet,
     fs::{self, File},
     path::{Path, PathBuf},
-    process::{Child, Command, Stdio},
+    process::{Command, Stdio},
     time::{Duration, Instant},
 };
 
@@ -105,26 +105,11 @@ pub fn run(
         options.push(" -Djava.awt.headless=true");
         command.env("JAVA_TOOL_OPTIONS", options);
     }
-    #[cfg(unix)]
-    {
-        use std::os::unix::process::CommandExt;
-        command.process_group(0);
-    }
-    #[cfg(windows)]
-    {
-        use std::os::windows::process::CommandExt;
-        use windows_sys::Win32::System::Threading::{CREATE_NO_WINDOW, CREATE_SUSPENDED};
-        command.creation_flags(CREATE_SUSPENDED | CREATE_NO_WINDOW);
-    }
-    let child = command.spawn().map_err(|error| AppError {
+    let mut tree = ossia_process::ProcessTree::spawn(&mut command).map_err(|error| AppError {
         code: ErrorCode::CompileFailed,
         message: "cannot start Audiveris".into(),
-        detail: Some(serde_json::json!({
-            "reason": "omr-spawn",
-            "error": error.to_string(),
-        })),
+        detail: Some(serde_json::json!({"reason": "omr-spawn", "error": error.to_string()})),
     })?;
-    let mut tree = ProcessTree::new(child)?;
     let deadline = Instant::now() + Duration::from_secs(config.max_job_seconds);
     let status = loop {
         if let Err(error) = check() {
@@ -148,7 +133,7 @@ pub fn run(
                 "Audiveris log exceeded the configured limit",
             ));
         }
-        if let Some(status) = tree.child.try_wait().map_err(storage)? {
+        if let Some(status) = tree.try_wait().map_err(storage)? {
             break status;
         }
         std::thread::sleep(Duration::from_millis(50));
@@ -170,145 +155,6 @@ pub fn run(
         });
     }
     Ok(diagnostics)
-}
-
-struct ProcessTree {
-    child: Child,
-    terminated: bool,
-    #[cfg(windows)]
-    job: windows_job::Job,
-}
-impl ProcessTree {
-    fn new(mut child: Child) -> Result<Self> {
-        #[cfg(windows)]
-        {
-            match windows_job::Job::attach(&child) {
-                Ok(job) => Ok(Self {
-                    child,
-                    job,
-                    terminated: false,
-                }),
-                Err(error) => {
-                    let _ = child.kill();
-                    let _ = child.wait();
-                    Err(error)
-                }
-            }
-        }
-        #[cfg(not(windows))]
-        {
-            let _ = &mut child;
-            Ok(Self {
-                child,
-                terminated: false,
-            })
-        }
-    }
-    fn terminate(&mut self) {
-        if self.terminated {
-            return;
-        }
-        self.terminated = true;
-        #[cfg(unix)]
-        unsafe {
-            // The child was made process-group leader before exec; never target our own group.
-            libc::kill(-(self.child.id() as i32), libc::SIGKILL);
-        }
-        #[cfg(windows)]
-        self.job.terminate();
-        let _ = self.child.kill();
-        let _ = self.child.wait();
-    }
-}
-impl Drop for ProcessTree {
-    fn drop(&mut self) {
-        self.terminate();
-    }
-}
-
-#[cfg(windows)]
-mod windows_job {
-    use super::*;
-    use std::{
-        mem::{size_of, zeroed},
-        os::windows::io::AsRawHandle,
-    };
-    use windows_sys::Win32::{
-        Foundation::{CloseHandle, HANDLE, INVALID_HANDLE_VALUE},
-        System::{
-            Diagnostics::ToolHelp::{
-                CreateToolhelp32Snapshot, Thread32First, Thread32Next, TH32CS_SNAPTHREAD,
-                THREADENTRY32,
-            },
-            JobObjects::{
-                AssignProcessToJobObject, CreateJobObjectW, JobObjectExtendedLimitInformation,
-                SetInformationJobObject, TerminateJobObject, JOBOBJECT_EXTENDED_LIMIT_INFORMATION,
-                JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE,
-            },
-            Threading::{OpenThread, ResumeThread, THREAD_SUSPEND_RESUME},
-        },
-    };
-    pub struct Job(HANDLE);
-    impl Job {
-        pub fn attach(child: &Child) -> Result<Self> {
-            unsafe {
-                let handle = CreateJobObjectW(std::ptr::null(), std::ptr::null());
-                if handle.is_null() {
-                    return Err(failure("job", "cannot create Audiveris job"));
-                }
-                let job = Self(handle);
-                let mut info: JOBOBJECT_EXTENDED_LIMIT_INFORMATION = zeroed();
-                info.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
-                if SetInformationJobObject(
-                    handle,
-                    JobObjectExtendedLimitInformation,
-                    &info as *const _ as _,
-                    size_of::<JOBOBJECT_EXTENDED_LIMIT_INFORMATION>() as u32,
-                ) == 0
-                    || AssignProcessToJobObject(handle, child.as_raw_handle() as _) == 0
-                {
-                    return Err(failure("job", "cannot attach Audiveris process to job"));
-                }
-                let snapshot = CreateToolhelp32Snapshot(TH32CS_SNAPTHREAD, 0);
-                if snapshot == INVALID_HANDLE_VALUE {
-                    return Err(failure("job", "cannot find suspended Audiveris thread"));
-                }
-                let mut entry: THREADENTRY32 = zeroed();
-                entry.dwSize = size_of::<THREADENTRY32>() as u32;
-                let mut found = false;
-                let mut ok = Thread32First(snapshot, &mut entry);
-                while ok != 0 {
-                    if entry.th32OwnerProcessID == child.id() {
-                        let thread = OpenThread(THREAD_SUSPEND_RESUME, 0, entry.th32ThreadID);
-                        if !thread.is_null() {
-                            found = ResumeThread(thread) != u32::MAX;
-                            CloseHandle(thread);
-                        }
-                        break;
-                    }
-                    ok = Thread32Next(snapshot, &mut entry);
-                }
-                CloseHandle(snapshot);
-                if !found {
-                    return Err(failure("job", "cannot resume Audiveris thread"));
-                }
-                Ok(job)
-            }
-        }
-        pub fn terminate(&self) {
-            unsafe {
-                TerminateJobObject(self.0, 1);
-            }
-        }
-    }
-    impl Drop for Job {
-        fn drop(&mut self) {
-            unsafe {
-                TerminateJobObject(self.0, 1);
-                CloseHandle(self.0);
-            }
-        }
-    }
 }
 
 fn diagnostics(log: &str, job_dir: &Path) -> Vec<Diagnostic> {

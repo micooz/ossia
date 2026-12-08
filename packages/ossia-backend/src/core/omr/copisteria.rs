@@ -5,7 +5,7 @@ use ossia_types::{Diagnostic, OmrSourceFormat, Severity};
 use std::{
     fs, io,
     path::Path,
-    process::{Child, Command, Stdio},
+    process::{Command, Stdio},
     sync::Mutex,
     time::Duration,
 };
@@ -42,6 +42,7 @@ pub(super) fn transcribe(
             "Copisteria model changed; submit the operation again",
         ));
     }
+    context.timing_stage(Some("waiting-for-model"));
     let _guard = loop {
         context.check()?;
         match WORKER.try_lock() {
@@ -57,6 +58,7 @@ pub(super) fn transcribe(
             }
         }
     };
+    context.timing_stage(Some("preparing-model"));
     crate::copisteria::verify_release_with(home, model, &|| {
         context.check().map_err(|e| io::Error::other(e.message))
     })
@@ -95,15 +97,15 @@ pub(super) fn transcribe(
         .stdin(Stdio::null())
         .stdout(log.try_clone().map_err(crate::storage)?)
         .stderr(log);
-    super::super::worker::configure_worker(&mut command);
     context.report_progress("recognizing-score", None);
-    let mut child = command.spawn().map_err(|e| {
+    let mut child = ossia_process::ProcessTree::spawn(&mut command).map_err(|e| {
         AppError::new(
             ErrorCode::RuntimeUnavailable,
             format!("Cannot start Copisteria worker: {e}"),
         )
     })?;
     wait_worker(&mut child, &log_path, context)?;
+    child.terminate();
     if fs::metadata(&output).map_err(crate::storage)?.len() > MAX_OUTPUT {
         return Err(crate::invalid("Copisteria output is too large"));
     }
@@ -121,14 +123,18 @@ pub(super) fn transcribe(
     Ok((xml, diagnostics))
 }
 
-fn wait_worker(child: &mut Child, log_path: &Path, context: &RunContext) -> Result<()> {
+fn wait_worker(
+    child: &mut ossia_process::ProcessTree,
+    log_path: &Path,
+    context: &RunContext,
+) -> Result<()> {
     let status = loop {
         if let Err(error) = context.check() {
-            super::super::worker::terminate(child);
+            child.terminate();
             return Err(error);
         }
         if fs::metadata(log_path).is_ok_and(|m| m.len() > MAX_LOG) {
-            super::super::worker::terminate(child);
+            child.terminate();
             return Err(AppError::new(
                 ErrorCode::CompileFailed,
                 "Copisteria worker log exceeded its limit",
@@ -138,7 +144,7 @@ fn wait_worker(child: &mut Child, log_path: &Path, context: &RunContext) -> Resu
             Ok(Some(status)) => break status,
             Ok(None) => {}
             Err(error) => {
-                super::super::worker::terminate(child);
+                child.terminate();
                 return Err(crate::storage(error));
             }
         }

@@ -13,6 +13,7 @@ copisteria = ["dep:anyhow", "dep:image", "dep:num-rational", "dep:ort", "dep:tem
 muscriptor = ["local-audio"]
 
 [dependencies]
+ossia-process = { path = "../ossia-process" }
 anyhow = { version = "1", optional = true }
 hound = { version = "3", optional = true }
 num-rational = { version = "0.4", optional = true }

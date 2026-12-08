@@ -1,4 +1,3 @@
-use super::super::worker::{configure_worker, terminate};
 use crate::{AppError, ErrorCode, Result};
 use ossia_engine::RunContext;
 use ossia_types::{ContentHash, MuscriptorVariant};
@@ -191,6 +190,7 @@ pub(super) fn transcribe(
             "MuScriptor is not enabled and installed",
         ));
     }
+    context.timing_stage(Some("waiting-for-model"));
     let _guard = loop {
         context.check()?;
         match WORKER.try_lock() {
@@ -206,6 +206,7 @@ pub(super) fn transcribe(
             }
         }
     };
+    context.timing_stage(Some("preparing-model"));
     fs::create_dir_all(&root).map_err(crate::storage)?;
     let source = root.join(format!("{hash}.wav"));
     let (cache_model, cache) = if let Some(token) = confirmation {
@@ -304,35 +305,15 @@ pub(super) fn transcribe(
     {
         command.arg(serde_json::to_string(instruments).map_err(crate::storage)?);
     }
-    configure_worker(&mut command);
-    let mut child = command.spawn().map_err(|error| {
+    context.timing_stage(Some("model-inference"));
+    let mut child = ossia_process::ProcessTree::spawn(&mut command).map_err(|error| {
         AppError::new(
             ErrorCode::RuntimeUnavailable,
             format!("Cannot start MuScriptor worker: {error}"),
         )
     })?;
-    let status = loop {
-        if let Err(error) = context.check() {
-            terminate(&mut child);
-            return Err(error);
-        }
-        if fs::metadata(&log_path).is_ok_and(|m| m.len() > 1024 * 1024) {
-            terminate(&mut child);
-            return Err(AppError::new(
-                ErrorCode::CompileFailed,
-                "MuScriptor worker log exceeded its limit",
-            ));
-        }
-        match child.try_wait() {
-            Ok(Some(status)) => break status,
-            Ok(None) => {}
-            Err(error) => {
-                terminate(&mut child);
-                return Err(crate::storage(error));
-            }
-        }
-        std::thread::sleep(Duration::from_millis(50));
-    };
+    let status = super::super::worker::wait_audio(&mut child, &log_path, "MuScriptor", context)?;
+    context.timing_stage(Some("validating-model-output"));
     if !status.success() {
         let log = fs::read_to_string(&log_path).unwrap_or_default();
         return Err(AppError::new(

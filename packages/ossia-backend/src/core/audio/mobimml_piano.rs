@@ -1,4 +1,3 @@
-use super::super::worker::{configure_worker, terminate};
 use super::muscriptor::{atomic_write, discard_corrupt, WORKER};
 use crate::{AppError, ErrorCode, Result};
 use ossia_engine::RunContext;
@@ -68,6 +67,7 @@ pub(super) fn transcribe(
             "Piano model changed; submit the operation again",
         ));
     }
+    context.timing_stage(Some("waiting-for-model"));
     let _guard = loop {
         context.check()?;
         match WORKER.try_lock() {
@@ -83,6 +83,7 @@ pub(super) fn transcribe(
             }
         }
     };
+    context.timing_stage(Some("preparing-model"));
     let root = home.join("imports/audio/mobimml-piano");
     fs::create_dir_all(&root).map_err(crate::storage)?;
     let hash = ContentHash::of(input);
@@ -159,35 +160,15 @@ pub(super) fn transcribe(
         .stdin(Stdio::null())
         .stdout(log.try_clone().map_err(crate::storage)?)
         .stderr(log);
-    configure_worker(&mut command);
-    let mut child = command.spawn().map_err(|e| {
+    context.timing_stage(Some("model-inference"));
+    let mut child = ossia_process::ProcessTree::spawn(&mut command).map_err(|e| {
         AppError::new(
             ErrorCode::RuntimeUnavailable,
             format!("Cannot start piano worker: {e}"),
         )
     })?;
-    let status = loop {
-        if let Err(error) = context.check() {
-            terminate(&mut child);
-            return Err(error);
-        }
-        if fs::metadata(&log_path).is_ok_and(|m| m.len() > 1024 * 1024) {
-            terminate(&mut child);
-            return Err(AppError::new(
-                ErrorCode::CompileFailed,
-                "Piano worker log exceeded its limit",
-            ));
-        }
-        match child.try_wait() {
-            Ok(Some(status)) => break status,
-            Ok(None) => {}
-            Err(error) => {
-                terminate(&mut child);
-                return Err(crate::storage(error));
-            }
-        }
-        std::thread::sleep(Duration::from_millis(50));
-    };
+    let status = super::super::worker::wait_audio(&mut child, &log_path, "Piano", context)?;
+    context.timing_stage(Some("validating-model-output"));
     if !status.success() {
         return Err(AppError::new(
             ErrorCode::CompileFailed,

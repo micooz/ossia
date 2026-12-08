@@ -65,6 +65,7 @@ pub(crate) fn run(
 ) -> Result<Value> {
     let _lease =
         crate::model_lease::shared(home, crate::realesrgan::lease_name(model)).map_err(storage)?;
+    context.timing_stage(Some("waiting-for-model"));
     let _guard = loop {
         context.check()?;
         match WORKER.try_lock() {
@@ -75,6 +76,7 @@ pub(crate) fn run(
             Err(_) => return Err(storage("image enhancement worker unavailable")),
         }
     };
+    context.timing_stage(Some("preparing-model"));
     validate(home, path, output_path, model, bytes)?;
     let release = crate::realesrgan::installed_release(home, model)
         .ok_or_else(|| storage("Real-ESRGAN model is not installed"))?;
@@ -114,7 +116,8 @@ pub(crate) fn run(
     fs::write(&input, bytes).map_err(storage)?;
     let stdout = fs::File::create(&log).map_err(storage)?;
     let stderr = stdout.try_clone().map_err(storage)?;
-    let mut child = Command::new(std::env::current_exe().map_err(storage)?)
+    let mut command = Command::new(std::env::current_exe().map_err(storage)?);
+    command
         .arg("__realesrgan_worker")
         .arg(model_path)
         .arg(&input)
@@ -125,47 +128,11 @@ pub(crate) fn run(
         })
         .stdin(Stdio::null())
         .stdout(Stdio::from(stdout))
-        .stderr(Stdio::from(stderr))
-        .spawn()
-        .map_err(storage)?;
-    let status = loop {
-        if let Err(error) = context.check() {
-            let _ = child.kill();
-            let _ = child.wait();
-            return Err(error);
-        }
-        if fs::metadata(&log).is_ok_and(|metadata| metadata.len() > 1024 * 1024) {
-            let _ = child.kill();
-            let _ = child.wait();
-            return Err(invalid("image enhancement worker log exceeds its limit"));
-        }
-        if let Ok(text) = fs::read_to_string(&log) {
-            if let Some(line) = text.lines().last() {
-                let fields: Vec<_> = line.split_whitespace().collect();
-                if fields.len() == 2 {
-                    if let (Some(done), Some(total)) = (
-                        fields[0]
-                            .strip_prefix("tile=")
-                            .and_then(|v| v.parse::<u32>().ok()),
-                        fields[1]
-                            .strip_prefix("total=")
-                            .and_then(|v| v.parse::<u32>().ok()),
-                    ) {
-                        context.report_progress("image-enhancement", Some((done, total)));
-                    }
-                }
-            }
-        }
-        match child.try_wait() {
-            Ok(Some(status)) => break status,
-            Ok(None) => std::thread::sleep(Duration::from_millis(100)),
-            Err(error) => {
-                let _ = child.kill();
-                let _ = child.wait();
-                return Err(storage(error));
-            }
-        }
-    };
+        .stderr(Stdio::from(stderr));
+    context.timing_stage(Some("model-inference"));
+    let mut child = ossia_process::ProcessTree::spawn(&mut command).map_err(storage)?;
+    let status = wait_worker(&mut child, &log, context)?;
+    context.timing_stage(Some("validating-model-output"));
     if !status.success() {
         let message = fs::read_to_string(&log).unwrap_or_default();
         return Err(invalid(format!(
@@ -202,3 +169,51 @@ pub(crate) fn run(
         json!({"action":"enhance-image", "inputPath":path, "outputPath":output_path, "model":model, "scale":2}),
     )
 }
+
+fn wait_worker(
+    child: &mut ossia_process::ProcessTree,
+    log: &Path,
+    context: &RunContext,
+) -> Result<std::process::ExitStatus> {
+    let status = loop {
+        if let Err(error) = context.check() {
+            child.terminate();
+            return Err(error);
+        }
+        if fs::metadata(log).is_ok_and(|metadata| metadata.len() > 1024 * 1024) {
+            child.terminate();
+            return Err(invalid("image enhancement worker log exceeds its limit"));
+        }
+        if let Ok(text) = fs::read_to_string(log) {
+            if let Some(line) = text.lines().last() {
+                let fields: Vec<_> = line.split_whitespace().collect();
+                if fields.len() == 2 {
+                    if let (Some(done), Some(total)) = (
+                        fields[0]
+                            .strip_prefix("tile=")
+                            .and_then(|v| v.parse::<u32>().ok()),
+                        fields[1]
+                            .strip_prefix("total=")
+                            .and_then(|v| v.parse::<u32>().ok()),
+                    ) {
+                        context.report_progress("image-enhancement", Some((done, total)));
+                    }
+                }
+            }
+        }
+        match child.try_wait() {
+            Ok(Some(status)) => break status,
+            Ok(None) => std::thread::sleep(Duration::from_millis(100)),
+            Err(error) => {
+                child.terminate();
+                return Err(storage(error));
+            }
+        }
+    };
+    child.terminate();
+    Ok(status)
+}
+
+#[cfg(test)]
+#[path = "../../tests/utils/image_enhance.rs"]
+mod tests;

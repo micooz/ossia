@@ -209,6 +209,7 @@ impl EngineBackend for RuntimeEngine {
         if format.is_audio() {
             let output =
                 super::audio::transcribe(&self.home, input, format, confirmation, context)?;
+            context.timing_stage(Some("converting-score"));
             let mut report = if context
                 .midi_notation
                 .as_ref()
@@ -245,6 +246,7 @@ impl EngineBackend for RuntimeEngine {
                 serde_json::json!({"errorCode":outcome.as_ref().err().map(|error| error.code),"durationMs":started.elapsed().as_millis() as u64}),
             );
             let (musicxml, mut diagnostics) = outcome?;
+            context.timing_stage(Some("converting-score"));
             let mut report = self.engine.convert_with_options(
                 &musicxml,
                 InputFormat::MusicXml,

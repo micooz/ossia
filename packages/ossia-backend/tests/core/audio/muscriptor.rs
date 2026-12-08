@@ -95,7 +95,15 @@ fn worker_starts_without_visible_console() {
         .stderr(Stdio::piped());
     if std::env::var_os(CHILD).is_some() {
         command.env(CHILD, "worker");
-        configure_worker(&mut command);
+        command.stdout(Stdio::null()).stderr(Stdio::null());
+        let mut worker = ossia_process::ProcessTree::spawn(&mut command).unwrap();
+        loop {
+            if let Some(status) = worker.try_wait().unwrap() {
+                assert!(status.success());
+                return;
+            }
+            std::thread::sleep(Duration::from_millis(10));
+        }
     } else {
         command.env(CHILD, "parent");
         command.creation_flags(DETACHED_PROCESS);

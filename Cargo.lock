@@ -3748,6 +3748,7 @@ dependencies = [
  "ossia-integrations",
  "ossia-library",
  "ossia-models",
+ "ossia-process",
  "ossia-score",
  "ossia-types",
  "percent-encoding",
@@ -3813,6 +3814,7 @@ dependencies = [
  "midly",
  "music21",
  "ossia-midi-notation",
+ "ossia-process",
  "ossia-score",
  "ossia-types",
  "png",
@@ -3884,11 +3886,20 @@ dependencies = [
  "libc",
  "num-rational",
  "ort",
+ "ossia-process",
  "ossia-types",
  "quick-xml 0.42.0",
  "serde",
  "serde_json",
  "tempfile",
+ "windows-sys 0.101.0",
+]
+
+[[package]]
+name = "ossia-process"
+version = "0.1.0"
+dependencies = [
+ "libc",
  "windows-sys 0.101.0",
 ]
 

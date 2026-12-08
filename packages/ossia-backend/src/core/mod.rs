@@ -1,5 +1,6 @@
 mod audio;
 pub(super) mod model_services;
+mod worker;
 use crate::*;
 use ossia_engine::{CompileOptions, RunContext};
 use ossia_library::{BeginEditRequest, CommitRequest, EngineBackend, Library};
@@ -27,7 +28,6 @@ mod omr;
 mod storage;
 mod trash;
 mod watch;
-mod worker;
 pub(crate) use engine::RuntimeEngine;
 use jobs::Pending;
 

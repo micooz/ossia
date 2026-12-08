@@ -61,6 +61,16 @@ mod process_tests {
     }
 
     #[test]
+    fn timeout_terminates_descendants() {
+        let (root, job, mut config) = fixture("(sleep 2; touch ../../escaped) & wait");
+        config.max_job_seconds = 1;
+        let error = run(&job, &job.join("input.pdf"), &config, &|| Ok(())).unwrap_err();
+        assert_eq!(error.detail.unwrap()["reason"], "omr-timeout");
+        std::thread::sleep(Duration::from_millis(1100));
+        assert!(!root.path().join("escaped").exists());
+    }
+
+    #[test]
     fn output_limit_stops_the_process() {
         let (_root, job, config) = fixture("yes x | head -c 100000; sleep 5");
         let error = run(&job, &job.join("input.pdf"), &config, &|| Ok(())).unwrap_err();

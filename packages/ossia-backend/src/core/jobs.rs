@@ -174,6 +174,9 @@ impl Runtime {
             let mut retained = VecDeque::new();
             while let Some(old) = state.pending.pop_front() {
                 if old.preview && old.job.document_id == job.document_id {
+                    crate::diagnostics::with_job(old.job.job_id.to_string(), || {
+                        old.context.timing_stage(None)
+                    });
                     self.library.transition_job(
                         old.job.job_id,
                         JobState::Queued,
@@ -220,6 +223,7 @@ impl Runtime {
                 .model_service_config
                 .clone_from(&args.model_service_config);
         }
+        context.timing_stage(Some("queued"));
         state.pending.push_back(Pending {
             job: job.clone(),
             work,
@@ -577,7 +581,14 @@ impl Runtime {
         if let Some(running) = state.running.get(&id) {
             running.context.cancellation.cancel();
         }
-        state.pending.retain(|p| p.job.job_id != id);
+        state.pending.retain(|p| {
+            if p.job.job_id == id {
+                crate::diagnostics::with_job(id.to_string(), || p.context.timing_stage(None));
+                false
+            } else {
+                true
+            }
+        });
         for _ in 0..2 {
             if !matches!(job.state, JobState::Queued | JobState::Running)
                 || job.phase == "cancelling"
@@ -700,7 +711,13 @@ impl Runtime {
                     let worker_request_id = request_id.clone();
                     let result = tokio::task::spawn_blocking(move || {
                         crate::diagnostics::with_request(worker_request_id, || {
-                            crate::diagnostics::with_job(id.to_string(), || worker.run(task))
+                            crate::diagnostics::with_job(id.to_string(), || {
+                                task.context.timing_stage(Some("executing"));
+                                let context = task.context.clone();
+                                let result = worker.run(task);
+                                context.timing_stage(None);
+                                result
+                            })
                         })
                     })
                     .await;
