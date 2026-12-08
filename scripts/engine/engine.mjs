@@ -101,6 +101,29 @@ export function lilypondBin(dir) {
 function command(dir, tool) {
   return [confined(dir, tool.program), tool.args.map((arg) => confined(dir, arg))];
 }
+export function writeWindowsFontconfig(root, env = process.env) {
+  const windows = env.WINDIR || env.SystemRoot || 'C:\\Windows';
+  const directories = [path.join(windows, 'Fonts')];
+  if (env.LOCALAPPDATA) directories.push(path.join(env.LOCALAPPDATA, 'Microsoft/Windows/Fonts'));
+  const entries = directories
+    .filter((dir) => fs.existsSync(dir) && fs.statSync(dir).isDirectory())
+    .map((dir) => {
+      const escaped = dir
+        .replaceAll('\\', '/')
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;');
+      return `  <dir>${escaped}</dir>\n`;
+    })
+    .join('');
+  const config = path.join(root, 'fonts.conf');
+  fs.writeFileSync(
+    config,
+    `<?xml version="1.0"?>\n<!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd">\n<fontconfig>\n${entries}  <cachedir prefix="xdg">fontconfig</cachedir>\n</fontconfig>\n`,
+  );
+  return config;
+}
 export function verifyTree(dir, lock, native = true) {
   if (!lock.archive) throw new Error(`${lock.target} is unbuilt; use the locked native recipe`);
   const inventory = JSON.parse(fs.readFileSync(confined(dir, 'resources.json'), 'utf8'));
@@ -151,6 +174,7 @@ export function verifyTree(dir, lock, native = true) {
       PYTHONDONTWRITEBYTECODE: '1',
       LC_ALL: 'C.UTF-8',
     };
+    if (process.platform === 'win32') env.FONTCONFIG_FILE = writeWindowsFontconfig(scratch);
     for (const key of ['PYTHONHOME', 'PYTHONPATH', 'GUILE_LOAD_PATH', 'GUILE_LOAD_COMPILED_PATH'])
       delete env[key];
     for (const tool of Object.values(lock.tools)) {

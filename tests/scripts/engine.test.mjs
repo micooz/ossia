@@ -14,8 +14,26 @@ import {
   readLock,
   sha256,
   verifyTree,
+  writeWindowsFontconfig,
   writeInventory,
 } from '../../scripts/engine/engine.mjs';
+
+test('Windows verification font configuration uses available fonts and an isolated cache', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ossia-fontconfig-'));
+  try {
+    const windows = path.join(root, 'Windows & system');
+    const local = path.join(root, 'local');
+    fs.mkdirSync(path.join(windows, 'Fonts'), { recursive: true });
+    fs.mkdirSync(path.join(local, 'Microsoft/Windows/Fonts'), { recursive: true });
+    const config = writeWindowsFontconfig(root, { WINDIR: windows, LOCALAPPDATA: local });
+    const xml = fs.readFileSync(config, 'utf8');
+    assert.ok(xml.includes('Windows &amp; system/Fonts'));
+    assert.ok(xml.includes('local/Microsoft/Windows/Fonts'));
+    assert.ok(xml.includes('<cachedir prefix="xdg">fontconfig</cachedir>'));
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
 
 test('engine lock declares actual launchers', () => {
   const lock = parseLock(
