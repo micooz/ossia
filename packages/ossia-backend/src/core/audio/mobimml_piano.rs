@@ -162,6 +162,11 @@ pub(super) fn transcribe(
         .stderr(log);
     context.timing_stage(Some("model-inference"));
     let mut child = ossia_process::ProcessTree::spawn(&mut command).map_err(|e| {
+        crate::diagnostics::event(
+            "warn",
+            "model.worker_failed",
+            serde_json::json!({"tool":"piano","phase":"spawn"}),
+        );
         AppError::new(
             ErrorCode::RuntimeUnavailable,
             format!("Cannot start piano worker: {e}"),

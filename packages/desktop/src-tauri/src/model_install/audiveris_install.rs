@@ -103,12 +103,14 @@ impl AudiverisInstallManager {
                 Err(error) => return Err(failure(error)),
             }
         }
+        super::model_deleted("audiveris", None);
         Ok(())
     }
 
     fn start(&self, home: std::path::PathBuf, enabled: bool, update: bool) {
         let mut state = self.inner.lock().unwrap_or_else(|error| error.into_inner());
         if let Some(cancel) = state.cancel.take() {
+            super::install_cancelled("audiveris", None);
             let _ = cancel.send(true);
         }
         state.generation += 1;
@@ -131,6 +133,9 @@ impl AudiverisInstallManager {
         let inner = self.inner.clone();
         let source = ossia_backend::preferences::load(&home).map(|p| p.update_source);
         tauri::async_runtime::spawn(async move {
+            super::install_started("audiveris", None);
+            let started = std::time::Instant::now();
+            let cancelled = receiver.clone();
             #[cfg(any(
                 target_os = "macos",
                 all(target_os = "windows", target_arch = "x86_64")
@@ -149,6 +154,7 @@ impl AudiverisInstallManager {
                 let _ = (receiver, source);
                 Err(failure("Unsupported platform"))
             };
+            super::install_finished("audiveris", None, started, &result, *cancelled.borrow());
             let installed = result.is_ok();
             finish_install(&home, &inner, generation, result, !update);
             if installed {

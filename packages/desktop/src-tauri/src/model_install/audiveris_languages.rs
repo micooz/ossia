@@ -85,6 +85,10 @@ impl AudiverisLanguageManager {
         for (&language, task) in tasks.iter_mut() {
             if task.downloading {
                 if let Some(cancel) = task.cancel.take() {
+                    super::install_cancelled(
+                        "audiveris-language",
+                        Some(serde_json::json!(language)),
+                    );
                     let _ = cancel.send(true);
                 }
                 task.generation += 1;
@@ -108,17 +112,22 @@ impl AudiverisLanguageManager {
             .audiveris_languages
             .retain(|item| *item != language);
         ossia_backend::preferences::save(home, &preferences)?;
-        match fs::remove_file(ocr_data::path(home, language)) {
+        let result = match fs::remove_file(ocr_data::path(home, language)) {
             Ok(()) => Ok(()),
             Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(()),
             Err(error) => Err(failure(error)),
+        };
+        if result.is_ok() {
+            super::model_deleted("audiveris-language", Some(serde_json::json!(language)));
         }
+        result
     }
 
     fn start(&self, home: PathBuf, language: AudiverisLanguage, enabled: bool, update: bool) {
         let mut tasks = self.tasks.lock().unwrap_or_else(|error| error.into_inner());
         let task = tasks.entry(language).or_default();
         if let Some(cancel) = task.cancel.take() {
+            super::install_cancelled("audiveris-language", Some(serde_json::json!(language)));
             let _ = cancel.send(true);
         }
         task.generation += 1;
@@ -149,6 +158,9 @@ impl AudiverisLanguageManager {
         let tasks = self.tasks.clone();
         let source = ossia_backend::preferences::load(&home).map(|p| p.update_source);
         tauri::async_runtime::spawn(async move {
+            super::install_started("audiveris-language", Some(serde_json::json!(language)));
+            let started = std::time::Instant::now();
+            let cancelled = receiver.clone();
             let result = match source {
                 Ok(source) => {
                     download_from_source(
@@ -163,6 +175,13 @@ impl AudiverisLanguageManager {
                 }
                 Err(error) => Err(error),
             };
+            super::install_finished(
+                "audiveris-language",
+                Some(serde_json::json!(language)),
+                started,
+                &result,
+                *cancelled.borrow(),
+            );
             finish_download(&home, &tasks, language, generation, result, !update);
         });
     }

@@ -11,6 +11,7 @@ name = "ossia-api"
 path = "src/main.rs"
 
 [dependencies]
+ossia-log = { path = "../ossia-log" }
 ossia-models = { path = "../ossia-models" }
 ossia-types = { path = "../ossia-types" }
 axum = { version = "0.8", features = ["multipart"] }

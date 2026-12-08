@@ -3715,6 +3715,7 @@ version = "0.1.0"
 dependencies = [
  "axum",
  "clap",
+ "ossia-log",
  "ossia-models",
  "ossia-types",
  "reqwest",
@@ -3747,6 +3748,7 @@ dependencies = [
  "ossia-engine",
  "ossia-integrations",
  "ossia-library",
+ "ossia-log",
  "ossia-models",
  "ossia-process",
  "ossia-score",
@@ -3864,6 +3866,22 @@ dependencies = [
  "serde_json",
  "tempfile",
  "tracing",
+]
+
+[[package]]
+name = "ossia-log"
+version = "0.1.0"
+dependencies = [
+ "chrono",
+ "fs2",
+ "libc",
+ "serde_json",
+ "tempfile",
+ "tracing",
+ "tracing-subscriber",
+ "uuid",
+ "widestring",
+ "windows-sys 0.101.0",
 ]
 
 [[package]]

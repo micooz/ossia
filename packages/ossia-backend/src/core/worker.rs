@@ -9,7 +9,13 @@ pub(super) fn wait_audio(
     model: &str,
     context: &RunContext,
 ) -> Result<ExitStatus> {
-    loop {
+    let started = std::time::Instant::now();
+    crate::diagnostics::event(
+        "info",
+        "model.worker_started",
+        serde_json::json!({"tool":model}),
+    );
+    let result = (|| loop {
         if let Err(error) = context.check() {
             child.terminate();
             return Err(error);
@@ -31,7 +37,17 @@ pub(super) fn wait_audio(
             return Ok(status);
         }
         std::thread::sleep(Duration::from_millis(50));
-    }
+    })();
+    crate::diagnostics::event(
+        if result.as_ref().is_ok_and(ExitStatus::success) {
+            "info"
+        } else {
+            "warn"
+        },
+        "model.worker_finished",
+        serde_json::json!({"tool":model,"success":result.as_ref().is_ok_and(ExitStatus::success),"exitCode":result.as_ref().ok().and_then(ExitStatus::code),"errorCode":result.as_ref().err().map(|error| error.code),"durationMs":started.elapsed().as_millis() as u64}),
+    );
+    result
 }
 
 #[cfg(test)]

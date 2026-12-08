@@ -130,8 +130,29 @@ pub(crate) fn run(
         .stdout(Stdio::from(stdout))
         .stderr(Stdio::from(stderr));
     context.timing_stage(Some("model-inference"));
-    let mut child = ossia_process::ProcessTree::spawn(&mut command).map_err(storage)?;
-    let status = wait_worker(&mut child, &log, context)?;
+    let started = std::time::Instant::now();
+    crate::diagnostics::event(
+        "info",
+        "model.worker_started",
+        json!({"model":model,"tool":"realesrgan"}),
+    );
+    let mut child = ossia_process::ProcessTree::spawn(&mut command).map_err(|error| {
+        crate::diagnostics::event(
+            "warn",
+            "model.worker_failed",
+            json!({"model":model,"tool":"realesrgan","phase":"spawn"}),
+        );
+        storage(error)
+    })?;
+    let status = wait_worker(&mut child, &log, context).map_err(|error| {
+        crate::diagnostics::event("warn", "model.worker_failed", json!({"model":model,"tool":"realesrgan","phase":"execute","errorCode":error.code,"durationMs":started.elapsed().as_millis() as u64}));
+        error
+    })?;
+    crate::diagnostics::event(
+        if status.success() { "info" } else { "warn" },
+        "model.worker_finished",
+        json!({"model":model,"tool":"realesrgan","success":status.success(),"exitCode":status.code(),"durationMs":started.elapsed().as_millis() as u64}),
+    );
     context.timing_stage(Some("validating-model-output"));
     if !status.success() {
         let message = fs::read_to_string(&log).unwrap_or_default();

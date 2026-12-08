@@ -77,6 +77,7 @@ impl OssiaOmrClient {
                 .map_err(http_error)?;
             decode(response)
         })?;
+        crate::diagnostics::event("info", "omr.remote_job", json!({"remoteJobId":job.job_id}));
         context.timing_stage(Some("remote-wait"));
         let result = phase("wait", || self.wait(&job.job_id, context));
         match result {

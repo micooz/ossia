@@ -26,11 +26,17 @@ pub(crate) fn spawn(
                     continue;
                 }
                 Err(error) => {
+                    crate::diagnostic(
+                        "omr.queue_failed",
+                        serde_json::json!({"success":false,"phase":"claim","errorCode":error.code}),
+                    );
                     println!("ossia-api OMR queue error: {}", error.message);
                     thread::sleep(Duration::from_secs(1));
                     continue;
                 }
             };
+            let started = std::time::Instant::now();
+            crate::diagnostic("omr.started", serde_json::json!({"jobId":record.job_id}));
             let cancel = Arc::new(AtomicBool::new(false));
             cancels
                 .lock()
@@ -57,6 +63,10 @@ pub(crate) fn spawn(
                     let _ = queue.set_phase(record.job_id, "validating");
                 },
             );
+            crate::diagnostic(
+                "omr.finished",
+                serde_json::json!({"jobId":record.job_id,"success":result.is_ok(),"errorCode":result.as_ref().err().map(|error| error.code),"durationMs":started.elapsed().as_millis() as u64}),
+            );
             if stop.load(Ordering::Acquire) {
                 break;
             }
@@ -70,6 +80,10 @@ pub(crate) fn spawn(
                         &diagnostics,
                         None,
                     ) {
+                        crate::diagnostic(
+                            "omr.queue_failed",
+                            serde_json::json!({"success":false,"phase":"finish","jobId":record.job_id,"errorCode":error.code}),
+                        );
                         println!("ossia-api OMR queue error: {}", error.message);
                     }
                 }
@@ -93,6 +107,10 @@ pub(crate) fn spawn(
                         &diagnostics,
                         Some(&error),
                     ) {
+                        crate::diagnostic(
+                            "omr.queue_failed",
+                            serde_json::json!({"success":false,"phase":"finish","jobId":record.job_id,"errorCode":error.code}),
+                        );
                         println!("ossia-api OMR queue error: {}", error.message);
                     }
                 }
@@ -102,6 +120,10 @@ pub(crate) fn spawn(
                 .expect("OMR cancellation map poisoned")
                 .remove(&record.job_id);
             if let Err(error) = queue.prune_terminal() {
+                crate::diagnostic(
+                    "omr.queue_failed",
+                    serde_json::json!({"success":false,"phase":"cleanup","errorCode":error.code}),
+                );
                 println!("ossia-api OMR cleanup error: {}", error.message);
             }
         }

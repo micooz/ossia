@@ -61,6 +61,11 @@ impl UpdateService {
         let notes_path = notes::notes_path(home);
         let cache = notes::load(&notes_path).unwrap_or_else(|error| {
             eprintln!("ossia: cannot read update notes cache: {error}");
+            ossia_backend::diagnostics::event(
+                "warn",
+                "update.storage_failed",
+                serde_json::json!({"phase":"read-notes"}),
+            );
             NotesCache::default()
         });
         let mut service = Self::from_parts(
@@ -241,6 +246,11 @@ impl UpdateService {
         if let Some(home) = &self.status_home {
             if let Err(error) = ossia_backend::update_status::clear(home) {
                 eprintln!("ossia: cannot clear update status: {error}");
+                ossia_backend::diagnostics::event(
+                    "warn",
+                    "update.storage_failed",
+                    serde_json::json!({"phase":"clear-status"}),
+                );
             }
         }
     }
@@ -249,6 +259,11 @@ impl UpdateService {
         if let Some(home) = &self.status_home {
             if let Err(error) = ossia_backend::update_status::write(home, snapshot) {
                 eprintln!("ossia: cannot save update status: {error}");
+                ossia_backend::diagnostics::event(
+                    "warn",
+                    "update.storage_failed",
+                    serde_json::json!({"phase":"save-status"}),
+                );
             }
         }
     }
@@ -403,6 +418,11 @@ impl UpdateService {
                     Ok(cache) => cache,
                     Err(error) => {
                         eprintln!("ossia: cannot cache update notes: {error}");
+                        ossia_backend::diagnostics::event(
+                            "warn",
+                            "update.storage_failed",
+                            serde_json::json!({"phase":"cache-notes"}),
+                        );
                         NotesCache::default()
                     }
                 };

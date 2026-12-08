@@ -42,6 +42,7 @@ async fn authorize(State(service): State<Service>, request: Request, next: Next)
         })
         .unwrap_or_default();
     if !constant_time_eq(supplied.as_bytes(), service.token.as_bytes()) {
+        crate::diagnostic("api.auth_rejected", json!({}));
         return ApiError(AppError::new(
             ErrorCode::Unauthorized,
             "OMR bearer token is missing or invalid",
@@ -121,6 +122,10 @@ async fn submit(
     })
     .await
     .map_err(|error| ApiError(AppError::new(ErrorCode::StorageError, error.to_string())))??;
+    crate::diagnostic(
+        "omr.queued",
+        json!({"jobId":job.job_id,"format":metadata.source_format}),
+    );
     Ok((StatusCode::ACCEPTED, Json(job)))
 }
 

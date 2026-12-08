@@ -307,6 +307,11 @@ pub(super) fn transcribe(
     }
     context.timing_stage(Some("model-inference"));
     let mut child = ossia_process::ProcessTree::spawn(&mut command).map_err(|error| {
+        crate::diagnostics::event(
+            "warn",
+            "model.worker_failed",
+            serde_json::json!({"tool":"muscriptor","model":variant,"phase":"spawn"}),
+        );
         AppError::new(
             ErrorCode::RuntimeUnavailable,
             format!("Cannot start MuScriptor worker: {error}"),

@@ -55,6 +55,7 @@ impl Manager {
     pub fn cancel(&self) {
         let mut state = self.state.lock().unwrap_or_else(|e| e.into_inner());
         if let Some(cancel) = state.cancel.take() {
+            super::install_cancelled("mobimml-piano", None);
             let _ = cancel.send(true);
         }
         state.generation += 1;
@@ -72,7 +73,11 @@ impl Manager {
         drop(state);
         let shared = self.state.clone();
         tauri::async_runtime::spawn(async move {
+            super::install_started("mobimml-piano", None);
+            let started = std::time::Instant::now();
+            let cancelled = receiver.clone();
             let result = install(&home, receiver, shared.clone(), generation).await;
+            super::install_finished("mobimml-piano", None, started, &result, *cancelled.borrow());
             let installed = result.is_ok();
             let mut state = shared.lock().unwrap_or_else(|e| e.into_inner());
             if state.generation == generation {
@@ -107,6 +112,7 @@ impl Manager {
         let mut preferences = ossia_backend::preferences::load(home)?;
         preferences.mobimml_piano_enabled = false;
         ossia_backend::preferences::save(home, &preferences)?;
+        super::model_deleted("mobimml-piano", None);
         Ok(())
     }
 }

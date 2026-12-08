@@ -53,6 +53,11 @@ async fn scheduled_check(management: &Management, update: &UpdateService) -> Sch
         Ok(config) => config,
         Err(error) => {
             eprintln!("ossia: cannot start automatic update checks: {error}");
+            ossia_backend::diagnostics::event(
+                "warn",
+                "update.storage_failed",
+                serde_json::json!({"phase":"scheduler"}),
+            );
             return ScheduledCheck::Stop;
         }
     };
@@ -60,6 +65,11 @@ async fn scheduled_check(management: &Management, update: &UpdateService) -> Sch
         Ok(preferences) => preferences,
         Err(error) => {
             eprintln!("ossia: cannot read preferences for the update check: {error}");
+            ossia_backend::diagnostics::event(
+                "warn",
+                "update.storage_failed",
+                serde_json::json!({"phase":"preferences"}),
+            );
             return ScheduledCheck::Retry;
         }
     };
@@ -68,6 +78,11 @@ async fn scheduled_check(management: &Management, update: &UpdateService) -> Sch
         Ok(token) => token,
         Err(error) => {
             eprintln!("ossia: invalid GitHub token: {error}");
+            ossia_backend::diagnostics::event(
+                "warn",
+                "update.storage_failed",
+                serde_json::json!({"phase":"credentials"}),
+            );
             return ScheduledCheck::Retry;
         }
     };
@@ -97,6 +112,11 @@ pub(crate) fn start_update_schedule(app: tauri::AppHandle, management: Managemen
             {
                 if let Err(error) = ossia_backend::update_status::clear(&config.home) {
                     eprintln!("ossia: cannot clear update status: {error}");
+                    ossia_backend::diagnostics::event(
+                        "warn",
+                        "update.storage_failed",
+                        serde_json::json!({"phase":"clear-status"}),
+                    );
                 }
             }
         }

@@ -96,7 +96,9 @@ layout at desktop startup, Ossia waits for its active jobs and requests a stop
 before migrating the model files. A failed install restarts the backend if it
 was running before. A successful install schedules the new executable with
 the original arguments and exits. The relaunch log is
-`<data-directory>/logs/relaunch.log`.
+`<data-directory>/logs/relaunch.log`. Before a relaunch, the file is cleared
+if it has reached 5 MiB; output from that relaunch may exceed the threshold.
+It contains process output and does not have the structured log's field filtering.
 
 ## Release notes
 

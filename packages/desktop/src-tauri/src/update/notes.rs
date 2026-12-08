@@ -97,6 +97,11 @@ pub fn remember(
     }
     if let Err(error) = save(path, &cache) {
         eprintln!("ossia: cannot save update notes cache: {error}");
+        ossia_backend::diagnostics::event(
+            "warn",
+            "update.storage_failed",
+            serde_json::json!({"phase":"save-notes"}),
+        );
     }
     Ok(cache)
 }

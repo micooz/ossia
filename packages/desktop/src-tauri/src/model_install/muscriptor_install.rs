@@ -107,6 +107,7 @@ impl Manager {
         let task = self.task(model);
         let mut state = task.lock().unwrap_or_else(|e| e.into_inner());
         if let Some(cancel) = state.cancel.take() {
+            super::install_cancelled("muscriptor", Some(serde_json::json!(model)));
             let _ = cancel.send(true);
         }
         state.generation += 1;
@@ -123,6 +124,7 @@ impl Manager {
             let mut state = task.lock().unwrap_or_else(|e| e.into_inner());
             if state.downloading {
                 if let Some(cancel) = state.cancel.take() {
+                    super::install_cancelled("muscriptor", Some(serde_json::json!(model)));
                     let _ = cancel.send(true);
                 }
                 state.generation += 1;
@@ -161,6 +163,7 @@ impl Manager {
         for release in ossia_backend::muscriptor::releases(model) {
             remove_release(home, model, &release)?;
         }
+        super::model_deleted("muscriptor", Some(serde_json::json!(model)));
         Ok(())
     }
 
@@ -179,6 +182,9 @@ impl Manager {
         drop(state);
         let source = ossia_backend::preferences::load(&home).map(|p| p.update_source);
         tauri::async_runtime::spawn(async move {
+            super::install_started("muscriptor", Some(serde_json::json!(model)));
+            let started = std::time::Instant::now();
+            let cancelled = receiver.clone();
             let result = match source {
                 Ok(source) => {
                     install_from_source(&home, receiver, inner.clone(), generation, model, source)
@@ -186,6 +192,13 @@ impl Manager {
                 }
                 Err(error) => Err(error),
             };
+            super::install_finished(
+                "muscriptor",
+                Some(serde_json::json!(model)),
+                started,
+                &result,
+                *cancelled.borrow(),
+            );
             let installed = result.is_ok();
             finish_install(&home, &inner, generation, model, result);
             if installed {

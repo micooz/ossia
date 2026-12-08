@@ -4,6 +4,54 @@ use ossia_types::{ContentHash, OmrSourceFormat};
 use std::{fs, os::unix::fs::PermissionsExt, path::PathBuf, time::Instant};
 
 #[test]
+fn worker_lifecycle_is_recorded_in_shared_diagnostics() {
+    const VARIABLE: &str = "OSSIA_TEST_API_DIAGNOSTIC_HOME";
+    if let Some(home) = std::env::var_os(VARIABLE) {
+        let home = PathBuf::from(home);
+        ossia_log::init(&home, "api");
+        mock_audiveris_runs_through_the_worker();
+        ossia_log::flush();
+        let log = fs::read_dir(home.join("logs"))
+            .unwrap()
+            .filter_map(|entry| entry.ok())
+            .find(|entry| {
+                entry
+                    .path()
+                    .extension()
+                    .is_some_and(|extension| extension == "jsonl")
+            })
+            .unwrap()
+            .path();
+        let content = fs::read_to_string(log).unwrap();
+        let records: Vec<serde_json::Value> = content
+            .lines()
+            .map(|line| serde_json::from_str(line).unwrap())
+            .collect();
+        let started = records
+            .iter()
+            .find(|event| event["event"] == "omr.started")
+            .unwrap();
+        assert_eq!(started["role"], "api");
+        assert!(records.iter().any(|event| event["event"] == "omr.finished"
+            && event["jobId"] == started["jobId"]
+            && event["success"] == true));
+        assert!(!content.contains("mock warning"));
+        return;
+    }
+    let home = tempfile::tempdir().unwrap();
+    let name = format!(
+        "{}::worker_lifecycle_is_recorded_in_shared_diagnostics",
+        module_path!().split_once("::").unwrap().1
+    );
+    assert!(std::process::Command::new(std::env::current_exe().unwrap())
+        .args(["--exact", &name])
+        .env(VARIABLE, home.path())
+        .status()
+        .unwrap()
+        .success());
+}
+
+#[test]
 fn mock_audiveris_runs_through_the_worker() {
     let root = tempfile::tempdir().unwrap();
     let executable = root.path().join("Audiveris");
