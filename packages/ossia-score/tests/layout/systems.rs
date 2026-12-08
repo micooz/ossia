@@ -85,3 +85,42 @@ fn staff_ids_outside_the_system_group_fall_back_to_geometry() {
     .unwrap();
     assert_eq!(systems.len(), 2);
 }
+
+#[test]
+fn short_tuplet_brackets_near_staff_lines_do_not_hide_staves() {
+    let mut lines = (10..=14)
+        .chain(25..=29)
+        .map(|y| SvgElement {
+            kind: "line".into(),
+            bbox: BBox {
+                x0: 8.,
+                y0: y as f64,
+                x1: 108.,
+                y1: y as f64,
+            },
+            anchor: None,
+        })
+        .collect::<Vec<_>>();
+    lines.push(SvgElement {
+        kind: "line".into(),
+        bbox: BBox {
+            x0: 40.,
+            y0: 23.6,
+            x1: 45.4,
+            y1: 23.6,
+        },
+        anchor: None,
+    });
+    let (_, systems) = systems(
+        &lines,
+        &[],
+        &[StaffKind::Notation, StaffKind::Notation],
+        false,
+    )
+    .unwrap();
+    assert_eq!(systems.len(), 1);
+    assert_eq!(
+        (systems[0].staves[1].top, systems[0].staves[1].bot),
+        (25., 29.)
+    );
+}

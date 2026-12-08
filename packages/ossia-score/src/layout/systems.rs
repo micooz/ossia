@@ -35,10 +35,30 @@ fn ruled_staves(
     elements: &[SvgElement],
     staff_kinds: &[StaffKind],
 ) -> Result<(f64, Vec<StaffGeometry>), AppError> {
-    let lines: Vec<_> = elements
+    let horizontal: Vec<_> = elements
         .iter()
         .filter(|e| {
             e.kind == "line" && (e.bbox.y1 - e.bbox.y0).abs() < 1e-6 && e.bbox.x1 - e.bbox.x0 > 5.
+        })
+        .collect();
+    // Staff rules share horizontal endpoints; isolated tuplet brackets or ledger
+    // lines near a staff must not become extra staff rules.
+    let lines: Vec<_> = horizontal
+        .iter()
+        .copied()
+        .filter(|line| {
+            sorted_unique(
+                horizontal
+                    .iter()
+                    .filter(|other| {
+                        (other.bbox.x0 - line.bbox.x0).abs() < 0.01
+                            && (other.bbox.x1 - line.bbox.x1).abs() < 0.01
+                    })
+                    .map(|other| rounded(other.bbox.y0, 1000.))
+                    .collect(),
+            )
+            .len()
+                >= 3
         })
         .collect();
     let ys = sorted_unique(lines.iter().map(|e| rounded(e.bbox.y0, 1000.)).collect());

@@ -1,5 +1,10 @@
 [
   {
+    "id": "duet-grace-tuplets",
+    "reason": "Grace-note audition and measure selection through tuplets",
+    "ranges": [[0, 3]]
+  },
+  {
     "id": "xinhu-ledger",
     "reason": "High ledger-line note selection",
     "ranges": [

@@ -112,16 +112,146 @@ struct RhythmScan {
     time_signatures: Vec<(usize, MeterFraction)>,
 }
 
+fn music_group_end(events: &[Token], open: usize) -> Option<usize> {
+    if events.get(open)?.raw != "{" {
+        return None;
+    }
+    let mut depth = 1usize;
+    let mut index = open + 1;
+    while depth > 0 {
+        let next = events.get(index)?;
+        if next.raw == "{" {
+            depth += 1;
+        }
+        if next.raw == "}" {
+            depth -= 1;
+        }
+        index += 1;
+    }
+    Some(index)
+}
+
 fn rhythmic_atoms(events: &[Token]) -> Option<RhythmScan> {
     let mut atoms = Vec::new();
     let mut time_signatures = Vec::new();
     let mut duration = MeterFraction::new(1, 4)?;
+    let mut scale = MeterFraction::new(1, 1)?;
+    let mut scales = Vec::new();
+    let mut explicit_after_grace = false;
+    let mut after_grace_opens = Vec::new();
     let mut index = 0;
     while index < events.len() {
         let token = &events[index];
         if token.trivia() || token.mode != Mode::Music {
             index += 1;
             continue;
+        }
+        if after_grace_opens.last() == Some(&index) {
+            index = music_group_end(events, index)?;
+            after_grace_opens.pop();
+            explicit_after_grace = true;
+            continue;
+        }
+        if token.command() == Some("afterGrace") {
+            // Count the main expression and skip its following grace group.
+            let next = |from: usize| {
+                events
+                    .iter()
+                    .enumerate()
+                    .skip(from)
+                    .find(|(_, next)| !next.trivia())
+                    .map(|(index, _)| index)
+            };
+            let mut main = next(index + 1)?;
+            if events[main].kind == TokenKind::Num {
+                fraction(&events[main].raw)?;
+                main = next(main + 1)?;
+            }
+            let end = if events[main].raw == "{" {
+                music_group_end(events, main)? - 1
+            } else {
+                match events[main].kind {
+                    TokenKind::Note | TokenKind::Rest => main,
+                    TokenKind::ChordO => {
+                        events
+                            .iter()
+                            .enumerate()
+                            .skip(main + 1)
+                            .find(|(_, t)| t.kind == TokenKind::ChordC)?
+                            .0
+                    }
+                    _ => return None,
+                }
+            };
+            let (_, _, last) = scaled_duration(events, end + 1, MeterFraction::new(1, 1)?)?;
+            if events[main].raw == "{" && last != end {
+                return None;
+            }
+            let open = next(last + 1)?;
+            if events[open].raw != "{" {
+                return None;
+            }
+            after_grace_opens.push(open);
+            index = main;
+            continue;
+        }
+        if matches!(token.command(), Some("tuplet" | "times" | "scaleDurations")) {
+            let (ratio_index, ratio_token) = events
+                .iter()
+                .enumerate()
+                .skip(index + 1)
+                .find(|(_, next)| !next.trivia())?;
+            let ratio = fraction(&ratio_token.raw)?;
+            if ratio.numerator == 0 {
+                return None;
+            }
+            let open = events
+                .iter()
+                .enumerate()
+                .skip(ratio_index + 1)
+                .find(|(_, next)| !next.trivia())?
+                .0;
+            if events[open].raw != "{" {
+                return None;
+            }
+            let factor = if token.command() == Some("tuplet") {
+                MeterFraction::new(ratio.denominator, ratio.numerator)?
+            } else {
+                ratio
+            };
+            scales.push((scale, true));
+            scale = scale.multiply(factor)?;
+            index = open + 1;
+            continue;
+        }
+        if matches!(
+            token.command(),
+            Some("grace" | "acciaccatura" | "appoggiatura" | "slashedGrace")
+        ) {
+            let open = events
+                .iter()
+                .enumerate()
+                .skip(index + 1)
+                .find(|(_, next)| !next.trivia())?
+                .0;
+            index = music_group_end(events, open)?;
+            explicit_after_grace = true;
+            continue;
+        }
+        if token.raw == "{" {
+            scales.push((scale, false));
+            index += 1;
+            continue;
+        }
+        if token.raw == "}" {
+            if let Some((previous, _)) = scales.pop() {
+                scale = previous;
+            }
+            index += 1;
+            continue;
+        }
+        if token.raw == "<<" || token.raw == ">>" {
+            return None;
         }
         if token.command() == Some("time") {
             let signature = events[index + 1..]
@@ -136,14 +266,6 @@ fn rhythmic_atoms(events: &[Token]) -> Option<RhythmScan> {
             matches!(
                 command,
                 "partial"
-                    | "tuplet"
-                    | "times"
-                    | "scaleDurations"
-                    | "grace"
-                    | "acciaccatura"
-                    | "appoggiatura"
-                    | "slashedGrace"
-                    | "afterGrace"
                     | "cadenzaOn"
                     | "cadenzaOff"
                     | "breve"
@@ -164,10 +286,11 @@ fn rhythmic_atoms(events: &[Token]) -> Option<RhythmScan> {
             let (length, byte_end, last_index) =
                 scaled_duration(events, number_index + 1, duration_number(&number.raw)?)?;
             duration = length;
+            explicit_after_grace = false;
             atoms.push(RhythmicAtom {
                 byte_start: token.byte_start,
                 byte_end,
-                duration,
+                duration: duration.multiply(scale)?,
                 compact: true,
                 explicit: true,
             });
@@ -180,13 +303,17 @@ fn rhythmic_atoms(events: &[Token]) -> Option<RhythmScan> {
                 .position(|next| next.kind == TokenKind::ChordC)
                 .map(|offset| index + 1 + offset)?;
             let written = note_duration(&events[close].raw);
+            if explicit_after_grace && written.is_none() {
+                return None;
+            }
             let (length, byte_end, last_index) =
                 scaled_duration(events, close + 1, written.unwrap_or(duration))?;
             duration = length;
+            explicit_after_grace = false;
             atoms.push(RhythmicAtom {
                 byte_start: token.byte_start,
                 byte_end,
-                duration,
+                duration: duration.multiply(scale)?,
                 compact: false,
                 explicit: written.is_some(),
             });
@@ -198,13 +325,17 @@ fn rhythmic_atoms(events: &[Token]) -> Option<RhythmScan> {
             TokenKind::Note | TokenKind::Rest | TokenKind::Skip
         ) {
             let written = note_duration(&token.raw);
+            if explicit_after_grace && written.is_none() {
+                return None;
+            }
             let (length, byte_end, last_index) =
                 scaled_duration(events, index + 1, written.unwrap_or(duration))?;
             duration = length;
+            explicit_after_grace = false;
             atoms.push(RhythmicAtom {
                 byte_start: token.byte_start,
                 byte_end,
-                duration,
+                duration: duration.multiply(scale)?,
                 compact: token.kind == TokenKind::Skip || token.raw.starts_with('R'),
                 explicit: written.is_some(),
             });
@@ -212,6 +343,9 @@ fn rhythmic_atoms(events: &[Token]) -> Option<RhythmScan> {
             continue;
         }
         index += 1;
+    }
+    if !after_grace_opens.is_empty() || scales.iter().any(|(_, rhythmic_scope)| *rhythmic_scope) {
+        return None;
     }
     Some(RhythmScan {
         atoms,

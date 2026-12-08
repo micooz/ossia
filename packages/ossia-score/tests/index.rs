@@ -84,6 +84,62 @@ fn scaled_silence_preserves_a_shared_span_and_the_following_number() {
 }
 
 #[test]
+fn indexes_tuplets_grace_notes_and_scaled_skips_with_explicit_bars() {
+    let source = r#"Music = { \time 4/4 \slashedGrace { b'16 } \tuplet 3/2 { c'8 d'8 e'8 } s1*3/4 | f'1 | } \score { \new Staff \Music }"#;
+    let index = build_index(source);
+    assert_eq!(index.measure_count(), Ok(2), "{index:#?}");
+    let selection = crate::measure_selection(
+        &index,
+        &ossia_types::Locator {
+            staff_index: 0,
+            measure_start: 2,
+            measure_end: 2,
+            voice: None,
+        },
+    )
+    .unwrap();
+    assert!(selection
+        .spans
+        .iter()
+        .any(|span| source[span.byte_start..span.byte_end].contains("f'1")));
+}
+
+#[test]
+fn indexes_after_grace_with_scaled_skips() {
+    for source in [
+        r#"Music = { \time 4/4 \afterGrace c'4 { d'16 } s1*3/4 | f'1 | } \score { \new Staff \Music }"#,
+        r#"Music = { \time 4/4 \afterGrace 15/16 <c' e'>4*2 { d'16 } s1*1/2 | f'1 | } \score { \new Staff \Music }"#,
+        r#"Music = { \time 4/4 \afterGrace { c'4 } { d'16 } s1*3/4 | f'1 | } \score { \new Staff \Music }"#,
+        r#"Music = { \time 4/4 \afterGrace { \afterGrace c'4 { d'16 } e'4 } { f'16 } s1*1/2 | g'1 | } \score { \new Staff \Music }"#,
+    ] {
+        let index = build_index(source);
+        assert_eq!(index.measure_count(), Ok(2), "{index:#?}");
+    }
+    let unsupported = r#"Music = { \time 4/4 \afterGrace \unknown { d'16 } s1*3/4 | f'1 | } \score { \new Staff \Music }"#;
+    assert!(build_index(unsupported).measure_count().is_err());
+}
+
+#[test]
+fn tuplet_and_scaled_multimeasure_skip_keep_following_measure_numbers() {
+    let source = r#"Music = { \time 4/4 \times 2/3 { c'4 d'4 e'4 } s1*1/2 | s1*2 | f'1 | } \score { \new Staff \Music }"#;
+    let index = build_index(source);
+    assert_eq!(index.measure_count(), Ok(4), "{index:#?}");
+    let spans = index
+        .voice("Music")
+        .unwrap()
+        .indexed_measures()
+        .map(|m| (m.measure_start, m.measure_end))
+        .collect::<Vec<_>>();
+    assert_eq!(spans, [(1, 1), (2, 3), (4, 4)]);
+}
+
+#[test]
+fn incomplete_tuplet_scope_does_not_claim_measure_locations() {
+    let source = r#"Music = { \time 4/4 \tuplet 3/2 { c'4 s1*1/2 | d'4 e'4 } | } \score { \new Staff \Music }"#;
+    assert!(build_index(source).measure_count().is_err());
+}
+
+#[test]
 fn common_engraving_commands_preserve_measure_index() {
     let source =
         r#"notes = { \tupletSpan 8 \stemUp c'4\trill d' e' f' | } \score { \new Staff \notes }"#;

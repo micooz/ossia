@@ -1,5 +1,12 @@
 [
   {
+    "id": "duet-grace-tuplets",
+    "source": "../source-analysis/duet-grace-tuplets.ly",
+    "origin": "DuET-style grace, tuplet and scaled skip in measure selection",
+    "selection": { "measures": 2, "staves": 1 },
+    "checks": []
+  },
+  {
     "id": "xinhu-ledger",
     "source": "xinhu-ledger.ly",
     "origin": "Xinhu, high D in measure 1",
