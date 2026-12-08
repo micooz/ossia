@@ -388,7 +388,7 @@ pub fn prepare_relaunch_log(home: &Path) -> io::Result<PathBuf> {
     lock.lock_exclusive()?;
     let path = directory.join("relaunch.log");
     let result = (|| {
-        let file = open_file(&path)?;
+        let file = open_file_with_write_access(&path, true)?;
         if file.metadata()?.len() >= MAX_SIZE {
             file.set_len(0)?;
         }
@@ -399,8 +399,17 @@ pub fn prepare_relaunch_log(home: &Path) -> io::Result<PathBuf> {
 }
 
 fn open_file(path: &Path) -> io::Result<fs::File> {
+    open_file_with_write_access(path, false)
+}
+
+fn open_file_with_write_access(path: &Path, write: bool) -> io::Result<fs::File> {
     let mut options = OpenOptions::new();
-    options.create(true).read(true).append(true);
+    options.create(true).read(true);
+    if write {
+        options.write(true);
+    } else {
+        options.append(true);
+    }
     #[cfg(unix)]
     {
         use std::os::unix::fs::OpenOptionsExt;

@@ -144,9 +144,8 @@ pub(crate) fn run(
         );
         storage(error)
     })?;
-    let status = wait_worker(&mut child, &log, context).map_err(|error| {
+    let status = wait_worker(&mut child, &log, context).inspect_err(|error| {
         crate::diagnostics::event("warn", "model.worker_failed", json!({"model":model,"tool":"realesrgan","phase":"execute","errorCode":error.code,"durationMs":started.elapsed().as_millis() as u64}));
-        error
     })?;
     crate::diagnostics::event(
         if status.success() { "info" } else { "warn" },
