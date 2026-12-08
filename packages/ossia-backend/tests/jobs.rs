@@ -670,6 +670,26 @@ async fn running_import_restore_output_cancellation_finishes_before_publishing()
         )
         .unwrap();
     until(|| f.engine.active.load(Ordering::SeqCst) == 1).await;
+    let progress = f
+        .runtime
+        .job_outcome(JobArgs {
+            detail: DetailLevel::Summary,
+            job_id: imported.job_id,
+            action: JobAction::Get,
+            wait_ms: None,
+            section: None,
+            offset: 0,
+            limit: None,
+            measure_range: None,
+            voice: None,
+            track: None,
+            channel: None,
+        })
+        .unwrap()
+        .progress
+        .unwrap();
+    assert_eq!(progress.phase, "rendering-score");
+    assert!(progress.elapsed_ms.is_some());
     f.runtime.cancel(imported.job_id).unwrap();
     assert_eq!(
         wait_job(&f.runtime, imported.job_id).await.state,

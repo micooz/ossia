@@ -32,6 +32,14 @@ fn confirmation_reuses_cached_midi_without_model() {
             .0,
         midi
     );
+    assert_eq!(
+        context.progress().unwrap().phase,
+        "reusing-audio-transcription"
+    );
+    context.report_progress("beat-detection", None);
+    let progress = context.progress().unwrap();
+    assert_eq!(progress.audio_transcription_reused, Some(true));
+    assert!(progress.elapsed_ms.is_some());
     fs::write(dir.join("output.sha256"), b"bad").unwrap();
     assert!(transcribe(home.path(), model, input, Some(&token), &context).is_err());
 }

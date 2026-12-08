@@ -425,13 +425,21 @@ pub struct AnalysisPage {
     pub items: Vec<serde_json::Value>,
 }
 
-/// Live progress within one export stage; counts do not describe the entire job.
+/// Live progress within one stage; counts do not describe the entire job.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
 pub struct JobProgress {
     pub phase: String,
     pub completed: Option<u32>,
     pub total: Option<u32>,
+    /// A validated audio transcription was reused during this job.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub audio_transcription_reused: Option<bool>,
+    /// Elapsed milliseconds since the job was submitted, including time queued.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub elapsed_ms: Option<u64>,
 }
 
 /// A job and, when requested, one bounded evidence page from that job.

@@ -38,6 +38,10 @@ fn int4_unconditioned_cache_keeps_old_confirmations_available() {
     let (result, path, _, _, cached_model) =
         transcribe(home.path(), input, Some(&token), &context).unwrap();
     assert_eq!(result, midi);
+    assert_eq!(
+        context.progress().unwrap().phase,
+        "reusing-audio-transcription"
+    );
     assert_eq!(path, legacy.join("output.mid"));
     assert_eq!(
         cached_model.revision,

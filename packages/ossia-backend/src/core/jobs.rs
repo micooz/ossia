@@ -538,7 +538,10 @@ impl Runtime {
     }
 
     pub(crate) fn job_progress(&self, job: &Job) -> Option<JobProgress> {
-        if job.kind != "output" || job.state != JobState::Running || job.phase == "cancelling" {
+        if !matches!(job.kind.as_str(), "output" | "convert" | "import-request")
+            || job.state != JobState::Running
+            || job.phase == "cancelling"
+        {
             return None;
         }
         self.state()

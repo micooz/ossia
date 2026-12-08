@@ -5,6 +5,12 @@ pub mod audiveris;
 pub mod formats;
 pub mod musicxml;
 
+/// Progress messages exchanged with the local audio worker.
+pub mod audio_progress;
+
+/// Progress messages exchanged with the local score recognition worker.
+pub mod score_progress;
+
 /// Native ONNX inference for the Copisteria symbol detector.
 #[cfg(feature = "copisteria")]
 pub mod copisteria;

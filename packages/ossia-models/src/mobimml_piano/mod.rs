@@ -36,6 +36,7 @@ pub fn run(args: &[std::ffi::OsString]) -> Result<()> {
         .commit_from_file(PathBuf::from(&args[0]))?;
     let padded = samples.len().div_ceil(WINDOW) * WINDOW;
     let count = (padded - WINDOW) / HOP + 1;
+    crate::audio_progress::report(0, count)?;
     let mut outputs: Vec<Vec<f32>> = (0..7).map(|_| Vec::new()).collect();
     for chunk in 0..count {
         let start = chunk * HOP;
@@ -68,7 +69,7 @@ pub fn run(args: &[std::ffi::OsString]) -> Result<()> {
             };
             outputs[index].extend_from_slice(&values[first * width..last * width]);
         }
-        println!("chunk={} total={}", chunk + 1, count);
+        crate::audio_progress::report(chunk + 1, count)?;
     }
     let events = decode::decode(&outputs, duration)?;
     if events.notes.is_empty() {

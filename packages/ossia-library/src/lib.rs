@@ -162,6 +162,7 @@ impl Library {
             formats: vec![RenderFormat::Svg, RenderFormat::Midi],
             point_and_click: true,
         };
+        context.report_progress("rendering-score", None);
         let render = match engine.compile(&snapshot, &options, &self.artifact_root()?, context) {
             Ok(render) => render,
             Err(error) => return Err(import_error(error, &report, None)),

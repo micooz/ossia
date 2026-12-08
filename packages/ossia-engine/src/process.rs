@@ -42,6 +42,7 @@ pub struct RunContext {
     pub model_service_config: Option<ossia_types::ContentHash>,
     /// Deadline for the entire operation, including cache lock waits and all passes.
     deadline: Instant,
+    started: Instant,
     progress: Arc<Mutex<Option<(JobProgress, Instant)>>>,
     stage: Arc<Mutex<Option<(String, Instant)>>>,
 }
@@ -57,6 +58,7 @@ impl RunContext {
             musicxml_converter: None,
             model_service_config: None,
             deadline: Instant::now() + timeout,
+            started: Instant::now(),
             progress: Arc::new(Mutex::new(None)),
             stage: Arc::new(Mutex::new(None)),
         }
@@ -88,6 +90,14 @@ impl RunContext {
             phase: phase.into(),
             completed,
             total,
+            elapsed_ms: None,
+            audio_transcription_reused: if phase == "reusing-audio-transcription" {
+                Some(true)
+            } else {
+                progress
+                    .as_ref()
+                    .and_then(|(previous, _)| previous.audio_transcription_reused)
+            },
         };
         if let Some((previous, at)) = progress.as_ref() {
             if previous == &next
@@ -107,7 +117,12 @@ impl RunContext {
             .lock()
             .unwrap_or_else(|e| e.into_inner())
             .as_ref()
-            .map(|(p, _)| p.clone())
+            .map(|(p, _)| {
+                let mut progress = p.clone();
+                progress.elapsed_ms =
+                    Some(self.started.elapsed().as_millis().min(u128::from(u64::MAX)) as u64);
+                progress
+            })
     }
 
     pub fn check(&self) -> Result<(), AppError> {

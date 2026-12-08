@@ -20,6 +20,11 @@ pub fn run(args: &[OsString]) -> Result<(), String> {
         .tempdir_in(job)
         .map_err(|e| e.to_string())?;
     let mut pages: Vec<PathBuf> = Vec::new();
+    ossia_models::score_progress::report(
+        ossia_models::score_progress::ScorePhase::PreparingScorePages,
+        None,
+    )
+    .map_err(|e| e.to_string())?;
     for (index, input) in args[2..].iter().enumerate() {
         let input = Path::new(input);
         if input

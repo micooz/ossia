@@ -5,6 +5,45 @@ use std::process::{Command, Stdio};
 
 #[cfg(unix)]
 #[test]
+fn audio_worker_reports_live_inference_chunks() {
+    let root = tempfile::tempdir().unwrap();
+    let log = root.path().join("worker.log");
+    let progress = root.path().join("progress.json");
+    fs::write(&log, b"").unwrap();
+    let mut command = Command::new("/bin/sh");
+    command
+        .args([
+            "-c",
+            "printf '{\"completed\":1,\"total\":4}' > progress.json; sleep 0.4; printf '{\"completed\":9,\"total\":4}' > progress.json; sleep 0.4; printf '{\"completed\":2,\"total\":4}' > progress.json; sleep 0.5",
+        ])
+        .current_dir(root.path())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null());
+    let mut child = ProcessTree::spawn(&mut command).unwrap();
+    let context = RunContext::new(Duration::from_secs(5));
+    let observed = context.clone();
+    let reader = std::thread::spawn(move || {
+        wait_audio(&mut child, &log, &progress, "Piano", &context).unwrap()
+    });
+    let deadline = std::time::Instant::now() + Duration::from_secs(3);
+    while observed.progress().is_none() && std::time::Instant::now() < deadline {
+        std::thread::sleep(Duration::from_millis(10));
+    }
+    let state = observed.progress().expect("worker progress");
+    assert_eq!(state.phase, "transcribing-audio");
+    assert_eq!((state.completed, state.total), (Some(1), Some(4)));
+    std::thread::sleep(Duration::from_millis(550));
+    assert_eq!(observed.progress().unwrap().completed, Some(1));
+    while observed.progress().unwrap().completed != Some(2) && std::time::Instant::now() < deadline
+    {
+        std::thread::sleep(Duration::from_millis(10));
+    }
+    assert_eq!(observed.progress().unwrap().completed, Some(2));
+    assert!(reader.join().unwrap().success());
+}
+
+#[cfg(unix)]
+#[test]
 fn audio_workers_stop_the_process_tree_on_cancellation_and_timeout() {
     for model in ["MuScriptor", "Piano"] {
         for cancelled in [true, false] {
@@ -27,7 +66,14 @@ fn audio_workers_stop_the_process_tree_on_cancellation_and_timeout() {
                     cancel.cancel();
                 })
             });
-            let error = wait_audio(&mut child, &log, model, &context).unwrap_err();
+            let error = wait_audio(
+                &mut child,
+                &log,
+                &root.path().join("progress.json"),
+                model,
+                &context,
+            )
+            .unwrap_err();
             assert!(child.try_wait().unwrap().is_some());
             drop(child);
             if let Some(canceller) = canceller {

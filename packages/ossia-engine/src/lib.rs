@@ -403,6 +403,7 @@ impl Engine {
                         &scratch,
                         context,
                     )?;
+                    context.report_progress("converting-score", None);
                     notation_instrument = Some((result.instruments, result.pedal));
                     notation_tempos = Some(result.tempos);
                     losses.extend(result.losses);

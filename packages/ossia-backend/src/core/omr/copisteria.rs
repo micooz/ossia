@@ -42,7 +42,7 @@ pub(super) fn transcribe(
             "Copisteria model changed; submit the operation again",
         ));
     }
-    context.timing_stage(Some("waiting-for-model"));
+    context.report_progress("waiting-for-score-model", None);
     let _guard = loop {
         context.check()?;
         match WORKER.try_lock() {
@@ -58,7 +58,7 @@ pub(super) fn transcribe(
             }
         }
     };
-    context.timing_stage(Some("preparing-model"));
+    context.report_progress("preparing-score-model", None);
     crate::copisteria::verify_release_with(home, model, &|| {
         context.check().map_err(|e| io::Error::other(e.message))
     })
@@ -87,6 +87,7 @@ pub(super) fn transcribe(
     fs::create_dir(&out).map_err(crate::storage)?;
     let output = out.join("result.xml");
     let log_path = job.path().join("worker.log");
+    let progress_path = job.path().join("progress.json");
     let log = fs::File::create(&log_path).map_err(crate::storage)?;
     let mut command = Command::new(std::env::current_exe().map_err(crate::storage)?);
     command
@@ -94,17 +95,21 @@ pub(super) fn transcribe(
         .arg(crate::copisteria::release_dir(home, model))
         .arg(&output)
         .arg(&source)
+        .env(
+            ossia_models::score_progress::PROGRESS_FILE_ENV,
+            &progress_path,
+        )
         .stdin(Stdio::null())
         .stdout(log.try_clone().map_err(crate::storage)?)
         .stderr(log);
-    context.report_progress("recognizing-score", None);
+    context.report_progress("preparing-score-pages", None);
     let mut child = ossia_process::ProcessTree::spawn(&mut command).map_err(|e| {
         AppError::new(
             ErrorCode::RuntimeUnavailable,
             format!("Cannot start Copisteria worker: {e}"),
         )
     })?;
-    wait_worker(&mut child, &log_path, context)?;
+    wait_worker(&mut child, &log_path, &progress_path, context)?;
     child.terminate();
     if fs::metadata(&output).map_err(crate::storage)?.len() > MAX_OUTPUT {
         return Err(crate::invalid("Copisteria output is too large"));
@@ -126,8 +131,11 @@ pub(super) fn transcribe(
 fn wait_worker(
     child: &mut ossia_process::ProcessTree,
     log_path: &Path,
+    progress_path: &Path,
     context: &RunContext,
 ) -> Result<()> {
+    use ossia_models::score_progress::{ScorePhase, ScoreProgress};
+    let mut last: Option<ScoreProgress> = None;
     let status = loop {
         if let Err(error) = context.check() {
             child.terminate();
@@ -139,6 +147,52 @@ fn wait_worker(
                 ErrorCode::CompileFailed,
                 "Copisteria worker log exceeded its limit",
             ));
+        }
+        // Reads can overlap a worker write; retry incomplete snapshots.
+        if fs::metadata(progress_path).is_ok_and(|m| m.len() <= 256) {
+            if let Ok(bytes) = fs::read(progress_path) {
+                if let Ok(progress) = serde_json::from_slice::<ScoreProgress>(&bytes) {
+                    let counts = match (progress.phase, progress.completed, progress.total) {
+                        (ScorePhase::RecognizingScore, Some(done), Some(total))
+                            if total > 0 && total <= 256 && done <= total =>
+                        {
+                            Some(Some((done, total)))
+                        }
+                        (
+                            ScorePhase::PreparingScorePages
+                            | ScorePhase::LoadingScoreModel
+                            | ScorePhase::WritingScore,
+                            None,
+                            None,
+                        ) => Some(None),
+                        _ => None,
+                    };
+                    let monotonic = last.as_ref().is_none_or(|p| {
+                        progress.phase > p.phase
+                            || (progress.phase == p.phase
+                                && progress.total == p.total
+                                && progress.completed >= p.completed)
+                    });
+                    if let Some(counts) =
+                        counts.filter(|_| monotonic && last.as_ref() != Some(&progress))
+                    {
+                        let phase = match progress.phase {
+                            ScorePhase::PreparingScorePages => "preparing-score-pages",
+                            ScorePhase::LoadingScoreModel => "loading-score-model",
+                            ScorePhase::RecognizingScore => "recognizing-score",
+                            ScorePhase::WritingScore => "writing-score",
+                        };
+                        context.report_progress(phase, counts);
+                        if context.progress().is_some_and(|p| {
+                            p.phase == phase
+                                && p.completed == progress.completed
+                                && p.total == progress.total
+                        }) {
+                            last = Some(progress);
+                        }
+                    }
+                }
+            }
         }
         match child.try_wait() {
             Ok(Some(status)) => break status,

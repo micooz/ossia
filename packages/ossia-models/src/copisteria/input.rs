@@ -46,8 +46,11 @@ pub fn recognize_raster_pages(models: &Path, pages: &[PathBuf], output: &Path) -
     if pages.is_empty() || pages.len() > MAX_PAGES {
         bail!("invalid Copisteria page count");
     }
+    use crate::score_progress::{report, ScorePhase};
+    report(ScorePhase::LoadingScoreModel, None)?;
     let mut recognizer = PageRecognizer::load(models)?;
     let mut score = ScoreAssembly::default();
+    report(ScorePhase::RecognizingScore, Some((0, pages.len() as u32)))?;
     for (index, path) in pages.iter().enumerate() {
         let (gray, width, height) =
             read_page(path).with_context(|| format!("cannot decode page {}", index + 1))?;
@@ -66,7 +69,12 @@ pub fn recognize_raster_pages(models: &Path, pages: &[PathBuf], output: &Path) -
                 recognizer.metadata(),
             )
             .with_context(|| format!("cannot assemble page {}", index + 1))?;
+        report(
+            ScorePhase::RecognizingScore,
+            Some(((index + 1) as u32, pages.len() as u32)),
+        )?;
     }
+    report(ScorePhase::WritingScore, None)?;
     let xml = write_musicxml_draft(&score)?;
     let parent = output
         .parent()

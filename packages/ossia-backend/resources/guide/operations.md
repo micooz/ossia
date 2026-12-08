@@ -14,13 +14,16 @@ Pass `waitMs` to wait for a job to reach a terminal state; it defaults to 0.
 `waitMs` is limited to 30 seconds. Poll `ossia_job` with `action:"get"` and the
 job ID. Failures appear in `job.error`; submit interrupted work again.
 
-For live export progress, poll `ossia_job` with `action:"get"` and the output
-job ID. While the job runs, `progress` may contain `phase`, `completed` and
-`total`. `pages` counts generated SVG/PNG pages; `audio` reports WAV rendering
-as a percentage out of 100. Counts may be null when a phase cannot be measured,
-and `progress` is null when unavailable, queued, cancelling or finished. Counts
-apply only to the current phase; use `job.state` to determine whether the whole
-job has finished. Progress updates do not end the wait.
+For live import, conversion and export progress, poll `ossia_job`. `progress`
+reports the current phase and `elapsedMs` since submission, including queue time.
+`completed` and `total` apply only to that phase: audio transcription counts
+inference windows, Copisteria counts recognized pages, SVG/PNG export counts
+generated pages, and WAV rendering reports a percentage out of 100. Counts may
+be null; do not infer a percentage without them or a remaining time from them.
+`audioTranscriptionReused` indicates that a validated cached MIDI was reused.
+Report the phase, elapsed time and cache reuse when relevant. `progress` is null
+when unavailable, queued, cancelling or finished; use `job.state` to determine
+whether the job has finished. Progress updates do not end the wait.
 
 ## Update notices
 

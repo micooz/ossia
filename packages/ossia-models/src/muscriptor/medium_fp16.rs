@@ -51,6 +51,7 @@ pub(super) fn run(args: &[OsString]) -> Result<()> {
     let mut events = Vec::new();
     let mut td = tokenizer::TokenDecoder::new(100);
     let chunks = samples.len().div_ceil(80000);
+    crate::audio_progress::report(0, chunks)?;
     println!(
         "samples={} chunks={} init_sec={:.2}",
         samples.len(),
@@ -134,6 +135,7 @@ pub(super) fn run(args: &[OsString]) -> Result<()> {
         if !finished {
             return Err(anyhow!("model exceeded token limit in chunk {}", chunk + 1));
         }
+        crate::audio_progress::report(chunk + 1, chunks)?;
         println!(
             "chunk={} tokens={} elapsed={:.2}s",
             chunk + 1,

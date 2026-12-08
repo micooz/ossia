@@ -19,7 +19,13 @@ fn cancellation_terminates_the_worker_process() {
         std::thread::sleep(Duration::from_millis(100));
         cancellation.cancel();
     });
-    let error = wait_worker(&mut child, &log, &context).unwrap_err();
+    let error = wait_worker(
+        &mut child,
+        &log,
+        &temp.path().join("progress.json"),
+        &context,
+    )
+    .unwrap_err();
     cancel.join().unwrap();
     assert_eq!(error.code, ErrorCode::Cancelled);
     assert!(child.try_wait().unwrap().is_some());
@@ -41,7 +47,13 @@ fn oversized_worker_log_terminates_the_worker() {
         .stderr(Stdio::null());
     let mut child = ossia_process::ProcessTree::spawn(&mut command).unwrap();
     let context = RunContext::new(Duration::from_secs(10));
-    let error = wait_worker(&mut child, &log, &context).unwrap_err();
+    let error = wait_worker(
+        &mut child,
+        &log,
+        &temp.path().join("progress.json"),
+        &context,
+    )
+    .unwrap_err();
     assert!(error.message.contains("log exceeded"));
     assert!(child.try_wait().unwrap().is_some());
 }
@@ -59,7 +71,45 @@ fn timeout_terminates_the_worker() {
         .stderr(Stdio::null());
     let mut child = ossia_process::ProcessTree::spawn(&mut command).unwrap();
     let context = RunContext::new(Duration::from_millis(50));
-    let error = wait_worker(&mut child, &log, &context).unwrap_err();
+    let error = wait_worker(
+        &mut child,
+        &log,
+        &temp.path().join("progress.json"),
+        &context,
+    )
+    .unwrap_err();
     assert_eq!(error.detail.unwrap()["reason"], "timeout");
     assert!(child.try_wait().unwrap().is_some());
+}
+
+#[cfg(unix)]
+#[test]
+fn reports_worker_page_progress_and_writing_stage() {
+    let temp = tempfile::tempdir().unwrap();
+    let log = temp.path().join("worker.log");
+    let progress = temp.path().join("progress.json");
+    fs::write(&log, b"").unwrap();
+    let mut command = Command::new("/bin/sh");
+    command.args(["-c", "printf '{\"phase\":\"recognizing-score\",\"completed\":1,\"total\":3}' > progress.json; sleep 0.5; printf '{\"phase\":\"writing-score\",\"completed\":null,\"total\":null}' > progress.json; sleep 0.5"])
+        .current_dir(temp.path()).stdout(Stdio::null()).stderr(Stdio::null());
+    let mut child = ossia_process::ProcessTree::spawn(&mut command).unwrap();
+    let context = RunContext::new(Duration::from_secs(5));
+    let observed = context.clone();
+    let worker = std::thread::spawn(move || wait_worker(&mut child, &log, &progress, &context));
+    let deadline = std::time::Instant::now() + Duration::from_secs(3);
+    while observed.progress().is_none() && std::time::Instant::now() < deadline {
+        std::thread::sleep(Duration::from_millis(10));
+    }
+    let p = observed.progress().unwrap();
+    assert_eq!(
+        (p.phase.as_str(), p.completed, p.total),
+        ("recognizing-score", Some(1), Some(3))
+    );
+    while observed.progress().unwrap().phase != "writing-score"
+        && std::time::Instant::now() < deadline
+    {
+        std::thread::sleep(Duration::from_millis(10));
+    }
+    assert_eq!(observed.progress().unwrap().phase, "writing-score");
+    worker.join().unwrap().unwrap();
 }

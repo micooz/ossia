@@ -6,6 +6,7 @@ use std::{fs, path::Path, process::ExitStatus, time::Duration};
 pub(super) fn wait_audio(
     child: &mut ProcessTree,
     log: &Path,
+    progress_file: &Path,
     model: &str,
     context: &RunContext,
 ) -> Result<ExitStatus> {
@@ -15,6 +16,7 @@ pub(super) fn wait_audio(
         "model.worker_started",
         serde_json::json!({"tool":model}),
     );
+    let mut last_progress: Option<(u32, u32)> = None;
     let result = (|| loop {
         if let Err(error) = context.check() {
             child.terminate();
@@ -26,6 +28,32 @@ pub(super) fn wait_audio(
                 ErrorCode::CompileFailed,
                 format!("{model} worker log exceeded its limit"),
             ));
+        }
+        // A read can overlap the worker's write; incomplete snapshots are retried.
+        if fs::metadata(progress_file).is_ok_and(|m| m.len() <= 256) {
+            if let Ok(bytes) = fs::read(progress_file) {
+                if let Ok(progress) =
+                    serde_json::from_slice::<ossia_models::audio_progress::AudioProgress>(&bytes)
+                {
+                    let valid = progress.total > 0
+                        && progress.completed <= progress.total
+                        && last_progress.is_none_or(|(done, total)| {
+                            progress.total == total && progress.completed >= done
+                        });
+                    if valid && last_progress != Some((progress.completed, progress.total)) {
+                        context.report_progress(
+                            "transcribing-audio",
+                            Some((progress.completed, progress.total)),
+                        );
+                        if context.progress().is_some_and(|p| {
+                            p.completed == Some(progress.completed)
+                                && p.total == Some(progress.total)
+                        }) {
+                            last_progress = Some((progress.completed, progress.total));
+                        }
+                    }
+                }
+            }
         }
         let status = child.try_wait().map_err(|error| {
             child.terminate();

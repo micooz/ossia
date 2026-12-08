@@ -51,6 +51,7 @@ pub(super) fn run(args: &[OsString], variant: &str) -> Result<()> {
     let mut events = Vec::new();
     let mut tokens = tokenizer::TokenDecoder::new(100);
     let chunks = samples.len().div_ceil(80000);
+    crate::audio_progress::report(0, chunks)?;
     for chunk in 0..chunks {
         let mut input = vec![0f32; 80000];
         let part = &samples[chunk * 80000..((chunk + 1) * 80000).min(samples.len())];
@@ -110,6 +111,7 @@ pub(super) fn run(args: &[OsString], variant: &str) -> Result<()> {
         if !finished {
             return Err(anyhow!("model exceeded token limit in chunk {}", chunk + 1));
         }
+        crate::audio_progress::report(chunk + 1, chunks)?;
     }
     tokens.finish(&mut events);
     let duration = samples.len() as f64 / 16000.0;

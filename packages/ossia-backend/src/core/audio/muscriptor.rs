@@ -190,7 +190,7 @@ pub(super) fn transcribe(
             "MuScriptor is not enabled and installed",
         ));
     }
-    context.timing_stage(Some("waiting-for-model"));
+    context.report_progress("waiting-for-audio-model", None);
     let _guard = loop {
         context.check()?;
         match WORKER.try_lock() {
@@ -206,7 +206,7 @@ pub(super) fn transcribe(
             }
         }
     };
-    context.timing_stage(Some("preparing-model"));
+    context.report_progress("preparing-audio-transcription", None);
     fs::create_dir_all(&root).map_err(crate::storage)?;
     let source = root.join(format!("{hash}.wav"));
     let (cache_model, cache) = if let Some(token) = confirmation {
@@ -263,6 +263,7 @@ pub(super) fn transcribe(
             .open(&retained)
             .and_then(|file| file.set_modified(std::time::SystemTime::now()))
             .map_err(crate::storage)?;
+        context.report_progress("reusing-audio-transcription", None);
         return Ok((midi, retained, source, variant, cache_model));
     }
     if cache.exists() {
@@ -284,6 +285,7 @@ pub(super) fn transcribe(
         .map_err(crate::storage)?;
     let output = job.path().join("output.mid");
     let log_path = job.path().join("worker.log");
+    let progress_path = job.path().join("progress.json");
     let log = fs::File::create(&log_path).map_err(crate::storage)?;
     let executable = std::env::current_exe().map_err(crate::storage)?;
     let mut command = Command::new(executable);
@@ -295,6 +297,10 @@ pub(super) fn transcribe(
         .arg(crate::muscriptor::release_dir(home, variant, &model))
         .arg(&source)
         .arg(&output)
+        .env(
+            ossia_models::audio_progress::PROGRESS_FILE_ENV,
+            &progress_path,
+        )
         .stdin(Stdio::null())
         .stdout(log.try_clone().map_err(crate::storage)?)
         .stderr(log);
@@ -305,7 +311,7 @@ pub(super) fn transcribe(
     {
         command.arg(serde_json::to_string(instruments).map_err(crate::storage)?);
     }
-    context.timing_stage(Some("model-inference"));
+    context.report_progress("transcribing-audio", None);
     let mut child = ossia_process::ProcessTree::spawn(&mut command).map_err(|error| {
         crate::diagnostics::event(
             "warn",
@@ -317,8 +323,14 @@ pub(super) fn transcribe(
             format!("Cannot start MuScriptor worker: {error}"),
         )
     })?;
-    let status = super::super::worker::wait_audio(&mut child, &log_path, "MuScriptor", context)?;
-    context.timing_stage(Some("validating-model-output"));
+    let status = super::super::worker::wait_audio(
+        &mut child,
+        &log_path,
+        &progress_path,
+        "MuScriptor",
+        context,
+    )?;
+    context.report_progress("validating-audio-transcription", None);
     if !status.success() {
         let log = fs::read_to_string(&log_path).unwrap_or_default();
         return Err(AppError::new(
@@ -337,6 +349,9 @@ pub(super) fn transcribe(
     )
     .map_err(crate::storage)?;
     fs::remove_file(&log_path).map_err(crate::storage)?;
+    if progress_path.exists() {
+        fs::remove_file(&progress_path).map_err(crate::storage)?;
+    }
     fs::rename(job.path(), &cache).map_err(crate::storage)?;
     Ok((midi, retained, source, variant, model))
 }
