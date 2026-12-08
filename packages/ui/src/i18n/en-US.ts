@@ -435,8 +435,7 @@ export const enUS = {
   audioLicense: 'License: {license}',
   audioSourceWebsite: 'View model source',
   audioModelOptionInstalled: '{model} (installed)',
-  audioUnsupported:
-    'This model is not supported on this operating system. It is currently supported on macOS (Apple Silicon) and Windows x64.',
+  audioUnsupported: 'This model is only supported on Apple Silicon Macs and Windows x64.',
   audioDownloading: 'Downloading…{percent}%',
   audioDownload: 'Download',
   audioCancelDownload: 'Cancel download',

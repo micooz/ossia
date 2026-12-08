@@ -195,11 +195,7 @@ test('audio model description follows platform support and service state', async
     };
   });
   await page.getByRole('button', { name: '音频转谱', exact: true }).click();
-  await expect(
-    page.getByText(
-      '当前操作系统不支持运行此模型，目前支持 macOS (Apple Silicon) 和 Windows x64 操作系统。',
-    ),
-  ).toBeVisible();
+  await expect(page.getByText('此模型仅支持 Apple Silicon Mac 和 Windows x64。')).toBeVisible();
   await expect(community).toHaveCount(0);
   await expect(
     page.getByText('多乐器音频转写模型，采用 CC BY-NC 4.0 非商用许可。', { exact: false }),

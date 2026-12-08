@@ -143,7 +143,7 @@ export function CopisteriaSettings({
               {t('audioLicense', { license: 'Apache-2.0' })}
             </span>
             {status && !status.supported && (
-              <span className="setting-note">{t('omrLocalUnsupported')}</span>
+              <span className="setting-note">{t('audioUnsupported')}</span>
             )}
             {status?.error && (
               <span className="setting-note" role="status">
