@@ -3902,6 +3902,7 @@ dependencies = [
  "hound",
  "image",
  "libc",
+ "midly",
  "num-rational",
  "ort",
  "ossia-process",

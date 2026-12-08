@@ -32,7 +32,7 @@ public/models/:
 
 Every graph is checked against PyTorch on a synthetic page before it is written.
 
-  python scripts/models/copisteria/export.py --cache /tmp/copisteria-build --out /tmp/copisteria-onnx
+  python packages/ossia-models/src/copisteria/scripts/export.py --cache /tmp/copisteria-build --out /tmp/copisteria-onnx
 """
 
 from __future__ import annotations
@@ -58,7 +58,7 @@ REPO_URL = "https://github.com/kobimusic/copisteria"
 WEIGHTS = {
     "28m": ("kobimusic/copista-28m", "small/v7_obj-recall-30m_best.pt"),
 }
-ROOT = Path(__file__).resolve().parents[3]
+ROOT = Path(__file__).resolve().parents[5]
 console = Console()
 app = typer.Typer(add_completion=False)
 

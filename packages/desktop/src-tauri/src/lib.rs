@@ -8,7 +8,7 @@ mod update;
 mod window;
 
 use model_install::{
-    audiveris_install, audiveris_languages, beat_this_install, copisteria_install,
+    audiveris_install, audiveris_languages, beat_this_install, copisteria_install, duet_install,
     mobimml_piano_install, muscriptor_install, realesrgan_install,
 };
 
@@ -79,6 +79,7 @@ struct Management {
     realesrgan_install: realesrgan_install::Manager,
     mobimml_piano_install: mobimml_piano_install::Manager,
     beat_this_install: beat_this_install::Manager,
+    duet_install: duet_install::Manager,
     copisteria_install: copisteria_install::Manager,
 }
 
@@ -520,6 +521,7 @@ async fn management_preferences_change(
         realesrgan_models: previous.realesrgan_models.clone(),
         mobimml_piano_enabled: previous.mobimml_piano_enabled,
         beat_this_enabled: previous.beat_this_enabled,
+        duet_enabled: previous.duet_enabled,
         audiveris_languages: previous.audiveris_languages.clone(),
         ossia_omr_enabled: previous.ossia_omr_enabled,
         ossia_omr_url: previous.ossia_omr_url.clone(),
@@ -619,6 +621,13 @@ async fn management_beat_this_status(
     state: tauri::State<'_, Management>,
 ) -> Result<ossia_types::BeatThisStatus> {
     state.beat_this_install.status(&config(&state)?.home)
+}
+
+#[tauri::command]
+async fn management_duet_status(
+    state: tauri::State<'_, Management>,
+) -> Result<ossia_types::DuetStatus> {
+    state.duet_install.status(&config(&state)?.home)
 }
 
 #[tauri::command]
@@ -750,6 +759,61 @@ async fn management_beat_this_update(state: tauri::State<'_, Management>) -> Res
 #[tauri::command]
 async fn management_beat_this_cancel(state: tauri::State<'_, Management>) -> Result<()> {
     state.beat_this_install.cancel();
+    Ok(())
+}
+
+#[tauri::command]
+async fn management_duet_set_enabled(
+    state: tauri::State<'_, Management>,
+    enabled: bool,
+) -> Result<()> {
+    let home = config(&state)?.home;
+    if enabled && !ossia_backend::audio_models::supported() {
+        return Err(AppError::new(
+            ErrorCode::RuntimeUnavailable,
+            "DuET is not supported on this platform",
+        ));
+    }
+    let _file_guard = ossia_backend::preferences::lock(&home)?;
+    let _guard = state
+        .preferences_lock
+        .lock()
+        .map_err(|_| storage("preferences lock is poisoned"))?;
+    let mut preferences = ossia_backend::preferences::load(&home)?;
+    preferences.duet_enabled = enabled;
+    ossia_backend::preferences::save(&home, &preferences)?;
+    if enabled && !ossia_backend::duet::installed(&home) {
+        state.duet_install.install(home);
+    } else if !enabled {
+        state.duet_install.cancel();
+    }
+    Ok(())
+}
+
+#[tauri::command]
+async fn management_duet_delete(state: tauri::State<'_, Management>) -> Result<()> {
+    let home = config(&state)?.home;
+    state.duet_install.delete(&home).await
+}
+
+#[tauri::command]
+async fn management_duet_update(state: tauri::State<'_, Management>) -> Result<()> {
+    let home = config(&state)?.home;
+    ensure_model_update_backend(&home)?;
+    let status = state.duet_install.status(&home)?;
+    if !status.supported || !status.update_available || status.downloading {
+        return Err(AppError::new(
+            ErrorCode::RuntimeUnavailable,
+            "DuET update is unavailable",
+        ));
+    }
+    state.duet_install.install(home);
+    Ok(())
+}
+
+#[tauri::command]
+async fn management_duet_cancel(state: tauri::State<'_, Management>) -> Result<()> {
+    state.duet_install.cancel();
     Ok(())
 }
 
@@ -1484,6 +1548,7 @@ pub fn run(config: Result<server::Config>, show_main_window: bool) {
         realesrgan_install: realesrgan_install::Manager::default(),
         mobimml_piano_install: mobimml_piano_install::Manager::default(),
         beat_this_install: beat_this_install::Manager::default(),
+        duet_install: duet_install::Manager::default(),
         copisteria_install: copisteria_install::Manager::default(),
     };
     if let (Ok(config), Ok(preferences)) = (&config, &initial_preferences) {
@@ -1542,6 +1607,13 @@ pub fn run(config: Result<server::Config>, show_main_window: bool) {
             management.beat_this_install.install(config.home.clone());
         }
         management.beat_this_install.cleanup(config.home.clone());
+        if preferences.duet_enabled
+            && ossia_backend::audio_models::supported()
+            && !ossia_backend::duet::installed(&config.home)
+        {
+            management.duet_install.install(config.home.clone());
+        }
+        management.duet_install.cleanup(config.home.clone());
         if preferences.copisteria_enabled
             && ossia_backend::copisteria::supported()
             && !ossia_backend::copisteria::installed(&config.home)
@@ -1631,6 +1703,11 @@ pub fn run(config: Result<server::Config>, show_main_window: bool) {
             management_mobimml_piano_reinstall,
             management_mobimml_piano_update,
             management_beat_this_status,
+            management_duet_status,
+            management_duet_set_enabled,
+            management_duet_delete,
+            management_duet_update,
+            management_duet_cancel,
             management_beat_this_set_enabled,
             management_beat_this_delete,
             management_beat_this_update,

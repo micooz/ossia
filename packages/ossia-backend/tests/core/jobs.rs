@@ -48,6 +48,21 @@ fn midi_grid_options_validate_and_serialize() {
 }
 
 #[test]
+fn duet_does_not_accept_ossia_grid_overrides() {
+    let options: MidiNotation = serde_json::from_value(json!({"engine":"duet"})).unwrap();
+    assert!(validate_midi_notation(Some(&options), InputFormat::Wav).is_ok());
+    for bad in [
+        json!({"engine":"duet","beatSource":"midi"}),
+        json!({"engine":"duet","timeSignature":{"numerator":4,"denominator":4}}),
+        json!({"engine":"duet","startOffsetMs":0}),
+        json!({"engine":"duet","pickupSixteenths":0}),
+    ] {
+        let value: MidiNotation = serde_json::from_value(bad).unwrap();
+        assert!(validate_midi_notation(Some(&value), InputFormat::Midi).is_err());
+    }
+}
+
+#[test]
 fn musicxml_converter_requires_a_musicxml_intermediate() {
     let converter = Some(MusicXmlConverter::Music21);
     assert!(validate_musicxml_converter(converter, None, InputFormat::MusicXml).is_ok());

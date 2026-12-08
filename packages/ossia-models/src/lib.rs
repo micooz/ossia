@@ -35,3 +35,7 @@ pub mod mobimml_piano;
 /// Beat This! audio feature and beat activation inference.
 #[cfg(feature = "local-audio")]
 pub mod beat_this;
+
+/// DuET performance MIDI interpretation and score inference.
+#[cfg(feature = "local-audio")]
+pub mod duet;

@@ -58,6 +58,11 @@ pub fn capability_name() -> String {
         real.revision,
         crate::audiveris::TARGET_VERSION,
     );
+    identity.push_str(&format!(
+        "duet:{}:{:?}",
+        crate::duet::REVISION,
+        crate::duet::FILES
+    ));
     for release in crate::ocr_data::RELEASES {
         identity.push_str(&format!(
             "{}:{:?}:{:?}",

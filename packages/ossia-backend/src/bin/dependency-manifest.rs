@@ -1,5 +1,5 @@
 use ossia_backend::{
-    audiveris, beat_this, copisteria, mobimml_piano, muscriptor, ocr_data, realesrgan,
+    audiveris, beat_this, copisteria, duet, mobimml_piano, muscriptor, ocr_data, realesrgan,
 };
 use ossia_types::{AudiverisLanguage, RealEsrganVariant};
 use serde_json::{json, Value};
@@ -20,6 +20,10 @@ fn main() {
     let beat_target = beat_this::target();
     for &(name, size, sha256) in beat_target.files {
         entries.push(json!({"group":"beat-this", "path":format!("beat-this/{}/{}/{}", beat_target.repository, beat_target.revision, name), "url":format!("https://huggingface.co/{}/resolve/{}/{}", beat_target.repository, beat_target.revision, name), "size":size, "sha256":sha256}));
+    }
+    let duet_target = duet::target();
+    for &(name, size, sha256) in duet_target.files {
+        entries.push(json!({"group":"duet", "path":format!("duet/{}/{}/{}",duet_target.repository,duet_target.revision,name), "url":format!("https://huggingface.co/{}/resolve/{}/{}",duet_target.repository,duet_target.revision,name), "size":size,"sha256":sha256}));
     }
     let piano = mobimml_piano::target();
     entries.push(json!({"group":"mobimml-piano", "path":format!("mobimml-piano/{}/{}/{}", piano.repository, piano.revision, piano.filename), "url":format!("https://huggingface.co/{}/resolve/{}/{}", piano.repository, piano.revision, piano.filename), "size":piano.size, "sha256":piano.sha256}));

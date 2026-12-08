@@ -259,6 +259,7 @@ pub struct AgentDependencyUpdate {
 pub enum DependencyDescriptionKey {
     AudioModelDescription,
     BeatThisDescription,
+    DuetDescription,
     MobimmlPianoDescription,
     RealesrganDescription,
     CopisteriaDescription,
@@ -273,6 +274,7 @@ impl DependencyDescriptionKey {
         match self {
             Self::AudioModelDescription => "audioModelDescription",
             Self::BeatThisDescription => "beatThisDescription",
+            Self::DuetDescription => "duetDescription",
             Self::MobimmlPianoDescription => "mobimmlPianoDescription",
             Self::RealesrganDescription => "realesrganDescription",
             Self::CopisteriaDescription => "copisteriaDescription",

@@ -50,6 +50,17 @@ export function createModelBridge(preferences: ManagementPreferences) {
     error: null as string | null,
     cleanupError: null,
   };
+  const duet = {
+    descriptionKey: 'duetDescription',
+    recommended: true,
+    supported: true,
+    enabled: false,
+    installed: false,
+    downloading: false,
+    progress: 0,
+    error: null as string | null,
+    cleanupError: null,
+  };
   const copisteria = {
     descriptionKey: 'copisteriaDescription',
     supported: true,
@@ -134,6 +145,18 @@ export function createModelBridge(preferences: ManagementPreferences) {
         return null;
       }
       if (command === 'management_beat_this_status') return { ...beatThis };
+      if (command === 'management_duet_status') return { ...duet };
+      if (command === 'management_duet_set_enabled') {
+        duet.enabled = Boolean(args?.enabled);
+        duet.downloading = duet.enabled && !duet.installed;
+        duet.progress = duet.downloading ? 40 : 0;
+        return null;
+      }
+      if (command === 'management_duet_delete') {
+        duet.enabled = false;
+        duet.installed = false;
+        return null;
+      }
       if (command === 'management_beat_this_set_enabled') {
         beatThis.enabled = Boolean(args?.enabled);
         beatThis.downloading = beatThis.enabled && !beatThis.installed;

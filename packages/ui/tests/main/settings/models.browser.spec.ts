@@ -15,13 +15,18 @@ test('Beat This! and Piano Transcription downloads can be enabled and cancelled 
   await expect(muscriptor).toHaveAccessibleDescription(/推荐/);
   const groups = page.locator('.settings-groups > .settings-group');
   await expect(groups.nth(0)).toContainText('MuScriptor');
-  await expect(groups.nth(1)).toContainText('Beat This!');
-  await expect(groups.nth(2)).toContainText('Piano Transcription (ByteDance)');
+  await expect(groups.nth(1)).toContainText('DuET');
   await expect(groups.nth(1).getByText('推荐', { exact: true })).toBeVisible();
-  await expect(groups.nth(1)).toContainText('拍点检测模型，用于提升 MIDI 转可读乐谱的质量。');
-  await expect(groups.nth(1)).toContainText('许可：MIT');
-  await expect(groups.nth(2)).toContainText('钢琴独奏音频转写模型。');
-  await expect(groups.nth(2)).toContainText('许可：CC BY 4.0');
+  await expect(groups.nth(1)).toContainText(
+    '钢琴 MIDI 转写模型，用于提升钢琴 MIDI 到可读乐谱的转写效果。',
+  );
+  await expect(groups.nth(2)).toContainText('Beat This!');
+  await expect(groups.nth(3)).toContainText('Piano Transcription (ByteDance)');
+  await expect(groups.nth(2).getByText('推荐', { exact: true })).toBeVisible();
+  await expect(groups.nth(2)).toContainText('拍点检测模型，用于提升 MIDI 转可读乐谱的质量。');
+  await expect(groups.nth(2)).toContainText('许可：MIT');
+  await expect(groups.nth(3)).toContainText('钢琴独奏音频转写模型。');
+  await expect(groups.nth(3)).toContainText('许可：CC BY 4.0');
   await expect(page.getByRole('link', { name: '在 GitHub 上查看钢琴转写项目' })).toHaveAttribute(
     'href',
     'https://github.com/bytedance/piano_transcription',
@@ -49,6 +54,14 @@ test('Beat This! and Piano Transcription downloads can be enabled and cancelled 
   await expect(page.getByRole('progressbar', { name: '下载中…40%' })).toBeVisible();
   await beat.click();
   await expect(beat).not.toBeChecked();
+  await expect(page.getByRole('progressbar')).toHaveCount(0);
+  const duet = page.getByRole('switch', { name: '启用 DuET 钢琴 MIDI 优化模型' });
+  await expect(duet).not.toBeChecked();
+  await duet.click();
+  await expect(duet).toBeChecked();
+  await expect(page.getByRole('progressbar', { name: '下载中…40%' })).toBeVisible();
+  await duet.click();
+  await expect(duet).not.toBeChecked();
   await expect(page.getByRole('progressbar')).toHaveCount(0);
 });
 
@@ -94,7 +107,7 @@ test('audio models can be enabled independently and download automatically', asy
   await expect(page.getByText('许可：CC BY-NC 4.0', { exact: true })).toHaveCount(3);
   const recommendedModel = page.getByRole('switch', { name: 'Medium FP16', exact: true });
   await expect(recommendedModel).toHaveAccessibleDescription(/推荐/);
-  await expect(page.getByText('推荐', { exact: true })).toHaveCount(3);
+  await expect(page.getByText('推荐', { exact: true })).toHaveCount(4);
   for (const label of [page.locator('#muscriptor-medium-fp16'), page.locator('#beat-this-label')]) {
     const bounds = await label.evaluate((element) => {
       const text = element.getBoundingClientRect();
@@ -166,7 +179,7 @@ test('model recommendations follow backend status', async ({ page }) => {
   await expect(page.getByRole('switch', { name: 'Medium FP16' })).not.toHaveAccessibleDescription(
     /推荐/,
   );
-  await expect(page.getByText('推荐', { exact: true })).toHaveCount(2);
+  await expect(page.getByText('推荐', { exact: true })).toHaveCount(3);
 });
 
 test('audio model description follows platform support and service state', async ({ page }) => {
@@ -198,7 +211,9 @@ test('audio model description follows platform support and service state', async
   await expect(page.getByText('此模型仅支持 Apple Silicon Mac 和 Windows x64。')).toBeVisible();
   await expect(community).toHaveCount(0);
   await expect(
-    page.getByText('多乐器音频转写模型，采用 CC BY-NC 4.0 非商用许可。', { exact: false }),
+    page.getByText('多乐器音频转写模型，用于将音频转写为 MIDI，采用 CC BY-NC 4.0 非商用许可。', {
+      exact: false,
+    }),
   ).toBeVisible();
 });
 

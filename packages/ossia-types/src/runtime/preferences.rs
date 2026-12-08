@@ -119,6 +119,9 @@ pub struct UiPreferences {
     /// Whether the local Beat This! beat detector is enabled.
     #[serde(default)]
     pub beat_this_enabled: bool,
+    /// Whether local DuET score interpretation is enabled.
+    #[serde(default)]
+    pub duet_enabled: bool,
     #[serde(default)]
     pub audiveris_languages: Vec<AudiverisLanguage>,
     /// None denotes preferences saved before the explicit OMR switch existed.
@@ -172,6 +175,7 @@ impl Default for UiPreferences {
             realesrgan_models: Vec::new(),
             mobimml_piano_enabled: false,
             beat_this_enabled: false,
+            duet_enabled: false,
             audiveris_languages: Vec::new(),
             ossia_omr_enabled: Some(false),
             ossia_omr_url: None,

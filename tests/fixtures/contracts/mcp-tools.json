@@ -586,10 +586,19 @@
         },
         "MidiNotationEngine": {
           "description": "MIDI notation conversion engine.",
-          "enum": [
-            "ossia"
-          ],
-          "type": "string"
+          "oneOf": [
+            {
+              "enum": [
+                "ossia"
+              ],
+              "type": "string"
+            },
+            {
+              "const": "duet",
+              "description": "Piano performance MIDI interpreted by the DuET score model.",
+              "type": "string"
+            }
+          ]
         },
         "MidiTimeSignature": {
           "additionalProperties": false,
@@ -906,10 +915,19 @@
         },
         "MidiNotationEngine": {
           "description": "MIDI notation conversion engine.",
-          "enum": [
-            "ossia"
-          ],
-          "type": "string"
+          "oneOf": [
+            {
+              "enum": [
+                "ossia"
+              ],
+              "type": "string"
+            },
+            {
+              "const": "duet",
+              "description": "Piano performance MIDI interpreted by the DuET score model.",
+              "type": "string"
+            }
+          ]
         },
         "MidiTimeSignature": {
           "additionalProperties": false,

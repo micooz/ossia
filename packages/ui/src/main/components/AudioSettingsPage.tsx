@@ -13,6 +13,7 @@ import type {
 import { useI18n } from '../../i18n.tsx';
 import { BeatThisSettings } from './BeatThisSettings.tsx';
 import { DeleteDownloadButton } from './DeleteDownloadButton.tsx';
+import { DuetSettings } from './DuetSettings.tsx';
 import { MobimmlPianoSettings } from './MobimmlPianoSettings.tsx';
 
 const projectUrl = 'https://github.com/muscriptor/muscriptor';
@@ -397,6 +398,7 @@ export function AudioSettingsPage({
               })}
           </div>
         </section>
+        <DuetSettings native={native} notify={notify} />
         <BeatThisSettings
           native={native}
           notify={notify}

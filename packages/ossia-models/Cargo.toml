@@ -7,7 +7,7 @@ license.workspace = true
 rust-version.workspace = true
 
 [features]
-local-audio = ["dep:anyhow", "dep:half", "dep:hound", "dep:ort"]
+local-audio = ["dep:anyhow", "dep:half", "dep:hound", "dep:midly", "dep:ort"]
 image-enhancement = ["dep:anyhow", "dep:image", "dep:ort"]
 copisteria = ["dep:anyhow", "dep:image", "dep:num-rational", "dep:ort", "dep:tempfile"]
 copisteria-profile = ["copisteria"]
@@ -17,6 +17,7 @@ muscriptor = ["local-audio"]
 ossia-process = { path = "../ossia-process" }
 anyhow = { version = "1", optional = true }
 hound = { version = "3", optional = true }
+midly = { version = "0.5.3", optional = true }
 num-rational = { version = "0.4", optional = true }
 half = { version = "2", optional = true }
 image = { version = "=0.25.10", default-features = false, features = [

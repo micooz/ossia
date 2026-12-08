@@ -91,6 +91,7 @@ fn main() {
             Some("muscriptor") => ossia_models::muscriptor::run(&args[1..]),
             Some("mobimml-piano") => ossia_models::mobimml_piano::run(&args[1..]),
             Some("beat-this") => ossia_models::beat_this::run(&args[1..]),
+            Some("duet") => ossia_models::duet::run(&args[1..]),
             _ => {
                 eprintln!("Unknown audio transcription worker");
                 std::process::exit(1);

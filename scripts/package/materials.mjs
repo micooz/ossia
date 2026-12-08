@@ -176,6 +176,7 @@ function notices(manifest) {
   lines.push(
     'MobiMML Piano uses an ONNX conversion of High-resolution Piano Transcription by Qiuqiang Kong and collaborators (https://doi.org/10.5281/zenodo.4034264); the checkpoint is distributed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).',
     'The Rust decoder adapts the MIT-licensed piano_transcription_inference; its license is included as `licenses/mobimml-piano-inference-MIT.txt`.',
+    'The DuET adapter derives from the MIT-licensed DuET inference implementation; its license is included as `licenses/duet-inference-MIT.txt`. DuET model weights have separate terms.',
     'The optical music recognition implementation adapts Copisteria by KobiMusic (https://github.com/kobimusic/copisteria, Apache-2.0) and the MusicOCR port (https://github.com/pauldubois98/OpticalMusicRecognition, MIT); their licenses and notices are included under `licenses/copisteria/`.',
     '',
   );
@@ -218,6 +219,10 @@ export function materials(stage, target, entry, music21BsdPath) {
   fs.copyFileSync(
     path.join(ROOT, 'packages/ossia-models/src/mobimml_piano/UPSTREAM-LICENSE'),
     path.join(licenses, 'mobimml-piano-inference-MIT.txt'),
+  );
+  fs.copyFileSync(
+    path.join(ROOT, 'packages/ossia-models/src/duet/LICENSE.upstream'),
+    path.join(licenses, 'duet-inference-MIT.txt'),
   );
   const copisteria = path.join(licenses, 'copisteria');
   fs.mkdirSync(copisteria, { recursive: true });

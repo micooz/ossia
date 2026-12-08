@@ -85,7 +85,7 @@ for (const sample of manifest.samples) {
   const score = run(
     process.execPath,
     [
-      resolve(root, 'scripts/models/copisteria/score-rendered-midi.mjs'),
+      resolve(root, 'packages/ossia-models/src/copisteria/scripts/score-rendered-midi.mjs'),
       runner,
       resolve(dir, 'reference.midi'),
       resolve(dir, 'recognized.midi'),

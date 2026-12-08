@@ -404,6 +404,9 @@ export const enUS = {
   integrationGroup: 'Integrations',
   libraryGroup: 'Library',
   modelServices: 'Model services',
+  duetEnabled: 'Enable DuET piano MIDI optimization model',
+  duetDescription: sharedMessages.duetDescription['en-US'],
+  duetProjectWebsite: 'DuET project website',
   audioTranscription: 'Audio transcription',
   audioDescription:
     'Ossia provides the models below to improve the quality and efficiency of audio transcription. You can configure multiple models, and the agent will automatically use them.',

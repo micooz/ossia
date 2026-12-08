@@ -1,5 +1,7 @@
 mod beat_this;
 pub use beat_this::*;
+mod duet;
+pub use duet::*;
 mod copisteria;
 pub use copisteria::*;
 mod mobimml_piano;

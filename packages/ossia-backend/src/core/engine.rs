@@ -166,7 +166,18 @@ impl EngineBackend for RuntimeEngine {
         confirmation: Option<&ContentHash>,
         context: &RunContext,
     ) -> Result<ImportReport> {
+        let duet_selected = (format == InputFormat::Midi || format.is_audio())
+            && context
+                .midi_notation
+                .as_ref()
+                .is_some_and(|options| options.engine == MidiNotationEngine::Duet);
+        let _duet_lease = if duet_selected {
+            Some(crate::model_lease::shared(&self.home, "duet").map_err(crate::storage)?)
+        } else {
+            None
+        };
         let _beat_lease = if (format == InputFormat::Midi || format.is_audio())
+            && !duet_selected
             && context
                 .midi_notation
                 .as_ref()
@@ -182,12 +193,24 @@ impl EngineBackend for RuntimeEngine {
         let context =
             if format == InputFormat::Midi || format.is_audio() {
                 automatic_context = context.clone();
+                if duet_selected {
+                    if !crate::preferences::load(&self.home)?.duet_enabled
+                        || !crate::duet::installed(&self.home)
+                    {
+                        return Err(AppError::new(
+                            ErrorCode::RuntimeUnavailable,
+                            "DuET must be enabled and downloaded before use",
+                        ));
+                    }
+                    automatic_context.duet_model_dir = Some(crate::duet::model_dir(&self.home));
+                }
                 let source = context
                     .midi_notation
                     .as_ref()
                     .and_then(|n| n.beat_source)
                     .unwrap_or_default();
-                let available = source != MidiBeatSource::Midi
+                let available = !duet_selected
+                    && source != MidiBeatSource::Midi
                     && crate::preferences::load(&self.home)?.beat_this_enabled
                     && crate::beat_this::installed(&self.home);
                 if available {
@@ -195,7 +218,7 @@ impl EngineBackend for RuntimeEngine {
                         Some(crate::beat_this::model_dir(&self.home));
                 } else {
                     automatic_context.beat_this_model_dir = None;
-                    if source == MidiBeatSource::BeatThis {
+                    if !duet_selected && source == MidiBeatSource::BeatThis {
                         return Err(AppError::new(ErrorCode::RuntimeUnavailable,
                         "Beat This! must be enabled and downloaded for the selected beat source"));
                     }

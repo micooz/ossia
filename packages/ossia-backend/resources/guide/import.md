@@ -52,6 +52,13 @@ signature, score start or pickup should guide transcription. A fixed time
 signature replaces meter changes. Consult the tool schema for options and reuse
 them when confirming an import.
 
+For piano performance MIDI, `midiNotation: {"engine":"duet"}` selects the
+optional DuET score model; enable it in **Model services → Audio transcription**
+first. DuET does not accept beat source, meter, start or pickup overrides. Its
+weights are CC BY-NC 4.0. It infers notation from MIDI, not directly from audio;
+review rhythm, staff assignment and the loss report, and reuse the selection
+when confirming.
+
 Review the loss report and rendered score: inferred rhythm and voices may not
 match the performance, and successful conversion does not establish accuracy.
 MuScriptor may label its broader flutes category with the piccolo MIDI program;

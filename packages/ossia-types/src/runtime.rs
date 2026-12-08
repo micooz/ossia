@@ -199,6 +199,8 @@ pub struct AudioOptions {
 pub enum MidiNotationEngine {
     #[default]
     Ossia,
+    /// Piano performance MIDI interpreted by the DuET score model.
+    Duet,
 }
 
 /// MusicXML-to-LilyPond converter. The Rust converter is experimental.
@@ -254,6 +256,16 @@ pub struct MidiTimeSignature {
 impl MidiNotation {
     /// Validate options that do not depend on the input's inferred meter.
     pub fn validate(&self) -> Result<(), AppError> {
+        if self.engine == MidiNotationEngine::Duet
+            && (self.beat_source.is_some()
+                || self.time_signature.is_some()
+                || self.start_offset_ms.is_some()
+                || self.pickup_sixteenths.is_some())
+        {
+            return Err(AppError::invalid(
+                "DuET does not support beat, meter, start or pickup overrides",
+            ));
+        }
         if let Some(meter) = self.time_signature {
             if meter.numerator == 0 || !matches!(meter.denominator, 1 | 2 | 4 | 8 | 16) {
                 return Err(AppError::invalid(

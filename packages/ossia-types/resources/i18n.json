@@ -3,9 +3,13 @@
     "zh-CN": "拍点检测模型，用于提升 MIDI 转可读乐谱的质量。",
     "en-US": "A beat detection model that improves the quality of readable scores converted from MIDI."
   },
+  "duetDescription": {
+    "zh-CN": "钢琴 MIDI 转写模型，用于提升钢琴 MIDI 到可读乐谱的转写效果。",
+    "en-US": "A piano MIDI transcription model that improves the conversion of piano MIDI into readable scores."
+  },
   "audioModelDescription": {
-    "zh-CN": "多乐器音频转写模型，采用 CC BY-NC 4.0 非商用许可。",
-    "en-US": "A multi-instrument audio transcription model licensed under CC BY-NC 4.0 for non-commercial use."
+    "zh-CN": "多乐器音频转写模型，用于将音频转写为 MIDI，采用 CC BY-NC 4.0 非商用许可。",
+    "en-US": "A multi-instrument audio transcription model that converts audio to MIDI, licensed under CC BY-NC 4.0 for non-commercial use."
   },
   "mobimmlPianoDescription": {
     "zh-CN": "钢琴独奏音频转写模型。",

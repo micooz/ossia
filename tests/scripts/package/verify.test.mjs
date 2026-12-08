@@ -135,7 +135,11 @@ test('installed materials identify the matching source and build', () => {
     for (const file of ['LICENSE', 'NOTICE', 'MUSICOCR-LICENSE']) {
       fs.writeFileSync(path.join(licenses, 'copisteria', file), 'notice');
     }
-    for (const file of ['Ossia-GPL-3.0-or-later.txt', 'THIRD-PARTY-NOTICES.md']) {
+    for (const file of [
+      'Ossia-GPL-3.0-or-later.txt',
+      'THIRD-PARTY-NOTICES.md',
+      'duet-inference-MIT.txt',
+    ]) {
       fs.writeFileSync(path.join(licenses, file), 'notice');
     }
     const version = JSON.parse(fs.readFileSync('package.json', 'utf8')).version;

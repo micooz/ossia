@@ -102,6 +102,7 @@ fn main() {
         MuscriptorInstallStatus,
         MobimmlPianoStatus,
         BeatThisStatus,
+        DuetStatus,
         MuscriptorModelStatus,
         MuscriptorVariant,
         RealEsrganVariant,

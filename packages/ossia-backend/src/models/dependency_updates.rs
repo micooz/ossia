@@ -1,5 +1,7 @@
 //! Shared installed dependency update detection for management and Agent status.
-use crate::{audiveris, beat_this, copisteria, mobimml_piano, muscriptor, ocr_data, realesrgan};
+use crate::{
+    audiveris, beat_this, copisteria, duet, mobimml_piano, muscriptor, ocr_data, realesrgan,
+};
 use ossia_types::{
     AgentDependencyUpdate, AudiverisLanguage, DependencyDescriptionKey as Key, DependencySettings,
     RealEsrganVariant, UiLanguage,
@@ -125,6 +127,16 @@ pub fn available(home: &Path, language: Option<UiLanguage>) -> Vec<AgentDependen
         "Beat This!",
         None,
         Key::BeatThisDescription,
+        audio,
+    );
+    add(
+        is_update(
+            duet::installed_release(home).map(|r| r.revision),
+            duet::target().revision,
+        ),
+        "DuET",
+        None,
+        Key::DuetDescription,
         audio,
     );
     add(

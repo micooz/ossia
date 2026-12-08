@@ -265,6 +265,7 @@ export function verifyMaterials(resources, entry, commit) {
     'copisteria/LICENSE',
     'copisteria/NOTICE',
     'copisteria/MUSICOCR-LICENSE',
+    'duet-inference-MIT.txt',
   ]) {
     if (!fs.existsSync(path.join(licenses, relative))) {
       throw new Error(`packaged license materials are missing ${relative}`);

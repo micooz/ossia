@@ -6,6 +6,7 @@ mod compile;
 mod ossia_notation;
 pub use compile::render_options_hash;
 mod diagnostics;
+mod duet_notation;
 mod musicxml;
 mod musicxml_direct;
 pub use musicxml_direct::run_worker as run_musicxml_worker;
@@ -396,18 +397,31 @@ impl Engine {
                                     "automatic notation requires format 0 or 1 MIDI with ticks-per-quarter timing",
                                 ));
                     }
-                    let result = ossia_notation::convert(
-                        input,
-                        performance_audio,
-                        self.audio_root.as_deref(),
-                        &scratch,
-                        context,
-                    )?;
-                    context.report_progress("converting-score", None);
-                    notation_instrument = Some((result.instruments, result.pedal));
-                    notation_tempos = Some(result.tempos);
-                    losses.extend(result.losses);
-                    Some(result.xml)
+                    let engine = context
+                        .midi_notation
+                        .as_ref()
+                        .map(|n| n.engine)
+                        .unwrap_or_default();
+                    match engine {
+                        MidiNotationEngine::Ossia => {
+                            let result = ossia_notation::convert(
+                                input,
+                                performance_audio,
+                                self.audio_root.as_deref(),
+                                &scratch,
+                                context,
+                            )?;
+                            notation_instrument = Some((result.instruments, result.pedal));
+                            notation_tempos = Some(result.tempos);
+                            losses.extend(result.losses);
+                            Some(result.xml)
+                        }
+                        MidiNotationEngine::Duet => {
+                            let result = duet_notation::convert(input, &scratch, context)?;
+                            losses.extend(result.losses);
+                            Some(result.xml)
+                        }
+                    }
                 } else {
                     None
                 };

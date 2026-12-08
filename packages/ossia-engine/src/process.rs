@@ -38,6 +38,8 @@ pub struct RunContext {
     pub notation_title: Option<String>,
     /// Installed Beat This! model directory resolved by the backend.
     pub beat_this_model_dir: Option<PathBuf>,
+    /// Installed DuET model directory resolved by the backend.
+    pub duet_model_dir: Option<PathBuf>,
     /// Fingerprint of the selected service configuration at submission.
     pub model_service_config: Option<ossia_types::ContentHash>,
     /// Deadline for the entire operation, including cache lock waits and all passes.
@@ -55,6 +57,7 @@ impl RunContext {
             midi_notation: None,
             notation_title: None,
             beat_this_model_dir: None,
+            duet_model_dir: None,
             musicxml_converter: None,
             model_service_config: None,
             deadline: Instant::now() + timeout,
