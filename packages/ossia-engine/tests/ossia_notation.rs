@@ -76,6 +76,7 @@ fn notation_without_model_uses_midi_grid_and_reports_uncertainty() {
     let mut context = RunContext::default();
     context.notation_title = Some("A & B".into());
     let result = convert(&midi, None, None, &scratch, &context).unwrap();
+    assert!(result.models_used.is_empty());
     let xml = String::from_utf8(result.xml).unwrap();
     assert!(xml.contains("<beats>4</beats>"));
     assert!(xml.contains("<work-title>A &amp; B</work-title>"));
@@ -97,6 +98,7 @@ fn notation_without_model_uses_midi_grid_and_reports_uncertainty() {
     });
     context.beat_this_model_dir = Some(dir.path().join("missing-model"));
     let explicit = convert(&midi, None, None, &scratch, &context).unwrap();
+    assert!(explicit.models_used.is_empty());
     let xml = String::from_utf8(explicit.xml).unwrap();
     assert!(xml.contains("<beats>3</beats>"));
     assert!(xml.contains("implicit=\"yes\""));
@@ -125,6 +127,7 @@ fn notation_without_model_uses_midi_grid_and_reports_uncertainty() {
     }
     context.beat_this_model_dir = Some(model_dir);
     let short = convert(&midi, None, None, &scratch, &context).unwrap();
+    assert!(short.models_used.is_empty());
     assert!(short.losses.iter().any(|loss| loss.contains("short input")));
 }
 

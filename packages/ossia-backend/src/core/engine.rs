@@ -241,6 +241,17 @@ impl EngineBackend for RuntimeEngine {
             report.audio_original = Some(path_text(&output.original));
             report.audio_source = Some(path_text(&output.retained));
             report.audio_source_format = Some(output.format);
+            let model_id = match context.model_service.as_deref() {
+                Some("mobimml-piano") => "mobimml-piano",
+                Some(service) if super::model_services::muscriptor_variant(service).is_some() => {
+                    "muscriptor"
+                }
+                _ => return Err(invalid("unknown audio transcription service")),
+            };
+            report
+                .models_used
+                .get_or_insert_default()
+                .insert(0, model_id.into());
             report.audio_model = Some(output.model);
             let report = self.report(report, input, confirmation, Vec::new(), context)?;
             if let Some(token) = &report.confirmation {
@@ -272,6 +283,11 @@ impl EngineBackend for RuntimeEngine {
                     ignore_page_layout: true,
                 },
             )?;
+            report.models_used = if context.model_service.as_deref() == Some("copisteria") {
+                Some(vec!["copisteria".into()])
+            } else {
+                None
+            };
             match omr::retain_musicxml(
                 &self.home,
                 input,

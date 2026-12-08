@@ -108,9 +108,11 @@ fn diagnostics_pages_advance_within_byte_budget() {
 #[test]
 fn import_and_output_summaries_preserve_deliverables_and_failure_details() {
     let import = json!({"kind":"import-request","result":{"report":{"engineBuildId":"e",
-        "status":"needs-confirmation","confirmation":"h","diagnostics":[{"message":"warning"}]},
+        "status":"needs-confirmation","confirmation":"h","modelsUsed":["muscriptor","beat-this"],"diagnostics":[{"message":"warning"}]},
         "document":{"sourcePath":"private","documentId":"d"}}});
+    let polled = compact("job", &json!({}), json!({"job": import.clone()})).unwrap();
     let import = compact("import", &json!({}), import).unwrap();
+    assert_eq!(import, polled["job"]);
     assert!(import["result"]["report"].get("engineBuildId").is_none());
     assert!(import["result"]["document"].get("sourcePath").is_none());
     assert_eq!(
@@ -118,6 +120,10 @@ fn import_and_output_summaries_preserve_deliverables_and_failure_details() {
         "warning"
     );
     assert_eq!(import["result"]["report"]["confirmation"], "h");
+    assert_eq!(
+        import["result"]["report"]["modelsUsed"],
+        json!(["muscriptor", "beat-this"])
+    );
     let output = json!({"kind":"output","result":{"source":{"kind":"version","versionId":"v"},
         "sourceHash":"h","engineBuildId":"e","format":"png","directory":"/tmp/out",
         "files":[{"page":1,"path":"/tmp/out/1.png","bytes":42,"sha256":"s","mediaType":"image/png","bounds":{"x0":1}}]}});

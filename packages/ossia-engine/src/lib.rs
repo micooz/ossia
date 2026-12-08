@@ -371,6 +371,7 @@ impl Engine {
         let mut blocking = Vec::new();
         let mut diagnostics = Vec::new();
         let mut direct_musicxml_used = false;
+        let mut models_used = Vec::new();
         let text = match format {
             InputFormat::Ly => std::str::from_utf8(input)
                 .map_err(|_| {
@@ -411,6 +412,7 @@ impl Engine {
                                 &scratch,
                                 context,
                             )?;
+                            models_used.extend(result.models_used);
                             notation_instrument = Some((result.instruments, result.pedal));
                             notation_tempos = Some(result.tempos);
                             losses.extend(result.losses);
@@ -418,6 +420,7 @@ impl Engine {
                         }
                         MidiNotationEngine::Duet => {
                             let result = duet_notation::convert(input, &scratch, context)?;
+                            models_used.push("duet".into());
                             losses.extend(result.losses);
                             Some(result.xml)
                         }
@@ -609,6 +612,7 @@ impl Engine {
             midi_notation: (format == InputFormat::Midi)
                 .then(|| context.midi_notation.clone())
                 .flatten(),
+            models_used: Some(models_used),
             status,
             input_hash,
             engine_build_id: self.build_id().into(),

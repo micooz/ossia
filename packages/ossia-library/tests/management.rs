@@ -20,6 +20,7 @@ impl EngineBackend for TestEngine {
         Ok(ImportReport {
             musicxml_converter: None,
             midi_notation: None,
+            models_used: None,
             model_service: None,
             status: ImportStatus::Clean,
             input_hash: ContentHash::of(input),

@@ -26,6 +26,10 @@ fn import_report_distinguishes_unavailable_measure_count_from_zero() {
         let report = serde_json::to_value(report).unwrap();
         assert_eq!(report["measures"], expected, "{source}");
         assert_eq!(report["measureCountReason"].is_string(), expected.is_null(), "{source}");
+        assert_eq!(report["modelsUsed"], json!([]));
+        let mut older = report;
+        older.as_object_mut().unwrap().remove("modelsUsed");
+        assert!(serde_json::from_value::<ImportReport>(older).unwrap().models_used.is_none());
     }
 }
 

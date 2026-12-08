@@ -335,6 +335,9 @@ pub struct ImportReport {
     /// MIDI notation settings used for the conversion, when selected.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub midi_notation: Option<MidiNotation>,
+    /// Model identifiers used to produce this result, in pipeline order. Absent when unknown.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub models_used: Option<Vec<String>>,
     /// Retained transcription MusicXML for this conversion, when applicable.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub omr_source: Option<String>,

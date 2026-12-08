@@ -46,6 +46,9 @@ review the loss report and rendered score, and reuse options when confirming.
 MIDI and WAV transcribed to MIDI use Ossia notation by default. When Beat This!
 is available, it analyzes the original WAV or synthesized piano audio for MIDI;
 otherwise the MIDI timing grid is used. The MIDI grid does not infer pickups.
+The import report's `modelsUsed` lists models in pipeline order, including models
+that produced cached output or ran before a fallback. An empty list means no
+models were used; an absent list means unknown.
 
 Use `midiNotation` with `engine: "ossia"` when a known beat source, time
 signature, score start or pickup should guide transcription. A fixed time

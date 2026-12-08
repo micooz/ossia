@@ -24,6 +24,7 @@ const PEDAL_TICKS_PER_QUARTER: u64 = 480_000;
 
 pub(crate) struct Notation {
     pub xml: Vec<u8>,
+    pub models_used: Vec<String>,
     pub losses: Vec<String>,
     pub instruments: Vec<NotationInstrument>,
     pub pedal: Vec<PedalPart>,
@@ -111,6 +112,7 @@ pub(crate) fn convert(
         && span < 1.0;
     let mut using_midi_grid = model_dir.is_none() || skip_short;
     let mut short_grid_fallback = skip_short;
+    let mut models_used = Vec::new();
     let fixed_meter = options
         .and_then(|value| value.time_signature)
         .map(|s| (s.numerator, s.denominator));
@@ -137,6 +139,7 @@ pub(crate) fn convert(
             .collect::<Result<_, _>>()?;
         let executable = std::env::current_exe().map_err(io_error)?;
         context.report_progress("beat-detection", None);
+        models_used.push("beat-this".into());
         let output = process::run(
             &executable,
             &[],
@@ -481,6 +484,7 @@ pub(crate) fn convert(
     }
     Ok(Notation {
         xml,
+        models_used,
         losses,
         instruments,
         pedal: pedal_parts,
