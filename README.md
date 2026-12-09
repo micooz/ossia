@@ -153,17 +153,30 @@ Ossia can use open-source software and open-weight models to assist with transcr
 
 ### Score transcription
 
-When importing a score from an image or PDF, use Audiveris or Copisteria for local recognition. Real-ESRGAN can also upscale and enhance low-resolution images to assist recognition. You can configure an online OMR service as well. Check the result against the original score.
+When importing a score from an image or PDF, you can choose a local recognition service or configure an online OMR service:
+
+- **[Audiveris](https://github.com/Audiveris/audiveris)** recognizes printed staff notation. It is open-source software licensed under [AGPL-3.0-or-later](https://github.com/Audiveris/audiveris/blob/master/LICENSE); optional language data can help recognize lyrics and score text.
+- **[Copisteria / copista](https://huggingface.co/kobimusic/copista-28m)** recognizes staff notation locally. The copista model is licensed under Apache-2.0.
+- **[Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN)** enlarges and enhances low-resolution images before recognition. Its code is licensed under BSD-3-Clause; the upstream checkpoint does not have a separate license declaration.
+
+Check the recognition result against the original score.
 
 <img src="docs/readme-assets/model-score-en.webp" alt="Score transcription model services" width="720">
 
 ### Audio transcription
 
-When importing audio, use MuScriptor to transcribe multiple instruments or Piano Transcription for solo piano. Beat This! can help detect beats and improve the readability of scores converted from MIDI. Check the result against the original audio and work with your agent to refine the notation and layout.
+These models support different stages of audio and MIDI transcription:
+
+- **[MuScriptor](https://huggingface.co/MuScriptor/muscriptor-medium)** transcribes multi-instrument audio into MIDI. Its weights are licensed under CC BY-NC 4.0 for non-commercial use and subject to additional terms; its code is MIT-licensed.
+- **[Piano Transcription](https://github.com/bytedance/piano_transcription)** transcribes solo piano audio into MIDI. The [checkpoint](https://doi.org/10.5281/zenodo.4034264) is marked CC BY 4.0; its training data includes MAESTRO, licensed CC BY-NC-SA 4.0.
+- **[DuET](https://github.com/wei-zeng98/DuET)** converts piano performance MIDI into a readable MusicXML score. Its code is MIT-licensed; its model weights are licensed under CC BY-NC 4.0 for non-commercial use.
+- **[Beat This!](https://github.com/CPJKU/beat_this)** detects beats and downbeats in audio to help Ossia's built-in MIDI-to-score algorithm produce more readable notation. It is licensed under MIT.
+
+Check the result against the original audio or MIDI, and work with your agent to refine the notation and layout.
 
 <img src="docs/readme-assets/model-audio-en.webp" alt="Audio transcription model services" width="720">
 
-Model licenses and terms vary. For example, MuScriptor is licensed for non-commercial use. Review each model's terms before downloading and using it.
+Review each model's license and terms before downloading and using it.
 
 ## Tips
 
@@ -253,18 +266,6 @@ Ossia is made possible by open-source software and its community. Thanks to thes
 
 - These are major projects, not a complete list.
 - The installer includes `THIRD-PARTY-NOTICES.md` and `licenses/` with further dependency and license information.
-
-### Models
-
-| Project                                                                                                         | Use                                  | License                                                                                         |
-| --------------------------------------------------------------------------------------------------------------- | ------------------------------------ | ----------------------------------------------------------------------------------------------- |
-| [Audiveris](https://github.com/Audiveris/audiveris)                                                             | Optical music recognition            | [AGPL-3.0-or-later](https://github.com/Audiveris/audiveris/blob/master/LICENSE)                 |
-| [Copisteria / copista](https://huggingface.co/kobimusic/copista-28m) by KobiMusic                               | Local optical music recognition      | [Apache-2.0](https://huggingface.co/kobimusic/copista-28m)                                      |
-| [MuScriptor](https://huggingface.co/MuScriptor/muscriptor-medium) by Mirelo and Kyutai                          | Multi-instrument audio transcription | [CC BY-NC 4.0 and additional terms of use](https://huggingface.co/MuScriptor/muscriptor-medium) |
-| [High-resolution Piano Transcription](https://github.com/bytedance/piano_transcription) by Qiuqiang Kong et al. | Piano audio transcription            | Model weights: [CC BY 4.0](https://doi.org/10.5281/zenodo.4034264)                              |
-| [DuET](https://github.com/wei-zeng98/DuET)                                                                      | Piano performance MIDI notation      | Code: MIT; model weights: CC BY-NC 4.0                                                          |
-| [Beat This!](https://github.com/CPJKU/beat_this)                                                                | Beat and downbeat detection          | [MIT](https://github.com/CPJKU/beat_this#license)                                               |
-| [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN)                                                           | Image upscaling and enhancement      | Code: [BSD-3-Clause](https://github.com/xinntao/Real-ESRGAN/blob/master/LICENSE)                |
 
 ### Data and audio samples
 
