@@ -269,9 +269,12 @@ fn audio_service_does_not_affect_score_service_selection() {
     }
     assert_eq!(super::select(home.path(), None).unwrap(), "audiveris");
     assert_eq!(
-        super::services::select_audio(home.path(), None, ossia_types::InputFormat::Wav).unwrap(),
-        "muscriptor-medium-fp8"
+        super::services::select_audio(home.path(), None, ossia_types::InputFormat::Wav)
+            .unwrap_err()
+            .code,
+        crate::ErrorCode::RuntimeUnavailable
     );
+    assert_eq!(super::select(home.path(), None).unwrap(), "audiveris");
     assert!(super::services::select_audio(
         home.path(),
         Some("audiveris"),

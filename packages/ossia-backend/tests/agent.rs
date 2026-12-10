@@ -899,7 +899,18 @@ async fn utils_enhance_image_requires_enabled_model_and_rejects_corrupt_weights(
     preferences.realesrgan_enabled = true;
     preferences.realesrgan_models = vec![RealEsrganVariant::Fp32];
     preferences::save(home, &preferences).unwrap();
-    let services = ipc::dispatch(&f.runtime, "model_services", json!({})).unwrap();
+    let ready_services = ipc::dispatch(&f.runtime, "model_services", json!({})).unwrap();
+    assert!(ready_services
+        .as_array()
+        .unwrap()
+        .iter()
+        .all(|service| service["id"] != "realesrgan-x2-fp32"));
+    let services = ipc::dispatch(
+        &f.runtime,
+        "model_services",
+        json!({"id":"realesrgan-x2-fp32"}),
+    )
+    .unwrap();
     let model_service = services
         .as_array()
         .unwrap()
