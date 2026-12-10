@@ -763,10 +763,46 @@ async fn layout_reports_page_structure_from_a_completed_job() {
         )
         .unwrap();
     assert_eq!(job.state, JobState::Done);
-    let layout = f.runtime.layout(LayoutArgs { job_id: job.job_id }).unwrap();
+    let layout = f
+        .runtime
+        .layout(LayoutArgs {
+            job_id: job.job_id,
+            offset: 0,
+            limit: None,
+        })
+        .unwrap();
     assert_eq!(layout.page_count, 1);
     assert_eq!(layout.system_count, 0);
     assert_eq!(layout.staff_count, 0);
+    assert_eq!(layout.offset, 0);
+    assert_eq!(layout.next_offset, None);
+    let empty = f
+        .runtime
+        .layout(LayoutArgs {
+            job_id: job.job_id,
+            offset: 1,
+            limit: Some(1),
+        })
+        .unwrap();
+    assert_eq!(empty.page_count, 1);
+    assert!(empty.pages.is_empty());
+    assert_eq!(empty.next_offset, None);
+    assert!(f
+        .runtime
+        .layout(LayoutArgs {
+            job_id: job.job_id,
+            offset: 2,
+            limit: Some(1)
+        })
+        .is_err());
+    assert!(f
+        .runtime
+        .layout(LayoutArgs {
+            job_id: job.job_id,
+            offset: 0,
+            limit: Some(0)
+        })
+        .is_err());
     assert_eq!(layout.source_hash, ContentHash::of(SOURCE));
     assert!(!matches!(
         layout.pages[0].capability,

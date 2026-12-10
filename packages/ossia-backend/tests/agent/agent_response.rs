@@ -106,6 +106,30 @@ fn diagnostics_pages_advance_within_byte_budget() {
 }
 
 #[test]
+fn summary_bounds_large_verification_values_without_losing_total() {
+    let job = json!({"kind":"import-request","result":{"verification":{
+        "status":"failed", "differencesTotal":120, "differencesTruncated":true,
+        "differences":[{"message":"large", "expected":vec![0; 10000]}]}}});
+    let summary = compact("job", &json!({}), json!({"job":job.clone()})).unwrap();
+    assert_eq!(
+        summary["job"]["result"]["verification"]["differences"],
+        json!([])
+    );
+    assert_eq!(
+        summary["job"]["result"]["verification"]["differencesTotal"],
+        120
+    );
+    assert_eq!(
+        summary["job"]["result"]["verification"]["differencesTruncated"],
+        true
+    );
+    assert_eq!(
+        compact("job", &json!({"detail":"full"}), json!({"job":job.clone()})).unwrap()["job"],
+        job
+    );
+}
+
+#[test]
 fn import_and_output_summaries_preserve_deliverables_and_failure_details() {
     let import = json!({"kind":"import-request","result":{"report":{"engineBuildId":"e",
         "status":"needs-confirmation","confirmation":"h","modelsUsed":["muscriptor","beat-this"],"diagnostics":[{"message":"warning"}]},

@@ -703,6 +703,8 @@ pub struct LayoutOutcome {
     pub system_count: usize,
     pub staff_count: usize,
     pub measure_mapping: MeasurementCapability,
+    pub offset: usize,
+    pub next_offset: Option<usize>,
     pub pages: Vec<LayoutPage>,
 }
 
@@ -710,6 +712,9 @@ pub struct LayoutOutcome {
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct LayoutArgs {
     pub job_id: JobId,
+    #[serde(default)]
+    pub offset: usize,
+    pub limit: Option<usize>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema, TS)]

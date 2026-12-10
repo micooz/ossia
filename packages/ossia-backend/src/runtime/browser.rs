@@ -4,6 +4,10 @@ use std::path::PathBuf;
 impl Runtime {
     /// Page/system/staff structure from a completed import or check snapshot.
     pub fn layout(&self, args: LayoutArgs) -> Result<LayoutOutcome> {
+        let limit = args.limit.unwrap_or(5);
+        if !(1..=50).contains(&limit) {
+            return Err(invalid("layout limit must be 1..50"));
+        }
         let (job, result) = self.library.checked_job(args.job_id)?;
         let snapshot = self
             .library
@@ -81,11 +85,16 @@ impl Runtime {
         } else {
             MeasurementCapability::None
         };
+        let page_count = pages.len();
+        if args.offset > page_count {
+            return Err(invalid("layout offset exceeds page count"));
+        }
+        let end = args.offset.saturating_add(limit).min(page_count);
         Ok(LayoutOutcome {
             job_id: args.job_id,
             document_id: snapshot.document_id(),
             source_hash: snapshot.source_hash().clone(),
-            page_count: pages.len(),
+            page_count,
             system_count: pages.iter().map(|page| page.systems.len()).sum(),
             staff_count: pages
                 .iter()
@@ -93,7 +102,9 @@ impl Runtime {
                 .map(|system| system.staves.len())
                 .sum(),
             measure_mapping,
-            pages,
+            offset: args.offset,
+            next_offset: (end < page_count).then_some(end),
+            pages: pages.into_iter().skip(args.offset).take(limit).collect(),
         })
     }
 

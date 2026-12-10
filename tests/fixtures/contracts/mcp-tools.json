@@ -1919,7 +1919,7 @@
   },
   {
     "name": "ossia_layout",
-    "description": "Inspect page, system, staff and reliable measure structure from a completed import or check job. Returns LayoutOutcome.",
+    "description": "Inspect page, system, staff and reliable measure structure from a completed import or check job. Pages default to 5; use offset/limit and nextOffset for more. Counts cover the whole score.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "additionalProperties": false,
@@ -1927,6 +1927,20 @@
         "jobId": {
           "format": "uuid",
           "type": "string"
+        },
+        "limit": {
+          "format": "uint",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "offset": {
+          "default": 0,
+          "format": "uint",
+          "minimum": 0,
+          "type": "integer"
         }
       },
       "required": [

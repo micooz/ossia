@@ -5,6 +5,41 @@ use serde_json::{json, Map, Value};
 
 const DIAGNOSTIC_BUDGET: usize = 8 * 1024;
 const DIAGNOSTIC_STRING_LIMIT: usize = 512;
+const DIFFERENCE_BUDGET: usize = 8 * 1024;
+
+fn bound_differences(result: &mut Value) {
+    let Some(verification) = result
+        .get_mut("verification")
+        .and_then(Value::as_object_mut)
+    else {
+        return;
+    };
+    let Some(items) = verification
+        .get_mut("differences")
+        .and_then(Value::as_array_mut)
+    else {
+        return;
+    };
+    let original = items.len();
+    let mut remaining = DIFFERENCE_BUDGET;
+    let mut kept = Vec::new();
+    for item in std::mem::take(items) {
+        let size = serde_json::to_vec(&item).map_or(usize::MAX, |bytes| bytes.len() + 1);
+        if size > remaining {
+            break;
+        }
+        remaining -= size;
+        kept.push(item);
+    }
+    let truncated = kept.len() < original;
+    *items = kept;
+    if truncated {
+        verification
+            .entry("differencesTotal")
+            .or_insert(json!(original));
+        verification.insert("differencesTruncated".into(), json!(true));
+    }
+}
 
 fn shorten_strings(value: &mut Value) -> bool {
     match value {
@@ -143,6 +178,7 @@ fn compact_job(job: &mut Value) -> Result<()> {
     let Some(result) = job.get_mut("result").filter(|result| !result.is_null()) else {
         return Ok(());
     };
+    bound_differences(result);
     match kind.as_str() {
         "check" | "import" => {
             if let Some(render) = result.get_mut("render").filter(|render| !render.is_null()) {

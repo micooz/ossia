@@ -146,7 +146,7 @@ pub fn tools() -> Vec<Tool> {
         ),
         read_tool::<LayoutArgs>(
             "ossia_layout",
-            "Inspect page, system, staff and reliable measure structure from a completed import or check job. Returns LayoutOutcome.",
+            "Inspect page, system, staff and reliable measure structure from a completed import or check job. Pages default to 5; use offset/limit and nextOffset for more. Counts cover the whole score.",
         ),
         write_tool::<EvidenceArgs>(
             "ossia_evidence",
