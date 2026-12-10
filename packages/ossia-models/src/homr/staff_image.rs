@@ -232,7 +232,9 @@ fn dewarp_triangles(img: &Gray, staff: &Staff) -> Option<Vec<Tri>> {
 
 /// PiecewiseAffineTransform.warp_image(image, fill_color=1, order=1)
 fn warp_image(img: &Gray, tris: &[Tri]) -> Gray {
-    let mut out = Gray::new(img.w, img.h, 1);
+    // Triangulation can leave gaps; retain the corresponding image pixels so
+    // uncovered notes remain visible to the recognition model.
+    let mut out = img.clone();
     for t in tris {
         if degenerate(&t.src) || degenerate(&t.dst) {
             continue; // estimate() stored None for this triangle
@@ -530,3 +532,7 @@ mod tests {
         assert!(prepared.canvas.w > 0 && prepared.canvas.h > 0);
     }
 }
+
+#[cfg(test)]
+#[path = "../../tests/homr/staff_image.rs"]
+mod warp_tests;
