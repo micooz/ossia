@@ -119,16 +119,14 @@ impl AgentAdapter for Pi {
         paths: &HostPaths,
         resolver: &command::AgentEnvironment,
     ) -> Result<Option<DetectedAgent>, AppError> {
-        let Some((executable, shell_discovered)) =
-            resolver.find("pi", None, scan::common_bin("pi"))
-        else {
-            return Ok(None);
-        };
         let root = absolute_env("PI_CODING_AGENT_DIR")
             .unwrap_or_else(|| paths.workbuddy_home.join(".pi/agent"));
         let env = command::host_env("PI_CODING_AGENT_DIR", &root);
-        let (env, version) =
-            resolver.probe(&executable, env, &["mcp", "--help"], shell_discovered)?;
+        let Some((executable, env, version)) =
+            resolver.detect("pi", None, scan::common_bin("pi"), env, &["mcp", "--help"])?
+        else {
+            return Ok(None);
+        };
         let version = version
             .lines()
             .find(|line| !line.trim().is_empty())

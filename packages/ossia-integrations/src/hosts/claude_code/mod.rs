@@ -60,20 +60,21 @@ impl AgentAdapter for ClaudeCode {
         paths: &HostPaths,
         resolver: &command::AgentEnvironment,
     ) -> Result<Option<DetectedAgent>, AppError> {
-        let Some((executable, shell_discovered)) = resolver.find(
-            "claude",
-            paths.claude_bin.as_deref(),
-            scan::common_bin("claude"),
-        ) else {
-            return Ok(None);
-        };
         let root = std::env::var_os("CLAUDE_CONFIG_DIR")
             .map(PathBuf::from)
             .filter(|path| path.is_absolute())
             .unwrap_or_else(|| paths.workbuddy_home.join(".claude"));
         let env = command::host_env("CLAUDE_CONFIG_DIR", &root);
-        let (env, text) =
-            resolver.probe(&executable, env, &["plugin", "--help"], shell_discovered)?;
+        let Some((executable, env, text)) = resolver.detect(
+            "claude",
+            paths.claude_bin.as_deref(),
+            scan::common_bin("claude"),
+            env,
+            &["plugin", "--help"],
+        )?
+        else {
+            return Ok(None);
+        };
         let version = text
             .split_whitespace()
             .next()

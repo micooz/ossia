@@ -1,6 +1,134 @@
 use super::*;
 
 #[test]
+fn unresponsive_candidate_times_out_outside_scanning_and_falls_back() {
+    use std::os::unix::fs::PermissionsExt;
+    let root = tempfile::tempdir().unwrap();
+    let stalled = root.path().join("stalled");
+    let working = root.path().join("working");
+    for (path, script) in [
+        (&stalled, "#!/bin/sh\nexec /bin/sleep 12\n"),
+        (&working, "#!/bin/sh\necho 1.0\n"),
+    ] {
+        std::fs::write(path, script).unwrap();
+        std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o755)).unwrap();
+    }
+    let resolver = AgentEnvironment::with_path_loader(|| None);
+    let start = Instant::now();
+    let (found, _, _) = resolver
+        .detect(
+            "ossia-test-timeout",
+            None,
+            [stalled, working.clone()],
+            BTreeMap::new(),
+            &[],
+        )
+        .unwrap()
+        .unwrap();
+    assert_eq!(found, working);
+    assert!(start.elapsed() < Duration::from_secs(11));
+}
+
+#[test]
+fn failed_candidate_does_not_hide_a_working_installation() {
+    use std::os::unix::fs::PermissionsExt;
+    let root = tempfile::tempdir().unwrap();
+    let broken = root.path().join("broken");
+    let working = root.path().join("working");
+    for (path, script) in [
+        (&broken, "#!/bin/sh\nexit 1\n"),
+        (&working, "#!/bin/sh\necho 1.0\n"),
+    ] {
+        std::fs::write(path, script).unwrap();
+        std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o755)).unwrap();
+    }
+    let resolver = AgentEnvironment::with_path_loader(|| None);
+    let (found, _, _) = resolver
+        .detect(
+            "ossia-nonexistent-test-agent",
+            None,
+            [broken, working.clone()],
+            BTreeMap::new(),
+            &["plugin", "--help"],
+        )
+        .unwrap()
+        .unwrap();
+    assert_eq!(found, working);
+}
+
+#[test]
+fn explicit_failure_does_not_fall_back_and_all_errors_are_reported() {
+    use std::os::unix::fs::PermissionsExt;
+    let root = tempfile::tempdir().unwrap();
+    let first = root.path().join("first");
+    let second = root.path().join("second");
+    for (path, message) in [(&first, "first failure"), (&second, "second failure")] {
+        std::fs::write(path, format!("#!/bin/sh\necho '{message}' >&2\nexit 1\n")).unwrap();
+        std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o755)).unwrap();
+    }
+    let resolver = AgentEnvironment::with_path_loader(|| None);
+    let explicit = resolver
+        .detect(
+            "ossia-test-missing",
+            Some(&first),
+            [second.clone()],
+            BTreeMap::new(),
+            &[],
+        )
+        .unwrap_err();
+    assert!(explicit.message.contains("first failure"));
+    assert!(!explicit.message.contains("second failure"));
+    let error = resolver
+        .detect(
+            "ossia-test-missing",
+            None,
+            [first, second],
+            BTreeMap::new(),
+            &[],
+        )
+        .unwrap_err();
+    assert!(error.message.contains("first failure"));
+    assert!(error.message.contains("second failure"));
+}
+
+#[test]
+fn failed_capability_uses_later_shell_candidate_with_its_environment() {
+    use std::os::unix::fs::PermissionsExt;
+    let root = tempfile::tempdir().unwrap();
+    let first = root.path().join("first");
+    let shell_dir = root.path().join("shell");
+    std::fs::create_dir(&shell_dir).unwrap();
+    let second = shell_dir.join("ossia-shell-test-agent");
+    std::fs::write(
+        &first,
+        "#!/bin/sh\n[ \"$1\" = --version ] && { echo 1.0; exit 0; }; exit 1\n",
+    )
+    .unwrap();
+    std::fs::write(&second, "#!/bin/sh\necho 2.0\n").unwrap();
+    for path in [&first, &second] {
+        std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o755)).unwrap();
+    }
+    let shell_path = shell_dir.to_string_lossy().into_owned();
+    let resolver = AgentEnvironment::with_path_loader({
+        let shell_path = shell_path.clone();
+        move || Some(shell_path.clone())
+    });
+    let (found, env, version) = resolver
+        .detect(
+            "ossia-shell-test-agent",
+            None,
+            [first],
+            BTreeMap::new(),
+            &["plugin", "--help"],
+        )
+        .unwrap()
+        .unwrap();
+    assert_eq!(found, second);
+    assert_eq!(env.get("PATH"), Some(&shell_path));
+    assert_eq!(version.trim(), "2.0");
+}
+
+#[test]
 fn shared_environment_recovers_cli_and_reports_failures() {
     use std::{
         os::unix::fs::PermissionsExt,
@@ -21,14 +149,17 @@ fn shared_environment_recovers_cli_and_reports_failures() {
         count.fetch_add(1, Ordering::SeqCst);
         Some(bin.to_string_lossy().into_owned())
     });
-    let found = resolver
-        .find("ossia-test-shell-agent", None, Vec::<PathBuf>::new())
-        .unwrap();
-    assert_eq!(found, (cli.clone(), true));
-    assert_eq!(
-        resolver.find("ossia-test-shell-agent", None, Vec::<PathBuf>::new()),
-        Some((cli.clone(), true))
-    );
+    for _ in 0..2 {
+        let (found, env, _) = resolver
+            .detect("ossia-test-shell-agent", None, [], BTreeMap::new(), &[])
+            .unwrap()
+            .unwrap();
+        assert_eq!(found, cli);
+        assert_eq!(
+            env.get("PATH").map(String::as_str),
+            cli.parent().unwrap().to_str()
+        );
+    }
     assert_eq!(calls.load(Ordering::SeqCst), 1);
     let (_, version) = resolver.probe(&cli, BTreeMap::new(), &[], false).unwrap();
     assert_eq!(version.trim(), "1.0");
@@ -50,7 +181,7 @@ fn pending_shell_lookup_does_not_delay_an_independent_detected_agent() {
     use std::{os::unix::fs::PermissionsExt, sync::mpsc};
     let root = tempfile::tempdir().unwrap();
     let existing = root.path().join("existing");
-    std::fs::write(&existing, "#!/bin/sh\nexit 0\n").unwrap();
+    std::fs::write(&existing, "#!/bin/sh\necho 1.0\n").unwrap();
     std::fs::set_permissions(&existing, std::fs::Permissions::from_mode(0o755)).unwrap();
     let (started, received) = mpsc::sync_channel(0);
     let resolver = AgentEnvironment::with_path_loader(move || {
@@ -60,17 +191,25 @@ fn pending_shell_lookup_does_not_delay_an_independent_detected_agent() {
     });
     std::thread::scope(|scope| {
         scope.spawn(|| {
-            resolver.find("ossia-absent-agent", None, Vec::<PathBuf>::new());
+            resolver
+                .detect("ossia-absent-agent", None, [], BTreeMap::new(), &[])
+                .unwrap();
         });
         received.recv().unwrap();
         let start = Instant::now();
         assert_eq!(
-            resolver.find(
-                "ossia-existing-agent",
-                Some(&existing),
-                Vec::<PathBuf>::new()
-            ),
-            Some((existing.clone(), false))
+            resolver
+                .detect(
+                    "ossia-existing-agent",
+                    Some(&existing),
+                    [],
+                    BTreeMap::new(),
+                    &[]
+                )
+                .unwrap()
+                .unwrap()
+                .0,
+            existing.clone()
         );
         assert!(start.elapsed() < Duration::from_millis(200));
     });
@@ -92,7 +231,8 @@ fn shell_path_is_loaded_once_for_concurrent_discovery() {
         for _ in 0..8 {
             scope.spawn(|| {
                 assert!(resolver
-                    .find("ossia-test-absent-agent", None, Vec::<PathBuf>::new())
+                    .detect("ossia-test-absent-agent", None, [], BTreeMap::new(), &[])
+                    .unwrap()
                     .is_none());
             });
         }
@@ -107,28 +247,47 @@ fn explicit_and_known_executables_take_precedence_over_shell_discovery() {
     let explicit = root.path().join("explicit");
     let known = root.path().join("known");
     for path in [&explicit, &known] {
-        std::fs::write(path, "#!/bin/sh\nexit 0\n").unwrap();
+        std::fs::write(path, "#!/bin/sh\necho 1.0\n").unwrap();
         std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o755)).unwrap();
     }
     let resolver = AgentEnvironment::with_path_loader(|| panic!("shell should not run"));
     assert_eq!(
-        resolver.find(
-            "ossia-absent-priority-test",
-            Some(&explicit),
-            vec![known.clone()]
-        ),
-        Some((explicit, false))
+        resolver
+            .detect(
+                "ossia-absent-priority-test",
+                Some(&explicit),
+                vec![known.clone()],
+                BTreeMap::new(),
+                &[]
+            )
+            .unwrap()
+            .unwrap()
+            .0,
+        explicit
     );
     assert_eq!(
-        resolver.find("ossia-absent-priority-test", None, vec![known.clone()]),
-        Some((known, false))
+        resolver
+            .detect(
+                "ossia-absent-priority-test",
+                None,
+                vec![known.clone()],
+                BTreeMap::new(),
+                &[]
+            )
+            .unwrap()
+            .unwrap()
+            .0,
+        known
     );
     assert!(resolver
-        .find(
+        .detect(
             "ossia-absent-priority-test",
             Some(&root.path().join("missing")),
-            Vec::<PathBuf>::new()
+            [],
+            BTreeMap::new(),
+            &[]
         )
+        .unwrap()
         .is_none());
 }
 

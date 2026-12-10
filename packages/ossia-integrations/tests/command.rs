@@ -1,6 +1,18 @@
 use super::*;
 
 #[cfg(unix)]
+impl AgentEnvironment {
+    pub(crate) fn with_path_loader(
+        loader: impl Fn() -> Option<String> + Send + Sync + 'static,
+    ) -> Self {
+        Self {
+            shell_path: std::sync::OnceLock::new(),
+            path_loader: Box::new(loader),
+        }
+    }
+}
+
+#[cfg(unix)]
 #[path = "command_unix.rs"]
 mod unix;
 

@@ -315,18 +315,24 @@ pub(crate) fn hosts(paths: &HostPaths) -> Vec<Host> {
             version,
         });
     }
-    if let Some(executable) = scan::find(
+    if let Ok(Some((executable, _, version))) = command::AgentEnvironment::new().detect(
         "agy",
         None,
         scan::common_bin("agy")
             .into_iter()
             .chain([home.join(".gemini/antigravity-cli/bin/agy")]),
+        Default::default(),
+        &[],
     ) {
-        let version = command::version(&executable, &Default::default()).unwrap_or_default();
         found.push(Host {
             name: "Antigravity CLI",
             executable,
-            version,
+            version: version
+                .lines()
+                .find(|line| !line.trim().is_empty())
+                .and_then(|line| line.split_whitespace().last())
+                .unwrap_or_default()
+                .to_string(),
         });
     }
     found

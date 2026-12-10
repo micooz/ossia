@@ -4,13 +4,17 @@ pub(super) fn detect_with_env(
     paths: &HostPaths,
     resolver: &command::AgentEnvironment,
 ) -> Result<Option<DetectedAgent>, AppError> {
-    let Some((executable, shell_discovered)) =
-        resolver.find("dsh", paths.dsh_bin.as_deref(), candidates())
+    let env = command::host_env("DSH_HOME", &paths.dsh_home);
+    let Some((executable, env, text)) = resolver.detect(
+        "dsh",
+        paths.dsh_bin.as_deref(),
+        candidates(),
+        env,
+        &["plugin", "--help"],
+    )?
     else {
         return Ok(None);
     };
-    let env = command::host_env("DSH_HOME", &paths.dsh_home);
-    let (env, text) = resolver.probe(&executable, env, &["plugin", "--help"], shell_discovered)?;
     let version = text
         .lines()
         .find(|line| !line.trim().is_empty())

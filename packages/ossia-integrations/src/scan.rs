@@ -1,13 +1,4 @@
-use crate::command;
-use std::path::{Path, PathBuf};
-
-pub(crate) fn find(
-    name: &str,
-    explicit: Option<&Path>,
-    candidates: impl IntoIterator<Item = PathBuf>,
-) -> Option<PathBuf> {
-    command::find_program_with_candidates(name, explicit, candidates)
-}
+use std::path::PathBuf;
 
 #[cfg(target_os = "macos")]
 pub(crate) fn mac_app(relative: &str) -> Vec<PathBuf> {
@@ -50,6 +41,6 @@ pub(crate) fn program_files(name: &str) -> Vec<PathBuf> {
     paths
 }
 
-#[cfg(test)]
+#[cfg(all(test, windows))]
 #[path = "../tests/scan.rs"]
 mod tests;
