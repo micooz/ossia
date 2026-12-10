@@ -380,7 +380,7 @@ fn native_playback_records_folded_volta_repeat_once() {
 
 #[test]
 #[ignore = "requires native LilyPond 2.26.0"]
-fn native_music21_lyrics_render_and_measures_are_locatable() {
+fn native_ossia_converter_lyrics_render_and_measures_are_locatable() {
     let root = PathBuf::from(std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").unwrap());
     let work = tempfile::tempdir().unwrap();
     let context = RunContext::new(Duration::from_secs(180));
@@ -850,7 +850,7 @@ fn omr_conversion_can_drop_musicxml_page_layout() {
 
 #[test]
 #[ignore = "requires native LilyPond 2.26.0"]
-fn native_music21_repaired_beam_playback_is_locatable() {
+fn native_ossia_converter_repaired_beam_playback_is_locatable() {
     let root = PathBuf::from(std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").unwrap());
     let work = tempfile::tempdir().unwrap();
     let context = RunContext::new(Duration::from_secs(180));
@@ -928,7 +928,7 @@ fn native_music21_repaired_beam_playback_is_locatable() {
 
 #[test]
 #[ignore = "requires native LilyPond 2.26.0"]
-fn native_music21_cross_staff_slurs_preserve_playback_and_location() {
+fn native_ossia_converter_cross_staff_slurs_preserve_playback_and_location() {
     let xml = include_str!("../../../tests/fixtures/musicxml-cross-staff-slurs.musicxml");
     assert_cross_voice_slurs(xml);
 
@@ -951,7 +951,7 @@ fn native_music21_cross_staff_slurs_preserve_playback_and_location() {
 
 #[test]
 #[ignore = "requires native LilyPond 2.26.0"]
-fn native_music21_same_staff_cross_voice_slurs_preserve_playback_and_location() {
+fn native_ossia_converter_same_staff_cross_voice_slurs_preserve_playback_and_location() {
     let xml = include_str!("../../../tests/fixtures/musicxml-cross-staff-slurs.musicxml")
         .replace("<staves>2</staves>", "<staves>1</staves>")
         .replace("<clef number=\"2\"><sign>F</sign><line>4</line></clef>", "")
@@ -961,7 +961,7 @@ fn native_music21_same_staff_cross_voice_slurs_preserve_playback_and_location() 
 
 #[test]
 #[ignore = "requires native LilyPond 2.26.0"]
-fn native_music21_grace_cross_voice_slurs_preserve_playback_and_location() {
+fn native_ossia_converter_grace_cross_voice_slurs_preserve_playback_and_location() {
     let xml =
         include_str!("../../ossia-musicxml2ly/tests/fixtures/cross-voice-grace-slurs.musicxml");
     assert_cross_voice_slurs_with_expectations(xml, 1, None, 2);

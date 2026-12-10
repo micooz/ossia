@@ -1,7 +1,7 @@
 use super::build_index;
 
 #[test]
-fn music21_numbered_slurs_keep_measure_locations() {
+fn converter_numbered_slurs_keep_measure_locations() {
     let source = include_str!("../../../tests/fixtures/musicxml-conversion/overlapping-slurs.ly");
     let index = build_index(source);
     assert_eq!(index.measure_count(), Ok(2), "{index:#?}");
@@ -14,7 +14,7 @@ fn music21_numbered_slurs_keep_measure_locations() {
 }
 
 #[test]
-fn music21_lyrics_and_repeated_measure_keep_source_locations() {
+fn converter_lyrics_and_repeated_measure_keep_source_locations() {
     let source = include_str!("../../../tests/fixtures/musicxml-conversion/expressions.ly");
     let index = build_index(source);
     assert_eq!(index.measure_count(), Ok(1), "{index:#?}");
@@ -37,7 +37,7 @@ fn music21_lyrics_and_repeated_measure_keep_source_locations() {
 }
 
 #[test]
-fn music21_repeat_tracks_each_measure_and_rejects_nested_repeat() {
+fn converter_repeat_tracks_each_measure_and_rejects_nested_repeat() {
     let source = r#"\score { \new Staff = "P" {
       \repeat volta 2 {
         << { << \context Voice = "ossia-voice-1" { c'1 } \addlyrics { "one" } >> } \new Voice { \time 4/4 } >> \bar "|"

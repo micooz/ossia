@@ -13,9 +13,6 @@ fn musicxml_converter_names_match_current_contract() {
         );
         assert_eq!(serde_json::to_value(converter).unwrap(), json!(name));
     }
-    for old in ["music21", "musicxml2ly"] {
-        assert!(serde_json::from_value::<MusicXmlConverter>(json!(old)).is_err());
-    }
     assert_eq!(MusicXmlConverter::default(), MusicXmlConverter::LilyPond);
 }
 

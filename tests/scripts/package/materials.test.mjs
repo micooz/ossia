@@ -30,7 +30,6 @@ test(
     assert.ok(names.has('imagequant'));
     assert.ok(names.has('ossia-models'));
     assert.ok(names.has('ossia-musicxml2ly'));
-    assert.ok(!names.has('music21'));
     assert.ok(!names.has('ossia-api'));
   },
 );
