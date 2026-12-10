@@ -116,7 +116,7 @@
       "oneOf": [
         {
           "additionalProperties": false,
-          "description": "Enhance an image with a native 2x Real-ESRGAN model as an asynchronous job.",
+          "description": "Enhance an image with a native 2x or 4x Real-ESRGAN model as an asynchronous job.",
           "properties": {
             "action": {
               "const": "enhance-image",
@@ -124,7 +124,7 @@
             },
             "model": {
               "$ref": "#/$defs/RealEsrganVariant",
-              "description": "Enabled model precision."
+              "description": "Enabled model variant."
             },
             "outputPath": {
               "description": "Absolute path to a new PNG output.",

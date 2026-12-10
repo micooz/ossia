@@ -6,21 +6,23 @@ pub(crate) mod image_enhance;
 mod image_resize;
 mod pdf_page;
 
-pub use pdf_page::{rasterize_pdf_for_recognition, rasterize_pdf_for_recognition_at_dpi, run_pdf_worker};
+pub use pdf_page::{
+    rasterize_pdf_for_recognition, rasterize_pdf_for_recognition_at_dpi, run_pdf_worker,
+};
 
 /// Run a local utility selected by action.
 #[derive(Debug, Deserialize, schemars::JsonSchema)]
 #[serde(tag = "action", rename_all = "kebab-case", deny_unknown_fields)]
 #[allow(clippy::enum_variant_names)]
 pub enum UtilsArgs {
-    /// Enhance an image with a native 2x Real-ESRGAN model as an asynchronous job.
+    /// Enhance an image with a native 2x or 4x Real-ESRGAN model as an asynchronous job.
     EnhanceImage {
         /// Absolute path to a PNG or JPEG image.
         path: String,
         /// Absolute path to a new PNG output.
         #[serde(rename = "outputPath")]
         output_path: String,
-        /// Enabled model precision.
+        /// Enabled model variant.
         model: ossia_types::RealEsrganVariant,
     },
     /// Enlarge a PNG or JPEG into a new PNG file.

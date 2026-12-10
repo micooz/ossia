@@ -1,5 +1,16 @@
-#[cfg(unix)]
 use super::*;
+
+#[test]
+fn enhancement_result_reports_the_selected_scale() {
+    assert_eq!(
+        outcome("/in.png", "/out.png", RealEsrganVariant::Fp32)["scale"],
+        2
+    );
+    assert_eq!(
+        outcome("/in.png", "/out.png", RealEsrganVariant::X4Fp32)["scale"],
+        4
+    );
+}
 
 #[cfg(unix)]
 #[test]

@@ -122,10 +122,7 @@ pub(crate) fn run(
         .arg(model_path)
         .arg(&input)
         .arg(&result)
-        .arg(match model {
-            RealEsrganVariant::Fp32 => "2",
-            RealEsrganVariant::X4Fp32 => "4",
-        })
+        .arg(scale(model).to_string())
         .stdin(Stdio::null())
         .stdout(Stdio::from(stdout))
         .stderr(Stdio::from(stderr));
@@ -185,9 +182,18 @@ pub(crate) fn run(
     staged
         .persist_noclobber(output)
         .map_err(|e| storage(e.error))?;
-    Ok(
-        json!({"action":"enhance-image", "inputPath":path, "outputPath":output_path, "model":model, "scale":2}),
-    )
+    Ok(outcome(path, output_path, model))
+}
+
+fn outcome(path: &str, output_path: &str, model: RealEsrganVariant) -> Value {
+    json!({"action":"enhance-image", "inputPath":path, "outputPath":output_path, "model":model, "scale":scale(model)})
+}
+
+fn scale(model: RealEsrganVariant) -> u8 {
+    match model {
+        RealEsrganVariant::Fp32 => 2,
+        RealEsrganVariant::X4Fp32 => 4,
+    }
 }
 
 fn wait_worker(
