@@ -1,0 +1,2075 @@
+{
+  "schema_version": 1,
+  "runs": [
+    {
+      "label": "copisteria",
+      "provenance": {
+        "route": "copisteria / lilypond",
+        "commit": "85f8d79e7e991d8c5fe359a575e427225aab1236",
+        "tracked_diff_sha256": "2e3311ef47b0c38d8e5b5c6236b495f3097791002d7294ca24d5aa09bd06b555",
+        "cli_sha256": "58b1cdc6187db92c6cf036c670c190bf93fd9a4dbe80f5b7b400957fbb5ab865",
+        "engine_resources_sha256": "f4e7eccb5f81a76a1e4a70cd91a72dcd38793089b110e1c82e32331786600edd",
+        "cases_sha256": "ce8c7b192bddae427b927c60790e2d16fb46837dc3438955eb65442c2950e5cd",
+        "sample_catalog_sha256": "7607e2180d503e3408de65b8f80d9fb31ad49b3912e854b49ecccc44bc2b46f6",
+        "runner_sha256": "92a7a6b02d14d7561b57b5d85d21ac36f64db2b2a3d5dfe12115a2447a79ea4b",
+        "scorer_sha256": "2e2f39d16c5d8cad5bf3de3186a19db0e152a95bbacbc23a9958438405db30c4",
+        "pitch_scorer_sha256": "3b269972b123d0186bfc9e53e014f07a88134a15de77eb9142e6ea82edb499c6",
+        "midi_reader_sha256": "577a2f69e94085fb4547c54f37d9b5332ffee90e2972f606eca6964e5db2a4bb",
+        "input_deriver_sha256": "b3b93f6c1ce8518d3e4f49618a2d6d013667f2accc0c8a88b2484373d3075245",
+        "service": "copisteria",
+        "converter": "lilypond",
+        "input_mode": "low-resolution",
+        "model_revision_directory": "935a273ac188f733af745639a741adaaa180b118",
+        "tessdata_sha256": {},
+        "enhancement_revision": "b87499df2d33499ec1af6e6478d803c09223a519",
+        "enhancement_sha256": {
+          "realesrgan_x4_fp32.onnx": "ec90f9f71386729be0d7ffb324ac4c61a55f3539c8e7ff42ab57984952005ce9"
+        },
+        "os": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+        "machine": "arm64",
+        "python": "3.13.11",
+        "mido": "1.3.3",
+        "pillow": "11.3.0"
+      },
+      "untracked_files_present": true,
+      "model_file_manifest_sha256": "d21a663598ee58e2dab5c679797e8cccdd9a9938a7ece347fd1cf10d36ffcd77",
+      "model_file_count": 4,
+      "model_files": {
+        "copista-28m-trunk.onnx": "28a60e3d85b15679ebc2cbd854db289a5525887ad2e843ed52f1cd624f238f92",
+        "copista-28m-verifier.onnx": "ead2cc870293504ebd2a3de9ba64b598b285306cae6fae84163c60a71d4d6ba5",
+        "copista-evidence.onnx": "37257aacbfab45243fe47fd24d22cee4d0e24e69c78e06e2736fb9e55fcac847",
+        "copista-meta.json": "4a378ecf378b3a90f4885b56af6c661c87cada5b5384ab65dacd74ff308de3e4"
+      },
+      "totals": {
+        "requested": 4,
+        "attempted": 4,
+        "completed": 4,
+        "documents_created": 4,
+        "musicxml_exported": 2,
+        "recognition_scored": 3,
+        "final_scored": 2,
+        "reference_playback_scored": 3
+      },
+      "cases": [
+        {
+          "id": "C010_0",
+          "split": "development",
+          "status": "ok",
+          "stage": "complete",
+          "input_mode": "low-resolution",
+          "input_sha256": {
+            "jpg": "e86ecc8e6cac928b4a60f1d183ced8b426c896d659b30b620c92e9d25eb94031",
+            "annotations.json": "edf565a822a1d7febeee37ea5425291fd4ba186b618ccd50c6345a38a9dd6c03",
+            "mei": "6cdc0f122ba68d2e737ed966f7b8e7371f2717a18e0c030833f0c0e2b8e73097",
+            "musicxml": "8f858669cbcc89165ce0854cecc13662d9b762024844e8029c7d43bd5038ca2e"
+          },
+          "derived_input_sha256": "d9a5f8c966b0f18c3f0396b457141d1636347517919b6419f5f10742c0cbd095",
+          "enhanced_input_sha256": "f986787e2feaa8bbc0fb3358b9393a5cfde20cecb4e7bf7e0ef2128e43f42d72",
+          "reference_measure_numbers": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12"
+          ],
+          "import_status": "clean",
+          "document_created": true,
+          "models_used": [
+            "copisteria"
+          ],
+          "recognized_measure_counts": [
+            12,
+            12
+          ],
+          "metrics": {
+            "recognition": {
+              "status": "ok",
+              "matched": 175,
+              "reference_pitches": 189,
+              "output_pitches": 183,
+              "ordered_pitch_f1": 0.9408602150537635,
+              "reference_part_measure_counts": [
+                12,
+                12
+              ],
+              "output_part_measure_counts": [
+                12,
+                12
+              ],
+              "written_pitch_duration": {
+                "matched": 165,
+                "reference": 189,
+                "output": 183,
+                "f1": 0.8870967741935484,
+                "unknown_reference_durations": 0,
+                "unknown_output_durations": 0
+              }
+            },
+            "final": {
+              "status": "ok",
+              "matched": 175,
+              "reference_pitches": 189,
+              "output_pitches": 183,
+              "ordered_pitch_f1": 0.9408602150537635,
+              "reference_part_measure_counts": [
+                12,
+                12
+              ],
+              "output_part_measure_counts": [
+                12,
+                12
+              ],
+              "written_pitch_duration": {
+                "matched": 165,
+                "reference": 189,
+                "output": 183,
+                "f1": 0.8870967741935484,
+                "unknown_reference_durations": 0,
+                "unknown_output_durations": 0
+              }
+            }
+          },
+          "edit_source_roundtrip": true,
+          "playback": {
+            "notes": 183,
+            "zero_duration_notes_excluded": 0,
+            "reference_notes": 186,
+            "metrics": {
+              "pitch_multiset": {
+                "matched": 181,
+                "reference": 186,
+                "output": 183,
+                "f1": 0.981029810298103
+              },
+              "onset": {
+                "reference": 186,
+                "output": 183,
+                "matched": 66,
+                "precision": 0.36065573770491804,
+                "recall": 0.3548387096774194,
+                "f1": 0.35772357723577236
+              },
+              "onset_and_duration": {
+                "reference": 186,
+                "output": 183,
+                "matched": 65,
+                "precision": 0.3551912568306011,
+                "recall": 0.34946236559139787,
+                "f1": 0.3523035230352303
+              },
+              "onset_strict": {
+                "reference": 186,
+                "output": 183,
+                "matched": 66,
+                "precision": 0.36065573770491804,
+                "recall": 0.3548387096774194,
+                "f1": 0.35772357723577236
+              },
+              "onset_and_duration_strict": {
+                "reference": 186,
+                "output": 183,
+                "matched": 65,
+                "precision": 0.3551912568306011,
+                "recall": 0.34946236559139787,
+                "f1": 0.3523035230352303
+              },
+              "complexity_reference": {
+                "notes": 186,
+                "shorter_than_32nd_share": 0.0,
+                "onset_off_16th_grid_share": 0.0,
+                "onset_off_16th_and_triplet_grid_share": 0.0
+              },
+              "complexity_output": {
+                "notes": 183,
+                "shorter_than_32nd_share": 0.0,
+                "onset_off_16th_grid_share": 0.0,
+                "onset_off_16th_and_triplet_grid_share": 0.0
+              },
+              "first_note_alignment_diagnostic": {
+                "shift_quarters": "0",
+                "onset": {
+                  "reference": 186,
+                  "output": 183,
+                  "matched": 66,
+                  "precision": 0.36065573770491804,
+                  "recall": 0.3548387096774194,
+                  "f1": 0.35772357723577236
+                },
+                "onset_and_duration": {
+                  "reference": 186,
+                  "output": 183,
+                  "matched": 65,
+                  "precision": 0.3551912568306011,
+                  "recall": 0.34946236559139787,
+                  "f1": 0.3523035230352303
+                }
+              },
+              "pulse_level_diagnostic": {
+                "1/2": {
+                  "onset": {
+                    "reference": 186,
+                    "output": 183,
+                    "matched": 17,
+                    "precision": 0.09289617486338798,
+                    "recall": 0.0913978494623656,
+                    "f1": 0.0921409214092141
+                  },
+                  "onset_and_duration": {
+                    "reference": 186,
+                    "output": 183,
+                    "matched": 0,
+                    "precision": 0.0,
+                    "recall": 0.0,
+                    "f1": 0.0
+                  }
+                },
+                "2": {
+                  "onset": {
+                    "reference": 186,
+                    "output": 183,
+                    "matched": 20,
+                    "precision": 0.1092896174863388,
+                    "recall": 0.10752688172043011,
+                    "f1": 0.10840108401084012
+                  },
+                  "onset_and_duration": {
+                    "reference": 186,
+                    "output": 183,
+                    "matched": 2,
+                    "precision": 0.01092896174863388,
+                    "recall": 0.010752688172043012,
+                    "f1": 0.01084010840108401
+                  }
+                }
+              }
+            }
+          },
+          "exports": {
+            "ly": {
+              "sha256": "326f622ef5c202fc0ab918f0ad7c4f85d7887523226ef7e615e6f7eb0ad1098b",
+              "bytes": 3029
+            },
+            "pdf": {
+              "sha256": "a21381e4427bd93a5f9ce375ca536bff4ed23e0ae495e63c04a0acdeac8ae242",
+              "bytes": 32790
+            },
+            "midi": {
+              "sha256": "a9907676a7e1adaaf1ad8c62146d0a78d2f36251400eec14b39a98430ae30643",
+              "bytes": 1785
+            },
+            "musicxml": {
+              "sha256": "186a960f0bd6e80b31abe30fc39867c4d5fe814200cdafd67110c7a0e193171b",
+              "bytes": 29620
+            }
+          }
+        },
+        {
+          "id": "C035_0",
+          "split": "development",
+          "status": "ok",
+          "stage": "complete",
+          "input_mode": "low-resolution",
+          "input_sha256": {
+            "jpg": "946e6ffa720101d4c8b5f06bd14fd90eb3e3f92b6a5acdf2d769a7c7605e1c14",
+            "annotations.json": "19ae50c5760b5ea3b3b6f13b25ada4daa6d316d93395f1cf77bb29f288356504",
+            "mei": "3039736679a1870c861f1bdcae45d4db1e2ab6a05c1647696a38c8d3039cb544",
+            "musicxml": "95df2a465fcde51b63e0a0bf26fb2b69c0daf9b100dddea65c6de0f24167fc84"
+          },
+          "derived_input_sha256": "3877827856220be800d02452a890db5fa615c06b1b78cc28a95cc50e55f00aed",
+          "enhanced_input_sha256": "6ec991ac044166c815f1145af4d5786f7ced57fb98623d5326c462497083ca0f",
+          "reference_measure_numbers": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11"
+          ],
+          "import_status": "clean",
+          "document_created": true,
+          "models_used": [
+            "copisteria"
+          ],
+          "recognized_measure_counts": [
+            11,
+            11
+          ],
+          "metrics": {
+            "recognition": {
+              "status": "ok",
+              "matched": 129,
+              "reference_pitches": 129,
+              "output_pitches": 129,
+              "ordered_pitch_f1": 1.0,
+              "reference_part_measure_counts": [
+                11,
+                11
+              ],
+              "output_part_measure_counts": [
+                11,
+                11
+              ],
+              "written_pitch_duration": {
+                "matched": 129,
+                "reference": 129,
+                "output": 129,
+                "f1": 1.0,
+                "unknown_reference_durations": 0,
+                "unknown_output_durations": 0
+              }
+            },
+            "final": {
+              "status": "ok",
+              "matched": 129,
+              "reference_pitches": 129,
+              "output_pitches": 129,
+              "ordered_pitch_f1": 1.0,
+              "reference_part_measure_counts": [
+                11,
+                11
+              ],
+              "output_part_measure_counts": [
+                11,
+                11
+              ],
+              "written_pitch_duration": {
+                "matched": 129,
+                "reference": 129,
+                "output": 129,
+                "f1": 1.0,
+                "unknown_reference_durations": 0,
+                "unknown_output_durations": 0
+              }
+            }
+          },
+          "edit_source_roundtrip": true,
+          "playback": {
+            "notes": 129,
+            "zero_duration_notes_excluded": 0,
+            "reference_notes": 129,
+            "metrics": {
+              "pitch_multiset": {
+                "matched": 129,
+                "reference": 129,
+                "output": 129,
+                "f1": 1.0
+              },
+              "onset": {
+                "reference": 129,
+                "output": 129,
+                "matched": 129,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0
+              },
+              "onset_and_duration": {
+                "reference": 129,
+                "output": 129,
+                "matched": 129,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0
+              },
+              "onset_strict": {
+                "reference": 129,
+                "output": 129,
+                "matched": 129,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0
+              },
+              "onset_and_duration_strict": {
+                "reference": 129,
+                "output": 129,
+                "matched": 129,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0
+              },
+              "complexity_reference": {
+                "notes": 129,
+                "shorter_than_32nd_share": 0.0,
+                "onset_off_16th_grid_share": 0.0,
+                "onset_off_16th_and_triplet_grid_share": 0.0
+              },
+              "complexity_output": {
+                "notes": 129,
+                "shorter_than_32nd_share": 0.0,
+                "onset_off_16th_grid_share": 0.0,
+                "onset_off_16th_and_triplet_grid_share": 0.0
+              },
+              "first_note_alignment_diagnostic": {
+                "shift_quarters": "0",
+                "onset": {
+                  "reference": 129,
+                  "output": 129,
+                  "matched": 129,
+                  "precision": 1.0,
+                  "recall": 1.0,
+                  "f1": 1.0
+                },
+                "onset_and_duration": {
+                  "reference": 129,
+                  "output": 129,
+                  "matched": 129,
+                  "precision": 1.0,
+                  "recall": 1.0,
+                  "f1": 1.0
+                }
+              },
+              "pulse_level_diagnostic": {
+                "1/2": {
+                  "onset": {
+                    "reference": 129,
+                    "output": 129,
+                    "matched": 22,
+                    "precision": 0.17054263565891473,
+                    "recall": 0.17054263565891473,
+                    "f1": 0.17054263565891473
+                  },
+                  "onset_and_duration": {
+                    "reference": 129,
+                    "output": 129,
+                    "matched": 17,
+                    "precision": 0.13178294573643412,
+                    "recall": 0.13178294573643412,
+                    "f1": 0.13178294573643412
+                  }
+                },
+                "2": {
+                  "onset": {
+                    "reference": 129,
+                    "output": 129,
+                    "matched": 20,
+                    "precision": 0.15503875968992248,
+                    "recall": 0.15503875968992248,
+                    "f1": 0.15503875968992248
+                  },
+                  "onset_and_duration": {
+                    "reference": 129,
+                    "output": 129,
+                    "matched": 6,
+                    "precision": 0.046511627906976744,
+                    "recall": 0.046511627906976744,
+                    "f1": 0.046511627906976744
+                  }
+                }
+              }
+            }
+          },
+          "exports": {
+            "ly": {
+              "sha256": "065e2b8ae95d120b1154a0043faa9d487cc97d1463156fb766de7756edacf1e1",
+              "bytes": 3347
+            },
+            "pdf": {
+              "sha256": "882db95134cb1d8a4668cb2bd0d881008226963c81ac2083332fb637324a23f0",
+              "bytes": 35083
+            },
+            "midi": {
+              "sha256": "3514b4c46aeff812e1c30a719d1ec04c984a76182e83d62134ddff57931c6a96",
+              "bytes": 1265
+            },
+            "musicxml": {
+              "sha256": "a338bc7a98576c8a018c79f128b73e6ac6f64cfcd840f1eee049a9d947ea4bce",
+              "bytes": 27725
+            }
+          }
+        },
+        {
+          "id": "C307_0",
+          "split": "development",
+          "status": "ok",
+          "stage": "complete",
+          "input_mode": "low-resolution",
+          "input_sha256": {
+            "jpg": "87d4c717ef5b60b03a35527e34ba72b90d50788844aa3eea27e69b87384095cc",
+            "annotations.json": "447f8bdee0408898f2c015fa08a632b94e2153dd78c177ac50d2eee0e48ee533",
+            "mei": "8f36b65d7d09caba339572c7a62390b5781cbc6911c70ee6ce4903ad0c5c3325",
+            "musicxml": "e4b8af04dc7d7f757ddb72442bb5e1f9dea74aa94c7ee2c2d5034675512f477a"
+          },
+          "derived_input_sha256": "67294bed500417e267e1a38957a88e65ce90911e58d9b2fd7f2bd3adf648db3f",
+          "enhanced_input_sha256": "07d21fb607f3246740de1b85df6bf5b2e8f504edc5f8e4105f821e714d9dad07",
+          "reference_measure_numbers": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11"
+          ],
+          "import_status": "needs-confirmation",
+          "document_created": true,
+          "models_used": [
+            "copisteria"
+          ],
+          "recognized_measure_counts": [
+            11,
+            11,
+            11,
+            11,
+            11
+          ],
+          "metrics": {
+            "recognition": {
+              "status": "ok",
+              "matched": 130,
+              "reference_pitches": 141,
+              "output_pitches": 141,
+              "ordered_pitch_f1": 0.9219858156028369,
+              "reference_part_measure_counts": [
+                11,
+                11,
+                11,
+                11,
+                11
+              ],
+              "output_part_measure_counts": [
+                11,
+                11,
+                11,
+                11,
+                11
+              ],
+              "written_pitch_duration": {
+                "matched": 130,
+                "reference": 141,
+                "output": 141,
+                "f1": 0.9219858156028369,
+                "unknown_reference_durations": 0,
+                "unknown_output_durations": 0
+              }
+            },
+            "final": {
+              "status": "unavailable"
+            }
+          },
+          "edit_source_roundtrip": true,
+          "playback": {
+            "notes": 111,
+            "zero_duration_notes_excluded": 0,
+            "reference_notes": 113,
+            "metrics": {
+              "pitch_multiset": {
+                "matched": 109,
+                "reference": 113,
+                "output": 111,
+                "f1": 0.9732142857142857
+              },
+              "onset": {
+                "reference": 113,
+                "output": 111,
+                "matched": 74,
+                "precision": 0.6666666666666666,
+                "recall": 0.6548672566371682,
+                "f1": 0.6607142857142857
+              },
+              "onset_and_duration": {
+                "reference": 113,
+                "output": 111,
+                "matched": 70,
+                "precision": 0.6306306306306306,
+                "recall": 0.6194690265486725,
+                "f1": 0.625
+              },
+              "onset_strict": {
+                "reference": 113,
+                "output": 111,
+                "matched": 74,
+                "precision": 0.6666666666666666,
+                "recall": 0.6548672566371682,
+                "f1": 0.6607142857142857
+              },
+              "onset_and_duration_strict": {
+                "reference": 113,
+                "output": 111,
+                "matched": 70,
+                "precision": 0.6306306306306306,
+                "recall": 0.6194690265486725,
+                "f1": 0.625
+              },
+              "complexity_reference": {
+                "notes": 113,
+                "shorter_than_32nd_share": 0.0,
+                "onset_off_16th_grid_share": 0.0,
+                "onset_off_16th_and_triplet_grid_share": 0.0
+              },
+              "complexity_output": {
+                "notes": 111,
+                "shorter_than_32nd_share": 0.0,
+                "onset_off_16th_grid_share": 0.0,
+                "onset_off_16th_and_triplet_grid_share": 0.0
+              },
+              "first_note_alignment_diagnostic": {
+                "shift_quarters": "0",
+                "onset": {
+                  "reference": 113,
+                  "output": 111,
+                  "matched": 74,
+                  "precision": 0.6666666666666666,
+                  "recall": 0.6548672566371682,
+                  "f1": 0.6607142857142857
+                },
+                "onset_and_duration": {
+                  "reference": 113,
+                  "output": 111,
+                  "matched": 70,
+                  "precision": 0.6306306306306306,
+                  "recall": 0.6194690265486725,
+                  "f1": 0.625
+                }
+              },
+              "pulse_level_diagnostic": {
+                "1/2": {
+                  "onset": {
+                    "reference": 113,
+                    "output": 111,
+                    "matched": 16,
+                    "precision": 0.14414414414414414,
+                    "recall": 0.1415929203539823,
+                    "f1": 0.14285714285714285
+                  },
+                  "onset_and_duration": {
+                    "reference": 113,
+                    "output": 111,
+                    "matched": 3,
+                    "precision": 0.02702702702702703,
+                    "recall": 0.02654867256637168,
+                    "f1": 0.026785714285714284
+                  }
+                },
+                "2": {
+                  "onset": {
+                    "reference": 113,
+                    "output": 111,
+                    "matched": 15,
+                    "precision": 0.13513513513513514,
+                    "recall": 0.13274336283185842,
+                    "f1": 0.13392857142857142
+                  },
+                  "onset_and_duration": {
+                    "reference": 113,
+                    "output": 111,
+                    "matched": 4,
+                    "precision": 0.036036036036036036,
+                    "recall": 0.035398230088495575,
+                    "f1": 0.03571428571428571
+                  }
+                }
+              }
+            }
+          },
+          "exports": {
+            "ly": {
+              "sha256": "23079d48645f0f27bd7284038be6ba8313a6b6fc70648df3854e1edc34d01817",
+              "bytes": 5976
+            },
+            "pdf": {
+              "sha256": "8b28f7acc71ab7f82bc0de583ed616e7b3cb58874fe87a11440b6e4978276b25",
+              "bytes": 35580
+            },
+            "midi": {
+              "sha256": "e39409f5a85bdc9b1b33dad0e734fb85bf79602f65ce16f5f6036588ab7bfde1",
+              "bytes": 1333
+            },
+            "musicxml": {
+              "status": "error"
+            }
+          }
+        },
+        {
+          "id": "R165_1",
+          "split": "development",
+          "status": "ok",
+          "stage": "complete",
+          "input_mode": "low-resolution",
+          "input_sha256": {
+            "jpg": "4fe2327501be9f9ad242f864229bf10f61ee925179dc3f208716a8422134e659",
+            "annotations.json": "fa23ed759f8edf595d5508142d9010c1e361734c3309ecc0a86ee07ba5d84c67",
+            "mei": "5dfd2e0417a355f011dbecf3b4cd779091ab468a68b9fef7ec348ed5ebdf03e7",
+            "musicxml": "df393e4e187ecfc2c26d8b80b98b4fb3fa3e328f58b095d45b126cdf95abe126"
+          },
+          "derived_input_sha256": "7db2477b49fbf9d2b4074dab6803e5880401d1cc452b0f8cb7da1a2395dc3ec7",
+          "enhanced_input_sha256": "714da475ed995e9915b63ac1bbe7e427c9ed64c868b8d0261f08016e9db39e01",
+          "reference_measure_numbers": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9"
+          ],
+          "import_status": "needs-confirmation",
+          "document_created": true,
+          "models_used": [
+            "copisteria"
+          ],
+          "recognized_measure_counts": [
+            9,
+            9,
+            9,
+            9,
+            9,
+            9,
+            9,
+            9,
+            9,
+            9,
+            9
+          ],
+          "metrics": {
+            "recognition": {
+              "status": "incompatible part or measure count",
+              "reference_part_measure_counts": [
+                9,
+                9,
+                9,
+                9,
+                9
+              ],
+              "output_part_measure_counts": [
+                9,
+                9,
+                9,
+                9,
+                9,
+                9
+              ]
+            },
+            "final": {
+              "status": "unavailable"
+            }
+          },
+          "edit_source_roundtrip": true,
+          "playback": {
+            "notes": 210,
+            "zero_duration_notes_excluded": 0,
+            "reference_status": "unavailable"
+          },
+          "exports": {
+            "ly": {
+              "sha256": "3044f7c6bceb3f58235e51f85726fbf106448c9f0a157354692a67c7757fde1f",
+              "bytes": 8937
+            },
+            "pdf": {
+              "sha256": "8d29754115af2dfa16a38272059d226f08e6ff4d6eba61c73a264ca1f8b7d078",
+              "bytes": 36737
+            },
+            "midi": {
+              "sha256": "27e7ebde3e9d2fc3d3e7e8aa3aa99729827764759a11af0a7c7668cd08447b8a",
+              "bytes": 2488
+            },
+            "musicxml": {
+              "status": "error"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "label": "homr",
+      "provenance": {
+        "route": "homr / lilypond",
+        "commit": "85f8d79e7e991d8c5fe359a575e427225aab1236",
+        "tracked_diff_sha256": "15b0b6cdfd18be3464f79a4e0ab7f797e0f1032e16688335e3a70e3cd0c94eae",
+        "cli_sha256": "58b1cdc6187db92c6cf036c670c190bf93fd9a4dbe80f5b7b400957fbb5ab865",
+        "engine_resources_sha256": "f4e7eccb5f81a76a1e4a70cd91a72dcd38793089b110e1c82e32331786600edd",
+        "cases_sha256": "ce8c7b192bddae427b927c60790e2d16fb46837dc3438955eb65442c2950e5cd",
+        "sample_catalog_sha256": "7607e2180d503e3408de65b8f80d9fb31ad49b3912e854b49ecccc44bc2b46f6",
+        "runner_sha256": "92a7a6b02d14d7561b57b5d85d21ac36f64db2b2a3d5dfe12115a2447a79ea4b",
+        "scorer_sha256": "2e2f39d16c5d8cad5bf3de3186a19db0e152a95bbacbc23a9958438405db30c4",
+        "pitch_scorer_sha256": "3b269972b123d0186bfc9e53e014f07a88134a15de77eb9142e6ea82edb499c6",
+        "midi_reader_sha256": "577a2f69e94085fb4547c54f37d9b5332ffee90e2972f606eca6964e5db2a4bb",
+        "input_deriver_sha256": "b3b93f6c1ce8518d3e4f49618a2d6d013667f2accc0c8a88b2484373d3075245",
+        "service": "homr",
+        "converter": "lilypond",
+        "input_mode": "low-resolution",
+        "model_revision_directory": "509-v1",
+        "tessdata_sha256": {},
+        "enhancement_revision": "b87499df2d33499ec1af6e6478d803c09223a519",
+        "enhancement_sha256": {
+          "realesrgan_x4_fp32.onnx": "ec90f9f71386729be0d7ffb324ac4c61a55f3539c8e7ff42ab57984952005ce9"
+        },
+        "os": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+        "machine": "arm64",
+        "python": "3.13.11",
+        "mido": "1.3.3",
+        "pillow": "11.3.0"
+      },
+      "untracked_files_present": true,
+      "model_file_manifest_sha256": "03104531659ce076261b229d2a871f6784eaf9a784a34949a06c4682ac2e8e45",
+      "model_file_count": 3,
+      "model_files": {
+        "segnet_308-3296ccd40960f90ca6ab9c035cca945675d30a0f.onnx": "6ed36640db4ef5d223098b6d5efe4eda97c66b24a2c72faab8a018c749003a8d",
+        "encoder_pytorch_model_509-2293bba14bfea47d9d28411339362af15fce4c31.onnx": "ee5767286c60dc3d567fe72b6560e7285261ede1535b4215153c199ab3057559",
+        "decoder_pytorch_model_509-2293bba14bfea47d9d28411339362af15fce4c31.onnx": "99a6ac39770616bc1a20d6c409bb85fbbe21ba47f972984f9ef834fb5741b96f"
+      },
+      "totals": {
+        "requested": 4,
+        "attempted": 4,
+        "completed": 4,
+        "documents_created": 4,
+        "musicxml_exported": 2,
+        "recognition_scored": 2,
+        "final_scored": 2,
+        "reference_playback_scored": 3
+      },
+      "cases": [
+        {
+          "id": "C010_0",
+          "split": "development",
+          "status": "ok",
+          "stage": "complete",
+          "input_mode": "low-resolution",
+          "input_sha256": {
+            "jpg": "e86ecc8e6cac928b4a60f1d183ced8b426c896d659b30b620c92e9d25eb94031",
+            "annotations.json": "edf565a822a1d7febeee37ea5425291fd4ba186b618ccd50c6345a38a9dd6c03",
+            "mei": "6cdc0f122ba68d2e737ed966f7b8e7371f2717a18e0c030833f0c0e2b8e73097",
+            "musicxml": "8f858669cbcc89165ce0854cecc13662d9b762024844e8029c7d43bd5038ca2e"
+          },
+          "derived_input_sha256": "d9a5f8c966b0f18c3f0396b457141d1636347517919b6419f5f10742c0cbd095",
+          "enhanced_input_sha256": "f986787e2feaa8bbc0fb3358b9393a5cfde20cecb4e7bf7e0ef2128e43f42d72",
+          "reference_measure_numbers": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12"
+          ],
+          "import_status": "clean",
+          "document_created": true,
+          "models_used": [
+            "homr"
+          ],
+          "recognized_measure_counts": [
+            12,
+            12
+          ],
+          "metrics": {
+            "recognition": {
+              "status": "ok",
+              "matched": 110,
+              "reference_pitches": 189,
+              "output_pitches": 189,
+              "ordered_pitch_f1": 0.582010582010582,
+              "reference_part_measure_counts": [
+                12,
+                12
+              ],
+              "output_part_measure_counts": [
+                12,
+                12
+              ],
+              "written_pitch_duration": {
+                "matched": 103,
+                "reference": 189,
+                "output": 189,
+                "f1": 0.544973544973545,
+                "unknown_reference_durations": 0,
+                "unknown_output_durations": 0
+              }
+            },
+            "final": {
+              "status": "ok",
+              "matched": 143,
+              "reference_pitches": 189,
+              "output_pitches": 189,
+              "ordered_pitch_f1": 0.7566137566137566,
+              "reference_part_measure_counts": [
+                12,
+                12
+              ],
+              "output_part_measure_counts": [
+                12,
+                12
+              ],
+              "written_pitch_duration": {
+                "matched": 135,
+                "reference": 189,
+                "output": 189,
+                "f1": 0.7142857142857143,
+                "unknown_reference_durations": 0,
+                "unknown_output_durations": 0
+              }
+            }
+          },
+          "edit_source_roundtrip": true,
+          "playback": {
+            "notes": 187,
+            "zero_duration_notes_excluded": 0,
+            "reference_notes": 186,
+            "metrics": {
+              "pitch_multiset": {
+                "matched": 185,
+                "reference": 186,
+                "output": 187,
+                "f1": 0.9919571045576407
+              },
+              "onset": {
+                "reference": 186,
+                "output": 187,
+                "matched": 67,
+                "precision": 0.3582887700534759,
+                "recall": 0.3602150537634409,
+                "f1": 0.35924932975871315
+              },
+              "onset_and_duration": {
+                "reference": 186,
+                "output": 187,
+                "matched": 66,
+                "precision": 0.35294117647058826,
+                "recall": 0.3548387096774194,
+                "f1": 0.353887399463807
+              },
+              "onset_strict": {
+                "reference": 186,
+                "output": 187,
+                "matched": 67,
+                "precision": 0.3582887700534759,
+                "recall": 0.3602150537634409,
+                "f1": 0.35924932975871315
+              },
+              "onset_and_duration_strict": {
+                "reference": 186,
+                "output": 187,
+                "matched": 66,
+                "precision": 0.35294117647058826,
+                "recall": 0.3548387096774194,
+                "f1": 0.353887399463807
+              },
+              "complexity_reference": {
+                "notes": 186,
+                "shorter_than_32nd_share": 0.0,
+                "onset_off_16th_grid_share": 0.0,
+                "onset_off_16th_and_triplet_grid_share": 0.0
+              },
+              "complexity_output": {
+                "notes": 187,
+                "shorter_than_32nd_share": 0.0,
+                "onset_off_16th_grid_share": 0.0,
+                "onset_off_16th_and_triplet_grid_share": 0.0
+              },
+              "first_note_alignment_diagnostic": {
+                "shift_quarters": "0",
+                "onset": {
+                  "reference": 186,
+                  "output": 187,
+                  "matched": 67,
+                  "precision": 0.3582887700534759,
+                  "recall": 0.3602150537634409,
+                  "f1": 0.35924932975871315
+                },
+                "onset_and_duration": {
+                  "reference": 186,
+                  "output": 187,
+                  "matched": 66,
+                  "precision": 0.35294117647058826,
+                  "recall": 0.3548387096774194,
+                  "f1": 0.353887399463807
+                }
+              },
+              "pulse_level_diagnostic": {
+                "1/2": {
+                  "onset": {
+                    "reference": 186,
+                    "output": 187,
+                    "matched": 18,
+                    "precision": 0.0962566844919786,
+                    "recall": 0.0967741935483871,
+                    "f1": 0.09651474530831099
+                  },
+                  "onset_and_duration": {
+                    "reference": 186,
+                    "output": 187,
+                    "matched": 0,
+                    "precision": 0.0,
+                    "recall": 0.0,
+                    "f1": 0.0
+                  }
+                },
+                "2": {
+                  "onset": {
+                    "reference": 186,
+                    "output": 187,
+                    "matched": 21,
+                    "precision": 0.11229946524064172,
+                    "recall": 0.11290322580645161,
+                    "f1": 0.1126005361930295
+                  },
+                  "onset_and_duration": {
+                    "reference": 186,
+                    "output": 187,
+                    "matched": 2,
+                    "precision": 0.0106951871657754,
+                    "recall": 0.010752688172043012,
+                    "f1": 0.010723860589812333
+                  }
+                }
+              }
+            }
+          },
+          "exports": {
+            "ly": {
+              "sha256": "ee77c5e9786e1f5560124d1b96253171de0bf4cf0f25a97413f9db68bfa6f2ec",
+              "bytes": 3361
+            },
+            "pdf": {
+              "sha256": "0ce5f49cf06d31c9945a0833f5056a224f9637c50f39e86a729f77dd96c24f61",
+              "bytes": 32818
+            },
+            "midi": {
+              "sha256": "dc976c1f32b26e02ec6a03a769693aaa2ef276852554375d5165388402c2d53e",
+              "bytes": 1820
+            },
+            "musicxml": {
+              "sha256": "24e4820edbc6cba51044c1a8eda166f21a55564b13a118f47d8d12c74003c707",
+              "bytes": 33435
+            }
+          }
+        },
+        {
+          "id": "C035_0",
+          "split": "development",
+          "status": "ok",
+          "stage": "complete",
+          "input_mode": "low-resolution",
+          "input_sha256": {
+            "jpg": "946e6ffa720101d4c8b5f06bd14fd90eb3e3f92b6a5acdf2d769a7c7605e1c14",
+            "annotations.json": "19ae50c5760b5ea3b3b6f13b25ada4daa6d316d93395f1cf77bb29f288356504",
+            "mei": "3039736679a1870c861f1bdcae45d4db1e2ab6a05c1647696a38c8d3039cb544",
+            "musicxml": "95df2a465fcde51b63e0a0bf26fb2b69c0daf9b100dddea65c6de0f24167fc84"
+          },
+          "derived_input_sha256": "3877827856220be800d02452a890db5fa615c06b1b78cc28a95cc50e55f00aed",
+          "enhanced_input_sha256": "6ec991ac044166c815f1145af4d5786f7ced57fb98623d5326c462497083ca0f",
+          "reference_measure_numbers": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11"
+          ],
+          "import_status": "needs-confirmation",
+          "document_created": true,
+          "models_used": [
+            "homr"
+          ],
+          "recognized_measure_counts": [
+            11,
+            11
+          ],
+          "metrics": {
+            "recognition": {
+              "status": "ok",
+              "matched": 98,
+              "reference_pitches": 129,
+              "output_pitches": 129,
+              "ordered_pitch_f1": 0.7596899224806202,
+              "reference_part_measure_counts": [
+                11,
+                11
+              ],
+              "output_part_measure_counts": [
+                11,
+                11
+              ],
+              "written_pitch_duration": {
+                "matched": 98,
+                "reference": 129,
+                "output": 129,
+                "f1": 0.7596899224806202,
+                "unknown_reference_durations": 0,
+                "unknown_output_durations": 0
+              }
+            },
+            "final": {
+              "status": "ok",
+              "matched": 124,
+              "reference_pitches": 129,
+              "output_pitches": 129,
+              "ordered_pitch_f1": 0.9612403100775194,
+              "reference_part_measure_counts": [
+                11,
+                11
+              ],
+              "output_part_measure_counts": [
+                11,
+                11
+              ],
+              "written_pitch_duration": {
+                "matched": 124,
+                "reference": 129,
+                "output": 129,
+                "f1": 0.9612403100775194,
+                "unknown_reference_durations": 0,
+                "unknown_output_durations": 0
+              }
+            }
+          },
+          "edit_source_roundtrip": true,
+          "playback": {
+            "notes": 129,
+            "zero_duration_notes_excluded": 0,
+            "reference_notes": 129,
+            "metrics": {
+              "pitch_multiset": {
+                "matched": 128,
+                "reference": 129,
+                "output": 129,
+                "f1": 0.9922480620155039
+              },
+              "onset": {
+                "reference": 129,
+                "output": 129,
+                "matched": 128,
+                "precision": 0.9922480620155039,
+                "recall": 0.9922480620155039,
+                "f1": 0.9922480620155039
+              },
+              "onset_and_duration": {
+                "reference": 129,
+                "output": 129,
+                "matched": 128,
+                "precision": 0.9922480620155039,
+                "recall": 0.9922480620155039,
+                "f1": 0.9922480620155039
+              },
+              "onset_strict": {
+                "reference": 129,
+                "output": 129,
+                "matched": 128,
+                "precision": 0.9922480620155039,
+                "recall": 0.9922480620155039,
+                "f1": 0.9922480620155039
+              },
+              "onset_and_duration_strict": {
+                "reference": 129,
+                "output": 129,
+                "matched": 128,
+                "precision": 0.9922480620155039,
+                "recall": 0.9922480620155039,
+                "f1": 0.9922480620155039
+              },
+              "complexity_reference": {
+                "notes": 129,
+                "shorter_than_32nd_share": 0.0,
+                "onset_off_16th_grid_share": 0.0,
+                "onset_off_16th_and_triplet_grid_share": 0.0
+              },
+              "complexity_output": {
+                "notes": 129,
+                "shorter_than_32nd_share": 0.0,
+                "onset_off_16th_grid_share": 0.0,
+                "onset_off_16th_and_triplet_grid_share": 0.0
+              },
+              "first_note_alignment_diagnostic": {
+                "shift_quarters": "0",
+                "onset": {
+                  "reference": 129,
+                  "output": 129,
+                  "matched": 128,
+                  "precision": 0.9922480620155039,
+                  "recall": 0.9922480620155039,
+                  "f1": 0.9922480620155039
+                },
+                "onset_and_duration": {
+                  "reference": 129,
+                  "output": 129,
+                  "matched": 128,
+                  "precision": 0.9922480620155039,
+                  "recall": 0.9922480620155039,
+                  "f1": 0.9922480620155039
+                }
+              },
+              "pulse_level_diagnostic": {
+                "1/2": {
+                  "onset": {
+                    "reference": 129,
+                    "output": 129,
+                    "matched": 22,
+                    "precision": 0.17054263565891473,
+                    "recall": 0.17054263565891473,
+                    "f1": 0.17054263565891473
+                  },
+                  "onset_and_duration": {
+                    "reference": 129,
+                    "output": 129,
+                    "matched": 17,
+                    "precision": 0.13178294573643412,
+                    "recall": 0.13178294573643412,
+                    "f1": 0.13178294573643412
+                  }
+                },
+                "2": {
+                  "onset": {
+                    "reference": 129,
+                    "output": 129,
+                    "matched": 20,
+                    "precision": 0.15503875968992248,
+                    "recall": 0.15503875968992248,
+                    "f1": 0.15503875968992248
+                  },
+                  "onset_and_duration": {
+                    "reference": 129,
+                    "output": 129,
+                    "matched": 6,
+                    "precision": 0.046511627906976744,
+                    "recall": 0.046511627906976744,
+                    "f1": 0.046511627906976744
+                  }
+                }
+              }
+            }
+          },
+          "exports": {
+            "ly": {
+              "sha256": "91fd991024eb44f26cf36e9207e9c09393dd7c27a933d82a7f2e2ffa58bc29b3",
+              "bytes": 2941
+            },
+            "pdf": {
+              "sha256": "782966355e734ac7680f64b2708b8520c75c62ec8c0f7cd50ab10ebea5d25d6f",
+              "bytes": 35376
+            },
+            "midi": {
+              "sha256": "e7432f5b2b6325e8450c84b454286d0d39db790de1727af37c5177d87e62dd55",
+              "bytes": 1265
+            },
+            "musicxml": {
+              "sha256": "708b66dd5a4a70cec35f23b20c58e00b994c24cc0fb724ae46d424d07a348ecc",
+              "bytes": 26987
+            }
+          }
+        },
+        {
+          "id": "C307_0",
+          "split": "development",
+          "status": "ok",
+          "stage": "complete",
+          "input_mode": "low-resolution",
+          "input_sha256": {
+            "jpg": "87d4c717ef5b60b03a35527e34ba72b90d50788844aa3eea27e69b87384095cc",
+            "annotations.json": "447f8bdee0408898f2c015fa08a632b94e2153dd78c177ac50d2eee0e48ee533",
+            "mei": "8f36b65d7d09caba339572c7a62390b5781cbc6911c70ee6ce4903ad0c5c3325",
+            "musicxml": "e4b8af04dc7d7f757ddb72442bb5e1f9dea74aa94c7ee2c2d5034675512f477a"
+          },
+          "derived_input_sha256": "67294bed500417e267e1a38957a88e65ce90911e58d9b2fd7f2bd3adf648db3f",
+          "enhanced_input_sha256": "07d21fb607f3246740de1b85df6bf5b2e8f504edc5f8e4105f821e714d9dad07",
+          "reference_measure_numbers": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11"
+          ],
+          "import_status": "needs-confirmation",
+          "document_created": true,
+          "models_used": [
+            "homr"
+          ],
+          "recognized_measure_counts": [
+            61
+          ],
+          "metrics": {
+            "recognition": {
+              "status": "incompatible part or measure count",
+              "reference_part_measure_counts": [
+                11,
+                11,
+                11,
+                11,
+                11
+              ],
+              "output_part_measure_counts": [
+                61
+              ]
+            },
+            "final": {
+              "status": "unavailable"
+            }
+          },
+          "edit_source_roundtrip": true,
+          "playback": {
+            "notes": 120,
+            "zero_duration_notes_excluded": 0,
+            "reference_notes": 113,
+            "metrics": {
+              "pitch_multiset": {
+                "matched": 112,
+                "reference": 113,
+                "output": 120,
+                "f1": 0.9613733905579399
+              },
+              "onset": {
+                "reference": 113,
+                "output": 120,
+                "matched": 9,
+                "precision": 0.075,
+                "recall": 0.07964601769911504,
+                "f1": 0.07725321888412018
+              },
+              "onset_and_duration": {
+                "reference": 113,
+                "output": 120,
+                "matched": 9,
+                "precision": 0.075,
+                "recall": 0.07964601769911504,
+                "f1": 0.07725321888412018
+              },
+              "onset_strict": {
+                "reference": 113,
+                "output": 120,
+                "matched": 9,
+                "precision": 0.075,
+                "recall": 0.07964601769911504,
+                "f1": 0.07725321888412018
+              },
+              "onset_and_duration_strict": {
+                "reference": 113,
+                "output": 120,
+                "matched": 9,
+                "precision": 0.075,
+                "recall": 0.07964601769911504,
+                "f1": 0.07725321888412018
+              },
+              "complexity_reference": {
+                "notes": 113,
+                "shorter_than_32nd_share": 0.0,
+                "onset_off_16th_grid_share": 0.0,
+                "onset_off_16th_and_triplet_grid_share": 0.0
+              },
+              "complexity_output": {
+                "notes": 120,
+                "shorter_than_32nd_share": 0.0,
+                "onset_off_16th_grid_share": 0.0,
+                "onset_off_16th_and_triplet_grid_share": 0.0
+              },
+              "first_note_alignment_diagnostic": {
+                "shift_quarters": "10",
+                "onset": {
+                  "reference": 113,
+                  "output": 120,
+                  "matched": 6,
+                  "precision": 0.05,
+                  "recall": 0.05309734513274336,
+                  "f1": 0.05150214592274678
+                },
+                "onset_and_duration": {
+                  "reference": 113,
+                  "output": 120,
+                  "matched": 2,
+                  "precision": 0.016666666666666666,
+                  "recall": 0.017699115044247787,
+                  "f1": 0.017167381974248927
+                }
+              },
+              "pulse_level_diagnostic": {
+                "1/2": {
+                  "onset": {
+                    "reference": 113,
+                    "output": 120,
+                    "matched": 5,
+                    "precision": 0.041666666666666664,
+                    "recall": 0.04424778761061947,
+                    "f1": 0.04291845493562232
+                  },
+                  "onset_and_duration": {
+                    "reference": 113,
+                    "output": 120,
+                    "matched": 1,
+                    "precision": 0.008333333333333333,
+                    "recall": 0.008849557522123894,
+                    "f1": 0.008583690987124463
+                  }
+                },
+                "2": {
+                  "onset": {
+                    "reference": 113,
+                    "output": 120,
+                    "matched": 3,
+                    "precision": 0.025,
+                    "recall": 0.02654867256637168,
+                    "f1": 0.02575107296137339
+                  },
+                  "onset_and_duration": {
+                    "reference": 113,
+                    "output": 120,
+                    "matched": 2,
+                    "precision": 0.016666666666666666,
+                    "recall": 0.017699115044247787,
+                    "f1": 0.017167381974248927
+                  }
+                }
+              }
+            }
+          },
+          "exports": {
+            "ly": {
+              "sha256": "6620c1416a629bbdcdaf91f109e42df763a687fde4019b308856da43e0c0137f",
+              "bytes": 4221
+            },
+            "pdf": {
+              "sha256": "1058c5af2905e4cafd8e30be2bdc83055246a8d2ba97f995370fac3c91f037af",
+              "bytes": 37485
+            },
+            "midi": {
+              "sha256": "461d260c04837b74492e6cdb1e500bdcd7a54f8f074364a2512660c6a18a5c73",
+              "bytes": 1262
+            },
+            "musicxml": {
+              "status": "error"
+            }
+          }
+        },
+        {
+          "id": "R165_1",
+          "split": "development",
+          "status": "ok",
+          "stage": "complete",
+          "input_mode": "low-resolution",
+          "input_sha256": {
+            "jpg": "4fe2327501be9f9ad242f864229bf10f61ee925179dc3f208716a8422134e659",
+            "annotations.json": "fa23ed759f8edf595d5508142d9010c1e361734c3309ecc0a86ee07ba5d84c67",
+            "mei": "5dfd2e0417a355f011dbecf3b4cd779091ab468a68b9fef7ec348ed5ebdf03e7",
+            "musicxml": "df393e4e187ecfc2c26d8b80b98b4fb3fa3e328f58b095d45b126cdf95abe126"
+          },
+          "derived_input_sha256": "7db2477b49fbf9d2b4074dab6803e5880401d1cc452b0f8cb7da1a2395dc3ec7",
+          "enhanced_input_sha256": "714da475ed995e9915b63ac1bbe7e427c9ed64c868b8d0261f08016e9db39e01",
+          "reference_measure_numbers": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9"
+          ],
+          "import_status": "needs-confirmation",
+          "document_created": true,
+          "models_used": [
+            "homr"
+          ],
+          "recognized_measure_counts": [
+            9,
+            9,
+            9,
+            9,
+            9,
+            9,
+            9,
+            9,
+            9
+          ],
+          "metrics": {
+            "recognition": {
+              "status": "incompatible part or measure count",
+              "reference_part_measure_counts": [
+                9,
+                9,
+                9,
+                9,
+                9
+              ],
+              "output_part_measure_counts": [
+                9,
+                9,
+                9,
+                9
+              ]
+            },
+            "final": {
+              "status": "unavailable"
+            }
+          },
+          "edit_source_roundtrip": true,
+          "playback": {
+            "notes": 203,
+            "zero_duration_notes_excluded": 0,
+            "reference_status": "unavailable"
+          },
+          "exports": {
+            "ly": {
+              "sha256": "467debd8956bed430551e03d4700ba866a347be42f160849d48a7fc97362664a",
+              "bytes": 7346
+            },
+            "pdf": {
+              "sha256": "f15fec5fee1edb1839c6496bccc0e9e765863456b9e554877b37172c68f1fec0",
+              "bytes": 51445
+            },
+            "midi": {
+              "sha256": "406fc61c05ab723a6c5e7d68607091e53d7094f8f0a624176f743b6defea241f",
+              "bytes": 2306
+            },
+            "musicxml": {
+              "status": "error"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "label": "audiveris",
+      "provenance": {
+        "route": "audiveris / lilypond",
+        "commit": "85f8d79e7e991d8c5fe359a575e427225aab1236",
+        "tracked_diff_sha256": "15b0b6cdfd18be3464f79a4e0ab7f797e0f1032e16688335e3a70e3cd0c94eae",
+        "cli_sha256": "58b1cdc6187db92c6cf036c670c190bf93fd9a4dbe80f5b7b400957fbb5ab865",
+        "engine_resources_sha256": "f4e7eccb5f81a76a1e4a70cd91a72dcd38793089b110e1c82e32331786600edd",
+        "cases_sha256": "ce8c7b192bddae427b927c60790e2d16fb46837dc3438955eb65442c2950e5cd",
+        "sample_catalog_sha256": "7607e2180d503e3408de65b8f80d9fb31ad49b3912e854b49ecccc44bc2b46f6",
+        "runner_sha256": "92a7a6b02d14d7561b57b5d85d21ac36f64db2b2a3d5dfe12115a2447a79ea4b",
+        "scorer_sha256": "2e2f39d16c5d8cad5bf3de3186a19db0e152a95bbacbc23a9958438405db30c4",
+        "pitch_scorer_sha256": "3b269972b123d0186bfc9e53e014f07a88134a15de77eb9142e6ea82edb499c6",
+        "midi_reader_sha256": "577a2f69e94085fb4547c54f37d9b5332ffee90e2972f606eca6964e5db2a4bb",
+        "input_deriver_sha256": "b3b93f6c1ce8518d3e4f49618a2d6d013667f2accc0c8a88b2484373d3075245",
+        "service": "audiveris",
+        "converter": "lilypond",
+        "input_mode": "low-resolution",
+        "model_revision_directory": "5.11.0",
+        "tessdata_sha256": {
+          "eng.traineddata": "daa0c97d651c19fba3b25e81317cd697e9908c8208090c94c3905381c23fc047"
+        },
+        "enhancement_revision": "b87499df2d33499ec1af6e6478d803c09223a519",
+        "enhancement_sha256": {
+          "realesrgan_x4_fp32.onnx": "ec90f9f71386729be0d7ffb324ac4c61a55f3539c8e7ff42ab57984952005ce9"
+        },
+        "os": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+        "machine": "arm64",
+        "python": "3.13.11",
+        "mido": "1.3.3",
+        "pillow": "11.3.0"
+      },
+      "untracked_files_present": true,
+      "model_file_manifest_sha256": "c7100267fae71bce5640e81b0122196920dafdb974df54e154f512882ddc9b16",
+      "model_file_count": 2666,
+      "model_files": {},
+      "totals": {
+        "requested": 4,
+        "attempted": 4,
+        "completed": 2,
+        "documents_created": 2,
+        "musicxml_exported": 1,
+        "recognition_scored": 2,
+        "final_scored": 1,
+        "reference_playback_scored": 2
+      },
+      "cases": [
+        {
+          "id": "C010_0",
+          "split": "development",
+          "status": "ok",
+          "stage": "complete",
+          "input_mode": "low-resolution",
+          "input_sha256": {
+            "jpg": "e86ecc8e6cac928b4a60f1d183ced8b426c896d659b30b620c92e9d25eb94031",
+            "annotations.json": "edf565a822a1d7febeee37ea5425291fd4ba186b618ccd50c6345a38a9dd6c03",
+            "mei": "6cdc0f122ba68d2e737ed966f7b8e7371f2717a18e0c030833f0c0e2b8e73097",
+            "musicxml": "8f858669cbcc89165ce0854cecc13662d9b762024844e8029c7d43bd5038ca2e"
+          },
+          "derived_input_sha256": "d9a5f8c966b0f18c3f0396b457141d1636347517919b6419f5f10742c0cbd095",
+          "enhanced_input_sha256": "f986787e2feaa8bbc0fb3358b9393a5cfde20cecb4e7bf7e0ef2128e43f42d72",
+          "reference_measure_numbers": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12"
+          ],
+          "import_status": "clean",
+          "document_created": true,
+          "models_used": null,
+          "recognized_measure_counts": [
+            12,
+            12
+          ],
+          "metrics": {
+            "recognition": {
+              "status": "ok",
+              "matched": 180,
+              "reference_pitches": 189,
+              "output_pitches": 184,
+              "ordered_pitch_f1": 0.9651474530831099,
+              "reference_part_measure_counts": [
+                12,
+                12
+              ],
+              "output_part_measure_counts": [
+                12,
+                12
+              ],
+              "written_pitch_duration": {
+                "matched": 161,
+                "reference": 189,
+                "output": 184,
+                "f1": 0.8632707774798928,
+                "unknown_reference_durations": 0,
+                "unknown_output_durations": 0
+              }
+            },
+            "final": {
+              "status": "ok",
+              "matched": 180,
+              "reference_pitches": 189,
+              "output_pitches": 184,
+              "ordered_pitch_f1": 0.9651474530831099,
+              "reference_part_measure_counts": [
+                12,
+                12
+              ],
+              "output_part_measure_counts": [
+                12,
+                12
+              ],
+              "written_pitch_duration": {
+                "matched": 161,
+                "reference": 189,
+                "output": 184,
+                "f1": 0.8632707774798928,
+                "unknown_reference_durations": 0,
+                "unknown_output_durations": 0
+              }
+            }
+          },
+          "edit_source_roundtrip": true,
+          "playback": {
+            "notes": 182,
+            "zero_duration_notes_excluded": 0,
+            "reference_notes": 186,
+            "metrics": {
+              "pitch_multiset": {
+                "matched": 181,
+                "reference": 186,
+                "output": 182,
+                "f1": 0.9836956521739131
+              },
+              "onset": {
+                "reference": 186,
+                "output": 182,
+                "matched": 62,
+                "precision": 0.34065934065934067,
+                "recall": 0.3333333333333333,
+                "f1": 0.33695652173913043
+              },
+              "onset_and_duration": {
+                "reference": 186,
+                "output": 182,
+                "matched": 52,
+                "precision": 0.2857142857142857,
+                "recall": 0.27956989247311825,
+                "f1": 0.2826086956521739
+              },
+              "onset_strict": {
+                "reference": 186,
+                "output": 182,
+                "matched": 62,
+                "precision": 0.34065934065934067,
+                "recall": 0.3333333333333333,
+                "f1": 0.33695652173913043
+              },
+              "onset_and_duration_strict": {
+                "reference": 186,
+                "output": 182,
+                "matched": 52,
+                "precision": 0.2857142857142857,
+                "recall": 0.27956989247311825,
+                "f1": 0.2826086956521739
+              },
+              "complexity_reference": {
+                "notes": 186,
+                "shorter_than_32nd_share": 0.0,
+                "onset_off_16th_grid_share": 0.0,
+                "onset_off_16th_and_triplet_grid_share": 0.0
+              },
+              "complexity_output": {
+                "notes": 182,
+                "shorter_than_32nd_share": 0.0,
+                "onset_off_16th_grid_share": 0.0,
+                "onset_off_16th_and_triplet_grid_share": 0.0
+              },
+              "first_note_alignment_diagnostic": {
+                "shift_quarters": "0",
+                "onset": {
+                  "reference": 186,
+                  "output": 182,
+                  "matched": 62,
+                  "precision": 0.34065934065934067,
+                  "recall": 0.3333333333333333,
+                  "f1": 0.33695652173913043
+                },
+                "onset_and_duration": {
+                  "reference": 186,
+                  "output": 182,
+                  "matched": 52,
+                  "precision": 0.2857142857142857,
+                  "recall": 0.27956989247311825,
+                  "f1": 0.2826086956521739
+                }
+              },
+              "pulse_level_diagnostic": {
+                "1/2": {
+                  "onset": {
+                    "reference": 186,
+                    "output": 182,
+                    "matched": 17,
+                    "precision": 0.09340659340659341,
+                    "recall": 0.0913978494623656,
+                    "f1": 0.09239130434782608
+                  },
+                  "onset_and_duration": {
+                    "reference": 186,
+                    "output": 182,
+                    "matched": 0,
+                    "precision": 0.0,
+                    "recall": 0.0,
+                    "f1": 0.0
+                  }
+                },
+                "2": {
+                  "onset": {
+                    "reference": 186,
+                    "output": 182,
+                    "matched": 21,
+                    "precision": 0.11538461538461539,
+                    "recall": 0.11290322580645161,
+                    "f1": 0.11413043478260869
+                  },
+                  "onset_and_duration": {
+                    "reference": 186,
+                    "output": 182,
+                    "matched": 2,
+                    "precision": 0.01098901098901099,
+                    "recall": 0.010752688172043012,
+                    "f1": 0.010869565217391304
+                  }
+                }
+              }
+            }
+          },
+          "exports": {
+            "ly": {
+              "sha256": "ed8006c0e0611e6d21f1ee92722206a647b7888c56eefedbae5539098913a0bc",
+              "bytes": 6380
+            },
+            "pdf": {
+              "sha256": "a67a7e172e409d52d2942fcf31c3f45163d27f1701474b3ebad5ac5bead4b6e5",
+              "bytes": 67945
+            },
+            "midi": {
+              "sha256": "ec607294c8bfe11bfa333d9966d1f0a8fbd3f25137e4f85a401e941628e12bd1",
+              "bytes": 2122
+            },
+            "musicxml": {
+              "sha256": "05c3e24015f3439669049b019e48a6a2445292a36ae3d3461aa8ffd07878e471",
+              "bytes": 35578
+            }
+          }
+        },
+        {
+          "id": "C035_0",
+          "split": "development",
+          "status": "ok",
+          "stage": "complete",
+          "input_mode": "low-resolution",
+          "input_sha256": {
+            "jpg": "946e6ffa720101d4c8b5f06bd14fd90eb3e3f92b6a5acdf2d769a7c7605e1c14",
+            "annotations.json": "19ae50c5760b5ea3b3b6f13b25ada4daa6d316d93395f1cf77bb29f288356504",
+            "mei": "3039736679a1870c861f1bdcae45d4db1e2ab6a05c1647696a38c8d3039cb544",
+            "musicxml": "95df2a465fcde51b63e0a0bf26fb2b69c0daf9b100dddea65c6de0f24167fc84"
+          },
+          "derived_input_sha256": "3877827856220be800d02452a890db5fa615c06b1b78cc28a95cc50e55f00aed",
+          "enhanced_input_sha256": "6ec991ac044166c815f1145af4d5786f7ced57fb98623d5326c462497083ca0f",
+          "reference_measure_numbers": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11"
+          ],
+          "import_status": "needs-confirmation",
+          "document_created": true,
+          "models_used": null,
+          "recognized_measure_counts": [
+            11,
+            11
+          ],
+          "metrics": {
+            "recognition": {
+              "status": "ok",
+              "matched": 90,
+              "reference_pitches": 129,
+              "output_pitches": 118,
+              "ordered_pitch_f1": 0.728744939271255,
+              "reference_part_measure_counts": [
+                11,
+                11
+              ],
+              "output_part_measure_counts": [
+                11,
+                11
+              ],
+              "written_pitch_duration": {
+                "matched": 78,
+                "reference": 129,
+                "output": 118,
+                "f1": 0.631578947368421,
+                "unknown_reference_durations": 0,
+                "unknown_output_durations": 0
+              }
+            },
+            "final": {
+              "status": "unavailable"
+            }
+          },
+          "edit_source_roundtrip": true,
+          "playback": {
+            "notes": 116,
+            "zero_duration_notes_excluded": 0,
+            "reference_notes": 129,
+            "metrics": {
+              "pitch_multiset": {
+                "matched": 95,
+                "reference": 129,
+                "output": 116,
+                "f1": 0.7755102040816326
+              },
+              "onset": {
+                "reference": 129,
+                "output": 116,
+                "matched": 57,
+                "precision": 0.49137931034482757,
+                "recall": 0.4418604651162791,
+                "f1": 0.46530612244897956
+              },
+              "onset_and_duration": {
+                "reference": 129,
+                "output": 116,
+                "matched": 48,
+                "precision": 0.41379310344827586,
+                "recall": 0.37209302325581395,
+                "f1": 0.39183673469387753
+              },
+              "onset_strict": {
+                "reference": 129,
+                "output": 116,
+                "matched": 57,
+                "precision": 0.49137931034482757,
+                "recall": 0.4418604651162791,
+                "f1": 0.46530612244897956
+              },
+              "onset_and_duration_strict": {
+                "reference": 129,
+                "output": 116,
+                "matched": 47,
+                "precision": 0.4051724137931034,
+                "recall": 0.3643410852713178,
+                "f1": 0.3836734693877551
+              },
+              "complexity_reference": {
+                "notes": 129,
+                "shorter_than_32nd_share": 0.0,
+                "onset_off_16th_grid_share": 0.0,
+                "onset_off_16th_and_triplet_grid_share": 0.0
+              },
+              "complexity_output": {
+                "notes": 116,
+                "shorter_than_32nd_share": 0.008620689655172414,
+                "onset_off_16th_grid_share": 0.0,
+                "onset_off_16th_and_triplet_grid_share": 0.0
+              },
+              "first_note_alignment_diagnostic": {
+                "shift_quarters": "0",
+                "onset": {
+                  "reference": 129,
+                  "output": 116,
+                  "matched": 57,
+                  "precision": 0.49137931034482757,
+                  "recall": 0.4418604651162791,
+                  "f1": 0.46530612244897956
+                },
+                "onset_and_duration": {
+                  "reference": 129,
+                  "output": 116,
+                  "matched": 48,
+                  "precision": 0.41379310344827586,
+                  "recall": 0.37209302325581395,
+                  "f1": 0.39183673469387753
+                }
+              },
+              "pulse_level_diagnostic": {
+                "1/2": {
+                  "onset": {
+                    "reference": 129,
+                    "output": 116,
+                    "matched": 12,
+                    "precision": 0.10344827586206896,
+                    "recall": 0.09302325581395349,
+                    "f1": 0.09795918367346938
+                  },
+                  "onset_and_duration": {
+                    "reference": 129,
+                    "output": 116,
+                    "matched": 12,
+                    "precision": 0.10344827586206896,
+                    "recall": 0.09302325581395349,
+                    "f1": 0.09795918367346938
+                  }
+                },
+                "2": {
+                  "onset": {
+                    "reference": 129,
+                    "output": 116,
+                    "matched": 14,
+                    "precision": 0.1206896551724138,
+                    "recall": 0.10852713178294573,
+                    "f1": 0.11428571428571428
+                  },
+                  "onset_and_duration": {
+                    "reference": 129,
+                    "output": 116,
+                    "matched": 2,
+                    "precision": 0.017241379310344827,
+                    "recall": 0.015503875968992248,
+                    "f1": 0.0163265306122449
+                  }
+                }
+              }
+            }
+          },
+          "exports": {
+            "ly": {
+              "sha256": "c21b2d54160d040c8e4190019487990c8a6e5424f276f4df2337c123e3943762",
+              "bytes": 5173
+            },
+            "pdf": {
+              "sha256": "c8e1c531e1ae02ae747e8e55a16565c96e9e4e768b9bd0f06ddf5b325ba616a2",
+              "bytes": 51300
+            },
+            "midi": {
+              "sha256": "9194ac08db3dcc722c993b5e44b0aa5092ed9ae1b9fe5dbf2198df57132c9aa6",
+              "bytes": 1345
+            },
+            "musicxml": {
+              "status": "error"
+            }
+          }
+        },
+        {
+          "id": "C307_0",
+          "split": "development",
+          "status": "error",
+          "stage": "import",
+          "input_mode": "low-resolution",
+          "input_sha256": {
+            "jpg": "87d4c717ef5b60b03a35527e34ba72b90d50788844aa3eea27e69b87384095cc",
+            "annotations.json": "447f8bdee0408898f2c015fa08a632b94e2153dd78c177ac50d2eee0e48ee533",
+            "mei": "8f36b65d7d09caba339572c7a62390b5781cbc6911c70ee6ce4903ad0c5c3325",
+            "musicxml": "e4b8af04dc7d7f757ddb72442bb5e1f9dea74aa94c7ee2c2d5034675512f477a"
+          },
+          "derived_input_sha256": "67294bed500417e267e1a38957a88e65ce90911e58d9b2fd7f2bd3adf648db3f",
+          "enhanced_input_sha256": "07d21fb607f3246740de1b85df6bf5b2e8f504edc5f8e4105f821e714d9dad07",
+          "reference_measure_numbers": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11"
+          ],
+          "exports": {},
+          "import_error": {
+            "code": "import-refused",
+            "reason": "omr-multiple-movements"
+          }
+        },
+        {
+          "id": "R165_1",
+          "split": "development",
+          "status": "error",
+          "stage": "import",
+          "input_mode": "low-resolution",
+          "input_sha256": {
+            "jpg": "4fe2327501be9f9ad242f864229bf10f61ee925179dc3f208716a8422134e659",
+            "annotations.json": "fa23ed759f8edf595d5508142d9010c1e361734c3309ecc0a86ee07ba5d84c67",
+            "mei": "5dfd2e0417a355f011dbecf3b4cd779091ab468a68b9fef7ec348ed5ebdf03e7",
+            "musicxml": "df393e4e187ecfc2c26d8b80b98b4fb3fa3e328f58b095d45b126cdf95abe126"
+          },
+          "derived_input_sha256": "7db2477b49fbf9d2b4074dab6803e5880401d1cc452b0f8cb7da1a2395dc3ec7",
+          "enhanced_input_sha256": "714da475ed995e9915b63ac1bbe7e427c9ed64c868b8d0261f08016e9db39e01",
+          "reference_measure_numbers": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9"
+          ],
+          "exports": {},
+          "import_error": {
+            "code": "compile-failed",
+            "reason": "omr-process"
+          }
+        }
+      ]
+    }
+  ]
+}

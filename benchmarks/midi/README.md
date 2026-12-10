@@ -8,6 +8,12 @@ For pinned score, performance, and transcription cases with visual references,
 see the [corpus evaluation](../pipeline/README.md) and its
 [current report](report/baseline.json).
 
+The [expanded URMP corpus](corpus-urmp-expanded.json) uses flute, violin and
+cello performance annotations with both MIDI-grid and Beat This! notation.
+Fetch the source files and derive references using the instructions in the
+[MuScriptor audio corpus](../audio/muscriptor/README.md). The [results](report/expanded.json)
+compare with score tracks whose alignment to the performances is not verified.
+
 ## Run
 
 Build the desktop CLI and prepare the bundled LilyPond engine for the host.

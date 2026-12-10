@@ -50,6 +50,22 @@ rendering of 185 inputs from scoped independent MIDI checks for ten inputs;
 neither implies general fidelity. Existing MIDI corpus split labels should be
 reviewed for overlap with the model or rules under evaluation.
 
+The exploratory [audio model routes](audio/mobimml-piano/report/model-routes.json)
+and [MuScriptor variants](audio/muscriptor/report/model-routes.json) additionally
+exercise WAV through Beat This! and piano transcription through DuET. The
+[enhancement probes](omr/report/enhancement-routes.json) exercise x2 and x4
+with local OMR services. These are single-input route probes, not broad model
+coverage. Failure and unscored cases remain in the reports. Legacy MuScriptor
+medium INT4 is filtered from current user selections; its rejected probe does
+not measure inference.
+
+The [expanded piano](audio/mobimml-piano/report/expanded.json),
+[instrument audio](audio/muscriptor/report/expanded.json), and
+[instrument MIDI](midi/report/expanded.json) reports add exploratory performance
+examples. URMP score tracks are not yet aligned independently to the recordings;
+audio performance-event comparisons and score-time comparisons answer different
+questions. The MAESTRO excerpts require the separately acquired source files.
+
 ## Execution and route provenance
 
 The CLI `convert` and `import` operations and MCP `ossia_convert` and

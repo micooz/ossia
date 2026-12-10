@@ -36,6 +36,11 @@ def summary(label, path):
             if error:
                 detail = error.get("detail")
                 case["import_error"] = {"code": error.get("code"), "reason": detail.get("reason") if isinstance(detail, dict) else None}
+        confirmed = path / row["id"] / "import-confirmed.json"
+        if confirmed.exists():
+            error = json.loads(confirmed.read_text()).get("error")
+            if error:
+                case["confirmation_error"] = {"code": error.get("code")}
         cases.append(case)
     return {"label": label, "provenance": {key: manifest.get(key) for key in fields},
             "untracked_files_present": bool(manifest.get("untracked_file_sha256")),

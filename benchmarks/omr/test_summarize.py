@@ -61,8 +61,12 @@ class SummaryTest(unittest.TestCase):
             (root / "case/import-initial.json").write_text(json.dumps({"error": {
                 "code": "compile-failed", "detail": {"reason": "omr-process", "path": "/private/input"}
             }}))
+            (root / "case/import-confirmed.json").write_text(json.dumps({"error": {
+                "code": "conflict", "message": "/private/input"
+            }}))
             result = summary("sample", root)
             self.assertEqual(result["cases"][0]["import_error"]["reason"], "omr-process")
+            self.assertEqual(result["cases"][0]["confirmation_error"], {"code": "conflict"})
             self.assertNotIn("/private/", json.dumps(result))
             self.assertNotIn("private/file", json.dumps(result))
 

@@ -1,0 +1,112 @@
+[
+  {
+    "id": "beethoven-5-1-mobimml",
+    "group": "audio-performance",
+    "split": "exploratory",
+    "title": "Beethoven: Piano_Sonatas_5-1",
+    "instrument": "piano",
+    "modelService": "mobimml-piano",
+    "midiNotation": {
+      "engine": "ossia",
+      "beatSource": "midi"
+    },
+    "files": {
+      "input": {
+        "path": "audio/maestro-asap/beethoven-5-1/audio.wav",
+        "sha256": "6e17378dc1d4da3cb937d9a487e90ed537e44c7a4a8ec5364d7e87f1b3b5a958"
+      },
+      "performance_reference": {
+        "path": "audio/maestro-asap/beethoven-5-1/performance.mid",
+        "sha256": "d4ffb155d573c921e48f1547c57772287379e5a4030cac5b3bd22d3bed0088d1"
+      }
+    }
+  },
+  {
+    "id": "chopin-10-12-mobimml",
+    "group": "audio-performance",
+    "split": "exploratory",
+    "title": "Chopin: Etudes_op_10_12",
+    "instrument": "piano",
+    "modelService": "mobimml-piano",
+    "midiNotation": {
+      "engine": "ossia",
+      "beatSource": "midi"
+    },
+    "files": {
+      "input": {
+        "path": "audio/maestro-asap/chopin-10-12/audio.wav",
+        "sha256": "345c9a34eb24c25e759620dfb7daa30b30a5e9180c99d474aa9ebaeb350feae2"
+      },
+      "performance_reference": {
+        "path": "audio/maestro-asap/chopin-10-12/performance.mid",
+        "sha256": "a38cd312143e798b69ef7088a1eb5a326130090d65692ed8389af75274124d20"
+      }
+    }
+  },
+  {
+    "id": "liszt-s145-2-mobimml",
+    "group": "audio-performance",
+    "split": "exploratory",
+    "title": "Liszt: Concert_Etude_S145_2",
+    "instrument": "piano",
+    "modelService": "mobimml-piano",
+    "midiNotation": {
+      "engine": "ossia",
+      "beatSource": "midi"
+    },
+    "files": {
+      "input": {
+        "path": "audio/maestro-asap/liszt-s145-2/audio.wav",
+        "sha256": "ec1d76ece88d439c5a18ad750dbb2260490c299c09a3b139c44788f7a915ecdf"
+      },
+      "performance_reference": {
+        "path": "audio/maestro-asap/liszt-s145-2/performance.mid",
+        "sha256": "c5ab91d17693bfc0f08b07c2bb6ddba8f32fb0884002a23ebbb6cb487ed015f5"
+      }
+    }
+  },
+  {
+    "id": "rachmaninoff-23-6-mobimml",
+    "group": "audio-performance",
+    "split": "exploratory",
+    "title": "Rachmaninoff: Preludes_op_23_6",
+    "instrument": "piano",
+    "modelService": "mobimml-piano",
+    "midiNotation": {
+      "engine": "ossia",
+      "beatSource": "midi"
+    },
+    "files": {
+      "input": {
+        "path": "audio/maestro-asap/rachmaninoff-23-6/audio.wav",
+        "sha256": "1ae916656461b15b119f61fec0b16635fbef74046526ffedbc31a3835392e7b2"
+      },
+      "performance_reference": {
+        "path": "audio/maestro-asap/rachmaninoff-23-6/performance.mid",
+        "sha256": "6a989d306a3670cd0ba141bf3df3904b14d1fcb5244810af17934589bf280ec1"
+      }
+    }
+  },
+  {
+    "id": "schubert-664-1-mobimml",
+    "group": "audio-performance",
+    "split": "exploratory",
+    "title": "Schubert: Piano_Sonatas_664-1",
+    "instrument": "piano",
+    "modelService": "mobimml-piano",
+    "midiNotation": {
+      "engine": "ossia",
+      "beatSource": "midi"
+    },
+    "files": {
+      "input": {
+        "path": "audio/maestro-asap/schubert-664-1/audio.wav",
+        "sha256": "f160ac5e59593046fa6a4a0a8731f54e37e9e985a544be33d2144f95e8cbfab4"
+      },
+      "performance_reference": {
+        "path": "audio/maestro-asap/schubert-664-1/performance.mid",
+        "sha256": "d6df89f2941e14080d8067c9aafc214e7e6663e181a46c66123d212c88e0db2d"
+      }
+    }
+  }
+]

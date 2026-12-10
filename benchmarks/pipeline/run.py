@@ -90,7 +90,7 @@ def run_corpus(manifest, data_dir, output_dir, cli, engine, static, port, beat_m
         if audio_model:
             family = "mobimml-piano" if audio_service == "mobimml-piano" else "muscriptor"
             target = Path(home) / "models/audio" / family / audio_model.name
-            if audio_service == "muscriptor-small-fp32":
+            if audio_service.startswith("muscriptor-") and audio_service != "muscriptor-medium-int4":
                 target = Path(home) / "models/audio" / family / audio_model.parent.name / audio_model.name
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copytree(audio_model, target)
@@ -99,7 +99,7 @@ def run_corpus(manifest, data_dir, output_dir, cli, engine, static, port, beat_m
                 preferences["mobimmlPianoEnabled"] = True
             else:
                 preferences["muscriptorEnabled"] = True
-                preferences["muscriptorModels"] = ["small-fp32"]
+                preferences["muscriptorModels"] = [audio_service.removeprefix("muscriptor-")]
         (Path(home) / "preferences.json").write_text(json.dumps(preferences))
         command = [str(binary), "--home", home, "--port", str(port), "--engine-root", str(engine), "--static-dir", str(static)]
 
@@ -221,7 +221,7 @@ def main():
     parser.add_argument("--beat-model-dir", type=Path, help="installed Beat This! revision directory")
     parser.add_argument("--duet-model-dir", type=Path, help="installed DuET revision directory")
     parser.add_argument("--audio-model-dir", type=Path, help="installed transcription revision directory")
-    parser.add_argument("--audio-service", choices=("mobimml-piano", "muscriptor-small-fp32"))
+    parser.add_argument("--audio-service", choices=("mobimml-piano", "muscriptor-small-fp32", "muscriptor-medium-int4", "muscriptor-medium-fp16", "muscriptor-medium-fp8"))
     parser.add_argument("--timeout", type=float, default=600, help="Maximum seconds for each queued or running job")
     args = parser.parse_args()
     if bool(args.audio_model_dir) != bool(args.audio_service):

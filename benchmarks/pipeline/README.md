@@ -147,6 +147,12 @@ incomplete runs or mismatched manifests; full outputs remain in `.bench/`.
 The current results do not record Git state and the corpus run does not record
 per-case model provenance. A binary hash alone does not establish its revision.
 
+The audio model-route manifests exercise Beat This! using the original WAV and
+DuET on piano transcription. MuScriptor variant manifests select one model per
+run, including the legacy INT4 selection. See the model-route reports in the
+audio directories for outcomes. A successful import does not establish a correct
+beat grid or score.
+
 ## Audio inputs
 
 [The piano corpus](../audio/mobimml-piano/corpus.json) uses the MAESTRO piano WAV and its performance MIDI;
@@ -174,12 +180,13 @@ whichever is larger. Performance notes are clipped to the WAV duration. The
 flute score comparison uses score MIDI in quarter-note units and has no verified
 alignment to the recording. No aligned score reference is supplied for the
 piano excerpt. Performance-event agreement is not a notation readability or
-visual quality assessment. The sources are a small exploratory set; check
+visual quality assessment. Beat This! and DuET can change inferred tempo or
+opening alignment, so absolute-seconds playback scores are diagnostic and do
+not alone establish notation quality. The sources are a small exploratory set; check
 dataset terms and training overlap before generalizing results.
-The audio runs record the Git commit, dirty state and tracked-diff hash, but do
-not retain the complete source diff or prove which source built the CLI. Their
-executable and evaluator hashes identify the files actually used; they do not
-make the runs fully reproducible from the recorded commit alone.
+Runs record the Git commit, dirty state and tracked-diff hash, and retain the
+tracked diff. Those records do not prove which source built the CLI; executable
+and evaluator hashes identify the files actually used.
 
 Use `summarize.py` as above, with the relevant audio run and manifest, to replace
 the [piano](../audio/mobimml-piano/report/baseline.json) or

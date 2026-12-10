@@ -49,9 +49,10 @@ quality 65), `resize-2x` (Lanczos), `pdf` (one image page), or `pdf-two-page`
 construction is deterministic. The two-page input is a workflow probe: its
 music is not compared with the single-page reference. Recognized measure and
 playback note counts help inspect page loss but do not prove page alignment.
-For an image input, `--enhance-dir` selects a Real-ESRGAN x2 revision and runs
+For an image input, `--enhance-dir` selects a Real-ESRGAN revision and runs
 the product enhancement job before recognition. Compare paired runs using the
-same source and derived input hash.
+same source and derived input hash. `--enhance-model x4-fp32` selects x4;
+the default `fp32` selects x2.
 
 `custom` requires `--remote-url` and the `OSSIA_QUALITY_REMOTE_TOKEN`
 environment variable, and does not take `--models`. The runner accepts only a

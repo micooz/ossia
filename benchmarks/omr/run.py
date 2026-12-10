@@ -141,7 +141,8 @@ def run(args):
     if args.enhance_dir:
         if args.input_mode not in ("original", "low-resolution", "resize-2x"):
             raise ValueError("enhancement requires an image input mode")
-        enhancement_hashes = {"realesrgan_x2_fp32.onnx": digest(args.enhance_dir / "realesrgan_x2_fp32.onnx")}
+        enhancement_file = "realesrgan_x4_fp32.onnx" if args.enhance_model == "x4-fp32" else "realesrgan_x2_fp32.onnx"
+        enhancement_hashes = {enhancement_file: digest(args.enhance_dir / enhancement_file)}
     untracked = git("ls-files", "--others", "--exclude-standard", "-z").decode().split("\0")
     untracked_hashes = {path: digest(ROOT / path) for path in untracked if path and (ROOT / path).is_file()}
     manifest = {
@@ -197,9 +198,9 @@ def run(args):
         if args.enhance_dir:
             enhancement_target = home / "models/omr/realesrgan" / args.enhance_dir.name
             enhancement_target.mkdir(parents=True)
-            shutil.copyfile(args.enhance_dir / "realesrgan_x2_fp32.onnx", enhancement_target / "realesrgan_x2_fp32.onnx")
+            shutil.copyfile(args.enhance_dir / enhancement_file, enhancement_target / enhancement_file)
             preferences["realesrganEnabled"] = True
-            preferences["realesrganModels"] = ["fp32"]
+            preferences["realesrganModels"] = [args.enhance_model]
         (home / "preferences.json").write_text(json.dumps(preferences))
         base = [str(binary), "--home", str(home), "--port", str(args.port),
                 "--engine-root", str(args.engine), "--static-dir", str(args.static)]
@@ -240,7 +241,7 @@ def run(args):
                         row["stage"] = "enhance"
                         enhanced = directory / "input-enhanced.png"
                         job = wait(call("utils", {"action": "enhance-image", "path": str(input_path),
-                                                  "outputPath": str(enhanced), "model": "fp32"}))
+                                                  "outputPath": str(enhanced), "model": args.enhance_model}))
                         save(directory / "enhance-job.json", job)
                         if job.get("state") != "done" or not enhanced.is_file():
                             raise RuntimeError(f"enhancement job: {job.get('error', job)}")
@@ -380,7 +381,8 @@ def main():
     parser.add_argument("--converter", choices=("lilypond", "ossia"), default="lilypond")
     parser.add_argument("--tessdata", type=Path, help="Audiveris OCR directory containing eng.traineddata")
     parser.add_argument("--input-mode", choices=("original", "low-resolution", "resize-2x", "pdf", "pdf-two-page"), default="original")
-    parser.add_argument("--enhance-dir", type=Path, help="Real-ESRGAN x2 revision directory for an explicit paired run")
+    parser.add_argument("--enhance-dir", type=Path, help="Real-ESRGAN revision directory for an explicit paired run")
+    parser.add_argument("--enhance-model", choices=("fp32", "x4-fp32"), default="fp32", help="Real-ESRGAN x2 or x4 model")
     parser.add_argument("--output", type=Path, required=True, help="new output directory")
     parser.add_argument("--port", type=int, default=18646)
     parser.add_argument("--timeout", type=int, default=900, help="maximum seconds per job")

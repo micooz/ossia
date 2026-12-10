@@ -9,6 +9,20 @@ contains the standalone converter comparison. The JSON files are the source of
 measured results and provenance; see the [runner guide](../README.md) for
 metrics, inputs and limitations.
 
+[enhancement-routes.json](enhancement-routes.json) records single-page x2 and
+x4 enhancement probes across the three local services. These are exploratory
+results, including failures, and do not establish general model quality.
+The two x4 homr attempts before warning normalization failed import
+confirmation; the fixed executable completed the case, but its runner then
+exited nonzero while removing the temporary backend directory. The fixed run
+has a different executable hash; these runs are not a strict same-executable
+comparison. Audiveris was run without installed OCR languages in these probes.
+
+The [expanded x4 probes](expanded-x4.json) use the other four CollabScore
+pages with each local service. They extend model coverage on the existing
+five-page set; they do not add independent works. The runs overlap in time and
+do not establish comparative inference speed.
+
 [resize-2x-comparison.json](resize-2x-comparison.json) records the controlled
 three-service run on the same derived scans. Its failed and unscored cases
 remain in the results. Audiveris R165_1 failed during recognition with an
