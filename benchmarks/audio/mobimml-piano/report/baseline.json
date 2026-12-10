@@ -54,9 +54,7 @@
             "measures": 30,
             "voices": 8,
             "noteEvents": 832,
-            "modelsUsed": [
-              "mobimml-piano"
-            ],
+            "modelsUsed": ["mobimml-piano"],
             "midiNotation": {
               "beatSource": "midi",
               "engine": "ossia"
@@ -116,13 +114,7 @@
               "f1": 0.618925831202046
             }
           },
-          "meter_output": [
-            [
-              "0",
-              "4",
-              "4"
-            ]
-          ],
+          "meter_output": [["0", "4", "4"]],
           "key_output": [],
           "status": "ok",
           "seconds": 23.71,

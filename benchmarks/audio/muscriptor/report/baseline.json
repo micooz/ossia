@@ -86,9 +86,7 @@
             "measures": 48,
             "voices": 1,
             "noteEvents": 287,
-            "modelsUsed": [
-              "muscriptor"
-            ],
+            "modelsUsed": ["muscriptor"],
             "midiNotation": {
               "beatSource": "midi",
               "engine": "ossia"
@@ -243,19 +241,8 @@
             "reference": 0,
             "output": 0
           },
-          "meter_reference": [
-            [
-              "0",
-              "4",
-              "4"
-            ]
-          ],
-          "key_reference": [
-            [
-              "0",
-              "F"
-            ]
-          ],
+          "meter_reference": [["0", "4", "4"]],
+          "key_reference": [["0", "F"]],
           "playback_performance_metrics": {
             "onset_tolerance_seconds": 0.05,
             "onset": {
@@ -275,13 +262,7 @@
               "f1": 0.17938931297709923
             }
           },
-          "meter_output": [
-            [
-              "0",
-              "4",
-              "4"
-            ]
-          ],
+          "meter_output": [["0", "4", "4"]],
           "key_output": [],
           "status": "ok",
           "seconds": 26.39,
@@ -356,9 +337,7 @@
             "measures": 48,
             "voices": 1,
             "noteEvents": 288,
-            "modelsUsed": [
-              "muscriptor"
-            ],
+            "modelsUsed": ["muscriptor"],
             "midiNotation": {
               "beatSource": "midi",
               "engine": "ossia"
@@ -366,9 +345,7 @@
             "engineBuildId": null,
             "audioModel": {
               "adapterVersion": "2",
-              "instruments": [
-                "flutes"
-              ],
+              "instruments": ["flutes"],
               "model": "ossia-music/muscriptor-onnx",
               "revision": "814800ba90dd65ea13d4af84814ad51c820a9a0a",
               "runtime": "ONNX Runtime 1.31 CPU",
@@ -516,19 +493,8 @@
             "reference": 0,
             "output": 0
           },
-          "meter_reference": [
-            [
-              "0",
-              "4",
-              "4"
-            ]
-          ],
-          "key_reference": [
-            [
-              "0",
-              "F"
-            ]
-          ],
+          "meter_reference": [["0", "4", "4"]],
+          "key_reference": [["0", "F"]],
           "playback_performance_metrics": {
             "onset_tolerance_seconds": 0.05,
             "onset": {
@@ -548,21 +514,13 @@
               "f1": 0.18285714285714286
             }
           },
-          "meter_output": [
-            [
-              "0",
-              "4",
-              "4"
-            ]
-          ],
+          "meter_output": [["0", "4", "4"]],
           "key_output": [],
           "status": "ok",
           "seconds": 22.16,
           "modelService": "muscriptor-small-fp32",
           "audioOptions": {
-            "instruments": [
-              "flutes"
-            ]
+            "instruments": ["flutes"]
           },
           "exports_sha256": {
             "output.ly": "7c42bb1ce54ba14bb3ea551d336a0adbbe0bf6e0d7f1abd9cfde4b69b0c50a34",

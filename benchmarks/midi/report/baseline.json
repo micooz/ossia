@@ -156,32 +156,10 @@
             "reference": 0,
             "output": 0
           },
-          "meter_reference": [
-            [
-              "0",
-              "4",
-              "4"
-            ]
-          ],
-          "meter_output": [
-            [
-              "0",
-              "4",
-              "4"
-            ]
-          ],
-          "key_reference": [
-            [
-              "0",
-              "D"
-            ]
-          ],
-          "key_output": [
-            [
-              "0",
-              "D"
-            ]
-          ],
+          "meter_reference": [["0", "4", "4"]],
+          "meter_output": [["0", "4", "4"]],
+          "key_reference": [["0", "D"]],
+          "key_output": [["0", "D"]],
           "status": "ok",
           "seconds": 8.29,
           "files": {
@@ -369,32 +347,10 @@
             "reference": 0,
             "output": 0
           },
-          "meter_reference": [
-            [
-              "0",
-              "3",
-              "8"
-            ]
-          ],
-          "meter_output": [
-            [
-              "0",
-              "3",
-              "8"
-            ]
-          ],
-          "key_reference": [
-            [
-              "0",
-              "Am"
-            ]
-          ],
-          "key_output": [
-            [
-              "0",
-              "Am"
-            ]
-          ],
+          "meter_reference": [["0", "3", "8"]],
+          "meter_output": [["0", "3", "8"]],
+          "key_reference": [["0", "Am"]],
+          "key_output": [["0", "Am"]],
           "status": "ok",
           "seconds": 6.75,
           "files": {
@@ -579,39 +535,15 @@
             "reference": 0,
             "output": 0
           },
-          "meter_reference": [
-            [
-              "0",
-              "3",
-              "8"
-            ]
-          ],
-          "meter_output": [
-            [
-              "0",
-              "3",
-              "8"
-            ]
-          ],
+          "meter_reference": [["0", "3", "8"]],
+          "meter_output": [["0", "3", "8"]],
           "key_reference": [
-            [
-              "0",
-              "C"
-            ],
-            [
-              "24",
-              "F"
-            ]
+            ["0", "C"],
+            ["24", "F"]
           ],
           "key_output": [
-            [
-              "0",
-              "C"
-            ],
-            [
-              "24",
-              "F"
-            ]
+            ["0", "C"],
+            ["24", "F"]
           ],
           "status": "ok",
           "seconds": 5.38,
@@ -789,71 +721,21 @@
             "output": 0
           },
           "meter_reference": [
-            [
-              "0",
-              "3",
-              "4"
-            ],
-            [
-              "3",
-              "3",
-              "8"
-            ],
-            [
-              "105",
-              "4",
-              "4"
-            ],
-            [
-              "113",
-              "3",
-              "8"
-            ],
-            [
-              "254",
-              "4",
-              "4"
-            ]
+            ["0", "3", "4"],
+            ["3", "3", "8"],
+            ["105", "4", "4"],
+            ["113", "3", "8"],
+            ["254", "4", "4"]
           ],
           "meter_output": [
-            [
-              "0",
-              "3",
-              "4"
-            ],
-            [
-              "3",
-              "3",
-              "8"
-            ],
-            [
-              "105",
-              "4",
-              "4"
-            ],
-            [
-              "113",
-              "3",
-              "8"
-            ],
-            [
-              "254",
-              "4",
-              "4"
-            ]
+            ["0", "3", "4"],
+            ["3", "3", "8"],
+            ["105", "4", "4"],
+            ["113", "3", "8"],
+            ["254", "4", "4"]
           ],
-          "key_reference": [
-            [
-              "0",
-              "Dm"
-            ]
-          ],
-          "key_output": [
-            [
-              "0",
-              "Dm"
-            ]
-          ],
+          "key_reference": [["0", "Dm"]],
+          "key_output": [["0", "Dm"]],
           "status": "ok",
           "seconds": 20.56,
           "files": {
@@ -1029,47 +911,17 @@
             "reference": 0,
             "output": 0
           },
-          "meter_reference": [
-            [
-              "0",
-              "2",
-              "4"
-            ]
-          ],
-          "meter_output": [
-            [
-              "0",
-              "2",
-              "4"
-            ]
-          ],
+          "meter_reference": [["0", "2", "4"]],
+          "meter_output": [["0", "2", "4"]],
           "key_reference": [
-            [
-              "0",
-              "C"
-            ],
-            [
-              "168",
-              "F"
-            ],
-            [
-              "232",
-              "C"
-            ]
+            ["0", "C"],
+            ["168", "F"],
+            ["232", "C"]
           ],
           "key_output": [
-            [
-              "0",
-              "C"
-            ],
-            [
-              "168",
-              "F"
-            ],
-            [
-              "232",
-              "C"
-            ]
+            ["0", "C"],
+            ["168", "F"],
+            ["232", "C"]
           ],
           "status": "ok",
           "seconds": 37.99,
@@ -1247,26 +1099,9 @@
             "reference": 7,
             "output": 0
           },
-          "meter_reference": [
-            [
-              "0",
-              "4",
-              "4"
-            ]
-          ],
-          "meter_output": [
-            [
-              "0",
-              "4",
-              "4"
-            ]
-          ],
-          "key_reference": [
-            [
-              "0",
-              "C"
-            ]
-          ],
+          "meter_reference": [["0", "4", "4"]],
+          "meter_output": [["0", "4", "4"]],
+          "key_reference": [["0", "C"]],
           "key_output": [],
           "status": "ok",
           "seconds": 31.99,
@@ -1451,26 +1286,9 @@
             "reference": 7,
             "output": 0
           },
-          "meter_reference": [
-            [
-              "0",
-              "4",
-              "4"
-            ]
-          ],
-          "meter_output": [
-            [
-              "0",
-              "4",
-              "4"
-            ]
-          ],
-          "key_reference": [
-            [
-              "0",
-              "C"
-            ]
-          ],
+          "meter_reference": [["0", "4", "4"]],
+          "meter_output": [["0", "4", "4"]],
+          "key_reference": [["0", "C"]],
           "key_output": [],
           "status": "ok",
           "seconds": 74.01,
@@ -1654,26 +1472,9 @@
             "reference": 0,
             "output": 0
           },
-          "meter_reference": [
-            [
-              "0",
-              "4",
-              "4"
-            ]
-          ],
-          "meter_output": [
-            [
-              "0",
-              "4",
-              "4"
-            ]
-          ],
-          "key_reference": [
-            [
-              "0",
-              "F"
-            ]
-          ],
+          "meter_reference": [["0", "4", "4"]],
+          "meter_output": [["0", "4", "4"]],
+          "key_reference": [["0", "F"]],
           "key_output": [],
           "status": "ok",
           "seconds": 4.83,
@@ -1870,26 +1671,9 @@
             "reference": 0,
             "output": 0
           },
-          "meter_reference": [
-            [
-              "0",
-              "4",
-              "4"
-            ]
-          ],
-          "meter_output": [
-            [
-              "0",
-              "4",
-              "4"
-            ]
-          ],
-          "key_reference": [
-            [
-              "0",
-              "F"
-            ]
-          ],
+          "meter_reference": [["0", "4", "4"]],
+          "meter_output": [["0", "4", "4"]],
+          "key_reference": [["0", "F"]],
           "key_output": [],
           "status": "ok",
           "seconds": 32.65,
@@ -2012,9 +1796,7 @@
             "measures": null,
             "voices": 8,
             "noteEvents": 1348,
-            "modelsUsed": [
-              "beat-this"
-            ],
+            "modelsUsed": ["beat-this"],
             "midiNotation": {
               "beatSource": "auto",
               "engine": "ossia"
@@ -2149,26 +1931,9 @@
             "reference": 7,
             "output": 0
           },
-          "meter_reference": [
-            [
-              "0",
-              "4",
-              "4"
-            ]
-          ],
-          "meter_output": [
-            [
-              "0",
-              "4",
-              "4"
-            ]
-          ],
-          "key_reference": [
-            [
-              "0",
-              "C"
-            ]
-          ],
+          "meter_reference": [["0", "4", "4"]],
+          "meter_output": [["0", "4", "4"]],
+          "key_reference": [["0", "C"]],
           "key_output": [],
           "status": "ok",
           "seconds": 75.22,
@@ -2222,9 +1987,7 @@
             "measures": 28,
             "voices": 8,
             "noteEvents": 771,
-            "modelsUsed": [
-              "duet"
-            ],
+            "modelsUsed": ["duet"],
             "midiNotation": {
               "engine": "duet"
             },
@@ -2358,32 +2121,10 @@
             "reference": 7,
             "output": 0
           },
-          "meter_reference": [
-            [
-              "0",
-              "4",
-              "4"
-            ]
-          ],
-          "meter_output": [
-            [
-              "0",
-              "4",
-              "4"
-            ]
-          ],
-          "key_reference": [
-            [
-              "0",
-              "C"
-            ]
-          ],
-          "key_output": [
-            [
-              "0",
-              "C"
-            ]
-          ],
+          "meter_reference": [["0", "4", "4"]],
+          "meter_output": [["0", "4", "4"]],
+          "key_reference": [["0", "C"]],
+          "key_output": [["0", "C"]],
           "status": "ok",
           "seconds": 24.62,
           "exports_sha256": {

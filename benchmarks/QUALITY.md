@@ -29,19 +29,19 @@ datasets and unit or integration tests, and state their limits.
 
 The table summarizes the gaps that matter for the next baseline work:
 
-| Route | Existing evidence | Missing evidence |
-| --- | --- | --- |
-| S1 | Real-engine score fixtures; selected real-backend browser workflows | Broader independently checked source-to-display, playback and export cases |
-| S2, S3 | Community corpus, focused independent MIDI checks, worker comparison and native import/export | Complete notation fidelity and product import/UI quality across a representative corpus |
-| O1 | [Same-input scan comparison](omr/report/README.md), including a controlled 2× scan run; Audiveris process and API tests | Wider independently checked Audiveris-to-final-score corpus and more scan resolutions |
-| O2 | [Scan-to-score baseline](omr/README.md); worker benchmark and targeted model tests | Broader scan/photo corpus with independently checked rhythm, voices and notation references |
-| O3 | Same-input scan comparison, native recognition comparison and CLI/backend conversion comparison | Broader independent final-score quality and multipage accuracy |
-| O4 | Backend remote-service and API tests; one controlled loopback API check | Outside the baseline scope |
-| O5 | Enhancement operation tests; one paired low-resolution scan | Broader same-image enhancement-to-final-score comparisons |
-| M1–M3 | [MIDI baseline](midi/report/baseline.json), corpus evaluation and beat-grid unit tests | More performance inputs, independent alignment, score/voice/visual quality and per-case provenance |
-| M4 | MIDI baseline on one piano performance, DuET feature and MusicXML tests | Representative piano performance corpus and independently aligned score quality |
-| A1 | [Piano WAV baseline](audio/mobimml-piano/report/baseline.json), adapter and model tests | More recordings and independently aligned notation references |
-| A2 | [MuScriptor WAV baseline](audio/muscriptor/report/baseline.json), adapter and decoder tests | More recordings, model variants and independently aligned notation references |
+| Route  | Existing evidence                                                                                                       | Missing evidence                                                                                   |
+| ------ | ----------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| S1     | Real-engine score fixtures; selected real-backend browser workflows                                                     | Broader independently checked source-to-display, playback and export cases                         |
+| S2, S3 | Community corpus, focused independent MIDI checks, worker comparison and native import/export                           | Complete notation fidelity and product import/UI quality across a representative corpus            |
+| O1     | [Same-input scan comparison](omr/report/README.md), including a controlled 2× scan run; Audiveris process and API tests | Wider independently checked Audiveris-to-final-score corpus and more scan resolutions              |
+| O2     | [Scan-to-score baseline](omr/README.md); worker benchmark and targeted model tests                                      | Broader scan/photo corpus with independently checked rhythm, voices and notation references        |
+| O3     | Same-input scan comparison, native recognition comparison and CLI/backend conversion comparison                         | Broader independent final-score quality and multipage accuracy                                     |
+| O4     | Backend remote-service and API tests; one controlled loopback API check                                                 | Outside the baseline scope                                                                         |
+| O5     | Enhancement operation tests; one paired low-resolution scan                                                             | Broader same-image enhancement-to-final-score comparisons                                          |
+| M1–M3  | [MIDI baseline](midi/report/baseline.json), corpus evaluation and beat-grid unit tests                                  | More performance inputs, independent alignment, score/voice/visual quality and per-case provenance |
+| M4     | MIDI baseline on one piano performance, DuET feature and MusicXML tests                                                 | Representative piano performance corpus and independently aligned score quality                    |
+| A1     | [Piano WAV baseline](audio/mobimml-piano/report/baseline.json), adapter and model tests                                 | More recordings and independently aligned notation references                                      |
+| A2     | [MuScriptor WAV baseline](audio/muscriptor/report/baseline.json), adapter and decoder tests                             | More recordings, model variants and independently aligned notation references                      |
 
 See [verification](../docs/verify.md) for exact commands and prerequisites,
 [samples](../samples/README.md) for provenance and acquisition, and each

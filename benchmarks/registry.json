@@ -8,47 +8,414 @@
     "not_established": "No route-specific quality baseline was identified in the listed evidence."
   },
   "evidence": {
-    "score-fixtures": {"path": "docs/verify.md", "kind": "regression", "coverage": "Real LilyPond source, rendering, playback, audition, selection, Jianpu and cropping fixtures; CI runs selected suites.", "limits": "Structural checks share some product mapping; they are not a complete independent score oracle."},
-    "native-browser": {"path": "packages/ui/tests/native.spec.ts", "kind": "integration", "coverage": "Real backend browser workflows including editing, drawing, history, export and Jianpu playback.", "limits": "Only @ci-native cases run in CI; does not evaluate each model route."},
-    "musicxml-corpus": {"path": "packages/ossia-musicxml2ly/tests/README.md", "kind": "regression", "coverage": "185 pinned inputs; conversion and engraving, with independent scoped MIDI checks for 10 cases and focused assertions.", "limits": "Standalone converters; not complete semantic fidelity or desktop import."},
-    "musicxml-benchmark": {"path": "benchmarks/musicxml/README.md", "kind": "benchmark", "coverage": "Product worker and musicxml2ly comparisons for targeted events, expressions and MIDI playback.", "limits": "No visual layout, audio or interactive editing; feature and input scope is limited."},
-    "musicxml-native": {"path": "docs/verify.md", "kind": "integration", "coverage": "pnpm verify:musicxml and selected ignored native MusicXML tests.", "limits": "Targeted import/export cases, not general fidelity."},
-    "copisteria-scan-baseline": {"path": "benchmarks/omr/README.md", "kind": "benchmark", "coverage": "Five scanned pages through product import, rendering and MIDI; page-aligned reference and playback comparisons where available.", "limits": "Small development set; reference and model training overlap not fully independently verified; MusicXML re-export and metrics may be unavailable."},
-    "omr-service-comparison": {"path": "benchmarks/omr/report/README.md", "kind": "benchmark", "coverage": "Five shared scans with Copisteria, homr and Audiveris; selected PDF, resize, enhancement, converter and loopback API probes.", "limits": "Small development set, single-case variant probes and controlled local API; deployed services and broad multipage accuracy are not established."},
-    "copisteria-benchmark": {"path": "benchmarks/omr/copisteria/README.md", "kind": "benchmark", "coverage": "Three ASAP piano pages through recognition worker, musicxml2ly and MIDI; CollabScore pitch scorer and ending probes.", "limits": "Worker instead of backend import; digital pages, narrow references and no complete notation or UI quality."},
-    "copisteria-tests": {"path": "packages/ossia-models/tests/copisteria", "kind": "unit_and_native", "coverage": "Input, MusicXML, ties, slurs and notation fixtures; native tests have prerequisites.", "limits": "Does not establish real-world end-to-end accuracy."},
-    "homr-benchmark": {"path": "benchmarks/omr/homr/README.md", "kind": "benchmark", "coverage": "Upstream versus native raster recognition; timings, XML comparisons and optional CollabScore pitch scoring.", "limits": "Raster worker comparison; matching output is not correctness and PDF or UI is not covered."},
-    "homr-backend": {"path": "benchmarks/omr/homr/compare_backend.py", "kind": "benchmark", "coverage": "CLI convert through a running backend compared with upstream output and process timing.", "limits": "Retains and compares intermediate MusicXML; not an independent final-score quality baseline or full import workflow."},
-    "homr-tests": {"path": "packages/ossia-models/tests/homr", "kind": "unit", "coverage": "Input, geometry, multipage, MusicXML and staff image tests.", "limits": "Not a real-world end-to-end quality baseline."},
-    "audiveris-tests": {"path": "packages/ossia-api/tests/omr", "kind": "integration", "coverage": "API authentication, queue, recovery, cancellation and mock worker; model process and XML tests also exist.", "limits": "Mock worker success does not establish real recognition or final-score accuracy."},
-    "remote-omr-tests": {"path": "packages/ossia-backend/tests/core/omr.rs", "kind": "integration", "coverage": "Backend OMR service and request handling tests.", "limits": "Does not measure a deployed remote service's recognition quality."},
-    "enhancement-tests": {"path": "packages/ossia-backend/tests/utils/image_enhance.rs", "kind": "unit", "coverage": "Image enhancement operation validation and handling.", "limits": "No identified paired end-to-end OMR accuracy baseline."},
-    "midi-benchmark": {"path": "benchmarks/midi/README.md", "kind": "benchmark", "coverage": "Product CLI conversion, generated and optional external MIDI, grid and Beat This!, event and pedal checks.", "limits": "Generated MIDI playback is not browser audio; visual quality, staff identity and all musical semantics are not established."},
-    "midi-corpus": {"path": "benchmarks/pipeline/README.md", "kind": "benchmark", "coverage": "Pinned score, performance and exploratory transcription MIDI with note metrics and visual references.", "limits": "Transcription MIDI is imported as MIDI, so Beat This! uses synthesized audio; not WAV-to-score end-to-end. Split and model overlap require review."},
-    "midi-baseline": {"path": "benchmarks/midi/report/baseline.json", "kind": "benchmark", "coverage": "Product MIDI import with grid, Beat This!, auto and DuET; PDF, LilyPond and playback MIDI with reference event metrics.", "limits": "Small corpus; performance/score alignment, visual quality and model training overlap are not established. Run Git state and some per-case model provenance were not recorded."},
-    "audio-piano-baseline": {"path": "benchmarks/audio/mobimml-piano/report/baseline.json", "kind": "benchmark", "coverage": "One piano WAV through MobiMML, MIDI-grid notation, import and export; transcription and final playback compared with performance MIDI.", "limits": "One exploratory excerpt; no aligned score reference, visual review or independent training-overlap assessment."},
-    "audio-muscriptor-baseline": {"path": "benchmarks/audio/muscriptor/report/baseline.json", "kind": "benchmark", "coverage": "One flute WAV through MuScriptor Small FP32, unconditioned and flute-conditioned, then notation, import and export; transcription and final playback compared with performance annotation.", "limits": "One exploratory excerpt; score-to-recording alignment, visual quality and model training overlap are not established."},
-    "midi-tests": {"path": "packages/ossia-engine/tests/ossia_notation.rs", "kind": "unit", "coverage": "MIDI grid selection, missing explicit model, short-input fallback and notation cases.", "limits": "Not full quality evaluation across inputs and hardware."},
-    "duet-tests": {"path": "packages/ossia-models/tests/duet", "kind": "unit", "coverage": "MIDI, feature, score and MusicXML transformation tests.", "limits": "Not a representative piano-performance-to-final-score quality baseline."},
-    "audio-tests": {"path": "packages/ossia-backend/tests/core/audio", "kind": "unit", "coverage": "Transcription confirmation, model identity, caching and options.", "limits": "Does not establish WAV-to-final-score accuracy."},
-    "audio-model-tests": {"path": "packages/ossia-models/tests", "kind": "unit_and_native", "coverage": "MuScriptor, MobiMML Piano and other model adapters; some native tests require models.", "limits": "Adapter and decoder tests do not establish end-to-end transcription quality."},
-    "muscriptor-performance": {"path": "benchmarks/audio/muscriptor/decoder/benchmark_decoder.py", "kind": "benchmark", "coverage": "Decoder loading, CPU inference and peak memory.", "limits": "Performance only, not transcription accuracy."},
-    "samples": {"path": "samples/README.md", "kind": "dataset_catalog", "coverage": "Pinned CollabScore, MusicOCR and URMP inputs, provenance and fetching instructions.", "limits": "Availability, rights, reference alignment and suitability vary; not by itself an evaluated baseline."}
+    "score-fixtures": {
+      "path": "docs/verify.md",
+      "kind": "regression",
+      "coverage": "Real LilyPond source, rendering, playback, audition, selection, Jianpu and cropping fixtures; CI runs selected suites.",
+      "limits": "Structural checks share some product mapping; they are not a complete independent score oracle."
+    },
+    "native-browser": {
+      "path": "packages/ui/tests/native.spec.ts",
+      "kind": "integration",
+      "coverage": "Real backend browser workflows including editing, drawing, history, export and Jianpu playback.",
+      "limits": "Only @ci-native cases run in CI; does not evaluate each model route."
+    },
+    "musicxml-corpus": {
+      "path": "packages/ossia-musicxml2ly/tests/README.md",
+      "kind": "regression",
+      "coverage": "185 pinned inputs; conversion and engraving, with independent scoped MIDI checks for 10 cases and focused assertions.",
+      "limits": "Standalone converters; not complete semantic fidelity or desktop import."
+    },
+    "musicxml-benchmark": {
+      "path": "benchmarks/musicxml/README.md",
+      "kind": "benchmark",
+      "coverage": "Product worker and musicxml2ly comparisons for targeted events, expressions and MIDI playback.",
+      "limits": "No visual layout, audio or interactive editing; feature and input scope is limited."
+    },
+    "musicxml-native": {
+      "path": "docs/verify.md",
+      "kind": "integration",
+      "coverage": "pnpm verify:musicxml and selected ignored native MusicXML tests.",
+      "limits": "Targeted import/export cases, not general fidelity."
+    },
+    "copisteria-scan-baseline": {
+      "path": "benchmarks/omr/README.md",
+      "kind": "benchmark",
+      "coverage": "Five scanned pages through product import, rendering and MIDI; page-aligned reference and playback comparisons where available.",
+      "limits": "Small development set; reference and model training overlap not fully independently verified; MusicXML re-export and metrics may be unavailable."
+    },
+    "omr-service-comparison": {
+      "path": "benchmarks/omr/report/README.md",
+      "kind": "benchmark",
+      "coverage": "Five shared scans with Copisteria, homr and Audiveris; selected PDF, resize, enhancement, converter and loopback API probes.",
+      "limits": "Small development set, single-case variant probes and controlled local API; deployed services and broad multipage accuracy are not established."
+    },
+    "copisteria-benchmark": {
+      "path": "benchmarks/omr/copisteria/README.md",
+      "kind": "benchmark",
+      "coverage": "Three ASAP piano pages through recognition worker, musicxml2ly and MIDI; CollabScore pitch scorer and ending probes.",
+      "limits": "Worker instead of backend import; digital pages, narrow references and no complete notation or UI quality."
+    },
+    "copisteria-tests": {
+      "path": "packages/ossia-models/tests/copisteria",
+      "kind": "unit_and_native",
+      "coverage": "Input, MusicXML, ties, slurs and notation fixtures; native tests have prerequisites.",
+      "limits": "Does not establish real-world end-to-end accuracy."
+    },
+    "homr-benchmark": {
+      "path": "benchmarks/omr/homr/README.md",
+      "kind": "benchmark",
+      "coverage": "Upstream versus native raster recognition; timings, XML comparisons and optional CollabScore pitch scoring.",
+      "limits": "Raster worker comparison; matching output is not correctness and PDF or UI is not covered."
+    },
+    "homr-backend": {
+      "path": "benchmarks/omr/homr/compare_backend.py",
+      "kind": "benchmark",
+      "coverage": "CLI convert through a running backend compared with upstream output and process timing.",
+      "limits": "Retains and compares intermediate MusicXML; not an independent final-score quality baseline or full import workflow."
+    },
+    "homr-tests": {
+      "path": "packages/ossia-models/tests/homr",
+      "kind": "unit",
+      "coverage": "Input, geometry, multipage, MusicXML and staff image tests.",
+      "limits": "Not a real-world end-to-end quality baseline."
+    },
+    "audiveris-tests": {
+      "path": "packages/ossia-api/tests/omr",
+      "kind": "integration",
+      "coverage": "API authentication, queue, recovery, cancellation and mock worker; model process and XML tests also exist.",
+      "limits": "Mock worker success does not establish real recognition or final-score accuracy."
+    },
+    "remote-omr-tests": {
+      "path": "packages/ossia-backend/tests/core/omr.rs",
+      "kind": "integration",
+      "coverage": "Backend OMR service and request handling tests.",
+      "limits": "Does not measure a deployed remote service's recognition quality."
+    },
+    "enhancement-tests": {
+      "path": "packages/ossia-backend/tests/utils/image_enhance.rs",
+      "kind": "unit",
+      "coverage": "Image enhancement operation validation and handling.",
+      "limits": "No identified paired end-to-end OMR accuracy baseline."
+    },
+    "midi-benchmark": {
+      "path": "benchmarks/midi/README.md",
+      "kind": "benchmark",
+      "coverage": "Product CLI conversion, generated and optional external MIDI, grid and Beat This!, event and pedal checks.",
+      "limits": "Generated MIDI playback is not browser audio; visual quality, staff identity and all musical semantics are not established."
+    },
+    "midi-corpus": {
+      "path": "benchmarks/pipeline/README.md",
+      "kind": "benchmark",
+      "coverage": "Pinned score, performance and exploratory transcription MIDI with note metrics and visual references.",
+      "limits": "Transcription MIDI is imported as MIDI, so Beat This! uses synthesized audio; not WAV-to-score end-to-end. Split and model overlap require review."
+    },
+    "midi-baseline": {
+      "path": "benchmarks/midi/report/baseline.json",
+      "kind": "benchmark",
+      "coverage": "Product MIDI import with grid, Beat This!, auto and DuET; PDF, LilyPond and playback MIDI with reference event metrics.",
+      "limits": "Small corpus; performance/score alignment, visual quality and model training overlap are not established. Run Git state and some per-case model provenance were not recorded."
+    },
+    "audio-piano-baseline": {
+      "path": "benchmarks/audio/mobimml-piano/report/baseline.json",
+      "kind": "benchmark",
+      "coverage": "One piano WAV through MobiMML, MIDI-grid notation, import and export; transcription and final playback compared with performance MIDI.",
+      "limits": "One exploratory excerpt; no aligned score reference, visual review or independent training-overlap assessment."
+    },
+    "audio-muscriptor-baseline": {
+      "path": "benchmarks/audio/muscriptor/report/baseline.json",
+      "kind": "benchmark",
+      "coverage": "One flute WAV through MuScriptor Small FP32, unconditioned and flute-conditioned, then notation, import and export; transcription and final playback compared with performance annotation.",
+      "limits": "One exploratory excerpt; score-to-recording alignment, visual quality and model training overlap are not established."
+    },
+    "midi-tests": {
+      "path": "packages/ossia-engine/tests/ossia_notation.rs",
+      "kind": "unit",
+      "coverage": "MIDI grid selection, missing explicit model, short-input fallback and notation cases.",
+      "limits": "Not full quality evaluation across inputs and hardware."
+    },
+    "duet-tests": {
+      "path": "packages/ossia-models/tests/duet",
+      "kind": "unit",
+      "coverage": "MIDI, feature, score and MusicXML transformation tests.",
+      "limits": "Not a representative piano-performance-to-final-score quality baseline."
+    },
+    "audio-tests": {
+      "path": "packages/ossia-backend/tests/core/audio",
+      "kind": "unit",
+      "coverage": "Transcription confirmation, model identity, caching and options.",
+      "limits": "Does not establish WAV-to-final-score accuracy."
+    },
+    "audio-model-tests": {
+      "path": "packages/ossia-models/tests",
+      "kind": "unit_and_native",
+      "coverage": "MuScriptor, MobiMML Piano and other model adapters; some native tests require models.",
+      "limits": "Adapter and decoder tests do not establish end-to-end transcription quality."
+    },
+    "muscriptor-performance": {
+      "path": "benchmarks/audio/muscriptor/decoder/benchmark_decoder.py",
+      "kind": "benchmark",
+      "coverage": "Decoder loading, CPU inference and peak memory.",
+      "limits": "Performance only, not transcription accuracy."
+    },
+    "samples": {
+      "path": "samples/README.md",
+      "kind": "dataset_catalog",
+      "coverage": "Pinned CollabScore, MusicOCR and URMP inputs, provenance and fetching instructions.",
+      "limits": "Availability, rights, reference alignment and suitability vary; not by itself an evaluated baseline."
+    }
   },
   "routes": [
-    {"id":"S1","inputs":["ly"],"steps":["import LilyPond","render and playback"],"selection":"direct","support":"supported","fallback":"None in conversion; migration is an explicit option.","sources":["packages/ossia-engine/src/lib.rs","packages/ossia-backend/resources/guide/import.md"],"evidence":["score-fixtures","native-browser"],"baseline_status":"partial"},
-    {"id":"S2","inputs":["musicxml","mxl"],"steps":["musicxml2ly","render and playback"],"selection":"default MusicXML converter","support":"supported","fallback":"No converter fallback identified.","sources":["packages/ossia-types/src/runtime.rs","packages/ossia-engine/src/lib.rs"],"evidence":["musicxml-corpus","musicxml-benchmark","musicxml-native"],"baseline_status":"partial"},
-    {"id":"S3","inputs":["musicxml","mxl"],"steps":["Ossia MusicXML converter","render and playback"],"selection":"explicit musicxmlConverter=ossia","support":"experimental","fallback":"No converter fallback identified; losses are reported.","sources":["packages/ossia-types/src/runtime.rs","packages/ossia-engine/src/lib.rs"],"evidence":["musicxml-corpus","musicxml-benchmark","musicxml-native"],"baseline_status":"partial"},
-    {"id":"O1","inputs":["pdf","png","jpeg","tiff"],"steps":["local Audiveris","MusicXML converter S2 or S3","render and playback"],"selection":"enabled score transcription service","support":"supported subject to platform and installation","fallback":"No silent service substitution; selection may be required.","sources":["packages/ossia-backend/src/core/model_services.rs","packages/ossia-backend/src/core/omr/mod.rs"],"evidence":["omr-service-comparison","audiveris-tests","samples","musicxml-native"],"baseline_status":"partial"},
-    {"id":"O2","inputs":["pdf","png","jpeg"],"steps":["Copisteria","MusicXML converter S2 or S3","render and playback"],"selection":"enabled score transcription service","support":"supported subject to platform and installation","fallback":"No silent service substitution; selection may be required.","sources":["packages/ossia-backend/src/core/model_services.rs","packages/ossia-backend/src/core/omr/mod.rs"],"evidence":["copisteria-scan-baseline","copisteria-benchmark","copisteria-tests","samples"],"baseline_status":"partial"},
-    {"id":"O3","inputs":["pdf","png","jpeg"],"steps":["homr","MusicXML converter S2 or S3","render and playback"],"selection":"enabled score transcription service","support":"supported subject to platform and installation","fallback":"No silent service substitution; selection may be required. Backend requests beam inference for homr.","sources":["packages/ossia-backend/src/core/model_services.rs","packages/ossia-backend/src/core/engine.rs"],"evidence":["omr-service-comparison","homr-benchmark","homr-backend","homr-tests","samples"],"baseline_status":"partial"},
-    {"id":"O4","inputs":["pdf","png","jpeg","tiff"],"steps":["configured Ossia or custom remote OMR","MusicXML converter S2 or S3","render and playback"],"selection":"configured and enabled remote provider","support":"remote-dependent","baseline_scope":"excluded","fallback":"No silent service substitution; provider may change independently.","sources":["packages/ossia-backend/src/core/model_services.rs","packages/ossia-backend/src/core/omr/mod.rs"],"evidence":["omr-service-comparison","remote-omr-tests","audiveris-tests","samples"],"baseline_status":"partial"},
-    {"id":"O5","inputs":["png","jpeg"],"steps":["explicit Real-ESRGAN x2 or x4 enhancement","user-selected OMR O1/O2/O3/O4","MusicXML converter S2 or S3","render and playback"],"selection":"explicit separate enhancement operation","support":"supported subject to platform and installation","baseline_scope_constraint":"local OMR services only","fallback":"Enhancement is not automatically applied to OMR.","sources":["packages/ossia-backend/src/core/model_services.rs","packages/ossia-backend/resources/guide/import.md"],"evidence":["omr-service-comparison","enhancement-tests","copisteria-benchmark","samples"],"baseline_status":"partial"},
-    {"id":"M1","inputs":["midi"],"steps":["Ossia notation with MIDI grid","MusicXML converter S2 or S3","render and playback"],"selection":"explicit midiNotation.beatSource=midi","support":"supported for MIDI format 0/1 with PPQN timing","fallback":"Explicit MIDI grid does not run Beat This!.","sources":["packages/ossia-engine/src/lib.rs","packages/ossia-engine/src/ossia_notation.rs"],"evidence":["midi-baseline","midi-benchmark","midi-corpus","midi-tests"],"baseline_status":"partial"},
-    {"id":"M2","inputs":["midi"],"steps":["synthesize piano audio","Beat This!","Ossia notation","MusicXML converter S2 or S3","render and playback"],"selection":"explicit midiNotation.beatSource=beat-this","support":"supported subject to model and audio resources","fallback":"Explicit Beat This! requires an enabled installed model; detection errors are not the auto short-input fallback.","sources":["packages/ossia-backend/src/core/engine.rs","packages/ossia-engine/src/ossia_notation.rs"],"evidence":["midi-baseline","midi-benchmark","midi-corpus","midi-tests"],"baseline_status":"partial"},
-    {"id":"M3","inputs":["midi"],"steps":["auto beat selection","Ossia notation","MusicXML converter S2 or S3","render and playback"],"selection":"default or explicit beatSource=auto","support":"supported","fallback":"Uses MIDI grid when model unavailable; short MIDI can skip detection or fall back after grid inference failure. modelsUsed alone does not prove final grid.","sources":["packages/ossia-backend/src/core/engine.rs","packages/ossia-engine/src/ossia_notation.rs","packages/ossia-backend/resources/guide/import.md"],"evidence":["midi-baseline","midi-tests","midi-benchmark"],"baseline_status":"partial"},
-    {"id":"M4","inputs":["midi"],"steps":["DuET MIDI notation","MusicXML converter S2 or S3","render and playback"],"selection":"explicit midiNotation.engine=duet","support":"optional model for piano performance MIDI","fallback":"Requires enabled installed model; beat source, meter, start and pickup overrides are invalid.","sources":["packages/ossia-types/src/runtime.rs","packages/ossia-engine/src/duet_notation.rs"],"evidence":["midi-baseline","duet-tests"],"baseline_status":"partial"},
-    {"id":"A1","inputs":["wav"],"steps":["MobiMML Piano transcription to MIDI","Ossia notation or DuET","MusicXML converter S2 or S3","render and playback"],"selection":"explicit ready audio transcription service","support":"piano; dependent on model and platform","fallback":"Auto beat selection uses original WAV when Beat This! runs; no silent transcription service substitution.","sources":["packages/ossia-backend/src/core/audio/mod.rs","packages/ossia-backend/src/core/engine.rs","packages/ossia-engine/src/ossia_notation.rs"],"evidence":["audio-piano-baseline","audio-tests","audio-model-tests","midi-benchmark"],"baseline_status":"partial"},
-    {"id":"A2","inputs":["wav"],"steps":["MuScriptor transcription to MIDI","Ossia notation or DuET where input is suitable","MusicXML converter S2 or S3","render and playback"],"selection":"explicit ready MuScriptor variant; optional complete instrument set","support":"dependent on model, variant and platform","fallback":"Auto beat selection uses original WAV when Beat This! runs; cached transcription may be reused.","sources":["packages/ossia-backend/src/core/audio/mod.rs","packages/ossia-types/src/models/muscriptor.rs","packages/ossia-engine/src/ossia_notation.rs"],"evidence":["audio-muscriptor-baseline","audio-tests","audio-model-tests","muscriptor-performance","midi-corpus"],"baseline_status":"partial"}
+    {
+      "id": "S1",
+      "inputs": ["ly"],
+      "steps": ["import LilyPond", "render and playback"],
+      "selection": "direct",
+      "support": "supported",
+      "fallback": "None in conversion; migration is an explicit option.",
+      "sources": [
+        "packages/ossia-engine/src/lib.rs",
+        "packages/ossia-backend/resources/guide/import.md"
+      ],
+      "evidence": ["score-fixtures", "native-browser"],
+      "baseline_status": "partial"
+    },
+    {
+      "id": "S2",
+      "inputs": ["musicxml", "mxl"],
+      "steps": ["musicxml2ly", "render and playback"],
+      "selection": "default MusicXML converter",
+      "support": "supported",
+      "fallback": "No converter fallback identified.",
+      "sources": ["packages/ossia-types/src/runtime.rs", "packages/ossia-engine/src/lib.rs"],
+      "evidence": ["musicxml-corpus", "musicxml-benchmark", "musicxml-native"],
+      "baseline_status": "partial"
+    },
+    {
+      "id": "S3",
+      "inputs": ["musicxml", "mxl"],
+      "steps": ["Ossia MusicXML converter", "render and playback"],
+      "selection": "explicit musicxmlConverter=ossia",
+      "support": "experimental",
+      "fallback": "No converter fallback identified; losses are reported.",
+      "sources": ["packages/ossia-types/src/runtime.rs", "packages/ossia-engine/src/lib.rs"],
+      "evidence": ["musicxml-corpus", "musicxml-benchmark", "musicxml-native"],
+      "baseline_status": "partial"
+    },
+    {
+      "id": "O1",
+      "inputs": ["pdf", "png", "jpeg", "tiff"],
+      "steps": ["local Audiveris", "MusicXML converter S2 or S3", "render and playback"],
+      "selection": "enabled score transcription service",
+      "support": "supported subject to platform and installation",
+      "fallback": "No silent service substitution; selection may be required.",
+      "sources": [
+        "packages/ossia-backend/src/core/model_services.rs",
+        "packages/ossia-backend/src/core/omr/mod.rs"
+      ],
+      "evidence": ["omr-service-comparison", "audiveris-tests", "samples", "musicxml-native"],
+      "baseline_status": "partial"
+    },
+    {
+      "id": "O2",
+      "inputs": ["pdf", "png", "jpeg"],
+      "steps": ["Copisteria", "MusicXML converter S2 or S3", "render and playback"],
+      "selection": "enabled score transcription service",
+      "support": "supported subject to platform and installation",
+      "fallback": "No silent service substitution; selection may be required.",
+      "sources": [
+        "packages/ossia-backend/src/core/model_services.rs",
+        "packages/ossia-backend/src/core/omr/mod.rs"
+      ],
+      "evidence": [
+        "copisteria-scan-baseline",
+        "copisteria-benchmark",
+        "copisteria-tests",
+        "samples"
+      ],
+      "baseline_status": "partial"
+    },
+    {
+      "id": "O3",
+      "inputs": ["pdf", "png", "jpeg"],
+      "steps": ["homr", "MusicXML converter S2 or S3", "render and playback"],
+      "selection": "enabled score transcription service",
+      "support": "supported subject to platform and installation",
+      "fallback": "No silent service substitution; selection may be required. Backend requests beam inference for homr.",
+      "sources": [
+        "packages/ossia-backend/src/core/model_services.rs",
+        "packages/ossia-backend/src/core/engine.rs"
+      ],
+      "evidence": [
+        "omr-service-comparison",
+        "homr-benchmark",
+        "homr-backend",
+        "homr-tests",
+        "samples"
+      ],
+      "baseline_status": "partial"
+    },
+    {
+      "id": "O4",
+      "inputs": ["pdf", "png", "jpeg", "tiff"],
+      "steps": [
+        "configured Ossia or custom remote OMR",
+        "MusicXML converter S2 or S3",
+        "render and playback"
+      ],
+      "selection": "configured and enabled remote provider",
+      "support": "remote-dependent",
+      "baseline_scope": "excluded",
+      "fallback": "No silent service substitution; provider may change independently.",
+      "sources": [
+        "packages/ossia-backend/src/core/model_services.rs",
+        "packages/ossia-backend/src/core/omr/mod.rs"
+      ],
+      "evidence": ["omr-service-comparison", "remote-omr-tests", "audiveris-tests", "samples"],
+      "baseline_status": "partial"
+    },
+    {
+      "id": "O5",
+      "inputs": ["png", "jpeg"],
+      "steps": [
+        "explicit Real-ESRGAN x2 or x4 enhancement",
+        "user-selected OMR O1/O2/O3/O4",
+        "MusicXML converter S2 or S3",
+        "render and playback"
+      ],
+      "selection": "explicit separate enhancement operation",
+      "support": "supported subject to platform and installation",
+      "baseline_scope_constraint": "local OMR services only",
+      "fallback": "Enhancement is not automatically applied to OMR.",
+      "sources": [
+        "packages/ossia-backend/src/core/model_services.rs",
+        "packages/ossia-backend/resources/guide/import.md"
+      ],
+      "evidence": [
+        "omr-service-comparison",
+        "enhancement-tests",
+        "copisteria-benchmark",
+        "samples"
+      ],
+      "baseline_status": "partial"
+    },
+    {
+      "id": "M1",
+      "inputs": ["midi"],
+      "steps": [
+        "Ossia notation with MIDI grid",
+        "MusicXML converter S2 or S3",
+        "render and playback"
+      ],
+      "selection": "explicit midiNotation.beatSource=midi",
+      "support": "supported for MIDI format 0/1 with PPQN timing",
+      "fallback": "Explicit MIDI grid does not run Beat This!.",
+      "sources": [
+        "packages/ossia-engine/src/lib.rs",
+        "packages/ossia-engine/src/ossia_notation.rs"
+      ],
+      "evidence": ["midi-baseline", "midi-benchmark", "midi-corpus", "midi-tests"],
+      "baseline_status": "partial"
+    },
+    {
+      "id": "M2",
+      "inputs": ["midi"],
+      "steps": [
+        "synthesize piano audio",
+        "Beat This!",
+        "Ossia notation",
+        "MusicXML converter S2 or S3",
+        "render and playback"
+      ],
+      "selection": "explicit midiNotation.beatSource=beat-this",
+      "support": "supported subject to model and audio resources",
+      "fallback": "Explicit Beat This! requires an enabled installed model; detection errors are not the auto short-input fallback.",
+      "sources": [
+        "packages/ossia-backend/src/core/engine.rs",
+        "packages/ossia-engine/src/ossia_notation.rs"
+      ],
+      "evidence": ["midi-baseline", "midi-benchmark", "midi-corpus", "midi-tests"],
+      "baseline_status": "partial"
+    },
+    {
+      "id": "M3",
+      "inputs": ["midi"],
+      "steps": [
+        "auto beat selection",
+        "Ossia notation",
+        "MusicXML converter S2 or S3",
+        "render and playback"
+      ],
+      "selection": "default or explicit beatSource=auto",
+      "support": "supported",
+      "fallback": "Uses MIDI grid when model unavailable; short MIDI can skip detection or fall back after grid inference failure. modelsUsed alone does not prove final grid.",
+      "sources": [
+        "packages/ossia-backend/src/core/engine.rs",
+        "packages/ossia-engine/src/ossia_notation.rs",
+        "packages/ossia-backend/resources/guide/import.md"
+      ],
+      "evidence": ["midi-baseline", "midi-tests", "midi-benchmark"],
+      "baseline_status": "partial"
+    },
+    {
+      "id": "M4",
+      "inputs": ["midi"],
+      "steps": ["DuET MIDI notation", "MusicXML converter S2 or S3", "render and playback"],
+      "selection": "explicit midiNotation.engine=duet",
+      "support": "optional model for piano performance MIDI",
+      "fallback": "Requires enabled installed model; beat source, meter, start and pickup overrides are invalid.",
+      "sources": [
+        "packages/ossia-types/src/runtime.rs",
+        "packages/ossia-engine/src/duet_notation.rs"
+      ],
+      "evidence": ["midi-baseline", "duet-tests"],
+      "baseline_status": "partial"
+    },
+    {
+      "id": "A1",
+      "inputs": ["wav"],
+      "steps": [
+        "MobiMML Piano transcription to MIDI",
+        "Ossia notation or DuET",
+        "MusicXML converter S2 or S3",
+        "render and playback"
+      ],
+      "selection": "explicit ready audio transcription service",
+      "support": "piano; dependent on model and platform",
+      "fallback": "Auto beat selection uses original WAV when Beat This! runs; no silent transcription service substitution.",
+      "sources": [
+        "packages/ossia-backend/src/core/audio/mod.rs",
+        "packages/ossia-backend/src/core/engine.rs",
+        "packages/ossia-engine/src/ossia_notation.rs"
+      ],
+      "evidence": ["audio-piano-baseline", "audio-tests", "audio-model-tests", "midi-benchmark"],
+      "baseline_status": "partial"
+    },
+    {
+      "id": "A2",
+      "inputs": ["wav"],
+      "steps": [
+        "MuScriptor transcription to MIDI",
+        "Ossia notation or DuET where input is suitable",
+        "MusicXML converter S2 or S3",
+        "render and playback"
+      ],
+      "selection": "explicit ready MuScriptor variant; optional complete instrument set",
+      "support": "dependent on model, variant and platform",
+      "fallback": "Auto beat selection uses original WAV when Beat This! runs; cached transcription may be reused.",
+      "sources": [
+        "packages/ossia-backend/src/core/audio/mod.rs",
+        "packages/ossia-types/src/models/muscriptor.rs",
+        "packages/ossia-engine/src/ossia_notation.rs"
+      ],
+      "evidence": [
+        "audio-muscriptor-baseline",
+        "audio-tests",
+        "audio-model-tests",
+        "muscriptor-performance",
+        "midi-corpus"
+      ],
+      "baseline_status": "partial"
+    }
   ]
 }
