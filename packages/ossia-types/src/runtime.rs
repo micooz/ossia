@@ -208,8 +208,8 @@ pub enum MidiNotationEngine {
 #[serde(rename_all = "lowercase")]
 pub enum MusicXmlConverter {
     #[default]
-    Musicxml2ly,
-    Music21,
+    LilyPond,
+    Ossia,
 }
 
 /// Options for converting MIDI to notation.

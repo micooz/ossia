@@ -95,7 +95,7 @@ Audit unit tests: `python -m unittest discover -s benchmarks/midi-notation -p 't
 To check the experimental MusicXML converter's imported MIDI and pedal channels:
 
 ```sh
-/tmp/ossia-midi-bench-venv/bin/python benchmarks/midi-notation/check_music21.py \
+/tmp/ossia-midi-bench-venv/bin/python benchmarks/midi-notation/check_conversion.py \
   --desktop target/debug/ossia-desktop \
   --engine-root vendor/lilypond/2.26.0-darwin-arm64
 ```

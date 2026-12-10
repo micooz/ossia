@@ -64,7 +64,7 @@ fn duet_does_not_accept_ossia_grid_overrides() {
 
 #[test]
 fn musicxml_converter_requires_a_musicxml_intermediate() {
-    let converter = Some(MusicXmlConverter::Music21);
+    let converter = Some(MusicXmlConverter::Ossia);
     assert!(validate_musicxml_converter(converter, None, InputFormat::MusicXml).is_ok());
     assert!(validate_musicxml_converter(converter, None, InputFormat::Mxl).is_ok());
     assert!(validate_musicxml_converter(converter, None, InputFormat::Ly).is_err());

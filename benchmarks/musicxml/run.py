@@ -42,18 +42,18 @@ def main():
     args = parser.parse_args()
     desktop = args.desktop.resolve(strict=True)
     lilypond = (args.lilypond_bin / "lilypond").resolve(strict=True)
-    legacy = (args.lilypond_bin / "musicxml2ly").resolve(strict=True)
+    lilypond_converter = (args.lilypond_bin / "musicxml2ly").resolve(strict=True)
     inputs = sorted(FIXTURES.glob("*.musicxml")) + [p.resolve(strict=True) for p in args.inputs]
     results = []
     with tempfile.TemporaryDirectory(prefix="ossia-xml-benchmark-") as root:
         for index, source in enumerate(inputs):
-            for method in ("music21", "musicxml2ly"):
+            for method in ("ossia", "lilypond"):
                 directory = Path(root) / str(index) / method
                 directory.mkdir(parents=True)
                 shutil.copyfile(source, directory / "input.musicxml")
                 for name in ("extract.ily", "tablature.ily"):
                     shutil.copyfile(PROBE / name, directory / name)
-                command = [str(desktop), "__musicxml_worker"] if method == "music21" else [str(legacy), "-o", "converted.ly", "input.musicxml"]
+                command = [str(desktop), "__musicxml_worker"] if method == "ossia" else [str(lilypond_converter), "-o", "converted.ly", "input.musicxml"]
                 converted = run(command, directory)
                 row = {"input": str(source), "sha256": hashlib.sha256(source.read_bytes()).hexdigest(), "converter": method, "convert_exit": converted.returncode, "convert_log": converted.stderr.strip()}
                 results.append(row)
@@ -63,8 +63,8 @@ def main():
                 text = generated.read_text()
                 if source.name == "expressions.musicxml":
                     row["feature_markers"] = {
-                        name: (bool(re.search(markers[method == "musicxml2ly"], text))
-                               if name == "dynamics" else markers[method == "musicxml2ly"] in text)
+                        name: (bool(re.search(markers[method == "lilypond"], text))
+                               if name == "dynamics" else markers[method == "lilypond"] in text)
                         for name, markers in MARKERS.items()
                     }
                 (directory / "score.ly").write_text(text)
@@ -73,7 +73,7 @@ def main():
                 row.update(probe_exit=probe.returncode, probe_log=probe.stderr.strip())
                 if probe.returncode == 0 and (directory / "notation.jsonl").exists():
                     events = [json.loads(line) for line in (directory / "notation.jsonl").read_text().splitlines()]
-                    if source.name == "overlapping-slurs.musicxml" and method == "music21":
+                    if source.name == "overlapping-slurs.musicxml" and method == "ossia":
                         pairs = {}
                         lines = text.splitlines()
                         slurs = [event for event in events if event[0] == "slur-event"]

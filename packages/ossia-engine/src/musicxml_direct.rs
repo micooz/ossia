@@ -50,8 +50,8 @@ pub fn run_worker(ignore_page_layout: bool) -> Result<(), AppError> {
         .map_err(|_| AppError::new(ErrorCode::InvalidEncoding, "MusicXML must be UTF-8"))?;
     let options = ossia_musicxml2ly::Options { ignore_page_layout };
     let text = ossia_musicxml2ly::convert(xml, options).map_err(|error| match error {
-        ossia_musicxml2ly::Error::Read(message) => failure("music21-musicxml", &message),
-        ossia_musicxml2ly::Error::Write(message) => failure("music21-lilypond", &message),
+        ossia_musicxml2ly::Error::Read(message) => failure("ossia-musicxml", &message),
+        ossia_musicxml2ly::Error::Write(message) => failure("ossia-lilypond", &message),
     })?;
     fs::write("converted.ly", text).map_err(io_error)
 }

@@ -38,8 +38,9 @@ version does not guarantee playback; follow the report's `playbackError`.
 ### MusicXML (`.musicxml`, `.xml`, `.mxl`)
 
 `musicxmlConverter` also applies to OMR and the MusicXML produced by MIDI
-notation. The experimental `music21` converter may omit notation or layout;
-review the loss report and rendered score, and reuse options when confirming.
+notation. Choose `lilypond` (the default) or the experimental `ossia`
+converter. The Ossia converter may omit notation or layout; review the loss
+report and rendered score, and reuse options when confirming.
 
 ### MIDI (`.mid`, `.midi`)
 

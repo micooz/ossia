@@ -2,6 +2,24 @@ use ossia_types::*;
 use serde_json::{json, Value};
 
 #[test]
+fn musicxml_converter_names_match_current_contract() {
+    for (name, converter) in [
+        ("ossia", MusicXmlConverter::Ossia),
+        ("lilypond", MusicXmlConverter::LilyPond),
+    ] {
+        assert_eq!(
+            serde_json::from_value::<MusicXmlConverter>(json!(name)).unwrap(),
+            converter
+        );
+        assert_eq!(serde_json::to_value(converter).unwrap(), json!(name));
+    }
+    for old in ["music21", "musicxml2ly"] {
+        assert!(serde_json::from_value::<MusicXmlConverter>(json!(old)).is_err());
+    }
+    assert_eq!(MusicXmlConverter::default(), MusicXmlConverter::LilyPond);
+}
+
+#[test]
 fn snapshots_validate_encoding_hash_and_contract_wire_shape() {
     let examples: Value = serde_json::from_str(include_str!(
         "../../../tests/fixtures/contracts/examples.json"

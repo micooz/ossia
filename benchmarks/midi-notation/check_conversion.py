@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check music21 MIDI notation through import, render and MIDI export."""
+"""Check Ossia MIDI notation and MusicXML conversion through import, render and MIDI export."""
 
 import argparse
 import json
@@ -19,7 +19,7 @@ def main():
     parser.add_argument("--engine-root", required=True, type=Path)
     parser.add_argument("--port", type=int, default=19744)
     args = parser.parse_args()
-    with tempfile.TemporaryDirectory(prefix="ossia-midi-music21-") as tmp:
+    with tempfile.TemporaryDirectory(prefix="ossia-midi-conversion-") as tmp:
         root = Path(tmp)
         cases = {name: path for name, path, _ in create(root / "fixtures")}
         base = [str(args.desktop.resolve(strict=True)), "--home", str(root / "home"),
@@ -39,7 +39,7 @@ def main():
         try:
             for name in ("piano-two-staff-pedal", "piano-bass-pedal", "two-instruments-pedal"):
                 options = {"path": str(cases[name]), "midiNotation": {"engine": "ossia"},
-                           "musicxmlConverter": "music21", "waitMs": 30000}
+                           "musicxmlConverter": "ossia", "waitMs": 30000}
                 result = call("import", options)["result"]
                 token = result["report"]["confirmation"]
                 if not token:

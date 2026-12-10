@@ -434,21 +434,21 @@ impl Engine {
                         .or(extracted.as_deref())
                         .unwrap_or(input),
                 );
-                let direct_musicxml = context.musicxml_converter
-                    == Some(MusicXmlConverter::Music21)
+                let direct_musicxml = context.musicxml_converter == Some(MusicXmlConverter::Ossia)
                     && (matches!(format, InputFormat::MusicXml | InputFormat::Mxl)
                         || midi_xml.is_some());
                 direct_musicxml_used = direct_musicxml;
-                if context.musicxml_converter == Some(MusicXmlConverter::Music21)
-                    && !direct_musicxml
+                if context.musicxml_converter == Some(MusicXmlConverter::Ossia) && !direct_musicxml
                 {
-                    return Err(AppError::invalid("music21 MusicXML conversion requires MusicXML input or a MIDI notation engine that produces MusicXML"));
+                    return Err(AppError::invalid(
+                        "Ossia MusicXML conversion requires MusicXML input or a MIDI notation engine that produces MusicXML",
+                    ));
                 }
                 if direct_musicxml {
                     let features = musicxml_direct::unsupported_features(&input, context)?;
                     if !features.is_empty() {
                         losses.push(format!(
-                            "The experimental music21 MusicXML converter may not fully preserve: {}",
+                            "The experimental Ossia MusicXML converter may not fully preserve: {}",
                             features.join(", ")
                         ));
                     }
@@ -477,7 +477,7 @@ impl Engine {
                         self.log_root.as_deref(),
                         context,
                     )?;
-                    losses.push("The experimental music21 MusicXML converter may omit notation, layout, or other score information".into());
+                    losses.push("The experimental Ossia MusicXML converter may omit notation, layout, or other score information".into());
                     output
                 } else {
                     self.run(tool, &args, &scratch, context)?

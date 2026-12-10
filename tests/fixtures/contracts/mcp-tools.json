@@ -626,8 +626,8 @@
         "MusicXmlConverter": {
           "description": "MusicXML-to-LilyPond converter. The Rust converter is experimental.",
           "enum": [
-            "musicxml2ly",
-            "music21"
+            "lilypond",
+            "ossia"
           ],
           "type": "string"
         }
@@ -977,8 +977,8 @@
         "MusicXmlConverter": {
           "description": "MusicXML-to-LilyPond converter. The Rust converter is experimental.",
           "enum": [
-            "musicxml2ly",
-            "music21"
+            "lilypond",
+            "ossia"
           ],
           "type": "string"
         },

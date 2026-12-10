@@ -1,6 +1,6 @@
 # MusicXML conversion benchmark
 
-Compare the shipping `music21-rs` worker and bundled `musicxml2ly` against
+Compare the Ossia worker and LilyPond’s bundled `musicxml2ly` against
 the same input. The repository fixtures are small, original examples; an
 additional MusicXML corpus can be supplied as positional arguments.
 
