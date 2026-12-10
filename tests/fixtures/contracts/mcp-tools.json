@@ -42,11 +42,26 @@
   },
   {
     "name": "ossia_model_services",
-    "description": "List enabled model services, their capabilities, location and configuration status. See the import guide for choosing a transcription service.",
+    "description": "List enabled, ready model services. Pass all:true for the full catalog or id for any model's details. Remote readiness means configured, not verified online. See the import guide.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "additionalProperties": false,
-      "title": "EmptyArgs",
+      "description": "Filter the model catalog; supplying an ID includes detailed model information.",
+      "properties": {
+        "all": {
+          "default": false,
+          "description": "Include disabled and unavailable models. An ID always returns its details.",
+          "type": "boolean"
+        },
+        "id": {
+          "description": "Model service ID to inspect. Omit for the compact catalog.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "title": "CatalogArgs",
       "type": "object"
     },
     "annotations": {

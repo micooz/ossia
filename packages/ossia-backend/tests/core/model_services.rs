@@ -1,6 +1,39 @@
 use super::*;
 
 #[test]
+fn recognition_model_details_cover_import_specific_limitations() {
+    let home = tempfile::tempdir().unwrap();
+    for (id, expected) in [
+        ("homr", &["title", "parts", "beams", "octaves"][..]),
+        ("copisteria", &["multi-measure", "endings", "shorten"][..]),
+        ("audiveris", &["ocr", "layout"][..]),
+    ] {
+        let entries = catalog::catalog(
+            home.path(),
+            catalog::CatalogArgs {
+                id: Some(id.into()),
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        let detail = &entries[0]["detail"];
+        let limitations = detail["limitations"].as_str().unwrap().to_lowercase();
+        if id == "homr" {
+            assert!(detail["licenseNotes"]
+                .as_str()
+                .unwrap()
+                .contains("Camera-PrIMuS"));
+        }
+        for term in expected {
+            assert!(
+                limitations.contains(term),
+                "{id}: missing {term}: {limitations}"
+            );
+        }
+    }
+}
+
+#[test]
 fn service_selection_only_loads_the_relevant_capability() {
     let home = tempfile::tempdir().unwrap();
     let preferences = UiPreferences {

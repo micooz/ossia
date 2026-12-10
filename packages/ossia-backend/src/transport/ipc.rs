@@ -315,8 +315,7 @@ pub fn dispatch(runtime: &Runtime, method: &str, params: Value) -> Result<Value>
         "management-archive-score" => value(runtime.management_archive_score(decode(params)?)?),
         "management-score-url" => value(runtime.management_score_url(decode(params)?)?),
         "model_services" => {
-            let _: EmptyArgs = decode(params)?;
-            value(runtime.model_services()?)
+            value(runtime.model_catalog(decode(params)?)?)
         }
         "midi_notes" => {
             let args: crate::midi_notes::MidiNotesArgs = decode(params)?;

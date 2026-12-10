@@ -860,3 +860,49 @@ async fn dependency_updates_match_in_cli_and_mcp() {
     assert_eq!(mcp_status["dependencyUpdates"], status["dependencyUpdates"]);
     client.cancel().await.unwrap();
 }
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+#[ignore = "requires OSSIA_TEST_EXECUTABLE and OSSIA_TEST_LILYPOND_ROOT"]
+async fn model_catalog_matches_in_cli_and_mcp() {
+    let bin = PathBuf::from(std::env::var_os("OSSIA_TEST_EXECUTABLE").unwrap());
+    let engine = PathBuf::from(std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").unwrap());
+    let work = tempfile::tempdir().unwrap();
+    let home = work.path().join("library");
+    let docs = work.path().join("docs");
+    let mut cmd = command(&bin, &home, &engine, &docs);
+    cmd.args(["model-services", "--id", "duet"]);
+    let output = cmd.output().await.unwrap();
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stdout)
+    );
+    let cli_detail: Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert_eq!(cli_detail[0]["id"], "duet");
+    assert_eq!(cli_detail[0]["enabled"], false);
+    let discovery = ipc::connect(&home.canonicalize().unwrap()).await.unwrap();
+    let _stop = Stop(discovery.endpoint.clone());
+    let mut cmd = command(&bin, &home, &engine, &docs);
+    cmd.arg("mcp");
+    let client = ClientConfig::default()
+        .serve(TokioChildProcess::new(cmd).unwrap())
+        .await
+        .unwrap();
+    let mcp_detail = call(&client, "ossia_model_services", json!({"id":"duet"})).await;
+    assert_eq!(cli_detail, mcp_detail);
+    let catalog = call(&client, "ossia_model_services", json!({})).await;
+    assert_eq!(catalog, json!([]));
+    let catalog = call(&client, "ossia_model_services", json!({"all":true})).await;
+    assert!(catalog
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|entry| entry["id"] == "beat-this"));
+    let mut cmd = command(&bin, &home, &engine, &docs);
+    cmd.args(["model-services", "--all"]);
+    let output = cmd.output().await.unwrap();
+    assert!(output.status.success());
+    let cli_catalog: Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert_eq!(cli_catalog, catalog);
+    client.cancel().await.unwrap();
+}

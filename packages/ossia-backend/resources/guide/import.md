@@ -90,12 +90,14 @@ conversion does not prove transcription accuracy.
 
 ### Image and PDF (`.pdf`, `.png`, `.jpg`, `.jpeg`, `.tif`, `.tiff`)
 
-Call `ossia_model_services` (CLI: `ossia model-services`) to find enabled
-`score_transcription` services and their capabilities. `ready` does not prove
-recognition will succeed. Honor the user's choice or restrictions, notify them
-before uploading the original to a remote service, and use the same service
-when confirming. Use `ossia_convert` to inspect candidates and `ossia_import`
-to create the score.
+Call `ossia_model_services` (CLI: `ossia model-services`) to find enabled,
+ready `score_transcription` services. Pass `all: true` (CLI: `--all`) to inspect
+disabled or unavailable services and their remedies. Pass `id` (CLI: `--id ID`)
+for a model's limitations and license, even when it is unavailable. Remote
+readiness means configured, not verified online; `ready` does not prove recognition
+will succeed. Honor the user's choice or restrictions, notify them before uploading
+the original to a remote service, and use the same service when confirming. Use
+`ossia_convert` to inspect candidates and `ossia_import` to create the score.
 
 If image quality may be causing errors, use `ossia_utils` (CLI: `ossia utils`)
 to resize an image, enhance it with a ready `image_enhancement` model, or render

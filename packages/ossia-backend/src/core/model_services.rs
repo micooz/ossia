@@ -3,6 +3,8 @@ use ossia_types::{OssiaOmrProvider, UiPreferences};
 use serde::Serialize;
 use std::path::{Path, PathBuf};
 
+pub(crate) mod catalog;
+
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct ModelService {
@@ -51,6 +53,15 @@ fn list_for(
     requested_audio: Option<&str>,
 ) -> Result<Vec<ModelService>> {
     let preferences = crate::preferences::load(home)?;
+    list_with_preferences(home, capability, requested_audio, &preferences)
+}
+
+fn list_with_preferences(
+    home: &Path,
+    capability: Option<&str>,
+    requested_audio: Option<&str>,
+    preferences: &UiPreferences,
+) -> Result<Vec<ModelService>> {
     let mut services = Vec::new();
     let score = capability.is_none_or(|value| value == "score_transcription");
     let audio = capability.is_none_or(|value| value == "audio_transcription");

@@ -274,8 +274,11 @@ impl Runtime {
         self.emit_locked(&mut self.state(), kind, document, hash, payload);
     }
 
-    pub(crate) fn model_services(&self) -> Result<Vec<model_services::ModelService>> {
-        model_services::list(self.library.home())
+    pub(crate) fn model_catalog(
+        &self,
+        args: model_services::catalog::CatalogArgs,
+    ) -> Result<Vec<serde_json::Value>> {
+        model_services::catalog::catalog(self.library.home(), args)
     }
 
     fn convert_candidate(

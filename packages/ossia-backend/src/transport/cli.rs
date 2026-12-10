@@ -42,8 +42,13 @@ pub enum Command {
     Mcp,
     Doctor,
     Status,
-    /// List enabled model services.
-    ModelServices,
+    /// List ready model services; pass --all for the catalog or --id for details.
+    ModelServices {
+        #[arg(long)]
+        id: Option<String>,
+        #[arg(long)]
+        all: bool,
+    },
     /// Inspect a page of notes from a MIDI file.
     MidiNotes {
         json: String,
@@ -409,7 +414,9 @@ pub async fn run(args: Args) -> Result<Option<serde_json::Value>> {
             }
             let (method, args) = match command {
                 Command::Status => ("status", "{}".into()),
-                Command::ModelServices => ("model_services", "{}".into()),
+                Command::ModelServices { id, all } => {
+                    ("model_services", json!({"id":id, "all":all}).to_string())
+                }
                 Command::MidiNotes { json } => ("midi_notes", json),
                 Command::Utils { json } => ("utils", json),
                 Command::List { json } => ("list", json),
