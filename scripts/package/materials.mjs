@@ -1,12 +1,7 @@
-import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
 import { APP_VERSION, BUILD_STAMP, ROOT, run, specFor } from './common.mjs';
-
-const MUSIC21_BSD_URL =
-  'https://raw.githubusercontent.com/float3/music21/640186c9d224b1dc7b369b37f81bf8757794971b/LICENSE';
-const MUSIC21_BSD_SHA256 = '425c3fc0701ab4f07e9520bbc52d596a92c0ae81f5603ef7a44e93d567f2ffb2';
 
 function licenseFiles(dir) {
   if (!fs.existsSync(dir)) return [];
@@ -58,18 +53,12 @@ export function rustDependencies(triple) {
 }
 
 /** Copy each Rust dependency's local license and attribution materials. */
-export function collectRustLicenses(packages, destination, { music21BsdPath } = {}) {
+export function collectRustLicenses(packages, destination) {
   const entries = [];
   for (const pkg of packages) {
     const directory = path.join(destination, `${pkg.name}@${pkg.version}`);
     const manifestDir = path.dirname(pkg.manifest_path);
     const files = licenseFiles(manifestDir).map((name) => path.join(manifestDir, name));
-    if (pkg.name === 'music21') {
-      if (pkg.version !== '0.22.0' || !music21BsdPath)
-        throw new Error('music21 BSD license source does not match the pinned dependency');
-      files.push(music21BsdPath);
-      files.push(path.join(manifestDir, 'README.md'));
-    }
     if (pkg.name === 'hayro-font') files.push(path.join(manifestDir, 'assets', 'LICENSE_FOXIT'));
     if (pkg.name === 'hayro-cmap') files.push(path.join(manifestDir, 'assets', 'LICENSE.txt'));
     if (pkg.license_file) {
@@ -102,21 +91,6 @@ export function collectRustLicenses(packages, destination, { music21BsdPath } = 
     });
   }
   return entries;
-}
-
-/** Fetch the license of the upstream revision used by the pinned music21 crate. */
-export async function fetchMusic21Bsd(
-  stage,
-  { fetcher = fetch, expectedHash = MUSIC21_BSD_SHA256 } = {},
-) {
-  const response = await fetcher(MUSIC21_BSD_URL, { signal: AbortSignal.timeout(30_000) });
-  if (!response.ok) throw new Error(`music21 BSD license download failed: HTTP ${response.status}`);
-  const bytes = Buffer.from(await response.arrayBuffer());
-  if (createHash('sha256').update(bytes).digest('hex') !== expectedHash)
-    throw new Error('music21 BSD license checksum mismatch');
-  const file = path.join(stage, 'music21-BSD-3-Clause.txt');
-  fs.writeFileSync(file, bytes);
-  return file;
 }
 
 /** Copy npm dependency licenses without recording local installation paths. */
@@ -178,6 +152,7 @@ function notices(manifest) {
     'The Rust decoder adapts the MIT-licensed piano_transcription_inference; its license is included as `licenses/mobimml-piano-inference-MIT.txt`.',
     'The DuET adapter derives from the MIT-licensed DuET inference implementation; its license is included as `licenses/duet-inference-MIT.txt`. DuET model weights have separate terms.',
     'The optical music recognition implementation adapts Copisteria by KobiMusic (https://github.com/kobimusic/copisteria, Apache-2.0) and the MusicOCR port (https://github.com/pauldubois98/OpticalMusicRecognition, MIT); their licenses and notices are included under `licenses/copisteria/`.',
+    'The MusicXML converter adapts music21-rs (https://github.com/micooz/music21-rs) and music21; their AGPL and BSD licenses are included under licenses/rust/ossia-musicxml2ly@<version>/.',
     '',
   );
   const groups = new Map();
@@ -211,7 +186,7 @@ function notices(manifest) {
   return `${lines.join('\n')}\n`;
 }
 
-export function materials(stage, target, entry, music21BsdPath) {
+export function materials(stage, target, entry) {
   const destination = path.join(stage, 'materials');
   const licenses = path.join(destination, 'licenses');
   fs.mkdirSync(licenses, { recursive: true });
@@ -243,9 +218,8 @@ export function materials(stage, target, entry, music21BsdPath) {
   );
   const rustPackages = rustDependencies(specFor(target).triple);
   const rust = collectRustLicenses(
-    rustPackages.filter((pkg) => pkg.source !== null),
+    rustPackages.filter((pkg) => pkg.source !== null || pkg.name === 'ossia-musicxml2ly'),
     path.join(licenses, 'rust'),
-    { music21BsdPath },
   );
   const workspacePackages = rustPackages
     .filter((pkg) => pkg.source === null)
@@ -295,7 +269,7 @@ export function materials(stage, target, entry, music21BsdPath) {
       'LilyPond 2.26.0 engine archives are referenced by checksum in vendor/ENGINE.lock.',
       'The locked LilyPond patches are included under licenses/engine/ossia-patches/.',
       'Rust registry sources are identified by cargo metadata and copied license files where available.',
-      `The music21 BSD license is fetched from ${MUSIC21_BSD_URL} (SHA-256 ${MUSIC21_BSD_SHA256}).`,
+      'The MusicXML converter includes code derived from music21-rs and music21; their licenses are included with the converter.',
       'npm production sources are identified by pnpm licenses list.',
     ],
   };

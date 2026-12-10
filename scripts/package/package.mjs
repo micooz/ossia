@@ -19,7 +19,7 @@ import {
   targetArg,
 } from './common.mjs';
 import { createDmg } from './dmg.mjs';
-import { fetchMusic21Bsd, materials } from './materials.mjs';
+import { materials } from './materials.mjs';
 import { verifyArtifacts } from './verify.mjs';
 
 function buildUI() {
@@ -176,8 +176,7 @@ async function buildPackage(target) {
   const stage = path.join(ROOT, 'target/package', target);
   fs.rmSync(stage, { recursive: true, force: true });
   fs.mkdirSync(stage, { recursive: true });
-  const music21BsdPath = await fetchMusic21Bsd(stage);
-  const material = materials(stage, target, entry, music21BsdPath);
+  const material = materials(stage, target, entry);
   const config = overlay(stage, target, entry);
   const tauri = path.join(
     ROOT,

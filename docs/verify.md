@@ -37,6 +37,20 @@ Export cases cover complete scores and focused excerpts with grace notes,
 cross-staff voices, guitar tablature, chord diagrams, mid-measure repeats, and
 alternative endings.
 
+For the standalone converter, use the [MusicXML converter regression
+harness](../packages/ossia-musicxml2ly/tests/README.md). It runs the complete pinned
+community corpus against both converters with the same LilyPond release.
+Per-fixture conversion, SVG rendering and selected MIDI assertions are
+separate results; rendering success is not a fidelity score.
+
+To check cross-staff and cross-voice slurs, including MIDI and note mapping,
+set `OSSIA_TEST_LILYPOND_ROOT` to the installed LilyPond 2.26.0 directory and
+run:
+
+```sh
+cargo test -p ossia-engine --test native_engine slurs_preserve_playback_and_location -- --ignored
+```
+
 Set `OSSIA_TEST_MUSICXML_XSD` to a local MusicXML 4.0 schema with its imports
 resolved locally to enable offline schema validation with `xmllint`.
 

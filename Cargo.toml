@@ -10,9 +10,6 @@ default-members = [
   "packages/ossia-backend",
 ]
 
-[patch.crates-io]
-music21 = { git = "https://github.com/micooz/music21-rs.git", rev = "d3b2d22bce407fb1c4a10cdd8d255b0127aa9309" }
-
 [workspace.package]
 version = "0.1.0"
 edition = "2021"

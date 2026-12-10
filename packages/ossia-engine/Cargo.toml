@@ -9,7 +9,7 @@ rust-version.workspace = true
 [dependencies]
 ossia-process = { path = "../ossia-process" }
 tracing = "0.1"
-music21 = { version = "=0.22.0", features = ["musicxml"] }
+ossia-musicxml2ly = { path = "../ossia-musicxml2ly" }
 midly = "0.5.3"
 resvg = { version = "=0.50.0", default-features = false, features = ["text", "system-fonts"] }
 imagequant = { version = "=4.4.1", default-features = false }

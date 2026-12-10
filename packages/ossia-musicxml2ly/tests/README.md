@@ -1,0 +1,88 @@
+# MusicXML → LilyPond import regression
+
+[LilyPond's MusicXML suite][lilypond-tests] was designed for `musicxml2ly`.
+This check uses the expanded [W3C Music Notation Community Group corpus][suite],
+pinned at `0618bdee1bfcb965ffdd9f4e52271c909d744fd1`. It is an MIT-licensed
+fixture collection, not a W3C conformance certification or a reference for
+pixel-perfect engraving. The fetch script checks it out into the ignored
+`tests/corpus` directory.
+
+The runner compares the standalone Ossia converter and `musicxml2ly` using
+the same inputs and the same LilyPond 2.26.0 archive from
+`vendor/ENGINE.lock`. All **185** inputs (184 MusicXML files and one MXL) run,
+including intentionally unusual or malformed fixtures. The MXL container is
+unpacked to its root MusicXML to isolate conversion rather than test the
+app's MXL package validation. This check does not start the desktop app.
+See the [desktop-worker benchmark](../../../benchmarks/musicxml/README.md) for
+additional playback and Ossia-specific engraving-event assertions.
+
+## Run locally
+
+Run from the Ossia repository root. Use the installed `bin/lilypond` and
+`bin/musicxml2ly` from the full LilyPond 2.26.0 archive (not isolated binaries).
+
+```sh
+python3 packages/ossia-musicxml2ly/tests/fetch.py
+cargo build --locked -p ossia-musicxml2ly
+PYTHONDONTWRITEBYTECODE=1 python3 packages/ossia-musicxml2ly/tests/run.py \
+  --lilypond-root /path/to/lilypond-2.26.0 \
+  --converter target/debug/ossia-musicxml2ly \
+  --output /tmp/ossia-musicxml-results
+```
+
+The output directory must not already exist. The runner requires the pinned
+Git revision and rejects local changes under `xmlFiles`. Use `--corpus` to
+select another checkout. `--report-only` measures without gating.
+
+To compare a candidate with a saved standalone converter, including the
+exit status, successful output bytes and failure diagnostics for each input:
+
+```sh
+python3 packages/ossia-musicxml2ly/tests/compare.py \
+  --reference /path/to/reference-converter \
+  --candidate target/debug/ossia-musicxml2ly
+# Repeat with --ignore-page-layout to compare that option.
+```
+
+## What passes
+
+1. **Conversion:** exit zero and a nonempty LilyPond output file.
+2. **Engraving:** LilyPond exits zero and produces nonempty SVG output. Reported
+   warning counts help triage but do not decide a pass.
+3. **Basic playback fidelity:** ten selected inputs have an independent
+   note-event oracle derived from MusicXML. The test compares MIDI pitch,
+   onset and duration against it, tolerating one MIDI tick for rounding. This
+   is not a check of all rhythms, repeats, harmony, voice assignment, layout,
+   or dynamics; such features have no score here unless separately asserted.
+   MIDI matching does not use `musicxml2ly` output as the expected answer.
+4. **Alternative endings:** `45b` checks for two numbered volta blocks and
+   compares explicitly unfolded MIDI against five expected whole-note attacks.
+   The runner also assigns distinct pitches to the four measures and checks
+   the unfolded pitch order C–D–C–E–F. This is separate from Ossia's
+   ordinary folded-score playback.
+
+The report (`report.json` and per-fixture logs) keeps the stages separate.
+The gate compares each named result to `baseline.json` and fails regressions,
+rather than comparing totals that could hide a regression behind an unrelated
+improvement. For deliberate corpus changes, update the checked-out revision,
+the manifest, and the measured baseline together. When a fix lifts an expected
+failure, update its baseline entry as part of the fix to prevent backsliding.
+
+## Reference results
+
+| Converter | Conversion | Engraving | Scoped MIDI |
+| --- | ---: | ---: | ---: |
+| `musicxml2ly` 2.26.0 | 185/185 | 185/185 | 10/10 |
+| Ossia experimental converter | 185/185 | 185/185 | 10/10 |
+
+The runner also checks free-meter timing, chord names, a fret diagram,
+and open repeat barlines. The corpus cross-voice slur case is also checked
+against the same score without slurs for MIDI equality. Cross-staff and
+cross-voice slurs are checked by the ignored native engine tests with the
+locked LilyPond engine, including cross-voice grace-note endpoints, consecutive
+grace notes and different voice orders. Figured bass and after-grace notation
+remain outside these checks; successful SVG or scoped MIDI does not establish
+full notation fidelity.
+
+[lilypond-tests]: https://lilypond.org/doc/v2.26/input/regression/musicxml/collated-files.html
+[suite]: https://github.com/w3c-cg/musicxmlTestSuite/tree/0618bdee1bfcb965ffdd9f4e52271c909d744fd1

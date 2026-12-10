@@ -48,13 +48,10 @@ pub fn run_worker(ignore_page_layout: bool) -> Result<(), AppError> {
     let bytes = fs::read(path).map_err(io_error)?;
     let xml = std::str::from_utf8(&bytes)
         .map_err(|_| AppError::new(ErrorCode::InvalidEncoding, "MusicXML must be UTF-8"))?;
-    let score = music21::musicxml::from_musicxml_for_lilypond(xml)
-        .map_err(|error| failure("music21-musicxml", &error.to_string()))?;
-    let text = music21::lily::to_lilypond_with_layout(
-        &score,
-        &music21::lily::LilyOptions::default(),
-        ignore_page_layout,
-    )
-    .map_err(|error| failure("music21-lilypond", &error.to_string()))?;
+    let options = ossia_musicxml2ly::Options { ignore_page_layout };
+    let text = ossia_musicxml2ly::convert(xml, options).map_err(|error| match error {
+        ossia_musicxml2ly::Error::Read(message) => failure("music21-musicxml", &message),
+        ossia_musicxml2ly::Error::Write(message) => failure("music21-lilypond", &message),
+    })?;
     fs::write("converted.ly", text).map_err(io_error)
 }

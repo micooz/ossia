@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -10,7 +9,6 @@ import { test } from 'vite-plus/test';
 import {
   collectNpmLicenses,
   collectRustLicenses,
-  fetchMusic21Bsd,
   rustDependencies,
 } from '../../../scripts/package/materials.mjs';
 
@@ -31,7 +29,8 @@ test(
     assert.ok(names.has('tauri'));
     assert.ok(names.has('imagequant'));
     assert.ok(names.has('ossia-models'));
-    assert.ok(names.has('music21'));
+    assert.ok(names.has('ossia-musicxml2ly'));
+    assert.ok(!names.has('music21'));
     assert.ok(!names.has('ossia-api'));
   },
 );
@@ -95,59 +94,27 @@ test('Hayro embedded font and CMap licenses are included', () => {
   }
 });
 
-test('music21 materials include its AGPL and upstream BSD licenses', () => {
+test('MusicXML converter materials include its AGPL and music21 BSD licenses', () => {
   const root = temporaryRoot();
   try {
-    const source = path.join(root, 'crate');
-    const destination = path.join(root, 'licenses');
-    fs.mkdirSync(source);
-    fs.writeFileSync(path.join(source, 'LICENSE'), 'AGPL');
-    fs.writeFileSync(path.join(source, 'README.md'), 'upstream attribution');
-    const bsdPath = path.join(root, 'music21-BSD-3-Clause.txt');
-    fs.writeFileSync(bsdPath, 'Copyright Michael Scott Asato Cuthbert');
+    const source = path.resolve('packages/ossia-musicxml2ly');
     const [entry] = collectRustLicenses(
       [
         {
-          name: 'music21',
-          version: '0.22.0',
+          name: 'ossia-musicxml2ly',
+          version: 'test',
           manifest_path: path.join(source, 'Cargo.toml'),
-          license_file: null,
           license: 'AGPL-3.0-only',
-          source: 'registry',
+          source: null,
         },
       ],
-      destination,
-      { music21BsdPath: bsdPath },
+      root,
     );
-    assert.ok(entry.licenseFiles.includes('music21@0.22.0/LICENSE'));
-    assert.ok(entry.licenseFiles.includes('music21@0.22.0/README.md'));
-    assert.ok(entry.licenseFiles.includes('music21@0.22.0/music21-BSD-3-Clause.txt'));
+    assert.ok(entry.licenseFiles.includes('ossia-musicxml2ly@test/LICENSE'));
+    assert.ok(entry.licenseFiles.includes('ossia-musicxml2ly@test/LICENSE.music21-BSD'));
     assert.match(
-      fs.readFileSync(path.join(destination, 'music21@0.22.0/music21-BSD-3-Clause.txt'), 'utf8'),
+      fs.readFileSync(path.join(root, 'ossia-musicxml2ly@test/LICENSE.music21-BSD'), 'utf8'),
       /Michael Scott Asato Cuthbert/,
-    );
-  } finally {
-    fs.rmSync(root, { recursive: true, force: true });
-  }
-});
-
-test('music21 BSD download requires a successful response and matching checksum', async () => {
-  const root = temporaryRoot();
-  try {
-    const bytes = Buffer.from('upstream license');
-    const expectedHash = createHash('sha256').update(bytes).digest('hex');
-    const path = await fetchMusic21Bsd(root, {
-      fetcher: async () => new Response(bytes),
-      expectedHash,
-    });
-    assert.deepEqual(fs.readFileSync(path), bytes);
-    await assert.rejects(
-      fetchMusic21Bsd(root, { fetcher: async () => new Response(bytes), expectedHash: 'wrong' }),
-      /checksum mismatch/,
-    );
-    await assert.rejects(
-      fetchMusic21Bsd(root, { fetcher: async () => new Response('', { status: 404 }) }),
-      /HTTP 404/,
     );
   } finally {
     fs.rmSync(root, { recursive: true, force: true });

@@ -3090,20 +3090,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "743fb55ba31b18fb1ecef6bdc9aa2743314978ac084044301a7eee33fb99a20d"
 
 [[package]]
-name = "music21"
-version = "0.22.0"
-source = "git+https://github.com/micooz/music21-rs.git?rev=d3b2d22bce407fb1c4a10cdd8d255b0127aa9309#d3b2d22bce407fb1c4a10cdd8d255b0127aa9309"
-dependencies = [
- "fraction",
- "itertools",
- "num",
- "num-traits",
- "ordered-float",
- "thiserror 2.0.21",
- "unicode-normalization",
-]
-
-[[package]]
 name = "native-tls"
 version = "0.2.18"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3814,8 +3800,8 @@ dependencies = [
  "libc",
  "lopdf",
  "midly",
- "music21",
  "ossia-midi-notation",
+ "ossia-musicxml2ly",
  "ossia-process",
  "ossia-score",
  "ossia-types",
@@ -3912,6 +3898,19 @@ dependencies = [
  "serde_json",
  "tempfile",
  "windows-sys 0.101.0",
+]
+
+[[package]]
+name = "ossia-musicxml2ly"
+version = "0.1.0"
+dependencies = [
+ "fraction",
+ "itertools",
+ "num",
+ "num-traits",
+ "ordered-float",
+ "thiserror 2.0.21",
+ "unicode-normalization",
 ]
 
 [[package]]
