@@ -499,6 +499,8 @@ struct Converter<'a> {
     context: usize,
     stored: Vec<usize>,
     current_measure: Option<&'a Stream>,
+    tuplet_depth: usize,
+    irregular_measures: HashMap<usize, (Option<String>, FloatType)>,
     in_word: bool,
     /// The time signature last written, which a pickup with none of its
     /// own is a part of.
@@ -961,6 +963,8 @@ impl<'a> Converter<'a> {
             context: top,
             stored: Vec::new(),
             current_measure: None,
+            tuplet_depth: 0,
+            irregular_measures: HashMap::new(),
             in_word: false,
             meter: None,
             unnamed: 0,
@@ -1128,7 +1132,8 @@ impl<'a> Converter<'a> {
             }
             self.tree.set_parent(prefix, composite);
         } else {
-            let grouped = self.grouped_from_parts(&parts)?;
+            self.prepare_irregular_measures(&parts)?;
+            let grouped = self.grouped_from_parts(&parts, score)?;
             if let Kind::Composite { grouped: held, .. } = &mut self.tree.nodes[composite].kind {
                 *held = Some(grouped);
             }
@@ -1141,8 +1146,107 @@ impl<'a> Converter<'a> {
         Ok(block)
     }
 
+    fn prepare_irregular_measures(&mut self, parts: &[&'a Stream]) -> Result<()> {
+        let rows: Vec<Vec<&Stream>> = parts
+            .iter()
+            .map(|part| {
+                part.events()
+                    .iter()
+                    .filter_map(|event| match event.element() {
+                        StreamElement::Stream(measure) if measure.kind() == StreamKind::Measure => {
+                            Some(measure.as_ref())
+                        }
+                        _ => None,
+                    })
+                    .collect()
+            })
+            .collect();
+        let Some(first) = rows.first() else {
+            return Ok(());
+        };
+        if first.is_empty() || rows.iter().any(|row| row.len() != first.len()) {
+            return Ok(());
+        }
+        let mut meters = vec![None; rows.len()];
+        let mut plans = HashMap::new();
+        let mut previous_irregular = false;
+        for index in 0..first.len() {
+            for (row, meter) in rows.iter().zip(&mut meters) {
+                if row[index].number() != first[index].number() {
+                    return Ok(());
+                }
+                *meter = meter_of(row[index], meter.clone());
+            }
+            let Some(signature) = meters[0].as_ref() else {
+                return Ok(());
+            };
+            if meters.iter().flatten().any(|other| {
+                other.numerator() != signature.numerator()
+                    || other.denominator() != signature.denominator()
+            }) {
+                return Ok(());
+            }
+            let expected = signature.bar_quarter_length();
+            let actual = rows
+                .iter()
+                .map(|row| row[index].end_offset())
+                .fold(0.0, FloatType::max);
+            let irregular = actual > expected + 1e-9 && first[index].padding_left() == 0.0;
+            // A timing change at the opening would hide the printed initial meter.
+            if index == 0 && irregular {
+                return Ok(());
+            }
+            let change = if irregular {
+                let value = scaled_duration(actual)?;
+                let Some(fraction) = value.strip_prefix("1*") else {
+                    return Ok(());
+                };
+                let Some((n, d)) = fraction.split_once('/') else {
+                    return Ok(());
+                };
+                let (Ok(n), Ok(d)) = (n.parse::<u32>(), d.parse::<u32>()) else {
+                    return Ok(());
+                };
+                let (mut x, mut y) = (n, d);
+                while y != 0 {
+                    (x, y) = (y, x % y);
+                }
+                if x == 0 {
+                    return Ok(());
+                }
+                let (n, d) = (n / x, d / x);
+                if n == 0 || n > 255 || d == 0 || d > 128 || !d.is_power_of_two() {
+                    return Ok(());
+                }
+                Some(format!("{n}/{d}"))
+            } else if previous_irregular {
+                Some(format!(
+                    "{}/{}",
+                    signature.numerator(),
+                    signature.denominator()
+                ))
+            } else {
+                None
+            };
+            if irregular || change.is_some() {
+                for row in &rows {
+                    let measure = row[index];
+                    let padding = if irregular {
+                        (actual - measure.end_offset()).max(0.0)
+                    } else {
+                        0.0
+                    };
+                    plans.insert(measure as *const Stream as usize, (change.clone(), padding));
+                }
+            }
+            previous_irregular = irregular;
+        }
+        self.irregular_measures = plans;
+        Ok(())
+    }
+
     /// `lyGroupedMusicListFromScoreWithParts`.
-    fn grouped_from_parts(&mut self, parts: &[&'a Stream]) -> Result<usize> {
+    fn grouped_from_parts(&mut self, parts: &[&'a Stream], score: &Stream) -> Result<usize> {
         let grouped = self.tree.add(Kind::Grouped {
             simultaneous: None,
             sequential: None,
@@ -1167,7 +1271,37 @@ impl<'a> Converter<'a> {
         for composite in &composites {
             self.tree.adopt(list, *composite);
         }
-        let mut items: Vec<Item> = composites.into_iter().map(Item::Node).collect();
+        let mut groups = Vec::new();
+        for group in score.staff_groups() {
+            let positions = group.parts();
+            if group.symbol() != Some("brace")
+                || group.bar_together() != Some(crate::stream::BarTogether::Yes)
+                || positions.len() < 2
+            {
+                continue;
+            }
+            let first = positions[0];
+            let last = positions[positions.len() - 1];
+            if last >= parts.len()
+                || positions.iter().copied().ne(first..=last)
+                || groups
+                    .iter()
+                    .any(|&(start, end)| first <= end && start <= last)
+            {
+                continue;
+            }
+            groups.push((first, last));
+        }
+        let mut items = Vec::new();
+        for (index, composite) in composites.into_iter().enumerate() {
+            if groups.iter().any(|&(first, _)| first == index) {
+                items.push(Item::Text("\\new PianoStaff << ".to_string()));
+            }
+            items.push(Item::Node(composite));
+            if groups.iter().any(|&(_, last)| last == index) {
+                items.push(Item::Text(">> ".to_string()));
+            }
+        }
         // LilyPond slurs cannot cross voices. A silent, hidden voice visits
         // both original pitches and staves without duplicating sounding notes.
         for span in &self.cross_voice_slurs {
@@ -1899,6 +2033,10 @@ impl<'a> Converter<'a> {
                 let next = self.embedded("} \\new Voice { ");
                 self.append_to_context(next)?;
                 let mut at = 0.0;
+                let mut timing_change = self
+                    .irregular_measures
+                    .get(&(measure.as_ref() as *const Stream as usize))
+                    .and_then(|(signature, _)| signature.clone());
                 for event in measure.events() {
                     if !measure_metadata(event.element())
                         && !matches!(
@@ -1909,6 +2047,14 @@ impl<'a> Converter<'a> {
                         )
                     {
                         continue;
+                    }
+                    if event.offset() > 1e-9
+                        && let Some(signature) = timing_change.take()
+                    {
+                        let command = self.embedded(format!(
+                            "\\once \\omit Staff.TimeSignature \\time {signature} "
+                        ));
+                        self.append_to_context(command)?;
                     }
                     let gap = event.offset() - at;
                     if gap > 1e-9 {
@@ -1925,6 +2071,23 @@ impl<'a> Converter<'a> {
                     }
                     at = event.offset();
                     self.append_element(event.element())?;
+                }
+                if let Some(signature) = timing_change {
+                    let command = self.embedded(format!(
+                        "\\once \\omit Staff.TimeSignature \\time {signature} "
+                    ));
+                    self.append_to_context(command)?;
+                }
+                if let Some((_, padding)) = self
+                    .irregular_measures
+                    .get(&(measure.as_ref() as *const Stream as usize))
+                    && *padding > 1e-9
+                {
+                    let remaining = measure.end_offset() + padding - at;
+                    if remaining > 1e-9 {
+                        let skip = self.embedded(format!("s{} ", scaled_duration(remaining)?));
+                        self.append_to_context(skip)?;
+                    }
                 }
                 let end = self.embedded("} >> ");
                 self.append_to_context(end)?;
@@ -2081,7 +2244,10 @@ impl<'a> Converter<'a> {
         else {
             return Ok(());
         };
-        if first.tuplet_type() != Some(crate::duration::TupletType::Start) {
+        if !matches!(
+            first.tuplet_type(),
+            Some(crate::duration::TupletType::Start | crate::duration::TupletType::StartStop)
+        ) {
             return Ok(());
         }
         let fraction = format!("{}/{}", first.tuplet_actual().0, first.tuplet_normal().0);
@@ -2102,6 +2268,7 @@ impl<'a> Converter<'a> {
         });
         self.append_to_context(prefix)?;
         self.new_context(list);
+        self.tuplet_depth += 1;
         Ok(())
     }
 
@@ -2109,9 +2276,17 @@ impl<'a> Converter<'a> {
     fn tuplet_stop(&mut self, duration: Option<&Duration>) {
         if duration
             .and_then(|duration| duration.tuplets().into_iter().next())
-            .is_some_and(|first| first.tuplet_type() == Some(crate::duration::TupletType::Stop))
+            .is_some_and(|first| {
+                matches!(
+                    first.tuplet_type(),
+                    Some(
+                        crate::duration::TupletType::Stop | crate::duration::TupletType::StartStop
+                    )
+                )
+            })
         {
             self.restore_context();
+            self.tuplet_depth = self.tuplet_depth.saturating_sub(1);
         }
     }
 
@@ -2298,7 +2473,15 @@ impl<'a> Converter<'a> {
 
     /// `lyMultipliedDurationFromDuration`.
     fn duration_node(&mut self, duration: &Duration) -> Result<usize> {
-        let (number, dots) = duration_number(duration)?;
+        let (mut number, dots) = duration_number(duration)?;
+        if self.tuplet_depth == 0 && !duration.tuplets().is_empty() {
+            let multiplier = duration.aggregate_tuplet_multiplier();
+            if let (Some(n), Some(d)) = (multiplier.numer(), multiplier.denom())
+                && n != d
+            {
+                number.push_str(&format!("*{n}/{d}"));
+            }
+        }
         Ok(self.tree.add(Kind::Duration { number, dots }))
     }
 
@@ -2472,8 +2655,12 @@ fn post_events(tie: Option<TieType>, expressions: &[Expression]) -> Vec<String> 
         post.push("~ ".to_string());
     }
     for expression in expressions {
-        if matches!(expression, Expression::Fermata(_)) {
-            post.push("\\fermata ".to_string());
+        match expression {
+            Expression::Fermata(_) => post.push("\\fermata ".to_string()),
+            Expression::Arpeggio(crate::expressions::ArpeggioType::Normal) => {
+                post.push("\\arpeggio ".to_string());
+            }
+            _ => {}
         }
     }
     post

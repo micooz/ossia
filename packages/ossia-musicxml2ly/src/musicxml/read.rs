@@ -1048,9 +1048,10 @@ fn close_engraving_slur(
     open: &mut Vec<(String, Building)>,
     output: &mut Vec<Building>,
 ) {
-    let mut building = matching_engraving_slur(&mark, open)
-        .map(|index| open.remove(index).1)
-        .unwrap_or_else(|| Building::new(SpannerKind::Slur, mark.number.as_deref()));
+    let Some(index) = matching_engraving_slur(&mark, open) else {
+        return;
+    };
+    let mut building = open.remove(index).1;
     building.add(mark.uid);
     building.slur_end_pitch = mark.pitch;
     if mark.placement.is_some() {

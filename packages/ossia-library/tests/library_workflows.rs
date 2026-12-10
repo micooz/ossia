@@ -1404,3 +1404,44 @@ fn title_update_preserves_source_history_and_rejects_invalid_values() {
         ErrorCode::NotFound
     );
 }
+
+#[test]
+fn musicxml_slur_render_warnings_are_in_import_report() {
+    let engine = TestEngine::default();
+    let context = RunContext::default();
+    let mut report = engine
+        .convert(b"source", InputFormat::MusicXml, None, &context)
+        .unwrap();
+    report.musicxml_converter = Some(MusicXmlConverter::Ossia);
+    let snapshot = SourceSnapshot::new(
+        DocumentId::new(),
+        report.source.as_ref().unwrap().as_bytes().to_vec(),
+    )
+    .unwrap();
+    let temp = tempfile::tempdir().unwrap();
+    let mut render = engine
+        .compile(
+            &snapshot,
+            &CompileOptions {
+                formats: vec![RenderFormat::Svg],
+                point_and_click: true,
+            },
+            temp.path(),
+            &context,
+        )
+        .unwrap();
+    render.diagnostics.push(Diagnostic {
+        severity: Severity::Warning,
+        message: "unterminated slur".into(),
+        raw_position: None,
+        position: None,
+    });
+    add_recognition_render_diagnostics(&mut report, &render).unwrap();
+    assert_eq!(report.status, ImportStatus::NeedsConfirmation);
+    assert!(report.losses.iter().any(|loss| loss == "unterminated slur"));
+    assert_eq!(report.diagnostics.len(), 1);
+    let confirmation = report.confirmation.clone();
+    add_recognition_render_diagnostics(&mut report, &render).unwrap();
+    assert_eq!(report.diagnostics.len(), 1);
+    assert_eq!(report.confirmation, confirmation);
+}

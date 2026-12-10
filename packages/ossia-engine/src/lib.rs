@@ -9,6 +9,7 @@ mod diagnostics;
 mod duet_notation;
 mod musicxml;
 mod musicxml_direct;
+mod musicxml_overlap;
 pub use musicxml_direct::run_worker as run_musicxml_worker;
 mod mxl;
 mod pdf;
@@ -436,6 +437,18 @@ impl Engine {
                         .or(extracted.as_deref())
                         .unwrap_or(input),
                 );
+                let overfull = musicxml_direct::overfull_measures(&input, context)?;
+                if !overfull.is_empty() {
+                    let shown = overfull
+                        .iter()
+                        .take(8)
+                        .cloned()
+                        .collect::<Vec<_>>()
+                        .join(", ");
+                    losses.push(format!(
+                        "MusicXML measures exceed the time signature ({shown}); timing and page layout may be incorrect"
+                    ));
+                }
                 let direct_musicxml = context.musicxml_converter == Some(MusicXmlConverter::Ossia)
                     && (matches!(format, InputFormat::MusicXml | InputFormat::Mxl)
                         || midi_xml.is_some());
@@ -447,6 +460,13 @@ impl Engine {
                     ));
                 }
                 if direct_musicxml {
+                    let overlaps = musicxml_overlap::overlapping_notes(&input, context)?;
+                    if !overlaps.is_empty() {
+                        losses.push(format!("Overlapping notes of the same pitch on one staff may have incorrect MIDI durations (measures: {})", overlaps.join(", ")));
+                    }
+                    if !overfull.is_empty() {
+                        losses.push("Overfull measures may use hidden temporary time signatures and padding to align the staves and playback; correct their rhythm when proofreading".into());
+                    }
                     let features = musicxml_direct::unsupported_features(&input, context)?;
                     if !features.is_empty() {
                         losses.push(format!(

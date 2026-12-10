@@ -4,6 +4,107 @@ use std::{collections::BTreeSet, fs, path::Path};
 
 const MAX_INPUT_BYTES: u64 = 128 * 1024 * 1024;
 
+/// Find measures whose encoded timeline exceeds the active time signature.
+pub(crate) fn overfull_measures(xml: &[u8], context: &RunContext) -> Result<Vec<String>, AppError> {
+    let mut reader = Reader::from_reader(xml);
+    let mut stack: Vec<String> = Vec::new();
+    let (mut divisions, mut beats, mut beat_type) = (0_i64, 0_i64, 0_i64);
+    let mut beat_components = 0;
+    let (mut cursor, mut maximum, mut duration) = (0_i64, 0_i64, 0_i64);
+    let mut chord = false;
+    let mut comparable = true;
+    let mut measure = String::new();
+    let mut found = Vec::new();
+    loop {
+        context.check()?;
+        match reader.read_event() {
+            Ok(Event::Start(element)) => {
+                let tag = element.local_name().as_ref().to_owned();
+                match tag.as_str() {
+                    "part" => {
+                        divisions = 0;
+                        beats = 0;
+                        beat_type = 0;
+                        beat_components = 0;
+                    }
+                    "measure" => {
+                        cursor = 0;
+                        maximum = 0;
+                        comparable = true;
+                        measure = element
+                            .attributes()
+                            .flatten()
+                            .find(|a| a.key.local_name().as_ref() == "number")
+                            .map(|a| a.value.to_string())
+                            .unwrap_or_else(|| "?".into());
+                    }
+                    "note" => {
+                        duration = 0;
+                        chord = false;
+                    }
+                    "time" => {
+                        if cursor != 0 || maximum != 0 {
+                            comparable = false;
+                        }
+                        beats = 0;
+                        beat_type = 0;
+                        beat_components = 0;
+                    }
+                    "backup" | "forward" => duration = 0,
+                    "chord" => chord = true,
+                    _ => {}
+                }
+                stack.push(tag);
+            }
+            Ok(Event::Empty(element)) if element.local_name().as_ref() == "chord" => chord = true,
+            Ok(Event::Text(value)) => {
+                if let Ok(value) = value.as_ref().trim().parse::<i64>() {
+                    match stack.last().map(String::as_str) {
+                        Some("divisions") => {
+                            if (cursor != 0 || maximum != 0) && divisions != value {
+                                comparable = false;
+                            }
+                            divisions = value;
+                        }
+                        Some("beats") => {
+                            beats = value;
+                            beat_components += 1;
+                        }
+                        Some("beat-type") => beat_type = value,
+                        Some("duration") => duration = value.max(0),
+                        _ => {}
+                    }
+                }
+            }
+            Ok(Event::End(element)) => {
+                match element.local_name().as_ref() {
+                    "note" if !chord => cursor = cursor.saturating_add(duration),
+                    "backup" => cursor = cursor.saturating_sub(duration),
+                    "forward" => cursor = cursor.saturating_add(duration),
+                    "measure"
+                        if comparable
+                            && divisions > 0
+                            && beats > 0
+                            && beat_type > 0
+                            && beat_components == 1
+                            && found.len() < 8
+                            && maximum.saturating_mul(beat_type)
+                                > divisions.saturating_mul(beats).saturating_mul(4) =>
+                    {
+                        found.push(measure.clone())
+                    }
+                    _ => {}
+                }
+                maximum = maximum.max(cursor);
+                stack.pop();
+            }
+            Ok(Event::Eof) => return Ok(found),
+            Ok(_) => {}
+            Err(error) => return Err(AppError::invalid(format!("invalid MusicXML: {error}"))),
+        }
+    }
+}
+
 pub(crate) fn unsupported_features(
     xml: &[u8],
     context: &RunContext,
@@ -20,6 +121,14 @@ pub(crate) fn unsupported_features(
                     "pedal" => Some("pedal markings"),
                     "repeat" => Some("repeats"),
                     "slur" => Some("slurs"),
+                    "non-arpeggiate" => Some("arpeggio brackets"),
+                    "arpeggiate"
+                        if element.attributes().flatten().any(|attribute| {
+                            matches!(attribute.key.local_name().as_ref(), "direction" | "number")
+                        }) =>
+                    {
+                        Some("directed or cross-staff arpeggios")
+                    }
                     _ => None,
                 };
                 features.extend(feature);

@@ -1,23 +1,27 @@
 use ossia_types::{
-    AppError, ContentHash, ErrorCode, ImportReport, ImportStatus, RenderManifest, Severity,
+    AppError, ContentHash, ErrorCode, ImportReport, ImportStatus, MusicXmlConverter,
+    RenderManifest, Severity,
 };
 
-/// Add notation losses observed while rendering an experimental Copisteria import.
+/// Add notation losses observed while rendering experimental imports.
 pub fn add_recognition_render_diagnostics(
     report: &mut ImportReport,
     render: &RenderManifest,
 ) -> Result<(), AppError> {
-    if report.model_service.as_deref() != Some("copisteria") {
+    let copisteria = report.model_service.as_deref() == Some("copisteria");
+    let musicxml = report.musicxml_converter == Some(MusicXmlConverter::Ossia);
+    if !copisteria && !musicxml {
         return Ok(());
     }
     let mut changed = false;
     for diagnostic in &render.diagnostics {
         let message = diagnostic.message.to_ascii_lowercase();
-        if diagnostic.severity == Severity::Info
-            || !(message.contains("discarding event")
+        let relevant = (copisteria
+            && (message.contains("discarding event")
                 || message.contains("unattached ")
-                || message.contains("programming error"))
-        {
+                || message.contains("programming error")))
+            || (musicxml && message.contains("slur"));
+        if diagnostic.severity == Severity::Info || !relevant {
             continue;
         }
         if !report.diagnostics.contains(diagnostic) {
