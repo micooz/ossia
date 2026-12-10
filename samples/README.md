@@ -54,7 +54,7 @@ mismatch is an error, not an invitation to use altered input silently.
   The files are downloaded from upstream, not redistributed here. Their
   individual reuse rights have not been established; consult the source before
   use or redistribution. The three photographs are pages of one work.
-- `urmp`: 10 source files from the [URMP mirror pinned by the MIDI benchmark](../benchmarks/midi-notation/README.md).
+- `urmp`: 10 source files from the [URMP mirror pinned by the MIDI benchmark](../benchmarks/midi/README.md).
   Mirror terms require source verification; these files are not redistributed
   in this repository.
 - The repository also includes small original LilyPond test fixtures in
@@ -63,15 +63,15 @@ mismatch is an error, not an invitation to use altered input silently.
 
 ## MIDI, audio and private files
 
-The existing [MIDI notation corpus](../benchmarks/midi-notation/corpus-evaluation/README.md)
+The existing [MIDI notation corpus](../benchmarks/pipeline/README.md)
 uses a separate pinned manifest and fetcher, including derivation of MIDI inputs.
 To place it in this sample directory:
 
 ```sh
 python3 -m venv /tmp/ossia-midi-samples
-/tmp/ossia-midi-samples/bin/pip install -r benchmarks/midi-notation/corpus-evaluation/requirements.txt
-/tmp/ossia-midi-samples/bin/python benchmarks/midi-notation/corpus-evaluation/fetch.py \
-  --manifest benchmarks/midi-notation/corpus-evaluation/corpus.json \
+/tmp/ossia-midi-samples/bin/pip install -r benchmarks/pipeline/requirements.txt
+/tmp/ossia-midi-samples/bin/python benchmarks/pipeline/fetch.py \
+  --manifest benchmarks/midi/corpus.json \
   --data-dir samples/data/midi-notation
 ```
 
@@ -106,10 +106,10 @@ profiling example and use a new results directory:
 
 ```sh
 cargo build --release -p ossia-models --features copisteria-profile --example copisteria_profile
-python3 benchmarks/copisteria/compare-first-edge.py \
+python3 benchmarks/omr/copisteria/compare-first-edge.py \
   target/release/examples/copisteria_profile MODEL_DIR .bench/copisteria-sample-results \
   --edge 1024 samples/data/score-images/collabscore/*.jpg
-python3 benchmarks/copisteria/compare-reference.py \
+python3 benchmarks/omr/copisteria/compare-reference.py \
   samples/data/score-images/collabscore/C036_0.annotations.json \
   samples/data/score-images/collabscore/C036_0.mei \
   samples/data/score-images/collabscore/C036_0.musicxml \
@@ -120,4 +120,4 @@ python3 benchmarks/copisteria/compare-reference.py \
 The result folders follow the command's sorted page order; inspect `results.json`
 before selecting a folder, and compare only successful outputs. Both programs
 and the quality metric's limitations are documented in
-[benchmarks/copisteria/README.md](../benchmarks/copisteria/README.md).
+[benchmarks/omr/copisteria/README.md](../benchmarks/omr/copisteria/README.md).

@@ -1,0 +1,73 @@
+[
+  {
+    "id": "bach-performance-auto",
+    "group": "human-performance",
+    "split": "previously-seen",
+    "title": "J. S. Bach: Fugue BWV 846, Shi05M",
+    "instrument": "piano",
+    "style": "Baroque",
+    "publisher": "https://github.com/fosfrancesco/asap-dataset",
+    "license": "CC BY-NC-SA 4.0",
+    "midiNotation": {
+      "engine": "ossia",
+      "beatSource": "auto"
+    },
+    "files": {
+      "input": {
+        "path": "bach-performance/source.mid",
+        "sha256": "1f38e29c907af9aa2f59b063b628f226ca8b0aa31e4e1a6ce629dd67548ab068",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Bach/Fugue/bwv_846/Shi05M.mid"
+      },
+      "reference_midi": {
+        "path": "bach-performance/reference.mid",
+        "sha256": "965a7e3fd012bf555d3732ba36709a0b1f0f013406802c79f71997f6c79c305a",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Bach/Fugue/bwv_846/midi_score.mid"
+      },
+      "reference_visual": {
+        "path": "bach-performance/reference.musicxml",
+        "sha256": "08bdd3ece9d84a5ec02baa53b8b86b5ef1369be0c9ef17a38c28951d6c7dc56d",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Bach/Fugue/bwv_846/xml_score.musicxml"
+      },
+      "annotations": {
+        "path": "bach-performance/annotations.txt",
+        "sha256": "ff94ae8083373edcf07cb1b515681aea89e55def7a78c1354a5f352848b695e9",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Bach/Fugue/bwv_846/Shi05M_annotations.txt"
+      }
+    }
+  },
+  {
+    "id": "bach-performance-duet",
+    "group": "human-performance",
+    "split": "previously-seen",
+    "title": "J. S. Bach: Fugue BWV 846, Shi05M",
+    "instrument": "piano",
+    "style": "Baroque",
+    "publisher": "https://github.com/fosfrancesco/asap-dataset",
+    "license": "CC BY-NC-SA 4.0",
+    "midiNotation": {
+      "engine": "duet"
+    },
+    "files": {
+      "input": {
+        "path": "bach-performance/source.mid",
+        "sha256": "1f38e29c907af9aa2f59b063b628f226ca8b0aa31e4e1a6ce629dd67548ab068",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Bach/Fugue/bwv_846/Shi05M.mid"
+      },
+      "reference_midi": {
+        "path": "bach-performance/reference.mid",
+        "sha256": "965a7e3fd012bf555d3732ba36709a0b1f0f013406802c79f71997f6c79c305a",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Bach/Fugue/bwv_846/midi_score.mid"
+      },
+      "reference_visual": {
+        "path": "bach-performance/reference.musicxml",
+        "sha256": "08bdd3ece9d84a5ec02baa53b8b86b5ef1369be0c9ef17a38c28951d6c7dc56d",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Bach/Fugue/bwv_846/xml_score.musicxml"
+      },
+      "annotations": {
+        "path": "bach-performance/annotations.txt",
+        "sha256": "ff94ae8083373edcf07cb1b515681aea89e55def7a78c1354a5f352848b695e9",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Bach/Fugue/bwv_846/Shi05M_annotations.txt"
+      }
+    }
+  }
+]

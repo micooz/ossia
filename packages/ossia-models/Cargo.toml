@@ -71,10 +71,10 @@ required-features = ["copisteria"]
 
 [[example]]
 name = "copisteria_profile"
-path = "../../benchmarks/copisteria/profile.rs"
+path = "../../benchmarks/omr/copisteria/profile.rs"
 required-features = ["copisteria-profile"]
 
 [[example]]
 name = "homr_native"
-path = "../../benchmarks/homr/native.rs"
+path = "../../benchmarks/omr/homr/native.rs"
 required-features = ["homr"]

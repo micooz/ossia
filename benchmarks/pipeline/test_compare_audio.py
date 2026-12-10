@@ -1,0 +1,70 @@
+import unittest
+import hashlib
+import json
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+from compare_audio import compare
+
+
+class CompareAudioTest(unittest.TestCase):
+    def test_cli_exits_nonzero_for_incomparable_results(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            case = {"id": "a", "modelService": "mobimml-piano", "files": {
+                "input": {"sha256": "wav"}, "performance_reference": {"sha256": "ref"}}}
+            manifest = root / "manifest.json"
+            manifest.write_text(json.dumps([case]))
+            result = root / "result.json"
+            result.write_text(json.dumps({"manifest_sha256": hashlib.sha256(manifest.read_bytes()).hexdigest(),
+                                          "cases": [{"id": "a", "status": "ok"}]}))
+            output = root / "comparison.json"
+            command = [sys.executable, str(Path(__file__).with_name("compare_audio.py")),
+                       "--before", str(result), "--after", str(result), "--before-manifest", str(manifest),
+                       "--after-manifest", str(manifest), "--output", str(output)]
+            self.assertEqual(subprocess.run(command, check=False).returncode, 1)
+            self.assertFalse(json.loads(output.read_text())[0]["comparable"])
+
+    def test_different_environment_is_not_comparable(self):
+        case = {"id": "a", "modelService": "mobimml-piano", "midiNotation": {"engine": "ossia", "beatSource": "midi"},
+                "files": {"input": {"sha256": "wav"}, "performance_reference": {"sha256": "ref"}}}
+        result = {"audio_model_sha256": {"model": "hash"}, "audio_metrics_sha256": "audio", "metrics_sha256": "score", "runner_sha256": "runner",
+                  "engine_manifest_sha256": "engine", "platform": "one", "machine": "arch", "python": "3", "scoring_environment": {"mido": "1", "python": "3", "machine": "arch", "platform": "one"}, "cli_sha256": "cli",
+                  "audio_service": "mobimml-piano", "cases": [{"id": "a", "status": "ok", "report": {"audioModel": {"runtime": "cpu"}}, "input_sha256": {"input": "wav", "performance_reference": "ref"}}]}
+        changed = {**result, "engine_manifest_sha256": "different"}
+        self.assertFalse(compare(result, changed, [case], [case])[0]["comparable"])
+
+    def test_model_and_reference_must_match(self):
+        case = {"id": "a", "modelService": "mobimml-piano", "midiNotation": {"engine": "ossia", "beatSource": "midi"},
+                "files": {"input": {"sha256": "wav"}, "performance_reference": {"sha256": "ref"}}}
+        result = {"audio_model_sha256": {"model": "hash"}, "audio_metrics_sha256": "audio", "metrics_sha256": "score", "runner_sha256": "runner",
+                  "engine_manifest_sha256": "engine", "platform": "os", "machine": "arch", "python": "3", "scoring_environment": {"mido": "1", "python": "3", "machine": "arch", "platform": "os"}, "cli_sha256": "cli",
+                  "audio_service": "mobimml-piano", "cases": [{"id": "a", "status": "ok", "report": {"audioModel": {"runtime": "cpu"}}, "input_sha256": {"input": "wav", "performance_reference": "ref"}, "transcription_metrics": {"onset": {"f1": 0.5}}}]}
+        self.assertTrue(compare(result, result, [case], [case])[0]["comparable"])
+        missing_observation = {**result, "cases": [{"id": "a", "status": "ok"}]}
+        self.assertFalse(compare(result, missing_observation, [case], [case])[0]["comparable"])
+        changed = {**result, "audio_model_sha256": {"model": "changed"}}
+        self.assertFalse(compare(result, changed, [case], [case])[0]["comparable"])
+        experiment = compare(result, changed, [case], [case], vary=["model"])[0]
+        self.assertTrue(experiment["comparable"])
+        self.assertEqual(experiment["mode"], "paired-experiment")
+        self.assertEqual(experiment["changes"][0]["field"], "audio_model_sha256")
+        self.assertFalse(compare(result, {**changed, "platform": "other"}, [case], [case], vary=["model"])[0]["comparable"])
+        changed = {**case, "files": {**case["files"], "performance_reference": {"sha256": "other"}}}
+        self.assertFalse(compare(result, result, [case], [changed])[0]["comparable"])
+
+    def test_auto_requires_recorded_beat_model(self):
+        case = {"id": "a", "modelService": "mobimml-piano", "midiNotation": {"engine": "ossia", "beatSource": "auto"},
+                "files": {"input": {"sha256": "wav"}, "performance_reference": {"sha256": "ref"}}}
+        result = {"audio_model_sha256": {"model": "hash"}, "audio_metrics_sha256": "audio", "metrics_sha256": "score", "runner_sha256": "runner",
+                  "engine_manifest_sha256": "engine", "platform": "os", "machine": "arch", "python": "3", "scoring_environment": {"mido": "1", "python": "3", "machine": "arch", "platform": "os"}, "cli_sha256": "cli",
+                  "audio_service": "mobimml-piano", "cases": [{"id": "a", "status": "ok", "report": {"audioModel": {"runtime": "cpu"}}, "input_sha256": {"input": "wav", "performance_reference": "ref"}}]}
+        self.assertFalse(compare(result, result, [case], [case])[0]["comparable"])
+        result["beat_model_sha256"] = {"beat": "hash"}
+        self.assertTrue(compare(result, result, [case], [case])[0]["comparable"])
+
+
+if __name__ == "__main__":
+    unittest.main()

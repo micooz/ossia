@@ -1,0 +1,145 @@
+{
+  "schema_version": 1,
+  "runs": [
+    {
+      "label": "piano",
+      "manifest_sha256": "454a7367223471711e50666aa1e1b016b4c0493052517c5b00aa892c11b55851",
+      "metrics_sha256": "577a2f69e94085fb4547c54f37d9b5332ffee90e2972f606eca6964e5db2a4bb",
+      "audio_metrics_sha256": "d3097d02e91200d9945bbb1f50fcc055f347b1346ab45aa267117725b4d912af",
+      "runner_sha256": "79507d9ff709b551435ac5449ee8b28ef8302d6c1756c0fd2b97d6253f067773",
+      "commit": "d4c04e1ff56ad0036aab512a6bcc003e772b5212",
+      "tracked_diff_sha256": "a620b6eca4c1480b00c1fa12dd7aa48209bbc9d7fbac70ea7bc1dfc18026d605",
+      "worktree_dirty": true,
+      "cli_sha256": "049c20bd4e530ef01504a80eb7ceda2e8e7f6a8beb93c470802c5a5e6868875c",
+      "engine_manifest_sha256": "f4e7eccb5f81a76a1e4a70cd91a72dcd38793089b110e1c82e32331786600edd",
+      "beat_model_sha256": null,
+      "duet_model_sha256": null,
+      "audio_model_sha256": {
+        "piano_transcription.onnx": "0e451a3dc04c4eba1b7ba980264ccaeafe45b115252d3d5892bbc5764c45356e"
+      },
+      "audio_service": "mobimml-piano",
+      "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+      "machine": "arm64",
+      "python": "3.13.11",
+      "cases": [
+        {
+          "id": "beethoven-10-1-mobimml",
+          "group": "audio-performance",
+          "split": "exploratory",
+          "midiNotation": {
+            "engine": "ossia",
+            "beatSource": "midi"
+          },
+          "files": {
+            "input": {
+              "path": "audio/maestro-asap/beethoven-10-1/audio.wav",
+              "sha256": "4b9790087c2361717fd50b27009fe7b9577fae6772c275bfdc8256fe6ca48436"
+            },
+            "performance_reference": {
+              "path": "audio/maestro-asap/beethoven-10-1/performance.mid",
+              "sha256": "944ed03d4781fa6945b712c80c6c22c2263834048779c83c5a391428d5044cbf"
+            }
+          },
+          "report": {
+            "status": "needs-confirmation",
+            "losses": [
+              "Automatic notation quantized the original MIDI timing",
+              "MIDI has no explicit instrument program for some notes; the default piano program was used",
+              "MIDI note velocities are not retained in the score",
+              "Notation uses the selected MIDI tempo and time signatures (default 120 BPM and 4/4 when missing), which may not match the performance",
+              "musicxml2ly: warning: Only up to 4 voices per staff are supported; expect wrong stem directions and collisions"
+            ],
+            "blocking": [],
+            "playbackError": null,
+            "measures": 30,
+            "voices": 8,
+            "noteEvents": 832,
+            "modelsUsed": [
+              "mobimml-piano"
+            ],
+            "midiNotation": {
+              "beatSource": "midi",
+              "engine": "ossia"
+            },
+            "engineBuildId": null,
+            "audioModel": {
+              "adapterVersion": "1",
+              "model": "ossia-music/piano-transcription-onnx",
+              "revision": "909c172ce0fc045c2953644aa7b9c85a7d428447",
+              "runtime": "ONNX Runtime 1.31 CPU"
+            },
+            "audioSourceFormat": "midi"
+          },
+          "transcription_metrics": {
+            "onset_tolerance_seconds": 0.05,
+            "onset": {
+              "reference": 591,
+              "output": 582,
+              "matched": 580,
+              "precision": 0.9965635738831615,
+              "recall": 0.9813874788494078,
+              "f1": 0.9889173060528559
+            },
+            "onset_and_duration": {
+              "reference": 591,
+              "output": 582,
+              "matched": 367,
+              "precision": 0.6305841924398625,
+              "recall": 0.6209813874788495,
+              "f1": 0.6257459505541347
+            }
+          },
+          "notation_complexity": {
+            "written_noteheads": 832,
+            "performed_attacks": 582,
+            "voices": 8,
+            "noteheads_per_attack": 1.429553264604811,
+            "source_status": "complete",
+            "performance_status": "complete"
+          },
+          "playback_performance_metrics": {
+            "onset_tolerance_seconds": 0.05,
+            "onset": {
+              "reference": 591,
+              "output": 582,
+              "matched": 580,
+              "precision": 0.9965635738831615,
+              "recall": 0.9813874788494078,
+              "f1": 0.9889173060528559
+            },
+            "onset_and_duration": {
+              "reference": 591,
+              "output": 582,
+              "matched": 363,
+              "precision": 0.6237113402061856,
+              "recall": 0.6142131979695431,
+              "f1": 0.618925831202046
+            }
+          },
+          "meter_output": [
+            [
+              "0",
+              "4",
+              "4"
+            ]
+          ],
+          "key_output": [],
+          "status": "ok",
+          "seconds": 23.71,
+          "modelService": "mobimml-piano",
+          "exports_sha256": {
+            "output.ly": "edf90ad468fab421fe0179d74fa7600ce09f13b42b62a71bcac6e692e6f09e3a",
+            "output.pdf": "68510347b1762b95b7ae9d32d5ed3bdfc0f4fed904ce2a37d9ebe19c1cbd9144",
+            "output.mid": "52a80be92620bd652a1809d0e8dac7cfaa6c3cf81146cd73472895950093c087",
+            "transcription.mid": "3bf387e5710efa96a95ce5ee5b0975ced4645cf15331e7443be2e012339f9915"
+          }
+        }
+      ],
+      "totals": {
+        "cases": 1,
+        "ok": 1,
+        "error": 0
+      }
+    }
+  ]
+}

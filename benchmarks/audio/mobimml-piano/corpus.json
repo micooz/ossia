@@ -1,0 +1,23 @@
+[
+  {
+    "id": "beethoven-10-1-mobimml",
+    "group": "audio-performance",
+    "split": "exploratory",
+    "instrument": "piano",
+    "modelService": "mobimml-piano",
+    "midiNotation": {
+      "engine": "ossia",
+      "beatSource": "midi"
+    },
+    "files": {
+      "input": {
+        "path": "audio/maestro-asap/beethoven-10-1/audio.wav",
+        "sha256": "4b9790087c2361717fd50b27009fe7b9577fae6772c275bfdc8256fe6ca48436"
+      },
+      "performance_reference": {
+        "path": "audio/maestro-asap/beethoven-10-1/performance.mid",
+        "sha256": "944ed03d4781fa6945b712c80c6c22c2263834048779c83c5a391428d5044cbf"
+      }
+    }
+  }
+]

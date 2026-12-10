@@ -11,6 +11,9 @@ use std::{
     time::{Duration, Instant},
 };
 
+#[path = "native_runtime/midi_import.rs"]
+mod midi_import;
+
 type Client = RunningService<RoleClient, ClientConfig>;
 fn command(executable: &Path, home: &Path, engine: &Path) -> tokio::process::Command {
     let mut command = tokio::process::Command::new(executable);

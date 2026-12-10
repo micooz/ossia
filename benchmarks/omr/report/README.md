@@ -1,0 +1,28 @@
+# OMR report
+
+[copisteria-baseline.json](copisteria-baseline.json) is the current Copisteria scan-to-score baseline;
+[comparison.json](comparison.json) records the service, input variant and
+converter probes. Its Copisteria original-input run was measured separately;
+compare provenance before using it to assess a change in the baseline. The
+separate [MusicXML conversion report](../../musicxml/report/comparison.json)
+contains the standalone converter comparison. The JSON files are the source of
+measured results and provenance; see the [runner guide](../README.md) for
+metrics, inputs and limitations.
+
+## Manual review
+
+The visual spot check of C036_0 found the main staves present but the title,
+lyrics and tempo text absent. The review did not compare every note. The
+reviewed LilyPond source has SHA-256
+`90051f9bb3fc7b21452f59c7ecfe23b1c545677feafd6451bcf754064aebc55e`.
+
+Audiveris diagnostics for the original scans reported insufficient staff-line
+spacing. The playback reference for R165_1 could not be parsed because of an
+unsupported key signature. Consult the full local artifacts for diagnostics.
+
+The recorded runs used a dirty workspace, so their Git commit alone does not
+reconstruct the executable. The service comparison ran concurrently and does
+not support a timing comparison. Some input-variant and converter probes used
+different runner or derivation hashes; interpret them as diagnostic probes.
+The samples are development or previously seen examples, their references have
+not all been checked against the scans, and model training overlap is unknown.

@@ -4,12 +4,15 @@
 import argparse
 import hashlib
 import json
+import os
+import platform
 import re
 import shutil
 import subprocess
 import tempfile
 from pathlib import Path
 from fractions import Fraction
+from datetime import datetime, timezone
 import sys
 
 sys.dont_write_bytecode = True
@@ -32,18 +35,82 @@ def run(command, directory):
     return subprocess.run(command, cwd=directory, capture_output=True, text=True, timeout=180)
 
 
+def checks_pass(results):
+    if not results:
+        return False
+    for row in results:
+        audit = row.get("audit", {})
+        if (row["convert_exit"] or row.get("probe_exit") != 0 or not audit
+            or audit["source_notes"] != audit["dest_notes"]
+            or audit["source_notes"] != audit["duration_and_onset_match"]
+            or audit["source_notes"] != audit["voice_matched_notes_per_measure"]
+            or audit["voice_unchecked_measures"]
+            or audit["ties_source"] != audit["ties_dest"]
+            or audit["ties_source"] != audit["ties_matched"]
+            or audit["source_clefs_including_initial"] != audit["clefs_matched"]
+            or audit["source_clefs_including_initial"] != audit["dest_clefs_including_initial_mapped"]
+            or audit["unmapped_dest_clef_staffs"]
+            or not row.get("overlapping_slurs", True)
+            or not all(row.get("feature_markers", {}).values())):
+            return False
+    return True
+
+
+def report_cases(results):
+    fields = ("sha256", "converter", "convert_exit", "probe_exit", "feature_markers",
+              "probe_rejections", "audit", "overlapping_slurs")
+    return [{"fixture": Path(row["input"]).name, **{k: row[k] for k in fields if k in row}}
+            for row in results]
+
+
+def digest(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def write_report(path, report):
+    contents = json.dumps(report, indent=2, ensure_ascii=False) + "\n"
+    name = None
+    try:
+        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent, delete=False) as stream:
+            name = stream.name
+            stream.write(contents)
+        os.replace(name, path)
+    finally:
+        if name and os.path.exists(name):
+            os.unlink(name)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--desktop", required=True, type=Path, help="Built ossia-desktop executable")
     parser.add_argument("--lilypond-bin", required=True, type=Path, help="Bundled LilyPond bin directory")
     parser.add_argument("--output", type=Path, help="Write JSON results here")
+    parser.add_argument("--report", type=Path, help="Replace a sanitized, provenance-bearing summary")
     parser.add_argument("--check", action="store_true", help="Fail if measured events or required feature markers do not match")
     parser.add_argument("inputs", nargs="*", type=Path, help="Additional MusicXML files")
     args = parser.parse_args()
+    if args.report and not args.output:
+        parser.error("--report requires --output to retain the complete results")
+    if args.report and args.output.resolve() == args.report.resolve():
+        parser.error("--report and --output must be different files")
     desktop = args.desktop.resolve(strict=True)
     lilypond = (args.lilypond_bin / "lilypond").resolve(strict=True)
     lilypond_converter = (args.lilypond_bin / "musicxml2ly").resolve(strict=True)
     inputs = sorted(FIXTURES.glob("*.musicxml")) + [p.resolve(strict=True) for p in args.inputs]
+    if args.report:
+        diff = subprocess.check_output(["git", "diff", "HEAD", "--binary"], cwd=ROOT)
+        provenance = {
+            "measured_on": datetime.now(timezone.utc).isoformat(),
+            "commit": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
+            "worktree_dirty": bool(subprocess.check_output(["git", "status", "--porcelain"], cwd=ROOT)),
+            "tracked_diff_sha256": hashlib.sha256(diff).hexdigest(),
+            "executable_sha256": digest(desktop), "lilypond_sha256": digest(lilypond),
+            "musicxml2ly_sha256": digest(lilypond_converter),
+            "engine_resources_sha256": digest(args.lilypond_bin.resolve().parent / "resources.json"),
+            "runner_sha256": digest(Path(__file__)), "audit_sha256": digest(Path(__file__).with_name("audit.py")),
+            "probe_sha256": {name: digest(PROBE / name) for name in ("extract.ily", "tablature.ily")},
+            "platform": platform.platform(), "machine": platform.machine(), "python": platform.python_version(),
+        }
     results = []
     with tempfile.TemporaryDirectory(prefix="ossia-xml-benchmark-") as root:
         for index, source in enumerate(inputs):
@@ -106,22 +173,12 @@ def main():
     if args.output:
         args.output.write_text(data + "\n")
     print(data)
-    if args.check:
-        for row in results:
-            audit = row.get("audit", {})
-            if (row["convert_exit"] or row.get("probe_exit") != 0 or not audit
-                or audit["source_notes"] != audit["dest_notes"]
-                or audit["source_notes"] != audit["duration_and_onset_match"]
-                or audit["source_notes"] != audit["voice_matched_notes_per_measure"]
-                or audit["voice_unchecked_measures"]
-                or audit["ties_source"] != audit["ties_dest"]
-                or audit["ties_source"] != audit["ties_matched"]
-                or audit["source_clefs_including_initial"] != audit["clefs_matched"]
-                or audit["source_clefs_including_initial"] != audit["dest_clefs_including_initial_mapped"]
-                or audit["unmapped_dest_clef_staffs"]
-                or not row.get("overlapping_slurs", True)
-                or not all(row.get("feature_markers", {}).values())):
-                sys.exit(1)
+    passed = checks_pass(results)
+    if args.report:
+        write_report(args.report, {"schema_version": 1, **provenance,
+                                   "check_passed": passed, "cases": report_cases(results)})
+    if args.check and not passed:
+        sys.exit(1)
 
 
 if __name__ == "__main__":
