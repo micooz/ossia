@@ -9,6 +9,8 @@
 node_modules/
 .pnpm-store/
 .DS_Store
+__pycache__/
+*.py[cod]
 
 # Build and generated files
 /target/
