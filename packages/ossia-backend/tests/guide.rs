@@ -121,13 +121,11 @@ fn guide_documents_opt_in_convert_source() {
 #[test]
 fn guide_lists_import_inputs() {
     for required in [
-        "one local file by absolute path",
         "`.musicxml`, `.xml`",
         "`.mxl`",
         "`.mid`, `.midi`",
         "`.jpg`, `.jpeg`",
         "`.tif`, `.tiff`",
-        "`waitMs` is limited to 30 seconds",
     ] {
         assert!(all_guide_text().contains(required), "{required}");
     }

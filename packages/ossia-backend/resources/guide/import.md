@@ -21,9 +21,6 @@ For score creation and editing, see [Create and edit](editing.md). For verificat
 
 ## Import inputs
 
-`ossia_import` and `ossia_convert` accept one local file by absolute path;
-the format is inferred from its extension unless specified.
-
 ### LilyPond (`.ly`)
 
 LilyPond source requires a supported, consistent top-level `\version`. To
@@ -84,14 +81,11 @@ voices and playback. If you cannot analyze the audio, say so.
 
 ### Image and PDF (`.pdf`, `.png`, `.jpg`, `.jpeg`, `.tif`, `.tiff`)
 
-Call `ossia_model_services` (CLI: `ossia model-services`) to find
-enabled, ready `score_transcription` services. If none is suitable, pass
-`all: true` (CLI: `--all`) to inspect disabled or unavailable services and their
-remedies. Choose a service that supports the
-input, and honor the user's choice or restrictions. Pass `id` (CLI: `--id ID`)
-to read each selected model's limitations and licensing before using it. Remote
-readiness does not establish connectivity. Notify the user before uploading the original to a remote service;
-use the same service when confirming.
+Call `ossia_model_services` (CLI: `ossia model-services`) to find a suitable
+`score_transcription` service. Honor the user's choice or restrictions, and read
+each selected model's limitations and licensing before using it. Notify the user
+before uploading the original to a remote service; use the same service when
+confirming.
 
 If image quality may be causing errors, use `ossia_utils` (CLI: `ossia utils`)
 to resize an image, enhance it with a ready `image_enhancement` model, or render

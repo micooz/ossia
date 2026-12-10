@@ -22,11 +22,8 @@ Scaffolds other than Jianpu use LilyPond's default A4 portrait layout.
 
 ## Selections
 
-`ossia_context` returns the document's selection, shared by its browser tabs.
-Refresh context before using retained source spans. `selection.targets` contains
-`measure` targets with a `locator`, or `element` targets with an `elementId`.
-Matching `regions` provide authoritative source spans, element
-types and printed `occurrences`.
+Selections are shared by a document's browser tabs. Refresh `ossia_context`
+before using retained source spans.
 
 Selecting a note includes its complete tie chain and attached ornaments,
 articulations and fingerings. Their regions are separate source objects; inspect
@@ -57,23 +54,12 @@ ask the user to select and annotate again after editing.
 
 ## Freehand drawing data
 
-Use `ossia_read_drawing` to inspect a score's shared drawing. Follow `nextOffset`
-with the same page filter and revision. A stroke that exceeds the response
-limit must be exported to a file instead.
-
-For backup or migration, pass an absolute, unused `outputPath` to export the
-complete drawing as JSON. Import it into the destination with
-`ossia_write_drawing`, the destination's current `expectedRevision`, and
-`change: {"kind":"import","inputPath":"/absolute/path.json"}`. Files are
-limited to 32 MiB; existing output files are never overwritten. The exported
-revision belongs to the source and does not authorize a destination write.
-
-For local changes, `change.kind:"edit"` applies edits to the original revision;
-`change: {"kind":"replace","strokes":[]}` clears all ink. Coordinates and width
-are page-relative: points are in 0–1 and width is greater than 0 and at most 1.
-Read again after a conflict rather than overwriting another editor's changes.
-Drawings are independent of score versions; a different layout may place strokes
-over different notation.
+For backup or migration, export the drawing with `ossia_read_drawing` and import
+it with `ossia_write_drawing`. The exported revision belongs to the source and
+does not authorize a destination write. Read again after a conflict rather than
+overwriting another editor's changes. Drawings are independent of score versions.
+Points use page-relative coordinates from 0 to 1; width is greater than 0 and at
+most 1.
 
 ## Edit an existing score
 
@@ -81,22 +67,12 @@ over different notation.
    with the selected `documentId` to inspect its current state.
 2. Call `ossia_edit` with action `begin`, the current `baseVersionId`, and the
    exact `expectedSourceHash`. Keep `editId` private.
-3. Use `ossia_read_source` with that source hash. Start with
-   `{"kind":"start"}` or `{"kind":"line","line":N}`. Continue with the returned
-   `next` span while `complete` is false. Exact ranges use
-   `{"kind":"span","span":...}`. Read through this tool even when you authored the
-   host file: its spans are authoritative. Do not compute byte offsets yourself.
-   Set `includeLineSpans:true` when the returned page will be edited. `lineSpans`
-   mirrors each returned line fragment, including a partial first or last line,
-   so the span can be passed directly to `ossia_write_source`.
-4. Use `ossia_write_source` with `change.kind = "edit"` and non-overlapping edits:
-   at most 65,536 edits, 16 MiB of edit payload and a 1 MiB result.
-   Every edit supplies an exact `span`, its `expectedText`, and
-   `replacement`; empty expected text inserts and empty replacement deletes.
-   Reserve `change.kind = "replace"` for a deliberate whole-file rewrite. Do not
-   edit the source file directly. Keep the returned new `sourceHash`. Set
-   `"preview": false` when you will call `ossia_check` immediately; otherwise the
-   file watcher also compiles an SVG-only preview.
+3. Read through `ossia_read_source` even when you authored the host file: its
+   spans are authoritative. Do not compute byte offsets yourself. Use
+   `includeLineSpans:true` for editable line fragments.
+4. Use `ossia_write_source` for non-overlapping edits. Reserve whole-source
+   replacement for a deliberate rewrite. Do not edit the source file directly.
+   Keep the returned new `sourceHash` for the check.
 5. Call `ossia_check` with the returned source hash and the same `editId`. Add
    `expect` or `reference` when musical intent is known. Pass `waitMs`, or poll `ossia_job`.
    Inspect the check result and verification, then inspect a preview. Repeat
@@ -104,10 +80,8 @@ over different notation.
    check ran: declared expectations must also have verification status `passed`
    before commit. See [Evidence and checks](evidence.md) for verification and
    [Rendering and output](output.md) for rendered structure.
-6. Call `ossia_commit` when ready with `editId`, `expectedSourceHash` and
-   `summary`; document and base version are derived from the edit. If it
-   conflicts, reread context and do not overwrite another task. Auto-preview does
-   not authorize commit.
+6. Call `ossia_commit` when ready. If it conflicts, reread context and do not
+   overwrite another task. Auto-preview does not authorize commit.
 
 ## Edit sessions
 

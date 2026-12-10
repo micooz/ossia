@@ -4,14 +4,11 @@ For the edit workflow, see [Create and edit](editing.md). For rendered structure
 
 ## Immutable evidence and reference checks
 
-Use `ossia_evidence` to inspect an existing version or completed job without
-editing it. The first request may create a durable evidence job; later requests
-reuse the report. Music events appear in the bounded `page`; `job.result` is null.
+The first `ossia_evidence` request may create a durable evidence job; later
+requests reuse the report.
 
-`measureRange` is an inclusive one-based range. It filters both source and
-performance notes by their own measure number. `voice` filters source events;
-`track` and `channel` filter performance notes. Invalid ranges and incompatible
-filters fail explicitly. Simultaneous source branches use stable names such as
+`measureRange` filters source and performance notes by their own measure number.
+Simultaneous source branches use stable names such as
 `left[1]` and `left[2]` in source order.
 
 Source measure numbers come from explicit bar boundaries (`|` or `\bar`) and
@@ -33,17 +30,6 @@ assignments are ignored. Chord mode, repeats with unresolved expansion, semantic
 includes and opaque Scheme remain conservative. A partial source report does
 not make performed-note evidence unavailable.
 
-Import and check accept either `expect` or `reference`, never both:
-
-```json
-{
-  "reference": {
-    "source": { "kind": "version", "versionId": "…" },
-    "comparison": "performance"
-  }
-}
-```
-
 `performance` compares the multiset of performed notes by pitch, quarter-note
 start and duration; track order, channel and MIDI file order are ignored.
 `tracks` also includes track and channel. Differences report missing and extra
@@ -57,8 +43,6 @@ existing library version is the intended base. Do not search for or import a
 public-domain reference merely to validate an ordinary new score. If the user
 does provide a reference file, import it once as a normal document and use its
 `versionId`; there is no direct external-file reference API.
-
-Use `measureRange` on source or performance evidence to keep the answer small.
 
 ## Musical checks
 
@@ -74,9 +58,8 @@ channel identifiers from the report. Simultaneous notes
 sort by pitch. Missing timing, SMPTE and format-2 cannot pass timing conditions.
 Empty expectations and zero denominators are invalid.
 
-A check result contains `render`, `music`, and `verification`. Compilation success
-and intent verification are independent. A failed/unavailable expectation keeps
-preview evidence but authorizes no commit. The latest explicit check supersedes
+Compilation success and intent verification are independent. A failed or
+unavailable expectation keeps preview evidence but authorizes no commit. The latest explicit check supersedes
 older checks; automatic previews never authorize a commit. Do not drop an
 expectation just to make a check pass. For an older job without recorded evidence,
 call `ossia_evidence` with its `jobId`; do not treat missing evidence as success.
