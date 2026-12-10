@@ -4,6 +4,8 @@ mod duet;
 pub use duet::*;
 mod copisteria;
 pub use copisteria::*;
+mod homr;
+pub use homr::*;
 mod mobimml_piano;
 pub use mobimml_piano::*;
 mod muscriptor;

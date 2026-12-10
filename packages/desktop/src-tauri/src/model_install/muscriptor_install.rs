@@ -56,26 +56,30 @@ impl Manager {
             .into_iter()
             .map(|model| {
                 let task = self.task(model);
-                let state = task.lock().unwrap_or_else(|e| e.into_inner());
                 let installed = ossia_backend::muscriptor::installed_release(home, model);
+                let verification_error = installed.as_ref().and_then(|release| {
+                    ossia_backend::dependency_updates::muscriptor_error(home, model, release)
+                });
                 let target = ossia_backend::muscriptor::model(model);
+                let state = task.lock().unwrap_or_else(|e| e.into_inner());
                 MuscriptorModelStatus {
                     model,
                     recommended: model == MuscriptorVariant::MediumFp16,
                     enabled: selected.contains(&model),
-                    installed: installed.is_some(),
+                    installed: installed.is_some() && verification_error.is_none(),
                     installed_version: installed.map(|release| release.revision.to_owned()),
                     installed_source: installed.map(|release| release.repository.to_owned()),
                     target_version: target.revision.to_owned(),
                     target_source: target.repository.to_owned(),
-                    update_available: ossia_backend::dependency_updates::is_update(
-                        installed.map(|release| release.revision),
-                        target.revision,
-                    ),
+                    update_available: verification_error.is_none()
+                        && ossia_backend::dependency_updates::is_update(
+                            installed.map(|release| release.revision),
+                            target.revision,
+                        ),
                     downloading: state.downloading,
                     waiting: state.waiting,
                     progress: state.progress,
-                    error: state.error.clone(),
+                    error: state.error.clone().or(verification_error),
                     cleanup_error: state.cleanup_error.clone(),
                 }
             })

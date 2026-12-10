@@ -263,6 +263,7 @@ pub enum DependencyDescriptionKey {
     MobimmlPianoDescription,
     RealesrganDescription,
     CopisteriaDescription,
+    HomrDescription,
     #[default]
     OmrLocalLicense,
     OmrLanguageEnglishInstalledDescription,
@@ -278,6 +279,7 @@ impl DependencyDescriptionKey {
             Self::MobimmlPianoDescription => "mobimmlPianoDescription",
             Self::RealesrganDescription => "realesrganDescription",
             Self::CopisteriaDescription => "copisteriaDescription",
+            Self::HomrDescription => "homrDescription",
             Self::OmrLocalLicense => "omrLocalLicense",
             Self::OmrLanguageEnglishInstalledDescription => {
                 "omrLanguageEnglishInstalledDescription"

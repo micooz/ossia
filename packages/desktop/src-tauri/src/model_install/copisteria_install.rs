@@ -30,11 +30,11 @@ fn failure(error: impl std::fmt::Display) -> AppError {
 impl Manager {
     pub fn status(&self, home: &Path) -> Result<ossia_types::CopisteriaStatus> {
         let preferences = ossia_backend::preferences::load(home)?;
-        let state = self.state.lock().unwrap_or_else(|e| e.into_inner());
         let installed = ossia_backend::copisteria::installed_release(home);
         let present = installed.is_some();
         let verification_error = installed
             .and_then(|release| ossia_backend::dependency_updates::copisteria_error(home, release));
+        let state = self.state.lock().unwrap_or_else(|e| e.into_inner());
         Ok(ossia_types::CopisteriaStatus {
             description_key: ossia_types::DependencyDescriptionKey::CopisteriaDescription,
             supported: ossia_backend::copisteria::supported(),

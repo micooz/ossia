@@ -157,6 +157,7 @@ When importing a score from an image or PDF, you can choose a local recognition 
 
 - **[Audiveris](https://github.com/Audiveris/audiveris)** recognizes printed staff notation. It is open-source software licensed under [AGPL-3.0-or-later](https://github.com/Audiveris/audiveris/blob/master/LICENSE); optional language data can help recognize lyrics and score text.
 - **[Copisteria / copista](https://huggingface.co/kobimusic/copista-28m)** recognizes staff notation locally. The copista model is licensed under Apache-2.0.
+- **[homr](https://github.com/liebharc/homr)** recognizes staff notation from images and PDFs locally using ONNX models. Its code is AGPL-3.0, and upstream also offers its weights under CC BY-SA 4.0. The pinned model's training data includes Camera-PrIMuS; see the [version-specific licensing FAQ](https://github.com/liebharc/homr/blob/v0.7.1/LICENSE_FAQ.md) when evaluating commercial use.
 - **[Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN)** enlarges and enhances low-resolution images before recognition. Its code is licensed under BSD-3-Clause; the upstream checkpoint does not have a separate license declaration.
 
 Check the recognition result against the original score.

@@ -99,6 +99,7 @@ fn main() {
         OssiaOmrSettingsChange,
         AudiverisInstallStatus,
         CopisteriaStatus,
+        HomrStatus,
         MuscriptorInstallStatus,
         MobimmlPianoStatus,
         BeatThisStatus,

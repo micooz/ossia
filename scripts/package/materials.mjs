@@ -153,6 +153,7 @@ function notices(manifest) {
     'The DuET adapter derives from the MIT-licensed DuET inference implementation; its license is included as `licenses/duet-inference-MIT.txt`. DuET model weights have separate terms.',
     'The optical music recognition implementation adapts Copisteria by KobiMusic (https://github.com/kobimusic/copisteria, Apache-2.0) and the MusicOCR port (https://github.com/pauldubois98/OpticalMusicRecognition, MIT); their licenses and notices are included under `licenses/copisteria/`.',
     'The MusicXML converter adapts music21-rs (https://github.com/micooz/music21-rs) and music21; their AGPL and BSD licenses are included under licenses/rust/ossia-musicxml2ly@<version>/.',
+    'The homr recognition pipeline adapts homr-rs (https://github.com/pzfreo/homr-rs, AGPL-3.0-only) and homr (https://github.com/liebharc/homr, AGPL-3.0). Model weights are also offered under CC BY-SA 4.0 by the homr contributors (https://github.com/liebharc/homr/blob/main/LICENSE_WEIGHTS.md); training data terms are described at https://github.com/liebharc/homr/blob/v0.7.1/LICENSE_FAQ.md.',
     '',
   );
   const groups = new Map();
@@ -206,6 +207,11 @@ export function materials(stage, target, entry) {
       path.join(ROOT, 'packages/ossia-models/src/copisteria', name),
       path.join(copisteria, name),
     );
+  }
+  const homr = path.join(licenses, 'homr');
+  fs.mkdirSync(homr, { recursive: true });
+  for (const name of ['LICENSE.upstream', 'LICENSE.OpenCV', 'NOTICE']) {
+    fs.copyFileSync(path.join(ROOT, 'packages/ossia-models/src/homr', name), path.join(homr, name));
   }
   const engineLicenses = path.join(licenses, 'engine');
   fs.mkdirSync(engineLicenses, { recursive: true });

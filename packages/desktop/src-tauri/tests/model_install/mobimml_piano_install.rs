@@ -1,7 +1,25 @@
 use super::*;
 
 #[test]
-fn old_release_remains_available_and_reports_the_update() {
+fn same_size_corruption_is_not_installed() {
+    if !ossia_backend::audio_models::supported() {
+        return;
+    }
+    let home = tempfile::tempdir().unwrap();
+    let release = ossia_backend::mobimml_piano::target();
+    let dir = ossia_backend::mobimml_piano::release_dir(home.path(), release);
+    std::fs::create_dir_all(&dir).unwrap();
+    std::fs::File::create(dir.join(release.filename))
+        .unwrap()
+        .set_len(release.size)
+        .unwrap();
+    let status = Manager::default().status(home.path()).unwrap();
+    assert!(!status.installed && status.error.unwrap().contains("checksum mismatch"));
+    assert_eq!(status.installed_version.as_deref(), Some(release.revision));
+}
+
+#[test]
+fn corrupt_old_release_keeps_its_identity_and_reports_error() {
     if !ossia_backend::audio_models::supported() {
         return;
     }
@@ -14,7 +32,12 @@ fn old_release_remains_available_and_reports_the_update() {
         .set_len(old.size)
         .unwrap();
     let status = Manager::default().status(home.path()).unwrap();
-    assert!(status.installed && status.update_available);
+    assert!(!status.installed && !status.update_available);
+    assert!(status
+        .error
+        .as_deref()
+        .unwrap()
+        .contains("checksum mismatch"));
     assert_eq!(status.installed_version.as_deref(), Some(old.revision));
     assert_eq!(status.installed_source.as_deref(), Some(old.repository));
     assert_eq!(

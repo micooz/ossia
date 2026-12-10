@@ -1,6 +1,7 @@
 mod client;
 pub(super) mod config;
 mod copisteria;
+mod homr;
 mod local;
 pub(super) use super::model_services as services;
 
@@ -30,6 +31,9 @@ pub(crate) fn transcribe(
     }
     if service == "copisteria" {
         return copisteria::transcribe(home, format, input, context);
+    }
+    if service == "homr" {
+        return homr::transcribe(home, format, input, context);
     }
     let preferences = crate::preferences::load(home)?;
     if services::fingerprint_preferences(&preferences, service)? != context.model_service_config {

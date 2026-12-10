@@ -281,7 +281,10 @@ export function AudioSettingsPage({
                 )}
               </div>
             </div>
-            {(status?.enabled || status?.models.some((entry) => entry.updateAvailable)) &&
+            {(status?.enabled ||
+              status?.models.some(
+                (entry) => entry.updateAvailable || (entry.error && entry.installedVersion),
+              )) &&
               models.map((model) => {
                 const state = status.models.find((entry) => entry.model === model.id);
                 if (!state) return null;
@@ -359,7 +362,7 @@ export function AudioSettingsPage({
                           {t('audioDownloading', { percent: state.progress })}
                         </span>
                       )}
-                      {state.installed && state.downloading && (
+                      {(state.installed || state.installedVersion) && state.downloading && (
                         <button
                           className="secondary-button"
                           type="button"
@@ -374,7 +377,21 @@ export function AudioSettingsPage({
                           {t('cancel')}
                         </button>
                       )}
-                      {state.installed && (
+                      {!state.installed && !state.downloading && state.error && (
+                        <button
+                          className="secondary-button"
+                          type="button"
+                          disabled={!native || busy || !status.enabled || !status.supported}
+                          onClick={() =>
+                            state.enabled
+                              ? void modelAction('management_muscriptor_reinstall', model.id)
+                              : void setModel(model.id, true)
+                          }
+                        >
+                          {t('audioRetry')}
+                        </button>
+                      )}
+                      {(state.installed || state.installedVersion) && (
                         <DeleteDownloadButton
                           label={model.label}
                           disabled={!native || busy || state.downloading}

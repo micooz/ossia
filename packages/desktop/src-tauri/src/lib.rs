@@ -9,7 +9,7 @@ mod window;
 
 use model_install::{
     audiveris_install, audiveris_languages, beat_this_install, copisteria_install, duet_install,
-    mobimml_piano_install, muscriptor_install, realesrgan_install,
+    homr_install, mobimml_piano_install, muscriptor_install, realesrgan_install,
 };
 
 use ossia_backend::{
@@ -81,9 +81,10 @@ struct Management {
     beat_this_install: beat_this_install::Manager,
     duet_install: duet_install::Manager,
     copisteria_install: copisteria_install::Manager,
+    homr_install: homr_install::Manager,
 }
 
-fn config(state: &tauri::State<'_, Management>) -> Result<server::Config> {
+fn config(state: &Management) -> Result<server::Config> {
     state.config.clone()
 }
 
@@ -515,6 +516,7 @@ async fn management_preferences_change(
         ossia_omr_provider: previous.ossia_omr_provider,
         audiveris_enabled: previous.audiveris_enabled,
         copisteria_enabled: previous.copisteria_enabled,
+        homr_enabled: previous.homr_enabled,
         muscriptor_enabled: previous.muscriptor_enabled,
         muscriptor_models: previous.muscriptor_models.clone(),
         realesrgan_enabled: previous.realesrgan_enabled,
@@ -613,28 +615,133 @@ async fn management_preferences_change(
 async fn management_mobimml_piano_status(
     state: tauri::State<'_, Management>,
 ) -> Result<ossia_types::MobimmlPianoStatus> {
-    state.mobimml_piano_install.status(&config(&state)?.home)
+    let state = state.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        state.mobimml_piano_install.status(&config(&state)?.home)
+    })
+    .await
+    .map_err(storage)?
 }
 
 #[tauri::command]
 async fn management_beat_this_status(
     state: tauri::State<'_, Management>,
 ) -> Result<ossia_types::BeatThisStatus> {
-    state.beat_this_install.status(&config(&state)?.home)
+    let state = state.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        state.beat_this_install.status(&config(&state)?.home)
+    })
+    .await
+    .map_err(storage)?
 }
 
 #[tauri::command]
 async fn management_duet_status(
     state: tauri::State<'_, Management>,
 ) -> Result<ossia_types::DuetStatus> {
-    state.duet_install.status(&config(&state)?.home)
+    let state = state.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || state.duet_install.status(&config(&state)?.home))
+        .await
+        .map_err(storage)?
 }
 
 #[tauri::command]
 async fn management_copisteria_status(
     state: tauri::State<'_, Management>,
 ) -> Result<ossia_types::CopisteriaStatus> {
-    state.copisteria_install.status(&config(&state)?.home)
+    let state = state.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        state.copisteria_install.status(&config(&state)?.home)
+    })
+    .await
+    .map_err(storage)?
+}
+
+#[tauri::command]
+async fn management_homr_status(
+    state: tauri::State<'_, Management>,
+) -> Result<ossia_types::HomrStatus> {
+    let state = state.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || state.homr_install.status(&config(&state)?.home))
+        .await
+        .map_err(storage)?
+}
+
+#[tauri::command]
+async fn management_homr_set_enabled(
+    state: tauri::State<'_, Management>,
+    enabled: bool,
+) -> Result<()> {
+    let state = state.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        let home = config(&state)?.home;
+        if enabled && !ossia_backend::homr::supported() {
+            return Err(AppError::new(
+                ErrorCode::RuntimeUnavailable,
+                "homr requires an Apple Silicon Mac or Windows x64",
+            ));
+        }
+        let _file_guard = ossia_backend::preferences::lock(&home)?;
+        let _guard = state
+            .preferences_lock
+            .lock()
+            .map_err(|_| storage("preferences lock is poisoned"))?;
+        let mut preferences = ossia_backend::preferences::load(&home)?;
+        preferences.homr_enabled = enabled;
+        ossia_backend::preferences::save(&home, &preferences)?;
+        if enabled && !state.homr_install.status(&home)?.installed {
+            state.homr_install.install(home);
+        } else if !enabled {
+            state.homr_install.cancel();
+        }
+        Ok(())
+    })
+    .await
+    .map_err(storage)?
+}
+
+#[tauri::command]
+async fn management_homr_cancel(state: tauri::State<'_, Management>) -> Result<()> {
+    state.homr_install.cancel();
+    Ok(())
+}
+
+#[tauri::command]
+async fn management_homr_delete(state: tauri::State<'_, Management>) -> Result<()> {
+    state.homr_install.delete(&config(&state)?.home).await
+}
+
+#[tauri::command]
+async fn management_homr_reinstall(state: tauri::State<'_, Management>) -> Result<()> {
+    let home = config(&state)?.home;
+    if !ossia_backend::homr::supported() || !ossia_backend::preferences::load(&home)?.homr_enabled {
+        return Err(AppError::new(
+            ErrorCode::RuntimeUnavailable,
+            "homr is not enabled or supported",
+        ));
+    }
+    state.homr_install.install(home);
+    Ok(())
+}
+
+#[tauri::command]
+async fn management_homr_update(state: tauri::State<'_, Management>) -> Result<()> {
+    let state = state.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        let home = config(&state)?.home;
+        ensure_model_update_backend(&home)?;
+        let status = state.homr_install.status(&home)?;
+        if !status.supported || !status.update_available || status.downloading {
+            return Err(AppError::new(
+                ErrorCode::RuntimeUnavailable,
+                "homr update is unavailable",
+            ));
+        }
+        state.homr_install.install(home);
+        Ok(())
+    })
+    .await
+    .map_err(storage)?
 }
 
 #[tauri::command]
@@ -642,27 +749,32 @@ async fn management_copisteria_set_enabled(
     state: tauri::State<'_, Management>,
     enabled: bool,
 ) -> Result<()> {
-    let home = config(&state)?.home;
-    if enabled && !ossia_backend::copisteria::supported() {
-        return Err(AppError::new(
-            ErrorCode::RuntimeUnavailable,
-            "Copisteria is not supported on this platform",
-        ));
-    }
-    let _file_guard = ossia_backend::preferences::lock(&home)?;
-    let _guard = state
-        .preferences_lock
-        .lock()
-        .map_err(|_| storage("preferences lock is poisoned"))?;
-    let mut preferences = ossia_backend::preferences::load(&home)?;
-    preferences.copisteria_enabled = enabled;
-    ossia_backend::preferences::save(&home, &preferences)?;
-    if enabled && !state.copisteria_install.status(&home)?.installed {
-        state.copisteria_install.install(home);
-    } else if !enabled {
-        state.copisteria_install.cancel();
-    }
-    Ok(())
+    let state = state.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        let home = config(&state)?.home;
+        if enabled && !ossia_backend::copisteria::supported() {
+            return Err(AppError::new(
+                ErrorCode::RuntimeUnavailable,
+                "Copisteria is not supported on this platform",
+            ));
+        }
+        let _file_guard = ossia_backend::preferences::lock(&home)?;
+        let _guard = state
+            .preferences_lock
+            .lock()
+            .map_err(|_| storage("preferences lock is poisoned"))?;
+        let mut preferences = ossia_backend::preferences::load(&home)?;
+        preferences.copisteria_enabled = enabled;
+        ossia_backend::preferences::save(&home, &preferences)?;
+        if enabled && !state.copisteria_install.status(&home)?.installed {
+            state.copisteria_install.install(home);
+        } else if !enabled {
+            state.copisteria_install.cancel();
+        }
+        Ok(())
+    })
+    .await
+    .map_err(storage)?
 }
 
 #[tauri::command]
@@ -694,17 +806,22 @@ async fn management_copisteria_reinstall(state: tauri::State<'_, Management>) ->
 
 #[tauri::command]
 async fn management_copisteria_update(state: tauri::State<'_, Management>) -> Result<()> {
-    let home = config(&state)?.home;
-    ensure_model_update_backend(&home)?;
-    let status = state.copisteria_install.status(&home)?;
-    if !status.supported || !status.update_available || status.downloading {
-        return Err(AppError::new(
-            ErrorCode::RuntimeUnavailable,
-            "Copisteria update is unavailable",
-        ));
-    }
-    state.copisteria_install.install(home);
-    Ok(())
+    let state = state.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        let home = config(&state)?.home;
+        ensure_model_update_backend(&home)?;
+        let status = state.copisteria_install.status(&home)?;
+        if !status.supported || !status.update_available || status.downloading {
+            return Err(AppError::new(
+                ErrorCode::RuntimeUnavailable,
+                "Copisteria update is unavailable",
+            ));
+        }
+        state.copisteria_install.install(home);
+        Ok(())
+    })
+    .await
+    .map_err(storage)?
 }
 
 #[tauri::command]
@@ -712,27 +829,32 @@ async fn management_beat_this_set_enabled(
     state: tauri::State<'_, Management>,
     enabled: bool,
 ) -> Result<()> {
-    let home = config(&state)?.home;
-    if enabled && !ossia_backend::audio_models::supported() {
-        return Err(AppError::new(
-            ErrorCode::RuntimeUnavailable,
-            "Beat This! is not supported on this platform",
-        ));
-    }
-    let _file_guard = ossia_backend::preferences::lock(&home)?;
-    let _guard = state
-        .preferences_lock
-        .lock()
-        .map_err(|_| storage("preferences lock is poisoned"))?;
-    let mut preferences = ossia_backend::preferences::load(&home)?;
-    preferences.beat_this_enabled = enabled;
-    ossia_backend::preferences::save(&home, &preferences)?;
-    if enabled && !ossia_backend::beat_this::installed(&home) {
-        state.beat_this_install.install(home);
-    } else if !enabled {
-        state.beat_this_install.cancel();
-    }
-    Ok(())
+    let state = state.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        let home = config(&state)?.home;
+        if enabled && !ossia_backend::audio_models::supported() {
+            return Err(AppError::new(
+                ErrorCode::RuntimeUnavailable,
+                "Beat This! is not supported on this platform",
+            ));
+        }
+        let _file_guard = ossia_backend::preferences::lock(&home)?;
+        let _guard = state
+            .preferences_lock
+            .lock()
+            .map_err(|_| storage("preferences lock is poisoned"))?;
+        let mut preferences = ossia_backend::preferences::load(&home)?;
+        preferences.beat_this_enabled = enabled;
+        ossia_backend::preferences::save(&home, &preferences)?;
+        if enabled && !state.beat_this_install.status(&home)?.installed {
+            state.beat_this_install.install(home);
+        } else if !enabled {
+            state.beat_this_install.cancel();
+        }
+        Ok(())
+    })
+    .await
+    .map_err(storage)?
 }
 
 #[tauri::command]
@@ -743,17 +865,22 @@ async fn management_beat_this_delete(state: tauri::State<'_, Management>) -> Res
 
 #[tauri::command]
 async fn management_beat_this_update(state: tauri::State<'_, Management>) -> Result<()> {
-    let home = config(&state)?.home;
-    ensure_model_update_backend(&home)?;
-    let status = state.beat_this_install.status(&home)?;
-    if !status.supported || !status.update_available || status.downloading {
-        return Err(AppError::new(
-            ErrorCode::RuntimeUnavailable,
-            "Beat This! update is unavailable",
-        ));
-    }
-    state.beat_this_install.install(home);
-    Ok(())
+    let state = state.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        let home = config(&state)?.home;
+        ensure_model_update_backend(&home)?;
+        let status = state.beat_this_install.status(&home)?;
+        if !status.supported || !status.update_available || status.downloading {
+            return Err(AppError::new(
+                ErrorCode::RuntimeUnavailable,
+                "Beat This! update is unavailable",
+            ));
+        }
+        state.beat_this_install.install(home);
+        Ok(())
+    })
+    .await
+    .map_err(storage)?
 }
 
 #[tauri::command]
@@ -767,27 +894,32 @@ async fn management_duet_set_enabled(
     state: tauri::State<'_, Management>,
     enabled: bool,
 ) -> Result<()> {
-    let home = config(&state)?.home;
-    if enabled && !ossia_backend::audio_models::supported() {
-        return Err(AppError::new(
-            ErrorCode::RuntimeUnavailable,
-            "DuET is not supported on this platform",
-        ));
-    }
-    let _file_guard = ossia_backend::preferences::lock(&home)?;
-    let _guard = state
-        .preferences_lock
-        .lock()
-        .map_err(|_| storage("preferences lock is poisoned"))?;
-    let mut preferences = ossia_backend::preferences::load(&home)?;
-    preferences.duet_enabled = enabled;
-    ossia_backend::preferences::save(&home, &preferences)?;
-    if enabled && !ossia_backend::duet::installed(&home) {
-        state.duet_install.install(home);
-    } else if !enabled {
-        state.duet_install.cancel();
-    }
-    Ok(())
+    let state = state.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        let home = config(&state)?.home;
+        if enabled && !ossia_backend::audio_models::supported() {
+            return Err(AppError::new(
+                ErrorCode::RuntimeUnavailable,
+                "DuET is not supported on this platform",
+            ));
+        }
+        let _file_guard = ossia_backend::preferences::lock(&home)?;
+        let _guard = state
+            .preferences_lock
+            .lock()
+            .map_err(|_| storage("preferences lock is poisoned"))?;
+        let mut preferences = ossia_backend::preferences::load(&home)?;
+        preferences.duet_enabled = enabled;
+        ossia_backend::preferences::save(&home, &preferences)?;
+        if enabled && !state.duet_install.status(&home)?.installed {
+            state.duet_install.install(home);
+        } else if !enabled {
+            state.duet_install.cancel();
+        }
+        Ok(())
+    })
+    .await
+    .map_err(storage)?
 }
 
 #[tauri::command]
@@ -798,17 +930,22 @@ async fn management_duet_delete(state: tauri::State<'_, Management>) -> Result<(
 
 #[tauri::command]
 async fn management_duet_update(state: tauri::State<'_, Management>) -> Result<()> {
-    let home = config(&state)?.home;
-    ensure_model_update_backend(&home)?;
-    let status = state.duet_install.status(&home)?;
-    if !status.supported || !status.update_available || status.downloading {
-        return Err(AppError::new(
-            ErrorCode::RuntimeUnavailable,
-            "DuET update is unavailable",
-        ));
-    }
-    state.duet_install.install(home);
-    Ok(())
+    let state = state.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        let home = config(&state)?.home;
+        ensure_model_update_backend(&home)?;
+        let status = state.duet_install.status(&home)?;
+        if !status.supported || !status.update_available || status.downloading {
+            return Err(AppError::new(
+                ErrorCode::RuntimeUnavailable,
+                "DuET update is unavailable",
+            ));
+        }
+        state.duet_install.install(home);
+        Ok(())
+    })
+    .await
+    .map_err(storage)?
 }
 
 #[tauri::command]
@@ -822,28 +959,33 @@ async fn management_mobimml_piano_set_enabled(
     state: tauri::State<'_, Management>,
     enabled: bool,
 ) -> Result<()> {
-    let home = config(&state)?.home;
-    if enabled && !ossia_backend::audio_models::supported() {
-        return Err(AppError::new(
-            ErrorCode::RuntimeUnavailable,
-            "Piano Transcription (ByteDance) is not supported on this platform",
-        ));
-    }
-    let _file_guard = ossia_backend::preferences::lock(&home)?;
-    let _guard = state
-        .preferences_lock
-        .lock()
-        .map_err(|_| storage("preferences lock is poisoned"))?;
-    let mut preferences = ossia_backend::preferences::load(&home)?;
-    preferences.mobimml_piano_enabled = enabled;
-    ossia_backend::preferences::save(&home, &preferences)?;
-    if enabled && !ossia_backend::mobimml_piano::installed(&home) {
-        state.mobimml_piano_install.install(home);
-    }
-    if !enabled {
-        state.mobimml_piano_install.cancel();
-    }
-    Ok(())
+    let state = state.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        let home = config(&state)?.home;
+        if enabled && !ossia_backend::audio_models::supported() {
+            return Err(AppError::new(
+                ErrorCode::RuntimeUnavailable,
+                "Piano Transcription (ByteDance) is not supported on this platform",
+            ));
+        }
+        let _file_guard = ossia_backend::preferences::lock(&home)?;
+        let _guard = state
+            .preferences_lock
+            .lock()
+            .map_err(|_| storage("preferences lock is poisoned"))?;
+        let mut preferences = ossia_backend::preferences::load(&home)?;
+        preferences.mobimml_piano_enabled = enabled;
+        ossia_backend::preferences::save(&home, &preferences)?;
+        if enabled && !state.mobimml_piano_install.status(&home)?.installed {
+            state.mobimml_piano_install.install(home);
+        }
+        if !enabled {
+            state.mobimml_piano_install.cancel();
+        }
+        Ok(())
+    })
+    .await
+    .map_err(storage)?
 }
 
 #[tauri::command]
@@ -875,31 +1017,46 @@ async fn management_mobimml_piano_reinstall(state: tauri::State<'_, Management>)
 
 #[tauri::command]
 async fn management_mobimml_piano_update(state: tauri::State<'_, Management>) -> Result<()> {
-    let home = config(&state)?.home;
-    ensure_model_update_backend(&home)?;
-    let status = state.mobimml_piano_install.status(&home)?;
-    if !status.supported || !status.update_available || status.downloading {
-        return Err(AppError::new(
-            ErrorCode::RuntimeUnavailable,
-            "Piano model update is unavailable",
-        ));
-    }
-    state.mobimml_piano_install.install(home);
-    Ok(())
+    let state = state.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        let home = config(&state)?.home;
+        ensure_model_update_backend(&home)?;
+        let status = state.mobimml_piano_install.status(&home)?;
+        if !status.supported || !status.update_available || status.downloading {
+            return Err(AppError::new(
+                ErrorCode::RuntimeUnavailable,
+                "Piano model update is unavailable",
+            ));
+        }
+        state.mobimml_piano_install.install(home);
+        Ok(())
+    })
+    .await
+    .map_err(storage)?
 }
 
 #[tauri::command]
 async fn management_muscriptor_status(
     state: tauri::State<'_, Management>,
 ) -> Result<ossia_types::MuscriptorInstallStatus> {
-    state.muscriptor_install.status(&config(&state)?.home)
+    let state = state.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        state.muscriptor_install.status(&config(&state)?.home)
+    })
+    .await
+    .map_err(storage)?
 }
 
 #[tauri::command]
 async fn management_realesrgan_status(
     state: tauri::State<'_, Management>,
 ) -> Result<ossia_types::RealEsrganInstallStatus> {
-    state.realesrgan_install.status(&config(&state)?.home)
+    let state = state.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        state.realesrgan_install.status(&config(&state)?.home)
+    })
+    .await
+    .map_err(storage)?
 }
 
 #[tauri::command]
@@ -907,31 +1064,41 @@ async fn management_realesrgan_set_enabled(
     state: tauri::State<'_, Management>,
     enabled: bool,
 ) -> Result<()> {
-    let home = config(&state)?.home;
-    if enabled && !ossia_backend::audio_models::supported() {
-        return Err(AppError::new(
-            ErrorCode::RuntimeUnavailable,
-            "Real-ESRGAN is not supported on this platform",
-        ));
-    }
-    let _guard = ossia_backend::preferences::lock(&home)?;
-    let mut preferences = ossia_backend::preferences::load(&home)?;
-    preferences.realesrgan_enabled = enabled;
-    if !enabled {
-        let cancelled = state.realesrgan_install.cancel_downloading();
-        preferences.realesrgan_models.retain(|model| {
-            !cancelled.contains(model) || ossia_backend::realesrgan::installed(&home, *model)
-        });
-    }
-    ossia_backend::preferences::save(&home, &preferences)?;
-    if enabled {
-        for model in preferences.realesrgan_models {
-            if !ossia_backend::realesrgan::installed(&home, model) {
-                state.realesrgan_install.install(home.clone(), model);
+    let state = state.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        let home = config(&state)?.home;
+        if enabled && !ossia_backend::audio_models::supported() {
+            return Err(AppError::new(
+                ErrorCode::RuntimeUnavailable,
+                "Real-ESRGAN is not supported on this platform",
+            ));
+        }
+        let _guard = ossia_backend::preferences::lock(&home)?;
+        let mut preferences = ossia_backend::preferences::load(&home)?;
+        preferences.realesrgan_enabled = enabled;
+        if !enabled {
+            let cancelled = state.realesrgan_install.cancel_downloading();
+            preferences.realesrgan_models.retain(|model| {
+                !cancelled.contains(model) || ossia_backend::realesrgan::installed(&home, *model)
+            });
+        }
+        ossia_backend::preferences::save(&home, &preferences)?;
+        if enabled {
+            let status = state.realesrgan_install.status(&home)?;
+            for model in preferences.realesrgan_models {
+                if !status
+                    .models
+                    .iter()
+                    .any(|item| item.model == model && item.installed)
+                {
+                    state.realesrgan_install.install(home.clone(), model);
+                }
             }
         }
-    }
-    Ok(())
+        Ok(())
+    })
+    .await
+    .map_err(storage)?
 }
 
 #[tauri::command]
@@ -940,26 +1107,42 @@ async fn management_realesrgan_set_model(
     model: ossia_types::RealEsrganVariant,
     enabled: bool,
 ) -> Result<()> {
-    let home = config(&state)?.home;
-    let _guard = ossia_backend::preferences::lock(&home)?;
-    let mut preferences = ossia_backend::preferences::load(&home)?;
-    if enabled && (!preferences.realesrgan_enabled || !ossia_backend::audio_models::supported()) {
-        return Err(AppError::new(
-            ErrorCode::RuntimeUnavailable,
-            "Real-ESRGAN is not enabled or supported",
-        ));
-    }
-    preferences.realesrgan_models.retain(|item| *item != model);
-    if enabled {
-        preferences.realesrgan_models.push(model);
-    }
-    ossia_backend::preferences::save(&home, &preferences)?;
-    if enabled && !ossia_backend::realesrgan::installed(&home, model) {
-        state.realesrgan_install.install(home, model);
-    } else if !enabled {
-        state.realesrgan_install.cancel(model);
-    }
-    Ok(())
+    let state = state.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        let home = config(&state)?.home;
+        let _guard = ossia_backend::preferences::lock(&home)?;
+        let mut preferences = ossia_backend::preferences::load(&home)?;
+        if enabled && (!preferences.realesrgan_enabled || !ossia_backend::audio_models::supported())
+        {
+            return Err(AppError::new(
+                ErrorCode::RuntimeUnavailable,
+                "Real-ESRGAN is not enabled or supported",
+            ));
+        }
+        if enabled {
+            if !preferences.realesrgan_models.contains(&model) {
+                preferences.realesrgan_models.push(model);
+            }
+        } else {
+            preferences.realesrgan_models.retain(|item| *item != model);
+        }
+        ossia_backend::preferences::save(&home, &preferences)?;
+        if enabled
+            && !state
+                .realesrgan_install
+                .status(&home)?
+                .models
+                .iter()
+                .any(|item| item.model == model && item.installed)
+        {
+            state.realesrgan_install.install(home, model);
+        } else if !enabled {
+            state.realesrgan_install.cancel(model);
+        }
+        Ok(())
+    })
+    .await
+    .map_err(storage)?
 }
 
 #[tauri::command]
@@ -978,22 +1161,27 @@ async fn management_realesrgan_update(
     state: tauri::State<'_, Management>,
     model: ossia_types::RealEsrganVariant,
 ) -> Result<()> {
-    let home = config(&state)?.home;
-    ensure_model_update_backend(&home)?;
-    let status = state.realesrgan_install.status(&home)?;
-    if !status.supported
-        || !status
-            .models
-            .iter()
-            .any(|entry| entry.model == model && entry.update_available && !entry.downloading)
-    {
-        return Err(AppError::new(
-            ErrorCode::RuntimeUnavailable,
-            "Real-ESRGAN update is unavailable",
-        ));
-    }
-    state.realesrgan_install.install(home, model);
-    Ok(())
+    let state = state.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        let home = config(&state)?.home;
+        ensure_model_update_backend(&home)?;
+        let status = state.realesrgan_install.status(&home)?;
+        if !status.supported
+            || !status
+                .models
+                .iter()
+                .any(|entry| entry.model == model && entry.update_available && !entry.downloading)
+        {
+            return Err(AppError::new(
+                ErrorCode::RuntimeUnavailable,
+                "Real-ESRGAN update is unavailable",
+            ));
+        }
+        state.realesrgan_install.install(home, model);
+        Ok(())
+    })
+    .await
+    .map_err(storage)?
 }
 
 #[tauri::command]
@@ -1010,39 +1198,50 @@ async fn management_muscriptor_set_enabled(
     state: tauri::State<'_, Management>,
     enabled: bool,
 ) -> Result<()> {
-    let config = config(&state)?;
-    if enabled && !ossia_backend::audio_models::supported() {
-        return Err(AppError::new(
-            ErrorCode::RuntimeUnavailable,
-            "MuScriptor is not supported on this platform",
-        ));
-    }
-    let _file_guard = ossia_backend::preferences::lock(&config.home)?;
-    let _guard = state
-        .preferences_lock
-        .lock()
-        .map_err(|_| storage("preferences lock is poisoned"))?;
-    let mut preferences = ossia_backend::preferences::load(&config.home)?;
-    preferences.muscriptor_enabled = enabled;
-    if !enabled {
-        let cancelled = state.muscriptor_install.cancel_downloading();
-        let mut models = preferences.muscriptor_models();
-        models.retain(|model| {
-            !cancelled.contains(model) || ossia_backend::muscriptor::installed(&config.home, *model)
-        });
-        preferences.muscriptor_models = Some(models);
-    }
-    ossia_backend::preferences::save(&config.home, &preferences)?;
-    if enabled {
-        for model in preferences.muscriptor_models() {
-            if !ossia_backend::muscriptor::installed(&config.home, model) {
-                state
-                    .muscriptor_install
-                    .reinstall(config.home.clone(), model);
+    let state = state.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        let config = config(&state)?;
+        if enabled && !ossia_backend::audio_models::supported() {
+            return Err(AppError::new(
+                ErrorCode::RuntimeUnavailable,
+                "MuScriptor is not supported on this platform",
+            ));
+        }
+        let _file_guard = ossia_backend::preferences::lock(&config.home)?;
+        let _guard = state
+            .preferences_lock
+            .lock()
+            .map_err(|_| storage("preferences lock is poisoned"))?;
+        let mut preferences = ossia_backend::preferences::load(&config.home)?;
+        preferences.muscriptor_enabled = enabled;
+        if !enabled {
+            let cancelled = state.muscriptor_install.cancel_downloading();
+            let mut models = preferences.muscriptor_models();
+            models.retain(|model| {
+                !cancelled.contains(model)
+                    || ossia_backend::muscriptor::installed(&config.home, *model)
+            });
+            preferences.muscriptor_models = Some(models);
+        }
+        ossia_backend::preferences::save(&config.home, &preferences)?;
+        if enabled {
+            let status = state.muscriptor_install.status(&config.home)?;
+            for model in preferences.muscriptor_models() {
+                if !status
+                    .models
+                    .iter()
+                    .any(|item| item.model == model && item.installed)
+                {
+                    state
+                        .muscriptor_install
+                        .reinstall(config.home.clone(), model);
+                }
             }
         }
-    }
-    Ok(())
+        Ok(())
+    })
+    .await
+    .map_err(storage)?
 }
 
 #[tauri::command]
@@ -1051,35 +1250,48 @@ async fn management_muscriptor_set_model(
     model: ossia_types::MuscriptorVariant,
     enabled: bool,
 ) -> Result<()> {
-    if enabled && !ossia_backend::muscriptor::VARIANTS.contains(&model) {
-        return Err(AppError::new(
-            ErrorCode::RuntimeUnavailable,
-            "MuScriptor model is no longer supported",
-        ));
-    }
-    let home = config(&state)?.home;
-    let _file_guard = ossia_backend::preferences::lock(&home)?;
-    let _guard = state
-        .preferences_lock
-        .lock()
-        .map_err(|_| storage("preferences lock is poisoned"))?;
-    let mut preferences = ossia_backend::preferences::load(&home)?;
-    let mut models = preferences.muscriptor_models();
-    models.retain(|item| *item != model);
-    if enabled {
-        models.push(model);
-    }
-    preferences.muscriptor_models = Some(models);
-    ossia_backend::preferences::save(&home, &preferences)?;
-    if enabled
-        && preferences.muscriptor_enabled
-        && !ossia_backend::muscriptor::installed(&home, model)
-    {
-        state.muscriptor_install.reinstall(home, model);
-    } else if !enabled {
-        state.muscriptor_install.cancel(model);
-    }
-    Ok(())
+    let state = state.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        if enabled && !ossia_backend::muscriptor::VARIANTS.contains(&model) {
+            return Err(AppError::new(
+                ErrorCode::RuntimeUnavailable,
+                "MuScriptor model is no longer supported",
+            ));
+        }
+        let home = config(&state)?.home;
+        let _file_guard = ossia_backend::preferences::lock(&home)?;
+        let _guard = state
+            .preferences_lock
+            .lock()
+            .map_err(|_| storage("preferences lock is poisoned"))?;
+        let mut preferences = ossia_backend::preferences::load(&home)?;
+        let mut models = preferences.muscriptor_models();
+        if enabled {
+            if !models.contains(&model) {
+                models.push(model);
+            }
+        } else {
+            models.retain(|item| *item != model);
+        }
+        preferences.muscriptor_models = Some(models);
+        ossia_backend::preferences::save(&home, &preferences)?;
+        if enabled
+            && preferences.muscriptor_enabled
+            && !state
+                .muscriptor_install
+                .status(&home)?
+                .models
+                .iter()
+                .any(|item| item.model == model && item.installed)
+        {
+            state.muscriptor_install.reinstall(home, model);
+        } else if !enabled {
+            state.muscriptor_install.cancel(model);
+        }
+        Ok(())
+    })
+    .await
+    .map_err(storage)?
 }
 
 #[tauri::command]
@@ -1127,22 +1339,27 @@ async fn management_muscriptor_update(
     state: tauri::State<'_, Management>,
     model: ossia_types::MuscriptorVariant,
 ) -> Result<()> {
-    let home = config(&state)?.home;
-    ensure_model_update_backend(&home)?;
-    let status = state.muscriptor_install.status(&home)?;
-    if !status.supported
-        || !status
-            .models
-            .iter()
-            .any(|entry| entry.model == model && entry.update_available && !entry.downloading)
-    {
-        return Err(AppError::new(
-            ErrorCode::RuntimeUnavailable,
-            "MuScriptor update is unavailable",
-        ));
-    }
-    state.muscriptor_install.reinstall(home, model);
-    Ok(())
+    let state = state.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        let home = config(&state)?.home;
+        ensure_model_update_backend(&home)?;
+        let status = state.muscriptor_install.status(&home)?;
+        if !status.supported
+            || !status
+                .models
+                .iter()
+                .any(|entry| entry.model == model && entry.update_available && !entry.downloading)
+        {
+            return Err(AppError::new(
+                ErrorCode::RuntimeUnavailable,
+                "MuScriptor update is unavailable",
+            ));
+        }
+        state.muscriptor_install.reinstall(home, model);
+        Ok(())
+    })
+    .await
+    .map_err(storage)?
 }
 
 #[tauri::command]
@@ -1550,6 +1767,7 @@ pub fn run(config: Result<server::Config>, show_main_window: bool) {
         beat_this_install: beat_this_install::Manager::default(),
         duet_install: duet_install::Manager::default(),
         copisteria_install: copisteria_install::Manager::default(),
+        homr_install: homr_install::Manager::default(),
     };
     if let (Ok(config), Ok(preferences)) = (&config, &initial_preferences) {
         if preferences.audiveris_enabled {
@@ -1621,6 +1839,13 @@ pub fn run(config: Result<server::Config>, show_main_window: bool) {
             management.copisteria_install.install(config.home.clone());
         }
         management.copisteria_install.cleanup(config.home.clone());
+        if preferences.homr_enabled
+            && ossia_backend::homr::supported()
+            && !ossia_backend::homr::installed(&config.home)
+        {
+            management.homr_install.install(config.home.clone());
+        }
+        management.homr_install.cleanup(config.home.clone());
         for &language in &preferences.audiveris_languages {
             management
                 .audiveris_languages
@@ -1718,6 +1943,12 @@ pub fn run(config: Result<server::Config>, show_main_window: bool) {
             management_copisteria_delete,
             management_copisteria_reinstall,
             management_copisteria_update,
+            management_homr_status,
+            management_homr_set_enabled,
+            management_homr_cancel,
+            management_homr_delete,
+            management_homr_reinstall,
+            management_homr_update,
             management_muscriptor_set_enabled,
             management_muscriptor_set_model,
             management_muscriptor_cancel_download,

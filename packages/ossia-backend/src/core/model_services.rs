@@ -42,9 +42,21 @@ pub(crate) fn languages(home: &Path, preferences: &UiPreferences) -> Vec<&'stati
 }
 
 pub(crate) fn list(home: &Path) -> Result<Vec<ModelService>> {
+    list_for(home, None, None)
+}
+
+fn list_for(
+    home: &Path,
+    capability: Option<&str>,
+    requested_audio: Option<&str>,
+) -> Result<Vec<ModelService>> {
     let preferences = crate::preferences::load(home)?;
     let mut services = Vec::new();
-    if preferences.audiveris_enabled {
+    let score = capability.is_none_or(|value| value == "score_transcription");
+    let audio = capability.is_none_or(|value| value == "audio_transcription");
+    let image = capability.is_none_or(|value| value == "image_enhancement");
+    // Score selection only needs enabled service IDs; recognition validates the model later.
+    if score && preferences.audiveris_enabled {
         let installed = executable(home).is_some();
         services.push(ModelService {
             id: "audiveris",
@@ -65,8 +77,11 @@ pub(crate) fn list(home: &Path) -> Result<Vec<ModelService>> {
             },
         });
     }
-    if preferences.copisteria_enabled {
-        let installed = crate::copisteria::installed(home);
+    if score && preferences.copisteria_enabled {
+        let installed = capability.is_none()
+            && crate::copisteria::installed_release(home).is_some_and(|release| {
+                crate::dependency_updates::copisteria_error(home, release).is_none()
+            });
         services.push(ModelService {
             id: "copisteria",
             name: "Copisteria",
@@ -86,7 +101,31 @@ pub(crate) fn list(home: &Path) -> Result<Vec<ModelService>> {
             },
         });
     }
-    if preferences.realesrgan_enabled {
+    if score && preferences.homr_enabled {
+        let installed = capability.is_none()
+            && crate::homr::supported()
+            && crate::homr::installed(home)
+            && crate::dependency_updates::homr_error(home).is_none();
+        services.push(ModelService {
+            id: "homr",
+            name: "homr",
+            location: "local",
+            capabilities: vec![ModelCapability {
+                id: "score_transcription",
+                formats: vec!["pdf", "png", "jpeg"],
+                languages: None,
+                audio_options: None,
+                instruments: None,
+            }],
+            ready: installed,
+            status: if installed {
+                "installed"
+            } else {
+                "not-installed"
+            },
+        });
+    }
+    if image && preferences.realesrgan_enabled {
         for model in &preferences.realesrgan_models {
             let (id, name) = match model {
                 ossia_types::RealEsrganVariant::Fp32 => {
@@ -96,8 +135,10 @@ pub(crate) fn list(home: &Path) -> Result<Vec<ModelService>> {
                     ("realesrgan-x4-fp32", "Real-ESRGAN x4 FP32")
                 }
             };
-            let installed =
-                crate::audio_models::supported() && crate::realesrgan::installed(home, *model);
+            let installed = crate::audio_models::supported()
+                && crate::realesrgan::installed_release(home, *model).is_some_and(|release| {
+                    crate::dependency_updates::realesrgan_error(home, *model, release).is_none()
+                });
             services.push(ModelService {
                 id,
                 name,
@@ -118,10 +159,15 @@ pub(crate) fn list(home: &Path) -> Result<Vec<ModelService>> {
             });
         }
     }
-    if preferences.muscriptor_enabled {
+    if audio && preferences.muscriptor_enabled {
         for variant in preferences.muscriptor_models() {
-            let installed = crate::muscriptor::installed(home, variant);
             let (id, name) = muscriptor_service(variant);
+            let relevant = requested_audio
+                .is_none_or(|requested| requested == "muscriptor" || requested == id);
+            let installed = relevant
+                && crate::muscriptor::installed_release(home, variant).is_some_and(|release| {
+                    crate::dependency_updates::muscriptor_error(home, variant, &release).is_none()
+                });
             services.push(ModelService {
                 id,
                 name,
@@ -147,8 +193,11 @@ pub(crate) fn list(home: &Path) -> Result<Vec<ModelService>> {
             });
         }
     }
-    if preferences.mobimml_piano_enabled {
-        let installed = crate::mobimml_piano::installed(home);
+    if audio && preferences.mobimml_piano_enabled {
+        let installed = requested_audio.is_none_or(|requested| requested == "mobimml-piano")
+            && crate::mobimml_piano::installed_release(home).is_some_and(|release| {
+                crate::dependency_updates::piano_error(home, release).is_none()
+            });
         services.push(ModelService {
             id: "mobimml-piano",
             name: "Piano Transcription (ByteDance)",
@@ -168,7 +217,7 @@ pub(crate) fn list(home: &Path) -> Result<Vec<ModelService>> {
             },
         });
     }
-    if preferences.ossia_omr_enabled() {
+    if score && preferences.ossia_omr_enabled() {
         let (id, name) = match preferences.ossia_omr_provider {
             OssiaOmrProvider::Ossia => ("ossia", "Ossia OMR"),
             OssiaOmrProvider::Custom => ("custom", "Custom OMR"),
@@ -197,7 +246,7 @@ pub(crate) fn list(home: &Path) -> Result<Vec<ModelService>> {
 }
 
 pub(crate) fn select(home: &Path, requested: Option<&str>) -> Result<String> {
-    let services: Vec<_> = list(home)?
+    let services: Vec<_> = list_for(home, Some("score_transcription"), None)?
         .into_iter()
         .filter(|service| {
             service
@@ -260,7 +309,11 @@ pub(crate) fn select_audio(
         ossia_types::InputFormat::Wav => "wav",
         _ => return Err(crate::invalid("unsupported audio input format")),
     };
-    select_audio_from(list(home)?, requested, format)
+    select_audio_from(
+        list_for(home, Some("audio_transcription"), requested)?,
+        requested,
+        format,
+    )
 }
 
 fn select_audio_from(
@@ -339,6 +392,11 @@ fn select_audio_from(
 
 /// Bind queued remote operations to the address and key selected at submission.
 pub(crate) fn fingerprint(home: &Path, service: &str) -> Result<Option<ossia_types::ContentHash>> {
+    if service == "homr" {
+        return Ok(Some(ossia_types::ContentHash::of(
+            crate::homr::active(home).revision.as_bytes(),
+        )));
+    }
     if service == "copisteria" {
         return Ok(Some(copisteria_fingerprint(home)));
     }

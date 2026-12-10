@@ -30,26 +30,29 @@ fn failure(error: impl std::fmt::Display) -> AppError {
 impl Manager {
     pub fn status(&self, home: &Path) -> Result<ossia_types::BeatThisStatus> {
         let preferences = ossia_backend::preferences::load(home)?;
-        let state = self.state.lock().unwrap_or_else(|e| e.into_inner());
         let installed = ossia_backend::beat_this::installed_release(home);
+        let verification_error = installed
+            .and_then(|release| ossia_backend::dependency_updates::beat_this_error(home, release));
         let target = ossia_backend::beat_this::target();
+        let state = self.state.lock().unwrap_or_else(|e| e.into_inner());
         Ok(ossia_types::BeatThisStatus {
             description_key: ossia_types::DependencyDescriptionKey::BeatThisDescription,
             recommended: false,
             supported: ossia_backend::audio_models::supported(),
             enabled: preferences.beat_this_enabled,
-            installed: installed.is_some(),
+            installed: installed.is_some() && verification_error.is_none(),
             installed_version: installed.map(|release| release.revision.to_owned()),
             installed_source: installed.map(|release| release.repository.to_owned()),
             target_version: target.revision.to_owned(),
             target_source: target.repository.to_owned(),
-            update_available: ossia_backend::dependency_updates::is_update(
-                installed.map(|release| release.revision),
-                target.revision,
-            ),
+            update_available: verification_error.is_none()
+                && ossia_backend::dependency_updates::is_update(
+                    installed.map(|release| release.revision),
+                    target.revision,
+                ),
             downloading: state.downloading,
             progress: state.progress,
-            error: state.error.clone(),
+            error: state.error.clone().or(verification_error),
             cleanup_error: state.cleanup_error.clone(),
         })
     }

@@ -1,6 +1,6 @@
 mod models;
 pub use models::{
-    audio_models, audiveris, beat_this, copisteria, dependency_updates, duet, mobimml_piano,
+    audio_models, audiveris, beat_this, copisteria, dependency_updates, duet, homr, mobimml_piano,
     model_lease, model_paths, muscriptor, ocr_data, realesrgan,
 };
 mod agent;
@@ -21,7 +21,9 @@ pub use ossia_types::*;
 use serde::Serialize;
 use serde_json::Value;
 use std::io::Write;
-pub use utils::{rasterize_pdf_for_recognition, run_pdf_worker};
+pub use utils::{
+    rasterize_pdf_for_recognition, rasterize_pdf_for_recognition_at_dpi, run_pdf_worker,
+};
 
 pub(crate) static STARTUP_LOG: std::sync::OnceLock<std::path::PathBuf> = std::sync::OnceLock::new();
 pub(crate) static PARENT_PID: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);

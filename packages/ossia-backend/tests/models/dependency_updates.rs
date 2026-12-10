@@ -2,6 +2,66 @@ use super::*;
 use std::fs;
 
 #[test]
+fn homr_update_requires_a_verified_older_release() {
+    let models = &[homr::Model {
+        archive: "model.zip",
+        archive_size: 1,
+        archive_sha256: "x",
+        file: "model",
+        size: 3,
+        sha256: "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+    }];
+    let old = homr::Release {
+        revision: "old",
+        version: "old",
+        models,
+    };
+    let target = homr::Release {
+        revision: "new",
+        version: "new",
+        models,
+    };
+    let home = tempfile::tempdir().unwrap();
+    let directory = homr::release_path(home.path(), &old);
+    fs::create_dir_all(&directory).unwrap();
+    fs::write(directory.join("model"), b"abc").unwrap();
+    assert!(homr_update_available(home.path(), Some(&old), &target));
+    assert!(!homr_update_available(home.path(), Some(&old), &old));
+    fs::write(directory.join("model"), b"xyz").unwrap();
+    assert!(!homr_update_available(home.path(), Some(&old), &target));
+}
+
+#[cfg(unix)]
+#[test]
+fn model_verification_retries_transient_permission_errors() {
+    use std::os::unix::fs::PermissionsExt;
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("model");
+    let hash = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad";
+    fs::write(&path, b"abc").unwrap();
+    let modified = fs::metadata(&path).unwrap().modified().unwrap();
+    fs::set_permissions(&path, fs::Permissions::from_mode(0o000)).unwrap();
+    assert!(model_error(dir.path(), &[("model", 3, hash)]).is_some());
+    fs::set_permissions(&path, fs::Permissions::from_mode(0o600)).unwrap();
+    assert_eq!(fs::metadata(&path).unwrap().modified().unwrap(), modified);
+    assert!(model_error(dir.path(), &[("model", 3, hash)]).is_none());
+}
+
+#[test]
+fn model_verification_tracks_corruption_repair_and_manifest_changes() {
+    let dir = tempfile::tempdir().unwrap();
+    let file = dir.path().join("model");
+    let hash = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad";
+    fs::write(&file, b"abc").unwrap();
+    assert!(model_error(dir.path(), &[("model", 3, hash)]).is_none());
+    assert!(model_error(dir.path(), &[("model", 3, "wrong")]).is_some());
+    fs::write(&file, b"xyz").unwrap();
+    assert!(model_error(dir.path(), &[("model", 3, hash)]).is_some());
+    fs::write(&file, b"abc").unwrap();
+    assert!(model_error(dir.path(), &[("model", 3, hash)]).is_none());
+}
+
+#[test]
 fn every_dependency_has_descriptions_in_both_ui_languages() {
     for key in [
         "audioModelDescription",
@@ -19,7 +79,7 @@ fn every_dependency_has_descriptions_in_both_ui_languages() {
 }
 
 #[test]
-fn installed_old_model_is_reported_and_disappears_after_update_or_removal() {
+fn corrupt_old_model_does_not_offer_an_update() {
     assert!(!is_update(None, "new"));
     assert!(!is_update(Some("new"), "new"));
     assert!(is_update(Some("old"), "new"));
@@ -41,17 +101,7 @@ fn installed_old_model_is_reported_and_disappears_after_update_or_removal() {
         }
     };
     install(old);
-    let updates = available(home.path(), None);
-    assert_eq!(updates.len(), 1);
-    assert_eq!(updates[0].name, "Beat This!");
-    assert_eq!(
-        updates[0].description,
-        "A beat detection model that improves Ossia's built-in algorithm for converting MIDI into readable MusicXML scores."
-    );
-    assert_eq!(
-        available(home.path(), Some(UiLanguage::ZhCn))[0].description,
-        "拍点检测模型，用于提升 Ossia 内置 MIDI 到可读 MusicXML 乐谱算法的转写效果。"
-    );
+    assert!(available(home.path(), None).is_empty());
     install(target);
     assert!(available(home.path(), None).is_empty());
     fs::remove_dir_all(beat_this::release_dir(home.path(), target)).unwrap();
@@ -91,7 +141,7 @@ fn copisteria_verification_cache_tracks_changed_files() {
 }
 
 #[test]
-fn multiple_disabled_models_and_variants_are_reported_independently() {
+fn corrupt_models_and_variants_do_not_offer_updates() {
     if !crate::audio_models::supported() {
         return;
     }
@@ -114,10 +164,5 @@ fn multiple_disabled_models_and_variants_are_reported_independently() {
     let path = realesrgan::release_path(home.path(), old, RealEsrganVariant::Fp32).unwrap();
     fs::create_dir_all(path.parent().unwrap()).unwrap();
     fs::File::create(path).unwrap().set_len(old.fp32.1).unwrap();
-    let updates = available(home.path(), None);
-    assert_eq!(updates.len(), 3);
-    assert_eq!(updates.iter().filter(|u| u.name == "MuScriptor").count(), 2);
-    assert!(updates
-        .iter()
-        .any(|u| u.name == "Real-ESRGAN" && u.variant.as_deref() == Some("x2 FP32")));
+    assert!(available(home.path(), None).is_empty());
 }

@@ -165,7 +165,10 @@ export function RealEsrganSettings({
             )}
           </div>
         </div>
-        {(status?.enabled || status?.models.some((entry) => entry.updateAvailable)) &&
+        {(status?.enabled ||
+          status?.models.some(
+            (entry) => entry.updateAvailable || (entry.error && entry.installedVersion),
+          )) &&
           models.map((model) => {
             const item = status.models.find((entry) => entry.model === model.id);
             if (!item) return null;
@@ -247,7 +250,7 @@ export function RealEsrganSettings({
                       {t('audioDownloading', { percent: item.progress })}
                     </span>
                   )}
-                  {item.installed && item.downloading && (
+                  {(item.installed || item.installedVersion) && item.downloading && (
                     <button
                       className="secondary-button"
                       type="button"
@@ -262,7 +265,22 @@ export function RealEsrganSettings({
                       {t('cancel')}
                     </button>
                   )}
-                  {item.installed && (
+                  {!item.installed && !item.downloading && item.error && (
+                    <button
+                      className="secondary-button"
+                      type="button"
+                      disabled={!native || busy || !status.enabled || !status.supported}
+                      onClick={() =>
+                        void change('management_realesrgan_set_model', {
+                          model: model.id,
+                          enabled: true,
+                        })
+                      }
+                    >
+                      {t('audioRetry')}
+                    </button>
+                  )}
+                  {(item.installed || item.installedVersion) && (
                     <DeleteDownloadButton
                       label={model.label}
                       disabled={!native || busy || item.downloading}

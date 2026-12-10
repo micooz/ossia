@@ -71,6 +71,21 @@ export function createModelBridge(preferences: ManagementPreferences) {
     error: null as string | null,
     cleanupError: null,
   };
+  const homr = {
+    descriptionKey: 'homrDescription',
+    supported: true,
+    enabled: false,
+    installed: false,
+    installedVersion: null,
+    targetVersion: '0.7.1',
+    downloadSize: 139_320_462,
+    installedSize: 157_528_486,
+    updateAvailable: false,
+    downloading: false,
+    progress: 0,
+    error: null as string | null,
+    cleanupError: null,
+  };
   const muscriptor = {
     descriptionKey: 'audioModelDescription',
     model: 'medium-fp8',
@@ -125,6 +140,25 @@ export function createModelBridge(preferences: ManagementPreferences) {
       command: string,
       args?: { enabled?: boolean; model?: string; language?: string },
     ) => {
+      if (command === 'management_homr_status') return { ...homr };
+      if (command === 'management_homr_set_enabled') {
+        homr.enabled = Boolean(args?.enabled);
+        homr.downloading = homr.enabled && !homr.installed;
+        homr.progress = homr.downloading ? 40 : 0;
+        homr.error = null;
+        return null;
+      }
+      if (command === 'management_homr_reinstall') {
+        homr.downloading = true;
+        homr.progress = 40;
+        homr.error = null;
+        return null;
+      }
+      if (command === 'management_homr_delete') {
+        homr.enabled = false;
+        homr.installed = false;
+        return null;
+      }
       if (command === 'management_copisteria_status') return { ...copisteria };
       if (command === 'management_copisteria_set_enabled') {
         copisteria.enabled = Boolean(args?.enabled);

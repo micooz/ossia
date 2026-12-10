@@ -1,6 +1,6 @@
 //! Shared installed dependency update detection for management and Agent status.
 use crate::{
-    audiveris, beat_this, copisteria, duet, mobimml_piano, muscriptor, ocr_data, realesrgan,
+    audiveris, beat_this, copisteria, duet, homr, mobimml_piano, muscriptor, ocr_data, realesrgan,
 };
 use ossia_types::{
     AgentDependencyUpdate, AudiverisLanguage, DependencyDescriptionKey as Key, DependencySettings,
@@ -9,13 +9,14 @@ use ossia_types::{
 use std::{
     collections::HashMap,
     path::{Path, PathBuf},
-    sync::{Mutex, OnceLock},
+    sync::{Arc, Mutex, OnceLock, Weak},
     time::SystemTime,
 };
 
 type Stamp = (u64, SystemTime);
 type OcrCache = HashMap<PathBuf, (Stamp, Option<&'static str>)>;
-type CopisteriaCache = HashMap<PathBuf, (Vec<Stamp>, Option<String>)>;
+type ModelCache = HashMap<(PathBuf, u64, String), (Stamp, Option<String>)>;
+type ModelLocks = HashMap<(PathBuf, u64, String), Weak<Mutex<()>>>;
 
 /// Whether a known installed revision differs from the current target.
 pub fn is_update(installed: Option<&str>, target: &str) -> bool {
@@ -46,33 +47,137 @@ pub fn ocr_version(home: &Path, language: AudiverisLanguage) -> Option<&'static 
     version
 }
 
-/// Verify a Copisteria release, reusing the result while its files are unchanged.
-pub fn copisteria_error(home: &Path, release: &copisteria::Release) -> Option<String> {
-    static CACHE: OnceLock<Mutex<CopisteriaCache>> = OnceLock::new();
-    let directory = copisteria::release_dir(home, release);
-    let stamps: Option<Vec<_>> = release
-        .files
-        .iter()
-        .map(|(name, _, _)| stamp(&directory.join(name)))
-        .collect();
-    let mut cache = CACHE
-        .get_or_init(Default::default)
-        .lock()
-        .unwrap_or_else(|e| e.into_inner());
-    if let Some(ref stamps) = stamps {
-        if let Some((old, error)) = cache.get(&directory) {
-            if old == stamps {
-                return error.clone();
+/// Verify pinned model files, caching the result while their metadata is unchanged.
+pub fn model_error(directory: &Path, files: &[(&str, u64, &str)]) -> Option<String> {
+    static CACHE: OnceLock<Mutex<ModelCache>> = OnceLock::new();
+    static LOCKS: OnceLock<Mutex<ModelLocks>> = OnceLock::new();
+    for &(name, size, hash) in files {
+        let path = directory.join(name);
+        let key = (path, size, hash.to_owned());
+        let lock = {
+            let mut locks = LOCKS
+                .get_or_init(Default::default)
+                .lock()
+                .unwrap_or_else(|e| e.into_inner());
+            locks.retain(|_, lock| lock.strong_count() > 0);
+            match locks.get(&key).and_then(Weak::upgrade) {
+                Some(lock) => lock,
+                None => {
+                    let lock = Arc::new(Mutex::new(()));
+                    locks.insert(key.clone(), Arc::downgrade(&lock));
+                    lock
+                }
+            }
+        };
+        let _guard = lock.lock().unwrap_or_else(|e| e.into_inner());
+        let current = stamp(&key.0);
+        if let Some(current) = current {
+            let cache = CACHE
+                .get_or_init(Default::default)
+                .lock()
+                .unwrap_or_else(|e| e.into_inner());
+            if let Some((old, error)) = cache.get(&key) {
+                if *old == current {
+                    if error.is_some() {
+                        return error.clone();
+                    }
+                    continue;
+                }
             }
         }
+        let result = crate::model_lease::verify_files(directory, &[(name, size, hash)]);
+        let cacheable = result
+            .as_ref()
+            .err()
+            .is_none_or(|error| error.kind() == std::io::ErrorKind::InvalidData);
+        let error = result.err().map(|e| e.to_string());
+        if let Some(current) = current {
+            if stamp(&key.0) != Some(current) {
+                return Some("model changed during verification".into());
+            }
+            if cacheable {
+                CACHE
+                    .get_or_init(Default::default)
+                    .lock()
+                    .unwrap_or_else(|e| e.into_inner())
+                    .insert(key, (current, error.clone()));
+            }
+        }
+        if error.is_some() {
+            return error;
+        }
     }
-    let error = copisteria::verify_release_with(home, release, &|| Ok(()))
-        .err()
-        .map(|e| e.to_string());
-    if let Some(stamps) = stamps {
-        cache.insert(directory, (stamps, error.clone()));
-    }
-    error
+    None
+}
+
+/// Verify a Copisteria release.
+pub fn copisteria_error(home: &Path, release: &copisteria::Release) -> Option<String> {
+    model_error(&copisteria::release_dir(home, release), release.files)
+}
+
+/// Verify homr models, reusing the result while their files are unchanged.
+pub fn homr_error(home: &Path) -> Option<String> {
+    homr_release_error(home, homr::active(home))
+}
+
+pub fn homr_release_error(home: &Path, release: &homr::Release) -> Option<String> {
+    let files: Vec<_> = release
+        .models
+        .iter()
+        .map(|m| (m.file, m.size, m.sha256))
+        .collect();
+    model_error(&homr::release_path(home, release), &files)
+}
+
+fn homr_update_available(
+    home: &Path,
+    installed: Option<&homr::Release>,
+    target: &homr::Release,
+) -> bool {
+    installed.is_some_and(|release| {
+        is_update(Some(release.revision), target.revision)
+            && homr_release_error(home, release).is_none()
+    })
+}
+
+pub fn duet_error(home: &Path, release: &duet::Release) -> Option<String> {
+    model_error(&duet::release_dir(home, release), release.files)
+}
+
+pub fn beat_this_error(home: &Path, release: &beat_this::Release) -> Option<String> {
+    model_error(&beat_this::release_dir(home, release), release.files)
+}
+
+pub fn piano_error(home: &Path, release: &mobimml_piano::Release) -> Option<String> {
+    model_error(
+        &mobimml_piano::release_dir(home, release),
+        &[(release.filename, release.size, release.sha256)],
+    )
+}
+
+pub fn muscriptor_error(
+    home: &Path,
+    variant: ossia_types::MuscriptorVariant,
+    model: &muscriptor::Model,
+) -> Option<String> {
+    model_error(&muscriptor::release_dir(home, variant, model), model.files)
+}
+
+pub fn realesrgan_error(
+    home: &Path,
+    variant: RealEsrganVariant,
+    release: &realesrgan::Release,
+) -> Option<String> {
+    let Some((name, size, hash)) = release.file(variant) else {
+        return Some("unknown Real-ESRGAN model variant".into());
+    };
+    let Some(path) = realesrgan::release_path(home, release, variant) else {
+        return Some("unknown Real-ESRGAN model path".into());
+    };
+    let Some(directory) = path.parent() else {
+        return Some("invalid Real-ESRGAN model path".into());
+    };
+    model_error(directory, &[(name, size, hash)])
 }
 
 fn description(key: &str, language: Option<UiLanguage>) -> &'static str {
@@ -109,10 +214,10 @@ pub fn available(home: &Path, language: Option<UiLanguage>) -> Vec<AgentDependen
     let score = DependencySettings::ScoreRecognition;
     for variant in muscriptor::VARIANTS {
         add(
-            is_update(
-                muscriptor::installed_release(home, variant).map(|r| r.revision),
-                muscriptor::model(variant).revision,
-            ),
+            muscriptor::installed_release(home, variant).is_some_and(|r| {
+                is_update(Some(r.revision), muscriptor::model(variant).revision)
+                    && muscriptor_error(home, variant, &r).is_none()
+            }),
             "MuScriptor",
             Some(variant.id()),
             Key::AudioModelDescription,
@@ -120,30 +225,29 @@ pub fn available(home: &Path, language: Option<UiLanguage>) -> Vec<AgentDependen
         );
     }
     add(
-        is_update(
-            beat_this::installed_release(home).map(|r| r.revision),
-            beat_this::target().revision,
-        ),
+        beat_this::installed_release(home).is_some_and(|r| {
+            is_update(Some(r.revision), beat_this::target().revision)
+                && beat_this_error(home, r).is_none()
+        }),
         "Beat This!",
         None,
         Key::BeatThisDescription,
         audio,
     );
     add(
-        is_update(
-            duet::installed_release(home).map(|r| r.revision),
-            duet::target().revision,
-        ),
+        duet::installed_release(home).is_some_and(|r| {
+            is_update(Some(r.revision), duet::target().revision) && duet_error(home, r).is_none()
+        }),
         "DuET",
         None,
         Key::DuetDescription,
         audio,
     );
     add(
-        is_update(
-            mobimml_piano::installed_release(home).map(|r| r.revision),
-            mobimml_piano::target().revision,
-        ),
+        mobimml_piano::installed_release(home).is_some_and(|r| {
+            is_update(Some(r.revision), mobimml_piano::target().revision)
+                && piano_error(home, r).is_none()
+        }),
         "Piano Transcription (ByteDance)",
         None,
         Key::MobimmlPianoDescription,
@@ -154,10 +258,10 @@ pub fn available(home: &Path, language: Option<UiLanguage>) -> Vec<AgentDependen
         (RealEsrganVariant::X4Fp32, "x4 FP32"),
     ] {
         add(
-            is_update(
-                realesrgan::installed_release(home, variant).map(|r| r.revision),
-                realesrgan::target().revision,
-            ),
+            realesrgan::installed_release(home, variant).is_some_and(|r| {
+                is_update(Some(r.revision), realesrgan::target().revision)
+                    && realesrgan_error(home, variant, r).is_none()
+            }),
             "Real-ESRGAN",
             Some(label),
             Key::RealesrganDescription,
@@ -173,6 +277,13 @@ pub fn available(home: &Path, language: Option<UiLanguage>) -> Vec<AgentDependen
         "Copisteria",
         None,
         Key::CopisteriaDescription,
+        score,
+    );
+    add(
+        homr_update_available(home, homr::installed_release(home), homr::target()),
+        "homr",
+        None,
+        Key::HomrDescription,
         score,
     );
     add(

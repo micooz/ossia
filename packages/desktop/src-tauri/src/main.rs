@@ -9,7 +9,28 @@
 ))]
 mod copisteria_worker;
 
+#[cfg(any(
+    all(target_os = "macos", target_arch = "aarch64"),
+    all(target_os = "windows", target_arch = "x86_64")
+))]
+mod homr_worker;
+
 fn main() {
+    #[cfg(any(
+        all(target_os = "macos", target_arch = "aarch64"),
+        all(target_os = "windows", target_arch = "x86_64")
+    ))]
+    if std::env::args_os()
+        .nth(1)
+        .is_some_and(|arg| arg == "__homr_worker")
+    {
+        let args: Vec<_> = std::env::args_os().skip(2).collect();
+        if let Err(error) = homr_worker::run(&args) {
+            eprintln!("homr worker: {error}");
+            std::process::exit(1);
+        }
+        return;
+    }
     #[cfg(any(
         all(target_os = "macos", target_arch = "aarch64"),
         all(target_os = "windows", target_arch = "x86_64")

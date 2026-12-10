@@ -2,6 +2,73 @@ import { expect, test } from '@playwright/test';
 
 import { mockManagement } from '../management.ts';
 
+test('homr offers updates, keeps the installed version on cancellation and retries failure', async ({
+  page,
+}, testInfo) => {
+  await mockManagement(page);
+  await page.goto('/main.html');
+  await page.evaluate(() => {
+    type Bridge = { invoke: (command: string, args?: unknown) => Promise<unknown> };
+    const bridge = (window as unknown as { __TAURI_INTERNALS__: Bridge }).__TAURI_INTERNALS__;
+    const original = bridge.invoke;
+    let downloading = false;
+    let error: string | null = null;
+    bridge.invoke = async (command, args) => {
+      if (command === 'management_homr_update') {
+        downloading = true;
+        error = null;
+        return null;
+      }
+      if (command === 'management_homr_cancel') {
+        downloading = false;
+        return null;
+      }
+      const result = await original(command, args);
+      if (command === 'management_homr_status')
+        return {
+          ...(result as object),
+          enabled: true,
+          installed: true,
+          installedVersion: 'old',
+          targetVersion: 'new',
+          updateAvailable: true,
+          downloading,
+          progress: 40,
+          error,
+        };
+      return result;
+    };
+    (window as Window & { failHomrUpdate?: () => void }).failHomrUpdate = () => {
+      downloading = false;
+      error = 'network failed';
+    };
+  });
+  await page.getByRole('button', { name: '乐谱识别', exact: true }).click();
+  const group = page.getByRole('region', { name: 'homr' });
+  const toggle = group.getByRole('switch', { name: '启用 homr 模型' });
+  await expect(group).toContainText('可更新');
+  const update = group.getByRole('button', { name: '更新 homr' });
+  await update.click();
+  await expect(group.getByRole('progressbar', { name: '下载中…40%' })).toBeVisible();
+  await expect(toggle).toBeChecked();
+  await group.getByRole('button', { name: '取消更新 homr' }).click();
+  await expect(group.getByRole('progressbar')).toHaveCount(0);
+  await expect(toggle).toBeChecked();
+  await update.click();
+  await page.evaluate(() =>
+    (window as Window & { failHomrUpdate?: () => void }).failHomrUpdate?.(),
+  );
+  await expect(group).toContainText('network failed');
+  await expect(toggle).toBeChecked();
+  await expect(update).toBeVisible();
+  await group.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: testInfo.outputPath('homr-update-light.png') });
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.screenshot({ path: testInfo.outputPath('homr-update-dark.png') });
+  await update.click();
+  await expect(group.getByRole('progressbar')).toBeVisible();
+});
+
 test('installed audio models offer explicit updates and preserve their switches on cancellation', async ({
   page,
 }) => {
@@ -295,6 +362,7 @@ test('Real-ESRGAN variants are enabled and cancelled independently', async ({ pa
   await page.getByRole('button', { name: '乐谱识别', exact: true }).click();
   await expect(page.locator('.settings-group-title')).toHaveText([
     'Copisteria',
+    'homr',
     'Audiveris',
     'Ossia OMR',
     'Real-ESRGAN',

@@ -1,0 +1,14 @@
+The homr image analysis and MusicXML pipeline is adapted from homr-rs,
+https://github.com/pzfreo/homr-rs, revision
+5a781a1b77e9a767c1769209b5141fdf3a493630, licensed under AGPL-3.0-only.
+
+homr-rs is a port of homr by Christian Liebhardt and contributors,
+https://github.com/liebharc/homr, licensed under AGPL-3.0.
+Some image-processing algorithms are ported from OpenCV, licensed under
+Apache-2.0; see LICENSE.OpenCV.
+
+homr model weights by the homr contributors, https://github.com/liebharc/homr,
+licensed under CC BY-SA 4.0:
+https://creativecommons.org/licenses/by-sa/4.0/legalcode
+The model's training datasets and their stated terms are described at
+https://github.com/liebharc/homr/blob/v0.7.1/LICENSE_FAQ.md.

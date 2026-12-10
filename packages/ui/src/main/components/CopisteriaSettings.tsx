@@ -206,7 +206,7 @@ export function CopisteriaSettings({
                   {t('audioRetry')}
                 </button>
               )}
-            {status?.installed && (
+            {(status?.installed || status?.installedVersion) && (
               <DeleteDownloadButton
                 label="Copisteria"
                 disabled={busy || status.downloading}

@@ -147,13 +147,14 @@ fn render_bytes(
 ) -> std::result::Result<(Vec<u8>, Value), String> {
     validate_parameters(page, dpi)?;
     let pdf = Pdf::new(bytes).map_err(|e| format!("invalid or unsupported PDF: {e:?}"))?;
-    render_document_page(&pdf, page, dpi)
+    render_document_page(&pdf, page, dpi, false)
 }
 
 fn render_document_page(
     pdf: &Pdf,
     page: u32,
     dpi: u32,
+    align_pixels: bool,
 ) -> std::result::Result<(Vec<u8>, Value), String> {
     validate_parameters(page, dpi)?;
     let pages = pdf.pages();
@@ -162,8 +163,8 @@ fn render_document_page(
         .ok_or_else(|| format!("page {page} is out of range ({} pages)", pages.len()))?;
     let (w, h) = p.render_dimensions();
     let scale = dpi as f32 / 72.0;
-    let width = f64::from(w * scale).ceil();
-    let height = f64::from(h * scale).ceil();
+    let width = (f64::from(w) * f64::from(dpi) / 72.0).ceil();
+    let height = (f64::from(h) * f64::from(dpi) / 72.0).ceil();
     if !width.is_finite()
         || !height.is_finite()
         || width < 1.0
@@ -174,14 +175,32 @@ fn render_document_page(
     {
         return Err("PDF page exceeds the 19 megapixel or 20,000 pixel edge limit".into());
     }
+    let fitted_scale = |dimension: f32, pixels: f64| {
+        let mut value = pixels as f32 / dimension;
+        if (dimension * value) < pixels as f32 {
+            value = value.next_up();
+        }
+        value
+    };
     let pix = hayro::render(
         p,
         &RenderCache::new(),
         &InterpreterSettings::default(),
-        &RenderSettings::default(),
+        &RenderSettings {
+            force_image_interpolation: align_pixels,
+            ..RenderSettings::default()
+        },
         &PixmapSettings {
-            x_scale: scale,
-            y_scale: scale,
+            x_scale: if align_pixels {
+                fitted_scale(w, width)
+            } else {
+                scale
+            },
+            y_scale: if align_pixels {
+                fitted_scale(h, height)
+            } else {
+                scale
+            },
             bg_color: WHITE,
         },
     );
@@ -204,6 +223,27 @@ pub fn rasterize_pdf_for_recognition(
     directory: &Path,
     max_pages: usize,
 ) -> std::result::Result<Vec<PathBuf>, String> {
+    rasterize_recognition_pages(input, directory, max_pages, 200, false)
+}
+
+/// Rasterize recognition pages at the requested resolution.
+pub fn rasterize_pdf_for_recognition_at_dpi(
+    input: &Path,
+    directory: &Path,
+    max_pages: usize,
+    dpi: u32,
+) -> std::result::Result<Vec<PathBuf>, String> {
+    rasterize_recognition_pages(input, directory, max_pages, dpi, true)
+}
+
+fn rasterize_recognition_pages(
+    input: &Path,
+    directory: &Path,
+    max_pages: usize,
+    dpi: u32,
+    align_pixels: bool,
+) -> std::result::Result<Vec<PathBuf>, String> {
+    validate_parameters(1, dpi)?;
     let metadata = fs::symlink_metadata(input).map_err(|e| e.to_string())?;
     if !metadata.is_file() || metadata.len() == 0 || metadata.len() > MAX_INPUT {
         return Err("invalid PDF input size".into());
@@ -216,7 +256,7 @@ pub fn rasterize_pdf_for_recognition(
     }
     let mut paths = Vec::with_capacity(count);
     for page in 1..=count {
-        let (png, _) = render_document_page(&pdf, page as u32, 200)?;
+        let (png, _) = render_document_page(&pdf, page as u32, dpi, align_pixels)?;
         let path = directory.join(format!("page-{page:04}.png"));
         let mut file = fs::OpenOptions::new()
             .write(true)

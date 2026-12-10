@@ -51,6 +51,30 @@ fn recognition_rasterization_preserves_page_order_and_existing_files() {
 }
 
 #[test]
+fn recognition_at_dpi_rounds_fractional_pages_up_to_full_pixels() {
+    let mut doc = Document::load_mem(&sample_pdf()).unwrap();
+    let first = *doc.get_pages().get(&1).unwrap();
+    doc.get_object_mut(first)
+        .unwrap()
+        .as_dict_mut()
+        .unwrap()
+        .set(
+            "MediaBox",
+            vec![0.into(), 0.into(), 360.into(), Object::Real(492.72)],
+        );
+    let mut bytes = Vec::new();
+    doc.save_to(&mut bytes).unwrap();
+    let temp = tempfile::tempdir().unwrap();
+    let input = temp.path().join("score.pdf");
+    let output = temp.path().join("pages");
+    fs::write(&input, bytes).unwrap();
+    fs::create_dir(&output).unwrap();
+    let pages = rasterize_pdf_for_recognition_at_dpi(&input, &output, 2, 300).unwrap();
+    let page = image::open(&pages[0]).unwrap();
+    assert_eq!((page.width(), page.height()), (1500, 2054));
+}
+
+#[test]
 fn rejects_invalid_input_page_and_dimensions() {
     assert!(render_bytes(b"not a pdf".to_vec(), 1, 300).is_err());
     assert!(render_bytes(sample_pdf(), 0, 300).is_err());

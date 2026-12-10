@@ -74,6 +74,8 @@ impl Default for CompileOptions {
 pub struct ConvertOptions {
     /// Let musicxml2ly discard page layout and break information.
     pub ignore_page_layout: bool,
+    /// Let LilyPond infer beams when the recognition model does not supply them.
+    pub infer_beaming: bool,
 }
 
 pub fn host_target() -> Result<&'static str, AppError> {
@@ -461,6 +463,9 @@ impl Engine {
                     && matches!(format, InputFormat::MusicXml | InputFormat::Mxl)
                 {
                     args.push("--npl");
+                }
+                if options.infer_beaming {
+                    args.push("--nb");
                 }
                 args.push(name);
                 let output = if direct_musicxml {

@@ -189,7 +189,7 @@ export function MobimmlPianoSettings({
                 {t('audioDownloading', { percent: status.progress })}
               </span>
             )}
-            {status?.installed && status.downloading && (
+            {status?.downloading && (status.installed || status.installedVersion) && (
               <button
                 className="secondary-button"
                 type="button"
@@ -202,7 +202,19 @@ export function MobimmlPianoSettings({
                 {t('cancel')}
               </button>
             )}
-            {status?.installed && (
+            {status && !status.installed && !status.downloading && status.error && (
+              <button
+                className="secondary-button"
+                type="button"
+                disabled={!native || busy || !status.supported}
+                onClick={() =>
+                  void action('management_mobimml_piano_set_enabled', { enabled: true })
+                }
+              >
+                {t('audioRetry')}
+              </button>
+            )}
+            {(status?.installed || status?.installedVersion) && (
               <DeleteDownloadButton
                 label="Piano Transcription (ByteDance)"
                 disabled={busy || status.downloading}

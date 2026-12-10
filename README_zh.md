@@ -157,6 +157,7 @@ Ossia 可以使用开源软件和开放权重模型辅助转谱。在管理窗�
 
 - **[Audiveris](https://github.com/Audiveris/audiveris)**：识别印刷体五线谱的开源软件，采用 [AGPL-3.0-or-later](https://github.com/Audiveris/audiveris/blob/master/LICENSE) 许可证；可选语言数据有助于识别歌词和谱面文字。
 - **[Copisteria / copista](https://huggingface.co/kobimusic/copista-28m)**：在本地识别五线谱，copista 模型采用 Apache-2.0 许可证。
+- **[homr](https://github.com/liebharc/homr)**：使用 ONNX 模型在本地识别图片和 PDF 中的五线谱。代码采用 AGPL-3.0，上游也以 CC BY-SA 4.0 提供模型权重。该版本的训练数据包含 Camera-PrIMuS，评估商业使用时请参阅[对应版本的许可说明](https://github.com/liebharc/homr/blob/v0.7.1/LICENSE_FAQ.md)。
 - **[Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN)**：在识别前放大和增强低分辨率图片。代码采用 BSD-3-Clause 许可证，上游模型权重没有单独的许可声明。
 
 识别结果应与原谱对照检查。

@@ -1,5 +1,34 @@
 use super::*;
 
+#[test]
+fn service_selection_only_loads_the_relevant_capability() {
+    let home = tempfile::tempdir().unwrap();
+    let preferences = UiPreferences {
+        copisteria_enabled: true,
+        muscriptor_enabled: true,
+        muscriptor_models: Some(vec![ossia_types::MuscriptorVariant::SmallFp32]),
+        realesrgan_enabled: true,
+        realesrgan_models: vec![ossia_types::RealEsrganVariant::Fp32],
+        ..Default::default()
+    };
+    crate::preferences::save(home.path(), &preferences).unwrap();
+    let score = list_for(home.path(), Some("score_transcription"), None).unwrap();
+    let audio = list_for(home.path(), Some("audio_transcription"), None).unwrap();
+    let image = list_for(home.path(), Some("image_enhancement"), None).unwrap();
+    assert_eq!(
+        score.iter().map(|s| s.id).collect::<Vec<_>>(),
+        ["copisteria"]
+    );
+    assert_eq!(
+        audio.iter().map(|s| s.id).collect::<Vec<_>>(),
+        ["muscriptor-small-fp32"]
+    );
+    assert_eq!(
+        image.iter().map(|s| s.id).collect::<Vec<_>>(),
+        ["realesrgan-x2-fp32"]
+    );
+}
+
 fn service(
     id: &'static str,
     capability: &'static str,
@@ -71,6 +100,116 @@ fn copisteria_requires_enablement_and_reports_supported_formats() {
         select(home.path(), None).unwrap_err().detail.unwrap()["reason"],
         "model-service-required"
     );
+}
+
+#[test]
+fn homr_requires_enablement_and_reports_supported_formats() {
+    let home = tempfile::tempdir().unwrap();
+    assert!(list(home.path())
+        .unwrap()
+        .iter()
+        .all(|service| service.id != "homr"));
+    let preferences = UiPreferences {
+        homr_enabled: true,
+        ..Default::default()
+    };
+    crate::preferences::save(home.path(), &preferences).unwrap();
+    let services = list(home.path()).unwrap();
+    let value = serde_json::to_value(
+        services
+            .iter()
+            .find(|service| service.id == "homr")
+            .unwrap(),
+    )
+    .unwrap();
+    assert_eq!(value["ready"], false);
+    assert_eq!(
+        value["capabilities"][0]["formats"],
+        serde_json::json!(["pdf", "png", "jpeg"])
+    );
+    assert!(fingerprint(home.path(), "homr").unwrap().is_some());
+}
+
+#[test]
+fn homr_with_same_size_corrupt_models_is_not_ready() {
+    let home = tempfile::tempdir().unwrap();
+    let preferences = UiPreferences {
+        homr_enabled: true,
+        ..Default::default()
+    };
+    crate::preferences::save(home.path(), &preferences).unwrap();
+    let directory = crate::homr::release_dir(home.path());
+    std::fs::create_dir_all(&directory).unwrap();
+    for model in crate::homr::models() {
+        std::fs::File::create(directory.join(model.file))
+            .unwrap()
+            .set_len(model.size)
+            .unwrap();
+    }
+    let services = list(home.path()).unwrap();
+    let service = services
+        .iter()
+        .find(|service| service.id == "homr")
+        .unwrap();
+    assert!(!service.ready);
+}
+
+#[test]
+fn corrupted_audio_and_enhancement_models_are_not_ready() {
+    if !crate::audio_models::supported() {
+        return;
+    }
+    let home = tempfile::tempdir().unwrap();
+    let variant = ossia_types::MuscriptorVariant::SmallFp32;
+    let preferences = UiPreferences {
+        muscriptor_enabled: true,
+        muscriptor_models: Some(vec![variant]),
+        mobimml_piano_enabled: true,
+        realesrgan_enabled: true,
+        realesrgan_models: vec![ossia_types::RealEsrganVariant::Fp32],
+        ..Default::default()
+    };
+    crate::preferences::save(home.path(), &preferences).unwrap();
+    let model = crate::muscriptor::model(variant);
+    let directory = crate::muscriptor::release_dir(home.path(), variant, &model);
+    std::fs::create_dir_all(&directory).unwrap();
+    for (name, size, _) in model.files {
+        std::fs::File::create(directory.join(name))
+            .unwrap()
+            .set_len(*size)
+            .unwrap();
+    }
+    let piano = crate::mobimml_piano::target();
+    let directory = crate::mobimml_piano::release_dir(home.path(), piano);
+    std::fs::create_dir_all(&directory).unwrap();
+    std::fs::File::create(directory.join(piano.filename))
+        .unwrap()
+        .set_len(piano.size)
+        .unwrap();
+    let image = crate::realesrgan::target();
+    let path =
+        crate::realesrgan::release_path(home.path(), image, ossia_types::RealEsrganVariant::Fp32)
+            .unwrap();
+    std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+    std::fs::File::create(path)
+        .unwrap()
+        .set_len(image.fp32.1)
+        .unwrap();
+    let services = list(home.path()).unwrap();
+    for id in [
+        "muscriptor-small-fp32",
+        "mobimml-piano",
+        "realesrgan-x2-fp32",
+    ] {
+        assert!(
+            !services
+                .iter()
+                .find(|service| service.id == id)
+                .unwrap()
+                .ready,
+            "{id}"
+        );
+    }
 }
 
 #[test]
@@ -213,7 +352,7 @@ fn legacy_muscriptor_alias_selects_only_ready_muscriptor_models() {
     all(target_os = "macos", target_arch = "aarch64"),
     all(target_os = "windows", target_arch = "x86_64")
 ))]
-fn selected_model_controls_audio_readiness() {
+fn selected_corrupt_model_is_not_ready() {
     let home = tempfile::tempdir().unwrap();
     let mut preferences = UiPreferences {
         muscriptor_enabled: true,
@@ -232,8 +371,10 @@ fn selected_model_controls_audio_readiness() {
             .unwrap();
     }
     assert_eq!(
-        select_audio(home.path(), None, ossia_types::InputFormat::Wav).unwrap(),
-        "muscriptor-small-fp32"
+        select_audio(home.path(), None, ossia_types::InputFormat::Wav)
+            .unwrap_err()
+            .code,
+        ErrorCode::RuntimeUnavailable
     );
     preferences.muscriptor_models = Some(vec![ossia_types::MuscriptorVariant::MediumFp16]);
     crate::preferences::save(home.path(), &preferences).unwrap();

@@ -135,6 +135,10 @@ test('installed materials identify the matching source and build', () => {
     for (const file of ['LICENSE', 'NOTICE', 'MUSICOCR-LICENSE']) {
       fs.writeFileSync(path.join(licenses, 'copisteria', file), 'notice');
     }
+    fs.mkdirSync(path.join(licenses, 'homr'));
+    for (const file of ['LICENSE.upstream', 'LICENSE.OpenCV', 'NOTICE']) {
+      fs.writeFileSync(path.join(licenses, 'homr', file), 'notice');
+    }
     for (const file of [
       'Ossia-GPL-3.0-or-later.txt',
       'THIRD-PARTY-NOTICES.md',

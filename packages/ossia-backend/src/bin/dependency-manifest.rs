@@ -1,11 +1,14 @@
 use ossia_backend::{
-    audiveris, beat_this, copisteria, duet, mobimml_piano, muscriptor, ocr_data, realesrgan,
+    audiveris, beat_this, copisteria, duet, homr, mobimml_piano, muscriptor, ocr_data, realesrgan,
 };
 use ossia_types::{AudiverisLanguage, RealEsrganVariant};
 use serde_json::{json, Value};
 
 fn main() {
     let mut entries: Vec<Value> = Vec::new();
+    for model in homr::models() {
+        entries.push(json!({"group":"homr", "path":homr::archive_path(model), "url":homr::archive_url(model), "size":model.archive_size, "sha256":model.archive_sha256}));
+    }
     let version = audiveris::TARGET_VERSION;
     for &(suffix, size, sha256) in audiveris::INSTALLERS {
         let name = format!("Audiveris-{version}-{suffix}");

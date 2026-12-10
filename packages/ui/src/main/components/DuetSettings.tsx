@@ -181,7 +181,7 @@ export function DuetSettings({
                 {t('audioDownloading', { percent: status.progress })}
               </span>
             )}
-            {status?.downloading && status.installed && (
+            {status?.downloading && (status.installed || status.installedVersion) && (
               <button
                 className="secondary-button"
                 type="button"
@@ -192,7 +192,17 @@ export function DuetSettings({
                 {t('cancel')}
               </button>
             )}
-            {status?.installed && (
+            {status && !status.installed && !status.downloading && status.error && (
+              <button
+                className="secondary-button"
+                type="button"
+                disabled={!native || busy || !status.supported}
+                onClick={() => void action('management_duet_set_enabled', { enabled: true })}
+              >
+                {t('audioRetry')}
+              </button>
+            )}
+            {(status?.installed || status?.installedVersion) && (
               <DeleteDownloadButton
                 label="DuET"
                 disabled={busy || status.downloading}

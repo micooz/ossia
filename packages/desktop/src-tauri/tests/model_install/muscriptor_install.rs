@@ -1,6 +1,29 @@
 use super::*;
 
 #[test]
+fn same_size_corruption_is_reported_per_variant() {
+    if !ossia_backend::audio_models::supported() {
+        return;
+    }
+    let home = tempfile::tempdir().unwrap();
+    for variant in ossia_backend::muscriptor::VARIANTS {
+        let model = ossia_backend::muscriptor::model(variant);
+        let dir = ossia_backend::muscriptor::release_dir(home.path(), variant, &model);
+        std::fs::create_dir_all(&dir).unwrap();
+        for (name, size, _) in model.files {
+            std::fs::File::create(dir.join(name))
+                .unwrap()
+                .set_len(*size)
+                .unwrap();
+        }
+    }
+    for model in Manager::default().status(home.path()).unwrap().models {
+        assert!(!model.installed && model.error.unwrap().contains("checksum mismatch"));
+        assert!(model.installed_version.is_some());
+    }
+}
+
+#[test]
 fn status_marks_medium_fp16_as_recommended() {
     let home = tempfile::tempdir().unwrap();
     let status = Manager::default().status(home.path()).unwrap();
@@ -125,7 +148,7 @@ fn failed_reinstall_keeps_existing_model_enabled() {
 }
 
 #[test]
-fn older_compatible_model_is_usable_and_offers_an_update() {
+fn corrupt_old_model_keeps_identity_and_selection() {
     if !ossia_backend::audio_models::supported() {
         return;
     }
@@ -152,8 +175,13 @@ fn older_compatible_model_is_usable_and_offers_an_update() {
         .iter()
         .find(|entry| entry.model == variant)
         .unwrap();
-    assert!(model.installed);
-    assert!(model.update_available);
+    assert!(!model.installed);
+    assert!(!model.update_available);
+    assert!(model
+        .error
+        .as_deref()
+        .unwrap()
+        .contains("checksum mismatch"));
     assert_eq!(model.installed_version.as_deref(), Some(previous.revision));
     assert_eq!(model.installed_source.as_deref(), Some(previous.repository));
     assert_eq!(

@@ -1,6 +1,26 @@
 use super::*;
 use std::io::Read;
 
+#[test]
+fn same_size_corruption_is_not_installed() {
+    if !ossia_backend::audio_models::supported() {
+        return;
+    }
+    let home = tempfile::tempdir().unwrap();
+    let release = ossia_backend::duet::target();
+    let dir = ossia_backend::duet::release_dir(home.path(), release);
+    fs::create_dir_all(&dir).unwrap();
+    for (name, size, _) in release.files {
+        File::create(dir.join(name))
+            .unwrap()
+            .set_len(*size)
+            .unwrap();
+    }
+    let status = Manager::default().status(home.path()).unwrap();
+    assert!(!status.installed && status.error.unwrap().contains("checksum mismatch"));
+    assert_eq!(status.installed_version.as_deref(), Some(release.revision));
+}
+
 fn test_server() -> (String, std::thread::JoinHandle<()>) {
     let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
     let address = listener.local_addr().unwrap();

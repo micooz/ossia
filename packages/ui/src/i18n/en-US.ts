@@ -145,7 +145,11 @@ export const enUS = {
   omrLocalUpdate: 'Update',
   omrLocalInstall: 'Enable Audiveris model',
   copisteriaEnabled: 'Enable Copisteria model',
+  homrEnabled: 'Enable homr model',
+  homrProjectWebsite: 'homr project website',
+  homrUnsupported: 'Requires an Apple Silicon Mac or Windows x64.',
   copisteriaDescription: sharedMessages.copisteriaDescription['en-US'],
+  homrDescription: sharedMessages.homrDescription['en-US'],
   copisteriaProjectWebsite: 'Copisteria project website',
   omrLocalLicense: sharedMessages.omrLocalLicense['en-US'],
   omrLocalDownloadDescription:

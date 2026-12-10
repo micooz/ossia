@@ -23,6 +23,10 @@
     "zh-CN": "用于快速识别五线谱，精度较高。",
     "en-US": "Quickly recognizes staff notation with high accuracy."
   },
+  "homrDescription": {
+    "zh-CN": "识别照片和 PDF 中的五线谱，适合处理弯曲或倾斜的谱面。",
+    "en-US": "Recognize staff notation in photos and PDFs, including warped or tilted pages."
+  },
   "omrLocalLicense": {
     "zh-CN": "老牌开源乐谱识别软件，用于印刷体五线谱识别。使用 AGPL-3.0-or-later 许可证。",
     "en-US": "A long-established open-source music recognition tool for printed staff notation. Licensed under AGPL-3.0-or-later."

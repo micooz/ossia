@@ -63,6 +63,12 @@ pub fn capability_name() -> String {
         crate::duet::REVISION,
         crate::duet::FILES
     ));
+    for release in crate::homr::RELEASES {
+        identity.push_str(&format!("homr:{}:{}", release.revision, release.version));
+        for model in release.models {
+            identity.push_str(&format!("{}:{}:{}", model.file, model.size, model.sha256));
+        }
+    }
     for release in crate::ocr_data::RELEASES {
         identity.push_str(&format!(
             "{}:{:?}:{:?}",

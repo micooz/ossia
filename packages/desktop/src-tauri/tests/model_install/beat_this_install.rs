@@ -1,13 +1,33 @@
 use super::*;
 
 #[test]
+fn same_size_corruption_is_not_installed() {
+    if !ossia_backend::audio_models::supported() {
+        return;
+    }
+    let home = tempfile::tempdir().unwrap();
+    let release = ossia_backend::beat_this::target();
+    let dir = ossia_backend::beat_this::release_dir(home.path(), release);
+    fs::create_dir_all(&dir).unwrap();
+    for (name, size, _) in release.files {
+        File::create(dir.join(name))
+            .unwrap()
+            .set_len(*size)
+            .unwrap();
+    }
+    let status = Manager::default().status(home.path()).unwrap();
+    assert!(!status.installed);
+    assert!(status.error.unwrap().contains("checksum mismatch"));
+}
+
+#[test]
 fn status_does_not_recommend_beat_this() {
     let home = tempfile::tempdir().unwrap();
     assert!(!Manager::default().status(home.path()).unwrap().recommended);
 }
 
 #[test]
-fn old_release_is_installed_and_offers_an_update() {
+fn old_release_with_corrupt_files_keeps_its_identity_and_reports_error() {
     if !ossia_backend::audio_models::supported() {
         return;
     }
@@ -22,7 +42,12 @@ fn old_release_is_installed_and_offers_an_update() {
             .unwrap();
     }
     let status = Manager::default().status(home.path()).unwrap();
-    assert!(status.installed && status.update_available);
+    assert!(!status.installed && !status.update_available);
+    assert!(status
+        .error
+        .as_deref()
+        .unwrap()
+        .contains("checksum mismatch"));
     assert_eq!(status.installed_version.as_deref(), Some(old.revision));
     assert_eq!(status.installed_source.as_deref(), Some(old.repository));
     assert_eq!(
@@ -56,8 +81,12 @@ async fn cleanup_failure_reports_a_separate_error_and_keeps_the_old_release() {
     loop {
         let status = manager.status(home.path()).unwrap();
         if status.cleanup_error.is_some() {
-            assert!(status.installed);
-            assert!(status.error.is_none());
+            assert!(!status.installed);
+            assert!(status
+                .error
+                .as_deref()
+                .unwrap()
+                .contains("checksum mismatch"));
             assert!(old.exists());
             break;
         }

@@ -4,6 +4,7 @@ pub mod beat_this;
 pub mod copisteria;
 pub mod dependency_updates;
 pub mod duet;
+pub mod homr;
 pub mod mobimml_piano;
 pub mod model_lease;
 pub mod model_paths;

@@ -26,6 +26,7 @@ import type {
   AudiverisLanguageStatus,
   BeatThisStatus,
   CopisteriaStatus,
+  HomrStatus,
   ManagementPreferences,
   ManagementPreferencesChange,
   ManagementSnapshot,
@@ -84,6 +85,7 @@ export function MainContent({ native, preferences, setPreferences, notify }: Mai
   const [audiverisStatus, setAudiverisStatus] = useState<AudiverisInstallStatus | null>(null);
   const [audiverisLanguages, setAudiverisLanguages] = useState<AudiverisLanguageStatus[]>([]);
   const [copisteriaStatus, setCopisteriaStatus] = useState<CopisteriaStatus | null>(null);
+  const [homrStatus, setHomrStatus] = useState<HomrStatus | null>(null);
   const [beatThisStatus, setBeatThisStatus] = useState<BeatThisStatus | null>(null);
   const [pianoStatus, setPianoStatus] = useState<MobimmlPianoStatus | null>(null);
   const [realEsrganStatus, setRealEsrganStatus] = useState<RealEsrganInstallStatus | null>(null);
@@ -787,6 +789,8 @@ export function MainContent({ native, preferences, setPreferences, notify }: Mai
               setLanguages={setAudiverisLanguages}
               copisteriaStatus={copisteriaStatus}
               setCopisteriaStatus={setCopisteriaStatus}
+              homrStatus={homrStatus}
+              setHomrStatus={setHomrStatus}
               realEsrganStatus={realEsrganStatus}
               setRealEsrganStatus={setRealEsrganStatus}
               onOssiaOmrSave={saveOssiaOmrSettings}

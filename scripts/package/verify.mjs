@@ -265,6 +265,9 @@ export function verifyMaterials(resources, entry, commit) {
     'copisteria/LICENSE',
     'copisteria/NOTICE',
     'copisteria/MUSICOCR-LICENSE',
+    'homr/LICENSE.upstream',
+    'homr/LICENSE.OpenCV',
+    'homr/NOTICE',
     'duet-inference-MIT.txt',
   ]) {
     if (!fs.existsSync(path.join(licenses, relative))) {

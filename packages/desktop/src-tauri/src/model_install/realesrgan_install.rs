@@ -54,25 +54,29 @@ impl Manager {
             .into_iter()
             .map(|model| {
                 let task = self.task(model);
-                let state = task.lock().unwrap_or_else(|e| e.into_inner());
                 let installed = ossia_backend::realesrgan::installed_release(home, model);
+                let verification_error = installed.and_then(|release| {
+                    ossia_backend::dependency_updates::realesrgan_error(home, model, release)
+                });
                 let target = ossia_backend::realesrgan::target();
+                let state = task.lock().unwrap_or_else(|e| e.into_inner());
                 RealEsrganModelStatus {
                     model,
                     enabled: preferences.realesrgan_models.contains(&model),
-                    installed: installed.is_some(),
+                    installed: installed.is_some() && verification_error.is_none(),
                     installed_version: installed.map(|release| release.revision.to_owned()),
                     installed_source: installed.map(|release| release.repository.to_owned()),
                     target_version: target.revision.to_owned(),
                     target_source: target.repository.to_owned(),
-                    update_available: ossia_backend::dependency_updates::is_update(
-                        installed.map(|release| release.revision),
-                        target.revision,
-                    ),
+                    update_available: verification_error.is_none()
+                        && ossia_backend::dependency_updates::is_update(
+                            installed.map(|release| release.revision),
+                            target.revision,
+                        ),
                     downloading: state.downloading,
                     waiting: state.waiting,
                     progress: state.progress,
-                    error: state.error.clone(),
+                    error: state.error.clone().or(verification_error),
                     cleanup_error: state.cleanup_error.clone(),
                 }
             })
@@ -359,6 +363,25 @@ mod tests {
     use super::*;
 
     #[test]
+    fn same_size_corruption_is_reported_per_variant() {
+        let home = tempfile::tempdir().unwrap();
+        for variant in MODELS {
+            let release = ossia_backend::realesrgan::target();
+            let path =
+                ossia_backend::realesrgan::release_path(home.path(), release, variant).unwrap();
+            fs::create_dir_all(path.parent().unwrap()).unwrap();
+            fs::File::create(path)
+                .unwrap()
+                .set_len(release.file(variant).unwrap().1)
+                .unwrap();
+        }
+        for model in Manager::default().status(home.path()).unwrap().models {
+            assert!(!model.installed && model.error.unwrap().contains("checksum mismatch"));
+            assert!(model.installed_version.is_some());
+        }
+    }
+
+    #[test]
     fn old_x2_export_is_detected_independently_of_x4() {
         let home = tempfile::tempdir().unwrap();
         let old = &ossia_backend::realesrgan::RELEASES[0];
@@ -381,7 +404,8 @@ mod tests {
             .iter()
             .find(|entry| entry.model == RealEsrganVariant::X4Fp32)
             .unwrap();
-        assert!(x2.installed && x2.update_available);
+        assert!(!x2.installed && !x2.update_available);
+        assert!(x2.error.as_deref().unwrap().contains("checksum mismatch"));
         assert_eq!(x2.installed_version.as_deref(), Some(old.revision));
         assert_eq!(x2.installed_source.as_deref(), Some(old.repository));
         assert_eq!(

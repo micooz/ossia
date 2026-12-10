@@ -10,6 +10,197 @@ async function openRecognition(page: Page) {
   await page.getByRole('button', { name: '乐谱识别' }).click();
 }
 
+test('homr shows its model source and download and installed sizes', async ({ page }, testInfo) => {
+  await openRecognition(page);
+  const group = page.getByRole('region', { name: 'homr' });
+  await expect(group).not.toContainText('首次启用时下载识谱模型');
+  await expect(group).toContainText('来源：liebharc/homr');
+  await expect(group).toContainText('需额外下载：133 MiB');
+  const source = group.getByRole('link', { name: '查看模型来源: homr' });
+  await source.click();
+  await expect
+    .poll(() => page.evaluate(() => (window as Window & { openedLinks?: string[] }).openedLinks))
+    .toContain('https://github.com/liebharc/homr/releases/tag/onnx_checkpoints');
+  await page.evaluate(() => {
+    type Bridge = { invoke: (command: string, args?: unknown) => Promise<unknown> };
+    const bridge = (window as unknown as { __TAURI_INTERNALS__: Bridge }).__TAURI_INTERNALS__;
+    const original = bridge.invoke;
+    bridge.invoke = async (command, args) => {
+      const result = await original(command, args);
+      return command === 'management_homr_status'
+        ? { ...(result as object), enabled: true, installed: true }
+        : result;
+    };
+  });
+  await expect(group).toContainText('模型大小：150 MiB · 已下载');
+  await group.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: testInfo.outputPath('homr-light.png') });
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.screenshot({ path: testInfo.outputPath('homr-dark.png') });
+});
+
+test('homr download can be enabled and cancelled', async ({ page }, testInfo) => {
+  await openRecognition(page);
+  const group = page.getByRole('region', { name: 'homr' });
+  const toggle = group.getByRole('switch', { name: '启用 homr 模型' });
+  await expect(
+    group.getByText('识别照片和 PDF 中的五线谱，适合处理弯曲或倾斜的谱面。'),
+  ).toBeVisible();
+  await expect(toggle).toHaveAttribute('aria-checked', 'false');
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-checked', 'true');
+  await expect(group.getByRole('progressbar', { name: '下载中…40%' })).toBeVisible();
+  await expect(group.getByRole('button', { name: '取消' })).toHaveCount(0);
+  await group.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: testInfo.outputPath('homr-downloading-light.png') });
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.screenshot({ path: testInfo.outputPath('homr-downloading-dark.png') });
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-checked', 'false');
+  await expect(group.getByRole('progressbar')).toHaveCount(0);
+});
+
+test('homr failed download can be retried', async ({ page }) => {
+  await openRecognition(page);
+  await page.evaluate(() => {
+    type Bridge = { invoke: (command: string, args?: unknown) => Promise<unknown> };
+    const bridge = (window as unknown as { __TAURI_INTERNALS__: Bridge }).__TAURI_INTERNALS__;
+    const original = bridge.invoke;
+    let failed = true;
+    bridge.invoke = async (command, args) => {
+      if (command === 'management_homr_status' && failed)
+        return {
+          supported: true,
+          enabled: false,
+          installed: false,
+          downloading: false,
+          progress: 0,
+          error: 'Checksum mismatch',
+        };
+      if (command === 'management_homr_set_enabled') failed = false;
+      return original(command, args);
+    };
+  });
+  const group = page.getByRole('region', { name: 'homr' });
+  await expect(group.getByText('Checksum mismatch')).toBeVisible();
+  await expect(page.locator('.toast-region').getByRole('alert')).toContainText(
+    '可在“设置 → 关于”切换下载源后重试。',
+  );
+  await group.getByRole('button', { name: '重试下载' }).click();
+  await expect(group.getByRole('progressbar', { name: '下载中…40%' })).toBeVisible();
+});
+
+test('homr retries an enabled model with a checksum error', async ({ page }) => {
+  await openRecognition(page);
+  await page.evaluate(() => {
+    type Bridge = { invoke: (command: string, args?: unknown) => Promise<unknown> };
+    const bridge = (window as unknown as { __TAURI_INTERNALS__: Bridge }).__TAURI_INTERNALS__;
+    const original = bridge.invoke;
+    let downloading = false;
+    bridge.invoke = async (command, args) => {
+      if (command === 'management_homr_status')
+        return {
+          supported: true,
+          enabled: true,
+          installed: false,
+          installedVersion: '509',
+          downloading,
+          progress: downloading ? 40 : 0,
+          error: 'homr model checksum mismatch',
+        };
+      if (command === 'management_homr_reinstall') {
+        downloading = true;
+        return null;
+      }
+      if (command === 'management_homr_cancel') {
+        downloading = false;
+        return null;
+      }
+      return original(command, args);
+    };
+  });
+  await expect(page.getByText('homr model checksum mismatch', { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: '删除 homr' })).toBeVisible();
+  await page.getByRole('button', { name: '重试下载' }).click();
+  await expect(page.getByRole('progressbar', { name: '下载中…40%' })).toBeVisible();
+  await page.getByRole('button', { name: '取消更新 homr' }).click();
+  await expect(page.getByRole('progressbar')).toHaveCount(0);
+  await expect(page.getByRole('switch', { name: '启用 homr 模型' })).toBeChecked();
+  await expect(page.getByRole('button', { name: '重试下载' })).toBeVisible();
+});
+
+test('Real-ESRGAN retries a damaged variant and keeps the other selection', async ({ page }) => {
+  await openRecognition(page);
+  await page.evaluate(() => {
+    type Bridge = { invoke: (command: string, args?: unknown) => Promise<unknown> };
+    const bridge = (window as unknown as { __TAURI_INTERNALS__: Bridge }).__TAURI_INTERNALS__;
+    const original = bridge.invoke;
+    let retrying = false;
+    bridge.invoke = async (command, args) => {
+      if (command === 'management_realesrgan_set_model') {
+        retrying = true;
+        return null;
+      }
+      const result = await original(command, args);
+      if (command === 'management_realesrgan_status') {
+        const status = result as { models: Array<{ model: string }> };
+        return {
+          ...status,
+          enabled: true,
+          models: status.models.map((model) =>
+            model.model === 'fp32'
+              ? {
+                  ...model,
+                  enabled: true,
+                  installed: false,
+                  installedVersion: 'old',
+                  downloading: retrying,
+                  progress: retrying ? 40 : 0,
+                  error: retrying ? null : 'model checksum mismatch',
+                }
+              : { ...model, enabled: true },
+          ),
+        };
+      }
+      return result;
+    };
+  });
+  const group = page.getByRole('region', { name: /Real-ESRGAN/ });
+  await expect(group.getByRole('button', { name: /删除 x2 FP32/ })).toBeVisible();
+  await group.getByRole('button', { name: '重试下载' }).click();
+  await expect(group.getByRole('progressbar', { name: '下载中…40%' })).toBeVisible();
+  await expect(group.getByRole('switch', { name: 'x4 FP32' })).toBeChecked();
+});
+
+test('homr keeps its state while refreshing after navigation', async ({ page }) => {
+  await openRecognition(page);
+  const toggle = page.getByRole('switch', { name: '启用 homr 模型' });
+  await toggle.click();
+  await expect(toggle).toBeChecked();
+  await page.getByRole('button', { name: '常规', exact: true }).click();
+  await page.evaluate(() => {
+    type Bridge = { invoke: (command: string, args?: unknown) => Promise<unknown> };
+    const bridge = (window as unknown as { __TAURI_INTERNALS__: Bridge }).__TAURI_INTERNALS__;
+    const original = bridge.invoke;
+    bridge.invoke = async (command, args) => {
+      if (command === 'management_homr_status') {
+        await new Promise<void>((resolve) => {
+          (window as unknown as { releaseHomr: () => void }).releaseHomr = resolve;
+        });
+      }
+      return original(command, args);
+    };
+  });
+  await page.getByRole('button', { name: '乐谱识别', exact: true }).click();
+  await expect(toggle).toBeChecked();
+  await expect
+    .poll(() =>
+      page.evaluate(() => typeof (window as unknown as { releaseHomr?: () => void }).releaseHomr),
+    )
+    .toBe('function');
+  await page.evaluate(() => (window as unknown as { releaseHomr: () => void }).releaseHomr());
+});
+
 test('Copisteria download can be enabled and cancelled', async ({ page }, testInfo) => {
   await openRecognition(page);
   const toggle = page.getByRole('switch', { name: '启用 Copisteria 模型' });

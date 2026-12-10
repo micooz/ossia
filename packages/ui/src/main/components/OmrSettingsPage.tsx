@@ -9,6 +9,7 @@ import type {
   AudiverisInstallStatus,
   AudiverisLanguageStatus,
   CopisteriaStatus,
+  HomrStatus,
   ManagementPreferences,
   OssiaOmrProvider,
   OssiaOmrSettingsChange,
@@ -18,6 +19,7 @@ import { useI18n } from '../../i18n.tsx';
 import { AudiverisLanguages } from './AudiverisLanguages.tsx';
 import { CopisteriaSettings } from './CopisteriaSettings.tsx';
 import { DeleteDownloadButton } from './DeleteDownloadButton.tsx';
+import { HomrSettings } from './HomrSettings.tsx';
 import { RealEsrganSettings } from './RealEsrganSettings.tsx';
 import { Segmented } from './ui.tsx';
 
@@ -31,6 +33,8 @@ export function OmrSettingsPage({
   setLanguages,
   copisteriaStatus,
   setCopisteriaStatus,
+  homrStatus,
+  setHomrStatus,
   realEsrganStatus,
   setRealEsrganStatus,
   onOssiaOmrSave,
@@ -47,6 +51,8 @@ export function OmrSettingsPage({
   setLanguages: Dispatch<SetStateAction<AudiverisLanguageStatus[]>>;
   copisteriaStatus: CopisteriaStatus | null;
   setCopisteriaStatus: (status: CopisteriaStatus) => void;
+  homrStatus: HomrStatus | null;
+  setHomrStatus: (status: HomrStatus) => void;
   realEsrganStatus: RealEsrganInstallStatus | null;
   setRealEsrganStatus: (status: RealEsrganInstallStatus) => void;
   onOssiaOmrSave: (change: OssiaOmrSettingsChange) => Promise<boolean>;
@@ -271,6 +277,12 @@ export function OmrSettingsPage({
           notify={notify}
           status={copisteriaStatus}
           setStatus={setCopisteriaStatus}
+        />
+        <HomrSettings
+          native={native}
+          notify={notify}
+          status={homrStatus}
+          setStatus={setHomrStatus}
         />
         <section className="settings-group" aria-labelledby="audiveris-title">
           <h3 className="settings-group-title" id="audiveris-title">

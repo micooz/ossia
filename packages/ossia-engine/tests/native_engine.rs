@@ -839,6 +839,7 @@ fn omr_conversion_can_drop_musicxml_page_layout() {
             &RunContext::default(),
             ConvertOptions {
                 ignore_page_layout: true,
+                ..ConvertOptions::default()
             },
         )
         .unwrap();

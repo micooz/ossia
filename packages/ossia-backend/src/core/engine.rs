@@ -195,7 +195,9 @@ impl EngineBackend for RuntimeEngine {
                 automatic_context = context.clone();
                 if duet_selected {
                     if !crate::preferences::load(&self.home)?.duet_enabled
-                        || !crate::duet::installed(&self.home)
+                        || !crate::duet::installed_release(&self.home).is_some_and(|release| {
+                            crate::dependency_updates::duet_error(&self.home, release).is_none()
+                        })
                     {
                         return Err(AppError::new(
                             ErrorCode::RuntimeUnavailable,
@@ -212,7 +214,9 @@ impl EngineBackend for RuntimeEngine {
                 let available = !duet_selected
                     && source != MidiBeatSource::Midi
                     && crate::preferences::load(&self.home)?.beat_this_enabled
-                    && crate::beat_this::installed(&self.home);
+                    && crate::beat_this::installed_release(&self.home).is_some_and(|release| {
+                        crate::dependency_updates::beat_this_error(&self.home, release).is_none()
+                    });
                 if available {
                     automatic_context.beat_this_model_dir =
                         Some(crate::beat_this::model_dir(&self.home));
@@ -281,10 +285,13 @@ impl EngineBackend for RuntimeEngine {
                 context,
                 ConvertOptions {
                     ignore_page_layout: true,
+                    infer_beaming: context.model_service.as_deref() == Some("homr"),
                 },
             )?;
             report.models_used = if context.model_service.as_deref() == Some("copisteria") {
                 Some(vec!["copisteria".into()])
+            } else if context.model_service.as_deref() == Some("homr") {
+                Some(vec!["homr".into()])
             } else {
                 None
             };

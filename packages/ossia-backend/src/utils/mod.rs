@@ -6,7 +6,7 @@ pub(crate) mod image_enhance;
 mod image_resize;
 mod pdf_page;
 
-pub use pdf_page::{rasterize_pdf_for_recognition, run_pdf_worker};
+pub use pdf_page::{rasterize_pdf_for_recognition, rasterize_pdf_for_recognition_at_dpi, run_pdf_worker};
 
 /// Run a local utility selected by action.
 #[derive(Debug, Deserialize, schemars::JsonSchema)]

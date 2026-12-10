@@ -109,7 +109,7 @@ pub(super) fn transcribe(
             format!("Cannot start Copisteria worker: {e}"),
         )
     })?;
-    wait_worker(&mut child, &log_path, &progress_path, context)?;
+    wait_worker(&mut child, &log_path, &progress_path, context, "Copisteria")?;
     child.terminate();
     if fs::metadata(&output).map_err(crate::storage)?.len() > MAX_OUTPUT {
         return Err(crate::invalid("Copisteria output is too large"));
@@ -128,11 +128,12 @@ pub(super) fn transcribe(
     Ok((xml, diagnostics))
 }
 
-fn wait_worker(
+pub(super) fn wait_worker(
     child: &mut ossia_process::ProcessTree,
     log_path: &Path,
     progress_path: &Path,
     context: &RunContext,
+    model: &str,
 ) -> Result<()> {
     use ossia_models::score_progress::{ScorePhase, ScoreProgress};
     let mut last: Option<ScoreProgress> = None;
@@ -145,7 +146,7 @@ fn wait_worker(
             child.terminate();
             return Err(AppError::new(
                 ErrorCode::CompileFailed,
-                "Copisteria worker log exceeded its limit",
+                format!("{model} worker log exceeded its limit"),
             ));
         }
         // Reads can overlap a worker write; retry incomplete snapshots.
@@ -210,7 +211,7 @@ fn wait_worker(
         return Err(AppError::new(
             ErrorCode::CompileFailed,
             format!(
-                "Copisteria worker failed: {}",
+                "{model} worker failed: {}",
                 message.chars().take(2000).collect::<String>().trim()
             ),
         ));

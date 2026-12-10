@@ -15,6 +15,10 @@ pub mod score_progress;
 #[cfg(feature = "copisteria")]
 pub mod copisteria;
 
+/// Local homr score transcription.
+#[cfg(feature = "homr")]
+pub mod homr;
+
 /// Real-ESRGAN image enhancement adapter.
 #[cfg(feature = "image-enhancement")]
 pub mod realesrgan;
