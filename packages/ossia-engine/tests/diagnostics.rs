@@ -2,6 +2,15 @@ use crate::{diagnostics, source, *};
 use std::path::Path;
 
 #[test]
+fn converter_object_addresses_do_not_change_warnings() {
+    let first = "musicxml2ly: warning: Grace note with no following music: <musicexp.SequentialMusic object at 0x107c0d810>";
+    let second = "musicxml2ly: warning: Grace note with no following music: <musicexp.SequentialMusic object at 0x109d11810>";
+    let a = diagnostics::redact(first, Path::new("/scratch"), Path::new("/engine"));
+    let b = diagnostics::redact(second, Path::new("/scratch"), Path::new("/engine"));
+    assert_eq!(a, b);
+    assert!(a.contains("Grace note with no following music"));
+}
+#[test]
 fn diagnostics_map_original_unicode_and_redact_library_files() {
     let original = "\\pointAndClickOff\r\n\\score { { \\mark \\markup { \"中文😀\" }\tc'1 } }\r\n";
     let derived = source::derive(original, RenderFormat::Midi, true).unwrap();

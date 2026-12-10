@@ -9,6 +9,11 @@ mod tests;
 
 pub(crate) fn redact(text: &str, scratch: &Path, engine: &Path) -> String {
     let mut text = text.to_owned();
+    let python_object =
+        regex::Regex::new(r"(<[A-Za-z_][\w.]* object at )0x[0-9a-fA-F]+(>)").unwrap();
+    text = python_object
+        .replace_all(&text, "${1}<address>${2}")
+        .into_owned();
     for (path, replacement) in [(scratch, "<scratch>"), (engine, "<engine>")] {
         let raw = path.to_string_lossy();
         text = text
