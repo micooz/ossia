@@ -15,8 +15,8 @@ cargo build --release -p ossia-models --features homr --example homr_native
 python benchmarks/homr/compare.py \
   --homr /path/to/homr-cpu-wrapper \
   --native target/release/examples/homr_native --models /path/to/models \
-  --output NEW_RESULTS_DIR --repeats 3 \
-  samples/data/score-images/collabscore/C006_0.jpg \
+  --output .bench/homr-run-1 --repeats 3 \
+  samples/data/score-images/collabscore/C010_0.jpg \
   samples/data/score-images/collabscore/C036_0.jpg
 ```
 
@@ -46,8 +46,8 @@ python3 benchmarks/copisteria/compare-reference.py \
   samples/data/score-images/collabscore/C036_0.annotations.json \
   samples/data/score-images/collabscore/C036_0.mei \
   samples/data/score-images/collabscore/C036_0.musicxml \
-  RESULTS/C036_0-1-upstream/input.musicxml \
-  RESULTS/C036_0-1-ossia/input.musicxml
+  .bench/homr-run-1/C036_0-1-upstream/input.musicxml \
+  .bench/homr-run-1/C036_0-1-ossia/input.musicxml
 ```
 
 This measure-by-measure pitch comparison requires matching parts and measure

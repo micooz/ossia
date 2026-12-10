@@ -107,14 +107,14 @@ profiling example and use a new results directory:
 ```sh
 cargo build --release -p ossia-models --features copisteria-profile --example copisteria_profile
 python3 benchmarks/copisteria/compare-first-edge.py \
-  target/release/examples/copisteria_profile MODEL_DIR /tmp/copisteria-sample-results \
+  target/release/examples/copisteria_profile MODEL_DIR .bench/copisteria-sample-results \
   --edge 1024 samples/data/score-images/collabscore/*.jpg
 python3 benchmarks/copisteria/compare-reference.py \
   samples/data/score-images/collabscore/C036_0.annotations.json \
   samples/data/score-images/collabscore/C036_0.mei \
   samples/data/score-images/collabscore/C036_0.musicxml \
-  /tmp/copisteria-sample-results/002/2048.musicxml \
-  /tmp/copisteria-sample-results/002/1024.musicxml
+  .bench/copisteria-sample-results/002/2048.musicxml \
+  .bench/copisteria-sample-results/002/1024.musicxml
 ```
 
 The result folders follow the command's sorted page order; inspect `results.json`

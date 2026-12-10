@@ -18,8 +18,9 @@ The runner requires the pinned model files, the MusicOCR checkout at revision
 the Ossia LilyPond engine. The output directory must not already exist:
 
 ```sh
+mkdir -p .bench
 node benchmarks/copisteria/run.mjs DATASET_DIR MUSICOCR_DIR MODEL_DIR \
-  OSSIA_DESKTOP_BINARY ENGINE_DIR NEW_OUTPUT_DIR
+  OSSIA_DESKTOP_BINARY ENGINE_DIR .bench/copisteria-run-1
 ```
 
 The run verifies reference and model hashes, checks the number of measures on
@@ -38,7 +39,8 @@ directory, a new output path, and one or more raster pages:
 
 ```sh
 cargo build --release -p ossia-models --features copisteria-profile --example copisteria_profile
-target/release/examples/copisteria_profile MODEL_DIR NEW_OUTPUT.musicxml PAGE.png [PAGE.png ...]
+mkdir -p .bench
+target/release/examples/copisteria_profile MODEL_DIR .bench/copisteria-profile.musicxml PAGE.png [PAGE.png ...]
 ```
 
 The example reports milliseconds to stderr, including model loading, page
@@ -60,7 +62,7 @@ To record paired runs on a set of local pages, pass a new results directory:
 
 ```sh
 python3 benchmarks/copisteria/compare-first-edge.py \
-  target/release/examples/copisteria_profile MODEL_DIR NEW_RESULTS_DIR \
+  target/release/examples/copisteria_profile MODEL_DIR .bench/copisteria-edges-run-1 \
   --edge 1024 samples/data/score-images/collabscore/*.jpg
 ```
 
@@ -121,8 +123,9 @@ records failures and the first part's ending markers in source and recognized
 MusicXML, indexed by sequential measure (including pickups):
 
 ```sh
+mkdir -p .bench
 node benchmarks/copisteria/run-endings.mjs DATASET_DIR MUSICOCR_DIR MODEL_DIR \
-  OSSIA_DESKTOP_BINARY NEW_OUTPUT_DIR
+  OSSIA_DESKTOP_BINARY .bench/copisteria-endings-run-1
 ```
 
 This comparison does not align missing or extra measures, examine all parts,

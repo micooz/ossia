@@ -20,8 +20,8 @@ available port for each run.
 python3 -m venv /tmp/ossia-midi-eval
 /tmp/ossia-midi-eval/bin/pip install -r benchmarks/midi-notation/corpus-evaluation/requirements.txt
 cargo build -p ossia-desktop --no-default-features
-/tmp/ossia-midi-eval/bin/python benchmarks/midi-notation/corpus-evaluation/fetch.py --manifest benchmarks/midi-notation/corpus-evaluation/corpus.json --data-dir .docs/midi-notation-evaluation/data
-/tmp/ossia-midi-eval/bin/python benchmarks/midi-notation/corpus-evaluation/run.py --manifest benchmarks/midi-notation/corpus-evaluation/corpus.json --data-dir .docs/midi-notation-evaluation/data --output-dir .docs/midi-notation-evaluation/run-1 --beat-model-dir /path/to/beat-this-revision --port 18644
+/tmp/ossia-midi-eval/bin/python benchmarks/midi-notation/corpus-evaluation/fetch.py --manifest benchmarks/midi-notation/corpus-evaluation/corpus.json --data-dir samples/data/midi-notation
+/tmp/ossia-midi-eval/bin/python benchmarks/midi-notation/corpus-evaluation/run.py --manifest benchmarks/midi-notation/corpus-evaluation/corpus.json --data-dir samples/data/midi-notation --output-dir .bench/midi-corpus-run-1 --beat-model-dir /path/to/beat-this-revision --port 18644
 ```
 
 Beat This! cases require an installed model; without it, omit the model argument
@@ -38,8 +38,8 @@ The transcription cases use a separate manifest. Preparing them for the first
 time requires the model and CLI:
 
 ```sh
-/tmp/ossia-midi-eval/bin/python benchmarks/midi-notation/corpus-evaluation/fetch.py --manifest benchmarks/midi-notation/corpus-evaluation/corpus-transcription.json --data-dir .docs/midi-notation-evaluation/data --cli target/debug/ossia-desktop --muscriptor-dir /path/to/muscriptor-model
-/tmp/ossia-midi-eval/bin/python benchmarks/midi-notation/corpus-evaluation/run.py --manifest benchmarks/midi-notation/corpus-evaluation/corpus-transcription.json --data-dir .docs/midi-notation-evaluation/data --output-dir .docs/midi-notation-evaluation/model-run-1 --beat-model-dir /path/to/beat-this-revision --port 18645
+/tmp/ossia-midi-eval/bin/python benchmarks/midi-notation/corpus-evaluation/fetch.py --manifest benchmarks/midi-notation/corpus-evaluation/corpus-transcription.json --data-dir samples/data/midi-notation --cli target/debug/ossia-desktop --muscriptor-dir /path/to/muscriptor-model
+/tmp/ossia-midi-eval/bin/python benchmarks/midi-notation/corpus-evaluation/run.py --manifest benchmarks/midi-notation/corpus-evaluation/corpus-transcription.json --data-dir samples/data/midi-notation --output-dir .bench/midi-transcription-run-1 --beat-model-dir /path/to/beat-this-revision --port 18645
 ```
 
 Model files and generated MIDI are checked against the manifest. Report a hash
@@ -52,8 +52,8 @@ flutes family; this does not establish that the source is a piccolo.
 Rescore both runs with the same metrics before comparing different versions:
 
 ```sh
-/tmp/ossia-midi-eval/bin/python benchmarks/midi-notation/corpus-evaluation/rescore.py --manifest /path/to/old-manifest.json --data-dir .docs/midi-notation-evaluation/data --run-dir /path/to/old-run --output /path/to/old-scored.json
-/tmp/ossia-midi-eval/bin/python benchmarks/midi-notation/corpus-evaluation/compare.py --before /path/to/old-scored.json --after /path/to/new-scored.json --before-manifest /path/to/old-manifest.json --after-manifest /path/to/new-manifest.json --output /path/to/comparison.json
+/tmp/ossia-midi-eval/bin/python benchmarks/midi-notation/corpus-evaluation/rescore.py --manifest /path/to/old-manifest.json --data-dir samples/data/midi-notation --run-dir /path/to/old-run --output .bench/old-scored.json
+/tmp/ossia-midi-eval/bin/python benchmarks/midi-notation/corpus-evaluation/compare.py --before .bench/old-scored.json --after /path/to/new-scored.json --before-manifest /path/to/old-manifest.json --after-manifest /path/to/new-manifest.json --output .bench/midi-comparison.json
 ```
 
 The comparison checks metric implementation hashes, input and reference hashes,

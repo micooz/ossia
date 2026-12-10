@@ -19,7 +19,7 @@ python3 -m venv /tmp/ossia-midi-bench-venv
 /tmp/ossia-midi-bench-venv/bin/python benchmarks/midi-notation/run.py \
   --desktop target/debug/ossia-desktop \
   --engine-root vendor/lilypond/2.26.0-darwin-arm64 \
-  --output /tmp/ossia-midi-results
+  --output .bench/midi-notation-run
 ```
 
 The output directory must be new or empty. The default run disables Beat This!
@@ -47,7 +47,7 @@ for `beatSource: "beat-this"`; that explicit choice does not allow fallback.
 /tmp/ossia-midi-bench-venv/bin/python benchmarks/midi-notation/run.py \
   --desktop target/debug/ossia-desktop \
   --engine-root vendor/lilypond/2.26.0-darwin-arm64 \
-  --output /tmp/ossia-midi-asap --only-external \
+  --output .bench/midi-notation-asap --only-external \
   --case bach858 /path/to/asap/Bach/Prelude/bwv_858/Zhang01M.mid \
                  /path/to/asap/Bach/Prelude/bwv_858/midi_score.mid \
   --case bach860 /path/to/asap/Bach/Prelude/bwv_860/ZhangH04M.mid \
