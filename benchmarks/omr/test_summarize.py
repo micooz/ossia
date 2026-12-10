@@ -1,4 +1,6 @@
 import json
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -7,6 +9,35 @@ from summarize import summary, write_report
 
 
 class SummaryTest(unittest.TestCase):
+    def test_incompatible_runs_do_not_replace_report(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            manifest = {key: "same" for key in (
+                "cli_sha256", "engine_resources_sha256", "cases_sha256", "sample_catalog_sha256",
+                "runner_sha256", "scorer_sha256", "pitch_scorer_sha256", "midi_reader_sha256",
+                "input_deriver_sha256", "input_mode", "converter", "os", "machine", "python", "mido", "pillow")}
+            manifest.update(service="homr", model_revision_directory="rev", model_sha256={"file": "hash"},
+                            tessdata_sha256={}, enhancement_sha256={}, input_ids=["a"])
+            results = {"requested": 1, "attempted": 1, "cases": [{"id": "a", "status": "error",
+                       "input_sha256": {"jpg": "hash"}, "derived_input_sha256": "hash"}]}
+            for name in ("one", "two"):
+                directory = root / name
+                directory.mkdir()
+                (directory / "manifest.json").write_text(json.dumps(manifest))
+                (directory / "results.json").write_text(json.dumps(results))
+            target = root / "report.json"
+            target.write_text("original")
+            command = [sys.executable, str(Path(__file__).with_name("summarize.py")), "--require-comparable",
+                       "--run", "one", str(root / "one"), "--run", "two", str(root / "two"),
+                       "--output", str(target)]
+            subprocess.run(command, check=True, capture_output=True)
+            self.assertTrue(json.loads(target.read_text())["comparison"]["comparable"])
+            manifest["cli_sha256"] = "different"
+            (root / "two/manifest.json").write_text(json.dumps(manifest))
+            target.write_text("original")
+            self.assertNotEqual(subprocess.run(command, capture_output=True).returncode, 0)
+            self.assertEqual(target.read_text(), "original")
+
     def test_report_replaces_current_result_and_preserves_it_on_error(self):
         with tempfile.TemporaryDirectory() as tmp:
             target = Path(tmp) / "summary.json"

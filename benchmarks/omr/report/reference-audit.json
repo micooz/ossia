@@ -1,0 +1,152 @@
+{
+  "case_manifest_sha256": "0f9dcfd5420a4b507be7255dd405799950d81c605b6d9df9dbd00d0f96882797",
+  "catalog_sha256": "7607e2180d503e3408de65b8f80d9fb31ad49b3912e854b49ecccc44bc2b46f6",
+  "audit_sha256": "8424a9878a86271f22ac25028d8dcd7bd2f86b356986373793628d88d0d78b5d",
+  "derive_sha256": "b3b93f6c1ce8518d3e4f49618a2d6d013667f2accc0c8a88b2484373d3075245",
+  "python": "3.13.11",
+  "pillow": "11.3.0",
+  "scope": "File integrity and page-to-reference measure structure; not musical correctness",
+  "cases": [
+    {
+      "id": "C010_0",
+      "split": "development",
+      "input_sha256": {
+        "jpg": "e86ecc8e6cac928b4a60f1d183ced8b426c896d659b30b620c92e9d25eb94031",
+        "annotations.json": "edf565a822a1d7febeee37ea5425291fd4ba186b618ccd50c6345a38a9dd6c03",
+        "mei": "6cdc0f122ba68d2e737ed966f7b8e7371f2717a18e0c030833f0c0e2b8e73097",
+        "musicxml": "8f858669cbcc89165ce0854cecc13662d9b762024844e8029c7d43bd5038ca2e"
+      },
+      "dimensions": [
+        1500,
+        1980
+      ],
+      "resize_2x_sha256": "f49c1e5769662641e8224fbe6b627f7178fececd2f02a093e4c3c2d6e83c9330",
+      "reference_measure_numbers": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12"
+      ],
+      "reference_parts": 2
+    },
+    {
+      "id": "C035_0",
+      "split": "development",
+      "input_sha256": {
+        "jpg": "946e6ffa720101d4c8b5f06bd14fd90eb3e3f92b6a5acdf2d769a7c7605e1c14",
+        "annotations.json": "19ae50c5760b5ea3b3b6f13b25ada4daa6d316d93395f1cf77bb29f288356504",
+        "mei": "3039736679a1870c861f1bdcae45d4db1e2ab6a05c1647696a38c8d3039cb544",
+        "musicxml": "95df2a465fcde51b63e0a0bf26fb2b69c0daf9b100dddea65c6de0f24167fc84"
+      },
+      "dimensions": [
+        1500,
+        1955
+      ],
+      "resize_2x_sha256": "af3e2eabe100e66cc89226e7ecff0c6e2ee6198eaabc61fa1b27046c6e601ada",
+      "reference_measure_numbers": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11"
+      ],
+      "reference_parts": 2
+    },
+    {
+      "id": "C036_0",
+      "split": "previously-seen",
+      "input_sha256": {
+        "jpg": "611b83eb8de4af8db164969704467b5eb77caf3d8c3157b076f6168e2714487d",
+        "annotations.json": "37355f87ec122eafc70d00f47ad1d3800615920509242fad202feb444e7a8f48",
+        "mei": "a1f2bfa0679841975d5c15513ff592c699fef5c5ea59cb0972d24e1ad4a01825",
+        "musicxml": "4ab214775e89ff89a1066b3a4948a6c6016b2e3f68e6887ab2aec2453f1a1b42"
+      },
+      "dimensions": [
+        1500,
+        1919
+      ],
+      "resize_2x_sha256": "162279003f0fd85872f6011ba08d83aca6e806e0ae2e701e2f526f8beb0ec8e2",
+      "reference_measure_numbers": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "reference_parts": 3
+    },
+    {
+      "id": "C307_0",
+      "split": "development",
+      "input_sha256": {
+        "jpg": "87d4c717ef5b60b03a35527e34ba72b90d50788844aa3eea27e69b87384095cc",
+        "annotations.json": "447f8bdee0408898f2c015fa08a632b94e2153dd78c177ac50d2eee0e48ee533",
+        "mei": "8f36b65d7d09caba339572c7a62390b5781cbc6911c70ee6ce4903ad0c5c3325",
+        "musicxml": "e4b8af04dc7d7f757ddb72442bb5e1f9dea74aa94c7ee2c2d5034675512f477a"
+      },
+      "dimensions": [
+        1500,
+        1875
+      ],
+      "resize_2x_sha256": "75ef06ca68f1326ef3779c1dc2e2dd1debff0aa2e2be79097bc4ad5b6d827518",
+      "reference_measure_numbers": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11"
+      ],
+      "reference_parts": 5
+    },
+    {
+      "id": "R165_1",
+      "split": "development",
+      "input_sha256": {
+        "jpg": "4fe2327501be9f9ad242f864229bf10f61ee925179dc3f208716a8422134e659",
+        "annotations.json": "fa23ed759f8edf595d5508142d9010c1e361734c3309ecc0a86ee07ba5d84c67",
+        "mei": "5dfd2e0417a355f011dbecf3b4cd779091ab468a68b9fef7ec348ed5ebdf03e7",
+        "musicxml": "df393e4e187ecfc2c26d8b80b98b4fb3fa3e328f58b095d45b126cdf95abe126"
+      },
+      "dimensions": [
+        1500,
+        2265
+      ],
+      "resize_2x_sha256": "93211838e409093e746f66306e1c1ea1f2344f9e8a49c89ca0335d52e2ae3207",
+      "reference_measure_numbers": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9"
+      ],
+      "reference_parts": 10
+    }
+  ]
+}

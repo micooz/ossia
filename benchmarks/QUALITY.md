@@ -33,7 +33,7 @@ The table summarizes the gaps that matter for the next baseline work:
 | --- | --- | --- |
 | S1 | Real-engine score fixtures; selected real-backend browser workflows | Broader independently checked source-to-display, playback and export cases |
 | S2, S3 | Community corpus, focused independent MIDI checks, worker comparison and native import/export | Complete notation fidelity and product import/UI quality across a representative corpus |
-| O1 | [Same-input scan comparison](omr/report/README.md); Audiveris process and API tests | Wider Audiveris-to-final-score corpus, including scans with suitable resolution |
+| O1 | [Same-input scan comparison](omr/report/README.md), including a controlled 2× scan run; Audiveris process and API tests | Wider independently checked Audiveris-to-final-score corpus and more scan resolutions |
 | O2 | [Scan-to-score baseline](omr/README.md); worker benchmark and targeted model tests | Broader scan/photo corpus with independently checked rhythm, voices and notation references |
 | O3 | Same-input scan comparison, native recognition comparison and CLI/backend conversion comparison | Broader independent final-score quality and multipage accuracy |
 | O4 | Backend remote-service and API tests; one controlled loopback API check | Outside the baseline scope |

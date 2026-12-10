@@ -7,7 +7,7 @@ import os
 from pathlib import Path
 import tempfile
 
-from compare import load_run
+from compare import compare, load_run
 
 
 def summary(label, path):
@@ -61,10 +61,20 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--run", nargs=2, action="append", required=True, metavar=("LABEL", "DIRECTORY"))
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--require-comparable", action="store_true", help="Require a controlled comparison before writing")
     args = parser.parse_args()
     if len({label for label, _ in args.run}) != len(args.run):
         parser.error("run labels must be unique")
     data = {"schema_version": 1, "runs": [summary(label, Path(directory)) for label, directory in args.run]}
+    if args.require_comparable:
+        if len(args.run) < 2:
+            parser.error("--require-comparable requires at least two runs")
+        result = compare({label: load_run(Path(directory)) for label, directory in args.run})
+        if not result["comparable"]:
+            raise ValueError(f"runs are not comparable: {result['issues']}")
+        data["comparison"] = {"comparable": True, "mode": result["mode"],
+                              "comparison_fields": result["comparison_fields"],
+                              "comparator_sha256": hashlib.sha256(Path(__file__).with_name("compare.py").read_bytes()).hexdigest()}
     write_report(args.output, data)
 
 

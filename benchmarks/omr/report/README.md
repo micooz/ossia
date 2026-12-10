@@ -9,6 +9,22 @@ contains the standalone converter comparison. The JSON files are the source of
 measured results and provenance; see the [runner guide](../README.md) for
 metrics, inputs and limitations.
 
+[resize-2x-comparison.json](resize-2x-comparison.json) records the controlled
+three-service run on the same derived scans. Its failed and unscored cases
+remain in the results. Audiveris R165_1 failed during recognition with an
+internal exception; inspect the retained run diagnostics for details.
+
+## Reference review
+
+[reference-audit.json](reference-audit.json) records the machine-checked
+inputs and page mapping. Against the scans, the first vocal measure of C010_0
+was checked for the three quarter notes G4, G4, A4; the first vocal measure of
+C035_0 was checked for its rests and final sixteenth-note A4. These spot checks
+do not verify accompaniment, other measures or other notation. The other pages
+and the full references have not been independently checked note by note.
+All samples are development or previously seen material, with unknown model
+training overlap; they are not an independent holdout set.
+
 ## Manual review
 
 The visual spot check of C036_0 found the main staves present but the title,
