@@ -1,0 +1,673 @@
+{
+  "scorer_sha256": "966536bdcffa7bb0a202c396ea9b20c6421bcf0dd05f6f404685c39d8472b5ae",
+  "cases_sha256": "a73b15084633097f60d247f77bfd829596928f542e996d08be09c1f0762cc30c",
+  "catalog_sha256": "85e814bdf38acdd29c0122cfb8a98ce62e2ebfb6fbc7013e3855cc1b36394e2f",
+  "runs": [
+    {
+      "label": "copisteria",
+      "runner_sha256": "3333a384c71d87aa06503cdb6d342579c35893cffc33e53a918406df072e1491",
+      "cli_sha256": "58b1cdc6187db92c6cf036c670c190bf93fd9a4dbe80f5b7b400957fbb5ab865",
+      "cases": [
+        {
+          "id": "lc6586675-p1",
+          "route_status": "ok",
+          "reference_sha256": "3126356a3413693a4756a649234dd0badc6dab37954925e654afe20f5e31c73e",
+          "recognition": {
+            "status": "ok",
+            "sha256": "bd5c62d317dccc4bde1bec67a9388aec46db7f3ff96dff16a888476925575b86",
+            "original_hash_recorded": false,
+            "reference": 563,
+            "output": 554,
+            "matched": 553,
+            "f1": 0.990152193375112
+          },
+          "final": {
+            "status": "unavailable"
+          }
+        },
+        {
+          "id": "lc5667944-p1",
+          "route_status": "ok",
+          "reference_sha256": "5548b70f07d961350b16d5cb47032e5773a248b0324e7b4179ce68d245b2a483",
+          "recognition": {
+            "status": "ok",
+            "sha256": "787085e52577aad4473c08f87f7007e45e2c05be369b220782bae8e50725bc18",
+            "original_hash_recorded": false,
+            "reference": 350,
+            "output": 335,
+            "matched": 330,
+            "f1": 0.9635036496350365
+          },
+          "final": {
+            "status": "unavailable"
+          }
+        },
+        {
+          "id": "lc5000341-p1",
+          "route_status": "ok",
+          "reference_sha256": "c5ef5e9fe43ca25356212c1ee83e504a2a786e334e44ee3eb6f6a578c515e3c3",
+          "recognition": {
+            "status": "ok",
+            "sha256": "747cbda532a92452761c953326fed019f6f24655fa0e82891f01f5ead8596045",
+            "original_hash_recorded": false,
+            "reference": 521,
+            "output": 472,
+            "matched": 448,
+            "f1": 0.9023162134944612
+          },
+          "final": {
+            "status": "unavailable"
+          }
+        },
+        {
+          "id": "lc6218732-p1",
+          "route_status": "ok",
+          "reference_sha256": "6c77a9d89cc86fa6e6fead90e1e8447661eb04d38a5174dd85c7ac993a40eec3",
+          "recognition": {
+            "status": "ok",
+            "sha256": "7e8494cc30047f41a0e53c0b9fa05bee68f62abd9736bb48501543771d8f3545",
+            "original_hash_recorded": false,
+            "reference": 237,
+            "output": 205,
+            "matched": 205,
+            "f1": 0.9276018099547512
+          },
+          "final": {
+            "status": "unavailable"
+          }
+        },
+        {
+          "id": "lc6626468-p1",
+          "route_status": "ok",
+          "reference_sha256": "8a1ea8523aba19999f86e8aeb337d318dd46eb5ec1ae19360999989fda0e5e23",
+          "recognition": {
+            "status": "ok",
+            "sha256": "2c85ee6e0871bde3741d28ca80f6bfc3216235d51a7a1140d4407fbd8db0dbf6",
+            "original_hash_recorded": false,
+            "reference": 285,
+            "output": 275,
+            "matched": 275,
+            "f1": 0.9821428571428571
+          },
+          "final": {
+            "status": "unavailable"
+          }
+        },
+        {
+          "id": "lc6217099-p1",
+          "route_status": "ok",
+          "reference_sha256": "7bba30306506b16cac4570d25c2aeedbf76360b24b4806b3a3bb38dd6b26a706",
+          "recognition": {
+            "status": "ok",
+            "sha256": "9decfaf4e66a700ac8a888e60bdd8b14625d5cf83c6b9607e89646de1f77db8b",
+            "original_hash_recorded": false,
+            "reference": 483,
+            "output": 476,
+            "matched": 476,
+            "f1": 0.9927007299270073
+          },
+          "final": {
+            "status": "unavailable"
+          }
+        },
+        {
+          "id": "lc6573515-p1",
+          "route_status": "ok",
+          "reference_sha256": "40fbfb79ab7d5abe6482631433d301213982c97457863c09300937d3cfa3802c",
+          "recognition": {
+            "status": "ok",
+            "sha256": "09e80e84b6aab80b310b506c96828d2e41cfbac7cdf75e279ebd3e3d4d8133dd",
+            "original_hash_recorded": false,
+            "reference": 620,
+            "output": 591,
+            "matched": 574,
+            "f1": 0.9479768786127167
+          },
+          "final": {
+            "status": "unavailable"
+          }
+        },
+        {
+          "id": "lc6679725-p1",
+          "route_status": "ok",
+          "reference_sha256": "6eaff86a9f6de0cbb1a409906aa2aa0fb70af205c6bcbc0c1189645f541f7750",
+          "recognition": {
+            "status": "ok",
+            "sha256": "2da14e0f27914a2c8efb2150f3c3f531e2c9bc5c1fbe90f56d1dafc058839bca",
+            "original_hash_recorded": false,
+            "reference": 250,
+            "output": 282,
+            "matched": 250,
+            "f1": 0.9398496240601504
+          },
+          "final": {
+            "status": "unavailable"
+          }
+        },
+        {
+          "id": "lc6485233-p1",
+          "route_status": "ok",
+          "reference_sha256": "48cf938619694a4ace5d4c829f6ba95355c7736b3b0ae07cad2dbaa0a71bfb7e",
+          "recognition": {
+            "status": "ok",
+            "sha256": "65fc855f24717182c73c44d8f7fa0b52dd6b09c5f16d9f9ec12b71818c80de3c",
+            "original_hash_recorded": false,
+            "reference": 1019,
+            "output": 1001,
+            "matched": 1000,
+            "f1": 0.9900990099009901
+          },
+          "final": {
+            "status": "unavailable"
+          }
+        },
+        {
+          "id": "lc29381987-p1",
+          "route_status": "ok",
+          "reference_sha256": "2d752750d3b416f86eef744c66a5744b66eecdd9dc46d2bac47c9505ef94e6e6",
+          "recognition": {
+            "status": "ok",
+            "sha256": "4909ac9f39f33be3b365af1dc002b0a4ec1618d3d51e6dda380d949a1bd19abf",
+            "original_hash_recorded": false,
+            "reference": 170,
+            "output": 170,
+            "matched": 170,
+            "f1": 1.0
+          },
+          "final": {
+            "status": "unavailable"
+          }
+        }
+      ]
+    },
+    {
+      "label": "homr",
+      "runner_sha256": "3333a384c71d87aa06503cdb6d342579c35893cffc33e53a918406df072e1491",
+      "cli_sha256": "58b1cdc6187db92c6cf036c670c190bf93fd9a4dbe80f5b7b400957fbb5ab865",
+      "cases": [
+        {
+          "id": "lc6586675-p1",
+          "route_status": "ok",
+          "reference_sha256": "3126356a3413693a4756a649234dd0badc6dab37954925e654afe20f5e31c73e",
+          "recognition": {
+            "status": "ok",
+            "sha256": "3f3a6b4ff0e11839a399cf14f88dc3af32a2a27ae1d81ab3c473ba90243788e2",
+            "original_hash_recorded": false,
+            "reference": 563,
+            "output": 555,
+            "matched": 544,
+            "f1": 0.9731663685152058
+          },
+          "final": {
+            "status": "ok",
+            "sha256": "53891d0d2b2b43cec193d62822711a9022ea55d4d41a2ee76237453279047562",
+            "original_hash_recorded": true,
+            "reference": 563,
+            "output": 555,
+            "matched": 544,
+            "f1": 0.9731663685152058
+          }
+        },
+        {
+          "id": "lc5667944-p1",
+          "route_status": "ok",
+          "reference_sha256": "5548b70f07d961350b16d5cb47032e5773a248b0324e7b4179ce68d245b2a483",
+          "recognition": {
+            "status": "ok",
+            "sha256": "5b9096a74c158a8ad1a5bf3d8dc221d9270fff846730baacdc04bad522045fc6",
+            "original_hash_recorded": false,
+            "reference": 350,
+            "output": 342,
+            "matched": 338,
+            "f1": 0.976878612716763
+          },
+          "final": {
+            "status": "unavailable"
+          }
+        },
+        {
+          "id": "lc5000341-p1",
+          "route_status": "ok",
+          "reference_sha256": "c5ef5e9fe43ca25356212c1ee83e504a2a786e334e44ee3eb6f6a578c515e3c3",
+          "recognition": {
+            "status": "ok",
+            "sha256": "1ea5ec28bdf27a1f6b666a286f999777e336df6fa936a110c02db6ae35d2952d",
+            "original_hash_recorded": false,
+            "reference": 521,
+            "output": 486,
+            "matched": 468,
+            "f1": 0.929493545183714
+          },
+          "final": {
+            "status": "unavailable"
+          }
+        },
+        {
+          "id": "lc6218732-p1",
+          "route_status": "ok",
+          "reference_sha256": "6c77a9d89cc86fa6e6fead90e1e8447661eb04d38a5174dd85c7ac993a40eec3",
+          "recognition": {
+            "status": "ok",
+            "sha256": "8e2eadb362558cf134e55b37c327a0e84e1031f0daf547d6353d50aa7c20d866",
+            "original_hash_recorded": false,
+            "reference": 237,
+            "output": 203,
+            "matched": 187,
+            "f1": 0.85
+          },
+          "final": {
+            "status": "unavailable"
+          }
+        },
+        {
+          "id": "lc6626468-p1",
+          "route_status": "ok",
+          "reference_sha256": "8a1ea8523aba19999f86e8aeb337d318dd46eb5ec1ae19360999989fda0e5e23",
+          "recognition": {
+            "status": "ok",
+            "sha256": "ed3cdc75d301c30b7a0eadc493090f490a4454a731b5c312833c7e8dd445e871",
+            "original_hash_recorded": false,
+            "reference": 285,
+            "output": 279,
+            "matched": 279,
+            "f1": 0.9893617021276596
+          },
+          "final": {
+            "status": "ok",
+            "sha256": "a8782380d344e7de4c2ef0af37221d13d3e23314b0633f771ed1f55c3956f587",
+            "original_hash_recorded": true,
+            "reference": 285,
+            "output": 279,
+            "matched": 279,
+            "f1": 0.9893617021276596
+          }
+        },
+        {
+          "id": "lc6217099-p1",
+          "route_status": "ok",
+          "reference_sha256": "7bba30306506b16cac4570d25c2aeedbf76360b24b4806b3a3bb38dd6b26a706",
+          "recognition": {
+            "status": "ok",
+            "sha256": "80b5289818cb6bc1c9a92ac2c301568b3711bf8312a3eaffd52dba4dcf9abaf8",
+            "original_hash_recorded": false,
+            "reference": 483,
+            "output": 480,
+            "matched": 470,
+            "f1": 0.9761163032191069
+          },
+          "final": {
+            "status": "unavailable"
+          }
+        },
+        {
+          "id": "lc6573515-p1",
+          "route_status": "ok",
+          "reference_sha256": "40fbfb79ab7d5abe6482631433d301213982c97457863c09300937d3cfa3802c",
+          "recognition": {
+            "status": "ok",
+            "sha256": "f4500bd557ab06e0c84338f52fcac47a35cd75dd0864121c4234e2f926d14aac",
+            "original_hash_recorded": false,
+            "reference": 620,
+            "output": 610,
+            "matched": 596,
+            "f1": 0.9691056910569106
+          },
+          "final": {
+            "status": "unavailable"
+          }
+        },
+        {
+          "id": "lc6679725-p1",
+          "route_status": "ok",
+          "reference_sha256": "6eaff86a9f6de0cbb1a409906aa2aa0fb70af205c6bcbc0c1189645f541f7750",
+          "recognition": {
+            "status": "ok",
+            "sha256": "832eb4924b27d0570cb6c31934609e65cacaf8219655a8e655b6ff488e2035ba",
+            "original_hash_recorded": false,
+            "reference": 250,
+            "output": 282,
+            "matched": 225,
+            "f1": 0.8458646616541353
+          },
+          "final": {
+            "status": "unavailable"
+          }
+        },
+        {
+          "id": "lc6485233-p1",
+          "route_status": "ok",
+          "reference_sha256": "48cf938619694a4ace5d4c829f6ba95355c7736b3b0ae07cad2dbaa0a71bfb7e",
+          "recognition": {
+            "status": "ok",
+            "sha256": "a5e4c6363235584618141921518e095802ecacc5df011ca93d4db2130d802e0e",
+            "original_hash_recorded": false,
+            "reference": 1019,
+            "output": 1020,
+            "matched": 1016,
+            "f1": 0.9965669445806769
+          },
+          "final": {
+            "status": "unavailable"
+          }
+        },
+        {
+          "id": "lc29381987-p1",
+          "route_status": "ok",
+          "reference_sha256": "2d752750d3b416f86eef744c66a5744b66eecdd9dc46d2bac47c9505ef94e6e6",
+          "recognition": {
+            "status": "ok",
+            "sha256": "4aac0dd555388ed0ceb85d8b944683e31c47e88b3b2e0788b0be6cf687711569",
+            "original_hash_recorded": false,
+            "reference": 170,
+            "output": 170,
+            "matched": 170,
+            "f1": 1.0
+          },
+          "final": {
+            "status": "unavailable"
+          }
+        }
+      ]
+    },
+    {
+      "label": "audiveris",
+      "runner_sha256": "3333a384c71d87aa06503cdb6d342579c35893cffc33e53a918406df072e1491",
+      "cli_sha256": "58b1cdc6187db92c6cf036c670c190bf93fd9a4dbe80f5b7b400957fbb5ab865",
+      "cases": [
+        {
+          "id": "lc6586675-p1",
+          "route_status": "error",
+          "reference_sha256": "3126356a3413693a4756a649234dd0badc6dab37954925e654afe20f5e31c73e",
+          "recognition": {
+            "status": "unavailable"
+          },
+          "final": {
+            "status": "unavailable"
+          }
+        },
+        {
+          "id": "lc5667944-p1",
+          "route_status": "error",
+          "reference_sha256": "5548b70f07d961350b16d5cb47032e5773a248b0324e7b4179ce68d245b2a483",
+          "recognition": {
+            "status": "unavailable"
+          },
+          "final": {
+            "status": "unavailable"
+          }
+        },
+        {
+          "id": "lc5000341-p1",
+          "route_status": "error",
+          "reference_sha256": "c5ef5e9fe43ca25356212c1ee83e504a2a786e334e44ee3eb6f6a578c515e3c3",
+          "recognition": {
+            "status": "unavailable"
+          },
+          "final": {
+            "status": "unavailable"
+          }
+        },
+        {
+          "id": "lc6218732-p1",
+          "route_status": "error",
+          "reference_sha256": "6c77a9d89cc86fa6e6fead90e1e8447661eb04d38a5174dd85c7ac993a40eec3",
+          "recognition": {
+            "status": "unavailable"
+          },
+          "final": {
+            "status": "unavailable"
+          }
+        },
+        {
+          "id": "lc6626468-p1",
+          "route_status": "error",
+          "reference_sha256": "8a1ea8523aba19999f86e8aeb337d318dd46eb5ec1ae19360999989fda0e5e23",
+          "recognition": {
+            "status": "unavailable"
+          },
+          "final": {
+            "status": "unavailable"
+          }
+        },
+        {
+          "id": "lc6217099-p1",
+          "route_status": "error",
+          "reference_sha256": "7bba30306506b16cac4570d25c2aeedbf76360b24b4806b3a3bb38dd6b26a706",
+          "recognition": {
+            "status": "unavailable"
+          },
+          "final": {
+            "status": "unavailable"
+          }
+        },
+        {
+          "id": "lc6573515-p1",
+          "route_status": "error",
+          "reference_sha256": "40fbfb79ab7d5abe6482631433d301213982c97457863c09300937d3cfa3802c",
+          "recognition": {
+            "status": "unavailable"
+          },
+          "final": {
+            "status": "unavailable"
+          }
+        },
+        {
+          "id": "lc6679725-p1",
+          "route_status": "error",
+          "reference_sha256": "6eaff86a9f6de0cbb1a409906aa2aa0fb70af205c6bcbc0c1189645f541f7750",
+          "recognition": {
+            "status": "unavailable"
+          },
+          "final": {
+            "status": "unavailable"
+          }
+        },
+        {
+          "id": "lc6485233-p1",
+          "route_status": "error",
+          "reference_sha256": "48cf938619694a4ace5d4c829f6ba95355c7736b3b0ae07cad2dbaa0a71bfb7e",
+          "recognition": {
+            "status": "unavailable"
+          },
+          "final": {
+            "status": "unavailable"
+          }
+        },
+        {
+          "id": "lc29381987-p1",
+          "route_status": "error",
+          "reference_sha256": "2d752750d3b416f86eef744c66a5744b66eecdd9dc46d2bac47c9505ef94e6e6",
+          "recognition": {
+            "status": "unavailable"
+          },
+          "final": {
+            "status": "unavailable"
+          }
+        }
+      ]
+    },
+    {
+      "label": "audiveris-2x",
+      "runner_sha256": "3333a384c71d87aa06503cdb6d342579c35893cffc33e53a918406df072e1491",
+      "cli_sha256": "58b1cdc6187db92c6cf036c670c190bf93fd9a4dbe80f5b7b400957fbb5ab865",
+      "cases": [
+        {
+          "id": "lc6586675-p1",
+          "route_status": "ok",
+          "reference_sha256": "3126356a3413693a4756a649234dd0badc6dab37954925e654afe20f5e31c73e",
+          "recognition": {
+            "status": "ok",
+            "sha256": "b6c0ad70544865fd48ee735f9e2b568bdc6a57f7b74925e910bae2e597c7aad6",
+            "original_hash_recorded": false,
+            "reference": 563,
+            "output": 551,
+            "matched": 547,
+            "f1": 0.9820466786355476
+          },
+          "final": {
+            "status": "unavailable"
+          }
+        },
+        {
+          "id": "lc5667944-p1",
+          "route_status": "ok",
+          "reference_sha256": "5548b70f07d961350b16d5cb47032e5773a248b0324e7b4179ce68d245b2a483",
+          "recognition": {
+            "status": "ok",
+            "sha256": "752a09d65e839176e10178f30a12991ea3f0c14835f031688842aca7b6f9bc91",
+            "original_hash_recorded": false,
+            "reference": 350,
+            "output": 339,
+            "matched": 320,
+            "f1": 0.9288824383164006
+          },
+          "final": {
+            "status": "unavailable"
+          }
+        },
+        {
+          "id": "lc5000341-p1",
+          "route_status": "ok",
+          "reference_sha256": "c5ef5e9fe43ca25356212c1ee83e504a2a786e334e44ee3eb6f6a578c515e3c3",
+          "recognition": {
+            "status": "ok",
+            "sha256": "c87a54b1bc62e4c768b5389a68512166d40f95d576375d0633f600ac134fe454",
+            "original_hash_recorded": false,
+            "reference": 521,
+            "output": 463,
+            "matched": 404,
+            "f1": 0.8211382113821138
+          },
+          "final": {
+            "status": "unavailable"
+          }
+        },
+        {
+          "id": "lc6218732-p1",
+          "route_status": "ok",
+          "reference_sha256": "6c77a9d89cc86fa6e6fead90e1e8447661eb04d38a5174dd85c7ac993a40eec3",
+          "recognition": {
+            "status": "ok",
+            "sha256": "d771ec75f7e77f4968718a32c4a6649f11a756d6b1ac14b4c585b9b9f7d08a23",
+            "original_hash_recorded": false,
+            "reference": 237,
+            "output": 216,
+            "matched": 193,
+            "f1": 0.8520971302428256
+          },
+          "final": {
+            "status": "unavailable"
+          }
+        },
+        {
+          "id": "lc6626468-p1",
+          "route_status": "ok",
+          "reference_sha256": "8a1ea8523aba19999f86e8aeb337d318dd46eb5ec1ae19360999989fda0e5e23",
+          "recognition": {
+            "status": "ok",
+            "sha256": "1865d2bbdd89cae18993b1a8a7597697e51f9c08074e03ea25c31c342e0b1ec0",
+            "original_hash_recorded": false,
+            "reference": 285,
+            "output": 276,
+            "matched": 266,
+            "f1": 0.948306595365419
+          },
+          "final": {
+            "status": "unavailable"
+          }
+        },
+        {
+          "id": "lc6217099-p1",
+          "route_status": "ok",
+          "reference_sha256": "7bba30306506b16cac4570d25c2aeedbf76360b24b4806b3a3bb38dd6b26a706",
+          "recognition": {
+            "status": "ok",
+            "sha256": "2f5b425d19a9bda5c5bb6cf533d1336247820c7b005c2669d3076d2e5ec57938",
+            "original_hash_recorded": false,
+            "reference": 483,
+            "output": 478,
+            "matched": 444,
+            "f1": 0.9240374609781478
+          },
+          "final": {
+            "status": "unavailable"
+          }
+        },
+        {
+          "id": "lc6573515-p1",
+          "route_status": "ok",
+          "reference_sha256": "40fbfb79ab7d5abe6482631433d301213982c97457863c09300937d3cfa3802c",
+          "recognition": {
+            "status": "ok",
+            "sha256": "d8a667bd2d639bf68793250f0070270c6bdd5c157b3f1c016bda6e0bb0c464b7",
+            "original_hash_recorded": false,
+            "reference": 620,
+            "output": 578,
+            "matched": 550,
+            "f1": 0.9181969949916527
+          },
+          "final": {
+            "status": "unavailable"
+          }
+        },
+        {
+          "id": "lc6679725-p1",
+          "route_status": "error",
+          "reference_sha256": "6eaff86a9f6de0cbb1a409906aa2aa0fb70af205c6bcbc0c1189645f541f7750",
+          "recognition": {
+            "status": "ok",
+            "sha256": "0c7d59e3aa69db10a9b72499b6a1d2b94505ae48e8e9983265caf9091941a038",
+            "original_hash_recorded": false,
+            "reference": 250,
+            "output": 278,
+            "matched": 223,
+            "f1": 0.8446969696969697
+          },
+          "final": {
+            "status": "unavailable"
+          }
+        },
+        {
+          "id": "lc6485233-p1",
+          "route_status": "ok",
+          "reference_sha256": "48cf938619694a4ace5d4c829f6ba95355c7736b3b0ae07cad2dbaa0a71bfb7e",
+          "recognition": {
+            "status": "ok",
+            "sha256": "dc98b870dcc16650ea8f9d4f2a7314eb220291bda37f0d33cdd8f3566cfb94de",
+            "original_hash_recorded": false,
+            "reference": 1019,
+            "output": 1007,
+            "matched": 995,
+            "f1": 0.9822309970384995
+          },
+          "final": {
+            "status": "unavailable"
+          }
+        },
+        {
+          "id": "lc29381987-p1",
+          "route_status": "ok",
+          "reference_sha256": "2d752750d3b416f86eef744c66a5744b66eecdd9dc46d2bac47c9505ef94e6e6",
+          "recognition": {
+            "status": "ok",
+            "sha256": "6f2c77c56b4bd93cabad99d461e4b1e7cd98e475bf453e5c539d03eeb3989044",
+            "original_hash_recorded": false,
+            "reference": 170,
+            "output": 170,
+            "matched": 170,
+            "f1": 1.0
+          },
+          "final": {
+            "status": "ok",
+            "sha256": "79378d342089187eaa468dac69001e915d3249cf1ee2e7a99d58efbf67d5b69d",
+            "original_hash_recorded": true,
+            "reference": 170,
+            "output": 170,
+            "matched": 170,
+            "f1": 1.0
+          }
+        }
+      ]
+    }
+  ]
+}

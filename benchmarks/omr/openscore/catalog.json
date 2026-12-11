@@ -1,0 +1,105 @@
+{
+  "version": 1,
+  "files": [
+    {
+      "path": "score-images/openscore/lc6586675-p1.png",
+      "bytes": 392493,
+      "sha256": "3652c5a7f340574387a039154d75d223c46f978cbecc66c27244190272e91cdb"
+    },
+    {
+      "path": "score-images/openscore/lc6586675-p1.musicxml",
+      "bytes": 217938,
+      "sha256": "3126356a3413693a4756a649234dd0badc6dab37954925e654afe20f5e31c73e"
+    },
+    {
+      "path": "score-images/openscore/lc5667944-p1.png",
+      "bytes": 378309,
+      "sha256": "061dd8175ed779b2389a70b0fdb11a678c2085cc364b71a8aa12d93ba9c9ccf4"
+    },
+    {
+      "path": "score-images/openscore/lc5667944-p1.musicxml",
+      "bytes": 160891,
+      "sha256": "5548b70f07d961350b16d5cb47032e5773a248b0324e7b4179ce68d245b2a483"
+    },
+    {
+      "path": "score-images/openscore/lc5000341-p1.png",
+      "bytes": 346313,
+      "sha256": "2e756d4cd3db9a430f4ebab458184b4d5cb3cb67baf5ee8d0e7a84e91829904f"
+    },
+    {
+      "path": "score-images/openscore/lc5000341-p1.musicxml",
+      "bytes": 195602,
+      "sha256": "c5ef5e9fe43ca25356212c1ee83e504a2a786e334e44ee3eb6f6a578c515e3c3"
+    },
+    {
+      "path": "score-images/openscore/lc6218732-p1.png",
+      "bytes": 262670,
+      "sha256": "27847feb8b416df8d0d72b3ba03a26dcdc8d90b5e06f9e085b82dc5a2edfe097"
+    },
+    {
+      "path": "score-images/openscore/lc6218732-p1.musicxml",
+      "bytes": 117157,
+      "sha256": "6c77a9d89cc86fa6e6fead90e1e8447661eb04d38a5174dd85c7ac993a40eec3"
+    },
+    {
+      "path": "score-images/openscore/lc6626468-p1.png",
+      "bytes": 271519,
+      "sha256": "3f3072aa1bea3cbaa8b99232d69e6f1e2d8fb9350eeb02e648a7eaa90c8fc0d1"
+    },
+    {
+      "path": "score-images/openscore/lc6626468-p1.musicxml",
+      "bytes": 137347,
+      "sha256": "8a1ea8523aba19999f86e8aeb337d318dd46eb5ec1ae19360999989fda0e5e23"
+    },
+    {
+      "path": "score-images/openscore/lc6217099-p1.png",
+      "bytes": 356352,
+      "sha256": "e75be9c9ff783eb2f875f1565b00d719d30a102186f83b70a8d530c920a3455c"
+    },
+    {
+      "path": "score-images/openscore/lc6217099-p1.musicxml",
+      "bytes": 184725,
+      "sha256": "7bba30306506b16cac4570d25c2aeedbf76360b24b4806b3a3bb38dd6b26a706"
+    },
+    {
+      "path": "score-images/openscore/lc6573515-p1.png",
+      "bytes": 326636,
+      "sha256": "f24a0470987dcf45ca3577498478d5648f89f9c0c6daf5dd20c037aaadea5ea9"
+    },
+    {
+      "path": "score-images/openscore/lc6573515-p1.musicxml",
+      "bytes": 238896,
+      "sha256": "40fbfb79ab7d5abe6482631433d301213982c97457863c09300937d3cfa3802c"
+    },
+    {
+      "path": "score-images/openscore/lc6679725-p1.png",
+      "bytes": 312109,
+      "sha256": "f1cd94c781c2296d3a53812ea0831f6a905d7b1fdaa4b30705c38ee3aa222a4d"
+    },
+    {
+      "path": "score-images/openscore/lc6679725-p1.musicxml",
+      "bytes": 121902,
+      "sha256": "6eaff86a9f6de0cbb1a409906aa2aa0fb70af205c6bcbc0c1189645f541f7750"
+    },
+    {
+      "path": "score-images/openscore/lc6485233-p1.png",
+      "bytes": 474021,
+      "sha256": "6971c39c06a9892619831d5106019d476c185b8ed5334cf516311f38dcede3a9"
+    },
+    {
+      "path": "score-images/openscore/lc6485233-p1.musicxml",
+      "bytes": 338030,
+      "sha256": "48cf938619694a4ace5d4c829f6ba95355c7736b3b0ae07cad2dbaa0a71bfb7e"
+    },
+    {
+      "path": "score-images/openscore/lc29381987-p1.png",
+      "bytes": 143083,
+      "sha256": "7fb0da645f38bb621126e46992d20189fdaa2daa1d7a465ff84db9ec306a9a67"
+    },
+    {
+      "path": "score-images/openscore/lc29381987-p1.musicxml",
+      "bytes": 107687,
+      "sha256": "2d752750d3b416f86eef744c66a5744b66eecdd9dc46d2bac47c9505ef94e6e6"
+    }
+  ]
+}

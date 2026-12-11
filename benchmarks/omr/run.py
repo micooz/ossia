@@ -64,12 +64,15 @@ def summary(rows, requested):
 
 def inputs(case, data, catalog):
     files = {}
-    for suffix in ("jpg", "annotations.json", "mei", "musicxml"):
-        relative = f"score-images/collabscore/{case['id']}.{suffix}"
+    entries = case.get("files") or {suffix: f"score-images/collabscore/{case['id']}.{suffix}"
+                                     for suffix in ("jpg", "annotations.json", "mei", "musicxml")}
+    for suffix, relative in entries.items():
         item = catalog.get(relative)
         if not item:
             raise ValueError(f"missing catalog entry: {relative}")
-        path = data / relative
+        path = (data / relative).resolve()
+        if not path.is_relative_to(data.resolve()):
+            raise ValueError("sample path escapes data directory")
         if digest(path) != item["sha256"] or path.stat().st_size != item["bytes"]:
             raise ValueError(f"sample mismatch: {relative}")
         files[suffix] = path
@@ -108,7 +111,7 @@ def reference_playback(reference, numbers, directory, engine):
 
 def run(args):
     args.output.mkdir(parents=True, exist_ok=False)
-    configuration = json.loads(CASES.read_text())
+    configuration = json.loads(args.cases_manifest.read_text())
     if digest(args.catalog) != configuration["dataset_manifest_sha256"]:
         raise ValueError("sample catalog SHA-256 differs from pinned case manifest")
     catalog = {entry["path"]: entry for entry in json.loads(args.catalog.read_text())["files"]}
@@ -150,7 +153,7 @@ def run(args):
         "tracked_diff_sha256": hashlib.sha256(git("diff", "--binary", "HEAD")).hexdigest(),
         "untracked_file_sha256": untracked_hashes,
         "cli_sha256": digest(args.cli), "engine_resources_sha256": digest(args.engine / "resources.json"),
-        "cases_sha256": digest(CASES), "sample_catalog_sha256": digest(args.catalog),
+        "cases_sha256": digest(args.cases_manifest), "sample_catalog_sha256": digest(args.catalog),
         "runner_sha256": digest(Path(__file__)), "scorer_sha256": digest(Path(__file__).with_name("score.py")),
         "pitch_scorer_sha256": digest(ROOT / "benchmarks/omr/copisteria/compare-reference.py"),
         "input_deriver_sha256": digest(Path(__file__).with_name("derive.py")),
@@ -170,7 +173,7 @@ def run(args):
                          (Path(__file__).with_name("derive.py"), "derive.py"),
                          (ROOT / "benchmarks/omr/copisteria/compare-reference.py", "compare-reference.py"),
                          (ROOT / "benchmarks/pipeline/metrics.py", "metrics.py"),
-                         (CASES, "cases.json")):
+                         (args.cases_manifest, "cases.json")):
         shutil.copyfile(source, provenance / name)
     save(args.output / "manifest.json", manifest)
     rows = []
@@ -247,7 +250,9 @@ def run(args):
                             raise RuntimeError(f"enhancement job: {job.get('error', job)}")
                         input_path = enhanced
                         row["enhanced_input_sha256"] = digest(enhanced)
-                    numbers = page_numbers(files["annotations.json"], files["mei"])
+                    numbers = case.get("measure_numbers")
+                    if numbers is None:
+                        numbers = page_numbers(files["annotations.json"], files["mei"])
                     row["reference_measure_numbers"] = numbers
                     payload = {"path": str(input_path), "modelService": args.service,
                                "musicxmlConverter": args.converter, "waitMs": 30000}
@@ -371,6 +376,7 @@ def run(args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data", type=Path, default=ROOT / "samples/data")
+    parser.add_argument("--cases-manifest", type=Path, default=CASES, help="pinned page cases")
     parser.add_argument("--catalog", type=Path, default=ROOT / "samples/manifest.json")
     parser.add_argument("--cli", type=Path, default=ROOT / "target/debug/ossia-desktop")
     parser.add_argument("--engine", type=Path, default=ROOT / "vendor/lilypond/2.26.0-darwin-arm64")
@@ -388,7 +394,7 @@ def main():
     parser.add_argument("--timeout", type=int, default=900, help="maximum seconds per job")
     parser.add_argument("--case", action="append", help="run a selected case ID")
     args = parser.parse_args()
-    for name in ("data", "catalog", "cli", "engine", "static", "output"):
+    for name in ("data", "catalog", "cases_manifest", "cli", "engine", "static", "output"):
         setattr(args, name, getattr(args, name).resolve())
     if args.models:
         args.models = args.models.resolve()

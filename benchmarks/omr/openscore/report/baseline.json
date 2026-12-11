@@ -1,0 +1,5605 @@
+{
+  "schema_version": 1,
+  "runs": [
+    {
+      "label": "copisteria",
+      "provenance": {
+        "route": "copisteria / lilypond",
+        "commit": "735a4ada1d640f36b39a5ca1d7cbff5386d23f5d",
+        "tracked_diff_sha256": "f8f8ecbcb8a3ccc8c9e5eac4d1380f9ce786b174640a48c1353b9c7f03778fd2",
+        "cli_sha256": "58b1cdc6187db92c6cf036c670c190bf93fd9a4dbe80f5b7b400957fbb5ab865",
+        "engine_resources_sha256": "f4e7eccb5f81a76a1e4a70cd91a72dcd38793089b110e1c82e32331786600edd",
+        "cases_sha256": "a73b15084633097f60d247f77bfd829596928f542e996d08be09c1f0762cc30c",
+        "sample_catalog_sha256": "85e814bdf38acdd29c0122cfb8a98ce62e2ebfb6fbc7013e3855cc1b36394e2f",
+        "runner_sha256": "3333a384c71d87aa06503cdb6d342579c35893cffc33e53a918406df072e1491",
+        "scorer_sha256": "2e2f39d16c5d8cad5bf3de3186a19db0e152a95bbacbc23a9958438405db30c4",
+        "pitch_scorer_sha256": "3b269972b123d0186bfc9e53e014f07a88134a15de77eb9142e6ea82edb499c6",
+        "midi_reader_sha256": "577a2f69e94085fb4547c54f37d9b5332ffee90e2972f606eca6964e5db2a4bb",
+        "input_deriver_sha256": "b3b93f6c1ce8518d3e4f49618a2d6d013667f2accc0c8a88b2484373d3075245",
+        "service": "copisteria",
+        "converter": "lilypond",
+        "input_mode": "original",
+        "model_revision_directory": "935a273ac188f733af745639a741adaaa180b118",
+        "tessdata_sha256": {},
+        "enhancement_revision": null,
+        "enhancement_sha256": {},
+        "os": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+        "machine": "arm64",
+        "python": "3.13.11",
+        "mido": "1.3.3",
+        "pillow": "11.3.0"
+      },
+      "untracked_files_present": true,
+      "model_file_manifest_sha256": "d21a663598ee58e2dab5c679797e8cccdd9a9938a7ece347fd1cf10d36ffcd77",
+      "model_file_count": 4,
+      "model_files": {
+        "copista-28m-trunk.onnx": "28a60e3d85b15679ebc2cbd854db289a5525887ad2e843ed52f1cd624f238f92",
+        "copista-28m-verifier.onnx": "ead2cc870293504ebd2a3de9ba64b598b285306cae6fae84163c60a71d4d6ba5",
+        "copista-evidence.onnx": "37257aacbfab45243fe47fd24d22cee4d0e24e69c78e06e2736fb9e55fcac847",
+        "copista-meta.json": "4a378ecf378b3a90f4885b56af6c661c87cada5b5384ab65dacd74ff308de3e4"
+      },
+      "totals": {
+        "requested": 10,
+        "attempted": 10,
+        "completed": 10,
+        "documents_created": 10,
+        "musicxml_exported": 0,
+        "recognition_scored": 0,
+        "final_scored": 0,
+        "reference_playback_scored": 7
+      },
+      "cases": [
+        {
+          "id": "lc6586675-p1",
+          "split": "upstream-test-exploratory",
+          "status": "ok",
+          "stage": "complete",
+          "input_mode": "original",
+          "input_sha256": {
+            "jpg": "3652c5a7f340574387a039154d75d223c46f978cbecc66c27244190272e91cdb",
+            "musicxml": "3126356a3413693a4756a649234dd0badc6dab37954925e654afe20f5e31c73e"
+          },
+          "derived_input_sha256": "3652c5a7f340574387a039154d75d223c46f978cbecc66c27244190272e91cdb",
+          "reference_measure_numbers": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13",
+            "14",
+            "15",
+            "16",
+            "17",
+            "18",
+            "19",
+            "20",
+            "21",
+            "22",
+            "23",
+            "24",
+            "25",
+            "26",
+            "27",
+            "28"
+          ],
+          "import_status": "needs-confirmation",
+          "document_created": true,
+          "models_used": [
+            "copisteria"
+          ],
+          "recognized_measure_counts": [
+            28,
+            28,
+            28
+          ],
+          "metrics": {
+            "recognition": {
+              "status": "incompatible part or measure count",
+              "reference_part_measure_counts": [
+                28,
+                28
+              ],
+              "output_part_measure_counts": [
+                28,
+                28,
+                28
+              ]
+            },
+            "final": {
+              "status": "unavailable"
+            }
+          },
+          "edit_source_roundtrip": true,
+          "playback": {
+            "notes": 554,
+            "zero_duration_notes_excluded": 0,
+            "reference_notes": 563,
+            "metrics": {
+              "pitch_multiset": {
+                "matched": 553,
+                "reference": 563,
+                "output": 554,
+                "f1": 0.990152193375112
+              },
+              "onset": {
+                "reference": 563,
+                "output": 554,
+                "matched": 492,
+                "precision": 0.8880866425992779,
+                "recall": 0.8738898756660746,
+                "f1": 0.8809310653536258
+              },
+              "onset_and_duration": {
+                "reference": 563,
+                "output": 554,
+                "matched": 492,
+                "precision": 0.8880866425992779,
+                "recall": 0.8738898756660746,
+                "f1": 0.8809310653536258
+              },
+              "onset_strict": {
+                "reference": 563,
+                "output": 554,
+                "matched": 465,
+                "precision": 0.8393501805054152,
+                "recall": 0.8259325044404974,
+                "f1": 0.8325872873769025
+              },
+              "onset_and_duration_strict": {
+                "reference": 563,
+                "output": 554,
+                "matched": 455,
+                "precision": 0.8212996389891697,
+                "recall": 0.8081705150976909,
+                "f1": 0.8146821844225605
+              },
+              "complexity_reference": {
+                "notes": 563,
+                "shorter_than_32nd_share": 0.014209591474245116,
+                "onset_off_16th_grid_share": 0.1172291296625222,
+                "onset_off_16th_and_triplet_grid_share": 0.1172291296625222
+              },
+              "complexity_output": {
+                "notes": 554,
+                "shorter_than_32nd_share": 0.0,
+                "onset_off_16th_grid_share": 0.11010830324909747,
+                "onset_off_16th_and_triplet_grid_share": 0.09025270758122744
+              },
+              "first_note_alignment_diagnostic": {
+                "shift_quarters": "0",
+                "onset": {
+                  "reference": 563,
+                  "output": 554,
+                  "matched": 492,
+                  "precision": 0.8880866425992779,
+                  "recall": 0.8738898756660746,
+                  "f1": 0.8809310653536258
+                },
+                "onset_and_duration": {
+                  "reference": 563,
+                  "output": 554,
+                  "matched": 492,
+                  "precision": 0.8880866425992779,
+                  "recall": 0.8738898756660746,
+                  "f1": 0.8809310653536258
+                }
+              },
+              "pulse_level_diagnostic": {
+                "1/2": {
+                  "onset": {
+                    "reference": 563,
+                    "output": 554,
+                    "matched": 79,
+                    "precision": 0.14259927797833935,
+                    "recall": 0.14031971580817051,
+                    "f1": 0.1414503133393017
+                  },
+                  "onset_and_duration": {
+                    "reference": 563,
+                    "output": 554,
+                    "matched": 14,
+                    "precision": 0.02527075812274368,
+                    "recall": 0.02486678507992895,
+                    "f1": 0.025067144136078783
+                  }
+                },
+                "2": {
+                  "onset": {
+                    "reference": 563,
+                    "output": 554,
+                    "matched": 77,
+                    "precision": 0.13898916967509026,
+                    "recall": 0.13676731793960922,
+                    "f1": 0.1378692927484333
+                  },
+                  "onset_and_duration": {
+                    "reference": 563,
+                    "output": 554,
+                    "matched": 9,
+                    "precision": 0.016245487364620937,
+                    "recall": 0.015985790408525755,
+                    "f1": 0.01611459265890779
+                  }
+                }
+              }
+            }
+          },
+          "exports": {
+            "ly": {
+              "sha256": "5f78ab06d6360bfa344ada0f220b6075ae986ffefbb0340d88708a7153410a3a",
+              "bytes": 6811
+            },
+            "pdf": {
+              "sha256": "7c80f76279578486e4346e86976c86b8de40e887119e036742ec0ff07a6ef337",
+              "bytes": 58870
+            },
+            "midi": {
+              "sha256": "7ce24ac87d08c70a1869b9a7479c9d573704625715eda75ee6b1e683e053cd30",
+              "bytes": 4988
+            },
+            "musicxml": {
+              "status": "error"
+            }
+          }
+        },
+        {
+          "id": "lc5667944-p1",
+          "split": "upstream-test-exploratory",
+          "status": "ok",
+          "stage": "complete",
+          "input_mode": "original",
+          "input_sha256": {
+            "jpg": "061dd8175ed779b2389a70b0fdb11a678c2085cc364b71a8aa12d93ba9c9ccf4",
+            "musicxml": "5548b70f07d961350b16d5cb47032e5773a248b0324e7b4179ce68d245b2a483"
+          },
+          "derived_input_sha256": "061dd8175ed779b2389a70b0fdb11a678c2085cc364b71a8aa12d93ba9c9ccf4",
+          "reference_measure_numbers": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13",
+            "14",
+            "15",
+            "16",
+            "17",
+            "18",
+            "19",
+            "20",
+            "21",
+            "22",
+            "23",
+            "24",
+            "25"
+          ],
+          "import_status": "needs-confirmation",
+          "document_created": true,
+          "models_used": [
+            "copisteria"
+          ],
+          "recognized_measure_counts": [
+            39,
+            39,
+            39
+          ],
+          "metrics": {
+            "recognition": {
+              "status": "incompatible part or measure count",
+              "reference_part_measure_counts": [
+                25,
+                25
+              ],
+              "output_part_measure_counts": [
+                39,
+                39,
+                39
+              ]
+            },
+            "final": {
+              "status": "unavailable"
+            }
+          },
+          "edit_source_roundtrip": true,
+          "playback": {
+            "notes": 331,
+            "zero_duration_notes_excluded": 0,
+            "reference_notes": 343,
+            "metrics": {
+              "pitch_multiset": {
+                "matched": 323,
+                "reference": 343,
+                "output": 331,
+                "f1": 0.9584569732937686
+              },
+              "onset": {
+                "reference": 343,
+                "output": 331,
+                "matched": 129,
+                "precision": 0.38972809667673713,
+                "recall": 0.3760932944606414,
+                "f1": 0.3827893175074184
+              },
+              "onset_and_duration": {
+                "reference": 343,
+                "output": 331,
+                "matched": 127,
+                "precision": 0.38368580060422963,
+                "recall": 0.37026239067055394,
+                "f1": 0.3768545994065282
+              },
+              "onset_strict": {
+                "reference": 343,
+                "output": 331,
+                "matched": 129,
+                "precision": 0.38972809667673713,
+                "recall": 0.3760932944606414,
+                "f1": 0.3827893175074184
+              },
+              "onset_and_duration_strict": {
+                "reference": 343,
+                "output": 331,
+                "matched": 127,
+                "precision": 0.38368580060422963,
+                "recall": 0.37026239067055394,
+                "f1": 0.3768545994065282
+              },
+              "complexity_reference": {
+                "notes": 343,
+                "shorter_than_32nd_share": 0.0,
+                "onset_off_16th_grid_share": 0.0,
+                "onset_off_16th_and_triplet_grid_share": 0.0
+              },
+              "complexity_output": {
+                "notes": 331,
+                "shorter_than_32nd_share": 0.0,
+                "onset_off_16th_grid_share": 0.0,
+                "onset_off_16th_and_triplet_grid_share": 0.0
+              },
+              "first_note_alignment_diagnostic": {
+                "shift_quarters": "0",
+                "onset": {
+                  "reference": 343,
+                  "output": 331,
+                  "matched": 129,
+                  "precision": 0.38972809667673713,
+                  "recall": 0.3760932944606414,
+                  "f1": 0.3827893175074184
+                },
+                "onset_and_duration": {
+                  "reference": 343,
+                  "output": 331,
+                  "matched": 127,
+                  "precision": 0.38368580060422963,
+                  "recall": 0.37026239067055394,
+                  "f1": 0.3768545994065282
+                }
+              },
+              "pulse_level_diagnostic": {
+                "1/2": {
+                  "onset": {
+                    "reference": 343,
+                    "output": 331,
+                    "matched": 21,
+                    "precision": 0.0634441087613293,
+                    "recall": 0.061224489795918366,
+                    "f1": 0.06231454005934718
+                  },
+                  "onset_and_duration": {
+                    "reference": 343,
+                    "output": 331,
+                    "matched": 15,
+                    "precision": 0.045317220543806644,
+                    "recall": 0.043731778425655975,
+                    "f1": 0.04451038575667656
+                  }
+                },
+                "2": {
+                  "onset": {
+                    "reference": 343,
+                    "output": 331,
+                    "matched": 10,
+                    "precision": 0.030211480362537766,
+                    "recall": 0.029154518950437316,
+                    "f1": 0.02967359050445104
+                  },
+                  "onset_and_duration": {
+                    "reference": 343,
+                    "output": 331,
+                    "matched": 0,
+                    "precision": 0.0,
+                    "recall": 0.0,
+                    "f1": 0.0
+                  }
+                }
+              }
+            }
+          },
+          "exports": {
+            "ly": {
+              "sha256": "1f242679a4d062292767dc7ae0f0f3070f9cd7bfd286d05bf67a8183cdf88acd",
+              "bytes": 7626
+            },
+            "pdf": {
+              "sha256": "c2dbffc86aeb856afb2062a9f39da18c425fa2f80f56bd7a92c5a199391f0fdb",
+              "bytes": 51050
+            },
+            "midi": {
+              "sha256": "81adce725ebd9c09c4647100f77ab5e85c09c52271b7fce11e3b7a5eb1e61b08",
+              "bytes": 3107
+            },
+            "musicxml": {
+              "status": "error"
+            }
+          }
+        },
+        {
+          "id": "lc5000341-p1",
+          "split": "upstream-test-exploratory",
+          "status": "ok",
+          "stage": "complete",
+          "input_mode": "original",
+          "input_sha256": {
+            "jpg": "2e756d4cd3db9a430f4ebab458184b4d5cb3cb67baf5ee8d0e7a84e91829904f",
+            "musicxml": "c5ef5e9fe43ca25356212c1ee83e504a2a786e334e44ee3eb6f6a578c515e3c3"
+          },
+          "derived_input_sha256": "2e756d4cd3db9a430f4ebab458184b4d5cb3cb67baf5ee8d0e7a84e91829904f",
+          "reference_measure_numbers": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13",
+            "14",
+            "15",
+            "16",
+            "17",
+            "18",
+            "19"
+          ],
+          "import_status": "needs-confirmation",
+          "document_created": true,
+          "models_used": [
+            "copisteria"
+          ],
+          "recognized_measure_counts": [
+            39,
+            39,
+            39
+          ],
+          "metrics": {
+            "recognition": {
+              "status": "incompatible part or measure count",
+              "reference_part_measure_counts": [
+                19,
+                19
+              ],
+              "output_part_measure_counts": [
+                39,
+                39,
+                39
+              ]
+            },
+            "final": {
+              "status": "unavailable"
+            }
+          },
+          "edit_source_roundtrip": true,
+          "playback": {
+            "notes": 464,
+            "zero_duration_notes_excluded": 0,
+            "reference_status": "unavailable"
+          },
+          "exports": {
+            "ly": {
+              "sha256": "cb7b74f909359dc1393a2de2f80a26605a2b5e7c200c1720b6aa8930f321375c",
+              "bytes": 8678
+            },
+            "pdf": {
+              "sha256": "a1e08c61b6b370a87785998adee874d44363d6cfa6bc9330f06e2bd2d0dc23d5",
+              "bytes": 60199
+            },
+            "midi": {
+              "sha256": "ac5dcbc757e9d6660e44daaf30971f116a857981043188899ab6cc2fb8ae7e28",
+              "bytes": 4396
+            },
+            "musicxml": {
+              "status": "error"
+            }
+          }
+        },
+        {
+          "id": "lc6218732-p1",
+          "split": "upstream-test-exploratory",
+          "status": "ok",
+          "stage": "complete",
+          "input_mode": "original",
+          "input_sha256": {
+            "jpg": "27847feb8b416df8d0d72b3ba03a26dcdc8d90b5e06f9e085b82dc5a2edfe097",
+            "musicxml": "6c77a9d89cc86fa6e6fead90e1e8447661eb04d38a5174dd85c7ac993a40eec3"
+          },
+          "derived_input_sha256": "27847feb8b416df8d0d72b3ba03a26dcdc8d90b5e06f9e085b82dc5a2edfe097",
+          "reference_measure_numbers": [
+            "0",
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13",
+            "14",
+            "15"
+          ],
+          "import_status": "needs-confirmation",
+          "document_created": true,
+          "models_used": [
+            "copisteria"
+          ],
+          "recognized_measure_counts": [
+            23,
+            23,
+            23,
+            23,
+            23,
+            23
+          ],
+          "metrics": {
+            "recognition": {
+              "status": "incompatible part or measure count",
+              "reference_part_measure_counts": [
+                16,
+                16,
+                16,
+                16,
+                16
+              ],
+              "output_part_measure_counts": [
+                23,
+                23,
+                23,
+                23,
+                23,
+                23
+              ]
+            },
+            "final": {
+              "status": "unavailable"
+            }
+          },
+          "edit_source_roundtrip": true,
+          "playback": {
+            "notes": 204,
+            "zero_duration_notes_excluded": 0,
+            "reference_notes": 220,
+            "metrics": {
+              "pitch_multiset": {
+                "matched": 202,
+                "reference": 220,
+                "output": 204,
+                "f1": 0.9528301886792453
+              },
+              "onset": {
+                "reference": 220,
+                "output": 204,
+                "matched": 68,
+                "precision": 0.3333333333333333,
+                "recall": 0.3090909090909091,
+                "f1": 0.32075471698113206
+              },
+              "onset_and_duration": {
+                "reference": 220,
+                "output": 204,
+                "matched": 52,
+                "precision": 0.2549019607843137,
+                "recall": 0.23636363636363636,
+                "f1": 0.24528301886792453
+              },
+              "onset_strict": {
+                "reference": 220,
+                "output": 204,
+                "matched": 67,
+                "precision": 0.3284313725490196,
+                "recall": 0.30454545454545456,
+                "f1": 0.3160377358490566
+              },
+              "onset_and_duration_strict": {
+                "reference": 220,
+                "output": 204,
+                "matched": 52,
+                "precision": 0.2549019607843137,
+                "recall": 0.23636363636363636,
+                "f1": 0.24528301886792453
+              },
+              "complexity_reference": {
+                "notes": 220,
+                "shorter_than_32nd_share": 0.0,
+                "onset_off_16th_grid_share": 0.02727272727272727,
+                "onset_off_16th_and_triplet_grid_share": 0.02727272727272727
+              },
+              "complexity_output": {
+                "notes": 204,
+                "shorter_than_32nd_share": 0.0,
+                "onset_off_16th_grid_share": 0.0,
+                "onset_off_16th_and_triplet_grid_share": 0.0
+              },
+              "first_note_alignment_diagnostic": {
+                "shift_quarters": "0",
+                "onset": {
+                  "reference": 220,
+                  "output": 204,
+                  "matched": 68,
+                  "precision": 0.3333333333333333,
+                  "recall": 0.3090909090909091,
+                  "f1": 0.32075471698113206
+                },
+                "onset_and_duration": {
+                  "reference": 220,
+                  "output": 204,
+                  "matched": 52,
+                  "precision": 0.2549019607843137,
+                  "recall": 0.23636363636363636,
+                  "f1": 0.24528301886792453
+                }
+              },
+              "pulse_level_diagnostic": {
+                "1/2": {
+                  "onset": {
+                    "reference": 220,
+                    "output": 204,
+                    "matched": 16,
+                    "precision": 0.0784313725490196,
+                    "recall": 0.07272727272727272,
+                    "f1": 0.07547169811320754
+                  },
+                  "onset_and_duration": {
+                    "reference": 220,
+                    "output": 204,
+                    "matched": 0,
+                    "precision": 0.0,
+                    "recall": 0.0,
+                    "f1": 0.0
+                  }
+                },
+                "2": {
+                  "onset": {
+                    "reference": 220,
+                    "output": 204,
+                    "matched": 10,
+                    "precision": 0.049019607843137254,
+                    "recall": 0.045454545454545456,
+                    "f1": 0.04716981132075472
+                  },
+                  "onset_and_duration": {
+                    "reference": 220,
+                    "output": 204,
+                    "matched": 0,
+                    "precision": 0.0,
+                    "recall": 0.0,
+                    "f1": 0.0
+                  }
+                }
+              }
+            }
+          },
+          "exports": {
+            "ly": {
+              "sha256": "fb897e6adf39514b6394ffb2828a40f3740543ebd01279d71b0d549687798bfb",
+              "bytes": 7021
+            },
+            "pdf": {
+              "sha256": "9d660a12d571a5bb8e225144c39be7543a116278cbdea2d2d132c0804e7b2b01",
+              "bytes": 52449
+            },
+            "midi": {
+              "sha256": "0fbfbbe2bfff558f1c999dcc0251b61415f492cb2b89e4f0202f027f096e0231",
+              "bytes": 2226
+            },
+            "musicxml": {
+              "status": "error"
+            }
+          }
+        },
+        {
+          "id": "lc6626468-p1",
+          "split": "upstream-test-exploratory",
+          "status": "ok",
+          "stage": "complete",
+          "input_mode": "original",
+          "input_sha256": {
+            "jpg": "3f3072aa1bea3cbaa8b99232d69e6f1e2d8fb9350eeb02e648a7eaa90c8fc0d1",
+            "musicxml": "8a1ea8523aba19999f86e8aeb337d318dd46eb5ec1ae19360999989fda0e5e23"
+          },
+          "derived_input_sha256": "3f3072aa1bea3cbaa8b99232d69e6f1e2d8fb9350eeb02e648a7eaa90c8fc0d1",
+          "reference_measure_numbers": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13",
+            "14",
+            "15",
+            "16",
+            "17",
+            "18",
+            "19",
+            "20",
+            "21",
+            "22",
+            "23",
+            "24",
+            "25",
+            "26",
+            "27",
+            "28",
+            "29",
+            "30",
+            "31"
+          ],
+          "import_status": "needs-confirmation",
+          "document_created": true,
+          "models_used": [
+            "copisteria"
+          ],
+          "recognized_measure_counts": [
+            31,
+            31,
+            31,
+            31
+          ],
+          "metrics": {
+            "recognition": {
+              "status": "incompatible part or measure count",
+              "reference_part_measure_counts": [
+                31,
+                31,
+                31
+              ],
+              "output_part_measure_counts": [
+                31,
+                31,
+                31,
+                31
+              ]
+            },
+            "final": {
+              "status": "unavailable"
+            }
+          },
+          "edit_source_roundtrip": true,
+          "playback": {
+            "notes": 260,
+            "zero_duration_notes_excluded": 0,
+            "reference_notes": 271,
+            "metrics": {
+              "pitch_multiset": {
+                "matched": 260,
+                "reference": 271,
+                "output": 260,
+                "f1": 0.9792843691148776
+              },
+              "onset": {
+                "reference": 271,
+                "output": 260,
+                "matched": 176,
+                "precision": 0.676923076923077,
+                "recall": 0.6494464944649446,
+                "f1": 0.6629001883239172
+              },
+              "onset_and_duration": {
+                "reference": 271,
+                "output": 260,
+                "matched": 169,
+                "precision": 0.65,
+                "recall": 0.6236162361623616,
+                "f1": 0.6365348399246704
+              },
+              "onset_strict": {
+                "reference": 271,
+                "output": 260,
+                "matched": 176,
+                "precision": 0.676923076923077,
+                "recall": 0.6494464944649446,
+                "f1": 0.6629001883239172
+              },
+              "onset_and_duration_strict": {
+                "reference": 271,
+                "output": 260,
+                "matched": 168,
+                "precision": 0.6461538461538462,
+                "recall": 0.6199261992619927,
+                "f1": 0.632768361581921
+              },
+              "complexity_reference": {
+                "notes": 271,
+                "shorter_than_32nd_share": 0.02214022140221402,
+                "onset_off_16th_grid_share": 0.02214022140221402,
+                "onset_off_16th_and_triplet_grid_share": 0.02214022140221402
+              },
+              "complexity_output": {
+                "notes": 260,
+                "shorter_than_32nd_share": 0.0,
+                "onset_off_16th_grid_share": 0.0,
+                "onset_off_16th_and_triplet_grid_share": 0.0
+              },
+              "first_note_alignment_diagnostic": {
+                "shift_quarters": "0",
+                "onset": {
+                  "reference": 271,
+                  "output": 260,
+                  "matched": 176,
+                  "precision": 0.676923076923077,
+                  "recall": 0.6494464944649446,
+                  "f1": 0.6629001883239172
+                },
+                "onset_and_duration": {
+                  "reference": 271,
+                  "output": 260,
+                  "matched": 169,
+                  "precision": 0.65,
+                  "recall": 0.6236162361623616,
+                  "f1": 0.6365348399246704
+                }
+              },
+              "pulse_level_diagnostic": {
+                "1/2": {
+                  "onset": {
+                    "reference": 271,
+                    "output": 260,
+                    "matched": 17,
+                    "precision": 0.06538461538461539,
+                    "recall": 0.06273062730627306,
+                    "f1": 0.064030131826742
+                  },
+                  "onset_and_duration": {
+                    "reference": 271,
+                    "output": 260,
+                    "matched": 4,
+                    "precision": 0.015384615384615385,
+                    "recall": 0.014760147601476014,
+                    "f1": 0.015065913370998116
+                  }
+                },
+                "2": {
+                  "onset": {
+                    "reference": 271,
+                    "output": 260,
+                    "matched": 10,
+                    "precision": 0.038461538461538464,
+                    "recall": 0.03690036900369004,
+                    "f1": 0.03766478342749529
+                  },
+                  "onset_and_duration": {
+                    "reference": 271,
+                    "output": 260,
+                    "matched": 1,
+                    "precision": 0.0038461538461538464,
+                    "recall": 0.0036900369003690036,
+                    "f1": 0.003766478342749529
+                  }
+                }
+              }
+            }
+          },
+          "exports": {
+            "ly": {
+              "sha256": "131d5e17735817359372acba0580d8355bb8977d075a18fe6797799afc988201",
+              "bytes": 6311
+            },
+            "pdf": {
+              "sha256": "dd37d38b11f8e8a6d62d37a410cf055486becb36be09a2c932df6594b885656d",
+              "bytes": 43279
+            },
+            "midi": {
+              "sha256": "d076efe922e395adc8ce7ca171656a5703f9e5a065ee6b4af0aa65d04b11cc51",
+              "bytes": 2550
+            },
+            "musicxml": {
+              "status": "error"
+            }
+          }
+        },
+        {
+          "id": "lc6217099-p1",
+          "split": "upstream-test-exploratory",
+          "status": "ok",
+          "stage": "complete",
+          "input_mode": "original",
+          "input_sha256": {
+            "jpg": "e75be9c9ff783eb2f875f1565b00d719d30a102186f83b70a8d530c920a3455c",
+            "musicxml": "7bba30306506b16cac4570d25c2aeedbf76360b24b4806b3a3bb38dd6b26a706"
+          },
+          "derived_input_sha256": "e75be9c9ff783eb2f875f1565b00d719d30a102186f83b70a8d530c920a3455c",
+          "reference_measure_numbers": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13",
+            "14",
+            "15",
+            "16",
+            "17",
+            "18",
+            "19",
+            "20",
+            "21",
+            "22",
+            "23",
+            "24",
+            "25"
+          ],
+          "import_status": "needs-confirmation",
+          "document_created": true,
+          "models_used": [
+            "copisteria"
+          ],
+          "recognized_measure_counts": [
+            25,
+            25,
+            25
+          ],
+          "metrics": {
+            "recognition": {
+              "status": "incompatible part or measure count",
+              "reference_part_measure_counts": [
+                25,
+                25
+              ],
+              "output_part_measure_counts": [
+                25,
+                25,
+                25
+              ]
+            },
+            "final": {
+              "status": "unavailable"
+            }
+          },
+          "edit_source_roundtrip": true,
+          "playback": {
+            "notes": 457,
+            "zero_duration_notes_excluded": 0,
+            "reference_notes": 454,
+            "metrics": {
+              "pitch_multiset": {
+                "matched": 453,
+                "reference": 454,
+                "output": 457,
+                "f1": 0.9945115257958288
+              },
+              "onset": {
+                "reference": 454,
+                "output": 457,
+                "matched": 405,
+                "precision": 0.8862144420131292,
+                "recall": 0.8920704845814978,
+                "f1": 0.889132821075741
+              },
+              "onset_and_duration": {
+                "reference": 454,
+                "output": 457,
+                "matched": 395,
+                "precision": 0.8643326039387309,
+                "recall": 0.8700440528634361,
+                "f1": 0.867178924259056
+              },
+              "onset_strict": {
+                "reference": 454,
+                "output": 457,
+                "matched": 405,
+                "precision": 0.8862144420131292,
+                "recall": 0.8920704845814978,
+                "f1": 0.889132821075741
+              },
+              "onset_and_duration_strict": {
+                "reference": 454,
+                "output": 457,
+                "matched": 395,
+                "precision": 0.8643326039387309,
+                "recall": 0.8700440528634361,
+                "f1": 0.867178924259056
+              },
+              "complexity_reference": {
+                "notes": 454,
+                "shorter_than_32nd_share": 0.0,
+                "onset_off_16th_grid_share": 0.0,
+                "onset_off_16th_and_triplet_grid_share": 0.0
+              },
+              "complexity_output": {
+                "notes": 457,
+                "shorter_than_32nd_share": 0.0,
+                "onset_off_16th_grid_share": 0.0,
+                "onset_off_16th_and_triplet_grid_share": 0.0
+              },
+              "first_note_alignment_diagnostic": {
+                "shift_quarters": "0",
+                "onset": {
+                  "reference": 454,
+                  "output": 457,
+                  "matched": 405,
+                  "precision": 0.8862144420131292,
+                  "recall": 0.8920704845814978,
+                  "f1": 0.889132821075741
+                },
+                "onset_and_duration": {
+                  "reference": 454,
+                  "output": 457,
+                  "matched": 395,
+                  "precision": 0.8643326039387309,
+                  "recall": 0.8700440528634361,
+                  "f1": 0.867178924259056
+                }
+              },
+              "pulse_level_diagnostic": {
+                "1/2": {
+                  "onset": {
+                    "reference": 454,
+                    "output": 457,
+                    "matched": 60,
+                    "precision": 0.13129102844638948,
+                    "recall": 0.13215859030837004,
+                    "f1": 0.13172338090010977
+                  },
+                  "onset_and_duration": {
+                    "reference": 454,
+                    "output": 457,
+                    "matched": 39,
+                    "precision": 0.08533916849015317,
+                    "recall": 0.08590308370044053,
+                    "f1": 0.08562019758507135
+                  }
+                },
+                "2": {
+                  "onset": {
+                    "reference": 454,
+                    "output": 457,
+                    "matched": 29,
+                    "precision": 0.06345733041575492,
+                    "recall": 0.06387665198237885,
+                    "f1": 0.06366630076838639
+                  },
+                  "onset_and_duration": {
+                    "reference": 454,
+                    "output": 457,
+                    "matched": 3,
+                    "precision": 0.006564551422319475,
+                    "recall": 0.006607929515418502,
+                    "f1": 0.006586169045005488
+                  }
+                }
+              }
+            }
+          },
+          "exports": {
+            "ly": {
+              "sha256": "82eb8ed49c9742111a7f3eea8e0e7607a9ede34701a21ff92cbdc4478f5ba359",
+              "bytes": 7266
+            },
+            "pdf": {
+              "sha256": "21646a2c7187a7d0a80553276e10cd216be5416298828e8115869beec5b1dfe5",
+              "bytes": 31868
+            },
+            "midi": {
+              "sha256": "29ea4c792509df03d0601eec8206d79c04b29064240976b5bb7fd1eaf7a9a857",
+              "bytes": 4016
+            },
+            "musicxml": {
+              "status": "error"
+            }
+          }
+        },
+        {
+          "id": "lc6573515-p1",
+          "split": "upstream-test-exploratory",
+          "status": "ok",
+          "stage": "complete",
+          "input_mode": "original",
+          "input_sha256": {
+            "jpg": "f24a0470987dcf45ca3577498478d5648f89f9c0c6daf5dd20c037aaadea5ea9",
+            "musicxml": "40fbfb79ab7d5abe6482631433d301213982c97457863c09300937d3cfa3802c"
+          },
+          "derived_input_sha256": "f24a0470987dcf45ca3577498478d5648f89f9c0c6daf5dd20c037aaadea5ea9",
+          "reference_measure_numbers": [
+            "0",
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13",
+            "14",
+            "15",
+            "16",
+            "17",
+            "18",
+            "19",
+            "20",
+            "21",
+            "22",
+            "23",
+            "24",
+            "25",
+            "26",
+            "27",
+            "28",
+            "29",
+            "30",
+            "31",
+            "32",
+            "33",
+            "34",
+            "35",
+            "36",
+            "37",
+            "38",
+            "39",
+            "40",
+            "41",
+            "42"
+          ],
+          "import_status": "needs-confirmation",
+          "document_created": true,
+          "models_used": [
+            "copisteria"
+          ],
+          "recognized_measure_counts": [
+            44,
+            44,
+            44,
+            44
+          ],
+          "metrics": {
+            "recognition": {
+              "status": "incompatible part or measure count",
+              "reference_part_measure_counts": [
+                43,
+                43,
+                43
+              ],
+              "output_part_measure_counts": [
+                44,
+                44,
+                44,
+                44
+              ]
+            },
+            "final": {
+              "status": "unavailable"
+            }
+          },
+          "edit_source_roundtrip": true,
+          "playback": {
+            "notes": 590,
+            "zero_duration_notes_excluded": 0,
+            "reference_status": "unavailable"
+          },
+          "exports": {
+            "ly": {
+              "sha256": "2aa54e76d2e3acfb48b0ec1031901eb66d96a4b422b7af189373f40928b8b733",
+              "bytes": 8606
+            },
+            "pdf": {
+              "sha256": "9dae9eee2bda9ceab670c80be71541f06ee7f7ad0725f6527ecc726bfb18bd34",
+              "bytes": 52776
+            },
+            "midi": {
+              "sha256": "0c0b8d334bfac6660889f9b3522f6dbe7644d8446a54f747a44ee3c16ac72c27",
+              "bytes": 5497
+            },
+            "musicxml": {
+              "status": "error"
+            }
+          }
+        },
+        {
+          "id": "lc6679725-p1",
+          "split": "upstream-test-exploratory",
+          "status": "ok",
+          "stage": "complete",
+          "input_mode": "original",
+          "input_sha256": {
+            "jpg": "f1cd94c781c2296d3a53812ea0831f6a905d7b1fdaa4b30705c38ee3aa222a4d",
+            "musicxml": "6eaff86a9f6de0cbb1a409906aa2aa0fb70af205c6bcbc0c1189645f541f7750"
+          },
+          "derived_input_sha256": "f1cd94c781c2296d3a53812ea0831f6a905d7b1fdaa4b30705c38ee3aa222a4d",
+          "reference_measure_numbers": [
+            "0",
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11"
+          ],
+          "import_status": "needs-confirmation",
+          "document_created": true,
+          "models_used": [
+            "copisteria"
+          ],
+          "recognized_measure_counts": [
+            13,
+            13,
+            13,
+            13,
+            13,
+            13
+          ],
+          "metrics": {
+            "recognition": {
+              "status": "incompatible part or measure count",
+              "reference_part_measure_counts": [
+                12,
+                12,
+                12,
+                12,
+                12
+              ],
+              "output_part_measure_counts": [
+                13,
+                13,
+                13,
+                13,
+                13,
+                13
+              ]
+            },
+            "final": {
+              "status": "unavailable"
+            }
+          },
+          "edit_source_roundtrip": true,
+          "playback": {
+            "notes": 264,
+            "zero_duration_notes_excluded": 0,
+            "reference_notes": 229,
+            "metrics": {
+              "pitch_multiset": {
+                "matched": 229,
+                "reference": 229,
+                "output": 264,
+                "f1": 0.9290060851926978
+              },
+              "onset": {
+                "reference": 229,
+                "output": 264,
+                "matched": 212,
+                "precision": 0.803030303030303,
+                "recall": 0.925764192139738,
+                "f1": 0.8600405679513184
+              },
+              "onset_and_duration": {
+                "reference": 229,
+                "output": 264,
+                "matched": 202,
+                "precision": 0.7651515151515151,
+                "recall": 0.8820960698689956,
+                "f1": 0.8194726166328601
+              },
+              "onset_strict": {
+                "reference": 229,
+                "output": 264,
+                "matched": 212,
+                "precision": 0.803030303030303,
+                "recall": 0.925764192139738,
+                "f1": 0.8600405679513184
+              },
+              "onset_and_duration_strict": {
+                "reference": 229,
+                "output": 264,
+                "matched": 202,
+                "precision": 0.7651515151515151,
+                "recall": 0.8820960698689956,
+                "f1": 0.8194726166328601
+              },
+              "complexity_reference": {
+                "notes": 229,
+                "shorter_than_32nd_share": 0.0,
+                "onset_off_16th_grid_share": 0.0,
+                "onset_off_16th_and_triplet_grid_share": 0.0
+              },
+              "complexity_output": {
+                "notes": 264,
+                "shorter_than_32nd_share": 0.0,
+                "onset_off_16th_grid_share": 0.0,
+                "onset_off_16th_and_triplet_grid_share": 0.0
+              },
+              "first_note_alignment_diagnostic": {
+                "shift_quarters": "0",
+                "onset": {
+                  "reference": 229,
+                  "output": 264,
+                  "matched": 212,
+                  "precision": 0.803030303030303,
+                  "recall": 0.925764192139738,
+                  "f1": 0.8600405679513184
+                },
+                "onset_and_duration": {
+                  "reference": 229,
+                  "output": 264,
+                  "matched": 202,
+                  "precision": 0.7651515151515151,
+                  "recall": 0.8820960698689956,
+                  "f1": 0.8194726166328601
+                }
+              },
+              "pulse_level_diagnostic": {
+                "1/2": {
+                  "onset": {
+                    "reference": 229,
+                    "output": 264,
+                    "matched": 21,
+                    "precision": 0.07954545454545454,
+                    "recall": 0.09170305676855896,
+                    "f1": 0.08519269776876268
+                  },
+                  "onset_and_duration": {
+                    "reference": 229,
+                    "output": 264,
+                    "matched": 8,
+                    "precision": 0.030303030303030304,
+                    "recall": 0.034934497816593885,
+                    "f1": 0.032454361054766734
+                  }
+                },
+                "2": {
+                  "onset": {
+                    "reference": 229,
+                    "output": 264,
+                    "matched": 16,
+                    "precision": 0.06060606060606061,
+                    "recall": 0.06986899563318777,
+                    "f1": 0.06490872210953347
+                  },
+                  "onset_and_duration": {
+                    "reference": 229,
+                    "output": 264,
+                    "matched": 0,
+                    "precision": 0.0,
+                    "recall": 0.0,
+                    "f1": 0.0
+                  }
+                }
+              }
+            }
+          },
+          "exports": {
+            "ly": {
+              "sha256": "633630635d6deb3293535a2da92e73ce378200c114f4eb56ef2f7c6f9271c1cd",
+              "bytes": 6087
+            },
+            "pdf": {
+              "sha256": "f17a23808f7fbdb7bc37bcffeb10b3410b7d98e76c08031bcb62d1bb3bc08088",
+              "bytes": 51317
+            },
+            "midi": {
+              "sha256": "03f889e1f852337f3c35250ee47ff30622d22b3aff21eb465fc87b0853e4d84a",
+              "bytes": 2669
+            },
+            "musicxml": {
+              "status": "error"
+            }
+          }
+        },
+        {
+          "id": "lc6485233-p1",
+          "split": "upstream-test-exploratory",
+          "status": "ok",
+          "stage": "complete",
+          "input_mode": "original",
+          "input_sha256": {
+            "jpg": "6971c39c06a9892619831d5106019d476c185b8ed5334cf516311f38dcede3a9",
+            "musicxml": "48cf938619694a4ace5d4c829f6ba95355c7736b3b0ae07cad2dbaa0a71bfb7e"
+          },
+          "derived_input_sha256": "6971c39c06a9892619831d5106019d476c185b8ed5334cf516311f38dcede3a9",
+          "reference_measure_numbers": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13",
+            "14",
+            "15",
+            "16",
+            "17",
+            "18",
+            "19",
+            "20",
+            "21",
+            "22",
+            "23",
+            "24",
+            "25",
+            "26",
+            "27",
+            "28",
+            "29",
+            "30",
+            "31",
+            "32",
+            "33",
+            "34",
+            "35",
+            "36",
+            "37",
+            "38",
+            "39",
+            "40",
+            "41",
+            "42",
+            "43",
+            "44",
+            "45",
+            "46",
+            "47",
+            "48",
+            "49",
+            "50",
+            "51",
+            "52",
+            "53",
+            "54",
+            "55",
+            "56",
+            "57",
+            "58",
+            "59",
+            "60",
+            "61",
+            "62",
+            "63",
+            "64",
+            "65",
+            "66"
+          ],
+          "import_status": "needs-confirmation",
+          "document_created": true,
+          "models_used": [
+            "copisteria"
+          ],
+          "recognized_measure_counts": [
+            66,
+            66,
+            66
+          ],
+          "metrics": {
+            "recognition": {
+              "status": "incompatible part or measure count",
+              "reference_part_measure_counts": [
+                66,
+                66
+              ],
+              "output_part_measure_counts": [
+                66,
+                66,
+                66
+              ]
+            },
+            "final": {
+              "status": "unavailable"
+            }
+          },
+          "edit_source_roundtrip": true,
+          "playback": {
+            "notes": 997,
+            "zero_duration_notes_excluded": 0,
+            "reference_status": "unavailable"
+          },
+          "exports": {
+            "ly": {
+              "sha256": "115e521fcf8c6efbeb3d417e00a32115fdd8338d7cc82c0729f3a5f54b914be8",
+              "bytes": 9422
+            },
+            "pdf": {
+              "sha256": "3d9a1a3b185ed26eb1d1e5e7d920629dfd1c9d9c28097fc4e70ad6b7cf0a7ad2",
+              "bytes": 65040
+            },
+            "midi": {
+              "sha256": "8d450d7ed215f7aef4a5e1a29f2a0278f76475851ccd17563e4c452a72a7532e",
+              "bytes": 8753
+            },
+            "musicxml": {
+              "status": "error"
+            }
+          }
+        },
+        {
+          "id": "lc29381987-p1",
+          "split": "upstream-test-exploratory",
+          "status": "ok",
+          "stage": "complete",
+          "input_mode": "original",
+          "input_sha256": {
+            "jpg": "7fb0da645f38bb621126e46992d20189fdaa2daa1d7a465ff84db9ec306a9a67",
+            "musicxml": "2d752750d3b416f86eef744c66a5744b66eecdd9dc46d2bac47c9505ef94e6e6"
+          },
+          "derived_input_sha256": "7fb0da645f38bb621126e46992d20189fdaa2daa1d7a465ff84db9ec306a9a67",
+          "reference_measure_numbers": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6"
+          ],
+          "import_status": "needs-confirmation",
+          "document_created": true,
+          "models_used": [
+            "copisteria"
+          ],
+          "recognized_measure_counts": [
+            8,
+            8,
+            8
+          ],
+          "metrics": {
+            "recognition": {
+              "status": "incompatible part or measure count",
+              "reference_part_measure_counts": [
+                6,
+                6
+              ],
+              "output_part_measure_counts": [
+                8,
+                8,
+                8
+              ]
+            },
+            "final": {
+              "status": "unavailable"
+            }
+          },
+          "edit_source_roundtrip": true,
+          "playback": {
+            "notes": 170,
+            "zero_duration_notes_excluded": 0,
+            "reference_notes": 169,
+            "metrics": {
+              "pitch_multiset": {
+                "matched": 169,
+                "reference": 169,
+                "output": 170,
+                "f1": 0.9970501474926253
+              },
+              "onset": {
+                "reference": 169,
+                "output": 170,
+                "matched": 48,
+                "precision": 0.2823529411764706,
+                "recall": 0.28402366863905326,
+                "f1": 0.2831858407079646
+              },
+              "onset_and_duration": {
+                "reference": 169,
+                "output": 170,
+                "matched": 47,
+                "precision": 0.27647058823529413,
+                "recall": 0.2781065088757396,
+                "f1": 0.27728613569321536
+              },
+              "onset_strict": {
+                "reference": 169,
+                "output": 170,
+                "matched": 48,
+                "precision": 0.2823529411764706,
+                "recall": 0.28402366863905326,
+                "f1": 0.2831858407079646
+              },
+              "onset_and_duration_strict": {
+                "reference": 169,
+                "output": 170,
+                "matched": 47,
+                "precision": 0.27647058823529413,
+                "recall": 0.2781065088757396,
+                "f1": 0.27728613569321536
+              },
+              "complexity_reference": {
+                "notes": 169,
+                "shorter_than_32nd_share": 0.0,
+                "onset_off_16th_grid_share": 0.5680473372781065,
+                "onset_off_16th_and_triplet_grid_share": 0.0
+              },
+              "complexity_output": {
+                "notes": 170,
+                "shorter_than_32nd_share": 0.0,
+                "onset_off_16th_grid_share": 0.5647058823529412,
+                "onset_off_16th_and_triplet_grid_share": 0.0
+              },
+              "first_note_alignment_diagnostic": {
+                "shift_quarters": "0",
+                "onset": {
+                  "reference": 169,
+                  "output": 170,
+                  "matched": 48,
+                  "precision": 0.2823529411764706,
+                  "recall": 0.28402366863905326,
+                  "f1": 0.2831858407079646
+                },
+                "onset_and_duration": {
+                  "reference": 169,
+                  "output": 170,
+                  "matched": 47,
+                  "precision": 0.27647058823529413,
+                  "recall": 0.2781065088757396,
+                  "f1": 0.27728613569321536
+                }
+              },
+              "pulse_level_diagnostic": {
+                "1/2": {
+                  "onset": {
+                    "reference": 169,
+                    "output": 170,
+                    "matched": 24,
+                    "precision": 0.1411764705882353,
+                    "recall": 0.14201183431952663,
+                    "f1": 0.1415929203539823
+                  },
+                  "onset_and_duration": {
+                    "reference": 169,
+                    "output": 170,
+                    "matched": 0,
+                    "precision": 0.0,
+                    "recall": 0.0,
+                    "f1": 0.0
+                  }
+                },
+                "2": {
+                  "onset": {
+                    "reference": 169,
+                    "output": 170,
+                    "matched": 23,
+                    "precision": 0.13529411764705881,
+                    "recall": 0.13609467455621302,
+                    "f1": 0.13569321533923304
+                  },
+                  "onset_and_duration": {
+                    "reference": 169,
+                    "output": 170,
+                    "matched": 0,
+                    "precision": 0.0,
+                    "recall": 0.0,
+                    "f1": 0.0
+                  }
+                }
+              }
+            }
+          },
+          "exports": {
+            "ly": {
+              "sha256": "4cddd89460d3701550866e9ce01ec7c52fc97debdb83141d9503b86021c36dcc",
+              "bytes": 3311
+            },
+            "pdf": {
+              "sha256": "d96b39ce26a46508045b8d8fc1148e0613cb0583bca8f5748ee0411ec77040ea",
+              "bytes": 48050
+            },
+            "midi": {
+              "sha256": "8efc37d433b3be912ea0b8b24cd80013f33b8a401b9d9f22be4462cbc530789e",
+              "bytes": 1686
+            },
+            "musicxml": {
+              "status": "error"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "label": "homr",
+      "provenance": {
+        "route": "homr / lilypond",
+        "commit": "735a4ada1d640f36b39a5ca1d7cbff5386d23f5d",
+        "tracked_diff_sha256": "2eab340a4ed26d57c821c01d9598e8f64144b75211d1338744e5f244a830bd93",
+        "cli_sha256": "58b1cdc6187db92c6cf036c670c190bf93fd9a4dbe80f5b7b400957fbb5ab865",
+        "engine_resources_sha256": "f4e7eccb5f81a76a1e4a70cd91a72dcd38793089b110e1c82e32331786600edd",
+        "cases_sha256": "a73b15084633097f60d247f77bfd829596928f542e996d08be09c1f0762cc30c",
+        "sample_catalog_sha256": "85e814bdf38acdd29c0122cfb8a98ce62e2ebfb6fbc7013e3855cc1b36394e2f",
+        "runner_sha256": "3333a384c71d87aa06503cdb6d342579c35893cffc33e53a918406df072e1491",
+        "scorer_sha256": "2e2f39d16c5d8cad5bf3de3186a19db0e152a95bbacbc23a9958438405db30c4",
+        "pitch_scorer_sha256": "3b269972b123d0186bfc9e53e014f07a88134a15de77eb9142e6ea82edb499c6",
+        "midi_reader_sha256": "577a2f69e94085fb4547c54f37d9b5332ffee90e2972f606eca6964e5db2a4bb",
+        "input_deriver_sha256": "b3b93f6c1ce8518d3e4f49618a2d6d013667f2accc0c8a88b2484373d3075245",
+        "service": "homr",
+        "converter": "lilypond",
+        "input_mode": "original",
+        "model_revision_directory": "509-v1",
+        "tessdata_sha256": {},
+        "enhancement_revision": null,
+        "enhancement_sha256": {},
+        "os": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+        "machine": "arm64",
+        "python": "3.13.11",
+        "mido": "1.3.3",
+        "pillow": "11.3.0"
+      },
+      "untracked_files_present": true,
+      "model_file_manifest_sha256": "03104531659ce076261b229d2a871f6784eaf9a784a34949a06c4682ac2e8e45",
+      "model_file_count": 3,
+      "model_files": {
+        "segnet_308-3296ccd40960f90ca6ab9c035cca945675d30a0f.onnx": "6ed36640db4ef5d223098b6d5efe4eda97c66b24a2c72faab8a018c749003a8d",
+        "encoder_pytorch_model_509-2293bba14bfea47d9d28411339362af15fce4c31.onnx": "ee5767286c60dc3d567fe72b6560e7285261ede1535b4215153c199ab3057559",
+        "decoder_pytorch_model_509-2293bba14bfea47d9d28411339362af15fce4c31.onnx": "99a6ac39770616bc1a20d6c409bb85fbbe21ba47f972984f9ef834fb5741b96f"
+      },
+      "totals": {
+        "requested": 10,
+        "attempted": 10,
+        "completed": 10,
+        "documents_created": 10,
+        "musicxml_exported": 2,
+        "recognition_scored": 0,
+        "final_scored": 0,
+        "reference_playback_scored": 7
+      },
+      "cases": [
+        {
+          "id": "lc6586675-p1",
+          "split": "upstream-test-exploratory",
+          "status": "ok",
+          "stage": "complete",
+          "input_mode": "original",
+          "input_sha256": {
+            "jpg": "3652c5a7f340574387a039154d75d223c46f978cbecc66c27244190272e91cdb",
+            "musicxml": "3126356a3413693a4756a649234dd0badc6dab37954925e654afe20f5e31c73e"
+          },
+          "derived_input_sha256": "3652c5a7f340574387a039154d75d223c46f978cbecc66c27244190272e91cdb",
+          "reference_measure_numbers": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13",
+            "14",
+            "15",
+            "16",
+            "17",
+            "18",
+            "19",
+            "20",
+            "21",
+            "22",
+            "23",
+            "24",
+            "25",
+            "26",
+            "27",
+            "28"
+          ],
+          "import_status": "needs-confirmation",
+          "document_created": true,
+          "models_used": [
+            "homr"
+          ],
+          "recognized_measure_counts": [
+            28,
+            28,
+            28
+          ],
+          "metrics": {
+            "recognition": {
+              "status": "incompatible part or measure count",
+              "reference_part_measure_counts": [
+                28,
+                28
+              ],
+              "output_part_measure_counts": [
+                28,
+                28,
+                28
+              ]
+            },
+            "final": {
+              "status": "incompatible part or measure count",
+              "reference_part_measure_counts": [
+                28,
+                28
+              ],
+              "output_part_measure_counts": [
+                29,
+                29,
+                29
+              ]
+            }
+          },
+          "edit_source_roundtrip": true,
+          "playback": {
+            "notes": 555,
+            "zero_duration_notes_excluded": 0,
+            "reference_notes": 563,
+            "metrics": {
+              "pitch_multiset": {
+                "matched": 544,
+                "reference": 563,
+                "output": 555,
+                "f1": 0.9731663685152058
+              },
+              "onset": {
+                "reference": 563,
+                "output": 555,
+                "matched": 507,
+                "precision": 0.9135135135135135,
+                "recall": 0.9005328596802842,
+                "f1": 0.9069767441860465
+              },
+              "onset_and_duration": {
+                "reference": 563,
+                "output": 555,
+                "matched": 507,
+                "precision": 0.9135135135135135,
+                "recall": 0.9005328596802842,
+                "f1": 0.9069767441860465
+              },
+              "onset_strict": {
+                "reference": 563,
+                "output": 555,
+                "matched": 504,
+                "precision": 0.9081081081081082,
+                "recall": 0.8952042628774423,
+                "f1": 0.9016100178890877
+              },
+              "onset_and_duration_strict": {
+                "reference": 563,
+                "output": 555,
+                "matched": 497,
+                "precision": 0.8954954954954955,
+                "recall": 0.8827708703374778,
+                "f1": 0.889087656529517
+              },
+              "complexity_reference": {
+                "notes": 563,
+                "shorter_than_32nd_share": 0.014209591474245116,
+                "onset_off_16th_grid_share": 0.1172291296625222,
+                "onset_off_16th_and_triplet_grid_share": 0.1172291296625222
+              },
+              "complexity_output": {
+                "notes": 555,
+                "shorter_than_32nd_share": 0.0,
+                "onset_off_16th_grid_share": 0.07567567567567568,
+                "onset_off_16th_and_triplet_grid_share": 0.07567567567567568
+              },
+              "first_note_alignment_diagnostic": {
+                "shift_quarters": "0",
+                "onset": {
+                  "reference": 563,
+                  "output": 555,
+                  "matched": 507,
+                  "precision": 0.9135135135135135,
+                  "recall": 0.9005328596802842,
+                  "f1": 0.9069767441860465
+                },
+                "onset_and_duration": {
+                  "reference": 563,
+                  "output": 555,
+                  "matched": 507,
+                  "precision": 0.9135135135135135,
+                  "recall": 0.9005328596802842,
+                  "f1": 0.9069767441860465
+                }
+              },
+              "pulse_level_diagnostic": {
+                "1/2": {
+                  "onset": {
+                    "reference": 563,
+                    "output": 555,
+                    "matched": 83,
+                    "precision": 0.14954954954954955,
+                    "recall": 0.14742451154529307,
+                    "f1": 0.148479427549195
+                  },
+                  "onset_and_duration": {
+                    "reference": 563,
+                    "output": 555,
+                    "matched": 13,
+                    "precision": 0.023423423423423424,
+                    "recall": 0.023090586145648313,
+                    "f1": 0.023255813953488372
+                  }
+                },
+                "2": {
+                  "onset": {
+                    "reference": 563,
+                    "output": 555,
+                    "matched": 81,
+                    "precision": 0.14594594594594595,
+                    "recall": 0.1438721136767318,
+                    "f1": 0.1449016100178891
+                  },
+                  "onset_and_duration": {
+                    "reference": 563,
+                    "output": 555,
+                    "matched": 13,
+                    "precision": 0.023423423423423424,
+                    "recall": 0.023090586145648313,
+                    "f1": 0.023255813953488372
+                  }
+                }
+              }
+            }
+          },
+          "exports": {
+            "ly": {
+              "sha256": "9346fc50c75ad6ef502399e05052b6a08c04ec5aee372c54e3247c2533fb0748",
+              "bytes": 5231
+            },
+            "pdf": {
+              "sha256": "49252dda1fd0ec811db54cffcf610fe601ce5299216eec42e821de22ef716ba5",
+              "bytes": 44873
+            },
+            "midi": {
+              "sha256": "ca706fa5c810deb1e6dc0e31143dfaa33ce5ed848b21ab7f71825c6b177e1179",
+              "bytes": 4969
+            },
+            "musicxml": {
+              "sha256": "53891d0d2b2b43cec193d62822711a9022ea55d4d41a2ee76237453279047562",
+              "bytes": 97206
+            }
+          }
+        },
+        {
+          "id": "lc5667944-p1",
+          "split": "upstream-test-exploratory",
+          "status": "ok",
+          "stage": "complete",
+          "input_mode": "original",
+          "input_sha256": {
+            "jpg": "061dd8175ed779b2389a70b0fdb11a678c2085cc364b71a8aa12d93ba9c9ccf4",
+            "musicxml": "5548b70f07d961350b16d5cb47032e5773a248b0324e7b4179ce68d245b2a483"
+          },
+          "derived_input_sha256": "061dd8175ed779b2389a70b0fdb11a678c2085cc364b71a8aa12d93ba9c9ccf4",
+          "reference_measure_numbers": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13",
+            "14",
+            "15",
+            "16",
+            "17",
+            "18",
+            "19",
+            "20",
+            "21",
+            "22",
+            "23",
+            "24",
+            "25"
+          ],
+          "import_status": "needs-confirmation",
+          "document_created": true,
+          "models_used": [
+            "homr"
+          ],
+          "recognized_measure_counts": [
+            36,
+            37,
+            36
+          ],
+          "metrics": {
+            "recognition": {
+              "status": "incompatible part or measure count",
+              "reference_part_measure_counts": [
+                25,
+                25
+              ],
+              "output_part_measure_counts": [
+                36,
+                37,
+                36
+              ]
+            },
+            "final": {
+              "status": "unavailable"
+            }
+          },
+          "edit_source_roundtrip": true,
+          "playback": {
+            "notes": 339,
+            "zero_duration_notes_excluded": 0,
+            "reference_notes": 343,
+            "metrics": {
+              "pitch_multiset": {
+                "matched": 334,
+                "reference": 343,
+                "output": 339,
+                "f1": 0.9794721407624634
+              },
+              "onset": {
+                "reference": 343,
+                "output": 339,
+                "matched": 220,
+                "precision": 0.6489675516224189,
+                "recall": 0.641399416909621,
+                "f1": 0.6451612903225806
+              },
+              "onset_and_duration": {
+                "reference": 343,
+                "output": 339,
+                "matched": 217,
+                "precision": 0.640117994100295,
+                "recall": 0.6326530612244898,
+                "f1": 0.6363636363636364
+              },
+              "onset_strict": {
+                "reference": 343,
+                "output": 339,
+                "matched": 220,
+                "precision": 0.6489675516224189,
+                "recall": 0.641399416909621,
+                "f1": 0.6451612903225806
+              },
+              "onset_and_duration_strict": {
+                "reference": 343,
+                "output": 339,
+                "matched": 217,
+                "precision": 0.640117994100295,
+                "recall": 0.6326530612244898,
+                "f1": 0.6363636363636364
+              },
+              "complexity_reference": {
+                "notes": 343,
+                "shorter_than_32nd_share": 0.0,
+                "onset_off_16th_grid_share": 0.0,
+                "onset_off_16th_and_triplet_grid_share": 0.0
+              },
+              "complexity_output": {
+                "notes": 339,
+                "shorter_than_32nd_share": 0.0,
+                "onset_off_16th_grid_share": 0.0,
+                "onset_off_16th_and_triplet_grid_share": 0.0
+              },
+              "first_note_alignment_diagnostic": {
+                "shift_quarters": "0",
+                "onset": {
+                  "reference": 343,
+                  "output": 339,
+                  "matched": 220,
+                  "precision": 0.6489675516224189,
+                  "recall": 0.641399416909621,
+                  "f1": 0.6451612903225806
+                },
+                "onset_and_duration": {
+                  "reference": 343,
+                  "output": 339,
+                  "matched": 217,
+                  "precision": 0.640117994100295,
+                  "recall": 0.6326530612244898,
+                  "f1": 0.6363636363636364
+                }
+              },
+              "pulse_level_diagnostic": {
+                "1/2": {
+                  "onset": {
+                    "reference": 343,
+                    "output": 339,
+                    "matched": 21,
+                    "precision": 0.061946902654867256,
+                    "recall": 0.061224489795918366,
+                    "f1": 0.06158357771260997
+                  },
+                  "onset_and_duration": {
+                    "reference": 343,
+                    "output": 339,
+                    "matched": 12,
+                    "precision": 0.035398230088495575,
+                    "recall": 0.03498542274052478,
+                    "f1": 0.03519061583577713
+                  }
+                },
+                "2": {
+                  "onset": {
+                    "reference": 343,
+                    "output": 339,
+                    "matched": 11,
+                    "precision": 0.032448377581120944,
+                    "recall": 0.03206997084548105,
+                    "f1": 0.03225806451612903
+                  },
+                  "onset_and_duration": {
+                    "reference": 343,
+                    "output": 339,
+                    "matched": 0,
+                    "precision": 0.0,
+                    "recall": 0.0,
+                    "f1": 0.0
+                  }
+                }
+              }
+            }
+          },
+          "exports": {
+            "ly": {
+              "sha256": "c9b281f8554c92099280a4a0a98c167187765107a96a2bbcad700b01a8f8b549",
+              "bytes": 5965
+            },
+            "pdf": {
+              "sha256": "01dc7c9211bf3837394625c43cae572f815f68225e3858e125b97d2a1c076478",
+              "bytes": 42999
+            },
+            "midi": {
+              "sha256": "9e54cf39516e9f3da6813c46af6461a45a6e431ed7d9f5266f069d81762de5a6",
+              "bytes": 3162
+            },
+            "musicxml": {
+              "status": "error"
+            }
+          }
+        },
+        {
+          "id": "lc5000341-p1",
+          "split": "upstream-test-exploratory",
+          "status": "ok",
+          "stage": "complete",
+          "input_mode": "original",
+          "input_sha256": {
+            "jpg": "2e756d4cd3db9a430f4ebab458184b4d5cb3cb67baf5ee8d0e7a84e91829904f",
+            "musicxml": "c5ef5e9fe43ca25356212c1ee83e504a2a786e334e44ee3eb6f6a578c515e3c3"
+          },
+          "derived_input_sha256": "2e756d4cd3db9a430f4ebab458184b4d5cb3cb67baf5ee8d0e7a84e91829904f",
+          "reference_measure_numbers": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13",
+            "14",
+            "15",
+            "16",
+            "17",
+            "18",
+            "19"
+          ],
+          "import_status": "needs-confirmation",
+          "document_created": true,
+          "models_used": [
+            "homr"
+          ],
+          "recognized_measure_counts": [
+            33,
+            36,
+            32
+          ],
+          "metrics": {
+            "recognition": {
+              "status": "incompatible part or measure count",
+              "reference_part_measure_counts": [
+                19,
+                19
+              ],
+              "output_part_measure_counts": [
+                33,
+                36,
+                32
+              ]
+            },
+            "final": {
+              "status": "unavailable"
+            }
+          },
+          "edit_source_roundtrip": true,
+          "playback": {
+            "notes": 480,
+            "zero_duration_notes_excluded": 0,
+            "reference_status": "unavailable"
+          },
+          "exports": {
+            "ly": {
+              "sha256": "090d48e92f60f9dc8d241886cfd55df7f3254fdf3a646bbbb56b5a46281e9cf4",
+              "bytes": 5949
+            },
+            "pdf": {
+              "sha256": "f8f801c13f295b39590274aec9f25a33726eb5aa95d08bfd4cc403fc59111346",
+              "bytes": 74284
+            },
+            "midi": {
+              "sha256": "1e29fd73f6e80dbeaa5d0fe2c88128024d4e3f5d3c8bd8b982c878be3dff976f",
+              "bytes": 4535
+            },
+            "musicxml": {
+              "status": "error"
+            }
+          }
+        },
+        {
+          "id": "lc6218732-p1",
+          "split": "upstream-test-exploratory",
+          "status": "ok",
+          "stage": "complete",
+          "input_mode": "original",
+          "input_sha256": {
+            "jpg": "27847feb8b416df8d0d72b3ba03a26dcdc8d90b5e06f9e085b82dc5a2edfe097",
+            "musicxml": "6c77a9d89cc86fa6e6fead90e1e8447661eb04d38a5174dd85c7ac993a40eec3"
+          },
+          "derived_input_sha256": "27847feb8b416df8d0d72b3ba03a26dcdc8d90b5e06f9e085b82dc5a2edfe097",
+          "reference_measure_numbers": [
+            "0",
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13",
+            "14",
+            "15"
+          ],
+          "import_status": "needs-confirmation",
+          "document_created": true,
+          "models_used": [
+            "homr"
+          ],
+          "recognized_measure_counts": [
+            17,
+            17,
+            16,
+            16,
+            15,
+            16
+          ],
+          "metrics": {
+            "recognition": {
+              "status": "incompatible part or measure count",
+              "reference_part_measure_counts": [
+                16,
+                16,
+                16,
+                16,
+                16
+              ],
+              "output_part_measure_counts": [
+                17,
+                17,
+                16,
+                16,
+                15,
+                16
+              ]
+            },
+            "final": {
+              "status": "unavailable"
+            }
+          },
+          "edit_source_roundtrip": true,
+          "playback": {
+            "notes": 195,
+            "zero_duration_notes_excluded": 0,
+            "reference_notes": 220,
+            "metrics": {
+              "pitch_multiset": {
+                "matched": 181,
+                "reference": 220,
+                "output": 195,
+                "f1": 0.8722891566265061
+              },
+              "onset": {
+                "reference": 220,
+                "output": 195,
+                "matched": 67,
+                "precision": 0.3435897435897436,
+                "recall": 0.30454545454545456,
+                "f1": 0.3228915662650602
+              },
+              "onset_and_duration": {
+                "reference": 220,
+                "output": 195,
+                "matched": 48,
+                "precision": 0.24615384615384617,
+                "recall": 0.21818181818181817,
+                "f1": 0.23132530120481928
+              },
+              "onset_strict": {
+                "reference": 220,
+                "output": 195,
+                "matched": 67,
+                "precision": 0.3435897435897436,
+                "recall": 0.30454545454545456,
+                "f1": 0.3228915662650602
+              },
+              "onset_and_duration_strict": {
+                "reference": 220,
+                "output": 195,
+                "matched": 48,
+                "precision": 0.24615384615384617,
+                "recall": 0.21818181818181817,
+                "f1": 0.23132530120481928
+              },
+              "complexity_reference": {
+                "notes": 220,
+                "shorter_than_32nd_share": 0.0,
+                "onset_off_16th_grid_share": 0.02727272727272727,
+                "onset_off_16th_and_triplet_grid_share": 0.02727272727272727
+              },
+              "complexity_output": {
+                "notes": 195,
+                "shorter_than_32nd_share": 0.0,
+                "onset_off_16th_grid_share": 0.0,
+                "onset_off_16th_and_triplet_grid_share": 0.0
+              },
+              "first_note_alignment_diagnostic": {
+                "shift_quarters": "0",
+                "onset": {
+                  "reference": 220,
+                  "output": 195,
+                  "matched": 67,
+                  "precision": 0.3435897435897436,
+                  "recall": 0.30454545454545456,
+                  "f1": 0.3228915662650602
+                },
+                "onset_and_duration": {
+                  "reference": 220,
+                  "output": 195,
+                  "matched": 48,
+                  "precision": 0.24615384615384617,
+                  "recall": 0.21818181818181817,
+                  "f1": 0.23132530120481928
+                }
+              },
+              "pulse_level_diagnostic": {
+                "1/2": {
+                  "onset": {
+                    "reference": 220,
+                    "output": 195,
+                    "matched": 16,
+                    "precision": 0.08205128205128205,
+                    "recall": 0.07272727272727272,
+                    "f1": 0.07710843373493977
+                  },
+                  "onset_and_duration": {
+                    "reference": 220,
+                    "output": 195,
+                    "matched": 2,
+                    "precision": 0.010256410256410256,
+                    "recall": 0.00909090909090909,
+                    "f1": 0.00963855421686747
+                  }
+                },
+                "2": {
+                  "onset": {
+                    "reference": 220,
+                    "output": 195,
+                    "matched": 12,
+                    "precision": 0.06153846153846154,
+                    "recall": 0.05454545454545454,
+                    "f1": 0.05783132530120482
+                  },
+                  "onset_and_duration": {
+                    "reference": 220,
+                    "output": 195,
+                    "matched": 1,
+                    "precision": 0.005128205128205128,
+                    "recall": 0.004545454545454545,
+                    "f1": 0.004819277108433735
+                  }
+                }
+              }
+            }
+          },
+          "exports": {
+            "ly": {
+              "sha256": "40c14d552f025c2a3728c42e9e2a38a6af3972f073dbf25efea7fc813afd02a7",
+              "bytes": 6144
+            },
+            "pdf": {
+              "sha256": "0535758e64ba7fcb6ee00e5ab4ffe126bd10e0834bbd4cb2b9dae42baca7d7f0",
+              "bytes": 36081
+            },
+            "midi": {
+              "sha256": "84134085b70ac1fa3949266c2c9b7f1531924aeac48e7c8923cb9cc05497962c",
+              "bytes": 2116
+            },
+            "musicxml": {
+              "status": "error"
+            }
+          }
+        },
+        {
+          "id": "lc6626468-p1",
+          "split": "upstream-test-exploratory",
+          "status": "ok",
+          "stage": "complete",
+          "input_mode": "original",
+          "input_sha256": {
+            "jpg": "3f3072aa1bea3cbaa8b99232d69e6f1e2d8fb9350eeb02e648a7eaa90c8fc0d1",
+            "musicxml": "8a1ea8523aba19999f86e8aeb337d318dd46eb5ec1ae19360999989fda0e5e23"
+          },
+          "derived_input_sha256": "3f3072aa1bea3cbaa8b99232d69e6f1e2d8fb9350eeb02e648a7eaa90c8fc0d1",
+          "reference_measure_numbers": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13",
+            "14",
+            "15",
+            "16",
+            "17",
+            "18",
+            "19",
+            "20",
+            "21",
+            "22",
+            "23",
+            "24",
+            "25",
+            "26",
+            "27",
+            "28",
+            "29",
+            "30",
+            "31"
+          ],
+          "import_status": "clean",
+          "document_created": true,
+          "models_used": [
+            "homr"
+          ],
+          "recognized_measure_counts": [
+            31,
+            31,
+            31,
+            31
+          ],
+          "metrics": {
+            "recognition": {
+              "status": "incompatible part or measure count",
+              "reference_part_measure_counts": [
+                31,
+                31,
+                31
+              ],
+              "output_part_measure_counts": [
+                31,
+                31,
+                31,
+                31
+              ]
+            },
+            "final": {
+              "status": "incompatible part or measure count",
+              "reference_part_measure_counts": [
+                31,
+                31,
+                31
+              ],
+              "output_part_measure_counts": [
+                31,
+                31,
+                31,
+                31
+              ]
+            }
+          },
+          "edit_source_roundtrip": true,
+          "playback": {
+            "notes": 266,
+            "zero_duration_notes_excluded": 0,
+            "reference_notes": 271,
+            "metrics": {
+              "pitch_multiset": {
+                "matched": 264,
+                "reference": 271,
+                "output": 266,
+                "f1": 0.9832402234636871
+              },
+              "onset": {
+                "reference": 271,
+                "output": 266,
+                "matched": 178,
+                "precision": 0.6691729323308271,
+                "recall": 0.6568265682656826,
+                "f1": 0.6629422718808193
+              },
+              "onset_and_duration": {
+                "reference": 271,
+                "output": 266,
+                "matched": 171,
+                "precision": 0.6428571428571429,
+                "recall": 0.6309963099630996,
+                "f1": 0.6368715083798883
+              },
+              "onset_strict": {
+                "reference": 271,
+                "output": 266,
+                "matched": 178,
+                "precision": 0.6691729323308271,
+                "recall": 0.6568265682656826,
+                "f1": 0.6629422718808193
+              },
+              "onset_and_duration_strict": {
+                "reference": 271,
+                "output": 266,
+                "matched": 170,
+                "precision": 0.6390977443609023,
+                "recall": 0.6273062730627307,
+                "f1": 0.633147113594041
+              },
+              "complexity_reference": {
+                "notes": 271,
+                "shorter_than_32nd_share": 0.02214022140221402,
+                "onset_off_16th_grid_share": 0.02214022140221402,
+                "onset_off_16th_and_triplet_grid_share": 0.02214022140221402
+              },
+              "complexity_output": {
+                "notes": 266,
+                "shorter_than_32nd_share": 0.0,
+                "onset_off_16th_grid_share": 0.0,
+                "onset_off_16th_and_triplet_grid_share": 0.0
+              },
+              "first_note_alignment_diagnostic": {
+                "shift_quarters": "0",
+                "onset": {
+                  "reference": 271,
+                  "output": 266,
+                  "matched": 178,
+                  "precision": 0.6691729323308271,
+                  "recall": 0.6568265682656826,
+                  "f1": 0.6629422718808193
+                },
+                "onset_and_duration": {
+                  "reference": 271,
+                  "output": 266,
+                  "matched": 171,
+                  "precision": 0.6428571428571429,
+                  "recall": 0.6309963099630996,
+                  "f1": 0.6368715083798883
+                }
+              },
+              "pulse_level_diagnostic": {
+                "1/2": {
+                  "onset": {
+                    "reference": 271,
+                    "output": 266,
+                    "matched": 15,
+                    "precision": 0.05639097744360902,
+                    "recall": 0.055350553505535055,
+                    "f1": 0.055865921787709494
+                  },
+                  "onset_and_duration": {
+                    "reference": 271,
+                    "output": 266,
+                    "matched": 7,
+                    "precision": 0.02631578947368421,
+                    "recall": 0.025830258302583026,
+                    "f1": 0.0260707635009311
+                  }
+                },
+                "2": {
+                  "onset": {
+                    "reference": 271,
+                    "output": 266,
+                    "matched": 12,
+                    "precision": 0.045112781954887216,
+                    "recall": 0.04428044280442804,
+                    "f1": 0.0446927374301676
+                  },
+                  "onset_and_duration": {
+                    "reference": 271,
+                    "output": 266,
+                    "matched": 1,
+                    "precision": 0.0037593984962406013,
+                    "recall": 0.0036900369003690036,
+                    "f1": 0.0037243947858473
+                  }
+                }
+              }
+            }
+          },
+          "exports": {
+            "ly": {
+              "sha256": "aaffca5ef2edcde20c9e945897687c65436b06d27767f012c948775fbea7b9fc",
+              "bytes": 5544
+            },
+            "pdf": {
+              "sha256": "e0fcedc2a99f765279310487b8006a3f24f090d5c487bf98b323dbf2b74549fd",
+              "bytes": 42181
+            },
+            "midi": {
+              "sha256": "c909ad756b87014e0fcb94b0452e708cf87bdc12567024ec70520b38513c7f29",
+              "bytes": 2574
+            },
+            "musicxml": {
+              "sha256": "a8782380d344e7de4c2ef0af37221d13d3e23314b0633f771ed1f55c3956f587",
+              "bytes": 63143
+            }
+          }
+        },
+        {
+          "id": "lc6217099-p1",
+          "split": "upstream-test-exploratory",
+          "status": "ok",
+          "stage": "complete",
+          "input_mode": "original",
+          "input_sha256": {
+            "jpg": "e75be9c9ff783eb2f875f1565b00d719d30a102186f83b70a8d530c920a3455c",
+            "musicxml": "7bba30306506b16cac4570d25c2aeedbf76360b24b4806b3a3bb38dd6b26a706"
+          },
+          "derived_input_sha256": "e75be9c9ff783eb2f875f1565b00d719d30a102186f83b70a8d530c920a3455c",
+          "reference_measure_numbers": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13",
+            "14",
+            "15",
+            "16",
+            "17",
+            "18",
+            "19",
+            "20",
+            "21",
+            "22",
+            "23",
+            "24",
+            "25"
+          ],
+          "import_status": "needs-confirmation",
+          "document_created": true,
+          "models_used": [
+            "homr"
+          ],
+          "recognized_measure_counts": [
+            25,
+            25,
+            25
+          ],
+          "metrics": {
+            "recognition": {
+              "status": "incompatible part or measure count",
+              "reference_part_measure_counts": [
+                25,
+                25
+              ],
+              "output_part_measure_counts": [
+                25,
+                25,
+                25
+              ]
+            },
+            "final": {
+              "status": "unavailable"
+            }
+          },
+          "edit_source_roundtrip": true,
+          "playback": {
+            "notes": 458,
+            "zero_duration_notes_excluded": 0,
+            "reference_notes": 454,
+            "metrics": {
+              "pitch_multiset": {
+                "matched": 445,
+                "reference": 454,
+                "output": 458,
+                "f1": 0.9758771929824561
+              },
+              "onset": {
+                "reference": 454,
+                "output": 458,
+                "matched": 440,
+                "precision": 0.9606986899563319,
+                "recall": 0.9691629955947136,
+                "f1": 0.9649122807017544
+              },
+              "onset_and_duration": {
+                "reference": 454,
+                "output": 458,
+                "matched": 434,
+                "precision": 0.9475982532751092,
+                "recall": 0.9559471365638766,
+                "f1": 0.9517543859649122
+              },
+              "onset_strict": {
+                "reference": 454,
+                "output": 458,
+                "matched": 440,
+                "precision": 0.9606986899563319,
+                "recall": 0.9691629955947136,
+                "f1": 0.9649122807017544
+              },
+              "onset_and_duration_strict": {
+                "reference": 454,
+                "output": 458,
+                "matched": 434,
+                "precision": 0.9475982532751092,
+                "recall": 0.9559471365638766,
+                "f1": 0.9517543859649122
+              },
+              "complexity_reference": {
+                "notes": 454,
+                "shorter_than_32nd_share": 0.0,
+                "onset_off_16th_grid_share": 0.0,
+                "onset_off_16th_and_triplet_grid_share": 0.0
+              },
+              "complexity_output": {
+                "notes": 458,
+                "shorter_than_32nd_share": 0.0,
+                "onset_off_16th_grid_share": 0.0,
+                "onset_off_16th_and_triplet_grid_share": 0.0
+              },
+              "first_note_alignment_diagnostic": {
+                "shift_quarters": "0",
+                "onset": {
+                  "reference": 454,
+                  "output": 458,
+                  "matched": 440,
+                  "precision": 0.9606986899563319,
+                  "recall": 0.9691629955947136,
+                  "f1": 0.9649122807017544
+                },
+                "onset_and_duration": {
+                  "reference": 454,
+                  "output": 458,
+                  "matched": 434,
+                  "precision": 0.9475982532751092,
+                  "recall": 0.9559471365638766,
+                  "f1": 0.9517543859649122
+                }
+              },
+              "pulse_level_diagnostic": {
+                "1/2": {
+                  "onset": {
+                    "reference": 454,
+                    "output": 458,
+                    "matched": 62,
+                    "precision": 0.13537117903930132,
+                    "recall": 0.13656387665198239,
+                    "f1": 0.13596491228070176
+                  },
+                  "onset_and_duration": {
+                    "reference": 454,
+                    "output": 458,
+                    "matched": 39,
+                    "precision": 0.0851528384279476,
+                    "recall": 0.08590308370044053,
+                    "f1": 0.08552631578947369
+                  }
+                },
+                "2": {
+                  "onset": {
+                    "reference": 454,
+                    "output": 458,
+                    "matched": 29,
+                    "precision": 0.06331877729257641,
+                    "recall": 0.06387665198237885,
+                    "f1": 0.06359649122807018
+                  },
+                  "onset_and_duration": {
+                    "reference": 454,
+                    "output": 458,
+                    "matched": 3,
+                    "precision": 0.006550218340611353,
+                    "recall": 0.006607929515418502,
+                    "f1": 0.006578947368421052
+                  }
+                }
+              }
+            }
+          },
+          "exports": {
+            "ly": {
+              "sha256": "dfecb374fbb8d73f758e226a0c691c489e26da608a8c1cf71fb1051d75cf5ef4",
+              "bytes": 5557
+            },
+            "pdf": {
+              "sha256": "f7896c1b9b3c51c34e1d29bdd82ab411e6ed63697fd86dd85f019e5a2d1b907a",
+              "bytes": 47066
+            },
+            "midi": {
+              "sha256": "e9cfa92f26685b4dfc5f4ddc2ef3916470725c233cd0624abac6b8658e5b9228",
+              "bytes": 4050
+            },
+            "musicxml": {
+              "status": "error"
+            }
+          }
+        },
+        {
+          "id": "lc6573515-p1",
+          "split": "upstream-test-exploratory",
+          "status": "ok",
+          "stage": "complete",
+          "input_mode": "original",
+          "input_sha256": {
+            "jpg": "f24a0470987dcf45ca3577498478d5648f89f9c0c6daf5dd20c037aaadea5ea9",
+            "musicxml": "40fbfb79ab7d5abe6482631433d301213982c97457863c09300937d3cfa3802c"
+          },
+          "derived_input_sha256": "f24a0470987dcf45ca3577498478d5648f89f9c0c6daf5dd20c037aaadea5ea9",
+          "reference_measure_numbers": [
+            "0",
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13",
+            "14",
+            "15",
+            "16",
+            "17",
+            "18",
+            "19",
+            "20",
+            "21",
+            "22",
+            "23",
+            "24",
+            "25",
+            "26",
+            "27",
+            "28",
+            "29",
+            "30",
+            "31",
+            "32",
+            "33",
+            "34",
+            "35",
+            "36",
+            "37",
+            "38",
+            "39",
+            "40",
+            "41",
+            "42"
+          ],
+          "import_status": "needs-confirmation",
+          "document_created": true,
+          "models_used": [
+            "homr"
+          ],
+          "recognized_measure_counts": [
+            43,
+            44,
+            44,
+            44
+          ],
+          "metrics": {
+            "recognition": {
+              "status": "incompatible part or measure count",
+              "reference_part_measure_counts": [
+                43,
+                43,
+                43
+              ],
+              "output_part_measure_counts": [
+                43,
+                44,
+                44,
+                44
+              ]
+            },
+            "final": {
+              "status": "unavailable"
+            }
+          },
+          "edit_source_roundtrip": true,
+          "playback": {
+            "notes": 609,
+            "zero_duration_notes_excluded": 0,
+            "reference_status": "unavailable"
+          },
+          "exports": {
+            "ly": {
+              "sha256": "f29886744cfa25376c1fed722a41fa4fd2605e7af3506467ee70499f416ca7fd",
+              "bytes": 8295
+            },
+            "pdf": {
+              "sha256": "31b81d96c1482f9a918c0d5bb6d255a9e3027b9515e6819fc8bc711bae5c1b76",
+              "bytes": 35779
+            },
+            "midi": {
+              "sha256": "0bd2d130aa2dc49e40ea91615e31137ac9a92959dbc7508cfba4ca3de2e4feba",
+              "bytes": 5688
+            },
+            "musicxml": {
+              "status": "error"
+            }
+          }
+        },
+        {
+          "id": "lc6679725-p1",
+          "split": "upstream-test-exploratory",
+          "status": "ok",
+          "stage": "complete",
+          "input_mode": "original",
+          "input_sha256": {
+            "jpg": "f1cd94c781c2296d3a53812ea0831f6a905d7b1fdaa4b30705c38ee3aa222a4d",
+            "musicxml": "6eaff86a9f6de0cbb1a409906aa2aa0fb70af205c6bcbc0c1189645f541f7750"
+          },
+          "derived_input_sha256": "f1cd94c781c2296d3a53812ea0831f6a905d7b1fdaa4b30705c38ee3aa222a4d",
+          "reference_measure_numbers": [
+            "0",
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11"
+          ],
+          "import_status": "needs-confirmation",
+          "document_created": true,
+          "models_used": [
+            "homr"
+          ],
+          "recognized_measure_counts": [
+            13,
+            13,
+            13,
+            13,
+            13,
+            13
+          ],
+          "metrics": {
+            "recognition": {
+              "status": "incompatible part or measure count",
+              "reference_part_measure_counts": [
+                12,
+                12,
+                12,
+                12,
+                12
+              ],
+              "output_part_measure_counts": [
+                13,
+                13,
+                13,
+                13,
+                13,
+                13
+              ]
+            },
+            "final": {
+              "status": "unavailable"
+            }
+          },
+          "edit_source_roundtrip": true,
+          "playback": {
+            "notes": 267,
+            "zero_duration_notes_excluded": 0,
+            "reference_notes": 229,
+            "metrics": {
+              "pitch_multiset": {
+                "matched": 208,
+                "reference": 229,
+                "output": 267,
+                "f1": 0.8387096774193549
+              },
+              "onset": {
+                "reference": 229,
+                "output": 267,
+                "matched": 163,
+                "precision": 0.6104868913857678,
+                "recall": 0.7117903930131004,
+                "f1": 0.657258064516129
+              },
+              "onset_and_duration": {
+                "reference": 229,
+                "output": 267,
+                "matched": 153,
+                "precision": 0.5730337078651685,
+                "recall": 0.6681222707423581,
+                "f1": 0.6169354838709677
+              },
+              "onset_strict": {
+                "reference": 229,
+                "output": 267,
+                "matched": 163,
+                "precision": 0.6104868913857678,
+                "recall": 0.7117903930131004,
+                "f1": 0.657258064516129
+              },
+              "onset_and_duration_strict": {
+                "reference": 229,
+                "output": 267,
+                "matched": 153,
+                "precision": 0.5730337078651685,
+                "recall": 0.6681222707423581,
+                "f1": 0.6169354838709677
+              },
+              "complexity_reference": {
+                "notes": 229,
+                "shorter_than_32nd_share": 0.0,
+                "onset_off_16th_grid_share": 0.0,
+                "onset_off_16th_and_triplet_grid_share": 0.0
+              },
+              "complexity_output": {
+                "notes": 267,
+                "shorter_than_32nd_share": 0.0,
+                "onset_off_16th_grid_share": 0.0,
+                "onset_off_16th_and_triplet_grid_share": 0.0
+              },
+              "first_note_alignment_diagnostic": {
+                "shift_quarters": "0",
+                "onset": {
+                  "reference": 229,
+                  "output": 267,
+                  "matched": 163,
+                  "precision": 0.6104868913857678,
+                  "recall": 0.7117903930131004,
+                  "f1": 0.657258064516129
+                },
+                "onset_and_duration": {
+                  "reference": 229,
+                  "output": 267,
+                  "matched": 153,
+                  "precision": 0.5730337078651685,
+                  "recall": 0.6681222707423581,
+                  "f1": 0.6169354838709677
+                }
+              },
+              "pulse_level_diagnostic": {
+                "1/2": {
+                  "onset": {
+                    "reference": 229,
+                    "output": 267,
+                    "matched": 17,
+                    "precision": 0.06367041198501873,
+                    "recall": 0.07423580786026202,
+                    "f1": 0.06854838709677419
+                  },
+                  "onset_and_duration": {
+                    "reference": 229,
+                    "output": 267,
+                    "matched": 7,
+                    "precision": 0.026217228464419477,
+                    "recall": 0.03056768558951965,
+                    "f1": 0.028225806451612902
+                  }
+                },
+                "2": {
+                  "onset": {
+                    "reference": 229,
+                    "output": 267,
+                    "matched": 15,
+                    "precision": 0.056179775280898875,
+                    "recall": 0.06550218340611354,
+                    "f1": 0.06048387096774194
+                  },
+                  "onset_and_duration": {
+                    "reference": 229,
+                    "output": 267,
+                    "matched": 1,
+                    "precision": 0.003745318352059925,
+                    "recall": 0.004366812227074236,
+                    "f1": 0.004032258064516129
+                  }
+                }
+              }
+            }
+          },
+          "exports": {
+            "ly": {
+              "sha256": "d0782c85bbcd9c76d158d8b802801424fd154eeeca1f051f22d294316ac60f48",
+              "bytes": 5535
+            },
+            "pdf": {
+              "sha256": "fdd8a3bdc632972e44bfd749c6a72d07a46e78b2bafde28eb18f21a75914a631",
+              "bytes": 37704
+            },
+            "midi": {
+              "sha256": "44ed409ba992efa6cf14f6b573c007d15fdd734ef8a8401835921ded64775b19",
+              "bytes": 2705
+            },
+            "musicxml": {
+              "status": "error"
+            }
+          }
+        },
+        {
+          "id": "lc6485233-p1",
+          "split": "upstream-test-exploratory",
+          "status": "ok",
+          "stage": "complete",
+          "input_mode": "original",
+          "input_sha256": {
+            "jpg": "6971c39c06a9892619831d5106019d476c185b8ed5334cf516311f38dcede3a9",
+            "musicxml": "48cf938619694a4ace5d4c829f6ba95355c7736b3b0ae07cad2dbaa0a71bfb7e"
+          },
+          "derived_input_sha256": "6971c39c06a9892619831d5106019d476c185b8ed5334cf516311f38dcede3a9",
+          "reference_measure_numbers": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13",
+            "14",
+            "15",
+            "16",
+            "17",
+            "18",
+            "19",
+            "20",
+            "21",
+            "22",
+            "23",
+            "24",
+            "25",
+            "26",
+            "27",
+            "28",
+            "29",
+            "30",
+            "31",
+            "32",
+            "33",
+            "34",
+            "35",
+            "36",
+            "37",
+            "38",
+            "39",
+            "40",
+            "41",
+            "42",
+            "43",
+            "44",
+            "45",
+            "46",
+            "47",
+            "48",
+            "49",
+            "50",
+            "51",
+            "52",
+            "53",
+            "54",
+            "55",
+            "56",
+            "57",
+            "58",
+            "59",
+            "60",
+            "61",
+            "62",
+            "63",
+            "64",
+            "65",
+            "66"
+          ],
+          "import_status": "needs-confirmation",
+          "document_created": true,
+          "models_used": [
+            "homr"
+          ],
+          "recognized_measure_counts": [
+            66,
+            65,
+            66
+          ],
+          "metrics": {
+            "recognition": {
+              "status": "incompatible part or measure count",
+              "reference_part_measure_counts": [
+                66,
+                66
+              ],
+              "output_part_measure_counts": [
+                66,
+                65,
+                66
+              ]
+            },
+            "final": {
+              "status": "unavailable"
+            }
+          },
+          "edit_source_roundtrip": true,
+          "playback": {
+            "notes": 1016,
+            "zero_duration_notes_excluded": 0,
+            "reference_status": "unavailable"
+          },
+          "exports": {
+            "ly": {
+              "sha256": "59a838ef62f08a07cc08af2eea60f2240dc0a8af46f694549f1d1566c2a8b727",
+              "bytes": 9358
+            },
+            "pdf": {
+              "sha256": "b0097d4affd5cb42ea97ed254a2fb99cc47d9d75c9615be8a5d22c2d3e9a3dee",
+              "bytes": 60086
+            },
+            "midi": {
+              "sha256": "90d9c2db5026411f7f1b715fd44640b91d030d28450ba07dd8d5f05771c7c851",
+              "bytes": 9063
+            },
+            "musicxml": {
+              "status": "error"
+            }
+          }
+        },
+        {
+          "id": "lc29381987-p1",
+          "split": "upstream-test-exploratory",
+          "status": "ok",
+          "stage": "complete",
+          "input_mode": "original",
+          "input_sha256": {
+            "jpg": "7fb0da645f38bb621126e46992d20189fdaa2daa1d7a465ff84db9ec306a9a67",
+            "musicxml": "2d752750d3b416f86eef744c66a5744b66eecdd9dc46d2bac47c9505ef94e6e6"
+          },
+          "derived_input_sha256": "7fb0da645f38bb621126e46992d20189fdaa2daa1d7a465ff84db9ec306a9a67",
+          "reference_measure_numbers": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6"
+          ],
+          "import_status": "needs-confirmation",
+          "document_created": true,
+          "models_used": [
+            "homr"
+          ],
+          "recognized_measure_counts": [
+            7,
+            7,
+            8
+          ],
+          "metrics": {
+            "recognition": {
+              "status": "incompatible part or measure count",
+              "reference_part_measure_counts": [
+                6,
+                6
+              ],
+              "output_part_measure_counts": [
+                7,
+                7,
+                8
+              ]
+            },
+            "final": {
+              "status": "unavailable"
+            }
+          },
+          "edit_source_roundtrip": true,
+          "playback": {
+            "notes": 169,
+            "zero_duration_notes_excluded": 0,
+            "reference_notes": 169,
+            "metrics": {
+              "pitch_multiset": {
+                "matched": 169,
+                "reference": 169,
+                "output": 169,
+                "f1": 1.0
+              },
+              "onset": {
+                "reference": 169,
+                "output": 169,
+                "matched": 113,
+                "precision": 0.6686390532544378,
+                "recall": 0.6686390532544378,
+                "f1": 0.6686390532544378
+              },
+              "onset_and_duration": {
+                "reference": 169,
+                "output": 169,
+                "matched": 113,
+                "precision": 0.6686390532544378,
+                "recall": 0.6686390532544378,
+                "f1": 0.6686390532544378
+              },
+              "onset_strict": {
+                "reference": 169,
+                "output": 169,
+                "matched": 113,
+                "precision": 0.6686390532544378,
+                "recall": 0.6686390532544378,
+                "f1": 0.6686390532544378
+              },
+              "onset_and_duration_strict": {
+                "reference": 169,
+                "output": 169,
+                "matched": 113,
+                "precision": 0.6686390532544378,
+                "recall": 0.6686390532544378,
+                "f1": 0.6686390532544378
+              },
+              "complexity_reference": {
+                "notes": 169,
+                "shorter_than_32nd_share": 0.0,
+                "onset_off_16th_grid_share": 0.5680473372781065,
+                "onset_off_16th_and_triplet_grid_share": 0.0
+              },
+              "complexity_output": {
+                "notes": 169,
+                "shorter_than_32nd_share": 0.0,
+                "onset_off_16th_grid_share": 0.5680473372781065,
+                "onset_off_16th_and_triplet_grid_share": 0.0
+              },
+              "first_note_alignment_diagnostic": {
+                "shift_quarters": "0",
+                "onset": {
+                  "reference": 169,
+                  "output": 169,
+                  "matched": 113,
+                  "precision": 0.6686390532544378,
+                  "recall": 0.6686390532544378,
+                  "f1": 0.6686390532544378
+                },
+                "onset_and_duration": {
+                  "reference": 169,
+                  "output": 169,
+                  "matched": 113,
+                  "precision": 0.6686390532544378,
+                  "recall": 0.6686390532544378,
+                  "f1": 0.6686390532544378
+                }
+              },
+              "pulse_level_diagnostic": {
+                "1/2": {
+                  "onset": {
+                    "reference": 169,
+                    "output": 169,
+                    "matched": 30,
+                    "precision": 0.17751479289940827,
+                    "recall": 0.17751479289940827,
+                    "f1": 0.17751479289940827
+                  },
+                  "onset_and_duration": {
+                    "reference": 169,
+                    "output": 169,
+                    "matched": 2,
+                    "precision": 0.011834319526627219,
+                    "recall": 0.011834319526627219,
+                    "f1": 0.011834319526627219
+                  }
+                },
+                "2": {
+                  "onset": {
+                    "reference": 169,
+                    "output": 169,
+                    "matched": 29,
+                    "precision": 0.17159763313609466,
+                    "recall": 0.17159763313609466,
+                    "f1": 0.17159763313609466
+                  },
+                  "onset_and_duration": {
+                    "reference": 169,
+                    "output": 169,
+                    "matched": 0,
+                    "precision": 0.0,
+                    "recall": 0.0,
+                    "f1": 0.0
+                  }
+                }
+              }
+            }
+          },
+          "exports": {
+            "ly": {
+              "sha256": "47b8859a782e65590b4feeea67805329af94e2ff7adb7fb7661661d4ec7b306c",
+              "bytes": 3041
+            },
+            "pdf": {
+              "sha256": "f0f4032f15acdae7385bfae9bf0a3dc8d969fb1393d8022e9d538d8c893baafe",
+              "bytes": 47012
+            },
+            "midi": {
+              "sha256": "f60a63b777a0452d374f36c2a94eb5e43d6650b05fc9c835d54b064bc28a2e36",
+              "bytes": 1671
+            },
+            "musicxml": {
+              "status": "error"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "label": "audiveris",
+      "provenance": {
+        "route": "audiveris / lilypond",
+        "commit": "735a4ada1d640f36b39a5ca1d7cbff5386d23f5d",
+        "tracked_diff_sha256": "2eab340a4ed26d57c821c01d9598e8f64144b75211d1338744e5f244a830bd93",
+        "cli_sha256": "58b1cdc6187db92c6cf036c670c190bf93fd9a4dbe80f5b7b400957fbb5ab865",
+        "engine_resources_sha256": "f4e7eccb5f81a76a1e4a70cd91a72dcd38793089b110e1c82e32331786600edd",
+        "cases_sha256": "a73b15084633097f60d247f77bfd829596928f542e996d08be09c1f0762cc30c",
+        "sample_catalog_sha256": "85e814bdf38acdd29c0122cfb8a98ce62e2ebfb6fbc7013e3855cc1b36394e2f",
+        "runner_sha256": "3333a384c71d87aa06503cdb6d342579c35893cffc33e53a918406df072e1491",
+        "scorer_sha256": "2e2f39d16c5d8cad5bf3de3186a19db0e152a95bbacbc23a9958438405db30c4",
+        "pitch_scorer_sha256": "3b269972b123d0186bfc9e53e014f07a88134a15de77eb9142e6ea82edb499c6",
+        "midi_reader_sha256": "577a2f69e94085fb4547c54f37d9b5332ffee90e2972f606eca6964e5db2a4bb",
+        "input_deriver_sha256": "b3b93f6c1ce8518d3e4f49618a2d6d013667f2accc0c8a88b2484373d3075245",
+        "service": "audiveris",
+        "converter": "lilypond",
+        "input_mode": "original",
+        "model_revision_directory": "5.11.0",
+        "tessdata_sha256": {
+          "eng.traineddata": "daa0c97d651c19fba3b25e81317cd697e9908c8208090c94c3905381c23fc047"
+        },
+        "enhancement_revision": null,
+        "enhancement_sha256": {},
+        "os": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+        "machine": "arm64",
+        "python": "3.13.11",
+        "mido": "1.3.3",
+        "pillow": "11.3.0"
+      },
+      "untracked_files_present": true,
+      "model_file_manifest_sha256": "c7100267fae71bce5640e81b0122196920dafdb974df54e154f512882ddc9b16",
+      "model_file_count": 2666,
+      "model_files": {},
+      "totals": {
+        "requested": 10,
+        "attempted": 10,
+        "completed": 0,
+        "documents_created": 0,
+        "musicxml_exported": 0,
+        "recognition_scored": 0,
+        "final_scored": 0,
+        "reference_playback_scored": 0
+      },
+      "cases": [
+        {
+          "id": "lc6586675-p1",
+          "split": "upstream-test-exploratory",
+          "status": "error",
+          "stage": "import",
+          "input_mode": "original",
+          "input_sha256": {
+            "jpg": "3652c5a7f340574387a039154d75d223c46f978cbecc66c27244190272e91cdb",
+            "musicxml": "3126356a3413693a4756a649234dd0badc6dab37954925e654afe20f5e31c73e"
+          },
+          "derived_input_sha256": "3652c5a7f340574387a039154d75d223c46f978cbecc66c27244190272e91cdb",
+          "reference_measure_numbers": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13",
+            "14",
+            "15",
+            "16",
+            "17",
+            "18",
+            "19",
+            "20",
+            "21",
+            "22",
+            "23",
+            "24",
+            "25",
+            "26",
+            "27",
+            "28"
+          ],
+          "exports": {},
+          "import_error": {
+            "code": "compile-failed",
+            "reason": "omr-process"
+          }
+        },
+        {
+          "id": "lc5667944-p1",
+          "split": "upstream-test-exploratory",
+          "status": "error",
+          "stage": "import",
+          "input_mode": "original",
+          "input_sha256": {
+            "jpg": "061dd8175ed779b2389a70b0fdb11a678c2085cc364b71a8aa12d93ba9c9ccf4",
+            "musicxml": "5548b70f07d961350b16d5cb47032e5773a248b0324e7b4179ce68d245b2a483"
+          },
+          "derived_input_sha256": "061dd8175ed779b2389a70b0fdb11a678c2085cc364b71a8aa12d93ba9c9ccf4",
+          "reference_measure_numbers": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13",
+            "14",
+            "15",
+            "16",
+            "17",
+            "18",
+            "19",
+            "20",
+            "21",
+            "22",
+            "23",
+            "24",
+            "25"
+          ],
+          "exports": {},
+          "import_error": {
+            "code": "compile-failed",
+            "reason": "omr-process"
+          }
+        },
+        {
+          "id": "lc5000341-p1",
+          "split": "upstream-test-exploratory",
+          "status": "error",
+          "stage": "import",
+          "input_mode": "original",
+          "input_sha256": {
+            "jpg": "2e756d4cd3db9a430f4ebab458184b4d5cb3cb67baf5ee8d0e7a84e91829904f",
+            "musicxml": "c5ef5e9fe43ca25356212c1ee83e504a2a786e334e44ee3eb6f6a578c515e3c3"
+          },
+          "derived_input_sha256": "2e756d4cd3db9a430f4ebab458184b4d5cb3cb67baf5ee8d0e7a84e91829904f",
+          "reference_measure_numbers": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13",
+            "14",
+            "15",
+            "16",
+            "17",
+            "18",
+            "19"
+          ],
+          "exports": {},
+          "import_error": {
+            "code": "compile-failed",
+            "reason": "omr-process"
+          }
+        },
+        {
+          "id": "lc6218732-p1",
+          "split": "upstream-test-exploratory",
+          "status": "error",
+          "stage": "import",
+          "input_mode": "original",
+          "input_sha256": {
+            "jpg": "27847feb8b416df8d0d72b3ba03a26dcdc8d90b5e06f9e085b82dc5a2edfe097",
+            "musicxml": "6c77a9d89cc86fa6e6fead90e1e8447661eb04d38a5174dd85c7ac993a40eec3"
+          },
+          "derived_input_sha256": "27847feb8b416df8d0d72b3ba03a26dcdc8d90b5e06f9e085b82dc5a2edfe097",
+          "reference_measure_numbers": [
+            "0",
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13",
+            "14",
+            "15"
+          ],
+          "exports": {},
+          "import_error": {
+            "code": "compile-failed",
+            "reason": "omr-process"
+          }
+        },
+        {
+          "id": "lc6626468-p1",
+          "split": "upstream-test-exploratory",
+          "status": "error",
+          "stage": "import",
+          "input_mode": "original",
+          "input_sha256": {
+            "jpg": "3f3072aa1bea3cbaa8b99232d69e6f1e2d8fb9350eeb02e648a7eaa90c8fc0d1",
+            "musicxml": "8a1ea8523aba19999f86e8aeb337d318dd46eb5ec1ae19360999989fda0e5e23"
+          },
+          "derived_input_sha256": "3f3072aa1bea3cbaa8b99232d69e6f1e2d8fb9350eeb02e648a7eaa90c8fc0d1",
+          "reference_measure_numbers": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13",
+            "14",
+            "15",
+            "16",
+            "17",
+            "18",
+            "19",
+            "20",
+            "21",
+            "22",
+            "23",
+            "24",
+            "25",
+            "26",
+            "27",
+            "28",
+            "29",
+            "30",
+            "31"
+          ],
+          "exports": {},
+          "import_error": {
+            "code": "compile-failed",
+            "reason": "omr-process"
+          }
+        },
+        {
+          "id": "lc6217099-p1",
+          "split": "upstream-test-exploratory",
+          "status": "error",
+          "stage": "import",
+          "input_mode": "original",
+          "input_sha256": {
+            "jpg": "e75be9c9ff783eb2f875f1565b00d719d30a102186f83b70a8d530c920a3455c",
+            "musicxml": "7bba30306506b16cac4570d25c2aeedbf76360b24b4806b3a3bb38dd6b26a706"
+          },
+          "derived_input_sha256": "e75be9c9ff783eb2f875f1565b00d719d30a102186f83b70a8d530c920a3455c",
+          "reference_measure_numbers": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13",
+            "14",
+            "15",
+            "16",
+            "17",
+            "18",
+            "19",
+            "20",
+            "21",
+            "22",
+            "23",
+            "24",
+            "25"
+          ],
+          "exports": {},
+          "import_error": {
+            "code": "compile-failed",
+            "reason": "omr-process"
+          }
+        },
+        {
+          "id": "lc6573515-p1",
+          "split": "upstream-test-exploratory",
+          "status": "error",
+          "stage": "import",
+          "input_mode": "original",
+          "input_sha256": {
+            "jpg": "f24a0470987dcf45ca3577498478d5648f89f9c0c6daf5dd20c037aaadea5ea9",
+            "musicxml": "40fbfb79ab7d5abe6482631433d301213982c97457863c09300937d3cfa3802c"
+          },
+          "derived_input_sha256": "f24a0470987dcf45ca3577498478d5648f89f9c0c6daf5dd20c037aaadea5ea9",
+          "reference_measure_numbers": [
+            "0",
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13",
+            "14",
+            "15",
+            "16",
+            "17",
+            "18",
+            "19",
+            "20",
+            "21",
+            "22",
+            "23",
+            "24",
+            "25",
+            "26",
+            "27",
+            "28",
+            "29",
+            "30",
+            "31",
+            "32",
+            "33",
+            "34",
+            "35",
+            "36",
+            "37",
+            "38",
+            "39",
+            "40",
+            "41",
+            "42"
+          ],
+          "exports": {},
+          "import_error": {
+            "code": "compile-failed",
+            "reason": "omr-process"
+          }
+        },
+        {
+          "id": "lc6679725-p1",
+          "split": "upstream-test-exploratory",
+          "status": "error",
+          "stage": "import",
+          "input_mode": "original",
+          "input_sha256": {
+            "jpg": "f1cd94c781c2296d3a53812ea0831f6a905d7b1fdaa4b30705c38ee3aa222a4d",
+            "musicxml": "6eaff86a9f6de0cbb1a409906aa2aa0fb70af205c6bcbc0c1189645f541f7750"
+          },
+          "derived_input_sha256": "f1cd94c781c2296d3a53812ea0831f6a905d7b1fdaa4b30705c38ee3aa222a4d",
+          "reference_measure_numbers": [
+            "0",
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11"
+          ],
+          "exports": {},
+          "import_error": {
+            "code": "compile-failed",
+            "reason": "omr-process"
+          }
+        },
+        {
+          "id": "lc6485233-p1",
+          "split": "upstream-test-exploratory",
+          "status": "error",
+          "stage": "import",
+          "input_mode": "original",
+          "input_sha256": {
+            "jpg": "6971c39c06a9892619831d5106019d476c185b8ed5334cf516311f38dcede3a9",
+            "musicxml": "48cf938619694a4ace5d4c829f6ba95355c7736b3b0ae07cad2dbaa0a71bfb7e"
+          },
+          "derived_input_sha256": "6971c39c06a9892619831d5106019d476c185b8ed5334cf516311f38dcede3a9",
+          "reference_measure_numbers": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13",
+            "14",
+            "15",
+            "16",
+            "17",
+            "18",
+            "19",
+            "20",
+            "21",
+            "22",
+            "23",
+            "24",
+            "25",
+            "26",
+            "27",
+            "28",
+            "29",
+            "30",
+            "31",
+            "32",
+            "33",
+            "34",
+            "35",
+            "36",
+            "37",
+            "38",
+            "39",
+            "40",
+            "41",
+            "42",
+            "43",
+            "44",
+            "45",
+            "46",
+            "47",
+            "48",
+            "49",
+            "50",
+            "51",
+            "52",
+            "53",
+            "54",
+            "55",
+            "56",
+            "57",
+            "58",
+            "59",
+            "60",
+            "61",
+            "62",
+            "63",
+            "64",
+            "65",
+            "66"
+          ],
+          "exports": {},
+          "import_error": {
+            "code": "compile-failed",
+            "reason": "omr-process"
+          }
+        },
+        {
+          "id": "lc29381987-p1",
+          "split": "upstream-test-exploratory",
+          "status": "error",
+          "stage": "import",
+          "input_mode": "original",
+          "input_sha256": {
+            "jpg": "7fb0da645f38bb621126e46992d20189fdaa2daa1d7a465ff84db9ec306a9a67",
+            "musicxml": "2d752750d3b416f86eef744c66a5744b66eecdd9dc46d2bac47c9505ef94e6e6"
+          },
+          "derived_input_sha256": "7fb0da645f38bb621126e46992d20189fdaa2daa1d7a465ff84db9ec306a9a67",
+          "reference_measure_numbers": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6"
+          ],
+          "exports": {},
+          "import_error": {
+            "code": "compile-failed",
+            "reason": "omr-process"
+          }
+        }
+      ]
+    },
+    {
+      "label": "audiveris-2x",
+      "provenance": {
+        "route": "audiveris / lilypond",
+        "commit": "735a4ada1d640f36b39a5ca1d7cbff5386d23f5d",
+        "tracked_diff_sha256": "2eab340a4ed26d57c821c01d9598e8f64144b75211d1338744e5f244a830bd93",
+        "cli_sha256": "58b1cdc6187db92c6cf036c670c190bf93fd9a4dbe80f5b7b400957fbb5ab865",
+        "engine_resources_sha256": "f4e7eccb5f81a76a1e4a70cd91a72dcd38793089b110e1c82e32331786600edd",
+        "cases_sha256": "a73b15084633097f60d247f77bfd829596928f542e996d08be09c1f0762cc30c",
+        "sample_catalog_sha256": "85e814bdf38acdd29c0122cfb8a98ce62e2ebfb6fbc7013e3855cc1b36394e2f",
+        "runner_sha256": "3333a384c71d87aa06503cdb6d342579c35893cffc33e53a918406df072e1491",
+        "scorer_sha256": "2e2f39d16c5d8cad5bf3de3186a19db0e152a95bbacbc23a9958438405db30c4",
+        "pitch_scorer_sha256": "3b269972b123d0186bfc9e53e014f07a88134a15de77eb9142e6ea82edb499c6",
+        "midi_reader_sha256": "577a2f69e94085fb4547c54f37d9b5332ffee90e2972f606eca6964e5db2a4bb",
+        "input_deriver_sha256": "b3b93f6c1ce8518d3e4f49618a2d6d013667f2accc0c8a88b2484373d3075245",
+        "service": "audiveris",
+        "converter": "lilypond",
+        "input_mode": "resize-2x",
+        "model_revision_directory": "5.11.0",
+        "tessdata_sha256": {
+          "eng.traineddata": "daa0c97d651c19fba3b25e81317cd697e9908c8208090c94c3905381c23fc047"
+        },
+        "enhancement_revision": null,
+        "enhancement_sha256": {},
+        "os": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+        "machine": "arm64",
+        "python": "3.13.11",
+        "mido": "1.3.3",
+        "pillow": "11.3.0"
+      },
+      "untracked_files_present": true,
+      "model_file_manifest_sha256": "c7100267fae71bce5640e81b0122196920dafdb974df54e154f512882ddc9b16",
+      "model_file_count": 2666,
+      "model_files": {},
+      "totals": {
+        "requested": 10,
+        "attempted": 10,
+        "completed": 9,
+        "documents_created": 9,
+        "musicxml_exported": 1,
+        "recognition_scored": 0,
+        "final_scored": 0,
+        "reference_playback_scored": 6
+      },
+      "cases": [
+        {
+          "id": "lc6586675-p1",
+          "split": "upstream-test-exploratory",
+          "status": "ok",
+          "stage": "complete",
+          "input_mode": "resize-2x",
+          "input_sha256": {
+            "jpg": "3652c5a7f340574387a039154d75d223c46f978cbecc66c27244190272e91cdb",
+            "musicxml": "3126356a3413693a4756a649234dd0badc6dab37954925e654afe20f5e31c73e"
+          },
+          "derived_input_sha256": "1281c87dccacdd301482c8ea4e15e860204780a1525bfcecf3233bed02378469",
+          "reference_measure_numbers": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13",
+            "14",
+            "15",
+            "16",
+            "17",
+            "18",
+            "19",
+            "20",
+            "21",
+            "22",
+            "23",
+            "24",
+            "25",
+            "26",
+            "27",
+            "28"
+          ],
+          "import_status": "needs-confirmation",
+          "document_created": true,
+          "models_used": null,
+          "recognized_measure_counts": [
+            28,
+            28,
+            28
+          ],
+          "metrics": {
+            "recognition": {
+              "status": "incompatible part or measure count",
+              "reference_part_measure_counts": [
+                28,
+                28
+              ],
+              "output_part_measure_counts": [
+                28,
+                28,
+                28
+              ]
+            },
+            "final": {
+              "status": "unavailable"
+            }
+          },
+          "edit_source_roundtrip": true,
+          "playback": {
+            "notes": 551,
+            "zero_duration_notes_excluded": 0,
+            "reference_notes": 563,
+            "metrics": {
+              "pitch_multiset": {
+                "matched": 547,
+                "reference": 563,
+                "output": 551,
+                "f1": 0.9820466786355476
+              },
+              "onset": {
+                "reference": 563,
+                "output": 551,
+                "matched": 229,
+                "precision": 0.41560798548094374,
+                "recall": 0.4067495559502664,
+                "f1": 0.4111310592459605
+              },
+              "onset_and_duration": {
+                "reference": 563,
+                "output": 551,
+                "matched": 224,
+                "precision": 0.40653357531760437,
+                "recall": 0.3978685612788632,
+                "f1": 0.4021543985637343
+              },
+              "onset_strict": {
+                "reference": 563,
+                "output": 551,
+                "matched": 169,
+                "precision": 0.30671506352087113,
+                "recall": 0.30017761989342806,
+                "f1": 0.30341113105924594
+              },
+              "onset_and_duration_strict": {
+                "reference": 563,
+                "output": 551,
+                "matched": 165,
+                "precision": 0.29945553539019965,
+                "recall": 0.29307282415630553,
+                "f1": 0.296229802513465
+              },
+              "complexity_reference": {
+                "notes": 563,
+                "shorter_than_32nd_share": 0.014209591474245116,
+                "onset_off_16th_grid_share": 0.1172291296625222,
+                "onset_off_16th_and_triplet_grid_share": 0.1172291296625222
+              },
+              "complexity_output": {
+                "notes": 551,
+                "shorter_than_32nd_share": 0.0,
+                "onset_off_16th_grid_share": 0.5989110707803993,
+                "onset_off_16th_and_triplet_grid_share": 0.5989110707803993
+              },
+              "first_note_alignment_diagnostic": {
+                "shift_quarters": "0",
+                "onset": {
+                  "reference": 563,
+                  "output": 551,
+                  "matched": 229,
+                  "precision": 0.41560798548094374,
+                  "recall": 0.4067495559502664,
+                  "f1": 0.4111310592459605
+                },
+                "onset_and_duration": {
+                  "reference": 563,
+                  "output": 551,
+                  "matched": 224,
+                  "precision": 0.40653357531760437,
+                  "recall": 0.3978685612788632,
+                  "f1": 0.4021543985637343
+                }
+              },
+              "pulse_level_diagnostic": {
+                "1/2": {
+                  "onset": {
+                    "reference": 563,
+                    "output": 551,
+                    "matched": 87,
+                    "precision": 0.15789473684210525,
+                    "recall": 0.15452930728241562,
+                    "f1": 0.1561938958707361
+                  },
+                  "onset_and_duration": {
+                    "reference": 563,
+                    "output": 551,
+                    "matched": 22,
+                    "precision": 0.039927404718693285,
+                    "recall": 0.03907637655417407,
+                    "f1": 0.03949730700179533
+                  }
+                },
+                "2": {
+                  "onset": {
+                    "reference": 563,
+                    "output": 551,
+                    "matched": 29,
+                    "precision": 0.05263157894736842,
+                    "recall": 0.05150976909413854,
+                    "f1": 0.05206463195691203
+                  },
+                  "onset_and_duration": {
+                    "reference": 563,
+                    "output": 551,
+                    "matched": 11,
+                    "precision": 0.019963702359346643,
+                    "recall": 0.019538188277087035,
+                    "f1": 0.019748653500897665
+                  }
+                }
+              }
+            }
+          },
+          "exports": {
+            "ly": {
+              "sha256": "67393b95c13410c64ed6c909e91c3c1c9457b5fb2f1488b8beb72588b82671e5",
+              "bytes": 11332
+            },
+            "pdf": {
+              "sha256": "0e8774a00d53e175cf089542ce0de862ba6b0a3c0c49850acfc5ac70407055c6",
+              "bytes": 33997
+            },
+            "midi": {
+              "sha256": "6731260a2a7bb7ef3a2b73c4a62f0986605a82b9cdaeb014fd82d0b0d0cd642b",
+              "bytes": 5477
+            },
+            "musicxml": {
+              "status": "error"
+            }
+          }
+        },
+        {
+          "id": "lc5667944-p1",
+          "split": "upstream-test-exploratory",
+          "status": "ok",
+          "stage": "complete",
+          "input_mode": "resize-2x",
+          "input_sha256": {
+            "jpg": "061dd8175ed779b2389a70b0fdb11a678c2085cc364b71a8aa12d93ba9c9ccf4",
+            "musicxml": "5548b70f07d961350b16d5cb47032e5773a248b0324e7b4179ce68d245b2a483"
+          },
+          "derived_input_sha256": "c29aa40e309d0cb947bf00efa2e70cb17008036fba4d4d34d4bd854c6d68e64b",
+          "reference_measure_numbers": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13",
+            "14",
+            "15",
+            "16",
+            "17",
+            "18",
+            "19",
+            "20",
+            "21",
+            "22",
+            "23",
+            "24",
+            "25"
+          ],
+          "import_status": "needs-confirmation",
+          "document_created": true,
+          "models_used": null,
+          "recognized_measure_counts": [
+            38,
+            38,
+            38
+          ],
+          "metrics": {
+            "recognition": {
+              "status": "incompatible part or measure count",
+              "reference_part_measure_counts": [
+                25,
+                25
+              ],
+              "output_part_measure_counts": [
+                38,
+                38,
+                38
+              ]
+            },
+            "final": {
+              "status": "unavailable"
+            }
+          },
+          "edit_source_roundtrip": true,
+          "playback": {
+            "notes": 334,
+            "zero_duration_notes_excluded": 0,
+            "reference_notes": 343,
+            "metrics": {
+              "pitch_multiset": {
+                "matched": 314,
+                "reference": 343,
+                "output": 334,
+                "f1": 0.9276218611521418
+              },
+              "onset": {
+                "reference": 343,
+                "output": 334,
+                "matched": 45,
+                "precision": 0.1347305389221557,
+                "recall": 0.13119533527696792,
+                "f1": 0.1329394387001477
+              },
+              "onset_and_duration": {
+                "reference": 343,
+                "output": 334,
+                "matched": 34,
+                "precision": 0.10179640718562874,
+                "recall": 0.09912536443148688,
+                "f1": 0.10044313146233383
+              },
+              "onset_strict": {
+                "reference": 343,
+                "output": 334,
+                "matched": 45,
+                "precision": 0.1347305389221557,
+                "recall": 0.13119533527696792,
+                "f1": 0.1329394387001477
+              },
+              "onset_and_duration_strict": {
+                "reference": 343,
+                "output": 334,
+                "matched": 34,
+                "precision": 0.10179640718562874,
+                "recall": 0.09912536443148688,
+                "f1": 0.10044313146233383
+              },
+              "complexity_reference": {
+                "notes": 343,
+                "shorter_than_32nd_share": 0.0,
+                "onset_off_16th_grid_share": 0.0,
+                "onset_off_16th_and_triplet_grid_share": 0.0
+              },
+              "complexity_output": {
+                "notes": 334,
+                "shorter_than_32nd_share": 0.0,
+                "onset_off_16th_grid_share": 0.011976047904191617,
+                "onset_off_16th_and_triplet_grid_share": 0.011976047904191617
+              },
+              "first_note_alignment_diagnostic": {
+                "shift_quarters": "0",
+                "onset": {
+                  "reference": 343,
+                  "output": 334,
+                  "matched": 45,
+                  "precision": 0.1347305389221557,
+                  "recall": 0.13119533527696792,
+                  "f1": 0.1329394387001477
+                },
+                "onset_and_duration": {
+                  "reference": 343,
+                  "output": 334,
+                  "matched": 34,
+                  "precision": 0.10179640718562874,
+                  "recall": 0.09912536443148688,
+                  "f1": 0.10044313146233383
+                }
+              },
+              "pulse_level_diagnostic": {
+                "1/2": {
+                  "onset": {
+                    "reference": 343,
+                    "output": 334,
+                    "matched": 26,
+                    "precision": 0.07784431137724551,
+                    "recall": 0.07580174927113703,
+                    "f1": 0.07680945347119646
+                  },
+                  "onset_and_duration": {
+                    "reference": 343,
+                    "output": 334,
+                    "matched": 13,
+                    "precision": 0.038922155688622756,
+                    "recall": 0.037900874635568516,
+                    "f1": 0.03840472673559823
+                  }
+                },
+                "2": {
+                  "onset": {
+                    "reference": 343,
+                    "output": 334,
+                    "matched": 17,
+                    "precision": 0.05089820359281437,
+                    "recall": 0.04956268221574344,
+                    "f1": 0.050221565731166914
+                  },
+                  "onset_and_duration": {
+                    "reference": 343,
+                    "output": 334,
+                    "matched": 0,
+                    "precision": 0.0,
+                    "recall": 0.0,
+                    "f1": 0.0
+                  }
+                }
+              }
+            }
+          },
+          "exports": {
+            "ly": {
+              "sha256": "22ef50a0ef53ba2ece5bafb0a07d4399f9db83786d4b7eee18230cc522cf067d",
+              "bytes": 10370
+            },
+            "pdf": {
+              "sha256": "ab2803274c2c9dd1277320c3dc3836d5e826662ce577c357cfd0af5b2bc6065f",
+              "bytes": 69424
+            },
+            "midi": {
+              "sha256": "ca0f00e323d77aa3f7dc9d3f34e83388c463f3da9a74703183ed1fbc26701546",
+              "bytes": 3488
+            },
+            "musicxml": {
+              "status": "error"
+            }
+          }
+        },
+        {
+          "id": "lc5000341-p1",
+          "split": "upstream-test-exploratory",
+          "status": "ok",
+          "stage": "complete",
+          "input_mode": "resize-2x",
+          "input_sha256": {
+            "jpg": "2e756d4cd3db9a430f4ebab458184b4d5cb3cb67baf5ee8d0e7a84e91829904f",
+            "musicxml": "c5ef5e9fe43ca25356212c1ee83e504a2a786e334e44ee3eb6f6a578c515e3c3"
+          },
+          "derived_input_sha256": "a63971fe0c9f0b303aa902950ceaf4ed05d45aaae4dd79c1478e78c68e2002fb",
+          "reference_measure_numbers": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13",
+            "14",
+            "15",
+            "16",
+            "17",
+            "18",
+            "19"
+          ],
+          "import_status": "needs-confirmation",
+          "document_created": true,
+          "models_used": null,
+          "recognized_measure_counts": [
+            37,
+            37,
+            37
+          ],
+          "metrics": {
+            "recognition": {
+              "status": "incompatible part or measure count",
+              "reference_part_measure_counts": [
+                19,
+                19
+              ],
+              "output_part_measure_counts": [
+                37,
+                37,
+                37
+              ]
+            },
+            "final": {
+              "status": "unavailable"
+            }
+          },
+          "edit_source_roundtrip": true,
+          "playback": {
+            "notes": 460,
+            "zero_duration_notes_excluded": 0,
+            "reference_status": "unavailable"
+          },
+          "exports": {
+            "ly": {
+              "sha256": "415fc76ac5bc1585f3515df1ab4b859e05ea3f3d244d955e614c986f617868dc",
+              "bytes": 13388
+            },
+            "pdf": {
+              "sha256": "49992d9e5a62fa59a19c1a25d426cc29022978c22e87c6e4e0fec6d2b4d4344f",
+              "bytes": 93695
+            },
+            "midi": {
+              "sha256": "f22b6372893ff399f1e153b8c04c496857113a2e5c6765e011f5a3f873b47fdb",
+              "bytes": 4928
+            },
+            "musicxml": {
+              "status": "error"
+            }
+          }
+        },
+        {
+          "id": "lc6218732-p1",
+          "split": "upstream-test-exploratory",
+          "status": "ok",
+          "stage": "complete",
+          "input_mode": "resize-2x",
+          "input_sha256": {
+            "jpg": "27847feb8b416df8d0d72b3ba03a26dcdc8d90b5e06f9e085b82dc5a2edfe097",
+            "musicxml": "6c77a9d89cc86fa6e6fead90e1e8447661eb04d38a5174dd85c7ac993a40eec3"
+          },
+          "derived_input_sha256": "0007e7f8f83261a2446744824c8903c968722cc9e493be00c607740bfea51ebb",
+          "reference_measure_numbers": [
+            "0",
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13",
+            "14",
+            "15"
+          ],
+          "import_status": "needs-confirmation",
+          "document_created": true,
+          "models_used": null,
+          "recognized_measure_counts": [
+            24,
+            24,
+            24,
+            24,
+            24,
+            24
+          ],
+          "metrics": {
+            "recognition": {
+              "status": "incompatible part or measure count",
+              "reference_part_measure_counts": [
+                16,
+                16,
+                16,
+                16,
+                16
+              ],
+              "output_part_measure_counts": [
+                24,
+                24,
+                24,
+                24,
+                24,
+                24
+              ]
+            },
+            "final": {
+              "status": "unavailable"
+            }
+          },
+          "edit_source_roundtrip": true,
+          "playback": {
+            "notes": 212,
+            "zero_duration_notes_excluded": 0,
+            "reference_notes": 220,
+            "metrics": {
+              "pitch_multiset": {
+                "matched": 188,
+                "reference": 220,
+                "output": 212,
+                "f1": 0.8703703703703703
+              },
+              "onset": {
+                "reference": 220,
+                "output": 212,
+                "matched": 55,
+                "precision": 0.25943396226415094,
+                "recall": 0.25,
+                "f1": 0.25462962962962965
+              },
+              "onset_and_duration": {
+                "reference": 220,
+                "output": 212,
+                "matched": 37,
+                "precision": 0.17452830188679244,
+                "recall": 0.16818181818181818,
+                "f1": 0.1712962962962963
+              },
+              "onset_strict": {
+                "reference": 220,
+                "output": 212,
+                "matched": 55,
+                "precision": 0.25943396226415094,
+                "recall": 0.25,
+                "f1": 0.25462962962962965
+              },
+              "onset_and_duration_strict": {
+                "reference": 220,
+                "output": 212,
+                "matched": 37,
+                "precision": 0.17452830188679244,
+                "recall": 0.16818181818181818,
+                "f1": 0.1712962962962963
+              },
+              "complexity_reference": {
+                "notes": 220,
+                "shorter_than_32nd_share": 0.0,
+                "onset_off_16th_grid_share": 0.02727272727272727,
+                "onset_off_16th_and_triplet_grid_share": 0.02727272727272727
+              },
+              "complexity_output": {
+                "notes": 212,
+                "shorter_than_32nd_share": 0.0,
+                "onset_off_16th_grid_share": 0.0,
+                "onset_off_16th_and_triplet_grid_share": 0.0
+              },
+              "first_note_alignment_diagnostic": {
+                "shift_quarters": "0",
+                "onset": {
+                  "reference": 220,
+                  "output": 212,
+                  "matched": 55,
+                  "precision": 0.25943396226415094,
+                  "recall": 0.25,
+                  "f1": 0.25462962962962965
+                },
+                "onset_and_duration": {
+                  "reference": 220,
+                  "output": 212,
+                  "matched": 37,
+                  "precision": 0.17452830188679244,
+                  "recall": 0.16818181818181818,
+                  "f1": 0.1712962962962963
+                }
+              },
+              "pulse_level_diagnostic": {
+                "1/2": {
+                  "onset": {
+                    "reference": 220,
+                    "output": 212,
+                    "matched": 22,
+                    "precision": 0.10377358490566038,
+                    "recall": 0.1,
+                    "f1": 0.10185185185185185
+                  },
+                  "onset_and_duration": {
+                    "reference": 220,
+                    "output": 212,
+                    "matched": 2,
+                    "precision": 0.009433962264150943,
+                    "recall": 0.00909090909090909,
+                    "f1": 0.009259259259259259
+                  }
+                },
+                "2": {
+                  "onset": {
+                    "reference": 220,
+                    "output": 212,
+                    "matched": 9,
+                    "precision": 0.04245283018867924,
+                    "recall": 0.04090909090909091,
+                    "f1": 0.041666666666666664
+                  },
+                  "onset_and_duration": {
+                    "reference": 220,
+                    "output": 212,
+                    "matched": 0,
+                    "precision": 0.0,
+                    "recall": 0.0,
+                    "f1": 0.0
+                  }
+                }
+              }
+            }
+          },
+          "exports": {
+            "ly": {
+              "sha256": "4c68122f98147d6665e5eb904831873e58d9831722e537f682ad43c4d9c5f402",
+              "bytes": 9986
+            },
+            "pdf": {
+              "sha256": "fa93947897079c725c221f7f7f925ab80979aeabd92905fc2cc3a5377f5a55c3",
+              "bytes": 56573
+            },
+            "midi": {
+              "sha256": "8bed50cb0611979e51144cd86fec7caacd019028b1b9d406128b3bf13d5e4a31",
+              "bytes": 2914
+            },
+            "musicxml": {
+              "status": "error"
+            }
+          }
+        },
+        {
+          "id": "lc6626468-p1",
+          "split": "upstream-test-exploratory",
+          "status": "ok",
+          "stage": "complete",
+          "input_mode": "resize-2x",
+          "input_sha256": {
+            "jpg": "3f3072aa1bea3cbaa8b99232d69e6f1e2d8fb9350eeb02e648a7eaa90c8fc0d1",
+            "musicxml": "8a1ea8523aba19999f86e8aeb337d318dd46eb5ec1ae19360999989fda0e5e23"
+          },
+          "derived_input_sha256": "a5aa0492e2b1c6d0ffde67d05ff575505e2d7706f3a75034a068985af1294e5d",
+          "reference_measure_numbers": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13",
+            "14",
+            "15",
+            "16",
+            "17",
+            "18",
+            "19",
+            "20",
+            "21",
+            "22",
+            "23",
+            "24",
+            "25",
+            "26",
+            "27",
+            "28",
+            "29",
+            "30",
+            "31"
+          ],
+          "import_status": "needs-confirmation",
+          "document_created": true,
+          "models_used": null,
+          "recognized_measure_counts": [
+            30,
+            30,
+            30,
+            30
+          ],
+          "metrics": {
+            "recognition": {
+              "status": "incompatible part or measure count",
+              "reference_part_measure_counts": [
+                31,
+                31,
+                31
+              ],
+              "output_part_measure_counts": [
+                30,
+                30,
+                30,
+                30
+              ]
+            },
+            "final": {
+              "status": "unavailable"
+            }
+          },
+          "edit_source_roundtrip": true,
+          "playback": {
+            "notes": 266,
+            "zero_duration_notes_excluded": 0,
+            "reference_notes": 271,
+            "metrics": {
+              "pitch_multiset": {
+                "matched": 254,
+                "reference": 271,
+                "output": 266,
+                "f1": 0.9459962756052142
+              },
+              "onset": {
+                "reference": 271,
+                "output": 266,
+                "matched": 30,
+                "precision": 0.11278195488721804,
+                "recall": 0.11070110701107011,
+                "f1": 0.11173184357541899
+              },
+              "onset_and_duration": {
+                "reference": 271,
+                "output": 266,
+                "matched": 16,
+                "precision": 0.06015037593984962,
+                "recall": 0.05904059040590406,
+                "f1": 0.0595903165735568
+              },
+              "onset_strict": {
+                "reference": 271,
+                "output": 266,
+                "matched": 30,
+                "precision": 0.11278195488721804,
+                "recall": 0.11070110701107011,
+                "f1": 0.11173184357541899
+              },
+              "onset_and_duration_strict": {
+                "reference": 271,
+                "output": 266,
+                "matched": 16,
+                "precision": 0.06015037593984962,
+                "recall": 0.05904059040590406,
+                "f1": 0.0595903165735568
+              },
+              "complexity_reference": {
+                "notes": 271,
+                "shorter_than_32nd_share": 0.02214022140221402,
+                "onset_off_16th_grid_share": 0.02214022140221402,
+                "onset_off_16th_and_triplet_grid_share": 0.02214022140221402
+              },
+              "complexity_output": {
+                "notes": 266,
+                "shorter_than_32nd_share": 0.0,
+                "onset_off_16th_grid_share": 0.0,
+                "onset_off_16th_and_triplet_grid_share": 0.0
+              },
+              "first_note_alignment_diagnostic": {
+                "shift_quarters": "0",
+                "onset": {
+                  "reference": 271,
+                  "output": 266,
+                  "matched": 30,
+                  "precision": 0.11278195488721804,
+                  "recall": 0.11070110701107011,
+                  "f1": 0.11173184357541899
+                },
+                "onset_and_duration": {
+                  "reference": 271,
+                  "output": 266,
+                  "matched": 16,
+                  "precision": 0.06015037593984962,
+                  "recall": 0.05904059040590406,
+                  "f1": 0.0595903165735568
+                }
+              },
+              "pulse_level_diagnostic": {
+                "1/2": {
+                  "onset": {
+                    "reference": 271,
+                    "output": 266,
+                    "matched": 11,
+                    "precision": 0.041353383458646614,
+                    "recall": 0.04059040590405904,
+                    "f1": 0.040968342644320296
+                  },
+                  "onset_and_duration": {
+                    "reference": 271,
+                    "output": 266,
+                    "matched": 1,
+                    "precision": 0.0037593984962406013,
+                    "recall": 0.0036900369003690036,
+                    "f1": 0.0037243947858473
+                  }
+                },
+                "2": {
+                  "onset": {
+                    "reference": 271,
+                    "output": 266,
+                    "matched": 11,
+                    "precision": 0.041353383458646614,
+                    "recall": 0.04059040590405904,
+                    "f1": 0.040968342644320296
+                  },
+                  "onset_and_duration": {
+                    "reference": 271,
+                    "output": 266,
+                    "matched": 1,
+                    "precision": 0.0037593984962406013,
+                    "recall": 0.0036900369003690036,
+                    "f1": 0.0037243947858473
+                  }
+                }
+              }
+            }
+          },
+          "exports": {
+            "ly": {
+              "sha256": "38885d9457ab7eb56fd7b81eacfe327c723412f933678dac051e31802a6381e8",
+              "bytes": 11091
+            },
+            "pdf": {
+              "sha256": "1274897359cfaa2d4d1b722c67121645c0c905567cd5c126ff036045f8eaec11",
+              "bytes": 41319
+            },
+            "midi": {
+              "sha256": "162d09f3d245812ad2941d7a0a57d81c166be3ad173f4d93b6848ba4cf564e07",
+              "bytes": 2789
+            },
+            "musicxml": {
+              "status": "error"
+            }
+          }
+        },
+        {
+          "id": "lc6217099-p1",
+          "split": "upstream-test-exploratory",
+          "status": "ok",
+          "stage": "complete",
+          "input_mode": "resize-2x",
+          "input_sha256": {
+            "jpg": "e75be9c9ff783eb2f875f1565b00d719d30a102186f83b70a8d530c920a3455c",
+            "musicxml": "7bba30306506b16cac4570d25c2aeedbf76360b24b4806b3a3bb38dd6b26a706"
+          },
+          "derived_input_sha256": "e5071d69a47f134c494412b98352440324076e2fd0bf323af58901820daa0de8",
+          "reference_measure_numbers": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13",
+            "14",
+            "15",
+            "16",
+            "17",
+            "18",
+            "19",
+            "20",
+            "21",
+            "22",
+            "23",
+            "24",
+            "25"
+          ],
+          "import_status": "needs-confirmation",
+          "document_created": true,
+          "models_used": null,
+          "recognized_measure_counts": [
+            25,
+            25,
+            25
+          ],
+          "metrics": {
+            "recognition": {
+              "status": "incompatible part or measure count",
+              "reference_part_measure_counts": [
+                25,
+                25
+              ],
+              "output_part_measure_counts": [
+                25,
+                25,
+                25
+              ]
+            },
+            "final": {
+              "status": "unavailable"
+            }
+          },
+          "edit_source_roundtrip": true,
+          "playback": {
+            "notes": 464,
+            "zero_duration_notes_excluded": 0,
+            "reference_notes": 454,
+            "metrics": {
+              "pitch_multiset": {
+                "matched": 423,
+                "reference": 454,
+                "output": 464,
+                "f1": 0.9215686274509803
+              },
+              "onset": {
+                "reference": 454,
+                "output": 464,
+                "matched": 387,
+                "precision": 0.834051724137931,
+                "recall": 0.8524229074889867,
+                "f1": 0.8431372549019608
+              },
+              "onset_and_duration": {
+                "reference": 454,
+                "output": 464,
+                "matched": 377,
+                "precision": 0.8125,
+                "recall": 0.8303964757709251,
+                "f1": 0.8213507625272332
+              },
+              "onset_strict": {
+                "reference": 454,
+                "output": 464,
+                "matched": 375,
+                "precision": 0.8081896551724138,
+                "recall": 0.8259911894273128,
+                "f1": 0.8169934640522876
+              },
+              "onset_and_duration_strict": {
+                "reference": 454,
+                "output": 464,
+                "matched": 356,
+                "precision": 0.7672413793103449,
+                "recall": 0.7841409691629956,
+                "f1": 0.775599128540305
+              },
+              "complexity_reference": {
+                "notes": 454,
+                "shorter_than_32nd_share": 0.0,
+                "onset_off_16th_grid_share": 0.0,
+                "onset_off_16th_and_triplet_grid_share": 0.0
+              },
+              "complexity_output": {
+                "notes": 464,
+                "shorter_than_32nd_share": 0.0021551724137931034,
+                "onset_off_16th_grid_share": 0.05172413793103448,
+                "onset_off_16th_and_triplet_grid_share": 0.02586206896551724
+              },
+              "first_note_alignment_diagnostic": {
+                "shift_quarters": "0",
+                "onset": {
+                  "reference": 454,
+                  "output": 464,
+                  "matched": 387,
+                  "precision": 0.834051724137931,
+                  "recall": 0.8524229074889867,
+                  "f1": 0.8431372549019608
+                },
+                "onset_and_duration": {
+                  "reference": 454,
+                  "output": 464,
+                  "matched": 377,
+                  "precision": 0.8125,
+                  "recall": 0.8303964757709251,
+                  "f1": 0.8213507625272332
+                }
+              },
+              "pulse_level_diagnostic": {
+                "1/2": {
+                  "onset": {
+                    "reference": 454,
+                    "output": 464,
+                    "matched": 66,
+                    "precision": 0.14224137931034483,
+                    "recall": 0.14537444933920704,
+                    "f1": 0.1437908496732026
+                  },
+                  "onset_and_duration": {
+                    "reference": 454,
+                    "output": 464,
+                    "matched": 38,
+                    "precision": 0.08189655172413793,
+                    "recall": 0.08370044052863436,
+                    "f1": 0.08278867102396514
+                  }
+                },
+                "2": {
+                  "onset": {
+                    "reference": 454,
+                    "output": 464,
+                    "matched": 30,
+                    "precision": 0.06465517241379311,
+                    "recall": 0.06607929515418502,
+                    "f1": 0.06535947712418301
+                  },
+                  "onset_and_duration": {
+                    "reference": 454,
+                    "output": 464,
+                    "matched": 5,
+                    "precision": 0.010775862068965518,
+                    "recall": 0.011013215859030838,
+                    "f1": 0.010893246187363835
+                  }
+                }
+              }
+            }
+          },
+          "exports": {
+            "ly": {
+              "sha256": "e7126b250d81eed41b72443b58f2959118c427462ba27e3191f557a46bf3d07c",
+              "bytes": 13927
+            },
+            "pdf": {
+              "sha256": "2b99afb47bb60703e0718ef176ecc619ef13183d951510e9d7d2a95683476403",
+              "bytes": 67430
+            },
+            "midi": {
+              "sha256": "d87f85373de3f8eeac1fbaa2140dc5d194b8e3ae27c0aed389c938e16c4d8c5e",
+              "bytes": 4255
+            },
+            "musicxml": {
+              "status": "error"
+            }
+          }
+        },
+        {
+          "id": "lc6573515-p1",
+          "split": "upstream-test-exploratory",
+          "status": "ok",
+          "stage": "complete",
+          "input_mode": "resize-2x",
+          "input_sha256": {
+            "jpg": "f24a0470987dcf45ca3577498478d5648f89f9c0c6daf5dd20c037aaadea5ea9",
+            "musicxml": "40fbfb79ab7d5abe6482631433d301213982c97457863c09300937d3cfa3802c"
+          },
+          "derived_input_sha256": "e5ba1c121e2ae1bdcd6c2fa7d4613b865dec039b66a9961041ef60a0970df36c",
+          "reference_measure_numbers": [
+            "0",
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13",
+            "14",
+            "15",
+            "16",
+            "17",
+            "18",
+            "19",
+            "20",
+            "21",
+            "22",
+            "23",
+            "24",
+            "25",
+            "26",
+            "27",
+            "28",
+            "29",
+            "30",
+            "31",
+            "32",
+            "33",
+            "34",
+            "35",
+            "36",
+            "37",
+            "38",
+            "39",
+            "40",
+            "41",
+            "42"
+          ],
+          "import_status": "needs-confirmation",
+          "document_created": true,
+          "models_used": null,
+          "recognized_measure_counts": [
+            43,
+            43,
+            43,
+            43
+          ],
+          "metrics": {
+            "recognition": {
+              "status": "incompatible part or measure count",
+              "reference_part_measure_counts": [
+                43,
+                43,
+                43
+              ],
+              "output_part_measure_counts": [
+                43,
+                43,
+                43,
+                43
+              ]
+            },
+            "final": {
+              "status": "unavailable"
+            }
+          },
+          "edit_source_roundtrip": true,
+          "playback": {
+            "notes": 573,
+            "zero_duration_notes_excluded": 0,
+            "reference_status": "unavailable"
+          },
+          "exports": {
+            "ly": {
+              "sha256": "a2a07f1e83ee5d95075968c30dd3a9ee807a9e0e7c15eca87e9583bc9afb3ab7",
+              "bytes": 16857
+            },
+            "pdf": {
+              "sha256": "79f773cd580c698f9a5284bedc60ca65cfd69960b9de88e62acb1379c877e6f8",
+              "bytes": 60650
+            },
+            "midi": {
+              "sha256": "e22b6b6d1e14c94a7b736383aaad7e932e2b9effd626e707f3624cbcb3756cfd",
+              "bytes": 5278
+            },
+            "musicxml": {
+              "status": "error"
+            }
+          }
+        },
+        {
+          "id": "lc6679725-p1",
+          "split": "upstream-test-exploratory",
+          "status": "error",
+          "stage": "import",
+          "input_mode": "resize-2x",
+          "input_sha256": {
+            "jpg": "f1cd94c781c2296d3a53812ea0831f6a905d7b1fdaa4b30705c38ee3aa222a4d",
+            "musicxml": "6eaff86a9f6de0cbb1a409906aa2aa0fb70af205c6bcbc0c1189645f541f7750"
+          },
+          "derived_input_sha256": "8825ff697eb6df686c5185b61e763076d7c0da708f0f2cb36f29b055e172e8de",
+          "reference_measure_numbers": [
+            "0",
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11"
+          ],
+          "import_status": "needs-confirmation",
+          "models_used": null,
+          "exports": {},
+          "confirmation_error": {
+            "code": "conflict"
+          }
+        },
+        {
+          "id": "lc6485233-p1",
+          "split": "upstream-test-exploratory",
+          "status": "ok",
+          "stage": "complete",
+          "input_mode": "resize-2x",
+          "input_sha256": {
+            "jpg": "6971c39c06a9892619831d5106019d476c185b8ed5334cf516311f38dcede3a9",
+            "musicxml": "48cf938619694a4ace5d4c829f6ba95355c7736b3b0ae07cad2dbaa0a71bfb7e"
+          },
+          "derived_input_sha256": "9985892d13d28d52ea59ebc9f640cb65179f7f8a22755c8015354a92f88b1aeb",
+          "reference_measure_numbers": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13",
+            "14",
+            "15",
+            "16",
+            "17",
+            "18",
+            "19",
+            "20",
+            "21",
+            "22",
+            "23",
+            "24",
+            "25",
+            "26",
+            "27",
+            "28",
+            "29",
+            "30",
+            "31",
+            "32",
+            "33",
+            "34",
+            "35",
+            "36",
+            "37",
+            "38",
+            "39",
+            "40",
+            "41",
+            "42",
+            "43",
+            "44",
+            "45",
+            "46",
+            "47",
+            "48",
+            "49",
+            "50",
+            "51",
+            "52",
+            "53",
+            "54",
+            "55",
+            "56",
+            "57",
+            "58",
+            "59",
+            "60",
+            "61",
+            "62",
+            "63",
+            "64",
+            "65",
+            "66"
+          ],
+          "import_status": "needs-confirmation",
+          "document_created": true,
+          "models_used": null,
+          "recognized_measure_counts": [
+            66,
+            66,
+            66
+          ],
+          "metrics": {
+            "recognition": {
+              "status": "incompatible part or measure count",
+              "reference_part_measure_counts": [
+                66,
+                66
+              ],
+              "output_part_measure_counts": [
+                66,
+                66,
+                66
+              ]
+            },
+            "final": {
+              "status": "unavailable"
+            }
+          },
+          "edit_source_roundtrip": true,
+          "playback": {
+            "notes": 1002,
+            "zero_duration_notes_excluded": 0,
+            "reference_status": "unavailable"
+          },
+          "exports": {
+            "ly": {
+              "sha256": "4b925ae2a17fb0aeb1c3c8e2e058cf6798bf917ca1e55f9b0c995197ce6f6f19",
+              "bytes": 18831
+            },
+            "pdf": {
+              "sha256": "a8fde3fa0b447268cb97bfd96987dc318cfe867237441927be01e1c76411f29f",
+              "bytes": 81910
+            },
+            "midi": {
+              "sha256": "7ffe33f09531d9537ef3fa24c2e2a7a33891bc9332db6871c6c3faa6a5bc8664",
+              "bytes": 9260
+            },
+            "musicxml": {
+              "status": "error"
+            }
+          }
+        },
+        {
+          "id": "lc29381987-p1",
+          "split": "upstream-test-exploratory",
+          "status": "ok",
+          "stage": "complete",
+          "input_mode": "resize-2x",
+          "input_sha256": {
+            "jpg": "7fb0da645f38bb621126e46992d20189fdaa2daa1d7a465ff84db9ec306a9a67",
+            "musicxml": "2d752750d3b416f86eef744c66a5744b66eecdd9dc46d2bac47c9505ef94e6e6"
+          },
+          "derived_input_sha256": "ebca8564b610028b14f2ba5bb5e663e1874c42897c55dfb109ab54b15db6d870",
+          "reference_measure_numbers": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6"
+          ],
+          "import_status": "clean",
+          "document_created": true,
+          "models_used": null,
+          "recognized_measure_counts": [
+            8,
+            8,
+            8
+          ],
+          "metrics": {
+            "recognition": {
+              "status": "incompatible part or measure count",
+              "reference_part_measure_counts": [
+                6,
+                6
+              ],
+              "output_part_measure_counts": [
+                8,
+                8,
+                8
+              ]
+            },
+            "final": {
+              "status": "incompatible part or measure count",
+              "reference_part_measure_counts": [
+                6,
+                6
+              ],
+              "output_part_measure_counts": [
+                8,
+                8,
+                8
+              ]
+            }
+          },
+          "edit_source_roundtrip": true,
+          "playback": {
+            "notes": 170,
+            "zero_duration_notes_excluded": 0,
+            "reference_notes": 169,
+            "metrics": {
+              "pitch_multiset": {
+                "matched": 169,
+                "reference": 169,
+                "output": 170,
+                "f1": 0.9970501474926253
+              },
+              "onset": {
+                "reference": 169,
+                "output": 170,
+                "matched": 107,
+                "precision": 0.6294117647058823,
+                "recall": 0.6331360946745562,
+                "f1": 0.6312684365781711
+              },
+              "onset_and_duration": {
+                "reference": 169,
+                "output": 170,
+                "matched": 107,
+                "precision": 0.6294117647058823,
+                "recall": 0.6331360946745562,
+                "f1": 0.6312684365781711
+              },
+              "onset_strict": {
+                "reference": 169,
+                "output": 170,
+                "matched": 107,
+                "precision": 0.6294117647058823,
+                "recall": 0.6331360946745562,
+                "f1": 0.6312684365781711
+              },
+              "onset_and_duration_strict": {
+                "reference": 169,
+                "output": 170,
+                "matched": 107,
+                "precision": 0.6294117647058823,
+                "recall": 0.6331360946745562,
+                "f1": 0.6312684365781711
+              },
+              "complexity_reference": {
+                "notes": 169,
+                "shorter_than_32nd_share": 0.0,
+                "onset_off_16th_grid_share": 0.5680473372781065,
+                "onset_off_16th_and_triplet_grid_share": 0.0
+              },
+              "complexity_output": {
+                "notes": 170,
+                "shorter_than_32nd_share": 0.0,
+                "onset_off_16th_grid_share": 0.47058823529411764,
+                "onset_off_16th_and_triplet_grid_share": 0.0
+              },
+              "first_note_alignment_diagnostic": {
+                "shift_quarters": "0",
+                "onset": {
+                  "reference": 169,
+                  "output": 170,
+                  "matched": 107,
+                  "precision": 0.6294117647058823,
+                  "recall": 0.6331360946745562,
+                  "f1": 0.6312684365781711
+                },
+                "onset_and_duration": {
+                  "reference": 169,
+                  "output": 170,
+                  "matched": 107,
+                  "precision": 0.6294117647058823,
+                  "recall": 0.6331360946745562,
+                  "f1": 0.6312684365781711
+                }
+              },
+              "pulse_level_diagnostic": {
+                "1/2": {
+                  "onset": {
+                    "reference": 169,
+                    "output": 170,
+                    "matched": 28,
+                    "precision": 0.16470588235294117,
+                    "recall": 0.16568047337278108,
+                    "f1": 0.16519174041297935
+                  },
+                  "onset_and_duration": {
+                    "reference": 169,
+                    "output": 170,
+                    "matched": 5,
+                    "precision": 0.029411764705882353,
+                    "recall": 0.029585798816568046,
+                    "f1": 0.029498525073746312
+                  }
+                },
+                "2": {
+                  "onset": {
+                    "reference": 169,
+                    "output": 170,
+                    "matched": 29,
+                    "precision": 0.17058823529411765,
+                    "recall": 0.17159763313609466,
+                    "f1": 0.1710914454277286
+                  },
+                  "onset_and_duration": {
+                    "reference": 169,
+                    "output": 170,
+                    "matched": 0,
+                    "precision": 0.0,
+                    "recall": 0.0,
+                    "f1": 0.0
+                  }
+                }
+              }
+            }
+          },
+          "exports": {
+            "ly": {
+              "sha256": "1985196eea3710b58cb17dbe446c24adbe38ffa82dffb90c84d3e413dc3a8ae7",
+              "bytes": 6037
+            },
+            "pdf": {
+              "sha256": "2625f5fa7f477c4734b3dcfb3dccfcbb018a64550c7867980e9ddd749e4341c8",
+              "bytes": 61750
+            },
+            "midi": {
+              "sha256": "fccf43a1e4334d7ef8a1051b33088e0fd49bfc3fdf4b7bb41bc82d0664cb293c",
+              "bytes": 1715
+            },
+            "musicxml": {
+              "sha256": "79378d342089187eaa468dac69001e915d3249cf1ee2e7a99d58efbf67d5b69d",
+              "bytes": 41685
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

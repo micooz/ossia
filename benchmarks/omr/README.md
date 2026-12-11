@@ -1,5 +1,8 @@
 # Scan-to-score baseline
 
+The separate [OpenScore page probes](openscore/README.md) use pinned digital
+page images with per-page MusicXML references from different works.
+
 Run a product recognition service on five pinned CollabScore scanned pages,
 using `musicxml2ly`, a temporary backend data directory and real output
 jobs. The run retains the import report and recognized MusicXML when available,
