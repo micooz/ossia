@@ -6,12 +6,12 @@ uses isolated temporary data directories and does not modify the user's library.
 
 For pinned score, performance, and transcription cases with visual references,
 see the [corpus evaluation](../pipeline/README.md) and its
-[current report](report/baseline.json).
+[current report](report/notation-corpus.json).
 
 The [expanded URMP corpus](corpus-urmp-expanded.json) uses flute, violin and
 cello performance annotations with both MIDI-grid and Beat This! notation.
 Fetch the source files and derive references using the instructions in the
-[MuScriptor audio corpus](../audio/muscriptor/README.md). The [results](report/expanded.json)
+[MuScriptor audio corpus](../audio/muscriptor/README.md). The [results](report/urmp-performance.json)
 compare with score tracks whose alignment to the performances is not verified.
 
 The [GuitarSet beat probe](report/guitarset-beats.json) compares raw Beat This!

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ossia Benchmark 报告</title>
+    <style>
+      /* DASHBOARD_STYLE */
+    </style>
+  </head>
+  <body>
+    <header class="page-header">
+      <div class="wrap">
+        <p class="project">Ossia / Benchmark</p>
+        <h1>乐谱转换质量报告</h1>
+        <nav aria-label="报告目录"><!-- NAVIGATION --></nav>
+      </div>
+    </header>
+    <main class="wrap">
+      <aside class="reading-key" aria-label="图表说明">
+        <div class="current-only">
+          <div class="chart-legend" aria-label="图表颜色">
+            <span
+              ><i class="legend-swatch coverage-swatch" aria-hidden="true"></i>通过数 / 样本数</span
+            >
+            <span><i class="legend-swatch quality-swatch" aria-hidden="true"></i>平均 F1</span>
+            <span class="legend-scale">满格为 100%</span>
+          </div>
+          <dl class="metric-notes">
+            <div>
+              <dt>F1</dt>
+              <dd>综合衡量漏掉和多出的音符，越接近 100% 越好。</dd>
+            </div>
+            <div>
+              <dt>评分样本</dt>
+              <dd>同一列只计算各条有评分路线都能评分的样本。失败样本计入总数。</dd>
+            </div>
+            <div>
+              <dt>样本数量</dt>
+              <dd>“共同”表示参与平均的样本数，“有分”表示该路线已评分的样本数。</dd>
+            </div>
+            <div>
+              <dt>起音＋时值</dt>
+              <dd>要求音高、起音和时值均匹配。</dd>
+            </div>
+          </dl>
+        </div>
+        <p class="comparison-only" hidden>
+          上方是基准 A，下方是对照 B。差值等于 B 减 A，单位为百分点。F1
+          差值只计算输入、参考谱和评分方法相同的样本。通过率差值要求整组样本相同。
+        </p>
+      </aside>
+      <section id="compare" class="compare-controls" aria-label="运行对比" hidden>
+        <div class="run-pickers">
+          <label
+            >基准 A
+            <select id="run-before">
+              <option value="">选择运行</option>
+            </select></label
+          >
+          <label
+            >对照 B
+            <select id="run-after">
+              <option value="">选择运行</option>
+            </select></label
+          >
+        </div>
+        <p id="comparison-status" role="status"></p>
+      </section>
+      <!-- CHARTS -->
+    </main>
+    <footer class="wrap">
+      生成于
+      <!-- GENERATED -->
+    </footer>
+    <script type="application/json" id="archived-runs">
+      <!-- ARCHIVED_RUNS -->
+    </script>
+    <script>
+      /* COMPARE_SCRIPT */
+    </script>
+  </body>
+</html>

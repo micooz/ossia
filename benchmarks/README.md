@@ -22,3 +22,48 @@ Run the commands from the repository root. Store benchmark runs and comparison
 results in the Git-ignored `.bench/` directory, with a separate directory for
 each run. Each route's `report/` contains tracked summaries. The
 [sample catalog](../samples/README.md) describes input data.
+
+## Visual report
+
+Generate a self-contained HTML report of the main metrics for OMR, MIDI,
+MusicXML, MobiMML Piano, and MuScriptor:
+
+```sh
+python3 benchmarks/dashboard/generate.py
+```
+
+Open `.bench/report.html` locally. Each chart shows completion or export
+counts and the main F1 scores side by side. F1 is averaged over matching
+inputs and references with scores for each variant that has any scores. Each
+cell shows both the shared and available sample counts. Follow the source
+links for case-level results and provenance.
+
+After running benchmarks, update the corresponding summaries and rerun the
+command. The report reads the summaries selected in
+[`dashboard/panels.py`](dashboard/panels.py). Use `--output PATH` to choose
+another destination.
+
+### Compare two complete runs
+
+After each full pass, archive the dashboard summaries before replacing them
+with another run's results:
+
+```sh
+python3 benchmarks/dashboard/generate.py --save-run before
+# Run the benchmarks again and update the dashboard's source summaries.
+python3 benchmarks/dashboard/generate.py --save-run after
+```
+
+Open `.bench/report.html` and choose any two saved runs. The existing charts
+show both values and their difference in percentage points. F1 differences
+use cases with matching inputs, references, route options and evaluator
+hashes. Coverage differences use the complete matching cohort. Where these
+conditions cannot be verified, the report displays the available values
+without a difference.
+
+Snapshots are stored under `.bench/report-runs/`. Each name can be used once.
+A snapshot captures the current source summaries for every chart, including
+failed cases, and does not run the benchmarks. For a complete set kept
+outside the repository summaries, pass `--summary-root PATH` with the same
+relative layout as `benchmarks/`. Use `--runs-dir PATH` to select an
+alternate snapshot directory.

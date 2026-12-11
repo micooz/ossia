@@ -81,12 +81,25 @@ def inputs(case, data, catalog):
 
 def reference_playback(reference, numbers, directory, engine):
     tree = ET.parse(reference)
+    empty_dynamics = 0
     for part in tree.getroot().findall("part"):
         if [m.get("number") for m in part.findall("measure")[:len(numbers)]] != numbers:
             raise ValueError("reference page is not a contiguous prefix in every part")
         for measure in part.findall("measure"):
             if measure.get("number") not in numbers:
                 part.remove(measure)
+                continue
+            for direction in measure.findall("direction"):
+                for kind in direction.findall("direction-type"):
+                    for dynamics in kind.findall("dynamics"):
+                        for element in dynamics.findall("other-dynamics"):
+                            if not len(element) and not (element.text or "").strip():
+                                dynamics.remove(element)
+                                empty_dynamics += 1
+                        if not len(dynamics):
+                            kind.remove(dynamics)
+                    if not len(kind):
+                        ET.SubElement(kind, "words")
     selected = directory / "reference-page.musicxml"
     tree.write(selected, encoding="utf-8", xml_declaration=True)
     ly = directory / "reference-page.ly"
@@ -98,7 +111,9 @@ def reference_playback(reference, numbers, directory, engine):
     source = ly.read_text()
     if "\\layout {}" not in source:
         raise ValueError("reference converter did not produce an expected score layout")
-    ly.write_text(source.replace("\\layout {}", "\\layout {}\n  \\midi { \\tempo 4 = 100 }"))
+    # Key metadata can exceed MIDI's range. Note scoring uses sounded pitches.
+    playback = r"\midi { \tempo 4 = 100 \context { \Staff \remove Key_performer } }"
+    ly.write_text(source.replace("\\layout {}", f"\\layout {{}}\n  {playback}"))
     compile_result = subprocess.run([str(engine / "bin/lilypond"), "-dno-print-pages", "-o",
                                      str(directory / "reference-page"), str(ly)],
                                     capture_output=True, text=True, timeout=180)
@@ -106,7 +121,11 @@ def reference_playback(reference, numbers, directory, engine):
     midi_path = directory / "reference-page.midi"
     if compile_result.returncode or not midi_path.is_file():
         raise ValueError("reference MIDI rendering failed")
-    return read_midi(midi_path)
+    result = read_midi(midi_path)
+    result["reference_preparation"] = {"empty_dynamics_removed": empty_dynamics,
+                                       "key_metadata_emitted": False,
+                                       "reference_midi_sha256": digest(midi_path)}
+    return result
 
 
 def run(args):
@@ -320,6 +339,7 @@ def run(args):
                         try:
                             reference = reference_playback(files["musicxml"], numbers, directory, args.engine)
                             row["playback"]["reference_notes"] = len(reference["notes"])
+                            row["playback"]["reference_preparation"] = reference["reference_preparation"]
                             row["playback"]["metrics"] = evaluate(reference["notes"], midi["notes"])
                         except (OSError, EOFError, ValueError, ET.ParseError, mido.midifiles.meta.KeySignatureError,
                                 subprocess.SubprocessError) as exc:

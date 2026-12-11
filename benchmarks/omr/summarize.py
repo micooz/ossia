@@ -27,7 +27,8 @@ def summary(label, path):
                 "edit_source_roundtrip") if key in row}
         if "playback" in row:
             case["playback"] = {key: value for key, value in row["playback"].items()
-                                if key in ("notes", "reference_notes", "zero_duration_notes_excluded", "metrics", "reference_status")}
+                                if key in ("notes", "reference_notes", "zero_duration_notes_excluded", "metrics",
+                                           "reference_status", "reference_preparation")}
         case["exports"] = {name: {key: value for key, value in details.items() if key in ("sha256", "bytes", "status")}
                            for name, details in row.get("exports", {}).items()}
         initial = path / row["id"] / "import-initial.json"

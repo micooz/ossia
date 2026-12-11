@@ -1,6 +1,6 @@
 # MuScriptor audio baseline
 
-The [corpus](corpus.json) and [current report](report/baseline.json)
+The [corpus](corpus.json) and [current report](report/urmp-flute.json)
 cover WAV transcription with and without an instrument constraint and the
 resulting score. Run it with the [shared score pipeline](../../pipeline/README.md#audio-inputs).
 The [decoder benchmark](decoder/benchmark_decoder.py) measures model performance
@@ -35,6 +35,10 @@ with both model directories.
 The [expanded corpus](corpus-expanded.json) adds URMP flute and violin from
 Spring and cello from Jupiter. `corpus-expanded-beat.json` uses Beat This!,
 and the `corpus-expanded-medium-*` manifests select the medium variants.
+`corpus-expanded-medium-fp16-beat.json` and
+`corpus-expanded-medium-fp8-beat.json` use the same recordings with explicit
+Beat This! beat selection. Supply the corresponding medium model and
+`--beat-model-dir` when running either manifest.
 Fetch the pinned source files and derive the two MIDI references with:
 
 ```sh
@@ -45,7 +49,7 @@ Fetch the pinned source files and derive the two MIDI references with:
 The performance reference is derived from note annotations and the score
 reference from a selected score track. The latter is not independently aligned
 to the recording. These are exploratory excerpts, with source terms and model
-training overlap still to be verified. See [expanded results](report/expanded.json).
+training overlap still to be verified. See [expanded results](report/urmp-performances.json).
 
 The [GuitarSet corpus](corpus-guitarset.json) adds six players, with a solo and
 an accompaniment performance for each. Audio is the 16 kHz microphone version
@@ -88,14 +92,17 @@ The [GuitarSet report](report/guitarset.json) retains four runs measured on
 2026-12-11 on macOS arm64. With a 50 ms onset tolerance,
 the three conditioned variants completed 12/12 cases each; unconditioned Small
 completed 11/12, with `02_BN3-119-G_solo` rejected because the output included
-percussion notation. Mean per-case transcription F1 on the six solo and six
+percussion notation. The standalone worker reproduced the raw transcription,
+including one percussion-channel note, so the report includes its
+transcription score. Final score playback remains unscored for that case.
+Mean per-case transcription F1 on the six solo and six
 accompaniment excerpts was:
 
-| Variant | Solo onset | Solo onset + duration | Accompaniment onset | Accompaniment onset + duration |
-| --- | ---: | ---: | ---: | ---: |
-| Small, conditioned | 0.850 | 0.545 | 0.774 | 0.259 |
-| Medium FP16, conditioned | 0.891 | 0.574 | 0.723 | 0.207 |
-| Medium FP8, conditioned | 0.887 | 0.568 | 0.733 | 0.218 |
+| Variant                  | Solo onset | Solo onset + duration | Accompaniment onset | Accompaniment onset + duration |
+| ------------------------ | ---------: | --------------------: | ------------------: | -----------------------------: |
+| Small, conditioned       |      0.850 |                 0.545 |               0.774 |                          0.259 |
+| Medium FP16, conditioned |      0.891 |                 0.574 |               0.723 |                          0.207 |
+| Medium FP8, conditioned  |      0.887 |                 0.568 |               0.733 |                          0.218 |
 
 Each column is a macro average over six paired performances; do not interpret it
 as a population estimate. Accompaniment has lower combined scores in this
@@ -107,12 +114,12 @@ The [stage diagnostics](report/guitarset-diagnostics.json) rescore retained
 transcription and playback MIDI after checking their hashes. For conditioned
 Small on these samples, summed counts are:
 
-| Input | Stage | Onset matches | Unmatched reference | Unmatched output | Duration mismatch among onset matches |
-| --- | --- | ---: | ---: | ---: | ---: |
-| Six solo excerpts | Transcription | 427 | 58 | 77 | 150 |
-| Six solo excerpts | Playback | 341 | 144 | 163 | 131 |
-| Six accompaniment excerpts | Transcription | 843 | 259 | 308 | 504 |
-| Six accompaniment excerpts | Playback | 707 | 395 | 444 | 445 |
+| Input                      | Stage         | Onset matches | Unmatched reference | Unmatched output | Duration mismatch among onset matches |
+| -------------------------- | ------------- | ------------: | ------------------: | ---------------: | ------------------------------------: |
+| Six solo excerpts          | Transcription |           427 |                  58 |               77 |                                   150 |
+| Six solo excerpts          | Playback      |           341 |                 144 |              163 |                                   131 |
+| Six accompaniment excerpts | Transcription |           843 |                 259 |              308 |                                   504 |
+| Six accompaniment excerpts | Playback      |           707 |                 395 |              444 |                                   445 |
 
 The reference is the same performance annotation at both stages. Playback
 timing can change during notation, so these differences do not by themselves

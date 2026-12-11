@@ -1,10 +1,10 @@
 # OMR report
 
 [copisteria-baseline.json](copisteria-baseline.json) is the current Copisteria scan-to-score baseline;
-[comparison.json](comparison.json) records the service, input variant and
+[collabscore-routes.json](collabscore-routes.json) records the service, input variant and
 converter probes. Its Copisteria original-input run was measured separately;
 compare provenance before using it to assess a change in the baseline. The
-separate [MusicXML conversion report](../../musicxml/report/comparison.json)
+separate [MusicXML conversion report](../../musicxml/report/converter-fixtures.json)
 contains the standalone converter comparison. The JSON files are the source of
 measured results and provenance; see the [runner guide](../README.md) for
 metrics, inputs and limitations.
@@ -47,8 +47,10 @@ reviewed LilyPond source has SHA-256
 `90051f9bb3fc7b21452f59c7ecfe23b1c545677feafd6451bcf754064aebc55e`.
 
 Audiveris diagnostics for the original scans reported insufficient staff-line
-spacing. The playback reference for R165_1 could not be parsed because of an
-unsupported key signature. Consult the full local artifacts for diagnostics.
+spacing. The original and 2× Copisteria and homr comparisons include rescored
+playback for R165_1. The reference MIDI omits out-of-range key signature
+metadata and retains the sounding notes used by the scorer. The Audiveris 2×
+retry for R165_1 still failed during recognition.
 
 The recorded runs used a dirty workspace, so their Git commit alone does not
 reconstruct the executable. The service comparison ran concurrently and does

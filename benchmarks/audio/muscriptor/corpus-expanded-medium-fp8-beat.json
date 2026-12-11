@@ -1,0 +1,173 @@
+[
+  {
+    "id": "urmp-spring-flute-muscriptor-medium-fp8-beat-this",
+    "group": "audio-performance",
+    "split": "exploratory",
+    "title": "08_Spring_fl_vn",
+    "instrument": "flutes",
+    "publisher": "https://labsites.rochester.edu/air/projects/URMP.html",
+    "license": "URMP mirror; source terms require verification",
+    "modelService": "muscriptor-medium-fp8",
+    "audioOptions": {
+      "instruments": ["flutes"]
+    },
+    "midiNotation": {
+      "engine": "ossia",
+      "beatSource": "beat-this"
+    },
+    "files": {
+      "input": {
+        "path": "audio/urmp/08_Spring_fl_vn/AuSep_1_fl_08_Spring.wav",
+        "sha256": "595d9a858fcecb0478692a806b961c967f6309de01e58821a4ce69de10fa5d30",
+        "url": "https://huggingface.co/datasets/J1mmymm/MIMuT_Data_v2/resolve/3a62b3a1c8bb263a6a6ac37559070339ddb81080/data/urmp/urmp_yourmt3_16k/08_Spring_fl_vn/AuSep_1_fl_08_Spring.wav"
+      },
+      "annotations": {
+        "path": "audio/urmp/08_Spring_fl_vn/Notes_1_fl_08_Spring.txt",
+        "sha256": "70cbb79326ac89f10cdb4424d24aca0098d173dda632fdc30bfbc8eacc1f1c05",
+        "url": "https://huggingface.co/datasets/J1mmymm/MIMuT_Data_v2/resolve/3a62b3a1c8bb263a6a6ac37559070339ddb81080/data/urmp/urmp_yourmt3_16k/08_Spring_fl_vn/Notes_1_fl_08_Spring.txt"
+      },
+      "raw_score_midi": {
+        "path": "audio/urmp/08_Spring_fl_vn/Sco_08_Spring_fl_vn.mid",
+        "sha256": "8d0d05ae5ff8fc5e517afc64c28335499d9bcd248a609b7f38ee0c9c9d48a983",
+        "url": "https://huggingface.co/datasets/J1mmymm/MIMuT_Data_v2/resolve/3a62b3a1c8bb263a6a6ac37559070339ddb81080/data/urmp/urmp_yourmt3_16k/08_Spring_fl_vn/Sco_08_Spring_fl_vn.mid"
+      },
+      "reference_visual": {
+        "path": "audio/urmp/08_Spring_fl_vn/Sco_08_Spring_fl_vn.pdf",
+        "sha256": "e115be31d26ca632571e89372089457f039635b41f02663de46aab834303190a",
+        "url": "https://huggingface.co/datasets/J1mmymm/MIMuT_Data_v2/resolve/3a62b3a1c8bb263a6a6ac37559070339ddb81080/data/urmp/urmp_yourmt3_16k/08_Spring_fl_vn/Sco_08_Spring_fl_vn.pdf"
+      },
+      "performance_reference": {
+        "path": "audio/urmp-derived/spring-flute/performance_reference.mid",
+        "sha256": "3047664b5dad5a8593600d8c69b3ddde6a1c96549b67ffba9c6c6d8250209382",
+        "derived": {
+          "kind": "urmp_notes",
+          "source": "annotations",
+          "program": 73
+        }
+      },
+      "reference_midi": {
+        "path": "audio/urmp-derived/spring-flute/reference_midi.mid",
+        "sha256": "0287827ce856031c42626bd4c689f93f947f1c7dde4f7e1b074d7a55a2a7ffbb",
+        "derived": {
+          "kind": "score_track",
+          "source": "raw_score_midi",
+          "track": 1
+        }
+      }
+    }
+  },
+  {
+    "id": "urmp-spring-violin-muscriptor-medium-fp8-beat-this",
+    "group": "audio-performance",
+    "split": "exploratory",
+    "title": "08_Spring_fl_vn",
+    "instrument": "violin",
+    "publisher": "https://labsites.rochester.edu/air/projects/URMP.html",
+    "license": "URMP mirror; source terms require verification",
+    "modelService": "muscriptor-medium-fp8",
+    "audioOptions": {
+      "instruments": ["violin"]
+    },
+    "midiNotation": {
+      "engine": "ossia",
+      "beatSource": "beat-this"
+    },
+    "files": {
+      "input": {
+        "path": "audio/urmp/08_Spring_fl_vn/AuSep_2_vn_08_Spring.wav",
+        "sha256": "bfa0c3038f58126730fa3e2ec4a6cd5740cfa18a12173f4bef6de54b01ca5e1a",
+        "url": "https://huggingface.co/datasets/J1mmymm/MIMuT_Data_v2/resolve/3a62b3a1c8bb263a6a6ac37559070339ddb81080/data/urmp/urmp_yourmt3_16k/08_Spring_fl_vn/AuSep_2_vn_08_Spring.wav"
+      },
+      "annotations": {
+        "path": "audio/urmp/08_Spring_fl_vn/Notes_2_vn_08_Spring.txt",
+        "sha256": "711934ba728f02bff3906b590589efe7b0f621677f262ca1cb0ebdfc1ab15c09",
+        "url": "https://huggingface.co/datasets/J1mmymm/MIMuT_Data_v2/resolve/3a62b3a1c8bb263a6a6ac37559070339ddb81080/data/urmp/urmp_yourmt3_16k/08_Spring_fl_vn/Notes_2_vn_08_Spring.txt"
+      },
+      "raw_score_midi": {
+        "path": "audio/urmp/08_Spring_fl_vn/Sco_08_Spring_fl_vn.mid",
+        "sha256": "8d0d05ae5ff8fc5e517afc64c28335499d9bcd248a609b7f38ee0c9c9d48a983",
+        "url": "https://huggingface.co/datasets/J1mmymm/MIMuT_Data_v2/resolve/3a62b3a1c8bb263a6a6ac37559070339ddb81080/data/urmp/urmp_yourmt3_16k/08_Spring_fl_vn/Sco_08_Spring_fl_vn.mid"
+      },
+      "reference_visual": {
+        "path": "audio/urmp/08_Spring_fl_vn/Sco_08_Spring_fl_vn.pdf",
+        "sha256": "e115be31d26ca632571e89372089457f039635b41f02663de46aab834303190a",
+        "url": "https://huggingface.co/datasets/J1mmymm/MIMuT_Data_v2/resolve/3a62b3a1c8bb263a6a6ac37559070339ddb81080/data/urmp/urmp_yourmt3_16k/08_Spring_fl_vn/Sco_08_Spring_fl_vn.pdf"
+      },
+      "performance_reference": {
+        "path": "audio/urmp-derived/spring-violin/performance_reference.mid",
+        "sha256": "c6eecd8ae35a99063d2048bf66e2e83ca60f8290e679fd5f7eb5b4e056e874da",
+        "derived": {
+          "kind": "urmp_notes",
+          "source": "annotations",
+          "program": 40
+        }
+      },
+      "reference_midi": {
+        "path": "audio/urmp-derived/spring-violin/reference_midi.mid",
+        "sha256": "58d0a52dd83414b3c736bbe78ecb480e11e93fae063b9659d97fe16e7b8ffd25",
+        "derived": {
+          "kind": "score_track",
+          "source": "raw_score_midi",
+          "track": 2
+        }
+      }
+    }
+  },
+  {
+    "id": "urmp-jupiter-cello-muscriptor-medium-fp8-beat-this",
+    "group": "audio-performance",
+    "split": "exploratory",
+    "title": "01_Jupiter_vn_vc",
+    "instrument": "cello",
+    "publisher": "https://labsites.rochester.edu/air/projects/URMP.html",
+    "license": "URMP mirror; source terms require verification",
+    "modelService": "muscriptor-medium-fp8",
+    "audioOptions": {
+      "instruments": ["cello"]
+    },
+    "midiNotation": {
+      "engine": "ossia",
+      "beatSource": "beat-this"
+    },
+    "files": {
+      "input": {
+        "path": "audio/urmp/01_Jupiter_vn_vc/AuSep_2_vc_01_Jupiter.wav",
+        "sha256": "18e4fbe7eba4d7ac9ee58d7f2e69e422649445111366b727a37708468bd292ce",
+        "url": "https://huggingface.co/datasets/J1mmymm/MIMuT_Data_v2/resolve/3a62b3a1c8bb263a6a6ac37559070339ddb81080/data/urmp/urmp_yourmt3_16k/01_Jupiter_vn_vc/AuSep_2_vc_01_Jupiter.wav"
+      },
+      "annotations": {
+        "path": "audio/urmp/01_Jupiter_vn_vc/Notes_2_vc_01_Jupiter.txt",
+        "sha256": "c58ed961b94d5861a6a078a128972a09f12acb2dddfef75c1149176c5acf5512",
+        "url": "https://huggingface.co/datasets/J1mmymm/MIMuT_Data_v2/resolve/3a62b3a1c8bb263a6a6ac37559070339ddb81080/data/urmp/urmp_yourmt3_16k/01_Jupiter_vn_vc/Notes_2_vc_01_Jupiter.txt"
+      },
+      "raw_score_midi": {
+        "path": "audio/urmp/01_Jupiter_vn_vc/Sco_01_Jupiter_vn_vc.mid",
+        "sha256": "e9793a13783581bfea88959e74b4309d70b34813f8782622e6f6aa6a0876e10c",
+        "url": "https://huggingface.co/datasets/J1mmymm/MIMuT_Data_v2/resolve/3a62b3a1c8bb263a6a6ac37559070339ddb81080/data/urmp/urmp_yourmt3_16k/01_Jupiter_vn_vc/Sco_01_Jupiter_vn_vc.mid"
+      },
+      "reference_visual": {
+        "path": "audio/urmp/01_Jupiter_vn_vc/Sco_01_Jupiter_vn_vc.pdf",
+        "sha256": "129700bda7d1be89b515290f82216d10a639ce82a732434e97c9793e8b6d01ca",
+        "url": "https://huggingface.co/datasets/J1mmymm/MIMuT_Data_v2/resolve/3a62b3a1c8bb263a6a6ac37559070339ddb81080/data/urmp/urmp_yourmt3_16k/01_Jupiter_vn_vc/Sco_01_Jupiter_vn_vc.pdf"
+      },
+      "performance_reference": {
+        "path": "audio/urmp-derived/jupiter-cello/performance_reference.mid",
+        "sha256": "46ab99b90fcc56b044f34dce266160554bd0043fa09ae0682450171e5c23340d",
+        "derived": {
+          "kind": "urmp_notes",
+          "source": "annotations",
+          "program": 42
+        }
+      },
+      "reference_midi": {
+        "path": "audio/urmp-derived/jupiter-cello/reference_midi.mid",
+        "sha256": "accb6fa33588e545955bb736a444f1c20d353f07a830cbb320654f5d4858cb07",
+        "derived": {
+          "kind": "score_track",
+          "source": "raw_score_midi",
+          "track": 2
+        }
+      }
+    }
+  }
+]

@@ -1,6 +1,6 @@
 # Piano audio baseline
 
-The [corpus](corpus.json) and [current report](report/baseline.json)
+The [corpus](corpus.json) and [current report](report/maestro-sample.json)
 cover WAV transcription with MobiMML Piano and the resulting score. Run it
 with the [shared score pipeline](../../pipeline/README.md#audio-inputs),
 which documents the metrics and reference limitations.
@@ -17,9 +17,11 @@ automatically fetched: use the source and preprocessing details in the
 [sample catalog](../../../samples/README.md#midi-audio-and-private-files)
 and verify every resulting hash against the manifest before running. These are
 exploratory samples; score alignment, training overlap and score readability
-are not established by performance-event matching. The [expanded results](report/expanded.json)
+are not established by performance-event matching. The [expanded results](report/maestro-performances.json)
 retain transcription and playback measurements separately.
 
 On the Liszt excerpt, the DuET route failed during LilyPond compilation because
 the converter output contained an undefined `\slashed` command. The run
-retains that failure; the other cases must be read individually in the report.
+retains that failure. The standalone transcription score is available and
+uses MIDI that matches the retained grid route transcription byte for byte.
+Final score playback remains unscored.

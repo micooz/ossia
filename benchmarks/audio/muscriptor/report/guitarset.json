@@ -2264,7 +2264,42 @@
             "beatSource": "midi"
           },
           "exports_sha256": {},
-          "export_integrity": {}
+          "export_integrity": {},
+          "transcription_metrics": {
+            "onset_tolerance_seconds": 0.05,
+            "onset": {
+              "reference": 98,
+              "output": 101,
+              "matched": 92,
+              "precision": 0.9108910891089109,
+              "recall": 0.9387755102040817,
+              "f1": 0.9246231155778895
+            },
+            "onset_and_duration": {
+              "reference": 98,
+              "output": 101,
+              "matched": 78,
+              "precision": 0.7722772277227723,
+              "recall": 0.7959183673469388,
+              "f1": 0.7839195979899497
+            }
+          },
+          "transcription_backfill": {
+            "method": "standalone transcription worker, import status retained",
+            "worker": [
+              "muscriptor",
+              "unified-small-fp32"
+            ],
+            "cli_sha256": "58b1cdc6187db92c6cf036c670c190bf93fd9a4dbe80f5b7b400957fbb5ab865",
+            "audio_model_sha256": {
+              "small-conditioner.onnx": "a9bd52b8857555e49999e8c8d826e9cfdbf6a8dd765663fb71410d1ffe4ebdeb",
+              "small-decoder-fp32.onnx": "df826801dc26f767080b190af5d2d6961aca20617306f75bc9a84d1a4a8aa237"
+            },
+            "audio_metrics_sha256": "d3097d02e91200d9945bbb1f50fcc055f347b1346ab45aa267117725b4d912af",
+            "metrics_sha256": "577a2f69e94085fb4547c54f37d9b5332ffee90e2972f606eca6964e5db2a4bb",
+            "transcription_midi_sha256": "c3b6dfe4086ec189364bac6e8291e5888918e93cb19d40db172311184bd1a190",
+            "percussion_channel_attacks": 1
+          }
         },
         {
           "id": "guitarset-02_BN3-119-G_comp-unconditioned",

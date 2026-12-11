@@ -137,21 +137,23 @@ licenses, derivations, and hashes. Some sources restrict commercial use or have
 mirror terms that require verification. Check score correspondence, repeats,
 and movement boundaries for each case.
 
-The [model corpus](../midi/corpus-models.json) runs the same piano performance with automatic beat
-selection and DuET. Supply `--beat-model-dir` and `--duet-model-dir` for those
-cases. `modelsUsed` and losses record the observed route; auto can fall back.
-The tracked [MIDI baseline](../midi/report/baseline.json)
+The [model corpus](../midi/corpus-models.json) runs the piano performance with
+DuET. Supply `--duet-model-dir` for this case. The main MIDI corpus evaluates
+the same performance with the MIDI grid and explicit Beat This! selection.
+The tracked [MIDI baseline](../midi/report/notation-corpus.json)
 is generated from complete runs:
 
 ```sh
 .bench/midi-venv/bin/python benchmarks/pipeline/summarize.py \
   --run corpus .bench/midi-corpus-run/results.json benchmarks/midi/corpus.json \
   --run models .bench/midi-models-run/results.json benchmarks/midi/corpus-models.json \
-  --output benchmarks/midi/report/baseline.json
+  --output benchmarks/midi/report/notation-corpus.json
 ```
 
 Use the same interpreter and dependencies as the corpus run. The summary rejects
 incomplete runs or mismatched manifests; full outputs remain in `.bench/`.
+The tracked results include the earlier automatic beat selection case; rerun
+the model corpus before regenerating the summary against its current manifest.
 The current results do not record Git state and the corpus run does not record
 per-case model provenance. A binary hash alone does not establish its revision.
 
@@ -197,8 +199,8 @@ tracked diff. Those records do not prove which source built the CLI; executable
 and evaluator hashes identify the files actually used.
 
 Use `summarize.py` as above, with the relevant audio run and manifest, to replace
-the [piano](../audio/mobimml-piano/report/baseline.json) or
-[MuScriptor](../audio/muscriptor/report/baseline.json)
+the [piano](../audio/mobimml-piano/report/maestro-sample.json) or
+[MuScriptor](../audio/muscriptor/report/urmp-flute.json)
 report. The complete artifacts remain under `.bench/`.
 
 Compare two audio runs with their original manifests:

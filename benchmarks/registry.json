@@ -117,19 +117,19 @@
       "limits": "Transcription MIDI is imported as MIDI, so Beat This! uses synthesized audio; not WAV-to-score end-to-end. Split and model overlap require review."
     },
     "midi-baseline": {
-      "path": "benchmarks/midi/report/baseline.json",
+      "path": "benchmarks/midi/report/notation-corpus.json",
       "kind": "benchmark",
       "coverage": "Product MIDI import with grid, Beat This!, auto and DuET; PDF, LilyPond and playback MIDI with reference event metrics.",
       "limits": "Small corpus; performance/score alignment, visual quality and model training overlap are not established. Run Git state and some per-case model provenance were not recorded."
     },
     "audio-piano-baseline": {
-      "path": "benchmarks/audio/mobimml-piano/report/baseline.json",
+      "path": "benchmarks/audio/mobimml-piano/report/maestro-sample.json",
       "kind": "benchmark",
       "coverage": "One piano WAV through MobiMML, MIDI-grid notation, import and export; transcription and final playback compared with performance MIDI.",
       "limits": "One exploratory excerpt; no aligned score reference, visual review or independent training-overlap assessment."
     },
     "audio-muscriptor-baseline": {
-      "path": "benchmarks/audio/muscriptor/report/baseline.json",
+      "path": "benchmarks/audio/muscriptor/report/urmp-flute.json",
       "kind": "benchmark",
       "coverage": "One flute WAV through MuScriptor Small FP32, unconditioned and flute-conditioned, then notation, import and export; transcription and final playback compared with performance annotation.",
       "limits": "One exploratory excerpt; score-to-recording alignment, visual quality and model training overlap are not established."
@@ -225,7 +225,13 @@
         "packages/ossia-backend/src/core/model_services.rs",
         "packages/ossia-backend/src/core/omr/mod.rs"
       ],
-      "evidence": ["omr-service-comparison", "omr-openscore", "audiveris-tests", "samples", "musicxml-native"],
+      "evidence": [
+        "omr-service-comparison",
+        "omr-openscore",
+        "audiveris-tests",
+        "samples",
+        "musicxml-native"
+      ],
       "baseline_status": "partial"
     },
     {

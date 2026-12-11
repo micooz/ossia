@@ -11,7 +11,7 @@ python3 benchmarks/musicxml/run.py \
   --desktop target/debug/ossia-desktop \
   --lilypond-bin vendor/lilypond/2.26.0-darwin-arm64/bin \
   --output .bench/musicxml-comparison.json \
-  --report benchmarks/musicxml/report/comparison.json --check
+  --report benchmarks/musicxml/report/converter-fixtures.json --check
 ```
 
 Use the appropriate bundled LilyPond directory on the host. Add `--check` to
@@ -44,7 +44,7 @@ staff and voice identifiers in independent parts may collide. Microtonal pitch,
 grace notes, all rest events, and cross-measure voice identity are not audited.
 For unsupported probe output the report records a rejection rather than a pass.
 
-The current [recorded comparison](report/comparison.json) includes per-case
+The current [recorded comparison](report/converter-fixtures.json) includes per-case
 results and provenance. `--report` replaces it atomically after a completed run
 and requires `--output` for the complete results and diagnostic logs. It records
 the executable, converter, engine, evaluator, fixture and environment hashes;

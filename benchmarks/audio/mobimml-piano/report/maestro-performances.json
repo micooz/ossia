@@ -1343,7 +1343,40 @@
             "engine": "duet"
           },
           "exports_sha256": {},
-          "export_integrity": {}
+          "export_integrity": {},
+          "transcription_metrics": {
+            "onset_tolerance_seconds": 0.05,
+            "onset": {
+              "reference": 1150,
+              "output": 1119,
+              "matched": 1091,
+              "precision": 0.9749776586237712,
+              "recall": 0.948695652173913,
+              "f1": 0.9616571176729837
+            },
+            "onset_and_duration": {
+              "reference": 1150,
+              "output": 1119,
+              "matched": 499,
+              "precision": 0.4459338695263628,
+              "recall": 0.4339130434782609,
+              "f1": 0.4398413397972675
+            }
+          },
+          "transcription_backfill": {
+            "method": "standalone transcription worker, import status retained",
+            "worker": [
+              "mobimml-piano"
+            ],
+            "cli_sha256": "58b1cdc6187db92c6cf036c670c190bf93fd9a4dbe80f5b7b400957fbb5ab865",
+            "audio_model_sha256": {
+              "piano_transcription.onnx": "0e451a3dc04c4eba1b7ba980264ccaeafe45b115252d3d5892bbc5764c45356e"
+            },
+            "audio_metrics_sha256": "d3097d02e91200d9945bbb1f50fcc055f347b1346ab45aa267117725b4d912af",
+            "metrics_sha256": "577a2f69e94085fb4547c54f37d9b5332ffee90e2972f606eca6964e5db2a4bb",
+            "transcription_midi_sha256": "91bf88e6527c4994cd29f2b816777a0a5d255e243038db3c02cadd66034c2456",
+            "percussion_channel_attacks": 0
+          }
         },
         {
           "id": "rachmaninoff-23-6-mobimml-beat-this",

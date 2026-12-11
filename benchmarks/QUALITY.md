@@ -38,10 +38,10 @@ The table summarizes the gaps that matter for the next baseline work:
 | O3     | Same-input scan comparison, native recognition comparison and CLI/backend conversion comparison                         | Broader independent final-score quality and multipage accuracy                                     |
 | O4     | Backend remote-service and API tests; one controlled loopback API check                                                 | Outside the baseline scope                                                                         |
 | O5     | Enhancement operation tests; one paired low-resolution scan                                                             | Broader same-image enhancement-to-final-score comparisons                                          |
-| M1–M3  | [MIDI baseline](midi/report/baseline.json), corpus evaluation and beat-grid unit tests                                  | More performance inputs, independent alignment, score/voice/visual quality and per-case provenance |
+| M1–M3  | [MIDI baseline](midi/report/notation-corpus.json), corpus evaluation and beat-grid unit tests                           | More performance inputs, independent alignment, score/voice/visual quality and per-case provenance |
 | M4     | MIDI baseline on one piano performance, DuET feature and MusicXML tests                                                 | Representative piano performance corpus and independently aligned score quality                    |
-| A1     | [Piano WAV baseline](audio/mobimml-piano/report/baseline.json), adapter and model tests                                 | More recordings and independently aligned notation references                                      |
-| A2     | [MuScriptor WAV baseline](audio/muscriptor/report/baseline.json), adapter and decoder tests                             | More recordings, model variants and independently aligned notation references                      |
+| A1     | [Piano WAV baseline](audio/mobimml-piano/report/maestro-sample.json), adapter and model tests                           | More recordings and independently aligned notation references                                      |
+| A2     | [MuScriptor WAV baseline](audio/muscriptor/report/urmp-flute.json), adapter and decoder tests                           | More recordings, model variants and independently aligned notation references                      |
 
 See [verification](../docs/verify.md) for exact commands and prerequisites,
 [samples](../samples/README.md) for provenance and acquisition, and each
@@ -59,9 +59,9 @@ coverage. Failure and unscored cases remain in the reports. Legacy MuScriptor
 medium INT4 is filtered from current user selections; its rejected probe does
 not measure inference.
 
-The [expanded piano](audio/mobimml-piano/report/expanded.json),
-[instrument audio](audio/muscriptor/report/expanded.json), and
-[instrument MIDI](midi/report/expanded.json) reports add exploratory performance
+The [expanded piano](audio/mobimml-piano/report/maestro-performances.json),
+[instrument audio](audio/muscriptor/report/urmp-performances.json), and
+[instrument MIDI](midi/report/urmp-performance.json) reports add exploratory performance
 examples. URMP score tracks are not yet aligned independently to the recordings;
 audio performance-event comparisons and score-time comparisons answer different
 questions. The MAESTRO excerpts require the separately acquired source files.

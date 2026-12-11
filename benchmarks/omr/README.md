@@ -172,6 +172,11 @@ rendered by the same converter and engine, so shared conversion errors,
 repeats, ties, performance expression and reference transcription differences
 can affect it. The MIDI export is not the browser's actual audio output.
 
+Use `rescore_playback.py` to recover missing playback scores from a summary
+and its matching raw runs. It verifies the input reference and exported MIDI
+hashes before scoring. Its `--artifacts` directory retains the prepared
+reference MIDI and render logs.
+
 Results are intended for per-case inspection, not a general reliability
 percentage or a release threshold. Examine the original scan and exported PDF
 for omissions, incorrect rhythm, voices, lyrics and markings. Some cases can
@@ -180,7 +185,7 @@ metrics and playback remain available for diagnosis.
 
 ## Recorded results
 
-The [baseline](report/copisteria-baseline.json) and [service comparison](report/comparison.json)
+The [baseline](report/copisteria-baseline.json) and [service comparison](report/collabscore-routes.json)
 contain measured results and provenance. The [manual review](report/README.md)
 records observations that are not measured by those files. Complete run
 artifacts belong under `.bench/` and are not tracked.

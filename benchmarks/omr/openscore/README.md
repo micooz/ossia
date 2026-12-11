@@ -54,23 +54,23 @@ scores. The original runs did not record recognition XML hashes, so their
 rescored recognition artifacts are marked as unverified; final MusicXML is
 checked against its recorded hash when available.
 
-The [2026-12-11 run](report/baseline.json) measured ten pages on macOS arm64:
+The [2026-12-11 results](report/openscore-pages.json) cover ten pages on macOS arm64:
 
-| Service and input | Documents | MusicXML re-export | Playback reference scored |
-| --- | ---: | ---: | ---: |
-| Copisteria, original | 10/10 | 0/10 | 7/10 |
-| homr, original | 10/10 | 2/10 | 7/10 |
-| Audiveris, original | 0/10 | 0/10 | 0/10 |
-| Audiveris, 2× resize | 9/10 | 1/10 | 6/10 |
+| Service and input    | Documents | MusicXML re-export | Playback reference scored |
+| -------------------- | --------: | -----------------: | ------------------------: |
+| Copisteria, original |     10/10 |               0/10 |                     10/10 |
+| homr, original       |     10/10 |               2/10 |                     10/10 |
+| Audiveris, original  |      0/10 |               0/10 |                      0/10 |
+| Audiveris, 2× resize |     10/10 |               1/10 |                     10/10 |
 
 Audiveris reported insufficient staff-line spacing on the original inputs.
-On the 2× inputs one confirmation failed with a conflict after recognition;
-its recognition artifact is still separately identified in the pitch-bag
-report. All four runs produced zero strict part-and-measure scores: reference
-and recognized part or measure structures were incompatible. The first-page
-reference MIDI could not be rendered for three cases, which therefore have no
-playback reference score. These failures point to input resolution, MusicXML
-re-export and score-structure alignment as separate areas to investigate.
+The 2× run includes a successful retry of `lc6679725-p1`, which originally
+failed confirmation. The pitch-bag report still uses the previously retained
+recognition artifact. The three previously unavailable playback references
+were rendered after removing empty dynamics placeholders from the reference
+copies. Playback scoring used the original exported MIDI for the other cases,
+with output and reference hashes checked. Strict part-and-measure scores remain
+unavailable because reference and recognized part or measure structures differ.
 
 The [pitch-bag report](report/pitch-bag.json) gives a weaker per-case diagnostic
 where recognition output exists. Copisteria and homr had all ten intermediate
