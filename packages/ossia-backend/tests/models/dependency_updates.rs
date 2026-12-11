@@ -61,6 +61,26 @@ fn model_verification_tracks_corruption_repair_and_manifest_changes() {
     assert!(model_error(dir.path(), &[("model", 3, hash)]).is_none());
 }
 
+#[cfg(windows)]
+#[test]
+fn model_verification_detects_corruption_with_unchanged_modification_time() {
+    let dir = tempfile::tempdir().unwrap();
+    let file = dir.path().join("model");
+    let hash = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad";
+    fs::write(&file, b"abc").unwrap();
+    let modified = fs::metadata(&file).unwrap().modified().unwrap();
+    assert!(model_error(dir.path(), &[("model", 3, hash)]).is_none());
+    fs::write(&file, b"xyz").unwrap();
+    fs::File::options()
+        .write(true)
+        .open(&file)
+        .unwrap()
+        .set_times(fs::FileTimes::new().set_modified(modified))
+        .unwrap();
+    assert_eq!(fs::metadata(&file).unwrap().modified().unwrap(), modified);
+    assert!(model_error(dir.path(), &[("model", 3, hash)]).is_some());
+}
+
 #[test]
 fn every_dependency_has_descriptions_in_both_ui_languages() {
     for key in [

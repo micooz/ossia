@@ -28,8 +28,11 @@ fn stamp(path: &Path) -> Option<Stamp> {
     Some((metadata.len(), metadata.modified().ok()?))
 }
 
-/// Identify an OCR release, reusing the checksum while its file is unchanged.
+/// Identify an OCR release, caching checksums by file metadata outside Windows.
 pub fn ocr_version(home: &Path, language: AudiverisLanguage) -> Option<&'static str> {
+    if cfg!(windows) {
+        return ocr_data::version_from(home, language, ocr_data::RELEASES);
+    }
     static CACHE: OnceLock<Mutex<OcrCache>> = OnceLock::new();
     let path = ocr_data::path(home, language);
     let current = stamp(&path)?;
@@ -47,7 +50,7 @@ pub fn ocr_version(home: &Path, language: AudiverisLanguage) -> Option<&'static 
     version
 }
 
-/// Verify pinned model files, caching the result while their metadata is unchanged.
+/// Verify pinned model files, caching checksums by file metadata outside Windows.
 pub fn model_error(directory: &Path, files: &[(&str, u64, &str)]) -> Option<String> {
     static CACHE: OnceLock<Mutex<ModelCache>> = OnceLock::new();
     static LOCKS: OnceLock<Mutex<ModelLocks>> = OnceLock::new();
@@ -71,7 +74,8 @@ pub fn model_error(directory: &Path, files: &[(&str, u64, &str)]) -> Option<Stri
         };
         let _guard = lock.lock().unwrap_or_else(|e| e.into_inner());
         let current = stamp(&key.0);
-        if let Some(current) = current {
+        // Windows can report the same modification time for successive writes.
+        if let Some(current) = current.filter(|_| !cfg!(windows)) {
             let cache = CACHE
                 .get_or_init(Default::default)
                 .lock()
@@ -95,7 +99,7 @@ pub fn model_error(directory: &Path, files: &[(&str, u64, &str)]) -> Option<Stri
             if stamp(&key.0) != Some(current) {
                 return Some("model changed during verification".into());
             }
-            if cacheable {
+            if cacheable && !cfg!(windows) {
                 CACHE
                     .get_or_init(Default::default)
                     .lock()
