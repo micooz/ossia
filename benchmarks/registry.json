@@ -50,6 +50,12 @@
       "coverage": "Five shared scans with Copisteria, homr and Audiveris; selected PDF, resize, enhancement, converter and loopback API probes.",
       "limits": "Small development set, single-case variant probes and controlled local API; deployed services and broad multipage accuracy are not established."
     },
+    "omr-openscore": {
+      "path": "benchmarks/omr/openscore/README.md",
+      "kind": "benchmark",
+      "coverage": "Ten digitally rendered Lieder pages through local OMR, with pitch-bag and playback diagnostics.",
+      "limits": "Not scans; model training overlap and reference correctness are not fully verified; strict part-and-measure scores are unavailable."
+    },
     "copisteria-benchmark": {
       "path": "benchmarks/omr/copisteria/README.md",
       "kind": "benchmark",
@@ -127,6 +133,12 @@
       "kind": "benchmark",
       "coverage": "One flute WAV through MuScriptor Small FP32, unconditioned and flute-conditioned, then notation, import and export; transcription and final playback compared with performance annotation.",
       "limits": "One exploratory excerpt; score-to-recording alignment, visual quality and model training overlap are not established."
+    },
+    "audio-guitarset": {
+      "path": "benchmarks/audio/muscriptor/report/guitarset.json",
+      "kind": "benchmark",
+      "coverage": "Twelve acoustic guitar recordings from six players through three MuScriptor variants and unconditioned Small, with transcription and playback metrics.",
+      "limits": "Exploratory performance-note references; model training overlap, written score and visual fidelity are not established."
     },
     "midi-tests": {
       "path": "packages/ossia-engine/tests/ossia_notation.rs",
@@ -213,7 +225,7 @@
         "packages/ossia-backend/src/core/model_services.rs",
         "packages/ossia-backend/src/core/omr/mod.rs"
       ],
-      "evidence": ["omr-service-comparison", "audiveris-tests", "samples", "musicxml-native"],
+      "evidence": ["omr-service-comparison", "omr-openscore", "audiveris-tests", "samples", "musicxml-native"],
       "baseline_status": "partial"
     },
     {
@@ -229,6 +241,7 @@
       ],
       "evidence": [
         "copisteria-scan-baseline",
+        "omr-openscore",
         "copisteria-benchmark",
         "copisteria-tests",
         "samples"
@@ -248,6 +261,7 @@
       ],
       "evidence": [
         "omr-service-comparison",
+        "omr-openscore",
         "homr-benchmark",
         "homr-backend",
         "homr-tests",
@@ -410,6 +424,7 @@
       ],
       "evidence": [
         "audio-muscriptor-baseline",
+        "audio-guitarset",
         "audio-tests",
         "audio-model-tests",
         "muscriptor-performance",

@@ -142,6 +142,8 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/ossia-bench-venv"
           "$RUNNER_TEMP/ossia-bench-venv/bin/pip" install -r benchmarks/omr/requirements.txt
           "$RUNNER_TEMP/ossia-bench-venv/bin/python" -m unittest discover -s benchmarks/omr -p 'test_*.py'
+          "$RUNNER_TEMP/ossia-bench-venv/bin/python" -m unittest discover -s benchmarks/omr/openscore -p 'test_*.py'
+          "$RUNNER_TEMP/ossia-bench-venv/bin/python" -m unittest discover -s benchmarks/audio/muscriptor -p 'test_*.py'
           "$RUNNER_TEMP/ossia-bench-venv/bin/python" -m unittest discover -s benchmarks/pipeline -p 'test_*.py'
           "$RUNNER_TEMP/ossia-bench-venv/bin/python" -m unittest discover -s benchmarks/midi -p 'test_*.py'
           "$RUNNER_TEMP/ossia-bench-venv/bin/python" -m unittest discover -s benchmarks/musicxml -p 'test_*.py'

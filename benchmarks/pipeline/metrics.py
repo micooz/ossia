@@ -52,8 +52,8 @@ def read_midi(path: Path) -> dict:
     return {"notes": sorted(notes, key=lambda n: (n.start, n.pitch, n.duration)), "time_signatures": sorted(signatures), "keys": sorted(keys), "zero_duration_notes_excluded": zero_duration_notes}
 
 
-def counts(reference: list[Note], output: list[Note], duration: bool, tolerance=Fraction(1, 8)) -> dict:
-    """Maximum one-to-one matching by pitch, onset and optional duration."""
+def match_notes(reference: list[Note], output: list[Note], duration: bool, tolerance=Fraction(1, 8)) -> dict:
+    """Map output indices to reference indices using maximum one-to-one matching."""
     by_pitch = defaultdict(list)
     for index, note in enumerate(output):
         by_pitch[note.pitch].append((index, note))
@@ -78,6 +78,12 @@ def counts(reference: list[Note], output: list[Note], duration: bool, tolerance=
 
     for index in range(len(reference)):
         augment(index, set())
+    return matched
+
+
+def counts(reference: list[Note], output: list[Note], duration: bool, tolerance=Fraction(1, 8)) -> dict:
+    """Maximum one-to-one matching by pitch, onset and optional duration."""
+    matched = match_notes(reference, output, duration, tolerance)
     n = len(matched)
     return {"reference": len(reference), "output": len(output), "matched": n,
             "precision": n / len(output) if output else None,

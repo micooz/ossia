@@ -14,6 +14,56 @@ Fetch the source files and derive references using the instructions in the
 [MuScriptor audio corpus](../audio/muscriptor/README.md). The [results](report/expanded.json)
 compare with score tracks whose alignment to the performances is not verified.
 
+The [GuitarSet beat probe](report/guitarset-beats.json) compares raw Beat This!
+beat and downbeat peaks on twelve original WAVs with the dataset's click-track
+derived `beat_position` reference. The [dataset paper](https://guitarset.weebly.com/uploads/1/2/1/6/121620128/xi_ismir_2018.pdf)
+describes recording against a click track and deriving these labels from the
+known tempo and meter. The reference is not an independent handwritten alignment
+or an assessment of expressive timing. GuitarSet is present in the
+[Beat This! annotation collection](https://github.com/CPJKU/beat_this_annotations),
+so model training overlap cannot be excluded.
+
+Raw peak times are matched one-to-one within 70 ms without shifting or scaling;
+missed/extra counts and the median inter-beat interval ratio are diagnostic.
+The probe does not measure the final decoded notation grid, inferred meter,
+barlines or beat choices after fallback. In this macOS arm64 run all 12 workers
+completed; mean per-case raw beat F1 was 0.712 on six solo and 0.974 on six
+accompaniment excerpts. Do not treat these small, non-holdout groups as general
+accuracy estimates. The original worker artifacts and hashes stay under `.bench/`.
+
+The separate [final-score meter report](report/guitarset-score-meter.json) uses
+MuScriptor Small and an explicit Beat This! selection through the full product
+route ([run summary](../audio/muscriptor/report/guitarset-beat.json)). All 12
+routes completed with Beat This! reported as used. The initial playback MIDI
+meter agrees with the fixed 4/4 reference in 10/12 cases: all six accompaniment
+cases and four of six solo cases. This does not evaluate changing meter.
+
+For 10/12 cases, the report also compares reference downbeats with a full-bar
+grid derived from the output MIDI tempo map and meter, capped at the shorter of
+the audio and MIDI duration. It makes no time shift and uses a 70 ms tolerance.
+Two cases with pickup or repeat syntax are unavailable. In two solo cases the
+output grid interval is approximately half the reference interval, despite an
+initial 4/4 meter. This is a playback-grid proxy, not a direct audit of visible
+barlines; it excludes pickup, repeat and changing meter and does not establish
+why a mismatch occurred. The click-track annotations and potential training
+overlap have the same limitations as the raw peak probe above.
+
+To reproduce the meter scoring from a completed run:
+
+```sh
+.bench/midi-venv/bin/python benchmarks/midi/score_meter.py \
+  --manifest benchmarks/audio/muscriptor/corpus-guitarset-beat.json \
+  --data-dir samples/data --run-dir .bench/guitarset-score-beat-20261211 \
+  --output benchmarks/midi/report/guitarset-score-meter.json
+```
+
+```sh
+.bench/midi-venv/bin/python benchmarks/midi/beat_quality.py \
+  --manifest benchmarks/audio/muscriptor/corpus-guitarset.json --data-dir samples/data \
+  --output-dir .bench/guitarset-beat-run --worker target/debug/ossia-desktop \
+  --model-dir /path/to/beat-this/REVISION
+```
+
 ## Run
 
 Build the desktop CLI and prepare the bundled LilyPond engine for the host.

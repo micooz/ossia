@@ -1,0 +1,500 @@
+{
+  "scope": "raw Beat This! peaks on original WAV; not final notation grid",
+  "reference": "GuitarSet beat_position annotations; not independently manually audited",
+  "tolerance_seconds": 0.07,
+  "manifest_sha256": "48848e79bbf2a59c75d061797c8f41d8dd72ecc9309ab0e4fafb7b03758f57a4",
+  "worker_sha256": "58b1cdc6187db92c6cf036c670c190bf93fd9a4dbe80f5b7b400957fbb5ab865",
+  "model_sha256": {
+    "logmel.onnx": "e81a3d5994942dbe6017cad26f7d2fcedcae6cecd8cddcd1c315c85ee8bc8474",
+    "beat_this_final0.onnx": "965eb62562029092f13a49651f1de5b02a19076cf07bd257fcae82edf2def66f"
+  },
+  "scorer_sha256": "80c69ff24670ee0aae512e13ec944f41827947f545510e12707a9330dcdbb347",
+  "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "cases": [
+    {
+      "id": "guitarset-00_BN1-129-Eb_solo",
+      "performer": "00",
+      "playing_style": "solo",
+      "input_sha256": {
+        "input": "40d85ea9f2e4db0198fbd09590507fbe9d9387a63cead569fae283d285b7544e",
+        "annotations": "2258ef6f5dc58437f2807dfc0c05416ad8498cd345f95d6563b13d19283e6d54"
+      },
+      "seconds": 3.12,
+      "artifact_sha256": "fa70272142cc3436051c66956d402f28a6d75d22d2e975b8f0529fffce775984",
+      "beats": {
+        "reference": 48,
+        "output": 30,
+        "matched": 29,
+        "missed": 19,
+        "extra": 1,
+        "precision": 0.9666666666666667,
+        "recall": 0.6041666666666666,
+        "f1": 0.7435897435897436,
+        "median_error_seconds": 0.0055813953488375034,
+        "median_reference_interval_seconds": 0.46511627906976744,
+        "median_output_interval_seconds": 0.879999999999999,
+        "interval_ratio": 1.891999999999998
+      },
+      "downbeats": {
+        "reference": 12,
+        "output": 25,
+        "matched": 7,
+        "missed": 5,
+        "extra": 18,
+        "precision": 0.28,
+        "recall": 0.5833333333333334,
+        "f1": 0.3783783783783784,
+        "median_error_seconds": 0.0,
+        "median_reference_interval_seconds": 1.8604651162790695,
+        "median_output_interval_seconds": 0.9199999999999999,
+        "interval_ratio": 0.49450000000000005
+      },
+      "status": "ok"
+    },
+    {
+      "id": "guitarset-00_BN1-129-Eb_comp",
+      "performer": "00",
+      "playing_style": "comp",
+      "input_sha256": {
+        "input": "779f640ebe0ee53a12b1987dad3a6468b364740aadf146256decfc96ac1602ac",
+        "annotations": "cd79564c51d0dec7d04e010d31525e9f7d2b9d41cf6116118a66ac5a8c181007"
+      },
+      "seconds": 2.84,
+      "artifact_sha256": "822fe98a1bfc04d8631a737abb3766b509477fbf78a33be07d07a973be898960",
+      "beats": {
+        "reference": 48,
+        "output": 37,
+        "matched": 37,
+        "missed": 11,
+        "extra": 0,
+        "precision": 1.0,
+        "recall": 0.7708333333333334,
+        "f1": 0.8705882352941177,
+        "median_error_seconds": 0.006976744186045991,
+        "median_reference_interval_seconds": 0.46511627906976744,
+        "median_output_interval_seconds": 0.46000000000000085,
+        "interval_ratio": 0.9890000000000019
+      },
+      "downbeats": {
+        "reference": 12,
+        "output": 13,
+        "matched": 12,
+        "missed": 0,
+        "extra": 1,
+        "precision": 0.9230769230769231,
+        "recall": 1.0,
+        "f1": 0.96,
+        "median_error_seconds": -0.0016279069767439758,
+        "median_reference_interval_seconds": 1.8604651162790695,
+        "median_output_interval_seconds": 1.8599999999999985,
+        "interval_ratio": 0.9997499999999994
+      },
+      "status": "ok"
+    },
+    {
+      "id": "guitarset-01_BN2-131-B_solo",
+      "performer": "01",
+      "playing_style": "solo",
+      "input_sha256": {
+        "input": "63eb16c08ff9cb738c7b2414acfd06932044a76a0c23102b293dadf3e684247e",
+        "annotations": "176bc507fb4c40c84070f57e6bd1a4db48e2ce4dfaad4841d1c914cc6b01322f"
+      },
+      "seconds": 3.53,
+      "artifact_sha256": "ebe41dc4924898fc1f1db08b61ae344a3ed1075bd1a00e4090a0a5f9572668d2",
+      "beats": {
+        "reference": 64,
+        "output": 45,
+        "matched": 33,
+        "missed": 31,
+        "extra": 12,
+        "precision": 0.7333333333333333,
+        "recall": 0.515625,
+        "f1": 0.6055045871559633,
+        "median_error_seconds": -0.010381679389313447,
+        "median_reference_interval_seconds": 0.45801526717557195,
+        "median_output_interval_seconds": 0.6999999999999993,
+        "interval_ratio": 1.5283333333333338
+      },
+      "downbeats": {
+        "reference": 16,
+        "output": 29,
+        "matched": 13,
+        "missed": 3,
+        "extra": 16,
+        "precision": 0.4482758620689655,
+        "recall": 0.8125,
+        "f1": 0.5777777777777777,
+        "median_error_seconds": -0.004122137404579895,
+        "median_reference_interval_seconds": 1.83206106870229,
+        "median_output_interval_seconds": 0.9399999999999986,
+        "interval_ratio": 0.5130833333333326
+      },
+      "status": "ok"
+    },
+    {
+      "id": "guitarset-01_BN2-131-B_comp",
+      "performer": "01",
+      "playing_style": "comp",
+      "input_sha256": {
+        "input": "9233a9b3673f92ccc479b609f9ec3f75ee28a8ccea0f97ca84655a3b195f9580",
+        "annotations": "0ac4eb2fc2f2bd3cfd70e0063da6fffc8bf529e7c7abd7bd1c4bd7b2b02dbb74"
+      },
+      "seconds": 3.49,
+      "artifact_sha256": "f2a54fb3d661fcf2ff9af32b141c3d792810f07e0789692cf7515d0324b68558",
+      "beats": {
+        "reference": 64,
+        "output": 65,
+        "matched": 64,
+        "missed": 0,
+        "extra": 1,
+        "precision": 0.9846153846153847,
+        "recall": 1.0,
+        "f1": 0.9922480620155039,
+        "median_error_seconds": 0.001450381679390489,
+        "median_reference_interval_seconds": 0.45801526717557195,
+        "median_output_interval_seconds": 0.45999999999999996,
+        "interval_ratio": 1.0043333333333344
+      },
+      "downbeats": {
+        "reference": 16,
+        "output": 17,
+        "matched": 16,
+        "missed": 0,
+        "extra": 1,
+        "precision": 0.9411764705882353,
+        "recall": 1.0,
+        "f1": 0.9696969696969697,
+        "median_error_seconds": 0.005572519083969496,
+        "median_reference_interval_seconds": 1.83206106870229,
+        "median_output_interval_seconds": 1.8200000000000003,
+        "interval_ratio": 0.9934166666666668
+      },
+      "status": "ok"
+    },
+    {
+      "id": "guitarset-02_BN3-119-G_solo",
+      "performer": "02",
+      "playing_style": "solo",
+      "input_sha256": {
+        "input": "d4bc8238e9083c18529d6d8a03c093820585e9e5d62cd723bff07fffb25c1970",
+        "annotations": "8a9db23630d0b6c1c107ae7e0bc4409d2563039462c592473ddf48338bd139f2"
+      },
+      "seconds": 4.08,
+      "artifact_sha256": "2fc8d194e38b27c0f1399af5cf622140f31e9613d285323dc381923cb7eeee77",
+      "beats": {
+        "reference": 64,
+        "output": 33,
+        "matched": 32,
+        "missed": 32,
+        "extra": 1,
+        "precision": 0.9696969696969697,
+        "recall": 0.5,
+        "f1": 0.6597938144329897,
+        "median_error_seconds": -0.002268907563024669,
+        "median_reference_interval_seconds": 0.5042016806722689,
+        "median_output_interval_seconds": 1.0,
+        "interval_ratio": 1.9833333333333334
+      },
+      "downbeats": {
+        "reference": 16,
+        "output": 21,
+        "matched": 15,
+        "missed": 1,
+        "extra": 6,
+        "precision": 0.7142857142857143,
+        "recall": 0.9375,
+        "f1": 0.8108108108108109,
+        "median_error_seconds": 0.0,
+        "median_reference_interval_seconds": 2.0168067226890756,
+        "median_output_interval_seconds": 1.7599999999999996,
+        "interval_ratio": 0.8726666666666665
+      },
+      "status": "ok"
+    },
+    {
+      "id": "guitarset-02_BN3-119-G_comp",
+      "performer": "02",
+      "playing_style": "comp",
+      "input_sha256": {
+        "input": "9f1320219b6d97789f6a9ecc25a0acc031f48953fcb26a1b78f7fbb0ddd322f8",
+        "annotations": "e29cf0c5a0841468c6f40242cf2193766730ef9679d590a0b7f81add6fbeccbb"
+      },
+      "seconds": 4.13,
+      "artifact_sha256": "f4a8b1b4ae228bdce6c5df3b889e702c9aa9daba2e12b587e377bee3c43677dc",
+      "beats": {
+        "reference": 64,
+        "output": 65,
+        "matched": 64,
+        "missed": 0,
+        "extra": 1,
+        "precision": 0.9846153846153847,
+        "recall": 1.0,
+        "f1": 0.9922480620155039,
+        "median_error_seconds": 0.005042016806722227,
+        "median_reference_interval_seconds": 0.5042016806722689,
+        "median_output_interval_seconds": 0.5,
+        "interval_ratio": 0.9916666666666667
+      },
+      "downbeats": {
+        "reference": 16,
+        "output": 17,
+        "matched": 16,
+        "missed": 0,
+        "extra": 1,
+        "precision": 0.9411764705882353,
+        "recall": 1.0,
+        "f1": 0.9696969696969697,
+        "median_error_seconds": 0.006722689075632005,
+        "median_reference_interval_seconds": 2.0168067226890756,
+        "median_output_interval_seconds": 2.0199999999999996,
+        "interval_ratio": 1.001583333333333
+      },
+      "status": "ok"
+    },
+    {
+      "id": "guitarset-03_Funk1-114-Ab_solo",
+      "performer": "03",
+      "playing_style": "solo",
+      "input_sha256": {
+        "input": "7956f49f512c6c8d8e8a8fc76f9261187482618b32f059d895827ea0299b7618",
+        "annotations": "5b833751007206b4c2418f7e1ec250a09041bffcbafff44a8c4dc6a762ab7432"
+      },
+      "seconds": 3.84,
+      "artifact_sha256": "bf1bf77cc81c2acd531f87ae49eb35c8e9b6effc73c32437cdf14376047e8e72",
+      "beats": {
+        "reference": 48,
+        "output": 50,
+        "matched": 36,
+        "missed": 12,
+        "extra": 14,
+        "precision": 0.72,
+        "recall": 0.75,
+        "f1": 0.7346938775510204,
+        "median_error_seconds": 0.008421052631579329,
+        "median_reference_interval_seconds": 0.5263157894736843,
+        "median_output_interval_seconds": 0.5199999999999996,
+        "interval_ratio": 0.987999999999999
+      },
+      "downbeats": {
+        "reference": 12,
+        "output": 21,
+        "matched": 1,
+        "missed": 11,
+        "extra": 20,
+        "precision": 0.047619047619047616,
+        "recall": 0.08333333333333333,
+        "f1": 0.06060606060606061,
+        "median_error_seconds": 0.007368421052632357,
+        "median_reference_interval_seconds": 2.1052631578947363,
+        "median_output_interval_seconds": 1.0600000000000014,
+        "interval_ratio": 0.5035000000000008
+      },
+      "status": "ok"
+    },
+    {
+      "id": "guitarset-03_Funk1-114-Ab_comp",
+      "performer": "03",
+      "playing_style": "comp",
+      "input_sha256": {
+        "input": "279a9e565be0ae616b1d1f8295e5e39fae80edad41b94d3783ba4cfb16418adb",
+        "annotations": "194ddead88ec8d96bf7ae28bbaa17678287757d8b9eb1aa1e8f65e5584feebde"
+      },
+      "seconds": 3.5,
+      "artifact_sha256": "7cc086c083a875b7ee883daa939d3ba7b20a4639191af72a8e8665325309dee7",
+      "beats": {
+        "reference": 48,
+        "output": 48,
+        "matched": 48,
+        "missed": 0,
+        "extra": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "median_error_seconds": 0.0,
+        "median_reference_interval_seconds": 0.5263157894736843,
+        "median_output_interval_seconds": 0.5200000000000005,
+        "interval_ratio": 0.9880000000000008
+      },
+      "downbeats": {
+        "reference": 12,
+        "output": 13,
+        "matched": 12,
+        "missed": 0,
+        "extra": 1,
+        "precision": 0.9230769230769231,
+        "recall": 1.0,
+        "f1": 0.96,
+        "median_error_seconds": 0.005263157894737525,
+        "median_reference_interval_seconds": 2.1052631578947363,
+        "median_output_interval_seconds": 2.1099999999999994,
+        "interval_ratio": 1.00225
+      },
+      "status": "ok"
+    },
+    {
+      "id": "guitarset-04_Jazz1-130-D_solo",
+      "performer": "04",
+      "playing_style": "solo",
+      "input_sha256": {
+        "input": "3bfcd5a082efc81b5b8fadc413c21257f51b2852bc6d9a9c09d5348e86a907e6",
+        "annotations": "0a6e1e1866ed1b35bf226b379a7e31d3c0a953d3c4812c960ee1f41d47f3acee"
+      },
+      "seconds": 3.08,
+      "artifact_sha256": "8e8008bd0b44e5baa0d60028e7ce6895785303649f0719eec6bf37b828d8a5ad",
+      "beats": {
+        "reference": 48,
+        "output": 45,
+        "matched": 38,
+        "missed": 10,
+        "extra": 7,
+        "precision": 0.8444444444444444,
+        "recall": 0.7916666666666666,
+        "f1": 0.8172043010752689,
+        "median_error_seconds": -0.0053846153846173195,
+        "median_reference_interval_seconds": 0.4615384615384617,
+        "median_output_interval_seconds": 0.45999999999999996,
+        "interval_ratio": 0.9966666666666663
+      },
+      "downbeats": {
+        "reference": 12,
+        "output": 26,
+        "matched": 12,
+        "missed": 0,
+        "extra": 14,
+        "precision": 0.46153846153846156,
+        "recall": 1.0,
+        "f1": 0.631578947368421,
+        "median_error_seconds": 0.005384615384614655,
+        "median_reference_interval_seconds": 1.8461538461538467,
+        "median_output_interval_seconds": 0.9199999999999997,
+        "interval_ratio": 0.498333333333333
+      },
+      "status": "ok"
+    },
+    {
+      "id": "guitarset-04_Jazz1-130-D_comp",
+      "performer": "04",
+      "playing_style": "comp",
+      "input_sha256": {
+        "input": "5e010108400f03126dcccbac0af68fdbfc9bfe7b0cd862081d4ddfdca432c852",
+        "annotations": "a895d5a9d077e060a832ed9a9e4b33f599b840180d894f91edb6591021ae1185"
+      },
+      "seconds": 2.96,
+      "artifact_sha256": "922ee93d24579842ad1db5cf91d00425661c5a7b1e5d26b64686e90f8f7d9769",
+      "beats": {
+        "reference": 48,
+        "output": 49,
+        "matched": 48,
+        "missed": 0,
+        "extra": 1,
+        "precision": 0.9795918367346939,
+        "recall": 1.0,
+        "f1": 0.9896907216494846,
+        "median_error_seconds": -0.004615384615384466,
+        "median_reference_interval_seconds": 0.4615384615384617,
+        "median_output_interval_seconds": 0.4600000000000001,
+        "interval_ratio": 0.9966666666666666
+      },
+      "downbeats": {
+        "reference": 12,
+        "output": 13,
+        "matched": 12,
+        "missed": 0,
+        "extra": 1,
+        "precision": 0.9230769230769231,
+        "recall": 1.0,
+        "f1": 0.96,
+        "median_error_seconds": -0.0038461538461542766,
+        "median_reference_interval_seconds": 1.8461538461538467,
+        "median_output_interval_seconds": 1.8400000000000012,
+        "interval_ratio": 0.996666666666667
+      },
+      "status": "ok"
+    },
+    {
+      "id": "guitarset-05_SS1-100-C#_solo",
+      "performer": "05",
+      "playing_style": "solo",
+      "input_sha256": {
+        "input": "8f92978f3a3959625da6e2fbaf83a8cc24df4d75d917e8466d08c95953c49b07",
+        "annotations": "d5bb7ae6b49f5dde00101ce39f221125365486386b6f804b2564c7701412f77c"
+      },
+      "seconds": 3.58,
+      "artifact_sha256": "f08625d3c229dbb27ea05e02f013130b3b664c3cccc4a3ae9fb024f6dc2f3a75",
+      "beats": {
+        "reference": 48,
+        "output": 39,
+        "matched": 31,
+        "missed": 17,
+        "extra": 8,
+        "precision": 0.7948717948717948,
+        "recall": 0.6458333333333334,
+        "f1": 0.7126436781609196,
+        "median_error_seconds": -0.019999999999999574,
+        "median_reference_interval_seconds": 0.5999999999999996,
+        "median_output_interval_seconds": 0.6000000000000003,
+        "interval_ratio": 1.000000000000001
+      },
+      "downbeats": {
+        "reference": 12,
+        "output": 13,
+        "matched": 8,
+        "missed": 4,
+        "extra": 5,
+        "precision": 0.6153846153846154,
+        "recall": 0.6666666666666666,
+        "f1": 0.64,
+        "median_error_seconds": -0.019999999999999574,
+        "median_reference_interval_seconds": 2.4,
+        "median_output_interval_seconds": 2.3299999999999996,
+        "interval_ratio": 0.9708333333333332
+      },
+      "status": "ok"
+    },
+    {
+      "id": "guitarset-05_SS1-100-C#_comp",
+      "performer": "05",
+      "playing_style": "comp",
+      "input_sha256": {
+        "input": "9b27f787cbb85a15166c462e2f09623930da46eac144dbe33a0c63bf7c7fa99b",
+        "annotations": "199a6a8ac159c11eeaaae75cedb51d0e1ab4a383eaf03d3763d9b81167dfba65"
+      },
+      "seconds": 3.61,
+      "artifact_sha256": "c954a8d902c4eeebb9aaa0bdbc018a1ecafa333a8499bf61f9aaa096c9d54e08",
+      "beats": {
+        "reference": 48,
+        "output": 48,
+        "matched": 48,
+        "missed": 0,
+        "extra": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "median_error_seconds": 0.0,
+        "median_reference_interval_seconds": 0.5999999999999996,
+        "median_output_interval_seconds": 0.5999999999999999,
+        "interval_ratio": 1.0000000000000004
+      },
+      "downbeats": {
+        "reference": 12,
+        "output": 13,
+        "matched": 12,
+        "missed": 0,
+        "extra": 1,
+        "precision": 0.9230769230769231,
+        "recall": 1.0,
+        "f1": 0.96,
+        "median_error_seconds": 0.0,
+        "median_reference_interval_seconds": 2.4,
+        "median_output_interval_seconds": 2.3900000000000006,
+        "interval_ratio": 0.9958333333333336
+      },
+      "status": "ok"
+    }
+  ],
+  "rescoring": {
+    "script_sha256": "dbbe393d5b54da8c51e7435ea1b28dcbffc59c4f3ff7017924140963b4c3b147",
+    "scorer_sha256": "b453ac44ae2a653af8c1b31821d12bd3f9ba916ade1bff65239784c45b7b9766",
+    "original_artifact_hashes_verified": true
+  }
+}

@@ -1,0 +1,128 @@
+{
+  "corpus_sha256": "48848e79bbf2a59c75d061797c8f41d8dd72ecc9309ab0e4fafb7b03758f57a4",
+  "audit_sha256": "194e87952c5f1f68887950c1c762603b5a53ecd315dff923626fce7022fa560f",
+  "official_annotation_archive_sha256": "8daa02e6417ccca1685feb44b135e95928ad7037e5032ecb326b5791856fda99",
+  "ffmpeg": "ffmpeg version 8.0.1 Copyright (c) 2000-2025 the FFmpeg developers",
+  "cases": [
+    {
+      "id": "guitarset-00_BN1-129-Eb_solo",
+      "annotation_sha256": "2258ef6f5dc58437f2807dfc0c05416ad8498cd345f95d6563b13d19283e6d54",
+      "official_audio_sha256": "2a6057d0485d8ee2f4a04175ee085d610c0f7a13194e083b13ce803bec091d43",
+      "mirror_audio_sha256": "40d85ea9f2e4db0198fbd09590507fbe9d9387a63cead569fae283d285b7544e",
+      "official_resampled_frames": 357191,
+      "mirror_frames": 357190,
+      "best_lag_samples": 0,
+      "correlation": 0.9999161494496929
+    },
+    {
+      "id": "guitarset-00_BN1-129-Eb_comp",
+      "annotation_sha256": "cd79564c51d0dec7d04e010d31525e9f7d2b9d41cf6116118a66ac5a8c181007",
+      "official_audio_sha256": "59e1e3c9bebdabd48afe28050a2c031e6cf36e5697268301cdf2e74bc66b71f1",
+      "mirror_audio_sha256": "779f640ebe0ee53a12b1987dad3a6468b364740aadf146256decfc96ac1602ac",
+      "official_resampled_frames": 357191,
+      "mirror_frames": 357190,
+      "best_lag_samples": 0,
+      "correlation": 0.9999897483473749
+    },
+    {
+      "id": "guitarset-01_BN2-131-B_solo",
+      "annotation_sha256": "176bc507fb4c40c84070f57e6bd1a4db48e2ce4dfaad4841d1c914cc6b01322f",
+      "official_audio_sha256": "26793be902c9a3d7b957c3903fa24c1c649cc45a12a24ea923f21df73e27b04b",
+      "mirror_audio_sha256": "63eb16c08ff9cb738c7b2414acfd06932044a76a0c23102b293dadf3e684247e",
+      "official_resampled_frames": 468902,
+      "mirror_frames": 468902,
+      "best_lag_samples": 0,
+      "correlation": 0.999954019946394
+    },
+    {
+      "id": "guitarset-01_BN2-131-B_comp",
+      "annotation_sha256": "0ac4eb2fc2f2bd3cfd70e0063da6fffc8bf529e7c7abd7bd1c4bd7b2b02dbb74",
+      "official_audio_sha256": "bc9f4e89b043a68e9bc5512d7376e9cd356505464e20712bda0bd2f0ac140acd",
+      "mirror_audio_sha256": "9233a9b3673f92ccc479b609f9ec3f75ee28a8ccea0f97ca84655a3b195f9580",
+      "official_resampled_frames": 468902,
+      "mirror_frames": 468902,
+      "best_lag_samples": 0,
+      "correlation": 0.9999879492012339
+    },
+    {
+      "id": "guitarset-02_BN3-119-G_solo",
+      "annotation_sha256": "8a9db23630d0b6c1c107ae7e0bc4409d2563039462c592473ddf48338bd139f2",
+      "official_audio_sha256": "d222e019f95dcc47380a6a5577dac4bb00de8573fafd2efc5f5bbf5e08183f58",
+      "mirror_audio_sha256": "d4bc8238e9083c18529d6d8a03c093820585e9e5d62cd723bff07fffb25c1970",
+      "official_resampled_frames": 516211,
+      "mirror_frames": 516211,
+      "best_lag_samples": 0,
+      "correlation": 0.9999929792053273
+    },
+    {
+      "id": "guitarset-02_BN3-119-G_comp",
+      "annotation_sha256": "e29cf0c5a0841468c6f40242cf2193766730ef9679d590a0b7f81add6fbeccbb",
+      "official_audio_sha256": "b72774cb9f5aeadf66ecd12124604c4d45b95721283f868db0e6abb5a2f62bb7",
+      "mirror_audio_sha256": "9f1320219b6d97789f6a9ecc25a0acc031f48953fcb26a1b78f7fbb0ddd322f8",
+      "official_resampled_frames": 516211,
+      "mirror_frames": 516211,
+      "best_lag_samples": 0,
+      "correlation": 0.9999921102725885
+    },
+    {
+      "id": "guitarset-03_Funk1-114-Ab_solo",
+      "annotation_sha256": "5b833751007206b4c2418f7e1ec250a09041bffcbafff44a8c4dc6a762ab7432",
+      "official_audio_sha256": "f69c5fb997091ffb63e265c1a99bf7f1b5bc39dcb1d53b9879f747d0b5d17ebb",
+      "mirror_audio_sha256": "7956f49f512c6c8d8e8a8fc76f9261187482618b32f059d895827ea0299b7618",
+      "official_resampled_frames": 404134,
+      "mirror_frames": 404134,
+      "best_lag_samples": 0,
+      "correlation": 0.9999872203195506
+    },
+    {
+      "id": "guitarset-03_Funk1-114-Ab_comp",
+      "annotation_sha256": "194ddead88ec8d96bf7ae28bbaa17678287757d8b9eb1aa1e8f65e5584feebde",
+      "official_audio_sha256": "796ccebfb5265044b6f8b33b84d2b2004f7dfa9b2b44b28dd0de65e45c257f0d",
+      "mirror_audio_sha256": "279a9e565be0ae616b1d1f8295e5e39fae80edad41b94d3783ba4cfb16418adb",
+      "official_resampled_frames": 404134,
+      "mirror_frames": 404134,
+      "best_lag_samples": 0,
+      "correlation": 0.9999816361496571
+    },
+    {
+      "id": "guitarset-04_Jazz1-130-D_solo",
+      "annotation_sha256": "0a6e1e1866ed1b35bf226b379a7e31d3c0a953d3c4812c960ee1f41d47f3acee",
+      "official_audio_sha256": "71243666f41a2f1f0c68da42733348891f20677e0624a77bf01d9554bd2d2afb",
+      "mirror_audio_sha256": "3bfcd5a082efc81b5b8fadc413c21257f51b2852bc6d9a9c09d5348e86a907e6",
+      "official_resampled_frames": 354356,
+      "mirror_frames": 354355,
+      "best_lag_samples": 0,
+      "correlation": 0.9999250437116635
+    },
+    {
+      "id": "guitarset-04_Jazz1-130-D_comp",
+      "annotation_sha256": "a895d5a9d077e060a832ed9a9e4b33f599b840180d894f91edb6591021ae1185",
+      "official_audio_sha256": "69a9b13b9b4206c7b05ababa7dc4f63027212596aa9d255cac9301487099c899",
+      "mirror_audio_sha256": "5e010108400f03126dcccbac0af68fdbfc9bfe7b0cd862081d4ddfdca432c852",
+      "official_resampled_frames": 354356,
+      "mirror_frames": 354355,
+      "best_lag_samples": 0,
+      "correlation": 0.9999740857853634
+    },
+    {
+      "id": "guitarset-05_SS1-100-C#_solo",
+      "annotation_sha256": "d5bb7ae6b49f5dde00101ce39f221125365486386b6f804b2564c7701412f77c",
+      "official_audio_sha256": "7e1f99d1d851130cc9c8be6890afcf2ab5d09849240a242de2d90d99b1f7ed9b",
+      "mirror_audio_sha256": "8f92978f3a3959625da6e2fbaf83a8cc24df4d75d917e8466d08c95953c49b07",
+      "official_resampled_frames": 460800,
+      "mirror_frames": 460800,
+      "best_lag_samples": 0,
+      "correlation": 0.9999941999186126
+    },
+    {
+      "id": "guitarset-05_SS1-100-C#_comp",
+      "annotation_sha256": "199a6a8ac159c11eeaaae75cedb51d0e1ab4a383eaf03d3763d9b81167dfba65",
+      "official_audio_sha256": "a8299b8c499cc67eb2e81e9e3afcc8382680d8a51150ce928407bb492e39c5fd",
+      "mirror_audio_sha256": "9b27f787cbb85a15166c462e2f09623930da46eac144dbe33a0c63bf7c7fa99b",
+      "official_resampled_frames": 460800,
+      "mirror_frames": 460800,
+      "best_lag_samples": 0,
+      "correlation": 0.9999977664980149
+    }
+  ]
+}

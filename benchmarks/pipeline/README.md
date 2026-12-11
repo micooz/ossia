@@ -106,6 +106,14 @@ reference duration. Pitch multiset F1 ignores timing; input pitch retention
 compares pitch counts before and after import. Neither proves note ordering.
 Zero-duration events are counted and excluded rather than treated as verified.
 
+Audio metrics additionally report unmatched reference/output counts, onset-only
+possible pitch-substitution pairs, and signed median and absolute p95 onset and
+duration errors. The substitution candidates are ambiguous in polyphonic audio;
+they are not verified wrong-pitch counts. Duration errors use the pitch-and-onset
+matching, which may differ from the maximum matching used for the joint F1.
+Rescore both historical and new artifacts with the same evaluator before a
+version comparison.
+
 Raw scores do not shift or scale time. Separate diagnostics align first onsets
 and apply 1/2 or 2 times the pulse level; these can reveal start or beat-level
 ambiguity but do not replace the raw scores. Performances and annotations may

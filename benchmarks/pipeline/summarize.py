@@ -47,7 +47,7 @@ def summarize(path, manifest_path):
         row["report"]["loss_count"] = len(report.get("losses") or [])
         row["report"]["blocking_count"] = len(report.get("blocking") or [])
         row["report"]["playback_error"] = bool(report.get("playbackError"))
-        row.update({key: definition[key] for key in ("split", "modelService", "audioOptions") if key in definition})
+        row.update({key: definition[key] for key in ("split", "modelService", "audioOptions", "performer", "playing_style") if key in definition})
         row["files"] = {role: {"sha256": info["sha256"]} for role, info in definition.get("files", {}).items()}
         row["midiNotation"] = definition.get("midiNotation", {"engine": "ossia", "beatSource": "midi"})
         row["exports_sha256"] = {}

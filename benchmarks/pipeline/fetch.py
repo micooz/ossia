@@ -10,7 +10,7 @@ import urllib.request
 import zipfile
 from pathlib import Path
 
-from derive import add_program, score_track, urmp_notes
+from derive import add_program, guitarset_jams, score_track, urmp_notes
 
 
 def fetch_corpus(manifest, root, cli=None, muscriptor_dir=None):
@@ -41,6 +41,8 @@ def fetch_corpus(manifest, root, cli=None, muscriptor_dir=None):
                     data = add_program(source, rule["program"])
                 elif kind == "urmp_notes":
                     data = urmp_notes(source, rule["program"])
+                elif kind == "guitarset_jams":
+                    data = guitarset_jams(source)
                 elif kind == "score_track":
                     data = score_track(source, rule["track"])
                 elif kind == "muscriptor":

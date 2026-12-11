@@ -66,6 +66,14 @@ examples. URMP score tracks are not yet aligned independently to the recordings;
 audio performance-event comparisons and score-time comparisons answer different
 questions. The MAESTRO excerpts require the separately acquired source files.
 
+[GuitarSet](audio/muscriptor/report/guitarset.json) adds paired solo and
+accompaniment excerpts from six players; the [source audit](audio/muscriptor/report/guitarset-source-audit.json)
+checks their annotations and audio alignment. [OpenScore](omr/openscore/README.md)
+adds ten digitally rendered Lieder pages from different composers, with
+separate pitch-bag and playback diagnostics. Neither corpus is a verified model
+holdout. The OpenScore part-grouping mismatch makes all strict part-and-measure
+scores unavailable in the recorded runs.
+
 ## Execution and route provenance
 
 The CLI `convert` and `import` operations and MCP `ossia_convert` and

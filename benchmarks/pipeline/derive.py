@@ -1,9 +1,44 @@
 """Documented, deterministic transformations for pinned benchmark inputs."""
 
 import io
+import json
 import math
 
 import mido
+
+
+def guitarset_jams(data: bytes) -> bytes:
+    """Convert the six per-string note_midi annotations into performance MIDI."""
+    source = json.loads(data)
+    strings = [a for a in source["annotations"] if a["namespace"] == "note_midi"]
+    if len(strings) != 6 or {a["annotation_metadata"]["data_source"] for a in strings} != set("012345"):
+        raise ValueError("GuitarSet annotation must contain six note tracks")
+    events = []
+    for annotation in strings:
+        channel = int(annotation["annotation_metadata"]["data_source"])
+        for note in annotation["data"]:
+            start, duration, pitch = (float(note[key]) for key in ("time", "duration", "value"))
+            if not all(map(math.isfinite, (start, duration, pitch))) or start < 0 or duration <= 0:
+                raise ValueError("invalid GuitarSet note")
+            onset, end, pitch = round(start * 960), round((start + duration) * 960), round(pitch)
+            if end <= onset or not 0 <= pitch <= 127:
+                raise ValueError("GuitarSet note is outside MIDI range or too short")
+            events.extend(((onset, 1, channel, pitch), (end, 0, channel, pitch)))
+    midi = mido.MidiFile(type=0, ticks_per_beat=480)
+    track = mido.MidiTrack()
+    midi.tracks.append(track)
+    track.append(mido.MetaMessage("set_tempo", tempo=500000, time=0))
+    for channel in range(6):
+        track.append(mido.Message("program_change", program=24, channel=channel, time=0))
+    previous = 0
+    for tick, on, channel, pitch in sorted(events):
+        track.append(mido.Message("note_on" if on else "note_off", note=pitch, channel=channel,
+                                  velocity=90 if on else 0, time=tick - previous))
+        previous = tick
+    track.append(mido.MetaMessage("end_of_track", time=0))
+    output = io.BytesIO()
+    midi.save(file=output)
+    return output.getvalue()
 
 
 def add_program(data: bytes, program: int) -> bytes:

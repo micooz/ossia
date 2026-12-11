@@ -1,0 +1,422 @@
+[
+  {
+    "id": "guitarset-00_BN1-129-Eb_solo-unconditioned",
+    "group": "audio-performance",
+    "split": "exploratory",
+    "instrument": "acoustic_guitar",
+    "performer": "00",
+    "playing_style": "solo",
+    "publisher": "https://zenodo.org/records/3371780",
+    "license": "CC BY 4.0",
+    "modelService": "muscriptor-small-fp32",
+    "midiNotation": {
+      "engine": "ossia",
+      "beatSource": "midi"
+    },
+    "files": {
+      "input": {
+        "path": "audio/guitarset/00_BN1-129-Eb_solo/00_BN1-129-Eb_solo_mic.wav",
+        "sha256": "40d85ea9f2e4db0198fbd09590507fbe9d9387a63cead569fae283d285b7544e",
+        "url": "https://huggingface.co/datasets/J1mmymm/MIMuT_Data_v2/resolve/3a62b3a1c8bb263a6a6ac37559070339ddb81080/data/guitarset/guitarset_yourmt3_16k/audio_mono-mic/00_BN1-129-Eb_solo_mic.wav"
+      },
+      "annotations": {
+        "path": "audio/guitarset/00_BN1-129-Eb_solo/00_BN1-129-Eb_solo.jams",
+        "sha256": "2258ef6f5dc58437f2807dfc0c05416ad8498cd345f95d6563b13d19283e6d54",
+        "url": "https://huggingface.co/datasets/J1mmymm/MIMuT_Data_v2/resolve/3a62b3a1c8bb263a6a6ac37559070339ddb81080/data/guitarset/guitarset_yourmt3_16k/annotation/00_BN1-129-Eb_solo.jams"
+      },
+      "performance_reference": {
+        "path": "audio/guitarset/00_BN1-129-Eb_solo/performance.mid",
+        "sha256": "45aa421e502378b4d3bd7e239b3288822796f574490c824457c1f3b20dff9160",
+        "derived": {
+          "kind": "guitarset_jams",
+          "source": "annotations"
+        }
+      }
+    }
+  },
+  {
+    "id": "guitarset-00_BN1-129-Eb_comp-unconditioned",
+    "group": "audio-performance",
+    "split": "exploratory",
+    "instrument": "acoustic_guitar",
+    "performer": "00",
+    "playing_style": "comp",
+    "publisher": "https://zenodo.org/records/3371780",
+    "license": "CC BY 4.0",
+    "modelService": "muscriptor-small-fp32",
+    "midiNotation": {
+      "engine": "ossia",
+      "beatSource": "midi"
+    },
+    "files": {
+      "input": {
+        "path": "audio/guitarset/00_BN1-129-Eb_comp/00_BN1-129-Eb_comp_mic.wav",
+        "sha256": "779f640ebe0ee53a12b1987dad3a6468b364740aadf146256decfc96ac1602ac",
+        "url": "https://huggingface.co/datasets/J1mmymm/MIMuT_Data_v2/resolve/3a62b3a1c8bb263a6a6ac37559070339ddb81080/data/guitarset/guitarset_yourmt3_16k/audio_mono-mic/00_BN1-129-Eb_comp_mic.wav"
+      },
+      "annotations": {
+        "path": "audio/guitarset/00_BN1-129-Eb_comp/00_BN1-129-Eb_comp.jams",
+        "sha256": "cd79564c51d0dec7d04e010d31525e9f7d2b9d41cf6116118a66ac5a8c181007",
+        "url": "https://huggingface.co/datasets/J1mmymm/MIMuT_Data_v2/resolve/3a62b3a1c8bb263a6a6ac37559070339ddb81080/data/guitarset/guitarset_yourmt3_16k/annotation/00_BN1-129-Eb_comp.jams"
+      },
+      "performance_reference": {
+        "path": "audio/guitarset/00_BN1-129-Eb_comp/performance.mid",
+        "sha256": "1cf5f2432e034b413470d0153683250b42880da53c6601b576ffa8f47209de9e",
+        "derived": {
+          "kind": "guitarset_jams",
+          "source": "annotations"
+        }
+      }
+    }
+  },
+  {
+    "id": "guitarset-01_BN2-131-B_solo-unconditioned",
+    "group": "audio-performance",
+    "split": "exploratory",
+    "instrument": "acoustic_guitar",
+    "performer": "01",
+    "playing_style": "solo",
+    "publisher": "https://zenodo.org/records/3371780",
+    "license": "CC BY 4.0",
+    "modelService": "muscriptor-small-fp32",
+    "midiNotation": {
+      "engine": "ossia",
+      "beatSource": "midi"
+    },
+    "files": {
+      "input": {
+        "path": "audio/guitarset/01_BN2-131-B_solo/01_BN2-131-B_solo_mic.wav",
+        "sha256": "63eb16c08ff9cb738c7b2414acfd06932044a76a0c23102b293dadf3e684247e",
+        "url": "https://huggingface.co/datasets/J1mmymm/MIMuT_Data_v2/resolve/3a62b3a1c8bb263a6a6ac37559070339ddb81080/data/guitarset/guitarset_yourmt3_16k/audio_mono-mic/01_BN2-131-B_solo_mic.wav"
+      },
+      "annotations": {
+        "path": "audio/guitarset/01_BN2-131-B_solo/01_BN2-131-B_solo.jams",
+        "sha256": "176bc507fb4c40c84070f57e6bd1a4db48e2ce4dfaad4841d1c914cc6b01322f",
+        "url": "https://huggingface.co/datasets/J1mmymm/MIMuT_Data_v2/resolve/3a62b3a1c8bb263a6a6ac37559070339ddb81080/data/guitarset/guitarset_yourmt3_16k/annotation/01_BN2-131-B_solo.jams"
+      },
+      "performance_reference": {
+        "path": "audio/guitarset/01_BN2-131-B_solo/performance.mid",
+        "sha256": "b5f30e50f23d1f57b1bd4cec66d3ac85196f0ae54fcf5beafffc7c9e82fa3a7b",
+        "derived": {
+          "kind": "guitarset_jams",
+          "source": "annotations"
+        }
+      }
+    }
+  },
+  {
+    "id": "guitarset-01_BN2-131-B_comp-unconditioned",
+    "group": "audio-performance",
+    "split": "exploratory",
+    "instrument": "acoustic_guitar",
+    "performer": "01",
+    "playing_style": "comp",
+    "publisher": "https://zenodo.org/records/3371780",
+    "license": "CC BY 4.0",
+    "modelService": "muscriptor-small-fp32",
+    "midiNotation": {
+      "engine": "ossia",
+      "beatSource": "midi"
+    },
+    "files": {
+      "input": {
+        "path": "audio/guitarset/01_BN2-131-B_comp/01_BN2-131-B_comp_mic.wav",
+        "sha256": "9233a9b3673f92ccc479b609f9ec3f75ee28a8ccea0f97ca84655a3b195f9580",
+        "url": "https://huggingface.co/datasets/J1mmymm/MIMuT_Data_v2/resolve/3a62b3a1c8bb263a6a6ac37559070339ddb81080/data/guitarset/guitarset_yourmt3_16k/audio_mono-mic/01_BN2-131-B_comp_mic.wav"
+      },
+      "annotations": {
+        "path": "audio/guitarset/01_BN2-131-B_comp/01_BN2-131-B_comp.jams",
+        "sha256": "0ac4eb2fc2f2bd3cfd70e0063da6fffc8bf529e7c7abd7bd1c4bd7b2b02dbb74",
+        "url": "https://huggingface.co/datasets/J1mmymm/MIMuT_Data_v2/resolve/3a62b3a1c8bb263a6a6ac37559070339ddb81080/data/guitarset/guitarset_yourmt3_16k/annotation/01_BN2-131-B_comp.jams"
+      },
+      "performance_reference": {
+        "path": "audio/guitarset/01_BN2-131-B_comp/performance.mid",
+        "sha256": "d5add89f2efdd6c69a54e1ff30a42fe0bb152595b81329d758885db6d85661c8",
+        "derived": {
+          "kind": "guitarset_jams",
+          "source": "annotations"
+        }
+      }
+    }
+  },
+  {
+    "id": "guitarset-02_BN3-119-G_solo-unconditioned",
+    "group": "audio-performance",
+    "split": "exploratory",
+    "instrument": "acoustic_guitar",
+    "performer": "02",
+    "playing_style": "solo",
+    "publisher": "https://zenodo.org/records/3371780",
+    "license": "CC BY 4.0",
+    "modelService": "muscriptor-small-fp32",
+    "midiNotation": {
+      "engine": "ossia",
+      "beatSource": "midi"
+    },
+    "files": {
+      "input": {
+        "path": "audio/guitarset/02_BN3-119-G_solo/02_BN3-119-G_solo_mic.wav",
+        "sha256": "d4bc8238e9083c18529d6d8a03c093820585e9e5d62cd723bff07fffb25c1970",
+        "url": "https://huggingface.co/datasets/J1mmymm/MIMuT_Data_v2/resolve/3a62b3a1c8bb263a6a6ac37559070339ddb81080/data/guitarset/guitarset_yourmt3_16k/audio_mono-mic/02_BN3-119-G_solo_mic.wav"
+      },
+      "annotations": {
+        "path": "audio/guitarset/02_BN3-119-G_solo/02_BN3-119-G_solo.jams",
+        "sha256": "8a9db23630d0b6c1c107ae7e0bc4409d2563039462c592473ddf48338bd139f2",
+        "url": "https://huggingface.co/datasets/J1mmymm/MIMuT_Data_v2/resolve/3a62b3a1c8bb263a6a6ac37559070339ddb81080/data/guitarset/guitarset_yourmt3_16k/annotation/02_BN3-119-G_solo.jams"
+      },
+      "performance_reference": {
+        "path": "audio/guitarset/02_BN3-119-G_solo/performance.mid",
+        "sha256": "0e6ba7a5832a3d7514435855d2a3d724339176839a87ca9764fcfb9dbac92a8a",
+        "derived": {
+          "kind": "guitarset_jams",
+          "source": "annotations"
+        }
+      }
+    }
+  },
+  {
+    "id": "guitarset-02_BN3-119-G_comp-unconditioned",
+    "group": "audio-performance",
+    "split": "exploratory",
+    "instrument": "acoustic_guitar",
+    "performer": "02",
+    "playing_style": "comp",
+    "publisher": "https://zenodo.org/records/3371780",
+    "license": "CC BY 4.0",
+    "modelService": "muscriptor-small-fp32",
+    "midiNotation": {
+      "engine": "ossia",
+      "beatSource": "midi"
+    },
+    "files": {
+      "input": {
+        "path": "audio/guitarset/02_BN3-119-G_comp/02_BN3-119-G_comp_mic.wav",
+        "sha256": "9f1320219b6d97789f6a9ecc25a0acc031f48953fcb26a1b78f7fbb0ddd322f8",
+        "url": "https://huggingface.co/datasets/J1mmymm/MIMuT_Data_v2/resolve/3a62b3a1c8bb263a6a6ac37559070339ddb81080/data/guitarset/guitarset_yourmt3_16k/audio_mono-mic/02_BN3-119-G_comp_mic.wav"
+      },
+      "annotations": {
+        "path": "audio/guitarset/02_BN3-119-G_comp/02_BN3-119-G_comp.jams",
+        "sha256": "e29cf0c5a0841468c6f40242cf2193766730ef9679d590a0b7f81add6fbeccbb",
+        "url": "https://huggingface.co/datasets/J1mmymm/MIMuT_Data_v2/resolve/3a62b3a1c8bb263a6a6ac37559070339ddb81080/data/guitarset/guitarset_yourmt3_16k/annotation/02_BN3-119-G_comp.jams"
+      },
+      "performance_reference": {
+        "path": "audio/guitarset/02_BN3-119-G_comp/performance.mid",
+        "sha256": "6cc6bfa3daf70216527b7d9a156f54d0d923f40f5a15c61577383a5ab0acd833",
+        "derived": {
+          "kind": "guitarset_jams",
+          "source": "annotations"
+        }
+      }
+    }
+  },
+  {
+    "id": "guitarset-03_Funk1-114-Ab_solo-unconditioned",
+    "group": "audio-performance",
+    "split": "exploratory",
+    "instrument": "acoustic_guitar",
+    "performer": "03",
+    "playing_style": "solo",
+    "publisher": "https://zenodo.org/records/3371780",
+    "license": "CC BY 4.0",
+    "modelService": "muscriptor-small-fp32",
+    "midiNotation": {
+      "engine": "ossia",
+      "beatSource": "midi"
+    },
+    "files": {
+      "input": {
+        "path": "audio/guitarset/03_Funk1-114-Ab_solo/03_Funk1-114-Ab_solo_mic.wav",
+        "sha256": "7956f49f512c6c8d8e8a8fc76f9261187482618b32f059d895827ea0299b7618",
+        "url": "https://huggingface.co/datasets/J1mmymm/MIMuT_Data_v2/resolve/3a62b3a1c8bb263a6a6ac37559070339ddb81080/data/guitarset/guitarset_yourmt3_16k/audio_mono-mic/03_Funk1-114-Ab_solo_mic.wav"
+      },
+      "annotations": {
+        "path": "audio/guitarset/03_Funk1-114-Ab_solo/03_Funk1-114-Ab_solo.jams",
+        "sha256": "5b833751007206b4c2418f7e1ec250a09041bffcbafff44a8c4dc6a762ab7432",
+        "url": "https://huggingface.co/datasets/J1mmymm/MIMuT_Data_v2/resolve/3a62b3a1c8bb263a6a6ac37559070339ddb81080/data/guitarset/guitarset_yourmt3_16k/annotation/03_Funk1-114-Ab_solo.jams"
+      },
+      "performance_reference": {
+        "path": "audio/guitarset/03_Funk1-114-Ab_solo/performance.mid",
+        "sha256": "be87ef6d3e6b4f07b260b28048b1ae04af10c66f118b33905c2ff810514ba2a5",
+        "derived": {
+          "kind": "guitarset_jams",
+          "source": "annotations"
+        }
+      }
+    }
+  },
+  {
+    "id": "guitarset-03_Funk1-114-Ab_comp-unconditioned",
+    "group": "audio-performance",
+    "split": "exploratory",
+    "instrument": "acoustic_guitar",
+    "performer": "03",
+    "playing_style": "comp",
+    "publisher": "https://zenodo.org/records/3371780",
+    "license": "CC BY 4.0",
+    "modelService": "muscriptor-small-fp32",
+    "midiNotation": {
+      "engine": "ossia",
+      "beatSource": "midi"
+    },
+    "files": {
+      "input": {
+        "path": "audio/guitarset/03_Funk1-114-Ab_comp/03_Funk1-114-Ab_comp_mic.wav",
+        "sha256": "279a9e565be0ae616b1d1f8295e5e39fae80edad41b94d3783ba4cfb16418adb",
+        "url": "https://huggingface.co/datasets/J1mmymm/MIMuT_Data_v2/resolve/3a62b3a1c8bb263a6a6ac37559070339ddb81080/data/guitarset/guitarset_yourmt3_16k/audio_mono-mic/03_Funk1-114-Ab_comp_mic.wav"
+      },
+      "annotations": {
+        "path": "audio/guitarset/03_Funk1-114-Ab_comp/03_Funk1-114-Ab_comp.jams",
+        "sha256": "194ddead88ec8d96bf7ae28bbaa17678287757d8b9eb1aa1e8f65e5584feebde",
+        "url": "https://huggingface.co/datasets/J1mmymm/MIMuT_Data_v2/resolve/3a62b3a1c8bb263a6a6ac37559070339ddb81080/data/guitarset/guitarset_yourmt3_16k/annotation/03_Funk1-114-Ab_comp.jams"
+      },
+      "performance_reference": {
+        "path": "audio/guitarset/03_Funk1-114-Ab_comp/performance.mid",
+        "sha256": "3935e9e78fbd2b86ae49bd1e5915657409fe34c1b6281dffdd7f6c180910f91a",
+        "derived": {
+          "kind": "guitarset_jams",
+          "source": "annotations"
+        }
+      }
+    }
+  },
+  {
+    "id": "guitarset-04_Jazz1-130-D_solo-unconditioned",
+    "group": "audio-performance",
+    "split": "exploratory",
+    "instrument": "acoustic_guitar",
+    "performer": "04",
+    "playing_style": "solo",
+    "publisher": "https://zenodo.org/records/3371780",
+    "license": "CC BY 4.0",
+    "modelService": "muscriptor-small-fp32",
+    "midiNotation": {
+      "engine": "ossia",
+      "beatSource": "midi"
+    },
+    "files": {
+      "input": {
+        "path": "audio/guitarset/04_Jazz1-130-D_solo/04_Jazz1-130-D_solo_mic.wav",
+        "sha256": "3bfcd5a082efc81b5b8fadc413c21257f51b2852bc6d9a9c09d5348e86a907e6",
+        "url": "https://huggingface.co/datasets/J1mmymm/MIMuT_Data_v2/resolve/3a62b3a1c8bb263a6a6ac37559070339ddb81080/data/guitarset/guitarset_yourmt3_16k/audio_mono-mic/04_Jazz1-130-D_solo_mic.wav"
+      },
+      "annotations": {
+        "path": "audio/guitarset/04_Jazz1-130-D_solo/04_Jazz1-130-D_solo.jams",
+        "sha256": "0a6e1e1866ed1b35bf226b379a7e31d3c0a953d3c4812c960ee1f41d47f3acee",
+        "url": "https://huggingface.co/datasets/J1mmymm/MIMuT_Data_v2/resolve/3a62b3a1c8bb263a6a6ac37559070339ddb81080/data/guitarset/guitarset_yourmt3_16k/annotation/04_Jazz1-130-D_solo.jams"
+      },
+      "performance_reference": {
+        "path": "audio/guitarset/04_Jazz1-130-D_solo/performance.mid",
+        "sha256": "87ca2d29a6f73ef9c71e363649bbd5736b4ded1d9955a387d5813e00b4b395ec",
+        "derived": {
+          "kind": "guitarset_jams",
+          "source": "annotations"
+        }
+      }
+    }
+  },
+  {
+    "id": "guitarset-04_Jazz1-130-D_comp-unconditioned",
+    "group": "audio-performance",
+    "split": "exploratory",
+    "instrument": "acoustic_guitar",
+    "performer": "04",
+    "playing_style": "comp",
+    "publisher": "https://zenodo.org/records/3371780",
+    "license": "CC BY 4.0",
+    "modelService": "muscriptor-small-fp32",
+    "midiNotation": {
+      "engine": "ossia",
+      "beatSource": "midi"
+    },
+    "files": {
+      "input": {
+        "path": "audio/guitarset/04_Jazz1-130-D_comp/04_Jazz1-130-D_comp_mic.wav",
+        "sha256": "5e010108400f03126dcccbac0af68fdbfc9bfe7b0cd862081d4ddfdca432c852",
+        "url": "https://huggingface.co/datasets/J1mmymm/MIMuT_Data_v2/resolve/3a62b3a1c8bb263a6a6ac37559070339ddb81080/data/guitarset/guitarset_yourmt3_16k/audio_mono-mic/04_Jazz1-130-D_comp_mic.wav"
+      },
+      "annotations": {
+        "path": "audio/guitarset/04_Jazz1-130-D_comp/04_Jazz1-130-D_comp.jams",
+        "sha256": "a895d5a9d077e060a832ed9a9e4b33f599b840180d894f91edb6591021ae1185",
+        "url": "https://huggingface.co/datasets/J1mmymm/MIMuT_Data_v2/resolve/3a62b3a1c8bb263a6a6ac37559070339ddb81080/data/guitarset/guitarset_yourmt3_16k/annotation/04_Jazz1-130-D_comp.jams"
+      },
+      "performance_reference": {
+        "path": "audio/guitarset/04_Jazz1-130-D_comp/performance.mid",
+        "sha256": "4ddd359a15af5ef8ab884e9c42be9498f9c4045a1ba253179c697903eee3930c",
+        "derived": {
+          "kind": "guitarset_jams",
+          "source": "annotations"
+        }
+      }
+    }
+  },
+  {
+    "id": "guitarset-05_SS1-100-C#_solo-unconditioned",
+    "group": "audio-performance",
+    "split": "exploratory",
+    "instrument": "acoustic_guitar",
+    "performer": "05",
+    "playing_style": "solo",
+    "publisher": "https://zenodo.org/records/3371780",
+    "license": "CC BY 4.0",
+    "modelService": "muscriptor-small-fp32",
+    "midiNotation": {
+      "engine": "ossia",
+      "beatSource": "midi"
+    },
+    "files": {
+      "input": {
+        "path": "audio/guitarset/05_SS1-100-C#_solo/05_SS1-100-C#_solo_mic.wav",
+        "sha256": "8f92978f3a3959625da6e2fbaf83a8cc24df4d75d917e8466d08c95953c49b07",
+        "url": "https://huggingface.co/datasets/J1mmymm/MIMuT_Data_v2/resolve/3a62b3a1c8bb263a6a6ac37559070339ddb81080/data/guitarset/guitarset_yourmt3_16k/audio_mono-mic/05_SS1-100-C%23_solo_mic.wav"
+      },
+      "annotations": {
+        "path": "audio/guitarset/05_SS1-100-C#_solo/05_SS1-100-C#_solo.jams",
+        "sha256": "d5bb7ae6b49f5dde00101ce39f221125365486386b6f804b2564c7701412f77c",
+        "url": "https://huggingface.co/datasets/J1mmymm/MIMuT_Data_v2/resolve/3a62b3a1c8bb263a6a6ac37559070339ddb81080/data/guitarset/guitarset_yourmt3_16k/annotation/05_SS1-100-C%23_solo.jams"
+      },
+      "performance_reference": {
+        "path": "audio/guitarset/05_SS1-100-C#_solo/performance.mid",
+        "sha256": "4439b2b8148366cea35e4c2dfdd76ff00eeb64014585f229c86d2ca950c62a5f",
+        "derived": {
+          "kind": "guitarset_jams",
+          "source": "annotations"
+        }
+      }
+    }
+  },
+  {
+    "id": "guitarset-05_SS1-100-C#_comp-unconditioned",
+    "group": "audio-performance",
+    "split": "exploratory",
+    "instrument": "acoustic_guitar",
+    "performer": "05",
+    "playing_style": "comp",
+    "publisher": "https://zenodo.org/records/3371780",
+    "license": "CC BY 4.0",
+    "modelService": "muscriptor-small-fp32",
+    "midiNotation": {
+      "engine": "ossia",
+      "beatSource": "midi"
+    },
+    "files": {
+      "input": {
+        "path": "audio/guitarset/05_SS1-100-C#_comp/05_SS1-100-C#_comp_mic.wav",
+        "sha256": "9b27f787cbb85a15166c462e2f09623930da46eac144dbe33a0c63bf7c7fa99b",
+        "url": "https://huggingface.co/datasets/J1mmymm/MIMuT_Data_v2/resolve/3a62b3a1c8bb263a6a6ac37559070339ddb81080/data/guitarset/guitarset_yourmt3_16k/audio_mono-mic/05_SS1-100-C%23_comp_mic.wav"
+      },
+      "annotations": {
+        "path": "audio/guitarset/05_SS1-100-C#_comp/05_SS1-100-C#_comp.jams",
+        "sha256": "199a6a8ac159c11eeaaae75cedb51d0e1ab4a383eaf03d3763d9b81167dfba65",
+        "url": "https://huggingface.co/datasets/J1mmymm/MIMuT_Data_v2/resolve/3a62b3a1c8bb263a6a6ac37559070339ddb81080/data/guitarset/guitarset_yourmt3_16k/annotation/05_SS1-100-C%23_comp.jams"
+      },
+      "performance_reference": {
+        "path": "audio/guitarset/05_SS1-100-C#_comp/performance.mid",
+        "sha256": "7bf68409b9162f6a9f38faa1fa1fe6cb4b62821a8b93c5df6245a33d973c1f01",
+        "derived": {
+          "kind": "guitarset_jams",
+          "source": "annotations"
+        }
+      }
+    }
+  }
+]
