@@ -14,6 +14,7 @@ export default defineConfig({
     sortImports: {},
     ignorePatterns: [
       '.docs/',
+      'benchmarks/**/*.json',
       'packages/ui/src/generated/',
       'tests/fixtures/',
       'vendor/',
