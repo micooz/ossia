@@ -64,6 +64,33 @@ To reproduce the meter scoring from a completed run:
   --model-dir /path/to/beat-this/REVISION
 ```
 
+## Piano performance comparison
+
+The [ASAP piano manifest](corpus-piano-performances.json) contains five performances of four compositions, including two performers of
+BWV 854. Four performances are labeled as holdout cases for this evaluation;
+independence from earlier development and model training is not established. These
+are a small convenience sample, not an estimate of general piano accuracy.
+The ASAP source and annotations are CC BY-NC-SA 4.0; source material is fetched
+locally and not distributed with this repository. Compare the matched score MIDI
+and MusicXML, including repeats and ornaments, when interpreting errors.
+
+```sh
+.bench/midi-venv/bin/python benchmarks/pipeline/fetch.py \
+  --manifest benchmarks/midi/corpus-piano-performances.json --data-dir samples/data/midi-notation
+.bench/midi-venv/bin/python benchmarks/pipeline/run.py \
+  --manifest benchmarks/midi/corpus-piano-performances.json --data-dir samples/data/midi-notation \
+  --output-dir .bench/piano-performance-run --port 18646 \
+  --beat-model-dir /path/to/beat-this/revision --duet-model-dir /path/to/duet/revision
+.bench/midi-venv/bin/python benchmarks/pipeline/summarize.py \
+  --run piano .bench/piano-performance-run/results.json benchmarks/midi/corpus-piano-performances.json \
+  --output benchmarks/midi/report/piano-performances.json
+python3 benchmarks/dashboard/generate.py
+```
+
+The [results and investigation](report/piano-performances.md) retain the raw
+scores, pulse-scale diagnostics and meter limitations. An onset match does not
+establish correct barlines, voices, or readability.
+
 ## Run
 
 Build the desktop CLI and prepare the bundled LilyPond engine for the host.

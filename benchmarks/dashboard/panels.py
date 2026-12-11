@@ -123,15 +123,24 @@ def omr(load):
 def midi(load):
     baseline = "midi/report/notation-corpus.json"
     expanded = "midi/report/urmp-performance.json"
+    piano = "midi/report/piano-performances.json"
     cases = [c for run in runs(load, baseline) for c in run["cases"]]
+    try:
+        piano_summary = load(piano)
+    except KeyError:
+        piano = baseline
+        piano_cases = [c for c in cases if c["group"] == "human-performance"]
+    else:
+        piano_cases = [c for run in piano_summary["runs"] for c in run["cases"]]
     key = sample_key("reference_midi")
     return [
         Panel("谱面生成的 MIDI", (baseline,),
               group(explicit_notation(c for c in cases if c["group"] == "score-generated"), notation),
               key, (OK,), SCORE_MIDI, "检查 MIDI 转换是否保留书写时值。"),
-        Panel("Bach 钢琴演奏", (baseline,),
-              group(explicit_notation(c for c in cases if c["group"] == "human-performance"), notation),
-              key, (OK,), SCORE_MIDI, "各路线比较同一段演奏。路线名称为请求配置。"),
+        Panel("ASAP 钢琴演奏", (piano,),
+              group(explicit_notation(piano_cases), notation),
+              key, (OK,), SCORE_MIDI,
+              "三条路线比较同一批演奏；含既有样本和新增样本。按参考谱绝对拍位评分，不自动调整起点或节拍倍率。"),
         Panel("URMP 乐器演奏", (expanded,),
               group(explicit_notation(c for run in runs(load, expanded) for c in run["cases"]), notation),
               key, (OK,), SCORE_MIDI, "演奏与参考谱的时间对齐尚未独立核验。"),

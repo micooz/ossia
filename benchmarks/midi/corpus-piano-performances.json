@@ -1,0 +1,525 @@
+[
+  {
+    "id": "bach-performance-midi",
+    "group": "human-performance",
+    "split": "previously-seen",
+    "title": "J. S. Bach: Fugue BWV 846, Shi05M",
+    "instrument": "piano",
+    "style": "Baroque",
+    "publisher": "https://github.com/fosfrancesco/asap-dataset",
+    "license": "CC BY-NC-SA 4.0",
+    "midiNotation": {
+      "engine": "ossia",
+      "beatSource": "midi"
+    },
+    "files": {
+      "input": {
+        "path": "bach-performance/source.mid",
+        "sha256": "1f38e29c907af9aa2f59b063b628f226ca8b0aa31e4e1a6ce629dd67548ab068",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Bach/Fugue/bwv_846/Shi05M.mid"
+      },
+      "reference_midi": {
+        "path": "bach-performance/reference.mid",
+        "sha256": "965a7e3fd012bf555d3732ba36709a0b1f0f013406802c79f71997f6c79c305a",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Bach/Fugue/bwv_846/midi_score.mid"
+      },
+      "reference_visual": {
+        "path": "bach-performance/reference.musicxml",
+        "sha256": "08bdd3ece9d84a5ec02baa53b8b86b5ef1369be0c9ef17a38c28951d6c7dc56d",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Bach/Fugue/bwv_846/xml_score.musicxml"
+      },
+      "annotations": {
+        "path": "bach-performance/annotations.txt",
+        "sha256": "ff94ae8083373edcf07cb1b515681aea89e55def7a78c1354a5f352848b695e9",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Bach/Fugue/bwv_846/Shi05M_annotations.txt"
+      }
+    }
+  },
+  {
+    "id": "bach-performance-beat-this",
+    "group": "human-performance",
+    "split": "previously-seen",
+    "title": "J. S. Bach: Fugue BWV 846, Shi05M",
+    "instrument": "piano",
+    "style": "Baroque",
+    "publisher": "https://github.com/fosfrancesco/asap-dataset",
+    "license": "CC BY-NC-SA 4.0",
+    "midiNotation": {
+      "engine": "ossia",
+      "beatSource": "beat-this"
+    },
+    "files": {
+      "input": {
+        "path": "bach-performance/source.mid",
+        "sha256": "1f38e29c907af9aa2f59b063b628f226ca8b0aa31e4e1a6ce629dd67548ab068",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Bach/Fugue/bwv_846/Shi05M.mid"
+      },
+      "reference_midi": {
+        "path": "bach-performance/reference.mid",
+        "sha256": "965a7e3fd012bf555d3732ba36709a0b1f0f013406802c79f71997f6c79c305a",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Bach/Fugue/bwv_846/midi_score.mid"
+      },
+      "reference_visual": {
+        "path": "bach-performance/reference.musicxml",
+        "sha256": "08bdd3ece9d84a5ec02baa53b8b86b5ef1369be0c9ef17a38c28951d6c7dc56d",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Bach/Fugue/bwv_846/xml_score.musicxml"
+      },
+      "annotations": {
+        "path": "bach-performance/annotations.txt",
+        "sha256": "ff94ae8083373edcf07cb1b515681aea89e55def7a78c1354a5f352848b695e9",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Bach/Fugue/bwv_846/Shi05M_annotations.txt"
+      }
+    }
+  },
+  {
+    "id": "bach-performance-duet",
+    "group": "human-performance",
+    "split": "previously-seen",
+    "title": "J. S. Bach: Fugue BWV 846, Shi05M",
+    "instrument": "piano",
+    "style": "Baroque",
+    "publisher": "https://github.com/fosfrancesco/asap-dataset",
+    "license": "CC BY-NC-SA 4.0",
+    "midiNotation": {
+      "engine": "duet"
+    },
+    "files": {
+      "input": {
+        "path": "bach-performance/source.mid",
+        "sha256": "1f38e29c907af9aa2f59b063b628f226ca8b0aa31e4e1a6ce629dd67548ab068",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Bach/Fugue/bwv_846/Shi05M.mid"
+      },
+      "reference_midi": {
+        "path": "bach-performance/reference.mid",
+        "sha256": "965a7e3fd012bf555d3732ba36709a0b1f0f013406802c79f71997f6c79c305a",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Bach/Fugue/bwv_846/midi_score.mid"
+      },
+      "reference_visual": {
+        "path": "bach-performance/reference.musicxml",
+        "sha256": "08bdd3ece9d84a5ec02baa53b8b86b5ef1369be0c9ef17a38c28951d6c7dc56d",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Bach/Fugue/bwv_846/xml_score.musicxml"
+      },
+      "annotations": {
+        "path": "bach-performance/annotations.txt",
+        "sha256": "ff94ae8083373edcf07cb1b515681aea89e55def7a78c1354a5f352848b695e9",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Bach/Fugue/bwv_846/Shi05M_annotations.txt"
+      }
+    }
+  },
+  {
+    "id": "bach-854-lu-midi",
+    "group": "human-performance",
+    "split": "holdout",
+    "title": "Bach Prelude BWV 854, LuA01M",
+    "instrument": "piano",
+    "publisher": "https://github.com/fosfrancesco/asap-dataset",
+    "license": "CC BY-NC-SA 4.0",
+    "midiNotation": {
+      "engine": "ossia",
+      "beatSource": "midi"
+    },
+    "files": {
+      "input": {
+        "path": "asap-expanded/bach-854-lu/input.mid",
+        "sha256": "15831064171554f6eea441e453f0f43a31d8687bc3bddeb396b5e566f02863bf",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Bach/Prelude/bwv_854/LuA01M.mid"
+      },
+      "reference_midi": {
+        "path": "asap-expanded/bach-854-lu/reference.mid",
+        "sha256": "7d87743b8a39064f8c46b1251bdff606f0e02fa707ba0403df2d5be7ef55e6af",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Bach/Prelude/bwv_854/midi_score.mid"
+      },
+      "reference_visual": {
+        "path": "asap-expanded/bach-854-lu/reference.musicxml",
+        "sha256": "c92a5ef815d8cea3f84713e1b5baff59dfb3e697d99d88f621890f6057c1baf6",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Bach/Prelude/bwv_854/xml_score.musicxml"
+      },
+      "annotations": {
+        "path": "asap-expanded/bach-854-lu/annotations.txt",
+        "sha256": "213a2f2bddb839a2b17ea284d9e926bd51803ecaf0b7639ddc0728fb3a1d87d2",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Bach/Prelude/bwv_854/LuA01M_annotations.txt"
+      }
+    }
+  },
+  {
+    "id": "bach-854-lu-beat",
+    "group": "human-performance",
+    "split": "holdout",
+    "title": "Bach Prelude BWV 854, LuA01M",
+    "instrument": "piano",
+    "publisher": "https://github.com/fosfrancesco/asap-dataset",
+    "license": "CC BY-NC-SA 4.0",
+    "midiNotation": {
+      "engine": "ossia",
+      "beatSource": "beat-this"
+    },
+    "files": {
+      "input": {
+        "path": "asap-expanded/bach-854-lu/input.mid",
+        "sha256": "15831064171554f6eea441e453f0f43a31d8687bc3bddeb396b5e566f02863bf",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Bach/Prelude/bwv_854/LuA01M.mid"
+      },
+      "reference_midi": {
+        "path": "asap-expanded/bach-854-lu/reference.mid",
+        "sha256": "7d87743b8a39064f8c46b1251bdff606f0e02fa707ba0403df2d5be7ef55e6af",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Bach/Prelude/bwv_854/midi_score.mid"
+      },
+      "reference_visual": {
+        "path": "asap-expanded/bach-854-lu/reference.musicxml",
+        "sha256": "c92a5ef815d8cea3f84713e1b5baff59dfb3e697d99d88f621890f6057c1baf6",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Bach/Prelude/bwv_854/xml_score.musicxml"
+      },
+      "annotations": {
+        "path": "asap-expanded/bach-854-lu/annotations.txt",
+        "sha256": "213a2f2bddb839a2b17ea284d9e926bd51803ecaf0b7639ddc0728fb3a1d87d2",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Bach/Prelude/bwv_854/LuA01M_annotations.txt"
+      }
+    }
+  },
+  {
+    "id": "bach-854-lu-duet",
+    "group": "human-performance",
+    "split": "holdout",
+    "title": "Bach Prelude BWV 854, LuA01M",
+    "instrument": "piano",
+    "publisher": "https://github.com/fosfrancesco/asap-dataset",
+    "license": "CC BY-NC-SA 4.0",
+    "midiNotation": {
+      "engine": "duet"
+    },
+    "files": {
+      "input": {
+        "path": "asap-expanded/bach-854-lu/input.mid",
+        "sha256": "15831064171554f6eea441e453f0f43a31d8687bc3bddeb396b5e566f02863bf",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Bach/Prelude/bwv_854/LuA01M.mid"
+      },
+      "reference_midi": {
+        "path": "asap-expanded/bach-854-lu/reference.mid",
+        "sha256": "7d87743b8a39064f8c46b1251bdff606f0e02fa707ba0403df2d5be7ef55e6af",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Bach/Prelude/bwv_854/midi_score.mid"
+      },
+      "reference_visual": {
+        "path": "asap-expanded/bach-854-lu/reference.musicxml",
+        "sha256": "c92a5ef815d8cea3f84713e1b5baff59dfb3e697d99d88f621890f6057c1baf6",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Bach/Prelude/bwv_854/xml_score.musicxml"
+      },
+      "annotations": {
+        "path": "asap-expanded/bach-854-lu/annotations.txt",
+        "sha256": "213a2f2bddb839a2b17ea284d9e926bd51803ecaf0b7639ddc0728fb3a1d87d2",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Bach/Prelude/bwv_854/LuA01M_annotations.txt"
+      }
+    }
+  },
+  {
+    "id": "bach-854-ozaki-midi",
+    "group": "human-performance",
+    "split": "holdout",
+    "title": "Bach Prelude BWV 854, Ozaki01M",
+    "instrument": "piano",
+    "publisher": "https://github.com/fosfrancesco/asap-dataset",
+    "license": "CC BY-NC-SA 4.0",
+    "midiNotation": {
+      "engine": "ossia",
+      "beatSource": "midi"
+    },
+    "files": {
+      "input": {
+        "path": "asap-expanded/bach-854-ozaki/input.mid",
+        "sha256": "6f567f320ac2cd49d8aff46f73d41056892d8a52a2124a5b56cb5aa0488fc995",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Bach/Prelude/bwv_854/Ozaki01M.mid"
+      },
+      "reference_midi": {
+        "path": "asap-expanded/bach-854-ozaki/reference.mid",
+        "sha256": "7d87743b8a39064f8c46b1251bdff606f0e02fa707ba0403df2d5be7ef55e6af",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Bach/Prelude/bwv_854/midi_score.mid"
+      },
+      "reference_visual": {
+        "path": "asap-expanded/bach-854-ozaki/reference.musicxml",
+        "sha256": "c92a5ef815d8cea3f84713e1b5baff59dfb3e697d99d88f621890f6057c1baf6",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Bach/Prelude/bwv_854/xml_score.musicxml"
+      },
+      "annotations": {
+        "path": "asap-expanded/bach-854-ozaki/annotations.txt",
+        "sha256": "f479814ab97e8b5257e93fca7b69ff29652029905fa48522785ceada6c596e34",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Bach/Prelude/bwv_854/Ozaki01M_annotations.txt"
+      }
+    }
+  },
+  {
+    "id": "bach-854-ozaki-beat",
+    "group": "human-performance",
+    "split": "holdout",
+    "title": "Bach Prelude BWV 854, Ozaki01M",
+    "instrument": "piano",
+    "publisher": "https://github.com/fosfrancesco/asap-dataset",
+    "license": "CC BY-NC-SA 4.0",
+    "midiNotation": {
+      "engine": "ossia",
+      "beatSource": "beat-this"
+    },
+    "files": {
+      "input": {
+        "path": "asap-expanded/bach-854-ozaki/input.mid",
+        "sha256": "6f567f320ac2cd49d8aff46f73d41056892d8a52a2124a5b56cb5aa0488fc995",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Bach/Prelude/bwv_854/Ozaki01M.mid"
+      },
+      "reference_midi": {
+        "path": "asap-expanded/bach-854-ozaki/reference.mid",
+        "sha256": "7d87743b8a39064f8c46b1251bdff606f0e02fa707ba0403df2d5be7ef55e6af",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Bach/Prelude/bwv_854/midi_score.mid"
+      },
+      "reference_visual": {
+        "path": "asap-expanded/bach-854-ozaki/reference.musicxml",
+        "sha256": "c92a5ef815d8cea3f84713e1b5baff59dfb3e697d99d88f621890f6057c1baf6",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Bach/Prelude/bwv_854/xml_score.musicxml"
+      },
+      "annotations": {
+        "path": "asap-expanded/bach-854-ozaki/annotations.txt",
+        "sha256": "f479814ab97e8b5257e93fca7b69ff29652029905fa48522785ceada6c596e34",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Bach/Prelude/bwv_854/Ozaki01M_annotations.txt"
+      }
+    }
+  },
+  {
+    "id": "bach-854-ozaki-duet",
+    "group": "human-performance",
+    "split": "holdout",
+    "title": "Bach Prelude BWV 854, Ozaki01M",
+    "instrument": "piano",
+    "publisher": "https://github.com/fosfrancesco/asap-dataset",
+    "license": "CC BY-NC-SA 4.0",
+    "midiNotation": {
+      "engine": "duet"
+    },
+    "files": {
+      "input": {
+        "path": "asap-expanded/bach-854-ozaki/input.mid",
+        "sha256": "6f567f320ac2cd49d8aff46f73d41056892d8a52a2124a5b56cb5aa0488fc995",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Bach/Prelude/bwv_854/Ozaki01M.mid"
+      },
+      "reference_midi": {
+        "path": "asap-expanded/bach-854-ozaki/reference.mid",
+        "sha256": "7d87743b8a39064f8c46b1251bdff606f0e02fa707ba0403df2d5be7ef55e6af",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Bach/Prelude/bwv_854/midi_score.mid"
+      },
+      "reference_visual": {
+        "path": "asap-expanded/bach-854-ozaki/reference.musicxml",
+        "sha256": "c92a5ef815d8cea3f84713e1b5baff59dfb3e697d99d88f621890f6057c1baf6",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Bach/Prelude/bwv_854/xml_score.musicxml"
+      },
+      "annotations": {
+        "path": "asap-expanded/bach-854-ozaki/annotations.txt",
+        "sha256": "f479814ab97e8b5257e93fca7b69ff29652029905fa48522785ceada6c596e34",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Bach/Prelude/bwv_854/Ozaki01M_annotations.txt"
+      }
+    }
+  },
+  {
+    "id": "bach-862-song-midi",
+    "group": "human-performance",
+    "split": "holdout",
+    "title": "Bach Prelude BWV 862, Song04M",
+    "instrument": "piano",
+    "publisher": "https://github.com/fosfrancesco/asap-dataset",
+    "license": "CC BY-NC-SA 4.0",
+    "midiNotation": {
+      "engine": "ossia",
+      "beatSource": "midi"
+    },
+    "files": {
+      "input": {
+        "path": "asap-expanded/bach-862-song/input.mid",
+        "sha256": "cc0bfc38cb5fc15dd7028747859d4440034c858ebbbd5738c67ff5ba56682f30",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Bach/Prelude/bwv_862/Song04M.mid"
+      },
+      "reference_midi": {
+        "path": "asap-expanded/bach-862-song/reference.mid",
+        "sha256": "58ad7ffa1d46a3a9ed98b97bde159074f4a0b20d81693234a50647d253e28561",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Bach/Prelude/bwv_862/midi_score.mid"
+      },
+      "reference_visual": {
+        "path": "asap-expanded/bach-862-song/reference.musicxml",
+        "sha256": "f9caba7d7aa0e246c6739d313e53e4ed105c60b0dc2f8df463d29a602c0898bb",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Bach/Prelude/bwv_862/xml_score.musicxml"
+      },
+      "annotations": {
+        "path": "asap-expanded/bach-862-song/annotations.txt",
+        "sha256": "068fb911d549b295e54d4733f8858d32fcd87d465116c0e215e786634982d82f",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Bach/Prelude/bwv_862/Song04M_annotations.txt"
+      }
+    }
+  },
+  {
+    "id": "bach-862-song-beat",
+    "group": "human-performance",
+    "split": "holdout",
+    "title": "Bach Prelude BWV 862, Song04M",
+    "instrument": "piano",
+    "publisher": "https://github.com/fosfrancesco/asap-dataset",
+    "license": "CC BY-NC-SA 4.0",
+    "midiNotation": {
+      "engine": "ossia",
+      "beatSource": "beat-this"
+    },
+    "files": {
+      "input": {
+        "path": "asap-expanded/bach-862-song/input.mid",
+        "sha256": "cc0bfc38cb5fc15dd7028747859d4440034c858ebbbd5738c67ff5ba56682f30",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Bach/Prelude/bwv_862/Song04M.mid"
+      },
+      "reference_midi": {
+        "path": "asap-expanded/bach-862-song/reference.mid",
+        "sha256": "58ad7ffa1d46a3a9ed98b97bde159074f4a0b20d81693234a50647d253e28561",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Bach/Prelude/bwv_862/midi_score.mid"
+      },
+      "reference_visual": {
+        "path": "asap-expanded/bach-862-song/reference.musicxml",
+        "sha256": "f9caba7d7aa0e246c6739d313e53e4ed105c60b0dc2f8df463d29a602c0898bb",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Bach/Prelude/bwv_862/xml_score.musicxml"
+      },
+      "annotations": {
+        "path": "asap-expanded/bach-862-song/annotations.txt",
+        "sha256": "068fb911d549b295e54d4733f8858d32fcd87d465116c0e215e786634982d82f",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Bach/Prelude/bwv_862/Song04M_annotations.txt"
+      }
+    }
+  },
+  {
+    "id": "bach-862-song-duet",
+    "group": "human-performance",
+    "split": "holdout",
+    "title": "Bach Prelude BWV 862, Song04M",
+    "instrument": "piano",
+    "publisher": "https://github.com/fosfrancesco/asap-dataset",
+    "license": "CC BY-NC-SA 4.0",
+    "midiNotation": {
+      "engine": "duet"
+    },
+    "files": {
+      "input": {
+        "path": "asap-expanded/bach-862-song/input.mid",
+        "sha256": "cc0bfc38cb5fc15dd7028747859d4440034c858ebbbd5738c67ff5ba56682f30",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Bach/Prelude/bwv_862/Song04M.mid"
+      },
+      "reference_midi": {
+        "path": "asap-expanded/bach-862-song/reference.mid",
+        "sha256": "58ad7ffa1d46a3a9ed98b97bde159074f4a0b20d81693234a50647d253e28561",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Bach/Prelude/bwv_862/midi_score.mid"
+      },
+      "reference_visual": {
+        "path": "asap-expanded/bach-862-song/reference.musicxml",
+        "sha256": "f9caba7d7aa0e246c6739d313e53e4ed105c60b0dc2f8df463d29a602c0898bb",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Bach/Prelude/bwv_862/xml_score.musicxml"
+      },
+      "annotations": {
+        "path": "asap-expanded/bach-862-song/annotations.txt",
+        "sha256": "068fb911d549b295e54d4733f8858d32fcd87d465116c0e215e786634982d82f",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Bach/Prelude/bwv_862/Song04M_annotations.txt"
+      }
+    }
+  },
+  {
+    "id": "mozart-11-3-midi",
+    "group": "human-performance",
+    "split": "holdout",
+    "title": "Mozart Sonata K.331 III, Stahievitch02",
+    "instrument": "piano",
+    "publisher": "https://github.com/fosfrancesco/asap-dataset",
+    "license": "CC BY-NC-SA 4.0",
+    "midiNotation": {
+      "engine": "ossia",
+      "beatSource": "midi"
+    },
+    "files": {
+      "input": {
+        "path": "asap-expanded/mozart-11-3/input.mid",
+        "sha256": "ec4ac1832883a3d43de427fa48bc1b74366800c01d60c25a5b456aa262f56b71",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Mozart/Piano_Sonatas/11-3/Stahievitch02.mid"
+      },
+      "reference_midi": {
+        "path": "asap-expanded/mozart-11-3/reference.mid",
+        "sha256": "1cedcd67a6ae88328cbadf4aaf019b1c57223e83623f0286e69e2815686e962f",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Mozart/Piano_Sonatas/11-3/midi_score.mid"
+      },
+      "reference_visual": {
+        "path": "asap-expanded/mozart-11-3/reference.musicxml",
+        "sha256": "cfaeadb366fe8ca8c2302526320e3e3fb3165651f7144d3bd544dd1b43527521",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Mozart/Piano_Sonatas/11-3/xml_score.musicxml"
+      },
+      "annotations": {
+        "path": "asap-expanded/mozart-11-3/annotations.txt",
+        "sha256": "646161513b23f43410bbd52067b4453907c7b84a0d937a0f9316e6b629bdfec8",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Mozart/Piano_Sonatas/11-3/Stahievitch02_annotations.txt"
+      }
+    }
+  },
+  {
+    "id": "mozart-11-3-beat",
+    "group": "human-performance",
+    "split": "holdout",
+    "title": "Mozart Sonata K.331 III, Stahievitch02",
+    "instrument": "piano",
+    "publisher": "https://github.com/fosfrancesco/asap-dataset",
+    "license": "CC BY-NC-SA 4.0",
+    "midiNotation": {
+      "engine": "ossia",
+      "beatSource": "beat-this"
+    },
+    "files": {
+      "input": {
+        "path": "asap-expanded/mozart-11-3/input.mid",
+        "sha256": "ec4ac1832883a3d43de427fa48bc1b74366800c01d60c25a5b456aa262f56b71",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Mozart/Piano_Sonatas/11-3/Stahievitch02.mid"
+      },
+      "reference_midi": {
+        "path": "asap-expanded/mozart-11-3/reference.mid",
+        "sha256": "1cedcd67a6ae88328cbadf4aaf019b1c57223e83623f0286e69e2815686e962f",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Mozart/Piano_Sonatas/11-3/midi_score.mid"
+      },
+      "reference_visual": {
+        "path": "asap-expanded/mozart-11-3/reference.musicxml",
+        "sha256": "cfaeadb366fe8ca8c2302526320e3e3fb3165651f7144d3bd544dd1b43527521",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Mozart/Piano_Sonatas/11-3/xml_score.musicxml"
+      },
+      "annotations": {
+        "path": "asap-expanded/mozart-11-3/annotations.txt",
+        "sha256": "646161513b23f43410bbd52067b4453907c7b84a0d937a0f9316e6b629bdfec8",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Mozart/Piano_Sonatas/11-3/Stahievitch02_annotations.txt"
+      }
+    }
+  },
+  {
+    "id": "mozart-11-3-duet",
+    "group": "human-performance",
+    "split": "holdout",
+    "title": "Mozart Sonata K.331 III, Stahievitch02",
+    "instrument": "piano",
+    "publisher": "https://github.com/fosfrancesco/asap-dataset",
+    "license": "CC BY-NC-SA 4.0",
+    "midiNotation": {
+      "engine": "duet"
+    },
+    "files": {
+      "input": {
+        "path": "asap-expanded/mozart-11-3/input.mid",
+        "sha256": "ec4ac1832883a3d43de427fa48bc1b74366800c01d60c25a5b456aa262f56b71",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Mozart/Piano_Sonatas/11-3/Stahievitch02.mid"
+      },
+      "reference_midi": {
+        "path": "asap-expanded/mozart-11-3/reference.mid",
+        "sha256": "1cedcd67a6ae88328cbadf4aaf019b1c57223e83623f0286e69e2815686e962f",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Mozart/Piano_Sonatas/11-3/midi_score.mid"
+      },
+      "reference_visual": {
+        "path": "asap-expanded/mozart-11-3/reference.musicxml",
+        "sha256": "cfaeadb366fe8ca8c2302526320e3e3fb3165651f7144d3bd544dd1b43527521",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Mozart/Piano_Sonatas/11-3/xml_score.musicxml"
+      },
+      "annotations": {
+        "path": "asap-expanded/mozart-11-3/annotations.txt",
+        "sha256": "646161513b23f43410bbd52067b4453907c7b84a0d937a0f9316e6b629bdfec8",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Mozart/Piano_Sonatas/11-3/Stahievitch02_annotations.txt"
+      }
+    }
+  }
+]
