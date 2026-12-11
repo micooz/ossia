@@ -932,9 +932,9 @@ impl<'a> Converter<'a> {
             {
                 continue;
             }
-            for index in first..=last {
-                let ending = measures[index].ending().unwrap();
-                let key = measures[index] as *const Stream as usize;
+            for (index, measure) in measures.iter().enumerate().take(last + 1).skip(first) {
+                let ending = measure.ending().unwrap();
+                let key = *measure as *const Stream as usize;
                 if ending.starts() {
                     self.alternative_starts
                         .insert(key, (index == first, ending.numbers().to_vec()));
@@ -1872,14 +1872,14 @@ impl<'a> Converter<'a> {
                     self.append_to_context(grouped)?;
                 }
                 for event in group {
-                    if !matches!(event.element(), StreamElement::Stream(inner) if inner.kind() == StreamKind::Voice)
-                        && !(stream.kind() == StreamKind::Measure
+                    if !(matches!(event.element(), StreamElement::Stream(inner) if inner.kind() == StreamKind::Voice)
+                        || (stream.kind() == StreamKind::Measure
                             && matches!(
                                 event.element(),
                                 StreamElement::Dynamic(_)
                                     | StreamElement::PedalObject(_)
                                     | StreamElement::PedalBoundary(_)
-                            ))
+                            )))
                     {
                         self.append_element(event.element())?;
                     }

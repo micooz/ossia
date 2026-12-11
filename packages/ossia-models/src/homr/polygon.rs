@@ -78,7 +78,7 @@ fn intersect_segments(a: P, b: P, c: P, d: P, p: &mut P, q: &mut P) -> Ls {
         (a[1] as f64 + s * (b[1] - a[1]) as f64) as f32,
     ];
     *q = *p;
-    if s < 0.0 || s > 1.0 || t < 0.0 || t > 1.0 {
+    if !(s.is_nan() || (0.0..=1.0).contains(&s)) || !(t.is_nan() || (0.0..=1.0).contains(&t)) {
         Ls::None
     } else if s == 0.0 || s == 1.0 || t == 0.0 || t == 1.0 {
         Ls::Endpoint

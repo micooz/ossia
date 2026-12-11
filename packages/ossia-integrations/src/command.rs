@@ -11,6 +11,8 @@ use std::{
 
 thread_local! { static SCANNING: Cell<bool> = const { Cell::new(false) }; }
 
+type DetectedAgent = (PathBuf, BTreeMap<String, String>, String);
+
 pub(crate) struct AgentEnvironment {
     shell_path: std::sync::OnceLock<Option<String>>,
     path_loader: Box<dyn Fn() -> Option<String> + Send + Sync>,
@@ -46,7 +48,7 @@ impl AgentEnvironment {
         candidates: impl IntoIterator<Item = PathBuf>,
         env: BTreeMap<String, String>,
         capability: &[&str],
-    ) -> Result<Option<(PathBuf, BTreeMap<String, String>, String)>, AppError> {
+    ) -> Result<Option<DetectedAgent>, AppError> {
         let mut seen = std::collections::HashSet::new();
         let mut errors = Vec::new();
         let mut try_paths = |paths: Vec<PathBuf>, shell_discovered| {

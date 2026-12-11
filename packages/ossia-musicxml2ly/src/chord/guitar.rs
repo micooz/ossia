@@ -205,7 +205,6 @@ pub(crate) fn suggested_guitar_fingering_with_tuning(
     let mut current = Vec::with_capacity(tuning.len());
     collect_candidates(
         &options,
-        0,
         &mut current,
         &target_pitch_spaces,
         &target_pitch_classes,
@@ -254,7 +253,6 @@ fn string_choices(
 
 fn collect_candidates(
     options: &[Vec<StringChoice>],
-    string_index: usize,
     current: &mut Vec<StringChoice>,
     target_pitch_spaces: &BTreeSet<IntegerType>,
     target_pitch_classes: &BTreeSet<u8>,
@@ -262,6 +260,7 @@ fn collect_candidates(
     tuning: &GuitarTuning,
     best: &mut Option<Candidate>,
 ) {
+    let string_index = current.len();
     if string_index == options.len() {
         let bound = best.as_ref().map_or(usize::MAX, |best| best.score);
         if let Some(candidate) = score_candidate(
@@ -299,7 +298,6 @@ fn collect_candidates(
         current.push(choice.clone());
         collect_candidates(
             options,
-            string_index + 1,
             current,
             target_pitch_spaces,
             target_pitch_classes,

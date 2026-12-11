@@ -561,8 +561,7 @@ impl Expander {
             return false;
         }
         let (segnos, codas, fines) = (self.count(Segno), self.count(Coda), self.count(Fine));
-        (self.count(AlSegno) == 1 && segnos == 1 && codas == 0)
-            || (self.count(DalSegno) == 1 && segnos == 1 && codas == 0)
+        ((self.count(AlSegno) == 1 || self.count(DalSegno) == 1) && segnos == 1 && codas == 0)
             || (self.count(DalSegnoAlFine) == 1 && codas == 0 && segnos == 1 && fines == 1)
             || (self.count(DalSegnoAlCoda) == 1 && codas == 2 && segnos == 1 && fines == 0)
     }

@@ -76,7 +76,7 @@ fn list_with_preferences(
             capabilities: vec![ModelCapability {
                 id: "score_transcription",
                 formats: vec!["pdf", "png", "jpeg", "tiff"],
-                languages: Some(languages(home, &preferences)),
+                languages: Some(languages(home, preferences)),
                 audio_options: None,
                 instruments: None,
             }],
@@ -233,7 +233,7 @@ fn list_with_preferences(
             OssiaOmrProvider::Ossia => ("ossia", "Ossia OMR"),
             OssiaOmrProvider::Custom => ("custom", "Custom OMR"),
         };
-        let configured = super::omr::config::OssiaOmrConfig::from_preferences(&preferences).is_ok();
+        let configured = super::omr::config::OssiaOmrConfig::from_preferences(preferences).is_ok();
         services.push(ModelService {
             id,
             name,

@@ -35,7 +35,7 @@ fn windows_path_search_skips_extensionless_shims() {
     std::fs::write(directory.join("probe.cmd"), "@echo off\r\n").unwrap();
 
     assert_eq!(
-        find_program_on_path("probe", directory.as_os_str()),
-        Some(directory.join("probe.cmd"))
+        programs_on_path("probe", directory.as_os_str()),
+        vec![directory.join("probe.cmd")]
     );
 }

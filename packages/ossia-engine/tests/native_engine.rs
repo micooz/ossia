@@ -1194,6 +1194,10 @@ fn assert_cross_voice_slurs_with_expectations(
         .unwrap()
         .replace_all(xml, "");
     let mut results = Vec::new();
+    let slur_start = regex::Regex::new(r"\\=\d+\s*(\()").unwrap();
+    let slur_anchor =
+        regex::Regex::new(r#"<a data-ossia-kind="Slur"[^>]*data-ossia-id="([^"]+)"[^>]*>"#)
+            .unwrap();
     for (name, input) in [("slurs", xml), ("plain", no_slurs.as_ref())] {
         let source = ossia_musicxml2ly::convert(input, Default::default()).unwrap();
         let index = ossia_score::build_index(&source);
@@ -1227,7 +1231,6 @@ fn assert_cross_voice_slurs_with_expectations(
             })
             .collect();
         if name == "slurs" {
-            let slur_start = regex::Regex::new(r"\\=\d+\s*(\()").unwrap();
             let mut line_start = 0;
             let mut found = 0;
             for line in source.split_inclusive('\n') {
@@ -1306,9 +1309,6 @@ fn assert_cross_voice_slurs_with_expectations(
             .filter(|diagnostic| diagnostic.message.contains("slur"))
             .map(|diagnostic| diagnostic.message.clone())
             .collect();
-        let slur_anchor =
-            regex::Regex::new(r#"<a data-ossia-kind="Slur"[^>]*data-ossia-id="([^"]+)"[^>]*>"#)
-                .unwrap();
         let slur_pieces = pages
             .iter()
             .map(|(_, svg)| {
@@ -1386,10 +1386,9 @@ fn native_polyphonic_pedal_remains_playable() {
             &context,
         )
         .unwrap();
-    let artifact = result.midi.expect(&format!(
-        "MIDI should be available: {:?}",
-        result.format_errors
-    ));
+    let artifact = result
+        .midi
+        .unwrap_or_else(|| panic!("MIDI should be available: {:?}", result.format_errors));
     let midi = ossia_score::parse_midi(&fs::read(assets.join(artifact.path)).unwrap()).unwrap();
     assert!(midi.sustain.iter().any(|event| event.down));
     assert!(midi.sustain.iter().any(|event| !event.down));

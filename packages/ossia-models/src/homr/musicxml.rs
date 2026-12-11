@@ -490,7 +490,7 @@ fn build_note_or_rest(
 }
 
 fn build_backup(t: &mut Tree, d: Frac, st: &State) -> XmlResult<usize> {
-    if !(d > Frac::ZERO) {
+    if d <= Frac::ZERO {
         return Err("AssertionError: Backup duration must be positive".into());
     }
     let b = t.el("backup", &[]);
