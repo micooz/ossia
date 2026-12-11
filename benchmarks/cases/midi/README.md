@@ -8,6 +8,12 @@ For pinned score, performance, and transcription cases with visual references,
 see the [corpus evaluation](../../pipeline/README.md) and its
 [current report](report/notation-corpus.json).
 
+For route provenance, record requested options, status, losses, model versions
+and hashes. `modelsUsed` may include a model run before fallback or a cached
+transcription; it does not by itself identify the final beat grid. Auto beat
+selection can fall back to MIDI grid, while explicit `beat-this` requires the
+model. Explicit DuET does not accept beat, meter, start or pickup overrides.
+
 The [expanded URMP corpus](corpus-urmp-expanded.json) uses flute, violin and
 cello performance annotations with both MIDI-grid and Beat This! notation.
 Fetch the source files and derive references using the instructions in the
@@ -23,30 +29,11 @@ or an assessment of expressive timing. GuitarSet is present in the
 [Beat This! annotation collection](https://github.com/CPJKU/beat_this_annotations),
 so model training overlap cannot be excluded.
 
-Raw peak times are matched one-to-one within 70 ms without shifting or scaling;
-missed/extra counts and the median inter-beat interval ratio are diagnostic.
-The probe does not measure the final decoded notation grid, inferred meter,
-barlines or beat choices after fallback. In this macOS arm64 run all 12 workers
-completed; mean per-case raw beat F1 was 0.712 on six solo and 0.974 on six
-accompaniment excerpts. Do not treat these small, non-holdout groups as general
-accuracy estimates. The original worker artifacts and hashes stay under `.bench/`.
-
-The separate [final-score meter report](report/guitarset-score-meter.json) uses
-MuScriptor Small and an explicit Beat This! selection through the full product
-route ([run summary](../audio/muscriptor/report/guitarset-beat.json)). All 12
-routes completed with Beat This! reported as used. The initial playback MIDI
-meter agrees with the fixed 4/4 reference in 10/12 cases: all six accompaniment
-cases and four of six solo cases. This does not evaluate changing meter.
-
-For 10/12 cases, the report also compares reference downbeats with a full-bar
-grid derived from the output MIDI tempo map and meter, capped at the shorter of
-the audio and MIDI duration. It makes no time shift and uses a 70 ms tolerance.
-Two cases with pickup or repeat syntax are unavailable. In two solo cases the
-output grid interval is approximately half the reference interval, despite an
-initial 4/4 meter. This is a playback-grid proxy, not a direct audit of visible
-barlines; it excludes pickup, repeat and changing meter and does not establish
-why a mismatch occurred. The click-track annotations and potential training
-overlap have the same limitations as the raw peak probe above.
+Raw beat peaks are matched within 70 ms without time alignment; this does not
+measure the final notation grid. The [final-score meter report](report/guitarset-score-meter.json)
+uses the full MuScriptor and Beat This! route. Its playback-grid proxy does not
+verify visible barlines or changing meter, and cases with pickup or repeat
+syntax are unavailable. Read failures and per-case scores in the reports.
 
 To reproduce the meter scoring from a completed run:
 

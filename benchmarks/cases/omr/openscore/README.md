@@ -54,42 +54,17 @@ scores. The original runs did not record recognition XML hashes, so their
 rescored recognition artifacts are marked as unverified; final MusicXML is
 checked against its recorded hash when available.
 
-The [2026-12-11 results](report/openscore-pages.json) cover ten pages on macOS arm64:
+The [results](report/openscore-pages.json) retain per-case status, scores and
+provenance. Audiveris reported insufficient staff-line spacing on original
+inputs; the 2× run succeeded after a retry. Strict part-and-measure scores
+were unavailable because structures differed. Some playback references needed
+empty dynamics placeholders removed; the report identifies the cases.
 
-| Service and input    | Documents | MusicXML re-export | Playback reference scored |
-| -------------------- | --------: | -----------------: | ------------------------: |
-| Copisteria, original |     10/10 |               0/10 |                     10/10 |
-| homr, original       |     10/10 |               2/10 |                     10/10 |
-| Audiveris, original  |      0/10 |               0/10 |                      0/10 |
-| Audiveris, 2× resize |     10/10 |               1/10 |                     10/10 |
-
-Audiveris reported insufficient staff-line spacing on the original inputs.
-The 2× run includes a successful retry of `lc6679725-p1`, which originally
-failed confirmation. The pitch-bag report still uses the previously retained
-recognition artifact. The three previously unavailable playback references
-were rendered after removing empty dynamics placeholders from the reference
-copies. Playback scoring used the original exported MIDI for the other cases,
-with output and reference hashes checked. Strict part-and-measure scores remain
-unavailable because reference and recognized part or measure structures differ.
-
-The [pitch-bag report](report/pitch-bag.json) gives a weaker per-case diagnostic
-where recognition output exists. Copisteria and homr had all ten intermediate
-outputs scored; their mean per-case pitch-bag F1 was 0.964 and 0.951. These
-values do not verify rhythm, order, voice, visual quality or page accuracy and
-must not be presented as overall OMR accuracy. Read the per-case playback scores
-and failure denominators alongside them. The runs overlapped in time and cannot
-be used to compare performance speed.
-
-The separate [measure-local report](report/structure.json) compares written
-pitch, within-measure onset and duration after merging parts, and reports part
-and staff counts. It compares measure positions only when every part has the
-same number of measures; it does not infer missing bars, align voices or prove
-staff identity. Extra or missing measure counts are lower bounds. Grace notes
-are excluded and counted, and rests are pooled across parts. It supplements,
-not replaces, the strict score and the pitch-bag diagnostic. On the recorded
-recognition outputs, Copisteria has 4/10 comparable pages and homr 3/10;
-the other cases remain unavailable or structurally incompatible. The original
-recognition artifact hashes were not captured during those runs.
+The [pitch-bag](report/pitch-bag.json) and [measure-local](report/structure.json)
+reports are weaker diagnostics, not overall OMR accuracy. Measure-local scoring
+requires equal measure counts across parts; it does not align voices or infer
+missing bars. The original recognition artifacts lack recorded hashes. Runs
+overlapped and cannot establish comparative speed.
 
 See the [visual spot checks](../report/visual-audit.md) for the reviewed
 passages and their limits.

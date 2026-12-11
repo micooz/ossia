@@ -18,7 +18,8 @@ OSSIA_TEST_LILYPOND_ROOT="$PWD/vendor/lilypond/2.26.0-darwin-arm64" \
 Build the desktop CLI and UI with `pnpm build:backend` first. The `Check`
 workflow runs this test with the Linux engine. It requires no models or external corpus. It does
 not assess OMR, transcription models, interactive editing, browser audio or
-visual quality. See the [release checklist](../RELEASE.md) for broader checks.
+visual quality. See the [release checklist](../README.md#release-quality-checks)
+for broader checks.
 
 ## Corpus evaluation
 
@@ -46,18 +47,12 @@ cargo build -p ossia-desktop --no-default-features
 /tmp/ossia-midi-eval/bin/python benchmarks/cases/run.py --manifest benchmarks/cases/midi/corpus.json --data-dir benchmarks/dataset/data/midi-notation --output-dir .bench/midi-corpus-run-1 --beat-model-dir /path/to/beat-this-revision --port 18644
 ```
 
-Beat This! cases require an installed model; without it, omit the model argument
-and the affected cases will report failures. The runner uses an isolated temporary
-home and a copy of the CLI; it does not modify the user's library. Each case
-produces PDF, LilyPond, and playback MIDI files. `results.json` records SHA-256
-hashes for the input manifest, metrics, CLI, engine resource manifest, and model
-files. `fetch.py` verifies each file against its manifest hash. The violin source
-MIDI lacks an instrument program, so the input adds violin program 40 while
-retaining the original. The violin and flute MIDI files cover the first movement;
-the PDFs include subsequent movements. `--timeout` limits each queued or running
-job to a positive number of seconds (default 600); timeouts are recorded as case
-failures, cancellation is requested, remaining cases are left unattempted, and
-the runner stops the isolated backend.
+Beat This! cases require an installed model. The isolated runner does not
+modify the user's library. It records hashes and retains score, PDF and MIDI
+artifacts per case. `fetch.py` verifies the inputs; violin MIDI adds instrument
+program 40 and the violin and flute inputs cover only the first movement of
+their PDFs. `--timeout` defaults to 600 seconds per job; on timeout the runner
+records failure, requests cancellation and stops before attempting more cases.
 
 The transcription cases use a separate manifest. Preparing them for the first
 time requires the model and CLI:
@@ -81,19 +76,12 @@ Rescore both runs with the same metrics before comparing different versions:
 /tmp/ossia-midi-eval/bin/python benchmarks/pipeline/compare_midi.py --before .bench/old-scored.json --after /path/to/new-scored.json --before-manifest /path/to/old-manifest.json --after-manifest /path/to/new-manifest.json --output .bench/midi-comparison.json
 ```
 
-Strict comparison checks runner, metric, engine, executable, platform, input, reference,
-options and applicable model hashes, including input bytes observed by the run
-and the evaluator's Python and MIDI library versions. Missing provenance and missing cases are
-not comparable. Pass `--vary model` or `--vary cli` to explicitly compare that
-changed variable; the output marks a paired experiment and records the hashes.
-Other controls still have to match. Older runs lacking observed input hashes or
-scoring environment metadata remain incomparable; rerun them to establish those
-controls. `compare_midi.py` and `rescore_midi.py`
-accept MIDI corpora with the stated score references; use the audio commands
-below for WAV inputs.
-The comparison commands write case-level results and exit nonzero if any case
-is missing or incomparable. A comparable failed conversion remains a measured
-failure in the output; comparison alone does not enforce a quality threshold.
+Comparison requires matching runner, evaluator, engine, executable, platform,
+inputs, references, options, model and scoring environment. Missing controls or
+cases are incomparable and produce a nonzero exit. Use `--vary model` or
+`--vary cli` for an explicit paired experiment; other controls must match.
+A comparable failure remains a failure and comparison does not enforce a
+quality threshold. Use the audio commands below for WAV inputs.
 
 ## Measurements and interpretation
 
@@ -106,31 +94,15 @@ reference duration. Pitch multiset F1 ignores timing; input pitch retention
 compares pitch counts before and after import. Neither proves note ordering.
 Zero-duration events are counted and excluded rather than treated as verified.
 
-Audio metrics additionally report unmatched reference/output counts, onset-only
-possible pitch-substitution pairs, and signed median and absolute p95 onset and
-duration errors. The substitution candidates are ambiguous in polyphonic audio;
-they are not verified wrong-pitch counts. Duration errors use the pitch-and-onset
-matching, which may differ from the maximum matching used for the joint F1.
-Rescore both historical and new artifacts with the same evaluator before a
-version comparison.
+Audio diagnostics include unmatched events, possible pitch substitutions and
+onset/duration errors. Substitution candidates are ambiguous in polyphony.
+Raw scores do not shift or scale time; first-onset and half/double-pulse
+alignments are separate diagnostics. Reference repeats, ornaments and durations
+may differ from the written score.
 
-Raw scores do not shift or scale time. Separate diagnostics align first onsets
-and apply 1/2 or 2 times the pulse level; these can reveal start or beat-level
-ambiguity but do not replace the raw scores. Performances and annotations may
-differ from an edition, and reference MIDI repeats, ornaments, and durations
-may differ from the written score. A high broad onset score does not guarantee
-correct rhythm. Reproducing small performance timing deviations is not itself
-the goal of notation.
-
-Readability measures are proxies: the share of playback notes shorter than a
-thirty-second note, the share of onsets off sixteenth and triplet grids, and,
-when source analysis is complete, written noteheads per playback attack. For a
-single treble-clef guitar part, estimated average ledger lines and the share of
-notes with at least three ledger lines depend on approximate enharmonic spelling.
-These are not visual quality scores. Tuplets, ornaments, ties, and multiple
-voices may be appropriate; compare representative PDF passages manually and
-record the scope of review. Consider pitch, key, meter, voices, rests, and
-rhythmic readability together.
+Readability measures are proxies, not visual quality scores. Inspect PDF
+passages for pitch, rhythm, key, meter, voices, rests and readability. A high
+onset score does not establish correct rhythm or notation.
 
 Original source material is not included. See the manifests for sources,
 licenses, derivations, and hashes. Some sources restrict commercial use or have
@@ -205,14 +177,10 @@ actual rendered audio. MobiMML's upstream training applies pedal extension to
 its note targets, so the first comparison is more appropriate than treating its
 predicted note ends as physical key releases.
 
-The approximation treats CC64 values 64–127 as down, operates per MIDI channel,
-ends sustained notes at pedal release, same-pitch reattack or the clip boundary,
-and records the number extended and cut at the boundary. Half-pedal behavior,
-damper mechanics, resonance, and decay are not measured. Missing reference CC64
-unsupported channel-mode controls, or overlapping same-pitch notes on one
-channel produce an explicit unavailable status.
-Use this option only when the reference note-off semantics are established;
-do not apply it to a reference whose note ends already include sustain.
+The binary CC64 approximation does not measure acoustic decay or half-pedal
+behavior; missing controls or ambiguous overlapping notes are unavailable.
+Use it only when the reference note-off semantics are established. See the
+[pedal analysis](pedal-analysis.md) for evidence and limits.
 
 The PianoVAM corpus may additionally include its pinned author TSV as
 `author_note_labels` with `authorNoteLabelsFormat: pianovam-tsv`. Its published
@@ -256,20 +224,10 @@ without rerunning inference:
   --run-dir .bench/audio-piano-run --output .bench/audio-piano-run/rescored.json
 ```
 
-The manifest, input audio and performance reference must match their recorded
-hashes. The script checks retained MIDI against the original artifact hashes
-when available; older runs without those hashes record that verification is
-unavailable. Status and failures are preserved. Each rescored result identifies
-the evaluators and artifact hashes used. Compare rescored runs with
-`compare_audio.py` using the same manifests; rescore both runs after changing an
-evaluator. A rescored file kept in its run directory can also be summarized with
-`summarize.py`.
-
-Summaries verify retained artifacts against hashes captured during the run and
-fail on a mismatch or missing recorded artifact. Artifacts from older runs
-without a recorded hash are marked unverified. Raw errors and loss details are
-kept in `.bench/`; the tracked summary records the failure stage and error kind
-when available, plus counts of losses and blocking diagnostics.
+Rescoring checks input and retained artifact hashes when available and preserves
+failures. Rescore both runs after changing an evaluator. Summaries verify recorded
+artifact hashes; older artifacts without hashes are marked unverified. Keep raw
+errors and complete artifacts under `.bench/`.
 
 ```sh
 /tmp/ossia-midi-eval/bin/python -m unittest discover -s tests/benchmarks/pipeline -v

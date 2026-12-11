@@ -12,23 +12,68 @@
   binaries with their respective model features.
 - Audio baselines evaluate WAV-to-score routes for
   [MobiMML Piano](cases/audio/mobimml-piano/README.md) and [MuScriptor](cases/audio/muscriptor/README.md).
-- `audio/muscriptor/decoder/benchmark_decoder.py` measures ONNX decoder load time, CPU
+- `cases/audio/muscriptor/decoder/benchmark_decoder.py` measures ONNX decoder load time, CPU
   inference time and peak memory. Its dependencies are listed in
   [`packages/ossia-models/src/muscriptor/scripts/requirements.lock`](../packages/ossia-models/src/muscriptor/scripts/requirements.lock).
-- [Conversion routes and quality evidence](QUALITY.md) maps
-  product route families to existing checks and their limitations.
-- [Release quality verification](RELEASE.md) lists model, platform and manual
-  checks to review for a release candidate.
 - [Synthetic sample generation](synthetic/README.md) creates original probes and
   matched references for multiple routes.
 - [Real exploratory inputs](cases/real/README.md) describes the exploratory
   samples, provenance and split isolation; it is not yet a representative holdout.
 
+The [sample catalog](dataset/README.md) covers acquisition, provenance and
+terms; [evaluation scenarios](cases/README.md) covers manifests and isolation;
+route guides cover execution and metrics. Reports retain measured results and
+their limitations.
+
 Run the commands from the repository root. Store benchmark runs and comparison
 results in the Git-ignored `.bench/` directory, with a separate directory for
-each run. Each route's `report/` contains tracked summaries. The
-[sample catalog](dataset/README.md) describes input data; [cases](cases/README.md)
-contains the scenario manifests used by the runners.
+each run. Each route's `report/` contains tracked summaries.
+
+## Quality evidence
+
+[`registry.json`](registry.json) maps product route families to evidence; its
+paths are relative to the repository root. It is descriptive, not a runner or
+a quality threshold. `baseline_status` describes evidence coverage: `partial`
+does not establish an end-to-end baseline, and `not_established` means no
+route-specific evidence is identified. Downstream checks do not establish an
+upstream model's quality. Remote services are outside the baseline scope;
+registry entries record exceptions with `baseline_scope` and
+`baseline_scope_constraint`.
+
+Update the registry when routes or evidence change, retaining stable route IDs
+and recording each evidence entry's scope and limitations. Keep current summaries
+under each route's `report/`; record input, reference, model, executable,
+evaluator and environment provenance. Compare only compatible runs, or explicitly
+identify the single variable changed in a paired experiment. Unknown provenance
+and unexecuted checks remain unverified. Keep a benchmark until a replacement
+covers its inputs, assertions, failure conditions and execution frequency.
+
+The [Check workflow](../.github/workflows/check.yml) includes a model-independent
+[fast MIDI quality check](pipeline/README.md#fast-ci-check). Model- or
+data-dependent benchmarks and ignored tests require separate execution; see
+[verification](../docs/verify.md) and the workflow for their scope. Sample
+splits alone do not establish independence from model training.
+
+## Release quality checks
+
+Follow the [release procedure](../docs/releasing.md) and confirm `Check` and
+packaged smoke checks passed for the candidate. Record the commit, platform,
+build, model revisions, dataset and evaluator hashes, commands and outcomes;
+record skipped or unavailable checks as unverified.
+
+On a model-capable machine, run the pinned OMR, MusicXML, MIDI and audio
+benchmarks linked above, including Copisteria, homr, Audiveris, both MusicXML
+converters, MIDI grid, Beat This! and DuET where available. Review per-case
+failures, model selection and output;
+compare only matching provenance and keep full artifacts under `.bench/`.
+For audio, inspect transcription and playback separately. Small corpora and
+unverified reference alignment or training overlap limit the conclusions.
+
+On each supported platform, check the installed application: import, review
+warnings, edit, save, reopen, render, play and export representative scores.
+Inspect passages against their references. Check model installation and failure,
+retry, cancellation, deletion and recovery, and verify library upgrade and
+recovery. Record the samples, observations and any unverified coverage.
 
 ## Visual report
 

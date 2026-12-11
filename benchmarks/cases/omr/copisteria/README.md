@@ -58,7 +58,10 @@ overrides are available only with the profiling feature. Changing the first
 edge changes detector inputs and may change recognition; compare output and
 recognition quality before drawing performance conclusions.
 
-To record paired runs on a set of local pages, pass a new results directory:
+Install the pinned Copisteria model through Ossia or obtain the four files from
+[the published model revision](https://huggingface.co/ossia-music/copisteria-onnx/tree/935a273ac188f733af745639a741adaaa180b118).
+To record paired runs on local pages, pass a new results directory. The
+comparison checks the model files' SHA-256 hashes.
 
 ```sh
 python3 benchmarks/cases/omr/copisteria/compare-first-edge.py \
@@ -69,8 +72,10 @@ python3 benchmarks/cases/omr/copisteria/compare-first-edge.py \
 Run `python3 benchmarks/dataset/fetch.py` first to prepare these pages and their reference
 files; see [the sample catalog](../../../dataset/README.md) for source terms.
 The results include input and output hashes, timings, errors, note and measure
-counts, and the selected second-pass dimensions. Successful identical output
-shows equivalence to the baseline on that input, not correctness against the
+counts, and the selected second-pass dimensions. Result folders follow sorted
+page order; inspect `results.json` and compare only successful outputs.
+Successful identical output shows equivalence to the baseline on that input,
+not correctness against the
 printed score. Both failures and differing outputs require inspection.
 
 For CollabScore pages in the local sample catalog, `compare-reference.py`

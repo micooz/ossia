@@ -92,51 +92,18 @@ the other four are development samples. They are not a holdout set; model
 training overlap is unknown. Reference annotations and MusicXML are supplied
 by CollabScore and have not all been independently checked against the scans.
 
-## Reproduce the controlled 2× comparison
+## Controlled 2× comparison
 
-The [reference audit](report/reference-audit.json) records the input and
-reference hashes, page measure mapping, original dimensions and the derived
-PNG hash for each case. It verifies file integrity and that the annotated page
-is a contiguous, uniquely numbered prefix in every MusicXML part. This is a
-structural check, not verification that the notes match the scan. The
-[reference review](report/README.md#reference-review) states the scope of
-manual checks.
+The [recorded comparison](report/resize-2x-comparison.json) pins the services,
+inputs and controls. To reproduce it, run each service with
+`--input-mode resize-2x`, distinct output directories and ports, then use `compare.py` as
+above. Use `summarize.py --require-comparable --run LABEL DIRECTORY` for the
+tracked summary; it rejects incomplete or incomparable runs. Retain failures
+and complete artifacts in `.bench/`. Check derived input hashes when comparing.
 
-Install `requirements.txt`, fetch and verify the CollabScore files as above,
-and build the desktop CLI and UI. Run from the repository root:
-
-```sh
-source /tmp/ossia-copisteria-baseline/bin/activate
-python3 benchmarks/cases/omr/audit_reference.py > .bench/omr-reference-audit.json
-python3 benchmarks/cases/omr/run.py --service audiveris --models /path/to/audiveris/5.11.0 \
-  --tessdata /path/to/tessdata --input-mode resize-2x --output .bench/omr-2x-audiveris --port 18701
-python3 benchmarks/cases/omr/run.py --service copisteria --models /path/to/copisteria/REVISION \
-  --input-mode resize-2x --output .bench/omr-2x-copisteria --port 18702
-python3 benchmarks/cases/omr/run.py --service homr --models /path/to/homr/509-v1 \
-  --input-mode resize-2x --output .bench/omr-2x-homr --port 18703
-```
-
-Each run returns nonzero if any case fails; retain the results and continue
-with the other services. Replace the paths and ports for the local installation.
-The resize is deterministic for the pinned Pillow version, but comparisons
-also check the actual derived bytes. The controls and model revisions are in
-the [recorded comparison](report/resize-2x-comparison.json); verify they match
-before comparing a new run with it.
-
-```sh
-python3 benchmarks/cases/omr/compare.py \
-  --run audiveris .bench/omr-2x-audiveris --run copisteria .bench/omr-2x-copisteria \
-  --run homr .bench/omr-2x-homr --output .bench/omr-2x-comparison.json
-python3 benchmarks/cases/omr/summarize.py --require-comparable \
-  --run audiveris .bench/omr-2x-audiveris --run copisteria .bench/omr-2x-copisteria \
-  --run homr .bench/omr-2x-homr --output benchmarks/cases/omr/report/resize-2x-comparison.json
-```
-
-The summary command refuses to replace the report if the runs are incomplete
-or the comparison controls differ. It retains failed cases and excludes raw
-diagnostics and local paths. The complete comparison and artifacts stay in
-`.bench/`. A new run with changed controls is a new measurement, not a strict
-before/after comparison with this report.
+The [reference audit](report/reference-audit.json) checks hashes and page
+structure, not whether notes match the scans. The [manual review](report/README.md#reference-review)
+states what was inspected.
 
 ## Reports and interpretation
 

@@ -88,40 +88,8 @@ verify the published checksums, extract its microphone WAVs to a directory, and 
   --official-annotations /path/to/annotation.zip --output .bench/guitarset-source-audit.json
 ```
 
-The [GuitarSet report](report/guitarset.json) retains four runs measured on
-2026-12-11 on macOS arm64. With a 50 ms onset tolerance,
-the three conditioned variants completed 12/12 cases each; unconditioned Small
-completed 11/12, with `02_BN3-119-G_solo` rejected because the output included
-percussion notation. The standalone worker reproduced the raw transcription,
-including one percussion-channel note, so the report includes its
-transcription score. Final score playback remains unscored for that case.
-Mean per-case transcription F1 on the six solo and six
-accompaniment excerpts was:
-
-| Variant                  | Solo onset | Solo onset + duration | Accompaniment onset | Accompaniment onset + duration |
-| ------------------------ | ---------: | --------------------: | ------------------: | -----------------------------: |
-| Small, conditioned       |      0.850 |                 0.545 |               0.774 |                          0.259 |
-| Medium FP16, conditioned |      0.891 |                 0.574 |               0.723 |                          0.207 |
-| Medium FP8, conditioned  |      0.887 |                 0.568 |               0.733 |                          0.218 |
-
-Each column is a macro average over six paired performances; do not interpret it
-as a population estimate. Accompaniment has lower combined scores in this
-sample and is a useful starting point for inspecting note durations, overlapping
-notes and per-case transcription errors. Outputs and source logs are retained
-under `.bench/`; the table does not establish the cause of the differences.
-
-The [stage diagnostics](report/guitarset-diagnostics.json) rescore retained
-transcription and playback MIDI after checking their hashes. For conditioned
-Small on these samples, summed counts are:
-
-| Input                      | Stage         | Onset matches | Unmatched reference | Unmatched output | Duration mismatch among onset matches |
-| -------------------------- | ------------- | ------------: | ------------------: | ---------------: | ------------------------------------: |
-| Six solo excerpts          | Transcription |           427 |                  58 |               77 |                                   150 |
-| Six solo excerpts          | Playback      |           341 |                 144 |              163 |                                   131 |
-| Six accompaniment excerpts | Transcription |           843 |                 259 |              308 |                                   504 |
-| Six accompaniment excerpts | Playback      |           707 |                 395 |              444 |                                   445 |
-
-The reference is the same performance annotation at both stages. Playback
-timing can change during notation, so these differences do not by themselves
-identify the cause or prove notes were deleted. Onset-only substitution pairs
-in the report are ambiguous candidates, particularly in polyphony.
+The [GuitarSet results](report/guitarset.json) and
+[stage diagnostics](report/guitarset-diagnostics.json) retain per-case results,
+failures and provenance. Compare transcription and final playback separately:
+notation can change timing, so a difference alone does not identify its cause.
+The samples are exploratory and do not establish population accuracy.

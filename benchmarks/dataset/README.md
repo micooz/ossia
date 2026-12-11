@@ -133,27 +133,5 @@ mono (`ffmpeg -i INPUT -t 60 -ar 16000 -ac 1 OUTPUT.wav`). FFmpeg versions can
 produce different bytes; check the recorded hashes. These larger historical
 inputs do not yet have an automated acquisition/derivation command here.
 
-## Reproduce the Copisteria comparison
-
-Install the pinned Copisteria model through Ossia or get the four files from
-[the published model revision](https://huggingface.co/ossia-music/copisteria-onnx/tree/935a273ac188f733af745639a741adaaa180b118).
-The comparison checks their SHA-256 hashes against the benchmark. Build the
-profiling example and use a new results directory:
-
-```sh
-cargo build --release -p ossia-benchmarks --features copisteria-profile --bin copisteria_profile
-python3 benchmarks/cases/omr/copisteria/compare-first-edge.py \
-  target/release/copisteria_profile MODEL_DIR .bench/copisteria-sample-results \
-  --edge 1024 benchmarks/dataset/data/score-images/collabscore/*.jpg
-python3 benchmarks/cases/omr/copisteria/compare-reference.py \
-  benchmarks/dataset/data/score-images/collabscore/C036_0.annotations.json \
-  benchmarks/dataset/data/score-images/collabscore/C036_0.mei \
-  benchmarks/dataset/data/score-images/collabscore/C036_0.musicxml \
-  .bench/copisteria-sample-results/002/2048.musicxml \
-  .bench/copisteria-sample-results/002/1024.musicxml
-```
-
-The result folders follow the command's sorted page order; inspect `results.json`
-before selecting a folder, and compare only successful outputs. Both programs
-and the quality metric's limitations are documented in
-[benchmarks/cases/omr/copisteria/README.md](../cases/omr/copisteria/README.md).
+For recognition and reference comparisons using these samples, see the
+[Copisteria benchmark](../cases/omr/copisteria/README.md#inference-timing).

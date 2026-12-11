@@ -1,8 +1,8 @@
 # Evaluation scenarios
 
-These manifests select inputs, references and route options for benchmark runs.
-They are grouped by route under `audio/`, `midi/`, `omr/` and `real/`. The
-corresponding execution entry points live here: `run.py` runs the shared MIDI
+Scenarios and their tools are grouped under `audio/`, `midi/`, `musicxml/`,
+`omr/` and `real/`. Manifests select inputs, references and route options for
+benchmark runs. Execution entry points live here: `run.py` runs the shared MIDI
 and audio pipeline, while `midi/run.py`, `omr/run.py`, `omr/copisteria/` and
 `musicxml/run.py` run their respective cases. Input data and source catalogs live
 in [dataset](../dataset/README.md); each route's scoring tools and reports live
