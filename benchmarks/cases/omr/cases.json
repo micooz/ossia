@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "dataset_manifest": "benchmarks/dataset/manifest.json",
+  "dataset_manifest_sha256": "793765ffd75b70a976cc9f2f06bdfba1ceadc3f81c3705c5e85caaa7c529594c",
+  "group": "collabscore",
+  "cases": [
+    { "id": "C010_0", "split": "development" },
+    { "id": "C035_0", "split": "development" },
+    { "id": "C036_0", "split": "previously-seen" },
+    { "id": "C307_0", "split": "development" },
+    { "id": "R165_1", "split": "development" }
+  ]
+}

@@ -25,12 +25,12 @@ On a prepared model-capable machine, run the pinned inputs and retain complete
 artifacts under `.bench/`. Review per-case status, outputs and metrics against
 the corresponding tracked report, checking provenance before comparing.
 
-| Scope         | Execution and current result                                                             | Review                                                                                                                                 |
-| ------------- | ---------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| Local OMR     | [Runner](omr/README.md), [reports](omr/report/README.md)                                 | Copisteria, homr and Audiveris on applicable shared inputs; inspect failures, recognition and final playback.                          |
-| MusicXML      | [Converter checks](musicxml/README.md)                                                   | Both converters, loss of notation and failed checks; the current report includes a known `overfull-piano` mismatch.                    |
-| MIDI notation | [Pinned MIDI pipeline](pipeline/README.md), [report](midi/report/notation-corpus.json)   | Grid, Beat This! and DuET where available; verify actual model selection and per-case event metrics.                                   |
-| Audio         | [MobiMML Piano](audio/mobimml-piano/README.md), [MuScriptor](audio/muscriptor/README.md) | WAV through transcription and score; inspect transcription and final playback separately, including MuScriptor instrument constraints. |
+| Scope         | Execution and current result                                                                         | Review                                                                                                                                 |
+| ------------- | ---------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Local OMR     | [Runner](cases/omr/README.md), [reports](cases/omr/report/README.md)                                 | Copisteria, homr and Audiveris on applicable shared inputs; inspect failures, recognition and final playback.                          |
+| MusicXML      | [Converter checks](cases/musicxml/README.md)                                                         | Both converters, loss of notation and failed checks; the current report includes a known `overfull-piano` mismatch.                    |
+| MIDI notation | [Pinned MIDI pipeline](pipeline/README.md), [report](cases/midi/report/notation-corpus.json)         | Grid, Beat This! and DuET where available; verify actual model selection and per-case event metrics.                                   |
+| Audio         | [MobiMML Piano](cases/audio/mobimml-piano/README.md), [MuScriptor](cases/audio/muscriptor/README.md) | WAV through transcription and score; inspect transcription and final playback separately, including MuScriptor instrument constraints. |
 
 The available corpora are small; reference alignment, training overlap and
 visual fidelity are not fully established. Treat measured differences as

@@ -8,7 +8,7 @@ import wave
 from pathlib import Path
 from importlib.metadata import version
 
-from audio_metrics import evaluate_seconds, read_seconds
+from audio_metrics import evaluate_pedal, evaluate_pianovam_labels, evaluate_seconds, read_seconds
 from metrics import evaluate, guitar_ledger_estimate, notation_complexity, read_midi
 
 
@@ -16,7 +16,7 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def rescore(recorded, manifest, data_dir, run_dir):
+def rescore(recorded, manifest, data_dir, run_dir, pedal_reference=None, author_labels=None):
     definitions = {case["id"]: case for case in manifest}
     if len(definitions) != len(manifest):
         raise ValueError("duplicate case IDs in manifest")
@@ -60,6 +60,27 @@ def rescore(recorded, manifest, data_dir, run_dir):
             row["transcription_metrics"] = evaluate_seconds(performance, read_seconds(directory / "transcription.mid"))
         if "playback_performance_metrics" in row:
             row["playback_performance_metrics"] = evaluate_seconds(performance, read_seconds(directory / "output.mid"))
+        policy = pedal_reference or row.get("pedal_reference_policy")
+        if policy == "key-release":
+            row["pedal_reference_policy"] = policy
+            if "transcription_metrics" in row:
+                row["transcription_pedal_metrics"] = evaluate_pedal(paths["performance_reference"], directory / "transcription.mid", duration)
+            if "playback_performance_metrics" in row:
+                row["playback_pedal_metrics"] = evaluate_pedal(paths["performance_reference"], directory / "output.mid", duration)
+        labels = author_labels
+        if labels is None and "author_note_labels" in case["files"]:
+            if case.get("authorNoteLabelsFormat") != "pianovam-tsv":
+                raise ValueError("unsupported author note label format")
+            info = case["files"]["author_note_labels"]
+            labels = data_dir / info["path"]
+            if digest(labels) != info["sha256"]:
+                raise ValueError("author note label SHA-256 mismatch")
+            observed_label = row.get("input_sha256", {}).get("author_note_labels")
+            if observed_label is not None and observed_label != info["sha256"]:
+                raise ValueError("recorded author note label SHA-256 mismatch")
+        if labels is not None and "transcription_metrics" in row:
+            row["author_frame_reference_sha256"] = digest(labels)
+            row["author_frame_metrics"] = evaluate_pianovam_labels(labels, paths["performance_reference"], directory / "transcription.mid", duration)
         if "metrics" in row:
             reference, output = read_midi(paths["reference_midi"]), read_midi(directory / "output.mid")
             row["metrics"] = evaluate(reference["notes"], output["notes"])
@@ -83,12 +104,19 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for arg in ("manifest", "data-dir", "run-dir", "output"):
         parser.add_argument(f"--{arg}", required=True, type=Path)
+    parser.add_argument("--pedal-reference", choices=("key-release",), help="Reference MIDI note-offs represent key releases")
+    parser.add_argument("--pianovam-labels", type=Path, help="Author five-column TSV for a single-case run")
+    parser.add_argument("--pianovam-labels-sha256", help="Expected SHA-256 for --pianovam-labels")
     args = parser.parse_args()
     manifest_bytes = args.manifest.read_bytes()
+    if bool(args.pianovam_labels) != bool(args.pianovam_labels_sha256):
+        parser.error("--pianovam-labels and --pianovam-labels-sha256 must be supplied together")
+    if args.pianovam_labels and (len(json.loads(manifest_bytes)) != 1 or digest(args.pianovam_labels) != args.pianovam_labels_sha256):
+        parser.error("author labels require a matching hash and a single-case manifest")
     recorded = json.loads((args.run_dir / "results.json").read_text())
     if hashlib.sha256(manifest_bytes).hexdigest() != recorded["manifest_sha256"]:
         raise SystemExit("manifest differs from the recorded run")
-    result = rescore(recorded, json.loads(manifest_bytes), args.data_dir, args.run_dir)
+    result = rescore(recorded, json.loads(manifest_bytes), args.data_dir, args.run_dir, args.pedal_reference, args.pianovam_labels)
     contents = json.dumps(result, indent=2, ensure_ascii=False) + "\n"
     with args.output.open("x", encoding="utf-8") as output:
         output.write(contents)

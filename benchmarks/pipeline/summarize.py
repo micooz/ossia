@@ -33,7 +33,7 @@ def summarize(path, manifest_path):
     result["cases"] = []
     for case, definition in zip(cases, manifest):
         fields = ("id", "group", "split", "status", "stage", "error_kind", "seconds", "input_sha256", "metrics", "transcription_metrics",
-                  "playback_performance_metrics", "notation_complexity", "input_pitch_retention",
+                  "playback_performance_metrics", "pedal_reference_policy", "transcription_pedal_metrics", "playback_pedal_metrics", "author_frame_reference_sha256", "author_frame_metrics", "notation_complexity", "input_pitch_retention",
                   "guitar_ledger_estimate", "zero_duration_notes_excluded", "meter_reference",
                   "meter_output", "key_reference", "key_output", "artifact_sha256")
         row = {key: case[key] for key in fields if key in case}

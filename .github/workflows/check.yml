@@ -139,14 +139,11 @@ jobs:
       - run: pnpm test:scripts:portable
       - name: Check benchmark evaluators
         run: |
-          python3 -m venv "$RUNNER_TEMP/ossia-bench-venv"
-          "$RUNNER_TEMP/ossia-bench-venv/bin/pip" install -r benchmarks/omr/requirements.txt
-          "$RUNNER_TEMP/ossia-bench-venv/bin/python" -m unittest discover -s benchmarks/omr -p 'test_*.py'
-          "$RUNNER_TEMP/ossia-bench-venv/bin/python" -m unittest discover -s benchmarks/omr/openscore -p 'test_*.py'
-          "$RUNNER_TEMP/ossia-bench-venv/bin/python" -m unittest discover -s benchmarks/audio/muscriptor -p 'test_*.py'
-          "$RUNNER_TEMP/ossia-bench-venv/bin/python" -m unittest discover -s benchmarks/pipeline -p 'test_*.py'
-          "$RUNNER_TEMP/ossia-bench-venv/bin/python" -m unittest discover -s benchmarks/midi -p 'test_*.py'
-          "$RUNNER_TEMP/ossia-bench-venv/bin/python" -m unittest discover -s benchmarks/musicxml -p 'test_*.py'
+          bench_venv="$RUNNER_TEMP/ossia-bench-venv"
+          python3 -m venv "$bench_venv"
+          "$bench_venv/bin/python" -m pip install -r benchmarks/requirements.txt
+          find tests/benchmarks -type f -name '*.py' -print0 |
+            xargs -0 -r -n 1 "$bench_venv/bin/python"
       - run: pnpm exec vp test tests/scripts/platform/unix
       - run: cargo fmt --all -- --check
       - run: cargo test -p ossia-score -p ossia-types -p ossia-api -p ossia-models --lib --bins --tests -- --test-threads=1

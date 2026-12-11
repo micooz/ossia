@@ -1,0 +1,74 @@
+import sys as _sys
+from pathlib import Path as _Path
+
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[3] / "benchmarks/pipeline"))
+
+import unittest
+from fractions import Fraction as F
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+import mido
+
+from metrics import Note, counts, evaluate, guitar_ledger_estimate, read_midi
+
+
+class MetricsTest(unittest.TestCase):
+    def test_one_to_one_matching_prevents_duplicate_credit(self):
+        reference = [Note(60, F(0), F(1)), Note(60, F(1, 16), F(1))]
+        output = [Note(60, F(0), F(1))]
+        result = counts(reference, output, False)
+        self.assertEqual(result["matched"], 1)
+        self.assertEqual(result["recall"], 0.5)
+
+    def test_duration_tolerance_is_relative_to_reference(self):
+        reference = [Note(60, F(0), F(4))]
+        self.assertEqual(counts(reference, [Note(60, F(0), F(13, 4))], True)["matched"], 1)
+        self.assertEqual(counts(reference, [Note(60, F(0), F(3))], True)["matched"], 0)
+
+    def test_pitch_and_shift_are_separate_from_raw_score(self):
+        reference = [Note(60, F(0), F(1)), Note(62, F(1), F(1))]
+        output = [Note(60, F(3), F(1)), Note(62, F(4), F(1))]
+        result = evaluate(reference, output)
+        self.assertEqual(result["pitch_multiset"]["f1"], 1)
+        self.assertEqual(result["onset"]["f1"], 0)
+        self.assertEqual(result["first_note_alignment_diagnostic"]["onset"]["f1"], 1)
+        self.assertEqual(result["first_note_alignment_diagnostic"]["shift_quarters"], "3")
+
+    def test_zero_length_reference_events_are_counted_and_excluded(self):
+        midi = mido.MidiFile(ticks_per_beat=480)
+        track = mido.MidiTrack()
+        midi.tracks.append(track)
+        track.extend([mido.Message("note_on", note=60, velocity=90), mido.Message("note_off", note=60),
+                      mido.Message("note_on", note=62, velocity=90), mido.Message("note_off", note=62, time=480)])
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "reference.mid"
+            midi.save(path)
+            result = read_midi(path)
+        self.assertEqual(result["zero_duration_notes_excluded"], 1)
+        self.assertEqual(result["notes"], [Note(62, F(0), F(1))])
+
+    def test_pulse_level_is_diagnostic_and_does_not_change_raw_score(self):
+        reference = [Note(60, F(0), F(1, 2)), Note(62, F(1, 2), F(1, 2))]
+        output = [Note(60, F(0), F(1)), Note(62, F(1), F(1))]
+        result = evaluate(reference, output)
+        self.assertEqual(result["onset"]["matched"], 1)
+        self.assertEqual(result["pulse_level_diagnostic"]["1/2"]["onset_and_duration"]["matched"], 2)
+
+    def test_strict_metric_detects_onset_displacement_hidden_by_broad_tolerance(self):
+        reference = [Note(60, F(0), F(1))]
+        output = [Note(60, F(1, 8), F(1))]
+        result = evaluate(reference, output)
+        self.assertEqual(result["onset"]["matched"], 1)
+        self.assertEqual(result["onset_strict"]["matched"], 0)
+
+    def test_guitar_ledger_estimate_accounts_for_the_octave_clef(self):
+        notes = [Note(48, F(0), F(1))]
+        ordinary = guitar_ledger_estimate(notes, r'\clef "treble"')
+        octave = guitar_ledger_estimate(notes, r'\clef "treble_8"')
+        self.assertGreater(ordinary["average_ledger_lines"], octave["average_ledger_lines"])
+        self.assertEqual(octave["average_ledger_lines"], 1)
+
+
+if __name__ == "__main__":
+    unittest.main()

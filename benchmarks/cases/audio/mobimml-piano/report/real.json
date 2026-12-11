@@ -1,0 +1,4248 @@
+{
+  "schema_version": 1,
+  "runs": [
+    {
+      "label": "PianoVAM 2024 录音",
+      "manifest_sha256": "57dc5e7b330ecd5bd198062b99e38b4f4d37304b44dba4fff40187fba0600baa",
+      "metrics_sha256": "aaff57923b728165ecff4ab38a865905c012d0182a3ad446476832d6466715a0",
+      "audio_metrics_sha256": "b419245e8e7127105f81bb1fe4386c218dc47a66817c2b3d339cea7cdbdf7465",
+      "runner_sha256": "56aea733018e579c89692c9951e99744090fae40c3229f53443fcd69031eebe9",
+      "commit": "e2254e8a5a8c59056821ea256e30363b8d63ef02",
+      "tracked_diff_sha256": "d48a5954d6984db3ce761610a82297b85f003066553014ce09134cd02c849f2a",
+      "worktree_dirty": true,
+      "cli_sha256": "275b79960cc4985a09788625e004db96ad93bce2dc777c8f8562a3d247cfe95c",
+      "engine_manifest_sha256": "f4e7eccb5f81a76a1e4a70cd91a72dcd38793089b110e1c82e32331786600edd",
+      "beat_model_sha256": null,
+      "duet_model_sha256": null,
+      "audio_model_sha256": {
+        "piano_transcription.onnx": "0e451a3dc04c4eba1b7ba980264ccaeafe45b115252d3d5892bbc5764c45356e"
+      },
+      "audio_service": "mobimml-piano",
+      "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+      "machine": "arm64",
+      "python": "3.13.11",
+      "mido": "1.3.3",
+      "scoring_environment": {
+        "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+        "machine": "arm64",
+        "python": "3.13.11",
+        "mido": "1.3.3"
+      },
+      "rescoring": {
+        "script_sha256": "84fec1151472c49592f2cf98aa197e4a357fb62918ea85d61ba183b980b7285b",
+        "artifacts": [
+          {
+            "id": "pianovam-2024-first30",
+            "artifacts": {
+              "output.mid": {
+                "sha256": "5f5026e716194cc7a631235c054ef70c1bde4b462523922ee3162a014a047703",
+                "original_hash_recorded": true
+              },
+              "transcription.mid": {
+                "sha256": "31ee8f1f31a47303d632459a94acc82443d32400379eb8fcedc4e6dc5f2d3c61",
+                "original_hash_recorded": true
+              }
+            }
+          }
+        ]
+      },
+      "cases": [
+        {
+          "id": "pianovam-2024-first30",
+          "group": "real-performance",
+          "split": "development",
+          "status": "ok",
+          "stage": "complete",
+          "seconds": 15.91,
+          "input_sha256": {
+            "input": "0ae7bcddf63e0ea95755cdff0bd1f84631630ce6547c9bd79c551a2adb2d5a96",
+            "performance_reference": "8743c7932a92d195ec4918a3cba2ffb9b3a45f30d5af53b50c4047fd50b38ec7",
+            "author_note_labels": "c200e706763d59214f80120c92b92bb6ed34190d0a4d49ca5b251d77d95a9cdc"
+          },
+          "transcription_metrics": {
+            "onset_tolerance_seconds": 0.05,
+            "onset": {
+              "reference": 183,
+              "output": 176,
+              "matched": 162,
+              "precision": 0.9204545454545454,
+              "recall": 0.8852459016393442,
+              "f1": 0.9025069637883009
+            },
+            "onset_and_duration": {
+              "reference": 183,
+              "output": 176,
+              "matched": 4,
+              "precision": 0.022727272727272728,
+              "recall": 0.02185792349726776,
+              "f1": 0.022284122562674095
+            },
+            "diagnostics": {
+              "matched_onsets": 162,
+              "unmatched_reference": 21,
+              "unmatched_output": 14,
+              "possible_pitch_substitution_pairs": 2,
+              "unpaired_reference_after_substitution_candidates": 19,
+              "unpaired_output_after_substitution_candidates": 12,
+              "duration_mismatch_for_onset_matches": 158,
+              "matched_onset_and_duration": 4,
+              "onset_error_seconds": {
+                "count": 162,
+                "median": -0.0033854166666735,
+                "p95_absolute": 0.015624999999998
+              },
+              "duration_error_seconds": {
+                "count": 162,
+                "median": 0.4881510416666668,
+                "p95_absolute": 4.779427083333324
+              }
+            }
+          },
+          "playback_performance_metrics": {
+            "onset_tolerance_seconds": 0.05,
+            "onset": {
+              "reference": 183,
+              "output": 176,
+              "matched": 163,
+              "precision": 0.9261363636363636,
+              "recall": 0.8907103825136612,
+              "f1": 0.9080779944289693
+            },
+            "onset_and_duration": {
+              "reference": 183,
+              "output": 176,
+              "matched": 5,
+              "precision": 0.028409090909090908,
+              "recall": 0.0273224043715847,
+              "f1": 0.027855153203342618
+            },
+            "diagnostics": {
+              "matched_onsets": 163,
+              "unmatched_reference": 20,
+              "unmatched_output": 13,
+              "possible_pitch_substitution_pairs": 3,
+              "unpaired_reference_after_substitution_candidates": 17,
+              "unpaired_output_after_substitution_candidates": 10,
+              "duration_mismatch_for_onset_matches": 158,
+              "matched_onset_and_duration": 5,
+              "onset_error_seconds": {
+                "count": 163,
+                "median": -0.00520833333337,
+                "p95_absolute": 0.03333333333336
+              },
+              "duration_error_seconds": {
+                "count": 163,
+                "median": 0.5010416666666604,
+                "p95_absolute": 4.769791666666663
+              }
+            }
+          },
+          "pedal_reference_policy": "key-release",
+          "transcription_pedal_metrics": {
+            "reference": {
+              "cc64_present": true,
+              "threshold": 64,
+              "extended_notes": 170,
+              "open_at_boundary_notes": 0,
+              "unsupported_channel_controls": [],
+              "overlapping_same_pitch": 0
+            },
+            "output": {
+              "cc64_present": true,
+              "threshold": 64,
+              "extended_notes": 123,
+              "open_at_boundary_notes": 0,
+              "unsupported_channel_controls": [],
+              "overlapping_same_pitch": 0
+            },
+            "reference_policy": "key-release",
+            "cc64_threshold": 64,
+            "status": "ok",
+            "reference_pedal_output_raw": {
+              "onset_tolerance_seconds": 0.05,
+              "onset": {
+                "reference": 183,
+                "output": 176,
+                "matched": 162,
+                "precision": 0.9204545454545454,
+                "recall": 0.8852459016393442,
+                "f1": 0.9025069637883009
+              },
+              "onset_and_duration": {
+                "reference": 183,
+                "output": 176,
+                "matched": 137,
+                "precision": 0.7784090909090909,
+                "recall": 0.7486338797814208,
+                "f1": 0.7632311977715878
+              },
+              "diagnostics": {
+                "matched_onsets": 162,
+                "unmatched_reference": 21,
+                "unmatched_output": 14,
+                "possible_pitch_substitution_pairs": 2,
+                "unpaired_reference_after_substitution_candidates": 19,
+                "unpaired_output_after_substitution_candidates": 12,
+                "duration_mismatch_for_onset_matches": 25,
+                "matched_onset_and_duration": 137,
+                "onset_error_seconds": {
+                  "count": 162,
+                  "median": -0.0033854166666735,
+                  "p95_absolute": 0.015624999999998
+                },
+                "duration_error_seconds": {
+                  "count": 162,
+                  "median": -0.002343749999996,
+                  "p95_absolute": 0.732812499999996
+                }
+              }
+            },
+            "both_pedal_extended": {
+              "onset_tolerance_seconds": 0.05,
+              "onset": {
+                "reference": 183,
+                "output": 176,
+                "matched": 162,
+                "precision": 0.9204545454545454,
+                "recall": 0.8852459016393442,
+                "f1": 0.9025069637883009
+              },
+              "onset_and_duration": {
+                "reference": 183,
+                "output": 176,
+                "matched": 142,
+                "precision": 0.8068181818181818,
+                "recall": 0.7759562841530054,
+                "f1": 0.7910863509749304
+              },
+              "diagnostics": {
+                "matched_onsets": 162,
+                "unmatched_reference": 21,
+                "unmatched_output": 14,
+                "possible_pitch_substitution_pairs": 2,
+                "unpaired_reference_after_substitution_candidates": 19,
+                "unpaired_output_after_substitution_candidates": 12,
+                "duration_mismatch_for_onset_matches": 20,
+                "matched_onset_and_duration": 142,
+                "onset_error_seconds": {
+                  "count": 162,
+                  "median": -0.0033854166666735,
+                  "p95_absolute": 0.015624999999998
+                },
+                "duration_error_seconds": {
+                  "count": 162,
+                  "median": 0.001953124999998,
+                  "p95_absolute": 0.74583333333333
+                }
+              }
+            }
+          },
+          "playback_pedal_metrics": {
+            "reference": {
+              "cc64_present": true,
+              "threshold": 64,
+              "extended_notes": 170,
+              "open_at_boundary_notes": 0,
+              "unsupported_channel_controls": [],
+              "overlapping_same_pitch": 0
+            },
+            "output": {
+              "cc64_present": true,
+              "threshold": 64,
+              "extended_notes": 72,
+              "open_at_boundary_notes": 0,
+              "unsupported_channel_controls": [],
+              "overlapping_same_pitch": 0
+            },
+            "reference_policy": "key-release",
+            "cc64_threshold": 64,
+            "status": "ok",
+            "reference_pedal_output_raw": {
+              "onset_tolerance_seconds": 0.05,
+              "onset": {
+                "reference": 183,
+                "output": 176,
+                "matched": 163,
+                "precision": 0.9261363636363636,
+                "recall": 0.8907103825136612,
+                "f1": 0.9080779944289693
+              },
+              "onset_and_duration": {
+                "reference": 183,
+                "output": 176,
+                "matched": 137,
+                "precision": 0.7784090909090909,
+                "recall": 0.7486338797814208,
+                "f1": 0.7632311977715878
+              },
+              "diagnostics": {
+                "matched_onsets": 163,
+                "unmatched_reference": 20,
+                "unmatched_output": 13,
+                "possible_pitch_substitution_pairs": 3,
+                "unpaired_reference_after_substitution_candidates": 17,
+                "unpaired_output_after_substitution_candidates": 10,
+                "duration_mismatch_for_onset_matches": 26,
+                "matched_onset_and_duration": 137,
+                "onset_error_seconds": {
+                  "count": 163,
+                  "median": -0.00520833333337,
+                  "p95_absolute": 0.03333333333336
+                },
+                "duration_error_seconds": {
+                  "count": 163,
+                  "median": -0.005208333333338,
+                  "p95_absolute": 0.772916666666662
+                }
+              }
+            },
+            "both_pedal_extended": {
+              "onset_tolerance_seconds": 0.05,
+              "onset": {
+                "reference": 183,
+                "output": 176,
+                "matched": 163,
+                "precision": 0.9261363636363636,
+                "recall": 0.8907103825136612,
+                "f1": 0.9080779944289693
+              },
+              "onset_and_duration": {
+                "reference": 183,
+                "output": 176,
+                "matched": 141,
+                "precision": 0.8011363636363636,
+                "recall": 0.7704918032786885,
+                "f1": 0.7855153203342619
+              },
+              "diagnostics": {
+                "matched_onsets": 163,
+                "unmatched_reference": 20,
+                "unmatched_output": 13,
+                "possible_pitch_substitution_pairs": 3,
+                "unpaired_reference_after_substitution_candidates": 17,
+                "unpaired_output_after_substitution_candidates": 10,
+                "duration_mismatch_for_onset_matches": 22,
+                "matched_onset_and_duration": 141,
+                "onset_error_seconds": {
+                  "count": 163,
+                  "median": -0.00520833333337,
+                  "p95_absolute": 0.03333333333336
+                },
+                "duration_error_seconds": {
+                  "count": 163,
+                  "median": 0.009895833333341,
+                  "p95_absolute": 0.79791666666666
+                }
+              }
+            }
+          },
+          "author_frame_reference_sha256": "c200e706763d59214f80120c92b92bb6ed34190d0a4d49ca5b251d77d95a9cdc",
+          "author_frame_metrics": {
+            "status": "ok",
+            "label_count": 183,
+            "author_frame_output_raw": {
+              "onset_tolerance_seconds": 0.05,
+              "onset": {
+                "reference": 183,
+                "output": 176,
+                "matched": 162,
+                "precision": 0.9204545454545454,
+                "recall": 0.8852459016393442,
+                "f1": 0.9025069637883009
+              },
+              "onset_and_duration": {
+                "reference": 183,
+                "output": 176,
+                "matched": 135,
+                "precision": 0.7670454545454546,
+                "recall": 0.7377049180327869,
+                "f1": 0.7520891364902507
+              },
+              "diagnostics": {
+                "matched_onsets": 162,
+                "unmatched_reference": 21,
+                "unmatched_output": 14,
+                "possible_pitch_substitution_pairs": 2,
+                "unpaired_reference_after_substitution_candidates": 19,
+                "unpaired_output_after_substitution_candidates": 12,
+                "duration_mismatch_for_onset_matches": 27,
+                "matched_onset_and_duration": 135,
+                "onset_error_seconds": {
+                  "count": 162,
+                  "median": -0.003385249999989,
+                  "p95_absolute": 0.015625000000001
+                },
+                "duration_error_seconds": {
+                  "count": 162,
+                  "median": -0.0027343749999975,
+                  "p95_absolute": 0.721354833333335
+                }
+              }
+            },
+            "author_frame_binary_reference": {
+              "onset_tolerance_seconds": 0.05,
+              "onset": {
+                "reference": 183,
+                "output": 183,
+                "matched": 183,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0
+              },
+              "onset_and_duration": {
+                "reference": 183,
+                "output": 183,
+                "matched": 179,
+                "precision": 0.9781420765027322,
+                "recall": 0.9781420765027322,
+                "f1": 0.9781420765027322
+              },
+              "diagnostics": {
+                "matched_onsets": 183,
+                "unmatched_reference": 0,
+                "unmatched_output": 0,
+                "possible_pitch_substitution_pairs": 0,
+                "unpaired_reference_after_substitution_candidates": 0,
+                "unpaired_output_after_substitution_candidates": 0,
+                "duration_mismatch_for_onset_matches": 4,
+                "matched_onset_and_duration": 179,
+                "onset_error_seconds": {
+                  "count": 183,
+                  "median": 2.4e-14,
+                  "p95_absolute": 3.33333365e-7
+                },
+                "duration_error_seconds": {
+                  "count": 183,
+                  "median": 3e-15,
+                  "p95_absolute": 0.052082999999995
+                }
+              }
+            }
+          },
+          "notation_complexity": {
+            "written_noteheads": 512,
+            "performed_attacks": 176,
+            "voices": 16,
+            "noteheads_per_attack": 2.909090909090909,
+            "source_status": "complete",
+            "performance_status": "complete"
+          },
+          "meter_output": [["0", "4", "4"]],
+          "key_output": [],
+          "artifact_sha256": {
+            "transcription.mid": "31ee8f1f31a47303d632459a94acc82443d32400379eb8fcedc4e6dc5f2d3c61",
+            "output.mid": "5f5026e716194cc7a631235c054ef70c1bde4b462523922ee3162a014a047703",
+            "output.pdf": "30f8509988863c1996aeb1ab80b1c5cd3547dc6dec6aa640163613e1a79986be",
+            "output.ly": "b75d9e4ccf3893ea2bff5834221ec305a7070b70076d033557c406a8d9a98d5c"
+          },
+          "error_present": false,
+          "report": {
+            "status": "needs-confirmation",
+            "measures": 15,
+            "voices": 16,
+            "noteEvents": 512,
+            "modelsUsed": ["mobimml-piano"],
+            "midiNotation": {
+              "beatSource": "midi",
+              "engine": "ossia"
+            },
+            "engineBuildId": null,
+            "audioSourceFormat": "midi",
+            "audioModel": {
+              "model": "ossia-music/piano-transcription-onnx",
+              "revision": "909c172ce0fc045c2953644aa7b9c85a7d428447",
+              "runtime": "ONNX Runtime 1.31 CPU",
+              "adapterVersion": "1"
+            },
+            "loss_count": 5,
+            "blocking_count": 0,
+            "playback_error": false
+          },
+          "modelService": "mobimml-piano",
+          "files": {
+            "input": {
+              "sha256": "0ae7bcddf63e0ea95755cdff0bd1f84631630ce6547c9bd79c551a2adb2d5a96"
+            },
+            "performance_reference": {
+              "sha256": "8743c7932a92d195ec4918a3cba2ffb9b3a45f30d5af53b50c4047fd50b38ec7"
+            },
+            "author_note_labels": {
+              "sha256": "c200e706763d59214f80120c92b92bb6ed34190d0a4d49ca5b251d77d95a9cdc"
+            }
+          },
+          "midiNotation": {
+            "engine": "ossia",
+            "beatSource": "midi"
+          },
+          "exports_sha256": {
+            "output.ly": "b75d9e4ccf3893ea2bff5834221ec305a7070b70076d033557c406a8d9a98d5c",
+            "output.pdf": "30f8509988863c1996aeb1ab80b1c5cd3547dc6dec6aa640163613e1a79986be",
+            "output.mid": "5f5026e716194cc7a631235c054ef70c1bde4b462523922ee3162a014a047703",
+            "transcription.mid": "31ee8f1f31a47303d632459a94acc82443d32400379eb8fcedc4e6dc5f2d3c61"
+          },
+          "export_integrity": {
+            "output.ly": "verified",
+            "output.pdf": "verified",
+            "output.mid": "verified",
+            "transcription.mid": "verified"
+          }
+        }
+      ],
+      "totals": {
+        "cases": 1,
+        "ok": 1,
+        "error": 0
+      }
+    },
+    {
+      "label": "KRAISLER 01–05",
+      "manifest_sha256": "a2b0ec74f083f9a2ddb1bc5bc6355c26c32bf7e3e8f434f929dfefeeca74f889",
+      "metrics_sha256": "aaff57923b728165ecff4ab38a865905c012d0182a3ad446476832d6466715a0",
+      "audio_metrics_sha256": "b419245e8e7127105f81bb1fe4386c218dc47a66817c2b3d339cea7cdbdf7465",
+      "runner_sha256": "44f0334379c8887794f141a8fcf2277caa8ae3f70271254fe673320aa335a974",
+      "commit": "e2254e8a5a8c59056821ea256e30363b8d63ef02",
+      "tracked_diff_sha256": "cc087837a819d012cd42f47eddeb68622d07c72959ed4e2e7d8af587a615f48b",
+      "worktree_dirty": true,
+      "cli_sha256": "275b79960cc4985a09788625e004db96ad93bce2dc777c8f8562a3d247cfe95c",
+      "engine_manifest_sha256": "f4e7eccb5f81a76a1e4a70cd91a72dcd38793089b110e1c82e32331786600edd",
+      "beat_model_sha256": null,
+      "duet_model_sha256": null,
+      "audio_model_sha256": {
+        "piano_transcription.onnx": "0e451a3dc04c4eba1b7ba980264ccaeafe45b115252d3d5892bbc5764c45356e"
+      },
+      "audio_service": "mobimml-piano",
+      "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+      "machine": "arm64",
+      "python": "3.13.11",
+      "mido": "1.3.3",
+      "scoring_environment": {
+        "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+        "machine": "arm64",
+        "python": "3.13.11",
+        "mido": "1.3.3"
+      },
+      "rescoring": {
+        "script_sha256": "84fec1151472c49592f2cf98aa197e4a357fb62918ea85d61ba183b980b7285b",
+        "artifacts": [
+          {
+            "id": "kraisler-01",
+            "artifacts": {
+              "output.mid": {
+                "sha256": "7f04920bf3cc6d1080dd9ed6c9789bf1aa59092e9063e5a702741fafe5862d3f",
+                "original_hash_recorded": true
+              },
+              "transcription.mid": {
+                "sha256": "ebc705270f18aa3db59a3892ec024017873aa27a9c1e74d9b41648a3b2fbcaa4",
+                "original_hash_recorded": true
+              }
+            }
+          },
+          {
+            "id": "kraisler-02",
+            "artifacts": {
+              "output.mid": {
+                "sha256": "8f0e39a349cc82b93185c901939b93cc017168106f98278df84b314b79c04dce",
+                "original_hash_recorded": true
+              },
+              "transcription.mid": {
+                "sha256": "e953a3bcd27e07bce1211012b2622d3aa898cb0520f98ae862df4751ae5e2f25",
+                "original_hash_recorded": true
+              }
+            }
+          },
+          {
+            "id": "kraisler-03",
+            "artifacts": {
+              "output.mid": {
+                "sha256": "e11aa0aabbb0e35a3a9840378de85e578b46e3584c695ecf3ffd27b3edf29977",
+                "original_hash_recorded": true
+              },
+              "transcription.mid": {
+                "sha256": "eca248053b5535f5ebb13a4b8fc6df5bb38db1d7f6e33634fc09018b435ca588",
+                "original_hash_recorded": true
+              }
+            }
+          },
+          {
+            "id": "kraisler-04",
+            "artifacts": {
+              "output.mid": {
+                "sha256": "6e08f8b51e6927487fea4ba5b49b80bdce659ecef0a5da4222dde561074492bd",
+                "original_hash_recorded": true
+              },
+              "transcription.mid": {
+                "sha256": "b077f03f05a8d0b53ae3f325c88cf3fb08a02a8b71fc249d895abf92a6f64467",
+                "original_hash_recorded": true
+              }
+            }
+          },
+          {
+            "id": "kraisler-05",
+            "artifacts": {
+              "output.mid": {
+                "sha256": "1b71968471ee4efdc525cbea8df2d0240d4557120c65a9632e743816bc664c9c",
+                "original_hash_recorded": true
+              },
+              "transcription.mid": {
+                "sha256": "10e464266adc00c1f335f0ca08a7e867d73afed2abccca0bbad844aa92946bde",
+                "original_hash_recorded": true
+              }
+            }
+          }
+        ]
+      },
+      "cases": [
+        {
+          "id": "kraisler-01",
+          "group": "real-performance",
+          "split": "development",
+          "status": "ok",
+          "stage": "complete",
+          "seconds": 20.22,
+          "input_sha256": {
+            "alignment": "a4336acc4c30145b3317439627f03d68b8b47ee586c9a8a2565111d6cd1efc84",
+            "performance_reference": "64a43b69b5de1433ac99b5267ae706688ba99487db9cf83425e20c62d1c1c41a",
+            "input": "cfbb775aeabe930c2992793d42210b707f2cc5f447ecdd8e16092d78c144725d",
+            "score": "b80749c2e3d64ac5afdf92b9c7c29219f5552b65b8a6e478d81ac3542ebb4131"
+          },
+          "transcription_metrics": {
+            "onset_tolerance_seconds": 0.05,
+            "onset": {
+              "reference": 221,
+              "output": 221,
+              "matched": 216,
+              "precision": 0.9773755656108597,
+              "recall": 0.9773755656108597,
+              "f1": 0.9773755656108597
+            },
+            "onset_and_duration": {
+              "reference": 221,
+              "output": 221,
+              "matched": 7,
+              "precision": 0.03167420814479638,
+              "recall": 0.03167420814479638,
+              "f1": 0.03167420814479638
+            },
+            "diagnostics": {
+              "matched_onsets": 216,
+              "unmatched_reference": 5,
+              "unmatched_output": 5,
+              "possible_pitch_substitution_pairs": 1,
+              "unpaired_reference_after_substitution_candidates": 4,
+              "unpaired_output_after_substitution_candidates": 4,
+              "duration_mismatch_for_onset_matches": 209,
+              "matched_onset_and_duration": 7,
+              "onset_error_seconds": {
+                "count": 216,
+                "median": -0.00528645833388,
+                "p95_absolute": 0.010833333333328
+              },
+              "duration_error_seconds": {
+                "count": 216,
+                "median": 0.37481770833333705,
+                "p95_absolute": 1.078385416666661
+              }
+            }
+          },
+          "playback_performance_metrics": {
+            "onset_tolerance_seconds": 0.05,
+            "onset": {
+              "reference": 221,
+              "output": 221,
+              "matched": 180,
+              "precision": 0.8144796380090498,
+              "recall": 0.8144796380090498,
+              "f1": 0.8144796380090498
+            },
+            "onset_and_duration": {
+              "reference": 221,
+              "output": 221,
+              "matched": 9,
+              "precision": 0.04072398190045249,
+              "recall": 0.04072398190045249,
+              "f1": 0.04072398190045249
+            },
+            "diagnostics": {
+              "matched_onsets": 180,
+              "unmatched_reference": 41,
+              "unmatched_output": 41,
+              "possible_pitch_substitution_pairs": 1,
+              "unpaired_reference_after_substitution_candidates": 40,
+              "unpaired_output_after_substitution_candidates": 40,
+              "duration_mismatch_for_onset_matches": 171,
+              "matched_onset_and_duration": 9,
+              "onset_error_seconds": {
+                "count": 180,
+                "median": -0.004166666666617,
+                "p95_absolute": 0.048333333333254
+              },
+              "duration_error_seconds": {
+                "count": 180,
+                "median": 0.38541666666666785,
+                "p95_absolute": 1.0191666666666528
+              }
+            }
+          },
+          "pedal_reference_policy": "key-release",
+          "transcription_pedal_metrics": {
+            "reference": {
+              "cc64_present": true,
+              "threshold": 64,
+              "extended_notes": 221,
+              "open_at_boundary_notes": 0,
+              "unsupported_channel_controls": [],
+              "overlapping_same_pitch": 0
+            },
+            "output": {
+              "cc64_present": true,
+              "threshold": 64,
+              "extended_notes": 129,
+              "open_at_boundary_notes": 0,
+              "unsupported_channel_controls": [],
+              "overlapping_same_pitch": 0
+            },
+            "reference_policy": "key-release",
+            "cc64_threshold": 64,
+            "status": "ok",
+            "reference_pedal_output_raw": {
+              "onset_tolerance_seconds": 0.05,
+              "onset": {
+                "reference": 221,
+                "output": 221,
+                "matched": 216,
+                "precision": 0.9773755656108597,
+                "recall": 0.9773755656108597,
+                "f1": 0.9773755656108597
+              },
+              "onset_and_duration": {
+                "reference": 221,
+                "output": 221,
+                "matched": 189,
+                "precision": 0.8552036199095022,
+                "recall": 0.8552036199095022,
+                "f1": 0.8552036199095022
+              },
+              "diagnostics": {
+                "matched_onsets": 216,
+                "unmatched_reference": 5,
+                "unmatched_output": 5,
+                "possible_pitch_substitution_pairs": 1,
+                "unpaired_reference_after_substitution_candidates": 4,
+                "unpaired_output_after_substitution_candidates": 4,
+                "duration_mismatch_for_onset_matches": 27,
+                "matched_onset_and_duration": 189,
+                "onset_error_seconds": {
+                  "count": 216,
+                  "median": -0.00528645833388,
+                  "p95_absolute": 0.010833333333328
+                },
+                "duration_error_seconds": {
+                  "count": 216,
+                  "median": -0.012864583333342,
+                  "p95_absolute": 0.765364583333345
+                }
+              }
+            },
+            "both_pedal_extended": {
+              "onset_tolerance_seconds": 0.05,
+              "onset": {
+                "reference": 221,
+                "output": 221,
+                "matched": 216,
+                "precision": 0.9773755656108597,
+                "recall": 0.9773755656108597,
+                "f1": 0.9773755656108597
+              },
+              "onset_and_duration": {
+                "reference": 221,
+                "output": 221,
+                "matched": 198,
+                "precision": 0.8959276018099548,
+                "recall": 0.8959276018099548,
+                "f1": 0.8959276018099548
+              },
+              "diagnostics": {
+                "matched_onsets": 216,
+                "unmatched_reference": 5,
+                "unmatched_output": 5,
+                "possible_pitch_substitution_pairs": 1,
+                "unpaired_reference_after_substitution_candidates": 4,
+                "unpaired_output_after_substitution_candidates": 4,
+                "duration_mismatch_for_onset_matches": 18,
+                "matched_onset_and_duration": 198,
+                "onset_error_seconds": {
+                  "count": 216,
+                  "median": -0.00528645833388,
+                  "p95_absolute": 0.010833333333328
+                },
+                "duration_error_seconds": {
+                  "count": 216,
+                  "median": -0.006171875000013,
+                  "p95_absolute": 0.552239583333342
+                }
+              }
+            }
+          },
+          "playback_pedal_metrics": {
+            "reference": {
+              "cc64_present": true,
+              "threshold": 64,
+              "extended_notes": 221,
+              "open_at_boundary_notes": 0,
+              "unsupported_channel_controls": [],
+              "overlapping_same_pitch": 0
+            },
+            "output": {
+              "cc64_present": true,
+              "threshold": 64,
+              "extended_notes": 58,
+              "open_at_boundary_notes": 0,
+              "unsupported_channel_controls": [],
+              "overlapping_same_pitch": 0
+            },
+            "reference_policy": "key-release",
+            "cc64_threshold": 64,
+            "status": "ok",
+            "reference_pedal_output_raw": {
+              "onset_tolerance_seconds": 0.05,
+              "onset": {
+                "reference": 221,
+                "output": 221,
+                "matched": 180,
+                "precision": 0.8144796380090498,
+                "recall": 0.8144796380090498,
+                "f1": 0.8144796380090498
+              },
+              "onset_and_duration": {
+                "reference": 221,
+                "output": 221,
+                "matched": 154,
+                "precision": 0.6968325791855203,
+                "recall": 0.6968325791855203,
+                "f1": 0.6968325791855203
+              },
+              "diagnostics": {
+                "matched_onsets": 180,
+                "unmatched_reference": 41,
+                "unmatched_output": 41,
+                "possible_pitch_substitution_pairs": 1,
+                "unpaired_reference_after_substitution_candidates": 40,
+                "unpaired_output_after_substitution_candidates": 40,
+                "duration_mismatch_for_onset_matches": 26,
+                "matched_onset_and_duration": 154,
+                "onset_error_seconds": {
+                  "count": 180,
+                  "median": -0.004166666666617,
+                  "p95_absolute": 0.048333333333254
+                },
+                "duration_error_seconds": {
+                  "count": 180,
+                  "median": -0.028333333333329498,
+                  "p95_absolute": 0.793333333333313
+                }
+              }
+            },
+            "both_pedal_extended": {
+              "onset_tolerance_seconds": 0.05,
+              "onset": {
+                "reference": 221,
+                "output": 221,
+                "matched": 180,
+                "precision": 0.8144796380090498,
+                "recall": 0.8144796380090498,
+                "f1": 0.8144796380090498
+              },
+              "onset_and_duration": {
+                "reference": 221,
+                "output": 221,
+                "matched": 166,
+                "precision": 0.751131221719457,
+                "recall": 0.751131221719457,
+                "f1": 0.751131221719457
+              },
+              "diagnostics": {
+                "matched_onsets": 180,
+                "unmatched_reference": 41,
+                "unmatched_output": 41,
+                "possible_pitch_substitution_pairs": 1,
+                "unpaired_reference_after_substitution_candidates": 40,
+                "unpaired_output_after_substitution_candidates": 40,
+                "duration_mismatch_for_onset_matches": 14,
+                "matched_onset_and_duration": 166,
+                "onset_error_seconds": {
+                  "count": 180,
+                  "median": -0.004166666666617,
+                  "p95_absolute": 0.048333333333254
+                },
+                "duration_error_seconds": {
+                  "count": 180,
+                  "median": -0.020833333333331497,
+                  "p95_absolute": 0.444166666666679
+                }
+              }
+            }
+          },
+          "notation_complexity": {
+            "written_noteheads": 390,
+            "performed_attacks": 221,
+            "voices": 6,
+            "noteheads_per_attack": 1.7647058823529411,
+            "source_status": "complete",
+            "performance_status": "complete"
+          },
+          "meter_output": [["0", "4", "4"]],
+          "key_output": [],
+          "artifact_sha256": {
+            "transcription.mid": "ebc705270f18aa3db59a3892ec024017873aa27a9c1e74d9b41648a3b2fbcaa4",
+            "output.mid": "7f04920bf3cc6d1080dd9ed6c9789bf1aa59092e9063e5a702741fafe5862d3f",
+            "output.pdf": "16b419329987b882452f7484ae972ec862564259b5e7d94e8f1293e4f9f941e2",
+            "output.ly": "0602ef6f79345ccf50473b57cd4a882091ddc0281297619c665f701bd1796ad9"
+          },
+          "error_present": false,
+          "report": {
+            "status": "needs-confirmation",
+            "measures": 32,
+            "voices": 6,
+            "noteEvents": 390,
+            "modelsUsed": ["mobimml-piano"],
+            "midiNotation": {
+              "beatSource": "midi",
+              "engine": "ossia"
+            },
+            "engineBuildId": null,
+            "audioSourceFormat": "midi",
+            "audioModel": {
+              "model": "ossia-music/piano-transcription-onnx",
+              "revision": "909c172ce0fc045c2953644aa7b9c85a7d428447",
+              "runtime": "ONNX Runtime 1.31 CPU",
+              "adapterVersion": "1"
+            },
+            "loss_count": 4,
+            "blocking_count": 0,
+            "playback_error": false
+          },
+          "modelService": "mobimml-piano",
+          "files": {
+            "alignment": {
+              "sha256": "a4336acc4c30145b3317439627f03d68b8b47ee586c9a8a2565111d6cd1efc84"
+            },
+            "performance_reference": {
+              "sha256": "64a43b69b5de1433ac99b5267ae706688ba99487db9cf83425e20c62d1c1c41a"
+            },
+            "input": {
+              "sha256": "cfbb775aeabe930c2992793d42210b707f2cc5f447ecdd8e16092d78c144725d"
+            },
+            "score": {
+              "sha256": "b80749c2e3d64ac5afdf92b9c7c29219f5552b65b8a6e478d81ac3542ebb4131"
+            }
+          },
+          "midiNotation": {
+            "engine": "ossia",
+            "beatSource": "midi"
+          },
+          "exports_sha256": {
+            "output.ly": "0602ef6f79345ccf50473b57cd4a882091ddc0281297619c665f701bd1796ad9",
+            "output.pdf": "16b419329987b882452f7484ae972ec862564259b5e7d94e8f1293e4f9f941e2",
+            "output.mid": "7f04920bf3cc6d1080dd9ed6c9789bf1aa59092e9063e5a702741fafe5862d3f",
+            "transcription.mid": "ebc705270f18aa3db59a3892ec024017873aa27a9c1e74d9b41648a3b2fbcaa4"
+          },
+          "export_integrity": {
+            "output.ly": "verified",
+            "output.pdf": "verified",
+            "output.mid": "verified",
+            "transcription.mid": "verified"
+          }
+        },
+        {
+          "id": "kraisler-02",
+          "group": "real-performance",
+          "split": "development",
+          "status": "ok",
+          "stage": "complete",
+          "seconds": 26.08,
+          "input_sha256": {
+            "alignment": "e8ae9fdde12257b35b06df6225cbf7d35916c0a26458623b82f433c230310606",
+            "performance_reference": "461ab5fcbb56e9a09edcd8ea899ad4e169b820257e21e32e0969212781d35078",
+            "input": "2a569f9a99c1a34346d5c677fc2c5489f58f7a7d00e13dc479ab0e88cd1f5cf4",
+            "score": "4d62f526d0281cf54100ac32fb9ba4cb9feed24807dda205b6429a8f935f7b82"
+          },
+          "transcription_metrics": {
+            "onset_tolerance_seconds": 0.05,
+            "onset": {
+              "reference": 714,
+              "output": 686,
+              "matched": 669,
+              "precision": 0.9752186588921283,
+              "recall": 0.9369747899159664,
+              "f1": 0.9557142857142857
+            },
+            "onset_and_duration": {
+              "reference": 714,
+              "output": 686,
+              "matched": 22,
+              "precision": 0.03206997084548105,
+              "recall": 0.03081232492997199,
+              "f1": 0.03142857142857143
+            },
+            "diagnostics": {
+              "matched_onsets": 669,
+              "unmatched_reference": 45,
+              "unmatched_output": 17,
+              "possible_pitch_substitution_pairs": 7,
+              "unpaired_reference_after_substitution_candidates": 38,
+              "unpaired_output_after_substitution_candidates": 10,
+              "duration_mismatch_for_onset_matches": 647,
+              "matched_onset_and_duration": 22,
+              "onset_error_seconds": {
+                "count": 669,
+                "median": 0.02265624999979,
+                "p95_absolute": 0.029687499999923
+              },
+              "duration_error_seconds": {
+                "count": 669,
+                "median": 0.26406250000000053,
+                "p95_absolute": 1.783333333333335
+              }
+            }
+          },
+          "playback_performance_metrics": {
+            "onset_tolerance_seconds": 0.05,
+            "onset": {
+              "reference": 714,
+              "output": 686,
+              "matched": 487,
+              "precision": 0.7099125364431487,
+              "recall": 0.6820728291316527,
+              "f1": 0.6957142857142857
+            },
+            "onset_and_duration": {
+              "reference": 714,
+              "output": 686,
+              "matched": 16,
+              "precision": 0.023323615160349854,
+              "recall": 0.022408963585434174,
+              "f1": 0.022857142857142857
+            },
+            "diagnostics": {
+              "matched_onsets": 487,
+              "unmatched_reference": 227,
+              "unmatched_output": 199,
+              "possible_pitch_substitution_pairs": 10,
+              "unpaired_reference_after_substitution_candidates": 217,
+              "unpaired_output_after_substitution_candidates": 189,
+              "duration_mismatch_for_onset_matches": 471,
+              "matched_onset_and_duration": 16,
+              "onset_error_seconds": {
+                "count": 487,
+                "median": 0.00208333333311,
+                "p95_absolute": 0.046874999999784
+              },
+              "duration_error_seconds": {
+                "count": 487,
+                "median": 0.29583333333332895,
+                "p95_absolute": 2.0812500000000003
+              }
+            }
+          },
+          "pedal_reference_policy": "key-release",
+          "transcription_pedal_metrics": {
+            "reference": {
+              "cc64_present": true,
+              "threshold": 64,
+              "extended_notes": 700,
+              "open_at_boundary_notes": 0,
+              "unsupported_channel_controls": [],
+              "overlapping_same_pitch": 0
+            },
+            "output": {
+              "cc64_present": true,
+              "threshold": 64,
+              "extended_notes": 523,
+              "open_at_boundary_notes": 0,
+              "unsupported_channel_controls": [],
+              "overlapping_same_pitch": 0
+            },
+            "reference_policy": "key-release",
+            "cc64_threshold": 64,
+            "status": "ok",
+            "reference_pedal_output_raw": {
+              "onset_tolerance_seconds": 0.05,
+              "onset": {
+                "reference": 714,
+                "output": 686,
+                "matched": 669,
+                "precision": 0.9752186588921283,
+                "recall": 0.9369747899159664,
+                "f1": 0.9557142857142857
+              },
+              "onset_and_duration": {
+                "reference": 714,
+                "output": 686,
+                "matched": 604,
+                "precision": 0.880466472303207,
+                "recall": 0.84593837535014,
+                "f1": 0.8628571428571429
+              },
+              "diagnostics": {
+                "matched_onsets": 669,
+                "unmatched_reference": 45,
+                "unmatched_output": 17,
+                "possible_pitch_substitution_pairs": 7,
+                "unpaired_reference_after_substitution_candidates": 38,
+                "unpaired_output_after_substitution_candidates": 10,
+                "duration_mismatch_for_onset_matches": 65,
+                "matched_onset_and_duration": 604,
+                "onset_error_seconds": {
+                  "count": 669,
+                  "median": 0.02265624999979,
+                  "p95_absolute": 0.029687499999923
+                },
+                "duration_error_seconds": {
+                  "count": 669,
+                  "median": -0.009375000000002,
+                  "p95_absolute": 0.849218749999976
+                }
+              }
+            },
+            "both_pedal_extended": {
+              "onset_tolerance_seconds": 0.05,
+              "onset": {
+                "reference": 714,
+                "output": 686,
+                "matched": 669,
+                "precision": 0.9752186588921283,
+                "recall": 0.9369747899159664,
+                "f1": 0.9557142857142857
+              },
+              "onset_and_duration": {
+                "reference": 714,
+                "output": 686,
+                "matched": 612,
+                "precision": 0.892128279883382,
+                "recall": 0.8571428571428571,
+                "f1": 0.8742857142857143
+              },
+              "diagnostics": {
+                "matched_onsets": 669,
+                "unmatched_reference": 45,
+                "unmatched_output": 17,
+                "possible_pitch_substitution_pairs": 7,
+                "unpaired_reference_after_substitution_candidates": 38,
+                "unpaired_output_after_substitution_candidates": 10,
+                "duration_mismatch_for_onset_matches": 57,
+                "matched_onset_and_duration": 612,
+                "onset_error_seconds": {
+                  "count": 669,
+                  "median": 0.02265624999979,
+                  "p95_absolute": 0.029687499999923
+                },
+                "duration_error_seconds": {
+                  "count": 669,
+                  "median": -0.001041666666665,
+                  "p95_absolute": 0.9674479166666636
+                }
+              }
+            }
+          },
+          "playback_pedal_metrics": {
+            "reference": {
+              "cc64_present": true,
+              "threshold": 64,
+              "extended_notes": 700,
+              "open_at_boundary_notes": 0,
+              "unsupported_channel_controls": [],
+              "overlapping_same_pitch": 0
+            },
+            "output": {
+              "cc64_present": true,
+              "threshold": 64,
+              "extended_notes": 183,
+              "open_at_boundary_notes": 0,
+              "unsupported_channel_controls": [],
+              "overlapping_same_pitch": 0
+            },
+            "reference_policy": "key-release",
+            "cc64_threshold": 64,
+            "status": "ok",
+            "reference_pedal_output_raw": {
+              "onset_tolerance_seconds": 0.05,
+              "onset": {
+                "reference": 714,
+                "output": 686,
+                "matched": 487,
+                "precision": 0.7099125364431487,
+                "recall": 0.6820728291316527,
+                "f1": 0.6957142857142857
+              },
+              "onset_and_duration": {
+                "reference": 714,
+                "output": 686,
+                "matched": 388,
+                "precision": 0.565597667638484,
+                "recall": 0.5434173669467787,
+                "f1": 0.5542857142857143
+              },
+              "diagnostics": {
+                "matched_onsets": 487,
+                "unmatched_reference": 227,
+                "unmatched_output": 199,
+                "possible_pitch_substitution_pairs": 10,
+                "unpaired_reference_after_substitution_candidates": 217,
+                "unpaired_output_after_substitution_candidates": 189,
+                "duration_mismatch_for_onset_matches": 99,
+                "matched_onset_and_duration": 388,
+                "onset_error_seconds": {
+                  "count": 487,
+                  "median": 0.00208333333311,
+                  "p95_absolute": 0.046874999999784
+                },
+                "duration_error_seconds": {
+                  "count": 487,
+                  "median": 0.0125,
+                  "p95_absolute": 1.07916666666668
+                }
+              }
+            },
+            "both_pedal_extended": {
+              "onset_tolerance_seconds": 0.05,
+              "onset": {
+                "reference": 714,
+                "output": 686,
+                "matched": 487,
+                "precision": 0.7099125364431487,
+                "recall": 0.6820728291316527,
+                "f1": 0.6957142857142857
+              },
+              "onset_and_duration": {
+                "reference": 714,
+                "output": 686,
+                "matched": 392,
+                "precision": 0.5714285714285714,
+                "recall": 0.5490196078431373,
+                "f1": 0.56
+              },
+              "diagnostics": {
+                "matched_onsets": 487,
+                "unmatched_reference": 227,
+                "unmatched_output": 199,
+                "possible_pitch_substitution_pairs": 10,
+                "unpaired_reference_after_substitution_candidates": 217,
+                "unpaired_output_after_substitution_candidates": 189,
+                "duration_mismatch_for_onset_matches": 95,
+                "matched_onset_and_duration": 392,
+                "onset_error_seconds": {
+                  "count": 487,
+                  "median": 0.00208333333311,
+                  "p95_absolute": 0.046874999999784
+                },
+                "duration_error_seconds": {
+                  "count": 487,
+                  "median": 0.022916666666667,
+                  "p95_absolute": 1.085677083333455
+                }
+              }
+            }
+          },
+          "notation_complexity": {
+            "written_noteheads": 1221,
+            "performed_attacks": 686,
+            "voices": 12,
+            "noteheads_per_attack": 1.7798833819241981,
+            "source_status": "complete",
+            "performance_status": "complete"
+          },
+          "meter_output": [["0", "4", "4"]],
+          "key_output": [],
+          "artifact_sha256": {
+            "transcription.mid": "e953a3bcd27e07bce1211012b2622d3aa898cb0520f98ae862df4751ae5e2f25",
+            "output.mid": "8f0e39a349cc82b93185c901939b93cc017168106f98278df84b314b79c04dce",
+            "output.pdf": "32296c8911eaa82057b81523af4862712b9471d30f64e73755fbd054a2ba2b85",
+            "output.ly": "627c50bb0fbf7f08401ec01b58871f2a97a59ac114a23e63eb7e7a9f46c0fa22"
+          },
+          "error_present": false,
+          "report": {
+            "status": "needs-confirmation",
+            "measures": 32,
+            "voices": 12,
+            "noteEvents": 1221,
+            "modelsUsed": ["mobimml-piano"],
+            "midiNotation": {
+              "beatSource": "midi",
+              "engine": "ossia"
+            },
+            "engineBuildId": null,
+            "audioSourceFormat": "midi",
+            "audioModel": {
+              "model": "ossia-music/piano-transcription-onnx",
+              "revision": "909c172ce0fc045c2953644aa7b9c85a7d428447",
+              "runtime": "ONNX Runtime 1.31 CPU",
+              "adapterVersion": "1"
+            },
+            "loss_count": 5,
+            "blocking_count": 0,
+            "playback_error": false
+          },
+          "modelService": "mobimml-piano",
+          "files": {
+            "alignment": {
+              "sha256": "e8ae9fdde12257b35b06df6225cbf7d35916c0a26458623b82f433c230310606"
+            },
+            "performance_reference": {
+              "sha256": "461ab5fcbb56e9a09edcd8ea899ad4e169b820257e21e32e0969212781d35078"
+            },
+            "input": {
+              "sha256": "2a569f9a99c1a34346d5c677fc2c5489f58f7a7d00e13dc479ab0e88cd1f5cf4"
+            },
+            "score": {
+              "sha256": "4d62f526d0281cf54100ac32fb9ba4cb9feed24807dda205b6429a8f935f7b82"
+            }
+          },
+          "midiNotation": {
+            "engine": "ossia",
+            "beatSource": "midi"
+          },
+          "exports_sha256": {
+            "output.ly": "627c50bb0fbf7f08401ec01b58871f2a97a59ac114a23e63eb7e7a9f46c0fa22",
+            "output.pdf": "32296c8911eaa82057b81523af4862712b9471d30f64e73755fbd054a2ba2b85",
+            "output.mid": "8f0e39a349cc82b93185c901939b93cc017168106f98278df84b314b79c04dce",
+            "transcription.mid": "e953a3bcd27e07bce1211012b2622d3aa898cb0520f98ae862df4751ae5e2f25"
+          },
+          "export_integrity": {
+            "output.ly": "verified",
+            "output.pdf": "verified",
+            "output.mid": "verified",
+            "transcription.mid": "verified"
+          }
+        },
+        {
+          "id": "kraisler-03",
+          "group": "real-performance",
+          "split": "development",
+          "status": "ok",
+          "stage": "complete",
+          "seconds": 25.78,
+          "input_sha256": {
+            "alignment": "97c661a2b4e9b5c2024e5db1e384d8ed9e4718c51587a6a150a0d8440f6397af",
+            "performance_reference": "704a86164de17d6e963b95a56b7af2a38e74270ed90880a192d354fdd6f75e73",
+            "input": "eef8b818ffb73872932383705b85c2fad120af985503dc4156b35501062b8d4a",
+            "score": "a902eac6eb9ef4bdc7f4b972491ea6b722b0dee8ec99d295c873f8d3f0a0572f"
+          },
+          "transcription_metrics": {
+            "onset_tolerance_seconds": 0.05,
+            "onset": {
+              "reference": 704,
+              "output": 689,
+              "matched": 677,
+              "precision": 0.9825834542815675,
+              "recall": 0.9616477272727273,
+              "f1": 0.9720028715003589
+            },
+            "onset_and_duration": {
+              "reference": 704,
+              "output": 689,
+              "matched": 353,
+              "precision": 0.5123367198838897,
+              "recall": 0.5014204545454546,
+              "f1": 0.5068198133524767
+            },
+            "diagnostics": {
+              "matched_onsets": 677,
+              "unmatched_reference": 27,
+              "unmatched_output": 12,
+              "possible_pitch_substitution_pairs": 2,
+              "unpaired_reference_after_substitution_candidates": 25,
+              "unpaired_output_after_substitution_candidates": 10,
+              "duration_mismatch_for_onset_matches": 324,
+              "matched_onset_and_duration": 353,
+              "onset_error_seconds": {
+                "count": 677,
+                "median": -0.005312500000056,
+                "p95_absolute": 0.01203125000000003
+              },
+              "duration_error_seconds": {
+                "count": 677,
+                "median": 0.03755208333333115,
+                "p95_absolute": 0.5935416666666526
+              }
+            }
+          },
+          "playback_performance_metrics": {
+            "onset_tolerance_seconds": 0.05,
+            "onset": {
+              "reference": 704,
+              "output": 689,
+              "matched": 546,
+              "precision": 0.7924528301886793,
+              "recall": 0.7755681818181818,
+              "f1": 0.7839195979899497
+            },
+            "onset_and_duration": {
+              "reference": 704,
+              "output": 689,
+              "matched": 22,
+              "precision": 0.03193033381712627,
+              "recall": 0.03125,
+              "f1": 0.03158650394831299
+            },
+            "diagnostics": {
+              "matched_onsets": 546,
+              "unmatched_reference": 158,
+              "unmatched_output": 143,
+              "possible_pitch_substitution_pairs": 8,
+              "unpaired_reference_after_substitution_candidates": 150,
+              "unpaired_output_after_substitution_candidates": 135,
+              "duration_mismatch_for_onset_matches": 524,
+              "matched_onset_and_duration": 22,
+              "onset_error_seconds": {
+                "count": 546,
+                "median": 0.0016666666667015,
+                "p95_absolute": 0.0475000000000003
+              },
+              "duration_error_seconds": {
+                "count": 546,
+                "median": 0.08916666666666662,
+                "p95_absolute": 0.5600000000000023
+              }
+            }
+          },
+          "pedal_reference_policy": "key-release",
+          "transcription_pedal_metrics": {
+            "reference": {
+              "cc64_present": true,
+              "threshold": 64,
+              "extended_notes": 403,
+              "open_at_boundary_notes": 0,
+              "unsupported_channel_controls": [],
+              "overlapping_same_pitch": 0
+            },
+            "output": {
+              "cc64_present": true,
+              "threshold": 64,
+              "extended_notes": 138,
+              "open_at_boundary_notes": 0,
+              "unsupported_channel_controls": [],
+              "overlapping_same_pitch": 0
+            },
+            "reference_policy": "key-release",
+            "cc64_threshold": 64,
+            "status": "ok",
+            "reference_pedal_output_raw": {
+              "onset_tolerance_seconds": 0.05,
+              "onset": {
+                "reference": 704,
+                "output": 689,
+                "matched": 677,
+                "precision": 0.9825834542815675,
+                "recall": 0.9616477272727273,
+                "f1": 0.9720028715003589
+              },
+              "onset_and_duration": {
+                "reference": 704,
+                "output": 689,
+                "matched": 547,
+                "precision": 0.7939042089985486,
+                "recall": 0.7769886363636364,
+                "f1": 0.7853553481694185
+              },
+              "diagnostics": {
+                "matched_onsets": 677,
+                "unmatched_reference": 27,
+                "unmatched_output": 12,
+                "possible_pitch_substitution_pairs": 2,
+                "unpaired_reference_after_substitution_candidates": 25,
+                "unpaired_output_after_substitution_candidates": 10,
+                "duration_mismatch_for_onset_matches": 130,
+                "matched_onset_and_duration": 547,
+                "onset_error_seconds": {
+                  "count": 677,
+                  "median": -0.005312500000056,
+                  "p95_absolute": 0.01203125000000003
+                },
+                "duration_error_seconds": {
+                  "count": 677,
+                  "median": -0.00708333333332,
+                  "p95_absolute": 0.38984374999999
+                }
+              }
+            },
+            "both_pedal_extended": {
+              "onset_tolerance_seconds": 0.05,
+              "onset": {
+                "reference": 704,
+                "output": 689,
+                "matched": 677,
+                "precision": 0.9825834542815675,
+                "recall": 0.9616477272727273,
+                "f1": 0.9720028715003589
+              },
+              "onset_and_duration": {
+                "reference": 704,
+                "output": 689,
+                "matched": 554,
+                "precision": 0.8040638606676342,
+                "recall": 0.7869318181818182,
+                "f1": 0.7954055994256999
+              },
+              "diagnostics": {
+                "matched_onsets": 677,
+                "unmatched_reference": 27,
+                "unmatched_output": 12,
+                "possible_pitch_substitution_pairs": 2,
+                "unpaired_reference_after_substitution_candidates": 25,
+                "unpaired_output_after_substitution_candidates": 10,
+                "duration_mismatch_for_onset_matches": 123,
+                "matched_onset_and_duration": 554,
+                "onset_error_seconds": {
+                  "count": 677,
+                  "median": -0.005312500000056,
+                  "p95_absolute": 0.01203125000000003
+                },
+                "duration_error_seconds": {
+                  "count": 677,
+                  "median": -0.003906249999995,
+                  "p95_absolute": 0.393229166666666
+                }
+              }
+            }
+          },
+          "playback_pedal_metrics": {
+            "reference": {
+              "cc64_present": true,
+              "threshold": 64,
+              "extended_notes": 403,
+              "open_at_boundary_notes": 0,
+              "unsupported_channel_controls": [],
+              "overlapping_same_pitch": 0
+            },
+            "output": {
+              "cc64_present": true,
+              "threshold": 64,
+              "extended_notes": 132,
+              "open_at_boundary_notes": 0,
+              "unsupported_channel_controls": [],
+              "overlapping_same_pitch": 0
+            },
+            "reference_policy": "key-release",
+            "cc64_threshold": 64,
+            "status": "ok",
+            "reference_pedal_output_raw": {
+              "onset_tolerance_seconds": 0.05,
+              "onset": {
+                "reference": 704,
+                "output": 689,
+                "matched": 546,
+                "precision": 0.7924528301886793,
+                "recall": 0.7755681818181818,
+                "f1": 0.7839195979899497
+              },
+              "onset_and_duration": {
+                "reference": 704,
+                "output": 689,
+                "matched": 208,
+                "precision": 0.3018867924528302,
+                "recall": 0.29545454545454547,
+                "f1": 0.29863603732950467
+              },
+              "diagnostics": {
+                "matched_onsets": 546,
+                "unmatched_reference": 158,
+                "unmatched_output": 143,
+                "possible_pitch_substitution_pairs": 8,
+                "unpaired_reference_after_substitution_candidates": 150,
+                "unpaired_output_after_substitution_candidates": 135,
+                "duration_mismatch_for_onset_matches": 338,
+                "matched_onset_and_duration": 208,
+                "onset_error_seconds": {
+                  "count": 546,
+                  "median": 0.0016666666667015,
+                  "p95_absolute": 0.0475000000000003
+                },
+                "duration_error_seconds": {
+                  "count": 546,
+                  "median": 0.037916666666680005,
+                  "p95_absolute": 0.33583333333334
+                }
+              }
+            },
+            "both_pedal_extended": {
+              "onset_tolerance_seconds": 0.05,
+              "onset": {
+                "reference": 704,
+                "output": 689,
+                "matched": 546,
+                "precision": 0.7924528301886793,
+                "recall": 0.7755681818181818,
+                "f1": 0.7839195979899497
+              },
+              "onset_and_duration": {
+                "reference": 704,
+                "output": 689,
+                "matched": 226,
+                "precision": 0.32801161103047893,
+                "recall": 0.3210227272727273,
+                "f1": 0.32447954055994255
+              },
+              "diagnostics": {
+                "matched_onsets": 546,
+                "unmatched_reference": 158,
+                "unmatched_output": 143,
+                "possible_pitch_substitution_pairs": 8,
+                "unpaired_reference_after_substitution_candidates": 150,
+                "unpaired_output_after_substitution_candidates": 135,
+                "duration_mismatch_for_onset_matches": 320,
+                "matched_onset_and_duration": 226,
+                "onset_error_seconds": {
+                  "count": 546,
+                  "median": 0.0016666666667015,
+                  "p95_absolute": 0.0475000000000003
+                },
+                "duration_error_seconds": {
+                  "count": 546,
+                  "median": 0.0395833333333335,
+                  "p95_absolute": 0.336666666666656
+                }
+              }
+            }
+          },
+          "notation_complexity": {
+            "written_noteheads": 853,
+            "performed_attacks": 689,
+            "voices": 8,
+            "noteheads_per_attack": 1.2380261248185775,
+            "source_status": "complete",
+            "performance_status": "complete"
+          },
+          "meter_output": [["0", "4", "4"]],
+          "key_output": [],
+          "artifact_sha256": {
+            "transcription.mid": "eca248053b5535f5ebb13a4b8fc6df5bb38db1d7f6e33634fc09018b435ca588",
+            "output.mid": "e11aa0aabbb0e35a3a9840378de85e578b46e3584c695ecf3ffd27b3edf29977",
+            "output.pdf": "b2f1768a8ae5947df7d5323af686b2700ac8bd51f69d57b5d95e913c88e7d15d",
+            "output.ly": "72e4e40a54f679697c63e596a8fa9b5555fe085e7fcf6ed76eb9f79a4833ed3d"
+          },
+          "error_present": false,
+          "report": {
+            "status": "needs-confirmation",
+            "measures": 40,
+            "voices": 8,
+            "noteEvents": 853,
+            "modelsUsed": ["mobimml-piano"],
+            "midiNotation": {
+              "beatSource": "midi",
+              "engine": "ossia"
+            },
+            "engineBuildId": null,
+            "audioSourceFormat": "midi",
+            "audioModel": {
+              "model": "ossia-music/piano-transcription-onnx",
+              "revision": "909c172ce0fc045c2953644aa7b9c85a7d428447",
+              "runtime": "ONNX Runtime 1.31 CPU",
+              "adapterVersion": "1"
+            },
+            "loss_count": 4,
+            "blocking_count": 0,
+            "playback_error": false
+          },
+          "modelService": "mobimml-piano",
+          "files": {
+            "alignment": {
+              "sha256": "97c661a2b4e9b5c2024e5db1e384d8ed9e4718c51587a6a150a0d8440f6397af"
+            },
+            "performance_reference": {
+              "sha256": "704a86164de17d6e963b95a56b7af2a38e74270ed90880a192d354fdd6f75e73"
+            },
+            "input": {
+              "sha256": "eef8b818ffb73872932383705b85c2fad120af985503dc4156b35501062b8d4a"
+            },
+            "score": {
+              "sha256": "a902eac6eb9ef4bdc7f4b972491ea6b722b0dee8ec99d295c873f8d3f0a0572f"
+            }
+          },
+          "midiNotation": {
+            "engine": "ossia",
+            "beatSource": "midi"
+          },
+          "exports_sha256": {
+            "output.ly": "72e4e40a54f679697c63e596a8fa9b5555fe085e7fcf6ed76eb9f79a4833ed3d",
+            "output.pdf": "b2f1768a8ae5947df7d5323af686b2700ac8bd51f69d57b5d95e913c88e7d15d",
+            "output.mid": "e11aa0aabbb0e35a3a9840378de85e578b46e3584c695ecf3ffd27b3edf29977",
+            "transcription.mid": "eca248053b5535f5ebb13a4b8fc6df5bb38db1d7f6e33634fc09018b435ca588"
+          },
+          "export_integrity": {
+            "output.ly": "verified",
+            "output.pdf": "verified",
+            "output.mid": "verified",
+            "transcription.mid": "verified"
+          }
+        },
+        {
+          "id": "kraisler-04",
+          "group": "real-performance",
+          "split": "development",
+          "status": "ok",
+          "stage": "complete",
+          "seconds": 19.33,
+          "input_sha256": {
+            "alignment": "9cb70293e797434b5d08aeee843a07a2d9232d176a692728e836654d5f822c95",
+            "performance_reference": "22a0b03d74e162927f3a88319a231bfdf863ad8906cfa5554a1992c83b82da84",
+            "input": "26cf53a92d3b62d9f3dc6aacb438f50c7f37116e7936137277c7ced0f08edf28",
+            "score": "13df44e370c9338ecedd6c975ae3efba9d36e042bc823b3e011025aff7c01265"
+          },
+          "transcription_metrics": {
+            "onset_tolerance_seconds": 0.05,
+            "onset": {
+              "reference": 235,
+              "output": 231,
+              "matched": 230,
+              "precision": 0.9956709956709957,
+              "recall": 0.9787234042553191,
+              "f1": 0.9871244635193133
+            },
+            "onset_and_duration": {
+              "reference": 235,
+              "output": 231,
+              "matched": 57,
+              "precision": 0.24675324675324675,
+              "recall": 0.2425531914893617,
+              "f1": 0.2446351931330472
+            },
+            "diagnostics": {
+              "matched_onsets": 230,
+              "unmatched_reference": 5,
+              "unmatched_output": 1,
+              "possible_pitch_substitution_pairs": 0,
+              "unpaired_reference_after_substitution_candidates": 5,
+              "unpaired_output_after_substitution_candidates": 1,
+              "duration_mismatch_for_onset_matches": 173,
+              "matched_onset_and_duration": 57,
+              "onset_error_seconds": {
+                "count": 230,
+                "median": -0.002083333333375,
+                "p95_absolute": 0.012239583333284
+              },
+              "duration_error_seconds": {
+                "count": 230,
+                "median": 0.34479166666663535,
+                "p95_absolute": 0.9236979166666828
+              }
+            }
+          },
+          "playback_performance_metrics": {
+            "onset_tolerance_seconds": 0.05,
+            "onset": {
+              "reference": 235,
+              "output": 231,
+              "matched": 178,
+              "precision": 0.7705627705627706,
+              "recall": 0.7574468085106383,
+              "f1": 0.7639484978540773
+            },
+            "onset_and_duration": {
+              "reference": 235,
+              "output": 231,
+              "matched": 31,
+              "precision": 0.1341991341991342,
+              "recall": 0.13191489361702127,
+              "f1": 0.13304721030042918
+            },
+            "diagnostics": {
+              "matched_onsets": 178,
+              "unmatched_reference": 57,
+              "unmatched_output": 53,
+              "possible_pitch_substitution_pairs": 3,
+              "unpaired_reference_after_substitution_candidates": 54,
+              "unpaired_output_after_substitution_candidates": 50,
+              "duration_mismatch_for_onset_matches": 147,
+              "matched_onset_and_duration": 31,
+              "onset_error_seconds": {
+                "count": 178,
+                "median": 0.0020833333330895,
+                "p95_absolute": 0.04687500000026
+              },
+              "duration_error_seconds": {
+                "count": 178,
+                "median": 0.30624999999998437,
+                "p95_absolute": 0.7791666666666828
+              }
+            }
+          },
+          "pedal_reference_policy": "key-release",
+          "transcription_pedal_metrics": {
+            "reference": {
+              "cc64_present": true,
+              "threshold": 64,
+              "extended_notes": 203,
+              "open_at_boundary_notes": 0,
+              "unsupported_channel_controls": [],
+              "overlapping_same_pitch": 0
+            },
+            "output": {
+              "cc64_present": true,
+              "threshold": 64,
+              "extended_notes": 96,
+              "open_at_boundary_notes": 0,
+              "unsupported_channel_controls": [],
+              "overlapping_same_pitch": 0
+            },
+            "reference_policy": "key-release",
+            "cc64_threshold": 64,
+            "status": "ok",
+            "reference_pedal_output_raw": {
+              "onset_tolerance_seconds": 0.05,
+              "onset": {
+                "reference": 235,
+                "output": 231,
+                "matched": 230,
+                "precision": 0.9956709956709957,
+                "recall": 0.9787234042553191,
+                "f1": 0.9871244635193133
+              },
+              "onset_and_duration": {
+                "reference": 235,
+                "output": 231,
+                "matched": 188,
+                "precision": 0.8138528138528138,
+                "recall": 0.8,
+                "f1": 0.8068669527896996
+              },
+              "diagnostics": {
+                "matched_onsets": 230,
+                "unmatched_reference": 5,
+                "unmatched_output": 1,
+                "possible_pitch_substitution_pairs": 0,
+                "unpaired_reference_after_substitution_candidates": 5,
+                "unpaired_output_after_substitution_candidates": 1,
+                "duration_mismatch_for_onset_matches": 42,
+                "matched_onset_and_duration": 188,
+                "onset_error_seconds": {
+                  "count": 230,
+                  "median": -0.002083333333375,
+                  "p95_absolute": 0.012239583333284
+                },
+                "duration_error_seconds": {
+                  "count": 230,
+                  "median": -0.01236979166665125,
+                  "p95_absolute": 0.65416666666667
+                }
+              }
+            },
+            "both_pedal_extended": {
+              "onset_tolerance_seconds": 0.05,
+              "onset": {
+                "reference": 235,
+                "output": 231,
+                "matched": 230,
+                "precision": 0.9956709956709957,
+                "recall": 0.9787234042553191,
+                "f1": 0.9871244635193133
+              },
+              "onset_and_duration": {
+                "reference": 235,
+                "output": 231,
+                "matched": 194,
+                "precision": 0.8398268398268398,
+                "recall": 0.825531914893617,
+                "f1": 0.8326180257510729
+              },
+              "diagnostics": {
+                "matched_onsets": 230,
+                "unmatched_reference": 5,
+                "unmatched_output": 1,
+                "possible_pitch_substitution_pairs": 0,
+                "unpaired_reference_after_substitution_candidates": 5,
+                "unpaired_output_after_substitution_candidates": 1,
+                "duration_mismatch_for_onset_matches": 36,
+                "matched_onset_and_duration": 194,
+                "onset_error_seconds": {
+                  "count": 230,
+                  "median": -0.002083333333375,
+                  "p95_absolute": 0.012239583333284
+                },
+                "duration_error_seconds": {
+                  "count": 230,
+                  "median": -0.008203125000023001,
+                  "p95_absolute": 0.629947916666667
+                }
+              }
+            }
+          },
+          "playback_pedal_metrics": {
+            "reference": {
+              "cc64_present": true,
+              "threshold": 64,
+              "extended_notes": 203,
+              "open_at_boundary_notes": 0,
+              "unsupported_channel_controls": [],
+              "overlapping_same_pitch": 0
+            },
+            "output": {
+              "cc64_present": true,
+              "threshold": 64,
+              "extended_notes": 87,
+              "open_at_boundary_notes": 0,
+              "unsupported_channel_controls": [],
+              "overlapping_same_pitch": 0
+            },
+            "reference_policy": "key-release",
+            "cc64_threshold": 64,
+            "status": "ok",
+            "reference_pedal_output_raw": {
+              "onset_tolerance_seconds": 0.05,
+              "onset": {
+                "reference": 235,
+                "output": 231,
+                "matched": 178,
+                "precision": 0.7705627705627706,
+                "recall": 0.7574468085106383,
+                "f1": 0.7639484978540773
+              },
+              "onset_and_duration": {
+                "reference": 235,
+                "output": 231,
+                "matched": 127,
+                "precision": 0.5497835497835498,
+                "recall": 0.5404255319148936,
+                "f1": 0.5450643776824035
+              },
+              "diagnostics": {
+                "matched_onsets": 178,
+                "unmatched_reference": 57,
+                "unmatched_output": 53,
+                "possible_pitch_substitution_pairs": 3,
+                "unpaired_reference_after_substitution_candidates": 54,
+                "unpaired_output_after_substitution_candidates": 50,
+                "duration_mismatch_for_onset_matches": 51,
+                "matched_onset_and_duration": 127,
+                "onset_error_seconds": {
+                  "count": 178,
+                  "median": 0.0020833333330895,
+                  "p95_absolute": 0.04687500000026
+                },
+                "duration_error_seconds": {
+                  "count": 178,
+                  "median": -0.025000000000007003,
+                  "p95_absolute": 0.63437500000002
+                }
+              }
+            },
+            "both_pedal_extended": {
+              "onset_tolerance_seconds": 0.05,
+              "onset": {
+                "reference": 235,
+                "output": 231,
+                "matched": 178,
+                "precision": 0.7705627705627706,
+                "recall": 0.7574468085106383,
+                "f1": 0.7639484978540773
+              },
+              "onset_and_duration": {
+                "reference": 235,
+                "output": 231,
+                "matched": 137,
+                "precision": 0.5930735930735931,
+                "recall": 0.5829787234042553,
+                "f1": 0.5879828326180258
+              },
+              "diagnostics": {
+                "matched_onsets": 178,
+                "unmatched_reference": 57,
+                "unmatched_output": 53,
+                "possible_pitch_substitution_pairs": 3,
+                "unpaired_reference_after_substitution_candidates": 54,
+                "unpaired_output_after_substitution_candidates": 50,
+                "duration_mismatch_for_onset_matches": 41,
+                "matched_onset_and_duration": 137,
+                "onset_error_seconds": {
+                  "count": 178,
+                  "median": 0.0020833333330895,
+                  "p95_absolute": 0.04687500000026
+                },
+                "duration_error_seconds": {
+                  "count": 178,
+                  "median": -0.011979166666678,
+                  "p95_absolute": 0.584895833333326
+                }
+              }
+            }
+          },
+          "notation_complexity": {
+            "written_noteheads": 406,
+            "performed_attacks": 231,
+            "voices": 7,
+            "noteheads_per_attack": 1.7575757575757576,
+            "source_status": "complete",
+            "performance_status": "complete"
+          },
+          "meter_output": [["0", "4", "4"]],
+          "key_output": [],
+          "artifact_sha256": {
+            "transcription.mid": "b077f03f05a8d0b53ae3f325c88cf3fb08a02a8b71fc249d895abf92a6f64467",
+            "output.mid": "6e08f8b51e6927487fea4ba5b49b80bdce659ecef0a5da4222dde561074492bd",
+            "output.pdf": "c54ca08d91a6d295aad4b8d382de2377ba252c2affb91b05802794c3c6167b7d",
+            "output.ly": "b70b7ad1239855af50925c44482ead12235de53ef13e02729e043e3fbc9f0f58"
+          },
+          "error_present": false,
+          "report": {
+            "status": "needs-confirmation",
+            "measures": 39,
+            "voices": 7,
+            "noteEvents": 406,
+            "modelsUsed": ["mobimml-piano"],
+            "midiNotation": {
+              "beatSource": "midi",
+              "engine": "ossia"
+            },
+            "engineBuildId": null,
+            "audioSourceFormat": "midi",
+            "audioModel": {
+              "model": "ossia-music/piano-transcription-onnx",
+              "revision": "909c172ce0fc045c2953644aa7b9c85a7d428447",
+              "runtime": "ONNX Runtime 1.31 CPU",
+              "adapterVersion": "1"
+            },
+            "loss_count": 4,
+            "blocking_count": 0,
+            "playback_error": false
+          },
+          "modelService": "mobimml-piano",
+          "files": {
+            "alignment": {
+              "sha256": "9cb70293e797434b5d08aeee843a07a2d9232d176a692728e836654d5f822c95"
+            },
+            "performance_reference": {
+              "sha256": "22a0b03d74e162927f3a88319a231bfdf863ad8906cfa5554a1992c83b82da84"
+            },
+            "input": {
+              "sha256": "26cf53a92d3b62d9f3dc6aacb438f50c7f37116e7936137277c7ced0f08edf28"
+            },
+            "score": {
+              "sha256": "13df44e370c9338ecedd6c975ae3efba9d36e042bc823b3e011025aff7c01265"
+            }
+          },
+          "midiNotation": {
+            "engine": "ossia",
+            "beatSource": "midi"
+          },
+          "exports_sha256": {
+            "output.ly": "b70b7ad1239855af50925c44482ead12235de53ef13e02729e043e3fbc9f0f58",
+            "output.pdf": "c54ca08d91a6d295aad4b8d382de2377ba252c2affb91b05802794c3c6167b7d",
+            "output.mid": "6e08f8b51e6927487fea4ba5b49b80bdce659ecef0a5da4222dde561074492bd",
+            "transcription.mid": "b077f03f05a8d0b53ae3f325c88cf3fb08a02a8b71fc249d895abf92a6f64467"
+          },
+          "export_integrity": {
+            "output.ly": "verified",
+            "output.pdf": "verified",
+            "output.mid": "verified",
+            "transcription.mid": "verified"
+          }
+        },
+        {
+          "id": "kraisler-05",
+          "group": "real-performance",
+          "split": "development",
+          "status": "ok",
+          "stage": "complete",
+          "seconds": 36.76,
+          "input_sha256": {
+            "alignment": "121fa341e429b5448e41d5d8ea06b628a45c8250c7489882c99ce12f2ed5d7d5",
+            "performance_reference": "6239bc821cf77b075154d7e9df6918761ddaa4137587737f91d672d02acbedf5",
+            "input": "47cc6bce3558ceb829ad7a2086fae9d41800553b9529584e2d4c07a8044478d3",
+            "score": "87bbb3ce203b9e909c2556d54bef58ae88384ec5b4f499ff10ab51a2d6edc77d"
+          },
+          "transcription_metrics": {
+            "onset_tolerance_seconds": 0.05,
+            "onset": {
+              "reference": 833,
+              "output": 793,
+              "matched": 725,
+              "precision": 0.914249684741488,
+              "recall": 0.8703481392557023,
+              "f1": 0.8917589175891759
+            },
+            "onset_and_duration": {
+              "reference": 833,
+              "output": 793,
+              "matched": 183,
+              "precision": 0.23076923076923078,
+              "recall": 0.21968787515006002,
+              "f1": 0.22509225092250923
+            },
+            "diagnostics": {
+              "matched_onsets": 725,
+              "unmatched_reference": 108,
+              "unmatched_output": 68,
+              "possible_pitch_substitution_pairs": 32,
+              "unpaired_reference_after_substitution_candidates": 76,
+              "unpaired_output_after_substitution_candidates": 36,
+              "duration_mismatch_for_onset_matches": 543,
+              "matched_onset_and_duration": 183,
+              "onset_error_seconds": {
+                "count": 725,
+                "median": -0.002083333333364,
+                "p95_absolute": 0.01171875000051
+              },
+              "duration_error_seconds": {
+                "count": 725,
+                "median": 0.09895833333333925,
+                "p95_absolute": 0.84765625
+              }
+            }
+          },
+          "playback_performance_metrics": {
+            "onset_tolerance_seconds": 0.05,
+            "onset": {
+              "reference": 833,
+              "output": 793,
+              "matched": 725,
+              "precision": 0.914249684741488,
+              "recall": 0.8703481392557023,
+              "f1": 0.8917589175891759
+            },
+            "onset_and_duration": {
+              "reference": 833,
+              "output": 793,
+              "matched": 184,
+              "precision": 0.23203026481715006,
+              "recall": 0.22088835534213686,
+              "f1": 0.22632226322263221
+            },
+            "diagnostics": {
+              "matched_onsets": 725,
+              "unmatched_reference": 108,
+              "unmatched_output": 68,
+              "possible_pitch_substitution_pairs": 31,
+              "unpaired_reference_after_substitution_candidates": 77,
+              "unpaired_output_after_substitution_candidates": 37,
+              "duration_mismatch_for_onset_matches": 541,
+              "matched_onset_and_duration": 184,
+              "onset_error_seconds": {
+                "count": 725,
+                "median": -0.002083333333339,
+                "p95_absolute": 0.02083333333331
+              },
+              "duration_error_seconds": {
+                "count": 725,
+                "median": 0.09999999999999787,
+                "p95_absolute": 0.8479166666666558
+              }
+            }
+          },
+          "pedal_reference_policy": "key-release",
+          "transcription_pedal_metrics": {
+            "reference": {
+              "cc64_present": true,
+              "threshold": 64,
+              "extended_notes": 775,
+              "open_at_boundary_notes": 0,
+              "unsupported_channel_controls": [],
+              "overlapping_same_pitch": 0
+            },
+            "output": {
+              "cc64_present": true,
+              "threshold": 64,
+              "extended_notes": 560,
+              "open_at_boundary_notes": 0,
+              "unsupported_channel_controls": [],
+              "overlapping_same_pitch": 0
+            },
+            "reference_policy": "key-release",
+            "cc64_threshold": 64,
+            "status": "ok",
+            "reference_pedal_output_raw": {
+              "onset_tolerance_seconds": 0.05,
+              "onset": {
+                "reference": 833,
+                "output": 793,
+                "matched": 725,
+                "precision": 0.914249684741488,
+                "recall": 0.8703481392557023,
+                "f1": 0.8917589175891759
+              },
+              "onset_and_duration": {
+                "reference": 833,
+                "output": 793,
+                "matched": 534,
+                "precision": 0.6733921815889029,
+                "recall": 0.6410564225690276,
+                "f1": 0.6568265682656826
+              },
+              "diagnostics": {
+                "matched_onsets": 725,
+                "unmatched_reference": 108,
+                "unmatched_output": 68,
+                "possible_pitch_substitution_pairs": 32,
+                "unpaired_reference_after_substitution_candidates": 76,
+                "unpaired_output_after_substitution_candidates": 36,
+                "duration_mismatch_for_onset_matches": 191,
+                "matched_onset_and_duration": 534,
+                "onset_error_seconds": {
+                  "count": 725,
+                  "median": -0.002083333333364,
+                  "p95_absolute": 0.01171875000051
+                },
+                "duration_error_seconds": {
+                  "count": 725,
+                  "median": -0.0096354166666664,
+                  "p95_absolute": 0.4697916666666
+                }
+              }
+            },
+            "both_pedal_extended": {
+              "onset_tolerance_seconds": 0.05,
+              "onset": {
+                "reference": 833,
+                "output": 793,
+                "matched": 725,
+                "precision": 0.914249684741488,
+                "recall": 0.8703481392557023,
+                "f1": 0.8917589175891759
+              },
+              "onset_and_duration": {
+                "reference": 833,
+                "output": 793,
+                "matched": 547,
+                "precision": 0.6897856242118537,
+                "recall": 0.6566626650660264,
+                "f1": 0.6728167281672817
+              },
+              "diagnostics": {
+                "matched_onsets": 725,
+                "unmatched_reference": 108,
+                "unmatched_output": 68,
+                "possible_pitch_substitution_pairs": 32,
+                "unpaired_reference_after_substitution_candidates": 76,
+                "unpaired_output_after_substitution_candidates": 36,
+                "duration_mismatch_for_onset_matches": 178,
+                "matched_onset_and_duration": 547,
+                "onset_error_seconds": {
+                  "count": 725,
+                  "median": -0.002083333333364,
+                  "p95_absolute": 0.01171875000051
+                },
+                "duration_error_seconds": {
+                  "count": 725,
+                  "median": -0.000781249999993,
+                  "p95_absolute": 0.45078124999994
+                }
+              }
+            }
+          },
+          "playback_pedal_metrics": {
+            "reference": {
+              "cc64_present": true,
+              "threshold": 64,
+              "extended_notes": 775,
+              "open_at_boundary_notes": 0,
+              "unsupported_channel_controls": [],
+              "overlapping_same_pitch": 0
+            },
+            "output": {
+              "cc64_present": true,
+              "threshold": 64,
+              "extended_notes": 251,
+              "open_at_boundary_notes": 0,
+              "unsupported_channel_controls": [],
+              "overlapping_same_pitch": 0
+            },
+            "reference_policy": "key-release",
+            "cc64_threshold": 64,
+            "status": "ok",
+            "reference_pedal_output_raw": {
+              "onset_tolerance_seconds": 0.05,
+              "onset": {
+                "reference": 833,
+                "output": 793,
+                "matched": 725,
+                "precision": 0.914249684741488,
+                "recall": 0.8703481392557023,
+                "f1": 0.8917589175891759
+              },
+              "onset_and_duration": {
+                "reference": 833,
+                "output": 793,
+                "matched": 531,
+                "precision": 0.669609079445145,
+                "recall": 0.6374549819927972,
+                "f1": 0.6531365313653137
+              },
+              "diagnostics": {
+                "matched_onsets": 725,
+                "unmatched_reference": 108,
+                "unmatched_output": 68,
+                "possible_pitch_substitution_pairs": 31,
+                "unpaired_reference_after_substitution_candidates": 77,
+                "unpaired_output_after_substitution_candidates": 37,
+                "duration_mismatch_for_onset_matches": 194,
+                "matched_onset_and_duration": 531,
+                "onset_error_seconds": {
+                  "count": 725,
+                  "median": -0.002083333333339,
+                  "p95_absolute": 0.02083333333331
+                },
+                "duration_error_seconds": {
+                  "count": 725,
+                  "median": -0.010416666666668,
+                  "p95_absolute": 0.474999999999996
+                }
+              }
+            },
+            "both_pedal_extended": {
+              "onset_tolerance_seconds": 0.05,
+              "onset": {
+                "reference": 833,
+                "output": 793,
+                "matched": 725,
+                "precision": 0.914249684741488,
+                "recall": 0.8703481392557023,
+                "f1": 0.8917589175891759
+              },
+              "onset_and_duration": {
+                "reference": 833,
+                "output": 793,
+                "matched": 545,
+                "precision": 0.6872635561160151,
+                "recall": 0.6542617046818727,
+                "f1": 0.6703567035670357
+              },
+              "diagnostics": {
+                "matched_onsets": 725,
+                "unmatched_reference": 108,
+                "unmatched_output": 68,
+                "possible_pitch_substitution_pairs": 31,
+                "unpaired_reference_after_substitution_candidates": 77,
+                "unpaired_output_after_substitution_candidates": 37,
+                "duration_mismatch_for_onset_matches": 180,
+                "matched_onset_and_duration": 545,
+                "onset_error_seconds": {
+                  "count": 725,
+                  "median": -0.002083333333339,
+                  "p95_absolute": 0.02083333333331
+                },
+                "duration_error_seconds": {
+                  "count": 725,
+                  "median": -0.002083333333332,
+                  "p95_absolute": 0.45208333333328
+                }
+              }
+            }
+          },
+          "notation_complexity": {
+            "written_noteheads": 1417,
+            "performed_attacks": 793,
+            "voices": 10,
+            "noteheads_per_attack": 1.7868852459016393,
+            "source_status": "complete",
+            "performance_status": "complete"
+          },
+          "meter_output": [["0", "4", "4"]],
+          "key_output": [],
+          "artifact_sha256": {
+            "transcription.mid": "10e464266adc00c1f335f0ca08a7e867d73afed2abccca0bbad844aa92946bde",
+            "output.mid": "1b71968471ee4efdc525cbea8df2d0240d4557120c65a9632e743816bc664c9c",
+            "output.pdf": "09bcbbcde2e841ffcb1c27dbd1370f83d723873913a8ec1d3db41aa112a42787",
+            "output.ly": "ee770287b9bc312c1d935aabc2e4d8066f0a1d55e9a1ada659ed7187fa318032"
+          },
+          "error_present": false,
+          "report": {
+            "status": "needs-confirmation",
+            "measures": 36,
+            "voices": 10,
+            "noteEvents": 1417,
+            "modelsUsed": ["mobimml-piano"],
+            "midiNotation": {
+              "beatSource": "midi",
+              "engine": "ossia"
+            },
+            "engineBuildId": null,
+            "audioSourceFormat": "midi",
+            "audioModel": {
+              "model": "ossia-music/piano-transcription-onnx",
+              "revision": "909c172ce0fc045c2953644aa7b9c85a7d428447",
+              "runtime": "ONNX Runtime 1.31 CPU",
+              "adapterVersion": "1"
+            },
+            "loss_count": 5,
+            "blocking_count": 0,
+            "playback_error": false
+          },
+          "modelService": "mobimml-piano",
+          "files": {
+            "alignment": {
+              "sha256": "121fa341e429b5448e41d5d8ea06b628a45c8250c7489882c99ce12f2ed5d7d5"
+            },
+            "performance_reference": {
+              "sha256": "6239bc821cf77b075154d7e9df6918761ddaa4137587737f91d672d02acbedf5"
+            },
+            "input": {
+              "sha256": "47cc6bce3558ceb829ad7a2086fae9d41800553b9529584e2d4c07a8044478d3"
+            },
+            "score": {
+              "sha256": "87bbb3ce203b9e909c2556d54bef58ae88384ec5b4f499ff10ab51a2d6edc77d"
+            }
+          },
+          "midiNotation": {
+            "engine": "ossia",
+            "beatSource": "midi"
+          },
+          "exports_sha256": {
+            "output.ly": "ee770287b9bc312c1d935aabc2e4d8066f0a1d55e9a1ada659ed7187fa318032",
+            "output.pdf": "09bcbbcde2e841ffcb1c27dbd1370f83d723873913a8ec1d3db41aa112a42787",
+            "output.mid": "1b71968471ee4efdc525cbea8df2d0240d4557120c65a9632e743816bc664c9c",
+            "transcription.mid": "10e464266adc00c1f335f0ca08a7e867d73afed2abccca0bbad844aa92946bde"
+          },
+          "export_integrity": {
+            "output.ly": "verified",
+            "output.pdf": "verified",
+            "output.mid": "verified",
+            "transcription.mid": "verified"
+          }
+        }
+      ],
+      "totals": {
+        "cases": 5,
+        "ok": 5,
+        "error": 0
+      }
+    },
+    {
+      "label": "KRAISLER 06–10",
+      "manifest_sha256": "fd01dfe720738f3f7ad30d07860fc5770ca83a09750cad1b447b288fa9498184",
+      "metrics_sha256": "aaff57923b728165ecff4ab38a865905c012d0182a3ad446476832d6466715a0",
+      "audio_metrics_sha256": "b419245e8e7127105f81bb1fe4386c218dc47a66817c2b3d339cea7cdbdf7465",
+      "runner_sha256": "56aea733018e579c89692c9951e99744090fae40c3229f53443fcd69031eebe9",
+      "commit": "e2254e8a5a8c59056821ea256e30363b8d63ef02",
+      "tracked_diff_sha256": "cde87668e8a7bdc31771b6dab54cec40452a57bc9c7135fed62bb727ed4d367f",
+      "worktree_dirty": true,
+      "cli_sha256": "275b79960cc4985a09788625e004db96ad93bce2dc777c8f8562a3d247cfe95c",
+      "engine_manifest_sha256": "f4e7eccb5f81a76a1e4a70cd91a72dcd38793089b110e1c82e32331786600edd",
+      "beat_model_sha256": null,
+      "duet_model_sha256": null,
+      "audio_model_sha256": {
+        "piano_transcription.onnx": "0e451a3dc04c4eba1b7ba980264ccaeafe45b115252d3d5892bbc5764c45356e"
+      },
+      "audio_service": "mobimml-piano",
+      "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+      "machine": "arm64",
+      "python": "3.13.11",
+      "mido": "1.3.3",
+      "scoring_environment": {
+        "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+        "machine": "arm64",
+        "python": "3.13.11",
+        "mido": "1.3.3"
+      },
+      "cases": [
+        {
+          "id": "kraisler-06",
+          "group": "real-performance",
+          "split": "development",
+          "status": "ok",
+          "stage": "complete",
+          "seconds": 32.8,
+          "input_sha256": {
+            "alignment": "eb4a38eb45d6a1e5df60860a2b707c7f025f30a56761b9ec35922969dbcc918a",
+            "performance_reference": "72f237398a36f2c0284b624435b17aab9cc0ff826cf81e608a61f46c74c5f9d7",
+            "input": "3ca0e9f6f8e7f8ccb68f7703091fc8574f64daef53f3446e341c9951f51d7c1e",
+            "score": "13299fff7e581427c66f3dd98847b079b118a638ab5d8bf69a9b194bf41ca566"
+          },
+          "transcription_metrics": {
+            "onset_tolerance_seconds": 0.05,
+            "onset": {
+              "reference": 578,
+              "output": 600,
+              "matched": 566,
+              "precision": 0.9433333333333334,
+              "recall": 0.9792387543252595,
+              "f1": 0.9609507640067911
+            },
+            "onset_and_duration": {
+              "reference": 578,
+              "output": 600,
+              "matched": 29,
+              "precision": 0.04833333333333333,
+              "recall": 0.050173010380622836,
+              "f1": 0.04923599320882852
+            },
+            "diagnostics": {
+              "matched_onsets": 566,
+              "unmatched_reference": 12,
+              "unmatched_output": 34,
+              "possible_pitch_substitution_pairs": 5,
+              "unpaired_reference_after_substitution_candidates": 7,
+              "unpaired_output_after_substitution_candidates": 29,
+              "duration_mismatch_for_onset_matches": 537,
+              "matched_onset_and_duration": 29,
+              "onset_error_seconds": {
+                "count": 566,
+                "median": -0.000520833333609,
+                "p95_absolute": 0.00859375000001
+              },
+              "duration_error_seconds": {
+                "count": 566,
+                "median": 0.31809895833332824,
+                "p95_absolute": 0.9023437499999858
+              }
+            }
+          },
+          "playback_performance_metrics": {
+            "onset_tolerance_seconds": 0.05,
+            "onset": {
+              "reference": 578,
+              "output": 600,
+              "matched": 461,
+              "precision": 0.7683333333333333,
+              "recall": 0.7975778546712803,
+              "f1": 0.7826825127334465
+            },
+            "onset_and_duration": {
+              "reference": 578,
+              "output": 600,
+              "matched": 27,
+              "precision": 0.045,
+              "recall": 0.04671280276816609,
+              "f1": 0.04584040747028863
+            },
+            "diagnostics": {
+              "matched_onsets": 461,
+              "unmatched_reference": 117,
+              "unmatched_output": 139,
+              "possible_pitch_substitution_pairs": 3,
+              "unpaired_reference_after_substitution_candidates": 114,
+              "unpaired_output_after_substitution_candidates": 136,
+              "duration_mismatch_for_onset_matches": 434,
+              "matched_onset_and_duration": 27,
+              "onset_error_seconds": {
+                "count": 461,
+                "median": 0.00104166666639,
+                "p95_absolute": 0.047916666666646
+              },
+              "duration_error_seconds": {
+                "count": 461,
+                "median": 0.32083333333333286,
+                "p95_absolute": 0.9166666666666714
+              }
+            }
+          },
+          "pedal_reference_policy": "key-release",
+          "transcription_pedal_metrics": {
+            "reference": {
+              "cc64_present": true,
+              "threshold": 64,
+              "extended_notes": 567,
+              "open_at_boundary_notes": 0,
+              "unsupported_channel_controls": [],
+              "overlapping_same_pitch": 0
+            },
+            "output": {
+              "cc64_present": true,
+              "threshold": 64,
+              "extended_notes": 325,
+              "open_at_boundary_notes": 0,
+              "unsupported_channel_controls": [],
+              "overlapping_same_pitch": 0
+            },
+            "reference_policy": "key-release",
+            "cc64_threshold": 64,
+            "status": "ok",
+            "reference_pedal_output_raw": {
+              "onset_tolerance_seconds": 0.05,
+              "onset": {
+                "reference": 578,
+                "output": 600,
+                "matched": 566,
+                "precision": 0.9433333333333334,
+                "recall": 0.9792387543252595,
+                "f1": 0.9609507640067911
+              },
+              "onset_and_duration": {
+                "reference": 578,
+                "output": 600,
+                "matched": 514,
+                "precision": 0.8566666666666667,
+                "recall": 0.889273356401384,
+                "f1": 0.8726655348047538
+              },
+              "diagnostics": {
+                "matched_onsets": 566,
+                "unmatched_reference": 12,
+                "unmatched_output": 34,
+                "possible_pitch_substitution_pairs": 5,
+                "unpaired_reference_after_substitution_candidates": 7,
+                "unpaired_output_after_substitution_candidates": 29,
+                "duration_mismatch_for_onset_matches": 52,
+                "matched_onset_and_duration": 514,
+                "onset_error_seconds": {
+                  "count": 566,
+                  "median": -0.000520833333609,
+                  "p95_absolute": 0.00859375000001
+                },
+                "duration_error_seconds": {
+                  "count": 566,
+                  "median": -0.0104166666666655,
+                  "p95_absolute": 0.351562499999993
+                }
+              }
+            },
+            "both_pedal_extended": {
+              "onset_tolerance_seconds": 0.05,
+              "onset": {
+                "reference": 578,
+                "output": 600,
+                "matched": 566,
+                "precision": 0.9433333333333334,
+                "recall": 0.9792387543252595,
+                "f1": 0.9609507640067911
+              },
+              "onset_and_duration": {
+                "reference": 578,
+                "output": 600,
+                "matched": 525,
+                "precision": 0.875,
+                "recall": 0.9083044982698962,
+                "f1": 0.8913412563667232
+              },
+              "diagnostics": {
+                "matched_onsets": 566,
+                "unmatched_reference": 12,
+                "unmatched_output": 34,
+                "possible_pitch_substitution_pairs": 5,
+                "unpaired_reference_after_substitution_candidates": 7,
+                "unpaired_output_after_substitution_candidates": 29,
+                "duration_mismatch_for_onset_matches": 41,
+                "matched_onset_and_duration": 525,
+                "onset_error_seconds": {
+                  "count": 566,
+                  "median": -0.000520833333609,
+                  "p95_absolute": 0.00859375000001
+                },
+                "duration_error_seconds": {
+                  "count": 566,
+                  "median": -0.0067708333333189995,
+                  "p95_absolute": 0.28411458333333
+                }
+              }
+            }
+          },
+          "playback_pedal_metrics": {
+            "reference": {
+              "cc64_present": true,
+              "threshold": 64,
+              "extended_notes": 567,
+              "open_at_boundary_notes": 0,
+              "unsupported_channel_controls": [],
+              "overlapping_same_pitch": 0
+            },
+            "output": {
+              "cc64_present": true,
+              "threshold": 64,
+              "extended_notes": 300,
+              "open_at_boundary_notes": 0,
+              "unsupported_channel_controls": [],
+              "overlapping_same_pitch": 0
+            },
+            "reference_policy": "key-release",
+            "cc64_threshold": 64,
+            "status": "ok",
+            "reference_pedal_output_raw": {
+              "onset_tolerance_seconds": 0.05,
+              "onset": {
+                "reference": 578,
+                "output": 600,
+                "matched": 461,
+                "precision": 0.7683333333333333,
+                "recall": 0.7975778546712803,
+                "f1": 0.7826825127334465
+              },
+              "onset_and_duration": {
+                "reference": 578,
+                "output": 600,
+                "matched": 407,
+                "precision": 0.6783333333333333,
+                "recall": 0.7041522491349481,
+                "f1": 0.6910016977928692
+              },
+              "diagnostics": {
+                "matched_onsets": 461,
+                "unmatched_reference": 117,
+                "unmatched_output": 139,
+                "possible_pitch_substitution_pairs": 3,
+                "unpaired_reference_after_substitution_candidates": 114,
+                "unpaired_output_after_substitution_candidates": 136,
+                "duration_mismatch_for_onset_matches": 54,
+                "matched_onset_and_duration": 407,
+                "onset_error_seconds": {
+                  "count": 461,
+                  "median": 0.00104166666639,
+                  "p95_absolute": 0.047916666666646
+                },
+                "duration_error_seconds": {
+                  "count": 461,
+                  "median": -0.016666666666663,
+                  "p95_absolute": 0.333333333333324
+                }
+              }
+            },
+            "both_pedal_extended": {
+              "onset_tolerance_seconds": 0.05,
+              "onset": {
+                "reference": 578,
+                "output": 600,
+                "matched": 461,
+                "precision": 0.7683333333333333,
+                "recall": 0.7975778546712803,
+                "f1": 0.7826825127334465
+              },
+              "onset_and_duration": {
+                "reference": 578,
+                "output": 600,
+                "matched": 424,
+                "precision": 0.7066666666666667,
+                "recall": 0.7335640138408305,
+                "f1": 0.7198641765704584
+              },
+              "diagnostics": {
+                "matched_onsets": 461,
+                "unmatched_reference": 117,
+                "unmatched_output": 139,
+                "possible_pitch_substitution_pairs": 3,
+                "unpaired_reference_after_substitution_candidates": 114,
+                "unpaired_output_after_substitution_candidates": 136,
+                "duration_mismatch_for_onset_matches": 37,
+                "matched_onset_and_duration": 424,
+                "onset_error_seconds": {
+                  "count": 461,
+                  "median": 0.00104166666639,
+                  "p95_absolute": 0.047916666666646
+                },
+                "duration_error_seconds": {
+                  "count": 461,
+                  "median": -0.001041666666657,
+                  "p95_absolute": 0.424479166666654
+                }
+              }
+            }
+          },
+          "notation_complexity": {
+            "written_noteheads": 940,
+            "performed_attacks": 600,
+            "voices": 12,
+            "noteheads_per_attack": 1.5666666666666667,
+            "source_status": "complete",
+            "performance_status": "complete"
+          },
+          "meter_output": [["0", "4", "4"]],
+          "key_output": [],
+          "artifact_sha256": {
+            "transcription.mid": "a5ef8bec0a85811a2087b1a43c369f57e371f25ea354d8107244843691aef1d9",
+            "output.mid": "8790814fbe189148ae34219889c50e89935c6fea34f71297a8d32baebbd8a506",
+            "output.pdf": "a27685d6659ff31edeba420ff67d468fecf9774b9a3224551e2230c1992e016a",
+            "output.ly": "f935c960d22c35f700c5818a1522b5befeeb248f5ac6d71c72b807fb2d7a0762"
+          },
+          "error_present": false,
+          "report": {
+            "status": "needs-confirmation",
+            "measures": 39,
+            "voices": 12,
+            "noteEvents": 940,
+            "modelsUsed": ["mobimml-piano"],
+            "midiNotation": {
+              "beatSource": "midi",
+              "engine": "ossia"
+            },
+            "engineBuildId": null,
+            "audioSourceFormat": "midi",
+            "audioModel": {
+              "model": "ossia-music/piano-transcription-onnx",
+              "revision": "909c172ce0fc045c2953644aa7b9c85a7d428447",
+              "runtime": "ONNX Runtime 1.31 CPU",
+              "adapterVersion": "1"
+            },
+            "loss_count": 5,
+            "blocking_count": 0,
+            "playback_error": false
+          },
+          "modelService": "mobimml-piano",
+          "files": {
+            "alignment": {
+              "sha256": "eb4a38eb45d6a1e5df60860a2b707c7f025f30a56761b9ec35922969dbcc918a"
+            },
+            "performance_reference": {
+              "sha256": "72f237398a36f2c0284b624435b17aab9cc0ff826cf81e608a61f46c74c5f9d7"
+            },
+            "input": {
+              "sha256": "3ca0e9f6f8e7f8ccb68f7703091fc8574f64daef53f3446e341c9951f51d7c1e"
+            },
+            "score": {
+              "sha256": "13299fff7e581427c66f3dd98847b079b118a638ab5d8bf69a9b194bf41ca566"
+            }
+          },
+          "midiNotation": {
+            "engine": "ossia",
+            "beatSource": "midi"
+          },
+          "exports_sha256": {
+            "output.ly": "f935c960d22c35f700c5818a1522b5befeeb248f5ac6d71c72b807fb2d7a0762",
+            "output.pdf": "a27685d6659ff31edeba420ff67d468fecf9774b9a3224551e2230c1992e016a",
+            "output.mid": "8790814fbe189148ae34219889c50e89935c6fea34f71297a8d32baebbd8a506",
+            "transcription.mid": "a5ef8bec0a85811a2087b1a43c369f57e371f25ea354d8107244843691aef1d9"
+          },
+          "export_integrity": {
+            "output.ly": "verified",
+            "output.pdf": "verified",
+            "output.mid": "verified",
+            "transcription.mid": "verified"
+          }
+        },
+        {
+          "id": "kraisler-07",
+          "group": "real-performance",
+          "split": "development",
+          "status": "ok",
+          "stage": "complete",
+          "seconds": 22.18,
+          "input_sha256": {
+            "alignment": "97d3a315b67e126f31a849bef4b84bbd5abcb53c8d07e72788cd728bfd9d960e",
+            "performance_reference": "6ce7e27f922bb615b3e4f0897952cc3cd0305a52953b1f140d4a27925b1e72a8",
+            "input": "a495703ce7890b94a98999c5dfa08a02d814e55a98abbdd929c4c6e28f81b2c4",
+            "score": "90abc9e8e9e61fa13c1f716dcda00f73271c561d52ba9523b58cb9bb8e3dff66"
+          },
+          "transcription_metrics": {
+            "onset_tolerance_seconds": 0.05,
+            "onset": {
+              "reference": 391,
+              "output": 390,
+              "matched": 387,
+              "precision": 0.9923076923076923,
+              "recall": 0.989769820971867,
+              "f1": 0.9910371318822023
+            },
+            "onset_and_duration": {
+              "reference": 391,
+              "output": 390,
+              "matched": 50,
+              "precision": 0.1282051282051282,
+              "recall": 0.1278772378516624,
+              "f1": 0.12804097311139565
+            },
+            "diagnostics": {
+              "matched_onsets": 387,
+              "unmatched_reference": 4,
+              "unmatched_output": 3,
+              "possible_pitch_substitution_pairs": 1,
+              "unpaired_reference_after_substitution_candidates": 3,
+              "unpaired_output_after_substitution_candidates": 2,
+              "duration_mismatch_for_onset_matches": 337,
+              "matched_onset_and_duration": 50,
+              "onset_error_seconds": {
+                "count": 387,
+                "median": -1.2e-13,
+                "p95_absolute": 0.004947916666707
+              },
+              "duration_error_seconds": {
+                "count": 387,
+                "median": 0.2216145833333414,
+                "p95_absolute": 0.8958333333333144
+              }
+            }
+          },
+          "playback_performance_metrics": {
+            "onset_tolerance_seconds": 0.05,
+            "onset": {
+              "reference": 391,
+              "output": 390,
+              "matched": 303,
+              "precision": 0.7769230769230769,
+              "recall": 0.7749360613810742,
+              "f1": 0.7759282970550576
+            },
+            "onset_and_duration": {
+              "reference": 391,
+              "output": 390,
+              "matched": 27,
+              "precision": 0.06923076923076923,
+              "recall": 0.06905370843989769,
+              "f1": 0.06914212548015365
+            },
+            "diagnostics": {
+              "matched_onsets": 303,
+              "unmatched_reference": 88,
+              "unmatched_output": 87,
+              "possible_pitch_substitution_pairs": 2,
+              "unpaired_reference_after_substitution_candidates": 86,
+              "unpaired_output_after_substitution_candidates": 85,
+              "duration_mismatch_for_onset_matches": 276,
+              "matched_onset_and_duration": 27,
+              "onset_error_seconds": {
+                "count": 303,
+                "median": -0.002083333333328,
+                "p95_absolute": 0.047916666666644
+              },
+              "duration_error_seconds": {
+                "count": 303,
+                "median": 0.23645833333333321,
+                "p95_absolute": 0.8197916666666742
+              }
+            }
+          },
+          "pedal_reference_policy": "key-release",
+          "transcription_pedal_metrics": {
+            "reference": {
+              "cc64_present": true,
+              "threshold": 64,
+              "extended_notes": 375,
+              "open_at_boundary_notes": 0,
+              "unsupported_channel_controls": [],
+              "overlapping_same_pitch": 0
+            },
+            "output": {
+              "cc64_present": true,
+              "threshold": 64,
+              "extended_notes": 208,
+              "open_at_boundary_notes": 0,
+              "unsupported_channel_controls": [],
+              "overlapping_same_pitch": 0
+            },
+            "reference_policy": "key-release",
+            "cc64_threshold": 64,
+            "status": "ok",
+            "reference_pedal_output_raw": {
+              "onset_tolerance_seconds": 0.05,
+              "onset": {
+                "reference": 391,
+                "output": 390,
+                "matched": 387,
+                "precision": 0.9923076923076923,
+                "recall": 0.989769820971867,
+                "f1": 0.9910371318822023
+              },
+              "onset_and_duration": {
+                "reference": 391,
+                "output": 390,
+                "matched": 285,
+                "precision": 0.7307692307692307,
+                "recall": 0.7289002557544757,
+                "f1": 0.7298335467349552
+              },
+              "diagnostics": {
+                "matched_onsets": 387,
+                "unmatched_reference": 4,
+                "unmatched_output": 3,
+                "possible_pitch_substitution_pairs": 1,
+                "unpaired_reference_after_substitution_candidates": 3,
+                "unpaired_output_after_substitution_candidates": 2,
+                "duration_mismatch_for_onset_matches": 102,
+                "matched_onset_and_duration": 285,
+                "onset_error_seconds": {
+                  "count": 387,
+                  "median": -1.2e-13,
+                  "p95_absolute": 0.004947916666707
+                },
+                "duration_error_seconds": {
+                  "count": 387,
+                  "median": -0.0132812500000018,
+                  "p95_absolute": 1.398958333333364
+                }
+              }
+            },
+            "both_pedal_extended": {
+              "onset_tolerance_seconds": 0.05,
+              "onset": {
+                "reference": 391,
+                "output": 390,
+                "matched": 387,
+                "precision": 0.9923076923076923,
+                "recall": 0.989769820971867,
+                "f1": 0.9910371318822023
+              },
+              "onset_and_duration": {
+                "reference": 391,
+                "output": 390,
+                "matched": 294,
+                "precision": 0.7538461538461538,
+                "recall": 0.7519181585677749,
+                "f1": 0.7528809218950064
+              },
+              "diagnostics": {
+                "matched_onsets": 387,
+                "unmatched_reference": 4,
+                "unmatched_output": 3,
+                "possible_pitch_substitution_pairs": 1,
+                "unpaired_reference_after_substitution_candidates": 3,
+                "unpaired_output_after_substitution_candidates": 2,
+                "duration_mismatch_for_onset_matches": 93,
+                "matched_onset_and_duration": 294,
+                "onset_error_seconds": {
+                  "count": 387,
+                  "median": -1.2e-13,
+                  "p95_absolute": 0.004947916666707
+                },
+                "duration_error_seconds": {
+                  "count": 387,
+                  "median": -0.009114583333348,
+                  "p95_absolute": 1.398958333333364
+                }
+              }
+            }
+          },
+          "playback_pedal_metrics": {
+            "reference": {
+              "cc64_present": true,
+              "threshold": 64,
+              "extended_notes": 375,
+              "open_at_boundary_notes": 0,
+              "unsupported_channel_controls": [],
+              "overlapping_same_pitch": 0
+            },
+            "output": {
+              "cc64_present": true,
+              "threshold": 64,
+              "extended_notes": 125,
+              "open_at_boundary_notes": 0,
+              "unsupported_channel_controls": [],
+              "overlapping_same_pitch": 0
+            },
+            "reference_policy": "key-release",
+            "cc64_threshold": 64,
+            "status": "ok",
+            "reference_pedal_output_raw": {
+              "onset_tolerance_seconds": 0.05,
+              "onset": {
+                "reference": 391,
+                "output": 390,
+                "matched": 303,
+                "precision": 0.7769230769230769,
+                "recall": 0.7749360613810742,
+                "f1": 0.7759282970550576
+              },
+              "onset_and_duration": {
+                "reference": 391,
+                "output": 390,
+                "matched": 184,
+                "precision": 0.4717948717948718,
+                "recall": 0.47058823529411764,
+                "f1": 0.471190781049936
+              },
+              "diagnostics": {
+                "matched_onsets": 303,
+                "unmatched_reference": 88,
+                "unmatched_output": 87,
+                "possible_pitch_substitution_pairs": 2,
+                "unpaired_reference_after_substitution_candidates": 86,
+                "unpaired_output_after_substitution_candidates": 85,
+                "duration_mismatch_for_onset_matches": 119,
+                "matched_onset_and_duration": 184,
+                "onset_error_seconds": {
+                  "count": 303,
+                  "median": -0.002083333333328,
+                  "p95_absolute": 0.047916666666644
+                },
+                "duration_error_seconds": {
+                  "count": 303,
+                  "median": -0.03750000000001,
+                  "p95_absolute": 1.478125000000034
+                }
+              }
+            },
+            "both_pedal_extended": {
+              "onset_tolerance_seconds": 0.05,
+              "onset": {
+                "reference": 391,
+                "output": 390,
+                "matched": 303,
+                "precision": 0.7769230769230769,
+                "recall": 0.7749360613810742,
+                "f1": 0.7759282970550576
+              },
+              "onset_and_duration": {
+                "reference": 391,
+                "output": 390,
+                "matched": 191,
+                "precision": 0.4897435897435897,
+                "recall": 0.4884910485933504,
+                "f1": 0.48911651728553135
+              },
+              "diagnostics": {
+                "matched_onsets": 303,
+                "unmatched_reference": 88,
+                "unmatched_output": 87,
+                "possible_pitch_substitution_pairs": 2,
+                "unpaired_reference_after_substitution_candidates": 86,
+                "unpaired_output_after_substitution_candidates": 85,
+                "duration_mismatch_for_onset_matches": 112,
+                "matched_onset_and_duration": 191,
+                "onset_error_seconds": {
+                  "count": 303,
+                  "median": -0.002083333333328,
+                  "p95_absolute": 0.047916666666644
+                },
+                "duration_error_seconds": {
+                  "count": 303,
+                  "median": -0.019791666666715,
+                  "p95_absolute": 1.42473958333337
+                }
+              }
+            }
+          },
+          "notation_complexity": {
+            "written_noteheads": 584,
+            "performed_attacks": 390,
+            "voices": 11,
+            "noteheads_per_attack": 1.4974358974358974,
+            "source_status": "complete",
+            "performance_status": "complete"
+          },
+          "meter_output": [["0", "4", "4"]],
+          "key_output": [],
+          "artifact_sha256": {
+            "transcription.mid": "54ab9daec0a2c2fa48160e6668cb78c263a1c7bcf1c396ffd0aa563c04491ecf",
+            "output.mid": "d656392990657bc61276ca1bd60209a0e7628d577b5539d1961e7c2328b1d28f",
+            "output.pdf": "82a3f33ce6db58389a81353e69522a6e7c3cc36528fee4252dd080d3129e363d",
+            "output.ly": "7820a252036a2d7eeffbf19620d00f73b78a6b3c1dca7e0a37273f9682003950"
+          },
+          "error_present": false,
+          "report": {
+            "status": "needs-confirmation",
+            "measures": 33,
+            "voices": 11,
+            "noteEvents": 584,
+            "modelsUsed": ["mobimml-piano"],
+            "midiNotation": {
+              "beatSource": "midi",
+              "engine": "ossia"
+            },
+            "engineBuildId": null,
+            "audioSourceFormat": "midi",
+            "audioModel": {
+              "model": "ossia-music/piano-transcription-onnx",
+              "revision": "909c172ce0fc045c2953644aa7b9c85a7d428447",
+              "runtime": "ONNX Runtime 1.31 CPU",
+              "adapterVersion": "1"
+            },
+            "loss_count": 5,
+            "blocking_count": 0,
+            "playback_error": false
+          },
+          "modelService": "mobimml-piano",
+          "files": {
+            "alignment": {
+              "sha256": "97d3a315b67e126f31a849bef4b84bbd5abcb53c8d07e72788cd728bfd9d960e"
+            },
+            "performance_reference": {
+              "sha256": "6ce7e27f922bb615b3e4f0897952cc3cd0305a52953b1f140d4a27925b1e72a8"
+            },
+            "input": {
+              "sha256": "a495703ce7890b94a98999c5dfa08a02d814e55a98abbdd929c4c6e28f81b2c4"
+            },
+            "score": {
+              "sha256": "90abc9e8e9e61fa13c1f716dcda00f73271c561d52ba9523b58cb9bb8e3dff66"
+            }
+          },
+          "midiNotation": {
+            "engine": "ossia",
+            "beatSource": "midi"
+          },
+          "exports_sha256": {
+            "output.ly": "7820a252036a2d7eeffbf19620d00f73b78a6b3c1dca7e0a37273f9682003950",
+            "output.pdf": "82a3f33ce6db58389a81353e69522a6e7c3cc36528fee4252dd080d3129e363d",
+            "output.mid": "d656392990657bc61276ca1bd60209a0e7628d577b5539d1961e7c2328b1d28f",
+            "transcription.mid": "54ab9daec0a2c2fa48160e6668cb78c263a1c7bcf1c396ffd0aa563c04491ecf"
+          },
+          "export_integrity": {
+            "output.ly": "verified",
+            "output.pdf": "verified",
+            "output.mid": "verified",
+            "transcription.mid": "verified"
+          }
+        },
+        {
+          "id": "kraisler-08",
+          "group": "real-performance",
+          "split": "development",
+          "status": "ok",
+          "stage": "complete",
+          "seconds": 34.41,
+          "input_sha256": {
+            "alignment": "72c34f274fd5e5415d9eae465c08b64ad824cca345a9766fb694d28162cdb044",
+            "performance_reference": "b600625e22b1d43a37d7698b6c3a90138c2d01693ab4cfaf7ec2b8c765bb2453",
+            "input": "1fe92e329b9292d5d3d51ad1edb46579e40f5d0682d6336cd87ed128659b159f",
+            "score": "b2b0e53c544fcd151f70323cb0324f97344aa72577801755c08868b163549273"
+          },
+          "transcription_metrics": {
+            "onset_tolerance_seconds": 0.05,
+            "onset": {
+              "reference": 939,
+              "output": 890,
+              "matched": 850,
+              "precision": 0.9550561797752809,
+              "recall": 0.9052183173588925,
+              "f1": 0.9294696555494806
+            },
+            "onset_and_duration": {
+              "reference": 939,
+              "output": 890,
+              "matched": 66,
+              "precision": 0.07415730337078652,
+              "recall": 0.07028753993610223,
+              "f1": 0.07217058501913615
+            },
+            "diagnostics": {
+              "matched_onsets": 850,
+              "unmatched_reference": 89,
+              "unmatched_output": 40,
+              "possible_pitch_substitution_pairs": 7,
+              "unpaired_reference_after_substitution_candidates": 82,
+              "unpaired_output_after_substitution_candidates": 33,
+              "duration_mismatch_for_onset_matches": 784,
+              "matched_onset_and_duration": 66,
+              "onset_error_seconds": {
+                "count": 850,
+                "median": -0.003124999999974,
+                "p95_absolute": 0.01588541666661
+              },
+              "duration_error_seconds": {
+                "count": 850,
+                "median": 0.13281249999999645,
+                "p95_absolute": 0.7877604166666785
+              }
+            }
+          },
+          "playback_performance_metrics": {
+            "onset_tolerance_seconds": 0.05,
+            "onset": {
+              "reference": 939,
+              "output": 890,
+              "matched": 843,
+              "precision": 0.9471910112359551,
+              "recall": 0.8977635782747604,
+              "f1": 0.9218151995626025
+            },
+            "onset_and_duration": {
+              "reference": 939,
+              "output": 890,
+              "matched": 62,
+              "precision": 0.0696629213483146,
+              "recall": 0.06602768903088392,
+              "f1": 0.06779661016949153
+            },
+            "diagnostics": {
+              "matched_onsets": 843,
+              "unmatched_reference": 96,
+              "unmatched_output": 47,
+              "possible_pitch_substitution_pairs": 10,
+              "unpaired_reference_after_substitution_candidates": 86,
+              "unpaired_output_after_substitution_candidates": 37,
+              "duration_mismatch_for_onset_matches": 781,
+              "matched_onset_and_duration": 62,
+              "onset_error_seconds": {
+                "count": 843,
+                "median": -0.003124999999974,
+                "p95_absolute": 0.03437499999996
+              },
+              "duration_error_seconds": {
+                "count": 843,
+                "median": 0.14479166666666998,
+                "p95_absolute": 0.7697916666666771
+              }
+            }
+          },
+          "pedal_reference_policy": "key-release",
+          "transcription_pedal_metrics": {
+            "reference": {
+              "cc64_present": true,
+              "threshold": 64,
+              "extended_notes": 896,
+              "open_at_boundary_notes": 0,
+              "unsupported_channel_controls": [],
+              "overlapping_same_pitch": 0
+            },
+            "output": {
+              "cc64_present": true,
+              "threshold": 64,
+              "extended_notes": 625,
+              "open_at_boundary_notes": 0,
+              "unsupported_channel_controls": [],
+              "overlapping_same_pitch": 0
+            },
+            "reference_policy": "key-release",
+            "cc64_threshold": 64,
+            "status": "ok",
+            "reference_pedal_output_raw": {
+              "onset_tolerance_seconds": 0.05,
+              "onset": {
+                "reference": 939,
+                "output": 890,
+                "matched": 850,
+                "precision": 0.9550561797752809,
+                "recall": 0.9052183173588925,
+                "f1": 0.9294696555494806
+              },
+              "onset_and_duration": {
+                "reference": 939,
+                "output": 890,
+                "matched": 720,
+                "precision": 0.8089887640449438,
+                "recall": 0.7667731629392971,
+                "f1": 0.7873154729360307
+              },
+              "diagnostics": {
+                "matched_onsets": 850,
+                "unmatched_reference": 89,
+                "unmatched_output": 40,
+                "possible_pitch_substitution_pairs": 7,
+                "unpaired_reference_after_substitution_candidates": 82,
+                "unpaired_output_after_substitution_candidates": 33,
+                "duration_mismatch_for_onset_matches": 130,
+                "matched_onset_and_duration": 720,
+                "onset_error_seconds": {
+                  "count": 850,
+                  "median": -0.003124999999974,
+                  "p95_absolute": 0.01588541666661
+                },
+                "duration_error_seconds": {
+                  "count": 850,
+                  "median": -0.0080729166666485,
+                  "p95_absolute": 0.413281250000009
+                }
+              }
+            },
+            "both_pedal_extended": {
+              "onset_tolerance_seconds": 0.05,
+              "onset": {
+                "reference": 939,
+                "output": 890,
+                "matched": 850,
+                "precision": 0.9550561797752809,
+                "recall": 0.9052183173588925,
+                "f1": 0.9294696555494806
+              },
+              "onset_and_duration": {
+                "reference": 939,
+                "output": 890,
+                "matched": 741,
+                "precision": 0.8325842696629213,
+                "recall": 0.7891373801916933,
+                "f1": 0.8102788408966648
+              },
+              "diagnostics": {
+                "matched_onsets": 850,
+                "unmatched_reference": 89,
+                "unmatched_output": 40,
+                "possible_pitch_substitution_pairs": 7,
+                "unpaired_reference_after_substitution_candidates": 82,
+                "unpaired_output_after_substitution_candidates": 33,
+                "duration_mismatch_for_onset_matches": 109,
+                "matched_onset_and_duration": 741,
+                "onset_error_seconds": {
+                  "count": 850,
+                  "median": -0.003124999999974,
+                  "p95_absolute": 0.01588541666661
+                },
+                "duration_error_seconds": {
+                  "count": 850,
+                  "median": -0.0005208333333505,
+                  "p95_absolute": 0.357812500000006
+                }
+              }
+            }
+          },
+          "playback_pedal_metrics": {
+            "reference": {
+              "cc64_present": true,
+              "threshold": 64,
+              "extended_notes": 896,
+              "open_at_boundary_notes": 0,
+              "unsupported_channel_controls": [],
+              "overlapping_same_pitch": 0
+            },
+            "output": {
+              "cc64_present": true,
+              "threshold": 64,
+              "extended_notes": 239,
+              "open_at_boundary_notes": 0,
+              "unsupported_channel_controls": [],
+              "overlapping_same_pitch": 0
+            },
+            "reference_policy": "key-release",
+            "cc64_threshold": 64,
+            "status": "ok",
+            "reference_pedal_output_raw": {
+              "onset_tolerance_seconds": 0.05,
+              "onset": {
+                "reference": 939,
+                "output": 890,
+                "matched": 843,
+                "precision": 0.9471910112359551,
+                "recall": 0.8977635782747604,
+                "f1": 0.9218151995626025
+              },
+              "onset_and_duration": {
+                "reference": 939,
+                "output": 890,
+                "matched": 691,
+                "precision": 0.7764044943820225,
+                "recall": 0.7358892438764644,
+                "f1": 0.7556041552761071
+              },
+              "diagnostics": {
+                "matched_onsets": 843,
+                "unmatched_reference": 96,
+                "unmatched_output": 47,
+                "possible_pitch_substitution_pairs": 10,
+                "unpaired_reference_after_substitution_candidates": 86,
+                "unpaired_output_after_substitution_candidates": 37,
+                "duration_mismatch_for_onset_matches": 152,
+                "matched_onset_and_duration": 691,
+                "onset_error_seconds": {
+                  "count": 843,
+                  "median": -0.003124999999974,
+                  "p95_absolute": 0.03437499999996
+                },
+                "duration_error_seconds": {
+                  "count": 843,
+                  "median": -0.008333333333325,
+                  "p95_absolute": 0.421875000000024
+                }
+              }
+            },
+            "both_pedal_extended": {
+              "onset_tolerance_seconds": 0.05,
+              "onset": {
+                "reference": 939,
+                "output": 890,
+                "matched": 843,
+                "precision": 0.9471910112359551,
+                "recall": 0.8977635782747604,
+                "f1": 0.9218151995626025
+              },
+              "onset_and_duration": {
+                "reference": 939,
+                "output": 890,
+                "matched": 720,
+                "precision": 0.8089887640449438,
+                "recall": 0.7667731629392971,
+                "f1": 0.7873154729360307
+              },
+              "diagnostics": {
+                "matched_onsets": 843,
+                "unmatched_reference": 96,
+                "unmatched_output": 47,
+                "possible_pitch_substitution_pairs": 10,
+                "unpaired_reference_after_substitution_candidates": 86,
+                "unpaired_output_after_substitution_candidates": 37,
+                "duration_mismatch_for_onset_matches": 123,
+                "matched_onset_and_duration": 720,
+                "onset_error_seconds": {
+                  "count": 843,
+                  "median": -0.003124999999974,
+                  "p95_absolute": 0.03437499999996
+                },
+                "duration_error_seconds": {
+                  "count": 843,
+                  "median": 0.00312499999999,
+                  "p95_absolute": 0.37812500000001
+                }
+              }
+            }
+          },
+          "notation_complexity": {
+            "written_noteheads": 1481,
+            "performed_attacks": 890,
+            "voices": 11,
+            "noteheads_per_attack": 1.6640449438202247,
+            "source_status": "complete",
+            "performance_status": "complete"
+          },
+          "meter_output": [["0", "4", "4"]],
+          "key_output": [],
+          "artifact_sha256": {
+            "transcription.mid": "e142a11d0a5b7863a91cb1026c87bc036259a18b478e94f581ddb083ee4bf04a",
+            "output.mid": "11e3cf6dea9ef2e00b1c630531f1de99673f85ea8022252ef620373b6230fc01",
+            "output.pdf": "b906064f14268824cef786484ccfb27a8d9b006942b51a4fe15f09092ebe6748",
+            "output.ly": "8d2ec3611a47f1689a7d9e63dd5331b348aa0c811d48b7622fdc3ac396186164"
+          },
+          "error_present": false,
+          "report": {
+            "status": "needs-confirmation",
+            "measures": 36,
+            "voices": 11,
+            "noteEvents": 1481,
+            "modelsUsed": ["mobimml-piano"],
+            "midiNotation": {
+              "beatSource": "midi",
+              "engine": "ossia"
+            },
+            "engineBuildId": null,
+            "audioSourceFormat": "midi",
+            "audioModel": {
+              "model": "ossia-music/piano-transcription-onnx",
+              "revision": "909c172ce0fc045c2953644aa7b9c85a7d428447",
+              "runtime": "ONNX Runtime 1.31 CPU",
+              "adapterVersion": "1"
+            },
+            "loss_count": 5,
+            "blocking_count": 0,
+            "playback_error": false
+          },
+          "modelService": "mobimml-piano",
+          "files": {
+            "alignment": {
+              "sha256": "72c34f274fd5e5415d9eae465c08b64ad824cca345a9766fb694d28162cdb044"
+            },
+            "performance_reference": {
+              "sha256": "b600625e22b1d43a37d7698b6c3a90138c2d01693ab4cfaf7ec2b8c765bb2453"
+            },
+            "input": {
+              "sha256": "1fe92e329b9292d5d3d51ad1edb46579e40f5d0682d6336cd87ed128659b159f"
+            },
+            "score": {
+              "sha256": "b2b0e53c544fcd151f70323cb0324f97344aa72577801755c08868b163549273"
+            }
+          },
+          "midiNotation": {
+            "engine": "ossia",
+            "beatSource": "midi"
+          },
+          "exports_sha256": {
+            "output.ly": "8d2ec3611a47f1689a7d9e63dd5331b348aa0c811d48b7622fdc3ac396186164",
+            "output.pdf": "b906064f14268824cef786484ccfb27a8d9b006942b51a4fe15f09092ebe6748",
+            "output.mid": "11e3cf6dea9ef2e00b1c630531f1de99673f85ea8022252ef620373b6230fc01",
+            "transcription.mid": "e142a11d0a5b7863a91cb1026c87bc036259a18b478e94f581ddb083ee4bf04a"
+          },
+          "export_integrity": {
+            "output.ly": "verified",
+            "output.pdf": "verified",
+            "output.mid": "verified",
+            "transcription.mid": "verified"
+          }
+        },
+        {
+          "id": "kraisler-09",
+          "group": "real-performance",
+          "split": "development",
+          "status": "ok",
+          "stage": "complete",
+          "seconds": 30.89,
+          "input_sha256": {
+            "alignment": "b29a90d2e9f714786b9d06fcc4e3bec76838b30685392c70e6d4d31ba9c61cd2",
+            "performance_reference": "b7117a64f1a6050be105555f72ba0a77f4704afa012449ac7b8e6e184edc0530",
+            "input": "9e31e85bad68cf86bb237a139320a7fd44760e8891e59561f22eef777ff9fa66",
+            "score": "313f04d15a8b72c7b5a3244924b898e4e37fa578938a67201bc6a0d0bc43030c"
+          },
+          "transcription_metrics": {
+            "onset_tolerance_seconds": 0.05,
+            "onset": {
+              "reference": 651,
+              "output": 654,
+              "matched": 640,
+              "precision": 0.9785932721712538,
+              "recall": 0.9831029185867896,
+              "f1": 0.9808429118773946
+            },
+            "onset_and_duration": {
+              "reference": 651,
+              "output": 654,
+              "matched": 48,
+              "precision": 0.07339449541284404,
+              "recall": 0.07373271889400922,
+              "f1": 0.0735632183908046
+            },
+            "diagnostics": {
+              "matched_onsets": 640,
+              "unmatched_reference": 11,
+              "unmatched_output": 14,
+              "possible_pitch_substitution_pairs": 2,
+              "unpaired_reference_after_substitution_candidates": 9,
+              "unpaired_output_after_substitution_candidates": 12,
+              "duration_mismatch_for_onset_matches": 592,
+              "matched_onset_and_duration": 48,
+              "onset_error_seconds": {
+                "count": 640,
+                "median": -0.010677083333339,
+                "p95_absolute": 0.017239583333294
+              },
+              "duration_error_seconds": {
+                "count": 640,
+                "median": 0.3446614583333414,
+                "p95_absolute": 1.4008333333333312
+              }
+            }
+          },
+          "playback_performance_metrics": {
+            "onset_tolerance_seconds": 0.05,
+            "onset": {
+              "reference": 651,
+              "output": 654,
+              "matched": 508,
+              "precision": 0.7767584097859327,
+              "recall": 0.7803379416282642,
+              "f1": 0.778544061302682
+            },
+            "onset_and_duration": {
+              "reference": 651,
+              "output": 654,
+              "matched": 31,
+              "precision": 0.047400611620795105,
+              "recall": 0.047619047619047616,
+              "f1": 0.0475095785440613
+            },
+            "diagnostics": {
+              "matched_onsets": 508,
+              "unmatched_reference": 143,
+              "unmatched_output": 146,
+              "possible_pitch_substitution_pairs": 4,
+              "unpaired_reference_after_substitution_candidates": 139,
+              "unpaired_output_after_substitution_candidates": 142,
+              "duration_mismatch_for_onset_matches": 477,
+              "matched_onset_and_duration": 31,
+              "onset_error_seconds": {
+                "count": 508,
+                "median": 7e-14,
+                "p95_absolute": 0.045833333333486
+              },
+              "duration_error_seconds": {
+                "count": 508,
+                "median": 0.335833333333337,
+                "p95_absolute": 1.4549999999999912
+              }
+            }
+          },
+          "pedal_reference_policy": "key-release",
+          "transcription_pedal_metrics": {
+            "reference": {
+              "cc64_present": true,
+              "threshold": 64,
+              "extended_notes": 628,
+              "open_at_boundary_notes": 0,
+              "unsupported_channel_controls": [],
+              "overlapping_same_pitch": 0
+            },
+            "output": {
+              "cc64_present": true,
+              "threshold": 64,
+              "extended_notes": 360,
+              "open_at_boundary_notes": 0,
+              "unsupported_channel_controls": [],
+              "overlapping_same_pitch": 0
+            },
+            "reference_policy": "key-release",
+            "cc64_threshold": 64,
+            "status": "ok",
+            "reference_pedal_output_raw": {
+              "onset_tolerance_seconds": 0.05,
+              "onset": {
+                "reference": 651,
+                "output": 654,
+                "matched": 640,
+                "precision": 0.9785932721712538,
+                "recall": 0.9831029185867896,
+                "f1": 0.9808429118773946
+              },
+              "onset_and_duration": {
+                "reference": 651,
+                "output": 654,
+                "matched": 541,
+                "precision": 0.827217125382263,
+                "recall": 0.8310291858678955,
+                "f1": 0.8291187739463601
+              },
+              "diagnostics": {
+                "matched_onsets": 640,
+                "unmatched_reference": 11,
+                "unmatched_output": 14,
+                "possible_pitch_substitution_pairs": 2,
+                "unpaired_reference_after_substitution_candidates": 9,
+                "unpaired_output_after_substitution_candidates": 12,
+                "duration_mismatch_for_onset_matches": 99,
+                "matched_onset_and_duration": 541,
+                "onset_error_seconds": {
+                  "count": 640,
+                  "median": -0.010677083333339,
+                  "p95_absolute": 0.017239583333294
+                },
+                "duration_error_seconds": {
+                  "count": 640,
+                  "median": -0.008255208333328,
+                  "p95_absolute": 0.72031249999998
+                }
+              }
+            },
+            "both_pedal_extended": {
+              "onset_tolerance_seconds": 0.05,
+              "onset": {
+                "reference": 651,
+                "output": 654,
+                "matched": 640,
+                "precision": 0.9785932721712538,
+                "recall": 0.9831029185867896,
+                "f1": 0.9808429118773946
+              },
+              "onset_and_duration": {
+                "reference": 651,
+                "output": 654,
+                "matched": 553,
+                "precision": 0.845565749235474,
+                "recall": 0.8494623655913979,
+                "f1": 0.8475095785440613
+              },
+              "diagnostics": {
+                "matched_onsets": 640,
+                "unmatched_reference": 11,
+                "unmatched_output": 14,
+                "possible_pitch_substitution_pairs": 2,
+                "unpaired_reference_after_substitution_candidates": 9,
+                "unpaired_output_after_substitution_candidates": 12,
+                "duration_mismatch_for_onset_matches": 87,
+                "matched_onset_and_duration": 553,
+                "onset_error_seconds": {
+                  "count": 640,
+                  "median": -0.010677083333339,
+                  "p95_absolute": 0.017239583333294
+                },
+                "duration_error_seconds": {
+                  "count": 640,
+                  "median": -0.0031770833333575003,
+                  "p95_absolute": 0.717447916666654
+                }
+              }
+            }
+          },
+          "playback_pedal_metrics": {
+            "reference": {
+              "cc64_present": true,
+              "threshold": 64,
+              "extended_notes": 628,
+              "open_at_boundary_notes": 0,
+              "unsupported_channel_controls": [],
+              "overlapping_same_pitch": 0
+            },
+            "output": {
+              "cc64_present": true,
+              "threshold": 64,
+              "extended_notes": 234,
+              "open_at_boundary_notes": 0,
+              "unsupported_channel_controls": [],
+              "overlapping_same_pitch": 0
+            },
+            "reference_policy": "key-release",
+            "cc64_threshold": 64,
+            "status": "ok",
+            "reference_pedal_output_raw": {
+              "onset_tolerance_seconds": 0.05,
+              "onset": {
+                "reference": 651,
+                "output": 654,
+                "matched": 508,
+                "precision": 0.7767584097859327,
+                "recall": 0.7803379416282642,
+                "f1": 0.778544061302682
+              },
+              "onset_and_duration": {
+                "reference": 651,
+                "output": 654,
+                "matched": 383,
+                "precision": 0.5856269113149847,
+                "recall": 0.5883256528417818,
+                "f1": 0.5869731800766284
+              },
+              "diagnostics": {
+                "matched_onsets": 508,
+                "unmatched_reference": 143,
+                "unmatched_output": 146,
+                "possible_pitch_substitution_pairs": 4,
+                "unpaired_reference_after_substitution_candidates": 139,
+                "unpaired_output_after_substitution_candidates": 142,
+                "duration_mismatch_for_onset_matches": 125,
+                "matched_onset_and_duration": 383,
+                "onset_error_seconds": {
+                  "count": 508,
+                  "median": 7e-14,
+                  "p95_absolute": 0.045833333333486
+                },
+                "duration_error_seconds": {
+                  "count": 508,
+                  "median": -0.024166666666662,
+                  "p95_absolute": 0.737499999999986
+                }
+              }
+            },
+            "both_pedal_extended": {
+              "onset_tolerance_seconds": 0.05,
+              "onset": {
+                "reference": 651,
+                "output": 654,
+                "matched": 508,
+                "precision": 0.7767584097859327,
+                "recall": 0.7803379416282642,
+                "f1": 0.778544061302682
+              },
+              "onset_and_duration": {
+                "reference": 651,
+                "output": 654,
+                "matched": 403,
+                "precision": 0.6162079510703364,
+                "recall": 0.6190476190476191,
+                "f1": 0.617624521072797
+              },
+              "diagnostics": {
+                "matched_onsets": 508,
+                "unmatched_reference": 143,
+                "unmatched_output": 146,
+                "possible_pitch_substitution_pairs": 4,
+                "unpaired_reference_after_substitution_candidates": 139,
+                "unpaired_output_after_substitution_candidates": 142,
+                "duration_mismatch_for_onset_matches": 105,
+                "matched_onset_and_duration": 403,
+                "onset_error_seconds": {
+                  "count": 508,
+                  "median": 7e-14,
+                  "p95_absolute": 0.045833333333486
+                },
+                "duration_error_seconds": {
+                  "count": 508,
+                  "median": -0.004166666666664,
+                  "p95_absolute": 0.732239583333332
+                }
+              }
+            }
+          },
+          "notation_complexity": {
+            "written_noteheads": 1076,
+            "performed_attacks": 654,
+            "voices": 12,
+            "noteheads_per_attack": 1.6452599388379205,
+            "source_status": "complete",
+            "performance_status": "complete"
+          },
+          "meter_output": [["0", "4", "4"]],
+          "key_output": [],
+          "artifact_sha256": {
+            "transcription.mid": "ea1213c32ab8ec62d6fb40d9287d779101281614f39bdd8709cd90fcf816a24f",
+            "output.mid": "042613d57614700b9507354ffa0f551278d627b1b55a1125d82dc3715e1bcfc6",
+            "output.pdf": "3f7d0fe90807934aace4102b96996188a4a440f367e5c7be8a41e9ef05ff0692",
+            "output.ly": "4efef4fb9c7339a1afa11a3320c98333ae7381d9f86c008de23c94f15b67afc0"
+          },
+          "error_present": false,
+          "report": {
+            "status": "needs-confirmation",
+            "measures": 42,
+            "voices": 12,
+            "noteEvents": 1076,
+            "modelsUsed": ["mobimml-piano"],
+            "midiNotation": {
+              "beatSource": "midi",
+              "engine": "ossia"
+            },
+            "engineBuildId": null,
+            "audioSourceFormat": "midi",
+            "audioModel": {
+              "model": "ossia-music/piano-transcription-onnx",
+              "revision": "909c172ce0fc045c2953644aa7b9c85a7d428447",
+              "runtime": "ONNX Runtime 1.31 CPU",
+              "adapterVersion": "1"
+            },
+            "loss_count": 5,
+            "blocking_count": 0,
+            "playback_error": false
+          },
+          "modelService": "mobimml-piano",
+          "files": {
+            "alignment": {
+              "sha256": "b29a90d2e9f714786b9d06fcc4e3bec76838b30685392c70e6d4d31ba9c61cd2"
+            },
+            "performance_reference": {
+              "sha256": "b7117a64f1a6050be105555f72ba0a77f4704afa012449ac7b8e6e184edc0530"
+            },
+            "input": {
+              "sha256": "9e31e85bad68cf86bb237a139320a7fd44760e8891e59561f22eef777ff9fa66"
+            },
+            "score": {
+              "sha256": "313f04d15a8b72c7b5a3244924b898e4e37fa578938a67201bc6a0d0bc43030c"
+            }
+          },
+          "midiNotation": {
+            "engine": "ossia",
+            "beatSource": "midi"
+          },
+          "exports_sha256": {
+            "output.ly": "4efef4fb9c7339a1afa11a3320c98333ae7381d9f86c008de23c94f15b67afc0",
+            "output.pdf": "3f7d0fe90807934aace4102b96996188a4a440f367e5c7be8a41e9ef05ff0692",
+            "output.mid": "042613d57614700b9507354ffa0f551278d627b1b55a1125d82dc3715e1bcfc6",
+            "transcription.mid": "ea1213c32ab8ec62d6fb40d9287d779101281614f39bdd8709cd90fcf816a24f"
+          },
+          "export_integrity": {
+            "output.ly": "verified",
+            "output.pdf": "verified",
+            "output.mid": "verified",
+            "transcription.mid": "verified"
+          }
+        },
+        {
+          "id": "kraisler-10",
+          "group": "real-performance",
+          "split": "development",
+          "status": "ok",
+          "stage": "complete",
+          "seconds": 23.58,
+          "input_sha256": {
+            "alignment": "238aef4a0ea843359ffc9fbdb1b6694d5272888eef1f73e95d8e380146957d3b",
+            "performance_reference": "08571c3b04c34540f7941b343cc6f7fa350172d586916954b158996568a8134b",
+            "input": "11fb5c7947d7b90cd8fbc93ca4e70e0f48d847ec63c4b795148833fc2485a1f4",
+            "score": "d7866e4a0155000a5e6f2799e5bf07608ac949fe8407e1b8a69e176ef733685d"
+          },
+          "transcription_metrics": {
+            "onset_tolerance_seconds": 0.05,
+            "onset": {
+              "reference": 228,
+              "output": 232,
+              "matched": 228,
+              "precision": 0.9827586206896551,
+              "recall": 1.0,
+              "f1": 0.991304347826087
+            },
+            "onset_and_duration": {
+              "reference": 228,
+              "output": 232,
+              "matched": 10,
+              "precision": 0.04310344827586207,
+              "recall": 0.043859649122807015,
+              "f1": 0.043478260869565216
+            },
+            "diagnostics": {
+              "matched_onsets": 228,
+              "unmatched_reference": 0,
+              "unmatched_output": 4,
+              "possible_pitch_substitution_pairs": 0,
+              "unpaired_reference_after_substitution_candidates": 0,
+              "unpaired_output_after_substitution_candidates": 4,
+              "duration_mismatch_for_onset_matches": 218,
+              "matched_onset_and_duration": 10,
+              "onset_error_seconds": {
+                "count": 228,
+                "median": 0.0005208333331905,
+                "p95_absolute": 0.008333333333357
+              },
+              "duration_error_seconds": {
+                "count": 228,
+                "median": 0.615494791666646,
+                "p95_absolute": 1.786718750000006
+              }
+            }
+          },
+          "playback_performance_metrics": {
+            "onset_tolerance_seconds": 0.05,
+            "onset": {
+              "reference": 228,
+              "output": 232,
+              "matched": 178,
+              "precision": 0.7672413793103449,
+              "recall": 0.7807017543859649,
+              "f1": 0.7739130434782608
+            },
+            "onset_and_duration": {
+              "reference": 228,
+              "output": 232,
+              "matched": 7,
+              "precision": 0.03017241379310345,
+              "recall": 0.03070175438596491,
+              "f1": 0.030434782608695653
+            },
+            "diagnostics": {
+              "matched_onsets": 178,
+              "unmatched_reference": 50,
+              "unmatched_output": 54,
+              "possible_pitch_substitution_pairs": 0,
+              "unpaired_reference_after_substitution_candidates": 50,
+              "unpaired_output_after_substitution_candidates": 54,
+              "duration_mismatch_for_onset_matches": 171,
+              "matched_onset_and_duration": 7,
+              "onset_error_seconds": {
+                "count": 178,
+                "median": -0.00208333333341,
+                "p95_absolute": 0.0479166666666
+              },
+              "duration_error_seconds": {
+                "count": 178,
+                "median": 0.638541666666665,
+                "p95_absolute": 1.47187499999999
+              }
+            }
+          },
+          "pedal_reference_policy": "key-release",
+          "transcription_pedal_metrics": {
+            "reference": {
+              "cc64_present": true,
+              "threshold": 64,
+              "extended_notes": 228,
+              "open_at_boundary_notes": 0,
+              "unsupported_channel_controls": [],
+              "overlapping_same_pitch": 0
+            },
+            "output": {
+              "cc64_present": true,
+              "threshold": 64,
+              "extended_notes": 76,
+              "open_at_boundary_notes": 0,
+              "unsupported_channel_controls": [],
+              "overlapping_same_pitch": 0
+            },
+            "reference_policy": "key-release",
+            "cc64_threshold": 64,
+            "status": "ok",
+            "reference_pedal_output_raw": {
+              "onset_tolerance_seconds": 0.05,
+              "onset": {
+                "reference": 228,
+                "output": 232,
+                "matched": 228,
+                "precision": 0.9827586206896551,
+                "recall": 1.0,
+                "f1": 0.991304347826087
+              },
+              "onset_and_duration": {
+                "reference": 228,
+                "output": 232,
+                "matched": 208,
+                "precision": 0.896551724137931,
+                "recall": 0.9122807017543859,
+                "f1": 0.9043478260869565
+              },
+              "diagnostics": {
+                "matched_onsets": 228,
+                "unmatched_reference": 0,
+                "unmatched_output": 4,
+                "possible_pitch_substitution_pairs": 0,
+                "unpaired_reference_after_substitution_candidates": 0,
+                "unpaired_output_after_substitution_candidates": 4,
+                "duration_mismatch_for_onset_matches": 20,
+                "matched_onset_and_duration": 208,
+                "onset_error_seconds": {
+                  "count": 228,
+                  "median": 0.0005208333331905,
+                  "p95_absolute": 0.008333333333357
+                },
+                "duration_error_seconds": {
+                  "count": 228,
+                  "median": -0.022656250000003,
+                  "p95_absolute": 1.479947916666694
+                }
+              }
+            },
+            "both_pedal_extended": {
+              "onset_tolerance_seconds": 0.05,
+              "onset": {
+                "reference": 228,
+                "output": 232,
+                "matched": 228,
+                "precision": 0.9827586206896551,
+                "recall": 1.0,
+                "f1": 0.991304347826087
+              },
+              "onset_and_duration": {
+                "reference": 228,
+                "output": 232,
+                "matched": 212,
+                "precision": 0.9137931034482759,
+                "recall": 0.9298245614035088,
+                "f1": 0.9217391304347826
+              },
+              "diagnostics": {
+                "matched_onsets": 228,
+                "unmatched_reference": 0,
+                "unmatched_output": 4,
+                "possible_pitch_substitution_pairs": 0,
+                "unpaired_reference_after_substitution_candidates": 0,
+                "unpaired_output_after_substitution_candidates": 4,
+                "duration_mismatch_for_onset_matches": 16,
+                "matched_onset_and_duration": 212,
+                "onset_error_seconds": {
+                  "count": 228,
+                  "median": 0.0005208333331905,
+                  "p95_absolute": 0.008333333333357
+                },
+                "duration_error_seconds": {
+                  "count": 228,
+                  "median": -0.0217447916666665,
+                  "p95_absolute": 0.991666666666668
+                }
+              }
+            }
+          },
+          "playback_pedal_metrics": {
+            "reference": {
+              "cc64_present": true,
+              "threshold": 64,
+              "extended_notes": 228,
+              "open_at_boundary_notes": 0,
+              "unsupported_channel_controls": [],
+              "overlapping_same_pitch": 0
+            },
+            "output": {
+              "cc64_present": true,
+              "threshold": 64,
+              "extended_notes": 79,
+              "open_at_boundary_notes": 0,
+              "unsupported_channel_controls": [],
+              "overlapping_same_pitch": 0
+            },
+            "reference_policy": "key-release",
+            "cc64_threshold": 64,
+            "status": "ok",
+            "reference_pedal_output_raw": {
+              "onset_tolerance_seconds": 0.05,
+              "onset": {
+                "reference": 228,
+                "output": 232,
+                "matched": 178,
+                "precision": 0.7672413793103449,
+                "recall": 0.7807017543859649,
+                "f1": 0.7739130434782608
+              },
+              "onset_and_duration": {
+                "reference": 228,
+                "output": 232,
+                "matched": 164,
+                "precision": 0.7068965517241379,
+                "recall": 0.7192982456140351,
+                "f1": 0.7130434782608696
+              },
+              "diagnostics": {
+                "matched_onsets": 178,
+                "unmatched_reference": 50,
+                "unmatched_output": 54,
+                "possible_pitch_substitution_pairs": 0,
+                "unpaired_reference_after_substitution_candidates": 50,
+                "unpaired_output_after_substitution_candidates": 54,
+                "duration_mismatch_for_onset_matches": 14,
+                "matched_onset_and_duration": 164,
+                "onset_error_seconds": {
+                  "count": 178,
+                  "median": -0.00208333333341,
+                  "p95_absolute": 0.0479166666666
+                },
+                "duration_error_seconds": {
+                  "count": 178,
+                  "median": -0.026041666666666498,
+                  "p95_absolute": 1.16041666666667
+                }
+              }
+            },
+            "both_pedal_extended": {
+              "onset_tolerance_seconds": 0.05,
+              "onset": {
+                "reference": 228,
+                "output": 232,
+                "matched": 178,
+                "precision": 0.7672413793103449,
+                "recall": 0.7807017543859649,
+                "f1": 0.7739130434782608
+              },
+              "onset_and_duration": {
+                "reference": 228,
+                "output": 232,
+                "matched": 169,
+                "precision": 0.728448275862069,
+                "recall": 0.7412280701754386,
+                "f1": 0.7347826086956522
+              },
+              "diagnostics": {
+                "matched_onsets": 178,
+                "unmatched_reference": 50,
+                "unmatched_output": 54,
+                "possible_pitch_substitution_pairs": 0,
+                "unpaired_reference_after_substitution_candidates": 50,
+                "unpaired_output_after_substitution_candidates": 54,
+                "duration_mismatch_for_onset_matches": 9,
+                "matched_onset_and_duration": 169,
+                "onset_error_seconds": {
+                  "count": 178,
+                  "median": -0.00208333333341,
+                  "p95_absolute": 0.0479166666666
+                },
+                "duration_error_seconds": {
+                  "count": 178,
+                  "median": -0.016145833333334997,
+                  "p95_absolute": 0.63124999999994
+                }
+              }
+            }
+          },
+          "notation_complexity": {
+            "written_noteheads": 553,
+            "performed_attacks": 232,
+            "voices": 11,
+            "noteheads_per_attack": 2.3836206896551726,
+            "source_status": "complete",
+            "performance_status": "complete"
+          },
+          "meter_output": [["0", "4", "4"]],
+          "key_output": [],
+          "artifact_sha256": {
+            "transcription.mid": "a46af6861d41565e3bfcf37f2559cf746c67dbbf7e002c3b665c79ede1dc64ff",
+            "output.mid": "68d203df7bd916fcb477cec50b61309ca8b5f54e9c9bdc0a4ecb630518a404b2",
+            "output.pdf": "ec4ce0a449af65877a837f22428dfc46519219cb92276ff21af785d9fce763ca",
+            "output.ly": "1dacc9992a50ea85827fc74dfee0a39942d543be94585916343677b11bf8a2ac"
+          },
+          "error_present": false,
+          "report": {
+            "status": "needs-confirmation",
+            "measures": 42,
+            "voices": 11,
+            "noteEvents": 553,
+            "modelsUsed": ["mobimml-piano"],
+            "midiNotation": {
+              "beatSource": "midi",
+              "engine": "ossia"
+            },
+            "engineBuildId": null,
+            "audioSourceFormat": "midi",
+            "audioModel": {
+              "model": "ossia-music/piano-transcription-onnx",
+              "revision": "909c172ce0fc045c2953644aa7b9c85a7d428447",
+              "runtime": "ONNX Runtime 1.31 CPU",
+              "adapterVersion": "1"
+            },
+            "loss_count": 5,
+            "blocking_count": 0,
+            "playback_error": false
+          },
+          "modelService": "mobimml-piano",
+          "files": {
+            "alignment": {
+              "sha256": "238aef4a0ea843359ffc9fbdb1b6694d5272888eef1f73e95d8e380146957d3b"
+            },
+            "performance_reference": {
+              "sha256": "08571c3b04c34540f7941b343cc6f7fa350172d586916954b158996568a8134b"
+            },
+            "input": {
+              "sha256": "11fb5c7947d7b90cd8fbc93ca4e70e0f48d847ec63c4b795148833fc2485a1f4"
+            },
+            "score": {
+              "sha256": "d7866e4a0155000a5e6f2799e5bf07608ac949fe8407e1b8a69e176ef733685d"
+            }
+          },
+          "midiNotation": {
+            "engine": "ossia",
+            "beatSource": "midi"
+          },
+          "exports_sha256": {
+            "output.ly": "1dacc9992a50ea85827fc74dfee0a39942d543be94585916343677b11bf8a2ac",
+            "output.pdf": "ec4ce0a449af65877a837f22428dfc46519219cb92276ff21af785d9fce763ca",
+            "output.mid": "68d203df7bd916fcb477cec50b61309ca8b5f54e9c9bdc0a4ecb630518a404b2",
+            "transcription.mid": "a46af6861d41565e3bfcf37f2559cf746c67dbbf7e002c3b665c79ede1dc64ff"
+          },
+          "export_integrity": {
+            "output.ly": "verified",
+            "output.pdf": "verified",
+            "output.mid": "verified",
+            "transcription.mid": "verified"
+          }
+        }
+      ],
+      "totals": {
+        "cases": 5,
+        "ok": 5,
+        "error": 0
+      }
+    }
+  ]
+}

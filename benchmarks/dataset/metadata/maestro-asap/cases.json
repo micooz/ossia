@@ -1,0 +1,240 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "id": "beethoven-5-1",
+      "kind": "real",
+      "split": "development",
+      "source_groups": ["asap-work-beethoven-5-1"],
+      "source": {
+        "url": "https://github.com/fosfrancesco/asap-dataset",
+        "license": "CC BY-NC-SA 4.0; source recording terms require verification",
+        "first_publication": null,
+        "dataset_version": "MAESTRO v2 / ASAP pinned afc815c75c42e83a79c03feb6da8a35e77d4c6b8"
+      },
+      "models": [
+        {
+          "model": "mobimml-piano",
+          "version": "909c172ce0fc045c2953644aa7b9c85a7d428447",
+          "checked_on": "2026-12-11",
+          "overlap": "unknown",
+          "weight_sha256": {
+            "piano_transcription.onnx": "0e451a3dc04c4eba1b7ba980264ccaeafe45b115252d3d5892bbc5764c45356e"
+          }
+        },
+        {
+          "model": "duet",
+          "version": "epoch83-v1",
+          "checked_on": "2026-12-11",
+          "overlap": "unknown",
+          "weight_sha256": {
+            "encoder.onnx": "122f12d10248f1b33e969484a25ea67fd84fe6a4e713c0b79f89f31463dd9ac6",
+            "decoder-cached.onnx": "f4b78ec9c80aa8775be39a9dfc1d63a12a02f93f118262abcd2975f45dcb86f4",
+            "cross-cache.onnx": "d2d0afca2ce6a5dad7e7f44c30330fec83fc49ca0bc6869ce20257e6b952fcf9"
+          },
+          "evidence": "https://arxiv.org/html/2610.21467",
+          "note": "ASAP used for training and evaluation; this work and checkpoint partition are unknown."
+        }
+      ],
+      "reference_status": "MAESTRO performance MIDI; score alignment not independently verified",
+      "files": {
+        "input": {
+          "path": "audio/maestro-asap/beethoven-5-1/audio.wav",
+          "sha256": "6e17378dc1d4da3cb937d9a487e90ed537e44c7a4a8ec5364d7e87f1b3b5a958"
+        },
+        "performance_reference": {
+          "path": "audio/maestro-asap/beethoven-5-1/performance.mid",
+          "sha256": "d4ffb155d573c921e48f1547c57772287379e5a4030cac5b3bd22d3bed0088d1"
+        }
+      }
+    },
+    {
+      "id": "chopin-10-12",
+      "kind": "real",
+      "split": "development",
+      "source_groups": ["asap-work-chopin-10-12"],
+      "source": {
+        "url": "https://github.com/fosfrancesco/asap-dataset",
+        "license": "CC BY-NC-SA 4.0; source recording terms require verification",
+        "first_publication": null,
+        "dataset_version": "MAESTRO v2 / ASAP pinned afc815c75c42e83a79c03feb6da8a35e77d4c6b8"
+      },
+      "models": [
+        {
+          "model": "mobimml-piano",
+          "version": "909c172ce0fc045c2953644aa7b9c85a7d428447",
+          "checked_on": "2026-12-11",
+          "overlap": "unknown",
+          "weight_sha256": {
+            "piano_transcription.onnx": "0e451a3dc04c4eba1b7ba980264ccaeafe45b115252d3d5892bbc5764c45356e"
+          }
+        },
+        {
+          "model": "duet",
+          "version": "epoch83-v1",
+          "checked_on": "2026-12-11",
+          "overlap": "unknown",
+          "weight_sha256": {
+            "encoder.onnx": "122f12d10248f1b33e969484a25ea67fd84fe6a4e713c0b79f89f31463dd9ac6",
+            "decoder-cached.onnx": "f4b78ec9c80aa8775be39a9dfc1d63a12a02f93f118262abcd2975f45dcb86f4",
+            "cross-cache.onnx": "d2d0afca2ce6a5dad7e7f44c30330fec83fc49ca0bc6869ce20257e6b952fcf9"
+          },
+          "evidence": "https://arxiv.org/html/2610.21467",
+          "note": "ASAP used for training and evaluation; this work and checkpoint partition are unknown."
+        }
+      ],
+      "reference_status": "MAESTRO performance MIDI; score alignment not independently verified",
+      "files": {
+        "input": {
+          "path": "audio/maestro-asap/chopin-10-12/audio.wav",
+          "sha256": "345c9a34eb24c25e759620dfb7daa30b30a5e9180c99d474aa9ebaeb350feae2"
+        },
+        "performance_reference": {
+          "path": "audio/maestro-asap/chopin-10-12/performance.mid",
+          "sha256": "a38cd312143e798b69ef7088a1eb5a326130090d65692ed8389af75274124d20"
+        }
+      }
+    },
+    {
+      "id": "liszt-s145-2",
+      "kind": "real",
+      "split": "development",
+      "source_groups": ["asap-work-liszt-s145-2"],
+      "source": {
+        "url": "https://github.com/fosfrancesco/asap-dataset",
+        "license": "CC BY-NC-SA 4.0; source recording terms require verification",
+        "first_publication": null,
+        "dataset_version": "MAESTRO v2 / ASAP pinned afc815c75c42e83a79c03feb6da8a35e77d4c6b8"
+      },
+      "models": [
+        {
+          "model": "mobimml-piano",
+          "version": "909c172ce0fc045c2953644aa7b9c85a7d428447",
+          "checked_on": "2026-12-11",
+          "overlap": "unknown",
+          "weight_sha256": {
+            "piano_transcription.onnx": "0e451a3dc04c4eba1b7ba980264ccaeafe45b115252d3d5892bbc5764c45356e"
+          }
+        },
+        {
+          "model": "duet",
+          "version": "epoch83-v1",
+          "checked_on": "2026-12-11",
+          "overlap": "unknown",
+          "weight_sha256": {
+            "encoder.onnx": "122f12d10248f1b33e969484a25ea67fd84fe6a4e713c0b79f89f31463dd9ac6",
+            "decoder-cached.onnx": "f4b78ec9c80aa8775be39a9dfc1d63a12a02f93f118262abcd2975f45dcb86f4",
+            "cross-cache.onnx": "d2d0afca2ce6a5dad7e7f44c30330fec83fc49ca0bc6869ce20257e6b952fcf9"
+          },
+          "evidence": "https://arxiv.org/html/2610.21467",
+          "note": "ASAP used for training and evaluation; this work and checkpoint partition are unknown."
+        }
+      ],
+      "reference_status": "MAESTRO performance MIDI; score alignment not independently verified",
+      "files": {
+        "input": {
+          "path": "audio/maestro-asap/liszt-s145-2/audio.wav",
+          "sha256": "ec1d76ece88d439c5a18ad750dbb2260490c299c09a3b139c44788f7a915ecdf"
+        },
+        "performance_reference": {
+          "path": "audio/maestro-asap/liszt-s145-2/performance.mid",
+          "sha256": "c5ab91d17693bfc0f08b07c2bb6ddba8f32fb0884002a23ebbb6cb487ed015f5"
+        }
+      }
+    },
+    {
+      "id": "rachmaninoff-23-6",
+      "kind": "real",
+      "split": "development",
+      "source_groups": ["asap-work-rachmaninoff-23-6"],
+      "source": {
+        "url": "https://github.com/fosfrancesco/asap-dataset",
+        "license": "CC BY-NC-SA 4.0; source recording terms require verification",
+        "first_publication": null,
+        "dataset_version": "MAESTRO v2 / ASAP pinned afc815c75c42e83a79c03feb6da8a35e77d4c6b8"
+      },
+      "models": [
+        {
+          "model": "mobimml-piano",
+          "version": "909c172ce0fc045c2953644aa7b9c85a7d428447",
+          "checked_on": "2026-12-11",
+          "overlap": "unknown",
+          "weight_sha256": {
+            "piano_transcription.onnx": "0e451a3dc04c4eba1b7ba980264ccaeafe45b115252d3d5892bbc5764c45356e"
+          }
+        },
+        {
+          "model": "duet",
+          "version": "epoch83-v1",
+          "checked_on": "2026-12-11",
+          "overlap": "unknown",
+          "weight_sha256": {
+            "encoder.onnx": "122f12d10248f1b33e969484a25ea67fd84fe6a4e713c0b79f89f31463dd9ac6",
+            "decoder-cached.onnx": "f4b78ec9c80aa8775be39a9dfc1d63a12a02f93f118262abcd2975f45dcb86f4",
+            "cross-cache.onnx": "d2d0afca2ce6a5dad7e7f44c30330fec83fc49ca0bc6869ce20257e6b952fcf9"
+          },
+          "evidence": "https://arxiv.org/html/2610.21467",
+          "note": "ASAP used for training and evaluation; this work and checkpoint partition are unknown."
+        }
+      ],
+      "reference_status": "MAESTRO performance MIDI; score alignment not independently verified",
+      "files": {
+        "input": {
+          "path": "audio/maestro-asap/rachmaninoff-23-6/audio.wav",
+          "sha256": "1ae916656461b15b119f61fec0b16635fbef74046526ffedbc31a3835392e7b2"
+        },
+        "performance_reference": {
+          "path": "audio/maestro-asap/rachmaninoff-23-6/performance.mid",
+          "sha256": "6a989d306a3670cd0ba141bf3df3904b14d1fcb5244810af17934589bf280ec1"
+        }
+      }
+    },
+    {
+      "id": "schubert-664-1",
+      "kind": "real",
+      "split": "development",
+      "source_groups": ["asap-work-schubert-664-1"],
+      "source": {
+        "url": "https://github.com/fosfrancesco/asap-dataset",
+        "license": "CC BY-NC-SA 4.0; source recording terms require verification",
+        "first_publication": null,
+        "dataset_version": "MAESTRO v2 / ASAP pinned afc815c75c42e83a79c03feb6da8a35e77d4c6b8"
+      },
+      "models": [
+        {
+          "model": "mobimml-piano",
+          "version": "909c172ce0fc045c2953644aa7b9c85a7d428447",
+          "checked_on": "2026-12-11",
+          "overlap": "unknown",
+          "weight_sha256": {
+            "piano_transcription.onnx": "0e451a3dc04c4eba1b7ba980264ccaeafe45b115252d3d5892bbc5764c45356e"
+          }
+        },
+        {
+          "model": "duet",
+          "version": "epoch83-v1",
+          "checked_on": "2026-12-11",
+          "overlap": "unknown",
+          "weight_sha256": {
+            "encoder.onnx": "122f12d10248f1b33e969484a25ea67fd84fe6a4e713c0b79f89f31463dd9ac6",
+            "decoder-cached.onnx": "f4b78ec9c80aa8775be39a9dfc1d63a12a02f93f118262abcd2975f45dcb86f4",
+            "cross-cache.onnx": "d2d0afca2ce6a5dad7e7f44c30330fec83fc49ca0bc6869ce20257e6b952fcf9"
+          },
+          "evidence": "https://arxiv.org/html/2610.21467",
+          "note": "ASAP used for training and evaluation; this work and checkpoint partition are unknown."
+        }
+      ],
+      "reference_status": "MAESTRO performance MIDI; score alignment not independently verified",
+      "files": {
+        "input": {
+          "path": "audio/maestro-asap/schubert-664-1/audio.wav",
+          "sha256": "f160ac5e59593046fa6a4a0a8731f54e37e9e985a544be33d2144f95e8cbfab4"
+        },
+        "performance_reference": {
+          "path": "audio/maestro-asap/schubert-664-1/performance.mid",
+          "sha256": "d6df89f2941e14080d8067c9aafc214e7e6663e181a46c66123d212c88e0db2d"
+        }
+      }
+    }
+  ]
+}

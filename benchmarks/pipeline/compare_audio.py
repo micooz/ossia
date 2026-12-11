@@ -72,6 +72,18 @@ def compare(before, after, before_manifest, after_manifest, vary=()):
                 second = new.get(stage, {}).get(metric, {}).get("f1")
                 row[stage][metric] = {"before": first, "after": second,
                                       "delta": second - first if first is not None and second is not None else None}
+        if old.get("pedal_reference_policy") and old.get("pedal_reference_policy") == new.get("pedal_reference_policy"):
+            for stage, field in (("transcription_pedal_metrics", "reference_pedal_output_raw"),
+                                 ("playback_pedal_metrics", "both_pedal_extended")):
+                first = old.get(stage, {}).get(field, {}).get("onset_and_duration", {}).get("f1")
+                second = new.get(stage, {}).get(field, {}).get("onset_and_duration", {}).get("f1")
+                row[stage] = {"before": first, "after": second,
+                              "delta": second - first if first is not None and second is not None else None}
+        if old.get("author_frame_reference_sha256") and old.get("author_frame_reference_sha256") == new.get("author_frame_reference_sha256"):
+            first = old.get("author_frame_metrics", {}).get("author_frame_output_raw", {}).get("onset_and_duration", {}).get("f1")
+            second = new.get("author_frame_metrics", {}).get("author_frame_output_raw", {}).get("onset_and_duration", {}).get("f1")
+            row["author_frame_metrics"] = {"before": first, "after": second,
+                                           "delta": second - first if first is not None and second is not None else None}
     return rows
 
 

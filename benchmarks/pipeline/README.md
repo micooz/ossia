@@ -23,9 +23,9 @@ visual quality. See the [release checklist](../RELEASE.md) for broader checks.
 ## Corpus evaluation
 
 Evaluate note reconstruction and notation complexity against pinned score MIDI
-and visual references. The [MIDI corpus](../midi/corpus.json) includes score-generated MIDI, a recorded
+and visual references. The [MIDI corpus](../cases/midi/corpus.json) includes score-generated MIDI, a recorded
 piano performance, and manually revised note annotations from a flute
-performance. The [transcription corpus](../midi/corpus-transcription.json) adds an exploratory MuScriptor
+performance. The [transcription corpus](../cases/midi/corpus-transcription.json) adds an exploratory MuScriptor
 transcription of the flute recording. Cases are marked as development, holdout,
 or previously seen; report each input type separately. Score-generated input and
 reference MIDI are usually identical, so these cases test notation and playback
@@ -42,8 +42,8 @@ available port for each run.
 python3 -m venv /tmp/ossia-midi-eval
 /tmp/ossia-midi-eval/bin/pip install -r benchmarks/pipeline/requirements.txt
 cargo build -p ossia-desktop --no-default-features
-/tmp/ossia-midi-eval/bin/python benchmarks/pipeline/fetch.py --manifest benchmarks/midi/corpus.json --data-dir samples/data/midi-notation
-/tmp/ossia-midi-eval/bin/python benchmarks/pipeline/run.py --manifest benchmarks/midi/corpus.json --data-dir samples/data/midi-notation --output-dir .bench/midi-corpus-run-1 --beat-model-dir /path/to/beat-this-revision --port 18644
+/tmp/ossia-midi-eval/bin/python benchmarks/pipeline/fetch.py --manifest benchmarks/cases/midi/corpus.json --data-dir benchmarks/dataset/data/midi-notation
+/tmp/ossia-midi-eval/bin/python benchmarks/cases/run.py --manifest benchmarks/cases/midi/corpus.json --data-dir benchmarks/dataset/data/midi-notation --output-dir .bench/midi-corpus-run-1 --beat-model-dir /path/to/beat-this-revision --port 18644
 ```
 
 Beat This! cases require an installed model; without it, omit the model argument
@@ -63,8 +63,8 @@ The transcription cases use a separate manifest. Preparing them for the first
 time requires the model and CLI:
 
 ```sh
-/tmp/ossia-midi-eval/bin/python benchmarks/pipeline/fetch.py --manifest benchmarks/midi/corpus-transcription.json --data-dir samples/data/midi-notation --cli target/debug/ossia-desktop --muscriptor-dir /path/to/muscriptor-model
-/tmp/ossia-midi-eval/bin/python benchmarks/pipeline/run.py --manifest benchmarks/midi/corpus-transcription.json --data-dir samples/data/midi-notation --output-dir .bench/midi-transcription-run-1 --beat-model-dir /path/to/beat-this-revision --port 18645
+/tmp/ossia-midi-eval/bin/python benchmarks/pipeline/fetch.py --manifest benchmarks/cases/midi/corpus-transcription.json --data-dir benchmarks/dataset/data/midi-notation --cli target/debug/ossia-desktop --muscriptor-dir /path/to/muscriptor-model
+/tmp/ossia-midi-eval/bin/python benchmarks/cases/run.py --manifest benchmarks/cases/midi/corpus-transcription.json --data-dir benchmarks/dataset/data/midi-notation --output-dir .bench/midi-transcription-run-1 --beat-model-dir /path/to/beat-this-revision --port 18645
 ```
 
 Model files and generated MIDI are checked against the manifest. Report a hash
@@ -77,7 +77,7 @@ flutes family; this does not establish that the source is a piccolo.
 Rescore both runs with the same metrics before comparing different versions:
 
 ```sh
-/tmp/ossia-midi-eval/bin/python benchmarks/pipeline/rescore_midi.py --manifest /path/to/old-manifest.json --data-dir samples/data/midi-notation --run-dir /path/to/old-run --output .bench/old-scored.json
+/tmp/ossia-midi-eval/bin/python benchmarks/pipeline/rescore_midi.py --manifest /path/to/old-manifest.json --data-dir benchmarks/dataset/data/midi-notation --run-dir /path/to/old-run --output .bench/old-scored.json
 /tmp/ossia-midi-eval/bin/python benchmarks/pipeline/compare_midi.py --before .bench/old-scored.json --after /path/to/new-scored.json --before-manifest /path/to/old-manifest.json --after-manifest /path/to/new-manifest.json --output .bench/midi-comparison.json
 ```
 
@@ -137,17 +137,17 @@ licenses, derivations, and hashes. Some sources restrict commercial use or have
 mirror terms that require verification. Check score correspondence, repeats,
 and movement boundaries for each case.
 
-The [model corpus](../midi/corpus-models.json) runs the piano performance with
+The [model corpus](../cases/midi/corpus-models.json) runs the piano performance with
 DuET. Supply `--duet-model-dir` for this case. The main MIDI corpus evaluates
 the same performance with the MIDI grid and explicit Beat This! selection.
-The tracked [MIDI baseline](../midi/report/notation-corpus.json)
+The tracked [MIDI baseline](../cases/midi/report/notation-corpus.json)
 is generated from complete runs:
 
 ```sh
 .bench/midi-venv/bin/python benchmarks/pipeline/summarize.py \
-  --run corpus .bench/midi-corpus-run/results.json benchmarks/midi/corpus.json \
-  --run models .bench/midi-models-run/results.json benchmarks/midi/corpus-models.json \
-  --output benchmarks/midi/report/notation-corpus.json
+  --run corpus .bench/midi-corpus-run/results.json benchmarks/cases/midi/corpus.json \
+  --run models .bench/midi-models-run/results.json benchmarks/cases/midi/corpus-models.json \
+  --output benchmarks/cases/midi/report/notation-corpus.json
 ```
 
 Use the same interpreter and dependencies as the corpus run. The summary rejects
@@ -165,20 +165,20 @@ beat grid or score.
 
 ## Audio inputs
 
-[The piano corpus](../audio/mobimml-piano/corpus.json) uses the MAESTRO piano WAV and its performance MIDI;
-[the MuScriptor corpus](../audio/muscriptor/corpus.json) uses the URMP flute WAV, performance annotation
+[The piano corpus](../cases/audio/mobimml-piano/corpus.json) uses the MAESTRO piano WAV and its performance MIDI;
+[the MuScriptor corpus](../cases/audio/muscriptor/corpus.json) uses the URMP flute WAV, performance annotation
 and score MIDI. The latter runs MuScriptor both without a constraint and with
 the complete instrument set `flutes`. The model directory must be an installed
 revision, with the revision directory above `small-fp32` for MuScriptor.
 
 ```sh
-.bench/midi-venv/bin/python benchmarks/pipeline/run.py \
-  --manifest benchmarks/audio/mobimml-piano/corpus.json \
-  --data-dir samples/data --output-dir .bench/audio-piano-run \
+.bench/midi-venv/bin/python benchmarks/cases/run.py \
+  --manifest benchmarks/cases/audio/mobimml-piano/corpus.json \
+  --data-dir benchmarks/dataset/data --output-dir .bench/audio-piano-run \
   --audio-service mobimml-piano --audio-model-dir /path/to/mobimml-piano/REVISION
-.bench/midi-venv/bin/python benchmarks/pipeline/run.py \
-  --manifest benchmarks/audio/muscriptor/corpus.json \
-  --data-dir samples/data/midi-notation --output-dir .bench/audio-muscriptor-run \
+.bench/midi-venv/bin/python benchmarks/cases/run.py \
+  --manifest benchmarks/cases/audio/muscriptor/corpus.json \
+  --data-dir benchmarks/dataset/data/midi-notation --output-dir .bench/audio-muscriptor-run \
   --audio-service muscriptor-small-fp32 --audio-model-dir /path/to/muscriptor/REVISION/small-fp32
 ```
 
@@ -194,13 +194,42 @@ visual quality assessment. Beat This! and DuET can change inferred tempo or
 opening alignment, so absolute-seconds playback scores are diagnostic and do
 not alone establish notation quality. The sources are a small exploratory set; check
 dataset terms and training overlap before generalizing results.
+
+For a reference MIDI whose note-offs represent key releases, add
+`--pedal-reference key-release` when running or rescoring an audio corpus. The
+report retains the original note-off metrics and adds two diagnostic comparisons:
+reference notes extended by CC64 versus the transcription's raw note ends, and
+reference and playback notes both extended by their respective CC64 events.
+The latter estimates how MIDI sustain affects playback; it does not verify
+actual rendered audio. MobiMML's upstream training applies pedal extension to
+its note targets, so the first comparison is more appropriate than treating its
+predicted note ends as physical key releases.
+
+The approximation treats CC64 values 64–127 as down, operates per MIDI channel,
+ends sustained notes at pedal release, same-pitch reattack or the clip boundary,
+and records the number extended and cut at the boundary. Half-pedal behavior,
+damper mechanics, resonance, and decay are not measured. Missing reference CC64
+unsupported channel-mode controls, or overlapping same-pitch notes on one
+channel produce an explicit unavailable status.
+Use this option only when the reference note-off semantics are established;
+do not apply it to a reference whose note ends already include sustain.
+
+The PianoVAM corpus may additionally include its pinned author TSV as
+`author_note_labels` with `authorNoteLabelsFormat: pianovam-tsv`. Its published
+`key_offset` values must match the clipped reference MIDI note events to within
+two microseconds before `frame_offset` is compared with transcription output.
+The frame labels are MIDI/pedal-derived, not measured acoustic decay. To score
+retained runs without changing their recorded manifests, `rescore_audio.py`
+accepts `--pianovam-labels PATH --pianovam-labels-sha256 SHA256` for a
+single-case run. The result records the label hash and pedal policy; compare
+only runs with matching references, policies and evaluator hashes.
 Runs record the Git commit, dirty state and tracked-diff hash, and retain the
 tracked diff. Those records do not prove which source built the CLI; executable
 and evaluator hashes identify the files actually used.
 
 Use `summarize.py` as above, with the relevant audio run and manifest, to replace
-the [piano](../audio/mobimml-piano/report/maestro-sample.json) or
-[MuScriptor](../audio/muscriptor/report/urmp-flute.json)
+the [piano](../cases/audio/mobimml-piano/report/maestro-sample.json) or
+[MuScriptor](../cases/audio/muscriptor/report/urmp-flute.json)
 report. The complete artifacts remain under `.bench/`.
 
 Compare two audio runs with their original manifests:
@@ -223,7 +252,7 @@ without rerunning inference:
 
 ```sh
 .bench/midi-venv/bin/python benchmarks/pipeline/rescore_audio.py \
-  --manifest benchmarks/audio/mobimml-piano/corpus.json --data-dir samples/data \
+  --manifest benchmarks/cases/audio/mobimml-piano/corpus.json --data-dir benchmarks/dataset/data \
   --run-dir .bench/audio-piano-run --output .bench/audio-piano-run/rescored.json
 ```
 
@@ -243,5 +272,5 @@ kept in `.bench/`; the tracked summary records the failure stage and error kind
 when available, plus counts of losses and blocking diagnostics.
 
 ```sh
-/tmp/ossia-midi-eval/bin/python -m unittest discover -s benchmarks/pipeline -v
+/tmp/ossia-midi-eval/bin/python -m unittest discover -s tests/benchmarks/pipeline -v
 ```

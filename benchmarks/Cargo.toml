@@ -1,0 +1,25 @@
+[package]
+name = "ossia-benchmarks"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+
+[features]
+copisteria-profile = ["ossia-models/copisteria-profile"]
+homr = ["ossia-models/homr"]
+
+[dependencies]
+anyhow = "1"
+ossia-models = { path = "../packages/ossia-models" }
+
+[[bin]]
+name = "copisteria_profile"
+path = "cases/omr/copisteria/profile.rs"
+required-features = ["copisteria-profile"]
+
+[[bin]]
+name = "homr_native"
+path = "cases/omr/homr/native.rs"
+required-features = ["homr"]

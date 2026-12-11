@@ -1,0 +1,243 @@
+[
+  {
+    "id": "piano-grid",
+    "time_signatures": [[0, 4, 4]],
+    "tracks": [
+      {
+        "channel": 0,
+        "program": 0,
+        "notes": [
+          [60, 0, 480],
+          [64, 480, 480],
+          [67, 960, 960],
+          [48, 0, 1920]
+        ],
+        "controls": []
+      }
+    ]
+  },
+  {
+    "id": "piano-pedal",
+    "time_signatures": [[0, 4, 4]],
+    "tracks": [
+      {
+        "channel": 0,
+        "program": 0,
+        "notes": [
+          [60, 0, 480],
+          [64, 480, 480],
+          [67, 960, 480]
+        ],
+        "controls": [
+          [240, 64, 127],
+          [1200, 64, 0]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "piano-two-staff-pedal",
+    "time_signatures": [[0, 4, 4]],
+    "tracks": [
+      {
+        "channel": 0,
+        "program": 0,
+        "notes": [
+          [60, 0, 480],
+          [48, 0, 480]
+        ],
+        "controls": [
+          [240, 64, 127],
+          [1200, 64, 0]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "piano-bass-pedal",
+    "time_signatures": [[0, 4, 4]],
+    "tracks": [
+      {
+        "channel": 0,
+        "program": 0,
+        "notes": [
+          [48, 0, 480],
+          [50, 480, 480]
+        ],
+        "controls": [
+          [240, 64, 127],
+          [1200, 64, 0]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "flute-grid",
+    "time_signatures": [[0, 4, 4]],
+    "tracks": [
+      {
+        "channel": 0,
+        "program": 73,
+        "notes": [
+          [72, 0, 480],
+          [74, 480, 480],
+          [76, 960, 960]
+        ],
+        "controls": []
+      }
+    ]
+  },
+  {
+    "id": "cello-grid",
+    "time_signatures": [[0, 4, 4]],
+    "tracks": [
+      {
+        "channel": 0,
+        "program": 42,
+        "notes": [
+          [48, 0, 480],
+          [50, 480, 480],
+          [52, 960, 960]
+        ],
+        "controls": []
+      }
+    ]
+  },
+  {
+    "id": "guitar-grid",
+    "time_signatures": [[0, 4, 4]],
+    "tracks": [
+      {
+        "channel": 0,
+        "program": 24,
+        "notes": [
+          [60, 0, 480],
+          [64, 480, 480],
+          [67, 960, 960]
+        ],
+        "controls": []
+      }
+    ]
+  },
+  {
+    "id": "two-instruments",
+    "time_signatures": [[0, 4, 4]],
+    "tracks": [
+      {
+        "channel": 0,
+        "program": 0,
+        "notes": [[60, 0, 960]],
+        "controls": []
+      },
+      {
+        "channel": 1,
+        "program": 73,
+        "notes": [
+          [60, 0, 480],
+          [62, 480, 480]
+        ],
+        "controls": []
+      }
+    ]
+  },
+  {
+    "id": "two-instruments-pedal",
+    "time_signatures": [[0, 4, 4]],
+    "tracks": [
+      {
+        "channel": 0,
+        "program": 0,
+        "notes": [[60, 0, 480]],
+        "controls": [
+          [240, 64, 127],
+          [1200, 64, 0]
+        ]
+      },
+      {
+        "channel": 1,
+        "program": 73,
+        "notes": [[60, 0, 960]],
+        "controls": []
+      }
+    ]
+  },
+  {
+    "id": "two-channel-pedal",
+    "time_signatures": [[0, 4, 4]],
+    "tracks": [
+      {
+        "channel": 0,
+        "program": 0,
+        "notes": [[60, 0, 480]],
+        "controls": [
+          [240, 64, 127],
+          [1200, 64, 0]
+        ]
+      },
+      {
+        "channel": 1,
+        "program": 73,
+        "notes": [[60, 0, 960]],
+        "controls": [
+          [240, 64, 127],
+          [1200, 64, 0]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "half-pedal",
+    "time_signatures": [[0, 4, 4]],
+    "tracks": [
+      {
+        "channel": 0,
+        "program": 0,
+        "notes": [
+          [60, 0, 480],
+          [64, 480, 480]
+        ],
+        "controls": [
+          [240, 64, 80],
+          [1200, 64, 0]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "triplets",
+    "time_signatures": [[0, 4, 4]],
+    "tracks": [
+      {
+        "channel": 0,
+        "program": 0,
+        "notes": [
+          [60, 0, 160],
+          [62, 160, 160],
+          [64, 320, 160],
+          [65, 480, 480]
+        ],
+        "controls": []
+      }
+    ]
+  },
+  {
+    "id": "meter-change",
+    "time_signatures": [
+      [0, 3, 4],
+      [1440, 4, 4]
+    ],
+    "tracks": [
+      {
+        "channel": 0,
+        "program": 0,
+        "notes": [
+          [60, 0, 480],
+          [62, 480, 480],
+          [64, 960, 480],
+          [65, 1440, 480]
+        ],
+        "controls": []
+      }
+    ]
+  }
+]

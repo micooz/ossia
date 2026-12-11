@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["packages/ossia-*", "packages/desktop/src-tauri"]
+members = ["packages/ossia-*", "packages/desktop/src-tauri", "benchmarks"]
 default-members = [
   "packages/ossia-types",
   "packages/ossia-score",

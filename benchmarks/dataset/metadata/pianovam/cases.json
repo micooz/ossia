@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "id": "pianovam-2024-02-14",
+      "kind": "real",
+      "split": "development",
+      "source_groups": ["work-grieg-piano-concerto", "pianovam-participant-0"],
+      "source": {
+        "url": "https://huggingface.co/datasets/PianoVAM/PianoVAM_v1",
+        "license": "CC BY-NC 4.0 or CC BY-NC-SA 4.0 by revision; exact terms require clarification",
+        "first_publication": null,
+        "recording_date": "2024-02-14",
+        "recording_date_evidence": "Pinned author metadata_v1.json; author-reported, not independently verified",
+        "dataset_version": "4e2f4eee45470cbb90d4c7a31d4bbed64ae978d6",
+        "dataset_first_publication_evidence": "https://arxiv.org/abs/2509.08800"
+      },
+      "models": [
+        {
+          "model": "mobimml-piano",
+          "version": "909c172ce0fc045c2953644aa7b9c85a7d428447",
+          "checked_on": "2026-12-11",
+          "overlap": "unknown",
+          "weight_sha256": {
+            "piano_transcription.onnx": "0e451a3dc04c4eba1b7ba980264ccaeafe45b115252d3d5892bbc5764c45356e"
+          },
+          "checkpoint_publication": "2020-09-17",
+          "checkpoint_evidence": "https://zenodo.org/records/4034264",
+          "original_checkpoint_sha256": "c3fa9730725bf4a762f1c14bc80cd5986eacda01b026f5a4a2525cd607876141",
+          "note": "Author-reported 2024 recording is later than publication of the 2020 upstream checkpoint; exact first disclosure and installed ONNX build provenance remain unverified."
+        }
+      ],
+      "reference_status": "Author-synchronized Disklavier performance MIDI; score and event timing not independently verified",
+      "files": {
+        "input": {
+          "path": "benchmark/pianovam/Audio/2024-02-14_19-10-09.wav",
+          "sha256": "1e43761f3198d04d8314b5c2d826670bc96932b8c2c0f8b969ee3f8ed914b453"
+        },
+        "performance_reference": {
+          "path": "benchmark/pianovam/MIDI/2024-02-14_19-10-09.mid",
+          "sha256": "8743c7932a92d195ec4918a3cba2ffb9b3a45f30d5af53b50c4047fd50b38ec7"
+        },
+        "source_metadata": {
+          "path": "benchmark/pianovam/metadata_v1.json",
+          "sha256": "5be4f26ffd1119128ad956dae46898be6abb955a39c12a7e26ef8934fbba5a8e"
+        },
+        "author_note_labels": {
+          "path": "benchmark/pianovam/TSV/2024-02-14_19-10-09.tsv",
+          "sha256": "c200e706763d59214f80120c92b92bb6ed34190d0a4d49ca5b251d77d95a9cdc"
+        }
+      }
+    }
+  ]
+}

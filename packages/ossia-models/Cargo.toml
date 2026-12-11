@@ -68,13 +68,3 @@ path = "tests/mobimml_piano/native.rs"
 name = "copisteria_native"
 path = "tests/copisteria/native.rs"
 required-features = ["copisteria"]
-
-[[example]]
-name = "copisteria_profile"
-path = "../../benchmarks/omr/copisteria/profile.rs"
-required-features = ["copisteria-profile"]
-
-[[example]]
-name = "homr_native"
-path = "../../benchmarks/omr/homr/native.rs"
-required-features = ["homr"]

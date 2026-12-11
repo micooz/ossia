@@ -1,0 +1,147 @@
+[
+  {
+    "id": "kraisler-01",
+    "group": "real-performance",
+    "split": "development",
+    "instrument": "piano",
+    "modelService": "mobimml-piano",
+    "midiNotation": {
+      "engine": "ossia",
+      "beatSource": "midi"
+    },
+    "files": {
+      "alignment": {
+        "path": "benchmark/kraisler/alignment_match/01_PF.match",
+        "sha256": "a4336acc4c30145b3317439627f03d68b8b47ee586c9a8a2565111d6cd1efc84"
+      },
+      "performance_reference": {
+        "path": "benchmark/kraisler/performance_midi/01_PF.mid",
+        "sha256": "64a43b69b5de1433ac99b5267ae706688ba99487db9cf83425e20c62d1c1c41a"
+      },
+      "input": {
+        "path": "benchmark/kraisler/performance_wav/01_PF_dry.wav",
+        "sha256": "cfbb775aeabe930c2992793d42210b707f2cc5f447ecdd8e16092d78c144725d"
+      },
+      "score": {
+        "path": "benchmark/kraisler/score_musicxml/01_PF.musicxml",
+        "sha256": "b80749c2e3d64ac5afdf92b9c7c29219f5552b65b8a6e478d81ac3542ebb4131"
+      }
+    }
+  },
+  {
+    "id": "kraisler-02",
+    "group": "real-performance",
+    "split": "development",
+    "instrument": "piano",
+    "modelService": "mobimml-piano",
+    "midiNotation": {
+      "engine": "ossia",
+      "beatSource": "midi"
+    },
+    "files": {
+      "alignment": {
+        "path": "benchmark/kraisler/alignment_match/02_PF.match",
+        "sha256": "e8ae9fdde12257b35b06df6225cbf7d35916c0a26458623b82f433c230310606"
+      },
+      "performance_reference": {
+        "path": "benchmark/kraisler/performance_midi/02_PF.mid",
+        "sha256": "461ab5fcbb56e9a09edcd8ea899ad4e169b820257e21e32e0969212781d35078"
+      },
+      "input": {
+        "path": "benchmark/kraisler/performance_wav/02_PF_dry.wav",
+        "sha256": "2a569f9a99c1a34346d5c677fc2c5489f58f7a7d00e13dc479ab0e88cd1f5cf4"
+      },
+      "score": {
+        "path": "benchmark/kraisler/score_musicxml/02_PF.musicxml",
+        "sha256": "4d62f526d0281cf54100ac32fb9ba4cb9feed24807dda205b6429a8f935f7b82"
+      }
+    }
+  },
+  {
+    "id": "kraisler-03",
+    "group": "real-performance",
+    "split": "development",
+    "instrument": "piano",
+    "modelService": "mobimml-piano",
+    "midiNotation": {
+      "engine": "ossia",
+      "beatSource": "midi"
+    },
+    "files": {
+      "alignment": {
+        "path": "benchmark/kraisler/alignment_match/03_PF.match",
+        "sha256": "97c661a2b4e9b5c2024e5db1e384d8ed9e4718c51587a6a150a0d8440f6397af"
+      },
+      "performance_reference": {
+        "path": "benchmark/kraisler/performance_midi/03_PF.mid",
+        "sha256": "704a86164de17d6e963b95a56b7af2a38e74270ed90880a192d354fdd6f75e73"
+      },
+      "input": {
+        "path": "benchmark/kraisler/performance_wav/03_PF_dry.wav",
+        "sha256": "eef8b818ffb73872932383705b85c2fad120af985503dc4156b35501062b8d4a"
+      },
+      "score": {
+        "path": "benchmark/kraisler/score_musicxml/03_PF.musicxml",
+        "sha256": "a902eac6eb9ef4bdc7f4b972491ea6b722b0dee8ec99d295c873f8d3f0a0572f"
+      }
+    }
+  },
+  {
+    "id": "kraisler-04",
+    "group": "real-performance",
+    "split": "development",
+    "instrument": "piano",
+    "modelService": "mobimml-piano",
+    "midiNotation": {
+      "engine": "ossia",
+      "beatSource": "midi"
+    },
+    "files": {
+      "alignment": {
+        "path": "benchmark/kraisler/alignment_match/04_PF.match",
+        "sha256": "9cb70293e797434b5d08aeee843a07a2d9232d176a692728e836654d5f822c95"
+      },
+      "performance_reference": {
+        "path": "benchmark/kraisler/performance_midi/04_PF.mid",
+        "sha256": "22a0b03d74e162927f3a88319a231bfdf863ad8906cfa5554a1992c83b82da84"
+      },
+      "input": {
+        "path": "benchmark/kraisler/performance_wav/04_PF_dry.wav",
+        "sha256": "26cf53a92d3b62d9f3dc6aacb438f50c7f37116e7936137277c7ced0f08edf28"
+      },
+      "score": {
+        "path": "benchmark/kraisler/score_musicxml/04_PF.musicxml",
+        "sha256": "13df44e370c9338ecedd6c975ae3efba9d36e042bc823b3e011025aff7c01265"
+      }
+    }
+  },
+  {
+    "id": "kraisler-05",
+    "group": "real-performance",
+    "split": "development",
+    "instrument": "piano",
+    "modelService": "mobimml-piano",
+    "midiNotation": {
+      "engine": "ossia",
+      "beatSource": "midi"
+    },
+    "files": {
+      "alignment": {
+        "path": "benchmark/kraisler/alignment_match/05_PF.match",
+        "sha256": "121fa341e429b5448e41d5d8ea06b628a45c8250c7489882c99ce12f2ed5d7d5"
+      },
+      "performance_reference": {
+        "path": "benchmark/kraisler/performance_midi/05_PF.mid",
+        "sha256": "6239bc821cf77b075154d7e9df6918761ddaa4137587737f91d672d02acbedf5"
+      },
+      "input": {
+        "path": "benchmark/kraisler/performance_wav/05_PF_dry.wav",
+        "sha256": "47cc6bce3558ceb829ad7a2086fae9d41800553b9529584e2d4c07a8044478d3"
+      },
+      "score": {
+        "path": "benchmark/kraisler/score_musicxml/05_PF.musicxml",
+        "sha256": "87bbb3ce203b9e909c2556d54bef58ae88384ec5b4f499ff10ab51a2d6edc77d"
+      }
+    }
+  }
+]

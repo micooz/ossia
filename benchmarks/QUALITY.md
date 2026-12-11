@@ -29,46 +29,46 @@ datasets and unit or integration tests, and state their limits.
 
 The table summarizes the gaps that matter for the next baseline work:
 
-| Route  | Existing evidence                                                                                                       | Missing evidence                                                                                   |
-| ------ | ----------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| S1     | Real-engine score fixtures; selected real-backend browser workflows                                                     | Broader independently checked source-to-display, playback and export cases                         |
-| S2, S3 | Community corpus, focused independent MIDI checks, worker comparison and native import/export                           | Complete notation fidelity and product import/UI quality across a representative corpus            |
-| O1     | [Same-input scan comparison](omr/report/README.md), including a controlled 2× scan run; Audiveris process and API tests | Wider independently checked Audiveris-to-final-score corpus and more scan resolutions              |
-| O2     | [Scan-to-score baseline](omr/README.md); worker benchmark and targeted model tests                                      | Broader scan/photo corpus with independently checked rhythm, voices and notation references        |
-| O3     | Same-input scan comparison, native recognition comparison and CLI/backend conversion comparison                         | Broader independent final-score quality and multipage accuracy                                     |
-| O4     | Backend remote-service and API tests; one controlled loopback API check                                                 | Outside the baseline scope                                                                         |
-| O5     | Enhancement operation tests; one paired low-resolution scan                                                             | Broader same-image enhancement-to-final-score comparisons                                          |
-| M1–M3  | [MIDI baseline](midi/report/notation-corpus.json), corpus evaluation and beat-grid unit tests                           | More performance inputs, independent alignment, score/voice/visual quality and per-case provenance |
-| M4     | MIDI baseline on one piano performance, DuET feature and MusicXML tests                                                 | Representative piano performance corpus and independently aligned score quality                    |
-| A1     | [Piano WAV baseline](audio/mobimml-piano/report/maestro-sample.json), adapter and model tests                           | More recordings and independently aligned notation references                                      |
-| A2     | [MuScriptor WAV baseline](audio/muscriptor/report/urmp-flute.json), adapter and decoder tests                           | More recordings, model variants and independently aligned notation references                      |
+| Route  | Existing evidence                                                                                                             | Missing evidence                                                                                   |
+| ------ | ----------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| S1     | Real-engine score fixtures; selected real-backend browser workflows                                                           | Broader independently checked source-to-display, playback and export cases                         |
+| S2, S3 | Community corpus, focused independent MIDI checks, worker comparison and native import/export                                 | Complete notation fidelity and product import/UI quality across a representative corpus            |
+| O1     | [Same-input scan comparison](cases/omr/report/README.md), including a controlled 2× scan run; Audiveris process and API tests | Wider independently checked Audiveris-to-final-score corpus and more scan resolutions              |
+| O2     | [Scan-to-score baseline](cases/omr/README.md); worker benchmark and targeted model tests                                      | Broader scan/photo corpus with independently checked rhythm, voices and notation references        |
+| O3     | Same-input scan comparison, native recognition comparison and CLI/backend conversion comparison                               | Broader independent final-score quality and multipage accuracy                                     |
+| O4     | Backend remote-service and API tests; one controlled loopback API check                                                       | Outside the baseline scope                                                                         |
+| O5     | Enhancement operation tests; one paired low-resolution scan                                                                   | Broader same-image enhancement-to-final-score comparisons                                          |
+| M1–M3  | [MIDI baseline](cases/midi/report/notation-corpus.json), corpus evaluation and beat-grid unit tests                           | More performance inputs, independent alignment, score/voice/visual quality and per-case provenance |
+| M4     | MIDI baseline on one piano performance, DuET feature and MusicXML tests                                                       | Representative piano performance corpus and independently aligned score quality                    |
+| A1     | [Piano WAV baseline](cases/audio/mobimml-piano/report/maestro-sample.json), adapter and model tests                           | More recordings and independently aligned notation references                                      |
+| A2     | [MuScriptor WAV baseline](cases/audio/muscriptor/report/urmp-flute.json), adapter and decoder tests                           | More recordings, model variants and independently aligned notation references                      |
 
 See [verification](../docs/verify.md) for exact commands and prerequisites,
-[samples](../samples/README.md) for provenance and acquisition, and each
+[samples](dataset/README.md) for provenance and acquisition, and each
 benchmark README for its metrics. The MusicXML corpus separates conversion and
 rendering of 185 inputs from scoped independent MIDI checks for ten inputs;
 neither implies general fidelity. Existing MIDI corpus split labels should be
 reviewed for overlap with the model or rules under evaluation.
 
-The exploratory [audio model routes](audio/mobimml-piano/report/model-routes.json)
-and [MuScriptor variants](audio/muscriptor/report/model-routes.json) additionally
+The exploratory [audio model routes](cases/audio/mobimml-piano/report/model-routes.json)
+and [MuScriptor variants](cases/audio/muscriptor/report/model-routes.json) additionally
 exercise WAV through Beat This! and piano transcription through DuET. The
-[enhancement probes](omr/report/enhancement-routes.json) exercise x2 and x4
+[enhancement probes](cases/omr/report/enhancement-routes.json) exercise x2 and x4
 with local OMR services. These are single-input route probes, not broad model
 coverage. Failure and unscored cases remain in the reports. Legacy MuScriptor
 medium INT4 is filtered from current user selections; its rejected probe does
 not measure inference.
 
-The [expanded piano](audio/mobimml-piano/report/maestro-performances.json),
-[instrument audio](audio/muscriptor/report/urmp-performances.json), and
-[instrument MIDI](midi/report/urmp-performance.json) reports add exploratory performance
+The [expanded piano](cases/audio/mobimml-piano/report/maestro-performances.json),
+[instrument audio](cases/audio/muscriptor/report/urmp-performances.json), and
+[instrument MIDI](cases/midi/report/urmp-performance.json) reports add exploratory performance
 examples. URMP score tracks are not yet aligned independently to the recordings;
 audio performance-event comparisons and score-time comparisons answer different
 questions. The MAESTRO excerpts require the separately acquired source files.
 
-[GuitarSet](audio/muscriptor/report/guitarset.json) adds paired solo and
-accompaniment excerpts from six players; the [source audit](audio/muscriptor/report/guitarset-source-audit.json)
-checks their annotations and audio alignment. [OpenScore](omr/openscore/README.md)
+[GuitarSet](cases/audio/muscriptor/report/guitarset.json) adds paired solo and
+accompaniment excerpts from six players; the [source audit](cases/audio/muscriptor/report/guitarset-source-audit.json)
+checks their annotations and audio alignment. [OpenScore](cases/omr/openscore/README.md)
 adds ten digitally rendered Lieder pages from different composers, with
 separate pitch-bag and playback diagnostics. Neither corpus is a verified model
 holdout. The OpenScore part-grouping mismatch makes all strict part-and-measure
@@ -141,15 +141,15 @@ Keep an existing benchmark until its inputs, assertions, failure conditions and
 execution frequency are covered by a replacement. The current fast check and
 end-to-end reports do not replace these checks:
 
-- The [MIDI benchmark](midi/README.md) and `check_conversion.py` exercise pedal
+- The [MIDI benchmark](cases/midi/README.md) and `check_conversion.py` exercise pedal
   timing, MIDI channels, instrument programs and the experimental converter.
-- [Copisteria](omr/copisteria/README.md) includes digitally rendered score
+- [Copisteria](cases/omr/copisteria/README.md) includes digitally rendered score
   inputs, repeat endings, first-pass resolution and stage-level profiling.
   Its ordered-pitch scorer is also used by the OMR baseline.
-- [homr](omr/homr/README.md) compares upstream and native recognition and
+- [homr](cases/omr/homr/README.md) compares upstream and native recognition and
   measures process resource usage.
-- The [MusicXML benchmark](musicxml/README.md) and
-  [MuScriptor decoder benchmark](audio/muscriptor/decoder/benchmark_decoder.py)
+- The [MusicXML benchmark](cases/musicxml/README.md) and
+  [MuScriptor decoder benchmark](cases/audio/muscriptor/decoder/benchmark_decoder.py)
   check converter semantics and decoder performance respectively.
 
 `evaluate-rest-digits.py` is an exploratory OCR classifier experiment rather

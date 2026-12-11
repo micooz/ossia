@@ -27,7 +27,7 @@
       "limits": "Standalone converters; not complete semantic fidelity or desktop import."
     },
     "musicxml-benchmark": {
-      "path": "benchmarks/musicxml/README.md",
+      "path": "benchmarks/cases/musicxml/README.md",
       "kind": "benchmark",
       "coverage": "Product worker and musicxml2ly comparisons for targeted events, expressions and MIDI playback.",
       "limits": "No visual layout, audio or interactive editing; feature and input scope is limited."
@@ -39,25 +39,25 @@
       "limits": "Targeted import/export cases, not general fidelity."
     },
     "copisteria-scan-baseline": {
-      "path": "benchmarks/omr/README.md",
+      "path": "benchmarks/cases/omr/README.md",
       "kind": "benchmark",
       "coverage": "Five scanned pages through product import, rendering and MIDI; page-aligned reference and playback comparisons where available.",
       "limits": "Small development set; reference and model training overlap not fully independently verified; MusicXML re-export and metrics may be unavailable."
     },
     "omr-service-comparison": {
-      "path": "benchmarks/omr/report/README.md",
+      "path": "benchmarks/cases/omr/report/README.md",
       "kind": "benchmark",
       "coverage": "Five shared scans with Copisteria, homr and Audiveris; selected PDF, resize, enhancement, converter and loopback API probes.",
       "limits": "Small development set, single-case variant probes and controlled local API; deployed services and broad multipage accuracy are not established."
     },
     "omr-openscore": {
-      "path": "benchmarks/omr/openscore/README.md",
+      "path": "benchmarks/cases/omr/openscore/README.md",
       "kind": "benchmark",
       "coverage": "Ten digitally rendered Lieder pages through local OMR, with pitch-bag and playback diagnostics.",
       "limits": "Not scans; model training overlap and reference correctness are not fully verified; strict part-and-measure scores are unavailable."
     },
     "copisteria-benchmark": {
-      "path": "benchmarks/omr/copisteria/README.md",
+      "path": "benchmarks/cases/omr/copisteria/README.md",
       "kind": "benchmark",
       "coverage": "Three ASAP piano pages through recognition worker, musicxml2ly and MIDI; CollabScore pitch scorer and ending probes.",
       "limits": "Worker instead of backend import; digital pages, narrow references and no complete notation or UI quality."
@@ -69,13 +69,13 @@
       "limits": "Does not establish real-world end-to-end accuracy."
     },
     "homr-benchmark": {
-      "path": "benchmarks/omr/homr/README.md",
+      "path": "benchmarks/cases/omr/homr/README.md",
       "kind": "benchmark",
       "coverage": "Upstream versus native raster recognition; timings, XML comparisons and optional CollabScore pitch scoring.",
       "limits": "Raster worker comparison; matching output is not correctness and PDF or UI is not covered."
     },
     "homr-backend": {
-      "path": "benchmarks/omr/homr/compare_backend.py",
+      "path": "benchmarks/cases/omr/homr/compare_backend.py",
       "kind": "benchmark",
       "coverage": "CLI convert through a running backend compared with upstream output and process timing.",
       "limits": "Retains and compares intermediate MusicXML; not an independent final-score quality baseline or full import workflow."
@@ -105,7 +105,7 @@
       "limits": "No identified paired end-to-end OMR accuracy baseline."
     },
     "midi-benchmark": {
-      "path": "benchmarks/midi/README.md",
+      "path": "benchmarks/cases/midi/README.md",
       "kind": "benchmark",
       "coverage": "Product CLI conversion, generated and optional external MIDI, grid and Beat This!, event and pedal checks.",
       "limits": "Generated MIDI playback is not browser audio; visual quality, staff identity and all musical semantics are not established."
@@ -117,25 +117,25 @@
       "limits": "Transcription MIDI is imported as MIDI, so Beat This! uses synthesized audio; not WAV-to-score end-to-end. Split and model overlap require review."
     },
     "midi-baseline": {
-      "path": "benchmarks/midi/report/notation-corpus.json",
+      "path": "benchmarks/cases/midi/report/notation-corpus.json",
       "kind": "benchmark",
       "coverage": "Product MIDI import with grid, Beat This!, auto and DuET; PDF, LilyPond and playback MIDI with reference event metrics.",
       "limits": "Small corpus; performance/score alignment, visual quality and model training overlap are not established. Run Git state and some per-case model provenance were not recorded."
     },
     "audio-piano-baseline": {
-      "path": "benchmarks/audio/mobimml-piano/report/maestro-sample.json",
+      "path": "benchmarks/cases/audio/mobimml-piano/report/maestro-sample.json",
       "kind": "benchmark",
       "coverage": "One piano WAV through MobiMML, MIDI-grid notation, import and export; transcription and final playback compared with performance MIDI.",
       "limits": "One exploratory excerpt; no aligned score reference, visual review or independent training-overlap assessment."
     },
     "audio-muscriptor-baseline": {
-      "path": "benchmarks/audio/muscriptor/report/urmp-flute.json",
+      "path": "benchmarks/cases/audio/muscriptor/report/urmp-flute.json",
       "kind": "benchmark",
       "coverage": "One flute WAV through MuScriptor Small FP32, unconditioned and flute-conditioned, then notation, import and export; transcription and final playback compared with performance annotation.",
       "limits": "One exploratory excerpt; score-to-recording alignment, visual quality and model training overlap are not established."
     },
     "audio-guitarset": {
-      "path": "benchmarks/audio/muscriptor/report/guitarset.json",
+      "path": "benchmarks/cases/audio/muscriptor/report/guitarset.json",
       "kind": "benchmark",
       "coverage": "Twelve acoustic guitar recordings from six players through three MuScriptor variants and unconditioned Small, with transcription and playback metrics.",
       "limits": "Exploratory performance-note references; model training overlap, written score and visual fidelity are not established."
@@ -165,13 +165,13 @@
       "limits": "Adapter and decoder tests do not establish end-to-end transcription quality."
     },
     "muscriptor-performance": {
-      "path": "benchmarks/audio/muscriptor/decoder/benchmark_decoder.py",
+      "path": "benchmarks/cases/audio/muscriptor/decoder/benchmark_decoder.py",
       "kind": "benchmark",
       "coverage": "Decoder loading, CPU inference and peak memory.",
       "limits": "Performance only, not transcription accuracy."
     },
     "samples": {
-      "path": "samples/README.md",
+      "path": "benchmarks/dataset/README.md",
       "kind": "dataset_catalog",
       "coverage": "Pinned CollabScore, MusicOCR and URMP inputs, provenance and fetching instructions.",
       "limits": "Availability, rights, reference alignment and suitability vary; not by itself an evaluated baseline."

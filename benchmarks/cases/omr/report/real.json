@@ -1,0 +1,1454 @@
+{
+  "version": 1,
+  "runs": [
+    {
+      "label": "Copisteria 原图（1 页）",
+      "provenance": {
+        "route": "copisteria / lilypond",
+        "commit": "e2254e8a5a8c59056821ea256e30363b8d63ef02",
+        "tracked_diff_sha256": "cbd08f6302ebab30b4c41bde4e0996738c6bb579c95e70aba5c5eee7cddbf104",
+        "untracked_file_sha256": {
+          "benchmarks/dataset/README.md": "bfafed3ac353ee237a2889fba0a4769dfde21c5c4543ebb67bae1c0d9d3bf41d",
+          "benchmarks/dataset/fetch_debussy.py": "1eea356a4b7d511e1ad90c02c4e0e3014f68a97c2377c8f00334ca5b8235faa1",
+          "benchmarks/dataset/generate.py": "72dfb35b6c0be6a037793538b31032cd0560623ef612db51c1a0cfcec1b392e2",
+          "benchmarks/dataset/requirements.txt": "37388d31b89a33ae517e11a804d631f3dddface4eb150e44fff409f94633a23d",
+          "benchmarks/dataset/sampler.py": "96cbe99f1c7e88ff37cb15542ca4828ab6422685415d9ce0bc4eaf2d08739883",
+          "benchmarks/dataset/score.py": "917bb5451567e30cb029f04b64be9e534e51dd104cc13ba6412807fe816c4933",
+          "benchmarks/dataset/test_dataset.py": "dcc42b870e77b68abccda14bd29f72530829c68c9392053aaa0f4de7eeb6272a",
+          "benchmarks/dataset/validate.py": "6dbd468b0ed7fa35f77acb2479267527d7f0678c567fc7d14e29fce2d0a74fbd"
+        },
+        "cli_sha256": "275b79960cc4985a09788625e004db96ad93bce2dc777c8f8562a3d247cfe95c",
+        "engine_resources_sha256": "f4e7eccb5f81a76a1e4a70cd91a72dcd38793089b110e1c82e32331786600edd",
+        "cases_sha256": "22e58652bb1f653020857c8401680f3bba8f66c8d710b0899e03922cf9bc9be3",
+        "sample_catalog_sha256": "bc1a2354b9be924cfd3ca74e121aac85cd9d6329f4e7d25e1edb8a51f6d6cdb7",
+        "runner_sha256": "3aa148071e55546bcbaffb74d020a9a71df4fd043b67821fcc41d040babbb278",
+        "scorer_sha256": "2e2f39d16c5d8cad5bf3de3186a19db0e152a95bbacbc23a9958438405db30c4",
+        "structure_scorer_sha256": "6dd80be9450355d3f233b480079d0395d016e7da16b014aece8ecf02f2b06854",
+        "pitch_scorer_sha256": "3b269972b123d0186bfc9e53e014f07a88134a15de77eb9142e6ea82edb499c6",
+        "input_deriver_sha256": "b3b93f6c1ce8518d3e4f49618a2d6d013667f2accc0c8a88b2484373d3075245",
+        "midi_reader_sha256": "aaff57923b728165ecff4ab38a865905c012d0182a3ad446476832d6466715a0",
+        "model_revision_directory": "935a273ac188f733af745639a741adaaa180b118",
+        "model_sha256": {
+          "copista-28m-trunk.onnx": "28a60e3d85b15679ebc2cbd854db289a5525887ad2e843ed52f1cd624f238f92",
+          "copista-28m-verifier.onnx": "ead2cc870293504ebd2a3de9ba64b598b285306cae6fae84163c60a71d4d6ba5",
+          "copista-evidence.onnx": "37257aacbfab45243fe47fd24d22cee4d0e24e69c78e06e2736fb9e55fcac847",
+          "copista-meta.json": "4a378ecf378b3a90f4885b56af6c661c87cada5b5384ab65dacd74ff308de3e4"
+        },
+        "tessdata_sha256": {},
+        "enhancement_revision": null,
+        "enhancement_sha256": {},
+        "os": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+        "machine": "arm64",
+        "python": "3.13.11",
+        "mido": "1.3.3",
+        "pillow": "11.3.0",
+        "input_mode": "original",
+        "input_ids": ["12148_btv1b10073993b_f2"],
+        "service": "copisteria",
+        "converter": "lilypond",
+        "confirmation": "automatically confirm needs-confirmation for benchmark; retain reports"
+      },
+      "cases": [
+        {
+          "id": "12148_btv1b10073993b_f2",
+          "split": "development",
+          "stage": "import",
+          "status": "error",
+          "input_sha256": {
+            "jpg": "6cf197c7234c2dffda7de961f78cc280432961f7caa70fac1ba4154df5d7f181",
+            "musicxml": "6e86365425fe7597da8bed2432c892594d2c69898ebbee126884ae5e57a51d7d"
+          },
+          "derived_input_sha256": "6cf197c7234c2dffda7de961f78cc280432961f7caa70fac1ba4154df5d7f181",
+          "input_mode": "original",
+          "reference_measure_numbers": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13",
+            "14",
+            "15",
+            "16",
+            "17"
+          ],
+          "error": "import job: {'code': 'compile-failed', 'message': 'Copisteria worker failed: Copisteria worker: cannot decode page 1: Copisteria page exceeds the image size limit'}",
+          "seconds": 3.59
+        }
+      ],
+      "totals": {
+        "requested": 1,
+        "attempted": 1,
+        "completed": 0
+      }
+    },
+    {
+      "label": "Copisteria 缩小（5 页）",
+      "provenance": {
+        "route": "copisteria / lilypond",
+        "commit": "e2254e8a5a8c59056821ea256e30363b8d63ef02",
+        "tracked_diff_sha256": "9454f9322a0e3bf36901b7a4cf901ad45f12b1ed910a9f2572ba5cb9b76b1a65",
+        "untracked_file_sha256": {
+          "benchmarks/dataset/README.md": "15ee13b87d2bd8d80d0a8d31d4fcb0c2c00f275e278e3e2508408e91ca00fc95",
+          "benchmarks/dataset/fetch_debussy.py": "1eea356a4b7d511e1ad90c02c4e0e3014f68a97c2377c8f00334ca5b8235faa1",
+          "benchmarks/dataset/generate.py": "f3329f3d2c18b85abe0279d220a01553b8b2e6e788d679406b38eea31386e0f4",
+          "benchmarks/dataset/real-maestro-asap.json": "5baf04dd60d88235b7a122c2c93b656df6d2f8bf4a599565c729ddfcfb94af5a",
+          "benchmarks/dataset/report/audio-synthetic.json": "c72bfaae63730ae7171a411812e1c4638cc0af01afdfa7cb9152ae1e4712396b",
+          "benchmarks/dataset/report/midi-synthetic.json": "753eec8dc093a69e06951f13c4f08f6883ef4f2c227a2952f7218c378d011f58",
+          "benchmarks/dataset/report/omr-real.json": "37b8851d31828a3a7bd4ae9710b2102a9edd484c28e9403ab58161ce80648da7",
+          "benchmarks/dataset/report/omr-synthetic.json": "0c32b503edb54092c3f1b456b7d8ebedcd01b20d80cc2cace1fefe73de361221",
+          "benchmarks/dataset/requirements.txt": "37388d31b89a33ae517e11a804d631f3dddface4eb150e44fff409f94633a23d",
+          "benchmarks/dataset/sampler.py": "96cbe99f1c7e88ff37cb15542ca4828ab6422685415d9ce0bc4eaf2d08739883",
+          "benchmarks/dataset/score.py": "917bb5451567e30cb029f04b64be9e534e51dd104cc13ba6412807fe816c4933",
+          "benchmarks/dataset/summarize_omr.py": "12961d55dea2ddee6b42d3f06acd4a0542b29988b588292f513d42c70cbfbecc",
+          "benchmarks/dataset/test_dataset.py": "49d35527a458393583a1ccdc8df504102f153fa7942c24e7d2fd9cd96483af8d",
+          "benchmarks/dataset/validate.py": "6dbd468b0ed7fa35f77acb2479267527d7f0678c567fc7d14e29fce2d0a74fbd"
+        },
+        "cli_sha256": "275b79960cc4985a09788625e004db96ad93bce2dc777c8f8562a3d247cfe95c",
+        "engine_resources_sha256": "f4e7eccb5f81a76a1e4a70cd91a72dcd38793089b110e1c82e32331786600edd",
+        "cases_sha256": "22e58652bb1f653020857c8401680f3bba8f66c8d710b0899e03922cf9bc9be3",
+        "sample_catalog_sha256": "bc1a2354b9be924cfd3ca74e121aac85cd9d6329f4e7d25e1edb8a51f6d6cdb7",
+        "runner_sha256": "3aa148071e55546bcbaffb74d020a9a71df4fd043b67821fcc41d040babbb278",
+        "scorer_sha256": "2e2f39d16c5d8cad5bf3de3186a19db0e152a95bbacbc23a9958438405db30c4",
+        "structure_scorer_sha256": "6dd80be9450355d3f233b480079d0395d016e7da16b014aece8ecf02f2b06854",
+        "pitch_scorer_sha256": "3b269972b123d0186bfc9e53e014f07a88134a15de77eb9142e6ea82edb499c6",
+        "input_deriver_sha256": "b3b93f6c1ce8518d3e4f49618a2d6d013667f2accc0c8a88b2484373d3075245",
+        "midi_reader_sha256": "aaff57923b728165ecff4ab38a865905c012d0182a3ad446476832d6466715a0",
+        "model_revision_directory": "935a273ac188f733af745639a741adaaa180b118",
+        "model_sha256": {
+          "copista-28m-trunk.onnx": "28a60e3d85b15679ebc2cbd854db289a5525887ad2e843ed52f1cd624f238f92",
+          "copista-28m-verifier.onnx": "ead2cc870293504ebd2a3de9ba64b598b285306cae6fae84163c60a71d4d6ba5",
+          "copista-evidence.onnx": "37257aacbfab45243fe47fd24d22cee4d0e24e69c78e06e2736fb9e55fcac847",
+          "copista-meta.json": "4a378ecf378b3a90f4885b56af6c661c87cada5b5384ab65dacd74ff308de3e4"
+        },
+        "tessdata_sha256": {},
+        "enhancement_revision": null,
+        "enhancement_sha256": {},
+        "os": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+        "machine": "arm64",
+        "python": "3.13.11",
+        "mido": "1.3.3",
+        "pillow": "11.3.0",
+        "input_mode": "low-resolution",
+        "input_ids": [
+          "12148_btv1b10073993b_f2",
+          "12148_btv1b10073993b_f4",
+          "12148_btv1b10073993b_f5",
+          "12148_btv1b100758011_f10",
+          "12148_btv1b100758011_f21"
+        ],
+        "service": "copisteria",
+        "converter": "lilypond",
+        "confirmation": "automatically confirm needs-confirmation for benchmark; retain reports"
+      },
+      "cases": [
+        {
+          "id": "12148_btv1b10073993b_f2",
+          "split": "development",
+          "stage": "complete",
+          "status": "ok",
+          "input_sha256": {
+            "jpg": "6cf197c7234c2dffda7de961f78cc280432961f7caa70fac1ba4154df5d7f181",
+            "musicxml": "6e86365425fe7597da8bed2432c892594d2c69898ebbee126884ae5e57a51d7d"
+          },
+          "derived_input_sha256": "1ccabae7842c8c2e3789e8e5ffd37fd2617eea4972c8dbcd352eae48429e744b",
+          "input_mode": "low-resolution",
+          "reference_measure_numbers": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13",
+            "14",
+            "15",
+            "16",
+            "17"
+          ],
+          "import_status": "needs-confirmation",
+          "losses": [
+            "MusicXML measures exceed the time signature (3, 7, 12, 13, 14); timing and page layout may be incorrect",
+            "musicxml2ly: warning: Grace note with no following music: <musicexp.SequentialMusic object at <address>>",
+            "musicxml2ly: warning: Negative skip -1 (from position 63/8 to 55/8)",
+            "musicxml2ly: warning: Negative skip -1 (from position 8 to 7)",
+            "musicxml2ly: warning: Negative skip -1/12 (from position 25/3 to 33/4)",
+            "musicxml2ly: warning: Negative skip -1/2 (from position 27/4 to 25/4)",
+            "musicxml2ly: warning: Negative skip -1/2 (from position 3/4 to 1/4)",
+            "musicxml2ly: warning: Negative skip -1/2 (from position 95/8 to 91/8)",
+            "musicxml2ly: warning: Negative skip -1/4 (from position 1/2 to 1/4)",
+            "musicxml2ly: warning: Negative skip -1/4 (from position 25/2 to 49/4)",
+            "musicxml2ly: warning: Negative skip -1/4 (from position 93/8 to 91/8)",
+            "musicxml2ly: warning: Negative skip -1/4 (from position 95/8 to 93/8)",
+            "musicxml2ly: warning: Negative skip -1/8 (from position 87/8 to 43/4)",
+            "musicxml2ly: warning: Negative skip -1/8 (from position 93/8 to 23/2)",
+            "musicxml2ly: warning: Negative skip -1/8 (from position 95/8 to 47/4)",
+            "musicxml2ly: warning: Negative skip -103/24 (from position 185/12 to 89/8)",
+            "musicxml2ly: warning: Negative skip -103/24 (from position 367/24 to 11)",
+            "musicxml2ly: warning: Negative skip -103/24 (from position 373/24 to 45/4)",
+            "musicxml2ly: warning: Negative skip -11/24 (from position 93/8 to 67/6)",
+            "musicxml2ly: warning: Negative skip -11/3 (from position 85/6 to 21/2)",
+            "musicxml2ly: warning: Negative skip -11/8 (from position 35/4 to 59/8)",
+            "musicxml2ly: warning: Negative skip -11/8 (from position 69/8 to 29/4)",
+            "musicxml2ly: warning: Negative skip -13/24 (from position 93/8 to 133/12)",
+            "musicxml2ly: warning: Negative skip -13/6 (from position 131/12 to 35/4)",
+            "musicxml2ly: warning: Negative skip -13/6 (from position 137/12 to 37/4)",
+            "musicxml2ly: warning: Negative skip -13/6 (from position 277/24 to 75/8)",
+            "musicxml2ly: warning: Negative skip -13/6 (from position 35/3 to 19/2)",
+            "musicxml2ly: warning: Negative skip -13/6 (from position 65/6 to 26/3)",
+            "musicxml2ly: warning: Negative skip -13/6 (from position 67/6 to 9)",
+            "musicxml2ly: warning: Negative skip -139/48 (from position 451/48 to 13/2)",
+            "musicxml2ly: warning: Negative skip -143/48 (from position 455/48 to 13/2)",
+            "musicxml2ly: warning: Negative skip -15/8 (from position 17/8 to 1/4)",
+            "musicxml2ly: warning: Negative skip -15/8 (from position 251/24 to 103/12)",
+            "musicxml2ly: warning: Negative skip -15/8 (from position 83/8 to 17/2)",
+            "musicxml2ly: warning: Negative skip -163/48 (from position 511/48 to 29/4)",
+            "musicxml2ly: warning: Negative skip -167/48 (from position 173/16 to 22/3)",
+            "musicxml2ly: warning: Negative skip -167/48 (from position 515/48 to 29/4)",
+            "musicxml2ly: warning: Negative skip -175/16 (from position 351/16 to 11)",
+            "musicxml2ly: warning: Negative skip -175/48 (from position 177/16 to 89/12)",
+            "musicxml2ly: warning: Negative skip -179/16 (from position 1069/48 to 133/12)",
+            "musicxml2ly: warning: Negative skip -179/48 (from position 535/48 to 89/12)",
+            "musicxml2ly: warning: Negative skip -179/48 (from position 539/48 to 15/2)",
+            "musicxml2ly: warning: Negative skip -179/48 (from position 551/48 to 31/4)",
+            "musicxml2ly: warning: Negative skip -187/48 (from position 197/16 to 101/12)",
+            "musicxml2ly: warning: Negative skip -187/48 (from position 547/48 to 15/2)",
+            "musicxml2ly: warning: Negative skip -19/12 (from position 115/12 to 8)",
+            "musicxml2ly: warning: Negative skip -19/12 (from position 119/12 to 25/3)",
+            "musicxml2ly: warning: Negative skip -19/12 (from position 233/24 to 65/8)",
+            "musicxml2ly: warning: Negative skip -19/12 (from position 28/3 to 31/4)",
+            "musicxml2ly: warning: Negative skip -19/12 (from position 59/6 to 33/4)",
+            "musicxml2ly: warning: Negative skip -191/48 (from position 197/16 to 25/3)",
+            "musicxml2ly: warning: Negative skip -191/48 (from position 587/48 to 33/4)",
+            "musicxml2ly: warning: Negative skip -191/48 (from position 595/48 to 101/12)",
+            "musicxml2ly: warning: Negative skip -197/48 (from position 569/48 to 31/4)",
+            "musicxml2ly: warning: Negative skip -199/48 (from position 607/48 to 17/2)",
+            "musicxml2ly: warning: Negative skip -199/48 (from position 611/48 to 103/12)",
+            "musicxml2ly: warning: Negative skip -2 (from position 127/12 to 103/12)",
+            "musicxml2ly: warning: Negative skip -203/48 (from position 205/16 to 103/12)",
+            "musicxml2ly: warning: Negative skip -203/48 (from position 619/48 to 26/3)",
+            "musicxml2ly: warning: Negative skip -203/48 (from position 749/48 to 91/8)",
+            "musicxml2ly: warning: Negative skip -209/48 (from position 755/48 to 91/8)",
+            "musicxml2ly: warning: Negative skip -209/48 (from position 761/48 to 23/2)",
+            "musicxml2ly: warning: Negative skip -209/48 (from position 773/48 to 47/4)",
+            "musicxml2ly: warning: Negative skip -209/48 (from position 779/48 to 95/8)",
+            "musicxml2ly: warning: Negative skip -211/48 (from position 209/16 to 26/3)",
+            "musicxml2ly: warning: Negative skip -211/48 (from position 631/48 to 35/4)",
+            "musicxml2ly: warning: Negative skip -215/48 (from position 785/48 to 95/8)",
+            "musicxml2ly: warning: Negative skip -217/48 (from position 637/48 to 35/4)",
+            "musicxml2ly: warning: Negative skip -217/48 (from position 661/48 to 37/4)",
+            "musicxml2ly: warning: Negative skip -223/48 (from position 643/48 to 35/4)",
+            "musicxml2ly: warning: Negative skip -223/48 (from position 649/48 to 71/8)",
+            "musicxml2ly: warning: Negative skip -223/48 (from position 667/48 to 37/4)",
+            "musicxml2ly: warning: Negative skip -227/48 (from position 653/48 to 71/8)",
+            "musicxml2ly: warning: Negative skip -229/48 (from position 673/48 to 37/4)",
+            "musicxml2ly: warning: Negative skip -23/12 (from position 21/2 to 103/12)",
+            "musicxml2ly: warning: Negative skip -23/16 (from position 77/16 to 27/8)",
+            "musicxml2ly: warning: Negative skip -23/16 (from position 79/16 to 7/2)",
+            "musicxml2ly: warning: Negative skip -235/48 (from position 679/48 to 37/4)",
+            "musicxml2ly: warning: Negative skip -235/48 (from position 685/48 to 75/8)",
+            "musicxml2ly: warning: Negative skip -241/48 (from position 691/48 to 75/8)",
+            "musicxml2ly: warning: Negative skip -247/48 (from position 697/48 to 75/8)",
+            "musicxml2ly: warning: Negative skip -247/48 (from position 703/48 to 19/2)",
+            "musicxml2ly: warning: Negative skip -25/12 (from position 32/3 to 103/12)",
+            "musicxml2ly: warning: Negative skip -25/12 (from position 43/4 to 26/3)",
+            "musicxml2ly: warning: Negative skip -25/16 (from position 81/16 to 7/2)",
+            "musicxml2ly: warning: Negative skip -25/16 (from position 83/16 to 29/8)",
+            "musicxml2ly: warning: Negative skip -25/16 (from position 87/16 to 31/8)",
+            "musicxml2ly: warning: Negative skip -25/16 (from position 89/16 to 4)",
+            "musicxml2ly: warning: Negative skip -25/16 (from position 93/16 to 17/4)",
+            "musicxml2ly: warning: Negative skip -253/48 (from position 709/48 to 19/2)",
+            "musicxml2ly: warning: Negative skip -259/48 (from position 715/48 to 19/2)",
+            "musicxml2ly: warning: Negative skip -259/48 (from position 721/48 to 77/8)",
+            "musicxml2ly: warning: Negative skip -263/48 (from position 791/48 to 11)",
+            "musicxml2ly: warning: Negative skip -263/48 (from position 797/48 to 89/8)",
+            "musicxml2ly: warning: Negative skip -269/48 (from position 803/48 to 89/8)",
+            "musicxml2ly: warning: Negative skip -277/48 (from position 739/48 to 77/8)",
+            "musicxml2ly: warning: Negative skip -281/48 (from position 809/48 to 11)",
+            "musicxml2ly: warning: Negative skip -283/48 (from position 775/48 to 41/4)",
+            "musicxml2ly: warning: Negative skip -289/48 (from position 781/48 to 41/4)",
+            "musicxml2ly: warning: Negative skip -29/12 (from position 289/24 to 77/8)",
+            "musicxml2ly: warning: Negative skip -29/12 (from position 73/6 to 39/4)",
+            "musicxml2ly: warning: Negative skip -295/48 (from position 757/48 to 77/8)",
+            "musicxml2ly: warning: Negative skip -295/48 (from position 787/48 to 41/4)",
+            "musicxml2ly: warning: Negative skip -295/48 (from position 793/48 to 83/8)",
+            "musicxml2ly: warning: Negative skip -3/2 (from position 19/4 to 13/4)",
+            "musicxml2ly: warning: Negative skip -3/2 (from position 27/4 to 21/4)",
+            "musicxml2ly: warning: Negative skip -3/4 (from position 15/2 to 27/4)",
+            "musicxml2ly: warning: Negative skip -3/4 (from position 25/2 to 47/4)",
+            "musicxml2ly: warning: Negative skip -3/4 (from position 27/4 to 6)",
+            "musicxml2ly: warning: Negative skip -3/4 (from position 3/4 to 0)",
+            "musicxml2ly: warning: Negative skip -3/4 (from position 59/8 to 53/8)",
+            "musicxml2ly: warning: Negative skip -3/4 (from position 7 to 25/4)",
+            "musicxml2ly: warning: Negative skip -3/4 (from position 95/8 to 89/8)",
+            "musicxml2ly: warning: Negative skip -3/8 (from position 93/8 to 45/4)",
+            "musicxml2ly: warning: Negative skip -3/8 (from position 95/8 to 23/2)",
+            "musicxml2ly: warning: Negative skip -301/48 (from position 799/48 to 83/8)",
+            "musicxml2ly: warning: Negative skip -307/48 (from position 805/48 to 83/8)",
+            "musicxml2ly: warning: Negative skip -307/48 (from position 811/48 to 21/2)",
+            "musicxml2ly: warning: Negative skip -313/48 (from position 817/48 to 21/2)",
+            "musicxml2ly: warning: Negative skip -313/48 (from position 823/48 to 85/8)",
+            "musicxml2ly: warning: Negative skip -317/48 (from position 845/48 to 11)",
+            "musicxml2ly: warning: Negative skip -319/48 (from position 829/48 to 85/8)",
+            "musicxml2ly: warning: Negative skip -319/48 (from position 835/48 to 43/4)",
+            "musicxml2ly: warning: Negative skip -319/48 (from position 841/48 to 87/8)",
+            "musicxml2ly: warning: Negative skip -325/48 (from position 847/48 to 87/8)",
+            "musicxml2ly: warning: Negative skip -337/48 (from position 853/48 to 43/4)",
+            "musicxml2ly: warning: Negative skip -349/48 (from position 865/48 to 43/4)",
+            "musicxml2ly: warning: Negative skip -35/12 (from position 79/6 to 41/4)",
+            "musicxml2ly: warning: Negative skip -35/24 (from position 107/12 to 179/24)",
+            "musicxml2ly: warning: Negative skip -35/24 (from position 215/24 to 15/2)",
+            "musicxml2ly: warning: Negative skip -35/24 (from position 53/6 to 59/8)",
+            "musicxml2ly: warning: Negative skip -353/48 (from position 881/48 to 11)",
+            "musicxml2ly: warning: Negative skip -353/48 (from position 887/48 to 89/8)",
+            "musicxml2ly: warning: Negative skip -353/48 (from position 893/48 to 45/4)",
+            "musicxml2ly: warning: Negative skip -359/48 (from position 899/48 to 45/4)",
+            "musicxml2ly: warning: Negative skip -361/48 (from position 877/48 to 43/4)",
+            "musicxml2ly: warning: Negative skip -361/48 (from position 889/48 to 11)",
+            "musicxml2ly: warning: Negative skip -365/48 (from position 905/48 to 45/4)",
+            "musicxml2ly: warning: Negative skip -365/48 (from position 911/48 to 91/8)",
+            "musicxml2ly: warning: Negative skip -367/48 (from position 895/48 to 11)",
+            "musicxml2ly: warning: Negative skip -37/16 (from position 105/16 to 17/4)",
+            "musicxml2ly: warning: Negative skip -371/48 (from position 917/48 to 91/8)",
+            "musicxml2ly: warning: Negative skip -371/48 (from position 923/48 to 23/2)",
+            "musicxml2ly: warning: Negative skip -371/48 (from position 929/48 to 93/8)",
+            "musicxml2ly: warning: Negative skip -373/48 (from position 901/48 to 11)",
+            "musicxml2ly: warning: Negative skip -383/48 (from position 935/48 to 23/2)",
+            "musicxml2ly: warning: Negative skip -383/48 (from position 941/48 to 93/8)",
+            "musicxml2ly: warning: Negative skip -383/48 (from position 947/48 to 47/4)",
+            "musicxml2ly: warning: Negative skip -385/48 (from position 913/48 to 11)",
+            "musicxml2ly: warning: Negative skip -385/48 (from position 925/48 to 45/4)",
+            "musicxml2ly: warning: Negative skip -389/48 (from position 953/48 to 47/4)",
+            "musicxml2ly: warning: Negative skip -389/48 (from position 959/48 to 95/8)",
+            "musicxml2ly: warning: Negative skip -39/16 (from position 119/16 to 5)",
+            "musicxml2ly: warning: Negative skip -39/16 (from position 123/16 to 21/4)",
+            "musicxml2ly: warning: Negative skip -39/16 (from position 135/16 to 6)",
+            "musicxml2ly: warning: Negative skip -39/16 (from position 139/16 to 25/4)",
+            "musicxml2ly: warning: Negative skip -391/48 (from position 931/48 to 45/4)",
+            "musicxml2ly: warning: Negative skip -395/48 (from position 965/48 to 95/8)",
+            "musicxml2ly: warning: Negative skip -397/48 (from position 937/48 to 45/4)",
+            "musicxml2ly: warning: Negative skip -4/3 (from position 109/12 to 31/4)",
+            "musicxml2ly: warning: Negative skip -401/48 (from position 971/48 to 95/8)",
+            "musicxml2ly: warning: Negative skip -403/48 (from position 943/48 to 45/4)",
+            "musicxml2ly: warning: Negative skip -409/48 (from position 949/48 to 45/4)",
+            "musicxml2ly: warning: Negative skip -41/12 (from position 41/3 to 41/4)",
+            "musicxml2ly: warning: Negative skip -41/16 (from position 141/16 to 25/4)",
+            "musicxml2ly: warning: Negative skip -41/16 (from position 143/16 to 51/8)",
+            "musicxml2ly: warning: Negative skip -413/48 (from position 977/48 to 47/4)",
+            "musicxml2ly: warning: Negative skip -419/48 (from position 983/48 to 47/4)",
+            "musicxml2ly: warning: Negative skip -421/48 (from position 961/48 to 45/4)",
+            "musicxml2ly: warning: Negative skip -425/48 (from position 989/48 to 47/4)",
+            "musicxml2ly: warning: Negative skip -43/16 (from position 145/16 to 51/8)",
+            "musicxml2ly: warning: Negative skip -43/24 (from position 241/24 to 33/4)",
+            "musicxml2ly: warning: Negative skip -43/24 (from position 247/24 to 17/2)",
+            "musicxml2ly: warning: Negative skip -431/48 (from position 995/48 to 47/4)",
+            "musicxml2ly: warning: Negative skip -433/48 (from position 973/48 to 45/4)",
+            "musicxml2ly: warning: Negative skip -445/48 (from position 985/48 to 45/4)",
+            "musicxml2ly: warning: Negative skip -449/48 (from position 1019/48 to 95/8)",
+            "musicxml2ly: warning: Negative skip -45/16 (from position 147/16 to 51/8)",
+            "musicxml2ly: warning: Negative skip -45/16 (from position 149/16 to 13/2)",
+            "musicxml2ly: warning: Negative skip -45/16 (from position 153/16 to 27/4)",
+            "musicxml2ly: warning: Negative skip -451/48 (from position 997/48 to 91/8)",
+            "musicxml2ly: warning: Negative skip -455/48 (from position 1025/48 to 95/8)",
+            "musicxml2ly: warning: Negative skip -457/48 (from position 1003/48 to 91/8)",
+            "musicxml2ly: warning: Negative skip -461/48 (from position 1031/48 to 95/8)",
+            "musicxml2ly: warning: Negative skip -461/48 (from position 1037/48 to 12)",
+            "musicxml2ly: warning: Negative skip -463/48 (from position 1009/48 to 91/8)",
+            "musicxml2ly: warning: Negative skip -463/48 (from position 1015/48 to 23/2)",
+            "musicxml2ly: warning: Negative skip -467/48 (from position 1043/48 to 12)",
+            "musicxml2ly: warning: Negative skip -469/48 (from position 1021/48 to 23/2)",
+            "musicxml2ly: warning: Negative skip -47/12 (from position 44/3 to 43/4)",
+            "musicxml2ly: warning: Negative skip -47/16 (from position 117/16 to 35/8)",
+            "musicxml2ly: warning: Negative skip -47/16 (from position 119/16 to 9/2)",
+            "musicxml2ly: warning: Negative skip -47/16 (from position 155/16 to 27/4)",
+            "musicxml2ly: warning: Negative skip -47/16 (from position 157/16 to 55/8)",
+            "musicxml2ly: warning: Negative skip -473/48 (from position 1049/48 to 12)",
+            "musicxml2ly: warning: Negative skip -473/48 (from position 1055/48 to 97/8)",
+            "musicxml2ly: warning: Negative skip -475/48 (from position 1027/48 to 23/2)",
+            "musicxml2ly: warning: Negative skip -479/48 (from position 1061/48 to 97/8)",
+            "musicxml2ly: warning: Negative skip -481/48 (from position 1033/48 to 23/2)",
+            "musicxml2ly: warning: Negative skip -485/48 (from position 1067/48 to 97/8)",
+            "musicxml2ly: warning: Negative skip -485/48 (from position 1073/48 to 49/4)",
+            "musicxml2ly: warning: Negative skip -487/48 (from position 1039/48 to 23/2)",
+            "musicxml2ly: warning: Negative skip -487/48 (from position 1045/48 to 93/8)",
+            "musicxml2ly: warning: Negative skip -49/16 (from position 159/16 to 55/8)",
+            "musicxml2ly: warning: Negative skip -49/24 (from position 265/24 to 9)",
+            "musicxml2ly: warning: Negative skip -491/48 (from position 1049/48 to 93/8)",
+            "musicxml2ly: warning: Negative skip -491/48 (from position 1079/48 to 49/4)",
+            "musicxml2ly: warning: Negative skip -497/48 (from position 1085/48 to 49/4)",
+            "musicxml2ly: warning: Negative skip -497/48 (from position 1091/48 to 99/8)",
+            "musicxml2ly: warning: Negative skip -5/4 (from position 17/2 to 29/4)",
+            "musicxml2ly: warning: Negative skip -5/4 (from position 33/4 to 7)",
+            "musicxml2ly: warning: Negative skip -5/4 (from position 5/2 to 5/4)",
+            "musicxml2ly: warning: Negative skip -5/4 (from position 9/4 to 1)",
+            "musicxml2ly: warning: Negative skip -5/8 (from position 29/4 to 53/8)",
+            "musicxml2ly: warning: Negative skip -5/8 (from position 93/8 to 11)",
+            "musicxml2ly: warning: Negative skip -5/8 (from position 95/8 to 45/4)",
+            "musicxml2ly: warning: Negative skip -503/48 (from position 1097/48 to 99/8)",
+            "musicxml2ly: warning: Negative skip -509/48 (from position 1103/48 to 99/8)",
+            "musicxml2ly: warning: Negative skip -509/48 (from position 1109/48 to 25/2)",
+            "musicxml2ly: warning: Negative skip -51/16 (from position 161/16 to 55/8)",
+            "musicxml2ly: warning: Negative skip -51/16 (from position 163/16 to 7)",
+            "musicxml2ly: warning: Negative skip -515/48 (from position 1115/48 to 25/2)",
+            "musicxml2ly: warning: Negative skip -521/48 (from position 1121/48 to 25/2)",
+            "musicxml2ly: warning: Negative skip -529/48 (from position 1057/48 to 11)",
+            "musicxml2ly: warning: Negative skip -53/16 (from position 165/16 to 7)",
+            "musicxml2ly: warning: Negative skip -53/16 (from position 169/16 to 29/4)",
+            "musicxml2ly: warning: Negative skip -533/48 (from position 1061/48 to 11)",
+            "musicxml2ly: warning: Negative skip -533/48 (from position 355/16 to 133/12)",
+            "musicxml2ly: warning: Negative skip -541/48 (from position 1073/48 to 133/12)",
+            "musicxml2ly: warning: Negative skip -541/48 (from position 359/16 to 67/6)",
+            "musicxml2ly: warning: Negative skip -545/48 (from position 1081/48 to 67/6)",
+            "musicxml2ly: warning: Negative skip -545/48 (from position 1085/48 to 45/4)",
+            "musicxml2ly: warning: Negative skip -55/16 (from position 167/16 to 7)",
+            "musicxml2ly: warning: Negative skip -55/24 (from position 143/12 to 77/8)",
+            "musicxml2ly: warning: Negative skip -55/24 (from position 283/24 to 19/2)",
+            "musicxml2ly: warning: Negative skip -557/48 (from position 1097/48 to 45/4)",
+            "musicxml2ly: warning: Negative skip -557/48 (from position 1103/48 to 91/8)",
+            "musicxml2ly: warning: Negative skip -563/48 (from position 1109/48 to 91/8)",
+            "musicxml2ly: warning: Negative skip -563/48 (from position 1115/48 to 23/2)",
+            "musicxml2ly: warning: Negative skip -569/48 (from position 1121/48 to 23/2)",
+            "musicxml2ly: warning: Negative skip -569/48 (from position 1127/48 to 93/8)",
+            "musicxml2ly: warning: Negative skip -57/16 (from position 523/48 to 22/3)",
+            "musicxml2ly: warning: Negative skip -57/16 (from position 527/48 to 89/12)",
+            "musicxml2ly: warning: Negative skip -581/48 (from position 1133/48 to 23/2)",
+            "musicxml2ly: warning: Negative skip -581/48 (from position 1139/48 to 93/8)",
+            "musicxml2ly: warning: Negative skip -587/48 (from position 1145/48 to 93/8)",
+            "musicxml2ly: warning: Negative skip -587/48 (from position 1151/48 to 47/4)",
+            "musicxml2ly: warning: Negative skip -593/48 (from position 1157/48 to 47/4)",
+            "musicxml2ly: warning: Negative skip -599/48 (from position 1163/48 to 47/4)",
+            "musicxml2ly: warning: Negative skip -599/48 (from position 1169/48 to 95/8)",
+            "musicxml2ly: warning: Negative skip -61/16 (from position 181/16 to 15/2)",
+            "musicxml2ly: warning: Negative skip -629/48 (from position 1193/48 to 47/4)",
+            "musicxml2ly: warning: Negative skip -635/48 (from position 1199/48 to 47/4)",
+            "musicxml2ly: warning: Negative skip -641/48 (from position 1175/48 to 89/8)",
+            "musicxml2ly: warning: Negative skip -641/48 (from position 1205/48 to 47/4)",
+            "musicxml2ly: warning: Negative skip -641/48 (from position 1211/48 to 95/8)",
+            "musicxml2ly: warning: Negative skip -647/48 (from position 1181/48 to 89/8)",
+            "musicxml2ly: warning: Negative skip -647/48 (from position 1217/48 to 95/8)",
+            "musicxml2ly: warning: Negative skip -65/16 (from position 201/16 to 17/2)",
+            "musicxml2ly: warning: Negative skip -65/16 (from position 599/48 to 101/12)",
+            "musicxml2ly: warning: Negative skip -653/48 (from position 1187/48 to 89/8)",
+            "musicxml2ly: warning: Negative skip -653/48 (from position 1223/48 to 95/8)",
+            "musicxml2ly: warning: Negative skip -653/48 (from position 1229/48 to 12)",
+            "musicxml2ly: warning: Negative skip -659/48 (from position 1235/48 to 12)",
+            "musicxml2ly: warning: Negative skip -665/48 (from position 1241/48 to 12)",
+            "musicxml2ly: warning: Negative skip -665/48 (from position 1247/48 to 97/8)",
+            "musicxml2ly: warning: Negative skip -67/24 (from position 313/24 to 41/4)",
+            "musicxml2ly: warning: Negative skip -671/48 (from position 1253/48 to 97/8)",
+            "musicxml2ly: warning: Negative skip -677/48 (from position 1259/48 to 97/8)",
+            "musicxml2ly: warning: Negative skip -677/48 (from position 1265/48 to 49/4)",
+            "musicxml2ly: warning: Negative skip -683/48 (from position 1271/48 to 49/4)",
+            "musicxml2ly: warning: Negative skip -689/48 (from position 1277/48 to 49/4)",
+            "musicxml2ly: warning: Negative skip -689/48 (from position 1283/48 to 99/8)",
+            "musicxml2ly: warning: Negative skip -69/16 (from position 623/48 to 26/3)",
+            "musicxml2ly: warning: Negative skip -695/48 (from position 1289/48 to 99/8)",
+            "musicxml2ly: warning: Negative skip -7/4 (from position 17/4 to 5/2)",
+            "musicxml2ly: warning: Negative skip -7/4 (from position 33/8 to 19/8)",
+            "musicxml2ly: warning: Negative skip -7/4 (from position 35/8 to 21/8)",
+            "musicxml2ly: warning: Negative skip -7/4 (from position 4 to 9/4)",
+            "musicxml2ly: warning: Negative skip -7/4 (from position 9/2 to 11/4)",
+            "musicxml2ly: warning: Negative skip -7/8 (from position 31/4 to 55/8)",
+            "musicxml2ly: warning: Negative skip -7/8 (from position 57/8 to 25/4)",
+            "musicxml2ly: warning: Negative skip -7/8 (from position 61/8 to 27/4)",
+            "musicxml2ly: warning: Negative skip -7/8 (from position 7/8 to 0)",
+            "musicxml2ly: warning: Negative skip -7/8 (from position 9/8 to 1/4)",
+            "musicxml2ly: warning: Negative skip -7/8 (from position 95/8 to 11)",
+            "musicxml2ly: warning: Negative skip -701/48 (from position 1295/48 to 99/8)",
+            "musicxml2ly: warning: Negative skip -701/48 (from position 1301/48 to 25/2)",
+            "musicxml2ly: warning: Negative skip -725/48 (from position 1313/48 to 49/4)",
+            "musicxml2ly: warning: Negative skip -731/48 (from position 1319/48 to 49/4)",
+            "musicxml2ly: warning: Negative skip -77/16 (from position 219/16 to 71/8)",
+            "musicxml2ly: warning: Negative skip -8/3 (from position 149/12 to 39/4)",
+            "musicxml2ly: warning: Negative skip -8/3 (from position 155/12 to 41/4)",
+            "musicxml2ly: warning: Negative skip -8/3 (from position 307/24 to 81/8)",
+            "musicxml2ly: warning: Negative skip -8/3 (from position 38/3 to 10)",
+            "musicxml2ly: warning: Negative skip -9/8 (from position 11/8 to 1/4)",
+            "musicxml2ly: warning: Negative skip -91/24 (from position 173/12 to 85/8)",
+            "musicxml2ly: warning: Negative skip -91/24 (from position 343/24 to 21/2)",
+            "musicxml2ly: warning: Negative skip -91/24 (from position 349/24 to 43/4)",
+            "musicxml2ly: warning: Negative skip -97/24 (from position 179/12 to 87/8)",
+            "musicxml2ly: warning: Negative skip -97/24 (from position 355/24 to 43/4)",
+            "musicxml2ly: warning: Negative skip -97/24 (from position 361/24 to 11)",
+            "musicxml2ly: warning: Overfull measure? Expected: 12, difference: -1/4:",
+            "musicxml2ly: warning: Overfull measure? Expected: 45/4, difference: -1/4:",
+            "score.ly:445:41: warning: discarding event: `absolute-dynamic-event'",
+            "score.ly:446:74: warning: discarding event: `absolute-dynamic-event'",
+            "score.ly:70:41: warning: discarding event: `absolute-dynamic-event'",
+            "score.ly:71:22: warning: discarding event: `absolute-dynamic-event'"
+          ],
+          "diagnostics": [
+            {
+              "message": "musicxml2ly: warning: Overfull measure? Expected: 45/4, difference: -1/4:",
+              "position": null,
+              "rawPosition": null,
+              "severity": "warning"
+            },
+            {
+              "message": "musicxml2ly: warning: Overfull measure? Expected: 12, difference: -1/4:",
+              "position": null,
+              "rawPosition": null,
+              "severity": "warning"
+            },
+            {
+              "message": "musicxml2ly: warning: Negative skip -1/4 (from position 1/2 to 1/4)",
+              "position": null,
+              "rawPosition": null,
+              "severity": "warning"
+            },
+            {
+              "message": "musicxml2ly: warning: Negative skip -7/8 (from position 7/8 to 0)",
+              "position": null,
+              "rawPosition": null,
+              "severity": "warning"
+            },
+            {
+              "message": "musicxml2ly: warning: Negative skip -3/4 (from position 3/4 to 0)",
+              "position": null,
+              "rawPosition": null,
+              "severity": "warning"
+            },
+            {
+              "message": "musicxml2ly: warning: Negative skip -3/4 (from position 3/4 to 0)",
+              "position": null,
+              "rawPosition": null,
+              "severity": "warning"
+            },
+            {
+              "message": "musicxml2ly: warning: Negative skip -3/4 (from position 3/4 to 0)",
+              "position": null,
+              "rawPosition": null,
+              "severity": "warning"
+            },
+            {
+              "message": "musicxml2ly: warning: Negative skip -7/8 (from position 7/8 to 0)",
+              "position": null,
+              "rawPosition": null,
+              "severity": "warning"
+            },
+            {
+              "message": "musicxml2ly: warning: Negative skip -7/8 (from position 9/8 to 1/4)",
+              "position": null,
+              "rawPosition": null,
+              "severity": "warning"
+            },
+            {
+              "message": "musicxml2ly: warning: Negative skip -1/2 (from position 3/4 to 1/4)",
+              "position": null,
+              "rawPosition": null,
+              "severity": "warning"
+            },
+            {
+              "message": "musicxml2ly: warning: Negative skip -1/2 (from position 3/4 to 1/4)",
+              "position": null,
+              "rawPosition": null,
+              "severity": "warning"
+            },
+            {
+              "message": "musicxml2ly: warning: Negative skip -1/2 (from position 3/4 to 1/4)",
+              "position": null,
+              "rawPosition": null,
+              "severity": "warning"
+            },
+            {
+              "message": "musicxml2ly: warning: Negative skip -7/8 (from position 9/8 to 1/4)",
+              "position": null,
+              "rawPosition": null,
+              "severity": "warning"
+            },
+            {
+              "message": "musicxml2ly: warning: Negative skip -9/8 (from position 11/8 to 1/4)",
+              "position": null,
+              "rawPosition": null,
+              "severity": "warning"
+            },
+            {
+              "message": "musicxml2ly: warning: Negative skip -1/2 (from position 3/4 to 1/4)",
+              "position": null,
+              "rawPosition": null,
+              "severity": "warning"
+            },
+            {
+              "message": "musicxml2ly: warning: Negative skip -1/2 (from position 3/4 to 1/4)",
+              "position": null,
+              "rawPosition": null,
+              "severity": "warning"
+            },
+            {
+              "message": "musicxml2ly: warning: Negative skip -1/2 (from position 3/4 to 1/4)",
+              "position": null,
+              "rawPosition": null,
+              "severity": "warning"
+            },
+            {
+              "message": "musicxml2ly: warning: Negative skip -9/8 (from position 11/8 to 1/4)",
+              "position": null,
+              "rawPosition": null,
+              "severity": "warning"
+            },
+            {
+              "message": "musicxml2ly: warning: Negative skip -15/8 (from position 17/8 to 1/4)",
+              "position": null,
+              "rawPosition": null,
+              "severity": "warning"
+            },
+            {
+              "message": "musicxml2ly: warning: Negative skip -15/8 (from position 17/8 to 1/4)",
+              "position": null,
+              "rawPosition": null,
+              "severity": "warning"
+            },
+            {
+              "message": "musicxml2ly: warning: Negative skip -1/2 (from position 3/4 to 1/4)",
+              "position": null,
+              "rawPosition": null,
+              "severity": "warning"
+            },
+            {
+              "message": "musicxml2ly: warning: Negative skip -1/2 (from position 3/4 to 1/4)",
+              "position": null,
+              "rawPosition": null,
+              "severity": "warning"
+            },
+            {
+              "message": "musicxml2ly: warning: Negative skip -1/2 (from position 3/4 to 1/4)",
+              "position": null,
+              "rawPosition": null,
+              "severity": "warning"
+            },
+            {
+              "message": "musicxml2ly: warning: Negative skip -15/8 (from position 17/8 to 1/4)",
+              "position": null,
+              "rawPosition": null,
+              "severity": "warning"
+            },
+            {
+              "message": "musicxml2ly: warning: Negative skip -5/4 (from position 9/4 to 1)",
+              "position": null,
+              "rawPosition": null,
+              "severity": "warning"
+            },
+            {
+              "message": "musicxml2ly: warning: Negative skip -5/4 (from position 9/4 to 1)",
+              "position": null,
+              "rawPosition": null,
+              "severity": "warning"
+            },
+            {
+              "message": "musicxml2ly: warning: Negative skip -5/4 (from position 5/2 to 5/4)",
+              "position": null,
+              "rawPosition": null,
+              "severity": "warning"
+            },
+            {
+              "message": "musicxml2ly: warning: Negative skip -5/4 (from position 5/2 to 5/4)",
+              "position": null,
+              "rawPosition": null,
+              "severity": "warning"
+            },
+            {
+              "message": "musicxml2ly: warning: Negative skip -5/4 (from position 5/2 to 5/4)",
+              "position": null,
+              "rawPosition": null,
+              "severity": "warning"
+            },
+            {
+              "message": "musicxml2ly: warning: Negative skip -5/4 (from position 5/2 to 5/4)",
+              "position": null,
+              "rawPosition": null,
+              "severity": "warning"
+            },
+            {
+              "message": "musicxml2ly: warning: Negative skip -7/4 (from position 4 to 9/4)",
+              "position": null,
+              "rawPosition": null,
+              "severity": "warning"
+            },
+            {
+              "message": "musicxml2ly: warning: Negative skip -7/4 (from position 4 to 9/4)",
+              "position": null,
+              "rawPosition": null,
+              "severity": "warning"
+            },
+            {
+              "message": "musicxml2ly: warning: Negative skip -7/4 (from position 33/8 to 19/8)",
+              "position": null,
+              "rawPosition": null,
+              "severity": "warning"
+            },
+            {
+              "message": "musicxml2ly: warning: Negative skip -7/4 (from position 33/8 to 19/8)",
+              "position": null,
+              "rawPosition": null,
+              "severity": "warning"
+            },
+            {
+              "message": "musicxml2ly: warning: Negative skip -7/4 (from position 17/4 to 5/2)",
+              "position": null,
+              "rawPosition": null,
+              "severity": "warning"
+            },
+            {
+              "message": "musicxml2ly: warning: Negative skip -7/4 (from position 17/4 to 5/2)",
+              "position": null,
+              "rawPosition": null,
+              "severity": "warning"
+            },
+            {
+              "message": "musicxml2ly: warning: Negative skip -7/4 (from position 35/8 to 21/8)",
+              "position": null,
+              "rawPosition": null,
+              "severity": "warning"
+            },
+            {
+              "message": "musicxml2ly: warning: Negative skip -7/4 (from position 35/8 to 21/8)",
+              "position": null,
+              "rawPosition": null,
+              "severity": "warning"
+            },
+            {
+              "message": "musicxml2ly: warning: Negative skip -7/4 (from position 9/2 to 11/4)",
+              "position": null,
+              "rawPosition": null,
+              "severity": "warning"
+            },
+            {
+              "message": "musicxml2ly: warning: Negative skip -7/4 (from position 9/2 to 11/4)",
+              "position": null,
+              "rawPosition": null,
+              "severity": "warning"
+            },
+            {
+              "message": "musicxml2ly: warning: Negative skip -3/2 (from position 19/4 to 13/4)",
+              "position": null,
+              "rawPosition": null,
+              "severity": "warning"
+            },
+            {
+              "message": "musicxml2ly: warning: Negative skip -3/2 (from position 19/4 to 13/4)",
+              "position": null,
+              "rawPosition": null,
+              "severity": "warning"
+            },
+            {
+              "message": "musicxml2ly: warning: Negative skip -23/16 (from position 77/16 to 27/8)",
+              "position": null,
+              "rawPosition": null,
+              "severity": "warning"
+            },
+            {
+              "message": "musicxml2ly: warning: Negative skip -23/16 (from position 77/16 to 27/8)",
+              "position": null,
+              "rawPosition": null,
+              "severity": "warning"
+            },
+            {
+              "message": "musicxml2ly: warning: Negative skip -23/16 (from position 79/16 to 7/2)",
+              "position": null,
+              "rawPosition": null,
+              "severity": "warning"
+            },
+            {
+              "message": "musicxml2ly: warning: Negative skip -23/16 (from position 79/16 to 7/2)",
+              "position": null,
+              "rawPosition": null,
+              "severity": "warning"
+            },
+            {
+              "message": "musicxml2ly: warning: Negative skip -25/16 (from position 81/16 to 7/2)",
+              "position": null,
+              "rawPosition": null,
+              "severity": "warning"
+            },
+            {
+              "message": "musicxml2ly: warning: Negative skip -25/16 (from position 81/16 to 7/2)",
+              "position": null,
+              "rawPosition": null,
+              "severity": "warning"
+            },
+            {
+              "message": "musicxml2ly: warning: Negative skip -25/16 (from position 83/16 to 29/8)",
+              "position": null,
+              "rawPosition": null,
+              "severity": "warning"
+            },
+            {
+              "message": "musicxml2ly: warning: Negative skip -25/16 (from position 83/16 to 29/8)",
+              "position": null,
+              "rawPosition": null,
+              "severity": "warning"
+            },
+            {
+              "message": "musicxml2ly: warning: Negative skip -25/16 (from position 87/16 to 31/8)",
+              "position": null,
+              "rawPosition": null,
+              "severity": "warning"
+            },
+            {
+              "message": "musicxml2ly: warning: Negative skip -25/16 (from position 87/16 to 31/8)",
+              "position": null,
+              "rawPosition": null,
+              "severity": "warning"
+            },
+            {
+              "message": "musicxml2ly: warning: Negative skip -25/16 (from position 89/16 to 4)",
+              "position": null,
+              "rawPosition": null,
+              "severity": "warning"
+            },
+            {
+              "message": "musicxml2ly: warning: Negative skip -25/16 (from position 89/16 to 4)",
+              "position": null,
+              "rawPosition": null,
+              "severity": "warning"
+            },
+            {
+              "message": "musicxml2ly: warning: Negative skip -25/16 (from position 93/16 to 17/4)",
+              "position": null,
+              "rawPosition": null,
+              "severity": "warning"
+            },
+            {
+              "message": "musicxml2ly: warning: Negative skip -25/16 (from position 93/16 to 17/4)",
+              "position": null,
+              "rawPosition": null,
+              "severity": "warning"
+            },
+            {
+              "message": "musicxml2ly: warning: Negative skip -37/16 (from position 105/16 to 17/4)",
+              "position": null,
+              "rawPosition": null,
+              "severity": "warning"
+            },
+            {
+              "message": "musicxml2ly: warning: Negative skip -47/16 (from position 117/16 to 35/8)",
+              "position": null,
+              "rawPosition": null,
+              "severity": "warning"
+            }
+          ],
+          "playback_error": null,
+          "models_used": ["copisteria"],
+          "document_created": true,
+          "exports": {
+            "ly": {
+              "sha256": "35d1a69a01a1188b988e7d9684ba27f894220d1a61632631ec3d08b47a77069a",
+              "bytes": 5034
+            },
+            "pdf": {
+              "sha256": "81e351439727fbbfb8d617cafc147d9811cc6d47a7ef9168e9051e5f8391090d",
+              "bytes": 64869
+            },
+            "midi": {
+              "sha256": "e1d36c32621555918443217c27d8b33cb27c91760c33188bfad63dd8507ac02e",
+              "bytes": 2828
+            },
+            "musicxml": {
+              "status": "error",
+              "error": {
+                "code": "unsupported-source",
+                "detail": {
+                  "position": {
+                    "byte": 544,
+                    "column": 3,
+                    "line": 25
+                  }
+                },
+                "message": "MusicXML export does not support after-grace notes"
+              }
+            }
+          },
+          "metrics": {
+            "recognition": {
+              "status": "incompatible part or measure count",
+              "reference_part_measure_counts": [17],
+              "output_part_measure_counts": [14]
+            },
+            "recognition_structure": {
+              "status": "incompatible-measures",
+              "reference_part_count": 1,
+              "output_part_count": 1,
+              "reference_staff_counts": [2],
+              "output_staff_counts": [2],
+              "reference_measures": 17,
+              "output_measures": 14,
+              "reference_grace_excluded": 0,
+              "output_grace_excluded": 9,
+              "minimum_missing_measures": 3,
+              "minimum_extra_measures": 0,
+              "exact_measure_alignment": {
+                "status": "unavailable",
+                "pairs": [],
+                "reference_unaligned": 17,
+                "output_unaligned": 14
+              }
+            },
+            "final": {
+              "status": "unavailable"
+            },
+            "final_structure": {
+              "status": "unavailable"
+            }
+          },
+          "recognized_sha256": "3043d239138c4a3a0703f2e26a6a9c79b57b3ca5c818b73886202af2a2f1b933",
+          "recognized_measure_counts": [14],
+          "playback": {
+            "notes": 297,
+            "zero_duration_notes_excluded": 0,
+            "reference_notes": 335,
+            "reference_preparation": {
+              "empty_dynamics_removed": 0,
+              "key_metadata_emitted": false,
+              "reference_midi_sha256": "1d262adf86070a2447ea18a91c0d740a064c8979a9d2443cc34c0faa7d494cfa"
+            },
+            "metrics": {
+              "pitch_multiset": {
+                "matched": 198,
+                "reference": 335,
+                "output": 297,
+                "f1": 0.6265822784810127
+              },
+              "onset": {
+                "reference": 335,
+                "output": 297,
+                "matched": 5,
+                "precision": 0.016835016835016835,
+                "recall": 0.014925373134328358,
+                "f1": 0.015822784810126583
+              },
+              "onset_and_duration": {
+                "reference": 335,
+                "output": 297,
+                "matched": 1,
+                "precision": 0.003367003367003367,
+                "recall": 0.0029850746268656717,
+                "f1": 0.0031645569620253164
+              },
+              "onset_strict": {
+                "reference": 335,
+                "output": 297,
+                "matched": 0,
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0
+              },
+              "onset_and_duration_strict": {
+                "reference": 335,
+                "output": 297,
+                "matched": 0,
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0
+              },
+              "complexity_reference": {
+                "notes": 335,
+                "shorter_than_32nd_share": 0.0,
+                "onset_off_16th_grid_share": 0.15522388059701492,
+                "onset_off_16th_and_triplet_grid_share": 0.023880597014925373
+              },
+              "complexity_output": {
+                "notes": 297,
+                "shorter_than_32nd_share": 0.030303030303030304,
+                "onset_off_16th_grid_share": 0.9966329966329966,
+                "onset_off_16th_and_triplet_grid_share": 0.9966329966329966
+              },
+              "first_note_alignment_diagnostic": {
+                "shift_quarters": "0",
+                "onset": {
+                  "reference": 335,
+                  "output": 297,
+                  "matched": 5,
+                  "precision": 0.016835016835016835,
+                  "recall": 0.014925373134328358,
+                  "f1": 0.015822784810126583
+                },
+                "onset_and_duration": {
+                  "reference": 335,
+                  "output": 297,
+                  "matched": 1,
+                  "precision": 0.003367003367003367,
+                  "recall": 0.0029850746268656717,
+                  "f1": 0.0031645569620253164
+                }
+              },
+              "pulse_level_diagnostic": {
+                "1/2": {
+                  "onset": {
+                    "reference": 335,
+                    "output": 297,
+                    "matched": 24,
+                    "precision": 0.08080808080808081,
+                    "recall": 0.07164179104477612,
+                    "f1": 0.0759493670886076
+                  },
+                  "onset_and_duration": {
+                    "reference": 335,
+                    "output": 297,
+                    "matched": 6,
+                    "precision": 0.020202020202020204,
+                    "recall": 0.01791044776119403,
+                    "f1": 0.0189873417721519
+                  }
+                },
+                "2": {
+                  "onset": {
+                    "reference": 335,
+                    "output": 297,
+                    "matched": 0,
+                    "precision": 0.0,
+                    "recall": 0.0,
+                    "f1": 0.0
+                  },
+                  "onset_and_duration": {
+                    "reference": 335,
+                    "output": 297,
+                    "matched": 0,
+                    "precision": 0.0,
+                    "recall": 0.0,
+                    "f1": 0.0
+                  }
+                }
+              }
+            }
+          },
+          "edit_source_roundtrip": true,
+          "seconds": 35.19
+        },
+        {
+          "id": "12148_btv1b10073993b_f4",
+          "split": "development",
+          "stage": "import",
+          "status": "error",
+          "input_sha256": {
+            "jpg": "21a4aee0846c17f835e41f3cc87f101dbb232e75c80a948e2a80fbeb2bd60e7f",
+            "musicxml": "5b9a713cb742006a916ef2982e4eac8728c5c4bb7c26ad6ca81bd37ede48637f"
+          },
+          "derived_input_sha256": "aa23a5b939c8bf81e09507a7268ad54a325f9b2677e52b7910cb969d3e17c729",
+          "input_mode": "low-resolution",
+          "reference_measure_numbers": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13",
+            "14",
+            "15",
+            "16",
+            "17",
+            "18"
+          ],
+          "error": "import job: {'code': 'compile-failed', 'detail': {'diagnostics': [{'message': \"Processing `score.ly'\", 'position': None, 'rawPosition': None, 'severity': 'info'}, {'message': 'Parsing...', 'position': None, 'rawPosition': None, 'severity': 'info'}, {'message': \"score.ly:442:83: error: unknown command: `\\\\slashed'\", 'position': {'byte': 2413, 'column': 31, 'line': 67}, 'rawPosition': {'charOffset': None, 'column': 83, 'file': 'score.ly', 'line': 442}, 'severity': 'error'}, {'message': '  \\\\applyC… [truncated; see original run]",
+          "seconds": 13.54
+        },
+        {
+          "id": "12148_btv1b10073993b_f5",
+          "split": "development",
+          "stage": "export-musicxml",
+          "status": "error",
+          "input_sha256": {
+            "jpg": "5c80f2d1cbd18a618fe8e54e1a0d9b05b4409b3054220072593c6b4928a03180",
+            "musicxml": "dde30073d4ba4fdf11ac1e12b9d09a49f8ebb24ee27f1e89ea9779586e44ee9e"
+          },
+          "derived_input_sha256": "cfbcfa095b0e8942984fffcdb21bfc1795f6233aface6d65e78c2d6e7e198ca7",
+          "input_mode": "low-resolution",
+          "reference_measure_numbers": ["1", "2", "3", "4", "5"],
+          "import_status": "needs-confirmation",
+          "losses": [
+            "MusicXML measures exceed the time signature (1, 2, 1, 2, 3); timing and page layout may be incorrect",
+            "musicxml2ly: warning: Grace note with no following music: <musicexp.SequentialMusic object at <address>>",
+            "musicxml2ly: warning: Negative skip -1 (from position 4 to 3)",
+            "musicxml2ly: warning: Negative skip -13/4 (from position 25/4 to 3)",
+            "musicxml2ly: warning: Negative skip -13/4 (from position 7 to 15/4)",
+            "musicxml2ly: warning: Negative skip -3/2 (from position 13/2 to 5)",
+            "musicxml2ly: warning: Negative skip -3/2 (from position 29/4 to 23/4)",
+            "musicxml2ly: warning: Negative skip -3/4 (from position 23/4 to 5)",
+            "musicxml2ly: warning: Negative skip -5/2 (from position 11/2 to 3)",
+            "musicxml2ly: warning: Negative skip -7/4 (from position 19/4 to 3)",
+            "musicxml2ly: warning: Overfull measure? Expected: 17/4, difference: -1/4:",
+            "musicxml2ly: warning: Overfull measure? Expected: 23/4, difference: -3/4:",
+            "musicxml2ly: warning: Overfull measure? Expected: 4, difference: -1:",
+            "programming error: Going back in MIDI time.",
+            "programming error: insane spring constant",
+            "programming error: insane spring distance requested, ignoring it",
+            "score.ly:31:64: warning: discarding event: `partial-event'",
+            "score.ly:406:231: warning: discarding event: `partial-event'"
+          ],
+          "diagnostics": [
+            {
+              "message": "musicxml2ly: Reading MusicXML from input.musicxml ...",
+              "position": null,
+              "rawPosition": null,
+              "severity": "info"
+            },
+            {
+              "message": "musicxml2ly: warning: Overfull measure? Expected: 23/4, difference: -3/4:",
+              "position": null,
+              "rawPosition": null,
+              "severity": "warning"
+            },
+            {
+              "message": "  In: <measure number=2>",
+              "position": null,
+              "rawPosition": null,
+              "severity": "info"
+            },
+            {
+              "message": "  In: <part id=P1>",
+              "position": null,
+              "rawPosition": null,
+              "severity": "info"
+            },
+            {
+              "message": "musicxml2ly: warning: Overfull measure? Expected: 4, difference: -1:",
+              "position": null,
+              "rawPosition": null,
+              "severity": "warning"
+            },
+            {
+              "message": "  In: <measure number=2>",
+              "position": null,
+              "rawPosition": null,
+              "severity": "info"
+            },
+            {
+              "message": "  In: <part id=P2>",
+              "position": null,
+              "rawPosition": null,
+              "severity": "info"
+            },
+            {
+              "message": "musicxml2ly: warning: Overfull measure? Expected: 17/4, difference: -1/4:",
+              "position": null,
+              "rawPosition": null,
+              "severity": "warning"
+            },
+            {
+              "message": "  In: <measure number=3>",
+              "position": null,
+              "rawPosition": null,
+              "severity": "info"
+            },
+            {
+              "message": "  In: <part id=P2>",
+              "position": null,
+              "rawPosition": null,
+              "severity": "info"
+            },
+            {
+              "message": "musicxml2ly: Converting part 'P1' (voice 1) to LilyPond expressions...",
+              "position": null,
+              "rawPosition": null,
+              "severity": "info"
+            },
+            {
+              "message": "musicxml2ly: warning: Negative skip -3/4 (from position 23/4 to 5)",
+              "position": null,
+              "rawPosition": null,
+              "severity": "warning"
+            },
+            {
+              "message": "musicxml2ly: warning: Negative skip -3/4 (from position 23/4 to 5)",
+              "position": null,
+              "rawPosition": null,
+              "severity": "warning"
+            },
+            {
+              "message": "musicxml2ly: warning: Negative skip -3/2 (from position 13/2 to 5)",
+              "position": null,
+              "rawPosition": null,
+              "severity": "warning"
+            },
+            {
+              "message": "musicxml2ly: warning: Negative skip -3/2 (from position 29/4 to 23/4)",
+              "position": null,
+              "rawPosition": null,
+              "severity": "warning"
+            },
+            {
+              "message": "musicxml2ly: Converting part 'P2' (voice 1) to LilyPond expressions...",
+              "position": null,
+              "rawPosition": null,
+              "severity": "info"
+            },
+            {
+              "message": "musicxml2ly: warning: Negative skip -1 (from position 4 to 3)",
+              "position": null,
+              "rawPosition": null,
+              "severity": "warning"
+            },
+            {
+              "message": "musicxml2ly: warning: Negative skip -1 (from position 4 to 3)",
+              "position": null,
+              "rawPosition": null,
+              "severity": "warning"
+            },
+            {
+              "message": "musicxml2ly: warning: Negative skip -7/4 (from position 19/4 to 3)",
+              "position": null,
+              "rawPosition": null,
+              "severity": "warning"
+            },
+            {
+              "message": "musicxml2ly: warning: Negative skip -5/2 (from position 11/2 to 3)",
+              "position": null,
+              "rawPosition": null,
+              "severity": "warning"
+            },
+            {
+              "message": "musicxml2ly: warning: Negative skip -13/4 (from position 25/4 to 3)",
+              "position": null,
+              "rawPosition": null,
+              "severity": "warning"
+            },
+            {
+              "message": "musicxml2ly: warning: Negative skip -13/4 (from position 7 to 15/4)",
+              "position": null,
+              "rawPosition": null,
+              "severity": "warning"
+            },
+            {
+              "message": "musicxml2ly: warning: Negative skip -13/4 (from position 7 to 15/4)",
+              "position": null,
+              "rawPosition": null,
+              "severity": "warning"
+            },
+            {
+              "message": "musicxml2ly: Output to `converted.ly'",
+              "position": null,
+              "rawPosition": null,
+              "severity": "info"
+            },
+            {
+              "message": "musicxml2ly: warning: Grace note with no following music: <musicexp.SequentialMusic object at <address>>",
+              "position": null,
+              "rawPosition": null,
+              "severity": "warning"
+            },
+            {
+              "message": "Copisteria recognition may omit beams and other notation; review the imported score",
+              "position": null,
+              "rawPosition": null,
+              "severity": "warning"
+            },
+            {
+              "message": "score.ly:406:231: warning: discarding event: `partial-event'",
+              "position": {
+                "byte": 780,
+                "column": 64,
+                "line": 31
+              },
+              "rawPosition": {
+                "charOffset": null,
+                "column": 231,
+                "file": "score.ly",
+                "line": 406
+              },
+              "severity": "warning"
+            },
+            {
+              "message": "programming error: insane spring distance requested, ignoring it",
+              "position": null,
+              "rawPosition": null,
+              "severity": "error"
+            },
+            {
+              "message": "programming error: insane spring constant",
+              "position": null,
+              "rawPosition": null,
+              "severity": "error"
+            },
+            {
+              "message": "programming error: Going back in MIDI time.",
+              "position": null,
+              "rawPosition": null,
+              "severity": "error"
+            },
+            {
+              "message": "score.ly:31:64: warning: discarding event: `partial-event'",
+              "position": {
+                "byte": 780,
+                "column": 64,
+                "line": 31
+              },
+              "rawPosition": {
+                "charOffset": null,
+                "column": 64,
+                "file": "score.ly",
+                "line": 31
+              },
+              "severity": "warning"
+            }
+          ],
+          "playback_error": null,
+          "models_used": ["copisteria"],
+          "document_created": true,
+          "exports": {
+            "ly": {
+              "sha256": "9472261cb0017d8faf00a04589ec24ae7334391f2affdfaaaeaa5a864786af51",
+              "bytes": 1630
+            },
+            "pdf": {
+              "sha256": "a75d25fb974dbb0994fbf345894a99a7f5c6b626ccd867dd58960e6b0a30b9fa",
+              "bytes": 44171
+            },
+            "midi": {
+              "sha256": "c9671f0865ecfaf7bd7a86db694898e5850f114d1f3ca5f0ebfd549961f8b283",
+              "bytes": 454
+            },
+            "musicxml": {
+              "status": "error",
+              "error": {
+                "code": "unsupported-source",
+                "detail": {
+                  "position": {
+                    "byte": 657,
+                    "column": 7,
+                    "line": 27
+                  }
+                },
+                "message": "MusicXML export does not support a scaled note duration outside a supported tuplet"
+              }
+            }
+          },
+          "metrics": {
+            "recognition": {
+              "status": "incompatible part or measure count",
+              "reference_part_measure_counts": [5],
+              "output_part_measure_counts": [4, 4]
+            },
+            "recognition_structure": {
+              "status": "incompatible-measures",
+              "reference_part_count": 1,
+              "output_part_count": 2,
+              "reference_staff_counts": [2],
+              "output_staff_counts": [1, 1],
+              "reference_measures": 5,
+              "output_measures": 4,
+              "reference_grace_excluded": 0,
+              "output_grace_excluded": 6,
+              "minimum_missing_measures": 1,
+              "minimum_extra_measures": 0,
+              "exact_measure_alignment": {
+                "status": "unavailable",
+                "pairs": [],
+                "reference_unaligned": 5,
+                "output_unaligned": 4
+              }
+            }
+          },
+          "recognized_sha256": "8cef8fe331a4c7dfa2d6e6ab8f0951ff682021610b1af6d81639e0f7510ff485",
+          "recognized_measure_counts": [4, 4],
+          "error": "unmatched MIDI note-off: (0, 82)",
+          "seconds": 14.07
+        },
+        {
+          "id": "12148_btv1b100758011_f10",
+          "split": "development",
+          "stage": "import",
+          "status": "error",
+          "input_sha256": {
+            "jpg": "1c3df4b114cf96e5366af95bc42290c8642e0aff06f3fbff8f43342ab2a697d2",
+            "musicxml": "35a802e4d36d180fbc25a03910753a0471fbc778ebccaf2a484b973fd2423edc"
+          },
+          "derived_input_sha256": "5ea0b787271a1591eb893b5e0047a1e34313092e30488c2738f8dbd0c1d1b1a4",
+          "input_mode": "low-resolution",
+          "reference_measure_numbers": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13",
+            "14",
+            "15",
+            "16",
+            "17",
+            "18"
+          ],
+          "error": "import job: {'code': 'compile-failed', 'detail': {'diagnostics': [{'message': \"Processing `score.ly'\", 'position': None, 'rawPosition': None, 'severity': 'info'}, {'message': 'Parsing...', 'position': None, 'rawPosition': None, 'severity': 'info'}, {'message': \"score.ly:406:6: error: unknown command: `\\\\slashed'\", 'position': {'byte': 750, 'column': 6, 'line': 31}, 'rawPosition': {'charOffset': None, 'column': 6, 'file': 'score.ly', 'line': 406}, 'severity': 'error'}, {'message': '  r8 ', 'posit… [truncated; see original run]",
+          "seconds": 43.93
+        },
+        {
+          "id": "12148_btv1b100758011_f21",
+          "split": "development",
+          "stage": "import",
+          "status": "error",
+          "input_sha256": {
+            "jpg": "cda15433c33ad11ec6e20282696d0de8360864c86142a14e7901ca04f024b4c7",
+            "musicxml": "57a46936c8de5c3006b954b32764749d8a92f3bcf49fc032522f75ecf7530f2c"
+          },
+          "derived_input_sha256": "baebf4acc4051cb03dfe239c5d78b0073486abc0c77048434dfeae7d8901fe96",
+          "input_mode": "low-resolution",
+          "reference_measure_numbers": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13",
+            "14",
+            "15",
+            "16",
+            "17",
+            "18",
+            "19",
+            "20",
+            "21",
+            "22",
+            "23",
+            "24",
+            "25",
+            "26",
+            "27",
+            "28",
+            "29",
+            "30",
+            "31"
+          ],
+          "error": "import job: {'code': 'compile-failed', 'detail': {'diagnostics': [{'message': \"Processing `score.ly'\", 'position': None, 'rawPosition': None, 'severity': 'info'}, {'message': 'Parsing...', 'position': None, 'rawPosition': None, 'severity': 'info'}, {'message': \"score.ly:407:5: error: unknown command: `\\\\slashed'\", 'position': {'byte': 782, 'column': 5, 'line': 32}, 'rawPosition': {'charOffset': None, 'column': 5, 'file': 'score.ly', 'line': 407}, 'severity': 'error'}, {'message': '    \\\\slashed … [truncated; see original run]",
+          "seconds": 40.8
+        }
+      ],
+      "totals": {
+        "requested": 5,
+        "attempted": 5,
+        "completed": 1
+      }
+    }
+  ]
+}

@@ -3776,6 +3776,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "ossia-benchmarks"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "ossia-models",
+]
+
+[[package]]
 name = "ossia-desktop"
 version = "0.1.0"
 dependencies = [

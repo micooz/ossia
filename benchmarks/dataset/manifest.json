@@ -1,0 +1,365 @@
+{
+  "version": 2,
+  "files": [
+    {
+      "path": "audio/urmp/01_Jupiter_vn_vc/AuSep_2_vc_01_Jupiter.wav",
+      "sha256": "18e4fbe7eba4d7ac9ee58d7f2e69e422649445111366b727a37708468bd292ce",
+      "bytes": 2005246,
+      "group": "urmp",
+      "url": "https://huggingface.co/datasets/J1mmymm/MIMuT_Data_v2/resolve/3a62b3a1c8bb263a6a6ac37559070339ddb81080/data/urmp/urmp_yourmt3_16k/01_Jupiter_vn_vc/AuSep_2_vc_01_Jupiter.wav",
+      "terms": "URMP mirror; review source dataset terms, see README"
+    },
+    {
+      "path": "audio/urmp/01_Jupiter_vn_vc/Notes_2_vc_01_Jupiter.txt",
+      "sha256": "c58ed961b94d5861a6a078a128972a09f12acb2dddfef75c1149176c5acf5512",
+      "bytes": 1238,
+      "group": "urmp",
+      "url": "https://huggingface.co/datasets/J1mmymm/MIMuT_Data_v2/resolve/3a62b3a1c8bb263a6a6ac37559070339ddb81080/data/urmp/urmp_yourmt3_16k/01_Jupiter_vn_vc/Notes_2_vc_01_Jupiter.txt",
+      "terms": "URMP mirror; review source dataset terms, see README"
+    },
+    {
+      "path": "audio/urmp/01_Jupiter_vn_vc/Sco_01_Jupiter_vn_vc.mid",
+      "sha256": "e9793a13783581bfea88959e74b4309d70b34813f8782622e6f6aa6a0876e10c",
+      "bytes": 1463,
+      "group": "urmp",
+      "url": "https://huggingface.co/datasets/J1mmymm/MIMuT_Data_v2/resolve/3a62b3a1c8bb263a6a6ac37559070339ddb81080/data/urmp/urmp_yourmt3_16k/01_Jupiter_vn_vc/Sco_01_Jupiter_vn_vc.mid",
+      "terms": "URMP mirror; review source dataset terms, see README"
+    },
+    {
+      "path": "audio/urmp/01_Jupiter_vn_vc/Sco_01_Jupiter_vn_vc.pdf",
+      "sha256": "129700bda7d1be89b515290f82216d10a639ce82a732434e97c9793e8b6d01ca",
+      "bytes": 21401,
+      "group": "urmp",
+      "url": "https://huggingface.co/datasets/J1mmymm/MIMuT_Data_v2/resolve/3a62b3a1c8bb263a6a6ac37559070339ddb81080/data/urmp/urmp_yourmt3_16k/01_Jupiter_vn_vc/Sco_01_Jupiter_vn_vc.pdf",
+      "terms": "URMP mirror; review source dataset terms, see README"
+    },
+    {
+      "path": "audio/urmp/08_Spring_fl_vn/AuSep_1_fl_08_Spring.wav",
+      "sha256": "595d9a858fcecb0478692a806b961c967f6309de01e58821a4ce69de10fa5d30",
+      "bytes": 1121164,
+      "group": "urmp",
+      "url": "https://huggingface.co/datasets/J1mmymm/MIMuT_Data_v2/resolve/3a62b3a1c8bb263a6a6ac37559070339ddb81080/data/urmp/urmp_yourmt3_16k/08_Spring_fl_vn/AuSep_1_fl_08_Spring.wav",
+      "terms": "URMP mirror; review source dataset terms, see README"
+    },
+    {
+      "path": "audio/urmp/08_Spring_fl_vn/AuSep_2_vn_08_Spring.wav",
+      "sha256": "bfa0c3038f58126730fa3e2ec4a6cd5740cfa18a12173f4bef6de54b01ca5e1a",
+      "bytes": 1121164,
+      "group": "urmp",
+      "url": "https://huggingface.co/datasets/J1mmymm/MIMuT_Data_v2/resolve/3a62b3a1c8bb263a6a6ac37559070339ddb81080/data/urmp/urmp_yourmt3_16k/08_Spring_fl_vn/AuSep_2_vn_08_Spring.wav",
+      "terms": "URMP mirror; review source dataset terms, see README"
+    },
+    {
+      "path": "audio/urmp/08_Spring_fl_vn/Notes_1_fl_08_Spring.txt",
+      "sha256": "70cbb79326ac89f10cdb4424d24aca0098d173dda632fdc30bfbc8eacc1f1c05",
+      "bytes": 2501,
+      "group": "urmp",
+      "url": "https://huggingface.co/datasets/J1mmymm/MIMuT_Data_v2/resolve/3a62b3a1c8bb263a6a6ac37559070339ddb81080/data/urmp/urmp_yourmt3_16k/08_Spring_fl_vn/Notes_1_fl_08_Spring.txt",
+      "terms": "URMP mirror; review source dataset terms, see README"
+    },
+    {
+      "path": "audio/urmp/08_Spring_fl_vn/Notes_2_vn_08_Spring.txt",
+      "sha256": "711934ba728f02bff3906b590589efe7b0f621677f262ca1cb0ebdfc1ab15c09",
+      "bytes": 2134,
+      "group": "urmp",
+      "url": "https://huggingface.co/datasets/J1mmymm/MIMuT_Data_v2/resolve/3a62b3a1c8bb263a6a6ac37559070339ddb81080/data/urmp/urmp_yourmt3_16k/08_Spring_fl_vn/Notes_2_vn_08_Spring.txt",
+      "terms": "URMP mirror; review source dataset terms, see README"
+    },
+    {
+      "path": "audio/urmp/08_Spring_fl_vn/Sco_08_Spring_fl_vn.mid",
+      "sha256": "8d0d05ae5ff8fc5e517afc64c28335499d9bcd248a609b7f38ee0c9c9d48a983",
+      "bytes": 1930,
+      "group": "urmp",
+      "url": "https://huggingface.co/datasets/J1mmymm/MIMuT_Data_v2/resolve/3a62b3a1c8bb263a6a6ac37559070339ddb81080/data/urmp/urmp_yourmt3_16k/08_Spring_fl_vn/Sco_08_Spring_fl_vn.mid",
+      "terms": "URMP mirror; review source dataset terms, see README"
+    },
+    {
+      "path": "audio/urmp/08_Spring_fl_vn/Sco_08_Spring_fl_vn.pdf",
+      "sha256": "e115be31d26ca632571e89372089457f039635b41f02663de46aab834303190a",
+      "bytes": 21824,
+      "group": "urmp",
+      "url": "https://huggingface.co/datasets/J1mmymm/MIMuT_Data_v2/resolve/3a62b3a1c8bb263a6a6ac37559070339ddb81080/data/urmp/urmp_yourmt3_16k/08_Spring_fl_vn/Sco_08_Spring_fl_vn.pdf",
+      "terms": "URMP mirror; review source dataset terms, see README"
+    },
+    {
+      "path": "score-images/collabscore/C010_0.annotations.json",
+      "sha256": "edf565a822a1d7febeee37ea5425291fd4ba186b618ccd50c6345a38a9dd6c03",
+      "bytes": 27523,
+      "group": "collabscore",
+      "url": "https://raw.githubusercontent.com/collabscore/dataset/f6f2330be765ddffcbe15941d8ce0c10eeb6e327/iiif/C010_0_annot.json",
+      "terms": "CC BY-NC-SA 4.0; images: BnF Gallica and holding institution; see README"
+    },
+    {
+      "path": "score-images/collabscore/C010_0.jpg",
+      "sha256": "e86ecc8e6cac928b4a60f1d183ced8b426c896d659b30b620c92e9d25eb94031",
+      "bytes": 225383,
+      "group": "collabscore",
+      "url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k386168k/f2/full/2600,/0/default.jpg",
+      "terms": "BnF Gallica NoC-NC; non-commercial reuse with attribution; see metadata/collabscore/README.md"
+    },
+    {
+      "path": "score-images/collabscore/C010_0.mei",
+      "sha256": "6cdc0f122ba68d2e737ed966f7b8e7371f2717a18e0c030833f0c0e2b8e73097",
+      "bytes": 143115,
+      "group": "collabscore",
+      "url": "https://raw.githubusercontent.com/collabscore/dataset/ef30b956acc428d5e992fb30b00c4001d8d763a5/ground_truth/C010_0.mei",
+      "terms": "CC BY-NC-SA 4.0; images: BnF Gallica and holding institution; see README"
+    },
+    {
+      "path": "score-images/collabscore/C010_0.musicxml",
+      "sha256": "8f858669cbcc89165ce0854cecc13662d9b762024844e8029c7d43bd5038ca2e",
+      "bytes": 168350,
+      "group": "collabscore",
+      "url": "https://raw.githubusercontent.com/collabscore/dataset/f6f2330be765ddffcbe15941d8ce0c10eeb6e327/ground_truth/C010_0.musicxml",
+      "terms": "CC BY-NC-SA 4.0; images: BnF Gallica and holding institution; see README"
+    },
+    {
+      "path": "score-images/collabscore/C035_0.annotations.json",
+      "sha256": "19ae50c5760b5ea3b3b6f13b25ada4daa6d316d93395f1cf77bb29f288356504",
+      "bytes": 66958,
+      "group": "collabscore",
+      "url": "https://raw.githubusercontent.com/collabscore/dataset/f6f2330be765ddffcbe15941d8ce0c10eeb6e327/iiif/C035_0_annot.json",
+      "terms": "CC BY-NC-SA 4.0; images: BnF Gallica and holding institution; see README"
+    },
+    {
+      "path": "score-images/collabscore/C035_0.jpg",
+      "sha256": "946e6ffa720101d4c8b5f06bd14fd90eb3e3f92b6a5acdf2d769a7c7605e1c14",
+      "bytes": 344060,
+      "group": "collabscore",
+      "url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k3939359/f3/full/2600,/0/default.jpg",
+      "terms": "BnF Gallica NoC-NC; non-commercial reuse with attribution; see metadata/collabscore/README.md"
+    },
+    {
+      "path": "score-images/collabscore/C035_0.mei",
+      "sha256": "3039736679a1870c861f1bdcae45d4db1e2ab6a05c1647696a38c8d3039cb544",
+      "bytes": 245272,
+      "group": "collabscore",
+      "url": "https://raw.githubusercontent.com/collabscore/dataset/ef30b956acc428d5e992fb30b00c4001d8d763a5/ground_truth/C035_0.mei",
+      "terms": "CC BY-NC-SA 4.0; images: BnF Gallica and holding institution; see README"
+    },
+    {
+      "path": "score-images/collabscore/C035_0.musicxml",
+      "sha256": "95df2a465fcde51b63e0a0bf26fb2b69c0daf9b100dddea65c6de0f24167fc84",
+      "bytes": 404422,
+      "group": "collabscore",
+      "url": "https://raw.githubusercontent.com/collabscore/dataset/f6f2330be765ddffcbe15941d8ce0c10eeb6e327/ground_truth/C035_0.musicxml",
+      "terms": "CC BY-NC-SA 4.0; images: BnF Gallica and holding institution; see README"
+    },
+    {
+      "path": "score-images/collabscore/C036_0.annotations.json",
+      "sha256": "37355f87ec122eafc70d00f47ad1d3800615920509242fad202feb444e7a8f48",
+      "bytes": 58701,
+      "group": "collabscore",
+      "url": "https://raw.githubusercontent.com/collabscore/dataset/f6f2330be765ddffcbe15941d8ce0c10eeb6e327/iiif/C036_0_annot.json",
+      "terms": "CC BY-NC-SA 4.0; images: BnF Gallica and holding institution; see README"
+    },
+    {
+      "path": "score-images/collabscore/C036_0.jpg",
+      "sha256": "611b83eb8de4af8db164969704467b5eb77caf3d8c3157b076f6168e2714487d",
+      "bytes": 391511,
+      "group": "collabscore",
+      "url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k3821202/f5/full/2600,/0/default.jpg",
+      "terms": "BnF Gallica NoC-NC; non-commercial reuse with attribution; see metadata/collabscore/README.md"
+    },
+    {
+      "path": "score-images/collabscore/C036_0.mei",
+      "sha256": "a1f2bfa0679841975d5c15513ff592c699fef5c5ea59cb0972d24e1ad4a01825",
+      "bytes": 331882,
+      "group": "collabscore",
+      "url": "https://raw.githubusercontent.com/collabscore/dataset/ef30b956acc428d5e992fb30b00c4001d8d763a5/ground_truth/C036_0.mei",
+      "terms": "CC BY-NC-SA 4.0; images: BnF Gallica and holding institution; see README"
+    },
+    {
+      "path": "score-images/collabscore/C036_0.musicxml",
+      "sha256": "4ab214775e89ff89a1066b3a4948a6c6016b2e3f68e6887ab2aec2453f1a1b42",
+      "bytes": 575427,
+      "group": "collabscore",
+      "url": "https://raw.githubusercontent.com/collabscore/dataset/f6f2330be765ddffcbe15941d8ce0c10eeb6e327/ground_truth/C036_0.musicxml",
+      "terms": "CC BY-NC-SA 4.0; images: BnF Gallica and holding institution; see README"
+    },
+    {
+      "path": "score-images/collabscore/C307_0.annotations.json",
+      "sha256": "447f8bdee0408898f2c015fa08a632b94e2153dd78c177ac50d2eee0e48ee533",
+      "bytes": 84435,
+      "group": "collabscore",
+      "url": "https://raw.githubusercontent.com/collabscore/dataset/f6f2330be765ddffcbe15941d8ce0c10eeb6e327/iiif/C307_0_annot.json",
+      "terms": "CC BY-NC-SA 4.0; images: BnF Gallica and holding institution; see README"
+    },
+    {
+      "path": "score-images/collabscore/C307_0.jpg",
+      "sha256": "87d4c717ef5b60b03a35527e34ba72b90d50788844aa3eea27e69b87384095cc",
+      "bytes": 373138,
+      "group": "collabscore",
+      "url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1281536h/f6/full/2600,/0/default.jpg",
+      "terms": "BnF Gallica NoC-NC; non-commercial reuse with attribution; see metadata/collabscore/README.md"
+    },
+    {
+      "path": "score-images/collabscore/C307_0.mei",
+      "sha256": "8f36b65d7d09caba339572c7a62390b5781cbc6911c70ee6ce4903ad0c5c3325",
+      "bytes": 487750,
+      "group": "collabscore",
+      "url": "https://raw.githubusercontent.com/collabscore/dataset/ef30b956acc428d5e992fb30b00c4001d8d763a5/ground_truth/C307_0.mei",
+      "terms": "CC BY-NC-SA 4.0; images: BnF Gallica and holding institution; see README"
+    },
+    {
+      "path": "score-images/collabscore/C307_0.musicxml",
+      "sha256": "e4b8af04dc7d7f757ddb72442bb5e1f9dea74aa94c7ee2c2d5034675512f477a",
+      "bytes": 808820,
+      "group": "collabscore",
+      "url": "https://raw.githubusercontent.com/collabscore/dataset/f6f2330be765ddffcbe15941d8ce0c10eeb6e327/ground_truth/C307_0.musicxml",
+      "terms": "CC BY-NC-SA 4.0; images: BnF Gallica and holding institution; see README"
+    },
+    {
+      "path": "score-images/collabscore/R165_1.annotations.json",
+      "sha256": "fa23ed759f8edf595d5508142d9010c1e361734c3309ecc0a86ee07ba5d84c67",
+      "bytes": 47759,
+      "group": "collabscore",
+      "url": "https://raw.githubusercontent.com/collabscore/dataset/f6f2330be765ddffcbe15941d8ce0c10eeb6e327/iiif/R165_1_annot.json",
+      "terms": "CC BY-NC-SA 4.0; images: BnF Gallica and holding institution; see README"
+    },
+    {
+      "path": "score-images/collabscore/R165_1.jpg",
+      "sha256": "4fe2327501be9f9ad242f864229bf10f61ee925179dc3f208716a8422134e659",
+      "bytes": 488655,
+      "group": "collabscore",
+      "url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1170233d/f7/full/2600,/0/default.jpg",
+      "terms": "BnF Gallica NoC-NC; non-commercial reuse with attribution; see metadata/collabscore/README.md"
+    },
+    {
+      "path": "score-images/collabscore/R165_1.mei",
+      "sha256": "5dfd2e0417a355f011dbecf3b4cd779091ab468a68b9fef7ec348ed5ebdf03e7",
+      "bytes": 381741,
+      "group": "collabscore",
+      "url": "https://raw.githubusercontent.com/collabscore/dataset/ef30b956acc428d5e992fb30b00c4001d8d763a5/ground_truth/R165_1.mei",
+      "terms": "CC BY-NC-SA 4.0; images: BnF Gallica and holding institution; see README"
+    },
+    {
+      "path": "score-images/collabscore/R165_1.musicxml",
+      "sha256": "df393e4e187ecfc2c26d8b80b98b4fb3fa3e328f58b095d45b126cdf95abe126",
+      "bytes": 657079,
+      "group": "collabscore",
+      "url": "https://raw.githubusercontent.com/collabscore/dataset/f6f2330be765ddffcbe15941d8ce0c10eeb6e327/ground_truth/R165_1.musicxml",
+      "terms": "CC BY-NC-SA 4.0; images: BnF Gallica and holding institution; see README"
+    },
+    {
+      "path": "score-images/musicocr/Boogie.png",
+      "sha256": "ccebce2a380469cb92b22ba200f229e630026ad0d7f11ad3c6d61cb9e446c057",
+      "bytes": 7724769,
+      "group": "musicocr",
+      "url": "https://raw.githubusercontent.com/pauldubois98/OpticalMusicRecognition/75d48c9e6c3e5be8014cb8bdd991581eec5820b1/test_images/Boogie.png",
+      "terms": "Upstream sample rights not established; see README"
+    },
+    {
+      "path": "score-images/musicocr/Rondo-MuzioClementi-0.png",
+      "sha256": "bfd0a807dec6f8542330187bb3f91870e059de532a86401f255ed0494f09ee1d",
+      "bytes": 421442,
+      "group": "musicocr",
+      "url": "https://raw.githubusercontent.com/pauldubois98/OpticalMusicRecognition/75d48c9e6c3e5be8014cb8bdd991581eec5820b1/test_images/Rondo-MuzioClementi-0.png",
+      "terms": "Upstream sample rights not established; see README"
+    },
+    {
+      "path": "score-images/musicocr/Rondo-MuzioClementi-1.png",
+      "sha256": "c0387de04972affe17a6b103b1131f297b3b6ebf5cc2c62dcea55b7d756ed608",
+      "bytes": 405755,
+      "group": "musicocr",
+      "url": "https://raw.githubusercontent.com/pauldubois98/OpticalMusicRecognition/75d48c9e6c3e5be8014cb8bdd991581eec5820b1/test_images/Rondo-MuzioClementi-1.png",
+      "terms": "Upstream sample rights not established; see README"
+    },
+    {
+      "path": "score-images/musicocr/Rondo-MuzioClementi-2.png",
+      "sha256": "43368f1268b901803425aac01283c5011539bce93eb1b4ad1852ec9b74e069be",
+      "bytes": 433266,
+      "group": "musicocr",
+      "url": "https://raw.githubusercontent.com/pauldubois98/OpticalMusicRecognition/75d48c9e6c3e5be8014cb8bdd991581eec5820b1/test_images/Rondo-MuzioClementi-2.png",
+      "terms": "Upstream sample rights not established; see README"
+    },
+    {
+      "path": "score-images/musicocr/Rondo-MuzioClementi-original-0.png",
+      "sha256": "b82ed9f007040d9bb69fc8447b7147f89f2094acd3a4a2b4fda61d5281f47b8a",
+      "bytes": 580518,
+      "group": "musicocr",
+      "url": "https://raw.githubusercontent.com/pauldubois98/OpticalMusicRecognition/75d48c9e6c3e5be8014cb8bdd991581eec5820b1/test_images/Rondo-MuzioClementi-original-0.png",
+      "terms": "Upstream sample rights not established; see README"
+    },
+    {
+      "path": "score-images/musicocr/Rondo-MuzioClementi-original-1.png",
+      "sha256": "87a63d41cfd8026d32f2305e29ebf1deff29c51d4da13a656ac07e4f5e72bd12",
+      "bytes": 638141,
+      "group": "musicocr",
+      "url": "https://raw.githubusercontent.com/pauldubois98/OpticalMusicRecognition/75d48c9e6c3e5be8014cb8bdd991581eec5820b1/test_images/Rondo-MuzioClementi-original-1.png",
+      "terms": "Upstream sample rights not established; see README"
+    },
+    {
+      "path": "score-images/musicocr/Rondo-MuzioClementi-original-2.png",
+      "sha256": "0bcb83632e0fb3e6102a7e515474d7f8d1ac68abac73e21106b24420c6f4bb56",
+      "bytes": 588050,
+      "group": "musicocr",
+      "url": "https://raw.githubusercontent.com/pauldubois98/OpticalMusicRecognition/75d48c9e6c3e5be8014cb8bdd991581eec5820b1/test_images/Rondo-MuzioClementi-original-2.png",
+      "terms": "Upstream sample rights not established; see README"
+    },
+    {
+      "path": "score-images/musicocr/reference/WIMA.7fe7-cl362bc.mid",
+      "sha256": "f3e00a0c39415ea5ef74cd08d892cbfa09d5830208630872377cbcaf4b8757ab",
+      "bytes": 8173,
+      "group": "musicocr",
+      "url": "https://raw.githubusercontent.com/pauldubois98/OpticalMusicRecognition/75d48c9e6c3e5be8014cb8bdd991581eec5820b1/test_images/reference/WIMA.7fe7-cl362bc.mid",
+      "terms": "Upstream sample rights not established; see README"
+    },
+    {
+      "path": "score-images/musicocr/reference/manifest-original.json",
+      "sha256": "a3586685c1b72a26ae62eff8de410de568bd202cb9aff11cf3dc696c512d43a6",
+      "bytes": 486,
+      "group": "musicocr",
+      "url": "https://raw.githubusercontent.com/pauldubois98/OpticalMusicRecognition/75d48c9e6c3e5be8014cb8bdd991581eec5820b1/test_images/reference/manifest-original.json",
+      "terms": "Upstream sample rights not established; see README"
+    },
+    {
+      "path": "score-images/musicocr/reference/manifest.json",
+      "sha256": "321da256c6b3b6fd061a981ef9b55a88e9b60511f9b0a09d2ee34369c7f1e809",
+      "bytes": 459,
+      "group": "musicocr",
+      "url": "https://raw.githubusercontent.com/pauldubois98/OpticalMusicRecognition/75d48c9e6c3e5be8014cb8bdd991581eec5820b1/test_images/reference/manifest.json",
+      "terms": "Upstream sample rights not established; see README"
+    },
+    {
+      "path": "score-images/musicocr/reference/page-quads.json",
+      "sha256": "f3f2a368425f3b040ad20ec260968f1cca36fe2001fb1e3006fe89138934ad8d",
+      "bytes": 1469,
+      "group": "musicocr",
+      "url": "https://raw.githubusercontent.com/pauldubois98/OpticalMusicRecognition/75d48c9e6c3e5be8014cb8bdd991581eec5820b1/test_images/reference/page-quads.json",
+      "terms": "Upstream sample rights not established; see README"
+    },
+    {
+      "path": "benchmark/pianovam/Audio/2024-02-14_19-10-09.wav",
+      "sha256": "1e43761f3198d04d8314b5c2d826670bc96932b8c2c0f8b969ee3f8ed914b453",
+      "bytes": 65752556,
+      "group": "pianovam",
+      "url": "https://huggingface.co/datasets/PianoVAM/PianoVAM_v1/resolve/4e2f4eee45470cbb90d4c7a31d4bbed64ae978d6/Audio/2024-02-14_19-10-09.wav",
+      "terms": "PianoVAM: CC BY-NC 4.0 or CC BY-NC-SA 4.0 by version; confirm exact terms before commercial use or redistribution"
+    },
+    {
+      "path": "benchmark/pianovam/MIDI/2024-02-14_19-10-09.mid",
+      "sha256": "8743c7932a92d195ec4918a3cba2ffb9b3a45f30d5af53b50c4047fd50b38ec7",
+      "bytes": 57027,
+      "group": "pianovam",
+      "url": "https://huggingface.co/datasets/PianoVAM/PianoVAM_v1/resolve/4e2f4eee45470cbb90d4c7a31d4bbed64ae978d6/MIDI/2024-02-14_19-10-09.mid",
+      "terms": "PianoVAM: CC BY-NC 4.0 or CC BY-NC-SA 4.0 by version; confirm exact terms before commercial use or redistribution"
+    },
+    {
+      "path": "benchmark/pianovam/metadata_v1.json",
+      "sha256": "5be4f26ffd1119128ad956dae46898be6abb955a39c12a7e26ef8934fbba5a8e",
+      "bytes": 66629,
+      "group": "pianovam",
+      "url": "https://huggingface.co/datasets/PianoVAM/PianoVAM_v1/resolve/4e2f4eee45470cbb90d4c7a31d4bbed64ae978d6/metadata_v1.json",
+      "terms": "PianoVAM: CC BY-NC 4.0 or CC BY-NC-SA 4.0 by version; confirm exact terms before commercial use or redistribution"
+    },
+    {
+      "path": "benchmark/pianovam/TSV/2024-02-14_19-10-09.tsv",
+      "sha256": "c200e706763d59214f80120c92b92bb6ed34190d0a4d49ca5b251d77d95a9cdc",
+      "bytes": 268401,
+      "group": "pianovam",
+      "url": "https://huggingface.co/datasets/PianoVAM/PianoVAM_v1/resolve/4e2f4eee45470cbb90d4c7a31d4bbed64ae978d6/TSV/2024-02-14_19-10-09.tsv",
+      "terms": "PianoVAM: CC BY-NC 4.0 or CC BY-NC-SA 4.0 by version; confirm exact terms before commercial use or redistribution"
+    }
+  ]
+}
