@@ -109,9 +109,7 @@
     },
     "id": "urmp-dance-muscriptor-medium-fp8-flutes",
     "audioOptions": {
-      "instruments": [
-        "flutes"
-      ]
+      "instruments": ["flutes"]
     }
   }
 ]

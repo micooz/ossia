@@ -296,20 +296,7 @@
       "score_id": "lc6679725",
       "composer": "Parratt, Walter",
       "title": "1 With wisdom, goodness, grace",
-      "measure_numbers": [
-        "0",
-        "1",
-        "2",
-        "3",
-        "4",
-        "5",
-        "6",
-        "7",
-        "8",
-        "9",
-        "10",
-        "11"
-      ],
+      "measure_numbers": ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11"],
       "files": {
         "jpg": "score-images/openscore/lc6679725-p1.png",
         "musicxml": "score-images/openscore/lc6679725-p1.musicxml"
@@ -402,14 +389,7 @@
       "score_id": "lc29381987",
       "composer": "Tosti, Francesco Paolo",
       "title": "Ideale",
-      "measure_numbers": [
-        "1",
-        "2",
-        "3",
-        "4",
-        "5",
-        "6"
-      ],
+      "measure_numbers": ["1", "2", "3", "4", "5", "6"],
       "files": {
         "jpg": "score-images/openscore/lc29381987-p1.png",
         "musicxml": "score-images/openscore/lc29381987-p1.musicxml"

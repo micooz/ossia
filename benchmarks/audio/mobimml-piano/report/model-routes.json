@@ -93,13 +93,7 @@
             "source_status": "complete",
             "performance_status": "complete"
           },
-          "meter_output": [
-            [
-              "0",
-              "2",
-              "4"
-            ]
-          ],
+          "meter_output": [["0", "2", "4"]],
           "key_output": [],
           "artifact_sha256": {
             "transcription.mid": "3bf387e5710efa96a95ce5ee5b0975ced4645cf15331e7443be2e012339f9915",
@@ -113,10 +107,7 @@
             "measures": 46,
             "voices": 9,
             "noteEvents": 767,
-            "modelsUsed": [
-              "mobimml-piano",
-              "beat-this"
-            ],
+            "modelsUsed": ["mobimml-piano", "beat-this"],
             "midiNotation": {
               "beatSource": "beat-this",
               "engine": "ossia"
@@ -216,19 +207,8 @@
             "source_status": "complete",
             "performance_status": "complete"
           },
-          "meter_output": [
-            [
-              "0",
-              "4",
-              "4"
-            ]
-          ],
-          "key_output": [
-            [
-              "0",
-              "D"
-            ]
-          ],
+          "meter_output": [["0", "4", "4"]],
+          "key_output": [["0", "D"]],
           "artifact_sha256": {
             "transcription.mid": "3bf387e5710efa96a95ce5ee5b0975ced4645cf15331e7443be2e012339f9915",
             "output.mid": "2084794456c122637b8a47fb489319610e3b84057b3a7c798a66fd182946ab99",
@@ -241,10 +221,7 @@
             "measures": 45,
             "voices": 4,
             "noteEvents": 599,
-            "modelsUsed": [
-              "mobimml-piano",
-              "duet"
-            ],
+            "modelsUsed": ["mobimml-piano", "duet"],
             "midiNotation": {
               "engine": "duet"
             },

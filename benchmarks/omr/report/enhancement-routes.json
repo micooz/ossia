@@ -62,47 +62,21 @@
             "musicxml": "4ab214775e89ff89a1066b3a4948a6c6016b2e3f68e6887ab2aec2453f1a1b42"
           },
           "derived_input_sha256": "d4c4a3dfd417ab23be9af456d2294a68a42cfd883fedac4d0bd1010c1c958a40",
-          "reference_measure_numbers": [
-            "1",
-            "2",
-            "3",
-            "4",
-            "5",
-            "6",
-            "7",
-            "8"
-          ],
+          "reference_measure_numbers": ["1", "2", "3", "4", "5", "6", "7", "8"],
           "import_status": "needs-confirmation",
           "document_created": true,
-          "models_used": [
-            "copisteria"
-          ],
-          "recognized_measure_counts": [
-            10,
-            10
-          ],
+          "models_used": ["copisteria"],
+          "recognized_measure_counts": [10, 10],
           "metrics": {
             "recognition": {
               "status": "incompatible part or measure count",
-              "reference_part_measure_counts": [
-                8,
-                8
-              ],
-              "output_part_measure_counts": [
-                10,
-                10
-              ]
+              "reference_part_measure_counts": [8, 8],
+              "output_part_measure_counts": [10, 10]
             },
             "final": {
               "status": "incompatible part or measure count",
-              "reference_part_measure_counts": [
-                8,
-                8
-              ],
-              "output_part_measure_counts": [
-                10,
-                10
-              ]
+              "reference_part_measure_counts": [8, 8],
+              "output_part_measure_counts": [10, 10]
             }
           },
           "edit_source_roundtrip": true,
@@ -301,25 +275,11 @@
             "musicxml": "4ab214775e89ff89a1066b3a4948a6c6016b2e3f68e6887ab2aec2453f1a1b42"
           },
           "derived_input_sha256": "d4c4a3dfd417ab23be9af456d2294a68a42cfd883fedac4d0bd1010c1c958a40",
-          "reference_measure_numbers": [
-            "1",
-            "2",
-            "3",
-            "4",
-            "5",
-            "6",
-            "7",
-            "8"
-          ],
+          "reference_measure_numbers": ["1", "2", "3", "4", "5", "6", "7", "8"],
           "import_status": "needs-confirmation",
           "document_created": true,
-          "models_used": [
-            "homr"
-          ],
-          "recognized_measure_counts": [
-            8,
-            8
-          ],
+          "models_used": ["homr"],
+          "recognized_measure_counts": [8, 8],
           "metrics": {
             "recognition": {
               "status": "ok",
@@ -327,14 +287,8 @@
               "reference_pitches": 151,
               "output_pitches": 149,
               "ordered_pitch_f1": 0.6933333333333334,
-              "reference_part_measure_counts": [
-                8,
-                8
-              ],
-              "output_part_measure_counts": [
-                8,
-                8
-              ],
+              "reference_part_measure_counts": [8, 8],
+              "output_part_measure_counts": [8, 8],
               "written_pitch_duration": {
                 "matched": 102,
                 "reference": 148,
@@ -539,16 +493,7 @@
             "musicxml": "4ab214775e89ff89a1066b3a4948a6c6016b2e3f68e6887ab2aec2453f1a1b42"
           },
           "derived_input_sha256": "d4c4a3dfd417ab23be9af456d2294a68a42cfd883fedac4d0bd1010c1c958a40",
-          "reference_measure_numbers": [
-            "1",
-            "2",
-            "3",
-            "4",
-            "5",
-            "6",
-            "7",
-            "8"
-          ],
+          "reference_measure_numbers": ["1", "2", "3", "4", "5", "6", "7", "8"],
           "exports": {},
           "import_error": {
             "code": "compile-failed",
@@ -621,25 +566,11 @@
           },
           "derived_input_sha256": "d4c4a3dfd417ab23be9af456d2294a68a42cfd883fedac4d0bd1010c1c958a40",
           "enhanced_input_sha256": "41f13c94821407711a11bc645dc79e368a0b689bd2b374646fbfd60ceb9bfed5",
-          "reference_measure_numbers": [
-            "1",
-            "2",
-            "3",
-            "4",
-            "5",
-            "6",
-            "7",
-            "8"
-          ],
+          "reference_measure_numbers": ["1", "2", "3", "4", "5", "6", "7", "8"],
           "import_status": "needs-confirmation",
           "document_created": true,
-          "models_used": [
-            "copisteria"
-          ],
-          "recognized_measure_counts": [
-            8,
-            8
-          ],
+          "models_used": ["copisteria"],
+          "recognized_measure_counts": [8, 8],
           "metrics": {
             "recognition": {
               "status": "ok",
@@ -647,14 +578,8 @@
               "reference_pitches": 151,
               "output_pitches": 148,
               "ordered_pitch_f1": 0.8963210702341137,
-              "reference_part_measure_counts": [
-                8,
-                8
-              ],
-              "output_part_measure_counts": [
-                8,
-                8
-              ],
+              "reference_part_measure_counts": [8, 8],
+              "output_part_measure_counts": [8, 8],
               "written_pitch_duration": {
                 "matched": 129,
                 "reference": 148,
@@ -670,14 +595,8 @@
               "reference_pitches": 151,
               "output_pitches": 145,
               "ordered_pitch_f1": 0.8851351351351351,
-              "reference_part_measure_counts": [
-                8,
-                8
-              ],
-              "output_part_measure_counts": [
-                8,
-                8
-              ],
+              "reference_part_measure_counts": [8, 8],
+              "output_part_measure_counts": [8, 8],
               "written_pitch_duration": {
                 "matched": 126,
                 "reference": 148,
@@ -887,25 +806,11 @@
           },
           "derived_input_sha256": "d4c4a3dfd417ab23be9af456d2294a68a42cfd883fedac4d0bd1010c1c958a40",
           "enhanced_input_sha256": "41f13c94821407711a11bc645dc79e368a0b689bd2b374646fbfd60ceb9bfed5",
-          "reference_measure_numbers": [
-            "1",
-            "2",
-            "3",
-            "4",
-            "5",
-            "6",
-            "7",
-            "8"
-          ],
+          "reference_measure_numbers": ["1", "2", "3", "4", "5", "6", "7", "8"],
           "import_status": "needs-confirmation",
           "document_created": true,
-          "models_used": [
-            "homr"
-          ],
-          "recognized_measure_counts": [
-            8,
-            8
-          ],
+          "models_used": ["homr"],
+          "recognized_measure_counts": [8, 8],
           "metrics": {
             "recognition": {
               "status": "ok",
@@ -913,14 +818,8 @@
               "reference_pitches": 151,
               "output_pitches": 150,
               "ordered_pitch_f1": 0.7043189368770764,
-              "reference_part_measure_counts": [
-                8,
-                8
-              ],
-              "output_part_measure_counts": [
-                8,
-                8
-              ],
+              "reference_part_measure_counts": [8, 8],
+              "output_part_measure_counts": [8, 8],
               "written_pitch_duration": {
                 "matched": 104,
                 "reference": 148,
@@ -936,14 +835,8 @@
               "reference_pitches": 151,
               "output_pitches": 150,
               "ordered_pitch_f1": 0.8770764119601329,
-              "reference_part_measure_counts": [
-                8,
-                8
-              ],
-              "output_part_measure_counts": [
-                8,
-                8
-              ],
+              "reference_part_measure_counts": [8, 8],
+              "output_part_measure_counts": [8, 8],
               "written_pitch_duration": {
                 "matched": 129,
                 "reference": 148,
@@ -1149,16 +1042,7 @@
           },
           "derived_input_sha256": "d4c4a3dfd417ab23be9af456d2294a68a42cfd883fedac4d0bd1010c1c958a40",
           "enhanced_input_sha256": "41f13c94821407711a11bc645dc79e368a0b689bd2b374646fbfd60ceb9bfed5",
-          "reference_measure_numbers": [
-            "1",
-            "2",
-            "3",
-            "4",
-            "5",
-            "6",
-            "7",
-            "8"
-          ],
+          "reference_measure_numbers": ["1", "2", "3", "4", "5", "6", "7", "8"],
           "exports": {},
           "import_error": {
             "code": "compile-failed",
@@ -1231,25 +1115,11 @@
           },
           "derived_input_sha256": "d4c4a3dfd417ab23be9af456d2294a68a42cfd883fedac4d0bd1010c1c958a40",
           "enhanced_input_sha256": "c95dcef6cfaf4612f23c76f83cedf68c14fda820990c855c538f03ad5ddd346e",
-          "reference_measure_numbers": [
-            "1",
-            "2",
-            "3",
-            "4",
-            "5",
-            "6",
-            "7",
-            "8"
-          ],
+          "reference_measure_numbers": ["1", "2", "3", "4", "5", "6", "7", "8"],
           "import_status": "needs-confirmation",
           "document_created": true,
-          "models_used": [
-            "copisteria"
-          ],
-          "recognized_measure_counts": [
-            8,
-            8
-          ],
+          "models_used": ["copisteria"],
+          "recognized_measure_counts": [8, 8],
           "metrics": {
             "recognition": {
               "status": "ok",
@@ -1257,14 +1127,8 @@
               "reference_pitches": 151,
               "output_pitches": 149,
               "ordered_pitch_f1": 0.8666666666666667,
-              "reference_part_measure_counts": [
-                8,
-                8
-              ],
-              "output_part_measure_counts": [
-                8,
-                8
-              ],
+              "reference_part_measure_counts": [8, 8],
+              "output_part_measure_counts": [8, 8],
               "written_pitch_duration": {
                 "matched": 125,
                 "reference": 148,
@@ -1280,14 +1144,8 @@
               "reference_pitches": 151,
               "output_pitches": 149,
               "ordered_pitch_f1": 0.8666666666666667,
-              "reference_part_measure_counts": [
-                8,
-                8
-              ],
-              "output_part_measure_counts": [
-                8,
-                8
-              ],
+              "reference_part_measure_counts": [8, 8],
+              "output_part_measure_counts": [8, 8],
               "written_pitch_duration": {
                 "matched": 124,
                 "reference": 148,
@@ -1497,20 +1355,9 @@
           },
           "derived_input_sha256": "d4c4a3dfd417ab23be9af456d2294a68a42cfd883fedac4d0bd1010c1c958a40",
           "enhanced_input_sha256": "c95dcef6cfaf4612f23c76f83cedf68c14fda820990c855c538f03ad5ddd346e",
-          "reference_measure_numbers": [
-            "1",
-            "2",
-            "3",
-            "4",
-            "5",
-            "6",
-            "7",
-            "8"
-          ],
+          "reference_measure_numbers": ["1", "2", "3", "4", "5", "6", "7", "8"],
           "import_status": "needs-confirmation",
-          "models_used": [
-            "homr"
-          ],
+          "models_used": ["homr"],
           "exports": {},
           "confirmation_error": {
             "code": "conflict"
@@ -1581,20 +1428,9 @@
           },
           "derived_input_sha256": "d4c4a3dfd417ab23be9af456d2294a68a42cfd883fedac4d0bd1010c1c958a40",
           "enhanced_input_sha256": "c95dcef6cfaf4612f23c76f83cedf68c14fda820990c855c538f03ad5ddd346e",
-          "reference_measure_numbers": [
-            "1",
-            "2",
-            "3",
-            "4",
-            "5",
-            "6",
-            "7",
-            "8"
-          ],
+          "reference_measure_numbers": ["1", "2", "3", "4", "5", "6", "7", "8"],
           "import_status": "needs-confirmation",
-          "models_used": [
-            "homr"
-          ],
+          "models_used": ["homr"],
           "exports": {},
           "confirmation_error": {
             "code": "conflict"
@@ -1665,25 +1501,11 @@
           },
           "derived_input_sha256": "d4c4a3dfd417ab23be9af456d2294a68a42cfd883fedac4d0bd1010c1c958a40",
           "enhanced_input_sha256": "c95dcef6cfaf4612f23c76f83cedf68c14fda820990c855c538f03ad5ddd346e",
-          "reference_measure_numbers": [
-            "1",
-            "2",
-            "3",
-            "4",
-            "5",
-            "6",
-            "7",
-            "8"
-          ],
+          "reference_measure_numbers": ["1", "2", "3", "4", "5", "6", "7", "8"],
           "import_status": "needs-confirmation",
           "document_created": true,
-          "models_used": [
-            "homr"
-          ],
-          "recognized_measure_counts": [
-            8,
-            8
-          ],
+          "models_used": ["homr"],
+          "recognized_measure_counts": [8, 8],
           "metrics": {
             "recognition": {
               "status": "ok",
@@ -1691,14 +1513,8 @@
               "reference_pitches": 151,
               "output_pitches": 150,
               "ordered_pitch_f1": 0.6910299003322259,
-              "reference_part_measure_counts": [
-                8,
-                8
-              ],
-              "output_part_measure_counts": [
-                8,
-                8
-              ],
+              "reference_part_measure_counts": [8, 8],
+              "output_part_measure_counts": [8, 8],
               "written_pitch_duration": {
                 "matched": 102,
                 "reference": 148,
@@ -1906,23 +1722,11 @@
           },
           "derived_input_sha256": "d4c4a3dfd417ab23be9af456d2294a68a42cfd883fedac4d0bd1010c1c958a40",
           "enhanced_input_sha256": "c95dcef6cfaf4612f23c76f83cedf68c14fda820990c855c538f03ad5ddd346e",
-          "reference_measure_numbers": [
-            "1",
-            "2",
-            "3",
-            "4",
-            "5",
-            "6",
-            "7",
-            "8"
-          ],
+          "reference_measure_numbers": ["1", "2", "3", "4", "5", "6", "7", "8"],
           "import_status": "needs-confirmation",
           "document_created": true,
           "models_used": null,
-          "recognized_measure_counts": [
-            8,
-            8
-          ],
+          "recognized_measure_counts": [8, 8],
           "metrics": {
             "recognition": {
               "status": "ok",
@@ -1930,14 +1734,8 @@
               "reference_pitches": 151,
               "output_pitches": 152,
               "ordered_pitch_f1": 0.7392739273927392,
-              "reference_part_measure_counts": [
-                8,
-                8
-              ],
-              "output_part_measure_counts": [
-                8,
-                8
-              ],
+              "reference_part_measure_counts": [8, 8],
+              "output_part_measure_counts": [8, 8],
               "written_pitch_duration": {
                 "matched": 93,
                 "reference": 148,

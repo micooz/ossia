@@ -10,9 +10,7 @@
     "license": "CC BY 4.0",
     "modelService": "muscriptor-medium-fp16",
     "audioOptions": {
-      "instruments": [
-        "acoustic_guitar"
-      ]
+      "instruments": ["acoustic_guitar"]
     },
     "midiNotation": {
       "engine": "ossia",
@@ -50,9 +48,7 @@
     "license": "CC BY 4.0",
     "modelService": "muscriptor-medium-fp16",
     "audioOptions": {
-      "instruments": [
-        "acoustic_guitar"
-      ]
+      "instruments": ["acoustic_guitar"]
     },
     "midiNotation": {
       "engine": "ossia",
@@ -90,9 +86,7 @@
     "license": "CC BY 4.0",
     "modelService": "muscriptor-medium-fp16",
     "audioOptions": {
-      "instruments": [
-        "acoustic_guitar"
-      ]
+      "instruments": ["acoustic_guitar"]
     },
     "midiNotation": {
       "engine": "ossia",
@@ -130,9 +124,7 @@
     "license": "CC BY 4.0",
     "modelService": "muscriptor-medium-fp16",
     "audioOptions": {
-      "instruments": [
-        "acoustic_guitar"
-      ]
+      "instruments": ["acoustic_guitar"]
     },
     "midiNotation": {
       "engine": "ossia",
@@ -170,9 +162,7 @@
     "license": "CC BY 4.0",
     "modelService": "muscriptor-medium-fp16",
     "audioOptions": {
-      "instruments": [
-        "acoustic_guitar"
-      ]
+      "instruments": ["acoustic_guitar"]
     },
     "midiNotation": {
       "engine": "ossia",
@@ -210,9 +200,7 @@
     "license": "CC BY 4.0",
     "modelService": "muscriptor-medium-fp16",
     "audioOptions": {
-      "instruments": [
-        "acoustic_guitar"
-      ]
+      "instruments": ["acoustic_guitar"]
     },
     "midiNotation": {
       "engine": "ossia",
@@ -250,9 +238,7 @@
     "license": "CC BY 4.0",
     "modelService": "muscriptor-medium-fp16",
     "audioOptions": {
-      "instruments": [
-        "acoustic_guitar"
-      ]
+      "instruments": ["acoustic_guitar"]
     },
     "midiNotation": {
       "engine": "ossia",
@@ -290,9 +276,7 @@
     "license": "CC BY 4.0",
     "modelService": "muscriptor-medium-fp16",
     "audioOptions": {
-      "instruments": [
-        "acoustic_guitar"
-      ]
+      "instruments": ["acoustic_guitar"]
     },
     "midiNotation": {
       "engine": "ossia",
@@ -330,9 +314,7 @@
     "license": "CC BY 4.0",
     "modelService": "muscriptor-medium-fp16",
     "audioOptions": {
-      "instruments": [
-        "acoustic_guitar"
-      ]
+      "instruments": ["acoustic_guitar"]
     },
     "midiNotation": {
       "engine": "ossia",
@@ -370,9 +352,7 @@
     "license": "CC BY 4.0",
     "modelService": "muscriptor-medium-fp16",
     "audioOptions": {
-      "instruments": [
-        "acoustic_guitar"
-      ]
+      "instruments": ["acoustic_guitar"]
     },
     "midiNotation": {
       "engine": "ossia",
@@ -410,9 +390,7 @@
     "license": "CC BY 4.0",
     "modelService": "muscriptor-medium-fp16",
     "audioOptions": {
-      "instruments": [
-        "acoustic_guitar"
-      ]
+      "instruments": ["acoustic_guitar"]
     },
     "midiNotation": {
       "engine": "ossia",
@@ -450,9 +428,7 @@
     "license": "CC BY 4.0",
     "modelService": "muscriptor-medium-fp16",
     "audioOptions": {
-      "instruments": [
-        "acoustic_guitar"
-      ]
+      "instruments": ["acoustic_guitar"]
     },
     "midiNotation": {
       "engine": "ossia",

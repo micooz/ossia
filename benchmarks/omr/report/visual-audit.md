@@ -3,10 +3,10 @@
 Review date: 2026-12-11. These checks inspect the indicated passages only;
 they are not note-by-note correctness checks or measurements of correction time.
 
-| Case | Scope and observation |
-| --- | --- |
-| OpenScore `lc5667944-p1`, Copisteria | Compared the source image's opening systems with page 1 of the three-page output. The output shows three separate parts instead of the source's voice and grouped piano staves; the opening title and lyrics are absent. Later output pages and individual pitches were not checked. |
-| CollabScore `C036_0`, x4 enhancement then Copisteria | Compared the original scan with the one-page output. Voice and grouped piano staves are present; the title, lyrics and opening tempo text are absent. Individual pitches and all markings were not checked. |
+| Case                                                 | Scope and observation                                                                                                                                                                                                                                                                |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| OpenScore `lc5667944-p1`, Copisteria                 | Compared the source image's opening systems with page 1 of the three-page output. The output shows three separate parts instead of the source's voice and grouped piano staves; the opening title and lyrics are absent. Later output pages and individual pitches were not checked. |
+| CollabScore `C036_0`, x4 enhancement then Copisteria | Compared the original scan with the one-page output. Voice and grouped piano staves are present; the title, lyrics and opening tempo text are absent. Individual pitches and all markings were not checked.                                                                          |
 
 The reviewed files are identified by SHA-256:
 

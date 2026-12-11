@@ -19,9 +19,7 @@
       }
     },
     "audioOptions": {
-      "instruments": [
-        "acoustic_piano"
-      ]
+      "instruments": ["acoustic_piano"]
     }
   }
 ]

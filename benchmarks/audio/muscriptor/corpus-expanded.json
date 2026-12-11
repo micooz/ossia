@@ -9,9 +9,7 @@
     "license": "URMP mirror; source terms require verification",
     "modelService": "muscriptor-small-fp32",
     "audioOptions": {
-      "instruments": [
-        "flutes"
-      ]
+      "instruments": ["flutes"]
     },
     "midiNotation": {
       "engine": "ossia",
@@ -68,9 +66,7 @@
     "license": "URMP mirror; source terms require verification",
     "modelService": "muscriptor-small-fp32",
     "audioOptions": {
-      "instruments": [
-        "violin"
-      ]
+      "instruments": ["violin"]
     },
     "midiNotation": {
       "engine": "ossia",
@@ -127,9 +123,7 @@
     "license": "URMP mirror; source terms require verification",
     "modelService": "muscriptor-small-fp32",
     "audioOptions": {
-      "instruments": [
-        "cello"
-      ]
+      "instruments": ["cello"]
     },
     "midiNotation": {
       "engine": "ossia",

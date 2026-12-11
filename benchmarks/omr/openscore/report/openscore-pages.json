@@ -92,26 +92,13 @@
           ],
           "import_status": "needs-confirmation",
           "document_created": true,
-          "models_used": [
-            "copisteria"
-          ],
-          "recognized_measure_counts": [
-            28,
-            28,
-            28
-          ],
+          "models_used": ["copisteria"],
+          "recognized_measure_counts": [28, 28, 28],
           "metrics": {
             "recognition": {
               "status": "incompatible part or measure count",
-              "reference_part_measure_counts": [
-                28,
-                28
-              ],
-              "output_part_measure_counts": [
-                28,
-                28,
-                28
-              ]
+              "reference_part_measure_counts": [28, 28],
+              "output_part_measure_counts": [28, 28, 28]
             },
             "final": {
               "status": "unavailable"
@@ -290,26 +277,13 @@
           ],
           "import_status": "needs-confirmation",
           "document_created": true,
-          "models_used": [
-            "copisteria"
-          ],
-          "recognized_measure_counts": [
-            39,
-            39,
-            39
-          ],
+          "models_used": ["copisteria"],
+          "recognized_measure_counts": [39, 39, 39],
           "metrics": {
             "recognition": {
               "status": "incompatible part or measure count",
-              "reference_part_measure_counts": [
-                25,
-                25
-              ],
-              "output_part_measure_counts": [
-                39,
-                39,
-                39
-              ]
+              "reference_part_measure_counts": [25, 25],
+              "output_part_measure_counts": [39, 39, 39]
             },
             "final": {
               "status": "unavailable"
@@ -482,26 +456,13 @@
           ],
           "import_status": "needs-confirmation",
           "document_created": true,
-          "models_used": [
-            "copisteria"
-          ],
-          "recognized_measure_counts": [
-            39,
-            39,
-            39
-          ],
+          "models_used": ["copisteria"],
+          "recognized_measure_counts": [39, 39, 39],
           "metrics": {
             "recognition": {
               "status": "incompatible part or measure count",
-              "reference_part_measure_counts": [
-                19,
-                19
-              ],
-              "output_part_measure_counts": [
-                39,
-                39,
-                39
-              ]
+              "reference_part_measure_counts": [19, 19],
+              "output_part_measure_counts": [39, 39, 39]
             },
             "final": {
               "status": "unavailable"
@@ -685,35 +646,13 @@
           ],
           "import_status": "needs-confirmation",
           "document_created": true,
-          "models_used": [
-            "copisteria"
-          ],
-          "recognized_measure_counts": [
-            23,
-            23,
-            23,
-            23,
-            23,
-            23
-          ],
+          "models_used": ["copisteria"],
+          "recognized_measure_counts": [23, 23, 23, 23, 23, 23],
           "metrics": {
             "recognition": {
               "status": "incompatible part or measure count",
-              "reference_part_measure_counts": [
-                16,
-                16,
-                16,
-                16,
-                16
-              ],
-              "output_part_measure_counts": [
-                23,
-                23,
-                23,
-                23,
-                23,
-                23
-              ]
+              "reference_part_measure_counts": [16, 16, 16, 16, 16],
+              "output_part_measure_counts": [23, 23, 23, 23, 23, 23]
             },
             "final": {
               "status": "unavailable"
@@ -898,29 +837,13 @@
           ],
           "import_status": "needs-confirmation",
           "document_created": true,
-          "models_used": [
-            "copisteria"
-          ],
-          "recognized_measure_counts": [
-            31,
-            31,
-            31,
-            31
-          ],
+          "models_used": ["copisteria"],
+          "recognized_measure_counts": [31, 31, 31, 31],
           "metrics": {
             "recognition": {
               "status": "incompatible part or measure count",
-              "reference_part_measure_counts": [
-                31,
-                31,
-                31
-              ],
-              "output_part_measure_counts": [
-                31,
-                31,
-                31,
-                31
-              ]
+              "reference_part_measure_counts": [31, 31, 31],
+              "output_part_measure_counts": [31, 31, 31, 31]
             },
             "final": {
               "status": "unavailable"
@@ -1099,26 +1022,13 @@
           ],
           "import_status": "needs-confirmation",
           "document_created": true,
-          "models_used": [
-            "copisteria"
-          ],
-          "recognized_measure_counts": [
-            25,
-            25,
-            25
-          ],
+          "models_used": ["copisteria"],
+          "recognized_measure_counts": [25, 25, 25],
           "metrics": {
             "recognition": {
               "status": "incompatible part or measure count",
-              "reference_part_measure_counts": [
-                25,
-                25
-              ],
-              "output_part_measure_counts": [
-                25,
-                25,
-                25
-              ]
+              "reference_part_measure_counts": [25, 25],
+              "output_part_measure_counts": [25, 25, 25]
             },
             "final": {
               "status": "unavailable"
@@ -1315,29 +1225,13 @@
           ],
           "import_status": "needs-confirmation",
           "document_created": true,
-          "models_used": [
-            "copisteria"
-          ],
-          "recognized_measure_counts": [
-            44,
-            44,
-            44,
-            44
-          ],
+          "models_used": ["copisteria"],
+          "recognized_measure_counts": [44, 44, 44, 44],
           "metrics": {
             "recognition": {
               "status": "incompatible part or measure count",
-              "reference_part_measure_counts": [
-                43,
-                43,
-                43
-              ],
-              "output_part_measure_counts": [
-                44,
-                44,
-                44,
-                44
-              ]
+              "reference_part_measure_counts": [43, 43, 43],
+              "output_part_measure_counts": [44, 44, 44, 44]
             },
             "final": {
               "status": "unavailable"
@@ -1517,35 +1411,13 @@
           ],
           "import_status": "needs-confirmation",
           "document_created": true,
-          "models_used": [
-            "copisteria"
-          ],
-          "recognized_measure_counts": [
-            13,
-            13,
-            13,
-            13,
-            13,
-            13
-          ],
+          "models_used": ["copisteria"],
+          "recognized_measure_counts": [13, 13, 13, 13, 13, 13],
           "metrics": {
             "recognition": {
               "status": "incompatible part or measure count",
-              "reference_part_measure_counts": [
-                12,
-                12,
-                12,
-                12,
-                12
-              ],
-              "output_part_measure_counts": [
-                13,
-                13,
-                13,
-                13,
-                13,
-                13
-              ]
+              "reference_part_measure_counts": [12, 12, 12, 12, 12],
+              "output_part_measure_counts": [13, 13, 13, 13, 13, 13]
             },
             "final": {
               "status": "unavailable"
@@ -1765,26 +1637,13 @@
           ],
           "import_status": "needs-confirmation",
           "document_created": true,
-          "models_used": [
-            "copisteria"
-          ],
-          "recognized_measure_counts": [
-            66,
-            66,
-            66
-          ],
+          "models_used": ["copisteria"],
+          "recognized_measure_counts": [66, 66, 66],
           "metrics": {
             "recognition": {
               "status": "incompatible part or measure count",
-              "reference_part_measure_counts": [
-                66,
-                66
-              ],
-              "output_part_measure_counts": [
-                66,
-                66,
-                66
-              ]
+              "reference_part_measure_counts": [66, 66],
+              "output_part_measure_counts": [66, 66, 66]
             },
             "final": {
               "status": "unavailable"
@@ -1948,36 +1807,16 @@
             "musicxml": "2d752750d3b416f86eef744c66a5744b66eecdd9dc46d2bac47c9505ef94e6e6"
           },
           "derived_input_sha256": "7fb0da645f38bb621126e46992d20189fdaa2daa1d7a465ff84db9ec306a9a67",
-          "reference_measure_numbers": [
-            "1",
-            "2",
-            "3",
-            "4",
-            "5",
-            "6"
-          ],
+          "reference_measure_numbers": ["1", "2", "3", "4", "5", "6"],
           "import_status": "needs-confirmation",
           "document_created": true,
-          "models_used": [
-            "copisteria"
-          ],
-          "recognized_measure_counts": [
-            8,
-            8,
-            8
-          ],
+          "models_used": ["copisteria"],
+          "recognized_measure_counts": [8, 8, 8],
           "metrics": {
             "recognition": {
               "status": "incompatible part or measure count",
-              "reference_part_measure_counts": [
-                6,
-                6
-              ],
-              "output_part_measure_counts": [
-                8,
-                8,
-                8
-              ]
+              "reference_part_measure_counts": [6, 6],
+              "output_part_measure_counts": [8, 8, 8]
             },
             "final": {
               "status": "unavailable"
@@ -2208,38 +2047,18 @@
           ],
           "import_status": "needs-confirmation",
           "document_created": true,
-          "models_used": [
-            "homr"
-          ],
-          "recognized_measure_counts": [
-            28,
-            28,
-            28
-          ],
+          "models_used": ["homr"],
+          "recognized_measure_counts": [28, 28, 28],
           "metrics": {
             "recognition": {
               "status": "incompatible part or measure count",
-              "reference_part_measure_counts": [
-                28,
-                28
-              ],
-              "output_part_measure_counts": [
-                28,
-                28,
-                28
-              ]
+              "reference_part_measure_counts": [28, 28],
+              "output_part_measure_counts": [28, 28, 28]
             },
             "final": {
               "status": "incompatible part or measure count",
-              "reference_part_measure_counts": [
-                28,
-                28
-              ],
-              "output_part_measure_counts": [
-                29,
-                29,
-                29
-              ]
+              "reference_part_measure_counts": [28, 28],
+              "output_part_measure_counts": [29, 29, 29]
             }
           },
           "edit_source_roundtrip": true,
@@ -2416,26 +2235,13 @@
           ],
           "import_status": "needs-confirmation",
           "document_created": true,
-          "models_used": [
-            "homr"
-          ],
-          "recognized_measure_counts": [
-            36,
-            37,
-            36
-          ],
+          "models_used": ["homr"],
+          "recognized_measure_counts": [36, 37, 36],
           "metrics": {
             "recognition": {
               "status": "incompatible part or measure count",
-              "reference_part_measure_counts": [
-                25,
-                25
-              ],
-              "output_part_measure_counts": [
-                36,
-                37,
-                36
-              ]
+              "reference_part_measure_counts": [25, 25],
+              "output_part_measure_counts": [36, 37, 36]
             },
             "final": {
               "status": "unavailable"
@@ -2608,26 +2414,13 @@
           ],
           "import_status": "needs-confirmation",
           "document_created": true,
-          "models_used": [
-            "homr"
-          ],
-          "recognized_measure_counts": [
-            33,
-            36,
-            32
-          ],
+          "models_used": ["homr"],
+          "recognized_measure_counts": [33, 36, 32],
           "metrics": {
             "recognition": {
               "status": "incompatible part or measure count",
-              "reference_part_measure_counts": [
-                19,
-                19
-              ],
-              "output_part_measure_counts": [
-                33,
-                36,
-                32
-              ]
+              "reference_part_measure_counts": [19, 19],
+              "output_part_measure_counts": [33, 36, 32]
             },
             "final": {
               "status": "unavailable"
@@ -2811,35 +2604,13 @@
           ],
           "import_status": "needs-confirmation",
           "document_created": true,
-          "models_used": [
-            "homr"
-          ],
-          "recognized_measure_counts": [
-            17,
-            17,
-            16,
-            16,
-            15,
-            16
-          ],
+          "models_used": ["homr"],
+          "recognized_measure_counts": [17, 17, 16, 16, 15, 16],
           "metrics": {
             "recognition": {
               "status": "incompatible part or measure count",
-              "reference_part_measure_counts": [
-                16,
-                16,
-                16,
-                16,
-                16
-              ],
-              "output_part_measure_counts": [
-                17,
-                17,
-                16,
-                16,
-                15,
-                16
-              ]
+              "reference_part_measure_counts": [16, 16, 16, 16, 16],
+              "output_part_measure_counts": [17, 17, 16, 16, 15, 16]
             },
             "final": {
               "status": "unavailable"
@@ -3024,43 +2795,18 @@
           ],
           "import_status": "clean",
           "document_created": true,
-          "models_used": [
-            "homr"
-          ],
-          "recognized_measure_counts": [
-            31,
-            31,
-            31,
-            31
-          ],
+          "models_used": ["homr"],
+          "recognized_measure_counts": [31, 31, 31, 31],
           "metrics": {
             "recognition": {
               "status": "incompatible part or measure count",
-              "reference_part_measure_counts": [
-                31,
-                31,
-                31
-              ],
-              "output_part_measure_counts": [
-                31,
-                31,
-                31,
-                31
-              ]
+              "reference_part_measure_counts": [31, 31, 31],
+              "output_part_measure_counts": [31, 31, 31, 31]
             },
             "final": {
               "status": "incompatible part or measure count",
-              "reference_part_measure_counts": [
-                31,
-                31,
-                31
-              ],
-              "output_part_measure_counts": [
-                31,
-                31,
-                31,
-                31
-              ]
+              "reference_part_measure_counts": [31, 31, 31],
+              "output_part_measure_counts": [31, 31, 31, 31]
             }
           },
           "edit_source_roundtrip": true,
@@ -3237,26 +2983,13 @@
           ],
           "import_status": "needs-confirmation",
           "document_created": true,
-          "models_used": [
-            "homr"
-          ],
-          "recognized_measure_counts": [
-            25,
-            25,
-            25
-          ],
+          "models_used": ["homr"],
+          "recognized_measure_counts": [25, 25, 25],
           "metrics": {
             "recognition": {
               "status": "incompatible part or measure count",
-              "reference_part_measure_counts": [
-                25,
-                25
-              ],
-              "output_part_measure_counts": [
-                25,
-                25,
-                25
-              ]
+              "reference_part_measure_counts": [25, 25],
+              "output_part_measure_counts": [25, 25, 25]
             },
             "final": {
               "status": "unavailable"
@@ -3453,29 +3186,13 @@
           ],
           "import_status": "needs-confirmation",
           "document_created": true,
-          "models_used": [
-            "homr"
-          ],
-          "recognized_measure_counts": [
-            43,
-            44,
-            44,
-            44
-          ],
+          "models_used": ["homr"],
+          "recognized_measure_counts": [43, 44, 44, 44],
           "metrics": {
             "recognition": {
               "status": "incompatible part or measure count",
-              "reference_part_measure_counts": [
-                43,
-                43,
-                43
-              ],
-              "output_part_measure_counts": [
-                43,
-                44,
-                44,
-                44
-              ]
+              "reference_part_measure_counts": [43, 43, 43],
+              "output_part_measure_counts": [43, 44, 44, 44]
             },
             "final": {
               "status": "unavailable"
@@ -3655,35 +3372,13 @@
           ],
           "import_status": "needs-confirmation",
           "document_created": true,
-          "models_used": [
-            "homr"
-          ],
-          "recognized_measure_counts": [
-            13,
-            13,
-            13,
-            13,
-            13,
-            13
-          ],
+          "models_used": ["homr"],
+          "recognized_measure_counts": [13, 13, 13, 13, 13, 13],
           "metrics": {
             "recognition": {
               "status": "incompatible part or measure count",
-              "reference_part_measure_counts": [
-                12,
-                12,
-                12,
-                12,
-                12
-              ],
-              "output_part_measure_counts": [
-                13,
-                13,
-                13,
-                13,
-                13,
-                13
-              ]
+              "reference_part_measure_counts": [12, 12, 12, 12, 12],
+              "output_part_measure_counts": [13, 13, 13, 13, 13, 13]
             },
             "final": {
               "status": "unavailable"
@@ -3903,26 +3598,13 @@
           ],
           "import_status": "needs-confirmation",
           "document_created": true,
-          "models_used": [
-            "homr"
-          ],
-          "recognized_measure_counts": [
-            66,
-            65,
-            66
-          ],
+          "models_used": ["homr"],
+          "recognized_measure_counts": [66, 65, 66],
           "metrics": {
             "recognition": {
               "status": "incompatible part or measure count",
-              "reference_part_measure_counts": [
-                66,
-                66
-              ],
-              "output_part_measure_counts": [
-                66,
-                65,
-                66
-              ]
+              "reference_part_measure_counts": [66, 66],
+              "output_part_measure_counts": [66, 65, 66]
             },
             "final": {
               "status": "unavailable"
@@ -4086,36 +3768,16 @@
             "musicxml": "2d752750d3b416f86eef744c66a5744b66eecdd9dc46d2bac47c9505ef94e6e6"
           },
           "derived_input_sha256": "7fb0da645f38bb621126e46992d20189fdaa2daa1d7a465ff84db9ec306a9a67",
-          "reference_measure_numbers": [
-            "1",
-            "2",
-            "3",
-            "4",
-            "5",
-            "6"
-          ],
+          "reference_measure_numbers": ["1", "2", "3", "4", "5", "6"],
           "import_status": "needs-confirmation",
           "document_created": true,
-          "models_used": [
-            "homr"
-          ],
-          "recognized_measure_counts": [
-            7,
-            7,
-            8
-          ],
+          "models_used": ["homr"],
+          "recognized_measure_counts": [7, 7, 8],
           "metrics": {
             "recognition": {
               "status": "incompatible part or measure count",
-              "reference_part_measure_counts": [
-                6,
-                6
-              ],
-              "output_part_measure_counts": [
-                7,
-                7,
-                8
-              ]
+              "reference_part_measure_counts": [6, 6],
+              "output_part_measure_counts": [7, 7, 8]
             },
             "final": {
               "status": "unavailable"
@@ -4748,14 +4410,7 @@
             "musicxml": "2d752750d3b416f86eef744c66a5744b66eecdd9dc46d2bac47c9505ef94e6e6"
           },
           "derived_input_sha256": "7fb0da645f38bb621126e46992d20189fdaa2daa1d7a465ff84db9ec306a9a67",
-          "reference_measure_numbers": [
-            "1",
-            "2",
-            "3",
-            "4",
-            "5",
-            "6"
-          ],
+          "reference_measure_numbers": ["1", "2", "3", "4", "5", "6"],
           "exports": {},
           "import_error": {
             "code": "compile-failed",
@@ -4853,23 +4508,12 @@
           "import_status": "needs-confirmation",
           "document_created": true,
           "models_used": null,
-          "recognized_measure_counts": [
-            28,
-            28,
-            28
-          ],
+          "recognized_measure_counts": [28, 28, 28],
           "metrics": {
             "recognition": {
               "status": "incompatible part or measure count",
-              "reference_part_measure_counts": [
-                28,
-                28
-              ],
-              "output_part_measure_counts": [
-                28,
-                28,
-                28
-              ]
+              "reference_part_measure_counts": [28, 28],
+              "output_part_measure_counts": [28, 28, 28]
             },
             "final": {
               "status": "unavailable"
@@ -5049,23 +4693,12 @@
           "import_status": "needs-confirmation",
           "document_created": true,
           "models_used": null,
-          "recognized_measure_counts": [
-            38,
-            38,
-            38
-          ],
+          "recognized_measure_counts": [38, 38, 38],
           "metrics": {
             "recognition": {
               "status": "incompatible part or measure count",
-              "reference_part_measure_counts": [
-                25,
-                25
-              ],
-              "output_part_measure_counts": [
-                38,
-                38,
-                38
-              ]
+              "reference_part_measure_counts": [25, 25],
+              "output_part_measure_counts": [38, 38, 38]
             },
             "final": {
               "status": "unavailable"
@@ -5239,23 +4872,12 @@
           "import_status": "needs-confirmation",
           "document_created": true,
           "models_used": null,
-          "recognized_measure_counts": [
-            37,
-            37,
-            37
-          ],
+          "recognized_measure_counts": [37, 37, 37],
           "metrics": {
             "recognition": {
               "status": "incompatible part or measure count",
-              "reference_part_measure_counts": [
-                19,
-                19
-              ],
-              "output_part_measure_counts": [
-                37,
-                37,
-                37
-              ]
+              "reference_part_measure_counts": [19, 19],
+              "output_part_measure_counts": [37, 37, 37]
             },
             "final": {
               "status": "unavailable"
@@ -5440,32 +5062,12 @@
           "import_status": "needs-confirmation",
           "document_created": true,
           "models_used": null,
-          "recognized_measure_counts": [
-            24,
-            24,
-            24,
-            24,
-            24,
-            24
-          ],
+          "recognized_measure_counts": [24, 24, 24, 24, 24, 24],
           "metrics": {
             "recognition": {
               "status": "incompatible part or measure count",
-              "reference_part_measure_counts": [
-                16,
-                16,
-                16,
-                16,
-                16
-              ],
-              "output_part_measure_counts": [
-                24,
-                24,
-                24,
-                24,
-                24,
-                24
-              ]
+              "reference_part_measure_counts": [16, 16, 16, 16, 16],
+              "output_part_measure_counts": [24, 24, 24, 24, 24, 24]
             },
             "final": {
               "status": "unavailable"
@@ -5651,26 +5253,12 @@
           "import_status": "needs-confirmation",
           "document_created": true,
           "models_used": null,
-          "recognized_measure_counts": [
-            30,
-            30,
-            30,
-            30
-          ],
+          "recognized_measure_counts": [30, 30, 30, 30],
           "metrics": {
             "recognition": {
               "status": "incompatible part or measure count",
-              "reference_part_measure_counts": [
-                31,
-                31,
-                31
-              ],
-              "output_part_measure_counts": [
-                30,
-                30,
-                30,
-                30
-              ]
+              "reference_part_measure_counts": [31, 31, 31],
+              "output_part_measure_counts": [30, 30, 30, 30]
             },
             "final": {
               "status": "unavailable"
@@ -5850,23 +5438,12 @@
           "import_status": "needs-confirmation",
           "document_created": true,
           "models_used": null,
-          "recognized_measure_counts": [
-            25,
-            25,
-            25
-          ],
+          "recognized_measure_counts": [25, 25, 25],
           "metrics": {
             "recognition": {
               "status": "incompatible part or measure count",
-              "reference_part_measure_counts": [
-                25,
-                25
-              ],
-              "output_part_measure_counts": [
-                25,
-                25,
-                25
-              ]
+              "reference_part_measure_counts": [25, 25],
+              "output_part_measure_counts": [25, 25, 25]
             },
             "final": {
               "status": "unavailable"
@@ -6064,26 +5641,12 @@
           "import_status": "needs-confirmation",
           "document_created": true,
           "models_used": null,
-          "recognized_measure_counts": [
-            43,
-            43,
-            43,
-            43
-          ],
+          "recognized_measure_counts": [43, 43, 43, 43],
           "metrics": {
             "recognition": {
               "status": "incompatible part or measure count",
-              "reference_part_measure_counts": [
-                43,
-                43,
-                43
-              ],
-              "output_part_measure_counts": [
-                43,
-                43,
-                43,
-                43
-              ]
+              "reference_part_measure_counts": [43, 43, 43],
+              "output_part_measure_counts": [43, 43, 43, 43]
             },
             "final": {
               "status": "unavailable"
@@ -6264,32 +5827,12 @@
           "import_status": "needs-confirmation",
           "document_created": true,
           "models_used": null,
-          "recognized_measure_counts": [
-            13,
-            13,
-            13,
-            13,
-            13,
-            13
-          ],
+          "recognized_measure_counts": [13, 13, 13, 13, 13, 13],
           "metrics": {
             "recognition": {
               "status": "incompatible part or measure count",
-              "reference_part_measure_counts": [
-                12,
-                12,
-                12,
-                12,
-                12
-              ],
-              "output_part_measure_counts": [
-                13,
-                13,
-                13,
-                13,
-                13,
-                13
-              ]
+              "reference_part_measure_counts": [12, 12, 12, 12, 12],
+              "output_part_measure_counts": [13, 13, 13, 13, 13, 13]
             },
             "final": {
               "status": "unavailable"
@@ -6526,23 +6069,12 @@
           "import_status": "needs-confirmation",
           "document_created": true,
           "models_used": null,
-          "recognized_measure_counts": [
-            66,
-            66,
-            66
-          ],
+          "recognized_measure_counts": [66, 66, 66],
           "metrics": {
             "recognition": {
               "status": "incompatible part or measure count",
-              "reference_part_measure_counts": [
-                66,
-                66
-              ],
-              "output_part_measure_counts": [
-                66,
-                66,
-                66
-              ]
+              "reference_part_measure_counts": [66, 66],
+              "output_part_measure_counts": [66, 66, 66]
             },
             "final": {
               "status": "unavailable"
@@ -6706,46 +6238,21 @@
             "musicxml": "2d752750d3b416f86eef744c66a5744b66eecdd9dc46d2bac47c9505ef94e6e6"
           },
           "derived_input_sha256": "ebca8564b610028b14f2ba5bb5e663e1874c42897c55dfb109ab54b15db6d870",
-          "reference_measure_numbers": [
-            "1",
-            "2",
-            "3",
-            "4",
-            "5",
-            "6"
-          ],
+          "reference_measure_numbers": ["1", "2", "3", "4", "5", "6"],
           "import_status": "clean",
           "document_created": true,
           "models_used": null,
-          "recognized_measure_counts": [
-            8,
-            8,
-            8
-          ],
+          "recognized_measure_counts": [8, 8, 8],
           "metrics": {
             "recognition": {
               "status": "incompatible part or measure count",
-              "reference_part_measure_counts": [
-                6,
-                6
-              ],
-              "output_part_measure_counts": [
-                8,
-                8,
-                8
-              ]
+              "reference_part_measure_counts": [6, 6],
+              "output_part_measure_counts": [8, 8, 8]
             },
             "final": {
               "status": "incompatible part or measure count",
-              "reference_part_measure_counts": [
-                6,
-                6
-              ],
-              "output_part_measure_counts": [
-                8,
-                8,
-                8
-              ]
+              "reference_part_measure_counts": [6, 6],
+              "output_part_measure_counts": [8, 8, 8]
             }
           },
           "edit_source_roundtrip": true,

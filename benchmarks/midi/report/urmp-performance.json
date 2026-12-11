@@ -173,26 +173,9 @@
             "reference": 0,
             "output": 0
           },
-          "meter_reference": [
-            [
-              "0",
-              "4",
-              "4"
-            ]
-          ],
-          "meter_output": [
-            [
-              "0",
-              "4",
-              "4"
-            ]
-          ],
-          "key_reference": [
-            [
-              "0",
-              "C"
-            ]
-          ],
+          "meter_reference": [["0", "4", "4"]],
+          "meter_output": [["0", "4", "4"]],
+          "key_reference": [["0", "C"]],
           "key_output": [],
           "artifact_sha256": {
             "output.mid": "47a19b2473b7231a8be7dfc9ecf153377f4247ba6a8ed199e4d4fc79681b18c9",
@@ -394,26 +377,9 @@
             "reference": 0,
             "output": 0
           },
-          "meter_reference": [
-            [
-              "0",
-              "4",
-              "4"
-            ]
-          ],
-          "meter_output": [
-            [
-              "0",
-              "4",
-              "4"
-            ]
-          ],
-          "key_reference": [
-            [
-              "0",
-              "C"
-            ]
-          ],
+          "meter_reference": [["0", "4", "4"]],
+          "meter_output": [["0", "4", "4"]],
+          "key_reference": [["0", "C"]],
           "key_output": [],
           "artifact_sha256": {
             "output.mid": "2be3def64f2ce54021dfbd2870814984710c16ca3f5520fe11bbabbebbd363e1",
@@ -426,9 +392,7 @@
             "measures": 28,
             "voices": 1,
             "noteEvents": 118,
-            "modelsUsed": [
-              "beat-this"
-            ],
+            "modelsUsed": ["beat-this"],
             "midiNotation": {
               "beatSource": "beat-this",
               "engine": "ossia"
@@ -617,26 +581,9 @@
             "reference": 0,
             "output": 0
           },
-          "meter_reference": [
-            [
-              "0",
-              "4",
-              "4"
-            ]
-          ],
-          "meter_output": [
-            [
-              "0",
-              "4",
-              "4"
-            ]
-          ],
-          "key_reference": [
-            [
-              "0",
-              "C"
-            ]
-          ],
+          "meter_reference": [["0", "4", "4"]],
+          "meter_output": [["0", "4", "4"]],
+          "key_reference": [["0", "C"]],
           "key_output": [],
           "artifact_sha256": {
             "output.mid": "4ed0cf37310f9601e24819f5b7188d9d97d2f279a0d335084dbe8ba8d7f7d8e0",
@@ -838,26 +785,9 @@
             "reference": 0,
             "output": 0
           },
-          "meter_reference": [
-            [
-              "0",
-              "4",
-              "4"
-            ]
-          ],
-          "meter_output": [
-            [
-              "0",
-              "4",
-              "4"
-            ]
-          ],
-          "key_reference": [
-            [
-              "0",
-              "C"
-            ]
-          ],
+          "meter_reference": [["0", "4", "4"]],
+          "meter_output": [["0", "4", "4"]],
+          "key_reference": [["0", "C"]],
           "key_output": [],
           "artifact_sha256": {
             "output.mid": "7c1d4db61991efae3c53c3a61039557392a1bca8180f9791a5bf24ca4a891825",
@@ -870,9 +800,7 @@
             "measures": 28,
             "voices": 1,
             "noteEvents": 101,
-            "modelsUsed": [
-              "beat-this"
-            ],
+            "modelsUsed": ["beat-this"],
             "midiNotation": {
               "beatSource": "beat-this",
               "engine": "ossia"
@@ -1061,26 +989,9 @@
             "reference": 0,
             "output": 0
           },
-          "meter_reference": [
-            [
-              "0",
-              "3",
-              "4"
-            ]
-          ],
-          "meter_output": [
-            [
-              "0",
-              "4",
-              "4"
-            ]
-          ],
-          "key_reference": [
-            [
-              "0",
-              "A"
-            ]
-          ],
+          "meter_reference": [["0", "3", "4"]],
+          "meter_output": [["0", "4", "4"]],
+          "key_reference": [["0", "A"]],
           "key_output": [],
           "artifact_sha256": {
             "output.mid": "eb7c165401d6677fdfaafbea526d73adb3f605e805a846191afe696df08b094e",
@@ -1282,26 +1193,9 @@
             "reference": 0,
             "output": 0
           },
-          "meter_reference": [
-            [
-              "0",
-              "3",
-              "4"
-            ]
-          ],
-          "meter_output": [
-            [
-              "0",
-              "3",
-              "4"
-            ]
-          ],
-          "key_reference": [
-            [
-              "0",
-              "A"
-            ]
-          ],
+          "meter_reference": [["0", "3", "4"]],
+          "meter_output": [["0", "3", "4"]],
+          "key_reference": [["0", "A"]],
           "key_output": [],
           "artifact_sha256": {
             "output.mid": "147709d37b8a66bff2eb9aa926c25355e5346c24d8003f6a071a5f8bfe02ff57",
@@ -1314,9 +1208,7 @@
             "measures": 25,
             "voices": 1,
             "noteEvents": 57,
-            "modelsUsed": [
-              "beat-this"
-            ],
+            "modelsUsed": ["beat-this"],
             "midiNotation": {
               "beatSource": "beat-this",
               "engine": "ossia"
