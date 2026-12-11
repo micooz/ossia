@@ -4,23 +4,23 @@ Run on 2026-12-11 with the current macOS arm64 desktop CLI, Beat This! and DuET.
 
 Three routes process each input. F1 compares pitch and absolute written onset, with no shift or pulse scaling; the joint score also checks duration. Meter is the initial output MIDI signature, not a barline accuracy score. See the [scoring definitions](../../pipeline/README.md#measurements-and-interpretation).
 
-| Performance | Route | Status | Onset F1 | Onset + duration F1 | Reference → output meter |
-| --- | --- | --- | ---: | ---: | --- |
-| Bach BWV 846 · Shi05M | MIDI grid | ok | 5.7% | 0.9% | 4/4 → 4/4 |
-| Bach BWV 846 · Shi05M | Beat This! | ok | 5.2% | 0.5% | 4/4 → 4/4 |
-| Bach BWV 846 · Shi05M | DuET | ok | 11.4% | 6.5% | 4/4 → 4/4 |
-| Bach BWV 854 · LuA01M | MIDI grid | ok | 4.5% | 0.6% | 12/8 → 4/4 |
-| Bach BWV 854 · LuA01M | Beat This! | ok | 94.4% | 48.4% | 12/8 → 6/8 |
-| Bach BWV 854 · LuA01M | DuET | ok | 95.3% | 93.1% | 12/8 → 12/8 |
-| Bach BWV 854 · Ozaki01M | MIDI grid | ok | 3.1% | 0.0% | 12/8 → 4/4 |
-| Bach BWV 854 · Ozaki01M | Beat This! | ok | 95.8% | 41.6% | 12/8 → 6/8 |
-| Bach BWV 854 · Ozaki01M | DuET | ok | 96.9% | 96.1% | 12/8 → 12/8 |
-| Bach BWV 862 · Song04M | MIDI grid | ok | 6.9% | 3.6% | 3/4 → 4/4 |
-| Bach BWV 862 · Song04M | Beat This! | ok | 43.0% | 22.8% | 3/4 → 3/4 |
-| Bach BWV 862 · Song04M | DuET | ok | 97.9% | 96.9% | 3/4 → 3/4 |
-| Mozart K.331 III · Stahievitch02 | MIDI grid | ok | 9.3% | 3.4% | 2/8 → 4/4 |
-| Mozart K.331 III · Stahievitch02 | Beat This! | ok | 21.8% | 7.1% | 2/8 → 4/4 |
-| Mozart K.331 III · Stahievitch02 | DuET | error | — | — | unknown → unknown |
+| Performance                      | Route      | Status | Onset F1 | Onset + duration F1 | Reference → output meter |
+| -------------------------------- | ---------- | ------ | -------: | ------------------: | ------------------------ |
+| Bach BWV 846 · Shi05M            | MIDI grid  | ok     |     5.7% |                0.9% | 4/4 → 4/4                |
+| Bach BWV 846 · Shi05M            | Beat This! | ok     |     5.2% |                0.5% | 4/4 → 4/4                |
+| Bach BWV 846 · Shi05M            | DuET       | ok     |    11.4% |                6.5% | 4/4 → 4/4                |
+| Bach BWV 854 · LuA01M            | MIDI grid  | ok     |     4.5% |                0.6% | 12/8 → 4/4               |
+| Bach BWV 854 · LuA01M            | Beat This! | ok     |    94.4% |               48.4% | 12/8 → 6/8               |
+| Bach BWV 854 · LuA01M            | DuET       | ok     |    95.3% |               93.1% | 12/8 → 12/8              |
+| Bach BWV 854 · Ozaki01M          | MIDI grid  | ok     |     3.1% |                0.0% | 12/8 → 4/4               |
+| Bach BWV 854 · Ozaki01M          | Beat This! | ok     |    95.8% |               41.6% | 12/8 → 6/8               |
+| Bach BWV 854 · Ozaki01M          | DuET       | ok     |    96.9% |               96.1% | 12/8 → 12/8              |
+| Bach BWV 862 · Song04M           | MIDI grid  | ok     |     6.9% |                3.6% | 3/4 → 4/4                |
+| Bach BWV 862 · Song04M           | Beat This! | ok     |    43.0% |               22.8% | 3/4 → 3/4                |
+| Bach BWV 862 · Song04M           | DuET       | ok     |    97.9% |               96.9% | 3/4 → 3/4                |
+| Mozart K.331 III · Stahievitch02 | MIDI grid  | ok     |     9.3% |                3.4% | 2/8 → 4/4                |
+| Mozart K.331 III · Stahievitch02 | Beat This! | ok     |    21.8% |                7.1% | 2/8 → 4/4                |
+| Mozart K.331 III · Stahievitch02 | DuET       | error  |        — |                   — | unknown → unknown        |
 
 The Mozart DuET import failed during LilyPond compilation because the generated source uses the unknown `\slashed` command; no final score was scored for that route. The raw run retains the full diagnostic.
 
