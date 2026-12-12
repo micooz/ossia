@@ -74,7 +74,7 @@ fn import_error(message: impl Into<String>) -> Error {
 }
 
 /// Reads MusicXML with engraving details retained for LilyPond conversion.
-pub fn from_musicxml_for_lilypond(document: &str) -> Result<Stream> {
+pub fn read_score(document: &str) -> Result<(Stream, Vec<crate::Diagnostic>)> {
     let root = Xml::parse(document)?;
     if root.tag != "score-partwise" {
         return Err(import_error(format!(
@@ -83,7 +83,9 @@ pub fn from_musicxml_for_lilypond(document: &str) -> Result<Stream> {
         ))
         .of_kind(FormatErrorKind::Unsupported));
     }
-    Importer::default().score(&root)
+    let mut importer = Importer::default();
+    let score = importer.score(&root)?;
+    Ok((score, importer.diagnostics))
 }
 
 // ------------------------------------------------------------------ numbers
@@ -553,8 +555,7 @@ struct Importer {
     tuplets_before: Option<ActiveTuplets>,
     /// The tuplets the last part read was left inside.
     tuplets_after: ActiveTuplets,
-    /// What music21 warns of as it reads, in order.
-    warnings: Vec<Error>,
+    diagnostics: Vec<crate::Diagnostic>,
 }
 
 /// The tuplets a part is inside, by number: music21's `activeTuplets`,
@@ -1235,7 +1236,16 @@ impl<'a, 'x> PartParser<'a, 'x> {
             .find("part-abbreviation")
             .is_some_and(|name| name.get("print-object") == Some("no"));
 
-        let mut instrument = default_instrument(score_part, &mut self.importer.warnings);
+        let mut warnings = Vec::new();
+        let mut instrument = default_instrument(score_part, &mut warnings);
+        for warning in warnings {
+            self.importer.diagnostics.push(crate::Diagnostic {
+                part: self.id.clone(),
+                measure: None,
+                feature: "midi-unpitched",
+                message: warning.to_string(),
+            });
+        }
         // A part name or MIDI program can imply a transposing instrument
         // even in a concert-pitch file. Only <transpose> changes playback.
         instrument.set_transposition(None);
@@ -1586,6 +1596,7 @@ struct MeasureParser<'p, 'a, 'x> {
     /// The uid of the last note, chord or rest read.
     last_note: Option<usize>,
     pending_dynamic: Option<(usize, String)>,
+    reported: std::collections::HashSet<&'static str>,
     rests: usize,
     notes: usize,
     full_measure_rest: bool,
@@ -1620,6 +1631,7 @@ impl<'p, 'a, 'x> MeasureParser<'p, 'a, 'x> {
             chord_lyrics: Vec::new(),
             last_note: None,
             pending_dynamic: None,
+            reported: Default::default(),
             rests: 0,
             notes: 0,
             full_measure_rest: false,
@@ -1628,6 +1640,17 @@ impl<'p, 'a, 'x> MeasureParser<'p, 'a, 'x> {
             finale_forward: None,
             pedal_starts: Vec::new(),
             staff_layouts: Vec::new(),
+        }
+    }
+
+    fn loss(&mut self, feature: &'static str, message: &'static str) {
+        if self.reported.insert(feature) {
+            self.part.importer.diagnostics.push(crate::Diagnostic {
+                part: self.part.id.clone(),
+                measure: self.element.get("number").map(str::to_string),
+                feature,
+                message: message.to_string(),
+            });
         }
     }
 
@@ -1968,6 +1991,12 @@ impl<'p, 'a, 'x> MeasureParser<'p, 'a, 'x> {
 
     /// music21's `xmlToNote`.
     fn note(&mut self, element: &'x Xml, next: Option<&'x Xml>) -> Result<()> {
+        if element.find("unpitched").is_some() {
+            self.loss(
+                "unpitched",
+                "preserved staff position and rhythm without assigning a drum sound",
+            );
+        }
         let next_is_chord =
             next.is_some_and(|next| next.tag == "note" && next.find("chord").is_some());
         let is_rest = element.find("rest").is_some();
@@ -2655,8 +2684,32 @@ impl<'p, 'a, 'x> MeasureParser<'p, 'a, 'x> {
 
     /// music21's `xmlNotations`, apart from the spanners.
     fn notations(&mut self, notations: &'x Xml, general: &mut General) -> Result<()> {
+        for mark in &notations.children {
+            match mark.tag.as_str() {
+                "glissando" => self.loss("glissando", "glissando line omitted"),
+                "slide" => self.loss("slide", "slide line omitted"),
+                "non-arpeggiate" => self.loss("non-arpeggiate", "arpeggio bracket omitted"),
+                "arpeggiate" if mark.get("number").is_some() || mark.get("direction").is_some() => {
+                    self.loss("arpeggiate", "directed or cross-staff arpeggio omitted")
+                }
+                _ => {}
+            }
+        }
         for technical in notations.find_all("technical") {
             for mark in &technical.children {
+                if !matches!(
+                    mark.tag.as_str(),
+                    "up-bow"
+                        | "down-bow"
+                        | "open-string"
+                        | "thumb-position"
+                        | "stopped"
+                        | "snap-pizzicato"
+                ) && !(matches!(mark.tag.as_str(), "fingering" | "string")
+                    && matches!(parse_int(mark.stripped()), Some(0..=9)))
+                {
+                    self.loss("technical", "some playing techniques omitted");
+                }
                 if let Some(read) = technical_of(mark, self.divisions) {
                     general.articulations.push(read);
                 }
@@ -2664,6 +2717,20 @@ impl<'p, 'a, 'x> MeasureParser<'p, 'a, 'x> {
         }
         for articulations in notations.find_all("articulations") {
             for mark in &articulations.children {
+                if !matches!(
+                    mark.tag.as_str(),
+                    "accent"
+                        | "strong-accent"
+                        | "staccato"
+                        | "staccatissimo"
+                        | "spiccato"
+                        | "tenuto"
+                        | "detached-legato"
+                        | "breath-mark"
+                        | "caesura"
+                ) {
+                    self.loss("articulations", "some articulations omitted");
+                }
                 if let Some(read) = articulation_of(mark) {
                     general.articulations.push(read);
                 }
@@ -2698,6 +2765,22 @@ impl<'p, 'a, 'x> MeasureParser<'p, 'a, 'x> {
         let mut latest: Option<usize> = None;
         for ornaments in notations.find_all("ornaments") {
             for mark in &ornaments.children {
+                match mark.tag.as_str() {
+                    "wavy-line" => self.loss("wavy-line", "trill extension omitted"),
+                    "tremolo" if matches!(mark.get("type"), Some("start" | "stop")) => {
+                        self.loss("tremolo", "two-note tremolo omitted")
+                    }
+                    "accidental-mark" => {
+                        self.loss("accidental-mark", "ornament accidental omitted")
+                    }
+                    "delayed-turn" | "delayed-inverted-turn" => {
+                        self.loss("delayed-turn", "turn printed without delay")
+                    }
+                    "other-ornament" | "vertical-turn" | "inverted-vertical-turn" => {
+                        self.loss("ornaments", "some ornaments omitted")
+                    }
+                    _ => {}
+                }
                 if mark.tag == "accidental-mark" {
                     let Some(index) = latest else {
                         continue;
@@ -2953,6 +3036,13 @@ impl<'p, 'a, 'x> MeasureParser<'p, 'a, 'x> {
                 }
             }
             "wedge" | "bracket" | "dashes" | "octave-shift" | "pedal" => {
+                match specific.tag.as_str() {
+                    "wedge" => self.loss("wedge", "hairpin omitted"),
+                    "bracket" => self.loss("bracket", "direction bracket omitted"),
+                    "dashes" => self.loss("dashes", "dashed line omitted"),
+                    "octave-shift" => self.loss("octave-shift", "octave line omitted"),
+                    _ => {}
+                }
                 let sustain_stop = specific.tag == "pedal"
                     && specific.get("type") == Some("stop")
                     && self

@@ -15,7 +15,7 @@ fn repairs_missing_boundaries_per_voice_across_measures() {
         </measure><measure number="3">
         <note><pitch><step>C</step><octave>5</octave></pitch><duration>1</duration><voice>1</voice><type>eighth</type><beam number="1">end</beam></note>
         </measure></part></score-partwise>"#;
-    let score = crate::musicxml::from_musicxml_for_lilypond(xml).unwrap();
+    let (score, _) = crate::musicxml::read_score(xml).unwrap();
     let (repaired, isolated) = repairs(&score);
     assert_eq!(isolated, 0);
     assert_eq!(repaired.len(), 2);
@@ -32,7 +32,7 @@ fn complete_beam_over_rest_is_not_rewritten() {
         <note><rest/><duration>1</duration><voice>1</voice><type>eighth</type></note>
         <note><pitch><step>D</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>eighth</type><beam number="1">end</beam></note>
         </measure></part></score-partwise>"#;
-    let score = crate::musicxml::from_musicxml_for_lilypond(xml).unwrap();
+    let (score, _) = crate::musicxml::read_score(xml).unwrap();
     let (repaired, isolated) = repairs(&score);
     assert!(repaired.is_empty());
     assert_eq!(isolated, 0);

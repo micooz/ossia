@@ -35,4 +35,4 @@ mod volume;
 mod xml;
 
 mod conversion;
-pub use conversion::{Error, Options, convert};
+pub use conversion::{Conversion, Diagnostic, Error, Options, convert, convert_with_diagnostics};

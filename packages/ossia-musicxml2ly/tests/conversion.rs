@@ -251,6 +251,50 @@ fn hidden_lyric_anchors_get_a_timed_line_without_a_playback_note() {
 }
 
 #[test]
+fn reports_specific_losses_once_per_measure_without_changing_the_source() {
+    let xml = r#"<score-partwise>
+        <part-list><score-part id="P1"><part-name>Drums</part-name>
+          <midi-instrument id="I1"><midi-unpitched>23</midi-unpitched></midi-instrument>
+        </score-part></part-list><part id="P1"><measure number="7a">
+          <attributes><divisions>1</divisions></attributes>
+          <note><unpitched/><duration>1</duration><notations><ornaments><turn/></ornaments></notations></note>
+          <note><unpitched/><duration>1</duration></note>
+        </measure><measure number="8"><note><unpitched/><duration>1</duration></note></measure></part>
+        </score-partwise>"#;
+    let report = convert_with_diagnostics(xml, Options::default()).unwrap();
+    assert_eq!(report.source, convert(xml, Options::default()).unwrap());
+    let positions: Vec<_> = report
+        .diagnostics
+        .iter()
+        .map(|item| (item.part.as_str(), item.measure.as_deref(), item.feature))
+        .collect();
+    assert_eq!(
+        positions,
+        [
+            ("P1", None, "midi-unpitched"),
+            ("P1", Some("7a"), "unpitched"),
+            ("P1", Some("8"), "unpitched")
+        ]
+    );
+    assert!(report.diagnostics[1].to_string().contains("7a"));
+}
+
+#[test]
+fn a_simple_part_has_no_loss_diagnostics() {
+    let xml = r#"<score-partwise><part-list><score-part id="P1"><part-name>Voice</part-name></score-part></part-list>
+        <part id="P1"><measure number="1"><attributes><divisions>1</divisions></attributes>
+        <note><pitch><step>C</step><octave>4</octave></pitch><duration>1</duration>
+        <notations><articulations><tenuto/></articulations><ornaments><trill-mark/></ornaments></notations>
+        </note></measure></part></score-partwise>"#;
+    assert!(
+        convert_with_diagnostics(xml, Options::default())
+            .unwrap()
+            .diagnostics
+            .is_empty()
+    );
+}
+
+#[test]
 fn grace_chords_keep_per_pitch_fingerings_in_the_original_note_order() {
     let text = convert_part(
         r#"<measure><attributes><divisions>1</divisions></attributes>

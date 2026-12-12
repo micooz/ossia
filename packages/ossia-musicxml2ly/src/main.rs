@@ -1,4 +1,4 @@
-use ossia_musicxml2ly::{Error, Options, convert};
+use ossia_musicxml2ly::{Error, Options, convert_with_diagnostics};
 use std::ffi::OsStr;
 use std::path::Path;
 use std::process::ExitCode;
@@ -31,8 +31,13 @@ fn main() -> ExitCode {
             return ExitCode::FAILURE;
         }
     };
-    let text = match convert(&xml, Options { ignore_page_layout }) {
-        Ok(text) => text,
+    let text = match convert_with_diagnostics(&xml, Options { ignore_page_layout }) {
+        Ok(result) => {
+            for item in result.diagnostics {
+                eprintln!("warning: {item}");
+            }
+            result.source
+        }
         Err(Error::Read(error)) => {
             eprintln!("MusicXML: {error}");
             return ExitCode::FAILURE;

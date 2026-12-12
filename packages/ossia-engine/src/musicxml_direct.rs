@@ -158,9 +158,20 @@ pub fn run_worker(ignore_page_layout: bool) -> Result<(), AppError> {
     let xml = std::str::from_utf8(&bytes)
         .map_err(|_| AppError::new(ErrorCode::InvalidEncoding, "MusicXML must be UTF-8"))?;
     let options = ossia_musicxml2ly::Options { ignore_page_layout };
-    let text = ossia_musicxml2ly::convert(xml, options).map_err(|error| match error {
-        ossia_musicxml2ly::Error::Read(message) => failure("ossia-musicxml", &message),
-        ossia_musicxml2ly::Error::Write(message) => failure("ossia-lilypond", &message),
-    })?;
-    fs::write("converted.ly", text).map_err(io_error)
+    let result =
+        ossia_musicxml2ly::convert_with_diagnostics(xml, options).map_err(|error| match error {
+            ossia_musicxml2ly::Error::Read(message) => failure("ossia-musicxml", &message),
+            ossia_musicxml2ly::Error::Write(message) => failure("ossia-lilypond", &message),
+        })?;
+    // The supervisor incorporates worker warnings into the import loss report.
+    for diagnostic in result.diagnostics.iter().take(8) {
+        eprintln!("warning: {diagnostic}");
+    }
+    if result.diagnostics.len() > 8 {
+        eprintln!(
+            "warning: {} additional MusicXML diagnostics",
+            result.diagnostics.len() - 8
+        );
+    }
+    fs::write("converted.ly", result.source).map_err(io_error)
 }

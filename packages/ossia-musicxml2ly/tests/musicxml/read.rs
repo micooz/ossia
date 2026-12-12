@@ -1,5 +1,9 @@
 use super::*;
 
+fn from_musicxml_for_lilypond(xml: &str) -> Result<Stream> {
+    read_score(xml).map(|(score, _)| score)
+}
+
 fn parse_measure(xml: &str) -> Result<MeasureIr> {
     Ok(parse_measure_with_spanners(xml)?.0)
 }
