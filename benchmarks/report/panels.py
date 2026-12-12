@@ -95,6 +95,21 @@ SCORE_AUDIO = (
 )
 
 
+def exported(fmt):
+    return lambda case: bool(case.get("exports", {}).get(fmt, {}).get("sha256"))
+
+
+OMR_COVERAGE = (
+    ("创建谱面", lambda c: bool(c.get("document_created"))),
+    ("PDF", exported("pdf")),
+    ("MIDI", exported("midi")),
+    ("重导出 MusicXML", exported("musicxml")),
+    ("编辑验证", lambda c: bool(c.get("edit_source_roundtrip"))),
+    ("往返一致", lambda c: c["roundtrip"]["status"] == "ok" if "roundtrip" in c else None),
+    ("全流程通过", lambda c: c["status"] == "ok" if "roundtrip" in c else None),
+)
+
+
 def converter_panels(load, kind, select=lambda _: True):
     source = f"cases/{kind}/report/converter-routes.json"
     try:
@@ -127,8 +142,7 @@ def converter_panels(load, kind, select=lambda _: True):
                 pair = omr_key(case)
                 recognition = case.get('recognized_sha256')
                 return (*pair, recognition) if pair and recognition else None
-            coverage = (("创建谱面", field('document_created')),
-                        ("重导出 MusicXML", lambda c: bool(field('exports.musicxml.sha256')(c))))
+            coverage = OMR_COVERAGE
             scores = (("播放 · 起音 F1", field('playback.metrics.onset.f1')),
                       ("播放 · 起音＋时值 F1", field('playback.metrics.onset_and_duration.f1')))
             note = '评分只配对识谱 MusicXML 哈希一致的样本；失败仍计入完成率。'
@@ -156,10 +170,8 @@ def converter_panels(load, kind, select=lambda _: True):
 
 
 def omr(load):
-    coverage = (
-        ("创建谱面", field("document_created")),
-        ("重导出 MusicXML", lambda c: bool(field("exports.musicxml.sha256")(c))),
-        ("声部和小节可评分", lambda c: field("metrics.recognition.status")(c) == "ok"),
+    coverage = OMR_COVERAGE + (
+        ("识别可评分", lambda c: field("metrics.recognition.status")(c) == "ok"),
     )
     scores = (
         ("播放 · 起音 F1", field("playback.metrics.onset.f1")),
@@ -242,7 +254,8 @@ def musicxml(load):
                   group(load(source)["cases"], lambda c: c["converter"]),
                   field("sha256"),
                   (("转换成功", lambda c: c.get("convert_exit") == 0),
-                  ("音符检查成功", lambda c: c.get("probe_exit") == 0)),
+                  ("探针执行成功", lambda c: c.get("probe_exit") == 0),
+                  ("内容检查通过", field("check_passed"))),
                   (("起音 F1", xml_note_f1("onset_match")),
                    ("起音＋时值 F1", xml_note_f1("duration_and_onset_match"))),
                   "F1 根据参考谱和转换后谱面的音符匹配情况计算。")]
@@ -254,8 +267,9 @@ def musicxml(load):
     panels.append(Panel('手稿识别复杂时值 · 简化样本', (complex_source,),
                         group(cases, lambda c: c['converter']), field('sha256'),
                         (("转换成功", lambda c: c.get('convert_exit') == 0),
-                         ("探针成功", lambda c: c.get('probe_exit') == 0)), (),
-                        '样本归约自手稿识别输出，仅检查转换及探针，不评价音符或版面。'))
+                         ("探针执行成功", lambda c: c.get('probe_exit') == 0),
+                         ("内容检查通过", field("check_passed"))), (),
+                        '检查手稿简化样本中的 forward 时值是否保留。探针执行成功仍可能丢失时值。'))
     return panels
 
 

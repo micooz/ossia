@@ -84,7 +84,7 @@ def checks_pass(results):
 def report_cases(results):
     fields = ("sha256", "converter", "convert_exit", "convert_error_kind", "probe_exit", "feature_markers",
               "probe_rejections", "audit", "forward")
-    return [{"fixture": Path(row["input"]).name, **{k: row[k] for k in fields if k in row}}
+    return [{"fixture": Path(row["input"]).name, "check_passed": checks_pass([row]), **{k: row[k] for k in fields if k in row}}
             for row in results]
 
 

@@ -16,7 +16,7 @@ class ReportTest(unittest.TestCase):
     def test_report_removes_local_paths_and_logs(self):
         row = {"input": "/private/user/score.musicxml", "sha256": "abc", "converter": "ossia",
                "convert_exit": 0, "convert_log": "/private/user/token", "probe_log": "details"}
-        self.assertEqual(report_cases([row]), [{"fixture": "score.musicxml", "sha256": "abc",
+        self.assertEqual(report_cases([row]), [{"fixture": "score.musicxml", "check_passed": False, "sha256": "abc",
                                                "converter": "ossia", "convert_exit": 0}])
 
     def test_missing_audit_fails_checks(self):

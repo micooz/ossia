@@ -80,7 +80,11 @@ def render_panel(panel, anchor, output_dir, summary_root):
     for index, (label, cases) in enumerate(rows.items()):
         coverage_cells = []
         for _, metric in panel.coverage:
-            count = sum(bool(metric(case)) for case in cases)
+            values = [metric(case) for case in cases]
+            if None in values:
+                coverage_cells.append(bar(None, "未测", kind="coverage"))
+                continue
+            count = sum(map(bool, values))
             coverage_cells.append(bar(count / len(cases) if cases else None,
                                       f"{count}/{len(cases)}" if cases else "无样本", kind="coverage"))
 
@@ -121,7 +125,13 @@ def build(output_dir, summary_root, summaries, runs, run_status=None):
         nav.append(f'<a href="#{anchor}">{escape(title)}</a>')
         charts = "".join(render_panel(panel, f"{anchor}-{i}", output_dir, summary_root)
                          for i, panel in enumerate(get_panels(summaries.__getitem__), 1))
-        sections.append(f'<section id="{anchor}"><h2>{escape(title)}</h2>{charts}</section>')
+        note = ""
+        if anchor == "omr":
+            note = ("<p>各阶段均以全部输入为分母。全流程要求建谱、导出、编辑验证与往返检查全部通过。"
+                    "往返用 LilyPond 回读导出的 MusicXML，核对合并延音后的音高、起音、时值、"
+                    "播放 MIDI、小节和拍号、圆滑线端点。参考谱 F1 单独评价识别质量。"
+                    "旧报告缺少的检查标为“未测”。</p>")
+        sections.append(f'<section id="{anchor}"><h2>{escape(title)}</h2>{note}{charts}</section>')
 
     template = (HERE / "template.html").read_text(encoding="utf-8")
     payload = json.dumps(runs, ensure_ascii=False, allow_nan=False).replace("<", "\\u003c")

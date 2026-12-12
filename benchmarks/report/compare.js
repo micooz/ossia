@@ -80,8 +80,8 @@ function compareCell(cell, left, right, labels, delta, detail) {
 }
 
 function compareTable(chart, baseline, candidate) {
-  const before = new Map(Object.entries(baseline.panels[chart.id]));
-  const after = new Map(Object.entries(candidate.panels[chart.id]));
+  const before = new Map(Object.entries(baseline.panels[chart.id] ?? {}));
+  const after = new Map(Object.entries(candidate.panels[chart.id] ?? {}));
   const body = document.createElement('tbody');
   const percent = (value) => (value === null ? '未评分' : `${(value * 100).toFixed(1)}%`);
   const labels = [...new Set([...before.keys(), ...after.keys()])];
@@ -99,20 +99,21 @@ function compareTable(chart, baseline, candidate) {
 
     const sameCohort = sameCoverageCohort(old, next);
     for (let i = 0; i < chart.coverage; i++) {
-      const counts = [old, next].map(
-        (cases) => cases.filter((sample) => sample.coverage[i]).length,
-      );
-      const left = old.length ? counts[0] / old.length : null;
-      const right = next.length ? counts[1] / next.length : null;
-      const labels = [old, next].map((cases, j) =>
-        cases.length ? `${counts[j]}/${cases.length}` : '无此路线',
-      );
+      const [left, right] = [old, next].map((cases) => {
+        if (!cases.length || cases.some((sample) => sample.coverage[i] == null)) return null;
+        return cases.filter((sample) => sample.coverage[i]).length / cases.length;
+      });
+      const labels = [old, next].map((cases, j) => {
+        if (!cases.length) return '无此路线';
+        const value = [left, right][j];
+        return value === null ? '未测' : `${Math.round(value * cases.length)}/${cases.length}`;
+      });
       compareCell(
         row.insertCell(),
         left,
         right,
         labels,
-        sameCohort ? right - left : null,
+        sameCohort && left !== null && right !== null ? right - left : null,
         sameCohort ? '' : '样本或评分方法不同',
       );
     }

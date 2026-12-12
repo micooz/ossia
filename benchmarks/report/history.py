@@ -93,7 +93,7 @@ def case_data(section, panel, case, origin):
         "key": identity,
         "scorer": scorers if all(scorers) else None,
         "recognitionScorer": recognition_scorer,
-        "coverage": [bool(metric(case)) for _, metric in panel.coverage],
+        "coverage": [metric(case) for _, metric in panel.coverage],
         "scores": [metric(case) for _, metric in panel.scores],
     }
 

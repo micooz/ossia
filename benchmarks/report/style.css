@@ -162,6 +162,14 @@ figure {
 .chart {
   overflow-x: auto;
 }
+#omr table {
+  min-width: 72rem;
+}
+#omr th:first-child {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+}
 table {
   border-collapse: separate;
   border-spacing: 0;
@@ -204,7 +212,7 @@ small {
   margin-block-start: 3px;
   color: var(--muted);
   font-size: 0.7rem;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .track {

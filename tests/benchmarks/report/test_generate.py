@@ -38,6 +38,19 @@ class PairedScoresTest(unittest.TestCase):
             panel = converter_panels({source: {'runs': [run('lilypond', base), run('ossia', changed)]}}.__getitem__, kind)[0]
             self.assertIsNone(panel.key(panel.rows['Ossia'][0]))
 
+    def test_omr_export_failure_preserves_edit_and_historical_unknown(self):
+        from panels import OMR_COVERAGE, Panel
+        from history import case_data
+
+        old = {"status": "ok", "document_created": True, "edit_source_roundtrip": True,
+               "exports": {"musicxml": {"status": "error"}}}
+        new = {**old, "status": "error", "roundtrip": {"status": "not-run"}}
+        panel = Panel("OMR", (), {"A": [old], "B": [new]}, lambda _: None, OMR_COVERAGE, (), "")
+        html = generate.render_panel(panel, "test", _Path("/tmp"), _Path("/tmp"))
+        self.assertEqual(html.count("未测"), 2)
+        self.assertEqual(case_data("omr", panel, old, {})["coverage"][-2:], [None, None])
+        self.assertEqual(case_data("omr", panel, new, {})["coverage"][-4:], [False, True, False, False])
+
     def test_zero_note_f1_is_unavailable(self):
         self.assertIsNone(xml_note_f1('onset_match')({'audit': {'source_notes': 0, 'dest_notes': 0, 'onset_match': 0}}))
 
