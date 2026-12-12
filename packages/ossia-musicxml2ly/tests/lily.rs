@@ -410,7 +410,7 @@ fn lyric_gaps_preserve_an_unfinished_word_until_the_end_syllable() {
     assert!(converter.in_word);
     let mut end = Lyric::new("sic");
     end.set_syllabic(Syllabic::End);
-    assert_eq!(converter.lyric_text(Some(&end)), r#""sic"__"#);
+    assert_eq!(converter.lyric_text(Some(&end)), r#""sic""#);
     assert!(!converter.in_word);
 }
 
@@ -851,7 +851,7 @@ fn attached_lyrics_keep_separate_verses_and_skip_missing_chord_syllables() {
         2,
         "{text}"
     );
-    assert_in_order(&text, &[r#""sun" --"#, r#""rise"__"#, r#""day""#, "_"]);
+    assert_in_order(&text, &[r#""sun" --"#, r#""rise""#, r#""day""#, "_"]);
 }
 
 #[test]
@@ -1339,7 +1339,7 @@ fn tab_and_absent_clefs_do_not_introduce_a_pitched_clef() {
 }
 
 #[test]
-fn staccato_variants_emit_a_single_dot_on_notes_and_chords() {
+fn staccato_variants_emit_one_distinct_mark_on_notes_and_chords() {
     use crate::articulations::{Articulation, ArticulationKind};
     for kind in [ArticulationKind::Spiccato, ArticulationKind::Staccatissimo] {
         let mut converter = Converter::new();
@@ -1353,8 +1353,13 @@ fn staccato_variants_emit_a_single_dot_on_notes_and_chords() {
         converter.append_note(&note).unwrap();
         converter.append_chord(&chord, chord.duration()).unwrap();
         let text = converter.tree.str_of(converter.top);
-        assert_in_order(&text, &["c' 4", r"\staccato", "d'", "f'", r"\staccato"]);
-        assert_eq!(text.matches(r"\staccato").count(), 2);
+        let mark = if kind == ArticulationKind::Staccatissimo {
+            r"\staccatissimo"
+        } else {
+            r"\staccato"
+        };
+        assert_in_order(&text, &["c' 4", mark, "d'", "f'", mark]);
+        assert_eq!(text.matches(r"\staccat").count(), 2);
     }
 }
 

@@ -133,12 +133,16 @@ def run_case(path, args, flavor, parser):
         )
         convert_log = logs / "convert.log"
         code = invoke(command, work, convert_log)
-        case["warning_count"] = count_warnings(convert_log)
+        case["conversion_warnings"] = count_warnings(convert_log)
+        case["warning_count"] = case["conversion_warnings"]
         if code == 0 and output_file.is_file() and output_file.stat().st_size:
             case["engraving"] = "render_failed"
             render_log = logs / "render.log"
             code = invoke([args.lilypond, "--svg", "-o", "score", output_file], work, render_log)
-            case["warning_count"] += count_warnings(render_log)
+            case["render_warnings"] = count_warnings(render_log)
+            case["warning_count"] += case["render_warnings"]
+            if diagnostics := render_diagnostics(render_log):
+                case["diagnostics"] = diagnostics
             if code == 0 and any(svg.stat().st_size for svg in work.glob("score*.svg")):
                 case["engraving"] = "rendered"
         if path.name in midi_check.CASES:
@@ -156,6 +160,16 @@ def run_case(path, args, flavor, parser):
                     args.lilypond, work, output_file, logs, parser,
                 )
     return case
+
+
+def render_diagnostics(log):
+    """Some lost events and internal errors still produce an SVG and exit zero."""
+    text = log.read_bytes().lower()
+    counts = {}
+    for phrase in ("programming error:", "cannot find context", "discarding event", "conflict with event"):
+        if count := text.count(phrase.encode()):
+            counts[phrase.rstrip(":")] = count
+    return counts
 
 
 def count_warnings(log):
@@ -197,6 +211,10 @@ def verify_baseline(results, baseline):
         if set(cases) != set(expected):
             raise ValueError(f"{flavor}: corpus does not match the baseline manifest")
         for name, result in cases.items():
+            for issue, count in result.get("diagnostics", {}).items():
+                limit = expected[name].get("diagnostics", {}).get(issue, 0)
+                if count > limit:
+                    regressions.append(f"{flavor}/{name} {issue}: {limit} -> {count}")
             for key, states in (("engraving", ENGRAVING), ("midi", SEMANTICS),
                                 ("endings", SEMANTICS), ("unfolded_midi", SEMANTICS)):
                 before, after = expected[name].get(key), result.get(key)
@@ -257,23 +275,27 @@ def main():
         cases = results[flavor].values()
         converted = sum(case["engraving"] != "conversion_failed" for case in cases)
         rendered = sum(case["engraving"] == "rendered" for case in cases)
-        warnings = sum(case["warning_count"] > 0 for case in cases)
+        conversion_warnings = sum(case["conversion_warnings"] > 0 for case in cases)
+        render_warnings = sum(case.get("render_warnings", 0) > 0 for case in cases)
+        issues = sum(sum(case.get("diagnostics", {}).values()) for case in cases)
         matched = sum(case.get("midi") == "matched" for case in cases)
         print(
             f"{flavor}: {converted}/{CASE_COUNT} convert; {rendered}/{CASE_COUNT} render; "
-            f"{warnings} inputs with warnings; {matched}/{len(midi_check.CASES)} MIDI checks match",
+            f"{conversion_warnings} inputs with conversion warnings; "
+            f"{render_warnings} inputs with engraving warnings; {issues} render diagnostics; "
+            f"{matched}/{len(midi_check.CASES)} MIDI checks match",
             flush=True,
         )
-    import ending_order
-    ending_order.check(args.converter, lilypond_root, args.corpus)
-    import notation_cases
-    notation_cases.check(args.converter, lilypond_root, args.corpus)
     report = {
         "corpus_revision": CORPUS_REV, "lilypond_version": LILYPOND_VERSION, "results": results,
     }
     (args.output / "report.json").write_text(
         json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8",
     )
+    import ending_order
+    ending_order.check(args.converter, lilypond_root, args.corpus)
+    import notation_cases
+    notation_cases.check(args.converter, lilypond_root, args.corpus)
     return 0 if args.report_only else verify_baseline(
         results, json.loads(BASELINE.read_text(encoding="utf-8"))
     )

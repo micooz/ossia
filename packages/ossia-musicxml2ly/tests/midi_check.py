@@ -18,6 +18,12 @@ CASES = {
     "03c-Rhythm-DivisionChange.musicxml",
     "03e-Rhythm-SecondaryBeamBreaks.musicxml",
     "03f-Rhythm-Forward.musicxml",
+    "23d-Tuplets-Nested.musicxml",
+    "72a-TransposingInstruments.musicxml",
+    "72b-TransposingInstruments-Full.musicxml",
+    "72c-TransposingInstruments-Change.musicxml",
+    "72d-TransposingInstruments-scorePitch.musicxml",
+    "73a-Percussion.musicxml",
 }
 
 
@@ -28,11 +34,18 @@ def from_musicxml(path):
     semitones = dict(C=0, D=2, E=4, F=5, G=7, A=9, B=11)
     for part in score.findall("part"):
         start, divisions = Fraction(0), 1
+        transpose = 0
+        tied = {}
         for measure in part.findall("measure"):
             cursor = previous_attack = end = Fraction(0)
             for element in measure:
                 if element.tag == "attributes":
                     divisions = int(element.findtext("divisions", str(divisions)))
+                    change = element.find("transpose")
+                    if change is not None:
+                        transpose = int(change.findtext("chromatic", "0")) + 12 * int(
+                            change.findtext("octave-change", "0")
+                        )
                 if element.tag not in ("note", "backup", "forward"):
                     continue
                 duration = Fraction(element.findtext("duration")) / divisions
@@ -43,18 +56,39 @@ def from_musicxml(path):
                 onset = previous_attack if chord_member else cursor
                 if element.tag == "note":
                     pitch = element.find("pitch")
+                    # 73a has no MIDI drum assignments. Use the written staff
+                    # positions as surrogate pitches and check every attack.
+                    prefix = ""
+                    if pitch is None:
+                        pitch = element.find("unpitched")
+                        prefix = "display-"
                     if pitch is not None:
                         number = (
-                            12 * (int(pitch.findtext("octave")) + 1)
-                            + semitones[pitch.findtext("step")]
+                            12 * (int(pitch.findtext(prefix + "octave")) + 1)
+                            + semitones[pitch.findtext(prefix + "step")]
                             + int(pitch.findtext("alter", "0"))
+                            + (0 if prefix else transpose)
                         )
-                        events.append((number, start + onset, duration))
+                        key = (element.findtext("staff"), element.findtext("voice"), number)
+                        ties = {tie.get("type") for tie in element.findall("tie")}
+                        if "stop" in ties:
+                            index = tied.pop(key)
+                            _, at, length = events[index]
+                            if at + length != start + onset:
+                                raise ValueError(f"{path}: gap in tied notes")
+                            events[index] = number, at, length + duration
+                        else:
+                            index = len(events)
+                            events.append((number, start + onset, duration))
+                        if "start" in ties:
+                            tied[key] = index
                     previous_attack = onset
                 if not chord_member:
                     cursor += duration
                 end = max(end, cursor, onset + duration)
             start += end
+        if tied:
+            raise ValueError(f"{path}: unfinished tie")
     if not events:
         raise ValueError(f"{path}: expected at least one pitched attack")
     return sorted(events)

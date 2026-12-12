@@ -131,6 +131,14 @@ impl PartialEq for Articulation {
 }
 
 impl Articulation {
+    pub(crate) fn number(&self) -> IntegerType {
+        self.number
+    }
+
+    pub(crate) fn finger(&self) -> Option<&Finger> {
+        self.finger.as_ref()
+    }
+
     /// An articulation as music21's class for `kind` starts out.
     pub fn of_kind(kind: ArticulationKind) -> Self {
         Self {

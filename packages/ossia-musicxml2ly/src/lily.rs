@@ -10,6 +10,9 @@
 
 mod beams;
 mod duration;
+mod figures;
+mod grace;
+mod marks;
 use duration::{duration_dots, duration_type, python_repr, quarter_length_repr};
 
 use crate::bar::{BarlineType, RepeatDirection};
@@ -583,9 +586,13 @@ fn measure_metadata(element: &StreamElement) -> bool {
     matches!(
         element,
         StreamElement::Clef(_)
+            | StreamElement::Instrument(_)
             | StreamElement::KeySignature(_)
             | StreamElement::Key(_)
             | StreamElement::TimeSignature(_)
+            | StreamElement::TextExpression(_)
+            | StreamElement::RehearsalMark(_)
+            | StreamElement::RepeatExpression(_)
             | StreamElement::ChordSymbol(_)
             | StreamElement::MetronomeMark(_)
             | StreamElement::Layout(_)
@@ -1474,6 +1481,9 @@ impl<'a> Converter<'a> {
     /// `lyNewLyricsFromStream`.
     fn new_lyrics(&mut self, stream: &Stream) -> usize {
         let mut lists = Vec::new();
+        if timed_lyric_anchor(stream).is_some() {
+            return self.tree.add(Kind::NewLyrics { lists });
+        }
         for (_, lyrics) in stream_lyrics(stream) {
             let mut items = vec![Item::Text("\\set ignoreMelismata = ##t ".to_string())];
             self.in_word = false;
@@ -1505,7 +1515,6 @@ impl<'a> Converter<'a> {
                 let mut text = string_literal(&lyric.text());
                 match lyric.syllabic() {
                     Syllabic::End => {
-                        text += "__";
                         in_word = false;
                     }
                     Syllabic::Begin | Syllabic::Middle => {
@@ -1513,6 +1522,9 @@ impl<'a> Converter<'a> {
                         in_word = true;
                     }
                     _ => {}
+                }
+                if lyric.extend {
+                    text += " __";
                 }
                 text
             }
@@ -1537,11 +1549,29 @@ impl<'a> Converter<'a> {
         Ok(sequential)
     }
 
+    fn playback_dynamics(&mut self, offset: FloatType, dynamic_index: &mut usize) -> Result<()> {
+        while let Some((at, value)) = self.measure_dynamics.get(*dynamic_index) {
+            if *at > offset + 1e-9 {
+                break;
+            }
+            if let Some(value) = dynamic_command(value) {
+                let command = self.embedded(format!(
+                    "\\once \\omit DynamicText <>{} ",
+                    dynamic_expression(value)
+                ));
+                self.append_to_context(command)?;
+            }
+            *dynamic_index += 1;
+        }
+        Ok(())
+    }
+
     /// `appendObjectsToContextFromStream`: the stream's elements a group of
     /// those at one offset at a time, voices together at once.
     fn append_stream(&mut self, stream: &'a Stream) -> Result<()> {
         let events = stream.events();
         let mut start = 0;
+        let graces = grace::after_graces(stream);
         let mut dynamic_index = 0;
         let mut cursor: FloatType = 0.0;
         while start < events.len() {
@@ -1554,21 +1584,17 @@ impl<'a> Converter<'a> {
             let has_timed_notes = group.iter().any(|event| {
                 matches!(
                     event.element(),
-                    StreamElement::Note(_) | StreamElement::Chord(_) | StreamElement::Rest(_)
+                    StreamElement::Note(_)
+                        | StreamElement::Chord(_)
+                        | StreamElement::Rest(_)
+                        | StreamElement::Unpitched(_)
+                        | StreamElement::PercussionChord(_)
                 )
             });
             if has_timed_notes && matches!(stream.kind(), StreamKind::Voice | StreamKind::Measure) {
                 let gap = offset - cursor;
                 if gap > 1e-9 {
-                    use crate::common::numbertools::{OffsetQL, op_frac};
-                    let (n, d) = match op_frac(gap)? {
-                        OffsetQL::Fraction {
-                            numerator,
-                            denominator,
-                        } => (numerator, denominator * 4),
-                        OffsetQL::Float(value) => ((value * 65536.0).round() as i64, 262144),
-                    };
-                    let skip = self.embedded(format!("s1*{n}/{d} "));
+                    let skip = self.embedded(format!("s{} ", scaled_duration(gap)?));
                     self.append_to_context(skip)?;
                 }
                 cursor = cursor.max(
@@ -1579,31 +1605,13 @@ impl<'a> Converter<'a> {
                             .fold(0.0, FloatType::max),
                 );
             }
-            if stream.kind() == StreamKind::Voice
-                || (stream.kind() == StreamKind::Measure
-                    && group.iter().any(|event| {
-                        matches!(
-                            event.element(),
-                            StreamElement::Note(_)
-                                | StreamElement::Chord(_)
-                                | StreamElement::Rest(_)
-                        )
-                    }))
-            {
-                while let Some((at, value)) = self.measure_dynamics.get(dynamic_index) {
-                    if *at > offset + 1e-9 {
-                        break;
-                    }
-                    if let Some(value) = dynamic_command(value) {
-                        let command = self.embedded(format!(
-                            "\\once \\omit DynamicText <>{} ",
-                            dynamic_expression(value)
-                        ));
-                        self.append_to_context(command)?;
-                    }
-                    dynamic_index += 1;
-                }
-            }
+            // The playback dynamic must follow all grace attacks at this beat.
+            let on_beat = group
+                .iter()
+                .find(|event| event.element().quarter_length() > 0.0);
+            let dynamic_target = on_beat.filter(|_| {
+                has_timed_notes && matches!(stream.kind(), StreamKind::Voice | StreamKind::Measure)
+            });
             self.split_rest_position = None;
             if stream.kind() == StreamKind::Voice
                 && group.iter().any(
@@ -1646,7 +1654,10 @@ impl<'a> Converter<'a> {
                             | StreamElement::PedalBoundary(_)
                     ))
                 {
-                    self.append_element(group[0].element())?;
+                    if dynamic_target.is_some() {
+                        self.playback_dynamics(offset, &mut dynamic_index)?;
+                    }
+                    self.append_with_graces(group[0].element(), &graces)?;
                 }
             } else {
                 let voices: Vec<&'a Stream> = group
@@ -1867,7 +1878,10 @@ impl<'a> Converter<'a> {
                                     | StreamElement::PedalBoundary(_)
                             )))
                     {
-                        self.append_element(event.element())?;
+                        if dynamic_target.is_some_and(|target| std::ptr::eq(event, target)) {
+                            self.playback_dynamics(offset, &mut dynamic_index)?;
+                        }
+                        self.append_with_graces(event.element(), &graces)?;
                     }
                 }
             }
@@ -1890,34 +1904,16 @@ impl<'a> Converter<'a> {
             let mark = self.embedded("<>\\sustainOff <>\\sustainOn ");
             self.append_to_context(mark)?;
         }
-        if let StreamElement::Note(note) = element
-            && let Some(grace) = note.duration().and_then(Duration::grace)
-        {
-            let duration = note.duration().unwrap();
-            let (kind, dots) = duration
-                .type_and_dots()
-                .unwrap_or((crate::duration::DurationType::Eighth, 0));
-            let mut written = note.clone();
-            written.set_duration(Duration::from_type_with_dots(kind, dots));
-            written.set_beams(crate::notation::Beams::default());
+        if let Some(grace) = element.duration().and_then(Duration::grace) {
             let open = self.embedded(if grace.slash() {
                 "\\acciaccatura { "
             } else {
                 "\\grace { "
             });
             self.append_to_context(open)?;
-            self.append_note(&written)?;
-            for id in &marks.slur_stops {
-                let mark = self.embedded(format!("\\={id}) "));
-                self.append_to_context(mark)?;
-            }
-            for id in &marks.slur_starts {
-                let mark = self.embedded(format!("\\={id}( "));
-                self.append_to_context(mark)?;
-            }
+            self.append_grace(element)?;
             let close = self.embedded("} ");
-            self.append_to_context(close)?;
-            return Ok(());
+            return self.append_to_context(close);
         }
         if !matches!(element, StreamElement::Stream(_))
             && let Some(duration) = element.duration()
@@ -2019,6 +2015,7 @@ impl<'a> Converter<'a> {
                 let next = self.embedded("} \\new Voice { ");
                 self.append_to_context(next)?;
                 let mut at = 0.0;
+                let mut rehearsal_at = None;
                 let mut timing_change = self
                     .irregular_measures
                     .get(&(measure.as_ref() as *const Stream as usize))
@@ -2044,19 +2041,19 @@ impl<'a> Converter<'a> {
                     }
                     let gap = event.offset() - at;
                     if gap > 1e-9 {
-                        use crate::common::numbertools::{OffsetQL, op_frac};
-                        let (n, d) = match op_frac(gap)? {
-                            OffsetQL::Fraction {
-                                numerator,
-                                denominator,
-                            } => (numerator, denominator * 4),
-                            OffsetQL::Float(value) => ((value * 65536.0).round() as i64, 262144),
-                        };
-                        let skip = self.embedded(format!("s1*{n}/{d} "));
+                        let skip = self.embedded(format!("s{} ", scaled_duration(gap)?));
                         self.append_to_context(skip)?;
                     }
                     at = event.offset();
-                    self.append_element(event.element())?;
+                    // LilyPond accepts only one rehearsal mark at a time.
+                    if let StreamElement::RehearsalMark(mark) = event.element()
+                        && rehearsal_at.replace(at) == Some(at)
+                    {
+                        let label = self.embedded(format!("<>^\\markup {}", quote(mark.content())));
+                        self.append_to_context(label)?;
+                    } else {
+                        self.append_element(event.element())?;
+                    }
                 }
                 if let Some(signature) = timing_change {
                     let command = self.embedded(format!(
@@ -2075,7 +2072,25 @@ impl<'a> Converter<'a> {
                         self.append_to_context(skip)?;
                     }
                 }
-                let end = self.embedded("} >> ");
+                let mut parallel = String::from("} ");
+                for event in measure.events() {
+                    if let StreamElement::Stream(voice) = event.element()
+                        && let Some(note) = timed_lyric_anchor(voice)
+                    {
+                        let duration = scaled_duration(note.duration().unwrap().quarter_length())?;
+                        for lyric in note.lyrics() {
+                            parallel.push_str(&format!(
+                                "\\new Lyrics \\lyricmode {{ {}{duration} }} ",
+                                string_literal(&lyric.text())
+                            ));
+                        }
+                    }
+                }
+                if let Some(figures) = figures::track(measure)? {
+                    parallel.push_str(&format!("\\new FiguredBass \\figuremode {{ {figures}}} "));
+                }
+                parallel.push_str(">> ");
+                let end = self.embedded(parallel);
                 self.append_to_context(end)?;
                 if let Some((_, line)) = self.measure_clefs.last() {
                     self.staff_lowest_line = *line;
@@ -2097,6 +2112,12 @@ impl<'a> Converter<'a> {
                     match &mut written {
                         StreamElement::Note(note) => note.set_beams(beams.clone()),
                         StreamElement::Chord(chord) => chord.set_beams(beams.clone()),
+                        StreamElement::Unpitched(stroke) => {
+                            stroke.written_mut().set_beams(beams.clone())
+                        }
+                        StreamElement::PercussionChord(chord) => {
+                            chord.written_mut().set_beams(beams.clone())
+                        }
                         _ => {}
                     }
                 }
@@ -2118,8 +2139,51 @@ impl<'a> Converter<'a> {
     fn append_owned(&mut self, element: StreamElement) -> Result<()> {
         match &element {
             StreamElement::Note(note) => self.append_note(note)?,
+            StreamElement::Unpitched(stroke) => self.append_note(stroke.written())?,
+            StreamElement::PercussionChord(chord) => {
+                self.append_chord(chord.written(), chord.duration())?
+            }
+            StreamElement::Instrument(instrument) => {
+                if let Some(interval) = instrument.transposition() {
+                    // LilyPond expects the sounding pitch of written middle C.
+                    let pitch = interval.transpose_pitch(&Pitch::from_name("C4")?)?;
+                    let command = self.embedded(format!(
+                        "\\transposition {}{} ",
+                        base_name(&pitch),
+                        octave_marks(&pitch)?
+                    ));
+                    self.append_to_context(command)?;
+                }
+            }
             StreamElement::Rest(rest) => self.append_rest(rest)?,
             StreamElement::Chord(chord) => self.append_chord(chord, chord.duration())?,
+            StreamElement::TextExpression(words) => {
+                let side = if words.placement() == Some(crate::notation::Placement::Below) {
+                    '_'
+                } else {
+                    '^'
+                };
+                let mark = self.embedded(format!("<>{side}\\markup {}", quote(words.content())));
+                self.append_to_context(mark)?;
+            }
+            StreamElement::RehearsalMark(mark) => {
+                let mark = self.embedded(format!("\\mark \\markup {}", quote(mark.content())));
+                self.append_to_context(mark)?;
+            }
+            StreamElement::RepeatExpression(mark) => {
+                use crate::repeat::RepeatExpressionKind;
+                let label = match mark.kind() {
+                    RepeatExpressionKind::Segno if mark.use_symbol() => {
+                        r#"\musicglyph "scripts.segno""#.to_string()
+                    }
+                    RepeatExpressionKind::Coda if mark.use_symbol() => {
+                        r#"\musicglyph "scripts.coda""#.to_string()
+                    }
+                    _ => string_literal(mark.text()),
+                };
+                let mark = self.embedded(format!("<>^\\markup {label} "));
+                self.append_to_context(mark)?;
+            }
             StreamElement::ChordSymbol(symbol) => {
                 let mut figure = if symbol.is_no_chord() {
                     symbol.kind_text().unwrap_or("N.C.").to_string()
@@ -2223,56 +2287,44 @@ impl<'a> Converter<'a> {
         Ok(())
     }
 
-    /// `setContextForTupletStart`: a `\tuplet` the notes go into, where a
-    /// tuplet's bracket starts.
+    /// Open each written bracket, outermost first. Continuations and
+    /// residual timing factors have no bracket of their own.
     fn tuplet_start(&mut self, duration: Option<&Duration>) -> Result<()> {
-        let Some(first) = duration.and_then(|duration| duration.tuplets().into_iter().next())
-        else {
-            return Ok(());
-        };
-        if !matches!(
-            first.tuplet_type(),
-            Some(crate::duration::TupletType::Start | crate::duration::TupletType::StartStop)
-        ) {
-            return Ok(());
+        use crate::duration::TupletType::{Start, StartStop};
+        for tuplet in duration.into_iter().flat_map(Duration::tuplets) {
+            if !matches!(tuplet.tuplet_type(), Some(Start | StartStop)) {
+                continue;
+            }
+            let fraction = format!("{}/{}", tuplet.tuplet_actual().0, tuplet.tuplet_normal().0);
+            let list = self.tree.add(Kind::MusicList {
+                contents: Vec::new(),
+            });
+            let sequential = self.tree.add(Kind::Sequential {
+                list,
+                start_staff: false,
+            });
+            let prefix = self.tree.add(Kind::Prefix {
+                kind: "tuplet",
+                context: String::new(),
+                id: None,
+                modification: None,
+                music: sequential,
+                fraction,
+            });
+            self.append_to_context(prefix)?;
+            self.new_context(list);
+            self.tuplet_depth += 1;
         }
-        let fraction = format!("{}/{}", first.tuplet_actual().0, first.tuplet_normal().0);
-        let list = self.tree.add(Kind::MusicList {
-            contents: Vec::new(),
-        });
-        let sequential = self.tree.add(Kind::Sequential {
-            list,
-            start_staff: false,
-        });
-        let prefix = self.tree.add(Kind::Prefix {
-            kind: "tuplet",
-            context: String::new(),
-            id: None,
-            modification: None,
-            music: sequential,
-            fraction,
-        });
-        self.append_to_context(prefix)?;
-        self.new_context(list);
-        self.tuplet_depth += 1;
         Ok(())
     }
 
-    /// `setContextForTupletStop`.
     fn tuplet_stop(&mut self, duration: Option<&Duration>) {
-        if duration
-            .and_then(|duration| duration.tuplets().into_iter().next())
-            .is_some_and(|first| {
-                matches!(
-                    first.tuplet_type(),
-                    Some(
-                        crate::duration::TupletType::Stop | crate::duration::TupletType::StartStop
-                    )
-                )
-            })
-        {
-            self.restore_context();
-            self.tuplet_depth = self.tuplet_depth.saturating_sub(1);
+        use crate::duration::TupletType::{StartStop, Stop};
+        for tuplet in duration.into_iter().flat_map(Duration::tuplets).rev() {
+            if matches!(tuplet.tuplet_type(), Some(Stop | StartStop)) && self.tuplet_depth > 0 {
+                self.restore_context();
+                self.tuplet_depth -= 1;
+            }
         }
     }
 
@@ -2336,6 +2388,9 @@ impl<'a> Converter<'a> {
         }
         let length = self.duration_node(&element_duration(duration))?;
         parts.push(Item::Node(length));
+        if let Some(tremolo) = marks::tremolo(note.expressions(), duration) {
+            parts.push(Item::Text(tremolo));
+        }
         if let Some(first) = note.beams().beams().first() {
             match first {
                 Beam::Start => parts.push(Item::Text("[ ".to_string())),
@@ -2344,13 +2399,7 @@ impl<'a> Converter<'a> {
             }
         }
         let mut post = post_events(note.tie().map(|tie| tie.tie_type()), note.expressions());
-        if note
-            .articulations()
-            .iter()
-            .any(|mark| mark.kind().is_staccato())
-        {
-            post.push("\\staccato".to_string());
-        }
+        marks::articulations(&mut post, note.articulations(), true);
         self.push_simple(parts, post)?;
         self.tuplet_stop(duration);
         Ok(())
@@ -2409,6 +2458,9 @@ impl<'a> Converter<'a> {
         for note in chord.notes() {
             let mut parts = vec![Item::Node(self.pitch_node(note.pitch())?)];
             parts.extend(accidental_marks(note.pitch()));
+            let mut techniques = Vec::new();
+            marks::articulations(&mut techniques, note.articulations(), true);
+            parts.extend(techniques.into_iter().map(Item::Text));
             if note
                 .tie()
                 .is_some_and(|tie| tie.tie_type() != TieType::Stop)
@@ -2420,6 +2472,9 @@ impl<'a> Converter<'a> {
         let body = self.tree.add(Kind::ChordBody { elements });
         let length = self.duration_node(&element_duration(duration))?;
         let mut post = Vec::new();
+        if let Some(tremolo) = marks::tremolo(chord.expressions(), duration) {
+            post.push(tremolo);
+        }
         if let Some(first) = chord.beams().beams().first() {
             match first {
                 Beam::Start => post.push("[".to_string()),
@@ -2428,13 +2483,7 @@ impl<'a> Converter<'a> {
             }
         }
         post.extend(post_events(None, chord.expressions()));
-        if chord
-            .articulations()
-            .iter()
-            .any(|mark| mark.kind().is_staccato())
-        {
-            post.push("\\staccato".to_string());
-        }
+        marks::articulations(&mut post, chord.articulations(), false);
         let note_chord = self.tree.add(Kind::NoteChordElement {
             body,
             duration: length,
@@ -2614,6 +2663,9 @@ fn octave_marks(pitch: &Pitch) -> Result<String> {
             "a pitch with no octave has no place on the staff",
         ));
     };
+    if octave.unsigned_abs() > 128 {
+        return Err(lily_error("pitch octave outside the supported range"));
+    }
     Ok(if octave < 3 {
         ",".repeat((3 - octave) as usize)
     } else {
@@ -2641,6 +2693,16 @@ fn post_events(tie: Option<TieType>, expressions: &[Expression]) -> Vec<String> 
     }
     for expression in expressions {
         match expression {
+            Expression::GraceDynamic(value) => {
+                if let Some(command) = dynamic_command(value) {
+                    post.push(dynamic_expression(command));
+                }
+            }
+            Expression::Ornament(ornament) => {
+                if let Some(mark) = marks::ornament(ornament.kind()) {
+                    post.push(mark.to_string());
+                }
+            }
             Expression::Fermata(_) => post.push("\\fermata ".to_string()),
             Expression::Arpeggio(crate::expressions::ArpeggioType::Normal) => {
                 post.push("\\arpeggio ".to_string());
@@ -2753,41 +2815,52 @@ fn staff_lines(stream: &Stream) -> i64 {
     5
 }
 
+fn timed_lyric_anchor(stream: &Stream) -> Option<&Note> {
+    // A voice made of skips or a single sustained note may have no new
+    // attack for LilyPond to attach lyrics to, especially across a tie.
+    if stream.kind() != StreamKind::Voice {
+        return None;
+    }
+    let (first, rest) = stream.events().split_first()?;
+    let StreamElement::Note(note) = first.element() else {
+        return None;
+    };
+    if first.offset() != 0.0 || note.duration()?.is_grace() || note.lyrics().is_empty()
+        || note.lyrics().iter().any(|l| l.extend || !matches!(l.syllabic(), Syllabic::Single | Syllabic::End))
+        || !rest.iter().all(|e| matches!(e.element(), StreamElement::Note(n) if n.hidden() && n.lyrics().is_empty()))
+    { return None; }
+    Some(note)
+}
+
 /// `Stream.lyrics(skipTies=True)`: for each verse, the lyric of every note
 /// the stream holds, or of its measures, a note tied over skipped.
 fn stream_lyrics(stream: &Stream) -> Vec<(i64, Vec<Option<&crate::notation::Lyric>>)> {
     let mut verses: Vec<(i64, Vec<Option<&crate::notation::Lyric>>)> = Vec::new();
     let mut count = 0usize;
-    let mut notes: Vec<&StreamElement> = Vec::new();
-    for event in stream {
-        match event.element() {
+    // A harmony label takes no lyric slot. Only attacks in this voice
+    // (or directly in its measures) consume syllables.
+    let events = stream
+        .events()
+        .iter()
+        .flat_map(|event| match event.element() {
             StreamElement::Stream(measure) if measure.kind() == StreamKind::Measure => {
-                notes.extend(
-                    measure
-                        .events()
-                        .iter()
-                        .map(|event| event.element())
-                        .filter(|element| is_not_rest(element)),
-                );
+                measure.events()
             }
-            element if is_not_rest(element) => notes.push(element),
-            _ => {}
-        }
-    }
-    for element in notes {
-        let tie = match element {
-            StreamElement::Note(note) => note.tie().map(|tie| tie.tie_type()),
-            StreamElement::Chord(chord) => chord.tie().map(|tie| tie.tie_type()),
-            _ => None,
+            _ => std::slice::from_ref(event),
+        });
+    for event in events {
+        let (tie, lyrics) = match event.element() {
+            StreamElement::Note(note) => (note.tie(), note.lyrics()),
+            StreamElement::Unpitched(stroke) => (stroke.written().tie(), stroke.written().lyrics()),
+            StreamElement::PercussionChord(chord) => {
+                (chord.written().tie(), chord.written().lyrics())
+            }
+            StreamElement::Chord(chord) => (chord.tie(), chord.lyrics()),
+            _ => continue,
         };
-        if tie.is_some_and(|tie| tie != TieType::Start) {
+        if tie.is_some_and(|tie| tie.tie_type() != TieType::Start) {
             continue;
         }
-        let lyrics: &[crate::notation::Lyric] = match element {
-            StreamElement::Note(note) => note.lyrics(),
-            StreamElement::Chord(chord) => chord.lyrics(),
-            _ => &[],
-        };
         let mut said: Vec<i64> = Vec::new();
         for lyric in lyrics {
             let number = lyric.number() as i64;
@@ -2810,18 +2883,6 @@ fn stream_lyrics(stream: &Stream) -> Vec<(i64, Vec<Option<&crate::notation::Lyri
     }
     verses.sort_by_key(|(number, _)| *number);
     verses
-}
-
-/// music21's `NotRest`: a note, chord, stroke or chord symbol.
-fn is_not_rest(element: &StreamElement) -> bool {
-    matches!(
-        element,
-        StreamElement::Note(_)
-            | StreamElement::Chord(_)
-            | StreamElement::Unpitched(_)
-            | StreamElement::PercussionChord(_)
-            | StreamElement::ChordSymbol(_)
-    )
 }
 
 /// Write LilyPond while optionally discarding imported page and system breaks.

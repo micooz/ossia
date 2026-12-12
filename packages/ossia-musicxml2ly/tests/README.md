@@ -62,13 +62,19 @@ python3 packages/ossia-musicxml2ly/tests/compare.py \
 
 1. **Conversion:** exit zero and a nonempty LilyPond output file.
 2. **Engraving:** LilyPond exits zero and produces nonempty SVG output. Reported
-   warning counts help triage but do not decide a pass.
-3. **Basic playback fidelity:** ten selected inputs have an independent
+   warning counts distinguish conversion from engraving. Each fixture also has
+   a ceiling for internal errors, missing contexts, conflicting events and
+   discarded events, even if the process exits successfully. Missing ceilings
+   default to zero.
+3. **Basic playback fidelity:** sixteen selected inputs have an independent
    note-event oracle derived from MusicXML. The test compares MIDI pitch,
    onset and duration against it, tolerating one MIDI tick for rounding. This
    is not a check of all rhythms, repeats, harmony, voice assignment, layout,
    or dynamics; such features have no score here unless separately asserted.
-   MIDI matching does not use `musicxml2ly` output as the expected answer.
+   The oracle handles tied notes and explicit transpositions, including
+   octave changes. The percussion example has no MIDI drum mapping, so its
+   unpitched attacks use staff positions as surrogate pitches. These checks
+   leave drum sound selection unverified.
 4. **Alternative endings:** `45b` checks for two numbered volta blocks and
    compares explicitly unfolded MIDI against five expected whole-note attacks.
    The runner also assigns distinct pitches to the four measures and checks
@@ -86,17 +92,19 @@ failure, update its baseline entry as part of the fix to prevent backsliding.
 
 | Converter                    | Conversion | Engraving | Scoped MIDI |
 | ---------------------------- | ---------: | --------: | ----------: |
-| `musicxml2ly` 2.26.0         |    185/185 |   185/185 |       10/10 |
-| Ossia experimental converter |    185/185 |   185/185 |       10/10 |
+| `musicxml2ly` 2.26.0         |    185/185 |   185/185 |       16/16 |
+| Ossia experimental converter |    185/185 |   185/185 |       16/16 |
 
 The runner also checks free-meter timing, chord names, a fret diagram,
 and open repeat barlines. The corpus cross-voice slur case is also checked
 against the same score without slurs for MIDI equality. Cross-staff and
 cross-voice slurs are checked by the ignored native engine tests with the
 locked LilyPond engine, including cross-voice grace-note endpoints, consecutive
-grace notes and different voice orders. Figured bass and after-grace notation
-remain outside these checks; successful SVG or scoped MIDI does not establish
-full notation fidelity.
+grace notes and different voice orders. Additional checks inspect source for
+after-graces, dynamics, common ornaments, text, rehearsal marks and figured
+bass, check printed lyrics in SVG and verify MIDI during a mid-measure
+transposition change on one staff of a two-staff part. These checks cover
+selected features and do not establish full notation fidelity.
 
 [lilypond-tests]: https://lilypond.org/doc/v2.26/input/regression/musicxml/collated-files.html
 [suite]: https://github.com/w3c-cg/musicxmlTestSuite/tree/0618bdee1bfcb965ffdd9f4e52271c909d744fd1

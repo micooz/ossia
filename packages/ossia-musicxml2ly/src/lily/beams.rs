@@ -37,7 +37,11 @@ fn collect<'a>(
         let offset = at + event.offset();
         match event.element() {
             StreamElement::Stream(inner) => collect(inner, offset, part, voice, groups),
-            e @ (StreamElement::Note(_) | StreamElement::Chord(_) | StreamElement::Rest(_))
+            e @ (StreamElement::Note(_)
+            | StreamElement::Chord(_)
+            | StreamElement::Rest(_)
+            | StreamElement::Unpitched(_)
+            | StreamElement::PercussionChord(_))
                 if !e.duration().is_some_and(|d| d.is_grace()) =>
             {
                 groups
@@ -57,6 +61,8 @@ fn beams(element: &StreamElement) -> Option<&Beams> {
     match element {
         StreamElement::Note(n) => Some(n.beams()),
         StreamElement::Chord(c) => Some(c.beams()),
+        StreamElement::Unpitched(n) => Some(n.written().beams()),
+        StreamElement::PercussionChord(c) => Some(c.written().beams()),
         _ => None,
     }
 }

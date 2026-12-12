@@ -67,6 +67,12 @@ pub enum StreamElement {
     /// A chord named over the music. It holds for the time it has been
     /// given and takes none until then.
     ChordSymbol(Box<ChordSymbol>),
+    /// A simultaneous group of bass figures, independent of the note cursor.
+    FiguredBass {
+        figures: Vec<Figure>,
+        brackets: bool,
+        length: Option<FloatType>,
+    },
     /// A stroke with no pitch.
     Unpitched(Unpitched),
     /// Several strokes at once.
@@ -89,6 +95,14 @@ pub enum StreamElement {
     Layout(crate::layout::Layout),
     /// Text standing anywhere on a page. Boxed: it carries its style.
     TextBox(Box<crate::text::TextBox>),
+}
+
+/// A numeric bass interval with optional alterations.
+#[derive(Clone, Debug)]
+pub struct Figure {
+    pub number: Option<u16>,
+    pub prefix: String,
+    pub suffix: String,
 }
 
 /// A sustain pedal pressed or released at a particular position.
@@ -122,6 +136,7 @@ impl StreamElement {
             | Self::Key(_)
             | Self::TimeSignature(_)
             | Self::MetronomeMark(_)
+            | Self::FiguredBass { .. }
             | Self::TextExpression(_)
             | Self::RepeatExpression(_)
             | Self::Dynamic(_)
@@ -149,6 +164,7 @@ impl StreamElement {
             | Self::Key(_)
             | Self::TimeSignature(_)
             | Self::MetronomeMark(_)
+            | Self::FiguredBass { .. }
             | Self::TextExpression(_)
             | Self::RepeatExpression(_)
             | Self::Dynamic(_)

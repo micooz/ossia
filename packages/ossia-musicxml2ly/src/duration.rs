@@ -225,6 +225,14 @@ impl Default for Grace {
 }
 
 impl Grace {
+    pub(crate) fn after_previous(&self) -> Option<bool> {
+        if self.steal_time_following.is_some() {
+            Some(false)
+        } else {
+            self.steal_time_previous.map(|share| share > 0.0)
+        }
+    }
+
     pub(crate) fn set_value_unsaid(&mut self, unsaid: bool) {
         self.value_unsaid = unsaid;
     }

@@ -37,6 +37,10 @@ pub struct Ornament {
 }
 
 impl Ornament {
+    pub(crate) fn number_of_marks(&self) -> u8 {
+        self.number_of_marks
+    }
+
     /// An ornament as music21's class for `kind` starts out.
     pub fn of_kind(kind: OrnamentKind) -> Self {
         let placement = match kind {
@@ -173,6 +177,14 @@ pub struct TextExpression {
 }
 
 impl TextExpression {
+    pub(crate) fn content(&self) -> &str {
+        &self.content
+    }
+
+    pub(crate) fn placement(&self) -> Option<crate::notation::Placement> {
+        self.placement.0
+    }
+
     /// Words to write.
     pub fn new(content: impl Into<String>) -> Self {
         Self {
@@ -198,6 +210,10 @@ pub struct RehearsalMark {
 }
 
 impl RehearsalMark {
+    pub(crate) fn content(&self) -> &str {
+        &self.content
+    }
+
     /// A mark reading as given, `A` or `12`.
     pub fn new(content: impl Into<String>) -> Self {
         Self {
@@ -226,6 +242,8 @@ pub enum Expression {
     /// An ornament: a mordent, a trill, a turn and the rest. Boxed, as an
     /// ornament is large and most expressions are not one.
     Ornament(Box<Ornament>),
+    /// A dynamic attached to a grace attack before the main beat.
+    GraceDynamic(String),
     /// A fermata.
     Fermata(Fermata),
     /// A chord spread from one end to the other.

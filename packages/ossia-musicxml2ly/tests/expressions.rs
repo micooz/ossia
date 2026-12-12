@@ -11,10 +11,6 @@ impl RehearsalMark {
 }
 
 impl Ornament {
-    pub(crate) fn number_of_marks(&self) -> u8 {
-        self.number_of_marks
-    }
-
     pub(crate) fn delay(&self) -> OrnamentDelay {
         self.delay
     }
@@ -29,15 +25,6 @@ impl Ornament {
     }
     pub(crate) fn accidental(&self) -> Option<&Accidental> {
         self.accidental.as_ref()
-    }
-}
-
-impl TextExpression {
-    pub(crate) fn content(&self) -> &str {
-        &self.content
-    }
-    pub(crate) fn placement(&self) -> Option<crate::notation::Placement> {
-        self.placement.0
     }
 }
 

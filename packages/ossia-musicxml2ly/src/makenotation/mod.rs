@@ -132,6 +132,9 @@ pub(crate) fn split_element(
                 singer.lyrics_mut().clear();
             }
             for (one, other) in first.notes_mut().iter_mut().zip(second.notes_mut()) {
+                other
+                    .articulations_mut()
+                    .retain(|mark| !mark.kind().per_pitch());
                 let closing = split_tie(one);
                 other.set_tie(Some(Tie::new(closing)));
                 hide_tied_accidental(one, other);
@@ -146,6 +149,12 @@ pub(crate) fn split_element(
             *second.written_mut().expressions_mut() = moved;
             first.written_mut().set_duration(first_length);
             second.written_mut().set_duration(second_length);
+            for member in second.written_mut().notes_mut() {
+                member.lyrics_mut().clear();
+                member
+                    .articulations_mut()
+                    .retain(|mark| !mark.kind().per_pitch());
+            }
             Ok((first.into(), second.into()))
         }
         StreamElement::Rest(rest) => {

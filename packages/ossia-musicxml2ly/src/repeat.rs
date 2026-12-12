@@ -83,6 +83,14 @@ pub struct RepeatExpression {
 }
 
 impl RepeatExpression {
+    pub(crate) fn text(&self) -> &str {
+        &self.text
+    }
+
+    pub(crate) fn kind(&self) -> RepeatExpressionKind {
+        self.kind
+    }
+
     /// A mark of a kind, written as music21 writes it when nothing says
     /// otherwise: a coda and a segno as their signs, everything else in
     /// words.

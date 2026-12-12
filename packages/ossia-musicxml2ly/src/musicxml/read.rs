@@ -902,8 +902,8 @@ struct PartParser<'a, 'x> {
     abbreviation: Option<String>,
     name_hidden: bool,
     abbreviation_hidden: bool,
-    /// The part's instruments with where each starts.
-    instruments: Vec<(FloatType, Instrument)>,
+    instrument: Instrument,
+    transpositions: std::collections::HashMap<i32, Interval>,
     measures: Vec<MeasureIr>,
     brackets: Vec<Bracket>,
     multi_staff: bool,
@@ -916,7 +916,6 @@ struct PartParser<'a, 'x> {
     last_number_suffix: Option<String>,
     last_clefs: Vec<(i32, Clef)>,
     active_tuplets: ActiveTuplets,
-    first_measure_parsed: bool,
     /// The arpeggios across chords, by their number and the offset in the
     /// part they stand at, each as where it stands among the spanners.
     arpeggios: Vec<((String, FloatType), usize)>,
@@ -1003,7 +1002,8 @@ impl<'a, 'x> PartParser<'a, 'x> {
             abbreviation: None,
             name_hidden: false,
             abbreviation_hidden: false,
-            instruments: Vec::new(),
+            instrument: Instrument::default(),
+            transpositions: Default::default(),
             measures: Vec::new(),
             brackets: Vec::new(),
             multi_staff,
@@ -1016,7 +1016,6 @@ impl<'a, 'x> PartParser<'a, 'x> {
             last_number_suffix: None,
             last_clefs: Vec::new(),
             active_tuplets,
-            first_measure_parsed: false,
             arpeggios: Vec::new(),
             engraving_slurs: Vec::new(),
             multi_rest: None,
@@ -1116,7 +1115,7 @@ impl<'a, 'x> PartParser<'a, 'x> {
                 StreamKind::Part
             };
             let measures = std::mem::take(&mut self.measures);
-            let built = self.build(kind, None, measures, &self.instruments.clone());
+            let built = self.build(kind, None, measures);
             Ok(vec![BuiltPart {
                 key: self.id.clone(),
                 stream: built.0,
@@ -1166,24 +1165,18 @@ impl<'a, 'x> PartParser<'a, 'x> {
         kind: StreamKind,
         id: Option<String>,
         measures: Vec<MeasureIr>,
-        instruments: &[(FloatType, Instrument)],
     ) -> (Stream, Vec<Option<usize>>) {
-        let mut items: Vec<(Item, Vec<Option<usize>>)> = Vec::new();
-        let mut seq = 0;
-        for (offset, instrument) in instruments {
-            items.push((
-                Item {
-                    offset: *offset,
-                    seq,
-                    staff: NO_STAFF,
-                    uid: None,
-                    element: instrument.clone().into(),
-                },
-                vec![None],
-            ));
-            seq += 1;
-        }
-        for measure in measures {
+        let mut items = vec![(
+            Item {
+                offset: 0.0,
+                seq: 0,
+                staff: NO_STAFF,
+                uid: None,
+                element: self.instrument.clone().into(),
+            },
+            vec![None],
+        )];
+        for (seq, measure) in (1..).zip(measures) {
             let offset = measure.offset;
             let (stream, uids) = build_measure(measure);
             items.push((
@@ -1196,7 +1189,6 @@ impl<'a, 'x> PartParser<'a, 'x> {
                 },
                 uids,
             ));
-            seq += 1;
         }
         items.sort_by(|(left, _), (right, _)| {
             left.offset
@@ -1211,11 +1203,7 @@ impl<'a, 'x> PartParser<'a, 'x> {
             events.push(StreamEvent::new(item.offset, item.element));
         }
         let mut stream = Stream::from_events(kind, events);
-        stream.set_id(id.or_else(|| {
-            self.instruments
-                .first()
-                .and_then(|(_, instrument)| instrument.best_name().map(str::to_string))
-        }));
+        stream.set_id(id.or_else(|| self.instrument.best_name().map(str::to_string)));
         stream.set_name(self.name.clone());
         stream.set_abbreviation(self.abbreviation.clone());
         // A staff split off a part is music21's `template` of it, which
@@ -1248,13 +1236,16 @@ impl<'a, 'x> PartParser<'a, 'x> {
             .is_some_and(|name| name.get("print-object") == Some("no"));
 
         let mut instrument = default_instrument(score_part, &mut self.importer.warnings);
+        // A part name or MIDI program can imply a transposing instrument
+        // even in a concert-pitch file. Only <transpose> changes playback.
+        instrument.set_transposition(None);
         instrument.set_part_name(part_name.clone());
         instrument.set_part_abbreviation(part_abbreviation.clone());
         self.name = part_name;
         self.abbreviation = part_abbreviation;
         self.name_hidden = name_hidden;
         self.abbreviation_hidden = abbreviation_hidden;
-        self.instruments.push((0.0, instrument));
+        self.instrument = instrument;
         Ok(())
     }
 
@@ -1266,7 +1257,6 @@ impl<'a, 'x> PartParser<'a, 'x> {
         let MeasureParser {
             mut measure,
             staves,
-            transposition,
             full_measure_rest,
             marked_full,
             finale_forward,
@@ -1276,11 +1266,6 @@ impl<'a, 'x> PartParser<'a, 'x> {
         } = parser;
         self.last_divisions = divisions;
         self.max_staves = self.max_staves.max(staves);
-        if let Some(transposition) = transposition {
-            self.update_transposition(transposition);
-        }
-        self.first_measure_parsed = true;
-
         // music21's `setLastMeasureInfo`.
         if measure.number != self.last_measure_number {
             self.last_measure_number = measure.number;
@@ -1430,30 +1415,6 @@ impl<'a, 'x> PartParser<'a, 'x> {
         }
     }
 
-    /// music21's `updateTransposition`.
-    fn update_transposition(&mut self, transposition: Interval) {
-        let active = self.instruments.last().cloned();
-        match active {
-            Some((_, instrument))
-                if instrument.transposition().is_none() && !self.first_measure_parsed => {}
-            Some((_, instrument)) => {
-                let differs = instrument
-                    .transposition()
-                    .is_none_or(|held| held.directed_name() != transposition.directed_name());
-                if differs {
-                    self.instruments
-                        .push((self.last_measure_offset, instrument.clone()));
-                }
-            }
-            None => self
-                .instruments
-                .push((self.last_measure_offset, Instrument::default())),
-        }
-        if let Some((_, instrument)) = self.instruments.last_mut() {
-            instrument.set_transposition(Some(transposition));
-        }
-    }
-
     /// music21's `separateOutPartStaves`: a part written on several staves
     /// becomes one part for each, what is written on no staff in particular
     /// going into every one.
@@ -1530,13 +1491,7 @@ impl<'a, 'x> PartParser<'a, 'x> {
                 measures.push(copy);
             }
             let id = format!("{}-Staff{key}", self.id);
-            let instruments = self.instruments.clone();
-            let (stream, uids) = self.build(
-                StreamKind::PartStaff,
-                Some(id.clone()),
-                measures,
-                &instruments,
-            );
+            let (stream, uids) = self.build(StreamKind::PartStaff, Some(id.clone()), measures);
             out.push(BuiltPart {
                 key: id,
                 stream,
@@ -1622,7 +1577,6 @@ struct MeasureParser<'p, 'a, 'x> {
     seq: usize,
     divisions: FloatType,
     staves: i32,
-    transposition: Option<Interval>,
     use_voices: bool,
     last_voice: Option<String>,
     offset: FloatType,
@@ -1631,6 +1585,7 @@ struct MeasureParser<'p, 'a, 'x> {
     chord_lyrics: Vec<&'x Xml>,
     /// The uid of the last note, chord or rest read.
     last_note: Option<usize>,
+    pending_dynamic: Option<(usize, String)>,
     rests: usize,
     notes: usize,
     full_measure_rest: bool,
@@ -1658,13 +1613,13 @@ impl<'p, 'a, 'x> MeasureParser<'p, 'a, 'x> {
             seq: 0,
             divisions,
             staves: 1,
-            transposition: None,
             use_voices: false,
             last_voice: None,
             offset: 0.0,
             chord_notes: Vec::new(),
             chord_lyrics: Vec::new(),
             last_note: None,
+            pending_dynamic: None,
             rests: 0,
             notes: 0,
             full_measure_rest: false,
@@ -1692,6 +1647,32 @@ impl<'p, 'a, 'x> MeasureParser<'p, 'a, 'x> {
                 "direction" => self.direction(child)?,
                 "attributes" => self.attributes(child)?,
                 "harmony" => self.harmony(child)?,
+                "figured-bass" if child.get("print-object") != Some("no") => {
+                    let figures = child
+                        .find_all("figure")
+                        .map(|figure| crate::stream::Figure {
+                            number: figure.child_text("figure-number").parse().ok(),
+                            prefix: figure.child_text("prefix").to_string(),
+                            suffix: figure.child_text("suffix").to_string(),
+                        })
+                        .collect();
+                    let next = element.children[index + 1..]
+                        .iter()
+                        .find(|item| matches!(item.tag.as_str(), "note" | "backup" | "forward"));
+                    let note = next.filter(|item| item.tag == "note");
+                    let length = parse_float(child.child_text("duration"))
+                        .or_else(|| note.and_then(|note| parse_float(note.child_text("duration"))))
+                        .map(|ticks| op_frac(ticks / self.divisions));
+                    self.insert(
+                        self.offset,
+                        note.map_or(1, |note| staff_number(note).max(1)),
+                        StreamElement::FiguredBass {
+                            figures,
+                            brackets: child.get("parentheses") == Some("yes"),
+                            length,
+                        },
+                    );
+                }
                 "sound" => {
                     if child.get("tempo").is_some() {
                         let total = self.offset + self.offset_of(child);
@@ -1854,7 +1835,26 @@ impl<'p, 'a, 'x> MeasureParser<'p, 'a, 'x> {
                         self.staves = staves;
                     }
                 }
-                "transpose" => self.transposition = Some(transpose_interval(child)?),
+                "transpose" => {
+                    // Preserve the beat and staff before splitting a multi-staff part.
+                    let staff = staff_number(child);
+                    let interval = transpose_interval(child)?;
+                    let active = &mut self.part.transpositions;
+                    if staff == NO_STAFF && active.keys().any(|key| *key != NO_STAFF) {
+                        active.clear();
+                    }
+                    if active
+                        .get(&staff)
+                        .or_else(|| active.get(&NO_STAFF))
+                        .is_some_and(|last| last.directed_name() == interval.directed_name())
+                    {
+                        continue;
+                    }
+                    active.insert(staff, interval.clone());
+                    let mut instrument = self.part.instrument.clone();
+                    instrument.set_transposition(Some(interval));
+                    self.insert(self.offset, staff, instrument);
+                }
                 "staff-details" => self.staff_details(child),
                 "measure-style" => self.measure_style(child)?,
                 _ => {}
@@ -2222,7 +2222,11 @@ impl<'p, 'a, 'x> MeasureParser<'p, 'a, 'x> {
             });
         for (read, _) in &mut notes {
             let written = read.written_mut();
-            written.articulations_mut().clear();
+            // A chord-level list cannot identify which member a fingering
+            // belongs to, especially when only some pitches are marked.
+            written
+                .articulations_mut()
+                .retain(|mark| mark.kind().per_pitch());
             written.expressions_mut().clear();
         }
         if let Some((first, _)) = notes.first_mut() {
@@ -2364,7 +2368,23 @@ impl<'p, 'a, 'x> MeasureParser<'p, 'a, 'x> {
         if element.find("tie").is_some() {
             general.tie = tie_of(element);
         }
+        let pending = self.pending_dynamic.take();
         if let Some(grace) = element.find("grace") {
+            // Grace notes and their main note have equal numeric offsets.
+            // Source order distinguishes the two dynamics.
+            if let Some((dynamic, voice)) = pending
+                && (voice.is_empty() || voice == element.child_text("voice"))
+                && let Some(index) = self.measure.items.iter().rposition(|item| {
+                    item.uid == Some(dynamic)
+                        && item.offset == self.offset
+                        && (item.staff == NO_STAFF || item.staff == staff_number(element))
+                })
+                && let StreamElement::Dynamic(mark) = self.measure.items.remove(index).element
+            {
+                general
+                    .expressions
+                    .push(Expression::GraceDynamic(mark.value().to_string()));
+            }
             // A grace note is written as an eighth where nothing says.
             let base = duration.unwrap_or_default();
             let mut written = Duration::default();
@@ -2384,8 +2404,8 @@ impl<'p, 'a, 'x> MeasureParser<'p, 'a, 'x> {
             let share = |name: &str| {
                 grace
                     .get(name)
-                    .and_then(parse_int)
-                    .map(|percent| FloatType::from(percent) / 100.0)
+                    .and_then(|value| value.parse::<FloatType>().ok())
+                    .map(|percent| percent / 100.0)
             };
             marks.set_steal_time_previous(share("steal-time-previous"));
             marks.set_steal_time_following(share("steal-time-following"));
@@ -2476,10 +2496,15 @@ impl<'p, 'a, 'x> MeasureParser<'p, 'a, 'x> {
             }
             Ok(num::BigRational::new(numerator.into(), denominator.into()))
         };
-        let mut remaining = multiplier(&time_mod)?;
+        let combined = multiplier(&time_mod)?;
+        let mut remaining = combined.clone();
         let mut returned: [Option<Tuplet>; 8] = Default::default();
-        // Which of the returned tuplets are the active ones themselves.
-        let mut from_active = [false; 8];
+        let ratio_counts = |ratio: &num::BigRational| -> Result<Tuplet> {
+            let too_large = |_| import_error("nested tuplet ratio is too large");
+            let actual = u32::try_from(ratio.denom()).map_err(too_large)?;
+            let normal = u32::try_from(ratio.numer()).map_err(too_large)?;
+            Ok(Tuplet::ratio(actual, normal))
+        };
         let mut to_remove: Vec<usize> = Vec::new();
         let mut to_stop: Vec<usize> = Vec::new();
 
@@ -2491,14 +2516,8 @@ impl<'p, 'a, 'x> MeasureParser<'p, 'a, 'x> {
                     .map_or(1, |number| number.clamp(0, 6) as usize);
                 let tuplet_type = written.get("type");
                 if tuplet_type == Some("stop") {
-                    if let Some(active) = self.part.active_tuplets[index] {
-                        // One that started on this very note starts and
-                        // stops on it. music21 asks by value, and so finds
-                        // an equal tuplet of another number too.
-                        if returned.iter().flatten().any(|held| *held == active)
-                            && from_active[index]
-                            && let Some(held) = &mut returned[index]
-                        {
+                    if self.part.active_tuplets[index].is_some() {
+                        if let Some(held) = &mut returned[index] {
                             held.set_tuplet_type(Some(TupletType::StartStop));
                         }
                         to_remove.push(index);
@@ -2532,7 +2551,24 @@ impl<'p, 'a, 'x> MeasureParser<'p, 'a, 'x> {
                         }
                         tuplet
                     }
-                    _ => time_mod,
+                    _ => {
+                        // time-modification includes every open layer. Infer
+                        // just the new one when a printed side is missing.
+                        let mut local = remaining.clone();
+                        for (level, active) in self.part.active_tuplets.iter().enumerate().skip(1) {
+                            if level != index
+                                && returned[level].is_none()
+                                && let Some(outer) = active
+                            {
+                                local /= multiplier(outer)?;
+                            }
+                        }
+                        if local == combined {
+                            time_mod
+                        } else {
+                            ratio_counts(&local)?
+                        }
+                    }
                 };
                 tuplet.set_tuplet_type(match tuplet_type {
                     Some("start") => Some(TupletType::Start),
@@ -2575,16 +2611,23 @@ impl<'p, 'a, 'x> MeasureParser<'p, 'a, 'x> {
                 tuplet.set_placement(placement_of(written));
                 remaining /= multiplier(&tuplet)?;
                 returned[index] = Some(tuplet);
-                from_active[index] = true;
+                if tuplet.tuplet_type() == Some(TupletType::StartStop) {
+                    to_remove.push(index);
+                }
                 self.part.active_tuplets[index] = Some(tuplet);
             }
         }
 
-        for index in 1..self.part.active_tuplets.len() {
-            let Some(active) = &self.part.active_tuplets[index] else {
+        for (index, (slot, active)) in returned
+            .iter_mut()
+            .zip(&self.part.active_tuplets)
+            .enumerate()
+            .skip(1)
+        {
+            let Some(active) = active else {
                 continue;
             };
-            if returned.iter().flatten().any(|held| held == active) {
+            if slot.is_some() {
                 continue;
             }
             let mut copy = *active;
@@ -2594,13 +2637,10 @@ impl<'p, 'a, 'x> MeasureParser<'p, 'a, 'x> {
                 None
             });
             remaining /= multiplier(&copy)?;
-            returned[index] = Some(copy);
+            *slot = Some(copy);
         }
         if remaining.numer() != remaining.denom() {
-            let too_large = |_| import_error("nested tuplet ratio is too large");
-            let actual = u32::try_from(remaining.denom()).map_err(too_large)?;
-            let normal = u32::try_from(remaining.numer()).map_err(too_large)?;
-            let mut remainder = Tuplet::ratio(actual, normal);
+            let mut remainder = ratio_counts(&remaining)?;
             remainder.set_duration_normal(time_mod.duration_normal());
             remainder.set_duration_actual(time_mod.duration_actual());
             returned[7] = Some(remainder);
@@ -2908,7 +2948,8 @@ impl<'p, 'a, 'x> MeasureParser<'p, 'a, 'x> {
                     };
                     let mut dynamic = Dynamic::new(text);
                     dynamic.set_placement(placement_of(direction));
-                    self.insert(total, staff, dynamic);
+                    let uid = self.insert(total, staff, dynamic);
+                    self.pending_dynamic = Some((uid, direction.child_text("voice").to_string()));
                 }
             }
             "wedge" | "bracket" | "dashes" | "octave-shift" | "pedal" => {
@@ -4124,6 +4165,9 @@ pub(super) fn lyric_of(lyric: &Xml) -> Result<Lyric> {
         }
         read.set_components(components);
     }
+    read.extend = lyric
+        .find("extend")
+        .is_some_and(|mark| matches!(mark.get("type"), None | Some("start")));
     match lyric.get("number") {
         Some(number) => match number.trim().parse::<IntegerType>() {
             Ok(number) => read.set_number(number),
