@@ -2347,7 +2347,7 @@ impl<'a> Converter<'a> {
         if note
             .articulations()
             .iter()
-            .any(|mark| mark.is_a("Staccato"))
+            .any(|mark| mark.kind().is_staccato())
         {
             post.push("\\staccato".to_string());
         }
@@ -2431,7 +2431,7 @@ impl<'a> Converter<'a> {
         if chord
             .articulations()
             .iter()
-            .any(|mark| mark.is_a("Staccato"))
+            .any(|mark| mark.kind().is_staccato())
         {
             post.push("\\staccato".to_string());
         }

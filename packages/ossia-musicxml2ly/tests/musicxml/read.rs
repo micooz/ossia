@@ -2282,3 +2282,189 @@ fn omitted_clef_lines_and_nonpitched_signs_follow_musicxml_import_defaults() {
         assert_eq!(clef_of(&xml).unwrap().kind(), kind);
     }
 }
+
+#[test]
+fn nested_tuplets_reject_unrepresentable_residual_counts() {
+    for levels in [4, 2] {
+        let tuplets = (1..=levels)
+            .map(|number| {
+                format!(
+                    r#"<tuplet type="start" number="{number}">
+            <tuplet-actual><tuplet-number>1</tuplet-number></tuplet-actual>
+            <tuplet-normal><tuplet-number>65536</tuplet-number></tuplet-normal>
+        </tuplet>"#
+                )
+            })
+            .collect::<String>();
+        let xml = format!("<measure><note><rest/><duration>1</duration><type>quarter</type>
+            <time-modification><actual-notes>1</actual-notes><normal-notes>1</normal-notes></time-modification>
+            <notations>{tuplets}</notations></note></measure>");
+        assert!(
+            matches!(parse_measure(&xml), Err(Error::MusicXml(error))
+                if error.message == "nested tuplet ratio is too large"),
+            "{levels} levels"
+        );
+    }
+}
+
+#[test]
+fn chord_members_keep_per_pitch_technical_marks_and_share_pizzicato() {
+    use ArticulationKind::*;
+    let measure = parse_measure(r#"<measure>
+        <note pizzicato="yes"><pitch><step>C</step><octave>4</octave></pitch><duration>1</duration>
+        <notations><technical><string>3</string><fret>2</fret><pluck>p</pluck><tap/><bend><bend-alter>1</bend-alter></bend></technical></notations></note>
+        <note pizzicato="yes"><chord/><pitch><step>E</step><octave>4</octave></pitch><duration>1</duration>
+        <notations><technical><string>2</string><fret>1</fret><pluck>i</pluck><tap/><bend><bend-alter>2</bend-alter></bend></technical></notations></note>
+    </measure>"#).unwrap();
+    let StreamElement::Chord(chord) = &measure.items[0].element else {
+        panic!("expected chord")
+    };
+    let marks = chord
+        .articulations()
+        .iter()
+        .map(|mark| mark.kind())
+        .collect::<Vec<_>>();
+    assert_eq!(
+        marks,
+        [
+            Pizzicato,
+            StringIndication,
+            FretIndication,
+            FrettedPluck,
+            FretTap,
+            FretBend,
+            StringIndication,
+            FretIndication,
+            FrettedPluck,
+            FretTap,
+            FretBend
+        ]
+    );
+}
+
+#[test]
+fn shake_and_mordents_accept_accidental_marks_but_schleifer_does_not() {
+    for (tag, expected) in [
+        ("shake", Some(-1.0)),
+        ("mordent", Some(-1.0)),
+        ("inverted-mordent", Some(-1.0)),
+        ("schleifer", None),
+        ("other-ornament", None),
+    ] {
+        let measure = parse_measure(&format!("<measure><note><pitch><step>C</step><octave>4</octave></pitch><duration>1</duration>
+            <notations><ornaments><{tag}/><accidental-mark>flat</accidental-mark></ornaments></notations>
+        </note></measure>")).unwrap();
+        let StreamElement::Note(note) = &measure.items[0].element else {
+            panic!("expected note")
+        };
+        let [Expression::Ornament(ornament)] = note.expressions() else {
+            panic!("missing {tag}")
+        };
+        assert_eq!(
+            ornament.accidental().map(Accidental::alter),
+            expected,
+            "{tag}"
+        );
+        assert_eq!(ornament.placement(), expected.map(|_| "above"));
+    }
+}
+
+#[test]
+fn large_nested_tuplet_factors_cancel_before_the_remaining_count_is_checked() {
+    let mut marks = String::new();
+    for number in 0..7 {
+        let (actual, normal) = if number < 3 { (1, 65535) } else { (65535, 1) };
+        marks.push_str(&format!(
+            r#"<tuplet type="start" number="{number}">
+            <tuplet-actual><tuplet-number>{actual}</tuplet-number></tuplet-actual>
+            <tuplet-normal><tuplet-number>{normal}</tuplet-number></tuplet-normal>
+        </tuplet>"#
+        ));
+    }
+    let measure = parse_measure(&format!("<measure><attributes><divisions>65535</divisions></attributes>
+        <note><rest/><duration>1</duration><type>quarter</type>
+        <time-modification><actual-notes>65535</actual-notes><normal-notes>1</normal-notes></time-modification>
+        <notations>{marks}</notations></note></measure>")).unwrap();
+    let duration = measure.items[0].element.duration().unwrap();
+    assert_eq!(duration.tuplets().len(), 7);
+    assert_eq!(duration.quarter_length(), 1.0 / 65535.0);
+}
+
+#[test]
+fn a_tuplet_ratio_that_rounds_to_zero_reports_its_measure() {
+    let xml = r#"<score-partwise><part-list><score-part id="P1"><part-name>Music</part-name></score-part></part-list>
+        <part id="P1"><measure number="9"><note><rest/><duration>1</duration><type>quarter</type>
+        <time-modification><actual-notes>1048576</actual-notes><normal-notes>1</normal-notes></time-modification>
+        </note></measure></part></score-partwise>"#;
+    let Err(Error::MusicXml(error)) = from_musicxml_for_lilypond(xml) else {
+        panic!("expected a positioned tuplet error");
+    };
+    assert_eq!(error.message, "invalid tuplet ratio");
+    assert_eq!(error.position.unwrap().to_string(), "part P1, measure 9");
+}
+
+#[test]
+fn a_turn_with_no_accidental_placement_alters_only_the_upper_neighbor() {
+    let measure = parse_measure(r#"<measure><note>
+        <pitch><step>C</step><octave>4</octave></pitch><duration>1</duration>
+        <notations><ornaments><turn/><accidental-mark>sharp</accidental-mark></ornaments></notations>
+    </note></measure>"#).unwrap();
+    let StreamElement::Note(note) = &measure.items[0].element else {
+        panic!("expected a note");
+    };
+    let [Expression::Ornament(turn)] = note.expressions() else {
+        panic!("expected a turn");
+    };
+    assert_eq!(turn.kind(), OrnamentKind::Turn);
+    assert_eq!(turn.upper_accidental().unwrap().alter(), 1.0);
+    assert!(turn.lower_accidental().is_none());
+    assert!(turn.accidental().is_none());
+}
+
+#[test]
+fn a_mixed_percussion_chord_keeps_member_order_and_merges_marks_lowest_first() {
+    let measure = parse_measure(r#"<measure><attributes><divisions>2</divisions></attributes>
+        <note><unpitched><display-step>F</display-step><display-octave>5</display-octave></unpitched>
+            <duration>1</duration><type>eighth</type><beam number="1">begin</beam>
+            <notations><ornaments><trill-mark placement="above"/><turn/></ornaments></notations>
+        </note>
+        <note><chord/><pitch><step>C</step><octave>4</octave></pitch>
+            <duration>1</duration><type>eighth</type>
+            <notations><ornaments><trill-mark placement="below"/></ornaments></notations>
+        </note></measure>"#).unwrap();
+    let StreamElement::PercussionChord(chord) = &measure.items[0].element else {
+        panic!("expected a percussion chord");
+    };
+    let written = chord.written();
+    assert_eq!(written.duration().unwrap().quarter_length(), 0.5);
+    assert_eq!(written.beams().beams().len(), 1);
+    let [stroke, pitched] = written.notes() else {
+        panic!("expected two members");
+    };
+    assert_eq!(stroke.pitch().name_with_octave(), "F5");
+    assert_eq!(pitched.pitch().name_with_octave(), "C4");
+    assert!(stroke.beams().is_empty());
+    assert!(stroke.expressions().is_empty() && pitched.expressions().is_empty());
+    let [Expression::Ornament(trill), Expression::Ornament(turn)] = written.expressions() else {
+        panic!("expected one trill and one turn");
+    };
+    assert_eq!(trill.kind(), OrnamentKind::Trill);
+    assert_eq!(trill.placement(), Some("below"));
+    assert_eq!(turn.kind(), OrnamentKind::Turn);
+}
+
+#[test]
+fn a_single_note_tuplet_keeps_its_explicit_boundary_and_ignores_unknown_types() {
+    for (kind, expected) in [
+        ("startStop", Some(TupletType::StartStop)),
+        ("unknown", None),
+    ] {
+        let measure = parse_measure(&format!(r#"<measure><attributes><divisions>3</divisions></attributes>
+            <note><rest/><duration>1</duration><type>eighth</type>
+            <time-modification><actual-notes>3</actual-notes><normal-notes>2</normal-notes></time-modification>
+            <notations><tuplet type="{kind}"/></notations></note></measure>"#)).unwrap();
+        let tuplets = measure.items[0].element.duration().unwrap().tuplets();
+        assert_eq!(tuplets.len(), 1);
+        assert_eq!(tuplets[0].tuplet_type(), expected);
+    }
+}

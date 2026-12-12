@@ -100,19 +100,10 @@ pub(crate) fn split_element(
     let second_length = Duration::new(op_frac(whole - at))?;
     // Marks stay with the piece they are attached to.
     let share = |marks: &[Articulation]| -> (Vec<Articulation>, Vec<Articulation>) {
-        let mut first = Vec::new();
-        let mut second = Vec::new();
-        for mark in marks {
-            match mark.tie_attach() {
-                "first" => first.push(mark.clone()),
-                "last" => second.push(mark.clone()),
-                _ => {
-                    first.push(mark.clone());
-                    second.push(mark.clone());
-                }
-            }
-        }
-        (first, second)
+        marks
+            .iter()
+            .cloned()
+            .partition(|mark| !mark.kind().on_release())
     };
     let split_note = |note: &Note| -> (Note, Note) {
         let mut first = note.clone();

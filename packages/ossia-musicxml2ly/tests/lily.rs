@@ -1323,3 +1323,81 @@ fn tab_and_absent_clefs_do_not_introduce_a_pitched_clef() {
         assert_eq!(clef_scheme(&clef).trim(), r#"\clef """#, "{sign}");
     }
 }
+
+#[test]
+fn staccato_variants_emit_a_single_dot_on_notes_and_chords() {
+    use crate::articulations::{Articulation, ArticulationKind};
+    for kind in [ArticulationKind::Spiccato, ArticulationKind::Staccatissimo] {
+        let mut converter = Converter::new();
+        let mut note = quarter("C4");
+        note.articulations_mut().push(Articulation::of_kind(kind));
+        let mut chord = Chord::new(vec![quarter("D4"), quarter("F4")]);
+        chord.set_duration(Duration::quarter());
+        chord
+            .articulations_mut()
+            .extend([kind, ArticulationKind::Staccato].map(Articulation::of_kind));
+        converter.append_note(&note).unwrap();
+        converter.append_chord(&chord, chord.duration()).unwrap();
+        let text = converter.tree.str_of(converter.top);
+        assert_in_order(&text, &["c' 4", r"\staccato", "d'", "f'", r"\staccato"]);
+        assert_eq!(text.matches(r"\staccato").count(), 2);
+    }
+}
+
+#[test]
+fn polyphonic_rests_clear_sounding_chord_tones_according_to_glyph_height() {
+    for (kind, position) in [
+        (DurationType::Half, 6),
+        (DurationType::Quarter, 12),
+        (DurationType::ThirtySecond, 16),
+        (DurationType::SixtyFourth, 18),
+        (DurationType::HundredTwentyEighth, 20),
+        (DurationType::TwoHundredFiftySixth, 24),
+    ] {
+        let mut measure = Stream::with_kind(StreamKind::Measure);
+        let mut rests = Stream::with_kind(StreamKind::Voice);
+        rests.insert(0.0, Rest::new(Duration::from_type(kind)));
+        let mut middle = Stream::with_kind(StreamKind::Voice);
+        middle.insert(0.0, quarter("B4"));
+        middle.insert(1.0, quarter("G5"));
+        let mut harmony = Stream::with_kind(StreamKind::Voice);
+        let mut chord = Chord::new(vec![quarter("G4"), quarter("D5")]);
+        chord.set_duration(Duration::quarter());
+        harmony.insert(0.0, chord);
+        for voice in [rests, middle, harmony] {
+            measure.insert(0.0, voice);
+        }
+        let text = written(&measure);
+        let actual = text
+            .split_once("Rest.staff-position = #")
+            .unwrap()
+            .1
+            .split_whitespace()
+            .next()
+            .unwrap();
+        assert_eq!(actual, position.to_string(), "{kind:?}: {text}");
+    }
+}
+
+#[test]
+fn fifth_and_sixth_voices_reuse_stem_directions_with_extra_horizontal_space() {
+    let mut measure = Stream::with_kind(StreamKind::Measure);
+    for pitch in ["B4", "A4", "G4", "F4", "E4", "D4"] {
+        let mut voice = Stream::with_kind(StreamKind::Voice);
+        voice.insert(0.0, quarter(pitch));
+        measure.insert(0.0, voice);
+    }
+    assert_in_order(
+        &written(&measure),
+        &[
+            r"\voiceFour",
+            "f' 4",
+            r"\voiceOne",
+            "NoteColumn.horizontal-shift = #2",
+            "e' 4",
+            r"\voiceTwo",
+            "NoteColumn.horizontal-shift = #2",
+            "d' 4",
+        ],
+    );
+}

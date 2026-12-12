@@ -2191,10 +2191,7 @@ impl<'p, 'a, 'x> MeasureParser<'p, 'a, 'x> {
             let (read, uid) = &notes[index];
             uids.push(*uid);
             for articulation in read.written().articulations() {
-                let repeats = ["Fingering", "StringIndication", "FretIndication"]
-                    .iter()
-                    .any(|class| articulation.is_a(class));
-                if !repeats
+                if !articulation.kind().per_pitch()
                     && articulations
                         .iter()
                         .any(|held| held.kind() == articulation.kind())
@@ -2360,10 +2357,10 @@ impl<'p, 'a, 'x> MeasureParser<'p, 'a, 'x> {
         if !is_rest && let Some(dynamics) = element.get("dynamics").and_then(parse_float) {
             general.volume = Some(Volume::from_velocity_scalar(dynamics * (90.0 / 12700.0))?);
         }
-        if element.get("pizzicato") == Some("yes")
-            && let Some(kind) = ArticulationKind::from_class_name("Pizzicato")
-        {
-            general.articulations.push(Articulation::of_kind(kind));
+        if element.get("pizzicato") == Some("yes") {
+            general
+                .articulations
+                .push(Articulation::of_kind(ArticulationKind::Pizzicato));
         }
         if let Some(written) = element.find("type")
             && let Some(size) = written.get("size")
@@ -2474,19 +2471,18 @@ impl<'p, 'a, 'x> MeasureParser<'p, 'a, 'x> {
         if notations.is_none() {
             self.part.active_tuplets[0] = Some(time_mod);
         }
-        let multiplier = |tuplet: &Tuplet| -> (i64, i64) {
-            // actual notes in the time of normal: each lasts normal/actual,
-            // scaled by the written values of the two sides.
+        // Printed and active tuplets divide the combined time modification.
+        // Reduce exactly before checking the size of the residual counts.
+        let multiplier = |tuplet: &Tuplet| -> Result<num::BigRational> {
             let ratio = tuplet.multiplier();
-            (
-                i64::from(*ratio.numer().unwrap_or(&1)),
-                i64::from(*ratio.denom().unwrap_or(&1)),
-            )
+            let numerator = *ratio.numer().unwrap_or(&0);
+            let denominator = *ratio.denom().unwrap_or(&0);
+            if numerator == 0 || denominator == 0 {
+                return Err(import_error("invalid tuplet ratio"));
+            }
+            Ok(num::BigRational::new(numerator.into(), denominator.into()))
         };
-        let divide = |remaining: (i64, i64), by: (i64, i64)| -> (i64, i64) {
-            reduce(remaining.0 * by.1, remaining.1 * by.0)
-        };
-        let mut remaining = multiplier(&time_mod);
+        let mut remaining = multiplier(&time_mod)?;
         let mut returned: [Option<Tuplet>; 8] = Default::default();
         // Which of the returned tuplets are the active ones themselves.
         let mut from_active = [false; 8];
@@ -2544,8 +2540,11 @@ impl<'p, 'a, 'x> MeasureParser<'p, 'a, 'x> {
                     }
                     _ => time_mod,
                 };
-                tuplet
-                    .set_tuplet_type(tuplet_type.and_then(|name| TupletType::from_name(name).ok()));
+                tuplet.set_tuplet_type(match tuplet_type {
+                    Some("start") => Some(TupletType::Start),
+                    Some("startStop") => Some(TupletType::StartStop),
+                    _ => None,
+                });
                 let bracket = written.get("bracket");
                 if let Some(bracket) = bracket {
                     tuplet.set_bracket(if bracket == "yes" {
@@ -2580,7 +2579,7 @@ impl<'p, 'a, 'x> MeasureParser<'p, 'a, 'x> {
                     tuplet.set_bracket(TupletBracket::Slur);
                 }
                 tuplet.set_placement(placement_of(written));
-                remaining = divide(remaining, multiplier(&tuplet));
+                remaining /= multiplier(&tuplet)?;
                 returned[index] = Some(tuplet);
                 from_active[index] = true;
                 self.part.active_tuplets[index] = Some(tuplet);
@@ -2600,11 +2599,14 @@ impl<'p, 'a, 'x> MeasureParser<'p, 'a, 'x> {
             } else {
                 None
             });
-            remaining = divide(remaining, multiplier(&copy));
+            remaining /= multiplier(&copy)?;
             returned[index] = Some(copy);
         }
-        if remaining != (1, 1) {
-            let mut remainder = Tuplet::ratio(remaining.1.max(1) as u32, remaining.0.max(1) as u32);
+        if remaining.numer() != remaining.denom() {
+            let too_large = |_| import_error("nested tuplet ratio is too large");
+            let actual = u32::try_from(remaining.denom()).map_err(too_large)?;
+            let normal = u32::try_from(remaining.numer()).map_err(too_large)?;
+            let mut remainder = Tuplet::ratio(actual, normal);
             remainder.set_duration_normal(time_mod.duration_normal());
             remainder.set_duration_actual(time_mod.duration_actual());
             returned[7] = Some(remainder);
@@ -2644,7 +2646,7 @@ impl<'p, 'a, 'x> MeasureParser<'p, 'a, 'x> {
             if !shape.is_empty() {
                 fermata.set_shape(Some(shape.to_string()));
             }
-            general.expressions.push(Expression::Fermata(fermata));
+            general.expressions.push(fermata.into());
         }
         for tag in ["arpeggiate", "non-arpeggiate"] {
             for written in notations.find_all(tag) {
@@ -2669,37 +2671,29 @@ impl<'p, 'a, 'x> MeasureParser<'p, 'a, 'x> {
                     let mut accidental = accidental_of(mark)?;
                     accidental.set_display_status(Some(true));
                     if let Expression::Ornament(ornament) = &mut general.expressions[index] {
-                        if ornament.is_a("Turn") {
-                            if mark.get("placement") == Some("below") {
-                                ornament.set_lower_accidental(Some(accidental));
-                            } else {
-                                ornament.set_upper_accidental(Some(accidental));
-                            }
-                        } else if ornament.is_a("GeneralMordent") || ornament.is_a("Trill") {
-                            ornament.set_accidental(Some(accidental))?;
-                        }
+                        ornament.set_accidental_mark(
+                            accidental,
+                            mark.get("placement") == Some("below"),
+                        );
                     }
                     continue;
                 }
-                let class = match mark.tag.as_str() {
-                    "trill-mark" => "Trill",
-                    "turn" | "delayed-turn" => "Turn",
-                    "inverted-turn" | "delayed-inverted-turn" => "InvertedTurn",
-                    "shake" => "Shake",
-                    "mordent" => "Mordent",
-                    "inverted-mordent" => "InvertedMordent",
-                    "schleifer" => "Schleifer",
-                    "other-ornament" => "Ornament",
+                let kind = match mark.tag.as_str() {
+                    "trill-mark" => OrnamentKind::Trill,
+                    "turn" | "delayed-turn" => OrnamentKind::Turn,
+                    "inverted-turn" | "delayed-inverted-turn" => OrnamentKind::InvertedTurn,
+                    "shake" => OrnamentKind::Shake,
+                    "mordent" => OrnamentKind::Mordent,
+                    "inverted-mordent" => OrnamentKind::InvertedMordent,
+                    "schleifer" => OrnamentKind::Schleifer,
+                    "other-ornament" => OrnamentKind::Ornament,
                     "tremolo" => {
                         if matches!(mark.get("type"), Some("start" | "stop")) {
                             continue;
                         }
-                        "Tremolo"
+                        OrnamentKind::Tremolo
                     }
                     _ => continue,
-                };
-                let Some(kind) = OrnamentKind::from_class_name(class) else {
-                    continue;
                 };
                 let mut ornament = Ornament::of_kind(kind);
                 match mark.tag.as_str() {
@@ -2718,9 +2712,7 @@ impl<'p, 'a, 'x> MeasureParser<'p, 'a, 'x> {
                     }
                     latest = Some(general.expressions.len());
                 }
-                general
-                    .expressions
-                    .push(Expression::Ornament(Box::new(ornament)));
+                general.expressions.push(ornament.into());
             }
         }
         Ok(())
@@ -3608,14 +3600,6 @@ struct General {
     arpeggio_spanners: Vec<(String, ArpeggioType)>,
 }
 
-fn reduce(numerator: i64, denominator: i64) -> (i64, i64) {
-    fn gcd(a: i64, b: i64) -> i64 {
-        if b == 0 { a.abs() } else { gcd(b, a % b) }
-    }
-    let divisor = gcd(numerator, denominator).max(1);
-    (numerator / divisor, denominator / divisor)
-}
-
 /// music21's `_setAttributeFromTagText` with `_floatOrIntStr`: the length
 /// a child gives, where it gives one.
 fn tenths(element: &Xml, tag: &str) -> Option<Tenths> {
@@ -4182,26 +4166,26 @@ pub(super) fn lyric_of(lyric: &Xml) -> Result<Lyric> {
 
 /// music21's `xmlToArticulation`.
 pub(super) fn articulation_of(mark: &Xml) -> Option<Articulation> {
-    let class = match mark.tag.as_str() {
-        "accent" => "Accent",
-        "strong-accent" => "StrongAccent",
-        "staccato" => "Staccato",
-        "staccatissimo" => "Staccatissimo",
-        "spiccato" => "Spiccato",
-        "tenuto" => "Tenuto",
-        "detached-legato" => "DetachedLegato",
-        "scoop" => "Scoop",
-        "plop" => "Plop",
-        "doit" => "Doit",
-        "falloff" => "Falloff",
-        "breath-mark" => "BreathMark",
-        "caesura" => "Caesura",
-        "stress" => "Stress",
-        "unstress" => "Unstress",
-        "other-articulation" => "Articulation",
+    let kind = match mark.tag.as_str() {
+        "accent" => ArticulationKind::Accent,
+        "strong-accent" => ArticulationKind::StrongAccent,
+        "staccato" => ArticulationKind::Staccato,
+        "staccatissimo" => ArticulationKind::Staccatissimo,
+        "spiccato" => ArticulationKind::Spiccato,
+        "tenuto" => ArticulationKind::Tenuto,
+        "detached-legato" => ArticulationKind::DetachedLegato,
+        "scoop" => ArticulationKind::Scoop,
+        "plop" => ArticulationKind::Plop,
+        "doit" => ArticulationKind::Doit,
+        "falloff" => ArticulationKind::Falloff,
+        "breath-mark" => ArticulationKind::BreathMark,
+        "caesura" => ArticulationKind::Caesura,
+        "stress" => ArticulationKind::Stress,
+        "unstress" => ArticulationKind::Unstress,
+        "other-articulation" => ArticulationKind::Articulation,
         _ => return None,
     };
-    let mut articulation = Articulation::of_kind(ArticulationKind::from_class_name(class)?);
+    let mut articulation = Articulation::of_kind(kind);
     if let Some(placement) = mark.get("placement") {
         articulation.set_placement(Some(placement.to_string()));
     }
@@ -4224,30 +4208,30 @@ pub(super) fn articulation_of(mark: &Xml) -> Option<Articulation> {
 /// music21's `xmlTechnicalToArticulation`.
 /// A bend's release is read in `divisions` to the quarter.
 pub(super) fn technical_of(mark: &Xml, divisions: FloatType) -> Option<Articulation> {
-    let class = match mark.tag.as_str() {
-        "up-bow" => "UpBow",
-        "down-bow" => "DownBow",
-        "harmonic" => "StringHarmonic",
-        "open-string" => "OpenString",
-        "thumb-position" => "StringThumbPosition",
-        "fingering" => "Fingering",
-        "pluck" => "FrettedPluck",
-        "double-tongue" => "DoubleTongue",
-        "triple-tongue" => "TripleTongue",
-        "stopped" => "Stopped",
-        "snap-pizzicato" => "SnapPizzicato",
-        "string" => "StringIndication",
-        "bend" => "FretBend",
-        "tap" => "FretTap",
-        "fret" => "FretIndication",
-        "heel" => "OrganHeel",
-        "toe" => "OrganToe",
-        "fingernails" => "HarpFingerNails",
-        "handbell" => "HandbellIndication",
-        "other-technical" => "TechnicalIndication",
+    let kind = match mark.tag.as_str() {
+        "up-bow" => ArticulationKind::UpBow,
+        "down-bow" => ArticulationKind::DownBow,
+        "harmonic" => ArticulationKind::StringHarmonic,
+        "open-string" => ArticulationKind::OpenString,
+        "thumb-position" => ArticulationKind::StringThumbPosition,
+        "fingering" => ArticulationKind::Fingering,
+        "pluck" => ArticulationKind::FrettedPluck,
+        "double-tongue" => ArticulationKind::DoubleTongue,
+        "triple-tongue" => ArticulationKind::TripleTongue,
+        "stopped" => ArticulationKind::Stopped,
+        "snap-pizzicato" => ArticulationKind::SnapPizzicato,
+        "string" => ArticulationKind::StringIndication,
+        "bend" => ArticulationKind::FretBend,
+        "tap" => ArticulationKind::FretTap,
+        "fret" => ArticulationKind::FretIndication,
+        "heel" => ArticulationKind::OrganHeel,
+        "toe" => ArticulationKind::OrganToe,
+        "fingernails" => ArticulationKind::HarpFingerNails,
+        "handbell" => ArticulationKind::HandbellIndication,
+        "other-technical" => ArticulationKind::TechnicalIndication,
         _ => return None,
     };
-    let mut technical = Articulation::of_kind(ArticulationKind::from_class_name(class)?);
+    let mut technical = Articulation::of_kind(kind);
     let text = mark.stripped();
     match mark.tag.as_str() {
         "fingering" => {

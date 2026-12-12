@@ -3,322 +3,23 @@
 use crate::error::{Error, Result};
 use crate::pitch::Accidental;
 
-/// One of music21's ornament classes.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+/// Ornaments read from a MusicXML notations element.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum OrnamentKind {
-    /// The base class, which plays the note as written.
     Ornament,
-    /// An appoggiatura that has not said which way it resolves.
-    GeneralAppoggiatura,
-    /// A mordent that has not said which way it goes.
-    GeneralMordent,
-    /// A slide of two notes into the main one.
     Schleifer,
-    /// Rapid repetitions of the note.
     Tremolo,
-    /// A trill to the note above.
     Trill,
-    /// The note above, the note, the note below, the note.
     Turn,
-    /// A note a step above, resolving down.
-    Appoggiatura,
-    /// A trill a half step up.
-    HalfStepTrill,
-    /// A note a step below, resolving up.
-    InvertedAppoggiatura,
-    /// The note and the note above.
-    InvertedMordent,
-    /// A trill to the note below.
-    InvertedTrill,
-    /// The note below, the note, the note above, the note.
     InvertedTurn,
-    /// The note and the note below.
     Mordent,
-    /// A trill in shorter notes.
+    InvertedMordent,
     Shake,
-    /// A trill a whole step up.
-    WholeStepTrill,
-    /// An appoggiatura a half step above.
-    HalfStepAppoggiatura,
-    /// An appoggiatura a half step below.
-    HalfStepInvertedAppoggiatura,
-    /// An inverted mordent a half step up.
-    HalfStepInvertedMordent,
-    /// A mordent a half step down.
-    HalfStepMordent,
-    /// An appoggiatura a whole step above.
-    WholeStepAppoggiatura,
-    /// An appoggiatura a whole step below.
-    WholeStepInvertedAppoggiatura,
-    /// An inverted mordent a whole step up.
-    WholeStepInvertedMordent,
-    /// A mordent a whole step down.
-    WholeStepMordent,
 }
 
-/// What an ornament of one kind starts out as.
-struct KindRow {
-    kind: OrnamentKind,
-    class: &'static str,
-    /// Its ancestors up to `Ornament`, nearest first.
-    parents: &'static [&'static str],
-    fixed_size: bool,
-    placement: Option<&'static str>,
-    tie_attach: &'static str,
-}
-
-const KINDS: [KindRow; 24] = [
-    row(
-        OrnamentKind::Ornament,
-        "Ornament",
-        &[],
-        false,
-        None,
-        "first",
-    ),
-    row(
-        OrnamentKind::GeneralAppoggiatura,
-        "GeneralAppoggiatura",
-        &["Ornament"],
-        false,
-        None,
-        "first",
-    ),
-    row(
-        OrnamentKind::GeneralMordent,
-        "GeneralMordent",
-        &["Ornament"],
-        false,
-        Some("above"),
-        "first",
-    ),
-    row(
-        OrnamentKind::Schleifer,
-        "Schleifer",
-        &["Ornament"],
-        false,
-        None,
-        "first",
-    ),
-    row(
-        OrnamentKind::Tremolo,
-        "Tremolo",
-        &["Ornament"],
-        false,
-        None,
-        "first",
-    ),
-    row(
-        OrnamentKind::Trill,
-        "Trill",
-        &["Ornament"],
-        false,
-        Some("above"),
-        "all",
-    ),
-    row(
-        OrnamentKind::Turn,
-        "Turn",
-        &["Ornament"],
-        false,
-        Some("above"),
-        "all",
-    ),
-    row(
-        OrnamentKind::Appoggiatura,
-        "Appoggiatura",
-        &["GeneralAppoggiatura", "Ornament"],
-        false,
-        None,
-        "first",
-    ),
-    row(
-        OrnamentKind::HalfStepTrill,
-        "HalfStepTrill",
-        &["Trill", "Ornament"],
-        true,
-        Some("above"),
-        "all",
-    ),
-    row(
-        OrnamentKind::InvertedAppoggiatura,
-        "InvertedAppoggiatura",
-        &["GeneralAppoggiatura", "Ornament"],
-        false,
-        None,
-        "first",
-    ),
-    row(
-        OrnamentKind::InvertedMordent,
-        "InvertedMordent",
-        &["GeneralMordent", "Ornament"],
-        false,
-        Some("above"),
-        "first",
-    ),
-    row(
-        OrnamentKind::InvertedTrill,
-        "InvertedTrill",
-        &["Trill", "Ornament"],
-        false,
-        Some("above"),
-        "all",
-    ),
-    row(
-        OrnamentKind::InvertedTurn,
-        "InvertedTurn",
-        &["Turn", "Ornament"],
-        false,
-        Some("above"),
-        "all",
-    ),
-    row(
-        OrnamentKind::Mordent,
-        "Mordent",
-        &["GeneralMordent", "Ornament"],
-        false,
-        Some("above"),
-        "first",
-    ),
-    row(
-        OrnamentKind::Shake,
-        "Shake",
-        &["Trill", "Ornament"],
-        false,
-        Some("above"),
-        "all",
-    ),
-    row(
-        OrnamentKind::WholeStepTrill,
-        "WholeStepTrill",
-        &["Trill", "Ornament"],
-        true,
-        Some("above"),
-        "all",
-    ),
-    row(
-        OrnamentKind::HalfStepAppoggiatura,
-        "HalfStepAppoggiatura",
-        &["Appoggiatura", "GeneralAppoggiatura", "Ornament"],
-        false,
-        None,
-        "first",
-    ),
-    row(
-        OrnamentKind::HalfStepInvertedAppoggiatura,
-        "HalfStepInvertedAppoggiatura",
-        &["InvertedAppoggiatura", "GeneralAppoggiatura", "Ornament"],
-        false,
-        None,
-        "first",
-    ),
-    row(
-        OrnamentKind::HalfStepInvertedMordent,
-        "HalfStepInvertedMordent",
-        &["InvertedMordent", "GeneralMordent", "Ornament"],
-        true,
-        Some("above"),
-        "first",
-    ),
-    row(
-        OrnamentKind::HalfStepMordent,
-        "HalfStepMordent",
-        &["Mordent", "GeneralMordent", "Ornament"],
-        true,
-        Some("above"),
-        "first",
-    ),
-    row(
-        OrnamentKind::WholeStepAppoggiatura,
-        "WholeStepAppoggiatura",
-        &["Appoggiatura", "GeneralAppoggiatura", "Ornament"],
-        false,
-        None,
-        "first",
-    ),
-    row(
-        OrnamentKind::WholeStepInvertedAppoggiatura,
-        "WholeStepInvertedAppoggiatura",
-        &["InvertedAppoggiatura", "GeneralAppoggiatura", "Ornament"],
-        false,
-        None,
-        "first",
-    ),
-    row(
-        OrnamentKind::WholeStepInvertedMordent,
-        "WholeStepInvertedMordent",
-        &["InvertedMordent", "GeneralMordent", "Ornament"],
-        true,
-        Some("above"),
-        "first",
-    ),
-    row(
-        OrnamentKind::WholeStepMordent,
-        "WholeStepMordent",
-        &["Mordent", "GeneralMordent", "Ornament"],
-        true,
-        Some("above"),
-        "first",
-    ),
-];
-
-const fn row(
-    kind: OrnamentKind,
-    class: &'static str,
-    parents: &'static [&'static str],
-    fixed_size: bool,
-    placement: Option<&'static str>,
-    tie_attach: &'static str,
-) -> KindRow {
-    KindRow {
-        kind,
-        class,
-        parents,
-        fixed_size,
-        placement,
-        tie_attach,
-    }
-}
-
-impl OrnamentKind {
-    fn row(self) -> &'static KindRow {
-        KINDS
-            .iter()
-            .find(|row| row.kind == self)
-            .expect("every kind has a row")
-    }
-
-    /// music21's class name for the kind: `"InvertedMordent"`.
-    pub fn class_name(self) -> &'static str {
-        self.row().class
-    }
-
-    /// The kind music21 names by that class.
-    pub fn from_class_name(class: &str) -> Option<Self> {
-        KINDS
-            .iter()
-            .find(|row| row.class == class)
-            .map(|row| row.kind)
-    }
-
-    /// The classes above this one, nearest first, up to `Ornament`.
-    pub fn parents(self) -> &'static [&'static str] {
-        self.row().parents
-    }
-
-    /// Whether the kind always uses one interval, as the half-step and
-    /// whole-step mordents and trills do, and so takes no accidental.
-    pub fn has_fixed_size(self) -> bool {
-        self.row().fixed_size
-    }
-}
-
-/// When a turn starts: music21's `OrnamentDelay`.
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum OrnamentDelay {
-    /// At once, on the beat.
     NoDelay,
-    /// Halfway through the note.
     Default,
 }
 
@@ -335,20 +36,16 @@ pub struct Ornament {
     number_of_marks: u8,
 }
 
-impl Default for Ornament {
-    /// music21's bare `Ornament`.
-    fn default() -> Self {
-        Self::of_kind(OrnamentKind::Ornament)
-    }
-}
-
 impl Ornament {
     /// An ornament as music21's class for `kind` starts out.
     pub fn of_kind(kind: OrnamentKind) -> Self {
-        let row = kind.row();
+        let placement = match kind {
+            OrnamentKind::Ornament | OrnamentKind::Schleifer | OrnamentKind::Tremolo => None,
+            _ => Some("above".to_string()),
+        };
         Self {
             kind,
-            placement: row.placement.map(str::to_string),
+            placement,
             accidental: None,
             upper_accidental: None,
             lower_accidental: None,
@@ -362,45 +59,20 @@ impl Ornament {
         self.kind
     }
 
-    /// Whether this is an ornament of that music21 class or one below it.
-    pub fn is_a(&self, class: &str) -> bool {
-        self.kind.class_name() == class || self.kind.parents().contains(&class)
-    }
-
     /// Says where the sign sits.
     pub fn set_placement(&mut self, placement: Option<String>) {
         self.placement = placement;
     }
 
-    /// Which part of a note split across a tie keeps the ornament.
-    pub fn tie_attach(&self) -> &str {
-        self.kind.row().tie_attach
-    }
-
-    /// Changes the accidental.
-    ///
-    /// # Errors
-    ///
-    /// A half-step or whole-step ornament, whose interval is fixed.
-    pub fn set_accidental(&mut self, accidental: Option<Accidental>) -> Result<()> {
-        if self.kind.has_fixed_size() {
-            return Err(Error::Expression(format!(
-                "Cannot set accidental of {}",
-                self.kind.class_name()
-            )));
+    /// Turns can carry separate upper and lower neighbor accidentals.
+    pub fn set_accidental_mark(&mut self, mark: Accidental, below: bool) {
+        use OrnamentKind::*;
+        match self.kind {
+            Turn | InvertedTurn if below => self.lower_accidental = Some(mark),
+            Turn | InvertedTurn => self.upper_accidental = Some(mark),
+            Trill | Shake | Mordent | InvertedMordent => self.accidental = Some(mark),
+            Ornament | Schleifer | Tremolo => {}
         }
-        self.accidental = accidental;
-        Ok(())
-    }
-
-    /// Changes a turn's upper accidental.
-    pub fn set_upper_accidental(&mut self, accidental: Option<Accidental>) {
-        self.upper_accidental = accidental;
-    }
-
-    /// Changes a turn's lower accidental.
-    pub fn set_lower_accidental(&mut self, accidental: Option<Accidental>) {
-        self.lower_accidental = accidental;
     }
 
     /// Changes when a turn starts.
@@ -572,43 +244,24 @@ impl From<Fermata> for Expression {
     }
 }
 
-impl Expression {
-    /// Which piece of a note split across a tie keeps this expression:
-    /// music21's `tieAttach`, `"first"`, `"last"` or `"all"`. A fermata stays
-    /// on the last piece, an arpeggio on the first, and an ornament where it
-    /// says.
-    pub fn tie_attach(&self) -> &str {
-        match self {
-            Self::Ornament(ornament) => ornament.tie_attach(),
-            Self::Fermata(_) => "last",
-            Self::Arpeggio(_) => "first",
-        }
-    }
-
-    /// Whether this is a trill, the one expression music21 hands the pieces
-    /// of a split note to: only its `Trill` has `splitClient`.
-    fn is_trill(&self) -> bool {
-        matches!(self, Self::Ornament(ornament) if ornament.is_a("Trill"))
-    }
-}
-
-/// Keep trills on the first tied segment and distribute other expressions
-/// according to their attachment rules.
+/// Fermatas stay on the release. Turns repeat on both tied segments.
+/// Other ornaments and arpeggios stay on the attack.
 pub(crate) fn split_expressions(expressions: &[Expression]) -> (Vec<Expression>, Vec<Expression>) {
     let mut first = Vec::new();
     let mut second = Vec::new();
     for expression in expressions {
-        if expression.is_trill() {
-            first.push(expression.clone());
-            continue;
-        }
-        match expression.tie_attach() {
-            "first" => first.push(expression.clone()),
-            "last" => second.push(expression.clone()),
-            _ => {
+        match expression {
+            Expression::Fermata(_) => second.push(expression.clone()),
+            Expression::Ornament(ornament)
+                if matches!(
+                    ornament.kind(),
+                    OrnamentKind::Turn | OrnamentKind::InvertedTurn
+                ) =>
+            {
                 first.push(expression.clone());
                 second.push(expression.clone());
             }
+            _ => first.push(expression.clone()),
         }
     }
     (first, second)

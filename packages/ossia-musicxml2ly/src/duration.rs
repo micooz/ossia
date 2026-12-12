@@ -191,16 +191,11 @@ pub struct Duration {
     /// time, cut, consolidated or unlinked from the length, and it is then
     /// what the length is worked out from rather than the other way round.
     written: Option<Vec<DurationTuple>>,
-    /// Dots written above dots, once set: music21's `dotGroups`.
-    dot_groups: Option<Vec<u32>>,
     /// Whether the written values and the sounding length have been told
     /// apart, so that neither is worked out from the other.
     unlinked: bool,
     /// How a grace note is written, where this is the duration of one.
     grace: Option<Grace>,
-    /// Whether the way this length is written was said, by a note value,
-    /// rather than left to be worked out from the length.
-    said: bool,
 }
 
 /// How a grace note is written and played: what music21's `GraceDuration`
@@ -210,7 +205,6 @@ pub struct Grace {
     slash: bool,
     steal_time_previous: Option<FloatType>,
     steal_time_following: Option<FloatType>,
-    make_time: bool,
     /// Whether the grace note said no note value: music21 calls it an
     /// eighth but keeps no written value for it, so it is not the same
     /// length as an eighth grace note that says so.
@@ -225,7 +219,6 @@ impl Default for Grace {
             slash: true,
             steal_time_previous: None,
             steal_time_following: None,
-            make_time: false,
             value_unsaid: false,
         }
     }
@@ -462,20 +455,6 @@ pub enum TupletType {
     StartStop,
 }
 
-impl TupletType {
-    /// Reads music21's name for it.
-    pub fn from_name(name: &str) -> Result<Self> {
-        match name {
-            "start" => Ok(Self::Start),
-            "stop" => Ok(Self::Stop),
-            "startStop" => Ok(Self::StartStop),
-            other => Err(Error::Duration(format!(
-                "Type must be 'start', 'stop', 'startStop', or None, not {other}"
-            ))),
-        }
-    }
-}
-
 /// How a tuplet's bracket is drawn: music21's `bracket`, `True`, `False` or
 /// `'slur'`.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
@@ -681,10 +660,8 @@ impl Duration {
             quarter_length,
             tuplets: None,
             written: None,
-            dot_groups: None,
             unlinked: false,
             grace: None,
-            said: false,
         }
     }
 
@@ -718,10 +695,7 @@ impl Duration {
 
     /// Creates a duration from a note-value type carrying augmentation dots.
     pub fn from_type_with_dots(duration_type: DurationType, dots: u32) -> Self {
-        Self {
-            said: true,
-            ..Self::of_length(duration_type.quarter_length_with_dots(dots))
-        }
+        Self::of_length(duration_type.quarter_length_with_dots(dots))
     }
 
     /// Returns the note-value type and dot count that together make exactly
@@ -875,7 +849,7 @@ impl Duration {
     }
 
     /// Makes these the written values, and the length what they come to
-    /// inside the tuplets and dot groups the duration already has.
+    /// inside the tuplets the duration already has.
     fn set_written_values(&mut self, written: Vec<DurationTuple>) {
         // Read the tuplets off the length while it still says them.
         self.tuplets = Some(self.tuplets());
@@ -889,16 +863,8 @@ impl Duration {
         if self.unlinked {
             return;
         }
-        let groups: FloatType = self
-            .dot_groups
-            .iter()
-            .flatten()
-            .filter(|dots| **dots != 0)
-            .map(|dots| 2.0 - FloatType::powi(0.5, *dots as i32))
-            .product();
         self.quarter_length = self.quarter_length_no_tuplets()
-            * float_from_fraction(self.aggregate_tuplet_multiplier())
-            * groups;
+            * float_from_fraction(self.aggregate_tuplet_multiplier());
     }
 
     /// Links or unlinks the written values and the length: music21's
@@ -915,7 +881,6 @@ impl Duration {
         } else if linked && self.unlinked {
             self.written = None;
             self.tuplets = None;
-            self.dot_groups = None;
         }
         self.unlinked = !linked;
     }
@@ -939,10 +904,8 @@ impl Duration {
             quarter_length: 0.0,
             tuplets: Some(Vec::new()),
             written: Some(written),
-            dot_groups: None,
             unlinked: true,
             grace: Some(Grace::new()),
-            said: true,
         }
     }
 
@@ -958,7 +921,6 @@ impl Duration {
     pub fn clear(&mut self) {
         self.tuplets = Some(self.tuplets());
         self.written = Some(Vec::new());
-        self.dot_groups = None;
         self.quarter_length = 0.0;
     }
 
@@ -985,12 +947,10 @@ impl Duration {
     /// The written values are read off the new length, unless the duration
     /// is [unlinked](Duration::set_linked) and keeps the ones it has.
     pub fn set_quarter_length(&mut self, quarter_length: FloatType) -> Result<()> {
-        let mut replacement = Self::new(quarter_length)?;
+        let replacement = Self::new(quarter_length)?;
         if self.unlinked {
             self.quarter_length = replacement.quarter_length;
         } else {
-            // A length given again as it already is says nothing new.
-            replacement.said = self.said && self.quarter_length == replacement.quarter_length;
             *self = replacement;
         }
         Ok(())
@@ -1047,30 +1007,11 @@ pub fn quarter_length_to_closest_type(quarter_length: FloatType) -> Result<(Dura
     Err(too_small())
 }
 
-/// The tuplets a length can be written as, shortest note value first:
-/// music21's `quarterLengthToTuplet`, stopping after `max_to_return` of
-/// them.
-///
-/// The search walks the note values from shortest to longest and, for
-/// each, tries every tuplet numerator and every count of them that fits.
-/// Order is what decides the answer: two thirds of a quarter matches a
-/// quarter in a triplet before it matches anything longer, which is why
-/// music21 calls it a quarter triplet and not two eighth triplets. Dotted
-/// tuplets are found; nested ones and four in the time of three are not,
-/// the latter being a dotted note.
-pub fn quarter_length_to_tuplet(quarter_length: FloatType, max_to_return: usize) -> Vec<Tuplet> {
-    let mut found = Vec::new();
-    if quarter_length.is_nan() || quarter_length <= 0.0 || max_to_return == 0 {
-        return found;
-    }
-    let mut values = DurationType::ALL;
-    values.sort_by(|left, right| {
-        left.quarter_length()
-            .partial_cmp(&right.quarter_length())
-            .unwrap_or(std::cmp::Ordering::Equal)
-    });
+/// Return the first matching tuplet, preferring the shortest written
+/// note value and then the smallest supported actual count.
+fn inferred_tuplet(quarter_length: FloatType) -> Option<Tuplet> {
     let tolerance = quarter_length * TUPLET_TOLERANCE;
-    for duration_type in values {
+    for duration_type in DurationType::ALL.into_iter().rev() {
         for actual in TUPLET_NUMERATORS {
             for normal in 1..actual {
                 for dots in TUPLET_DOTS {
@@ -1078,17 +1019,13 @@ pub fn quarter_length_to_tuplet(quarter_length: FloatType, max_to_return: usize)
                         * FloatType::from(normal)
                         / FloatType::from(actual);
                     if (candidate - quarter_length).abs() <= tolerance {
-                        found.push(Tuplet::new(actual, normal, duration_type, dots));
-                        break;
+                        return Some(Tuplet::new(actual, normal, duration_type, dots));
                     }
                 }
             }
-            if found.len() >= max_to_return {
-                return found;
-            }
         }
     }
-    found
+    None
 }
 
 /// The one enormous tuplet music21 falls back on for a length no tie of
@@ -1159,8 +1096,7 @@ fn convert(
     if largest.next_larger().is_none() {
         return (Vec::new(), None);
     }
-    if look_for_tuplet && let Some(tuplet) = quarter_length_to_tuplet(written, 1).into_iter().next()
-    {
+    if look_for_tuplet && let Some(tuplet) = inferred_tuplet(written) {
         return (vec![(tuplet.duration_type(), tuplet.dots())], Some(tuplet));
     }
     let mut components = vec![(largest, 0)];

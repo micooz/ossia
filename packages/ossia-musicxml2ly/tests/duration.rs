@@ -120,3 +120,47 @@ fn uncommon_tuplets_reduce_the_ratio_without_changing_the_length() {
         assert_eq!(duration.quarter_length(), length);
     }
 }
+
+#[test]
+fn an_unwritable_value_keeps_its_length_without_a_fake_note_type() {
+    for length in [1.0 / 1024.0, 129.0] {
+        let duration = Duration::new(length).unwrap();
+        let written = duration.written_values();
+        assert_eq!(written.len(), 1);
+        assert_eq!(written[0].duration_type(), None);
+        assert_eq!(written[0].quarter_length(), length);
+    }
+}
+
+#[test]
+fn empty_grace_defaults_to_a_silent_eighth() {
+    let grace = Duration::new(0.0).unwrap().grace_duration();
+    assert_eq!(grace.components(), [(DurationType::Eighth, 0)]);
+    assert_eq!(grace.quarter_length_no_tuplets(), 0.0);
+    assert!(grace.is_grace());
+}
+
+#[test]
+fn changing_tuplets_on_an_unlinked_duration_keeps_the_sounding_length() {
+    let mut duration = Duration::from_type_with_dots(DurationType::Quarter, 1);
+    duration.set_linked(false);
+    duration.set_tuplets(vec![Tuplet::ratio(3, 2)]);
+    assert_eq!(duration.quarter_length(), 1.5);
+    assert_eq!(duration.type_and_dots(), Some((DurationType::Quarter, 1)));
+    duration.set_linked(true);
+    duration.set_quarter_length(1.25).unwrap();
+    assert!(duration.tuplets().is_empty());
+    assert_eq!(
+        duration.components(),
+        [(DurationType::Quarter, 0), (DurationType::Sixteenth, 0)]
+    );
+}
+
+#[test]
+fn deeply_nested_tuplet_ratios_stay_close_to_the_exact_product() {
+    let mut duration = Duration::quarter();
+    duration.set_tuplets(vec![Tuplet::ratio(3, 2); 20]);
+    let expected = (2.0_f64 / 3.0).powi(20);
+    assert!((duration.quarter_length() - expected).abs() < 1e-7);
+    assert_eq!(duration.tuplets().len(), 20);
+}

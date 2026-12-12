@@ -44,7 +44,7 @@ impl TextExpression {
 #[test]
 fn a_tied_split_keeps_the_trill_on_the_attack_and_the_fermata_on_the_release() {
     let marks = [
-        Expression::from(Ornament::of_kind(OrnamentKind::InvertedTrill)),
+        Expression::from(Ornament::of_kind(OrnamentKind::Trill)),
         Expression::Arpeggio(ArpeggioType::Normal),
         Expression::from(Fermata::new()),
     ];
@@ -75,4 +75,18 @@ fn downward_arpeggiation_differs_from_an_unspread_chord() {
         ArpeggioType::NonArpeggio
     );
     assert!(ArpeggioType::from_name("backwards").is_err());
+}
+
+#[test]
+fn turns_repeat_across_ties_while_shakes_and_mordents_stay_on_the_attack() {
+    let marks = [
+        OrnamentKind::Turn,
+        OrnamentKind::Shake,
+        OrnamentKind::InvertedTurn,
+        OrnamentKind::Mordent,
+    ]
+    .map(|kind| Expression::from(Ornament::of_kind(kind)));
+    let (first, second) = split_expressions(&marks);
+    assert_eq!(first, marks);
+    assert_eq!(second, [marks[0].clone(), marks[2].clone()]);
 }

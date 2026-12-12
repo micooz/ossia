@@ -113,3 +113,51 @@ fn complex_written_values_split_into_one_tie_chain_without_changing_the_total() 
     }
     assert_eq!(total, duration.quarter_length());
 }
+
+#[test]
+fn splitting_a_note_keeps_spiccato_on_the_attack_and_staccato_on_the_release() {
+    use crate::articulations::ArticulationKind::*;
+    let mut note = Note::from_name("C4")
+        .unwrap()
+        .with_duration(Duration::from_type(DurationType::Half));
+    note.articulations_mut().extend(
+        [
+            Spiccato,
+            Staccato,
+            StrongAccent,
+            Staccatissimo,
+            BreathMark,
+            Tenuto,
+            Doit,
+            Falloff,
+            Stress,
+            DetachedLegato,
+        ]
+        .map(crate::articulations::Articulation::of_kind),
+    );
+    let (StreamElement::Note(first), StreamElement::Note(last)) =
+        split_element(&note.into(), 1.0).unwrap()
+    else {
+        panic!("expected two notes")
+    };
+    let kinds = |note: &Note| {
+        note.articulations()
+            .iter()
+            .map(|mark| mark.kind())
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(kinds(&first), [Spiccato, StrongAccent]);
+    assert_eq!(
+        kinds(&last),
+        [
+            Staccato,
+            Staccatissimo,
+            BreathMark,
+            Tenuto,
+            Doit,
+            Falloff,
+            Stress,
+            DetachedLegato
+        ]
+    );
+}

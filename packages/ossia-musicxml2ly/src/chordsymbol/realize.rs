@@ -7,8 +7,6 @@ use crate::{
     pitch::Pitch,
 };
 
-use super::tables::notation_intervals;
-
 /// What a [`ChordStepModification`] does to the chord: music21's `modType`.
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 pub enum ChordStepModificationType {
@@ -85,20 +83,16 @@ impl ChordStepModification {
 /// perfect unison for none, augmented unisons up to three, and the interval
 /// the semitones make past that.
 fn interval_of_alteration(alter: IntegerType) -> Result<Interval> {
-    let size = alter.unsigned_abs();
-    if size > 3 {
-        return Interval::from_semitones(alter);
-    }
-    let mut name = if size == 0 {
-        "P".to_string()
-    } else {
-        "a".repeat(size as usize)
-    };
-    name.push('1');
-    if alter < 0 {
-        name.push('-');
-    }
-    Interval::from_name(&name)
+    Interval::from_name(match alter {
+        -3 => "AAA-1",
+        -2 => "AA-1",
+        -1 => "A-1",
+        0 => "P1",
+        1 => "A1",
+        2 => "AA1",
+        3 => "AAA1",
+        _ => return Interval::from_semitones(alter),
+    })
 }
 
 /// A pitch named `name` in `octave`.
@@ -139,14 +133,14 @@ fn sort_diatonic(pitches: &mut [Pitch]) {
 fn sample_pitches(root: &Pitch, names: &[String]) -> Result<Vec<Pitch>> {
     let top = root.transpose(&Interval::from_name("d8")?)?;
     let highest_octave = octave_of(&top);
-    let mut order = vec![root.name()];
-    order.extend(names.iter().rev().cloned());
+    let root_name = root.name();
     let mut placed = Vec::new();
-    for name in &order {
+    for name in std::iter::once(&root_name).chain(names.iter().rev()) {
+        let mut candidate = Pitch::from_name(name)?;
         for octave in 0..=highest_octave {
-            let candidate = named(name, octave)?;
+            candidate.set_octave(Some(octave));
             if candidate.ps() >= root.ps() && candidate.ps() <= top.ps() {
-                placed.push(candidate);
+                placed.push(candidate.clone());
             }
         }
     }
@@ -166,14 +160,12 @@ pub(super) fn root_position(
 ) -> Result<Vec<Pitch>> {
     let root = named(&root.name(), 3)?;
     let (mut degrees, mut pitches) = if let Some(entry) = super::tables::chord_type_named(kind) {
-        let names = notation_intervals(entry.notation)?
-            .into_iter()
-            .map(|name| Ok(Interval::from_name(&name)?.transpose_pitch(&root)?.name()))
+        let names = entry
+            .intervals
+            .iter()
+            .map(|name| Ok(Interval::from_name(name)?.transpose_pitch(&root)?.name()))
             .collect::<Result<Vec<_>>>()?;
-        (
-            entry.notation.split(',').map(str::to_string).collect(),
-            sample_pitches(&root, &names)?,
-        )
+        (entry.intervals.to_vec(), sample_pitches(&root, &names)?)
     } else {
         (Vec::new(), vec![root.clone()])
     };
@@ -216,10 +208,12 @@ pub(super) fn root_position(
     Ok(pitches)
 }
 
-/// A degree token of the notation read as its number: `-7` and `#5` are the
-/// seventh and the fifth.
-fn degree_number(token: &str) -> Option<u8> {
-    token.replace(['-', '#', 'A'], "").parse().ok()
+/// The scale degree of a written interval, including extended and altered tones.
+fn degree_number(interval: &str) -> Option<u8> {
+    interval
+        .trim_start_matches(|c: char| c.is_ascii_alphabetic())
+        .parse()
+        .ok()
 }
 
 /// music21's `_adjustPitchesForChordStepModifications`, over the list as the
@@ -233,7 +227,7 @@ fn apply_modifications(
     root: &Pitch,
     kind: &str,
     pitches: &mut Vec<Pitch>,
-    degrees: &mut Vec<String>,
+    degrees: &mut Vec<&str>,
     modifications: &[ChordStepModification],
 ) -> Result<()> {
     for modification in modifications {
@@ -248,7 +242,7 @@ fn apply_modifications(
                 let mut found = false;
                 let mut index = 0;
                 while index < pitches.len() && index < degrees.len() {
-                    if degree_number(&degrees[index]) == Some(modification.degree) {
+                    if degree_number(degrees[index]) == Some(modification.degree) {
                         let taken = pitches[index].clone();
                         if let Some(at) = pitches.iter().position(|pitch| *pitch == taken) {
                             let _ = pitches.remove(at);
@@ -272,7 +266,7 @@ fn apply_modifications(
             ChordStepModificationType::Alter => {
                 let mut found = false;
                 for index in 0..pitches.len().min(degrees.len()) {
-                    if degree_number(&degrees[index]) == Some(modification.degree) {
+                    if degree_number(degrees[index]) == Some(modification.degree) {
                         pitches[index] = pitches[index].transpose(&modification.interval)?;
                         found = true;
                     }
@@ -296,7 +290,7 @@ fn add_degree(
     root: &Pitch,
     kind: &str,
     pitches: &mut Vec<Pitch>,
-    degrees: &[String],
+    degrees: &[&str],
     modification: &ChordStepModification,
 ) -> Result<()> {
     let folded = usize::from((modification.degree.max(1) - 1) % 7);
@@ -323,7 +317,11 @@ fn add_degree(
     if modification.degree >= 7 {
         shift_octave(&mut added, 1);
     }
-    if degrees.contains(&modification.degree.to_string()) {
+    // Only an unaltered degree is replaced by an addition. An altered
+    // chord tone with the same degree remains alongside the new pitch.
+    if degrees.iter().any(|interval| {
+        interval.starts_with(['P', 'M']) && degree_number(interval) == Some(modification.degree)
+    }) {
         let scale = major_scale(root, 6)?;
         let mut index = 0;
         while index < pitches.len() {
