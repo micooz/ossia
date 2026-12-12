@@ -133,3 +133,42 @@ fn overlap_analysis_does_not_compare_incompatible_divisions_after_backup() {
             .is_empty()
     );
 }
+
+#[test]
+fn forward_without_divisions_keeps_exact_spacer_and_pickup() {
+    // The standalone forward fixtures use the reader's default 10080 ticks
+    // per quarter. Their lengths in whole notes are 48/40320 and 84/40320.
+    for (xml, duration) in [
+        (
+            include_str!(
+                "../../../benchmarks/cases/musicxml/fixtures/debussy-f10-forward.musicxml"
+            ),
+            "1*1/840",
+        ),
+        (
+            include_str!(
+                "../../../benchmarks/cases/musicxml/fixtures/debussy-f21-forward.musicxml"
+            ),
+            "1*1/480",
+        ),
+    ] {
+        let ly = ossia_musicxml2ly::convert(xml, Default::default()).unwrap();
+        assert!(ly.contains(&format!("\\partial {duration}")), "{ly}");
+        assert!(ly.contains(&format!("s {duration}")), "{ly}");
+    }
+}
+
+#[test]
+fn part_missing_divisions_uses_the_shared_time_unit() {
+    let xml = r#"<score-partwise version="4.0">
+      <part-list><score-part id="P1"><part-name>A</part-name></score-part>
+      <score-part id="P2"><part-name>B</part-name></score-part></part-list>
+      <part id="P1"><measure number="1"><attributes><divisions>48</divisions></attributes>
+      <note><rest/><duration>192</duration><type>whole</type></note></measure></part>
+      <part id="P2"><measure number="1"><forward><duration>48</duration></forward>
+      <note><pitch><step>D</step><octave>4</octave></pitch><duration>48</duration>
+      <type>quarter</type></note></measure></part></score-partwise>"#;
+    let ly = ossia_musicxml2ly::convert(xml, Default::default()).unwrap();
+    assert!(ly.contains("s 4 ") && ly.contains("d' 4 "), "{ly}");
+    assert!(ly.contains("\\partial 32*16"), "{ly}");
+}

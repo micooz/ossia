@@ -683,6 +683,17 @@ impl Importer {
             .collect::<Result<Vec<_>>>()?;
         let (score_parts, groups) = part_list(root);
 
+        // Some multi-part exports declare the common time unit only in the
+        // first part. Never borrow it when the score uses different units.
+        let mut units = root
+            .find_all("part")
+            .flat_map(|part| part.find_all("measure"))
+            .flat_map(|measure| measure.find_all("attributes"))
+            .flat_map(|attributes| attributes.find_all("divisions"))
+            .filter_map(|value| parse_float(value.stripped()));
+        let shared_unit = units
+            .next()
+            .filter(|unit| *unit > 0.0 && units.all(|other| other == *unit));
         let mut built: Vec<BuiltPart> = Vec::new();
         let mut staff_groups: Vec<StaffGroup> = Vec::new();
         for part in root.find_all("part") {
@@ -697,7 +708,11 @@ impl Importer {
                 continue;
             };
             let first = built.len();
-            let staves = PartParser::new(self, part, score_part, &id).parse()?;
+            let mut parser = PartParser::new(self, part, score_part, &id);
+            if let Some(unit) = shared_unit {
+                parser.last_divisions = unit;
+            }
+            let staves = parser.parse()?;
             let name = staves
                 .first()
                 .and_then(|staff| staff.stream.name().map(str::to_string));

@@ -2391,7 +2391,21 @@ impl<'a> Converter<'a> {
         let mut parts = vec![Item::Text(
             if rest.hidden() { "s " } else { "r " }.to_string(),
         )];
-        let length = self.duration_node(rest.duration())?;
+        // MusicXML forwards are spacers. Their exact length need not have a
+        // named note value, even when every visible note in the bar does.
+        let length = if rest.hidden()
+            && self.tuplet_depth == 0
+            && matches!(
+                crate::braille::basic::duration_type(rest.duration()).as_str(),
+                "inexpressible" | "complex"
+            ) {
+            self.tree.add(Kind::Duration {
+                number: scaled_duration(rest.duration().quarter_length())?,
+                dots: 0,
+            })
+        } else {
+            self.duration_node(rest.duration())?
+        };
         parts.push(Item::Node(length));
         let post = post_events(rest.tie().map(|tie| tie.tie_type()), rest.expressions());
         self.push_simple(parts, post)?;
@@ -2510,22 +2524,20 @@ impl<'a> Converter<'a> {
         Some(self.embedded(bar))
     }
 
-    /// `getSchemeForPadding`: a pickup, as the 32nds of its bar it fills.
+    /// Use the actual pickup length. A previous part's meter may differ,
+    /// and a forward or a tuplet need not occupy a whole number of 32nds.
     fn padding(&mut self, measure: &Stream) -> Result<Option<usize>> {
-        let padding = measure.padding_left();
-        if padding == 0.0 {
+        let length = measure.end_offset();
+        if measure.padding_left() == 0.0 || length == 0.0 {
             return Ok(None);
         }
-        let bar =
-            meter_of(measure, self.meter.clone()).map_or(4.0, |meter| meter.bar_quarter_length());
-        let remaining = bar - padding;
-        if remaining <= 0.0 {
-            return Err(lily_error("your first pickup measure is non-existent!"));
-        }
-        Ok(Some(self.embedded(format!(
-            "\\partial 32*{} ",
-            (remaining * 8.0) as i64
-        ))))
+        let units = length * 8.0;
+        let duration = if units.fract() == 0.0 {
+            format!("32*{units}")
+        } else {
+            scaled_duration(length)?
+        };
+        Ok(Some(self.embedded(format!("\\partial {duration} "))))
     }
 }
 
