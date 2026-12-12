@@ -5,6 +5,8 @@ use anyhow::{bail, Context, Result};
 use num_rational::Ratio;
 use std::collections::BTreeMap;
 
+const MIN_ONSET_PROBABILITY: f64 = 0.6;
+
 /// A voice event or a signed gap before the next event, in quarter notes.
 #[derive(Debug, PartialEq, Eq)]
 pub struct VoiceItem {
@@ -55,8 +57,56 @@ pub(super) fn duration(kind: &str, dots: u8, tuplet: &str) -> Result<Ratio<i64>>
     Ok(value * factor)
 }
 
+/// A single predicted voice can contain a sustained note beside a complete
+/// moving line. Require independent onset evidence for the whole line before
+/// overriding the sequential decoder. Chord members already follow their root.
+fn sustained_root(
+    events: &[NotatedEvent],
+    order: &[usize],
+    spacing: f64,
+    ticks: usize,
+) -> Result<Option<(usize, Ratio<i64>)>> {
+    if order.len() < 3 || ticks == 0 || ticks > super::rhythm::STATES {
+        return Ok(None);
+    }
+    let length = Ratio::new(ticks as i64, 48);
+    let mut cursor = Ratio::from_integer(0);
+    let mut held = None;
+    for (index, &i) in order.iter().enumerate() {
+        let e = &events[i];
+        if e.kind != EventKind::Note
+            || e.grace != "none"
+            || e.tuplet != "none"
+            || e.copied
+            || e.unpitched
+            || !(MIN_ONSET_PROBABILITY..=1.0).contains(&e.onset_probability)
+        {
+            return Ok(None);
+        }
+        let dur = duration(&e.note_type, e.dots, &e.tuplet)?;
+        if dur == length {
+            if index > 1
+                || held.is_some()
+                || e.onset != Some(0.0)
+                || (events[order[0]].x - events[order[1]].x).abs() > spacing
+            {
+                return Ok(None);
+            }
+            held = Some(index);
+        } else {
+            if e.onset != Some(*cursor.numer() as f64 / *cursor.denom() as f64) {
+                return Ok(None);
+            }
+            cursor += dur;
+        }
+    }
+    Ok(held
+        .filter(|_| cursor == length)
+        .map(|index| (index, length)))
+}
+
 /// Group events into voices and assign rhythmic durations using context predictions.
-/// Event onsets, chord membership and tuplet values are updated in place.
+/// Voice assignments, onsets, chord membership and tuplets are updated in place.
 pub fn assemble_voices(
     events: &mut [NotatedEvent],
     readings: &BTreeMap<usize, Reading>,
@@ -144,10 +194,34 @@ pub fn assemble_voices(
         if let Some(score) = decode_rhythm(&mut rhythm, strict, bar_length_ticks)? {
             scores_by_voice.insert(voice, score);
         }
-        for (i, decoded) in rhythm_indices.into_iter().zip(rhythm) {
-            events[i].onset = decoded.onset;
-            events[i].onset_probability = decoded.onset_probability;
-            events[i].tuplet = decoded.tuplet;
+        // Keep one score per original model voice across meter hypotheses.
+        // The strict decoder cannot represent simultaneous roots.
+        let held = match bar_length_ticks {
+            Some(ticks) if strict && matches!(voice, 1 | 2) => {
+                sustained_root(events, &order, spacing, ticks)?
+            }
+            _ => None,
+        };
+        if let Some((index, length)) =
+            held.filter(|(index, _)| !members.contains_key(&order[*index]))
+        {
+            let id = order.remove(index);
+            let other = if voice == 1 { 2 } else { 1 };
+            events[id].voice = other;
+            result.insert(
+                other,
+                vec![VoiceItem {
+                    event: Some(id),
+                    duration: length,
+                    tuplet_mark: None,
+                }],
+            );
+        } else {
+            for (i, decoded) in rhythm_indices.into_iter().zip(rhythm) {
+                events[i].onset = decoded.onset;
+                events[i].onset_probability = decoded.onset_probability;
+                events[i].tuplet = decoded.tuplet;
+            }
         }
         let mut output = Vec::new();
         let mut cursor = Ratio::from_integer(0);
@@ -158,7 +232,7 @@ pub fn assemble_voices(
             } else {
                 duration(&event.note_type, event.dots, &event.tuplet)?
             };
-            if event.grace == "none" && event.onset_probability >= 0.6 {
+            if event.grace == "none" && event.onset_probability >= MIN_ONSET_PROBABILITY {
                 if let Some(onset) = event.onset {
                     if !onset.is_finite() || !(-1000.0..=1000.0).contains(&onset) {
                         bail!("invalid Copisteria onset");
@@ -254,3 +328,7 @@ fn mark_tuplets(output: &mut [VoiceItem], events: &[NotatedEvent]) -> Result<()>
     close(output, &mut run);
     Ok(())
 }
+
+#[cfg(test)]
+#[path = "../../tests/copisteria/voices.rs"]
+mod tests;

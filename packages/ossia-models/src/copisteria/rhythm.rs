@@ -3,7 +3,7 @@
 use anyhow::{bail, Result};
 
 const GRID: usize = 48;
-const STATES: usize = 16 * GRID;
+pub(super) const STATES: usize = 16 * GRID;
 const TUPLETS: [&str; 8] = ["none", "3/2", "2/3", "5/4", "6/4", "4/3", "7/4", "other"];
 
 /// A sounding note or rest and its evidence-model onset distributions.
