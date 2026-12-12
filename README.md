@@ -232,7 +232,7 @@ From the repository root:
 
 ```sh
 # Install dependencies and download the LilyPond engine and documentation.
-pnpm setup
+pnpm run setup
 
 # Start the desktop app.
 pnpm dev:desktop

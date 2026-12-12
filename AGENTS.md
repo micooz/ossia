@@ -2,9 +2,9 @@
 
 Ossia is a local-first score editor. Rust owns the core; Vite + React owns the
 browser library and score pages; Tauri owns the management window.
-`packages/desktop/src-tauri` is the shipping app entry: it dispatches CLI
-subcommands without creating a Tauri window, and starts the GUI when no
-subcommand is given.
+`packages/desktop/src-tauri` is the shipping app entry. It dispatches CLI
+subcommands and internal workers without creating a Tauri window and starts
+the GUI when no subcommand is given.
 
 - `packages/ossia-types`: shared DTOs, typed identifiers, error codes and
   protocol/schema versions.
@@ -15,6 +15,9 @@ subcommand is given.
 - `packages/ossia-midi-notation`: in-memory performance MIDI interpretation,
   meter inference, quantization and MusicXML generation; model inference and
   process management belong to other crates.
+- `packages/ossia-musicxml2ly`: experimental in-memory MusicXML to LilyPond
+  converter. `ossia-engine` runs it in a supervised worker when selected.
+  LilyPond's `musicxml2ly` is the default for both imported and generated MusicXML.
 - `packages/ossia-engine`: bundled LilyPond toolchain, conversion/compilation,
   process supervision and render artifacts.
 - `packages/ossia-library`: SQLite, content-addressed snapshots, the public
@@ -33,7 +36,10 @@ subcommand is given.
 - `packages/ossia-integrations/resources`: embedded Skill, score templates,
   icon and DSH resources. Host adapters construct their plugin configuration.
 - `packages/ossia-backend/resources/guide.md` and `resources/guide/`: embedded
-  Agent workflow guide and topic documents; the integration Skill is its index.
+  Agent workflow guide and topic documents.
+- `packages/ossia-backend/resources/skills/`: built-in task skills. Keep
+  `SKILL.md`, `SKILL.zh-CN.md`, and the catalog and demos in `index.toml` in sync.
+  The integration Skill directs agents to the guide and the skill catalog.
 
 Allowed dependency direction:
 `ossia-types` → `ossia-score` → `ossia-engine` → `ossia-library` →
@@ -74,7 +80,7 @@ service; the desktop updater also accesses the network.
 
 # Development and verification
 
-- `pnpm setup` installs dependencies and downloads the LilyPond engine and
+- `pnpm run setup` installs dependencies and downloads the LilyPond engine and
   documentation. `pnpm dev:desktop` starts the development app, which uses
   the repository's `.ossia` directory, separate from the release app.
 - Select checks for the change: `pnpm check`, `cargo test -p <crate>`,
@@ -87,11 +93,15 @@ service; the desktop updater also accesses the network.
   [docs/verify.md](docs/verify.md) for the relevant fixture suites, engine
   prerequisites and native integration tests. Rebuild and restart the backend
   after Rust changes when testing through a running app or HTTP API.
+- For transcription, MIDI notation or converter quality comparisons, see
+  [benchmarks/README.md](benchmarks/README.md). Use a separate directory under
+  `.bench/` for each run and review summaries before updating tracked reports.
 - Group related changes into focused commits; commit unrelated changes
   separately, even when they were made during the same task.
 
 # Required reading
 
+- For score terminology, see [GLOSSARY.md](GLOSSARY.md).
 - Before changing code, follow [docs/coding.md](docs/coding.md).
 - Before changing the updater, follow [docs/self-update.md](docs/self-update.md).
 - For release procedures, follow [docs/releasing.md](docs/releasing.md).

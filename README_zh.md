@@ -232,7 +232,7 @@ Ossia 针对常见需求进行过测试和 Agent 路径优化，难免遇到未�
 
 ```sh
 # 安装依赖并下载 LilyPond 引擎和文档。
-pnpm setup
+pnpm run setup
 
 # 启动桌面程序
 pnpm dev:desktop

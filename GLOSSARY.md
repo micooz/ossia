@@ -83,9 +83,24 @@ Freehand marks on a **Score**, independent of its **Version** history.
 The interpretation of score images, PDF pages, or audio into musical data that
 can be used to create a **Score**. Its result may require review and correction.
 
+**MIDI notation**:
+The interpretation of a MIDI performance as **Written music**, including meter,
+rhythm, and the assignment of notes to voices and staves. The performance can
+come from a MIDI file or an audio **Transcription**.
+
+**Conversion**:
+The preparation of a candidate **Source** from supplied material. A candidate
+can be reviewed without adding a **Score** to the **Library**.
+
 **Import**:
-The creation of a **Score** from supplied material, including any needed
-**Transcription** and conversion into **Source**.
+The creation of a **Score** and its first **Version** in the **Library** from
+supplied material. It may involve **Transcription**, **MIDI notation**, and
+**Conversion**.
+
+**Import confirmation**:
+Acceptance of the reported limitations of a particular import candidate, such
+as missing notation or unavailable playback. Confirmation allows **Import** to
+proceed but does not establish musical accuracy.
 
 **Export**:
 An output of a **Score** in a requested notation, image, or audio format, based
