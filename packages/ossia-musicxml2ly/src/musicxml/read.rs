@@ -164,9 +164,7 @@ fn yes(value: Option<&str>) -> bool {
 }
 
 fn placement_of(element: &Xml) -> Option<Placement> {
-    element
-        .get("placement")
-        .and_then(|name| Placement::from_name(name).ok())
+    element.get("placement").and_then(Placement::from_name)
 }
 
 /// music21's `musicXMLTypeToType`.
@@ -727,8 +725,7 @@ impl Importer {
                 StreamElement::Layout(Layout::Score(Box::new(defaults))),
             ));
         }
-        let mut assembled = Stream::from_events(events);
-        assembled.set_kind(StreamKind::Score);
+        let mut assembled = Stream::from_events(StreamKind::Score, events);
         assembled.set_metadata(Some(metadata));
         if let Some(defaults) = root.find("defaults") {
             let style = stream_style(defaults)?;
@@ -1213,8 +1210,7 @@ impl<'a, 'x> PartParser<'a, 'x> {
             uids.extend(leaf_uids);
             events.push(StreamEvent::new(item.offset, item.element));
         }
-        let mut stream = Stream::from_events(events);
-        stream.set_kind(kind);
+        let mut stream = Stream::from_events(kind, events);
         stream.set_id(id.or_else(|| {
             self.instruments
                 .first()
@@ -1451,7 +1447,7 @@ impl<'a, 'x> PartParser<'a, 'x> {
             }
             None => self
                 .instruments
-                .push((self.last_measure_offset, Instrument::new())),
+                .push((self.last_measure_offset, Instrument::default())),
         }
         if let Some((_, instrument)) = self.instruments.last_mut() {
             instrument.set_transposition(Some(transposition));
@@ -1569,8 +1565,7 @@ fn build_measure(measure: MeasureIr) -> (Stream, Vec<Option<usize>>) {
             uids.push(item.uid);
             events.push(StreamEvent::new(item.offset, item.element));
         }
-        let mut stream = Stream::from_events(events);
-        stream.set_kind(StreamKind::Voice);
+        let mut stream = Stream::from_events(StreamKind::Voice, events);
         stream.set_id(Some(voice.id));
         entries.push((
             Item {
@@ -1603,8 +1598,7 @@ fn build_measure(measure: MeasureIr) -> (Stream, Vec<Option<usize>>) {
         uids.extend(leaf_uids);
         events.push(StreamEvent::new(item.offset, item.element));
     }
-    let mut stream = Stream::from_events(events);
-    stream.set_kind(StreamKind::Measure);
+    let mut stream = Stream::from_events(StreamKind::Measure, events);
     stream.set_number(measure.number);
     stream.set_number_suffix(measure.suffix);
     stream.set_number_hidden(measure.hidden);
@@ -3488,7 +3482,7 @@ fn cleaned(text: &str) -> String {
 /// are put on it; what music21 warns of goes into `warnings`.
 pub(super) fn default_instrument(score_part: &Xml, warnings: &mut Vec<Error>) -> Instrument {
     let adjusted = |text: &str| -> Option<u8> {
-        parse_int(text).map(|value| value.saturating_sub(1).max(0) as u8)
+        parse_int(text).and_then(|value| u8::try_from(value.saturating_sub(1).max(0)).ok())
     };
     let mut instrument: Option<Instrument> = None;
     let mut unpitched = false;
@@ -3498,11 +3492,15 @@ pub(super) fn default_instrument(score_part: &Xml, warnings: &mut Vec<Error>) ->
         if !unpitched_text.is_empty() {
             unpitched = true;
             let pitch = adjusted(unpitched_text).unwrap_or(0);
-            // music21 warns of a key outside the General MIDI map.
-            if let Err(error) = crate::instrument::for_percussion_key(pitch) {
-                warnings.push(error);
-            }
-            instrument = Some(percussion_instrument(pitch));
+            instrument = Some(crate::instrument::for_percussion_key(pitch).unwrap_or_else(
+                |error| {
+                    warnings.push(error);
+                    let mut drum = Instrument::of_kind("UnpitchedPercussion")
+                        .expect("the percussion fallback is in the instrument table");
+                    drum.set_percussion_pitch(Some(pitch));
+                    drum
+                },
+            ));
         } else if !program_text.is_empty() {
             let mut read = adjusted(program_text)
                 .and_then(|program| Instrument::from_midi_program(program).ok())
@@ -3551,17 +3549,7 @@ pub(super) fn default_instrument(score_part: &Xml, warnings: &mut Vec<Error>) ->
     instrument
 }
 
-/// General MIDI's drum for a key as the instrument music21 has for it:
-/// its `PercussionMapper.midiPitchToInstrument`, and a bare unpitched
-/// instrument carrying the key where the map names nothing -- which is
-/// what music21's reader makes of the exception its mapper raises. The map
-/// is the crate's one table, read through
-/// `instrument::for_percussion_key_or_unmapped`.
-fn percussion_instrument(key: u8) -> Instrument {
-    crate::instrument::for_percussion_key_or_unmapped(key)
-}
-
-/// What is read of a note before it is known whether it has a pitch.
+/// A parsed note, rest or unpitched stroke.
 enum ReadNote {
     Note(Note),
     Unpitched(Unpitched),
@@ -4051,7 +4039,7 @@ pub(super) fn tie_of(note: &Xml) -> Option<Tie> {
         .filter_map(|tie| tie.get("type"))
         .collect();
     let tie_type = if types.len() == 1 {
-        TieType::from_name(types[0]).ok()?
+        TieType::from_name(types[0])?
     } else if types.contains(&"stop") && types.contains(&"start") {
         TieType::Continue
     } else {
@@ -4063,12 +4051,12 @@ pub(super) fn tie_of(note: &Xml) -> Option<Tie> {
         .and_then(|notations| notations.find("tied"))
     {
         if let Some(style) = first.get("line-type").filter(|style| *style != "wavy")
-            && let Ok(style) = TieStyle::from_name(style)
+            && let Some(style) = TieStyle::from_name(style)
         {
             tie.set_style(style);
         }
         match first.get("placement") {
-            Some(placement) => tie.set_placement(Placement::from_name(placement).ok()),
+            Some(placement) => tie.set_placement(Placement::from_name(placement)),
             None => match first.get("orientation") {
                 Some("over") => tie.set_placement(Some(Placement::Above)),
                 Some("under") => tie.set_placement(Some(Placement::Below)),
@@ -4111,7 +4099,7 @@ pub(super) fn lyric_of(lyric: &Xml) -> Result<Lyric> {
             read.set_text(text.trim());
         }
         if let Some(syllabic) = syllabics.first()
-            && let Ok(syllabic) = Syllabic::from_name(syllabic.stripped())
+            && let Some(syllabic) = Syllabic::from_name(syllabic.stripped())
         {
             read.set_syllabic(syllabic);
         }
@@ -4123,7 +4111,7 @@ pub(super) fn lyric_of(lyric: &Xml) -> Result<Lyric> {
                 component.set_text(text.trim());
             }
             if let Some(syllabic) = syllabics.get(index) {
-                if let Ok(syllabic) = Syllabic::from_name(syllabic.stripped()) {
+                if let Some(syllabic) = Syllabic::from_name(syllabic.stripped()) {
                     component.set_syllabic(syllabic);
                 }
                 if index >= 1
@@ -4153,7 +4141,7 @@ pub(super) fn lyric_of(lyric: &Xml) -> Result<Lyric> {
         read.set_justify(Some(Justification::from_name(justify)?));
     }
     if let Some(placement) = lyric.get("placement") {
-        read.set_placement(Placement::from_name(placement).ok());
+        read.set_placement(Placement::from_name(placement));
     }
     if lyric.get("print-object") == Some("no") {
         read.set_hidden(true);
@@ -4308,12 +4296,11 @@ fn read_bend(mark: &Xml, bend: &mut Articulation, divisions: FloatType) {
     }
 }
 
-/// music21's `xmlToTempoIndication`, for a mark with one note value.
 /// music21's `xmlToTempoIndication`: a `<metronome>` is a tempo mark, or
 /// with two note values a metric modulation, placed as its direction says.
 pub(super) fn metronome(written: &Xml, placement: Option<Placement>) -> Result<StreamElement> {
     let mut referents: Vec<Duration> = Vec::new();
-    let mut numbers: Vec<FloatType> = Vec::new();
+    let mut count = None;
     for child in &written.children {
         match child.tag.as_str() {
             "beat-unit" => {
@@ -4328,40 +4315,22 @@ pub(super) fn metronome(written: &Xml, placement: Option<Placement>) -> Result<S
                     .ok_or_else(|| import_error("a beat unit with no written value"))?;
                 *last = Duration::from_type_with_dots(kind, dots + 1);
             }
-            "per-minute" => {
-                if let Some(number) = parse_float(child.stripped()) {
-                    numbers.push(number);
-                }
-            }
+            "per-minute" if count.is_none() => count = parse_float(child.stripped()),
             _ => {}
         }
     }
     let parentheses = written.get("parentheses") == Some("yes");
-    if referents.len() > 1 {
-        // All a file gives are the two note values: neither side has a
-        // number until the mark in force before it is known.
-        let mut sides = referents.into_iter();
-        let mut modulation = MetricModulation::new();
-        if let Some(old) = sides.next() {
-            modulation.set_old_referent(old, None);
-        }
-        if let Some(new) = sides.next() {
-            modulation.set_new_referent(new);
-        }
-        modulation.set_parentheses(parentheses);
-        modulation.set_placement(placement);
-        return Ok(modulation.into());
+    let mut units = referents.into_iter();
+    let first = units.next().unwrap_or_default();
+    if let Some(second) = units.next() {
+        return Ok(MetricModulation::new(first, second, parentheses, placement).into());
     }
     let mut mark = MetronomeMark::default();
-    if let Some(number) = numbers.first() {
-        mark.set_number(Some(*number));
+    if let Some(number) = count {
+        mark.set_number(number);
     }
-    if let Some(referent) = referents.into_iter().next() {
-        mark.set_referent(referent);
-    }
-    if parentheses {
-        mark.set_parentheses(true);
-    }
+    mark.set_referent(first);
+    mark.set_parentheses(parentheses);
     mark.set_placement(placement);
     Ok(mark.into())
 }

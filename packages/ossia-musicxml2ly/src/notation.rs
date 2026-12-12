@@ -28,39 +28,15 @@ pub enum TieType {
 }
 
 impl TieType {
-    /// Every tie type, in music21's order.
-    pub const ALL: [TieType; 5] = [
-        TieType::Start,
-        TieType::Stop,
-        TieType::Continue,
-        TieType::LetRing,
-        TieType::ContinueLetRing,
-    ];
-
-    /// music21's name for the type.
-    pub fn as_str(self) -> &'static str {
-        match self {
-            TieType::Start => "start",
-            TieType::Stop => "stop",
-            TieType::Continue => "continue",
-            TieType::LetRing => "let-ring",
-            TieType::ContinueLetRing => "continue-let-ring",
+    pub fn from_name(name: &str) -> Option<Self> {
+        match name {
+            "start" => Some(Self::Start),
+            "stop" => Some(Self::Stop),
+            "continue" => Some(Self::Continue),
+            "let-ring" => Some(Self::LetRing),
+            "continue-let-ring" => Some(Self::ContinueLetRing),
+            _ => None,
         }
-    }
-
-    /// Reads music21's name for the type.
-    pub fn from_name(name: &str) -> Result<Self> {
-        Self::ALL
-            .into_iter()
-            .find(|candidate| candidate.as_str() == name)
-            .ok_or_else(|| {
-                let valid = Self::ALL
-                    .iter()
-                    .map(|candidate| format!("'{}'", candidate.as_str()))
-                    .collect::<Vec<_>>()
-                    .join(", ");
-                Error::Notation(format!("Type must be one of ({valid}), not {name}"))
-            })
     }
 }
 
@@ -79,30 +55,14 @@ pub enum TieStyle {
 }
 
 impl TieStyle {
-    /// Every tie style.
-    pub const ALL: [TieStyle; 4] = [
-        TieStyle::Normal,
-        TieStyle::Dotted,
-        TieStyle::Dashed,
-        TieStyle::Hidden,
-    ];
-
-    /// music21's name for the style.
-    pub fn as_str(self) -> &'static str {
-        match self {
-            TieStyle::Normal => "normal",
-            TieStyle::Dotted => "dotted",
-            TieStyle::Dashed => "dashed",
-            TieStyle::Hidden => "hidden",
+    pub fn from_name(name: &str) -> Option<Self> {
+        match name {
+            "normal" => Some(Self::Normal),
+            "dotted" => Some(Self::Dotted),
+            "dashed" => Some(Self::Dashed),
+            "hidden" => Some(Self::Hidden),
+            _ => None,
         }
-    }
-
-    /// Reads music21's name for the style.
-    pub fn from_name(name: &str) -> Result<Self> {
-        Self::ALL
-            .into_iter()
-            .find(|candidate| candidate.as_str() == name)
-            .ok_or_else(|| Error::Notation(format!("not a valid tie style: {name}")))
     }
 }
 
@@ -116,12 +76,11 @@ pub enum Placement {
 }
 
 impl Placement {
-    /// Reads music21's name for the placement.
-    pub fn from_name(name: &str) -> Result<Self> {
+    pub fn from_name(name: &str) -> Option<Self> {
         match name {
-            "above" => Ok(Placement::Above),
-            "below" => Ok(Placement::Below),
-            other => Err(Error::Notation(format!("not a valid placement: {other}"))),
+            "above" => Some(Self::Above),
+            "below" => Some(Self::Below),
+            _ => None,
         }
     }
 }
@@ -234,78 +193,40 @@ pub enum Notehead {
 }
 
 impl Notehead {
-    /// Every notehead shape, in music21's order.
-    pub const ALL: [Notehead; 28] = [
-        Notehead::ArrowDown,
-        Notehead::ArrowUp,
-        Notehead::BackSlashed,
-        Notehead::CircleDot,
-        Notehead::CircleX,
-        Notehead::Circled,
-        Notehead::Cluster,
-        Notehead::Cross,
-        Notehead::Diamond,
-        Notehead::Do,
-        Notehead::Fa,
-        Notehead::FaUp,
-        Notehead::InvertedTriangle,
-        Notehead::La,
-        Notehead::LeftTriangle,
-        Notehead::Mi,
-        Notehead::NoneShape,
-        Notehead::Normal,
-        Notehead::Other,
-        Notehead::Re,
-        Notehead::Rectangle,
-        Notehead::Slash,
-        Notehead::Slashed,
-        Notehead::So,
-        Notehead::Square,
-        Notehead::Ti,
-        Notehead::Triangle,
-        Notehead::X,
-    ];
-
-    /// music21's name for the shape.
-    pub fn as_str(self) -> &'static str {
-        match self {
-            Notehead::ArrowDown => "arrow down",
-            Notehead::ArrowUp => "arrow up",
-            Notehead::BackSlashed => "back slashed",
-            Notehead::CircleDot => "circle dot",
-            Notehead::CircleX => "circle-x",
-            Notehead::Circled => "circled",
-            Notehead::Cluster => "cluster",
-            Notehead::Cross => "cross",
-            Notehead::Diamond => "diamond",
-            Notehead::Do => "do",
-            Notehead::Fa => "fa",
-            Notehead::FaUp => "fa up",
-            Notehead::InvertedTriangle => "inverted triangle",
-            Notehead::La => "la",
-            Notehead::LeftTriangle => "left triangle",
-            Notehead::Mi => "mi",
-            Notehead::NoneShape => "none",
-            Notehead::Normal => "normal",
-            Notehead::Other => "other",
-            Notehead::Re => "re",
-            Notehead::Rectangle => "rectangle",
-            Notehead::Slash => "slash",
-            Notehead::Slashed => "slashed",
-            Notehead::So => "so",
-            Notehead::Square => "square",
-            Notehead::Ti => "ti",
-            Notehead::Triangle => "triangle",
-            Notehead::X => "x",
-        }
-    }
-
-    /// Reads music21's name for the shape.
     pub fn from_name(name: &str) -> Result<Self> {
-        Self::ALL
-            .into_iter()
-            .find(|candidate| candidate.as_str() == name)
-            .ok_or_else(|| Error::Notation(format!("not a valid notehead type name: '{name}'")))
+        match name {
+            "arrow down" => Ok(Self::ArrowDown),
+            "arrow up" => Ok(Self::ArrowUp),
+            "back slashed" => Ok(Self::BackSlashed),
+            "circle dot" => Ok(Self::CircleDot),
+            "circle-x" => Ok(Self::CircleX),
+            "circled" => Ok(Self::Circled),
+            "cluster" => Ok(Self::Cluster),
+            "cross" => Ok(Self::Cross),
+            "diamond" => Ok(Self::Diamond),
+            "do" => Ok(Self::Do),
+            "fa" => Ok(Self::Fa),
+            "fa up" => Ok(Self::FaUp),
+            "inverted triangle" => Ok(Self::InvertedTriangle),
+            "la" => Ok(Self::La),
+            "left triangle" => Ok(Self::LeftTriangle),
+            "mi" => Ok(Self::Mi),
+            "none" => Ok(Self::NoneShape),
+            "normal" => Ok(Self::Normal),
+            "other" => Ok(Self::Other),
+            "re" => Ok(Self::Re),
+            "rectangle" => Ok(Self::Rectangle),
+            "slash" => Ok(Self::Slash),
+            "slashed" => Ok(Self::Slashed),
+            "so" => Ok(Self::So),
+            "square" => Ok(Self::Square),
+            "ti" => Ok(Self::Ti),
+            "triangle" => Ok(Self::Triangle),
+            "x" => Ok(Self::X),
+            _ => Err(Error::Notation(format!(
+                "not a valid notehead type name: '{name}'"
+            ))),
+        }
     }
 }
 
@@ -366,29 +287,15 @@ pub enum NoteSize {
 }
 
 impl NoteSize {
-    /// MusicXML's name for the size: `full`, `cue`, `grace`, `grace-cue` or
-    /// `large`.
-    pub fn as_str(self) -> &'static str {
-        match self {
-            Self::Full => "full",
-            Self::Cue => "cue",
-            Self::Grace => "grace",
-            Self::GraceCue => "grace-cue",
-            Self::Large => "large",
-        }
-    }
-
-    /// Reads MusicXML's name for a size.
     pub fn from_name(name: &str) -> Option<Self> {
-        [
-            Self::Full,
-            Self::Cue,
-            Self::Grace,
-            Self::GraceCue,
-            Self::Large,
-        ]
-        .into_iter()
-        .find(|size| size.as_str() == name)
+        match name {
+            "full" => Some(Self::Full),
+            "cue" => Some(Self::Cue),
+            "grace" => Some(Self::Grace),
+            "grace-cue" => Some(Self::GraceCue),
+            "large" => Some(Self::Large),
+            _ => None,
+        }
     }
 }
 
@@ -409,42 +316,17 @@ pub enum StemDirection {
 }
 
 impl StemDirection {
-    /// Every stem direction a note can hold.
-    ///
-    /// `"none"` is an
-    /// input spelling of `"noStem"` that music21's setter rewrites, so no
-    /// note ever reads back as `"none"`.
-    pub const ALL: [StemDirection; 5] = [
-        StemDirection::Double,
-        StemDirection::Down,
-        StemDirection::NoStem,
-        StemDirection::Unspecified,
-        StemDirection::Up,
-    ];
-
-    /// music21's name for the direction.
-    pub fn as_str(self) -> &'static str {
-        match self {
-            StemDirection::Double => "double",
-            StemDirection::Down => "down",
-            StemDirection::NoStem => "noStem",
-            StemDirection::Unspecified => "unspecified",
-            StemDirection::Up => "up",
-        }
-    }
-
-    /// Reads music21's name for the direction.
-    ///
-    /// `"none"` reads as [`StemDirection::NoStem`], which is what music21's
-    /// setter stores for it.
     pub fn from_name(name: &str) -> Result<Self> {
-        if name == "none" {
-            return Ok(StemDirection::NoStem);
+        match name {
+            "double" => Ok(Self::Double),
+            "down" => Ok(Self::Down),
+            "none" | "noStem" => Ok(Self::NoStem),
+            "unspecified" => Ok(Self::Unspecified),
+            "up" => Ok(Self::Up),
+            _ => Err(Error::Notation(format!(
+                "not a valid stem direction name: {name}"
+            ))),
         }
-        Self::ALL
-            .into_iter()
-            .find(|candidate| candidate.as_str() == name)
-            .ok_or_else(|| Error::Notation(format!("not a valid stem direction name: {name}")))
     }
 }
 
@@ -464,38 +346,15 @@ pub enum Syllabic {
 }
 
 impl Syllabic {
-    /// Every syllabic position.
-    pub const ALL: [Syllabic; 5] = [
-        Syllabic::Single,
-        Syllabic::Begin,
-        Syllabic::Middle,
-        Syllabic::End,
-        Syllabic::Composite,
-    ];
-
-    /// music21's name for the position.
-    pub fn as_str(self) -> &'static str {
-        match self {
-            Syllabic::Single => "single",
-            Syllabic::Begin => "begin",
-            Syllabic::Middle => "middle",
-            Syllabic::End => "end",
-            Syllabic::Composite => "composite",
+    pub fn from_name(name: &str) -> Option<Self> {
+        match name {
+            "single" => Some(Self::Single),
+            "begin" => Some(Self::Begin),
+            "middle" => Some(Self::Middle),
+            "end" => Some(Self::End),
+            "composite" => Some(Self::Composite),
+            _ => None,
         }
-    }
-
-    /// Reads music21's name for the position.
-    pub fn from_name(name: &str) -> Result<Self> {
-        Self::ALL
-            .into_iter()
-            .find(|candidate| candidate.as_str() == name)
-            .ok_or_else(|| {
-                // music21 quotes the value and lists what it would have
-                // taken, `None` included even though it is not a position.
-                Error::Notation(format!(
-                    "Syllabic value '{name}' is not in note.SYLLABIC_CHOICES, namely: [None, 'begin', 'single', 'end', 'middle', 'composite']"
-                ))
-            })
     }
 }
 
@@ -511,12 +370,6 @@ pub struct Lyric {
     text: Option<String>,
     number: IntegerType,
     syllabic: Syllabic,
-    /// Whether anything has said where this syllable falls in its word.
-    ///
-    /// music21 leaves `syllabic` unset on a lyric with nothing sung yet, and
-    /// a lyric that says nothing about its place in a word is not the same
-    /// as one that says it is a whole word.
-    said_syllabic: bool,
     identifier: Option<String>,
     components: Vec<Lyric>,
     elision_before: String,
@@ -572,7 +425,6 @@ impl Lyric {
             text: Some(String::new()),
             number: 1,
             syllabic: Syllabic::Single,
-            said_syllabic: false,
             identifier: None,
             components: Vec::new(),
             elision_before: DEFAULT_ELISION.to_string(),
@@ -650,7 +502,6 @@ impl Lyric {
         self.number
     }
 
-    /// Sets the verse number, which must be positive as music21 requires.
     /// Sets which verse this lyric belongs to.
     ///
     /// Any whole number will do, as music21's own setter allows: its
@@ -673,7 +524,6 @@ impl Lyric {
     /// Sets where the syllable falls in its word.
     pub fn set_syllabic(&mut self, syllabic: Syllabic) {
         self.syllabic = syllabic;
-        self.said_syllabic = true;
     }
 
     /// Names this verse, or clears the name so the number stands in.

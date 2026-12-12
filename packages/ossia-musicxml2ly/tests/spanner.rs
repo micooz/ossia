@@ -1,13 +1,6 @@
 use super::*;
 
 #[test]
-fn remapping_keeps_missing_endpoints_unplaced_instead_of_shortening_a_slur() {
-    let mut slur = Spanner::new(SpannerKind::Slur, vec![0, 1, 2]);
-    slur.move_places(&[None, Some(5), Some(6)]);
-    assert_eq!(slur.spanned(), [None, Some(5), Some(6)]);
-}
-
-#[test]
 fn octave_shift_names_select_direction_and_number_of_octaves() {
     for (name, semitones) in [
         ("8va", 12.0),

@@ -1,5 +1,6 @@
 use super::*;
 use crate::duration::DurationType;
+use crate::stream::StreamEvent;
 
 #[test]
 fn escapes_quotes_and_backslashes_in_lilypond_strings() {
@@ -91,7 +92,7 @@ fn grace_slash_selects_the_command_and_preserves_written_dots() {
 
 #[test]
 fn grace_padding_only_counts_other_grace_notes_at_the_same_onset() {
-    let mut stream = Stream::default();
+    let mut stream = Stream::with_kind(StreamKind::Voice);
     for (offset, kind) in [
         (0.0, DurationType::Eighth),
         (0.0, DurationType::Sixteenth),
@@ -155,7 +156,7 @@ fn unpaired_repeat_start_prints_a_barline_without_opening_a_volta() {
         None,
     )));
     measure.insert(0.0, Rest::new(Duration::from_type(DurationType::Whole)));
-    let text = to_lilypond_with_layout(&measure, &LilyOptions::default(), false).unwrap();
+    let text = written(&measure);
     assert!(text.contains(r#"\bar ".|:""#));
     assert!(!text.contains(r"\repeat"));
 }
@@ -182,7 +183,7 @@ fn implicit_repeat_start_and_numbered_endings_form_one_volta_group() {
         part.insert(4.0 * index as f64, StreamElement::Stream(Box::new(measure)));
     }
 
-    let text = to_lilypond_with_layout(&part, &LilyOptions::default(), false).unwrap();
+    let text = written(&part);
     assert_eq!(text.matches(r"\repeat").count(), 1);
     assert_eq!(text.matches(r"\alternative").count(), 1);
     assert_in_order(
@@ -215,8 +216,9 @@ fn pitched_and_percussion_clefs_use_their_lilypond_names() {
 
 #[test]
 fn tempo_uses_the_written_beat_and_omits_sound_only_marks() {
-    let mut dotted = MetronomeMark::default().with_referent(Duration::new(1.5).unwrap());
-    dotted.set_number(Some(72.5));
+    let mut dotted = MetronomeMark::default();
+    dotted.set_referent(Duration::new(1.5).unwrap());
+    dotted.set_number(72.5);
     assert_eq!(
         tempo_scheme(&dotted)
             .unwrap()
@@ -265,7 +267,7 @@ fn partial_chord_ties_attach_to_individual_pitches_before_the_duration() {
 #[test]
 fn lyric_verses_align_with_attacks_skipping_rests_and_tied_continuations() {
     use crate::notation::{Lyric, Tie};
-    let mut line = Stream::default();
+    let mut line = Stream::with_kind(StreamKind::Voice);
     let mut first = Note::from_name("C4")
         .unwrap()
         .with_duration(Duration::quarter());
@@ -339,7 +341,7 @@ fn a_cross_staff_grace_slur_keeps_both_endpoints_at_the_same_onset() {
 #[test]
 fn slurs_missing_either_endpoint_do_not_emit_unpaired_marks() {
     use crate::spanner::{Spanner, SpannerKind};
-    let mut line = Stream::default();
+    let mut line = Stream::with_kind(StreamKind::Voice);
     line.insert(line.end_offset(), Note::from_name("C4").unwrap());
     for positions in [vec![None, Some(0)], vec![Some(0), None]] {
         line.add_spanner(Spanner::with_unplaced(SpannerKind::Slur, positions));
@@ -514,7 +516,19 @@ fn no_chord_uses_the_written_label_or_the_standard_abbreviation() {
 }
 
 fn written(stream: &Stream) -> String {
-    to_lilypond_with_layout(stream, &LilyOptions::default(), false).unwrap()
+    let wrapped;
+    let score = match stream.kind() {
+        StreamKind::Score => stream,
+        kind => {
+            let mut part = stream.clone();
+            if matches!(kind, StreamKind::Voice | StreamKind::Measure) {
+                part = Stream::from_events(StreamKind::Part, vec![StreamEvent::new(0.0, part)]);
+            }
+            wrapped = Stream::from_events(StreamKind::Score, vec![StreamEvent::new(0.0, part)]);
+            &wrapped
+        }
+    };
+    to_lilypond_with_layout(score, &LilyOptions::default(), false).unwrap()
 }
 
 fn assert_in_order(text: &str, fragments: &[&str]) {
@@ -644,7 +658,7 @@ fn leaving_free_meter_restores_the_signature_before_the_new_tempo() {
     let mut free = TimeSignature::common();
     free.set_symbol(Some("senza:".into()));
     let mut tempo = MetronomeMark::default();
-    tempo.set_number(Some(108.0));
+    tempo.set_number(108.0);
     let mut converter = Converter::new();
     for element in [
         free.into(),

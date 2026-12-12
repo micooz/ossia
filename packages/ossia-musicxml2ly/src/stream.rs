@@ -22,47 +22,14 @@ use crate::{
     tempo::{MetricModulation, MetronomeMark},
 };
 
-/// Which of music21's `Stream` subclasses a stream stands for.
-///
-/// music21 makes each of these a class of its own; they carry no behaviour
-/// that a tag does not, and a tag is what the filters here need.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
-#[non_exhaustive]
+/// The score hierarchy produced by the MusicXML reader.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum StreamKind {
-    /// A stream with no particular role: music21's `Stream`.
-    #[default]
-    Stream,
-    /// One independent line inside a measure.
     Voice,
-    /// One bar.
     Measure,
-    /// One instrument's line through the piece.
     Part,
-    /// One staff of a part written on several.
     PartStaff,
-
-    /// A whole piece, holding parts.
     Score,
-}
-
-impl StreamKind {
-    /// music21's class name for this kind.
-    pub fn as_str(self) -> &'static str {
-        match self {
-            StreamKind::Stream => "Stream",
-            StreamKind::Voice => "Voice",
-            StreamKind::Measure => "Measure",
-            StreamKind::Part => "Part",
-            StreamKind::PartStaff => "PartStaff",
-            StreamKind::Score => "Score",
-        }
-    }
-}
-
-impl std::fmt::Display for StreamKind {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.write_str(self.as_str())
-    }
 }
 
 /// A musical object that can live on a timeline.
@@ -379,7 +346,7 @@ impl StreamEvent {
 }
 
 /// An ordered stream of music, which may hold other streams.
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Debug)]
 #[must_use]
 pub struct Stream {
     kind: StreamKind,
@@ -517,14 +484,6 @@ struct Labels {
 }
 
 impl Stream {
-    /// Creates an empty stream standing for one of music21's subclasses.
-    pub fn with_kind(kind: StreamKind) -> Self {
-        Self {
-            kind,
-            ..Self::default()
-        }
-    }
-
     /// A measure's number: music21's `Measure.number`, which is nought until
     /// something numbers it.
     pub fn number(&self) -> IntegerType {
@@ -685,27 +644,19 @@ impl Stream {
         self.kind
     }
 
-    /// Sets which subclass this stands for.
-    pub fn set_kind(&mut self, kind: StreamKind) {
-        self.kind = kind;
-    }
-
-    /// Creates a stream from events, sorted by offset, those at one offset
-    /// kept in the order given: a caller that knows music21's order, its
-    /// priorities among it, hands it in here, where [`Stream::insert`]
-    /// sorts them by class.
-    pub fn from_events(events: impl IntoIterator<Item = StreamEvent>) -> Self {
-        let mut stream = Self {
-            events: events.into_iter().collect(),
-            ..Self::default()
-        };
-        stream.sort_events();
-        stream
-    }
-
-    /// Inserts an element at a quarter-length offset.
-    pub fn insert(&mut self, offset: FloatType, element: impl Into<StreamElement>) {
-        self.insert_sorted(vec![StreamEvent::new(offset, element)]);
+    /// Keep the reader's order among simultaneous events. Spanner endpoints
+    /// refer to the leaf indices established during import.
+    pub fn from_events(kind: StreamKind, mut events: Vec<StreamEvent>) -> Self {
+        events.sort_by(|left, right| {
+            left.offset
+                .partial_cmp(&right.offset)
+                .unwrap_or(std::cmp::Ordering::Equal)
+        });
+        Self {
+            kind,
+            events,
+            labels: Labels::default(),
+        }
     }
 
     /// The events in offset order.
@@ -713,102 +664,41 @@ impl Stream {
         &self.events
     }
 
-    /// Every element at its offset from this stream's start, nested streams
-    /// themselves included: music21's `recurse`.
+    /// Depth-first traversal, including each stream before its contents.
     pub fn recurse(&self) -> Vec<(FloatType, &StreamElement)> {
         let mut out = Vec::new();
-        self.recurse_into(0.0, &mut out);
+        self.collect_events(Some(0.0), true, &mut out);
         out
     }
 
-    fn recurse_into<'a>(&'a self, base: FloatType, out: &mut Vec<(FloatType, &'a StreamElement)>) {
-        for event in &self.events {
-            // Summed as music21 sums them, snapped by `opFrac`, so three
-            // triplets end on the beat however deep they sit.
-            let offset = crate::makenotation::op_frac(base + event.offset);
-            out.push((offset, &event.element));
-            if let StreamElement::Stream(stream) = &event.element {
-                stream.recurse_into(offset, out);
-            }
-        }
-    }
-
-    /// Flatten nested streams in event order, with offsets relative to this stream.
-    /// Spanner endpoints refer to indices in this list.
+    /// Leaf positions are the indices used by imported spanners.
     pub fn leaves(&self) -> Vec<(FloatType, &StreamElement)> {
-        self.leaves_under_top()
-            .into_iter()
-            .map(|(_, offset, element)| (offset, element))
-            .collect()
-    }
-
-    /// [`Stream::leaves`], each with the index of the event of this stream it
-    /// came out of: itself for an element held directly, the nested stream
-    /// holding it otherwise.
-    pub(crate) fn leaves_under_top(&self) -> Vec<(usize, FloatType, &StreamElement)> {
         let mut out = Vec::new();
-        for (top, event) in self.events.iter().enumerate() {
-            match &event.element {
-                StreamElement::Stream(stream) => {
-                    let mut inner = Vec::new();
-                    stream.leaves_into(event.offset, &mut inner);
-                    out.extend(
-                        inner
-                            .into_iter()
-                            .map(|(offset, element)| (top, offset, element)),
-                    );
-                }
-                element => out.push((top, event.offset, element)),
-            }
-        }
+        self.collect_events(None, false, &mut out);
         out
     }
 
-    fn leaves_into<'a>(&'a self, base: FloatType, out: &mut Vec<(FloatType, &'a StreamElement)>) {
+    fn collect_events<'a>(
+        &'a self,
+        base: Option<FloatType>,
+        include_streams: bool,
+        out: &mut Vec<(FloatType, &'a StreamElement)>,
+    ) {
         for event in &self.events {
-            // Summed as music21 sums them, snapped by `opFrac`, so three
-            // triplets end on the beat however deep they sit.
-            let offset = crate::makenotation::op_frac(base + event.offset);
-            match &event.element {
-                StreamElement::Stream(stream) => stream.leaves_into(offset, out),
-                element => out.push((offset, element)),
-            }
-        }
-    }
-
-    /// Adds events to this stream's own and puts them all in the order
-    /// music21 sorts a stream in, an added event after one already here that
-    /// sorts alike. Every spanner of this stream is moved to where what it
-    /// names now stands. The answer is where each leaf went, by old
-    /// position.
-    pub(crate) fn insert_sorted(&mut self, added: Vec<StreamEvent>) -> Vec<Option<usize>> {
-        // Each event held here with where its leaves started; nothing for
-        // one added.
-        let mut first = 0;
-        let mut held: Vec<(StreamEvent, Option<usize>)> = Vec::new();
-        for event in std::mem::take(&mut self.events) {
-            let count = leaf_count(&event.element);
-            held.push((event, Some(first)));
-            first += count;
-        }
-        held.extend(added.into_iter().map(|event| (event, None)));
-        held.sort_by(|left, right| crate::makenotation::event_order(&left.0, &right.0));
-        let mut moved: Vec<Option<usize>> = vec![None; first];
-        let mut placed = 0;
-        for (event, start) in &held {
-            let count = leaf_count(&event.element);
-            if let Some(start) = start {
-                for offset in 0..count {
-                    moved[start + offset] = Some(placed + offset);
+            // Direct leaves keep their recorded offset. Snap sums at each
+            // nested level so tuplets land on their original beat.
+            let offset = base.map_or(event.offset, |start| {
+                crate::makenotation::op_frac(start + event.offset)
+            });
+            if let StreamElement::Stream(stream) = &event.element {
+                if include_streams {
+                    out.push((offset, &event.element));
                 }
+                stream.collect_events(Some(offset), include_streams, out);
+            } else {
+                out.push((offset, &event.element));
             }
-            placed += count;
         }
-        self.events = held.into_iter().map(|(event, _)| event).collect();
-        for spanner in &mut self.labels.spanners {
-            spanner.move_places(&moved);
-        }
-        moved
     }
 
     /// Returns the maximum event end offset, a nested stream's own length
@@ -821,26 +711,6 @@ impl Stream {
                 .map(StreamEvent::end_offset)
                 .fold(0.0, FloatType::max),
         )
-    }
-
-    /// Puts the events in offset order, keeping the order they were given
-    /// in at one offset: how [`Stream::from_events`] takes an order from a
-    /// caller that knows more of it than the crate does, music21's
-    /// priorities among them.
-    fn sort_events(&mut self) {
-        self.events.sort_by(|left, right| {
-            left.offset
-                .partial_cmp(&right.offset)
-                .unwrap_or(std::cmp::Ordering::Equal)
-        });
-    }
-}
-
-/// How many leaves an element is: those of a nested stream, or itself.
-fn leaf_count(element: &StreamElement) -> usize {
-    match element {
-        StreamElement::Stream(inner) => inner.leaves().len(),
-        _ => 1,
     }
 }
 

@@ -1,6 +1,28 @@
 use super::*;
 
 impl Stream {
+    pub(crate) fn with_kind(kind: StreamKind) -> Self {
+        Self::from_events(kind, Vec::new())
+    }
+
+    /// Build fixture events before assigning leaf indices to spanners.
+    pub(crate) fn insert(&mut self, offset: FloatType, element: impl Into<StreamElement>) {
+        assert!(self.spanners().is_empty());
+        self.events.push(StreamEvent::new(offset, element));
+        self.events.sort_by(|left, right| {
+            let grace =
+                |event: &StreamEvent| event.element.duration().is_some_and(Duration::is_grace);
+            left.offset
+                .total_cmp(&right.offset)
+                .then(
+                    left.element
+                        .class_sort_order()
+                        .cmp(&right.element.class_sort_order()),
+                )
+                .then(grace(right).cmp(&grace(left)))
+        });
+    }
+
     pub(crate) fn parts(&self) -> Vec<&Stream> {
         self.events
             .iter()
@@ -33,35 +55,56 @@ impl Stream {
 }
 
 #[test]
-fn simultaneous_marks_sort_before_the_attack_and_preserve_slur_endpoints() {
-    use crate::spanner::SpannerKind;
-    let mut stream = Stream::with_kind(StreamKind::Measure);
-    for (offset, pitch) in [(0.0, "C4"), (1.0, "D4")] {
-        stream.insert(
-            offset,
-            Note::from_name(pitch)
-                .unwrap()
-                .with_duration(Duration::quarter()),
-        );
-    }
-    stream.add_spanner(Spanner::new(SpannerKind::Slur, vec![0, 1]));
-    stream.insert(0.0, ChordSymbol::no_chord(None));
-    stream.insert(0.0, MetronomeMark::default());
-    stream.insert(0.0, Barline::default());
-    stream.insert(0.0, RehearsalMark::new("A"));
+fn sorting_by_offset_preserves_the_callers_order_for_simultaneous_events() {
+    let stream = Stream::from_events(
+        StreamKind::Measure,
+        vec![
+            StreamEvent::new(1.0, Rest::new(Duration::quarter())),
+            StreamEvent::new(0.0, ChordSymbol::no_chord(None)),
+            StreamEvent::new(0.0, MetronomeMark::default()),
+        ],
+    );
     let leaves = stream.leaves();
     assert!(matches!(
         leaves.as_slice(),
         [
-            (_, StreamElement::RehearsalMark(_)),
-            (_, StreamElement::Barline(_)),
-            (_, StreamElement::MetronomeMark(_)),
-            (_, StreamElement::ChordSymbol(_)),
-            (_, StreamElement::Note(_)),
-            (_, StreamElement::Note(_)),
+            (0.0, StreamElement::ChordSymbol(_)),
+            (0.0, StreamElement::MetronomeMark(_)),
+            (1.0, StreamElement::Rest(_)),
         ]
     ));
-    assert_eq!(leaves[3].1.duration().unwrap().quarter_length(), 0.0);
+    assert_eq!(leaves[0].1.duration().unwrap().quarter_length(), 0.0);
     assert_eq!(stream.end_offset(), 2.0);
-    assert_eq!(stream.spanners()[0].spanned(), [Some(4), Some(5)]);
+}
+
+#[test]
+fn staff_group_rejects_invalid_symbols_without_losing_the_previous_one() {
+    let mut group = StaffGroup::new(vec![0, 1]);
+    group.set_symbol(Some("BRACKET")).unwrap();
+    assert!(group.set_symbol(Some("curve")).is_err());
+    assert_eq!(group.symbol(), Some("bracket"));
+    group.set_symbol(None).unwrap();
+    assert_eq!(group.symbol(), None);
+}
+
+#[test]
+fn nested_streams_keep_absolute_offsets_and_depth_first_leaf_order() {
+    let mut voice = Stream::with_kind(StreamKind::Voice);
+    voice.insert(
+        1.0 / 3.0,
+        Note::from_name("D4")
+            .unwrap()
+            .with_duration(Duration::quarter()),
+    );
+    let mut measure = Stream::with_kind(StreamKind::Measure);
+    measure.insert(1.0 / 3.0, voice);
+    let mut part = Stream::with_kind(StreamKind::Part);
+    part.insert(1.0 / 3.0, measure);
+    part.insert(0.5, Rest::new(Duration::quarter()));
+    let leaves = part.leaves();
+    assert!(matches!(
+        leaves.as_slice(),
+        [(1.0, StreamElement::Note(_)), (0.5, StreamElement::Rest(_))]
+    ));
+    assert_eq!(part.end_offset(), 2.0);
 }

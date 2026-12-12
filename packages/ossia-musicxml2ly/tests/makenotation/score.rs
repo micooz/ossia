@@ -4,7 +4,7 @@ use super::*;
 fn explicit_beams_on_unpitched_strokes_disable_automatic_beaming() {
     use crate::notation::{Beam, Beams};
     use crate::percussion::Unpitched;
-    let mut stream = Stream::default();
+    let mut stream = Stream::with_kind(crate::stream::StreamKind::Measure);
     stream.insert(0.0, StreamElement::Unpitched(Unpitched::new()));
     assert!(!beams_made(&stream));
     let mut stroke = Unpitched::new();

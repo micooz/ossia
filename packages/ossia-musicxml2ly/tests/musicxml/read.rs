@@ -441,7 +441,7 @@ fn printed_metronome_and_sound_tempo_create_one_dotted_mark() {
         panic!("expected exactly one tempo mark");
     };
     assert_eq!(mark.number(), Some(80.0));
-    assert_eq!(mark.quarter_bpm(), Some(120.0));
+    assert_eq!(mark.referent().quarter_length(), 1.5);
     assert_eq!(mark.placement(), Some(Placement::Above));
     assert!(mark.parentheses());
 }
@@ -460,7 +460,7 @@ fn sound_only_tempo_is_unprinted_and_zero_tempo_is_ignored() {
         panic!("expected a single sounding tempo");
     };
     assert_eq!(mark.number(), None);
-    assert_eq!(mark.sounding_quarter_bpm(), Some(72.0));
+    assert_eq!(mark.number_sounding(), Some(72.0));
 }
 
 #[test]
@@ -473,9 +473,8 @@ fn metronome_reads_two_units_as_a_modulation_and_rejects_a_leading_dot() {
     let StreamElement::MetricModulation(change) = metronome(&xml, None).unwrap() else {
         panic!("expected a metric modulation");
     };
-    assert_eq!(change.old_referent().unwrap().quarter_length(), 1.0);
-    assert_eq!(change.new_referent().unwrap().quarter_length(), 0.75);
-    assert_eq!(change.number(), None);
+    assert_eq!(change.units().0.quarter_length(), 1.0);
+    assert_eq!(change.units().1.quarter_length(), 0.75);
     let invalid = Xml::parse("<metronome><beat-unit-dot/></metronome>").unwrap();
     assert!(matches!(metronome(&invalid, None), Err(Error::MusicXml(_))));
 }
@@ -2467,4 +2466,119 @@ fn a_single_note_tuplet_keeps_its_explicit_boundary_and_ignores_unknown_types() 
         assert_eq!(tuplets.len(), 1);
         assert_eq!(tuplets[0].tuplet_type(), expected);
     }
+}
+
+#[test]
+fn oversized_midi_numbers_do_not_wrap_to_valid_programs_channels_or_drums() {
+    for (fields, kind, warning_count) in [
+        (
+            "<midi-program>257</midi-program><midi-channel>257</midi-channel>",
+            "Instrument",
+            0,
+        ),
+        (
+            "<midi-unpitched>296</midi-unpitched>",
+            "UnpitchedPercussion",
+            1,
+        ),
+    ] {
+        let part = Xml::parse(&format!(
+            "<score-part><midi-instrument>{fields}</midi-instrument></score-part>"
+        ))
+        .unwrap();
+        let mut warnings = Vec::new();
+        let instrument = default_instrument(&part, &mut warnings);
+        assert_eq!(instrument.kind(), kind, "{fields}");
+        assert_ne!(instrument.midi_channel(), Some(0));
+        assert_eq!(warnings.len(), warning_count);
+    }
+}
+
+#[test]
+fn metronome_uses_the_first_numeric_count_and_defaults_to_quarters() {
+    let xml = Xml::parse(
+        "<metronome><per-minute>slow</per-minute>
+        <per-minute>87.25</per-minute><per-minute>100</per-minute></metronome>",
+    )
+    .unwrap();
+    let StreamElement::MetronomeMark(mark) = metronome(&xml, Some(Placement::Above)).unwrap()
+    else {
+        panic!("expected a tempo mark");
+    };
+    assert_eq!(mark.number(), Some(87.25));
+    assert_eq!(mark.referent().quarter_length(), 1.0);
+    assert_eq!(mark.placement(), Some(Placement::Above));
+}
+
+#[test]
+fn tied_line_style_survives_an_unknown_placement() {
+    let xml = Xml::parse(
+        r#"<note><tie type="start"/>
+        <notations><tied line-type="hidden" placement="sideways"/></notations></note>"#,
+    )
+    .unwrap();
+    let tie = tie_of(&xml).unwrap();
+    assert_eq!(tie.style(), TieStyle::Hidden);
+    assert_eq!(tie.placement(), None);
+}
+
+#[test]
+fn same_beat_directions_and_harmony_sort_before_the_slurred_attack() {
+    let score = read_part(
+        r#"<measure number="1">
+        <attributes><divisions>1</divisions></attributes>
+        <harmony><root><root-step>C</root-step></root><kind>major</kind></harmony>
+        <direction><direction-type><metronome><beat-unit>quarter</beat-unit>
+            <per-minute>90</per-minute></metronome></direction-type></direction>
+        <barline location="middle"><bar-style>light-light</bar-style></barline>
+        <direction><direction-type><rehearsal>A</rehearsal></direction-type></direction>
+        <note><pitch><step>C</step><octave>4</octave></pitch><duration>1</duration>
+            <notations><slur type="start"/></notations></note>
+        <note><pitch><step>D</step><octave>4</octave></pitch><duration>1</duration>
+            <notations><slur type="stop"/></notations></note>
+    </measure>"#,
+    );
+    let part = score.parts()[0];
+    let measure = part.measures()[0];
+    let leaves = measure.leaves();
+    assert!(matches!(
+        leaves.as_slice(),
+        [
+            (0.0, StreamElement::RehearsalMark(_)),
+            (0.0, StreamElement::Barline(_)),
+            (0.0, StreamElement::MetronomeMark(_)),
+            (0.0, StreamElement::ChordSymbol(_)),
+            (0.0, StreamElement::Note(_)),
+            (1.0, StreamElement::Note(_)),
+        ]
+    ));
+    let score_leaves = score.leaves();
+    let slur = score
+        .spanners()
+        .iter()
+        .find(|span| span.kind() == SpannerKind::Slur)
+        .unwrap();
+    let pitches: Vec<_> = slur
+        .spanned()
+        .iter()
+        .map(|index| {
+            let StreamElement::Note(note) = score_leaves[index.unwrap()].1 else {
+                panic!("slur endpoint must be a note")
+            };
+            note.pitch().name_with_octave()
+        })
+        .collect();
+    assert_eq!(pitches, ["C4", "D4"]);
+}
+
+#[test]
+fn unknown_tie_line_type_keeps_the_default_style() {
+    let xml = Xml::parse(
+        r#"<note><tie type="stop"/>
+        <notations><tied line-type="other"/></notations></note>"#,
+    )
+    .unwrap();
+    let tie = tie_of(&xml).unwrap();
+    assert_eq!(tie.tie_type(), TieType::Stop);
+    assert_eq!(tie.style(), TieStyle::Normal);
 }

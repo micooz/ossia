@@ -650,7 +650,7 @@ fn collect_note_owners(
     } else {
         voice.to_string()
     };
-    for event in stream.events() {
+    for event in stream {
         match event.element() {
             StreamElement::Stream(inner) => {
                 collect_note_owners(inner, &staff_name, &voice_name, owners)
@@ -843,7 +843,7 @@ impl<'a> Converter<'a> {
                 self.marks.entry(last_key).or_default().slur_stops.push(id);
             }
         }
-        for event in stream.events() {
+        for event in stream {
             if let StreamElement::Stream(inner) = event.element() {
                 self.prepare_spanners(inner)?;
             }
@@ -934,7 +934,7 @@ impl<'a> Converter<'a> {
                 }
             }
         }
-        for event in stream.events() {
+        for event in stream {
             if let StreamElement::Stream(inner) = event.element() {
                 self.prepare_repeats(inner)?;
             }
@@ -2759,7 +2759,7 @@ fn stream_lyrics(stream: &Stream) -> Vec<(i64, Vec<Option<&crate::notation::Lyri
     let mut verses: Vec<(i64, Vec<Option<&crate::notation::Lyric>>)> = Vec::new();
     let mut count = 0usize;
     let mut notes: Vec<&StreamElement> = Vec::new();
-    for event in stream.events() {
+    for event in stream {
         match event.element() {
             StreamElement::Stream(measure) if measure.kind() == StreamKind::Measure => {
                 notes.extend(
@@ -2830,25 +2830,10 @@ fn is_not_rest(element: &StreamElement) -> bool {
 ///
 /// Returns an error when a duration or musical structure cannot be written.
 pub fn to_lilypond_with_layout(
-    stream: &Stream,
+    score: &Stream,
     options: &LilyOptions,
     ignore_page_layout: bool,
 ) -> Result<String> {
-    let wrapped;
-    let score = if stream.kind() == StreamKind::Score {
-        stream
-    } else {
-        let mut score = Stream::with_kind(StreamKind::Score);
-        if matches!(stream.kind(), StreamKind::Measure | StreamKind::Voice) {
-            let mut part = Stream::with_kind(StreamKind::Part);
-            part.insert(0.0, StreamElement::Stream(Box::new(stream.clone())));
-            score.insert(0.0, StreamElement::Stream(Box::new(part)));
-        } else {
-            score.insert(0.0, StreamElement::Stream(Box::new(stream.clone())));
-        }
-        wrapped = score;
-        &wrapped
-    };
     let mut converter = Converter::new();
     converter.ignore_page_layout = ignore_page_layout;
     converter.load_score(score, options)?;

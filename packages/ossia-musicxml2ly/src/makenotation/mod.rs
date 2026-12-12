@@ -7,7 +7,7 @@ use crate::error::{Error, Result};
 use crate::expressions::split_expressions;
 use crate::notation::{Tie, TieType};
 use crate::note::Note;
-use crate::stream::{StreamElement, StreamEvent};
+use crate::stream::StreamElement;
 
 mod score;
 
@@ -31,25 +31,6 @@ pub fn op_frac(value: FloatType) -> FloatType {
         }
         _ => value,
     }
-}
-
-/// The order music21 sorts two things standing in one stream in, leaving
-/// equals in the order they were put there.
-pub(crate) fn event_order(left: &StreamEvent, right: &StreamEvent) -> std::cmp::Ordering {
-    let grace = |event: &StreamEvent| {
-        event
-            .element()
-            .duration()
-            .is_some_and(crate::duration::Duration::is_grace)
-    };
-    left.offset()
-        .total_cmp(&right.offset())
-        .then(
-            left.element()
-                .class_sort_order()
-                .cmp(&right.element().class_sort_order()),
-        )
-        .then(grace(right).cmp(&grace(left)))
 }
 
 /// The tie a split leaves on the first piece, and the type of the one the

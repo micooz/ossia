@@ -13,7 +13,6 @@ impl Lyric {
     pub(crate) fn new(text: impl Into<String>) -> Self {
         let mut lyric = Self::unsung();
         lyric.text = Some(text.into());
-        lyric.said_syllabic = true;
         lyric
     }
     pub(crate) fn components(&self) -> &[Lyric] {
@@ -76,7 +75,7 @@ fn tie_endings_distinguish_stop_continue_and_let_ring() {
     ] {
         assert_eq!(TieType::from_name(name).unwrap(), kind);
     }
-    assert!(TieType::from_name("end").is_err());
+    assert!(TieType::from_name("end").is_none());
 }
 
 #[test]
@@ -92,4 +91,32 @@ fn replacing_a_composite_lyric_removes_the_elision() {
     assert_eq!(lyric.text(), "solo");
     assert!(!lyric.is_composite());
     assert_eq!(lyric.justify.0, Some(Justification::Right));
+}
+
+#[test]
+fn note_sizes_distinguish_cue_grace_and_combined_symbols() {
+    for (name, expected) in [
+        ("full", NoteSize::Full),
+        ("cue", NoteSize::Cue),
+        ("grace", NoteSize::Grace),
+        ("grace-cue", NoteSize::GraceCue),
+        ("large", NoteSize::Large),
+    ] {
+        assert_eq!(NoteSize::from_name(name), Some(expected));
+    }
+    assert_eq!(NoteSize::from_name("small"), None);
+}
+
+#[test]
+fn lyric_justification_and_syllable_positions_have_distinct_spelling_rules() {
+    assert_eq!(
+        Justification::from_name("FULL").unwrap(),
+        Justification::Full
+    );
+    assert!(Justification::from_name("spread").is_err());
+    assert_eq!(
+        Syllabic::from_name("composite").unwrap(),
+        Syllabic::Composite
+    );
+    assert!(Syllabic::from_name("Middle").is_none());
 }

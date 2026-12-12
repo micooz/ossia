@@ -2,8 +2,6 @@
 
 mod tables;
 
-use std::fmt;
-
 use crate::{
     error::{Error, Result},
     interval::Interval,
@@ -15,7 +13,7 @@ use tables::{KINDS, Kind};
 #[derive(Clone, Debug, PartialEq)]
 #[must_use]
 pub struct Instrument {
-    kind: String,
+    kind: &'static Kind,
     name: Option<String>,
     abbreviation: Option<String>,
     part_name: Option<String>,
@@ -39,18 +37,17 @@ fn kind_named(class: &str) -> Option<&'static Kind> {
 }
 
 impl Instrument {
-    /// music21's bare `Instrument`, which says nothing about itself.
-    pub fn new() -> Self {
-        Self::default()
-    }
-
     /// An instrument of the kind music21 names by that class, as a new one of
     /// that class starts out: `"Piano"`, `"BassClarinet"`, `"Triangle"`.
     pub fn of_kind(class: &str) -> Result<Self> {
         let kind = kind_named(class)
             .ok_or_else(|| Error::Instrument(format!("no instrument class {class}")))?;
+        Self::from_kind(kind)
+    }
+
+    fn from_kind(kind: &'static Kind) -> Result<Self> {
         Ok(Self {
-            kind: kind.class.to_string(),
+            kind,
             name: kind.name.map(String::from),
             abbreviation: kind.abbreviation.map(String::from),
             part_name: None,
@@ -68,9 +65,7 @@ impl Instrument {
     /// `instrumentFromMidiProgram`.
     pub fn from_midi_program(program: u8) -> Result<Self> {
         let class = tables::MIDI_PROGRAMS
-            .iter()
-            .find(|(number, _)| *number == program)
-            .map(|(_, class)| *class)
+            .get(usize::from(program))
             .ok_or_else(|| {
                 Error::Instrument(format!("No instrument found for MIDI program {program}"))
             })?;
@@ -79,82 +74,70 @@ impl Instrument {
         Ok(made)
     }
 
-    /// The instrument a score's name for one means, read the way music21's
-    /// `fromString` reads it.
-    ///
-    /// The name is taken apart into every run of its words, and the longest
-    /// run naming an instrument wins, a later one breaking a tie unless the
-    /// one found is already of its kind -- so `"Bb Piccolo Trumpet"` is a
-    /// trumpet, not a piccolo. The instrument is named with the text as
-    /// given. For an instrument that comes in several keys, a run
-    /// naming a pitch sets its transposition: `"Horn in F"`, `"Klarinette in
-    /// B."`.
+    /// Prefer the longest canonical instrument name. Later ties win unless
+    /// the existing match is already a more specific member of that family.
     pub fn from_name(text: &str) -> Result<Self> {
-        let table = &tables::ALL;
         let cleaned: String = text
             .replace('.', " ")
             .to_lowercase()
             .chars()
             .filter(|c| !c.is_ascii_punctuation())
             .collect();
-        let runs = word_runs(&cleaned);
-
-        let mut best: Option<(Self, String)> = None;
-        for run in &runs {
-            let Some((_, class)) = table.iter().find(|(name, _)| name == run) else {
-                continue;
-            };
-            let candidate = Self::of_kind(class)?;
-            let Some(candidate_name) = candidate.best_name().map(str::to_lowercase) else {
-                continue;
-            };
-            let replaces = match &best {
-                None => true,
-                Some((found, found_name)) => {
-                    candidate_name.split_whitespace().count()
-                        >= found_name.split_whitespace().count()
-                        && !found.is_a(class)
+        let words: Vec<_> = cleaned.split_whitespace().collect();
+        let mut best: Option<(&Kind, usize)> = None;
+        for size in 1..=words.len().min(tables::MAX_ALIAS_WORDS) {
+            for phrase in words.windows(size) {
+                let name = phrase.join(" ");
+                let Ok(index) = tables::ALIASES.binary_search_by(|entry| entry.0.cmp(&name)) else {
+                    continue;
+                };
+                let class = tables::ALIASES[index].1;
+                let candidate = kind_named(class)
+                    .ok_or_else(|| Error::Instrument(format!("no instrument class {class}")))?;
+                let length = candidate
+                    .name
+                    .unwrap_or_default()
+                    .split_whitespace()
+                    .count();
+                if best.is_none_or(|(held, count)| {
+                    length >= count && held.class != class && !held.parents.contains(&class)
+                }) {
+                    best = Some((candidate, length));
                 }
-            };
-            if replaces {
-                let mut named = candidate;
-                named.name = Some(text.to_string());
-                best = Some((named, candidate_name));
             }
         }
-        let Some((mut found, found_name)) = best else {
+        let Some((kind, _)) = best else {
             return Err(Error::Instrument(format!(
                 "Could not match string with instrument: {text}"
             )));
         };
-        let Some((_, keys)) = tables::TRANSPOSITIONS
-            .iter()
-            .find(|(name, _)| *name == found_name)
-        else {
-            return Ok(found);
-        };
-        for run in &runs {
-            let Some((_, pitch)) = tables::PITCH_NAMES.iter().find(|(name, _)| name == run) else {
-                continue;
-            };
-            if let Some((_, interval)) = keys.iter().find(|(key, _)| key == pitch) {
-                found.transposition = Some(Interval::from_name(interval)?);
-                break;
-            }
+        let mut found = Self::from_kind(kind)?;
+        found.name = Some(text.to_owned());
+        // Only single pitch words survive name normalization and participate
+        // in these three instruments' transposition tables.
+        if let Some(interval) = words.iter().find_map(|word| match (kind.class, *word) {
+            ("Clarinet" | "Horn" | "Trumpet", "a") => Some("m-3"),
+            ("Clarinet", "ab") => Some("m7"),
+            ("Clarinet" | "Trumpet", "b" | "bb") => Some("M-2"),
+            ("Clarinet" | "Trumpet", "d") => Some("M2"),
+            ("Clarinet" | "Trumpet", "eb") => Some("m3"),
+            ("Horn", "c") => Some("P-8"),
+            ("Horn", "d") => Some("m-7"),
+            ("Horn", "e") => Some("m-6"),
+            ("Horn", "eb") => Some("M-6"),
+            ("Horn", "f") => Some("P-5"),
+            ("Horn", "g") => Some("P-4"),
+            ("Trumpet", "c") => Some("P1"),
+            ("Trumpet", "f") => Some("P4"),
+            _ => None,
+        }) {
+            found.transposition = Some(Interval::from_name(interval)?);
         }
         Ok(found)
     }
 
-    /// The families this kind belongs to, nearest first and ending with
-    /// `Instrument`: a clarinet is a `WoodwindInstrument`.
-    pub fn families(&self) -> &'static [&'static str] {
-        kind_named(&self.kind).map_or(&[], |kind| kind.parents)
-    }
-
-    /// Whether this is an instrument of that kind or of a kind in that
-    /// family, as music21's `isinstance` answers.
     pub fn is_a(&self, class: &str) -> bool {
-        self.kind == class || self.families().contains(&class)
+        self.kind.class == class || self.kind.parents.contains(&class)
     }
 
     /// Sets the instrument's name, or takes it away.
@@ -227,79 +210,23 @@ impl Instrument {
     }
 }
 
-impl fmt::Display for Instrument {
-    /// music21's `str` of an instrument, less the part id a score gives it:
-    /// the part's name where it differs from the instrument's, then the
-    /// instrument's name.
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        if let Some(part) = &self.part_name
-            && self.name.as_ref() != Some(part)
-        {
-            write!(f, "{part}: ")?;
-        }
-        if let Some(name) = &self.name {
-            f.write_str(name)?;
-        }
-        Ok(())
-    }
-}
-
-/// Every run of consecutive words in `text`, shortest first and left to
-/// right within a length: music21's `_combinations`.
-fn word_runs(text: &str) -> Vec<String> {
-    let words: Vec<&str> = text.split_whitespace().collect();
-    let mut runs = Vec::new();
-    for size in 1..=words.len() {
-        for start in 0..=words.len() - size {
-            runs.push(words[start..start + size].join(" "));
-        }
-    }
-    runs
-}
-
-/// Resolve a General MIDI percussion key, preserving the specific drum
-/// even when several keys map to the same instrument class.
+/// A percussion key can select a drum class or a named sound. Keep the
+/// actual key even when multiple sounds belong to the same class.
 pub fn for_percussion_key(key: u8) -> Result<Instrument> {
-    percussion_key_instrument(key)
-        .ok_or_else(|| Error::Instrument(format!("{key} does not map to a valid instrument!")))?
-}
-
-/// The instrument a key of the General MIDI percussion map plays, and a
-/// bare unpitched percussion instrument carrying the key where the map
-/// names nothing at all: music21's `midiPitchToInstrument` asked with
-/// `raiseIfUnmapped=False`, which is how its MIDI reader asks.
-pub fn for_percussion_key_or_unmapped(key: u8) -> Instrument {
-    percussion_key_instrument(key)
-        .unwrap_or_else(|| {
-            Instrument::of_kind("UnpitchedPercussion").map(|mut bare| {
-                bare.set_percussion_pitch(Some(key));
-                bare
-            })
-        })
-        .unwrap_or_default()
-}
-
-/// The instrument or the named sound a key plays, and nothing for a key
-/// the map says nothing of. The inner result is the class lookup, which
-/// cannot fail for a class in the table.
-fn percussion_key_instrument(key: u8) -> Option<Result<Instrument>> {
-    if let Some((_, kind)) = tables::PERCUSSION_KEYS
-        .iter()
-        .find(|(named, _)| *named == key)
-    {
-        return Some(Instrument::of_kind(kind).map(|mut made| {
-            made.set_percussion_pitch(Some(key));
-            made
-        }));
-    }
-    let (_, sound) = tables::NAMED_SOUNDS
-        .iter()
-        .find(|(named, _)| *named == key)?;
-    Some(Instrument::of_kind("UnpitchedPercussion").map(|mut made| {
-        made.set_name(Some((*sound).to_string()));
-        made.set_percussion_pitch(Some(key));
-        made
-    }))
+    let mut instrument =
+        if let Some((_, class)) = tables::PERCUSSION_KEYS.iter().find(|(n, _)| *n == key) {
+            Instrument::of_kind(class)?
+        } else if let Some((_, name)) = tables::NAMED_SOUNDS.iter().find(|(n, _)| *n == key) {
+            let mut drum = Instrument::of_kind("UnpitchedPercussion")?;
+            drum.set_name(Some((*name).to_owned()));
+            drum
+        } else {
+            return Err(Error::Instrument(format!(
+                "{key} does not map to a valid instrument!"
+            )));
+        };
+    instrument.set_percussion_pitch(Some(key));
+    Ok(instrument)
 }
 
 #[cfg(test)]
