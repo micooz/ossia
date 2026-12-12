@@ -722,7 +722,11 @@ fn splitting_piano_staves_shares_meter_but_keeps_voices_and_clefs_separate() {
     assert_eq!(staves.len(), 2);
     assert_eq!(score.staff_groups()[0].parts(), [0, 1]);
     assert_eq!(score.staff_groups()[0].symbol(), Some("brace"));
-    for (staff, voice, pitch, sign) in [(staves[0], "1", "E5", "G"), (staves[1], "2", "C3", "F")] {
+    use crate::clef::ClefKind;
+    for (staff, voice, pitch, kind) in [
+        (staves[0], "1", "E5", ClefKind::TrebleClef),
+        (staves[1], "2", "C3", ClefKind::BassClef),
+    ] {
         assert_eq!(staff.kind(), StreamKind::PartStaff);
         assert_eq!(
             staff
@@ -754,11 +758,11 @@ fn splitting_piano_staves_shares_meter_but_keeps_voices_and_clefs_separate() {
             .leaves()
             .into_iter()
             .filter_map(|(_, el)| match el {
-                StreamElement::Clef(clef) => clef.sign(),
+                StreamElement::Clef(clef) => Some(clef.kind()),
                 _ => None,
             })
             .collect();
-        assert_eq!(clefs, [sign]);
+        assert_eq!(clefs, [kind]);
     }
 }
 
@@ -2233,4 +2237,48 @@ fn key_alterations_are_paired_with_only_their_own_written_accidentals() {
         values,
         [("sharp", 1.0), ("sharp-up", 0.75), ("half-flat", -0.5)]
     );
+}
+
+#[test]
+fn out_of_range_diatonic_transposition_is_a_read_error() {
+    let xml = Xml::parse(
+        "<transpose><diatonic>2147483646</diatonic><chromatic>1</chromatic></transpose>",
+    )
+    .unwrap();
+    assert!(transpose_interval(&xml).is_err());
+}
+
+#[test]
+fn unsupported_direction_types_do_not_create_spans_or_drop_the_next_note() {
+    let (measure, spans) = parse_measure_with_spanners(
+        r#"<measure>
+        <direction><direction-type><wedge type="invalid"/></direction-type></direction>
+        <direction><direction-type><bracket type="invalid"/></direction-type></direction>
+        <direction><direction-type><octave-shift type="invalid"/></direction-type></direction>
+        <direction><direction-type><pedal type="invalid"/></direction-type></direction>
+        <note><pitch><step>D</step><octave>4</octave></pitch><duration>1</duration></note>
+    </measure>"#,
+    )
+    .unwrap();
+    assert!(spans.is_empty());
+    assert_eq!(measure.items.len(), 1);
+    assert!(
+        matches!(&measure.items[0].element, StreamElement::Note(n) if n.pitch().name_with_octave()=="D4")
+    );
+}
+
+#[test]
+fn omitted_clef_lines_and_nonpitched_signs_follow_musicxml_import_defaults() {
+    use crate::clef::ClefKind;
+    for (sign, kind) in [
+        ("G", ClefKind::TrebleClef),
+        ("F", ClefKind::BassClef),
+        ("C", ClefKind::TenorClef),
+        ("TAB", ClefKind::TabClef),
+        ("none", ClefKind::NoClef),
+        ("jianpu", ClefKind::JianpuClef),
+    ] {
+        let xml = Xml::parse(&format!("<clef><sign>{sign}</sign></clef>")).unwrap();
+        assert_eq!(clef_of(&xml).unwrap().kind(), kind);
+    }
 }

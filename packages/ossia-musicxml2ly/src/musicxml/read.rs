@@ -4424,11 +4424,11 @@ pub(super) fn time_signature(written: &Xml) -> Result<Option<TimeSignature>> {
 /// music21's `xmlToClef`.
 pub(super) fn clef_of(written: &Xml) -> Result<Clef> {
     let sign = written.child_text("sign");
-    let mut clef = if matches!(
+    if matches!(
         sign.to_lowercase().as_str(),
         "tab" | "percussion" | "none" | "jianpu"
     ) {
-        Clef::from_string(sign, 0)?
+        Clef::from_string(sign, 0)
     } else {
         let line = match written.find("line") {
             Some(line) => line.stripped(),
@@ -4436,12 +4436,8 @@ pub(super) fn clef_of(written: &Xml) -> Result<Clef> {
             None => "4",
         };
         let octave_change = parse_int(written.child_text("clef-octave-change")).unwrap_or(0);
-        Clef::from_string(&format!("{sign}{line}"), octave_change)?
-    };
-    if let Some(color) = written.get("color") {
-        clef.set_color(Some(color.to_string()));
+        Clef::from_string(&format!("{sign}{line}"), octave_change)
     }
-    Ok(clef)
 }
 
 /// music21's `xmlToKeySignature`: a key where the mode is said and is one

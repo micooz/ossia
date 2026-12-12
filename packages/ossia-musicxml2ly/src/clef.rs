@@ -1,10 +1,4 @@
-//! Clefs: music21's `clef` module.
-//!
-//! A clef says which line of the staff a note is written on. music21 has a
-//! class for each clef it knows, and each differs from the others only in
-//! its sign, the line the sign sits on, how many octaves it transposes and
-//! the note on its lowest line, so here a [`Clef`] is those values and a
-//! [`ClefKind`] names the class they started as.
+//! Clefs used for MusicXML staff positions and LilyPond output.
 
 use crate::defaults::IntegerType;
 use crate::error::{Error, Result};
@@ -62,324 +56,74 @@ pub enum ClefKind {
     Treble8vbClef,
 }
 
-/// What a clef of one kind starts out as.
-struct KindRow {
-    kind: ClefKind,
-    class: &'static str,
-    /// Its ancestors up to `Clef`, nearest first.
-    parents: &'static [&'static str],
-    sign: Option<&'static str>,
-    line: Option<u8>,
-    octave_change: IntegerType,
-    lowest_line: Option<IntegerType>,
-}
-
-// music21's defaults, class by class.
-const KINDS: [KindRow; 24] = [
-    KindRow {
-        kind: ClefKind::Clef,
-        class: "Clef",
-        parents: &[],
-        sign: None,
-        line: None,
-        octave_change: 0,
-        lowest_line: None,
-    },
-    KindRow {
-        kind: ClefKind::NoClef,
-        class: "NoClef",
-        parents: &["Clef"],
-        sign: Some("none"),
-        line: None,
-        octave_change: 0,
-        lowest_line: None,
-    },
-    KindRow {
-        kind: ClefKind::PercussionClef,
-        class: "PercussionClef",
-        parents: &["Clef"],
-        sign: Some("percussion"),
-        line: None,
-        octave_change: 0,
-        lowest_line: Some(31),
-    },
-    KindRow {
-        kind: ClefKind::PitchClef,
-        class: "PitchClef",
-        parents: &["Clef"],
-        sign: None,
-        line: None,
-        octave_change: 0,
-        lowest_line: Some(31),
-    },
-    KindRow {
-        kind: ClefKind::CClef,
-        class: "CClef",
-        parents: &["PitchClef", "Clef"],
-        sign: Some("C"),
-        line: None,
-        octave_change: 0,
-        lowest_line: Some(31),
-    },
-    KindRow {
-        kind: ClefKind::FClef,
-        class: "FClef",
-        parents: &["PitchClef", "Clef"],
-        sign: Some("F"),
-        line: None,
-        octave_change: 0,
-        lowest_line: Some(31),
-    },
-    KindRow {
-        kind: ClefKind::GClef,
-        class: "GClef",
-        parents: &["PitchClef", "Clef"],
-        sign: Some("G"),
-        line: None,
-        octave_change: 0,
-        lowest_line: Some(31),
-    },
-    KindRow {
-        kind: ClefKind::JianpuClef,
-        class: "JianpuClef",
-        parents: &["NoClef", "Clef"],
-        sign: Some("jianpu"),
-        line: None,
-        octave_change: 0,
-        lowest_line: None,
-    },
-    KindRow {
-        kind: ClefKind::TabClef,
-        class: "TabClef",
-        parents: &["PitchClef", "Clef"],
-        sign: Some("TAB"),
-        line: Some(5),
-        octave_change: 0,
-        lowest_line: Some(31),
-    },
-    KindRow {
-        kind: ClefKind::AltoClef,
-        class: "AltoClef",
-        parents: &["CClef", "PitchClef", "Clef"],
-        sign: Some("C"),
-        line: Some(3),
-        octave_change: 0,
-        lowest_line: Some(25),
-    },
-    KindRow {
-        kind: ClefKind::Bass8vaClef,
-        class: "Bass8vaClef",
-        parents: &["FClef", "PitchClef", "Clef"],
-        sign: Some("F"),
-        line: Some(4),
-        octave_change: 1,
-        lowest_line: Some(26),
-    },
-    KindRow {
-        kind: ClefKind::Bass8vbClef,
-        class: "Bass8vbClef",
-        parents: &["FClef", "PitchClef", "Clef"],
-        sign: Some("F"),
-        line: Some(4),
-        octave_change: -1,
-        lowest_line: Some(12),
-    },
-    KindRow {
-        kind: ClefKind::BassClef,
-        class: "BassClef",
-        parents: &["FClef", "PitchClef", "Clef"],
-        sign: Some("F"),
-        line: Some(4),
-        octave_change: 0,
-        lowest_line: Some(19),
-    },
-    KindRow {
-        kind: ClefKind::CBaritoneClef,
-        class: "CBaritoneClef",
-        parents: &["CClef", "PitchClef", "Clef"],
-        sign: Some("C"),
-        line: Some(5),
-        octave_change: 0,
-        lowest_line: Some(21),
-    },
-    KindRow {
-        kind: ClefKind::FBaritoneClef,
-        class: "FBaritoneClef",
-        parents: &["FClef", "PitchClef", "Clef"],
-        sign: Some("F"),
-        line: Some(3),
-        octave_change: 0,
-        lowest_line: Some(21),
-    },
-    KindRow {
-        kind: ClefKind::FrenchViolinClef,
-        class: "FrenchViolinClef",
-        parents: &["GClef", "PitchClef", "Clef"],
-        sign: Some("G"),
-        line: Some(1),
-        octave_change: 0,
-        lowest_line: Some(33),
-    },
-    KindRow {
-        kind: ClefKind::GSopranoClef,
-        class: "GSopranoClef",
-        parents: &["GClef", "PitchClef", "Clef"],
-        sign: Some("G"),
-        line: Some(3),
-        octave_change: 0,
-        lowest_line: Some(29),
-    },
-    KindRow {
-        kind: ClefKind::MezzoSopranoClef,
-        class: "MezzoSopranoClef",
-        parents: &["CClef", "PitchClef", "Clef"],
-        sign: Some("C"),
-        line: Some(2),
-        octave_change: 0,
-        lowest_line: Some(27),
-    },
-    KindRow {
-        kind: ClefKind::SopranoClef,
-        class: "SopranoClef",
-        parents: &["CClef", "PitchClef", "Clef"],
-        sign: Some("C"),
-        line: Some(1),
-        octave_change: 0,
-        lowest_line: Some(29),
-    },
-    KindRow {
-        kind: ClefKind::SubBassClef,
-        class: "SubBassClef",
-        parents: &["FClef", "PitchClef", "Clef"],
-        sign: Some("F"),
-        line: Some(5),
-        octave_change: 0,
-        lowest_line: Some(17),
-    },
-    KindRow {
-        kind: ClefKind::TenorClef,
-        class: "TenorClef",
-        parents: &["CClef", "PitchClef", "Clef"],
-        sign: Some("C"),
-        line: Some(4),
-        octave_change: 0,
-        lowest_line: Some(23),
-    },
-    KindRow {
-        kind: ClefKind::TrebleClef,
-        class: "TrebleClef",
-        parents: &["GClef", "PitchClef", "Clef"],
-        sign: Some("G"),
-        line: Some(2),
-        octave_change: 0,
-        lowest_line: Some(31),
-    },
-    KindRow {
-        kind: ClefKind::Treble8vaClef,
-        class: "Treble8vaClef",
-        parents: &["GClef", "PitchClef", "Clef"],
-        sign: Some("G"),
-        line: Some(2),
-        octave_change: 1,
-        lowest_line: Some(38),
-    },
-    KindRow {
-        kind: ClefKind::Treble8vbClef,
-        class: "Treble8vbClef",
-        parents: &["GClef", "PitchClef", "Clef"],
-        sign: Some("G"),
-        line: Some(2),
-        octave_change: -1,
-        lowest_line: Some(24),
-    },
-];
-
 impl ClefKind {
-    fn row(self) -> &'static KindRow {
-        KINDS
-            .iter()
-            .find(|row| row.kind == self)
-            .expect("every kind has a row")
-    }
-
-    /// music21's class name for the kind: `"TrebleClef"`.
-    pub fn class_name(self) -> &'static str {
-        self.row().class
-    }
-
-    /// The classes above this one, nearest first, up to `Clef`.
-    pub fn parents(self) -> &'static [&'static str] {
-        self.row().parents
+    /// Also accept the long names recognized by the importer, with or
+    /// without their trailing "Clef".
+    fn from_name(lower: &str) -> Option<Self> {
+        match lower.strip_suffix("clef").unwrap_or(lower) {
+            "" => Some(Self::Clef),
+            "no" => Some(Self::NoClef),
+            "percussion" => Some(Self::PercussionClef),
+            "pitch" => Some(Self::PitchClef),
+            "c" => Some(Self::CClef),
+            "f" => Some(Self::FClef),
+            "g" => Some(Self::GClef),
+            "jianpu" => Some(Self::JianpuClef),
+            "tab" => Some(Self::TabClef),
+            "alto" => Some(Self::AltoClef),
+            "bass8va" => Some(Self::Bass8vaClef),
+            "bass8vb" => Some(Self::Bass8vbClef),
+            "bass" => Some(Self::BassClef),
+            "cbaritone" => Some(Self::CBaritoneClef),
+            "fbaritone" => Some(Self::FBaritoneClef),
+            "frenchviolin" => Some(Self::FrenchViolinClef),
+            "gsoprano" => Some(Self::GSopranoClef),
+            "mezzosoprano" => Some(Self::MezzoSopranoClef),
+            "soprano" => Some(Self::SopranoClef),
+            "subbass" => Some(Self::SubBassClef),
+            "tenor" => Some(Self::TenorClef),
+            "treble" => Some(Self::TrebleClef),
+            "treble8va" => Some(Self::Treble8vaClef),
+            "treble8vb" => Some(Self::Treble8vbClef),
+            _ => None,
+        }
     }
 }
 
-/// A clef: its sign, the line it sits on, the octaves it transposes and the
-/// note written on its lowest line.
 #[derive(Clone, Debug, PartialEq)]
-#[must_use]
 pub struct Clef {
     kind: ClefKind,
-    sign: Option<String>,
-    line: Option<u8>,
-    octave_change: IntegerType,
     lowest_line: Option<IntegerType>,
-    color: crate::display::Color,
-}
-
-impl Default for Clef {
-    /// music21's bare `Clef`, which says nothing.
-    fn default() -> Self {
-        Self::of_kind(ClefKind::Clef)
-    }
 }
 
 impl Clef {
-    /// A clef as music21's class for `kind` starts out.
-    pub fn of_kind(kind: ClefKind) -> Self {
-        let row = kind.row();
-        Self {
-            kind,
-            sign: row.sign.map(str::to_string),
-            line: row.line,
-            octave_change: row.octave_change,
-            lowest_line: row.lowest_line,
-            color: crate::display::Drawn(None),
-        }
+    fn of_kind(kind: ClefKind) -> Self {
+        use ClefKind::*;
+        let lowest_line = match kind {
+            ClefKind::Clef | NoClef | JianpuClef => None,
+            Bass8vbClef => Some(12),
+            SubBassClef => Some(17),
+            BassClef => Some(19),
+            CBaritoneClef | FBaritoneClef => Some(21),
+            TenorClef => Some(23),
+            AltoClef => Some(25),
+            Bass8vaClef => Some(26),
+            MezzoSopranoClef => Some(27),
+            SopranoClef | GSopranoClef => Some(29),
+            Treble8vbClef => Some(24),
+            FrenchViolinClef => Some(33),
+            Treble8vaClef => Some(38),
+            TrebleClef | PercussionClef | TabClef | PitchClef | CClef | FClef | GClef => Some(31),
+        };
+        Self { kind, lowest_line }
     }
 
-    /// Sets the colour the clef is drawn in.
-    pub fn set_color(&mut self, color: Option<String>) {
-        self.color.0 = color;
-    }
-
-    /// The kind of clef this started as.
     pub fn kind(&self) -> ClefKind {
         self.kind
     }
 
-    /// Whether this is a clef of that music21 class or one below it:
-    /// `is_a("GClef")` holds for a treble clef.
-    pub fn is_a(&self, class: &str) -> bool {
-        self.kind.class_name() == class || self.kind.parents().contains(&class)
-    }
-
-    /// Whether the clef places pitches, as every one below music21's
-    /// `PitchClef` does.
     pub fn places_pitches(&self) -> bool {
-        self.is_a("PitchClef")
-    }
-
-    /// Changes how many octaves the clef transposes. On a clef that places
-    /// pitches this moves its lowest line by the octaves it changed by, as
-    /// music21's does; setting the lowest line moves nothing.
-    pub fn set_octave_change(&mut self, octave_change: IntegerType) {
-        if self.places_pitches()
-            && let Some(lowest) = &mut self.lowest_line
-        {
-            let moved = octave_change.saturating_sub(self.octave_change);
-            *lowest = lowest.saturating_add(moved.saturating_mul(7));
-        }
-        self.octave_change = octave_change;
+        self.lowest_line.is_some() && self.kind != ClefKind::PercussionClef
     }
 
     /// The diatonic note number of the note on the lowest line: music21's
@@ -439,13 +183,8 @@ impl Clef {
                 (sign, line)
             }
             _ => {
-                return KINDS
-                    .iter()
-                    .find(|row| {
-                        let class = row.class.to_lowercase();
-                        class == lower || class == format!("{lower}clef")
-                    })
-                    .map(|row| Self::of_kind(row.kind))
+                return ClefKind::from_name(&lower)
+                    .map(Self::of_kind)
                     .ok_or_else(|| Error::Clef(format!("Could not find clef {written}")));
             }
         };
@@ -485,25 +224,15 @@ impl Clef {
             ('F', 5) => Some(ClefKind::SubBassClef),
             _ => None,
         };
-        let mut clef = match named {
-            Some(kind) => Self::of_kind(kind),
-            None => {
-                let family = match sign {
-                    'G' => ClefKind::GClef,
-                    'F' => ClefKind::FClef,
-                    'C' => ClefKind::CClef,
-                    _ => ClefKind::PitchClef,
-                };
-                let mut clef = Self::of_kind(family);
-                if family == ClefKind::PitchClef {
-                    clef.sign = Some(sign.to_string());
-                }
-                clef.line = Some(line);
-                clef
-            }
-        };
-        if octave_shift != 0 {
-            clef.set_octave_change(octave_shift);
+        let kind = named.unwrap_or(match sign {
+            'G' => ClefKind::GClef,
+            'F' => ClefKind::FClef,
+            'C' => ClefKind::CClef,
+            _ => ClefKind::PitchClef,
+        });
+        let mut clef = Self::of_kind(kind);
+        if let Some(lowest) = &mut clef.lowest_line {
+            *lowest = lowest.saturating_add(octave_shift.saturating_mul(7));
         }
         Ok(clef)
     }

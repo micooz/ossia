@@ -1,7 +1,6 @@
 //! Time signatures, additive groupings and bar lengths for MusicXML measures.
 
 mod sequence;
-mod tools;
 
 use sequence::MeterTerminal;
 
@@ -130,23 +129,14 @@ impl TimeSignature {
         }
         let beams = &self.beam_sequence;
         self.beam_sequence = match numerator {
-            2..=4 => {
-                let mut beams = beams.partitioned_by_count(numerator as usize)?;
+            2..=5 => {
+                let mut beams = if numerator == 5 {
+                    beams.partitioned_by_list(&[2, 3])?
+                } else {
+                    beams.partitioned_by_count(numerator)?
+                };
                 if denominator == 4 {
-                    for index in 0..beams.len() {
-                        let divided = beams.parts()[index].subdivide_by_count(2)?;
-                        beams = beams.set_index(index, divided)?;
-                    }
-                }
-                beams
-            }
-            5 => {
-                let mut beams = beams.partitioned_by_list(&[2, 3])?;
-                if denominator == 4 {
-                    for (index, count) in [2, 3].into_iter().enumerate() {
-                        let divided = beams.parts()[index].subdivide_by_count(count)?;
-                        beams = beams.set_index(index, divided)?;
-                    }
+                    beams.subdivide_quarter_beams()?;
                 }
                 beams
             }
@@ -170,31 +160,20 @@ impl TimeSignature {
         let numerator = self.numerator;
         let compound = self.favor_compound;
         let beats = &self.beat_sequence;
-        self.beat_sequence = if self.display_sequence.len() == 1 {
-            match numerator {
-                2 => beats.partitioned_by_count(2)?,
+        // An additive meter already holds its written beat groups.
+        if self.display_sequence.parts().len() == 1 {
+            self.beat_sequence = match numerator {
                 6 if compound => beats.partitioned_by_count(2)?,
                 3 if compound => beats.partitioned_by_count(1)?,
                 3 => beats.partitioned_by_list(&[1, 1, 1])?,
-                9 if compound => beats.partitioned_by_list(&[3, 3, 3])?,
-                4 => beats.partitioned_by_count(4)?,
                 12 if compound => beats.partitioned_by_count(4)?,
-                other if other >= 15 && other.is_multiple_of(3) && compound => {
+                other if other >= 9 && other.is_multiple_of(3) && compound => {
                     beats.partitioned_by_list(&vec![3; (other / 3) as usize])?
                 }
-                other => beats.partitioned_by_count(other as usize)?,
-            }
-        } else {
-            let written: Vec<String> = self
-                .display_sequence
-                .parts()
-                .iter()
-                .map(|part| format!("{}/{}", part.numerator(), part.denominator()))
-                .collect();
-            let borrowed: Vec<&str> = written.iter().map(String::as_str).collect();
-            beats.partitioned_by_parts(&borrowed)?
-        };
-        if self.beat_sequence.len() > 1 {
+                other => beats.partitioned_by_count(other)?,
+            };
+        }
+        if self.beat_sequence.parts().len() > 1 {
             // music21 forgives a bar written in notes shorter than a 128th
             // for being too short to divide again, and nothing else.
             match self.beat_sequence.subdivided_partitions_equal() {
@@ -348,7 +327,7 @@ impl TimeSignature {
         // additively says what it was written as. The parts come back in
         // the order they were written, which is what makes `2/8+3/8` and
         // `3/8+2/8` different meters rather than two spellings of `5/8`.
-        if self.display_sequence.len() > 1 {
+        if self.display_sequence.parts().len() > 1 {
             return self.display_sequence.partition_display();
         }
         format!("{}/{}", self.numerator, self.denominator)

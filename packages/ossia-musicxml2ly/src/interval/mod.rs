@@ -1,15 +1,11 @@
-pub(crate) mod chromaticinterval;
-pub(crate) mod diatonicinterval;
-pub(crate) mod direction;
-pub(crate) mod genericinterval;
-pub(crate) mod specifier;
+mod chromaticinterval;
+mod genericinterval;
+mod specifier;
 
 pub(crate) mod constants;
-
 pub(crate) use chromaticinterval::ChromaticInterval;
-pub(crate) use diatonicinterval::DiatonicInterval;
-pub(crate) use genericinterval::GenericInterval;
-pub(crate) use specifier::Specifier;
+use genericinterval::GenericInterval;
+use specifier::Specifier;
 
 use crate::error::{Error, Result};
 use crate::{
@@ -18,62 +14,37 @@ use crate::{
     stepname::StepName,
 };
 
-/// Direction of a directed interval.
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub enum IntervalDirection {
-    /// The end pitch is lower than the start pitch.
-    Descending = -1,
-    /// The interval is an oblique unison.
-    Oblique = 0,
-    /// The end pitch is higher than the start pitch.
-    Ascending = 1,
-}
-
+/// MusicXML transposition keeps both the staff distance and the sounding size.
+/// Fractional pitch bends are stored separately as chromatic intervals.
 #[derive(Clone, Debug)]
-/// A directed musical interval with diatonic spelling and chromatic size.
-#[must_use]
 pub struct Interval {
     pub(crate) implicit_diatonic: bool,
-    pub(crate) diatonic: DiatonicInterval,
-    pub(crate) chromatic: ChromaticInterval,
+    generic: GenericInterval,
+    specifier: Specifier,
+    semitones: IntegerType,
 }
 
 impl PartialEq for Interval {
-    /// Two intervals are the same when they are the same written distance
-    /// and the same sounding one, which is music21's own comparison — the
-    /// pitches an interval was built between are not part of what it is.
     fn eq(&self, other: &Self) -> bool {
-        self.diatonic == other.diatonic && self.chromatic == other.chromatic
+        self.generic == other.generic
+            && self.specifier == other.specifier
+            && self.semitones == other.semitones
     }
 }
 
 fn specifier_from_generic_chromatic(
     g_int: &GenericInterval,
-    c_int: &ChromaticInterval,
+    semitones: IntegerType,
 ) -> Result<Specifier> {
-    let normal_semis = StepName::ALL[(g_int.simple_undirected() - 1) as usize].step_ref()
-        + 12 * g_int.simple_steps_and_octaves().1;
-
-    let c_direction = c_int.direction();
-
-    let these_semis = if g_int.direction() != c_direction
-        && g_int.direction() != direction::Direction::Oblique
-        && c_direction != direction::Direction::Oblique
-    {
-        -c_int.undirected()
-    } else if g_int.undirected() == 1 {
-        c_int.directed()
-    } else {
-        c_int.undirected()
+    // A descending unison always measures a downward alteration.
+    let directed = match g_int.directed() {
+        -1 => -i64::from(semitones).abs(),
+        n if n < 0 => -i64::from(semitones),
+        _ => i64::from(semitones),
     };
-
-    let rounding_error = if c_int.undirected() > 0.0 {
-        0.0001
-    } else {
-        -0.0001
-    };
-    // Saturating, so a count no specifier reaches is refused, not wrapped.
-    let diff = ((these_semis + rounding_error).round() as IntegerType).saturating_sub(normal_semis);
+    let diff = directed - i64::from(g_int.base_semitones()?);
+    let diff = IntegerType::try_from(diff)
+        .map_err(|_| Error::Interval("interval alteration is too large".into()))?;
 
     if g_int.is_perfectable() {
         specifier_at(
@@ -116,15 +87,8 @@ const MAJOR_SPECIFIERS: [Specifier; 10] = [
     Specifier::QuadrupleAugmented,
 ];
 
-/// The quality at a place in one of those tables.
-///
-/// music21 indexes the table with a plain Python subscript, so a note flatter
-/// than the widest diminished it can spell does not raise — the index goes
-/// negative and Python counts back from the end, which answers an augmented
-/// interval for a flattened one. It is a strange answer and it is the one
-/// music21 gives, and the interval's own cent shift still says how far off
-/// the note really is. Only an index off the sharp end raises, as it does
-/// upstream.
+/// Negative indices count back from the end of the quality table, as
+/// in music21. Reject indices outside either end of the table.
 fn specifier_at(
     table: &[Specifier],
     index: IntegerType,
@@ -139,24 +103,6 @@ fn specifier_at(
         )));
     }
     Ok(table[wrapped as usize])
-}
-
-/// Reads the quality off a generic and a chromatic interval together:
-/// music21's `intervalsToDiatonic`, so a third of four semitones is major.
-pub fn intervals_to_diatonic(
-    g_int: &GenericInterval,
-    c_int: &ChromaticInterval,
-) -> Result<DiatonicInterval> {
-    let specifier = specifier_from_generic_chromatic(g_int, c_int)?;
-    Ok(DiatonicInterval::new(specifier, g_int))
-}
-
-/// The simplest quality and generic size for a semitone count: music21's
-/// `convertSemitoneToSpecifierGeneric`, so `6` is a diminished fifth and
-/// `-14` a descending major ninth.
-pub fn convert_semitone_to_specifier_generic(count: FloatType) -> (Specifier, IntegerType) {
-    let (specifier, generic, _) = convert_semitone_to_specifier_generic_microtone(count);
-    (specifier, generic)
 }
 
 /// The quality and generic size of a whole number of semitones within one
@@ -178,44 +124,17 @@ fn semitones_to_specifier_generic(size: IntegerType) -> (Specifier, IntegerType)
     }
 }
 
-/// Like [`convert_semitone_to_specifier_generic`] for a fractional semitone
-/// count, returning the leftover in cents as well: music21's
-/// `convertSemitoneToSpecifierGenericMicrotone`, so `2.5` is a major second
-/// and fifty cents, and `-2.5` a descending minor third and fifty.
-pub fn convert_semitone_to_specifier_generic_microtone(
-    count: FloatType,
-) -> (Specifier, IntegerType, FloatType) {
-    let dir_scale = if count < 0.0 { -1 } else { 1 };
-    let mut whole = count.floor();
-    let mut cents = (count - whole) * 100.0;
-    if cents > 50.0 {
-        cents -= 100.0;
-        whole += 1.0;
-    }
-    // Unsigned, as the least integer has no positive of its own.
-    let whole = (whole as IntegerType).unsigned_abs();
-    let size = (whole % 12) as IntegerType;
-    let octave = (whole / 12) as IntegerType;
-    let (specifier, generic) = semitones_to_specifier_generic(size);
-    (specifier, (generic + octave * 7) * dir_scale, cents)
-}
-
 /// The step letter and octave of a diatonic note number, counting `C0` as
 /// `1`: music21's `convertDiatonicNumberToStep`, so `15` is `C` in octave
 /// `2`, `0` is `B` in octave `-1`, and `-19` is `D` in octave `-3`.
-pub fn convert_diatonic_number_to_step(dn: IntegerType) -> (char, IntegerType) {
-    let zero_based = dn - 1;
-    let octave = zero_based.div_euclid(7);
+fn convert_diatonic_number_to_step(dn: IntegerType) -> (char, IntegerType) {
+    let zero_based = i64::from(dn) - 1;
+    let octave = zero_based.div_euclid(7) as IntegerType;
     let step = StepName::ALL[zero_based.rem_euclid(7) as usize].as_char();
     (step, octave)
 }
 
 impl Interval {
-    /// The generic half of the interval.
-    pub fn generic(&self) -> &GenericInterval {
-        &self.diatonic.generic
-    }
-
     /// Builds an interval from a generic size and a semitone count: music21's
     /// `intervalFromGenericAndChromatic`, so a third of four semitones is a
     /// major third and a fifth of six a diminished fifth. Negative values
@@ -225,12 +144,12 @@ impl Interval {
         semitones: IntegerType,
     ) -> Result<Self> {
         let generic = GenericInterval::from_int(generic)?;
-        let chromatic = ChromaticInterval::from_int(semitones);
-        let diatonic = intervals_to_diatonic(&generic, &chromatic)?;
+        let specifier = specifier_from_generic_chromatic(&generic, semitones)?;
         Ok(Self {
             implicit_diatonic: false,
-            diatonic,
-            chromatic,
+            generic,
+            specifier,
+            semitones,
         })
     }
 
@@ -239,67 +158,70 @@ impl Interval {
         let name = name.as_ref();
         let (specifier, number) = parse_plain_interval_name(name)
             .ok_or_else(|| Error::Interval(format!("invalid interval {name:?}")))?;
-        let diatonic = GenericInterval::from_int(number)?.get_diatonic(specifier);
-        let chromatic = diatonic.get_chromatic()?;
+        let generic = GenericInterval::from_int(number)?;
+        let adjustment = if generic.is_perfectable() {
+            specifier.semitones_above_perfect()?
+        } else {
+            specifier.semitones_above_major()?
+        };
+        let size = generic
+            .base_semitones()?
+            .checked_add(adjustment)
+            .ok_or_else(|| Error::Interval(format!("interval {name} is too large")))?;
+        let semitones = if number < 0 { -size } else { size };
         Ok(Self {
             implicit_diatonic: false,
-            diatonic,
-            chromatic,
+            generic,
+            specifier,
+            semitones,
         })
     }
 
-    /// Creates an implicit diatonic interval from a chromatic semitone count.
+    /// Infer a conventional spelling when only the chromatic size is written.
     pub fn from_semitones(semitones: IntegerType) -> Result<Self> {
-        let chromatic = ChromaticInterval::from_int(semitones);
-        let diatonic = chromatic.get_diatonic();
+        let size = semitones.unsigned_abs();
+        let (specifier, simple) = semitones_to_specifier_generic((size % 12) as IntegerType);
+        let steps = simple + (size / 12) as IntegerType * 7;
+        let generic = GenericInterval::from_int(if semitones < 0 { -steps } else { steps })?;
         Ok(Self {
             implicit_diatonic: true,
-            diatonic,
-            chromatic,
+            generic,
+            specifier,
+            semitones,
         })
     }
 
-    /// Returns the directed chromatic size in semitones, fractional for a
-    /// microtonal interval.
     pub fn semitones(&self) -> FloatType {
-        self.chromatic.semitones
+        FloatType::from(self.semitones)
     }
 
     /// Returns the compact name with music21's direction sign, such as `"m-6"`.
     pub fn directed_name(&self) -> String {
-        format!(
-            "{}{}",
-            self.diatonic.specifier.prefix(),
-            self.generic().directed()
-        )
+        format!("{}{}", self.specifier.prefix(), self.generic.directed())
     }
 
     /// Transpose the written pitch, respelling alterations beyond four semitones.
     pub fn transpose_pitch(&self, p: &Pitch) -> Result<Pitch> {
         if self.implicit_diatonic {
-            return self.chromatic.transpose_pitch(p);
+            let mut moved = p.clone();
+            moved.set_ps(p.ps() + self.semitones());
+            if p.octave().is_none() {
+                moved.octave_setter(None);
+            }
+            return Ok(moved);
         }
 
         let use_implicit_octave = p.octave().is_none();
-        // A true unison, or any whole number of octaves: the accidental of
-        // what comes back is written the way the accidental it came from was.
-        let whole_semitones = self.chromatic.semitones == self.chromatic.semitones.trunc();
-        let inherit_accidental_display = self.diatonic.specifier == Specifier::Perfect
-            && self.generic().simple_undirected() == 1
-            && whole_semitones;
-        // A microtonal interval already says how many cents the answer sits
-        // from its written value, so the cents the pitch came with are not
-        // carried across on top of them — music21 says the same, and it is
-        // what keeps a scale realized a quarter-tone at a time from piling
-        // the whole walk into one note's microtone.
-        let cents_origin = if p.is_twelve_tone() || !whole_semitones {
+        let inherit_accidental_display =
+            self.specifier == Specifier::Perfect && self.generic.simple_undirected() == 1;
+        let cents_origin = if p.is_twelve_tone() {
             0.0
         } else {
             p.microtone().map_or(0.0, crate::pitch::Microtone::cents)
         };
         let new_dnn = p
             .checked_diatonic_note_number()
-            .and_then(|dnn| dnn.checked_add(self.diatonic.generic.staff_distance()))
+            .and_then(|dnn| dnn.checked_add(self.generic.staff_distance()))
             .ok_or_else(|| {
                 Error::Interval(format!(
                     "cannot move {} past the last octave an integer counts",
@@ -309,7 +231,7 @@ impl Interval {
         let (new_step, new_octave) = convert_diatonic_number_to_step(new_dnn);
         let mut pitch2 = Pitch::from_step(new_step, new_octave)?;
         let origin_ps = p.ps() - cents_origin / 100.0;
-        let mut half_steps_to_fix = self.chromatic.semitones - (pitch2.ps() - origin_ps);
+        let mut half_steps_to_fix = self.semitones() - (pitch2.ps() - origin_ps);
         while half_steps_to_fix >= 12.0 {
             half_steps_to_fix -= 12.0;
             pitch2.octave_setter(Some(pitch2.octave().unwrap_or(4) - 1));
@@ -384,7 +306,7 @@ fn parse_plain_interval_name(value: &str) -> Option<(Specifier, IntegerType)> {
             // in the name it stands -- which is music21's own reading.
             descending = true;
         } else if let Some(digit) = character.to_digit(10) {
-            number = number * 10 + digit as IntegerType;
+            number = number.checked_mul(10)?.checked_add(digit as IntegerType)?;
             digits += 1;
         } else if digits > 0 || !character.is_ascii_alphabetic() {
             // A letter after the number, or anything that is not a letter at

@@ -14,7 +14,7 @@ use duration::{duration_dots, duration_type, python_repr, quarter_length_repr};
 
 use crate::bar::{BarlineType, RepeatDirection};
 use crate::chord::Chord;
-use crate::clef::Clef;
+use crate::clef::{Clef, ClefKind};
 use crate::defaults::FloatType;
 use crate::duration::Duration;
 use crate::error::{Error, Result};
@@ -2653,25 +2653,19 @@ fn post_events(tie: Option<TieType>, expressions: &[Expression]) -> Vec<String> 
 
 /// `lyEmbeddedScmFromClef`.
 fn clef_scheme(clef: &Clef) -> String {
-    let kind = clef.kind();
-    let classes: Vec<&str> = std::iter::once(kind.class_name())
-        .chain(kind.parents().iter().copied())
-        .collect();
-    let name = [
-        ("Treble8vbClef", "treble_8"),
-        ("Treble8vaClef", "treble^8"),
-        ("TrebleClef", "treble"),
-        ("Bass8vbClef", "bass_8"),
-        ("Bass8vaClef", "bass^8"),
-        ("BassClef", "bass"),
-        ("AltoClef", "alto"),
-        ("TenorClef", "tenor"),
-        ("SopranoClef", "soprano"),
-        ("PercussionClef", "percussion"),
-    ]
-    .iter()
-    .find(|(class, _)| classes.contains(class))
-    .map_or("", |(_, name)| name);
+    let name = match clef.kind() {
+        ClefKind::Treble8vbClef => "treble_8",
+        ClefKind::Treble8vaClef => "treble^8",
+        ClefKind::TrebleClef => "treble",
+        ClefKind::Bass8vbClef => "bass_8",
+        ClefKind::Bass8vaClef => "bass^8",
+        ClefKind::BassClef => "bass",
+        ClefKind::AltoClef => "alto",
+        ClefKind::TenorClef => "tenor",
+        ClefKind::SopranoClef => "soprano",
+        ClefKind::PercussionClef => "percussion",
+        _ => "",
+    };
     format!("\\clef {}\n", quote(name))
 }
 

@@ -1,17 +1,9 @@
-//! The chromatic half of an interval: a signed semitone count, music21's
-//! `interval.ChromaticInterval`.
-
+//! Fractional chromatic changes on MusicXML bends.
 use crate::{
-    defaults::{FloatType, IntegerType},
+    defaults::FloatType,
     error::{Error, Result},
-    pitch::Pitch,
 };
 
-use super::{diatonicinterval::DiatonicInterval, direction::Direction};
-
-/// How far from a whole number a semitone count may drift before it stops
-/// counting as that whole number, standing in for music21's
-/// `if semitones == int(semitones)`.
 const WHOLE_SEMITONE_TOLERANCE: FloatType = 1e-9;
 
 /// A signed number of semitones, fractional for microtonal intervals.
@@ -39,56 +31,5 @@ impl ChromaticInterval {
             semitones
         };
         Ok(Self { semitones })
-    }
-
-    /// A chromatic interval of a whole number of semitones.
-    pub fn from_int(semitones: IntegerType) -> Self {
-        Self {
-            semitones: FloatType::from(semitones),
-        }
-    }
-
-    /// The signed semitone count: music21's `directed`.
-    pub fn directed(&self) -> FloatType {
-        self.semitones
-    }
-
-    /// The semitone count without its sign.
-    pub fn undirected(&self) -> FloatType {
-        self.semitones.abs()
-    }
-
-    /// Ascending, descending, or oblique for no semitones at all.
-    pub fn direction(&self) -> Direction {
-        if self.semitones > 0.0 {
-            Direction::Ascending
-        } else if self.semitones < 0.0 {
-            Direction::Descending
-        } else {
-            Direction::Oblique
-        }
-    }
-
-    /// The simplest diatonic spelling of the semitone count, as music21's
-    /// `getDiatonic` reads it: six semitones are a diminished fifth, one a
-    /// minor second, and a microtonal count is rounded to the nearest of
-    /// those.
-    pub fn get_diatonic(&self) -> DiatonicInterval {
-        let (specifier, generic) = super::convert_semitone_to_specifier_generic(self.semitones);
-        let generic = super::GenericInterval::from_int(generic)
-            .unwrap_or_else(|_| super::GenericInterval::from_int(1).expect("P1 is valid"));
-        DiatonicInterval::new(specifier, &generic)
-    }
-
-    /// Moves a pitch by the semitone count, respelling it from its new pitch
-    /// space the way music21's chromatic `transposePitch` does. A pitch
-    /// without an octave keeps having none.
-    pub fn transpose_pitch(&self, pitch: &Pitch) -> Result<Pitch> {
-        let mut p_out = pitch.clone();
-        p_out.set_ps(pitch.ps() + self.semitones);
-        if pitch.octave().is_none() {
-            p_out.octave_setter(None);
-        }
-        Ok(p_out)
     }
 }

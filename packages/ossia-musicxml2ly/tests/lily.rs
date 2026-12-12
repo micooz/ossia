@@ -1282,3 +1282,44 @@ fn hooks_on_sixteenths_share_one_pair_of_beam_brackets() {
     assert_eq!(text.matches('[').count(), 1);
     assert_eq!(text.matches(']').count(), 1);
 }
+
+#[test]
+fn timing_changes_are_abandoned_for_misaligned_or_unrepresentable_bars() {
+    let upper = metered_part(&[4.0, 5.0, 4.0], 4);
+    let mut renumbered = metered_part(&[4.0, 4.0], 4);
+    let mut last = Stream::with_kind(StreamKind::Measure);
+    last.set_number(4);
+    last.insert(0.0, Rest::new(Duration::new(4.0).unwrap()));
+    renumbered.insert(8.0, last);
+    for lower in [
+        renumbered,
+        metered_part(&[4.0, 4.0], 4),
+        metered_part(&[4.0, 16.0 / 3.0, 4.0], 4),
+    ] {
+        let mut converter = Converter::new();
+        converter
+            .prepare_irregular_measures(&[&upper, &lower])
+            .unwrap();
+        assert!(converter.irregular_measures.is_empty());
+    }
+}
+
+#[test]
+fn octave_clefs_and_soprano_use_distinct_engraving_names() {
+    for (name, shift, expected) in [
+        ("G2", 1, "treble^8"),
+        ("F4", -1, "bass_8"),
+        ("C1", 0, "soprano"),
+    ] {
+        let clef = Clef::from_string(name, shift).unwrap();
+        assert_eq!(clef_scheme(&clef).trim(), format!(r#"\clef "{expected}""#));
+    }
+}
+
+#[test]
+fn tab_and_absent_clefs_do_not_introduce_a_pitched_clef() {
+    for sign in ["TAB", "none"] {
+        let clef = Clef::from_string(sign, 0).unwrap();
+        assert_eq!(clef_scheme(&clef).trim(), r#"\clef """#, "{sign}");
+    }
+}

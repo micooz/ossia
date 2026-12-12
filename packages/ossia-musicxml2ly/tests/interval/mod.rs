@@ -91,3 +91,92 @@ fn chromatic_transposition_keeps_an_unspecified_octave_across_c() {
     assert_eq!(moved.name_with_octave(), "C");
     assert_eq!(moved.octave(), None);
 }
+
+#[test]
+fn inferred_spelling_keeps_the_direction_of_compound_and_chromatic_intervals() {
+    for (semitones, name) in [
+        (0, "P1"),
+        (4, "M3"),
+        (5, "P4"),
+        (6, "d5"),
+        (7, "P5"),
+        (8, "m6"),
+        (9, "M6"),
+        (10, "m7"),
+        (-14, "M-9"),
+        (25, "m16"),
+        (-23, "M-14"),
+    ] {
+        let interval = Interval::from_semitones(semitones).unwrap();
+        assert_eq!(interval.directed_name(), name);
+    }
+    for (generic, semitones, name) in [(1, -1, "d1"), (-3, -4, "M-3"), (3, 3, "m3"), (2, -1, "dd2")]
+    {
+        let interval = Interval::from_generic_and_chromatic(generic, semitones).unwrap();
+        assert_eq!(interval.directed_name(), name);
+    }
+}
+
+#[test]
+fn a_named_transposition_preserves_residual_cents_and_an_explicit_natural() {
+    let source = Pitch::from_number(60.25).unwrap();
+    let moved = Interval::from_name("M3")
+        .unwrap()
+        .transpose_pitch(&source)
+        .unwrap();
+    assert_eq!(moved.name_with_octave(), "E4");
+    assert_eq!(moved.ps(), 64.25);
+    let mut natural = Pitch::from_name("Fn4").unwrap();
+    natural
+        .written_accidental_mut()
+        .unwrap()
+        .set_display_status(Some(true));
+    let moved = Interval::from_name("P-8")
+        .unwrap()
+        .transpose_pitch(&natural)
+        .unwrap();
+    assert_eq!(moved.name_with_octave(), "F3");
+    assert_eq!(
+        moved.written_accidental().unwrap().display_status(),
+        Some(true)
+    );
+}
+
+#[test]
+fn invalid_or_oversized_interval_names_are_rejected() {
+    for name in ["M", "M0", "3M", "M?3", "A999999999999", "P2147483647"] {
+        assert!(
+            matches!(Interval::from_name(name), Err(Error::Interval(_))),
+            "{name}"
+        );
+    }
+}
+
+#[test]
+fn out_of_range_alterations_and_octaves_return_interval_errors() {
+    for (generic, semitones) in [(1, 5), (1, -14), (3, 9), (3, -12)] {
+        assert!(
+            matches!(
+                Interval::from_generic_and_chromatic(generic, semitones),
+                Err(Error::Interval(_))
+            ),
+            "{generic}, {semitones}"
+        );
+    }
+    let source = Pitch::from_name("C2147483647").unwrap();
+    assert!(matches!(
+        Interval::from_name("P8").unwrap().transpose_pitch(&source),
+        Err(Error::Interval(_))
+    ));
+}
+
+#[test]
+fn a_transposition_beyond_quadruple_sharp_respells_the_sounding_pitch() {
+    let source = Pitch::from_name("C#4").unwrap();
+    let moved = Interval::from_name("AAAA1")
+        .unwrap()
+        .transpose_pitch(&source)
+        .unwrap();
+    assert_eq!(moved.name_with_octave(), "F4");
+    assert_eq!(moved.ps(), source.ps() + 4.0);
+}

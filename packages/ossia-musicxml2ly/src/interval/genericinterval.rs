@@ -1,10 +1,10 @@
 //! The generic half of an interval: a signed staff distance in scale steps,
 //! music21's `interval.GenericInterval`.
 
-use crate::error::{Error, Result};
-
-use super::{
-    IntegerType, diatonicinterval::DiatonicInterval, direction::Direction, specifier::Specifier,
+use crate::{
+    defaults::IntegerType,
+    error::{Error, Result},
+    stepname::StepName,
 };
 
 /// A directed interval counted in scale steps: `3` is a third up, `-3` a
@@ -16,36 +16,24 @@ pub struct GenericInterval {
 }
 
 impl GenericInterval {
-    /// The signed step count: music21's `value` and `directed`.
-    pub fn value(&self) -> IntegerType {
+    pub fn directed(&self) -> IntegerType {
         self.value
     }
 
-    /// The signed step count.
-    pub fn directed(&self) -> IntegerType {
-        self.value()
-    }
-
-    /// The step count without its sign.
-    pub fn undirected(&self) -> IntegerType {
-        self.value().abs()
-    }
-
-    /// Ascending, descending, or oblique for a unison.
-    pub fn direction(&self) -> Direction {
-        let directed = self.directed();
-        if directed == 1 {
-            Direction::Oblique
-        } else if directed < 0 {
-            Direction::Descending
-        } else {
-            Direction::Ascending
-        }
-    }
-
-    /// The interval within one octave, without the sign.
     pub fn simple_undirected(&self) -> IntegerType {
-        self.simple_steps_and_octaves().0
+        (self.value.abs() - 1) % 7 + 1
+    }
+
+    /// Semitones in the corresponding perfect or major interval.
+    pub fn base_semitones(&self) -> Result<IntegerType> {
+        let octaves = (self.value.abs() - 1) / 7;
+        let step = StepName::ALL[(self.simple_undirected() - 1) as usize];
+        octaves
+            .checked_mul(12)
+            .and_then(|offset| offset.checked_add(step.step_ref()))
+            .ok_or_else(|| {
+                Error::Interval(format!("a generic interval of {} is too large", self.value))
+            })
     }
 
     /// The signed number of staff positions moved: a third is `2`, a
@@ -65,11 +53,6 @@ impl GenericInterval {
         matches!(self.simple_undirected(), 1 | 4 | 5)
     }
 
-    /// Pairs the interval with a quality.
-    pub fn get_diatonic(&self, spec: Specifier) -> DiatonicInterval {
-        DiatonicInterval::new(spec, self)
-    }
-
     pub(crate) fn from_int(value: IntegerType) -> Result<Self> {
         if value == 0 {
             return Err(Error::Interval("The Zeroth is not an interval".to_owned()));
@@ -81,16 +64,5 @@ impl GenericInterval {
             )));
         }
         Ok(Self { value })
-    }
-
-    pub(crate) fn simple_steps_and_octaves(&self) -> (IntegerType, IntegerType) {
-        let undirected = self.undirected();
-        let mut octaves = undirected / 7;
-        let mut steps = undirected % 7;
-        if steps == 0 {
-            octaves -= 1;
-            steps = 7;
-        }
-        (steps, octaves)
     }
 }
