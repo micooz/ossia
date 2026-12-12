@@ -54,6 +54,17 @@ fn musicxml_source_paths_are_not_carried_into_converted_headers() {
 }
 
 #[test]
+fn musicxml_conversion_repairs_orphan_slashed_grace_commands_only() {
+    let converted = "\\score { { \\slashed { d'8 } {} \\slashedGrace { e'8 } c'2. }\n% \\slashed\n\\header { title = \"\\slashed\" }\n% To create MIDI output, uncomment the following line:\n% \\midi { \\tempo 4 = 100 }\n}\n";
+    let normalized =
+        source::normalize_conversion(converted, Path::new("/scratch"), InputFormat::MusicXml)
+            .unwrap();
+    assert!(normalized.contains("\\slashedGrace { d'8 } {} \\slashedGrace { e'8 }"));
+    assert!(normalized.contains("% \\slashed\n"));
+    assert!(normalized.contains("title = \"\\slashed\""));
+}
+
+#[test]
 fn musicxml_conversion_activates_only_the_generated_tempo_block() {
     let converted = "\\score { { c'1 }\n  % To create MIDI output, uncomment the following line:\n  % \\midi { \\tempo 4 = 96.5 }\n}\n";
     let expected = "\\score { { c'1 }\n  \\midi { \\tempo 4 = 96.5 }\n}\n";

@@ -446,7 +446,18 @@ pub(crate) fn normalize_conversion(
             "unexpected musicxml2ly MIDI template",
         ));
     }
-    Ok(midi.replace(&text, "$1$2").into_owned())
+    let mut text = midi.replace(&text, "$1$2").into_owned();
+    // musicxml2ly emits `\slashed` for slashed grace groups without a
+    // following note, although LilyPond names that function `\slashedGrace`.
+    let commands: Vec<_> = ossia_score::tokenize(&text)
+        .into_iter()
+        .filter(|token| token.raw == "\\slashed")
+        .map(|token| token.byte_start..token.byte_end)
+        .collect();
+    for range in commands.into_iter().rev() {
+        text.replace_range(range, "\\slashedGrace");
+    }
+    Ok(text)
 }
 
 pub(crate) fn normalize_svg(

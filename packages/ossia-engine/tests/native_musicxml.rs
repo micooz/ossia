@@ -6,6 +6,45 @@ const LEAD_SHEET: &str = include_str!("../../../tests/fixtures/musicxml/chinese-
 
 #[test]
 #[ignore = "requires native LilyPond 2.26.0"]
+fn native_musicxml_import_renders_orphan_slashed_grace() {
+    use ossia_engine::{CompileOptions, RenderFormat};
+    let root = PathBuf::from(std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").unwrap());
+    let work = tempfile::tempdir().unwrap();
+    let run = RunContext::default();
+    let engine = Engine::verify(&root, &work.path().join("scratch"), &run).unwrap();
+    let report = engine
+        .convert(
+            include_bytes!("../../../tests/fixtures/musicxml/orphan-slashed-grace.musicxml"),
+            InputFormat::MusicXml,
+            None,
+            &run,
+        )
+        .unwrap();
+    let source = report.source.unwrap();
+    assert!(source.contains("\\slashedGrace { d8 }"), "{source}");
+    let snapshot = SourceSnapshot::new(DocumentId::new(), source.into_bytes()).unwrap();
+    let render = engine
+        .compile(
+            &snapshot,
+            &CompileOptions {
+                formats: vec![RenderFormat::Svg, RenderFormat::Midi],
+                point_and_click: true,
+            },
+            &work.path().join("assets"),
+            &run,
+        )
+        .unwrap();
+    assert!(
+        render.format_errors.is_empty(),
+        "{:?}",
+        render.format_errors
+    );
+    assert!(!render.pages.is_empty());
+    assert!(render.midi.is_some());
+}
+
+#[test]
+#[ignore = "requires native LilyPond 2.26.0"]
 fn native_musicxml_import_keeps_inline_clef_and_tied_note() {
     use ossia_engine::{CompileOptions, RenderFormat};
     use ossia_score::{parse_midi, MidiDivision};
