@@ -535,7 +535,7 @@ fn written(stream: &Stream) -> String {
             &wrapped
         }
     };
-    to_lilypond_with_layout(score, &LilyOptions::default(), false).unwrap()
+    to_lilypond_with_layout(score.clone(), &LilyOptions::default(), false).unwrap()
 }
 
 fn assert_in_order(text: &str, fragments: &[&str]) {
@@ -967,7 +967,7 @@ fn ignoring_page_breaks_keeps_the_single_line_staff() {
     part.insert(0.0, measure);
     score.insert(0.0, part);
     for ignore in [false, true] {
-        let text = to_lilypond_with_layout(&score, &LilyOptions::default(), ignore).unwrap();
+        let text = to_lilypond_with_layout(score.clone(), &LilyOptions::default(), ignore).unwrap();
         assert_eq!(text.matches(r"\new Staff ").count(), 1);
         assert!(text.contains(r"\override StaffSymbol.line-count = #1"));
         assert_eq!(text.contains(r"\pageBreak"), !ignore);
@@ -1229,7 +1229,7 @@ fn an_unclosed_tuplet_reports_a_notation_error_when_finishing_the_score() {
     part.insert(0.0, Note::from_name("C4").unwrap().with_duration(duration));
     let mut score = Stream::with_kind(StreamKind::Score);
     score.insert(0.0, part);
-    let error = to_lilypond_with_layout(&score, &LilyOptions::default(), false).unwrap_err();
+    let error = to_lilypond_with_layout(score, &LilyOptions::default(), false).unwrap_err();
     assert!(
         matches!(error, Error::Notation(message) if message.contains("tuplet opened and never closed"))
     );
@@ -1430,4 +1430,101 @@ fn fifth_and_sixth_voices_reuse_stem_directions_with_extra_horizontal_space() {
             "d' 4",
         ],
     );
+}
+
+#[test]
+fn complete_peer_anchors_short_bars_without_changing_the_meter() {
+    let full = metered_part(&[3.0, 3.0, 3.0, 3.0], 3);
+    let short = metered_part(&[3.0, 1.5, 2.0, 3.0], 3);
+    let mut converter = Converter::new();
+    converter
+        .prepare_irregular_measures(&[&full, &short])
+        .unwrap();
+    for (bar, gap) in [(1, 1.5), (2, 1.0)] {
+        let key = short.measures()[bar] as *const Stream as usize;
+        assert_eq!(converter.irregular_measures.get(&key), Some(&(None, gap)));
+    }
+}
+
+#[test]
+fn short_bar_can_share_the_restored_meter_after_an_overfull_bar() {
+    let upper = metered_part(&[4.0, 5.0, 4.0], 4);
+    let lower = metered_part(&[4.0, 4.0, 3.5], 4);
+    let mut converter = Converter::new();
+    assert!(
+        converter
+            .prepare_irregular_measures(&[&upper, &lower])
+            .unwrap()
+    );
+    let key = lower.measures()[2] as *const Stream as usize;
+    assert_eq!(
+        converter.irregular_measures.get(&key),
+        Some(&(Some("4/4".into()), 0.5))
+    );
+}
+
+#[test]
+fn no_inferred_padding_for_opening_or_unconfirmed_short_bars() {
+    for (a, b) in [
+        ([1.0, 3.0], [3.0, 3.0]),
+        ([3.0, 1.0], [3.0, 2.0]),
+        ([3.0, 1.0], [3.0, 1.0]),
+    ] {
+        let upper = metered_part(&a, 3);
+        let lower = metered_part(&b, 3);
+        let mut converter = Converter::new();
+        converter
+            .prepare_irregular_measures(&[&upper, &lower])
+            .unwrap();
+        assert!(converter.irregular_measures.is_empty());
+    }
+}
+
+#[test]
+fn a_complete_bar_does_not_resync_parts_after_an_ambiguous_pickup() {
+    let upper = metered_part(&[1.0, 3.0, 3.0], 3);
+    let lower = metered_part(&[2.0, 2.0, 3.0], 3);
+    let mut converter = Converter::new();
+    converter
+        .prepare_irregular_measures(&[&upper, &lower])
+        .unwrap();
+    assert!(converter.irregular_measures.is_empty());
+}
+
+#[test]
+fn unrelated_fragments_do_not_establish_a_common_bar_grid() {
+    let upper = metered_part(&[3.0, 3.0, 1.0, 3.0], 3);
+    let lower = metered_part(&[3.0, 2.0, 2.0, 3.0], 3);
+    let mut converter = Converter::new();
+    converter
+        .prepare_irregular_measures(&[&upper, &lower])
+        .unwrap();
+    assert!(converter.irregular_measures.is_empty());
+}
+
+#[test]
+fn implicit_and_suffixed_fragments_do_not_claim_the_rest_of_a_bar() {
+    for implicit in [true, false] {
+        let upper = metered_part(&[3.0, 3.0, 3.0], 3);
+        let mut lower = metered_part(&[3.0], 3);
+        let mut fragment = Stream::with_kind(StreamKind::Measure);
+        fragment.set_number(2);
+        fragment.set_number_hidden(implicit);
+        if !implicit {
+            fragment.set_number_suffix(Some("a".into()));
+        }
+        fragment.insert(0.0, quarter("C4"));
+        lower.insert(3.0, fragment);
+        let mut last = Stream::with_kind(StreamKind::Measure);
+        last.set_number(3);
+        last.insert(0.0, Rest::new(Duration::new(3.0).unwrap()));
+        lower.insert(4.0, last);
+        let mut converter = Converter::new();
+        assert!(
+            !converter
+                .prepare_irregular_measures(&[&upper, &lower])
+                .unwrap()
+        );
+        assert!(converter.irregular_measures.is_empty());
+    }
 }

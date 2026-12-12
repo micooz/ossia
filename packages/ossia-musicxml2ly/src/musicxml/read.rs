@@ -1514,9 +1514,7 @@ impl<'a, 'x> PartParser<'a, 'x> {
                     offset: measure.offset,
                     number: measure.number,
                     suffix: measure.suffix.clone(),
-                    // A measure made for a staff shows its number, whatever
-                    // the one it was made from did.
-                    hidden: false,
+                    hidden: measure.hidden,
                     left: measure.left.clone(),
                     right: measure.right.clone(),
                     ending: measure.ending.clone(),

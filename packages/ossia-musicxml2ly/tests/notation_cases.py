@@ -17,6 +17,7 @@ import run
 def check(converter, lilypond_root, corpus):
     parser = midi_check.load_parser(lilypond_root / 'share/lilypond/2.26.0/python/midi.py')
     check_parallel_cursors(converter, lilypond_root, parser)
+    check_short_part(converter, lilypond_root, parser)
     check_notation(converter, lilypond_root, corpus)
     check_staff_transposition(converter, lilypond_root, parser)
     check_octave_lines(converter, lilypond_root, corpus, parser)
@@ -239,3 +240,29 @@ def check_parallel_cursors(converter, lilypond_root, parser):
         if b'warning:' in log or b'error:' in log:
             raise AssertionError(f'{source.name}: {log!r}')
     print('Parallel voices, cursor gaps and subsequent measure onsets matched')
+
+
+def check_short_part(converter, lilypond_root, parser):
+    source = Path(__file__).parent / 'fixtures/short-part.musicxml'
+    layout = r'''\layout {
+      \context { \Voice \override NoteHead.output-attributes = #'((class . "head")) }
+      \context { \Lyrics \override LyricText.output-attributes = #'((class . "word")) }
+    }'''
+    with TemporaryDirectory(prefix='ossia-short-part-') as temp:
+        work = Path(temp)
+        root, _, log = render(converter, lilypond_root, work, 'short',
+                              source.read_text(encoding='utf-8'), layout)
+        expected = sorted((pitch, bar * 3, length) for bar, pair in enumerate(
+            [(74, 48), (76, 47), (77, 45), (79, 43)])
+            for pitch, length in zip(pair, ([3, 1.5, 2, 3][bar], 3)))
+        events, tolerance = midi_check.from_midi(work / 'short.midi', parser)
+        diff = midi_check.first_difference(expected, events, tolerance)
+        if diff:
+            raise AssertionError(f'{source.name}: {diff}')
+        heads = sorted(position(n)[0] for n in root.findall(".//*[@class='head']"))
+        words = sorted(position(n)[0] for n in root.findall(".//*[@class='word']"))
+        if (len(heads) != 8 or len(words) != 2 or abs(words[-1] - heads[-1]) > 2
+                or any(abs(a - b) > 0.1 for a, b in zip(heads[::2], heads[1::2]))
+                or b'warning:' in log or b'error:' in log):
+            raise AssertionError(f'{source.name}: heads={heads}, lyrics={words}, {log!r}')
+    print('Short parts retain note lengths, shared barlines and lyric positions')

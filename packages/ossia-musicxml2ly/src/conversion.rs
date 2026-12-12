@@ -110,7 +110,7 @@ pub fn convert_with_diagnostics(xml: &str, options: Options) -> Result<Conversio
     let (score, diagnostics) =
         crate::musicxml::read_score(xml).map_err(|error| Error::Read(error.to_string()))?;
     let source = crate::lily::to_lilypond_with_layout(
-        &score,
+        score,
         &crate::lily::LilyOptions::default(),
         options.ignore_page_layout,
     )

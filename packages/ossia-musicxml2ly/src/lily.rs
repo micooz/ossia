@@ -1160,14 +1160,7 @@ impl<'a> Converter<'a> {
             lyrics: None,
         });
         self.new_context(composite);
-        let parts: Vec<&'a Stream> = score
-            .events()
-            .iter()
-            .filter_map(|event| match event.element() {
-                StreamElement::Stream(inner) if is_part(inner) => Some(&**inner),
-                _ => None,
-            })
-            .collect();
+        let parts = score.parts();
         if parts.is_empty() {
             let prefix = self.prefix_from_stream(score, None, None, false, None)?;
             if let Kind::Composite { prefix: held, .. } = &mut self.tree.nodes[composite].kind {
@@ -1175,7 +1168,6 @@ impl<'a> Converter<'a> {
             }
             self.tree.set_parent(prefix, composite);
         } else {
-            self.prepare_irregular_measures(&parts)?;
             let grouped = self.grouped_from_parts(&parts, score)?;
             if let Kind::Composite { grouped: held, .. } = &mut self.tree.nodes[composite].kind {
                 *held = Some(grouped);
@@ -1189,7 +1181,8 @@ impl<'a> Converter<'a> {
         Ok(block)
     }
 
-    fn prepare_irregular_measures(&mut self, parts: &[&'a Stream]) -> Result<()> {
+    /// Plan meter changes and report whether all parts share a bar grid.
+    fn prepare_irregular_measures(&mut self, parts: &[&Stream]) -> Result<bool> {
         let rows: Vec<Vec<&Stream>> = parts
             .iter()
             .map(|part| {
@@ -1205,61 +1198,64 @@ impl<'a> Converter<'a> {
             })
             .collect();
         let Some(first) = rows.first() else {
-            return Ok(());
+            return Ok(false);
         };
         if first.is_empty() || rows.iter().any(|row| row.len() != first.len()) {
-            return Ok(());
+            return Ok(false);
         }
         let mut meters = vec![None; rows.len()];
         let mut plans = HashMap::new();
         let mut previous_irregular = false;
+        let mut regular_gaps = Vec::new();
+        let mut aligned = true;
         for index in 0..first.len() {
             for (row, meter) in rows.iter().zip(&mut meters) {
                 if row[index].number() != first[index].number() {
-                    return Ok(());
+                    return Ok(false);
                 }
                 *meter = meter_of(row[index], meter.clone());
             }
             let Some(signature) = meters[0].as_ref() else {
-                return Ok(());
+                return Ok(false);
             };
             if meters.iter().flatten().any(|other| {
                 other.numerator() != signature.numerator()
                     || other.denominator() != signature.denominator()
             }) {
-                return Ok(());
+                return Ok(false);
             }
             let expected = signature.bar_quarter_length();
-            let actual = rows
-                .iter()
-                .map(|row| row[index].end_offset())
-                .fold(0.0, FloatType::max);
+            let mut lengths = rows.iter().map(|row| {
+                let bar = row[index];
+                bar.end_offset().max(bar.staff_duration)
+            });
+            let actual = lengths.clone().fold(0.0, FloatType::max);
             let irregular = actual > expected + 1e-9 && first[index].padding_left() == 0.0;
             // A timing change at the opening would hide the printed initial meter.
             if index == 0 && irregular {
-                return Ok(());
+                return Ok(false);
             }
             let change = if irregular {
                 let value = scaled_duration(actual)?;
                 let Some(fraction) = value.strip_prefix("1*") else {
-                    return Ok(());
+                    return Ok(false);
                 };
                 let Some((n, d)) = fraction.split_once('/') else {
-                    return Ok(());
+                    return Ok(false);
                 };
                 let (Ok(n), Ok(d)) = (n.parse::<u32>(), d.parse::<u32>()) else {
-                    return Ok(());
+                    return Ok(false);
                 };
                 let (mut x, mut y) = (n, d);
                 while y != 0 {
                     (x, y) = (y, x % y);
                 }
                 if x == 0 {
-                    return Ok(());
+                    return Ok(false);
                 }
                 let (n, d) = (n / x, d / x);
                 if n == 0 || n > 255 || d == 0 || d > 128 || !d.is_power_of_two() {
-                    return Ok(());
+                    return Ok(false);
                 }
                 Some(format!("{n}/{d}"))
             } else if previous_irregular {
@@ -1271,7 +1267,32 @@ impl<'a> Converter<'a> {
             } else {
                 None
             };
-            if irregular || change.is_some() {
+            // In a numbered, metered bar a complete peer can establish
+            // the downbeat. Missing time on a split staff is already
+            // covered by its part's shared duration.
+            if !irregular && lengths.any(|len| len < actual - 1e-9) {
+                let anchored = index > 0
+                    && (actual - expected).abs() < 1e-9
+                    && rows.iter().all(|row| !row[index].is_measure_fragment())
+                    && meters.iter().all(|meter| {
+                        meter.as_ref().is_some_and(|m| {
+                            !m.symbol()
+                                .is_some_and(|symbol| symbol.starts_with("senza:"))
+                        })
+                    });
+                if !anchored {
+                    aligned = false;
+                } else {
+                    for row in &rows {
+                        let bar = row[index];
+                        let gap = actual - bar.end_offset();
+                        if gap > 1e-9 {
+                            regular_gaps.push((bar as *const Stream as usize, gap));
+                        }
+                    }
+                }
+            }
+            if let Some(signature) = change {
                 for row in &rows {
                     let measure = row[index];
                     let padding = if irregular {
@@ -1279,13 +1300,23 @@ impl<'a> Converter<'a> {
                     } else {
                         0.0
                     };
-                    plans.insert(measure as *const Stream as usize, (change.clone(), padding));
+                    plans.insert(
+                        measure as *const Stream as usize,
+                        (Some(signature.clone()), padding),
+                    );
                 }
             }
             previous_irregular = irregular;
         }
+        // A mismatched pickup or split bar makes ordinal alignment
+        // ambiguous. Keep the original overfull-bar plan in that case.
+        if aligned {
+            for (key, gap) in regular_gaps {
+                plans.entry(key).or_insert((None, 0.0)).1 = gap;
+            }
+        }
         self.irregular_measures = plans;
-        Ok(())
+        Ok(aligned)
     }
 
     /// `lyGroupedMusicListFromScoreWithParts`.
@@ -2955,13 +2986,22 @@ fn stream_lyrics(stream: &Stream) -> Vec<(i64, Vec<Option<&crate::notation::Lyri
 ///
 /// Returns an error when a duration or musical structure cannot be written.
 pub fn to_lilypond_with_layout(
-    score: &Stream,
+    mut score: Stream,
     options: &LilyOptions,
     ignore_page_layout: bool,
 ) -> Result<String> {
     let mut converter = Converter::new();
     converter.ignore_page_layout = ignore_page_layout;
-    converter.load_score(score, options)?;
+    let aligned = converter.prepare_irregular_measures(&score.parts())?;
+    if aligned && !converter.irregular_measures.is_empty() {
+        score.advance_measures(|bar| {
+            converter
+                .irregular_measures
+                .get(&(bar as *const Stream as usize))
+                .map_or(0.0, |(_, gap)| *gap)
+        });
+    }
+    converter.load_score(&score, options)?;
     let written = converter.tree.str_of(converter.top);
     Ok(collapse_blank_lines(&written).trim().to_string())
 }

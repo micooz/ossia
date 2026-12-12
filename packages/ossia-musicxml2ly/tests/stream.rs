@@ -23,16 +23,6 @@ impl Stream {
         });
     }
 
-    pub(crate) fn parts(&self) -> Vec<&Stream> {
-        self.events
-            .iter()
-            .filter_map(|event| match &event.element {
-                StreamElement::Stream(stream) => Some(stream.as_ref()),
-                _ => None,
-            })
-            .filter(|stream| matches!(stream.kind, StreamKind::Part | StreamKind::PartStaff))
-            .collect()
-    }
     pub(crate) fn measures(&self) -> Vec<&Stream> {
         self.streams_of_kind(StreamKind::Measure)
     }
@@ -107,4 +97,21 @@ fn nested_streams_keep_absolute_offsets_and_depth_first_leaf_order() {
         [(1.0, StreamElement::Note(_)), (0.5, StreamElement::Rest(_))]
     ));
     assert_eq!(part.end_offset(), 2.0);
+}
+
+#[test]
+fn advancing_a_split_staff_counts_its_shared_silence_only_once() {
+    let mut short = Stream::with_kind(StreamKind::Measure);
+    short.insert(0.0, crate::rest::Rest::new(Duration::quarter()));
+    short.staff_duration = 3.0;
+    short.set_padding_left(2.0);
+    let mut part = Stream::with_kind(StreamKind::PartStaff);
+    part.insert(0.0, short);
+    part.insert(3.0, Stream::with_kind(StreamKind::Measure));
+    let mut score = Stream::with_kind(StreamKind::Score);
+    score.insert(0.0, part);
+    score.advance_measures(|bar| if bar.staff_duration > 0.0 { 3.0 } else { 0.0 });
+    let part = score.parts()[0];
+    assert_eq!(part.events()[1].offset(), 4.0);
+    assert_eq!(part.measures()[0].padding_left(), 0.0);
 }

@@ -526,6 +526,40 @@ impl Stream {
         self.labels.number_hidden = hidden;
     }
 
+    /// Implicit and suffixed bars may represent fragments of a shared bar.
+    pub(crate) fn is_measure_fragment(&self) -> bool {
+        self.labels.number_hidden || self.labels.number_suffix.is_some()
+    }
+
+    /// Apply only the additional time introduced by the engraving plan.
+    /// Lyrics and cross-voice spanners use these absolute measure offsets.
+    pub(crate) fn advance_measures(&mut self, padding: impl Fn(&Stream) -> FloatType) {
+        for event in &mut self.events {
+            let StreamElement::Stream(part) = &mut event.element else {
+                continue;
+            };
+            if !matches!(part.kind, StreamKind::Part | StreamKind::PartStaff) {
+                continue;
+            }
+            let mut delay = 0.0;
+            for bar in &mut part.events {
+                let StreamElement::Stream(measure) = &mut bar.element else {
+                    continue;
+                };
+                if measure.kind == StreamKind::Measure {
+                    bar.offset = crate::makenotation::op_frac(bar.offset + delay);
+                    let gap = padding(measure);
+                    if gap > 1e-9 {
+                        // Staff splitting already accounts for the rest of this part.
+                        let shared = (measure.staff_duration - measure.end_offset()).max(0.0);
+                        delay += (gap - shared).max(0.0);
+                        measure.set_padding_left(0.0);
+                    }
+                }
+            }
+        }
+    }
+
     /// Says how wide the measure is drawn.
     pub fn set_layout_width(&mut self, width: Option<crate::style::StyleValue>) {
         self.labels.layout_width = width;
@@ -679,6 +713,18 @@ impl Stream {
             labels: Labels::default(),
             staff_duration: 0.0,
         }
+    }
+
+    /// Top-level parts and split staves in score order.
+    pub(crate) fn parts(&self) -> Vec<&Stream> {
+        self.events
+            .iter()
+            .filter_map(|event| match &event.element {
+                StreamElement::Stream(stream) => Some(stream.as_ref()),
+                _ => None,
+            })
+            .filter(|stream| matches!(stream.kind, StreamKind::Part | StreamKind::PartStaff))
+            .collect()
     }
 
     /// The events in offset order.

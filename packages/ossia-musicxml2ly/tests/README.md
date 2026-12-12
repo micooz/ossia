@@ -128,6 +128,11 @@ simultaneous notes with no voice ID. It checks notehead alignment in SVG
 and compares all MIDI pitches, onsets and durations with MusicXML through
 the next bar.
 
+The [short part fixture](fixtures/short-part.musicxml) uses different
+divisions in two parts and two consecutive short bars in the upper part.
+It checks the shared downbeats and the final lyric in SVG, and verifies
+the pitch, onset and unchanged duration of all eight MIDI notes.
+
 [Note line and lyric checks](note_line_cases.py) verify the last grace note
 as the trill endpoint in `33f`, the two symbol-free waves below the staff in
 `99c`, and slide styles and labels in `33h`. Seven cases compare MIDI with
