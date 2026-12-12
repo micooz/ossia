@@ -45,3 +45,21 @@ fn octaveless_transposition_preserves_double_sharps_without_assigning_a_register
     assert_eq!(moved.name(), "F##");
     assert_eq!(moved.octave(), None);
 }
+
+#[test]
+fn octave_transposition_preserves_cautionary_display_but_a_second_recomputes_it() {
+    let mut source = Pitch::from_name("F#4").unwrap();
+    let sharp = source.written_accidental_mut().unwrap();
+    sharp.set_display_style("parentheses").unwrap();
+    sharp.set_display_status(Some(true));
+    for (interval, spelling, status) in [("P8", "F#5", Some(true)), ("M2", "G#4", None)] {
+        let moved = Interval::from_name(interval)
+            .unwrap()
+            .transpose_pitch(&source)
+            .unwrap();
+        assert_eq!(moved.name_with_octave(), spelling);
+        let accidental = moved.written_accidental().unwrap();
+        assert_eq!(accidental.display_style(), "parentheses");
+        assert_eq!(accidental.display_status(), status);
+    }
+}

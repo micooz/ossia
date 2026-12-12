@@ -59,3 +59,13 @@ fn permits_the_last_nesting_level_but_rejects_its_child() {
         Some(&Position::line(1).with_column(7))
     );
 }
+
+#[test]
+fn inline_comments_preserve_text_on_both_sides_and_the_child_tail() {
+    let root =
+        Xml::parse("<words>con<!-- ignore <b/> --> moto<b/>al<!-- note --> fine</words>").unwrap();
+    assert_eq!(root.text(), Some("con moto"));
+    assert_eq!(root.children.len(), 1);
+    assert_eq!(root.children[0].tail.as_deref(), Some("al fine"));
+    assert!(Xml::parse("<words><!-- unfinished</words>").is_err());
+}

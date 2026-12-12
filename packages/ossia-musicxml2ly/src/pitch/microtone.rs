@@ -72,3 +72,7 @@ pub(super) fn cents_to_alter_and_cents(shift: FloatType) -> (FloatType, FloatTyp
     };
     (alter_shift + alter_add, cents)
 }
+
+#[cfg(test)]
+#[path = "../../tests/pitch/microtone.rs"]
+mod tests;

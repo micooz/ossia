@@ -30,3 +30,10 @@ fn octave_shift_names_select_direction_and_number_of_octaves() {
     }
     assert!(OctaveShift::from_name("9va", true).is_err());
 }
+
+#[test]
+fn line_end_ticks_distinguish_both_directions_from_an_open_end() {
+    assert_eq!(LineEnd::from_name("Both").unwrap(), LineEnd::Both);
+    assert_eq!(LineEnd::from_name("none").unwrap(), LineEnd::None);
+    assert!(LineEnd::from_name("left").is_err());
+}

@@ -351,12 +351,14 @@ fn slurs_missing_either_endpoint_do_not_emit_unpaired_marks() {
 
 #[test]
 fn key_commands_preserve_accidental_spelling_and_mode() {
-    for (tonic, mode, expected) in [
-        ("Bb", "major", r"\key bes \major"),
-        ("F#", "minor", r"\key fis \minor"),
-        ("D", "dorian", r"\key d \dorian"),
+    for (fifths, mode, expected) in [
+        (-2, "major", r"\key bes \major"),
+        (3, "minor", r"\key fis \minor"),
+        (0, "dorian", r"\key d \dorian"),
     ] {
-        let key = Key::from_tonic_mode(tonic, mode).unwrap();
+        let key = crate::key::KeySignature::new(fifths)
+            .try_as_key(mode)
+            .unwrap();
         assert_eq!(key_scheme(&key).trim(), expected);
     }
 }
@@ -616,7 +618,7 @@ fn clef_and_key_changes_use_the_metadata_voice_at_their_written_offsets() {
     measure.insert(0.0, TimeSignature::common());
     measure.insert(0.0, quarter("C4"));
     measure.insert(1.0, Clef::from_string("F4", 0).unwrap());
-    measure.insert(1.0, Key::from_tonic_mode("E", "minor").unwrap());
+    measure.insert(1.0, KeySignature::new(1).try_as_key("minor").unwrap());
     measure.insert(1.0, quarter("E3"));
     let text = written(&measure);
     assert_in_order(

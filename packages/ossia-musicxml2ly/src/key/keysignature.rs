@@ -2,7 +2,6 @@ use crate::{
     defaults::{IntegerType, UnsignedIntegerType},
     error::{Error, Result},
     pitch::Pitch,
-    stepname::StepName,
 };
 
 use super::Key;
@@ -22,26 +21,6 @@ const MODE_SHARPS_ALTER: [(&str, IntegerType); 9] = [
     ("mixolydian", -1),
     ("locrian", -5),
 ];
-
-fn canonical_mode_for_offset(offset: IntegerType) -> Option<&'static str> {
-    match offset {
-        0 => Some("ionian"),
-        -1 => Some("mixolydian"),
-        -2 => Some("dorian"),
-        -3 => Some("aeolian"),
-        -4 => Some("phrygian"),
-        -5 => Some("locrian"),
-        1 => Some("lydian"),
-        _ => None,
-    }
-}
-
-/// Returns the circle-of-fifths sharp-count offset for a mode name.
-pub fn mode_sharps_alter(mode: &str) -> Option<IntegerType> {
-    MODE_SHARPS_ALTER
-        .iter()
-        .find_map(|(name, value)| (*name == mode.to_lowercase()).then_some(*value))
-}
 
 /// The most sharps or flats a signature is read with. music21 sets no
 /// limit, but every count is a walk round the circle of fifths, and past
@@ -81,37 +60,6 @@ pub fn sharps_to_pitch(sharp_count: IntegerType) -> Result<Pitch> {
         pitch.octave_setter(None);
     }
     Ok(pitch)
-}
-
-/// Returns the key-signature sharp count for a tonic pitch and optional mode.
-pub fn pitch_to_sharps(pitch_value: &Pitch, mode: Option<&str>) -> Result<IntegerType> {
-    let step_index = FIFTHS_ORDER_SHARP
-        .iter()
-        .position(|step| *step == pitch_value.step())
-        .ok_or_else(|| Error::StepName("cannot map step to circle of fifths".to_string()))?;
-
-    let mut sharps = step_index as IntegerType - 1;
-    if !pitch_value.accidental().is_twelve_tone() {
-        return Err(Error::Key(
-            "Cannot determine sharps for quarter-tone keys! silly!".to_string(),
-        ));
-    }
-    sharps += 7 * pitch_value.accidental().alter() as IntegerType;
-
-    // A mode nobody has a signature alteration for leaves the signature
-    // where the major key put it, which is what music21 does: `C
-    // hypomixolydian` is written with no sharps and no flats.
-    if let Some(offset) = mode.and_then(mode_sharps_alter) {
-        sharps += offset;
-    }
-
-    Ok(sharps)
-}
-
-/// Returns the key-signature sharp count for a tonic pitch name and optional mode.
-pub fn pitch_name_to_sharps(pitch_name: &str, mode: Option<&str>) -> Result<IntegerType> {
-    let pitch = Pitch::from_name(pitch_name)?;
-    pitch_to_sharps(&pitch, mode)
 }
 
 #[derive(Clone, Debug)]
@@ -173,28 +121,6 @@ impl KeySignature {
         self.altered = Some(pitches);
     }
 
-    /// The description music21 prints after `of`: `3 sharps`, `1 flat`,
-    /// `no sharps or flats`, or `pitches: [E-, G#]`.
-    pub fn description(&self) -> String {
-        if self.non_traditional {
-            let names: Vec<String> = self
-                .altered
-                .as_deref()
-                .unwrap_or_default()
-                .iter()
-                .map(Pitch::to_string)
-                .collect();
-            return format!("pitches: [{}]", names.join(", "));
-        }
-        match self.sharps {
-            0 => "no sharps or flats".to_string(),
-            1 => "1 sharp".to_string(),
-            -1 => "1 flat".to_string(),
-            n if n > 1 => format!("{n} sharps"),
-            n => format!("{} flats", -n),
-        }
-    }
-
     /// Returns the pitches this signature alters, in circle-of-fifths order
     /// and without octaves: `F# C# G#` for three sharps, `B- E- A-` for three
     /// flats; a non-traditional signature answers the pitches it was given.
@@ -222,58 +148,31 @@ impl KeySignature {
         Ok(altered)
     }
 
-    /// Converts this signature to a key in the given mode.
-    pub fn as_key(&self, mode: &str) -> Key {
-        self.try_as_key(Some(mode), None).unwrap_or_else(|_| {
-            Key::new(Pitch::from_name("C").expect("C is valid pitch"), "major", 0)
+    /// An unqualified signature is engraved as major. Preserve the
+    /// neutral C major fallback for counts beyond the supported range.
+    pub fn major_key(&self) -> Key {
+        self.try_as_key("major").unwrap_or_else(|_| Key {
+            tonic_pitch: Pitch::from_name("C").expect("C is a valid pitch"),
+            mode: "major",
+            color: None,
         })
     }
 
-    /// Converts this signature to a key, optionally inferring mode from tonic.
-    pub fn try_as_key(&self, mode: Option<&str>, tonic: Option<&str>) -> Result<Key> {
-        let our_sharps = self.sharps;
-
-        let resolved_mode = if mode.is_none() && tonic.is_none() {
-            "major".to_string()
-        } else if mode.is_none() && tonic.is_some() {
-            let tonic_name = tonic.expect("checked is_some above");
-            let major_sharps = pitch_name_to_sharps(tonic_name, None)?;
-            canonical_mode_for_offset(our_sharps.saturating_sub(major_sharps))
-                .ok_or_else(|| {
-                    Error::Key(format!(
-                        "Could not solve for mode from sharps={our_sharps}, tonic={tonic_name}"
-                    ))
-                })?
-                .to_string()
-        } else {
-            mode.expect("checked is_some above").to_lowercase()
-        };
-
-        let sharp_alteration_from_major = mode_sharps_alter(&resolved_mode)
-            .ok_or_else(|| Error::Key(format!("Mode {resolved_mode} is unknown")))?;
-
-        let tonic_pitch = sharps_to_pitch(our_sharps.saturating_sub(sharp_alteration_from_major))?;
-        Ok(Key::new(tonic_pitch, &resolved_mode, our_sharps))
-    }
-}
-
-impl std::fmt::Display for KeySignature {
-    /// `KeySignature of 3 sharps`, `KeySignature of pitches: [E-, G#]`.
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(f, "KeySignature of {}", self.description())
+    /// Resolve the written mode against the signature's circle-of-fifths offset.
+    pub fn try_as_key(&self, written: &str) -> Result<Key> {
+        let normalized = written.to_lowercase();
+        let &(mode, offset) = MODE_SHARPS_ALTER
+            .iter()
+            .find(|(mode, _)| *mode == normalized)
+            .ok_or_else(|| Error::Key(format!("Mode {normalized} is unknown")))?;
+        Ok(Key {
+            tonic_pitch: sharps_to_pitch(self.sharps.saturating_sub(offset))?,
+            mode,
+            color: None,
+        })
     }
 }
 
 #[cfg(test)]
 #[path = "../../tests/key/keysignature.rs"]
 mod tests;
-
-const FIFTHS_ORDER_SHARP: [StepName; 7] = [
-    StepName::F,
-    StepName::C,
-    StepName::G,
-    StepName::D,
-    StepName::A,
-    StepName::E,
-    StepName::B,
-];

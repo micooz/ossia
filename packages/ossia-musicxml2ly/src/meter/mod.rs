@@ -1,12 +1,11 @@
 //! Time signatures, additive groupings and bar lengths for MusicXML measures.
 
-pub(crate) mod sequence;
-pub(crate) mod tools;
+mod sequence;
+mod tools;
 
-pub(crate) use sequence::MeterTerminal;
+use sequence::MeterTerminal;
 
 use crate::defaults::{FloatType, UnsignedIntegerType};
-use crate::duration::Duration;
 use crate::error::{Error, Result};
 
 /// A time signature, such as `4/4` or `6/8`.
@@ -23,12 +22,7 @@ pub struct TimeSignature {
     symbol: Option<String>,
     symbolize_denominator: bool,
     color: crate::display::Color,
-    /// Whether this is an earlier measure's meter standing a second time.
-    restated: crate::display::Drawn<bool>,
     hidden: crate::display::Drawn<bool>,
-    /// A bar length written over the meter's own: music21's
-    /// `_overriddenBarDuration`, which contradicts the meter on purpose.
-    overridden_bar_duration: Option<Duration>,
 }
 
 impl Default for TimeSignature {
@@ -65,19 +59,18 @@ impl TimeSignature {
                 "time signature numerator {numerator} is more than {MAX_NUMERATOR}"
             )));
         }
+        let whole = MeterTerminal::from_ratios(&[(numerator, denominator)], false)?;
         let mut signature = Self {
             numerator,
             denominator,
             favor_compound: favor_compound(numerator, denominator, None),
-            display_sequence: whole_bar(numerator, denominator)?,
-            beat_sequence: whole_bar(numerator, denominator)?,
-            beam_sequence: whole_bar(numerator, denominator)?,
+            display_sequence: whole.clone(),
+            beat_sequence: whole.clone(),
+            beam_sequence: whole,
             symbol: None,
             symbolize_denominator: false,
             color: crate::display::Drawn(None),
-            restated: crate::display::Drawn(false),
             hidden: crate::display::Drawn(false),
-            overridden_bar_duration: None,
         };
         signature.set_default_partitions()?;
         Ok(signature)
@@ -138,7 +131,7 @@ impl TimeSignature {
         let beams = &self.beam_sequence;
         self.beam_sequence = match numerator {
             2..=4 => {
-                let mut beams = beams.partitioned_by_count(numerator as usize, false)?;
+                let mut beams = beams.partitioned_by_count(numerator as usize)?;
                 if denominator == 4 {
                     for index in 0..beams.len() {
                         let divided = beams.parts()[index].subdivide_by_count(2)?;
@@ -157,7 +150,7 @@ impl TimeSignature {
                 }
                 beams
             }
-            7 => beams.partitioned_by_count(3, false)?,
+            7 => beams.partitioned_by_count(3)?,
             // Every compound numerator is beamed in threes.
             other if other >= 6 && other.is_multiple_of(3) => {
                 beams.partitioned_by_list(&vec![3; (other / 3) as usize])?
@@ -179,17 +172,17 @@ impl TimeSignature {
         let beats = &self.beat_sequence;
         self.beat_sequence = if self.display_sequence.len() == 1 {
             match numerator {
-                2 => beats.partitioned_by_count(2, false)?,
-                6 if compound => beats.partitioned_by_count(2, false)?,
-                3 if compound => beats.partitioned_by_count(1, false)?,
+                2 => beats.partitioned_by_count(2)?,
+                6 if compound => beats.partitioned_by_count(2)?,
+                3 if compound => beats.partitioned_by_count(1)?,
                 3 => beats.partitioned_by_list(&[1, 1, 1])?,
                 9 if compound => beats.partitioned_by_list(&[3, 3, 3])?,
-                4 => beats.partitioned_by_count(4, false)?,
-                12 if compound => beats.partitioned_by_count(4, false)?,
+                4 => beats.partitioned_by_count(4)?,
+                12 if compound => beats.partitioned_by_count(4)?,
                 other if other >= 15 && other.is_multiple_of(3) && compound => {
                     beats.partitioned_by_list(&vec![3; (other / 3) as usize])?
                 }
-                other => beats.partitioned_by_count(other as usize, false)?,
+                other => beats.partitioned_by_count(other as usize)?,
             }
         } else {
             let written: Vec<String> = self
@@ -204,7 +197,7 @@ impl TimeSignature {
         if self.beat_sequence.len() > 1 {
             // music21 forgives a bar written in notes shorter than a 128th
             // for being too short to divide again, and nothing else.
-            match self.beat_sequence.subdivided_partitions_equal(None) {
+            match self.beat_sequence.subdivided_partitions_equal() {
                 Ok(divided) => self.beat_sequence = divided,
                 Err(error) if self.denominator >= 128 => {
                     let _ = error;
@@ -270,34 +263,10 @@ impl TimeSignature {
         summed: bool,
     ) -> Result<()> {
         self.favor_compound = favor_compound(self.numerator, self.denominator, word);
-        self.beat_sequence = whole_bar(self.numerator, self.denominator)?;
-        self.beam_sequence = whole_bar(self.numerator, self.denominator)?;
-        if parts.len() > 1 {
-            // music21 reads every sequence out of the one string, and a
-            // sequence read from its parts weighs one for each of them --
-            // which is not what partitioning a bar into the same parts
-            // gives, since that shares out the one the bar weighed. The
-            // beams and the beats begin as written; the rules by numerator
-            // then either replace those parts or leave them standing.
-            let written = parts
-                .iter()
-                .map(|(count, part)| format!("{count}/{part}"))
-                .collect::<Vec<_>>()
-                .join("+");
-            let loaded = MeterTerminal::from_partition_string(&written)?;
-            self.display_sequence = loaded.clone();
-            self.beat_sequence = loaded.clone();
-            self.beam_sequence = loaded;
-        }
-        // Every sequence is read from the one string, so each says how that
-        // string was written.
-        for sequence in [
-            &mut self.display_sequence,
-            &mut self.beat_sequence,
-            &mut self.beam_sequence,
-        ] {
-            *sequence = sequence.with_summed_numerator(summed);
-        }
+        let written = MeterTerminal::from_ratios(parts, summed)?;
+        self.display_sequence = written.clone();
+        self.beat_sequence = written.clone();
+        self.beam_sequence = written;
         self.set_default_partitions()
     }
 
@@ -395,15 +364,6 @@ impl std::fmt::Display for TimeSignature {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.write_str(&self.ratio_string())
     }
-}
-
-/// An undivided bar starts as a sequence containing a single span.
-fn whole_bar(
-    numerator: UnsignedIntegerType,
-    denominator: UnsignedIntegerType,
-) -> Result<MeterTerminal> {
-    let whole = format!("{numerator}/{denominator}");
-    MeterTerminal::new(numerator, denominator)?.partitioned_by_parts(&[whole.as_str()])
 }
 
 /// The word music21 allows beside a ratio, saying how the bar is counted:

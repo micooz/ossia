@@ -2165,7 +2165,7 @@ impl<'a> Converter<'a> {
                 self.append_to_context(scheme)?;
             }
             StreamElement::KeySignature(signature) => {
-                let scheme = self.embedded(key_scheme(&signature.as_key("major")));
+                let scheme = self.embedded(key_scheme(&signature.major_key()));
                 self.append_to_context(scheme)?;
             }
             StreamElement::Key(key) => {
@@ -2686,17 +2686,8 @@ fn clef_scheme(clef: &Clef) -> String {
     format!("\\clef {}\n", quote(name))
 }
 
-/// `lyEmbeddedScmFromKeySignature`.
-///
-/// The mode is written as a LilyPond command, so only a name from
-/// [`crate::key::MODES`] is written. A key holding any other mode, which
-/// only a deserialized one can, is written as the major key of its
-/// signature.
 fn key_scheme(key: &Key) -> String {
-    if !crate::key::MODES.contains(&key.mode()) {
-        return key_scheme(&key.key_signature().as_key("major"));
-    }
-    format!("\\key {} \\{} \n", base_name(&key.tonic()), key.mode())
+    format!("\\key {} \\{} \n", base_name(key.tonic()), key.mode())
 }
 
 /// `lyEmbeddedScmFromTimeSignature`.

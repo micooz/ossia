@@ -198,3 +198,7 @@ impl Ending {
         Ok(vec![number(text)?])
     }
 }
+
+#[cfg(test)]
+#[path = "../tests/bar.rs"]
+mod tests;

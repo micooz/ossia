@@ -1993,3 +1993,12 @@ fn composite_lyrics_keep_both_texts_without_syllabic_tags() {
         .collect::<Vec<_>>();
     assert_eq!(parts, ["la", "voce"]);
 }
+
+#[test]
+fn an_unknown_mode_retains_the_written_fifths_without_creating_a_key_command() {
+    let xml = Xml::parse("<key><fifths>-3</fifths><mode>other</mode></key>").unwrap();
+    let StreamElement::KeySignature(signature) = key_signature(&xml).unwrap() else {
+        panic!("expected the original signature")
+    };
+    assert_eq!(signature.sharps(), -3);
+}

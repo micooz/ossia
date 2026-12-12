@@ -88,109 +88,40 @@ impl MeterTerminal {
         Self::new(numerator, denominator)
     }
 
-    /// A span written as parts joined by `+`, each part a ratio: music21's
-    /// `MeterSequence('2/4+2/4')`, which is a bar of four quarters divided in
-    /// two. A part written as a bare numerator takes the denominator of the
-    /// next part that gives one, so `3+2/8` is three eighths and two eighths.
-    ///
-    /// The span itself is written over the denominator its parts share, or
-    /// the least one they all divide into: `3/4+2/4+1/8` is `11/8`.
-    ///
-    /// A span written with a bare numerator is one whose numerators were
-    /// summed, and says so: [`Self::summed_numerator`].
-    pub fn from_partition_string(written: &str) -> Result<Self> {
-        let mut parts = Vec::new();
-        let tokens: Vec<&str> = written.split('+').map(str::trim).collect();
-        // Read from the right, so a bare numerator can take the denominator
-        // of the part that follows it.
-        let mut denominators: Vec<UnsignedIntegerType> = vec![0; tokens.len()];
-        let mut carried = None;
-        for (index, token) in tokens.iter().enumerate().rev() {
-            if let Some((_, denominator)) = token.split_once('/') {
-                carried = Some(parse_number(denominator)?);
-            }
-            denominators[index] = carried.ok_or_else(|| {
-                Error::Meter(format!(
-                    "cannot read a denominator from {token:?} in {written:?}"
-                ))
-            })?;
+    /// Keep the parsed groups in display order, including a single whole bar.
+    /// Only the enclosing ratio uses their least common denominator.
+    pub(super) fn from_ratios(
+        ratios: &[(UnsignedIntegerType, UnsignedIntegerType)],
+        summed_numerator: bool,
+    ) -> Result<Self> {
+        let denominator = ratios
+            .iter()
+            .map(|&(_, d)| d)
+            .reduce(num::integer::lcm)
+            .ok_or_else(|| Error::Meter("a time signature says nothing".to_string()))?;
+        let mut parts = Vec::with_capacity(ratios.len());
+        let mut numerator = 0;
+        for &(n, d) in ratios {
+            parts.push(Self::new(n, d)?);
+            numerator += n * (denominator / d);
         }
-
-        parts.reserve(tokens.len());
-        for (token, denominator) in tokens.iter().zip(denominators) {
-            let numerator = parse_number(token.split('/').next().unwrap_or(token))?;
-            parts.push(Self::new(numerator, denominator)?);
-        }
-        let mut span = Self::from_parts(parts, written)?;
-        span.summed_numerator = tokens.iter().any(|token| !token.contains('/'));
-        Ok(span)
+        Ok(Self {
+            numerator,
+            denominator,
+            parts,
+            summed_numerator,
+        })
     }
 
-    /// Whether this span was written with its numerators summed over one
-    /// denominator, as `3+2/8` is and `3/8+2/8` is not: music21's
-    /// `summedNumerator`. The two are the same parts; what differs is how
-    /// the meter is printed, and that a bar written this way is beamed in the
-    /// parts it was written in.
-    #[must_use]
-    pub fn summed_numerator(&self) -> bool {
+    pub(super) fn summed_numerator(&self) -> bool {
         self.summed_numerator
     }
 
-    /// The same span, saying whether its numerators are written summed:
-    /// music21's `modify(summedNumerator=...)`.
-    pub fn with_summed_numerator(&self, summed: bool) -> Self {
-        let mut out = self.clone();
-        out.summed_numerator = summed;
-        out
-    }
-
-    /// A span of `numerator/denominator` divided into `parts`, taken as
-    /// given: music21's `makeSequence`, which does not check that the parts
-    /// come to the ratio. No parts at all is an undivided span.
-    pub fn sequence(
-        numerator: UnsignedIntegerType,
-        denominator: UnsignedIntegerType,
-        parts: Vec<Self>,
-    ) -> Result<Self> {
-        let mut span = Self::new(numerator, denominator)?;
-        span.parts = parts;
-        Ok(span)
-    }
-
-    fn from_parts(mut parts: Vec<Self>, written: &str) -> Result<Self> {
-        if parts.len() == 1 {
-            // One part joined to nothing is just that span, as music21 reads
-            // `MeterSequence('4/4')` -- the sequence wrapping is the caller's.
-            return Ok(parts.remove(0));
-        }
-        Self::joining(parts, written)
-    }
-
-    /// A span written over what its parts come to, divided into them: the
-    /// ratio is read off the parts rather than given, which is music21's
-    /// `_updateRatio`.
-    fn joining(parts: Vec<Self>, written: &str) -> Result<Self> {
-        let shared = parts
-            .iter()
-            .map(Self::denominator)
-            .reduce(num::integer::lcm)
-            .ok_or_else(|| Error::Meter(format!("{written:?} is no meter at all")))?;
-        let total = parts
-            .iter()
-            .map(|part| part.numerator() * (shared / part.denominator()))
-            .sum();
-        Self::sequence(total, shared, parts)
-    }
-
-    /// The numerator this span is written with.
-    #[must_use]
-    pub fn numerator(&self) -> UnsignedIntegerType {
+    pub(super) fn numerator(&self) -> UnsignedIntegerType {
         self.numerator
     }
 
-    /// The denominator this span is written with.
-    #[must_use]
-    pub fn denominator(&self) -> UnsignedIntegerType {
+    pub(super) fn denominator(&self) -> UnsignedIntegerType {
         self.denominator
     }
 
@@ -259,27 +190,18 @@ impl MeterTerminal {
         Ok(out)
     }
 
-    /// This span divided into `count` parts, the way music21 divides it:
-    /// music21's `partitionedByCount`.
-    ///
-    /// The first of the available partitions with that many parts wins. A
-    /// count nothing divides into leaves the first option standing, which is
-    /// music21's `loadDefault`.
-    pub fn partitioned_by_count(&self, count: usize, load_default: bool) -> Result<Self> {
+    /// Use the first conventional partition with exactly the requested count.
+    pub fn partitioned_by_count(&self, count: usize) -> Result<Self> {
         let options = options_of(self.numerator, self.denominator);
-        let chosen = options.iter().find(|option| option.len() == count);
-        let chosen = match chosen {
-            Some(option) => option,
-            None => {
-                if !load_default || options.is_empty() {
-                    return Err(Error::Meter(format!(
-                        "Cannot set partition by {count} ({}/{})",
-                        self.numerator, self.denominator
-                    )));
-                }
-                &options[0]
-            }
-        };
+        let chosen = options
+            .iter()
+            .find(|option| option.len() == count)
+            .ok_or_else(|| {
+                Error::Meter(format!(
+                    "Cannot set partition by {count} ({}/{})",
+                    self.numerator, self.denominator
+                ))
+            })?;
         let borrowed: Vec<&str> = chosen.iter().map(String::as_str).collect();
         self.partitioned_by_parts(&borrowed)
     }
@@ -339,28 +261,17 @@ impl MeterTerminal {
         )))
     }
 
-    /// This span with every part divided again, the way music21 divides it
-    /// when nobody has said how: music21's `subdividedPartitionsEqual`.
-    ///
-    /// `divisions` says how many parts each part becomes; `None` asks for
-    /// the division each part conventionally takes — two for a part written
-    /// in a binary numerator, three for one written in three, and threes for
-    /// the compound numerators. A part nothing divides into is an error,
-    /// which is what music21 raises and what a meter written in notes
-    /// shorter than a 128th is forgiven.
-    pub fn subdivided_partitions_equal(&self, divisions: Option<usize>) -> Result<Self> {
+    /// Subdivide each written beat according to its numerator.
+    pub fn subdivided_partitions_equal(&self) -> Result<Self> {
         let mut out = self.clone();
         for part in &mut out.parts {
-            let count = match divisions {
-                Some(count) => count,
-                None => match part.numerator {
-                    1 | 2 | 4 | 8 | 16 | 32 | 64 => 2,
-                    3 => 3,
-                    6 | 9 | 12 | 15 | 18 | 21 | 24 | 27 => (part.numerator / 3) as usize,
-                    other => other as usize,
-                },
+            let count = match part.numerator {
+                1 | 2 | 4 | 8 | 16 | 32 | 64 => 2,
+                3 => 3,
+                6 | 9 | 12 | 15 | 18 | 21 | 24 | 27 => (part.numerator / 3) as usize,
+                other => other as usize,
             };
-            *part = part.partitioned_by_count(count, false)?;
+            *part = part.partitioned_by_count(count)?;
         }
         Ok(out)
     }
@@ -381,7 +292,7 @@ impl MeterTerminal {
     /// it cannot be divided into is an error.
     pub fn subdivide_by_count(&self, count: usize) -> Result<Self> {
         let out = Self::new(self.numerator, self.denominator)?;
-        out.partitioned_by_count(count, false)
+        out.partitioned_by_count(count)
     }
 
     /// How this span is written: `3/4` undivided, `{1/4+1/4+1/4}` divided.
@@ -421,13 +332,6 @@ fn python_list<T: std::fmt::Display>(parts: &[T]) -> String {
         "[{}]",
         parts.iter().map(quote).collect::<Vec<String>>().join(", ")
     )
-}
-
-/// One of the numbers a meter is written with.
-fn parse_number(text: &str) -> Result<UnsignedIntegerType> {
-    text.trim()
-        .parse()
-        .map_err(|_| Error::Meter(format!("{text:?} is not a number a meter is written with")))
 }
 
 /// `"3/8"` as the two numbers it is written with.

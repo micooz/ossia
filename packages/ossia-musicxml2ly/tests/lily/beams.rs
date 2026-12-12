@@ -48,3 +48,37 @@ fn isolated_beam_is_reported_in_lilypond() {
     let lily = crate::convert(xml, Default::default()).unwrap();
     assert!(lily.contains("omitted 1 isolated beam marks"));
 }
+
+#[test]
+fn missing_beam_starts_are_repaired_only_across_contiguous_attacks() {
+    use crate::duration::{Duration, DurationType};
+    use crate::notation::Beam;
+    use crate::note::Note;
+    for (end_at, expected_isolated) in [(0.5, 0), (1.0, 2)] {
+        let mut stream = Stream::with_kind(StreamKind::Voice);
+        for (at, kind) in [(0.0, BeamType::Continue), (end_at, BeamType::Stop)] {
+            let mut note = Note::from_name("G4")
+                .unwrap()
+                .with_duration(Duration::from_type(DurationType::Eighth));
+            let mut beams = Beams::new();
+            beams.beams_mut().push(Beam::new(kind, None));
+            note.set_beams(beams);
+            stream.insert(at, note);
+        }
+        let (repaired, isolated) = repairs(&stream);
+        assert_eq!(isolated, expected_isolated);
+        assert_eq!(repaired.len(), 2);
+        for (event, expected) in stream
+            .events()
+            .iter()
+            .zip([BeamType::Start, BeamType::Stop])
+        {
+            let beams = &repaired[&(event.element() as *const StreamElement as usize)];
+            if expected_isolated == 0 {
+                assert_eq!(beams.beams()[0].beam_type(), Some(expected));
+            } else {
+                assert!(beams.is_empty());
+            }
+        }
+    }
+}

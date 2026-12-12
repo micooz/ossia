@@ -25,9 +25,6 @@ pub enum Error {
     /// Error associated with step-name parsing or conversion.
     #[error("StepName error: {0}")]
     StepName(String),
-    /// Error associated with analysis helpers.
-    #[error("Analysis error: {0}")]
-    Analysis(String),
     /// Error associated with time-signature parsing or beat lookup.
     #[error("Meter error: {0}")]
     Meter(String),
@@ -61,8 +58,7 @@ pub enum Error {
     #[error("Volume error: {0}")]
     Volume(String),
 
-    /// Text that cannot be worked on as asked: an article looked for in a
-    /// language music21 knows none of.
+    /// Invalid text formatting in the score.
     #[error("Text error: {0}")]
     Text(String),
 

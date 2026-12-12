@@ -84,3 +84,15 @@ fn raised_seventh_uses_dominant_reference_and_respellings_for_inferred_notes() {
         assert_eq!(pitches[0].name_with_octave(), seventh, "{root}");
     }
 }
+
+#[test]
+fn degree_operations_accept_mixed_case_and_reject_unknown_actions() {
+    use ChordStepModificationType::*;
+    for (action, expected) in [("ADD", Add), ("Subtract", Subtract), ("alter", Alter)] {
+        assert_eq!(
+            ChordStepModificationType::from_music21_name(action).unwrap(),
+            expected
+        );
+    }
+    assert!(ChordStepModificationType::from_music21_name("replace").is_err());
+}

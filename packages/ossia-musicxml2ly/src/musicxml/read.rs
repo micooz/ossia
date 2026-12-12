@@ -4461,7 +4461,7 @@ pub(super) fn key_signature(written: &Xml) -> Result<StreamElement> {
     let mut signature = KeySignature::new(sharps);
     let mode = written.find("mode").and_then(Xml::text).unwrap_or("");
     if !mode.is_empty()
-        && let Ok(mut key) = signature.try_as_key(Some(mode), None)
+        && let Ok(mut key) = signature.try_as_key(mode)
     {
         key.set_color(color);
         return Ok(key.into());

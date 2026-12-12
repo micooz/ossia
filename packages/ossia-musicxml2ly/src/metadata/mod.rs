@@ -84,10 +84,7 @@ impl Metadata {
         }
         let titles: Vec<_> = values
             .iter()
-            .map(|value| {
-                crate::text::prepend_article(value.text(), None)
-                    .unwrap_or_else(|_| value.text().to_string())
-            })
+            .map(|value| crate::text::prepend_article(value.text()))
             .collect();
         Some(titles.join(", "))
     }

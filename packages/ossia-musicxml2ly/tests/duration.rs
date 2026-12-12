@@ -76,3 +76,47 @@ impl Tuplet {
         self.notation.0.bracket
     }
 }
+
+#[test]
+fn short_written_values_halve_at_every_flag_level() {
+    for (name, denominator) in [
+        ("32nd", 32),
+        ("64th", 64),
+        ("128th", 128),
+        ("256th", 256),
+        ("512th", 512),
+        ("1024th", 1024),
+        ("2048th", 2048),
+    ] {
+        let kind = DurationType::from_music21_name(name).unwrap();
+        assert_eq!(kind.music21_name(), name);
+        assert_eq!(kind.quarter_length(), 4.0 / f64::from(denominator));
+    }
+    assert!(DurationType::from_music21_name("4096th").is_none());
+}
+
+#[test]
+fn lengths_below_the_shortest_note_do_not_create_a_spurious_tuplet() {
+    let duration = Duration::new(1.0 / 1024.0).unwrap();
+    assert!(duration.components().is_empty());
+    assert!(duration.tuplets().is_empty());
+    assert_eq!(duration.quarter_length(), 1.0 / 1024.0);
+}
+
+#[test]
+fn uncommon_tuplets_reduce_the_ratio_without_changing_the_length() {
+    for (length, expected, written) in [
+        (6.0 / 5.0, (5, 3), DurationType::Half),
+        (1.0 / 6.0, (3, 2), DurationType::Sixteenth),
+    ] {
+        let (tuplet, kind, dots) = quarter_length_to_non_power_of_2_tuplet(length).unwrap();
+        assert_eq!(
+            (tuplet.tuplet_actual().0, tuplet.tuplet_normal().0),
+            expected
+        );
+        assert_eq!((kind, dots), (written, 0));
+        let mut duration = Duration::from_type(kind);
+        duration.set_tuplets(vec![tuplet]);
+        assert_eq!(duration.quarter_length(), length);
+    }
+}

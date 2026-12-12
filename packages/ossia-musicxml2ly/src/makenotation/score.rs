@@ -41,3 +41,7 @@ pub(crate) fn element_at_durations(
     pieces.push((lengths.last().copied().unwrap_or(0.0), remain));
     Ok(pieces)
 }
+
+#[cfg(test)]
+#[path = "../../tests/makenotation/score.rs"]
+mod tests;

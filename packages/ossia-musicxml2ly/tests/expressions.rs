@@ -66,3 +66,13 @@ fn invalid_tremolo_marks_preserve_the_last_valid_count() {
     ));
     assert_eq!(tremolo.number_of_marks, 8);
 }
+
+#[test]
+fn downward_arpeggiation_differs_from_an_unspread_chord() {
+    assert_eq!(ArpeggioType::from_name("down").unwrap(), ArpeggioType::Down);
+    assert_eq!(
+        ArpeggioType::from_name("non-arpeggio").unwrap(),
+        ArpeggioType::NonArpeggio
+    );
+    assert!(ArpeggioType::from_name("backwards").is_err());
+}
