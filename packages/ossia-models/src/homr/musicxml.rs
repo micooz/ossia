@@ -5,6 +5,8 @@ use crate::homr::rational::Frac;
 use crate::homr::tokens::{is_lower, sort_token_chords, Duration, Symbol, EMPTY, NONOTE};
 use std::collections::BTreeMap;
 
+mod sustained;
+
 // ---------- a minimal ElementTree ----------
 
 #[derive(Clone, Debug)]
@@ -1327,7 +1329,7 @@ fn build_measures(
         .map(Chord::new)
         .collect();
     tuplet_parse(&mut groups);
-    let groups = split_mixed_chords(groups);
+    let mut groups = split_mixed_chords(groups);
     let (division, nominators) = division_and_nominators(&groups);
     let mut st = State {
         beats: 4 * 16,
@@ -1359,7 +1361,11 @@ fn build_measures(
         }
     };
     let n_groups = groups.len();
-    for (gno, group) in groups.iter().enumerate() {
+    for gno in 0..n_groups {
+        if clock.time == Frac::ZERO && groups[gno].symbols.len() > 1 {
+            sustained::reunite_chords(&mut groups[gno..], st.nominator);
+        }
+        let group = &groups[gno];
         let symbol = group.symbols[0].clone();
         let rhythm = symbol.rhythm.clone();
         let last_attributes = attributes;
