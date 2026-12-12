@@ -14,5 +14,4 @@ doctest = false
 [dependencies]
 fraction = "0.17.0"
 num = "0.4.3"
-ordered-float = "5.5.0"
 thiserror = "2.0.17"

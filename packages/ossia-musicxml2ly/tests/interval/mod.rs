@@ -63,3 +63,31 @@ fn octave_transposition_preserves_cautionary_display_but_a_second_recomputes_it(
         assert_eq!(accidental.display_status(), status);
     }
 }
+
+#[test]
+fn incompatible_qualities_report_the_interval_family() {
+    for (name, quality, family) in [
+        ("P3", "PERFECT", "Major"),
+        ("M5", "MAJOR", "Perfect"),
+        ("m4", "MINOR", "Perfect"),
+    ] {
+        let Err(Error::Interval(message)) = Interval::from_name(name) else {
+            panic!("expected incompatible quality for {name}");
+        };
+        assert_eq!(
+            message,
+            format!("<Specifier.{quality}> cannot be compared to {family}")
+        );
+    }
+}
+
+#[test]
+fn chromatic_transposition_keeps_an_unspecified_octave_across_c() {
+    let source = Pitch::from_name("B").unwrap();
+    let moved = Interval::from_semitones(1)
+        .unwrap()
+        .transpose_pitch(&source)
+        .unwrap();
+    assert_eq!(moved.name_with_octave(), "C");
+    assert_eq!(moved.octave(), None);
+}

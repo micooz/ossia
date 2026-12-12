@@ -1,8 +1,6 @@
 //! The chromatic half of an interval: a signed semitone count, music21's
 //! `interval.ChromaticInterval`.
 
-use std::fmt;
-
 use crate::{
     defaults::{FloatType, IntegerType},
     error::{Error, Result},
@@ -60,13 +58,6 @@ impl ChromaticInterval {
         self.semitones.abs()
     }
 
-    /// The semitone count rounded to a whole number, which is how music21
-    /// reads a microtonal interval wherever it needs a diatonic spelling or a
-    /// pitch class.
-    pub fn whole_semitones(&self) -> IntegerType {
-        self.semitones.round() as IntegerType
-    }
-
     /// Ascending, descending, or oblique for no semitones at all.
     pub fn direction(&self) -> Direction {
         if self.semitones > 0.0 {
@@ -76,11 +67,6 @@ impl ChromaticInterval {
         } else {
             Direction::Oblique
         }
-    }
-
-    /// The size in cents, signed, so a quarter tone is `50.0`.
-    pub fn cents(&self) -> FloatType {
-        (self.semitones * 100.0 * 100_000.0).round() / 100_000.0
     }
 
     /// The simplest diatonic spelling of the semitone count, as music21's
@@ -104,15 +90,5 @@ impl ChromaticInterval {
             p_out.octave_setter(None);
         }
         Ok(p_out)
-    }
-}
-
-impl fmt::Display for ChromaticInterval {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        if self.semitones == self.semitones.round() {
-            write!(f, "{}", self.whole_semitones())
-        } else {
-            write!(f, "{}", self.semitones)
-        }
     }
 }

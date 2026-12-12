@@ -1,8 +1,5 @@
 //! The quality of an interval: music21's `interval.Specifier`.
 
-use std::fmt;
-use std::str::FromStr;
-
 use crate::{
     defaults::IntegerType,
     error::{Error, Result},
@@ -95,10 +92,12 @@ impl Specifier {
             Specifier::DoubleDiminished => Ok(-2),
             Specifier::TripleDiminished => Ok(-3),
             Specifier::QuadrupleDiminished => Ok(-4),
-            _ => Err(Error::Interval(format!(
-                "<Specifier.{}> cannot be compared to Perfect",
-                self.python_name()
-            ))),
+            Specifier::Major => Err(Error::Interval(
+                "<Specifier.MAJOR> cannot be compared to Perfect".into(),
+            )),
+            Specifier::Minor => Err(Error::Interval(
+                "<Specifier.MINOR> cannot be compared to Perfect".into(),
+            )),
         }
     }
 
@@ -116,42 +115,9 @@ impl Specifier {
             Specifier::DoubleDiminished => Ok(-3),
             Specifier::TripleDiminished => Ok(-4),
             Specifier::QuadrupleDiminished => Ok(-5),
-            _ => Err(Error::Interval(format!(
-                "<Specifier.{}> cannot be compared to Major",
-                self.python_name()
-            ))),
+            Specifier::Perfect => Err(Error::Interval(
+                "<Specifier.PERFECT> cannot be compared to Major".into(),
+            )),
         }
-    }
-
-    /// music21's enum member name, `PERFECT`, `DBLAUG`, `QUADDIM`.
-    pub fn python_name(self) -> &'static str {
-        match self {
-            Specifier::Perfect => "PERFECT",
-            Specifier::Major => "MAJOR",
-            Specifier::Minor => "MINOR",
-            Specifier::Augmented => "AUGMENTED",
-            Specifier::Diminished => "DIMINISHED",
-            Specifier::DoubleAugmented => "DBLAUG",
-            Specifier::DoubleDiminished => "DBLDIM",
-            Specifier::TripleAugmented => "TRPAUG",
-            Specifier::TripleDiminished => "TRPDIM",
-            Specifier::QuadrupleAugmented => "QUADAUG",
-            Specifier::QuadrupleDiminished => "QUADDIM",
-        }
-    }
-}
-
-impl fmt::Display for Specifier {
-    /// The prefix, as `str(Specifier.PERFECT)` is `P` in music21.
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str(self.prefix())
-    }
-}
-
-impl FromStr for Specifier {
-    type Err = Error;
-
-    fn from_str(name: &str) -> Result<Self> {
-        Self::from_name(name)
     }
 }

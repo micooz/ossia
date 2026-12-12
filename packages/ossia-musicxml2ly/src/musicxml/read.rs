@@ -25,8 +25,8 @@ use crate::layout::{
 use crate::metadata::{Metadata, MetadataValue};
 use crate::meter::TimeSignature;
 use crate::notation::{
-    Beam, BeamDirection, BeamType, Beams, Justification, Lyric, NoteSize, Notehead, Placement,
-    StemDirection, Syllabic, Tie, TieStyle, TieType,
+    Beam, Beams, Justification, Lyric, NoteSize, Notehead, Placement, StemDirection, Syllabic, Tie,
+    TieStyle, TieType,
 };
 use crate::note::Note;
 use crate::percussion::{PercussionChord, PercussionNote, Unpitched};
@@ -3268,7 +3268,7 @@ impl<'p, 'a, 'x> MeasureParser<'p, 'a, 'x> {
             };
             let mut pitch = Pitch::from_name(name.trim())?;
             if let Some(alter) = alter.and_then(|alter| parse_float(alter.stripped())) {
-                pitch.set_written_accidental(Some(Accidental::new(alter)?));
+                pitch.set_written_accidental(Some(Accidental::from_alter(alter)?));
             }
             Ok(Some(pitch))
         };
@@ -3998,7 +3998,7 @@ pub(super) fn pitch_of(note: &Xml) -> Result<Pitch> {
         }
         None => {
             if let Some(alter) = alter {
-                let mut read = Accidental::new(alter)
+                let mut read = Accidental::from_alter(alter)
                     .map_err(|_| import_error(format!("incorrect accidental {alter} for pitch")))?;
                 read.set_display_status(Some(false));
                 pitch.set_written_accidental(Some(read));
@@ -4012,7 +4012,7 @@ pub(super) fn pitch_of(note: &Xml) -> Result<Pitch> {
 pub(super) fn accidental_of(written: &Xml) -> Result<Accidental> {
     let name = written.stripped().to_lowercase();
     let mut accidental = Accidental::natural();
-    accidental.set_allowing_non_standard_value(accidental_name(&name))?;
+    accidental.set_written_name(accidental_name(&name));
     if let Some(color) = written.get("color") {
         accidental.set_color(Some(color.to_string()));
     }
@@ -4042,23 +4042,20 @@ fn accidental_name(name: &str) -> &str {
 /// music21's `xmlToBeams`.
 pub(super) fn beams_of(written: &[&Xml]) -> Result<Beams> {
     let mut beams = Beams::new();
-    for (index, beam) in written.iter().enumerate() {
-        let text = beam.text().map_or("begin", str::trim);
-        let (beam_type, direction) = match text {
-            "begin" => (BeamType::Start, None),
-            "continue" => (BeamType::Continue, None),
-            "end" => (BeamType::Stop, None),
-            "forward hook" => (BeamType::PartialBeam, Some(BeamDirection::Right)),
-            "backward hook" => (BeamType::PartialBeam, Some(BeamDirection::Left)),
+    for beam in written {
+        let kind = match beam.text().map_or("begin", str::trim) {
+            "begin" => Beam::Start,
+            "continue" => Beam::Continue,
+            "end" => Beam::Stop,
+            "forward hook" => Beam::ForwardHook,
+            "backward hook" => Beam::BackwardHook,
             other => {
                 return Err(import_error(format!(
                     "unexpected beam type encountered ({other})"
                 )));
             }
         };
-        let mut read = Beam::new(beam_type, direction);
-        read.set_number(Some(index as u32 + 1));
-        beams.beams_mut().push(read);
+        beams.beams_mut().push(kind);
     }
     Ok(beams)
 }
@@ -4526,12 +4523,11 @@ pub(super) fn non_traditional_key(written: &Xml) -> Result<KeySignature> {
         let accidental = match accidentals.get(index).copied().flatten() {
             Some(written) => {
                 let mut accidental = Accidental::natural();
-                accidental
-                    .set_allowing_non_standard_value(accidental_name(&written.to_lowercase()))?;
-                accidental.set_alter(alter)?;
+                accidental.set_written_name(accidental_name(&written.to_lowercase()));
+                accidental.set_alter(alter);
                 accidental
             }
-            None => Accidental::new(alter)?,
+            None => Accidental::from_alter(alter)?,
         };
         pitch.set_written_accidental(Some(accidental));
         pitches.push(pitch);

@@ -11,8 +11,6 @@ pub(crate) use diatonicinterval::DiatonicInterval;
 pub(crate) use genericinterval::GenericInterval;
 pub(crate) use specifier::Specifier;
 
-use std::fmt;
-
 use crate::error::{Error, Result};
 use crate::{
     defaults::{FloatType, IntegerType},
@@ -213,19 +211,6 @@ pub fn convert_diatonic_number_to_step(dn: IntegerType) -> (char, IntegerType) {
 }
 
 impl Interval {
-    /// Builds an interval from its two halves as given, without checking
-    /// that they agree: music21's `Interval(diatonic=..., chromatic=...)`.
-    pub fn from_diatonic_and_chromatic(
-        diatonic: DiatonicInterval,
-        chromatic: ChromaticInterval,
-    ) -> Result<Interval> {
-        Ok(Self {
-            implicit_diatonic: false,
-            diatonic,
-            chromatic,
-        })
-    }
-
     /// The generic half of the interval.
     pub fn generic(&self) -> &GenericInterval {
         &self.diatonic.generic
@@ -242,7 +227,11 @@ impl Interval {
         let generic = GenericInterval::from_int(generic)?;
         let chromatic = ChromaticInterval::from_int(semitones);
         let diatonic = intervals_to_diatonic(&generic, &chromatic)?;
-        Self::from_diatonic_and_chromatic(diatonic, chromatic)
+        Ok(Self {
+            implicit_diatonic: false,
+            diatonic,
+            chromatic,
+        })
     }
 
     /// Parses an interval name such as `"M3"`, `"P5"`, or `"-m6"`.
@@ -285,14 +274,6 @@ impl Interval {
         )
     }
 
-    /// How far the chromatic size runs past the diatonic spelling, in cents:
-    /// music21's `_diatonicIntervalCentShift`, `-50.0` for the augmented
-    /// unison between `C1` and a `C1` half-sharp.
-    pub fn diatonic_interval_cent_shift(&self) -> FloatType {
-        let diatonic_cents = self.diatonic.cents().unwrap_or(0.0);
-        self.chromatic.cents() - diatonic_cents
-    }
-
     /// Transpose the written pitch, respelling alterations beyond four semitones.
     pub fn transpose_pitch(&self, p: &Pitch) -> Result<Pitch> {
         if self.implicit_diatonic {
@@ -303,7 +284,9 @@ impl Interval {
         // A true unison, or any whole number of octaves: the accidental of
         // what comes back is written the way the accidental it came from was.
         let whole_semitones = self.chromatic.semitones == self.chromatic.semitones.trunc();
-        let inherit_accidental_display = self.diatonic.simple_name() == "P1" && whole_semitones;
+        let inherit_accidental_display = self.diatonic.specifier == Specifier::Perfect
+            && self.generic().simple_undirected() == 1
+            && whole_semitones;
         // A microtonal interval already says how many cents the answer sits
         // from its written value, so the cents the pitch came with are not
         // carried across on top of them — music21 says the same, and it is
@@ -385,22 +368,6 @@ impl Interval {
             pitch2.octave_setter(None);
         }
         Ok(pitch2)
-    }
-}
-
-impl fmt::Display for Interval {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        let shift = self.diatonic_interval_cent_shift();
-        if shift == 0.0 {
-            write!(f, "{}", self.directed_name())
-        } else {
-            write!(
-                f,
-                "{} {}",
-                self.directed_name(),
-                crate::pitch::Microtone::from_cents(shift)
-            )
-        }
     }
 }
 

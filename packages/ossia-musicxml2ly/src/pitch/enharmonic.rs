@@ -20,19 +20,19 @@ impl Pitch {
         match self.name().as_str() {
             "D#" => {
                 self.step_setter(StepName::E);
-                self.accidental_setter(Accidental::new("flat")?);
+                self.accidental_setter(Accidental::from_name("flat")?);
             }
             "A#" => {
                 self.step_setter(StepName::B);
-                self.accidental_setter(Accidental::new("flat")?);
+                self.accidental_setter(Accidental::from_name("flat")?);
             }
             "Gb" => {
                 self.step_setter(StepName::F);
-                self.accidental_setter(Accidental::new("sharp")?);
+                self.accidental_setter(Accidental::from_name("sharp")?);
             }
             "Db" => {
                 self.step_setter(StepName::C);
-                self.accidental_setter(Accidental::new("sharp")?);
+                self.accidental_setter(Accidental::from_name("sharp")?);
             }
             _ => {}
         }

@@ -1,11 +1,7 @@
-use crate::defaults::{FloatType, IntegerType};
+use crate::defaults::FloatType;
 use crate::display::DisplayStyle;
 use crate::error::{Error, Result};
 use std::borrow::Cow;
-
-use std::fmt::{Display, Formatter};
-use std::hash::{Hash, Hasher};
-use std::str::FromStr;
 
 enum AccidentalEnum {
     Natural,
@@ -198,6 +194,10 @@ impl AccidentalEnum {
     }
 
     fn from_string(s: &str) -> Option<Self> {
+        Self::lookup(s).or_else(|| Self::lookup(&s.to_lowercase()))
+    }
+
+    fn lookup(s: &str) -> Option<Self> {
         AccidentalEnum::from_name(s)
             .or_else(|| AccidentalEnum::from_modifier(s))
             .or_else(|| AccidentalEnum::from_alter_str(s))
@@ -206,69 +206,12 @@ impl AccidentalEnum {
     }
 }
 
-/// Input accepted by [`Accidental::new`].
-#[derive(Clone, Debug, PartialEq)]
-pub enum AccidentalSpecifier {
-    /// An accidental name, modifier, alternate name, or unicode accidental.
-    Name(String),
-    /// A semitone alteration such as `1.0` for sharp or `-0.5` for half-flat.
-    Alter(FloatType),
-    /// An existing accidental to clone.
-    Accidental(Accidental),
-}
-
-impl From<&str> for AccidentalSpecifier {
-    fn from(value: &str) -> Self {
-        Self::Name(value.to_string())
-    }
-}
-
-impl From<String> for AccidentalSpecifier {
-    fn from(value: String) -> Self {
-        Self::Name(value)
-    }
-}
-
-impl From<i8> for AccidentalSpecifier {
-    fn from(value: i8) -> Self {
-        Self::Alter(value as FloatType)
-    }
-}
-
-impl From<IntegerType> for AccidentalSpecifier {
-    fn from(value: IntegerType) -> Self {
-        Self::Alter(value as FloatType)
-    }
-}
-
-impl From<FloatType> for AccidentalSpecifier {
-    fn from(value: FloatType) -> Self {
-        Self::Alter(value)
-    }
-}
-
-impl From<Accidental> for AccidentalSpecifier {
-    fn from(value: Accidental) -> Self {
-        Self::Accidental(value)
-    }
-}
-
-impl Display for AccidentalSpecifier {
-    fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
-        match self {
-            Self::Name(name) => write!(f, "{name}"),
-            Self::Alter(alter) => write!(f, "{alter}"),
-            Self::Accidental(accidental) => write!(f, "{accidental}"),
-        }
-    }
-}
-
 #[derive(Clone, Debug)]
 /// Symbolic and numerical accidental information for a pitch.
 ///
 /// This mirrors the main behavior of Python music21's
 /// `music21.pitch.Accidental`: a standard accidental has a `name`, `modifier`,
-/// and semitone `alter`; names compare by spelling while ordering uses `alter`.
+/// and semitone `alter`; equality compares the written names.
 #[must_use]
 pub struct Accidental {
     display_status: Option<bool>,
@@ -292,165 +235,42 @@ impl PartialEq for Accidental {
 
 impl Eq for Accidental {}
 
-/// Hashes what equality compares, the name, so an accidental can key a map.
-impl Hash for Accidental {
-    fn hash<H: Hasher>(&self, state: &mut H) {
-        self.name.hash(state);
-    }
-}
-
-/// Orders by alteration. Equality compares names, so two accidentals of one
-/// alteration but different names are unordered rather than `Equal`: the
-/// trait's contract, which music21's `__lt__` and `__eq__` break.
-impl PartialOrd for Accidental {
-    fn partial_cmp(&self, other: &Self) -> Option<std::cmp::Ordering> {
-        if self == other {
-            return Some(std::cmp::Ordering::Equal);
-        }
-        self.alter
-            .partial_cmp(&other.alter)
-            .filter(|ordering| ordering.is_ne())
-    }
-}
-
-impl FromStr for Accidental {
-    type Err = Error;
-
-    fn from_str(value: &str) -> Result<Self> {
-        Self::new(value)
-    }
-}
-
-impl TryFrom<&str> for Accidental {
-    type Error = Error;
-
-    fn try_from(value: &str) -> Result<Self> {
-        Self::new(value)
-    }
-}
-
-impl TryFrom<String> for Accidental {
-    type Error = Error;
-
-    fn try_from(value: String) -> Result<Self> {
-        Self::new(value)
-    }
-}
-
-impl TryFrom<IntegerType> for Accidental {
-    type Error = Error;
-
-    fn try_from(value: IntegerType) -> Result<Self> {
-        Self::new(value)
-    }
-}
-
-impl TryFrom<i8> for Accidental {
-    type Error = Error;
-
-    fn try_from(value: i8) -> Result<Self> {
-        Self::new(value)
-    }
-}
-
-impl TryFrom<FloatType> for Accidental {
-    type Error = Error;
-
-    fn try_from(value: FloatType) -> Result<Self> {
-        Self::new(value)
-    }
-}
-
 impl Accidental {
-    /// Creates an accidental from a name, modifier, alternate name, unicode
-    /// symbol, semitone alteration, or another accidental.
-    pub fn new(specifier: impl Into<AccidentalSpecifier>) -> Result<Self> {
-        let specifier = specifier.into();
-        if let AccidentalSpecifier::Accidental(accidental) = specifier {
-            return Ok(accidental);
-        }
-
-        let mut acci = Self {
-            display_status: None,
-            display_style: DisplayStyle::Normal,
-            color: None,
-            name: Cow::Borrowed(""),
-            modifier: Cow::Borrowed(""),
-            alter: 0.0,
-        };
-
-        acci.set_specifier(specifier, false)?;
-        Ok(acci)
-    }
-
-    /// The accidental a standard name, modifier or symbol names, built
-    /// without a string of any kind: everything it carries is borrowed from
-    /// the table. A name music21 does not have answers `None`, which
-    /// [`Accidental::new`] then reports.
-    pub(crate) fn from_standard(text: &str) -> Option<Self> {
-        let known = AccidentalEnum::from_string(text)?;
-        Some(Self {
+    fn standard(known: AccidentalEnum) -> Self {
+        Self {
             display_status: None,
             display_style: DisplayStyle::Normal,
             color: None,
             name: Cow::Borrowed(known.to_name()),
             modifier: Cow::Borrowed(known.to_modifier()),
             alter: known.to_alter(),
-        })
+        }
     }
 
-    /// Changes this accidental, preserving non-standard names or alteration
-    /// values in the same way Python music21's `allowNonStandardValue=True`
-    /// does.
-    pub fn set_allowing_non_standard_value(
-        &mut self,
-        specifier: impl Into<AccidentalSpecifier>,
-    ) -> Result<()> {
-        self.set_specifier(specifier.into(), true)
+    pub fn from_name(name: &str) -> Result<Self> {
+        AccidentalEnum::from_string(name)
+            .map(Self::standard)
+            .ok_or_else(|| Error::Accidental(format!("{name} is not a supported accidental type")))
     }
 
-    fn set_specifier(
-        &mut self,
-        specifier: AccidentalSpecifier,
-        allow_non_standard_value: bool,
-    ) -> Result<()> {
-        if let AccidentalSpecifier::Accidental(accidental) = specifier {
-            *self = accidental;
-            return Ok(());
-        }
-
-        if let Some(accidental) = Self::specifier_to_standard(&specifier) {
-            self.name = Cow::Borrowed(accidental.to_name());
-            self.alter = accidental.to_alter();
-            self.modifier = Cow::Borrowed(accidental.to_modifier());
-            return Ok(());
-        }
-
-        if !allow_non_standard_value {
-            return Err(Error::Accidental(format!(
-                "{specifier} is not a supported accidental type"
-            )));
-        }
-
-        match specifier {
-            AccidentalSpecifier::Name(name) => self.name = Cow::Owned(name.to_lowercase()),
-            AccidentalSpecifier::Alter(alter) => self.alter = alter,
-            AccidentalSpecifier::Accidental(_) => unreachable!(),
-        }
-        Ok(())
+    pub fn from_alter(alter: FloatType) -> Result<Self> {
+        AccidentalEnum::from_float(alter)
+            .map(Self::standard)
+            .ok_or_else(|| Error::Accidental(format!("{alter} is not a supported accidental type")))
     }
 
-    fn specifier_to_standard(specifier: &AccidentalSpecifier) -> Option<AccidentalEnum> {
-        match specifier {
-            // Read as written first: a name is nearly always lowercase
-            // already, and lowercasing it to find out costs an allocation
-            // on the way to every accidental.
-            AccidentalSpecifier::Name(name) => AccidentalEnum::from_string(name)
-                .or_else(|| AccidentalEnum::from_string(&name.to_lowercase())),
-            AccidentalSpecifier::Alter(alter) => AccidentalEnum::from_float(*alter),
-            AccidentalSpecifier::Accidental(accidental) => {
-                AccidentalEnum::from_name(accidental.name())
-            }
+    fn set_standard(&mut self, known: AccidentalEnum) {
+        self.name = Cow::Borrowed(known.to_name());
+        self.modifier = Cow::Borrowed(known.to_modifier());
+        self.alter = known.to_alter();
+    }
+
+    /// MusicXML may specify an unfamiliar name alongside a numeric alteration.
+    pub fn set_written_name(&mut self, name: &str) {
+        if let Some(known) = AccidentalEnum::from_string(name) {
+            self.set_standard(known);
+        } else {
+            self.name = Cow::Owned(name.to_lowercase());
         }
     }
 
@@ -466,8 +286,12 @@ impl Accidental {
 
     /// Sets the semitone alteration. Standard values update `name` and
     /// `modifier`; non-standard values are preserved without changing them.
-    pub fn set_alter(&mut self, alter: FloatType) -> Result<()> {
-        self.set_allowing_non_standard_value(alter)
+    pub fn set_alter(&mut self, alter: FloatType) {
+        if let Some(known) = AccidentalEnum::from_float(alter) {
+            self.set_standard(known);
+        } else {
+            self.alter = alter;
+        }
     }
 
     /// Returns the music21 modifier string, such as `#`, `-`, `##`, or `~`.
@@ -522,12 +346,7 @@ impl Accidental {
 
     /// Returns a natural accidental.
     pub fn natural() -> Accidental {
-        let x = Accidental::new("natural");
-        assert!(x.is_ok());
-        match x {
-            Ok(val) => val,
-            Err(err) => panic!("creating a natural Accidental should never fail: {err}"),
-        }
+        Self::standard(AccidentalEnum::Natural)
     }
 }
 
@@ -547,18 +366,6 @@ fn display_style_from_str(value: &str) -> Option<DisplayStyle> {
         "bracket" => Some(DisplayStyle::Bracket),
         "both" => Some(DisplayStyle::Both),
         _ => None,
-    }
-}
-
-impl Default for Accidental {
-    fn default() -> Self {
-        Self::natural()
-    }
-}
-
-impl std::fmt::Display for Accidental {
-    fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
-        write!(f, "{}", self.name)
     }
 }
 

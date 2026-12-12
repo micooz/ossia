@@ -2002,3 +2002,235 @@ fn an_unknown_mode_retains_the_written_fifths_without_creating_a_key_command() {
     };
     assert_eq!(signature.sharps(), -3);
 }
+
+#[test]
+fn import_errors_identify_the_part_and_the_original_measure_number() {
+    for (element, message) in [
+        (
+            r#"<barline><repeat/></barline>"#,
+            "Repeat sign direction is required",
+        ),
+        (
+            r#"<direction><direction-type><rehearsal enclosure="cloud">A</rehearsal></direction-type></direction>"#,
+            "Not a supported enclosure: 'cloud'",
+        ),
+        (
+            "<attributes><measure-style><multiple-rest>2.5</multiple-rest></measure-style></attributes>",
+            "invalid literal for int() with base 10: '2.5'",
+        ),
+        (
+            "<harmony><bass/><kind>major</kind></harmony>",
+            "bass-step missing",
+        ),
+        (
+            "<harmony><function>V</function><kind>major</kind></harmony>",
+            "reading a chord symbol given by function is not supported yet",
+        ),
+        (
+            "<note><pitch><step>C</step><octave>4</octave></pitch><duration>1</duration><beam>sideways</beam></note>",
+            "unexpected beam type encountered (sideways)",
+        ),
+        (
+            r#"<note><pitch><step>F</step><octave>4</octave></pitch><duration>1</duration><notations><slide type="start" line-type="curl"/></notations></note>"#,
+            "not a valid value: curl",
+        ),
+    ] {
+        let xml = format!(
+            r#"<score-partwise><part-list>
+            <score-part id="P2"><part-name>Violin</part-name></score-part></part-list>
+            <part id="P2"><measure number="12a">{element}</measure></part></score-partwise>"#
+        );
+        let Error::MusicXml(error) = from_musicxml_for_lilypond(&xml).unwrap_err() else {
+            panic!("missing import diagnostic for {element}");
+        };
+        assert_eq!(error.message, message);
+        assert_eq!(error.position.unwrap().to_string(), "part P2, measure 12a");
+    }
+}
+
+#[test]
+fn a_frame_rejects_invalid_markings_on_an_otherwise_valid_fret() {
+    for (mark, message) in [
+        ("<fingering>10</fingering>", "unsupported frame fingering"),
+        (r#"<barre type="continue"/>"#, "unsupported frame barre"),
+    ] {
+        let xml = format!(
+            "<measure><harmony><root><root-step>C</root-step></root><kind>major</kind>
+            <frame><frame-strings>6</frame-strings><frame-note><string>1</string><fret>3</fret>
+            {mark}</frame-note></frame></harmony></measure>"
+        );
+        let Err(Error::MusicXml(error)) = parse_measure(&xml) else {
+            panic!("expected a frame error for {mark}");
+        };
+        assert_eq!(error.message, message);
+    }
+}
+
+#[test]
+fn resuming_a_symbol_at_its_start_adds_a_line_but_a_later_gap_has_two_events() {
+    let (measure, spans) = parse_measure_with_spanners(
+        r#"<measure>
+        <attributes><divisions>1</divisions></attributes>
+        <direction><direction-type><pedal type="start" sign="yes"/></direction-type></direction>
+        <direction><direction-type><pedal type="resume"/></direction-type></direction>
+        <note><rest/><duration>1</duration></note>
+        <direction><direction-type><pedal type="discontinue"/></direction-type></direction>
+        <note><rest/><duration>2</duration></note>
+        <direction><direction-type><pedal type="resume"/></direction-type></direction>
+        <note><rest/><duration>1</duration></note>
+        <direction><direction-type><pedal type="stop"/></direction-type></direction>
+    </measure>"#,
+    )
+    .unwrap();
+    let [span] = spans.as_slice() else {
+        panic!("expected one pedal span")
+    };
+    assert!(span.complete);
+    assert_eq!(span.pedal.form, Some(PedalForm::SymbolLine));
+    let gaps: Vec<_> = measure
+        .items
+        .iter()
+        .filter_map(|item| match &item.element {
+            StreamElement::PedalObject(event) => Some((item.offset, event.kind())),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(
+        gaps,
+        [
+            (1.0, PedalObjectKind::GapStart),
+            (3.0, PedalObjectKind::GapEnd)
+        ]
+    );
+}
+
+#[test]
+fn sostenuto_does_not_emit_sustain_playback_boundaries() {
+    let (measure, spans) = parse_measure_with_spanners(
+        r#"<measure>
+        <direction><direction-type><pedal type="sostenuto" line="yes"/></direction-type></direction>
+        <note><pitch><step>C</step><octave>4</octave></pitch><duration>1</duration></note>
+        <direction><direction-type><pedal type="stop"/></direction-type></direction>
+    </measure>"#,
+    )
+    .unwrap();
+    assert_eq!(spans[0].pedal.pedal_type, Some(PedalType::Sostenuto));
+    assert!(spans[0].complete);
+    assert!(
+        !measure
+            .items
+            .iter()
+            .any(|item| matches!(item.element, StreamElement::PedalBoundary(_)))
+    );
+}
+
+#[test]
+fn a_slur_stop_can_precede_its_start_in_another_voice_at_the_same_beat() {
+    let score = read_part(
+        r#"<measure number="1"><attributes><divisions>1</divisions></attributes>
+        <note><pitch><step>D</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice>
+        <notations><slur type="stop" number="3"/></notations></note>
+        <backup><duration>1</duration></backup>
+        <note><grace/><pitch><step>G</step><octave>3</octave></pitch><voice>2</voice>
+        <notations><slur type="start" number="3"/></notations></note>
+        <note><pitch><step>A</step><octave>3</octave></pitch><duration>1</duration><voice>2</voice></note></measure>"#,
+    );
+    let [slur] = score.spanners() else {
+        panic!("expected a cross-voice slur")
+    };
+    let (start, end) = slur.slur_pitches().unwrap();
+    assert_eq!(start.name_with_octave(), "G3");
+    assert_eq!(end.name_with_octave(), "D4");
+    let leaves = score.leaves();
+    let (offset, StreamElement::Note(grace)) = leaves[slur.spanned()[0].unwrap()] else {
+        panic!("expected a grace note");
+    };
+    assert_eq!(offset, 0.0);
+    let duration = grace.duration().unwrap();
+    assert!(duration.grace().unwrap().slash());
+    assert_eq!(duration.quarter_length(), 0.0);
+    assert_eq!(duration.components(), [(DurationType::Eighth, 0)]);
+}
+
+#[test]
+fn only_finale_loses_the_trailing_forward_in_the_last_measure() {
+    for (software, expected) in [("Finale 27", 1), ("MuseScore", 2)] {
+        let score = from_musicxml_for_lilypond(&format!(r#"<score-partwise>
+            <identification><encoding><software>{software}</software></encoding></identification>
+            <part-list><score-part id="P1"><part-name>Music</part-name></score-part></part-list>
+            <part id="P1"><measure number="1"><attributes><divisions>1</divisions></attributes>
+            <note><rest/><duration>1</duration></note><forward><duration>1</duration></forward></measure>
+            <measure number="2"><note><rest/><duration>1</duration></note>
+            <forward><duration>1</duration></forward></measure></part></score-partwise>"#)).unwrap();
+        assert_eq!(
+            score
+                .leaves()
+                .iter()
+                .filter(|(_, element)| matches!(element, StreamElement::Rest(r) if r.hidden()))
+                .count(),
+            expected,
+            "{software}"
+        );
+    }
+}
+
+#[test]
+fn hook_directions_and_beam_levels_follow_document_order() {
+    for (hook, expected) in [
+        ("forward hook", Beam::ForwardHook),
+        ("backward hook", Beam::BackwardHook),
+    ] {
+        let note = Xml::parse(&format!(
+            r#"<note><beam number="1">continue</beam>
+            <beam number="2">{hook}</beam></note>"#
+        ))
+        .unwrap();
+        let levels = beams_of(&note.find_all("beam").collect::<Vec<_>>()).unwrap();
+        assert_eq!(levels.beams(), [Beam::Continue, expected]);
+    }
+}
+
+#[test]
+fn an_explicit_accidental_can_differ_from_the_sounding_alteration() {
+    let note = Xml::parse(
+        r#"<note><pitch><step>G</step><alter>0.75</alter><octave>4</octave></pitch>
+        <accidental parentheses="yes">quarter-sharp</accidental></note>"#,
+    )
+    .unwrap();
+    let pitch = pitch_of(&note).unwrap();
+    assert_eq!(pitch.name_with_octave(), "G~4");
+    assert_eq!(pitch.ps(), 67.75);
+    let written = pitch.written_accidental().unwrap();
+    assert_eq!(written.display_status(), Some(true));
+    assert_eq!(written.display_style(), "parentheses");
+
+    let implicit = Xml::parse(
+        "<note><pitch><step>G</step><alter>0.75</alter><octave>4</octave></pitch></note>",
+    )
+    .unwrap();
+    let Err(Error::MusicXml(error)) = pitch_of(&implicit) else {
+        panic!("expected an unsupported alteration without a written accidental");
+    };
+    assert_eq!(error.message, "incorrect accidental 0.75 for pitch");
+}
+
+#[test]
+fn key_alterations_are_paired_with_only_their_own_written_accidentals() {
+    let key = Xml::parse("<key>
+        <key-step>F</key-step><key-alter>1</key-alter>
+        <key-step>C</key-step><key-alter>0.75</key-alter><key-accidental>sharp-up</key-accidental>
+        <key-step>B</key-step><key-alter>-0.5</key-alter><key-accidental>quarter-flat</key-accidental>
+    </key>").unwrap();
+    let pitches = non_traditional_key(&key)
+        .unwrap()
+        .altered_pitches()
+        .unwrap();
+    let values: Vec<_> = pitches
+        .iter()
+        .map(|pitch| (pitch.accidental().name(), pitch.alter()))
+        .collect();
+    assert_eq!(
+        values,
+        [("sharp", 1.0), ("sharp-up", 0.75), ("half-flat", -0.5)]
+    );
+}

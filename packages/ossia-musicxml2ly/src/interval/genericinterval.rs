@@ -1,8 +1,6 @@
 //! The generic half of an interval: a signed staff distance in scale steps,
 //! music21's `interval.GenericInterval`.
 
-use std::fmt;
-
 use crate::error::{Error, Result};
 
 use super::{
@@ -73,12 +71,6 @@ impl GenericInterval {
     }
 
     pub(crate) fn from_int(value: IntegerType) -> Result<Self> {
-        let mut slf = Self { value: 1 };
-        slf.value_setter(convert_generic(value))?;
-        Ok(slf)
-    }
-
-    fn value_setter(&mut self, value: IntegerType) -> Result<()> {
         if value == 0 {
             return Err(Error::Interval("The Zeroth is not an interval".to_owned()));
         }
@@ -88,8 +80,7 @@ impl GenericInterval {
                 "a generic interval of {value} is too large"
             )));
         }
-        self.value = value;
-        Ok(())
+        Ok(Self { value })
     }
 
     pub(crate) fn simple_steps_and_octaves(&self) -> (IntegerType, IntegerType) {
@@ -102,16 +93,4 @@ impl GenericInterval {
         }
         (steps, octaves)
     }
-}
-
-impl fmt::Display for GenericInterval {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "{}", self.value)
-    }
-}
-
-/// music21's `convertGeneric` for a number: the number itself, since the
-/// sign already carries the direction.
-pub fn convert_generic(value: IntegerType) -> IntegerType {
-    value
 }

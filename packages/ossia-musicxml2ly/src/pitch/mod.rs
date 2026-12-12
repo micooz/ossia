@@ -19,8 +19,6 @@ pub(crate) use microtone::Microtone;
 use microtone::cents_to_alter_and_cents;
 
 use std::cmp::Ordering;
-use std::fmt::{Display, Formatter};
-use std::hash::{Hash, Hasher};
 use std::sync::LazyLock;
 
 #[derive(Clone, Debug)]
@@ -46,23 +44,6 @@ impl PartialEq for Pitch {
 }
 
 impl Eq for Pitch {}
-
-/// Hashes what equality compares, so pitches can key a map or fill a set:
-/// `Bb4` twice is one entry, `Bb4` and `A#4` two.
-impl Hash for Pitch {
-    fn hash<H: Hasher>(&self, state: &mut H) {
-        self.step.hash(state);
-        self.octave.hash(state);
-        self.accidental.hash(state);
-        self.microtone.hash(state);
-    }
-}
-
-impl Display for Pitch {
-    fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
-        write!(f, "{}", self.name_with_octave())
-    }
-}
 
 impl Pitch {
     pub(crate) fn from_step(step: char, octave: IntegerType) -> Result<Self> {
@@ -142,12 +123,8 @@ impl Pitch {
             let accidental_str = characters.as_str();
             if accidental_str.is_empty() {
                 self.accidental = None;
-            } else if let Some(accidental) = Accidental::from_standard(accidental_str) {
-                self.accidental_setter(accidental);
             } else {
-                // Not one music21 has a name for, which `Accidental::new`
-                // says in the words music21 says it in.
-                self.accidental_setter(Accidental::new(accidental_str.to_string())?);
+                self.accidental_setter(Accidental::from_name(accidental_str)?);
             }
             if !octave_part.is_empty() {
                 let octave = octave_part
@@ -179,11 +156,11 @@ impl Pitch {
         )))?;
         self.step_setter(StepName::try_from(step)?);
 
-        let accidental_str: String = pitch_chars.collect();
+        let accidental_str = pitch_chars.as_str();
         if accidental_str.is_empty() {
             self.accidental = None;
         } else {
-            self.accidental_setter(Accidental::new(accidental_str)?);
+            self.accidental_setter(Accidental::from_name(accidental_str)?);
         }
 
         if !octave_part.is_empty() {
@@ -298,7 +275,7 @@ impl Pitch {
     /// with fifty cents down.
     pub fn set_accidental_alter(&mut self, alter: FloatType) -> Result<()> {
         let (alter_shift, cents) = cents_to_alter_and_cents(alter * 100.0);
-        self.accidental_setter(Accidental::new(alter_shift)?);
+        self.accidental_setter(Accidental::from_alter(alter_shift)?);
         if cents.abs() > 0.01 {
             self.microtone = Some(Microtone::from_cents(cents));
         }
@@ -439,7 +416,7 @@ fn convert_ps_to_step(ps: FloatType) -> (StepName, Accidental, Microtone, Intege
 
     let step = StepName::ref_to_step(pc_name.rem_euclid(12))
         .unwrap_or_else(|err| panic!("pitch class should map to a step: {err}"));
-    let accidental = Accidental::new(accidental_alter)
+    let accidental = Accidental::from_alter(accidental_alter)
         .unwrap_or_else(|err| panic!("accidental conversion should not fail: {err}"));
     let microtone = Microtone::from_cents(micro * 100.0);
 
@@ -450,3 +427,7 @@ fn round_to_digits(value: FloatType, digits: UnsignedIntegerType) -> FloatType {
     let factor = (10 as FloatType).powi(digits as IntegerType);
     (value * factor).round() / factor
 }
+
+#[cfg(test)]
+#[path = "../../tests/pitch/mod.rs"]
+mod tests;

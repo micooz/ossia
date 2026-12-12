@@ -7,9 +7,6 @@
 //! text sung on the note. None of them need a stream to mean something, which
 //! is why they live in the data model here alongside pitch and duration.
 
-use std::fmt;
-use std::str::FromStr;
-
 use crate::{
     defaults::IntegerType,
     error::{Error, Result},
@@ -67,12 +64,6 @@ impl TieType {
     }
 }
 
-impl fmt::Display for TieType {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-
 /// How the tie is drawn: music21's `tie.Tie.style`.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub enum TieStyle {
@@ -115,12 +106,6 @@ impl TieStyle {
     }
 }
 
-impl fmt::Display for TieStyle {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-
 /// Which side of the note a mark sits on.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Placement {
@@ -131,14 +116,6 @@ pub enum Placement {
 }
 
 impl Placement {
-    /// music21's name for the placement.
-    pub fn as_str(self) -> &'static str {
-        match self {
-            Placement::Above => "above",
-            Placement::Below => "below",
-        }
-    }
-
     /// Reads music21's name for the placement.
     pub fn from_name(name: &str) -> Result<Self> {
         match name {
@@ -146,12 +123,6 @@ impl Placement {
             "below" => Ok(Placement::Below),
             other => Err(Error::Notation(format!("not a valid placement: {other}"))),
         }
-    }
-}
-
-impl fmt::Display for Placement {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str(self.as_str())
     }
 }
 
@@ -178,12 +149,6 @@ impl Tie {
         }
     }
 
-    /// Reads a tie from music21's type name, `"start"` through
-    /// `"continue-let-ring"`.
-    pub fn from_name(name: &str) -> Result<Self> {
-        Ok(Self::new(TieType::from_name(name)?))
-    }
-
     /// The tie type.
     pub fn tie_type(&self) -> TieType {
         self.tie_type
@@ -202,27 +167,6 @@ impl Tie {
     /// Sets which side of the note the tie sits on.
     pub fn set_placement(&mut self, placement: Option<Placement>) {
         self.placement = placement;
-    }
-}
-
-impl Default for Tie {
-    /// A starting tie, as music21's `Tie()` is.
-    fn default() -> Self {
-        Self::new(TieType::Start)
-    }
-}
-
-impl fmt::Display for Tie {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "Tie {}", self.tie_type)
-    }
-}
-
-impl FromStr for Tie {
-    type Err = Error;
-
-    fn from_str(name: &str) -> Result<Self> {
-        Self::from_name(name)
     }
 }
 
@@ -365,137 +309,14 @@ impl Notehead {
     }
 }
 
-impl fmt::Display for Notehead {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-
-/// How one beam of a note joins its neighbours: music21's `beam.Beam`.
-///
-/// A beam is a horizontal line joining the flags of consecutive short notes,
-/// and each note carries one for every level it is beamed at — an eighth has
-/// one, a sixteenth two. Whether the line starts here, carries through, ends
-/// here, or is only a stub is rhythmic grouping written down, which is why
-/// this lives here beside the ties and the noteheads and not among the
-/// things that need a page.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
-pub enum BeamType {
-    /// The beam begins on this note.
-    #[default]
+/// A MusicXML beam at one level. Hooks extend only to the adjacent side.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum Beam {
     Start,
-    /// The beam carries through this note.
     Continue,
-    /// The beam ends on this note.
     Stop,
-    /// A stub reaching only part of the way, pointing left or right.
-    PartialBeam,
-}
-
-impl BeamType {
-    /// music21's name for the type.
-    pub fn as_str(self) -> &'static str {
-        match self {
-            Self::Start => "start",
-            Self::Continue => "continue",
-            Self::Stop => "stop",
-            Self::PartialBeam => "partial",
-        }
-    }
-}
-
-impl fmt::Display for BeamType {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-
-/// Which way a partial beam points: music21's `direction`.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-pub enum BeamDirection {
-    /// Back towards the note before.
-    Left,
-    /// On towards the note after.
-    Right,
-}
-
-impl BeamDirection {
-    /// music21's name for the direction.
-    pub fn as_str(self) -> &'static str {
-        match self {
-            Self::Left => "left",
-            Self::Right => "right",
-        }
-    }
-}
-
-impl fmt::Display for BeamDirection {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-
-/// One beam at one level: music21's `beam.Beam`.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-#[must_use]
-pub struct Beam {
-    /// What the beam does at this note. music21 leaves it unsaid on a beam
-    /// that has been counted but not yet decided — which is what `fill`
-    /// makes, and what a beam built with no arguments is.
-    beam_type: Option<BeamType>,
-    direction: Option<BeamDirection>,
-    number: Option<u32>,
-}
-
-impl Beam {
-    /// A beam of the given type, with a direction only a partial one needs.
-    pub fn new(beam_type: impl Into<Option<BeamType>>, direction: Option<BeamDirection>) -> Self {
-        Self {
-            beam_type: beam_type.into(),
-            direction,
-            number: None,
-        }
-    }
-
-    /// Whether the beam starts, carries on, ends, or is a stub — and nothing
-    /// at all where that has not been decided.
-    pub fn beam_type(&self) -> Option<BeamType> {
-        self.beam_type
-    }
-
-    /// Says what the beam does at this note.
-    pub fn set_beam_type(&mut self, beam_type: Option<BeamType>) {
-        self.beam_type = beam_type;
-    }
-
-    /// Which way a stub points, and nothing for a beam that is not one.
-    pub fn direction(&self) -> Option<BeamDirection> {
-        self.direction
-    }
-
-    /// Puts the beam at a level.
-    pub fn set_number(&mut self, number: Option<u32>) {
-        self.number = number;
-    }
-}
-
-impl fmt::Display for Beam {
-    /// music21's `_reprInternal`: the level, the type, and the direction of
-    /// a stub.
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        let number = match self.number {
-            Some(number) => number.to_string(),
-            None => "None".to_string(),
-        };
-        let beam_type = match self.beam_type {
-            Some(beam_type) => beam_type.to_string(),
-            None => "None".to_string(),
-        };
-        match self.direction {
-            Some(direction) => write!(f, "{number}/{beam_type}/{direction}"),
-            None => write!(f, "{number}/{beam_type}"),
-        }
-    }
+    ForwardHook,
+    BackwardHook,
 }
 
 /// The beams of one note, one for each level it is beamed at: music21's
@@ -504,8 +325,6 @@ impl fmt::Display for Beam {
 #[must_use]
 pub struct Beams {
     beams: Vec<Beam>,
-    /// Whether the beam group is drawn fanned out, for an accelerando.
-    feathered: bool,
 }
 
 impl Beams {
@@ -527,18 +346,6 @@ impl Beams {
     /// The beams, to be edited in place.
     pub fn beams_mut(&mut self) -> &mut Vec<Beam> {
         &mut self.beams
-    }
-}
-
-impl fmt::Display for Beams {
-    /// music21's `_reprInternal`: every beam, slash-separated.
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        let written: Vec<String> = self
-            .beams
-            .iter()
-            .map(|beam| format!("<music21.beam.Beam {beam}>"))
-            .collect();
-        f.write_str(&written.join("/"))
     }
 }
 
@@ -641,12 +448,6 @@ impl StemDirection {
     }
 }
 
-impl fmt::Display for StemDirection {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-
 /// Where a lyric sits in a word: music21's `Lyric.syllabic`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Syllabic {
@@ -698,12 +499,6 @@ impl Syllabic {
     }
 }
 
-impl fmt::Display for Syllabic {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-
 /// A syllable of text sung on a note: music21's `note.Lyric`.
 ///
 /// The syllabic value records the position of this syllable in its word.
@@ -746,16 +541,6 @@ pub enum Justification {
 }
 
 impl Justification {
-    /// music21's name for it: `left`, `center`, `right` or `full`.
-    pub fn as_str(self) -> &'static str {
-        match self {
-            Self::Left => "left",
-            Self::Center => "center",
-            Self::Right => "right",
-            Self::Full => "full",
-        }
-    }
-
     /// Reads music21's name for a justification, whatever its case.
     ///
     /// # Errors
@@ -771,12 +556,6 @@ impl Justification {
                 "Not a supported justification: '{name}'"
             ))),
         }
-    }
-}
-
-impl fmt::Display for Justification {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str(self.as_str())
     }
 }
 
@@ -902,16 +681,6 @@ impl Lyric {
         self.identifier = identifier;
     }
 }
-
-impl fmt::Display for Lyric {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str(&self.text())
-    }
-}
-
-/// The verses sung on anything that can be sung to — a note, a chord, a
-/// rest — and the rules music21 writes once on `GeneralNote` for editing them.
-pub(crate) mod verses {}
 
 #[cfg(test)]
 #[path = "../tests/notation.rs"]

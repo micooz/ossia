@@ -1,5 +1,4 @@
 use super::*;
-use crate::notation::BeamType;
 
 #[test]
 fn repairs_missing_boundaries_per_voice_across_measures() {
@@ -22,9 +21,9 @@ fn repairs_missing_boundaries_per_voice_across_measures() {
     assert_eq!(repaired.len(), 2);
     let b = repaired
         .values()
-        .find(|b| b.beams()[0].beam_type() == Some(BeamType::Stop))
+        .find(|b| b.beams()[0] == Beam::Stop)
         .unwrap();
-    assert_eq!(b.beams()[0].beam_type(), Some(BeamType::Stop));
+    assert_eq!(b.beams()[0], Beam::Stop);
 }
 #[test]
 fn complete_beam_over_rest_is_not_rewritten() {
@@ -52,30 +51,25 @@ fn isolated_beam_is_reported_in_lilypond() {
 #[test]
 fn missing_beam_starts_are_repaired_only_across_contiguous_attacks() {
     use crate::duration::{Duration, DurationType};
-    use crate::notation::Beam;
     use crate::note::Note;
     for (end_at, expected_isolated) in [(0.5, 0), (1.0, 2)] {
         let mut stream = Stream::with_kind(StreamKind::Voice);
-        for (at, kind) in [(0.0, BeamType::Continue), (end_at, BeamType::Stop)] {
+        for (at, kind) in [(0.0, Beam::Continue), (end_at, Beam::Stop)] {
             let mut note = Note::from_name("G4")
                 .unwrap()
                 .with_duration(Duration::from_type(DurationType::Eighth));
             let mut beams = Beams::new();
-            beams.beams_mut().push(Beam::new(kind, None));
+            beams.beams_mut().push(kind);
             note.set_beams(beams);
             stream.insert(at, note);
         }
         let (repaired, isolated) = repairs(&stream);
         assert_eq!(isolated, expected_isolated);
         assert_eq!(repaired.len(), 2);
-        for (event, expected) in stream
-            .events()
-            .iter()
-            .zip([BeamType::Start, BeamType::Stop])
-        {
+        for (event, expected) in stream.events().iter().zip([Beam::Start, Beam::Stop]) {
             let beams = &repaired[&(event.element() as *const StreamElement as usize)];
             if expected_isolated == 0 {
-                assert_eq!(beams.beams()[0].beam_type(), Some(expected));
+                assert_eq!(beams.beams()[0], expected);
             } else {
                 assert!(beams.is_empty());
             }

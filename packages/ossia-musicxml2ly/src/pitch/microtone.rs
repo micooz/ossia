@@ -1,7 +1,4 @@
-use crate::defaults::{FloatType, IntegerType};
-use ordered_float::OrderedFloat;
-use std::fmt::{Display, Formatter};
-use std::hash::{Hash, Hasher};
+use crate::defaults::FloatType;
 
 /// Residual pitch adjustment after spelling the written accidental.
 #[derive(Clone, Debug)]
@@ -19,13 +16,6 @@ impl Microtone {
     }
 }
 
-impl Display for Microtone {
-    fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
-        let sign = if self.0 >= 0.0 { "+" } else { "-" };
-        write!(f, "({sign}{}c)", self.0.round().abs() as IntegerType)
-    }
-}
-
 impl PartialEq for Microtone {
     fn eq(&self, other: &Self) -> bool {
         self.cents() == other.cents()
@@ -33,13 +23,6 @@ impl PartialEq for Microtone {
 }
 
 impl Eq for Microtone {}
-
-/// Hashes what equality compares, the total shift in cents.
-impl Hash for Microtone {
-    fn hash<H: Hasher>(&self, state: &mut H) {
-        OrderedFloat(self.cents()).hash(state);
-    }
-}
 
 /// music21's `_convertCentsToAlterAndCents`: how much of a cent shift becomes
 /// an accidental, in quarter-tone steps, and what is left as a microtone.

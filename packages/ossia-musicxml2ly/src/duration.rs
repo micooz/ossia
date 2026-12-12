@@ -4,8 +4,6 @@ use crate::{
 };
 
 use fraction::ToPrimitive;
-use std::fmt::{Display, Formatter};
-use std::str::FromStr;
 
 /// A note-value name, as music21's `duration.typeToDuration` defines them.
 ///
@@ -168,21 +166,6 @@ impl DurationType {
     /// double-dotted half is `3.5`.
     pub fn quarter_length_with_dots(self, dots: u32) -> FloatType {
         self.quarter_length() * (2.0 - (0.5 as FloatType).powi(dots as i32))
-    }
-}
-
-impl Display for DurationType {
-    fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
-        f.write_str(self.music21_name())
-    }
-}
-
-impl FromStr for DurationType {
-    type Err = Error;
-
-    fn from_str(value: &str) -> Result<Self> {
-        Self::from_music21_name(value)
-            .ok_or_else(|| Error::Duration(format!("unknown duration type {value:?}")))
     }
 }
 
@@ -1212,29 +1195,6 @@ impl PartialEq for Duration {
 }
 
 impl Eq for Duration {}
-
-/// Hashes what equality compares, the quarter length.
-impl std::hash::Hash for Duration {
-    fn hash<H: std::hash::Hasher>(&self, state: &mut H) {
-        ordered_float::OrderedFloat(self.quarter_length).hash(state);
-    }
-}
-
-impl TryFrom<FloatType> for Duration {
-    type Error = Error;
-
-    fn try_from(value: FloatType) -> Result<Self> {
-        Self::new(value)
-    }
-}
-
-impl TryFrom<IntegerType> for Duration {
-    type Error = Error;
-
-    fn try_from(value: IntegerType) -> Result<Self> {
-        Self::new(value as FloatType)
-    }
-}
 
 #[cfg(test)]
 #[path = "../tests/duration.rs"]

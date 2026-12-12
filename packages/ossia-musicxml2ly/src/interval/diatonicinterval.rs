@@ -1,9 +1,7 @@
 //! A generic interval with a quality: music21's `interval.DiatonicInterval`.
 
-use std::fmt;
-
 use crate::{
-    defaults::{FloatType, IntegerType, UnsignedIntegerType},
+    defaults::{IntegerType, UnsignedIntegerType},
     error::{Error, Result},
 };
 
@@ -42,20 +40,6 @@ impl DiatonicInterval {
         }
     }
 
-    /// The short name without direction, `M3`, `P5`, `dd7`.
-    pub fn name(&self) -> String {
-        format!("{}{}", self.specifier.prefix(), self.generic.undirected())
-    }
-
-    /// The short name of the simple interval, so `M10` is `M3`.
-    pub fn simple_name(&self) -> String {
-        format!(
-            "{}{}",
-            self.specifier.prefix(),
-            self.generic.simple_undirected()
-        )
-    }
-
     /// Ascending, descending, or oblique. A unison takes its direction from
     /// the quality: an augmented unison ascends and a diminished one
     /// descends, as music21 reads them.
@@ -76,11 +60,6 @@ impl DiatonicInterval {
         }
     }
 
-    /// The size in cents, signed, from the chromatic equivalent.
-    pub fn cents(&self) -> Result<FloatType> {
-        Ok(self.get_chromatic()?.cents())
-    }
-
     /// The semitone count the quality and generic interval add up to.
     pub fn get_chromatic(&self) -> Result<ChromaticInterval> {
         let octave_offset = (self.generic.staff_distance().abs() / 7) as UnsignedIntegerType;
@@ -97,12 +76,6 @@ impl DiatonicInterval {
             semitones *= -1;
         }
         Ok(ChromaticInterval::from_int(semitones))
-    }
-}
-
-impl fmt::Display for DiatonicInterval {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str(&self.name())
     }
 }
 

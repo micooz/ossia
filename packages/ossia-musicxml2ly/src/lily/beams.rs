@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use crate::notation::{BeamType, Beams};
+use crate::notation::{Beam, Beams};
 use crate::stream::{Stream, StreamElement, StreamKind};
 
 type Key = (usize, String);
@@ -79,11 +79,11 @@ pub(super) fn repairs(score: &Stream) -> (HashMap<usize, Beams>, usize) {
                 let len = run.len();
                 let first = beams(run[0].element)
                     .and_then(|b| b.beams().get(level))
-                    .and_then(|b| b.beam_type());
+                    .copied();
                 let last = beams(run[len - 1].element)
                     .and_then(|b| b.beams().get(level))
-                    .and_then(|b| b.beam_type());
-                if len > 1 && first == Some(BeamType::Start) && last == Some(BeamType::Stop) {
+                    .copied();
+                if len > 1 && first == Some(Beam::Start) && last == Some(Beam::Stop) {
                     run.clear();
                     return;
                 }
@@ -99,13 +99,13 @@ pub(super) fn repairs(score: &Stream) -> (HashMap<usize, Beams>, usize) {
                         let _ = b.beams_mut().remove(level);
                         *isolated += 1;
                     } else {
-                        b.beams_mut()[level].set_beam_type(Some(if i == 0 {
-                            BeamType::Start
+                        b.beams_mut()[level] = if i == 0 {
+                            Beam::Start
                         } else if i + 1 == len {
-                            BeamType::Stop
+                            Beam::Stop
                         } else {
-                            BeamType::Continue
-                        }));
+                            Beam::Continue
+                        };
                     }
                 }
                 run.clear();
@@ -116,7 +116,7 @@ pub(super) fn repairs(score: &Stream) -> (HashMap<usize, Beams>, usize) {
             for (index, event) in events.iter().enumerate() {
                 let kind = beams(event.element)
                     .and_then(|b| b.beams().get(level))
-                    .and_then(|b| b.beam_type());
+                    .copied();
                 if index > 0
                     && (events[index - 1].at + events[index - 1].element.quarter_length()
                         - event.at)
@@ -126,13 +126,13 @@ pub(super) fn repairs(score: &Stream) -> (HashMap<usize, Beams>, usize) {
                     begin = None;
                 }
                 match kind {
-                    Some(BeamType::Start) => begin = Some(index),
-                    Some(BeamType::Stop) => {
+                    Some(Beam::Start) => begin = Some(index),
+                    Some(Beam::Stop) => {
                         if let Some(start) = begin.take() {
                             protected[start..=index].fill(true);
                         }
                     }
-                    Some(BeamType::Continue) => {}
+                    Some(Beam::Continue) => {}
                     _ if matches!(event.element, StreamElement::Rest(_)) => {}
                     _ => begin = None,
                 }
@@ -144,19 +144,19 @@ pub(super) fn repairs(score: &Stream) -> (HashMap<usize, Beams>, usize) {
                 }
                 let kind = beams(event.element)
                     .and_then(|b| b.beams().get(level))
-                    .and_then(|b| b.beam_type());
+                    .copied();
                 if run.last().is_some_and(|last| {
                     (last.at + last.element.quarter_length() - event.at).abs() > 1e-7
                 }) {
                     flush(&mut run, &mut output, &mut isolated);
                 }
                 match kind {
-                    Some(BeamType::Start) => {
+                    Some(Beam::Start) => {
                         flush(&mut run, &mut output, &mut isolated);
                         run.push(event);
                     }
-                    Some(BeamType::Continue) => run.push(event),
-                    Some(BeamType::Stop) => {
+                    Some(Beam::Continue) => run.push(event),
+                    Some(Beam::Stop) => {
                         run.push(event);
                         flush(&mut run, &mut output, &mut isolated);
                     }

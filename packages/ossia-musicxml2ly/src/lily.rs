@@ -22,7 +22,7 @@ use crate::expressions::Expression;
 use crate::key::Key;
 use crate::metadata::Metadata;
 use crate::meter::TimeSignature;
-use crate::notation::{Beams, StemDirection, Syllabic, TieType};
+use crate::notation::{Beam, Beams, StemDirection, Syllabic, TieType};
 use crate::note::Note;
 use crate::pitch::Pitch;
 use crate::rest::Rest;
@@ -2280,24 +2280,13 @@ impl<'a> Converter<'a> {
     fn beam_code(&mut self, beams: &Beams) -> Result<()> {
         let (mut left, mut right) = (0, 0);
         for beam in beams.beams() {
-            match beam.beam_type().map_or("", |kind| kind.as_str()) {
-                "start" => right += 1,
-                "continue" => {
+            match beam {
+                Beam::Start | Beam::ForwardHook => right += 1,
+                Beam::Continue => {
                     right += 1;
                     left += 1;
                 }
-                "stop" => left += 1,
-                "partial" => {
-                    if beam
-                        .direction()
-                        .is_some_and(|direction| direction.as_str() == "left")
-                    {
-                        left += 1;
-                    } else {
-                        right += 1;
-                    }
-                }
-                _ => {}
+                Beam::Stop | Beam::BackwardHook => left += 1,
             }
         }
         if left > 0 {
@@ -2348,9 +2337,9 @@ impl<'a> Converter<'a> {
         let length = self.duration_node(&element_duration(duration))?;
         parts.push(Item::Node(length));
         if let Some(first) = note.beams().beams().first() {
-            match first.beam_type().map_or("", |kind| kind.as_str()) {
-                "start" => parts.push(Item::Text("[ ".to_string())),
-                "stop" => parts.push(Item::Text("] ".to_string())),
+            match first {
+                Beam::Start => parts.push(Item::Text("[ ".to_string())),
+                Beam::Stop => parts.push(Item::Text("] ".to_string())),
                 _ => {}
             }
         }
@@ -2432,9 +2421,9 @@ impl<'a> Converter<'a> {
         let length = self.duration_node(&element_duration(duration))?;
         let mut post = Vec::new();
         if let Some(first) = chord.beams().beams().first() {
-            match first.beam_type().map_or("", |kind| kind.as_str()) {
-                "start" => post.push("[".to_string()),
-                "stop" => post.push("]".to_string()),
+            match first {
+                Beam::Start => post.push("[".to_string()),
+                Beam::Stop => post.push("]".to_string()),
                 _ => {}
             }
         }
