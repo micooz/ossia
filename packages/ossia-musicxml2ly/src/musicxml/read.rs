@@ -2752,17 +2752,13 @@ impl<'p, 'a, 'x> MeasureParser<'p, 'a, 'x> {
         }
         for technical in notations.find_all("technical") {
             for mark in &technical.children {
-                if !matches!(
-                    mark.tag.as_str(),
-                    "up-bow"
-                        | "down-bow"
-                        | "open-string"
-                        | "thumb-position"
-                        | "stopped"
-                        | "snap-pizzicato"
-                ) && !(matches!(mark.tag.as_str(), "fingering" | "string")
-                    && matches!(parse_int(mark.stripped()), Some(0..=9)))
-                {
+                let supported = match mark.tag.as_str() {
+                    "up-bow" | "down-bow" | "open-string" | "thumb-position" | "stopped"
+                    | "snap-pizzicato" => true,
+                    "fingering" | "string" => matches!(parse_int(mark.stripped()), Some(0..=9)),
+                    _ => false,
+                };
+                if !supported {
                     self.loss("technical", "some playing techniques omitted");
                 }
                 if let Some(read) = technical_of(mark, self.divisions) {

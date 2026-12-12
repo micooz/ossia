@@ -73,8 +73,8 @@ recognition of low-resolution Debussy manuscript `12148_btv1b100758011`
 pages f10 and f21. The original recognized MusicXML SHA-256 values are
 `24184ece3dd40ec3aaa71f72bab2f4f79dfc47a31f8057d60cfff34c819c1250`
 and `4ebacde06757e4bab6b8bce379b0b2b08518ca3c1c15fef8c5dd652675252260`,
-respectively. Each reduced sample retains only a `forward` duration (48 or
-84) in a part without a `divisions` declaration. These are regression inputs
+respectively. Each reduced sample retains only a `forward` duration (48 or 84)
+in a part without a `divisions` declaration. These are regression inputs
 from recognition output. Their musical accuracy has not been verified.
 Both converters must preserve a positive spacer and a matching score end.
 For an isolated forward with declared divisions the benchmark also checks
