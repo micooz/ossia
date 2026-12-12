@@ -122,6 +122,12 @@ also have independent MusicXML timing checks. The independent reader cannot
 infer grace timing in `24g` or pitches for the two empty `<unpitched/>`
 elements in `34b`.
 
+The [parallel cursor fixture](fixtures/parallel-cursors.musicxml) covers
+anonymous forwards, overlapping intervals that reuse a voice ID, and
+simultaneous notes with no voice ID. It checks notehead alignment in SVG
+and compares all MIDI pitches, onsets and durations with MusicXML through
+the next bar.
+
 [Note line and lyric checks](note_line_cases.py) verify the last grace note
 as the trill endpoint in `33f`, the two symbol-free waves below the staff in
 `99c`, and slide styles and labels in `33h`. Seven cases compare MIDI with

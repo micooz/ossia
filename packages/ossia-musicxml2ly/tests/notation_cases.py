@@ -7,6 +7,7 @@ import subprocess
 import xml.etree.ElementTree as ET
 from tempfile import TemporaryDirectory
 
+from engraving import position, render
 import hairpin_cases
 import note_line_cases
 import midi_check
@@ -15,6 +16,7 @@ import run
 
 def check(converter, lilypond_root, corpus):
     parser = midi_check.load_parser(lilypond_root / 'share/lilypond/2.26.0/python/midi.py')
+    check_parallel_cursors(converter, lilypond_root, parser)
     check_notation(converter, lilypond_root, corpus)
     check_staff_transposition(converter, lilypond_root, parser)
     check_octave_lines(converter, lilypond_root, corpus, parser)
@@ -210,3 +212,30 @@ def check_octave_lines(converter, lilypond_root, corpus, parser):
             if not results[0] or results[0] != results[1]:
                 raise AssertionError(f'{source.name}: octave lines changed MIDI note events')
     print('Octave line directions, printed endpoints, invalid sizes and MIDI matched')
+
+
+def check_parallel_cursors(converter, lilypond_root, parser):
+    source = Path(__file__).parent / 'fixtures/parallel-cursors.musicxml'
+    layout = r'''\layout {
+      \context { \Voice \override NoteHead.output-attributes = #'((class . "head")) }
+    }'''
+    with TemporaryDirectory(prefix='ossia-cursors-') as temp:
+        work = Path(temp)
+        root, _, log = render(converter, lilypond_root, work, 'cursors',
+                              source.read_text(encoding='utf-8'), layout)
+        expected = midi_check.from_musicxml(source)
+        heads = sorted(position(node)[0] for node in root.findall(".//*[@class='head']"))
+        if len(heads) != len(expected):
+            raise AssertionError(f'{source.name}: missing or duplicated noteheads')
+        # The chord in bar two and the two independent voices in bar three
+        # each share a column. Every other attack has its own column.
+        shared = [i for i, (a, b) in enumerate(zip(heads, heads[1:])) if abs(a - b) < 0.1]
+        if shared != [3, 7]:
+            raise AssertionError(f'{source.name}: misaligned noteheads at {heads}')
+        events, tolerance = midi_check.from_midi(work / 'cursors.midi', parser)
+        diff = midi_check.first_difference(expected, events, tolerance)
+        if diff:
+            raise AssertionError(f'{source.name}: {diff}')
+        if b'warning:' in log or b'error:' in log:
+            raise AssertionError(f'{source.name}: {log!r}')
+    print('Parallel voices, cursor gaps and subsequent measure onsets matched')

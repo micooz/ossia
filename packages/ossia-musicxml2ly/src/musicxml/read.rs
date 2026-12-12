@@ -3,6 +3,7 @@
 
 mod note_lines;
 mod ottava;
+mod voices;
 mod wedge;
 
 use crate::articulations::{Articulation, ArticulationKind, Finger};
@@ -1578,11 +1579,12 @@ impl<'a, 'x> PartParser<'a, 'x> {
 
 /// A measure put together: the stream, and the uid of each leaf in order.
 fn build_measure(mut measure: MeasureIr) -> (Stream, Vec<Option<usize>>) {
+    measure.prepare_voices();
     let mut entries: Vec<(Item, Vec<Option<usize>>)> = Vec::new();
     for (index, voice) in measure.voices.into_iter().enumerate() {
         let mut uids = Vec::new();
         let mut events = Vec::new();
-        for item in sorted(voice.items) {
+        for item in voice.items {
             uids.push(item.uid);
             let mut event = StreamEvent::new(item.offset, item.element);
             event.display_staff = item.uid.and_then(|uid| measure.display_staves.remove(&uid));
@@ -1712,16 +1714,18 @@ impl<'p, 'a, 'x> MeasureParser<'p, 'a, 'x> {
     fn parse(&mut self) -> Result<()> {
         self.measure_attributes();
         self.voice_information();
+        let mut covered_until: FloatType = 0.0;
         let element = self.element;
         for (index, child) in element.children.iter().enumerate() {
             match child.tag.as_str() {
                 "note" => self.note(child, element.children.get(index + 1))?,
                 "backup" => {
                     if let Some(ticks) = parse_float(child.child_text("duration")) {
+                        covered_until = covered_until.max(self.offset);
                         self.offset = op_frac(self.offset - ticks / self.divisions).max(0.0);
                     }
                 }
-                "forward" => self.forward(child)?,
+                "forward" => self.forward(child, covered_until)?,
                 "direction" => self.direction(child)?,
                 "attributes" => self.attributes(child)?,
                 "harmony" => self.harmony(child)?,
@@ -1863,13 +1867,19 @@ impl<'p, 'a, 'x> MeasureParser<'p, 'a, 'x> {
     }
 
     /// music21's `xmlForward`.
-    fn forward(&mut self, element: &'x Xml) -> Result<()> {
+    fn forward(&mut self, element: &'x Xml, covered_until: FloatType) -> Result<()> {
         let Some(ticks) = parse_float(element.child_text("duration")) else {
             return Ok(());
         };
         let change = op_frac(ticks / self.divisions);
-        if change > 0.0 {
-            // Preserve the time occupied by a forward, including at the end of a measure.
+        let end = op_frac(self.offset + change);
+        // After a backup the cursor can traverse music already written.
+        // An unassigned forward there belongs to no particular voice.
+        // The next note's offset supplies its gap, even across staff changes.
+        let cursor_only = end <= covered_until + 1e-9
+            && element.child_text("voice").is_empty()
+            && staff_number(element) == NO_STAFF;
+        if change > 0.0 && !cursor_only {
             let mut rest = Rest::new(Duration::new(change)?);
             rest.set_hidden(true);
             let seq = self.seq;
@@ -1878,7 +1888,7 @@ impl<'p, 'a, 'x> MeasureParser<'p, 'a, 'x> {
                 self.finale_forward = Some(seq);
             }
         }
-        self.offset = op_frac(self.offset + change);
+        self.offset = end;
         Ok(())
     }
 
