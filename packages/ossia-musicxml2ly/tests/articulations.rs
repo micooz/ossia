@@ -1,6 +1,18 @@
 use super::*;
 
 impl Articulation {
+    pub(crate) fn harmonic_types(&self) -> (Option<&str>, Option<&str>) {
+        (self.harmonic_type.as_deref(), self.pitch_type.as_deref())
+    }
+
+    pub(crate) fn number(&self) -> IntegerType {
+        self.number
+    }
+
+    pub(crate) fn with_bar(&self) -> Option<&str> {
+        self.with_bar.as_deref()
+    }
+
     pub(crate) fn point_direction(&self) -> Option<&str> {
         self.point_direction.as_deref()
     }

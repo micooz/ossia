@@ -553,7 +553,10 @@ fn pedal_change_is_a_bounce_inside_the_same_sustain_span() {
         panic!("expected a single pedal span");
     };
     assert!(span.complete);
-    assert_eq!(span.pedal.form, Some(PedalForm::Line));
+    assert_eq!(
+        span.finish(&Some).pedal().unwrap().form,
+        Some(PedalForm::Line)
+    );
     assert_eq!(
         span.uids,
         [first.uid.unwrap(), change.uid.unwrap(), last.uid.unwrap()]
@@ -565,7 +568,7 @@ fn crescendo_connects_the_next_attack_to_the_last_note_before_stop() {
     let (measure, spans) = parse_measure_with_spanners(
         r#"<measure>
         <attributes><divisions>1</divisions></attributes>
-        <direction><direction-type><wedge type="crescendo" number="2"/></direction-type></direction>
+        <direction><direction-type><wedge type="crescendo" number="2" placement="above"/></direction-type></direction>
         <note><pitch><step>C</step><octave>4</octave></pitch><duration>1</duration></note>
         <note><pitch><step>D</step><octave>4</octave></pitch><duration>1</duration></note>
         <direction><direction-type><wedge type="stop" number="2"/></direction-type></direction>
@@ -576,7 +579,11 @@ fn crescendo_connects_the_next_attack_to_the_last_note_before_stop() {
     let [span] = spans.as_slice() else {
         panic!("expected one wedge");
     };
-    assert_eq!(span.kind, SpannerKind::Crescendo);
+    let wedge = span.finish(&|uid| measure.items.iter().position(|item| item.uid == Some(uid)));
+    assert_eq!(wedge.kind(), SpannerKind::Crescendo);
+    assert_eq!(wedge.spread(), Some(15.0));
+    assert_eq!(wedge.placement(), Some(Placement::Above));
+    assert_eq!(wedge.spanned(), &[Some(0), Some(1)]);
     assert!(span.complete);
     assert_eq!(
         span.uids,
@@ -667,6 +674,8 @@ fn named_verses_keep_elisions_and_independent_syllables() {
     assert_eq!(verses[0].components()[1].syllabic(), Syllabic::Begin);
     assert_eq!(verses[1].number(), 2);
     assert!(verses[1].is_hidden());
+    let extension = Xml::parse("<lyric><extend/></lyric>").unwrap();
+    assert_eq!(lyric_of(&extension).unwrap(), Lyric::unsung());
 }
 
 #[test]
@@ -685,12 +694,15 @@ fn accent_direction_and_fingering_substitution_keep_their_distinct_attributes() 
 #[test]
 fn guitar_bend_keeps_fractional_semitones_and_converts_release_ticks() {
     let xml =
-        Xml::parse(r#"<bend><bend-alter>1.5</bend-alter><pre-bend/><release offset="3"/></bend>"#)
+        Xml::parse(r#"<bend><bend-alter>1.5</bend-alter><pre-bend/><release offset="3"/><with-bar>dip</with-bar></bend>"#)
             .unwrap();
     let bend = technical_of(&xml, 12.0).unwrap();
     assert_eq!(bend.bend_alter().unwrap().semitones, 1.5);
     assert!(bend.pre_bend());
     assert_eq!(bend.release(), Some(0.25));
+    assert_eq!(bend.with_bar(), Some("dip"));
+    let plain = Xml::parse("<bend><bend-alter>1</bend-alter></bend>").unwrap();
+    assert_eq!(technical_of(&plain, 12.0).unwrap().release(), None);
 }
 
 #[test]
@@ -863,6 +875,7 @@ fn score_defaults_keep_font_fallbacks_lyric_languages_and_typed_appearance() {
             <note-size type="cue">75</note-size>
             <other-appearance type="custom">007</other-appearance>
         </appearance>
+        <music-font font-family="Bravura"/>
         <word-font font-family="Serif,  Times" font-size="medium" font-style="italic"/>
         <lyric-font name="verse" font-weight="bold" font-size="11"/>
         <lyric-language name="verse" xml:lang="fr"/>
@@ -880,6 +893,16 @@ fn score_defaults_keep_font_fallbacks_lyric_languages_and_typed_appearance() {
     assert_eq!(
         style.other_appearances,
         [("custom".into(), StyleValue::Text("007".into()))]
+    );
+    assert_eq!(
+        style
+            .music_font
+            .as_ref()
+            .unwrap()
+            .font_family
+            .as_ref()
+            .unwrap(),
+        &["Bravura"]
     );
     let words = style.word_font.as_ref().unwrap();
     assert_eq!(words.font_family.as_ref().unwrap(), &["Serif", "Times"]);
@@ -900,7 +923,7 @@ fn score_defaults_keep_font_fallbacks_lyric_languages_and_typed_appearance() {
 #[test]
 fn multiline_credit_uses_the_first_lines_position_and_alignment() {
     let credit = Xml::parse(r#"<credit page="2">
-        <credit-words default-x="12.5" halign="center" valign="top" justify="left">Title</credit-words>
+        <credit-words default-x="12.5" default-y="421" halign="center" valign="top" justify="left">Title</credit-words>
         <credit-words/>
         <credit-words default-x="99" halign="right">Subtitle</credit-words>
     </credit>"#).unwrap();
@@ -908,7 +931,7 @@ fn multiline_credit_uses_the_first_lines_position_and_alignment() {
     assert_eq!(text.page, 2);
     assert_eq!(text.content, "Title\nSubtitle");
     assert_eq!(text.style.absolute_x, Some(StyleValue::Decimal(12.5)));
-    assert_eq!(text.style.absolute_y, Some(StyleValue::Whole(500)));
+    assert_eq!(text.style.absolute_y, Some(StyleValue::Whole(421)));
     assert_eq!(text.style.align_horizontal(), Some("center"));
     assert_eq!(text.style.align_vertical(), Some("top"));
     assert_eq!(text.style.justify(), Some("left"));
@@ -1025,7 +1048,7 @@ fn ending_ranges_span_measures_and_printed_numbers_override_attributes() {
 fn bracket_and_dashes_close_by_number_when_their_spans_overlap() {
     let (measure, spans) = parse_measure_with_spanners(r#"<measure>
         <attributes><divisions>1</divisions></attributes>
-        <direction><direction-type><bracket number="1" type="start" line-end="up" end-length="4"/></direction-type></direction>
+        <direction><direction-type><bracket number="1" type="start" line-type="dotted" line-end="up" end-length="4"/></direction-type></direction>
         <note><pitch><step>C</step><octave>4</octave></pitch><duration>1</duration></note>
         <direction><direction-type><dashes number="2" type="start"/></direction-type></direction>
         <note><pitch><step>D</step><octave>4</octave></pitch><duration>1</duration></note>
@@ -1048,7 +1071,8 @@ fn bracket_and_dashes_close_by_number_when_their_spans_overlap() {
         (bracket.ends.start_height, bracket.ends.end_height),
         (Some(4.0), Some(6.0))
     );
-    assert_eq!(dashes.line_type.as_deref(), Some("dashed"));
+    assert_eq!(bracket.finish(&Some).line_type(), Some("dotted"));
+    assert_eq!(dashes.finish(&Some).line_type(), Some("dashed"));
     assert_eq!(
         (dashes.ends.start, dashes.ends.end),
         (LineEnd::None, LineEnd::None)
@@ -1140,4 +1164,832 @@ fn tremolo_and_trill_spanners_map_the_same_attacks_to_their_final_positions() {
         assert_eq!(finished.kind(), kind);
         assert_eq!(finished.spanned(), [Some(3), Some(4)]);
     }
+}
+
+fn read_part(measures: &str) -> Stream {
+    from_musicxml_for_lilypond(&format!(
+        r#"<score-partwise><part-list><score-part id="P1"><part-name>Music</part-name>
+        </score-part></part-list><part id="P1">{measures}</part></score-partwise>"#
+    ))
+    .unwrap()
+}
+
+#[test]
+fn numbered_part_groups_expand_split_staves_and_close_independently() {
+    let score = from_musicxml_for_lilypond(r#"<score-partwise><part-list>
+        <part-group type="start" number="1"><group-name>Ensemble</group-name>
+            <group-symbol default-x="-10">bracket</group-symbol><group-barline>Mensurstrich</group-barline></part-group>
+        <part-group type="start" number="2"><group-barline>no</group-barline></part-group>
+        <score-part id="P1"><part-name>Piano</part-name></score-part>
+        <part-group type="stop" number="2"/>
+        <score-part id="P2"><part-name>Flute</part-name></score-part>
+        <part-group type="stop" number="1"/>
+        <score-part id="P3"><part-name>Violin</part-name></score-part></part-list>
+        <part id="P1"><measure number="1"><attributes><divisions>1</divisions><staves>2</staves></attributes>
+            <note><rest/><duration>4</duration><staff>1</staff></note><backup><duration>4</duration></backup>
+            <note><rest/><duration>4</duration><staff>2</staff></note></measure></part>
+        <part id="P2"><measure number="1"/></part><part id="P3"><measure number="1"/></part>
+    </score-partwise>"#).unwrap();
+    assert_eq!(score.parts().len(), 4);
+    let [piano, outer, inner] = score.staff_groups() else {
+        panic!("expected automatic and explicit groups")
+    };
+    assert_eq!(piano.parts(), [0, 1]);
+    assert_eq!(outer.parts(), [0, 1, 2]);
+    assert_eq!(outer.symbol(), Some("bracket"));
+    assert_eq!(outer.bar_together(), Some(BarTogether::Mensurstrich));
+    assert_eq!(inner.parts(), [0, 1]);
+    assert_eq!(inner.symbol(), Some("brace"));
+    assert_eq!(inner.bar_together(), Some(BarTogether::No));
+}
+
+#[test]
+fn missing_part_id_uses_the_first_declaration_and_unknown_ids_are_skipped() {
+    let score = from_musicxml_for_lilypond(r#"<score-partwise>
+        <part-list><score-part id="P1"><part-name>Oboe</part-name></score-part></part-list>
+        <part id="missing"><measure number="1"/></part>
+        <part><measure number="1"><attributes><divisions>1</divisions></attributes>
+        <note><pitch><step>D</step><octave>4</octave></pitch><duration>4</duration></note></measure></part>
+    </score-partwise>"#).unwrap();
+    let parts = score.parts();
+    assert_eq!(parts.len(), 1);
+    assert!(
+        parts[0].leaves().iter().any(
+            |(_, el)| matches!(el, StreamElement::Note(n) if n.pitch().name_with_octave()=="D4")
+        )
+    );
+}
+
+#[test]
+fn repeated_transpositions_do_not_create_an_extra_instrument_change() {
+    let score = read_part(
+        r#"
+        <measure number="1"><attributes><divisions>1</divisions>
+        <transpose><diatonic>-1</diatonic><chromatic>-2</chromatic></transpose></attributes>
+        <note><rest/><duration>4</duration></note></measure>
+        <measure number="2"><attributes>
+        <transpose><diatonic>-1</diatonic><chromatic>-2</chromatic></transpose></attributes>
+        <note><rest/><duration>4</duration></note></measure>
+        <measure number="3"><attributes>
+        <transpose><diatonic>-4</diatonic><chromatic>-7</chromatic></transpose></attributes>
+        <note><rest/><duration>4</duration></note></measure>"#,
+    );
+    let changes: Vec<_> = score
+        .leaves()
+        .into_iter()
+        .filter_map(|(at, el)| match el {
+            StreamElement::Instrument(instrument) => {
+                Some((at, instrument.transposition()?.directed_name()))
+            }
+            _ => None,
+        })
+        .collect();
+    assert_eq!(
+        changes,
+        [(0.0, "M-2".to_string()), (8.0, "P-5".to_string())]
+    );
+}
+
+#[test]
+fn multi_measure_rest_spans_only_the_requested_bars_in_three_four() {
+    let score = read_part(
+        r#"
+        <measure number="1"><attributes><divisions>1</divisions>
+        <time><beats>3</beats><beat-type>4</beat-type></time>
+        <measure-style><multiple-rest use-symbols="yes">2</multiple-rest></measure-style></attributes>
+        <note><rest measure="yes"/><duration>4</duration><type>whole</type></note></measure>
+        <measure number="2"><note><rest measure="yes"/><duration>3</duration></note></measure>
+        <measure number="3"/>"#,
+    );
+    let leaves = score.leaves();
+    let rests: Vec<_> = leaves
+        .iter()
+        .enumerate()
+        .filter_map(|(i, (at, el))| match el {
+            StreamElement::Rest(rest) => Some((Some(i), *at, rest.duration().quarter_length())),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(
+        rests.iter().map(|r| (r.1, r.2)).collect::<Vec<_>>(),
+        [(0.0, 3.0), (3.0, 3.0), (6.0, 3.0)]
+    );
+    let span = score
+        .spanners()
+        .iter()
+        .find(|s| s.kind() == SpannerKind::MultiMeasureRest)
+        .unwrap();
+    assert_eq!(span.spanned(), [rests[0].0, rests[1].0]);
+}
+
+#[test]
+fn completed_slur_resolves_pitches_and_positions_across_measures() {
+    let score = read_part(
+        r#"
+        <measure number="1"><attributes><divisions>1</divisions></attributes>
+        <note><pitch><step>F</step><alter>1</alter><octave>4</octave></pitch><duration>4</duration>
+        <notations><slur number="2" type="start" placement="below" line-type="dashed"/></notations></note></measure>
+        <measure number="2"><note><pitch><step>G</step><octave>4</octave></pitch><duration>4</duration>
+        <notations><slur number="2" type="stop"/></notations></note></measure>"#,
+    );
+    let [slur] = score.spanners() else {
+        panic!("expected a single slur")
+    };
+    assert_eq!(slur.kind(), SpannerKind::Slur);
+    assert_eq!(slur.placement(), Some(Placement::Below));
+    assert_eq!(slur.line_type(), Some("dashed"));
+    let (start, end) = slur.slur_pitches().unwrap();
+    assert_eq!(start.name_with_octave(), "F#4");
+    assert_eq!(end.name_with_octave(), "G4");
+    let leaves = score.leaves();
+    let offsets: Vec<_> = slur
+        .spanned()
+        .iter()
+        .map(|i| leaves[i.unwrap()].0)
+        .collect();
+    assert_eq!(offsets, [0.0, 4.0]);
+}
+
+#[test]
+fn arpeggios_join_simultaneous_staves_but_reused_numbers_start_new_spans() {
+    let score = read_part(
+        r#"<measure number="1"><attributes><divisions>1</divisions><staves>2</staves></attributes>
+        <note><pitch><step>E</step><octave>5</octave></pitch><duration>1</duration><staff>1</staff>
+          <notations><arpeggiate number="1" direction="up"/></notations></note>
+        <note><pitch><step>F</step><octave>5</octave></pitch><duration>1</duration><staff>1</staff>
+          <notations><arpeggiate number="1"/></notations></note>
+        <backup><duration>2</duration></backup>
+        <note><pitch><step>C</step><octave>3</octave></pitch><duration>1</duration><staff>2</staff>
+          <notations><arpeggiate number="1" direction="up"/></notations></note>
+        <note><pitch><step>D</step><octave>3</octave></pitch><duration>1</duration><staff>2</staff>
+          <notations><arpeggiate number="1"/></notations></note>
+    </measure>"#,
+    );
+    let leaves = score.leaves();
+    let groups: Vec<Vec<_>> = score
+        .spanners()
+        .iter()
+        .filter(|s| s.kind() == SpannerKind::ArpeggioMark)
+        .map(|span| {
+            span.spanned()
+                .iter()
+                .map(|i| match leaves[i.unwrap()].1 {
+                    StreamElement::Note(note) => note.pitch().name_with_octave(),
+                    _ => panic!("arpeggio must point to a note"),
+                })
+                .collect()
+        })
+        .collect();
+    assert_eq!(groups, [["E5", "C3"], ["F5", "D3"]]);
+}
+
+#[test]
+fn slides_and_glissandi_keep_distinct_playback_and_line_types() {
+    for (start, stop, slide, line) in [
+        (
+            r#"<slide type="start"/>"#,
+            r#"<slide type="stop"/>"#,
+            SlideType::Continuous,
+            "solid",
+        ),
+        (
+            r#"<glissando type="start" line-type="Wavy"/>"#,
+            r#"<glissando type="stop"/>"#,
+            SlideType::Chromatic,
+            "wavy",
+        ),
+    ] {
+        let (measure, spans) = parse_measure_with_spanners(&format!(r#"<measure>
+            <attributes><divisions>1</divisions></attributes>
+            <note><pitch><step>D</step><octave>4</octave></pitch><duration>1</duration><notations>{start}</notations></note>
+            <note><pitch><step>A</step><octave>4</octave></pitch><duration>1</duration><notations>{stop}</notations></note>
+        </measure>"#)).unwrap();
+        let [span] = spans.as_slice() else {
+            panic!("expected a single glissando")
+        };
+        assert!(span.complete);
+        assert_eq!(span.slide, slide);
+        let finished =
+            span.finish(&|uid| measure.items.iter().position(|item| item.uid == Some(uid)));
+        assert_eq!(finished.kind(), SpannerKind::Glissando);
+        assert_eq!(finished.spanned(), [Some(0), Some(1)]);
+        assert_eq!(finished.line_type(), Some(line));
+    }
+}
+
+#[test]
+fn octave_lines_attach_to_attacks_and_invert_the_musicxml_direction() {
+    for (direction, size, shift, side) in [
+        ("down", 8, "8va", Placement::Above),
+        ("up", 8, "8vb", Placement::Below),
+        ("down", 15, "15ma", Placement::Above),
+        ("up", 15, "15mb", Placement::Below),
+    ] {
+        let (measure,spans) = parse_measure_with_spanners(&format!(r#"<measure>
+            <attributes><divisions>1</divisions></attributes>
+            <direction><direction-type><octave-shift type="{direction}" size="{size}" number="2"/></direction-type></direction>
+            <note><pitch><step>D</step><octave>4</octave></pitch><duration>1</duration></note>
+            <note><pitch><step>A</step><octave>4</octave></pitch><duration>1</duration></note>
+            <direction><direction-type><octave-shift type="stop" number="2"/></direction-type></direction>
+            <note><rest/><duration>2</duration></note></measure>"#)).unwrap();
+        let [span] = spans.as_slice() else {
+            panic!("expected an octave line")
+        };
+        assert!(span.complete);
+        assert_eq!(span.kind, SpannerKind::Ottava);
+        assert_eq!(
+            span.shift,
+            Some(OctaveShift::from_name(shift, false).unwrap())
+        );
+        assert_eq!(span.placement, Some(side));
+        assert_eq!(
+            span.uids,
+            [measure.items[0].uid.unwrap(), measure.items[1].uid.unwrap()]
+        );
+    }
+}
+
+#[test]
+fn explicit_tuplet_values_keep_dots_and_only_the_remaining_time_ratio() {
+    let measure = parse_measure(r#"<measure><attributes><divisions>15</divisions></attributes>
+        <note><pitch><step>A</step><octave>4</octave></pitch><duration>4</duration><type>eighth</type>
+        <time-modification><actual-notes>15</actual-notes><normal-notes>8</normal-notes><normal-type>eighth</normal-type></time-modification>
+        <notations><tuplet type="start" number="1" show-number="both" show-type="both" line-shape="curved">
+          <tuplet-actual><tuplet-number>3</tuplet-number><tuplet-type>eighth</tuplet-type><tuplet-dot/></tuplet-actual>
+          <tuplet-normal><tuplet-number>2</tuplet-number><tuplet-type>eighth</tuplet-type><tuplet-dot/></tuplet-normal>
+        </tuplet><tuplet type="stop" number="1"/></notations></note>
+    </measure>"#).unwrap();
+    let duration = measure.items[0].element.duration().unwrap();
+    let tuplets = duration.tuplets();
+    let [printed, remaining] = tuplets.as_slice() else {
+        panic!("expected two factors")
+    };
+    assert_eq!(printed.tuplet_type(), Some(TupletType::StartStop));
+    assert_eq!(
+        printed.tuplet_actual(),
+        (3, Some((DurationType::Eighth, 1)))
+    );
+    assert_eq!(
+        printed.tuplet_normal(),
+        (2, Some((DurationType::Eighth, 1)))
+    );
+    assert_eq!(printed.actual_show(), Some(TupletShow::Both));
+    assert_eq!(printed.normal_show(), Some(TupletShow::Both));
+    assert_eq!(printed.bracket(), TupletBracket::Slur);
+    assert_eq!(
+        (remaining.tuplet_actual().0, remaining.tuplet_normal().0),
+        (5, 4)
+    );
+    assert_eq!(duration.quarter_length(), 4.0 / 15.0);
+}
+
+#[test]
+fn unmarked_tuplets_keep_the_time_modification_with_no_printed_boundary() {
+    let measure = parse_measure(r#"<measure><attributes><divisions>3</divisions></attributes>
+        <note><rest/><duration>1</duration><type>eighth</type>
+        <time-modification><actual-notes>3</actual-notes><normal-notes>2</normal-notes></time-modification></note>
+    </measure>"#).unwrap();
+    let duration = measure.items[0].element.duration().unwrap();
+    assert_eq!(duration.quarter_length(), 1.0 / 3.0);
+    let tuplets = duration.tuplets();
+    assert_eq!(tuplets.len(), 1);
+    assert_eq!(tuplets[0].tuplet_type(), None);
+}
+
+#[test]
+fn chord_members_share_marks_but_keep_each_fingering_in_pitch_order() {
+    let measure = parse_measure(r#"<measure><attributes><divisions>1</divisions></attributes>
+        <note><pitch><step>G</step><octave>4</octave></pitch><duration>1</duration>
+        <notations><articulations><staccato/></articulations><technical><fingering>5</fingering></technical>
+        <arpeggiate/><fermata type="upright">angled</fermata></notations></note>
+        <note><chord/><pitch><step>C</step><octave>4</octave></pitch><duration>1</duration>
+        <notations><articulations><staccato/></articulations><technical><fingering>1</fingering></technical>
+        <arpeggiate/><fermata type="upright">angled</fermata></notations></note>
+    </measure>"#).unwrap();
+    let StreamElement::Chord(chord) = &measure.items[0].element else {
+        panic!("expected chord")
+    };
+    assert_eq!(chord.articulations().len(), 3);
+    let fingers: Vec<_> = chord
+        .articulations()
+        .iter()
+        .filter_map(Articulation::finger)
+        .collect();
+    assert_eq!(fingers, [&Finger::Number(1), &Finger::Number(5)]);
+    assert!(matches!(
+        chord.expressions(),
+        [
+            Expression::Fermata(_),
+            Expression::Arpeggio(ArpeggioType::Normal)
+        ]
+    ));
+}
+
+#[test]
+fn unpitched_notes_keep_display_pitch_stem_notehead_color_and_lyrics() {
+    let measure = parse_measure(r##"<measure><attributes><divisions>2</divisions></attributes>
+        <note dynamics="80"><unpitched><display-step>F</display-step><display-octave>5</display-octave></unpitched>
+        <duration>1</duration><voice>2</voice><type>eighth</type><stem>down</stem>
+        <notehead filled="no" parentheses="yes" color="#884422">diamond</notehead>
+        <lyric number="2" name="drum" justify="center" placement="below" color="#008800">
+        <syllabic>single</syllabic><text>tap</text></lyric></note>
+    </measure>"##).unwrap();
+    let StreamElement::Unpitched(stroke) = &measure.voices[0].items[0].element else {
+        panic!("expected percussion")
+    };
+    let written = stroke.written();
+    assert_eq!(written.pitch().name_with_octave(), "F5");
+    assert_eq!(written.stem_direction(), StemDirection::Down);
+    assert_eq!(written.color(), Some("#884422"));
+    assert_eq!(written.lyrics()[0].text(), "tap");
+    assert_eq!(written.lyrics()[0].identifier(), "drum");
+}
+
+#[test]
+fn miscellaneous_metadata_resolves_standard_names_and_preserves_custom_fields() {
+    let mut importer = Importer::default();
+    let xml = Xml::parse(
+        r#"<score-partwise><identification><miscellaneous>
+        <miscellaneous-field name="dcterms:alternative">Second title</miscellaneous-field>
+        <miscellaneous-field name="source-edition">First printing</miscellaneous-field>
+        <miscellaneous-field>Anonymous</miscellaneous-field>
+    </miscellaneous></identification></score-partwise>"#,
+    )
+    .unwrap();
+    let metadata = importer.metadata(&xml);
+    assert_eq!(metadata.get("alternativeTitle")[0].text(), "Second title");
+    assert_eq!(metadata.get("source-edition")[0].text(), "First printing");
+    assert!(metadata.get("").is_empty());
+}
+
+#[test]
+fn only_the_dotted_normal_value_scales_the_tuplet() {
+    let measure = parse_measure(r#"<measure><attributes><divisions>10</divisions></attributes>
+        <note><rest/><duration>3</duration><type>eighth</type>
+        <time-modification><actual-notes>5</actual-notes><normal-notes>3</normal-notes></time-modification>
+        <notations><tuplet type="start" show-number="none" show-type="actual">
+          <tuplet-actual><tuplet-number>5</tuplet-number><tuplet-type>eighth</tuplet-type></tuplet-actual>
+          <tuplet-normal><tuplet-number>2</tuplet-number><tuplet-type>eighth</tuplet-type><tuplet-dot/></tuplet-normal>
+        </tuplet><tuplet type="stop"/></notations></note>
+    </measure>"#).unwrap();
+    let duration = measure.items[0].element.duration().unwrap();
+    let tuplets = duration.tuplets();
+    let [printed] = tuplets.as_slice() else {
+        panic!("five eighths in the time of two dotted eighths already account for 5:3");
+    };
+    assert_eq!(
+        printed.tuplet_actual(),
+        (5, Some((DurationType::Eighth, 0)))
+    );
+    assert_eq!(
+        printed.tuplet_normal(),
+        (2, Some((DurationType::Eighth, 1)))
+    );
+    assert_eq!(printed.actual_show(), Some(TupletShow::Type));
+    assert_eq!(printed.bracket(), TupletBracket::None);
+    assert_eq!(duration.quarter_length(), 0.3);
+}
+
+#[test]
+fn technical_marks_preserve_string_fret_and_harmonic_pitch_roles() {
+    let technical = Xml::parse(
+        r#"<technical>
+        <string placement="below">4</string><fret>7</fret>
+        <harmonic><artificial/><touching-pitch/></harmonic>
+        <harmonic><natural/><sounding-pitch/></harmonic>
+    </technical>"#,
+    )
+    .unwrap();
+    let marks: Vec<_> = technical
+        .children
+        .iter()
+        .filter_map(|mark| technical_of(mark, 1.0))
+        .collect();
+    let [string, fret, artificial, natural] = marks.as_slice() else {
+        panic!("expected four technical marks");
+    };
+    assert_eq!(
+        (string.kind(), string.number()),
+        (ArticulationKind::StringIndication, 4)
+    );
+    assert_eq!(string.placement(), Some("below"));
+    assert_eq!(
+        (fret.kind(), fret.number()),
+        (ArticulationKind::FretIndication, 7)
+    );
+    assert_eq!(
+        artificial.harmonic_types(),
+        (Some("artificial"), Some("touching"))
+    );
+    assert_eq!(
+        natural.harmonic_types(),
+        (Some("natural"), Some("sounding"))
+    );
+}
+
+#[test]
+fn organ_pedal_substitution_is_local_to_each_mark() {
+    let measure = parse_measure(r#"<measure><attributes><divisions>1</divisions></attributes>
+        <note><pitch><step>D</step><octave>3</octave></pitch><duration>1</duration>
+        <notations><technical><heel substitution="yes"/><toe substitution="no"/></technical></notations>
+        </note></measure>"#).unwrap();
+    let StreamElement::Note(note) = &measure.items[0].element else {
+        panic!("expected note")
+    };
+    let [heel, toe] = note.articulations() else {
+        panic!("expected heel and toe")
+    };
+    assert_eq!(heel.kind(), ArticulationKind::OrganHeel);
+    assert!(heel.substitution());
+    assert_eq!(toe.kind(), ArticulationKind::OrganToe);
+    assert!(!toe.substitution());
+}
+
+#[test]
+fn articulation_and_technical_tags_keep_their_distinct_kinds_and_skip_unknowns() {
+    use ArticulationKind::*;
+    let notations = Xml::parse("<notations>
+        <articulations><staccatissimo/><spiccato/><tenuto/><detached-legato/>
+        <scoop/><plop/><doit/><falloff/><breath-mark>comma</breath-mark>
+        <caesura/><stress/><unstress/><unknown/><other-articulation>soft</other-articulation></articulations>
+        <technical><tap/><fingernails/><handbell>martellato</handbell><unknown/>
+        <other-technical>brush</other-technical></technical>
+    </notations>").unwrap();
+    let articulations = &notations.find("articulations").unwrap().children;
+    assert_eq!(
+        articulations
+            .iter()
+            .filter_map(articulation_of)
+            .map(|a| a.kind())
+            .collect::<Vec<_>>(),
+        [
+            Staccatissimo,
+            Spiccato,
+            Tenuto,
+            DetachedLegato,
+            Scoop,
+            Plop,
+            Doit,
+            Falloff,
+            BreathMark,
+            Caesura,
+            Stress,
+            Unstress,
+            Articulation,
+        ]
+    );
+    let technical = &notations.find("technical").unwrap().children;
+    assert_eq!(
+        technical
+            .iter()
+            .filter_map(|mark| technical_of(mark, 1.0))
+            .map(|a| a.kind())
+            .collect::<Vec<_>>(),
+        [
+            FretTap,
+            HarpFingerNails,
+            HandbellIndication,
+            TechnicalIndication
+        ]
+    );
+}
+
+#[test]
+fn a_single_tremolo_stays_on_the_note_without_starting_a_span() {
+    let (measure, spans) = parse_measure_with_spanners(r##"<measure><attributes><divisions>1</divisions></attributes>
+        <note color="#112233"><pitch><step>F</step><octave>4</octave></pitch><duration>1</duration>
+        <tie type="start"/><notations><tied type="start"/><non-arpeggiate type="top"/>
+        <ornaments><accidental-mark>sharp</accidental-mark><tremolo type="single">2</tremolo></ornaments>
+        </notations></note></measure>"##).unwrap();
+    assert!(spans.is_empty());
+    let StreamElement::Note(note) = &measure.items[0].element else {
+        panic!("expected note")
+    };
+    assert_eq!(note.color(), Some("#112233"));
+    assert_eq!(note.tie().unwrap().tie_type(), TieType::Start);
+    let [
+        Expression::Arpeggio(ArpeggioType::NonArpeggio),
+        Expression::Ornament(tremolo),
+    ] = note.expressions()
+    else {
+        panic!("expected non-arpeggiation and a single tremolo")
+    };
+    assert_eq!(tremolo.kind(), OrnamentKind::Tremolo);
+    assert_eq!(tremolo.number_of_marks(), 2);
+}
+
+#[test]
+fn new_system_margins_and_standalone_staff_details_remain_separate() {
+    let measure = parse_measure(r#"<measure><print new-system="yes">
+        <system-layout><system-margins><left-margin>12.5</left-margin><right-margin>6</right-margin></system-margins>
+        <system-distance>120</system-distance></system-layout></print>
+        <attributes><clef number="2" color="black"><sign>percussion</sign></clef>
+        <staff-details number="2"><staff-lines>1</staff-lines></staff-details></attributes>
+    </measure>"#).unwrap();
+    let [system, clef, staff] = measure.items.as_slice() else {
+        panic!("expected system, clef and staff")
+    };
+    let StreamElement::Layout(Layout::System(layout)) = &system.element else {
+        panic!("expected system layout")
+    };
+    assert_eq!(layout.is_new, Some(true));
+    assert_eq!(layout.left_margin.unwrap().value(), 12.5);
+    assert_eq!(layout.right_margin.unwrap().value(), 6.0);
+    assert_eq!(layout.distance.unwrap().value(), 120.0);
+    assert_eq!((clef.staff, staff.staff), (2, 2));
+    assert!(
+        matches!(&clef.element, StreamElement::Clef(c) if c.kind() == crate::clef::ClefKind::PercussionClef)
+    );
+    assert!(
+        matches!(&staff.element, StreamElement::Layout(Layout::Staff(s)) if s.staff_lines == Some(1))
+    );
+}
+
+#[test]
+fn rehearsal_and_navigation_directions_keep_their_staff_and_offset() {
+    let measure = parse_measure(r#"<measure><attributes><divisions>2</divisions></attributes>
+        <direction placement="above"><direction-type><rehearsal enclosure="Square"> B </rehearsal></direction-type>
+        <direction-type><segno/></direction-type><offset>1</offset><staff>2</staff></direction>
+        <direction><direction-type><coda/></direction-type><offset>3</offset></direction>
+    </measure>"#).unwrap();
+    let [mark, segno, coda] = measure.items.as_slice() else {
+        panic!("expected three directions")
+    };
+    assert_eq!((mark.offset, segno.offset, coda.offset), (0.5, 0.5, 1.5));
+    assert_eq!((mark.staff, segno.staff), (2, 2));
+    let StreamElement::RehearsalMark(mark) = &mark.element else {
+        panic!("expected rehearsal mark")
+    };
+    assert_eq!(mark, &RehearsalMark::new("B"));
+    assert_eq!(mark.enclosure(), Some("square"));
+    assert_eq!(mark.placement(), Some(Placement::Above));
+    assert!(
+        matches!(&segno.element, StreamElement::RepeatExpression(m) if m.kind()==RepeatExpressionKind::Segno)
+    );
+    assert!(
+        matches!(&coda.element, StreamElement::RepeatExpression(m) if m.kind()==RepeatExpressionKind::Coda)
+    );
+}
+
+#[test]
+fn free_meter_advances_by_the_music_before_a_return_to_cut_time() {
+    let score = read_part(
+        r#"<measure number="1"><attributes><divisions>2</divisions>
+        <time><senza-misura>libero</senza-misura></time></attributes>
+        <note><pitch><step>D</step><octave>4</octave></pitch><duration>3</duration></note></measure>
+        <measure number="2"><attributes><key><fifths>-2</fifths></key>
+        <time symbol="cut" color="black"><beats>2</beats><beat-type>2</beat-type></time></attributes>
+        <note><rest/><duration>8</duration></note></measure>"#,
+    );
+    let meters: Vec<_> = score
+        .leaves()
+        .into_iter()
+        .filter_map(|(at, el)| match el {
+            StreamElement::TimeSignature(m) => Some((at, m.symbol())),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(meters, [(0.0, Some("senza:libero")), (1.5, Some("cut"))]);
+    assert!(
+        score.leaves().iter().any(|(at, el)| *at == 1.5
+            && matches!(el, StreamElement::KeySignature(k) if k.sharps() == -2))
+    );
+}
+
+#[test]
+fn irregular_x_numbers_extend_the_previous_measure_number() {
+    let xml = Xml::parse(r#"<measure number="X3" implicit="yes"/>"#).unwrap();
+    let mut importer = Importer::default();
+    let part_xml = Xml::default();
+    let mut part = PartParser::new(&mut importer, &part_xml, &part_xml, "P1");
+    part.last_measure_number = 12;
+    part.last_number_suffix = Some("a".into());
+    let mut parser = MeasureParser::new(&mut part, &xml);
+    parser.measure_attributes();
+    assert!(parser.measure.hidden);
+    assert_eq!(parser.measure.number, 12);
+    assert_eq!(parser.measure.suffix.as_deref(), Some("aX3"));
+}
+
+#[test]
+fn very_fine_offsets_round_to_the_nearest_representable_fraction() {
+    assert_eq!(op_frac(1.0 / 65536.0), 1.0 / 65535.0);
+    assert_eq!(op_frac(-1.0 / 65536.0), -1.0 / 65535.0);
+    assert_eq!(op_frac(1.0 / 150000.0), 0.0);
+}
+
+#[test]
+fn displayed_rests_use_the_middle_line_of_their_own_staff() {
+    let measure = parse_measure(r#"<measure><attributes><divisions>1</divisions><staves>2</staves>
+        <clef number="1"><sign>G</sign><line>2</line></clef>
+        <clef number="2"><sign>F</sign><line>4</line></clef></attributes>
+        <note><rest><display-step>C</display-step><display-octave>4</display-octave></rest>
+        <duration>1</duration><notations><fermata/></notations></note>
+        <backup><duration>1</duration></backup>
+        <note><rest><display-step>C</display-step><display-octave>4</display-octave></rest>
+        <duration>1</duration><staff>2</staff><notations><fermata type="inverted">angled</fermata></notations></note>
+    </measure>"#).unwrap();
+    let rests: Vec<_> = measure
+        .items
+        .iter()
+        .filter_map(|item| match &item.element {
+            StreamElement::Rest(rest) => Some(rest),
+            _ => None,
+        })
+        .collect();
+    let [treble, bass] = rests.as_slice() else {
+        panic!("expected two rests")
+    };
+    // Middle C is six diatonic steps below B4 and six above D3.
+    assert_eq!((treble.step_shift(), bass.step_shift()), (-6, 6));
+    assert_eq!(treble.expressions(), [Expression::Fermata(Fermata::new())]);
+    let mut angled = Fermata::new();
+    angled.set_shape(Some("angled".into()));
+    assert_eq!(bass.expressions(), [Expression::Fermata(angled)]);
+}
+
+#[test]
+fn missing_voice_after_a_chord_inherits_the_chords_voice() {
+    let measure = parse_measure(
+        r#"<measure><attributes><divisions>1</divisions></attributes>
+        <note><rest/><duration>2</duration><voice>1</voice></note>
+        <backup><duration>2</duration></backup>
+        <note><pitch><step>C</step><octave>4</octave></pitch><duration>1</duration><voice>2</voice>
+        <notations><slur type="start"/></notations></note>
+        <note><chord/><pitch><step>E</step><octave>4</octave></pitch><duration>1</duration></note>
+        <note><pitch><step>D</step><octave>4</octave></pitch><duration>1</duration>
+        <notations><slur type="stop"/></notations></note>
+    </measure>"#,
+    )
+    .unwrap();
+    let second = measure.voices.iter().find(|v| v.id == "2").unwrap();
+    let [chord, note] = second.items.as_slice() else {
+        panic!("expected chord then note")
+    };
+    assert!(matches!(chord.element, StreamElement::Chord(_)));
+    assert!(matches!(note.element, StreamElement::Note(_)));
+    assert_eq!((chord.offset, note.offset), (0.0, 1.0));
+}
+
+#[test]
+fn a_full_measure_rest_in_another_voice_follows_the_meter() {
+    let score = read_part(
+        r#"<measure number="1"><attributes><divisions>1</divisions>
+        <time><beats>3</beats><beat-type>4</beat-type></time></attributes>
+        <note><pitch><step>G</step><octave>4</octave></pitch><duration>3</duration><voice>1</voice></note>
+        <backup><duration>3</duration></backup>
+        <note><rest measure="yes"/><duration>4</duration><voice>2</voice><type>whole</type></note>
+    </measure>"#,
+    );
+    let lengths: Vec<_> = score
+        .leaves()
+        .iter()
+        .filter_map(|(_, el)| el.duration().map(Duration::quarter_length))
+        .collect();
+    assert_eq!(lengths, [3.0, 3.0]);
+}
+
+#[test]
+fn encoding_prefers_explicit_break_values_over_the_support_type() {
+    let xml = Xml::parse(
+        r#"<encoding>
+        <supports element="print" attribute="new-system" type="yes"/>
+        <supports element="print" attribute="new-page" type="yes" value="no"/>
+    </encoding>"#,
+    )
+    .unwrap();
+    let encoding = encoding_of(&xml);
+    assert!(encoding.system_breaks);
+    assert!(!encoding.page_breaks);
+}
+
+#[test]
+fn symbol_only_pedal_is_distinct_from_a_pedal_line() {
+    let (_, spans) = parse_measure_with_spanners(r#"<measure><attributes><divisions>1</divisions></attributes>
+        <direction><direction-type><pedal type="start" sign="yes" abbreviated="yes"/></direction-type></direction>
+        <note><rest/><duration>1</duration></note>
+        <direction><direction-type><pedal type="stop"/></direction-type></direction>
+    </measure>"#).unwrap();
+    let pedal = spans[0].finish(&Some).pedal().unwrap();
+    assert_eq!(pedal.pedal_type, Some(PedalType::Sustain));
+    assert_eq!(pedal.form, Some(PedalForm::Symbol));
+    assert!(pedal.abbreviated);
+}
+
+#[test]
+fn bracketed_naturals_can_also_be_parenthesized() {
+    for (parentheses, style) in [("no", "bracket"), ("yes", "both")] {
+        let xml = Xml::parse(&format!(r#"<accidental bracket="yes" parentheses="{parentheses}" color="blue">natural</accidental>"#)).unwrap();
+        let accidental = accidental_of(&xml).unwrap();
+        assert_eq!(accidental.display_style(), style);
+        assert_eq!(accidental.alter(), 0.0);
+    }
+}
+
+#[test]
+fn tuplet_numbers_alone_keep_the_ratio_without_implying_a_written_value() {
+    let measure = parse_measure(r#"<measure><attributes><divisions>3</divisions></attributes>
+        <note><rest/><duration>1</duration><type>eighth</type>
+        <time-modification><actual-notes>3</actual-notes><normal-notes>2</normal-notes></time-modification>
+        <notations><tuplet type="start" bracket="no">
+        <tuplet-actual><tuplet-number>3</tuplet-number></tuplet-actual>
+        <tuplet-normal><tuplet-number>2</tuplet-number></tuplet-normal>
+        </tuplet></notations></note></measure>"#).unwrap();
+    let tuplets = measure.items[0].element.duration().unwrap().tuplets();
+    let [only] = tuplets.as_slice() else {
+        panic!("expected one triplet")
+    };
+    assert_eq!(only.tuplet_actual(), (3, None));
+    assert_eq!(only.tuplet_normal(), (2, None));
+    assert_eq!(only.bracket(), TupletBracket::None);
+}
+
+#[test]
+fn ascending_transposition_counts_the_starting_pitch() {
+    let transpose =
+        Xml::parse("<transpose><diatonic>2</diatonic><chromatic>3</chromatic></transpose>")
+            .unwrap();
+    let interval = transpose_interval(&transpose).unwrap();
+    assert_eq!(interval.directed_name(), "m3");
+    assert_eq!(interval.semitones(), 3.0);
+}
+
+#[test]
+fn a_part_group_shares_barlines_by_default() {
+    let score = from_musicxml_for_lilypond(
+        r#"<score-partwise><part-list>
+        <part-group type="start" number="1"><group-symbol>bracket</group-symbol></part-group>
+        <score-part id="P1"><part-name>Violin</part-name></score-part>
+        <score-part id="P2"><part-name>Viola</part-name></score-part>
+        <part-group type="stop" number="1"/></part-list>
+        <part id="P1"><measure number="1"/></part><part id="P2"><measure number="1"/></part>
+    </score-partwise>"#,
+    )
+    .unwrap();
+    let [group] = score.staff_groups() else {
+        panic!("expected one group")
+    };
+    assert_eq!(group.parts(), [0, 1]);
+    assert_eq!(group.bar_together(), Some(BarTogether::Yes));
+}
+
+#[test]
+fn unsupported_measure_and_direction_marks_do_not_move_the_cursor() {
+    let measure = parse_measure(r#"<measure><attributes><divisions>1</divisions><instruments>1</instruments>
+        <measure-style><slash type="start"/></measure-style></attributes>
+        <note><rest/><duration>1</duration></note><bookmark id="entry"/>
+        <direction><direction-type><other-direction>listen</other-direction></direction-type></direction>
+        <note><pitch><step>G</step><octave>4</octave></pitch><duration>1</duration></note>
+    </measure>"#).unwrap();
+    let [rest, note] = measure.items.as_slice() else {
+        panic!("expected a rest and a note")
+    };
+    assert_eq!(
+        (rest.offset, note.offset, measure.highest_time()),
+        (0.0, 1.0, 2.0)
+    );
+}
+
+#[test]
+fn page_dimensions_do_not_imply_margins_or_fonts() {
+    let defaults = Xml::parse(
+        "<defaults><page-layout><page-height>1600</page-height></page-layout></defaults>",
+    )
+    .unwrap();
+    let page = score_layout(&defaults).page_layout.unwrap();
+    assert_eq!(page.page_height.unwrap().value(), 1600.0);
+    assert!(page.left_margin.is_none() && page.right_margin.is_none());
+    let style = stream_style(&defaults).unwrap();
+    assert!(style.word_font.is_none() && style.music_font.is_none());
+}
+
+#[test]
+fn text_without_explicit_alignment_or_enclosure_keeps_the_defaults() {
+    let credit = Xml::parse("<credit><credit-words>Etude</credit-words></credit>").unwrap();
+    let title = text_box(&credit).unwrap();
+    assert_eq!(title.style.absolute_y, Some(StyleValue::Whole(500)));
+    assert_eq!(title.style.align_horizontal(), None);
+
+    let measure = parse_measure(
+        "<measure><direction><direction-type>
+        <rehearsal>A</rehearsal></direction-type></direction></measure>",
+    )
+    .unwrap();
+    let StreamElement::RehearsalMark(mark) = &measure.items[0].element else {
+        panic!("expected rehearsal mark")
+    };
+    assert_eq!(mark.enclosure(), None);
+    assert_eq!(mark.placement(), None);
+}
+
+#[test]
+fn composite_lyrics_keep_both_texts_without_syllabic_tags() {
+    let xml = Xml::parse("<lyric><text>la</text><elision/><text>voce</text></lyric>").unwrap();
+    let lyric = lyric_of(&xml).unwrap();
+    let parts = lyric
+        .components()
+        .iter()
+        .map(Lyric::text)
+        .collect::<Vec<_>>();
+    assert_eq!(parts, ["la", "voce"]);
 }

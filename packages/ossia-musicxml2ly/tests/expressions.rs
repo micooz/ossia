@@ -1,6 +1,20 @@
 use super::*;
 
+impl RehearsalMark {
+    pub(crate) fn enclosure(&self) -> Option<&str> {
+        self.enclosure.0.as_deref()
+    }
+
+    pub(crate) fn placement(&self) -> Option<crate::notation::Placement> {
+        self.placement.0
+    }
+}
+
 impl Ornament {
+    pub(crate) fn number_of_marks(&self) -> u8 {
+        self.number_of_marks
+    }
+
     pub(crate) fn delay(&self) -> OrnamentDelay {
         self.delay
     }

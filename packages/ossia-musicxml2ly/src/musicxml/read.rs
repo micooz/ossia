@@ -2529,7 +2529,7 @@ impl<'p, 'a, 'x> MeasureParser<'p, 'a, 'x> {
                             match side.find("tuplet-type") {
                                 Some(written) if written.text().is_some() => Ok(Some((
                                     duration_type(written.stripped())?,
-                                    written.find_all("tuplet-dot").count() as u32,
+                                    side.find_all("tuplet-dot").count() as u32,
                                 ))),
                                 _ => Ok(None),
                             }

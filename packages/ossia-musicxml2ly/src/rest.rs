@@ -144,3 +144,7 @@ impl From<Duration> for Rest {
         Self::new(value)
     }
 }
+
+#[cfg(test)]
+#[path = "../tests/rest.rs"]
+mod tests;

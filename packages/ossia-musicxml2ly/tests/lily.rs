@@ -11,12 +11,16 @@ fn spells_accidentals_and_octaves_in_absolute_pitch() {
     for (name, expected) in [
         ("B-1", "bes,,"),
         ("C3", "c"),
+        ("D`4", "deh'"),
         ("F#4", "fis'"),
         ("G##5", "gisis''"),
     ] {
         let pitch = Pitch::from_name(name).unwrap();
         assert_eq!(base_name(&pitch) + &octave_marks(&pitch).unwrap(), expected);
     }
+    let mut natural = Pitch::from_name("F4").unwrap();
+    natural.set_written_accidental(Some(crate::pitch::Accidental::natural()));
+    assert_eq!(base_name(&natural), "f");
     assert!(octave_marks(&Pitch::from_name("C").unwrap()).is_err());
 }
 
@@ -26,6 +30,7 @@ fn duration_numbers_keep_dots_separate_from_the_base_value() {
         (DurationType::Sixteenth, 2, "16"),
         (DurationType::Breve, 1, r"\breve"),
         (DurationType::Longa, 0, r"\longa"),
+        (DurationType::Maxima, 0, r"\maxima"),
     ] {
         let written = Duration::from_type_with_dots(kind, dots);
         assert_eq!(
@@ -179,21 +184,18 @@ fn implicit_repeat_start_and_numbered_endings_form_one_volta_group() {
     let text = to_lilypond_with_layout(&part, &LilyOptions::default(), false).unwrap();
     assert_eq!(text.matches(r"\repeat").count(), 1);
     assert_eq!(text.matches(r"\alternative").count(), 1);
-    let mut rest = text.as_str();
-    for token in [
-        r"\repeat volta 3",
-        "c' 1",
-        r"\alternative",
-        r"\volta #'(1 2)",
-        "d' 1",
-        r"\volta 3",
-        "e' 1",
-    ] {
-        rest = rest
-            .split_once(token)
-            .unwrap_or_else(|| panic!("missing {token} in {rest}"))
-            .1;
-    }
+    assert_in_order(
+        &text,
+        &[
+            r"\repeat volta 3",
+            "c' 1",
+            r"\alternative",
+            r"\volta #'(1 2)",
+            "d' 1",
+            r"\volta 3",
+            "e' 1",
+        ],
+    );
 }
 
 #[test]
@@ -234,6 +236,11 @@ fn dynamics_distinguish_native_commands_custom_scripts_and_unknown_text() {
         r#"#(make-dynamic-script "sffz")"#
     );
     assert_eq!(dynamic_command("molto forte"), None);
+    let mut converter = Converter::new();
+    converter
+        .append_owned(crate::dynamics::Dynamic::new("molto forte").into())
+        .unwrap();
+    assert!(converter.tree.str_of(converter.top).trim().is_empty());
 }
 
 #[test]
@@ -357,6 +364,13 @@ fn key_commands_preserve_accidental_spelling_and_mode() {
 #[test]
 fn closing_a_measure_emits_its_explicit_barline_only_once() {
     for (kind, sign) in [
+        (BarlineType::Regular, "|"),
+        (BarlineType::Dotted, ";"),
+        (BarlineType::Heavy, "."),
+        (BarlineType::HeavyLight, ".|"),
+        (BarlineType::HeavyHeavy, ".."),
+        (BarlineType::Tick, "'"),
+        (BarlineType::Short, ","),
         (BarlineType::Double, "||"),
         (BarlineType::Final, "|."),
         (BarlineType::Dashed, "!"),
@@ -494,4 +508,668 @@ fn no_chord_uses_the_written_label_or_the_standard_abbreviation() {
             format!(r#"<>^\markup "{expected}""#)
         );
     }
+}
+
+fn written(stream: &Stream) -> String {
+    to_lilypond_with_layout(stream, &LilyOptions::default(), false).unwrap()
+}
+
+fn assert_in_order(text: &str, fragments: &[&str]) {
+    let normalized = text.split_whitespace().collect::<Vec<_>>().join(" ");
+    let mut rest = normalized.as_str();
+    for fragment in fragments {
+        rest = rest
+            .split_once(fragment)
+            .unwrap_or_else(|| panic!("missing {fragment:?} in {rest:?}"))
+            .1;
+    }
+}
+
+fn quarter(name: &str) -> Note {
+    Note::from_name(name)
+        .unwrap()
+        .with_duration(Duration::quarter())
+}
+
+#[test]
+fn voices_keep_independent_gaps_and_share_one_printed_dynamic() {
+    use crate::dynamics::Dynamic;
+    let mut measure = Stream::with_kind(StreamKind::Measure);
+    let mut upper = Stream::with_kind(StreamKind::Voice);
+    upper.set_id(Some("upper".into()));
+    upper.insert(0.0, quarter("G4"));
+    upper.insert(1.0, quarter("A4"));
+    let mut lower = Stream::with_kind(StreamKind::Voice);
+    lower.set_id(Some("lower".into()));
+    lower.insert(0.0, Rest::new(Duration::quarter()));
+    lower.insert(1.0, quarter("D4"));
+    lower.insert(3.0, quarter("E4"));
+    measure.insert(0.0, upper);
+    measure.insert(0.0, lower);
+    measure.insert(0.0, Dynamic::new("molto forte"));
+    measure.insert(1.0, Dynamic::new("mf"));
+
+    let text = written(&measure);
+    assert_in_order(
+        &text,
+        &[
+            "ossia-voice-upper",
+            r"\voiceOne",
+            "g' 4",
+            r"\once \omit DynamicText <>\mf",
+            "a' 4",
+            "ossia-voice-lower",
+            r"\voiceTwo",
+            "r 4",
+            r"\once \omit DynamicText <>\mf",
+            "d' 4",
+            "s1*65536/262144",
+            "e' 4",
+            r"\new Voice",
+            "s1*65536/262144",
+            r"<>\mf",
+        ],
+    );
+    assert!(!text.contains("molto forte"));
+    assert_eq!(text.matches(r"<>\mf").count(), 3);
+    assert_eq!(text.matches(r"\omit DynamicText").count(), 2);
+}
+
+#[test]
+fn a_single_named_voice_resets_polyphonic_rest_placement() {
+    let mut voice = Stream::with_kind(StreamKind::Voice);
+    voice.set_id(Some("solo".into()));
+    voice.insert(0.0, quarter("F4"));
+    let mut measure = Stream::with_kind(StreamKind::Measure);
+    measure.insert(0.0, voice);
+    let text = written(&measure);
+    assert_in_order(
+        &text,
+        &[
+            "ossia-voice-solo",
+            r"\oneVoice",
+            r"\revert Rest.staff-position",
+            "f' 4",
+        ],
+    );
+    assert!(!text.contains(r"\voiceOne"));
+
+    measure.insert(0.0, TimeSignature::common());
+    let with_meter = written(&measure);
+    assert_in_order(
+        &with_meter,
+        &[
+            "ossia-voice-solo",
+            r"\oneVoice",
+            r"\revert NoteColumn.horizontal-shift",
+            "f' 4",
+        ],
+    );
+}
+
+#[test]
+fn clef_and_key_changes_use_the_metadata_voice_at_their_written_offsets() {
+    use crate::key::KeySignature;
+    let mut measure = Stream::with_kind(StreamKind::Measure);
+    measure.insert(0.0, Clef::from_string("G2", 0).unwrap());
+    measure.insert(0.0, KeySignature::new(-2));
+    measure.insert(0.0, TimeSignature::common());
+    measure.insert(0.0, quarter("C4"));
+    measure.insert(1.0, Clef::from_string("F4", 0).unwrap());
+    measure.insert(1.0, Key::from_tonic_mode("E", "minor").unwrap());
+    measure.insert(1.0, quarter("E3"));
+    let text = written(&measure);
+    assert_in_order(
+        &text,
+        &[
+            "c' 4",
+            "e 4",
+            r"\new Voice",
+            r#"\clef "treble""#,
+            r"\key bes \major",
+            r"\time 4/4",
+            "s1*65536/262144",
+            r#"\clef "bass""#,
+            r"\key e \minor",
+        ],
+    );
+    assert_eq!(text.matches(r"\clef").count(), 2);
+}
+
+#[test]
+fn leaving_free_meter_restores_the_signature_before_the_new_tempo() {
+    let mut free = TimeSignature::common();
+    free.set_symbol(Some("senza:".into()));
+    let mut tempo = MetronomeMark::default();
+    tempo.set_number(Some(108.0));
+    let mut converter = Converter::new();
+    for element in [
+        free.into(),
+        TimeSignature::new(3, 4).unwrap().into(),
+        tempo.into(),
+    ] {
+        converter.append_owned(element).unwrap();
+    }
+    let text = converter.tree.str_of(converter.top);
+    assert_in_order(
+        &text,
+        &[
+            r"\cadenzaOn",
+            r"\cadenzaOff",
+            r"\undo \omit Staff.TimeSignature",
+            r"\time 3/4",
+            r"\tempo 4 = 108",
+        ],
+    );
+}
+
+#[test]
+fn pedal_bounce_releases_before_reengaging_only_for_sustain() {
+    use crate::spanner::{Pedal, PedalObject, PedalObjectKind, PedalType, Spanner, SpannerKind};
+    use crate::stream::PedalBoundary;
+    for (pedal_type, expected) in [(PedalType::Sustain, 2), (PedalType::Sostenuto, 1)] {
+        let mut measure = Stream::with_kind(StreamKind::Measure);
+        measure.insert(0.0, StreamElement::PedalBoundary(PedalBoundary::Start));
+        measure.insert(0.0, quarter("D4"));
+        measure.insert(1.0, PedalObject::new(PedalObjectKind::Bounce));
+        measure.insert(1.0, quarter("G4"));
+        measure.insert(2.0, StreamElement::PedalBoundary(PedalBoundary::Stop));
+        let mut part = Stream::with_kind(StreamKind::Part);
+        part.insert(0.0, measure);
+        let mut score = Stream::with_kind(StreamKind::Score);
+        score.insert(0.0, part);
+        let mut span = Spanner::new(SpannerKind::PedalMark, vec![1, 2, 3]);
+        span.set_pedal(Some(Pedal {
+            pedal_type: Some(pedal_type),
+            ..Default::default()
+        }));
+        score.add_spanner(span);
+        let text = written(&score);
+        assert_eq!(text.matches(r"\sustainOn").count(), expected, "{text}");
+        assert_eq!(text.matches(r"\sustainOff").count(), expected);
+        assert_eq!(
+            text.contains(r"<>\sustainOff <>\sustainOn"),
+            pedal_type == PedalType::Sustain
+        );
+    }
+}
+
+#[test]
+fn same_voice_slur_attaches_to_the_first_piece_of_a_split_note() {
+    use crate::spanner::{Spanner, SpannerKind};
+    let mut duration = Duration::quarter();
+    duration.add_duration_tuple(DurationType::Sixteenth, 0);
+    let mut score = Stream::with_kind(StreamKind::Score);
+    let mut part = Stream::with_kind(StreamKind::Part);
+    part.insert(0.0, Note::from_name("C4").unwrap().with_duration(duration));
+    part.insert(1.25, quarter("D4"));
+    score.insert(0.0, part);
+    score.add_spanner(Spanner::new(SpannerKind::Slur, vec![0, 1]));
+    let text = written(&score);
+    assert_in_order(&text, &["c' 4", "~", r"\=1(", "c' 16", "d' 4", r"\=1)"]);
+    assert_eq!(text.matches(r"\=1(").count(), 1);
+}
+
+#[test]
+fn braces_group_only_adjacent_staves_with_shared_barlines() {
+    use crate::stream::{BarTogether, StaffGroup};
+    for (indices, barlines, expected) in [
+        (vec![0, 1], BarTogether::Yes, 1),
+        (vec![0, 2], BarTogether::Yes, 0),
+        (vec![0, 1], BarTogether::No, 0),
+    ] {
+        let mut score = Stream::with_kind(StreamKind::Score);
+        for name in ["C5", "C3", "G4"] {
+            let mut part = Stream::with_kind(StreamKind::Part);
+            part.insert(0.0, quarter(name));
+            score.insert(0.0, part);
+        }
+        let mut group = StaffGroup::new(indices);
+        group.set_symbol(Some("brace")).unwrap();
+        group.set_bar_together(Some(barlines));
+        score.add_staff_group(group);
+        let text = written(&score);
+        assert_eq!(text.matches(r"\new PianoStaff").count(), expected, "{text}");
+        assert_eq!(text.matches(r"\new Staff ").count(), 3);
+        if expected == 1 {
+            assert_in_order(&text, &[r"\new PianoStaff", "c'' 4", "c 4", ">>", "g' 4"]);
+        }
+    }
+}
+
+fn metered_part(lengths: &[f64], beats: u32) -> Stream {
+    let mut part = Stream::with_kind(StreamKind::Part);
+    for (index, length) in lengths.iter().enumerate() {
+        let mut measure = Stream::with_kind(StreamKind::Measure);
+        measure.set_number(index as i32 + 1);
+        if index == 0 {
+            measure.insert(0.0, TimeSignature::new(beats, 4).unwrap());
+        }
+        measure.insert(0.0, Rest::new(Duration::new(*length).unwrap()));
+        part.insert(part.end_offset(), measure);
+    }
+    part
+}
+
+#[test]
+fn overfull_bar_uses_the_longest_staff_and_restores_the_printed_meter() {
+    let upper = metered_part(&[4.0, 5.0, 4.0], 4);
+    let lower = metered_part(&[4.0, 4.0, 4.0], 4);
+    let mut converter = Converter::new();
+    converter
+        .prepare_irregular_measures(&[&upper, &lower])
+        .unwrap();
+    let plan = |measure: &Stream| {
+        converter
+            .irregular_measures
+            .get(&(measure as *const Stream as usize))
+            .map(|(m, p)| (m.as_deref(), *p))
+    };
+    for (part, padding) in [(&upper, 0.0), (&lower, 1.0)] {
+        let bars = part.measures();
+        assert_eq!(plan(bars[0]), None);
+        assert_eq!(plan(bars[1]), Some((Some("5/4"), padding)));
+        assert_eq!(plan(bars[2]), Some((Some("4/4"), 0.0)));
+    }
+}
+
+#[test]
+fn timing_overrides_leave_opening_meter_and_polymeter_intact() {
+    for (first, second) in [
+        (metered_part(&[5.0, 4.0], 4), metered_part(&[4.0, 4.0], 4)),
+        (metered_part(&[4.0, 5.0], 4), metered_part(&[3.0, 3.0], 3)),
+    ] {
+        let mut converter = Converter::new();
+        converter
+            .prepare_irregular_measures(&[&first, &second])
+            .unwrap();
+        assert!(converter.irregular_measures.is_empty());
+    }
+}
+
+#[test]
+fn title_and_subtitle_are_written_once_above_the_score() {
+    let mut metadata = Metadata::new();
+    metadata.add_text("title", "Nocturne");
+    metadata.add_text("movementName", "I");
+    metadata.add_text("alternativeTitle", "Evening");
+    let mut score = Stream::with_kind(StreamKind::Score);
+    score.set_metadata(Some(metadata));
+    score.insert(0.0, metered_part(&[4.0], 4));
+    let text = written(&score);
+    assert_in_order(
+        &text,
+        &[
+            r"\header",
+            r#"title = "Nocturne""#,
+            r#"subtitle = "Evening""#,
+            r"\score",
+        ],
+    );
+    assert_eq!(text.matches("Nocturne").count(), 1);
+}
+
+#[test]
+fn attached_lyrics_keep_separate_verses_and_skip_missing_chord_syllables() {
+    use crate::notation::Lyric;
+    let mut first = quarter("C4");
+    let mut sung = Lyric::new("sun");
+    sung.set_syllabic(Syllabic::Begin);
+    first.lyrics_mut().push(sung);
+    let mut other = Lyric::new("day");
+    other.set_number(2);
+    first.lyrics_mut().push(other);
+    let mut second = quarter("F4");
+    let mut end = Lyric::new("rise");
+    end.set_syllabic(Syllabic::End);
+    second.lyrics_mut().push(end);
+    let mut chord = Chord::new(vec![second, quarter("A4")]);
+    chord.set_duration(Duration::quarter());
+    let mut part = Stream::with_kind(StreamKind::Part);
+    part.insert(0.0, first);
+    part.insert(1.0, chord);
+    let text = written(&part);
+    assert_eq!(
+        text.matches(r"\set ignoreMelismata = ##t").count(),
+        2,
+        "{text}"
+    );
+    assert_in_order(&text, &[r#""sun" --"#, r#""rise"__"#, r#""day""#, "_"]);
+}
+
+#[test]
+fn unmarked_triplet_scales_the_written_duration_exactly_once() {
+    use crate::duration::Tuplet;
+    let mut duration = Duration::from_type(DurationType::Eighth);
+    duration.set_tuplets(vec![Tuplet::new(3, 2, DurationType::Eighth, 0)]);
+    let mut converter = Converter::new();
+    converter
+        .append_note(&Note::from_name("A4").unwrap().with_duration(duration))
+        .unwrap();
+    let text = converter.tree.str_of(converter.top);
+    assert_eq!(text.split_whitespace().collect::<Vec<_>>(), ["a'", "8*2/3"]);
+}
+
+#[test]
+fn hidden_notes_keep_duration_without_leaking_color_or_accidental_marks() {
+    let mut pitch = Pitch::from_name("C~4").unwrap();
+    pitch
+        .written_accidental_mut()
+        .unwrap()
+        .set_display_style("parentheses")
+        .unwrap();
+    let mut note = Note::from_pitch(pitch).with_duration(Duration::quarter());
+    note.set_color(Some("red".into()));
+    for hidden in [false, true] {
+        note.set_hidden(hidden);
+        let mut converter = Converter::new();
+        converter.append_note(&note).unwrap();
+        let text = converter.tree.str_of(converter.top);
+        if hidden {
+            assert_eq!(text.split_whitespace().collect::<Vec<_>>(), ["s", "4"]);
+        } else {
+            assert_in_order(
+                &text,
+                &[
+                    r#"\override NoteHead.color = "red""#,
+                    r#"\override Stem.color = "red""#,
+                    "cih'",
+                    "?",
+                    "4",
+                ],
+            );
+        }
+    }
+}
+
+#[test]
+fn explicit_beams_and_stems_survive_a_chord_to_note_transition() {
+    use crate::articulations::{Articulation, ArticulationKind};
+    use crate::notation::{Beam, BeamType};
+    let mut converter = Converter::new();
+    let eighth = Duration::from_type(DurationType::Eighth);
+    let mut chord = Chord::new(vec![quarter("C4"), quarter("G4")]);
+    chord.set_duration(eighth.clone());
+    chord.set_stem_direction(StemDirection::Up);
+    let mut beams = Beams::new();
+    beams.beams_mut().push(Beam::new(BeamType::Start, None));
+    chord.set_beams(beams);
+    converter.append_chord(&chord, chord.duration()).unwrap();
+    for (name, kind) in [("D4", BeamType::Continue), ("E4", BeamType::Stop)] {
+        let mut note = Note::from_name(name).unwrap().with_duration(eighth.clone());
+        let mut beams = Beams::new();
+        beams.beams_mut().push(Beam::new(kind, None));
+        note.set_beams(beams);
+        note.set_stem_direction(StemDirection::Down);
+        note.articulations_mut()
+            .push(Articulation::of_kind(ArticulationKind::Staccato));
+        converter.append_note(&note).unwrap();
+    }
+    let text = converter.tree.str_of(converter.top);
+    assert_eq!(text.matches("stemLeftBeamCount = #1").count(), 2, "{text}");
+    assert_eq!(text.matches("stemRightBeamCount = #1").count(), 2);
+    assert_in_order(
+        &text,
+        &[
+            "Stem.direction = #UP",
+            "[",
+            "Stem.direction = #DOWN",
+            "d' 8",
+            r"\staccato",
+            "e' 8",
+            "]",
+            r"\staccato",
+        ],
+    );
+}
+
+#[test]
+fn ignoring_page_breaks_keeps_the_single_line_staff() {
+    use crate::layout::{Layout, StaffLayout};
+    let mut score = Stream::with_kind(StreamKind::Score);
+    score.insert(0.0, StreamElement::Layout(Layout::Score(Box::default())));
+    let mut part = Stream::with_kind(StreamKind::Part);
+    let mut measure = Stream::with_kind(StreamKind::Measure);
+    measure.insert(0.0, StreamElement::Layout(Layout::Page(Default::default())));
+    measure.insert(
+        0.0,
+        StreamElement::Layout(Layout::Staff(StaffLayout {
+            staff_lines: Some(1),
+            ..Default::default()
+        })),
+    );
+    measure.insert(0.0, quarter("B4"));
+    part.insert(0.0, measure);
+    score.insert(0.0, part);
+    for ignore in [false, true] {
+        let text = to_lilypond_with_layout(&score, &LilyOptions::default(), ignore).unwrap();
+        assert_eq!(text.matches(r"\new Staff ").count(), 1);
+        assert!(text.contains(r"\override StaffSymbol.line-count = #1"));
+        assert_eq!(text.contains(r"\pageBreak"), !ignore);
+        assert_eq!(
+            text.contains("page-breaking = #ly:minimal-breaking"),
+            !ignore
+        );
+    }
+}
+
+#[test]
+fn a_late_cross_staff_slur_uses_a_silent_voice_for_the_exact_gap() {
+    use crate::notation::Placement;
+    use crate::spanner::{Spanner, SpannerKind};
+    let mut score = Stream::with_kind(StreamKind::Score);
+    for (staff, pitch, at) in [("Upper", "E5", 1.0), ("Lower", "G3", 3.0)] {
+        let mut part = Stream::with_kind(StreamKind::PartStaff);
+        part.set_id(Some(staff.into()));
+        part.insert(at, quarter(pitch));
+        score.insert(0.0, part);
+    }
+    let mut slur = Spanner::new(SpannerKind::Slur, vec![0, 1]);
+    slur.set_placement(Some(Placement::Below));
+    score.add_spanner(slur);
+    let text = written(&score);
+    assert_in_order(
+        &text,
+        &[
+            r"\context Staff = Upper",
+            r#"\remove "Note_performer""#,
+            r"\hideNotes",
+            r"\slurDown",
+            "s1*65536/262144",
+            r"e''1*131072/262144\=1 (",
+            r"\change Staff = Lower",
+            r"g1*65536/262144\=1 )",
+        ],
+    );
+    assert_eq!(text.matches(r"\=1").count(), 2);
+}
+
+#[test]
+fn two_slurs_can_share_a_middle_attack_after_a_grace_note() {
+    use crate::spanner::{Spanner, SpannerKind};
+    let mut score = Stream::with_kind(StreamKind::Score);
+    let mut part = Stream::with_kind(StreamKind::Part);
+    let grace = Duration::from_type(DurationType::Eighth).grace_duration();
+    part.insert(0.0, Note::from_name("C4").unwrap().with_duration(grace));
+    part.insert(0.0, quarter("D4"));
+    part.insert(1.0, quarter("E4"));
+    score.insert(0.0, part);
+    score.add_spanner(Spanner::new(SpannerKind::Slur, vec![0, 1]));
+    score.add_spanner(Spanner::new(SpannerKind::Slur, vec![1, 2]));
+    assert_in_order(
+        &written(&score),
+        &[
+            "c' 8", r"\=1(", "}", "d' 4", r"\=1)", r"\=2(", "e' 4", r"\=2)",
+        ],
+    );
+}
+
+#[test]
+fn a_chord_without_a_kind_label_uses_the_flat_root_and_slash_bass() {
+    let chord = crate::chordsymbol::ChordSymbol::from_harmony(
+        Pitch::from_name("B-").unwrap(),
+        "minor",
+        Some(Pitch::from_name("D-").unwrap()),
+        "",
+    )
+    .unwrap();
+    let mut converter = Converter::new();
+    converter.append_owned(chord.into()).unwrap();
+    assert_eq!(
+        converter.tree.str_of(converter.top).trim(),
+        r#"<>^\markup "Bbm/Db""#
+    );
+}
+
+#[test]
+fn a_final_beamed_chord_closes_the_group_and_keeps_its_marks() {
+    use crate::expressions::{ArpeggioType, Fermata};
+    use crate::notation::{Beam, BeamType};
+    let mut part = Stream::with_kind(StreamKind::Part);
+    for (at, names, beam) in [
+        (0.0, ["C4", "E4"], BeamType::Start),
+        (0.5, ["B3", "D4"], BeamType::Continue),
+        (1.0, ["D4", "F4"], BeamType::Continue),
+    ] {
+        let mut chord = Chord::new(names.map(quarter).to_vec());
+        chord.set_duration(Duration::from_type(DurationType::Eighth));
+        let mut beams = Beams::new();
+        beams.beams_mut().push(Beam::new(beam, None));
+        chord.set_beams(beams);
+        if at == 1.0 {
+            chord.expressions_mut().extend([
+                Expression::Arpeggio(ArpeggioType::Normal),
+                Expression::Fermata(Fermata::new()),
+            ]);
+        }
+        part.insert(at, chord);
+    }
+    let text = written(&part);
+    assert_in_order(
+        &text,
+        &[
+            "c'",
+            "e'",
+            "8",
+            "[",
+            "b",
+            "d'",
+            "8",
+            "d'",
+            "f'",
+            "8",
+            "]",
+            r"\arpeggio",
+            r"\fermata",
+        ],
+    );
+    assert_eq!(text.matches('[').count(), 1);
+    assert_eq!(text.matches(']').count(), 1);
+}
+
+#[test]
+fn an_unfinished_alternative_does_not_swallow_the_repeat_end() {
+    use crate::bar::{Barline, Ending};
+    for (interrupted, last) in [
+        (false, None),
+        (false, Some(Ending::new(vec![2], true, false))),
+        (true, Some(Ending::new(vec![2], true, true))),
+    ] {
+        let mut part = Stream::with_kind(StreamKind::Part);
+        let mut start = Stream::with_kind(StreamKind::Measure);
+        start.insert(0.0, quarter("C4"));
+        let mut first = Stream::with_kind(StreamKind::Measure);
+        first.insert(0.0, quarter("D4"));
+        if interrupted {
+            start.set_ending(Some(Ending::new(vec![1], true, false)));
+        }
+        first.set_ending(Some(Ending::new(vec![1], !interrupted, true)));
+        first.set_right_barline(Some(Barline::repeat(RepeatDirection::End, None)));
+        let mut next = Stream::with_kind(StreamKind::Measure);
+        next.insert(0.0, quarter("E4"));
+        next.set_ending(last);
+        part.insert(0.0, start);
+        if interrupted {
+            let mut gap = Stream::with_kind(StreamKind::Measure);
+            gap.insert(0.0, quarter("G4"));
+            part.insert(1.0, gap);
+        }
+        part.insert(part.end_offset(), first);
+        part.insert(part.end_offset(), next);
+        let text = written(&part);
+        assert!(!text.contains(r"\alternative"));
+        assert_in_order(&text, &[r"\repeat volta 2", "c' 4", "d' 4", "}", "e' 4"]);
+    }
+}
+
+#[test]
+fn split_rests_keep_their_position_when_only_upper_voices_rest() {
+    let mut measure = Stream::with_kind(StreamKind::Measure);
+    for id in ["one", "two", "three"] {
+        let mut voice = Stream::with_kind(StreamKind::Voice);
+        voice.set_id(Some(id.into()));
+        if id == "two" {
+            let mut hidden = Rest::new(Duration::new(1.25).unwrap());
+            hidden.set_hidden(true);
+            voice.insert(0.0, hidden);
+        } else {
+            voice.insert(0.0, Rest::new(Duration::new(1.25).unwrap()));
+        }
+        measure.insert(0.0, voice);
+    }
+    let text = written(&measure);
+    let positions: Vec<_> = text
+        .split(r"\once \override Rest.staff-position = ")
+        .skip(1)
+        .map(|suffix| suffix.split_whitespace().next().unwrap())
+        .collect();
+    assert_eq!(positions.len(), 4, "{text}");
+    assert_eq!(positions[0], positions[1]);
+    assert_eq!(positions[2], positions[3]);
+    assert_ne!(positions[0], positions[2]);
+    assert_eq!(text.matches("Rest.direction = #DOWN").count(), 1);
+    assert_in_order(
+        &text,
+        &[
+            r"\voiceOne",
+            "r 4",
+            "r 16",
+            r"\voiceTwo",
+            "s 4 s 16",
+            r"\voiceThree",
+            "Rest.direction = #DOWN",
+            "r 4",
+            "r 16",
+        ],
+    );
+}
+
+#[test]
+fn unpitched_attacks_leave_a_gap_in_the_lyric_line() {
+    use crate::notation::Lyric;
+    let mut voice = Stream::with_kind(StreamKind::Voice);
+    voice.insert(
+        0.0,
+        StreamElement::Unpitched(crate::percussion::Unpitched::new()),
+    );
+    let mut sung = quarter("C4");
+    sung.lyrics_mut().push(Lyric::new("sing"));
+    voice.insert(1.0, sung);
+    let verses = stream_lyrics(&voice);
+    assert_eq!(verses.len(), 1);
+    assert_eq!(
+        verses[0]
+            .1
+            .iter()
+            .map(|l| l.map(Lyric::text))
+            .collect::<Vec<_>>(),
+        [None, Some("sing".to_string())]
+    );
+}
+
+#[test]
+fn only_normal_arpeggios_emit_the_plain_arpeggio_command() {
+    use crate::expressions::ArpeggioType;
+    let marks = [Expression::Arpeggio(ArpeggioType::NonArpeggio)];
+    assert!(post_events(None, &marks).is_empty());
 }
