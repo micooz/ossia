@@ -5,8 +5,9 @@ _sys.path.insert(0, str(_Path(__file__).resolve().parents[3] / "benchmarks/repor
 
 import unittest
 
+import generate
 from generate import paired_scores
-from panels import field, midi, piano, sample_key
+from panels import converter_panels, field, midi, piano, sample_key, xml_note_f1
 
 
 def case(sample, reference, score):
@@ -14,6 +15,43 @@ def case(sample, reference, score):
 
 
 class PairedScoresTest(unittest.TestCase):
+    def test_converter_scores_require_matching_intermediate_artifacts(self):
+        for kind, reference, artifact in (('omr', 'musicxml', 'recognized_sha256'),
+                                           ('audio', 'performance_reference', 'exports_sha256')):
+            if kind == 'omr':
+                base = {'input_sha256': {'jpg': 'page', reference: 'ref'}, artifact: 'xml', 'status': 'ok'}
+            else:
+                base = {'input_sha256': {'input': 'wav', reference: 'ref'},
+                        'midiNotation': {'engine': 'ossia'}, artifact: {'transcription.mid': 'midi'}, 'status': 'ok'}
+            def run(converter, row):
+                if kind == 'omr':
+                    return {'label': 'route|' + converter, 'provenance': {'converter': converter}, 'cases': [row]}
+                return {'label': 'route|' + converter, 'musicxml_converter': converter,
+                        'cases': [{**row, 'musicxmlConverter': converter, 'report': {'musicxmlConverter': converter}}]}
+            changed = dict(base)
+            changed[artifact] = 'other' if kind == 'omr' else {'transcription.mid': 'other'}
+            source = f'cases/{kind}/report/converter-routes.json'
+            panel = converter_panels({source: {'runs': [run('lilypond', base), run('ossia', changed)]}}.__getitem__, kind)[0]
+            a, b = panel.rows.values()
+            self.assertNotEqual(panel.key(a[0]), panel.key(b[0]))
+            del changed[artifact]
+            panel = converter_panels({source: {'runs': [run('lilypond', base), run('ossia', changed)]}}.__getitem__, kind)[0]
+            self.assertIsNone(panel.key(panel.rows['Ossia'][0]))
+
+    def test_zero_note_f1_is_unavailable(self):
+        self.assertIsNone(xml_note_f1('onset_match')({'audit': {'source_notes': 0, 'dest_notes': 0, 'onset_match': 0}}))
+
+    def test_report_explains_provenance_and_links_suite_status(self):
+        original = generate.SECTIONS
+        try:
+            generate.SECTIONS = ()
+            default = generate.build(_Path('/tmp'), _Path('/tmp'), {}, [])
+            scoped = generate.build(_Path('/tmp'), _Path('/tmp'), {}, [], 'status.md')
+        finally:
+            generate.SECTIONS = original
+        self.assertIn('各项可能来自不同运行', default)
+        self.assertIn('href="status.md"', scoped)
+
     def test_compares_the_same_scored_inputs_and_references(self):
         rows = {
             "A": [case("a", "x", 0.8), case("b", "y", 1.0), case("c", "z", 0.3)],

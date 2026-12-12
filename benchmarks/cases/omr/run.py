@@ -26,6 +26,7 @@ from structure import compare as compare_structure
 
 sys.path.insert(0, str(ROOT / "benchmarks/pipeline"))
 from metrics import evaluate, read_midi
+from backend import start_backend, stop_backend
 CASES = ROOT / "benchmarks/cases/omr/cases.json"
 MODEL_FILES = {
     "copisteria": ("copista-28m-trunk.onnx", "copista-28m-verifier.onnx", "copista-evidence.onnx", "copista-meta.json"),
@@ -177,6 +178,7 @@ def run(args):
         "cli_sha256": digest(args.cli), "engine_resources_sha256": digest(args.engine / "resources.json"),
         "cases_sha256": digest(args.cases_manifest), "sample_catalog_sha256": digest(args.catalog),
         "runner_sha256": digest(Path(__file__)), "scorer_sha256": digest(OMR / "score.py"),
+        "backend_helper_sha256": digest(ROOT / "benchmarks/pipeline/backend.py"),
         "structure_scorer_sha256": digest(OMR / "structure.py"),
         "pitch_scorer_sha256": digest(ROOT / "benchmarks/cases/omr/copisteria/compare-reference.py"),
         "input_deriver_sha256": digest(OMR / "derive.py"),
@@ -197,6 +199,7 @@ def run(args):
                          (OMR / "derive.py", "derive.py"),
                          (ROOT / "benchmarks/cases/omr/copisteria/compare-reference.py", "compare-reference.py"),
                          (ROOT / "benchmarks/pipeline/metrics.py", "metrics.py"),
+                         (ROOT / "benchmarks/pipeline/backend.py", "backend.py"),
                          (args.cases_manifest, "cases.json")):
         shutil.copyfile(source, provenance / name)
     save(args.output / "manifest.json", manifest)
@@ -251,6 +254,7 @@ def run(args):
                 job = reply.get("job", reply)
             return job
 
+        backend = start_backend(base, home, args.output / "backend.log")
         try:
             for case in cases:
                 directory = args.output / case["id"]
@@ -306,6 +310,8 @@ def run(args):
                         intermediate = report.get("omrSource")
                         if intermediate and Path(intermediate).is_file():
                             shutil.copyfile(intermediate, directory / "recognized.musicxml")
+                    if (directory / "recognized.musicxml").is_file():
+                        row["recognized_sha256"] = digest(directory / "recognized.musicxml")
                     document = result.get("document")
                     if not document:
                         raise RuntimeError(f"no document created: {report.get('status')}")
@@ -314,7 +320,6 @@ def run(args):
                     row["exports"] = {}
                     row["metrics"] = {}
                     if (directory / "recognized.musicxml").is_file():
-                        row["recognized_sha256"] = digest(directory / "recognized.musicxml")
                         recognized = ET.parse(directory / "recognized.musicxml").getroot()
                         row["recognized_measure_counts"] = [len(part.findall("measure")) for part in recognized.findall("part")]
                         row["metrics"]["recognition"] = (score(files["musicxml"], directory / "recognized.musicxml", numbers)
@@ -398,10 +403,7 @@ def run(args):
                 save(args.output / "results.json", summary(rows, len(cases)))
                 print(case["id"], row["status"], row["stage"], row.get("error", ""), flush=True)
         finally:
-            try:
-                call("stop")
-            except (OSError, ValueError, RuntimeError, subprocess.SubprocessError):
-                pass
+            stop_backend(backend, base)
     return rows
 
 
@@ -434,7 +436,9 @@ def main():
         args.tessdata = args.tessdata.resolve()
     if args.enhance_dir:
         args.enhance_dir = args.enhance_dir.resolve()
-    raise SystemExit(any(row["status"] != "ok" for row in run(args)))
+    rows = run(args)
+    print("OSSIA_BENCHMARK_FINISHED", file=sys.stderr, flush=True)
+    raise SystemExit(any(row["status"] != "ok" for row in rows))
 
 
 if __name__ == "__main__":

@@ -109,7 +109,9 @@ states what was inspected.
 
 `manifest.json` records the route, commit, tracked diff hash, untracked file
 hashes, binary, engine, model, input catalog and scorer hashes and environment.
-`provenance/` preserves the runner, scorers and case manifest used for the run.
+`provenance/` preserves the runner, backend lifecycle helper, scorers and case
+manifest used for the run. Comparisons require matching helper hashes; runs
+without one are not strictly comparable.
 Each `result.json` records its sample hashes, job state, warnings, elapsed time,
 outputs, playback and metrics. `results.json` includes every attempted case;
 case errors have a stage and do not disappear from the completion denominator.

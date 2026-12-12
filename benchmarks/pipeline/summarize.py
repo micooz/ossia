@@ -11,9 +11,9 @@ import tempfile
 def summarize(path, manifest_path):
     raw = json.loads(path.read_text())
     cases = raw["cases"]
-    fields = ("manifest_sha256", "metrics_sha256", "audio_metrics_sha256", "runner_sha256",
+    fields = ("manifest_sha256", "metrics_sha256", "audio_metrics_sha256", "runner_sha256", "backend_helper_sha256",
               "commit", "tracked_diff_sha256", "worktree_dirty", "cli_sha256", "engine_manifest_sha256",
-              "beat_model_sha256", "duet_model_sha256", "audio_model_sha256", "audio_service",
+              "beat_model_sha256", "duet_model_sha256", "audio_model_sha256", "audio_service", "musicxml_converter",
               "platform", "machine", "python", "mido", "scoring_environment")
     result = {key: raw[key] for key in fields if key in raw}
     if isinstance(raw.get("rescoring"), dict):
@@ -32,14 +32,14 @@ def summarize(path, manifest_path):
         raise ValueError("run is incomplete or does not match the manifest")
     result["cases"] = []
     for case, definition in zip(cases, manifest):
-        fields = ("id", "group", "split", "status", "stage", "error_kind", "seconds", "input_sha256", "metrics", "transcription_metrics",
+        fields = ("id", "group", "split", "status", "stage", "error_kind", "seconds", "input_sha256", "musicxmlConverter", "metrics", "transcription_metrics",
                   "playback_performance_metrics", "pedal_reference_policy", "transcription_pedal_metrics", "playback_pedal_metrics", "author_frame_reference_sha256", "author_frame_metrics", "notation_complexity", "input_pitch_retention",
                   "guitar_ledger_estimate", "zero_duration_notes_excluded", "meter_reference",
                   "meter_output", "key_reference", "key_output", "artifact_sha256")
         row = {key: case[key] for key in fields if key in case}
         row["error_present"] = bool(case.get("error"))
         report = case.get("report") or {}
-        row["report"] = {key: report[key] for key in ("status", "measures", "voices", "noteEvents",
+        row["report"] = {key: report[key] for key in ("status", "measures", "voices", "noteEvents", "musicxmlConverter",
                          "modelsUsed", "midiNotation", "engineBuildId", "audioSourceFormat") if key in report}
         if isinstance(report.get("audioModel"), dict):
             model = report["audioModel"]

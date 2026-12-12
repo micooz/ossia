@@ -29,6 +29,67 @@ Run the commands from the repository root. Store benchmark runs and comparison
 results in the Git-ignored `.bench/` directory, with a separate directory for
 each run. Each route's `report/` contains tracked summaries.
 
+## Run the local dashboard suite
+
+[`suite/local-dashboard.json`](suite/local-dashboard.json) is the execution
+manifest for the local dashboard and its additional x4, GuitarSet beat and
+MusicXML playback checks. It names each case set, route and summary, and lists
+checks outside the suite.
+
+The OMR, MIDI and audio routes run with both `lilypond` and `ossia`
+MusicXML converters using the same inputs and options. The suite also runs
+the reduced manuscript timing fixtures separately. Converter comparison panels
+keep failures in coverage and only pair scores when the required intermediate
+artifacts match; missing provenance or different intermediate outputs do not
+establish a controlled comparison.
+
+Review the scope and installed prerequisites with:
+
+```sh
+python3 benchmarks/suite/run.py --plan
+```
+
+Prepare the pinned datasets and generated development manifests under
+`benchmarks/dataset/data` and `benchmarks/cases/generated`, install the models,
+LilyPond and built UI assets described by the route guides, and install
+`benchmarks/requirements.txt` into a Python environment. Start a new run from
+that environment:
+
+```sh
+python benchmarks/suite/run.py --output .bench/full/run-1
+```
+
+The runner builds the desktop CLI once and executes the manifest sequentially.
+It records the source commit, tracked diff, untracked file contents and symlink
+targets, executable hash, suite, interpreter, manifest copies and hashes, and
+resource file metadata. Individual route results retain their input, model and
+evaluator hashes. Changes to the
+recorded source, executable, manifests or model/resource files stop the run;
+start a new run if they change. File metadata detects ordinary resource changes
+but is not a cryptographic model identity: use each route's recorded hashes for
+comparisons. Runtime and timing are not comparable to a controlled performance
+benchmark.
+
+Inspect `status.md` and `state.json` in the run directory. A case-level failure
+with the complete requested cohort is recorded as `measured-failures`; a
+missing or incomplete result is `error`, and dependent summaries are blocked.
+The runner exits 0 for an all-passing suite, 1 for a complete suite containing
+measured failures, and 2 for an incomplete run or failed build. Missing data and
+models are not silently skipped. An interrupted or incomplete run can be
+continued with the same arguments and `--resume`; completed results are checked
+against their hashes and incomplete attempts are retained in separate folders.
+The source and runtime configuration must still match. A failed build requires a
+new run directory.
+
+Only a fully measured suite with all summaries produces `report.html` and a
+`snapshots/complete.json` dashboard snapshot. The report links to the execution
+status and reads only that run's summaries. Runs write under their own directory
+and do not replace tracked route reports. After review, copy the relevant fresh
+summaries to their corresponding tracked paths; keep unrelated existing reports
+and user changes intact. The suite excludes the specialist and manual checks
+listed in its manifest and status report; completing it is not a release or
+cross-platform certification.
+
 ## Quality evidence
 
 [`registry.json`](registry.json) maps product route families to evidence; its
@@ -89,6 +150,10 @@ counts and the main F1 scores side by side. F1 is averaged over matching
 inputs and references with scores for each variant that has any scores. Each
 cell shows both the shared and available sample counts. Follow the source
 links for case-level results and provenance.
+
+When generated directly from tracked summaries, the report may combine
+different runs. Verify the linked provenance before comparing them, or use the
+suite runner for a report isolated to one execution.
 
 After running benchmarks, update the corresponding summaries and rerun the
 command. The report reads the summaries selected in

@@ -39,6 +39,11 @@ def compare(before, after, before_manifest, after_manifest, vary=()):
         duet_mode = notation.get("engine") == "duet"
         model_key = "beat_model_sha256" if beat_mode else "duet_model_sha256" if duet_mode else None
         issues, changes = provenance(before, after, [model_key] if model_key else [], vary)
+        for run, case in ((before, old), (after, new)):
+            if case.get("musicxmlConverter") != run.get("musicxml_converter") or not run.get("musicxml_converter"):
+                issues.append("requested MusicXML converter differs or is missing")
+            if case.get("status") == "ok" and case.get("report", {}).get("musicxmlConverter") != run.get("musicxml_converter"):
+                issues.append("observed MusicXML converter differs or is missing")
         row["changes"] = changes
         if not comparable(left_cases[name], right_cases[name]):
             issues.append("input, reference or notation differs")
@@ -63,7 +68,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for arg in ("before", "after", "before-manifest", "after-manifest", "output"):
         parser.add_argument(f"--{arg}", required=True, type=Path)
-    parser.add_argument("--vary", action="append", choices=("model", "cli"), default=[], help="Explicitly permit this experimental change")
+    parser.add_argument("--vary", action="append", choices=("model", "cli", "converter"), default=[], help="Explicitly permit this experimental change")
     args = parser.parse_args()
     if args.output.exists():
         raise SystemExit("refusing to overwrite a comparison")

@@ -57,7 +57,7 @@ def checks_pass(results):
 
 
 def report_cases(results):
-    fields = ("sha256", "converter", "convert_exit", "probe_exit", "feature_markers",
+    fields = ("sha256", "converter", "convert_exit", "convert_error_kind", "probe_exit", "feature_markers",
               "probe_rejections", "audit", "overlapping_slurs")
     return [{"fixture": Path(row["input"]).name, **{k: row[k] for k in fields if k in row}}
             for row in results]
@@ -87,6 +87,7 @@ def main():
     parser.add_argument("--output", type=Path, help="Write JSON results here")
     parser.add_argument("--report", type=Path, help="Replace a sanitized, provenance-bearing summary")
     parser.add_argument("--check", action="store_true", help="Fail if measured events or required feature markers do not match")
+    parser.add_argument("--only-inputs", action="store_true", help="Use only the explicitly supplied inputs")
     parser.add_argument("inputs", nargs="*", type=Path, help="Additional MusicXML files")
     args = parser.parse_args()
     if args.report and not args.output:
@@ -96,7 +97,9 @@ def main():
     desktop = args.desktop.resolve(strict=True)
     lilypond = (args.lilypond_bin / "lilypond").resolve(strict=True)
     lilypond_converter = (args.lilypond_bin / "musicxml2ly").resolve(strict=True)
-    inputs = sorted(FIXTURES.glob("*.musicxml")) + [p.resolve(strict=True) for p in args.inputs]
+    inputs = ([] if args.only_inputs else sorted(FIXTURES.glob("*.musicxml"))) + [p.resolve(strict=True) for p in args.inputs]
+    if not inputs:
+        parser.error("at least one MusicXML input is required")
     if args.report:
         diff = subprocess.check_output(["git", "diff", "HEAD", "--binary"], cwd=ROOT)
         provenance = {
@@ -123,6 +126,8 @@ def main():
                 command = [str(desktop), "__musicxml_worker"] if method == "ossia" else [str(lilypond_converter), "-o", "converted.ly", "input.musicxml"]
                 converted = run(command, directory)
                 row = {"input": str(source), "sha256": hashlib.sha256(source.read_bytes()).hexdigest(), "converter": method, "convert_exit": converted.returncode, "convert_log": converted.stderr.strip()}
+                if converted.returncode and "DurationException" in converted.stderr:
+                    row["convert_error_kind"] = "duration-exception"
                 results.append(row)
                 generated = directory / "converted.ly"
                 if converted.returncode or not generated.exists():
@@ -172,11 +177,12 @@ def main():
     data = json.dumps(results, indent=2, ensure_ascii=False)
     if args.output:
         args.output.write_text(data + "\n")
-    print(data)
+    print(data, flush=True)
     passed = checks_pass(results)
     if args.report:
         write_report(args.report, {"schema_version": 1, **provenance,
                                    "check_passed": passed, "cases": report_cases(results)})
+    print("OSSIA_BENCHMARK_FINISHED", file=sys.stderr, flush=True)
     if args.check and not passed:
         sys.exit(1)
 

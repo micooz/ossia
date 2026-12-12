@@ -60,12 +60,17 @@ class SummaryTest(unittest.TestCase):
         files = {key: {"sha256": "same"} for key in ("input", "reference_midi", "reference_visual")}
         for options, model_key in (({"engine": "ossia", "beatSource": "auto"}, "beat_model_sha256"), ({"engine": "duet"}, "duet_model_sha256")):
             case = {"id": "a", "files": files, "midiNotation": options}
-            result = {"metrics_sha256": "same", "runner_sha256": "runner", "engine_manifest_sha256": "engine", "platform": "os",
+            result = {"metrics_sha256": "same", "runner_sha256": "runner", "backend_helper_sha256": "backend", "engine_manifest_sha256": "engine", "platform": "os",
                       "machine": "arch", "python": "3", "scoring_environment": {"mido": "1", "python": "3", "machine": "arch", "platform": "os"}, "cli_sha256": "cli",
                       "cases": [{"id": "a", "status": "ok", "input_sha256": {key: "same" for key in files}}]}
+            result['musicxml_converter'] = 'lilypond'
+            result['cases'][0]['musicxmlConverter'] = 'lilypond'
+            result['cases'][0]['report'] = {'musicxmlConverter': 'lilypond'}
             self.assertFalse(compare(result, result, [case], [case])[0]["comparable"])
             result[model_key] = {"model": "hash"}
             self.assertTrue(compare(result, result, [case], [case])[0]["comparable"])
+            without_backend = {key: value for key, value in result.items() if key != "backend_helper_sha256"}
+            self.assertFalse(compare(without_backend, without_backend, [case], [case])[0]["comparable"])
             changed = {**result, model_key: {"model": "new"}}
             self.assertFalse(compare(result, changed, [case], [case])[0]["comparable"])
             paired = compare(result, changed, [case], [case], vary=["model"])[0]

@@ -39,6 +39,16 @@ def compare(before, after, before_manifest, after_manifest, vary=()):
         else:
             model_key = None
         issues, changes = provenance(before, after, ["audio_model_sha256"] + ([model_key] if model_key else []), vary)
+        for run, case in ((before, old), (after, new)):
+            if case.get("musicxmlConverter") != run.get("musicxml_converter") or not run.get("musicxml_converter"):
+                issues.append("requested MusicXML converter differs or is missing")
+            if case.get("status") == "ok" and case.get("report", {}).get("musicxmlConverter") != run.get("musicxml_converter"):
+                issues.append("observed MusicXML converter differs or is missing")
+        if "converter" in vary:
+            a_transcription = old.get("artifact_sha256", {}).get("transcription.mid")
+            b_transcription = new.get("artifact_sha256", {}).get("transcription.mid")
+            if not a_transcription or a_transcription != b_transcription:
+                issues.append("transcription artifacts differ or are unavailable")
         if not before.get("audio_metrics_sha256") or before.get("audio_metrics_sha256") != after.get("audio_metrics_sha256"):
             issues.append("audio_metrics_sha256 differs or missing")
         if not a.get("modelService") or not b.get("modelService"):
@@ -91,7 +101,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for arg in ("before", "after", "before-manifest", "after-manifest", "output"):
         parser.add_argument(f"--{arg}", required=True, type=Path)
-    parser.add_argument("--vary", action="append", choices=("model", "cli"), default=[], help="Explicitly permit this experimental change")
+    parser.add_argument("--vary", action="append", choices=("model", "cli", "converter"), default=[], help="Explicitly permit this experimental change")
     args = parser.parse_args()
     if args.output.exists():
         raise SystemExit("refusing to overwrite a comparison")

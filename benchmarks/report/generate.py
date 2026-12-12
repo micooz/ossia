@@ -114,7 +114,7 @@ def render_panel(panel, anchor, output_dir, summary_root):
     )
 
 
-def build(output_dir, summary_root, summaries, runs):
+def build(output_dir, summary_root, summaries, runs, run_status=None):
     nav = []
     sections = []
     for anchor, title, get_panels in SECTIONS:
@@ -126,6 +126,9 @@ def build(output_dir, summary_root, summaries, runs):
     template = (HERE / "template.html").read_text(encoding="utf-8")
     payload = json.dumps(runs, ensure_ascii=False, allow_nan=False).replace("<", "\\u003c")
     return (template.replace("/* DASHBOARD_STYLE */", (HERE / "style.css").read_text(encoding="utf-8"))
+            .replace("<!-- RUN_STATUS -->", (
+                f'<p>本报告使用本次评测的汇总；<a href="{escape(quote(run_status))}">查看执行范围和状态</a>。</p>'
+                if run_status else '<p>本报告读取所选汇总文件；各项可能来自不同运行，请查看来源后比较。</p>'))
             .replace("<!-- NAVIGATION -->", "".join(nav))
             .replace("<!-- CHARTS -->", "".join(sections))
             .replace("<!-- GENERATED -->", datetime.datetime.now().astimezone().date().isoformat())
@@ -142,13 +145,14 @@ def main():
                         help="Directory of saved benchmark snapshots")
     parser.add_argument("--save-run", metavar="NAME",
                         help="Archive the complete dashboard summaries under a new name")
+    parser.add_argument("--run-status", help="Relative path to the suite execution status")
     args = parser.parse_args()
     output = args.output.resolve()
     summary_root = args.summary_root.resolve()
     summaries = read_summaries(summary_root)
     if args.save_run:
         print(save_run(args.runs_dir, args.save_run, summaries))
-    html = build(output.parent, summary_root, summaries, archived_runs(args.runs_dir))
+    html = build(output.parent, summary_root, summaries, archived_runs(args.runs_dir), args.run_status)
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(html, encoding="utf-8")
     print(output)

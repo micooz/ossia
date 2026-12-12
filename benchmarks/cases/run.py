@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import os
 import platform
 import shutil
 import subprocess
@@ -18,6 +19,7 @@ PIPELINE = ROOT / "benchmarks/pipeline"
 sys.path.insert(0, str(PIPELINE))
 from metrics import evaluate, guitar_ledger_estimate, notation_complexity, pitch_retention, read_midi
 from audio_metrics import evaluate_pedal, evaluate_pianovam_labels, evaluate_seconds, read_seconds
+from backend import start_backend, stop_backend
 
 
 def digest(path):
@@ -46,7 +48,7 @@ def wait_for_job(job, call, timeout, clock=time.monotonic):
     return job
 
 
-def run_corpus(manifest, data_dir, output_dir, cli, engine, static, port, beat_model, duet_model=None, audio_model=None, audio_service=None, timeout=600, pedal_reference=None):
+def run_corpus(manifest, data_dir, output_dir, cli, engine, static, port, beat_model, duet_model=None, audio_model=None, audio_service=None, timeout=600, pedal_reference=None, converter="lilypond"):
     output_dir.mkdir(parents=True, exist_ok=False)
     manifest_bytes = manifest.read_bytes()
     manifest_hash = hashlib.sha256(manifest_bytes).hexdigest()
@@ -59,13 +61,13 @@ def run_corpus(manifest, data_dir, output_dir, cli, engine, static, port, beat_m
     dirty = bool(subprocess.check_output(["git", "status", "--porcelain"], cwd=ROOT))
     (output_dir / "source.diff").write_bytes(tracked_diff)
     shutil.copyfile(manifest, output_dir / "manifest.json")
-    for path in (Path(__file__), PIPELINE / "metrics.py", PIPELINE / "audio_metrics.py"):
+    for path in (Path(__file__), PIPELINE / "metrics.py", PIPELINE / "audio_metrics.py", PIPELINE / "backend.py"):
         shutil.copyfile(path, output_dir / path.name)
     cases = json.loads(manifest_bytes)
     rows = []
     with tempfile.TemporaryDirectory(prefix="ossia-notation-benchmark-") as home:
         # Keep the backend and workers on one binary while other builds run.
-        binary = Path(home) / "ossia-benchmark"
+        binary = Path(home) / ("ossia-benchmark.exe" if os.name == "nt" else "ossia-benchmark")
         shutil.copy2(cli, binary)
         binary_hash = digest(binary)
         model_hashes = None
@@ -117,13 +119,14 @@ def run_corpus(manifest, data_dir, output_dir, cli, engine, static, port, beat_m
         def wait(job):
             return wait_for_job(job, call, timeout)
 
+        backend = start_backend(command, home, output_dir / "backend.log")
         try:
             for case in cases:
                 start = time.monotonic()
                 name = case["id"]
                 case_dir = output_dir / name
                 case_dir.mkdir()
-                row = {"id": name, "group": case["group"], "split": case.get("split"), "stage": "input", "midiNotation": case.get("midiNotation", {"engine": "ossia", "beatSource": "midi"}), "files": case["files"]}
+                row = {"id": name, "group": case["group"], "split": case.get("split"), "stage": "input", "musicxmlConverter": converter, "midiNotation": case.get("midiNotation", {"engine": "ossia", "beatSource": "midi"}), "files": case["files"]}
                 rows.append(row)
                 try:
                     paths = {}
@@ -135,7 +138,7 @@ def run_corpus(manifest, data_dir, output_dir, cli, engine, static, port, beat_m
                         if actual != info["sha256"]:
                             raise ValueError(f"{role} SHA-256 mismatch: {path}")
                         paths[role] = path
-                    args = {"path": str(paths["input"]), "midiNotation": case.get("midiNotation", {"engine": "ossia", "beatSource": "midi"}), "waitMs": 30000}
+                    args = {"path": str(paths["input"]), "musicxmlConverter": converter, "midiNotation": case.get("midiNotation", {"engine": "ossia", "beatSource": "midi"}), "waitMs": 30000}
                     if "modelService" in case:
                         if case["modelService"] != audio_service:
                             raise ValueError("case requires a different audio service")
@@ -145,7 +148,9 @@ def run_corpus(manifest, data_dir, output_dir, cli, engine, static, port, beat_m
                     row["stage"] = "import"
                     initial = wait(call("import", args))
                     report = initial["result"]["report"]
-                    row["report"] = {k: report.get(k) for k in ("status", "losses", "blocking", "playbackError", "measures", "voices", "noteEvents", "modelsUsed", "midiNotation", "engineBuildId", "audioModel", "audioSourceFormat")}
+                    row["report"] = {k: report.get(k) for k in ("status", "losses", "blocking", "playbackError", "measures", "voices", "noteEvents", "modelsUsed", "midiNotation", "musicxmlConverter", "engineBuildId", "audioModel", "audioSourceFormat")}
+                    if report.get("musicxmlConverter") != converter:
+                        raise RuntimeError("observed MusicXML converter does not match the requested converter")
                     if "modelService" in case:
                         row["stage"] = "transcription-score"
                         transcription = report.get("audioSource")
@@ -208,14 +213,11 @@ def run_corpus(manifest, data_dir, output_dir, cli, engine, static, port, beat_m
                     row["error"] = str(exc)
                 row["seconds"] = round(time.monotonic()-start, 2)
                 print(name, row["status"], row.get("metrics", {}).get("onset_and_duration", {}).get("f1"), row.get("error", ""), flush=True)
-                (output_dir / "results.json").write_text(json.dumps({"manifest_sha256": manifest_hash, "metrics_sha256": metrics_hash, "audio_metrics_sha256": digest(PIPELINE / "audio_metrics.py"), "runner_sha256": runner_hash, "commit": commit, "tracked_diff_sha256": hashlib.sha256(tracked_diff).hexdigest(), "worktree_dirty": dirty, "cli_sha256": binary_hash, "engine_manifest_sha256": digest(engine / "resources.json"), "beat_model_sha256": model_hashes, "duet_model_sha256": duet_hashes, "audio_model_sha256": audio_hashes, "audio_service": audio_service, **scoring_environment, "scoring_environment": scoring_environment, "cases": rows}, indent=2, ensure_ascii=False) + "\n")
+                (output_dir / "results.json").write_text(json.dumps({"manifest_sha256": manifest_hash, "metrics_sha256": metrics_hash, "audio_metrics_sha256": digest(PIPELINE / "audio_metrics.py"), "runner_sha256": runner_hash, "backend_helper_sha256": digest(PIPELINE / "backend.py"), "commit": commit, "tracked_diff_sha256": hashlib.sha256(tracked_diff).hexdigest(), "worktree_dirty": dirty, "cli_sha256": binary_hash, "engine_manifest_sha256": digest(engine / "resources.json"), "beat_model_sha256": model_hashes, "duet_model_sha256": duet_hashes, "audio_model_sha256": audio_hashes, "audio_service": audio_service, "musicxml_converter": converter, **scoring_environment, "scoring_environment": scoring_environment, "cases": rows}, indent=2, ensure_ascii=False) + "\n")
                 if row.get("error_kind") == "timeout":
                     break
         finally:
-            try:
-                call("stop")
-            except (OSError, subprocess.SubprocessError, ValueError, RuntimeError):
-                pass
+            stop_backend(backend, command)
     return rows
 
 
@@ -234,6 +236,7 @@ def main():
     parser.add_argument("--audio-service", choices=("mobimml-piano", "muscriptor-small-fp32", "muscriptor-medium-int4", "muscriptor-medium-fp16", "muscriptor-medium-fp8"))
     parser.add_argument("--timeout", type=float, default=600, help="Maximum seconds for each queued or running job")
     parser.add_argument("--pedal-reference", choices=("key-release",), help="Reference MIDI note-offs represent key releases")
+    parser.add_argument("--converter", choices=("lilypond", "ossia"), default="lilypond", help="MusicXML converter used by the product import")
     args = parser.parse_args()
     if bool(args.audio_model_dir) != bool(args.audio_service):
         parser.error("--audio-model-dir and --audio-service must be supplied together")
@@ -241,7 +244,8 @@ def main():
         parser.error("--pedal-reference requires an audio service")
     if not 0 < args.timeout < float("inf"):
         parser.error("--timeout must be a positive finite number")
-    rows = run_corpus(args.manifest.resolve(), args.data_dir.resolve(), args.output_dir.resolve(), args.cli.resolve(), args.engine.resolve(), args.static.resolve(), args.port, args.beat_model_dir.resolve() if args.beat_model_dir else None, args.duet_model_dir.resolve() if args.duet_model_dir else None, args.audio_model_dir.resolve() if args.audio_model_dir else None, args.audio_service, args.timeout, args.pedal_reference)
+    rows = run_corpus(args.manifest.resolve(), args.data_dir.resolve(), args.output_dir.resolve(), args.cli.resolve(), args.engine.resolve(), args.static.resolve(), args.port, args.beat_model_dir.resolve() if args.beat_model_dir else None, args.duet_model_dir.resolve() if args.duet_model_dir else None, args.audio_model_dir.resolve() if args.audio_model_dir else None, args.audio_service, args.timeout, args.pedal_reference, args.converter)
+    print("OSSIA_BENCHMARK_FINISHED", file=sys.stderr, flush=True)
     raise SystemExit(any(row["status"] != "ok" for row in rows))
 
 

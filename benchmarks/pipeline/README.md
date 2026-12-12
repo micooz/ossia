@@ -34,6 +34,14 @@ conversion rather than robustness to performance or transcription errors.
 
 ## Run
 
+`benchmarks/cases/run.py` accepts `--converter lilypond` or `--converter ossia`
+(default `lilypond`), records the requested converter for each case and checks
+the converter observed in successful import reports. Comparisons require this
+provenance; older runs without it are incomparable. Use `--vary converter`
+to compare the two converters explicitly. For audio, the retained transcription
+MIDI hashes must also match; missing or different intermediate output makes
+the case incomparable rather than assigning an artificial score.
+
 Run commands from the repository root with Python 3, Rust, built UI assets, and a
 LilyPond engine. The default engine path is for macOS arm64; on other hosts pass
 `--engine`, `--static`, and `--cli` as needed. Use a new output directory and an
@@ -76,8 +84,9 @@ Rescore both runs with the same metrics before comparing different versions:
 /tmp/ossia-midi-eval/bin/python benchmarks/pipeline/compare_midi.py --before .bench/old-scored.json --after /path/to/new-scored.json --before-manifest /path/to/old-manifest.json --after-manifest /path/to/new-manifest.json --output .bench/midi-comparison.json
 ```
 
-Comparison requires matching runner, evaluator, engine, executable, platform,
-inputs, references, options, model and scoring environment. Missing controls or
+Comparison requires matching runner, backend lifecycle helper, evaluator,
+engine, executable, platform, inputs, references, options, model and scoring
+environment. Missing controls or
 cases are incomparable and produce a nonzero exit. Use `--vary model` or
 `--vary cli` for an explicit paired experiment; other controls must match.
 A comparable failure remains a failure and comparison does not enforce a

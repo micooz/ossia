@@ -2,9 +2,9 @@
 
 
 def provenance(before, after, model_keys=(), vary=()):
-    fields = {"metrics_sha256": None, "runner_sha256": None, "engine_manifest_sha256": None,
+    fields = {"metrics_sha256": None, "runner_sha256": None, "backend_helper_sha256": None, "engine_manifest_sha256": None,
               "platform": None, "machine": None, "python": None,
-              "scoring_environment": None, "cli_sha256": "cli"}
+              "scoring_environment": None, "musicxml_converter": "converter", "cli_sha256": "cli"}
     fields.update({key: "model" for key in model_keys})
     issues, changes = [], []
     for key, variable in fields.items():

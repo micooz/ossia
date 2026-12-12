@@ -49,7 +49,7 @@ def panel_data(summaries):
             if any(case.get("status") not in {"ok", "error"} and "convert_exit" not in case
                    for case in cases):
                 raise ValueError("Snapshot contains cases without a terminal result")
-            origins.update((id(case), run.get("provenance", run)) for case in cases)
+            origins.update((id(case), {**run, **run.get("provenance", {})}) for case in cases)
 
     results = {}
     for anchor, _, get_panels in SECTIONS:
@@ -66,6 +66,11 @@ def panel_data(summaries):
 def case_data(section, panel, case, origin):
     key = panel.key(case)
     settings = [case.get(name) for name in ("midiNotation", "audioOptions", "modelService", "pedal_reference_policy", "author_frame_reference_sha256")]
+    if any(source.endswith('/converter-routes.json') for source in panel.sources):
+        converter = origin.get('converter') if section == 'omr' else origin.get('musicxml_converter')
+        settings.append(converter)
+        if not converter:
+            key = None
     if section == "omr":
         image = case.get("enhanced_input_sha256") or case.get("derived_input_sha256")
         key = (key, image) if key and image else None

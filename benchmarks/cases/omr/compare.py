@@ -13,7 +13,7 @@ def load_run(path):
 def compare(runs, vary_cli=False):
     first = next(iter(runs.values()))[0]
     keys = ("cli_sha256", "engine_resources_sha256", "cases_sha256", "sample_catalog_sha256",
-            "runner_sha256", "scorer_sha256", "pitch_scorer_sha256", "midi_reader_sha256", "input_deriver_sha256",
+            "runner_sha256", "backend_helper_sha256", "scorer_sha256", "pitch_scorer_sha256", "midi_reader_sha256", "input_deriver_sha256",
             "input_mode", "converter", "os", "machine", "python", "mido", "pillow")
     issues = []
     changes = []

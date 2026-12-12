@@ -12,7 +12,7 @@ class CompareTest(unittest.TestCase):
     def run_data(self, service):
         manifest = {key: "same" for key in (
             "cli_sha256", "engine_resources_sha256", "cases_sha256", "sample_catalog_sha256",
-            "runner_sha256", "scorer_sha256", "pitch_scorer_sha256", "midi_reader_sha256",
+            "runner_sha256", "backend_helper_sha256", "scorer_sha256", "pitch_scorer_sha256", "midi_reader_sha256",
             "input_deriver_sha256", "input_mode", "converter", "os", "machine", "python", "mido", "pillow")}
         manifest.update(service=service, model_revision_directory=service, model_sha256={"model": service},
                         tessdata_sha256={}, input_ids=["a"], enhancement_sha256={})
@@ -34,6 +34,13 @@ class CompareTest(unittest.TestCase):
         self.assertTrue(any("scorer_sha256" in issue for issue in result["issues"]))
         self.assertTrue(any("bytes differ" in issue for issue in result["issues"]))
         b[1]["cases"] = []
+        self.assertFalse(compare({"one": a, "two": b})["comparable"])
+
+    def test_missing_or_changed_backend_helper_is_incompatible(self):
+        a, b = self.run_data("homr"), self.run_data("audiveris")
+        del b[0]["backend_helper_sha256"]
+        self.assertFalse(compare({"one": a, "two": b})["comparable"])
+        b[0]["backend_helper_sha256"] = "different"
         self.assertFalse(compare({"one": a, "two": b})["comparable"])
 
     def test_explicit_cli_variation_preserves_other_controls(self):

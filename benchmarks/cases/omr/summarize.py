@@ -13,7 +13,7 @@ from compare import compare, load_run
 def summary(label, path):
     manifest, results = load_run(path)
     fields = ("route", "commit", "tracked_diff_sha256", "cli_sha256", "engine_resources_sha256",
-              "cases_sha256", "sample_catalog_sha256", "runner_sha256", "scorer_sha256",
+              "cases_sha256", "sample_catalog_sha256", "runner_sha256", "backend_helper_sha256", "scorer_sha256",
               "pitch_scorer_sha256", "midi_reader_sha256", "input_deriver_sha256", "service",
               "converter", "input_mode", "model_revision_directory", "tessdata_sha256",
               "enhancement_revision", "enhancement_sha256", "os", "machine", "python", "mido", "pillow")
@@ -23,7 +23,7 @@ def summary(label, path):
     for row in results["cases"]:
         case = {key: row[key] for key in ("id", "split", "status", "stage", "input_mode", "input_sha256",
                 "derived_input_sha256", "enhanced_input_sha256", "reference_measure_numbers", "import_status",
-                "document_created", "models_used", "recognized_measure_counts", "metrics",
+                "document_created", "models_used", "recognized_sha256", "recognized_measure_counts", "metrics",
                 "edit_source_roundtrip") if key in row}
         if "playback" in row:
             case["playback"] = {key: value for key, value in row["playback"].items()

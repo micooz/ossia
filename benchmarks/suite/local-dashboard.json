@@ -1,0 +1,3094 @@
+{
+  "version": 1,
+  "name": "local-dashboard",
+  "description": "Pinned local dashboard routes; specialist profiling and remote services are outside this suite.",
+  "tasks": [
+    {
+      "id": "scan-original-copisteria",
+      "kind": "omr",
+      "cases": "benchmarks/cases/omr/cases.json",
+      "command": [
+        "{python}",
+        "benchmarks/cases/omr/run.py",
+        "--service",
+        "copisteria",
+        "--models",
+        "{models}/omr/copisteria/935a273ac188f733af745639a741adaaa180b118",
+        "--cli",
+        "{cli}",
+        "--engine",
+        "{engine}",
+        "--static",
+        "{static}",
+        "--port",
+        "{port}",
+        "--input-mode",
+        "original",
+        "--output",
+        "{output}",
+        "--converter",
+        "lilypond"
+      ]
+    },
+    {
+      "id": "scan-original-homr",
+      "kind": "omr",
+      "cases": "benchmarks/cases/omr/cases.json",
+      "command": [
+        "{python}",
+        "benchmarks/cases/omr/run.py",
+        "--service",
+        "homr",
+        "--models",
+        "{models}/omr/homr/509-v1",
+        "--cli",
+        "{cli}",
+        "--engine",
+        "{engine}",
+        "--static",
+        "{static}",
+        "--port",
+        "{port}",
+        "--input-mode",
+        "original",
+        "--output",
+        "{output}",
+        "--converter",
+        "lilypond"
+      ]
+    },
+    {
+      "id": "scan-original-audiveris",
+      "kind": "omr",
+      "cases": "benchmarks/cases/omr/cases.json",
+      "command": [
+        "{python}",
+        "benchmarks/cases/omr/run.py",
+        "--service",
+        "audiveris",
+        "--models",
+        "{models}/omr/audiveris/5.11.0",
+        "--cli",
+        "{cli}",
+        "--engine",
+        "{engine}",
+        "--static",
+        "{static}",
+        "--port",
+        "{port}",
+        "--input-mode",
+        "original",
+        "--output",
+        "{output}",
+        "--tessdata",
+        "{models}/omr/tessdata",
+        "--converter",
+        "lilypond"
+      ]
+    },
+    {
+      "id": "scan-resize-2x-copisteria",
+      "kind": "omr",
+      "cases": "benchmarks/cases/omr/cases.json",
+      "command": [
+        "{python}",
+        "benchmarks/cases/omr/run.py",
+        "--service",
+        "copisteria",
+        "--models",
+        "{models}/omr/copisteria/935a273ac188f733af745639a741adaaa180b118",
+        "--cli",
+        "{cli}",
+        "--engine",
+        "{engine}",
+        "--static",
+        "{static}",
+        "--port",
+        "{port}",
+        "--input-mode",
+        "resize-2x",
+        "--output",
+        "{output}",
+        "--converter",
+        "lilypond"
+      ]
+    },
+    {
+      "id": "scan-resize-2x-homr",
+      "kind": "omr",
+      "cases": "benchmarks/cases/omr/cases.json",
+      "command": [
+        "{python}",
+        "benchmarks/cases/omr/run.py",
+        "--service",
+        "homr",
+        "--models",
+        "{models}/omr/homr/509-v1",
+        "--cli",
+        "{cli}",
+        "--engine",
+        "{engine}",
+        "--static",
+        "{static}",
+        "--port",
+        "{port}",
+        "--input-mode",
+        "resize-2x",
+        "--output",
+        "{output}",
+        "--converter",
+        "lilypond"
+      ]
+    },
+    {
+      "id": "scan-resize-2x-audiveris",
+      "kind": "omr",
+      "cases": "benchmarks/cases/omr/cases.json",
+      "command": [
+        "{python}",
+        "benchmarks/cases/omr/run.py",
+        "--service",
+        "audiveris",
+        "--models",
+        "{models}/omr/audiveris/5.11.0",
+        "--cli",
+        "{cli}",
+        "--engine",
+        "{engine}",
+        "--static",
+        "{static}",
+        "--port",
+        "{port}",
+        "--input-mode",
+        "resize-2x",
+        "--output",
+        "{output}",
+        "--tessdata",
+        "{models}/omr/tessdata",
+        "--converter",
+        "lilypond"
+      ]
+    },
+    {
+      "id": "openscore-copisteria",
+      "kind": "omr",
+      "cases": "benchmarks/cases/omr/openscore/cases.json",
+      "command": [
+        "{python}",
+        "benchmarks/cases/omr/run.py",
+        "--service",
+        "copisteria",
+        "--models",
+        "{models}/omr/copisteria/935a273ac188f733af745639a741adaaa180b118",
+        "--cli",
+        "{cli}",
+        "--engine",
+        "{engine}",
+        "--static",
+        "{static}",
+        "--port",
+        "{port}",
+        "--input-mode",
+        "original",
+        "--output",
+        "{output}",
+        "--cases-manifest",
+        "benchmarks/cases/omr/openscore/cases.json",
+        "--catalog",
+        "benchmarks/dataset/metadata/openscore/catalog.json",
+        "--converter",
+        "lilypond"
+      ]
+    },
+    {
+      "id": "openscore-homr",
+      "kind": "omr",
+      "cases": "benchmarks/cases/omr/openscore/cases.json",
+      "command": [
+        "{python}",
+        "benchmarks/cases/omr/run.py",
+        "--service",
+        "homr",
+        "--models",
+        "{models}/omr/homr/509-v1",
+        "--cli",
+        "{cli}",
+        "--engine",
+        "{engine}",
+        "--static",
+        "{static}",
+        "--port",
+        "{port}",
+        "--input-mode",
+        "original",
+        "--output",
+        "{output}",
+        "--cases-manifest",
+        "benchmarks/cases/omr/openscore/cases.json",
+        "--catalog",
+        "benchmarks/dataset/metadata/openscore/catalog.json",
+        "--converter",
+        "lilypond"
+      ]
+    },
+    {
+      "id": "openscore-audiveris",
+      "kind": "omr",
+      "cases": "benchmarks/cases/omr/openscore/cases.json",
+      "command": [
+        "{python}",
+        "benchmarks/cases/omr/run.py",
+        "--service",
+        "audiveris",
+        "--models",
+        "{models}/omr/audiveris/5.11.0",
+        "--cli",
+        "{cli}",
+        "--engine",
+        "{engine}",
+        "--static",
+        "{static}",
+        "--port",
+        "{port}",
+        "--input-mode",
+        "original",
+        "--output",
+        "{output}",
+        "--tessdata",
+        "{models}/omr/tessdata",
+        "--cases-manifest",
+        "benchmarks/cases/omr/openscore/cases.json",
+        "--catalog",
+        "benchmarks/dataset/metadata/openscore/catalog.json",
+        "--converter",
+        "lilypond"
+      ]
+    },
+    {
+      "id": "openscore-audiveris-2x",
+      "kind": "omr",
+      "cases": "benchmarks/cases/omr/openscore/cases.json",
+      "command": [
+        "{python}",
+        "benchmarks/cases/omr/run.py",
+        "--service",
+        "audiveris",
+        "--models",
+        "{models}/omr/audiveris/5.11.0",
+        "--cli",
+        "{cli}",
+        "--engine",
+        "{engine}",
+        "--static",
+        "{static}",
+        "--port",
+        "{port}",
+        "--input-mode",
+        "resize-2x",
+        "--output",
+        "{output}",
+        "--tessdata",
+        "{models}/omr/tessdata",
+        "--cases-manifest",
+        "benchmarks/cases/omr/openscore/cases.json",
+        "--catalog",
+        "benchmarks/dataset/metadata/openscore/catalog.json",
+        "--converter",
+        "lilypond"
+      ]
+    },
+    {
+      "id": "synthetic-omr-page",
+      "kind": "omr",
+      "cases": "benchmarks/cases/generated/synthetic-development/omr-page.json",
+      "command": [
+        "{python}",
+        "benchmarks/cases/omr/run.py",
+        "--service",
+        "copisteria",
+        "--models",
+        "{models}/omr/copisteria/935a273ac188f733af745639a741adaaa180b118",
+        "--cli",
+        "{cli}",
+        "--engine",
+        "{engine}",
+        "--static",
+        "{static}",
+        "--port",
+        "{port}",
+        "--input-mode",
+        "original",
+        "--output",
+        "{output}",
+        "--cases-manifest",
+        "benchmarks/cases/generated/synthetic-development/omr-page.json",
+        "--catalog",
+        "benchmarks/dataset/data/benchmark/synthetic-development/omr-catalog.json",
+        "--data",
+        "benchmarks/dataset/data/benchmark/synthetic-development",
+        "--converter",
+        "lilypond"
+      ]
+    },
+    {
+      "id": "synthetic-omr-blur",
+      "kind": "omr",
+      "cases": "benchmarks/cases/generated/synthetic-development/omr-blur.json",
+      "command": [
+        "{python}",
+        "benchmarks/cases/omr/run.py",
+        "--service",
+        "copisteria",
+        "--models",
+        "{models}/omr/copisteria/935a273ac188f733af745639a741adaaa180b118",
+        "--cli",
+        "{cli}",
+        "--engine",
+        "{engine}",
+        "--static",
+        "{static}",
+        "--port",
+        "{port}",
+        "--input-mode",
+        "original",
+        "--output",
+        "{output}",
+        "--cases-manifest",
+        "benchmarks/cases/generated/synthetic-development/omr-blur.json",
+        "--catalog",
+        "benchmarks/dataset/data/benchmark/synthetic-development/omr-catalog.json",
+        "--data",
+        "benchmarks/dataset/data/benchmark/synthetic-development",
+        "--converter",
+        "lilypond"
+      ]
+    },
+    {
+      "id": "debussy-original",
+      "kind": "omr",
+      "cases": "benchmarks/cases/generated/debussy/omr-cases.json",
+      "command": [
+        "{python}",
+        "benchmarks/cases/omr/run.py",
+        "--service",
+        "copisteria",
+        "--models",
+        "{models}/omr/copisteria/935a273ac188f733af745639a741adaaa180b118",
+        "--cli",
+        "{cli}",
+        "--engine",
+        "{engine}",
+        "--static",
+        "{static}",
+        "--port",
+        "{port}",
+        "--input-mode",
+        "original",
+        "--output",
+        "{output}",
+        "--cases-manifest",
+        "benchmarks/cases/generated/debussy/omr-cases.json",
+        "--catalog",
+        "benchmarks/dataset/data/benchmark/debussy/omr-catalog.json",
+        "--data",
+        "benchmarks/dataset/data/benchmark/debussy",
+        "--converter",
+        "lilypond"
+      ]
+    },
+    {
+      "id": "debussy-low-resolution",
+      "kind": "omr",
+      "cases": "benchmarks/cases/generated/debussy/omr-cases.json",
+      "command": [
+        "{python}",
+        "benchmarks/cases/omr/run.py",
+        "--service",
+        "copisteria",
+        "--models",
+        "{models}/omr/copisteria/935a273ac188f733af745639a741adaaa180b118",
+        "--cli",
+        "{cli}",
+        "--engine",
+        "{engine}",
+        "--static",
+        "{static}",
+        "--port",
+        "{port}",
+        "--input-mode",
+        "low-resolution",
+        "--output",
+        "{output}",
+        "--cases-manifest",
+        "benchmarks/cases/generated/debussy/omr-cases.json",
+        "--catalog",
+        "benchmarks/dataset/data/benchmark/debussy/omr-catalog.json",
+        "--data",
+        "benchmarks/dataset/data/benchmark/debussy",
+        "--converter",
+        "lilypond"
+      ]
+    },
+    {
+      "id": "midi-corpus",
+      "kind": "pipeline",
+      "cases": "benchmarks/cases/midi/corpus.json",
+      "command": [
+        "{python}",
+        "benchmarks/cases/run.py",
+        "--manifest",
+        "benchmarks/cases/midi/corpus.json",
+        "--data-dir",
+        "benchmarks/dataset/data/midi-notation",
+        "--output-dir",
+        "{output}",
+        "--cli",
+        "{cli}",
+        "--engine",
+        "{engine}",
+        "--static",
+        "{static}",
+        "--port",
+        "{port}",
+        "--beat-model-dir",
+        "{models}/audio/beat-this/9279159bf762d06d5155e609c7b69d9cbc24c0ee",
+        "--converter",
+        "lilypond"
+      ]
+    },
+    {
+      "id": "midi-models",
+      "kind": "pipeline",
+      "cases": "benchmarks/cases/midi/corpus-models.json",
+      "command": [
+        "{python}",
+        "benchmarks/cases/run.py",
+        "--manifest",
+        "benchmarks/cases/midi/corpus-models.json",
+        "--data-dir",
+        "benchmarks/dataset/data/midi-notation",
+        "--output-dir",
+        "{output}",
+        "--cli",
+        "{cli}",
+        "--engine",
+        "{engine}",
+        "--static",
+        "{static}",
+        "--port",
+        "{port}",
+        "--duet-model-dir",
+        "{models}/audio/duet/epoch83-v1",
+        "--converter",
+        "lilypond"
+      ]
+    },
+    {
+      "id": "midi-piano",
+      "kind": "pipeline",
+      "cases": "benchmarks/cases/midi/corpus-piano-performances.json",
+      "command": [
+        "{python}",
+        "benchmarks/cases/run.py",
+        "--manifest",
+        "benchmarks/cases/midi/corpus-piano-performances.json",
+        "--data-dir",
+        "benchmarks/dataset/data/midi-notation",
+        "--output-dir",
+        "{output}",
+        "--cli",
+        "{cli}",
+        "--engine",
+        "{engine}",
+        "--static",
+        "{static}",
+        "--port",
+        "{port}",
+        "--beat-model-dir",
+        "{models}/audio/beat-this/9279159bf762d06d5155e609c7b69d9cbc24c0ee",
+        "--duet-model-dir",
+        "{models}/audio/duet/epoch83-v1",
+        "--converter",
+        "lilypond"
+      ]
+    },
+    {
+      "id": "midi-urmp",
+      "kind": "pipeline",
+      "cases": "benchmarks/cases/midi/corpus-urmp-expanded.json",
+      "command": [
+        "{python}",
+        "benchmarks/cases/run.py",
+        "--manifest",
+        "benchmarks/cases/midi/corpus-urmp-expanded.json",
+        "--data-dir",
+        "benchmarks/dataset/data",
+        "--output-dir",
+        "{output}",
+        "--cli",
+        "{cli}",
+        "--engine",
+        "{engine}",
+        "--static",
+        "{static}",
+        "--port",
+        "{port}",
+        "--beat-model-dir",
+        "{models}/audio/beat-this/9279159bf762d06d5155e609c7b69d9cbc24c0ee",
+        "--converter",
+        "lilypond"
+      ]
+    },
+    {
+      "id": "midi-synthetic",
+      "kind": "pipeline",
+      "cases": "benchmarks/cases/generated/synthetic-development/midi-corpus.json",
+      "command": [
+        "{python}",
+        "benchmarks/cases/run.py",
+        "--manifest",
+        "benchmarks/cases/generated/synthetic-development/midi-corpus.json",
+        "--data-dir",
+        "benchmarks/dataset/data/benchmark/synthetic-development",
+        "--output-dir",
+        "{output}",
+        "--cli",
+        "{cli}",
+        "--engine",
+        "{engine}",
+        "--static",
+        "{static}",
+        "--port",
+        "{port}",
+        "--converter",
+        "lilypond"
+      ]
+    },
+    {
+      "id": "musicxml",
+      "kind": "musicxml",
+      "command": [
+        "{python}",
+        "benchmarks/cases/musicxml/run.py",
+        "--desktop",
+        "{cli}",
+        "--lilypond-bin",
+        "{engine}/bin",
+        "--output",
+        "{output}/results.json",
+        "--report",
+        "{output}/report.json",
+        "--check"
+      ]
+    },
+    {
+      "id": "piano-grid",
+      "kind": "pipeline",
+      "cases": "benchmarks/cases/audio/mobimml-piano/corpus-expanded.json",
+      "command": [
+        "{python}",
+        "benchmarks/cases/run.py",
+        "--manifest",
+        "benchmarks/cases/audio/mobimml-piano/corpus-expanded.json",
+        "--data-dir",
+        "benchmarks/dataset/data",
+        "--output-dir",
+        "{output}",
+        "--cli",
+        "{cli}",
+        "--engine",
+        "{engine}",
+        "--static",
+        "{static}",
+        "--port",
+        "{port}",
+        "--audio-service",
+        "mobimml-piano",
+        "--audio-model-dir",
+        "{models}/audio/mobimml-piano/909c172ce0fc045c2953644aa7b9c85a7d428447",
+        "--converter",
+        "lilypond"
+      ]
+    },
+    {
+      "id": "piano-models",
+      "kind": "pipeline",
+      "cases": "benchmarks/cases/audio/mobimml-piano/corpus-expanded-models.json",
+      "command": [
+        "{python}",
+        "benchmarks/cases/run.py",
+        "--manifest",
+        "benchmarks/cases/audio/mobimml-piano/corpus-expanded-models.json",
+        "--data-dir",
+        "benchmarks/dataset/data",
+        "--output-dir",
+        "{output}",
+        "--cli",
+        "{cli}",
+        "--engine",
+        "{engine}",
+        "--static",
+        "{static}",
+        "--port",
+        "{port}",
+        "--beat-model-dir",
+        "{models}/audio/beat-this/9279159bf762d06d5155e609c7b69d9cbc24c0ee",
+        "--duet-model-dir",
+        "{models}/audio/duet/epoch83-v1",
+        "--audio-service",
+        "mobimml-piano",
+        "--audio-model-dir",
+        "{models}/audio/mobimml-piano/909c172ce0fc045c2953644aa7b9c85a7d428447",
+        "--converter",
+        "lilypond"
+      ]
+    },
+    {
+      "id": "piano-synthetic",
+      "kind": "pipeline",
+      "cases": "benchmarks/cases/generated/synthetic-development/audio-mobimml-piano.json",
+      "command": [
+        "{python}",
+        "benchmarks/cases/run.py",
+        "--manifest",
+        "benchmarks/cases/generated/synthetic-development/audio-mobimml-piano.json",
+        "--data-dir",
+        "benchmarks/dataset/data/benchmark/synthetic-development",
+        "--output-dir",
+        "{output}",
+        "--cli",
+        "{cli}",
+        "--engine",
+        "{engine}",
+        "--static",
+        "{static}",
+        "--port",
+        "{port}",
+        "--audio-service",
+        "mobimml-piano",
+        "--audio-model-dir",
+        "{models}/audio/mobimml-piano/909c172ce0fc045c2953644aa7b9c85a7d428447",
+        "--converter",
+        "lilypond"
+      ]
+    },
+    {
+      "id": "piano-pianovam",
+      "kind": "pipeline",
+      "cases": "benchmarks/cases/generated/pianovam/corpus.json",
+      "command": [
+        "{python}",
+        "benchmarks/cases/run.py",
+        "--manifest",
+        "benchmarks/cases/generated/pianovam/corpus.json",
+        "--data-dir",
+        "benchmarks/dataset/data",
+        "--output-dir",
+        "{output}",
+        "--cli",
+        "{cli}",
+        "--engine",
+        "{engine}",
+        "--static",
+        "{static}",
+        "--port",
+        "{port}",
+        "--audio-service",
+        "mobimml-piano",
+        "--audio-model-dir",
+        "{models}/audio/mobimml-piano/909c172ce0fc045c2953644aa7b9c85a7d428447",
+        "--pedal-reference",
+        "key-release",
+        "--converter",
+        "lilypond"
+      ]
+    },
+    {
+      "id": "piano-kraisler",
+      "kind": "pipeline",
+      "cases": "benchmarks/cases/real/benchmark-kraisler-audio-expanded.json",
+      "command": [
+        "{python}",
+        "benchmarks/cases/run.py",
+        "--manifest",
+        "benchmarks/cases/real/benchmark-kraisler-audio-expanded.json",
+        "--data-dir",
+        "benchmarks/dataset/data",
+        "--output-dir",
+        "{output}",
+        "--cli",
+        "{cli}",
+        "--engine",
+        "{engine}",
+        "--static",
+        "{static}",
+        "--port",
+        "{port}",
+        "--audio-service",
+        "mobimml-piano",
+        "--audio-model-dir",
+        "{models}/audio/mobimml-piano/909c172ce0fc045c2953644aa7b9c85a7d428447",
+        "--pedal-reference",
+        "key-release",
+        "--converter",
+        "lilypond"
+      ]
+    },
+    {
+      "id": "guitar-small-conditioned",
+      "kind": "pipeline",
+      "cases": "benchmarks/cases/audio/muscriptor/corpus-guitarset.json",
+      "command": [
+        "{python}",
+        "benchmarks/cases/run.py",
+        "--manifest",
+        "benchmarks/cases/audio/muscriptor/corpus-guitarset.json",
+        "--data-dir",
+        "benchmarks/dataset/data",
+        "--output-dir",
+        "{output}",
+        "--cli",
+        "{cli}",
+        "--engine",
+        "{engine}",
+        "--static",
+        "{static}",
+        "--port",
+        "{port}",
+        "--audio-service",
+        "muscriptor-small-fp32",
+        "--audio-model-dir",
+        "{models}/audio/muscriptor/814800ba90dd65ea13d4af84814ad51c820a9a0a/small-fp32",
+        "--converter",
+        "lilypond"
+      ]
+    },
+    {
+      "id": "guitar-small-unconditioned",
+      "kind": "pipeline",
+      "cases": "benchmarks/cases/audio/muscriptor/corpus-guitarset-unconditioned.json",
+      "command": [
+        "{python}",
+        "benchmarks/cases/run.py",
+        "--manifest",
+        "benchmarks/cases/audio/muscriptor/corpus-guitarset-unconditioned.json",
+        "--data-dir",
+        "benchmarks/dataset/data",
+        "--output-dir",
+        "{output}",
+        "--cli",
+        "{cli}",
+        "--engine",
+        "{engine}",
+        "--static",
+        "{static}",
+        "--port",
+        "{port}",
+        "--audio-service",
+        "muscriptor-small-fp32",
+        "--audio-model-dir",
+        "{models}/audio/muscriptor/814800ba90dd65ea13d4af84814ad51c820a9a0a/small-fp32",
+        "--converter",
+        "lilypond"
+      ]
+    },
+    {
+      "id": "guitar-medium-fp16",
+      "kind": "pipeline",
+      "cases": "benchmarks/cases/audio/muscriptor/corpus-guitarset-medium-fp16.json",
+      "command": [
+        "{python}",
+        "benchmarks/cases/run.py",
+        "--manifest",
+        "benchmarks/cases/audio/muscriptor/corpus-guitarset-medium-fp16.json",
+        "--data-dir",
+        "benchmarks/dataset/data",
+        "--output-dir",
+        "{output}",
+        "--cli",
+        "{cli}",
+        "--engine",
+        "{engine}",
+        "--static",
+        "{static}",
+        "--port",
+        "{port}",
+        "--audio-service",
+        "muscriptor-medium-fp16",
+        "--audio-model-dir",
+        "{models}/audio/muscriptor/814800ba90dd65ea13d4af84814ad51c820a9a0a/medium-fp16",
+        "--converter",
+        "lilypond"
+      ]
+    },
+    {
+      "id": "guitar-medium-fp8",
+      "kind": "pipeline",
+      "cases": "benchmarks/cases/audio/muscriptor/corpus-guitarset-medium-fp8.json",
+      "command": [
+        "{python}",
+        "benchmarks/cases/run.py",
+        "--manifest",
+        "benchmarks/cases/audio/muscriptor/corpus-guitarset-medium-fp8.json",
+        "--data-dir",
+        "benchmarks/dataset/data",
+        "--output-dir",
+        "{output}",
+        "--cli",
+        "{cli}",
+        "--engine",
+        "{engine}",
+        "--static",
+        "{static}",
+        "--port",
+        "{port}",
+        "--audio-service",
+        "muscriptor-medium-fp8",
+        "--audio-model-dir",
+        "{models}/audio/muscriptor/814800ba90dd65ea13d4af84814ad51c820a9a0a/medium-fp8",
+        "--converter",
+        "lilypond"
+      ]
+    },
+    {
+      "id": "urmp-small-fp32",
+      "kind": "pipeline",
+      "cases": "benchmarks/cases/audio/muscriptor/corpus-expanded.json",
+      "command": [
+        "{python}",
+        "benchmarks/cases/run.py",
+        "--manifest",
+        "benchmarks/cases/audio/muscriptor/corpus-expanded.json",
+        "--data-dir",
+        "benchmarks/dataset/data",
+        "--output-dir",
+        "{output}",
+        "--cli",
+        "{cli}",
+        "--engine",
+        "{engine}",
+        "--static",
+        "{static}",
+        "--port",
+        "{port}",
+        "--audio-service",
+        "muscriptor-small-fp32",
+        "--audio-model-dir",
+        "{models}/audio/muscriptor/814800ba90dd65ea13d4af84814ad51c820a9a0a/small-fp32",
+        "--converter",
+        "lilypond"
+      ]
+    },
+    {
+      "id": "urmp-small-fp32-beat",
+      "kind": "pipeline",
+      "cases": "benchmarks/cases/audio/muscriptor/corpus-expanded-beat.json",
+      "command": [
+        "{python}",
+        "benchmarks/cases/run.py",
+        "--manifest",
+        "benchmarks/cases/audio/muscriptor/corpus-expanded-beat.json",
+        "--data-dir",
+        "benchmarks/dataset/data",
+        "--output-dir",
+        "{output}",
+        "--cli",
+        "{cli}",
+        "--engine",
+        "{engine}",
+        "--static",
+        "{static}",
+        "--port",
+        "{port}",
+        "--beat-model-dir",
+        "{models}/audio/beat-this/9279159bf762d06d5155e609c7b69d9cbc24c0ee",
+        "--audio-service",
+        "muscriptor-small-fp32",
+        "--audio-model-dir",
+        "{models}/audio/muscriptor/814800ba90dd65ea13d4af84814ad51c820a9a0a/small-fp32",
+        "--converter",
+        "lilypond"
+      ]
+    },
+    {
+      "id": "urmp-medium-fp16",
+      "kind": "pipeline",
+      "cases": "benchmarks/cases/audio/muscriptor/corpus-expanded-medium-fp16.json",
+      "command": [
+        "{python}",
+        "benchmarks/cases/run.py",
+        "--manifest",
+        "benchmarks/cases/audio/muscriptor/corpus-expanded-medium-fp16.json",
+        "--data-dir",
+        "benchmarks/dataset/data",
+        "--output-dir",
+        "{output}",
+        "--cli",
+        "{cli}",
+        "--engine",
+        "{engine}",
+        "--static",
+        "{static}",
+        "--port",
+        "{port}",
+        "--audio-service",
+        "muscriptor-medium-fp16",
+        "--audio-model-dir",
+        "{models}/audio/muscriptor/814800ba90dd65ea13d4af84814ad51c820a9a0a/medium-fp16",
+        "--converter",
+        "lilypond"
+      ]
+    },
+    {
+      "id": "urmp-medium-fp16-beat",
+      "kind": "pipeline",
+      "cases": "benchmarks/cases/audio/muscriptor/corpus-expanded-medium-fp16-beat.json",
+      "command": [
+        "{python}",
+        "benchmarks/cases/run.py",
+        "--manifest",
+        "benchmarks/cases/audio/muscriptor/corpus-expanded-medium-fp16-beat.json",
+        "--data-dir",
+        "benchmarks/dataset/data",
+        "--output-dir",
+        "{output}",
+        "--cli",
+        "{cli}",
+        "--engine",
+        "{engine}",
+        "--static",
+        "{static}",
+        "--port",
+        "{port}",
+        "--beat-model-dir",
+        "{models}/audio/beat-this/9279159bf762d06d5155e609c7b69d9cbc24c0ee",
+        "--audio-service",
+        "muscriptor-medium-fp16",
+        "--audio-model-dir",
+        "{models}/audio/muscriptor/814800ba90dd65ea13d4af84814ad51c820a9a0a/medium-fp16",
+        "--converter",
+        "lilypond"
+      ]
+    },
+    {
+      "id": "urmp-medium-fp8",
+      "kind": "pipeline",
+      "cases": "benchmarks/cases/audio/muscriptor/corpus-expanded-medium-fp8.json",
+      "command": [
+        "{python}",
+        "benchmarks/cases/run.py",
+        "--manifest",
+        "benchmarks/cases/audio/muscriptor/corpus-expanded-medium-fp8.json",
+        "--data-dir",
+        "benchmarks/dataset/data",
+        "--output-dir",
+        "{output}",
+        "--cli",
+        "{cli}",
+        "--engine",
+        "{engine}",
+        "--static",
+        "{static}",
+        "--port",
+        "{port}",
+        "--audio-service",
+        "muscriptor-medium-fp8",
+        "--audio-model-dir",
+        "{models}/audio/muscriptor/814800ba90dd65ea13d4af84814ad51c820a9a0a/medium-fp8",
+        "--converter",
+        "lilypond"
+      ]
+    },
+    {
+      "id": "urmp-medium-fp8-beat",
+      "kind": "pipeline",
+      "cases": "benchmarks/cases/audio/muscriptor/corpus-expanded-medium-fp8-beat.json",
+      "command": [
+        "{python}",
+        "benchmarks/cases/run.py",
+        "--manifest",
+        "benchmarks/cases/audio/muscriptor/corpus-expanded-medium-fp8-beat.json",
+        "--data-dir",
+        "benchmarks/dataset/data",
+        "--output-dir",
+        "{output}",
+        "--cli",
+        "{cli}",
+        "--engine",
+        "{engine}",
+        "--static",
+        "{static}",
+        "--port",
+        "{port}",
+        "--beat-model-dir",
+        "{models}/audio/beat-this/9279159bf762d06d5155e609c7b69d9cbc24c0ee",
+        "--audio-service",
+        "muscriptor-medium-fp8",
+        "--audio-model-dir",
+        "{models}/audio/muscriptor/814800ba90dd65ea13d4af84814ad51c820a9a0a/medium-fp8",
+        "--converter",
+        "lilypond"
+      ]
+    },
+    {
+      "id": "muscriptor-synthetic",
+      "kind": "pipeline",
+      "cases": "benchmarks/cases/generated/synthetic-development/audio-muscriptor-small-fp32.json",
+      "command": [
+        "{python}",
+        "benchmarks/cases/run.py",
+        "--manifest",
+        "benchmarks/cases/generated/synthetic-development/audio-muscriptor-small-fp32.json",
+        "--data-dir",
+        "benchmarks/dataset/data/benchmark/synthetic-development",
+        "--output-dir",
+        "{output}",
+        "--cli",
+        "{cli}",
+        "--engine",
+        "{engine}",
+        "--static",
+        "{static}",
+        "--port",
+        "{port}",
+        "--audio-service",
+        "muscriptor-small-fp32",
+        "--audio-model-dir",
+        "{models}/audio/muscriptor/814800ba90dd65ea13d4af84814ad51c820a9a0a/small-fp32",
+        "--converter",
+        "lilypond"
+      ]
+    },
+    {
+      "id": "scan-x4-copisteria",
+      "kind": "omr",
+      "cases": "benchmarks/cases/omr/cases.json",
+      "command": [
+        "{python}",
+        "benchmarks/cases/omr/run.py",
+        "--service",
+        "copisteria",
+        "--models",
+        "{models}/omr/copisteria/935a273ac188f733af745639a741adaaa180b118",
+        "--cli",
+        "{cli}",
+        "--engine",
+        "{engine}",
+        "--static",
+        "{static}",
+        "--port",
+        "{port}",
+        "--input-mode",
+        "low-resolution",
+        "--output",
+        "{output}",
+        "--enhance-dir",
+        "{models}/omr/realesrgan/b87499df2d33499ec1af6e6478d803c09223a519",
+        "--enhance-model",
+        "x4-fp32",
+        "--case",
+        "C010_0",
+        "--case",
+        "C035_0",
+        "--case",
+        "C307_0",
+        "--case",
+        "R165_1",
+        "--converter",
+        "lilypond"
+      ],
+      "selected_cases": [
+        "C010_0",
+        "C035_0",
+        "C307_0",
+        "R165_1"
+      ]
+    },
+    {
+      "id": "scan-x4-homr",
+      "kind": "omr",
+      "cases": "benchmarks/cases/omr/cases.json",
+      "command": [
+        "{python}",
+        "benchmarks/cases/omr/run.py",
+        "--service",
+        "homr",
+        "--models",
+        "{models}/omr/homr/509-v1",
+        "--cli",
+        "{cli}",
+        "--engine",
+        "{engine}",
+        "--static",
+        "{static}",
+        "--port",
+        "{port}",
+        "--input-mode",
+        "low-resolution",
+        "--output",
+        "{output}",
+        "--enhance-dir",
+        "{models}/omr/realesrgan/b87499df2d33499ec1af6e6478d803c09223a519",
+        "--enhance-model",
+        "x4-fp32",
+        "--case",
+        "C010_0",
+        "--case",
+        "C035_0",
+        "--case",
+        "C307_0",
+        "--case",
+        "R165_1",
+        "--converter",
+        "lilypond"
+      ],
+      "selected_cases": [
+        "C010_0",
+        "C035_0",
+        "C307_0",
+        "R165_1"
+      ]
+    },
+    {
+      "id": "scan-x4-audiveris",
+      "kind": "omr",
+      "cases": "benchmarks/cases/omr/cases.json",
+      "command": [
+        "{python}",
+        "benchmarks/cases/omr/run.py",
+        "--service",
+        "audiveris",
+        "--models",
+        "{models}/omr/audiveris/5.11.0",
+        "--cli",
+        "{cli}",
+        "--engine",
+        "{engine}",
+        "--static",
+        "{static}",
+        "--port",
+        "{port}",
+        "--input-mode",
+        "low-resolution",
+        "--output",
+        "{output}",
+        "--tessdata",
+        "{models}/omr/tessdata",
+        "--enhance-dir",
+        "{models}/omr/realesrgan/b87499df2d33499ec1af6e6478d803c09223a519",
+        "--enhance-model",
+        "x4-fp32",
+        "--case",
+        "C010_0",
+        "--case",
+        "C035_0",
+        "--case",
+        "C307_0",
+        "--case",
+        "R165_1",
+        "--converter",
+        "lilypond"
+      ],
+      "selected_cases": [
+        "C010_0",
+        "C035_0",
+        "C307_0",
+        "R165_1"
+      ]
+    },
+    {
+      "id": "guitar-beat",
+      "kind": "pipeline",
+      "cases": "benchmarks/cases/audio/muscriptor/corpus-guitarset-beat.json",
+      "command": [
+        "{python}",
+        "benchmarks/cases/run.py",
+        "--manifest",
+        "benchmarks/cases/audio/muscriptor/corpus-guitarset-beat.json",
+        "--data-dir",
+        "benchmarks/dataset/data",
+        "--output-dir",
+        "{output}",
+        "--cli",
+        "{cli}",
+        "--engine",
+        "{engine}",
+        "--static",
+        "{static}",
+        "--port",
+        "{port}",
+        "--beat-model-dir",
+        "{models}/audio/beat-this/9279159bf762d06d5155e609c7b69d9cbc24c0ee",
+        "--audio-service",
+        "muscriptor-small-fp32",
+        "--audio-model-dir",
+        "{models}/audio/muscriptor/814800ba90dd65ea13d4af84814ad51c820a9a0a/small-fp32",
+        "--converter",
+        "lilypond"
+      ]
+    },
+    {
+      "id": "musicxml-playback",
+      "kind": "check",
+      "command": [
+        "{python}",
+        "benchmarks/cases/musicxml/check_playback.py",
+        "--desktop",
+        "{cli}",
+        "--lilypond-bin",
+        "{engine}/bin"
+      ]
+    },
+    {
+      "id": "scan-original-copisteria-ossia",
+      "kind": "omr",
+      "cases": "benchmarks/cases/omr/cases.json",
+      "command": [
+        "{python}",
+        "benchmarks/cases/omr/run.py",
+        "--service",
+        "copisteria",
+        "--models",
+        "{models}/omr/copisteria/935a273ac188f733af745639a741adaaa180b118",
+        "--cli",
+        "{cli}",
+        "--engine",
+        "{engine}",
+        "--static",
+        "{static}",
+        "--port",
+        "{port}",
+        "--input-mode",
+        "original",
+        "--output",
+        "{output}",
+        "--converter",
+        "ossia"
+      ]
+    },
+    {
+      "id": "scan-original-homr-ossia",
+      "kind": "omr",
+      "cases": "benchmarks/cases/omr/cases.json",
+      "command": [
+        "{python}",
+        "benchmarks/cases/omr/run.py",
+        "--service",
+        "homr",
+        "--models",
+        "{models}/omr/homr/509-v1",
+        "--cli",
+        "{cli}",
+        "--engine",
+        "{engine}",
+        "--static",
+        "{static}",
+        "--port",
+        "{port}",
+        "--input-mode",
+        "original",
+        "--output",
+        "{output}",
+        "--converter",
+        "ossia"
+      ]
+    },
+    {
+      "id": "scan-original-audiveris-ossia",
+      "kind": "omr",
+      "cases": "benchmarks/cases/omr/cases.json",
+      "command": [
+        "{python}",
+        "benchmarks/cases/omr/run.py",
+        "--service",
+        "audiveris",
+        "--models",
+        "{models}/omr/audiveris/5.11.0",
+        "--cli",
+        "{cli}",
+        "--engine",
+        "{engine}",
+        "--static",
+        "{static}",
+        "--port",
+        "{port}",
+        "--input-mode",
+        "original",
+        "--output",
+        "{output}",
+        "--tessdata",
+        "{models}/omr/tessdata",
+        "--converter",
+        "ossia"
+      ]
+    },
+    {
+      "id": "scan-resize-2x-copisteria-ossia",
+      "kind": "omr",
+      "cases": "benchmarks/cases/omr/cases.json",
+      "command": [
+        "{python}",
+        "benchmarks/cases/omr/run.py",
+        "--service",
+        "copisteria",
+        "--models",
+        "{models}/omr/copisteria/935a273ac188f733af745639a741adaaa180b118",
+        "--cli",
+        "{cli}",
+        "--engine",
+        "{engine}",
+        "--static",
+        "{static}",
+        "--port",
+        "{port}",
+        "--input-mode",
+        "resize-2x",
+        "--output",
+        "{output}",
+        "--converter",
+        "ossia"
+      ]
+    },
+    {
+      "id": "scan-resize-2x-homr-ossia",
+      "kind": "omr",
+      "cases": "benchmarks/cases/omr/cases.json",
+      "command": [
+        "{python}",
+        "benchmarks/cases/omr/run.py",
+        "--service",
+        "homr",
+        "--models",
+        "{models}/omr/homr/509-v1",
+        "--cli",
+        "{cli}",
+        "--engine",
+        "{engine}",
+        "--static",
+        "{static}",
+        "--port",
+        "{port}",
+        "--input-mode",
+        "resize-2x",
+        "--output",
+        "{output}",
+        "--converter",
+        "ossia"
+      ]
+    },
+    {
+      "id": "scan-resize-2x-audiveris-ossia",
+      "kind": "omr",
+      "cases": "benchmarks/cases/omr/cases.json",
+      "command": [
+        "{python}",
+        "benchmarks/cases/omr/run.py",
+        "--service",
+        "audiveris",
+        "--models",
+        "{models}/omr/audiveris/5.11.0",
+        "--cli",
+        "{cli}",
+        "--engine",
+        "{engine}",
+        "--static",
+        "{static}",
+        "--port",
+        "{port}",
+        "--input-mode",
+        "resize-2x",
+        "--output",
+        "{output}",
+        "--tessdata",
+        "{models}/omr/tessdata",
+        "--converter",
+        "ossia"
+      ]
+    },
+    {
+      "id": "openscore-copisteria-ossia",
+      "kind": "omr",
+      "cases": "benchmarks/cases/omr/openscore/cases.json",
+      "command": [
+        "{python}",
+        "benchmarks/cases/omr/run.py",
+        "--service",
+        "copisteria",
+        "--models",
+        "{models}/omr/copisteria/935a273ac188f733af745639a741adaaa180b118",
+        "--cli",
+        "{cli}",
+        "--engine",
+        "{engine}",
+        "--static",
+        "{static}",
+        "--port",
+        "{port}",
+        "--input-mode",
+        "original",
+        "--output",
+        "{output}",
+        "--cases-manifest",
+        "benchmarks/cases/omr/openscore/cases.json",
+        "--catalog",
+        "benchmarks/dataset/metadata/openscore/catalog.json",
+        "--converter",
+        "ossia"
+      ]
+    },
+    {
+      "id": "openscore-homr-ossia",
+      "kind": "omr",
+      "cases": "benchmarks/cases/omr/openscore/cases.json",
+      "command": [
+        "{python}",
+        "benchmarks/cases/omr/run.py",
+        "--service",
+        "homr",
+        "--models",
+        "{models}/omr/homr/509-v1",
+        "--cli",
+        "{cli}",
+        "--engine",
+        "{engine}",
+        "--static",
+        "{static}",
+        "--port",
+        "{port}",
+        "--input-mode",
+        "original",
+        "--output",
+        "{output}",
+        "--cases-manifest",
+        "benchmarks/cases/omr/openscore/cases.json",
+        "--catalog",
+        "benchmarks/dataset/metadata/openscore/catalog.json",
+        "--converter",
+        "ossia"
+      ]
+    },
+    {
+      "id": "openscore-audiveris-ossia",
+      "kind": "omr",
+      "cases": "benchmarks/cases/omr/openscore/cases.json",
+      "command": [
+        "{python}",
+        "benchmarks/cases/omr/run.py",
+        "--service",
+        "audiveris",
+        "--models",
+        "{models}/omr/audiveris/5.11.0",
+        "--cli",
+        "{cli}",
+        "--engine",
+        "{engine}",
+        "--static",
+        "{static}",
+        "--port",
+        "{port}",
+        "--input-mode",
+        "original",
+        "--output",
+        "{output}",
+        "--tessdata",
+        "{models}/omr/tessdata",
+        "--cases-manifest",
+        "benchmarks/cases/omr/openscore/cases.json",
+        "--catalog",
+        "benchmarks/dataset/metadata/openscore/catalog.json",
+        "--converter",
+        "ossia"
+      ]
+    },
+    {
+      "id": "openscore-audiveris-2x-ossia",
+      "kind": "omr",
+      "cases": "benchmarks/cases/omr/openscore/cases.json",
+      "command": [
+        "{python}",
+        "benchmarks/cases/omr/run.py",
+        "--service",
+        "audiveris",
+        "--models",
+        "{models}/omr/audiveris/5.11.0",
+        "--cli",
+        "{cli}",
+        "--engine",
+        "{engine}",
+        "--static",
+        "{static}",
+        "--port",
+        "{port}",
+        "--input-mode",
+        "resize-2x",
+        "--output",
+        "{output}",
+        "--tessdata",
+        "{models}/omr/tessdata",
+        "--cases-manifest",
+        "benchmarks/cases/omr/openscore/cases.json",
+        "--catalog",
+        "benchmarks/dataset/metadata/openscore/catalog.json",
+        "--converter",
+        "ossia"
+      ]
+    },
+    {
+      "id": "synthetic-omr-page-ossia",
+      "kind": "omr",
+      "cases": "benchmarks/cases/generated/synthetic-development/omr-page.json",
+      "command": [
+        "{python}",
+        "benchmarks/cases/omr/run.py",
+        "--service",
+        "copisteria",
+        "--models",
+        "{models}/omr/copisteria/935a273ac188f733af745639a741adaaa180b118",
+        "--cli",
+        "{cli}",
+        "--engine",
+        "{engine}",
+        "--static",
+        "{static}",
+        "--port",
+        "{port}",
+        "--input-mode",
+        "original",
+        "--output",
+        "{output}",
+        "--cases-manifest",
+        "benchmarks/cases/generated/synthetic-development/omr-page.json",
+        "--catalog",
+        "benchmarks/dataset/data/benchmark/synthetic-development/omr-catalog.json",
+        "--data",
+        "benchmarks/dataset/data/benchmark/synthetic-development",
+        "--converter",
+        "ossia"
+      ]
+    },
+    {
+      "id": "synthetic-omr-blur-ossia",
+      "kind": "omr",
+      "cases": "benchmarks/cases/generated/synthetic-development/omr-blur.json",
+      "command": [
+        "{python}",
+        "benchmarks/cases/omr/run.py",
+        "--service",
+        "copisteria",
+        "--models",
+        "{models}/omr/copisteria/935a273ac188f733af745639a741adaaa180b118",
+        "--cli",
+        "{cli}",
+        "--engine",
+        "{engine}",
+        "--static",
+        "{static}",
+        "--port",
+        "{port}",
+        "--input-mode",
+        "original",
+        "--output",
+        "{output}",
+        "--cases-manifest",
+        "benchmarks/cases/generated/synthetic-development/omr-blur.json",
+        "--catalog",
+        "benchmarks/dataset/data/benchmark/synthetic-development/omr-catalog.json",
+        "--data",
+        "benchmarks/dataset/data/benchmark/synthetic-development",
+        "--converter",
+        "ossia"
+      ]
+    },
+    {
+      "id": "debussy-original-ossia",
+      "kind": "omr",
+      "cases": "benchmarks/cases/generated/debussy/omr-cases.json",
+      "command": [
+        "{python}",
+        "benchmarks/cases/omr/run.py",
+        "--service",
+        "copisteria",
+        "--models",
+        "{models}/omr/copisteria/935a273ac188f733af745639a741adaaa180b118",
+        "--cli",
+        "{cli}",
+        "--engine",
+        "{engine}",
+        "--static",
+        "{static}",
+        "--port",
+        "{port}",
+        "--input-mode",
+        "original",
+        "--output",
+        "{output}",
+        "--cases-manifest",
+        "benchmarks/cases/generated/debussy/omr-cases.json",
+        "--catalog",
+        "benchmarks/dataset/data/benchmark/debussy/omr-catalog.json",
+        "--data",
+        "benchmarks/dataset/data/benchmark/debussy",
+        "--converter",
+        "ossia"
+      ]
+    },
+    {
+      "id": "debussy-low-resolution-ossia",
+      "kind": "omr",
+      "cases": "benchmarks/cases/generated/debussy/omr-cases.json",
+      "command": [
+        "{python}",
+        "benchmarks/cases/omr/run.py",
+        "--service",
+        "copisteria",
+        "--models",
+        "{models}/omr/copisteria/935a273ac188f733af745639a741adaaa180b118",
+        "--cli",
+        "{cli}",
+        "--engine",
+        "{engine}",
+        "--static",
+        "{static}",
+        "--port",
+        "{port}",
+        "--input-mode",
+        "low-resolution",
+        "--output",
+        "{output}",
+        "--cases-manifest",
+        "benchmarks/cases/generated/debussy/omr-cases.json",
+        "--catalog",
+        "benchmarks/dataset/data/benchmark/debussy/omr-catalog.json",
+        "--data",
+        "benchmarks/dataset/data/benchmark/debussy",
+        "--converter",
+        "ossia"
+      ]
+    },
+    {
+      "id": "midi-corpus-ossia",
+      "kind": "pipeline",
+      "cases": "benchmarks/cases/midi/corpus.json",
+      "command": [
+        "{python}",
+        "benchmarks/cases/run.py",
+        "--manifest",
+        "benchmarks/cases/midi/corpus.json",
+        "--data-dir",
+        "benchmarks/dataset/data/midi-notation",
+        "--output-dir",
+        "{output}",
+        "--cli",
+        "{cli}",
+        "--engine",
+        "{engine}",
+        "--static",
+        "{static}",
+        "--port",
+        "{port}",
+        "--beat-model-dir",
+        "{models}/audio/beat-this/9279159bf762d06d5155e609c7b69d9cbc24c0ee",
+        "--converter",
+        "ossia"
+      ]
+    },
+    {
+      "id": "midi-models-ossia",
+      "kind": "pipeline",
+      "cases": "benchmarks/cases/midi/corpus-models.json",
+      "command": [
+        "{python}",
+        "benchmarks/cases/run.py",
+        "--manifest",
+        "benchmarks/cases/midi/corpus-models.json",
+        "--data-dir",
+        "benchmarks/dataset/data/midi-notation",
+        "--output-dir",
+        "{output}",
+        "--cli",
+        "{cli}",
+        "--engine",
+        "{engine}",
+        "--static",
+        "{static}",
+        "--port",
+        "{port}",
+        "--duet-model-dir",
+        "{models}/audio/duet/epoch83-v1",
+        "--converter",
+        "ossia"
+      ]
+    },
+    {
+      "id": "midi-piano-ossia",
+      "kind": "pipeline",
+      "cases": "benchmarks/cases/midi/corpus-piano-performances.json",
+      "command": [
+        "{python}",
+        "benchmarks/cases/run.py",
+        "--manifest",
+        "benchmarks/cases/midi/corpus-piano-performances.json",
+        "--data-dir",
+        "benchmarks/dataset/data/midi-notation",
+        "--output-dir",
+        "{output}",
+        "--cli",
+        "{cli}",
+        "--engine",
+        "{engine}",
+        "--static",
+        "{static}",
+        "--port",
+        "{port}",
+        "--beat-model-dir",
+        "{models}/audio/beat-this/9279159bf762d06d5155e609c7b69d9cbc24c0ee",
+        "--duet-model-dir",
+        "{models}/audio/duet/epoch83-v1",
+        "--converter",
+        "ossia"
+      ]
+    },
+    {
+      "id": "midi-urmp-ossia",
+      "kind": "pipeline",
+      "cases": "benchmarks/cases/midi/corpus-urmp-expanded.json",
+      "command": [
+        "{python}",
+        "benchmarks/cases/run.py",
+        "--manifest",
+        "benchmarks/cases/midi/corpus-urmp-expanded.json",
+        "--data-dir",
+        "benchmarks/dataset/data",
+        "--output-dir",
+        "{output}",
+        "--cli",
+        "{cli}",
+        "--engine",
+        "{engine}",
+        "--static",
+        "{static}",
+        "--port",
+        "{port}",
+        "--beat-model-dir",
+        "{models}/audio/beat-this/9279159bf762d06d5155e609c7b69d9cbc24c0ee",
+        "--converter",
+        "ossia"
+      ]
+    },
+    {
+      "id": "midi-synthetic-ossia",
+      "kind": "pipeline",
+      "cases": "benchmarks/cases/generated/synthetic-development/midi-corpus.json",
+      "command": [
+        "{python}",
+        "benchmarks/cases/run.py",
+        "--manifest",
+        "benchmarks/cases/generated/synthetic-development/midi-corpus.json",
+        "--data-dir",
+        "benchmarks/dataset/data/benchmark/synthetic-development",
+        "--output-dir",
+        "{output}",
+        "--cli",
+        "{cli}",
+        "--engine",
+        "{engine}",
+        "--static",
+        "{static}",
+        "--port",
+        "{port}",
+        "--converter",
+        "ossia"
+      ]
+    },
+    {
+      "id": "piano-grid-ossia",
+      "kind": "pipeline",
+      "cases": "benchmarks/cases/audio/mobimml-piano/corpus-expanded.json",
+      "command": [
+        "{python}",
+        "benchmarks/cases/run.py",
+        "--manifest",
+        "benchmarks/cases/audio/mobimml-piano/corpus-expanded.json",
+        "--data-dir",
+        "benchmarks/dataset/data",
+        "--output-dir",
+        "{output}",
+        "--cli",
+        "{cli}",
+        "--engine",
+        "{engine}",
+        "--static",
+        "{static}",
+        "--port",
+        "{port}",
+        "--audio-service",
+        "mobimml-piano",
+        "--audio-model-dir",
+        "{models}/audio/mobimml-piano/909c172ce0fc045c2953644aa7b9c85a7d428447",
+        "--converter",
+        "ossia"
+      ]
+    },
+    {
+      "id": "piano-models-ossia",
+      "kind": "pipeline",
+      "cases": "benchmarks/cases/audio/mobimml-piano/corpus-expanded-models.json",
+      "command": [
+        "{python}",
+        "benchmarks/cases/run.py",
+        "--manifest",
+        "benchmarks/cases/audio/mobimml-piano/corpus-expanded-models.json",
+        "--data-dir",
+        "benchmarks/dataset/data",
+        "--output-dir",
+        "{output}",
+        "--cli",
+        "{cli}",
+        "--engine",
+        "{engine}",
+        "--static",
+        "{static}",
+        "--port",
+        "{port}",
+        "--beat-model-dir",
+        "{models}/audio/beat-this/9279159bf762d06d5155e609c7b69d9cbc24c0ee",
+        "--duet-model-dir",
+        "{models}/audio/duet/epoch83-v1",
+        "--audio-service",
+        "mobimml-piano",
+        "--audio-model-dir",
+        "{models}/audio/mobimml-piano/909c172ce0fc045c2953644aa7b9c85a7d428447",
+        "--converter",
+        "ossia"
+      ]
+    },
+    {
+      "id": "piano-synthetic-ossia",
+      "kind": "pipeline",
+      "cases": "benchmarks/cases/generated/synthetic-development/audio-mobimml-piano.json",
+      "command": [
+        "{python}",
+        "benchmarks/cases/run.py",
+        "--manifest",
+        "benchmarks/cases/generated/synthetic-development/audio-mobimml-piano.json",
+        "--data-dir",
+        "benchmarks/dataset/data/benchmark/synthetic-development",
+        "--output-dir",
+        "{output}",
+        "--cli",
+        "{cli}",
+        "--engine",
+        "{engine}",
+        "--static",
+        "{static}",
+        "--port",
+        "{port}",
+        "--audio-service",
+        "mobimml-piano",
+        "--audio-model-dir",
+        "{models}/audio/mobimml-piano/909c172ce0fc045c2953644aa7b9c85a7d428447",
+        "--converter",
+        "ossia"
+      ]
+    },
+    {
+      "id": "piano-pianovam-ossia",
+      "kind": "pipeline",
+      "cases": "benchmarks/cases/generated/pianovam/corpus.json",
+      "command": [
+        "{python}",
+        "benchmarks/cases/run.py",
+        "--manifest",
+        "benchmarks/cases/generated/pianovam/corpus.json",
+        "--data-dir",
+        "benchmarks/dataset/data",
+        "--output-dir",
+        "{output}",
+        "--cli",
+        "{cli}",
+        "--engine",
+        "{engine}",
+        "--static",
+        "{static}",
+        "--port",
+        "{port}",
+        "--audio-service",
+        "mobimml-piano",
+        "--audio-model-dir",
+        "{models}/audio/mobimml-piano/909c172ce0fc045c2953644aa7b9c85a7d428447",
+        "--pedal-reference",
+        "key-release",
+        "--converter",
+        "ossia"
+      ]
+    },
+    {
+      "id": "piano-kraisler-ossia",
+      "kind": "pipeline",
+      "cases": "benchmarks/cases/real/benchmark-kraisler-audio-expanded.json",
+      "command": [
+        "{python}",
+        "benchmarks/cases/run.py",
+        "--manifest",
+        "benchmarks/cases/real/benchmark-kraisler-audio-expanded.json",
+        "--data-dir",
+        "benchmarks/dataset/data",
+        "--output-dir",
+        "{output}",
+        "--cli",
+        "{cli}",
+        "--engine",
+        "{engine}",
+        "--static",
+        "{static}",
+        "--port",
+        "{port}",
+        "--audio-service",
+        "mobimml-piano",
+        "--audio-model-dir",
+        "{models}/audio/mobimml-piano/909c172ce0fc045c2953644aa7b9c85a7d428447",
+        "--pedal-reference",
+        "key-release",
+        "--converter",
+        "ossia"
+      ]
+    },
+    {
+      "id": "guitar-small-conditioned-ossia",
+      "kind": "pipeline",
+      "cases": "benchmarks/cases/audio/muscriptor/corpus-guitarset.json",
+      "command": [
+        "{python}",
+        "benchmarks/cases/run.py",
+        "--manifest",
+        "benchmarks/cases/audio/muscriptor/corpus-guitarset.json",
+        "--data-dir",
+        "benchmarks/dataset/data",
+        "--output-dir",
+        "{output}",
+        "--cli",
+        "{cli}",
+        "--engine",
+        "{engine}",
+        "--static",
+        "{static}",
+        "--port",
+        "{port}",
+        "--audio-service",
+        "muscriptor-small-fp32",
+        "--audio-model-dir",
+        "{models}/audio/muscriptor/814800ba90dd65ea13d4af84814ad51c820a9a0a/small-fp32",
+        "--converter",
+        "ossia"
+      ]
+    },
+    {
+      "id": "guitar-small-unconditioned-ossia",
+      "kind": "pipeline",
+      "cases": "benchmarks/cases/audio/muscriptor/corpus-guitarset-unconditioned.json",
+      "command": [
+        "{python}",
+        "benchmarks/cases/run.py",
+        "--manifest",
+        "benchmarks/cases/audio/muscriptor/corpus-guitarset-unconditioned.json",
+        "--data-dir",
+        "benchmarks/dataset/data",
+        "--output-dir",
+        "{output}",
+        "--cli",
+        "{cli}",
+        "--engine",
+        "{engine}",
+        "--static",
+        "{static}",
+        "--port",
+        "{port}",
+        "--audio-service",
+        "muscriptor-small-fp32",
+        "--audio-model-dir",
+        "{models}/audio/muscriptor/814800ba90dd65ea13d4af84814ad51c820a9a0a/small-fp32",
+        "--converter",
+        "ossia"
+      ]
+    },
+    {
+      "id": "guitar-medium-fp16-ossia",
+      "kind": "pipeline",
+      "cases": "benchmarks/cases/audio/muscriptor/corpus-guitarset-medium-fp16.json",
+      "command": [
+        "{python}",
+        "benchmarks/cases/run.py",
+        "--manifest",
+        "benchmarks/cases/audio/muscriptor/corpus-guitarset-medium-fp16.json",
+        "--data-dir",
+        "benchmarks/dataset/data",
+        "--output-dir",
+        "{output}",
+        "--cli",
+        "{cli}",
+        "--engine",
+        "{engine}",
+        "--static",
+        "{static}",
+        "--port",
+        "{port}",
+        "--audio-service",
+        "muscriptor-medium-fp16",
+        "--audio-model-dir",
+        "{models}/audio/muscriptor/814800ba90dd65ea13d4af84814ad51c820a9a0a/medium-fp16",
+        "--converter",
+        "ossia"
+      ]
+    },
+    {
+      "id": "guitar-medium-fp8-ossia",
+      "kind": "pipeline",
+      "cases": "benchmarks/cases/audio/muscriptor/corpus-guitarset-medium-fp8.json",
+      "command": [
+        "{python}",
+        "benchmarks/cases/run.py",
+        "--manifest",
+        "benchmarks/cases/audio/muscriptor/corpus-guitarset-medium-fp8.json",
+        "--data-dir",
+        "benchmarks/dataset/data",
+        "--output-dir",
+        "{output}",
+        "--cli",
+        "{cli}",
+        "--engine",
+        "{engine}",
+        "--static",
+        "{static}",
+        "--port",
+        "{port}",
+        "--audio-service",
+        "muscriptor-medium-fp8",
+        "--audio-model-dir",
+        "{models}/audio/muscriptor/814800ba90dd65ea13d4af84814ad51c820a9a0a/medium-fp8",
+        "--converter",
+        "ossia"
+      ]
+    },
+    {
+      "id": "urmp-small-fp32-ossia",
+      "kind": "pipeline",
+      "cases": "benchmarks/cases/audio/muscriptor/corpus-expanded.json",
+      "command": [
+        "{python}",
+        "benchmarks/cases/run.py",
+        "--manifest",
+        "benchmarks/cases/audio/muscriptor/corpus-expanded.json",
+        "--data-dir",
+        "benchmarks/dataset/data",
+        "--output-dir",
+        "{output}",
+        "--cli",
+        "{cli}",
+        "--engine",
+        "{engine}",
+        "--static",
+        "{static}",
+        "--port",
+        "{port}",
+        "--audio-service",
+        "muscriptor-small-fp32",
+        "--audio-model-dir",
+        "{models}/audio/muscriptor/814800ba90dd65ea13d4af84814ad51c820a9a0a/small-fp32",
+        "--converter",
+        "ossia"
+      ]
+    },
+    {
+      "id": "urmp-small-fp32-beat-ossia",
+      "kind": "pipeline",
+      "cases": "benchmarks/cases/audio/muscriptor/corpus-expanded-beat.json",
+      "command": [
+        "{python}",
+        "benchmarks/cases/run.py",
+        "--manifest",
+        "benchmarks/cases/audio/muscriptor/corpus-expanded-beat.json",
+        "--data-dir",
+        "benchmarks/dataset/data",
+        "--output-dir",
+        "{output}",
+        "--cli",
+        "{cli}",
+        "--engine",
+        "{engine}",
+        "--static",
+        "{static}",
+        "--port",
+        "{port}",
+        "--beat-model-dir",
+        "{models}/audio/beat-this/9279159bf762d06d5155e609c7b69d9cbc24c0ee",
+        "--audio-service",
+        "muscriptor-small-fp32",
+        "--audio-model-dir",
+        "{models}/audio/muscriptor/814800ba90dd65ea13d4af84814ad51c820a9a0a/small-fp32",
+        "--converter",
+        "ossia"
+      ]
+    },
+    {
+      "id": "urmp-medium-fp16-ossia",
+      "kind": "pipeline",
+      "cases": "benchmarks/cases/audio/muscriptor/corpus-expanded-medium-fp16.json",
+      "command": [
+        "{python}",
+        "benchmarks/cases/run.py",
+        "--manifest",
+        "benchmarks/cases/audio/muscriptor/corpus-expanded-medium-fp16.json",
+        "--data-dir",
+        "benchmarks/dataset/data",
+        "--output-dir",
+        "{output}",
+        "--cli",
+        "{cli}",
+        "--engine",
+        "{engine}",
+        "--static",
+        "{static}",
+        "--port",
+        "{port}",
+        "--audio-service",
+        "muscriptor-medium-fp16",
+        "--audio-model-dir",
+        "{models}/audio/muscriptor/814800ba90dd65ea13d4af84814ad51c820a9a0a/medium-fp16",
+        "--converter",
+        "ossia"
+      ]
+    },
+    {
+      "id": "urmp-medium-fp16-beat-ossia",
+      "kind": "pipeline",
+      "cases": "benchmarks/cases/audio/muscriptor/corpus-expanded-medium-fp16-beat.json",
+      "command": [
+        "{python}",
+        "benchmarks/cases/run.py",
+        "--manifest",
+        "benchmarks/cases/audio/muscriptor/corpus-expanded-medium-fp16-beat.json",
+        "--data-dir",
+        "benchmarks/dataset/data",
+        "--output-dir",
+        "{output}",
+        "--cli",
+        "{cli}",
+        "--engine",
+        "{engine}",
+        "--static",
+        "{static}",
+        "--port",
+        "{port}",
+        "--beat-model-dir",
+        "{models}/audio/beat-this/9279159bf762d06d5155e609c7b69d9cbc24c0ee",
+        "--audio-service",
+        "muscriptor-medium-fp16",
+        "--audio-model-dir",
+        "{models}/audio/muscriptor/814800ba90dd65ea13d4af84814ad51c820a9a0a/medium-fp16",
+        "--converter",
+        "ossia"
+      ]
+    },
+    {
+      "id": "urmp-medium-fp8-ossia",
+      "kind": "pipeline",
+      "cases": "benchmarks/cases/audio/muscriptor/corpus-expanded-medium-fp8.json",
+      "command": [
+        "{python}",
+        "benchmarks/cases/run.py",
+        "--manifest",
+        "benchmarks/cases/audio/muscriptor/corpus-expanded-medium-fp8.json",
+        "--data-dir",
+        "benchmarks/dataset/data",
+        "--output-dir",
+        "{output}",
+        "--cli",
+        "{cli}",
+        "--engine",
+        "{engine}",
+        "--static",
+        "{static}",
+        "--port",
+        "{port}",
+        "--audio-service",
+        "muscriptor-medium-fp8",
+        "--audio-model-dir",
+        "{models}/audio/muscriptor/814800ba90dd65ea13d4af84814ad51c820a9a0a/medium-fp8",
+        "--converter",
+        "ossia"
+      ]
+    },
+    {
+      "id": "urmp-medium-fp8-beat-ossia",
+      "kind": "pipeline",
+      "cases": "benchmarks/cases/audio/muscriptor/corpus-expanded-medium-fp8-beat.json",
+      "command": [
+        "{python}",
+        "benchmarks/cases/run.py",
+        "--manifest",
+        "benchmarks/cases/audio/muscriptor/corpus-expanded-medium-fp8-beat.json",
+        "--data-dir",
+        "benchmarks/dataset/data",
+        "--output-dir",
+        "{output}",
+        "--cli",
+        "{cli}",
+        "--engine",
+        "{engine}",
+        "--static",
+        "{static}",
+        "--port",
+        "{port}",
+        "--beat-model-dir",
+        "{models}/audio/beat-this/9279159bf762d06d5155e609c7b69d9cbc24c0ee",
+        "--audio-service",
+        "muscriptor-medium-fp8",
+        "--audio-model-dir",
+        "{models}/audio/muscriptor/814800ba90dd65ea13d4af84814ad51c820a9a0a/medium-fp8",
+        "--converter",
+        "ossia"
+      ]
+    },
+    {
+      "id": "muscriptor-synthetic-ossia",
+      "kind": "pipeline",
+      "cases": "benchmarks/cases/generated/synthetic-development/audio-muscriptor-small-fp32.json",
+      "command": [
+        "{python}",
+        "benchmarks/cases/run.py",
+        "--manifest",
+        "benchmarks/cases/generated/synthetic-development/audio-muscriptor-small-fp32.json",
+        "--data-dir",
+        "benchmarks/dataset/data/benchmark/synthetic-development",
+        "--output-dir",
+        "{output}",
+        "--cli",
+        "{cli}",
+        "--engine",
+        "{engine}",
+        "--static",
+        "{static}",
+        "--port",
+        "{port}",
+        "--audio-service",
+        "muscriptor-small-fp32",
+        "--audio-model-dir",
+        "{models}/audio/muscriptor/814800ba90dd65ea13d4af84814ad51c820a9a0a/small-fp32",
+        "--converter",
+        "ossia"
+      ]
+    },
+    {
+      "id": "scan-x4-copisteria-ossia",
+      "kind": "omr",
+      "cases": "benchmarks/cases/omr/cases.json",
+      "command": [
+        "{python}",
+        "benchmarks/cases/omr/run.py",
+        "--service",
+        "copisteria",
+        "--models",
+        "{models}/omr/copisteria/935a273ac188f733af745639a741adaaa180b118",
+        "--cli",
+        "{cli}",
+        "--engine",
+        "{engine}",
+        "--static",
+        "{static}",
+        "--port",
+        "{port}",
+        "--input-mode",
+        "low-resolution",
+        "--output",
+        "{output}",
+        "--enhance-dir",
+        "{models}/omr/realesrgan/b87499df2d33499ec1af6e6478d803c09223a519",
+        "--enhance-model",
+        "x4-fp32",
+        "--case",
+        "C010_0",
+        "--case",
+        "C035_0",
+        "--case",
+        "C307_0",
+        "--case",
+        "R165_1",
+        "--converter",
+        "ossia"
+      ],
+      "selected_cases": [
+        "C010_0",
+        "C035_0",
+        "C307_0",
+        "R165_1"
+      ]
+    },
+    {
+      "id": "scan-x4-homr-ossia",
+      "kind": "omr",
+      "cases": "benchmarks/cases/omr/cases.json",
+      "command": [
+        "{python}",
+        "benchmarks/cases/omr/run.py",
+        "--service",
+        "homr",
+        "--models",
+        "{models}/omr/homr/509-v1",
+        "--cli",
+        "{cli}",
+        "--engine",
+        "{engine}",
+        "--static",
+        "{static}",
+        "--port",
+        "{port}",
+        "--input-mode",
+        "low-resolution",
+        "--output",
+        "{output}",
+        "--enhance-dir",
+        "{models}/omr/realesrgan/b87499df2d33499ec1af6e6478d803c09223a519",
+        "--enhance-model",
+        "x4-fp32",
+        "--case",
+        "C010_0",
+        "--case",
+        "C035_0",
+        "--case",
+        "C307_0",
+        "--case",
+        "R165_1",
+        "--converter",
+        "ossia"
+      ],
+      "selected_cases": [
+        "C010_0",
+        "C035_0",
+        "C307_0",
+        "R165_1"
+      ]
+    },
+    {
+      "id": "scan-x4-audiveris-ossia",
+      "kind": "omr",
+      "cases": "benchmarks/cases/omr/cases.json",
+      "command": [
+        "{python}",
+        "benchmarks/cases/omr/run.py",
+        "--service",
+        "audiveris",
+        "--models",
+        "{models}/omr/audiveris/5.11.0",
+        "--cli",
+        "{cli}",
+        "--engine",
+        "{engine}",
+        "--static",
+        "{static}",
+        "--port",
+        "{port}",
+        "--input-mode",
+        "low-resolution",
+        "--output",
+        "{output}",
+        "--tessdata",
+        "{models}/omr/tessdata",
+        "--enhance-dir",
+        "{models}/omr/realesrgan/b87499df2d33499ec1af6e6478d803c09223a519",
+        "--enhance-model",
+        "x4-fp32",
+        "--case",
+        "C010_0",
+        "--case",
+        "C035_0",
+        "--case",
+        "C307_0",
+        "--case",
+        "R165_1",
+        "--converter",
+        "ossia"
+      ],
+      "selected_cases": [
+        "C010_0",
+        "C035_0",
+        "C307_0",
+        "R165_1"
+      ]
+    },
+    {
+      "id": "guitar-beat-ossia",
+      "kind": "pipeline",
+      "cases": "benchmarks/cases/audio/muscriptor/corpus-guitarset-beat.json",
+      "command": [
+        "{python}",
+        "benchmarks/cases/run.py",
+        "--manifest",
+        "benchmarks/cases/audio/muscriptor/corpus-guitarset-beat.json",
+        "--data-dir",
+        "benchmarks/dataset/data",
+        "--output-dir",
+        "{output}",
+        "--cli",
+        "{cli}",
+        "--engine",
+        "{engine}",
+        "--static",
+        "{static}",
+        "--port",
+        "{port}",
+        "--beat-model-dir",
+        "{models}/audio/beat-this/9279159bf762d06d5155e609c7b69d9cbc24c0ee",
+        "--audio-service",
+        "muscriptor-small-fp32",
+        "--audio-model-dir",
+        "{models}/audio/muscriptor/814800ba90dd65ea13d4af84814ad51c820a9a0a/small-fp32",
+        "--converter",
+        "ossia"
+      ]
+    },
+    {
+      "id": "musicxml-complex-time",
+      "kind": "musicxml",
+      "command": [
+        "{python}",
+        "benchmarks/cases/musicxml/run.py",
+        "--desktop",
+        "{cli}",
+        "--lilypond-bin",
+        "{engine}/bin",
+        "--output",
+        "{output}/results.json",
+        "--report",
+        "{output}/report.json",
+        "--check",
+        "--only-inputs",
+        "benchmarks/cases/musicxml/fixtures/debussy-f10-forward.musicxml",
+        "benchmarks/cases/musicxml/fixtures/debussy-f21-forward.musicxml"
+      ],
+      "fixtures": [
+        "benchmarks/cases/musicxml/fixtures/debussy-f10-forward.musicxml",
+        "benchmarks/cases/musicxml/fixtures/debussy-f21-forward.musicxml"
+      ]
+    }
+  ],
+  "summaries": [
+    {
+      "path": "cases/omr/report/collabscore-routes.json",
+      "kind": "omr",
+      "runs": [
+        [
+          "copisteria-original",
+          "scan-original-copisteria"
+        ],
+        [
+          "homr-original",
+          "scan-original-homr"
+        ],
+        [
+          "audiveris-original",
+          "scan-original-audiveris"
+        ]
+      ]
+    },
+    {
+      "path": "cases/omr/report/resize-2x-comparison.json",
+      "kind": "omr",
+      "runs": [
+        [
+          "audiveris",
+          "scan-resize-2x-audiveris"
+        ],
+        [
+          "copisteria",
+          "scan-resize-2x-copisteria"
+        ],
+        [
+          "homr",
+          "scan-resize-2x-homr"
+        ]
+      ]
+    },
+    {
+      "path": "cases/omr/openscore/report/openscore-pages.json",
+      "kind": "omr",
+      "runs": [
+        [
+          "copisteria",
+          "openscore-copisteria"
+        ],
+        [
+          "homr",
+          "openscore-homr"
+        ],
+        [
+          "audiveris",
+          "openscore-audiveris"
+        ],
+        [
+          "audiveris-2x",
+          "openscore-audiveris-2x"
+        ]
+      ]
+    },
+    {
+      "path": "cases/omr/report/synthetic.json",
+      "kind": "omr-exploratory",
+      "runs": [
+        [
+          "合成原图",
+          "synthetic-omr-page"
+        ],
+        [
+          "合成模糊图",
+          "synthetic-omr-blur"
+        ]
+      ]
+    },
+    {
+      "path": "cases/omr/report/real.json",
+      "kind": "omr-exploratory",
+      "runs": [
+        [
+          "Copisteria 原图",
+          "debussy-original"
+        ],
+        [
+          "Copisteria 缩小",
+          "debussy-low-resolution"
+        ]
+      ]
+    },
+    {
+      "path": "cases/midi/report/notation-corpus.json",
+      "kind": "pipeline",
+      "runs": [
+        [
+          "corpus",
+          "midi-corpus"
+        ],
+        [
+          "performance-models",
+          "midi-models"
+        ]
+      ]
+    },
+    {
+      "path": "cases/midi/report/piano-performances.json",
+      "kind": "pipeline",
+      "runs": [
+        [
+          "piano",
+          "midi-piano"
+        ]
+      ]
+    },
+    {
+      "path": "cases/midi/report/urmp-performance.json",
+      "kind": "pipeline",
+      "runs": [
+        [
+          "urmp-performance",
+          "midi-urmp"
+        ]
+      ]
+    },
+    {
+      "path": "cases/midi/report/synthetic.json",
+      "kind": "pipeline",
+      "runs": [
+        [
+          "MIDI 网格",
+          "midi-synthetic"
+        ]
+      ]
+    },
+    {
+      "path": "cases/musicxml/report/converter-fixtures.json",
+      "kind": "copy",
+      "runs": [
+        [
+          "musicxml",
+          "musicxml"
+        ]
+      ]
+    },
+    {
+      "path": "cases/audio/mobimml-piano/report/maestro-performances.json",
+      "kind": "pipeline",
+      "runs": [
+        [
+          "piano-grid",
+          "piano-grid"
+        ],
+        [
+          "piano-models",
+          "piano-models"
+        ]
+      ]
+    },
+    {
+      "path": "cases/audio/mobimml-piano/report/synthetic.json",
+      "kind": "pipeline",
+      "runs": [
+        [
+          "采样钢琴",
+          "piano-synthetic"
+        ]
+      ]
+    },
+    {
+      "path": "cases/audio/mobimml-piano/report/real.json",
+      "kind": "pipeline",
+      "runs": [
+        [
+          "PianoVAM 2024 录音",
+          "piano-pianovam"
+        ],
+        [
+          "KRAISLER 01–10",
+          "piano-kraisler"
+        ]
+      ]
+    },
+    {
+      "path": "cases/audio/muscriptor/report/guitarset.json",
+      "kind": "pipeline",
+      "runs": [
+        [
+          "small-conditioned",
+          "guitar-small-conditioned"
+        ],
+        [
+          "small-unconditioned",
+          "guitar-small-unconditioned"
+        ],
+        [
+          "medium-fp16",
+          "guitar-medium-fp16"
+        ],
+        [
+          "medium-fp8",
+          "guitar-medium-fp8"
+        ]
+      ]
+    },
+    {
+      "path": "cases/audio/muscriptor/report/urmp-performances.json",
+      "kind": "pipeline",
+      "runs": [
+        [
+          "small-fp32",
+          "urmp-small-fp32"
+        ],
+        [
+          "small-fp32-beat",
+          "urmp-small-fp32-beat"
+        ],
+        [
+          "medium-fp16",
+          "urmp-medium-fp16"
+        ],
+        [
+          "medium-fp16-beat",
+          "urmp-medium-fp16-beat"
+        ],
+        [
+          "medium-fp8",
+          "urmp-medium-fp8"
+        ],
+        [
+          "medium-fp8-beat",
+          "urmp-medium-fp8-beat"
+        ]
+      ]
+    },
+    {
+      "path": "cases/audio/muscriptor/report/synthetic-instruments.json",
+      "kind": "pipeline",
+      "runs": [
+        [
+          "合成钢琴",
+          "muscriptor-synthetic"
+        ]
+      ]
+    },
+    {
+      "path": "cases/omr/report/expanded-x4.json",
+      "kind": "omr",
+      "runs": [
+        [
+          "copisteria",
+          "scan-x4-copisteria"
+        ],
+        [
+          "homr",
+          "scan-x4-homr"
+        ],
+        [
+          "audiveris",
+          "scan-x4-audiveris"
+        ]
+      ]
+    },
+    {
+      "path": "cases/audio/muscriptor/report/guitarset-beat.json",
+      "kind": "pipeline",
+      "runs": [
+        [
+          "guitarset-beat-this",
+          "guitar-beat"
+        ]
+      ]
+    },
+    {
+      "path": "cases/omr/report/converter-routes.json",
+      "kind": "omr",
+      "runs": [
+        [
+          "scan-original-copisteria|lilypond",
+          "scan-original-copisteria"
+        ],
+        [
+          "scan-original-copisteria|ossia",
+          "scan-original-copisteria-ossia"
+        ],
+        [
+          "scan-original-homr|lilypond",
+          "scan-original-homr"
+        ],
+        [
+          "scan-original-homr|ossia",
+          "scan-original-homr-ossia"
+        ],
+        [
+          "scan-original-audiveris|lilypond",
+          "scan-original-audiveris"
+        ],
+        [
+          "scan-original-audiveris|ossia",
+          "scan-original-audiveris-ossia"
+        ],
+        [
+          "scan-resize-2x-copisteria|lilypond",
+          "scan-resize-2x-copisteria"
+        ],
+        [
+          "scan-resize-2x-copisteria|ossia",
+          "scan-resize-2x-copisteria-ossia"
+        ],
+        [
+          "scan-resize-2x-homr|lilypond",
+          "scan-resize-2x-homr"
+        ],
+        [
+          "scan-resize-2x-homr|ossia",
+          "scan-resize-2x-homr-ossia"
+        ],
+        [
+          "scan-resize-2x-audiveris|lilypond",
+          "scan-resize-2x-audiveris"
+        ],
+        [
+          "scan-resize-2x-audiveris|ossia",
+          "scan-resize-2x-audiveris-ossia"
+        ],
+        [
+          "openscore-copisteria|lilypond",
+          "openscore-copisteria"
+        ],
+        [
+          "openscore-copisteria|ossia",
+          "openscore-copisteria-ossia"
+        ],
+        [
+          "openscore-homr|lilypond",
+          "openscore-homr"
+        ],
+        [
+          "openscore-homr|ossia",
+          "openscore-homr-ossia"
+        ],
+        [
+          "openscore-audiveris|lilypond",
+          "openscore-audiveris"
+        ],
+        [
+          "openscore-audiveris|ossia",
+          "openscore-audiveris-ossia"
+        ],
+        [
+          "openscore-audiveris-2x|lilypond",
+          "openscore-audiveris-2x"
+        ],
+        [
+          "openscore-audiveris-2x|ossia",
+          "openscore-audiveris-2x-ossia"
+        ],
+        [
+          "synthetic-omr-page|lilypond",
+          "synthetic-omr-page"
+        ],
+        [
+          "synthetic-omr-page|ossia",
+          "synthetic-omr-page-ossia"
+        ],
+        [
+          "synthetic-omr-blur|lilypond",
+          "synthetic-omr-blur"
+        ],
+        [
+          "synthetic-omr-blur|ossia",
+          "synthetic-omr-blur-ossia"
+        ],
+        [
+          "debussy-original|lilypond",
+          "debussy-original"
+        ],
+        [
+          "debussy-original|ossia",
+          "debussy-original-ossia"
+        ],
+        [
+          "debussy-low-resolution|lilypond",
+          "debussy-low-resolution"
+        ],
+        [
+          "debussy-low-resolution|ossia",
+          "debussy-low-resolution-ossia"
+        ],
+        [
+          "scan-x4-copisteria|lilypond",
+          "scan-x4-copisteria"
+        ],
+        [
+          "scan-x4-copisteria|ossia",
+          "scan-x4-copisteria-ossia"
+        ],
+        [
+          "scan-x4-homr|lilypond",
+          "scan-x4-homr"
+        ],
+        [
+          "scan-x4-homr|ossia",
+          "scan-x4-homr-ossia"
+        ],
+        [
+          "scan-x4-audiveris|lilypond",
+          "scan-x4-audiveris"
+        ],
+        [
+          "scan-x4-audiveris|ossia",
+          "scan-x4-audiveris-ossia"
+        ]
+      ]
+    },
+    {
+      "path": "cases/midi/report/converter-routes.json",
+      "kind": "pipeline",
+      "runs": [
+        [
+          "midi-corpus|lilypond",
+          "midi-corpus"
+        ],
+        [
+          "midi-corpus|ossia",
+          "midi-corpus-ossia"
+        ],
+        [
+          "midi-models|lilypond",
+          "midi-models"
+        ],
+        [
+          "midi-models|ossia",
+          "midi-models-ossia"
+        ],
+        [
+          "midi-piano|lilypond",
+          "midi-piano"
+        ],
+        [
+          "midi-piano|ossia",
+          "midi-piano-ossia"
+        ],
+        [
+          "midi-urmp|lilypond",
+          "midi-urmp"
+        ],
+        [
+          "midi-urmp|ossia",
+          "midi-urmp-ossia"
+        ],
+        [
+          "midi-synthetic|lilypond",
+          "midi-synthetic"
+        ],
+        [
+          "midi-synthetic|ossia",
+          "midi-synthetic-ossia"
+        ]
+      ]
+    },
+    {
+      "path": "cases/audio/report/converter-routes.json",
+      "kind": "pipeline",
+      "runs": [
+        [
+          "piano-grid|lilypond",
+          "piano-grid"
+        ],
+        [
+          "piano-grid|ossia",
+          "piano-grid-ossia"
+        ],
+        [
+          "piano-models|lilypond",
+          "piano-models"
+        ],
+        [
+          "piano-models|ossia",
+          "piano-models-ossia"
+        ],
+        [
+          "piano-synthetic|lilypond",
+          "piano-synthetic"
+        ],
+        [
+          "piano-synthetic|ossia",
+          "piano-synthetic-ossia"
+        ],
+        [
+          "piano-pianovam|lilypond",
+          "piano-pianovam"
+        ],
+        [
+          "piano-pianovam|ossia",
+          "piano-pianovam-ossia"
+        ],
+        [
+          "piano-kraisler|lilypond",
+          "piano-kraisler"
+        ],
+        [
+          "piano-kraisler|ossia",
+          "piano-kraisler-ossia"
+        ],
+        [
+          "guitar-small-conditioned|lilypond",
+          "guitar-small-conditioned"
+        ],
+        [
+          "guitar-small-conditioned|ossia",
+          "guitar-small-conditioned-ossia"
+        ],
+        [
+          "guitar-small-unconditioned|lilypond",
+          "guitar-small-unconditioned"
+        ],
+        [
+          "guitar-small-unconditioned|ossia",
+          "guitar-small-unconditioned-ossia"
+        ],
+        [
+          "guitar-medium-fp16|lilypond",
+          "guitar-medium-fp16"
+        ],
+        [
+          "guitar-medium-fp16|ossia",
+          "guitar-medium-fp16-ossia"
+        ],
+        [
+          "guitar-medium-fp8|lilypond",
+          "guitar-medium-fp8"
+        ],
+        [
+          "guitar-medium-fp8|ossia",
+          "guitar-medium-fp8-ossia"
+        ],
+        [
+          "urmp-small-fp32|lilypond",
+          "urmp-small-fp32"
+        ],
+        [
+          "urmp-small-fp32|ossia",
+          "urmp-small-fp32-ossia"
+        ],
+        [
+          "urmp-small-fp32-beat|lilypond",
+          "urmp-small-fp32-beat"
+        ],
+        [
+          "urmp-small-fp32-beat|ossia",
+          "urmp-small-fp32-beat-ossia"
+        ],
+        [
+          "urmp-medium-fp16|lilypond",
+          "urmp-medium-fp16"
+        ],
+        [
+          "urmp-medium-fp16|ossia",
+          "urmp-medium-fp16-ossia"
+        ],
+        [
+          "urmp-medium-fp16-beat|lilypond",
+          "urmp-medium-fp16-beat"
+        ],
+        [
+          "urmp-medium-fp16-beat|ossia",
+          "urmp-medium-fp16-beat-ossia"
+        ],
+        [
+          "urmp-medium-fp8|lilypond",
+          "urmp-medium-fp8"
+        ],
+        [
+          "urmp-medium-fp8|ossia",
+          "urmp-medium-fp8-ossia"
+        ],
+        [
+          "urmp-medium-fp8-beat|lilypond",
+          "urmp-medium-fp8-beat"
+        ],
+        [
+          "urmp-medium-fp8-beat|ossia",
+          "urmp-medium-fp8-beat-ossia"
+        ],
+        [
+          "muscriptor-synthetic|lilypond",
+          "muscriptor-synthetic"
+        ],
+        [
+          "muscriptor-synthetic|ossia",
+          "muscriptor-synthetic-ossia"
+        ],
+        [
+          "guitar-beat|lilypond",
+          "guitar-beat"
+        ],
+        [
+          "guitar-beat|ossia",
+          "guitar-beat-ossia"
+        ]
+      ]
+    },
+    {
+      "path": "cases/musicxml/report/complex-time.json",
+      "kind": "copy",
+      "runs": [
+        [
+          "musicxml-complex-time",
+          "musicxml-complex-time"
+        ]
+      ]
+    }
+  ],
+  "out_of_scope": [
+    "Remote OMR and loopback probes",
+    "Copisteria standalone and homr upstream comparisons",
+    "GuitarSet source audit and beat-only diagnostics",
+    "Instrument-specific synthetic audio probes",
+    "Platform installation, browser interaction and manual score review",
+    "Single-page 2× enhancement probes",
+    "PDF, multi-page single-case probes",
+    "Other model-specific benchmarks, decoder profiling and ignored native test suites"
+  ]
+}

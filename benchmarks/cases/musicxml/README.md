@@ -20,6 +20,19 @@ regular run prints all results even when they reveal a mismatch. The input hashe
 complete converter and probe logs are included in the JSON output. No network,
 model, existing data directory or Python package is required.
 
+The suite also runs `fixtures/debussy-f10-forward.musicxml` and
+`fixtures/debussy-f21-forward.musicxml` separately using `--only-inputs`.
+They reduce Copisteria revision `935a273ac188f733af745639a741adaaa180b118`
+recognition of low-resolution Debussy manuscript `12148_btv1b100758011`
+pages f10 and f21. The original recognized MusicXML SHA-256 values are
+`24184ece3dd40ec3aaa71f72bab2f4f79dfc47a31f8057d60cfff34c819c1250`
+and `4ebacde06757e4bab6b8bce379b0b2b08518ca3c1c15fef8c5dd652675252260`,
+respectively. Each reduced sample retains only a `forward` duration (48 or
+84) in a part without a `divisions` declaration. These are regression inputs
+from recognition output, not verified transcriptions of the manuscript. The
+Ossia worker currently raises `DurationException` on both; failures remain
+in the report. Empty-note fixtures do not produce a note F1 score.
+
 Check sustain timing between notes, staccato duration, dynamic velocities and
 an unfolded repeat in MIDI:
 

@@ -2,6 +2,7 @@
 
 from collections import defaultdict
 from dataclasses import dataclass
+import json
 
 
 @dataclass
@@ -76,7 +77,7 @@ def xml_note_f1(match):
         if not audit:
             return None
         total = audit["source_notes"] + audit["dest_notes"]
-        return 2 * audit[match] / total if total else 1
+        return 2 * audit[match] / total if total else None
     return score
 
 
@@ -92,6 +93,66 @@ SCORE_AUDIO = (
     ("播放 · 起音 F1", field("playback_performance_metrics.onset.f1")),
     ("播放 · 原始 note-off F1", field("playback_performance_metrics.onset_and_duration.f1")),
 )
+
+
+def converter_panels(load, kind, select=lambda _: True):
+    source = f"cases/{kind}/report/converter-routes.json"
+    try:
+        records = runs(load, source)
+    except (FileNotFoundError, KeyError):
+        return []
+    groups = defaultdict(dict)
+    for run in records:
+        name, separator, converter = run['label'].rpartition('|')
+        if not separator or converter not in ('lilypond', 'ossia') or converter in groups[name]:
+            raise ValueError('invalid converter comparison labels')
+        actual = run.get('provenance', {}).get('converter') if kind == 'omr' else run.get('musicxml_converter')
+        if actual != converter:
+            raise ValueError(f'converter provenance does not match label: {run["label"]}')
+        if kind != 'omr' and any(
+            case.get('musicxmlConverter') != converter or
+            (case.get('status') == 'ok' and case.get('report', {}).get('musicxmlConverter') != converter)
+            for case in run['cases']
+        ):
+            raise ValueError(f'case converter provenance does not match label: {run["label"]}')
+        groups[name][converter] = run['cases']
+    result = []
+    for name, rows in groups.items():
+        if set(rows) != {'lilypond', 'ossia'}:
+            raise ValueError(f'incomplete converter pair: {name}')
+        if not select(name):
+            continue
+        if kind == 'omr':
+            def key(case):
+                pair = omr_key(case)
+                recognition = case.get('recognized_sha256')
+                return (*pair, recognition) if pair and recognition else None
+            coverage = (("创建谱面", field('document_created')),
+                        ("重导出 MusicXML", lambda c: bool(field('exports.musicxml.sha256')(c))))
+            scores = (("播放 · 起音 F1", field('playback.metrics.onset.f1')),
+                      ("播放 · 起音＋时值 F1", field('playback.metrics.onset_and_duration.f1')))
+            note = '评分只配对识谱 MusicXML 哈希一致的样本；失败仍计入完成率。'
+        else:
+            reference = 'performance_reference' if kind == 'audio' else 'reference_midi'
+            def key(case, reference=reference, kind=kind):
+                pair = sample_key(reference)(case)
+                options = case.get('midiNotation')
+                if not pair or not options:
+                    return None
+                result = (*pair, json.dumps(options, sort_keys=True),
+                          json.dumps(case.get('audioOptions'), sort_keys=True))
+                if kind == 'audio':
+                    transcription = case.get('exports_sha256', {}).get('transcription.mid')
+                    return (*result, transcription) if transcription else None
+                return result
+            coverage = (OK,)
+            scores = SCORE_AUDIO if kind == 'audio' else SCORE_MIDI
+            note = ('评分只配对转写 MIDI 哈希一致的样本；失败仍计入完成率。' if kind == 'audio'
+                    else '相同输入、参考和记谱选项的端到端比较；中间记谱结果未单独核验。')
+        result.append(Panel(f'转换器对照 · {name}', (source,),
+                            {'LilyPond': rows['lilypond'], 'Ossia': rows['ossia']},
+                            key, coverage, scores, note))
+    return result
 
 
 def omr(load):
@@ -134,6 +195,7 @@ def omr(load):
         panels.append(Panel(title, (source,), by_run(records), key, coverage,
                             (("识别 · 音高起音时值 F1", field("metrics.recognition_structure.pitch_onset_duration.f1")),
                              *scores), note))
+    panels.extend(converter_panels(load, 'omr'))
     return panels
 
 
@@ -166,15 +228,17 @@ def midi(load):
     try:
         synthetic = runs(load, source)
     except (FileNotFoundError, KeyError):
-        return panels
-    panels.append(Panel("原创合成谱面 MIDI", (source,), by_run(synthetic), key, (OK,), SCORE_MIDI,
-                        "原创谱面生成的 MIDI；检查转换与播放保留，不代表真人演奏记谱质量。"))
+        synthetic = []
+    if synthetic:
+        panels.append(Panel("原创合成谱面 MIDI", (source,), by_run(synthetic), key, (OK,), SCORE_MIDI,
+                            "原创谱面生成的 MIDI；检查转换与播放保留，不代表真人演奏记谱质量。"))
+    panels.extend(converter_panels(load, 'midi'))
     return panels
 
 
 def musicxml(load):
     source = "cases/musicxml/report/converter-fixtures.json"
-    return [Panel("相同 MusicXML 测试谱", (source,),
+    panels = [Panel("相同 MusicXML 测试谱", (source,),
                   group(load(source)["cases"], lambda c: c["converter"]),
                   field("sha256"),
                   (("转换成功", lambda c: c.get("convert_exit") == 0),
@@ -182,6 +246,17 @@ def musicxml(load):
                   (("起音 F1", xml_note_f1("onset_match")),
                    ("起音＋时值 F1", xml_note_f1("duration_and_onset_match"))),
                   "F1 根据参考谱和转换后谱面的音符匹配情况计算。")]
+    complex_source = 'cases/musicxml/report/complex-time.json'
+    try:
+        cases = load(complex_source)['cases']
+    except (FileNotFoundError, KeyError):
+        return panels
+    panels.append(Panel('手稿识别复杂时值 · 简化样本', (complex_source,),
+                        group(cases, lambda c: c['converter']), field('sha256'),
+                        (("转换成功", lambda c: c.get('convert_exit') == 0),
+                         ("探针成功", lambda c: c.get('probe_exit') == 0)), (),
+                        '样本归约自手稿识别输出，仅检查转换及探针，不评价音符或版面。'))
+    return panels
 
 
 def piano(load):
@@ -228,6 +303,7 @@ def piano(load):
                                 ("转写 · 作者发声标签 F1", field("author_frame_metrics.author_frame_output_raw.onset_and_duration.f1")),
                                 ("播放 · 双方踏板延长 F1", field("playback_pedal_metrics.both_pedal_extended.onset_and_duration.f1"))),
                             "按键时值使用 MIDI note-off；踏板时值及 PianoVAM 作者发声标签均由 MIDI 踏板推导，非实测声学终点。训练重叠未知。"))
+    panels.extend(converter_panels(load, 'audio', lambda name: name.startswith('piano-')))
     return panels
 
 
@@ -259,11 +335,12 @@ def muscriptor(load):
     try:
         synthetic = runs(load, source)
     except (FileNotFoundError, KeyError):
-        return panels
+        synthetic = []
     for run in synthetic:
         panels.append(Panel(f"原创合成 · {run['label']}", (source,), {run["label"]: run["cases"]},
                             sample_key("performance_reference"), (OK,), SCORE_AUDIO,
                             "指定乐器采样合成；训练重叠与真实演奏表现不能由此推断。"))
+    panels.extend(converter_panels(load, 'audio', lambda name: not name.startswith('piano-')))
     return panels
 
 

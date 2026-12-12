@@ -19,7 +19,7 @@ class SummaryTest(unittest.TestCase):
             root = Path(tmp)
             manifest = {key: "same" for key in (
                 "cli_sha256", "engine_resources_sha256", "cases_sha256", "sample_catalog_sha256",
-                "runner_sha256", "scorer_sha256", "pitch_scorer_sha256", "midi_reader_sha256",
+                "runner_sha256", "backend_helper_sha256", "scorer_sha256", "pitch_scorer_sha256", "midi_reader_sha256",
                 "input_deriver_sha256", "input_mode", "converter", "os", "machine", "python", "mido", "pillow")}
             manifest.update(service="homr", model_revision_directory="rev", model_sha256={"file": "hash"},
                             tessdata_sha256={}, enhancement_sha256={}, input_ids=["a"])
