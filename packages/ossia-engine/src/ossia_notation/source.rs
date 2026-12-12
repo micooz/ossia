@@ -121,9 +121,11 @@ pub(crate) fn set_instruments_and_pedal(
         .ok_or_else(|| AppError::unsupported("converted notation is missing its score"))?;
     if !source[cursor..].contains(".instrumentName") {
         let staff = regex::Regex::new(
-            r#"\\new\s+Staff\s*=\s*(?:"[^"]+"|[A-Za-z][A-Za-z0-9_-]*)\s*\{\s*<<"#,
+            r#"\\new\s+Staff\s*=\s*(?:"[^"]+"|[A-Za-z][A-Za-z0-9_-]*)\s*(?:\\with\s*\{[^{}]*\}\s*)?\{"#,
         )
         .unwrap();
+        let tokens = ossia_score::tokenize(&source);
+        let mut settings = Vec::new();
         for (&instrument, part_pedal) in instruments.iter().zip(pedal) {
             for staff_index in 0..if instrument == NotationInstrument::Piano {
                 2
@@ -133,7 +135,22 @@ pub(crate) fn set_instruments_and_pedal(
                 let found = staff.find_at(&source, cursor).ok_or_else(|| {
                     AppError::unsupported("converted notation has no identifiable staff")
                 })?;
-                let end = found.end();
+                // Each measure can have its own << ... >>. The pedal must
+                // run in parallel with the entire sequential staff body.
+                let start = found.end() - 1;
+                let first = tokens.partition_point(|token| token.byte_start < start);
+                let mut depth = 0;
+                let end = tokens[first..]
+                    .iter()
+                    .find_map(|token| {
+                        match token.raw.as_str() {
+                            "{" => depth += 1,
+                            "}" => depth -= 1,
+                            _ => return None,
+                        }
+                        (depth == 0).then_some(token.byte_end)
+                    })
+                    .ok_or_else(|| AppError::unsupported("converted staff has no closing brace"))?;
                 let insertion = format!(
                     "\n      \\new Voice {{ \\set Staff.midiInstrument = \"{}\" }}{}",
                     names(instrument).1,
@@ -143,9 +160,13 @@ pub(crate) fn set_instruments_and_pedal(
                         String::new()
                     }
                 );
-                source.insert_str(end, &insertion);
-                cursor = end + insertion.len();
+                settings.push((start, end, insertion));
+                cursor = end;
             }
+        }
+        for (start, end, insertion) in settings.into_iter().rev() {
+            source.insert_str(end, " >>");
+            source.insert_str(start, &format!("<<{insertion} "));
         }
         return Ok(source);
     }
