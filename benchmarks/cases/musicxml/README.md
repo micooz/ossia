@@ -29,9 +29,12 @@ pages f10 and f21. The original recognized MusicXML SHA-256 values are
 and `4ebacde06757e4bab6b8bce379b0b2b08518ca3c1c15fef8c5dd652675252260`,
 respectively. Each reduced sample retains only a `forward` duration (48 or
 84) in a part without a `divisions` declaration. These are regression inputs
-from recognition output, not verified transcriptions of the manuscript. The
-Ossia worker currently raises `DurationException` on both; failures remain
-in the report. Empty-note fixtures do not produce a note F1 score.
+from recognition output. Their musical accuracy has not been verified.
+Both converters must preserve a positive spacer and a matching score end.
+For an isolated forward with declared divisions the benchmark also checks
+the exact length. Without divisions, the report leaves the expected length
+unset. The Ossia worker's own tests verify its default time unit. Empty
+fixtures have no note F1 score or staff mapping for implicit clefs.
 
 Check sustain timing between notes, staccato duration, dynamic velocities and
 an unfolded repeat in MIDI:
@@ -47,11 +50,10 @@ the folded score once, as verified by `native_playback_records_folded_volta_repe
 
 The script invokes the same worker as the product and the bundled converter
 directly, then uses the Ossia LilyPond event probe. It compares note pitch,
-onset and duration, ties, clefs and note voice grouping within measures. The
-expression fixture additionally checks for specific LilyPond source markers;
-these are targeted presence checks, not a general MusicXML semantic parser.
-The probe runs without page output: it does not check visual layout, lyrics
-placement, audio, or interactive editing. The XML audit is intended for the
+onset and duration, ties, clefs, slur endpoints and note grouping within
+measures. The input determines which lyrics, repeat, dynamics, pedal and
+staccato markers to check. These presence checks do not assess layout,
+playback or interactive editing. The XML audit is intended for the
 included partwise single-part fixtures and similarly structured piano inputs;
 staff and voice identifiers in independent parts may collide. Microtonal pitch,
 grace notes, all rest events, and cross-measure voice identity are not audited.

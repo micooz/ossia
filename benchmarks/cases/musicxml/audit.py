@@ -4,7 +4,22 @@ from fractions import Fraction as F
 import json, xml.etree.ElementTree as ET
 STEP=dict(zip('CDEFGAB',(0,2,4,5,7,9,11)))
 
+def slur_pairs(events):
+    """Compare endpoints, allowing each converter to choose its own IDs."""
+    active = {}
+    pairs = Counter()
+    for key, action, time in events:
+        if action == "start" and key not in active:
+            active[key] = time
+        elif action == "stop" and key in active:
+            pairs[active.pop(key), time] += 1
+        else:
+            return None
+    return None if active else pairs
+
+
 def parse_xml(path):
+    slurs = []
     notes=[]; clefs=defaultdict(dict); boundaries=[]
     for part in ET.parse(path).getroot().findall('part'):
         origin=F(0); div=1; nstaff=1
@@ -19,9 +34,18 @@ def parse_xml(path):
                         sign=c.findtext('sign'); line=int(c.findtext('line',{'G':'2','F':'4','C':'3'}.get(sign,'3')))
                         glyph=('clefs.'+sign,2*(line-3),int(c.findtext('clef-octave-change','0'))*7)
                         for sid in ([c.get('number')] if c.get('number') else map(str,range(1,nstaff+1))): clefs[sid][origin+cur]=glyph
-                elif el.tag=='note' and el.find('grace') is None:
+                elif el.tag=='note':
+                    grace = el.find('grace') is not None
+                    if grace:
+                        duration = F(0)
                     if el.find('chord') is None: chord=cur;cur+=duration
                     high=max(high,chord+duration)
+                    for slur in el.findall('notations/slur'):
+                        if slur.get('type') in ('start', 'stop'):
+                            key = (part.get('id'), slur.get('number', '1'))
+                            slurs.append((key, slur.get('type'), origin + chord))
+                    if grace:
+                        continue
                     p=el.find('pitch')
                     if p is not None:
                         pitch=12*(1+int(p.findtext('octave')))+STEP[p.findtext('step')]+F(p.findtext('alter','0'))
@@ -30,13 +54,17 @@ def parse_xml(path):
                 elif el.tag=='backup':cur-=duration
                 elif el.tag=='forward':cur+=duration;high=max(high,cur)
             origin+=high
-    return notes,clefs,boundaries
+    return notes,clefs,boundaries,slur_pairs(slurs)
 
 def parse_ly(path):
+    slurs = []
     contexts={}; notes=[]; tied=set(); clefs=defaultdict(dict)
     for line in path.read_text().splitlines():
         e=json.loads(line)
         if e[0]=='context': contexts[e[1]]=(e[2],e[3],e[4]); continue
+        if e[0] == 'slur-event':
+            direction, number = e[4]
+            slurs.append(((e[1], number), 'start' if direction == -1 else 'stop', 4*F(*e[2][0])))
         if e[0]=='clef':
             glyph,line,trans=e[4];clefs[e[1]][4*F(*e[2][0])]=(glyph.removesuffix('_change'),line,trans)
         if e[0] not in ('note','tied-head') or F(*e[2][1]):continue
@@ -45,7 +73,7 @@ def parse_ly(path):
         parent=cid
         while parent in contexts and contexts[parent][1] not in ('Staff','TabStaff','RhythmicStaff'): parent=contexts[parent][0]
         notes.append((pitch,pos,4*F(*p[1][0]),str(cid),str(parent)))
-    return [(*n,(int(n[3]),n[1],n[0]) in tied) for n in notes],{str(k):v for k,v in clefs.items()},contexts
+    return [(*n,(int(n[3]),n[1],n[0]) in tied) for n in notes],{str(k):v for k,v in clefs.items()},contexts,slur_pairs(slurs)
 
 def pairs(src,dst,field):
     left=sorted({x[field] for x in src}); right=sorted({x[field] for x in dst})
@@ -78,7 +106,7 @@ def purify(clefs, mapped=None):
     return Counter(out)
 
 def evaluate(d):
-    a,ac,boundaries=parse_xml(d/'input.musicxml'); b,bc,contexts=parse_ly(d/'notation.jsonl')
+    a,ac,boundaries,source_slurs=parse_xml(d/'input.musicxml'); b,bc,contexts,dest_slurs=parse_ly(d/'notation.jsonl')
     aa=Counter(n[:2] for n in a);bb=Counter(n[:2] for n in b)
     al=Counter(n[:3] for n in a);bl=Counter(n[:3] for n in b)
     at=Counter(n[:3] for n in a if n[5]);bt=Counter(n[:3] for n in b if n[5])
@@ -94,5 +122,9 @@ def evaluate(d):
         if len({n[3] for n in bg[i]})>18:local_unchecked+=1;continue
         local_voice+=pairs(group,bg[i],3)[1]
     inv={v:k for k,v in sm.items()}
+    # Staff mapping needs pitched notes. Without a source clef or any
+    # notes there is no reference staff to compare.
+    unmapped = sorted(set(bc)-set(inv)) if a or b or ac else []
     cs=purify(ac);cd=purify(bc,inv)
-    return {'source_notes':len(a),'dest_notes':len(b),'onset_match':sum((aa&bb).values()),'duration_and_onset_match':sum((al&bl).values()),'ties_source':sum(at.values()),'ties_dest':sum(bt.values()),'ties_matched':sum((at&bt).values()),'voice_matched_notes_global_context':vscore if len(set(n[3] for n in b))<=18 else None,'voice_matched_notes_per_measure':local_voice,'voice_unchecked_measures':local_unchecked,'source_voices':len(set(n[3] for n in a)),'dest_voices':len(set(n[3] for n in b)),'voice_map':vm,'staff_map':sm,'source_clefs_including_initial':sum(cs.values()),'dest_clefs_including_initial_mapped':sum(cd.values()),'clefs_matched':sum((cs&cd).values()),'unmapped_dest_clef_staffs':sorted(set(bc)-set(inv))}
+    return {'source_notes':len(a),'dest_notes':len(b),'onset_match':sum((aa&bb).values()),'duration_and_onset_match':sum((al&bl).values()),'ties_source':sum(at.values()),'ties_dest':sum(bt.values()),'ties_matched':sum((at&bt).values()),'voice_matched_notes_global_context':vscore if len(set(n[3] for n in b))<=18 else None,'voice_matched_notes_per_measure':local_voice,'voice_unchecked_measures':local_unchecked,'source_voices':len(set(n[3] for n in a)),'dest_voices':len(set(n[3] for n in b)),'voice_map':vm,'staff_map':sm,'source_clefs_including_initial':sum(cs.values()),'dest_clefs_including_initial_mapped':sum(cd.values()),'clefs_matched':sum((cs&cd).values()),'unmapped_dest_clef_staffs':unmapped,
+            'slurs_matched':source_slurs is not None and source_slurs == dest_slurs}
