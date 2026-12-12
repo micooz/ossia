@@ -3,69 +3,14 @@
 //!
 //! A meter is written `3/8`, `slow 6/8`, `3/8+2/8` or `3+2/8`, the last
 //! sharing one denominator among the numerators before it. The division
-//! options are what [`super::MeterTerminal::partition_options`] chooses
+//! options are what the meter parser chooses
 //! among, in music21's order of preference.
-
-use num::integer::Integer;
 
 use crate::defaults::UnsignedIntegerType;
 
 /// The denominators music21 will write a meter in, in order: music21's
 /// `validDenominators`.
 pub const VALID_DENOMINATORS: [UnsignedIntegerType; 8] = [1, 2, 4, 8, 16, 32, 64, 128];
-
-/// How a meter's beat is felt, from the word written before it: music21's
-/// `MeterDivision`.
-#[derive(Clone, Copy, Debug, Default, Eq, Hash, PartialEq)]
-pub enum MeterDivision {
-    /// `fast 6/8`: the beat is the dotted quarter.
-    Fast,
-    /// `slow 6/8`: the beat is the eighth.
-    Slow,
-    /// No word: the meter's own reading.
-    #[default]
-    None,
-}
-
-impl MeterDivision {}
-
-/// A meter read from text: music21's `MeterTerminalTuple`.
-#[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
-pub struct SlashMeter {
-    /// The number of units.
-    pub numerator: UnsignedIntegerType,
-    /// The unit, as a note value: `8` for eighths.
-    pub denominator: UnsignedIntegerType,
-    /// The word written before it, if any.
-    pub division: MeterDivision,
-}
-
-/// Why a meter written as text could not be read, each the exception
-/// music21 raises, with its message.
-#[derive(Clone, Debug, Eq, PartialEq)]
-pub enum SlashError {
-    /// No `n/d` in it, or a numerator with no denominator after it:
-    /// music21's `MeterException`.
-    Meter(String),
-    /// A part with a slash that is not `n/d`: music21's
-    /// `TimeSignatureException`.
-    TimeSignature(String),
-    /// A part with no slash that is not a number: music21's plain
-    /// `Music21Exception`.
-    Unreadable(String),
-}
-
-impl std::fmt::Display for SlashError {
-    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        match self {
-            Self::Meter(message) | Self::TimeSignature(message) | Self::Unreadable(message) => {
-                formatter.write_str(message)
-            }
-        }
-    }
-}
-
-impl std::error::Error for SlashError {}
 
 /// The same ratio in shorter notes, while the denominator allows: music21's
 /// `divisionOptionsFractionsUpward`.

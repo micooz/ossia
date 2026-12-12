@@ -1,16 +1,5 @@
-//! Articulations: music21's `articulations` module.
-//!
-//! An articulation is a mark on a note that says how it is played: how much
-//! louder, how much shorter, and, when a note is split across a tie, which
-//! part keeps the mark. music21 has a class for each; they differ in those
-//! numbers, and a few carry a field or two more -- a fingering's finger, a
-//! string or fret number, a bend -- so here an [`Articulation`] is those
-//! values and an [`ArticulationKind`] names the class they started as.
-//!
-//! music21's hammer-on and pull-off are spanners joining two notes rather
-//! than marks on one, and are not articulations here.
+//! Articulations and technical marks attached to MusicXML notes.
 
-use crate::common::stringtools::camel_case_to_hyphen;
 use crate::defaults::{FloatType, IntegerType};
 use crate::interval::ChromaticInterval;
 
@@ -18,7 +7,6 @@ use crate::interval::ChromaticInterval;
 /// hand is written with (`p`, `i`, `m`, `a`) or anything else a score writes.
 /// music21 keeps whichever the score gave, as a number where it reads as one.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
-#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub enum Finger {
     /// A finger by number.
     Number(IntegerType),
@@ -43,8 +31,6 @@ struct KindRow {
     /// Its ancestors up to `Articulation`, in music21's method resolution
     /// order.
     parents: &'static [&'static str],
-    volume_shift: FloatType,
-    length_shift: FloatType,
     tie_attach: &'static str,
     /// The fields past the base ones music21's class carries, by music21's
     /// name for them.
@@ -53,7 +39,6 @@ struct KindRow {
 
 /// One of music21's articulation classes.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub enum ArticulationKind {
     /// music21's `articulations.Articulation`.
     Articulation,
@@ -168,8 +153,6 @@ const KINDS: [KindRow; 52] = [
         kind: ArticulationKind::Articulation,
         class: "Articulation",
         parents: &[],
-        volume_shift: 0.0,
-        length_shift: 1.0,
         tie_attach: "first",
         fields: &[],
     },
@@ -177,8 +160,6 @@ const KINDS: [KindRow; 52] = [
         kind: ArticulationKind::Caesura,
         class: "Caesura",
         parents: &["Articulation"],
-        volume_shift: 0.0,
-        length_shift: 1.0,
         tie_attach: "first",
         fields: &[],
     },
@@ -186,8 +167,6 @@ const KINDS: [KindRow; 52] = [
         kind: ArticulationKind::DynamicArticulation,
         class: "DynamicArticulation",
         parents: &["Articulation"],
-        volume_shift: 0.0,
-        length_shift: 1.0,
         tie_attach: "first",
         fields: &[],
     },
@@ -195,8 +174,6 @@ const KINDS: [KindRow; 52] = [
         kind: ArticulationKind::LengthArticulation,
         class: "LengthArticulation",
         parents: &["Articulation"],
-        volume_shift: 0.0,
-        length_shift: 1.0,
         tie_attach: "last",
         fields: &[],
     },
@@ -204,8 +181,6 @@ const KINDS: [KindRow; 52] = [
         kind: ArticulationKind::PitchArticulation,
         class: "PitchArticulation",
         parents: &["Articulation"],
-        volume_shift: 0.0,
-        length_shift: 1.0,
         tie_attach: "first",
         fields: &[],
     },
@@ -213,8 +188,6 @@ const KINDS: [KindRow; 52] = [
         kind: ArticulationKind::TechnicalIndication,
         class: "TechnicalIndication",
         parents: &["Articulation"],
-        volume_shift: 0.0,
-        length_shift: 1.0,
         tie_attach: "first",
         fields: &[],
     },
@@ -222,8 +195,6 @@ const KINDS: [KindRow; 52] = [
         kind: ArticulationKind::TimbreArticulation,
         class: "TimbreArticulation",
         parents: &["Articulation"],
-        volume_shift: 0.0,
-        length_shift: 1.0,
         tie_attach: "first",
         fields: &[],
     },
@@ -231,8 +202,6 @@ const KINDS: [KindRow; 52] = [
         kind: ArticulationKind::Accent,
         class: "Accent",
         parents: &["DynamicArticulation", "Articulation"],
-        volume_shift: 0.1,
-        length_shift: 1.0,
         tie_attach: "first",
         fields: &[],
     },
@@ -240,8 +209,6 @@ const KINDS: [KindRow; 52] = [
         kind: ArticulationKind::Bowing,
         class: "Bowing",
         parents: &["TechnicalIndication", "Articulation"],
-        volume_shift: 0.0,
-        length_shift: 1.0,
         tie_attach: "first",
         fields: &[],
     },
@@ -249,8 +216,6 @@ const KINDS: [KindRow; 52] = [
         kind: ArticulationKind::BreathMark,
         class: "BreathMark",
         parents: &["LengthArticulation", "Articulation"],
-        volume_shift: 0.0,
-        length_shift: 0.7,
         tie_attach: "last",
         fields: &["symbol"],
     },
@@ -258,8 +223,6 @@ const KINDS: [KindRow; 52] = [
         kind: ArticulationKind::DetachedLegato,
         class: "DetachedLegato",
         parents: &["LengthArticulation", "Articulation"],
-        volume_shift: 0.0,
-        length_shift: 0.9,
         tie_attach: "last",
         fields: &[],
     },
@@ -267,8 +230,6 @@ const KINDS: [KindRow; 52] = [
         kind: ArticulationKind::Fingering,
         class: "Fingering",
         parents: &["TechnicalIndication", "Articulation"],
-        volume_shift: 0.0,
-        length_shift: 1.0,
         tie_attach: "first",
         fields: &["alternate", "fingerNumber", "substitution"],
     },
@@ -276,8 +237,6 @@ const KINDS: [KindRow; 52] = [
         kind: ArticulationKind::FretIndication,
         class: "FretIndication",
         parents: &["TechnicalIndication", "Articulation"],
-        volume_shift: 0.0,
-        length_shift: 1.0,
         tie_attach: "first",
         fields: &["number"],
     },
@@ -285,8 +244,6 @@ const KINDS: [KindRow; 52] = [
         kind: ArticulationKind::HandbellIndication,
         class: "HandbellIndication",
         parents: &["TechnicalIndication", "Articulation"],
-        volume_shift: 0.0,
-        length_shift: 1.0,
         tie_attach: "first",
         fields: &[],
     },
@@ -294,8 +251,6 @@ const KINDS: [KindRow; 52] = [
         kind: ArticulationKind::Harmonic,
         class: "Harmonic",
         parents: &["TechnicalIndication", "Articulation"],
-        volume_shift: 0.0,
-        length_shift: 1.0,
         tie_attach: "first",
         fields: &[],
     },
@@ -303,8 +258,6 @@ const KINDS: [KindRow; 52] = [
         kind: ArticulationKind::HarpIndication,
         class: "HarpIndication",
         parents: &["TechnicalIndication", "Articulation"],
-        volume_shift: 0.0,
-        length_shift: 1.0,
         tie_attach: "first",
         fields: &[],
     },
@@ -312,8 +265,6 @@ const KINDS: [KindRow; 52] = [
         kind: ArticulationKind::IndeterminateSlide,
         class: "IndeterminateSlide",
         parents: &["PitchArticulation", "Articulation"],
-        volume_shift: 0.0,
-        length_shift: 1.0,
         tie_attach: "first",
         fields: &[],
     },
@@ -321,8 +272,6 @@ const KINDS: [KindRow; 52] = [
         kind: ArticulationKind::OrganIndication,
         class: "OrganIndication",
         parents: &["TechnicalIndication", "Articulation"],
-        volume_shift: 0.0,
-        length_shift: 1.0,
         tie_attach: "first",
         fields: &["substitution"],
     },
@@ -330,8 +279,6 @@ const KINDS: [KindRow; 52] = [
         kind: ArticulationKind::Staccato,
         class: "Staccato",
         parents: &["LengthArticulation", "Articulation"],
-        volume_shift: 0.05,
-        length_shift: 0.7,
         tie_attach: "last",
         fields: &[],
     },
@@ -339,8 +286,6 @@ const KINDS: [KindRow; 52] = [
         kind: ArticulationKind::Tenuto,
         class: "Tenuto",
         parents: &["LengthArticulation", "Articulation"],
-        volume_shift: -0.05,
-        length_shift: 1.1,
         tie_attach: "last",
         fields: &[],
     },
@@ -348,8 +293,6 @@ const KINDS: [KindRow; 52] = [
         kind: ArticulationKind::Unstress,
         class: "Unstress",
         parents: &["DynamicArticulation", "Articulation"],
-        volume_shift: -0.05,
-        length_shift: 1.0,
         tie_attach: "first",
         fields: &[],
     },
@@ -357,8 +300,6 @@ const KINDS: [KindRow; 52] = [
         kind: ArticulationKind::WindIndication,
         class: "WindIndication",
         parents: &["TechnicalIndication", "Articulation"],
-        volume_shift: 0.0,
-        length_shift: 1.0,
         tie_attach: "first",
         fields: &[],
     },
@@ -366,8 +307,6 @@ const KINDS: [KindRow; 52] = [
         kind: ArticulationKind::BrassIndication,
         class: "BrassIndication",
         parents: &["WindIndication", "TechnicalIndication", "Articulation"],
-        volume_shift: 0.0,
-        length_shift: 1.0,
         tie_attach: "first",
         fields: &[],
     },
@@ -375,8 +314,6 @@ const KINDS: [KindRow; 52] = [
         kind: ArticulationKind::Doit,
         class: "Doit",
         parents: &["IndeterminateSlide", "PitchArticulation", "Articulation"],
-        volume_shift: 0.0,
-        length_shift: 1.0,
         tie_attach: "last",
         fields: &[],
     },
@@ -384,8 +321,6 @@ const KINDS: [KindRow; 52] = [
         kind: ArticulationKind::DownBow,
         class: "DownBow",
         parents: &["Bowing", "TechnicalIndication", "Articulation"],
-        volume_shift: 0.0,
-        length_shift: 1.0,
         tie_attach: "first",
         fields: &[],
     },
@@ -393,8 +328,6 @@ const KINDS: [KindRow; 52] = [
         kind: ArticulationKind::Falloff,
         class: "Falloff",
         parents: &["IndeterminateSlide", "PitchArticulation", "Articulation"],
-        volume_shift: 0.0,
-        length_shift: 1.0,
         tie_attach: "last",
         fields: &[],
     },
@@ -402,8 +335,6 @@ const KINDS: [KindRow; 52] = [
         kind: ArticulationKind::FretBend,
         class: "FretBend",
         parents: &["FretIndication", "TechnicalIndication", "Articulation"],
-        volume_shift: 0.0,
-        length_shift: 1.0,
         tie_attach: "first",
         fields: &["bendAlter", "number", "preBend", "release", "withBar"],
     },
@@ -411,8 +342,6 @@ const KINDS: [KindRow; 52] = [
         kind: ArticulationKind::FretTap,
         class: "FretTap",
         parents: &["FretIndication", "TechnicalIndication", "Articulation"],
-        volume_shift: 0.0,
-        length_shift: 1.0,
         tie_attach: "first",
         fields: &["number"],
     },
@@ -420,8 +349,6 @@ const KINDS: [KindRow; 52] = [
         kind: ArticulationKind::HarpFingerNails,
         class: "HarpFingerNails",
         parents: &["HarpIndication", "TechnicalIndication", "Articulation"],
-        volume_shift: 0.0,
-        length_shift: 1.0,
         tie_attach: "first",
         fields: &[],
     },
@@ -429,8 +356,6 @@ const KINDS: [KindRow; 52] = [
         kind: ArticulationKind::OpenString,
         class: "OpenString",
         parents: &["Bowing", "TechnicalIndication", "Articulation"],
-        volume_shift: 0.0,
-        length_shift: 1.0,
         tie_attach: "first",
         fields: &[],
     },
@@ -438,8 +363,6 @@ const KINDS: [KindRow; 52] = [
         kind: ArticulationKind::OrganHeel,
         class: "OrganHeel",
         parents: &["OrganIndication", "TechnicalIndication", "Articulation"],
-        volume_shift: 0.0,
-        length_shift: 1.0,
         tie_attach: "first",
         fields: &["substitution"],
     },
@@ -447,8 +370,6 @@ const KINDS: [KindRow; 52] = [
         kind: ArticulationKind::OrganToe,
         class: "OrganToe",
         parents: &["OrganIndication", "TechnicalIndication", "Articulation"],
-        volume_shift: 0.0,
-        length_shift: 1.0,
         tie_attach: "first",
         fields: &["substitution"],
     },
@@ -456,8 +377,6 @@ const KINDS: [KindRow; 52] = [
         kind: ArticulationKind::Pizzicato,
         class: "Pizzicato",
         parents: &["Bowing", "TechnicalIndication", "Articulation"],
-        volume_shift: 0.0,
-        length_shift: 1.0,
         tie_attach: "first",
         fields: &[],
     },
@@ -465,8 +384,6 @@ const KINDS: [KindRow; 52] = [
         kind: ArticulationKind::Plop,
         class: "Plop",
         parents: &["IndeterminateSlide", "PitchArticulation", "Articulation"],
-        volume_shift: 0.0,
-        length_shift: 1.0,
         tie_attach: "first",
         fields: &[],
     },
@@ -474,8 +391,6 @@ const KINDS: [KindRow; 52] = [
         kind: ArticulationKind::Scoop,
         class: "Scoop",
         parents: &["IndeterminateSlide", "PitchArticulation", "Articulation"],
-        volume_shift: 0.0,
-        length_shift: 1.0,
         tie_attach: "first",
         fields: &[],
     },
@@ -483,8 +398,6 @@ const KINDS: [KindRow; 52] = [
         kind: ArticulationKind::Staccatissimo,
         class: "Staccatissimo",
         parents: &["Staccato", "LengthArticulation", "Articulation"],
-        volume_shift: 0.05,
-        length_shift: 0.5,
         tie_attach: "last",
         fields: &[],
     },
@@ -492,8 +405,6 @@ const KINDS: [KindRow; 52] = [
         kind: ArticulationKind::Stopped,
         class: "Stopped",
         parents: &["WindIndication", "TechnicalIndication", "Articulation"],
-        volume_shift: 0.0,
-        length_shift: 1.0,
         tie_attach: "first",
         fields: &[],
     },
@@ -501,8 +412,6 @@ const KINDS: [KindRow; 52] = [
         kind: ArticulationKind::Stress,
         class: "Stress",
         parents: &["DynamicArticulation", "LengthArticulation", "Articulation"],
-        volume_shift: 0.05,
-        length_shift: 1.1,
         tie_attach: "last",
         fields: &[],
     },
@@ -510,8 +419,6 @@ const KINDS: [KindRow; 52] = [
         kind: ArticulationKind::StringIndication,
         class: "StringIndication",
         parents: &["Bowing", "TechnicalIndication", "Articulation"],
-        volume_shift: 0.0,
-        length_shift: 1.0,
         tie_attach: "first",
         fields: &["number"],
     },
@@ -519,8 +426,6 @@ const KINDS: [KindRow; 52] = [
         kind: ArticulationKind::StringThumbPosition,
         class: "StringThumbPosition",
         parents: &["Bowing", "TechnicalIndication", "Articulation"],
-        volume_shift: 0.0,
-        length_shift: 1.0,
         tie_attach: "first",
         fields: &[],
     },
@@ -528,8 +433,6 @@ const KINDS: [KindRow; 52] = [
         kind: ArticulationKind::StrongAccent,
         class: "StrongAccent",
         parents: &["Accent", "DynamicArticulation", "Articulation"],
-        volume_shift: 0.15,
-        length_shift: 1.0,
         tie_attach: "first",
         fields: &["pointDirection"],
     },
@@ -537,8 +440,6 @@ const KINDS: [KindRow; 52] = [
         kind: ArticulationKind::TonguingIndication,
         class: "TonguingIndication",
         parents: &["WindIndication", "TechnicalIndication", "Articulation"],
-        volume_shift: 0.0,
-        length_shift: 1.0,
         tie_attach: "first",
         fields: &[],
     },
@@ -546,8 +447,6 @@ const KINDS: [KindRow; 52] = [
         kind: ArticulationKind::UpBow,
         class: "UpBow",
         parents: &["Bowing", "TechnicalIndication", "Articulation"],
-        volume_shift: 0.0,
-        length_shift: 1.0,
         tie_attach: "first",
         fields: &[],
     },
@@ -555,8 +454,6 @@ const KINDS: [KindRow; 52] = [
         kind: ArticulationKind::WoodwindIndication,
         class: "WoodwindIndication",
         parents: &["WindIndication", "TechnicalIndication", "Articulation"],
-        volume_shift: 0.0,
-        length_shift: 1.0,
         tie_attach: "first",
         fields: &[],
     },
@@ -569,8 +466,6 @@ const KINDS: [KindRow; 52] = [
             "TechnicalIndication",
             "Articulation",
         ],
-        volume_shift: 0.0,
-        length_shift: 1.0,
         tie_attach: "first",
         fields: &[],
     },
@@ -583,8 +478,6 @@ const KINDS: [KindRow; 52] = [
             "TechnicalIndication",
             "Articulation",
         ],
-        volume_shift: 0.0,
-        length_shift: 1.0,
         tie_attach: "first",
         fields: &["alternate", "fingerNumber", "number", "substitution"],
     },
@@ -592,8 +485,6 @@ const KINDS: [KindRow; 52] = [
         kind: ArticulationKind::NailPizzicato,
         class: "NailPizzicato",
         parents: &["Pizzicato", "Bowing", "TechnicalIndication", "Articulation"],
-        volume_shift: 0.0,
-        length_shift: 1.0,
         tie_attach: "first",
         fields: &[],
     },
@@ -601,8 +492,6 @@ const KINDS: [KindRow; 52] = [
         kind: ArticulationKind::SnapPizzicato,
         class: "SnapPizzicato",
         parents: &["Pizzicato", "Bowing", "TechnicalIndication", "Articulation"],
-        volume_shift: 0.0,
-        length_shift: 1.0,
         tie_attach: "first",
         fields: &[],
     },
@@ -610,8 +499,6 @@ const KINDS: [KindRow; 52] = [
         kind: ArticulationKind::StringHarmonic,
         class: "StringHarmonic",
         parents: &["Bowing", "Harmonic", "TechnicalIndication", "Articulation"],
-        volume_shift: 0.0,
-        length_shift: 1.0,
         tie_attach: "first",
         fields: &["harmonicType", "pitchType"],
     },
@@ -624,8 +511,6 @@ const KINDS: [KindRow; 52] = [
             "TechnicalIndication",
             "Articulation",
         ],
-        volume_shift: 0.0,
-        length_shift: 1.0,
         tie_attach: "first",
         fields: &[],
     },
@@ -639,8 +524,6 @@ const KINDS: [KindRow; 52] = [
             "DynamicArticulation",
             "Articulation",
         ],
-        volume_shift: 0.1,
-        length_shift: 0.7,
         tie_attach: "first",
         fields: &[],
     },
@@ -654,70 +537,10 @@ const KINDS: [KindRow; 52] = [
             "TechnicalIndication",
             "Articulation",
         ],
-        volume_shift: 0.0,
-        length_shift: 1.0,
         tie_attach: "first",
         fields: &["alternate", "fingerNumber", "number", "substitution"],
     },
 ];
-
-impl ArticulationKind {
-    /// Every kind, parents before children.
-    pub const ALL: [ArticulationKind; 52] = [
-        ArticulationKind::Articulation,
-        ArticulationKind::Caesura,
-        ArticulationKind::DynamicArticulation,
-        ArticulationKind::LengthArticulation,
-        ArticulationKind::PitchArticulation,
-        ArticulationKind::TechnicalIndication,
-        ArticulationKind::TimbreArticulation,
-        ArticulationKind::Accent,
-        ArticulationKind::Bowing,
-        ArticulationKind::BreathMark,
-        ArticulationKind::DetachedLegato,
-        ArticulationKind::Fingering,
-        ArticulationKind::FretIndication,
-        ArticulationKind::HandbellIndication,
-        ArticulationKind::Harmonic,
-        ArticulationKind::HarpIndication,
-        ArticulationKind::IndeterminateSlide,
-        ArticulationKind::OrganIndication,
-        ArticulationKind::Staccato,
-        ArticulationKind::Tenuto,
-        ArticulationKind::Unstress,
-        ArticulationKind::WindIndication,
-        ArticulationKind::BrassIndication,
-        ArticulationKind::Doit,
-        ArticulationKind::DownBow,
-        ArticulationKind::Falloff,
-        ArticulationKind::FretBend,
-        ArticulationKind::FretTap,
-        ArticulationKind::HarpFingerNails,
-        ArticulationKind::OpenString,
-        ArticulationKind::OrganHeel,
-        ArticulationKind::OrganToe,
-        ArticulationKind::Pizzicato,
-        ArticulationKind::Plop,
-        ArticulationKind::Scoop,
-        ArticulationKind::Staccatissimo,
-        ArticulationKind::Stopped,
-        ArticulationKind::Stress,
-        ArticulationKind::StringIndication,
-        ArticulationKind::StringThumbPosition,
-        ArticulationKind::StrongAccent,
-        ArticulationKind::TonguingIndication,
-        ArticulationKind::UpBow,
-        ArticulationKind::WoodwindIndication,
-        ArticulationKind::DoubleTongue,
-        ArticulationKind::FrettedPluck,
-        ArticulationKind::NailPizzicato,
-        ArticulationKind::SnapPizzicato,
-        ArticulationKind::StringHarmonic,
-        ArticulationKind::TripleTongue,
-        ArticulationKind::Spiccato,
-        ArticulationKind::StringFingering,
-    ];
-}
 
 impl ArticulationKind {
     fn row(self) -> &'static KindRow {
@@ -757,23 +580,11 @@ impl ArticulationKind {
 ///
 /// Two articulations are equal when they are of one kind, as music21's are;
 /// where they sit and what else they say does not count.
-///
-/// ```
-/// use music21::articulations::{Articulation, ArticulationKind};
-///
-/// let accent = Articulation::of_kind(ArticulationKind::StrongAccent);
-/// assert_eq!(accent.name(), "strong accent");
-/// assert!(accent.volume_shift() > 0.1);
-/// assert!(accent.is_a("Accent"));
-/// ```
 #[derive(Clone, Debug)]
-#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[must_use]
 pub struct Articulation {
     kind: ArticulationKind,
     placement: Option<String>,
-    volume_shift: FloatType,
-    length_shift: FloatType,
     tie_attach: String,
     display_text: Option<String>,
     finger: Option<Finger>,
@@ -810,8 +621,6 @@ impl Articulation {
         Self {
             kind,
             placement: None,
-            volume_shift: row.volume_shift,
-            length_shift: row.length_shift,
             tie_attach: row.tie_attach.to_string(),
             display_text: None,
             finger: None,
@@ -842,43 +651,9 @@ impl Articulation {
         self.kind.class_name() == class || self.kind.parents().contains(&class)
     }
 
-    /// music21's `name`: the class name as lower-case words, so a snap
-    /// pizzicato is `"snap pizzicato"`.
-    pub fn name(&self) -> String {
-        camel_case_to_hyphen(self.kind.class_name(), ' ')
-    }
-
-    /// Where the mark sits: `"above"`, `"below"`, or nothing said.
-    pub fn placement(&self) -> Option<&str> {
-        self.placement.as_deref()
-    }
-
     /// Says where the mark sits.
     pub fn set_placement(&mut self, placement: Option<String>) {
         self.placement = placement;
-    }
-
-    /// How much the mark shifts the note's volume, between -1 and 1:
-    /// music21's `volumeShift`, which [`crate::Volume::realized_with`]
-    /// adds.
-    pub fn volume_shift(&self) -> FloatType {
-        self.volume_shift
-    }
-
-    /// Changes the volume shift, held between -1 and 1.
-    pub fn set_volume_shift(&mut self, shift: FloatType) {
-        self.volume_shift = shift.clamp(-1.0, 1.0);
-    }
-
-    /// What the note's sounding length is multiplied by: music21's
-    /// `lengthShift`, 0.7 for a staccato.
-    pub fn length_shift(&self) -> FloatType {
-        self.length_shift
-    }
-
-    /// Changes the length shift.
-    pub fn set_length_shift(&mut self, shift: FloatType) {
-        self.length_shift = shift;
     }
 
     /// Which part of a note split across a tie keeps the mark: music21's
@@ -887,24 +662,9 @@ impl Articulation {
         &self.tie_attach
     }
 
-    /// Changes which part keeps the mark.
-    pub fn set_tie_attach(&mut self, attach: impl Into<String>) {
-        self.tie_attach = attach.into();
-    }
-
-    /// Text written for the mark instead of its usual sign.
-    pub fn display_text(&self) -> Option<&str> {
-        self.display_text.as_deref()
-    }
-
     /// Changes the text written for the mark.
     pub fn set_display_text(&mut self, text: Option<String>) {
         self.display_text = text;
-    }
-
-    /// A fingering's finger: music21's `fingerNumber`.
-    pub fn finger(&self) -> Option<&Finger> {
-        self.finger.as_ref()
     }
 
     /// Changes the finger.
@@ -912,19 +672,9 @@ impl Articulation {
         self.finger = finger;
     }
 
-    /// Whether a fingering or organ mark is a substitution.
-    pub fn substitution(&self) -> bool {
-        self.substitution
-    }
-
     /// Says whether it is a substitution.
     pub fn set_substitution(&mut self, substitution: bool) {
         self.substitution = substitution;
-    }
-
-    /// Whether a fingering is an alternate one.
-    pub fn alternate(&self) -> bool {
-        self.alternate
     }
 
     /// Says whether it is an alternate.
@@ -932,20 +682,9 @@ impl Articulation {
         self.alternate = alternate;
     }
 
-    /// A string or fret indication's number: music21's `number`, nought when
-    /// none is given.
-    pub fn number(&self) -> IntegerType {
-        self.number
-    }
-
     /// Changes the string or fret number.
     pub fn set_number(&mut self, number: IntegerType) {
         self.number = number;
-    }
-
-    /// Which way a strong accent points: music21's `pointDirection`.
-    pub fn point_direction(&self) -> Option<&str> {
-        self.point_direction.as_deref()
     }
 
     /// Changes which way it points.
@@ -953,19 +692,9 @@ impl Articulation {
         self.point_direction = direction;
     }
 
-    /// A breath mark's symbol.
-    pub fn symbol(&self) -> Option<&str> {
-        self.symbol.as_deref()
-    }
-
     /// Changes the breath mark's symbol.
     pub fn set_symbol(&mut self, symbol: Option<String>) {
         self.symbol = symbol;
-    }
-
-    /// A string harmonic's type: `"natural"` unless said otherwise.
-    pub fn harmonic_type(&self) -> Option<&str> {
-        self.harmonic_type.as_deref()
     }
 
     /// Changes the harmonic's type.
@@ -973,19 +702,9 @@ impl Articulation {
         self.harmonic_type = harmonic_type;
     }
 
-    /// Which pitch a string harmonic's written note stands for.
-    pub fn pitch_type(&self) -> Option<&str> {
-        self.pitch_type.as_deref()
-    }
-
     /// Changes which pitch the written note stands for.
     pub fn set_pitch_type(&mut self, pitch_type: Option<String>) {
         self.pitch_type = pitch_type;
-    }
-
-    /// How far a fret bend bends the string: music21's `bendAlter`.
-    pub fn bend_alter(&self) -> Option<&ChromaticInterval> {
-        self.bend_alter.as_ref()
     }
 
     /// Changes how far the string is bent.
@@ -993,20 +712,9 @@ impl Articulation {
         self.bend_alter = alter;
     }
 
-    /// Whether the string is bent before the note sounds.
-    pub fn pre_bend(&self) -> bool {
-        self.pre_bend
-    }
-
     /// Says whether the string is bent beforehand.
     pub fn set_pre_bend(&mut self, pre_bend: bool) {
         self.pre_bend = pre_bend;
-    }
-
-    /// When the bend is released, in quarter lengths from the start of the
-    /// note.
-    pub fn release(&self) -> Option<FloatType> {
-        self.release
     }
 
     /// Changes when the bend is released.
@@ -1014,13 +722,12 @@ impl Articulation {
         self.release = release;
     }
 
-    /// The whammy-bar movement a bend uses: `"scoop"` or `"dip"`.
-    pub fn with_bar(&self) -> Option<&str> {
-        self.with_bar.as_deref()
-    }
-
     /// Changes the whammy-bar movement.
     pub fn set_with_bar(&mut self, with_bar: Option<String>) {
         self.with_bar = with_bar;
     }
 }
+
+#[cfg(test)]
+#[path = "../tests/articulations.rs"]
+mod tests;

@@ -5,7 +5,7 @@
 //! stand instead: by their positions in [`Stream::leaves`] of the stream the
 //! spanner belongs to, first to last.
 //!
-//! [`Stream::leaves`]: crate::Stream::leaves
+//! [`Stream::leaves`]: crate::stream::Stream::leaves
 
 use crate::defaults::FloatType;
 use crate::display::Drawn;
@@ -13,7 +13,6 @@ use crate::notation::Placement;
 
 /// Which of music21's spanner classes a spanner is.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[non_exhaustive]
 pub enum SpannerKind {
     /// A curve joining notes played in one breath or bow: music21's `Slur`.
@@ -40,70 +39,13 @@ pub enum SpannerKind {
     Glissando,
     /// A tremolo alternating between two notes: music21's `TremoloSpanner`.
     TremoloSpanner,
-    /// Notes sung to one syllable as one figure, as chant writes them:
-    /// music21's volpiano `Neume`.
-    Neume,
+
     /// Rests of several measures drawn as one: music21's
     /// `MultiMeasureRest`.
     MultiMeasureRest,
-    /// The measures of an alternative ending, a first or second time bar:
-    /// music21's `RepeatBracket`. A measure read or written keeps its
-    /// ending as a `bar::Ending`; this is the bracket built by hand.
-    RepeatBracket,
 }
 
 impl SpannerKind {
-    /// music21's class name for the kind.
-    pub fn class_name(self) -> &'static str {
-        match self {
-            Self::Slur => "Slur",
-            Self::Crescendo => "Crescendo",
-            Self::Diminuendo => "Diminuendo",
-            Self::Ottava => "Ottava",
-            Self::Line => "Line",
-            Self::PedalMark => "PedalMark",
-            Self::ArpeggioMark => "ArpeggioMarkSpanner",
-            Self::TrillExtension => "TrillExtension",
-            Self::Glissando => "Glissando",
-            Self::TremoloSpanner => "TremoloSpanner",
-            Self::Neume => "Neume",
-            Self::MultiMeasureRest => "MultiMeasureRest",
-            Self::RepeatBracket => "RepeatBracket",
-        }
-    }
-
-    /// Every kind, in the order music21 lists their classes.
-    pub const ALL: [Self; 13] = [
-        Self::Slur,
-        Self::Crescendo,
-        Self::Diminuendo,
-        Self::Ottava,
-        Self::Line,
-        Self::PedalMark,
-        Self::TrillExtension,
-        Self::ArpeggioMark,
-        Self::Glissando,
-        Self::TremoloSpanner,
-        Self::Neume,
-        Self::MultiMeasureRest,
-        Self::RepeatBracket,
-    ];
-
-    /// The kind music21's class of this name is, where it is one.
-    pub fn from_class_name(name: &str) -> Option<Self> {
-        Self::ALL.into_iter().find(|kind| kind.class_name() == name)
-    }
-
-    /// The class spanners of this kind are counted with where music21 numbers
-    /// them for a score: a crescendo and a diminuendo are both hairpins,
-    /// `DynamicWedge`, and share their numbers.
-    pub fn numbering_class(self) -> &'static str {
-        match self {
-            Self::Crescendo | Self::Diminuendo => "DynamicWedge",
-            other => other.class_name(),
-        }
-    }
-
     /// Whether this is a hairpin: music21's `DynamicWedge`.
     pub fn is_wedge(self) -> bool {
         matches!(self, Self::Crescendo | Self::Diminuendo)
@@ -112,7 +54,6 @@ impl SpannerKind {
 
 /// A mark joining several notes: music21's `Spanner`.
 #[derive(Clone, Debug, PartialEq, Eq)]
-#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[must_use]
 pub struct Spanner {
     kind: SpannerKind,
@@ -120,51 +61,35 @@ pub struct Spanner {
     /// no stream at all -- which music21 allows, and still counts.
     spanned: Vec<Option<usize>>,
     slur_pitches: Option<(crate::pitch::Pitch, crate::pitch::Pitch)>,
-    #[cfg_attr(feature = "serde", serde(default))]
     placement: Drawn<Option<Placement>>,
-    #[cfg_attr(feature = "serde", serde(default))]
     line_type: Drawn<Option<String>>,
-    #[cfg_attr(feature = "serde", serde(default))]
     spread: Drawn<Option<FloatType>>,
-    #[cfg_attr(feature = "serde", serde(default))]
     shift: Option<OctaveShift>,
-    #[cfg_attr(feature = "serde", serde(default))]
     ends: Drawn<LineEnds>,
-    #[cfg_attr(feature = "serde", serde(default))]
     pedal: Option<Pedal>,
-    #[cfg_attr(feature = "serde", serde(default))]
     arpeggio: crate::expressions::ArpeggioType,
-    #[cfg_attr(feature = "serde", serde(default))]
     glissando: Option<Glissando>,
-    #[cfg_attr(feature = "serde", serde(default))]
     marks: Option<u8>,
-    #[cfg_attr(feature = "serde", serde(default))]
     offset: Drawn<FloatType>,
-    #[cfg_attr(feature = "serde", serde(default))]
     multi_rest: Option<MultiRest>,
     /// The number a score tells it from others of its kind by: music21's
     /// `idLocal`, MusicXML's `number`.
-    #[cfg_attr(feature = "serde", serde(default))]
     id_local: Drawn<Option<String>>,
     /// Whether the reader that made it saw it to its end: music21's
     /// `completeStatus`, which only some of its readers set.
-    #[cfg_attr(feature = "serde", serde(default))]
     complete: Drawn<bool>,
     /// Whether the reader put it in the score itself rather than in the
     /// part holding what it joins, as music21's MEI reader does.
-    #[cfg_attr(feature = "serde", serde(default))]
     in_score: Drawn<bool>,
     /// What it joins that no stream holds, each by its place among what it
     /// joins: an ABC slur over a grace note holds the note music21 made
     /// before copying it as a grace.
-    #[cfg_attr(feature = "serde", serde(default))]
     unplaced: Drawn<Vec<(usize, crate::stream::StreamElement)>>,
 }
 
 /// How a rest of several measures is drawn and counted: music21's
 /// `MultiMeasureRest.useSymbols`, `maxSymbols` and `numRests`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub struct MultiRest {
     /// Whether it is drawn with rest symbols, a breve or a long, rather
     /// than a bar with a number over it.
@@ -189,58 +114,17 @@ impl Default for MultiRest {
 
 /// How a glissando is played: music21's `Glissando.slideType`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Default)]
-#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub enum SlideType {
     /// Through every semitone between, which is how music21's starts out.
     #[default]
     Chromatic,
     /// With no steps at all, a slide or a smear.
     Continuous,
-    /// Through the notes of the scale, as a harp plays one.
-    Diatonic,
-    /// Over the white keys.
-    White,
-    /// Over the black keys.
-    Black,
-}
-
-impl SlideType {
-    /// music21's name for it: `chromatic`, `continuous`, `diatonic`,
-    /// `white` or `black`.
-    pub fn as_str(self) -> &'static str {
-        match self {
-            Self::Chromatic => "chromatic",
-            Self::Continuous => "continuous",
-            Self::Diatonic => "diatonic",
-            Self::White => "white",
-            Self::Black => "black",
-        }
-    }
-
-    /// Reads music21's name for a slide, whatever its case.
-    ///
-    /// # Errors
-    ///
-    /// A name that is none of the five, as music21's `SpannerException`.
-    pub fn from_name(name: &str) -> crate::error::Result<Self> {
-        let lower = name.to_lowercase();
-        [
-            Self::Chromatic,
-            Self::Continuous,
-            Self::Diatonic,
-            Self::White,
-            Self::Black,
-        ]
-        .into_iter()
-        .find(|kind| kind.as_str() == lower)
-        .ok_or_else(|| crate::error::Error::Value(format!("not a valid value: {name}")))
-    }
 }
 
 /// What a glissando says beside the notes it joins: how it is played and
 /// the words written along it, music21's `slideType` and `label`.
 #[derive(Clone, Debug, PartialEq, Eq, Hash, Default)]
-#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub struct Glissando {
     /// How it is played.
     pub slide_type: SlideType,
@@ -250,7 +134,6 @@ pub struct Glissando {
 
 /// Which of music21's pedal objects a [`PedalObject`] is.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub enum PedalObjectKind {
     /// The pedal let up and put down again at once: music21's
     /// `PedalBounce`.
@@ -262,33 +145,13 @@ pub enum PedalObjectKind {
     GapEnd,
 }
 
-impl PedalObjectKind {
-    /// music21's class name for it.
-    pub fn class_name(self) -> &'static str {
-        match self {
-            Self::Bounce => "PedalBounce",
-            Self::GapStart => "PedalGapStart",
-            Self::GapEnd => "PedalGapEnd",
-        }
-    }
-
-    /// Reads music21's class name for one.
-    pub fn from_class_name(name: &str) -> Option<Self> {
-        [Self::Bounce, Self::GapStart, Self::GapEnd]
-            .into_iter()
-            .find(|kind| kind.class_name() == name)
-    }
-}
-
 /// A moment inside a held pedal -- a bounce, or a gap in its line -- which
 /// stands in the stream at its own offset and is joined by the pedal mark
 /// it belongs to: music21's `PedalObject`.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
-#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[must_use]
 pub struct PedalObject {
     kind: PedalObjectKind,
-    #[cfg_attr(feature = "serde", serde(default))]
     placement: Drawn<Option<Placement>>,
 }
 
@@ -305,22 +168,11 @@ impl PedalObject {
     pub fn kind(&self) -> PedalObjectKind {
         self.kind
     }
-
-    /// Which side of the staff it is drawn on, where the score says.
-    pub fn placement(&self) -> Option<Placement> {
-        self.placement.0
-    }
-
-    /// Says which side of the staff it is drawn on.
-    pub fn set_placement(&mut self, placement: Option<Placement>) {
-        self.placement.0 = placement;
-    }
 }
 
 /// How a line's ends are drawn: music21's `startTick`, `endTick`,
 /// `startHeight` and `endHeight`.
 #[derive(Clone, Copy, Debug, PartialEq, Default)]
-#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub struct LineEnds {
     /// The tick at the start.
     pub start: LineEnd,
@@ -334,7 +186,6 @@ pub struct LineEnds {
 
 /// The tick at one end of a line.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Default)]
-#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub enum LineEnd {
     /// A tick up.
     Up,
@@ -350,18 +201,6 @@ pub enum LineEnd {
 }
 
 impl LineEnd {
-    /// music21's name for it, which is MusicXML's too: `up`, `down`,
-    /// `arrow`, `both` or `none`.
-    pub fn as_str(self) -> &'static str {
-        match self {
-            Self::Up => "up",
-            Self::Down => "down",
-            Self::Arrow => "arrow",
-            Self::Both => "both",
-            Self::None => "none",
-        }
-    }
-
     /// Reads music21's name for a tick, whatever its case.
     pub fn from_name(name: &str) -> crate::error::Result<Self> {
         Ok(match name.to_lowercase().as_str() {
@@ -381,28 +220,21 @@ impl LineEnd {
 
 /// Which pedal a pedal mark holds down: music21's `PedalType`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub enum PedalType {
     /// The sustaining pedal.
     Sustain,
     /// The sostenuto pedal, which holds only the notes already down.
     Sostenuto,
-    /// The soft pedal.
-    Soft,
-    /// A practice piano's silent pedal.
-    Silent,
 }
 
 /// How a pedal mark is drawn: music21's `PedalForm`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub enum PedalForm {
     /// A bracket under the notes held.
     Line,
     /// *Ped.* where it goes down and a star where it comes up.
     Symbol,
-    /// *Ped.* where it goes down and nothing where it comes up.
-    SymbolAlt,
+
     /// *Ped.* where it goes down and a line from there.
     SymbolLine,
 }
@@ -411,7 +243,6 @@ pub enum PedalForm {
 /// `pedalForm` and `abbreviated`, the first two of which a score need not
 /// say.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Default)]
-#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub struct Pedal {
     /// Which pedal is held.
     pub pedal_type: Option<PedalType>,
@@ -421,54 +252,9 @@ pub struct Pedal {
     pub abbreviated: bool,
 }
 
-impl PedalType {
-    /// music21's name for it: `sustain`, `sostenuto`, `soft` or `silent`.
-    pub fn as_str(self) -> &'static str {
-        match self {
-            Self::Sustain => "sustain",
-            Self::Sostenuto => "sostenuto",
-            Self::Soft => "soft",
-            Self::Silent => "silent",
-        }
-    }
-
-    /// Reads music21's name for a pedal.
-    pub fn from_name(name: &str) -> Option<Self> {
-        [Self::Sustain, Self::Sostenuto, Self::Soft, Self::Silent]
-            .into_iter()
-            .find(|kind| kind.as_str() == name)
-    }
-}
-
-impl PedalForm {
-    /// music21's name for it: `line`, `symbol`, `symbolalt` or
-    /// `symbolline`.
-    pub fn as_str(self) -> &'static str {
-        match self {
-            Self::Line => "line",
-            Self::Symbol => "symbol",
-            Self::SymbolAlt => "symbolalt",
-            Self::SymbolLine => "symbolline",
-        }
-    }
-
-    /// Reads music21's name for a form.
-    pub fn from_name(name: &str) -> Option<Self> {
-        [Self::Line, Self::Symbol, Self::SymbolAlt, Self::SymbolLine]
-            .into_iter()
-            .find(|form| form.as_str() == name)
-    }
-
-    /// Whether a line is drawn from where the pedal goes down.
-    pub fn has_line(self) -> bool {
-        matches!(self, Self::Line | Self::SymbolLine)
-    }
-}
-
 /// How far and which way an octave line moves the notes under it:
 /// music21's `Ottava.type`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub struct OctaveShift {
     size: u8,
     up: bool,
@@ -499,65 +285,10 @@ impl OctaveShift {
             transposing,
         })
     }
-
-    /// music21's name for the shift, `8va`.
-    pub fn name(&self) -> &'static str {
-        match (self.size, self.up) {
-            (8, true) => "8va",
-            (8, false) => "8vb",
-            (15, true) => "15ma",
-            (15, false) => "15mb",
-            (_, true) => "22da",
-            (_, false) => "22db",
-        }
-    }
-
-    /// 8, 15 or 22: music21's `shiftMagnitude`.
-    pub fn magnitude(&self) -> u8 {
-        self.size
-    }
-
-    /// Whether the notes sound higher than written: an `8va` does.
-    pub fn up(&self) -> bool {
-        self.up
-    }
-
-    /// Whether the notes under the line are written where they sound:
-    /// music21's `transposing`.
-    pub fn transposing(&self) -> bool {
-        self.transposing
-    }
-
-    /// Says whether the notes under the line are written where they sound.
-    /// This moves no notes; [`crate::Stream::to_sounding_pitch`] and
-    /// [`crate::Stream::to_written_pitch`] move them and say so.
-    pub fn set_transposing(&mut self, transposing: bool) {
-        self.transposing = transposing;
-    }
-
-    /// How far the notes under the line sound from where they are written,
-    /// one, two or three octaves up or down: music21's `interval()`.
-    pub fn interval(&self) -> crate::interval::Interval {
-        let name = if self.up {
-            format!("P{}", self.size)
-        } else {
-            format!("P-{}", self.size)
-        };
-        crate::interval::Interval::from_name(&name)
-            .expect("a perfect octave, fifteenth or twenty-second is an interval")
-    }
 }
 
 impl Spanner {
     /// A spanner of a kind joining the elements at these positions.
-    ///
-    /// ```
-    /// use music21::{Spanner, SpannerKind};
-    ///
-    /// let line = Spanner::new(SpannerKind::Line, vec![2, 5]);
-    /// assert_eq!(line.len(), 2);
-    /// assert_eq!(line.spanned(), [Some(2), Some(5)]);
-    /// ```
     pub fn new(kind: SpannerKind, spanned: Vec<usize>) -> Self {
         Self::with_unplaced(kind, spanned.into_iter().map(Some).collect())
     }
@@ -600,67 +331,14 @@ impl Spanner {
         self.slur_pitches = pitches;
     }
 
-    /// One rest of several measures over the rests at these positions,
-    /// drawn with symbols as music21's starts out.
-    pub fn multi_measure_rest(spanned: Vec<usize>) -> Self {
-        let mut rest = Self::new(SpannerKind::MultiMeasureRest, spanned);
-        rest.multi_rest = Some(MultiRest::default());
-        rest
-    }
-
-    /// How a rest of several measures is drawn and counted.
-    pub fn multi_rest(&self) -> Option<MultiRest> {
-        self.multi_rest
-    }
-
     /// Says how a rest of several measures is drawn and counted.
     pub fn set_multi_rest(&mut self, multi_rest: Option<MultiRest>) {
         self.multi_rest = multi_rest;
     }
 
-    /// How many measures a rest of several lasts: the count it was given,
-    /// or else how many rests it joins. music21's `numRests`.
-    pub fn num_rests(&self) -> usize {
-        self.multi_rest
-            .and_then(|rest| rest.count)
-            .unwrap_or(self.spanned.len())
-    }
-
-    /// A glissando over the elements at these positions, drawn as a wavy
-    /// line and played chromatically, as music21's starts out.
-    pub fn glissando(spanned: Vec<usize>) -> Self {
-        let mut glissando = Self::new(SpannerKind::Glissando, spanned);
-        glissando.line_type = Drawn(Some("wavy".to_string()));
-        glissando.glissando = Some(Glissando::default());
-        glissando
-    }
-
-    /// How a glissando is played and what is written along it.
-    pub fn glissando_details(&self) -> Option<&Glissando> {
-        self.glissando.as_ref()
-    }
-
     /// Says how a glissando is played and what is written along it.
     pub fn set_glissando_details(&mut self, glissando: Option<Glissando>) {
         self.glissando = glissando;
-    }
-
-    /// A tremolo alternating between the elements at these positions, with
-    /// so many strokes through the stems.
-    ///
-    /// # Errors
-    ///
-    /// More than eight strokes, as music21's `TremoloException`.
-    pub fn tremolo(marks: u8, spanned: Vec<usize>) -> crate::error::Result<Self> {
-        let mut tremolo = Self::new(SpannerKind::TremoloSpanner, spanned);
-        tremolo.set_number_of_marks(Some(marks))?;
-        Ok(tremolo)
-    }
-
-    /// How many strokes a tremolo between notes is written with: music21's
-    /// `numberOfMarks`.
-    pub fn number_of_marks(&self) -> Option<u8> {
-        self.marks
     }
 
     /// Says how many strokes a tremolo between notes is written with.
@@ -678,30 +356,6 @@ impl Spanner {
         Ok(())
     }
 
-    /// Where the spanner itself stands in the stream holding it: nought for
-    /// one a score is read with. A pedal mark drawn as a sign and a line
-    /// says where its line resumes by it.
-    pub fn offset(&self) -> FloatType {
-        self.offset.0
-    }
-
-    /// Says where the spanner itself stands in the stream holding it.
-    pub fn set_offset(&mut self, offset: FloatType) {
-        self.offset.0 = offset;
-    }
-
-    /// One arpeggio across the chords at these positions.
-    pub fn arpeggio_mark(arpeggio: crate::expressions::ArpeggioType, spanned: Vec<usize>) -> Self {
-        let mut mark = Self::new(SpannerKind::ArpeggioMark, spanned);
-        mark.arpeggio = arpeggio;
-        mark
-    }
-
-    /// Which way an arpeggio across several chords is spread.
-    pub fn arpeggio(&self) -> crate::expressions::ArpeggioType {
-        self.arpeggio
-    }
-
     /// Says which way an arpeggio across several chords is spread.
     pub fn set_arpeggio(&mut self, arpeggio: crate::expressions::ArpeggioType) {
         self.arpeggio = arpeggio;
@@ -715,21 +369,9 @@ impl Spanner {
         line
     }
 
-    /// How a line's ends are drawn.
-    pub fn ends(&self) -> LineEnds {
-        self.ends.0
-    }
-
     /// Says how a line's ends are drawn.
     pub fn set_ends(&mut self, ends: LineEnds) {
         self.ends.0 = ends;
-    }
-
-    /// A pedal held under the elements at these positions.
-    pub fn pedal_mark(pedal: Pedal, spanned: Vec<usize>) -> Self {
-        let mut mark = Self::new(SpannerKind::PedalMark, spanned);
-        mark.pedal = Some(pedal);
-        mark
     }
 
     /// Which pedal a pedal mark holds and how it is drawn.
@@ -742,65 +384,13 @@ impl Spanner {
         self.pedal = pedal;
     }
 
-    /// An octave line over the elements at these positions, drawn above them
-    /// as music21's starts out.
-    ///
-    /// ```
-    /// use music21::{OctaveShift, Spanner};
-    ///
-    /// let ottava = Spanner::ottava(OctaveShift::from_name("8va", true)?, vec![0, 1]);
-    /// let shift = ottava.shift().expect("an ottava shifts");
-    /// assert_eq!(shift.name(), "8va");
-    /// assert!(shift.up());
-    /// # Ok::<(), music21::Error>(())
-    /// ```
-    pub fn ottava(shift: OctaveShift, spanned: Vec<usize>) -> Self {
-        let mut ottava = Self::new(SpannerKind::Ottava, spanned);
-        ottava.placement = Drawn(Some(Placement::Above));
-        ottava.shift = Some(shift);
-        ottava
-    }
-
-    /// How far and which way an octave line moves its notes.
-    pub fn shift(&self) -> Option<OctaveShift> {
-        self.shift
-    }
-
     /// Says how far and which way an octave line moves its notes.
     pub fn set_shift(&mut self, shift: Option<OctaveShift>) {
         self.shift = shift;
     }
 
-    /// A slur over the elements at these positions.
-    ///
-    /// ```
-    /// use music21::{Note, Spanner, SpannerKind, Stream};
-    ///
-    /// let mut stream = Stream::new();
-    /// for name in ["C4", "D4", "E4"] {
-    ///     stream.push(Note::from_name(name)?);
-    /// }
-    /// // The slur names its notes by their places in `Stream::leaves`.
-    /// stream.add_spanner(Spanner::slur(vec![0, 1, 2]));
-    /// let slur = &stream.spanners()[0];
-    /// assert_eq!(slur.kind(), SpannerKind::Slur);
-    /// assert!(slur.is_first(0) && slur.is_last(2));
-    /// # Ok::<(), music21::Error>(())
-    /// ```
-    pub fn slur(spanned: Vec<usize>) -> Self {
-        Self::new(SpannerKind::Slur, spanned)
-    }
-
     /// A hairpin over the elements at these positions, drawn below them and
     /// opening fifteen tenths wide, as music21's starts out.
-    ///
-    /// ```
-    /// use music21::{Spanner, SpannerKind};
-    ///
-    /// let hairpin = Spanner::wedge(SpannerKind::Crescendo, vec![0, 3]);
-    /// assert!(hairpin.kind().is_wedge());
-    /// assert_eq!(hairpin.kind().class_name(), "Crescendo");
-    /// ```
     pub fn wedge(kind: SpannerKind, spanned: Vec<usize>) -> Self {
         let mut wedge = Self::new(kind, spanned);
         wedge.placement = Drawn(Some(Placement::Below));
@@ -826,13 +416,6 @@ impl Spanner {
 
     /// The positions of the elements it joins, first to last, nothing for
     /// one that stands in no stream.
-    ///
-    /// ```
-    /// use music21::Spanner;
-    ///
-    /// let slur = Spanner::slur(vec![4, 5, 6]);
-    /// assert_eq!(slur.spanned(), [Some(4), Some(5), Some(6)]);
-    /// ```
     pub fn spanned(&self) -> &[Option<usize>] {
         &self.spanned
     }
@@ -842,86 +425,6 @@ impl Spanner {
     pub(crate) fn move_places(&mut self, moved: &[Option<usize>]) {
         for place in &mut self.spanned {
             *place = place.and_then(|old| moved.get(old).copied().flatten());
-        }
-    }
-
-    /// How many elements it joins, those standing nowhere included.
-    pub fn len(&self) -> usize {
-        self.spanned.len()
-    }
-
-    /// Whether it joins nothing at all.
-    pub fn is_empty(&self) -> bool {
-        self.spanned.is_empty()
-    }
-
-    /// Whether the element at a position is the first it joins: music21's
-    /// `isFirst`.
-    pub fn is_first(&self, position: usize) -> bool {
-        self.spanned.first() == Some(&Some(position))
-    }
-
-    /// Whether the element at a position is the last it joins: music21's
-    /// `isLast`.
-    pub fn is_last(&self, position: usize) -> bool {
-        self.spanned.last() == Some(&Some(position))
-    }
-
-    /// Whether the element at a position is among those it joins:
-    /// music21's `hasSpannedElement`.
-    pub fn has_spanned_element(&self, position: usize) -> bool {
-        self.spanned.contains(&Some(position))
-    }
-
-    /// Joins the elements at these positions too, after those it joins
-    /// already, in the order given: music21's `addSpannedElements`, which
-    /// joins an element once however often it is added.
-    ///
-    /// ```
-    /// use music21::Spanner;
-    ///
-    /// let mut slur = Spanner::slur(vec![1]);
-    /// slur.add_spanned_elements([2, 3, 1]);
-    /// assert_eq!(slur.spanned(), [Some(1), Some(2), Some(3)]);
-    /// ```
-    pub fn add_spanned_elements(&mut self, positions: impl IntoIterator<Item = usize>) {
-        for position in positions {
-            if !self.has_spanned_element(position) {
-                self.spanned.push(Some(position));
-            }
-        }
-    }
-
-    /// Joins the element at a position first, before the rest: music21's
-    /// `insertFirstSpannedElement`. One it joins already stays where it
-    /// is.
-    pub fn insert_first_spanned_element(&mut self, position: usize) {
-        if !self.has_spanned_element(position) {
-            self.spanned.insert(0, Some(position));
-        }
-    }
-
-    /// Joins the element at `new` where it joined the one at `old`:
-    /// music21's `replaceSpannedElement`. Where it joins `new` already it
-    /// just lets `old` go, and where it does not join `old` nothing
-    /// changes.
-    ///
-    /// ```
-    /// use music21::Spanner;
-    ///
-    /// let mut slur = Spanner::slur(vec![1, 2, 3]);
-    /// slur.replace_spanned_element(3, 4);
-    /// assert_eq!(slur.spanned(), [Some(1), Some(2), Some(4)]);
-    /// ```
-    pub fn replace_spanned_element(&mut self, old: usize, new: usize) {
-        if self.has_spanned_element(new) {
-            self.spanned.retain(|place| *place != Some(old));
-            return;
-        }
-        for place in &mut self.spanned {
-            if *place == Some(old) {
-                *place = Some(new);
-            }
         }
     }
 
@@ -935,46 +438,9 @@ impl Spanner {
         self.placement.0 = placement;
     }
 
-    /// The number a score tells it from others of its kind by: music21's
-    /// `idLocal`.
-    pub fn id_local(&self) -> Option<&str> {
-        self.id_local.0.as_deref()
-    }
-
     /// Sets the number it is told apart by, or clears it.
     pub fn set_id_local(&mut self, id_local: Option<String>) {
         self.id_local.0 = id_local;
-    }
-
-    /// What it joins that no stream holds, each by its place among what it
-    /// joins, where [`Spanner::spanned`] says nothing.
-    pub fn unplaced_elements(&self) -> &[(usize, crate::stream::StreamElement)] {
-        &self.unplaced.0
-    }
-
-    /// Says what it joins at `place` that no stream holds.
-    pub fn set_unplaced_element(&mut self, place: usize, element: crate::stream::StreamElement) {
-        self.unplaced.0.retain(|(held, _)| *held != place);
-        self.unplaced.0.push((place, element));
-        self.unplaced.0.sort_by_key(|(held, _)| *held);
-    }
-
-    /// Whether the reader put it in the score itself, after its last
-    /// measure, rather than in the part holding what it joins: music21's
-    /// MEI reader appends its slurs to the score.
-    pub fn stands_in_score(&self) -> bool {
-        self.in_score.0
-    }
-
-    /// Says whether it stands in the score itself.
-    pub fn set_stands_in_score(&mut self, in_score: bool) {
-        self.in_score.0 = in_score;
-    }
-
-    /// Whether the reader that made it saw it to its end: music21's
-    /// `completeStatus`.
-    pub fn complete(&self) -> bool {
-        self.complete.0
     }
 
     /// Says whether it was seen to its end.
@@ -993,3 +459,7 @@ impl Spanner {
         self.line_type.0 = line_type;
     }
 }
+
+#[cfg(test)]
+#[path = "../tests/spanner.rs"]
+mod tests;

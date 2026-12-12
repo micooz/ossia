@@ -1,22 +1,8 @@
 //! Text in scores: music21's `text` module. The lyrics of a stream joined
 //! into words and lines, the articles of a title moved to its front or its
 //! end, and the [`TextBox`] a page carries.
-//!
-//! ```
-//! use music21::text::{assemble_lyrics, prepend_article};
-//! use music21::tinynotation::from_tiny_notation;
-//!
-//! let mut line = from_tiny_notation("4/4 c4_Hi d4_there")?;
-//! assert_eq!(assemble_lyrics(&line, 1, " "), "Hi there");
-//! assert_eq!(prepend_article("Ale is Dear, The", None)?, "The Ale is Dear");
-//! # Ok::<(), music21::Error>(())
-//! ```
 
-use crate::{
-    defaults::IntegerType,
-    error::{Error, Result},
-    notation::Lyric,
-};
+use crate::error::{Error, Result};
 
 /// The articles of each language music21 knows, by its language code:
 /// music21's `articleReference`.
@@ -93,7 +79,6 @@ pub fn prepend_article(text: &str, language: Option<&str>) -> Result<String> {
 /// Text standing anywhere on a page, its title or a header: music21's
 /// `TextBox`, MusicXML's `<credit>`.
 #[derive(Clone, Debug, PartialEq)]
-#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub struct TextBox {
     /// The text, its lines joined by newlines: `content`.
     pub content: String,

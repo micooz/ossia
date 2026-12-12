@@ -1,4 +1,18 @@
-# MusicXML → LilyPond import regression
+# MusicXML → LilyPond import tests
+
+## Unit tests
+
+Run the in-memory tests from the repository root without LilyPond or the
+external corpus.
+
+```sh
+cargo test --locked -p ossia-musicxml2ly --lib
+```
+
+The test files mirror `src/`. To focus on one module, append a filter such as
+`musicxml::read::tests` for measure parsing or `lily::tests` for LilyPond output.
+
+## Corpus regression
 
 [LilyPond's MusicXML suite][lilypond-tests] was designed for `musicxml2ly`.
 This check uses the expanded [W3C Music Notation Community Group corpus][suite],
@@ -13,10 +27,10 @@ the same inputs and the same LilyPond 2.26.0 archive from
 including intentionally unusual or malformed fixtures. The MXL container is
 unpacked to its root MusicXML to isolate conversion rather than test the
 app's MXL package validation. This check does not start the desktop app.
-See the [desktop-worker benchmark](../../../benchmarks/musicxml/README.md) for
+See the [desktop-worker benchmark](../../../benchmarks/cases/musicxml/README.md) for
 additional playback and Ossia-specific engraving-event assertions.
 
-## Run locally
+### Run locally
 
 Run from the Ossia repository root. Use the installed `bin/lilypond` and
 `bin/musicxml2ly` from the full LilyPond 2.26.0 archive (not isolated binaries).
@@ -44,7 +58,7 @@ python3 packages/ossia-musicxml2ly/tests/compare.py \
 # Repeat with --ignore-page-layout to compare that option.
 ```
 
-## What passes
+### What passes
 
 1. **Conversion:** exit zero and a nonempty LilyPond output file.
 2. **Engraving:** LilyPond exits zero and produces nonempty SVG output. Reported
@@ -68,7 +82,7 @@ improvement. For deliberate corpus changes, update the checked-out revision,
 the manifest, and the measured baseline together. When a fix lifts an expected
 failure, update its baseline entry as part of the fix to prevent backsliding.
 
-## Reference results
+### Reference results
 
 | Converter                    | Conversion | Engraving | Scoped MIDI |
 | ---------------------------- | ---------: | --------: | ----------: |

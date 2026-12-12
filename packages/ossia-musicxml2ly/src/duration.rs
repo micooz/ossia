@@ -13,7 +13,6 @@ use std::str::FromStr;
 /// `duplex-maxima` (sixteen whole notes) down to the `2048th`, plus the `zero`
 /// length music21 uses for grace notes.
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
-#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[must_use]
 pub enum DurationType {
     /// Duplex maxima, sixteen whole notes.
@@ -110,37 +109,10 @@ impl DurationType {
         Self::ALL.get(ordinal.checked_sub(1)?).copied()
     }
 
-    /// The next shorter note value: music21's `nextSmallerType`, so a quarter
-    /// gives an eighth. `None` below the 2048th and for `Zero`.
-    pub fn next_smaller(self) -> Option<DurationType> {
-        let ordinal = self.ordinal()?;
-        Self::ALL
-            .get(ordinal + 1)
-            .copied()
-            .filter(|kind| *kind != Self::Zero)
-    }
-
     /// Returns music21's type number: how many of this note value make a
     /// whole note, so a quarter is `4` and a breve `0.5`. `None` for `Zero`.
     pub fn type_number(self) -> Option<FloatType> {
         (self != Self::Zero).then(|| 4.0 / self.quarter_length())
-    }
-
-    fn title(self) -> String {
-        let name = self.music21_name();
-        if name.starts_with(|c: char| c.is_ascii_digit()) {
-            return name.to_string();
-        }
-        name.split('-')
-            .map(|word| {
-                let mut chars = word.chars();
-                chars
-                    .next()
-                    .map(|first| first.to_ascii_uppercase().to_string() + chars.as_str())
-                    .unwrap_or_default()
-            })
-            .collect::<Vec<_>>()
-            .join("-")
     }
 
     /// Returns the length of one undotted note of this type, in quarter lengths.
@@ -190,13 +162,6 @@ impl DurationType {
         }
     }
 
-    /// Returns the type whose undotted length is exactly `quarter_length`.
-    pub fn from_quarter_length(quarter_length: FloatType) -> Option<Self> {
-        Self::ALL
-            .into_iter()
-            .find(|candidate| candidate.quarter_length() == quarter_length)
-    }
-
     /// Returns the length of this type carrying `dots` augmentation dots.
     ///
     /// Each dot adds half of what came before, so a dotted half is `3.0` and a
@@ -222,7 +187,6 @@ impl FromStr for DurationType {
 }
 
 #[derive(Clone, Debug)]
-#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 /// Rhythmic duration measured in quarter lengths.
 ///
 /// A quarter note has a quarter length of `1.0`; an eighth note is `0.5`;
@@ -233,10 +197,9 @@ pub struct Duration {
     /// The tuplets this length is written inside, when a caller has said so.
     ///
     /// `None` is the ordinary case: nobody has said, so the tuplet is read
-    /// off the length by [`Duration::tuplet`]. `Some` is what a caller set,
+    /// off the length. `Some` is what a caller set,
     /// an empty list included — saying "written inside no tuplet at all" is
     /// different from saying nothing, and music21 keeps the difference too.
-    #[cfg_attr(feature = "serde", serde(default))]
     tuplets: Option<Vec<Tuplet>>,
     /// The written values, once something has said what they are.
     ///
@@ -244,28 +207,22 @@ pub struct Duration {
     /// [`Duration::components`]. `Some` is a list a caller built a value at a
     /// time, cut, consolidated or unlinked from the length, and it is then
     /// what the length is worked out from rather than the other way round.
-    #[cfg_attr(feature = "serde", serde(default))]
     written: Option<Vec<DurationTuple>>,
     /// Dots written above dots, once set: music21's `dotGroups`.
-    #[cfg_attr(feature = "serde", serde(default))]
     dot_groups: Option<Vec<u32>>,
     /// Whether the written values and the sounding length have been told
     /// apart, so that neither is worked out from the other.
-    #[cfg_attr(feature = "serde", serde(default))]
     unlinked: bool,
     /// How a grace note is written, where this is the duration of one.
-    #[cfg_attr(feature = "serde", serde(default))]
     grace: Option<Grace>,
     /// Whether the way this length is written was said, by a note value,
     /// rather than left to be worked out from the length.
-    #[cfg_attr(feature = "serde", serde(default))]
     said: bool,
 }
 
 /// How a grace note is written and played: what music21's `GraceDuration`
 /// carries beside its written values.
 #[derive(Clone, Copy, Debug, PartialEq)]
-#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub struct Grace {
     slash: bool,
     steal_time_previous: Option<FloatType>,
@@ -274,7 +231,6 @@ pub struct Grace {
     /// Whether the grace note said no note value: music21 calls it an
     /// eighth but keeps no written value for it, so it is not the same
     /// length as an eighth grace note that says so.
-    #[cfg_attr(feature = "serde", serde(default))]
     value_unsaid: bool,
 }
 
@@ -302,16 +258,6 @@ impl Grace {
         Self::default()
     }
 
-    /// An appoggiatura: unslashed, taking its time from the note it leans
-    /// on, as music21's `AppoggiaturaDuration` starts out.
-    pub fn appoggiatura() -> Self {
-        Self {
-            slash: false,
-            make_time: true,
-            ..Self::default()
-        }
-    }
-
     /// Whether the stem is drawn with a slash through it: music21's `slash`.
     pub fn slash(&self) -> bool {
         self.slash
@@ -322,37 +268,14 @@ impl Grace {
         self.slash = slash;
     }
 
-    /// The share of the note before's time this one takes: music21's
-    /// `stealTimePrevious`.
-    pub fn steal_time_previous(&self) -> Option<FloatType> {
-        self.steal_time_previous
-    }
-
     /// Says what share of the note before's time it takes.
     pub fn set_steal_time_previous(&mut self, share: Option<FloatType>) {
         self.steal_time_previous = share;
     }
 
-    /// The share of the note after's time this one takes: music21's
-    /// `stealTimeFollowing`.
-    pub fn steal_time_following(&self) -> Option<FloatType> {
-        self.steal_time_following
-    }
-
     /// Says what share of the note after's time it takes.
     pub fn set_steal_time_following(&mut self, share: Option<FloatType>) {
         self.steal_time_following = share;
-    }
-
-    /// Whether the grace note takes time of its own in performance:
-    /// music21's `makeTime`.
-    pub fn make_time(&self) -> bool {
-        self.make_time
-    }
-
-    /// Says whether it takes time of its own.
-    pub fn set_make_time(&mut self, make_time: bool) {
-        self.make_time = make_time;
     }
 }
 
@@ -364,7 +287,6 @@ impl Grace {
 /// longer value may have a length no single note value reaches, which
 /// music21 calls `inexpressible` and which has no type here.
 #[derive(Clone, Copy, Debug, PartialEq)]
-#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[must_use]
 pub struct DurationTuple {
     duration_type: Option<DurationType>,
@@ -530,7 +452,6 @@ const TUPLET_TOLERANCE: FloatType = 1e-5;
 /// three in the time of two of nothing in particular, and wherever a length
 /// is needed an eighth is assumed, which is music21's basic triplet.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[must_use]
 pub struct Tuplet {
     actual: u32,
@@ -544,13 +465,11 @@ pub struct Tuplet {
     duration_normal: Option<(DurationType, u32)>,
     /// How the tuplet is bracketed on the page, which is no part of its
     /// ratio: two tuplets differing only in this are equal.
-    #[cfg_attr(feature = "serde", serde(default))]
     notation: crate::display::Drawn<TupletNotation>,
 }
 
 /// Where a tuplet's bracket falls over its notes: music21's `Tuplet.type`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub enum TupletType {
     /// The bracket starts on this note.
     Start,
@@ -561,15 +480,6 @@ pub enum TupletType {
 }
 
 impl TupletType {
-    /// music21's name for it.
-    pub fn as_str(self) -> &'static str {
-        match self {
-            Self::Start => "start",
-            Self::Stop => "stop",
-            Self::StartStop => "startStop",
-        }
-    }
-
     /// Reads music21's name for it.
     pub fn from_name(name: &str) -> Result<Self> {
         match name {
@@ -586,7 +496,6 @@ impl TupletType {
 /// How a tuplet's bracket is drawn: music21's `bracket`, `True`, `False` or
 /// `'slur'`.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
-#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub enum TupletBracket {
     /// A square bracket.
     #[default]
@@ -600,7 +509,6 @@ pub enum TupletBracket {
 /// Which of a tuplet's counts is shown and how: music21's
 /// `tupletActualShow` and `tupletNormalShow`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub enum TupletShow {
     /// The number of notes.
     Number,
@@ -610,34 +518,10 @@ pub enum TupletShow {
     Both,
 }
 
-impl TupletShow {
-    /// music21's name for it.
-    pub fn as_str(self) -> &'static str {
-        match self {
-            Self::Number => "number",
-            Self::Type => "type",
-            Self::Both => "both",
-        }
-    }
-
-    /// Reads music21's name for it.
-    pub fn from_name(name: &str) -> Result<Self> {
-        match name {
-            "number" => Ok(Self::Number),
-            "type" => Ok(Self::Type),
-            "both" => Ok(Self::Both),
-            other => Err(Error::Duration(format!(
-                "a tuplet shows a number, a type or both, not {other}"
-            ))),
-        }
-    }
-}
-
 /// How a tuplet is written on the page, as music21 starts one: no bracket
 /// placed yet, drawn as a bracket above the notes, with the number of notes
 /// shown.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub struct TupletNotation {
     tuplet_type: Option<TupletType>,
     bracket: TupletBracket,
@@ -676,14 +560,6 @@ impl Tuplet {
 
     /// `actual` notes in the time of `normal`, with neither side counted in
     /// a written value: music21's `Tuplet(actual, normal)`.
-    ///
-    /// ```
-    /// use music21::Tuplet;
-    ///
-    /// let triplet = Tuplet::ratio(3, 2);
-    /// assert_eq!(triplet.duration_actual(), None);
-    /// assert_eq!(triplet.total_tuplet_length(), 1.0);
-    /// ```
     pub fn ratio(actual: u32, normal: u32) -> Self {
         Self {
             actual,
@@ -705,20 +581,9 @@ impl Tuplet {
         self.notation.0.tuplet_type = tuplet_type;
     }
 
-    /// How the bracket is drawn: music21's `bracket`.
-    pub fn bracket(&self) -> TupletBracket {
-        self.notation.0.bracket
-    }
-
     /// Says how the bracket is drawn.
     pub fn set_bracket(&mut self, bracket: TupletBracket) {
         self.notation.0.bracket = bracket;
-    }
-
-    /// Which side of the notes the bracket is drawn: music21's `placement`,
-    /// above unless something says otherwise.
-    pub fn placement(&self) -> Option<crate::notation::Placement> {
-        self.notation.0.placement
     }
 
     /// Says which side of the notes the bracket is drawn.
@@ -746,13 +611,6 @@ impl Tuplet {
     /// Says how the number of notes they stand for is shown.
     pub fn set_normal_show(&mut self, show: Option<TupletShow>) {
         self.notation.0.normal_show = show;
-    }
-
-    /// The same tuplet counting the `normal` side in a different written
-    /// value: music21's `durationNormal` apart from its `durationActual`.
-    pub fn with_normal(mut self, duration_type: DurationType, dots: u32) -> Self {
-        self.duration_normal = Some((duration_type, dots));
-        self
     }
 
     /// The written value the `actual` notes are written as, with its dots,
@@ -789,75 +647,11 @@ impl Tuplet {
         (self.normal, self.duration_normal)
     }
 
-    /// Writes both sides of the tuplet in one value: music21's
-    /// `setDurationType`.
-    pub fn set_duration_type(&mut self, duration_type: DurationType, dots: u32) {
-        self.duration_actual = Some((duration_type, dots));
-        self.duration_normal = Some((duration_type, dots));
-    }
-
-    /// Changes how many notes are played in the time of how many: music21's
-    /// `setRatio`.
-    pub fn set_ratio(&mut self, actual: u32, normal: u32) {
-        self.actual = actual;
-        self.normal = normal;
-    }
-
-    /// The same tuplet with both its written values scaled by `amount`:
-    /// music21's `augmentOrDiminish`. The ratio stays as it is.
-    ///
-    /// ```
-    /// use music21::{DurationType, Tuplet};
-    ///
-    /// let mut sextuplet = Tuplet::ratio(6, 2);
-    /// sextuplet.set_duration_type(DurationType::Eighth, 0);
-    /// let halved = sextuplet.augmented(0.5)?;
-    /// assert_eq!(halved.duration_actual(), Some((DurationType::Sixteenth, 0)));
-    /// # Ok::<(), music21::Error>(())
-    /// ```
-    ///
-    /// # Errors
-    ///
-    /// An `amount` that is not greater than nought, or a scaled value no
-    /// dotted note value writes.
-    pub fn augmented(&self, amount: FloatType) -> Result<Self> {
-        if amount.is_nan() || amount <= 0.0 {
-            return Err(Error::Value(
-                "amountToScale must be greater than zero".to_string(),
-            ));
-        }
-        let scaled = |value: Option<(DurationType, u32)>| -> Result<Option<(DurationType, u32)>> {
-            value
-                .map(|(duration_type, dots)| {
-                    let length = duration_type.quarter_length_with_dots(dots) * amount;
-                    exact_type_and_dots(length).ok_or_else(|| {
-                        Error::Duration(format!("no written value lasts {length} quarter lengths"))
-                    })
-                })
-                .transpose()
-        };
-        Ok(Self {
-            duration_actual: scaled(self.duration_actual)?,
-            duration_normal: scaled(self.duration_normal)?,
-            ..*self
-        })
-    }
-
     /// How long the whole tuplet lasts: music21's `totalTupletLength`, the
     /// `normal` count of the value it is counted in.
     pub fn total_tuplet_length(&self) -> FloatType {
         let (duration_type, dots) = self.duration_normal.unwrap_or(ASSUMED_VALUE);
         FloatType::from(self.normal) * duration_type.quarter_length_with_dots(dots)
-    }
-
-    /// How many notes are played: music21's `numberNotesActual`.
-    pub fn actual(&self) -> u32 {
-        self.actual
-    }
-
-    /// How many notes they are played in the time of: `numberNotesNormal`.
-    pub fn normal(&self) -> u32 {
-        self.normal
     }
 
     /// The note value each one is written as, an eighth where none is said.
@@ -870,30 +664,9 @@ impl Tuplet {
         self.duration_actual.unwrap_or(ASSUMED_VALUE).1
     }
 
-    /// The written value the `normal` count is counted in, an eighth where
-    /// none is said.
-    pub fn normal_duration_type(&self) -> DurationType {
-        self.duration_normal.unwrap_or(ASSUMED_VALUE).0
-    }
-
-    /// The dots on that value.
-    pub fn normal_dots(&self) -> u32 {
-        self.duration_normal.unwrap_or(ASSUMED_VALUE).1
-    }
-
     /// What the written length is multiplied by inside the tuplet:
     /// music21's `tupletMultiplier`, how long the `normal` side lasts over
     /// how long the `actual` notes would last unaltered.
-    ///
-    /// ```
-    /// use music21::{DurationType, FractionType, Tuplet};
-    ///
-    /// assert_eq!(Tuplet::ratio(3, 2).multiplier(), FractionType::new(2, 3));
-    /// // Three quarters in the time of one half.
-    /// let written =
-    ///     Tuplet::new(3, 1, DurationType::Quarter, 0).with_normal(DurationType::Half, 0);
-    /// assert_eq!(written.multiplier(), FractionType::new(2, 3));
-    /// ```
     pub fn multiplier(&self) -> FractionType {
         let (actual_type, actual_dots) = self.duration_actual.unwrap_or(ASSUMED_VALUE);
         let unaltered =
@@ -904,51 +677,6 @@ impl Tuplet {
             IntegerType::try_from(numerator).unwrap_or(IntegerType::MAX),
             IntegerType::try_from(denominator).unwrap_or(IntegerType::MAX),
         )
-    }
-
-    /// music21's `Tuplet.fullName`: the familiar name for the ratios that
-    /// have one, and `Tuplet of 17/14ths` for the ones that do not.
-    pub fn full_name(&self) -> String {
-        match (self.actual, self.normal) {
-            (3, 2) => "Triplet".to_string(),
-            (5, 4 | 2) => "Quintuplet".to_string(),
-            (6, 4) => "Sextuplet".to_string(),
-            (7, 4) => "Septuplet".to_string(),
-            (actual, normal) => format!(
-                "Tuplet of {actual}/{normal}{}",
-                plural_ordinal_abbreviation(normal)
-            ),
-        }
-    }
-}
-
-/// The `st`, `nds`, `rds` or `ths` that follows a number: music21's
-/// `ordinalAbbreviation` asked for a plural, which the tuplet ratios without
-/// a name use. It leaves `st` as it is, so a ratio over 21 is `21st`.
-fn plural_ordinal_abbreviation(value: u32) -> &'static str {
-    if matches!(value % 100, 11..=13) {
-        return "ths";
-    }
-    match value % 10 {
-        1 => "st",
-        2 => "nds",
-        3 => "rds",
-        _ => "ths",
-    }
-}
-
-/// The word music21 puts in front of a note value for its dots. The mensural
-/// values say it differently: an undotted longa is *imperfect* and a dotted
-/// one *perfect*.
-fn dot_prefix(dots: u32, mensural: bool) -> &'static str {
-    match dots {
-        0 if mensural => "Imperfect ",
-        1 if mensural => "Perfect ",
-        0 => "",
-        1 => "Dotted ",
-        2 => "Double Dotted ",
-        3 => "Triple Dotted ",
-        _ => "Quadruple Dotted ",
     }
 }
 
@@ -1000,21 +728,6 @@ impl Duration {
         Self::from_type(DurationType::Quarter)
     }
 
-    /// Returns a half-note duration.
-    pub fn half() -> Self {
-        Self::from_type(DurationType::Half)
-    }
-
-    /// Returns a whole-note duration.
-    pub fn whole() -> Self {
-        Self::from_type(DurationType::Whole)
-    }
-
-    /// Returns an eighth-note duration.
-    pub fn eighth() -> Self {
-        Self::from_type(DurationType::Eighth)
-    }
-
     /// Creates a duration from a note-value type.
     pub fn from_type(duration_type: DurationType) -> Self {
         Self::from_type_with_dots(duration_type, 0)
@@ -1043,85 +756,6 @@ impl Duration {
             Some(_) => None,
             None => exact_type_and_dots(self.quarter_length),
         }
-    }
-
-    /// Returns the augmentation dots on this duration, or `0` when it is not
-    /// a single dotted note value.
-    pub fn dots(&self) -> u32 {
-        self.type_and_dots().map_or(0, |(_, dots)| dots)
-    }
-
-    /// Writes every value of the duration with so many dots, each keeping
-    /// its note value and the whole its tuplets: music21's `dots` setter.
-    /// The length becomes what the values then come to, and a duration
-    /// still worked out from its length is then taken as written so.
-    ///
-    /// # Errors
-    ///
-    /// A value written as no note value at all, which cannot take dots.
-    pub fn set_dots(&mut self, dots: u32) -> Result<()> {
-        let values = self.written_values();
-        if values.is_empty() {
-            return Ok(());
-        }
-        let dotted = values
-            .iter()
-            .map(|value| {
-                value
-                    .duration_type()
-                    .map(|duration_type| DurationTuple::new(duration_type, dots))
-                    .ok_or_else(|| Error::Duration("Unknown type: inexpressible".to_string()))
-            })
-            .collect::<Result<Vec<_>>>()?;
-        self.set_written_values(dotted);
-        if self.linked() {
-            self.set_expression_is_inferred(false);
-        }
-        Ok(())
-    }
-
-    /// music21's `ordinal` for the duration's type, or `None` where music21
-    /// says `complex` or the duration is zero: a duration whose quarter length
-    /// is not a single dotted note value.
-    pub fn ordinal(&self) -> Option<usize> {
-        self.type_and_dots()?.0.ordinal()
-    }
-
-    /// Returns the duration scaled by a positive factor: music21's
-    /// `augmentOrDiminish`, so a quarter by two is a half.
-    ///
-    /// An unlinked duration stays unlinked and keeps its written values; only
-    /// its length is scaled, and it is not snapped to a fraction.
-    pub fn augment_or_diminish(&self, factor: FloatType) -> Result<Duration> {
-        if factor.is_nan() || factor <= 0.0 {
-            return Err(Error::Duration(
-                "amountToScale must be greater than zero".to_string(),
-            ));
-        }
-        if self.unlinked {
-            let mut scaled = self.clone();
-            scaled.tuplets = Some(Vec::new());
-            scaled.quarter_length = self.quarter_length * factor;
-            return Ok(scaled);
-        }
-        Duration::new(crate::makenotation::op_frac(self.quarter_length * factor))
-    }
-
-    /// The tuplet this length is written as, if any: the first of
-    /// [`quarter_length_to_tuplet`].
-    ///
-    /// A length that is already a plain written value is that value rather
-    /// than a tuplet of some other one, so a quarter answers `None`: music21
-    /// tries the exact match before it tries any ratio, and a plain quarter
-    /// is a quarter even though it is also two thirds of a dotted quarter in
-    /// a triplet.
-    pub fn tuplet(&self) -> Option<Tuplet> {
-        if self.type_and_dots().is_some() {
-            return None;
-        }
-        quarter_length_to_tuplet(self.quarter_length, 1)
-            .into_iter()
-            .next()
     }
 
     /// The tuplets this length is written inside: the ones a caller set, or
@@ -1188,14 +822,6 @@ impl Duration {
         self.quarter_length = written * float_from_fraction(self.aggregate_tuplet_multiplier());
     }
 
-    /// Writes this length inside one more tuplet, shortening it by that
-    /// tuplet's ratio: music21's `appendTuplet`.
-    pub fn append_tuplet(&mut self, tuplet: Tuplet) {
-        let mut tuplets = self.tuplets();
-        tuplets.push(tuplet);
-        self.set_tuplets(tuplets);
-    }
-
     /// The length of the written values alone, with the tuplets a caller set
     /// divided back out.
     ///
@@ -1228,7 +854,7 @@ impl Duration {
     /// The written note values this length is made of, tied together:
     /// music21's `components`.
     ///
-    /// This is the first half of [`quarter_conversion`], read over the
+    /// This is the first half of [`convert`], read over the
     /// written length. A length whose tuplets a caller has set is read as
     /// the tie those tuplets leave, without looking for a tuplet of its own.
     ///
@@ -1292,112 +918,6 @@ impl Duration {
             * groups;
     }
 
-    /// One written value for the whole length, losing how it had been
-    /// written: music21's `consolidate`.
-    ///
-    /// The value is the one the written total comes to, before any tuplet,
-    /// and has no type where no single note value does. A duration already
-    /// written as one value is left alone.
-    ///
-    /// ```
-    /// use music21::{Duration, DurationType};
-    ///
-    /// let mut duration = Duration::quarter();
-    /// duration.add_duration_tuple(DurationType::Half, 0);
-    /// duration.add_duration_tuple(DurationType::Quarter, 0);
-    /// assert_eq!(duration.components().len(), 3);
-    /// duration.consolidate();
-    /// assert_eq!(duration.components(), [(DurationType::Whole, 0)]);
-    /// ```
-    pub fn consolidate(&mut self) {
-        if self.written_values().len() == 1 {
-            return;
-        }
-        let total = self.quarter_length_no_tuplets();
-        self.set_written_values(vec![DurationTuple::from_quarter_length(total)]);
-    }
-
-    /// Cuts the written value sounding at a position in two, leaving the
-    /// whole length as it was: music21's `sliceComponentAtPosition`.
-    ///
-    /// The position is counted in the written values. One that falls on the
-    /// join between two values, or at either end, cuts nothing and is an
-    /// error.
-    pub fn slice_component_at_position(&mut self, position: FloatType) -> Result<()> {
-        let written = self.written_values();
-        let mut start = 0.0;
-        for (index, value) in written.iter().enumerate() {
-            let end = start + value.quarter_length;
-            if position > start && position < end {
-                let mut sliced = written[..index].to_vec();
-                sliced.push(DurationTuple::from_quarter_length(position - start));
-                sliced.push(DurationTuple::from_quarter_length(end - position));
-                sliced.extend_from_slice(&written[index + 1..]);
-                self.set_written_values(sliced);
-                return Ok(());
-            }
-            start = end;
-        }
-        Err(Error::Duration(
-            "no slice is possible at this quarter position".to_string(),
-        ))
-    }
-
-    /// Writes the duration with dots above its dots: music21's `dotGroups`
-    /// setter. Each group lengthens the value as dots do, so a half under
-    /// `[1, 1]` lasts four and a half quarters. The plain dots come off the
-    /// written values, since the groups now say how the note is dotted.
-    pub fn set_dot_groups(&mut self, groups: Vec<u32>) {
-        let undotted = self
-            .written_values()
-            .into_iter()
-            .map(|value| match value.duration_type {
-                Some(duration_type) => DurationTuple::new(duration_type, 0),
-                None => value,
-            })
-            .collect();
-        self.dot_groups = Some(groups);
-        self.set_written_values(undotted);
-    }
-
-    /// The same length written as a tie of singly dotted values, for a
-    /// reader with no dot groups: music21's `splitDotGroups`.
-    ///
-    /// Each group after the first ties on every value so far at the next
-    /// note value down, so a half under `[1, 1]` is a dotted half tied to a
-    /// dotted quarter. It is an error for a duration that is not one
-    /// written value.
-    pub fn split_dot_groups(&self) -> Result<Duration> {
-        let (duration_type, _) = self.type_and_dots().ok_or_else(|| {
-            Error::Duration("only a single written value has dot groups to split".to_string())
-        })?;
-        let groups = self.dot_groups();
-        let mut values = vec![DurationTuple::new(
-            duration_type,
-            groups.first().copied().unwrap_or(0),
-        )];
-        for _ in 1..groups.len() {
-            let smaller: Vec<DurationTuple> = values
-                .iter()
-                .map(|value| {
-                    let kind = value.duration_type.unwrap_or(duration_type);
-                    DurationTuple::new(kind.next_smaller().unwrap_or(kind), value.dots)
-                })
-                .collect();
-            values.extend(smaller);
-        }
-        let mut split = self.clone();
-        split.dot_groups = None;
-        split.set_written_values(values);
-        Ok(split)
-    }
-
-    /// Whether the written values and the sounding length move together:
-    /// music21's `linked`, true unless a caller has said otherwise.
-    pub fn linked(&self) -> bool {
-        !self.unlinked
-    }
-
     /// Links or unlinks the written values and the length: music21's
     /// `linked` setter.
     ///
@@ -1423,19 +943,6 @@ impl Duration {
     /// A duration with no written values is written as an eighth, since a
     /// grace note has to be written as something. The tuplets are dropped,
     /// as they are upstream.
-    ///
-    /// ```
-    /// use music21::{Duration, DurationType};
-    ///
-    /// let grace = Duration::new(1.25)?.grace_duration();
-    /// assert_eq!(grace.quarter_length(), 0.0);
-    /// assert!(!grace.linked());
-    /// assert_eq!(
-    ///     grace.components(),
-    ///     [(DurationType::Quarter, 0), (DurationType::Sixteenth, 0)]
-    /// );
-    /// # Ok::<(), music21::Error>(())
-    /// ```
     pub fn grace_duration(&self) -> Duration {
         let mut written: Vec<DurationTuple> = self
             .written_values()
@@ -1456,56 +963,10 @@ impl Duration {
         }
     }
 
-    /// Whether the way this length is written was worked out from the
-    /// length rather than said: music21's `expressionIsInferred`.
-    ///
-    /// A duration made from a length is inferred, and one made from a note
-    /// value is not. Making notation may write an inferred length another
-    /// way, cutting it to finish a tuplet or joining it with its neighbours;
-    /// one that was said is left as it was written.
-    ///
-    /// ```
-    /// use music21::{Duration, DurationType};
-    ///
-    /// assert!(Duration::new(0.5)?.expression_is_inferred());
-    /// assert!(!Duration::from_type(DurationType::Eighth).expression_is_inferred());
-    /// # Ok::<(), music21::Error>(())
-    /// ```
-    pub fn expression_is_inferred(&self) -> bool {
-        !self.said
-    }
-
-    /// Says whether the way this length is written may be worked out again
-    /// from the length.
-    pub fn set_expression_is_inferred(&mut self, inferred: bool) {
-        self.said = !inferred;
-    }
-
-    /// [`Duration::grace_duration`], as an appoggiatura where `appoggiatura`
-    /// says so: music21's `getGraceDuration(appoggiatura=True)`, which is
-    /// unslashed and takes its time from the note it leans on.
-    pub(crate) fn grace_duration_as(&self, appoggiatura: bool) -> Duration {
-        let mut grace = self.grace_duration();
-        if appoggiatura {
-            grace.grace = Some(Grace::appoggiatura());
-        }
-        grace
-    }
-
     /// Whether the length needs more than one written value, tied: music21's
     /// `isComplex`.
     pub fn is_complex(&self) -> bool {
         self.components().len() > 1
-    }
-
-    /// The dots on the written value, as the one dot group the crate keeps:
-    /// music21's `dotGroups`, which can also write one length twice over
-    /// where a mensural notation asks for it.
-    pub fn dot_groups(&self) -> Vec<u32> {
-        match &self.dot_groups {
-            Some(groups) => groups.clone(),
-            None => vec![self.dots()],
-        }
     }
 
     /// Takes the length away: music21's `clear`, which empties the written
@@ -1524,127 +985,11 @@ impl Duration {
     ///
     /// The values are kept as they were added from then on, so a quarter
     /// with a half and a quarter tied on is three values and not a whole
-    /// until it is [consolidated](Duration::consolidate).
+    /// even when their lengths add up to one.
     pub fn add_duration_tuple(&mut self, duration_type: DurationType, dots: u32) {
         let mut written = self.written_values();
         written.push(DurationTuple::new(duration_type, dots));
         self.set_written_values(written);
-    }
-
-    /// Which written value is sounding at a position within the duration:
-    /// music21's `componentIndexAtQtrPosition`. The positions are counted
-    /// in the written values, before any tuplet scales them, and the start
-    /// and the very end answer the first and the last value.
-    pub fn component_index_at_qtr_position(&self, position: FloatType) -> Result<usize> {
-        let components = self.components();
-        if components.is_empty() {
-            return Err(Error::Duration(
-                "Need components to run getComponentIndexAtQtrPosition".to_string(),
-            ));
-        }
-        let total = self.quarter_length_no_tuplets();
-        if position.is_nan() || position < 0.0 {
-            return Err(Error::Value(
-                "position is before the start of the duration".to_string(),
-            ));
-        }
-        if position > total {
-            return Err(Error::Value(
-                "position is after the end of the duration".to_string(),
-            ));
-        }
-        if position == total {
-            return Ok(components.len() - 1);
-        }
-        let mut reached = 0.0;
-        for (index, (duration_type, dots)) in components.iter().enumerate() {
-            reached += duration_type.quarter_length_with_dots(*dots);
-            if reached > position {
-                return Ok(index);
-            }
-        }
-        Ok(components.len() - 1)
-    }
-
-    /// Where a written value starts within the duration, counted in the
-    /// written values: music21's `componentStartTime`. An index past the
-    /// values is an error.
-    pub fn component_start_time(&self, index: usize) -> Result<FloatType> {
-        let components = self.components();
-        if index >= components.len() {
-            return Err(Error::Duration(format!(
-                "invalid component index value {index} submitted; value must be an integer between 0 and {}",
-                components.len().saturating_sub(1)
-            )));
-        }
-        Ok(components[..index]
-            .iter()
-            .map(|(duration_type, dots)| duration_type.quarter_length_with_dots(*dots))
-            .sum())
-    }
-
-    /// Returns music21's `fullName` for a single written note value, such as
-    /// `"Dotted Quarter"`, `"Double Dotted Half"`, `"Imperfect Longa"` or
-    /// `"Quarter Triplet (2/3 QL)"`.
-    ///
-    /// A length that has to be written as a tie names each of its values and
-    /// joins them, `"Quarter tied to 16th (1 1/4 total QL)"`. A length no
-    /// note value reaches is `"Inexpressible"` and a zero one is
-    /// `"Zero Duration (0 total QL)"`, both as music21 names them.
-    pub fn full_name(&self) -> String {
-        let components = self.components();
-        if components.is_empty() {
-            return if self.quarter_length == 0.0 {
-                // music21 writes a stray second space here, from joining a
-                // name that already ends in one; its own docstring for this
-                // shows a single space, which is what the whitespace its
-                // test runner normalises away comes to.
-                "Zero Duration (0 total QL)".to_string()
-            } else {
-                "Inexpressible".to_string()
-            };
-        }
-        // A tuplet is only asked for once the length has failed to be a
-        // plain or dotted note value, which is music21's order: a quarter is
-        // a quarter, even though it is also a dotted quarter in a triplet.
-        let tuplet = if components.len() == 1 && self.type_and_dots().is_none() {
-            self.tuplets().first().copied()
-        } else {
-            None
-        };
-        let names: Vec<String> = components
-            .iter()
-            .map(|(duration_type, dots)| {
-                let mensural = matches!(duration_type, DurationType::Longa | DurationType::Maxima);
-                let mut name = format!("{}{}", dot_prefix(*dots, mensural), duration_type.title());
-                if let Some(tuplet) = &tuplet {
-                    name.push(' ');
-                    name.push_str(&tuplet.full_name());
-                }
-                // music21 shows the length itself once the name alone stops
-                // saying what it is: past two dots, or inside a tuplet.
-                if tuplet.is_some() || *dots >= 3 {
-                    name.push_str(&format!(" ({} QL)", mixed_numeral(self.quarter_length)));
-                }
-                name
-            })
-            .collect();
-        let mut name = names.join(" tied to ");
-        if components.len() != 1 {
-            name.push_str(&format!(
-                " ({} total QL)",
-                mixed_numeral(self.quarter_length)
-            ));
-        }
-        name
-    }
-
-    /// Returns the note-value type whose undotted length this duration is.
-    ///
-    /// Returns `None` for a length that is not a plain note value, such as a
-    /// dotted or tuplet duration.
-    pub fn duration_type(&self) -> Option<DurationType> {
-        self.type_and_dots().map(|(duration_type, _)| duration_type)
     }
 
     /// Returns the duration in quarter lengths.
@@ -1808,7 +1153,7 @@ pub fn quarter_length_to_non_power_of_2_tuplet(
     ))
 }
 
-/// [`quarter_conversion`], with the search for an ordinary tuplet turned off
+/// [`convert`], with the search for an ordinary tuplet turned off
 /// where a caller has already said which tuplets the length is written in.
 fn convert(
     written: FloatType,
@@ -1854,44 +1199,6 @@ fn convert(
     }
 }
 
-/// The largest denominator [`mixed_numeral`] will write. music21 allows any
-/// up to 65535, but it prints the quarter length of a written note, and a
-/// note nobody can write does not want a fraction with a four-digit
-/// denominator in its name.
-const MAX_MIXED_NUMERAL_DENOMINATOR: u32 = 1024;
-
-/// How close a fraction has to be to be written as one, relative to the
-/// value.
-const MIXED_NUMERAL_TOLERANCE: FloatType = 1e-6;
-
-/// Writes a quarter length the way music21's `mixedNumeral` does: `"2"`,
-/// `"1/2"`, `"1 3/4"`.
-fn mixed_numeral(value: FloatType) -> String {
-    let whole = value.trunc() as IntegerType;
-    let remainder = value - value.trunc();
-    if remainder == 0.0 {
-        return whole.to_string();
-    }
-    // Ascending denominators, so the simplest fraction that fits wins: a
-    // third has to be reachable as well as a quarter, since a tuplet length
-    // is not a power of two. The tolerance stands in for the snapping
-    // music21 does when it reads a quarter length, which is what makes its
-    // own `0.333333` a triplet third rather than a decimal.
-    let tolerance = MIXED_NUMERAL_TOLERANCE * value.abs().max(1.0);
-    let fractional = (1..=MAX_MIXED_NUMERAL_DENOMINATOR)
-        .find_map(|denominator| {
-            let numerator = (remainder * FloatType::from(denominator)).round();
-            ((remainder - numerator / FloatType::from(denominator)).abs() <= tolerance)
-                .then(|| format!("{}/{denominator}", numerator as IntegerType))
-        })
-        .unwrap_or_else(|| remainder.to_string());
-    if whole == 0 {
-        fractional
-    } else {
-        format!("{whole} {fractional}")
-    }
-}
-
 impl Default for Duration {
     fn default() -> Self {
         Self::quarter()
@@ -1928,3 +1235,7 @@ impl TryFrom<IntegerType> for Duration {
         Self::new(value as FloatType)
     }
 }
+
+#[cfg(test)]
+#[path = "../tests/duration.rs"]
+mod tests;

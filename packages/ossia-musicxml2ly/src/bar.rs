@@ -1,16 +1,9 @@
-//! Barlines: music21's `bar` module.
-//!
-//! A measure has a barline at each end, and a repeat sign is a barline that
-//! also says which way the music repeats. music21 keeps them as the
-//! measure's `leftBarline` and `rightBarline`, which is where
-//! [`crate::Stream::left_barline`] and [`crate::Stream::right_barline`] keep
-//! them here.
+//! Measure barlines, repeat directions and numbered endings.
 
 use crate::error::{Error, Result};
 
 /// How a barline is drawn: music21's `bar.barTypeList`.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
-#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub enum BarlineType {
     /// A single thin line.
     #[default]
@@ -84,21 +77,10 @@ impl BarlineType {
             .find(|candidate| candidate.as_str() == name)
             .ok_or_else(|| Error::Value(format!("cannot process style: {name}")))
     }
-
-    /// The name MusicXML draws it by: music21's `musicXMLBarStyle`, which
-    /// is the type's own name but for `double` and `final`.
-    pub fn musicxml_bar_style(self) -> &'static str {
-        match self {
-            Self::Double => "light-light",
-            Self::Final => "light-heavy",
-            other => other.as_str(),
-        }
-    }
 }
 
 /// Which way a repeat sign sends the music.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub enum RepeatDirection {
     /// The passage to repeat starts here.
     Start,
@@ -106,20 +88,9 @@ pub enum RepeatDirection {
     End,
 }
 
-impl RepeatDirection {
-    /// music21's name for the direction.
-    pub fn as_str(self) -> &'static str {
-        match self {
-            Self::Start => "start",
-            Self::End => "end",
-        }
-    }
-}
-
 /// A barline: music21's `bar.Barline`, or its `bar.Repeat` where it is a
 /// repeat sign.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
-#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[must_use]
 pub struct Barline {
     bar_type: BarlineType,
@@ -127,14 +98,6 @@ pub struct Barline {
 }
 
 impl Barline {
-    /// A plain barline of a type.
-    pub fn new(bar_type: BarlineType) -> Self {
-        Self {
-            bar_type,
-            repeat: None,
-        }
-    }
-
     /// A repeat sign, drawn as music21 draws one: `heavy-light` where a
     /// repeat starts and `final` where it ends. `times` is how many times the
     /// passage is played, where the score says.
@@ -167,25 +130,6 @@ impl Barline {
     pub fn repeat_times(&self) -> Option<u32> {
         self.repeat.and_then(|(_, times)| times)
     }
-
-    /// The words a repeat's count is written as, for a caller that wants
-    /// them over the staff: music21's `Repeat.getTextExpression`, which
-    /// writes the times between a prefix and a postfix -- `3x` by
-    /// default.
-    ///
-    /// music21 writes the count whatever it is, so a repeat that says no
-    /// count is written `Nonex`; this answers nothing instead, there
-    /// being nothing to say.
-    pub fn repeat_text_expression(
-        &self,
-        prefix: &str,
-        postfix: &str,
-    ) -> Option<crate::expressions::TextExpression> {
-        let times = self.repeat_times()?;
-        Some(crate::expressions::TextExpression::new(format!(
-            "{prefix}{times}{postfix}"
-        )))
-    }
 }
 
 /// Where a measure stands in an alternative ending: music21's
@@ -195,27 +139,11 @@ impl Barline {
 /// music21 keeps the bracket as a spanner over the measures; a measure here
 /// says which ending it is in and whether the bracket opens or closes on it.
 #[derive(Clone, Debug, PartialEq, Eq)]
-#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[must_use]
 pub struct Ending {
     numbers: Vec<u32>,
     starts: bool,
     stops: bool,
-    #[cfg_attr(feature = "serde", serde(default))]
-    place: BracketPlace,
-}
-
-/// Where in its part music21 puts the `RepeatBracket` over an ending,
-/// which differs by the reader that made it.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
-pub enum BracketPlace {
-    /// At the part's start, as its MusicXML reader puts it.
-    #[default]
-    PartStart,
-    /// Where the ending's last measure starts, as its NoteWorthy reader
-    /// appends it before that measure.
-    LastMeasure,
 }
 
 impl Ending {
@@ -227,19 +155,7 @@ impl Ending {
             numbers,
             starts,
             stops,
-            place: BracketPlace::default(),
         }
-    }
-
-    /// The same ending, its bracket put at `place` in the part.
-    pub fn placed(mut self, place: BracketPlace) -> Self {
-        self.place = place;
-        self
-    }
-
-    /// Where music21 puts the bracket over this ending in its part.
-    pub fn place(&self) -> BracketPlace {
-        self.place
     }
 
     /// The times through the ending is played: music21's `numberRange`.
@@ -260,16 +176,6 @@ impl Ending {
     /// The times an ending is numbered for, read from text as music21's
     /// `RepeatBracket.number` reads it: `1-3` a range, `1, 3` a list,
     /// empty the ending that gives none (`[0]`).
-    ///
-    /// ```
-    /// use music21::bar::Ending;
-    ///
-    /// assert_eq!(Ending::numbers_from_text("1-3")?, vec![1, 2, 3]);
-    /// assert_eq!(Ending::numbers_from_text("2, 7")?, vec![2, 7]);
-    /// assert_eq!(Ending::numbers_from_text("")?, vec![0]);
-    /// assert!(Ending::numbers_from_text("x").is_err());
-    /// # Ok::<(), music21::Error>(())
-    /// ```
     pub fn numbers_from_text(text: &str) -> Result<Vec<u32>> {
         let refused = || {
             Error::Value(format!(
@@ -290,51 +196,5 @@ impl Ending {
             return Err(refused());
         }
         Ok(vec![number(text)?])
-    }
-
-    /// The times an ending is numbered for, written as music21's
-    /// `RepeatBracket.number` writes them: `1-3` for a run of three or
-    /// more, `2, 3` for two in a row or numbers with gaps, empty for none.
-    ///
-    /// ```
-    /// use music21::bar::Ending;
-    ///
-    /// assert_eq!(Ending::numbers_label(&[1, 2, 3]), "1-3");
-    /// assert_eq!(Ending::numbers_label(&[2, 3]), "2, 3");
-    /// assert_eq!(Ending::numbers_label(&[1, 2, 3, 7]), "1, 2, 3, 7");
-    /// assert_eq!(Ending::numbers_label(&[0]), "");
-    /// ```
-    pub fn numbers_label(numbers: &[u32]) -> String {
-        if let [only] = numbers {
-            return match only {
-                0 => String::new(),
-                number => number.to_string(),
-            };
-        }
-        let contiguous = numbers.windows(2).all(|pair| pair[1] == pair[0] + 1);
-        match (numbers.first(), numbers.last()) {
-            (Some(first), Some(last)) if contiguous && numbers.len() > 2 => {
-                format!("{first}-{last}")
-            }
-            _ => numbers
-                .iter()
-                .map(u32::to_string)
-                .collect::<Vec<_>>()
-                .join(", "),
-        }
-    }
-
-    /// The numbers as MusicXML writes them, `1,2`; an ending numbered
-    /// nought writes nothing.
-    pub fn number_text(&self) -> String {
-        let mut text = match self.numbers.first() {
-            Some(0) | None => String::new(),
-            Some(first) => first.to_string(),
-        };
-        for number in self.numbers.iter().skip(1) {
-            text.push(',');
-            text.push_str(&number.to_string());
-        }
-        text
     }
 }

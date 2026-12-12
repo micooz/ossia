@@ -1,5 +1,5 @@
 use crate::defaults::{FloatType, IntegerType};
-use crate::display::{DisplayLocation, DisplaySize, DisplayStyle, DisplayType};
+use crate::display::DisplayStyle;
 use crate::error::{Error, Result};
 use std::borrow::Cow;
 
@@ -136,29 +136,6 @@ impl AccidentalEnum {
         }
     }
 
-    const fn to_unicode(&self) -> &'static str {
-        match self {
-            AccidentalEnum::QuadrupleSharp => "\u{1d12a}\u{1d12a}",
-            AccidentalEnum::TripleSharp => "\u{266f}\u{1d12a}",
-            AccidentalEnum::DoubleSharp => "\u{1d12a}",
-            AccidentalEnum::OneAndAHalfSharp => "\u{266f}\u{1d132}",
-            AccidentalEnum::Sharp => "\u{266f}",
-            AccidentalEnum::HalfSharp => "\u{1d132}",
-            AccidentalEnum::QuadrupleFlat => "\u{1d12b}\u{1d12b}",
-            // A triple flat is a flat plus a double flat, as a triple sharp is
-            // a sharp plus a double sharp; the half flat and the one-and-a-half
-            // flat take QUARTER TONE FLAT rather than the sharp of that name.
-            // Upstream fixed these in 11.0.0b9 -- before it, thirteen
-            // accidentals collapsed onto eleven spellings.
-            AccidentalEnum::TripleFlat => "\u{266d}\u{1d12b}",
-            AccidentalEnum::DoubleFlat => "\u{1d12b}",
-            AccidentalEnum::OneAndAHalfFlat => "\u{266d}\u{1d133}",
-            AccidentalEnum::Flat => "\u{266d}",
-            AccidentalEnum::HalfFlat => "\u{1d133}",
-            AccidentalEnum::Natural => "\u{266e}",
-        }
-    }
-
     fn from_unicode(s: &str) -> Option<Self> {
         match s {
             "\u{1d12a}\u{1d12a}" => Some(AccidentalEnum::QuadrupleSharp),
@@ -229,9 +206,8 @@ impl AccidentalEnum {
     }
 }
 
-/// Input accepted by [`Accidental::new`] and [`Accidental::set`].
+/// Input accepted by [`Accidental::new`].
 #[derive(Clone, Debug, PartialEq)]
-#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub enum AccidentalSpecifier {
     /// An accidental name, modifier, alternate name, or unicode accidental.
     Name(String),
@@ -287,21 +263,7 @@ impl Display for AccidentalSpecifier {
     }
 }
 
-/// One part of an [`Accidental`], for [`Accidental::set_attribute_independently`].
-/// music21 names the part with a string and raises on any other name; here the
-/// three writable parts are the only ones that can be spelled.
-#[derive(Clone, Debug, PartialEq)]
-pub enum AccidentalAttribute {
-    /// The accidental's name, such as `"sori"`.
-    Name(String),
-    /// The semitone alteration.
-    Alter(FloatType),
-    /// The written modifier, such as `"#"`.
-    Modifier(String),
-}
-
 #[derive(Clone, Debug)]
-#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 /// Symbolic and numerical accidental information for a pitch.
 ///
 /// This mirrors the main behavior of Python music21's
@@ -309,12 +271,9 @@ pub enum AccidentalAttribute {
 /// and semitone `alter`; names compare by spelling while ordering uses `alter`.
 #[must_use]
 pub struct Accidental {
-    display_type: DisplayType,
     display_status: Option<bool>,
     display_style: DisplayStyle,
-    display_size: DisplaySize,
-    display_location: DisplayLocation,
-    #[cfg_attr(feature = "serde", serde(default))]
+
     color: Option<String>,
     /// Borrowed from the table for every accidental music21 has a name for,
     /// which is all but the ones a caller writes itself: a pitch is copied
@@ -412,11 +371,8 @@ impl Accidental {
         }
 
         let mut acci = Self {
-            display_type: DisplayType::Normal,
             display_status: None,
             display_style: DisplayStyle::Normal,
-            display_size: DisplaySize::Full,
-            display_location: DisplayLocation::Normal,
             color: None,
             name: Cow::Borrowed(""),
             modifier: Cow::Borrowed(""),
@@ -434,57 +390,13 @@ impl Accidental {
     pub(crate) fn from_standard(text: &str) -> Option<Self> {
         let known = AccidentalEnum::from_string(text)?;
         Some(Self {
-            display_type: DisplayType::Normal,
             display_status: None,
             display_style: DisplayStyle::Normal,
-            display_size: DisplaySize::Full,
-            display_location: DisplayLocation::Normal,
             color: None,
             name: Cow::Borrowed(known.to_name()),
             modifier: Cow::Borrowed(known.to_modifier()),
             alter: known.to_alter(),
         })
-    }
-
-    /// Returns the standard accidental names known to music21.
-    pub fn list_names() -> Vec<&'static str> {
-        let mut names = [
-            "double-flat",
-            "double-sharp",
-            "flat",
-            "half-flat",
-            "half-sharp",
-            "natural",
-            "one-and-a-half-flat",
-            "one-and-a-half-sharp",
-            "quadruple-flat",
-            "quadruple-sharp",
-            "sharp",
-            "triple-flat",
-            "triple-sharp",
-        ];
-        names.sort_unstable();
-        names.to_vec()
-    }
-
-    /// Returns whether `name` is a supported accidental name, modifier, or
-    /// alternate music21/LilyPond-style accidental name.
-    pub fn is_valid_name(name: &str) -> bool {
-        AccidentalEnum::from_string(&name.to_lowercase()).is_some()
-    }
-
-    /// Converts a supported accidental spelling to its standard music21 name.
-    pub fn standardize_name(name: &str) -> Result<String> {
-        AccidentalEnum::from_string(&name.to_lowercase())
-            .map(|accidental| accidental.to_name().to_string())
-            .ok_or_else(|| {
-                Error::Accidental(format!("'{name}' is not a supported accidental type"))
-            })
-    }
-
-    /// Changes this accidental to a supported accidental.
-    pub fn set(&mut self, specifier: impl Into<AccidentalSpecifier>) -> Result<()> {
-        self.set_specifier(specifier.into(), false)
     }
 
     /// Changes this accidental, preserving non-standard names or alteration
@@ -547,12 +459,6 @@ impl Accidental {
         &self.name
     }
 
-    /// Sets the accidental name. Standard names update `alter` and `modifier`;
-    /// non-standard names are preserved without changing them.
-    pub fn set_name(&mut self, name: impl Into<String>) -> Result<()> {
-        self.set_allowing_non_standard_value(name.into())
-    }
-
     /// Returns the semitone alteration from the natural step.
     pub fn alter(&self) -> FloatType {
         self.alter
@@ -569,32 +475,6 @@ impl Accidental {
         &self.modifier
     }
 
-    /// Sets the modifier. Unknown modifiers are preserved without changing the
-    /// name or alteration, matching Python music21.
-    pub fn set_modifier(&mut self, modifier: impl Into<String>) {
-        let modifier = modifier.into();
-        if let Some(accidental) = AccidentalEnum::from_modifier(&modifier) {
-            self.name = Cow::Borrowed(accidental.to_name());
-            self.alter = accidental.to_alter();
-            self.modifier = Cow::Borrowed(accidental.to_modifier());
-        } else {
-            self.modifier = Cow::Owned(modifier);
-        }
-    }
-
-    /// Returns a unicode representation of the accidental.
-    pub fn unicode(&self) -> String {
-        AccidentalEnum::from_modifier(&self.modifier)
-            .map(|accidental| accidental.to_unicode().to_string())
-            .unwrap_or_else(|| self.modifier.to_string())
-    }
-
-    /// Returns the most complete accidental name. This is currently the same as
-    /// [`Self::name`], like Python music21.
-    pub fn full_name(&self) -> &str {
-        self.name()
-    }
-
     /// Returns whether this accidental describes a twelve-tone alteration.
     pub fn is_twelve_tone(&self) -> bool {
         !matches!(
@@ -603,37 +483,9 @@ impl Accidental {
         )
     }
 
-    /// Sets `name` without updating `alter` or `modifier`.
-    pub fn set_name_independently(&mut self, name: impl Into<String>) {
-        self.name = Cow::Owned(name.into());
-    }
-
     /// Sets `alter` without updating `name` or `modifier`.
     pub fn set_alter_independently(&mut self, alter: FloatType) {
         self.alter = alter;
-    }
-
-    /// Sets `modifier` without updating `name` or `alter`.
-    pub fn set_modifier_independently(&mut self, modifier: impl Into<String>) {
-        self.modifier = Cow::Owned(modifier.into());
-    }
-
-    /// Writes one part of the accidental without the other two following
-    /// it: music21's `setAttributeIndependently`. Setting the name normally
-    /// resets the alteration and modifier to match, and this is how music21
-    /// builds an accidental whose parts disagree, such as a `sori`.
-    pub fn set_attribute_independently(&mut self, attribute: AccidentalAttribute) {
-        match attribute {
-            AccidentalAttribute::Name(name) => self.set_name_independently(name),
-            AccidentalAttribute::Alter(alter) => self.set_alter_independently(alter),
-            AccidentalAttribute::Modifier(modifier) => self.set_modifier_independently(modifier),
-        }
-    }
-
-    /// The colour the accidental is written in, if one was said: music21
-    /// keeps this on the accidental's style.
-    pub fn color(&self) -> Option<&str> {
-        self.color.as_deref()
     }
 
     /// Sets the colour the accidental is written in.
@@ -643,31 +495,9 @@ impl Accidental {
 
     /// Copies display-related settings from another accidental.
     pub fn inherit_display(&mut self, other: &Accidental) {
-        self.display_type = other.display_type.clone();
         self.display_status = other.display_status;
         self.display_style = other.display_style.clone();
-        self.display_size = other.display_size.clone();
-        self.display_location = other.display_location.clone();
         self.color = other.color.clone();
-    }
-
-    /// Returns the accidental display type.
-    pub fn display_type(&self) -> &'static str {
-        display_type_to_str(&self.display_type)
-    }
-
-    /// Sets the accidental display type.
-    pub fn set_display_type(&mut self, value: &str) -> Result<()> {
-        self.display_type = display_type_from_str(value).ok_or_else(|| {
-            Error::Accidental(format!("Supplied display type is not supported: '{value}'"))
-        })?;
-        Ok(())
-    }
-
-    /// Returns whether notation processing has decided to display this
-    /// accidental. `None` means no decision has been made.
-    pub fn display_status(&self) -> Option<bool> {
-        self.display_status
     }
 
     /// Sets the display status.
@@ -690,32 +520,6 @@ impl Accidental {
         Ok(())
     }
 
-    /// Returns the display size.
-    pub fn display_size(&self) -> String {
-        display_size_to_string(&self.display_size)
-    }
-
-    /// Sets the display size.
-    pub fn set_display_size(&mut self, value: &str) -> Result<()> {
-        self.display_size = display_size_from_str(value)?;
-        Ok(())
-    }
-
-    /// Returns the display location.
-    pub fn display_location(&self) -> &'static str {
-        display_location_to_str(&self.display_location)
-    }
-
-    /// Sets the display location.
-    pub fn set_display_location(&mut self, value: &str) -> Result<()> {
-        self.display_location = display_location_from_str(value).ok_or_else(|| {
-            Error::Accidental(format!(
-                "Supplied display location is not supported: {value:?}"
-            ))
-        })?;
-        Ok(())
-    }
-
     /// Returns a natural accidental.
     pub fn natural() -> Accidental {
         let x = Accidental::new("natural");
@@ -724,49 +528,6 @@ impl Accidental {
             Ok(val) => val,
             Err(err) => panic!("creating a natural Accidental should never fail: {err}"),
         }
-    }
-
-    /// Returns a flat accidental.
-    pub fn flat() -> Accidental {
-        let x = Accidental::new("flat");
-        assert!(x.is_ok());
-        match x {
-            Ok(val) => val,
-            Err(err) => panic!("creating a flat Accidental should never fail: {err}"),
-        }
-    }
-
-    /// Returns a sharp accidental.
-    pub fn sharp() -> Accidental {
-        let x = Accidental::new("sharp");
-        assert!(x.is_ok());
-        match x {
-            Ok(val) => val,
-            Err(err) => panic!("creating a sharp Accidental should never fail: {err}"),
-        }
-    }
-}
-
-fn display_type_to_str(value: &DisplayType) -> &'static str {
-    match value {
-        DisplayType::Normal => "normal",
-        DisplayType::Always => "always",
-        DisplayType::Never => "never",
-        DisplayType::UnlessRepeated => "unless-repeated",
-        DisplayType::EvenTied => "even-tied",
-        DisplayType::IfAbsolutelyNecessary => "if-absolutely-necessary",
-    }
-}
-
-fn display_type_from_str(value: &str) -> Option<DisplayType> {
-    match value {
-        "normal" => Some(DisplayType::Normal),
-        "always" => Some(DisplayType::Always),
-        "never" => Some(DisplayType::Never),
-        "unless-repeated" => Some(DisplayType::UnlessRepeated),
-        "even-tied" => Some(DisplayType::EvenTied),
-        "if-absolutely-necessary" => Some(DisplayType::IfAbsolutelyNecessary),
-        _ => None,
     }
 }
 
@@ -789,48 +550,6 @@ fn display_style_from_str(value: &str) -> Option<DisplayStyle> {
     }
 }
 
-fn display_size_to_string(value: &DisplaySize) -> String {
-    match value {
-        DisplaySize::Full => "full".to_string(),
-        DisplaySize::Cue => "cue".to_string(),
-        DisplaySize::Large => "large".to_string(),
-        DisplaySize::Percentage(percentage) => percentage.to_string(),
-    }
-}
-
-fn display_size_from_str(value: &str) -> Result<DisplaySize> {
-    match value {
-        "full" => Ok(DisplaySize::Full),
-        "cue" => Ok(DisplaySize::Cue),
-        "large" => Ok(DisplaySize::Large),
-        _ => value
-            .parse::<FloatType>()
-            .map(DisplaySize::Percentage)
-            .map_err(|_| {
-                Error::Accidental(format!("Supplied display size is not supported: {value:?}"))
-            }),
-    }
-}
-
-fn display_location_to_str(value: &DisplayLocation) -> &'static str {
-    match value {
-        DisplayLocation::Normal => "normal",
-        DisplayLocation::Above => "above",
-        DisplayLocation::Ficta => "ficta",
-        DisplayLocation::Below => "below",
-    }
-}
-
-fn display_location_from_str(value: &str) -> Option<DisplayLocation> {
-    match value {
-        "normal" => Some(DisplayLocation::Normal),
-        "above" => Some(DisplayLocation::Above),
-        "ficta" => Some(DisplayLocation::Ficta),
-        "below" => Some(DisplayLocation::Below),
-        _ => None,
-    }
-}
-
 impl Default for Accidental {
     fn default() -> Self {
         Self::natural()
@@ -842,3 +561,7 @@ impl std::fmt::Display for Accidental {
         write!(f, "{}", self.name)
     }
 }
+
+#[cfg(test)]
+#[path = "../../tests/pitch/accidental.rs"]
+mod tests;

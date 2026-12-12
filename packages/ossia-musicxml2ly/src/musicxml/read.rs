@@ -1,13 +1,5 @@
-//! Reading MusicXML: music21's `musicxml.xmlToM21`.
-//!
-//! The document is read measure by measure into a list of elements, each
-//! with its offset, the voice and staff it was written in and the order it
-//! was met in, and the score is put together from those at the end -- which
-//! is where music21 sorts its streams and splits a part written on several
-//! staves into one part for each.
-//!
-//! What the crate does not model is passed over as music21's reader passes
-//! over what it does not know: page layout, fonts, positions, credits.
+//! Read MusicXML events with their offsets, voices and staff assignments.
+//! Preserve their source order while building measures and splitting multi-staff parts.
 
 use crate::articulations::{Articulation, ArticulationKind, Finger};
 use crate::bar::{Barline, BarlineType, Ending, RepeatDirection};
@@ -24,7 +16,7 @@ use crate::expressions::{
     ArpeggioType, Expression, Fermata, FermataType, Ornament, OrnamentDelay, OrnamentKind,
     RehearsalMark, TextExpression,
 };
-use crate::instrument::{Instrument, SearchLanguage};
+use crate::instrument::Instrument;
 use crate::interval::Interval;
 use crate::key::KeySignature;
 use crate::layout::{
@@ -83,10 +75,6 @@ fn import_error(message: impl Into<String>) -> Error {
 
 /// Reads MusicXML with engraving details retained for LilyPond conversion.
 pub fn from_musicxml_for_lilypond(document: &str) -> Result<Stream> {
-    read_musicxml(document, true)
-}
-
-fn read_musicxml(document: &str, preserve_engraving: bool) -> Result<Stream> {
     let root = Xml::parse(document)?;
     if root.tag != "score-partwise" {
         return Err(import_error(format!(
@@ -95,20 +83,7 @@ fn read_musicxml(document: &str, preserve_engraving: bool) -> Result<Stream> {
         ))
         .of_kind(FormatErrorKind::Unsupported));
     }
-    if preserve_engraving {
-        Importer {
-            preserve_engraving,
-            ..Importer::default()
-        }
-        .score(&root)
-    } else {
-        score_of(&root)
-    }
-}
-
-/// A `<score-partwise>` already read as XML, read as a score.
-pub(super) fn score_of(root: &Xml) -> Result<Stream> {
-    Importer::default().score(root)
+    Importer::default().score(&root)
 }
 
 // ------------------------------------------------------------------ numbers
@@ -154,13 +129,6 @@ fn op_frac(value: FloatType) -> FloatType {
 /// music21's `setSoundTempo`: the quarters a minute a `<sound>`'s `tempo`
 /// attribute plays at, or `None` for one that is nought or no number,
 /// which sets no tempo.
-///
-/// ```
-/// use music21::musicxml::sound_tempo;
-///
-/// assert_eq!(sound_tempo("128"), Some(128.0));
-/// assert_eq!(sound_tempo("0"), None);
-/// ```
 pub fn sound_tempo(tempo: &str) -> Option<FloatType> {
     parse_float(tempo).filter(|qpm| *qpm != 0.0)
 }
@@ -567,14 +535,7 @@ pub struct SpannerState {
     finished: Vec<usize>,
     /// The last uid given to anything read.
     next_uid: usize,
-    /// Where each pedal mark began, for a `resume` at that very place:
-    /// music21's `pedalToStartOffset`.
-    pedal_starts: Vec<(usize, FloatType)>,
 }
-
-/// A spanner a [`SpannerState`] is building, by where it stands there.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-pub struct SpannerId(usize);
 
 impl SpannerState {
     /// A new uid, for something read outside this state -- a note -- that
@@ -585,60 +546,10 @@ impl SpannerState {
     }
 }
 
-/// What one step of spanner reading did: the spanners it handed back
-/// and the ones it began, and the pedal's bounces and gaps it put in the
-/// measure, each with its uid and offset.
-#[derive(Clone, Debug, Default)]
-pub struct SpannersRead {
-    /// What the step hands back, as music21's does: the spanners a
-    /// direction begins, or the one `xmlOneSpanner` found or made.
-    pub returned: Vec<SpannerId>,
-    /// Every spanner begun, in order.
-    pub started: Vec<SpannerId>,
-    /// Each pedal bounce or gap put in, with its uid and offset.
-    pub marks: Vec<(usize, FloatType, PedalObject)>,
-}
-
-/// Which of music21's spanner-reading steps to take.
-#[derive(Clone, Copy, Debug)]
-pub enum SpannerStep {
-    /// `xmlDirectionTypeToSpanners`: a wedge, bracket, dashes, octave
-    /// shift or pedal, its marks on `staff` at `offset`.
-    DirectionType {
-        /// The staff a pedal's marks go on.
-        staff: i32,
-        /// Where in the measure a pedal's marks stand.
-        offset: FloatType,
-    },
-    /// `xmlNotationsToSpanners`: the slurs, wavy lines, tremolos,
-    /// glissandos and arpeggios a `<notations>` joins its note to.
-    Notations,
-    /// `xmlOneSpanner`: the open spanner of a kind and number, or a new
-    /// one where there is none or duplicates are wanted.
-    One {
-        /// The kind of spanner.
-        kind: SpannerKind,
-        /// Whether an open one of the same number is joined or another
-        /// begun.
-        duplicates: DuplicateIds,
-    },
-}
-
-/// Whether a spanner of a number already open is joined or another begun:
-/// music21's `allowDuplicateIds`.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum DuplicateIds {
-    /// Join the open one.
-    Join,
-    /// Begin another.
-    Allow,
-}
-
 #[derive(Default)]
 struct Importer {
     state: SpannerState,
     finale: bool,
-    preserve_engraving: bool,
     /// The tuplets the first part starts inside, for a measure read on its
     /// own after others: music21's `PartParser.activeTuplets`.
     tuplets_before: Option<ActiveTuplets>,
@@ -1009,9 +920,6 @@ struct PartParser<'a, 'x> {
     last_clefs: Vec<(i32, Clef)>,
     active_tuplets: ActiveTuplets,
     first_measure_parsed: bool,
-    /// music21's `PartParser.atSoundingPitch`: a part is at sounding pitch
-    /// until a `<transpose>` says otherwise.
-    at_sounding_pitch: bool,
     /// The arpeggios across chords, by their number and the offset in the
     /// part they stand at, each as where it stands among the spanners.
     arpeggios: Vec<((String, FloatType), usize)>,
@@ -1112,7 +1020,6 @@ impl<'a, 'x> PartParser<'a, 'x> {
             last_clefs: Vec::new(),
             active_tuplets,
             first_measure_parsed: false,
-            at_sounding_pitch: true,
             arpeggios: Vec::new(),
             engraving_slurs: Vec::new(),
             multi_rest: None,
@@ -1317,7 +1224,6 @@ impl<'a, 'x> PartParser<'a, 'x> {
         stream.set_abbreviation(self.abbreviation.clone());
         // A staff split off a part is music21's `template` of it, which
         // copies this.
-        stream.set_at_sounding_pitch(Some(self.at_sounding_pitch));
         // A staff split off a part is a fresh stream, which prints both.
         if kind != StreamKind::PartStaff || self.max_staves <= 1 {
             stream.set_name_hidden(self.name_hidden);
@@ -1346,7 +1252,6 @@ impl<'a, 'x> PartParser<'a, 'x> {
             .is_some_and(|name| name.get("print-object") == Some("no"));
 
         let mut instrument = default_instrument(score_part, &mut self.importer.warnings);
-        instrument.set_part_id(Some(self.id.clone()));
         instrument.set_part_name(part_name.clone());
         instrument.set_part_abbreviation(part_abbreviation.clone());
         self.name = part_name;
@@ -1551,7 +1456,6 @@ impl<'a, 'x> PartParser<'a, 'x> {
         if let Some((_, instrument)) = self.instruments.last_mut() {
             instrument.set_transposition(Some(transposition));
         }
-        self.at_sounding_pitch = false;
     }
 
     /// music21's `separateOutPartStaves`: a part written on several staves
@@ -1627,14 +1531,6 @@ impl<'a, 'x> PartParser<'a, 'x> {
                 }
                 // music21's `flattenUnnecessaryVoices`.
                 copy.voices.retain(|voice| !voice.items.is_empty());
-                if !self.importer.preserve_engraving && copy.voices.len() == 1 {
-                    let voice = copy.voices.remove(0);
-                    for mut item in sorted(voice.items) {
-                        item.seq = seq;
-                        seq += 1;
-                        copy.items.push(item);
-                    }
-                }
                 measures.push(copy);
             }
             let id = format!("{}-Staff{key}", self.id);
@@ -1897,7 +1793,7 @@ impl<'p, 'a, 'x> MeasureParser<'p, 'a, 'x> {
     /// voice holds a voice for each.
     fn voice_information(&mut self) {
         let ids = voice_ids(self.element);
-        if ids.len() > 1 || (self.part.importer.preserve_engraving && !ids.is_empty()) {
+        if !ids.is_empty() {
             self.measure.voices = ids
                 .into_iter()
                 .map(|id| VoiceIr {
@@ -2353,7 +2249,7 @@ impl<'p, 'a, 'x> MeasureParser<'p, 'a, 'x> {
                     ReadNote::Rest(_) => unreachable!("a chord holds no rests"),
                 })
                 .collect();
-            let mut chord = PercussionChord::new(members)?;
+            let mut chord = PercussionChord::new(members);
             let written = chord.written_mut();
             if let Some(duration) = duration {
                 written.set_duration(duration);
@@ -2370,14 +2266,12 @@ impl<'p, 'a, 'x> MeasureParser<'p, 'a, 'x> {
                     _ => unreachable!("a chord of pitches holds notes"),
                 })
                 .collect();
-            let mut chord = Chord::new(members)?;
+            let mut chord = Chord::new(members);
             if let Some(duration) = duration {
                 chord.set_duration(duration);
             }
             chord.set_beams(beams);
-            if self.part.importer.preserve_engraving {
-                chord.set_stem_direction(stem);
-            }
+            chord.set_stem_direction(stem);
             *chord.articulations_mut() = articulations;
             *chord.expressions_mut() = expressions;
             chord.into()
@@ -2894,37 +2788,26 @@ impl<'p, 'a, 'x> MeasureParser<'p, 'a, 'x> {
             }
         }
         for slur in notations.find_all("slur") {
-            if self.part.importer.preserve_engraving {
-                if let Some(kind @ ("start" | "stop")) = slur.get("type") {
-                    self.part.engraving_slurs.push(EngravingSlurMark {
-                        time: op_frac(self.part.last_measure_offset + self.offset),
-                        uid,
-                        number: slur.get("number").map(str::to_owned),
-                        voice: if voice.is_empty() {
-                            self.last_voice.as_deref().unwrap_or("1")
-                        } else {
-                            voice
-                        }
-                        .to_owned(),
-                        pitch: if element.find("pitch").is_some() {
-                            Some(pitch_of(element)?)
-                        } else {
-                            None
-                        },
-                        start: kind == "start",
-                        placement: placement_of(slur),
-                        line_type: slur.get("line-type").map(str::to_owned),
-                    });
-                }
-                continue;
-            }
-            let index = self.one_spanner(slur, Some(uid), SpannerKind::Slur, false);
-            let building = &mut self.part.importer.state.spanners[index];
-            if let Some(line_type) = slur.get("line-type") {
-                building.line_type = Some(line_type.to_string());
-            }
-            if let Some(placement) = placement_of(slur) {
-                building.placement = Some(placement);
+            if let Some(kind @ ("start" | "stop")) = slur.get("type") {
+                self.part.engraving_slurs.push(EngravingSlurMark {
+                    time: op_frac(self.part.last_measure_offset + self.offset),
+                    uid,
+                    number: slur.get("number").map(str::to_owned),
+                    voice: if voice.is_empty() {
+                        self.last_voice.as_deref().unwrap_or("1")
+                    } else {
+                        voice
+                    }
+                    .to_owned(),
+                    pitch: if element.find("pitch").is_some() {
+                        Some(pitch_of(element)?)
+                    } else {
+                        None
+                    },
+                    start: kind == "start",
+                    placement: placement_of(slur),
+                    line_type: slur.get("line-type").map(str::to_owned),
+                });
             }
         }
         for tag in ["glissando", "slide"] {
@@ -3059,7 +2942,7 @@ impl<'p, 'a, 'x> MeasureParser<'p, 'a, 'x> {
                         .is_some_and(|s| s.pedal.pedal_type == Some(PedalType::Sustain));
                 // music21 warns and carries on when one cannot be read.
                 if let Ok(made) = self.direction_spanners(specific, staff, total) {
-                    if self.part.importer.preserve_engraving && specific.tag == "pedal" {
+                    if specific.tag == "pedal" {
                         let kind = match specific.get("type") {
                             Some("start") => Some(PedalBoundary::Start),
                             Some("stop") if sustain_stop => Some(PedalBoundary::Stop),
@@ -3370,20 +3253,11 @@ impl<'p, 'a, 'x> MeasureParser<'p, 'a, 'x> {
 
     /// music21's `xmlHarmony` and `xmlToChordSymbol`.
     fn harmony(&mut self, harmony: &'x Xml) -> Result<()> {
-        let mut kind = harmony.child_text("kind").to_string();
-        let kind_element = harmony.find("kind");
-        let mut kind_text = String::new();
-        if !kind.is_empty() {
-            for (alias, target) in crate::chordsymbol::CHORD_KIND_ALIASES {
-                if alias == kind {
-                    kind = target.to_string();
-                }
-            }
-            let written = kind_element.and_then(|kind| kind.get("text")).unwrap_or("");
-            if !(written.is_empty() && kind != "none") {
-                kind_text = written.to_string();
-            }
-        }
+        let kind = crate::chordsymbol::resolve_kind_alias(harmony.child_text("kind"));
+        let kind_text = harmony
+            .find("kind")
+            .and_then(|element| element.get("text"))
+            .unwrap_or("");
         let pitch_of = |step: &Xml, alter: Option<&Xml>| -> Result<Option<Pitch>> {
             let name = match step.text().filter(|text| !text.is_empty()) {
                 Some(text) => text,
@@ -3416,27 +3290,17 @@ impl<'p, 'a, 'x> MeasureParser<'p, 'a, 'x> {
         };
 
         let mut symbol = if kind == "none" {
-            ChordSymbol::no_chord(Some(kind_text.clone()).filter(|text| !text.is_empty()))
+            ChordSymbol::no_chord((!kind_text.is_empty()).then(|| kind_text.to_string()))
         } else {
             let root = root.ok_or_else(|| {
                 import_error("reading a chord symbol given by function is not supported yet")
             })?;
-            let mut symbol = match ChordSymbol::from_kind(root.clone(), &kind, bass.clone()) {
-                Ok(symbol) => symbol,
-                // A kind music21 has no notes for is still a symbol of that
-                // kind on its root.
-                Err(_) => {
-                    if kind_text.is_empty() {
-                        kind_text = format!("({kind})");
-                    }
-                    let mut symbol = ChordSymbol::parse_music21(root.name())?;
-                    symbol.set_root(root);
-                    symbol.set_bass(bass);
-                    symbol.with_kind(&kind)
-                }
-            };
-            symbol.set_kind_text(Some(kind_text));
-            symbol
+            ChordSymbol::from_harmony(
+                root,
+                kind,
+                bass,
+                if kind.is_empty() { "" } else { kind_text },
+            )?
         };
         if !symbol.is_no_chord() {
             for degree in harmony.find_all("degree") {
@@ -3456,14 +3320,8 @@ impl<'p, 'a, 'x> MeasureParser<'p, 'a, 'x> {
         // An inversion with no bass written puts that chord note in the
         // bass, as music21's `ChordSymbol(inversion=...)` does.
         let inversion = parse_int(harmony.child_text("inversion")).unwrap_or(0);
-        if inversion > 0 && symbol.bass().is_none() && !symbol.is_no_chord() {
-            let pitches = symbol.pitches()?;
-            if let Some(bass) = usize::try_from(inversion)
-                .ok()
-                .and_then(|at| pitches.get(at))
-            {
-                symbol.set_bass(Some(bass.clone()));
-            }
+        if let Ok(index) = usize::try_from(inversion) {
+            symbol.apply_inversion(index)?;
         }
         if let Some(frame) = harmony.find("frame")
             && harmony.get("print-frame") != Some("no")
@@ -3674,8 +3532,7 @@ pub(super) fn default_instrument(score_part: &Xml, warnings: &mut Vec<Error>) ->
     {
         let name = score_instrument.child_text("instrument-name");
         if !name.is_empty() {
-            let mut from_name =
-                Instrument::from_name(name, SearchLanguage::All).unwrap_or_default();
+            let mut from_name = Instrument::from_name(name).unwrap_or_default();
             from_name.set_midi_channel(instrument.midi_channel());
             if from_name.midi_program() == instrument.midi_program() || instrument.is_a("Piano") {
                 instrument = from_name;
@@ -4754,3 +4611,7 @@ pub(super) fn transpose_interval(written: &Xml) -> Result<Interval> {
         _ => Interval::from_name("P1"),
     }
 }
+
+#[cfg(test)]
+#[path = "../../tests/musicxml/read.rs"]
+mod tests;

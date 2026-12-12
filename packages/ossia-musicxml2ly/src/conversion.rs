@@ -47,3 +47,7 @@ pub fn convert(xml: &str, options: Options) -> Result<String, Error> {
     )
     .map_err(|error| Error::Write(error.to_string()))
 }
+
+#[cfg(test)]
+#[path = "../tests/conversion.rs"]
+mod tests;

@@ -1,16 +1,5 @@
-//! How a bar divides: music21's `MeterTerminal` and `MeterSequence`.
-//!
-//! A terminal is a span of a bar written as a ratio, with a weight. A
-//! sequence is a terminal that is made of other terminals, so a bar of `4/4`
-//! partitioned in two is `{1/2+1/2}`, and either half may be partitioned
-//! again. music21 hangs four of these off every time signature — the beats,
-//! the beams, the accents and what is displayed — and this is the part of it
-//! that is arithmetic rather than notation.
-//!
-//! What a sequence may be partitioned into is not free: music21 keeps a list
-//! of the ways each meter is conventionally divided, in priority order, and
-//! partitioning by a count takes the first of those with that many parts.
-//! That is why `5/8` in two is `{2/8+3/8}` and not `{2.5/8+2.5/8}`.
+//! Partition meter ratios into groups for display and beat validation.
+//! When several groupings fit, use the first conventional one.
 
 use std::collections::HashMap;
 use std::sync::{Arc, LazyLock, Mutex, PoisonError};
@@ -27,7 +16,7 @@ type Options = Arc<[Vec<String>]>;
 static OPTIONS: LazyLock<Mutex<HashMap<(UnsignedIntegerType, UnsignedIntegerType), Options>>> =
     LazyLock::new(Mutex::default);
 
-/// The ways a ratio divides: [`MeterTerminal::partition_options`], kept.
+/// The ways a ratio divides: the conventional options, kept.
 fn options_of(numerator: UnsignedIntegerType, denominator: UnsignedIntegerType) -> Options {
     let key = (numerator, denominator);
     let mut kept = OPTIONS.lock().unwrap_or_else(PoisonError::into_inner);
@@ -61,44 +50,22 @@ fn built_options(
 /// How close two quarter lengths must be to count as the same boundary.
 const OFFSET_TOLERANCE: FloatType = 1e-9;
 
-/// How an offset is matched against the boundaries of a level: music21's
-/// `align` argument to `offsetToDepth`.
-#[derive(Clone, Copy, Debug, Default, Eq, Hash, PartialEq)]
-#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
-pub enum OffsetAlign {
-    /// Move the offset back to the start of the finest part holding it, then
-    /// count the levels beginning there. music21's default.
-    #[default]
-    Quantize,
-    /// Count only the levels whose part begins exactly at the offset.
-    Start,
-    /// Count the levels whose part ends exactly at the offset.
-    End,
-}
-
-/// One span of a bar: a ratio, and how strongly it is felt.
-///
-/// A span is a value: every method that divides or weighs it hands back a
-/// new span and leaves this one as it was, as music21's immutable
-/// `MeterTerminal` and `MeterSequence` do.
-#[derive(Clone, Debug)]
-#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+/// A written span of a bar, optionally divided into smaller spans.
+#[derive(Clone, Debug, PartialEq)]
 pub struct MeterTerminal {
     numerator: UnsignedIntegerType,
     denominator: UnsignedIntegerType,
-    weight: FloatType,
     /// What this span is itself divided into, if anything. A terminal with
     /// parts is music21's `MeterSequence`; one without is a leaf.
     parts: Vec<MeterTerminal>,
     /// Whether this was written with its numerators summed over one
     /// denominator, `3+2/8`, rather than part by part, `3/8+2/8`: music21's
     /// `summedNumerator`.
-    #[cfg_attr(feature = "serde", serde(default))]
     summed_numerator: bool,
 }
 
 impl MeterTerminal {
-    /// A span of `numerator/denominator`, undivided, weighing one. A
+    /// A span of `numerator/denominator`, undivided. A
     /// numerator of nought is a span of no length, which is what music21's
     /// `MeterTerminal()` given nothing is.
     pub fn new(numerator: UnsignedIntegerType, denominator: UnsignedIntegerType) -> Result<Self> {
@@ -110,7 +77,6 @@ impl MeterTerminal {
         Ok(Self {
             numerator,
             denominator,
-            weight: 1.0,
             parts: Vec::new(),
             summed_numerator: false,
         })
@@ -191,23 +157,6 @@ impl MeterTerminal {
         Ok(span)
     }
 
-    /// The same span with a different weight: music21's
-    /// `MeterTerminal.modify(weight=...)` and `MeterSequence.withWeight`.
-    pub fn with_weight(&self, weight: FloatType) -> Self {
-        let mut out = self.clone();
-        out.set_weight(weight);
-        out
-    }
-
-    /// A span made of the parts given, which is what they come to: music21's
-    /// `MeterSequence` given a list of spans. The span is written over the
-    /// denominator its parts share, or the least one they all divide into.
-    ///
-    /// One part alone is that part, undivided, as music21 reads `'4/4'`.
-    pub fn from_parts_given(parts: Vec<Self>) -> Result<Self> {
-        Self::from_parts(parts, "a list of spans")
-    }
-
     fn from_parts(mut parts: Vec<Self>, written: &str) -> Result<Self> {
         if parts.len() == 1 {
             // One part joined to nothing is just that span, as music21 reads
@@ -251,56 +200,6 @@ impl MeterTerminal {
         FloatType::from(self.numerator) * (4.0 / FloatType::from(self.denominator))
     }
 
-    /// Every index it takes to reach the terminal sounding at an offset:
-    /// music21's `offsetToAddress`. Its length is how deep that terminal
-    /// lies, so a span nothing divides answers one index.
-    pub fn offset_to_address(&self, offset: FloatType) -> Result<Vec<usize>> {
-        let length = self.quarter_length();
-        if offset.is_nan() || offset < 0.0 || offset >= length {
-            return Err(Error::Meter(format!(
-                "cannot access from qLenPos {}",
-                super::offset_repr(offset)
-            )));
-        }
-        let index = self.offset_to_index(offset)?;
-        let mut address = vec![index];
-        let (start, _) = self.offset_to_span(offset, false)?;
-        let part = &self.parts[index];
-        if !part.is_empty() {
-            address.extend(part.offset_to_address(offset - start)?);
-        }
-        Ok(address)
-    }
-
-    /// How strongly this span is felt: music21's `weight`.
-    ///
-    /// A span with parts weighs what its parts weigh together, so weight is
-    /// kept on the terminals and read back up the tree.
-    #[must_use]
-    pub fn weight(&self) -> FloatType {
-        if self.parts.is_empty() {
-            self.weight
-        } else {
-            self.parts.iter().map(Self::weight).sum()
-        }
-    }
-
-    /// A span with parts shares the weight out among them in proportion to
-    /// how long each is, as music21 does: the four quarters of a bar weighing
-    /// one take a quarter each, where `{3/4+1/4}` takes three quarters and a
-    /// quarter.
-    fn set_weight(&mut self, weight: FloatType) {
-        self.weight = weight;
-        let whole = self.quarter_length();
-        if self.parts.is_empty() || whole == 0.0 {
-            return;
-        }
-        for part in &mut self.parts {
-            let share = part.quarter_length() / whole;
-            part.set_weight(weight * share);
-        }
-    }
-
     /// What this span is divided into. Empty where it is a leaf.
     #[must_use]
     pub fn parts(&self) -> &[MeterTerminal] {
@@ -330,50 +229,6 @@ impl MeterTerminal {
         self.parts.len()
     }
 
-    /// Whether this span is divided at all.
-    #[must_use]
-    pub fn is_empty(&self) -> bool {
-        self.parts.is_empty()
-    }
-
-    /// How many levels of division this span has: music21's `depth`. A leaf
-    /// is nought.
-    #[must_use]
-    pub fn depth(&self) -> usize {
-        self.parts
-            .iter()
-            .map(|part| 1 + part.depth())
-            .max()
-            .unwrap_or(0)
-    }
-
-    /// Every leaf of this span, in order, which is what `flatten` is made
-    /// of: music21's `_getFlatList`.
-    #[must_use]
-    pub fn flattened(&self) -> Vec<MeterTerminal> {
-        if self.parts.is_empty() {
-            return vec![self.clone()];
-        }
-        self.parts
-            .iter()
-            .flat_map(MeterTerminal::flattened)
-            .collect()
-    }
-
-    /// This span divided into all of its leaves at once, however deeply
-    /// each was divided: music21's `flatten`.
-    pub fn flatten(&self) -> Result<Self> {
-        // Written over what the leaves come to, so a `4/4` bar in eighths
-        // flattens to `8/8`, as music21's does.
-        Self::joining(self.flattened(), "a flattened span")
-    }
-
-    /// What each leaf of this span weighs: music21's `flatWeight`.
-    #[must_use]
-    pub fn flat_weights(&self) -> Vec<FloatType> {
-        self.flattened().iter().map(MeterTerminal::weight).collect()
-    }
-
     /// Whether another span is written over the same ratio: music21's
     /// `ratioEqual`. Two spans may weigh differently and be divided
     /// differently and still be the same meter.
@@ -401,14 +256,13 @@ impl MeterTerminal {
         }
         let mut out = self.clone();
         out.parts = built;
-        out.set_weight(self.weight());
         Ok(out)
     }
 
     /// This span divided into `count` parts, the way music21 divides it:
     /// music21's `partitionedByCount`.
     ///
-    /// The first of [`Self::partition_options`] with that many parts wins. A
+    /// The first of the available partitions with that many parts wins. A
     /// count nothing divides into leaves the first option standing, which is
     /// music21's `loadDefault`.
     pub fn partitioned_by_count(&self, count: usize, load_default: bool) -> Result<Self> {
@@ -511,309 +365,6 @@ impl MeterTerminal {
         Ok(out)
     }
 
-    /// The part a path of indices names, and the parts it holds.
-    fn part_at(&self, path: &[usize]) -> &Self {
-        path.iter().fold(self, |span, index| &span.parts[*index])
-    }
-
-    fn part_at_mut(&mut self, path: &[usize]) -> &mut Self {
-        path.iter()
-            .fold(self, |span, index| &mut span.parts[*index])
-    }
-
-    /// Divides the parts of every span named, and answers where those parts
-    /// now are: music21's `_subdivideNested`, which is one level of
-    /// [`Self::subdivided_nested_hierarchy`].
-    fn subdivide_parts_of(
-        &mut self,
-        spans: &[Vec<usize>],
-        divisions: Option<usize>,
-    ) -> Result<Vec<Vec<usize>>> {
-        let mut deeper = Vec::new();
-        for path in spans {
-            let span = self.part_at_mut(path);
-            *span = span.subdivided_partitions_equal(divisions)?;
-            for index in 0..span.len() {
-                let mut child = path.clone();
-                child.push(index);
-                deeper.push(child);
-            }
-        }
-        Ok(deeper)
-    }
-
-    /// This span nested down to a depth: music21's
-    /// `subdividedNestedHierarchy`.
-    ///
-    /// The whole span becomes one part, that part is divided by two, by three
-    /// or by its own numerator, and every division after that is by two or
-    /// three again — so a bar of four quarters at depth two is two halves of
-    /// two quarters each. Whatever partitions the span had are gone.
-    ///
-    /// `normalize_denominators` keeps the parts of a level written over one
-    /// denominator: where they differ, the longer ones are divided again
-    /// until they agree, which is why six eighths come out as sixteenths.
-    ///
-    /// ```
-    /// use music21::meter::MeterTerminal;
-    ///
-    /// let bar = MeterTerminal::new(4, 4)?.subdivided_nested_hierarchy(2, None, true)?;
-    /// assert_eq!(bar.to_string(), "{{{1/4+1/4}+{1/4+1/4}}}");
-    /// # Ok::<(), music21::Error>(())
-    /// ```
-    pub fn subdivided_nested_hierarchy(
-        &self,
-        depth: usize,
-        first_partition_form: Option<UnsignedIntegerType>,
-        normalize_denominators: bool,
-    ) -> Result<Self> {
-        let mut out = self.partitioned_by_count(1, false)?;
-        if depth == 0 {
-            return Ok(out);
-        }
-        let form = first_partition_form.unwrap_or(self.numerator);
-        let first = match form {
-            1 | 2 | 4 | 8 | 16 | 32 => 2,
-            3 => 3,
-            other => other as usize,
-        };
-        out = out.subdivided_partitions_equal(Some(first))?;
-        out.subdivide_nested_below_the_first(depth, normalize_denominators)?;
-        Ok(out)
-    }
-
-    /// The same, with the first division taken from another sequence rather
-    /// than from a count: music21's `subdivideNestedHierarchy` handed a
-    /// `MeterSequence` as its `firstPartitionForm`.
-    ///
-    /// This is how a bar whose beats are not all one length is nested — the
-    /// five eighths of `3+2/8` divide first into a three and a two, which no
-    /// count can say. The form has to come to the same length as this span.
-    ///
-    /// ```
-    /// use music21::meter::MeterTerminal;
-    ///
-    /// let beats = MeterTerminal::from_partition_string("3/8+2/8")?;
-    /// let bar = MeterTerminal::new(5, 8)?.subdivided_nested_hierarchy_by(2, &beats, true)?;
-    /// assert_eq!(bar.to_string(), "{{{1/8+1/8+1/8}+{1/8+1/8}}}");
-    /// # Ok::<(), music21::Error>(())
-    /// ```
-    pub fn subdivided_nested_hierarchy_by(
-        &self,
-        depth: usize,
-        first_partition_form: &Self,
-        normalize_denominators: bool,
-    ) -> Result<Self> {
-        let mut out = self.partitioned_by_count(1, false)?;
-        if depth == 0 {
-            return Ok(out);
-        }
-        let ratio = |span: &Self| format!("{}/{}", span.numerator, span.denominator);
-        let written: Vec<String> = if first_partition_form.parts.is_empty() {
-            vec![ratio(first_partition_form)]
-        } else {
-            first_partition_form.parts.iter().map(ratio).collect()
-        };
-        let borrowed: Vec<&str> = written.iter().map(String::as_str).collect();
-        out.parts[0] = out.parts[0].partitioned_by_parts(&borrowed)?;
-        out.subdivide_nested_below_the_first(depth, normalize_denominators)?;
-        Ok(out)
-    }
-
-    /// Every level of a nested hierarchy below the first division, which is
-    /// by two or three however the first was made.
-    fn subdivide_nested_below_the_first(
-        &mut self,
-        depth: usize,
-        normalize_denominators: bool,
-    ) -> Result<()> {
-        let mut frontier = vec![vec![0]];
-        for _ in 1..depth {
-            frontier = self.subdivide_parts_of(&frontier, None)?;
-            if !normalize_denominators {
-                continue;
-            }
-            // Where a level is written over more than one denominator, the
-            // longer parts are divided again until it is written over one.
-            loop {
-                let denominators: Vec<UnsignedIntegerType> = frontier
-                    .iter()
-                    .map(|path| self.part_at(path).denominator())
-                    .collect();
-                let Some(shortest) = denominators.iter().min().copied() else {
-                    break;
-                };
-                if denominators
-                    .iter()
-                    .all(|denominator| *denominator == shortest)
-                {
-                    break;
-                }
-                let mut evened = Vec::new();
-                for path in &frontier {
-                    if self.part_at(path).denominator() == shortest {
-                        evened.extend(self.subdivide_parts_of(std::slice::from_ref(path), None)?);
-                    } else {
-                        evened.push(path.clone());
-                    }
-                }
-                frontier = evened;
-            }
-        }
-        Ok(())
-    }
-
-    /// The ways music21 conventionally divides this meter, in the order it
-    /// prefers them: music21's `getPartitionOptions`.
-    #[must_use]
-    pub fn partition_options(&self) -> Vec<Vec<String>> {
-        options_of(self.numerator, self.denominator).to_vec()
-    }
-
-    /// The terminals at one level of this sequence: music21's `getLevelList`.
-    ///
-    /// A part that is not divided is taken as it stands. A part that is gets
-    /// recursed into while there are levels left to descend, and at the level
-    /// asked for is either kept whole or, when `flat`, flattened into a
-    /// single terminal carrying that part's own weight.
-    #[must_use]
-    pub fn level_list(&self, level: usize, flat: bool) -> Vec<MeterTerminal> {
-        let mut out = Vec::new();
-        for part in &self.parts {
-            if part.parts.is_empty() {
-                out.push(part.clone());
-            } else if level > 0 {
-                out.extend(part.level_list(level - 1, flat));
-            } else if flat {
-                let mut flattened = part.clone();
-                flattened.weight = part.weight();
-                flattened.parts.clear();
-                out.push(flattened);
-            } else {
-                out.push(part.clone());
-            }
-        }
-        out
-    }
-
-    /// One level of this sequence as a sequence of its own: music21's
-    /// `getLevel`.
-    pub fn level(&self, level: usize, flat: bool) -> Result<Self> {
-        let mut out = Self::new(self.numerator, self.denominator)?;
-        out.weight = self.weight;
-        out.parts = self.level_list(level, flat);
-        Ok(out)
-    }
-
-    /// Where each terminal of a level starts and ends, in quarter lengths
-    /// from the start of this span: music21's `getLevelSpan`.
-    #[must_use]
-    pub fn level_span(&self, level: usize) -> Vec<(FloatType, FloatType)> {
-        let mut spans = Vec::new();
-        let mut position = 0.0;
-        for part in self.level_list(level, true) {
-            let end = position + part.quarter_length();
-            spans.push((position, end));
-            position = end;
-        }
-        spans
-    }
-
-    /// How many levels of this sequence start at an offset: music21's
-    /// `offsetToDepth`.
-    ///
-    /// A level counts when one of its parts begins where the offset does.
-    /// Under [`OffsetAlign::Quantize`] the offset is first moved back to the
-    /// start of the finest part holding it, so an offset inside a part still
-    /// counts the levels that part begins.
-    pub fn offset_to_depth(&self, offset: FloatType, align: OffsetAlign) -> Result<usize> {
-        let length = self.quarter_length();
-        if offset.is_nan() || offset < 0.0 || offset >= length {
-            return Err(Error::Meter(format!(
-                "cannot access from qLenPos {}",
-                super::offset_repr(offset)
-            )));
-        }
-        let depth = self.depth();
-        if depth == 0 {
-            return Ok(0);
-        }
-        let finest = self.level(depth - 1, true)?;
-        let index = finest.offset_to_index(offset)?;
-        let spans = self.level_span(depth - 1);
-        let position = match align {
-            OffsetAlign::Quantize => spans[index].0,
-            OffsetAlign::Start | OffsetAlign::End => offset,
-        };
-        let mut score = 0;
-        for level in 0..depth {
-            for (start, end) in self.level_span(level) {
-                let boundary = match align {
-                    OffsetAlign::Start | OffsetAlign::Quantize => start,
-                    OffsetAlign::End => end,
-                };
-                if (boundary - position).abs() < OFFSET_TOLERANCE {
-                    score += 1;
-                }
-            }
-        }
-        Ok(score)
-    }
-
-    /// This span with the terminals of a level weighed, looping the weights
-    /// given over them: music21's `withLevelWeight`.
-    ///
-    /// A level with no terminals, or no weights to give it, is an error
-    /// rather than a silent nothing.
-    pub fn with_level_weight(&self, level: usize, weights: &[FloatType]) -> Result<Self> {
-        if weights.is_empty() {
-            return Err(Error::Meter(
-                "a weight has to be given to weigh a level with".to_string(),
-            ));
-        }
-        let mut out = self.clone();
-        let mut index = 0;
-        Self::weigh(&mut out.parts, level, weights, &mut index);
-        if index == 0 {
-            return Err(Error::Meter(format!(
-                "this meter has no level {level} to weigh"
-            )));
-        }
-        Ok(out)
-    }
-
-    /// Walks the terminals of a level in order, weighing each in turn. A part
-    /// with parts of its own at the level asked for is read as one terminal,
-    /// so it uses up a weight but has nowhere to keep it, as music21's does.
-    fn weigh(parts: &mut [MeterTerminal], level: usize, weights: &[FloatType], index: &mut usize) {
-        for part in parts.iter_mut() {
-            if part.parts.is_empty() {
-                part.weight = weights[*index % weights.len()];
-                *index += 1;
-            } else if level == 0 {
-                *index += 1;
-            } else {
-                Self::weigh(&mut part.parts, level - 1, weights, index);
-            }
-        }
-    }
-
-    /// Whether every part of a level is the same ratio: music21's
-    /// `isUniformPartition`.
-    #[must_use]
-    pub fn is_uniform_partition(&self, depth: usize) -> bool {
-        let mut numerator = None;
-        let mut denominator = None;
-        for part in self.level_list(depth, false) {
-            if *numerator.get_or_insert(part.numerator) != part.numerator
-                || *denominator.get_or_insert(part.denominator) != part.denominator
-            {
-                return false;
-            }
-        }
-        true
-    }
-
     /// The parts written out without the braces around them: music21's
     /// `partitionDisplay`, so a bar of `2/4+6/8` reads as it was written.
     #[must_use]
@@ -826,94 +377,11 @@ impl MeterTerminal {
     }
 
     /// This span divided into `count` parts, as a new sequence: music21's
-    /// `subdivideByCount`. The weight of this span goes with it, and a count
+    /// `subdivideByCount`. A count
     /// it cannot be divided into is an error.
     pub fn subdivide_by_count(&self, count: usize) -> Result<Self> {
-        let mut out = Self::new(self.numerator, self.denominator)?;
-        out.weight = self.weight();
+        let out = Self::new(self.numerator, self.denominator)?;
         out.partitioned_by_count(count, false)
-    }
-
-    /// This span divided the way another sequence is divided: music21's
-    /// `partitionedByOtherMeterSequence`. The two have to be written over
-    /// the same ratio, and the answer keeps the weight this span had.
-    pub fn partitioned_by_other(&self, other: &Self) -> Result<Self> {
-        if !self.ratio_equal(other) {
-            return Err(Error::Meter(
-                "Cannot set partition for unequal MeterSequences".to_string(),
-            ));
-        }
-        let mut out = self.clone();
-        out.parts = other.parts.clone();
-        out.set_weight(self.weight());
-        Ok(out)
-    }
-
-    /// What each terminal of a level weighs: music21's `getLevelWeight`.
-    #[must_use]
-    pub fn level_weight(&self, level: usize) -> Vec<FloatType> {
-        self.level_list(level, true)
-            .iter()
-            .map(MeterTerminal::weight)
-            .collect()
-    }
-
-    /// This span divided by a list of numerators, as a new sequence:
-    /// music21's `subdivideByList`.
-    pub fn subdivide_by_list(&self, numerators: &[UnsignedIntegerType]) -> Result<Self> {
-        let mut out = Self::new(self.numerator, self.denominator)?;
-        out.weight = self.weight();
-        out.partitioned_by_list(numerators)
-    }
-
-    /// Which part an offset in quarter notes falls in: music21's
-    /// `offsetToIndex`. An offset outside the span is an error.
-    pub fn offset_to_index(&self, offset: FloatType) -> Result<usize> {
-        let offset = super::offset_within(offset, self.quarter_length())?;
-        let mut start = 0.0;
-        for (index, part) in self.parts.iter().enumerate() {
-            let end = start + part.quarter_length();
-            if offset >= start - OFFSET_TOLERANCE && offset < end - OFFSET_TOLERANCE {
-                return Ok(index);
-            }
-            start = end;
-        }
-        Ok(self.parts.len().saturating_sub(1))
-    }
-
-    /// Where the part an offset falls in begins and ends: music21's
-    /// `offsetToSpan`. With `permit_meter_modulus` an offset past the end of
-    /// the span is read within it.
-    pub fn offset_to_span(
-        &self,
-        offset: FloatType,
-        permit_meter_modulus: bool,
-    ) -> Result<(FloatType, FloatType)> {
-        let length = self.quarter_length();
-        let offset = if permit_meter_modulus && offset >= length {
-            offset.rem_euclid(length)
-        } else {
-            offset
-        };
-        let index = self.offset_to_index(offset)?;
-        let mut start = 0.0;
-        for (position, part) in self.parts.iter().enumerate() {
-            let end = start + part.quarter_length();
-            if position == index {
-                return Ok((start, end));
-            }
-            start = end;
-        }
-        Ok((0.0, length))
-    }
-
-    /// The weight of the part an offset falls in: music21's `offsetToWeight`.
-    pub fn offset_to_weight(&self, offset: FloatType) -> Result<FloatType> {
-        let index = self.offset_to_index(offset)?;
-        Ok(self
-            .parts
-            .get(index)
-            .map_or(self.weight, MeterTerminal::weight))
     }
 
     /// How this span is written: `3/4` undivided, `{1/4+1/4+1/4}` divided.
@@ -928,34 +396,6 @@ impl MeterTerminal {
             .map(MeterTerminal::partition_string)
             .collect();
         format!("{{{}}}", inner.join("+"))
-    }
-}
-
-/// Two spans are equal when they are written over the same ratio, written
-/// the same way and divided into equal parts; a span nothing divides weighs
-/// the same as well. A span with parts weighs what they weigh, so its own
-/// weight is not compared twice.
-impl PartialEq for MeterTerminal {
-    fn eq(&self, other: &Self) -> bool {
-        self.numerator == other.numerator
-            && self.denominator == other.denominator
-            && self.summed_numerator == other.summed_numerator
-            && self.parts == other.parts
-            && (!self.parts.is_empty() || self.weight == other.weight)
-    }
-}
-
-impl std::hash::Hash for MeterTerminal {
-    fn hash<H: std::hash::Hasher>(&self, state: &mut H) {
-        self.numerator.hash(state);
-        self.denominator.hash(state);
-        self.summed_numerator.hash(state);
-        if self.parts.is_empty() {
-            // Nought and minus nought are equal, so they hash alike.
-            let weight = if self.weight == 0.0 { 0.0 } else { self.weight };
-            weight.to_bits().hash(state);
-        }
-        self.parts.hash(state);
     }
 }
 

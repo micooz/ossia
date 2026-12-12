@@ -8,10 +8,6 @@ use std::sync::LazyLock;
 
 use super::Interval;
 
-/// A perfect unison.
-pub(crate) static PERFECT_UNISON: LazyLock<Interval> =
-    LazyLock::new(|| Interval::from_name("P1").expect("P1 is a valid interval"));
-
 /// A perfect fourth upwards.
 pub(crate) static PERFECT_FOURTH_UP: LazyLock<Interval> =
     LazyLock::new(|| Interval::from_name("P4").expect("P4 is a valid interval"));
@@ -23,15 +19,3 @@ pub(crate) static PERFECT_FIFTH_UP: LazyLock<Interval> =
 /// A perfect fifth downwards.
 pub(crate) static PERFECT_FIFTH_DOWN: LazyLock<Interval> =
     LazyLock::new(|| Interval::from_name("-P5").expect("-P5 is a valid interval"));
-
-/// A perfect octave upwards.
-pub(crate) static PERFECT_OCTAVE: LazyLock<Interval> =
-    LazyLock::new(|| Interval::from_name("P8").expect("P8 is a valid interval"));
-
-/// A diminished second upwards, which is how a pitch is respelled.
-pub(crate) static DIMINISHED_SECOND_UP: LazyLock<Interval> =
-    LazyLock::new(|| Interval::from_name("d2").expect("d2 is a valid interval"));
-
-/// The same interval downwards.
-pub(crate) static DIMINISHED_SECOND_DOWN: LazyLock<Interval> =
-    LazyLock::new(|| Interval::from_name("-d2").expect("-d2 is a valid interval"));

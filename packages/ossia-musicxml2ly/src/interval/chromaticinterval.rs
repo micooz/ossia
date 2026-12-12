@@ -18,7 +18,6 @@ const WHOLE_SEMITONE_TOLERANCE: FloatType = 1e-9;
 
 /// A signed number of semitones, fractional for microtonal intervals.
 #[derive(Clone, Debug, PartialEq)]
-#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[must_use]
 pub struct ChromaticInterval {
     pub(crate) semitones: FloatType,
@@ -49,11 +48,6 @@ impl ChromaticInterval {
         Self {
             semitones: FloatType::from(semitones),
         }
-    }
-
-    /// The signed semitone count.
-    pub fn semitones(&self) -> FloatType {
-        self.semitones
     }
 
     /// The signed semitone count: music21's `directed`.
@@ -87,51 +81,6 @@ impl ChromaticInterval {
     /// The size in cents, signed, so a quarter tone is `50.0`.
     pub fn cents(&self) -> FloatType {
         (self.semitones * 100.0 * 100_000.0).round() / 100_000.0
-    }
-
-    /// The semitones reduced to a pitch class, `0` to `11`, so a descending
-    /// major third is `8`.
-    pub fn mod12(&self) -> IntegerType {
-        self.whole_semitones().rem_euclid(12)
-    }
-
-    /// The semitones within one octave, keeping the sign.
-    pub fn simple_directed(&self) -> IntegerType {
-        if self.direction() == Direction::Descending {
-            -self.simple_undirected()
-        } else {
-            self.simple_undirected()
-        }
-    }
-
-    /// The semitones within one octave, without the sign.
-    pub fn simple_undirected(&self) -> IntegerType {
-        self.whole_semitones().abs() % 12
-    }
-
-    /// The interval class, `0` to `6`: the smaller of the pitch-class
-    /// distance and its complement.
-    pub fn interval_class(&self) -> IntegerType {
-        let mod12 = self.mod12();
-        if mod12 > 6 { 12 - mod12 } else { mod12 }
-    }
-
-    /// Whether the interval is one semitone either way.
-    pub fn is_chromatic_step(&self) -> bool {
-        self.undirected() == 1.0
-    }
-
-    /// The same as [`Self::is_chromatic_step`], as music21 defines `isStep`
-    /// on a chromatic interval.
-    pub fn is_step(&self) -> bool {
-        self.is_chromatic_step()
-    }
-
-    /// The same interval in the other direction.
-    pub fn reverse(&self) -> Self {
-        Self {
-            semitones: -self.semitones,
-        }
     }
 
     /// The simplest diatonic spelling of the semitone count, as music21's

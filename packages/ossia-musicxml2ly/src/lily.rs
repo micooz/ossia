@@ -7,19 +7,10 @@
 //! put in, and none when it is appended to a list afterwards. The tree is
 //! kept here as music21 builds it, parents and all, so the text comes out
 //! as music21's does, space for space.
-//!
-//! ```
-//! use music21::lily::{LilyOptions, to_lilypond};
-//! use music21::tinynotation::from_tiny_notation;
-//!
-//! let line = from_tiny_notation("4/4 c4 d8 e f#4. g8")?;
-//! let text = to_lilypond(&line, &LilyOptions::default())?;
-//! assert!(text.starts_with("\\version \"2.24\""));
-//! assert!(text.contains("fis' 4."));
-//! # Ok::<(), music21::Error>(())
-//! ```
 
 mod beams;
+mod duration;
+use duration::{duration_dots, duration_type, python_repr, quarter_length_repr};
 
 use crate::bar::{BarlineType, RepeatDirection};
 use crate::chord::Chord;
@@ -41,7 +32,6 @@ use std::collections::HashMap;
 
 /// How a LilyPond file is written.
 #[derive(Clone, Debug, PartialEq, Eq)]
-#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[non_exhaustive]
 pub struct LilyOptions {
     /// The LilyPond version the file says it is for, major and minor:
@@ -1081,17 +1071,13 @@ impl<'a> Converter<'a> {
         self.tree.set_parent(body, header);
         let best = ["title", "popularTitle", "alternativeTitle", "movementName"]
             .iter()
-            .find_map(|name| {
-                metadata
-                    .string_value(name)
-                    .filter(|title| !title.is_empty())
-            });
+            .find_map(|name| metadata.title_text(name).filter(|title| !title.is_empty()));
         for (id, value) in [
             ("title", best),
             (
                 "subtitle",
                 metadata
-                    .string_value("alternativeTitle")
+                    .title_text("alternativeTitle")
                     .filter(|title| !title.is_empty()),
             ),
         ] {
@@ -2396,7 +2382,7 @@ impl<'a> Converter<'a> {
         let length = if rest.hidden()
             && self.tuplet_depth == 0
             && matches!(
-                crate::braille::basic::duration_type(rest.duration()).as_str(),
+                duration_type(rest.duration()).as_str(),
                 "inexpressible" | "complex"
             ) {
             self.tree.add(Kind::Duration {
@@ -2560,7 +2546,7 @@ fn element_duration(duration: Option<&Duration>) -> Duration {
 
 /// The note-value number LilyPond writes for a duration and its dots.
 fn duration_number(duration: &Duration) -> Result<(String, u32)> {
-    let name = crate::braille::basic::duration_type(duration);
+    let name = duration_type(duration);
     let number: FloatType = match name.as_str() {
         "duplex-maxima" => 0.0625,
         "maxima" => 0.125,
@@ -2603,13 +2589,13 @@ fn duration_number(duration: &Duration) -> Result<(String, u32)> {
     } else {
         format!("{}", number as i64)
     };
-    Ok((written, crate::braille::basic::duration_dots(duration)))
+    Ok((written, duration_dots(duration)))
 }
 
 fn duration_repr(duration: &Duration) -> String {
     format!(
         "<music21.duration.Duration {}>",
-        crate::braille::basic::quarter_length_repr(duration.quarter_length())
+        quarter_length_repr(duration.quarter_length())
     )
 }
 
@@ -2646,16 +2632,14 @@ fn octave_marks(pitch: &Pitch) -> Result<String> {
     })
 }
 
-/// An accidental always shown is forced, one in parentheses cautionary.
+/// An accidental in parentheses is cautionary.
 fn accidental_marks(pitch: &Pitch) -> Vec<Item> {
     let mut marks = Vec::new();
-    if let Some(accidental) = pitch.written_accidental() {
-        if accidental.display_type() == "always" {
-            marks.push(Item::Text("! ".to_string()));
-        }
-        if accidental.display_style() == "parentheses" {
-            marks.push(Item::Text("? ".to_string()));
-        }
+    if pitch
+        .written_accidental()
+        .is_some_and(|accidental| accidental.display_style() == "parentheses")
+    {
+        marks.push(Item::Text("? ".to_string()));
     }
     marks
 }
@@ -2758,7 +2742,7 @@ fn tempo_scheme(mark: &MetronomeMark) -> Result<Option<String>> {
         if number.fract() == 0.0 {
             format!("{}", number as i64)
         } else {
-            crate::statistics::python_repr(number)
+            python_repr(number)
         }
     )))
 }
@@ -2925,3 +2909,7 @@ fn collapse_blank_lines(text: &str) -> String {
     }
     out
 }
+
+#[cfg(test)]
+#[path = "../tests/lily.rs"]
+mod tests;

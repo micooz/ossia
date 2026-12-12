@@ -1,189 +1,19 @@
-//! music21's `common.numberTools`: quarter lengths kept exact, numbers
-//! rounded and written the way music21 writes them, Roman numerals and
-//! ordinals.
-
-use std::convert::TryFrom;
-use std::fmt::{self, Display};
-use std::sync::LazyLock;
+//! Exact quarter lengths and offsets.
 
 use num::bigint::BigInt;
+use num::traits::Float;
 use num::{Integer, One, Signed, ToPrimitive, Zero};
-use num_traits::Float;
 
-use crate::defaults::{FloatType, UnsignedIntegerType};
+use crate::defaults::FloatType;
 use crate::error::{Error, Result};
-
-macro_rules! define_ordinals {
-    (
-        $(#[$meta:meta])*
-        $vis:vis enum $name:ident {
-            $($variant:ident => ($display:expr, $lower:expr)),* $(,)?
-        }
-    ) => {
-        $(#[$meta])*
-        #[derive(Debug, Copy, Clone, PartialEq, Eq)]
-        #[repr(u8)]
-        $vis enum $name {
-            $($variant),*
-        }
-
-        impl TryFrom<UnsignedIntegerType> for $name {
-            type Error = crate::error::Error;
-            fn try_from(value: UnsignedIntegerType) -> Result<Self, Self::Error> {
-                const VARIANTS: &[$name] = &[$($name::$variant),*];
-                let idx = value as usize;
-                if idx < VARIANTS.len() {
-                    Ok(VARIANTS[idx])
-                } else {
-                    Err(Error::Ordinal(format!(
-                        "Invalid {} value: {}",
-                        stringify!($name),
-                        value
-                    )))
-                }
-            }
-        }
-
-        impl TryFrom<&str> for $name {
-            type Error = crate::error::Error;
-            fn try_from(value: &str) -> Result<Self, Self::Error> {
-                match value.to_lowercase().as_str() {
-                    $(
-                        $lower => Ok($name::$variant),
-                    )*
-                    _ => Err(Error::Ordinal(format!(
-                        "Invalid {} string: {}",
-                        stringify!($name),
-                        value
-                    ))),
-                }
-            }
-        }
-
-        impl Display for $name {
-            fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-                let s = match self {
-                    $(
-                        $name::$variant => $display,
-                    )*
-                };
-                write!(f, "{}", s)
-            }
-        }
-    };
-}
-
-// Define the musical ordinals (override a few names)
-define_ordinals! {
-    pub(crate) enum MusicOrdinals {
-        Zeroth      => ("Zeroth", "zeroth"),
-        Unison      => ("Unison", "unison"),          // instead of First
-        Second      => ("Second", "second"),
-        Third       => ("Third", "third"),
-        Fourth      => ("Fourth", "fourth"),
-        Fifth       => ("Fifth", "fifth"),
-        Sixth       => ("Sixth", "sixth"),
-        Seventh     => ("Seventh", "seventh"),
-        Octave      => ("Octave", "octave"),           // instead of Eighth
-        Ninth       => ("Ninth", "ninth"),
-        Tenth       => ("Tenth", "tenth"),
-        Eleventh    => ("Eleventh", "eleventh"),
-        Twelfth     => ("Twelfth", "twelfth"),
-        Thirteenth  => ("Thirteenth", "thirteenth"),
-        Fourteenth  => ("Fourteenth", "fourteenth"),
-        DoubleOctave=> ("Double-octave", "double-octave"), // instead of Fifteenth
-        Sixteenth   => ("Sixteenth", "sixteenth"),
-        Seventeenth => ("Seventeenth", "seventeenth"),
-        Eighteenth  => ("Eighteenth", "eighteenth"),
-        Nineteenth  => ("Nineteenth", "nineteenth"),
-        Twentieth   => ("Twentieth", "twentieth"),
-        TwentyFirst => ("Twenty-first", "twenty-first"),
-        TripleOctave=> ("Triple-octave", "triple-octave"), // instead of Twenty-second
-    }
-}
-
-/// music21's plain `ordinals` list, as far as any chord inversion can reach.
-pub(crate) const ORDINALS: [&str; 8] = [
-    "Zeroth", "First", "Second", "Third", "Fourth", "Fifth", "Sixth", "Seventh",
-];
-
-pub(crate) static MUSICAL_ORDINAL_STRINGS: LazyLock<[String; 23]> = LazyLock::new(|| {
-    std::array::from_fn(|i| {
-        let val: UnsignedIntegerType = i as UnsignedIntegerType;
-        let ordinal = MusicOrdinals::try_from(val).unwrap();
-        format!("{ordinal}")
-    })
-});
-
-/// The same names lowered, for the case-insensitive search an interval name
-/// does over all twenty-three of them.
-pub(crate) static MUSICAL_ORDINAL_STRINGS_LOWER: LazyLock<[String; 23]> =
-    LazyLock::new(|| std::array::from_fn(|i| MUSICAL_ORDINAL_STRINGS[i].to_ascii_lowercase()));
 
 /// music21's `defaults.limitOffsetDenominator`: the largest denominator
 /// [`op_frac`] keeps a quarter length as a fraction over.
 pub const DENOM_LIMIT: u64 = 65535;
 
-/// music21's `ordinals`: the names of the numbers from nought to
-/// twenty-two, in English.
-pub const ORDINAL_NAMES: [&str; 23] = [
-    "Zeroth",
-    "First",
-    "Second",
-    "Third",
-    "Fourth",
-    "Fifth",
-    "Sixth",
-    "Seventh",
-    "Eighth",
-    "Ninth",
-    "Tenth",
-    "Eleventh",
-    "Twelfth",
-    "Thirteenth",
-    "Fourteenth",
-    "Fifteenth",
-    "Sixteenth",
-    "Seventeenth",
-    "Eighteenth",
-    "Nineteenth",
-    "Twentieth",
-    "Twenty-first",
-    "Twenty-second",
-];
-
-/// music21's `musicOrdinals`: [`ORDINAL_NAMES`] with an interval's own
-/// names for the first, the eighth, the fifteenth and the twenty-second.
-pub const MUSIC_ORDINAL_NAMES: [&str; 23] = [
-    "Zeroth",
-    "Unison",
-    "Second",
-    "Third",
-    "Fourth",
-    "Fifth",
-    "Sixth",
-    "Seventh",
-    "Octave",
-    "Ninth",
-    "Tenth",
-    "Eleventh",
-    "Twelfth",
-    "Thirteenth",
-    "Fourteenth",
-    "Double-octave",
-    "Sixteenth",
-    "Seventeenth",
-    "Eighteenth",
-    "Nineteenth",
-    "Twentieth",
-    "Twenty-first",
-    "Triple-octave",
-];
-
 /// A quarter length or an offset as music21 keeps one: a float where a
 /// float says it exactly, a fraction where none does.
 #[derive(Clone, Copy, Debug, PartialEq)]
-#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub enum OffsetQL {
     /// A value a float holds exactly.
     Float(FloatType),
@@ -196,28 +26,8 @@ pub enum OffsetQL {
     },
 }
 
-impl OffsetQL {}
-
-/// A whole number or a float, which is what music21's `numToIntOrFloat`
-/// and `roundToHalfInteger` give back.
-#[derive(Clone, Debug, PartialEq)]
-pub enum IntOrFloat {
-    /// A whole number, of any size.
-    Int(BigInt),
-    /// Anything else.
-    Float(FloatType),
-}
-
 /// The exact fraction a float stands for, in lowest terms, as Python's
 /// `float.as_integer_ratio` gives it.
-///
-/// ```
-/// use music21::common::numbertools::float_ratio;
-/// use num::BigInt;
-///
-/// assert_eq!(float_ratio(0.75), Some((BigInt::from(3), BigInt::from(4))));
-/// assert_eq!(float_ratio(f64::NAN), None);
-/// ```
 pub fn float_ratio(value: FloatType) -> Option<(BigInt, BigInt)> {
     if !value.is_finite() {
         return None;
@@ -240,14 +50,6 @@ pub fn float_ratio(value: FloatType) -> Option<(BigInt, BigInt)> {
 /// `_preFracLimitDenominator` copies. A fraction already within the limit
 /// comes back as it is.
 ///
-/// ```
-/// use music21::common::numbertools::limit_denominator;
-/// use num::BigInt;
-///
-/// let third = limit_denominator(&100_001.into(), &300_001.into(), &65535.into())?;
-/// assert_eq!(third, (BigInt::from(1), BigInt::from(3)));
-/// # Ok::<(), music21::Error>(())
-/// ```
 ///
 /// # Errors
 ///
@@ -302,17 +104,6 @@ pub fn limit_denominator(
 ///
 /// It is what keeps three triplet eighths summing to exactly one beat.
 ///
-/// ```
-/// use music21::common::numbertools::{op_frac, OffsetQL};
-///
-/// assert_eq!(op_frac(0.25)?, OffsetQL::Float(0.25));
-/// assert_eq!(
-///     op_frac(1.0 / 3.0)?,
-///     OffsetQL::Fraction { numerator: 1, denominator: 3 }
-/// );
-/// assert_eq!(op_frac(0.99999999842)?, OffsetQL::Float(1.0));
-/// # Ok::<(), music21::Error>(())
-/// ```
 ///
 /// # Errors
 ///
@@ -342,119 +133,6 @@ pub fn op_frac(value: FloatType) -> Result<OffsetQL> {
     })
 }
 
-/// The multiple of a unit nearest a value, as [`nearest_multiple`] finds
-/// it.
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct NearestMultiple {
-    /// The multiple itself.
-    pub multiple: FloatType,
-    /// How far the value is from it, to seven decimals.
-    pub error: FloatType,
-    /// The value less the multiple, to seven decimals.
-    pub signed_error: FloatType,
-}
-
-/// music21's `_DOT_LOOKUP`: what one to eight dots multiply a length by.
-const DOT_MULTIPLIERS: [FloatType; 9] = [
-    1.0, 1.5, 1.75, 1.875, 1.9375, 1.96875, 1.984375, 1.9921875, 1.99609375,
-];
-
-/// A Roman numeral, upper or lower case, read as a number: music21's
-/// `fromRoman`. The medieval `IIII` and `IC` are read too, unless
-/// `strict_modern` refuses a subtraction of less than a tenth.
-///
-/// ```
-/// use music21::common::numbertools::from_roman;
-///
-/// assert_eq!(from_roman("MCDLXXXIX", false)?, 1489);
-/// assert_eq!(from_roman("ic", false)?, 99);
-/// assert!(from_roman("ic", true).is_err());
-/// # Ok::<(), music21::Error>(())
-/// ```
-///
-/// # Errors
-///
-/// A letter that is not a numeral, or a subtraction no Roman wrote.
-pub fn from_roman(text: &str, strict_modern: bool) -> Result<i64> {
-    let upper = text.to_uppercase();
-    let value_of = |letter: char| match letter {
-        'M' => Some(1000),
-        'D' => Some(500),
-        'C' => Some(100),
-        'L' => Some(50),
-        'X' => Some(10),
-        'V' => Some(5),
-        'I' => Some(1),
-        _ => None,
-    };
-    let values: Vec<i64> = upper
-        .chars()
-        .map(value_of)
-        .collect::<Option<_>>()
-        .ok_or_else(|| Error::Value(format!("value is not a valid roman numeral: {upper}")))?;
-    let mut sum = 0;
-    for (index, value) in values.iter().enumerate() {
-        let mut value = *value;
-        if let Some(next) = values.get(index + 1).copied() {
-            if next > value && [1, 10, 100].contains(&value) {
-                if strict_modern && next >= value * 10 {
-                    return Err(Error::Value(format!(
-                        "input contains an invalid subtraction element (modern interpretation): \
-                         {text}"
-                    )));
-                }
-                value = -value;
-            } else if next > value {
-                return Err(Error::Value(format!(
-                    "input contains an invalid subtraction element: {text}"
-                )));
-            }
-        }
-        sum += value;
-    }
-    Ok(sum)
-}
-
-/// A number from 1 to 3999 as a Roman numeral: music21's `toRoman`.
-///
-/// ```
-/// use music21::common::numbertools::to_roman;
-///
-/// assert_eq!(to_roman(1999)?, "MCMXCIX");
-/// assert!(to_roman(0).is_err());
-/// # Ok::<(), music21::Error>(())
-/// ```
-///
-/// # Errors
-///
-/// A number outside that range.
-pub fn to_roman(number: i64) -> Result<String> {
-    if !(1..4000).contains(&number) {
-        return Err(Error::Value(
-            "Argument must be between 1 and 3999".to_string(),
-        ));
-    }
-    const NUMERALS: [(i64, &str); 13] = [
-        (1000, "M"),
-        (900, "CM"),
-        (500, "D"),
-        (400, "CD"),
-        (100, "C"),
-        (90, "XC"),
-        (50, "L"),
-        (40, "XL"),
-        (10, "X"),
-        (9, "IX"),
-        (5, "V"),
-        (4, "IV"),
-        (1, "I"),
-    ];
-    let mut rest = number;
-    let mut written = String::new();
-    for (value, numeral) in NUMERALS {
-        let count = rest / value;
-        written.push_str(&numeral.repeat(count as usize));
-        rest -= value * count;
-    }
-    Ok(written)
-}
+#[cfg(test)]
+#[path = "../../tests/common/numbertools.rs"]
+mod tests;

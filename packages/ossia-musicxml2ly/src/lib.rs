@@ -1,7 +1,5 @@
-#![allow(unexpected_cfgs, dead_code, unused_imports)]
 mod articulations;
 mod bar;
-mod braille;
 mod chord;
 mod chordsymbol;
 mod clef;
@@ -27,9 +25,7 @@ mod percussion;
 mod pitch;
 mod repeat;
 mod rest;
-mod scale;
 mod spanner;
-mod statistics;
 mod stepname;
 mod stream;
 mod style;
@@ -37,10 +33,6 @@ mod tempo;
 mod text;
 mod volume;
 mod xml;
-use defaults::FloatType;
-use duration::Duration;
-use error::Result;
-use stream::Stream;
 
 mod conversion;
 pub use conversion::{Error, Options, convert};

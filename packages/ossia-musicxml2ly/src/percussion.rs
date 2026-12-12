@@ -15,19 +15,7 @@ use crate::note::Note;
 use crate::pitch::Pitch;
 
 /// A note with no pitch, as a drum stroke: music21's `note.Unpitched`.
-///
-/// ```
-/// use music21::percussion::Unpitched;
-///
-/// let stroke = Unpitched::new();
-/// assert_eq!((stroke.display_step(), stroke.display_octave()), ('B', 4));
-///
-/// let low = Unpitched::from_display_name("D5")?;
-/// assert_eq!(low.display_name(), "D5");
-/// # Ok::<(), music21::Error>(())
-/// ```
 #[derive(Clone, Debug)]
-#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[must_use]
 pub struct Unpitched {
     /// A note standing where this one is displayed, carrying everything
@@ -73,44 +61,14 @@ impl Unpitched {
         })
     }
 
-    /// The letter of the line or space it is displayed on: music21's
-    /// `displayStep`.
-    pub fn display_step(&self) -> char {
-        self.written.pitch().step().as_char()
-    }
-
-    /// The octave it is displayed in: music21's `displayOctave`.
-    pub fn display_octave(&self) -> IntegerType {
-        self.written.pitch().implicit_octave()
-    }
-
-    /// Where it is displayed, as a pitch, which never has an accidental:
-    /// music21's `displayPitch`.
-    pub fn display_pitch(&self) -> &Pitch {
-        self.written.pitch()
-    }
-
     /// Where it is displayed, as a name: music21's `displayName`.
     pub fn display_name(&self) -> String {
         self.written.pitch().name_with_octave()
     }
 
-    /// Moves it to another line or space.
-    pub fn set_display(&mut self, step: char, octave: IntegerType) -> Result<()> {
-        let pitch = Pitch::from_name(format!("{step}{octave}"))?;
-        self.written.set_pitch(pitch);
-        Ok(())
-    }
-
     /// How long it lasts, where that has been said.
     pub fn duration(&self) -> Option<&Duration> {
         self.written.duration()
-    }
-
-    /// The same stroke lasting this long.
-    pub fn with_duration(mut self, duration: Duration) -> Self {
-        self.written.set_duration(duration);
-        self
     }
 
     /// The instrument that plays it, where one is kept on the stroke itself:
@@ -135,7 +93,6 @@ impl Unpitched {
 
 /// One member of a percussion chord: a stroke, or a note with a pitch.
 #[derive(Clone, Debug)]
-#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub enum PercussionNote {
     /// A stroke with no pitch.
     Unpitched(Unpitched),
@@ -160,38 +117,17 @@ impl From<Note> for PercussionNote {
 ///
 /// It is not a harmony and answers none of a chord's harmonic questions;
 /// its members stay in the order given.
-///
-/// ```
-/// use music21::percussion::{PercussionChord, PercussionNote, Unpitched};
-/// use music21::Note;
-///
-/// let chord = PercussionChord::new(vec![
-///     Unpitched::from_display_name("E3")?.into(),
-///     Note::from_name("G4")?.into(),
-/// ])?;
-/// assert_eq!(chord.len(), 2);
-/// assert!(chord.is_unpitched(0) && !chord.is_unpitched(1));
-/// assert_eq!(chord.pitches().len(), 1);
-/// # Ok::<(), music21::Error>(())
-/// ```
 #[derive(Clone, Debug)]
-#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[must_use]
 pub struct PercussionChord {
     /// The members as written notes, a stroke standing where it is
     /// displayed, with what is written of the chord as a whole.
     written: Chord,
-    /// Which members have no pitch.
-    unpitched: Vec<bool>,
 }
 
 impl PercussionChord {
     /// A chord of these members, in this order.
-    pub fn new(members: Vec<PercussionNote>) -> Result<Self> {
-        let unpitched = members
-            .iter()
-            .map(|member| matches!(member, PercussionNote::Unpitched(_)))
-            .collect();
+    pub fn new(members: Vec<PercussionNote>) -> Self {
         let notes: Vec<Note> = members
             .into_iter()
             .map(|member| match member {
@@ -199,65 +135,14 @@ impl PercussionChord {
                 PercussionNote::Note(note) => note,
             })
             .collect();
-        Ok(Self {
-            written: Chord::new(notes)?,
-            unpitched,
-        })
-    }
-
-    /// How many members it has.
-    pub fn len(&self) -> usize {
-        self.unpitched.len()
-    }
-
-    /// Whether it has no members.
-    pub fn is_empty(&self) -> bool {
-        self.unpitched.is_empty()
-    }
-
-    /// Whether the member at this place has no pitch.
-    pub fn is_unpitched(&self, index: usize) -> bool {
-        self.unpitched.get(index).copied().unwrap_or(false)
-    }
-
-    /// The members, in order.
-    pub fn members(&self) -> Vec<PercussionNote> {
-        self.written
-            .notes()
-            .iter()
-            .zip(&self.unpitched)
-            .map(|(note, unpitched)| {
-                if *unpitched {
-                    PercussionNote::Unpitched(Unpitched {
-                        written: note.clone(),
-                    })
-                } else {
-                    PercussionNote::Note(note.clone())
-                }
-            })
-            .collect()
-    }
-
-    /// The pitches of the members that have one: music21's `pitches`.
-    pub fn pitches(&self) -> Vec<Pitch> {
-        self.written
-            .notes()
-            .iter()
-            .zip(&self.unpitched)
-            .filter(|(_, unpitched)| !**unpitched)
-            .map(|(note, _)| note.pitch().clone())
-            .collect()
+        Self {
+            written: Chord::new(notes),
+        }
     }
 
     /// How long it lasts, where that has been said.
     pub fn duration(&self) -> Option<&Duration> {
         self.written.duration()
-    }
-
-    /// The same chord lasting this long.
-    pub fn with_duration(mut self, duration: Duration) -> Self {
-        self.written.set_duration(duration);
-        self
     }
 
     /// Everything written about the chord as a whole -- its length, stem,
@@ -274,3 +159,7 @@ impl PercussionChord {
         &mut self.written
     }
 }
+
+#[cfg(test)]
+#[path = "../tests/percussion.rs"]
+mod tests;

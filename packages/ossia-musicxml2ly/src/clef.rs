@@ -8,12 +8,9 @@
 
 use crate::defaults::IntegerType;
 use crate::error::{Error, Result};
-use crate::notation::StemDirection;
-use crate::pitch::Pitch;
 
 /// One of music21's clef classes.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub enum ClefKind {
     /// The base class, which says nothing.
     Clef,
@@ -297,39 +294,7 @@ const KINDS: [KindRow; 24] = [
     },
 ];
 
-/// The diatonic note number of the treble staff's middle line, B4: where a
-/// clef that places no pitches reads a stem from.
-const TREBLE_MIDDLE_LINE: IntegerType = 35;
-
 impl ClefKind {
-    /// Every kind, in the order music21's table lists them.
-    pub const ALL: [ClefKind; 24] = [
-        ClefKind::Clef,
-        ClefKind::NoClef,
-        ClefKind::PercussionClef,
-        ClefKind::PitchClef,
-        ClefKind::CClef,
-        ClefKind::FClef,
-        ClefKind::GClef,
-        ClefKind::JianpuClef,
-        ClefKind::TabClef,
-        ClefKind::AltoClef,
-        ClefKind::Bass8vaClef,
-        ClefKind::Bass8vbClef,
-        ClefKind::BassClef,
-        ClefKind::CBaritoneClef,
-        ClefKind::FBaritoneClef,
-        ClefKind::FrenchViolinClef,
-        ClefKind::GSopranoClef,
-        ClefKind::MezzoSopranoClef,
-        ClefKind::SopranoClef,
-        ClefKind::SubBassClef,
-        ClefKind::TenorClef,
-        ClefKind::TrebleClef,
-        ClefKind::Treble8vaClef,
-        ClefKind::Treble8vbClef,
-    ];
-
     fn row(self) -> &'static KindRow {
         KINDS
             .iter()
@@ -342,14 +307,6 @@ impl ClefKind {
         self.row().class
     }
 
-    /// The kind music21 names by that class.
-    pub fn from_class_name(class: &str) -> Option<Self> {
-        KINDS
-            .iter()
-            .find(|row| row.class == class)
-            .map(|row| row.kind)
-    }
-
     /// The classes above this one, nearest first, up to `Clef`.
     pub fn parents(self) -> &'static [&'static str] {
         self.row().parents
@@ -358,18 +315,7 @@ impl ClefKind {
 
 /// A clef: its sign, the line it sits on, the octaves it transposes and the
 /// note written on its lowest line.
-///
-/// ```
-/// use music21::clef::{Clef, ClefKind};
-///
-/// let alto = Clef::from_string("C3", 0)?;
-/// assert_eq!(alto.kind(), ClefKind::AltoClef);
-/// assert_eq!(alto.lowest_line(), Some(25));
-/// assert_eq!(alto.name(), "alto");
-/// # Ok::<(), music21::Error>(())
-/// ```
 #[derive(Clone, Debug, PartialEq)]
-#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[must_use]
 pub struct Clef {
     kind: ClefKind,
@@ -377,7 +323,6 @@ pub struct Clef {
     line: Option<u8>,
     octave_change: IntegerType,
     lowest_line: Option<IntegerType>,
-    #[cfg_attr(feature = "serde", serde(default))]
     color: crate::display::Color,
 }
 
@@ -402,25 +347,9 @@ impl Clef {
         }
     }
 
-    /// The colour the clef is drawn in, if one was said. Two clefs
-    /// differing only in colour are equal.
-    pub fn color(&self) -> Option<&str> {
-        self.color.0.as_deref()
-    }
-
     /// Sets the colour the clef is drawn in.
     pub fn set_color(&mut self, color: Option<String>) {
         self.color.0 = color;
-    }
-
-    /// The treble clef.
-    pub fn treble() -> Self {
-        Self::of_kind(ClefKind::TrebleClef)
-    }
-
-    /// The bass clef.
-    pub fn bass() -> Self {
-        Self::of_kind(ClefKind::BassClef)
     }
 
     /// The kind of clef this started as.
@@ -440,54 +369,9 @@ impl Clef {
         self.is_a("PitchClef")
     }
 
-    /// music21's `name`: the class name without `Clef`, first letter lower
-    /// case, so a treble clef an octave down is `"treble8vb"`.
-    pub fn name(&self) -> String {
-        let class = self.kind.class_name().replace("Clef", "");
-        let mut letters = class.chars();
-        match letters.next() {
-            Some(first) => first.to_lowercase().chain(letters).collect(),
-            None => String::new(),
-        }
-    }
-
-    /// The sign: `G`, `F`, `C`, `TAB`, `percussion`, `none` or `jianpu`.
-    pub fn sign(&self) -> Option<&str> {
-        self.sign.as_deref()
-    }
-
-    /// Changes the sign.
-    pub fn set_sign(&mut self, sign: Option<String>) {
-        self.sign = sign;
-    }
-
-    /// The line the sign sits on, counted from the bottom.
-    pub fn line(&self) -> Option<u8> {
-        self.line
-    }
-
-    /// Changes the line.
-    pub fn set_line(&mut self, line: Option<u8>) {
-        self.line = line;
-    }
-
-    /// How many octaves the clef transposes what is written: music21's
-    /// `octaveChange`.
-    pub fn octave_change(&self) -> IntegerType {
-        self.octave_change
-    }
-
     /// Changes how many octaves the clef transposes. On a clef that places
     /// pitches this moves its lowest line by the octaves it changed by, as
     /// music21's does; setting the lowest line moves nothing.
-    ///
-    /// ```
-    /// use music21::clef::Clef;
-    ///
-    /// let mut treble = Clef::treble();
-    /// treble.set_octave_change(1);
-    /// assert_eq!(treble.lowest_line(), Some(38));
-    /// ```
     pub fn set_octave_change(&mut self, octave_change: IntegerType) {
         if self.places_pitches()
             && let Some(lowest) = &mut self.lowest_line
@@ -502,69 +386,6 @@ impl Clef {
     /// `lowestLine`.
     pub fn lowest_line(&self) -> Option<IntegerType> {
         self.lowest_line
-    }
-
-    /// Changes the note on the lowest line.
-    pub fn set_lowest_line(&mut self, lowest_line: Option<IntegerType>) {
-        self.lowest_line = lowest_line;
-    }
-
-    /// Which way a stem goes for these pitches under this clef: music21's
-    /// `getStemDirectionForPitches`. Each pitch counts by how far it sits
-    /// from the middle line; with `first_last_only`, as in a beamed group,
-    /// only the first and last count, and with `extreme_pitch_only` only the
-    /// lowest and the highest. Guitar tablature's stems always go down.
-    ///
-    /// ```
-    /// use music21::{clef::Clef, Pitch, StemDirection};
-    ///
-    /// let pitches: Vec<Pitch> = ["C3", "B3", "C3"]
-    ///     .iter()
-    ///     .map(|name| Pitch::from_name(name))
-    ///     .collect::<Result<_, _>>()?;
-    /// let bass = Clef::bass();
-    /// assert_eq!(bass.stem_direction_for_pitches(&pitches, true, false)?, StemDirection::Up);
-    /// assert_eq!(bass.stem_direction_for_pitches(&pitches, false, false)?, StemDirection::Down);
-    /// # Ok::<(), music21::Error>(())
-    /// ```
-    ///
-    /// # Errors
-    ///
-    /// No pitches at all.
-    pub fn stem_direction_for_pitches(
-        &self,
-        pitches: &[Pitch],
-        first_last_only: bool,
-        extreme_pitch_only: bool,
-    ) -> Result<StemDirection> {
-        if self.is_a("TabClef") {
-            return Ok(StemDirection::Down);
-        }
-        if pitches.is_empty() {
-            return Err(Error::Value(
-                "getStemDirectionForPitches cannot operate on an empty list".to_string(),
-            ));
-        }
-        let numbers: Vec<IntegerType> = pitches.iter().map(Pitch::diatonic_note_number).collect();
-        let relevant: Vec<IntegerType> = if extreme_pitch_only {
-            let lowest = numbers.iter().copied().min().unwrap_or_default();
-            let highest = numbers.iter().copied().max().unwrap_or_default();
-            vec![lowest, highest]
-        } else if first_last_only && numbers.len() > 1 {
-            vec![numbers[0], numbers[numbers.len() - 1]]
-        } else {
-            numbers
-        };
-        let middle = match self.lowest_line {
-            Some(lowest) if self.places_pitches() || self.is_a("PercussionClef") => lowest + 4,
-            _ => TREBLE_MIDDLE_LINE,
-        };
-        let distance: IntegerType = relevant.iter().map(|number| number - middle).sum();
-        Ok(if distance >= 0 {
-            StemDirection::Down
-        } else {
-            StemDirection::Up
-        })
     }
 
     /// The clef a string like `"G2"` or `"F4"` names: music21's
@@ -686,51 +507,8 @@ impl Clef {
         }
         Ok(clef)
     }
-
-    /// The clef that best fits these pitches: music21's `bestClef` over the
-    /// pitches of the notes and chords it finds. Pitches above A4 and below
-    /// F3 count a little further out than they are, and with
-    /// `allow_treble_8vb` notes around middle C may take the treble clef an
-    /// octave down.
-    ///
-    /// ```
-    /// use music21::{clef::{Clef, ClefKind}, Pitch};
-    ///
-    /// let d4 = [Pitch::from_name("D4")?];
-    /// assert_eq!(Clef::best_for(&d4, false).kind(), ClefKind::TrebleClef);
-    /// assert_eq!(Clef::best_for(&d4, true).kind(), ClefKind::Treble8vbClef);
-    /// # Ok::<(), music21::Error>(())
-    /// ```
-    pub fn best_for(pitches: &[Pitch], allow_treble_8vb: bool) -> Self {
-        let average = if pitches.is_empty() {
-            29.0
-        } else {
-            let total: IntegerType = pitches
-                .iter()
-                .map(|pitch| {
-                    let height = pitch.diatonic_note_number();
-                    if height > 33 {
-                        height + 3
-                    } else if height < 24 {
-                        height - 3
-                    } else {
-                        height
-                    }
-                })
-                .sum();
-            f64::from(total) / pitches.len() as f64
-        };
-        let kind = if average > 49.0 {
-            ClefKind::Treble8vaClef
-        } else if (allow_treble_8vb && average > 32.0) || (!allow_treble_8vb && average > 28.0) {
-            ClefKind::TrebleClef
-        } else if allow_treble_8vb && average > 26.0 {
-            ClefKind::Treble8vbClef
-        } else if average > 10.0 {
-            ClefKind::BassClef
-        } else {
-            ClefKind::Bass8vbClef
-        };
-        Self::of_kind(kind)
-    }
 }
+
+#[cfg(test)]
+#[path = "../tests/clef.rs"]
+mod tests;

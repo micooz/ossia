@@ -318,3 +318,7 @@ fn unescape(text: &str) -> String {
     out.push_str(rest);
     out
 }
+
+#[cfg(test)]
+#[path = "../tests/xml.rs"]
+mod tests;

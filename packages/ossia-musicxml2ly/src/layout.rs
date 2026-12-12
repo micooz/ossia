@@ -15,7 +15,6 @@ use crate::defaults::FloatType;
 /// music21 keeps `120` an `int` and `120.5` a `float`, and writes each back
 /// as it was.
 #[derive(Clone, Copy, Debug, PartialEq)]
-#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub enum Tenths {
     /// A whole number.
     Whole(i64),
@@ -61,7 +60,6 @@ impl std::fmt::Display for Tenths {
 /// The scaling and the layouts a score starts with: music21's
 /// `ScoreLayout`, read from MusicXML's `<defaults>`.
 #[derive(Clone, Debug, Default, PartialEq)]
-#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub struct ScoreLayout {
     /// How many millimetres [`ScoreLayout::scaling_tenths`] tenths are:
     /// `scalingMillimeters`.
@@ -77,23 +75,9 @@ pub struct ScoreLayout {
     pub staff_layouts: Vec<StaffLayout>,
 }
 
-impl ScoreLayout {
-    /// How many millimetres a number of tenths is, rounded to six places,
-    /// or nought where the scaling is not known: music21's
-    /// `tenthsToMillimeters`.
-    pub fn tenths_to_millimeters(&self, tenths: FloatType) -> FloatType {
-        let (Some(millimeters), Some(per)) = (self.scaling_millimeters, self.scaling_tenths) else {
-            return 0.0;
-        };
-        let value = millimeters.value() / per.value() * tenths;
-        (value * 1e6).round() / 1e6
-    }
-}
-
 /// How a page is laid out, and whether one starts here: music21's
 /// `PageLayout`, MusicXML's `<print new-page>` and `<page-layout>`.
 #[derive(Clone, Debug, Default, PartialEq)]
-#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub struct PageLayout {
     /// The page's number: `pageNumber`.
     pub page_number: Option<i64>,
@@ -116,7 +100,6 @@ pub struct PageLayout {
 /// How a system is laid out, and whether one starts here: music21's
 /// `SystemLayout`, MusicXML's `<print new-system>` and `<system-layout>`.
 #[derive(Clone, Debug, Default, PartialEq)]
-#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub struct SystemLayout {
     /// `leftMargin`.
     pub left_margin: Option<Tenths>,
@@ -137,7 +120,6 @@ pub struct SystemLayout {
 
 /// What a staff is for: music21's `StaffType`.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
-#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub enum StaffType {
     /// An ordinary staff.
     #[default]
@@ -155,18 +137,6 @@ pub enum StaffType {
 }
 
 impl StaffType {
-    /// The value MusicXML writes in `<staff-type>`.
-    pub fn as_str(self) -> &'static str {
-        match self {
-            Self::Regular => "regular",
-            Self::Ossia => "ossia",
-            Self::Cue => "cue",
-            Self::Editorial => "editorial",
-            Self::Alternate => "alternate",
-            Self::Other => "other",
-        }
-    }
-
     /// The staff type a `<staff-type>` names.
     pub fn from_name(name: &str) -> Option<Self> {
         Some(match name {
@@ -185,7 +155,6 @@ impl StaffType {
 /// `StaffLayout`, which MusicXML splits into `<staff-layout>` and
 /// `<staff-details>`.
 #[derive(Clone, Debug, Default, PartialEq)]
-#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub struct StaffLayout {
     /// How far the staff stands from the one above: `distance`.
     pub distance: Option<Tenths>,
@@ -203,7 +172,6 @@ pub struct StaffLayout {
 
 /// One of music21's layout objects, as it stands in a stream.
 #[derive(Clone, Debug, PartialEq)]
-#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub enum Layout {
     /// A [`ScoreLayout`].
     Score(Box<ScoreLayout>),
@@ -213,16 +181,4 @@ pub enum Layout {
     System(SystemLayout),
     /// A [`StaffLayout`].
     Staff(StaffLayout),
-}
-
-impl Layout {
-    /// The music21 class it is.
-    pub fn class_name(&self) -> &'static str {
-        match self {
-            Self::Score(_) => "ScoreLayout",
-            Self::Page(_) => "PageLayout",
-            Self::System(_) => "SystemLayout",
-            Self::Staff(_) => "StaffLayout",
-        }
-    }
 }
