@@ -66,6 +66,26 @@ def summary(rows, requested):
     }
 
 
+def read_source(call, document_id, source_hash):
+    request = {"documentId": document_id, "expectedSourceHash": source_hash,
+               "maxBytes": 262144, "maxLines": 1000}
+    chunks = []
+    offset = 0
+    while True:
+        page = call("read-source", request)
+        if page["span"]["byteStart"] != offset:
+            raise ValueError("non-contiguous source page")
+        chunks.append(page["content"])
+        offset += len(page["content"].encode("utf-8"))
+        if page["complete"]:
+            if offset != page["totalBytes"]:
+                raise ValueError("source byte count mismatch")
+            return "".join(chunks), page["span"]["end"]
+        if not page["content"] or not page["next"]:
+            raise ValueError("incomplete source page")
+        request["start"] = {"kind": "span", "span": page["next"]}
+
+
 def inputs(case, data, catalog):
     files = {}
     entries = case.get("files") or {suffix: f"score-images/collabscore/{case['id']}.{suffix}"
@@ -372,16 +392,15 @@ def run(args):
                     base_hash = document["sourceHash"]
                     session = call("edit", {"action": "begin", "documentId": doc_id,
                                             "baseVersionId": document["headVersionId"], "expectedSourceHash": base_hash})
-                    source_read = call("read-source", {"documentId": doc_id, "expectedSourceHash": base_hash,
-                                                       "maxBytes": 262144, "maxLines": 1000})
-                    if not source_read.get("complete"):
-                        raise ValueError("source is too large for edit check")
-                    changed = source_read["content"] + "\n% baseline edit check\n"
+                    original, end = read_source(call, doc_id, base_hash)
+                    # Append by span so a full score never has to fit in a CLI argument.
+                    suffix = "\n% baseline edit check\n"
+                    span = {"byteStart": end["byte"], "byteEnd": end["byte"], "start": end, "end": end}
+                    edit = {"span": span, "expectedText": "", "replacement": suffix}
                     write = call("write-source", {"editId": session["editId"], "expectedSourceHash": base_hash,
-                                                  "change": {"kind": "replace", "text": changed}, "preview": False})
-                    verified = call("read-source", {"documentId": doc_id, "expectedSourceHash": write["sourceHash"],
-                                                    "maxBytes": 262144, "maxLines": 1000})
-                    if not verified.get("complete") or verified.get("content") != changed:
+                                                  "change": {"kind": "edit", "edits": [edit]}, "preview": False})
+                    verified, _ = read_source(call, doc_id, write["sourceHash"])
+                    if verified != original + suffix:
                         raise ValueError("edited source did not round-trip")
                     checked = wait(call("check", {"editId": session["editId"],
                                                   "expectedSourceHash": write["sourceHash"], "waitMs": 30000}))
