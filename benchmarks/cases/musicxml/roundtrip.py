@@ -1,0 +1,82 @@
+"""Check an exported MusicXML file against its source and a fresh product import."""
+
+from collections import Counter, defaultdict
+import json
+from pathlib import Path
+import shutil
+import subprocess
+
+from audit import parse_ly, parse_xml
+from metrics import read_midi
+
+PROBE = Path(__file__).resolve().parents[3] / "packages/ossia-engine/src/musicxml"
+
+
+def sounding_notes(notes):
+    """Join contiguous ties within a voice before comparing sounding durations."""
+    pending = defaultdict(list)
+    result = Counter()
+    for pitch, onset, duration, voice, staff, tied in sorted(notes, key=lambda n: n[1]):
+        key = pitch, voice, staff
+        previous = pending.get((*key, onset))
+        start = previous.pop() if previous else onset
+        end = onset + duration
+        if tied:
+            pending[(*key, end)].append(start)
+        else:
+            result[pitch, start, end - start] += 1
+    if any(pending.values()):
+        raise ValueError("unresolved tie in notation")
+    if not result:
+        raise ValueError("no pitched notes in notation")
+    return result
+
+
+def extract(directory, engine):
+    probe = directory / "probe"
+    probe.mkdir()
+    for name in ("extract.ily", "tablature.ily"):
+        shutil.copyfile(PROBE / name, probe / name)
+    shutil.copyfile(directory / "score.ly", probe / "score.ly")
+    (probe / "probe.ly").write_text('\\version "2.26.0"\n\\include "extract.ily"\n\\include "score.ly"\n')
+    with (probe / "probe.log").open("wb") as log:
+        subprocess.run([engine / "bin/lilypond", "-dno-print-pages", "probe.ly"], cwd=probe,
+                       stdout=log, stderr=subprocess.STDOUT, timeout=180, check=True)
+    return probe / "notation.jsonl"
+
+
+def grid(path):
+    events = [json.loads(line) for line in path.read_text().splitlines()]
+    if any(event[0] == "reject" for event in events):
+        raise ValueError("notation probe rejected score")
+    measures = [(event[2], event[4]) for event in events if event[0] == "grid"]
+    if not measures:
+        raise ValueError("missing measure grid")
+    return measures
+
+
+def compare(source, xml, imported, before, after):
+    original, _, _, slurs = parse_ly(source)
+    exported, _, _, xml_slurs = parse_xml(xml, qualify_voices=True)
+    recovered, _, _, recovered_slurs = parse_ly(imported)
+    notes = sounding_notes(original)
+    checks = {
+        "xml_notes": notes == sounding_notes(exported),
+        "reimport_notes": notes == sounding_notes(recovered),
+        "midi_notes": bool(before) and Counter(before) == Counter(after),
+        "measure_grid": grid(source) == grid(imported),
+        "slur_endpoints": slurs is not None and slurs == xml_slurs == recovered_slurs,
+    }
+    return {"status": "ok" if all(checks.values()) else "mismatch", "checks": checks,
+            "notes": sum(notes.values()), "playback_notes": len(before)}
+
+
+def check(directory, engine, playback, import_score, export):
+    target = directory / "reimport"
+    target.mkdir()
+    xml = directory / "final.musicxml"
+    document = import_score(xml, target)
+    export(document, target, "ly", "score.ly")
+    export(document, target, "midi", "playback.mid")
+    return compare(extract(directory, engine), xml, extract(target, engine),
+                   playback, read_midi(target / "playback.mid")["notes"])

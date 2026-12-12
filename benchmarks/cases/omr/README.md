@@ -152,6 +152,24 @@ for omissions, incorrect rhythm, voices, lyrics and markings. Some cases can
 create a document but fail final MusicXML export; the retained recognition
 metrics and playback remain available for diagnosis.
 
+## Completion and MusicXML roundtrip
+
+Each input counts once in the denominator for every stage. A completed case
+requires a document, nonempty LilyPond, PDF, MIDI and MusicXML exports, sounding
+MIDI notes, a verified edit and a passing roundtrip. An export rejection still
+allows playback scoring and edit verification. Reference availability and F1
+are reported separately and do not gate functional success.
+
+For each successful MusicXML export with playable MIDI, import the file into
+a fresh document using the default LilyPond converter for both routes. Compare
+non-grace pitched notes by pitch, onset and duration in beats, merging ties
+within a voice. Check the exported XML and the reimported notation against
+the source, including slur endpoints. Compare the two LilyPond measure grids
+and actual MIDI note multisets. This does not check layout, dynamics, pedal
+events or schema validity. See `roundtrip.checks` for discrepancies and the
+local `probe/` and `reimport/` directories for evidence. Older runs without
+these checks cannot supply a roundtrip or full-pass rate.
+
 ## Recorded results
 
 The [baseline](report/copisteria-baseline.json) and [service comparison](report/collabscore-routes.json)

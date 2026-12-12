@@ -15,6 +15,7 @@ def summary(label, path):
     fields = ("route", "commit", "tracked_diff_sha256", "cli_sha256", "engine_resources_sha256",
               "cases_sha256", "sample_catalog_sha256", "runner_sha256", "backend_helper_sha256", "scorer_sha256",
               "pitch_scorer_sha256", "midi_reader_sha256", "input_deriver_sha256", "service",
+              "reimport_converter", "roundtrip_sha256", "audit_sha256", "structure_scorer_sha256",
               "converter", "input_mode", "model_revision_directory", "tessdata_sha256",
               "enhancement_revision", "enhancement_sha256", "os", "machine", "python", "mido", "pillow")
     models = manifest.get("model_sha256", {})
@@ -25,6 +26,9 @@ def summary(label, path):
                 "derived_input_sha256", "enhanced_input_sha256", "reference_measure_numbers", "import_status",
                 "document_created", "models_used", "recognized_sha256", "recognized_measure_counts", "metrics",
                 "edit_source_roundtrip") if key in row}
+        if "roundtrip" in row:
+            case["roundtrip"] = {key: value for key, value in row["roundtrip"].items()
+                                 if key in ("status", "checks", "notes", "playback_notes")}
         if "playback" in row:
             case["playback"] = {key: value for key, value in row["playback"].items()
                                 if key in ("notes", "reference_notes", "zero_duration_notes_excluded", "metrics",

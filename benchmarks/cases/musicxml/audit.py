@@ -18,7 +18,7 @@ def slur_pairs(events):
     return None if active else pairs
 
 
-def parse_xml(path):
+def parse_xml(path, *, qualify_voices=False):
     slurs = []
     notes=[]; clefs=defaultdict(dict); boundaries=[]
     for part in ET.parse(path).getroot().findall('part'):
@@ -50,7 +50,10 @@ def parse_xml(path):
                     if p is not None:
                         pitch=12*(1+int(p.findtext('octave')))+STEP[p.findtext('step')]+F(p.findtext('alter','0'))
                         ties={t.get('type') for t in el.findall('tie')}
-                        notes.append((int(pitch),origin+chord,duration,el.findtext('voice','1'),el.findtext('staff','1'),'start' in ties))
+                        voice = el.findtext('voice', '1')
+                        if qualify_voices:
+                            voice = (part.get('id'), voice)
+                        notes.append((int(pitch),origin+chord,duration,voice,el.findtext('staff','1'),'start' in ties))
                 elif el.tag=='backup':cur-=duration
                 elif el.tag=='forward':cur+=duration;high=max(high,cur)
             origin+=high

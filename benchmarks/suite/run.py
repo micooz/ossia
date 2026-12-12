@@ -170,6 +170,20 @@ def musicxml_fixtures(task):
             list((ROOT / 'tests/fixtures/musicxml-conversion').glob('*.musicxml')))
 
 
+def omr_passed(row):
+    """A finished edit alone does not prove export or roundtrip success."""
+    if row.get('stage') == 'input':
+        raise ValueError('OMR input unavailable')
+    if row['status'] == 'error':
+        return False
+    exports = row['exports']
+    if any(exports[fmt].get('status') == 'error' for fmt in ('ly', 'pdf', 'midi', 'musicxml')):
+        return False
+    return (row['document_created'] and row['edit_source_roundtrip']
+            and all(exports[fmt]['sha256'] for fmt in ('ly', 'pdf', 'midi', 'musicxml'))
+            and row['roundtrip']['status'] == 'ok')
+
+
 def outcome(task, directory, returncode, finished=False):
     """Distinguish fully measured failures from interrupted or failed runners."""
     try:
@@ -200,7 +214,10 @@ def outcome(task, directory, returncode, finished=False):
                         and all(row.get('status') in TERMINAL for row in rows))
             if task['kind'] == 'omr':
                 complete &= data.get('requested') == count and data.get('attempted') == count
-            failures = any(row['status'] == 'error' for row in rows)
+                passed = [omr_passed(row) for row in rows]
+                failures = not all(passed)
+            else:
+                failures = any(row['status'] == 'error' for row in rows)
         if complete and (returncode == 0 or (returncode == 1 and failures)):
             return ('measured-failures' if failures else 'passed'), count
     except (OSError, ValueError, KeyError, TypeError):
@@ -273,7 +290,8 @@ def write_status(root, suite, state):
     lines = ['# 本地评测执行状态', '', f"状态：{state['status']}", '',
              f"评测清单：{suite['name']}。{suite['description']}", '',
              '[清单](suite.json) · [完整来源与执行记录](state.json)', '',
-             '`measured-failures` 表示样本均已尝试但存在失败；`error` 表示执行或结果不完整。', '',
+             '`measured-failures` 表示样本均已尝试但存在失败。`error` 表示执行或结果不完整。', '',
+             '图片转谱要求创建、导出、编辑和 MusicXML 往返全部通过。参考评分单列，未设 F1 通过阈值。', '',
              '| 配置 | 状态 | 样本 | 退出码 | 结果 | 日志 |', '|---|---|---:|---:|---|---|']
     for task in suite['tasks']:
         info = state['tasks'].get(task['id'], {'status': 'not-run'})

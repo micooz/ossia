@@ -112,7 +112,20 @@ class SuiteTest(unittest.TestCase):
             result = {'requested': 2, 'attempted': 2, 'cases': [{'id': 'a', 'status': 'ok'},
                                                                   {'id': 'c', 'status': 'ok'}]}
             (root / 'results.json').write_text(json.dumps(result))
+            self.assertEqual(suite.outcome(task, root, 0, True)[0], 'error')
+            for row in result['cases']:
+                row.update(document_created=True, edit_source_roundtrip=True,
+                           exports={key: {'sha256': 'hash'} for key in ('ly', 'pdf', 'midi', 'musicxml')},
+                           roundtrip={'status': 'ok'})
+            (root / 'results.json').write_text(json.dumps(result))
             self.assertEqual(suite.outcome(task, root, 0, True), ('passed', 2))
+            row['roundtrip'] = {'status': 'mismatch'}
+            (root / 'results.json').write_text(json.dumps(result))
+            self.assertEqual(suite.outcome(task, root, 0, True), ('measured-failures', 2))
+            del row['roundtrip']
+            row['exports']['musicxml'] = {'status': 'error'}
+            (root / 'results.json').write_text(json.dumps(result))
+            self.assertEqual(suite.outcome(task, root, 0, True), ('measured-failures', 2))
             result['attempted'] = 1
             (root / 'results.json').write_text(json.dumps(result))
             self.assertEqual(suite.outcome(task, root, 0, True)[0], 'error')

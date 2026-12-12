@@ -27,6 +27,9 @@ from structure import compare as compare_structure
 sys.path.insert(0, str(ROOT / "benchmarks/pipeline"))
 from metrics import evaluate, read_midi
 from backend import start_backend, stop_backend
+
+sys.path.insert(0, str(ROOT / "benchmarks/cases/musicxml"))
+import roundtrip
 CASES = ROOT / "benchmarks/cases/omr/cases.json"
 MODEL_FILES = {
     "copisteria": ("copista-28m-trunk.onnx", "copista-28m-verifier.onnx", "copista-evidence.onnx", "copista-meta.json"),
@@ -58,6 +61,10 @@ def summary(rows, requested):
         "attempted": len(rows),
         "completed": sum(row["status"] == "ok" for row in rows),
         "documents_created": sum(bool(row.get("document_created")) for row in rows),
+        "pdf_exported": sum("sha256" in row.get("exports", {}).get("pdf", {}) for row in rows),
+        "midi_exported": sum("sha256" in row.get("exports", {}).get("midi", {}) for row in rows),
+        "edits_verified": sum(bool(row.get("edit_source_roundtrip")) for row in rows),
+        "roundtrip_passed": sum(row["roundtrip"]["status"] == "ok" for row in rows),
         "musicxml_exported": sum("sha256" in row.get("exports", {}).get("musicxml", {}) for row in rows),
         "recognition_scored": sum(row.get("metrics", {}).get("recognition", {}).get("status") == "ok" for row in rows),
         "final_scored": sum(row.get("metrics", {}).get("final", {}).get("status") == "ok" for row in rows),
@@ -199,6 +206,9 @@ def run(args):
         "cases_sha256": digest(args.cases_manifest), "sample_catalog_sha256": digest(args.catalog),
         "runner_sha256": digest(Path(__file__)), "scorer_sha256": digest(OMR / "score.py"),
         "backend_helper_sha256": digest(ROOT / "benchmarks/pipeline/backend.py"),
+        "roundtrip_sha256": digest(Path(roundtrip.__file__)),
+        "audit_sha256": digest(Path(roundtrip.__file__).with_name("audit.py")),
+        "reimport_converter": "lilypond",
         "structure_scorer_sha256": digest(OMR / "structure.py"),
         "pitch_scorer_sha256": digest(ROOT / "benchmarks/cases/omr/copisteria/compare-reference.py"),
         "input_deriver_sha256": digest(OMR / "derive.py"),
@@ -215,6 +225,8 @@ def run(args):
     provenance = args.output / "provenance"
     provenance.mkdir()
     for source, name in ((Path(__file__), "run.py"), (OMR / "score.py", "score.py"),
+                         (Path(roundtrip.__file__), "roundtrip.py"),
+                         (Path(roundtrip.__file__).with_name("audit.py"), "audit.py"),
                          (OMR / "structure.py", "structure.py"),
                          (OMR / "derive.py", "derive.py"),
                          (ROOT / "benchmarks/cases/omr/copisteria/compare-reference.py", "compare-reference.py"),
@@ -274,12 +286,38 @@ def run(args):
                 job = reply.get("job", reply)
             return job
 
+        def import_score(path, target):
+            payload = {"path": str(path), "musicxmlConverter": manifest["reimport_converter"], "waitMs": 30000}
+            job = wait(call("import", payload))
+            save(target / "import.json", job)
+            result = job.get("result") or {}
+            if result.get("report", {}).get("status") == "needs-confirmation":
+                payload["confirmation"] = result["report"]["confirmation"]
+                job = wait(call("import", payload))
+                save(target / "import-confirmed.json", job)
+                result = job.get("result") or {}
+            if job.get("state") != "done" or not result.get("document"):
+                raise RuntimeError(f"reimport failed: {job.get('error') or result.get('report', {}).get('status')}")
+            return result["document"]
+
+        def export(document, directory, fmt, filename):
+            source = {"kind": "version", "versionId": document["headVersionId"]}
+            target = directory / filename
+            output = wait(call("output", {"source": source, "format": fmt,
+                                         "outputPath": str(target), "waitMs": 30000}))
+            save(directory / f"export-{fmt}.json", output)
+            if output.get("state") != "done" or not target.is_file() or not target.stat().st_size:
+                error = output.get("error") or {}
+                raise RuntimeError(error.get("message") or f"{fmt} export produced no artifact")
+            return {"sha256": digest(target), "bytes": target.stat().st_size}
+
         backend = start_backend(base, home, args.output / "backend.log")
         try:
             for case in cases:
                 directory = args.output / case["id"]
                 directory.mkdir()
                 row = {"id": case["id"], "split": case["split"], "stage": "input", "status": "error"}
+                row["roundtrip"] = {"status": "not-run"}
                 rows.append(row)
                 started = time.monotonic()
                 try:
@@ -336,7 +374,6 @@ def run(args):
                     if not document:
                         raise RuntimeError(f"no document created: {report.get('status')}")
                     row["document_created"] = True
-                    source = {"kind": "version", "versionId": document["headVersionId"]}
                     row["exports"] = {}
                     row["metrics"] = {}
                     if (directory / "recognized.musicxml").is_file():
@@ -351,16 +388,12 @@ def run(args):
                     for fmt, filename in (("ly", "score.ly"), ("pdf", "score.pdf"),
                                           ("midi", "playback.mid"), ("musicxml", "final.musicxml")):
                         row["stage"] = f"export-{fmt}"
-                        target = directory / filename
-                        output = wait(call("output", {"source": source, "format": fmt,
-                                                     "outputPath": str(target), "waitMs": 30000}))
-                        save(directory / f"export-{fmt}.json", output)
-                        if output.get("state") != "done" or not target.is_file() or not target.stat().st_size:
-                            if fmt == "musicxml":
-                                row["exports"][fmt] = {"status": "error", "error": output.get("error", output)}
-                                continue
-                            raise RuntimeError(f"{fmt} export: {output.get('error', output)}")
-                        row["exports"][fmt] = {"sha256": digest(target), "bytes": target.stat().st_size}
+                        try:
+                            row["exports"][fmt] = export(document, directory, fmt, filename)
+                        except RuntimeError as exc:
+                            row["exports"][fmt] = {"status": "error", "error": str(exc)}
+                            if fmt != "musicxml":
+                                raise
                     row["stage"] = "read-playback-midi"
                     midi = read_midi(directory / "playback.mid")
                     row["playback"] = {"notes": len(midi["notes"]),
@@ -379,13 +412,21 @@ def run(args):
                                 subprocess.SubprocessError) as exc:
                             row["playback"]["reference_status"] = "unavailable"
                             row["playback"]["reference_error"] = str(exc)
-                    row["stage"] = "score"
                     candidate = directory / "final.musicxml"
+                    exported = "sha256" in row["exports"]["musicxml"]
+                    if exported:
+                        row["stage"] = "roundtrip"
+                        try:
+                            row["roundtrip"] = roundtrip.check(directory, args.engine, midi["notes"], import_score, export)
+                        except (OSError, EOFError, ValueError, RuntimeError, ET.ParseError,
+                                mido.midifiles.meta.KeySignatureError, subprocess.SubprocessError) as exc:
+                            row["roundtrip"] = {"status": "error", "error": str(exc)}
+                    row["stage"] = "score"
                     row["metrics"]["final"] = (score(files["musicxml"], candidate, numbers)
-                                                if candidate.exists() and args.input_mode != "pdf-two-page"
+                                                if exported and args.input_mode != "pdf-two-page"
                                                 else {"status": "not-scored-multipage" if args.input_mode == "pdf-two-page" else "unavailable"})
                     row["metrics"]["final_structure"] = (compare_structure(files["musicxml"], candidate, numbers)
-                                                           if candidate.exists() and args.input_mode != "pdf-two-page"
+                                                           if exported and args.input_mode != "pdf-two-page"
                                                            else {"status": "not-scored-multipage" if args.input_mode == "pdf-two-page" else "unavailable"})
                     row["stage"] = "edit"
                     doc_id = document["documentId"]
@@ -412,6 +453,13 @@ def run(args):
                     if version.get("sourceHash") != write["sourceHash"]:
                         raise ValueError("committed source hash differs from edit")
                     row["edit_source_roundtrip"] = True
+                    if not exported:
+                        row["stage"] = "export-musicxml"
+                        raise RuntimeError(row["exports"]["musicxml"]["error"])
+                    if row["roundtrip"]["status"] != "ok":
+                        row["stage"] = "roundtrip"
+                        failed = [key for key, passed in row["roundtrip"].get("checks", {}).items() if not passed]
+                        raise ValueError(row["roundtrip"].get("error") or ", ".join(failed))
                     row["status"] = "ok"
                     row["stage"] = "complete"
                 except (OSError, EOFError, ValueError, KeyError, RuntimeError, TimeoutError, ET.ParseError,

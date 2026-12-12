@@ -34,7 +34,7 @@ def summarize(runs):
             if isinstance(case.get("error"), str) and len(case["error"]) > 500:
                 case["error"] = case["error"][:500] + "… [truncated; see original run]"
         output.append({"label": label, "provenance": provenance, "cases": cases,
-                       "totals": {key: result[key] for key in ("requested", "attempted", "completed")}})
+                       "totals": {key: value for key, value in result.items() if key != "cases"}})
     return {"version": 1, "runs": output}
 
 
