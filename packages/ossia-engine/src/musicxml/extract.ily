@@ -93,7 +93,8 @@
           (map (lambda (art)
                  (list (car (ly:event-property art 'class))
                        (ly:event-property art 'span-direction 0)
-                       (ly:event-property art 'articulation-type "")))
+                       (ly:event-property art 'articulation-type "")
+                       (format #f "~a" (ly:event-property art 'spanner-id ""))))
                (filter ly:stream-event? (ly:event-property event 'articulations '()))))
          (ossia-xml-unsupported ctx event "unpitched note"))))
 
@@ -107,6 +108,11 @@
    (let ((ctx (ly:translator-context e)))
      (ossia-xml-emit (car (ly:event-property event 'class)) ctx event
                      (ly:event-property event 'span-direction 0))))
+
+#(define (ossia-xml-slur e event)
+   (ossia-xml-emit (car (ly:event-property event 'class)) (ly:translator-context e) event
+                   (ly:event-property event 'span-direction 0)
+                   (format #f "~a" (ly:event-property event 'spanner-id ""))))
 
 #(define (ossia-xml-tuplet e event)
    (let ((ctx (ly:translator-context e)))
@@ -138,10 +144,14 @@
              (next (hashq-ref ossia-xml-tie-heads right)))
         (when (and head next (= (car head) (car next)))
           (let* ((cause (ly:grob-property left 'cause))
-                 (pitch (and (ly:stream-event? cause) (ly:event-property cause 'pitch #f))))
-            (when (ly:pitch? pitch)
+                 (target (ly:grob-property right 'cause))
+                 (pitch (and (ly:stream-event? cause) (ly:event-property cause 'pitch #f)))
+                 (end-pitch (and (ly:stream-event? target) (ly:event-property target 'pitch #f))))
+            (when (and (ly:pitch? pitch) (ly:pitch? end-pitch))
               (ossia-xml-line 'tied-head (car head) (cadr head)
-                              (ossia-xml-origin cause) (list (ossia-xml-pitch pitch))))))))
+                              (ossia-xml-origin cause) (list (ossia-xml-pitch pitch)))
+              (ossia-xml-line 'tied-stop (car next) (cadr next)
+                              (ossia-xml-origin target) (list (ossia-xml-pitch end-pitch))))))))
     ossia-xml-ties))
 
 #(define (ossia-xml-stem-counts stem)
@@ -158,11 +168,7 @@
              (stems (if (ly:grob-array? array) (ly:grob-array->list array) '()))
              (anchors (map (lambda (stem) (hashq-ref ossia-xml-stems stem)) stems)))
         (when (and (pair? anchors) (every pair? anchors)
-                   (every (lambda (anchor) (= (car anchor) (caar anchors))) anchors)
-                   (any (lambda (anchor)
-                          (or (not (= (caddr anchor) (caddar anchors)))
-                              (not (equal? (cadr (cadr anchor)) '(0 1)))))
-                        anchors))
+                   (every (lambda (anchor) (= (car anchor) (caar anchors))) anchors))
           ;; Each side stores one entry per beam level. Compare adjacent stems
           ;; to distinguish connected beams from partial beams (hooks).
           (let loop ((anchors anchors) (counts (map ossia-xml-stem-counts stems)) (prev-right 0))
@@ -207,8 +213,8 @@
      ((arpeggio-event e event)
       (let ((direction (assoc-get 'arpeggio-direction (ly:context-grob-definition ctx 'Arpeggio) 0)))
         (ossia-xml-emit 'arpeggio ctx event (if (integer? direction) direction 0))))
-     (slur-event . ossia-xml-span)
-     (phrasing-slur-event . ossia-xml-span)
+     (slur-event . ossia-xml-slur)
+     (phrasing-slur-event . ossia-xml-slur)
      ((articulation-event e event)
       (ossia-xml-emit 'articulation-event (ly:translator-context e) event
                        (ly:event-property event 'articulation-type "")))
@@ -230,8 +236,7 @@
       (set! ossia-xml-ties (cons tie ossia-xml-ties)))
      ((stem-interface e stem source)
       (hashq-set! ossia-xml-stems stem
-                  (list (ossia-xml-context ctx) (ossia-xml-moment ctx)
-                        (ossia-xml-context (ly:context-find ctx 'Staff))))))
+                  (list (ossia-xml-context ctx) (ossia-xml-moment ctx)))))
     (end-acknowledgers
      ((beam-interface e beam source)
       (set! ossia-xml-beams (cons beam ossia-xml-beams))))

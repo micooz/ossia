@@ -5,7 +5,7 @@ use super::{invalid_events, Result};
 use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 pub(super) struct TabPosition {
     pub string: u8,
     pub fret: u16,

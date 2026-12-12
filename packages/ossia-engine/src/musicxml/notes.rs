@@ -3,7 +3,7 @@ use super::tablature::{positions, TabPosition};
 use super::{invalid_events, Result};
 use std::collections::{BTreeMap, HashMap, HashSet};
 
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 pub(super) struct Head {
     pub pitch: Pitch,
     pub tab: Option<TabPosition>,
@@ -65,7 +65,7 @@ impl Beam {
 }
 
 impl Note {
-    fn new(duration: Tick, written: Duration, measure_rest: bool) -> Self {
+    pub(super) fn new(duration: Tick, written: Duration, measure_rest: bool) -> Self {
         Self {
             duration,
             written,
@@ -118,8 +118,8 @@ pub(super) fn build_voice(events: &[&Event], scale: i64, source: &str, tab: bool
     }
 
     let mut voice = Voice::default();
-    let mut ties = HashMap::<Pitch, ((Tick, Tick), &Event)>::new();
-    let mut slurs = Vec::<(bool, u8)>::new();
+    let mut slurs = Vec::new();
+    let mut pending_ties = Vec::new();
     let mut tuplet = None;
     let mut last_note = None;
     for ((time, grace), frame) in frames {
@@ -156,9 +156,18 @@ pub(super) fn build_voice(events: &[&Event], scale: i64, source: &str, tab: bool
             tuplet_start = true;
         }
 
+        // Use resolved spanner endpoints. A raw tie on a chord can be
+        // unmatched, cover just one unison, or end on a grace note.
+        let mut ties = frame
+            .iter()
+            .filter(|e| matches!(e.kind.as_str(), "tied-head" | "tied-stop"))
+            .map(|e| {
+                e.fields::<(Pitch,)>()
+                    .map(|(pitch,)| (e.kind.as_str(), pitch, &e.position))
+            })
+            .collect::<Result<HashSet<_>>>()?;
         let mut note = None::<Note>;
         let mut representative = None;
-        let mut group_tie = None;
         for event in &frame {
             match event.kind.as_str() {
                 "note" => {
@@ -174,7 +183,6 @@ pub(super) fn build_voice(events: &[&Event], scale: i64, source: &str, tab: bool
                     if note.written != written
                         || note.measure_rest
                         || note.grace != (grace != 0).then_some(slash)
-                        || note.heads.iter().any(|head| head.pitch == pitch)
                     {
                         return Err(event.fail(source, "overlapping notes in a single voice"));
                     }
@@ -183,8 +191,8 @@ pub(super) fn build_voice(events: &[&Event], scale: i64, source: &str, tab: bool
                         tab: positions.remove(&pitch),
                         force,
                         cautionary,
-                        tie_start: false,
-                        tie_stop: false,
+                        tie_start: ties.remove(&("tied-head", pitch, &event.position)),
+                        tie_stop: ties.remove(&("tied-stop", pitch, &event.position)),
                         articulations: Vec::new(),
                     };
                     if tab && head.tab.is_none() {
@@ -194,14 +202,13 @@ pub(super) fn build_voice(events: &[&Event], scale: i64, source: &str, tab: bool
                     }
                     for art in articulations {
                         match art.0.as_str() {
-                            "tie-event" => head.tie_start = true,
                             "articulation-event" => {
                                 if let Some(value) = articulation(&art.2) {
                                     head.articulations.push(value);
                                 }
                             }
                             "slur-event" | "phrasing-slur-event" => {
-                                apply_slur(&mut slurs, note, event, &art.0, art.1, source)?
+                                apply_slur(&mut slurs, note, event, &art.0, art.1, art.3, source)?
                             }
                             _ => {}
                         }
@@ -220,7 +227,6 @@ pub(super) fn build_voice(events: &[&Event], scale: i64, source: &str, tab: bool
                         event.kind == "measure-rest",
                     ));
                 }
-                "tie-event" => group_tie = Some(*event),
                 "repeat-tie-event" => return Err(event.fail(source, "explicit repeat ties")),
                 _ => {}
             }
@@ -230,52 +236,63 @@ pub(super) fn build_voice(events: &[&Event], scale: i64, source: &str, tab: bool
         }
 
         if let Some(ref mut note) = note {
-            // An explicit tie event can belong to just one of several
-            // simultaneous notes delivered to this LilyPond voice.
-            let tied_heads = frame
-                .iter()
-                .filter(|event| event.kind == "tied-head")
-                .map(|event| event.fields::<(Pitch,)>().map(|(pitch,)| pitch))
-                .collect::<Result<HashSet<_>>>()?;
             let event = representative.ok_or_else(invalid_events)?;
-            let end = if grace == 0 {
-                (
-                    time.checked_add(note.duration).ok_or_else(invalid_events)?,
-                    0,
-                )
-            } else {
-                (
-                    time,
-                    grace
-                        .checked_add(note.duration)
-                        .ok_or_else(invalid_events)?,
-                )
-            };
+            if !ties.is_empty() {
+                return Err(event.fail(source, "a tie without a matching note head"));
+            }
             if note.duration <= 0 {
                 return Err(event.fail(source, "a nonpositive note duration"));
             }
+            // A resolved LilyPond tie may skip an intervening note
+            // (tieWaitForNote). Only adjacent, matching heads can be joined.
+            for head in note.heads.iter().filter(|h| h.tie_stop) {
+                let index = pending_ties
+                    .iter()
+                    .position(|p| *p == (head.pitch, time, grace))
+                    .ok_or_else(|| event.fail(source, "a non-adjacent tie"))?;
+                pending_ties.swap_remove(index);
+            }
+            if !pending_ties.is_empty() {
+                return Err(event.fail(source, "a non-adjacent tie"));
+            }
+            for head in note.heads.iter().filter(|h| h.tie_start) {
+                let (end, offset) = if grace == 0 {
+                    (
+                        time.checked_add(note.duration).ok_or_else(invalid_events)?,
+                        0,
+                    )
+                } else {
+                    (
+                        time,
+                        grace
+                            .checked_add(note.duration)
+                            .ok_or_else(invalid_events)?,
+                    )
+                };
+                pending_ties.push((head.pitch, end, offset));
+            }
             if grace == 0 {
                 if let Some((end_of_tuplet, actual, normal, _)) = tuplet {
-                    if end.0 > end_of_tuplet || note.measure_rest {
+                    if time.checked_add(note.duration).ok_or_else(invalid_events)? > end_of_tuplet
+                        || note.measure_rest
+                    {
                         return Err(event.fail(source, "a note crossing a tuplet boundary"));
                     }
                     note.tuplet = Some((actual, normal));
                     note.tuplet_start = tuplet_start;
                 }
             }
-            if grace == 0 && !note.measure_rest && !written_duration_matches(note, scale) {
-                return Err(event.fail(source, "a scaled note duration outside a supported tuplet"));
-            }
             for annotation in &frame {
                 match annotation.kind.as_str() {
                     "slur-event" | "phrasing-slur-event" => {
-                        let (direction,): (i8,) = annotation.fields()?;
+                        let (direction, id): (i8, String) = annotation.fields()?;
                         apply_slur(
                             &mut slurs,
                             note,
                             annotation,
                             &annotation.kind,
                             direction,
+                            id,
                             source,
                         )?;
                     }
@@ -308,26 +325,6 @@ pub(super) fn build_voice(events: &[&Event], scale: i64, source: &str, tab: bool
                     _ => {}
                 }
             }
-            for head in &mut note.heads {
-                if let Some(&(tie_end, start)) = ties.get(&head.pitch) {
-                    if (grace == 0 || start.grace != 0) && tie_end != (time, grace) {
-                        return Err(start.fail(source, "a tie without an adjacent matching pitch"));
-                    }
-                    if tie_end == (time, grace) {
-                        ties.remove(&head.pitch);
-                        head.tie_stop = true;
-                    }
-                }
-                let group_applies = group_tie.is_some()
-                    && (tied_heads.is_empty() || tied_heads.contains(&head.pitch));
-                if group_applies || head.tie_start {
-                    head.tie_start = true;
-                    let start = group_tie.unwrap_or(event);
-                    if ties.insert(head.pitch, (end, start)).is_some() {
-                        return Err(start.fail(source, "overlapping ties to the same pitch"));
-                    }
-                }
-            }
         } else if let Some(event) = frame.iter().find(|event| {
             matches!(
                 event.kind.as_str(),
@@ -342,7 +339,11 @@ pub(super) fn build_voice(events: &[&Event], scale: i64, source: &str, tab: bool
                 continue;
             }
             if let Some((start, previous)) = voice.notes.last_key_value() {
-                if start + previous.duration > time {
+                if start
+                    .checked_add(previous.duration)
+                    .ok_or_else(invalid_events)?
+                    > time
+                {
                     return Err(representative
                         .ok_or_else(invalid_events)?
                         .fail(source, "overlapping durations in a single voice"));
@@ -352,14 +353,11 @@ pub(super) fn build_voice(events: &[&Event], scale: i64, source: &str, tab: bool
             voice.notes.insert(time, note);
         }
     }
-    if let Some((_, event)) = ties
-        .values()
-        .min_by_key(|(time, event)| (*time, &event.position))
-    {
-        return Err(event.fail(source, "a tie without an adjacent matching pitch"));
-    }
     if let Some((_, _, _, event)) = tuplet {
         return Err(event.fail(source, "an unclosed tuplet"));
+    }
+    if !pending_ties.is_empty() {
+        return Err(super::unsupported(source, &[], "a non-adjacent tie"));
     }
     if !slurs.is_empty() {
         return Err(super::unsupported(source, &[], "an unclosed slur"));
@@ -379,41 +377,32 @@ pub(super) fn build_voice(events: &[&Event], scale: i64, source: &str, tab: bool
     Ok(voice)
 }
 
-fn written_duration_matches(note: &Note, scale: i64) -> bool {
-    let Duration(_, log, dots) = note.written;
-    if !(-3..=10).contains(&log) || dots > 8 {
-        return false;
-    }
-    let (actual, normal) = note.tuplet.unwrap_or((1, 1));
-    let dot_divisor = 1_i128 << dots;
-    let beat_divisor = 1_i128 << log.max(0);
-    let beat_multiplier = 1_i128 << (-log).max(0);
-    i128::from(note.duration) * i128::from(actual) * beat_divisor * dot_divisor
-        == i128::from(scale) * i128::from(normal) * beat_multiplier * (2 * dot_divisor - 1)
-}
-
 fn apply_slur(
-    slurs: &mut Vec<(bool, u8)>,
+    slurs: &mut Vec<(bool, String, u8)>,
     note: &mut Note,
     event: &Event,
     kind: &str,
     direction: i8,
+    id: String,
     source: &str,
 ) -> Result<()> {
     let phrasing = kind == "phrasing-slur-event";
-    if direction == -1 {
-        let number = (1..=16)
-            .find(|number| !slurs.iter().any(|(_, n)| n == number))
-            .ok_or_else(|| event.fail(source, "more than sixteen concurrent slurs"))?;
-        slurs.push((phrasing, number));
-        note.slurs.push((number, "start"));
-    } else {
-        let index = slurs
-            .iter()
-            .rposition(|(open, _)| *open == phrasing)
-            .ok_or_else(|| event.fail(source, "a slur ending without a start"))?;
-        let (_, number) = slurs.remove(index);
-        note.slurs.push((number, "stop"));
+    let open = slurs
+        .iter()
+        .position(|(p, name, _)| *p == phrasing && *name == id);
+    match (direction, open) {
+        (-1, None) => {
+            let number = (1..=16)
+                .find(|number| !slurs.iter().any(|(_, _, n)| n == number))
+                .ok_or_else(|| event.fail(source, "more than sixteen concurrent slurs"))?;
+            slurs.push((phrasing, id, number));
+            note.slurs.push((number, "start"));
+        }
+        (1, Some(index)) => {
+            let (_, _, number) = slurs.swap_remove(index);
+            note.slurs.push((number, "stop"));
+        }
+        _ => return Err(event.fail(source, "an unmatched slur or duplicate slur start")),
     }
     Ok(())
 }

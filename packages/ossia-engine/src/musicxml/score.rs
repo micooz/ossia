@@ -1,6 +1,6 @@
 use super::events::{Clef, Event, Fraction, Id, Key, Metadata, Notation, Pitch, Tick};
 use super::harmony::{build_harmonies, Harmonies};
-use super::measures::{apply_repeats, measure_grid, split_rests, Measure};
+use super::measures::{apply_repeats, measure_grid, split_notes, Measure};
 use super::notes::{attach_lyrics, build_voice, Voice};
 use super::{invalid_events, unsupported, Result};
 use crate::RunContext;
@@ -66,6 +66,16 @@ impl Score {
         let mut measures = measure_grid(&events, end.time, scale, source, run)?;
         if measures.is_empty() {
             return Err(unsupported(source, &[], "an empty score"));
+        }
+        // A serialisation fragment is not a metrical boundary. Check the
+        // original grid before adding any fragments for repeat barlines.
+        for key in events.iter().filter(|event| event.kind == "key") {
+            if measures
+                .binary_search_by_key(&key.time, |m| m.from)
+                .is_err()
+            {
+                return Err(key.fail(source, "a key change inside a measure"));
+            }
         }
         apply_repeats(&mut measures, &events, source)?;
 
@@ -221,7 +231,7 @@ impl Score {
                             ),
                         );
                         if !voice.notes.is_empty() || !context_events.is_empty() {
-                            split_rests(&measures, &mut voice, source, context_events)?;
+                            split_notes(scale, &measures, &mut voice, source, context_events)?;
                             has_notation |= !voice.notes.is_empty();
                             staff.voices.push(voice);
                         }

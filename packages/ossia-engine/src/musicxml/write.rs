@@ -107,7 +107,6 @@ pub(super) fn encode(score: &Score, run: &RunContext) -> Result<Vec<u8>> {
                         .clefs
                         .range(range.clone())
                         .map(|(&time, _)| time)
-                        .chain(staff.keys.range(range.clone()).map(|(&time, _)| time))
                         .chain(staff.transpositions.range(range).map(|(&time, _)| time))
                         .chain(
                             staff
@@ -186,7 +185,24 @@ pub(super) fn encode(score: &Score, run: &RunContext) -> Result<Vec<u8>> {
                     Some((voice_number, voice.staff_at(cursor, 0, home_staff))),
                 )?;
             }
-            write_barline(&mut xml, &measure.right, false)?;
+            // A trailing forward has no note to anchor the part end. Give
+            // readers an explicit end time for offset dynamics and wedges.
+            if index + 1 == score.measures.len()
+                && measure.right.repeat.is_none()
+                && measure.right.ending.is_none()
+                && tracks.last().is_some_and(|(.., voice)| {
+                    voice
+                        .notes
+                        .last_key_value()
+                        .is_none_or(|(start, note)| start + note.duration < measure.to)
+                })
+            {
+                xml.start("barline", &[("location", "right")])?;
+                xml.value("bar-style", "regular")?;
+                xml.end("barline")?;
+            } else {
+                write_barline(&mut xml, &measure.right, false)?;
+            }
             xml.end("measure")?;
         }
         xml.end("part")?;

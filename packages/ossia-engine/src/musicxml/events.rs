@@ -48,7 +48,7 @@ impl Pitch {
 pub(super) struct Duration(pub Fraction, pub i8, pub u8);
 
 #[derive(Debug, Deserialize)]
-pub(super) struct Articulation(pub String, pub i8, pub String);
+pub(super) struct Articulation(pub String, pub i8, pub String, pub String);
 
 #[derive(Debug, Deserialize)]
 pub(super) struct RawNote(

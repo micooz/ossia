@@ -1,4 +1,4 @@
-use super::events::{ticks, Event, Meter, Repeat, Tick};
+use super::events::{ticks, Duration, Event, Fraction, Meter, Repeat, Tick};
 use super::notes::{Note, Voice};
 use super::{invalid_events, unsupported, Result};
 use crate::RunContext;
@@ -44,7 +44,7 @@ pub(super) fn measure_grid(
             if event.time != 0 {
                 return Err(event.fail(source, "a pickup inside the score"));
             }
-            pickup = -position;
+            pickup = position.checked_neg().ok_or_else(invalid_events)?;
         }
         let from = event
             .time
@@ -109,12 +109,14 @@ pub(super) fn measure_grid(
     Ok(result)
 }
 
-pub(super) fn split_rests(
+pub(super) fn split_notes(
+    scale: Tick,
     measures: &[Measure],
     voice: &mut Voice,
     source: &str,
     events: &[&Event],
 ) -> Result<()> {
+    let score_end = measures.last().ok_or_else(invalid_events)?.to;
     let mut notes = BTreeMap::new();
     for (from, note) in std::mem::take(&mut voice.notes) {
         let fail = |feature| {
@@ -131,34 +133,129 @@ pub(super) fn split_rests(
         };
         let end = from.checked_add(note.duration).ok_or_else(invalid_events)?;
         let measure_start = measures.partition_point(|m| m.to <= from);
-        let measure = measures
-            .get(measure_start)
-            .ok_or_else(|| fail("a note outside the measure grid"))?;
-        if !note.measure_rest {
-            if end > measure.to {
-                return Err(fail("a note or rest crossing an unnotated barline"));
-            }
-            notes.insert(from, note);
-            continue;
+        if from < 0 || end > score_end || measure_start == measures.len() {
+            return Err(fail("a note outside the measure grid"));
         }
-        if from != measure.from {
-            return Err(fail("a measure rest starting inside a measure"));
+        let crosses = end > measures[measure_start].to;
+        if note.tuplet.is_some() && (crosses || !written_duration_matches(&note, scale)) {
+            return Err(fail("a split or scaled duration inside a tuplet"));
         }
-        for measure in &measures[measure_start..] {
-            if measure.to > end {
-                return Err(fail("a measure rest ending inside a measure"));
+        let marked = note.tremolo.is_some()
+            || !note.beams.is_empty()
+            || note.arpeggio.is_some()
+            || !note.articulations.is_empty()
+            || note.heads.iter().any(|h| !h.articulations.is_empty());
+        if crosses && marked {
+            return Err(fail("splitting a marked note"));
+        }
+        let mut at = from;
+        let mut remaining = note;
+        for (index, bar) in measures.iter().enumerate().skip(measure_start) {
+            let until = end.min(bar.to);
+            if until < end && !remaining.heads.is_empty() {
+                let next = &measures[index + 1];
+                if bar.right.repeat.is_some()
+                    || bar.right.ending.is_some()
+                    || next.left.repeat.is_some()
+                    || next.left.ending.is_some()
+                {
+                    return Err(fail(
+                        "a note crossing a repeat boundary or alternative ending",
+                    ));
+                }
             }
-            notes.insert(measure.from, Note::measure_rest(measure.to - measure.from));
-            if measure.to == end {
+            if remaining.measure_rest && at == bar.from && until == bar.to {
+                notes.insert(at, Note::measure_rest(until - at));
+            } else {
+                let next = if until < end {
+                    Some(continuation(&mut remaining, end - until))
+                } else {
+                    None
+                };
+                remaining.duration = until - at;
+                remaining.measure_rest = false;
+                let written = remaining.written;
+                spell_duration(&mut remaining, scale)
+                    .ok_or_else(|| fail("an unrepresentable scaled duration"))?;
+                if marked && remaining.written != written {
+                    return Err(fail("respelling a marked note"));
+                }
+                notes.insert(at, remaining);
+                let Some(next) = next else {
+                    break;
+                };
+                remaining = next;
+            }
+            if until == end {
                 break;
             }
-        }
-        if end > measures.last().ok_or_else(invalid_events)?.to {
-            return Err(fail("a measure rest outside the measure grid"));
+            at = until;
         }
     }
     voice.notes = notes;
     Ok(())
+}
+
+// The continuation carries the outgoing ties, but no new attack or lyrics.
+fn continuation(note: &mut Note, duration: Tick) -> Note {
+    let mut next = Note::new(duration, note.written, note.measure_rest);
+    next.heads = note.heads.clone();
+    for (head, tail) in note.heads.iter_mut().zip(&mut next.heads) {
+        head.tie_start = true;
+        tail.tie_stop = true;
+        tail.force = false;
+        tail.cautionary = false;
+    }
+    next
+}
+
+fn spell_duration(note: &mut Note, scale: Tick) -> Option<()> {
+    if written_duration_matches(note, scale) {
+        return Some(());
+    }
+    let written = note.written;
+    for dots in 0..=3 {
+        for log in -3..=10 {
+            note.written = Duration(Fraction(note.duration, scale), log, dots);
+            if written_duration_matches(note, scale) {
+                return Some(());
+            }
+        }
+    }
+    // Unbracketed multipliers (e.g. 8*2/3) still need an exact MusicXML
+    // time-modification. Do not invent a tuplet bracket or round to ticks.
+    note.written = written;
+    let (actual, normal) = duration_ratio(note, scale)?;
+    let (mut gcd, mut remainder) = (actual, normal);
+    while remainder != 0 {
+        (gcd, remainder) = (remainder, gcd % remainder);
+    }
+    note.tuplet = Some((
+        (actual / gcd).try_into().ok()?,
+        (normal / gcd).try_into().ok()?,
+    ));
+    Some(())
+}
+
+fn written_duration_matches(note: &Note, scale: i64) -> bool {
+    let (actual, normal) = note.tuplet.unwrap_or((1, 1));
+    duration_ratio(note, scale).is_some_and(|(written, sounding)| {
+        sounding * i128::from(actual) == written * i128::from(normal)
+    })
+}
+
+fn duration_ratio(note: &Note, scale: Tick) -> Option<(i128, i128)> {
+    let Duration(_, log, dots) = note.written;
+    if !(-3..=10).contains(&log) || dots > 8 {
+        return None;
+    }
+    let dot_divisor = 1_i128 << dots;
+    let beat_divisor = 1_i128 << log.max(0);
+    let beat_multiplier = 1_i128 << (-log).max(0);
+    Some((
+        i128::from(scale) * beat_multiplier * (2 * dot_divisor - 1),
+        i128::from(note.duration) * beat_divisor * dot_divisor,
+    ))
 }
 
 // Close the preceding brackets and bars before opening new ones at the same tick.
