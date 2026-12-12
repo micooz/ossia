@@ -35,4 +35,6 @@ mod volume;
 mod xml;
 
 mod conversion;
-pub use conversion::{Conversion, Diagnostic, Error, Options, convert, convert_with_diagnostics};
+pub use conversion::{
+    Conversion, Diagnostic, Error, Options, convert, convert_with_diagnostics, decode_musicxml,
+};

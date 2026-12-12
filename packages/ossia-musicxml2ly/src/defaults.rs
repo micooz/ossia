@@ -1,9 +1,9 @@
 use crate::stepname::StepName;
 use fraction::GenericFraction;
 
-/// Signed integer type used by music21-rs APIs.
+/// Signed values such as measure numbers and pitch intervals.
 pub type IntegerType = i32;
-/// Unsigned integer type used by count-like music21-rs APIs.
+/// Unsigned values such as time signature numerators and denominators.
 pub type UnsignedIntegerType = u32;
 /// Floating-point type used for pitch space, quarter lengths, and frequencies.
 pub type FloatType = f64;

@@ -99,12 +99,13 @@ impl<'a> Converter<'a> {
             StreamElement::Rest(rest) => rest.set_duration(duration),
             _ => return Ok(()),
         }
-        self.append_owned(written)?;
         let marks = self
             .marks
             .get(&(element as *const StreamElement as usize))
             .cloned()
             .unwrap_or_default();
+        marks.hairpin.open(self, None)?;
+        self.append_owned(written, &marks.lines)?;
         for id in &marks.slur_stops {
             let mark = self.embedded(format!("\\={id}) "));
             self.append_to_context(mark)?;
@@ -113,6 +114,6 @@ impl<'a> Converter<'a> {
             let mark = self.embedded(format!("\\={id}( "));
             self.append_to_context(mark)?;
         }
-        Ok(())
+        marks.hairpin.close(self)
     }
 }

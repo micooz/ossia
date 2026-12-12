@@ -332,6 +332,8 @@ impl From<MetronomeMark> for StreamElement {
 /// A timestamped stream item.
 #[derive(Clone, Debug)]
 pub struct StreamEvent {
+    /// Destination staff for a note written away from its voice's home staff.
+    pub(crate) display_staff: Option<String>,
     offset: FloatType,
     element: StreamElement,
 }
@@ -342,6 +344,7 @@ impl StreamEvent {
         Self {
             offset,
             element: element.into(),
+            display_staff: None,
         }
     }
 
@@ -365,6 +368,8 @@ impl StreamEvent {
 #[derive(Clone, Debug)]
 #[must_use]
 pub struct Stream {
+    /// Duration shared by all staves split from the same measure.
+    pub(crate) staff_duration: FloatType,
     kind: StreamKind,
     events: Vec<StreamEvent>,
     labels: Labels,
@@ -672,6 +677,7 @@ impl Stream {
             kind,
             events,
             labels: Labels::default(),
+            staff_duration: 0.0,
         }
     }
 

@@ -12,7 +12,10 @@ mod beams;
 mod duration;
 mod figures;
 mod grace;
+mod hairpin;
+mod lyrics;
 mod marks;
+mod note_lines;
 use duration::{duration_dots, duration_type, python_repr, quarter_length_repr};
 
 use crate::bar::{BarlineType, RepeatDirection};
@@ -506,6 +509,8 @@ struct Converter<'a> {
     rest_direction_overrides: Vec<(FloatType, &'static str)>,
     rest_position_overrides: Vec<(FloatType, i32)>,
     split_rest_position: Option<i32>,
+    staff_id: String,
+    staff_index: Option<usize>,
     staff_lowest_line: i32,
     measure_clefs: Vec<(FloatType, i32)>,
     marks: HashMap<usize, SpanMarks>,
@@ -565,6 +570,10 @@ struct SpanMarks {
     slur_starts: Vec<usize>,
     slur_stops: Vec<usize>,
     pedal_bounce: bool,
+    ottava_start: Option<i8>,
+    ottava_stop: bool,
+    hairpin: hairpin::Events,
+    lines: note_lines::Events,
 }
 
 /// The id music21 writes for a stream: its own, or one made for it.
@@ -575,6 +584,15 @@ fn stream_id(stream: &Stream, unnamed: &mut usize) -> String {
             *unnamed += 1;
             format!("{}", 1_000_000 + *unnamed)
         }
+    }
+}
+
+// Lyrics look up their associated voice across staves. MusicXML voice
+// numbers are local to a part and can repeat on separate staves.
+fn voice_id(staff: Option<usize>, voice: &str) -> String {
+    match staff {
+        Some(index) => string_literal(&format!("ossia-voice-{index}-{voice}")),
+        None => string_literal(&format!("ossia-voice-{voice}")),
     }
 }
 
@@ -770,7 +788,10 @@ impl<'a> Converter<'a> {
                     }
                 }
             }
-            if span.kind() != SpannerKind::Slur {
+            if !matches!(span.kind(), SpannerKind::Slur | SpannerKind::Ottava)
+                && span.hairpin().is_none()
+                && span.note_line.0.is_none()
+            {
                 continue;
             }
             let Some(first) = span
@@ -791,6 +812,31 @@ impl<'a> Converter<'a> {
             };
             let first_key = first.1 as *const StreamElement as usize;
             let last_key = last.1 as *const StreamElement as usize;
+            if let Some(style) = span.note_line.0 {
+                self.marks.entry(first_key).or_default().lines.start(
+                    span,
+                    style,
+                    first_key == last_key,
+                );
+                if span.kind() == SpannerKind::TrillExtension && last_key != first_key {
+                    self.marks.entry(last_key).or_default().lines.stop();
+                }
+                continue;
+            }
+            if let Some(style) = span.hairpin() {
+                self.marks.entry(first_key).or_default().hairpin.start(
+                    span.kind(),
+                    span.placement(),
+                    style,
+                );
+                self.marks.entry(last_key).or_default().hairpin.end(style);
+                continue;
+            }
+            if span.kind() == SpannerKind::Ottava {
+                self.marks.entry(first_key).or_default().ottava_start = span.ottava();
+                self.marks.entry(last_key).or_default().ottava_stop = true;
+                continue;
+            }
             self.next_slur_id += 1;
             let id = self.next_slur_id;
             if let (Some(start_owner), Some(end_owner), Some(start_pitch), Some(end_pitch)) = (
@@ -970,6 +1016,8 @@ impl<'a> Converter<'a> {
             rest_direction_overrides: Vec::new(),
             rest_position_overrides: Vec::new(),
             split_rest_position: None,
+            staff_id: String::new(),
+            staff_index: None,
             staff_lowest_line: 31,
             measure_clefs: Vec::new(),
             marks: HashMap::new(),
@@ -1032,9 +1080,11 @@ impl<'a> Converter<'a> {
             });
         let output = self.tree.add(Kind::OutputDef { minimal_breaking });
         let layout = self.tree.add(Kind::Layout);
-        let warning = (isolated > 0).then(|| self.embedded(format!(
-            "#(ly:warning \"music21-rs: omitted {isolated} isolated beam marks with no matching note\")"
-        )));
+        let warning = (isolated > 0).then(|| {
+            self.embedded(format!(
+                "#(ly:warning \"Ossia MusicXML: isolated beam marks omitted: {isolated}\")"
+            ))
+        });
         let contents: Vec<Item> = [
             Some(version),
             warning,
@@ -1257,7 +1307,8 @@ impl<'a> Converter<'a> {
         self.tree.set_parent(simultaneous, grouped);
         self.new_context(list);
         let mut composites = Vec::new();
-        for part in parts {
+        for (index, part) in parts.iter().enumerate() {
+            self.staff_index = (parts.len() > 1).then_some(index);
             composites.push(self.prefix_from_stream(part, None, None, false, None)?);
         }
         self.restore_context();
@@ -1291,6 +1342,11 @@ impl<'a> Converter<'a> {
                 items.push(Item::Text("\\new PianoStaff << ".to_string()));
             }
             items.push(Item::Node(composite));
+            items.extend(
+                lyrics::voice_tracks(parts[index], (parts.len() > 1).then_some(index))?
+                    .into_iter()
+                    .map(Item::Text),
+            );
             if groups.iter().any(|&(_, last)| last == index) {
                 items.push(Item::Text(">> ".to_string()));
             }
@@ -1406,6 +1462,7 @@ impl<'a> Converter<'a> {
         voice_style: Option<&str>,
     ) -> Result<usize> {
         if is_part(stream) {
+            self.staff_id = stream.id().map(letters_only).unwrap_or_default();
             self.staff_lowest_line = 31;
             self.measure_clefs.clear();
         }
@@ -1421,10 +1478,10 @@ impl<'a> Converter<'a> {
             ),
             None if stream.kind() == StreamKind::Voice && stream.id().is_some() => (
                 "Voice".to_string(),
-                Some(self.tree.add(Kind::OptionalId(string_literal(&format!(
-                    "ossia-voice-{}",
-                    id_text
-                ))))),
+                Some(
+                    self.tree
+                        .add(Kind::OptionalId(voice_id(self.staff_index, &id_text))),
+                ),
             ),
             None => ("Voice".to_string(), None),
         };
@@ -1481,7 +1538,7 @@ impl<'a> Converter<'a> {
     /// `lyNewLyricsFromStream`.
     fn new_lyrics(&mut self, stream: &Stream) -> usize {
         let mut lists = Vec::new();
-        if timed_lyric_anchor(stream).is_some() {
+        if stream.kind() == StreamKind::Voice {
             return self.tree.add(Kind::NewLyrics { lists });
         }
         for (_, lyrics) in stream_lyrics(stream) {
@@ -1572,6 +1629,7 @@ impl<'a> Converter<'a> {
         let events = stream.events();
         let mut start = 0;
         let graces = grace::after_graces(stream);
+        let mut display_staff = None;
         let mut dynamic_index = 0;
         let mut cursor: FloatType = 0.0;
         while start < events.len() {
@@ -1657,6 +1715,7 @@ impl<'a> Converter<'a> {
                     if dynamic_target.is_some() {
                         self.playback_dynamics(offset, &mut dynamic_index)?;
                     }
+                    self.change_staff(&mut display_staff, group[0].display_staff.as_deref())?;
                     self.append_with_graces(group[0].element(), &graces)?;
                 }
             } else {
@@ -1881,11 +1940,28 @@ impl<'a> Converter<'a> {
                         if dynamic_target.is_some_and(|target| std::ptr::eq(event, target)) {
                             self.playback_dynamics(offset, &mut dynamic_index)?;
                         }
+                        self.change_staff(&mut display_staff, event.display_staff.as_deref())?;
                         self.append_with_graces(event.element(), &graces)?;
                     }
                 }
             }
             start = end;
+        }
+        self.change_staff(&mut display_staff, None)
+    }
+
+    fn change_staff(
+        &mut self,
+        current: &mut Option<&'a str>,
+        target: Option<&'a str>,
+    ) -> Result<()> {
+        if *current != target {
+            let staff = target
+                .map(letters_only)
+                .unwrap_or_else(|| self.staff_id.clone());
+            let command = self.embedded(format!("\\change Staff = {staff} "));
+            self.append_to_context(command)?;
+            *current = target;
         }
         Ok(())
     }
@@ -1894,15 +1970,6 @@ impl<'a> Converter<'a> {
     fn append_element(&mut self, element: &'a StreamElement) -> Result<()> {
         if self.suppress_measure_metadata && measure_metadata(element) {
             return Ok(());
-        }
-        let marks = self
-            .marks
-            .get(&(element as *const StreamElement as usize))
-            .cloned()
-            .unwrap_or_default();
-        if marks.pedal_bounce {
-            let mark = self.embedded("<>\\sustainOff <>\\sustainOn ");
-            self.append_to_context(mark)?;
         }
         if let Some(grace) = element.duration().and_then(Duration::grace) {
             let open = self.embedded(if grace.slash() {
@@ -1914,6 +1981,38 @@ impl<'a> Converter<'a> {
             self.append_grace(element)?;
             let close = self.embedded("} ");
             return self.append_to_context(close);
+        }
+        let marks = self
+            .marks
+            .get(&(element as *const StreamElement as usize))
+            .cloned()
+            .unwrap_or_default();
+        // MusicXML already encodes the pitch under the line. Only the
+        // staff's printed position changes, independently of transposition.
+        if let Some(shift) = marks.ottava_start {
+            let mark = self.embedded(format!("\\ottava #{shift} "));
+            self.append_to_context(mark)?;
+        }
+        self.tuplet_start(element.duration())?;
+        marks.hairpin.open(self, element.duration())?;
+        self.append_marked_element(element, &marks)?;
+        marks.hairpin.close(self)?;
+        self.tuplet_stop(element.duration());
+        if marks.ottava_stop {
+            let mark = self.embedded("\\ottava #0 ");
+            self.append_to_context(mark)?;
+        }
+        Ok(())
+    }
+
+    fn append_marked_element(
+        &mut self,
+        element: &'a StreamElement,
+        marks: &SpanMarks,
+    ) -> Result<()> {
+        if marks.pedal_bounce {
+            let mark = self.embedded("<>\\sustainOff <>\\sustainOn ");
+            self.append_to_context(mark)?;
         }
         if !matches!(element, StreamElement::Stream(_))
             && let Some(duration) = element.duration()
@@ -1932,7 +2031,11 @@ impl<'a> Converter<'a> {
                     ));
                     self.append_to_context(command)?;
                 }
-                self.append_owned(piece)?;
+                if index == 0 {
+                    self.append_owned(piece, &marks.lines)?;
+                } else {
+                    self.append_owned(piece, &Default::default())?;
+                }
                 if index == 0 {
                     for id in &marks.slur_starts {
                         let mark = self.embedded(format!("\\={id}( "));
@@ -2061,31 +2164,19 @@ impl<'a> Converter<'a> {
                     ));
                     self.append_to_context(command)?;
                 }
-                if let Some((_, padding)) = self
+                // A staff can fall silent before the end of its part's bar.
+                // Advance its parallel timing track to the common boundary.
+                let padding = self
                     .irregular_measures
                     .get(&(measure.as_ref() as *const Stream as usize))
-                    && *padding > 1e-9
-                {
-                    let remaining = measure.end_offset() + padding - at;
-                    if remaining > 1e-9 {
-                        let skip = self.embedded(format!("s{} ", scaled_duration(remaining)?));
-                        self.append_to_context(skip)?;
-                    }
+                    .map_or(0.0, |(_, padding)| *padding);
+                let end = measure.end_offset();
+                let target = measure.staff_duration.max(end + padding);
+                if target > end + 1e-9 && target > at + 1e-9 {
+                    let skip = self.embedded(format!("s{} ", scaled_duration(target - at)?));
+                    self.append_to_context(skip)?;
                 }
                 let mut parallel = String::from("} ");
-                for event in measure.events() {
-                    if let StreamElement::Stream(voice) = event.element()
-                        && let Some(note) = timed_lyric_anchor(voice)
-                    {
-                        let duration = scaled_duration(note.duration().unwrap().quarter_length())?;
-                        for lyric in note.lyrics() {
-                            parallel.push_str(&format!(
-                                "\\new Lyrics \\lyricmode {{ {}{duration} }} ",
-                                string_literal(&lyric.text())
-                            ));
-                        }
-                    }
-                }
                 if let Some(figures) = figures::track(measure)? {
                     parallel.push_str(&format!("\\new FiguredBass \\figuremode {{ {figures}}} "));
                 }
@@ -2121,7 +2212,7 @@ impl<'a> Converter<'a> {
                         _ => {}
                     }
                 }
-                self.append_owned(written)?;
+                self.append_owned(written, &marks.lines)?;
             }
         }
         for id in &marks.slur_stops {
@@ -2136,7 +2227,12 @@ impl<'a> Converter<'a> {
     }
 
     /// `appendM21ObjectToContext` for what is not a stream.
-    fn append_owned(&mut self, element: StreamElement) -> Result<()> {
+    fn append_owned(
+        &mut self,
+        mut element: StreamElement,
+        lines: &note_lines::Events,
+    ) -> Result<()> {
+        lines.prepare(&mut element);
         match &element {
             StreamElement::Note(note) => self.append_note(note)?,
             StreamElement::Unpitched(stroke) => self.append_note(stroke.written())?,
@@ -2284,6 +2380,7 @@ impl<'a> Converter<'a> {
             }
             _ => {}
         }
+        lines.append(self)?;
         Ok(())
     }
 
@@ -2369,7 +2466,6 @@ impl<'a> Converter<'a> {
         if duration.is_some_and(Duration::is_grace) {
             return Ok(());
         }
-        self.tuplet_start(duration)?;
         self.beam_code(note.beams())?;
         self.stem_code(note.stem_direction())?;
         let mut parts = Vec::new();
@@ -2401,17 +2497,14 @@ impl<'a> Converter<'a> {
         let mut post = post_events(note.tie().map(|tie| tie.tie_type()), note.expressions());
         marks::articulations(&mut post, note.articulations(), true);
         self.push_simple(parts, post)?;
-        self.tuplet_stop(duration);
         Ok(())
     }
 
     /// `appendContextFromNoteOrRest` for a rest.
     fn append_rest(&mut self, rest: &Rest) -> Result<()> {
-        let duration = Some(rest.duration());
         if rest.duration().is_grace() {
             return Ok(());
         }
-        self.tuplet_start(duration)?;
         let mut parts = vec![Item::Text(
             if rest.hidden() { "s " } else { "r " }.to_string(),
         )];
@@ -2433,7 +2526,6 @@ impl<'a> Converter<'a> {
         parts.push(Item::Node(length));
         let post = post_events(rest.tie().map(|tie| tie.tie_type()), rest.expressions());
         self.push_simple(parts, post)?;
-        self.tuplet_stop(duration);
         Ok(())
     }
 
@@ -2451,7 +2543,6 @@ impl<'a> Converter<'a> {
     /// `appendContextFromChord`, whose beams and stem music21 writes twice:
     /// once before the chord and once as it makes the chord.
     fn append_chord(&mut self, chord: &Chord, duration: Option<&Duration>) -> Result<()> {
-        self.tuplet_start(duration)?;
         self.beam_code(chord.beams())?;
         self.stem_code(chord.stem_direction())?;
         let mut elements = Vec::new();
@@ -2496,7 +2587,6 @@ impl<'a> Converter<'a> {
         });
         let music = self.tree.add(Kind::SimpleMusic { chord: event });
         self.append_to_context(music)?;
-        self.tuplet_stop(duration);
         Ok(())
     }
 
@@ -2815,23 +2905,6 @@ fn staff_lines(stream: &Stream) -> i64 {
     5
 }
 
-fn timed_lyric_anchor(stream: &Stream) -> Option<&Note> {
-    // A voice made of skips or a single sustained note may have no new
-    // attack for LilyPond to attach lyrics to, especially across a tie.
-    if stream.kind() != StreamKind::Voice {
-        return None;
-    }
-    let (first, rest) = stream.events().split_first()?;
-    let StreamElement::Note(note) = first.element() else {
-        return None;
-    };
-    if first.offset() != 0.0 || note.duration()?.is_grace() || note.lyrics().is_empty()
-        || note.lyrics().iter().any(|l| l.extend || !matches!(l.syllabic(), Syllabic::Single | Syllabic::End))
-        || !rest.iter().all(|e| matches!(e.element(), StreamElement::Note(n) if n.hidden() && n.lyrics().is_empty()))
-    { return None; }
-    Some(note)
-}
-
 /// `Stream.lyrics(skipTies=True)`: for each verse, the lyric of every note
 /// the stream holds, or of its measures, a note tied over skipped.
 fn stream_lyrics(stream: &Stream) -> Vec<(i64, Vec<Option<&crate::notation::Lyric>>)> {
@@ -2849,18 +2922,9 @@ fn stream_lyrics(stream: &Stream) -> Vec<(i64, Vec<Option<&crate::notation::Lyri
             _ => std::slice::from_ref(event),
         });
     for event in events {
-        let (tie, lyrics) = match event.element() {
-            StreamElement::Note(note) => (note.tie(), note.lyrics()),
-            StreamElement::Unpitched(stroke) => (stroke.written().tie(), stroke.written().lyrics()),
-            StreamElement::PercussionChord(chord) => {
-                (chord.written().tie(), chord.written().lyrics())
-            }
-            StreamElement::Chord(chord) => (chord.tie(), chord.lyrics()),
-            _ => continue,
-        };
-        if tie.is_some_and(|tie| tie.tie_type() != TieType::Start) {
+        let Some((None | Some(TieType::Start), lyrics)) = lyrics::attached(event.element()) else {
             continue;
-        }
+        };
         let mut said: Vec<i64> = Vec::new();
         for lyric in lyrics {
             let number = lyric.number() as i64;

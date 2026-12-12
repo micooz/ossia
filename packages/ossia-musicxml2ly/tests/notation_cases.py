@@ -7,6 +7,8 @@ import subprocess
 import xml.etree.ElementTree as ET
 from tempfile import TemporaryDirectory
 
+import hairpin_cases
+import note_line_cases
 import midi_check
 import run
 
@@ -15,6 +17,9 @@ def check(converter, lilypond_root, corpus):
     parser = midi_check.load_parser(lilypond_root / 'share/lilypond/2.26.0/python/midi.py')
     check_notation(converter, lilypond_root, corpus)
     check_staff_transposition(converter, lilypond_root, parser)
+    check_octave_lines(converter, lilypond_root, corpus, parser)
+    hairpin_cases.check(converter, lilypond_root, corpus, parser)
+    note_line_cases.check(converter, lilypond_root, corpus, parser)
     inputs = {
         '11h-TimeSignatures-SenzaMisura.musicxml': ('\\cadenzaOn', '\\mark \\markup "X"'),
         '71a-Chordnames.musicxml': ('Cmaj7(add♯11)', 'B7(♯5)(add♯9)'),
@@ -74,12 +79,12 @@ def check_notation(converter, lilypond_root, corpus):
     tokens = {
         '24c': (r'\afterGrace',),
         '24d': (r"\afterGrace { e'' 2 } { g'' 16 } \grace", r"\afterGrace { e'' 2 } { g'' 16 a'' 16 }"),
-        '24g': (r"\grace { g'' 16 \f }", r"<>\p c'' 4"),
+        '24g': (r"\grace { <>_\> g'' 16 \f }", r"<>\p c'' 4"),
         '31d': (r'\mark \markup "12"', r'<>^\markup "bis"'),
         '32a': (r'\trill', r'\turn', r'\reverseturn', r'\prall', r'\mordent', r'\accent',
                 r'\staccatissimo', r'\tenuto', r'\upbow', r'\downbow', r'\snappizzicato'),
         '32b': (),
-        '33f': (r'\afterGrace', r'\trill'),
+        '33f': (r'\afterGrace', r'\startTrillSpan', r'\stopTrillSpan'),
         '74a': (r'\new FiguredBass \figuremode', '<3>', '<1+ 3- 5!>', '<[6]>', '<5/ 127-/>'),
     }
     printed = {'22b': ('hidden', 'hidden notes,', 'no staff lines'), '33i': tuple('ABCDE')}
@@ -108,15 +113,23 @@ def check_notation(converter, lilypond_root, corpus):
 
 
 def check_staff_transposition(converter, lilypond_root, parser):
-    """Two staves share a part. Only the upper staff changes key on beat two."""
+    """A printed octave line crosses a bar and an upper-staff transposition change."""
     xml = """<score-partwise><part-list><score-part id="P1"><part-name>Music</part-name>
         </score-part></part-list><part id="P1"><measure number="1">
-        <attributes><divisions>1</divisions><staves>2</staves>
+        <attributes><divisions>1</divisions><time><beats>2</beats><beat-type>4</beat-type></time><staves>2</staves>
         <transpose number="1"><chromatic>-2</chromatic></transpose>
         <transpose number="2"><chromatic>0</chromatic><octave-change>-1</octave-change></transpose></attributes>
-        <note><pitch><step>D</step><octave>4</octave></pitch><duration>1</duration><staff>1</staff></note>
+        <direction><direction-type><octave-shift type="down"/></direction-type><staff>1</staff></direction>
+        <note><pitch><step>D</step><octave>5</octave></pitch><duration>1</duration><staff>1</staff></note>
         <attributes><transpose number="1"><chromatic>0</chromatic></transpose></attributes>
-        <note><pitch><step>D</step><octave>4</octave></pitch><duration>1</duration><staff>1</staff></note>
+        <note><pitch><step>D</step><octave>5</octave></pitch><duration>1</duration><staff>1</staff></note>
+        <backup><duration>2</duration></backup>
+        <note><pitch><step>C</step><octave>4</octave></pitch><duration>2</duration><staff>2</staff></note>
+        </measure><measure number="2">
+        <direction><direction-type><octave-shift type="continue"/></direction-type><staff>1</staff></direction>
+        <note><pitch><step>E</step><octave>5</octave></pitch><duration>1</duration><staff>1</staff></note>
+        <direction><direction-type><octave-shift type="stop"/></direction-type><staff>1</staff></direction>
+        <note><pitch><step>F</step><octave>4</octave></pitch><duration>1</duration><staff>1</staff></note>
         <backup><duration>2</duration></backup>
         <note><pitch><step>C</step><octave>4</octave></pitch><duration>2</duration><staff>2</staff></note>
         </measure></part></score-partwise>"""
@@ -126,11 +139,74 @@ def check_staff_transposition(converter, lilypond_root, parser):
         source.write_text(xml, encoding='utf-8')
         output = work / 'staff.ly'
         subprocess.run([converter, source, output], cwd=work, check=True, capture_output=True)
-        output.write_text(midi_check.midi_enabled(output.read_text(encoding='utf-8')), encoding='utf-8')
+        text = output.read_text(encoding='utf-8')
+        upper, lower = ' '.join(text.split()).split(r'\new Staff = ')[1:]
+        if (r"\ottava #1 d'' 4 d'' 4" not in upper
+                or r"e'' 4 \ottava #0 f' 4" not in upper
+                or upper.count(r'\ottava') != 2 or r'\ottava' in lower):
+            raise AssertionError(f'wrong staff or endpoints for octave line: {text}')
+        output.write_text(midi_check.midi_enabled(text), encoding='utf-8')
         subprocess.run([lilypond_root / 'bin/lilypond', '-dno-print-pages', output],
                        cwd=work, check=True, capture_output=True)
         events, tolerance = midi_check.from_midi(work / 'staff.midi', parser)
-        difference = midi_check.first_difference([(48, 0, 2), (60, 0, 1), (62, 1, 1)], events, tolerance)
+        expected = [(48, 0, 2), (48, 2, 2), (65, 3, 1), (72, 0, 1), (74, 1, 1), (76, 2, 1)]
+        difference = midi_check.first_difference(expected, events, tolerance)
         if difference:
             raise AssertionError(f'staff transposition: {difference}')
-    print('Staff transposition and mid-measure reset matched')
+    print('Cross-bar octave line, staff transposition and mid-measure reset matched')
+
+
+def octave_brackets(svg):
+    """Read the spans in the single-system 33d cases, in one-based note order."""
+    def position(group):
+        transform = group.attrib['transform']
+        return tuple(map(float, transform.removeprefix('translate(').removesuffix(')').split(',')))
+
+    root = ET.parse(svg)
+    heads = sorted(position(node.find('.//*[@transform]')) for node in root.findall(".//*[@class='head']"))
+    spans = []
+    for bracket in root.findall(".//*[@class='ottava']"):
+        label = int(bracket.find('.//{*}tspan').text)
+        left, top = position(bracket.find('.//*[@transform]'))
+        dash = bracket.find('.//*[@stroke-dasharray]/..')
+        right = position(dash)[0] + float(dash.find('{*}line').attrib['x2'])
+        covered = [i for i, (x, _) in enumerate(heads, 1) if left <= x <= right]
+        if not covered:
+            raise AssertionError(f'{svg.name}: empty octave bracket')
+        spans.append((covered, label if top < heads[covered[0] - 1][1] else -label))
+    return sorted(spans)
+
+
+def check_octave_lines(converter, lilypond_root, corpus, parser):
+    # Tag the actual grobs so noteheads and dashed brackets can be measured
+    # independently of their order in LilyPond's SVG.
+    layout = r"""\layout {
+        \context { \Voice \override NoteHead.output-attributes = #'((class . "head")) }
+        \context { \Staff \override OttavaBracket.output-attributes = #'((class . "ottava")) }
+    }"""
+    expected = [([3], 15), ([4, 5], -15), ([6, 7], 8), ([8, 9], -8)]
+    for prefix in ('33d', '33da', '33db', '33e'):
+        source, = (corpus / 'xmlFiles').glob(f'{prefix}-*.musicxml')
+        xml = source.read_text(encoding='utf-8')
+        plain = re.sub(r'<direction>\s*<direction-type>\s*<octave-shift\b.*?</direction>', '', xml, flags=re.S)
+        with TemporaryDirectory(prefix='ossia-ottava-') as temp:
+            work = Path(temp)
+            results = []
+            for label, content in (('lines', xml), ('plain', plain)):
+                path = work / f'{label}.musicxml'
+                path.write_text(content, encoding='utf-8')
+                output = work / f'{label}.ly'
+                converted = subprocess.run([converter, path, output], cwd=work, check=True, capture_output=True)
+                if converted.stderr.count(b'<octave-shift>') != int(label == 'lines' and prefix == '33e'):
+                    raise AssertionError(f'{source.name}: unexpected diagnostics {converted.stderr!r}')
+                text = midi_check.midi_enabled(output.read_text(encoding='utf-8'))
+                output.write_text(text.replace(r'\midi {}', layout + r'\midi {}'), encoding='utf-8')
+                subprocess.run([lilypond_root / 'bin/lilypond', '--svg', output],
+                               cwd=work, check=True, capture_output=True)
+                brackets = octave_brackets(work / f'{label}.svg')
+                if brackets != (expected if label == 'lines' and prefix != '33e' else []):
+                    raise AssertionError(f'{source.name}/{label}: unexpected octave lines {brackets}')
+                results.append(midi_check.from_midi(work / f'{label}.midi', parser)[0])
+            if not results[0] or results[0] != results[1]:
+                raise AssertionError(f'{source.name}: octave lines changed MIDI note events')
+    print('Octave line directions, printed endpoints, invalid sizes and MIDI matched')

@@ -45,11 +45,23 @@ pub enum SpannerKind {
     MultiMeasureRest,
 }
 
-impl SpannerKind {
-    /// Whether this is a hairpin: music21's `DynamicWedge`.
-    pub fn is_wedge(self) -> bool {
-        matches!(self, Self::Crescendo | Self::Diminuendo)
-    }
+/// Color and initial symbol of a line anchored to two notes.
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct NoteLine {
+    pub color: Option<u32>,
+    pub trill_mark: bool,
+    pub trill_color: Option<u32>,
+}
+
+/// Timing inside the first and last notes and the printed hairpin style.
+/// An absent stop delay places the stop after the last note.
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct Hairpin {
+    pub start_delay: FloatType,
+    pub stop_delay: Option<FloatType>,
+    pub spread: FloatType,
+    pub color: Option<u32>,
+    pub circled_tip: bool,
 }
 
 /// A mark joining several notes: music21's `Spanner`.
@@ -63,12 +75,13 @@ pub struct Spanner {
     slur_pitches: Option<(crate::pitch::Pitch, crate::pitch::Pitch)>,
     placement: Drawn<Option<Placement>>,
     line_type: Drawn<Option<String>>,
-    spread: Drawn<Option<FloatType>>,
+    hairpin: Drawn<Option<Hairpin>>,
+    pub(crate) note_line: Drawn<Option<NoteLine>>,
     shift: Option<OctaveShift>,
     ends: Drawn<LineEnds>,
     pedal: Option<Pedal>,
     arpeggio: crate::expressions::ArpeggioType,
-    glissando: Option<Glissando>,
+    pub(crate) glissando: Option<Glissando>,
     marks: Option<u8>,
     offset: Drawn<FloatType>,
     multi_rest: Option<MultiRest>,
@@ -252,38 +265,29 @@ pub struct Pedal {
     pub abbreviated: bool,
 }
 
-/// How far and which way an octave line moves the notes under it:
-/// music21's `Ottava.type`.
+/// Signed number of octaves shown by a staff's octave line.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-pub struct OctaveShift {
-    size: u8,
-    up: bool,
-    transposing: bool,
-}
+pub struct OctaveShift(i8);
 
 impl OctaveShift {
-    /// A shift by music21's name for it: `8va`, `8vb`, `15ma`, `15mb`,
-    /// `22da` or `22db`. `transposing` says whether the notes under it are
-    /// written where they sound, as music21's `transposing` says.
-    pub fn from_name(name: &str, transposing: bool) -> crate::error::Result<Self> {
-        let (size, up) = match name.to_lowercase().as_str() {
-            "8va" => (8, true),
-            "8vb" => (8, false),
-            "15ma" => (15, true),
-            "15mb" => (15, false),
-            "22da" => (22, true),
-            "22db" => (22, false),
-            other => {
-                return Err(crate::error::Error::Value(format!(
-                    "cannot create Ottava of type: {other}"
-                )));
-            }
+    /// Convert a printed interval into the signed octave count for LilyPond.
+    pub fn from_size(size: u8, placement: Placement) -> Option<Self> {
+        let octaves = match size {
+            8 => 1,
+            15 => 2,
+            22 => 3,
+            _ => return None,
         };
-        Ok(Self {
-            size,
-            up,
-            transposing,
-        })
+        Some(Self(if placement == Placement::Above {
+            octaves
+        } else {
+            -octaves
+        }))
+    }
+
+    /// Positive above the staff and negative below.
+    pub fn octaves(self) -> i8 {
+        self.0
     }
 }
 
@@ -304,7 +308,8 @@ impl Spanner {
             slur_pitches: None,
             placement: Drawn(None),
             line_type: Drawn(None),
-            spread: Drawn(None),
+            hairpin: Drawn(None),
+            note_line: Drawn(None),
             shift: None,
             ends: Drawn(LineEnds::default()),
             pedal: None,
@@ -361,14 +366,6 @@ impl Spanner {
         self.arpeggio = arpeggio;
     }
 
-    /// A line over the elements at these positions, solid with a tick down
-    /// at each end, as music21's starts out.
-    pub fn line(spanned: Vec<usize>) -> Self {
-        let mut line = Self::new(SpannerKind::Line, spanned);
-        line.line_type = Drawn(Some("solid".to_string()));
-        line
-    }
-
     /// Says how a line's ends are drawn.
     pub fn set_ends(&mut self, ends: LineEnds) {
         self.ends.0 = ends;
@@ -384,29 +381,22 @@ impl Spanner {
         self.pedal = pedal;
     }
 
+    /// Signed number of octaves for LilyPond's staff-level ottava event.
+    pub fn ottava(&self) -> Option<i8> {
+        self.shift.map(OctaveShift::octaves)
+    }
+
     /// Says how far and which way an octave line moves its notes.
     pub fn set_shift(&mut self, shift: Option<OctaveShift>) {
         self.shift = shift;
     }
 
-    /// A hairpin over the elements at these positions, drawn below them and
-    /// opening fifteen tenths wide, as music21's starts out.
-    pub fn wedge(kind: SpannerKind, spanned: Vec<usize>) -> Self {
-        let mut wedge = Self::new(kind, spanned);
-        wedge.placement = Drawn(Some(Placement::Below));
-        wedge.spread = Drawn(Some(15.0));
-        wedge
+    pub(crate) fn hairpin(&self) -> Option<Hairpin> {
+        self.hairpin.0
     }
 
-    /// How wide a hairpin opens, in tenths of a staff space: music21's
-    /// `spread`.
-    pub fn spread(&self) -> Option<FloatType> {
-        self.spread.0
-    }
-
-    /// Says how wide a hairpin opens.
-    pub fn set_spread(&mut self, spread: Option<FloatType>) {
-        self.spread.0 = spread;
+    pub(crate) fn set_hairpin(&mut self, hairpin: Option<Hairpin>) {
+        self.hairpin.0 = hairpin;
     }
 
     /// Which kind of spanner this is.

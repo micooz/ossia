@@ -427,3 +427,721 @@ fn harmony_labels_do_not_take_a_syllable_away_from_the_next_note() {
     );
     assert!(text.contains(r#""one" "two""#), "{text}");
 }
+
+#[test]
+fn octave_lines_wrap_only_the_marked_notes_and_leave_pitches_intact() {
+    let text = convert_part(
+        r#"<measure><attributes><divisions>1</divisions></attributes>
+        <note><pitch><step>C</step><octave>4</octave></pitch><duration>1</duration></note>
+        <direction><direction-type><octave-shift type="down"/></direction-type></direction>
+        <note><pitch><step>D</step><octave>6</octave></pitch><duration>1</duration></note>
+        <note><pitch><step>E</step><octave>6</octave></pitch><duration>1</duration></note>
+        <direction><direction-type><octave-shift type="stop"/></direction-type></direction>
+        <note><pitch><step>F</step><octave>4</octave></pitch><duration>1</duration></note></measure>"#,
+    );
+    assert!(
+        text.contains(r"c' 4 \ottava #1 d''' 4 e''' 4 \ottava #0 f' 4"),
+        "{text}"
+    );
+}
+
+#[test]
+fn invalid_or_unpaired_octave_lines_report_the_written_measure() {
+    for (start, stop) in [
+        (
+            r#"<octave-shift type="up" size="11"/>"#,
+            r#"<octave-shift type="stop"/>"#,
+        ),
+        (
+            r#"<octave-shift type="down"/>"#,
+            r#"<octave-shift type="stop" size="27"/>"#,
+        ),
+        (
+            r#"<octave-shift type="down" number="2"/>"#,
+            r#"<octave-shift type="stop" number="1"/>"#,
+        ),
+        (r#"<octave-shift type="down"/>"#, ""),
+        ("", r#"<octave-shift type="stop"/>"#),
+        (r#"<octave-shift type="continue"/>"#, ""),
+    ] {
+        let xml = format!(
+            r#"<score-partwise>
+            <part-list><score-part id="P1"><part-name>Voice</part-name></score-part></part-list>
+            <part id="P1"><measure number="7a"><attributes><divisions>1</divisions></attributes>
+            <direction><direction-type>{start}</direction-type></direction>
+            <note><pitch><step>C</step><octave>4</octave></pitch><duration>1</duration></note>
+            <direction><direction-type>{stop}</direction-type></direction>
+            </measure></part></score-partwise>"#
+        );
+        let result = convert_with_diagnostics(&xml, Options::default()).unwrap();
+        assert!(!result.source.contains(r"\ottava"));
+        assert_eq!(result.diagnostics.len(), 1);
+        let diagnostic = &result.diagnostics[0];
+        assert_eq!(diagnostic.feature, "octave-shift");
+        assert_eq!(diagnostic.measure.as_deref(), Some("7a"));
+    }
+}
+
+#[test]
+fn octave_lines_follow_the_named_voice_after_a_backup_and_stop_at_the_barline() {
+    let text = convert_part(
+        r#"<measure number="1"><attributes><divisions>1</divisions></attributes>
+        <note><pitch><step>C</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice></note>
+        <backup><duration>4</duration></backup>
+        <note><pitch><step>D</step><octave>6</octave></pitch><duration>4</duration><voice>2</voice></note>
+        <backup><duration>4</duration></backup>
+        <direction><direction-type><octave-shift type="down" size="22"/></direction-type><voice>2</voice></direction>
+        </measure><measure number="2">
+        <direction><direction-type><octave-shift type="stop"/></direction-type><voice>2</voice></direction>
+        <note><pitch><step>E</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice></note></measure>"#,
+    );
+    assert!(text.contains(r"\ottava #3 d''' 1 \ottava #0"), "{text}");
+    assert_eq!(text.matches(r"\ottava").count(), 2);
+}
+
+#[test]
+fn concurrent_octave_lines_with_the_same_number_stay_on_their_own_staff() {
+    let text = convert_part(
+        r#"<measure number="1"><attributes><divisions>1</divisions><staves>2</staves></attributes>
+        <direction><direction-type><octave-shift type="up" number="2"/></direction-type><staff>2</staff></direction>
+        <direction><direction-type><octave-shift type="down" number="2"/></direction-type><staff>1</staff></direction>
+        <note><pitch><step>A</step><octave>5</octave></pitch><duration>4</duration><voice>1</voice><staff>1</staff></note>
+        <direction><direction-type><octave-shift type="stop" number="2"/></direction-type><staff>1</staff></direction>
+        <backup><duration>4</duration></backup>
+        <note><pitch><step>C</step><octave>2</octave></pitch><duration>4</duration><voice>2</voice><staff>2</staff></note>
+        <direction><direction-type><octave-shift type="stop" number="2"/></direction-type><staff>2</staff></direction>
+        </measure>"#,
+    );
+    assert!(text.contains(r"\ottava #1 a'' 1 \ottava #0"), "{text}");
+    assert!(text.contains(r"\ottava #-1 c, 1 \ottava #0"), "{text}");
+}
+
+#[test]
+fn finale_includes_the_note_after_an_early_octave_stop() {
+    let xml = r#"<score-partwise>
+        <identification><encoding><software>Finale</software></encoding></identification>
+        <part-list><score-part id="P1"><part-name>Music</part-name></score-part></part-list>
+        <part id="P1"><measure number="1"><attributes><divisions>1</divisions></attributes>
+        <direction><direction-type><octave-shift type="up" size="15"/></direction-type></direction>
+        <note><pitch><step>C</step><octave>2</octave></pitch><duration>1</duration></note>
+        <direction><direction-type><octave-shift type="continue"/></direction-type></direction>
+        <direction><direction-type><octave-shift type="stop"/></direction-type></direction>
+        <note><pitch><step>D</step><octave>2</octave></pitch><duration>1</duration></note>
+        <note><pitch><step>E</step><octave>4</octave></pitch><duration>2</duration></note>
+        </measure></part></score-partwise>"#;
+    let result = convert_with_diagnostics(xml, Options::default()).unwrap();
+    assert!(result.diagnostics.is_empty());
+    let text = result
+        .source
+        .split_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ");
+    assert!(
+        text.contains(r"\ottava #-2 c, 4 d, 4 \ottava #0 e' 2"),
+        "{text}"
+    );
+}
+
+#[test]
+fn overlapping_and_empty_octave_lines_do_not_replace_or_extend_a_valid_line() {
+    let xml = r#"<score-partwise>
+        <part-list><score-part id="P1"><part-name>Music</part-name></score-part></part-list>
+        <part id="P1"><measure number="1"><attributes><divisions>1</divisions></attributes>
+        <direction><direction-type><octave-shift type="down"/></direction-type></direction>
+        <direction><direction-type><octave-shift type="up" number="2"/></direction-type></direction>
+        <note><pitch><step>C</step><octave>5</octave></pitch><duration>1</duration></note>
+        <direction><direction-type><octave-shift type="stop"/></direction-type></direction>
+        <direction><direction-type><octave-shift type="up"/></direction-type></direction>
+        <direction><direction-type><octave-shift type="stop"/></direction-type></direction>
+        <note><pitch><step>F</step><octave>4</octave></pitch><duration>1</duration></note>
+        </measure></part></score-partwise>"#;
+    let result = convert_with_diagnostics(xml, Options::default()).unwrap();
+    assert_eq!(result.diagnostics.len(), 1);
+    assert_eq!(result.diagnostics[0].feature, "octave-shift");
+    let text = result
+        .source
+        .split_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ");
+    assert!(text.contains(r"\ottava #1 c'' 4 \ottava #0 f' 4"), "{text}");
+}
+
+#[test]
+fn hairpins_switch_at_the_same_beat_and_stop_before_the_next_note() {
+    let text = convert_part(
+        r#"<measure number="1"><attributes><divisions>1</divisions></attributes>
+        <direction placement="above"><direction-type><wedge type="crescendo"/></direction-type></direction>
+        <note><pitch><step>C</step><octave>4</octave></pitch><duration>1</duration></note>
+        <note><pitch><step>D</step><octave>4</octave></pitch><duration>1</duration></note>
+        <direction><direction-type><wedge type="stop"/></direction-type></direction>
+        <direction placement="below"><direction-type><wedge type="diminuendo"/></direction-type></direction>
+        <note><pitch><step>E</step><octave>4</octave></pitch><duration>1</duration></note>
+        <direction><direction-type><wedge type="stop"/></direction-type></direction>
+        <note><pitch><step>F</step><octave>4</octave></pitch><duration>1</duration></note>
+        </measure>"#,
+    );
+    assert!(
+        text.contains(r"<>^\< c' 4 d' 4 <>\! <>_\> e' 4 <>\! f' 4"),
+        "{text}"
+    );
+}
+
+#[test]
+fn hairpins_cross_bars_and_continue_without_restarting() {
+    let text = convert_part(
+        r#"<measure number="1"><attributes><divisions>1</divisions></attributes>
+        <direction><direction-type><wedge type="diminuendo" number="3"/></direction-type></direction>
+        <note><pitch><step>E</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice></note>
+        </measure><measure number="2">
+        <direction><direction-type><wedge type="continue" number="3"/></direction-type></direction>
+        <note><pitch><step>D</step><octave>4</octave></pitch><duration>2</duration></note>
+        <direction><direction-type><wedge type="stop" number="3"/></direction-type></direction>
+        <note><pitch><step>C</step><octave>4</octave></pitch><duration>2</duration></note></measure>"#,
+    );
+    let (first, second) = text.split_once("%{ end measure").unwrap();
+    assert!(
+        first.contains(r"<>_\> e' 1") && second.contains(r"d' 2 <>\! c' 2"),
+        "{text}"
+    );
+    assert_eq!(text.matches(r"\>").count(), 1);
+    assert_eq!(
+        text.matches(r#"\context Voice = "ossia-voice-1""#).count(),
+        2
+    );
+}
+
+#[test]
+fn hairpins_select_the_named_voice_after_backup_without_consuming_other_spanners() {
+    let text = convert_part(
+        r#"<measure><attributes><divisions>1</divisions></attributes>
+        <note><pitch><step>C</step><octave>5</octave></pitch><duration>4</duration><voice>1</voice></note>
+        <backup><duration>4</duration></backup>
+        <direction><direction-type><pedal type="start"/></direction-type></direction>
+        <direction><direction-type><wedge type="crescendo"/></direction-type><voice>2</voice></direction>
+        <note><pitch><step>A</step><octave>3</octave></pitch><duration>2</duration><voice>2</voice></note>
+        <direction><direction-type><wedge type="stop"/></direction-type></direction>
+        <direction><direction-type><pedal type="stop"/></direction-type></direction>
+        <note><pitch><step>B</step><octave>3</octave></pitch><duration>2</duration><voice>2</voice></note>
+        </measure>"#,
+    );
+    assert!(text.contains(r"<>_\< a 2 <>\! b 2"), "{text}");
+    assert!(
+        text.contains(r"\sustainOn") && text.contains(r"\sustainOff"),
+        "{text}"
+    );
+}
+
+#[test]
+fn missing_hairpin_endpoints_report_the_written_measure_without_changing_the_music() {
+    let xml = |marks: &str| {
+        format!(
+            r#"<score-partwise>
+        <part-list><score-part id="P1"><part-name>Music</part-name></score-part></part-list>
+        <part id="P1"><measure number="7a"><attributes><divisions>1</divisions></attributes>
+        <direction><direction-type>{marks}</direction-type></direction>
+        <note><pitch><step>C</step><octave>4</octave></pitch><duration>4</duration></note>
+        </measure></part></score-partwise>"#
+        )
+    };
+    let plain = convert(&xml(""), Options::default()).unwrap();
+    for marks in [
+        r#"<wedge type="crescendo"/>"#,
+        r#"<wedge type="stop"/>"#,
+        r#"<wedge type="continue"/>"#,
+        r#"<wedge type="diminuendo"/><wedge type="stop" number="2"/>"#,
+        r#"<wedge type="crescendo"/><wedge type="stop"/>"#,
+    ] {
+        let report = convert_with_diagnostics(&xml(marks), Options::default()).unwrap();
+        assert_eq!(report.diagnostics.len(), 1, "{marks}");
+        let warning = &report.diagnostics[0];
+        assert_eq!(warning.feature, "wedge");
+        assert_eq!(warning.measure.as_deref(), Some("7a"));
+        assert_eq!(report.source, plain, "{marks}");
+    }
+}
+
+#[test]
+fn hairpin_offsets_order_both_ends_inside_a_held_note() {
+    let text = convert_part(
+        r##"<measure number="1"><attributes><divisions>1</divisions></attributes>
+        <note><pitch><step>C</step><octave>4</octave></pitch><duration>4</duration></note>
+        <direction><direction-type><wedge type="stop" spread="20"/></direction-type><offset>-1</offset></direction>
+        <direction><direction-type><wedge type="crescendo" color="#123456" niente="yes"/></direction-type><offset>-3</offset></direction>
+        </measure>"##,
+    );
+    assert_eq!(text.matches(r"\after ").count(), 2);
+    assert!(
+        text.contains(
+            r##"-\tweak color "#123456" -\tweak circled-tip ##t -\tweak height #1 _\< \after"##
+        ),
+        "{text}"
+    );
+    assert!(text.contains(r"\! { c' 1 }"), "{text}");
+}
+
+#[test]
+fn hairpins_on_two_staves_with_the_same_number_close_independently() {
+    let text = convert_part(
+        r#"<measure><attributes><divisions>1</divisions><staves>2</staves></attributes>
+        <direction placement="above"><direction-type><wedge type="crescendo"/></direction-type><staff>1</staff></direction>
+        <direction><direction-type><wedge type="diminuendo"/></direction-type><staff>2</staff></direction>
+        <note><pitch><step>C</step><octave>5</octave></pitch><duration>4</duration><voice>1</voice><staff>1</staff></note>
+        <direction><direction-type><wedge type="stop"/></direction-type><staff>1</staff></direction>
+        <backup><duration>4</duration></backup>
+        <note><pitch><step>D</step><octave>3</octave></pitch><duration>2</duration><voice>2</voice><staff>2</staff></note>
+        <direction><direction-type><wedge type="stop"/></direction-type><staff>2</staff></direction>
+        <note><rest/><duration>2</duration><voice>2</voice><staff>2</staff></note></measure>"#,
+    );
+    assert!(text.contains(r"<>^\< c'' 1 <>\!"), "{text}");
+    assert!(text.contains(r"<>_\> d 2 <>\! r 2"), "{text}");
+}
+
+#[test]
+fn hairpins_without_a_voice_prefer_the_next_attack_after_backup() {
+    for duration in [3, 4] {
+        let text = convert_part(&format!(
+            r#"<measure><attributes><divisions>1</divisions></attributes>
+            <note><pitch><step>C</step><octave>5</octave></pitch><duration>4</duration><voice>1</voice></note>
+            <backup><duration>{duration}</duration></backup>
+            <direction><direction-type><wedge type="crescendo"/></direction-type></direction>
+            <note><pitch><step>D</step><octave>4</octave></pitch><duration>1</duration><voice>2</voice></note>
+            <direction><direction-type><wedge type="stop"/></direction-type></direction>
+            </measure>"#,
+        ));
+        assert!(text.contains(r"<>_\< d' 4 <>\!"), "{text}");
+    }
+}
+
+#[test]
+fn hairpin_stopping_at_the_next_barline_closes_after_the_previous_note() {
+    let text = convert_part(
+        r#"<measure number="1"><attributes><divisions>1</divisions></attributes>
+        <direction><direction-type><wedge type="crescendo"/></direction-type></direction>
+        <note><pitch><step>C</step><octave>4</octave></pitch><duration>4</duration></note>
+        </measure><measure number="2">
+        <direction><direction-type><wedge type="stop"/></direction-type></direction>
+        <note><pitch><step>D</step><octave>4</octave></pitch><duration>4</duration></note>
+        </measure>"#,
+    );
+    assert!(text.contains(r"<>_\< c' 1 <>\!"), "{text}");
+    assert_eq!(text.matches(r"\!").count(), 1);
+}
+
+#[test]
+fn hairpin_spans_only_the_graces_between_its_marks_at_the_same_offset() {
+    let text = convert_part(
+        r#"<measure><attributes><divisions>1</divisions></attributes>
+        <note><grace slash="no"/><pitch><step>G</step><octave>4</octave></pitch><type>16th</type></note>
+        <direction><direction-type><wedge type="diminuendo"/></direction-type></direction>
+        <note><grace slash="no"/><pitch><step>F</step><octave>4</octave></pitch><type>16th</type></note>
+        <note><grace slash="no"/><pitch><step>E</step><octave>4</octave></pitch><type>16th</type></note>
+        <direction><direction-type><wedge type="stop" niente="yes"/></direction-type></direction>
+        <note><pitch><step>D</step><octave>4</octave></pitch><duration>1</duration></note>
+        </measure>"#,
+    );
+    assert!(
+        text.contains(
+            r"g' 16 } \grace { <>-\tweak circled-tip ##t _\> f' 16 } \grace { e' 16 <>\! } d' 4"
+        ),
+        "{text}"
+    );
+}
+
+#[test]
+fn hairpin_decimal_offset_is_relative_to_divisions() {
+    let text = convert_part(
+        r#"<measure><attributes><divisions>8</divisions></attributes>
+        <direction><direction-type><wedge type="diminuendo"/></direction-type><offset>8.1</offset></direction>
+        <note><pitch><step>C</step><octave>4</octave></pitch><duration>32</duration></note>
+        <direction><direction-type><wedge type="stop"/></direction-type></direction>
+        </measure>"#,
+    );
+    assert!(
+        text.contains(r"\after 1*81/320 _\> { c' 1 } <>\!"),
+        "{text}"
+    );
+}
+
+#[test]
+fn overlapping_or_styled_hairpins_report_loss_without_dropping_the_valid_span() {
+    for (start, loss) in [
+        (
+            r#"<wedge type="crescendo"/><wedge type="diminuendo" number="2"/>"#,
+            "overlapping",
+        ),
+        (
+            r#"<wedge type="crescendo" line-type="dashed"/>"#,
+            "line style",
+        ),
+    ] {
+        let xml = format!(
+            r#"<score-partwise>
+            <part-list><score-part id="P1"><part-name>Music</part-name></score-part></part-list>
+            <part id="P1"><measure number="5"><attributes><divisions>1</divisions></attributes>
+            <direction><direction-type>{start}</direction-type></direction>
+            <note><pitch><step>D</step><octave>4</octave></pitch><duration>2</duration></note>
+            <direction><direction-type><wedge type="stop"/></direction-type></direction>
+            </measure></part></score-partwise>"#
+        );
+        let report = convert_with_diagnostics(&xml, Options::default()).unwrap();
+        assert_eq!(report.diagnostics.len(), 1);
+        assert_eq!(report.diagnostics[0].feature, "wedge");
+        assert!(report.diagnostics[0].message.contains(loss));
+        assert_eq!(report.source.matches(r"\<").count(), 1);
+        assert_eq!(report.source.matches(r"\!").count(), 1);
+        assert!(!report.source.contains(r"\>"));
+    }
+}
+
+#[test]
+fn ambiguous_hairpin_stop_does_not_close_either_voice() {
+    let xml = r#"<score-partwise>
+        <part-list><score-part id="P1"><part-name>Music</part-name></score-part></part-list>
+        <part id="P1"><measure number="1"><attributes><divisions>1</divisions></attributes>
+        <direction><direction-type><wedge type="crescendo"/></direction-type><voice>1</voice></direction>
+        <note><pitch><step>C</step><octave>5</octave></pitch><duration>4</duration><voice>1</voice></note>
+        <backup><duration>4</duration></backup>
+        <direction><direction-type><wedge type="diminuendo"/></direction-type><voice>2</voice></direction>
+        <note><pitch><step>D</step><octave>4</octave></pitch><duration>4</duration><voice>2</voice></note>
+        <direction><direction-type><wedge type="stop"/></direction-type><offset>-1</offset></direction>
+        <direction><direction-type><wedge type="stop"/></direction-type><voice>2</voice></direction>
+        <direction><direction-type><wedge type="stop"/></direction-type><voice>1</voice></direction>
+        </measure></part></score-partwise>"#;
+    let report = convert_with_diagnostics(xml, Options::default()).unwrap();
+    assert_eq!(report.diagnostics.len(), 1);
+    assert!(report.diagnostics[0].message.contains("ambiguous"));
+    assert_eq!(report.source.matches(r"\!").count(), 2);
+    assert!(!report.source.contains(r"\after "));
+}
+
+#[test]
+fn empty_hairpin_between_attacks_does_not_span_the_notes_in_reverse() {
+    let xml = r#"<score-partwise>
+        <part-list><score-part id="P1"><part-name>Music</part-name></score-part></part-list>
+        <part id="P1"><measure number="3"><attributes><divisions>1</divisions></attributes>
+        <note><pitch><step>D</step><octave>4</octave></pitch><duration>1</duration></note>
+        <direction><direction-type><wedge type="crescendo"/><wedge type="stop"/></direction-type></direction>
+        <note><pitch><step>E</step><octave>4</octave></pitch><duration>1</duration></note>
+        </measure></part></score-partwise>"#;
+    let report = convert_with_diagnostics(xml, Options::default()).unwrap();
+    assert_eq!(report.diagnostics.len(), 1);
+    assert_eq!(report.diagnostics[0].message, "empty hairpin omitted");
+    assert!(!report.source.contains(r"\<"));
+    assert!(!report.source.contains(r"\!"));
+}
+
+#[test]
+fn cross_staff_tuplet_keeps_one_voice_and_returns_to_its_home_staff() {
+    let xml = include_str!("fixtures/cross-staff-tuplet.musicxml");
+    let text = convert(xml, Options::default()).unwrap();
+    let text = text.split_whitespace().collect::<Vec<_>>().join(" ");
+    let (_, triplet) = text.split_once(r"\tuplet 3/2 {").unwrap();
+    assert!(triplet.contains(r"\change Staff = PxtStaffx"), "{text}");
+    assert!(triplet.contains(r"\change Staff = PxtStaffy"), "{text}");
+    assert_eq!(text.matches(r"\tuplet").count(), 1);
+    assert!(!text.contains("isolated beam"));
+}
+
+#[test]
+fn blank_instrument_names_do_not_create_empty_staff_identifiers() {
+    let xml = r#"<score-partwise>
+        <part-list><score-part id="P1"><part-name>
+        </part-name><score-instrument id="I"><instrument-name>
+        </instrument-name></score-instrument></score-part></part-list>
+        <part id="P1"><measure><attributes><divisions>1</divisions></attributes>
+        <note><rest/><duration>4</duration></note></measure></part></score-partwise>"#;
+    let text = convert(xml, Options::default()).unwrap();
+    let text = text.split_whitespace().collect::<Vec<_>>().join(" ");
+    assert!(!text.contains(r"\new Staff = {"), "{text}");
+}
+
+#[test]
+fn musicxml_byte_order_marks_are_decoded_strictly_before_parsing() {
+    let score = r#"<score-partwise><work><work-title>练习 𝄞</work-title></work>
+        <part-list><score-part id="P1"><part-name>Music</part-name></score-part></part-list>
+        <part id="P1"><measure><attributes><divisions>1</divisions></attributes>
+        <note><rest/><duration>4</duration></note></measure></part></score-partwise>"#;
+    let xml = format!(r#"<?xml version="1.0" encoding="UTF-16"?>{score}"#);
+    let expected = convert(score, Options::default()).unwrap();
+    for encode in [u16::to_le_bytes, u16::to_be_bytes] {
+        let bytes: Vec<_> = std::iter::once(0xfeff)
+            .chain(xml.encode_utf16())
+            .flat_map(encode)
+            .collect();
+        let decoded = decode_musicxml(&bytes).unwrap();
+        assert!(!decoded.contains("UTF-16"));
+        assert_eq!(convert(&decoded, Options::default()).unwrap(), expected);
+    }
+    assert_eq!(decode_musicxml(score.as_bytes()).unwrap(), score);
+    assert_eq!(
+        decode_musicxml(b"\xef\xbb\xbf<score/>").unwrap(),
+        "<score/>"
+    );
+    for bytes in [&b"\xff\xfe\x00"[..], b"\xfe\xff\xd8\x00", b"\xff\x80"] {
+        assert!(decode_musicxml(bytes).is_err());
+    }
+}
+
+#[test]
+fn lyrics_follow_the_same_voice_and_verse_across_bars_and_rests() {
+    let text = convert_part(
+        r#"<measure number="1"><attributes><divisions>1</divisions><time><beats>2</beats><beat-type>4</beat-type></time></attributes>
+        <note><rest/><duration>1</duration><voice>2</voice></note>
+        <note><pitch><step>C</step><octave>4</octave></pitch><duration>1</duration><voice>2</voice>
+        <lyric number="1"><syllabic>begin</syllabic><text>mu</text></lyric>
+        <lyric number="2"><text>say</text></lyric></note></measure>
+        <measure number="2">
+        <note><pitch><step>D</step><octave>4</octave></pitch><duration>1</duration><voice>2</voice>
+        <lyric number="1"><syllabic>end</syllabic><text>sic</text></lyric></note>
+        <note><pitch><step>E</step><octave>4</octave></pitch><duration>1</duration><voice>2</voice>
+        <lyric number="2"><text>hi</text></lyric></note></measure>"#,
+    );
+    assert_eq!(text.matches(r"\new Lyrics").count(), 2, "{text}");
+    assert!(
+        text.contains(r#"\skip 1*65536/262144 "mu"1*65536/262144 -- "sic"1*65536/262144"#),
+        "{text}"
+    );
+    assert!(
+        text.contains(r#""say"1*65536/262144 \skip 1*65536/262144 "hi"1*65536/262144"#),
+        "{text}"
+    );
+}
+
+#[test]
+fn trill_extensions_share_one_symbol_and_end_on_the_written_grace() {
+    let text = convert_part(
+        r#"<measure><attributes><divisions>1</divisions></attributes>
+        <note><pitch><step>C</step><octave>5</octave></pitch><duration>1</duration>
+          <notations><ornaments><trill-mark placement="below"/><wavy-line type="start"/></ornaments></notations></note>
+        <note><pitch><step>D</step><octave>5</octave></pitch><duration>1</duration>
+          <notations><ornaments><wavy-line type="continue" number="1"/></ornaments></notations></note>
+        <note><grace/><pitch><step>E</step><octave>5</octave></pitch><type>16th</type>
+          <notations><ornaments><wavy-line type="stop"/></ornaments></notations></note>
+        </measure>"#,
+    );
+    assert_eq!(text.matches(r"\startTrillSpan").count(), 1, "{text}");
+    assert!(!text.contains(r"\trill"), "{text}");
+    assert!(text.contains(r"c'' 4 _\startTrillSpan"), "{text}");
+    assert!(
+        text.contains(r"\afterGrace { d'' 4 } { e'' 16 \stopTrillSpan }"),
+        "{text}"
+    );
+}
+
+#[test]
+fn wavy_lines_without_trill_symbols_restart_on_the_same_note() {
+    let text = convert_part(
+        r#"<measure><attributes><divisions>1</divisions></attributes>
+        <note><pitch><step>C</step><octave>5</octave></pitch><duration>1</duration>
+          <notations><ornaments><wavy-line type="start"/></ornaments></notations></note>
+        <note><pitch><step>D</step><octave>5</octave></pitch><duration>1</duration>
+          <notations><ornaments><wavy-line type="stop"/><wavy-line type="start" placement="below"/></ornaments></notations></note>
+        <note><pitch><step>E</step><octave>5</octave></pitch><duration>1</duration>
+          <notations><ornaments><wavy-line type="stop"/></ornaments></notations></note>
+        </measure>"#,
+    );
+    assert_eq!(text.matches(r"\startTrillSpan").count(), 2, "{text}");
+    assert_eq!(text.matches("bound-details.left.text ##f").count(), 2);
+    assert!(text.contains(r"d'' 4 \stopTrillSpan -\tweak"), "{text}");
+    assert!(
+        text.contains(r"_\startTrillSpan e'' 4 \stopTrillSpan"),
+        "{text}"
+    );
+}
+
+#[test]
+fn slide_and_glissando_use_the_starting_style_and_escape_the_label() {
+    let text = convert_part(
+        r##"<measure><attributes><divisions>1</divisions></attributes>
+        <note><pitch><step>C</step><octave>5</octave></pitch><duration>1</duration>
+          <notations><slide type="start" color="#ff0000" line-type="dashed">"a" \b</slide></notations></note>
+        <note><pitch><step>D</step><octave>5</octave></pitch><duration>1</duration>
+          <notations><slide type="stop" line-type="solid"/><glissando type="start"/></notations></note>
+        <note><pitch><step>E</step><octave>5</octave></pitch><duration>1</duration>
+          <notations><glissando type="stop"/></notations></note>
+        </measure>"##,
+    );
+    assert_eq!(text.matches(r"\glissando").count(), 2, "{text}");
+    assert!(text.contains(r##"color "#FF0000""##), "{text}");
+    assert!(text.contains(r#""\"a\" \\b""#), "{text}");
+    assert!(
+        text.contains("style #'dashed-line") && text.contains("style #'zigzag"),
+        "{text}"
+    );
+}
+
+#[test]
+fn missing_note_line_endpoints_leave_standalone_ornaments_intact() {
+    let xml = r#"<score-partwise><part-list><score-part id="P1"><part-name>Music</part-name></score-part></part-list>
+        <part id="P1"><measure number="1"><attributes><divisions>1</divisions></attributes>
+        <note><pitch><step>D</step><octave>4</octave></pitch><duration>1</duration>
+        <notations><slide type="stop"/><ornaments><trill-mark/><wavy-line type="start"/></ornaments></notations></note>
+        </measure></part></score-partwise>"#;
+    let report = convert_with_diagnostics(xml, Options::default()).unwrap();
+    assert_eq!(report.diagnostics.len(), 2);
+    assert!(report.source.contains(r"\trill"));
+    assert!(!report.source.contains(r"\startTrillSpan") && !report.source.contains(r"\glissando"));
+}
+
+#[test]
+fn whole_rest_glyphs_do_not_lengthen_short_bars_in_other_voices() {
+    let text = convert_part(
+        r#"<measure number="1"><attributes><divisions>1</divisions>
+        <time><beats>2</beats><beat-type>4</beat-type></time></attributes>
+        <note><rest/><duration>1</duration><voice>1</voice><type>quarter</type></note>
+        <note><pitch><step>C</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice></note>
+        <backup><duration>2</duration></backup>
+        <note><rest measure="yes"/><duration>2</duration><voice>2</voice><type>whole</type></note>
+        <backup><duration>2</duration></backup>
+        <note><rest/><duration>2</duration><voice>3</voice><type>whole</type></note>
+        </measure>"#,
+    );
+    assert_eq!(text.matches("r 2 ").count(), 2, "{text}");
+    assert_eq!(text.matches("r 4 ").count(), 1, "{text}");
+    assert!(!text.contains("r 1 "), "{text}");
+}
+
+#[test]
+fn marked_pickup_rest_uses_its_actual_duration() {
+    let text = convert_part(
+        r#"<measure implicit="yes" number="0"><attributes><divisions>1</divisions>
+        <time><beats>3</beats><beat-type>4</beat-type></time></attributes>
+        <note><rest measure="yes"/><duration>1</duration><type>whole</type></note>
+        </measure>"#,
+    );
+    assert!(text.contains("r 4 "), "{text}");
+}
+
+#[test]
+fn trill_ends_inside_the_tuplet_on_its_last_note() {
+    let xml = include_str!("fixtures/cross-staff-tuplet.musicxml")
+        .replace(
+            r#"<tuplet type="start"/>"#,
+            r#"<tuplet type="start"/><ornaments><wavy-line type="start"/></ornaments>"#,
+        )
+        .replace(
+            r#"<tuplet type="stop"/>"#,
+            r#"<tuplet type="stop"/><ornaments><wavy-line type="stop"/></ornaments>"#,
+        )
+        .replace("<staff>1</staff>", "<staff>2</staff>");
+    let text = convert(&xml, Options::default()).unwrap();
+    let (_, triplet) = text.split_once(r"\tuplet 3/2").unwrap();
+    assert!(
+        triplet
+            .split('}')
+            .next()
+            .unwrap()
+            .contains(r"\stopTrillSpan"),
+        "{text}"
+    );
+}
+
+#[test]
+fn slides_follow_adjacent_attacks_in_their_own_voice_after_backup() {
+    let text = convert_part(
+        r#"<measure><attributes><divisions>1</divisions></attributes>
+        <note><pitch><step>C</step><octave>5</octave></pitch><duration>1</duration><voice>1</voice>
+          <notations><slide type="start"/></notations></note>
+        <backup><duration>1</duration></backup>
+        <note><pitch><step>C</step><octave>4</octave></pitch><duration>1</duration><voice>2</voice></note>
+        <note><pitch><step>G</step><octave>5</octave></pitch><duration>1</duration><voice>1</voice>
+          <notations><slide type="stop"/></notations></note>
+        </measure>"#,
+    );
+    assert_eq!(text.matches(r"\glissando").count(), 1, "{text}");
+}
+
+#[test]
+fn voices_with_lyric_extenders_are_distinct_even_with_equal_part_names() {
+    let xml = r#"<score-partwise><part-list>
+        <score-part id="P1"><part-name>Choir</part-name></score-part>
+        <score-part id="P2"><part-name>Choir</part-name></score-part>
+        </part-list><part id="P1"><measure><attributes><divisions>1</divisions></attributes>
+        <note><pitch><step>C</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice>
+        <lyric><text>la</text><extend/></lyric></note></measure></part>
+        <part id="P2"><measure><attributes><divisions>1</divisions></attributes>
+        <note><pitch><step>G</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice>
+        <lyric><text>lu</text><extend/></lyric></note></measure></part></score-partwise>"#;
+    let text = convert(xml, Options::default()).unwrap();
+    let associated: Vec<_> = text
+        .split(r"\set associatedVoice = ")
+        .skip(1)
+        .map(|part| part.split_whitespace().next().unwrap())
+        .collect();
+    assert_eq!(associated.len(), 2, "{text}");
+    assert_ne!(associated[0], associated[1]);
+    for name in associated {
+        assert_eq!(text.matches(name).count(), 2, "{text}");
+    }
+}
+
+#[test]
+fn delayed_hairpins_use_written_time_inside_the_tuplet_and_real_time_outside() {
+    let xml = include_str!("fixtures/tuplet-hairpin.musicxml");
+    let report = convert_with_diagnostics(xml, Options::default()).unwrap();
+    assert!(report.diagnostics.is_empty(), "{:?}", report.diagnostics);
+    let text = report
+        .source
+        .split_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ");
+    assert!(
+        text.contains(r"\tuplet 3/2 { \after 1*16384/262144 _\<"),
+        "{text}"
+    );
+    assert!(
+        text.contains(r"\after 1*16384/262144 \! { e'' 8 } }"),
+        "{text}"
+    );
+    assert!(
+        text.contains(r"\after 1*65536/262144 _\> { f'' 4 }"),
+        "{text}"
+    );
+
+    // Without a displayed tuplet, the writer puts the ratio on the note only.
+    let implicit = xml
+        .replace(r#"<tuplet type="start"/>"#, "")
+        .replace(r#"<tuplet type="stop"/>"#, "");
+    let plain = convert(&implicit, Options::default()).unwrap();
+    assert_eq!(plain.matches(r"\after 1*1/24").count(), 2, "{plain}");
+}
+
+#[test]
+fn single_trill_has_separate_symbol_and_line_colors_and_ignores_hidden_endpoints() {
+    let text = convert_part(
+        r##"<measure><attributes><divisions>1</divisions></attributes>
+        <note><pitch><step>G</step><octave>4</octave></pitch><duration>1</duration>
+          <notations><ornaments><trill-mark color="#FF0000"/><wavy-line type="start" color="#008800"/>
+          <wavy-line type="stop"/></ornaments></notations></note>
+        <note><pitch><step>B</step><octave>4</octave></pitch><duration>1</duration>
+          <notations><slide type="start"/></notations></note>
+        <note print-object="no"><pitch><step>E</step><octave>4</octave></pitch><duration>1</duration>
+          <notations><slide type="stop"/></notations></note>
+        </measure>"##,
+    );
+    assert!(
+        text.contains(r##"\with-color "#FF0000""##) && text.contains(r##"\tweak color "#008800""##),
+        "{text}"
+    );
+    assert!(text.contains(r"\startTrillSpan <>\stopTrillSpan"), "{text}");
+    assert!(!text.contains(r"\glissando"), "{text}");
+}
+
+#[test]
+fn lyric_extension_end_does_not_create_an_extra_syllable_or_verse() {
+    let text = convert_part(
+        r#"<measure><attributes><divisions>1</divisions></attributes>
+        <note><pitch><step>C</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice>
+          <lyric number="2"><text>sing</text><extend type="start"/></lyric></note>
+        <note><pitch><step>D</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice>
+          <lyric number="2"><extend type="stop"/></lyric></note>
+        <note><pitch><step>E</step><octave>4</octave></pitch><duration>2</duration><voice>1</voice>
+          <lyric number="2"><text>on</text></lyric></note>
+        </measure>"#,
+    );
+    assert_eq!(text.matches(r"\new Lyrics").count(), 1);
+    assert!(
+        text.contains(r#""sing"1*65536/262144 __ \skip 1*65536/262144 "on""#),
+        "{text}"
+    );
+}

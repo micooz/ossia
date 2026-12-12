@@ -66,7 +66,7 @@ python3 packages/ossia-musicxml2ly/tests/compare.py \
    a ceiling for internal errors, missing contexts, conflicting events and
    discarded events, even if the process exits successfully. Missing ceilings
    default to zero.
-3. **Basic playback fidelity:** sixteen selected inputs have an independent
+3. **Basic playback fidelity:** 25 selected inputs have an independent
    note-event oracle derived from MusicXML. The test compares MIDI pitch,
    onset and duration against it, tolerating one MIDI tick for rounding. This
    is not a check of all rhythms, repeats, harmony, voice assignment, layout,
@@ -92,8 +92,8 @@ failure, update its baseline entry as part of the fix to prevent backsliding.
 
 | Converter                    | Conversion | Engraving | Scoped MIDI |
 | ---------------------------- | ---------: | --------: | ----------: |
-| `musicxml2ly` 2.26.0         |    185/185 |   185/185 |       16/16 |
-| Ossia experimental converter |    185/185 |   185/185 |       16/16 |
+| `musicxml2ly` 2.26.0         |    185/185 |   185/185 |       25/25 |
+| Ossia experimental converter |    185/185 |   185/185 |       25/25 |
 
 The runner also checks free-meter timing, chord names, a fret diagram,
 and open repeat barlines. The corpus cross-voice slur case is also checked
@@ -103,8 +103,33 @@ locked LilyPond engine, including cross-voice grace-note endpoints, consecutive
 grace notes and different voice orders. Additional checks inspect source for
 after-graces, dynamics, common ornaments, text, rehearsal marks and figured
 bass, check printed lyrics in SVG and verify MIDI during a mid-measure
-transposition change on one staff of a two-staff part. These checks cover
-selected features and do not establish full notation fidelity.
+transposition change under a cross-bar octave line on one staff of a two-staff
+part. For `33d`, `33da` and `33db`, the SVG check measures the label, side and
+covered noteheads of each bracket. Invalid sizes in `33e` must trigger a
+diagnostic and produce no bracket. All four also compare MIDI with and without
+the octave directions.
+
+[Hairpin checks](hairpin_cases.py) inspect SVG endpoints, opening direction,
+placement and the red line in `34b`. Seven corpus fixtures, a
+[cross-bar example](fixtures/cross-bar-hairpins.musicxml) and a
+[triplet example](fixtures/tuplet-hairpin.musicxml) are rendered with and
+without wedges. The triplet check locates both endpoints halfway through
+their notes and tests a second hairpin starting at the barline. MIDI pitch,
+onset and duration must stay identical.
+Velocity checks cover grace notes, explicit dynamics, stops, restarts and an
+unaffected upper staff. Five fixtures (`31a`, `31b`, `31d`, `33a` and `43e`)
+also have independent MusicXML timing checks. The independent reader cannot
+infer grace timing in `24g` or pitches for the two empty `<unpitched/>`
+elements in `34b`.
+
+[Note line and lyric checks](note_line_cases.py) verify the last grace note
+as the trill endpoint in `33f`, the two symbol-free waves below the staff in
+`99c`, and slide styles and labels in `33h`. Seven cases compare MIDI with
+and without their lines. Hidden endpoints must produce a diagnostic. The
+[cross-staff triplet](fixtures/cross-staff-tuplet.musicxml) checks a single
+beam and tuplet, notehead positions on both staves, and playback against the
+MusicXML timeline. The lyric checks count syllables and visible extenders in
+`61b`, `61f` and `61k`, and verify syllable positions across bars in `61k`.
 
 [lilypond-tests]: https://lilypond.org/doc/v2.26/input/regression/musicxml/collated-files.html
 [suite]: https://github.com/w3c-cg/musicxmlTestSuite/tree/0618bdee1bfcb965ffdd9f4e52271c909d744fd1

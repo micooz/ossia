@@ -45,7 +45,7 @@ fn isolated_beam_is_reported_in_lilypond() {
         <note><rest/><duration>1</duration><voice>1</voice><type>eighth</type></note>
         </measure></part></score-partwise>"#;
     let lily = crate::convert(xml, Default::default()).unwrap();
-    assert!(lily.contains("omitted 1 isolated beam marks"));
+    assert!(lily.contains("Ossia MusicXML: isolated beam marks omitted: 1"));
 }
 
 #[test]

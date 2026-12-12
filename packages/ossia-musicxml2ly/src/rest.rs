@@ -63,6 +63,10 @@ impl Rest {
         }
     }
 
+    pub(crate) fn is_full_measure(&self) -> bool {
+        self.full_measure == FullMeasure::Yes
+    }
+
     /// Says what the rest says of its measure.
     pub fn set_full_measure(&mut self, full_measure: FullMeasure) {
         self.full_measure = full_measure;

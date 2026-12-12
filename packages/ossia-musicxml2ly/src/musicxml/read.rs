@@ -1,6 +1,10 @@
 //! Read MusicXML events with their offsets, voices and staff assignments.
 //! Preserve their source order while building measures and splitting multi-staff parts.
 
+mod note_lines;
+mod ottava;
+mod wedge;
+
 use crate::articulations::{Articulation, ArticulationKind, Finger};
 use crate::bar::{Barline, BarlineType, Ending, RepeatDirection};
 use crate::chord::Chord;
@@ -34,8 +38,8 @@ use crate::pitch::{Accidental, Pitch};
 use crate::repeat::{RepeatExpression, RepeatExpressionKind};
 use crate::rest::Rest;
 use crate::spanner::{
-    Glissando, LineEnd, LineEnds, MultiRest, OctaveShift, Pedal, PedalForm, PedalObject,
-    PedalObjectKind, PedalType, SlideType, Spanner, SpannerKind,
+    Glissando, Hairpin, LineEnd, LineEnds, MultiRest, NoteLine, OctaveShift, Pedal, PedalForm,
+    PedalObject, PedalObjectKind, PedalType, SlideType, Spanner, SpannerKind,
 };
 use crate::stream::{
     BarTogether, PedalBoundary, StaffGroup, Stream, StreamElement, StreamEvent, StreamKind,
@@ -165,6 +169,14 @@ fn yes(value: Option<&str>) -> bool {
     value == Some("yes")
 }
 
+fn rgb(color: &str) -> Option<u32> {
+    let digits = color.strip_prefix('#')?;
+    if digits.len() != 6 || !digits.bytes().all(|b| b.is_ascii_hexdigit()) {
+        return None;
+    }
+    u32::from_str_radix(digits, 16).ok()
+}
+
 fn placement_of(element: &Xml) -> Option<Placement> {
     element.get("placement").and_then(Placement::from_name)
 }
@@ -253,9 +265,39 @@ struct MeasureIr {
     measure_numbering: Option<String>,
     items: Vec<Item>,
     voices: Vec<VoiceIr>,
+    staff_duration: FloatType,
+    display_staves: std::collections::HashMap<usize, String>,
 }
 
 impl MeasureIr {
+    // A single rhythmic line can move between staves even in the middle
+    // of a beam or tuplet. Keep its events together through staff splitting.
+    // Writers also reuse voice IDs for independent simultaneous lines.
+    fn route_cross_staff_voices(&mut self, part: &str) {
+        for voice in &mut self.voices {
+            let Some(first) = voice.items.first() else {
+                continue;
+            };
+            let home = first.staff;
+            if voice.items.iter().all(|item| item.staff == home)
+                || voice.items.windows(2).any(|pair| {
+                    pair[0].offset + pair[0].element.quarter_length() > pair[1].offset + 1e-9
+                })
+            {
+                continue;
+            }
+            for item in &mut voice.items {
+                if item.staff != home
+                    && let Some(uid) = item.uid
+                {
+                    self.display_staves
+                        .insert(uid, format!("{part}-Staff{}", item.staff));
+                    item.staff = home;
+                }
+            }
+        }
+    }
+
     /// Where the last thing in the measure ends: music21's `highestTime`.
     fn highest_time(&self) -> FloatType {
         let end = |item: &Item| item.offset + item.element.quarter_length();
@@ -291,6 +333,9 @@ struct Building {
     line_type: Option<String>,
     ends: LineEnds,
     shift: Option<OctaveShift>,
+    hairpin: Option<Hairpin>,
+    note_line: Option<NoteLine>,
+    label: Option<String>,
     pedal: Pedal,
     arpeggio: ArpeggioType,
     slide: SlideType,
@@ -318,6 +363,9 @@ impl Building {
             line_type: (kind == SpannerKind::Glissando).then(|| "wavy".to_string()),
             ends: LineEnds::default(),
             shift: None,
+            hairpin: None,
+            note_line: None,
+            label: None,
             pedal: Pedal::default(),
             arpeggio: ArpeggioType::Normal,
             slide: SlideType::Chromatic,
@@ -343,19 +391,9 @@ impl Building {
     /// The finished spanner, its elements named by where they stand.
     fn finish(&self, position_of: &dyn Fn(usize) -> Option<usize>) -> Spanner {
         let positions: Vec<Option<usize>> = self.uids.iter().map(|uid| position_of(*uid)).collect();
-        let mut spanner = match self.kind {
-            SpannerKind::Crescendo | SpannerKind::Diminuendo => {
-                let mut wedge = Spanner::wedge(self.kind, Vec::new());
-                wedge = with_positions(wedge, positions);
-                wedge
-            }
-            SpannerKind::Line => {
-                let mut line = with_positions(Spanner::line(Vec::new()), positions);
-                line.set_ends(self.ends);
-                line
-            }
-            _ => Spanner::with_unplaced(self.kind, positions),
-        };
+        let mut spanner = Spanner::with_unplaced(self.kind, positions);
+        spanner.set_hairpin(self.hairpin);
+        spanner.note_line.0 = self.note_line;
         spanner.set_slur_pitches(
             self.slur_start_pitch
                 .clone()
@@ -364,15 +402,15 @@ impl Building {
         spanner.set_placement(self.placement);
         spanner.set_id_local(self.id_local.clone());
         spanner.set_complete(true);
-        if self.kind != SpannerKind::Crescendo && self.kind != SpannerKind::Diminuendo {
-            spanner.set_line_type(self.line_type.clone());
-        }
         if self.kind == SpannerKind::Line {
+            spanner.set_ends(self.ends);
             spanner.set_line_type(Some(
                 self.line_type
                     .clone()
                     .unwrap_or_else(|| "solid".to_string()),
             ));
+        } else {
+            spanner.set_line_type(self.line_type.clone());
         }
         spanner.set_shift(self.shift);
         if self.kind == SpannerKind::PedalMark {
@@ -381,7 +419,7 @@ impl Building {
         if self.kind == SpannerKind::Glissando {
             spanner.set_glissando_details(Some(Glissando {
                 slide_type: self.slide,
-                label: None,
+                label: self.label.clone(),
             }));
         }
         if self.kind == SpannerKind::TremoloSpanner {
@@ -397,15 +435,6 @@ impl Building {
         spanner.set_arpeggio(self.arpeggio);
         spanner
     }
-}
-
-/// A spanner of the same kind and drawing over other positions.
-fn with_positions(template: Spanner, positions: Vec<Option<usize>>) -> Spanner {
-    let mut spanner = Spanner::with_unplaced(template.kind(), positions);
-    spanner.set_placement(template.placement());
-    spanner.set_line_type(template.line_type().map(str::to_string));
-    spanner.set_spread(template.spread());
-    spanner
 }
 
 /// A first or second ending while its measures are still being met:
@@ -579,6 +608,22 @@ struct BuiltPart {
 }
 
 impl Importer {
+    fn unclosed_line(&mut self, part: &str, measure: &Xml, feature: &'static str, message: &str) {
+        let number = measure.get("number");
+        if !self
+            .diagnostics
+            .iter()
+            .any(|d| d.part == part && d.measure.as_deref() == number && d.feature == feature)
+        {
+            self.diagnostics.push(crate::Diagnostic {
+                part: part.to_string(),
+                measure: number.map(str::to_string),
+                feature,
+                message: message.to_string(),
+            });
+        }
+    }
+
     fn uid(&mut self) -> usize {
         self.state.new_uid()
     }
@@ -921,6 +966,10 @@ struct PartParser<'a, 'x> {
     /// part they stand at, each as where it stands among the spanners.
     arpeggios: Vec<((String, FloatType), usize)>,
     engraving_slurs: Vec<EngravingSlurMark>,
+    note_lines: Vec<note_lines::Open<'x>>,
+    wedges: Vec<wedge::Open<'x>>,
+    continuous_voice_bars: Vec<std::ops::RangeInclusive<usize>>,
+    octave_lines: std::collections::BTreeMap<i32, ottava::OpenLine<'x>>,
     /// The rest of several measures still taking rests, by where it stands
     /// among the spanners, and how many more it takes: music21's
     /// `activeMultiMeasureRestSpanner` and `multiMeasureRestsToCapture`.
@@ -1019,6 +1068,10 @@ impl<'a, 'x> PartParser<'a, 'x> {
             active_tuplets,
             arpeggios: Vec::new(),
             engraving_slurs: Vec::new(),
+            octave_lines: Default::default(),
+            note_lines: Vec::new(),
+            wedges: Vec::new(),
+            continuous_voice_bars: Vec::new(),
             multi_rest: None,
             multi_rests_left: 0,
             multi_rests: Vec::new(),
@@ -1077,6 +1130,10 @@ impl<'a, 'x> PartParser<'a, 'x> {
         self.end_multi_rest();
         self.importer.tuplets_after = self.active_tuplets;
         self.finish_engraving_slurs();
+        self.report_open_octave_lines();
+        self.report_open_note_lines();
+        self.report_open_wedges();
+        self.keep_continuous_voices();
 
         // Endings, from the brackets over the measures.
         for bracket in &self.brackets {
@@ -1204,7 +1261,12 @@ impl<'a, 'x> PartParser<'a, 'x> {
             events.push(StreamEvent::new(item.offset, item.element));
         }
         let mut stream = Stream::from_events(kind, events);
-        stream.set_id(id.or_else(|| self.instrument.best_name().map(str::to_string)));
+        stream.set_id(id.or_else(|| {
+            self.instrument
+                .best_name()
+                .filter(|name| !name.trim().is_empty())
+                .map(str::to_string)
+        }));
         stream.set_name(self.name.clone());
         stream.set_abbreviation(self.abbreviation.clone());
         // A staff split off a part is music21's `template` of it, which
@@ -1259,6 +1321,25 @@ impl<'a, 'x> PartParser<'a, 'x> {
         Ok(())
     }
 
+    fn keep_continuous_voices(&mut self) {
+        // Anonymous parallel branches get fresh LilyPond Voice contexts
+        // each bar. Keep a voice alive only for completed cross-bar spans.
+        for bars in &self.continuous_voice_bars {
+            for measure in &mut self.measures[bars.clone()] {
+                if measure.voices.is_empty() {
+                    let items = measure
+                        .items
+                        .extract_if(.., |item| item.is_note_or_rest())
+                        .collect();
+                    measure.voices.push(VoiceIr {
+                        id: "1".into(),
+                        items,
+                    });
+                }
+            }
+        }
+    }
+
     /// music21's `xmlMeasureToMeasure`. Hands back where a rest a `<forward>`
     /// of Finale's made stands, when it is the last thing read.
     fn measure(&mut self, element: &'x Xml) -> Result<Option<(usize, bool)>> {
@@ -1267,8 +1348,8 @@ impl<'a, 'x> PartParser<'a, 'x> {
         let MeasureParser {
             mut measure,
             staves,
-            full_measure_rest,
-            marked_full,
+            rests,
+            notes,
             finale_forward,
             use_voices,
             divisions,
@@ -1300,61 +1381,37 @@ impl<'a, 'x> PartParser<'a, 'x> {
             .as_ref()
             .and_then(TimeSignature::symbol)
             .is_some_and(|symbol| symbol.starts_with("senza:"));
-        if full_measure_rest && !senza_misura {
-            // The first rest as music21 walks the measure: what stands in
-            // the measure itself in order, each voice read through where it
-            // stands, which is at the start and after the signatures.
-            let mut walk: Vec<(FloatType, i32, bool, usize, Option<usize>)> = Vec::new();
-            for (index, voice) in measure.voices.iter().enumerate() {
-                let first = sorted(voice.items.clone())
-                    .into_iter()
-                    .find(|item| matches!(item.element, StreamElement::Rest(_)))
-                    .and_then(|item| item.uid);
-                walk.push((0.0, 5, false, index, first));
-            }
-            for item in &measure.items {
-                let rest = matches!(item.element, StreamElement::Rest(_));
-                walk.push((
-                    item.offset,
-                    item.order(),
-                    !item.is_grace(),
-                    item.seq + measure.voices.len(),
-                    item.uid.filter(|_| rest),
-                ));
-            }
-            walk.sort_by(|left, right| {
-                left.0
-                    .total_cmp(&right.0)
-                    .then(left.1.cmp(&right.1))
-                    .then(left.2.cmp(&right.2))
-                    .then(left.3.cmp(&right.3))
-            });
-            let first_uid = walk.into_iter().find_map(|entry| entry.4);
-            let first = measure
-                .items
-                .iter_mut()
-                .chain(measure.voices.iter_mut().flat_map(|voice| &mut voice.items))
-                .filter(|item| first_uid.is_some() && item.uid == first_uid)
-                .find_map(|item| match &mut item.element {
-                    StreamElement::Rest(rest) => Some((item.uid, rest)),
-                    _ => None,
-                });
-            if let Some((uid, rest)) = first {
-                let marked_full = uid.is_some_and(|uid| marked_full.contains(&uid));
-                let duration = rest.duration().clone();
-                let whole = matches!(
-                    duration.type_and_dots(),
-                    Some((DurationType::Whole | DurationType::Breve, 0))
-                ) && duration.tuplets().is_empty();
-                if (marked_full
-                    && !(measure.hidden
-                        && duration.quarter_length() > 0.0
-                        && duration.quarter_length() < bar_length))
-                    || (!measure.hidden && duration.quarter_length() != bar_length && whole)
-                {
-                    rest.set_duration(Duration::new(bar_length)?);
-                    rest.set_full_measure(crate::rest::FullMeasure::Yes);
-                }
+        // A whole rest is also the glyph for a complete bar of any length.
+        // Normalize each rest independently, including in parallel voices.
+        for item in measure
+            .items
+            .iter_mut()
+            .chain(measure.voices.iter_mut().flat_map(|v| &mut v.items))
+        {
+            let StreamElement::Rest(rest) = &mut item.element else {
+                continue;
+            };
+            let duration = rest.duration();
+            let length = duration.quarter_length();
+            let whole = matches!(
+                duration.type_and_dots(),
+                Some((DurationType::Whole | DurationType::Breve, 0))
+            ) && duration.tuplets().is_empty();
+            let pickup = measure.hidden && length > 0.0 && length < bar_length;
+            if !senza_misura
+                && !pickup
+                && (rest.is_full_measure()
+                    || (rests == 1 && notes == 0 && !measure.hidden && whole))
+            {
+                rest.set_duration(Duration::new(bar_length)?);
+                rest.set_full_measure(crate::rest::FullMeasure::Yes);
+            } else if whole
+                && length > 0.0
+                && duration
+                    .type_and_dots()
+                    .is_some_and(|(kind, _)| kind.quarter_length_with_dots(0) != length)
+            {
+                rest.set_duration(Duration::new(length)?);
             }
         }
 
@@ -1443,8 +1500,11 @@ impl<'a, 'x> PartParser<'a, 'x> {
         }
         keys.sort_unstable();
 
-        let source = std::mem::take(&mut self.measures);
-        let mut taken: Vec<usize> = Vec::new();
+        let mut source = std::mem::take(&mut self.measures);
+        for measure in &mut source {
+            measure.route_cross_staff_voices(&self.id);
+        }
+        let mut taken = std::collections::HashSet::new();
         let mut out = Vec::new();
         for key in keys {
             let mut measures = Vec::new();
@@ -1467,6 +1527,8 @@ impl<'a, 'x> PartParser<'a, 'x> {
                     measure_numbering: None,
                     items: Vec::new(),
                     voices: Vec::new(),
+                    staff_duration: measure.highest_time(),
+                    display_staves: Default::default(),
                 };
                 let mut seq = 0usize;
                 let mut take = |items: &[Item], into: &mut Vec<Item>, seq: &mut usize| {
@@ -1477,10 +1539,12 @@ impl<'a, 'x> PartParser<'a, 'x> {
                         let mut item = item;
                         // The element itself goes to the first staff that
                         // takes it, and a copy to every one after.
-                        if taken.contains(&item.seq_key()) {
-                            item.uid = None;
-                        } else {
-                            taken.push(item.seq_key());
+                        if let Some(uid) = item.uid {
+                            if !taken.insert(uid) {
+                                item.uid = None;
+                            } else if let Some(staff) = measure.display_staves.get(&uid) {
+                                copy.display_staves.insert(uid, staff.clone());
+                            }
                         }
                         item.seq = *seq;
                         *seq += 1;
@@ -1512,23 +1576,17 @@ impl<'a, 'x> PartParser<'a, 'x> {
     }
 }
 
-impl Item {
-    /// A number no two elements read share, whatever measure or voice they
-    /// stand in: the uid where there is one.
-    fn seq_key(&self) -> usize {
-        self.uid.unwrap_or(usize::MAX)
-    }
-}
-
 /// A measure put together: the stream, and the uid of each leaf in order.
-fn build_measure(measure: MeasureIr) -> (Stream, Vec<Option<usize>>) {
+fn build_measure(mut measure: MeasureIr) -> (Stream, Vec<Option<usize>>) {
     let mut entries: Vec<(Item, Vec<Option<usize>>)> = Vec::new();
     for (index, voice) in measure.voices.into_iter().enumerate() {
         let mut uids = Vec::new();
         let mut events = Vec::new();
         for item in sorted(voice.items) {
             uids.push(item.uid);
-            events.push(StreamEvent::new(item.offset, item.element));
+            let mut event = StreamEvent::new(item.offset, item.element);
+            event.display_staff = item.uid.and_then(|uid| measure.display_staves.remove(&uid));
+            events.push(event);
         }
         let mut stream = Stream::from_events(StreamKind::Voice, events);
         stream.set_id(Some(voice.id));
@@ -1564,6 +1622,7 @@ fn build_measure(measure: MeasureIr) -> (Stream, Vec<Option<usize>>) {
         events.push(StreamEvent::new(item.offset, item.element));
     }
     let mut stream = Stream::from_events(StreamKind::Measure, events);
+    stream.staff_duration = measure.staff_duration;
     stream.set_number(measure.number);
     stream.set_number_suffix(measure.suffix);
     stream.set_number_hidden(measure.hidden);
@@ -1596,14 +1655,11 @@ struct MeasureParser<'p, 'a, 'x> {
     /// The uid of the last note, chord or rest read.
     last_note: Option<usize>,
     pending_dynamic: Option<(usize, String)>,
+    octave_marks: Vec<ottava::Mark<'x>>,
+    wedge_marks: Vec<wedge::Mark<'x>>,
     reported: std::collections::HashSet<&'static str>,
     rests: usize,
     notes: usize,
-    full_measure_rest: bool,
-    /// The rests that said they fill their measure.
-    marked_full: Vec<usize>,
-    /// Whether the rest being read said so.
-    marking_full: bool,
     /// The seq of the last thing read, when it was a rest made of Finale's
     /// `<forward>`.
     finale_forward: Option<usize>,
@@ -1631,12 +1687,11 @@ impl<'p, 'a, 'x> MeasureParser<'p, 'a, 'x> {
             chord_lyrics: Vec::new(),
             last_note: None,
             pending_dynamic: None,
+            octave_marks: Vec::new(),
+            wedge_marks: Vec::new(),
             reported: Default::default(),
             rests: 0,
             notes: 0,
-            full_measure_rest: false,
-            marked_full: Vec::new(),
-            marking_full: false,
             finale_forward: None,
             pedal_starts: Vec::new(),
             staff_layouts: Vec::new(),
@@ -1707,9 +1762,8 @@ impl<'p, 'a, 'x> MeasureParser<'p, 'a, 'x> {
                 _ => {}
             }
         }
-        if self.rests == 1 && self.notes == 0 {
-            self.full_measure_rest = true;
-        }
+        self.resolve_octave_marks();
+        self.resolve_wedges();
         Ok(())
     }
 
@@ -2050,9 +2104,6 @@ impl<'p, 'a, 'x> MeasureParser<'p, 'a, 'x> {
             if is_rest {
                 self.part.take_multi_rest(placed);
                 self.rest_spanners(element, placed)?;
-                if std::mem::take(&mut self.marking_full) {
-                    self.marked_full.push(placed);
-                }
             }
             self.last_note = Some(placed);
         }
@@ -2313,8 +2364,6 @@ impl<'p, 'a, 'x> MeasureParser<'p, 'a, 'x> {
         if tag.get("measure") == Some("yes") {
             let written = element.child_text("type");
             if written.is_empty() || matches!(written, "whole" | "breve") {
-                self.full_measure_rest = true;
-                self.marking_full = true;
                 rest.set_full_measure(crate::rest::FullMeasure::Yes);
             }
         }
@@ -2686,8 +2735,6 @@ impl<'p, 'a, 'x> MeasureParser<'p, 'a, 'x> {
     fn notations(&mut self, notations: &'x Xml, general: &mut General) -> Result<()> {
         for mark in &notations.children {
             match mark.tag.as_str() {
-                "glissando" => self.loss("glissando", "glissando line omitted"),
-                "slide" => self.loss("slide", "slide line omitted"),
                 "non-arpeggiate" => self.loss("non-arpeggiate", "arpeggio bracket omitted"),
                 "arpeggiate" if mark.get("number").is_some() || mark.get("direction").is_some() => {
                     self.loss("arpeggiate", "directed or cross-staff arpeggio omitted")
@@ -2766,7 +2813,6 @@ impl<'p, 'a, 'x> MeasureParser<'p, 'a, 'x> {
         for ornaments in notations.find_all("ornaments") {
             for mark in &ornaments.children {
                 match mark.tag.as_str() {
-                    "wavy-line" => self.loss("wavy-line", "trill extension omitted"),
                     "tremolo" if matches!(mark.get("type"), Some("start" | "stop")) => {
                         self.loss("tremolo", "two-note tremolo omitted")
                     }
@@ -2883,13 +2929,12 @@ impl<'p, 'a, 'x> MeasureParser<'p, 'a, 'x> {
             for mark in &ornaments.children {
                 match mark.tag.as_str() {
                     "wavy-line" => {
-                        self.one_spanner(mark, Some(uid), SpannerKind::TrillExtension, false);
+                        self.note_line(mark, element, uid, ornaments.find("trill-mark"))?;
                     }
                     // music21's `xmlToTremolo`: a tremolo that starts or
                     // stops is one between notes.
                     "tremolo" if matches!(mark.get("type"), Some("start" | "stop")) => {
-                        let index =
-                            self.one_spanner(mark, Some(uid), SpannerKind::TremoloSpanner, false);
+                        let index = self.one_spanner(mark, uid, SpannerKind::TremoloSpanner);
                         self.part.importer.state.spanners[index].marks = tremolo_marks(mark)?;
                     }
                     _ => {}
@@ -2919,24 +2964,9 @@ impl<'p, 'a, 'x> MeasureParser<'p, 'a, 'x> {
                 });
             }
         }
-        for tag in ["glissando", "slide"] {
-            for written in notations.find_all(tag) {
-                let index = self.one_spanner(written, Some(uid), SpannerKind::Glissando, false);
-                let building = &mut self.part.importer.state.spanners[index];
-                if tag == "slide" {
-                    building.slide = SlideType::Continuous;
-                }
-                match written.get("line-type") {
-                    Some(line_type) => {
-                        let lower = line_type.to_lowercase();
-                        if !["solid", "dashed", "dotted", "wavy"].contains(&lower.as_str()) {
-                            return Err(import_error(format!("not a valid value: {line_type}")));
-                        }
-                        building.line_type = Some(lower);
-                    }
-                    None if tag == "slide" => building.line_type = Some("solid".to_string()),
-                    None => {}
-                }
+        for mark in &notations.children {
+            if matches!(mark.tag.as_str(), "glissando" | "slide") {
+                self.note_line(mark, element, uid, None)?;
             }
         }
         Ok(())
@@ -2944,21 +2974,15 @@ impl<'p, 'a, 'x> MeasureParser<'p, 'a, 'x> {
 
     /// music21's `xmlOneSpanner`: the open spanner of a kind and number, or
     /// a new one.
-    fn one_spanner(
-        &mut self,
-        element: &Xml,
-        target: Option<usize>,
-        kind: SpannerKind,
-        allow_duplicates: bool,
-    ) -> usize {
+    fn one_spanner(&mut self, element: &Xml, target: usize, kind: SpannerKind) -> usize {
         let id = element.get("number");
         let spanners = &mut self.part.importer.state.spanners;
         let found = spanners
             .iter()
             .position(|held| held.kind == kind && !held.complete && held.id_local.as_deref() == id);
         let index = match found {
-            Some(index) if !allow_duplicates => index,
-            _ => {
+            Some(index) => index,
+            None => {
                 let mut building = Building::new(kind, id);
                 if let Some(placement) = placement_of(element) {
                     building.placement = Some(placement);
@@ -2967,9 +2991,7 @@ impl<'p, 'a, 'x> MeasureParser<'p, 'a, 'x> {
                 spanners.len() - 1
             }
         };
-        if let Some(target) = target {
-            spanners[index].add(target);
-        }
+        spanners[index].add(target);
         if element.get("type") == Some("stop") {
             spanners[index].complete = true;
         }
@@ -3035,12 +3057,24 @@ impl<'p, 'a, 'x> MeasureParser<'p, 'a, 'x> {
                     self.pending_dynamic = Some((uid, direction.child_text("voice").to_string()));
                 }
             }
-            "wedge" | "bracket" | "dashes" | "octave-shift" | "pedal" => {
+            "octave-shift" => self.octave_marks.push(ottava::Mark {
+                staff: staff.max(1),
+                voice: direction.child_text("voice"),
+                offset: self.offset,
+                element: specific,
+            }),
+            "wedge" => self.wedge_marks.push(wedge::Mark {
+                staff: staff.max(1),
+                voice: direction.child_text("voice"),
+                offset: total,
+                seq: self.seq,
+                placement: placement_of(direction).or_else(|| placement_of(specific)),
+                element: specific,
+            }),
+            "bracket" | "dashes" | "pedal" => {
                 match specific.tag.as_str() {
-                    "wedge" => self.loss("wedge", "hairpin omitted"),
                     "bracket" => self.loss("bracket", "direction bracket omitted"),
                     "dashes" => self.loss("dashes", "dashed line omitted"),
-                    "octave-shift" => self.loss("octave-shift", "octave line omitted"),
                     _ => {}
                 }
                 let sustain_stop = specific.tag == "pedal"
@@ -3074,10 +3108,7 @@ impl<'p, 'a, 'x> MeasureParser<'p, 'a, 'x> {
                         if let Some(placement) = placement_of(specific) {
                             building.placement = Some(placement);
                         }
-                        if building.kind != SpannerKind::Crescendo
-                            && building.kind != SpannerKind::Diminuendo
-                            && let Some(line_type) = specific.get("line-type")
-                        {
+                        if let Some(line_type) = specific.get("line-type") {
                             building.line_type = Some(line_type.to_string());
                         }
                     }
@@ -3158,32 +3189,6 @@ impl<'p, 'a, 'x> MeasureParser<'p, 'a, 'x> {
             })
         };
         match element.tag.as_str() {
-            "wedge" => {
-                let kind = match element.get("type") {
-                    Some("crescendo") => Some(SpannerKind::Crescendo),
-                    Some("diminuendo") => Some(SpannerKind::Diminuendo),
-                    Some("stop") => None,
-                    other => {
-                        return Err(import_error(format!("Unknown type, {other:?}.")));
-                    }
-                };
-                match kind {
-                    Some(kind) => {
-                        let index = self.one_spanner(element, None, kind, true);
-                        self.part.importer.state.pending.push_back(index);
-                        made.push(index);
-                    }
-                    None => {
-                        let spanners = &mut self.part.importer.state.spanners;
-                        let index = open(spanners, &SpannerKind::is_wedge)
-                            .ok_or_else(|| import_error("Error in getting DynamicWedges"))?;
-                        spanners[index].complete = true;
-                        if let Some(last) = last {
-                            spanners[index].add(last);
-                        }
-                    }
-                }
-            }
             "bracket" | "dashes" => {
                 let dashes = element.tag == "dashes";
                 let tick = || -> Result<LineEnd> {
@@ -3238,53 +3243,6 @@ impl<'p, 'a, 'x> MeasureParser<'p, 'a, 'x> {
                     other => {
                         return Err(import_error(format!(
                             "unidentified mxType of mxBracket: {other:?}"
-                        )));
-                    }
-                }
-            }
-            "octave-shift" => {
-                let SpannerState {
-                    spanners, pending, ..
-                } = &mut self.part.importer.state;
-                match element.get("type") {
-                    Some(direction @ ("up" | "down")) => {
-                        let size = element.get("size").and_then(parse_int).unwrap_or(8);
-                        // An `up` shift is a line under the notes.
-                        let up = direction == "down";
-                        let name = match (size, up) {
-                            (15, true) => "15ma",
-                            (15, false) => "15mb",
-                            (22, true) => "22da",
-                            (22, false) => "22db",
-                            (_, true) => "8va",
-                            (_, false) => "8vb",
-                        };
-                        let mut building = Building::new(SpannerKind::Ottava, id);
-                        building.shift = Some(OctaveShift::from_name(name, false)?);
-                        building.placement = Some(if up {
-                            Placement::Above
-                        } else {
-                            Placement::Below
-                        });
-                        spanners.push(building);
-                        pending.push_back(spanners.len() - 1);
-                        made.push(spanners.len() - 1);
-                    }
-                    Some(kind @ ("continue" | "stop")) => {
-                        let index = open(spanners, &|kind| kind == SpannerKind::Ottava)
-                            .ok_or_else(|| import_error("Error in getting Ottava"))?;
-                        if kind == "continue" {
-                            pending.push_back(index);
-                        } else {
-                            spanners[index].complete = true;
-                            if let Some(last) = last {
-                                spanners[index].add(last);
-                            }
-                        }
-                    }
-                    other => {
-                        return Err(import_error(format!(
-                            "unidentified mxType of octave-shift: {other:?}"
                         )));
                     }
                 }

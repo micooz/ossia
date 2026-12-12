@@ -584,7 +584,7 @@ fn crescendo_connects_the_next_attack_to_the_last_note_before_stop() {
     };
     let wedge = span.finish(&|uid| measure.items.iter().position(|item| item.uid == Some(uid)));
     assert_eq!(wedge.kind(), SpannerKind::Crescendo);
-    assert_eq!(wedge.spread(), Some(15.0));
+    assert_eq!(wedge.hairpin().unwrap().spread, 15.0);
     assert_eq!(wedge.placement(), Some(Placement::Above));
     assert_eq!(wedge.spanned(), &[Some(0), Some(1)]);
     assert!(span.complete);
@@ -1150,7 +1150,7 @@ fn suppressed_fret_diagrams_skip_validation_of_hidden_strings() {
 fn tremolo_and_trill_spanners_map_the_same_attacks_to_their_final_positions() {
     let (measure, spans) = parse_measure_with_spanners(r#"<measure><attributes><divisions>1</divisions></attributes>
         <note><pitch><step>C</step><octave>4</octave></pitch><duration>1</duration>
-        <notations><ornaments><tremolo type="start">2</tremolo><wavy-line type="start"/></ornaments></notations></note>
+        <notations><ornaments><tremolo type="start">2</tremolo><wavy-line type="start" placement="below"/></ornaments></notations></note>
         <note><pitch><step>E</step><octave>4</octave></pitch><duration>1</duration>
         <notations><ornaments><tremolo type="stop">2</tremolo><wavy-line type="stop"/></ornaments></notations></note>
     </measure>"#).unwrap();
@@ -1169,6 +1169,9 @@ fn tremolo_and_trill_spanners_map_the_same_attacks_to_their_final_positions() {
                 .map(|i| i + 3)
         });
         assert_eq!(finished.kind(), kind);
+        if kind == SpannerKind::TrillExtension {
+            assert_eq!(finished.placement(), Some(Placement::Below));
+        }
         assert_eq!(finished.spanned(), [Some(3), Some(4)]);
     }
 }
@@ -1387,10 +1390,10 @@ fn slides_and_glissandi_keep_distinct_playback_and_line_types() {
 #[test]
 fn octave_lines_attach_to_attacks_and_invert_the_musicxml_direction() {
     for (direction, size, shift, side) in [
-        ("down", 8, "8va", Placement::Above),
-        ("up", 8, "8vb", Placement::Below),
-        ("down", 15, "15ma", Placement::Above),
-        ("up", 15, "15mb", Placement::Below),
+        ("down", 8, 1, Placement::Above),
+        ("up", 8, -1, Placement::Below),
+        ("down", 15, 2, Placement::Above),
+        ("up", 15, -2, Placement::Below),
     ] {
         let (measure,spans) = parse_measure_with_spanners(&format!(r#"<measure>
             <attributes><divisions>1</divisions></attributes>
@@ -1404,10 +1407,7 @@ fn octave_lines_attach_to_attacks_and_invert_the_musicxml_direction() {
         };
         assert!(span.complete);
         assert_eq!(span.kind, SpannerKind::Ottava);
-        assert_eq!(
-            span.shift,
-            Some(OctaveShift::from_name(shift, false).unwrap())
-        );
+        assert_eq!(span.shift.unwrap().octaves(), shift);
         assert_eq!(span.placement, Some(side));
         assert_eq!(
             span.uids,

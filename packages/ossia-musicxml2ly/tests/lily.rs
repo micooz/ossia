@@ -241,7 +241,10 @@ fn dynamics_distinguish_native_commands_custom_scripts_and_unknown_text() {
     assert_eq!(dynamic_command("molto forte"), None);
     let mut converter = Converter::new();
     converter
-        .append_owned(crate::dynamics::Dynamic::new("molto forte").into())
+        .append_owned(
+            crate::dynamics::Dynamic::new("molto forte").into(),
+            &Default::default(),
+        )
         .unwrap();
     assert!(converter.tree.str_of(converter.top).trim().is_empty());
 }
@@ -493,7 +496,9 @@ fn harmony_markup_keeps_modified_degrees_and_the_fret_diagram_together() {
     }
     symbol.set_frame("x;3;2;o;1;o;".into());
     let mut converter = Converter::new();
-    converter.append_owned(symbol.into()).unwrap();
+    converter
+        .append_owned(symbol.into(), &Default::default())
+        .unwrap();
     let text = converter.tree.str_of(converter.top);
     assert_eq!(
         text.split_whitespace().collect::<Vec<_>>().join(" "),
@@ -507,7 +512,9 @@ fn no_chord_uses_the_written_label_or_the_standard_abbreviation() {
     for (label, expected) in [(None, "N.C."), (Some("tacet"), "tacet")] {
         let mut converter = Converter::new();
         let symbol = ChordSymbol::no_chord(label.map(String::from));
-        converter.append_owned(symbol.into()).unwrap();
+        converter
+            .append_owned(symbol.into(), &Default::default())
+            .unwrap();
         assert_eq!(
             converter.tree.str_of(converter.top).trim(),
             format!(r#"<>^\markup "{expected}""#)
@@ -665,7 +672,9 @@ fn leaving_free_meter_restores_the_signature_before_the_new_tempo() {
         TimeSignature::new(3, 4).unwrap().into(),
         tempo.into(),
     ] {
-        converter.append_owned(element).unwrap();
+        converter
+            .append_owned(element, &Default::default())
+            .unwrap();
     }
     let text = converter.tree.str_of(converter.top);
     assert_in_order(
@@ -1030,7 +1039,9 @@ fn a_chord_without_a_kind_label_uses_the_flat_root_and_slash_bass() {
     )
     .unwrap();
     let mut converter = Converter::new();
-    converter.append_owned(chord.into()).unwrap();
+    converter
+        .append_owned(chord.into(), &Default::default())
+        .unwrap();
     assert_eq!(
         converter.tree.str_of(converter.top).trim(),
         r#"<>^\markup "Bbm/Db""#

@@ -1,7 +1,6 @@
 {
   "corpus_revision": "0618bdee1bfcb965ffdd9f4e52271c909d744fd1",
   "lilypond_version": "2.26.0",
-  "rust_reference": "d3b2d22bce407fb1c4a10cdd8d255b0127aa9309",
   "results": {
     "legacy": {
       "01a-Pitches-Pitches.musicxml": { "engraving": "rendered", "midi": "matched" },
@@ -77,10 +76,10 @@
       "24f-GraceNote-Slur.musicxml": { "engraving": "rendered" },
       "24g-GraceNote-Dynamics.musicxml": { "engraving": "rendered" },
       "24h-GraceNote-Simultaneous.musicxml": { "engraving": "rendered" },
-      "31a-Directions.musicxml": { "engraving": "rendered" },
-      "31b-Directions-Order.musicxml": { "engraving": "rendered" },
+      "31a-Directions.musicxml": { "engraving": "rendered", "midi": "matched" },
+      "31b-Directions-Order.musicxml": { "engraving": "rendered", "midi": "matched" },
       "31c-MetronomeMarks.musicxml": { "engraving": "rendered" },
-      "31d-Directions-Compounds.musicxml": { "engraving": "rendered" },
+      "31d-Directions-Compounds.musicxml": { "engraving": "rendered", "midi": "matched" },
       "31f-Direction-Multiline-Compounds.musicxml": { "engraving": "rendered" },
       "32a-Notations.musicxml": { "engraving": "rendered" },
       "32b-Articulations-Texts.musicxml": { "engraving": "rendered" },
@@ -88,18 +87,24 @@
       "32d-Arpeggio.musicxml": { "engraving": "rendered" },
       "32e-Arpeggios-Cross.musicxml": { "engraving": "rendered" },
       "32e-Fermatas.musicxml": { "engraving": "rendered" },
-      "33a-Spanners.musicxml": { "engraving": "rendered" },
+      "33a-Spanners.musicxml": { "engraving": "rendered", "midi": "matched" },
       "33b-Spanners-Tie.musicxml": { "engraving": "rendered" },
       "33c-Spanners-Slurs.musicxml": { "engraving": "rendered" },
-      "33d-Spanners-OctaveShifts.musicxml": { "engraving": "rendered" },
-      "33da-Spanners-OctaveShifts-before.musicxml": { "engraving": "rendered" },
-      "33db-Spanners-OctaveShifts-after.musicxml": { "engraving": "rendered" },
-      "33e-Spanners-OctaveShifts-InvalidSize.musicxml": { "engraving": "rendered" },
+      "33d-Spanners-OctaveShifts.musicxml": { "engraving": "rendered", "midi": "matched" },
+      "33da-Spanners-OctaveShifts-before.musicxml": { "engraving": "rendered", "midi": "matched" },
+      "33db-Spanners-OctaveShifts-after.musicxml": { "engraving": "rendered", "midi": "matched" },
+      "33e-Spanners-OctaveShifts-InvalidSize.musicxml": {
+        "engraving": "rendered",
+        "midi": "matched"
+      },
       "33f-Trill-EndingOnGraceNote.musicxml": { "engraving": "rendered" },
       "33g-Slur-ChordedNotes.musicxml": { "engraving": "rendered" },
       "33h-Spanners-Glissando.musicxml": { "engraving": "rendered" },
       "33i-Ties-NotEnded.musicxml": { "engraving": "rendered" },
-      "33j-Beams-Tremolos.musicxml": { "engraving": "rendered", "diagnostics": {"programming error": 2} },
+      "33j-Beams-Tremolos.musicxml": {
+        "engraving": "rendered",
+        "diagnostics": { "programming error": 2 }
+      },
       "33k-Tie-Types.musicxml": { "engraving": "rendered" },
       "34a-Print-Object-Spanners.musicxml": { "engraving": "rendered" },
       "34b-Colors.musicxml": { "engraving": "rendered" },
@@ -124,7 +129,7 @@
       "43b-MultiStaff-DifferentKeys.musicxml": { "engraving": "rendered" },
       "43c-MultiStaff-DifferentKeysAfterBackup.musicxml": { "engraving": "rendered" },
       "43d-MultiStaff-StaffChange.musicxml": { "engraving": "rendered" },
-      "43e-Multistaff-ClefDynamics.musicxml": { "engraving": "rendered" },
+      "43e-Multistaff-ClefDynamics.musicxml": { "engraving": "rendered", "midi": "matched" },
       "43f-MultiStaff-Lyrics.musicxml": { "engraving": "rendered" },
       "43g-MultiStaff-PartSymbol.musicxml": { "engraving": "rendered" },
       "43h-MultiStaff-Chords.musicxml": { "engraving": "rendered" },
@@ -186,7 +191,10 @@
       "72a-TransposingInstruments.musicxml": { "engraving": "rendered", "midi": "matched" },
       "72b-TransposingInstruments-Full.musicxml": { "engraving": "rendered", "midi": "matched" },
       "72c-TransposingInstruments-Change.musicxml": { "engraving": "rendered", "midi": "matched" },
-      "72d-TransposingInstruments-scorePitch.musicxml": { "engraving": "rendered", "midi": "matched" },
+      "72d-TransposingInstruments-scorePitch.musicxml": {
+        "engraving": "rendered",
+        "midi": "matched"
+      },
       "73a-Percussion.musicxml": { "engraving": "rendered", "midi": "matched" },
       "74a-FiguredBass.musicxml": { "engraving": "rendered" },
       "74b-FiguredBass.invalid.musicxml": { "engraving": "rendered" },
@@ -195,7 +203,10 @@
       "90a-Compressed-MusicXML.mxl": { "engraving": "rendered" },
       "99a-Sibelius5-IgnoreBeaming.musicxml": { "engraving": "rendered" },
       "99b-Lyrics-BeamsMelismata-IgnoreBeams.musicxml": { "engraving": "rendered" },
-      "99c-Wavy-Lines-No-Numbers.musicxml": { "engraving": "rendered", "diagnostics": {"discarding event": 1, "conflict with event": 1} }
+      "99c-Wavy-Lines-No-Numbers.musicxml": {
+        "engraving": "rendered",
+        "diagnostics": { "discarding event": 1, "conflict with event": 1 }
+      }
     },
     "rust": {
       "01a-Pitches-Pitches.musicxml": { "engraving": "rendered", "midi": "matched" },
@@ -271,10 +282,10 @@
       "24f-GraceNote-Slur.musicxml": { "engraving": "rendered" },
       "24g-GraceNote-Dynamics.musicxml": { "engraving": "rendered" },
       "24h-GraceNote-Simultaneous.musicxml": { "engraving": "rendered" },
-      "31a-Directions.musicxml": { "engraving": "rendered" },
-      "31b-Directions-Order.musicxml": { "engraving": "rendered" },
+      "31a-Directions.musicxml": { "engraving": "rendered", "midi": "matched" },
+      "31b-Directions-Order.musicxml": { "engraving": "rendered", "midi": "matched" },
       "31c-MetronomeMarks.musicxml": { "engraving": "rendered" },
-      "31d-Directions-Compounds.musicxml": { "engraving": "rendered" },
+      "31d-Directions-Compounds.musicxml": { "engraving": "rendered", "midi": "matched" },
       "31f-Direction-Multiline-Compounds.musicxml": { "engraving": "rendered" },
       "32a-Notations.musicxml": { "engraving": "rendered" },
       "32b-Articulations-Texts.musicxml": { "engraving": "rendered" },
@@ -282,13 +293,16 @@
       "32d-Arpeggio.musicxml": { "engraving": "rendered" },
       "32e-Arpeggios-Cross.musicxml": { "engraving": "rendered" },
       "32e-Fermatas.musicxml": { "engraving": "rendered" },
-      "33a-Spanners.musicxml": { "engraving": "rendered" },
+      "33a-Spanners.musicxml": { "engraving": "rendered", "midi": "matched" },
       "33b-Spanners-Tie.musicxml": { "engraving": "rendered" },
       "33c-Spanners-Slurs.musicxml": { "engraving": "rendered" },
-      "33d-Spanners-OctaveShifts.musicxml": { "engraving": "rendered" },
-      "33da-Spanners-OctaveShifts-before.musicxml": { "engraving": "rendered" },
-      "33db-Spanners-OctaveShifts-after.musicxml": { "engraving": "rendered" },
-      "33e-Spanners-OctaveShifts-InvalidSize.musicxml": { "engraving": "rendered" },
+      "33d-Spanners-OctaveShifts.musicxml": { "engraving": "rendered", "midi": "matched" },
+      "33da-Spanners-OctaveShifts-before.musicxml": { "engraving": "rendered", "midi": "matched" },
+      "33db-Spanners-OctaveShifts-after.musicxml": { "engraving": "rendered", "midi": "matched" },
+      "33e-Spanners-OctaveShifts-InvalidSize.musicxml": {
+        "engraving": "rendered",
+        "midi": "matched"
+      },
       "33f-Trill-EndingOnGraceNote.musicxml": { "engraving": "rendered" },
       "33g-Slur-ChordedNotes.musicxml": { "engraving": "rendered" },
       "33h-Spanners-Glissando.musicxml": { "engraving": "rendered" },
@@ -318,7 +332,7 @@
       "43b-MultiStaff-DifferentKeys.musicxml": { "engraving": "rendered" },
       "43c-MultiStaff-DifferentKeysAfterBackup.musicxml": { "engraving": "rendered" },
       "43d-MultiStaff-StaffChange.musicxml": { "engraving": "rendered" },
-      "43e-Multistaff-ClefDynamics.musicxml": { "engraving": "rendered" },
+      "43e-Multistaff-ClefDynamics.musicxml": { "engraving": "rendered", "midi": "matched" },
       "43f-MultiStaff-Lyrics.musicxml": { "engraving": "rendered" },
       "43g-MultiStaff-PartSymbol.musicxml": { "engraving": "rendered" },
       "43h-MultiStaff-Chords.musicxml": { "engraving": "rendered" },
@@ -380,7 +394,10 @@
       "72a-TransposingInstruments.musicxml": { "engraving": "rendered", "midi": "matched" },
       "72b-TransposingInstruments-Full.musicxml": { "engraving": "rendered", "midi": "matched" },
       "72c-TransposingInstruments-Change.musicxml": { "engraving": "rendered", "midi": "matched" },
-      "72d-TransposingInstruments-scorePitch.musicxml": { "engraving": "rendered", "midi": "matched" },
+      "72d-TransposingInstruments-scorePitch.musicxml": {
+        "engraving": "rendered",
+        "midi": "matched"
+      },
       "73a-Percussion.musicxml": { "engraving": "rendered", "midi": "matched" },
       "74a-FiguredBass.musicxml": { "engraving": "rendered" },
       "74b-FiguredBass.invalid.musicxml": { "engraving": "rendered" },

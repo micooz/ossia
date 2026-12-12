@@ -24,14 +24,16 @@ fn main() -> ExitCode {
     };
     let input = Path::new(input);
     let output = Path::new(output);
-    let xml = match fs::read_to_string(input) {
-        Ok(xml) => xml,
+    let bytes = match fs::read(input) {
+        Ok(bytes) => bytes,
         Err(error) => {
             eprintln!("read {}: {error}", input.display());
             return ExitCode::FAILURE;
         }
     };
-    let text = match convert_with_diagnostics(&xml, Options { ignore_page_layout }) {
+    let text = match ossia_musicxml2ly::decode_musicxml(&bytes)
+        .and_then(|xml| convert_with_diagnostics(&xml, Options { ignore_page_layout }))
+    {
         Ok(result) => {
             for item in result.diagnostics {
                 eprintln!("warning: {item}");

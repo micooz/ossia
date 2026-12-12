@@ -144,6 +144,11 @@ pub(crate) fn unsupported_features(
 #[path = "../tests/musicxml_direct.rs"]
 mod tests;
 
+pub(crate) fn decode_input(input: &[u8]) -> Result<std::borrow::Cow<'_, str>, AppError> {
+    ossia_musicxml2ly::decode_musicxml(input)
+        .map_err(|error| AppError::new(ErrorCode::InvalidEncoding, error.to_string()))
+}
+
 /// Convert the fixed MusicXML file in the worker's private working directory.
 ///
 /// The desktop process invokes this in a supervised child process so malformed
@@ -155,14 +160,15 @@ pub fn run_worker(ignore_page_layout: bool) -> Result<(), AppError> {
         return Err(AppError::invalid("MusicXML input is missing or too large"));
     }
     let bytes = fs::read(path).map_err(io_error)?;
-    let xml = std::str::from_utf8(&bytes)
-        .map_err(|_| AppError::new(ErrorCode::InvalidEncoding, "MusicXML must be UTF-8"))?;
+    let xml = decode_input(&bytes)?;
     let options = ossia_musicxml2ly::Options { ignore_page_layout };
     let result =
-        ossia_musicxml2ly::convert_with_diagnostics(xml, options).map_err(|error| match error {
-            ossia_musicxml2ly::Error::Read(message) => failure("ossia-musicxml", &message),
-            ossia_musicxml2ly::Error::Write(message) => failure("ossia-lilypond", &message),
-        })?;
+        ossia_musicxml2ly::convert_with_diagnostics(&xml, options).map_err(
+            |error| match error {
+                ossia_musicxml2ly::Error::Read(message) => failure("ossia-musicxml", &message),
+                ossia_musicxml2ly::Error::Write(message) => failure("ossia-lilypond", &message),
+            },
+        )?;
     // The supervisor incorporates worker warnings into the import loss report.
     for diagnostic in result.diagnostics.iter().take(8) {
         eprintln!("warning: {diagnostic}");

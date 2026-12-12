@@ -31,6 +31,40 @@ impl fmt::Display for Error {
 
 impl std::error::Error for Error {}
 
+/// Decode an uncompressed UTF-8 or byte-order-marked UTF-16 MusicXML document.
+///
+/// # Errors
+///
+/// Returns a read error for invalid byte sequences or a truncated UTF-16 unit.
+pub fn decode_musicxml(bytes: &[u8]) -> Result<std::borrow::Cow<'_, str>, Error> {
+    let (content, decode) = match bytes {
+        [0xff, 0xfe, content @ ..] => (content, u16::from_le_bytes as fn([u8; 2]) -> u16),
+        [0xfe, 0xff, content @ ..] => (content, u16::from_be_bytes as fn([u8; 2]) -> u16),
+        _ => {
+            return std::str::from_utf8(bytes.strip_prefix(b"\xef\xbb\xbf").unwrap_or(bytes))
+                .map(std::borrow::Cow::Borrowed)
+                .map_err(|_| Error::Read("invalid UTF-8 MusicXML".into()));
+        }
+    };
+    let (units, trailing) = content.as_chunks::<2>();
+    if !trailing.is_empty() {
+        return Err(Error::Read("truncated UTF-16 MusicXML".into()));
+    }
+    let mut text: String = char::decode_utf16(units.iter().copied().map(decode))
+        .collect::<Result<_, _>>()
+        .map_err(|_| Error::Read("invalid UTF-16 MusicXML".into()))?;
+    // Downstream readers consume UTF-8. Never forward an obsolete encoding
+    // declaration, or remove a processing instruction such as xml-stylesheet.
+    if text
+        .strip_prefix("<?xml")
+        .is_some_and(|s| s.starts_with(char::is_whitespace))
+        && let Some(end) = text.find("?>")
+    {
+        text.drain(..end + 2);
+    }
+    Ok(std::borrow::Cow::Owned(text))
+}
+
 /// Convert uncompressed UTF-8 MusicXML to LilyPond source.
 ///
 /// # Errors

@@ -2,7 +2,7 @@ use std::convert::Infallible;
 
 use thiserror::Error as ThisError;
 
-/// Result type returned by fallible `music21-rs` operations.
+/// Internal result for parsing, notation and LilyPond output.
 pub type Result<T, E = Error> = std::result::Result<T, E>;
 
 /// Error variants produced by the crate's theory helpers.

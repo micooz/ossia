@@ -1,27 +1,14 @@
 use super::*;
 
 #[test]
-fn octave_shift_names_select_direction_and_number_of_octaves() {
-    for (name, semitones) in [
-        ("8va", 12.0),
-        ("8vb", -12.0),
-        ("15ma", 24.0),
-        ("15mb", -24.0),
-        ("22da", 36.0),
-        ("22db", -36.0),
-    ] {
-        let shift = OctaveShift::from_name(name, true).unwrap();
-        assert_eq!(shift.up, semitones > 0.0);
-        assert_eq!(
-            shift.size,
-            match semitones as i32 {
-                12 | -12 => 8,
-                24 | -24 => 15,
-                _ => 22,
-            }
-        );
+fn octave_shift_sizes_select_direction_and_number_of_octaves() {
+    for (size, octaves) in [(8, 1), (15, 2), (22, 3)] {
+        for (side, expected) in [(Placement::Above, octaves), (Placement::Below, -octaves)] {
+            let shift = OctaveShift::from_size(size, side).unwrap();
+            assert_eq!(shift.octaves(), expected);
+        }
     }
-    assert!(OctaveShift::from_name("9va", true).is_err());
+    assert!(OctaveShift::from_size(9, Placement::Above).is_none());
 }
 
 #[test]

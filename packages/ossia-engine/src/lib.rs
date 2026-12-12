@@ -431,12 +431,30 @@ impl Engine {
                 } else {
                     None
                 };
-                let input = source::strip_musicxml_source_paths(
-                    midi_xml
-                        .as_deref()
-                        .or(extracted.as_deref())
-                        .unwrap_or(input),
-                );
+                let direct_musicxml = context.musicxml_converter == Some(MusicXmlConverter::Ossia);
+                if direct_musicxml
+                    && !matches!(format, InputFormat::MusicXml | InputFormat::Mxl)
+                    && midi_xml.is_none()
+                {
+                    return Err(AppError::invalid(
+                        "Ossia MusicXML conversion requires MusicXML input or a MIDI notation engine that produces MusicXML",
+                    ));
+                }
+                direct_musicxml_used = direct_musicxml;
+                let xml = midi_xml
+                    .as_deref()
+                    .or(extracted.as_deref())
+                    .unwrap_or(input);
+                // Preflight and source-path removal must see the same Unicode
+                // document as the worker, including for compressed scores.
+                let decoded;
+                let xml = if direct_musicxml {
+                    decoded = musicxml_direct::decode_input(xml)?;
+                    decoded.as_bytes()
+                } else {
+                    xml
+                };
+                let input = source::strip_musicxml_source_paths(xml);
                 let overfull = musicxml_direct::overfull_measures(&input, context)?;
                 if !overfull.is_empty() {
                     let shown = overfull
@@ -447,16 +465,6 @@ impl Engine {
                         .join(", ");
                     losses.push(format!(
                         "MusicXML measures exceed the time signature ({shown}); timing and page layout may be incorrect"
-                    ));
-                }
-                let direct_musicxml = context.musicxml_converter == Some(MusicXmlConverter::Ossia)
-                    && (matches!(format, InputFormat::MusicXml | InputFormat::Mxl)
-                        || midi_xml.is_some());
-                direct_musicxml_used = direct_musicxml;
-                if context.musicxml_converter == Some(MusicXmlConverter::Ossia) && !direct_musicxml
-                {
-                    return Err(AppError::invalid(
-                        "Ossia MusicXML conversion requires MusicXML input or a MIDI notation engine that produces MusicXML",
                     ));
                 }
                 if direct_musicxml {
