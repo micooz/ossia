@@ -25,7 +25,9 @@ test('shows the audio model requirement and opens the transcription example', as
   const group = page
     .locator('.skills-group')
     .filter({ has: page.getByRole('heading', { name: '扒谱' }) });
-  await expect(group).toContainText('在「音频转谱」中开启任意模型服务，才能有效使用此功能。');
+  await expect(group).toContainText(
+    '从音频扒谱需开启「音频转谱」模型服务。根据画面扒谱需 Agent 支持视频分析。',
+  );
   await group.getByRole('button', { name: '音频转谱 技能描述' }).click();
   const demo = page.getByRole('dialog', { name: /音频转谱案例演示/ });
   await expect(demo).toContainText('The Farewell.wav');

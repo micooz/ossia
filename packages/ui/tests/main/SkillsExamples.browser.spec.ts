@@ -18,6 +18,24 @@ test('import examples show the attached file and skill name', async ({ page }) =
   }
 });
 
+test('previews a performance video frame and its transcribed score', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await openSkills(page);
+  await page.getByRole('button', { name: '从演奏视频扒谱 技能描述' }).click();
+  const demo = page.getByRole('dialog', { name: /从演奏视频扒谱案例演示/ });
+  const video = demo.getByRole('button', { name: /Sea-of-Sorrow.*mp4/ });
+  await video.click();
+  const viewer = page.getByRole('dialog', { name: /Sea-of-Sorrow.*mp4/ });
+  const frame = viewer.getByRole('img');
+  await expect(frame).toHaveAttribute('src', /transcribe-video.*frame\.webp/);
+  await frame.evaluate((img: HTMLImageElement) => img.decode());
+  await viewer.getByRole('button', { name: '关闭' }).click();
+  await expect(video).toBeFocused();
+  const score = demo.getByRole('img', { name: '成品乐谱' });
+  await expect(score).toHaveAttribute('src', /transcribe-video.*result\.webp/);
+  await score.evaluate((img: HTMLImageElement) => img.decode());
+});
+
 test('previews input and exported PDF pages and returns focus', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await openSkills(page);
@@ -463,7 +481,7 @@ test('each built-in example opens its own result image', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await openSkills(page);
   const examples = page.locator('.skills-example-button');
-  await expect(examples).toHaveCount(17);
+  await expect(examples).toHaveCount(18);
   const sources = new Set<string>();
   for (const example of await examples.all()) {
     await example.click();

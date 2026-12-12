@@ -22,7 +22,8 @@ export const zhCN: Record<MessageKey, string> = {
   skillsCreate: '找谱与导入',
   skillsCreateNotice: '在「乐谱识别」中开启任意模型服务，可加速图片和 PDF 乐谱导入。',
   skillsTranscribe: '扒谱',
-  skillsTranscribeNotice: '在「音频转谱」中开启任意模型服务，才能有效使用此功能。',
+  skillsTranscribeNotice:
+    '从音频扒谱需开启「音频转谱」模型服务。根据画面扒谱需 Agent 支持视频分析。',
   skillsViewImage: '查看大图',
   skillsPreviousPage: '上一页',
   skillsNextPage: '下一页',

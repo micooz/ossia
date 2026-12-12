@@ -60,6 +60,16 @@ turns = [
 ]
 attachment = "The Farewell.wav"
 
+[[groups.skills]]
+id = "transcribe-video"
+title = { "zh-CN" = "从演奏视频扒谱", "en-US" = "Transcribe a performance video" }
+description = { "zh-CN" = "从视频中的瀑布流、亮键、谱面或音频提取音符，整理成可编辑的乐谱。", "en-US" = "Turn falling notes, highlighted keys, visible notation or audio in a video into an editable score." }
+turns = [
+  { prompt = { "zh-CN" = "扒谱", "en-US" = "Transcribe this performance." }, reply = { "zh-CN" = "我从瀑布流中提取了 285 个音，结合音频核对音高，整理成两页、34 小节的双手钢琴谱。保留了中段的旋律变化和结尾的渐慢。力度、踏板和部分声部的时值是估计的。", "en-US" = "I extracted 285 notes from the falling bars, checked the pitches against the audio and wrote out 34 measures of piano music across two pages. I kept the melodic variations in the middle and the slowdown at the end. Dynamics, pedaling and some note lengths are estimates." }, scoreImage = "transcribe-video/assets/result.webp", scoreTitle = "Sea of Sorrow（Silksong）" },
+]
+attachment = "Silksong-Sea-of-Sorrow-Piano-720p.mp4"
+attachmentPreview = ["transcribe-video/assets/frame.webp"]
+
 [[groups]]
 category = "learn"
 

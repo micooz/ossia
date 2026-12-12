@@ -15,6 +15,7 @@ export async function openSkills(page: import('@playwright/test').Page, reorder 
       'import-musicxml': { 'zh-CN': '导入 MusicXML 文件', 'en-US': 'Import a MusicXML file' },
       'import-midi': { 'zh-CN': '导入 MIDI 文件', 'en-US': 'Import a MIDI file' },
       'transcribe-audio': { 'zh-CN': '音频转谱', 'en-US': 'Transcribe audio' },
+      'transcribe-video': { 'zh-CN': '从演奏视频扒谱', 'en-US': 'Transcribe a performance video' },
     };
     const existingScores: Record<string, string> = {
       'read-passage': 'read-passage',
@@ -34,13 +35,18 @@ export async function openSkills(page: import('@playwright/test').Page, reorder 
       'import-musicxml': '校园晨曲-带歌词.musicxml',
       'import-midi': '黄昏练习-合奏.mid',
       'transcribe-audio': 'The Farewell.wav',
+      'transcribe-video': 'Silksong-Sea-of-Sorrow-Piano-720p.mp4',
+    };
+    const attachmentPreviews: Record<string, string[]> = {
+      'import-pdf': ['import-pdf/assets/source-pdf-1.webp'],
+      'transcribe-video': ['transcribe-video/assets/frame.webp'],
     };
     const groups = [
       {
         category: 'create',
         skills: ['create-score', 'import-image', 'import-pdf', 'import-musicxml', 'import-midi'],
       },
-      { category: 'transcribe', skills: ['transcribe-audio'] },
+      { category: 'transcribe', skills: ['transcribe-audio', 'transcribe-video'] },
       { category: 'learn', skills: ['read-passage', 'analyze-key-transpose', 'analyze-harmony'] },
       { category: 'arrange', skills: ['arrange-four-hands', 'arrange-guitar'] },
       { category: 'convert', skills: ['arrange-jianpu'] },
@@ -111,7 +117,7 @@ export async function openSkills(page: import('@playwright/test').Page, reorder 
           },
         ],
         attachment: attachments[id] ?? null,
-        attachmentPreview: id === 'import-pdf' ? ['import-pdf/assets/source-pdf-1.webp'] : [],
+        attachmentPreview: attachmentPreviews[id] ?? [],
         initialScore: existingScores[id]
           ? `${existingScores[id]}/assets/${id === 'analyze-harmony' ? 'input.webp' : 'result.webp'}`
           : null,

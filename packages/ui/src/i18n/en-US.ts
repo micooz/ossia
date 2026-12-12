@@ -23,7 +23,7 @@ export const enUS = {
     'Enable a model service in Score recognition to speed up importing score images and PDFs.',
   skillsTranscribe: 'Transcribe',
   skillsTranscribeNotice:
-    'Enable a model service in Audio transcription to use this feature effectively.',
+    'Audio transcription requires an enabled model service. Transcribing from visual cues requires an agent that can analyze video frames.',
   skillsViewImage: 'View full image',
   skillsPreviousPage: 'Previous page',
   skillsNextPage: 'Next page',
