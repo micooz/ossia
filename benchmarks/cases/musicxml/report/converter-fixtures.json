@@ -1,11 +1,23 @@
 {
-  "measured_on": "2026-12-10",
-  "executable_sha256": "049c20bd4e530ef01504a80eb7ceda2e8e7f6a8beb93c470802c5a5e6868875c",
+  "schema_version": 1,
+  "measured_on": "2026-12-11T15:08:00.399405+00:00",
+  "commit": "e2254e8a5a8c59056821ea256e30363b8d63ef02",
+  "worktree_dirty": true,
+  "tracked_diff_sha256": "385540c813bd3e8427aa5814c892e3f5c7c6937a565e19bd2fbf7edce3f09ecc",
+  "executable_sha256": "d3e1940b1a9588f4e01dc27196b4e5e71beef3045f767fe5ae4f420edbcc515c",
+  "lilypond_sha256": "c6201383c43964d85fbd8e7c477b3b4c6033885cda1c28eef2ffecb5f3ed9258",
+  "musicxml2ly_sha256": "523232bc38f588018776414b2a0473ad40753269bd1e617c61bc231d0ffb6946",
   "engine_resources_sha256": "f4e7eccb5f81a76a1e4a70cd91a72dcd38793089b110e1c82e32331786600edd",
-  "runner_sha256": "18497f2fb15f50d87fdc7cfda788639ee158865bbb2c05249b6a91023868c823",
+  "runner_sha256": "e0a27161ee66b9151accd339eaa2ee22e3d1a6192b8077bc74897cbc295747b1",
   "audit_sha256": "590b0a430fb94ab3034725807b2eae6719ee4151e41fa97cefe253ea5640c654",
-  "source_state": "dirty workspace; fixture and executable hashes do not reconstruct the exact source tree",
-  "check_exit": 1,
+  "probe_sha256": {
+    "extract.ily": "7a3da15e12fafacb4c4078c7ceff794bc85829c77dd27301b9283f74cf697009",
+    "tablature.ily": "15dab43735ce99f4811b6cc13759b1e9d9ea7a842950d8d26ded61fc5494f379"
+  },
+  "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "machine": "arm64",
+  "python": "3.13.11",
+  "check_passed": false,
   "cases": [
     {
       "fixture": "expressions.musicxml",
@@ -301,7 +313,6 @@
       "converter": "ossia",
       "convert_exit": 0,
       "probe_exit": 0,
-      "overlapping_slurs": true,
       "probe_rejections": [],
       "audit": {
         "source_notes": 5,
@@ -326,7 +337,8 @@
         "dest_clefs_including_initial_mapped": 1,
         "clefs_matched": 1,
         "unmapped_dest_clef_staffs": []
-      }
+      },
+      "overlapping_slurs": true
     },
     {
       "fixture": "overlapping-slurs.musicxml",

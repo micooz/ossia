@@ -3,14 +3,14 @@
   "runs": [
     {
       "label": "MIDI 网格",
-      "manifest_sha256": "5d4b20519c5f0a07808ecb1a789da5f221b8c043650d17da716296d85749b0ab",
+      "manifest_sha256": "662eb5c7604afcaabd1ff31aa8f053d82ebb0fd0f04342fe02efba01c17d641f",
       "metrics_sha256": "aaff57923b728165ecff4ab38a865905c012d0182a3ad446476832d6466715a0",
-      "audio_metrics_sha256": "69949e4d6cff928a330ba43e470e568468790f1849f2aa725c86d3a5908c87a1",
-      "runner_sha256": "44f0334379c8887794f141a8fcf2277caa8ae3f70271254fe673320aa335a974",
-      "commit": "e2254e8a5a8c59056821ea256e30363b8d63ef02",
-      "tracked_diff_sha256": "cbd08f6302ebab30b4c41bde4e0996738c6bb579c95e70aba5c5eee7cddbf104",
+      "audio_metrics_sha256": "b419245e8e7127105f81bb1fe4386c218dc47a66817c2b3d339cea7cdbdf7465",
+      "runner_sha256": "236e8f61993ad54db81a3d06fe45cf7c96a48f80f8daf408939300ff1481fe6a",
+      "commit": "b94064418cb1199d25665923b239b5947b9e72f7",
+      "tracked_diff_sha256": "b5c2890078f5f4e1083c85338c9c5068719464e4f680069386a1076f31370084",
       "worktree_dirty": true,
-      "cli_sha256": "275b79960cc4985a09788625e004db96ad93bce2dc777c8f8562a3d247cfe95c",
+      "cli_sha256": "d3e1940b1a9588f4e01dc27196b4e5e71beef3045f767fe5ae4f420edbcc515c",
       "engine_manifest_sha256": "f4e7eccb5f81a76a1e4a70cd91a72dcd38793089b110e1c82e32331786600edd",
       "beat_model_sha256": null,
       "duet_model_sha256": null,
@@ -33,11 +33,11 @@
           "split": "development",
           "status": "ok",
           "stage": "complete",
-          "seconds": 5.13,
+          "seconds": 8.72,
           "input_sha256": {
             "input": "a631be0146507271654efed91b0dc1d93aee47baa1f001463731274c0ed1b2b3",
             "reference_midi": "a631be0146507271654efed91b0dc1d93aee47baa1f001463731274c0ed1b2b3",
-            "reference_visual": "3ccc4b0f2a6bc9e2225cdf5dc2eedf5d049e573aed37ce85f4e836d3d48e3aa3"
+            "reference_visual": "052474204448a9f3a649be723458ed5166acb0e099e70199235d2fae742e7844"
           },
           "metrics": {
             "pitch_multiset": {
@@ -167,13 +167,35 @@
             "reference": 0,
             "output": 0
           },
-          "meter_reference": [["0", "3", "4"]],
-          "meter_output": [["0", "3", "4"]],
-          "key_reference": [["0", "G"]],
-          "key_output": [["0", "G"]],
+          "meter_reference": [
+            [
+              "0",
+              "3",
+              "4"
+            ]
+          ],
+          "meter_output": [
+            [
+              "0",
+              "3",
+              "4"
+            ]
+          ],
+          "key_reference": [
+            [
+              "0",
+              "G"
+            ]
+          ],
+          "key_output": [
+            [
+              "0",
+              "G"
+            ]
+          ],
           "artifact_sha256": {
             "output.mid": "bb40830155e2c4c6b408dd2e63239d4de9ce73eb9822de7d09f007401c38280e",
-            "output.pdf": "863793591ab3667ee2e3a3853fc789a5459e79a9aa5c529a64316708fea8f985",
+            "output.pdf": "80c816fc95c276761c19d043caeedc0a6f36ee5c54970a19631c0e1924fe011c",
             "output.ly": "1f79908fc4d10b38a1bf28f588a6e07dae7706fca871e3ed24e3fba61fa450eb"
           },
           "error_present": false,
@@ -201,7 +223,7 @@
               "sha256": "a631be0146507271654efed91b0dc1d93aee47baa1f001463731274c0ed1b2b3"
             },
             "reference_visual": {
-              "sha256": "3ccc4b0f2a6bc9e2225cdf5dc2eedf5d049e573aed37ce85f4e836d3d48e3aa3"
+              "sha256": "052474204448a9f3a649be723458ed5166acb0e099e70199235d2fae742e7844"
             }
           },
           "midiNotation": {
@@ -210,7 +232,7 @@
           },
           "exports_sha256": {
             "output.ly": "1f79908fc4d10b38a1bf28f588a6e07dae7706fca871e3ed24e3fba61fa450eb",
-            "output.pdf": "863793591ab3667ee2e3a3853fc789a5459e79a9aa5c529a64316708fea8f985",
+            "output.pdf": "80c816fc95c276761c19d043caeedc0a6f36ee5c54970a19631c0e1924fe011c",
             "output.mid": "bb40830155e2c4c6b408dd2e63239d4de9ce73eb9822de7d09f007401c38280e"
           },
           "export_integrity": {
@@ -225,11 +247,11 @@
           "split": "development",
           "status": "ok",
           "stage": "complete",
-          "seconds": 2.54,
+          "seconds": 5.86,
           "input_sha256": {
             "input": "6823df65eb270659018640316cf46ca13cea9d22de1f796c223cda89547422b5",
             "reference_midi": "6823df65eb270659018640316cf46ca13cea9d22de1f796c223cda89547422b5",
-            "reference_visual": "d3949bff2823aa3a8e6d62be633eb230115c39c459889dbf0c0c1ad786cd365a"
+            "reference_visual": "acf3a39a5cd960430f502c37a83d62a3110e9e8b31d609a484d3c27359f7746c"
           },
           "metrics": {
             "pitch_multiset": {
@@ -359,13 +381,35 @@
             "reference": 0,
             "output": 0
           },
-          "meter_reference": [["0", "4", "4"]],
-          "meter_output": [["0", "4", "4"]],
-          "key_reference": [["0", "C"]],
-          "key_output": [["0", "C"]],
+          "meter_reference": [
+            [
+              "0",
+              "4",
+              "4"
+            ]
+          ],
+          "meter_output": [
+            [
+              "0",
+              "4",
+              "4"
+            ]
+          ],
+          "key_reference": [
+            [
+              "0",
+              "C"
+            ]
+          ],
+          "key_output": [
+            [
+              "0",
+              "C"
+            ]
+          ],
           "artifact_sha256": {
             "output.mid": "eb9d5032e4fbace5384ef4b4ea98dd6728759b96fb13d7c0976b1c93818ae065",
-            "output.pdf": "aa17fffdc95b2819f62eeec187d555a89d6ae843ade787b65a87828de5dffb9a",
+            "output.pdf": "0a54889a94deaaf632a1eb56a7b9c6c95e2071d873ffae9f3a30adf17f25c3e5",
             "output.ly": "0872c89f6625ce3cb117ffcf0f3e85d8f50ed9b62e3bab6a692fb18eaa339156"
           },
           "error_present": false,
@@ -393,7 +437,7 @@
               "sha256": "6823df65eb270659018640316cf46ca13cea9d22de1f796c223cda89547422b5"
             },
             "reference_visual": {
-              "sha256": "d3949bff2823aa3a8e6d62be633eb230115c39c459889dbf0c0c1ad786cd365a"
+              "sha256": "acf3a39a5cd960430f502c37a83d62a3110e9e8b31d609a484d3c27359f7746c"
             }
           },
           "midiNotation": {
@@ -402,7 +446,7 @@
           },
           "exports_sha256": {
             "output.ly": "0872c89f6625ce3cb117ffcf0f3e85d8f50ed9b62e3bab6a692fb18eaa339156",
-            "output.pdf": "aa17fffdc95b2819f62eeec187d555a89d6ae843ade787b65a87828de5dffb9a",
+            "output.pdf": "0a54889a94deaaf632a1eb56a7b9c6c95e2071d873ffae9f3a30adf17f25c3e5",
             "output.mid": "eb9d5032e4fbace5384ef4b4ea98dd6728759b96fb13d7c0976b1c93818ae065"
           },
           "export_integrity": {
@@ -417,11 +461,11 @@
           "split": "development",
           "status": "ok",
           "stage": "complete",
-          "seconds": 2.08,
+          "seconds": 3.64,
           "input_sha256": {
             "input": "18fbcfb49f7fd896111a2b89007b05fc546f53da4ec5eef83ab911f92908247c",
             "reference_midi": "18fbcfb49f7fd896111a2b89007b05fc546f53da4ec5eef83ab911f92908247c",
-            "reference_visual": "3256257201b4967e8fdc4ef5021cc3caf2bc2c00837d536989aa3f0f7d53c1ea"
+            "reference_visual": "c5e558e7510123c54956c2cb29521864bee4a878f1761048995370ab2983a639"
           },
           "metrics": {
             "pitch_multiset": {
@@ -551,13 +595,35 @@
             "reference": 0,
             "output": 0
           },
-          "meter_reference": [["0", "3", "4"]],
-          "meter_output": [["0", "3", "4"]],
-          "key_reference": [["0", "G"]],
-          "key_output": [["0", "G"]],
+          "meter_reference": [
+            [
+              "0",
+              "3",
+              "4"
+            ]
+          ],
+          "meter_output": [
+            [
+              "0",
+              "3",
+              "4"
+            ]
+          ],
+          "key_reference": [
+            [
+              "0",
+              "G"
+            ]
+          ],
+          "key_output": [
+            [
+              "0",
+              "G"
+            ]
+          ],
           "artifact_sha256": {
             "output.mid": "c44410b3e54f6295c987934a483eff242a326b4855eb13c77753ddc7529f7ddf",
-            "output.pdf": "37c0ef557afda48d13fd963f2d6071f8369a3a5a0173615ca37e815a9908d0c7",
+            "output.pdf": "21f20f1723fb98f119a79ac4be31e89b892c353555d44419a7c10012becd6a0a",
             "output.ly": "16b137fba1e79a8a87b64889c4845904ac02aeeac5f7909d0df18436df5e44af"
           },
           "error_present": false,
@@ -585,7 +651,7 @@
               "sha256": "18fbcfb49f7fd896111a2b89007b05fc546f53da4ec5eef83ab911f92908247c"
             },
             "reference_visual": {
-              "sha256": "3256257201b4967e8fdc4ef5021cc3caf2bc2c00837d536989aa3f0f7d53c1ea"
+              "sha256": "c5e558e7510123c54956c2cb29521864bee4a878f1761048995370ab2983a639"
             }
           },
           "midiNotation": {
@@ -594,7 +660,7 @@
           },
           "exports_sha256": {
             "output.ly": "16b137fba1e79a8a87b64889c4845904ac02aeeac5f7909d0df18436df5e44af",
-            "output.pdf": "37c0ef557afda48d13fd963f2d6071f8369a3a5a0173615ca37e815a9908d0c7",
+            "output.pdf": "21f20f1723fb98f119a79ac4be31e89b892c353555d44419a7c10012becd6a0a",
             "output.mid": "c44410b3e54f6295c987934a483eff242a326b4855eb13c77753ddc7529f7ddf"
           },
           "export_integrity": {
@@ -609,11 +675,11 @@
           "split": "development",
           "status": "ok",
           "stage": "complete",
-          "seconds": 2.1,
+          "seconds": 3.73,
           "input_sha256": {
             "input": "addb513345465e1f2d5920749325c29090923add479bb9531599101b99c2f893",
             "reference_midi": "addb513345465e1f2d5920749325c29090923add479bb9531599101b99c2f893",
-            "reference_visual": "728318c5ced48e63914e4e75a8e6baa1bdf55b4db08381c905c70f8cb28bb8dd"
+            "reference_visual": "c6310834169f31bc60d6bdcd0db4e76f7fa4bd388e03d4ea2ec1965de3960aab"
           },
           "metrics": {
             "pitch_multiset": {
@@ -743,13 +809,35 @@
             "reference": 0,
             "output": 0
           },
-          "meter_reference": [["0", "4", "4"]],
-          "meter_output": [["0", "4", "4"]],
-          "key_reference": [["0", "C"]],
-          "key_output": [["0", "C"]],
+          "meter_reference": [
+            [
+              "0",
+              "4",
+              "4"
+            ]
+          ],
+          "meter_output": [
+            [
+              "0",
+              "4",
+              "4"
+            ]
+          ],
+          "key_reference": [
+            [
+              "0",
+              "C"
+            ]
+          ],
+          "key_output": [
+            [
+              "0",
+              "C"
+            ]
+          ],
           "artifact_sha256": {
             "output.mid": "fdec12f0c6d565de7c67ebc253dc4978cb2cc5231cdbf30cdb36b215ed626a48",
-            "output.pdf": "a309f1fa2fed0c758c845462bdd0fa016a3465697531498be623527de0ff151a",
+            "output.pdf": "7239fd2c47aa9f2591bf97f3b0704654dc045ad57e027bc5023fe7040a89a241",
             "output.ly": "a5717bf2918e19251da2b561f4f548a52988efc91005326b3216678329941b29"
           },
           "error_present": false,
@@ -777,7 +865,7 @@
               "sha256": "addb513345465e1f2d5920749325c29090923add479bb9531599101b99c2f893"
             },
             "reference_visual": {
-              "sha256": "728318c5ced48e63914e4e75a8e6baa1bdf55b4db08381c905c70f8cb28bb8dd"
+              "sha256": "c6310834169f31bc60d6bdcd0db4e76f7fa4bd388e03d4ea2ec1965de3960aab"
             }
           },
           "midiNotation": {
@@ -786,7 +874,7 @@
           },
           "exports_sha256": {
             "output.ly": "a5717bf2918e19251da2b561f4f548a52988efc91005326b3216678329941b29",
-            "output.pdf": "a309f1fa2fed0c758c845462bdd0fa016a3465697531498be623527de0ff151a",
+            "output.pdf": "7239fd2c47aa9f2591bf97f3b0704654dc045ad57e027bc5023fe7040a89a241",
             "output.mid": "fdec12f0c6d565de7c67ebc253dc4978cb2cc5231cdbf30cdb36b215ed626a48"
           },
           "export_integrity": {
@@ -801,11 +889,11 @@
           "split": "development",
           "status": "ok",
           "stage": "complete",
-          "seconds": 2.39,
+          "seconds": 3.66,
           "input_sha256": {
             "input": "9c9f8b901f1da5155f2f26bc4fe6bc566ce878f9102adc7c9d8132480c1306c3",
             "reference_midi": "9c9f8b901f1da5155f2f26bc4fe6bc566ce878f9102adc7c9d8132480c1306c3",
-            "reference_visual": "61de09aa0e3c80f5d71f728d97a5793b7eca8ea52e3039705ec07afb21de51b6"
+            "reference_visual": "7578b31ea22d3416b06dd6fd70d544b5a63abf85d4a84f1ea9180980fab14000"
           },
           "metrics": {
             "pitch_multiset": {
@@ -935,13 +1023,35 @@
             "reference": 0,
             "output": 0
           },
-          "meter_reference": [["0", "3", "4"]],
-          "meter_output": [["0", "3", "4"]],
-          "key_reference": [["0", "G"]],
-          "key_output": [["0", "G"]],
+          "meter_reference": [
+            [
+              "0",
+              "3",
+              "4"
+            ]
+          ],
+          "meter_output": [
+            [
+              "0",
+              "3",
+              "4"
+            ]
+          ],
+          "key_reference": [
+            [
+              "0",
+              "G"
+            ]
+          ],
+          "key_output": [
+            [
+              "0",
+              "G"
+            ]
+          ],
           "artifact_sha256": {
             "output.mid": "581879557532dc594fbe8b9f89bebb2fcf3db87781924570fc9f21a4f8152ab0",
-            "output.pdf": "cf110fbf3c7af7b6bfa6a1d214040bba81180933a1664f98176bdd0d53f8e194",
+            "output.pdf": "0fd7903d7b03abb8c801619e89c91addd0c54d94b0f4dcc3da451ed24172ef6b",
             "output.ly": "44efb109d8b299c9c30475419946921b9c4fffee7cf0aad7b82ab127262835fb"
           },
           "error_present": false,
@@ -969,7 +1079,7 @@
               "sha256": "9c9f8b901f1da5155f2f26bc4fe6bc566ce878f9102adc7c9d8132480c1306c3"
             },
             "reference_visual": {
-              "sha256": "61de09aa0e3c80f5d71f728d97a5793b7eca8ea52e3039705ec07afb21de51b6"
+              "sha256": "7578b31ea22d3416b06dd6fd70d544b5a63abf85d4a84f1ea9180980fab14000"
             }
           },
           "midiNotation": {
@@ -978,7 +1088,7 @@
           },
           "exports_sha256": {
             "output.ly": "44efb109d8b299c9c30475419946921b9c4fffee7cf0aad7b82ab127262835fb",
-            "output.pdf": "cf110fbf3c7af7b6bfa6a1d214040bba81180933a1664f98176bdd0d53f8e194",
+            "output.pdf": "0fd7903d7b03abb8c801619e89c91addd0c54d94b0f4dcc3da451ed24172ef6b",
             "output.mid": "581879557532dc594fbe8b9f89bebb2fcf3db87781924570fc9f21a4f8152ab0"
           },
           "export_integrity": {

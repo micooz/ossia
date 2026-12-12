@@ -4,13 +4,13 @@
     {
       "label": "piano",
       "manifest_sha256": "454a7367223471711e50666aa1e1b016b4c0493052517c5b00aa892c11b55851",
-      "metrics_sha256": "577a2f69e94085fb4547c54f37d9b5332ffee90e2972f606eca6964e5db2a4bb",
-      "audio_metrics_sha256": "d3097d02e91200d9945bbb1f50fcc055f347b1346ab45aa267117725b4d912af",
-      "runner_sha256": "79507d9ff709b551435ac5449ee8b28ef8302d6c1756c0fd2b97d6253f067773",
-      "commit": "d4c04e1ff56ad0036aab512a6bcc003e772b5212",
-      "tracked_diff_sha256": "a620b6eca4c1480b00c1fa12dd7aa48209bbc9d7fbac70ea7bc1dfc18026d605",
-      "worktree_dirty": true,
-      "cli_sha256": "049c20bd4e530ef01504a80eb7ceda2e8e7f6a8beb93c470802c5a5e6868875c",
+      "metrics_sha256": "aaff57923b728165ecff4ab38a865905c012d0182a3ad446476832d6466715a0",
+      "audio_metrics_sha256": "b419245e8e7127105f81bb1fe4386c218dc47a66817c2b3d339cea7cdbdf7465",
+      "runner_sha256": "236e8f61993ad54db81a3d06fe45cf7c96a48f80f8daf408939300ff1481fe6a",
+      "commit": "748bb631c8c4759b4306e7038e9de93535afda33",
+      "tracked_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "worktree_dirty": false,
+      "cli_sha256": "d3e1940b1a9588f4e01dc27196b4e5e71beef3045f767fe5ae4f420edbcc515c",
       "engine_manifest_sha256": "f4e7eccb5f81a76a1e4a70cd91a72dcd38793089b110e1c82e32331786600edd",
       "beat_model_sha256": null,
       "duet_model_sha256": null,
@@ -21,52 +21,24 @@
       "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
       "machine": "arm64",
       "python": "3.13.11",
+      "mido": "1.3.3",
+      "scoring_environment": {
+        "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+        "machine": "arm64",
+        "python": "3.13.11",
+        "mido": "1.3.3"
+      },
       "cases": [
         {
           "id": "beethoven-10-1-mobimml",
           "group": "audio-performance",
           "split": "exploratory",
-          "midiNotation": {
-            "engine": "ossia",
-            "beatSource": "midi"
-          },
-          "files": {
-            "input": {
-              "path": "audio/maestro-asap/beethoven-10-1/audio.wav",
-              "sha256": "4b9790087c2361717fd50b27009fe7b9577fae6772c275bfdc8256fe6ca48436"
-            },
-            "performance_reference": {
-              "path": "audio/maestro-asap/beethoven-10-1/performance.mid",
-              "sha256": "944ed03d4781fa6945b712c80c6c22c2263834048779c83c5a391428d5044cbf"
-            }
-          },
-          "report": {
-            "status": "needs-confirmation",
-            "losses": [
-              "Automatic notation quantized the original MIDI timing",
-              "MIDI has no explicit instrument program for some notes; the default piano program was used",
-              "MIDI note velocities are not retained in the score",
-              "Notation uses the selected MIDI tempo and time signatures (default 120 BPM and 4/4 when missing), which may not match the performance",
-              "musicxml2ly: warning: Only up to 4 voices per staff are supported; expect wrong stem directions and collisions"
-            ],
-            "blocking": [],
-            "playbackError": null,
-            "measures": 30,
-            "voices": 8,
-            "noteEvents": 832,
-            "modelsUsed": ["mobimml-piano"],
-            "midiNotation": {
-              "beatSource": "midi",
-              "engine": "ossia"
-            },
-            "engineBuildId": null,
-            "audioModel": {
-              "adapterVersion": "1",
-              "model": "ossia-music/piano-transcription-onnx",
-              "revision": "909c172ce0fc045c2953644aa7b9c85a7d428447",
-              "runtime": "ONNX Runtime 1.31 CPU"
-            },
-            "audioSourceFormat": "midi"
+          "status": "ok",
+          "stage": "complete",
+          "seconds": 43.37,
+          "input_sha256": {
+            "input": "4b9790087c2361717fd50b27009fe7b9577fae6772c275bfdc8256fe6ca48436",
+            "performance_reference": "944ed03d4781fa6945b712c80c6c22c2263834048779c83c5a391428d5044cbf"
           },
           "transcription_metrics": {
             "onset_tolerance_seconds": 0.05,
@@ -85,15 +57,27 @@
               "precision": 0.6305841924398625,
               "recall": 0.6209813874788495,
               "f1": 0.6257459505541347
+            },
+            "diagnostics": {
+              "matched_onsets": 580,
+              "unmatched_reference": 11,
+              "unmatched_output": 2,
+              "possible_pitch_substitution_pairs": 0,
+              "unpaired_reference_after_substitution_candidates": 11,
+              "unpaired_output_after_substitution_candidates": 2,
+              "duration_mismatch_for_onset_matches": 213,
+              "matched_onset_and_duration": 367,
+              "onset_error_seconds": {
+                "count": 580,
+                "median": -0.0013020833333675,
+                "p95_absolute": 0.00911458333333
+              },
+              "duration_error_seconds": {
+                "count": 580,
+                "median": 0.01171875,
+                "p95_absolute": 0.3125
+              }
             }
-          },
-          "notation_complexity": {
-            "written_noteheads": 832,
-            "performed_attacks": 582,
-            "voices": 8,
-            "noteheads_per_attack": 1.429553264604811,
-            "source_status": "complete",
-            "performance_status": "complete"
           },
           "playback_performance_metrics": {
             "onset_tolerance_seconds": 0.05,
@@ -112,18 +96,99 @@
               "precision": 0.6237113402061856,
               "recall": 0.6142131979695431,
               "f1": 0.618925831202046
+            },
+            "diagnostics": {
+              "matched_onsets": 580,
+              "unmatched_reference": 11,
+              "unmatched_output": 2,
+              "possible_pitch_substitution_pairs": 0,
+              "unpaired_reference_after_substitution_candidates": 11,
+              "unpaired_output_after_substitution_candidates": 2,
+              "duration_mismatch_for_onset_matches": 217,
+              "matched_onset_and_duration": 363,
+              "onset_error_seconds": {
+                "count": 580,
+                "median": -0.0013020833333800001,
+                "p95_absolute": 0.0299479166669
+              },
+              "duration_error_seconds": {
+                "count": 580,
+                "median": 0.024739583333333925,
+                "p95_absolute": 0.3059895833333357
+              }
             }
           },
-          "meter_output": [["0", "4", "4"]],
+          "notation_complexity": {
+            "written_noteheads": 832,
+            "performed_attacks": 582,
+            "voices": 8,
+            "noteheads_per_attack": 1.429553264604811,
+            "source_status": "complete",
+            "performance_status": "complete"
+          },
+          "meter_output": [
+            [
+              "0",
+              "4",
+              "4"
+            ]
+          ],
           "key_output": [],
-          "status": "ok",
-          "seconds": 23.71,
+          "artifact_sha256": {
+            "transcription.mid": "3bf387e5710efa96a95ce5ee5b0975ced4645cf15331e7443be2e012339f9915",
+            "output.mid": "52a80be92620bd652a1809d0e8dac7cfaa6c3cf81146cd73472895950093c087",
+            "output.pdf": "203b936ec006e30b0d2aeada30f099f2382fa92625c3d3958e6b4f15a5892ef5",
+            "output.ly": "edf90ad468fab421fe0179d74fa7600ce09f13b42b62a71bcac6e692e6f09e3a"
+          },
+          "error_present": false,
+          "report": {
+            "status": "needs-confirmation",
+            "measures": 30,
+            "voices": 8,
+            "noteEvents": 832,
+            "modelsUsed": [
+              "mobimml-piano"
+            ],
+            "midiNotation": {
+              "beatSource": "midi",
+              "engine": "ossia"
+            },
+            "engineBuildId": null,
+            "audioSourceFormat": "midi",
+            "audioModel": {
+              "model": "ossia-music/piano-transcription-onnx",
+              "revision": "909c172ce0fc045c2953644aa7b9c85a7d428447",
+              "runtime": "ONNX Runtime 1.31 CPU",
+              "adapterVersion": "1"
+            },
+            "loss_count": 5,
+            "blocking_count": 0,
+            "playback_error": false
+          },
           "modelService": "mobimml-piano",
+          "files": {
+            "input": {
+              "sha256": "4b9790087c2361717fd50b27009fe7b9577fae6772c275bfdc8256fe6ca48436"
+            },
+            "performance_reference": {
+              "sha256": "944ed03d4781fa6945b712c80c6c22c2263834048779c83c5a391428d5044cbf"
+            }
+          },
+          "midiNotation": {
+            "engine": "ossia",
+            "beatSource": "midi"
+          },
           "exports_sha256": {
             "output.ly": "edf90ad468fab421fe0179d74fa7600ce09f13b42b62a71bcac6e692e6f09e3a",
-            "output.pdf": "68510347b1762b95b7ae9d32d5ed3bdfc0f4fed904ce2a37d9ebe19c1cbd9144",
+            "output.pdf": "203b936ec006e30b0d2aeada30f099f2382fa92625c3d3958e6b4f15a5892ef5",
             "output.mid": "52a80be92620bd652a1809d0e8dac7cfaa6c3cf81146cd73472895950093c087",
             "transcription.mid": "3bf387e5710efa96a95ce5ee5b0975ced4645cf15331e7443be2e012339f9915"
+          },
+          "export_integrity": {
+            "output.ly": "verified",
+            "output.pdf": "verified",
+            "output.mid": "verified",
+            "transcription.mid": "verified"
           }
         }
       ],

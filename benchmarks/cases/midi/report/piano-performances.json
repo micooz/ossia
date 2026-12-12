@@ -5,12 +5,12 @@
       "label": "piano",
       "manifest_sha256": "94d6710d10691e5c24b92891b188e46606c3a36dca61ebd449c17a8649ee7a55",
       "metrics_sha256": "aaff57923b728165ecff4ab38a865905c012d0182a3ad446476832d6466715a0",
-      "audio_metrics_sha256": "69949e4d6cff928a330ba43e470e568468790f1849f2aa725c86d3a5908c87a1",
-      "runner_sha256": "44f0334379c8887794f141a8fcf2277caa8ae3f70271254fe673320aa335a974",
-      "commit": "9a10cabd71bd0a947619add137437a9669d03336",
-      "tracked_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "audio_metrics_sha256": "b419245e8e7127105f81bb1fe4386c218dc47a66817c2b3d339cea7cdbdf7465",
+      "runner_sha256": "236e8f61993ad54db81a3d06fe45cf7c96a48f80f8daf408939300ff1481fe6a",
+      "commit": "748bb631c8c4759b4306e7038e9de93535afda33",
+      "tracked_diff_sha256": "dd20d83f6340d3d34e61273ee76b19961d614d49c5128ecf207bd52da6b7c0b9",
       "worktree_dirty": true,
-      "cli_sha256": "275b79960cc4985a09788625e004db96ad93bce2dc777c8f8562a3d247cfe95c",
+      "cli_sha256": "d3e1940b1a9588f4e01dc27196b4e5e71beef3045f767fe5ae4f420edbcc515c",
       "engine_manifest_sha256": "f4e7eccb5f81a76a1e4a70cd91a72dcd38793089b110e1c82e32331786600edd",
       "beat_model_sha256": {
         "beat_this_final0.onnx": "965eb62562029092f13a49651f1de5b02a19076cf07bd257fcae82edf2def66f",
@@ -40,7 +40,7 @@
           "split": "previously-seen",
           "status": "ok",
           "stage": "complete",
-          "seconds": 32.44,
+          "seconds": 114.76,
           "input_sha256": {
             "input": "1f38e29c907af9aa2f59b063b628f226ca8b0aa31e4e1a6ce629dd67548ab068",
             "reference_midi": "965a7e3fd012bf555d3732ba36709a0b1f0f013406802c79f71997f6c79c305a",
@@ -175,13 +175,30 @@
             "reference": 7,
             "output": 0
           },
-          "meter_reference": [["0", "4", "4"]],
-          "meter_output": [["0", "4", "4"]],
-          "key_reference": [["0", "C"]],
+          "meter_reference": [
+            [
+              "0",
+              "4",
+              "4"
+            ]
+          ],
+          "meter_output": [
+            [
+              "0",
+              "4",
+              "4"
+            ]
+          ],
+          "key_reference": [
+            [
+              "0",
+              "C"
+            ]
+          ],
           "key_output": [],
           "artifact_sha256": {
             "output.mid": "cd46e74cbb7b973e960f837ffbb76096f0d9f3acab682eb2229894406a4e5fdd",
-            "output.pdf": "4ed69446c606db37ab4f67efd8c28ce6c88260d148f32c5b528db7621729a14a",
+            "output.pdf": "a5ec5c5754ee31b5f0b43506f569dcc41ddd4ae4b98f77daa540c68958e1b157",
             "output.ly": "60eb98814a2b2f0123a4880e860338b9534e06fac640216b1f0fddbb6260084f"
           },
           "error_present": false,
@@ -221,7 +238,7 @@
           },
           "exports_sha256": {
             "output.ly": "60eb98814a2b2f0123a4880e860338b9534e06fac640216b1f0fddbb6260084f",
-            "output.pdf": "4ed69446c606db37ab4f67efd8c28ce6c88260d148f32c5b528db7621729a14a",
+            "output.pdf": "a5ec5c5754ee31b5f0b43506f569dcc41ddd4ae4b98f77daa540c68958e1b157",
             "output.mid": "cd46e74cbb7b973e960f837ffbb76096f0d9f3acab682eb2229894406a4e5fdd"
           },
           "export_integrity": {
@@ -236,7 +253,7 @@
           "split": "previously-seen",
           "status": "ok",
           "stage": "complete",
-          "seconds": 69.88,
+          "seconds": 144.07,
           "input_sha256": {
             "input": "1f38e29c907af9aa2f59b063b628f226ca8b0aa31e4e1a6ce629dd67548ab068",
             "reference_midi": "965a7e3fd012bf555d3732ba36709a0b1f0f013406802c79f71997f6c79c305a",
@@ -371,13 +388,30 @@
             "reference": 7,
             "output": 0
           },
-          "meter_reference": [["0", "4", "4"]],
-          "meter_output": [["0", "4", "4"]],
-          "key_reference": [["0", "C"]],
+          "meter_reference": [
+            [
+              "0",
+              "4",
+              "4"
+            ]
+          ],
+          "meter_output": [
+            [
+              "0",
+              "4",
+              "4"
+            ]
+          ],
+          "key_reference": [
+            [
+              "0",
+              "C"
+            ]
+          ],
           "key_output": [],
           "artifact_sha256": {
             "output.mid": "e626c27e83d284f56003166601e54cfb16c7f577226678f0ea7e6baeb3143484",
-            "output.pdf": "1d9a3caba889777530a8f228366a0bc5096a30e81a7d0fae613eb4d99e998a33",
+            "output.pdf": "c36b74b9903f0608d0dcb3096190c3edca382cd03f7dd8992c4f85bc53d7be91",
             "output.ly": "898ce16fa44cadfad5ea90eac3ec9fb5b672a215f98e996f467868f8dee2d552"
           },
           "error_present": false,
@@ -386,7 +420,9 @@
             "measures": null,
             "voices": 8,
             "noteEvents": 1348,
-            "modelsUsed": ["beat-this"],
+            "modelsUsed": [
+              "beat-this"
+            ],
             "midiNotation": {
               "beatSource": "beat-this",
               "engine": "ossia"
@@ -417,7 +453,7 @@
           },
           "exports_sha256": {
             "output.ly": "898ce16fa44cadfad5ea90eac3ec9fb5b672a215f98e996f467868f8dee2d552",
-            "output.pdf": "1d9a3caba889777530a8f228366a0bc5096a30e81a7d0fae613eb4d99e998a33",
+            "output.pdf": "c36b74b9903f0608d0dcb3096190c3edca382cd03f7dd8992c4f85bc53d7be91",
             "output.mid": "e626c27e83d284f56003166601e54cfb16c7f577226678f0ea7e6baeb3143484"
           },
           "export_integrity": {
@@ -432,7 +468,7 @@
           "split": "previously-seen",
           "status": "ok",
           "stage": "complete",
-          "seconds": 24.26,
+          "seconds": 58.7,
           "input_sha256": {
             "input": "1f38e29c907af9aa2f59b063b628f226ca8b0aa31e4e1a6ce629dd67548ab068",
             "reference_midi": "965a7e3fd012bf555d3732ba36709a0b1f0f013406802c79f71997f6c79c305a",
@@ -567,13 +603,35 @@
             "reference": 7,
             "output": 0
           },
-          "meter_reference": [["0", "4", "4"]],
-          "meter_output": [["0", "4", "4"]],
-          "key_reference": [["0", "C"]],
-          "key_output": [["0", "C"]],
+          "meter_reference": [
+            [
+              "0",
+              "4",
+              "4"
+            ]
+          ],
+          "meter_output": [
+            [
+              "0",
+              "4",
+              "4"
+            ]
+          ],
+          "key_reference": [
+            [
+              "0",
+              "C"
+            ]
+          ],
+          "key_output": [
+            [
+              "0",
+              "C"
+            ]
+          ],
           "artifact_sha256": {
             "output.mid": "8080734a9bfe8d5eea6f512e47ff611e5a0747f8e8a53ae89742e832caf5909e",
-            "output.pdf": "357ae7ef0566181b234fe96d03a95c533619cc3ddb387d8a110b6d4d28662d69",
+            "output.pdf": "1ab20b6136c57e7f1a1ce2210c1b673d10aed1188f387a48d22cf49d102263d9",
             "output.ly": "1d5f0d0a1725e4a3814b50d42398c62940f08686725802cb157d33db60b84f4e"
           },
           "error_present": false,
@@ -582,7 +640,9 @@
             "measures": 28,
             "voices": 8,
             "noteEvents": 771,
-            "modelsUsed": ["duet"],
+            "modelsUsed": [
+              "duet"
+            ],
             "midiNotation": {
               "engine": "duet"
             },
@@ -611,7 +671,7 @@
           },
           "exports_sha256": {
             "output.ly": "1d5f0d0a1725e4a3814b50d42398c62940f08686725802cb157d33db60b84f4e",
-            "output.pdf": "357ae7ef0566181b234fe96d03a95c533619cc3ddb387d8a110b6d4d28662d69",
+            "output.pdf": "1ab20b6136c57e7f1a1ce2210c1b673d10aed1188f387a48d22cf49d102263d9",
             "output.mid": "8080734a9bfe8d5eea6f512e47ff611e5a0747f8e8a53ae89742e832caf5909e"
           },
           "export_integrity": {
@@ -626,7 +686,7 @@
           "split": "holdout",
           "status": "ok",
           "stage": "complete",
-          "seconds": 12.24,
+          "seconds": 35.95,
           "input_sha256": {
             "input": "15831064171554f6eea441e453f0f43a31d8687bc3bddeb396b5e566f02863bf",
             "reference_midi": "7d87743b8a39064f8c46b1251bdff606f0e02fa707ba0403df2d5be7ef55e6af",
@@ -761,13 +821,30 @@
             "reference": 5,
             "output": 0
           },
-          "meter_reference": [["0", "12", "8"]],
-          "meter_output": [["0", "4", "4"]],
-          "key_reference": [["0", "E"]],
+          "meter_reference": [
+            [
+              "0",
+              "12",
+              "8"
+            ]
+          ],
+          "meter_output": [
+            [
+              "0",
+              "4",
+              "4"
+            ]
+          ],
+          "key_reference": [
+            [
+              "0",
+              "E"
+            ]
+          ],
           "key_output": [],
           "artifact_sha256": {
             "output.mid": "286fbe6aa936532b249a2aeaf3f928f096f88ca474061b3bbdb0122d4cd8427b",
-            "output.pdf": "e5dd560fa62fb6b691e584c34ddb8c61c8c38a6d04098228f967f6beee925c3a",
+            "output.pdf": "7e52b2fb95d240be5e804435bbee90642c7794682d36fc1f0357d28702551680",
             "output.ly": "cedc87275425f9f9ffee8412294c515feb38fc2f1deda4226728d98aa5d9d7a8"
           },
           "error_present": false,
@@ -807,7 +884,7 @@
           },
           "exports_sha256": {
             "output.ly": "cedc87275425f9f9ffee8412294c515feb38fc2f1deda4226728d98aa5d9d7a8",
-            "output.pdf": "e5dd560fa62fb6b691e584c34ddb8c61c8c38a6d04098228f967f6beee925c3a",
+            "output.pdf": "7e52b2fb95d240be5e804435bbee90642c7794682d36fc1f0357d28702551680",
             "output.mid": "286fbe6aa936532b249a2aeaf3f928f096f88ca474061b3bbdb0122d4cd8427b"
           },
           "export_integrity": {
@@ -822,7 +899,7 @@
           "split": "holdout",
           "status": "ok",
           "stage": "complete",
-          "seconds": 47.67,
+          "seconds": 105.54,
           "input_sha256": {
             "input": "15831064171554f6eea441e453f0f43a31d8687bc3bddeb396b5e566f02863bf",
             "reference_midi": "7d87743b8a39064f8c46b1251bdff606f0e02fa707ba0403df2d5be7ef55e6af",
@@ -957,13 +1034,30 @@
             "reference": 5,
             "output": 0
           },
-          "meter_reference": [["0", "12", "8"]],
-          "meter_output": [["0", "6", "8"]],
-          "key_reference": [["0", "E"]],
+          "meter_reference": [
+            [
+              "0",
+              "12",
+              "8"
+            ]
+          ],
+          "meter_output": [
+            [
+              "0",
+              "6",
+              "8"
+            ]
+          ],
+          "key_reference": [
+            [
+              "0",
+              "E"
+            ]
+          ],
           "key_output": [],
           "artifact_sha256": {
             "output.mid": "c7506e9bc4cb41c3a5d1ce989b3ab22fb0a7fd79b2b4e37d9497a6a277c4e208",
-            "output.pdf": "7c8512239754b94a307b60049acb2295042b054968fdb1e70a7def0d7674c020",
+            "output.pdf": "d09273a16d3eb7bec245e37dad3d317fa994347aceaff953e1e4d85dab92e4dd",
             "output.ly": "760174960022ab921e5df5f065ce713e2da25714c31d57f9efca69bf6fa35ba1"
           },
           "error_present": false,
@@ -972,7 +1066,9 @@
             "measures": 50,
             "voices": 8,
             "noteEvents": 746,
-            "modelsUsed": ["beat-this"],
+            "modelsUsed": [
+              "beat-this"
+            ],
             "midiNotation": {
               "beatSource": "beat-this",
               "engine": "ossia"
@@ -1003,7 +1099,7 @@
           },
           "exports_sha256": {
             "output.ly": "760174960022ab921e5df5f065ce713e2da25714c31d57f9efca69bf6fa35ba1",
-            "output.pdf": "7c8512239754b94a307b60049acb2295042b054968fdb1e70a7def0d7674c020",
+            "output.pdf": "d09273a16d3eb7bec245e37dad3d317fa994347aceaff953e1e4d85dab92e4dd",
             "output.mid": "c7506e9bc4cb41c3a5d1ce989b3ab22fb0a7fd79b2b4e37d9497a6a277c4e208"
           },
           "export_integrity": {
@@ -1018,7 +1114,7 @@
           "split": "holdout",
           "status": "ok",
           "stage": "complete",
-          "seconds": 14.3,
+          "seconds": 33.94,
           "input_sha256": {
             "input": "15831064171554f6eea441e453f0f43a31d8687bc3bddeb396b5e566f02863bf",
             "reference_midi": "7d87743b8a39064f8c46b1251bdff606f0e02fa707ba0403df2d5be7ef55e6af",
@@ -1153,13 +1249,35 @@
             "reference": 5,
             "output": 0
           },
-          "meter_reference": [["0", "12", "8"]],
-          "meter_output": [["0", "12", "8"]],
-          "key_reference": [["0", "E"]],
-          "key_output": [["0", "E"]],
+          "meter_reference": [
+            [
+              "0",
+              "12",
+              "8"
+            ]
+          ],
+          "meter_output": [
+            [
+              "0",
+              "12",
+              "8"
+            ]
+          ],
+          "key_reference": [
+            [
+              "0",
+              "E"
+            ]
+          ],
+          "key_output": [
+            [
+              "0",
+              "E"
+            ]
+          ],
           "artifact_sha256": {
             "output.mid": "752f02664d512b3d41692b74cb1733e5362d0b78f983e3dbf39843e04259c1d8",
-            "output.pdf": "f3207d17b4ac8ef1f425e69cc27a96eff796ce7dbfcd2818a6949eeda7e66132",
+            "output.pdf": "4aba8acf12f5936cfee9da4d78afc4ce03728fa6297a60873914f69ed32302fd",
             "output.ly": "d23c04e60ffd3d07890d6d9e6c90cc332d452a3d3199a8304140eddd4809a749"
           },
           "error_present": false,
@@ -1168,7 +1286,9 @@
             "measures": 25,
             "voices": 6,
             "noteEvents": 486,
-            "modelsUsed": ["duet"],
+            "modelsUsed": [
+              "duet"
+            ],
             "midiNotation": {
               "engine": "duet"
             },
@@ -1197,7 +1317,7 @@
           },
           "exports_sha256": {
             "output.ly": "d23c04e60ffd3d07890d6d9e6c90cc332d452a3d3199a8304140eddd4809a749",
-            "output.pdf": "f3207d17b4ac8ef1f425e69cc27a96eff796ce7dbfcd2818a6949eeda7e66132",
+            "output.pdf": "4aba8acf12f5936cfee9da4d78afc4ce03728fa6297a60873914f69ed32302fd",
             "output.mid": "752f02664d512b3d41692b74cb1733e5362d0b78f983e3dbf39843e04259c1d8"
           },
           "export_integrity": {
@@ -1212,7 +1332,7 @@
           "split": "holdout",
           "status": "ok",
           "stage": "complete",
-          "seconds": 12.34,
+          "seconds": 25.48,
           "input_sha256": {
             "input": "6f567f320ac2cd49d8aff46f73d41056892d8a52a2124a5b56cb5aa0488fc995",
             "reference_midi": "7d87743b8a39064f8c46b1251bdff606f0e02fa707ba0403df2d5be7ef55e6af",
@@ -1347,13 +1467,30 @@
             "reference": 5,
             "output": 0
           },
-          "meter_reference": [["0", "12", "8"]],
-          "meter_output": [["0", "4", "4"]],
-          "key_reference": [["0", "E"]],
+          "meter_reference": [
+            [
+              "0",
+              "12",
+              "8"
+            ]
+          ],
+          "meter_output": [
+            [
+              "0",
+              "4",
+              "4"
+            ]
+          ],
+          "key_reference": [
+            [
+              "0",
+              "E"
+            ]
+          ],
           "key_output": [],
           "artifact_sha256": {
             "output.mid": "61d38903729fb2f344802ead022701bedf9a8aa88e54750e5aaf55cc8198fc56",
-            "output.pdf": "98330538f9208ff90813f41d7cc0aa9ab9c01292aad4dead0ef865c67caf0813",
+            "output.pdf": "c27ac16a3f7c0d16218cd26693ca4c63d6107de5d28bc526a1764953ac48109c",
             "output.ly": "e9b49673e4b0c32d1368d2a8900c83c3ab7e7fffa8002416f112ae614d60286d"
           },
           "error_present": false,
@@ -1393,7 +1530,7 @@
           },
           "exports_sha256": {
             "output.ly": "e9b49673e4b0c32d1368d2a8900c83c3ab7e7fffa8002416f112ae614d60286d",
-            "output.pdf": "98330538f9208ff90813f41d7cc0aa9ab9c01292aad4dead0ef865c67caf0813",
+            "output.pdf": "c27ac16a3f7c0d16218cd26693ca4c63d6107de5d28bc526a1764953ac48109c",
             "output.mid": "61d38903729fb2f344802ead022701bedf9a8aa88e54750e5aaf55cc8198fc56"
           },
           "export_integrity": {
@@ -1408,7 +1545,7 @@
           "split": "holdout",
           "status": "ok",
           "stage": "complete",
-          "seconds": 43.91,
+          "seconds": 74.93,
           "input_sha256": {
             "input": "6f567f320ac2cd49d8aff46f73d41056892d8a52a2124a5b56cb5aa0488fc995",
             "reference_midi": "7d87743b8a39064f8c46b1251bdff606f0e02fa707ba0403df2d5be7ef55e6af",
@@ -1543,13 +1680,30 @@
             "reference": 5,
             "output": 0
           },
-          "meter_reference": [["0", "12", "8"]],
-          "meter_output": [["0", "6", "8"]],
-          "key_reference": [["0", "E"]],
+          "meter_reference": [
+            [
+              "0",
+              "12",
+              "8"
+            ]
+          ],
+          "meter_output": [
+            [
+              "0",
+              "6",
+              "8"
+            ]
+          ],
+          "key_reference": [
+            [
+              "0",
+              "E"
+            ]
+          ],
           "key_output": [],
           "artifact_sha256": {
             "output.mid": "9328aed6a4fc8be5edea81a834b1201c8c83b2ccb42d8a7ccef3d97916840746",
-            "output.pdf": "7dc8f701157f544c2b61e9e5c9c1e68cf6a98df55170f5844ad89ea1fc1dee13",
+            "output.pdf": "6a1e09b0aa43b9bf54ef798dea631df508f257bc0ef783e8480e909a3e779924",
             "output.ly": "b41f8e274f4baf26773ad62e9ba78830ef46a2fc4c72fe61d7b33aaf92988f81"
           },
           "error_present": false,
@@ -1558,7 +1712,9 @@
             "measures": 47,
             "voices": 7,
             "noteEvents": 609,
-            "modelsUsed": ["beat-this"],
+            "modelsUsed": [
+              "beat-this"
+            ],
             "midiNotation": {
               "beatSource": "beat-this",
               "engine": "ossia"
@@ -1589,7 +1745,7 @@
           },
           "exports_sha256": {
             "output.ly": "b41f8e274f4baf26773ad62e9ba78830ef46a2fc4c72fe61d7b33aaf92988f81",
-            "output.pdf": "7dc8f701157f544c2b61e9e5c9c1e68cf6a98df55170f5844ad89ea1fc1dee13",
+            "output.pdf": "6a1e09b0aa43b9bf54ef798dea631df508f257bc0ef783e8480e909a3e779924",
             "output.mid": "9328aed6a4fc8be5edea81a834b1201c8c83b2ccb42d8a7ccef3d97916840746"
           },
           "export_integrity": {
@@ -1604,7 +1760,7 @@
           "split": "holdout",
           "status": "ok",
           "stage": "complete",
-          "seconds": 14.35,
+          "seconds": 28.36,
           "input_sha256": {
             "input": "6f567f320ac2cd49d8aff46f73d41056892d8a52a2124a5b56cb5aa0488fc995",
             "reference_midi": "7d87743b8a39064f8c46b1251bdff606f0e02fa707ba0403df2d5be7ef55e6af",
@@ -1739,13 +1895,35 @@
             "reference": 5,
             "output": 0
           },
-          "meter_reference": [["0", "12", "8"]],
-          "meter_output": [["0", "12", "8"]],
-          "key_reference": [["0", "E"]],
-          "key_output": [["0", "E"]],
+          "meter_reference": [
+            [
+              "0",
+              "12",
+              "8"
+            ]
+          ],
+          "meter_output": [
+            [
+              "0",
+              "12",
+              "8"
+            ]
+          ],
+          "key_reference": [
+            [
+              "0",
+              "E"
+            ]
+          ],
+          "key_output": [
+            [
+              "0",
+              "E"
+            ]
+          ],
           "artifact_sha256": {
             "output.mid": "0bd27d7a45232c28b7bc0d8b569ddddc94d0f8370c8ffe99d3ce0766086bdaf9",
-            "output.pdf": "10c45fa5330a6357f2ed2a56e0dd3bed4760812cc2c6248b9872b13b13a225dd",
+            "output.pdf": "bde60371c53c6a0526de0f7777daca9f9a612fa8daa8d1f7a21aa766fb9cccf5",
             "output.ly": "adf57a38a4e02505ea349fd0a1ec870f10bc1810b4a64c93a1d95f0281640ae2"
           },
           "error_present": false,
@@ -1754,7 +1932,9 @@
             "measures": 24,
             "voices": 6,
             "noteEvents": 467,
-            "modelsUsed": ["duet"],
+            "modelsUsed": [
+              "duet"
+            ],
             "midiNotation": {
               "engine": "duet"
             },
@@ -1783,7 +1963,7 @@
           },
           "exports_sha256": {
             "output.ly": "adf57a38a4e02505ea349fd0a1ec870f10bc1810b4a64c93a1d95f0281640ae2",
-            "output.pdf": "10c45fa5330a6357f2ed2a56e0dd3bed4760812cc2c6248b9872b13b13a225dd",
+            "output.pdf": "bde60371c53c6a0526de0f7777daca9f9a612fa8daa8d1f7a21aa766fb9cccf5",
             "output.mid": "0bd27d7a45232c28b7bc0d8b569ddddc94d0f8370c8ffe99d3ce0766086bdaf9"
           },
           "export_integrity": {
@@ -1798,7 +1978,7 @@
           "split": "holdout",
           "status": "ok",
           "stage": "complete",
-          "seconds": 12.37,
+          "seconds": 36.4,
           "input_sha256": {
             "input": "cc0bfc38cb5fc15dd7028747859d4440034c858ebbbd5738c67ff5ba56682f30",
             "reference_midi": "58ad7ffa1d46a3a9ed98b97bde159074f4a0b20d81693234a50647d253e28561",
@@ -1933,13 +2113,30 @@
             "reference": 6,
             "output": 0
           },
-          "meter_reference": [["0", "3", "4"]],
-          "meter_output": [["0", "4", "4"]],
-          "key_reference": [["0", "Ab"]],
+          "meter_reference": [
+            [
+              "0",
+              "3",
+              "4"
+            ]
+          ],
+          "meter_output": [
+            [
+              "0",
+              "4",
+              "4"
+            ]
+          ],
+          "key_reference": [
+            [
+              "0",
+              "Ab"
+            ]
+          ],
           "key_output": [],
           "artifact_sha256": {
             "output.mid": "290d9358d7585de6cf1dd44714c9c7a92b44062bf52d69ae5e42b3b7571831df",
-            "output.pdf": "f210c2b868cc410bfb428acc65b5c757ae8c9fd3c75e471be5824262d164793c",
+            "output.pdf": "413c864d2a1324558a8e35c34d591f7b27200c1cecf73e2e1bc8ddc512221597",
             "output.ly": "08d9f49df84a5cf757c9733c609b966878dadde5376acd37aab40fd00122080e"
           },
           "error_present": false,
@@ -1979,7 +2176,7 @@
           },
           "exports_sha256": {
             "output.ly": "08d9f49df84a5cf757c9733c609b966878dadde5376acd37aab40fd00122080e",
-            "output.pdf": "f210c2b868cc410bfb428acc65b5c757ae8c9fd3c75e471be5824262d164793c",
+            "output.pdf": "413c864d2a1324558a8e35c34d591f7b27200c1cecf73e2e1bc8ddc512221597",
             "output.mid": "290d9358d7585de6cf1dd44714c9c7a92b44062bf52d69ae5e42b3b7571831df"
           },
           "export_integrity": {
@@ -1994,7 +2191,7 @@
           "split": "holdout",
           "status": "ok",
           "stage": "complete",
-          "seconds": 41.34,
+          "seconds": 116.83,
           "input_sha256": {
             "input": "cc0bfc38cb5fc15dd7028747859d4440034c858ebbbd5738c67ff5ba56682f30",
             "reference_midi": "58ad7ffa1d46a3a9ed98b97bde159074f4a0b20d81693234a50647d253e28561",
@@ -2129,13 +2326,30 @@
             "reference": 6,
             "output": 0
           },
-          "meter_reference": [["0", "3", "4"]],
-          "meter_output": [["0", "3", "4"]],
-          "key_reference": [["0", "Ab"]],
+          "meter_reference": [
+            [
+              "0",
+              "3",
+              "4"
+            ]
+          ],
+          "meter_output": [
+            [
+              "0",
+              "3",
+              "4"
+            ]
+          ],
+          "key_reference": [
+            [
+              "0",
+              "Ab"
+            ]
+          ],
           "key_output": [],
           "artifact_sha256": {
             "output.mid": "112efd7cae301c2e6d3dd7eaa3b2de9392167c3f9c0bb0f9d4dd7dffc91b043a",
-            "output.pdf": "97cdd73820ce4983518fb41729182dd9e8e70eec24ca41dfa7230c3be78f4411",
+            "output.pdf": "c37620ddb706f66434a4d675f176f88ae9aeffa1556a76d93c0961d0a5c5b007",
             "output.ly": "e73db5e1aa588d2d0a3a5b4283eac5e150e0ce66993483e0e4d4b1dd96baa77d"
           },
           "error_present": false,
@@ -2144,7 +2358,9 @@
             "measures": 42,
             "voices": 4,
             "noteEvents": 692,
-            "modelsUsed": ["beat-this"],
+            "modelsUsed": [
+              "beat-this"
+            ],
             "midiNotation": {
               "beatSource": "beat-this",
               "engine": "ossia"
@@ -2175,7 +2391,7 @@
           },
           "exports_sha256": {
             "output.ly": "e73db5e1aa588d2d0a3a5b4283eac5e150e0ce66993483e0e4d4b1dd96baa77d",
-            "output.pdf": "97cdd73820ce4983518fb41729182dd9e8e70eec24ca41dfa7230c3be78f4411",
+            "output.pdf": "c37620ddb706f66434a4d675f176f88ae9aeffa1556a76d93c0961d0a5c5b007",
             "output.mid": "112efd7cae301c2e6d3dd7eaa3b2de9392167c3f9c0bb0f9d4dd7dffc91b043a"
           },
           "export_integrity": {
@@ -2190,7 +2406,7 @@
           "split": "holdout",
           "status": "ok",
           "stage": "complete",
-          "seconds": 19.48,
+          "seconds": 43.58,
           "input_sha256": {
             "input": "cc0bfc38cb5fc15dd7028747859d4440034c858ebbbd5738c67ff5ba56682f30",
             "reference_midi": "58ad7ffa1d46a3a9ed98b97bde159074f4a0b20d81693234a50647d253e28561",
@@ -2325,13 +2541,35 @@
             "reference": 6,
             "output": 0
           },
-          "meter_reference": [["0", "3", "4"]],
-          "meter_output": [["0", "3", "4"]],
-          "key_reference": [["0", "Ab"]],
-          "key_output": [["0", "Ab"]],
+          "meter_reference": [
+            [
+              "0",
+              "3",
+              "4"
+            ]
+          ],
+          "meter_output": [
+            [
+              "0",
+              "3",
+              "4"
+            ]
+          ],
+          "key_reference": [
+            [
+              "0",
+              "Ab"
+            ]
+          ],
+          "key_output": [
+            [
+              "0",
+              "Ab"
+            ]
+          ],
           "artifact_sha256": {
             "output.mid": "d0e7feeb57b4497d205a37e48b3b4db12206e9e5c13e0cc2bda41eaf5b8ea9e5",
-            "output.pdf": "61befbd85649ef6e3496ac4774bf21d28401a7d6cbc27c5ad87eb3434b946017",
+            "output.pdf": "7aad34a2663bb852c464bd641ac2d862028ad934fc151867f19d8138fd68bb5f",
             "output.ly": "512eb4a1d26cdb2956760aabc19e77b68b9fef9aadbf5158aaffbd0f2c34dab9"
           },
           "error_present": false,
@@ -2340,7 +2578,9 @@
             "measures": 44,
             "voices": 3,
             "noteEvents": 680,
-            "modelsUsed": ["duet"],
+            "modelsUsed": [
+              "duet"
+            ],
             "midiNotation": {
               "engine": "duet"
             },
@@ -2369,7 +2609,7 @@
           },
           "exports_sha256": {
             "output.ly": "512eb4a1d26cdb2956760aabc19e77b68b9fef9aadbf5158aaffbd0f2c34dab9",
-            "output.pdf": "61befbd85649ef6e3496ac4774bf21d28401a7d6cbc27c5ad87eb3434b946017",
+            "output.pdf": "7aad34a2663bb852c464bd641ac2d862028ad934fc151867f19d8138fd68bb5f",
             "output.mid": "d0e7feeb57b4497d205a37e48b3b4db12206e9e5c13e0cc2bda41eaf5b8ea9e5"
           },
           "export_integrity": {
@@ -2384,7 +2624,7 @@
           "split": "holdout",
           "status": "ok",
           "stage": "complete",
-          "seconds": 53.67,
+          "seconds": 108.49,
           "input_sha256": {
             "input": "ec4ac1832883a3d43de427fa48bc1b74366800c01d60c25a5b456aa262f56b71",
             "reference_midi": "1cedcd67a6ae88328cbadf4aaf019b1c57223e83623f0286e69e2815686e962f",
@@ -2520,59 +2760,238 @@
             "output": 0
           },
           "meter_reference": [
-            ["0", "2", "8"],
-            ["1", "2", "4"],
-            ["15", "1", "4"],
-            ["16", "2", "8"],
-            ["17", "2", "4"],
-            ["31", "1", "4"],
-            ["33", "2", "4"],
-            ["63", "1", "4"],
-            ["65", "2", "4"],
-            ["95", "1", "4"],
-            ["97", "2", "4"],
-            ["111", "1", "4"],
-            ["113", "2", "4"],
-            ["127", "1", "4"],
-            ["129", "2", "4"],
-            ["143", "1", "4"],
-            ["145", "2", "4"],
-            ["159", "1", "4"],
-            ["161", "2", "4"],
-            ["191", "1", "4"],
-            ["193", "2", "4"],
-            ["223", "1", "4"],
-            ["225", "2", "4"],
-            ["239", "1", "4"],
-            ["241", "2", "4"],
-            ["255", "1", "4"],
-            ["257", "2", "4"],
-            ["271", "1", "4"],
-            ["273", "2", "4"],
-            ["287", "1", "4"],
-            ["289", "2", "4"],
-            ["319", "1", "4"],
-            ["321", "2", "4"],
-            ["351", "1", "4"],
-            ["353", "2", "4"],
-            ["367", "1", "4"],
-            ["369", "2", "4"],
-            ["383", "2", "4"]
+            [
+              "0",
+              "2",
+              "8"
+            ],
+            [
+              "1",
+              "2",
+              "4"
+            ],
+            [
+              "15",
+              "1",
+              "4"
+            ],
+            [
+              "16",
+              "2",
+              "8"
+            ],
+            [
+              "17",
+              "2",
+              "4"
+            ],
+            [
+              "31",
+              "1",
+              "4"
+            ],
+            [
+              "33",
+              "2",
+              "4"
+            ],
+            [
+              "63",
+              "1",
+              "4"
+            ],
+            [
+              "65",
+              "2",
+              "4"
+            ],
+            [
+              "95",
+              "1",
+              "4"
+            ],
+            [
+              "97",
+              "2",
+              "4"
+            ],
+            [
+              "111",
+              "1",
+              "4"
+            ],
+            [
+              "113",
+              "2",
+              "4"
+            ],
+            [
+              "127",
+              "1",
+              "4"
+            ],
+            [
+              "129",
+              "2",
+              "4"
+            ],
+            [
+              "143",
+              "1",
+              "4"
+            ],
+            [
+              "145",
+              "2",
+              "4"
+            ],
+            [
+              "159",
+              "1",
+              "4"
+            ],
+            [
+              "161",
+              "2",
+              "4"
+            ],
+            [
+              "191",
+              "1",
+              "4"
+            ],
+            [
+              "193",
+              "2",
+              "4"
+            ],
+            [
+              "223",
+              "1",
+              "4"
+            ],
+            [
+              "225",
+              "2",
+              "4"
+            ],
+            [
+              "239",
+              "1",
+              "4"
+            ],
+            [
+              "241",
+              "2",
+              "4"
+            ],
+            [
+              "255",
+              "1",
+              "4"
+            ],
+            [
+              "257",
+              "2",
+              "4"
+            ],
+            [
+              "271",
+              "1",
+              "4"
+            ],
+            [
+              "273",
+              "2",
+              "4"
+            ],
+            [
+              "287",
+              "1",
+              "4"
+            ],
+            [
+              "289",
+              "2",
+              "4"
+            ],
+            [
+              "319",
+              "1",
+              "4"
+            ],
+            [
+              "321",
+              "2",
+              "4"
+            ],
+            [
+              "351",
+              "1",
+              "4"
+            ],
+            [
+              "353",
+              "2",
+              "4"
+            ],
+            [
+              "367",
+              "1",
+              "4"
+            ],
+            [
+              "369",
+              "2",
+              "4"
+            ],
+            [
+              "383",
+              "2",
+              "4"
+            ]
           ],
-          "meter_output": [["0", "4", "4"]],
+          "meter_output": [
+            [
+              "0",
+              "4",
+              "4"
+            ]
+          ],
           "key_reference": [
-            ["0", "C"],
-            ["96", "A"],
-            ["112", "A"],
-            ["256", "C"],
-            ["272", "C"],
-            ["352", "A"],
-            ["368", "A"]
+            [
+              "0",
+              "C"
+            ],
+            [
+              "96",
+              "A"
+            ],
+            [
+              "112",
+              "A"
+            ],
+            [
+              "256",
+              "C"
+            ],
+            [
+              "272",
+              "C"
+            ],
+            [
+              "352",
+              "A"
+            ],
+            [
+              "368",
+              "A"
+            ]
           ],
           "key_output": [],
           "artifact_sha256": {
             "output.mid": "df60f30b69d1393f5a8a56bc8c4ab82109e49153b678a47cfa6c2595248f811e",
-            "output.pdf": "4b3f2efdf18ed838001ccc838f02713b7161ca990e5352d43b1d6070dbe78e1f",
+            "output.pdf": "9977cccb6056f2bb1b278f101abba230d9322ffefe798cc21e188fc04b2759b8",
             "output.ly": "c38588f7e334d83371358618973c59a8e3fe9ce56a7621d92b0daa62f3665fc9"
           },
           "error_present": false,
@@ -2612,7 +3031,7 @@
           },
           "exports_sha256": {
             "output.ly": "c38588f7e334d83371358618973c59a8e3fe9ce56a7621d92b0daa62f3665fc9",
-            "output.pdf": "4b3f2efdf18ed838001ccc838f02713b7161ca990e5352d43b1d6070dbe78e1f",
+            "output.pdf": "9977cccb6056f2bb1b278f101abba230d9322ffefe798cc21e188fc04b2759b8",
             "output.mid": "df60f30b69d1393f5a8a56bc8c4ab82109e49153b678a47cfa6c2595248f811e"
           },
           "export_integrity": {
@@ -2627,7 +3046,7 @@
           "split": "holdout",
           "status": "ok",
           "stage": "complete",
-          "seconds": 157.15,
+          "seconds": 261.43,
           "input_sha256": {
             "input": "ec4ac1832883a3d43de427fa48bc1b74366800c01d60c25a5b456aa262f56b71",
             "reference_midi": "1cedcd67a6ae88328cbadf4aaf019b1c57223e83623f0286e69e2815686e962f",
@@ -2763,62 +3182,243 @@
             "output": 0
           },
           "meter_reference": [
-            ["0", "2", "8"],
-            ["1", "2", "4"],
-            ["15", "1", "4"],
-            ["16", "2", "8"],
-            ["17", "2", "4"],
-            ["31", "1", "4"],
-            ["33", "2", "4"],
-            ["63", "1", "4"],
-            ["65", "2", "4"],
-            ["95", "1", "4"],
-            ["97", "2", "4"],
-            ["111", "1", "4"],
-            ["113", "2", "4"],
-            ["127", "1", "4"],
-            ["129", "2", "4"],
-            ["143", "1", "4"],
-            ["145", "2", "4"],
-            ["159", "1", "4"],
-            ["161", "2", "4"],
-            ["191", "1", "4"],
-            ["193", "2", "4"],
-            ["223", "1", "4"],
-            ["225", "2", "4"],
-            ["239", "1", "4"],
-            ["241", "2", "4"],
-            ["255", "1", "4"],
-            ["257", "2", "4"],
-            ["271", "1", "4"],
-            ["273", "2", "4"],
-            ["287", "1", "4"],
-            ["289", "2", "4"],
-            ["319", "1", "4"],
-            ["321", "2", "4"],
-            ["351", "1", "4"],
-            ["353", "2", "4"],
-            ["367", "1", "4"],
-            ["369", "2", "4"],
-            ["383", "2", "4"]
+            [
+              "0",
+              "2",
+              "8"
+            ],
+            [
+              "1",
+              "2",
+              "4"
+            ],
+            [
+              "15",
+              "1",
+              "4"
+            ],
+            [
+              "16",
+              "2",
+              "8"
+            ],
+            [
+              "17",
+              "2",
+              "4"
+            ],
+            [
+              "31",
+              "1",
+              "4"
+            ],
+            [
+              "33",
+              "2",
+              "4"
+            ],
+            [
+              "63",
+              "1",
+              "4"
+            ],
+            [
+              "65",
+              "2",
+              "4"
+            ],
+            [
+              "95",
+              "1",
+              "4"
+            ],
+            [
+              "97",
+              "2",
+              "4"
+            ],
+            [
+              "111",
+              "1",
+              "4"
+            ],
+            [
+              "113",
+              "2",
+              "4"
+            ],
+            [
+              "127",
+              "1",
+              "4"
+            ],
+            [
+              "129",
+              "2",
+              "4"
+            ],
+            [
+              "143",
+              "1",
+              "4"
+            ],
+            [
+              "145",
+              "2",
+              "4"
+            ],
+            [
+              "159",
+              "1",
+              "4"
+            ],
+            [
+              "161",
+              "2",
+              "4"
+            ],
+            [
+              "191",
+              "1",
+              "4"
+            ],
+            [
+              "193",
+              "2",
+              "4"
+            ],
+            [
+              "223",
+              "1",
+              "4"
+            ],
+            [
+              "225",
+              "2",
+              "4"
+            ],
+            [
+              "239",
+              "1",
+              "4"
+            ],
+            [
+              "241",
+              "2",
+              "4"
+            ],
+            [
+              "255",
+              "1",
+              "4"
+            ],
+            [
+              "257",
+              "2",
+              "4"
+            ],
+            [
+              "271",
+              "1",
+              "4"
+            ],
+            [
+              "273",
+              "2",
+              "4"
+            ],
+            [
+              "287",
+              "1",
+              "4"
+            ],
+            [
+              "289",
+              "2",
+              "4"
+            ],
+            [
+              "319",
+              "1",
+              "4"
+            ],
+            [
+              "321",
+              "2",
+              "4"
+            ],
+            [
+              "351",
+              "1",
+              "4"
+            ],
+            [
+              "353",
+              "2",
+              "4"
+            ],
+            [
+              "367",
+              "1",
+              "4"
+            ],
+            [
+              "369",
+              "2",
+              "4"
+            ],
+            [
+              "383",
+              "2",
+              "4"
+            ]
           ],
           "meter_output": [
-            ["0", "4", "4"],
-            ["357", "2", "4"]
+            [
+              "0",
+              "4",
+              "4"
+            ],
+            [
+              "357",
+              "2",
+              "4"
+            ]
           ],
           "key_reference": [
-            ["0", "C"],
-            ["96", "A"],
-            ["112", "A"],
-            ["256", "C"],
-            ["272", "C"],
-            ["352", "A"],
-            ["368", "A"]
+            [
+              "0",
+              "C"
+            ],
+            [
+              "96",
+              "A"
+            ],
+            [
+              "112",
+              "A"
+            ],
+            [
+              "256",
+              "C"
+            ],
+            [
+              "272",
+              "C"
+            ],
+            [
+              "352",
+              "A"
+            ],
+            [
+              "368",
+              "A"
+            ]
           ],
           "key_output": [],
           "artifact_sha256": {
             "output.mid": "d627e81aacc703e82992c9cb7eb6cb84480141255dbd48e92a2c956555eb5025",
-            "output.pdf": "cb034ea1b937f6961c5f86ee687e29fd4a1c30b17ece78f27c51bded7776a774",
+            "output.pdf": "4b90f36aa0cd9dc58cdae8c0c324c74e1cbfee73ad82736461ca344d5563e3b4",
             "output.ly": "71ee1e6618e5532d19ef20b74b8f743c68369969ffbf3f412998d96e60a735ac"
           },
           "error_present": false,
@@ -2827,7 +3427,9 @@
             "measures": 127,
             "voices": 7,
             "noteEvents": 3603,
-            "modelsUsed": ["beat-this"],
+            "modelsUsed": [
+              "beat-this"
+            ],
             "midiNotation": {
               "beatSource": "beat-this",
               "engine": "ossia"
@@ -2858,7 +3460,7 @@
           },
           "exports_sha256": {
             "output.ly": "71ee1e6618e5532d19ef20b74b8f743c68369969ffbf3f412998d96e60a735ac",
-            "output.pdf": "cb034ea1b937f6961c5f86ee687e29fd4a1c30b17ece78f27c51bded7776a774",
+            "output.pdf": "4b90f36aa0cd9dc58cdae8c0c324c74e1cbfee73ad82736461ca344d5563e3b4",
             "output.mid": "d627e81aacc703e82992c9cb7eb6cb84480141255dbd48e92a2c956555eb5025"
           },
           "export_integrity": {
@@ -2874,7 +3476,7 @@
           "status": "error",
           "stage": "import",
           "error_kind": "RuntimeError",
-          "seconds": 104.59,
+          "seconds": 216.35,
           "input_sha256": {
             "input": "ec4ac1832883a3d43de427fa48bc1b74366800c01d60c25a5b456aa262f56b71",
             "reference_midi": "1cedcd67a6ae88328cbadf4aaf019b1c57223e83623f0286e69e2815686e962f",

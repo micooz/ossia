@@ -5,24 +5,15 @@
       "label": "合成原图",
       "provenance": {
         "route": "copisteria / lilypond",
-        "commit": "e2254e8a5a8c59056821ea256e30363b8d63ef02",
-        "tracked_diff_sha256": "cbd08f6302ebab30b4c41bde4e0996738c6bb579c95e70aba5c5eee7cddbf104",
-        "untracked_file_sha256": {
-          "benchmarks/dataset/README.md": "bfafed3ac353ee237a2889fba0a4769dfde21c5c4543ebb67bae1c0d9d3bf41d",
-          "benchmarks/dataset/fetch_debussy.py": "1eea356a4b7d511e1ad90c02c4e0e3014f68a97c2377c8f00334ca5b8235faa1",
-          "benchmarks/dataset/generate.py": "72dfb35b6c0be6a037793538b31032cd0560623ef612db51c1a0cfcec1b392e2",
-          "benchmarks/dataset/requirements.txt": "37388d31b89a33ae517e11a804d631f3dddface4eb150e44fff409f94633a23d",
-          "benchmarks/dataset/sampler.py": "96cbe99f1c7e88ff37cb15542ca4828ab6422685415d9ce0bc4eaf2d08739883",
-          "benchmarks/dataset/score.py": "917bb5451567e30cb029f04b64be9e534e51dd104cc13ba6412807fe816c4933",
-          "benchmarks/dataset/test_dataset.py": "dcc42b870e77b68abccda14bd29f72530829c68c9392053aaa0f4de7eeb6272a",
-          "benchmarks/dataset/validate.py": "6dbd468b0ed7fa35f77acb2479267527d7f0678c567fc7d14e29fce2d0a74fbd"
-        },
-        "cli_sha256": "275b79960cc4985a09788625e004db96ad93bce2dc777c8f8562a3d247cfe95c",
+        "commit": "b94064418cb1199d25665923b239b5947b9e72f7",
+        "tracked_diff_sha256": "b5c2890078f5f4e1083c85338c9c5068719464e4f680069386a1076f31370084",
+        "untracked_file_sha256": {},
+        "cli_sha256": "d3e1940b1a9588f4e01dc27196b4e5e71beef3045f767fe5ae4f420edbcc515c",
         "engine_resources_sha256": "f4e7eccb5f81a76a1e4a70cd91a72dcd38793089b110e1c82e32331786600edd",
-        "cases_sha256": "dec41d713b9124589392298110bf3792aa5c3a5d746fb72b76c48b4625206a0d",
+        "cases_sha256": "5d9c7427ea18893b7f5b336f2de7a26d963db317ba769129200a8ae83fdfb28a",
         "sample_catalog_sha256": "7573691c1fa23326060353ed443e79c8945cccdd9a904e35ae12145b7bd2fde5",
-        "runner_sha256": "3aa148071e55546bcbaffb74d020a9a71df4fd043b67821fcc41d040babbb278",
-        "scorer_sha256": "2e2f39d16c5d8cad5bf3de3186a19db0e152a95bbacbc23a9958438405db30c4",
+        "runner_sha256": "02362addbab712dfc257c2bf3d053f37bb4c05962b39dc253f061b5af8b695d7",
+        "scorer_sha256": "41e20b64132f056f2d00b6c515cfac2ef59128c8ca000ffeee48025d5ec39940",
         "structure_scorer_sha256": "6dd80be9450355d3f233b480079d0395d016e7da16b014aece8ecf02f2b06854",
         "pitch_scorer_sha256": "3b269972b123d0186bfc9e53e014f07a88134a15de77eb9142e6ea82edb499c6",
         "input_deriver_sha256": "b3b93f6c1ce8518d3e4f49618a2d6d013667f2accc0c8a88b2484373d3075245",
@@ -41,7 +32,7 @@
         "machine": "arm64",
         "python": "3.13.11",
         "mido": "1.3.3",
-        "pillow": "11.3.0",
+        "pillow": "13.0.0",
         "input_mode": "original",
         "input_ids": [
           "original-1211",
@@ -66,7 +57,12 @@
           },
           "derived_input_sha256": "0e619cc0f7d5d7b9b637cbc0519247186e50b4d7069db6e0ca37e87909ec6f6c",
           "input_mode": "original",
-          "reference_measure_numbers": ["1", "2", "3", "4"],
+          "reference_measure_numbers": [
+            "1",
+            "2",
+            "3",
+            "4"
+          ],
           "import_status": "clean",
           "losses": [],
           "diagnostics": [
@@ -96,7 +92,9 @@
             }
           ],
           "playback_error": null,
-          "models_used": ["copisteria"],
+          "models_used": [
+            "copisteria"
+          ],
           "document_created": true,
           "exports": {
             "ly": {
@@ -104,7 +102,7 @@
               "bytes": 950
             },
             "pdf": {
-              "sha256": "60a77172a21cd16bb7497f4a802cb350eae4448678e4d93cfb250d3e9ff36585",
+              "sha256": "11492566eb1131d4063765e7a4de7865f6fd77d34e53dcbb889fe18aee0b769b",
               "bytes": 26668
             },
             "midi": {
@@ -123,8 +121,12 @@
               "reference_pitches": 13,
               "output_pitches": 12,
               "ordered_pitch_f1": 0.96,
-              "reference_part_measure_counts": [4],
-              "output_part_measure_counts": [4],
+              "reference_part_measure_counts": [
+                4
+              ],
+              "output_part_measure_counts": [
+                4
+              ],
               "written_pitch_duration": {
                 "matched": 12,
                 "reference": 13,
@@ -138,8 +140,12 @@
               "status": "ok",
               "reference_part_count": 1,
               "output_part_count": 1,
-              "reference_staff_counts": [1],
-              "output_staff_counts": [1],
+              "reference_staff_counts": [
+                1
+              ],
+              "output_staff_counts": [
+                1
+              ],
               "reference_measures": 4,
               "output_measures": 4,
               "reference_grace_excluded": 0,
@@ -169,8 +175,12 @@
               "reference_pitches": 13,
               "output_pitches": 12,
               "ordered_pitch_f1": 0.96,
-              "reference_part_measure_counts": [4],
-              "output_part_measure_counts": [4],
+              "reference_part_measure_counts": [
+                4
+              ],
+              "output_part_measure_counts": [
+                4
+              ],
               "written_pitch_duration": {
                 "matched": 12,
                 "reference": 13,
@@ -184,8 +194,12 @@
               "status": "ok",
               "reference_part_count": 1,
               "output_part_count": 1,
-              "reference_staff_counts": [1],
-              "output_staff_counts": [1],
+              "reference_staff_counts": [
+                1
+              ],
+              "output_staff_counts": [
+                1
+              ],
               "reference_measures": 4,
               "output_measures": 4,
               "reference_grace_excluded": 0,
@@ -211,7 +225,9 @@
             }
           },
           "recognized_sha256": "5dc12d6cfc6fe540677bee426585e3b5e02f169761ae06b706acf1d44cb28e75",
-          "recognized_measure_counts": [4],
+          "recognized_measure_counts": [
+            4
+          ],
           "playback": {
             "notes": 12,
             "zero_duration_notes_excluded": 0,
@@ -332,7 +348,7 @@
             }
           },
           "edit_source_roundtrip": true,
-          "seconds": 11.74
+          "seconds": 23.78
         },
         {
           "id": "original-1212",
@@ -345,7 +361,12 @@
           },
           "derived_input_sha256": "7070d273dd52e4540c03793c869e63aa17980944b832d9ceea4c0cad0cdc3ba2",
           "input_mode": "original",
-          "reference_measure_numbers": ["1", "2", "3", "4"],
+          "reference_measure_numbers": [
+            "1",
+            "2",
+            "3",
+            "4"
+          ],
           "import_status": "clean",
           "losses": [],
           "diagnostics": [
@@ -381,7 +402,9 @@
             }
           ],
           "playback_error": null,
-          "models_used": ["copisteria"],
+          "models_used": [
+            "copisteria"
+          ],
           "document_created": true,
           "exports": {
             "ly": {
@@ -389,7 +412,7 @@
               "bytes": 1510
             },
             "pdf": {
-              "sha256": "b90165bd9a04bdfea14a8f3aeae4c0338efcf48c1849b3bab8dcf45291ed3836",
+              "sha256": "0f799b0bdc2bcd546be5a2ff8b2b3bb5c8c987d973a571492c3b49f472467b62",
               "bytes": 27309
             },
             "midi": {
@@ -404,15 +427,25 @@
           "metrics": {
             "recognition": {
               "status": "incompatible part or measure count",
-              "reference_part_measure_counts": [4],
-              "output_part_measure_counts": [4, 4]
+              "reference_part_measure_counts": [
+                4
+              ],
+              "output_part_measure_counts": [
+                4,
+                4
+              ]
             },
             "recognition_structure": {
               "status": "ok",
               "reference_part_count": 1,
               "output_part_count": 2,
-              "reference_staff_counts": [2],
-              "output_staff_counts": [1, 1],
+              "reference_staff_counts": [
+                2
+              ],
+              "output_staff_counts": [
+                1,
+                1
+              ],
               "reference_measures": 4,
               "output_measures": 4,
               "reference_grace_excluded": 0,
@@ -438,15 +471,25 @@
             },
             "final": {
               "status": "incompatible part or measure count",
-              "reference_part_measure_counts": [4],
-              "output_part_measure_counts": [4, 4]
+              "reference_part_measure_counts": [
+                4
+              ],
+              "output_part_measure_counts": [
+                4,
+                4
+              ]
             },
             "final_structure": {
               "status": "ok",
               "reference_part_count": 1,
               "output_part_count": 2,
-              "reference_staff_counts": [2],
-              "output_staff_counts": [1, 1],
+              "reference_staff_counts": [
+                2
+              ],
+              "output_staff_counts": [
+                1,
+                1
+              ],
               "reference_measures": 4,
               "output_measures": 4,
               "reference_grace_excluded": 0,
@@ -472,7 +515,10 @@
             }
           },
           "recognized_sha256": "0f40f2e27c9c619429d6cd91edc450a80ea5c4542fb8ea36b45a6edb0a636d67",
-          "recognized_measure_counts": [4, 4],
+          "recognized_measure_counts": [
+            4,
+            4
+          ],
           "playback": {
             "notes": 24,
             "zero_duration_notes_excluded": 0,
@@ -593,7 +639,7 @@
             }
           },
           "edit_source_roundtrip": true,
-          "seconds": 9.35
+          "seconds": 19.32
         },
         {
           "id": "original-1213",
@@ -606,7 +652,12 @@
           },
           "derived_input_sha256": "3d70f882839853bd6a236378d304fc4f094de3e78a6e02aaac4ea5d1f73f891a",
           "input_mode": "original",
-          "reference_measure_numbers": ["1", "2", "3", "4"],
+          "reference_measure_numbers": [
+            "1",
+            "2",
+            "3",
+            "4"
+          ],
           "import_status": "clean",
           "losses": [],
           "diagnostics": [
@@ -636,7 +687,9 @@
             }
           ],
           "playback_error": null,
-          "models_used": ["copisteria"],
+          "models_used": [
+            "copisteria"
+          ],
           "document_created": true,
           "exports": {
             "ly": {
@@ -644,7 +697,7 @@
               "bytes": 916
             },
             "pdf": {
-              "sha256": "856d6f0975a014fa9c59499ebd7bf3e86c4afb8f79de209b5f8cb5950988976d",
+              "sha256": "22814698f82195fa4b6b0612365aa3a68abdd6ef6b798e3bcf2ef17ee186a75c",
               "bytes": 26221
             },
             "midi": {
@@ -663,8 +716,12 @@
               "reference_pitches": 10,
               "output_pitches": 9,
               "ordered_pitch_f1": 0.9473684210526315,
-              "reference_part_measure_counts": [4],
-              "output_part_measure_counts": [4],
+              "reference_part_measure_counts": [
+                4
+              ],
+              "output_part_measure_counts": [
+                4
+              ],
               "written_pitch_duration": {
                 "matched": 9,
                 "reference": 10,
@@ -678,8 +735,12 @@
               "status": "ok",
               "reference_part_count": 1,
               "output_part_count": 1,
-              "reference_staff_counts": [1],
-              "output_staff_counts": [1],
+              "reference_staff_counts": [
+                1
+              ],
+              "output_staff_counts": [
+                1
+              ],
               "reference_measures": 4,
               "output_measures": 4,
               "reference_grace_excluded": 0,
@@ -709,8 +770,12 @@
               "reference_pitches": 10,
               "output_pitches": 9,
               "ordered_pitch_f1": 0.9473684210526315,
-              "reference_part_measure_counts": [4],
-              "output_part_measure_counts": [4],
+              "reference_part_measure_counts": [
+                4
+              ],
+              "output_part_measure_counts": [
+                4
+              ],
               "written_pitch_duration": {
                 "matched": 9,
                 "reference": 10,
@@ -724,8 +789,12 @@
               "status": "ok",
               "reference_part_count": 1,
               "output_part_count": 1,
-              "reference_staff_counts": [1],
-              "output_staff_counts": [1],
+              "reference_staff_counts": [
+                1
+              ],
+              "output_staff_counts": [
+                1
+              ],
               "reference_measures": 4,
               "output_measures": 4,
               "reference_grace_excluded": 0,
@@ -751,7 +820,9 @@
             }
           },
           "recognized_sha256": "567bd1e9bb9c89f0add206c258edd60ba673b192d757efa741d4fd630b88a3c7",
-          "recognized_measure_counts": [4],
+          "recognized_measure_counts": [
+            4
+          ],
           "playback": {
             "notes": 9,
             "zero_duration_notes_excluded": 0,
@@ -872,7 +943,7 @@
             }
           },
           "edit_source_roundtrip": true,
-          "seconds": 8.71
+          "seconds": 25.24
         },
         {
           "id": "original-1214",
@@ -885,7 +956,12 @@
           },
           "derived_input_sha256": "30d8de095e06141f91c840a5858f4818933df98a215c4c39af22412b4643f446",
           "input_mode": "original",
-          "reference_measure_numbers": ["1", "2", "3", "4"],
+          "reference_measure_numbers": [
+            "1",
+            "2",
+            "3",
+            "4"
+          ],
           "import_status": "clean",
           "losses": [],
           "diagnostics": [
@@ -915,7 +991,9 @@
             }
           ],
           "playback_error": null,
-          "models_used": ["copisteria"],
+          "models_used": [
+            "copisteria"
+          ],
           "document_created": true,
           "exports": {
             "ly": {
@@ -923,7 +1001,7 @@
               "bytes": 981
             },
             "pdf": {
-              "sha256": "944ca077a123d5e7d0977c13524a38111c806068c26273a65882de4ddd803381",
+              "sha256": "8cb73c6e3466384a6700e767397a8da1bff174beefb785b6821edf2e9562c38c",
               "bytes": 26394
             },
             "midi": {
@@ -942,8 +1020,12 @@
               "reference_pitches": 15,
               "output_pitches": 15,
               "ordered_pitch_f1": 1.0,
-              "reference_part_measure_counts": [4],
-              "output_part_measure_counts": [4],
+              "reference_part_measure_counts": [
+                4
+              ],
+              "output_part_measure_counts": [
+                4
+              ],
               "written_pitch_duration": {
                 "matched": 15,
                 "reference": 15,
@@ -957,8 +1039,12 @@
               "status": "ok",
               "reference_part_count": 1,
               "output_part_count": 1,
-              "reference_staff_counts": [1],
-              "output_staff_counts": [1],
+              "reference_staff_counts": [
+                1
+              ],
+              "output_staff_counts": [
+                1
+              ],
               "reference_measures": 4,
               "output_measures": 4,
               "reference_grace_excluded": 0,
@@ -988,8 +1074,12 @@
               "reference_pitches": 15,
               "output_pitches": 15,
               "ordered_pitch_f1": 1.0,
-              "reference_part_measure_counts": [4],
-              "output_part_measure_counts": [4],
+              "reference_part_measure_counts": [
+                4
+              ],
+              "output_part_measure_counts": [
+                4
+              ],
               "written_pitch_duration": {
                 "matched": 15,
                 "reference": 15,
@@ -1003,8 +1093,12 @@
               "status": "ok",
               "reference_part_count": 1,
               "output_part_count": 1,
-              "reference_staff_counts": [1],
-              "output_staff_counts": [1],
+              "reference_staff_counts": [
+                1
+              ],
+              "output_staff_counts": [
+                1
+              ],
               "reference_measures": 4,
               "output_measures": 4,
               "reference_grace_excluded": 0,
@@ -1030,7 +1124,9 @@
             }
           },
           "recognized_sha256": "a47329e910c81e494ff7cb9a3380d0c5f14b56f53d7f1885cc4d8f8df29fd51e",
-          "recognized_measure_counts": [4],
+          "recognized_measure_counts": [
+            4
+          ],
           "playback": {
             "notes": 15,
             "zero_duration_notes_excluded": 0,
@@ -1151,7 +1247,7 @@
             }
           },
           "edit_source_roundtrip": true,
-          "seconds": 8.77
+          "seconds": 16.56
         },
         {
           "id": "original-1215",
@@ -1164,7 +1260,12 @@
           },
           "derived_input_sha256": "b5ee13d9e677833909008616d1ab61514ff5b6c17423d398188f70710634f2c0",
           "input_mode": "original",
-          "reference_measure_numbers": ["1", "2", "3", "4"],
+          "reference_measure_numbers": [
+            "1",
+            "2",
+            "3",
+            "4"
+          ],
           "import_status": "clean",
           "losses": [],
           "diagnostics": [
@@ -1200,7 +1301,9 @@
             }
           ],
           "playback_error": null,
-          "models_used": ["copisteria"],
+          "models_used": [
+            "copisteria"
+          ],
           "document_created": true,
           "exports": {
             "ly": {
@@ -1208,7 +1311,7 @@
               "bytes": 1414
             },
             "pdf": {
-              "sha256": "b56d0d99e9e603067104e7bc3bbdfd5c664136c15105c3bec175ca11a1810f4d",
+              "sha256": "41fc95ebdac4af550d041071940524ddcac1ce816d760cfccbaa0809a928ab9d",
               "bytes": 27271
             },
             "midi": {
@@ -1223,15 +1326,25 @@
           "metrics": {
             "recognition": {
               "status": "incompatible part or measure count",
-              "reference_part_measure_counts": [4],
-              "output_part_measure_counts": [4, 4]
+              "reference_part_measure_counts": [
+                4
+              ],
+              "output_part_measure_counts": [
+                4,
+                4
+              ]
             },
             "recognition_structure": {
               "status": "ok",
               "reference_part_count": 1,
               "output_part_count": 2,
-              "reference_staff_counts": [2],
-              "output_staff_counts": [1, 1],
+              "reference_staff_counts": [
+                2
+              ],
+              "output_staff_counts": [
+                1,
+                1
+              ],
               "reference_measures": 4,
               "output_measures": 4,
               "reference_grace_excluded": 0,
@@ -1257,15 +1370,25 @@
             },
             "final": {
               "status": "incompatible part or measure count",
-              "reference_part_measure_counts": [4],
-              "output_part_measure_counts": [4, 4]
+              "reference_part_measure_counts": [
+                4
+              ],
+              "output_part_measure_counts": [
+                4,
+                4
+              ]
             },
             "final_structure": {
               "status": "ok",
               "reference_part_count": 1,
               "output_part_count": 2,
-              "reference_staff_counts": [2],
-              "output_staff_counts": [1, 1],
+              "reference_staff_counts": [
+                2
+              ],
+              "output_staff_counts": [
+                1,
+                1
+              ],
               "reference_measures": 4,
               "output_measures": 4,
               "reference_grace_excluded": 0,
@@ -1291,7 +1414,10 @@
             }
           },
           "recognized_sha256": "7807342856b312a6b1056ce8778363b4371c69493049cb5d7b7dbbfe78ea66c6",
-          "recognized_measure_counts": [4, 4],
+          "recognized_measure_counts": [
+            4,
+            4
+          ],
           "playback": {
             "notes": 22,
             "zero_duration_notes_excluded": 0,
@@ -1412,7 +1538,7 @@
             }
           },
           "edit_source_roundtrip": true,
-          "seconds": 9.0
+          "seconds": 16.38
         }
       ],
       "totals": {
@@ -1425,25 +1551,15 @@
       "label": "合成模糊图",
       "provenance": {
         "route": "copisteria / lilypond",
-        "commit": "e2254e8a5a8c59056821ea256e30363b8d63ef02",
-        "tracked_diff_sha256": "cbd08f6302ebab30b4c41bde4e0996738c6bb579c95e70aba5c5eee7cddbf104",
-        "untracked_file_sha256": {
-          "benchmarks/dataset/README.md": "bfafed3ac353ee237a2889fba0a4769dfde21c5c4543ebb67bae1c0d9d3bf41d",
-          "benchmarks/dataset/fetch_debussy.py": "1eea356a4b7d511e1ad90c02c4e0e3014f68a97c2377c8f00334ca5b8235faa1",
-          "benchmarks/dataset/generate.py": "72dfb35b6c0be6a037793538b31032cd0560623ef612db51c1a0cfcec1b392e2",
-          "benchmarks/dataset/real-maestro-asap.json": "5720b9ea31b2265e4a8228aa98d29bd6cc61f2b5953174c946707d715e1b4e4e",
-          "benchmarks/dataset/requirements.txt": "37388d31b89a33ae517e11a804d631f3dddface4eb150e44fff409f94633a23d",
-          "benchmarks/dataset/sampler.py": "96cbe99f1c7e88ff37cb15542ca4828ab6422685415d9ce0bc4eaf2d08739883",
-          "benchmarks/dataset/score.py": "917bb5451567e30cb029f04b64be9e534e51dd104cc13ba6412807fe816c4933",
-          "benchmarks/dataset/test_dataset.py": "dcc42b870e77b68abccda14bd29f72530829c68c9392053aaa0f4de7eeb6272a",
-          "benchmarks/dataset/validate.py": "6dbd468b0ed7fa35f77acb2479267527d7f0678c567fc7d14e29fce2d0a74fbd"
-        },
-        "cli_sha256": "275b79960cc4985a09788625e004db96ad93bce2dc777c8f8562a3d247cfe95c",
+        "commit": "b94064418cb1199d25665923b239b5947b9e72f7",
+        "tracked_diff_sha256": "b5c2890078f5f4e1083c85338c9c5068719464e4f680069386a1076f31370084",
+        "untracked_file_sha256": {},
+        "cli_sha256": "d3e1940b1a9588f4e01dc27196b4e5e71beef3045f767fe5ae4f420edbcc515c",
         "engine_resources_sha256": "f4e7eccb5f81a76a1e4a70cd91a72dcd38793089b110e1c82e32331786600edd",
-        "cases_sha256": "c4aec0c521cffbcf255fd6f5dee3d020f3fb276400b9bf8eb641c2ecf3bcafd9",
+        "cases_sha256": "f3248177e47e79b00d52bc249e3821d95d9ec4eeb4f585a7bf9c55147721f4de",
         "sample_catalog_sha256": "7573691c1fa23326060353ed443e79c8945cccdd9a904e35ae12145b7bd2fde5",
-        "runner_sha256": "3aa148071e55546bcbaffb74d020a9a71df4fd043b67821fcc41d040babbb278",
-        "scorer_sha256": "2e2f39d16c5d8cad5bf3de3186a19db0e152a95bbacbc23a9958438405db30c4",
+        "runner_sha256": "02362addbab712dfc257c2bf3d053f37bb4c05962b39dc253f061b5af8b695d7",
+        "scorer_sha256": "41e20b64132f056f2d00b6c515cfac2ef59128c8ca000ffeee48025d5ec39940",
         "structure_scorer_sha256": "6dd80be9450355d3f233b480079d0395d016e7da16b014aece8ecf02f2b06854",
         "pitch_scorer_sha256": "3b269972b123d0186bfc9e53e014f07a88134a15de77eb9142e6ea82edb499c6",
         "input_deriver_sha256": "b3b93f6c1ce8518d3e4f49618a2d6d013667f2accc0c8a88b2484373d3075245",
@@ -1462,7 +1578,7 @@
         "machine": "arm64",
         "python": "3.13.11",
         "mido": "1.3.3",
-        "pillow": "11.3.0",
+        "pillow": "13.0.0",
         "input_mode": "original",
         "input_ids": [
           "original-1211",
@@ -1487,7 +1603,12 @@
           },
           "derived_input_sha256": "052637463d6223bf29561f1b9ce344d7658c6652fbed1ca262a692bd10ef9504",
           "input_mode": "original",
-          "reference_measure_numbers": ["1", "2", "3", "4"],
+          "reference_measure_numbers": [
+            "1",
+            "2",
+            "3",
+            "4"
+          ],
           "import_status": "clean",
           "losses": [],
           "diagnostics": [
@@ -1517,7 +1638,9 @@
             }
           ],
           "playback_error": null,
-          "models_used": ["copisteria"],
+          "models_used": [
+            "copisteria"
+          ],
           "document_created": true,
           "exports": {
             "ly": {
@@ -1525,7 +1648,7 @@
               "bytes": 950
             },
             "pdf": {
-              "sha256": "7564c6980bd2dff52d92e5ec84ddb4eadf6a4aa4516a869c43738d945ff42eb7",
+              "sha256": "6cd230dd3eec572e591580f0f7a1add90f9d8bb4e3fb251ec528fbd86e0114d2",
               "bytes": 26668
             },
             "midi": {
@@ -1544,8 +1667,12 @@
               "reference_pitches": 13,
               "output_pitches": 12,
               "ordered_pitch_f1": 0.96,
-              "reference_part_measure_counts": [4],
-              "output_part_measure_counts": [4],
+              "reference_part_measure_counts": [
+                4
+              ],
+              "output_part_measure_counts": [
+                4
+              ],
               "written_pitch_duration": {
                 "matched": 12,
                 "reference": 13,
@@ -1559,8 +1686,12 @@
               "status": "ok",
               "reference_part_count": 1,
               "output_part_count": 1,
-              "reference_staff_counts": [1],
-              "output_staff_counts": [1],
+              "reference_staff_counts": [
+                1
+              ],
+              "output_staff_counts": [
+                1
+              ],
               "reference_measures": 4,
               "output_measures": 4,
               "reference_grace_excluded": 0,
@@ -1590,8 +1721,12 @@
               "reference_pitches": 13,
               "output_pitches": 12,
               "ordered_pitch_f1": 0.96,
-              "reference_part_measure_counts": [4],
-              "output_part_measure_counts": [4],
+              "reference_part_measure_counts": [
+                4
+              ],
+              "output_part_measure_counts": [
+                4
+              ],
               "written_pitch_duration": {
                 "matched": 12,
                 "reference": 13,
@@ -1605,8 +1740,12 @@
               "status": "ok",
               "reference_part_count": 1,
               "output_part_count": 1,
-              "reference_staff_counts": [1],
-              "output_staff_counts": [1],
+              "reference_staff_counts": [
+                1
+              ],
+              "output_staff_counts": [
+                1
+              ],
               "reference_measures": 4,
               "output_measures": 4,
               "reference_grace_excluded": 0,
@@ -1632,7 +1771,9 @@
             }
           },
           "recognized_sha256": "5dc12d6cfc6fe540677bee426585e3b5e02f169761ae06b706acf1d44cb28e75",
-          "recognized_measure_counts": [4],
+          "recognized_measure_counts": [
+            4
+          ],
           "playback": {
             "notes": 12,
             "zero_duration_notes_excluded": 0,
@@ -1753,7 +1894,7 @@
             }
           },
           "edit_source_roundtrip": true,
-          "seconds": 10.5
+          "seconds": 23.33
         },
         {
           "id": "original-1212",
@@ -1766,7 +1907,12 @@
           },
           "derived_input_sha256": "cc6ea7147cb1b9c3b9c7d50e5d96b2ef6a97806795c188b6bb8862662de76297",
           "input_mode": "original",
-          "reference_measure_numbers": ["1", "2", "3", "4"],
+          "reference_measure_numbers": [
+            "1",
+            "2",
+            "3",
+            "4"
+          ],
           "import_status": "clean",
           "losses": [],
           "diagnostics": [
@@ -1802,7 +1948,9 @@
             }
           ],
           "playback_error": null,
-          "models_used": ["copisteria"],
+          "models_used": [
+            "copisteria"
+          ],
           "document_created": true,
           "exports": {
             "ly": {
@@ -1810,7 +1958,7 @@
               "bytes": 1510
             },
             "pdf": {
-              "sha256": "557eb9651b29cb6a1f1f953797e83b0c438e8bac84ef8bc06e402759e7c65edd",
+              "sha256": "495dc42f259953d46933c3e10f9b15f8214af64bb40963e024732029d7112725",
               "bytes": 27305
             },
             "midi": {
@@ -1825,15 +1973,25 @@
           "metrics": {
             "recognition": {
               "status": "incompatible part or measure count",
-              "reference_part_measure_counts": [4],
-              "output_part_measure_counts": [4, 4]
+              "reference_part_measure_counts": [
+                4
+              ],
+              "output_part_measure_counts": [
+                4,
+                4
+              ]
             },
             "recognition_structure": {
               "status": "ok",
               "reference_part_count": 1,
               "output_part_count": 2,
-              "reference_staff_counts": [2],
-              "output_staff_counts": [1, 1],
+              "reference_staff_counts": [
+                2
+              ],
+              "output_staff_counts": [
+                1,
+                1
+              ],
               "reference_measures": 4,
               "output_measures": 4,
               "reference_grace_excluded": 0,
@@ -1859,15 +2017,25 @@
             },
             "final": {
               "status": "incompatible part or measure count",
-              "reference_part_measure_counts": [4],
-              "output_part_measure_counts": [4, 4]
+              "reference_part_measure_counts": [
+                4
+              ],
+              "output_part_measure_counts": [
+                4,
+                4
+              ]
             },
             "final_structure": {
               "status": "ok",
               "reference_part_count": 1,
               "output_part_count": 2,
-              "reference_staff_counts": [2],
-              "output_staff_counts": [1, 1],
+              "reference_staff_counts": [
+                2
+              ],
+              "output_staff_counts": [
+                1,
+                1
+              ],
               "reference_measures": 4,
               "output_measures": 4,
               "reference_grace_excluded": 0,
@@ -1893,7 +2061,10 @@
             }
           },
           "recognized_sha256": "f0bcb9262523b2685aef5984288562b2c884bac9b87a01817009c5a5c9fd8e01",
-          "recognized_measure_counts": [4, 4],
+          "recognized_measure_counts": [
+            4,
+            4
+          ],
           "playback": {
             "notes": 24,
             "zero_duration_notes_excluded": 0,
@@ -2014,7 +2185,7 @@
             }
           },
           "edit_source_roundtrip": true,
-          "seconds": 8.98
+          "seconds": 18.46
         },
         {
           "id": "original-1213",
@@ -2027,7 +2198,12 @@
           },
           "derived_input_sha256": "753f5ac4e78fb9309baceb94d6ef361c898912934c3b787070d9b4172403c1fa",
           "input_mode": "original",
-          "reference_measure_numbers": ["1", "2", "3", "4"],
+          "reference_measure_numbers": [
+            "1",
+            "2",
+            "3",
+            "4"
+          ],
           "import_status": "clean",
           "losses": [],
           "diagnostics": [
@@ -2057,7 +2233,9 @@
             }
           ],
           "playback_error": null,
-          "models_used": ["copisteria"],
+          "models_used": [
+            "copisteria"
+          ],
           "document_created": true,
           "exports": {
             "ly": {
@@ -2065,7 +2243,7 @@
               "bytes": 916
             },
             "pdf": {
-              "sha256": "f924e549eeff748fe5d39f5058c7a1bc9cf4c21e7589efcccdc6c6c6a2d11bfa",
+              "sha256": "53497254ae2c7ec14c4544bb3c48ad72df6eb74fb0b9d7312e890a8c589359f4",
               "bytes": 26221
             },
             "midi": {
@@ -2084,8 +2262,12 @@
               "reference_pitches": 10,
               "output_pitches": 9,
               "ordered_pitch_f1": 0.9473684210526315,
-              "reference_part_measure_counts": [4],
-              "output_part_measure_counts": [4],
+              "reference_part_measure_counts": [
+                4
+              ],
+              "output_part_measure_counts": [
+                4
+              ],
               "written_pitch_duration": {
                 "matched": 9,
                 "reference": 10,
@@ -2099,8 +2281,12 @@
               "status": "ok",
               "reference_part_count": 1,
               "output_part_count": 1,
-              "reference_staff_counts": [1],
-              "output_staff_counts": [1],
+              "reference_staff_counts": [
+                1
+              ],
+              "output_staff_counts": [
+                1
+              ],
               "reference_measures": 4,
               "output_measures": 4,
               "reference_grace_excluded": 0,
@@ -2130,8 +2316,12 @@
               "reference_pitches": 10,
               "output_pitches": 9,
               "ordered_pitch_f1": 0.9473684210526315,
-              "reference_part_measure_counts": [4],
-              "output_part_measure_counts": [4],
+              "reference_part_measure_counts": [
+                4
+              ],
+              "output_part_measure_counts": [
+                4
+              ],
               "written_pitch_duration": {
                 "matched": 9,
                 "reference": 10,
@@ -2145,8 +2335,12 @@
               "status": "ok",
               "reference_part_count": 1,
               "output_part_count": 1,
-              "reference_staff_counts": [1],
-              "output_staff_counts": [1],
+              "reference_staff_counts": [
+                1
+              ],
+              "output_staff_counts": [
+                1
+              ],
               "reference_measures": 4,
               "output_measures": 4,
               "reference_grace_excluded": 0,
@@ -2172,7 +2366,9 @@
             }
           },
           "recognized_sha256": "567bd1e9bb9c89f0add206c258edd60ba673b192d757efa741d4fd630b88a3c7",
-          "recognized_measure_counts": [4],
+          "recognized_measure_counts": [
+            4
+          ],
           "playback": {
             "notes": 9,
             "zero_duration_notes_excluded": 0,
@@ -2293,7 +2489,7 @@
             }
           },
           "edit_source_roundtrip": true,
-          "seconds": 8.75
+          "seconds": 25.6
         },
         {
           "id": "original-1214",
@@ -2306,7 +2502,12 @@
           },
           "derived_input_sha256": "1898ff296a835689549d912390522f5b1fccd041b33b8eb5661024a8eadb90b9",
           "input_mode": "original",
-          "reference_measure_numbers": ["1", "2", "3", "4"],
+          "reference_measure_numbers": [
+            "1",
+            "2",
+            "3",
+            "4"
+          ],
           "import_status": "clean",
           "losses": [],
           "diagnostics": [
@@ -2336,7 +2537,9 @@
             }
           ],
           "playback_error": null,
-          "models_used": ["copisteria"],
+          "models_used": [
+            "copisteria"
+          ],
           "document_created": true,
           "exports": {
             "ly": {
@@ -2344,7 +2547,7 @@
               "bytes": 981
             },
             "pdf": {
-              "sha256": "a30c0f70ac3413599922fd7d43db2a61017ed894d8915c9c3e1ac2359cbd8d2a",
+              "sha256": "0c29c22d1129c0b56db90098c5fd1fab1cc4ec14030fe6ad52fda3b85709949d",
               "bytes": 26394
             },
             "midi": {
@@ -2363,8 +2566,12 @@
               "reference_pitches": 15,
               "output_pitches": 15,
               "ordered_pitch_f1": 1.0,
-              "reference_part_measure_counts": [4],
-              "output_part_measure_counts": [4],
+              "reference_part_measure_counts": [
+                4
+              ],
+              "output_part_measure_counts": [
+                4
+              ],
               "written_pitch_duration": {
                 "matched": 15,
                 "reference": 15,
@@ -2378,8 +2585,12 @@
               "status": "ok",
               "reference_part_count": 1,
               "output_part_count": 1,
-              "reference_staff_counts": [1],
-              "output_staff_counts": [1],
+              "reference_staff_counts": [
+                1
+              ],
+              "output_staff_counts": [
+                1
+              ],
               "reference_measures": 4,
               "output_measures": 4,
               "reference_grace_excluded": 0,
@@ -2409,8 +2620,12 @@
               "reference_pitches": 15,
               "output_pitches": 15,
               "ordered_pitch_f1": 1.0,
-              "reference_part_measure_counts": [4],
-              "output_part_measure_counts": [4],
+              "reference_part_measure_counts": [
+                4
+              ],
+              "output_part_measure_counts": [
+                4
+              ],
               "written_pitch_duration": {
                 "matched": 15,
                 "reference": 15,
@@ -2424,8 +2639,12 @@
               "status": "ok",
               "reference_part_count": 1,
               "output_part_count": 1,
-              "reference_staff_counts": [1],
-              "output_staff_counts": [1],
+              "reference_staff_counts": [
+                1
+              ],
+              "output_staff_counts": [
+                1
+              ],
               "reference_measures": 4,
               "output_measures": 4,
               "reference_grace_excluded": 0,
@@ -2451,7 +2670,9 @@
             }
           },
           "recognized_sha256": "a47329e910c81e494ff7cb9a3380d0c5f14b56f53d7f1885cc4d8f8df29fd51e",
-          "recognized_measure_counts": [4],
+          "recognized_measure_counts": [
+            4
+          ],
           "playback": {
             "notes": 15,
             "zero_duration_notes_excluded": 0,
@@ -2572,7 +2793,7 @@
             }
           },
           "edit_source_roundtrip": true,
-          "seconds": 8.71
+          "seconds": 16.3
         },
         {
           "id": "original-1215",
@@ -2585,7 +2806,12 @@
           },
           "derived_input_sha256": "670d5bfdd0a729b0b19a8e8d1ea27be72169fb76b245ae72806a448bd738f184",
           "input_mode": "original",
-          "reference_measure_numbers": ["1", "2", "3", "4"],
+          "reference_measure_numbers": [
+            "1",
+            "2",
+            "3",
+            "4"
+          ],
           "import_status": "clean",
           "losses": [],
           "diagnostics": [
@@ -2621,7 +2847,9 @@
             }
           ],
           "playback_error": null,
-          "models_used": ["copisteria"],
+          "models_used": [
+            "copisteria"
+          ],
           "document_created": true,
           "exports": {
             "ly": {
@@ -2629,7 +2857,7 @@
               "bytes": 1414
             },
             "pdf": {
-              "sha256": "ab0bea8959effdc43a5aee4f0d710043dbfca61797e9cf350f76b33f53ce4902",
+              "sha256": "8ab31a030d0472d05e8dc5200b9a9ad8ea9bf022ae610f43f1d627d782d9994d",
               "bytes": 27271
             },
             "midi": {
@@ -2644,15 +2872,25 @@
           "metrics": {
             "recognition": {
               "status": "incompatible part or measure count",
-              "reference_part_measure_counts": [4],
-              "output_part_measure_counts": [4, 4]
+              "reference_part_measure_counts": [
+                4
+              ],
+              "output_part_measure_counts": [
+                4,
+                4
+              ]
             },
             "recognition_structure": {
               "status": "ok",
               "reference_part_count": 1,
               "output_part_count": 2,
-              "reference_staff_counts": [2],
-              "output_staff_counts": [1, 1],
+              "reference_staff_counts": [
+                2
+              ],
+              "output_staff_counts": [
+                1,
+                1
+              ],
               "reference_measures": 4,
               "output_measures": 4,
               "reference_grace_excluded": 0,
@@ -2678,15 +2916,25 @@
             },
             "final": {
               "status": "incompatible part or measure count",
-              "reference_part_measure_counts": [4],
-              "output_part_measure_counts": [4, 4]
+              "reference_part_measure_counts": [
+                4
+              ],
+              "output_part_measure_counts": [
+                4,
+                4
+              ]
             },
             "final_structure": {
               "status": "ok",
               "reference_part_count": 1,
               "output_part_count": 2,
-              "reference_staff_counts": [2],
-              "output_staff_counts": [1, 1],
+              "reference_staff_counts": [
+                2
+              ],
+              "output_staff_counts": [
+                1,
+                1
+              ],
               "reference_measures": 4,
               "output_measures": 4,
               "reference_grace_excluded": 0,
@@ -2712,7 +2960,10 @@
             }
           },
           "recognized_sha256": "7807342856b312a6b1056ce8778363b4371c69493049cb5d7b7dbbfe78ea66c6",
-          "recognized_measure_counts": [4, 4],
+          "recognized_measure_counts": [
+            4,
+            4
+          ],
           "playback": {
             "notes": 22,
             "zero_duration_notes_excluded": 0,
@@ -2833,7 +3084,7 @@
             }
           },
           "edit_source_roundtrip": true,
-          "seconds": 8.91
+          "seconds": 16.04
         }
       ],
       "totals": {

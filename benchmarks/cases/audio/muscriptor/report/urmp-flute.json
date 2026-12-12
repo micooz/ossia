@@ -3,14 +3,14 @@
   "runs": [
     {
       "label": "muscriptor",
-      "manifest_sha256": "37af30158413de3bf810eacb47567a5d872e649f9d3ab4c879095c732777baaa",
-      "metrics_sha256": "577a2f69e94085fb4547c54f37d9b5332ffee90e2972f606eca6964e5db2a4bb",
-      "audio_metrics_sha256": "d3097d02e91200d9945bbb1f50fcc055f347b1346ab45aa267117725b4d912af",
-      "runner_sha256": "79507d9ff709b551435ac5449ee8b28ef8302d6c1756c0fd2b97d6253f067773",
-      "commit": "d4c04e1ff56ad0036aab512a6bcc003e772b5212",
-      "tracked_diff_sha256": "a620b6eca4c1480b00c1fa12dd7aa48209bbc9d7fbac70ea7bc1dfc18026d605",
-      "worktree_dirty": true,
-      "cli_sha256": "049c20bd4e530ef01504a80eb7ceda2e8e7f6a8beb93c470802c5a5e6868875c",
+      "manifest_sha256": "deb6916c0386a9dacf4c88daa21e00b2ded0c0945eab5e950f0f0625cd611b54",
+      "metrics_sha256": "aaff57923b728165ecff4ab38a865905c012d0182a3ad446476832d6466715a0",
+      "audio_metrics_sha256": "b419245e8e7127105f81bb1fe4386c218dc47a66817c2b3d339cea7cdbdf7465",
+      "runner_sha256": "236e8f61993ad54db81a3d06fe45cf7c96a48f80f8daf408939300ff1481fe6a",
+      "commit": "748bb631c8c4759b4306e7038e9de93535afda33",
+      "tracked_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "worktree_dirty": false,
+      "cli_sha256": "d3e1940b1a9588f4e01dc27196b4e5e71beef3045f767fe5ae4f420edbcc515c",
       "engine_manifest_sha256": "f4e7eccb5f81a76a1e4a70cd91a72dcd38793089b110e1c82e32331786600edd",
       "beat_model_sha256": null,
       "duet_model_sha256": null,
@@ -22,111 +22,28 @@
       "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
       "machine": "arm64",
       "python": "3.13.11",
+      "mido": "1.3.3",
+      "scoring_environment": {
+        "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+        "machine": "arm64",
+        "python": "3.13.11",
+        "mido": "1.3.3"
+      },
       "cases": [
         {
           "id": "urmp-dance-muscriptor-unconditioned",
           "group": "audio-performance",
           "split": "exploratory",
-          "midiNotation": {
-            "engine": "ossia",
-            "beatSource": "midi"
-          },
-          "files": {
-            "reference_midi": {
-              "path": "urmp-dance-flute/reference.mid",
-              "sha256": "0bbe7f4099b0ee74b8ac4645f4ebe899b219cbad8e28ec6086b9e349f6b70c93",
-              "derived": {
-                "kind": "score_track",
-                "source": "raw_score_midi",
-                "track": 1
-              }
-            },
-            "reference_visual": {
-              "path": "urmp-dance-flute/Sco_03_Dance_fl_cl.pdf",
-              "sha256": "eab76c3b9cdbd3bf559e95661b8378774a86e90e31263db3b8b875b423bb1209",
-              "url": "https://huggingface.co/datasets/J1mmymm/MIMuT_Data_v2/resolve/3a62b3a1c8bb263a6a6ac37559070339ddb81080/data/urmp/urmp_yourmt3_16k/03_Dance_fl_cl/Sco_03_Dance_fl_cl.pdf"
-            },
-            "annotations": {
-              "path": "urmp-dance-flute/Notes_1_fl_03_Dance.txt",
-              "sha256": "eaa16ccad9ae07b5d66d1e78e29433de4d2bec834d82050f0a3eb7f4efa6c373",
-              "url": "https://huggingface.co/datasets/J1mmymm/MIMuT_Data_v2/resolve/3a62b3a1c8bb263a6a6ac37559070339ddb81080/data/urmp/urmp_yourmt3_16k/03_Dance_fl_cl/Notes_1_fl_03_Dance.txt"
-            },
-            "raw_score_midi": {
-              "path": "urmp-dance-flute/Sco_03_Dance_fl_cl.mid",
-              "sha256": "360d8c5c6d435d866e2a3018b8de609904bcc517386b4065d828413d4d369d1c",
-              "url": "https://huggingface.co/datasets/J1mmymm/MIMuT_Data_v2/resolve/3a62b3a1c8bb263a6a6ac37559070339ddb81080/data/urmp/urmp_yourmt3_16k/03_Dance_fl_cl/Sco_03_Dance_fl_cl.mid"
-            },
-            "input": {
-              "path": "urmp-dance-flute/audio.wav",
-              "sha256": "9a6d49039909805a493c684208351e46589c38687e5ac489ffbb29f5397f876d",
-              "url": "https://huggingface.co/datasets/J1mmymm/MIMuT_Data_v2/resolve/3a62b3a1c8bb263a6a6ac37559070339ddb81080/data/urmp/urmp_yourmt3_16k/03_Dance_fl_cl/AuSep_1_fl_03_Dance.wav"
-            },
-            "performance_reference": {
-              "path": "urmp-dance-flute/input.mid",
-              "sha256": "b50cbcef41852273c2056f5437860832f39fcb902325e84b9a3415a24bff859e",
-              "derived": {
-                "kind": "urmp_notes",
-                "source": "annotations",
-                "program": 73
-              }
-            }
-          },
-          "report": {
-            "status": "needs-confirmation",
-            "losses": [
-              "Automatic notation quantized the original MIDI timing",
-              "MIDI note velocities are not retained in the score",
-              "MIDI piccolo may represent MuScriptor's entire flutes family; piccolo is written at sounding pitch without an octave-transposing clef",
-              "Notation uses the selected MIDI tempo and time signatures (default 120 BPM and 4/4 when missing), which may not match the performance",
-              "Ossia inferred written durations for 86 melody notes across short gaps; score playback does not retain their original note-off timing",
-              "Ossia playback has no matching sample bank for this instrument and uses piano samples"
-            ],
-            "blocking": [],
-            "playbackError": null,
-            "measures": 48,
-            "voices": 1,
-            "noteEvents": 287,
-            "modelsUsed": ["muscriptor"],
-            "midiNotation": {
-              "beatSource": "midi",
-              "engine": "ossia"
-            },
-            "engineBuildId": null,
-            "audioModel": {
-              "adapterVersion": "2",
-              "model": "ossia-music/muscriptor-onnx",
-              "revision": "814800ba90dd65ea13d4af84814ad51c820a9a0a",
-              "runtime": "ONNX Runtime 1.31 CPU",
-              "variant": "small-fp32"
-            },
-            "audioSourceFormat": "midi"
-          },
-          "transcription_metrics": {
-            "onset_tolerance_seconds": 0.05,
-            "onset": {
-              "reference": 254,
-              "output": 270,
-              "matched": 223,
-              "precision": 0.825925925925926,
-              "recall": 0.8779527559055118,
-              "f1": 0.851145038167939
-            },
-            "onset_and_duration": {
-              "reference": 254,
-              "output": 270,
-              "matched": 123,
-              "precision": 0.45555555555555555,
-              "recall": 0.484251968503937,
-              "f1": 0.46946564885496184
-            }
-          },
-          "notation_complexity": {
-            "written_noteheads": 287,
-            "performed_attacks": 270,
-            "voices": 1,
-            "noteheads_per_attack": 1.0629629629629629,
-            "source_status": "complete",
-            "performance_status": "complete"
+          "status": "ok",
+          "stage": "complete",
+          "seconds": 46.23,
+          "input_sha256": {
+            "reference_midi": "0bbe7f4099b0ee74b8ac4645f4ebe899b219cbad8e28ec6086b9e349f6b70c93",
+            "reference_visual": "eab76c3b9cdbd3bf559e95661b8378774a86e90e31263db3b8b875b423bb1209",
+            "annotations": "eaa16ccad9ae07b5d66d1e78e29433de4d2bec834d82050f0a3eb7f4efa6c373",
+            "raw_score_midi": "360d8c5c6d435d866e2a3018b8de609904bcc517386b4065d828413d4d369d1c",
+            "input": "9a6d49039909805a493c684208351e46589c38687e5ac489ffbb29f5397f876d",
+            "performance_reference": "b50cbcef41852273c2056f5437860832f39fcb902325e84b9a3415a24bff859e"
           },
           "metrics": {
             "pitch_multiset": {
@@ -237,12 +154,45 @@
               }
             }
           },
-          "zero_duration_notes_excluded": {
-            "reference": 0,
-            "output": 0
+          "transcription_metrics": {
+            "onset_tolerance_seconds": 0.05,
+            "onset": {
+              "reference": 254,
+              "output": 270,
+              "matched": 223,
+              "precision": 0.825925925925926,
+              "recall": 0.8779527559055118,
+              "f1": 0.851145038167939
+            },
+            "onset_and_duration": {
+              "reference": 254,
+              "output": 270,
+              "matched": 123,
+              "precision": 0.45555555555555555,
+              "recall": 0.484251968503937,
+              "f1": 0.46946564885496184
+            },
+            "diagnostics": {
+              "matched_onsets": 223,
+              "unmatched_reference": 31,
+              "unmatched_output": 47,
+              "possible_pitch_substitution_pairs": 8,
+              "unpaired_reference_after_substitution_candidates": 23,
+              "unpaired_output_after_substitution_candidates": 39,
+              "duration_mismatch_for_onset_matches": 100,
+              "matched_onset_and_duration": 123,
+              "onset_error_seconds": {
+                "count": 223,
+                "median": -0.00208333333334,
+                "p95_absolute": 0.041666666666694
+              },
+              "duration_error_seconds": {
+                "count": 223,
+                "median": -0.02291666666666003,
+                "p95_absolute": 0.11770833333333464
+              }
+            }
           },
-          "meter_reference": [["0", "4", "4"]],
-          "key_reference": [["0", "F"]],
           "playback_performance_metrics": {
             "onset_tolerance_seconds": 0.05,
             "onset": {
@@ -260,125 +210,145 @@
               "precision": 0.17407407407407408,
               "recall": 0.18503937007874016,
               "f1": 0.17938931297709923
+            },
+            "diagnostics": {
+              "matched_onsets": 180,
+              "unmatched_reference": 74,
+              "unmatched_output": 90,
+              "possible_pitch_substitution_pairs": 9,
+              "unpaired_reference_after_substitution_candidates": 65,
+              "unpaired_output_after_substitution_candidates": 81,
+              "duration_mismatch_for_onset_matches": 133,
+              "matched_onset_and_duration": 47,
+              "onset_error_seconds": {
+                "count": 180,
+                "median": 0.000520833333324,
+                "p95_absolute": 0.04791666666658
+              },
+              "duration_error_seconds": {
+                "count": 180,
+                "median": 0.06406249999999858,
+                "p95_absolute": 0.2562500000000014
+              }
             }
           },
-          "meter_output": [["0", "4", "4"]],
+          "notation_complexity": {
+            "written_noteheads": 287,
+            "performed_attacks": 270,
+            "voices": 1,
+            "noteheads_per_attack": 1.0629629629629629,
+            "source_status": "complete",
+            "performance_status": "complete"
+          },
+          "zero_duration_notes_excluded": {
+            "reference": 0,
+            "output": 0
+          },
+          "meter_reference": [
+            [
+              "0",
+              "4",
+              "4"
+            ]
+          ],
+          "meter_output": [
+            [
+              "0",
+              "4",
+              "4"
+            ]
+          ],
+          "key_reference": [
+            [
+              "0",
+              "F"
+            ]
+          ],
           "key_output": [],
-          "status": "ok",
-          "seconds": 26.39,
+          "artifact_sha256": {
+            "transcription.mid": "aededfb2d85764fc633ec90b9ad40abe0abd76a7df238684e1e9380881de8309",
+            "output.mid": "2d8dc5693587b4748239ae8f5a556fe8132da61c51dddf2985e289d16f3cf352",
+            "output.pdf": "8e200ee21ab0730569f9c66fbf45d5270e9f20ce2835695624c7fe9d38eae82a",
+            "output.ly": "ebf1b4068d1b415eb0862ed2471299565ce3540ce6220e0e2554567174cd91be"
+          },
+          "error_present": false,
+          "report": {
+            "status": "needs-confirmation",
+            "measures": 48,
+            "voices": 1,
+            "noteEvents": 287,
+            "modelsUsed": [
+              "muscriptor"
+            ],
+            "midiNotation": {
+              "beatSource": "midi",
+              "engine": "ossia"
+            },
+            "engineBuildId": null,
+            "audioSourceFormat": "midi",
+            "audioModel": {
+              "model": "ossia-music/muscriptor-onnx",
+              "variant": "small-fp32",
+              "revision": "814800ba90dd65ea13d4af84814ad51c820a9a0a",
+              "runtime": "ONNX Runtime 1.31 CPU",
+              "adapterVersion": "2"
+            },
+            "loss_count": 6,
+            "blocking_count": 0,
+            "playback_error": false
+          },
           "modelService": "muscriptor-small-fp32",
+          "files": {
+            "reference_midi": {
+              "sha256": "0bbe7f4099b0ee74b8ac4645f4ebe899b219cbad8e28ec6086b9e349f6b70c93"
+            },
+            "reference_visual": {
+              "sha256": "eab76c3b9cdbd3bf559e95661b8378774a86e90e31263db3b8b875b423bb1209"
+            },
+            "annotations": {
+              "sha256": "eaa16ccad9ae07b5d66d1e78e29433de4d2bec834d82050f0a3eb7f4efa6c373"
+            },
+            "raw_score_midi": {
+              "sha256": "360d8c5c6d435d866e2a3018b8de609904bcc517386b4065d828413d4d369d1c"
+            },
+            "input": {
+              "sha256": "9a6d49039909805a493c684208351e46589c38687e5ac489ffbb29f5397f876d"
+            },
+            "performance_reference": {
+              "sha256": "b50cbcef41852273c2056f5437860832f39fcb902325e84b9a3415a24bff859e"
+            }
+          },
+          "midiNotation": {
+            "engine": "ossia",
+            "beatSource": "midi"
+          },
           "exports_sha256": {
             "output.ly": "ebf1b4068d1b415eb0862ed2471299565ce3540ce6220e0e2554567174cd91be",
-            "output.pdf": "06dec7aaf138c3fc740855839e0b6d53fb377a0bc0a2c2c3b1c627167d483185",
+            "output.pdf": "8e200ee21ab0730569f9c66fbf45d5270e9f20ce2835695624c7fe9d38eae82a",
             "output.mid": "2d8dc5693587b4748239ae8f5a556fe8132da61c51dddf2985e289d16f3cf352",
             "transcription.mid": "aededfb2d85764fc633ec90b9ad40abe0abd76a7df238684e1e9380881de8309"
+          },
+          "export_integrity": {
+            "output.ly": "verified",
+            "output.pdf": "verified",
+            "output.mid": "verified",
+            "transcription.mid": "verified"
           }
         },
         {
           "id": "urmp-dance-muscriptor-flutes",
           "group": "audio-performance",
           "split": "exploratory",
-          "midiNotation": {
-            "engine": "ossia",
-            "beatSource": "midi"
-          },
-          "files": {
-            "reference_midi": {
-              "path": "urmp-dance-flute/reference.mid",
-              "sha256": "0bbe7f4099b0ee74b8ac4645f4ebe899b219cbad8e28ec6086b9e349f6b70c93",
-              "derived": {
-                "kind": "score_track",
-                "source": "raw_score_midi",
-                "track": 1
-              }
-            },
-            "reference_visual": {
-              "path": "urmp-dance-flute/Sco_03_Dance_fl_cl.pdf",
-              "sha256": "eab76c3b9cdbd3bf559e95661b8378774a86e90e31263db3b8b875b423bb1209",
-              "url": "https://huggingface.co/datasets/J1mmymm/MIMuT_Data_v2/resolve/3a62b3a1c8bb263a6a6ac37559070339ddb81080/data/urmp/urmp_yourmt3_16k/03_Dance_fl_cl/Sco_03_Dance_fl_cl.pdf"
-            },
-            "annotations": {
-              "path": "urmp-dance-flute/Notes_1_fl_03_Dance.txt",
-              "sha256": "eaa16ccad9ae07b5d66d1e78e29433de4d2bec834d82050f0a3eb7f4efa6c373",
-              "url": "https://huggingface.co/datasets/J1mmymm/MIMuT_Data_v2/resolve/3a62b3a1c8bb263a6a6ac37559070339ddb81080/data/urmp/urmp_yourmt3_16k/03_Dance_fl_cl/Notes_1_fl_03_Dance.txt"
-            },
-            "raw_score_midi": {
-              "path": "urmp-dance-flute/Sco_03_Dance_fl_cl.mid",
-              "sha256": "360d8c5c6d435d866e2a3018b8de609904bcc517386b4065d828413d4d369d1c",
-              "url": "https://huggingface.co/datasets/J1mmymm/MIMuT_Data_v2/resolve/3a62b3a1c8bb263a6a6ac37559070339ddb81080/data/urmp/urmp_yourmt3_16k/03_Dance_fl_cl/Sco_03_Dance_fl_cl.mid"
-            },
-            "input": {
-              "path": "urmp-dance-flute/audio.wav",
-              "sha256": "9a6d49039909805a493c684208351e46589c38687e5ac489ffbb29f5397f876d",
-              "url": "https://huggingface.co/datasets/J1mmymm/MIMuT_Data_v2/resolve/3a62b3a1c8bb263a6a6ac37559070339ddb81080/data/urmp/urmp_yourmt3_16k/03_Dance_fl_cl/AuSep_1_fl_03_Dance.wav"
-            },
-            "performance_reference": {
-              "path": "urmp-dance-flute/input.mid",
-              "sha256": "b50cbcef41852273c2056f5437860832f39fcb902325e84b9a3415a24bff859e",
-              "derived": {
-                "kind": "urmp_notes",
-                "source": "annotations",
-                "program": 73
-              }
-            }
-          },
-          "report": {
-            "status": "needs-confirmation",
-            "losses": [
-              "Automatic notation quantized the original MIDI timing",
-              "MIDI note velocities are not retained in the score",
-              "MIDI piccolo may represent MuScriptor's entire flutes family; piccolo is written at sounding pitch without an octave-transposing clef",
-              "Notation uses the selected MIDI tempo and time signatures (default 120 BPM and 4/4 when missing), which may not match the performance",
-              "Ossia inferred written durations for 80 melody notes across short gaps; score playback does not retain their original note-off timing",
-              "Ossia playback has no matching sample bank for this instrument and uses piano samples"
-            ],
-            "blocking": [],
-            "playbackError": null,
-            "measures": 48,
-            "voices": 1,
-            "noteEvents": 288,
-            "modelsUsed": ["muscriptor"],
-            "midiNotation": {
-              "beatSource": "midi",
-              "engine": "ossia"
-            },
-            "engineBuildId": null,
-            "audioModel": {
-              "adapterVersion": "2",
-              "instruments": ["flutes"],
-              "model": "ossia-music/muscriptor-onnx",
-              "revision": "814800ba90dd65ea13d4af84814ad51c820a9a0a",
-              "runtime": "ONNX Runtime 1.31 CPU",
-              "variant": "small-fp32"
-            },
-            "audioSourceFormat": "midi"
-          },
-          "transcription_metrics": {
-            "onset_tolerance_seconds": 0.05,
-            "onset": {
-              "reference": 254,
-              "output": 271,
-              "matched": 216,
-              "precision": 0.7970479704797048,
-              "recall": 0.8503937007874016,
-              "f1": 0.8228571428571428
-            },
-            "onset_and_duration": {
-              "reference": 254,
-              "output": 271,
-              "matched": 121,
-              "precision": 0.44649446494464945,
-              "recall": 0.4763779527559055,
-              "f1": 0.46095238095238095
-            }
-          },
-          "notation_complexity": {
-            "written_noteheads": 288,
-            "performed_attacks": 271,
-            "voices": 1,
-            "noteheads_per_attack": 1.062730627306273,
-            "source_status": "complete",
-            "performance_status": "complete"
+          "status": "ok",
+          "stage": "complete",
+          "seconds": 39.03,
+          "input_sha256": {
+            "reference_midi": "0bbe7f4099b0ee74b8ac4645f4ebe899b219cbad8e28ec6086b9e349f6b70c93",
+            "reference_visual": "eab76c3b9cdbd3bf559e95661b8378774a86e90e31263db3b8b875b423bb1209",
+            "annotations": "eaa16ccad9ae07b5d66d1e78e29433de4d2bec834d82050f0a3eb7f4efa6c373",
+            "raw_score_midi": "360d8c5c6d435d866e2a3018b8de609904bcc517386b4065d828413d4d369d1c",
+            "input": "9a6d49039909805a493c684208351e46589c38687e5ac489ffbb29f5397f876d",
+            "performance_reference": "b50cbcef41852273c2056f5437860832f39fcb902325e84b9a3415a24bff859e"
           },
           "metrics": {
             "pitch_multiset": {
@@ -489,12 +459,45 @@
               }
             }
           },
-          "zero_duration_notes_excluded": {
-            "reference": 0,
-            "output": 0
+          "transcription_metrics": {
+            "onset_tolerance_seconds": 0.05,
+            "onset": {
+              "reference": 254,
+              "output": 271,
+              "matched": 216,
+              "precision": 0.7970479704797048,
+              "recall": 0.8503937007874016,
+              "f1": 0.8228571428571428
+            },
+            "onset_and_duration": {
+              "reference": 254,
+              "output": 271,
+              "matched": 121,
+              "precision": 0.44649446494464945,
+              "recall": 0.4763779527559055,
+              "f1": 0.46095238095238095
+            },
+            "diagnostics": {
+              "matched_onsets": 216,
+              "unmatched_reference": 38,
+              "unmatched_output": 55,
+              "possible_pitch_substitution_pairs": 8,
+              "unpaired_reference_after_substitution_candidates": 30,
+              "unpaired_output_after_substitution_candidates": 47,
+              "duration_mismatch_for_onset_matches": 95,
+              "matched_onset_and_duration": 121,
+              "onset_error_seconds": {
+                "count": 216,
+                "median": -0.001041666666695,
+                "p95_absolute": 0.041666666666684
+              },
+              "duration_error_seconds": {
+                "count": 216,
+                "median": -0.02031250000000284,
+                "p95_absolute": 0.11770833333333464
+              }
+            }
           },
-          "meter_reference": [["0", "4", "4"]],
-          "key_reference": [["0", "F"]],
           "playback_performance_metrics": {
             "onset_tolerance_seconds": 0.05,
             "onset": {
@@ -512,21 +515,137 @@
               "precision": 0.17712177121771217,
               "recall": 0.1889763779527559,
               "f1": 0.18285714285714286
+            },
+            "diagnostics": {
+              "matched_onsets": 175,
+              "unmatched_reference": 79,
+              "unmatched_output": 96,
+              "possible_pitch_substitution_pairs": 8,
+              "unpaired_reference_after_substitution_candidates": 71,
+              "unpaired_output_after_substitution_candidates": 88,
+              "duration_mismatch_for_onset_matches": 127,
+              "matched_onset_and_duration": 48,
+              "onset_error_seconds": {
+                "count": 175,
+                "median": 0.00104166666668,
+                "p95_absolute": 0.047916666666667
+              },
+              "duration_error_seconds": {
+                "count": 175,
+                "median": 0.06458333333333144,
+                "p95_absolute": 0.2593749999999986
+              }
             }
           },
-          "meter_output": [["0", "4", "4"]],
+          "notation_complexity": {
+            "written_noteheads": 288,
+            "performed_attacks": 271,
+            "voices": 1,
+            "noteheads_per_attack": 1.062730627306273,
+            "source_status": "complete",
+            "performance_status": "complete"
+          },
+          "zero_duration_notes_excluded": {
+            "reference": 0,
+            "output": 0
+          },
+          "meter_reference": [
+            [
+              "0",
+              "4",
+              "4"
+            ]
+          ],
+          "meter_output": [
+            [
+              "0",
+              "4",
+              "4"
+            ]
+          ],
+          "key_reference": [
+            [
+              "0",
+              "F"
+            ]
+          ],
           "key_output": [],
-          "status": "ok",
-          "seconds": 22.16,
+          "artifact_sha256": {
+            "transcription.mid": "f6cbf5d55f9cd18f3ecff6def8d27a42eaae5ab65418202d7c89a1a03e374582",
+            "output.mid": "8bb7ac208c0aa6013417ed9ba15daddc49d7dc41825ea743b0b2fe918559eeba",
+            "output.pdf": "e0d4c87d598f78b9b61721b55873184eb8e1853246e5a1f5ef96f6a276598afd",
+            "output.ly": "7c42bb1ce54ba14bb3ea551d336a0adbbe0bf6e0d7f1abd9cfde4b69b0c50a34"
+          },
+          "error_present": false,
+          "report": {
+            "status": "needs-confirmation",
+            "measures": 48,
+            "voices": 1,
+            "noteEvents": 288,
+            "modelsUsed": [
+              "muscriptor"
+            ],
+            "midiNotation": {
+              "beatSource": "midi",
+              "engine": "ossia"
+            },
+            "engineBuildId": null,
+            "audioSourceFormat": "midi",
+            "audioModel": {
+              "model": "ossia-music/muscriptor-onnx",
+              "variant": "small-fp32",
+              "instruments": [
+                "flutes"
+              ],
+              "revision": "814800ba90dd65ea13d4af84814ad51c820a9a0a",
+              "runtime": "ONNX Runtime 1.31 CPU",
+              "adapterVersion": "2"
+            },
+            "loss_count": 6,
+            "blocking_count": 0,
+            "playback_error": false
+          },
           "modelService": "muscriptor-small-fp32",
           "audioOptions": {
-            "instruments": ["flutes"]
+            "instruments": [
+              "flutes"
+            ]
+          },
+          "files": {
+            "reference_midi": {
+              "sha256": "0bbe7f4099b0ee74b8ac4645f4ebe899b219cbad8e28ec6086b9e349f6b70c93"
+            },
+            "reference_visual": {
+              "sha256": "eab76c3b9cdbd3bf559e95661b8378774a86e90e31263db3b8b875b423bb1209"
+            },
+            "annotations": {
+              "sha256": "eaa16ccad9ae07b5d66d1e78e29433de4d2bec834d82050f0a3eb7f4efa6c373"
+            },
+            "raw_score_midi": {
+              "sha256": "360d8c5c6d435d866e2a3018b8de609904bcc517386b4065d828413d4d369d1c"
+            },
+            "input": {
+              "sha256": "9a6d49039909805a493c684208351e46589c38687e5ac489ffbb29f5397f876d"
+            },
+            "performance_reference": {
+              "sha256": "b50cbcef41852273c2056f5437860832f39fcb902325e84b9a3415a24bff859e"
+            }
+          },
+          "midiNotation": {
+            "engine": "ossia",
+            "beatSource": "midi"
           },
           "exports_sha256": {
             "output.ly": "7c42bb1ce54ba14bb3ea551d336a0adbbe0bf6e0d7f1abd9cfde4b69b0c50a34",
-            "output.pdf": "53779339fcb8b9104664febe8b3e50f35aba8bf98b1258f6d3432aa49167bbb2",
+            "output.pdf": "e0d4c87d598f78b9b61721b55873184eb8e1853246e5a1f5ef96f6a276598afd",
             "output.mid": "8bb7ac208c0aa6013417ed9ba15daddc49d7dc41825ea743b0b2fe918559eeba",
             "transcription.mid": "f6cbf5d55f9cd18f3ecff6def8d27a42eaae5ab65418202d7c89a1a03e374582"
+          },
+          "export_integrity": {
+            "output.ly": "verified",
+            "output.pdf": "verified",
+            "output.mid": "verified",
+            "transcription.mid": "verified"
           }
         }
       ],

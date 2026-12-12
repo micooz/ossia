@@ -2,13 +2,13 @@
   "scope": "raw Beat This! peaks on original WAV; not final notation grid",
   "reference": "GuitarSet beat_position annotations; not independently manually audited",
   "tolerance_seconds": 0.07,
-  "manifest_sha256": "48848e79bbf2a59c75d061797c8f41d8dd72ecc9309ab0e4fafb7b03758f57a4",
-  "worker_sha256": "58b1cdc6187db92c6cf036c670c190bf93fd9a4dbe80f5b7b400957fbb5ab865",
+  "manifest_sha256": "d038b56b039c260db6682c07407645aacada8c319a5a41ce04df12d9a6ce3c47",
+  "worker_sha256": "d3e1940b1a9588f4e01dc27196b4e5e71beef3045f767fe5ae4f420edbcc515c",
   "model_sha256": {
     "logmel.onnx": "e81a3d5994942dbe6017cad26f7d2fcedcae6cecd8cddcd1c315c85ee8bc8474",
     "beat_this_final0.onnx": "965eb62562029092f13a49651f1de5b02a19076cf07bd257fcae82edf2def66f"
   },
-  "scorer_sha256": "80c69ff24670ee0aae512e13ec944f41827947f545510e12707a9330dcdbb347",
+  "scorer_sha256": "b453ac44ae2a653af8c1b31821d12bd3f9ba916ade1bff65239784c45b7b9766",
   "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
   "cases": [
     {
@@ -19,7 +19,7 @@
         "input": "40d85ea9f2e4db0198fbd09590507fbe9d9387a63cead569fae283d285b7544e",
         "annotations": "2258ef6f5dc58437f2807dfc0c05416ad8498cd345f95d6563b13d19283e6d54"
       },
-      "seconds": 3.12,
+      "seconds": 3.09,
       "artifact_sha256": "fa70272142cc3436051c66956d402f28a6d75d22d2e975b8f0529fffce775984",
       "beats": {
         "reference": 48,
@@ -59,7 +59,7 @@
         "input": "779f640ebe0ee53a12b1987dad3a6468b364740aadf146256decfc96ac1602ac",
         "annotations": "cd79564c51d0dec7d04e010d31525e9f7d2b9d41cf6116118a66ac5a8c181007"
       },
-      "seconds": 2.84,
+      "seconds": 3.07,
       "artifact_sha256": "822fe98a1bfc04d8631a737abb3766b509477fbf78a33be07d07a973be898960",
       "beats": {
         "reference": 48,
@@ -99,7 +99,7 @@
         "input": "63eb16c08ff9cb738c7b2414acfd06932044a76a0c23102b293dadf3e684247e",
         "annotations": "176bc507fb4c40c84070f57e6bd1a4db48e2ce4dfaad4841d1c914cc6b01322f"
       },
-      "seconds": 3.53,
+      "seconds": 3.76,
       "artifact_sha256": "ebe41dc4924898fc1f1db08b61ae344a3ed1075bd1a00e4090a0a5f9572668d2",
       "beats": {
         "reference": 64,
@@ -139,7 +139,7 @@
         "input": "9233a9b3673f92ccc479b609f9ec3f75ee28a8ccea0f97ca84655a3b195f9580",
         "annotations": "0ac4eb2fc2f2bd3cfd70e0063da6fffc8bf529e7c7abd7bd1c4bd7b2b02dbb74"
       },
-      "seconds": 3.49,
+      "seconds": 3.92,
       "artifact_sha256": "f2a54fb3d661fcf2ff9af32b141c3d792810f07e0789692cf7515d0324b68558",
       "beats": {
         "reference": 64,
@@ -179,7 +179,7 @@
         "input": "d4bc8238e9083c18529d6d8a03c093820585e9e5d62cd723bff07fffb25c1970",
         "annotations": "8a9db23630d0b6c1c107ae7e0bc4409d2563039462c592473ddf48338bd139f2"
       },
-      "seconds": 4.08,
+      "seconds": 4.61,
       "artifact_sha256": "2fc8d194e38b27c0f1399af5cf622140f31e9613d285323dc381923cb7eeee77",
       "beats": {
         "reference": 64,
@@ -219,7 +219,7 @@
         "input": "9f1320219b6d97789f6a9ecc25a0acc031f48953fcb26a1b78f7fbb0ddd322f8",
         "annotations": "e29cf0c5a0841468c6f40242cf2193766730ef9679d590a0b7f81add6fbeccbb"
       },
-      "seconds": 4.13,
+      "seconds": 4.99,
       "artifact_sha256": "f4a8b1b4ae228bdce6c5df3b889e702c9aa9daba2e12b587e377bee3c43677dc",
       "beats": {
         "reference": 64,
@@ -259,7 +259,7 @@
         "input": "7956f49f512c6c8d8e8a8fc76f9261187482618b32f059d895827ea0299b7618",
         "annotations": "5b833751007206b4c2418f7e1ec250a09041bffcbafff44a8c4dc6a762ab7432"
       },
-      "seconds": 3.84,
+      "seconds": 4.11,
       "artifact_sha256": "bf1bf77cc81c2acd531f87ae49eb35c8e9b6effc73c32437cdf14376047e8e72",
       "beats": {
         "reference": 48,
@@ -299,7 +299,7 @@
         "input": "279a9e565be0ae616b1d1f8295e5e39fae80edad41b94d3783ba4cfb16418adb",
         "annotations": "194ddead88ec8d96bf7ae28bbaa17678287757d8b9eb1aa1e8f65e5584feebde"
       },
-      "seconds": 3.5,
+      "seconds": 4.12,
       "artifact_sha256": "7cc086c083a875b7ee883daa939d3ba7b20a4639191af72a8e8665325309dee7",
       "beats": {
         "reference": 48,
@@ -339,7 +339,7 @@
         "input": "3bfcd5a082efc81b5b8fadc413c21257f51b2852bc6d9a9c09d5348e86a907e6",
         "annotations": "0a6e1e1866ed1b35bf226b379a7e31d3c0a953d3c4812c960ee1f41d47f3acee"
       },
-      "seconds": 3.08,
+      "seconds": 3.65,
       "artifact_sha256": "8e8008bd0b44e5baa0d60028e7ce6895785303649f0719eec6bf37b828d8a5ad",
       "beats": {
         "reference": 48,
@@ -379,7 +379,7 @@
         "input": "5e010108400f03126dcccbac0af68fdbfc9bfe7b0cd862081d4ddfdca432c852",
         "annotations": "a895d5a9d077e060a832ed9a9e4b33f599b840180d894f91edb6591021ae1185"
       },
-      "seconds": 2.96,
+      "seconds": 3.47,
       "artifact_sha256": "922ee93d24579842ad1db5cf91d00425661c5a7b1e5d26b64686e90f8f7d9769",
       "beats": {
         "reference": 48,
@@ -419,7 +419,7 @@
         "input": "8f92978f3a3959625da6e2fbaf83a8cc24df4d75d917e8466d08c95953c49b07",
         "annotations": "d5bb7ae6b49f5dde00101ce39f221125365486386b6f804b2564c7701412f77c"
       },
-      "seconds": 3.58,
+      "seconds": 4.19,
       "artifact_sha256": "f08625d3c229dbb27ea05e02f013130b3b664c3cccc4a3ae9fb024f6dc2f3a75",
       "beats": {
         "reference": 48,
@@ -459,7 +459,7 @@
         "input": "9b27f787cbb85a15166c462e2f09623930da46eac144dbe33a0c63bf7c7fa99b",
         "annotations": "199a6a8ac159c11eeaaae75cedb51d0e1ab4a383eaf03d3763d9b81167dfba65"
       },
-      "seconds": 3.61,
+      "seconds": 4.13,
       "artifact_sha256": "c954a8d902c4eeebb9aaa0bdbc018a1ecafa333a8499bf61f9aaa096c9d54e08",
       "beats": {
         "reference": 48,

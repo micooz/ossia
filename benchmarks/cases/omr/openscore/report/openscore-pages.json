@@ -5,16 +5,16 @@
       "label": "copisteria",
       "provenance": {
         "route": "copisteria / lilypond",
-        "commit": "735a4ada1d640f36b39a5ca1d7cbff5386d23f5d",
-        "tracked_diff_sha256": "f8f8ecbcb8a3ccc8c9e5eac4d1380f9ce786b174640a48c1353b9c7f03778fd2",
-        "cli_sha256": "58b1cdc6187db92c6cf036c670c190bf93fd9a4dbe80f5b7b400957fbb5ab865",
+        "commit": "748bb631c8c4759b4306e7038e9de93535afda33",
+        "tracked_diff_sha256": "556bdb6490d350757899202ae92a59ae7dd316fd07c786f3344cc79fc26861c3",
+        "cli_sha256": "d3e1940b1a9588f4e01dc27196b4e5e71beef3045f767fe5ae4f420edbcc515c",
         "engine_resources_sha256": "f4e7eccb5f81a76a1e4a70cd91a72dcd38793089b110e1c82e32331786600edd",
-        "cases_sha256": "a73b15084633097f60d247f77bfd829596928f542e996d08be09c1f0762cc30c",
+        "cases_sha256": "0d615f66ccae60228bd9c7dc4e6493bc3333bf97ec30e0999b472861e142d79f",
         "sample_catalog_sha256": "85e814bdf38acdd29c0122cfb8a98ce62e2ebfb6fbc7013e3855cc1b36394e2f",
-        "runner_sha256": "3333a384c71d87aa06503cdb6d342579c35893cffc33e53a918406df072e1491",
-        "scorer_sha256": "2e2f39d16c5d8cad5bf3de3186a19db0e152a95bbacbc23a9958438405db30c4",
+        "runner_sha256": "02362addbab712dfc257c2bf3d053f37bb4c05962b39dc253f061b5af8b695d7",
+        "scorer_sha256": "41e20b64132f056f2d00b6c515cfac2ef59128c8ca000ffeee48025d5ec39940",
         "pitch_scorer_sha256": "3b269972b123d0186bfc9e53e014f07a88134a15de77eb9142e6ea82edb499c6",
-        "midi_reader_sha256": "577a2f69e94085fb4547c54f37d9b5332ffee90e2972f606eca6964e5db2a4bb",
+        "midi_reader_sha256": "aaff57923b728165ecff4ab38a865905c012d0182a3ad446476832d6466715a0",
         "input_deriver_sha256": "b3b93f6c1ce8518d3e4f49618a2d6d013667f2accc0c8a88b2484373d3075245",
         "service": "copisteria",
         "converter": "lilypond",
@@ -27,9 +27,9 @@
         "machine": "arm64",
         "python": "3.13.11",
         "mido": "1.3.3",
-        "pillow": "11.3.0"
+        "pillow": "13.0.0"
       },
-      "untracked_files_present": true,
+      "untracked_files_present": false,
       "model_file_manifest_sha256": "d21a663598ee58e2dab5c679797e8cccdd9a9938a7ece347fd1cf10d36ffcd77",
       "model_file_count": 4,
       "model_files": {
@@ -92,15 +92,67 @@
           ],
           "import_status": "needs-confirmation",
           "document_created": true,
-          "models_used": ["copisteria"],
-          "recognized_measure_counts": [28, 28, 28],
+          "models_used": [
+            "copisteria"
+          ],
+          "recognized_measure_counts": [
+            28,
+            28,
+            28
+          ],
           "metrics": {
             "recognition": {
               "status": "incompatible part or measure count",
-              "reference_part_measure_counts": [28, 28],
-              "output_part_measure_counts": [28, 28, 28]
+              "reference_part_measure_counts": [
+                28,
+                28
+              ],
+              "output_part_measure_counts": [
+                28,
+                28,
+                28
+              ]
+            },
+            "recognition_structure": {
+              "status": "ok",
+              "reference_part_count": 2,
+              "output_part_count": 3,
+              "reference_staff_counts": [
+                1,
+                2
+              ],
+              "output_staff_counts": [
+                1,
+                1,
+                1
+              ],
+              "reference_measures": 28,
+              "output_measures": 28,
+              "reference_grace_excluded": 8,
+              "output_grace_excluded": 0,
+              "pitch_onset": {
+                "matched": 526,
+                "reference": 555,
+                "output": 554,
+                "f1": 0.9486023444544635
+              },
+              "pitch_onset_duration": {
+                "matched": 520,
+                "reference": 555,
+                "output": 554,
+                "f1": 0.9377817853922452
+              },
+              "rests": {
+                "matched": 116,
+                "reference": 117,
+                "output": 116,
+                "f1": 0.9957081545064378
+              }
             },
             "final": {
+              "status": "unavailable"
+            },
+            "final_structure": {
               "status": "unavailable"
             }
           },
@@ -109,6 +161,11 @@
             "notes": 554,
             "zero_duration_notes_excluded": 0,
             "reference_notes": 563,
+            "reference_preparation": {
+              "empty_dynamics_removed": 0,
+              "key_metadata_emitted": false,
+              "reference_midi_sha256": "9e6a8672aaf5d6b5e8cfb0f51f389c14020906a8d4e4e252665f011d52735a60"
+            },
             "metrics": {
               "pitch_multiset": {
                 "matched": 553,
@@ -225,7 +282,7 @@
               "bytes": 6811
             },
             "pdf": {
-              "sha256": "7c80f76279578486e4346e86976c86b8de40e887119e036742ec0ff07a6ef337",
+              "sha256": "64334c340baed06580e81b2be8652fd31eb4314cfbbd79067d6e16d3dd898861",
               "bytes": 58870
             },
             "midi": {
@@ -277,15 +334,70 @@
           ],
           "import_status": "needs-confirmation",
           "document_created": true,
-          "models_used": ["copisteria"],
-          "recognized_measure_counts": [39, 39, 39],
+          "models_used": [
+            "copisteria"
+          ],
+          "recognized_measure_counts": [
+            39,
+            39,
+            39
+          ],
           "metrics": {
             "recognition": {
               "status": "incompatible part or measure count",
-              "reference_part_measure_counts": [25, 25],
-              "output_part_measure_counts": [39, 39, 39]
+              "reference_part_measure_counts": [
+                25,
+                25
+              ],
+              "output_part_measure_counts": [
+                39,
+                39,
+                39
+              ]
+            },
+            "recognition_structure": {
+              "status": "incompatible-measures",
+              "reference_part_count": 2,
+              "output_part_count": 3,
+              "reference_staff_counts": [
+                1,
+                2
+              ],
+              "output_staff_counts": [
+                1,
+                1,
+                1
+              ],
+              "reference_measures": 25,
+              "output_measures": 39,
+              "reference_grace_excluded": 0,
+              "output_grace_excluded": 0,
+              "minimum_missing_measures": 0,
+              "minimum_extra_measures": 14,
+              "exact_measure_alignment": {
+                "status": "partial",
+                "pairs": [
+                  [
+                    5,
+                    5
+                  ],
+                  [
+                    8,
+                    8
+                  ],
+                  [
+                    9,
+                    9
+                  ]
+                ],
+                "reference_unaligned": 22,
+                "output_unaligned": 36
+              }
             },
             "final": {
+              "status": "unavailable"
+            },
+            "final_structure": {
               "status": "unavailable"
             }
           },
@@ -294,6 +406,11 @@
             "notes": 331,
             "zero_duration_notes_excluded": 0,
             "reference_notes": 343,
+            "reference_preparation": {
+              "empty_dynamics_removed": 0,
+              "key_metadata_emitted": false,
+              "reference_midi_sha256": "84815575adc9204fcff7647ba369d9afa4db62bdd1a6cb07387dcba5d32f17ec"
+            },
             "metrics": {
               "pitch_multiset": {
                 "matched": 323,
@@ -410,7 +527,7 @@
               "bytes": 7626
             },
             "pdf": {
-              "sha256": "c2dbffc86aeb856afb2062a9f39da18c425fa2f80f56bd7a92c5a199391f0fdb",
+              "sha256": "552a3e593ae34ba9be30677403555d348fb15bbf3d28ad855bde0353c90ebdfb",
               "bytes": 51050
             },
             "midi": {
@@ -456,15 +573,57 @@
           ],
           "import_status": "needs-confirmation",
           "document_created": true,
-          "models_used": ["copisteria"],
-          "recognized_measure_counts": [39, 39, 39],
+          "models_used": [
+            "copisteria"
+          ],
+          "recognized_measure_counts": [
+            39,
+            39,
+            39
+          ],
           "metrics": {
             "recognition": {
               "status": "incompatible part or measure count",
-              "reference_part_measure_counts": [19, 19],
-              "output_part_measure_counts": [39, 39, 39]
+              "reference_part_measure_counts": [
+                19,
+                19
+              ],
+              "output_part_measure_counts": [
+                39,
+                39,
+                39
+              ]
+            },
+            "recognition_structure": {
+              "status": "incompatible-measures",
+              "reference_part_count": 2,
+              "output_part_count": 3,
+              "reference_staff_counts": [
+                1,
+                2
+              ],
+              "output_staff_counts": [
+                1,
+                1,
+                1
+              ],
+              "reference_measures": 19,
+              "output_measures": 39,
+              "reference_grace_excluded": 0,
+              "output_grace_excluded": 0,
+              "minimum_missing_measures": 0,
+              "minimum_extra_measures": 20,
+              "exact_measure_alignment": {
+                "status": "unavailable",
+                "pairs": [],
+                "reference_unaligned": 19,
+                "output_unaligned": 39
+              }
             },
             "final": {
+              "status": "unavailable"
+            },
+            "final_structure": {
               "status": "unavailable"
             }
           },
@@ -472,8 +631,12 @@
           "playback": {
             "notes": 464,
             "zero_duration_notes_excluded": 0,
-            "reference_status": "rescored",
             "reference_notes": 516,
+            "reference_preparation": {
+              "empty_dynamics_removed": 1,
+              "key_metadata_emitted": false,
+              "reference_midi_sha256": "2f6f9902f72c214e875b580098b4eec62f43de710d9031cbf31fc9815db91eff"
+            },
             "metrics": {
               "pitch_multiset": {
                 "matched": 446,
@@ -582,19 +745,6 @@
                   }
                 }
               }
-            },
-            "reference_preparation": {
-              "empty_dynamics_removed": 1,
-              "key_metadata_emitted": false,
-              "reference_midi_sha256": "2f6f9902f72c214e875b580098b4eec62f43de710d9031cbf31fc9815db91eff"
-            },
-            "rescore": {
-              "previous_reference_issue": "reference rendering unavailable",
-              "renderer_sha256": "7653eae8d65eae93bde94a99b174154bd70c1acfe0a483c87e5a1bac31c2cf19",
-              "metrics_sha256": "aaff57923b728165ecff4ab38a865905c012d0182a3ad446476832d6466715a0",
-              "script_sha256": "bdba5c8f5a180dcbe77fa4dcb17d741214e691b2b048dc2a44b3b987eab01c09",
-              "playback_midi_sha256": "ac5dcbc757e9d6660e44daaf30971f116a857981043188899ab6cc2fb8ae7e28",
-              "source_musicxml_sha256": "c5ef5e9fe43ca25356212c1ee83e504a2a786e334e44ee3eb6f6a578c515e3c3"
             }
           },
           "exports": {
@@ -603,7 +753,7 @@
               "bytes": 8678
             },
             "pdf": {
-              "sha256": "a1e08c61b6b370a87785998adee874d44363d6cfa6bc9330f06e2bd2d0dc23d5",
+              "sha256": "4d0963a574de85557a1178f46e1aa9201d90c5d2bc330a920da66f54ddbffee9",
               "bytes": 60199
             },
             "midi": {
@@ -646,15 +796,81 @@
           ],
           "import_status": "needs-confirmation",
           "document_created": true,
-          "models_used": ["copisteria"],
-          "recognized_measure_counts": [23, 23, 23, 23, 23, 23],
+          "models_used": [
+            "copisteria"
+          ],
+          "recognized_measure_counts": [
+            23,
+            23,
+            23,
+            23,
+            23,
+            23
+          ],
           "metrics": {
             "recognition": {
               "status": "incompatible part or measure count",
-              "reference_part_measure_counts": [16, 16, 16, 16, 16],
-              "output_part_measure_counts": [23, 23, 23, 23, 23, 23]
+              "reference_part_measure_counts": [
+                16,
+                16,
+                16,
+                16,
+                16
+              ],
+              "output_part_measure_counts": [
+                23,
+                23,
+                23,
+                23,
+                23,
+                23
+              ]
+            },
+            "recognition_structure": {
+              "status": "incompatible-measures",
+              "reference_part_count": 5,
+              "output_part_count": 6,
+              "reference_staff_counts": [
+                1,
+                1,
+                1,
+                1,
+                2
+              ],
+              "output_staff_counts": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "reference_measures": 16,
+              "output_measures": 23,
+              "reference_grace_excluded": 6,
+              "output_grace_excluded": 0,
+              "minimum_missing_measures": 0,
+              "minimum_extra_measures": 7,
+              "exact_measure_alignment": {
+                "status": "partial",
+                "pairs": [
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                "reference_unaligned": 14,
+                "output_unaligned": 21
+              }
             },
             "final": {
+              "status": "unavailable"
+            },
+            "final_structure": {
               "status": "unavailable"
             }
           },
@@ -663,6 +879,11 @@
             "notes": 204,
             "zero_duration_notes_excluded": 0,
             "reference_notes": 220,
+            "reference_preparation": {
+              "empty_dynamics_removed": 0,
+              "key_metadata_emitted": false,
+              "reference_midi_sha256": "f68f4767313bc8d133dd5044138e16c565bfc7342286433a0a482cc248a96a25"
+            },
             "metrics": {
               "pitch_multiset": {
                 "matched": 202,
@@ -779,7 +1000,7 @@
               "bytes": 7021
             },
             "pdf": {
-              "sha256": "9d660a12d571a5bb8e225144c39be7543a116278cbdea2d2d132c0804e7b2b01",
+              "sha256": "aa96588bb05b94c8a1732ac05ca13d4883bef9a5f7b80a0ce6d91ed4721b6a83",
               "bytes": 52449
             },
             "midi": {
@@ -837,15 +1058,72 @@
           ],
           "import_status": "needs-confirmation",
           "document_created": true,
-          "models_used": ["copisteria"],
-          "recognized_measure_counts": [31, 31, 31, 31],
+          "models_used": [
+            "copisteria"
+          ],
+          "recognized_measure_counts": [
+            31,
+            31,
+            31,
+            31
+          ],
           "metrics": {
             "recognition": {
               "status": "incompatible part or measure count",
-              "reference_part_measure_counts": [31, 31, 31],
-              "output_part_measure_counts": [31, 31, 31, 31]
+              "reference_part_measure_counts": [
+                31,
+                31,
+                31
+              ],
+              "output_part_measure_counts": [
+                31,
+                31,
+                31,
+                31
+              ]
+            },
+            "recognition_structure": {
+              "status": "ok",
+              "reference_part_count": 3,
+              "output_part_count": 4,
+              "reference_staff_counts": [
+                1,
+                1,
+                2
+              ],
+              "output_staff_counts": [
+                1,
+                1,
+                1,
+                1
+              ],
+              "reference_measures": 31,
+              "output_measures": 31,
+              "reference_grace_excluded": 6,
+              "output_grace_excluded": 0,
+              "pitch_onset": {
+                "matched": 271,
+                "reference": 279,
+                "output": 275,
+                "f1": 0.9783393501805054
+              },
+              "pitch_onset_duration": {
+                "matched": 271,
+                "reference": 279,
+                "output": 275,
+                "f1": 0.9783393501805054
+              },
+              "rests": {
+                "matched": 103,
+                "reference": 115,
+                "output": 107,
+                "f1": 0.9279279279279279
+              }
             },
             "final": {
+              "status": "unavailable"
+            },
+            "final_structure": {
               "status": "unavailable"
             }
           },
@@ -854,6 +1132,11 @@
             "notes": 260,
             "zero_duration_notes_excluded": 0,
             "reference_notes": 271,
+            "reference_preparation": {
+              "empty_dynamics_removed": 0,
+              "key_metadata_emitted": false,
+              "reference_midi_sha256": "b6d7f0eee859a5ab44e38c9c782737d75c83bdced32f4a300a55d77273740271"
+            },
             "metrics": {
               "pitch_multiset": {
                 "matched": 260,
@@ -970,7 +1253,7 @@
               "bytes": 6311
             },
             "pdf": {
-              "sha256": "dd37d38b11f8e8a6d62d37a410cf055486becb36be09a2c932df6594b885656d",
+              "sha256": "81212dbc5a9809cbd2477f1940a937c348528f282899c0761021816666b61b85",
               "bytes": 43279
             },
             "midi": {
@@ -1022,15 +1305,67 @@
           ],
           "import_status": "needs-confirmation",
           "document_created": true,
-          "models_used": ["copisteria"],
-          "recognized_measure_counts": [25, 25, 25],
+          "models_used": [
+            "copisteria"
+          ],
+          "recognized_measure_counts": [
+            25,
+            25,
+            25
+          ],
           "metrics": {
             "recognition": {
               "status": "incompatible part or measure count",
-              "reference_part_measure_counts": [25, 25],
-              "output_part_measure_counts": [25, 25, 25]
+              "reference_part_measure_counts": [
+                25,
+                25
+              ],
+              "output_part_measure_counts": [
+                25,
+                25,
+                25
+              ]
+            },
+            "recognition_structure": {
+              "status": "ok",
+              "reference_part_count": 2,
+              "output_part_count": 3,
+              "reference_staff_counts": [
+                1,
+                2
+              ],
+              "output_staff_counts": [
+                1,
+                1,
+                1
+              ],
+              "reference_measures": 25,
+              "output_measures": 25,
+              "reference_grace_excluded": 0,
+              "output_grace_excluded": 0,
+              "pitch_onset": {
+                "matched": 475,
+                "reference": 483,
+                "output": 476,
+                "f1": 0.9906152241918665
+              },
+              "pitch_onset_duration": {
+                "matched": 471,
+                "reference": 483,
+                "output": 476,
+                "f1": 0.9822732012513035
+              },
+              "rests": {
+                "matched": 19,
+                "reference": 20,
+                "output": 19,
+                "f1": 0.9743589743589743
+              }
             },
             "final": {
+              "status": "unavailable"
+            },
+            "final_structure": {
               "status": "unavailable"
             }
           },
@@ -1039,6 +1374,11 @@
             "notes": 457,
             "zero_duration_notes_excluded": 0,
             "reference_notes": 454,
+            "reference_preparation": {
+              "empty_dynamics_removed": 0,
+              "key_metadata_emitted": false,
+              "reference_midi_sha256": "9dd8346043c1069450987ea476019fdaf41b584933f494f6f8c06b5afd5eee10"
+            },
             "metrics": {
               "pitch_multiset": {
                 "matched": 453,
@@ -1155,7 +1495,7 @@
               "bytes": 7266
             },
             "pdf": {
-              "sha256": "21646a2c7187a7d0a80553276e10cd216be5416298828e8115869beec5b1dfe5",
+              "sha256": "592fc8e7c1d2521b96d77c1e250deca3eeb1050ece2934de92a91e2489903814",
               "bytes": 31868
             },
             "midi": {
@@ -1225,15 +1565,119 @@
           ],
           "import_status": "needs-confirmation",
           "document_created": true,
-          "models_used": ["copisteria"],
-          "recognized_measure_counts": [44, 44, 44, 44],
+          "models_used": [
+            "copisteria"
+          ],
+          "recognized_measure_counts": [
+            44,
+            44,
+            44,
+            44
+          ],
           "metrics": {
             "recognition": {
               "status": "incompatible part or measure count",
-              "reference_part_measure_counts": [43, 43, 43],
-              "output_part_measure_counts": [44, 44, 44, 44]
+              "reference_part_measure_counts": [
+                43,
+                43,
+                43
+              ],
+              "output_part_measure_counts": [
+                44,
+                44,
+                44,
+                44
+              ]
+            },
+            "recognition_structure": {
+              "status": "incompatible-measures",
+              "reference_part_count": 3,
+              "output_part_count": 4,
+              "reference_staff_counts": [
+                1,
+                1,
+                2
+              ],
+              "output_staff_counts": [
+                1,
+                1,
+                1,
+                1
+              ],
+              "reference_measures": 43,
+              "output_measures": 44,
+              "reference_grace_excluded": 25,
+              "output_grace_excluded": 0,
+              "minimum_missing_measures": 0,
+              "minimum_extra_measures": 1,
+              "exact_measure_alignment": {
+                "status": "partial",
+                "pairs": [
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    2,
+                    2
+                  ],
+                  [
+                    3,
+                    3
+                  ],
+                  [
+                    4,
+                    4
+                  ],
+                  [
+                    9,
+                    9
+                  ],
+                  [
+                    13,
+                    13
+                  ],
+                  [
+                    17,
+                    17
+                  ],
+                  [
+                    21,
+                    21
+                  ],
+                  [
+                    24,
+                    24
+                  ],
+                  [
+                    27,
+                    27
+                  ],
+                  [
+                    29,
+                    29
+                  ],
+                  [
+                    36,
+                    36
+                  ],
+                  [
+                    39,
+                    39
+                  ],
+                  [
+                    40,
+                    40
+                  ]
+                ],
+                "reference_unaligned": 29,
+                "output_unaligned": 30
+              }
             },
             "final": {
+              "status": "unavailable"
+            },
+            "final_structure": {
               "status": "unavailable"
             }
           },
@@ -1241,8 +1685,12 @@
           "playback": {
             "notes": 590,
             "zero_duration_notes_excluded": 0,
-            "reference_status": "rescored",
             "reference_notes": 619,
+            "reference_preparation": {
+              "empty_dynamics_removed": 1,
+              "key_metadata_emitted": false,
+              "reference_midi_sha256": "2c351ea186711721672c453614b1307173bcf1437b360692bb923c1555a1bc48"
+            },
             "metrics": {
               "pitch_multiset": {
                 "matched": 574,
@@ -1351,19 +1799,6 @@
                   }
                 }
               }
-            },
-            "reference_preparation": {
-              "empty_dynamics_removed": 1,
-              "key_metadata_emitted": false,
-              "reference_midi_sha256": "2c351ea186711721672c453614b1307173bcf1437b360692bb923c1555a1bc48"
-            },
-            "rescore": {
-              "previous_reference_issue": "reference rendering unavailable",
-              "renderer_sha256": "7653eae8d65eae93bde94a99b174154bd70c1acfe0a483c87e5a1bac31c2cf19",
-              "metrics_sha256": "aaff57923b728165ecff4ab38a865905c012d0182a3ad446476832d6466715a0",
-              "script_sha256": "bdba5c8f5a180dcbe77fa4dcb17d741214e691b2b048dc2a44b3b987eab01c09",
-              "playback_midi_sha256": "0c0b8d334bfac6660889f9b3522f6dbe7644d8446a54f747a44ee3c16ac72c27",
-              "source_musicxml_sha256": "40fbfb79ab7d5abe6482631433d301213982c97457863c09300937d3cfa3802c"
             }
           },
           "exports": {
@@ -1372,7 +1807,7 @@
               "bytes": 8606
             },
             "pdf": {
-              "sha256": "9dae9eee2bda9ceab670c80be71541f06ee7f7ad0725f6527ecc726bfb18bd34",
+              "sha256": "59413087c9f7101aa230a8be39a2d194887257fb62ef4a9b17cb5e6582e66dc5",
               "bytes": 52776
             },
             "midi": {
@@ -1411,15 +1846,101 @@
           ],
           "import_status": "needs-confirmation",
           "document_created": true,
-          "models_used": ["copisteria"],
-          "recognized_measure_counts": [13, 13, 13, 13, 13, 13],
+          "models_used": [
+            "copisteria"
+          ],
+          "recognized_measure_counts": [
+            13,
+            13,
+            13,
+            13,
+            13,
+            13
+          ],
           "metrics": {
             "recognition": {
               "status": "incompatible part or measure count",
-              "reference_part_measure_counts": [12, 12, 12, 12, 12],
-              "output_part_measure_counts": [13, 13, 13, 13, 13, 13]
+              "reference_part_measure_counts": [
+                12,
+                12,
+                12,
+                12,
+                12
+              ],
+              "output_part_measure_counts": [
+                13,
+                13,
+                13,
+                13,
+                13,
+                13
+              ]
+            },
+            "recognition_structure": {
+              "status": "incompatible-measures",
+              "reference_part_count": 5,
+              "output_part_count": 6,
+              "reference_staff_counts": [
+                1,
+                1,
+                1,
+                1,
+                2
+              ],
+              "output_staff_counts": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "reference_measures": 12,
+              "output_measures": 13,
+              "reference_grace_excluded": 0,
+              "output_grace_excluded": 0,
+              "minimum_missing_measures": 0,
+              "minimum_extra_measures": 1,
+              "exact_measure_alignment": {
+                "status": "partial",
+                "pairs": [
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    2,
+                    2
+                  ],
+                  [
+                    3,
+                    3
+                  ],
+                  [
+                    8,
+                    8
+                  ],
+                  [
+                    10,
+                    10
+                  ],
+                  [
+                    11,
+                    11
+                  ],
+                  [
+                    12,
+                    12
+                  ]
+                ],
+                "reference_unaligned": 5,
+                "output_unaligned": 6
+              }
             },
             "final": {
+              "status": "unavailable"
+            },
+            "final_structure": {
               "status": "unavailable"
             }
           },
@@ -1428,6 +1949,11 @@
             "notes": 264,
             "zero_duration_notes_excluded": 0,
             "reference_notes": 229,
+            "reference_preparation": {
+              "empty_dynamics_removed": 0,
+              "key_metadata_emitted": false,
+              "reference_midi_sha256": "78148f1d925f3a764fc5891ecfa4c392441c675e4fe96d59fa2a12545c0a6b7e"
+            },
             "metrics": {
               "pitch_multiset": {
                 "matched": 229,
@@ -1544,7 +2070,7 @@
               "bytes": 6087
             },
             "pdf": {
-              "sha256": "f17a23808f7fbdb7bc37bcffeb10b3410b7d98e76c08031bcb62d1bb3bc08088",
+              "sha256": "6f9b1d08a9f16a1f26532c5eda672fc0aee25ed81d22ee0ea39ef4eddc2a5bca",
               "bytes": 51317
             },
             "midi": {
@@ -1637,15 +2163,67 @@
           ],
           "import_status": "needs-confirmation",
           "document_created": true,
-          "models_used": ["copisteria"],
-          "recognized_measure_counts": [66, 66, 66],
+          "models_used": [
+            "copisteria"
+          ],
+          "recognized_measure_counts": [
+            66,
+            66,
+            66
+          ],
           "metrics": {
             "recognition": {
               "status": "incompatible part or measure count",
-              "reference_part_measure_counts": [66, 66],
-              "output_part_measure_counts": [66, 66, 66]
+              "reference_part_measure_counts": [
+                66,
+                66
+              ],
+              "output_part_measure_counts": [
+                66,
+                66,
+                66
+              ]
+            },
+            "recognition_structure": {
+              "status": "ok",
+              "reference_part_count": 2,
+              "output_part_count": 3,
+              "reference_staff_counts": [
+                1,
+                2
+              ],
+              "output_staff_counts": [
+                1,
+                1,
+                1
+              ],
+              "reference_measures": 66,
+              "output_measures": 66,
+              "reference_grace_excluded": 0,
+              "output_grace_excluded": 0,
+              "pitch_onset": {
+                "matched": 990,
+                "reference": 1019,
+                "output": 1001,
+                "f1": 0.9801980198019802
+              },
+              "pitch_onset_duration": {
+                "matched": 980,
+                "reference": 1019,
+                "output": 1001,
+                "f1": 0.9702970297029703
+              },
+              "rests": {
+                "matched": 45,
+                "reference": 49,
+                "output": 45,
+                "f1": 0.9574468085106383
+              }
             },
             "final": {
+              "status": "unavailable"
+            },
+            "final_structure": {
               "status": "unavailable"
             }
           },
@@ -1653,8 +2231,12 @@
           "playback": {
             "notes": 997,
             "zero_duration_notes_excluded": 0,
-            "reference_status": "rescored",
             "reference_notes": 1015,
+            "reference_preparation": {
+              "empty_dynamics_removed": 2,
+              "key_metadata_emitted": false,
+              "reference_midi_sha256": "06002aba410b498b6fe6c5da679d8c6960046f22ff0e4abe67a66b6eb1e096ce"
+            },
             "metrics": {
               "pitch_multiset": {
                 "matched": 996,
@@ -1763,19 +2345,6 @@
                   }
                 }
               }
-            },
-            "reference_preparation": {
-              "empty_dynamics_removed": 2,
-              "key_metadata_emitted": false,
-              "reference_midi_sha256": "06002aba410b498b6fe6c5da679d8c6960046f22ff0e4abe67a66b6eb1e096ce"
-            },
-            "rescore": {
-              "previous_reference_issue": "reference rendering unavailable",
-              "renderer_sha256": "7653eae8d65eae93bde94a99b174154bd70c1acfe0a483c87e5a1bac31c2cf19",
-              "metrics_sha256": "aaff57923b728165ecff4ab38a865905c012d0182a3ad446476832d6466715a0",
-              "script_sha256": "bdba5c8f5a180dcbe77fa4dcb17d741214e691b2b048dc2a44b3b987eab01c09",
-              "playback_midi_sha256": "8d450d7ed215f7aef4a5e1a29f2a0278f76475851ccd17563e4c452a72a7532e",
-              "source_musicxml_sha256": "48cf938619694a4ace5d4c829f6ba95355c7736b3b0ae07cad2dbaa0a71bfb7e"
             }
           },
           "exports": {
@@ -1784,7 +2353,7 @@
               "bytes": 9422
             },
             "pdf": {
-              "sha256": "3d9a1a3b185ed26eb1d1e5e7d920629dfd1c9d9c28097fc4e70ad6b7cf0a7ad2",
+              "sha256": "4a35db3955586b53370df035dbe05ec4f673adc87535420024a6b921c82d8f99",
               "bytes": 65040
             },
             "midi": {
@@ -1807,18 +2376,76 @@
             "musicxml": "2d752750d3b416f86eef744c66a5744b66eecdd9dc46d2bac47c9505ef94e6e6"
           },
           "derived_input_sha256": "7fb0da645f38bb621126e46992d20189fdaa2daa1d7a465ff84db9ec306a9a67",
-          "reference_measure_numbers": ["1", "2", "3", "4", "5", "6"],
+          "reference_measure_numbers": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6"
+          ],
           "import_status": "needs-confirmation",
           "document_created": true,
-          "models_used": ["copisteria"],
-          "recognized_measure_counts": [8, 8, 8],
+          "models_used": [
+            "copisteria"
+          ],
+          "recognized_measure_counts": [
+            8,
+            8,
+            8
+          ],
           "metrics": {
             "recognition": {
               "status": "incompatible part or measure count",
-              "reference_part_measure_counts": [6, 6],
-              "output_part_measure_counts": [8, 8, 8]
+              "reference_part_measure_counts": [
+                6,
+                6
+              ],
+              "output_part_measure_counts": [
+                8,
+                8,
+                8
+              ]
+            },
+            "recognition_structure": {
+              "status": "incompatible-measures",
+              "reference_part_count": 2,
+              "output_part_count": 3,
+              "reference_staff_counts": [
+                1,
+                2
+              ],
+              "output_staff_counts": [
+                1,
+                1,
+                1
+              ],
+              "reference_measures": 6,
+              "output_measures": 8,
+              "reference_grace_excluded": 0,
+              "output_grace_excluded": 0,
+              "minimum_missing_measures": 0,
+              "minimum_extra_measures": 2,
+              "exact_measure_alignment": {
+                "status": "partial",
+                "pairs": [
+                  [
+                    2,
+                    2
+                  ],
+                  [
+                    3,
+                    3
+                  ]
+                ],
+                "reference_unaligned": 4,
+                "output_unaligned": 6
+              }
             },
             "final": {
+              "status": "unavailable"
+            },
+            "final_structure": {
               "status": "unavailable"
             }
           },
@@ -1827,6 +2454,11 @@
             "notes": 170,
             "zero_duration_notes_excluded": 0,
             "reference_notes": 169,
+            "reference_preparation": {
+              "empty_dynamics_removed": 0,
+              "key_metadata_emitted": false,
+              "reference_midi_sha256": "c096691c894bb862b28dab7ef04ba75456667997d88cf07cac7cb3da29ceb023"
+            },
             "metrics": {
               "pitch_multiset": {
                 "matched": 169,
@@ -1943,7 +2575,7 @@
               "bytes": 3311
             },
             "pdf": {
-              "sha256": "d96b39ce26a46508045b8d8fc1148e0613cb0583bca8f5748ee0411ec77040ea",
+              "sha256": "484515aeba8222c0626deb2a4d57c4f15e0c9f9c188fbb37e3d0fc73de883fd4",
               "bytes": 48050
             },
             "midi": {
@@ -1961,16 +2593,16 @@
       "label": "homr",
       "provenance": {
         "route": "homr / lilypond",
-        "commit": "735a4ada1d640f36b39a5ca1d7cbff5386d23f5d",
-        "tracked_diff_sha256": "2eab340a4ed26d57c821c01d9598e8f64144b75211d1338744e5f244a830bd93",
-        "cli_sha256": "58b1cdc6187db92c6cf036c670c190bf93fd9a4dbe80f5b7b400957fbb5ab865",
+        "commit": "748bb631c8c4759b4306e7038e9de93535afda33",
+        "tracked_diff_sha256": "575aa33aef47688d2482c4a32c2e0325dfb0c42a6ad5772ef988640435ea8b97",
+        "cli_sha256": "d3e1940b1a9588f4e01dc27196b4e5e71beef3045f767fe5ae4f420edbcc515c",
         "engine_resources_sha256": "f4e7eccb5f81a76a1e4a70cd91a72dcd38793089b110e1c82e32331786600edd",
-        "cases_sha256": "a73b15084633097f60d247f77bfd829596928f542e996d08be09c1f0762cc30c",
+        "cases_sha256": "0d615f66ccae60228bd9c7dc4e6493bc3333bf97ec30e0999b472861e142d79f",
         "sample_catalog_sha256": "85e814bdf38acdd29c0122cfb8a98ce62e2ebfb6fbc7013e3855cc1b36394e2f",
-        "runner_sha256": "3333a384c71d87aa06503cdb6d342579c35893cffc33e53a918406df072e1491",
-        "scorer_sha256": "2e2f39d16c5d8cad5bf3de3186a19db0e152a95bbacbc23a9958438405db30c4",
+        "runner_sha256": "02362addbab712dfc257c2bf3d053f37bb4c05962b39dc253f061b5af8b695d7",
+        "scorer_sha256": "41e20b64132f056f2d00b6c515cfac2ef59128c8ca000ffeee48025d5ec39940",
         "pitch_scorer_sha256": "3b269972b123d0186bfc9e53e014f07a88134a15de77eb9142e6ea82edb499c6",
-        "midi_reader_sha256": "577a2f69e94085fb4547c54f37d9b5332ffee90e2972f606eca6964e5db2a4bb",
+        "midi_reader_sha256": "aaff57923b728165ecff4ab38a865905c012d0182a3ad446476832d6466715a0",
         "input_deriver_sha256": "b3b93f6c1ce8518d3e4f49618a2d6d013667f2accc0c8a88b2484373d3075245",
         "service": "homr",
         "converter": "lilypond",
@@ -1983,9 +2615,9 @@
         "machine": "arm64",
         "python": "3.13.11",
         "mido": "1.3.3",
-        "pillow": "11.3.0"
+        "pillow": "13.0.0"
       },
-      "untracked_files_present": true,
+      "untracked_files_present": false,
       "model_file_manifest_sha256": "03104531659ce076261b229d2a871f6784eaf9a784a34949a06c4682ac2e8e45",
       "model_file_count": 3,
       "model_files": {
@@ -2047,18 +2679,157 @@
           ],
           "import_status": "needs-confirmation",
           "document_created": true,
-          "models_used": ["homr"],
-          "recognized_measure_counts": [28, 28, 28],
+          "models_used": [
+            "homr"
+          ],
+          "recognized_measure_counts": [
+            28,
+            28,
+            28
+          ],
           "metrics": {
             "recognition": {
               "status": "incompatible part or measure count",
-              "reference_part_measure_counts": [28, 28],
-              "output_part_measure_counts": [28, 28, 28]
+              "reference_part_measure_counts": [
+                28,
+                28
+              ],
+              "output_part_measure_counts": [
+                28,
+                28,
+                28
+              ]
+            },
+            "recognition_structure": {
+              "status": "ok",
+              "reference_part_count": 2,
+              "output_part_count": 3,
+              "reference_staff_counts": [
+                1,
+                2
+              ],
+              "output_staff_counts": [
+                1,
+                1,
+                1
+              ],
+              "reference_measures": 28,
+              "output_measures": 28,
+              "reference_grace_excluded": 8,
+              "output_grace_excluded": 0,
+              "pitch_onset": {
+                "matched": 508,
+                "reference": 555,
+                "output": 555,
+                "f1": 0.9153153153153153
+              },
+              "pitch_onset_duration": {
+                "matched": 504,
+                "reference": 555,
+                "output": 555,
+                "f1": 0.9081081081081082
+              },
+              "rests": {
+                "matched": 113,
+                "reference": 117,
+                "output": 117,
+                "f1": 0.9658119658119658
+              }
             },
             "final": {
               "status": "incompatible part or measure count",
-              "reference_part_measure_counts": [28, 28],
-              "output_part_measure_counts": [29, 29, 29]
+              "reference_part_measure_counts": [
+                28,
+                28
+              ],
+              "output_part_measure_counts": [
+                29,
+                29,
+                29
+              ]
+            },
+            "final_structure": {
+              "status": "incompatible-measures",
+              "reference_part_count": 2,
+              "output_part_count": 3,
+              "reference_staff_counts": [
+                1,
+                2
+              ],
+              "output_staff_counts": [
+                1,
+                1,
+                1
+              ],
+              "reference_measures": 28,
+              "output_measures": 29,
+              "reference_grace_excluded": 8,
+              "output_grace_excluded": 0,
+              "minimum_missing_measures": 0,
+              "minimum_extra_measures": 1,
+              "exact_measure_alignment": {
+                "status": "partial",
+                "pairs": [
+                  [
+                    3,
+                    3
+                  ],
+                  [
+                    4,
+                    4
+                  ],
+                  [
+                    5,
+                    5
+                  ],
+                  [
+                    6,
+                    6
+                  ],
+                  [
+                    8,
+                    8
+                  ],
+                  [
+                    11,
+                    11
+                  ],
+                  [
+                    13,
+                    13
+                  ],
+                  [
+                    14,
+                    14
+                  ],
+                  [
+                    16,
+                    16
+                  ],
+                  [
+                    19,
+                    19
+                  ],
+                  [
+                    21,
+                    21
+                  ],
+                  [
+                    22,
+                    22
+                  ],
+                  [
+                    23,
+                    23
+                  ],
+                  [
+                    24,
+                    24
+                  ]
+                ],
+                "reference_unaligned": 14,
+                "output_unaligned": 15
+              }
             }
           },
           "edit_source_roundtrip": true,
@@ -2066,6 +2837,11 @@
             "notes": 555,
             "zero_duration_notes_excluded": 0,
             "reference_notes": 563,
+            "reference_preparation": {
+              "empty_dynamics_removed": 0,
+              "key_metadata_emitted": false,
+              "reference_midi_sha256": "9e6a8672aaf5d6b5e8cfb0f51f389c14020906a8d4e4e252665f011d52735a60"
+            },
             "metrics": {
               "pitch_multiset": {
                 "matched": 544,
@@ -2182,7 +2958,7 @@
               "bytes": 5231
             },
             "pdf": {
-              "sha256": "49252dda1fd0ec811db54cffcf610fe601ce5299216eec42e821de22ef716ba5",
+              "sha256": "1ce9a6ba26aa4c01682d752c714d597343b04401a13d04e5d1c63b64c8dc5ceb",
               "bytes": 44873
             },
             "midi": {
@@ -2235,15 +3011,35 @@
           ],
           "import_status": "needs-confirmation",
           "document_created": true,
-          "models_used": ["homr"],
-          "recognized_measure_counts": [36, 37, 36],
+          "models_used": [
+            "homr"
+          ],
+          "recognized_measure_counts": [
+            36,
+            37,
+            36
+          ],
           "metrics": {
             "recognition": {
               "status": "incompatible part or measure count",
-              "reference_part_measure_counts": [25, 25],
-              "output_part_measure_counts": [36, 37, 36]
+              "reference_part_measure_counts": [
+                25,
+                25
+              ],
+              "output_part_measure_counts": [
+                36,
+                37,
+                36
+              ]
+            },
+            "recognition_structure": {
+              "status": "unavailable",
+              "reason": "parts have incompatible measure counts"
             },
             "final": {
+              "status": "unavailable"
+            },
+            "final_structure": {
               "status": "unavailable"
             }
           },
@@ -2252,6 +3048,11 @@
             "notes": 339,
             "zero_duration_notes_excluded": 0,
             "reference_notes": 343,
+            "reference_preparation": {
+              "empty_dynamics_removed": 0,
+              "key_metadata_emitted": false,
+              "reference_midi_sha256": "84815575adc9204fcff7647ba369d9afa4db62bdd1a6cb07387dcba5d32f17ec"
+            },
             "metrics": {
               "pitch_multiset": {
                 "matched": 334,
@@ -2368,7 +3169,7 @@
               "bytes": 5965
             },
             "pdf": {
-              "sha256": "01dc7c9211bf3837394625c43cae572f815f68225e3858e125b97d2a1c076478",
+              "sha256": "d4987ffeb8e2934948896107d22a53118b799ac30998cd4a157057881418880d",
               "bytes": 42999
             },
             "midi": {
@@ -2414,15 +3215,35 @@
           ],
           "import_status": "needs-confirmation",
           "document_created": true,
-          "models_used": ["homr"],
-          "recognized_measure_counts": [33, 36, 32],
+          "models_used": [
+            "homr"
+          ],
+          "recognized_measure_counts": [
+            33,
+            36,
+            32
+          ],
           "metrics": {
             "recognition": {
               "status": "incompatible part or measure count",
-              "reference_part_measure_counts": [19, 19],
-              "output_part_measure_counts": [33, 36, 32]
+              "reference_part_measure_counts": [
+                19,
+                19
+              ],
+              "output_part_measure_counts": [
+                33,
+                36,
+                32
+              ]
+            },
+            "recognition_structure": {
+              "status": "unavailable",
+              "reason": "parts have incompatible measure counts"
             },
             "final": {
+              "status": "unavailable"
+            },
+            "final_structure": {
               "status": "unavailable"
             }
           },
@@ -2430,8 +3251,12 @@
           "playback": {
             "notes": 480,
             "zero_duration_notes_excluded": 0,
-            "reference_status": "rescored",
             "reference_notes": 516,
+            "reference_preparation": {
+              "empty_dynamics_removed": 1,
+              "key_metadata_emitted": false,
+              "reference_midi_sha256": "2f6f9902f72c214e875b580098b4eec62f43de710d9031cbf31fc9815db91eff"
+            },
             "metrics": {
               "pitch_multiset": {
                 "matched": 466,
@@ -2540,19 +3365,6 @@
                   }
                 }
               }
-            },
-            "reference_preparation": {
-              "empty_dynamics_removed": 1,
-              "key_metadata_emitted": false,
-              "reference_midi_sha256": "2f6f9902f72c214e875b580098b4eec62f43de710d9031cbf31fc9815db91eff"
-            },
-            "rescore": {
-              "previous_reference_issue": "reference rendering unavailable",
-              "renderer_sha256": "7653eae8d65eae93bde94a99b174154bd70c1acfe0a483c87e5a1bac31c2cf19",
-              "metrics_sha256": "aaff57923b728165ecff4ab38a865905c012d0182a3ad446476832d6466715a0",
-              "script_sha256": "bdba5c8f5a180dcbe77fa4dcb17d741214e691b2b048dc2a44b3b987eab01c09",
-              "playback_midi_sha256": "1e29fd73f6e80dbeaa5d0fe2c88128024d4e3f5d3c8bd8b982c878be3dff976f",
-              "source_musicxml_sha256": "c5ef5e9fe43ca25356212c1ee83e504a2a786e334e44ee3eb6f6a578c515e3c3"
             }
           },
           "exports": {
@@ -2561,7 +3373,7 @@
               "bytes": 5949
             },
             "pdf": {
-              "sha256": "f8f801c13f295b39590274aec9f25a33726eb5aa95d08bfd4cc403fc59111346",
+              "sha256": "8c7f2fc9f921ab1680e884867010144450c902e0d245a917f89e63f6d000079e",
               "bytes": 74284
             },
             "midi": {
@@ -2604,15 +3416,44 @@
           ],
           "import_status": "needs-confirmation",
           "document_created": true,
-          "models_used": ["homr"],
-          "recognized_measure_counts": [17, 17, 16, 16, 15, 16],
+          "models_used": [
+            "homr"
+          ],
+          "recognized_measure_counts": [
+            17,
+            17,
+            16,
+            16,
+            15,
+            16
+          ],
           "metrics": {
             "recognition": {
               "status": "incompatible part or measure count",
-              "reference_part_measure_counts": [16, 16, 16, 16, 16],
-              "output_part_measure_counts": [17, 17, 16, 16, 15, 16]
+              "reference_part_measure_counts": [
+                16,
+                16,
+                16,
+                16,
+                16
+              ],
+              "output_part_measure_counts": [
+                17,
+                17,
+                16,
+                16,
+                15,
+                16
+              ]
+            },
+            "recognition_structure": {
+              "status": "unavailable",
+              "reason": "parts have incompatible measure counts"
             },
             "final": {
+              "status": "unavailable"
+            },
+            "final_structure": {
               "status": "unavailable"
             }
           },
@@ -2621,6 +3462,11 @@
             "notes": 195,
             "zero_duration_notes_excluded": 0,
             "reference_notes": 220,
+            "reference_preparation": {
+              "empty_dynamics_removed": 0,
+              "key_metadata_emitted": false,
+              "reference_midi_sha256": "f68f4767313bc8d133dd5044138e16c565bfc7342286433a0a482cc248a96a25"
+            },
             "metrics": {
               "pitch_multiset": {
                 "matched": 181,
@@ -2737,7 +3583,7 @@
               "bytes": 6144
             },
             "pdf": {
-              "sha256": "0535758e64ba7fcb6ee00e5ab4ffe126bd10e0834bbd4cb2b9dae42baca7d7f0",
+              "sha256": "f75b4b355baa019e06d33f2b85453efa6e440cfeb4d57f88e947520492e36774",
               "bytes": 36081
             },
             "midi": {
@@ -2795,18 +3641,119 @@
           ],
           "import_status": "clean",
           "document_created": true,
-          "models_used": ["homr"],
-          "recognized_measure_counts": [31, 31, 31, 31],
+          "models_used": [
+            "homr"
+          ],
+          "recognized_measure_counts": [
+            31,
+            31,
+            31,
+            31
+          ],
           "metrics": {
             "recognition": {
               "status": "incompatible part or measure count",
-              "reference_part_measure_counts": [31, 31, 31],
-              "output_part_measure_counts": [31, 31, 31, 31]
+              "reference_part_measure_counts": [
+                31,
+                31,
+                31
+              ],
+              "output_part_measure_counts": [
+                31,
+                31,
+                31,
+                31
+              ]
+            },
+            "recognition_structure": {
+              "status": "ok",
+              "reference_part_count": 3,
+              "output_part_count": 4,
+              "reference_staff_counts": [
+                1,
+                1,
+                2
+              ],
+              "output_staff_counts": [
+                1,
+                1,
+                1,
+                1
+              ],
+              "reference_measures": 31,
+              "output_measures": 31,
+              "reference_grace_excluded": 6,
+              "output_grace_excluded": 0,
+              "pitch_onset": {
+                "matched": 276,
+                "reference": 279,
+                "output": 279,
+                "f1": 0.989247311827957
+              },
+              "pitch_onset_duration": {
+                "matched": 276,
+                "reference": 279,
+                "output": 279,
+                "f1": 0.989247311827957
+              },
+              "rests": {
+                "matched": 105,
+                "reference": 115,
+                "output": 108,
+                "f1": 0.9417040358744395
+              }
             },
             "final": {
               "status": "incompatible part or measure count",
-              "reference_part_measure_counts": [31, 31, 31],
-              "output_part_measure_counts": [31, 31, 31, 31]
+              "reference_part_measure_counts": [
+                31,
+                31,
+                31
+              ],
+              "output_part_measure_counts": [
+                31,
+                31,
+                31,
+                31
+              ]
+            },
+            "final_structure": {
+              "status": "ok",
+              "reference_part_count": 3,
+              "output_part_count": 4,
+              "reference_staff_counts": [
+                1,
+                1,
+                2
+              ],
+              "output_staff_counts": [
+                1,
+                1,
+                1,
+                1
+              ],
+              "reference_measures": 31,
+              "output_measures": 31,
+              "reference_grace_excluded": 6,
+              "output_grace_excluded": 0,
+              "pitch_onset": {
+                "matched": 276,
+                "reference": 279,
+                "output": 279,
+                "f1": 0.989247311827957
+              },
+              "pitch_onset_duration": {
+                "matched": 276,
+                "reference": 279,
+                "output": 279,
+                "f1": 0.989247311827957
+              },
+              "rests": {
+                "matched": 105,
+                "reference": 115,
+                "output": 108,
+                "f1": 0.9417040358744395
+              }
             }
           },
           "edit_source_roundtrip": true,
@@ -2814,6 +3761,11 @@
             "notes": 266,
             "zero_duration_notes_excluded": 0,
             "reference_notes": 271,
+            "reference_preparation": {
+              "empty_dynamics_removed": 0,
+              "key_metadata_emitted": false,
+              "reference_midi_sha256": "b6d7f0eee859a5ab44e38c9c782737d75c83bdced32f4a300a55d77273740271"
+            },
             "metrics": {
               "pitch_multiset": {
                 "matched": 264,
@@ -2930,7 +3882,7 @@
               "bytes": 5544
             },
             "pdf": {
-              "sha256": "e0fcedc2a99f765279310487b8006a3f24f090d5c487bf98b323dbf2b74549fd",
+              "sha256": "a097803277c17dd6141b5d318377fdb9a220e6e53664ef7c483546f15dbfefa0",
               "bytes": 42181
             },
             "midi": {
@@ -2983,15 +3935,67 @@
           ],
           "import_status": "needs-confirmation",
           "document_created": true,
-          "models_used": ["homr"],
-          "recognized_measure_counts": [25, 25, 25],
+          "models_used": [
+            "homr"
+          ],
+          "recognized_measure_counts": [
+            25,
+            25,
+            25
+          ],
           "metrics": {
             "recognition": {
               "status": "incompatible part or measure count",
-              "reference_part_measure_counts": [25, 25],
-              "output_part_measure_counts": [25, 25, 25]
+              "reference_part_measure_counts": [
+                25,
+                25
+              ],
+              "output_part_measure_counts": [
+                25,
+                25,
+                25
+              ]
+            },
+            "recognition_structure": {
+              "status": "ok",
+              "reference_part_count": 2,
+              "output_part_count": 3,
+              "reference_staff_counts": [
+                1,
+                2
+              ],
+              "output_staff_counts": [
+                1,
+                1,
+                1
+              ],
+              "reference_measures": 25,
+              "output_measures": 25,
+              "reference_grace_excluded": 0,
+              "output_grace_excluded": 0,
+              "pitch_onset": {
+                "matched": 467,
+                "reference": 483,
+                "output": 480,
+                "f1": 0.9698857736240913
+              },
+              "pitch_onset_duration": {
+                "matched": 466,
+                "reference": 483,
+                "output": 480,
+                "f1": 0.9678089304257529
+              },
+              "rests": {
+                "matched": 19,
+                "reference": 20,
+                "output": 19,
+                "f1": 0.9743589743589743
+              }
             },
             "final": {
+              "status": "unavailable"
+            },
+            "final_structure": {
               "status": "unavailable"
             }
           },
@@ -3000,6 +4004,11 @@
             "notes": 458,
             "zero_duration_notes_excluded": 0,
             "reference_notes": 454,
+            "reference_preparation": {
+              "empty_dynamics_removed": 0,
+              "key_metadata_emitted": false,
+              "reference_midi_sha256": "9dd8346043c1069450987ea476019fdaf41b584933f494f6f8c06b5afd5eee10"
+            },
             "metrics": {
               "pitch_multiset": {
                 "matched": 445,
@@ -3116,7 +4125,7 @@
               "bytes": 5557
             },
             "pdf": {
-              "sha256": "f7896c1b9b3c51c34e1d29bdd82ab411e6ed63697fd86dd85f019e5a2d1b907a",
+              "sha256": "bdc3c12a9863651f215e10f054d6ba4208a61b80a50ce18383b4a434867cce96",
               "bytes": 47066
             },
             "midi": {
@@ -3186,15 +4195,38 @@
           ],
           "import_status": "needs-confirmation",
           "document_created": true,
-          "models_used": ["homr"],
-          "recognized_measure_counts": [43, 44, 44, 44],
+          "models_used": [
+            "homr"
+          ],
+          "recognized_measure_counts": [
+            43,
+            44,
+            44,
+            44
+          ],
           "metrics": {
             "recognition": {
               "status": "incompatible part or measure count",
-              "reference_part_measure_counts": [43, 43, 43],
-              "output_part_measure_counts": [43, 44, 44, 44]
+              "reference_part_measure_counts": [
+                43,
+                43,
+                43
+              ],
+              "output_part_measure_counts": [
+                43,
+                44,
+                44,
+                44
+              ]
+            },
+            "recognition_structure": {
+              "status": "unavailable",
+              "reason": "parts have incompatible measure counts"
             },
             "final": {
+              "status": "unavailable"
+            },
+            "final_structure": {
               "status": "unavailable"
             }
           },
@@ -3202,8 +4234,12 @@
           "playback": {
             "notes": 609,
             "zero_duration_notes_excluded": 0,
-            "reference_status": "rescored",
             "reference_notes": 619,
+            "reference_preparation": {
+              "empty_dynamics_removed": 1,
+              "key_metadata_emitted": false,
+              "reference_midi_sha256": "2c351ea186711721672c453614b1307173bcf1437b360692bb923c1555a1bc48"
+            },
             "metrics": {
               "pitch_multiset": {
                 "matched": 595,
@@ -3312,19 +4348,6 @@
                   }
                 }
               }
-            },
-            "reference_preparation": {
-              "empty_dynamics_removed": 1,
-              "key_metadata_emitted": false,
-              "reference_midi_sha256": "2c351ea186711721672c453614b1307173bcf1437b360692bb923c1555a1bc48"
-            },
-            "rescore": {
-              "previous_reference_issue": "reference rendering unavailable",
-              "renderer_sha256": "7653eae8d65eae93bde94a99b174154bd70c1acfe0a483c87e5a1bac31c2cf19",
-              "metrics_sha256": "aaff57923b728165ecff4ab38a865905c012d0182a3ad446476832d6466715a0",
-              "script_sha256": "bdba5c8f5a180dcbe77fa4dcb17d741214e691b2b048dc2a44b3b987eab01c09",
-              "playback_midi_sha256": "0bd2d130aa2dc49e40ea91615e31137ac9a92959dbc7508cfba4ca3de2e4feba",
-              "source_musicxml_sha256": "40fbfb79ab7d5abe6482631433d301213982c97457863c09300937d3cfa3802c"
             }
           },
           "exports": {
@@ -3333,7 +4356,7 @@
               "bytes": 8295
             },
             "pdf": {
-              "sha256": "31b81d96c1482f9a918c0d5bb6d255a9e3027b9515e6819fc8bc711bae5c1b76",
+              "sha256": "d7407f10150b84be169f1dc5fac441a6c770dfa8e4cf75edda408336db3542fe",
               "bytes": 35779
             },
             "midi": {
@@ -3372,15 +4395,72 @@
           ],
           "import_status": "needs-confirmation",
           "document_created": true,
-          "models_used": ["homr"],
-          "recognized_measure_counts": [13, 13, 13, 13, 13, 13],
+          "models_used": [
+            "homr"
+          ],
+          "recognized_measure_counts": [
+            13,
+            13,
+            13,
+            13,
+            13,
+            13
+          ],
           "metrics": {
             "recognition": {
               "status": "incompatible part or measure count",
-              "reference_part_measure_counts": [12, 12, 12, 12, 12],
-              "output_part_measure_counts": [13, 13, 13, 13, 13, 13]
+              "reference_part_measure_counts": [
+                12,
+                12,
+                12,
+                12,
+                12
+              ],
+              "output_part_measure_counts": [
+                13,
+                13,
+                13,
+                13,
+                13,
+                13
+              ]
+            },
+            "recognition_structure": {
+              "status": "incompatible-measures",
+              "reference_part_count": 5,
+              "output_part_count": 6,
+              "reference_staff_counts": [
+                1,
+                1,
+                1,
+                1,
+                2
+              ],
+              "output_staff_counts": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "reference_measures": 12,
+              "output_measures": 13,
+              "reference_grace_excluded": 0,
+              "output_grace_excluded": 0,
+              "minimum_missing_measures": 0,
+              "minimum_extra_measures": 1,
+              "exact_measure_alignment": {
+                "status": "unavailable",
+                "pairs": [],
+                "reference_unaligned": 12,
+                "output_unaligned": 13
+              }
             },
             "final": {
+              "status": "unavailable"
+            },
+            "final_structure": {
               "status": "unavailable"
             }
           },
@@ -3389,6 +4469,11 @@
             "notes": 267,
             "zero_duration_notes_excluded": 0,
             "reference_notes": 229,
+            "reference_preparation": {
+              "empty_dynamics_removed": 0,
+              "key_metadata_emitted": false,
+              "reference_midi_sha256": "78148f1d925f3a764fc5891ecfa4c392441c675e4fe96d59fa2a12545c0a6b7e"
+            },
             "metrics": {
               "pitch_multiset": {
                 "matched": 208,
@@ -3505,7 +4590,7 @@
               "bytes": 5535
             },
             "pdf": {
-              "sha256": "fdd8a3bdc632972e44bfd749c6a72d07a46e78b2bafde28eb18f21a75914a631",
+              "sha256": "6a05ef4f71997160b8f6c3d0db9407a4e608e921ea174f0dd18f2cf1b4d1e8c7",
               "bytes": 37704
             },
             "midi": {
@@ -3598,15 +4683,35 @@
           ],
           "import_status": "needs-confirmation",
           "document_created": true,
-          "models_used": ["homr"],
-          "recognized_measure_counts": [66, 65, 66],
+          "models_used": [
+            "homr"
+          ],
+          "recognized_measure_counts": [
+            66,
+            65,
+            66
+          ],
           "metrics": {
             "recognition": {
               "status": "incompatible part or measure count",
-              "reference_part_measure_counts": [66, 66],
-              "output_part_measure_counts": [66, 65, 66]
+              "reference_part_measure_counts": [
+                66,
+                66
+              ],
+              "output_part_measure_counts": [
+                66,
+                65,
+                66
+              ]
+            },
+            "recognition_structure": {
+              "status": "unavailable",
+              "reason": "parts have incompatible measure counts"
             },
             "final": {
+              "status": "unavailable"
+            },
+            "final_structure": {
               "status": "unavailable"
             }
           },
@@ -3614,8 +4719,12 @@
           "playback": {
             "notes": 1016,
             "zero_duration_notes_excluded": 0,
-            "reference_status": "rescored",
             "reference_notes": 1015,
+            "reference_preparation": {
+              "empty_dynamics_removed": 2,
+              "key_metadata_emitted": false,
+              "reference_midi_sha256": "06002aba410b498b6fe6c5da679d8c6960046f22ff0e4abe67a66b6eb1e096ce"
+            },
             "metrics": {
               "pitch_multiset": {
                 "matched": 1012,
@@ -3724,19 +4833,6 @@
                   }
                 }
               }
-            },
-            "reference_preparation": {
-              "empty_dynamics_removed": 2,
-              "key_metadata_emitted": false,
-              "reference_midi_sha256": "06002aba410b498b6fe6c5da679d8c6960046f22ff0e4abe67a66b6eb1e096ce"
-            },
-            "rescore": {
-              "previous_reference_issue": "reference rendering unavailable",
-              "renderer_sha256": "7653eae8d65eae93bde94a99b174154bd70c1acfe0a483c87e5a1bac31c2cf19",
-              "metrics_sha256": "aaff57923b728165ecff4ab38a865905c012d0182a3ad446476832d6466715a0",
-              "script_sha256": "bdba5c8f5a180dcbe77fa4dcb17d741214e691b2b048dc2a44b3b987eab01c09",
-              "playback_midi_sha256": "90d9c2db5026411f7f1b715fd44640b91d030d28450ba07dd8d5f05771c7c851",
-              "source_musicxml_sha256": "48cf938619694a4ace5d4c829f6ba95355c7736b3b0ae07cad2dbaa0a71bfb7e"
             }
           },
           "exports": {
@@ -3745,7 +4841,7 @@
               "bytes": 9358
             },
             "pdf": {
-              "sha256": "b0097d4affd5cb42ea97ed254a2fb99cc47d9d75c9615be8a5d22c2d3e9a3dee",
+              "sha256": "d0239c23434127c5d3549d0e144cfcf7f89124bdd8120b2cb252e23f8cbd3a74",
               "bytes": 60086
             },
             "midi": {
@@ -3768,18 +4864,45 @@
             "musicxml": "2d752750d3b416f86eef744c66a5744b66eecdd9dc46d2bac47c9505ef94e6e6"
           },
           "derived_input_sha256": "7fb0da645f38bb621126e46992d20189fdaa2daa1d7a465ff84db9ec306a9a67",
-          "reference_measure_numbers": ["1", "2", "3", "4", "5", "6"],
+          "reference_measure_numbers": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6"
+          ],
           "import_status": "needs-confirmation",
           "document_created": true,
-          "models_used": ["homr"],
-          "recognized_measure_counts": [7, 7, 8],
+          "models_used": [
+            "homr"
+          ],
+          "recognized_measure_counts": [
+            7,
+            7,
+            8
+          ],
           "metrics": {
             "recognition": {
               "status": "incompatible part or measure count",
-              "reference_part_measure_counts": [6, 6],
-              "output_part_measure_counts": [7, 7, 8]
+              "reference_part_measure_counts": [
+                6,
+                6
+              ],
+              "output_part_measure_counts": [
+                7,
+                7,
+                8
+              ]
+            },
+            "recognition_structure": {
+              "status": "unavailable",
+              "reason": "parts have incompatible measure counts"
             },
             "final": {
+              "status": "unavailable"
+            },
+            "final_structure": {
               "status": "unavailable"
             }
           },
@@ -3788,6 +4911,11 @@
             "notes": 169,
             "zero_duration_notes_excluded": 0,
             "reference_notes": 169,
+            "reference_preparation": {
+              "empty_dynamics_removed": 0,
+              "key_metadata_emitted": false,
+              "reference_midi_sha256": "c096691c894bb862b28dab7ef04ba75456667997d88cf07cac7cb3da29ceb023"
+            },
             "metrics": {
               "pitch_multiset": {
                 "matched": 169,
@@ -3904,7 +5032,7 @@
               "bytes": 3041
             },
             "pdf": {
-              "sha256": "f0f4032f15acdae7385bfae9bf0a3dc8d969fb1393d8022e9d538d8c893baafe",
+              "sha256": "73edf5682edd99b4385fa9ca2e9196eaf6de56600b1ab340a5989c8d3fa13f5e",
               "bytes": 47012
             },
             "midi": {
@@ -3922,16 +5050,16 @@
       "label": "audiveris",
       "provenance": {
         "route": "audiveris / lilypond",
-        "commit": "735a4ada1d640f36b39a5ca1d7cbff5386d23f5d",
-        "tracked_diff_sha256": "2eab340a4ed26d57c821c01d9598e8f64144b75211d1338744e5f244a830bd93",
-        "cli_sha256": "58b1cdc6187db92c6cf036c670c190bf93fd9a4dbe80f5b7b400957fbb5ab865",
+        "commit": "748bb631c8c4759b4306e7038e9de93535afda33",
+        "tracked_diff_sha256": "575aa33aef47688d2482c4a32c2e0325dfb0c42a6ad5772ef988640435ea8b97",
+        "cli_sha256": "d3e1940b1a9588f4e01dc27196b4e5e71beef3045f767fe5ae4f420edbcc515c",
         "engine_resources_sha256": "f4e7eccb5f81a76a1e4a70cd91a72dcd38793089b110e1c82e32331786600edd",
-        "cases_sha256": "a73b15084633097f60d247f77bfd829596928f542e996d08be09c1f0762cc30c",
+        "cases_sha256": "0d615f66ccae60228bd9c7dc4e6493bc3333bf97ec30e0999b472861e142d79f",
         "sample_catalog_sha256": "85e814bdf38acdd29c0122cfb8a98ce62e2ebfb6fbc7013e3855cc1b36394e2f",
-        "runner_sha256": "3333a384c71d87aa06503cdb6d342579c35893cffc33e53a918406df072e1491",
-        "scorer_sha256": "2e2f39d16c5d8cad5bf3de3186a19db0e152a95bbacbc23a9958438405db30c4",
+        "runner_sha256": "02362addbab712dfc257c2bf3d053f37bb4c05962b39dc253f061b5af8b695d7",
+        "scorer_sha256": "41e20b64132f056f2d00b6c515cfac2ef59128c8ca000ffeee48025d5ec39940",
         "pitch_scorer_sha256": "3b269972b123d0186bfc9e53e014f07a88134a15de77eb9142e6ea82edb499c6",
-        "midi_reader_sha256": "577a2f69e94085fb4547c54f37d9b5332ffee90e2972f606eca6964e5db2a4bb",
+        "midi_reader_sha256": "aaff57923b728165ecff4ab38a865905c012d0182a3ad446476832d6466715a0",
         "input_deriver_sha256": "b3b93f6c1ce8518d3e4f49618a2d6d013667f2accc0c8a88b2484373d3075245",
         "service": "audiveris",
         "converter": "lilypond",
@@ -3946,9 +5074,9 @@
         "machine": "arm64",
         "python": "3.13.11",
         "mido": "1.3.3",
-        "pillow": "11.3.0"
+        "pillow": "13.0.0"
       },
-      "untracked_files_present": true,
+      "untracked_files_present": false,
       "model_file_manifest_sha256": "c7100267fae71bce5640e81b0122196920dafdb974df54e154f512882ddc9b16",
       "model_file_count": 2666,
       "model_files": {},
@@ -4410,7 +5538,14 @@
             "musicxml": "2d752750d3b416f86eef744c66a5744b66eecdd9dc46d2bac47c9505ef94e6e6"
           },
           "derived_input_sha256": "7fb0da645f38bb621126e46992d20189fdaa2daa1d7a465ff84db9ec306a9a67",
-          "reference_measure_numbers": ["1", "2", "3", "4", "5", "6"],
+          "reference_measure_numbers": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6"
+          ],
           "exports": {},
           "import_error": {
             "code": "compile-failed",
@@ -4423,16 +5558,16 @@
       "label": "audiveris-2x",
       "provenance": {
         "route": "audiveris / lilypond",
-        "commit": "735a4ada1d640f36b39a5ca1d7cbff5386d23f5d",
-        "tracked_diff_sha256": "2eab340a4ed26d57c821c01d9598e8f64144b75211d1338744e5f244a830bd93",
-        "cli_sha256": "58b1cdc6187db92c6cf036c670c190bf93fd9a4dbe80f5b7b400957fbb5ab865",
+        "commit": "748bb631c8c4759b4306e7038e9de93535afda33",
+        "tracked_diff_sha256": "025875fad71f90d6f058562551e866d4af1de51924641f018a8a18e2ef8fc522",
+        "cli_sha256": "d3e1940b1a9588f4e01dc27196b4e5e71beef3045f767fe5ae4f420edbcc515c",
         "engine_resources_sha256": "f4e7eccb5f81a76a1e4a70cd91a72dcd38793089b110e1c82e32331786600edd",
-        "cases_sha256": "a73b15084633097f60d247f77bfd829596928f542e996d08be09c1f0762cc30c",
+        "cases_sha256": "0d615f66ccae60228bd9c7dc4e6493bc3333bf97ec30e0999b472861e142d79f",
         "sample_catalog_sha256": "85e814bdf38acdd29c0122cfb8a98ce62e2ebfb6fbc7013e3855cc1b36394e2f",
-        "runner_sha256": "3333a384c71d87aa06503cdb6d342579c35893cffc33e53a918406df072e1491",
-        "scorer_sha256": "2e2f39d16c5d8cad5bf3de3186a19db0e152a95bbacbc23a9958438405db30c4",
+        "runner_sha256": "02362addbab712dfc257c2bf3d053f37bb4c05962b39dc253f061b5af8b695d7",
+        "scorer_sha256": "41e20b64132f056f2d00b6c515cfac2ef59128c8ca000ffeee48025d5ec39940",
         "pitch_scorer_sha256": "3b269972b123d0186bfc9e53e014f07a88134a15de77eb9142e6ea82edb499c6",
-        "midi_reader_sha256": "577a2f69e94085fb4547c54f37d9b5332ffee90e2972f606eca6964e5db2a4bb",
+        "midi_reader_sha256": "aaff57923b728165ecff4ab38a865905c012d0182a3ad446476832d6466715a0",
         "input_deriver_sha256": "b3b93f6c1ce8518d3e4f49618a2d6d013667f2accc0c8a88b2484373d3075245",
         "service": "audiveris",
         "converter": "lilypond",
@@ -4447,9 +5582,9 @@
         "machine": "arm64",
         "python": "3.13.11",
         "mido": "1.3.3",
-        "pillow": "11.3.0"
+        "pillow": "13.0.0"
       },
-      "untracked_files_present": true,
+      "untracked_files_present": false,
       "model_file_manifest_sha256": "c7100267fae71bce5640e81b0122196920dafdb974df54e154f512882ddc9b16",
       "model_file_count": 2666,
       "model_files": {},
@@ -4474,7 +5609,7 @@
             "jpg": "3652c5a7f340574387a039154d75d223c46f978cbecc66c27244190272e91cdb",
             "musicxml": "3126356a3413693a4756a649234dd0badc6dab37954925e654afe20f5e31c73e"
           },
-          "derived_input_sha256": "1281c87dccacdd301482c8ea4e15e860204780a1525bfcecf3233bed02378469",
+          "derived_input_sha256": "5b2649694a1003dea85adc452f93623b02371f287f840bf30d447057b5a7244e",
           "reference_measure_numbers": [
             "1",
             "2",
@@ -4508,14 +5643,64 @@
           "import_status": "needs-confirmation",
           "document_created": true,
           "models_used": null,
-          "recognized_measure_counts": [28, 28, 28],
+          "recognized_measure_counts": [
+            28,
+            28,
+            28
+          ],
           "metrics": {
             "recognition": {
               "status": "incompatible part or measure count",
-              "reference_part_measure_counts": [28, 28],
-              "output_part_measure_counts": [28, 28, 28]
+              "reference_part_measure_counts": [
+                28,
+                28
+              ],
+              "output_part_measure_counts": [
+                28,
+                28,
+                28
+              ]
+            },
+            "recognition_structure": {
+              "status": "ok",
+              "reference_part_count": 2,
+              "output_part_count": 3,
+              "reference_staff_counts": [
+                1,
+                2
+              ],
+              "output_staff_counts": [
+                1,
+                1,
+                1
+              ],
+              "reference_measures": 28,
+              "output_measures": 28,
+              "reference_grace_excluded": 8,
+              "output_grace_excluded": 0,
+              "pitch_onset": {
+                "matched": 327,
+                "reference": 555,
+                "output": 551,
+                "f1": 0.5913200723327305
+              },
+              "pitch_onset_duration": {
+                "matched": 319,
+                "reference": 555,
+                "output": 551,
+                "f1": 0.5768535262206148
+              },
+              "rests": {
+                "matched": 26,
+                "reference": 117,
+                "output": 30,
+                "f1": 0.35374149659863946
+              }
             },
             "final": {
+              "status": "unavailable"
+            },
+            "final_structure": {
               "status": "unavailable"
             }
           },
@@ -4524,6 +5709,11 @@
             "notes": 551,
             "zero_duration_notes_excluded": 0,
             "reference_notes": 563,
+            "reference_preparation": {
+              "empty_dynamics_removed": 0,
+              "key_metadata_emitted": false,
+              "reference_midi_sha256": "9e6a8672aaf5d6b5e8cfb0f51f389c14020906a8d4e4e252665f011d52735a60"
+            },
             "metrics": {
               "pitch_multiset": {
                 "matched": 547,
@@ -4640,7 +5830,7 @@
               "bytes": 11332
             },
             "pdf": {
-              "sha256": "0e8774a00d53e175cf089542ce0de862ba6b0a3c0c49850acfc5ac70407055c6",
+              "sha256": "cb59f010a107ce4522e202162f828cc6bc6e4597b40f746482190eb3bb089bd3",
               "bytes": 33997
             },
             "midi": {
@@ -4662,7 +5852,7 @@
             "jpg": "061dd8175ed779b2389a70b0fdb11a678c2085cc364b71a8aa12d93ba9c9ccf4",
             "musicxml": "5548b70f07d961350b16d5cb47032e5773a248b0324e7b4179ce68d245b2a483"
           },
-          "derived_input_sha256": "c29aa40e309d0cb947bf00efa2e70cb17008036fba4d4d34d4bd854c6d68e64b",
+          "derived_input_sha256": "821aeb3000360f0d9685402e45b33f2db068d53e4047532d356652159735d8cd",
           "reference_measure_numbers": [
             "1",
             "2",
@@ -4693,14 +5883,54 @@
           "import_status": "needs-confirmation",
           "document_created": true,
           "models_used": null,
-          "recognized_measure_counts": [38, 38, 38],
+          "recognized_measure_counts": [
+            38,
+            38,
+            38
+          ],
           "metrics": {
             "recognition": {
               "status": "incompatible part or measure count",
-              "reference_part_measure_counts": [25, 25],
-              "output_part_measure_counts": [38, 38, 38]
+              "reference_part_measure_counts": [
+                25,
+                25
+              ],
+              "output_part_measure_counts": [
+                38,
+                38,
+                38
+              ]
+            },
+            "recognition_structure": {
+              "status": "incompatible-measures",
+              "reference_part_count": 2,
+              "output_part_count": 3,
+              "reference_staff_counts": [
+                1,
+                2
+              ],
+              "output_staff_counts": [
+                1,
+                1,
+                1
+              ],
+              "reference_measures": 25,
+              "output_measures": 38,
+              "reference_grace_excluded": 0,
+              "output_grace_excluded": 0,
+              "minimum_missing_measures": 0,
+              "minimum_extra_measures": 13,
+              "exact_measure_alignment": {
+                "status": "unavailable",
+                "pairs": [],
+                "reference_unaligned": 25,
+                "output_unaligned": 38
+              }
             },
             "final": {
+              "status": "unavailable"
+            },
+            "final_structure": {
               "status": "unavailable"
             }
           },
@@ -4709,6 +5939,11 @@
             "notes": 334,
             "zero_duration_notes_excluded": 0,
             "reference_notes": 343,
+            "reference_preparation": {
+              "empty_dynamics_removed": 0,
+              "key_metadata_emitted": false,
+              "reference_midi_sha256": "84815575adc9204fcff7647ba369d9afa4db62bdd1a6cb07387dcba5d32f17ec"
+            },
             "metrics": {
               "pitch_multiset": {
                 "matched": 314,
@@ -4825,7 +6060,7 @@
               "bytes": 10370
             },
             "pdf": {
-              "sha256": "ab2803274c2c9dd1277320c3dc3836d5e826662ce577c357cfd0af5b2bc6065f",
+              "sha256": "53b4e5ae98b902c06e7125166d5a61624ef3ae605448a98ee1274d87b24bd2f3",
               "bytes": 69424
             },
             "midi": {
@@ -4847,7 +6082,7 @@
             "jpg": "2e756d4cd3db9a430f4ebab458184b4d5cb3cb67baf5ee8d0e7a84e91829904f",
             "musicxml": "c5ef5e9fe43ca25356212c1ee83e504a2a786e334e44ee3eb6f6a578c515e3c3"
           },
-          "derived_input_sha256": "a63971fe0c9f0b303aa902950ceaf4ed05d45aaae4dd79c1478e78c68e2002fb",
+          "derived_input_sha256": "f2a082397bc75fa26790cfddcb35042758aca8b9fba8d79624994176983ccb4a",
           "reference_measure_numbers": [
             "1",
             "2",
@@ -4872,14 +6107,54 @@
           "import_status": "needs-confirmation",
           "document_created": true,
           "models_used": null,
-          "recognized_measure_counts": [37, 37, 37],
+          "recognized_measure_counts": [
+            37,
+            37,
+            37
+          ],
           "metrics": {
             "recognition": {
               "status": "incompatible part or measure count",
-              "reference_part_measure_counts": [19, 19],
-              "output_part_measure_counts": [37, 37, 37]
+              "reference_part_measure_counts": [
+                19,
+                19
+              ],
+              "output_part_measure_counts": [
+                37,
+                37,
+                37
+              ]
+            },
+            "recognition_structure": {
+              "status": "incompatible-measures",
+              "reference_part_count": 2,
+              "output_part_count": 3,
+              "reference_staff_counts": [
+                1,
+                2
+              ],
+              "output_staff_counts": [
+                1,
+                1,
+                1
+              ],
+              "reference_measures": 19,
+              "output_measures": 37,
+              "reference_grace_excluded": 0,
+              "output_grace_excluded": 0,
+              "minimum_missing_measures": 0,
+              "minimum_extra_measures": 18,
+              "exact_measure_alignment": {
+                "status": "unavailable",
+                "pairs": [],
+                "reference_unaligned": 19,
+                "output_unaligned": 37
+              }
             },
             "final": {
+              "status": "unavailable"
+            },
+            "final_structure": {
               "status": "unavailable"
             }
           },
@@ -4887,8 +6162,12 @@
           "playback": {
             "notes": 460,
             "zero_duration_notes_excluded": 0,
-            "reference_status": "rescored",
             "reference_notes": 516,
+            "reference_preparation": {
+              "empty_dynamics_removed": 1,
+              "key_metadata_emitted": false,
+              "reference_midi_sha256": "2f6f9902f72c214e875b580098b4eec62f43de710d9031cbf31fc9815db91eff"
+            },
             "metrics": {
               "pitch_multiset": {
                 "matched": 408,
@@ -4997,19 +6276,6 @@
                   }
                 }
               }
-            },
-            "reference_preparation": {
-              "empty_dynamics_removed": 1,
-              "key_metadata_emitted": false,
-              "reference_midi_sha256": "2f6f9902f72c214e875b580098b4eec62f43de710d9031cbf31fc9815db91eff"
-            },
-            "rescore": {
-              "previous_reference_issue": "reference rendering unavailable",
-              "renderer_sha256": "7653eae8d65eae93bde94a99b174154bd70c1acfe0a483c87e5a1bac31c2cf19",
-              "metrics_sha256": "aaff57923b728165ecff4ab38a865905c012d0182a3ad446476832d6466715a0",
-              "script_sha256": "bdba5c8f5a180dcbe77fa4dcb17d741214e691b2b048dc2a44b3b987eab01c09",
-              "playback_midi_sha256": "f22b6372893ff399f1e153b8c04c496857113a2e5c6765e011f5a3f873b47fdb",
-              "source_musicxml_sha256": "c5ef5e9fe43ca25356212c1ee83e504a2a786e334e44ee3eb6f6a578c515e3c3"
             }
           },
           "exports": {
@@ -5018,7 +6284,7 @@
               "bytes": 13388
             },
             "pdf": {
-              "sha256": "49992d9e5a62fa59a19c1a25d426cc29022978c22e87c6e4e0fec6d2b4d4344f",
+              "sha256": "81406e66dd9de565ae9882c190c6b625662b78413f1fd712d9a73e27c09dd99d",
               "bytes": 93695
             },
             "midi": {
@@ -5040,7 +6306,7 @@
             "jpg": "27847feb8b416df8d0d72b3ba03a26dcdc8d90b5e06f9e085b82dc5a2edfe097",
             "musicxml": "6c77a9d89cc86fa6e6fead90e1e8447661eb04d38a5174dd85c7ac993a40eec3"
           },
-          "derived_input_sha256": "0007e7f8f83261a2446744824c8903c968722cc9e493be00c607740bfea51ebb",
+          "derived_input_sha256": "51fd696c3788f8a9ae962d26eb6f3fd2e7761d114764517e0f080a81a1e6802e",
           "reference_measure_numbers": [
             "0",
             "1",
@@ -5062,14 +6328,74 @@
           "import_status": "needs-confirmation",
           "document_created": true,
           "models_used": null,
-          "recognized_measure_counts": [24, 24, 24, 24, 24, 24],
+          "recognized_measure_counts": [
+            24,
+            24,
+            24,
+            24,
+            24,
+            24
+          ],
           "metrics": {
             "recognition": {
               "status": "incompatible part or measure count",
-              "reference_part_measure_counts": [16, 16, 16, 16, 16],
-              "output_part_measure_counts": [24, 24, 24, 24, 24, 24]
+              "reference_part_measure_counts": [
+                16,
+                16,
+                16,
+                16,
+                16
+              ],
+              "output_part_measure_counts": [
+                24,
+                24,
+                24,
+                24,
+                24,
+                24
+              ]
+            },
+            "recognition_structure": {
+              "status": "incompatible-measures",
+              "reference_part_count": 5,
+              "output_part_count": 6,
+              "reference_staff_counts": [
+                1,
+                1,
+                1,
+                1,
+                2
+              ],
+              "output_staff_counts": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "reference_measures": 16,
+              "output_measures": 24,
+              "reference_grace_excluded": 6,
+              "output_grace_excluded": 0,
+              "minimum_missing_measures": 0,
+              "minimum_extra_measures": 8,
+              "exact_measure_alignment": {
+                "status": "partial",
+                "pairs": [
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                "reference_unaligned": 15,
+                "output_unaligned": 23
+              }
             },
             "final": {
+              "status": "unavailable"
+            },
+            "final_structure": {
               "status": "unavailable"
             }
           },
@@ -5078,6 +6404,11 @@
             "notes": 212,
             "zero_duration_notes_excluded": 0,
             "reference_notes": 220,
+            "reference_preparation": {
+              "empty_dynamics_removed": 0,
+              "key_metadata_emitted": false,
+              "reference_midi_sha256": "f68f4767313bc8d133dd5044138e16c565bfc7342286433a0a482cc248a96a25"
+            },
             "metrics": {
               "pitch_multiset": {
                 "matched": 188,
@@ -5194,7 +6525,7 @@
               "bytes": 9986
             },
             "pdf": {
-              "sha256": "fa93947897079c725c221f7f7f925ab80979aeabd92905fc2cc3a5377f5a55c3",
+              "sha256": "bd46008177dd853de9ff07bf36d832b337e54aff5dd86147b8da21274d476595",
               "bytes": 56573
             },
             "midi": {
@@ -5216,7 +6547,7 @@
             "jpg": "3f3072aa1bea3cbaa8b99232d69e6f1e2d8fb9350eeb02e648a7eaa90c8fc0d1",
             "musicxml": "8a1ea8523aba19999f86e8aeb337d318dd46eb5ec1ae19360999989fda0e5e23"
           },
-          "derived_input_sha256": "a5aa0492e2b1c6d0ffde67d05ff575505e2d7706f3a75034a068985af1294e5d",
+          "derived_input_sha256": "04f3ffa44f90eb2b90b260964ae3ea4bfd5aec38e4e9caa863fe1c84c12fd6e5",
           "reference_measure_numbers": [
             "1",
             "2",
@@ -5253,14 +6584,96 @@
           "import_status": "needs-confirmation",
           "document_created": true,
           "models_used": null,
-          "recognized_measure_counts": [30, 30, 30, 30],
+          "recognized_measure_counts": [
+            30,
+            30,
+            30,
+            30
+          ],
           "metrics": {
             "recognition": {
               "status": "incompatible part or measure count",
-              "reference_part_measure_counts": [31, 31, 31],
-              "output_part_measure_counts": [30, 30, 30, 30]
+              "reference_part_measure_counts": [
+                31,
+                31,
+                31
+              ],
+              "output_part_measure_counts": [
+                30,
+                30,
+                30,
+                30
+              ]
+            },
+            "recognition_structure": {
+              "status": "incompatible-measures",
+              "reference_part_count": 3,
+              "output_part_count": 4,
+              "reference_staff_counts": [
+                1,
+                1,
+                2
+              ],
+              "output_staff_counts": [
+                1,
+                1,
+                1,
+                1
+              ],
+              "reference_measures": 31,
+              "output_measures": 30,
+              "reference_grace_excluded": 6,
+              "output_grace_excluded": 0,
+              "minimum_missing_measures": 1,
+              "minimum_extra_measures": 0,
+              "exact_measure_alignment": {
+                "status": "partial",
+                "pairs": [
+                  [
+                    2,
+                    2
+                  ],
+                  [
+                    11,
+                    11
+                  ],
+                  [
+                    12,
+                    12
+                  ],
+                  [
+                    21,
+                    21
+                  ],
+                  [
+                    23,
+                    23
+                  ],
+                  [
+                    24,
+                    24
+                  ],
+                  [
+                    25,
+                    25
+                  ],
+                  [
+                    27,
+                    27
+                  ],
+                  [
+                    31,
+                    30
+                  ]
+                ],
+                "reference_unaligned": 22,
+                "output_unaligned": 21
+              }
             },
             "final": {
+              "status": "unavailable"
+            },
+            "final_structure": {
               "status": "unavailable"
             }
           },
@@ -5269,6 +6682,11 @@
             "notes": 266,
             "zero_duration_notes_excluded": 0,
             "reference_notes": 271,
+            "reference_preparation": {
+              "empty_dynamics_removed": 0,
+              "key_metadata_emitted": false,
+              "reference_midi_sha256": "b6d7f0eee859a5ab44e38c9c782737d75c83bdced32f4a300a55d77273740271"
+            },
             "metrics": {
               "pitch_multiset": {
                 "matched": 254,
@@ -5385,7 +6803,7 @@
               "bytes": 11091
             },
             "pdf": {
-              "sha256": "1274897359cfaa2d4d1b722c67121645c0c905567cd5c126ff036045f8eaec11",
+              "sha256": "b875768eba2298d6a8ea56fc07e60e6357d59deb8cc104d31c0c1ff25e23818f",
               "bytes": 41319
             },
             "midi": {
@@ -5407,7 +6825,7 @@
             "jpg": "e75be9c9ff783eb2f875f1565b00d719d30a102186f83b70a8d530c920a3455c",
             "musicxml": "7bba30306506b16cac4570d25c2aeedbf76360b24b4806b3a3bb38dd6b26a706"
           },
-          "derived_input_sha256": "e5071d69a47f134c494412b98352440324076e2fd0bf323af58901820daa0de8",
+          "derived_input_sha256": "9ac64c2eab6dfafcb00bd81f27451b43ec88a04ffc168b18bcbee3caf62f7474",
           "reference_measure_numbers": [
             "1",
             "2",
@@ -5438,14 +6856,64 @@
           "import_status": "needs-confirmation",
           "document_created": true,
           "models_used": null,
-          "recognized_measure_counts": [25, 25, 25],
+          "recognized_measure_counts": [
+            25,
+            25,
+            25
+          ],
           "metrics": {
             "recognition": {
               "status": "incompatible part or measure count",
-              "reference_part_measure_counts": [25, 25],
-              "output_part_measure_counts": [25, 25, 25]
+              "reference_part_measure_counts": [
+                25,
+                25
+              ],
+              "output_part_measure_counts": [
+                25,
+                25,
+                25
+              ]
+            },
+            "recognition_structure": {
+              "status": "ok",
+              "reference_part_count": 2,
+              "output_part_count": 3,
+              "reference_staff_counts": [
+                1,
+                2
+              ],
+              "output_staff_counts": [
+                1,
+                1,
+                1
+              ],
+              "reference_measures": 25,
+              "output_measures": 25,
+              "reference_grace_excluded": 0,
+              "output_grace_excluded": 0,
+              "pitch_onset": {
+                "matched": 398,
+                "reference": 483,
+                "output": 478,
+                "f1": 0.8283038501560874
+              },
+              "pitch_onset_duration": {
+                "matched": 392,
+                "reference": 483,
+                "output": 478,
+                "f1": 0.8158168574401665
+              },
+              "rests": {
+                "matched": 11,
+                "reference": 20,
+                "output": 15,
+                "f1": 0.6285714285714286
+              }
             },
             "final": {
+              "status": "unavailable"
+            },
+            "final_structure": {
               "status": "unavailable"
             }
           },
@@ -5454,6 +6922,11 @@
             "notes": 464,
             "zero_duration_notes_excluded": 0,
             "reference_notes": 454,
+            "reference_preparation": {
+              "empty_dynamics_removed": 0,
+              "key_metadata_emitted": false,
+              "reference_midi_sha256": "9dd8346043c1069450987ea476019fdaf41b584933f494f6f8c06b5afd5eee10"
+            },
             "metrics": {
               "pitch_multiset": {
                 "matched": 423,
@@ -5570,7 +7043,7 @@
               "bytes": 13927
             },
             "pdf": {
-              "sha256": "2b99afb47bb60703e0718ef176ecc619ef13183d951510e9d7d2a95683476403",
+              "sha256": "60394fd4f90e2c0083efc7e0ed86e5becffe67a5e694224496cc956947703831",
               "bytes": 67430
             },
             "midi": {
@@ -5592,7 +7065,7 @@
             "jpg": "f24a0470987dcf45ca3577498478d5648f89f9c0c6daf5dd20c037aaadea5ea9",
             "musicxml": "40fbfb79ab7d5abe6482631433d301213982c97457863c09300937d3cfa3802c"
           },
-          "derived_input_sha256": "e5ba1c121e2ae1bdcd6c2fa7d4613b865dec039b66a9961041ef60a0970df36c",
+          "derived_input_sha256": "496b5ebad45313bad0941f48e077595aa13ecef098783d43bdea31e50d9f5e79",
           "reference_measure_numbers": [
             "0",
             "1",
@@ -5641,14 +7114,69 @@
           "import_status": "needs-confirmation",
           "document_created": true,
           "models_used": null,
-          "recognized_measure_counts": [43, 43, 43, 43],
+          "recognized_measure_counts": [
+            43,
+            43,
+            43,
+            43
+          ],
           "metrics": {
             "recognition": {
               "status": "incompatible part or measure count",
-              "reference_part_measure_counts": [43, 43, 43],
-              "output_part_measure_counts": [43, 43, 43, 43]
+              "reference_part_measure_counts": [
+                43,
+                43,
+                43
+              ],
+              "output_part_measure_counts": [
+                43,
+                43,
+                43,
+                43
+              ]
+            },
+            "recognition_structure": {
+              "status": "ok",
+              "reference_part_count": 3,
+              "output_part_count": 4,
+              "reference_staff_counts": [
+                1,
+                1,
+                2
+              ],
+              "output_staff_counts": [
+                1,
+                1,
+                1,
+                1
+              ],
+              "reference_measures": 43,
+              "output_measures": 43,
+              "reference_grace_excluded": 25,
+              "output_grace_excluded": 0,
+              "pitch_onset": {
+                "matched": 495,
+                "reference": 595,
+                "output": 578,
+                "f1": 0.8439897698209718
+              },
+              "pitch_onset_duration": {
+                "matched": 485,
+                "reference": 595,
+                "output": 578,
+                "f1": 0.8269394714407502
+              },
+              "rests": {
+                "matched": 59,
+                "reference": 88,
+                "output": 68,
+                "f1": 0.7564102564102564
+              }
             },
             "final": {
+              "status": "unavailable"
+            },
+            "final_structure": {
               "status": "unavailable"
             }
           },
@@ -5656,8 +7184,12 @@
           "playback": {
             "notes": 573,
             "zero_duration_notes_excluded": 0,
-            "reference_status": "rescored",
             "reference_notes": 619,
+            "reference_preparation": {
+              "empty_dynamics_removed": 1,
+              "key_metadata_emitted": false,
+              "reference_midi_sha256": "2c351ea186711721672c453614b1307173bcf1437b360692bb923c1555a1bc48"
+            },
             "metrics": {
               "pitch_multiset": {
                 "matched": 547,
@@ -5766,19 +7298,6 @@
                   }
                 }
               }
-            },
-            "reference_preparation": {
-              "empty_dynamics_removed": 1,
-              "key_metadata_emitted": false,
-              "reference_midi_sha256": "2c351ea186711721672c453614b1307173bcf1437b360692bb923c1555a1bc48"
-            },
-            "rescore": {
-              "previous_reference_issue": "reference rendering unavailable",
-              "renderer_sha256": "7653eae8d65eae93bde94a99b174154bd70c1acfe0a483c87e5a1bac31c2cf19",
-              "metrics_sha256": "aaff57923b728165ecff4ab38a865905c012d0182a3ad446476832d6466715a0",
-              "script_sha256": "bdba5c8f5a180dcbe77fa4dcb17d741214e691b2b048dc2a44b3b987eab01c09",
-              "playback_midi_sha256": "e22b6b6d1e14c94a7b736383aaad7e932e2b9effd626e707f3624cbcb3756cfd",
-              "source_musicxml_sha256": "40fbfb79ab7d5abe6482631433d301213982c97457863c09300937d3cfa3802c"
             }
           },
           "exports": {
@@ -5787,7 +7306,7 @@
               "bytes": 16857
             },
             "pdf": {
-              "sha256": "79f773cd580c698f9a5284bedc60ca65cfd69960b9de88e62acb1379c877e6f8",
+              "sha256": "6215991ef6112a370ebec2730de2d62f5d7702ab0973afd2a0876f70ae48a819",
               "bytes": 60650
             },
             "midi": {
@@ -5809,7 +7328,7 @@
             "jpg": "f1cd94c781c2296d3a53812ea0831f6a905d7b1fdaa4b30705c38ee3aa222a4d",
             "musicxml": "6eaff86a9f6de0cbb1a409906aa2aa0fb70af205c6bcbc0c1189645f541f7750"
           },
-          "derived_input_sha256": "8825ff697eb6df686c5185b61e763076d7c0da708f0f2cb36f29b055e172e8de",
+          "derived_input_sha256": "df22e3261f01f53feec80aceeb5a25956ee793759803042a2fc00378bc8c6991",
           "reference_measure_numbers": [
             "0",
             "1",
@@ -5827,14 +7346,69 @@
           "import_status": "needs-confirmation",
           "document_created": true,
           "models_used": null,
-          "recognized_measure_counts": [13, 13, 13, 13, 13, 13],
+          "recognized_measure_counts": [
+            13,
+            13,
+            13,
+            13,
+            13,
+            13
+          ],
           "metrics": {
             "recognition": {
               "status": "incompatible part or measure count",
-              "reference_part_measure_counts": [12, 12, 12, 12, 12],
-              "output_part_measure_counts": [13, 13, 13, 13, 13, 13]
+              "reference_part_measure_counts": [
+                12,
+                12,
+                12,
+                12,
+                12
+              ],
+              "output_part_measure_counts": [
+                13,
+                13,
+                13,
+                13,
+                13,
+                13
+              ]
+            },
+            "recognition_structure": {
+              "status": "incompatible-measures",
+              "reference_part_count": 5,
+              "output_part_count": 6,
+              "reference_staff_counts": [
+                1,
+                1,
+                1,
+                1,
+                2
+              ],
+              "output_staff_counts": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "reference_measures": 12,
+              "output_measures": 13,
+              "reference_grace_excluded": 0,
+              "output_grace_excluded": 0,
+              "minimum_missing_measures": 0,
+              "minimum_extra_measures": 1,
+              "exact_measure_alignment": {
+                "status": "unavailable",
+                "pairs": [],
+                "reference_unaligned": 12,
+                "output_unaligned": 13
+              }
             },
             "final": {
+              "status": "unavailable"
+            },
+            "final_structure": {
               "status": "unavailable"
             }
           },
@@ -5964,7 +7538,7 @@
               "bytes": 12747
             },
             "pdf": {
-              "sha256": "26a5e19757f60d5846d5b6960a114f95b7508b3ce4c1c2e31c431a164611e9d4",
+              "sha256": "c574af4073ac2fcef9e5355b9de769b8517c9efc73ad02b12e31f0e2d3ba41e6",
               "bytes": 55571
             },
             "midi": {
@@ -5974,17 +7548,6 @@
             "musicxml": {
               "status": "error"
             }
-          },
-          "retry": {
-            "previous_status": "error",
-            "previous_stage": "import",
-            "previous_confirmation_error": {
-              "code": "conflict"
-            },
-            "run_manifest_sha256": "baf356dc9460493ffaa0f91a630e5defe30618f374b0f7c41a2eb86d80b56d4d",
-            "run_results_sha256": "336cd2bf2f78a570399f518c5c57812f723e0e5ee9a13c42a7ff20028e39bb30",
-            "runner_sha256": "7653eae8d65eae93bde94a99b174154bd70c1acfe0a483c87e5a1bac31c2cf19",
-            "midi_reader_sha256": "aaff57923b728165ecff4ab38a865905c012d0182a3ad446476832d6466715a0"
           }
         },
         {
@@ -5997,7 +7560,7 @@
             "jpg": "6971c39c06a9892619831d5106019d476c185b8ed5334cf516311f38dcede3a9",
             "musicxml": "48cf938619694a4ace5d4c829f6ba95355c7736b3b0ae07cad2dbaa0a71bfb7e"
           },
-          "derived_input_sha256": "9985892d13d28d52ea59ebc9f640cb65179f7f8a22755c8015354a92f88b1aeb",
+          "derived_input_sha256": "4f82c72587edbaab40cdd8d946aaad14b7625c0e23b09c65a691f29dde69ebdd",
           "reference_measure_numbers": [
             "1",
             "2",
@@ -6069,14 +7632,64 @@
           "import_status": "needs-confirmation",
           "document_created": true,
           "models_used": null,
-          "recognized_measure_counts": [66, 66, 66],
+          "recognized_measure_counts": [
+            66,
+            66,
+            66
+          ],
           "metrics": {
             "recognition": {
               "status": "incompatible part or measure count",
-              "reference_part_measure_counts": [66, 66],
-              "output_part_measure_counts": [66, 66, 66]
+              "reference_part_measure_counts": [
+                66,
+                66
+              ],
+              "output_part_measure_counts": [
+                66,
+                66,
+                66
+              ]
+            },
+            "recognition_structure": {
+              "status": "ok",
+              "reference_part_count": 2,
+              "output_part_count": 3,
+              "reference_staff_counts": [
+                1,
+                2
+              ],
+              "output_staff_counts": [
+                1,
+                1,
+                1
+              ],
+              "reference_measures": 66,
+              "output_measures": 66,
+              "reference_grace_excluded": 0,
+              "output_grace_excluded": 0,
+              "pitch_onset": {
+                "matched": 975,
+                "reference": 1019,
+                "output": 1007,
+                "f1": 0.9624876604146101
+              },
+              "pitch_onset_duration": {
+                "matched": 971,
+                "reference": 1019,
+                "output": 1007,
+                "f1": 0.9585389930898321
+              },
+              "rests": {
+                "matched": 42,
+                "reference": 49,
+                "output": 42,
+                "f1": 0.9230769230769231
+              }
             },
             "final": {
+              "status": "unavailable"
+            },
+            "final_structure": {
               "status": "unavailable"
             }
           },
@@ -6084,8 +7697,12 @@
           "playback": {
             "notes": 1002,
             "zero_duration_notes_excluded": 0,
-            "reference_status": "rescored",
             "reference_notes": 1015,
+            "reference_preparation": {
+              "empty_dynamics_removed": 2,
+              "key_metadata_emitted": false,
+              "reference_midi_sha256": "06002aba410b498b6fe6c5da679d8c6960046f22ff0e4abe67a66b6eb1e096ce"
+            },
             "metrics": {
               "pitch_multiset": {
                 "matched": 990,
@@ -6194,19 +7811,6 @@
                   }
                 }
               }
-            },
-            "reference_preparation": {
-              "empty_dynamics_removed": 2,
-              "key_metadata_emitted": false,
-              "reference_midi_sha256": "06002aba410b498b6fe6c5da679d8c6960046f22ff0e4abe67a66b6eb1e096ce"
-            },
-            "rescore": {
-              "previous_reference_issue": "reference rendering unavailable",
-              "renderer_sha256": "7653eae8d65eae93bde94a99b174154bd70c1acfe0a483c87e5a1bac31c2cf19",
-              "metrics_sha256": "aaff57923b728165ecff4ab38a865905c012d0182a3ad446476832d6466715a0",
-              "script_sha256": "bdba5c8f5a180dcbe77fa4dcb17d741214e691b2b048dc2a44b3b987eab01c09",
-              "playback_midi_sha256": "7ffe33f09531d9537ef3fa24c2e2a7a33891bc9332db6871c6c3faa6a5bc8664",
-              "source_musicxml_sha256": "48cf938619694a4ace5d4c829f6ba95355c7736b3b0ae07cad2dbaa0a71bfb7e"
             }
           },
           "exports": {
@@ -6215,7 +7819,7 @@
               "bytes": 18831
             },
             "pdf": {
-              "sha256": "a8fde3fa0b447268cb97bfd96987dc318cfe867237441927be01e1c76411f29f",
+              "sha256": "85c214b3e28aca3193574b7da676562e877669a5d92364fec5dd3320e8cc6ed1",
               "bytes": 81910
             },
             "midi": {
@@ -6237,22 +7841,109 @@
             "jpg": "7fb0da645f38bb621126e46992d20189fdaa2daa1d7a465ff84db9ec306a9a67",
             "musicxml": "2d752750d3b416f86eef744c66a5744b66eecdd9dc46d2bac47c9505ef94e6e6"
           },
-          "derived_input_sha256": "ebca8564b610028b14f2ba5bb5e663e1874c42897c55dfb109ab54b15db6d870",
-          "reference_measure_numbers": ["1", "2", "3", "4", "5", "6"],
+          "derived_input_sha256": "b736017acf157c98caf647ad89cf000eb249e3ae0eb6a17af9886229e22effa8",
+          "reference_measure_numbers": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6"
+          ],
           "import_status": "clean",
           "document_created": true,
           "models_used": null,
-          "recognized_measure_counts": [8, 8, 8],
+          "recognized_measure_counts": [
+            8,
+            8,
+            8
+          ],
           "metrics": {
             "recognition": {
               "status": "incompatible part or measure count",
-              "reference_part_measure_counts": [6, 6],
-              "output_part_measure_counts": [8, 8, 8]
+              "reference_part_measure_counts": [
+                6,
+                6
+              ],
+              "output_part_measure_counts": [
+                8,
+                8,
+                8
+              ]
+            },
+            "recognition_structure": {
+              "status": "incompatible-measures",
+              "reference_part_count": 2,
+              "output_part_count": 3,
+              "reference_staff_counts": [
+                1,
+                2
+              ],
+              "output_staff_counts": [
+                1,
+                1,
+                1
+              ],
+              "reference_measures": 6,
+              "output_measures": 8,
+              "reference_grace_excluded": 0,
+              "output_grace_excluded": 0,
+              "minimum_missing_measures": 0,
+              "minimum_extra_measures": 2,
+              "exact_measure_alignment": {
+                "status": "partial",
+                "pairs": [
+                  [
+                    1,
+                    1
+                  ]
+                ],
+                "reference_unaligned": 5,
+                "output_unaligned": 7
+              }
             },
             "final": {
               "status": "incompatible part or measure count",
-              "reference_part_measure_counts": [6, 6],
-              "output_part_measure_counts": [8, 8, 8]
+              "reference_part_measure_counts": [
+                6,
+                6
+              ],
+              "output_part_measure_counts": [
+                8,
+                8,
+                8
+              ]
+            },
+            "final_structure": {
+              "status": "incompatible-measures",
+              "reference_part_count": 2,
+              "output_part_count": 3,
+              "reference_staff_counts": [
+                1,
+                2
+              ],
+              "output_staff_counts": [
+                1,
+                1,
+                1
+              ],
+              "reference_measures": 6,
+              "output_measures": 8,
+              "reference_grace_excluded": 0,
+              "output_grace_excluded": 0,
+              "minimum_missing_measures": 0,
+              "minimum_extra_measures": 2,
+              "exact_measure_alignment": {
+                "status": "partial",
+                "pairs": [
+                  [
+                    1,
+                    1
+                  ]
+                ],
+                "reference_unaligned": 5,
+                "output_unaligned": 7
+              }
             }
           },
           "edit_source_roundtrip": true,
@@ -6260,6 +7951,11 @@
             "notes": 170,
             "zero_duration_notes_excluded": 0,
             "reference_notes": 169,
+            "reference_preparation": {
+              "empty_dynamics_removed": 0,
+              "key_metadata_emitted": false,
+              "reference_midi_sha256": "c096691c894bb862b28dab7ef04ba75456667997d88cf07cac7cb3da29ceb023"
+            },
             "metrics": {
               "pitch_multiset": {
                 "matched": 169,
@@ -6376,7 +8072,7 @@
               "bytes": 6037
             },
             "pdf": {
-              "sha256": "2625f5fa7f477c4734b3dcfb3dccfcbb018a64550c7867980e9ddd749e4341c8",
+              "sha256": "e82cb38663d775a5f3d9a62c0536a88f55a0462f1024a19d5d96f368b45ad4bd",
               "bytes": 61750
             },
             "midi": {

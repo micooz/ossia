@@ -3,14 +3,14 @@
   "runs": [
     {
       "label": "guitarset-beat-this",
-      "manifest_sha256": "4041369f3f35869340057761db1385e0ebb53ca17c3cca9fe5861f8d002f5f52",
+      "manifest_sha256": "766e16db5a0bc98354ea8dde183756f8b3f0a38129fe1ea3fd360e327b3d0d33",
       "metrics_sha256": "aaff57923b728165ecff4ab38a865905c012d0182a3ad446476832d6466715a0",
-      "audio_metrics_sha256": "69949e4d6cff928a330ba43e470e568468790f1849f2aa725c86d3a5908c87a1",
-      "runner_sha256": "44f0334379c8887794f141a8fcf2277caa8ae3f70271254fe673320aa335a974",
-      "commit": "735a4ada1d640f36b39a5ca1d7cbff5386d23f5d",
-      "tracked_diff_sha256": "5041e1d2c476f9ec13f25c8d604b72e52c7cc643dfc2ae67a4093febf826af93",
+      "audio_metrics_sha256": "b419245e8e7127105f81bb1fe4386c218dc47a66817c2b3d339cea7cdbdf7465",
+      "runner_sha256": "236e8f61993ad54db81a3d06fe45cf7c96a48f80f8daf408939300ff1481fe6a",
+      "commit": "3fa09c8fcaf1c67692fa1135b70a5d1f96aeb023",
+      "tracked_diff_sha256": "7d3ed4a3bc97bb4333a53a1866c52f8da9fdab588749e4f9945daa886b141889",
       "worktree_dirty": true,
-      "cli_sha256": "58b1cdc6187db92c6cf036c670c190bf93fd9a4dbe80f5b7b400957fbb5ab865",
+      "cli_sha256": "d3e1940b1a9588f4e01dc27196b4e5e71beef3045f767fe5ae4f420edbcc515c",
       "engine_manifest_sha256": "f4e7eccb5f81a76a1e4a70cd91a72dcd38793089b110e1c82e32331786600edd",
       "beat_model_sha256": {
         "beat_this_final0.onnx": "965eb62562029092f13a49651f1de5b02a19076cf07bd257fcae82edf2def66f",
@@ -39,7 +39,7 @@
           "split": "exploratory",
           "status": "ok",
           "stage": "complete",
-          "seconds": 20.19,
+          "seconds": 19.95,
           "input_sha256": {
             "input": "40d85ea9f2e4db0198fbd09590507fbe9d9387a63cead569fae283d285b7544e",
             "annotations": "2258ef6f5dc58437f2807dfc0c05416ad8498cd345f95d6563b13d19283e6d54",
@@ -131,12 +131,18 @@
             "source_status": "complete",
             "performance_status": "complete"
           },
-          "meter_output": [["0", "2", "4"]],
+          "meter_output": [
+            [
+              "0",
+              "2",
+              "4"
+            ]
+          ],
           "key_output": [],
           "artifact_sha256": {
             "transcription.mid": "96132923bb1dbbe816f7a0fa3988f0a91fdb638f0d277c86e3141e7ab6bf2c5a",
             "output.mid": "c3300a6f9fd987d0a5298e8e8aa81087bfa43e6a05b6614aa6958a5bd42b90d9",
-            "output.pdf": "3762e89a0cde335bda3bc29d508eb908e99379dca97f35df448590951f5c9104",
+            "output.pdf": "a2560e97517aba9f6bc7cd944849b69e215931299e894bf103d43a1a18348eed",
             "output.ly": "d3dc6d70c34ab3d17403621bd2a22b4f7800f9a6cc9595e3f9343b23be314e34"
           },
           "error_present": false,
@@ -145,7 +151,10 @@
             "measures": 25,
             "voices": 1,
             "noteEvents": 78,
-            "modelsUsed": ["muscriptor", "beat-this"],
+            "modelsUsed": [
+              "muscriptor",
+              "beat-this"
+            ],
             "midiNotation": {
               "beatSource": "beat-this",
               "engine": "ossia"
@@ -155,7 +164,9 @@
             "audioModel": {
               "model": "ossia-music/muscriptor-onnx",
               "variant": "small-fp32",
-              "instruments": ["acoustic_guitar"],
+              "instruments": [
+                "acoustic_guitar"
+              ],
               "revision": "814800ba90dd65ea13d4af84814ad51c820a9a0a",
               "runtime": "ONNX Runtime 1.31 CPU",
               "adapterVersion": "2"
@@ -166,7 +177,9 @@
           },
           "modelService": "muscriptor-small-fp32",
           "audioOptions": {
-            "instruments": ["acoustic_guitar"]
+            "instruments": [
+              "acoustic_guitar"
+            ]
           },
           "performer": "00",
           "playing_style": "solo",
@@ -187,7 +200,7 @@
           },
           "exports_sha256": {
             "output.ly": "d3dc6d70c34ab3d17403621bd2a22b4f7800f9a6cc9595e3f9343b23be314e34",
-            "output.pdf": "3762e89a0cde335bda3bc29d508eb908e99379dca97f35df448590951f5c9104",
+            "output.pdf": "a2560e97517aba9f6bc7cd944849b69e215931299e894bf103d43a1a18348eed",
             "output.mid": "c3300a6f9fd987d0a5298e8e8aa81087bfa43e6a05b6614aa6958a5bd42b90d9",
             "transcription.mid": "96132923bb1dbbe816f7a0fa3988f0a91fdb638f0d277c86e3141e7ab6bf2c5a"
           },
@@ -204,7 +217,7 @@
           "split": "exploratory",
           "status": "ok",
           "stage": "complete",
-          "seconds": 17.42,
+          "seconds": 17.76,
           "input_sha256": {
             "input": "779f640ebe0ee53a12b1987dad3a6468b364740aadf146256decfc96ac1602ac",
             "annotations": "cd79564c51d0dec7d04e010d31525e9f7d2b9d41cf6116118a66ac5a8c181007",
@@ -296,12 +309,18 @@
             "source_status": "complete",
             "performance_status": "complete"
           },
-          "meter_output": [["0", "4", "4"]],
+          "meter_output": [
+            [
+              "0",
+              "4",
+              "4"
+            ]
+          ],
           "key_output": [],
           "artifact_sha256": {
             "transcription.mid": "a799612fde587a39f06e9ae37a4f6c67caabde2d672a507247883da8ff1921ee",
             "output.mid": "78a1d9716b931fc50f75e33938208a75c66580e4dab87fdd315da01c024ed62c",
-            "output.pdf": "8f5a809b9b7466977b8bb6704f3f8f85ec5ecf0b4b4ba59203d60235733cc837",
+            "output.pdf": "c7bca0a5c10767ece715d03a711a8e917ee51a18ed3bde6ddf96e4f390317170",
             "output.ly": "7326346aa2dd589b282db1fb9d4bb41fe24538c54d471bc10b6d7692187d5dab"
           },
           "error_present": false,
@@ -310,7 +329,10 @@
             "measures": 10,
             "voices": 1,
             "noteEvents": 161,
-            "modelsUsed": ["muscriptor", "beat-this"],
+            "modelsUsed": [
+              "muscriptor",
+              "beat-this"
+            ],
             "midiNotation": {
               "beatSource": "beat-this",
               "engine": "ossia"
@@ -320,7 +342,9 @@
             "audioModel": {
               "model": "ossia-music/muscriptor-onnx",
               "variant": "small-fp32",
-              "instruments": ["acoustic_guitar"],
+              "instruments": [
+                "acoustic_guitar"
+              ],
               "revision": "814800ba90dd65ea13d4af84814ad51c820a9a0a",
               "runtime": "ONNX Runtime 1.31 CPU",
               "adapterVersion": "2"
@@ -331,7 +355,9 @@
           },
           "modelService": "muscriptor-small-fp32",
           "audioOptions": {
-            "instruments": ["acoustic_guitar"]
+            "instruments": [
+              "acoustic_guitar"
+            ]
           },
           "performer": "00",
           "playing_style": "comp",
@@ -352,7 +378,7 @@
           },
           "exports_sha256": {
             "output.ly": "7326346aa2dd589b282db1fb9d4bb41fe24538c54d471bc10b6d7692187d5dab",
-            "output.pdf": "8f5a809b9b7466977b8bb6704f3f8f85ec5ecf0b4b4ba59203d60235733cc837",
+            "output.pdf": "c7bca0a5c10767ece715d03a711a8e917ee51a18ed3bde6ddf96e4f390317170",
             "output.mid": "78a1d9716b931fc50f75e33938208a75c66580e4dab87fdd315da01c024ed62c",
             "transcription.mid": "a799612fde587a39f06e9ae37a4f6c67caabde2d672a507247883da8ff1921ee"
           },
@@ -369,7 +395,7 @@
           "split": "exploratory",
           "status": "ok",
           "stage": "complete",
-          "seconds": 18.12,
+          "seconds": 20.74,
           "input_sha256": {
             "input": "63eb16c08ff9cb738c7b2414acfd06932044a76a0c23102b293dadf3e684247e",
             "annotations": "176bc507fb4c40c84070f57e6bd1a4db48e2ce4dfaad4841d1c914cc6b01322f",
@@ -461,12 +487,18 @@
             "source_status": "complete",
             "performance_status": "complete"
           },
-          "meter_output": [["0", "3", "4"]],
+          "meter_output": [
+            [
+              "0",
+              "3",
+              "4"
+            ]
+          ],
           "key_output": [],
           "artifact_sha256": {
             "transcription.mid": "2241026d3ca2f48d743a77c472b17abefd005eb2d065c2eb6b3f0101dff9b0b6",
             "output.mid": "eb42f04e9baa1e400e6824b9893f1436e3cd95300a670ada354d14b25dbd4bb8",
-            "output.pdf": "d3d7fc41cdbc7502d8fbe700e3d132814b9fa15be00fdc630039124c432cb1d7",
+            "output.pdf": "b465699f33faaf81b3a9ca66b2d41adc651918c8ebe3706912d8094219a64afe",
             "output.ly": "b08b677a3814b80fbd9534c3d975eb98f5f9d74d842b3674e1b2961608390170"
           },
           "error_present": false,
@@ -475,7 +507,10 @@
             "measures": 12,
             "voices": 1,
             "noteEvents": 109,
-            "modelsUsed": ["muscriptor", "beat-this"],
+            "modelsUsed": [
+              "muscriptor",
+              "beat-this"
+            ],
             "midiNotation": {
               "beatSource": "beat-this",
               "engine": "ossia"
@@ -485,7 +520,9 @@
             "audioModel": {
               "model": "ossia-music/muscriptor-onnx",
               "variant": "small-fp32",
-              "instruments": ["acoustic_guitar"],
+              "instruments": [
+                "acoustic_guitar"
+              ],
               "revision": "814800ba90dd65ea13d4af84814ad51c820a9a0a",
               "runtime": "ONNX Runtime 1.31 CPU",
               "adapterVersion": "2"
@@ -496,7 +533,9 @@
           },
           "modelService": "muscriptor-small-fp32",
           "audioOptions": {
-            "instruments": ["acoustic_guitar"]
+            "instruments": [
+              "acoustic_guitar"
+            ]
           },
           "performer": "01",
           "playing_style": "solo",
@@ -517,7 +556,7 @@
           },
           "exports_sha256": {
             "output.ly": "b08b677a3814b80fbd9534c3d975eb98f5f9d74d842b3674e1b2961608390170",
-            "output.pdf": "d3d7fc41cdbc7502d8fbe700e3d132814b9fa15be00fdc630039124c432cb1d7",
+            "output.pdf": "b465699f33faaf81b3a9ca66b2d41adc651918c8ebe3706912d8094219a64afe",
             "output.mid": "eb42f04e9baa1e400e6824b9893f1436e3cd95300a670ada354d14b25dbd4bb8",
             "transcription.mid": "2241026d3ca2f48d743a77c472b17abefd005eb2d065c2eb6b3f0101dff9b0b6"
           },
@@ -534,7 +573,7 @@
           "split": "exploratory",
           "status": "ok",
           "stage": "complete",
-          "seconds": 23.04,
+          "seconds": 24.32,
           "input_sha256": {
             "input": "9233a9b3673f92ccc479b609f9ec3f75ee28a8ccea0f97ca84655a3b195f9580",
             "annotations": "0ac4eb2fc2f2bd3cfd70e0063da6fffc8bf529e7c7abd7bd1c4bd7b2b02dbb74",
@@ -626,12 +665,18 @@
             "source_status": "complete",
             "performance_status": "complete"
           },
-          "meter_output": [["0", "4", "4"]],
+          "meter_output": [
+            [
+              "0",
+              "4",
+              "4"
+            ]
+          ],
           "key_output": [],
           "artifact_sha256": {
             "transcription.mid": "c5e15888bb1b36aba2d518623e1d5bf6945a8eb8d2a961f2778d859d81ded4c1",
             "output.mid": "29dd20da4ca697bd24ec0e1e9891785bbc2b33d131a742f3ccc253e3914c2774",
-            "output.pdf": "0cfe680566197631b2ecf49e485fbe9f7ac7fc36eba230059f232301aafe0a30",
+            "output.pdf": "5415acda4ce9f34ce1600a23854ba61ed8a514f6459490361350ece03ee86ccb",
             "output.ly": "4453d8f350739cb813e8ac2a52eb8d9a718ff555d6bacdb98cf6908b3f400153"
           },
           "error_present": false,
@@ -640,7 +685,10 @@
             "measures": 16,
             "voices": 1,
             "noteEvents": 289,
-            "modelsUsed": ["muscriptor", "beat-this"],
+            "modelsUsed": [
+              "muscriptor",
+              "beat-this"
+            ],
             "midiNotation": {
               "beatSource": "beat-this",
               "engine": "ossia"
@@ -650,7 +698,9 @@
             "audioModel": {
               "model": "ossia-music/muscriptor-onnx",
               "variant": "small-fp32",
-              "instruments": ["acoustic_guitar"],
+              "instruments": [
+                "acoustic_guitar"
+              ],
               "revision": "814800ba90dd65ea13d4af84814ad51c820a9a0a",
               "runtime": "ONNX Runtime 1.31 CPU",
               "adapterVersion": "2"
@@ -661,7 +711,9 @@
           },
           "modelService": "muscriptor-small-fp32",
           "audioOptions": {
-            "instruments": ["acoustic_guitar"]
+            "instruments": [
+              "acoustic_guitar"
+            ]
           },
           "performer": "01",
           "playing_style": "comp",
@@ -682,7 +734,7 @@
           },
           "exports_sha256": {
             "output.ly": "4453d8f350739cb813e8ac2a52eb8d9a718ff555d6bacdb98cf6908b3f400153",
-            "output.pdf": "0cfe680566197631b2ecf49e485fbe9f7ac7fc36eba230059f232301aafe0a30",
+            "output.pdf": "5415acda4ce9f34ce1600a23854ba61ed8a514f6459490361350ece03ee86ccb",
             "output.mid": "29dd20da4ca697bd24ec0e1e9891785bbc2b33d131a742f3ccc253e3914c2774",
             "transcription.mid": "c5e15888bb1b36aba2d518623e1d5bf6945a8eb8d2a961f2778d859d81ded4c1"
           },
@@ -699,7 +751,7 @@
           "split": "exploratory",
           "status": "ok",
           "stage": "complete",
-          "seconds": 20.0,
+          "seconds": 22.07,
           "input_sha256": {
             "input": "d4bc8238e9083c18529d6d8a03c093820585e9e5d62cd723bff07fffb25c1970",
             "annotations": "8a9db23630d0b6c1c107ae7e0bc4409d2563039462c592473ddf48338bd139f2",
@@ -791,12 +843,18 @@
             "source_status": "complete",
             "performance_status": "complete"
           },
-          "meter_output": [["0", "4", "4"]],
+          "meter_output": [
+            [
+              "0",
+              "4",
+              "4"
+            ]
+          ],
           "key_output": [],
           "artifact_sha256": {
             "transcription.mid": "181fea51df0e4427fff6886bb3517daeb63f8593d495a873f21ecc728ccb4922",
             "output.mid": "ddad2f65b5d13c2f007b710343ec1852153c49209aeb3823422a168fe6dbdfde",
-            "output.pdf": "a510fafa856af16eee267aaf0eb5b14aee1e5ed7ecee0a7f8c91cf4a8d6a905e",
+            "output.pdf": "b38d245bbcf81d679ecec8c51149bd9730144aeea46237497de6b84a881461bb",
             "output.ly": "016f7340f209c18f11232e0c2520faf63a4f0e716eef7dee9fb422ebd2c8632e"
           },
           "error_present": false,
@@ -805,7 +863,10 @@
             "measures": 16,
             "voices": 1,
             "noteEvents": 107,
-            "modelsUsed": ["muscriptor", "beat-this"],
+            "modelsUsed": [
+              "muscriptor",
+              "beat-this"
+            ],
             "midiNotation": {
               "beatSource": "beat-this",
               "engine": "ossia"
@@ -815,7 +876,9 @@
             "audioModel": {
               "model": "ossia-music/muscriptor-onnx",
               "variant": "small-fp32",
-              "instruments": ["acoustic_guitar"],
+              "instruments": [
+                "acoustic_guitar"
+              ],
               "revision": "814800ba90dd65ea13d4af84814ad51c820a9a0a",
               "runtime": "ONNX Runtime 1.31 CPU",
               "adapterVersion": "2"
@@ -826,7 +889,9 @@
           },
           "modelService": "muscriptor-small-fp32",
           "audioOptions": {
-            "instruments": ["acoustic_guitar"]
+            "instruments": [
+              "acoustic_guitar"
+            ]
           },
           "performer": "02",
           "playing_style": "solo",
@@ -847,7 +912,7 @@
           },
           "exports_sha256": {
             "output.ly": "016f7340f209c18f11232e0c2520faf63a4f0e716eef7dee9fb422ebd2c8632e",
-            "output.pdf": "a510fafa856af16eee267aaf0eb5b14aee1e5ed7ecee0a7f8c91cf4a8d6a905e",
+            "output.pdf": "b38d245bbcf81d679ecec8c51149bd9730144aeea46237497de6b84a881461bb",
             "output.mid": "ddad2f65b5d13c2f007b710343ec1852153c49209aeb3823422a168fe6dbdfde",
             "transcription.mid": "181fea51df0e4427fff6886bb3517daeb63f8593d495a873f21ecc728ccb4922"
           },
@@ -864,7 +929,7 @@
           "split": "exploratory",
           "status": "ok",
           "stage": "complete",
-          "seconds": 27.11,
+          "seconds": 31.64,
           "input_sha256": {
             "input": "9f1320219b6d97789f6a9ecc25a0acc031f48953fcb26a1b78f7fbb0ddd322f8",
             "annotations": "e29cf0c5a0841468c6f40242cf2193766730ef9679d590a0b7f81add6fbeccbb",
@@ -956,12 +1021,18 @@
             "source_status": "complete",
             "performance_status": "complete"
           },
-          "meter_output": [["0", "4", "4"]],
+          "meter_output": [
+            [
+              "0",
+              "4",
+              "4"
+            ]
+          ],
           "key_output": [],
           "artifact_sha256": {
             "transcription.mid": "ee3722ee25b430a8b2c8d7a321d69294237a2a9314b95fccb31c0e6a98dd5882",
             "output.mid": "b1ea6fe1befffe3870a2bedd3ff2484451e908d8c6a84471358f96171d800ce4",
-            "output.pdf": "eca5af91dc5852b889876ae2697bc36da1535ef114655de36509f8ccba2e53fd",
+            "output.pdf": "c71753df175b529834b8559d97b11a2a3242a605364f18b98d7c067a38a814aa",
             "output.ly": "2898aa114e89dcb92158ca765b3870495dd427994aab33fdacf1bccbe538a1ef"
           },
           "error_present": false,
@@ -970,7 +1041,10 @@
             "measures": 16,
             "voices": 1,
             "noteEvents": 271,
-            "modelsUsed": ["muscriptor", "beat-this"],
+            "modelsUsed": [
+              "muscriptor",
+              "beat-this"
+            ],
             "midiNotation": {
               "beatSource": "beat-this",
               "engine": "ossia"
@@ -980,7 +1054,9 @@
             "audioModel": {
               "model": "ossia-music/muscriptor-onnx",
               "variant": "small-fp32",
-              "instruments": ["acoustic_guitar"],
+              "instruments": [
+                "acoustic_guitar"
+              ],
               "revision": "814800ba90dd65ea13d4af84814ad51c820a9a0a",
               "runtime": "ONNX Runtime 1.31 CPU",
               "adapterVersion": "2"
@@ -991,7 +1067,9 @@
           },
           "modelService": "muscriptor-small-fp32",
           "audioOptions": {
-            "instruments": ["acoustic_guitar"]
+            "instruments": [
+              "acoustic_guitar"
+            ]
           },
           "performer": "02",
           "playing_style": "comp",
@@ -1012,7 +1090,7 @@
           },
           "exports_sha256": {
             "output.ly": "2898aa114e89dcb92158ca765b3870495dd427994aab33fdacf1bccbe538a1ef",
-            "output.pdf": "eca5af91dc5852b889876ae2697bc36da1535ef114655de36509f8ccba2e53fd",
+            "output.pdf": "c71753df175b529834b8559d97b11a2a3242a605364f18b98d7c067a38a814aa",
             "output.mid": "b1ea6fe1befffe3870a2bedd3ff2484451e908d8c6a84471358f96171d800ce4",
             "transcription.mid": "ee3722ee25b430a8b2c8d7a321d69294237a2a9314b95fccb31c0e6a98dd5882"
           },
@@ -1029,7 +1107,7 @@
           "split": "exploratory",
           "status": "ok",
           "stage": "complete",
-          "seconds": 21.98,
+          "seconds": 25.03,
           "input_sha256": {
             "input": "7956f49f512c6c8d8e8a8fc76f9261187482618b32f059d895827ea0299b7618",
             "annotations": "5b833751007206b4c2418f7e1ec250a09041bffcbafff44a8c4dc6a762ab7432",
@@ -1121,12 +1199,18 @@
             "source_status": "complete",
             "performance_status": "complete"
           },
-          "meter_output": [["0", "4", "4"]],
+          "meter_output": [
+            [
+              "0",
+              "4",
+              "4"
+            ]
+          ],
           "key_output": [],
           "artifact_sha256": {
             "transcription.mid": "e12889f0b51428c56bd0f414e654eda2cc5144607725d0ff64b68b7733f2bc9a",
             "output.mid": "9654a01f472e922d88754926d9cf88e57291e924bb1be9365bae46d7886de40b",
-            "output.pdf": "08191de1e07899297e83eeb5f7c679bd11e317e27af105a486646e5a9965cd79",
+            "output.pdf": "c4296d3e46ea878d8499ee9acf776a49b9afe849175a878defef1ae729591df0",
             "output.ly": "0474e6007b4671ef03dedd934bac91e9547a58c7a773b782fe9035b1f5b2f51d"
           },
           "error_present": false,
@@ -1135,7 +1219,10 @@
             "measures": 23,
             "voices": 1,
             "noteEvents": 117,
-            "modelsUsed": ["muscriptor", "beat-this"],
+            "modelsUsed": [
+              "muscriptor",
+              "beat-this"
+            ],
             "midiNotation": {
               "beatSource": "beat-this",
               "engine": "ossia"
@@ -1145,7 +1232,9 @@
             "audioModel": {
               "model": "ossia-music/muscriptor-onnx",
               "variant": "small-fp32",
-              "instruments": ["acoustic_guitar"],
+              "instruments": [
+                "acoustic_guitar"
+              ],
               "revision": "814800ba90dd65ea13d4af84814ad51c820a9a0a",
               "runtime": "ONNX Runtime 1.31 CPU",
               "adapterVersion": "2"
@@ -1156,7 +1245,9 @@
           },
           "modelService": "muscriptor-small-fp32",
           "audioOptions": {
-            "instruments": ["acoustic_guitar"]
+            "instruments": [
+              "acoustic_guitar"
+            ]
           },
           "performer": "03",
           "playing_style": "solo",
@@ -1177,7 +1268,7 @@
           },
           "exports_sha256": {
             "output.ly": "0474e6007b4671ef03dedd934bac91e9547a58c7a773b782fe9035b1f5b2f51d",
-            "output.pdf": "08191de1e07899297e83eeb5f7c679bd11e317e27af105a486646e5a9965cd79",
+            "output.pdf": "c4296d3e46ea878d8499ee9acf776a49b9afe849175a878defef1ae729591df0",
             "output.mid": "9654a01f472e922d88754926d9cf88e57291e924bb1be9365bae46d7886de40b",
             "transcription.mid": "e12889f0b51428c56bd0f414e654eda2cc5144607725d0ff64b68b7733f2bc9a"
           },
@@ -1194,7 +1285,7 @@
           "split": "exploratory",
           "status": "ok",
           "stage": "complete",
-          "seconds": 19.88,
+          "seconds": 22.79,
           "input_sha256": {
             "input": "279a9e565be0ae616b1d1f8295e5e39fae80edad41b94d3783ba4cfb16418adb",
             "annotations": "194ddead88ec8d96bf7ae28bbaa17678287757d8b9eb1aa1e8f65e5584feebde",
@@ -1286,12 +1377,18 @@
             "source_status": "complete",
             "performance_status": "complete"
           },
-          "meter_output": [["0", "4", "4"]],
+          "meter_output": [
+            [
+              "0",
+              "4",
+              "4"
+            ]
+          ],
           "key_output": [],
           "artifact_sha256": {
             "transcription.mid": "eeab83bad34dbaa189ddc49dfa697037f4a63037cb81cb2de917101e91a98926",
             "output.mid": "03e5aa39b53dc78e0d6ad2731759822ad05901920075c654233af9cc5659e2cf",
-            "output.pdf": "10e081a95ad96ab2b23cabfb9e44e4539d679104849b23c8e11609d92a71474e",
+            "output.pdf": "f1160d716a4d7869d3355ab4090da0f87ad5466cb61b082a79cd399e45604ef6",
             "output.ly": "da75603d3ee879326e410bc4ed24df161c06c3871dd2c11336439f0801ef8fd4"
           },
           "error_present": false,
@@ -1300,7 +1397,10 @@
             "measures": 12,
             "voices": 1,
             "noteEvents": 197,
-            "modelsUsed": ["muscriptor", "beat-this"],
+            "modelsUsed": [
+              "muscriptor",
+              "beat-this"
+            ],
             "midiNotation": {
               "beatSource": "beat-this",
               "engine": "ossia"
@@ -1310,7 +1410,9 @@
             "audioModel": {
               "model": "ossia-music/muscriptor-onnx",
               "variant": "small-fp32",
-              "instruments": ["acoustic_guitar"],
+              "instruments": [
+                "acoustic_guitar"
+              ],
               "revision": "814800ba90dd65ea13d4af84814ad51c820a9a0a",
               "runtime": "ONNX Runtime 1.31 CPU",
               "adapterVersion": "2"
@@ -1321,7 +1423,9 @@
           },
           "modelService": "muscriptor-small-fp32",
           "audioOptions": {
-            "instruments": ["acoustic_guitar"]
+            "instruments": [
+              "acoustic_guitar"
+            ]
           },
           "performer": "03",
           "playing_style": "comp",
@@ -1342,7 +1446,7 @@
           },
           "exports_sha256": {
             "output.ly": "da75603d3ee879326e410bc4ed24df161c06c3871dd2c11336439f0801ef8fd4",
-            "output.pdf": "10e081a95ad96ab2b23cabfb9e44e4539d679104849b23c8e11609d92a71474e",
+            "output.pdf": "f1160d716a4d7869d3355ab4090da0f87ad5466cb61b082a79cd399e45604ef6",
             "output.mid": "03e5aa39b53dc78e0d6ad2731759822ad05901920075c654233af9cc5659e2cf",
             "transcription.mid": "eeab83bad34dbaa189ddc49dfa697037f4a63037cb81cb2de917101e91a98926"
           },
@@ -1359,7 +1463,7 @@
           "split": "exploratory",
           "status": "ok",
           "stage": "complete",
-          "seconds": 13.89,
+          "seconds": 15.92,
           "input_sha256": {
             "input": "3bfcd5a082efc81b5b8fadc413c21257f51b2852bc6d9a9c09d5348e86a907e6",
             "annotations": "0a6e1e1866ed1b35bf226b379a7e31d3c0a953d3c4812c960ee1f41d47f3acee",
@@ -1451,12 +1555,18 @@
             "source_status": "complete",
             "performance_status": "complete"
           },
-          "meter_output": [["0", "4", "4"]],
+          "meter_output": [
+            [
+              "0",
+              "4",
+              "4"
+            ]
+          ],
           "key_output": [],
           "artifact_sha256": {
             "transcription.mid": "51f6499a6e918b82f490d3fb0035d2caf2eedd711acffcc1ba31021c31f6d7ef",
             "output.mid": "5e0b6631278533026ab4675091adb540388c66f735269487bd73e3b7fce06d55",
-            "output.pdf": "6ca7eab957659c7de9734742a52bca7a6aa3581e64cae4d5c2205118747bd84f",
+            "output.pdf": "e08d13556eef64df920d429f1b764a1058b1c39d3d96cbd599bf632ac8f2c3d2",
             "output.ly": "c68a15e5f0328615a8368dca2377c2f7e565757f31faa91b8095143976ac8ddb"
           },
           "error_present": false,
@@ -1465,7 +1575,10 @@
             "measures": 13,
             "voices": 1,
             "noteEvents": 65,
-            "modelsUsed": ["muscriptor", "beat-this"],
+            "modelsUsed": [
+              "muscriptor",
+              "beat-this"
+            ],
             "midiNotation": {
               "beatSource": "beat-this",
               "engine": "ossia"
@@ -1475,7 +1588,9 @@
             "audioModel": {
               "model": "ossia-music/muscriptor-onnx",
               "variant": "small-fp32",
-              "instruments": ["acoustic_guitar"],
+              "instruments": [
+                "acoustic_guitar"
+              ],
               "revision": "814800ba90dd65ea13d4af84814ad51c820a9a0a",
               "runtime": "ONNX Runtime 1.31 CPU",
               "adapterVersion": "2"
@@ -1486,7 +1601,9 @@
           },
           "modelService": "muscriptor-small-fp32",
           "audioOptions": {
-            "instruments": ["acoustic_guitar"]
+            "instruments": [
+              "acoustic_guitar"
+            ]
           },
           "performer": "04",
           "playing_style": "solo",
@@ -1507,7 +1624,7 @@
           },
           "exports_sha256": {
             "output.ly": "c68a15e5f0328615a8368dca2377c2f7e565757f31faa91b8095143976ac8ddb",
-            "output.pdf": "6ca7eab957659c7de9734742a52bca7a6aa3581e64cae4d5c2205118747bd84f",
+            "output.pdf": "e08d13556eef64df920d429f1b764a1058b1c39d3d96cbd599bf632ac8f2c3d2",
             "output.mid": "5e0b6631278533026ab4675091adb540388c66f735269487bd73e3b7fce06d55",
             "transcription.mid": "51f6499a6e918b82f490d3fb0035d2caf2eedd711acffcc1ba31021c31f6d7ef"
           },
@@ -1524,7 +1641,7 @@
           "split": "exploratory",
           "status": "ok",
           "stage": "complete",
-          "seconds": 17.26,
+          "seconds": 19.96,
           "input_sha256": {
             "input": "5e010108400f03126dcccbac0af68fdbfc9bfe7b0cd862081d4ddfdca432c852",
             "annotations": "a895d5a9d077e060a832ed9a9e4b33f599b840180d894f91edb6591021ae1185",
@@ -1616,12 +1733,18 @@
             "source_status": "complete",
             "performance_status": "complete"
           },
-          "meter_output": [["0", "4", "4"]],
+          "meter_output": [
+            [
+              "0",
+              "4",
+              "4"
+            ]
+          ],
           "key_output": [],
           "artifact_sha256": {
             "transcription.mid": "3626028b5bc2d850485e2f90be274feba9e940ffdc2848e0bc133bed1e220aba",
             "output.mid": "5f76b8e8285ef89f52e6407627eb8aa4e4831295146ab60047e587ce33e6579e",
-            "output.pdf": "e0946c631f7245ea0b73b7f7c5238fa0d1683bc5a692cdb207838af7f44cb80b",
+            "output.pdf": "e484927b649b0568e7551e0c4ae3cb4baefecc36fe59d1ff280888d15b9055dd",
             "output.ly": "78880817514ce0d03cca1793612b41529ccc7380dfbc1474677067eb354f9bb0"
           },
           "error_present": false,
@@ -1630,7 +1753,10 @@
             "measures": 12,
             "voices": 1,
             "noteEvents": 174,
-            "modelsUsed": ["muscriptor", "beat-this"],
+            "modelsUsed": [
+              "muscriptor",
+              "beat-this"
+            ],
             "midiNotation": {
               "beatSource": "beat-this",
               "engine": "ossia"
@@ -1640,7 +1766,9 @@
             "audioModel": {
               "model": "ossia-music/muscriptor-onnx",
               "variant": "small-fp32",
-              "instruments": ["acoustic_guitar"],
+              "instruments": [
+                "acoustic_guitar"
+              ],
               "revision": "814800ba90dd65ea13d4af84814ad51c820a9a0a",
               "runtime": "ONNX Runtime 1.31 CPU",
               "adapterVersion": "2"
@@ -1651,7 +1779,9 @@
           },
           "modelService": "muscriptor-small-fp32",
           "audioOptions": {
-            "instruments": ["acoustic_guitar"]
+            "instruments": [
+              "acoustic_guitar"
+            ]
           },
           "performer": "04",
           "playing_style": "comp",
@@ -1672,7 +1802,7 @@
           },
           "exports_sha256": {
             "output.ly": "78880817514ce0d03cca1793612b41529ccc7380dfbc1474677067eb354f9bb0",
-            "output.pdf": "e0946c631f7245ea0b73b7f7c5238fa0d1683bc5a692cdb207838af7f44cb80b",
+            "output.pdf": "e484927b649b0568e7551e0c4ae3cb4baefecc36fe59d1ff280888d15b9055dd",
             "output.mid": "5f76b8e8285ef89f52e6407627eb8aa4e4831295146ab60047e587ce33e6579e",
             "transcription.mid": "3626028b5bc2d850485e2f90be274feba9e940ffdc2848e0bc133bed1e220aba"
           },
@@ -1689,7 +1819,7 @@
           "split": "exploratory",
           "status": "ok",
           "stage": "complete",
-          "seconds": 16.86,
+          "seconds": 18.13,
           "input_sha256": {
             "input": "8f92978f3a3959625da6e2fbaf83a8cc24df4d75d917e8466d08c95953c49b07",
             "annotations": "d5bb7ae6b49f5dde00101ce39f221125365486386b6f804b2564c7701412f77c",
@@ -1781,12 +1911,18 @@
             "source_status": "complete",
             "performance_status": "complete"
           },
-          "meter_output": [["0", "4", "4"]],
+          "meter_output": [
+            [
+              "0",
+              "4",
+              "4"
+            ]
+          ],
           "key_output": [],
           "artifact_sha256": {
             "transcription.mid": "b3491347559c6307314f83ebcbbb43a0aac22315431fad6b000f8beb86d81246",
             "output.mid": "e5ee5e2efb3d817094e2522e8722c8085137db4462f742029e204747fa87689e",
-            "output.pdf": "5c57ab7c5792f926ce30b0a0bc6be0ecff920ae1d6d72ce8f53f627c841c4e07",
+            "output.pdf": "0f1eb15cdbbc3e3232750189c7f235bcc74964d54faf2a453960a1be3e8cc58f",
             "output.ly": "5141cce1520e27db1e3200d44bb3ed6b5c0c873306d838f6e6dd19302e778c22"
           },
           "error_present": false,
@@ -1795,7 +1931,10 @@
             "measures": 23,
             "voices": 1,
             "noteEvents": 83,
-            "modelsUsed": ["muscriptor", "beat-this"],
+            "modelsUsed": [
+              "muscriptor",
+              "beat-this"
+            ],
             "midiNotation": {
               "beatSource": "beat-this",
               "engine": "ossia"
@@ -1805,7 +1944,9 @@
             "audioModel": {
               "model": "ossia-music/muscriptor-onnx",
               "variant": "small-fp32",
-              "instruments": ["acoustic_guitar"],
+              "instruments": [
+                "acoustic_guitar"
+              ],
               "revision": "814800ba90dd65ea13d4af84814ad51c820a9a0a",
               "runtime": "ONNX Runtime 1.31 CPU",
               "adapterVersion": "2"
@@ -1816,7 +1957,9 @@
           },
           "modelService": "muscriptor-small-fp32",
           "audioOptions": {
-            "instruments": ["acoustic_guitar"]
+            "instruments": [
+              "acoustic_guitar"
+            ]
           },
           "performer": "05",
           "playing_style": "solo",
@@ -1837,7 +1980,7 @@
           },
           "exports_sha256": {
             "output.ly": "5141cce1520e27db1e3200d44bb3ed6b5c0c873306d838f6e6dd19302e778c22",
-            "output.pdf": "5c57ab7c5792f926ce30b0a0bc6be0ecff920ae1d6d72ce8f53f627c841c4e07",
+            "output.pdf": "0f1eb15cdbbc3e3232750189c7f235bcc74964d54faf2a453960a1be3e8cc58f",
             "output.mid": "e5ee5e2efb3d817094e2522e8722c8085137db4462f742029e204747fa87689e",
             "transcription.mid": "b3491347559c6307314f83ebcbbb43a0aac22315431fad6b000f8beb86d81246"
           },
@@ -1854,7 +1997,7 @@
           "split": "exploratory",
           "status": "ok",
           "stage": "complete",
-          "seconds": 18.32,
+          "seconds": 20.07,
           "input_sha256": {
             "input": "9b27f787cbb85a15166c462e2f09623930da46eac144dbe33a0c63bf7c7fa99b",
             "annotations": "199a6a8ac159c11eeaaae75cedb51d0e1ab4a383eaf03d3763d9b81167dfba65",
@@ -1946,12 +2089,18 @@
             "source_status": "complete",
             "performance_status": "complete"
           },
-          "meter_output": [["0", "4", "4"]],
+          "meter_output": [
+            [
+              "0",
+              "4",
+              "4"
+            ]
+          ],
           "key_output": [],
           "artifact_sha256": {
             "transcription.mid": "591a3ccc74c933a7c6bf9887c8899f28bf5420aadb70e7654b3434cb3c3501f3",
             "output.mid": "75380ba5b620f9c4aa107078afb53397731d1c7c9f1449346d02ab9ae8badbc5",
-            "output.pdf": "8b5514209e12b5e59307dd9e819a09ea42b60401a7c88ba6d2fb151a33fdb852",
+            "output.pdf": "5906a8808cfd7ed6051aa19d917252e963481c57aab986409d68599202c2b5dd",
             "output.ly": "0ec09a2f389af105af80aad655686efc8729c8f9675e95d82e1c523f9f0c1ffc"
           },
           "error_present": false,
@@ -1960,7 +2109,10 @@
             "measures": 12,
             "voices": 1,
             "noteEvents": 99,
-            "modelsUsed": ["muscriptor", "beat-this"],
+            "modelsUsed": [
+              "muscriptor",
+              "beat-this"
+            ],
             "midiNotation": {
               "beatSource": "beat-this",
               "engine": "ossia"
@@ -1970,7 +2122,9 @@
             "audioModel": {
               "model": "ossia-music/muscriptor-onnx",
               "variant": "small-fp32",
-              "instruments": ["acoustic_guitar"],
+              "instruments": [
+                "acoustic_guitar"
+              ],
               "revision": "814800ba90dd65ea13d4af84814ad51c820a9a0a",
               "runtime": "ONNX Runtime 1.31 CPU",
               "adapterVersion": "2"
@@ -1981,7 +2135,9 @@
           },
           "modelService": "muscriptor-small-fp32",
           "audioOptions": {
-            "instruments": ["acoustic_guitar"]
+            "instruments": [
+              "acoustic_guitar"
+            ]
           },
           "performer": "05",
           "playing_style": "comp",
@@ -2002,7 +2158,7 @@
           },
           "exports_sha256": {
             "output.ly": "0ec09a2f389af105af80aad655686efc8729c8f9675e95d82e1c523f9f0c1ffc",
-            "output.pdf": "8b5514209e12b5e59307dd9e819a09ea42b60401a7c88ba6d2fb151a33fdb852",
+            "output.pdf": "5906a8808cfd7ed6051aa19d917252e963481c57aab986409d68599202c2b5dd",
             "output.mid": "75380ba5b620f9c4aa107078afb53397731d1c7c9f1449346d02ab9ae8badbc5",
             "transcription.mid": "591a3ccc74c933a7c6bf9887c8899f28bf5420aadb70e7654b3434cb3c3501f3"
           },

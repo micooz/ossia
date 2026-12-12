@@ -4,13 +4,13 @@
     {
       "label": "piano-models",
       "manifest_sha256": "aff04124af50c5721d665a48165a3088c1bd98a23ddea52b3230174cca006744",
-      "metrics_sha256": "577a2f69e94085fb4547c54f37d9b5332ffee90e2972f606eca6964e5db2a4bb",
-      "audio_metrics_sha256": "d3097d02e91200d9945bbb1f50fcc055f347b1346ab45aa267117725b4d912af",
-      "runner_sha256": "ddf537240789026220077321bf85e655bfab3c325f5bd9aaa40cf1697152191e",
-      "commit": "85f8d79e7e991d8c5fe359a575e427225aab1236",
-      "tracked_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "metrics_sha256": "aaff57923b728165ecff4ab38a865905c012d0182a3ad446476832d6466715a0",
+      "audio_metrics_sha256": "b419245e8e7127105f81bb1fe4386c218dc47a66817c2b3d339cea7cdbdf7465",
+      "runner_sha256": "236e8f61993ad54db81a3d06fe45cf7c96a48f80f8daf408939300ff1481fe6a",
+      "commit": "3fa09c8fcaf1c67692fa1135b70a5d1f96aeb023",
+      "tracked_diff_sha256": "172638693359227b547af8dee571908e6fff74374eeb27c2269662d340b011aa",
       "worktree_dirty": true,
-      "cli_sha256": "2857e4aa0a5a8fb4c63d2dc0607f119b29c09b7f2be1889dd324e8d68d03495d",
+      "cli_sha256": "d3e1940b1a9588f4e01dc27196b4e5e71beef3045f767fe5ae4f420edbcc515c",
       "engine_manifest_sha256": "f4e7eccb5f81a76a1e4a70cd91a72dcd38793089b110e1c82e32331786600edd",
       "beat_model_sha256": {
         "beat_this_final0.onnx": "965eb62562029092f13a49651f1de5b02a19076cf07bd257fcae82edf2def66f",
@@ -42,7 +42,7 @@
           "split": "exploratory",
           "status": "ok",
           "stage": "complete",
-          "seconds": 42.0,
+          "seconds": 43.25,
           "input_sha256": {
             "input": "4b9790087c2361717fd50b27009fe7b9577fae6772c275bfdc8256fe6ca48436",
             "performance_reference": "944ed03d4781fa6945b712c80c6c22c2263834048779c83c5a391428d5044cbf"
@@ -64,6 +64,26 @@
               "precision": 0.6305841924398625,
               "recall": 0.6209813874788495,
               "f1": 0.6257459505541347
+            },
+            "diagnostics": {
+              "matched_onsets": 580,
+              "unmatched_reference": 11,
+              "unmatched_output": 2,
+              "possible_pitch_substitution_pairs": 0,
+              "unpaired_reference_after_substitution_candidates": 11,
+              "unpaired_output_after_substitution_candidates": 2,
+              "duration_mismatch_for_onset_matches": 213,
+              "matched_onset_and_duration": 367,
+              "onset_error_seconds": {
+                "count": 580,
+                "median": -0.0013020833333675,
+                "p95_absolute": 0.00911458333333
+              },
+              "duration_error_seconds": {
+                "count": 580,
+                "median": 0.01171875,
+                "p95_absolute": 0.3125
+              }
             }
           },
           "playback_performance_metrics": {
@@ -83,6 +103,26 @@
               "precision": 0.041237113402061855,
               "recall": 0.04060913705583756,
               "f1": 0.04092071611253197
+            },
+            "diagnostics": {
+              "matched_onsets": 76,
+              "unmatched_reference": 515,
+              "unmatched_output": 506,
+              "possible_pitch_substitution_pairs": 297,
+              "unpaired_reference_after_substitution_candidates": 218,
+              "unpaired_output_after_substitution_candidates": 209,
+              "duration_mismatch_for_onset_matches": 52,
+              "matched_onset_and_duration": 24,
+              "onset_error_seconds": {
+                "count": 76,
+                "median": -0.0053067499999795,
+                "p95_absolute": 0.046752500000005
+              },
+              "duration_error_seconds": {
+                "count": 76,
+                "median": 0.051373062499998845,
+                "p95_absolute": 0.3654554166666415
+              }
             }
           },
           "notation_complexity": {
@@ -93,12 +133,18 @@
             "source_status": "complete",
             "performance_status": "complete"
           },
-          "meter_output": [["0", "2", "4"]],
+          "meter_output": [
+            [
+              "0",
+              "2",
+              "4"
+            ]
+          ],
           "key_output": [],
           "artifact_sha256": {
             "transcription.mid": "3bf387e5710efa96a95ce5ee5b0975ced4645cf15331e7443be2e012339f9915",
             "output.mid": "30aefa77ce186ad031072441aaa01a4689e9a5f997499f85ec18401f573cd16a",
-            "output.pdf": "5b7e4d13a14907420c74c700c9d13ab8424589318b6fac65a778775d23ae506e",
+            "output.pdf": "6e0d8160bcbe89e730e46bffc4a0ad9bbf62bd386a356076741e69b5d0aac158",
             "output.ly": "48c573a6c371213a812070713f79bbdd41176d6435c33c42f4db5aa3a8200af1"
           },
           "error_present": false,
@@ -107,7 +153,10 @@
             "measures": 46,
             "voices": 9,
             "noteEvents": 767,
-            "modelsUsed": ["mobimml-piano", "beat-this"],
+            "modelsUsed": [
+              "mobimml-piano",
+              "beat-this"
+            ],
             "midiNotation": {
               "beatSource": "beat-this",
               "engine": "ossia"
@@ -139,7 +188,7 @@
           },
           "exports_sha256": {
             "output.ly": "48c573a6c371213a812070713f79bbdd41176d6435c33c42f4db5aa3a8200af1",
-            "output.pdf": "5b7e4d13a14907420c74c700c9d13ab8424589318b6fac65a778775d23ae506e",
+            "output.pdf": "6e0d8160bcbe89e730e46bffc4a0ad9bbf62bd386a356076741e69b5d0aac158",
             "output.mid": "30aefa77ce186ad031072441aaa01a4689e9a5f997499f85ec18401f573cd16a",
             "transcription.mid": "3bf387e5710efa96a95ce5ee5b0975ced4645cf15331e7443be2e012339f9915"
           },
@@ -156,7 +205,7 @@
           "split": "exploratory",
           "status": "ok",
           "stage": "complete",
-          "seconds": 19.65,
+          "seconds": 20.57,
           "input_sha256": {
             "input": "4b9790087c2361717fd50b27009fe7b9577fae6772c275bfdc8256fe6ca48436",
             "performance_reference": "944ed03d4781fa6945b712c80c6c22c2263834048779c83c5a391428d5044cbf"
@@ -178,6 +227,26 @@
               "precision": 0.6305841924398625,
               "recall": 0.6209813874788495,
               "f1": 0.6257459505541347
+            },
+            "diagnostics": {
+              "matched_onsets": 580,
+              "unmatched_reference": 11,
+              "unmatched_output": 2,
+              "possible_pitch_substitution_pairs": 0,
+              "unpaired_reference_after_substitution_candidates": 11,
+              "unpaired_output_after_substitution_candidates": 2,
+              "duration_mismatch_for_onset_matches": 213,
+              "matched_onset_and_duration": 367,
+              "onset_error_seconds": {
+                "count": 580,
+                "median": -0.0013020833333675,
+                "p95_absolute": 0.00911458333333
+              },
+              "duration_error_seconds": {
+                "count": 580,
+                "median": 0.01171875,
+                "p95_absolute": 0.3125
+              }
             }
           },
           "playback_performance_metrics": {
@@ -197,6 +266,26 @@
               "precision": 0.0034423407917383822,
               "recall": 0.00338409475465313,
               "f1": 0.0034129692832764505
+            },
+            "diagnostics": {
+              "matched_onsets": 13,
+              "unmatched_reference": 578,
+              "unmatched_output": 568,
+              "possible_pitch_substitution_pairs": 154,
+              "unpaired_reference_after_substitution_candidates": 424,
+              "unpaired_output_after_substitution_candidates": 414,
+              "duration_mismatch_for_onset_matches": 11,
+              "matched_onset_and_duration": 2,
+              "onset_error_seconds": {
+                "count": 13,
+                "median": 0.0130208333333335,
+                "p95_absolute": 0.0479166666667
+              },
+              "duration_error_seconds": {
+                "count": 13,
+                "median": 0.16718749999999716,
+                "p95_absolute": 1.1453124999999886
+              }
             }
           },
           "notation_complexity": {
@@ -207,12 +296,23 @@
             "source_status": "complete",
             "performance_status": "complete"
           },
-          "meter_output": [["0", "4", "4"]],
-          "key_output": [["0", "D"]],
+          "meter_output": [
+            [
+              "0",
+              "4",
+              "4"
+            ]
+          ],
+          "key_output": [
+            [
+              "0",
+              "D"
+            ]
+          ],
           "artifact_sha256": {
             "transcription.mid": "3bf387e5710efa96a95ce5ee5b0975ced4645cf15331e7443be2e012339f9915",
             "output.mid": "2084794456c122637b8a47fb489319610e3b84057b3a7c798a66fd182946ab99",
-            "output.pdf": "ec755f30b12758fd99c491df5fb1d70c0be1af8ebf91cdf74ccbd4b1b3930927",
+            "output.pdf": "5ba5269601f0b0974560b5a3dfaea060dbd0cb9b631e82d9a2e3b9ed7284c4f1",
             "output.ly": "c6f1717d24539e422422130f5c00d604f61c0b903079e4244f59413f9460deaf"
           },
           "error_present": false,
@@ -221,7 +321,10 @@
             "measures": 45,
             "voices": 4,
             "noteEvents": 599,
-            "modelsUsed": ["mobimml-piano", "duet"],
+            "modelsUsed": [
+              "mobimml-piano",
+              "duet"
+            ],
             "midiNotation": {
               "engine": "duet"
             },
@@ -251,7 +354,7 @@
           },
           "exports_sha256": {
             "output.ly": "c6f1717d24539e422422130f5c00d604f61c0b903079e4244f59413f9460deaf",
-            "output.pdf": "ec755f30b12758fd99c491df5fb1d70c0be1af8ebf91cdf74ccbd4b1b3930927",
+            "output.pdf": "5ba5269601f0b0974560b5a3dfaea060dbd0cb9b631e82d9a2e3b9ed7284c4f1",
             "output.mid": "2084794456c122637b8a47fb489319610e3b84057b3a7c798a66fd182946ab99",
             "transcription.mid": "3bf387e5710efa96a95ce5ee5b0975ced4645cf15331e7443be2e012339f9915"
           },

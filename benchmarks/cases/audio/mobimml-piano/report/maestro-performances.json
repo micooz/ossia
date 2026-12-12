@@ -4,13 +4,13 @@
     {
       "label": "piano-grid",
       "manifest_sha256": "13ceb9c7604d265627cde08decc4efeac217bab6b86f8709db340027def43477",
-      "metrics_sha256": "577a2f69e94085fb4547c54f37d9b5332ffee90e2972f606eca6964e5db2a4bb",
-      "audio_metrics_sha256": "d3097d02e91200d9945bbb1f50fcc055f347b1346ab45aa267117725b4d912af",
-      "runner_sha256": "44f0334379c8887794f141a8fcf2277caa8ae3f70271254fe673320aa335a974",
-      "commit": "85f8d79e7e991d8c5fe359a575e427225aab1236",
-      "tracked_diff_sha256": "2e3311ef47b0c38d8e5b5c6236b495f3097791002d7294ca24d5aa09bd06b555",
+      "metrics_sha256": "aaff57923b728165ecff4ab38a865905c012d0182a3ad446476832d6466715a0",
+      "audio_metrics_sha256": "b419245e8e7127105f81bb1fe4386c218dc47a66817c2b3d339cea7cdbdf7465",
+      "runner_sha256": "236e8f61993ad54db81a3d06fe45cf7c96a48f80f8daf408939300ff1481fe6a",
+      "commit": "748bb631c8c4759b4306e7038e9de93535afda33",
+      "tracked_diff_sha256": "556bdb6490d350757899202ae92a59ae7dd316fd07c786f3344cc79fc26861c3",
       "worktree_dirty": true,
-      "cli_sha256": "58b1cdc6187db92c6cf036c670c190bf93fd9a4dbe80f5b7b400957fbb5ab865",
+      "cli_sha256": "d3e1940b1a9588f4e01dc27196b4e5e71beef3045f767fe5ae4f420edbcc515c",
       "engine_manifest_sha256": "f4e7eccb5f81a76a1e4a70cd91a72dcd38793089b110e1c82e32331786600edd",
       "beat_model_sha256": null,
       "duet_model_sha256": null,
@@ -35,7 +35,7 @@
           "split": "exploratory",
           "status": "ok",
           "stage": "complete",
-          "seconds": 21.62,
+          "seconds": 49.39,
           "input_sha256": {
             "input": "6e17378dc1d4da3cb937d9a487e90ed537e44c7a4a8ec5364d7e87f1b3b5a958",
             "performance_reference": "d4ffb155d573c921e48f1547c57772287379e5a4030cac5b3bd22d3bed0088d1"
@@ -57,6 +57,26 @@
               "precision": 0.4832904884318766,
               "recall": 0.4759493670886076,
               "f1": 0.47959183673469385
+            },
+            "diagnostics": {
+              "matched_onsets": 387,
+              "unmatched_reference": 8,
+              "unmatched_output": 2,
+              "possible_pitch_substitution_pairs": 0,
+              "unpaired_reference_after_substitution_candidates": 8,
+              "unpaired_output_after_substitution_candidates": 2,
+              "duration_mismatch_for_onset_matches": 199,
+              "matched_onset_and_duration": 188,
+              "onset_error_seconds": {
+                "count": 387,
+                "median": -8e-16,
+                "p95_absolute": 0.009114583333337
+              },
+              "duration_error_seconds": {
+                "count": 387,
+                "median": 0.0690104166666643,
+                "p95_absolute": 0.510416666666675
+              }
             }
           },
           "playback_performance_metrics": {
@@ -76,6 +96,26 @@
               "precision": 0.2467866323907455,
               "recall": 0.2430379746835443,
               "f1": 0.24489795918367346
+            },
+            "diagnostics": {
+              "matched_onsets": 300,
+              "unmatched_reference": 95,
+              "unmatched_output": 89,
+              "possible_pitch_substitution_pairs": 1,
+              "unpaired_reference_after_substitution_candidates": 94,
+              "unpaired_output_after_substitution_candidates": 88,
+              "duration_mismatch_for_onset_matches": 204,
+              "matched_onset_and_duration": 96,
+              "onset_error_seconds": {
+                "count": 300,
+                "median": -0.0013020833333346501,
+                "p95_absolute": 0.048177083333332
+              },
+              "duration_error_seconds": {
+                "count": 300,
+                "median": 0.07812500000000189,
+                "p95_absolute": 0.5481770833333339
+              }
             }
           },
           "notation_complexity": {
@@ -86,12 +126,18 @@
             "source_status": "complete",
             "performance_status": "complete"
           },
-          "meter_output": [["0", "4", "4"]],
+          "meter_output": [
+            [
+              "0",
+              "4",
+              "4"
+            ]
+          ],
           "key_output": [],
           "artifact_sha256": {
             "transcription.mid": "4e0dac553d6c1b80c232e8061ad365293315fb41f02438abfe0018fab76b155f",
             "output.mid": "31a988d20bfe20591ae79338879b571eb7ec1ea3b0d79a80f4f4b893cd7b1dec",
-            "output.pdf": "8e1e917e696ade8b090d1a31b061da424ec0206e3e4439b07011b5b7e1c75e88",
+            "output.pdf": "385e7e0b54a6c6fb469a021049c8be4f37aa9626783d6c9bf9b838f5462eac4b",
             "output.ly": "fcabc0b7c75451f25b29fa19ae1ecbc6e5ef5ce9d6763727f2c61f8e28e08c2c"
           },
           "error_present": false,
@@ -100,7 +146,9 @@
             "measures": 30,
             "voices": 9,
             "noteEvents": 578,
-            "modelsUsed": ["mobimml-piano"],
+            "modelsUsed": [
+              "mobimml-piano"
+            ],
             "midiNotation": {
               "beatSource": "midi",
               "engine": "ossia"
@@ -132,7 +180,7 @@
           },
           "exports_sha256": {
             "output.ly": "fcabc0b7c75451f25b29fa19ae1ecbc6e5ef5ce9d6763727f2c61f8e28e08c2c",
-            "output.pdf": "8e1e917e696ade8b090d1a31b061da424ec0206e3e4439b07011b5b7e1c75e88",
+            "output.pdf": "385e7e0b54a6c6fb469a021049c8be4f37aa9626783d6c9bf9b838f5462eac4b",
             "output.mid": "31a988d20bfe20591ae79338879b571eb7ec1ea3b0d79a80f4f4b893cd7b1dec",
             "transcription.mid": "4e0dac553d6c1b80c232e8061ad365293315fb41f02438abfe0018fab76b155f"
           },
@@ -149,7 +197,7 @@
           "split": "exploratory",
           "status": "ok",
           "stage": "complete",
-          "seconds": 49.19,
+          "seconds": 92.59,
           "input_sha256": {
             "input": "345c9a34eb24c25e759620dfb7daa30b30a5e9180c99d474aa9ebaeb350feae2",
             "performance_reference": "a38cd312143e798b69ef7088a1eb5a326130090d65692ed8389af75274124d20"
@@ -171,6 +219,26 @@
               "precision": 0.296028880866426,
               "recall": 0.29043683589138136,
               "f1": 0.2932061978545888
+            },
+            "diagnostics": {
+              "matched_onsets": 828,
+              "unmatched_reference": 19,
+              "unmatched_output": 3,
+              "possible_pitch_substitution_pairs": 1,
+              "unpaired_reference_after_substitution_candidates": 18,
+              "unpaired_output_after_substitution_candidates": 2,
+              "duration_mismatch_for_onset_matches": 582,
+              "matched_onset_and_duration": 246,
+              "onset_error_seconds": {
+                "count": 828,
+                "median": -0.0002604166667045,
+                "p95_absolute": 0.009375000000005
+              },
+              "duration_error_seconds": {
+                "count": 828,
+                "median": 0.16315104166666283,
+                "p95_absolute": 0.7643229166666607
+              }
             }
           },
           "playback_performance_metrics": {
@@ -190,6 +258,26 @@
               "precision": 0.28399518652226236,
               "recall": 0.27863046044864226,
               "f1": 0.28128724672228844
+            },
+            "diagnostics": {
+              "matched_onsets": 828,
+              "unmatched_reference": 19,
+              "unmatched_output": 3,
+              "possible_pitch_substitution_pairs": 1,
+              "unpaired_reference_after_substitution_candidates": 18,
+              "unpaired_output_after_substitution_candidates": 2,
+              "duration_mismatch_for_onset_matches": 592,
+              "matched_onset_and_duration": 236,
+              "onset_error_seconds": {
+                "count": 828,
+                "median": -0.0010416666667470002,
+                "p95_absolute": 0.03229166666681
+              },
+              "duration_error_seconds": {
+                "count": 828,
+                "median": 0.1593750000000007,
+                "p95_absolute": 0.7645833333333361
+              }
             }
           },
           "notation_complexity": {
@@ -200,12 +288,18 @@
             "source_status": "complete",
             "performance_status": "complete"
           },
-          "meter_output": [["0", "4", "4"]],
+          "meter_output": [
+            [
+              "0",
+              "4",
+              "4"
+            ]
+          ],
           "key_output": [],
           "artifact_sha256": {
             "transcription.mid": "5b0577ceee7a70e004a49de9c37b50ec1b0ee5feae3c602d633c50954c6a554c",
             "output.mid": "2686b17bfc4307151bb698834b4f1ffb7705e518fd38c415517a5fb386a758cb",
-            "output.pdf": "73b97ae9d5178e0a4eea182eec961821bb9f2ed365c73cd27cb39ef9291e297e",
+            "output.pdf": "24c771791748967ba569e05883c6ee8d525759abec107665a565e299f3ebd535",
             "output.ly": "4bf0731f6ee26fe9c0db7b602b2d4b0226f08ac6786c3c8cc482d2a951e0d5a0"
           },
           "error_present": false,
@@ -214,7 +308,9 @@
             "measures": 30,
             "voices": 16,
             "noteEvents": 1348,
-            "modelsUsed": ["mobimml-piano"],
+            "modelsUsed": [
+              "mobimml-piano"
+            ],
             "midiNotation": {
               "beatSource": "midi",
               "engine": "ossia"
@@ -246,7 +342,7 @@
           },
           "exports_sha256": {
             "output.ly": "4bf0731f6ee26fe9c0db7b602b2d4b0226f08ac6786c3c8cc482d2a951e0d5a0",
-            "output.pdf": "73b97ae9d5178e0a4eea182eec961821bb9f2ed365c73cd27cb39ef9291e297e",
+            "output.pdf": "24c771791748967ba569e05883c6ee8d525759abec107665a565e299f3ebd535",
             "output.mid": "2686b17bfc4307151bb698834b4f1ffb7705e518fd38c415517a5fb386a758cb",
             "transcription.mid": "5b0577ceee7a70e004a49de9c37b50ec1b0ee5feae3c602d633c50954c6a554c"
           },
@@ -263,7 +359,7 @@
           "split": "exploratory",
           "status": "ok",
           "stage": "complete",
-          "seconds": 39.75,
+          "seconds": 99.64,
           "input_sha256": {
             "input": "ec1d76ece88d439c5a18ad750dbb2260490c299c09a3b139c44788f7a915ecdf",
             "performance_reference": "c5ab91d17693bfc0f08b07c2bb6ddba8f32fb0884002a23ebbb6cb487ed015f5"
@@ -285,6 +381,26 @@
               "precision": 0.4459338695263628,
               "recall": 0.4339130434782609,
               "f1": 0.4398413397972675
+            },
+            "diagnostics": {
+              "matched_onsets": 1091,
+              "unmatched_reference": 59,
+              "unmatched_output": 28,
+              "possible_pitch_substitution_pairs": 6,
+              "unpaired_reference_after_substitution_candidates": 53,
+              "unpaired_output_after_substitution_candidates": 22,
+              "duration_mismatch_for_onset_matches": 592,
+              "matched_onset_and_duration": 499,
+              "onset_error_seconds": {
+                "count": 1091,
+                "median": -0.001302083333328,
+                "p95_absolute": 0.01041666666665
+              },
+              "duration_error_seconds": {
+                "count": 1091,
+                "median": 0.0638020833333357,
+                "p95_absolute": 0.3763020833333215
+              }
             }
           },
           "playback_performance_metrics": {
@@ -304,6 +420,26 @@
               "precision": 0.4450402144772118,
               "recall": 0.4330434782608696,
               "f1": 0.43895989422653153
+            },
+            "diagnostics": {
+              "matched_onsets": 1091,
+              "unmatched_reference": 59,
+              "unmatched_output": 28,
+              "possible_pitch_substitution_pairs": 6,
+              "unpaired_reference_after_substitution_candidates": 53,
+              "unpaired_output_after_substitution_candidates": 22,
+              "duration_mismatch_for_onset_matches": 593,
+              "matched_onset_and_duration": 498,
+              "onset_error_seconds": {
+                "count": 1091,
+                "median": -0.00130208333338,
+                "p95_absolute": 0.033854166666536
+              },
+              "duration_error_seconds": {
+                "count": 1091,
+                "median": 0.05989583333333215,
+                "p95_absolute": 0.38932291666666785
+              }
             }
           },
           "notation_complexity": {
@@ -314,12 +450,18 @@
             "source_status": "complete",
             "performance_status": "complete"
           },
-          "meter_output": [["0", "4", "4"]],
+          "meter_output": [
+            [
+              "0",
+              "4",
+              "4"
+            ]
+          ],
           "key_output": [],
           "artifact_sha256": {
             "transcription.mid": "91bf88e6527c4994cd29f2b816777a0a5d255e243038db3c02cadd66034c2456",
             "output.mid": "0ff022bdd51abb022dc5e87ffc1770551fc39b51af82ac713a5c58cc8d13c9fd",
-            "output.pdf": "40481fc490328024453eeb46d38d1a052d4eba7f70815bbddb92b3e2506d1c8d",
+            "output.pdf": "9dccbd85af4556a42971a9d3a5d3d81c6c85737ee03c6162196b465a35873e2a",
             "output.ly": "9aa14072e8b8780dc26303d49844c75ecc7aa55ce493f3b57bed4a7cfabb875c"
           },
           "error_present": false,
@@ -328,7 +470,9 @@
             "measures": 30,
             "voices": 13,
             "noteEvents": 1470,
-            "modelsUsed": ["mobimml-piano"],
+            "modelsUsed": [
+              "mobimml-piano"
+            ],
             "midiNotation": {
               "beatSource": "midi",
               "engine": "ossia"
@@ -360,7 +504,7 @@
           },
           "exports_sha256": {
             "output.ly": "9aa14072e8b8780dc26303d49844c75ecc7aa55ce493f3b57bed4a7cfabb875c",
-            "output.pdf": "40481fc490328024453eeb46d38d1a052d4eba7f70815bbddb92b3e2506d1c8d",
+            "output.pdf": "9dccbd85af4556a42971a9d3a5d3d81c6c85737ee03c6162196b465a35873e2a",
             "output.mid": "0ff022bdd51abb022dc5e87ffc1770551fc39b51af82ac713a5c58cc8d13c9fd",
             "transcription.mid": "91bf88e6527c4994cd29f2b816777a0a5d255e243038db3c02cadd66034c2456"
           },
@@ -377,7 +521,7 @@
           "split": "exploratory",
           "status": "ok",
           "stage": "complete",
-          "seconds": 32.18,
+          "seconds": 62.78,
           "input_sha256": {
             "input": "1ae916656461b15b119f61fec0b16635fbef74046526ffedbc31a3835392e7b2",
             "performance_reference": "6a989d306a3670cd0ba141bf3df3904b14d1fcb5244810af17934589bf280ec1"
@@ -399,6 +543,26 @@
               "precision": 0.06500956022944551,
               "recall": 0.06227106227106227,
               "f1": 0.06361085126286249
+            },
+            "diagnostics": {
+              "matched_onsets": 517,
+              "unmatched_reference": 29,
+              "unmatched_output": 6,
+              "possible_pitch_substitution_pairs": 3,
+              "unpaired_reference_after_substitution_candidates": 26,
+              "unpaired_output_after_substitution_candidates": 3,
+              "duration_mismatch_for_onset_matches": 483,
+              "matched_onset_and_duration": 34,
+              "onset_error_seconds": {
+                "count": 517,
+                "median": -0.00260416666666,
+                "p95_absolute": 0.011718749999945
+              },
+              "duration_error_seconds": {
+                "count": 517,
+                "median": 0.5260416666666714,
+                "p95_absolute": 1.3307291666666714
+              }
             }
           },
           "playback_performance_metrics": {
@@ -418,6 +582,26 @@
               "precision": 0.04206500956022945,
               "recall": 0.040293040293040296,
               "f1": 0.0411599625818522
+            },
+            "diagnostics": {
+              "matched_onsets": 415,
+              "unmatched_reference": 131,
+              "unmatched_output": 108,
+              "possible_pitch_substitution_pairs": 7,
+              "unpaired_reference_after_substitution_candidates": 124,
+              "unpaired_output_after_substitution_candidates": 101,
+              "duration_mismatch_for_onset_matches": 393,
+              "matched_onset_and_duration": 22,
+              "onset_error_seconds": {
+                "count": 415,
+                "median": -0.002604166666667,
+                "p95_absolute": 0.046875000000003
+              },
+              "duration_error_seconds": {
+                "count": 415,
+                "median": 0.52734375,
+                "p95_absolute": 1.3541666666666643
+              }
             }
           },
           "notation_complexity": {
@@ -428,12 +612,18 @@
             "source_status": "complete",
             "performance_status": "complete"
           },
-          "meter_output": [["0", "4", "4"]],
+          "meter_output": [
+            [
+              "0",
+              "4",
+              "4"
+            ]
+          ],
           "key_output": [],
           "artifact_sha256": {
             "transcription.mid": "2a54c604a601f40b7d4ec6cc1d62581deb565f30ec62a84a71c2713f72e03689",
             "output.mid": "4caf6f24e091d8120b80eba719be79b2096eb2eb51fadf13d84f96960f959267",
-            "output.pdf": "526376bd8355167bcb132b1901ce9956f0ba94bc25126a3a6b49be4140931457",
+            "output.pdf": "679b2d61a64f40f79fd9305a4eb39fe81bee2ffeede4c1bc2708163fb4dcbbfd",
             "output.ly": "df62c59aaa670bf2450b7016a2bd167f2c1a57bd99eb60a0894fadaa74fae70f"
           },
           "error_present": false,
@@ -442,7 +632,9 @@
             "measures": 30,
             "voices": 15,
             "noteEvents": 957,
-            "modelsUsed": ["mobimml-piano"],
+            "modelsUsed": [
+              "mobimml-piano"
+            ],
             "midiNotation": {
               "beatSource": "midi",
               "engine": "ossia"
@@ -474,7 +666,7 @@
           },
           "exports_sha256": {
             "output.ly": "df62c59aaa670bf2450b7016a2bd167f2c1a57bd99eb60a0894fadaa74fae70f",
-            "output.pdf": "526376bd8355167bcb132b1901ce9956f0ba94bc25126a3a6b49be4140931457",
+            "output.pdf": "679b2d61a64f40f79fd9305a4eb39fe81bee2ffeede4c1bc2708163fb4dcbbfd",
             "output.mid": "4caf6f24e091d8120b80eba719be79b2096eb2eb51fadf13d84f96960f959267",
             "transcription.mid": "2a54c604a601f40b7d4ec6cc1d62581deb565f30ec62a84a71c2713f72e03689"
           },
@@ -491,7 +683,7 @@
           "split": "exploratory",
           "status": "ok",
           "stage": "complete",
-          "seconds": 23.24,
+          "seconds": 41.79,
           "input_sha256": {
             "input": "f160ac5e59593046fa6a4a0a8731f54e37e9e985a544be33d2144f95e8cbfab4",
             "performance_reference": "d6df89f2941e14080d8067c9aafc214e7e6663e181a46c66123d212c88e0db2d"
@@ -513,6 +705,26 @@
               "precision": 0.14285714285714285,
               "recall": 0.13959390862944163,
               "f1": 0.14120667522464697
+            },
+            "diagnostics": {
+              "matched_onsets": 384,
+              "unmatched_reference": 10,
+              "unmatched_output": 1,
+              "possible_pitch_substitution_pairs": 0,
+              "unpaired_reference_after_substitution_candidates": 10,
+              "unpaired_output_after_substitution_candidates": 1,
+              "duration_mismatch_for_onset_matches": 329,
+              "matched_onset_and_duration": 55,
+              "onset_error_seconds": {
+                "count": 384,
+                "median": -2e-14,
+                "p95_absolute": 0.010416666666672
+              },
+              "duration_error_seconds": {
+                "count": 384,
+                "median": 0.3919270833333286,
+                "p95_absolute": 1.2265624999999982
+              }
             }
           },
           "playback_performance_metrics": {
@@ -532,6 +744,26 @@
               "precision": 0.12207792207792208,
               "recall": 0.11928934010152284,
               "f1": 0.12066752246469833
+            },
+            "diagnostics": {
+              "matched_onsets": 321,
+              "unmatched_reference": 73,
+              "unmatched_output": 64,
+              "possible_pitch_substitution_pairs": 2,
+              "unpaired_reference_after_substitution_candidates": 71,
+              "unpaired_output_after_substitution_candidates": 62,
+              "duration_mismatch_for_onset_matches": 274,
+              "matched_onset_and_duration": 47,
+              "onset_error_seconds": {
+                "count": 321,
+                "median": 0.002604166666692,
+                "p95_absolute": 0.04817708333327
+              },
+              "duration_error_seconds": {
+                "count": 321,
+                "median": 0.4153645833333357,
+                "p95_absolute": 1.248697916666666
+              }
             }
           },
           "notation_complexity": {
@@ -542,12 +774,18 @@
             "source_status": "complete",
             "performance_status": "complete"
           },
-          "meter_output": [["0", "4", "4"]],
+          "meter_output": [
+            [
+              "0",
+              "4",
+              "4"
+            ]
+          ],
           "key_output": [],
           "artifact_sha256": {
             "transcription.mid": "3b1034c0b47bd73e868813dcfc341a123412e05f291e70fef1689b674eb08356",
             "output.mid": "5c9e3288523e5e49c0fa3523a95787f8702a466f1d0f3499abbbb50812f66e78",
-            "output.pdf": "ece84ae752800c3a647bfed75bd0e1381049f93c9229229e16896e0adb1c0d81",
+            "output.pdf": "97d9dfdf90215e84c1b116a627f146c75042adb2b20ac7c03354c5726aacd24a",
             "output.ly": "d8611d1af9907538ebb91842e0dcb553bef0ed8d0310a5f5bec5b349dacb5f27"
           },
           "error_present": false,
@@ -556,7 +794,9 @@
             "measures": 30,
             "voices": 14,
             "noteEvents": 703,
-            "modelsUsed": ["mobimml-piano"],
+            "modelsUsed": [
+              "mobimml-piano"
+            ],
             "midiNotation": {
               "beatSource": "midi",
               "engine": "ossia"
@@ -588,7 +828,7 @@
           },
           "exports_sha256": {
             "output.ly": "d8611d1af9907538ebb91842e0dcb553bef0ed8d0310a5f5bec5b349dacb5f27",
-            "output.pdf": "ece84ae752800c3a647bfed75bd0e1381049f93c9229229e16896e0adb1c0d81",
+            "output.pdf": "97d9dfdf90215e84c1b116a627f146c75042adb2b20ac7c03354c5726aacd24a",
             "output.mid": "5c9e3288523e5e49c0fa3523a95787f8702a466f1d0f3499abbbb50812f66e78",
             "transcription.mid": "3b1034c0b47bd73e868813dcfc341a123412e05f291e70fef1689b674eb08356"
           },
@@ -609,13 +849,13 @@
     {
       "label": "piano-models",
       "manifest_sha256": "b0872d87c7780aae965964fbfde49f33c96315662e2856f50a7fe268232131c3",
-      "metrics_sha256": "577a2f69e94085fb4547c54f37d9b5332ffee90e2972f606eca6964e5db2a4bb",
-      "audio_metrics_sha256": "d3097d02e91200d9945bbb1f50fcc055f347b1346ab45aa267117725b4d912af",
-      "runner_sha256": "44f0334379c8887794f141a8fcf2277caa8ae3f70271254fe673320aa335a974",
-      "commit": "85f8d79e7e991d8c5fe359a575e427225aab1236",
-      "tracked_diff_sha256": "e6a29c2cf684920ade904688e8c433c1afd72c63c88a9a6b8d31260335f5197b",
+      "metrics_sha256": "aaff57923b728165ecff4ab38a865905c012d0182a3ad446476832d6466715a0",
+      "audio_metrics_sha256": "b419245e8e7127105f81bb1fe4386c218dc47a66817c2b3d339cea7cdbdf7465",
+      "runner_sha256": "236e8f61993ad54db81a3d06fe45cf7c96a48f80f8daf408939300ff1481fe6a",
+      "commit": "b94064418cb1199d25665923b239b5947b9e72f7",
+      "tracked_diff_sha256": "b5c2890078f5f4e1083c85338c9c5068719464e4f680069386a1076f31370084",
       "worktree_dirty": true,
-      "cli_sha256": "58b1cdc6187db92c6cf036c670c190bf93fd9a4dbe80f5b7b400957fbb5ab865",
+      "cli_sha256": "d3e1940b1a9588f4e01dc27196b4e5e71beef3045f767fe5ae4f420edbcc515c",
       "engine_manifest_sha256": "f4e7eccb5f81a76a1e4a70cd91a72dcd38793089b110e1c82e32331786600edd",
       "beat_model_sha256": {
         "beat_this_final0.onnx": "965eb62562029092f13a49651f1de5b02a19076cf07bd257fcae82edf2def66f",
@@ -647,7 +887,7 @@
           "split": "exploratory",
           "status": "ok",
           "stage": "complete",
-          "seconds": 53.94,
+          "seconds": 89.51,
           "input_sha256": {
             "input": "6e17378dc1d4da3cb937d9a487e90ed537e44c7a4a8ec5364d7e87f1b3b5a958",
             "performance_reference": "d4ffb155d573c921e48f1547c57772287379e5a4030cac5b3bd22d3bed0088d1"
@@ -669,6 +909,26 @@
               "precision": 0.4832904884318766,
               "recall": 0.4759493670886076,
               "f1": 0.47959183673469385
+            },
+            "diagnostics": {
+              "matched_onsets": 387,
+              "unmatched_reference": 8,
+              "unmatched_output": 2,
+              "possible_pitch_substitution_pairs": 0,
+              "unpaired_reference_after_substitution_candidates": 8,
+              "unpaired_output_after_substitution_candidates": 2,
+              "duration_mismatch_for_onset_matches": 199,
+              "matched_onset_and_duration": 188,
+              "onset_error_seconds": {
+                "count": 387,
+                "median": -8e-16,
+                "p95_absolute": 0.009114583333337
+              },
+              "duration_error_seconds": {
+                "count": 387,
+                "median": 0.0690104166666643,
+                "p95_absolute": 0.510416666666675
+              }
             }
           },
           "playback_performance_metrics": {
@@ -688,6 +948,26 @@
               "precision": 0.002570694087403599,
               "recall": 0.002531645569620253,
               "f1": 0.002551020408163265
+            },
+            "diagnostics": {
+              "matched_onsets": 12,
+              "unmatched_reference": 383,
+              "unmatched_output": 377,
+              "possible_pitch_substitution_pairs": 93,
+              "unpaired_reference_after_substitution_candidates": 290,
+              "unpaired_output_after_substitution_candidates": 284,
+              "duration_mismatch_for_onset_matches": 11,
+              "matched_onset_and_duration": 1,
+              "onset_error_seconds": {
+                "count": 12,
+                "median": -0.0077078750000723496,
+                "p95_absolute": 0.049411083332954
+              },
+              "duration_error_seconds": {
+                "count": 12,
+                "median": 0.28181195833332495,
+                "p95_absolute": 1.103133249999992
+              }
             }
           },
           "notation_complexity": {
@@ -698,12 +978,18 @@
             "source_status": "complete",
             "performance_status": "complete"
           },
-          "meter_output": [["0", "3", "4"]],
+          "meter_output": [
+            [
+              "0",
+              "3",
+              "4"
+            ]
+          ],
           "key_output": [],
           "artifact_sha256": {
             "transcription.mid": "4e0dac553d6c1b80c232e8061ad365293315fb41f02438abfe0018fab76b155f",
             "output.mid": "c9ebe3462635e246254e658f6797adab5a6ff6e5911baea5a0aeb9fc0785f048",
-            "output.pdf": "c5e1387487e00ac993251a1b587d5d3adc7b0b49aea300152ef01b501fc4cb82",
+            "output.pdf": "e7ee940ef4bf2199cbc06fb2bcca6163a66d6a11b684cec665aefba9ff59812a",
             "output.ly": "f2b0dc2abf52b57eb8a5ba06c4b6b05f5229bf7babca8439553a9efcceeb246e"
           },
           "error_present": false,
@@ -712,7 +998,10 @@
             "measures": 60,
             "voices": 9,
             "noteEvents": 579,
-            "modelsUsed": ["mobimml-piano", "beat-this"],
+            "modelsUsed": [
+              "mobimml-piano",
+              "beat-this"
+            ],
             "midiNotation": {
               "beatSource": "beat-this",
               "engine": "ossia"
@@ -744,7 +1033,7 @@
           },
           "exports_sha256": {
             "output.ly": "f2b0dc2abf52b57eb8a5ba06c4b6b05f5229bf7babca8439553a9efcceeb246e",
-            "output.pdf": "c5e1387487e00ac993251a1b587d5d3adc7b0b49aea300152ef01b501fc4cb82",
+            "output.pdf": "e7ee940ef4bf2199cbc06fb2bcca6163a66d6a11b684cec665aefba9ff59812a",
             "output.mid": "c9ebe3462635e246254e658f6797adab5a6ff6e5911baea5a0aeb9fc0785f048",
             "transcription.mid": "4e0dac553d6c1b80c232e8061ad365293315fb41f02438abfe0018fab76b155f"
           },
@@ -761,7 +1050,7 @@
           "split": "exploratory",
           "status": "ok",
           "stage": "complete",
-          "seconds": 18.18,
+          "seconds": 32.14,
           "input_sha256": {
             "input": "6e17378dc1d4da3cb937d9a487e90ed537e44c7a4a8ec5364d7e87f1b3b5a958",
             "performance_reference": "d4ffb155d573c921e48f1547c57772287379e5a4030cac5b3bd22d3bed0088d1"
@@ -783,6 +1072,26 @@
               "precision": 0.4832904884318766,
               "recall": 0.4759493670886076,
               "f1": 0.47959183673469385
+            },
+            "diagnostics": {
+              "matched_onsets": 387,
+              "unmatched_reference": 8,
+              "unmatched_output": 2,
+              "possible_pitch_substitution_pairs": 0,
+              "unpaired_reference_after_substitution_candidates": 8,
+              "unpaired_output_after_substitution_candidates": 2,
+              "duration_mismatch_for_onset_matches": 199,
+              "matched_onset_and_duration": 188,
+              "onset_error_seconds": {
+                "count": 387,
+                "median": -8e-16,
+                "p95_absolute": 0.009114583333337
+              },
+              "duration_error_seconds": {
+                "count": 387,
+                "median": 0.0690104166666643,
+                "p95_absolute": 0.510416666666675
+              }
             }
           },
           "playback_performance_metrics": {
@@ -802,6 +1111,26 @@
               "precision": 0.0,
               "recall": 0.0,
               "f1": 0.0
+            },
+            "diagnostics": {
+              "matched_onsets": 3,
+              "unmatched_reference": 392,
+              "unmatched_output": 386,
+              "possible_pitch_substitution_pairs": 56,
+              "unpaired_reference_after_substitution_candidates": 336,
+              "unpaired_output_after_substitution_candidates": 330,
+              "duration_mismatch_for_onset_matches": 3,
+              "matched_onset_and_duration": 0,
+              "onset_error_seconds": {
+                "count": 3,
+                "median": 0.025,
+                "p95_absolute": 0.03151041666665
+              },
+              "duration_error_seconds": {
+                "count": 3,
+                "median": 0.3005208333333371,
+                "p95_absolute": 0.5309895833333336
+              }
             }
           },
           "notation_complexity": {
@@ -812,12 +1141,23 @@
             "source_status": "complete",
             "performance_status": "complete"
           },
-          "meter_output": [["0", "4", "4"]],
-          "key_output": [["0", "Eb"]],
+          "meter_output": [
+            [
+              "0",
+              "4",
+              "4"
+            ]
+          ],
+          "key_output": [
+            [
+              "0",
+              "Eb"
+            ]
+          ],
           "artifact_sha256": {
             "transcription.mid": "4e0dac553d6c1b80c232e8061ad365293315fb41f02438abfe0018fab76b155f",
             "output.mid": "ff4a03b2d1b4313c3ce48661d2b71d5d116f2f66f832891f73a6b94a8f5cd28e",
-            "output.pdf": "60666ec2967d1234d86d6eab5aea20ea71e1398a78fd517988e23a033e8dd74d",
+            "output.pdf": "fede96ce31f306e7d66867d83d3c7f71b39bce88cd633acc370519baa4e47ff3",
             "output.ly": "df9784c4f6ad0af364f4f4100ba1a97332b9a5aef862cc0b61fae92d9c3f4eea"
           },
           "error_present": false,
@@ -826,7 +1166,10 @@
             "measures": 33,
             "voices": 9,
             "noteEvents": 416,
-            "modelsUsed": ["mobimml-piano", "duet"],
+            "modelsUsed": [
+              "mobimml-piano",
+              "duet"
+            ],
             "midiNotation": {
               "engine": "duet"
             },
@@ -856,7 +1199,7 @@
           },
           "exports_sha256": {
             "output.ly": "df9784c4f6ad0af364f4f4100ba1a97332b9a5aef862cc0b61fae92d9c3f4eea",
-            "output.pdf": "60666ec2967d1234d86d6eab5aea20ea71e1398a78fd517988e23a033e8dd74d",
+            "output.pdf": "fede96ce31f306e7d66867d83d3c7f71b39bce88cd633acc370519baa4e47ff3",
             "output.mid": "ff4a03b2d1b4313c3ce48661d2b71d5d116f2f66f832891f73a6b94a8f5cd28e",
             "transcription.mid": "4e0dac553d6c1b80c232e8061ad365293315fb41f02438abfe0018fab76b155f"
           },
@@ -873,7 +1216,7 @@
           "split": "exploratory",
           "status": "ok",
           "stage": "complete",
-          "seconds": 47.99,
+          "seconds": 94.0,
           "input_sha256": {
             "input": "345c9a34eb24c25e759620dfb7daa30b30a5e9180c99d474aa9ebaeb350feae2",
             "performance_reference": "a38cd312143e798b69ef7088a1eb5a326130090d65692ed8389af75274124d20"
@@ -895,6 +1238,26 @@
               "precision": 0.296028880866426,
               "recall": 0.29043683589138136,
               "f1": 0.2932061978545888
+            },
+            "diagnostics": {
+              "matched_onsets": 828,
+              "unmatched_reference": 19,
+              "unmatched_output": 3,
+              "possible_pitch_substitution_pairs": 1,
+              "unpaired_reference_after_substitution_candidates": 18,
+              "unpaired_output_after_substitution_candidates": 2,
+              "duration_mismatch_for_onset_matches": 582,
+              "matched_onset_and_duration": 246,
+              "onset_error_seconds": {
+                "count": 828,
+                "median": -0.0002604166667045,
+                "p95_absolute": 0.009375000000005
+              },
+              "duration_error_seconds": {
+                "count": 828,
+                "median": 0.16315104166666283,
+                "p95_absolute": 0.7643229166666607
+              }
             }
           },
           "playback_performance_metrics": {
@@ -914,6 +1277,26 @@
               "precision": 0.010830324909747292,
               "recall": 0.010625737898465172,
               "f1": 0.010727056019070322
+            },
+            "diagnostics": {
+              "matched_onsets": 49,
+              "unmatched_reference": 798,
+              "unmatched_output": 782,
+              "possible_pitch_substitution_pairs": 418,
+              "unpaired_reference_after_substitution_candidates": 380,
+              "unpaired_output_after_substitution_candidates": 364,
+              "duration_mismatch_for_onset_matches": 40,
+              "matched_onset_and_duration": 9,
+              "onset_error_seconds": {
+                "count": 49,
+                "median": 0.000153999999955,
+                "p95_absolute": 0.049239833333294
+              },
+              "duration_error_seconds": {
+                "count": 49,
+                "median": 0.27311591666666146,
+                "p95_absolute": 1.055564000000004
+              }
             }
           },
           "notation_complexity": {
@@ -924,12 +1307,18 @@
             "source_status": "complete",
             "performance_status": "complete"
           },
-          "meter_output": [["0", "4", "4"]],
+          "meter_output": [
+            [
+              "0",
+              "4",
+              "4"
+            ]
+          ],
           "key_output": [],
           "artifact_sha256": {
             "transcription.mid": "5b0577ceee7a70e004a49de9c37b50ec1b0ee5feae3c602d633c50954c6a554c",
             "output.mid": "eb195976373f5520fa76976d499a5dd115328a89096167ab4f751c2318749187",
-            "output.pdf": "450f08f88f7667c5d0eb6d8018283bdf4d04b2373db6c114a7c97ed5b19d3f17",
+            "output.pdf": "6c1d7e53c70ebb985d3a5be2bd06db5ca0106505052a2bec37d9d357ac7065e3",
             "output.ly": "12a66a7ab446062a21b6889f98fcb87feeb48024d46d9dd8922f186c407ae0c0"
           },
           "error_present": false,
@@ -938,7 +1327,10 @@
             "measures": 38,
             "voices": 12,
             "noteEvents": 1076,
-            "modelsUsed": ["mobimml-piano", "beat-this"],
+            "modelsUsed": [
+              "mobimml-piano",
+              "beat-this"
+            ],
             "midiNotation": {
               "beatSource": "beat-this",
               "engine": "ossia"
@@ -970,7 +1362,7 @@
           },
           "exports_sha256": {
             "output.ly": "12a66a7ab446062a21b6889f98fcb87feeb48024d46d9dd8922f186c407ae0c0",
-            "output.pdf": "450f08f88f7667c5d0eb6d8018283bdf4d04b2373db6c114a7c97ed5b19d3f17",
+            "output.pdf": "6c1d7e53c70ebb985d3a5be2bd06db5ca0106505052a2bec37d9d357ac7065e3",
             "output.mid": "eb195976373f5520fa76976d499a5dd115328a89096167ab4f751c2318749187",
             "transcription.mid": "5b0577ceee7a70e004a49de9c37b50ec1b0ee5feae3c602d633c50954c6a554c"
           },
@@ -987,7 +1379,7 @@
           "split": "exploratory",
           "status": "ok",
           "stage": "complete",
-          "seconds": 21.08,
+          "seconds": 42.91,
           "input_sha256": {
             "input": "345c9a34eb24c25e759620dfb7daa30b30a5e9180c99d474aa9ebaeb350feae2",
             "performance_reference": "a38cd312143e798b69ef7088a1eb5a326130090d65692ed8389af75274124d20"
@@ -1009,6 +1401,26 @@
               "precision": 0.296028880866426,
               "recall": 0.29043683589138136,
               "f1": 0.2932061978545888
+            },
+            "diagnostics": {
+              "matched_onsets": 828,
+              "unmatched_reference": 19,
+              "unmatched_output": 3,
+              "possible_pitch_substitution_pairs": 1,
+              "unpaired_reference_after_substitution_candidates": 18,
+              "unpaired_output_after_substitution_candidates": 2,
+              "duration_mismatch_for_onset_matches": 582,
+              "matched_onset_and_duration": 246,
+              "onset_error_seconds": {
+                "count": 828,
+                "median": -0.0002604166667045,
+                "p95_absolute": 0.009375000000005
+              },
+              "duration_error_seconds": {
+                "count": 828,
+                "median": 0.16315104166666283,
+                "p95_absolute": 0.7643229166666607
+              }
             }
           },
           "playback_performance_metrics": {
@@ -1028,6 +1440,26 @@
               "precision": 0.021660649819494584,
               "recall": 0.021251475796930343,
               "f1": 0.021454112038140644
+            },
+            "diagnostics": {
+              "matched_onsets": 33,
+              "unmatched_reference": 814,
+              "unmatched_output": 798,
+              "possible_pitch_substitution_pairs": 378,
+              "unpaired_reference_after_substitution_candidates": 436,
+              "unpaired_output_after_substitution_candidates": 420,
+              "duration_mismatch_for_onset_matches": 15,
+              "matched_onset_and_duration": 18,
+              "onset_error_seconds": {
+                "count": 33,
+                "median": -0.00104166666701,
+                "p95_absolute": 0.048958333333406
+              },
+              "duration_error_seconds": {
+                "count": 33,
+                "median": 0.04062500000000213,
+                "p95_absolute": 0.41041666666665577
+              }
             }
           },
           "notation_complexity": {
@@ -1038,12 +1470,23 @@
             "source_status": "complete",
             "performance_status": "complete"
           },
-          "meter_output": [["0", "4", "4"]],
-          "key_output": [["0", "Eb"]],
+          "meter_output": [
+            [
+              "0",
+              "4",
+              "4"
+            ]
+          ],
+          "key_output": [
+            [
+              "0",
+              "Eb"
+            ]
+          ],
           "artifact_sha256": {
             "transcription.mid": "5b0577ceee7a70e004a49de9c37b50ec1b0ee5feae3c602d633c50954c6a554c",
             "output.mid": "8d6168b8f3f4c0e446fdd3971ea2f2e49d62e26006ae1ca840339f4686b37727",
-            "output.pdf": "089fecc75c25bdc8c6d733ad72f73b2a364e876a02d5175389c9a7238bbc5a8b",
+            "output.pdf": "d9a58d159649d95da34f34ef9063809c3d23848c70c386f2fbfca1d2dceb94aa",
             "output.ly": "df1d5a18d2131b89ee3614d79a6025c173ea453d2e994dfe99ee07c16cc45da6"
           },
           "error_present": false,
@@ -1052,7 +1495,10 @@
             "measures": 33,
             "voices": 4,
             "noteEvents": 841,
-            "modelsUsed": ["mobimml-piano", "duet"],
+            "modelsUsed": [
+              "mobimml-piano",
+              "duet"
+            ],
             "midiNotation": {
               "engine": "duet"
             },
@@ -1082,7 +1528,7 @@
           },
           "exports_sha256": {
             "output.ly": "df1d5a18d2131b89ee3614d79a6025c173ea453d2e994dfe99ee07c16cc45da6",
-            "output.pdf": "089fecc75c25bdc8c6d733ad72f73b2a364e876a02d5175389c9a7238bbc5a8b",
+            "output.pdf": "d9a58d159649d95da34f34ef9063809c3d23848c70c386f2fbfca1d2dceb94aa",
             "output.mid": "8d6168b8f3f4c0e446fdd3971ea2f2e49d62e26006ae1ca840339f4686b37727",
             "transcription.mid": "5b0577ceee7a70e004a49de9c37b50ec1b0ee5feae3c602d633c50954c6a554c"
           },
@@ -1099,7 +1545,7 @@
           "split": "exploratory",
           "status": "ok",
           "stage": "complete",
-          "seconds": 59.33,
+          "seconds": 83.63,
           "input_sha256": {
             "input": "ec1d76ece88d439c5a18ad750dbb2260490c299c09a3b139c44788f7a915ecdf",
             "performance_reference": "c5ab91d17693bfc0f08b07c2bb6ddba8f32fb0884002a23ebbb6cb487ed015f5"
@@ -1121,6 +1567,26 @@
               "precision": 0.4459338695263628,
               "recall": 0.4339130434782609,
               "f1": 0.4398413397972675
+            },
+            "diagnostics": {
+              "matched_onsets": 1091,
+              "unmatched_reference": 59,
+              "unmatched_output": 28,
+              "possible_pitch_substitution_pairs": 6,
+              "unpaired_reference_after_substitution_candidates": 53,
+              "unpaired_output_after_substitution_candidates": 22,
+              "duration_mismatch_for_onset_matches": 592,
+              "matched_onset_and_duration": 499,
+              "onset_error_seconds": {
+                "count": 1091,
+                "median": -0.001302083333328,
+                "p95_absolute": 0.01041666666665
+              },
+              "duration_error_seconds": {
+                "count": 1091,
+                "median": 0.0638020833333357,
+                "p95_absolute": 0.3763020833333215
+              }
             }
           },
           "playback_performance_metrics": {
@@ -1140,6 +1606,26 @@
               "precision": 0.049151027703306524,
               "recall": 0.04782608695652174,
               "f1": 0.04847950639048039
+            },
+            "diagnostics": {
+              "matched_onsets": 106,
+              "unmatched_reference": 1044,
+              "unmatched_output": 1013,
+              "possible_pitch_substitution_pairs": 672,
+              "unpaired_reference_after_substitution_candidates": 372,
+              "unpaired_output_after_substitution_candidates": 341,
+              "duration_mismatch_for_onset_matches": 51,
+              "matched_onset_and_duration": 55,
+              "onset_error_seconds": {
+                "count": 106,
+                "median": 0.011296333333162,
+                "p95_absolute": 0.04892775
+              },
+              "duration_error_seconds": {
+                "count": 106,
+                "median": 0.04762825000000426,
+                "p95_absolute": 0.39538091666667086
+              }
             }
           },
           "notation_complexity": {
@@ -1151,15 +1637,27 @@
             "performance_status": "complete"
           },
           "meter_output": [
-            ["0", "6", "8"],
-            ["57", "9", "8"],
-            ["357/2", "6", "8"]
+            [
+              "0",
+              "6",
+              "8"
+            ],
+            [
+              "57",
+              "9",
+              "8"
+            ],
+            [
+              "357/2",
+              "6",
+              "8"
+            ]
           ],
           "key_output": [],
           "artifact_sha256": {
             "transcription.mid": "91bf88e6527c4994cd29f2b816777a0a5d255e243038db3c02cadd66034c2456",
             "output.mid": "e9c3529d3b7f427d92a2093b2336626df734249a40180e8f333ef443be963517",
-            "output.pdf": "ff116265ce0597edfb6db24a77533a2c74aed8aa8ec8f80a63a8ec16f895bbb3",
+            "output.pdf": "589355947f6cd26db2e181ccfdc14305f2470bce836a17d95913431bb2e613bc",
             "output.ly": "825ee8d26a7e71577340d94e722516949bbf583602a637b59c5c4847509c3cf3"
           },
           "error_present": false,
@@ -1168,7 +1666,10 @@
             "measures": 71,
             "voices": 12,
             "noteEvents": 1456,
-            "modelsUsed": ["mobimml-piano", "beat-this"],
+            "modelsUsed": [
+              "mobimml-piano",
+              "beat-this"
+            ],
             "midiNotation": {
               "beatSource": "beat-this",
               "engine": "ossia"
@@ -1200,7 +1701,7 @@
           },
           "exports_sha256": {
             "output.ly": "825ee8d26a7e71577340d94e722516949bbf583602a637b59c5c4847509c3cf3",
-            "output.pdf": "ff116265ce0597edfb6db24a77533a2c74aed8aa8ec8f80a63a8ec16f895bbb3",
+            "output.pdf": "589355947f6cd26db2e181ccfdc14305f2470bce836a17d95913431bb2e613bc",
             "output.mid": "e9c3529d3b7f427d92a2093b2336626df734249a40180e8f333ef443be963517",
             "transcription.mid": "91bf88e6527c4994cd29f2b816777a0a5d255e243038db3c02cadd66034c2456"
           },
@@ -1218,7 +1719,7 @@
           "status": "error",
           "stage": "import",
           "error_kind": "RuntimeError",
-          "seconds": 28.73,
+          "seconds": 55.93,
           "input_sha256": {
             "input": "ec1d76ece88d439c5a18ad750dbb2260490c299c09a3b139c44788f7a915ecdf",
             "performance_reference": "c5ab91d17693bfc0f08b07c2bb6ddba8f32fb0884002a23ebbb6cb487ed015f5"
@@ -1242,38 +1743,7 @@
             "engine": "duet"
           },
           "exports_sha256": {},
-          "export_integrity": {},
-          "transcription_metrics": {
-            "onset_tolerance_seconds": 0.05,
-            "onset": {
-              "reference": 1150,
-              "output": 1119,
-              "matched": 1091,
-              "precision": 0.9749776586237712,
-              "recall": 0.948695652173913,
-              "f1": 0.9616571176729837
-            },
-            "onset_and_duration": {
-              "reference": 1150,
-              "output": 1119,
-              "matched": 499,
-              "precision": 0.4459338695263628,
-              "recall": 0.4339130434782609,
-              "f1": 0.4398413397972675
-            }
-          },
-          "transcription_backfill": {
-            "method": "standalone transcription worker, import status retained",
-            "worker": ["mobimml-piano"],
-            "cli_sha256": "58b1cdc6187db92c6cf036c670c190bf93fd9a4dbe80f5b7b400957fbb5ab865",
-            "audio_model_sha256": {
-              "piano_transcription.onnx": "0e451a3dc04c4eba1b7ba980264ccaeafe45b115252d3d5892bbc5764c45356e"
-            },
-            "audio_metrics_sha256": "d3097d02e91200d9945bbb1f50fcc055f347b1346ab45aa267117725b4d912af",
-            "metrics_sha256": "577a2f69e94085fb4547c54f37d9b5332ffee90e2972f606eca6964e5db2a4bb",
-            "transcription_midi_sha256": "91bf88e6527c4994cd29f2b816777a0a5d255e243038db3c02cadd66034c2456",
-            "percussion_channel_attacks": 0
-          }
+          "export_integrity": {}
         },
         {
           "id": "rachmaninoff-23-6-mobimml-beat-this",
@@ -1281,7 +1751,7 @@
           "split": "exploratory",
           "status": "ok",
           "stage": "complete",
-          "seconds": 47.48,
+          "seconds": 102.74,
           "input_sha256": {
             "input": "1ae916656461b15b119f61fec0b16635fbef74046526ffedbc31a3835392e7b2",
             "performance_reference": "6a989d306a3670cd0ba141bf3df3904b14d1fcb5244810af17934589bf280ec1"
@@ -1303,6 +1773,26 @@
               "precision": 0.06500956022944551,
               "recall": 0.06227106227106227,
               "f1": 0.06361085126286249
+            },
+            "diagnostics": {
+              "matched_onsets": 517,
+              "unmatched_reference": 29,
+              "unmatched_output": 6,
+              "possible_pitch_substitution_pairs": 3,
+              "unpaired_reference_after_substitution_candidates": 26,
+              "unpaired_output_after_substitution_candidates": 3,
+              "duration_mismatch_for_onset_matches": 483,
+              "matched_onset_and_duration": 34,
+              "onset_error_seconds": {
+                "count": 517,
+                "median": -0.00260416666666,
+                "p95_absolute": 0.011718749999945
+              },
+              "duration_error_seconds": {
+                "count": 517,
+                "median": 0.5260416666666714,
+                "p95_absolute": 1.3307291666666714
+              }
             }
           },
           "playback_performance_metrics": {
@@ -1322,6 +1812,26 @@
               "precision": 0.0019120458891013384,
               "recall": 0.0018315018315018315,
               "f1": 0.0018709073900841909
+            },
+            "diagnostics": {
+              "matched_onsets": 6,
+              "unmatched_reference": 540,
+              "unmatched_output": 517,
+              "possible_pitch_substitution_pairs": 175,
+              "unpaired_reference_after_substitution_candidates": 365,
+              "unpaired_output_after_substitution_candidates": 342,
+              "duration_mismatch_for_onset_matches": 5,
+              "matched_onset_and_duration": 1,
+              "onset_error_seconds": {
+                "count": 6,
+                "median": 0.0073062916666635,
+                "p95_absolute": 0.034326833333324
+              },
+              "duration_error_seconds": {
+                "count": 6,
+                "median": 0.7030853333333325,
+                "p95_absolute": 1.0960305833333308
+              }
             }
           },
           "notation_complexity": {
@@ -1332,12 +1842,18 @@
             "source_status": "partial",
             "performance_status": "complete"
           },
-          "meter_output": [["0", "2", "4"]],
+          "meter_output": [
+            [
+              "0",
+              "2",
+              "4"
+            ]
+          ],
           "key_output": [],
           "artifact_sha256": {
             "transcription.mid": "2a54c604a601f40b7d4ec6cc1d62581deb565f30ec62a84a71c2713f72e03689",
             "output.mid": "4affc35bc0915b186c8bda068505d5696b45715dff99584ae7127b39a981328b",
-            "output.pdf": "349474ba5e13a65d8ec7e9be7e871ade74afecfcc041ff023597f2eaebfaebde",
+            "output.pdf": "bea22064161ac23a481111a3e2368bae0c54033457cc75fb9e871c276bec122b",
             "output.ly": "92a9fc55b0877da765376eccd6aa4e006b77f28308797d7251d7515623aec378"
           },
           "error_present": false,
@@ -1346,7 +1862,10 @@
             "measures": null,
             "voices": 15,
             "noteEvents": 886,
-            "modelsUsed": ["mobimml-piano", "beat-this"],
+            "modelsUsed": [
+              "mobimml-piano",
+              "beat-this"
+            ],
             "midiNotation": {
               "beatSource": "beat-this",
               "engine": "ossia"
@@ -1378,7 +1897,7 @@
           },
           "exports_sha256": {
             "output.ly": "92a9fc55b0877da765376eccd6aa4e006b77f28308797d7251d7515623aec378",
-            "output.pdf": "349474ba5e13a65d8ec7e9be7e871ade74afecfcc041ff023597f2eaebfaebde",
+            "output.pdf": "bea22064161ac23a481111a3e2368bae0c54033457cc75fb9e871c276bec122b",
             "output.mid": "4affc35bc0915b186c8bda068505d5696b45715dff99584ae7127b39a981328b",
             "transcription.mid": "2a54c604a601f40b7d4ec6cc1d62581deb565f30ec62a84a71c2713f72e03689"
           },
@@ -1395,7 +1914,7 @@
           "split": "exploratory",
           "status": "ok",
           "stage": "complete",
-          "seconds": 17.35,
+          "seconds": 39.8,
           "input_sha256": {
             "input": "1ae916656461b15b119f61fec0b16635fbef74046526ffedbc31a3835392e7b2",
             "performance_reference": "6a989d306a3670cd0ba141bf3df3904b14d1fcb5244810af17934589bf280ec1"
@@ -1417,6 +1936,26 @@
               "precision": 0.06500956022944551,
               "recall": 0.06227106227106227,
               "f1": 0.06361085126286249
+            },
+            "diagnostics": {
+              "matched_onsets": 517,
+              "unmatched_reference": 29,
+              "unmatched_output": 6,
+              "possible_pitch_substitution_pairs": 3,
+              "unpaired_reference_after_substitution_candidates": 26,
+              "unpaired_output_after_substitution_candidates": 3,
+              "duration_mismatch_for_onset_matches": 483,
+              "matched_onset_and_duration": 34,
+              "onset_error_seconds": {
+                "count": 517,
+                "median": -0.00260416666666,
+                "p95_absolute": 0.011718749999945
+              },
+              "duration_error_seconds": {
+                "count": 517,
+                "median": 0.5260416666666714,
+                "p95_absolute": 1.3307291666666714
+              }
             }
           },
           "playback_performance_metrics": {
@@ -1436,6 +1975,26 @@
               "precision": 0.0019120458891013384,
               "recall": 0.0018315018315018315,
               "f1": 0.0018709073900841909
+            },
+            "diagnostics": {
+              "matched_onsets": 7,
+              "unmatched_reference": 539,
+              "unmatched_output": 516,
+              "possible_pitch_substitution_pairs": 119,
+              "unpaired_reference_after_substitution_candidates": 420,
+              "unpaired_output_after_substitution_candidates": 397,
+              "duration_mismatch_for_onset_matches": 6,
+              "matched_onset_and_duration": 1,
+              "onset_error_seconds": {
+                "count": 7,
+                "median": -0.01692708333368,
+                "p95_absolute": 0.0429687500000004
+              },
+              "duration_error_seconds": {
+                "count": 7,
+                "median": 0.15937499999999716,
+                "p95_absolute": 0.5140624999999943
+              }
             }
           },
           "notation_complexity": {
@@ -1446,12 +2005,23 @@
             "source_status": "complete",
             "performance_status": "complete"
           },
-          "meter_output": [["0", "4", "4"]],
-          "key_output": [["0", "Eb"]],
+          "meter_output": [
+            [
+              "0",
+              "4",
+              "4"
+            ]
+          ],
+          "key_output": [
+            [
+              "0",
+              "Eb"
+            ]
+          ],
           "artifact_sha256": {
             "transcription.mid": "2a54c604a601f40b7d4ec6cc1d62581deb565f30ec62a84a71c2713f72e03689",
             "output.mid": "5a979285396c6ce31d94a59e84bc73b896922f4dbe2085094133f7a7d8dc0353",
-            "output.pdf": "d8c10e9470946ebef57c126d7d30caa99cb6c58846a1e837e1dfb80643afb0d9",
+            "output.pdf": "3490151a5353604b090fb542b27f21ab526dd87d36dab45c5bc5c7a921d854c6",
             "output.ly": "90a564352be7bdeb9ae38e7b51f5ab027ea4b3af0996411d0d9fc135f0a79f7f"
           },
           "error_present": false,
@@ -1460,7 +2030,10 @@
             "measures": 36,
             "voices": 6,
             "noteEvents": 534,
-            "modelsUsed": ["mobimml-piano", "duet"],
+            "modelsUsed": [
+              "mobimml-piano",
+              "duet"
+            ],
             "midiNotation": {
               "engine": "duet"
             },
@@ -1490,7 +2063,7 @@
           },
           "exports_sha256": {
             "output.ly": "90a564352be7bdeb9ae38e7b51f5ab027ea4b3af0996411d0d9fc135f0a79f7f",
-            "output.pdf": "d8c10e9470946ebef57c126d7d30caa99cb6c58846a1e837e1dfb80643afb0d9",
+            "output.pdf": "3490151a5353604b090fb542b27f21ab526dd87d36dab45c5bc5c7a921d854c6",
             "output.mid": "5a979285396c6ce31d94a59e84bc73b896922f4dbe2085094133f7a7d8dc0353",
             "transcription.mid": "2a54c604a601f40b7d4ec6cc1d62581deb565f30ec62a84a71c2713f72e03689"
           },
@@ -1507,7 +2080,7 @@
           "split": "exploratory",
           "status": "ok",
           "stage": "complete",
-          "seconds": 42.03,
+          "seconds": 70.48,
           "input_sha256": {
             "input": "f160ac5e59593046fa6a4a0a8731f54e37e9e985a544be33d2144f95e8cbfab4",
             "performance_reference": "d6df89f2941e14080d8067c9aafc214e7e6663e181a46c66123d212c88e0db2d"
@@ -1529,6 +2102,26 @@
               "precision": 0.14285714285714285,
               "recall": 0.13959390862944163,
               "f1": 0.14120667522464697
+            },
+            "diagnostics": {
+              "matched_onsets": 384,
+              "unmatched_reference": 10,
+              "unmatched_output": 1,
+              "possible_pitch_substitution_pairs": 0,
+              "unpaired_reference_after_substitution_candidates": 10,
+              "unpaired_output_after_substitution_candidates": 1,
+              "duration_mismatch_for_onset_matches": 329,
+              "matched_onset_and_duration": 55,
+              "onset_error_seconds": {
+                "count": 384,
+                "median": -2e-14,
+                "p95_absolute": 0.010416666666672
+              },
+              "duration_error_seconds": {
+                "count": 384,
+                "median": 0.3919270833333286,
+                "p95_absolute": 1.2265624999999982
+              }
             }
           },
           "playback_performance_metrics": {
@@ -1548,6 +2141,26 @@
               "precision": 0.0,
               "recall": 0.0,
               "f1": 0.0
+            },
+            "diagnostics": {
+              "matched_onsets": 13,
+              "unmatched_reference": 381,
+              "unmatched_output": 372,
+              "possible_pitch_substitution_pairs": 102,
+              "unpaired_reference_after_substitution_candidates": 279,
+              "unpaired_output_after_substitution_candidates": 270,
+              "duration_mismatch_for_onset_matches": 13,
+              "matched_onset_and_duration": 0,
+              "onset_error_seconds": {
+                "count": 13,
+                "median": 0.018953666666546,
+                "p95_absolute": 0.0479206666666658
+              },
+              "duration_error_seconds": {
+                "count": 13,
+                "median": 0.6812243333333292,
+                "p95_absolute": 2.3207940833333294
+              }
             }
           },
           "notation_complexity": {
@@ -1558,12 +2171,18 @@
             "source_status": "complete",
             "performance_status": "complete"
           },
-          "meter_output": [["0", "4", "4"]],
+          "meter_output": [
+            [
+              "0",
+              "4",
+              "4"
+            ]
+          ],
           "key_output": [],
           "artifact_sha256": {
             "transcription.mid": "3b1034c0b47bd73e868813dcfc341a123412e05f291e70fef1689b674eb08356",
             "output.mid": "6a5b5429dd6fa14e8e82c1a8ee22656dd644399e7eb9cfb37014b49311ce994b",
-            "output.pdf": "8fb271d4379942fb49d5971d1b5de5e9366ca8f8d8fe2ce21d5bd77fc22f029c",
+            "output.pdf": "f2fc029f3c14bf9a119d9862df861ff81612f5487b0e50dd8174541c0a85b5e5",
             "output.ly": "a2721f7c5771550d9ac7b52ea2e63849b035d151b7b8b51ca1ad4c70e92d6ed7"
           },
           "error_present": false,
@@ -1572,7 +2191,10 @@
             "measures": 26,
             "voices": 14,
             "noteEvents": 563,
-            "modelsUsed": ["mobimml-piano", "beat-this"],
+            "modelsUsed": [
+              "mobimml-piano",
+              "beat-this"
+            ],
             "midiNotation": {
               "beatSource": "beat-this",
               "engine": "ossia"
@@ -1604,7 +2226,7 @@
           },
           "exports_sha256": {
             "output.ly": "a2721f7c5771550d9ac7b52ea2e63849b035d151b7b8b51ca1ad4c70e92d6ed7",
-            "output.pdf": "8fb271d4379942fb49d5971d1b5de5e9366ca8f8d8fe2ce21d5bd77fc22f029c",
+            "output.pdf": "f2fc029f3c14bf9a119d9862df861ff81612f5487b0e50dd8174541c0a85b5e5",
             "output.mid": "6a5b5429dd6fa14e8e82c1a8ee22656dd644399e7eb9cfb37014b49311ce994b",
             "transcription.mid": "3b1034c0b47bd73e868813dcfc341a123412e05f291e70fef1689b674eb08356"
           },
@@ -1621,7 +2243,7 @@
           "split": "exploratory",
           "status": "ok",
           "stage": "complete",
-          "seconds": 14.36,
+          "seconds": 24.2,
           "input_sha256": {
             "input": "f160ac5e59593046fa6a4a0a8731f54e37e9e985a544be33d2144f95e8cbfab4",
             "performance_reference": "d6df89f2941e14080d8067c9aafc214e7e6663e181a46c66123d212c88e0db2d"
@@ -1643,6 +2265,26 @@
               "precision": 0.14285714285714285,
               "recall": 0.13959390862944163,
               "f1": 0.14120667522464697
+            },
+            "diagnostics": {
+              "matched_onsets": 384,
+              "unmatched_reference": 10,
+              "unmatched_output": 1,
+              "possible_pitch_substitution_pairs": 0,
+              "unpaired_reference_after_substitution_candidates": 10,
+              "unpaired_output_after_substitution_candidates": 1,
+              "duration_mismatch_for_onset_matches": 329,
+              "matched_onset_and_duration": 55,
+              "onset_error_seconds": {
+                "count": 384,
+                "median": -2e-14,
+                "p95_absolute": 0.010416666666672
+              },
+              "duration_error_seconds": {
+                "count": 384,
+                "median": 0.3919270833333286,
+                "p95_absolute": 1.2265624999999982
+              }
             }
           },
           "playback_performance_metrics": {
@@ -1662,6 +2304,26 @@
               "precision": 0.015584415584415584,
               "recall": 0.015228426395939087,
               "f1": 0.01540436456996149
+            },
+            "diagnostics": {
+              "matched_onsets": 22,
+              "unmatched_reference": 372,
+              "unmatched_output": 363,
+              "possible_pitch_substitution_pairs": 113,
+              "unpaired_reference_after_substitution_candidates": 259,
+              "unpaired_output_after_substitution_candidates": 250,
+              "duration_mismatch_for_onset_matches": 16,
+              "matched_onset_and_duration": 6,
+              "onset_error_seconds": {
+                "count": 22,
+                "median": -0.0062500000000155,
+                "p95_absolute": 0.045833333333307
+              },
+              "duration_error_seconds": {
+                "count": 22,
+                "median": 0.1940104166666643,
+                "p95_absolute": 3.130208333333332
+              }
             }
           },
           "notation_complexity": {
@@ -1672,12 +2334,23 @@
             "source_status": "complete",
             "performance_status": "complete"
           },
-          "meter_output": [["0", "4", "4"]],
-          "key_output": [["0", "A"]],
+          "meter_output": [
+            [
+              "0",
+              "4",
+              "4"
+            ]
+          ],
+          "key_output": [
+            [
+              "0",
+              "A"
+            ]
+          ],
           "artifact_sha256": {
             "transcription.mid": "3b1034c0b47bd73e868813dcfc341a123412e05f291e70fef1689b674eb08356",
             "output.mid": "652bf105cc285caed92cdb86f429edc382c95fcab07c2e440807d4e04844e9aa",
-            "output.pdf": "1e67b3ff28c4666a7aa9ef79f47ac8a852d41ce50d1bf79b6056f39e80dfc6dc",
+            "output.pdf": "52e0976f621da20387be42c423c00fe593528f5361d40b9464196e53001fdcd4",
             "output.ly": "c35ffd0f6138e249e4329c26cfac4cd7bfd568f6e0a9afbd2fc59d2e579b715f"
           },
           "error_present": false,
@@ -1686,7 +2359,10 @@
             "measures": 26,
             "voices": 5,
             "noteEvents": 396,
-            "modelsUsed": ["mobimml-piano", "duet"],
+            "modelsUsed": [
+              "mobimml-piano",
+              "duet"
+            ],
             "midiNotation": {
               "engine": "duet"
             },
@@ -1716,7 +2392,7 @@
           },
           "exports_sha256": {
             "output.ly": "c35ffd0f6138e249e4329c26cfac4cd7bfd568f6e0a9afbd2fc59d2e579b715f",
-            "output.pdf": "1e67b3ff28c4666a7aa9ef79f47ac8a852d41ce50d1bf79b6056f39e80dfc6dc",
+            "output.pdf": "52e0976f621da20387be42c423c00fe593528f5361d40b9464196e53001fdcd4",
             "output.mid": "652bf105cc285caed92cdb86f429edc382c95fcab07c2e440807d4e04844e9aa",
             "transcription.mid": "3b1034c0b47bd73e868813dcfc341a123412e05f291e70fef1689b674eb08356"
           },

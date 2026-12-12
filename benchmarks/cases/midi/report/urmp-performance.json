@@ -4,13 +4,13 @@
     {
       "label": "urmp-performance",
       "manifest_sha256": "9365a90f61207edd58e96f6262563d22fdde95e80f3e36742c39f60354078e2c",
-      "metrics_sha256": "577a2f69e94085fb4547c54f37d9b5332ffee90e2972f606eca6964e5db2a4bb",
-      "audio_metrics_sha256": "d3097d02e91200d9945bbb1f50fcc055f347b1346ab45aa267117725b4d912af",
-      "runner_sha256": "44f0334379c8887794f141a8fcf2277caa8ae3f70271254fe673320aa335a974",
-      "commit": "85f8d79e7e991d8c5fe359a575e427225aab1236",
-      "tracked_diff_sha256": "2e3311ef47b0c38d8e5b5c6236b495f3097791002d7294ca24d5aa09bd06b555",
+      "metrics_sha256": "aaff57923b728165ecff4ab38a865905c012d0182a3ad446476832d6466715a0",
+      "audio_metrics_sha256": "b419245e8e7127105f81bb1fe4386c218dc47a66817c2b3d339cea7cdbdf7465",
+      "runner_sha256": "236e8f61993ad54db81a3d06fe45cf7c96a48f80f8daf408939300ff1481fe6a",
+      "commit": "748bb631c8c4759b4306e7038e9de93535afda33",
+      "tracked_diff_sha256": "556bdb6490d350757899202ae92a59ae7dd316fd07c786f3344cc79fc26861c3",
       "worktree_dirty": true,
-      "cli_sha256": "58b1cdc6187db92c6cf036c670c190bf93fd9a4dbe80f5b7b400957fbb5ab865",
+      "cli_sha256": "d3e1940b1a9588f4e01dc27196b4e5e71beef3045f767fe5ae4f420edbcc515c",
       "engine_manifest_sha256": "f4e7eccb5f81a76a1e4a70cd91a72dcd38793089b110e1c82e32331786600edd",
       "beat_model_sha256": {
         "beat_this_final0.onnx": "965eb62562029092f13a49651f1de5b02a19076cf07bd257fcae82edf2def66f",
@@ -36,7 +36,7 @@
           "split": "exploratory",
           "status": "ok",
           "stage": "complete",
-          "seconds": 7.08,
+          "seconds": 9.05,
           "input_sha256": {
             "input": "3047664b5dad5a8593600d8c69b3ddde6a1c96549b67ffba9c6c6d8250209382",
             "annotations": "70cbb79326ac89f10cdb4424d24aca0098d173dda632fdc30bfbc8eacc1f1c05",
@@ -173,13 +173,30 @@
             "reference": 0,
             "output": 0
           },
-          "meter_reference": [["0", "4", "4"]],
-          "meter_output": [["0", "4", "4"]],
-          "key_reference": [["0", "C"]],
+          "meter_reference": [
+            [
+              "0",
+              "4",
+              "4"
+            ]
+          ],
+          "meter_output": [
+            [
+              "0",
+              "4",
+              "4"
+            ]
+          ],
+          "key_reference": [
+            [
+              "0",
+              "C"
+            ]
+          ],
           "key_output": [],
           "artifact_sha256": {
             "output.mid": "47a19b2473b7231a8be7dfc9ecf153377f4247ba6a8ed199e4d4fc79681b18c9",
-            "output.pdf": "d5c1dcccb4de8904c7355ac875bef3afc988e7251f7277efc87ad94b0a583d5c",
+            "output.pdf": "43a071611e3347dbf3ce59bbff35ee92f307793b8557c1885d250cda182e3165",
             "output.ly": "f45afb3adcf504f02770fa4d4400085fb532257f0d2101e0c36fc6581adb17ab"
           },
           "error_present": false,
@@ -225,7 +242,7 @@
           },
           "exports_sha256": {
             "output.ly": "f45afb3adcf504f02770fa4d4400085fb532257f0d2101e0c36fc6581adb17ab",
-            "output.pdf": "d5c1dcccb4de8904c7355ac875bef3afc988e7251f7277efc87ad94b0a583d5c",
+            "output.pdf": "43a071611e3347dbf3ce59bbff35ee92f307793b8557c1885d250cda182e3165",
             "output.mid": "47a19b2473b7231a8be7dfc9ecf153377f4247ba6a8ed199e4d4fc79681b18c9"
           },
           "export_integrity": {
@@ -240,7 +257,7 @@
           "split": "exploratory",
           "status": "ok",
           "stage": "complete",
-          "seconds": 25.44,
+          "seconds": 43.22,
           "input_sha256": {
             "input": "3047664b5dad5a8593600d8c69b3ddde6a1c96549b67ffba9c6c6d8250209382",
             "annotations": "70cbb79326ac89f10cdb4424d24aca0098d173dda632fdc30bfbc8eacc1f1c05",
@@ -377,13 +394,30 @@
             "reference": 0,
             "output": 0
           },
-          "meter_reference": [["0", "4", "4"]],
-          "meter_output": [["0", "4", "4"]],
-          "key_reference": [["0", "C"]],
+          "meter_reference": [
+            [
+              "0",
+              "4",
+              "4"
+            ]
+          ],
+          "meter_output": [
+            [
+              "0",
+              "4",
+              "4"
+            ]
+          ],
+          "key_reference": [
+            [
+              "0",
+              "C"
+            ]
+          ],
           "key_output": [],
           "artifact_sha256": {
             "output.mid": "2be3def64f2ce54021dfbd2870814984710c16ca3f5520fe11bbabbebbd363e1",
-            "output.pdf": "ccc2fccc714248886d686520d4ad738e7fbb8bd5caa6a693b1dedadbf1c01791",
+            "output.pdf": "441f9c8537256a66738cdad93dad8ea920e703966edbb010966108c020ec65f1",
             "output.ly": "864e4e536f042debd73d1258708a7d74098e45c6e0b78735fb7949ae23a23138"
           },
           "error_present": false,
@@ -392,7 +426,9 @@
             "measures": 28,
             "voices": 1,
             "noteEvents": 118,
-            "modelsUsed": ["beat-this"],
+            "modelsUsed": [
+              "beat-this"
+            ],
             "midiNotation": {
               "beatSource": "beat-this",
               "engine": "ossia"
@@ -429,7 +465,7 @@
           },
           "exports_sha256": {
             "output.ly": "864e4e536f042debd73d1258708a7d74098e45c6e0b78735fb7949ae23a23138",
-            "output.pdf": "ccc2fccc714248886d686520d4ad738e7fbb8bd5caa6a693b1dedadbf1c01791",
+            "output.pdf": "441f9c8537256a66738cdad93dad8ea920e703966edbb010966108c020ec65f1",
             "output.mid": "2be3def64f2ce54021dfbd2870814984710c16ca3f5520fe11bbabbebbd363e1"
           },
           "export_integrity": {
@@ -444,7 +480,7 @@
           "split": "exploratory",
           "status": "ok",
           "stage": "complete",
-          "seconds": 4.16,
+          "seconds": 8.41,
           "input_sha256": {
             "input": "c6eecd8ae35a99063d2048bf66e2e83ca60f8290e679fd5f7eb5b4e056e874da",
             "annotations": "711934ba728f02bff3906b590589efe7b0f621677f262ca1cb0ebdfc1ab15c09",
@@ -581,13 +617,30 @@
             "reference": 0,
             "output": 0
           },
-          "meter_reference": [["0", "4", "4"]],
-          "meter_output": [["0", "4", "4"]],
-          "key_reference": [["0", "C"]],
+          "meter_reference": [
+            [
+              "0",
+              "4",
+              "4"
+            ]
+          ],
+          "meter_output": [
+            [
+              "0",
+              "4",
+              "4"
+            ]
+          ],
+          "key_reference": [
+            [
+              "0",
+              "C"
+            ]
+          ],
           "key_output": [],
           "artifact_sha256": {
             "output.mid": "4ed0cf37310f9601e24819f5b7188d9d97d2f279a0d335084dbe8ba8d7f7d8e0",
-            "output.pdf": "47fb894efef0ea62981ef816c847c04c0fcad50e099162c355b1bdd9b8be506d",
+            "output.pdf": "631a224d03df95abcd41bd9a3c49ad02d3420faf1b55fc270170edce075a2043",
             "output.ly": "bb8a7030bbe5ccc7d18821f1422ba7a6a08790baedc7308295c27cd58bf65f08"
           },
           "error_present": false,
@@ -633,7 +686,7 @@
           },
           "exports_sha256": {
             "output.ly": "bb8a7030bbe5ccc7d18821f1422ba7a6a08790baedc7308295c27cd58bf65f08",
-            "output.pdf": "47fb894efef0ea62981ef816c847c04c0fcad50e099162c355b1bdd9b8be506d",
+            "output.pdf": "631a224d03df95abcd41bd9a3c49ad02d3420faf1b55fc270170edce075a2043",
             "output.mid": "4ed0cf37310f9601e24819f5b7188d9d97d2f279a0d335084dbe8ba8d7f7d8e0"
           },
           "export_integrity": {
@@ -648,7 +701,7 @@
           "split": "exploratory",
           "status": "ok",
           "stage": "complete",
-          "seconds": 22.14,
+          "seconds": 45.65,
           "input_sha256": {
             "input": "c6eecd8ae35a99063d2048bf66e2e83ca60f8290e679fd5f7eb5b4e056e874da",
             "annotations": "711934ba728f02bff3906b590589efe7b0f621677f262ca1cb0ebdfc1ab15c09",
@@ -785,13 +838,30 @@
             "reference": 0,
             "output": 0
           },
-          "meter_reference": [["0", "4", "4"]],
-          "meter_output": [["0", "4", "4"]],
-          "key_reference": [["0", "C"]],
+          "meter_reference": [
+            [
+              "0",
+              "4",
+              "4"
+            ]
+          ],
+          "meter_output": [
+            [
+              "0",
+              "4",
+              "4"
+            ]
+          ],
+          "key_reference": [
+            [
+              "0",
+              "C"
+            ]
+          ],
           "key_output": [],
           "artifact_sha256": {
             "output.mid": "7c1d4db61991efae3c53c3a61039557392a1bca8180f9791a5bf24ca4a891825",
-            "output.pdf": "9f94196a245babfc11962301010002ca1cf83bed03d65593674f3deacc399158",
+            "output.pdf": "e7fe71817361fdaba42875c8a236296acca3a66cabf8f7964621c46ba18e9e86",
             "output.ly": "b7659000186895a11d49f8fc31bfa16a723d7968ab01afe8532bc5078ed3af40"
           },
           "error_present": false,
@@ -800,7 +870,9 @@
             "measures": 28,
             "voices": 1,
             "noteEvents": 101,
-            "modelsUsed": ["beat-this"],
+            "modelsUsed": [
+              "beat-this"
+            ],
             "midiNotation": {
               "beatSource": "beat-this",
               "engine": "ossia"
@@ -837,7 +909,7 @@
           },
           "exports_sha256": {
             "output.ly": "b7659000186895a11d49f8fc31bfa16a723d7968ab01afe8532bc5078ed3af40",
-            "output.pdf": "9f94196a245babfc11962301010002ca1cf83bed03d65593674f3deacc399158",
+            "output.pdf": "e7fe71817361fdaba42875c8a236296acca3a66cabf8f7964621c46ba18e9e86",
             "output.mid": "7c1d4db61991efae3c53c3a61039557392a1bca8180f9791a5bf24ca4a891825"
           },
           "export_integrity": {
@@ -852,7 +924,7 @@
           "split": "exploratory",
           "status": "ok",
           "stage": "complete",
-          "seconds": 3.57,
+          "seconds": 6.04,
           "input_sha256": {
             "input": "46ab99b90fcc56b044f34dce266160554bd0043fa09ae0682450171e5c23340d",
             "annotations": "c58ed961b94d5861a6a078a128972a09f12acb2dddfef75c1149176c5acf5512",
@@ -989,13 +1061,30 @@
             "reference": 0,
             "output": 0
           },
-          "meter_reference": [["0", "3", "4"]],
-          "meter_output": [["0", "4", "4"]],
-          "key_reference": [["0", "A"]],
+          "meter_reference": [
+            [
+              "0",
+              "3",
+              "4"
+            ]
+          ],
+          "meter_output": [
+            [
+              "0",
+              "4",
+              "4"
+            ]
+          ],
+          "key_reference": [
+            [
+              "0",
+              "A"
+            ]
+          ],
           "key_output": [],
           "artifact_sha256": {
             "output.mid": "eb7c165401d6677fdfaafbea526d73adb3f605e805a846191afe696df08b094e",
-            "output.pdf": "8cc9da9b5261b1a463217f733cf83dd2cacb6aaaa90d37302ff78ff3a9d2cb8c",
+            "output.pdf": "47b6b5f3d21cdff8266d0e529f8bb6ff1771c922ac77f7c71169cb058b72a006",
             "output.ly": "fda6f20933876bda599cc35f0c37d672beb9ded4d277ce36599f27fde564f15b"
           },
           "error_present": false,
@@ -1041,7 +1130,7 @@
           },
           "exports_sha256": {
             "output.ly": "fda6f20933876bda599cc35f0c37d672beb9ded4d277ce36599f27fde564f15b",
-            "output.pdf": "8cc9da9b5261b1a463217f733cf83dd2cacb6aaaa90d37302ff78ff3a9d2cb8c",
+            "output.pdf": "47b6b5f3d21cdff8266d0e529f8bb6ff1771c922ac77f7c71169cb058b72a006",
             "output.mid": "eb7c165401d6677fdfaafbea526d73adb3f605e805a846191afe696df08b094e"
           },
           "export_integrity": {
@@ -1056,7 +1145,7 @@
           "split": "exploratory",
           "status": "ok",
           "stage": "complete",
-          "seconds": 33.91,
+          "seconds": 73.0,
           "input_sha256": {
             "input": "46ab99b90fcc56b044f34dce266160554bd0043fa09ae0682450171e5c23340d",
             "annotations": "c58ed961b94d5861a6a078a128972a09f12acb2dddfef75c1149176c5acf5512",
@@ -1193,13 +1282,30 @@
             "reference": 0,
             "output": 0
           },
-          "meter_reference": [["0", "3", "4"]],
-          "meter_output": [["0", "3", "4"]],
-          "key_reference": [["0", "A"]],
+          "meter_reference": [
+            [
+              "0",
+              "3",
+              "4"
+            ]
+          ],
+          "meter_output": [
+            [
+              "0",
+              "3",
+              "4"
+            ]
+          ],
+          "key_reference": [
+            [
+              "0",
+              "A"
+            ]
+          ],
           "key_output": [],
           "artifact_sha256": {
             "output.mid": "147709d37b8a66bff2eb9aa926c25355e5346c24d8003f6a071a5f8bfe02ff57",
-            "output.pdf": "b9a59fc2e4ee6343188757c635cabf8d802f56dbae919e2ff59946d340bfe522",
+            "output.pdf": "eb5d6cc620512045d6564e689db51b508a037f7de62deeebb4008be5c1b6b916",
             "output.ly": "6800262d816a31db7c93ca6127399b0402fb1691a0864dae29cdd72a611b9c91"
           },
           "error_present": false,
@@ -1208,7 +1314,9 @@
             "measures": 25,
             "voices": 1,
             "noteEvents": 57,
-            "modelsUsed": ["beat-this"],
+            "modelsUsed": [
+              "beat-this"
+            ],
             "midiNotation": {
               "beatSource": "beat-this",
               "engine": "ossia"
@@ -1245,7 +1353,7 @@
           },
           "exports_sha256": {
             "output.ly": "6800262d816a31db7c93ca6127399b0402fb1691a0864dae29cdd72a611b9c91",
-            "output.pdf": "b9a59fc2e4ee6343188757c635cabf8d802f56dbae919e2ff59946d340bfe522",
+            "output.pdf": "eb5d6cc620512045d6564e689db51b508a037f7de62deeebb4008be5c1b6b916",
             "output.mid": "147709d37b8a66bff2eb9aa926c25355e5346c24d8003f6a071a5f8bfe02ff57"
           },
           "export_integrity": {

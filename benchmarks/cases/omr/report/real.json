@@ -2,27 +2,18 @@
   "version": 1,
   "runs": [
     {
-      "label": "Copisteria 原图（1 页）",
+      "label": "Copisteria 原图（5 页）",
       "provenance": {
         "route": "copisteria / lilypond",
-        "commit": "e2254e8a5a8c59056821ea256e30363b8d63ef02",
-        "tracked_diff_sha256": "cbd08f6302ebab30b4c41bde4e0996738c6bb579c95e70aba5c5eee7cddbf104",
-        "untracked_file_sha256": {
-          "benchmarks/dataset/README.md": "bfafed3ac353ee237a2889fba0a4769dfde21c5c4543ebb67bae1c0d9d3bf41d",
-          "benchmarks/dataset/fetch_debussy.py": "1eea356a4b7d511e1ad90c02c4e0e3014f68a97c2377c8f00334ca5b8235faa1",
-          "benchmarks/dataset/generate.py": "72dfb35b6c0be6a037793538b31032cd0560623ef612db51c1a0cfcec1b392e2",
-          "benchmarks/dataset/requirements.txt": "37388d31b89a33ae517e11a804d631f3dddface4eb150e44fff409f94633a23d",
-          "benchmarks/dataset/sampler.py": "96cbe99f1c7e88ff37cb15542ca4828ab6422685415d9ce0bc4eaf2d08739883",
-          "benchmarks/dataset/score.py": "917bb5451567e30cb029f04b64be9e534e51dd104cc13ba6412807fe816c4933",
-          "benchmarks/dataset/test_dataset.py": "dcc42b870e77b68abccda14bd29f72530829c68c9392053aaa0f4de7eeb6272a",
-          "benchmarks/dataset/validate.py": "6dbd468b0ed7fa35f77acb2479267527d7f0678c567fc7d14e29fce2d0a74fbd"
-        },
-        "cli_sha256": "275b79960cc4985a09788625e004db96ad93bce2dc777c8f8562a3d247cfe95c",
+        "commit": "3fa09c8fcaf1c67692fa1135b70a5d1f96aeb023",
+        "tracked_diff_sha256": "4a162ea8fc6e100f2a54c30a996b0498cb3a71509f98926c48128ecad63f3a95",
+        "untracked_file_sha256": {},
+        "cli_sha256": "d3e1940b1a9588f4e01dc27196b4e5e71beef3045f767fe5ae4f420edbcc515c",
         "engine_resources_sha256": "f4e7eccb5f81a76a1e4a70cd91a72dcd38793089b110e1c82e32331786600edd",
-        "cases_sha256": "22e58652bb1f653020857c8401680f3bba8f66c8d710b0899e03922cf9bc9be3",
+        "cases_sha256": "026eb434320afe06d2059704cdb6b0a736fe4f29f1ee285cb3e0a051c9748c03",
         "sample_catalog_sha256": "bc1a2354b9be924cfd3ca74e121aac85cd9d6329f4e7d25e1edb8a51f6d6cdb7",
-        "runner_sha256": "3aa148071e55546bcbaffb74d020a9a71df4fd043b67821fcc41d040babbb278",
-        "scorer_sha256": "2e2f39d16c5d8cad5bf3de3186a19db0e152a95bbacbc23a9958438405db30c4",
+        "runner_sha256": "02362addbab712dfc257c2bf3d053f37bb4c05962b39dc253f061b5af8b695d7",
+        "scorer_sha256": "41e20b64132f056f2d00b6c515cfac2ef59128c8ca000ffeee48025d5ec39940",
         "structure_scorer_sha256": "6dd80be9450355d3f233b480079d0395d016e7da16b014aece8ecf02f2b06854",
         "pitch_scorer_sha256": "3b269972b123d0186bfc9e53e014f07a88134a15de77eb9142e6ea82edb499c6",
         "input_deriver_sha256": "b3b93f6c1ce8518d3e4f49618a2d6d013667f2accc0c8a88b2484373d3075245",
@@ -41,9 +32,15 @@
         "machine": "arm64",
         "python": "3.13.11",
         "mido": "1.3.3",
-        "pillow": "11.3.0",
+        "pillow": "13.0.0",
         "input_mode": "original",
-        "input_ids": ["12148_btv1b10073993b_f2"],
+        "input_ids": [
+          "12148_btv1b10073993b_f2",
+          "12148_btv1b10073993b_f4",
+          "12148_btv1b10073993b_f5",
+          "12148_btv1b100758011_f10",
+          "12148_btv1b100758011_f21"
+        ],
         "service": "copisteria",
         "converter": "lilypond",
         "confirmation": "automatically confirm needs-confirmation for benchmark; retain reports"
@@ -80,12 +77,148 @@
             "17"
           ],
           "error": "import job: {'code': 'compile-failed', 'message': 'Copisteria worker failed: Copisteria worker: cannot decode page 1: Copisteria page exceeds the image size limit'}",
-          "seconds": 3.59
+          "seconds": 4.56
+        },
+        {
+          "id": "12148_btv1b10073993b_f4",
+          "split": "development",
+          "stage": "import",
+          "status": "error",
+          "input_sha256": {
+            "jpg": "21a4aee0846c17f835e41f3cc87f101dbb232e75c80a948e2a80fbeb2bd60e7f",
+            "musicxml": "5b9a713cb742006a916ef2982e4eac8728c5c4bb7c26ad6ca81bd37ede48637f"
+          },
+          "derived_input_sha256": "21a4aee0846c17f835e41f3cc87f101dbb232e75c80a948e2a80fbeb2bd60e7f",
+          "input_mode": "original",
+          "reference_measure_numbers": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13",
+            "14",
+            "15",
+            "16",
+            "17",
+            "18"
+          ],
+          "error": "import job: {'code': 'compile-failed', 'message': 'Copisteria worker failed: Copisteria worker: cannot decode page 1: Copisteria page exceeds the image size limit'}",
+          "seconds": 1.58
+        },
+        {
+          "id": "12148_btv1b10073993b_f5",
+          "split": "development",
+          "stage": "import",
+          "status": "error",
+          "input_sha256": {
+            "jpg": "5c80f2d1cbd18a618fe8e54e1a0d9b05b4409b3054220072593c6b4928a03180",
+            "musicxml": "dde30073d4ba4fdf11ac1e12b9d09a49f8ebb24ee27f1e89ea9779586e44ee9e"
+          },
+          "derived_input_sha256": "5c80f2d1cbd18a618fe8e54e1a0d9b05b4409b3054220072593c6b4928a03180",
+          "input_mode": "original",
+          "reference_measure_numbers": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ],
+          "error": "import job: {'code': 'compile-failed', 'message': 'Copisteria worker failed: Copisteria worker: cannot decode page 1: Copisteria page exceeds the image size limit'}",
+          "seconds": 1.85
+        },
+        {
+          "id": "12148_btv1b100758011_f10",
+          "split": "development",
+          "stage": "import",
+          "status": "error",
+          "input_sha256": {
+            "jpg": "1c3df4b114cf96e5366af95bc42290c8642e0aff06f3fbff8f43342ab2a697d2",
+            "musicxml": "35a802e4d36d180fbc25a03910753a0471fbc778ebccaf2a484b973fd2423edc"
+          },
+          "derived_input_sha256": "1c3df4b114cf96e5366af95bc42290c8642e0aff06f3fbff8f43342ab2a697d2",
+          "input_mode": "original",
+          "reference_measure_numbers": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13",
+            "14",
+            "15",
+            "16",
+            "17",
+            "18"
+          ],
+          "error": "import job: {'code': 'compile-failed', 'message': 'Copisteria worker failed: Copisteria worker: cannot decode page 1: Copisteria page exceeds the image size limit'}",
+          "seconds": 1.7
+        },
+        {
+          "id": "12148_btv1b100758011_f21",
+          "split": "development",
+          "stage": "import",
+          "status": "error",
+          "input_sha256": {
+            "jpg": "cda15433c33ad11ec6e20282696d0de8360864c86142a14e7901ca04f024b4c7",
+            "musicxml": "57a46936c8de5c3006b954b32764749d8a92f3bcf49fc032522f75ecf7530f2c"
+          },
+          "derived_input_sha256": "cda15433c33ad11ec6e20282696d0de8360864c86142a14e7901ca04f024b4c7",
+          "input_mode": "original",
+          "reference_measure_numbers": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13",
+            "14",
+            "15",
+            "16",
+            "17",
+            "18",
+            "19",
+            "20",
+            "21",
+            "22",
+            "23",
+            "24",
+            "25",
+            "26",
+            "27",
+            "28",
+            "29",
+            "30",
+            "31"
+          ],
+          "error": "import job: {'code': 'compile-failed', 'message': 'Copisteria worker failed: Copisteria worker: cannot decode page 1: Copisteria page exceeds the image size limit'}",
+          "seconds": 1.88
         }
       ],
       "totals": {
-        "requested": 1,
-        "attempted": 1,
+        "requested": 5,
+        "attempted": 5,
         "completed": 0
       }
     },
@@ -93,30 +226,15 @@
       "label": "Copisteria 缩小（5 页）",
       "provenance": {
         "route": "copisteria / lilypond",
-        "commit": "e2254e8a5a8c59056821ea256e30363b8d63ef02",
-        "tracked_diff_sha256": "9454f9322a0e3bf36901b7a4cf901ad45f12b1ed910a9f2572ba5cb9b76b1a65",
-        "untracked_file_sha256": {
-          "benchmarks/dataset/README.md": "15ee13b87d2bd8d80d0a8d31d4fcb0c2c00f275e278e3e2508408e91ca00fc95",
-          "benchmarks/dataset/fetch_debussy.py": "1eea356a4b7d511e1ad90c02c4e0e3014f68a97c2377c8f00334ca5b8235faa1",
-          "benchmarks/dataset/generate.py": "f3329f3d2c18b85abe0279d220a01553b8b2e6e788d679406b38eea31386e0f4",
-          "benchmarks/dataset/real-maestro-asap.json": "5baf04dd60d88235b7a122c2c93b656df6d2f8bf4a599565c729ddfcfb94af5a",
-          "benchmarks/dataset/report/audio-synthetic.json": "c72bfaae63730ae7171a411812e1c4638cc0af01afdfa7cb9152ae1e4712396b",
-          "benchmarks/dataset/report/midi-synthetic.json": "753eec8dc093a69e06951f13c4f08f6883ef4f2c227a2952f7218c378d011f58",
-          "benchmarks/dataset/report/omr-real.json": "37b8851d31828a3a7bd4ae9710b2102a9edd484c28e9403ab58161ce80648da7",
-          "benchmarks/dataset/report/omr-synthetic.json": "0c32b503edb54092c3f1b456b7d8ebedcd01b20d80cc2cace1fefe73de361221",
-          "benchmarks/dataset/requirements.txt": "37388d31b89a33ae517e11a804d631f3dddface4eb150e44fff409f94633a23d",
-          "benchmarks/dataset/sampler.py": "96cbe99f1c7e88ff37cb15542ca4828ab6422685415d9ce0bc4eaf2d08739883",
-          "benchmarks/dataset/score.py": "917bb5451567e30cb029f04b64be9e534e51dd104cc13ba6412807fe816c4933",
-          "benchmarks/dataset/summarize_omr.py": "12961d55dea2ddee6b42d3f06acd4a0542b29988b588292f513d42c70cbfbecc",
-          "benchmarks/dataset/test_dataset.py": "49d35527a458393583a1ccdc8df504102f153fa7942c24e7d2fd9cd96483af8d",
-          "benchmarks/dataset/validate.py": "6dbd468b0ed7fa35f77acb2479267527d7f0678c567fc7d14e29fce2d0a74fbd"
-        },
-        "cli_sha256": "275b79960cc4985a09788625e004db96ad93bce2dc777c8f8562a3d247cfe95c",
+        "commit": "3fa09c8fcaf1c67692fa1135b70a5d1f96aeb023",
+        "tracked_diff_sha256": "4a162ea8fc6e100f2a54c30a996b0498cb3a71509f98926c48128ecad63f3a95",
+        "untracked_file_sha256": {},
+        "cli_sha256": "d3e1940b1a9588f4e01dc27196b4e5e71beef3045f767fe5ae4f420edbcc515c",
         "engine_resources_sha256": "f4e7eccb5f81a76a1e4a70cd91a72dcd38793089b110e1c82e32331786600edd",
-        "cases_sha256": "22e58652bb1f653020857c8401680f3bba8f66c8d710b0899e03922cf9bc9be3",
+        "cases_sha256": "026eb434320afe06d2059704cdb6b0a736fe4f29f1ee285cb3e0a051c9748c03",
         "sample_catalog_sha256": "bc1a2354b9be924cfd3ca74e121aac85cd9d6329f4e7d25e1edb8a51f6d6cdb7",
-        "runner_sha256": "3aa148071e55546bcbaffb74d020a9a71df4fd043b67821fcc41d040babbb278",
-        "scorer_sha256": "2e2f39d16c5d8cad5bf3de3186a19db0e152a95bbacbc23a9958438405db30c4",
+        "runner_sha256": "02362addbab712dfc257c2bf3d053f37bb4c05962b39dc253f061b5af8b695d7",
+        "scorer_sha256": "41e20b64132f056f2d00b6c515cfac2ef59128c8ca000ffeee48025d5ec39940",
         "structure_scorer_sha256": "6dd80be9450355d3f233b480079d0395d016e7da16b014aece8ecf02f2b06854",
         "pitch_scorer_sha256": "3b269972b123d0186bfc9e53e014f07a88134a15de77eb9142e6ea82edb499c6",
         "input_deriver_sha256": "b3b93f6c1ce8518d3e4f49618a2d6d013667f2accc0c8a88b2484373d3075245",
@@ -135,7 +253,7 @@
         "machine": "arm64",
         "python": "3.13.11",
         "mido": "1.3.3",
-        "pillow": "11.3.0",
+        "pillow": "13.0.0",
         "input_mode": "low-resolution",
         "input_ids": [
           "12148_btv1b10073993b_f2",
@@ -841,7 +959,9 @@
             }
           ],
           "playback_error": null,
-          "models_used": ["copisteria"],
+          "models_used": [
+            "copisteria"
+          ],
           "document_created": true,
           "exports": {
             "ly": {
@@ -849,7 +969,7 @@
               "bytes": 5034
             },
             "pdf": {
-              "sha256": "81e351439727fbbfb8d617cafc147d9811cc6d47a7ef9168e9051e5f8391090d",
+              "sha256": "0266438f7f20dae29d217aeea35aca311cdbd0e19c0ceb44919dab343eceadf6",
               "bytes": 64869
             },
             "midi": {
@@ -874,15 +994,23 @@
           "metrics": {
             "recognition": {
               "status": "incompatible part or measure count",
-              "reference_part_measure_counts": [17],
-              "output_part_measure_counts": [14]
+              "reference_part_measure_counts": [
+                17
+              ],
+              "output_part_measure_counts": [
+                14
+              ]
             },
             "recognition_structure": {
               "status": "incompatible-measures",
               "reference_part_count": 1,
               "output_part_count": 1,
-              "reference_staff_counts": [2],
-              "output_staff_counts": [2],
+              "reference_staff_counts": [
+                2
+              ],
+              "output_staff_counts": [
+                2
+              ],
               "reference_measures": 17,
               "output_measures": 14,
               "reference_grace_excluded": 0,
@@ -904,7 +1032,9 @@
             }
           },
           "recognized_sha256": "3043d239138c4a3a0703f2e26a6a9c79b57b3ca5c818b73886202af2a2f1b933",
-          "recognized_measure_counts": [14],
+          "recognized_measure_counts": [
+            14
+          ],
           "playback": {
             "notes": 297,
             "zero_duration_notes_excluded": 0,
@@ -1025,7 +1155,7 @@
             }
           },
           "edit_source_roundtrip": true,
-          "seconds": 35.19
+          "seconds": 66.79
         },
         {
           "id": "12148_btv1b10073993b_f4",
@@ -1059,12 +1189,12 @@
             "18"
           ],
           "error": "import job: {'code': 'compile-failed', 'detail': {'diagnostics': [{'message': \"Processing `score.ly'\", 'position': None, 'rawPosition': None, 'severity': 'info'}, {'message': 'Parsing...', 'position': None, 'rawPosition': None, 'severity': 'info'}, {'message': \"score.ly:442:83: error: unknown command: `\\\\slashed'\", 'position': {'byte': 2413, 'column': 31, 'line': 67}, 'rawPosition': {'charOffset': None, 'column': 83, 'file': 'score.ly', 'line': 442}, 'severity': 'error'}, {'message': '  \\\\applyC… [truncated; see original run]",
-          "seconds": 13.54
+          "seconds": 23.9
         },
         {
           "id": "12148_btv1b10073993b_f5",
           "split": "development",
-          "stage": "export-musicxml",
+          "stage": "read-playback-midi",
           "status": "error",
           "input_sha256": {
             "jpg": "5c80f2d1cbd18a618fe8e54e1a0d9b05b4409b3054220072593c6b4928a03180",
@@ -1072,7 +1202,13 @@
           },
           "derived_input_sha256": "cfbcfa095b0e8942984fffcdb21bfc1795f6233aface6d65e78c2d6e7e198ca7",
           "input_mode": "low-resolution",
-          "reference_measure_numbers": ["1", "2", "3", "4", "5"],
+          "reference_measure_numbers": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ],
           "import_status": "needs-confirmation",
           "losses": [
             "MusicXML measures exceed the time signature (1, 2, 1, 2, 3); timing and page layout may be incorrect",
@@ -1301,7 +1437,9 @@
             }
           ],
           "playback_error": null,
-          "models_used": ["copisteria"],
+          "models_used": [
+            "copisteria"
+          ],
           "document_created": true,
           "exports": {
             "ly": {
@@ -1309,7 +1447,7 @@
               "bytes": 1630
             },
             "pdf": {
-              "sha256": "a75d25fb974dbb0994fbf345894a99a7f5c6b626ccd867dd58960e6b0a30b9fa",
+              "sha256": "ed9b97f8fd537b6ac2c2e50889b91d72a1f0417e1479fb1c277b3f9b414fc615",
               "bytes": 44171
             },
             "midi": {
@@ -1334,15 +1472,25 @@
           "metrics": {
             "recognition": {
               "status": "incompatible part or measure count",
-              "reference_part_measure_counts": [5],
-              "output_part_measure_counts": [4, 4]
+              "reference_part_measure_counts": [
+                5
+              ],
+              "output_part_measure_counts": [
+                4,
+                4
+              ]
             },
             "recognition_structure": {
               "status": "incompatible-measures",
               "reference_part_count": 1,
               "output_part_count": 2,
-              "reference_staff_counts": [2],
-              "output_staff_counts": [1, 1],
+              "reference_staff_counts": [
+                2
+              ],
+              "output_staff_counts": [
+                1,
+                1
+              ],
               "reference_measures": 5,
               "output_measures": 4,
               "reference_grace_excluded": 0,
@@ -1358,9 +1506,12 @@
             }
           },
           "recognized_sha256": "8cef8fe331a4c7dfa2d6e6ab8f0951ff682021610b1af6d81639e0f7510ff485",
-          "recognized_measure_counts": [4, 4],
+          "recognized_measure_counts": [
+            4,
+            4
+          ],
           "error": "unmatched MIDI note-off: (0, 82)",
-          "seconds": 14.07
+          "seconds": 19.97
         },
         {
           "id": "12148_btv1b100758011_f10",
@@ -1394,7 +1545,7 @@
             "18"
           ],
           "error": "import job: {'code': 'compile-failed', 'detail': {'diagnostics': [{'message': \"Processing `score.ly'\", 'position': None, 'rawPosition': None, 'severity': 'info'}, {'message': 'Parsing...', 'position': None, 'rawPosition': None, 'severity': 'info'}, {'message': \"score.ly:406:6: error: unknown command: `\\\\slashed'\", 'position': {'byte': 750, 'column': 6, 'line': 31}, 'rawPosition': {'charOffset': None, 'column': 6, 'file': 'score.ly', 'line': 406}, 'severity': 'error'}, {'message': '  r8 ', 'posit… [truncated; see original run]",
-          "seconds": 43.93
+          "seconds": 54.51
         },
         {
           "id": "12148_btv1b100758011_f21",
@@ -1441,7 +1592,7 @@
             "31"
           ],
           "error": "import job: {'code': 'compile-failed', 'detail': {'diagnostics': [{'message': \"Processing `score.ly'\", 'position': None, 'rawPosition': None, 'severity': 'info'}, {'message': 'Parsing...', 'position': None, 'rawPosition': None, 'severity': 'info'}, {'message': \"score.ly:407:5: error: unknown command: `\\\\slashed'\", 'position': {'byte': 782, 'column': 5, 'line': 32}, 'rawPosition': {'charOffset': None, 'column': 5, 'file': 'score.ly', 'line': 407}, 'severity': 'error'}, {'message': '    \\\\slashed … [truncated; see original run]",
-          "seconds": 40.8
+          "seconds": 44.03
         }
       ],
       "totals": {

@@ -1,13 +1,13 @@
 {
-  "scorer_sha256": "8b224461d8dc4a6ac02319539ef252044697ce7f337254ff003eadb7177b489c",
-  "script_sha256": "05afd450b72c5f2387bc1437d5f03398a00331a770a07e5fe97faf2cd4527b12",
-  "cases_sha256": "a73b15084633097f60d247f77bfd829596928f542e996d08be09c1f0762cc30c",
+  "scorer_sha256": "6dd80be9450355d3f233b480079d0395d016e7da16b014aece8ecf02f2b06854",
+  "script_sha256": "6f1e7d79e6e6e58e617eed7646c800ab2bb79f299517e290e6c3a3f88e905ede",
+  "cases_sha256": "0d615f66ccae60228bd9c7dc4e6493bc3333bf97ec30e0999b472861e142d79f",
   "catalog_sha256": "85e814bdf38acdd29c0122cfb8a98ce62e2ebfb6fbc7013e3855cc1b36394e2f",
   "runs": [
     {
       "label": "copisteria",
-      "runner_sha256": "3333a384c71d87aa06503cdb6d342579c35893cffc33e53a918406df072e1491",
-      "cli_sha256": "58b1cdc6187db92c6cf036c670c190bf93fd9a4dbe80f5b7b400957fbb5ab865",
+      "runner_sha256": "02362addbab712dfc257c2bf3d053f37bb4c05962b39dc253f061b5af8b695d7",
+      "cli_sha256": "d3e1940b1a9588f4e01dc27196b4e5e71beef3045f767fe5ae4f420edbcc515c",
       "cases": [
         {
           "id": "lc6586675-p1",
@@ -19,8 +19,15 @@
             "status": "ok",
             "reference_part_count": 2,
             "output_part_count": 3,
-            "reference_staff_counts": [1, 2],
-            "output_staff_counts": [1, 1, 1],
+            "reference_staff_counts": [
+              1,
+              2
+            ],
+            "output_staff_counts": [
+              1,
+              1,
+              1
+            ],
             "reference_measures": 28,
             "output_measures": 28,
             "reference_grace_excluded": 8,
@@ -58,14 +65,40 @@
             "status": "incompatible-measures",
             "reference_part_count": 2,
             "output_part_count": 3,
-            "reference_staff_counts": [1, 2],
-            "output_staff_counts": [1, 1, 1],
+            "reference_staff_counts": [
+              1,
+              2
+            ],
+            "output_staff_counts": [
+              1,
+              1,
+              1
+            ],
             "reference_measures": 25,
             "output_measures": 39,
             "reference_grace_excluded": 0,
             "output_grace_excluded": 0,
             "minimum_missing_measures": 0,
-            "minimum_extra_measures": 14
+            "minimum_extra_measures": 14,
+            "exact_measure_alignment": {
+              "status": "partial",
+              "pairs": [
+                [
+                  5,
+                  5
+                ],
+                [
+                  8,
+                  8
+                ],
+                [
+                  9,
+                  9
+                ]
+              ],
+              "reference_unaligned": 22,
+              "output_unaligned": 36
+            }
           },
           "final": {
             "status": "unavailable"
@@ -81,14 +114,27 @@
             "status": "incompatible-measures",
             "reference_part_count": 2,
             "output_part_count": 3,
-            "reference_staff_counts": [1, 2],
-            "output_staff_counts": [1, 1, 1],
+            "reference_staff_counts": [
+              1,
+              2
+            ],
+            "output_staff_counts": [
+              1,
+              1,
+              1
+            ],
             "reference_measures": 19,
             "output_measures": 39,
             "reference_grace_excluded": 0,
             "output_grace_excluded": 0,
             "minimum_missing_measures": 0,
-            "minimum_extra_measures": 20
+            "minimum_extra_measures": 20,
+            "exact_measure_alignment": {
+              "status": "unavailable",
+              "pairs": [],
+              "reference_unaligned": 19,
+              "output_unaligned": 39
+            }
           },
           "final": {
             "status": "unavailable"
@@ -104,14 +150,42 @@
             "status": "incompatible-measures",
             "reference_part_count": 5,
             "output_part_count": 6,
-            "reference_staff_counts": [1, 1, 1, 1, 2],
-            "output_staff_counts": [1, 1, 1, 1, 1, 1],
+            "reference_staff_counts": [
+              1,
+              1,
+              1,
+              1,
+              2
+            ],
+            "output_staff_counts": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
             "reference_measures": 16,
             "output_measures": 23,
             "reference_grace_excluded": 6,
             "output_grace_excluded": 0,
             "minimum_missing_measures": 0,
-            "minimum_extra_measures": 7
+            "minimum_extra_measures": 7,
+            "exact_measure_alignment": {
+              "status": "partial",
+              "pairs": [
+                [
+                  1,
+                  1
+                ],
+                [
+                  2,
+                  2
+                ]
+              ],
+              "reference_unaligned": 14,
+              "output_unaligned": 21
+            }
           },
           "final": {
             "status": "unavailable"
@@ -127,8 +201,17 @@
             "status": "ok",
             "reference_part_count": 3,
             "output_part_count": 4,
-            "reference_staff_counts": [1, 1, 2],
-            "output_staff_counts": [1, 1, 1, 1],
+            "reference_staff_counts": [
+              1,
+              1,
+              2
+            ],
+            "output_staff_counts": [
+              1,
+              1,
+              1,
+              1
+            ],
             "reference_measures": 31,
             "output_measures": 31,
             "reference_grace_excluded": 6,
@@ -166,8 +249,15 @@
             "status": "ok",
             "reference_part_count": 2,
             "output_part_count": 3,
-            "reference_staff_counts": [1, 2],
-            "output_staff_counts": [1, 1, 1],
+            "reference_staff_counts": [
+              1,
+              2
+            ],
+            "output_staff_counts": [
+              1,
+              1,
+              1
+            ],
             "reference_measures": 25,
             "output_measures": 25,
             "reference_grace_excluded": 0,
@@ -205,14 +295,86 @@
             "status": "incompatible-measures",
             "reference_part_count": 3,
             "output_part_count": 4,
-            "reference_staff_counts": [1, 1, 2],
-            "output_staff_counts": [1, 1, 1, 1],
+            "reference_staff_counts": [
+              1,
+              1,
+              2
+            ],
+            "output_staff_counts": [
+              1,
+              1,
+              1,
+              1
+            ],
             "reference_measures": 43,
             "output_measures": 44,
             "reference_grace_excluded": 25,
             "output_grace_excluded": 0,
             "minimum_missing_measures": 0,
-            "minimum_extra_measures": 1
+            "minimum_extra_measures": 1,
+            "exact_measure_alignment": {
+              "status": "partial",
+              "pairs": [
+                [
+                  1,
+                  1
+                ],
+                [
+                  2,
+                  2
+                ],
+                [
+                  3,
+                  3
+                ],
+                [
+                  4,
+                  4
+                ],
+                [
+                  9,
+                  9
+                ],
+                [
+                  13,
+                  13
+                ],
+                [
+                  17,
+                  17
+                ],
+                [
+                  21,
+                  21
+                ],
+                [
+                  24,
+                  24
+                ],
+                [
+                  27,
+                  27
+                ],
+                [
+                  29,
+                  29
+                ],
+                [
+                  36,
+                  36
+                ],
+                [
+                  39,
+                  39
+                ],
+                [
+                  40,
+                  40
+                ]
+              ],
+              "reference_unaligned": 29,
+              "output_unaligned": 30
+            }
           },
           "final": {
             "status": "unavailable"
@@ -228,14 +390,62 @@
             "status": "incompatible-measures",
             "reference_part_count": 5,
             "output_part_count": 6,
-            "reference_staff_counts": [1, 1, 1, 1, 2],
-            "output_staff_counts": [1, 1, 1, 1, 1, 1],
+            "reference_staff_counts": [
+              1,
+              1,
+              1,
+              1,
+              2
+            ],
+            "output_staff_counts": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
             "reference_measures": 12,
             "output_measures": 13,
             "reference_grace_excluded": 0,
             "output_grace_excluded": 0,
             "minimum_missing_measures": 0,
-            "minimum_extra_measures": 1
+            "minimum_extra_measures": 1,
+            "exact_measure_alignment": {
+              "status": "partial",
+              "pairs": [
+                [
+                  1,
+                  1
+                ],
+                [
+                  2,
+                  2
+                ],
+                [
+                  3,
+                  3
+                ],
+                [
+                  8,
+                  8
+                ],
+                [
+                  10,
+                  10
+                ],
+                [
+                  11,
+                  11
+                ],
+                [
+                  12,
+                  12
+                ]
+              ],
+              "reference_unaligned": 5,
+              "output_unaligned": 6
+            }
           },
           "final": {
             "status": "unavailable"
@@ -251,8 +461,15 @@
             "status": "ok",
             "reference_part_count": 2,
             "output_part_count": 3,
-            "reference_staff_counts": [1, 2],
-            "output_staff_counts": [1, 1, 1],
+            "reference_staff_counts": [
+              1,
+              2
+            ],
+            "output_staff_counts": [
+              1,
+              1,
+              1
+            ],
             "reference_measures": 66,
             "output_measures": 66,
             "reference_grace_excluded": 0,
@@ -290,14 +507,36 @@
             "status": "incompatible-measures",
             "reference_part_count": 2,
             "output_part_count": 3,
-            "reference_staff_counts": [1, 2],
-            "output_staff_counts": [1, 1, 1],
+            "reference_staff_counts": [
+              1,
+              2
+            ],
+            "output_staff_counts": [
+              1,
+              1,
+              1
+            ],
             "reference_measures": 6,
             "output_measures": 8,
             "reference_grace_excluded": 0,
             "output_grace_excluded": 0,
             "minimum_missing_measures": 0,
-            "minimum_extra_measures": 2
+            "minimum_extra_measures": 2,
+            "exact_measure_alignment": {
+              "status": "partial",
+              "pairs": [
+                [
+                  2,
+                  2
+                ],
+                [
+                  3,
+                  3
+                ]
+              ],
+              "reference_unaligned": 4,
+              "output_unaligned": 6
+            }
           },
           "final": {
             "status": "unavailable"
@@ -307,8 +546,8 @@
     },
     {
       "label": "homr",
-      "runner_sha256": "3333a384c71d87aa06503cdb6d342579c35893cffc33e53a918406df072e1491",
-      "cli_sha256": "58b1cdc6187db92c6cf036c670c190bf93fd9a4dbe80f5b7b400957fbb5ab865",
+      "runner_sha256": "02362addbab712dfc257c2bf3d053f37bb4c05962b39dc253f061b5af8b695d7",
+      "cli_sha256": "d3e1940b1a9588f4e01dc27196b4e5e71beef3045f767fe5ae4f420edbcc515c",
       "cases": [
         {
           "id": "lc6586675-p1",
@@ -320,8 +559,15 @@
             "status": "ok",
             "reference_part_count": 2,
             "output_part_count": 3,
-            "reference_staff_counts": [1, 2],
-            "output_staff_counts": [1, 1, 1],
+            "reference_staff_counts": [
+              1,
+              2
+            ],
+            "output_staff_counts": [
+              1,
+              1,
+              1
+            ],
             "reference_measures": 28,
             "output_measures": 28,
             "reference_grace_excluded": 8,
@@ -351,14 +597,84 @@
             "status": "incompatible-measures",
             "reference_part_count": 2,
             "output_part_count": 3,
-            "reference_staff_counts": [1, 2],
-            "output_staff_counts": [1, 1, 1],
+            "reference_staff_counts": [
+              1,
+              2
+            ],
+            "output_staff_counts": [
+              1,
+              1,
+              1
+            ],
             "reference_measures": 28,
             "output_measures": 29,
             "reference_grace_excluded": 8,
             "output_grace_excluded": 0,
             "minimum_missing_measures": 0,
-            "minimum_extra_measures": 1
+            "minimum_extra_measures": 1,
+            "exact_measure_alignment": {
+              "status": "partial",
+              "pairs": [
+                [
+                  3,
+                  3
+                ],
+                [
+                  4,
+                  4
+                ],
+                [
+                  5,
+                  5
+                ],
+                [
+                  6,
+                  6
+                ],
+                [
+                  8,
+                  8
+                ],
+                [
+                  11,
+                  11
+                ],
+                [
+                  13,
+                  13
+                ],
+                [
+                  14,
+                  14
+                ],
+                [
+                  16,
+                  16
+                ],
+                [
+                  19,
+                  19
+                ],
+                [
+                  21,
+                  21
+                ],
+                [
+                  22,
+                  22
+                ],
+                [
+                  23,
+                  23
+                ],
+                [
+                  24,
+                  24
+                ]
+              ],
+              "reference_unaligned": 14,
+              "output_unaligned": 15
+            }
           }
         },
         {
@@ -413,8 +729,17 @@
             "status": "ok",
             "reference_part_count": 3,
             "output_part_count": 4,
-            "reference_staff_counts": [1, 1, 2],
-            "output_staff_counts": [1, 1, 1, 1],
+            "reference_staff_counts": [
+              1,
+              1,
+              2
+            ],
+            "output_staff_counts": [
+              1,
+              1,
+              1,
+              1
+            ],
             "reference_measures": 31,
             "output_measures": 31,
             "reference_grace_excluded": 6,
@@ -444,8 +769,17 @@
             "status": "ok",
             "reference_part_count": 3,
             "output_part_count": 4,
-            "reference_staff_counts": [1, 1, 2],
-            "output_staff_counts": [1, 1, 1, 1],
+            "reference_staff_counts": [
+              1,
+              1,
+              2
+            ],
+            "output_staff_counts": [
+              1,
+              1,
+              1,
+              1
+            ],
             "reference_measures": 31,
             "output_measures": 31,
             "reference_grace_excluded": 6,
@@ -480,8 +814,15 @@
             "status": "ok",
             "reference_part_count": 2,
             "output_part_count": 3,
-            "reference_staff_counts": [1, 2],
-            "output_staff_counts": [1, 1, 1],
+            "reference_staff_counts": [
+              1,
+              2
+            ],
+            "output_staff_counts": [
+              1,
+              1,
+              1
+            ],
             "reference_measures": 25,
             "output_measures": 25,
             "reference_grace_excluded": 0,
@@ -533,14 +874,33 @@
             "status": "incompatible-measures",
             "reference_part_count": 5,
             "output_part_count": 6,
-            "reference_staff_counts": [1, 1, 1, 1, 2],
-            "output_staff_counts": [1, 1, 1, 1, 1, 1],
+            "reference_staff_counts": [
+              1,
+              1,
+              1,
+              1,
+              2
+            ],
+            "output_staff_counts": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
             "reference_measures": 12,
             "output_measures": 13,
             "reference_grace_excluded": 0,
             "output_grace_excluded": 0,
             "minimum_missing_measures": 0,
-            "minimum_extra_measures": 1
+            "minimum_extra_measures": 1,
+            "exact_measure_alignment": {
+              "status": "unavailable",
+              "pairs": [],
+              "reference_unaligned": 12,
+              "output_unaligned": 13
+            }
           },
           "final": {
             "status": "unavailable"
@@ -578,8 +938,8 @@
     },
     {
       "label": "audiveris",
-      "runner_sha256": "3333a384c71d87aa06503cdb6d342579c35893cffc33e53a918406df072e1491",
-      "cli_sha256": "58b1cdc6187db92c6cf036c670c190bf93fd9a4dbe80f5b7b400957fbb5ab865",
+      "runner_sha256": "02362addbab712dfc257c2bf3d053f37bb4c05962b39dc253f061b5af8b695d7",
+      "cli_sha256": "d3e1940b1a9588f4e01dc27196b4e5e71beef3045f767fe5ae4f420edbcc515c",
       "cases": [
         {
           "id": "lc6586675-p1",
@@ -695,21 +1055,28 @@
     },
     {
       "label": "audiveris-2x",
-      "runner_sha256": "3333a384c71d87aa06503cdb6d342579c35893cffc33e53a918406df072e1491",
-      "cli_sha256": "58b1cdc6187db92c6cf036c670c190bf93fd9a4dbe80f5b7b400957fbb5ab865",
+      "runner_sha256": "02362addbab712dfc257c2bf3d053f37bb4c05962b39dc253f061b5af8b695d7",
+      "cli_sha256": "d3e1940b1a9588f4e01dc27196b4e5e71beef3045f767fe5ae4f420edbcc515c",
       "cases": [
         {
           "id": "lc6586675-p1",
           "route_status": "ok",
           "reference_sha256": "3126356a3413693a4756a649234dd0badc6dab37954925e654afe20f5e31c73e",
           "recognition": {
-            "sha256": "b6c0ad70544865fd48ee735f9e2b568bdc6a57f7b74925e910bae2e597c7aad6",
+            "sha256": "6b9485f0ed1510f682e55e763ec67577c5a4f8c5ab3f0810633efea53f705c60",
             "original_hash_recorded": false,
             "status": "ok",
             "reference_part_count": 2,
             "output_part_count": 3,
-            "reference_staff_counts": [1, 2],
-            "output_staff_counts": [1, 1, 1],
+            "reference_staff_counts": [
+              1,
+              2
+            ],
+            "output_staff_counts": [
+              1,
+              1,
+              1
+            ],
             "reference_measures": 28,
             "output_measures": 28,
             "reference_grace_excluded": 8,
@@ -742,19 +1109,32 @@
           "route_status": "ok",
           "reference_sha256": "5548b70f07d961350b16d5cb47032e5773a248b0324e7b4179ce68d245b2a483",
           "recognition": {
-            "sha256": "752a09d65e839176e10178f30a12991ea3f0c14835f031688842aca7b6f9bc91",
+            "sha256": "1fb6ff5ab6a671fe1078e33d827f9cb7b8e77712797e507dd7e1a3461e7e96c5",
             "original_hash_recorded": false,
             "status": "incompatible-measures",
             "reference_part_count": 2,
             "output_part_count": 3,
-            "reference_staff_counts": [1, 2],
-            "output_staff_counts": [1, 1, 1],
+            "reference_staff_counts": [
+              1,
+              2
+            ],
+            "output_staff_counts": [
+              1,
+              1,
+              1
+            ],
             "reference_measures": 25,
             "output_measures": 38,
             "reference_grace_excluded": 0,
             "output_grace_excluded": 0,
             "minimum_missing_measures": 0,
-            "minimum_extra_measures": 13
+            "minimum_extra_measures": 13,
+            "exact_measure_alignment": {
+              "status": "unavailable",
+              "pairs": [],
+              "reference_unaligned": 25,
+              "output_unaligned": 38
+            }
           },
           "final": {
             "status": "unavailable"
@@ -765,19 +1145,32 @@
           "route_status": "ok",
           "reference_sha256": "c5ef5e9fe43ca25356212c1ee83e504a2a786e334e44ee3eb6f6a578c515e3c3",
           "recognition": {
-            "sha256": "c87a54b1bc62e4c768b5389a68512166d40f95d576375d0633f600ac134fe454",
+            "sha256": "31cda2a863bd1ae7b3959c5798271a1a41b3c4304ac40c12428c6abaf4fc567a",
             "original_hash_recorded": false,
             "status": "incompatible-measures",
             "reference_part_count": 2,
             "output_part_count": 3,
-            "reference_staff_counts": [1, 2],
-            "output_staff_counts": [1, 1, 1],
+            "reference_staff_counts": [
+              1,
+              2
+            ],
+            "output_staff_counts": [
+              1,
+              1,
+              1
+            ],
             "reference_measures": 19,
             "output_measures": 37,
             "reference_grace_excluded": 0,
             "output_grace_excluded": 0,
             "minimum_missing_measures": 0,
-            "minimum_extra_measures": 18
+            "minimum_extra_measures": 18,
+            "exact_measure_alignment": {
+              "status": "unavailable",
+              "pairs": [],
+              "reference_unaligned": 19,
+              "output_unaligned": 37
+            }
           },
           "final": {
             "status": "unavailable"
@@ -788,19 +1181,43 @@
           "route_status": "ok",
           "reference_sha256": "6c77a9d89cc86fa6e6fead90e1e8447661eb04d38a5174dd85c7ac993a40eec3",
           "recognition": {
-            "sha256": "d771ec75f7e77f4968718a32c4a6649f11a756d6b1ac14b4c585b9b9f7d08a23",
+            "sha256": "0e1bbeefdfe629c94faf46eb05ed0f5041eb0c150b0461223adae6647765fc4c",
             "original_hash_recorded": false,
             "status": "incompatible-measures",
             "reference_part_count": 5,
             "output_part_count": 6,
-            "reference_staff_counts": [1, 1, 1, 1, 2],
-            "output_staff_counts": [1, 1, 1, 1, 1, 1],
+            "reference_staff_counts": [
+              1,
+              1,
+              1,
+              1,
+              2
+            ],
+            "output_staff_counts": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
             "reference_measures": 16,
             "output_measures": 24,
             "reference_grace_excluded": 6,
             "output_grace_excluded": 0,
             "minimum_missing_measures": 0,
-            "minimum_extra_measures": 8
+            "minimum_extra_measures": 8,
+            "exact_measure_alignment": {
+              "status": "partial",
+              "pairs": [
+                [
+                  2,
+                  2
+                ]
+              ],
+              "reference_unaligned": 15,
+              "output_unaligned": 23
+            }
           },
           "final": {
             "status": "unavailable"
@@ -811,19 +1228,71 @@
           "route_status": "ok",
           "reference_sha256": "8a1ea8523aba19999f86e8aeb337d318dd46eb5ec1ae19360999989fda0e5e23",
           "recognition": {
-            "sha256": "1865d2bbdd89cae18993b1a8a7597697e51f9c08074e03ea25c31c342e0b1ec0",
+            "sha256": "2f4289fe6143980e6fb4addb281d314122349ec85981341fa7ee5f098e8fa4db",
             "original_hash_recorded": false,
             "status": "incompatible-measures",
             "reference_part_count": 3,
             "output_part_count": 4,
-            "reference_staff_counts": [1, 1, 2],
-            "output_staff_counts": [1, 1, 1, 1],
+            "reference_staff_counts": [
+              1,
+              1,
+              2
+            ],
+            "output_staff_counts": [
+              1,
+              1,
+              1,
+              1
+            ],
             "reference_measures": 31,
             "output_measures": 30,
             "reference_grace_excluded": 6,
             "output_grace_excluded": 0,
             "minimum_missing_measures": 1,
-            "minimum_extra_measures": 0
+            "minimum_extra_measures": 0,
+            "exact_measure_alignment": {
+              "status": "partial",
+              "pairs": [
+                [
+                  2,
+                  2
+                ],
+                [
+                  11,
+                  11
+                ],
+                [
+                  12,
+                  12
+                ],
+                [
+                  21,
+                  21
+                ],
+                [
+                  23,
+                  23
+                ],
+                [
+                  24,
+                  24
+                ],
+                [
+                  25,
+                  25
+                ],
+                [
+                  27,
+                  27
+                ],
+                [
+                  31,
+                  30
+                ]
+              ],
+              "reference_unaligned": 22,
+              "output_unaligned": 21
+            }
           },
           "final": {
             "status": "unavailable"
@@ -834,13 +1303,20 @@
           "route_status": "ok",
           "reference_sha256": "7bba30306506b16cac4570d25c2aeedbf76360b24b4806b3a3bb38dd6b26a706",
           "recognition": {
-            "sha256": "2f5b425d19a9bda5c5bb6cf533d1336247820c7b005c2669d3076d2e5ec57938",
+            "sha256": "84d120fc569736d1744a923ced17b89fb8170a09ac65f00a9693dd9a948e2cb8",
             "original_hash_recorded": false,
             "status": "ok",
             "reference_part_count": 2,
             "output_part_count": 3,
-            "reference_staff_counts": [1, 2],
-            "output_staff_counts": [1, 1, 1],
+            "reference_staff_counts": [
+              1,
+              2
+            ],
+            "output_staff_counts": [
+              1,
+              1,
+              1
+            ],
             "reference_measures": 25,
             "output_measures": 25,
             "reference_grace_excluded": 0,
@@ -873,13 +1349,22 @@
           "route_status": "ok",
           "reference_sha256": "40fbfb79ab7d5abe6482631433d301213982c97457863c09300937d3cfa3802c",
           "recognition": {
-            "sha256": "d8a667bd2d639bf68793250f0070270c6bdd5c157b3f1c016bda6e0bb0c464b7",
+            "sha256": "23ca2dfca4c8fbe4af396c79ef1a891f344341ced75e27f0b867904fe2ec79f2",
             "original_hash_recorded": false,
             "status": "ok",
             "reference_part_count": 3,
             "output_part_count": 4,
-            "reference_staff_counts": [1, 1, 2],
-            "output_staff_counts": [1, 1, 1, 1],
+            "reference_staff_counts": [
+              1,
+              1,
+              2
+            ],
+            "output_staff_counts": [
+              1,
+              1,
+              1,
+              1
+            ],
             "reference_measures": 43,
             "output_measures": 43,
             "reference_grace_excluded": 25,
@@ -909,22 +1394,41 @@
         },
         {
           "id": "lc6679725-p1",
-          "route_status": "error",
+          "route_status": "ok",
           "reference_sha256": "6eaff86a9f6de0cbb1a409906aa2aa0fb70af205c6bcbc0c1189645f541f7750",
           "recognition": {
-            "sha256": "0c7d59e3aa69db10a9b72499b6a1d2b94505ae48e8e9983265caf9091941a038",
+            "sha256": "1f7134885691a99633ad207a1e23a2ef395647d9042664254d82cc0beda9cebd",
             "original_hash_recorded": false,
             "status": "incompatible-measures",
             "reference_part_count": 5,
             "output_part_count": 6,
-            "reference_staff_counts": [1, 1, 1, 1, 2],
-            "output_staff_counts": [1, 1, 1, 1, 1, 1],
+            "reference_staff_counts": [
+              1,
+              1,
+              1,
+              1,
+              2
+            ],
+            "output_staff_counts": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
             "reference_measures": 12,
             "output_measures": 13,
             "reference_grace_excluded": 0,
             "output_grace_excluded": 0,
             "minimum_missing_measures": 0,
-            "minimum_extra_measures": 1
+            "minimum_extra_measures": 1,
+            "exact_measure_alignment": {
+              "status": "unavailable",
+              "pairs": [],
+              "reference_unaligned": 12,
+              "output_unaligned": 13
+            }
           },
           "final": {
             "status": "unavailable"
@@ -935,13 +1439,20 @@
           "route_status": "ok",
           "reference_sha256": "48cf938619694a4ace5d4c829f6ba95355c7736b3b0ae07cad2dbaa0a71bfb7e",
           "recognition": {
-            "sha256": "dc98b870dcc16650ea8f9d4f2a7314eb220291bda37f0d33cdd8f3566cfb94de",
+            "sha256": "651c1ab423f0bf4c547d90bfad5fa844732d1c8bda51ff31b61ba2312199fc05",
             "original_hash_recorded": false,
             "status": "ok",
             "reference_part_count": 2,
             "output_part_count": 3,
-            "reference_staff_counts": [1, 2],
-            "output_staff_counts": [1, 1, 1],
+            "reference_staff_counts": [
+              1,
+              2
+            ],
+            "output_staff_counts": [
+              1,
+              1,
+              1
+            ],
             "reference_measures": 66,
             "output_measures": 66,
             "reference_grace_excluded": 0,
@@ -974,19 +1485,37 @@
           "route_status": "ok",
           "reference_sha256": "2d752750d3b416f86eef744c66a5744b66eecdd9dc46d2bac47c9505ef94e6e6",
           "recognition": {
-            "sha256": "6f2c77c56b4bd93cabad99d461e4b1e7cd98e475bf453e5c539d03eeb3989044",
+            "sha256": "57aff666c32208f1a3f0488be5bc5c2711cd0980e1d442a678dc8c15070a37c1",
             "original_hash_recorded": false,
             "status": "incompatible-measures",
             "reference_part_count": 2,
             "output_part_count": 3,
-            "reference_staff_counts": [1, 2],
-            "output_staff_counts": [1, 1, 1],
+            "reference_staff_counts": [
+              1,
+              2
+            ],
+            "output_staff_counts": [
+              1,
+              1,
+              1
+            ],
             "reference_measures": 6,
             "output_measures": 8,
             "reference_grace_excluded": 0,
             "output_grace_excluded": 0,
             "minimum_missing_measures": 0,
-            "minimum_extra_measures": 2
+            "minimum_extra_measures": 2,
+            "exact_measure_alignment": {
+              "status": "partial",
+              "pairs": [
+                [
+                  1,
+                  1
+                ]
+              ],
+              "reference_unaligned": 5,
+              "output_unaligned": 7
+            }
           },
           "final": {
             "sha256": "79378d342089187eaa468dac69001e915d3249cf1ee2e7a99d58efbf67d5b69d",
@@ -994,14 +1523,32 @@
             "status": "incompatible-measures",
             "reference_part_count": 2,
             "output_part_count": 3,
-            "reference_staff_counts": [1, 2],
-            "output_staff_counts": [1, 1, 1],
+            "reference_staff_counts": [
+              1,
+              2
+            ],
+            "output_staff_counts": [
+              1,
+              1,
+              1
+            ],
             "reference_measures": 6,
             "output_measures": 8,
             "reference_grace_excluded": 0,
             "output_grace_excluded": 0,
             "minimum_missing_measures": 0,
-            "minimum_extra_measures": 2
+            "minimum_extra_measures": 2,
+            "exact_measure_alignment": {
+              "status": "partial",
+              "pairs": [
+                [
+                  1,
+                  1
+                ]
+              ],
+              "reference_unaligned": 5,
+              "output_unaligned": 7
+            }
           }
         }
       ]

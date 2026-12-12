@@ -1,16 +1,22 @@
 {
   "scope": "initial MIDI meter and conservative playback MIDI barline grid proxy, capped by MIDI and audio duration; pickup, repeat and changing meter excluded",
-  "manifest_sha256": "4041369f3f35869340057761db1385e0ebb53ca17c3cca9fe5861f8d002f5f52",
-  "runner_sha256": "44f0334379c8887794f141a8fcf2277caa8ae3f70271254fe673320aa335a974",
-  "cli_sha256": "58b1cdc6187db92c6cf036c670c190bf93fd9a4dbe80f5b7b400957fbb5ab865",
+  "manifest_sha256": "766e16db5a0bc98354ea8dde183756f8b3f0a38129fe1ea3fd360e327b3d0d33",
+  "runner_sha256": "236e8f61993ad54db81a3d06fe45cf7c96a48f80f8daf408939300ff1481fe6a",
+  "cli_sha256": "d3e1940b1a9588f4e01dc27196b4e5e71beef3045f767fe5ae4f420edbcc515c",
   "scorer_sha256": "709f3d41ff96de01c986a668db4dab04ea22b78f6d678895c109df520bb4e61c",
   "cases": [
     {
       "id": "guitarset-00_BN1-129-Eb_solo-beat-this",
       "route_status": "ok",
       "status": "ok",
-      "reference": [4, 4],
-      "output": [2, 4],
+      "reference": [
+        4,
+        4
+      ],
+      "output": [
+        2,
+        4
+      ],
       "matches": false,
       "later_output_changes": [],
       "output_ticks_per_beat": 384,
@@ -25,8 +31,14 @@
       "id": "guitarset-00_BN1-129-Eb_comp-beat-this",
       "route_status": "ok",
       "status": "ok",
-      "reference": [4, 4],
-      "output": [4, 4],
+      "reference": [
+        4,
+        4
+      ],
+      "output": [
+        4,
+        4
+      ],
       "matches": true,
       "later_output_changes": [],
       "output_ticks_per_beat": 384,
@@ -53,8 +65,14 @@
       "id": "guitarset-01_BN2-131-B_solo-beat-this",
       "route_status": "ok",
       "status": "ok",
-      "reference": [4, 4],
-      "output": [3, 4],
+      "reference": [
+        4,
+        4
+      ],
+      "output": [
+        3,
+        4
+      ],
       "matches": false,
       "later_output_changes": [],
       "output_ticks_per_beat": 384,
@@ -81,8 +99,14 @@
       "id": "guitarset-01_BN2-131-B_comp-beat-this",
       "route_status": "ok",
       "status": "ok",
-      "reference": [4, 4],
-      "output": [4, 4],
+      "reference": [
+        4,
+        4
+      ],
+      "output": [
+        4,
+        4
+      ],
       "matches": true,
       "later_output_changes": [],
       "output_ticks_per_beat": 384,
@@ -109,8 +133,14 @@
       "id": "guitarset-02_BN3-119-G_solo-beat-this",
       "route_status": "ok",
       "status": "ok",
-      "reference": [4, 4],
-      "output": [4, 4],
+      "reference": [
+        4,
+        4
+      ],
+      "output": [
+        4,
+        4
+      ],
       "matches": true,
       "later_output_changes": [],
       "output_ticks_per_beat": 384,
@@ -125,8 +155,14 @@
       "id": "guitarset-02_BN3-119-G_comp-beat-this",
       "route_status": "ok",
       "status": "ok",
-      "reference": [4, 4],
-      "output": [4, 4],
+      "reference": [
+        4,
+        4
+      ],
+      "output": [
+        4,
+        4
+      ],
       "matches": true,
       "later_output_changes": [],
       "output_ticks_per_beat": 384,
@@ -153,8 +189,14 @@
       "id": "guitarset-03_Funk1-114-Ab_solo-beat-this",
       "route_status": "ok",
       "status": "ok",
-      "reference": [4, 4],
-      "output": [4, 4],
+      "reference": [
+        4,
+        4
+      ],
+      "output": [
+        4,
+        4
+      ],
       "matches": true,
       "later_output_changes": [],
       "output_ticks_per_beat": 384,
@@ -181,8 +223,14 @@
       "id": "guitarset-03_Funk1-114-Ab_comp-beat-this",
       "route_status": "ok",
       "status": "ok",
-      "reference": [4, 4],
-      "output": [4, 4],
+      "reference": [
+        4,
+        4
+      ],
+      "output": [
+        4,
+        4
+      ],
       "matches": true,
       "later_output_changes": [],
       "output_ticks_per_beat": 384,
@@ -209,8 +257,14 @@
       "id": "guitarset-04_Jazz1-130-D_solo-beat-this",
       "route_status": "ok",
       "status": "ok",
-      "reference": [4, 4],
-      "output": [4, 4],
+      "reference": [
+        4,
+        4
+      ],
+      "output": [
+        4,
+        4
+      ],
       "matches": true,
       "later_output_changes": [],
       "output_ticks_per_beat": 384,
@@ -237,8 +291,14 @@
       "id": "guitarset-04_Jazz1-130-D_comp-beat-this",
       "route_status": "ok",
       "status": "ok",
-      "reference": [4, 4],
-      "output": [4, 4],
+      "reference": [
+        4,
+        4
+      ],
+      "output": [
+        4,
+        4
+      ],
       "matches": true,
       "later_output_changes": [],
       "output_ticks_per_beat": 384,
@@ -265,8 +325,14 @@
       "id": "guitarset-05_SS1-100-C#_solo-beat-this",
       "route_status": "ok",
       "status": "ok",
-      "reference": [4, 4],
-      "output": [4, 4],
+      "reference": [
+        4,
+        4
+      ],
+      "output": [
+        4,
+        4
+      ],
       "matches": true,
       "later_output_changes": [],
       "output_ticks_per_beat": 384,
@@ -293,8 +359,14 @@
       "id": "guitarset-05_SS1-100-C#_comp-beat-this",
       "route_status": "ok",
       "status": "ok",
-      "reference": [4, 4],
-      "output": [4, 4],
+      "reference": [
+        4,
+        4
+      ],
+      "output": [
+        4,
+        4
+      ],
       "matches": true,
       "later_output_changes": [],
       "output_ticks_per_beat": 384,
