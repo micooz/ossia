@@ -20,6 +20,52 @@ regular run prints all results even when they reveal a mismatch. The input hashe
 complete converter and probe logs are included in the JSON output. No network,
 model, existing data directory or Python package is required.
 
+## Measure timing against an original score
+
+Check the source image and its reference transcription for matching page
+boundaries and bar order first. Compare one recognized partwise MusicXML file
+at a time and keep the detailed results local.
+
+```sh
+out="$(mktemp -d "$PWD/.bench/musicxml-bars.XXXXXXXX")"
+python3 benchmarks/cases/musicxml/run.py \
+  --desktop target/debug/ossia-desktop \
+  --lilypond-bin vendor/lilypond/2.26.0-darwin-arm64/bin \
+  --only-inputs --reference original.musicxml \
+  --output "$out/result.json" recognized.musicxml
+```
+
+Each converter's `measure_timing` compares three pairs. `recognized` measures
+OMR against the reference, `preserved` measures the output against OMR, and
+`rendered` measures the output against the reference. The XML reader tracks
+the furthest position reached in each part, including forwards and events
+before a backup. Output boundaries come from LilyPond's score clock and
+measure position. Neither converter supplies the expected bar lengths.
+
+The comparison matches written pitch and local onset (`onset`), then also
+requires the written event duration (`duration`). It counts duplicate
+noteheads and both ends of ties separately. Times are exact fractions of a
+quarter note. It excludes grace notes, rests and silent hidden slur helpers,
+and ignores voice and staff assignment. `rendered.absolute` compares pitch
+and onset from the start of the score, so one overfull bar can shift every
+later onset. This measures notation events before MIDI performance effects.
+
+Inspect `bars` for the signed output minus reference `start_error` and
+`length_error`, and each part's `input_lengths`. The `lost` and `gained`
+counts track which reference matches disappeared or appeared in conversion.
+Bar ordinals include pickups. There is no realignment around missing bars.
+Use `--reference-bars N` only for a manually verified common prefix. It is
+required for differing XML bar counts. Reference parts must agree on each
+evaluated bar length. Use `--allow-shared-unit` to fill missing OMR divisions
+only when all declared units agree. Affected parts are listed in
+`inferred_divisions_parts` starting at 1.
+
+Incomplete timing comparisons exit with an error. Scores have no acceptance
+threshold and leave the existing `--check` criteria unchanged. This mode
+cannot be combined with `--report`.
+
+## Focused fixtures
+
 The suite also runs `fixtures/debussy-f10-forward.musicxml` and
 `fixtures/debussy-f21-forward.musicxml` separately using `--only-inputs`.
 They reduce Copisteria revision `935a273ac188f733af745639a741adaaa180b118`

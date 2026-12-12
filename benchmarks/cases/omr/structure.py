@@ -5,7 +5,7 @@ from fractions import Fraction
 import xml.etree.ElementTree as ET
 
 
-def page(path, numbers=None):
+def page(path, numbers=None, *, allow_shared_unit=False):
     root = ET.parse(path).getroot()
     if root.tag != "score-partwise":
         raise ValueError("expected partwise MusicXML")
@@ -25,12 +25,19 @@ def page(path, numbers=None):
     if len(set(counts)) != 1 or not counts[0]:
         raise ValueError("parts have incompatible measure counts")
     events = [Counter() for _ in range(counts[0])]
+    lengths = [[] for _ in events]
+    shared = None
+    if allow_shared_unit:
+        units = {int(el.text) for el in root.findall("part/measure/attributes/divisions")}
+        if len(units) == 1:
+            shared = units.pop()
+    inferred = []
     staff_counts, grace_notes = [], 0
     for measures in lists:
         divisions = None
         staves = 1
         for index, measure in enumerate(measures):
-            cursor = Fraction(0)
+            cursor = high = Fraction(0)
             previous = None
             for element in measure:
                 if element.tag == "attributes":
@@ -45,6 +52,9 @@ def page(path, numbers=None):
                         grace_notes += 1
                         continue
                     duration = element.findtext("duration")
+                    if divisions is None and shared is not None and shared > 0:
+                        divisions = shared
+                        inferred.append(len(staff_counts) + 1)
                     if divisions is None or duration is None:
                         raise ValueError("event duration is unavailable")
                     length = Fraction(int(duration), divisions)
@@ -56,6 +66,7 @@ def page(path, numbers=None):
                             raise ValueError("backup precedes measure")
                     elif element.tag == "forward":
                         cursor += length
+                        high = max(high, cursor)
                     else:
                         chord = element.find("chord") is not None
                         if chord and previous is None:
@@ -64,6 +75,7 @@ def page(path, numbers=None):
                         if not chord:
                             previous = onset
                             cursor += length
+                        high = max(high, onset + length)
                         staff = element.findtext("staff")
                         if staff is not None:
                             staves = max(staves, int(staff))
@@ -78,8 +90,10 @@ def page(path, numbers=None):
                         else:
                             raise ValueError("unsupported unpitched note")
                         events[index][(str(onset), key, str(length))] += 1
+            lengths[index].append(str(high))
         staff_counts.append(staves)
     return {"events": events, "part_count": len(parts), "staff_counts": staff_counts,
+            "lengths": lengths, "inferred_divisions_parts": inferred,
             "measure_count": counts[0], "grace_notes_excluded": grace_notes}
 
 

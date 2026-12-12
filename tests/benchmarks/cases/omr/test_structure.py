@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from structure import align_exact_measures, compare
+from structure import align_exact_measures, compare, page
 from collections import Counter
 
 
@@ -24,6 +24,15 @@ def note(step):
 
 
 class StructureTest(unittest.TestCase):
+    def test_part_lengths_follow_the_furthest_event_before_backup(self):
+        first = (note("C") + '<forward><duration>5</duration></forward>'
+                 '<backup><duration>7</duration></backup>' + note("D"))
+        second = note("E") + note("G").replace("<note>", "<note><chord/>")
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "input.xml"
+            path.write_text(document([measure(first), measure(second)]))
+            self.assertEqual(page(path)["lengths"], [["7/2", "1"]])
+
     def test_unique_measures_can_anchor_missing_bar_without_scoring_unaligned(self):
         a, b, c = (Counter({(letter,): 1}) for letter in "abc")
         result = align_exact_measures([a, b, c], [a, c])

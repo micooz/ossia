@@ -111,10 +111,22 @@ def main():
     parser.add_argument("--lilypond-bin", required=True, type=Path, help="Bundled LilyPond bin directory")
     parser.add_argument("--output", type=Path, help="Write JSON results here")
     parser.add_argument("--report", type=Path, help="Replace a sanitized, provenance-bearing summary")
+    parser.add_argument("--reference", type=Path, help="Original MusicXML for one recognized page")
+    parser.add_argument("--reference-bars", type=int, help="Verified common prefix length in measures")
+    parser.add_argument("--allow-shared-unit", action="store_true",
+                        help="Use a single unambiguous divisions value for missing OMR units")
     parser.add_argument("--check", action="store_true", help="Fail if measured events or required feature markers do not match")
     parser.add_argument("--only-inputs", action="store_true", help="Use only the explicitly supplied inputs")
     parser.add_argument("inputs", nargs="*", type=Path, help="Additional MusicXML files")
     args = parser.parse_args()
+    if args.reference:
+        if not args.only_inputs or len(args.inputs) != 1 or args.report:
+            parser.error("--reference requires --only-inputs with one input and no --report")
+        if args.reference_bars is not None and args.reference_bars <= 0:
+            parser.error("--reference-bars must be positive")
+        from measure_timing import compare
+    elif args.reference_bars is not None or args.allow_shared_unit:
+        parser.error("--reference-bars and --allow-shared-unit require --reference")
     if args.report and not args.output:
         parser.error("--report requires --output to retain the complete results")
     if args.report and args.output.resolve() == args.report.resolve():
@@ -165,6 +177,15 @@ def main():
                 if probe.returncode == 0 and (directory / "notation.jsonl").exists():
                     events = [json.loads(line) for line in (directory / "notation.jsonl").read_text().splitlines()]
                     row["probe_rejections"] = [event for event in events if event[0] == "reject"]
+                    if args.reference:
+                        row["reference_sha256"] = digest(args.reference)
+                        try:
+                            row["measure_timing"] = compare(
+                                args.reference, directory / "input.musicxml", events,
+                                source=text, count=args.reference_bars, allow_shared_unit=args.allow_shared_unit,
+                            )
+                        except (ValueError, KeyError, TypeError, IndexError, ZeroDivisionError, ET.ParseError) as error:
+                            row["measure_timing_error"] = str(error)
                     if not row["probe_rejections"]:
                         try:
                             xml = ET.parse(directory / "input.musicxml").getroot()
@@ -184,6 +205,8 @@ def main():
         write_report(args.report, {"schema_version": 1, **provenance,
                                    "check_passed": passed, "cases": report_cases(results)})
     print("OSSIA_BENCHMARK_FINISHED", file=sys.stderr, flush=True)
+    if args.reference and any("measure_timing" not in row for row in results):
+        sys.exit("Incomplete measure timing comparison. See converter and probe results.")
     if args.check and not passed:
         sys.exit(1)
 
