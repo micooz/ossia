@@ -29,7 +29,8 @@ async fn update_metadata_changes_only_the_library_title() {
         Some(
             format!(
                 "{}/scores?documentId={}",
-                f.runtime.info.web_base_url, f.doc.document_id
+                f.runtime.info().web_base_url,
+                f.doc.document_id
             )
             .as_str()
         )
@@ -52,7 +53,11 @@ async fn update_metadata_changes_only_the_library_title() {
 
     let events = f
         .runtime
-        .events(Some(f.doc.document_id), &f.runtime.info.instance_id, cursor)
+        .events(
+            Some(f.doc.document_id),
+            &f.runtime.info().instance_id,
+            cursor,
+        )
         .unwrap();
     assert_eq!(
         events

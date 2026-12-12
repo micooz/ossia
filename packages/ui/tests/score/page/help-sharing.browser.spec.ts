@@ -266,3 +266,32 @@ test('QR panel opens the current score LAN link and remains scannable in dark mo
   await expect(panel).toBeHidden();
   await expect(page.getByRole('main')).toBeFocused();
 });
+
+test('the open QR panel follows LAN address changes and reconnects', async ({ context, page }) => {
+  const options = { webBaseUrl: 'http://192.168.1.20:3211' };
+  const runtime = await mockScoreRuntime(context, options);
+  await page.goto(`/scores?documentId=${firstId}`);
+  const trigger = page.getByRole('button', { name: '二维码', exact: true });
+  await trigger.click();
+  const code = page.locator('[data-qr-url]');
+  const checkUrl = () =>
+    expect(code).toHaveAttribute(
+      'data-qr-url',
+      `${options.webBaseUrl}/scores?documentId=${firstId}`,
+    );
+  await checkUrl();
+
+  options.webBaseUrl = 'http://10.0.0.4:3211';
+  runtime.emit('web-access-changed');
+  await checkUrl();
+
+  options.webBaseUrl = 'http://localhost:3211';
+  runtime.emit('web-access-changed');
+  await expect(code).toHaveCount(0);
+  await expect(page.getByRole('button', { name: '请先在桌面设置中开启局域网访问' })).toBeDisabled();
+
+  options.webBaseUrl = 'http://10.0.0.5:3211';
+  runtime.emit('web-access-changed');
+  await trigger.click();
+  await checkUrl();
+});

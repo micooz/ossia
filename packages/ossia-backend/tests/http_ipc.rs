@@ -15,7 +15,7 @@ async fn browser_diagnostics_validate_origin_payload_and_rate() {
     let base = format!("http://127.0.0.1:{}", listener.local_addr().unwrap().port());
     let runtime = Runtime::new(library, Arc::new(Engine::default()), base.clone());
     let server = tokio::spawn(async move {
-        axum::serve(listener, http::router(runtime, None, None, Vec::new()))
+        axum::serve(listener, http::router(runtime, None, None))
             .await
             .unwrap()
     });
@@ -89,7 +89,7 @@ async fn language_route_persists_and_broadcasts_only_valid_changes() {
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let base = format!("http://127.0.0.1:{}", listener.local_addr().unwrap().port());
     let runtime = Runtime::new(library, Arc::new(Engine::default()), base.clone());
-    let app = http::router(runtime.clone(), None, None, Vec::new());
+    let app = http::router(runtime.clone(), None, None);
     let server = tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
     let client = reqwest::Client::new();
     let before = runtime.agent_status().unwrap();
@@ -136,12 +136,7 @@ async fn http_document_routes_support_localhost_without_tokens_or_views() {
     let ipv4 = format!("http://127.0.0.1:{port}");
     let runtime = Runtime::new(library, engine, base.clone());
     let scheduler = tokio::spawn(runtime.clone().schedule());
-    let app = http::router(
-        runtime.clone(),
-        None,
-        Some("http://127.0.0.1:5173".into()),
-        Vec::new(),
-    );
+    let app = http::router(runtime.clone(), None, Some("http://127.0.0.1:5173".into()));
     let server = tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
     let client = reqwest::Client::new();
     let api = format!("{base}/api/v1");
@@ -853,7 +848,7 @@ async fn http_boundary_accepts_configured_lan_hosts_and_origins() {
     let base = format!("http://192.168.1.20:{port}");
     let runtime = Runtime::new(library, engine, base.clone());
     let scheduler = tokio::spawn(runtime.clone().schedule());
-    let app = http::router(runtime.clone(), None, None, vec!["192.168.1.20".into()]);
+    let app = http::router(runtime.clone(), None, None);
     let server = tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
     let client = reqwest::Client::new();
     let local = format!("http://127.0.0.1:{port}");
@@ -913,7 +908,6 @@ async fn dev_scores_route_redirects_to_vite_origin() {
         runtime.clone(),
         Some(web.path().to_owned()),
         Some("http://127.0.0.1:5173".into()),
-        Vec::new(),
     );
     let server = tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
     let client = reqwest::Client::builder()
@@ -958,12 +952,7 @@ async fn scores_route_serves_the_spa_and_old_score_route_is_absent() {
     let base = format!("http://localhost:{port}");
     let runtime = Runtime::new(library, engine, base.clone());
     let scheduler = tokio::spawn(runtime.clone().schedule());
-    let app = http::router(
-        runtime.clone(),
-        Some(web.path().to_owned()),
-        None,
-        Vec::new(),
-    );
+    let app = http::router(runtime.clone(), Some(web.path().to_owned()), None);
     let server = tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
     let client = reqwest::Client::new();
     let home = client.get(&base).send().await.unwrap();

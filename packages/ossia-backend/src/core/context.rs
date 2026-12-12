@@ -5,7 +5,10 @@ mod selection;
 
 impl Runtime {
     pub(crate) fn document_url(&self, document: DocumentId) -> String {
-        format!("{}/scores?documentId={document}", self.info.web_base_url)
+        format!(
+            "{}/scores?documentId={document}",
+            self.web_access().base_url
+        )
     }
 
     pub fn observe(&self, document: DocumentId) -> Result<DocumentState> {
@@ -126,7 +129,7 @@ impl Runtime {
             });
         let edit_activity = self.library.edit_activity(document_id)?;
         Ok(DocumentContext {
-            instance_id: self.info.instance_id.clone(),
+            instance_id: self.local_info.instance_id.clone(),
             seq,
             document,
             selection,
@@ -216,7 +219,7 @@ impl Runtime {
         after: u64,
     ) -> Result<Vec<RuntimeEvent>> {
         let state = self.state();
-        if instance != self.info.instance_id
+        if instance != self.local_info.instance_id
             || after > state.seq
             || state
                 .events

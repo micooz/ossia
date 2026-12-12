@@ -476,7 +476,8 @@ async fn list_history_and_job_sections_are_compact_and_paged() {
         Some(
             format!(
                 "{}/scores?documentId={}",
-                f.runtime.info.web_base_url, f.doc.document_id
+                f.runtime.info().web_base_url,
+                f.doc.document_id
             )
             .as_str()
         )

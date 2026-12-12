@@ -1,3 +1,6 @@
+#[cfg(test)]
+extern crate self as ossia_backend;
+
 mod models;
 pub use models::{
     audio_models, audiveris, beat_this, copisteria, dependency_updates, duet, homr, mobimml_piano,

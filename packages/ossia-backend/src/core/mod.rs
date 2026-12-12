@@ -1,6 +1,7 @@
 mod audio;
 pub(super) mod model_services;
 mod worker;
+use crate::runtime::web_access::WebAccess;
 use crate::*;
 use ossia_engine::{CompileOptions, RunContext};
 use ossia_library::{BeginEditRequest, CommitRequest, EngineBackend, Library};
@@ -64,7 +65,8 @@ pub struct Runtime {
     pub(crate) documentation_cache: std::sync::RwLock<Option<DocumentationStatus>>,
     pub library: Arc<Library>,
     pub engine: Arc<dyn EngineBackend>,
-    pub info: RuntimeInfo,
+    pub(crate) local_info: RuntimeInfo,
+    web_access: std::sync::RwLock<Arc<WebAccess>>,
     state: Mutex<State>,
     analysis: Mutex<analysis::AnalysisCache>,
     ui_language: std::sync::RwLock<Option<UiLanguage>>,
@@ -109,6 +111,15 @@ impl Runtime {
         engine: Arc<dyn EngineBackend>,
         web_base_url: String,
     ) -> Arc<Self> {
+        let access = WebAccess::fixed(web_base_url);
+        Self::with_web_access(library, engine, access)
+    }
+
+    pub(crate) fn with_web_access(
+        library: Library,
+        engine: Arc<dyn EngineBackend>,
+        access: WebAccess,
+    ) -> Arc<Self> {
         Arc::new(Self {
             browser_diagnostics: Mutex::new(VecDeque::new()),
             documentation: std::sync::RwLock::new(Err(invalid(
@@ -116,13 +127,13 @@ impl Runtime {
             ))),
             documentation_resources: std::sync::RwLock::new(None),
             documentation_cache: std::sync::RwLock::new(None),
-            info: RuntimeInfo {
+            local_info: RuntimeInfo {
                 runtime_version: env!("CARGO_PKG_VERSION").into(),
                 protocol_version: PROTOCOL_VERSION,
                 schema_version: SCHEMA_VERSION,
                 instance_id: uuid::Uuid::new_v4().to_string(),
                 home: path_text(library.home()),
-                web_base_url,
+                web_base_url: access.browser_url.clone(),
                 capabilities: vec![
                     "documents".into(),
                     "conversion".into(),
@@ -151,6 +162,7 @@ impl Runtime {
                     "storage".into(),
                 ],
             },
+            web_access: std::sync::RwLock::new(Arc::new(access)),
             library: Arc::new(library),
             engine,
             analysis: Mutex::new(analysis::AnalysisCache::default()),
@@ -172,6 +184,33 @@ impl Runtime {
             maintenance: AtomicBool::new(false),
             last_maintenance: Mutex::new(Instant::now()),
         })
+    }
+
+    /// Current runtime metadata with the address advertised to other devices.
+    pub fn info(&self) -> RuntimeInfo {
+        RuntimeInfo {
+            web_base_url: self.web_access().base_url.clone(),
+            ..self.local_info.clone()
+        }
+    }
+
+    pub(crate) fn web_access(&self) -> Arc<WebAccess> {
+        self.web_access
+            .read()
+            .expect("web access lock poisoned")
+            .clone()
+    }
+
+    pub(crate) fn update_web_access(&self, next: WebAccess) {
+        let current = self.web_access();
+        if *current == next {
+            return;
+        }
+        let url_changed = current.base_url != next.base_url;
+        *self.web_access.write().expect("web access lock poisoned") = Arc::new(next);
+        if url_changed {
+            self.emit("web-access-changed", None, None, json!({}));
+        }
     }
 
     fn state(&self) -> std::sync::MutexGuard<'_, State> {
@@ -251,7 +290,7 @@ impl Runtime {
         state.seq += 1;
         let seq = state.seq;
         state.events.push_back(RuntimeEvent {
-            instance_id: self.info.instance_id.clone(),
+            instance_id: self.local_info.instance_id.clone(),
             seq,
             r#type: kind.into(),
             document_id: document,

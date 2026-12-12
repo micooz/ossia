@@ -182,7 +182,7 @@ impl Runtime {
             },
             runtime: RuntimeHealth {
                 ok: true,
-                info: Some(self.info.clone()),
+                info: Some(self.info()),
                 error: None,
             },
             documentation: Some(documentation),
@@ -201,10 +201,10 @@ impl Runtime {
             })
             .collect::<Vec<_>>();
         Ok(AgentStatus {
-            runtime: self.info.clone(),
+            runtime: self.info(),
             engine_build_id: self.engine.build_id().into(),
             document_count: self.library.document_count()?,
-            instance_id: self.info.instance_id.clone(),
+            instance_id: self.local_info.instance_id.clone(),
             seq,
             jobs,
             documentation: self.documentation_status(),

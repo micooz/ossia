@@ -272,7 +272,7 @@ fn rpc_response(result: Result<Value>) -> RpcResponse {
 
 pub fn dispatch(runtime: &Runtime, method: &str, params: Value) -> Result<Value> {
     match method {
-        "handshake" => value(&runtime.info),
+        "handshake" => value(runtime.info()),
         "guide" => {
             let args: crate::guide::GuideArgs = decode(params)?;
             value(crate::guide::document(
@@ -313,6 +313,7 @@ pub fn dispatch(runtime: &Runtime, method: &str, params: Value) -> Result<Value>
         "management-archived-scores" => value(runtime.management_archived_scores(decode(params)?)?),
         "management-score-preview" => value(runtime.management_score_preview(decode(params)?)?),
         "management-archive-score" => value(runtime.management_archive_score(decode(params)?)?),
+        "management-service-url" => value(&runtime.local_info.web_base_url),
         "management-score-url" => value(runtime.management_score_url(decode(params)?)?),
         "model_services" => value(runtime.model_catalog(decode(params)?)?),
         "midi_notes" => {
@@ -403,6 +404,15 @@ pub fn dispatch(runtime: &Runtime, method: &str, params: Value) -> Result<Value>
         )),
         _ => Err(invalid("unknown runtime operation")),
     }
+}
+
+pub(crate) fn publish_discovery(home: &Path, discovery: &ipc::Discovery) -> Result<()> {
+    let run = home.join("run");
+    let mut temp = tempfile::NamedTempFile::new_in(&run).map_err(storage)?;
+    serde_json::to_writer(&mut temp, discovery).map_err(storage)?;
+    temp.as_file().sync_all().map_err(storage)?;
+    temp.persist(run.join("runtime.json")).map_err(storage)?;
+    Ok(())
 }
 
 pub fn read_discovery(home: &Path) -> Result<Discovery> {

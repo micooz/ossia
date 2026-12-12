@@ -70,7 +70,11 @@ async fn annotations_are_independent_from_selection_and_report_both_counts() {
     assert_eq!(context.annotation_regions[0].target, measure(0, 2));
     let events = f
         .runtime
-        .events(Some(f.doc.document_id), &f.runtime.info.instance_id, cursor)
+        .events(
+            Some(f.doc.document_id),
+            &f.runtime.info().instance_id,
+            cursor,
+        )
         .unwrap();
     let selection_event = events
         .iter()
@@ -84,7 +88,11 @@ async fn annotations_are_independent_from_selection_and_report_both_counts() {
     f.runtime.clear_selection(f.doc.document_id).unwrap();
     let events = f
         .runtime
-        .events(Some(f.doc.document_id), &f.runtime.info.instance_id, cursor)
+        .events(
+            Some(f.doc.document_id),
+            &f.runtime.info().instance_id,
+            cursor,
+        )
         .unwrap();
     let selection_event = events
         .iter()
@@ -116,7 +124,8 @@ async fn annotation_only_context_remains_available_to_the_agent() {
         agent.document.url,
         format!(
             "{}/scores?documentId={}",
-            f.runtime.info.web_base_url, f.doc.document_id
+            f.runtime.info().web_base_url,
+            f.doc.document_id
         )
     );
     assert_eq!(
@@ -291,7 +300,11 @@ async fn any_source_hash_change_clears_selection_and_annotations() {
     let context = f.runtime.context(f.doc.document_id).unwrap();
     let events = f
         .runtime
-        .events(Some(f.doc.document_id), &f.runtime.info.instance_id, cursor)
+        .events(
+            Some(f.doc.document_id),
+            &f.runtime.info().instance_id,
+            cursor,
+        )
         .unwrap();
     let selection_event = events
         .iter()
@@ -334,12 +347,16 @@ async fn events_are_runtime_wide_or_filtered_to_one_document() {
         .emit("second", Some(second.document_id), None, json!({}));
     let all = f
         .runtime
-        .events(None, &f.runtime.info.instance_id, cursor)
+        .events(None, &f.runtime.info().instance_id, cursor)
         .unwrap();
     assert_eq!(all.len(), 3);
     let first = f
         .runtime
-        .events(Some(f.doc.document_id), &f.runtime.info.instance_id, cursor)
+        .events(
+            Some(f.doc.document_id),
+            &f.runtime.info().instance_id,
+            cursor,
+        )
         .unwrap();
     assert!(first.iter().any(|event| event.r#type == "global"));
     assert!(first.iter().any(|event| event.r#type == "first"));

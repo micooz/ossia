@@ -23,7 +23,6 @@ use api::api;
 pub struct WebState {
     pub runtime: Arc<Runtime>,
     pub dev_origin: Option<String>,
-    pub allowed_hosts: Vec<String>,
 }
 
 impl IntoResponse for AppErrorResponse {
@@ -62,13 +61,11 @@ pub fn router(
     runtime: Arc<Runtime>,
     static_dir: Option<PathBuf>,
     dev_origin: Option<String>,
-    allowed_hosts: Vec<String>,
 ) -> Router {
     let dev_redirect = dev_origin.clone();
     let state = WebState {
         runtime,
         dev_origin,
-        allowed_hosts,
     };
     let mut app = Router::new()
         .route(
@@ -107,7 +104,8 @@ async fn boundary(State(state): State<WebState>, mut request: Request, next: Nex
         .insert(RequestId(request_id.clone()));
     let started = std::time::Instant::now();
     let operation = diagnostic_operation(request.method().as_str(), request.uri().path());
-    let base = state.runtime.info.web_base_url.as_str();
+    let access = state.runtime.web_access();
+    let base = access.base_url.as_str();
     let expected_port = Uri::try_from(base)
         .ok()
         .and_then(|uri| uri.port_u16())
@@ -116,7 +114,7 @@ async fn boundary(State(state): State<WebState>, mut request: Request, next: Nex
         .headers()
         .get(header::HOST)
         .and_then(|host| host.to_str().ok())
-        .is_some_and(|host| allowed_host(host, expected_port, &state.allowed_hosts));
+        .is_some_and(|host| allowed_host(host, expected_port, &access.allowed_hosts));
     if !valid_host {
         return rejected_request(&request_id, "host");
     }
@@ -124,7 +122,7 @@ async fn boundary(State(state): State<WebState>, mut request: Request, next: Nex
     if let Some(origin) = &origin {
         let allowed = origin.to_str().ok().is_some_and(|s| {
             state.dev_origin.as_deref() == Some(s)
-                || allowed_origin(s, expected_port, &state.allowed_hosts)
+                || allowed_origin(s, expected_port, &access.allowed_hosts)
         });
         if !allowed {
             return rejected_request(&request_id, "origin");

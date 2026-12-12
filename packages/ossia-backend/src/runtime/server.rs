@@ -1,7 +1,7 @@
+use super::web_access::{configured_listen, local_ipv4_addresses, resolve_web_access, watch_lan};
 use crate::*;
 use serde_json::json;
 use std::{
-    collections::BTreeSet,
     ffi::OsString,
     io::ErrorKind,
     net::{Ipv4Addr, Ipv6Addr},
@@ -20,156 +20,6 @@ pub struct Config {
     pub dev_origin: Option<String>,
     pub listen: Option<Ipv4Addr>,
     pub public_url: Option<String>,
-}
-
-#[derive(Debug)]
-struct WebAccess {
-    base_url: String,
-    allowed_hosts: Vec<String>,
-}
-
-fn configured_listen(explicit: Option<Ipv4Addr>, lan_access: bool) -> Ipv4Addr {
-    explicit.unwrap_or(if lan_access {
-        Ipv4Addr::UNSPECIFIED
-    } else {
-        Ipv4Addr::LOCALHOST
-    })
-}
-
-fn advertisable_lan_ipv4(address: Ipv4Addr) -> bool {
-    !address.is_loopback()
-        && !address.is_link_local()
-        && !address.is_unspecified()
-        && !address.is_broadcast()
-        && !address.is_multicast()
-}
-
-fn local_ipv4_addresses() -> Result<Vec<Ipv4Addr>> {
-    let mut addresses = if_addrs::get_if_addrs()
-        .map_err(storage)?
-        .into_iter()
-        .filter_map(|interface| match interface.addr {
-            if_addrs::IfAddr::V4(address) if advertisable_lan_ipv4(address.ip) => {
-                Some((interface.name, address.ip))
-            }
-            _ => None,
-        })
-        .collect::<Vec<_>>();
-    addresses
-        .sort_by_key(|(name, address)| (network_interface_rank(name, *address), address.octets()));
-    let mut seen = BTreeSet::new();
-    addresses.retain(|(_, address)| seen.insert(*address));
-    Ok(addresses.into_iter().map(|(_, address)| address).collect())
-}
-
-fn network_interface_rank(name: &str, address: Ipv4Addr) -> u8 {
-    let name = name.to_ascii_lowercase();
-    if ["utun", "tun", "tap", "tailscale", "wg", "vpn"]
-        .iter()
-        .any(|prefix| name.starts_with(prefix))
-    {
-        3
-    } else if name.starts_with("en")
-        || name.starts_with("eth")
-        || name.starts_with("wlan")
-        || name.contains("wi-fi")
-        || name.contains("ethernet")
-    {
-        0
-    } else if address.is_private() {
-        1
-    } else {
-        2
-    }
-}
-
-fn normalized_host(host: &str) -> String {
-    host.trim_start_matches('[')
-        .trim_end_matches(']')
-        .to_ascii_lowercase()
-}
-
-fn loopback_host(host: &str) -> bool {
-    host == "localhost"
-        || host == "::1"
-        || host
-            .parse::<Ipv4Addr>()
-            .is_ok_and(|address| address.is_loopback())
-}
-
-fn public_origin(url: &str, port: u16) -> Result<(String, String)> {
-    let uri: axum::http::Uri = url.parse().map_err(|_| invalid("invalid public URL"))?;
-    if uri.scheme_str() != Some("http")
-        || uri.port_u16() != Some(port)
-        || uri.path() != "/"
-        || uri.query().is_some()
-        || url.ends_with('/')
-    {
-        return Err(invalid(
-            "public URL must be an explicit HTTP origin with the backend port and no path",
-        ));
-    }
-    let host = uri
-        .host()
-        .ok_or_else(|| invalid("public URL has no host"))?;
-    Ok((url.to_string(), normalized_host(host)))
-}
-
-fn resolve_web_access(
-    explicit_listen: Option<Ipv4Addr>,
-    lan_access: bool,
-    public_url: Option<&str>,
-    local: &[Ipv4Addr],
-    port: u16,
-) -> Result<WebAccess> {
-    let listen = configured_listen(explicit_listen, lan_access);
-    if listen.is_loopback() && public_url.is_some() {
-        return Err(invalid("public URL requires a non-loopback listen address"));
-    }
-    let mut hosts = BTreeSet::from([
-        "127.0.0.1".to_string(),
-        "::1".to_string(),
-        "localhost".to_string(),
-    ]);
-    let (base_url, public_host) = if let Some(url) = public_url {
-        let (url, host) = public_origin(url, port)?;
-        if loopback_host(&host) {
-            return Err(invalid("public URL must not advertise a loopback host"));
-        }
-        (url, Some(host))
-    } else if listen.is_loopback() {
-        (format!("http://localhost:{port}"), None)
-    } else if listen.is_unspecified() {
-        let base_url = local
-            .iter()
-            .copied()
-            .find(|address| advertisable_lan_ipv4(*address))
-            .map_or_else(
-                || format!("http://localhost:{port}"),
-                |address| format!("http://{address}:{port}"),
-            );
-        (base_url, None)
-    } else {
-        (format!("http://{listen}:{port}"), None)
-    };
-    if let Some(host) = &public_host {
-        hosts.insert(host.clone());
-    }
-    if !listen.is_loopback() {
-        for address in local
-            .iter()
-            .filter(|address| advertisable_lan_ipv4(**address))
-        {
-            hosts.insert(address.to_string());
-        }
-        if !listen.is_unspecified() {
-            hosts.insert(listen.to_string());
-        }
-    }
-    Ok(WebAccess {
-        base_url,
-        allowed_hosts: hosts.into_iter().collect(),
-    })
 }
 
 pub fn resolve_home(explicit: Option<PathBuf>) -> Result<PathBuf> {
@@ -289,14 +139,8 @@ pub async fn serve(config: Config) -> Result<()> {
         .map_err(storage)
         .map_err(|error| startup_error("http", error))?
         .port();
-    let access = resolve_web_access(
-        config.listen,
-        ui_preferences.lan_access,
-        config.public_url.as_deref(),
-        &local,
-        port,
-    )
-    .map_err(|error| startup_error("http", error))?;
+    let access = resolve_web_access(listen, config.public_url.as_deref(), &local, port)
+        .map_err(|error| startup_error("http", error))?;
     let listener6 = match tokio::net::TcpListener::bind((Ipv6Addr::LOCALHOST, port)).await {
         Ok(listener) => Some(listener),
         Err(error)
@@ -317,13 +161,12 @@ pub async fn serve(config: Config) -> Result<()> {
             ))
         }
     };
-    let url = access.base_url.clone();
     let engine = crate::RuntimeEngine::new(
         engine,
         library.home().to_path_buf(),
         config.static_dir.as_ref().map(|path| path.join("audio")),
     );
-    let runtime = Runtime::new(library, Arc::new(engine), url);
+    let runtime = Runtime::with_web_access(library, Arc::new(engine), access);
     // The marker cannot outlive the library lock it identifies.
     struct ModelLeaseCapability {
         _marker: std::fs::File,
@@ -344,30 +187,18 @@ pub async fn serve(config: Config) -> Result<()> {
         ipc::endpoint(runtime.library.home()).map_err(|error| startup_error("ipc", error))?;
     let ipc_listener = ipc::listen(&endpoint).map_err(|error| startup_error("ipc", error))?;
     let discovery = ipc::Discovery {
-        runtime: runtime.info.clone(),
+        runtime: runtime.info(),
         endpoint: endpoint.to_string_lossy().into_owned(),
     };
-    let temp = run.join(format!("runtime-{}.tmp", runtime.info.instance_id));
-    std::fs::write(&temp, serde_json::to_vec(&discovery).map_err(storage)?).map_err(storage)?;
-    std::fs::OpenOptions::new()
-        .write(true)
-        .open(&temp)
-        .and_then(|f| f.sync_all())
-        .map_err(storage)?;
-    let discovery_path = run.join("runtime.json");
-    #[cfg(windows)]
-    if discovery_path.exists() {
-        std::fs::remove_file(&discovery_path).map_err(storage)?;
-    }
-    std::fs::rename(&temp, &discovery_path).map_err(storage)?;
+    ipc::publish_discovery(runtime.library.home(), &discovery)?;
     crate::diagnostics::event(
         "info",
         "backend.ready",
-        json!({"instanceId": runtime.info.instance_id}),
+        json!({"instanceId": runtime.local_info.instance_id}),
     );
     crate::startup_note(format!(
         "Ossia runtime {} at {}",
-        runtime.info.instance_id, runtime.info.web_base_url
+        runtime.local_info.instance_id, discovery.runtime.web_base_url
     ));
     let scheduler = tokio::spawn(runtime.clone().schedule());
     crate::starter::schedule(runtime.clone());
@@ -386,14 +217,18 @@ pub async fn serve(config: Config) -> Result<()> {
     });
     let ipc_runtime = runtime.clone();
     let ipc_task = tokio::spawn(async move { ipc::serve(ipc_runtime, ipc_listener).await });
-    let web = crate::http::router(
-        runtime.clone(),
-        config.static_dir,
-        config.dev_origin,
-        access.allowed_hosts,
-    );
+    let web = crate::http::router(runtime.clone(), config.static_dir, config.dev_origin);
     let stop_runtime = runtime.clone();
     let (shutdown_tx, shutdown_rx) = tokio::sync::watch::channel(false);
+    let lan_watcher = listen.is_unspecified().then(|| {
+        tokio::spawn(watch_lan(
+            runtime.clone(),
+            discovery,
+            port,
+            config.public_url,
+            shutdown_rx.clone(),
+        ))
+    });
     let shutdown = tokio::spawn(async move {
         let signal = shutdown_signal();
         tokio::pin!(signal);
@@ -436,6 +271,9 @@ pub async fn serve(config: Config) -> Result<()> {
         "backend.stop",
         json!({"phase": if http_result.is_err() { "http-error" } else { reason }}),
     );
+    if let Some(watcher) = lan_watcher {
+        watcher.await.map_err(storage)?;
+    }
     if let Some(http6) = http6 {
         http6.await.map_err(storage)?.map_err(storage)?;
     }
@@ -444,9 +282,9 @@ pub async fn serve(config: Config) -> Result<()> {
     let _ = watcher.await;
     let ipc_result = ipc_task.await.map_err(storage)?;
     if ipc::read_discovery(runtime.library.home())
-        .is_ok_and(|d| d.runtime.instance_id == runtime.info.instance_id)
+        .is_ok_and(|d| d.runtime.instance_id == runtime.local_info.instance_id)
     {
-        let _ = std::fs::remove_file(discovery_path);
+        let _ = std::fs::remove_file(run.join("runtime.json"));
     }
     http_result.map_err(storage)?;
     ipc_result
@@ -690,90 +528,5 @@ pub async fn doctor(config: &Config) -> Result<DoctorReport> {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::{
-        advertisable_lan_ipv4, configured_listen, network_interface_rank, process_alive,
-        resolve_web_access, Ipv4Addr,
-    };
-
-    #[test]
-    fn parent_liveness_distinguishes_current_and_impossible_pids() {
-        assert!(process_alive(std::process::id()));
-        assert!(!process_alive(u32::MAX));
-    }
-
-    #[test]
-    fn lan_access_prefers_the_first_private_address() {
-        let access = resolve_web_access(
-            None,
-            true,
-            None,
-            &[Ipv4Addr::new(192, 168, 1, 20), Ipv4Addr::new(10, 0, 0, 4)],
-            3211,
-        )
-        .unwrap();
-        assert_eq!(configured_listen(None, true), Ipv4Addr::UNSPECIFIED);
-        assert_eq!(access.base_url, "http://192.168.1.20:3211");
-        assert!(access.allowed_hosts.contains(&"192.168.1.20".into()));
-        assert!(access.allowed_hosts.contains(&"10.0.0.4".into()));
-    }
-
-    #[test]
-    fn physical_interfaces_rank_before_vpn_interfaces() {
-        assert!(
-            network_interface_rank("en0", Ipv4Addr::new(192, 168, 1, 20))
-                < network_interface_rank("utun4", Ipv4Addr::new(10, 0, 0, 4))
-        );
-        assert!(
-            network_interface_rank("Wi-Fi", Ipv4Addr::new(192, 168, 1, 20))
-                < network_interface_rank("bridge100", Ipv4Addr::new(192, 168, 64, 1))
-        );
-    }
-
-    #[test]
-    fn lan_access_skips_link_local_addresses() {
-        let link_local = Ipv4Addr::new(169, 254, 149, 186);
-        let private = Ipv4Addr::new(192, 168, 1, 20);
-        assert!(!advertisable_lan_ipv4(link_local));
-
-        let access = resolve_web_access(None, true, None, &[link_local, private], 3211).unwrap();
-        assert_eq!(access.base_url, "http://192.168.1.20:3211");
-        assert!(!access.allowed_hosts.contains(&link_local.to_string()));
-    }
-
-    #[test]
-    fn lan_access_without_a_lan_address_uses_loopback() {
-        assert_eq!(
-            resolve_web_access(None, true, None, &[], 3211)
-                .unwrap()
-                .base_url,
-            "http://localhost:3211"
-        );
-        assert_eq!(
-            resolve_web_access(None, true, None, &[Ipv4Addr::new(169, 254, 149, 186)], 3211,)
-                .unwrap()
-                .base_url,
-            "http://localhost:3211"
-        );
-    }
-
-    #[test]
-    fn invalid_public_urls_fail() {
-        assert!(resolve_web_access(
-            Some(Ipv4Addr::LOCALHOST),
-            false,
-            Some("http://example.test:3211"),
-            &[],
-            3211,
-        )
-        .is_err());
-        assert!(resolve_web_access(
-            Some(Ipv4Addr::UNSPECIFIED),
-            true,
-            Some("http://example.test:9"),
-            &[Ipv4Addr::new(192, 168, 1, 20)],
-            3211,
-        )
-        .is_err());
-    }
-}
+#[path = "../../tests/runtime/server.rs"]
+mod tests;

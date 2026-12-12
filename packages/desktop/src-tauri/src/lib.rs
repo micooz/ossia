@@ -340,13 +340,9 @@ async fn management_skills_change(
 
 #[tauri::command]
 async fn management_open_service(state: tauri::State<'_, Management>) -> Result<()> {
-    let runtime = snapshot(&config(&state)?).await.runtime.ok_or_else(|| {
-        AppError::new(
-            ErrorCode::RuntimeUnavailable,
-            "local service is not running",
-        )
-    })?;
-    tauri::async_runtime::spawn_blocking(move || open_external(&runtime.web_base_url))
+    let url: String =
+        management_runtime_call(&config(&state)?, "management-service-url", json!({})).await?;
+    tauri::async_runtime::spawn_blocking(move || open_external(&url))
         .await
         .map_err(storage)?
 }

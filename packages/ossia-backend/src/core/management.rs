@@ -123,7 +123,10 @@ impl Runtime {
     pub fn management_score_url(&self, args: DocumentIdArgs) -> Result<String> {
         self.available()?;
         self.library.get_document(args.document_id)?;
-        Ok(self.document_url(args.document_id))
+        Ok(format!(
+            "{}/scores?documentId={}",
+            self.local_info.web_base_url, args.document_id
+        ))
     }
 }
 

@@ -357,7 +357,7 @@ async fn playback_endpoint_returns_verified_timeline_for_a_recorded_render() {
     assert_eq!(playback.notes[0].start_seconds, 0.0);
 
     let server = tokio::spawn(async move {
-        axum::serve(listener, http::router(runtime, None, None, Vec::new()))
+        axum::serve(listener, http::router(runtime, None, None))
             .await
             .unwrap()
     });

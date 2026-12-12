@@ -56,7 +56,8 @@ async fn delete_trash_untrash_and_purge_preserve_dirty_source_until_explicit_pur
         Some(
             format!(
                 "{}/scores?documentId={}",
-                f.runtime.info.web_base_url, f.doc.document_id
+                f.runtime.info().web_base_url,
+                f.doc.document_id
             )
             .as_str()
         )
@@ -98,7 +99,11 @@ async fn delete_trash_untrash_and_purge_preserve_dirty_source_until_explicit_pur
         .is_empty());
     let events = f
         .runtime
-        .events(Some(f.doc.document_id), &f.runtime.info.instance_id, cursor)
+        .events(
+            Some(f.doc.document_id),
+            &f.runtime.info().instance_id,
+            cursor,
+        )
         .unwrap();
     assert_eq!(
         events
