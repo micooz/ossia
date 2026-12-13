@@ -237,6 +237,11 @@ for (const model of [
     command: 'management_mobimml_piano_status',
   },
   {
+    page: '音频转谱',
+    name: '启用 DuET 钢琴 MIDI 转写模型',
+    command: 'management_duet_status',
+  },
+  {
     page: '乐谱识别',
     name: '启用 Real-ESRGAN 图片高清化模型',
     command: 'management_realesrgan_status',
@@ -383,6 +388,79 @@ test('Copisteria keeps its state while refreshing after navigation', async ({ pa
     (window as unknown as Window & { releaseCopisteria: () => void }).releaseCopisteria(),
   );
   await expect(switchControl).not.toBeChecked();
+});
+
+test('background checks leave room for other IPC and skip queued reads on a hidden panel', async ({
+  page,
+}) => {
+  await mockManagement(page);
+  await page.clock.install();
+  await page.goto('/main.html');
+  const requests: string[] = [];
+  await page.exposeFunction('recordRead', (command: string) => requests.push(command));
+  await page.evaluate(() => {
+    type Bridge = { invoke: (command: string, args?: unknown) => Promise<unknown> };
+    const host = window as Window & {
+      __TAURI_INTERNALS__?: Bridge;
+      recordRead?: (command: string) => Promise<void>;
+      releaseReads?: () => void;
+    };
+    const bridge = host.__TAURI_INTERNALS__!;
+    const invoke = bridge.invoke;
+    const held = new Promise<void>((resolve) => {
+      host.releaseReads = resolve;
+    });
+    bridge.invoke = async (command, args) => {
+      if (command === 'management_status') await host.recordRead?.(command);
+      if (command.endsWith('_status') && command !== 'management_status') {
+        await host.recordRead?.(command);
+        await held;
+      }
+      return invoke(command, args);
+    };
+  });
+  await page.getByRole('button', { name: '音频转谱', exact: true }).click();
+  await page.clock.fastForward(2500);
+  await expect.poll(() => requests.includes('management_status')).toBe(true);
+  const audio = () =>
+    requests.filter((name) =>
+      [
+        'management_muscriptor_status',
+        'management_mobimml_piano_status',
+        'management_duet_status',
+        'management_beat_this_status',
+      ].includes(name),
+    );
+  expect(audio()).toHaveLength(3);
+  await page.getByRole('button', { name: '乐谱识别', exact: true }).click();
+  await page.evaluate(() => (window as Window & { releaseReads?: () => void }).releaseReads?.());
+  await expect(page.getByRole('switch', { name: '启用 Copisteria 模型' })).toBeVisible();
+  expect(audio()).toHaveLength(3);
+});
+
+test('slow model checks survive polling and panel switches without duplicate requests', async ({
+  page,
+}) => {
+  await mockManagement(page);
+  await page.clock.install();
+  await page.goto('/main.html');
+  await page.evaluate(() =>
+    (window as Window & { holdMuscriptorStatus?: () => void }).holdMuscriptorStatus?.(),
+  );
+  const audio = page.getByRole('button', { name: '音频转谱', exact: true });
+  const muscriptor = page.getByRole('switch', { name: '启用 MuScriptor 模型' });
+  await audio.click();
+  await expect(page.getByRole('switch', { name: '启用 Beat This! 拍点检测模型' })).toBeVisible();
+  await page.clock.fastForward(2500);
+  await expect(muscriptor).toHaveCount(0);
+  await page.getByRole('button', { name: '乐谱识别', exact: true }).click();
+  await expect(page.getByRole('switch', { name: '启用 Copisteria 模型' })).toBeVisible();
+  await audio.click();
+  await expect(muscriptor).toHaveCount(0);
+  await page.evaluate(() =>
+    (window as Window & { releaseMuscriptorStatus?: () => boolean }).releaseMuscriptorStatus?.(),
+  );
+  await expect(muscriptor).toBeVisible();
 });
 
 test('audio settings keep their state while refreshing after navigation', async ({ page }) => {

@@ -1,11 +1,12 @@
 import { invoke } from '@tauri-apps/api/core';
 import { ExternalLink } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 
 import type { ToastKind } from '../../components/Toast.tsx';
-import { describe, describeModelError } from '../../errors.ts';
+import { describe } from '../../errors.ts';
 import type { HomrStatus } from '../../generated/protocol.ts';
 import { useI18n } from '../../i18n.tsx';
+import type { ModelControl } from '../hooks/useModelStatus.ts';
 import { DeleteDownloadButton } from './DeleteDownloadButton.tsx';
 import { formatBytes } from './ui.tsx';
 
@@ -14,58 +15,16 @@ const modelUrl = 'https://github.com/liebharc/homr/releases/tag/onnx_checkpoints
 export function HomrSettings({
   native,
   notify,
-  status,
-  setStatus,
+  control,
 }: {
   native: boolean;
   notify: (message: string, kind?: ToastKind) => void;
-  status: HomrStatus | null;
-  setStatus: (status: HomrStatus) => void;
+  control: ModelControl<HomrStatus>;
 }) {
   const { t } = useI18n();
-  const [busy, setBusy] = useState(false);
-  const busyRef = useRef(false);
-  const mounted = useRef(false);
-  const request = useRef(0);
-  const lastStatusError = useRef<string | null>(null);
+  const { status, busy, action } = control;
   const lastDownloadError = useRef<string | null>(null);
   const lastCleanupError = useRef<string | null>(null);
-
-  useEffect(() => {
-    mounted.current = true;
-    return () => {
-      mounted.current = false;
-    };
-  }, []);
-
-  useEffect(() => {
-    if (!native) return;
-    let active = true;
-    const poll = () => {
-      if (busyRef.current) return;
-      const id = ++request.current;
-      void invoke<HomrStatus>('management_homr_status')
-        .then((next) => {
-          if (active && id === request.current && !busyRef.current) {
-            setStatus(next);
-            lastStatusError.current = null;
-          }
-        })
-        .catch((error) => {
-          if (active && id === request.current && !busyRef.current) {
-            const message = describe(error);
-            if (message !== lastStatusError.current) notify(message, 'error');
-            lastStatusError.current = message;
-          }
-        });
-    };
-    poll();
-    const timer = window.setInterval(poll, 1000);
-    return () => {
-      active = false;
-      window.clearInterval(timer);
-    };
-  }, [native, notify, setStatus]);
 
   useEffect(() => {
     if (status?.error && status.error !== lastDownloadError.current) {
@@ -77,22 +36,6 @@ export function HomrSettings({
     }
     lastCleanupError.current = status?.cleanupError ?? null;
   }, [status, notify, t]);
-
-  async function action(command: string, args?: Record<string, unknown>) {
-    busyRef.current = true;
-    request.current++;
-    setBusy(true);
-    try {
-      await invoke(command, args);
-      const next = await invoke<HomrStatus>('management_homr_status');
-      if (mounted.current) setStatus(next);
-    } catch (error) {
-      notify(describeModelError(error, t('modelBackendIncompatible')), 'error');
-    } finally {
-      busyRef.current = false;
-      if (mounted.current) setBusy(false);
-    }
-  }
 
   return (
     <section className="settings-group" aria-labelledby="homr-title">

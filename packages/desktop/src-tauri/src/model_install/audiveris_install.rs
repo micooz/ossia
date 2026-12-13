@@ -24,15 +24,13 @@ use std::{
 
 static INSTALL_LOCK: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
 
-pub(crate) fn installed(home: &Path) -> Option<bool> {
-    if cfg!(any(
-        target_os = "macos",
-        all(target_os = "windows", target_arch = "x86_64")
-    )) {
-        Some(ossia_backend::audiveris::installed(home).is_some())
-    } else {
-        None
-    }
+pub(crate) const SUPPORTED: bool = cfg!(any(
+    target_os = "macos",
+    all(target_os = "windows", target_arch = "x86_64")
+));
+
+fn installed(home: &Path) -> Option<bool> {
+    SUPPORTED.then(|| ossia_backend::audiveris::installed(home).is_some())
 }
 
 #[derive(Clone, Default)]
@@ -52,16 +50,16 @@ struct Inner {
 
 impl AudiverisInstallManager {
     pub fn status(&self, home: &Path) -> AudiverisInstallStatus {
-        let state = self.inner.lock().unwrap_or_else(|error| error.into_inner());
-        let supported = installed(home).is_some();
         let version = ossia_backend::audiveris::installed(home).map(|(version, _)| version);
+        let target = ossia_backend::audiveris::TARGET_VERSION;
+        let state = self.inner.lock().unwrap_or_else(|error| error.into_inner());
         AudiverisInstallStatus {
             description_key: ossia_types::DependencyDescriptionKey::OmrLocalLicense,
-            supported,
+            supported: SUPPORTED,
             installed: version.is_some(),
             installed_version: version.map(str::to_owned),
-            target_version: supported.then(|| ossia_backend::audiveris::TARGET_VERSION.to_owned()),
-            update_available: self_update_available(home),
+            target_version: SUPPORTED.then(|| target.to_owned()),
+            update_available: ossia_backend::dependency_updates::is_update(version, target),
             downloading: state.downloading,
             progress: state.progress,
             error: state.error.clone(),

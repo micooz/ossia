@@ -43,12 +43,14 @@ impl AudiverisLanguageManager {
         home: &Path,
         selected: &[AudiverisLanguage],
     ) -> Vec<AudiverisLanguageStatus> {
-        let mut tasks = self.tasks.lock().unwrap_or_else(|error| error.into_inner());
         LANGUAGES
             .into_iter()
             .map(|language| {
-                let task = tasks.entry(language).or_default();
+                // Reading a full language pack must not block download progress or cancellation.
                 let current = version(home, language);
+                let installed = installed(home, language);
+                let mut tasks = self.tasks.lock().unwrap_or_else(|error| error.into_inner());
+                let task = tasks.entry(language).or_default();
                 AudiverisLanguageStatus {
                     description_key: match language {
                         AudiverisLanguage::Eng => ossia_types::DependencyDescriptionKey::OmrLanguageEnglishInstalledDescription,
@@ -56,7 +58,7 @@ impl AudiverisLanguageManager {
                     },
                     language,
                     enabled: selected.contains(&language),
-                    installed: installed(home, language),
+                    installed,
                     installed_version: current.map(str::to_owned),
                     target_version: ocr_data::target().version.to_owned(),
                     update_available: ossia_backend::dependency_updates::is_update(

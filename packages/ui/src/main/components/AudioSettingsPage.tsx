@@ -1,16 +1,18 @@
 import { invoke } from '@tauri-apps/api/core';
 import { ExternalLink } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 
 import type { ToastKind } from '../../components/Toast.tsx';
-import { describe, describeModelError } from '../../errors.ts';
+import { describe } from '../../errors.ts';
 import type {
   BeatThisStatus,
+  DuetStatus,
   MobimmlPianoStatus,
   MuscriptorInstallStatus,
   MuscriptorVariant,
 } from '../../generated/protocol.ts';
 import { useI18n } from '../../i18n.tsx';
+import type { ModelControl } from '../hooks/useModelStatus.ts';
 import { BeatThisSettings } from './BeatThisSettings.tsx';
 import { DownloadActions } from './DownloadActions.tsx';
 import { DuetSettings } from './DuetSettings.tsx';
@@ -42,66 +44,22 @@ const models: { id: MuscriptorVariant; label: string; size: string; source: stri
 export function AudioSettingsPage({
   native,
   notify,
-  status,
-  setStatus,
-  beatThisStatus,
-  setBeatThisStatus,
-  pianoStatus,
-  setPianoStatus,
+  muscriptor,
+  piano,
+  duet,
+  beatThis,
 }: {
   native: boolean;
   notify: (message: string, kind?: ToastKind) => void;
-  status: MuscriptorInstallStatus | null;
-  setStatus: (status: MuscriptorInstallStatus) => void;
-  beatThisStatus: BeatThisStatus | null;
-  setBeatThisStatus: (status: BeatThisStatus) => void;
-  pianoStatus: MobimmlPianoStatus | null;
-  setPianoStatus: (status: MobimmlPianoStatus) => void;
+  muscriptor: ModelControl<MuscriptorInstallStatus>;
+  piano: ModelControl<MobimmlPianoStatus>;
+  duet: ModelControl<DuetStatus>;
+  beatThis: ModelControl<BeatThisStatus>;
 }) {
   const { t } = useI18n();
-  const mounted = useRef(false);
-  const [busy, setBusy] = useState(false);
-  const busyRef = useRef(false);
-  const statusRequest = useRef(0);
-  const lastError = useRef<string | null>(null);
+  const { status, busy, action } = muscriptor;
   const lastModelErrors = useRef<Partial<Record<MuscriptorVariant, string | null>>>({});
   const lastCleanupErrors = useRef<Partial<Record<MuscriptorVariant, string | null>>>({});
-
-  useEffect(() => {
-    mounted.current = true;
-    return () => {
-      mounted.current = false;
-    };
-  }, []);
-
-  useEffect(() => {
-    if (!native) return;
-    let active = true;
-    const refresh = () => {
-      if (busyRef.current) return;
-      const request = ++statusRequest.current;
-      void invoke<MuscriptorInstallStatus>('management_muscriptor_status')
-        .then((value) => {
-          if (active && request === statusRequest.current && !busyRef.current) {
-            setStatus(value);
-            lastError.current = null;
-          }
-        })
-        .catch((error) => {
-          if (active && request === statusRequest.current && !busyRef.current) {
-            const message = describe(error);
-            if (message !== lastError.current) notify(message, 'error');
-            lastError.current = message;
-          }
-        });
-    };
-    refresh();
-    const timer = window.setInterval(refresh, 1000);
-    return () => {
-      active = false;
-      window.clearInterval(timer);
-    };
-  }, [native, notify, setStatus]);
 
   useEffect(() => {
     if (!status) return;
@@ -124,69 +82,9 @@ export function AudioSettingsPage({
     if (errors.length) notify(`${errors.join('；')} ${t('downloadSourceRetry')}`, 'error');
   }, [status, notify, t]);
 
-  async function setEnabled(enabled: boolean) {
-    busyRef.current = true;
-    statusRequest.current++;
-    setBusy(true);
-    try {
-      await invoke('management_muscriptor_set_enabled', { enabled });
-      const value = await invoke<MuscriptorInstallStatus>('management_muscriptor_status');
-      if (mounted.current) setStatus(value);
-    } catch (error) {
-      notify(describe(error), 'error');
-    } finally {
-      busyRef.current = false;
-      setBusy(false);
-    }
-  }
-
-  async function setModel(model: MuscriptorVariant, enabled: boolean) {
+  function setModel(model: MuscriptorVariant, enabled: boolean) {
     if (enabled) lastModelErrors.current[model] = null;
-    busyRef.current = true;
-    statusRequest.current++;
-    setBusy(true);
-    try {
-      await invoke('management_muscriptor_set_model', { model, enabled });
-      const value = await invoke<MuscriptorInstallStatus>('management_muscriptor_status');
-      if (mounted.current) setStatus(value);
-    } catch (error) {
-      notify(describe(error), 'error');
-    } finally {
-      busyRef.current = false;
-      setBusy(false);
-    }
-  }
-
-  async function deleteModel(model: MuscriptorVariant) {
-    busyRef.current = true;
-    statusRequest.current++;
-    setBusy(true);
-    try {
-      await invoke('management_muscriptor_delete', { model });
-      const value = await invoke<MuscriptorInstallStatus>('management_muscriptor_status');
-      if (mounted.current) setStatus(value);
-    } catch (error) {
-      notify(describe(error), 'error');
-    } finally {
-      busyRef.current = false;
-      setBusy(false);
-    }
-  }
-
-  async function modelAction(command: string, model: MuscriptorVariant) {
-    busyRef.current = true;
-    statusRequest.current++;
-    setBusy(true);
-    try {
-      await invoke(command, { model });
-      const value = await invoke<MuscriptorInstallStatus>('management_muscriptor_status');
-      if (mounted.current) setStatus(value);
-    } catch (error) {
-      notify(describeModelError(error, t('modelBackendIncompatible')), 'error');
-    } finally {
-      busyRef.current = false;
-      setBusy(false);
-    }
+    return action('management_muscriptor_set_model', { model, enabled });
   }
 
   return (
@@ -274,7 +172,11 @@ export function AudioSettingsPage({
                     aria-describedby="muscriptor-recommended muscriptor-description"
                     aria-checked={status?.enabled ?? false}
                     disabled={!native || busy || !status?.supported}
-                    onClick={() => void setEnabled(!status?.enabled)}
+                    onClick={() =>
+                      void action('management_muscriptor_set_enabled', {
+                        enabled: !status?.enabled,
+                      })
+                    }
                   >
                     <span />
                   </button>
@@ -338,14 +240,18 @@ export function AudioSettingsPage({
                         updateLabel={`MuScriptor ${model.label}`}
                         disabled={!native || busy}
                         retryDisabled={!status.enabled || !status.supported}
-                        onUpdate={() => void modelAction('management_muscriptor_update', model.id)}
-                        onCancel={() =>
-                          void modelAction('management_muscriptor_cancel_download', model.id)
+                        onUpdate={() =>
+                          void action('management_muscriptor_update', { model: model.id })
                         }
-                        onDelete={() => void deleteModel(model.id)}
+                        onCancel={() =>
+                          void action('management_muscriptor_cancel_download', { model: model.id })
+                        }
+                        onDelete={() =>
+                          void action('management_muscriptor_delete', { model: model.id })
+                        }
                         onRetry={() =>
                           state.enabled
-                            ? void modelAction('management_muscriptor_reinstall', model.id)
+                            ? void action('management_muscriptor_reinstall', { model: model.id })
                             : void setModel(model.id, true)
                         }
                       />
@@ -367,20 +273,10 @@ export function AudioSettingsPage({
               })}
           </div>
         </section>
-        <MobimmlPianoSettings
-          native={native}
-          notify={notify}
-          status={pianoStatus}
-          setStatus={setPianoStatus}
-        />
+        <MobimmlPianoSettings native={native} notify={notify} control={piano} />
         <h2 className="settings-divider">{t('audioAuxiliaryModels')}</h2>
-        <DuetSettings native={native} notify={notify} />
-        <BeatThisSettings
-          native={native}
-          notify={notify}
-          status={beatThisStatus}
-          setStatus={setBeatThisStatus}
-        />
+        <DuetSettings native={native} notify={notify} control={duet} />
+        <BeatThisSettings native={native} notify={notify} control={beatThis} />
       </div>
     </section>
   );

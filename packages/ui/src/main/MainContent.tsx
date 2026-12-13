@@ -27,6 +27,7 @@ import type {
   AudiverisLanguageStatus,
   BeatThisStatus,
   CopisteriaStatus,
+  DuetStatus,
   HomrStatus,
   ManagementPreferences,
   ManagementPreferencesChange,
@@ -57,6 +58,7 @@ import { SettingsPage } from './components/SettingsPage.tsx';
 import { SkillsPage } from './components/SkillsPage.tsx';
 import { SoundsPage } from './components/SoundsPage.tsx';
 import { NavItem, formatBytes } from './components/ui.tsx';
+import { useModelStatus } from './hooks/useModelStatus.ts';
 import { useUpdate } from './hooks/useUpdate.ts';
 import { platformName } from './types.ts';
 import type { Page } from './types.ts';
@@ -84,14 +86,48 @@ export function MainContent({ native, preferences, setPreferences, notify }: Mai
       : 'agents';
   });
   const [state, setState] = useState<ManagementSnapshot | null>(null);
-  const [muscriptorStatus, setMuscriptorStatus] = useState<MuscriptorInstallStatus | null>(null);
-  const [audiverisStatus, setAudiverisStatus] = useState<AudiverisInstallStatus | null>(null);
-  const [audiverisLanguages, setAudiverisLanguages] = useState<AudiverisLanguageStatus[]>([]);
-  const [copisteriaStatus, setCopisteriaStatus] = useState<CopisteriaStatus | null>(null);
-  const [homrStatus, setHomrStatus] = useState<HomrStatus | null>(null);
-  const [beatThisStatus, setBeatThisStatus] = useState<BeatThisStatus | null>(null);
-  const [pianoStatus, setPianoStatus] = useState<MobimmlPianoStatus | null>(null);
-  const [realEsrganStatus, setRealEsrganStatus] = useState<RealEsrganInstallStatus | null>(null);
+  const audioActive = native && page === 'audio';
+  const muscriptor = useModelStatus<MuscriptorInstallStatus>(
+    audioActive,
+    'management_muscriptor_status',
+    notify,
+  );
+  const piano = useModelStatus<MobimmlPianoStatus>(
+    audioActive,
+    'management_mobimml_piano_status',
+    notify,
+  );
+  const duet = useModelStatus<DuetStatus>(audioActive, 'management_duet_status', notify);
+  const beatThis = useModelStatus<BeatThisStatus>(
+    audioActive,
+    'management_beat_this_status',
+    notify,
+  );
+  const omrActive = native && page === 'omr';
+  const copisteria = useModelStatus<CopisteriaStatus>(
+    omrActive,
+    'management_copisteria_status',
+    notify,
+  );
+  const homr = useModelStatus<HomrStatus>(omrActive, 'management_homr_status', notify);
+  const audiveris = useModelStatus<AudiverisInstallStatus>(
+    omrActive,
+    'management_audiveris_install_status',
+    notify,
+    500,
+  );
+  const languages = useModelStatus<AudiverisLanguageStatus[]>(
+    omrActive,
+    'management_audiveris_languages_status',
+    notify,
+    500,
+  );
+  const realEsrgan = useModelStatus<RealEsrganInstallStatus>(
+    omrActive,
+    'management_realesrgan_status',
+    notify,
+  );
+  const audiverisChange = useRef(0);
   const serviceDialog = useRef<HTMLDialogElement>(null);
   const [openingDirectory, setOpeningDirectory] = useState(false);
   const [pendingAgents, setPendingAgents] = useState<string[]>([]);
@@ -439,6 +475,20 @@ export function MainContent({ native, preferences, setPreferences, notify }: Mai
         'error',
       );
       return false;
+    }
+  }
+
+  // An error can trigger a preference read that outlives the recognition panel.
+  async function syncAudiverisEnabled(enabled?: boolean) {
+    const change = ++audiverisChange.current;
+    try {
+      const audiverisEnabled =
+        enabled ?? (await invoke<ManagementPreferences>('management_preferences')).audiverisEnabled;
+      if (change === audiverisChange.current) {
+        setPreferences((current) => current && { ...current, audiverisEnabled });
+      }
+    } catch (error) {
+      if (change === audiverisChange.current) notify(describe(error), 'error');
     }
   }
 
@@ -794,34 +844,25 @@ export function MainContent({ native, preferences, setPreferences, notify }: Mai
               native={native}
               preferences={preferences}
               busy={preferencesBusy}
-              installStatus={audiverisStatus}
-              setInstallStatus={setAudiverisStatus}
-              languages={audiverisLanguages}
-              setLanguages={setAudiverisLanguages}
-              copisteriaStatus={copisteriaStatus}
-              setCopisteriaStatus={setCopisteriaStatus}
-              homrStatus={homrStatus}
-              setHomrStatus={setHomrStatus}
-              realEsrganStatus={realEsrganStatus}
-              setRealEsrganStatus={setRealEsrganStatus}
+              copisteria={copisteria}
+              homr={homr}
+              audiveris={audiveris}
+              languages={languages}
+              realEsrgan={realEsrgan}
               onOssiaOmrSave={saveOssiaOmrSettings}
               onOssiaOmrClearToken={clearOssiaOmrToken}
               notify={notify}
-              onAudiverisChanged={(enabled) =>
-                setPreferences((current) => current && { ...current, audiverisEnabled: enabled })
-              }
+              onAudiverisChanged={syncAudiverisEnabled}
             />
           )}
           {page === 'audio' && (
             <AudioSettingsPage
               native={native}
               notify={notify}
-              status={muscriptorStatus}
-              setStatus={setMuscriptorStatus}
-              beatThisStatus={beatThisStatus}
-              setBeatThisStatus={setBeatThisStatus}
-              pianoStatus={pianoStatus}
-              setPianoStatus={setPianoStatus}
+              muscriptor={muscriptor}
+              piano={piano}
+              duet={duet}
+              beatThis={beatThis}
             />
           )}
           {page === 'general' && (

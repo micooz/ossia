@@ -1402,7 +1402,11 @@ async fn management_muscriptor_update(
 async fn management_audiveris_install_status(
     state: tauri::State<'_, Management>,
 ) -> Result<ossia_types::AudiverisInstallStatus> {
-    Ok(state.audiveris_install.status(&config(&state)?.home))
+    let home = config(&state)?.home;
+    let manager = state.audiveris_install.clone();
+    tauri::async_runtime::spawn_blocking(move || manager.status(&home))
+        .await
+        .map_err(storage)
 }
 
 #[tauri::command]
@@ -1411,7 +1415,7 @@ async fn management_audiveris_set_enabled(
     enabled: bool,
 ) -> Result<()> {
     let config = config(&state)?;
-    if enabled && !state.audiveris_install.status(&config.home).supported {
+    if enabled && !audiveris_install::SUPPORTED {
         return Err(AppError::new(
             ErrorCode::RuntimeUnavailable,
             "Audiveris installation is not supported on this platform",
@@ -1461,11 +1465,14 @@ async fn management_audiveris_delete(state: tauri::State<'_, Management>) -> Res
 async fn management_audiveris_languages_status(
     state: tauri::State<'_, Management>,
 ) -> Result<Vec<ossia_types::AudiverisLanguageStatus>> {
-    let config = config(&state)?;
-    let preferences = ossia_backend::preferences::load(&config.home)?;
-    Ok(state
-        .audiveris_languages
-        .status(&config.home, &preferences.audiveris_languages))
+    let home = config(&state)?.home;
+    let manager = state.audiveris_languages.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        let preferences = ossia_backend::preferences::load(&home)?;
+        Ok(manager.status(&home, &preferences.audiveris_languages))
+    })
+    .await
+    .map_err(storage)?
 }
 
 #[tauri::command]
@@ -1475,7 +1482,7 @@ async fn management_audiveris_language_set_enabled(
     enabled: bool,
 ) -> Result<()> {
     let config = config(&state)?;
-    if enabled && !state.audiveris_install.status(&config.home).supported {
+    if enabled && !audiveris_install::SUPPORTED {
         return Err(AppError::new(
             ErrorCode::RuntimeUnavailable,
             "Audiveris installation is not supported on this platform",

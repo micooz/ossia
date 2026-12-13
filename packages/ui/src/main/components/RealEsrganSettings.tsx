@@ -1,11 +1,12 @@
 import { invoke } from '@tauri-apps/api/core';
 import { ExternalLink } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 
 import type { ToastKind } from '../../components/Toast.tsx';
-import { describe, describeModelError } from '../../errors.ts';
+import { describe } from '../../errors.ts';
 import type { RealEsrganInstallStatus, RealEsrganVariant } from '../../generated/protocol.ts';
 import { useI18n } from '../../i18n.tsx';
+import type { ModelControl } from '../hooks/useModelStatus.ts';
 import { DeleteDownloadButton } from './DeleteDownloadButton.tsx';
 
 const models: { id: RealEsrganVariant; label: string; size: string }[] = [
@@ -16,57 +17,16 @@ const models: { id: RealEsrganVariant; label: string; size: string }[] = [
 export function RealEsrganSettings({
   native,
   notify,
-  status,
-  setStatus,
+  control,
 }: {
   native: boolean;
   notify: (message: string, kind?: ToastKind) => void;
-  status: RealEsrganInstallStatus | null;
-  setStatus: (status: RealEsrganInstallStatus) => void;
+  control: ModelControl<RealEsrganInstallStatus>;
 }) {
   const { t } = useI18n();
-  const mounted = useRef(false);
-  const [busy, setBusy] = useState(false);
-  const busyRef = useRef(false);
-  const request = useRef(0);
+  const { status, busy, action } = control;
   const errors = useRef<Partial<Record<RealEsrganVariant, string | null>>>({});
   const cleanupErrors = useRef<Partial<Record<RealEsrganVariant, string | null>>>({});
-  const statusError = useRef<string | null>(null);
-
-  useEffect(() => {
-    mounted.current = true;
-    return () => {
-      mounted.current = false;
-    };
-  }, []);
-
-  useEffect(() => {
-    if (!native) return;
-    let active = true;
-    const refresh = () => {
-      if (busyRef.current) return;
-      const id = ++request.current;
-      void invoke<RealEsrganInstallStatus>('management_realesrgan_status')
-        .then((next) => {
-          if (active && id === request.current && !busyRef.current) {
-            setStatus(next);
-            statusError.current = null;
-          }
-        })
-        .catch((error) => {
-          const message = describe(error);
-          if (active && id === request.current && message !== statusError.current)
-            notify(message, 'error');
-          statusError.current = message;
-        });
-    };
-    refresh();
-    const timer = window.setInterval(refresh, 1000);
-    return () => {
-      active = false;
-      window.clearInterval(timer);
-    };
-  }, [native, notify, setStatus]);
 
   useEffect(() => {
     if (!status) return;
@@ -86,22 +46,6 @@ export function RealEsrganSettings({
       cleanupErrors.current[item.model] = item.cleanupError;
     }
   }, [status, notify, t]);
-
-  async function change(command: string, args: Record<string, unknown>) {
-    busyRef.current = true;
-    request.current++;
-    setBusy(true);
-    try {
-      await invoke(command, args);
-      const next = await invoke<RealEsrganInstallStatus>('management_realesrgan_status');
-      if (mounted.current) setStatus(next);
-    } catch (error) {
-      notify(describeModelError(error, t('modelBackendIncompatible')), 'error');
-    } finally {
-      busyRef.current = false;
-      setBusy(false);
-    }
-  }
 
   return (
     <section className="settings-group" aria-labelledby="realesrgan-title">
@@ -157,7 +101,7 @@ export function RealEsrganSettings({
                 aria-checked={status?.enabled ?? false}
                 disabled={!native || busy || !status?.supported}
                 onClick={() =>
-                  void change('management_realesrgan_set_enabled', { enabled: !status?.enabled })
+                  void action('management_realesrgan_set_enabled', { enabled: !status?.enabled })
                 }
               >
                 <span />
@@ -227,7 +171,7 @@ export function RealEsrganSettings({
                       aria-label={t('modelUpdateAction', { model: `Real-ESRGAN ${model.label}` })}
                       disabled={!native || busy}
                       onClick={() =>
-                        void change('management_realesrgan_update', { model: model.id })
+                        void action('management_realesrgan_update', { model: model.id })
                       }
                     >
                       {t('omrLocalUpdate')}
@@ -259,7 +203,7 @@ export function RealEsrganSettings({
                       })}
                       disabled={!native || busy}
                       onClick={() =>
-                        void change('management_realesrgan_cancel', { model: model.id })
+                        void action('management_realesrgan_cancel', { model: model.id })
                       }
                     >
                       {t('cancel')}
@@ -271,7 +215,7 @@ export function RealEsrganSettings({
                       type="button"
                       disabled={!native || busy || !status.enabled || !status.supported}
                       onClick={() =>
-                        void change('management_realesrgan_set_model', {
+                        void action('management_realesrgan_set_model', {
                           model: model.id,
                           enabled: true,
                         })
@@ -285,7 +229,7 @@ export function RealEsrganSettings({
                       label={model.label}
                       disabled={!native || busy || item.downloading}
                       onDelete={() =>
-                        void change('management_realesrgan_delete', { model: model.id })
+                        void action('management_realesrgan_delete', { model: model.id })
                       }
                     />
                   )}
@@ -299,7 +243,7 @@ export function RealEsrganSettings({
                     disabled={!native || busy || !status.supported || !status.enabled}
                     onClick={() => {
                       if (!item.enabled) errors.current[model.id] = null;
-                      void change('management_realesrgan_set_model', {
+                      void action('management_realesrgan_set_model', {
                         model: model.id,
                         enabled: !item.enabled,
                       });

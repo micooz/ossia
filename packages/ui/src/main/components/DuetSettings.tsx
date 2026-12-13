@@ -1,11 +1,12 @@
 import { invoke } from '@tauri-apps/api/core';
 import { ExternalLink } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 
 import type { ToastKind } from '../../components/Toast.tsx';
-import { describe, describeModelError } from '../../errors.ts';
+import { describe } from '../../errors.ts';
 import type { DuetStatus } from '../../generated/protocol.ts';
 import { useI18n } from '../../i18n.tsx';
+import type { ModelControl } from '../hooks/useModelStatus.ts';
 import { DeleteDownloadButton } from './DeleteDownloadButton.tsx';
 
 const projectUrl = 'https://github.com/wei-zeng98/DuET';
@@ -13,56 +14,19 @@ const projectUrl = 'https://github.com/wei-zeng98/DuET';
 export function DuetSettings({
   native,
   notify,
+  control,
 }: {
   native: boolean;
   notify: (message: string, kind?: ToastKind) => void;
+  control: ModelControl<DuetStatus>;
 }) {
   const { t } = useI18n();
-  const [status, setStatus] = useState<DuetStatus | null>(null);
-  const mounted = useRef(false);
+  const { status, busy, action } = control;
   const modelSource = status?.installedSource ?? status?.targetSource ?? 'ossia-music/duet-onnx';
   const modelUrl = `https://huggingface.co/${modelSource}`;
-  const [busy, setBusy] = useState(false);
-  const busyRef = useRef(false);
-  const requestId = useRef(0);
-  const lastError = useRef<string | null>(null);
   const lastDownloadError = useRef<string | null>(null);
   const lastCleanupError = useRef<string | null>(null);
-  useEffect(() => {
-    mounted.current = true;
-    return () => {
-      mounted.current = false;
-    };
-  }, []);
 
-  useEffect(() => {
-    if (!native) return;
-    let active = true;
-    const poll = () => {
-      if (busyRef.current) return;
-      const request = ++requestId.current;
-      void invoke<DuetStatus>('management_duet_status')
-        .then((s) => {
-          if (active && request === requestId.current && !busyRef.current) {
-            setStatus(s);
-            lastError.current = null;
-          }
-        })
-        .catch((error) => {
-          if (active && request === requestId.current && !busyRef.current) {
-            const message = describe(error);
-            if (message !== lastError.current) notify(message, 'error');
-            lastError.current = message;
-          }
-        });
-    };
-    poll();
-    const timer = window.setInterval(poll, 1000);
-    return () => {
-      active = false;
-      window.clearInterval(timer);
-    };
-  }, [native, notify, setStatus]);
   useEffect(() => {
     if (!status) return;
     if (status.error && status.error !== lastDownloadError.current) {
@@ -74,21 +38,7 @@ export function DuetSettings({
     }
     lastCleanupError.current = status.cleanupError;
   }, [status, notify, t]);
-  async function action(command: string, args?: Record<string, unknown>) {
-    busyRef.current = true;
-    requestId.current++;
-    setBusy(true);
-    try {
-      await invoke(command, args);
-      const next = await invoke<DuetStatus>('management_duet_status');
-      if (mounted.current) setStatus(next);
-    } catch (error) {
-      notify(describeModelError(error, t('modelBackendIncompatible')), 'error');
-    } finally {
-      busyRef.current = false;
-      setBusy(false);
-    }
-  }
+
   return (
     <section className="settings-group" aria-labelledby="duet-title">
       <h3 className="settings-group-title" id="duet-title">

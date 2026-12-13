@@ -266,3 +266,48 @@ test('new recognition settings default to custom service', async ({ page }) => {
   await expect(omr.getByLabel('服务地址')).toHaveValue('');
   await expect(omr.getByLabel('访问密钥')).toHaveValue('');
 });
+
+test('a late preference read after failed deletion cannot undo a newer Audiveris toggle', async ({
+  page,
+}) => {
+  await mockManagement(page);
+  await page.goto('/main.html');
+  await page.evaluate(() => {
+    type Bridge = { invoke: (command: string, args?: unknown) => Promise<unknown> };
+    const host = window as Window & {
+      __TAURI_INTERNALS__?: Bridge;
+      releasePreferences?: () => void;
+    };
+    const bridge = host.__TAURI_INTERNALS__!;
+    const invoke = bridge.invoke;
+    bridge.invoke = async (command, args) => {
+      if (command === 'management_audiveris_delete') throw new Error('busy');
+      const result = await invoke(command, args);
+      if (command === 'management_audiveris_install_status') {
+        return { ...(result as object), installed: true, installedVersion: '5.11.0' };
+      }
+      if (command === 'management_preferences') {
+        const snapshot = structuredClone(result);
+        await new Promise<void>((resolve) => {
+          host.releasePreferences = resolve;
+        });
+        return snapshot;
+      }
+      return result;
+    };
+  });
+  const recognition = page.getByRole('button', { name: '乐谱识别', exact: true });
+  await recognition.click();
+  await page.getByRole('button', { name: '删除 Audiveris', exact: true }).click();
+  await page.getByRole('button', { name: '确认删除 Audiveris', exact: true }).click();
+  await expect(page.getByRole('alert')).toContainText('busy');
+  await page.getByRole('button', { name: '音频转谱', exact: true }).click();
+  await recognition.click();
+  const toggle = page.getByRole('switch', { name: '启用 Audiveris 模型' });
+  await toggle.click();
+  await expect(toggle).toBeChecked();
+  await page.evaluate(() =>
+    (window as Window & { releasePreferences?: () => void }).releasePreferences!(),
+  );
+  await expect(toggle).toBeChecked({ timeout: 1000 });
+});

@@ -1,10 +1,10 @@
 import { invoke } from '@tauri-apps/api/core';
 import { ExternalLink } from 'lucide-react';
-import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import type { ToastKind } from '../../components/Toast.tsx';
 import { Input } from '../../components/ui/input.tsx';
-import { describe, describeModelError } from '../../errors.ts';
+import { describe } from '../../errors.ts';
 import type {
   AudiverisInstallStatus,
   AudiverisLanguageStatus,
@@ -16,6 +16,7 @@ import type {
   RealEsrganInstallStatus,
 } from '../../generated/protocol.ts';
 import { useI18n } from '../../i18n.tsx';
+import type { ModelControl } from '../hooks/useModelStatus.ts';
 import { AudiverisLanguages } from './AudiverisLanguages.tsx';
 import { CopisteriaSettings } from './CopisteriaSettings.tsx';
 import { DeleteDownloadButton } from './DeleteDownloadButton.tsx';
@@ -27,16 +28,11 @@ export function OmrSettingsPage({
   native,
   preferences,
   busy,
-  installStatus,
-  setInstallStatus,
+  copisteria,
+  homr,
+  audiveris,
   languages,
-  setLanguages,
-  copisteriaStatus,
-  setCopisteriaStatus,
-  homrStatus,
-  setHomrStatus,
-  realEsrganStatus,
-  setRealEsrganStatus,
+  realEsrgan,
   onOssiaOmrSave,
   onOssiaOmrClearToken,
   onAudiverisChanged,
@@ -45,19 +41,14 @@ export function OmrSettingsPage({
   native: boolean;
   preferences: ManagementPreferences | null;
   busy: boolean;
-  installStatus: AudiverisInstallStatus | null;
-  setInstallStatus: Dispatch<SetStateAction<AudiverisInstallStatus | null>>;
-  languages: AudiverisLanguageStatus[];
-  setLanguages: Dispatch<SetStateAction<AudiverisLanguageStatus[]>>;
-  copisteriaStatus: CopisteriaStatus | null;
-  setCopisteriaStatus: (status: CopisteriaStatus) => void;
-  homrStatus: HomrStatus | null;
-  setHomrStatus: (status: HomrStatus) => void;
-  realEsrganStatus: RealEsrganInstallStatus | null;
-  setRealEsrganStatus: (status: RealEsrganInstallStatus) => void;
+  copisteria: ModelControl<CopisteriaStatus>;
+  homr: ModelControl<HomrStatus>;
+  audiveris: ModelControl<AudiverisInstallStatus>;
+  languages: ModelControl<AudiverisLanguageStatus[]>;
+  realEsrgan: ModelControl<RealEsrganInstallStatus>;
   onOssiaOmrSave: (change: OssiaOmrSettingsChange) => Promise<boolean>;
   onOssiaOmrClearToken: (service: OssiaOmrProvider) => Promise<boolean>;
-  onAudiverisChanged: (enabled: boolean) => void;
+  onAudiverisChanged: (enabled?: boolean) => void;
   notify: (message: string, kind?: ToastKind) => void;
 }) {
   const { t } = useI18n();
@@ -68,56 +59,14 @@ export function OmrSettingsPage({
   const [ossiaOmrUrl, setOssiaOmrUrl] = useState(preferences?.ossiaOmrUrl ?? '');
   const [ossiaOmrToken, setOssiaOmrToken] = useState('');
   const [ossiaOmrBusy, setOssiaOmrBusy] = useState(false);
-  const [audiverisDeleting, setAudiverisDeleting] = useState(false);
+  const { status: installStatus } = audiveris;
   const lastInstallError = useRef<string | null>(null);
   const lastCleanupError = useRef<string | null>(null);
-  const lastStatusError = useRef<string | null>(null);
-  const audiverisChange = useRef(0);
-  const mounted = useRef(false);
-
-  useEffect(() => {
-    mounted.current = true;
-    return () => {
-      mounted.current = false;
-    };
-  }, []);
-
-  useEffect(() => {
-    if (!native) return;
-    let active = true;
-    const refresh = () =>
-      void invoke<AudiverisInstallStatus>('management_audiveris_install_status')
-        .then((value) => {
-          if (active) {
-            setInstallStatus(value);
-            lastStatusError.current = null;
-          }
-        })
-        .catch((error) => {
-          if (active) {
-            const message = describe(error);
-            if (message !== lastStatusError.current) notify(message, 'error');
-            lastStatusError.current = message;
-          }
-        });
-    refresh();
-    const timer = window.setInterval(refresh, 500);
-    return () => {
-      active = false;
-      window.clearInterval(timer);
-    };
-  }, [native, notify, setInstallStatus]);
-
   useEffect(() => {
     const error = installStatus?.error ?? null;
     if (error && error !== lastInstallError.current) {
       notify(`${t('omrLocalInstall')}：${error} ${t('downloadSourceRetry')}`, 'error');
-      const change = audiverisChange.current;
-      void invoke<ManagementPreferences>('management_preferences')
-        .then((value) => {
-          if (change === audiverisChange.current) onAudiverisChanged(value.audiverisEnabled);
-        })
-        .catch((reason) => notify(describe(reason), 'error'));
+      onAudiverisChanged();
     }
     lastInstallError.current = error;
     const cleanupError = installStatus?.cleanupError ?? null;
@@ -127,55 +76,18 @@ export function OmrSettingsPage({
     lastCleanupError.current = cleanupError;
   }, [installStatus, notify, onAudiverisChanged, t]);
 
-  async function toggleAudiveris() {
-    audiverisChange.current += 1;
+  function toggleAudiveris() {
     const enabled = !preferences?.audiverisEnabled;
-    try {
-      await invoke('management_audiveris_set_enabled', { enabled });
-      onAudiverisChanged(enabled);
-      const value = await invoke<AudiverisInstallStatus>('management_audiveris_install_status');
-      if (mounted.current) setInstallStatus(value);
-    } catch (error) {
-      notify(describe(error), 'error');
-    }
-  }
-
-  async function updateAudiveris() {
-    try {
-      await invoke('management_audiveris_update');
-      const value = await invoke<AudiverisInstallStatus>('management_audiveris_install_status');
-      if (mounted.current) setInstallStatus(value);
-    } catch (error) {
-      notify(describeModelError(error, t('modelBackendIncompatible')), 'error');
-    }
-  }
-
-  async function cancelAudiveris() {
-    try {
-      await invoke('management_audiveris_cancel');
-      const value = await invoke<AudiverisInstallStatus>('management_audiveris_install_status');
-      if (mounted.current) setInstallStatus(value);
-    } catch (error) {
-      notify(describe(error), 'error');
-    }
+    return audiveris.action('management_audiveris_set_enabled', { enabled }, () =>
+      onAudiverisChanged(enabled),
+    );
   }
 
   async function deleteAudiveris() {
-    audiverisChange.current += 1;
-    setAudiverisDeleting(true);
-    try {
-      await invoke('management_audiveris_delete');
-      onAudiverisChanged(false);
-      const value = await invoke<AudiverisInstallStatus>('management_audiveris_install_status');
-      if (mounted.current) setInstallStatus(value);
-    } catch (error) {
-      notify(describe(error), 'error');
-      void invoke<ManagementPreferences>('management_preferences')
-        .then((value) => onAudiverisChanged(value.audiverisEnabled))
-        .catch((reason) => notify(describe(reason), 'error'));
-    } finally {
-      setAudiverisDeleting(false);
-    }
+    const deleted = await audiveris.action('management_audiveris_delete', undefined, () =>
+      onAudiverisChanged(false),
+    );
+    if (!deleted) onAudiverisChanged();
   }
 
   const keyConfigured =
@@ -272,18 +184,8 @@ export function OmrSettingsPage({
       </div>
       <div className="settings-groups">
         <h2 className="settings-divider">{t('scoreTranscriptionModels')}</h2>
-        <CopisteriaSettings
-          native={native}
-          notify={notify}
-          status={copisteriaStatus}
-          setStatus={setCopisteriaStatus}
-        />
-        <HomrSettings
-          native={native}
-          notify={notify}
-          status={homrStatus}
-          setStatus={setHomrStatus}
-        />
+        <CopisteriaSettings native={native} notify={notify} control={copisteria} />
+        <HomrSettings native={native} notify={notify} control={homr} />
         <section className="settings-group" aria-labelledby="audiveris-title">
           <h3 className="settings-group-title" id="audiveris-title">
             Audiveris
@@ -346,8 +248,8 @@ export function OmrSettingsPage({
                     className="secondary-button"
                     type="button"
                     aria-label={t('modelCancelUpdateAction', { model: 'Audiveris' })}
-                    disabled={disabled}
-                    onClick={() => void cancelAudiveris()}
+                    disabled={disabled || audiveris.busy}
+                    onClick={() => void audiveris.action('management_audiveris_cancel')}
                   >
                     {t('cancel')}
                   </button>
@@ -356,8 +258,8 @@ export function OmrSettingsPage({
                   <button
                     className="secondary-button"
                     type="button"
-                    disabled={disabled}
-                    onClick={() => void updateAudiveris()}
+                    disabled={disabled || audiveris.busy}
+                    onClick={() => void audiveris.action('management_audiveris_update')}
                   >
                     {t('omrLocalUpdate')}
                   </button>
@@ -365,7 +267,7 @@ export function OmrSettingsPage({
                 {installStatus?.installed && (
                   <DeleteDownloadButton
                     label="Audiveris"
-                    disabled={disabled || audiverisDeleting || installStatus.downloading}
+                    disabled={disabled || audiveris.busy || installStatus.downloading}
                     onDelete={() => void deleteAudiveris()}
                   />
                 )}
@@ -381,7 +283,7 @@ export function OmrSettingsPage({
                     aria-labelledby="audiveris-enabled-label"
                     aria-describedby="audiveris-enabled-description"
                     aria-checked={preferences?.audiverisEnabled ?? false}
-                    disabled={disabled || audiverisDeleting || !installStatus?.supported}
+                    disabled={disabled || audiveris.busy || !installStatus?.supported}
                     data-unavailable={!installStatus?.supported || undefined}
                     onClick={() => void toggleAudiveris()}
                   >
@@ -394,8 +296,7 @@ export function OmrSettingsPage({
               <AudiverisLanguages
                 disabled={disabled || !installStatus?.supported}
                 serviceEnabled={preferences?.audiverisEnabled ?? false}
-                languages={languages}
-                setLanguages={setLanguages}
+                control={languages}
                 notify={notify}
               />
             )}
@@ -570,12 +471,7 @@ export function OmrSettingsPage({
           </form>
         </section>
         <h2 className="settings-divider">{t('audioAuxiliaryModels')}</h2>
-        <RealEsrganSettings
-          native={native}
-          notify={notify}
-          status={realEsrganStatus}
-          setStatus={setRealEsrganStatus}
-        />
+        <RealEsrganSettings native={native} notify={notify} control={realEsrgan} />
       </div>
     </section>
   );
