@@ -295,8 +295,7 @@ export const zhCN: Record<MessageKey, string> = {
   scoreSettingsLoading: '正在读取乐器声部…',
   scoreSettingsPart: '声部 {number}',
   sounds: '音色',
-  soundsDescription:
-    '开启乐器音色，用于乐谱播放和 WAV 导出。下载后可试听，关闭开关会保留本地文件。',
+  soundsDescription: '开启乐器音色，用于乐谱播放和 WAV 导出。',
   soundsDesktop: '请在 Ossia 桌面应用中管理音色。',
   soundBuiltin: '内置音色',
   soundOptional: '按需下载',

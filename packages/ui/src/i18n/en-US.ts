@@ -312,8 +312,7 @@ export const enUS = {
   scoreSettingsLoading: 'Loading instrument parts…',
   scoreSettingsPart: 'Part {number}',
   sounds: 'Sounds',
-  soundsDescription:
-    'Enable instrument sounds for playback and WAV export. Preview downloaded sounds and keep them on disk when switched off.',
+  soundsDescription: 'Enable instrument sounds for playback and WAV export.',
   soundsDesktop: 'Open the Ossia desktop app to manage sounds.',
   soundBuiltin: 'Built-in sounds',
   soundOptional: 'Optional sounds',
