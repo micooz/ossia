@@ -89,9 +89,9 @@
                 </h3>
                 <p>
                   <span data-i18n="features.conversationDescription">
-                    Connect your AI agent in a click. Create, arrange, transpose, and proofread
-                    scores in plain language—for piano, guitar, ukulele, violin, and ensembles.
-                    Create or arrange scores in numbered notation, too.
+                    Connect your AI agent in one click. Write, arrange, transpose, and proofread
+                    solo scores, ensemble scores, and individual parts for a wide range of
+                    instruments. You can also create and arrange numbered notation.
                   </span>
                 </p>
               </article>
@@ -101,8 +101,8 @@
                 <h3><span data-i18n="features.refineTitle">Play, annotate, and version</span></h3>
                 <p>
                   <span data-i18n="features.refineDescription">
-                    Listen back, annotate specific passages, and draw freely—even on a touchscreen.
-                    Full version history lets you compare revisions and return to any earlier score.
+                    Click a notehead to hear it, or select measures for your agent to edit. Annotate
+                    and draw on a touchscreen, compare revisions, and restore earlier versions.
                   </span>
                 </p>
               </article>
@@ -112,9 +112,9 @@
                 <h3><span data-i18n="features.importTitle">Start from what you have</span></h3>
                 <p>
                   <span data-i18n="features.importDescription">
-                    Import MusicXML, MIDI, PDF, or score images, and experiment with transcribing
-                    audio into a score. Export PDF, PNG, SVG, MusicXML, MIDI, or WAV. Optional OMR
-                    support helps recognize scans and PDFs faster.
+                    Import MusicXML or MIDI and extract parts from MIDI files. Enable optional
+                    services for image and PDF recognition or experimental audio transcription.
+                    Export PDF, PNG, SVG, MusicXML, MIDI, or WAV.
                   </span>
                 </p>
               </article>
@@ -1036,16 +1036,21 @@
               </div>
             </section>
             <section id="audio-transcription">
-              <h3><span data-i18n="audio.title">Transcribe audio</span></h3>
+              <h3><span data-i18n="audio.title">Audio transcription (experimental)</span></h3>
               <p>
                 <span data-i18n="audio.description">
-                  Audio transcription is experimental. Under Model services → Audio transcription,
-                  download and enable models for your agent to use. You can configure multiple
-                  models. Ask your agent to import audio as a score, then check and refine the
-                  result against the original. Review each model’s license and terms before use.
+                  Under Model services → Audio transcription, choose a service suited to your
+                  recording. Review its license and terms before enabling it. Ask your agent to turn
+                  a WAV recording into a draft score. If the service can distinguish instruments in
+                  an ensemble, you can keep all recognized parts or extract individual ones.
                 </span>
               </p>
-              <p><code data-i18n="audio.example">/ossia Import this audio as a score.</code></p>
+              <p>
+                <code data-i18n="audio.example"
+                  >/ossia Turn audio.wav into a score and flag passages I should check against the
+                  recording.</code
+                >
+              </p>
               <div class="figures figures-single">
                 <figure>
                   <a
@@ -1078,12 +1083,11 @@
                   >
                 </summary>
                 <p>
-                  <span data-i18n="faq.importAnswer"
-                    >Yes. Under Model services → Score transcription, you can enable a local service
-                    or download additional models. These services and models are optional. Without
-                    them, your agent may still be able to recognize a score when using a capable
-                    model. Check the result against the original.</span
-                  >
+                  <span data-i18n="faq.importAnswer">
+                    Yes. Under Model services → Score transcription, enable a local service or
+                    configure online OMR. Without a service, an agent with vision capabilities may
+                    still be able to read the score. Check the result against the original.
+                  </span>
                 </p>
               </details>
               <details>
@@ -1091,12 +1095,11 @@
                   <span data-i18n="faq.audioQuestion">Can Ossia transcribe audio?</span>
                 </summary>
                 <p>
-                  <span data-i18n="faq.audioAnswer"
-                    >Audio transcription is experimental. Enable a local model under Model services
-                    → Audio transcription, then ask your agent to import an audio recording as a
-                    score. Review and refine the resulting MIDI draft against the original
-                    audio.</span
-                  >
+                  <span data-i18n="faq.audioAnswer">
+                    Audio transcription is experimental. Enable a compatible service under Model
+                    services → Audio transcription. Each service recognizes a different range of
+                    instruments. Check pitches, rhythms, and parts against the recording.
+                  </span>
                 </p>
               </details>
               <details>

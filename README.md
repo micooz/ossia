@@ -24,9 +24,9 @@ Ossia is AI-native music notation software built for a great experience. It give
 
 Ossia connects to popular AI agents with one click (see [Connect an agent](#2-connect-an-agent) for the full list). It also lets you:
 
-- Create scores for piano, guitar, ukulele, violin, and ensembles, and create or arrange numbered notation.
+- Write solo scores, ensemble scores, and individual parts for a wide range of instruments, and create or arrange numbered notation.
 - Import MusicXML, MIDI, PDF, and score images, with optional local or online OMR for transcription.
-- Transcribe audio into scores using a local audio transcription model.
+- Turn any recording into a draft score with an audio transcription model enabled.
 - Export scores or audio as PDF, PNG, SVG, MusicXML, MIDI, and WAV.
 - Annotate individual score elements and draw freely.
 - Browse scores on touchscreens.
@@ -134,19 +134,19 @@ Start a new agent conversation and begin your task with `$ossia` or `/ossia`. We
 
 ### 4. View the score
 
-The Ossia score page offers a great interactive experience: you can switch scores, restore versions, play music, annotate, draw, export, and adjust score settings.
+Click a notehead to hear it, or select measures and ask your agent to edit them. You can also play the score, annotate, draw, restore earlier versions, switch scores, export, and adjust score settings.
 
 <img src="docs/readme-assets/score-zh.webp" alt="Score page and drawing tools" width="720">
 
 ### 5. Export the score
 
-Ossia supports several export formats, each with its own options. Choose the options that suit your needs.
+Export MusicXML to keep editing in another notation app, MIDI for performance data, or WAV to save the audio as you hear it during playback. Use PDF for printing and PNG or SVG for images.
 
 <img src="docs/readme-assets/export-en.webp" alt="Score export panel" width="720">
 
 ## Model services
 
-Ossia can use open-source software and open-weight models to assist with transcription. In the management window, download and enable services or models under **Model services**. You can configure several options for your agent to use as needed.
+Each model or service listed below is optional. In the management window, you can configure and enable multiple services under **Model services** for your agent to use as needed. Supported instruments and processing options vary by service.
 
 > Most image and audio transcription models are not supported on Intel Macs; they currently support only Apple Silicon Macs and Windows x64.
 > Intel Macs can still use local Audiveris or an online OMR service.
@@ -160,11 +160,11 @@ When importing a score from an image or PDF, you can choose a local recognition 
 - **[homr](https://github.com/liebharc/homr)** recognizes staff notation from images and PDFs locally using ONNX models. Its code is AGPL-3.0, and upstream also offers its weights under CC BY-SA 4.0. The pinned model's training data includes Camera-PrIMuS; see the [version-specific licensing FAQ](https://github.com/liebharc/homr/blob/v0.7.1/LICENSE_FAQ.md) when evaluating commercial use.
 - **[Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN)** enlarges and enhances low-resolution images before recognition. Its code is licensed under BSD-3-Clause; the upstream checkpoint does not have a separate license declaration.
 
-Check the recognition result against the original score.
+Online recognition uploads the original file to the selected service. Check the result against the original score.
 
 <img src="docs/readme-assets/model-score-en.webp" alt="Score transcription model services" width="720">
 
-### Audio transcription
+### Audio transcription (experimental)
 
 These models support different stages of audio and MIDI transcription:
 
@@ -173,7 +173,7 @@ These models support different stages of audio and MIDI transcription:
 - **[DuET](https://github.com/wei-zeng98/DuET)** converts piano performance MIDI into a readable MusicXML score. Its code is MIT-licensed; its model weights are licensed under CC BY-NC 4.0 for non-commercial use.
 - **[Beat This!](https://github.com/CPJKU/beat_this)** detects beats and downbeats in audio to help Ossia's built-in MIDI-to-score algorithm produce more readable notation. It is licensed under MIT.
 
-Check the result against the original audio or MIDI, and work with your agent to refine the notation and layout.
+If the selected service can distinguish instruments in an ensemble, you can keep all recognized parts or extract individual ones. Check instruments, rhythm, and pitches against the recording or MIDI before asking your agent to refine the notation and layout.
 
 <img src="docs/readme-assets/model-audio-en.webp" alt="Audio transcription model services" width="720">
 
@@ -195,6 +195,10 @@ Under **Settings → About**, you can enable automatic update downloads and choo
 - **Ossia**: optimized for mainland China.
 - **Official**: GitHub for Ossia updates and each model’s original host for model files (default).
 
+### Extracting MIDI parts
+
+MIDI imports keep all parts by default and support all 128 melodic GM programs. Ask your agent to select parts by track, channel, GM program, or instrument family. Check the written pitches for transposing instruments. If an instrument lacks dedicated samples, the import report lists the substitute sound.
+
 ### Other tips
 
 - Use keyboard shortcuts on the desktop score page to work faster.
@@ -206,19 +210,15 @@ Under **Settings → About**, you can enable automatic update downloads and choo
 
 ### Q: Can Ossia import scores from PDFs or images?
 
-Yes. Under **Model services → Score transcription**, you can enable a local service or download additional models.
-
-These services and models are optional. Without them, your agent may still be able to recognize a score when using a capable model. Check the result against the original.
+Yes. Under **Model services → Score transcription**, enable a local service or configure online OMR. Without a service, an agent with vision capabilities may still be able to read the score. Check the result against the original.
 
 > To run your own service, see the [Ossia API self-hosting guide](packages/ossia-api/deploy/README.md).
 
 ### Q: Can Ossia transcribe audio?
 
-Audio transcription is experimental. Configure a model under **Model services → Audio transcription**, then ask your agent to transcribe audio into a score:
+Audio transcription is experimental. Enable a compatible service under **Model services → Audio transcription**, then try this request.
 
-> /ossia Import audio.wav as a score.
-
-> Audio transcription models usually convert WAV audio into a MIDI stream. MIDI scores often need an agent to improve their layout.
+> /ossia Turn audio.wav into a score and flag passages I should check against the recording.
 
 ### Q: Why didn't my agent produce the result I expected?
 
@@ -276,6 +276,8 @@ Ossia is made possible by open-source software and its community. Thanks to thes
 | [Meta Nylon Guitar](https://github.com/facebookincubator/Meta-open-sound)                                                                                     | Guitar samples                                                      | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)             |
 | [FreePats Ukulele](https://freepats.zenvoid.org/GuitarFamily/ukulele.html)                                                                                    | Ukulele samples                                                     | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)             |
 | [FluidR3 GM Violin (MIDI.js Soundfonts)](https://github.com/gleitz/midi-js-soundfonts/blob/044fab8e1456bfafc5776e86dfd6bb8697149aef/FluidR3_GM/violin-ogg.js) | Violin samples                                                      | [CC BY 3.0 US](https://creativecommons.org/licenses/by/3.0/us/)           |
+| [FreePats MuldjordKit](https://freepats.zenvoid.org/Percussion/acoustic-drum-kit.html#MuldjordKit)                                                            | Acoustic drum kit samples                                           | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)                 |
+| [AVL Drumkits Black Pearl](https://www.bandshed.net/avldrumkits/)                                                                                             | Acoustic drum kit samples                                           | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)           |
 
 See the [sample manifest](packages/ui/public/audio/manifest.json) for attribution and processing details.
 

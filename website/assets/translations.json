@@ -28,24 +28,24 @@
     "zh": "接入你常用的 AI Agent"
   },
   "features.conversationDescription": {
-    "en": "Connect your AI agent in a click. Create, arrange, transpose, and proofread scores in plain language—for piano, guitar, ukulele, violin, and ensembles. Create or arrange scores in numbered notation, too.",
-    "zh": "一键接入 AI Agent，直接用对话创建、改编、移调与校对乐谱——涵盖钢琴、吉他、尤克里里、小提琴及室内乐重奏，也支持制作和改编简谱。"
+    "en": "Connect your AI agent in one click. Write, arrange, transpose, and proofread solo scores, ensemble scores, and individual parts for a wide range of instruments. You can also create and arrange numbered notation.",
+    "zh": "一键接入 AI Agent，用对话创作、改编、移调和校对乐谱。支持制作多种乐器的独奏谱、合奏总谱和分谱，也支持制作和改编简谱。"
   },
   "features.refineTitle": {
     "en": "Play, annotate, and version",
     "zh": "试听、手绘与版本回溯"
   },
   "features.refineDescription": {
-    "en": "Listen back, annotate specific passages, and draw freely—even on a touchscreen. Full version history lets you compare revisions and return to any earlier score.",
-    "zh": "在清爽的乐谱页中即时回放、精细标注与自由手绘，触控屏同样流畅。每次修改均保留完整版本历史，随时对比或回到任意时刻。"
+    "en": "Click a notehead to hear it, or select measures for your agent to edit. Annotate and draw on a touchscreen, compare revisions, and restore earlier versions.",
+    "zh": "点击符头试听，选中小节请 Agent 修改。你可以在触控屏上标注和手绘，也可以对比历史版本，随时恢复到之前的版本。"
   },
   "features.importTitle": {
     "en": "Start from what you have",
     "zh": "从手头的素材出发"
   },
   "features.importDescription": {
-    "en": "Import MusicXML, MIDI, PDF, or score images, and experiment with transcribing audio into a score. Export PDF, PNG, SVG, MusicXML, MIDI, or WAV. Optional OMR support helps recognize scans and PDFs faster.",
-    "zh": "导入 MusicXML、MIDI、PDF 或纸谱照片，也可体验将音频转成乐谱。支持导出 PDF、PNG、SVG、MusicXML、MIDI 和 WAV。图片与 PDF 可启用 OMR 服务辅助识别。"
+    "en": "Import MusicXML or MIDI and extract parts from MIDI files. Enable optional services for image and PDF recognition or experimental audio transcription. Export PDF, PNG, SVG, MusicXML, MIDI, or WAV.",
+    "zh": "导入 MusicXML 或 MIDI，从 MIDI 中提取分谱。还可按需启用图片和 PDF 乐谱识别、音频转谱（实验性）。支持导出 PDF、PNG、SVG、MusicXML、MIDI 和 WAV。"
   },
   "features.libraryLinkLabel": {
     "en": "View full image: Ossia score library",
@@ -428,12 +428,12 @@
     "zh": "乐谱识别设置"
   },
   "audio.title": {
-    "en": "Transcribe audio",
-    "zh": "音频转谱"
+    "en": "Audio transcription (experimental)",
+    "zh": "音频转谱（实验性）"
   },
   "audio.description": {
-    "en": "Audio transcription is experimental. Under Model services → Audio transcription, download and enable models for your agent to use. You can configure multiple models. Ask your agent to import audio as a score, then check and refine the result against the original. Review each model’s license and terms before use.",
-    "zh": "音频转谱目前处于实验性阶段。在“模型服务 → 音频转谱”中下载并启用模型，供 Agent 使用，也可以同时配置多个模型。让 Agent 将音频导入为乐谱，并对照原音频检查和调整结果。使用前请查看各模型的许可和使用条件。"
+    "en": "Under Model services → Audio transcription, choose a service suited to your recording. Review its license and terms before enabling it. Ask your agent to turn a WAV recording into a draft score. If the service can distinguish instruments in an ensemble, you can keep all recognized parts or extract individual ones.",
+    "zh": "在“模型服务 → 音频转谱”中选择适合录音的服务，查看许可和使用条件后再启用。请 Agent 将 WAV 录音转成乐谱草稿。如果服务能区分合奏中的不同乐器，你可以保留全部已识别的声部，也可以只提取其中的分谱。"
   },
   "audio.settingsImageLink": {
     "en": "View full image: Audio transcription settings",
@@ -448,8 +448,8 @@
     "zh": "音频转谱设置"
   },
   "audio.example": {
-    "en": "/ossia Import this audio as a score.",
-    "zh": "/ossia 把这段音频导入为乐谱。"
+    "en": "/ossia Turn audio.wav into a score and flag passages I should check against the recording.",
+    "zh": "/ossia 把 audio.wav 转成乐谱，标出需要我对照录音确认的地方。"
   },
   "faq.title": {
     "en": "Frequently asked questions",
@@ -460,16 +460,16 @@
     "zh": "Ossia 支持导入 PDF、图片乐谱吗？"
   },
   "faq.importAnswer": {
-    "en": "Yes. Under Model services → Score transcription, you can enable a local service or download additional models. These services and models are optional. Without them, your agent may still be able to recognize a score when using a capable model. Check the result against the original.",
-    "zh": "支持。你可以在“模型服务 → 乐谱识别”中启用本地服务或下载额外模型。这些服务或模型是可选的；没有配置时，配合能力较强的模型，Agent 仍可能识别出乐谱。识别结果需要对照原谱检查。"
+    "en": "Yes. Under Model services → Score transcription, enable a local service or configure online OMR. Without a service, an agent with vision capabilities may still be able to read the score. Check the result against the original.",
+    "zh": "支持。你可以在“模型服务 → 乐谱识别”中启用本地服务或配置在线 OMR 服务。未配置时，具备图像识别能力的 Agent 也可以尝试读谱。请对照原谱检查结果。"
   },
   "faq.audioQuestion": {
     "en": "Can Ossia transcribe audio?",
     "zh": "Ossia 支持音频转谱吗？"
   },
   "faq.audioAnswer": {
-    "en": "Audio transcription is experimental. Enable a local model under Model services → Audio transcription, then ask your agent to import an audio recording as a score. Review and refine the resulting MIDI draft against the original audio.",
-    "zh": "音频转谱目前处于实验性阶段。可以在“模型服务 → 音频转谱”中启用本地模型，让 Agent 将音频导入为乐谱，并对照原音频校对和整理 MIDI 草稿。"
+    "en": "Audio transcription is experimental. Enable a compatible service under Model services → Audio transcription. Each service recognizes a different range of instruments. Check pitches, rhythms, and parts against the recording.",
+    "zh": "音频转谱处于实验阶段，需要先在“模型服务 → 音频转谱”中启用合适的服务。能识别哪些乐器取决于所选服务。请对照录音核对音高、节奏和声部。"
   },
   "faq.resultsQuestion": {
     "en": "Why didn’t my agent produce the result I expected?",

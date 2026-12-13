@@ -24,9 +24,9 @@ Ossia 是一款体验极佳的 AI 原生乐谱制作软件，它为 AI Agent 提
 
 Ossia 可以一键接入常见 AI Agent（完整列表见[接入 Agent](#2-接入-agent)），除此之外，它还提供如下功能：
 
-- 支持制作钢琴、吉他、尤克里里、小提琴及多重奏乐谱，也支持制作和改编简谱。
+- 支持制作多种乐器的独奏谱、合奏总谱和分谱，也支持制作和改编简谱。
 - 支持导入 MusicXML、MIDI、PDF 和图片乐谱，可选用本地或在线 OMR 辅助识别。
-- 支持使用本地音频转写模型，将音频转成乐谱。
+- 启用音频转谱模型后，可将任意音频转成乐谱草稿（扒谱）。
 - 支持导出 PDF、PNG、SVG、MusicXML、MIDI 和 WAV 格式的乐谱或音频文件。
 - 支持细粒度乐谱元素标注和自由绘画。
 - 支持在触控屏幕上浏览乐谱。
@@ -134,19 +134,19 @@ Ossia 可检测并直接接入以下 Agent：
 
 ### 4. 查看乐谱
 
-Ossia 乐谱页面提供体验极佳的交互功能，你可以在这里：切换乐谱、回退版本、播放、标注、绘画、导出和设置乐谱。
+在乐谱页面，点击符头可以试听，选中小节后可以请 Agent 修改。你还可以播放乐谱、标注、绘画、回退版本、切换乐谱、导出和调整乐谱设置。
 
 <img src="docs/readme-assets/score-zh.webp" alt="乐谱页面与绘画工具" width="720">
 
 ### 5. 导出乐谱
 
-Ossia 支持多种导出格式，不同导出格式具备不同的参数选项，请根据需要选择。
+要在其他制谱软件中继续编辑，可导出 MusicXML。需要演奏数据可选 MIDI，保留播放音频可选 WAV。打印乐谱可选 PDF，导出图片可选 PNG 或 SVG。
 
 <img src="docs/readme-assets/export-zh.webp" alt="乐谱导出面板" width="720">
 
 ## 模型服务
 
-Ossia 可以使用开源软件和开放权重模型辅助转谱。在管理窗口的「模型服务」中按需下载并启用服务或模型，可以同时配置多个，供 Agent 根据任务使用。
+以下模型或服务均为可选项。你可以在管理窗口的「模型服务」中按需配置和启用多个服务，供 Agent 根据任务使用。可识别的乐器和支持的处理方式取决于所选服务。
 
 > Intel Mac 不支持大多数图片或音频转谱模型，目前仅支持 Apple Silicon Mac 和 Windows x64。
 > Intel Mac 仍可使用本地 Audiveris 或在线 OMR 服务。
@@ -160,11 +160,11 @@ Ossia 可以使用开源软件和开放权重模型辅助转谱。在管理窗�
 - **[homr](https://github.com/liebharc/homr)**：使用 ONNX 模型在本地识别图片和 PDF 中的五线谱。代码采用 AGPL-3.0，上游也以 CC BY-SA 4.0 提供模型权重。该版本的训练数据包含 Camera-PrIMuS，评估商业使用时请参阅[对应版本的许可说明](https://github.com/liebharc/homr/blob/v0.7.1/LICENSE_FAQ.md)。
 - **[Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN)**：在识别前放大和增强低分辨率图片。代码采用 BSD-3-Clause 许可证，上游模型权重没有单独的许可声明。
 
-识别结果应与原谱对照检查。
+使用在线服务时，原文件会上传到所选服务。请对照原谱检查识别结果。
 
 <img src="docs/readme-assets/model-score-zh.webp" alt="乐谱识别模型服务" width="720">
 
-### 音频转谱
+### 音频转谱（实验性）
 
 以下模型分别用于音频和 MIDI 转谱的不同环节：
 
@@ -173,7 +173,7 @@ Ossia 可以使用开源软件和开放权重模型辅助转谱。在管理窗�
 - **[DuET](https://github.com/wei-zeng98/DuET)**：将钢琴演奏 MIDI 转写为可读的 MusicXML 乐谱。代码采用 MIT 许可证，模型权重采用 CC BY-NC 4.0 非商业许可。
 - **[Beat This!](https://github.com/CPJKU/beat_this)**：检测音频中的拍点和小节首拍，辅助 Ossia 内置的 MIDI 转谱算法生成更易阅读的记谱。采用 MIT 许可证。
 
-转写结果仍需对照原音频或 MIDI 检查，并通过 Agent 调整记谱和排版。
+如果所选服务能区分合奏中的不同乐器，你可以保留全部已识别的声部，也可以只提取其中的分谱。请对照原录音或 MIDI 核对乐器、节奏和音高，再请 Agent 调整记谱和排版。
 
 <img src="docs/readme-assets/model-audio-zh.webp" alt="音频转谱模型服务" width="720">
 
@@ -195,6 +195,10 @@ Ossia 将乐谱库、导入原件和版本历史保存在本地，可以从管�
 - Ossia 源：为中国大陆优化。
 - 官方源：Ossia 更新使用 GitHub，模型文件使用各自的原始托管服务（默认）。
 
+### MIDI 分谱
+
+导入 MIDI 时默认保留全部声部，支持全部 128 个 GM 旋律音色号。你可以请 Agent 按轨道、通道、GM 音色号或乐器族筛选声部。制作移调乐器分谱时，请核对记谱音高。部分乐器没有专用采样，导入报告会说明代奏音色。
+
 ### 其他提示
 
 - 在 PC 乐谱页上使用快捷键能提升操作效率。
@@ -206,19 +210,15 @@ Ossia 将乐谱库、导入原件和版本历史保存在本地，可以从管�
 
 ### Q: Ossia 支持导入 PDF、图片乐谱吗？
 
-支持。你可以在「模型服务 → 乐谱识别」中启用本地服务或下载额外模型。
-
-这些服务或模型是可选的；没有配置时，配合能力较强的模型，Agent 仍可能识别出乐谱。识别结果需要对照原谱检查。
+支持。你可以在「模型服务 → 乐谱识别」中启用本地服务或配置在线 OMR 服务。未配置时，具备图像识别能力的 Agent 也可以尝试读谱。请对照原谱检查结果。
 
 > 如果你想自己部署服务，请参阅 [Ossia API 自部署指南](packages/ossia-api/deploy/README_zh.md)。
 
 ### Q: Ossia 支持音频转谱吗？
 
-已实验性支持。可以在「模型服务 → 音频转谱」中配置音频转写模型，后向 Agent 指派音频转谱任务：
+音频转谱处于实验阶段。在「模型服务 → 音频转谱」中启用合适的服务后，可以这样请 Agent 帮忙。
 
-> /ossia 把 audio.wav 导入为乐谱。
-
-> 音频转写模型通常会将 WAV 音频转成 MIDI 流，MIDI 谱的观感效果不佳，一般还需要通过 Agent 优化排版。
+> /ossia 把 audio.wav 转成乐谱，标出需要我对照录音确认的地方。
 
 ### Q: 为什么 Agent 完成任务的结果不及预期？
 
@@ -276,6 +276,8 @@ Ossia 的诞生离不开开源软件和社区，感谢以下开源项目及其�
 | [Meta Nylon Guitar](https://github.com/facebookincubator/Meta-open-sound)                                                                                     | 吉他采样                               | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)             |
 | [FreePats Ukulele](https://freepats.zenvoid.org/GuitarFamily/ukulele.html)                                                                                    | 尤克里里采样                           | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)             |
 | [FluidR3 GM Violin (MIDI.js Soundfonts)](https://github.com/gleitz/midi-js-soundfonts/blob/044fab8e1456bfafc5776e86dfd6bb8697149aef/FluidR3_GM/violin-ogg.js) | 小提琴采样                             | [CC BY 3.0 US](https://creativecommons.org/licenses/by/3.0/us/)           |
+| [FreePats MuldjordKit](https://freepats.zenvoid.org/Percussion/acoustic-drum-kit.html#MuldjordKit)                                                            | 原声鼓组采样                           | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)                 |
+| [AVL Drumkits Black Pearl](https://www.bandshed.net/avldrumkits/)                                                                                             | 原声鼓组采样                           | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)           |
 
 音频采样的署名与处理详情见[样本清单](packages/ui/public/audio/manifest.json)。
 
