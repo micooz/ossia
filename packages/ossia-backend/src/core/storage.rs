@@ -76,53 +76,33 @@ impl Runtime {
     }
 
     pub async fn maintain_storage(self: Arc<Self>) {
+        // Let initial requests and starter imports run before scanning the library.
+        let mut delay = Duration::from_secs(30);
         loop {
-            self.wait_maintenance(Duration::from_secs(6 * 60 * 60))
-                .await;
+            tokio::select! {
+                _ = self.stop_maintenance.notified() => break,
+                _ = tokio::time::sleep(delay) => {}
+            }
             if self.stopping.load(Ordering::Acquire) {
                 break;
             }
+            delay = Duration::from_secs(6 * 60 * 60);
             if !self.automatic_cleanup_enabled() {
                 continue;
             }
-            loop {
-                if !self.automatic_cleanup_enabled() {
-                    break;
+            let runtime = self.clone();
+            match tokio::task::spawn_blocking(move || runtime.storage_cleanup()).await {
+                Ok(Ok(_)) => {}
+                Ok(Err(error)) if error.code == ErrorCode::Conflict => {
+                    delay = Duration::from_secs(5 * 60);
                 }
-                let runtime = self.clone();
-                let result = tokio::task::spawn_blocking(move || runtime.storage_cleanup()).await;
-                match result {
-                    Ok(Ok(_)) => break,
-                    Ok(Err(error)) if error.code == ErrorCode::Conflict => {
-                        if self.stopping.load(Ordering::Acquire) {
-                            break;
-                        }
-                        self.wait_maintenance(Duration::from_secs(5 * 60)).await;
-                    }
-                    Ok(Err(error)) => {
-                        self.emit("storage-error", None, None, json!({"error":error}));
-                        break;
-                    }
-                    Err(error) => {
-                        self.emit("storage-error", None, None, json!({"error":storage(error)}));
-                        break;
-                    }
+                Ok(Err(error)) => {
+                    self.emit("storage-error", None, None, json!({"error":error}));
+                }
+                Err(error) => {
+                    self.emit("storage-error", None, None, json!({"error":storage(error)}));
                 }
             }
-            if self.stopping.load(Ordering::Acquire) {
-                break;
-            }
-        }
-    }
-
-    async fn wait_maintenance(&self, duration: Duration) {
-        let deadline = Instant::now() + duration;
-        while !self.stopping.load(Ordering::Acquire) {
-            let remaining = deadline.saturating_duration_since(Instant::now());
-            if remaining.is_zero() {
-                break;
-            }
-            tokio::time::sleep(remaining.min(Duration::from_secs(1))).await;
         }
     }
 

@@ -6,6 +6,23 @@ use ossia_library::ImportRequest;
 use serde_json::json;
 use std::{path::Path, sync::atomic::Ordering};
 
+#[tokio::test]
+async fn stop_cancels_queued_work_without_decoding_completed_results() {
+    let f = Fixture::new(false).await;
+    let job = f.check(f.doc.source_hash.clone());
+    let db = rusqlite::Connection::open(f.root.path().join("library.sqlite")).unwrap();
+    assert_eq!(
+        db.execute("UPDATE jobs SET body = '{}' WHERE state = 'done'", [])
+            .unwrap(),
+        1
+    );
+    f.runtime.stop().unwrap();
+    assert_eq!(
+        f.runtime.library.get_job(job.job_id).unwrap().state,
+        JobState::Cancelled
+    );
+}
+
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn visual_output_captures_drawing_when_queued() {
     let mut f = Fixture::new(false).await;

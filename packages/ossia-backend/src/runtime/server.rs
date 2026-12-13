@@ -96,11 +96,6 @@ pub async fn serve(config: Config) -> Result<()> {
         .map_err(|error| startup_error("configuration", error))?;
     let ui_preferences = crate::preferences::load(library.home())
         .map_err(|error| startup_error("configuration", error))?;
-    if ui_preferences.storage_auto_cleanup {
-        if let Err(error) = library.storage_cleanup(ui_preferences.storage_cache_limit) {
-            crate::startup_note(format!("ossia: startup storage cleanup failed: {error}"));
-        }
-    }
     let run = secure_run(library.home()).map_err(|error| startup_error("configuration", error))?;
     let root = config.engine_root.clone();
     let scratch = run.join("scratch");

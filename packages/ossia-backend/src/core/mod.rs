@@ -74,6 +74,7 @@ pub struct Runtime {
     pub changed: Notify,
     pub stopping: AtomicBool,
     pub(crate) browser_diagnostics: Mutex<VecDeque<Instant>>,
+    stop_maintenance: Notify,
     maintenance: AtomicBool,
     last_maintenance: Mutex<Instant>,
 }
@@ -181,6 +182,7 @@ impl Runtime {
             parent_pid: Mutex::new(None),
             changed: Notify::new(),
             stopping: AtomicBool::new(false),
+            stop_maintenance: Notify::new(),
             maintenance: AtomicBool::new(false),
             last_maintenance: Mutex::new(Instant::now()),
         })

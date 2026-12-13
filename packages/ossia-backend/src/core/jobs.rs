@@ -660,11 +660,9 @@ impl Runtime {
 
     pub fn stop(&self) -> Result<()> {
         self.stopping.store(true, Ordering::Release);
-        let jobs = self.library.list_jobs()?;
-        for job in jobs {
-            if matches!(job.state, JobState::Queued | JobState::Running) {
-                self.cancel(job.job_id)?;
-            }
+        self.stop_maintenance.notify_one();
+        for job in self.library.list_active_jobs()? {
+            self.cancel(job.job_id)?;
         }
         self.changed.notify_waiters();
         Ok(())
