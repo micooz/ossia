@@ -370,6 +370,7 @@ impl StreamEvent {
 pub struct Stream {
     /// Duration shared by all staves split from the same measure.
     pub(crate) staff_duration: FloatType,
+    pub(crate) drum_kit: bool,
     kind: StreamKind,
     events: Vec<StreamEvent>,
     labels: Labels,
@@ -712,6 +713,7 @@ impl Stream {
             events,
             labels: Labels::default(),
             staff_duration: 0.0,
+            drum_kit: false,
         }
     }
 

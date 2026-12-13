@@ -6,12 +6,14 @@ use crate::instrument::Instrument;
 use crate::notation::{Beams, Lyric, NoteSize, Notehead, StemDirection, Tie};
 use crate::pitch::Pitch;
 use crate::volume::Volume;
+use std::sync::Arc;
 
 #[derive(Clone, Debug)]
-/// A pitched note.
+/// Written notation for a pitch or an unpitched staff position.
 #[must_use]
 pub struct Note {
     pub(crate) pitch: Pitch,
+    pub(crate) drum: Option<ossia_types::DrumSound>,
     duration: Option<Duration>,
     notation: Notation,
 }
@@ -30,8 +32,8 @@ struct Notation {
     volume: Option<Volume>,
     lyrics: Vec<Lyric>,
     beams: Beams,
-    /// Boxed: an instrument is large and most notes carry none.
-    stored_instrument: Option<Box<Instrument>>,
+    /// Strokes with the same instrument ID share one declaration.
+    stored_instrument: Option<Arc<Instrument>>,
     expressions: Vec<Expression>,
     articulations: Vec<Articulation>,
     hidden: bool,
@@ -47,6 +49,7 @@ impl Note {
     pub fn from_pitch(pitch: Pitch) -> Self {
         Self {
             pitch,
+            drum: None,
             duration: None,
             notation: Notation::default(),
         }
@@ -111,6 +114,11 @@ impl Note {
         self.notation.notehead_parenthesis = parenthesis;
     }
 
+    /// Whether to parenthesize this individual notehead.
+    pub(crate) fn parenthesized(&self) -> bool {
+        self.notation.notehead_parenthesis
+    }
+
     /// Which way the stem points.
     pub fn stem_direction(&self) -> StemDirection {
         self.notation.stem_direction
@@ -140,6 +148,14 @@ impl Note {
     /// Sets how loud the note is, or clears it.
     pub fn set_volume(&mut self, volume: Option<Volume>) {
         self.notation.volume = volume;
+    }
+
+    pub(crate) fn set_stored_instrument(&mut self, instrument: Arc<Instrument>) {
+        self.notation.stored_instrument = Some(instrument);
+    }
+
+    pub(crate) fn notehead(&self) -> Notehead {
+        self.notation.notehead
     }
 
     /// The instrument this one note is played on, over whichever is in force

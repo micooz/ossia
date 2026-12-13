@@ -12,6 +12,37 @@ cargo test --locked -p ossia-musicxml2ly --lib
 The test files mirror `src/`. To focus on one module, append a filter such as
 `musicxml::read::tests` for measure parsing or `lily::tests` for LilyPond output.
 
+## Unpitched instruments
+
+LilyPond 2.26.0's `musicxml2ly` uses display positions for unpitched notes
+and loses their playback keys. The [import patch](../../../vendor/patches/lilypond-2.26.0-drum-kit.patch)
+resolves instrument references before writing LilyPond. A staff position
+alone cannot distinguish sounds that share it. On upgrade, run the tests
+below without the patch first. Remove it when the upstream converter preserves
+the sounds and timing and reports ambiguous mappings.
+
+Both routes read the drum spellings and MIDI keys from `ossia_types::DrumSound`.
+The last hunk of the LilyPond patch bundles that catalog for offline installation.
+After changing the shared aliases, regenerate the hunk from the repository root.
+
+```sh
+OSSIA_UPDATE_UNPITCHED=1 cargo test --locked -p ossia-engine --lib musicxml2ly_catalog_matches_shared_sounds
+shasum -a 256 vendor/patches/lilypond-2.26.0-drum-kit.patch
+```
+
+Update the patch SHA-256, recipe revision and target build IDs in
+`vendor/ENGINE.lock` when the patch changes. Run `pnpm engine:install` and
+`pnpm engine:verify`, then set `OSSIA_TEST_LILYPOND_ROOT` to the installed
+engine directory and run the import tests.
+
+```sh
+cargo test --locked -p ossia-engine --lib musicxml_direct::drum_import -- --include-ignored
+```
+
+The regular test checks the generated catalog and lock checksum. The native
+tests also convert every alias through both routes and compare rendered MIDI
+keys, channels and onsets for the mixed score and MIDI writer fixtures.
+
 ## Corpus regression
 
 [LilyPond's MusicXML suite][lilypond-tests] was designed for `musicxml2ly`.

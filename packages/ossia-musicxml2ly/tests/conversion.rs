@@ -1145,3 +1145,95 @@ fn lyric_extension_end_does_not_create_an_extra_syllable_or_verse() {
         "{text}"
     );
 }
+
+#[test]
+fn mapped_kit_keeps_the_melody_and_resolves_each_chord_member_by_id() {
+    let xml = include_str!("fixtures/drum-kit.musicxml");
+    let result = convert_with_diagnostics(xml, Options::default()).unwrap();
+    let ly = result
+        .source
+        .split_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ");
+    assert!(
+        ly.contains(r"\new DrumStaff") && ly.contains(r"\drummode"),
+        "{ly}"
+    );
+    assert!(ly.contains(r"\new Staff") && ly.contains("d' 1"), "{ly}");
+    assert!(
+        ly.contains("< sn hhc >") && ly.matches("bd2").count() == 2,
+        "{ly}"
+    );
+    assert!(result.diagnostics.is_empty(), "{:?}", result.diagnostics);
+}
+
+#[test]
+fn drum_identity_uses_explicit_midi_then_name_and_never_display_position() {
+    let xml = r#"<score-partwise><part-list><score-part id="D"><part-name>Kit</part-name>
+        <score-instrument id="S"><instrument-name>Snare Drum</instrument-name></score-instrument>
+        </score-part></part-list><part id="D"><measure number="1">
+        <attributes><divisions>1</divisions></attributes>
+        <note><unpitched/><duration>1</duration><notehead parentheses="yes">normal</notehead></note>
+        </measure></part></score-partwise>"#;
+    for (assignment, expected) in [("", "sn"), ("37", "bd"), ("0", ""), ("128", "")] {
+        let midi = if assignment.is_empty() {
+            String::new()
+        } else {
+            format!(
+                r#"<midi-instrument id="S"><midi-unpitched>{assignment}</midi-unpitched></midi-instrument>"#
+            )
+        };
+        let input = xml.replace("</score-part>", &format!("{midi}</score-part>"));
+        let result = convert_with_diagnostics(&input, Options::default()).unwrap();
+        if expected.is_empty() {
+            assert!(!result.source.contains("DrumStaff"));
+            assert!(result.diagnostics.iter().any(|d| d.feature == "unpitched"));
+        } else {
+            assert!(
+                result
+                    .source
+                    .contains(&format!(r"\parenthesize {expected}4")),
+                "{}",
+                result.source
+            );
+        }
+    }
+}
+
+#[test]
+fn ambiguous_or_non_kit_instruments_keep_their_notation() {
+    for definition in [
+        r#"<score-instrument id="A"><instrument-name>Snare</instrument-name></score-instrument>
+           <score-instrument id="A"><instrument-name>Kick</instrument-name></score-instrument>"#,
+        r#"<score-instrument id="A"><instrument-name>Snare</instrument-name></score-instrument>
+           <midi-instrument id="A"><midi-unpitched>39</midi-unpitched></midi-instrument>
+           <midi-instrument id="A"><midi-unpitched>37</midi-unpitched></midi-instrument>"#,
+        r#"<score-instrument id="A"><instrument-name>Triangle</instrument-name></score-instrument>
+           <midi-instrument id="A"><midi-unpitched>82</midi-unpitched></midi-instrument>"#,
+        r#"<score-instrument id="A"><instrument-name>Unknown</instrument-name>
+           <instrument-sound>strings.snare</instrument-sound></score-instrument>"#,
+    ] {
+        let xml = format!(
+            r#"<score-partwise><part-list><score-part id="P"><part-name>Percussion</part-name>
+            {definition}</score-part></part-list><part id="P"><measure number="3">
+            <attributes><divisions>1</divisions></attributes>
+            <note><unpitched><display-step>F</display-step><display-octave>5</display-octave></unpitched>
+            <duration>1</duration><instrument id="A"/><notehead parentheses="yes">diamond</notehead></note>
+            </measure></part></score-partwise>"#
+        );
+        let result = convert_with_diagnostics(&xml, Options::default()).unwrap();
+        assert!(!result.source.contains("DrumStaff"), "{}", result.source);
+        assert!(result.source.contains("f'' 4"), "{}", result.source);
+        assert!(
+            result.source.contains("\\parenthesize") && result.source.contains("harmonic-mixed"),
+            "{}",
+            result.source
+        );
+        assert!(
+            result
+                .diagnostics
+                .iter()
+                .any(|d| d.feature == "unpitched" && d.measure.as_deref() == Some("3"))
+        );
+    }
+}

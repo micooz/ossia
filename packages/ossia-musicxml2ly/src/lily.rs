@@ -28,7 +28,7 @@ use crate::expressions::Expression;
 use crate::key::Key;
 use crate::metadata::Metadata;
 use crate::meter::TimeSignature;
-use crate::notation::{Beam, Beams, StemDirection, Syllabic, TieType};
+use crate::notation::{Beam, Beams, Notehead, StemDirection, Syllabic, TieType};
 use crate::note::Note;
 use crate::pitch::Pitch;
 use crate::rest::Rest;
@@ -341,6 +341,9 @@ impl Tree {
                 if let Some(modification) = modification {
                     out += &(self.str_of(*modification) + " ");
                 }
+                if context == "DrumStaff" {
+                    out += "\\drummode ";
+                }
                 out + &self.str_of(*music) + " "
             }
             Kind::NewLyrics { lists } => lists
@@ -511,6 +514,7 @@ struct Converter<'a> {
     split_rest_position: Option<i32>,
     staff_id: String,
     staff_index: Option<usize>,
+    drum_kit: bool,
     staff_lowest_line: i32,
     measure_clefs: Vec<(FloatType, i32)>,
     marks: HashMap<usize, SpanMarks>,
@@ -1018,6 +1022,7 @@ impl<'a> Converter<'a> {
             split_rest_position: None,
             staff_id: String::new(),
             staff_index: None,
+            drum_kit: false,
             staff_lowest_line: 31,
             measure_clefs: Vec::new(),
             marks: HashMap::new(),
@@ -1493,6 +1498,7 @@ impl<'a> Converter<'a> {
         voice_style: Option<&str>,
     ) -> Result<usize> {
         if is_part(stream) {
+            self.drum_kit = stream.drum_kit;
             self.staff_id = stream.id().map(letters_only).unwrap_or_default();
             self.staff_lowest_line = 31;
             self.measure_clefs.clear();
@@ -1515,6 +1521,11 @@ impl<'a> Converter<'a> {
                 ),
             ),
             None => ("Voice".to_string(), None),
+        };
+        let context = match context.as_str() {
+            "Staff" if self.drum_kit => "DrumStaff".to_string(),
+            "Voice" if self.drum_kit => "DrumVoice".to_string(),
+            _ => context,
         };
         let mut modifications = Vec::new();
         if crate::makenotation::beams_made(stream) {
@@ -2146,7 +2157,11 @@ impl<'a> Converter<'a> {
                 self.suppress_measure_metadata = true;
                 self.append_stream(measure)?;
                 self.suppress_measure_metadata = false;
-                let next = self.embedded("} \\new Voice { ");
+                let next = self.embedded(if self.drum_kit {
+                    "} \\new DrumVoice { "
+                } else {
+                    "} \\new Voice { "
+                });
                 self.append_to_context(next)?;
                 let mut at = 0.0;
                 let mut rehearsal_at = None;
@@ -2270,6 +2285,7 @@ impl<'a> Converter<'a> {
             StreamElement::PercussionChord(chord) => {
                 self.append_chord(chord.written(), chord.duration())?
             }
+            StreamElement::Instrument(_) if self.drum_kit => {}
             StreamElement::Instrument(instrument) => {
                 if let Some(interval) = instrument.transposition() {
                     // LilyPond expects the sounding pitch of written middle C.
@@ -2355,6 +2371,7 @@ impl<'a> Converter<'a> {
                 let scheme = self.embedded(clef_scheme(clef));
                 self.append_to_context(scheme)?;
             }
+            StreamElement::KeySignature(_) | StreamElement::Key(_) if self.drum_kit => {}
             StreamElement::KeySignature(signature) => {
                 let scheme = self.embedded(key_scheme(&signature.major_key()));
                 self.append_to_context(scheme)?;
@@ -2510,8 +2527,7 @@ impl<'a> Converter<'a> {
         if note.hidden() {
             parts.push(Item::Text("s ".to_string()));
         } else {
-            parts.push(Item::Node(self.pitch_node(note.pitch())?));
-            parts.extend(accidental_marks(note.pitch()));
+            parts.extend(self.note_token(note)?);
         }
         let length = self.duration_node(&element_duration(duration))?;
         parts.push(Item::Node(length));
@@ -2578,8 +2594,7 @@ impl<'a> Converter<'a> {
         self.stem_code(chord.stem_direction())?;
         let mut elements = Vec::new();
         for note in chord.notes() {
-            let mut parts = vec![Item::Node(self.pitch_node(note.pitch())?)];
-            parts.extend(accidental_marks(note.pitch()));
+            let mut parts = self.note_token(note)?;
             let mut techniques = Vec::new();
             marks::articulations(&mut techniques, note.articulations(), true);
             parts.extend(techniques.into_iter().map(Item::Text));
@@ -2619,6 +2634,36 @@ impl<'a> Converter<'a> {
         let music = self.tree.add(Kind::SimpleMusic { chord: event });
         self.append_to_context(music)?;
         Ok(())
+    }
+
+    fn note_token(&mut self, note: &Note) -> Result<Vec<Item>> {
+        let mut parts = Vec::new();
+        if note.parenthesized() {
+            parts.push(Item::Text(r"\parenthesize ".into()));
+        }
+        if self.drum_kit {
+            let drum = note
+                .drum
+                .ok_or_else(|| lily_error("unresolved DrumStaff note"))?;
+            parts.push(Item::Text(drum.lily().into()));
+            return Ok(parts);
+        }
+        // Keep written shapes on ordinary staves, including percussion
+        // without an exact playback mapping. Styles are fixed LilyPond names.
+        let style = match note.notehead() {
+            Notehead::X | Notehead::Cross => Some("cross"),
+            Notehead::CircleX => Some("xcircle"),
+            Notehead::Diamond => Some("harmonic-mixed"),
+            Notehead::Triangle => Some("do"),
+            Notehead::Slash => Some("slash"),
+            _ => None,
+        };
+        if let Some(style) = style {
+            parts.push(Item::Text(format!(r"\tweak style #(quote {style}) ")));
+        }
+        parts.push(Item::Node(self.pitch_node(note.pitch())?));
+        parts.extend(accidental_marks(note.pitch()));
+        Ok(parts)
     }
 
     /// `lyPitchFromPitch`.

@@ -12,6 +12,7 @@ autotests = false
 doctest = false
 
 [dependencies]
+ossia-types = { path = "../ossia-types" }
 fraction = "0.17.0"
 num = "0.4.3"
 thiserror = "2.0.17"

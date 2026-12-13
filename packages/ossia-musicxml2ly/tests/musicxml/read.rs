@@ -2676,3 +2676,35 @@ fn measure_voices(measure: &Stream) -> Vec<&Stream> {
         })
         .collect()
 }
+
+#[test]
+fn unpitched_strokes_retain_their_own_instrument_in_an_unmapped_part() {
+    let (score, _) = read_score(r#"<score-partwise><part-list><score-part id="P">
+        <part-name>Percussion</part-name>
+        <score-instrument id="S"><instrument-name>Snare</instrument-name></score-instrument>
+        <score-instrument id="T"><instrument-name>Triangle</instrument-name>
+            <instrument-sound>metal.triangle</instrument-sound></score-instrument>
+        <midi-instrument id="T"><midi-channel>3</midi-channel><midi-unpitched>82</midi-unpitched></midi-instrument>
+        </score-part></part-list><part id="P"><measure number="1">
+        <attributes><divisions>1</divisions></attributes>
+        <note><unpitched/><duration>1</duration><instrument id="T"/></note>
+        <note><unpitched/><duration>1</duration><instrument id="S"/></note>
+        </measure></part></score-partwise>"#).unwrap();
+    let strokes: Vec<_> = score
+        .recurse()
+        .into_iter()
+        .filter_map(|(_, element)| {
+            if let StreamElement::Unpitched(stroke) = element {
+                stroke.stored_instrument()
+            } else {
+                None
+            }
+        })
+        .collect();
+    assert_eq!(strokes.len(), 2);
+    assert_eq!(strokes[0].best_name(), Some("Triangle"));
+    assert_eq!(strokes[0].midi_channel(), Some(2));
+    assert_eq!(strokes[0].percussion_pitch(), Some(81));
+    assert_eq!(strokes[0].sound(), Some("metal.triangle"));
+    assert_eq!(strokes[1].best_name(), Some("Snare"));
+}

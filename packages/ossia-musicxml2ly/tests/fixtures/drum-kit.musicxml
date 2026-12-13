@@ -1,0 +1,28 @@
+<score-partwise version="4.0">
+  <part-list>
+    <score-part id="P1"><part-name>Flute</part-name></score-part>
+    <score-part id="P2">
+      <part-name>Drums</part-name>
+      <score-instrument id="K"><instrument-name>Bass Drum</instrument-name></score-instrument>
+      <score-instrument id="S"><instrument-name>Snare</instrument-name></score-instrument>
+      <score-instrument id="H"><instrument-name>Closed Hi-Hat</instrument-name></score-instrument>
+      <midi-instrument id="H"><midi-channel>10</midi-channel><midi-unpitched>43</midi-unpitched></midi-instrument>
+      <midi-instrument id="S"><midi-channel>10</midi-channel><midi-unpitched>39</midi-unpitched></midi-instrument>
+      <midi-instrument id="K"><midi-channel>10</midi-channel><midi-unpitched>37</midi-unpitched></midi-instrument>
+    </score-part>
+  </part-list>
+  <part id="P1"><measure number="1">
+    <attributes><divisions>1</divisions><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes>
+    <note><pitch><step>D</step><octave>4</octave></pitch><duration>4</duration><type>whole</type></note>
+  </measure></part>
+  <part id="P2"><measure number="1">
+    <attributes><divisions>1</divisions><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>percussion</sign><line>2</line></clef></attributes>
+    <note><unpitched><display-step>E</display-step><display-octave>5</display-octave></unpitched><duration>1</duration><instrument id="H"/><voice>1</voice><type>quarter</type><stem>up</stem><notehead>x</notehead></note>
+    <note><unpitched/><duration>1</duration><instrument id="S"/><voice>1</voice><type>quarter</type><stem>up</stem></note>
+    <note><chord/><unpitched/><duration>1</duration><instrument id="H"/><voice>1</voice><type>quarter</type><stem>up</stem></note>
+    <note><rest/><duration>2</duration><voice>1</voice><type>half</type></note>
+    <backup><duration>4</duration></backup>
+    <note><unpitched/><duration>2</duration><instrument id="K"/><voice>2</voice><type>half</type><stem>down</stem></note>
+    <note><unpitched/><duration>2</duration><instrument id="K"/><voice>2</voice><type>half</type><stem>down</stem></note>
+  </measure></part>
+</score-partwise>

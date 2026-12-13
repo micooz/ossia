@@ -3,6 +3,7 @@
 
 mod note_lines;
 mod ottava;
+mod unpitched;
 mod voices;
 mod wedge;
 
@@ -944,6 +945,7 @@ struct PartParser<'a, 'x> {
     importer: &'a mut Importer,
     part: &'x Xml,
     score_part: &'x Xml,
+    unpitched: unpitched::Instruments<'x>,
     id: String,
     name: Option<String>,
     abbreviation: Option<String>,
@@ -1048,6 +1050,7 @@ impl<'a, 'x> PartParser<'a, 'x> {
             importer,
             part,
             score_part,
+            unpitched: unpitched::Instruments::read(part, score_part, multi_staff),
             id: id.to_string(),
             name: None,
             abbreviation: None,
@@ -1262,6 +1265,7 @@ impl<'a, 'x> PartParser<'a, 'x> {
             events.push(StreamEvent::new(item.offset, item.element));
         }
         let mut stream = Stream::from_events(kind, events);
+        stream.drum_kit = self.unpitched.drum_staff;
         stream.set_id(id.or_else(|| {
             self.instrument
                 .best_name()
@@ -2053,10 +2057,10 @@ impl<'p, 'a, 'x> MeasureParser<'p, 'a, 'x> {
 
     /// music21's `xmlToNote`.
     fn note(&mut self, element: &'x Xml, next: Option<&'x Xml>) -> Result<()> {
-        if element.find("unpitched").is_some() {
+        if element.find("unpitched").is_some() && !self.part.unpitched.drum_staff {
             self.loss(
                 "unpitched",
-                "preserved staff position and rhythm without assigning a drum sound",
+                "preserved written position and rhythm without assigning a sound to mixed or unresolved percussion",
             );
         }
         let next_is_chord =
@@ -2179,7 +2183,12 @@ impl<'p, 'a, 'x> MeasureParser<'p, 'a, 'x> {
                     .next()
                     .unwrap_or('B');
                 let octave = parse_int(unpitched.child_text("display-octave")).unwrap_or(4);
-                Unpitched::displayed_at(step, octave)?.written().clone()
+                let mut written = Unpitched::displayed_at(step, octave)?.written().clone();
+                if let Some(sound) = self.part.unpitched.resolve(element) {
+                    written.set_stored_instrument(sound.instrument.clone());
+                    written.drum = sound.drum;
+                }
+                written
             }
         };
         note.set_duration(duration);
@@ -2338,6 +2347,7 @@ impl<'p, 'a, 'x> MeasureParser<'p, 'a, 'x> {
                 written.set_duration(duration);
             }
             written.set_beams(beams);
+            written.set_stem_direction(stem);
             *written.articulations_mut() = articulations;
             *written.expressions_mut() = expressions;
             chord.into()

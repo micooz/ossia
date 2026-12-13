@@ -181,3 +181,7 @@ pub fn run_worker(ignore_page_layout: bool) -> Result<(), AppError> {
     }
     fs::write("converted.ly", result.source).map_err(io_error)
 }
+
+#[cfg(test)]
+#[path = "../tests/musicxml_direct/drum_import.rs"]
+mod drum_import;
