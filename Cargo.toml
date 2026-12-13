@@ -37,3 +37,7 @@ incremental = false
 [profile.dev.package."*"]
 # Reduce build artifacts while retaining debug info for workspace crates.
 debug = 0
+
+[profile.dev.package.sha2]
+# Model status verifies hundreds of MiB per installed variant on first use.
+opt-level = 3
