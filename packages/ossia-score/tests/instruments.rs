@@ -32,6 +32,18 @@ fn recognizes_only_supported_names_and_programs() {
     );
     assert_eq!(program_sample_instrument(73), None);
     assert_eq!(
+        select_sample_instrument(Some("Guitar"), Some(29)),
+        SampleInstrument::Piano
+    );
+    assert_eq!(
+        select_sample_instrument(Some("Guitar"), Some(40)),
+        SampleInstrument::Violin
+    );
+    assert_eq!(
+        select_sample_instrument(Some("Guitar"), None),
+        SampleInstrument::Guitar
+    );
+    assert_eq!(
         select_sample_instrument(Some("ukulele"), Some(24)),
         SampleInstrument::Ukulele
     );
@@ -52,4 +64,17 @@ fn program_lookup_observes_channel_and_time() {
     assert_eq!(midi_program_at(&midi, 1, 12), Some(40));
     assert_eq!(midi_program_at(&midi, 2, 11), None);
     assert_eq!(midi_program_at(&midi, 2, 12), Some(0));
+}
+
+#[test]
+fn playback_and_notation_agree_on_all_melodic_programs() {
+    for program in 0..=127 {
+        let instrument = ossia_types::NotationInstrument::from_program(program).unwrap();
+        let name = instrument.name().unwrap();
+        assert_eq!(
+            select_sample_instrument(Some(name), Some(program)),
+            instrument.sample().unwrap_or_default(),
+            "GM {program} ({name})"
+        );
+    }
 }

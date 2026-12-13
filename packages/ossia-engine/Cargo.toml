@@ -94,3 +94,7 @@ path = "tests/score_native_crosscheck.rs"
 [[test]]
 name = "workflows"
 path = "tests/workflows.rs"
+
+[[test]]
+name = "native_drums"
+path = "tests/native_drums.rs"

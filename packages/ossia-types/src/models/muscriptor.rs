@@ -108,3 +108,6 @@ pub const MUSCRIPTOR_INSTRUMENT_GROUPS: [(&str, u32); 35] = [
     ("synth_pad", 33),
     ("drums", 36),
 ];
+
+/// SMF text event carrying the count of unassignable melodic notes through the transcription cache.
+pub const MUSCRIPTOR_OMITTED_NOTES: &str = "ossia:muscriptor:omitted-pitches=";

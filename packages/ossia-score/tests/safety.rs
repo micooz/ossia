@@ -44,17 +44,20 @@ fn midi_retains_track_name_and_timed_channel_program_changes() {
             MidiProgram {
                 time: 0,
                 channel: 1,
-                program: 24
+                program: 24,
+                first_note: 0,
             },
             MidiProgram {
                 time: 12,
                 channel: 1,
-                program: 40
+                program: 40,
+                first_note: 0,
             },
             MidiProgram {
                 time: 12,
                 channel: 2,
-                program: 0
+                program: 0,
+                first_note: 0,
             },
         ]
     );

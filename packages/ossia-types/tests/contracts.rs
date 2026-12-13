@@ -124,3 +124,78 @@ fn legacy_realesrgan_preferences_keep_x2_and_drop_retired_fp16() {
     let encoded = serde_json::to_value(preferences).unwrap();
     assert_eq!(encoded["realesrganModels"], serde_json::json!(["fp32"]));
 }
+
+#[test]
+fn part_filters_combine_gm_identity_with_track_and_channel() {
+    let filter = json!({
+        "include":{"tracks":[1, 3], "channels":[0, 2], "families":["bass","reed"]},
+        "exclude":{"programs":[33, 67]}
+    });
+    let selection: PartSelection = serde_json::from_value(filter.clone()).unwrap();
+    selection.validate().unwrap();
+    assert_eq!(serde_json::to_value(&selection).unwrap(), filter);
+    let selection = selection.into_filter();
+    assert!(selection.includes(1, 0, Some(32)));
+    assert!(selection.includes(3, 2, Some(65)));
+    assert!(!selection.includes(1, 0, Some(33)));
+    assert!(!selection.includes(3, 2, Some(67)));
+    assert!(!selection.includes(2, 0, Some(32)));
+    assert!(!selection.includes(1, 1, Some(32)));
+    assert!(!selection.includes(3, 2, Some(40)));
+    let tonal: PartSelection = serde_json::from_value(json!({"include":{"programs":[0]}})).unwrap();
+    let tonal = tonal.into_filter();
+    assert!(tonal.includes(0, 0, None));
+    assert!(!tonal.includes(0, 9, Some(0)));
+    let percussion: PartSelection =
+        serde_json::from_value(json!({"include":{"families":["percussion"]}})).unwrap();
+    let shortcut: PartSelection = serde_json::from_value(json!("drums")).unwrap();
+    assert_eq!(shortcut.into_filter(), percussion.into_filter());
+    let exclude: PartSelection =
+        serde_json::from_value(json!({"exclude":{"families":["percussion"]}})).unwrap();
+    let exclude = exclude.into_filter();
+    assert!(exclude.includes(0, 0, Some(114)));
+    assert!(!exclude.includes(0, 9, Some(114)));
+}
+
+#[test]
+fn invalid_or_unsupported_part_filters_are_rejected() {
+    for selection in [
+        json!({}),
+        json!({"include":{}}),
+        json!({"exclude":{"tracks":[]}}),
+        json!({"include":{"channels":[16]}}),
+        json!({"exclude":{"programs":[128]}}),
+        json!({"include":{"families":["unknown"]}}),
+        json!({"include":{"program":[0]}}),
+    ] {
+        let options = serde_json::from_value::<MidiNotation>(
+            json!({"engine":"ossia","partSelection":selection}),
+        );
+        assert!(
+            options.is_err() || options.unwrap().validate().is_err(),
+            "{selection}"
+        );
+    }
+    let options: MidiNotation = serde_json::from_value(
+        json!({"engine":"duet","partSelection":{"include":{"families":["piano"]}}}),
+    )
+    .unwrap();
+    assert!(options.validate().is_err());
+}
+
+#[test]
+fn unpitched_identity_and_sample_compatibility_are_independent_of_kit_names() {
+    let sound: UnpitchedSound =
+        serde_json::from_value(json!({"id":"triangle-open","name":"Open Triangle"})).unwrap();
+    assert_eq!(sound.name_zh, None);
+    for bank in SampleInstrument::ALL {
+        assert_eq!(json!(bank), bank.catalog_key());
+        assert!(bank.compatible_with(*bank));
+        for other in SampleInstrument::ALL {
+            assert_eq!(bank.compatible_with(*other), other.compatible_with(*bank));
+            if bank.is_keyed() != other.is_keyed() {
+                assert!(!bank.compatible_with(*other));
+            }
+        }
+    }
+}

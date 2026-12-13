@@ -41,12 +41,44 @@ pub struct MidiTempo {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct MidiNote {
+    pub velocity: u8,
     pub note: u8,
     pub time: u64,
     pub channel: u8,
     pub duration: Option<u64>,
     pub duration_reason: Option<String>,
 }
+
+impl MidiNote {
+    /// Whether the note number selects a GM percussion sound.
+    pub fn is_unpitched(&self) -> bool {
+        ossia_types::is_percussion_channel(self.channel)
+    }
+
+    /// Keep unfamiliar keys distinguishable in MIDI evidence.
+    pub fn unpitched(&self) -> Option<ossia_types::UnpitchedSound> {
+        self.is_unpitched().then(|| {
+            ossia_types::DrumSound::from_midi(self.note)
+                .map(Into::into)
+                .unwrap_or_else(|| ossia_types::UnpitchedSound {
+                    id: format!("gm-{}", self.note),
+                    name: format!("Percussion {}", self.note),
+                    name_zh: Some(format!("打击乐 {}", self.note)),
+                })
+        })
+    }
+
+    /// A one-shot without a distinct release still needs a schedulable onset.
+    /// Leave the original timing intact for MIDI evidence.
+    pub(crate) fn playback_duration(&self) -> Option<u64> {
+        if self.is_unpitched() {
+            Some(self.duration.unwrap_or_default().max(1))
+        } else {
+            self.duration
+        }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct MidiTrack {
@@ -64,6 +96,10 @@ pub struct MidiProgram {
     pub time: u64,
     pub channel: u8,
     pub program: u8,
+    /// First eligible track note index if this change follows an attack
+    /// on the same channel and tick. Zero applies from the tick's start.
+    #[serde(default)]
+    pub first_note: usize,
 }
 /// A MIDI damper pedal change on a channel at an absolute tick.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -195,6 +231,7 @@ pub fn parse_midi(bytes: &[u8]) -> Result<MidiFile, AppError> {
         let mut notes: Vec<MidiNote> = Vec::new();
         let mut name = None;
         let mut programs = Vec::new();
+        let mut last_attack = [None; 16];
         let mut active = HashMap::<(u8, u8), Vec<usize>>::new();
         let mut time = 0u64;
         let mut running = None;
@@ -235,9 +272,15 @@ pub fn parse_midi(bytes: &[u8]) -> Result<MidiFile, AppError> {
                             time,
                             channel: status & 0xf,
                             program: first,
+                            first_note: if last_attack[usize::from(key.0)] == Some(time) {
+                                notes.len()
+                            } else {
+                                0
+                            },
                         });
                     }
                     if status & 0xf0 == 0x90 && second.unwrap_or(0) > 0 {
+                        last_attack[usize::from(key.0)] = Some(time);
                         let pending = active.entry(key).or_default();
                         if !pending.is_empty() {
                             for &i in pending.iter() {
@@ -248,6 +291,7 @@ pub fn parse_midi(bytes: &[u8]) -> Result<MidiFile, AppError> {
                         let ambiguous = !pending.is_empty();
                         pending.push(notes.len());
                         notes.push(MidiNote {
+                            velocity: second.expect("note on has velocity"),
                             note: first,
                             time,
                             channel: status & 0xf,

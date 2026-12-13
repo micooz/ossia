@@ -204,7 +204,8 @@ fn prelude_jianpu_preserves_midi_and_maps_all_measures() {
         .objects
         .iter()
         .find(|object| {
-            object.staff_index == Some(1) && object.note.is_some_and(|note| note.numerator == 0)
+            object.staff_index == Some(1)
+                && object.note.as_ref().is_some_and(|note| note.numerator == 0)
         })
         .unwrap();
     let upper_voice_rest = first_page

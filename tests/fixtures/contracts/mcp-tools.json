@@ -536,6 +536,29 @@
           ],
           "type": "string"
         },
+        "InstrumentFamily": {
+          "description": "GM program families, plus the separate percussion channel.",
+          "enum": [
+            "piano",
+            "chromatic-percussion",
+            "organ",
+            "guitar",
+            "bass",
+            "strings",
+            "ensemble",
+            "brass",
+            "reed",
+            "pipe",
+            "synth-lead",
+            "synth-pad",
+            "synth-effects",
+            "ethnic",
+            "percussive",
+            "sound-effects",
+            "percussion"
+          ],
+          "type": "string"
+        },
         "MidiBeatSource": {
           "description": "Source of the beat grid used by Ossia MIDI notation.",
           "enum": [
@@ -562,6 +585,17 @@
             },
             "engine": {
               "$ref": "#/$defs/MidiNotationEngine"
+            },
+            "partSelection": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/PartSelection"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Select output parts without changing audio model conditioning. Defaults to all."
             },
             "pickupSixteenths": {
               "description": "Length of the opening pickup in sixteenth notes; zero means a complete first bar.",
@@ -645,6 +679,104 @@
             "ossia"
           ],
           "type": "string"
+        },
+        "PartCriteria": {
+          "additionalProperties": false,
+          "description": "Match every specified field and any value within each field. Indices are zero-based.",
+          "properties": {
+            "channels": {
+              "items": {
+                "format": "uint8",
+                "maximum": 255,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "families": {
+              "items": {
+                "$ref": "#/$defs/InstrumentFamily"
+              },
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "programs": {
+              "description": "Melodic programs only. A missing program change means program 0.",
+              "items": {
+                "format": "uint8",
+                "maximum": 255,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "tracks": {
+              "items": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "type": [
+                "array",
+                "null"
+              ]
+            }
+          },
+          "type": "object"
+        },
+        "PartFilter": {
+          "additionalProperties": false,
+          "description": "An omitted include selects everything. Matching exclusions always win.",
+          "properties": {
+            "exclude": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/PartCriteria"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "include": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/PartCriteria"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "type": "object"
+        },
+        "PartSelection": {
+          "anyOf": [
+            {
+              "enum": [
+                "all"
+              ],
+              "type": "string"
+            },
+            {
+              "const": "drums",
+              "description": "Shorthand for including only the percussion family.",
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/PartFilter"
+            }
+          ],
+          "description": "Parts to notate after MIDI decoding or audio transcription."
         }
       },
       "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -865,6 +997,29 @@
           ],
           "type": "string"
         },
+        "InstrumentFamily": {
+          "description": "GM program families, plus the separate percussion channel.",
+          "enum": [
+            "piano",
+            "chromatic-percussion",
+            "organ",
+            "guitar",
+            "bass",
+            "strings",
+            "ensemble",
+            "brass",
+            "reed",
+            "pipe",
+            "synth-lead",
+            "synth-pad",
+            "synth-effects",
+            "ethnic",
+            "percussive",
+            "sound-effects",
+            "percussion"
+          ],
+          "type": "string"
+        },
         "MidiBeatSource": {
           "description": "Source of the beat grid used by Ossia MIDI notation.",
           "enum": [
@@ -891,6 +1046,17 @@
             },
             "engine": {
               "$ref": "#/$defs/MidiNotationEngine"
+            },
+            "partSelection": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/PartSelection"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Select output parts without changing audio model conditioning. Defaults to all."
             },
             "pickupSixteenths": {
               "description": "Length of the opening pickup in sixteenth notes; zero means a complete first bar.",
@@ -996,6 +1162,104 @@
             "ossia"
           ],
           "type": "string"
+        },
+        "PartCriteria": {
+          "additionalProperties": false,
+          "description": "Match every specified field and any value within each field. Indices are zero-based.",
+          "properties": {
+            "channels": {
+              "items": {
+                "format": "uint8",
+                "maximum": 255,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "families": {
+              "items": {
+                "$ref": "#/$defs/InstrumentFamily"
+              },
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "programs": {
+              "description": "Melodic programs only. A missing program change means program 0.",
+              "items": {
+                "format": "uint8",
+                "maximum": 255,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "tracks": {
+              "items": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "type": [
+                "array",
+                "null"
+              ]
+            }
+          },
+          "type": "object"
+        },
+        "PartFilter": {
+          "additionalProperties": false,
+          "description": "An omitted include selects everything. Matching exclusions always win.",
+          "properties": {
+            "exclude": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/PartCriteria"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "include": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/PartCriteria"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "type": "object"
+        },
+        "PartSelection": {
+          "anyOf": [
+            {
+              "enum": [
+                "all"
+              ],
+              "type": "string"
+            },
+            {
+              "const": "drums",
+              "description": "Shorthand for including only the percussion family.",
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/PartFilter"
+            }
+          ],
+          "description": "Parts to notate after MIDI decoding or audio transcription."
         },
         "QuarterTime": {
           "additionalProperties": false,

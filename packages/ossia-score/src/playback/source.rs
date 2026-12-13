@@ -51,7 +51,11 @@ pub(super) fn source_events(index: &ScoreIndex) -> Vec<SourcePlaybackEvent> {
                     continue;
                 };
                 for event in resolved.events {
-                    let Some(offset) = transpositions.get(name).copied().unwrap_or(Some(0)) else {
+                    let Some(offset) = (if staff.kind == crate::StaffKind::Percussion {
+                        Some(0)
+                    } else {
+                        transpositions.get(name).copied().unwrap_or(Some(0))
+                    }) else {
                         continue;
                     };
                     let members = source_members(index.source(), &event, &source_map)

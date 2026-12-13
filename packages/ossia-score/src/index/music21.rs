@@ -14,6 +14,34 @@ pub(super) fn voices(
     staff: usize,
 ) -> Option<Vec<VoiceRegion>> {
     let t = &syntax.tokens;
+    // Generated ensemble MIDI wraps the sequential staff in parallel
+    // instrument and pedal voices. Only unwrap those silent controls.
+    let (open, end) = if t[open].raw == "<<" {
+        let mut at = open + 1;
+        while t.get(at)?.command() == Some("new")
+            && t.get(at + 1)?.raw == "Voice"
+            && t.get(at + 2)?.raw == "{"
+        {
+            let close = syntax.close[at + 2]?;
+            if t[at + 3..close].iter().any(|token| {
+                matches!(
+                    token.kind,
+                    TokenKind::Note | TokenKind::Drum | TokenKind::Rest | TokenKind::Scheme
+                ) || token
+                    .command()
+                    .is_some_and(|cmd| !matches!(cmd, "set" | "omit" | "sustainOn" | "sustainOff"))
+            }) {
+                return None;
+            }
+            at = close + 1;
+        }
+        if at == open + 1 || syntax.close[at]? != end - 2 {
+            return None;
+        }
+        (at, end - 1)
+    } else {
+        (open, end)
+    };
     if t[open].raw != "{" {
         return None;
     }
@@ -71,7 +99,8 @@ pub(super) fn voices(
             return None;
         }
         if t[position].command().is_some_and(|cmd| {
-            !crate::pitch::known_command(cmd) && !matches!(cmd, "new" | "context" | "with")
+            !crate::pitch::known_command(cmd)
+                && !matches!(cmd, "new" | "context" | "with" | "markup")
         }) {
             return None;
         }
@@ -88,14 +117,15 @@ pub(super) fn voices(
         }
         if t[position].command() == Some("new")
             && t.get(position + 1)
-                .is_some_and(|token| token.raw == "Voice")
+                .is_some_and(|token| matches!(token.raw.as_str(), "Voice" | "DrumVoice"))
         {
             let body = syntax.context_body(position, end)?;
             let (_, limit) = syntax.expression(body, end)?;
             metadata_voices.push(body..limit);
         }
         if t[position].command() == Some("context")
-            && t.get(position + 1).is_some_and(|x| x.raw == "Voice")
+            && t.get(position + 1)
+                .is_some_and(|x| matches!(x.raw.as_str(), "Voice" | "DrumVoice"))
             && t.get(position + 2).is_some_and(|x| x.raw == "=")
         {
             let parent = *stack.last()?;
@@ -153,7 +183,7 @@ pub(super) fn voices(
         }
         if matches!(
             t[position].kind,
-            TokenKind::Note | TokenKind::Rest | TokenKind::ChordO
+            TokenKind::Note | TokenKind::Drum | TokenKind::Rest | TokenKind::ChordO
         ) {
             return None;
         }

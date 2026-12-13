@@ -167,7 +167,10 @@ fn element_system(
         let mut staves = index.staves.iter().enumerate().filter(|(_, staff)| {
             staff.voices.iter().any(|name| name == voice)
                 && match object.kind.as_str() {
-                    "NoteHead" => staff.kind == crate::StaffKind::Notation,
+                    "NoteHead" => matches!(
+                        staff.kind,
+                        crate::StaffKind::Notation | crate::StaffKind::Percussion
+                    ),
                     "TabNoteHead" => staff.kind == crate::StaffKind::Tablature,
                     _ => true,
                 }
@@ -367,12 +370,17 @@ fn object_region(
         None
     };
     let spans = source_span.into_iter().collect::<Vec<_>>();
+    let label_kind = object
+        .note
+        .as_ref()
+        .and_then(|note| note.unpitched.as_ref())
+        .map_or(object.kind.as_str(), |sound| sound.name.as_str());
     let label = if let Some(span) = source_span {
         let text = &index.source()[span.byte_start..span.byte_end];
         let excerpt: String = text.chars().take(80).collect();
         format!(
             "{}: {}{}",
-            object.kind,
+            label_kind,
             excerpt,
             if excerpt.len() < text.len() {
                 "…"
@@ -381,7 +389,7 @@ fn object_region(
             }
         )
     } else {
-        format!("{} (generated)", object.kind)
+        format!("{label_kind} (generated)")
     };
     let mut region = SelectionRegion {
         target: SelectionTarget::Element {

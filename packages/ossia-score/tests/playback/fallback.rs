@@ -112,6 +112,7 @@ fn tied_continuations_do_not_consume_or_join_a_new_midi_attack() {
                 programs: Vec::new(),
                 notes: vec![
                     MidiNote {
+                        velocity: 80,
                         note: 60,
                         time: 0,
                         channel: 0,
@@ -119,6 +120,7 @@ fn tied_continuations_do_not_consume_or_join_a_new_midi_attack() {
                         duration_reason: None,
                     },
                     MidiNote {
+                        velocity: 80,
                         note: 62,
                         time: 960,
                         channel: 0,

@@ -5,12 +5,12 @@ use std::collections::{HashMap, HashSet};
 
 struct Head<'a> {
     id: &'a str,
-    note: EngravedNote,
+    note: &'a EngravedNote,
     staff: Option<usize>,
     voice: Option<&'a str>,
 }
 
-pub(super) fn tick(note: EngravedNote, ppqn: u64, midi_origin: u64) -> Option<u64> {
+pub(super) fn tick(note: &EngravedNote, ppqn: u64, midi_origin: u64) -> Option<u64> {
     if note.grace_numerator == 0 {
         return moment_ticks(i128::from(note.numerator), note.denominator, ppqn)?
             .checked_add(midi_origin);
@@ -20,7 +20,7 @@ pub(super) fn tick(note: EngravedNote, ppqn: u64, midi_origin: u64) -> Option<u6
         .ok()
 }
 
-fn grace_ticks(note: EngravedNote, ppqn: u64) -> Option<i128> {
+fn grace_ticks(note: &EngravedNote, ppqn: u64) -> Option<i128> {
     if note.denominator == 0 || note.grace_denominator == 0 {
         return None;
     }
@@ -44,7 +44,7 @@ pub(super) fn midi_origin(index: &ScoreIndex, layout: &ScoreLayout, ppqn: u64) -
         .flat_map(|page| &page.objects)
         .filter(|object| !object.hit_only)
         .filter_map(|object| {
-            let note = object.note?;
+            let note = object.note.as_ref()?;
             (note.numerator == 0 && note.grace_numerator < 0).then_some((object, note))
         });
     if !leading
@@ -187,7 +187,7 @@ pub(super) fn note_groups(
         .iter()
         .flat_map(|page| &page.objects)
         .filter(|object| !object.hit_only)
-        .filter_map(|object| Some((object.graphic_id.as_deref()?, object.note?)))
+        .filter_map(|object| Some((object.graphic_id.as_deref()?, object.note.as_ref()?)))
         .collect::<HashMap<_, _>>();
     let heads = pages
         .iter()
@@ -213,7 +213,7 @@ pub(super) fn note_groups(
             let note = **notes.first()?;
             if notes.iter().any(|other| {
                 other.pitch != note.pitch
-                    || tick(**other, ppqn, midi_origin) != tick(note, ppqn, midi_origin)
+                    || tick(other, ppqn, midi_origin) != tick(note, ppqn, midi_origin)
             }) {
                 return None;
             }
@@ -266,12 +266,21 @@ pub(super) fn note_groups(
         let Some(time) = tick(head.note, ppqn, midi_origin) else {
             continue;
         };
+        if head.note.unpitched.is_some() {
+            offsets
+                .entry((source_staff(head), head.voice))
+                .or_default()
+                .insert(0);
+            continue;
+        }
         let candidates = midi
             .tracks
             .iter()
             .flat_map(|track| &track.notes)
             .filter(|note| {
-                note.time == time && hints.get(head.id).is_none_or(|pitch| *pitch == note.note)
+                note.is_unpitched() == head.note.unpitched.is_some()
+                    && note.time == time
+                    && hints.get(head.id).is_none_or(|pitch| *pitch == note.note)
             })
             .map(|note| i16::from(note.note) - head.note.pitch as i16)
             .collect::<HashSet<_>>();
@@ -304,7 +313,11 @@ pub(super) fn note_groups(
             .tracks
             .iter()
             .flat_map(|track| track.notes.iter().map(move |note| (track.track, note)))
-            .filter(|(_, note)| note.note == pitch as u8 && note.time == time)
+            .filter(|(_, note)| {
+                note.is_unpitched() == head.note.unpitched.is_some()
+                    && note.note == pitch as u8
+                    && note.time == time
+            })
             .collect::<Vec<_>>();
         let Some((track, note)) = matching.first().copied() else {
             continue;
@@ -313,11 +326,11 @@ pub(super) fn note_groups(
         // Unison performers can have different releases; their shared pitch and
         // attack are certain even when this head's performer is unresolved.
         let duration_seconds = note
-            .duration
+            .playback_duration()
             .filter(|duration| {
                 matching
                     .iter()
-                    .all(|(_, other)| other.duration == Some(*duration))
+                    .all(|(_, other)| other.playback_duration() == Some(*duration))
             })
             .map(|duration| seconds_at(note.time + duration, ppqn, midi) - start);
         // Accurate groups can already join notation and TAB for one source note.

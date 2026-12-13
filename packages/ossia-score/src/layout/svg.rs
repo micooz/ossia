@@ -270,7 +270,7 @@ pub(crate) fn read_svg(
                                     ));
                                 }
                                 objects.push(SvgObject {
-                                    note: object.note,
+                                    note: object.note.clone(),
                                     timing: object.timing,
                                     ornament: object.ornament.clone(),
                                     kind: object.kind.clone(),

@@ -308,3 +308,95 @@ two = { c''1 | d''1 | }
         ["b'1 |", "c''1 |"]
     );
 }
+
+#[test]
+fn drum_staff_resolves_inline_chords_and_parallel_variables() {
+    for (source, voices, hits) in [
+        (
+            r"\drums << \new DrumVoice { hh4 hh hh hh | } \new DrumVoice { bd4 r bd r | } >>",
+            2,
+            6,
+        ),
+        (
+            r"\new DrumStaff \drummode { <bd hh>8 hh <sn hh> hh <bd hh> hh <sn hh> hh | }",
+            1,
+            12,
+        ),
+        (r"\drums { bassdrum4 snare hihat openhihat | }", 1, 4),
+        (
+            r#"hands = \drummode { hh8 hh <hh sn> hh hh hh <hh sn> hh | }
+feet = \drummode { bd4 r4 bd4 r4 | }
+\score { \new DrumStaff = "kit" <<
+\new DrumVoice = "hands" { \voiceOne \hands }
+\new DrumVoice = "feet" { \voiceTwo \feet }
+>> }"#,
+            2,
+            12,
+        ),
+        (
+            r#"\new DrumStaff << \new DrumVoice = "hand" \drummode { hh4 hh hh hh | }
+\new DrumVoice = "foot" \drummode { bd2 bd | } >>"#,
+            2,
+            6,
+        ),
+    ] {
+        let index = build_index(source);
+        assert_eq!(index.measure_count(), Ok(1), "{index:#?}");
+        assert_eq!(index.staves.len(), 1);
+        assert_eq!(index.staves[0].voices.len(), voices);
+        let analysis = crate::analyze_source(source);
+        assert_eq!(
+            analysis
+                .events
+                .iter()
+                .map(|ev| ev.pitch_tokens.len())
+                .sum::<usize>(),
+            hits,
+            "{analysis:#?}"
+        );
+    }
+}
+
+#[test]
+fn change_one_drum_voice_in_one_measure_of_an_ensemble() {
+    let source = r#"\score { <<
+      \new Staff = "piano" { c'1 | d'1 | }
+      \new DrumStaff = "kit" <<
+        \new DrumVoice = "hands" \drummode { hh4 hh <sn hh> hh | hh4 hh <sn hh> hho | }
+        \new DrumVoice = "feet" \drummode { bd4 r bd r | bd4 r8 bd bd4 r | }
+      >>
+    >> }"#;
+    let index = build_index(source);
+    let locator = ossia_types::Locator {
+        staff_index: 1,
+        measure_start: 2,
+        measure_end: 2,
+        voice: Some("hands".into()),
+    };
+    let selection = crate::measure_selection(&index, &locator).unwrap();
+    assert_eq!(selection.spans.len(), 1);
+    let span = selection.spans[0];
+    let range = span.byte_start..span.byte_end;
+    let body = &source[range.clone()];
+    assert_eq!(body.trim(), "hh4 hh <sn hh> hho |");
+    let mut edited = source.to_owned();
+    edited.replace_range(range, &body.replace("sn", "ss"));
+    assert_eq!(edited, source.replace("<sn hh> hho", "<ss hh> hho"));
+    let analysis = crate::analyze_source(&edited);
+    assert_eq!(analysis.measures, Some(2));
+    let hit = analysis
+        .events
+        .iter()
+        .find(|event| {
+            event.voice == "hands" && event.measure == Some(2) && event.pitches.len() == 2
+        })
+        .unwrap();
+    assert_eq!(
+        hit.unpitched,
+        Some(vec![
+            ossia_types::DrumSound::SideStick.into(),
+            ossia_types::DrumSound::HiHat.into()
+        ])
+    );
+    assert_eq!(hit.pitches, [37, 42]);
+}

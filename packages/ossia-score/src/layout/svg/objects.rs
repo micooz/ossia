@@ -1,9 +1,11 @@
 use super::*;
 
 /// Pitch and musical moment supplied by LilyPond's notehead event.
-#[derive(Debug, Clone, Copy, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct EngravedNote {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub unpitched: Option<ossia_types::UnpitchedSound>,
     pub pitch: f64,
     pub numerator: i64,
     pub denominator: u64,
@@ -115,6 +117,15 @@ pub(super) fn read(
                     return Err(invalid());
                 }
                 let note = EngravedNote {
+                    unpitched: attrs.get("data-ossia-unpitched").map(|s| {
+                        ossia_types::DrumSound::from_lily(s)
+                            .map(Into::into)
+                            .unwrap_or_else(|| ossia_types::UnpitchedSound {
+                                id: s.clone(),
+                                name: s.clone(),
+                                name_zh: None,
+                            })
+                    }),
                     pitch: fields[0].parse().map_err(|_| invalid())?,
                     numerator: fields[1].parse().map_err(|_| invalid())?,
                     denominator: fields[2].parse().map_err(|_| invalid())?,
@@ -159,7 +170,7 @@ pub(super) fn read(
                 return Err(AppError::invalid("invalid element bounds"));
             }
             Ok(SvgObject {
-                note: origin.note,
+                note: origin.note.clone(),
                 timing: origin.timing,
                 ornament: origin.ornament.clone(),
                 kind: kind.clone(),

@@ -12,7 +12,10 @@ pub(super) fn is_marked(object: &SvgObject) -> bool {
 }
 
 fn grace_kind(object: &SvgObject) -> Option<&str> {
-    object.note.filter(|note| note.grace_numerator < 0)?;
+    object
+        .note
+        .as_ref()
+        .filter(|note| note.grace_numerator < 0)?;
     object
         .ornament
         .as_deref()
@@ -211,7 +214,10 @@ pub(super) fn realize(
     let mut seen = HashSet::new();
     for object in layout.pages.iter().flat_map(|page| &page.objects) {
         if !object.hit_only
-            && object.note.is_some_and(|note| note.grace_numerator == 0)
+            && object
+                .note
+                .as_ref()
+                .is_some_and(|note| note.grace_numerator == 0)
             && !object.related.is_empty()
             && object
                 .graphic_id
@@ -247,7 +253,12 @@ pub(super) fn realize(
 
     let mut releases = attacks
         .values()
-        .filter(|head| head.head.note.is_some_and(|note| note.grace_numerator == 0))
+        .filter(|head| {
+            head.head
+                .note
+                .as_ref()
+                .is_some_and(|note| note.grace_numerator == 0)
+        })
         .map(|head| {
             let note = &notes[head.attack].0;
             (note.start_seconds + note.duration_seconds, head)

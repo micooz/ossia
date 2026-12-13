@@ -71,6 +71,7 @@ pub enum StaffKind {
     #[default]
     Notation,
     Tablature,
+    Percussion,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -267,7 +268,7 @@ pub fn build_index(source: &str) -> ScoreIndex {
     for a in &ordered {
         let (rhs, open) = if matches!(t[a.rhs].command(), Some("new" | "context"))
             && t.get(a.rhs + 1)
-                .is_some_and(|t| matches!(t.raw.as_str(), "Voice" | "TabVoice"))
+                .is_some_and(|t| matches!(t.raw.as_str(), "Voice" | "TabVoice" | "DrumVoice"))
         {
             let Some(body) = syntax.context_body(a.rhs, a.end) else {
                 continue;
@@ -286,10 +287,12 @@ pub fn build_index(source: &str) -> ScoreIndex {
             continue;
         }
         let body = &t[open + 1..a.end - 1];
-        if body
-            .iter()
-            .any(|v| matches!(v.kind, TokenKind::Note | TokenKind::Rest | TokenKind::Skip))
-            || t[a.rhs..a.end].iter().any(unsupported_token)
+        if body.iter().any(|v| {
+            matches!(
+                v.kind,
+                TokenKind::Note | TokenKind::Drum | TokenKind::Rest | TokenKind::Skip
+            )
+        }) || t[a.rhs..a.end].iter().any(unsupported_token)
         {
             voices.push(region(
                 source,
@@ -398,9 +401,12 @@ pub fn build_index(source: &str) -> ScoreIndex {
                     continue;
                 }
             }
-            if matches!(cmd, Some("new" | "context")) && i + 1 < task.end {
-                let what = t[i + 1].raw.as_str();
-                let mut body = i + 2;
+            if matches!(cmd, Some("new" | "context" | "drums")) && i + 1 < task.end {
+                let (what, mut body) = if cmd == Some("drums") {
+                    ("DrumStaff", i)
+                } else {
+                    (t[i + 1].raw.as_str(), i + 2)
+                };
                 let label = if t.get(body).is_some_and(|v| v.raw == "=") {
                     body += 2;
                     t.get(body - 1).map(|v| v.raw.trim_matches('"').to_string())
@@ -415,7 +421,7 @@ pub fn build_index(source: &str) -> ScoreIndex {
                     }
                 }
                 if let Some((open, end)) = syntax.expression(body, task.end) {
-                    let staff = if matches!(what, "Staff" | "TabStaff") {
+                    let staff = if matches!(what, "Staff" | "TabStaff" | "DrumStaff") {
                         if cmd == Some("context") && label.is_none() && task.staff.is_some() {
                             task.staff
                         } else if let Some(found) = label
@@ -428,7 +434,9 @@ pub fn build_index(source: &str) -> ScoreIndex {
                             let n = staves.len();
                             staves.push(StaffVoices {
                                 staff_index: n,
-                                kind: if what == "TabStaff" {
+                                kind: if what == "DrumStaff" {
+                                    StaffKind::Percussion
+                                } else if what == "TabStaff" {
                                     StaffKind::Tablature
                                 } else {
                                     StaffKind::Notation
@@ -456,7 +464,7 @@ pub fn build_index(source: &str) -> ScoreIndex {
                                     },
                                 ),
                             });
-                            if let Some(label) = label {
+                            if let Some(label) = label.clone() {
                                 by_label.insert(label, n);
                             }
                             Some(n)
@@ -464,7 +472,7 @@ pub fn build_index(source: &str) -> ScoreIndex {
                     } else {
                         task.staff
                     };
-                    let segmented = if matches!(what, "Staff" | "TabStaff") {
+                    let segmented = if matches!(what, "Staff" | "TabStaff" | "DrumStaff") {
                         staff.and_then(|staff_index| {
                             music21::voices(source, &syntax, open, end, staff_index)
                         })
@@ -478,7 +486,7 @@ pub fn build_index(source: &str) -> ScoreIndex {
                                 .extend(segmented.iter().map(|v| v.name.clone()));
                         }
                         voices.extend(segmented);
-                    } else if matches!(what, "Staff" | "TabStaff")
+                    } else if matches!(what, "Staff" | "TabStaff" | "DrumStaff" | "DrumVoice")
                         && t[open].raw == "{"
                         && !t[open + 1..end - 1].iter().any(|v| {
                             v.command().is_some_and(|c| {
@@ -486,7 +494,12 @@ pub fn build_index(source: &str) -> ScoreIndex {
                             })
                         })
                     {
-                        let name = format!("@inline:{}", t[open].byte_start);
+                        let name = if what == "DrumVoice" {
+                            label.filter(|name| !voices.iter().any(|v| &v.name == name))
+                        } else {
+                            None
+                        }
+                        .unwrap_or_else(|| format!("@inline:{}", t[open].byte_start));
                         let v = region(
                             source,
                             name.clone(),
@@ -506,7 +519,7 @@ pub fn build_index(source: &str) -> ScoreIndex {
                             ..task.clone()
                         });
                         tasks.push(Task {
-                            from: body,
+                            from: if cmd == Some("drums") { open } else { body },
                             end,
                             staff,
                             piano_group: if what == "PianoStaff" {
@@ -704,6 +717,7 @@ fn decoration_assignments(
             matches!(
                 token.kind,
                 TokenKind::Note
+                    | TokenKind::Drum
                     | TokenKind::Rest
                     | TokenKind::Skip
                     | TokenKind::ChordO

@@ -128,7 +128,16 @@ pub(super) fn attributes(
         attrs.push(("data-ossia-related".into(), fields[6].into()));
     }
     if fields.len() >= 8 && !fields[7].is_empty() {
-        attrs.push(("data-ossia-note".into(), fields[7].into()));
+        let mut note = fields[7];
+        if let Some((timing, drum)) = note.rsplit_once(',') {
+            if timing.matches(',').count() == 4 {
+                if !drum.is_empty() {
+                    attrs.push(("data-ossia-unpitched".into(), drum.into()));
+                }
+                note = timing;
+            }
+        }
+        attrs.push(("data-ossia-note".into(), note.into()));
     }
     if fields.len() >= 9 && !fields[8].is_empty() {
         attrs.push(("data-ossia-timing".into(), fields[8].into()));

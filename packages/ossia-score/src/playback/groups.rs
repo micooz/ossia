@@ -357,6 +357,7 @@ pub(super) fn note_groups(
     index: &ScoreIndex,
     layout: &ScoreLayout,
     midi: &crate::MidiFile,
+    programs: &crate::ProgramTimeline,
     ppqn: u64,
     systems: &[PlaybackSystemSpan],
 ) -> Result<NoteGroupBuild, AppError> {
@@ -373,7 +374,7 @@ pub(super) fn note_groups(
         .tracks
         .iter()
         .flat_map(|track| &track.notes)
-        .map(|note| note.time + note.duration.unwrap_or(0))
+        .map(|note| note.time + note.playback_duration().unwrap_or(0))
         .max()
         .unwrap_or(0);
     let measure_onsets = measure_times(midi, ppqn, last_tick, pickup)
@@ -388,7 +389,6 @@ pub(super) fn note_groups(
     let mut event_groups = vec![None; events.len()];
     let mut matched_sources = HashMap::<(usize, usize, String), Vec<(usize, usize, usize)>>::new();
     let mut reused_events = Vec::<(usize, usize)>::new();
-    let programs = crate::instruments::ProgramTimeline::new(midi);
     let mut ambiguous_performers = std::collections::HashSet::new();
     for (event_index, event) in events.iter().enumerate() {
         let Some(element_notes) = elements.get(&event_index) else {
@@ -448,21 +448,23 @@ pub(super) fn note_groups(
         pitches.sort_unstable();
         pitches.dedup();
         let staff = index.staves.get(event.staff_index);
-        let expected_instrument = staff
-            .and_then(|staff| {
-                staff
-                    .midi_instrument_name
-                    .as_deref()
-                    .or(staff.instrument_name.as_deref())
-            })
-            .and_then(crate::named_sample_instrument)
-            .map(|instrument| {
-                if instrument == ossia_types::SampleInstrument::Ukulele {
-                    ossia_types::SampleInstrument::Guitar
-                } else {
-                    instrument
-                }
-            });
+        let expected_name = staff.and_then(|staff| {
+            staff
+                .midi_instrument_name
+                .as_deref()
+                .or(staff.instrument_name.as_deref())
+        });
+        let expected_program = expected_name.and_then(ossia_types::gm_program_by_name);
+        let expected_instrument =
+            expected_name
+                .and_then(crate::named_sample_instrument)
+                .map(|instrument| {
+                    if instrument == ossia_types::SampleInstrument::Ukulele {
+                        ossia_types::SampleInstrument::Guitar
+                    } else {
+                        instrument
+                    }
+                });
         let affinity = |cluster: &super::MidiCluster| {
             if staff
                 .and_then(|staff| staff.label.as_deref())
@@ -475,25 +477,28 @@ pub(super) fn note_groups(
             {
                 return 0;
             }
+            let program = programs.for_track(cluster.track, cluster.channel, cluster.start_tick);
+            if let (Some(expected), Some(actual)) = (expected_program, program) {
+                return if expected == actual { 0 } else { 2 };
+            }
             match (
                 expected_instrument,
-                programs
-                    .at(cluster.channel, cluster.start_tick)
-                    .0
-                    .and_then(crate::program_sample_instrument),
+                program.and_then(crate::program_sample_instrument),
             ) {
                 (Some(expected), Some(actual)) if expected == actual => 0,
                 (Some(_), Some(_)) => 2,
                 _ => 1,
             }
         };
+        let unpitched = staff.is_some_and(|s| s.kind == crate::StaffKind::Percussion);
         let candidate = clusters
             .iter()
             .enumerate()
             .filter(|(index, cluster)| {
-                pitches
-                    .iter()
-                    .all(|pitch| cluster.pitches.contains(pitch) && !used[*index].contains(pitch))
+                ossia_types::is_percussion_channel(cluster.channel) == unpitched
+                    && pitches.iter().all(|pitch| {
+                        cluster.pitches.contains(pitch) && !used[*index].contains(pitch)
+                    })
                     && match measure {
                         Some(measure) => {
                             cluster.measure.is_none() || cluster.measure == Some(measure)
@@ -561,11 +566,13 @@ pub(super) fn note_groups(
         let duplicate = previous.and_then(|(first, _, previous_staff)| {
             candidate.filter(|(_, other)| {
                 let original = &clusters[first];
-                let original_program = programs.at(original.channel, original.start_tick).0;
+                let original_program =
+                    programs.for_track(original.track, original.channel, original.start_tick);
                 original.start_tick == other.start_tick
                     && original.duration_tick == other.duration_tick
                     && ((original_program.is_some()
-                        && original_program == programs.at(other.channel, other.start_tick).0)
+                        && original_program
+                            == programs.for_track(other.track, other.channel, other.start_tick))
                         || !(explicit(previous_staff) && explicit(event.staff_index)))
             })
         });
@@ -625,6 +632,7 @@ pub(super) fn note_groups(
                 .enumerate()
                 .filter(|(position, other)| {
                     *position != selected
+                        && ossia_types::is_percussion_channel(other.channel) == unpitched
                         && pitches.iter().all(|pitch| !used[*position].contains(pitch))
                         && other.start_tick == cluster.start_tick
                         && other.pitches == cluster.pitches

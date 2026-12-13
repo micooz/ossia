@@ -171,7 +171,7 @@ fn rhythmic_atoms(events: &[Token]) -> Option<RhythmScan> {
                 music_group_end(events, main)? - 1
             } else {
                 match events[main].kind {
-                    TokenKind::Note | TokenKind::Rest => main,
+                    TokenKind::Note | TokenKind::Drum | TokenKind::Rest => main,
                     TokenKind::ChordO => {
                         events
                             .iter()
@@ -322,7 +322,7 @@ fn rhythmic_atoms(events: &[Token]) -> Option<RhythmScan> {
         }
         if matches!(
             token.kind,
-            TokenKind::Note | TokenKind::Rest | TokenKind::Skip
+            TokenKind::Note | TokenKind::Drum | TokenKind::Rest | TokenKind::Skip
         ) {
             let written = note_duration(&token.raw);
             if explicit_after_grace && written.is_none() {

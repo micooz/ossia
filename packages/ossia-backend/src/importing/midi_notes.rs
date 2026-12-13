@@ -32,32 +32,42 @@ pub fn inspect(bytes: &[u8], args: &MidiNotesArgs) -> Result<Value> {
     let mut notes: Vec<_> = midi
         .tracks
         .iter()
-        .flat_map(|track| track.notes.iter().map(move |note| (track.track, note)))
+        .flat_map(|track| {
+            track
+                .notes
+                .iter()
+                .enumerate()
+                .map(move |(index, note)| (track.track, index, note))
+        })
         .collect();
-    notes.sort_by_key(|(track, note)| (note.time, *track, note.channel, note.note));
+    notes.sort_by_key(|(track, _, note)| (note.time, *track, note.channel, note.note));
     let total = notes.len();
     let offset = args.offset.unwrap_or(0).min(total);
     let end = offset.saturating_add(limit).min(total);
+    let programs = ossia_score::ProgramTimeline::new(&midi);
     let page: Vec<_> = notes[offset..end]
         .iter()
-        .map(|(track, note)| {
+        .map(|(track, index, note)| {
             let start = seconds(note.time, ppqn, &tempos);
             let end = note
                 .duration
                 .map(|duration| seconds(note.time.saturating_add(duration), ppqn, &tempos));
-            let program = midi
-                .tracks
-                .iter()
-                .flat_map(|track| &track.programs)
-                .filter(|p| p.channel == note.channel && p.time <= note.time)
-                .max_by_key(|p| p.time)
-                .map(|p| p.program);
-            json!({
+            let program = programs.for_note(*track, *index, note);
+            let mut event = json!({
                 "track": track, "channel": note.channel, "pitch": note.note,
                 "program": program, "startTick": note.time, "durationTicks": note.duration,
                 "startSeconds": start, "durationSeconds": end.map(|end| end - start),
                 "durationReason": note.duration_reason,
-            })
+            });
+            event["velocity"] = json!(note.velocity);
+            event["family"] = json!(ossia_types::InstrumentFamily::from_midi(
+                note.channel,
+                program
+            ));
+            if let Some(sound) = note.unpitched() {
+                event["unpitched"] = json!(sound);
+            }
+            event
         })
         .collect();
     Ok(

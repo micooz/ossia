@@ -24,6 +24,7 @@ fn fixture(pitches: &[u8]) -> (ScoreIndex, ScoreLayout, Vec<GeometryPage>, MidiF
         .iter()
         .enumerate()
         .map(|(i, pitch)| MidiNote {
+            velocity: 80,
             note: *pitch,
             time: (i % 2) as u64 * 480,
             channel: 0,
@@ -150,18 +151,19 @@ fn muted_heads_remain_silent() {
 #[test]
 fn moments_reject_negative_non_integral_and_zero_denominator_ticks() {
     let note = EngravedNote {
+        unpitched: None,
         pitch: 60.,
         numerator: 1,
         denominator: 4,
         grace_numerator: 0,
         grace_denominator: 1,
     };
-    assert_eq!(tick(note, 480, 0), Some(480));
+    assert_eq!(tick(&note, 480, 0), Some(480));
     assert_eq!(
         tick(
-            EngravedNote {
+            &EngravedNote {
                 numerator: -1,
-                ..note
+                ..note.clone()
             },
             480,
             0
@@ -170,9 +172,9 @@ fn moments_reject_negative_non_integral_and_zero_denominator_ticks() {
     );
     assert_eq!(
         tick(
-            EngravedNote {
+            &EngravedNote {
                 denominator: 7,
-                ..note
+                ..note.clone()
             },
             480,
             0
@@ -181,9 +183,9 @@ fn moments_reject_negative_non_integral_and_zero_denominator_ticks() {
     );
     assert_eq!(
         tick(
-            EngravedNote {
+            &EngravedNote {
                 denominator: 0,
-                ..note
+                ..note.clone()
             },
             480,
             0

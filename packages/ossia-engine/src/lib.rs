@@ -588,9 +588,12 @@ impl Engine {
         let index = ossia_score::build_index(&text);
         if (direct_musicxml_used || format == InputFormat::Midi)
             && index.measure_count().is_err()
-            && ossia_score::tokenize(&text)
-                .iter()
-                .any(|token| token.kind == ossia_score::TokenKind::Note)
+            && ossia_score::tokenize(&text).iter().any(|token| {
+                matches!(
+                    token.kind,
+                    ossia_score::TokenKind::Note | ossia_score::TokenKind::Drum
+                )
+            })
         {
             losses.push("The converted source cannot yet be indexed by voice or measure; score editing and navigation may be limited".into());
         }
@@ -665,7 +668,12 @@ impl Engine {
             voices: index.voices.len(),
             note_events: ossia_score::tokenize(index.source())
                 .iter()
-                .filter(|t| t.kind == ossia_score::TokenKind::Note)
+                .filter(|t| {
+                    matches!(
+                        t.kind,
+                        ossia_score::TokenKind::Note | ossia_score::TokenKind::Drum
+                    )
+                })
                 .count(),
             losses,
             blocking,

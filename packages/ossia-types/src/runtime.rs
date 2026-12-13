@@ -3,35 +3,14 @@ use schemars::JsonSchema;
 use ts_rs::TS;
 
 mod output;
+mod parts;
 mod preferences;
 mod update;
 
 pub use output::*;
+pub use parts::*;
 pub use preferences::*;
 pub use update::*;
-
-/// One of the bundled sample banks used for score playback.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema, TS)]
-#[serde(rename_all = "lowercase")]
-pub enum SampleInstrument {
-    #[default]
-    Piano,
-    Guitar,
-    Violin,
-    Ukulele,
-}
-
-impl SampleInstrument {
-    /// The instrument's key in the bundled sample catalog.
-    pub fn catalog_key(self) -> &'static str {
-        match self {
-            Self::Piano => "piano",
-            Self::Guitar => "guitar",
-            Self::Violin => "violin",
-            Self::Ukulele => "ukulele",
-        }
-    }
-}
 
 /// Settings shared by all versions of one score.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema, TS)]
@@ -217,6 +196,10 @@ pub enum MusicXmlConverter {
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct MidiNotation {
     pub engine: MidiNotationEngine,
+    /// Select output parts without changing audio model conditioning. Defaults to all.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub part_selection: Option<PartSelection>,
     /// Timing grid source; defaults to automatic model selection.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
@@ -256,14 +239,21 @@ pub struct MidiTimeSignature {
 impl MidiNotation {
     /// Validate options that do not depend on the input's inferred meter.
     pub fn validate(&self) -> Result<(), AppError> {
+        if let Some(parts) = &self.part_selection {
+            parts.validate()?;
+        }
         if self.engine == MidiNotationEngine::Duet
-            && (self.beat_source.is_some()
+            && (self
+                .part_selection
+                .as_ref()
+                .is_some_and(|s| *s != PartSelection::All)
+                || self.beat_source.is_some()
                 || self.time_signature.is_some()
                 || self.start_offset_ms.is_some()
                 || self.pickup_sixteenths.is_some())
         {
             return Err(AppError::invalid(
-                "DuET does not support beat, meter, start or pickup overrides",
+                "DuET does not support part selection, beat, meter, start or pickup overrides",
             ));
         }
         if let Some(meter) = self.time_signature {
@@ -576,6 +566,14 @@ pub struct RenderGeometry {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema, TS)]
 #[serde(rename_all = "camelCase")]
 pub struct PlaybackNote {
+    /// For unpitched sounds, pitch is a trigger key.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub unpitched: Option<UnpitchedSound>,
+    /// Original MIDI attack velocity for sampled dynamics.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub velocity: Option<u8>,
     pub pitch: u8,
     pub start_seconds: f64,
     pub duration_seconds: f64,
@@ -591,6 +589,10 @@ pub struct PlaybackNote {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema, TS)]
 #[serde(rename_all = "camelCase")]
 pub struct PlaybackPart {
+    /// Melodic program at the first attack. The sample bank may be a substitute.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub midi_program: Option<u8>,
     pub id: String,
     pub name: String,
     pub instrument: SampleInstrument,

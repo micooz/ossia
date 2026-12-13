@@ -25,7 +25,7 @@ pub(super) fn fallback_note_groups(
         .tracks
         .iter()
         .flat_map(|track| &track.notes)
-        .map(|note| note.time + note.duration.unwrap_or(0))
+        .map(|note| note.time + note.playback_duration().unwrap_or(0))
         .max()
         .unwrap_or(0);
     let Some(measure_times) = measure_times(midi, ppqn, last_tick, pickup) else {
@@ -480,7 +480,7 @@ fn performance_onsets(midi: &crate::MidiFile, ppqn: u64) -> Vec<PerformanceOnset
     let mut by_tick = BTreeMap::<u64, (u64, Vec<u8>)>::new();
     for track in &midi.tracks {
         for note in &track.notes {
-            let end = note.time + note.duration.unwrap_or(0);
+            let end = note.time + note.playback_duration().unwrap_or(0);
             let entry = by_tick.entry(note.time).or_insert((end, Vec::new()));
             entry.0 = entry.0.max(end);
             entry.1.push(note.note);
@@ -612,7 +612,7 @@ pub(super) fn fill_rest_groups(
         .tracks
         .iter()
         .flat_map(|track| &track.notes)
-        .map(|note| note.time + note.duration.unwrap_or(0))
+        .map(|note| note.time + note.playback_duration().unwrap_or(0))
         .max()
         .unwrap_or(0);
     let Some(measure_times) = measure_times(midi, ppqn, last_tick, pickup) else {

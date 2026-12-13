@@ -19,7 +19,9 @@ pub(crate) fn known_command(cmd: &str) -> bool {
     property_command(cmd)
         || matches!(
             cmd,
-            "relative"
+            "drummode"
+                | "drums"
+                | "relative"
                 | "absolute"
                 | "transpose"
                 | "key"
@@ -63,6 +65,10 @@ pub(crate) fn known_command(cmd: &str) -> bool {
                 | "afterGrace"
                 | "fermata"
                 | "staccato"
+                | "open"
+                | "stopped"
+                | "accent"
+                | "parenthesize"
                 | "trill"
                 | "arpeggio"
                 | "deadNotesOn"
@@ -111,7 +117,7 @@ pub(crate) fn known_command(cmd: &str) -> bool {
         )
 }
 
-pub(super) fn safe_stem_direction_alias(source: &str, command: &str) -> bool {
+pub(crate) fn safe_stem_direction_alias(source: &str, command: &str) -> bool {
     matches!(command, "U" | "D")
         && source.lines().any(|line| {
             let line = line.trim();

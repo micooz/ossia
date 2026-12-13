@@ -28,6 +28,11 @@ pub fn analyze_source(source: &str) -> SourceAnalysis {
                         }
                         for event in result.events.into_iter().filter(|e| !e.pitches.is_empty()) {
                             events.push(WrittenEvent {
+                                unpitched: event
+                                    .members
+                                    .iter()
+                                    .map(|m| m.unpitched.clone())
+                                    .collect(),
                                 voice: event.voice.map_or_else(
                                     || name.clone(),
                                     |branch| format!("{name}[{branch}]"),
@@ -50,7 +55,10 @@ pub fn analyze_source(source: &str) -> SourceAnalysis {
             }
         }
     }
-    let count = tokens.iter().filter(|t| t.kind == TokenKind::Note).count();
+    let count = tokens
+        .iter()
+        .filter(|t| matches!(t.kind, TokenKind::Note | TokenKind::Drum))
+        .count();
     SourceAnalysis {
         status: if reasons.is_empty() {
             AnalysisStatus::Complete
@@ -110,7 +118,9 @@ pub fn analyze_performance(midi: &MidiFile) -> PerformanceAnalysis {
                     note.duration
                         .map(|n| QuarterTime::new(n, d).expect("positive PPQN"))
                 }),
-                pitch_name: crate::midi_pitch_name(note.note),
+                pitch_name: note
+                    .unpitched()
+                    .map_or_else(|| crate::midi_pitch_name(note.note), |sound| sound.name),
                 measure,
             });
         }

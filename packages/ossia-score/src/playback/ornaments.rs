@@ -1,9 +1,9 @@
 use super::engraved::moment_ticks;
-use super::matching::{head_attacks, Attack, HeadAttack};
+use super::matching::{Attack, HeadAttack};
 use super::timing::seconds_at;
 use super::{MidiFile, ScoreIndex, ScoreLayout, ONSET_EPSILON_SECONDS};
 use crate::{SvgObject, TokenKind};
-use ossia_types::{GeometryPage, PlaybackNote, PlaybackNoteGroup};
+use ossia_types::PlaybackNote;
 use std::collections::{HashMap, HashSet};
 
 const PULSE_SECONDS: f64 = 0.065;
@@ -23,7 +23,7 @@ fn owners<'a, 'b>(
     let mut used = HashSet::new();
     for graphic in &ornament.owners {
         let owner = attacks.get(graphic.as_str())?;
-        if owner.head.note?.grace_numerator != 0 {
+        if owner.head.note.as_ref()?.grace_numerator != 0 {
             return None;
         }
         if used.insert(owner.attack) {
@@ -141,44 +141,44 @@ fn arpeggio(
     )
 }
 
-pub(super) fn expand(
+pub(super) fn collect<'a>(
     index: &ScoreIndex,
-    layout: &ScoreLayout,
+    layout: &'a ScoreLayout,
+) -> (Vec<&'a SvgObject>, bool) {
+    let mut ornaments = Vec::new();
+    let mut has_graces = false;
+    let mut seen = HashSet::new();
+    for object in layout.pages.iter().flat_map(|page| &page.objects) {
+        has_graces = has_graces || super::graces::is_marked(object);
+        if !object.hit_only
+            && matches!(object.kind.as_str(), "Script" | "Arpeggio")
+            && object.ornament.is_some()
+            && !super::fermatas::is_fermata(object)
+            && object
+                .graphic_id
+                .as_deref()
+                .is_some_and(|id| seen.insert(id))
+        {
+            ornaments.push(object);
+        }
+    }
+    if (has_graces || !ornaments.is_empty()) && midi_is_articulated(index) {
+        return (Vec::new(), false);
+    }
+    (ornaments, has_graces)
+}
+
+pub(super) fn expand(
+    ornaments: Vec<&SvgObject>,
+    attacks: &HashMap<&str, HeadAttack<'_>>,
     midi: &MidiFile,
     ppqn: u64,
-    pages: &[GeometryPage],
-    groups: &mut [PlaybackNoteGroup],
-    mut notes: Vec<Attack>,
+    notes: Vec<Attack>,
 ) -> Vec<Attack> {
-    let objects = layout.pages.iter().flat_map(|page| &page.objects);
-    let mut seen = HashSet::new();
-    let ornaments = objects
-        .clone()
-        .filter(|object| {
-            !object.hit_only
-                && matches!(object.kind.as_str(), "Script" | "Arpeggio")
-                && object.ornament.is_some()
-                && !super::fermatas::is_fermata(object)
-                && object
-                    .graphic_id
-                    .as_deref()
-                    .is_some_and(|id| seen.insert(id))
-        })
-        .collect::<Vec<_>>();
-    let has_graces = objects.clone().any(super::graces::is_marked);
-    if (ornaments.is_empty() && !has_graces) || midi_is_articulated(index) {
-        return notes;
-    }
-
-    let midi_origin = super::engraved::midi_origin(index, layout, ppqn);
-    let attacks = head_attacks(layout, pages, groups, &notes, ppqn, midi_origin);
-    if has_graces {
-        super::graces::realize(layout, &attacks, midi, ppqn, groups, &mut notes);
-    }
     let mut claims = vec![0; notes.len()];
     let mut ornaments_to_apply = Vec::new();
     for ornament in ornaments {
-        let Some(owners) = owners(ornament, &attacks) else {
+        let Some(owners) = owners(ornament, attacks) else {
             continue;
         };
         let name = ornament.ornament.as_deref().unwrap();

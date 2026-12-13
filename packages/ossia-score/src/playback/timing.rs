@@ -129,7 +129,7 @@ pub(super) fn midi_clusters(
     for track in &midi.tracks {
         for note in &track.notes {
             let duration = note
-                .duration
+                .playback_duration()
                 .ok_or_else(|| unsupported("playback requires note-off timing"))?;
             grouped
                 .entry((note.time, duration, track.track, note.channel))
@@ -141,7 +141,10 @@ pub(super) fn midi_clusters(
         .tracks
         .iter()
         .flat_map(|track| &track.notes)
-        .map(|note| note.time.saturating_add(note.duration.unwrap_or(0)))
+        .map(|note| {
+            note.time
+                .saturating_add(note.playback_duration().unwrap_or(0))
+        })
         .max()
         .unwrap_or(0);
     let measures = measure_times(midi, ppqn, last_tick, pickup);

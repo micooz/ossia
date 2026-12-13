@@ -56,11 +56,40 @@ impl QuarterTime {
     }
 }
 
+/// A named sound without a tonal pitch. Its identifier belongs to the source instrument.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema, ts_rs::TS)]
+#[serde(rename_all = "camelCase")]
+pub struct UnpitchedSound {
+    pub id: String,
+    pub name: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub name_zh: Option<String>,
+}
+
+impl UnpitchedSound {
+    /// MusicXML percussion coordinates count diatonic steps from B4 on the middle line.
+    pub fn musicxml_display(position: i8) -> Option<(&'static str, u8)> {
+        let index = 34_u8.checked_add_signed(position)?;
+        let step = ["C", "D", "E", "F", "G", "A", "B"][usize::from(index % 7)];
+        (index < 70).then_some((step, index / 7))
+    }
+
+    /// Convert a zero-based MIDI mapping to MusicXML midi-channel and midi-unpitched.
+    pub fn musicxml_midi(channel: u8, key: u8) -> Option<(u8, u8)> {
+        (channel < 16 && key < 128).then(|| (channel + 1, key + 1))
+    }
+}
+
 /// Predicted sounding pitches plus the literal source tokens that produced them.
 /// Repeats and tie merging are not performed here.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
 pub struct WrittenEvent {
+    /// Unpitched sounds in written order. Here pitches are MIDI trigger keys.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub unpitched: Option<Vec<UnpitchedSound>>,
     pub voice: String,
     pub span: SourceSpan,
     pub pitches: Vec<i32>,
@@ -93,7 +122,7 @@ pub struct PerformedNote {
     pub pitch: u8,
     pub start: Option<QuarterTime>,
     pub duration: Option<QuarterTime>,
-    /// Canonical sharp spelling for the MIDI pitch.
+    /// Canonical sharp spelling for tonal notes or the kit piece name for percussion.
     #[serde(default)]
     pub pitch_name: String,
     /// One-based measure on the performed MIDI timeline.

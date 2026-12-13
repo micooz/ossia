@@ -83,6 +83,20 @@ Freehand marks on a **Score**, independent of its **Version** history.
 The interpretation of score images, PDF pages, or audio into musical data that
 can be used to create a **Score**. Its result may require review and correction.
 
+**Instrument**:
+The sound source a part calls for. Its identity can be more specific than the
+available playback samples. For example, a bass part retains its General MIDI
+program when the local player uses piano samples.
+
+**Unpitched sound**:
+An attack identified by the instrument or playing technique. Its written
+position, notehead and MIDI trigger key describe separate properties.
+A trigger key and a melodic pitch can have the same number.
+
+**Sample bank**:
+Recordings and playback rules used to sound a part. A bank can select samples
+by pitch or exact key, choose takes by velocity, and stop related sounds.
+
 **MIDI notation**:
 The interpretation of a MIDI performance as **Written music**, including meter,
 rhythm, and the assignment of notes to voices and staves. The performance can

@@ -103,41 +103,38 @@ pub fn build_playback(
     let programs = crate::instruments::ProgramTimeline::new(midi);
     let mut notes = Vec::new();
     for (track_index, track) in midi.tracks.iter().enumerate() {
-        for note in &track.notes {
+        for (order, note) in track.notes.iter().enumerate() {
             let duration = note
-                .duration
+                .playback_duration()
                 .ok_or_else(|| unsupported("playback requires note-off timing"))?;
             notes.push((
                 PlaybackNote {
+                    unpitched: note.unpitched(),
+                    velocity: Some(note.velocity),
                     pitch: note.note,
                     start_seconds: seconds_at(note.time, ppqn, midi),
                     duration_seconds: seconds_at(note.time + duration, ppqn, midi)
                         - seconds_at(note.time, ppqn, midi),
                     part_id: format!("{track_index}:{}", note.channel),
                     ornament_anchor: None,
-                    instrument: crate::select_sample_instrument(
-                        track.name.as_deref(),
-                        (note.channel != 9)
-                            .then(|| programs.at(note.channel, note.time).0)
-                            .flatten(),
-                    ),
+                    // Resolve the bank once the performer is linked to a written part.
+                    instrument: Default::default(),
                 },
                 note.time,
                 track_index,
                 note.channel,
+                // Capture the program before pitch sorting reorders simultaneous attacks.
+                programs.for_note(track_index, order, note),
             ));
         }
     }
-    notes.sort_by(|a, b| {
-        a.0.start_seconds
-            .total_cmp(&b.0.start_seconds)
-            .then_with(|| a.0.pitch.cmp(&b.0.pitch))
-    });
+    // Keep source order for simultaneous program changes until part metadata is assigned.
+    notes.sort_by_key(|(_, tick, ..)| *tick);
     let last_tick = midi
         .tracks
         .iter()
         .flat_map(|track| &track.notes)
-        .map(|note| note.time + note.duration.unwrap_or(0))
+        .map(|note| note.time + note.playback_duration().unwrap_or(0))
         .chain([fermatas.last_release_tick])
         .max()
         .unwrap_or(0);
@@ -154,10 +151,10 @@ pub fn build_playback(
         muted_notes,
         element_positions,
         pages,
-    } = note_groups(index, layout, midi, ppqn, &systems)?;
+    } = note_groups(index, layout, midi, &programs, ppqn, &systems)?;
     let mut systems =
         systems::refine_system_spans(layout, groups.as_slice(), &element_positions, systems);
-    notes.retain(|(note, tick, track, channel)| {
+    notes.retain(|(note, tick, track, channel, _)| {
         !muted_notes.iter().any(|muted| {
             note.pitch == muted.pitch
                 && tick == &muted.tick
@@ -165,10 +162,45 @@ pub fn build_playback(
                 && channel == &muted.channel
         })
     });
-    let parts = parts::assign_parts(index, midi, &programs, &mut notes, &mut groups);
-    let mut attacks = ornaments::expand(index, layout, midi, ppqn, &pages, &mut groups, notes);
-    pedal::apply(&mut attacks, midi, ppqn);
-    let mut notes: Vec<_> = attacks.into_iter().map(|(note, ..)| note).collect();
+    let parts = parts::assign_parts(index, midi, &mut notes, &mut groups);
+    let mut notes: Vec<_> = notes
+        .into_iter()
+        .map(|(note, tick, track, channel, _)| (note, tick, track, channel))
+        .collect();
+    let (ornaments, has_graces) = ornaments::collect(index, layout);
+    let has_unpitched = notes.iter().any(|(note, ..)| note.unpitched.is_some());
+    if !pages.is_empty()
+        && !groups.is_empty()
+        && !notes.is_empty()
+        && (has_unpitched || has_graces || !ornaments.is_empty())
+    {
+        let mut attacks = matching::head_attacks(
+            layout,
+            &pages,
+            &groups,
+            &notes,
+            ppqn,
+            engraved::midi_origin(index, layout, ppqn),
+        );
+        if has_unpitched {
+            // Recover the written technique, then exclude percussion from melodic ornaments.
+            attacks.retain(|_, head| {
+                let Some(sound) = head.head.note.as_ref().and_then(|n| n.unpitched.as_ref()) else {
+                    return true;
+                };
+                notes[head.attack].0.unpitched = Some(sound.clone());
+                false
+            });
+        }
+        if has_graces {
+            graces::realize(layout, &attacks, midi, ppqn, &mut groups, &mut notes);
+        }
+        if !ornaments.is_empty() {
+            notes = ornaments::expand(ornaments, &attacks, midi, ppqn, notes);
+        }
+    }
+    pedal::apply(&mut notes, midi, ppqn);
+    let mut notes: Vec<_> = notes.into_iter().map(|(note, ..)| note).collect();
     fermatas.apply(&mut notes, &mut groups, &mut systems);
     notes.sort_by(|a, b| {
         a.start_seconds

@@ -13,6 +13,11 @@ fn main() {
         AgentSkillReadArgs,
         AgentSkillDetail,
         AgentSkillChange,
+        UnpitchedSound,
+        InstrumentFamily,
+        PartCriteria,
+        PartFilter,
+        PartSelection,
         SampleInstrument,
         ScoreSettings,
         DocsRequest,
@@ -259,6 +264,25 @@ fn main() {
         text.push_str(declaration);
         text.push_str("\n\n");
     }
+    let banks: BTreeMap<_, _> = SampleInstrument::ALL
+        .iter()
+        .map(|bank| {
+            let overrides = SampleInstrument::ALL
+                .iter()
+                .copied()
+                .filter(|&candidate| bank.compatible_with(candidate))
+                .collect::<Vec<_>>();
+            let overrides = if overrides.len() > 1 {
+                overrides
+            } else {
+                Vec::new()
+            };
+            (bank.catalog_key(), overrides)
+        })
+        .collect();
+    text.push_str("export const sampleOverrides = ");
+    text.push_str(&serde_json::to_string(&banks).unwrap());
+    text.push_str(" as const;\n\n");
     let shared_messages: serde_json::Value =
         serde_json::from_str(include_str!("../../resources/i18n.json")).unwrap();
     text.push_str("export const sharedMessages = ");

@@ -13,12 +13,14 @@ mod names;
 mod tests;
 
 pub(crate) use commands::known_command;
-use commands::safe_stem_direction_alias;
+pub(crate) use commands::safe_stem_direction_alias;
 pub use names::midi_pitch_name;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct PitchMember {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub unpitched: Option<ossia_types::UnpitchedSound>,
     pub raw: String,
     pub midi: i32,
     pub di: i32,
@@ -192,7 +194,12 @@ pub(crate) fn resolve_pitches_with_tokens(
     if syntax.malformed {
         return Err(AppError::invalid("unbalanced pitch expression"));
     }
-    let tokens = tokenize(text);
+    let start = document_tokens.partition_point(|t| t.byte_start < span.byte_start);
+    let drums = document_tokens[start..]
+        .iter()
+        .take_while(|t| t.byte_start < span.byte_end)
+        .any(|t| t.kind == TokenKind::Drum);
+    let tokens = crate::lexer::tokenize_music(text, drums);
     let mut active = true;
     for t in &tokens {
         // Scheme inside markup is text, but executable Scheme inside music is opaque.
@@ -218,6 +225,7 @@ pub(crate) fn resolve_pitches_with_tokens(
     let mut pending: Option<(bool, i32)> = None;
     let mut pending_transpose = None;
     let mut chord: Option<(usize, Vec<PitchMember>)> = None;
+    let mut unsupported_drum = None;
     let mut i = 0;
     while i < tokens.len() {
         let t = &tokens[i];
@@ -236,7 +244,11 @@ pub(crate) fn resolve_pitches_with_tokens(
             if t.mode == Mode::Music
                 && matches!(
                     t.kind,
-                    TokenKind::Note | TokenKind::Rest | TokenKind::Skip | TokenKind::ChordO
+                    TokenKind::Note
+                        | TokenKind::Drum
+                        | TokenKind::Rest
+                        | TokenKind::Skip
+                        | TokenKind::ChordO
                 )
             {
                 active = true;
@@ -369,11 +381,12 @@ pub(crate) fn resolve_pitches_with_tokens(
                 return Err(AppError::invalid("unmatched chord close"));
             };
             if members.is_empty() {
-                if tokens[i + 1..]
-                    .iter()
-                    .find(|token| !token.trivia())
-                    .and_then(|token| token.command())
-                    .is_some_and(|command| matches!(command, "sustainOn" | "sustainOff"))
+                if unsupported_drum.is_some_and(|(at, _)| at > start)
+                    || tokens[i + 1..]
+                        .iter()
+                        .find(|token| !token.trivia())
+                        .and_then(|token| token.command())
+                        .is_some_and(|command| matches!(command, "sustainOn" | "sustainOff"))
                 {
                     i += 1;
                     continue;
@@ -399,7 +412,10 @@ pub(crate) fn resolve_pitches_with_tokens(
             continue;
         }
         if t.mode == Mode::Music
-            && matches!(t.kind, TokenKind::Note | TokenKind::Rest | TokenKind::Skip)
+            && matches!(
+                t.kind,
+                TokenKind::Note | TokenKind::Drum | TokenKind::Rest | TokenKind::Skip
+            )
         {
             let event_span =
                 map.span(span.byte_start + t.byte_start, span.byte_start + t.byte_end)?;
@@ -419,28 +435,46 @@ pub(crate) fn resolve_pitches_with_tokens(
                     voice: None,
                 });
             } else {
-                let Some(p) = parse_pitch(&t.raw, german) else {
-                    return Ok(unsupported(format!(
-                        "unsupported pitch spelling: {}",
-                        t.raw
-                    )));
-                };
-                let d = if relative {
-                    let delta = (p.step - ref_di.rem_euclid(7) + 3).rem_euclid(7) - 3;
-                    ref_di
-                        .saturating_add(delta)
-                        .saturating_add(p.marks.saturating_mul(7))
+                let member = if t.kind == TokenKind::Drum {
+                    let name = crate::lexer::drum_name(&t.raw);
+                    let Some(drum) = ossia_types::DrumSound::from_lily(name) else {
+                        unsupported_drum = Some((t.byte_start, name));
+                        i += 1;
+                        continue;
+                    };
+                    PitchMember {
+                        raw: t.raw.clone(),
+                        unpitched: Some(drum.into()),
+                        midi: i32::from(drum.midi()),
+                        di: i32::from(drum.position()),
+                        alter: 0,
+                    }
                 } else {
-                    di(p)
+                    let Some(p) = parse_pitch(&t.raw, german) else {
+                        return Ok(unsupported(format!(
+                            "unsupported pitch spelling: {}",
+                            t.raw
+                        )));
+                    };
+                    let d = if relative {
+                        let delta = (p.step - ref_di.rem_euclid(7) + 3).rem_euclid(7) - 3;
+                        ref_di
+                            .saturating_add(delta)
+                            .saturating_add(p.marks.saturating_mul(7))
+                    } else {
+                        di(p)
+                    };
+                    let n = midi(d, p.alter).saturating_add(transpose);
+                    ref_di = d;
+                    PitchMember {
+                        raw: t.raw.clone(),
+                        unpitched: None,
+                        midi: n,
+                        di: d,
+                        alter: p.alter,
+                    }
                 };
-                let n = midi(d, p.alter).saturating_add(transpose);
-                ref_di = d;
-                let member = PitchMember {
-                    raw: t.raw.clone(),
-                    midi: n,
-                    di: d,
-                    alter: p.alter,
-                };
+                let n = member.midi;
                 if let Some((_, members)) = &mut chord {
                     members.push(member);
                 } else {
@@ -468,7 +502,7 @@ pub(crate) fn resolve_pitches_with_tokens(
     Ok(PitchResult {
         events,
         end_ref_di: Some(ref_di),
-        unsupported: None,
+        unsupported: unsupported_drum.map(|(_, name)| format!("unsupported drum pitch: {name}")),
     })
 }
 
@@ -549,6 +583,7 @@ fn music_token(token: &crate::Token) -> bool {
     matches!(
         token.kind,
         crate::TokenKind::Note
+            | TokenKind::Drum
             | crate::TokenKind::Rest
             | crate::TokenKind::Skip
             | crate::TokenKind::ChordO

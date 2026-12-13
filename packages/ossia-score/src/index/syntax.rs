@@ -67,6 +67,7 @@ impl Syntax {
                     | "chordmode"
                     | "notemode"
                     | "drummode"
+                    | "drums"
                     | "lyricmode"
                     | "repeat"
             )
@@ -111,14 +112,7 @@ pub(crate) struct Assignment {
 pub(crate) fn unsupported_token(t: &Token) -> bool {
     matches!(
         t.command(),
-        Some(
-            "chordmode"
-                | "repeat"
-                | "unfoldRepeats"
-                | "relative-includes"
-                | "lyricmode"
-                | "drummode"
-        )
+        Some("chordmode" | "repeat" | "unfoldRepeats" | "relative-includes" | "lyricmode")
     ) || (t.kind == TokenKind::Scheme
         && (t.raw.starts_with("#(")
             || t.raw.starts_with("$(")
@@ -151,6 +145,7 @@ pub(crate) fn region(
     } else {
         byte_end
     };
+    let drums = tokens[rhs..end].iter().any(|t| t.kind == TokenKind::Drum);
     let mut repeat_boundaries = RepeatBoundaries::default();
     let mut reason = None;
     for i in rhs..end {
@@ -174,6 +169,8 @@ pub(crate) fn region(
                     && !matches!(
                         cmd,
                         "markup"
+                            | "normal-text"
+                            | "concat"
                             | "compressMMRests"
                             | "notemode"
                             | "skip"
@@ -183,6 +180,7 @@ pub(crate) fn region(
                             | "appoggiatura"
                             | "slashedGrace"
                     )
+                    && !crate::pitch::safe_stem_direction_alias(source, cmd)
                     && !decorations.contains(cmd)
             })
     }) {
@@ -216,8 +214,14 @@ pub(crate) fn region(
                     );
                     break;
                 };
-                let (measures, branch_reason) =
-                    parse_measure_body(source, body_start, body_end, &map, &repeat_boundaries);
+                let (measures, branch_reason) = parse_measure_body(
+                    source,
+                    body_start,
+                    body_end,
+                    &map,
+                    &repeat_boundaries,
+                    drums,
+                );
                 if let Some(branch_reason) = branch_reason {
                     reason.get_or_insert(branch_reason);
                 }
@@ -230,8 +234,14 @@ pub(crate) fn region(
             measure_groups.push(Vec::new());
         }
     } else {
-        let (measures, body_reason) =
-            parse_measure_body(source, body_start, body_end, &map, &repeat_boundaries);
+        let (measures, body_reason) = parse_measure_body(
+            source,
+            body_start,
+            body_end,
+            &map,
+            &repeat_boundaries,
+            drums,
+        );
         if let Some(body_reason) = body_reason {
             reason.get_or_insert(body_reason);
         }
@@ -308,9 +318,10 @@ fn parse_measure_body(
     body_end: usize,
     map: &SourceMap<'_>,
     repeats: &RepeatBoundaries,
+    drums: bool,
 ) -> (Vec<super::Measure>, Option<String>) {
     let body = &source[body_start..body_end];
-    let events = tokenize(&format!("{{ {body} }}"));
+    let events = crate::lexer::tokenize_music(&format!("{{ {body} }}"), drums);
     let mut measures: Vec<super::Measure> = Vec::new();
     let mut reason = None;
     let mut from = body_start;
@@ -346,7 +357,11 @@ fn parse_measure_body(
         if t.mode == Mode::Music
             && matches!(
                 t.kind,
-                TokenKind::Note | TokenKind::Rest | TokenKind::Skip | TokenKind::ChordO
+                TokenKind::Note
+                    | TokenKind::Drum
+                    | TokenKind::Rest
+                    | TokenKind::Skip
+                    | TokenKind::ChordO
             )
         {
             has_music = true;

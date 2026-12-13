@@ -40,7 +40,11 @@ impl Fermatas {
         }
         let rhythmic = objects
             .filter_map(|object| {
-                if object.note.is_some_and(|note| note.grace_numerator != 0) {
+                if object
+                    .note
+                    .as_ref()
+                    .is_some_and(|note| note.grace_numerator != 0)
+                {
                     return None;
                 }
                 let id = object.graphic_id.as_deref()?;

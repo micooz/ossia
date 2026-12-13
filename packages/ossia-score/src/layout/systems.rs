@@ -87,7 +87,7 @@ fn ruled_staves(
         runs.last_mut().unwrap().push(y);
     }
     let matches = |kind: StaffKind, lines: usize| match kind {
-        StaffKind::Notation => lines == 5,
+        StaffKind::Notation | StaffKind::Percussion => lines == 5,
         StaffKind::Tablature => (3..=8).contains(&lines),
     };
     let mut staves = Vec::new();

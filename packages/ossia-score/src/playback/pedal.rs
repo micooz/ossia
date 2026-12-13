@@ -28,6 +28,9 @@ pub(super) fn apply(notes: &mut [Attack], midi: &MidiFile, ppqn: u64) {
             .fold(0.0, f64::max),
     );
     for (note, _, _, channel) in notes.iter_mut() {
+        if note.unpitched.is_some() {
+            continue;
+        }
         let release = note.start_seconds + note.duration_seconds;
         let events = &pedals[usize::from(*channel)];
         let index = events.partition_point(|(time, _)| *time <= release);

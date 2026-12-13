@@ -2,7 +2,7 @@ use crate::{MidiFile, ScoreIndex};
 use ossia_types::{ContentHash, PlaybackNote, PlaybackNoteGroup, PlaybackPart};
 use std::collections::{BTreeMap, BTreeSet};
 
-type TimedNote = (PlaybackNote, u64, usize, u8);
+type TimedNote = (PlaybackNote, u64, usize, u8, Option<u8>);
 
 fn score_instrument(source: &str) -> Option<ossia_types::SampleInstrument> {
     let syntax = crate::index::Syntax::new(source);
@@ -57,18 +57,17 @@ mod tests;
 pub(super) fn assign_parts(
     index: &ScoreIndex,
     midi: &MidiFile,
-    programs: &crate::instruments::ProgramTimeline,
     notes: &mut [TimedNote],
     groups: &mut [PlaybackNoteGroup],
 ) -> Vec<PlaybackPart> {
     let mut performers = BTreeMap::<String, (usize, u8)>::new();
-    for (note, _, track, channel) in notes.iter() {
+    for (note, _, track, channel, _) in notes.iter() {
         performers.insert(note.part_id.clone(), (*track, *channel));
     }
     let score_instrument = (performers.len() == 1)
         .then(|| score_instrument(index.source()))
         .flatten();
-    let mut candidates = BTreeMap::<String, (String, String, Option<usize>, Option<String>)>::new();
+    let mut candidates = BTreeMap::new();
     for (temporary, (track, channel)) in &performers {
         let matched = groups
             .iter()
@@ -85,65 +84,30 @@ pub(super) fn assign_parts(
                 }
             }
         }
-        let label = if staves.len() == 1 {
-            staves
-                .iter()
-                .next()
-                .and_then(|i| index.staves.get(*i))
-                .and_then(|staff| staff.label.clone())
-        } else {
-            None
-        };
-        let instrument_name = if staves.len() == 1 {
-            staves
-                .iter()
-                .next()
-                .and_then(|i| index.staves.get(*i))
-                .and_then(|staff| staff.instrument_name.clone())
-        } else {
-            None
-        };
-        let midi_instrument_name = if staves.len() == 1 {
-            staves
-                .iter()
-                .next()
-                .and_then(|i| index.staves.get(*i))
-                .and_then(|staff| staff.midi_instrument_name.as_deref())
-        } else {
-            None
-        };
-        let piano_group = if staves.len() == 1 {
-            staves
-                .iter()
-                .next()
-                .and_then(|i| index.staves.get(*i))
-                .and_then(|staff| staff.piano_group)
-        } else {
-            None
-        };
+        let staff = (staves.len() == 1)
+            .then(|| staves.first().and_then(|i| index.staves.get(*i)))
+            .flatten();
+        let label = staff.and_then(|s| s.label.as_deref());
+        let instrument_name = staff.and_then(|s| s.instrument_name.clone());
+        let midi_instrument_name = staff.and_then(|s| s.midi_instrument_name.as_deref());
+        let piano_group = staff.and_then(|s| s.piano_group);
         let track_name = midi
             .tracks
             .get(*track)
             .and_then(|track| track.name.as_ref())
             .filter(|name| !name.trim().is_empty());
-        let automatic_name = instrument_name
-            .clone()
-            .or_else(|| piano_group.map(|_| "Piano".to_owned()))
-            .or_else(|| {
-                track_name
-                    .filter(|name| crate::named_sample_instrument(name).is_some())
-                    .cloned()
-            })
-            .or_else(|| score_instrument.map(|instrument| instrument.catalog_key().to_owned()));
-        let name = instrument_name
-            .or_else(|| piano_group.map(|_| "Piano".to_owned()))
-            .or_else(|| {
-                track_name
-                    .filter(|name| crate::named_sample_instrument(name).is_some())
-                    .cloned()
-            })
-            .or_else(|| score_instrument.map(|instrument| instrument.catalog_key().to_owned()))
-            .unwrap_or_default();
+        let name = if ossia_types::is_percussion_channel(*channel) {
+            instrument_name
+        } else {
+            instrument_name
+                .or_else(|| piano_group.map(|_| "Piano".to_owned()))
+                .or_else(|| {
+                    track_name
+                        .filter(|name| crate::named_sample_instrument(name).is_some())
+                        .cloned()
+                })
+                .or_else(|| score_instrument.map(|instrument| instrument.catalog_key().to_owned()))
+        };
         let identity = if let Some(group) = piano_group {
             let mut members = index
                 .staves
@@ -200,14 +164,11 @@ pub(super) fn assign_parts(
             format!("music:{}", ContentHash::of(fingerprint.as_bytes()))
         };
         let identity = format!("part:{}", ContentHash::of(identity.as_bytes()));
-        candidates.insert(
-            temporary.clone(),
-            (identity, name, piano_group, automatic_name),
-        );
+        candidates.insert(temporary.clone(), (identity, name, piano_group));
     }
     // Ambiguous identities must not transfer an override to another part after edits.
     let mut owners = BTreeMap::<String, BTreeSet<String>>::new();
-    for (temporary, (key, _, group, _)) in &candidates {
+    for (temporary, (key, _, group)) in &candidates {
         owners.entry(key.clone()).or_default().insert(
             group
                 .map(|group| format!("group:{group}"))
@@ -215,7 +176,7 @@ pub(super) fn assign_parts(
         );
     }
     let mut ids = BTreeMap::new();
-    for (temporary, (identity, _, group, _)) in &candidates {
+    for (temporary, (identity, _, group)) in &candidates {
         let id = if owners[identity].len() == 1 {
             identity.clone()
         } else {
@@ -230,40 +191,33 @@ pub(super) fn assign_parts(
         ids.insert(temporary.clone(), id);
     }
     let mut parts = BTreeMap::<String, PlaybackPart>::new();
-    for (note, tick, _, channel) in notes.iter_mut() {
+    for (note, _, _, _, program) in notes.iter_mut() {
         let temporary = note.part_id.clone();
-        let (_, name, _, automatic_name) = &candidates[&temporary];
-        let (program, changed) = if *channel == 9 {
-            (None, false)
+        let (_, name, _) = &candidates[&temporary];
+        let program = if note.unpitched.is_some() {
+            note.instrument = ossia_types::SampleInstrument::Drums;
+            None
         } else {
-            programs.at(*channel, *tick)
+            let program = *program;
+            note.instrument = crate::select_sample_instrument(name.as_deref(), program);
+            program
         };
-        if !changed {
-            if let Some(instrument) = automatic_name
-                .as_deref()
-                .and_then(crate::named_sample_instrument)
-            {
-                note.instrument = instrument;
-            }
-        } else {
-            note.instrument = program
-                .and_then(crate::program_sample_instrument)
-                .unwrap_or_default();
-            if automatic_name
-                .as_deref()
-                .and_then(crate::named_sample_instrument)
-                == Some(ossia_types::SampleInstrument::Ukulele)
-                && program.is_some_and(|program| matches!(program, 24 | 25))
-            {
-                note.instrument = ossia_types::SampleInstrument::Ukulele;
-            }
-        }
         note.part_id = ids[&temporary].clone();
         parts
             .entry(note.part_id.clone())
             .or_insert_with(|| PlaybackPart {
                 id: note.part_id.clone(),
-                name: name.clone(),
+                midi_program: program,
+                name: name.clone().unwrap_or_else(|| {
+                    if note.unpitched.is_some() {
+                        note.instrument.catalog_key().into()
+                    } else {
+                        program
+                            .and_then(ossia_types::gm_program_name)
+                            .unwrap_or_default()
+                            .into()
+                    }
+                }),
                 instrument: note.instrument,
             });
     }

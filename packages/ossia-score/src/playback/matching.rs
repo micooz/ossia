@@ -21,6 +21,8 @@ pub(super) fn head_attacks<'a>(
     ppqn: u64,
     midi_origin: u64,
 ) -> HashMap<&'a str, HeadAttack<'a>> {
+    #[cfg(test)]
+    tests::BUILDS.set(tests::BUILDS.get() + 1);
     let heads = layout
         .pages
         .iter()
@@ -56,7 +58,7 @@ pub(super) fn head_attacks<'a>(
         .flatten()
         .filter_map(|(id, anchor, groups_for_head)| {
             let &head = heads.get(id)?;
-            let engraved = head.note?;
+            let engraved = head.note.as_ref()?;
             if engraved.pitch.fract() != 0. || !(0. ..=127.).contains(&engraved.pitch) {
                 return None;
             }
@@ -75,8 +77,8 @@ pub(super) fn head_attacks<'a>(
                     .flatten()
                     .copied()
                     .filter(move |&attack| {
-                        let (note, _, _, channel) = &notes[attack];
-                        *channel != 9
+                        let (note, ..) = &notes[attack];
+                        note.unpitched.is_some() == engraved.unpitched.is_some()
                             && group.start_seconds.is_some_and(|start| {
                                 (note.start_seconds - start).abs() <= ONSET_EPSILON_SECONDS
                             })
@@ -100,3 +102,7 @@ pub(super) fn head_attacks<'a>(
         })
         .collect()
 }
+
+#[cfg(test)]
+#[path = "../../tests/playback/matching.rs"]
+mod tests;

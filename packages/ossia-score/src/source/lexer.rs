@@ -23,6 +23,7 @@ pub enum TokenKind {
     Star,
     Artic,
     Note,
+    Drum,
     Rest,
     Skip,
     Ident,
@@ -269,6 +270,33 @@ fn opaque_len(s: &str) -> Option<(TokenKind, usize)> {
 
 /// Tokenize any UTF-8 string without dropping or normalizing a byte. Unknown scalars are RAW.
 pub fn tokenize(source: &str) -> Vec<Token> {
+    tokenize_music(source, false)
+}
+
+pub(crate) fn drum_name(raw: &str) -> &str {
+    raw.trim_end_matches(|c: char| c.is_ascii_digit() || c == '.')
+}
+
+fn is_drum(raw: &str) -> bool {
+    // LilyPond 2.26.0 drumPitchNames outside drums-style still carry rhythm.
+    #[rustfmt::skip]
+    const OTHER_PERCUSSION: &[&str] = &[
+        "ssh", "hisidestick", "ssl", "losidestick", "tamb", "tambourine",
+        "bohm", "mutehibongo", "boh", "hibongo", "boho", "openhibongo",
+        "bolm", "mutelobongo", "bol", "lobongo", "bolo", "openlobongo",
+        "cghm", "mutehiconga", "cglm", "muteloconga", "cgho", "openhiconga",
+        "cgh", "hiconga", "cglo", "openloconga", "cgl", "loconga",
+        "timh", "hitimbale", "timl", "lotimbale", "agh", "hiagogo", "agl", "loagogo",
+        "cab", "cabasa", "mar", "maracas", "whs", "shortwhistle", "whl", "longwhistle",
+        "guis", "shortguiro", "guil", "longguiro", "gui", "guiro", "cl", "claves",
+        "wbh", "hiwoodblock", "wbl", "lowoodblock", "cuim", "mutecuica", "cuio", "opencuica",
+        "trim", "mutetriangle", "tri", "triangle", "trio", "opentriangle", "tt",
+    ];
+    let name = drum_name(raw);
+    ossia_types::DrumSound::from_lily(name).is_some() || OTHER_PERCUSSION.contains(&name)
+}
+
+pub(crate) fn tokenize_music(source: &str, mut drums: bool) -> Vec<Token> {
     let mut tokens = Vec::new();
     let mut stack = Vec::new();
     let mut mode = Mode::Top;
@@ -287,7 +315,12 @@ pub fn tokenize(source: &str) -> Vec<Token> {
             hit
         } else if let Some(m) = word().find(s) {
             let raw = m.as_str();
-            let kind = if mode == Mode::Music && !arg_pending && pitchish(raw, chord > 0) {
+            let kind = if drums && mode == Mode::Music && !arg_pending && is_drum(raw) {
+                TokenKind::Drum
+            } else if mode == Mode::Music
+                && !arg_pending
+                && (pitchish(raw, chord > 0) || (drums && matches!(raw, "r" | "R" | "s")))
+            {
                 match raw.as_bytes()[0].to_ascii_lowercase() {
                     b'r' => TokenKind::Rest,
                     b's' => TokenKind::Skip,
@@ -317,7 +350,13 @@ pub fn tokenize(source: &str) -> Vec<Token> {
                 arg_pending = false;
             }
             if raw == "{" || raw == "<<" {
-                stack.push(mode);
+                stack.push((mode, drums));
+                if matches!(last_cmd, "drummode" | "drums") {
+                    drums = true;
+                }
+                if last_cmd == "notemode" {
+                    drums = false;
+                }
                 mode = if raw == "<<" {
                     Mode::Music
                 } else if (text_command(last_cmd)
@@ -330,7 +369,7 @@ pub fn tokenize(source: &str) -> Vec<Token> {
                 };
                 last_cmd = "";
             } else if raw == "}" || raw == ">>" {
-                mode = stack.pop().unwrap_or(Mode::Top);
+                (mode, drums) = stack.pop().unwrap_or((Mode::Top, false));
                 last_cmd = "";
             }
             if kind == TokenKind::ChordO {

@@ -78,6 +78,7 @@ pub(crate) fn measures(index: &ScoreIndex, layout: &ScoreLayout) -> Option<Engra
                 .or_else(|| {
                     object
                         .note
+                        .as_ref()
                         .map(|note| Moment(note.numerator, note.denominator))
                 })?;
             let staff = object.staff_index?;

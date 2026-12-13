@@ -148,6 +148,64 @@ fn source_counts_and_written_pitches_are_separate_from_performance() {
     assert_eq!(unsupported.note_tokens, None);
     assert_eq!(unsupported.status, AnalysisStatus::Unavailable);
 }
+
+#[test]
+fn drum_analysis_keeps_claps_and_vibraslaps_in_written_order() {
+    for (source, keys, names) in [
+        (
+            r"\drums { bd4 hc sn hc | }",
+            [36, 39, 38, 39],
+            ["bd", "hc", "sn", "hc"],
+        ),
+        (
+            r"\new DrumStaff \drummode { handclap4 vibs hc vibraslap | }",
+            [39, 58, 39, 58],
+            ["hc", "vibs", "hc", "vibs"],
+        ),
+    ] {
+        let report = analyze_source(source);
+        assert_eq!(report.status, AnalysisStatus::Complete, "{report:?}");
+        assert_eq!(report.note_tokens, Some(4));
+        assert_eq!(report.events.len(), 4);
+        for ((event, key), name) in report.events.iter().zip(keys).zip(names) {
+            assert_eq!(event.pitches, [key]);
+            assert_eq!(event.unpitched.as_ref().unwrap()[0].id, name);
+        }
+    }
+}
+
+#[test]
+fn drum_analysis_reports_percussion_outside_the_default_kit() {
+    for (source, name, count, known) in [
+        (r"\drums { bd4 tamb sn tamb | }", "tamb", 4, vec![36, 38]),
+        (r"\drums { <bd triangle>1 | }", "triangle", 2, vec![36]),
+        (r"\drums { <mar cl>2 bd }", "cl", 3, vec![36]),
+        (
+            r"hits = \drummode { boh1 | } \new DrumStaff \hits",
+            "boh",
+            1,
+            vec![],
+        ),
+    ] {
+        let report = analyze_source(source);
+        assert_eq!(report.status, AnalysisStatus::Partial, "{report:?}");
+        assert!(
+            report.reasons.iter().any(|r| r.contains(name)),
+            "{report:?}"
+        );
+        assert_eq!(report.note_tokens, Some(count));
+        assert_eq!(
+            report
+                .events
+                .iter()
+                .flat_map(|e| &e.pitches)
+                .copied()
+                .collect::<Vec<_>>(),
+            known
+        );
+    }
+}
+
 #[test]
 fn rational_times_reduce_and_compare_without_float_rounding() {
     assert_eq!(
