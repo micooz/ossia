@@ -7,7 +7,7 @@ import { soundNames as names, soundReasons } from '../../sounds.ts';
 import type { useScoreSettings } from '../hooks/useScoreSettings.ts';
 import { soundCatalog } from '../scoreAudio.ts';
 import type { Api } from '../utils/api.ts';
-import { compatibleBanks } from '../utils/playbackTimeline.ts';
+import { compatibleBanks } from '../utils/playbackSounds.ts';
 import { SharedDialog } from './SharedDialog.tsx';
 
 const instruments = Object.keys(names) as SampleInstrument[];

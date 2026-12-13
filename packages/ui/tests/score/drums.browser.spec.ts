@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import type { BrowserContext, Page } from '@playwright/test';
 
 import type { PlaybackNote } from '../../src/generated/protocol.ts';
-import { playbackInstrument } from '../../src/score/utils/playbackTimeline.ts';
+import { playbackInstrument } from '../../src/score/utils/playbackSounds.ts';
 import { pageWithPlayback, playback, system } from './playback-fixture.ts';
 
 function hit(pitch: number, velocity: number, startSeconds: number): PlaybackNote {

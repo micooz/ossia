@@ -12,11 +12,10 @@ import { scoreAudio } from '../scoreAudio.ts';
 import { ApiError } from '../utils/api.ts';
 import type { Api } from '../utils/api.ts';
 import { scheduleWindow } from '../utils/playbackSchedule.ts';
+import { auditionAttacks, playbackInstrument } from '../utils/playbackSounds.ts';
 import {
-  auditionAttacks,
   adjacentAuditionGroup,
   auditionMembers,
-  playbackInstrument,
   combinedAuditionGroup,
   groupAt,
   measureSpanAt,
