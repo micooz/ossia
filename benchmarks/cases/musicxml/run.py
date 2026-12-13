@@ -111,7 +111,10 @@ def main():
     parser.add_argument("--lilypond-bin", required=True, type=Path, help="Bundled LilyPond bin directory")
     parser.add_argument("--output", type=Path, help="Write JSON results here")
     parser.add_argument("--report", type=Path, help="Replace a sanitized, provenance-bearing summary")
-    parser.add_argument("--reference", type=Path, help="Original MusicXML for one recognized page")
+    parser.add_argument("--reference", type=Path, help="Shared MusicXML reference for all explicit inputs")
+    parser.add_argument("--playback-fixture", type=Path, help="Check source, layout, playback and staff selection")
+    parser.add_argument("--reference-score", type=Path, help="Compare exact MIDI notes to this LilyPond score")
+    parser.add_argument("--converter", choices=("ossia", "lilypond"), help="Limit explicit inputs to one converter")
     parser.add_argument("--reference-bars", type=int, help="Verified common prefix length in measures")
     parser.add_argument("--allow-shared-unit", action="store_true",
                         help="Use a single unambiguous divisions value for missing OMR units")
@@ -119,9 +122,11 @@ def main():
     parser.add_argument("--only-inputs", action="store_true", help="Use only the explicitly supplied inputs")
     parser.add_argument("inputs", nargs="*", type=Path, help="Additional MusicXML files")
     args = parser.parse_args()
+    if (args.reference or args.playback_fixture or args.converter) and (not args.only_inputs or args.report):
+        parser.error("reference, selection and converter options require --only-inputs and no --report")
+    if args.reference_score and (not args.playback_fixture or args.reference_bars):
+        parser.error("--reference-score requires --playback-fixture and full scores")
     if args.reference:
-        if not args.only_inputs or len(args.inputs) != 1 or args.report:
-            parser.error("--reference requires --only-inputs with one input and no --report")
         if args.reference_bars is not None and args.reference_bars <= 0:
             parser.error("--reference-bars must be positive")
         from measure_timing import compare
@@ -137,6 +142,17 @@ def main():
     inputs = ([] if args.only_inputs else sorted(FIXTURES.glob("*.musicxml"))) + [p.resolve(strict=True) for p in args.inputs]
     if not inputs:
         parser.error("at least one MusicXML input is required")
+    if args.playback_fixture:
+        from selection import evaluate_selection, notes, render
+        fixture = args.playback_fixture.resolve(strict=True)
+        engine = args.lilypond_bin.resolve().parent
+        fixture_hash = digest(fixture)
+        reference_notes = None
+        if args.reference_score:
+            ref = render(fixture, engine, args.reference_score.resolve(strict=True))
+            if ref.returncode:
+                parser.error(ref.stderr.decode(errors="replace"))
+            reference_notes = notes(ref.stdout)
     if args.report:
         diff = subprocess.check_output(["git", "diff", "HEAD", "--binary"], cwd=ROOT)
         provenance = {
@@ -154,7 +170,7 @@ def main():
     results = []
     with tempfile.TemporaryDirectory(prefix="ossia-xml-benchmark-") as root:
         for index, source in enumerate(inputs):
-            for method in ("ossia", "lilypond"):
+            for method in ([args.converter] if args.converter else ("ossia", "lilypond")):
                 directory = Path(root) / str(index) / method
                 directory.mkdir(parents=True)
                 shutil.copyfile(source, directory / "input.musicxml")
@@ -172,6 +188,14 @@ def main():
                 text = generated.read_text()
                 (directory / "score.ly").write_text(text)
                 (directory / "probe.ly").write_text('\\version "2.26.0"\n\\include "extract.ily"\n\\include "score.ly"\n')
+                if args.playback_fixture:
+                    row["fixture_sha256"] = fixture_hash
+                    if args.reference_score:
+                        row["reference_score_sha256"] = digest(args.reference_score)
+                    try:
+                        row["selection"] = evaluate_selection(fixture, engine, directory, reference_notes)
+                    except (ValueError, KeyError, ET.ParseError, subprocess.SubprocessError) as error:
+                        row["selection"] = {"passed": False, "error": str(error)}
                 probe = run([str(lilypond), "-dno-print-pages", "probe.ly"], directory)
                 row.update(probe_exit=probe.returncode, probe_log=probe.stderr.strip())
                 if probe.returncode == 0 and (directory / "notation.jsonl").exists():
@@ -207,6 +231,8 @@ def main():
     print("OSSIA_BENCHMARK_FINISHED", file=sys.stderr, flush=True)
     if args.reference and any("measure_timing" not in row for row in results):
         sys.exit("Incomplete measure timing comparison. See converter and probe results.")
+    if args.playback_fixture and any(not row.get("selection", {}).get("passed") for row in results):
+        sys.exit("Measure index or selection check failed. See selection results.")
     if args.check and not passed:
         sys.exit(1)
 

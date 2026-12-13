@@ -158,9 +158,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let layout = ossia_score::build_layout(&index, &svg_pages(&pages))?;
     let key = ContentHash::of(source.as_bytes());
     let mut jianpu_checks = None;
+    let mut performance = None;
     let (playback, midi_note_count) = if check_playback {
         let midi_bytes = fs::read(assets.join(render.midi.ok_or("missing MIDI")?.path))?;
         let midi = ossia_score::parse_midi(&midi_bytes)?;
+        if check_selection && !jianpu {
+            performance = Some(ossia_score::analyze_performance(&midi));
+        }
         let playback = ossia_score::build_playback(&index, &layout, &midi, key.clone())?;
         if jianpu {
             let baseline_source = if marked {
@@ -247,6 +251,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             Ok::<_, ossia_types::AppError>(serde_json::json!({
                 "engraved": engraved,
                 "reliable": reliable,
+                "measureCount": index.measure_count().ok(),
                 "measureCountError": index.measure_count().err(),
                 "staves": index.staves,
                 "voices": index.voices,
@@ -256,6 +261,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .transpose()?;
     let geometry = serde_json::json!({ "renderKey": key, "sourceHash": index.source_hash, "pages": selection_geometry.pages });
     let mut bundle = serde_json::json!({"playback": playback, "geometry": geometry, "layout": layout, "selection": selection, "pages": pages, "midiNoteCount": midi_note_count});
+    if let Some(performance) = performance {
+        bundle["performance"] = serde_json::to_value(performance)?;
+    }
     if let Some(checks) = jianpu_checks {
         bundle["jianpu"] = checks;
     }

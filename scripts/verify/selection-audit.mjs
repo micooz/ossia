@@ -17,8 +17,14 @@ export function auditSelection({ layout, geometry, selection }) {
   let cells = 0;
   if (!selection.reliable)
     issues.push({ kind: 'unreliable-musical-identity', reason: selection.measureCountError });
+  // A segmented voice can move notes onto a sibling staff. Check those
+  // origins on the staff reported by the engraving, across all fragments.
   const staffVoices = selection.staves.map(({ voices }) =>
-    selection.voices.filter(({ name }) => voices.includes(name)).map(({ musicSpan }) => musicSpan),
+    selection.voices
+      .filter(({ name, musicFragments }) => musicFragments?.length || voices.includes(name))
+      .flatMap(({ musicSpan, musicFragments }) =>
+        musicFragments?.length ? musicFragments : [musicSpan],
+      ),
   );
   for (const [pageIndex, page] of layout.pages.entries()) {
     const hitPage = geometry.pages.find((candidate) => candidate.page === page.page);

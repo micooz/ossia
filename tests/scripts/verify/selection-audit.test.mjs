@@ -148,3 +148,29 @@ test('refuses mismatched snapshots and explains absent geometry or barlines', ()
   bundle.geometry.pages = [];
   assert.equal(auditSelection(bundle).issues[1].kind, 'missing-page-grid');
 });
+
+test('checks note origins in later fragments of a segmented voice', () => {
+  const bundle = fixture();
+  const [voice] = bundle.selection.voices;
+  voice.musicSpan = { byteStart: 5, byteEnd: 15 };
+  voice.musicFragments = [voice.musicSpan, { byteStart: 16, byteEnd: 30 }];
+  bundle.selection.pages[0][1].spans = [voice.musicSpan];
+  assert.deepEqual(
+    auditSelection(bundle).issues.map((issue) => issue.kind),
+    ['wrong-measure-source'],
+  );
+});
+
+test('checks segmented notes that moved from a sibling staff', () => {
+  const bundle = fixture();
+  const fragment = { byteStart: 32, byteEnd: 34, start: { line: 5 } };
+  bundle.selection.voices.push({ name: 'lower', musicSpan: fragment, musicFragments: [fragment] });
+  bundle.selection.staves.push({ voices: ['lower'] });
+  bundle.layout.pages[0].objects[0].span = fragment;
+  assert.deepEqual(
+    auditSelection(bundle).issues.map((issue) => issue.kind),
+    ['wrong-measure-source'],
+  );
+  bundle.selection.pages[0][0].spans = [fragment];
+  assert.deepEqual(auditSelection(bundle).issues, []);
+});

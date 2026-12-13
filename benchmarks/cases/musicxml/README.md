@@ -23,8 +23,8 @@ model, existing data directory or Python package is required.
 ## Measure timing against an original score
 
 Check the source image and its reference transcription for matching page
-boundaries and bar order first. Compare one recognized partwise MusicXML file
-at a time and keep the detailed results local.
+boundaries and bar order first. Supply one or more recognized partwise MusicXML
+files with the same reference and keep the detailed results local.
 
 ```sh
 out="$(mktemp -d "$PWD/.bench/musicxml-bars.XXXXXXXX")"
@@ -49,6 +49,40 @@ only when all declared units agree. Affected parts are listed in
 Incomplete timing comparisons exit with an error. Scores have no acceptance
 threshold and leave the existing `--check` criteria unchanged. This mode
 cannot be combined with `--report`.
+
+## Measure selection and playback
+
+Build the desktop worker above and the playback fixture. Use the project's
+Node.js runtime to run the editor's hit testing code. This example checks an
+included piano score with a cross-staff tuplet.
+
+```sh
+cargo build -p ossia-engine --bin playback-fixture
+out="$(mktemp -d "$PWD/.bench/musicxml-selection.XXXXXXXX")"
+score=packages/ossia-musicxml2ly/tests/fixtures/cross-staff-tuplet.musicxml
+python3 benchmarks/cases/musicxml/run.py \
+  --desktop target/debug/ossia-desktop \
+  --lilypond-bin vendor/lilypond/2.26.0-darwin-arm64/bin \
+  --only-inputs --converter ossia --playback-fixture target/debug/playback-fixture \
+  --output "$out/result.json" "$score"
+```
+
+To compare recognition results for one complete work, replace `"$score"` with
+`--reference original.musicxml --reference-score original.ly a.xml b.xml c.xml`.
+Omit `--converter ossia` to run both converters. See the
+[paired comparison](report/measure-selection.md) for an example.
+
+`selection.passed` requires a source index, ordered layout and playback
+columns, and a selectable source range for every bar on every staff. The
+check assumes equal part lengths, a constant staff count and an uncompressed
+grid. Adjacent intervals for one bar count once in `staff_measures`, but
+every interval must be clickable. Missing or failed checks exit nonzero
+after writing the results.
+
+The optional `--reference-score` compares complete MIDI performances using
+exact pitch, absolute onset and duration in quarter notes. Duplicate notes
+count separately. The resulting `selection.midi.f1` is descriptive and has
+no pass threshold. Omit this option for prefix comparisons.
 
 ## Focused fixtures
 
