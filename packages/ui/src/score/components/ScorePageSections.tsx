@@ -309,7 +309,7 @@ export function ScoreWorkspace({
   eraserSize,
   penColor,
 }: ScoreWorkspaceProps) {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const previous = useRef<{ documentId: string; render: RenderReference } | null>(null);
   useLayoutEffect(() => {
     if (!doc || notFound) previous.current = null;
@@ -345,6 +345,16 @@ export function ScoreWorkspace({
       )}
       <div className="score-workspace">
         {featureToolbar}
+        {playback.activeSounds.length > 0 &&
+          playback.phase !== 'playing' &&
+          !annotationMode &&
+          !selection.annotations.length && (
+            <output className="score-sound-label">
+              {playback.activeSounds
+                .map((sound) => (language === 'zh-CN' ? (sound.nameZh ?? sound.name) : sound.name))
+                .join(' · ')}
+            </output>
+          )}
         {drawing.error && (
           <button type="button" className="score-drawing-error" onClick={drawing.retry}>
             {t('drawingSaveFailed')}

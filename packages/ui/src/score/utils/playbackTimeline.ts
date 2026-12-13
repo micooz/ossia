@@ -1,4 +1,10 @@
-import type { PlaybackNoteGroup, ScorePlayback } from '../../generated/protocol.ts';
+import { sampleOverrides } from '../../generated/protocol.ts';
+import type {
+  PlaybackNoteGroup,
+  SampleInstrument,
+  ScorePlayback,
+  ScoreSettings,
+} from '../../generated/protocol.ts';
 
 const SIMULTANEOUS_ONSET_SECONDS = 0.001;
 
@@ -19,18 +25,55 @@ export function playheadOnset(group: PlaybackNoteGroup) {
   return group.playheadSeconds ?? group.startSeconds;
 }
 
-export function groupAt(timeline: ScorePlayback, position: number) {
-  const limit = position + SIMULTANEOUS_ONSET_SECONDS;
-  let latest = -Infinity;
-  for (const group of timeline.groups) {
-    const onset = playheadOnset(group);
-    if (onset !== null && onset <= limit) latest = Math.max(latest, onset);
+// A render is immutable. Grace notes can make playhead order differ from MIDI order.
+const playheadIndexes = new WeakMap<
+  ScorePlayback,
+  { group: PlaybackNoteGroup; time: number; order: number }[]
+>();
+
+function playheadWindow(timeline: ScorePlayback, position: number, mode: 'latest' | 'exact') {
+  let entries = playheadIndexes.get(timeline);
+  if (!entries) {
+    entries = [];
+    for (const [order, group] of timeline.groups.entries()) {
+      const time = playheadOnset(group);
+      if (time !== null) entries.push({ group, time, order });
+    }
+    entries.sort((a, b) => a.time - b.time);
+    playheadIndexes.set(timeline, entries);
   }
-  const current = timeline.groups.filter((group) => {
-    const onset = playheadOnset(group);
-    return onset !== null && onset <= limit && latest - onset <= SIMULTANEOUS_ONSET_SECONDS;
-  });
-  return current.find((group) => group.pitches.length > 0) ?? current[0] ?? null;
+  let end = 0;
+  let high = entries.length;
+  while (end < high) {
+    const mid = Math.floor((end + high) / 2);
+    const time = entries[mid]!.time;
+    const inRange =
+      mode === 'latest'
+        ? time <= position + SIMULTANEOUS_ONSET_SECONDS
+        : time - position <= SIMULTANEOUS_ONSET_SECONDS;
+    if (inRange) end = mid + 1;
+    else high = mid;
+  }
+  if (!end) return [];
+  const onset = mode === 'latest' ? entries[end - 1]!.time : position;
+  let start = end;
+  while (start && onset - entries[start - 1]!.time <= SIMULTANEOUS_ONSET_SECONDS) {
+    start--;
+  }
+  return entries.slice(start, end).sort((a, b) => a.order - b.order);
+}
+
+/** Prefer a sounding group at the latest printed onset, falling back to a rest. */
+export function groupAt(timeline: ScorePlayback, position: number) {
+  const current = playheadWindow(timeline, position, 'latest');
+  return current.find(({ group }) => group.pitches.length)?.group ?? current[0]?.group ?? null;
+}
+
+/** Sounding groups across all parts at the specified printed onset. */
+export function simultaneousGroups(timeline: ScorePlayback, onset: number) {
+  return playheadWindow(timeline, onset, 'exact').flatMap(({ group }) =>
+    group.pitches.length ? [group] : [],
+  );
 }
 
 export function sameNoteGroup(left: PlaybackNoteGroup, right: PlaybackNoteGroup) {
@@ -122,4 +165,56 @@ export function auditionSounds(members: PlaybackNoteGroup[]) {
     });
     return pitches.length ? [{ ...member, pitches }] : [];
   });
+}
+
+/** Sample choices that preserve the part’s key mapping. */
+export function compatibleBanks(instrument: SampleInstrument): readonly SampleInstrument[] {
+  return sampleOverrides[instrument];
+}
+
+/** An override must preserve the meaning of the keys, even after a part ID was reused. */
+export function playbackInstrument(
+  instrument: SampleInstrument,
+  partId: string | null,
+  settings: ScoreSettings | null,
+) {
+  const override = partId ? settings?.instruments[partId] : undefined;
+  return override && compatibleBanks(instrument).includes(override) ? override : instrument;
+}
+
+/** Match each printed note to its own attack, including velocity and sound identity. */
+export function auditionAttacks(
+  timeline: ScorePlayback | null,
+  members: PlaybackNoteGroup[],
+  settings: ScoreSettings | null,
+) {
+  return auditionSounds(members).flatMap((member) =>
+    member.pitches.map((pitch) => {
+      const note = timeline?.notes.find((candidate) => {
+        const start = member.startSeconds;
+        if (candidate.partId !== member.partId || start === null) return false;
+        if (candidate.ornamentAnchor) {
+          return (
+            member.elementIds.includes(candidate.ornamentAnchor) &&
+            candidate.startSeconds >= start - 0.001 &&
+            candidate.startSeconds <= start + (member.durationSeconds ?? 0) + 0.001
+          );
+        }
+        return (
+          candidate.pitch === pitch &&
+          Math.abs(candidate.startSeconds - start) <= SIMULTANEOUS_ONSET_SECONDS
+        );
+      });
+      const instrument =
+        note?.instrument ??
+        timeline?.parts.find((part) => part.id === member.partId)?.instrument ??
+        'piano';
+      return {
+        pitch,
+        note,
+        duration: auditionDuration(member),
+        instrument: playbackInstrument(instrument, member.partId, settings),
+      };
+    }),
+  );
 }

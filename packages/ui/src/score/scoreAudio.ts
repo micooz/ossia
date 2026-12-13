@@ -1,14 +1,29 @@
-import type { SampleInstrument } from '../generated/protocol.ts';
+import type { PlaybackNote, SampleInstrument } from '../generated/protocol.ts';
 import { reportBrowserFailure } from './utils/diagnostics.ts';
 
 interface Sample {
   name: string;
   pitch: number;
+  minVelocity?: number;
+  maxVelocity?: number;
   ogg: string;
   mp3: string;
 }
+interface ChokeGroup {
+  targets: number[];
+  triggers: number[];
+  fadeMs: number;
+}
+interface Instrument {
+  samples: Sample[];
+  gain?: number;
+  mapping?: 'nearest' | 'exact';
+  oneShot?: boolean;
+  releaseMs?: number;
+  chokeGroups?: ChokeGroup[];
+}
 interface AudioCatalog {
-  instruments: Record<string, { samples: Sample[]; gain?: number }>;
+  instruments: Record<string, Instrument>;
 }
 interface AudioState {
   context: AudioContext;
@@ -16,14 +31,49 @@ interface AudioState {
   catalog: AudioCatalog;
   base: URL;
 }
-interface Bank {
-  samples: Sample[];
+interface Bank extends Instrument {
   gain: number;
-  buffers: Map<string, AudioBuffer>;
+  buffers: Map<Sample, AudioBuffer>;
 }
 
 const MASTER_GAIN = 0.82;
-const RELEASE_SECONDS = 0.35;
+
+interface Voice {
+  source: AudioBufferSourceNode;
+  gain: GainNode;
+  stopAt?: number;
+  choke?: { group: ChokeGroup; part: string; fade: GainNode; stopped?: boolean };
+}
+
+// Resolve one root before filtering velocity. Equal-distance ties and takes
+// within one layer use catalog order, matching the WAV renderer.
+function selectSample(bank: Bank, pitch: number, velocity: number, rotations: Map<Sample, number>) {
+  const root =
+    bank.mapping === 'exact'
+      ? pitch
+      : bank.samples.reduce((best, candidate) =>
+          Math.abs(candidate.pitch - pitch) < Math.abs(best.pitch - pitch) ? candidate : best,
+        ).pitch;
+  const matches = bank.samples.filter((sample) => {
+    if (sample.pitch !== root) return false;
+    const { minVelocity: low, maxVelocity: high } = sample;
+    if (low === undefined && high === undefined) return true;
+    return (
+      low !== undefined &&
+      high !== undefined &&
+      low >= 1 &&
+      high <= 127 &&
+      low <= velocity &&
+      velocity <= high
+    );
+  });
+  const first = matches[0];
+  if (!first) throw new Error(`missing sample for MIDI key ${pitch}, velocity ${velocity}`);
+  if (matches.length === 1) return first;
+  const index = rotations.get(first) ?? 0;
+  rotations.set(first, index + 1);
+  return matches[index % matches.length]!;
+}
 
 function contextConstructor() {
   const ctor =
@@ -38,7 +88,9 @@ export class ScoreAudio {
   private loaded: AudioState | null = null;
   private loading: Promise<AudioState> | null = null;
   private banks = new Map<SampleInstrument, Promise<Bank>>();
-  private sources = new Set<AudioBufferSourceNode>();
+  private voices = new Set<Voice>();
+  private rotations = new Map<string, Map<Sample, number>>();
+  private generation = 0;
 
   async load(instruments: readonly SampleInstrument[] = []) {
     if (!this.loaded) {
@@ -63,6 +115,7 @@ export class ScoreAudio {
     return this.loaded?.context.currentTime ?? 0;
   }
 
+  /** Resume gated samples at the given offset. One-shots only start at their attack. */
   async play(
     pitches: readonly number[],
     start: number,
@@ -70,16 +123,29 @@ export class ScoreAudio {
     instrument: SampleInstrument,
     exactDuration = false,
     offset = 0,
+    attack?: Pick<PlaybackNote, 'partId' | 'velocity'>,
   ) {
+    const generation = this.generation;
     const state = await this.load([instrument]);
     const bank = await this.bank(state, instrument);
+    if (generation !== this.generation) return;
+    const oneShot = bank.oneShot ?? false;
+    if (oneShot && offset > 0) return;
+    const part = attack?.partId ?? '';
+    const velocity = attack?.velocity ?? 80;
+    const release = (bank.releaseMs ?? 350) / 1000;
     const when = Math.max(start, state.context.currentTime);
     const length = exactDuration ? duration : Math.max(0.05, duration);
+    let rotations = this.rotations.get(part);
+    if (!rotations) {
+      rotations = new Map();
+      this.rotations.set(part, rotations);
+    }
     for (const pitch of pitches) {
-      const sample = bank.samples.reduce((best, candidate) =>
-        Math.abs(candidate.pitch - pitch) < Math.abs(best.pitch - pitch) ? candidate : best,
-      );
-      const buffer = bank.buffers.get(sample.name);
+      const sample = selectSample(bank, pitch, velocity, rotations);
+      const dynamics = sample.minVelocity === undefined ? 1 : Math.sqrt(velocity / 127);
+      const level = MASTER_GAIN * bank.gain * dynamics;
+      const buffer = bank.buffers.get(sample);
       if (!buffer) throw new Error(`missing ${instrument} sample ${sample.name}`);
       const source = state.context.createBufferSource();
       const gain = state.context.createGain();
@@ -87,32 +153,65 @@ export class ScoreAudio {
       source.playbackRate.value = 2 ** ((pitch - sample.pitch) / 12);
       const sampleOffset = offset * source.playbackRate.value;
       if (sampleOffset >= buffer.duration) continue;
-      gain.gain.setValueAtTime(MASTER_GAIN * bank.gain, when);
-      gain.gain.setValueAtTime(MASTER_GAIN * bank.gain, when + length);
-      gain.gain.exponentialRampToValueAtTime(0.001 * bank.gain, when + length + RELEASE_SECONDS);
+      gain.gain.setValueAtTime(level, when);
+      if (!oneShot) {
+        gain.gain.setValueAtTime(level, when + length);
+        gain.gain.exponentialRampToValueAtTime(
+          0.001 * bank.gain * dynamics,
+          when + length + release,
+        );
+      }
       source.connect(gain);
-      gain.connect(state.master);
+      const voice: Voice = { source, gain };
+      for (const group of bank.chokeGroups ?? []) {
+        if (group.triggers.includes(sample.pitch)) this.choke(group, part, when);
+        if (group.targets.includes(sample.pitch)) {
+          // Keep the choke independent of a gated sample's release envelope.
+          voice.choke = { group, part, fade: state.context.createGain() };
+        }
+      }
+      if (voice.choke) gain.connect(voice.choke.fade).connect(state.master);
+      else gain.connect(state.master);
       source.start(when, sampleOffset);
-      source.stop(when + length + RELEASE_SECONDS + 0.02);
-      this.sources.add(source);
+      if (!oneShot) {
+        voice.stopAt = when + length + release + 0.02;
+        source.stop(voice.stopAt);
+      }
+      this.voices.add(voice);
       source.onended = () => {
-        this.sources.delete(source);
+        this.voices.delete(voice);
         source.disconnect();
         gain.disconnect();
+        voice.choke?.fade.disconnect();
       };
     }
   }
 
-  stopAll() {
-    for (const source of this.sources) {
-      try {
-        source.stop();
-      } catch {
-        /* Already ended. */
-      }
-      source.disconnect();
+  private choke(group: ChokeGroup, part: string, when: number) {
+    for (const voice of this.voices) {
+      const target = voice.choke;
+      if (!target || target.stopped || target.group !== group || target.part !== part) continue;
+      const end = when + group.fadeMs / 1000;
+      target.fade.gain.setValueAtTime(1, when);
+      target.fade.gain.linearRampToValueAtTime(0, end);
+      // A later stop() replaces the previous one in Web Audio.
+      if (voice.stopAt === undefined || end < voice.stopAt) voice.source.stop(end);
+      target.stopped = true;
     }
-    this.sources.clear();
+  }
+
+  /** Preserve one-shot tails only at the natural end of the score. */
+  stopAll(keepTails = false) {
+    this.generation++;
+    this.rotations.clear();
+    for (const voice of this.voices) {
+      if (keepTails && voice.stopAt === undefined) continue;
+      voice.source.stop();
+      voice.source.disconnect();
+      voice.gain.disconnect();
+      voice.choke?.fade.disconnect();
+      this.voices.delete(voice);
+    }
   }
 
   private async loadCatalog(): Promise<AudioState> {
@@ -148,11 +247,13 @@ export class ScoreAudio {
         const gain = entry?.gain ?? 1;
         if (!Number.isFinite(gain) || gain <= 0)
           throw new Error(`invalid ${instrument} sample gain`);
-        if (!Array.isArray(samples) || !samples.length)
+        if (!entry || !Array.isArray(samples) || !samples.length)
           throw new Error(`invalid ${instrument} sample catalog`);
+        if (entry.mapping !== undefined && entry.mapping !== 'nearest' && entry.mapping !== 'exact')
+          throw new Error(`invalid ${instrument} sample mapping`);
         const audio = document.createElement('audio');
         const extension = audio.canPlayType('audio/ogg; codecs="vorbis"') ? 'ogg' : 'mp3';
-        const buffers = new Map<string, AudioBuffer>();
+        const buffers = new Map<Sample, AudioBuffer>();
         await Promise.all(
           samples.map(async (sample) => {
             const url = new URL(sample[extension], state.base);
@@ -160,7 +261,7 @@ export class ScoreAudio {
             if (!response.ok) throw new Error(`${instrument} sample ${url} failed to load`);
             try {
               buffers.set(
-                sample.name,
+                sample,
                 await state.context.decodeAudioData(await response.arrayBuffer()),
               );
             } catch (error) {
@@ -168,7 +269,7 @@ export class ScoreAudio {
             }
           }),
         );
-        return { samples, buffers, gain };
+        return { ...entry, samples, buffers, gain };
       })().catch((error) => {
         reportBrowserFailure('audio-sample');
         this.banks.delete(instrument);

@@ -6,9 +6,11 @@ import { useI18n } from '../../i18n.tsx';
 import type { MessageKey } from '../../i18n.tsx';
 import type { useScoreSettings } from '../hooks/useScoreSettings.ts';
 import type { Api } from '../utils/api.ts';
+import { compatibleBanks } from '../utils/playbackTimeline.ts';
 import { SharedDialog } from './SharedDialog.tsx';
 
 const names: Record<SampleInstrument, MessageKey> = {
+  drums: 'sampleDrums',
   piano: 'samplePiano',
   guitar: 'sampleGuitar',
   violin: 'sampleViolin',
@@ -84,43 +86,47 @@ export function ScoreSettingsDialog({
               </tr>
             </thead>
             <tbody>
-              {parts.map((part, index) => (
-                <tr key={part.id}>
-                  <th scope="row">
-                    <label htmlFor={`${controlsId}-${index}`}>
-                      {partName(part, index)}
-                      {part.name && parts.filter((other) => other.name === part.name).length > 1
-                        ? ` ${parts.slice(0, index + 1).filter((other) => other.name === part.name).length}`
-                        : ''}
-                    </label>
-                  </th>
-                  <td>
-                    <select
-                      className="settings-select"
-                      id={`${controlsId}-${index}`}
-                      disabled={saving || !settings.settings}
-                      value={settings.settings?.instruments[part.id] ?? 'auto'}
-                      onChange={(event) => {
-                        const choice = event.currentTarget.value;
-                        setSaving(true);
-                        void settings
-                          .save(part.id, choice === 'auto' ? null : (choice as SampleInstrument))
-                          .catch(onError)
-                          .finally(() => setSaving(false));
-                      }}
-                    >
-                      <option value="auto">
-                        {t('scoreSettingsAuto', { instrument: t(names[part.instrument]) })}
-                      </option>
-                      {instruments.map((instrument) => (
-                        <option key={instrument} value={instrument}>
-                          {t(names[instrument])}
+              {parts.map((part, index) => {
+                const choices = compatibleBanks(part.instrument);
+                const saved = settings.settings?.instruments[part.id];
+                return (
+                  <tr key={part.id}>
+                    <th scope="row">
+                      <label htmlFor={`${controlsId}-${index}`}>
+                        {partName(part, index)}
+                        {part.name && parts.filter((other) => other.name === part.name).length > 1
+                          ? ` ${parts.slice(0, index + 1).filter((other) => other.name === part.name).length}`
+                          : ''}
+                      </label>
+                    </th>
+                    <td>
+                      <select
+                        className="settings-select"
+                        id={`${controlsId}-${index}`}
+                        disabled={saving || !settings.settings || !choices.length}
+                        value={saved && choices.includes(saved) ? saved : 'auto'}
+                        onChange={(event) => {
+                          const choice = event.currentTarget.value;
+                          setSaving(true);
+                          void settings
+                            .save(part.id, choice === 'auto' ? null : (choice as SampleInstrument))
+                            .catch(onError)
+                            .finally(() => setSaving(false));
+                        }}
+                      >
+                        <option value="auto">
+                          {t('scoreSettingsAuto', { instrument: t(names[part.instrument]) })}
                         </option>
-                      ))}
-                    </select>
-                  </td>
-                </tr>
-              ))}
+                        {choices.map((instrument) => (
+                          <option key={instrument} value={instrument}>
+                            {t(names[instrument])}
+                          </option>
+                        ))}
+                      </select>
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         )}

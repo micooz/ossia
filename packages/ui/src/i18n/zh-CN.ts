@@ -297,6 +297,7 @@ export const zhCN: Record<MessageKey, string> = {
   samplePiano: '钢琴',
   sampleGuitar: '吉他',
   sampleViolin: '小提琴',
+  sampleDrums: '架子鼓',
   sampleUkulele: '尤克里里',
   playbackUnavailable: '无法播放此乐谱',
   playbackUnsupportedBook: '暂不支持播放 \\book 结构',

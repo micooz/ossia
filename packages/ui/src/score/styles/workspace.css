@@ -164,6 +164,7 @@
   inset-inline-start: 1rem;
   z-index: 8;
 }
+.score-sound-label,
 .score-annotation-badge {
   position: absolute;
   inset-inline-start: 50%;
@@ -184,6 +185,14 @@
   white-space: nowrap;
   transform: translateX(-50%);
   backdrop-filter: blur(10px);
+}
+.score-sound-label {
+  display: block;
+  min-block-size: 0;
+  padding: 0.45rem 0.8rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
 }
 .score-annotation-badge-text {
   min-inline-size: 0;

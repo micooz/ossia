@@ -314,6 +314,7 @@ export const enUS = {
   samplePiano: 'Piano',
   sampleGuitar: 'Guitar',
   sampleViolin: 'Violin',
+  sampleDrums: 'Drum Kit',
   sampleUkulele: 'Ukulele',
   playbackUnavailable: 'Playback unavailable',
   playbackUnsupportedBook: 'Playback does not support \\book',

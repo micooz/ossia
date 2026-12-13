@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import type {
+  UnpitchedSound,
   PlaybackNoteGroup,
   RenderReference,
   ScorePlayback,
@@ -11,13 +12,15 @@ import { ApiError } from '../utils/api.ts';
 import type { Api } from '../utils/api.ts';
 import { scheduleWindow } from '../utils/playbackSchedule.ts';
 import {
-  auditionDuration,
+  auditionAttacks,
   adjacentAuditionGroup,
   auditionMembers,
-  auditionSounds,
+  playbackInstrument,
   combinedAuditionGroup,
   groupAt,
   measureSpanAt,
+  playheadOnset,
+  simultaneousGroups,
 } from '../utils/playbackTimeline.ts';
 import { loadScorePlayback, peekScorePlayback } from '../utils/renderCache.ts';
 
@@ -29,6 +32,7 @@ interface PlaybackState {
   timeline: ScorePlayback | null;
   position: number;
   activeGroup: PlaybackNoteGroup | null;
+  activeSounds: UnpitchedSound[];
   playheadGroup: PlaybackNoteGroup | null;
   playhead: boolean;
 }
@@ -39,6 +43,7 @@ const EMPTY_STATE: PlaybackState = {
   timeline: null,
   position: 0,
   activeGroup: null,
+  activeSounds: [],
   playheadGroup: null,
   playhead: false,
 };
@@ -121,7 +126,7 @@ export function useScorePlayback(
 
   const finish = useCallback(() => {
     clearScheduler();
-    scoreAudio.stopAll();
+    scoreAudio.stopAll(true);
     playheadGroupRef.current = null;
     positionRef.current = 0;
     positionFloorRef.current = 0;
@@ -157,8 +162,10 @@ export function useScorePlayback(
           [note.pitch],
           anchorRef.current + note.startSeconds,
           note.ornamentAnchor ? note.durationSeconds : Math.max(0.05, note.durationSeconds),
-          settingsRef.current?.instruments[note.partId] ?? note.instrument,
+          playbackInstrument(note.instrument, note.partId, settingsRef.current),
           !!note.ornamentAnchor,
+          0,
+          note,
         )
         .catch(onError);
     }
@@ -208,9 +215,10 @@ export function useScorePlayback(
             [note.pitch],
             anchorRef.current + safeOffset,
             remaining,
-            settingsRef.current?.instruments[note.partId] ?? note.instrument,
+            playbackInstrument(note.instrument, note.partId, settingsRef.current),
             true,
             elapsed,
+            note,
           )
           .catch(onError);
       }
@@ -244,8 +252,8 @@ export function useScorePlayback(
         const instruments = JSON.stringify(settingsRef.current?.instruments ?? {});
         setPhase('loading');
         await scoreAudio.load(
-          timeline.notes.map(
-            (note) => settingsRef.current?.instruments[note.partId] ?? note.instrument,
+          timeline.notes.map((note) =>
+            playbackInstrument(note.instrument, note.partId, settingsRef.current),
           ),
         );
         if (run !== generation.current) return;
@@ -314,7 +322,9 @@ export function useScorePlayback(
   }, [instrumentSettingsKey, pause]);
 
   const clearAuditionHighlight = useCallback(() => {
-    setState((current) => (current.activeGroup ? { ...current, activeGroup: null } : current));
+    setState((current) =>
+      current.activeGroup ? { ...current, activeGroup: null, activeSounds: [] } : current,
+    );
   }, []);
 
   const cueMeasure = useCallback(
@@ -366,7 +376,9 @@ export function useScorePlayback(
           ? { ...combined, elementIds: [options.highlightElementId] }
           : combined;
       auditionGroupRef.current = group;
-      setState((current) => ({ ...current, activeGroup }));
+      const sounds = auditionAttacks(timelineRef.current, members, settingsRef.current);
+      const activeSounds = sounds.flatMap(({ note }) => (note?.unpitched ? [note.unpitched] : []));
+      setState((current) => ({ ...current, activeGroup, activeSounds }));
       const start = group.startSeconds;
       if (start !== null) {
         auditionRef.current = start;
@@ -381,39 +393,16 @@ export function useScorePlayback(
         resumeReadyRef.current = false;
         scoreAudio.stopAll();
       }
-      const sounds = auditionSounds(members);
       if (sounds.length) {
         try {
-          const instruments = sounds.map((member) => {
-            const note = timelineRef.current?.notes.find((candidate) => {
-              const start = member.startSeconds;
-              if (candidate.partId !== member.partId || start === null) return false;
-              if (candidate.ornamentAnchor) {
-                return (
-                  member.elementIds.includes(candidate.ornamentAnchor) &&
-                  candidate.startSeconds >= start - 0.001 &&
-                  candidate.startSeconds <= start + (member.durationSeconds ?? 0) + 0.001
-                );
-              }
-              return (
-                member.pitches.includes(candidate.pitch) &&
-                Math.abs(candidate.startSeconds - start) < 0.001
-              );
-            });
-            return (
-              (member.partId && settingsRef.current?.instruments[member.partId]) ||
-              note?.instrument ||
-              'piano'
-            );
-          });
-          await scoreAudio.load(instruments);
-          if (run !== generation.current) return;
+          await scoreAudio.load(sounds.map((sound) => sound.instrument));
+          if (run !== generation.current || auditionGroupRef.current !== group) return;
           await scoreAudio.resume();
-          if (run !== generation.current) return;
+          if (run !== generation.current || auditionGroupRef.current !== group) return;
           const now = scoreAudio.now();
           await Promise.all(
-            sounds.map((member, index) =>
-              scoreAudio.play(member.pitches, now, auditionDuration(member), instruments[index]!),
+            sounds.map(({ pitch, duration, instrument, note }) =>
+              scoreAudio.play([pitch], now, duration, instrument, false, 0, note),
             ),
           );
         } catch (error) {
@@ -515,6 +504,7 @@ export function useScorePlayback(
         timeline: cached,
         position: 0,
         activeGroup: null,
+        activeSounds: [],
         playheadGroup: null,
         playhead: false,
       });
@@ -531,6 +521,7 @@ export function useScorePlayback(
           timeline,
           position: 0,
           activeGroup: null,
+          activeSounds: [],
           playheadGroup: null,
           playhead: false,
         });
@@ -551,10 +542,26 @@ export function useScorePlayback(
     };
   }, [api, enabled, onError, renderKey, stop, viewKey]);
 
-  const activeElementIds = useMemo(
-    () => new Set(state.activeGroup?.elementIds ?? []),
-    [state.activeGroup],
-  );
+  // The sounding bank can be a substitute. Highlight by the written sound.
+  const unpitchedParts = useMemo(() => {
+    const ids = new Set<string>();
+    for (const note of state.timeline?.notes ?? []) {
+      if (note.unpitched) ids.add(note.partId);
+    }
+    return ids;
+  }, [state.timeline]);
+  const activeElementIds = useMemo(() => {
+    const onset = state.playheadGroup && playheadOnset(state.playheadGroup);
+    if (state.phase === 'playing' && state.timeline && onset !== null && unpitchedParts.size) {
+      const heads = new Set<string>();
+      for (const group of simultaneousGroups(state.timeline, onset)) {
+        if (!group.partId || !unpitchedParts.has(group.partId)) continue;
+        for (const id of group.elementIds) heads.add(id);
+      }
+      return heads;
+    }
+    return new Set(state.activeGroup?.elementIds ?? []);
+  }, [state.activeGroup, state.phase, state.timeline, state.playheadGroup, unpitchedParts]);
   const playheadElementIds = useMemo(
     () => new Set(state.playheadGroup?.elementIds ?? []),
     [state.playheadGroup],
