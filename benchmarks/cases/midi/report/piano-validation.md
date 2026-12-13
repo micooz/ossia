@@ -8,14 +8,14 @@ the piano writer's MusicXML with the unfolded reference.
 
 ## Coverage
 
-| Stage | Performances | Works |
-|---|---:|---:|
-| Selected | 28 | 18 |
-| Desktop import, PDF, LilyPond and playback MIDI | 27 | 18 |
-| Verified activations and MusicXML replay | 27 | 18 |
-| Strict written comparison | 19 | 12 |
-| Both takes scored | 14 | 7 |
-| Accepted human repairs | 0 | 0 |
+| Stage                                           | Performances | Works |
+| ----------------------------------------------- | -----------: | ----: |
+| Selected                                        |           28 |    18 |
+| Desktop import, PDF, LilyPond and playback MIDI |           27 |    18 |
+| Verified activations and MusicXML replay        |           27 |    18 |
+| Strict written comparison                       |           19 |    12 |
+| Both takes scored                               |           14 |     7 |
+| Accepted human repairs                          |            0 |     0 |
 
 One Beethoven Sonata 2 first-movement performance was rejected as having
 unterminated notes. All 3,050 positive-velocity note-ons have corresponding
@@ -45,14 +45,14 @@ is a separate set of 21 previously seen takes of 12 works. Both panels use
 the same frozen notation probe. Differences between panels cannot measure
 the effect of a code change.
 
-| Ordered measure metric | Validation mean | Validation median | Development mean |
-|---|---:|---:|---:|
-| Rhythm F1, pooled attacks per take | 23.11% | 15.13% | 24.01% |
-| Rhythm F1, equal nonempty positions per take | 20.16% | 12.68% | 20.80% |
-| Pitch + rhythm F1 | 11.07% | 1.95% | 12.66% |
-| Exact rhythm rate including meter and length | 1.30% | 0.00% | 2.44% |
-| Exact pitch + rhythm rate | 1.16% | 0.00% | 2.26% |
-| Estimated note edits per 100 reference attacks | 156.86 | 171.33 | 154.77 |
+| Ordered measure metric                         | Validation mean | Validation median | Development mean |
+| ---------------------------------------------- | --------------: | ----------------: | ---------------: |
+| Rhythm F1, pooled attacks per take             |          23.11% |            15.13% |           24.01% |
+| Rhythm F1, equal nonempty positions per take   |          20.16% |            12.68% |           20.80% |
+| Pitch + rhythm F1                              |          11.07% |             1.95% |           12.66% |
+| Exact rhythm rate including meter and length   |           1.30% |             0.00% |            2.44% |
+| Exact pitch + rhythm rate                      |           1.16% |             0.00% |            2.26% |
+| Estimated note edits per 100 reference attacks |          156.86 |            171.33 |           154.77 |
 
 Pooling positions directly gives 47 rhythmically exact positions out of
 3,941 (1.19%). Only four performances have any exact positions. One
@@ -61,15 +61,15 @@ performance contributes 36 of the 47. There are 3,430 reference bars,
 2,740 paired positions, 1,734 differ in meter. Counts by index can
 reflect accumulated displacement as well as local errors.
 
-The pitch-only alignment diagnostic raises rhythm F1 to 27.12% and pitch
-+ rhythm F1 to 17.16%. Exact rhythm rate remains 1.47%. The remaining
+The pitch-only alignment diagnostic raises rhythm F1 to 27.12% and
+pitch + rhythm F1 to 17.16%. Exact rhythm rate remains 1.47%. The remaining
 estimate is 137.85 note edits per 100 reference attacks. The ordered
 estimate counts unmatched output and reference notes separately. A
 single misplaced barline can therefore imply many additions and removals.
 
 A uniform halving of the output timeline improves exact whole-score F1
-on two of 19 performances and hurts 17. Doubling improves six and hurts
-13. A first-onset shift helps three, hurts two and leaves 14 unchanged.
+on two of 19 performances and hurts 17. Doubling improves six and hurts 13.
+A first-onset shift helps three, hurts two and leaves 14 unchanged.
 None of these transformations contributes to the primary results.
 
 Across seven pairs, mean joint recall of exact written durations is
@@ -102,11 +102,11 @@ duration after halving detached playback spans. The validation run retained
 worker JSON. Synthesized WAV hashes were verified only in an independent
 one-case capture smoke test, which is excluded from aggregates.
 
-| Artifact | SHA-256 |
-|---|---|
+| Artifact        | SHA-256                                                            |
+| --------------- | ------------------------------------------------------------------ |
 | Public manifest | `5d0a4dcf979d5889eab8683d0a5b32a08e989c9b65078938a30cf06038f4eb2f` |
-| Desktop binary | `5eee6e9a087acf2337d1edae98032f5a8e35c527688545fc986234f086816f82` |
-| Notation probe | `afd673d66bffad01d17b3156852afa38a8e5a15c8c7eee0ea434da36318e6806` |
+| Desktop binary  | `5eee6e9a087acf2337d1edae98032f5a8e35c527688545fc986234f086816f82` |
+| Notation probe  | `afd673d66bffad01d17b3156852afa38a8e5a15c8c7eee0ea434da36318e6806` |
 | Engine manifest | `f4e7eccb5f81a76a1e4a70cd91a72dcd38793089b110e1c82e32331786600edd` |
-| Beat This! | `965eb62562029092f13a49651f1de5b02a19076cf07bd257fcae82edf2def66f` |
-| Log-mel | `e81a3d5994942dbe6017cad26f7d2fcedcae6cecd8cddcd1c315c85ee8bc8474` |
+| Beat This!      | `965eb62562029092f13a49651f1de5b02a19076cf07bd257fcae82edf2def66f` |
+| Log-mel         | `e81a3d5994942dbe6017cad26f7d2fcedcae6cecd8cddcd1c315c85ee8bc8474` |
