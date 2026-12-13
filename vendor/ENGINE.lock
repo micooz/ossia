@@ -1,11 +1,15 @@
 {
   "schemaVersion": 1,
   "version": "2.26.0",
-  "recipeRevision": "ossia-p02-2",
+  "recipeRevision": "ossia-p02-6",
   "patches": [
     {
       "file": "patches/lilypond-2.26.0-inline-clefs.patch",
       "sha256": "92ba255fa35f06b28b9bdb924d4d5dd0740c6c8a96993b9e097ded31d1849163"
+    },
+    {
+      "file": "patches/lilypond-2.26.0-drum-kit.patch",
+      "sha256": "0cc2b42427808972bfc831f700587a167c9dcad0996f4ad47cbaf3d417465214"
     }
   ],
   "targets": {
@@ -16,7 +20,7 @@
         "share/lilypond/2.26.0/fonts",
         "licenses"
       ],
-      "engineBuildId": "lilypond-2.26.0-darwin-arm64-ossia-p02-2-18ffc454fef3",
+      "engineBuildId": "lilypond-2.26.0-darwin-arm64-ossia-p02-6-18ffc454fef3",
       "status": "upstream-archive",
       "archive": {
         "file": "lilypond-2.26.0-darwin-arm64.tar.gz",
@@ -63,7 +67,7 @@
         "share/lilypond/2.26.0/fonts",
         "licenses"
       ],
-      "engineBuildId": "lilypond-2.26.0-darwin-x86_64-ossia-p02-2-6dcbca34b13a",
+      "engineBuildId": "lilypond-2.26.0-darwin-x86_64-ossia-p02-6-6dcbca34b13a",
       "status": "upstream-archive",
       "archive": {
         "file": "lilypond-2.26.0-darwin-x86_64.tar.gz",
@@ -110,7 +114,7 @@
         "share/lilypond/2.26.0/fonts",
         "licenses"
       ],
-      "engineBuildId": "lilypond-2.26.0-linux-x86_64-ossia-p02-2-cd8a097a9f52",
+      "engineBuildId": "lilypond-2.26.0-linux-x86_64-ossia-p02-6-cd8a097a9f52",
       "status": "upstream-archive",
       "archive": {
         "file": "lilypond-2.26.0-linux-x86_64.tar.gz",
@@ -157,7 +161,7 @@
         "share/lilypond/2.26.0/fonts",
         "licenses"
       ],
-      "engineBuildId": "lilypond-2.26.0-mingw-x86_64-ossia-p02-2-14ddddc233b4",
+      "engineBuildId": "lilypond-2.26.0-mingw-x86_64-ossia-p02-6-14ddddc233b4",
       "status": "upstream-archive",
       "archive": {
         "file": "lilypond-2.26.0-mingw-x86_64.zip",

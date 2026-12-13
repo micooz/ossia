@@ -1,0 +1,363 @@
+--- a/libexec/musicxml2ly
++++ b/libexec/musicxml2ly
+@@ -129,6 +129,7 @@
+
+ import musicexp
+ import musicxml
++import ossia_unpitched
+ import musicxml2ly_globvars as globvars
+ import musicxml2ly_conversion as conversion
+ import musicxml2ly_definitions as definitions
+@@ -650,6 +651,109 @@
+     return staff
+
+
++# Only tokens from the generated catalog may reach LilyPond. The first
++# spelling for a key is canonical; a matching name can refine it.
++drum_keys = {}
++drum_names = {}
++for key, token, names in ossia_unpitched.SOUNDS:
++    drum_keys.setdefault(key, token)
++    for name in names:
++        drum_names[name] = (key, token)
++
++
++def midi_value(nodes):
++    if len(nodes) != 1:
++        return None
++    match = re.fullmatch(r'\+?0*([0-9]{1,3})', nodes[0].get_text().strip())
++    return int(match[1]) if match else None
++
++
++def unpitched_token(instrument, midi):
++    named = None
++    if instrument is not None:
++        for field in ('instrument-name', 'instrument-sound'):
++            child = instrument.get_named_child(field)
++            if child is None:
++                continue
++            value = child.get_text().strip()
++            if field == 'instrument-sound':
++                if not value.startswith(('drum.', 'cymbal.')):
++                    continue
++                value = value.split('.', 1)[1].replace('.', '')
++            named = drum_names.get(re.sub(r'[ _-]', '', value.lower()))
++            if named:
++                break
++    channels = midi.get_named_children('midi-channel') if midi else []
++    if channels and midi_value(channels) != ossia_unpitched.PERCUSSION_CHANNEL:
++        return None
++    keys = midi.get_named_children('midi-unpitched') if midi else []
++    if not keys:
++        return named and named[1]
++    # An unknown or invalid explicit key must not turn into a different
++    # instrument just because its name happens to match.
++    number = midi_value(keys)
++    if number is None:
++        return None
++    key = number - 1
++    return named[1] if named and named[0] == key else drum_keys.get(key)
++
++
++def assign_unpitched(part, definition):
++    # The two kinds of declarations can occur in different orders.
++    # Neither is allowed to silently supersede a duplicate with the same ID.
++    assignments = {}
++    ambiguous = set()
++    for tag in ('score-instrument', 'midi-instrument'):
++        for node in definition.get_named_children(tag):
++            ident = getattr(node, 'id', '')
++            pair = assignments.setdefault(ident, {})
++            if not ident or tag in pair:
++                ambiguous.add(ident)
++            pair[tag] = node
++    sounds = {
++        ident: None if ident in ambiguous else unpitched_token(
++            pair.get('score-instrument'), pair.get('midi-instrument'))
++        for ident, pair in assignments.items()
++    }
++
++    # A DrumStaff cannot reproduce a mixture of pitches and kit names,
++    # multiple staves or a custom line count. Keep the written notation.
++    strokes = []
++    mixed = False
++    for measure in part.get_typed_children(musicxml.Measure):
++        for attrs in measure.get_typed_children(musicxml.Attributes):
++            staves = attrs.get_named_child('staves')
++            if staves and staves.get_text().strip() != '1':
++                mixed = True
++            for details in attrs.get_named_children('staff-details'):
++                lines = details.get_named_child('staff-lines')
++                if lines and lines.get_text().strip() != '5':
++                    mixed = True
++        for note in measure.get_notes():
++            if 'pitch' in note:
++                mixed = True
++            if 'unpitched' not in note:
++                continue
++            refs = note['instrument']
++            sound = None
++            if len(refs) == 1:
++                sound = sounds.get(getattr(refs[0], 'id', None))
++            elif not refs and len(sounds) == 1:
++                sound = next(iter(sounds.values()))
++            strokes.append((note, sound))
++    if not strokes:
++        return
++    if mixed or not all(sound for _, sound in strokes):
++        ly.warning(_('Part %s: preserving unpitched positions without drum '
++                     'sounds (mixed, custom staff or unresolved instruments)')
++                   % definition.id)
++        return
++    part.drum_kit = definition.drum_kit = True
++    for note, sound in strokes:
++        # Keep these separate from attributes supplied by the input file.
++        note._content['ossia-drum'] = sound
++
++
+ def extract_instrument_sound(score_part):
+     score_instrument = score_part.get_maybe_exist_named_child(
+         'score-instrument')
+@@ -674,7 +778,10 @@
+             return
+         # Depending on the attributes of the first measure we create
+         # different types of staves (`Staff` or `TabStaff`).
+-        staff = staff_attributes_to_lily_staff(staffinfo.get(el.id, None))
++        if getattr(el, 'drum_kit', False) is True:
++            staff = musicexp.DrumStaff()
++        else:
++            staff = staff_attributes_to_lily_staff(staffinfo.get(el.id, None))
+         if not staff:
+             return None
+         staff.id = el.id
+@@ -696,7 +803,7 @@
+             else:
+                 staff.instrument_name = None
+
+-        if options.midi:
++        if options.midi and not isinstance(staff, musicexp.DrumStaff):
+             staff.sound = extract_instrument_sound(el)
+
+         # TODO: Replace this very rough estimate with the first per-system
+@@ -1698,7 +1805,7 @@
+     return new_list
+
+
+-def musicxml_clef_staff_details_to_lily(attributes):
++def musicxml_clef_staff_details_to_lily(attributes, drum_kit=False):
+     def get_clef_pitch(clef_stafflines):
+         clef_middle_line_pitch = {
+             # The pitch of the middle line (i.e., line 3) if the clef is
+@@ -1768,6 +1875,18 @@
+
+     if clef_information is None and stafflines is None:
+         return None
++
++    # DrumStaff positions its own noteheads. Do not emit the Scheme
++    # staffLines helper, which would disable source interaction in Ossia.
++    if drum_kit:
++        if clef_information is None:
++            return None
++        ev.drum_kit = True
++        ev.type = 'percussion'
++        ev.position = 2
++        ev.lines = None
++        ev.line_details = None
++        return ev
+
+     # The percussion clef is a special case.
+     if ev.type == 'percussion' or ev.type == 'PERC' or stafflines:
+@@ -1985,18 +2104,20 @@
+     return ret
+
+
+-def musicxml_attributes_to_lily(attrs):
++def musicxml_attributes_to_lily(attrs, drum_kit=False):
+     elts = []
+     # We handle `<clef>` and `<staff-details>` together for technical
+     # reasons.
+     attr_dispatch = [
+-        (('clef', 'staff-details'), musicxml_clef_staff_details_to_lily),
++        (('clef', 'staff-details'), lambda a: musicxml_clef_staff_details_to_lily(a, drum_kit)),
+         ('time', musicxml_time_to_lily),
+         ('key', musicxml_key_to_lily),
+         ('transpose', musicxml_transpose_to_lily),
+         ('measure-style', musicxml_measure_style_to_lily),
+     ]
+     for (k, func) in attr_dispatch:
++        if drum_kit and k in ('key', 'transpose'):
++            continue
+         f = None
+         if isinstance(k, tuple):
+             children1 = attrs.get_named_children(k[0])
+@@ -4445,7 +4566,7 @@
+             continue
+
+         if isinstance(n, musicxml.Attributes):
+-            for a in musicxml_attributes_to_lily(n):
++            for a in musicxml_attributes_to_lily(n, voice.drum_kit):
+                 mm_count = 0
+
+                 if isinstance(a, musicexp.KeySignatureChange):
+@@ -4524,7 +4645,7 @@
+         main_event = n.to_lily_object(
+             curr_clef,
+             conversion_settings.convert_stem_directions,
+-            conversion_settings.convert_rest_positions)
++            conversion_settings.convert_rest_positions and not voice.drum_kit)
+
+         if isinstance(main_event, (musicexp.NoteEvent, musicexp.RestEvent)):
+             if not main_event.visible:
+@@ -5042,7 +5163,12 @@
+         sd.element = seq_music
+         seq_music = sd
+
+-    if options.relative:
++    if voice.drum_kit:
++        v = musicexp.ModeChangingMusicWrapper()
++        v.mode = 'drummode'
++        v.element = seq_music
++        seq_music = v
++    elif options.relative:
+         v = musicexp.RelativeMusic()
+         v.element = seq_music
+         v.basepitch = first_pitch
+@@ -5124,6 +5250,8 @@
+     part.tag_single_voices()
+     part.extract_voices()
+     voices = part.get_voices()
++    for voice in voices.values():
++        voice.drum_kit = getattr(part, 'drum_kit', False) is True
+     part_info = part.get_staff_attributes()
+
+     return (voices, part_info)
+@@ -5623,7 +5751,8 @@
+         part = score_structure.find_part(part_id)
+         if part is not None:
+             part.set_part_information(staves_info)
+-            if source_part is not None and source_part.inline_clefs:
++            if (source_part is not None and source_part.inline_clefs
++                    and not isinstance(part, musicexp.DrumStaff)):
+                 clefs = [(time, number, musicxml_clef_staff_details_to_lily(attrs))
+                          for time, number, attrs in source_part.inline_clefs]
+                 clefs.sort(key=lambda item: item[0])
+@@ -5770,6 +5899,13 @@
+     paper_information = extract_paper_information(tree)
+
+     parts = tree.get_typed_children(musicxml.Part)
++    part_list = tree.get_maybe_exist_typed_child(musicxml.Part_list)
++    if part_list:
++        definitions = {p.id: p for p in part_list.get_named_children('score-part')}
++        for part in parts:
++            definition = definitions.get(getattr(part, 'id', None))
++            if definition is not None:
++                assign_unpitched(part, definition)
+     (voices, staff_info) = get_all_voices(parts)
+
+     if musicxml.have_stem_directions:
+--- a/share/lilypond/2.26.0/python/musicexp.py
++++ b/share/lilypond/2.26.0/python/musicexp.py
+@@ -751,6 +751,8 @@
+             return ""
+
+     def ly_expression(self):
++        if getattr(self, 'drum', None):
++            return self.drum
+         s = self.ly_step_expression()
+         if relative_pitches and not self._force_absolute_pitch:
+             s += self.relative_pitch()
+@@ -4442,7 +4444,7 @@
+         # LilyPond handles a 'percussion' clef similar to an alto clef; we
+         # thus use `\staffLines` for this clef to get the right vertical
+         # offset.
+-        if (clef is not None and clef != 'percussion'
++        if (clef is not None and (clef != 'percussion' or getattr(self, 'drum_kit', False))
+                 and self.lines is None and details is None):
+             ret = []
+
+--- a/share/lilypond/2.26.0/python/musicxml.py
++++ b/share/lilypond/2.26.0/python/musicxml.py
+@@ -1061,7 +1061,12 @@
+         # Unpitched elements can also have `<display-step>` and
+         # `<display-octave>` elements.
+         event = musicexp.NoteEvent()
+-        event.pitch = self['unpitched'].to_lily_object(clef)
++        if self.get('ossia-drum'):
++            event.pitch.drum = self['ossia-drum']
++        elif clef is None and not self['unpitched'].get('display-step'):
++            event.pitch.step = 6
++        else:
++            event.pitch = self['unpitched'].to_lily_object(clef)
+         return event
+
+     def initialize_rest_event(self, note_color=None, note_font_size=None,
+@@ -1114,6 +1119,10 @@
+             if notehead is not None:
+                 notehead._duration = self._duration
+                 for v in notehead.to_lily_object(color, font_size):
++                    # DrumStaff supplies the notehead for each kit piece.
++                    # Keep parentheses on ghost notes.
++                    if self.get('ossia-drum') and isinstance(v, musicexp.NotestyleEvent):
++                        continue
+                     event.add_associated_event(v)
+
+         stem = self.get('stem')
+@@ -1143,9 +1152,10 @@
+         mapping = {1: 1}
+         for score_part in self.get_named_children('score-part'):
+             for instr in score_part.get_named_children('score-instrument'):
+-                id = instr.id
++                id = getattr(instr, 'id', None)
+                 name = instr.get_named_child("instrument-name")
+-                mapping[id] = name.get_text()
++                if id and name is not None:
++                    mapping[id] = name.get_text()
+
+         self._id_instrument_name_dict = mapping
+
+@@ -1852,7 +1862,7 @@
+                     # TODO: <note> can contain any number of <instrument> but
+                     # we are only paying attention to the first.
+                     instr = instruments[0]
+-                    n.instrument_name = part_list.get_instrument(instr.id)
++                    n.instrument_name = part_list.get_instrument(getattr(instr, 'id', None))
+
+             for i in assign_to_next_voice:
+                 i.voice_id = '1'  # Fallback.
+--- /dev/null
++++ b/share/lilypond/2.26.0/python/ossia_unpitched.py
+@@ -0,0 +1,34 @@
++# Generated by musicxml2ly_catalog_matches_shared_sounds. Do not edit.
++PERCUSSION_CHANNEL = 10
++SOUNDS = [
++    [35,"bda",["acousticbassdrum","bda","原声底鼓"]],
++    [36,"bd",["bassdrum","bassdrum1","bd","kick","kickdrum","底鼓"]],
++    [37,"ss",["sidestick","ss","军鼓边击"]],
++    [38,"sn",["sn","snare","snaredrum","军鼓"]],
++    [38,"sna",["acousticsnare","sna","原声军鼓"]],
++    [39,"hc",["handclap","hc","拍手"]],
++    [40,"sne",["electricsnare","sne","电子军鼓"]],
++    [41,"tomfl",["lowfloortom","tomfl","低音落地通鼓"]],
++    [42,"hh",["hh","hihat","踩镲"]],
++    [42,"hhc",["closedhihat","hhc","闭合踩镲"]],
++    [43,"tomfh",["highfloortom","tomfh","高音落地通鼓"]],
++    [44,"hhp",["hhp","pedalhihat","脚踩镲"]],
++    [44,"hhs",["hhs","splashhihat","脚开镲"]],
++    [45,"toml",["lowtom","toml","低音通鼓"]],
++    [46,"hho",["hho","openhihat","开放踩镲"]],
++    [46,"hhho",["halfopenhihat","hhho","半开踩镲"]],
++    [47,"tomml",["lowmidtom","tomml","中低音通鼓"]],
++    [48,"tommh",["himidtom","tommh","中高音通鼓"]],
++    [49,"cymc",["crash","crashcymbal","crashcymbal1","cymc","强音镲1"]],
++    [49,"cymca",["crashcymbala","cymca","强音镲a"]],
++    [50,"tomh",["hightom","tomh","高音通鼓"]],
++    [51,"cymr",["cymr","ride","ridecymbal","ridecymbal1","叮叮镲1"]],
++    [51,"cymra",["cymra","ridecymbala","叮叮镲a"]],
++    [52,"cymch",["chinesecymbal","cymch","中国镲"]],
++    [53,"rb",["rb","ridebell","镲帽"]],
++    [55,"cyms",["cyms","splashcymbal","水镲"]],
++    [56,"cb",["cb","cowbell","牛铃"]],
++    [57,"cymcb",["crashcymbal2","crashcymbalb","cymcb","强音镲2"]],
++    [58,"vibs",["vibraslap","vibs","振颚器"]],
++    [59,"cymrb",["cymrb","ridecymbal2","ridecymbalb","叮叮镲2"]],
++]
