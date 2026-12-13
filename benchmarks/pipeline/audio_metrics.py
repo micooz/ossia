@@ -7,7 +7,7 @@ from fractions import Fraction
 
 import mido
 
-from metrics import Note, counts, match_notes
+from metrics import Note, counts, drum_metrics, match_notes
 
 
 def read_seconds(path, limit=None):
@@ -19,6 +19,10 @@ def read_seconds(path, limit=None):
     now = 0.0
     for event in midi:
         now += event.time
+        if getattr(event, "channel", None) == 9:
+            if event.type == "note_on" and event.velocity and (limit is None or now < limit):
+                notes.append(Note(event.note, Fraction(str(now)), Fraction(0), drum=True))
+            continue
         if event.type == "note_on" and event.velocity:
             active[event.channel, event.note].append(now)
         elif event.type in ("note_off", "note_on"):
@@ -46,6 +50,8 @@ def read_performance(path, limit=None):
     overlapping = 0
     for index, event in enumerate(midi):
         now += event.time
+        if getattr(event, "channel", None) == 9:
+            continue
         if event.type == "control_change" and (limit is None or now <= limit):
             if event.control == 64:
                 controls[event.channel].append((now, index, event.value >= 64))
@@ -152,6 +158,9 @@ def evaluate_pianovam_labels(labels_path, reference_path, output_path, limit):
 
 def evaluate_seconds(reference, output):
     tolerance = Fraction(1, 20)
+    drums = drum_metrics(reference, output, tolerance)
+    reference = [n for n in reference if not n.drum]
+    output = [n for n in output if not n.drum]
     onset_matches = match_notes(reference, output, False, tolerance)
     duration_matches = match_notes(reference, output, True, tolerance)
     offsets = [float(output[o].start - reference[r].start) for o, r in onset_matches.items()]
@@ -174,6 +183,7 @@ def evaluate_seconds(reference, output):
         return {"count": n, "median": median, "p95_absolute": absolute[(95 * n + 99) // 100 - 1]}
 
     return {
+        **drums,
         "onset_tolerance_seconds": float(tolerance),
         "onset": counts(reference, output, False, tolerance),
         "onset_and_duration": counts(reference, output, True, tolerance),

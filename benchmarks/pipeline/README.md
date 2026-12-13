@@ -190,3 +190,12 @@ later. Missing or extra boundary notes can distort both diagnostics.
 ```sh
 /tmp/ossia-midi-eval/bin/python -m unittest discover -s tests/benchmarks/pipeline -v
 ```
+
+### Drum kits
+
+Channel 10 attacks are scored separately under `drums` in transcription,
+playback and notation metrics. Exact scores require the same MIDI key. Family
+scores group kick, snare, hi-hat, tom and cymbal articulations. Other keys
+retain separate identities. Matching is one-to-one within 50 ms for recorded
+audio and 1/32 of a quarter note for notation. Drum releases, including
+synthetic gates, are excluded from duration and sustain comparisons.

@@ -70,5 +70,32 @@ class MetricsTest(unittest.TestCase):
         self.assertEqual(octave["average_ledger_lines"], 1)
 
 
+class DrumMetricsTest(unittest.TestCase):
+    def test_drum_onsets_are_distinct_from_unison_piano_and_note_releases(self):
+        from audio_metrics import read_seconds, evaluate_seconds
+        midi = mido.MidiFile(ticks_per_beat=480)
+        midi.tracks.append(mido.MidiTrack([
+            mido.Message("note_on", note=36, velocity=90),
+            mido.Message("note_on", channel=9, note=36, velocity=90),
+            mido.Message("note_off", channel=9, note=36),
+            mido.Message("note_off", note=36, time=480),
+        ]))
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "kit.mid"
+            midi.save(path)
+            notes = read_midi(path)["notes"]
+            performance = read_seconds(path)
+        result = evaluate(notes, [Note(36, F(0), F(1))])
+        self.assertEqual(result["onset"]["matched"], 1)
+        self.assertEqual(result["drums"]["exact"]["matched"], 0)
+        output = [Note(35, F(1, 20), F(0), drum=True)] * 2
+        drums = evaluate_seconds(performance, output)["drums"]
+        self.assertEqual(drums["exact"]["matched"], 0)
+        self.assertEqual(drums["by_family"]["kick"]["matched"], 1)
+        self.assertEqual(drums["family"]["precision"], 0.5)
+        late = [Note(36, F(51, 1000), F(0), drum=True)]
+        self.assertEqual(evaluate_seconds(performance, late)["drums"]["exact"]["matched"], 0)
+
+
 if __name__ == "__main__":
     unittest.main()

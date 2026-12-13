@@ -13,6 +13,7 @@ class Note:
     pitch: int
     start: Fraction
     duration: Fraction
+    drum: bool = False
 
 
 def read_midi(path: Path) -> dict:
@@ -34,9 +35,12 @@ def read_midi(path: Path) -> dict:
                 keys.add((Fraction(tick, midi.ticks_per_beat), event.key))
             elif event.type == "note_on" and event.velocity:
                 if event.channel == 9:
-                    raise ValueError("percussion cannot be compared as pitched notes")
+                    notes.append(Note(event.note, Fraction(tick, midi.ticks_per_beat), Fraction(0), drum=True))
+                    continue
                 active[event.channel, event.note].append(tick)
             elif event.type in ("note_off", "note_on"):
+                if event.channel == 9:
+                    continue
                 key = (event.channel, event.note)
                 if not active[key]:
                     raise ValueError(f"unmatched MIDI note-off: {key}")
@@ -124,7 +128,44 @@ def guitar_ledger_estimate(notes: list[Note], source: str) -> dict | None:
             "assumption": "enharmonic spelling approximated from pitch class"}
 
 
+DRUM_FAMILIES = {
+    "kick": (35, 36), "snare": (37, 38, 40), "hi_hat": (42, 44, 46),
+    "tom": (41, 43, 45, 47, 48, 50), "cymbal": (49, 51, 52, 53, 55, 57, 59),
+}
+
+
+def drum_metrics(reference, output, tolerance):
+    """Separate one-to-one onset matching by GM key and by acoustic family."""
+    ref = [n for n in reference if n.drum]
+    out = [n for n in output if n.drum]
+    if not ref and not out:
+        return {}
+    keys = sorted({n.pitch for n in ref + out})
+    families = {name: group for name, group in DRUM_FAMILIES.items() if set(keys).intersection(group)}
+    for key in keys:
+        if not any(key in group for group in families.values()):
+            families[f"other_{key}"] = (key,)
+
+    def group(notes, group_keys):
+        return [Note(0, n.start, Fraction(0)) for n in notes if n.pitch in group_keys]
+
+    def compare(group_keys):
+        return counts(group(ref, group_keys), group(out, group_keys), False, tolerance)
+
+    def coarse(notes):
+        return [Note(i, n.start, Fraction(0)) for i, group_keys in enumerate(families.values())
+                for n in notes if n.pitch in group_keys]
+
+    return {"drums": {"exact": counts(ref, out, False, tolerance),
+                      "family": counts(coarse(ref), coarse(out), False, tolerance),
+                      "by_key": {str(k): compare((k,)) for k in keys},
+                      "by_family": {name: compare(group_keys) for name, group_keys in families.items()}}}
+
+
 def evaluate(reference: list[Note], output: list[Note]) -> dict:
+    drums = drum_metrics(reference, output, Fraction(1, 32))
+    reference = [n for n in reference if not n.drum]
+    output = [n for n in output if not n.drum]
     a = Counter(note.pitch for note in reference)
     b = Counter(note.pitch for note in output)
     pitches = sum((a & b).values())
@@ -145,10 +186,12 @@ def evaluate(reference: list[Note], output: list[Note]) -> dict:
         for factor in (Fraction(1, 2), Fraction(2)):
             scaled = [Note(n.pitch, (n.start-first_output)*factor+first_reference, n.duration*factor) for n in output]
             result["pulse_level_diagnostic"][str(factor)] = {"onset": counts(reference, scaled, False), "onset_and_duration": counts(reference, scaled, True)}
-    return result
+    return {**result, **drums}
 
 
 def pitch_retention(source: list[Note], output: list[Note]) -> dict:
+    source = [n for n in source if not n.drum]
+    output = [n for n in output if not n.drum]
     a, b = Counter(n.pitch for n in source), Counter(n.pitch for n in output)
     return {"input": len(source), "output": len(output), "matched": sum((a & b).values()),
             "missing": sum((a-b).values()), "extra": sum((b-a).values())}
