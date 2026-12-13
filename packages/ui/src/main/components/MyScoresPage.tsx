@@ -307,7 +307,7 @@ export function MyScoresPage({
   const filtered = query.trim().length > 0;
 
   return (
-    <section className="scores-page" aria-busy={loading}>
+    <section className="scores-page" data-layout={layout} aria-busy={loading}>
       <div className="scores-heading">
         <div className="page-intro">
           <div className="scores-title">

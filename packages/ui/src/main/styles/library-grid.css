@@ -158,7 +158,7 @@
 
 .score-collection.is-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(228px, 1fr));
   align-items: start;
   gap: 26px 18px;
 }

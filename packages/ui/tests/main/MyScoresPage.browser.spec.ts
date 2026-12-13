@@ -154,6 +154,30 @@ test('my scores shows loading after a slow request', async ({ page }) => {
   await expect(page.locator('.score-card-title')).toHaveText(['Nocturne A']);
 });
 
+test('my scores fits an extra column when the management window widens', async ({ page }) => {
+  await page.setViewportSize({ width: 1080, height: 720 });
+  await mockManagement(page, {
+    initialRuntime: true,
+    scores: [
+      ...scores,
+      score(
+        '00000000-0000-4000-8000-000000000004',
+        'Nocturne D',
+        '2026-11-01T08:00:00.000Z',
+        '2026-11-03T08:00:00.000Z',
+      ),
+    ],
+  });
+  await openScores(page);
+  const cards = page.locator('.score-card');
+  await expect(cards).toHaveCount(4);
+  const cardTops = () =>
+    cards.evaluateAll((items) => items.map((item) => item.getBoundingClientRect().top));
+  expect(new Set(await cardTops()).size).toBe(2);
+  await page.setViewportSize({ width: 1440, height: 720 });
+  expect(new Set(await cardTops()).size).toBe(1);
+});
+
 test('my scores supports layouts, search, sort persistence and browser opening', async ({
   page,
 }) => {

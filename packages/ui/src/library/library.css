@@ -3,12 +3,16 @@ body {
 }
 .library-shell {
   container-type: inline-size;
-  width: min(100% - 48px, 1100px);
+  width: calc(100% - 48px);
   margin: 0 auto;
   padding: 40px 0 80px;
 }
 .library-shell .scores-page {
   gap: 24px;
+}
+.library-shell .scores-page[data-layout='list'] {
+  max-width: 1100px;
+  margin-inline: auto;
 }
 .library-shell .page-intro h1 {
   font-size: 28px;

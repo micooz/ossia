@@ -59,6 +59,51 @@ test('library browses paginated scores with previews, search, sorting and layout
   await expect(page).toHaveURL(new RegExp(`/scores\\?documentId=${second}`));
 });
 
+test('library grid fits more scores on wider screens and keeps filtered cards the same size', async ({
+  page,
+}) => {
+  const items = Array.from({ length: 8 }, (_, index) => ({
+    ...scores[0],
+    documentId: `00000000-0000-4000-8000-00000000000${index + 1}`,
+    title: `Score ${index + 1}`,
+  }));
+  await page.route('**/api/v1/library/scores?*', (route) =>
+    route.fulfill({ json: { items, total: items.length, offset: 0, nextOffset: null } }),
+  );
+  await page.route('**/api/v1/library/scores/*/preview', (route) =>
+    route.fulfill({ json: { state: 'missing' } }),
+  );
+  await page.goto('/');
+  const cards = page.locator('.score-card');
+  await expect(cards).toHaveCount(items.length);
+  for (const { width, columns } of [
+    { width: 390, columns: 1 },
+    { width: 720, columns: 2 },
+    { width: 900, columns: 3 },
+    { width: 1100, columns: 4 },
+    { width: 1440, columns: 5 },
+    { width: 1920, columns: 7 },
+  ]) {
+    await page.setViewportSize({ width, height: 900 });
+    const tops = await cards.evaluateAll((items) =>
+      items.map((item) => item.getBoundingClientRect().top),
+    );
+    const firstRow = tops.filter((top) => top === tops[0]).length;
+    expect(firstRow, `viewport width ${width}`).toBe(columns);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      width,
+    );
+  }
+  const cardWidth = await cards.first().evaluate((card) => card.getBoundingClientRect().width);
+  await page.getByPlaceholder('搜索乐谱').fill('Score 1');
+  await expect(cards).toHaveCount(1);
+  expect(await cards.first().evaluate((card) => card.getBoundingClientRect().width)).toBe(
+    cardWidth,
+  );
+  await page.getByRole('button', { name: '列表' }).click();
+  await expect(page.locator('.score-collection')).toHaveCSS('width', '1100px');
+});
+
 test('library shows errors and retries, including empty results', async ({ page }) => {
   let attempts = 0;
   await page.route('**/api/v1/library/scores?*', async (route) => {
