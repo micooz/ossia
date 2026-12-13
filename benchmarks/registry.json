@@ -134,6 +134,12 @@
       "coverage": "Compares exact pitched attacks, tied spans and detached articulations in piano MusicXML against unfolded ASAP scores.",
       "limits": "Single-channel piano with retained Beat This! activations. Excludes grace notes and measures the notation writer before LilyPond conversion."
     },
+    "piano-validation": {
+      "path": "benchmarks/cases/midi/validation.md",
+      "kind": "benchmark",
+      "coverage": "28 ASAP performances of 18 works, desktop playback and unfolded measure rhythm with note edit diagnostics.",
+      "limits": "Public validation only. Unsupported references remain in coverage. Heuristic edit counts do not measure human time."
+    },
     "audio-timing": {
       "path": "benchmarks/pipeline/diagnose_timing.py",
       "kind": "diagnostic",
@@ -372,7 +378,7 @@
         "packages/ossia-backend/src/core/engine.rs",
         "packages/ossia-engine/src/ossia_notation.rs"
       ],
-      "evidence": ["midi-baseline", "midi-benchmark", "midi-corpus", "performance-meter", "written-piano", "midi-tests"],
+      "evidence": ["midi-baseline", "midi-benchmark", "midi-corpus", "performance-meter", "written-piano", "piano-validation", "midi-tests"],
       "baseline_status": "partial"
     },
     {

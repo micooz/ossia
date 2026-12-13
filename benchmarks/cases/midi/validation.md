@@ -49,3 +49,80 @@ Keep every selected case in coverage. Report import and export failures,
 unreadable references and unavailable model captures separately. Report
 averages over works by first averaging the available takes within each work.
 Keep previously seen panels separate from this validation split.
+
+## Written score replay
+
+Use [capture_piano.py](capture_piano.py) in place of the desktop command
+above to keep temporary worker outputs. It runs one case at a time with
+a private scratch root. Keep the run on a filesystem supporting hard
+links. The initial import and confirmation must both produce identical
+synthesized audio and Beat This! JSON. A missed or inconsistent capture
+is a recorded failure. The desktop results retain model and CLI hashes,
+and captures.json links those results to the recording and activation
+hashes. Preserve the directory as a unit.
+
+```sh
+run=.bench/piano-validation-captured
+python3 benchmarks/cases/midi/capture_piano.py --manifest "$panel" \
+  --data-dir "$data" --output-dir "$run" --cli "$CLI" --beat-model-dir "$BEAT_MODEL"
+cargo build --locked -p ossia-benchmarks --bin meter_probe
+python3 benchmarks/cases/midi/written_score.py --manifest "$panel" \
+  --data-dir "$data" --probe target/debug/meter_probe --activations "$run/activations" \
+  --captures "$run/captures.json" --output-dir "$run/written" --record-failures
+python3 benchmarks/cases/midi/bar_quality.py --manifest "$panel" \
+  --data-dir "$data" --written-dir "$run/written" --output "$run/bars.json"
+```
+
+Run each step separately. A partial run exits nonzero. If captures.json or
+written/results.json records expected failures, inspect those rows and
+continue the next step to report coverage. Missing captures, probe failures
+and unsupported scores stay in the denominator for coverage. Input or
+prediction hash mismatches invalidate the run. The captures argument
+checks the manifest, case order and every available activation hash.
+Compare runs only when the activation hashes agree.
+
+## Measure metrics
+
+[bar_quality.py](bar_quality.py) uses the same unfolded MusicXML timeline
+as the [whole-score comparison](README.md#written-piano-durations-and-articulation).
+It reads the probe output before LilyPond conversion. The scorer uses exact
+rational quarter-note units. A note belongs to the measure of its attack,
+including its complete tied span. An incoming tie adds no new attack. Chords
+and unisons retain multiplicity. Grace notes, engraving, explicit rest
+spelling, staff and voice assignment are outside this measure score.
+
+- **Ordered** pairs measures by playback index. The pickup and incomplete
+  final bar retain their actual lengths. Each missing or extra measure
+  contributes a failed position. No global shift or rescaling is applied.
+- **Rhythm F1** matches relative onset and duration as a multiset within
+  each position. The pooled score uses twice the match count divided by
+  the sum of both attack counts. Pitch + rhythm F1 also requires the same
+  MIDI pitch. Mean bar rhythm F1 weights positions equally and omits only
+  those with no attacks on either side.
+- **Exact rhythm rate** requires equal meter, actual length and rhythmic
+  multisets at a paired position. Two silent measures can qualify. The
+  stricter pitch + rhythm rate also requires matching pitches. Each rate
+  divides by all positions, including gaps. Counts of length and meter
+  errors refer only to paired positions.
+- **Aligned** is a separate diagnostic for displaced measures. Monotone
+  dynamic programming minimizes the sum of pitch multiset distances
+  (one minus Dice similarity, zero for two empty bars) and 0.6 per gap.
+  A single substitution costs less than two gaps. Diagonal steps win
+  ties. Timing never selects a match. Recurrent harmonies and sparse bars
+  can still mislead alignment. Gaps remain in every measure rate.
+- **Edit counts** reserve exact pitched spans, then pair remaining notes
+  in order of duration change, onset move and pitch correction, keeping
+  the other two fields fixed. Unpaired notes require addition or removal.
+  Counts per 100 reference attacks can exceed 100. Missing and extra bars,
+  meter errors and length errors are shown separately. The heuristic
+  ignores alternative spellings, bulk edits, voice fixes and layout.
+- **Whole-score diagnostics** apply three separate hypothetical changes
+  to all attacks, halving or doubling both start and duration from zero,
+  or shifting the first onset into alignment. Each reports recovered and
+  lost exact pitched spans relative to the unchanged score. No operation
+  is chosen for the primary result. These counts measure possible scope
+  for batch correction, without assuming a one-click editor command.
+
+Per-position details use one-based unfolded indices. Read failures and
+coverage alongside the means and medians across works. The score cannot
+establish how long a musician needs to correct the output.

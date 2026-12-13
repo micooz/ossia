@@ -1,5 +1,10 @@
 # MIDI notation benchmark
 
+The [public validation panel](validation.md) measures written rhythm
+within individual measures on 28 performances of 18 works. It includes
+desktop capture, replay, coverage checks and separate estimates of
+note corrections.
+
 Evaluate the product CLI's Ossia MIDI notation using different beat sources. The generated fixtures are original, small MIDI files; optional
 external MIDI and score references are supplied by the operator. The benchmark
 uses isolated temporary data directories and does not modify the user's library.

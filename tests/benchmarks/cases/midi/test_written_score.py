@@ -1,12 +1,15 @@
 import json
+import subprocess
 import sys
+import tempfile
 import unittest
+from unittest.mock import patch
 from fractions import Fraction
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "benchmarks/cases/midi"))
 
-from written_score import Attack, consistency, crossings, read_score, score
+from written_score import Attack, consistency, crossings, digest, main, read_score, score
 
 
 def music(*bars):
@@ -23,6 +26,47 @@ def note(step, ticks=2, mark="", chord=False, tie=""):
 
 
 class WrittenScoreTest(unittest.TestCase):
+    def test_partial_runs_keep_failures_but_reject_wrong_capture_identity(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            ref = root / "reference.musicxml"
+            ref.write_text(music(DIV + note("D", tie='<tie type="stop"/>')))
+            midi = root / "in.mid"
+            midi.write_bytes(b"input")
+            manifest = root / "panel.json"
+            files = {role: dict(path=p.name, sha256=digest(p))
+                     for role, p in [("input", midi), ("reference_visual", ref)]}
+            cases = [dict(id=k, files=files, midiNotation=dict(beatSource="beat-this"))
+                     for k in ["unsupported", "probe", "missing"]]
+            manifest.write_text(json.dumps(cases))
+            captures = root / "captures.json"
+            rows = []
+            for case in cases[:2]:
+                path = root / (case["id"] + ".json")
+                path.write_text(case["id"])
+                rows.append(dict(id=case["id"], activations_sha256=digest(path)))
+            rows.append(dict(id="missing", failure="no file"))
+            captures.write_text(json.dumps(dict(manifest_sha256=digest(manifest), cases=rows)))
+            output = root / "written"
+            args = ["written_score.py", "--record-failures", "--captures", str(captures),
+                    "--manifest", str(manifest), "--data-dir", tmp, "--probe", str(midi),
+                    "--activations", tmp, "--output-dir", str(output)]
+            with patch.object(sys, "argv", args), patch("written_score.subprocess.check_output",
+                    side_effect=[music(DIV + note("C")).encode(), subprocess.CalledProcessError(2, "probe")]):
+                with self.assertRaisesRegex(SystemExit, "3/3"):
+                    main()
+            result = json.loads((output / "results.json").read_bytes())
+            self.assertEqual(result["captures_sha256"], digest(captures))
+            a, b, c = result["cases"]
+            self.assertIn("reference", a["failure"])
+            self.assertIn("prediction_sha256", a)
+            self.assertEqual(b["failure"], "probe exit 2")
+            self.assertEqual(c["failure"], "missing activation")
+            (root / "unsupported.json").write_text("changed")
+            args[-1] = str(root / "stale")
+            with patch.object(sys, "argv", args), self.assertRaisesRegex(ValueError, "activation"):
+                main()
+
     def test_timeline_exposes_pulse_scale_without_realigning_attacks(self):
         def key(at):
             return Attack(60, Fraction(at), Fraction(1, 4), False)

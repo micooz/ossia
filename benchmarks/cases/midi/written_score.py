@@ -54,8 +54,16 @@ def unfold(measures):
         raise ValueError("unfinished repeated section")
 
 
-def read_score(xml):
-    """Collect pitched attacks, joining contiguous ties within a staff."""
+@dataclass(frozen=True)
+class Measure:
+    """One played measure, including an actual pickup or incomplete final bar."""
+    start: Fraction
+    length: Fraction
+    meter: tuple[int, int] | None
+
+
+def read_timeline(xml):
+    """Read attacks and measure boundaries on the same unfolded timeline."""
     root = ET.fromstring(xml)
     parts = root.findall("part")
     if root.tag != "score-partwise" or len(parts) != 1 or root.find(".//transpose") is not None:
@@ -63,14 +71,25 @@ def read_score(xml):
     if any({"dacapo", "dalsegno", "tocoda", "fine"} & sound.attrib.keys() for sound in root.iter("sound")):
         raise ValueError("unsupported score jump")
     segments = []
-    divisions = None
+    measures, entry = [], {}
+    divisions = meter = None
     origin = Fraction(0)
     for bar in unfold(parts[0].findall("measure")):
+        # A backward repeat restores the attributes at the original entry.
+        divisions, meter = entry.setdefault(bar, (divisions, meter))
         cursor = end = origin
         previous = None
         for event in bar:
             if event.tag == "attributes" and event.find("divisions") is not None:
                 divisions = int(event.findtext("divisions"))
+            if event.tag == "attributes" and event.find("time") is not None:
+                times = event.findall("time")
+                if (cursor != origin or len(times) != 1 or len(times[0].findall("beats")) != 1
+                        or len(times[0].findall("beat-type")) != 1):
+                    raise ValueError("expected one simple time signature at the measure boundary")
+                meter = int(times[0].findtext("beats")), int(times[0].findtext("beat-type"))
+                if min(meter) <= 0:
+                    raise ValueError("invalid time signature")
             if event.tag not in ("backup", "forward", "note"):
                 continue
             if event.find("grace") is not None:
@@ -113,8 +132,14 @@ def read_score(xml):
             if not chord:
                 previous = current
             segments.append((current, key, flags))
+        measures.append(Measure(origin, end - origin, meter))
         origin = end
-    return join_ties(segments)
+    return join_ties(segments), measures
+
+
+def read_score(xml):
+    """Collect pitched attacks, joining contiguous ties within a staff."""
+    return read_timeline(xml)[0]
 
 
 def join_ties(segments):
@@ -329,6 +354,9 @@ def consistency(reference, first, second):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--captures", type=Path, help="verify activation identities against captures.json")
+    parser.add_argument("--record-failures", action="store_true",
+                        help="Keep unsupported scores and failed probes in coverage and return nonzero")
     for key in ("manifest", "data-dir", "probe", "activations", "output-dir"):
         parser.add_argument("--" + key, type=Path, required=True)
     args = parser.parse_args()
@@ -338,6 +366,20 @@ def main():
         parser.error("expected unique Beat This! cases")
     if any(not c["id"] or Path(c["id"]).name != c["id"] for c in cases):
         parser.error("case IDs must be file names")
+    provenance = {}
+    if args.captures:
+        captures = json.loads(args.captures.read_bytes())
+        if (captures["manifest_sha256"] != digest(args.manifest)
+                or [r["id"] for r in captures["cases"]] != [c["id"] for c in cases]):
+            raise ValueError("capture manifest or case list mismatch")
+        for row in captures["cases"]:
+            path = args.activations / (row["id"] + ".json")
+            if "failure" in row:
+                if path.exists():
+                    raise ValueError("unexpected activation for failed capture")
+            elif not path.is_file() or digest(path) != row["activations_sha256"]:
+                raise ValueError(f"activation mismatch for {row['id']}")
+        provenance["captures_sha256"] = digest(args.captures)
     args.output_dir.mkdir(parents=True)
     rows = []
     works = {}
@@ -350,27 +392,48 @@ def main():
                 raise ValueError(f"{role} hash mismatch: {path}")
             paths[role] = path
         raw = args.activations / (case["id"] + ".json")
-        xml = subprocess.check_output([args.probe, paths["input"], raw, "--musicxml"])
+        row = {"id": case["id"], "input_sha256": {role: case["files"][role]["sha256"] for role in paths}}
+        rows.append(row)
+        if args.record_failures and not raw.is_file():
+            row["failure"] = "missing activation"
+            continue
+        row["activations_sha256"] = digest(raw)
+        try:
+            xml = subprocess.check_output([args.probe, paths["input"], raw, "--musicxml"])
+        except subprocess.CalledProcessError as error:
+            if not args.record_failures:
+                raise
+            row["failure"] = f"probe exit {error.returncode}"
+            continue
         prediction = args.output_dir / (case["id"] + ".musicxml")
         with prediction.open("xb") as output:
             output.write(xml)
-        reference = read_score(paths["reference_visual"].read_bytes())
-        prediction_notes = read_score(xml)
+        row["prediction_sha256"] = digest(prediction)
+        stage = "reference"
+        try:
+            reference = read_score(paths["reference_visual"].read_bytes())
+            stage = "prediction"
+            prediction_notes = read_score(xml)
+        except (ValueError, ET.ParseError) as error:
+            if not args.record_failures:
+                raise
+            row["failure"] = f"{stage}: {error}"
+            continue
         result = score(reference, prediction_notes)
         result["crossings"] = crossings(reference, prediction_notes)
         work = case["files"]["reference_visual"]["sha256"]
         works.setdefault(work, (reference, {}))[1].setdefault(
             case["files"]["input"]["sha256"], (case["id"], prediction_notes))
-        rows.append({"id": case["id"], "activations_sha256": digest(raw),
-                     "input_sha256": {role: case["files"][role]["sha256"] for role in paths},
-                     "prediction_sha256": digest(prediction), **result})
+        row.update(result)
     pairs = [{"reference_sha256": work, "ids": [a, b], **consistency(reference, left, right)}
              for work, (reference, performances) in works.items()
              for (a, left), (b, right) in combinations(performances.values(), 2)]
     with (args.output_dir / "results.json").open("x", encoding="utf-8") as output:
-        json.dump({"manifest_sha256": digest(args.manifest), "scorer_sha256": digest(Path(__file__)),
+        json.dump({**provenance, "manifest_sha256": digest(args.manifest), "scorer_sha256": digest(Path(__file__)),
                    "probe_sha256": digest(args.probe), "cases": rows, "pairs": pairs}, output, indent=2)
         output.write("\n")
+    if failures := sum("failure" in row for row in rows):
+        raise SystemExit(f"{failures}/{len(rows)} unscored, see results.json")
 
 
 if __name__ == "__main__":
