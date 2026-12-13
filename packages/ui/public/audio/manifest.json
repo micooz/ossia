@@ -418,6 +418,7 @@
     },
     "violin": {
       "name": "FluidR3 GM Violin (MIDI.js Soundfonts)",
+      "notice": "violin/LICENSE.txt",
       "source": "https://github.com/gleitz/midi-js-soundfonts/blob/044fab8e1456bfafc5776e86dfd6bb8697149aef/FluidR3_GM/violin-ogg.js",
       "license": "CC BY 3.0",
       "processing": "Benjamin Gleitzman pre-rendered FluidR3 GM violin OGG samples; sustain extended with crossfades, normalized to -20 LUFS and encoded as OGG Vorbis and MP3.",

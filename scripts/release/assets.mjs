@@ -3,6 +3,7 @@ import { copyFile, mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
 import { basename, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
+import { buildPacks } from '../audio/packs.mjs';
 import { parseTag } from './version.mjs';
 
 /** Installer names uploaded for every release, before SHA256SUMS. */
@@ -103,7 +104,10 @@ async function writeChecksums(names, output) {
 export async function collectRelease({ input, output, version }) {
   parseTag(`v${version.replace(/^v/, '')}`);
   await collectInstallAssets(input, output);
-  const names = [...INSTALL_ASSETS];
+  const names = [
+    ...INSTALL_ASSETS,
+    ...buildPacks(output, { tag: `v${version.replace(/^v/, '')}`, releaseOnly: true }),
+  ];
   await writeChecksums(names, output);
   return names;
 }

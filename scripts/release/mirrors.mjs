@@ -44,7 +44,7 @@ async function publicObjectExists(url, expectedSize) {
   return true;
 }
 
-async function objectExists(client, bucket, region, key) {
+export async function objectExists(client, bucket, region, key) {
   try {
     await client.headObject({ Bucket: bucket, Region: region, Key: key });
     return true;

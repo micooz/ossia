@@ -1,0 +1,42 @@
+[
+  {
+    "id": "guitar",
+    "revision": "058c24024a9c7982",
+    "digest": "058c24024a9c79825a2a3cbe453c01fb7399bd19d8778da42b7b5fc101d294f6",
+    "unpacked": 1101722,
+    "size": 959888,
+    "sha256": "f30deb39a85473947e993c6fc3ba79bda7bb1fcbfa13dc82570ab13392150976",
+    "file": "ossia-sound-guitar-058c24024a9c7982.zip",
+    "tag": "v0.3.2"
+  },
+  {
+    "id": "ukulele",
+    "revision": "7fd17422bf03e0a1",
+    "digest": "7fd17422bf03e0a17a1372a9f8a925cc92159a697506d851d678692578a2a056",
+    "unpacked": 650412,
+    "size": 611005,
+    "sha256": "99102a5fef7cc7c862e7a599316ab2fee6b6605bb8bad669d5a657502d75006f",
+    "file": "ossia-sound-ukulele-7fd17422bf03e0a1.zip",
+    "tag": "v0.3.2"
+  },
+  {
+    "id": "violin",
+    "revision": "c39a5150b4c0e4f8",
+    "digest": "c39a5150b4c0e4f8689cf4a6fb15941da1b3026731584d043bd2d168608ee04b",
+    "unpacked": 8131148,
+    "size": 7823564,
+    "sha256": "fb0e17862b430c24eea7aa6cf0393f638261cc140bef6d286610fe6262d37b6e",
+    "file": "ossia-sound-violin-c39a5150b4c0e4f8.zip",
+    "tag": "v0.3.2"
+  },
+  {
+    "id": "drums",
+    "revision": "181d39a42f8bbae4",
+    "digest": "181d39a42f8bbae42667d00ed18584da187b2bdec4571ec1465ef3eb30b2b0f7",
+    "unpacked": 13359039,
+    "size": 13131978,
+    "sha256": "39f11253c1a35cd0e72320cc5b15cd34d7496bf278a7e6d3a6a7053ced36aeff",
+    "file": "ossia-sound-drums-181d39a42f8bbae4.zip",
+    "tag": "v0.3.2"
+  }
+]

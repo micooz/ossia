@@ -1,11 +1,12 @@
 # Self-hosted download mirrors
 
-This document defines the HTTP interface for Ossia update and model service mirrors.
+This document defines the HTTP interface for Ossia updates, instrument sounds and model services.
 The backing storage, web server, framework and CDN are implementation details;
 any HTTPS server that implements these requests and responses is compatible.
 
-The setting in Settings → About selects the official source (GitHub Releases for
-Ossia updates and the original hosts for model service files) or the Ossia source.
+Settings → About selects the official source or the Ossia source. The official
+source uses GitHub Releases for updates and sound packs, and the original hosts
+for model service files.
 Each download keeps the source selected when it starts. Failures do not fall
 back automatically; switch sources manually before trying again.
 
@@ -125,6 +126,16 @@ shasum -a 256 /tmp/ossia.zip
 
 Compare the downloaded SHA-256 with `assets[].digest`.
 
+## Instrument sounds
+
+Serve each optional sound pack at
+`GET <base-url>/dependencies/sounds/<id>/<revision>/<file>`. The client pins the
+exact ZIP size and SHA-256 in [the sound lock](../scripts/audio/sounds.json).
+The official URL is
+`https://github.com/micooz/ossia/releases/download/<tag>/<file>`. Keep both
+URLs immutable, including older revisions. The ZIP contains its mapping,
+OGG and MP3 recordings, attribution and any accompanying license files.
+
 ## Model service dependencies
 
 The Ossia source serves pinned Audiveris installers, Tesseract language data,
@@ -151,6 +162,12 @@ active jobs release them. A resident backend with different model manifests must
 current work finishes before a model update can start.
 
 ## Publishing mirrors
+
+### Instrument sounds
+
+The normal Release workflow stages new mirror objects and verifies the two
+public copies. To recheck the current set against a published release, run
+`node scripts/release/sounds.mjs <tag>` without a staging directory.
 
 ### Model service dependencies
 

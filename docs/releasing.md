@@ -101,13 +101,31 @@ Release assets:
 - `ossia-darwin-amd64.dmg`
 - `ossia-darwin-amd64.zip`
 - `ossia-windows-amd64.exe`
-- `SHA256SUMS`
+- `ossia-sound-<instrument>-<revision>.zip` for each new or changed sound
+- `SHA256SUMS` including the sound archives attached to this release
 
 GitHub provides source archives for the release tag. Each installation includes
 its platform's license tree, `SOURCE-MANIFEST.json`, `THIRD-PARTY-NOTICES.md`,
 and `BUILD-INFO.json` under its resources `licenses` directory. The source
 manifest identifies the exact commit and its GitHub archive URL. Test packages
 are unsigned and not notarized.
+
+## Sound packs
+
+Keep the piano recordings in the desktop payload. For a new or changed
+optional sound, check its attribution and redistribution terms, then run
+`node scripts/audio/packs.mjs .bench/sounds <release-tag>` before tagging.
+Commit the updated `scripts/audio/sounds.json` with the source recordings and
+mapping. The last entry for an instrument selects its current revision. Keep
+earlier entries for installed versions. If the planned tag changes, update
+the tag on unpublished entries only.
+
+Run `node scripts/audio/packs.mjs .bench/sounds` without a tag to reproduce and
+verify every current archive without changing the lock. The Release job adds
+only archives pinned to its own tag, verifies reused GitHub URLs and stages
+new immutable Ossia mirror objects before publication. Both public sources
+are checked against the pinned hashes after publication. Application updates
+continue to select the platform installer by its exact filename.
 
 ## Self-update
 

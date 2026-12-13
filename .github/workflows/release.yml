@@ -277,6 +277,18 @@ jobs:
         env:
           TAG: ${{ needs.metadata.outputs.tag }}
         run: node scripts/release/tags.mjs current "$TAG"
+      - name: Publish and verify sound archives
+        if: steps.before-stage.outputs.current == 'true'
+        env:
+          TAG: ${{ needs.metadata.outputs.tag }}
+          OSSIA_RELEASES_PREFIX: ${{ secrets.OSSIA_RELEASES_PREFIX }}
+          OSSIA_RELEASES_BUCKET: ${{ secrets.OSSIA_RELEASES_BUCKET }}
+          OSSIA_RELEASES_REGION: ${{ secrets.OSSIA_RELEASES_REGION }}
+          OSSIA_RELEASES_SECRET_ID: ${{ secrets.OSSIA_RELEASES_SECRET_ID }}
+          OSSIA_RELEASES_SECRET_KEY: ${{ secrets.OSSIA_RELEASES_SECRET_KEY }}
+          OSSIA_RELEASES_SECURITY_TOKEN: ${{ secrets.OSSIA_RELEASES_SECURITY_TOKEN }}
+          OSSIA_RELEASES_ACL: ${{ secrets.OSSIA_RELEASES_ACL }}
+        run: node scripts/release/sounds.mjs "$TAG" release
       - name: Stage release
         if: steps.before-stage.outputs.current == 'true'
         env:
@@ -314,3 +326,8 @@ jobs:
           else
             gh release edit "$TAG" --draft=false --prerelease=false --latest
           fi
+      - name: Verify both sound sources
+        if: steps.before-publish.outputs.current == 'true'
+        env:
+          TAG: ${{ needs.metadata.outputs.tag }}
+        run: node scripts/release/sounds.mjs "$TAG"
