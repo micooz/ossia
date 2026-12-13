@@ -989,3 +989,34 @@ fn unrecorded_keys_keep_their_notation_and_report_missing_samples() {
         convert(midi, None, Some(&root.join("absent")), &scratch, &context).unwrap();
     assert_eq!(without_catalog.xml, xml.as_bytes());
 }
+
+#[test]
+fn unavailable_guitar_changes_only_synthesized_auto_beat_detection() {
+    // GM nylon guitar, one quarter note and end of track.
+    let midi=b"MThd\0\0\0\x06\0\0\0\x01\x01\xe0MTrk\0\0\0\x10\0\xc0\x18\0\x90\x3c\x50\x83\x60\x80\x3c\0\0\xff\x2f\0";
+    let dir = tempfile::tempdir().unwrap();
+    let scratch = Scratch::new(dir.path()).unwrap();
+    let mut context = RunContext::default();
+    context.beat_this_model_dir = Some(dir.path().join("uninstalled"));
+    context.sound_banks = Some(std::collections::HashMap::from([(
+        "guitar",
+        Err("download"),
+    )]));
+    let notation = convert(midi, None, None, &scratch, &context).unwrap();
+    assert!(notation.models_used.is_empty());
+    assert!(notation
+        .losses
+        .iter()
+        .any(|s| s.contains("download guitar")));
+    context.midi_notation = Some(crate::MidiNotation {
+        beat_source: Some(MidiBeatSource::BeatThis),
+        ..Default::default()
+    });
+    let error = convert(midi, None, None, &scratch, &context).err().unwrap();
+    assert!(error.message.contains("download guitar"));
+    // Original recordings skip sample resolution and reach model validation.
+    let error = convert(midi, Some(b"wav"), None, &scratch, &context)
+        .err()
+        .unwrap();
+    assert!(error.message.contains("model files"));
+}

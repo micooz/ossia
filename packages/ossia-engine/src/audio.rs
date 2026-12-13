@@ -141,9 +141,32 @@ fn read_catalog(audio_root: &Path) -> Result<Catalog, AppError> {
     })
 }
 
+// A compatible installed revision may have different key mappings than the
+// current target, so use the installed mapping for both notation and rendering.
+fn effective_catalog(
+    root: &Path,
+    context: &RunContext,
+    required: &BTreeSet<&str>,
+) -> Result<Catalog, AppError> {
+    let mut catalog = read_catalog(root)?;
+    if let Some(banks) = &context.sound_banks {
+        for &key in required {
+            if let Some(Ok(dir)) = banks.get(key) {
+                let bank = read_catalog(dir)?
+                    .instruments
+                    .remove(key)
+                    .ok_or_else(|| audio_error(format!("Invalid {key} catalog")))?;
+                catalog.instruments.insert(key.to_owned(), bank);
+            }
+        }
+    }
+    Ok(catalog)
+}
+
 /// Report unrecorded trigger keys without changing the score or transposing a sample.
 pub(crate) fn missing_keys(
     audio_root: &Path,
+    context: &RunContext,
     mut keys: BTreeSet<(&'static str, u8)>,
 ) -> Result<BTreeSet<(&'static str, u8)>, AppError> {
     // MIDI-only notation does not require an installed audio catalog.
@@ -153,7 +176,8 @@ pub(crate) fn missing_keys(
             .try_exists()
             .map_err(crate::io_error)?
     {
-        let catalog = read_catalog(audio_root)?;
+        let required = keys.iter().map(|(key, _)| *key).collect::<BTreeSet<_>>();
+        let catalog = effective_catalog(audio_root, context, &required)?;
         keys.retain(|(name, key)| {
             catalog.instruments.get(*name).is_none_or(|bank| {
                 matches!(bank.mapping, Mapping::Exact)
@@ -162,6 +186,32 @@ pub(crate) fn missing_keys(
         });
     }
     Ok(keys)
+}
+
+pub(crate) fn unavailable(context: &RunContext, required: &BTreeSet<&str>) -> Option<AppError> {
+    let banks = context.sound_banks.as_ref()?;
+    let missing = required
+        .iter()
+        .filter_map(|&key| match banks.get(key) {
+            Some(Err(reason)) => Some((key, *reason)),
+            None if key != "piano" => Some((key, "download")),
+            _ => None,
+        })
+        .collect::<std::collections::BTreeMap<_, _>>();
+    if missing.is_empty() {
+        return None;
+    }
+    let actions = missing
+        .iter()
+        .map(|(id, action)| format!("{action} {id}"))
+        .collect::<Vec<_>>()
+        .join(", ");
+    let mut error = AppError::new(
+        ErrorCode::RuntimeUnavailable,
+        format!("Open Ossia → Sounds to {actions}"),
+    );
+    error.detail = Some(serde_json::json!({"reason":"sounds-unavailable","sounds":missing}));
+    Some(error)
 }
 
 fn default_gain() -> f32 {
@@ -266,7 +316,18 @@ pub(crate) fn render_wav_with_gains(
     }
 
     context.check()?;
-    let catalog = read_catalog(audio_root)?;
+    let required = playback
+        .notes
+        .iter()
+        .filter(|note| {
+            !(context.audio_excerpt && note.start_seconds < 0.0 && note.instrument.is_keyed())
+        })
+        .map(|note| note.instrument.catalog_key())
+        .collect::<BTreeSet<_>>();
+    if let Some(error) = unavailable(context, &required) {
+        return Err(error);
+    }
+    let catalog = effective_catalog(audio_root, context, &required)?;
     let mut sample_names = Vec::<&str>::new();
     let mut plans = Vec::<NotePlan>::with_capacity(playback.notes.len());
     let mut rotations = HashMap::new();
@@ -361,7 +422,13 @@ pub(crate) fn render_wav_with_gains(
         {
             return Err(audio_error(format!("invalid sample path {name}")));
         }
-        let path = audio_root.join(relative);
+        let root = relative
+            .components()
+            .next()
+            .and_then(|c| c.as_os_str().to_str())
+            .and_then(|key| context.sound_banks.as_ref()?.get(key)?.as_ref().ok())
+            .map_or(audio_root, |dir| dir.as_path());
+        let path = root.join(relative);
         let bytes = fs::read(&path)
             .map_err(|e| audio_error(format!("cannot read sample {}: {e}", path.display())))?;
         samples.push(decode_sample(&path.display().to_string(), &bytes)?);

@@ -100,14 +100,37 @@ pub(crate) fn convert(
                 missing_samples.extend(notes.iter().map(|note| (bank.catalog_key(), note.pitch)));
             }
         }
-        missing_samples = crate::audio::missing_keys(root, missing_samples)?;
+        missing_samples = crate::audio::missing_keys(root, context, missing_samples)?;
         for (bank, key) in &missing_samples {
             losses.push(format!("{bank} has no sample for MIDI key {key}. Notation and MIDI retain the key, but it cannot be played or rendered to WAV"));
         }
     }
     // Automatic beat detection needs a complete mix. Original recordings
     // are independent of sample availability. Honor explicit model requests.
+    let mut unavailable = false;
+    if recording.is_none()
+        && beat_source != MidiBeatSource::Midi
+        && context.beat_this_model_dir.is_some()
+    {
+        let mut required = std::collections::BTreeSet::new();
+        for source in by_part.keys() {
+            if let Some(bank) = source.instrument()?.sample() {
+                required.insert(bank.catalog_key());
+            }
+        }
+        if let Some(error) = crate::audio::unavailable(context, &required) {
+            if beat_source == MidiBeatSource::BeatThis {
+                return Err(error);
+            }
+            losses.push(format!(
+                "Cannot synthesize audio for beat detection. {}",
+                error.message
+            ));
+            unavailable = true;
+        }
+    }
     let model_dir = match beat_source {
+        MidiBeatSource::Auto if unavailable => None,
         MidiBeatSource::Midi => None,
         MidiBeatSource::Auto if recording.is_none() && !missing_samples.is_empty() => None,
         _ => context.beat_this_model_dir.as_deref(),

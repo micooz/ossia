@@ -30,6 +30,8 @@ pub struct RunContext {
     pub model_service: Option<String>,
     /// Parameters for the selected audio transcription service.
     pub audio_options: Option<ossia_types::AudioOptions>,
+    /// Per-operation optional banks. Standalone engine callers can supply a complete catalog instead.
+    pub sound_banks: Option<std::collections::HashMap<&'static str, Result<PathBuf, &'static str>>>,
     /// Limit WAV output to the clipped playback timeline, including a short final fade.
     pub audio_excerpt: bool,
     /// Converter for MusicXML input and intermediates.
@@ -57,6 +59,7 @@ impl RunContext {
             model_service: None,
             audio_options: None,
             audio_excerpt: false,
+            sound_banks: None,
             midi_notation: None,
             notation_title: None,
             beat_this_model_dir: None,

@@ -487,3 +487,35 @@ fn excerpt_skips_prior_one_shots_before_rotation_but_keeps_gated_notes() {
         .samples::<i16>()
         .all(|value| value.unwrap() == 0));
 }
+
+#[test]
+fn managed_render_lists_unavailable_banks_and_keeps_piano_independent() {
+    let note = |instrument| PlaybackNote {
+        unpitched: None,
+        velocity: None,
+        ornament_anchor: None,
+        part_id: "test".into(),
+        instrument,
+        pitch: 60,
+        start_seconds: 0.0,
+        duration_seconds: 0.3,
+    };
+    let mut context = RunContext::default();
+    context.sound_banks = Some(std::collections::HashMap::from([
+        ("guitar", Err("download")),
+        ("violin", Err("enable")),
+    ]));
+    let mixed = playback(vec![
+        note(SampleInstrument::Guitar),
+        note(SampleInstrument::Violin),
+        note(SampleInstrument::Guitar),
+    ]);
+    let error = render_wav(&mixed, &audio_root(), &context).unwrap_err();
+    assert_eq!(error.code, ErrorCode::RuntimeUnavailable);
+    assert_eq!(
+        error.detail.unwrap()["sounds"],
+        serde_json::json!({"guitar":"download","violin":"enable"})
+    );
+    let piano = playback(vec![note(SampleInstrument::Piano)]);
+    assert!(render_wav(&piano, &audio_root(), &context).is_ok());
+}
