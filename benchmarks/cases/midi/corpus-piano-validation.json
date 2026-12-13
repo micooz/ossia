@@ -1,0 +1,1010 @@
+[
+  {
+    "id": "bach-fugue-bwv-887-liyz01m-beat",
+    "group": "human-performance",
+    "split": "validation",
+    "title": "Bach/Fugue/bwv 887, LiYZ01M",
+    "instrument": "piano",
+    "style": "Baroque",
+    "publisher": "https://github.com/fosfrancesco/asap-dataset",
+    "license": "CC BY-NC-SA 4.0",
+    "midiNotation": {
+      "engine": "ossia",
+      "beatSource": "beat-this"
+    },
+    "files": {
+      "input": {
+        "path": "asap-validation/Bach/Fugue/bwv_887/LiYZ01M.mid",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Bach/Fugue/bwv_887/LiYZ01M.mid",
+        "sha256": "f64efeb85c5f413119466c7df00faa6c93a36023923a8555029761568d2dfa80"
+      },
+      "reference_midi": {
+        "path": "asap-validation/Bach/Fugue/bwv_887/midi_score.mid",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Bach/Fugue/bwv_887/midi_score.mid",
+        "sha256": "5bd5c07ef4c42533fc46fc9c43cadabee304bd78754f427feb3843d38b699787"
+      },
+      "reference_visual": {
+        "path": "asap-validation/Bach/Fugue/bwv_887/xml_score.musicxml",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Bach/Fugue/bwv_887/xml_score.musicxml",
+        "sha256": "35575ab10344ec52ce33f0783e00680f68354969a5cb42ed4b17b87972eba547"
+      },
+      "annotations": {
+        "path": "asap-validation/Bach/Fugue/bwv_887/LiYZ01M_annotations.txt",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Bach/Fugue/bwv_887/LiYZ01M_annotations.txt",
+        "sha256": "9bdde07be6867c9b5e5874357478ab768baf338c322f64e0f02a9e9fd4010f8e"
+      }
+    }
+  },
+  {
+    "id": "bach-fugue-bwv-883-lum01m-beat",
+    "group": "human-performance",
+    "split": "validation",
+    "title": "Bach/Fugue/bwv 883, LuM01M",
+    "instrument": "piano",
+    "style": "Baroque",
+    "publisher": "https://github.com/fosfrancesco/asap-dataset",
+    "license": "CC BY-NC-SA 4.0",
+    "midiNotation": {
+      "engine": "ossia",
+      "beatSource": "beat-this"
+    },
+    "files": {
+      "input": {
+        "path": "asap-validation/Bach/Fugue/bwv_883/LuM01M.mid",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Bach/Fugue/bwv_883/LuM01M.mid",
+        "sha256": "781de1f48d8b6dd4119c0e86caa3937d9f8455cbb669cb62339f18dd1028f2a7"
+      },
+      "reference_midi": {
+        "path": "asap-validation/Bach/Fugue/bwv_883/midi_score.mid",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Bach/Fugue/bwv_883/midi_score.mid",
+        "sha256": "ee16b4d0ac861125880fce170ed23cb11d00d1a24f8a2975b7a79cc80c50686c"
+      },
+      "reference_visual": {
+        "path": "asap-validation/Bach/Fugue/bwv_883/xml_score.musicxml",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Bach/Fugue/bwv_883/xml_score.musicxml",
+        "sha256": "7285d0e1a1ee465eb485267870d30f7f404162aa1a49bda3504405d84fea27a1"
+      },
+      "annotations": {
+        "path": "asap-validation/Bach/Fugue/bwv_883/LuM01M_annotations.txt",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Bach/Fugue/bwv_883/LuM01M_annotations.txt",
+        "sha256": "6915f4d0d8758daa025840452c45bddffa716fc5d5f652380086384327cef72a"
+      }
+    }
+  },
+  {
+    "id": "bach-fugue-bwv-883-guoe01m-beat",
+    "group": "human-performance",
+    "split": "validation",
+    "title": "Bach/Fugue/bwv 883, GuoE01M",
+    "instrument": "piano",
+    "style": "Baroque",
+    "publisher": "https://github.com/fosfrancesco/asap-dataset",
+    "license": "CC BY-NC-SA 4.0",
+    "midiNotation": {
+      "engine": "ossia",
+      "beatSource": "beat-this"
+    },
+    "files": {
+      "input": {
+        "path": "asap-validation/Bach/Fugue/bwv_883/GuoE01M.mid",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Bach/Fugue/bwv_883/GuoE01M.mid",
+        "sha256": "87ea26330a0621885c9fec8e253a3c302c79f5923d784afdd36f844757332de1"
+      },
+      "reference_midi": {
+        "path": "asap-validation/Bach/Fugue/bwv_883/midi_score.mid",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Bach/Fugue/bwv_883/midi_score.mid",
+        "sha256": "ee16b4d0ac861125880fce170ed23cb11d00d1a24f8a2975b7a79cc80c50686c"
+      },
+      "reference_visual": {
+        "path": "asap-validation/Bach/Fugue/bwv_883/xml_score.musicxml",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Bach/Fugue/bwv_883/xml_score.musicxml",
+        "sha256": "7285d0e1a1ee465eb485267870d30f7f404162aa1a49bda3504405d84fea27a1"
+      },
+      "annotations": {
+        "path": "asap-validation/Bach/Fugue/bwv_883/GuoE01M_annotations.txt",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Bach/Fugue/bwv_883/GuoE01M_annotations.txt",
+        "sha256": "1e6b6cf0ed3f43d417e425ba45f47a153b9201969ce078a3c85147164cfc5350"
+      }
+    }
+  },
+  {
+    "id": "bach-italian-concerto-kyykhynent03-beat",
+    "group": "human-performance",
+    "split": "validation",
+    "title": "Bach/Italian concerto, KyykhynenT03",
+    "instrument": "piano",
+    "style": "Baroque",
+    "publisher": "https://github.com/fosfrancesco/asap-dataset",
+    "license": "CC BY-NC-SA 4.0",
+    "midiNotation": {
+      "engine": "ossia",
+      "beatSource": "beat-this"
+    },
+    "files": {
+      "input": {
+        "path": "asap-validation/Bach/Italian_concerto/KyykhynenT03.mid",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Bach/Italian_concerto/KyykhynenT03.mid",
+        "sha256": "054cdd8cdf7cc4205ccf3dbb85f238937cb369efd8b90b082c8d7121c715866f"
+      },
+      "reference_midi": {
+        "path": "asap-validation/Bach/Italian_concerto/midi_score.mid",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Bach/Italian_concerto/midi_score.mid",
+        "sha256": "661e8281b6a828ae3292d0feb569bdde07290b35a9f4d790726e487bc640f5ca"
+      },
+      "reference_visual": {
+        "path": "asap-validation/Bach/Italian_concerto/xml_score.musicxml",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Bach/Italian_concerto/xml_score.musicxml",
+        "sha256": "6e00f53fea0f3619791efc6e488c40556165d4d51260407589a67b30033fe441"
+      },
+      "annotations": {
+        "path": "asap-validation/Bach/Italian_concerto/KyykhynenT03_annotations.txt",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Bach/Italian_concerto/KyykhynenT03_annotations.txt",
+        "sha256": "01adf6673f787c476d186f9bd42b891599430c8521078ff272699bab8236b4ab"
+      }
+    }
+  },
+  {
+    "id": "bach-italian-concerto-leen07-beat",
+    "group": "human-performance",
+    "split": "validation",
+    "title": "Bach/Italian concerto, LeeN07",
+    "instrument": "piano",
+    "style": "Baroque",
+    "publisher": "https://github.com/fosfrancesco/asap-dataset",
+    "license": "CC BY-NC-SA 4.0",
+    "midiNotation": {
+      "engine": "ossia",
+      "beatSource": "beat-this"
+    },
+    "files": {
+      "input": {
+        "path": "asap-validation/Bach/Italian_concerto/LeeN07.mid",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Bach/Italian_concerto/LeeN07.mid",
+        "sha256": "e0723ca0fdb83ee085262c02073cfe56fcc7f9c27ab920fad5c0f6e34a641bb1"
+      },
+      "reference_midi": {
+        "path": "asap-validation/Bach/Italian_concerto/midi_score.mid",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Bach/Italian_concerto/midi_score.mid",
+        "sha256": "661e8281b6a828ae3292d0feb569bdde07290b35a9f4d790726e487bc640f5ca"
+      },
+      "reference_visual": {
+        "path": "asap-validation/Bach/Italian_concerto/xml_score.musicxml",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Bach/Italian_concerto/xml_score.musicxml",
+        "sha256": "6e00f53fea0f3619791efc6e488c40556165d4d51260407589a67b30033fe441"
+      },
+      "annotations": {
+        "path": "asap-validation/Bach/Italian_concerto/LeeN07_annotations.txt",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Bach/Italian_concerto/LeeN07_annotations.txt",
+        "sha256": "3941f135809dfd9b81843f0b80ca7c78ebbc34cabb61a9fa371678751c808149"
+      }
+    }
+  },
+  {
+    "id": "bach-fugue-bwv-888-zhaok01m-beat",
+    "group": "human-performance",
+    "split": "validation",
+    "title": "Bach/Fugue/bwv 888, ZhaoK01M",
+    "instrument": "piano",
+    "style": "Baroque",
+    "publisher": "https://github.com/fosfrancesco/asap-dataset",
+    "license": "CC BY-NC-SA 4.0",
+    "midiNotation": {
+      "engine": "ossia",
+      "beatSource": "beat-this"
+    },
+    "files": {
+      "input": {
+        "path": "asap-validation/Bach/Fugue/bwv_888/ZhaoK01M.mid",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Bach/Fugue/bwv_888/ZhaoK01M.mid",
+        "sha256": "e5f9ca98170a91e553376e13748db6b53f41e083216607d7755bcc8417a68599"
+      },
+      "reference_midi": {
+        "path": "asap-validation/Bach/Fugue/bwv_888/midi_score.mid",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Bach/Fugue/bwv_888/midi_score.mid",
+        "sha256": "bff133f5359dd7fbd9e474c2f59ad33b6f8cf268b800fefb3b1391028b8e2eeb"
+      },
+      "reference_visual": {
+        "path": "asap-validation/Bach/Fugue/bwv_888/xml_score.musicxml",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Bach/Fugue/bwv_888/xml_score.musicxml",
+        "sha256": "6ede5815dfb36fe942d0f13ac8223e8245ebdf5e435325672b74f32e9b647689"
+      },
+      "annotations": {
+        "path": "asap-validation/Bach/Fugue/bwv_888/ZhaoK01M_annotations.txt",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Bach/Fugue/bwv_888/ZhaoK01M_annotations.txt",
+        "sha256": "bb3a4d67b53c93948ae29fb97e49dd67019fb754509c0fadc4900751ce9f73e4"
+      }
+    }
+  },
+  {
+    "id": "bach-fugue-bwv-891-duepree06m-beat",
+    "group": "human-performance",
+    "split": "validation",
+    "title": "Bach/Fugue/bwv 891, Duepree06M",
+    "instrument": "piano",
+    "style": "Baroque",
+    "publisher": "https://github.com/fosfrancesco/asap-dataset",
+    "license": "CC BY-NC-SA 4.0",
+    "midiNotation": {
+      "engine": "ossia",
+      "beatSource": "beat-this"
+    },
+    "files": {
+      "input": {
+        "path": "asap-validation/Bach/Fugue/bwv_891/Duepree06M.mid",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Bach/Fugue/bwv_891/Duepree06M.mid",
+        "sha256": "ed7c23b259cb781daee19b619579b21de771b0d2be680e3f40052bf579d44e7e"
+      },
+      "reference_midi": {
+        "path": "asap-validation/Bach/Fugue/bwv_891/midi_score.mid",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Bach/Fugue/bwv_891/midi_score.mid",
+        "sha256": "7480c682ff0d4ea9807ef48b226e3079a8e555c3fdc51d28e44ceb6316a7ff3e"
+      },
+      "reference_visual": {
+        "path": "asap-validation/Bach/Fugue/bwv_891/xml_score.musicxml",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Bach/Fugue/bwv_891/xml_score.musicxml",
+        "sha256": "779453e08f129f5729f0ae7c36ba181d070284b31040df0fda6cac351345bbd2"
+      },
+      "annotations": {
+        "path": "asap-validation/Bach/Fugue/bwv_891/Duepree06M_annotations.txt",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Bach/Fugue/bwv_891/Duepree06M_annotations.txt",
+        "sha256": "6e7aad85a286c7403a3154ca6f2b28c583887945ba6ba7e40919cfd5ec99de3a"
+      }
+    }
+  },
+  {
+    "id": "beethoven-piano-sonatas-11-1-maximovi02m-beat",
+    "group": "human-performance",
+    "split": "validation",
+    "title": "Beethoven/Piano Sonatas/11-1, MaximovI02M",
+    "instrument": "piano",
+    "style": "Classical",
+    "publisher": "https://github.com/fosfrancesco/asap-dataset",
+    "license": "CC BY-NC-SA 4.0",
+    "midiNotation": {
+      "engine": "ossia",
+      "beatSource": "beat-this"
+    },
+    "files": {
+      "input": {
+        "path": "asap-validation/Beethoven/Piano_Sonatas/11-1/MaximovI02M.mid",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Beethoven/Piano_Sonatas/11-1/MaximovI02M.mid",
+        "sha256": "c7bc77fba895f78b46fe8ff8d260d6a3a22e6cbc56f17e89a20005941763fdf2"
+      },
+      "reference_midi": {
+        "path": "asap-validation/Beethoven/Piano_Sonatas/11-1/midi_score.mid",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Beethoven/Piano_Sonatas/11-1/midi_score.mid",
+        "sha256": "e88d789ef41d344722c495d17c1c70d4a98b8dce20ace4bb82753cff3fa76d77"
+      },
+      "reference_visual": {
+        "path": "asap-validation/Beethoven/Piano_Sonatas/11-1/xml_score.musicxml",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Beethoven/Piano_Sonatas/11-1/xml_score.musicxml",
+        "sha256": "d7cef79d1e568053bb0394f699017c07cd97fd52d1c88b00e07a31ff951d5b7b"
+      },
+      "annotations": {
+        "path": "asap-validation/Beethoven/Piano_Sonatas/11-1/MaximovI02M_annotations.txt",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Beethoven/Piano_Sonatas/11-1/MaximovI02M_annotations.txt",
+        "sha256": "43f6d94ca9b6c6e15249c5ba2f3171e2e60bbcb153a5de001891cc575aae177f"
+      }
+    }
+  },
+  {
+    "id": "beethoven-piano-sonatas-11-1-liyz03m-beat",
+    "group": "human-performance",
+    "split": "validation",
+    "title": "Beethoven/Piano Sonatas/11-1, LiYZ03M",
+    "instrument": "piano",
+    "style": "Classical",
+    "publisher": "https://github.com/fosfrancesco/asap-dataset",
+    "license": "CC BY-NC-SA 4.0",
+    "midiNotation": {
+      "engine": "ossia",
+      "beatSource": "beat-this"
+    },
+    "files": {
+      "input": {
+        "path": "asap-validation/Beethoven/Piano_Sonatas/11-1/LiYZ03M.mid",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Beethoven/Piano_Sonatas/11-1/LiYZ03M.mid",
+        "sha256": "ee0bf5c631749af8fde8a145b11f89adae654637721962e676df3f48cdf1257c"
+      },
+      "reference_midi": {
+        "path": "asap-validation/Beethoven/Piano_Sonatas/11-1/midi_score.mid",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Beethoven/Piano_Sonatas/11-1/midi_score.mid",
+        "sha256": "e88d789ef41d344722c495d17c1c70d4a98b8dce20ace4bb82753cff3fa76d77"
+      },
+      "reference_visual": {
+        "path": "asap-validation/Beethoven/Piano_Sonatas/11-1/xml_score.musicxml",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Beethoven/Piano_Sonatas/11-1/xml_score.musicxml",
+        "sha256": "d7cef79d1e568053bb0394f699017c07cd97fd52d1c88b00e07a31ff951d5b7b"
+      },
+      "annotations": {
+        "path": "asap-validation/Beethoven/Piano_Sonatas/11-1/LiYZ03M_annotations.txt",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Beethoven/Piano_Sonatas/11-1/LiYZ03M_annotations.txt",
+        "sha256": "9ce481d874413ff93a846d6f334f5a2d336418ddcb3de36f3e2705c5b422234a"
+      }
+    }
+  },
+  {
+    "id": "beethoven-piano-sonatas-1-1-kimg01-beat",
+    "group": "human-performance",
+    "split": "validation",
+    "title": "Beethoven/Piano Sonatas/1-1, KimG01",
+    "instrument": "piano",
+    "style": "Classical",
+    "publisher": "https://github.com/fosfrancesco/asap-dataset",
+    "license": "CC BY-NC-SA 4.0",
+    "midiNotation": {
+      "engine": "ossia",
+      "beatSource": "beat-this"
+    },
+    "files": {
+      "input": {
+        "path": "asap-validation/Beethoven/Piano_Sonatas/1-1/KimG01.mid",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Beethoven/Piano_Sonatas/1-1/KimG01.mid",
+        "sha256": "58082691837b4d94dcf79228a3ad02b3966437c5cab43cab9da48999821c6f16"
+      },
+      "reference_midi": {
+        "path": "asap-validation/Beethoven/Piano_Sonatas/1-1/midi_score.mid",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Beethoven/Piano_Sonatas/1-1/midi_score.mid",
+        "sha256": "31bde6b7cd9496f3194eb9a8c41acc09bd6e0be10f656d44d2d68ca3e74265be"
+      },
+      "reference_visual": {
+        "path": "asap-validation/Beethoven/Piano_Sonatas/1-1/xml_score.musicxml",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Beethoven/Piano_Sonatas/1-1/xml_score.musicxml",
+        "sha256": "613782f94aea5d3547ecd7fc1a8a8092d86d081ae45d6d69058664a9005f450e"
+      },
+      "annotations": {
+        "path": "asap-validation/Beethoven/Piano_Sonatas/1-1/KimG01_annotations.txt",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Beethoven/Piano_Sonatas/1-1/KimG01_annotations.txt",
+        "sha256": "efbc7a16c33ccdcc1c41bf76eabd24819a2e8b19ec62657afd13c2a3a2cfcde2"
+      }
+    }
+  },
+  {
+    "id": "beethoven-piano-sonatas-24-1-lisiecki01-beat",
+    "group": "human-performance",
+    "split": "validation",
+    "title": "Beethoven/Piano Sonatas/24-1, Lisiecki01",
+    "instrument": "piano",
+    "style": "Classical",
+    "publisher": "https://github.com/fosfrancesco/asap-dataset",
+    "license": "CC BY-NC-SA 4.0",
+    "midiNotation": {
+      "engine": "ossia",
+      "beatSource": "beat-this"
+    },
+    "files": {
+      "input": {
+        "path": "asap-validation/Beethoven/Piano_Sonatas/24-1/Lisiecki01.mid",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Beethoven/Piano_Sonatas/24-1/Lisiecki01.mid",
+        "sha256": "e2afa0b93e685b4f75de960e6ba7d7a60a612b228276f2ccc403491f1db5b88a"
+      },
+      "reference_midi": {
+        "path": "asap-validation/Beethoven/Piano_Sonatas/24-1/midi_score.mid",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Beethoven/Piano_Sonatas/24-1/midi_score.mid",
+        "sha256": "67b85066e84b89282d0676315d2e5b17f3b8765e4ea1275c80d9da620fdd147c"
+      },
+      "reference_visual": {
+        "path": "asap-validation/Beethoven/Piano_Sonatas/24-1/xml_score.musicxml",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Beethoven/Piano_Sonatas/24-1/xml_score.musicxml",
+        "sha256": "aa4c2bce3e32100f65872145f7ef6b01f5032816feee2c9b8f0adb1ebb8aba75"
+      },
+      "annotations": {
+        "path": "asap-validation/Beethoven/Piano_Sonatas/24-1/Lisiecki01_annotations.txt",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Beethoven/Piano_Sonatas/24-1/Lisiecki01_annotations.txt",
+        "sha256": "5250c43ab743b7ae1b58fcfb2ba45d908b448dc15decf00ad10d0bba27617da1"
+      }
+    }
+  },
+  {
+    "id": "beethoven-piano-sonatas-24-1-wangv01-beat",
+    "group": "human-performance",
+    "split": "validation",
+    "title": "Beethoven/Piano Sonatas/24-1, WangV01",
+    "instrument": "piano",
+    "style": "Classical",
+    "publisher": "https://github.com/fosfrancesco/asap-dataset",
+    "license": "CC BY-NC-SA 4.0",
+    "midiNotation": {
+      "engine": "ossia",
+      "beatSource": "beat-this"
+    },
+    "files": {
+      "input": {
+        "path": "asap-validation/Beethoven/Piano_Sonatas/24-1/WangV01.mid",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Beethoven/Piano_Sonatas/24-1/WangV01.mid",
+        "sha256": "94dec52b4cd570d7c9204f2a0f6b3f2ea9d57b9d7231035d800b71c181e5ccf4"
+      },
+      "reference_midi": {
+        "path": "asap-validation/Beethoven/Piano_Sonatas/24-1/midi_score.mid",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Beethoven/Piano_Sonatas/24-1/midi_score.mid",
+        "sha256": "67b85066e84b89282d0676315d2e5b17f3b8765e4ea1275c80d9da620fdd147c"
+      },
+      "reference_visual": {
+        "path": "asap-validation/Beethoven/Piano_Sonatas/24-1/xml_score.musicxml",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Beethoven/Piano_Sonatas/24-1/xml_score.musicxml",
+        "sha256": "aa4c2bce3e32100f65872145f7ef6b01f5032816feee2c9b8f0adb1ebb8aba75"
+      },
+      "annotations": {
+        "path": "asap-validation/Beethoven/Piano_Sonatas/24-1/WangV01_annotations.txt",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Beethoven/Piano_Sonatas/24-1/WangV01_annotations.txt",
+        "sha256": "d5c25fa61b65d356d7e4ec070bbad8ceb7dd55ae9cc3544d3800bf9183d4072e"
+      }
+    }
+  },
+  {
+    "id": "beethoven-piano-sonatas-12-1-kleisen05m-beat",
+    "group": "human-performance",
+    "split": "validation",
+    "title": "Beethoven/Piano Sonatas/12-1, Kleisen05M",
+    "instrument": "piano",
+    "style": "Classical",
+    "publisher": "https://github.com/fosfrancesco/asap-dataset",
+    "license": "CC BY-NC-SA 4.0",
+    "midiNotation": {
+      "engine": "ossia",
+      "beatSource": "beat-this"
+    },
+    "files": {
+      "input": {
+        "path": "asap-validation/Beethoven/Piano_Sonatas/12-1/Kleisen05M.mid",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Beethoven/Piano_Sonatas/12-1/Kleisen05M.mid",
+        "sha256": "c2ec839e0c4da8c991a62459b9eac3d2989de576b94d513f5a1c1170dd209d05"
+      },
+      "reference_midi": {
+        "path": "asap-validation/Beethoven/Piano_Sonatas/12-1/midi_score.mid",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Beethoven/Piano_Sonatas/12-1/midi_score.mid",
+        "sha256": "be55606e9afc0c04ecffa55edb4dcb4996cc57b75614657185ab66b35f45ce4a"
+      },
+      "reference_visual": {
+        "path": "asap-validation/Beethoven/Piano_Sonatas/12-1/xml_score.musicxml",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Beethoven/Piano_Sonatas/12-1/xml_score.musicxml",
+        "sha256": "dd83f3a91753b772551c48252f64e21726e563d32eb740ecde4b2082487d1122"
+      },
+      "annotations": {
+        "path": "asap-validation/Beethoven/Piano_Sonatas/12-1/Kleisen05M_annotations.txt",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Beethoven/Piano_Sonatas/12-1/Kleisen05M_annotations.txt",
+        "sha256": "74da86ff421c0656d2642e83eb8d937070461ea440ba164a3e2b656bb9e75fbb"
+      }
+    }
+  },
+  {
+    "id": "beethoven-piano-sonatas-12-1-garritson01-beat",
+    "group": "human-performance",
+    "split": "validation",
+    "title": "Beethoven/Piano Sonatas/12-1, Garritson01",
+    "instrument": "piano",
+    "style": "Classical",
+    "publisher": "https://github.com/fosfrancesco/asap-dataset",
+    "license": "CC BY-NC-SA 4.0",
+    "midiNotation": {
+      "engine": "ossia",
+      "beatSource": "beat-this"
+    },
+    "files": {
+      "input": {
+        "path": "asap-validation/Beethoven/Piano_Sonatas/12-1/Garritson01.mid",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Beethoven/Piano_Sonatas/12-1/Garritson01.mid",
+        "sha256": "3f981a48ba2f0b2303babf7aeeabe67b2408b00d5b5f5b4f132fa98c5abbec30"
+      },
+      "reference_midi": {
+        "path": "asap-validation/Beethoven/Piano_Sonatas/12-1/midi_score.mid",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Beethoven/Piano_Sonatas/12-1/midi_score.mid",
+        "sha256": "be55606e9afc0c04ecffa55edb4dcb4996cc57b75614657185ab66b35f45ce4a"
+      },
+      "reference_visual": {
+        "path": "asap-validation/Beethoven/Piano_Sonatas/12-1/xml_score.musicxml",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Beethoven/Piano_Sonatas/12-1/xml_score.musicxml",
+        "sha256": "dd83f3a91753b772551c48252f64e21726e563d32eb740ecde4b2082487d1122"
+      },
+      "annotations": {
+        "path": "asap-validation/Beethoven/Piano_Sonatas/12-1/Garritson01_annotations.txt",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Beethoven/Piano_Sonatas/12-1/Garritson01_annotations.txt",
+        "sha256": "601f4cbee698c07ff3fac9c487f5545e7bc28dcf12fc28cc829bf4b582cd0091"
+      }
+    }
+  },
+  {
+    "id": "beethoven-piano-sonatas-14-3-meek03-beat",
+    "group": "human-performance",
+    "split": "validation",
+    "title": "Beethoven/Piano Sonatas/14-3, Meek03",
+    "instrument": "piano",
+    "style": "Classical",
+    "publisher": "https://github.com/fosfrancesco/asap-dataset",
+    "license": "CC BY-NC-SA 4.0",
+    "midiNotation": {
+      "engine": "ossia",
+      "beatSource": "beat-this"
+    },
+    "files": {
+      "input": {
+        "path": "asap-validation/Beethoven/Piano_Sonatas/14-3/Meek03.mid",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Beethoven/Piano_Sonatas/14-3/Meek03.mid",
+        "sha256": "bf99b074517829b027e1c0da7cbb245c3c46282b2d9ba69f953abb9609ec9f80"
+      },
+      "reference_midi": {
+        "path": "asap-validation/Beethoven/Piano_Sonatas/14-3/midi_score.mid",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Beethoven/Piano_Sonatas/14-3/midi_score.mid",
+        "sha256": "76308dfbe06714b84c0fa5b111cfabb949b50be001df3dfece098f4bef63dcff"
+      },
+      "reference_visual": {
+        "path": "asap-validation/Beethoven/Piano_Sonatas/14-3/xml_score.musicxml",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Beethoven/Piano_Sonatas/14-3/xml_score.musicxml",
+        "sha256": "92f544695e8335d474555fd21d4e7a270cfba395cf16975f41984d88f68489d5"
+      },
+      "annotations": {
+        "path": "asap-validation/Beethoven/Piano_Sonatas/14-3/Meek03_annotations.txt",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Beethoven/Piano_Sonatas/14-3/Meek03_annotations.txt",
+        "sha256": "64e6451c112b14079092d1e8a0bc6370d0f53300fb8468efea963c45459f7980"
+      }
+    }
+  },
+  {
+    "id": "beethoven-piano-sonatas-2-1-ousset01-beat",
+    "group": "human-performance",
+    "split": "validation",
+    "title": "Beethoven/Piano Sonatas/2-1, OUSSET01",
+    "instrument": "piano",
+    "style": "Classical",
+    "publisher": "https://github.com/fosfrancesco/asap-dataset",
+    "license": "CC BY-NC-SA 4.0",
+    "midiNotation": {
+      "engine": "ossia",
+      "beatSource": "beat-this"
+    },
+    "files": {
+      "input": {
+        "path": "asap-validation/Beethoven/Piano_Sonatas/2-1/OUSSET01.mid",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Beethoven/Piano_Sonatas/2-1/OUSSET01.mid",
+        "sha256": "24d720f7fbd2294944959b1f82d6ea933656b434bce34959a36b47812e5731c2"
+      },
+      "reference_midi": {
+        "path": "asap-validation/Beethoven/Piano_Sonatas/2-1/midi_score.mid",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Beethoven/Piano_Sonatas/2-1/midi_score.mid",
+        "sha256": "dcca7a862391ae63eedbedd8441f45e208836ae2da4a0a70e420b9d364ad27cd"
+      },
+      "reference_visual": {
+        "path": "asap-validation/Beethoven/Piano_Sonatas/2-1/xml_score.musicxml",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Beethoven/Piano_Sonatas/2-1/xml_score.musicxml",
+        "sha256": "624731755f6ababc9033cac5f5fd642ac8e22d505c62d59dcba9acca77219ff7"
+      },
+      "annotations": {
+        "path": "asap-validation/Beethoven/Piano_Sonatas/2-1/OUSSET01_annotations.txt",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Beethoven/Piano_Sonatas/2-1/OUSSET01_annotations.txt",
+        "sha256": "7de7c2f92e2c0e37e269a6a0fdb7a3879251af9a371dd148f8435b049d14c1f4"
+      }
+    }
+  },
+  {
+    "id": "beethoven-piano-sonatas-2-1-yang02-beat",
+    "group": "human-performance",
+    "split": "validation",
+    "title": "Beethoven/Piano Sonatas/2-1, Yang02",
+    "instrument": "piano",
+    "style": "Classical",
+    "publisher": "https://github.com/fosfrancesco/asap-dataset",
+    "license": "CC BY-NC-SA 4.0",
+    "midiNotation": {
+      "engine": "ossia",
+      "beatSource": "beat-this"
+    },
+    "files": {
+      "input": {
+        "path": "asap-validation/Beethoven/Piano_Sonatas/2-1/Yang02.mid",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Beethoven/Piano_Sonatas/2-1/Yang02.mid",
+        "sha256": "ded811fb198ce86accd80fcfa04eca603ff0f575bf5755d229907d5cedfcf3b6"
+      },
+      "reference_midi": {
+        "path": "asap-validation/Beethoven/Piano_Sonatas/2-1/midi_score.mid",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Beethoven/Piano_Sonatas/2-1/midi_score.mid",
+        "sha256": "dcca7a862391ae63eedbedd8441f45e208836ae2da4a0a70e420b9d364ad27cd"
+      },
+      "reference_visual": {
+        "path": "asap-validation/Beethoven/Piano_Sonatas/2-1/xml_score.musicxml",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Beethoven/Piano_Sonatas/2-1/xml_score.musicxml",
+        "sha256": "624731755f6ababc9033cac5f5fd642ac8e22d505c62d59dcba9acca77219ff7"
+      },
+      "annotations": {
+        "path": "asap-validation/Beethoven/Piano_Sonatas/2-1/Yang02_annotations.txt",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Beethoven/Piano_Sonatas/2-1/Yang02_annotations.txt",
+        "sha256": "58875ad7a0798b1af6278a493c74f8e443451973878139f6876526747bb65e43"
+      }
+    }
+  },
+  {
+    "id": "brahms-six-pieces-op-118-2-shilyaev03-beat",
+    "group": "human-performance",
+    "split": "validation",
+    "title": "Brahms/Six Pieces op 118/2, Shilyaev03",
+    "instrument": "piano",
+    "style": "Romantic",
+    "publisher": "https://github.com/fosfrancesco/asap-dataset",
+    "license": "CC BY-NC-SA 4.0",
+    "midiNotation": {
+      "engine": "ossia",
+      "beatSource": "beat-this"
+    },
+    "files": {
+      "input": {
+        "path": "asap-validation/Brahms/Six_Pieces_op_118/2/Shilyaev03.mid",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Brahms/Six_Pieces_op_118/2/Shilyaev03.mid",
+        "sha256": "641f14073e28cc4ac94733a9c6fb446fe7675e0152167d486e20a39708f56c64"
+      },
+      "reference_midi": {
+        "path": "asap-validation/Brahms/Six_Pieces_op_118/2/midi_score.mid",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Brahms/Six_Pieces_op_118/2/midi_score.mid",
+        "sha256": "f363fc5f6a475b8a80b751c3f3ffe34d3a7655ac818e91ae207fbae621e7695a"
+      },
+      "reference_visual": {
+        "path": "asap-validation/Brahms/Six_Pieces_op_118/2/xml_score.musicxml",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Brahms/Six_Pieces_op_118/2/xml_score.musicxml",
+        "sha256": "d0255807351bc0b836067784c1cb6d4e923979bdf55105c1f8d533d724ccfe08"
+      },
+      "annotations": {
+        "path": "asap-validation/Brahms/Six_Pieces_op_118/2/Shilyaev03_annotations.txt",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Brahms/Six_Pieces_op_118/2/Shilyaev03_annotations.txt",
+        "sha256": "54122500530974153ead56a3208cdbda19ce9badad8194ce425e13d875d81b49"
+      }
+    }
+  },
+  {
+    "id": "chopin-etudes-op-10-10-wangh02m-beat",
+    "group": "human-performance",
+    "split": "validation",
+    "title": "Chopin/Etudes op 10/10, WangH02M",
+    "instrument": "piano",
+    "style": "Romantic",
+    "publisher": "https://github.com/fosfrancesco/asap-dataset",
+    "license": "CC BY-NC-SA 4.0",
+    "midiNotation": {
+      "engine": "ossia",
+      "beatSource": "beat-this"
+    },
+    "files": {
+      "input": {
+        "path": "asap-validation/Chopin/Etudes_op_10/10/WangH02M.mid",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Chopin/Etudes_op_10/10/WangH02M.mid",
+        "sha256": "4fd2044b1ff0ccd8826e3c6824c45036692a4703aa4ae77529b495ec36aabe81"
+      },
+      "reference_midi": {
+        "path": "asap-validation/Chopin/Etudes_op_10/10/midi_score.mid",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Chopin/Etudes_op_10/10/midi_score.mid",
+        "sha256": "dad10ea9ef8c238acd67af6d41d370ce0b84418b935ce2da997fdf312044086a"
+      },
+      "reference_visual": {
+        "path": "asap-validation/Chopin/Etudes_op_10/10/xml_score.musicxml",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Chopin/Etudes_op_10/10/xml_score.musicxml",
+        "sha256": "15951231417e0a8c2fa88ade49787172e9d405a3823738d0f1744b4f182b6205"
+      },
+      "annotations": {
+        "path": "asap-validation/Chopin/Etudes_op_10/10/WangH02M_annotations.txt",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Chopin/Etudes_op_10/10/WangH02M_annotations.txt",
+        "sha256": "9489bc25a048db10fdfad028ba972b1ba416dca5a7f943371c8578db8c925bbe"
+      }
+    }
+  },
+  {
+    "id": "chopin-etudes-op-10-10-na-2009-02-beat",
+    "group": "human-performance",
+    "split": "validation",
+    "title": "Chopin/Etudes op 10/10, Na_2009_02",
+    "instrument": "piano",
+    "style": "Romantic",
+    "publisher": "https://github.com/fosfrancesco/asap-dataset",
+    "license": "CC BY-NC-SA 4.0",
+    "midiNotation": {
+      "engine": "ossia",
+      "beatSource": "beat-this"
+    },
+    "files": {
+      "input": {
+        "path": "asap-validation/Chopin/Etudes_op_10/10/Na_2009_02.mid",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Chopin/Etudes_op_10/10/Na_2009_02.mid",
+        "sha256": "5437cb92c3b32af50263b74d6e0776304dcca58c68029c49b5bac13485442fbd"
+      },
+      "reference_midi": {
+        "path": "asap-validation/Chopin/Etudes_op_10/10/midi_score.mid",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Chopin/Etudes_op_10/10/midi_score.mid",
+        "sha256": "dad10ea9ef8c238acd67af6d41d370ce0b84418b935ce2da997fdf312044086a"
+      },
+      "reference_visual": {
+        "path": "asap-validation/Chopin/Etudes_op_10/10/xml_score.musicxml",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Chopin/Etudes_op_10/10/xml_score.musicxml",
+        "sha256": "15951231417e0a8c2fa88ade49787172e9d405a3823738d0f1744b4f182b6205"
+      },
+      "annotations": {
+        "path": "asap-validation/Chopin/Etudes_op_10/10/Na_2009_02_annotations.txt",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Chopin/Etudes_op_10/10/Na_2009_02_annotations.txt",
+        "sha256": "1deb5cf61b460102131d429a8b71d451000ecfa7ad3b77faa3c6598fc07fa2c8"
+      }
+    }
+  },
+  {
+    "id": "chopin-etudes-op-10-7-chenl02-beat",
+    "group": "human-performance",
+    "split": "validation",
+    "title": "Chopin/Etudes op 10/7, ChenL02",
+    "instrument": "piano",
+    "style": "Romantic",
+    "publisher": "https://github.com/fosfrancesco/asap-dataset",
+    "license": "CC BY-NC-SA 4.0",
+    "midiNotation": {
+      "engine": "ossia",
+      "beatSource": "beat-this"
+    },
+    "files": {
+      "input": {
+        "path": "asap-validation/Chopin/Etudes_op_10/7/ChenL02.mid",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Chopin/Etudes_op_10/7/ChenL02.mid",
+        "sha256": "167bb5dedcf6f2b0692dc71e6b156c11fecefcd84f4ecd42ab1e28ffe9526b08"
+      },
+      "reference_midi": {
+        "path": "asap-validation/Chopin/Etudes_op_10/7/midi_score.mid",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Chopin/Etudes_op_10/7/midi_score.mid",
+        "sha256": "b6777dbbeb919c9f45c68586deec0a79f43e5a8946b8b2a02af325843fbce617"
+      },
+      "reference_visual": {
+        "path": "asap-validation/Chopin/Etudes_op_10/7/xml_score.musicxml",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Chopin/Etudes_op_10/7/xml_score.musicxml",
+        "sha256": "eb4f45d066bab311c7f41a888957fe40567404d6dcea3b3d2ac0ddc67dbd3804"
+      },
+      "annotations": {
+        "path": "asap-validation/Chopin/Etudes_op_10/7/ChenL02_annotations.txt",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Chopin/Etudes_op_10/7/ChenL02_annotations.txt",
+        "sha256": "0ab32817b6ace04eb92d56cdaf7616d99a8bd05c741cf8ab66f6dc6f1e997ad1"
+      }
+    }
+  },
+  {
+    "id": "chopin-etudes-op-10-7-namirovsky02-beat",
+    "group": "human-performance",
+    "split": "validation",
+    "title": "Chopin/Etudes op 10/7, Namirovsky02",
+    "instrument": "piano",
+    "style": "Romantic",
+    "publisher": "https://github.com/fosfrancesco/asap-dataset",
+    "license": "CC BY-NC-SA 4.0",
+    "midiNotation": {
+      "engine": "ossia",
+      "beatSource": "beat-this"
+    },
+    "files": {
+      "input": {
+        "path": "asap-validation/Chopin/Etudes_op_10/7/Namirovsky02.mid",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Chopin/Etudes_op_10/7/Namirovsky02.mid",
+        "sha256": "a3823cee1f28648e82384c787bb71bd7859b9c2650ffc9d3b885e0d3a10a4693"
+      },
+      "reference_midi": {
+        "path": "asap-validation/Chopin/Etudes_op_10/7/midi_score.mid",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Chopin/Etudes_op_10/7/midi_score.mid",
+        "sha256": "b6777dbbeb919c9f45c68586deec0a79f43e5a8946b8b2a02af325843fbce617"
+      },
+      "reference_visual": {
+        "path": "asap-validation/Chopin/Etudes_op_10/7/xml_score.musicxml",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Chopin/Etudes_op_10/7/xml_score.musicxml",
+        "sha256": "eb4f45d066bab311c7f41a888957fe40567404d6dcea3b3d2ac0ddc67dbd3804"
+      },
+      "annotations": {
+        "path": "asap-validation/Chopin/Etudes_op_10/7/Namirovsky02_annotations.txt",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Chopin/Etudes_op_10/7/Namirovsky02_annotations.txt",
+        "sha256": "d45bd8e84c1fa32f336beb7739d666f977966853d8cdbb3dee729e726014845d"
+      }
+    }
+  },
+  {
+    "id": "chopin-scherzos-20-wong03-beat",
+    "group": "human-performance",
+    "split": "validation",
+    "title": "Chopin/Scherzos/20, Wong03",
+    "instrument": "piano",
+    "style": "Romantic",
+    "publisher": "https://github.com/fosfrancesco/asap-dataset",
+    "license": "CC BY-NC-SA 4.0",
+    "midiNotation": {
+      "engine": "ossia",
+      "beatSource": "beat-this"
+    },
+    "files": {
+      "input": {
+        "path": "asap-validation/Chopin/Scherzos/20/Wong03.mid",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Chopin/Scherzos/20/Wong03.mid",
+        "sha256": "48b0140e1241c5bee27ee3417a279ba3bd13dbe48575de33e2c8a37617a84115"
+      },
+      "reference_midi": {
+        "path": "asap-validation/Chopin/Scherzos/20/midi_score.mid",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Chopin/Scherzos/20/midi_score.mid",
+        "sha256": "696822c70f5e1f265bffdb05fe2db071fbad91a5839da8e2d243cbbfca4221b6"
+      },
+      "reference_visual": {
+        "path": "asap-validation/Chopin/Scherzos/20/xml_score.musicxml",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Chopin/Scherzos/20/xml_score.musicxml",
+        "sha256": "5cc46b1bcd3a0955a4611810e162691b403a5e0a048c742a6d2c4c7305bc426d"
+      },
+      "annotations": {
+        "path": "asap-validation/Chopin/Scherzos/20/Wong03_annotations.txt",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Chopin/Scherzos/20/Wong03_annotations.txt",
+        "sha256": "77df194963f6d672c5a0c1ba1d38470974851477538bd25a87d4c4b48ca5bc9f"
+      }
+    }
+  },
+  {
+    "id": "chopin-scherzos-20-wong04m-beat",
+    "group": "human-performance",
+    "split": "validation",
+    "title": "Chopin/Scherzos/20, Wong04M",
+    "instrument": "piano",
+    "style": "Romantic",
+    "publisher": "https://github.com/fosfrancesco/asap-dataset",
+    "license": "CC BY-NC-SA 4.0",
+    "midiNotation": {
+      "engine": "ossia",
+      "beatSource": "beat-this"
+    },
+    "files": {
+      "input": {
+        "path": "asap-validation/Chopin/Scherzos/20/Wong04M.mid",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Chopin/Scherzos/20/Wong04M.mid",
+        "sha256": "ff6457090feaceb9646937e050b5a48b90cd99db367a3a2f1684c9fb92220392"
+      },
+      "reference_midi": {
+        "path": "asap-validation/Chopin/Scherzos/20/midi_score.mid",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Chopin/Scherzos/20/midi_score.mid",
+        "sha256": "696822c70f5e1f265bffdb05fe2db071fbad91a5839da8e2d243cbbfca4221b6"
+      },
+      "reference_visual": {
+        "path": "asap-validation/Chopin/Scherzos/20/xml_score.musicxml",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Chopin/Scherzos/20/xml_score.musicxml",
+        "sha256": "5cc46b1bcd3a0955a4611810e162691b403a5e0a048c742a6d2c4c7305bc426d"
+      },
+      "annotations": {
+        "path": "asap-validation/Chopin/Scherzos/20/Wong04M_annotations.txt",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Chopin/Scherzos/20/Wong04M_annotations.txt",
+        "sha256": "9cf9ad671388db342253ee5451dcc42d98fc773ad2e343be7ba8238246d87acf"
+      }
+    }
+  },
+  {
+    "id": "chopin-ballades-2-gasanov08m-beat",
+    "group": "human-performance",
+    "split": "validation",
+    "title": "Chopin/Ballades/2, Gasanov08M",
+    "instrument": "piano",
+    "style": "Romantic",
+    "publisher": "https://github.com/fosfrancesco/asap-dataset",
+    "license": "CC BY-NC-SA 4.0",
+    "midiNotation": {
+      "engine": "ossia",
+      "beatSource": "beat-this"
+    },
+    "files": {
+      "input": {
+        "path": "asap-validation/Chopin/Ballades/2/Gasanov08M.mid",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Chopin/Ballades/2/Gasanov08M.mid",
+        "sha256": "5ee375668c286e9e60dff42d4cc21798cd045fd8656d9a32228dcf8f3b4ea3f4"
+      },
+      "reference_midi": {
+        "path": "asap-validation/Chopin/Ballades/2/midi_score.mid",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Chopin/Ballades/2/midi_score.mid",
+        "sha256": "ad9d6cb1cd626171b25ccd904f8a8be63793d3fa624013c99fa4239ae57d5016"
+      },
+      "reference_visual": {
+        "path": "asap-validation/Chopin/Ballades/2/xml_score.musicxml",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Chopin/Ballades/2/xml_score.musicxml",
+        "sha256": "013f7688b8af9ae3c9be03d1539878e9524ca0f8290d14e4685c0d90b2a1dc13"
+      },
+      "annotations": {
+        "path": "asap-validation/Chopin/Ballades/2/Gasanov08M_annotations.txt",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Chopin/Ballades/2/Gasanov08M_annotations.txt",
+        "sha256": "cf3f2f906bc6e3ff5788138d7c6a1e51dcbd9efc1d19831e26bd3a2eff5681c6"
+      }
+    }
+  },
+  {
+    "id": "chopin-ballades-2-denisova17m-beat",
+    "group": "human-performance",
+    "split": "validation",
+    "title": "Chopin/Ballades/2, Denisova17M",
+    "instrument": "piano",
+    "style": "Romantic",
+    "publisher": "https://github.com/fosfrancesco/asap-dataset",
+    "license": "CC BY-NC-SA 4.0",
+    "midiNotation": {
+      "engine": "ossia",
+      "beatSource": "beat-this"
+    },
+    "files": {
+      "input": {
+        "path": "asap-validation/Chopin/Ballades/2/Denisova17M.mid",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Chopin/Ballades/2/Denisova17M.mid",
+        "sha256": "8672557d35f77328b71bb332c9fe01df17ca95ab7756c22be16a432859343301"
+      },
+      "reference_midi": {
+        "path": "asap-validation/Chopin/Ballades/2/midi_score.mid",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Chopin/Ballades/2/midi_score.mid",
+        "sha256": "ad9d6cb1cd626171b25ccd904f8a8be63793d3fa624013c99fa4239ae57d5016"
+      },
+      "reference_visual": {
+        "path": "asap-validation/Chopin/Ballades/2/xml_score.musicxml",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Chopin/Ballades/2/xml_score.musicxml",
+        "sha256": "013f7688b8af9ae3c9be03d1539878e9524ca0f8290d14e4685c0d90b2a1dc13"
+      },
+      "annotations": {
+        "path": "asap-validation/Chopin/Ballades/2/Denisova17M_annotations.txt",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Chopin/Ballades/2/Denisova17M_annotations.txt",
+        "sha256": "b6da808cb59a335915268a78f2fc584873d312296f0c4918f7ce8b95fd8f20b4"
+      }
+    }
+  },
+  {
+    "id": "debussy-pour-le-piano-1-muna12m-beat",
+    "group": "human-performance",
+    "split": "validation",
+    "title": "Debussy/Pour le Piano/1, MunA12M",
+    "instrument": "piano",
+    "style": "Impressionist",
+    "publisher": "https://github.com/fosfrancesco/asap-dataset",
+    "license": "CC BY-NC-SA 4.0",
+    "midiNotation": {
+      "engine": "ossia",
+      "beatSource": "beat-this"
+    },
+    "files": {
+      "input": {
+        "path": "asap-validation/Debussy/Pour_le_Piano/1/MunA12M.mid",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Debussy/Pour_le_Piano/1/MunA12M.mid",
+        "sha256": "cecbb67061b66cfc6d5ff855dbff484a327f24aadf56b1ef9f14bddcd6e4a7ed"
+      },
+      "reference_midi": {
+        "path": "asap-validation/Debussy/Pour_le_Piano/1/midi_score.mid",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Debussy/Pour_le_Piano/1/midi_score.mid",
+        "sha256": "f7eb023c7369f5270008318e35656b184b91f421cd937116a3a2a9bb8e29f04b"
+      },
+      "reference_visual": {
+        "path": "asap-validation/Debussy/Pour_le_Piano/1/xml_score.musicxml",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Debussy/Pour_le_Piano/1/xml_score.musicxml",
+        "sha256": "71ed06c1dea42cc7668a3597a451e3f17dc98d8a9a2ba397368f9ffc4745c271"
+      },
+      "annotations": {
+        "path": "asap-validation/Debussy/Pour_le_Piano/1/MunA12M_annotations.txt",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Debussy/Pour_le_Piano/1/MunA12M_annotations.txt",
+        "sha256": "384e05a8ec4a441d3fe1c9bb3906d4b7b4cd90e62aae8b4adcc38c71c12a2b6b"
+      }
+    }
+  },
+  {
+    "id": "schubert-moment-musical-no-1-muna10m-beat",
+    "group": "human-performance",
+    "split": "validation",
+    "title": "Schubert/Moment Musical no 1, MunA10M",
+    "instrument": "piano",
+    "style": "Romantic",
+    "publisher": "https://github.com/fosfrancesco/asap-dataset",
+    "license": "CC BY-NC-SA 4.0",
+    "midiNotation": {
+      "engine": "ossia",
+      "beatSource": "beat-this"
+    },
+    "files": {
+      "input": {
+        "path": "asap-validation/Schubert/Moment_Musical_no_1/MunA10M.mid",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Schubert/Moment_Musical_no_1/MunA10M.mid",
+        "sha256": "f900d93004da8d74b856324942e7788c52ce23ef9f48226b7aaa09fdc3826192"
+      },
+      "reference_midi": {
+        "path": "asap-validation/Schubert/Moment_Musical_no_1/midi_score.mid",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Schubert/Moment_Musical_no_1/midi_score.mid",
+        "sha256": "258139098bcb5cf0af39acf76a2b5ca74e89e611f20622222db4ddea855cafff"
+      },
+      "reference_visual": {
+        "path": "asap-validation/Schubert/Moment_Musical_no_1/xml_score.musicxml",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Schubert/Moment_Musical_no_1/xml_score.musicxml",
+        "sha256": "1134477c9716794bcc31e76577b3b33cbf5b6242bdf2b68473d8edf61e2b7005"
+      },
+      "annotations": {
+        "path": "asap-validation/Schubert/Moment_Musical_no_1/MunA10M_annotations.txt",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Schubert/Moment_Musical_no_1/MunA10M_annotations.txt",
+        "sha256": "ab0063050770666950253040d097a107484f84ad7a94f1193e88795e1dbcca03"
+      }
+    }
+  }
+]
