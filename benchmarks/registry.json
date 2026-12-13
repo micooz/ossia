@@ -122,6 +122,24 @@
       "coverage": "Product MIDI import with grid, Beat This!, auto and DuET; PDF, LilyPond and playback MIDI with reference event metrics.",
       "limits": "Small corpus; performance/score alignment, visual quality and model training overlap are not established. Run Git state and some per-case model provenance were not recorded."
     },
+    "performance-meter": {
+      "path": "benchmarks/cases/midi/performance_meter.py",
+      "kind": "diagnostic",
+      "coverage": "Replays retained Beat This! activations and compares candidate and notation-grid beats and barlines against ASAP performance annotations.",
+      "limits": "Constant annotated meter only. Measures the inferred grid before quantization and export. Requires matching retained activations."
+    },
+    "written-piano": {
+      "path": "benchmarks/cases/midi/written_score.py",
+      "kind": "diagnostic",
+      "coverage": "Compares exact pitched attacks, tied spans and detached articulations in piano MusicXML against unfolded ASAP scores.",
+      "limits": "Single-channel piano with retained Beat This! activations. Excludes grace notes and measures the notation writer before LilyPond conversion."
+    },
+    "audio-timing": {
+      "path": "benchmarks/pipeline/diagnose_timing.py",
+      "kind": "diagnostic",
+      "coverage": "Checks retained audio onset scores and compares playback timing with the transcription using a single first-onset shift and an onset span ratio.",
+      "limits": "Requires both MIDI artifacts and verified hashes. Missing or extra boundary notes can distort both diagnostics. Shifted scores do not establish correct notation."
+    },
     "audio-piano-baseline": {
       "path": "benchmarks/cases/audio/mobimml-piano/report/maestro-sample.json",
       "kind": "benchmark",
@@ -354,7 +372,7 @@
         "packages/ossia-backend/src/core/engine.rs",
         "packages/ossia-engine/src/ossia_notation.rs"
       ],
-      "evidence": ["midi-baseline", "midi-benchmark", "midi-corpus", "midi-tests"],
+      "evidence": ["midi-baseline", "midi-benchmark", "midi-corpus", "performance-meter", "written-piano", "midi-tests"],
       "baseline_status": "partial"
     },
     {
@@ -408,7 +426,7 @@
         "packages/ossia-backend/src/core/engine.rs",
         "packages/ossia-engine/src/ossia_notation.rs"
       ],
-      "evidence": ["audio-piano-baseline", "audio-tests", "audio-model-tests", "midi-benchmark"],
+      "evidence": ["audio-piano-baseline", "audio-timing", "audio-tests", "audio-model-tests", "midi-benchmark"],
       "baseline_status": "partial"
     },
     {
@@ -431,6 +449,7 @@
       "evidence": [
         "audio-muscriptor-baseline",
         "audio-guitarset",
+        "audio-timing",
         "audio-tests",
         "audio-model-tests",
         "muscriptor-performance",

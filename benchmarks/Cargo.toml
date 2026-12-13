@@ -12,6 +12,9 @@ homr = ["ossia-models/homr"]
 
 [dependencies]
 anyhow = "1"
+ossia-midi-notation = { path = "../packages/ossia-midi-notation" }
+ossia-types = { path = "../packages/ossia-types" }
+serde_json.workspace = true
 ossia-models = { path = "../packages/ossia-models" }
 
 [[bin]]
@@ -23,3 +26,7 @@ required-features = ["copisteria-profile"]
 name = "homr_native"
 path = "cases/omr/homr/native.rs"
 required-features = ["homr"]
+
+[[bin]]
+name = "meter_probe"
+path = "cases/midi/meter_probe.rs"

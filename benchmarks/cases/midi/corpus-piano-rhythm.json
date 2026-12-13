@@ -1,0 +1,290 @@
+[
+  {
+    "id": "chopin-35-4-giltburg02-beat",
+    "group": "human-performance",
+    "split": "previously-seen",
+    "title": "Chopin: Piano Sonata Op. 35, IV, Giltburg02",
+    "instrument": "piano",
+    "style": "Romantic",
+    "publisher": "https://github.com/fosfrancesco/asap-dataset",
+    "license": "CC BY-NC-SA 4.0",
+    "midiNotation": {
+      "engine": "ossia",
+      "beatSource": "beat-this"
+    },
+    "files": {
+      "input": {
+        "path": "asap-rhythm/chopin-35-4/Giltburg02.mid",
+        "sha256": "a7ec225c5ca2a8f223d94bd25465883155cca50ab850a435ba24d471dde1ce16",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Chopin/Sonata_2/4th/Giltburg02.mid"
+      },
+      "reference_midi": {
+        "path": "asap-rhythm/chopin-35-4/midi_score.mid",
+        "sha256": "06605f652a429e67194fb9e22116fba13794cb63b9f94f48d21057760ae1d3e5",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Chopin/Sonata_2/4th/midi_score.mid"
+      },
+      "reference_visual": {
+        "path": "asap-rhythm/chopin-35-4/xml_score.musicxml",
+        "sha256": "3920356d7f07b814a5d6e860d29d2c8e5f456991068870e26b09110789bade5a",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Chopin/Sonata_2/4th/xml_score.musicxml"
+      },
+      "annotations": {
+        "path": "asap-rhythm/chopin-35-4/Giltburg02_annotations.txt",
+        "sha256": "8afe07df369765a939a7523b1785650a0aa07cf203baa3592f7b5848d07ddb1a",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Chopin/Sonata_2/4th/Giltburg02_annotations.txt"
+      }
+    }
+  },
+  {
+    "id": "chopin-35-4-knoll10-beat",
+    "group": "human-performance",
+    "split": "previously-seen",
+    "title": "Chopin: Piano Sonata Op. 35, IV, Knoll10",
+    "instrument": "piano",
+    "style": "Romantic",
+    "publisher": "https://github.com/fosfrancesco/asap-dataset",
+    "license": "CC BY-NC-SA 4.0",
+    "midiNotation": {
+      "engine": "ossia",
+      "beatSource": "beat-this"
+    },
+    "files": {
+      "input": {
+        "path": "asap-rhythm/chopin-35-4/Knoll10.mid",
+        "sha256": "1f10c91ddd058127e9c74598fa0dbc8e40a6006816aff86b96f01887f484011c",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Chopin/Sonata_2/4th/Knoll10.mid"
+      },
+      "reference_midi": {
+        "path": "asap-rhythm/chopin-35-4/midi_score.mid",
+        "sha256": "06605f652a429e67194fb9e22116fba13794cb63b9f94f48d21057760ae1d3e5",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Chopin/Sonata_2/4th/midi_score.mid"
+      },
+      "reference_visual": {
+        "path": "asap-rhythm/chopin-35-4/xml_score.musicxml",
+        "sha256": "3920356d7f07b814a5d6e860d29d2c8e5f456991068870e26b09110789bade5a",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Chopin/Sonata_2/4th/xml_score.musicxml"
+      },
+      "annotations": {
+        "path": "asap-rhythm/chopin-35-4/Knoll10_annotations.txt",
+        "sha256": "6fa33aa9328dcda72d2c667dfa29d319d96dfc8d3b4dccc57e21f57528e63c88",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Chopin/Sonata_2/4th/Knoll10_annotations.txt"
+      }
+    }
+  },
+  {
+    "id": "beethoven-30-1-hirata01-beat",
+    "group": "human-performance",
+    "split": "previously-seen",
+    "title": "Beethoven: Piano Sonata No. 30, I, Hirata01",
+    "instrument": "piano",
+    "style": "Classical",
+    "publisher": "https://github.com/fosfrancesco/asap-dataset",
+    "license": "CC BY-NC-SA 4.0",
+    "midiNotation": {
+      "engine": "ossia",
+      "beatSource": "beat-this"
+    },
+    "files": {
+      "input": {
+        "path": "asap-rhythm/beethoven-30-1/Hirata01.mid",
+        "sha256": "403343c8199e878cd2a11ca7730a4224c3b40bd03ed1a0033fddfa2f90950b7c",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Beethoven/Piano_Sonatas/30-1/Hirata01.mid"
+      },
+      "reference_midi": {
+        "path": "asap-rhythm/beethoven-30-1/midi_score.mid",
+        "sha256": "d16510955b3ba58da99651d1476e2a789794d7f1451c7e3a062d742aa8fb52fe",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Beethoven/Piano_Sonatas/30-1/midi_score.mid"
+      },
+      "reference_visual": {
+        "path": "asap-rhythm/beethoven-30-1/xml_score.musicxml",
+        "sha256": "a3bf153ae8b1e62c76708eaaaaeb9e0a0dae769555e12fa81cb8bc229b9a44d9",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Beethoven/Piano_Sonatas/30-1/xml_score.musicxml"
+      },
+      "annotations": {
+        "path": "asap-rhythm/beethoven-30-1/Hirata01_annotations.txt",
+        "sha256": "3556ef25c084077639b426f17f9689d420fd900697cf38db49738158a5b43d52",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Beethoven/Piano_Sonatas/30-1/Hirata01_annotations.txt"
+      }
+    }
+  },
+  {
+    "id": "beethoven-30-1-tanakam06m-beat",
+    "group": "human-performance",
+    "split": "previously-seen",
+    "title": "Beethoven: Piano Sonata No. 30, I, TanakaM06M",
+    "instrument": "piano",
+    "style": "Classical",
+    "publisher": "https://github.com/fosfrancesco/asap-dataset",
+    "license": "CC BY-NC-SA 4.0",
+    "midiNotation": {
+      "engine": "ossia",
+      "beatSource": "beat-this"
+    },
+    "files": {
+      "input": {
+        "path": "asap-rhythm/beethoven-30-1/TanakaM06M.mid",
+        "sha256": "48735f9d6675a0902ab3d871fa71252c023d022efdaf93192633afa756e76f20",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Beethoven/Piano_Sonatas/30-1/TanakaM06M.mid"
+      },
+      "reference_midi": {
+        "path": "asap-rhythm/beethoven-30-1/midi_score.mid",
+        "sha256": "d16510955b3ba58da99651d1476e2a789794d7f1451c7e3a062d742aa8fb52fe",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Beethoven/Piano_Sonatas/30-1/midi_score.mid"
+      },
+      "reference_visual": {
+        "path": "asap-rhythm/beethoven-30-1/xml_score.musicxml",
+        "sha256": "a3bf153ae8b1e62c76708eaaaaeb9e0a0dae769555e12fa81cb8bc229b9a44d9",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Beethoven/Piano_Sonatas/30-1/xml_score.musicxml"
+      },
+      "annotations": {
+        "path": "asap-rhythm/beethoven-30-1/TanakaM06M_annotations.txt",
+        "sha256": "f5b4b24b7694475fb7ec46dc6ff1cdee43f95ca59a783940a8f1600307121262",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Beethoven/Piano_Sonatas/30-1/TanakaM06M_annotations.txt"
+      }
+    }
+  },
+  {
+    "id": "bach-875-ahfat01m-beat",
+    "group": "human-performance",
+    "split": "previously-seen",
+    "title": "J. S. Bach: Fugue BWV 875, Ahfat01M",
+    "instrument": "piano",
+    "style": "Baroque",
+    "publisher": "https://github.com/fosfrancesco/asap-dataset",
+    "license": "CC BY-NC-SA 4.0",
+    "midiNotation": {
+      "engine": "ossia",
+      "beatSource": "beat-this"
+    },
+    "files": {
+      "input": {
+        "path": "asap-rhythm/bach-875/Ahfat01M.mid",
+        "sha256": "ff0b9b86e9e8a1fb8ff76ef500369674d062fc7a6f59ba8745e63fa6a7c1cf89",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Bach/Fugue/bwv_875/Ahfat01M.mid"
+      },
+      "reference_midi": {
+        "path": "asap-rhythm/bach-875/midi_score.mid",
+        "sha256": "296ec88a0daba1127538297b2813081e9db4d122be0768733f452375420ae2f6",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Bach/Fugue/bwv_875/midi_score.mid"
+      },
+      "reference_visual": {
+        "path": "asap-rhythm/bach-875/xml_score.musicxml",
+        "sha256": "c4e504b1c005552e807e9ac350577f98b4a594ec62eafadfcff3b1db008c6bef",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Bach/Fugue/bwv_875/xml_score.musicxml"
+      },
+      "annotations": {
+        "path": "asap-rhythm/bach-875/Ahfat01M_annotations.txt",
+        "sha256": "3502afbf2e43115d7ae7c9262f9e95226fab026fc189ab5719348ff86179ffbe",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Bach/Fugue/bwv_875/Ahfat01M_annotations.txt"
+      }
+    }
+  },
+  {
+    "id": "bach-875-caoj01m-beat",
+    "group": "human-performance",
+    "split": "previously-seen",
+    "title": "J. S. Bach: Fugue BWV 875, CaoJ01M",
+    "instrument": "piano",
+    "style": "Baroque",
+    "publisher": "https://github.com/fosfrancesco/asap-dataset",
+    "license": "CC BY-NC-SA 4.0",
+    "midiNotation": {
+      "engine": "ossia",
+      "beatSource": "beat-this"
+    },
+    "files": {
+      "input": {
+        "path": "asap-rhythm/bach-875/CaoJ01M.mid",
+        "sha256": "79844e0f94d8460217af77b02a518addc11e8052aaedeaef132e3530e0f80b87",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Bach/Fugue/bwv_875/CaoJ01M.mid"
+      },
+      "reference_midi": {
+        "path": "asap-rhythm/bach-875/midi_score.mid",
+        "sha256": "296ec88a0daba1127538297b2813081e9db4d122be0768733f452375420ae2f6",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Bach/Fugue/bwv_875/midi_score.mid"
+      },
+      "reference_visual": {
+        "path": "asap-rhythm/bach-875/xml_score.musicxml",
+        "sha256": "c4e504b1c005552e807e9ac350577f98b4a594ec62eafadfcff3b1db008c6bef",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Bach/Fugue/bwv_875/xml_score.musicxml"
+      },
+      "annotations": {
+        "path": "asap-rhythm/bach-875/CaoJ01M_annotations.txt",
+        "sha256": "36c0356f9b9309afb25d9df1e4ac235c086794b929b3ff583d496f00c765b54f",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Bach/Fugue/bwv_875/CaoJ01M_annotations.txt"
+      }
+    }
+  },
+  {
+    "id": "bach-858-zhang01m-beat",
+    "group": "human-performance",
+    "split": "previously-seen",
+    "title": "J. S. Bach: Prelude BWV 858, Zhang01M",
+    "instrument": "piano",
+    "style": "Baroque",
+    "publisher": "https://github.com/fosfrancesco/asap-dataset",
+    "license": "CC BY-NC-SA 4.0",
+    "midiNotation": {
+      "engine": "ossia",
+      "beatSource": "beat-this"
+    },
+    "files": {
+      "input": {
+        "path": "asap-rhythm/bach-858/Zhang01M.mid",
+        "sha256": "143f1416fbb0c4db28e0bdecd14ec07e4201d938b21bae02a79119b1e8d104f0",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Bach/Prelude/bwv_858/Zhang01M.mid"
+      },
+      "reference_midi": {
+        "path": "asap-rhythm/bach-858/midi_score.mid",
+        "sha256": "c3b8a2bc56d71f860753c722893e0684a2a8e40f49e38919236559023de21141",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Bach/Prelude/bwv_858/midi_score.mid"
+      },
+      "reference_visual": {
+        "path": "asap-rhythm/bach-858/xml_score.musicxml",
+        "sha256": "add21b9e896976286179be237544cdce737f452bfacd9182b45e2c4f4427deb5",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Bach/Prelude/bwv_858/xml_score.musicxml"
+      },
+      "annotations": {
+        "path": "asap-rhythm/bach-858/Zhang01M_annotations.txt",
+        "sha256": "28f6a24eb5f30ea5e04868e4194b7da8489c1427cd3b1b404388d5c6a6548547",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Bach/Prelude/bwv_858/Zhang01M_annotations.txt"
+      }
+    }
+  },
+  {
+    "id": "bach-858-vuv01m-beat",
+    "group": "human-performance",
+    "split": "previously-seen",
+    "title": "J. S. Bach: Prelude BWV 858, VuV01M",
+    "instrument": "piano",
+    "style": "Baroque",
+    "publisher": "https://github.com/fosfrancesco/asap-dataset",
+    "license": "CC BY-NC-SA 4.0",
+    "midiNotation": {
+      "engine": "ossia",
+      "beatSource": "beat-this"
+    },
+    "files": {
+      "input": {
+        "path": "asap-rhythm/bach-858/VuV01M.mid",
+        "sha256": "9a81d11303667c6c7f5a415a869c78f9e3d7e3577db5f9633d4945ed6d0913a8",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Bach/Prelude/bwv_858/VuV01M.mid"
+      },
+      "reference_midi": {
+        "path": "asap-rhythm/bach-858/midi_score.mid",
+        "sha256": "c3b8a2bc56d71f860753c722893e0684a2a8e40f49e38919236559023de21141",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Bach/Prelude/bwv_858/midi_score.mid"
+      },
+      "reference_visual": {
+        "path": "asap-rhythm/bach-858/xml_score.musicxml",
+        "sha256": "add21b9e896976286179be237544cdce737f452bfacd9182b45e2c4f4427deb5",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Bach/Prelude/bwv_858/xml_score.musicxml"
+      },
+      "annotations": {
+        "path": "asap-rhythm/bach-858/VuV01M_annotations.txt",
+        "sha256": "244b831ac9e110cd6e1133dc2e3acbad89e35e166c963901886d0906121b8642",
+        "url": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/afc815c75c42e83a79c03feb6da8a35e77d4c6b8/Bach/Prelude/bwv_858/VuV01M_annotations.txt"
+      }
+    }
+  }
+]

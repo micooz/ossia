@@ -51,6 +51,123 @@ To reproduce the meter scoring from a completed run:
   --model-dir /path/to/beat-this/REVISION
 ```
 
+## Performance beats and barlines
+
+[performance_meter.py](performance_meter.py) compares the pinned ASAP
+performance annotations with raw Beat This! peaks, three decoded candidates
+and the inferred notation grid. The [Rust probe](meter_probe.rs) receives only
+the input MIDI and model output. The scorer integrates the unrounded tempo map
+at 480 ticks per quarter, respecting pickup length and inferred meter changes.
+Compound beats are dotted quarters. Reference and predicted events are matched
+one-to-one in performance seconds within 70 ms, up to the last performed attack
+plus 70 ms. No time shift, tempo fitting or choice of the best candidate is
+applied. The reference must have one explicitly annotated meter. This tests
+the grid before quantization and export. Use the pipeline for final note scores.
+
+The bar_scale diagnostic integrates the predicted tempo map from the first
+to the last annotated downbeat in the evaluation window. It divides that
+distance in quarter notes by the number of complete annotated bars times
+their reference length. A ratio of 2 means double the written span even if
+the detected beats agree in seconds. A ratio of 1 can still hide displaced
+beats, incorrect barlines or local changes of scale. The ratio is undefined
+with fewer than two annotated downbeats. This diagnostic assumes consecutive
+annotated bars, and never feeds timing information back into inference.
+
+For each Beat This! case retain the worker's complete `beats.json` (including
+all seven activation views) as `<case-id>.json` under a local directory. The
+usual import scratch directory is temporary. Use the exact synthesized
+recording for the MIDI case, and keep model, worker and recording hashes
+alongside the captures. The scorer checks the pinned MIDI and annotation
+hashes and records the activation hashes. Compare runs only with identical
+captures. The scorer cannot verify which recording produced an activation.
+
+```sh
+cargo build --locked -p ossia-benchmarks --bin meter_probe
+python3 benchmarks/cases/midi/performance_meter.py \
+  --manifest benchmarks/cases/midi/corpus-piano-performances.json \
+  --data-dir benchmarks/dataset/data/midi-notation \
+  --probe target/debug/meter_probe --activations .bench/retained-beats \
+  --output .bench/performance-meter.json
+```
+
+## Written piano durations and articulation
+
+[written_score.py](written_score.py) replays the same single-channel piano
+captures with the Rust probe in `--musicxml` mode. Only the scorer reads the
+reference MusicXML. The output directory must be new. It retains generated
+scores and a report with input, activation, probe and scorer hashes.
+
+```sh
+cargo build --locked -p ossia-benchmarks --bin meter_probe
+python3 benchmarks/cases/midi/written_score.py \
+  --manifest benchmarks/cases/midi/corpus-piano-performances.json \
+  --data-dir benchmarks/dataset/data/midi-notation \
+  --probe target/debug/meter_probe --activations .bench/retained-beats \
+  --output-dir .bench/written-piano
+```
+
+Each metric uses exact multiset matches on pitch and absolute quarter-note
+position. Duration also requires the same total span across contiguous ties.
+Detached articulation counts pitches marked staccato or staccatissimo,
+including chord members when the first pitch carries the mark. A score pair
+without detached marks has no articulation F1. Precision is undefined for an
+empty prediction and recall is undefined for an empty reference. Report the
+counts with both rates to distinguish sparse marks from broad coverage.
+The staff_onset metric also requires the same staff number, ignoring voice
+numbers and duration. It applies when the reference has pitched attacks on
+both piano staves. Compare its matched count with onset matches to distinguish
+staff placement errors from timing errors.
+The crossings counts follow adjacent single notes in a reference voice that
+touch in time and cross middle C on the same staff. Chord attacks and ambiguous
+unisons break the chain. Both pitches must occur uniquely at their exact
+positions in the prediction. The counts then require a shared predicted staff,
+a shared voice on that staff and finally a first note ending exactly at the
+second attack (connected). This tests continuity independently of the choice
+of staff or voice number in the reference.
+The triplet_spans metric checks exact pitch, position and duration for spans
+of 1/3, 1/6 and 1/12 quarter notes. It measures the resulting timing, including
+chord pitches, independently of how the MusicXML spells each tuplet.
+After reserving exact spans of all durations, wrong_duration counts extra
+triplet spans that still match an unused reference pitch and onset.
+unmatched_onset counts the rest. This distinction matters when the inferred
+pulse scale is wrong. The timeline diagnostic reports the first attack
+difference in quarters (output minus reference) and the ratio of output to
+reference spans between first and last attacks. A zero reference span has
+no defined ratio. Neither diagnostic changes the matching coordinates.
+No playback time, onset tolerance, fitted offset or reference MIDI enters
+the calculation.
+
+The pairs section compares distinct performance MIDI hashes sharing the same
+reference MusicXML hash. Duplicate unisons in the reference are excluded from
+this comparison. A missing or ambiguous predicted onset remains in the
+denominator of joint_recall, the share of reference attacks for which both
+performances recover the exact written duration. Agreement uses only unique
+onsets present in both predictions and includes equal wrong durations.
+Review same_wrong and common_onsets alongside these rates. Weight works
+equally when summarizing multiple performance pairs.
+
+The triplet_groups and triplet_runs counts test whole groups of three notes
+and adjacent pairs of groups in both performances. The reference must contain
+single, unambiguous attacks of equal length in one voice. Windows start at
+multiples of the group span from score time zero. Consecutive six-note windows
+can share a group. A performance gets credit only when all pitches, positions
+and tied durations match uniquely in a single predicted staff and voice.
+Voice numbers may differ across performances. These counts measure exact
+timing on the absolute grid, so a displaced pickup can exclude real tuplets.
+
+The binary, thirds and other rows classify the reduced denominators of
+both absolute position and duration. After removing powers of two from
+their least common multiple, a remainder of 1 indicates binary timing and
+3 indicates thirds. A displaced measure can move later attacks into other,
+even if the individual durations are regular.
+
+The reader covers the pinned one-part, non-transposing piano scores with
+simple two-pass repeats and first and second endings. It skips grace notes,
+uses actual measure extents for pickups and rejects ambiguous or broken ties.
+Staff and voice help resolve ties but do not enter the match keys. The probe
+stops at generated MusicXML and omits key, tempo and pedal metadata. Check
+the product pipeline separately for playback, rendering and conversion losses.
+
 ## Piano performance comparison
 
 The [ASAP piano manifest](corpus-piano-performances.json) contains five performances of four compositions, including two performers of
@@ -77,6 +194,28 @@ python3 benchmarks/report/generate.py
 The [results and investigation](report/piano-performances.md) retain the raw
 scores, pulse-scale diagnostics and meter limitations. An onset match does not
 establish correct barlines, voices, or readability.
+
+### Paired piano rhythm benchmark
+
+The [rhythm manifest](corpus-piano-rhythm.json) adds two performances per
+work across four ASAP works. It runs the desktop Beat This! route, including
+MusicXML conversion and playback export. All eight inputs are labeled
+previously seen. Keep the [rhythm results](report/piano-rhythm.md) separate
+from the five-performance comparison. The same ASAP license applies.
+
+```sh
+manifest=benchmarks/cases/midi/corpus-piano-rhythm.json
+data=benchmarks/dataset/data/midi-notation
+.bench/midi-venv/bin/python benchmarks/pipeline/fetch.py --manifest "$manifest" --data-dir "$data"
+.bench/midi-venv/bin/python benchmarks/cases/run.py \
+  --manifest "$manifest" --data-dir "$data" --output-dir .bench/piano-rhythm --port 18647 \
+  --beat-model-dir /path/to/beat-this/revision --converter lilypond
+```
+
+For exact written durations use the same manifest with the retained
+activations and the written score command above. The separate constant-meter
+annotation scorer excludes pieces with changing meters or unsupported beat
+labels. The desktop and written evaluations include all eight performances.
 
 ## Run
 
