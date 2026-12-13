@@ -23,7 +23,7 @@
     "musicxml-corpus": {
       "path": "packages/ossia-musicxml2ly/tests/README.md",
       "kind": "regression",
-      "coverage": "185 pinned inputs; conversion and engraving, with independent scoped MIDI checks for 10 cases and focused assertions.",
+      "coverage": "185 pinned inputs for conversion and engraving, with independent scoped MIDI checks for 25 cases and focused assertions.",
       "limits": "Standalone converters; not complete semantic fidelity or desktop import."
     },
     "musicxml-benchmark": {
