@@ -88,11 +88,11 @@ fn short_written_values_halve_at_every_flag_level() {
         ("1024th", 1024),
         ("2048th", 2048),
     ] {
-        let kind = DurationType::from_music21_name(name).unwrap();
-        assert_eq!(kind.music21_name(), name);
+        let kind = DurationType::from_name(name).unwrap();
+        assert_eq!(kind.name(), name);
         assert_eq!(kind.quarter_length(), 4.0 / f64::from(denominator));
     }
-    assert!(DurationType::from_music21_name("4096th").is_none());
+    assert!(DurationType::from_name("4096th").is_none());
 }
 
 #[test]

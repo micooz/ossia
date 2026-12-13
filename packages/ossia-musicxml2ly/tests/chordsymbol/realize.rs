@@ -90,11 +90,11 @@ fn degree_operations_accept_mixed_case_and_reject_unknown_actions() {
     use ChordStepModificationType::*;
     for (action, expected) in [("ADD", Add), ("Subtract", Subtract), ("alter", Alter)] {
         assert_eq!(
-            ChordStepModificationType::from_music21_name(action).unwrap(),
+            ChordStepModificationType::from_name(action).unwrap(),
             expected
         );
     }
-    assert!(ChordStepModificationType::from_music21_name("replace").is_err());
+    assert!(ChordStepModificationType::from_name("replace").is_err());
 }
 
 #[test]

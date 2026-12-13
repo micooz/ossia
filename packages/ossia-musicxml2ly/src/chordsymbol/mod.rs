@@ -63,7 +63,7 @@ impl ChordSymbol {
             let suffix = root.accidental().modifier().trim_start_matches('#');
             if !suffix.is_empty() {
                 return Err(Error::Chord(format!(
-                    "Invalid chord abbreviation '{suffix}'; see music21.harmony.CHORD_TYPES for valid abbreviations or specify all alterations."
+                    "Invalid chord abbreviation '{suffix}'. Use a supported chord quality or specify all alterations."
                 )));
             }
             kind_text.get_or_insert_with(|| format!("({kind})"));

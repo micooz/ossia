@@ -5,11 +5,11 @@ use crate::{
 
 use fraction::ToPrimitive;
 
-/// A note-value name, as music21's `duration.typeToDuration` defines them.
+/// A written note value.
 ///
 /// Each type is a power-of-two multiple of a quarter note, from the
 /// `duplex-maxima` (sixteen whole notes) down to the `2048th`, plus the `zero`
-/// length music21 uses for grace notes.
+/// length used for grace notes.
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 #[must_use]
 pub enum DurationType {
@@ -50,7 +50,7 @@ pub enum DurationType {
 }
 
 impl DurationType {
-    /// Every duration type, longest first, matching music21's ordering.
+    /// Every duration type, longest first.
     pub const ALL: [DurationType; 17] = [
         Self::DuplexMaxima,
         Self::Maxima,
@@ -71,8 +71,8 @@ impl DurationType {
         Self::Zero,
     ];
 
-    /// Returns the music21 type name, such as `"whole"` or `"16th"`.
-    pub fn music21_name(self) -> &'static str {
+    /// Returns the duration name, such as `"whole"` or `"16th"`.
+    pub fn name(self) -> &'static str {
         match self {
             Self::DuplexMaxima => "duplex-maxima",
             Self::Maxima => "maxima",
@@ -136,8 +136,8 @@ impl DurationType {
         }
     }
 
-    /// Parses a music21 type name.
-    pub fn from_music21_name(name: &str) -> Option<Self> {
+    /// Parses a duration name.
+    pub fn from_name(name: &str) -> Option<Self> {
         match name {
             "duplex-maxima" => Some(Self::DuplexMaxima),
             "maxima" => Some(Self::Maxima),

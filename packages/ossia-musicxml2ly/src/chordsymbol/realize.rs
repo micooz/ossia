@@ -20,8 +20,8 @@ pub enum ChordStepModificationType {
 }
 
 impl ChordStepModificationType {
-    /// Reads music21's name, in any case.
-    pub fn from_music21_name(name: &str) -> Result<Self> {
+    /// Parses a MusicXML degree action, ignoring case.
+    pub fn from_name(name: &str) -> Result<Self> {
         match name.to_ascii_lowercase().as_str() {
             "add" => Ok(Self::Add),
             "subtract" => Ok(Self::Subtract),

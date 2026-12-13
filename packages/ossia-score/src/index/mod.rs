@@ -4,8 +4,8 @@ use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, HashSet};
 
 mod locator;
-mod music21;
 mod rhythm;
+mod segmented;
 mod syntax;
 pub use locator::resolve_locator;
 pub(crate) use syntax::{region, unsupported_token, Assignment, Syntax};
@@ -109,6 +109,8 @@ pub struct ScoreIndex {
     source: String,
     #[serde(skip)]
     rendered_measures: Vec<RenderedMeasure>,
+    #[serde(skip)]
+    display: segmented::DisplaySpans,
 }
 
 impl ScoreIndex {
@@ -308,6 +310,7 @@ pub fn build_index(source: &str) -> ScoreIndex {
     let mut staves: Vec<StaffVoices> = Vec::new();
     let mut by_label = HashMap::<String, usize>::new();
     let mut parallel_staves = HashSet::new();
+    let mut timing_only = Vec::new();
     let mut reason = syntax
         .malformed
         .then(|| "unbalanced source structure".to_string());
@@ -474,13 +477,14 @@ pub fn build_index(source: &str) -> ScoreIndex {
                     };
                     let segmented = if matches!(what, "Staff" | "TabStaff" | "DrumStaff") {
                         staff.and_then(|staff_index| {
-                            music21::voices(source, &syntax, open, end, staff_index)
+                            segmented::voices(source, &syntax, open, end, staff_index)
                         })
                     } else {
                         None
                     };
-                    if let Some(segmented) = segmented {
+                    if let Some((segmented, skips)) = segmented {
                         if let Some(staff) = staff {
+                            timing_only.extend(skips.into_iter().map(|number| (staff, number)));
                             staves[staff]
                                 .voices
                                 .extend(segmented.iter().map(|v| v.name.clone()));
@@ -599,6 +603,11 @@ pub fn build_index(source: &str) -> ScoreIndex {
             }
         }
     }
+    let display = segmented::display_spans(source, &syntax, &voices, &staves, &timing_only)
+        .unwrap_or_else(|| {
+            reason.get_or_insert("ambiguous staff change in segmented voice".into());
+            Default::default()
+        });
     if reason.is_some() {
         for v in &mut voices {
             v.measures.clear();
@@ -644,6 +653,7 @@ pub fn build_index(source: &str) -> ScoreIndex {
         reason,
         source: source.into(),
         rendered_measures,
+        display,
     }
 }
 

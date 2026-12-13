@@ -46,7 +46,7 @@ fn duration_numbers_keep_dots_separate_from_the_base_value() {
 fn rejects_zero_and_unsplit_complex_durations_as_single_values() {
     for length in [0.0, 1.25] {
         let error = duration_number(&Duration::new(length).unwrap()).unwrap_err();
-        assert!(matches!(error, Error::Notation(_)));
+        assert!(matches!(error, Error::Notation(message) if message.contains("quarter notes")));
     }
 }
 

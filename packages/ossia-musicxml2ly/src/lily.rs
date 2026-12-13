@@ -1,12 +1,8 @@
-//! LilyPond, written as music21's `lily.translate` writes it.
+//! Writes a LilyPond score from the notation tree.
 //!
-//! music21 builds a tree of LilyPond objects (`lily.lilyObjects`) and writes
-//! it out, each object indented by how many objects stand above it -- which
-//! depends on the order the tree was put together in, since an object takes
-//! the parent it was last given as an attribute, or the first list it was
-//! put in, and none when it is appended to a list afterwards. The tree is
-//! kept here as music21 builds it, parents and all, so the text comes out
-//! as music21's does, space for space.
+//! Parent links determine indentation. A child assigned to an attribute
+//! takes the new parent, while a list gives a parent only to children
+//! that do not already have one.
 
 mod beams;
 mod duration;
@@ -40,8 +36,7 @@ use std::collections::HashMap;
 #[derive(Clone, Debug, PartialEq, Eq)]
 #[non_exhaustive]
 pub struct LilyOptions {
-    /// The LilyPond version the file says it is for, major and minor:
-    /// music21 asks the LilyPond it finds installed.
+    /// Major and minor LilyPond version declared in the output.
     pub version: (u32, u32),
 }
 
@@ -64,7 +59,7 @@ enum Item {
     Text(String),
 }
 
-/// The kinds of music21's LilyPond objects this writer makes.
+/// Nodes in the LilyPond syntax tree.
 #[derive(Clone, Debug)]
 enum Kind {
     Top {
@@ -174,8 +169,7 @@ struct Tree {
 
 impl Tree {
     /// A new object, its object attributes taking it as their parent and
-    /// those in its lists taking it where they have none yet: music21's
-    /// `__setattr__` as `__init__` sets each attribute.
+    /// those in its lists taking it where they have none yet.
     fn add(&mut self, kind: Kind) -> usize {
         let index = self.nodes.len();
         let (attributes, listed) = children(&kind);
@@ -491,7 +485,7 @@ fn letters_only(text: &str) -> String {
 
 // ------------------------------------------------------------ translator
 
-/// music21's `LilypondConverter`.
+/// Tracks the active LilyPond context while converting a score.
 struct Converter<'a> {
     tree: Tree,
     top: usize,
@@ -504,8 +498,7 @@ struct Converter<'a> {
     /// The time signature last written, which a pickup with none of its
     /// own is a part of.
     meter: Option<TimeSignature>,
-    /// The number given to the next stream with no id of its own, where
-    /// music21 writes the address of the object.
+    /// Next generated identifier for an unnamed stream.
     unnamed: usize,
     suppress_measure_metadata: bool,
     ignore_page_layout: bool,
@@ -580,7 +573,7 @@ struct SpanMarks {
     lines: note_lines::Events,
 }
 
-/// The id music21 writes for a stream: its own, or one made for it.
+/// Uses the stream identifier or assigns a stable sequential one.
 fn stream_id(stream: &Stream, unnamed: &mut usize) -> String {
     match stream.id() {
         Some(id) => id.to_string(),
@@ -1049,7 +1042,7 @@ impl<'a> Converter<'a> {
     }
 
     /// Appends an object to the context's contents and gives it the context
-    /// as its parent, as music21 does after appending.
+    /// as its parent.
     fn append_to_context(&mut self, node: usize) -> Result<()> {
         let context = self.context;
         self.tree.contents_mut(context)?.push(Item::Node(node));
@@ -1105,8 +1098,7 @@ impl<'a> Converter<'a> {
         if let Some(metadata) = score.metadata() {
             self.set_header(metadata, header);
         }
-        // The contents go to the context music21 is left in, which is the
-        // top unless a tuplet started and never stopped, or the other way.
+        // An unbalanced tuplet can leave the writer in the wrong context.
         let context = self.context;
         if matches!(self.tree.nodes[context].kind, Kind::Composite { .. }) {
             return Err(lily_error(
@@ -2587,8 +2579,7 @@ impl<'a> Converter<'a> {
         self.append_to_context(music)
     }
 
-    /// `appendContextFromChord`, whose beams and stem music21 writes twice:
-    /// once before the chord and once as it makes the chord.
+    /// Writes beam and stem settings before and inside the chord.
     fn append_chord(&mut self, chord: &Chord, duration: Option<&Duration>) -> Result<()> {
         self.beam_code(chord.beams())?;
         self.stem_code(chord.stem_direction())?;
@@ -2759,8 +2750,8 @@ fn duration_number(duration: &Duration) -> Result<(String, u32)> {
         "zero" => 0.0,
         "inexpressible" | "complex" => {
             return Err(lily_error(format!(
-                "DurationException for durationObject {}: Could not determine durationNumber from {name}",
-                duration_repr(duration)
+                "DurationException: cannot write {name} duration ({} quarter notes) as one LilyPond value",
+                quarter_length_repr(duration.quarter_length())
             )));
         }
         "whole" => 1.0,
@@ -2774,8 +2765,8 @@ fn duration_number(duration: &Duration) -> Result<(String, u32)> {
     };
     if number == 0.0 {
         return Err(lily_error(format!(
-            "Cannot translate an object of zero duration {}",
-            duration_repr(duration)
+            "Cannot write a duration of {} quarter notes",
+            quarter_length_repr(duration.quarter_length())
         )));
     }
     let written = if number < 1.0 {
@@ -2794,13 +2785,6 @@ fn duration_number(duration: &Duration) -> Result<(String, u32)> {
         format!("{}", number as i64)
     };
     Ok((written, duration_dots(duration)))
-}
-
-fn duration_repr(duration: &Duration) -> String {
-    format!(
-        "<music21.duration.Duration {}>",
-        quarter_length_repr(duration.quarter_length())
-    )
 }
 
 /// `baseNameFromPitch`: the letter, with LilyPond's Dutch accidental.

@@ -28,7 +28,7 @@ pub struct Instrument {
 impl Default for Instrument {
     /// music21's bare `Instrument`, which says nothing about itself.
     fn default() -> Self {
-        Self::of_kind("Instrument").expect("music21's base class is in the table")
+        Self::of_kind("Instrument").expect("instrument table includes the generic instrument")
     }
 }
 

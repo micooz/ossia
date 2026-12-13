@@ -1,9 +1,9 @@
-use super::{unsupported_token, Measure, Syntax, VoiceRegion};
+use super::{unsupported_token, Measure, StaffVoices, Syntax, VoiceRegion};
 use crate::{SourceMap, TokenKind};
 use ossia_types::{LocationCapability, SourceSpan};
-use std::collections::{BTreeMap, HashSet};
+use std::collections::{BTreeMap, HashMap, HashSet};
 
-// music21 emits one named Voice expression per measure and uses an explicit
+// The Ossia converter emits one named Voice expression per measure and uses an explicit
 // staff-level bar after each parallel group. Refuse other structures rather than
 // inferring a measure timeline from an arbitrary sequence of contexts.
 pub(super) fn voices(
@@ -12,7 +12,7 @@ pub(super) fn voices(
     open: usize,
     end: usize,
     staff: usize,
-) -> Option<Vec<VoiceRegion>> {
+) -> Option<(Vec<VoiceRegion>, Vec<u32>)> {
     let t = &syntax.tokens;
     // Generated ensemble MIDI wraps the sequential staff in parallel
     // instrument and pedal voices. Only unwrap those silent controls.
@@ -53,6 +53,8 @@ pub(super) fn voices(
     let mut segment_count = 0;
     let mut context_parent = None;
     let mut stack: Vec<usize> = Vec::new();
+    let mut timing_only = Vec::new();
+    let mut has_skip = false;
     let mut metadata_voices = Vec::new();
     let mut repeats = Vec::new();
     let mut position = open + 1;
@@ -105,7 +107,14 @@ pub(super) fn voices(
             return None;
         }
         if syntax.depth[position] == base + repeats.len() && t[position].command() == Some("bar") {
-            if segment_count == 0 || t.get(position + 1)?.kind != TokenKind::String {
+            if segment_count == 0 {
+                if !has_skip {
+                    return None;
+                }
+                timing_only.push(number);
+            }
+            has_skip = false;
+            if t.get(position + 1)?.kind != TokenKind::String {
                 return None;
             }
             number = number.checked_add(1)?;
@@ -147,7 +156,7 @@ pub(super) fn voices(
             if t[brace + 1..limit - 1].iter().any(|token| {
                 unsupported_token(token)
                     || token.command().is_some_and(|cmd| {
-                        matches!(cmd, "bar" | "change")
+                        cmd == "bar"
                             || (!crate::pitch::known_command(cmd)
                                 && !matches!(
                                     cmd,
@@ -187,12 +196,14 @@ pub(super) fn voices(
         ) {
             return None;
         }
-        if (t[position].kind == TokenKind::Skip || t[position].command() == Some("skip"))
-            && !metadata_voices
+        if t[position].kind == TokenKind::Skip || t[position].command() == Some("skip") {
+            if !metadata_voices
                 .iter()
                 .any(|range| range.contains(&position))
-        {
-            return None;
+            {
+                return None;
+            }
+            has_skip = true;
         }
         if t[position].raw == "{" || t[position].raw == "<<" {
             stack.push(position);
@@ -204,7 +215,7 @@ pub(super) fn voices(
     if segment_count != 0 || number == 1 || by_name.is_empty() || !repeats.is_empty() {
         return None;
     }
-    Some(
+    Some((
         by_name
             .into_iter()
             .map(|(label, fragments)| {
@@ -220,7 +231,7 @@ pub(super) fn voices(
                 let first = music_fragments[0];
                 let last = *music_fragments.last().unwrap();
                 VoiceRegion {
-                    name: format!("@music21:{staff}:{label}"),
+                    name: format!("@segmented:{staff}:{label}"),
                     span: map.span(first.byte_start, last.byte_end).unwrap(),
                     music_span: first,
                     music_fragments,
@@ -231,5 +242,153 @@ pub(super) fn voices(
                 }
             })
             .collect(),
-    )
+        timing_only,
+    ))
 }
+
+// Keep a logical voice intact for pitch analysis, ties and playback. Only
+// staff-wide selections follow the notes to their printed staff.
+#[derive(Debug, Clone, Default)]
+pub(super) struct DisplaySpans {
+    pub split: HashSet<usize>,
+    pub by_staff: HashMap<usize, Vec<Measure>>,
+}
+
+// A converted voice can move to a sibling staff and back within its measure.
+// Resolve targets after walking the score, since the sibling may be declared later.
+pub(super) fn display_spans(
+    source: &str,
+    syntax: &Syntax,
+    voices: &[VoiceRegion],
+    staves: &[StaffVoices],
+    timing_only: &[(usize, u32)],
+) -> Option<DisplaySpans> {
+    let mut display = DisplaySpans::default();
+    let tokens = &syntax.tokens;
+    if !tokens.iter().any(|t| t.command() == Some("change")) {
+        return timing_only.is_empty().then_some(display);
+    }
+    let map = SourceMap::new(source);
+    let segmented: HashMap<_, _> = voices
+        .iter()
+        .filter(|v| !v.music_fragments.is_empty())
+        .map(|v| (&v.name, v))
+        .collect();
+    for home in staves {
+        for voice in home.voices.iter().filter_map(|name| segmented.get(name)) {
+            for measure in &voice.measures {
+                display.split_measure(&map, syntax, measure, home, staves)?;
+            }
+        }
+    }
+    // A timing skip in the control voice provides no selectable music.
+    // Require a real source span arriving from another staff for every such bar.
+    for &(staff, number) in timing_only {
+        if !display
+            .by_staff
+            .get(&staff)?
+            .iter()
+            .any(|m| m.measure_start == number)
+        {
+            return None;
+        }
+    }
+    Some(display)
+}
+
+impl DisplaySpans {
+    fn split_measure(
+        &mut self,
+        map: &SourceMap<'_>,
+        syntax: &Syntax,
+        measure: &Measure,
+        home: &StaffVoices,
+        staves: &[StaffVoices],
+    ) -> Option<()> {
+        let tokens = &syntax.tokens;
+        let start = tokens.partition_point(|t| t.byte_start < measure.span.byte_start);
+        let end = tokens.partition_point(|t| t.byte_start < measure.span.byte_end);
+        if !tokens[start..end]
+            .iter()
+            .any(|t| t.command() == Some("change"))
+        {
+            return Some(());
+        }
+        let group = home.piano_group?;
+        self.split.insert(measure.span.byte_start);
+        let mut staff = home;
+        let mut from = start;
+        let mut tuplets = Vec::new();
+        for i in start..=end {
+            // Tuplets preserve sequential order. Keep their braces out of the
+            // separate selection spans and reject changes in other nested music.
+            let change = i < end && tokens[i].command() == Some("change");
+            let open = i < end && matches!(tokens[i].command(), Some("tuplet" | "times"));
+            let close = tuplets.last() == Some(&i);
+            if i < end && !change && !open && !close {
+                continue;
+            }
+            // Voice setup can precede a move before the first rhythmic event.
+            // It must not create a selection of its own on the home staff.
+            if from < i
+                && tokens[from..i].iter().any(|t| {
+                    matches!(
+                        t.kind,
+                        TokenKind::Note | TokenKind::Drum | TokenKind::Rest | TokenKind::Skip
+                    ) || t.command() == Some("skip")
+                })
+            {
+                let span = map
+                    .span(tokens[from].byte_start, tokens[i - 1].byte_end)
+                    .ok()?;
+                self.by_staff
+                    .entry(staff.staff_index)
+                    .or_default()
+                    .push(Measure {
+                        span,
+                        ..measure.clone()
+                    });
+            }
+            if i == end {
+                break;
+            }
+            if close {
+                tuplets.pop();
+                from = i + 1;
+                continue;
+            }
+            if syntax.depth[i] != syntax.depth[start] + tuplets.len() {
+                return None;
+            }
+            if open {
+                let brace = i + 2;
+                if brace >= end || tokens[i + 1].kind != TokenKind::Num || tokens[brace].raw != "{"
+                {
+                    return None;
+                }
+                tuplets.push(syntax.close[brace].filter(|&close| close < end)?);
+                from = brace + 1;
+                continue;
+            }
+            if i + 3 >= end
+                || tokens[i + 1].raw != "Staff"
+                || tokens[i + 2].raw != "="
+                || !matches!(tokens[i + 3].kind, TokenKind::Ident | TokenKind::String)
+            {
+                return None;
+            }
+            let label = tokens[i + 3].raw.trim_matches('"');
+            let mut targets = staves.iter().filter(|s| s.label.as_deref() == Some(label));
+            staff = targets.next()?;
+            if targets.next().is_some() || staff.piano_group != Some(group) {
+                return None;
+            }
+            from = i + 4;
+        }
+        (staff.staff_index == home.staff_index).then_some(())
+    }
+}
+
+#[cfg(test)]
+#[path = "../../tests/index/segmented.rs"]
+mod tests;

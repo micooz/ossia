@@ -190,7 +190,7 @@ fn duration_type(name: &str) -> Result<DurationType> {
         "32th" => "32nd",
         other => other,
     };
-    DurationType::from_music21_name(name)
+    DurationType::from_name(name)
         .ok_or_else(|| import_error(format!("found unknown MusicXML type: {name}")))
 }
 
@@ -3397,7 +3397,7 @@ impl<'p, 'a, 'x> MeasureParser<'p, 'a, 'x> {
                     .ok_or_else(|| import_error("degree-value missing"))?;
                 let alter = parse_int(degree.child_text("degree-alter")).unwrap_or(0);
                 let modification = ChordStepModification::new(
-                    crate::chordsymbol::ChordStepModificationType::from_music21_name(
+                    crate::chordsymbol::ChordStepModificationType::from_name(
                         degree.child_text("degree-type"),
                     )?,
                     value.clamp(0, 255) as u8,

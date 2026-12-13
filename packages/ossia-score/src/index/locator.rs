@@ -1,7 +1,7 @@
 use super::ScoreIndex;
 use ossia_types::{AppError, ErrorCode, LocatedRegion, LocationCapability, Locator};
 
-/// Resolve only voices belonging to the explicitly requested staff; no cross-staff fallback.
+/// Resolve a named voice on its home staff or a staff-wide selection where notes are printed.
 pub fn resolve_locator(index: &ScoreIndex, locator: &Locator) -> Result<LocatedRegion, AppError> {
     if locator.measure_start == 0 || locator.measure_end < locator.measure_start {
         return Err(AppError::new(
@@ -41,6 +41,9 @@ pub fn resolve_locator(index: &ScoreIndex, locator: &Locator) -> Result<LocatedR
             }
         }
     } else {
+        let in_range = |m: &&super::Measure| {
+            m.measure_end >= locator.measure_start && m.measure_start <= locator.measure_end
+        };
         for name in names {
             if let Some(voice) = index.voice(name) {
                 if voice.capability != LocationCapability::Measure {
@@ -49,12 +52,19 @@ pub fn resolve_locator(index: &ScoreIndex, locator: &Locator) -> Result<LocatedR
                 spans.extend(
                     voice
                         .indexed_measures()
+                        .filter(in_range)
                         .filter(|m| {
-                            m.measure_end >= locator.measure_start
-                                && m.measure_start <= locator.measure_end
+                            locator.voice.is_some()
+                                || !index.display.split.contains(&m.span.byte_start)
                         })
                         .map(|m| m.span),
                 );
+            }
+        }
+        if locator.voice.is_none() {
+            if let Some(display) = index.display.by_staff.get(&staff.staff_index) {
+                spans.extend(display.iter().filter(in_range).map(|m| m.span));
+                spans.sort_by_key(|span| span.byte_start);
             }
         }
     }

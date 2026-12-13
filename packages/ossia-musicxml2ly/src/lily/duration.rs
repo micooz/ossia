@@ -1,20 +1,19 @@
 use crate::{defaults::FloatType, duration::Duration};
 
-/// music21's name for a duration's value: `complex` for one of several
-/// values and `zero` for none.
+/// Classifies a written duration as a single value, `complex`, or `zero`.
 pub(super) fn duration_type(duration: &Duration) -> String {
     let values = duration.written_values();
     match values.as_slice() {
         [] => "zero".to_string(),
         [one] => one.duration_type().map_or_else(
             || "inexpressible".to_string(),
-            |value| value.music21_name().to_string(),
+            |value| value.name().to_string(),
         ),
         _ => "complex".to_string(),
     }
 }
 
-/// The dots of a duration's first value: music21's `dots`.
+/// Counts dots on the first written value.
 pub(super) fn duration_dots(duration: &Duration) -> u32 {
     duration
         .written_values()
@@ -22,8 +21,7 @@ pub(super) fn duration_dots(duration: &Duration) -> u32 {
         .map_or(0, |value| value.dots())
 }
 
-/// A length as music21's `repr` writes it: a float, or a fraction where
-/// music21 keeps one.
+/// Formats quarter-note lengths with nonbinary subdivisions as fractions.
 pub(super) fn quarter_length_repr(length: FloatType) -> String {
     match crate::duration::limited_fraction(length, 65535) {
         Some((numerator, denominator))
