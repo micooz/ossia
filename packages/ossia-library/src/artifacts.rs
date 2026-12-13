@@ -397,15 +397,14 @@ impl Library {
             }
             OutputFormat::Wav => {
                 let render = self.audio_render(engine, &snapshot, checked, context)?;
-                let mut playback = self.audio_playback(&snapshot, &render, request.audio_range)?;
-                if let Some(settings) = settings {
-                    for note in &mut playback.notes {
-                        if let Some(instrument) = settings.instruments.get(&note.part_id) {
-                            note.instrument = *instrument;
-                        }
-                    }
-                }
-                engine.render_wav(&playback, context)?
+                self.render_audio_output(
+                    engine,
+                    &snapshot,
+                    &render,
+                    request.audio_range,
+                    settings,
+                    context,
+                )?
             }
         };
         context.report_progress("writing", None);

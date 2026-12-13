@@ -53,7 +53,25 @@ impl Library {
         Ok(render)
     }
 
-    pub(crate) fn audio_playback(
+    pub(crate) fn render_audio_output(
+        &self,
+        engine: &dyn EngineBackend,
+        snapshot: &SourceSnapshot,
+        render: &RenderManifest,
+        range: Option<MeasureRange>,
+        settings: Option<&ScoreSettings>,
+        context: &RunContext,
+    ) -> Result<Vec<u8>> {
+        let mut playback = self.audio_playback(snapshot, render, range)?;
+        if let Some(settings) = settings {
+            apply_instruments(&mut playback.notes, settings);
+        }
+        let mut context = context.clone();
+        context.audio_excerpt = range.is_some();
+        engine.render_wav(&playback, &context)
+    }
+
+    fn audio_playback(
         &self,
         snapshot: &SourceSnapshot,
         render: &RenderManifest,
@@ -114,7 +132,9 @@ fn clip_playback(
             let start = note.start_seconds.max(bounds.start);
             let end = (note.start_seconds + note.duration_seconds).min(bounds.end);
             (start < end).then_some(PlaybackNote {
-                start_seconds: start - bounds.start,
+                // Preserve an earlier onset so the renderer can suppress one-shot
+                // attacks after applying the user's actual sample-bank overrides.
+                start_seconds: note.start_seconds - bounds.start,
                 duration_seconds: end - start,
                 ..note
             })
@@ -129,6 +149,17 @@ fn clip_playback(
         groups: Vec::new(),
         systems: Vec::new(),
     })
+}
+
+fn apply_instruments(notes: &mut [PlaybackNote], settings: &ScoreSettings) {
+    // Part IDs can be reused after edits. Preserve the meaning of each key.
+    for note in notes {
+        if let Some(&instrument) = settings.instruments.get(&note.part_id) {
+            if note.instrument.compatible_with(instrument) {
+                note.instrument = instrument;
+            }
+        }
+    }
 }
 
 #[cfg(test)]

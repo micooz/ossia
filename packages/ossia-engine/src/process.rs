@@ -30,6 +30,8 @@ pub struct RunContext {
     pub model_service: Option<String>,
     /// Parameters for the selected audio transcription service.
     pub audio_options: Option<ossia_types::AudioOptions>,
+    /// Limit WAV output to the clipped playback timeline, including a short final fade.
+    pub audio_excerpt: bool,
     /// Converter for MusicXML input and intermediates.
     pub musicxml_converter: Option<ossia_types::MusicXmlConverter>,
     /// Settings for converting MIDI to notation.
@@ -54,6 +56,7 @@ impl RunContext {
             cancellation: Cancellation::default(),
             model_service: None,
             audio_options: None,
+            audio_excerpt: false,
             midi_notation: None,
             notation_title: None,
             beat_this_model_dir: None,

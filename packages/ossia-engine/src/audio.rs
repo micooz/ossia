@@ -2,7 +2,7 @@ use super::RunContext;
 use ossia_types::{AppError, ErrorCode, ScorePlayback};
 use serde::Deserialize;
 use std::{
-    collections::HashMap,
+    collections::{BTreeSet, HashMap},
     fs,
     io::Cursor,
     path::{Component, Path},
@@ -20,14 +20,41 @@ const CHUNK_FRAMES: usize = 4_096;
 struct Catalog {
     instruments: HashMap<String, Instrument>,
 }
+#[derive(Default, Deserialize)]
+#[serde(rename_all = "lowercase")]
+enum Mapping {
+    #[default]
+    Nearest,
+    Exact,
+}
+
 #[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct ChokeGroup {
+    targets: Vec<u8>,
+    triggers: Vec<u8>,
+    fade_ms: u16,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
 struct Instrument {
+    #[serde(default)]
+    mapping: Mapping,
+    #[serde(default)]
+    one_shot: bool,
+    release_ms: Option<u16>,
+    #[serde(default)]
+    choke_groups: Vec<ChokeGroup>,
     #[serde(default = "default_gain")]
     gain: f32,
     samples: Vec<Sample>,
 }
 #[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
 struct Sample {
+    min_velocity: Option<u8>,
+    max_velocity: Option<u8>,
     pitch: u8,
     ogg: String,
 }
@@ -45,6 +72,96 @@ struct NotePlan {
     hold_frames: usize,
     stop_frames: usize,
     pitch_step: f64,
+    release: Option<f32>,
+    choke: Option<(usize, usize)>,
+}
+
+impl Instrument {
+    // Choose the root first. An absent layer must not redirect a note to a
+    // different root. Equal-distance ties and repeated takes use catalog order.
+    fn select(
+        &self,
+        pitch: u8,
+        velocity: u8,
+        rotations: &mut HashMap<usize, usize>,
+    ) -> Result<&Sample, AppError> {
+        let root = match self.mapping {
+            Mapping::Exact => pitch,
+            Mapping::Nearest => {
+                self.samples
+                    .iter()
+                    .min_by_key(|s| pitch.abs_diff(s.pitch))
+                    .unwrap()
+                    .pitch
+            }
+        };
+        let matches = self
+            .samples
+            .iter()
+            .enumerate()
+            .filter(|(_, sample)| {
+                sample.pitch == root
+                    && match (sample.min_velocity, sample.max_velocity) {
+                        (None, None) => true,
+                        (Some(low), Some(high)) => {
+                            low > 0 && high <= 127 && (low..=high).contains(&velocity)
+                        }
+                        _ => false,
+                    }
+            })
+            .collect::<Vec<_>>();
+        let Some(&(first, _)) = matches.first() else {
+            return Err(audio_error(format!(
+                "missing sample for MIDI key {pitch}, velocity {velocity}"
+            )));
+        };
+        if matches.len() == 1 {
+            return Ok(&self.samples[first]);
+        }
+        let counter = rotations.entry(first).or_default();
+        let take = matches[*counter % matches.len()].1;
+        *counter += 1;
+        Ok(take)
+    }
+}
+
+fn read_catalog(audio_root: &Path) -> Result<Catalog, AppError> {
+    let manifest_path = audio_root.join("manifest.json");
+    let bytes = fs::read(&manifest_path).map_err(|e| {
+        audio_error(format!(
+            "cannot read audio catalog {}: {e}",
+            manifest_path.display()
+        ))
+    })?;
+    serde_json::from_slice(&bytes).map_err(|e| {
+        audio_error(format!(
+            "invalid audio catalog {}: {e}",
+            manifest_path.display()
+        ))
+    })
+}
+
+/// Report unrecorded trigger keys without changing the score or transposing a sample.
+pub(crate) fn missing_keys(
+    audio_root: &Path,
+    mut keys: BTreeSet<(&'static str, u8)>,
+) -> Result<BTreeSet<(&'static str, u8)>, AppError> {
+    // MIDI-only notation does not require an installed audio catalog.
+    if !keys.is_empty()
+        && audio_root
+            .join("manifest.json")
+            .try_exists()
+            .map_err(crate::io_error)?
+    {
+        let catalog = read_catalog(audio_root)?;
+        keys.retain(|(name, key)| {
+            catalog.instruments.get(*name).is_none_or(|bank| {
+                matches!(bank.mapping, Mapping::Exact)
+                    && !bank.samples.iter().any(|s| s.pitch == *key)
+            })
+        });
+    }
+    Ok(keys)
 }
 
 fn default_gain() -> f32 {
@@ -106,11 +223,11 @@ fn seconds_to_frames(seconds: f64) -> Result<usize, AppError> {
     Ok(frames as usize)
 }
 
-fn release_gain(elapsed: f32, hold_seconds: f32) -> f32 {
+fn release_gain(elapsed: f32, hold_seconds: f32, release_seconds: f32) -> f32 {
     if elapsed <= hold_seconds {
         return MASTER_GAIN;
     }
-    let release = ((elapsed - hold_seconds) / RELEASE_SECONDS).min(1.0);
+    let release = ((elapsed - hold_seconds) / release_seconds).min(1.0);
     MASTER_GAIN * (0.001 / MASTER_GAIN).powf(release)
 }
 
@@ -132,14 +249,14 @@ pub(crate) fn render_wav_with_gains(
     playback: &ScorePlayback,
     audio_root: &Path,
     context: &RunContext,
-    gains: Option<&[f32]>,
+    velocity_gains: Option<&[f32]>,
 ) -> Result<Vec<u8>, AppError> {
     if playback.notes.is_empty() {
         return Err(AppError::unsupported(
             "audio output requires at least one sounding note",
         ));
     }
-    if gains.is_some_and(|gains| {
+    if velocity_gains.is_some_and(|gains| {
         gains.len() != playback.notes.len()
             || gains
                 .iter()
@@ -149,21 +266,11 @@ pub(crate) fn render_wav_with_gains(
     }
 
     context.check()?;
-    let manifest_path = audio_root.join("manifest.json");
-    let bytes = fs::read(&manifest_path).map_err(|e| {
-        audio_error(format!(
-            "cannot read audio catalog {}: {e}",
-            manifest_path.display()
-        ))
-    })?;
-    let catalog: Catalog = serde_json::from_slice(&bytes).map_err(|e| {
-        audio_error(format!(
-            "invalid audio catalog {}: {e}",
-            manifest_path.display()
-        ))
-    })?;
+    let catalog = read_catalog(audio_root)?;
     let mut sample_names = Vec::<&str>::new();
-    let mut plans = Vec::with_capacity(playback.notes.len());
+    let mut plans = Vec::<NotePlan>::with_capacity(playback.notes.len());
+    let mut rotations = HashMap::new();
+    let mut ringing = HashMap::<(&str, &str, usize), Vec<usize>>::new();
     for (index, note) in playback.notes.iter().enumerate() {
         let instrument = note.instrument.catalog_key();
         let bank = catalog
@@ -173,17 +280,24 @@ pub(crate) fn render_wav_with_gains(
             .ok_or_else(|| {
                 audio_error(format!(
                     "{instrument} samples missing in {}",
-                    manifest_path.display()
+                    audio_root.join("manifest.json").display()
                 ))
             })?;
         if !bank.gain.is_finite() || bank.gain <= 0.0 {
             return Err(audio_error(format!("invalid {instrument} sample gain")));
         }
-        let entry = bank
-            .samples
-            .iter()
-            .min_by_key(|s| (i16::from(note.pitch) - i16::from(s.pitch)).unsigned_abs())
-            .unwrap();
+        // The left edge of a measure excerpt may intersect an earlier note.
+        // Skip previous one-shots before they can consume a take or mute another voice.
+        if context.audio_excerpt && note.start_seconds < 0.0 && bank.one_shot {
+            continue;
+        }
+        let velocity = note.velocity.unwrap_or(80);
+        let part = note.part_id.as_str();
+        let entry = bank.select(
+            note.pitch,
+            velocity,
+            rotations.entry((part, instrument)).or_default(),
+        )?;
         let name = entry.ogg.as_str();
         let sample_pitch = entry.pitch;
         let sample =
@@ -200,11 +314,35 @@ pub(crate) fn render_wav_with_gains(
             note.duration_seconds.max(f64::from(MIN_NOTE_SECONDS))
         } as f32;
         let hold_frames = seconds_to_frames(f64::from(hold_seconds))?;
-        let stop_frames = seconds_to_frames(f64::from(
-            hold_seconds + RELEASE_SECONDS + STOP_TAIL_SECONDS,
-        ))?;
+        let release = bank
+            .release_ms
+            .map_or(RELEASE_SECONDS, |ms| f32::from(ms) / 1000.0);
+        let stop_frames = seconds_to_frames(f64::from(hold_seconds + release + STOP_TAIL_SECONDS))?;
+        for (group_id, group) in bank.choke_groups.iter().enumerate() {
+            let key = (part, instrument, group_id);
+            if group.triggers.contains(&sample_pitch) {
+                let fade = seconds_to_frames(f64::from(group.fade_ms) / 1000.0)?;
+                if let Some(active) = ringing.remove(&key) {
+                    for previous in active {
+                        plans[previous].choke = Some((start_frame, fade));
+                    }
+                }
+            }
+            if group.targets.contains(&sample_pitch) {
+                ringing.entry(key).or_default().push(plans.len());
+            }
+        }
+        // Beat detection supplies velocity gains for unlayered samples. A
+        // layered recording uses the same dynamics as browser playback once.
+        let dynamics = if entry.min_velocity.is_some() {
+            (f32::from(velocity) / 127.0).sqrt()
+        } else {
+            velocity_gains.map_or(1.0, |gains| gains[index])
+        };
         plans.push(NotePlan {
-            gain: bank.gain * gains.map_or(1.0, |gains| gains[index]),
+            release: (!bank.one_shot).then_some(release),
+            choke: None,
+            gain: bank.gain * dynamics,
             sample,
             start_frame,
             hold_frames,
@@ -235,7 +373,33 @@ pub(crate) fn render_wav_with_gains(
         .fold(0.0f64, f64::max);
     let duration = playback.duration_seconds.max(note_end_seconds).max(0.0)
         + f64::from(RELEASE_SECONDS + STOP_TAIL_SECONDS);
-    let frames = seconds_to_frames(duration)?;
+    let mut frames = seconds_to_frames(duration)?;
+    for plan in &mut plans {
+        if plan.release.is_none() {
+            let sample = &samples[plan.sample];
+            plan.stop_frames = seconds_to_frames(
+                (sample.samples.len() / sample.channels) as f64
+                    / f64::from(sample.rate)
+                    / plan.pitch_step,
+            )?;
+        }
+        if let Some((choke, fade)) = plan.choke {
+            plan.stop_frames = plan
+                .stop_frames
+                .min(choke.saturating_sub(plan.start_frame) + fade);
+        }
+        if plan.release.is_none_or(|seconds| seconds > RELEASE_SECONDS) {
+            frames = frames.max(plan.start_frame.saturating_add(plan.stop_frames));
+        }
+    }
+    // The library clips attacks to the selected measures. Fade their combined
+    // tails at the right boundary, without truncating a full-score export.
+    let excerpt_fade = if context.audio_excerpt {
+        frames = seconds_to_frames(playback.duration_seconds)?;
+        frames.min(OUTPUT_RATE as usize / 100)
+    } else {
+        0
+    };
     let data_bytes = frames
         .checked_mul(usize::from(OUTPUT_CHANNELS))
         .and_then(|value| value.checked_mul(2))
@@ -302,14 +466,37 @@ pub(crate) fn render_wav_with_gains(
                 let right = (f32::from(sample.samples[right_index]) * (1.0 - fraction)
                     + f32::from(sample.samples[next_right]) * fraction)
                     / 32_768.0;
-                let gain = release_gain(
-                    local as f32 / OUTPUT_RATE as f32,
-                    plan.hold_frames as f32 / OUTPUT_RATE as f32,
-                );
+                let mut gain = plan.release.map_or(MASTER_GAIN, |release| {
+                    release_gain(
+                        local as f32 / OUTPUT_RATE as f32,
+                        plan.hold_frames as f32 / OUTPUT_RATE as f32,
+                        release,
+                    )
+                });
+                if let Some((choke, fade)) = plan.choke {
+                    if frame >= choke {
+                        gain *= 1.0 - (frame - choke) as f32 / fade as f32;
+                    }
+                }
                 let gain = gain * plan.gain;
                 let offset = (frame - start) * 2;
                 mixed[offset] += left * gain;
                 mixed[offset + 1] += right * gain;
+            }
+        }
+        if start + count > frames - excerpt_fade {
+            for (index, frame) in mixed[..count * 2]
+                .as_chunks_mut::<2>()
+                .0
+                .iter_mut()
+                .enumerate()
+            {
+                let remaining = frames - (start + index + 1);
+                if remaining < excerpt_fade {
+                    let gain = remaining as f32 / excerpt_fade as f32;
+                    frame[0] *= gain;
+                    frame[1] *= gain;
+                }
             }
         }
         for sample in &mixed[..count * 2] {

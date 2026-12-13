@@ -25,6 +25,8 @@ fn playback(notes: Vec<PlaybackNote>) -> ScorePlayback {
 #[test]
 fn renders_stereo_pcm_wav_with_audible_piano_samples() {
     let timeline = playback(vec![PlaybackNote {
+        unpitched: None,
+        velocity: None,
         ornament_anchor: None,
         part_id: "part".into(),
         instrument: SampleInstrument::Piano,
@@ -69,6 +71,8 @@ fn renders_each_bundled_instrument_with_its_own_samples() {
         SampleInstrument::Ukulele,
     ] {
         let timeline = playback(vec![PlaybackNote {
+            unpitched: None,
+            velocity: None,
             ornament_anchor: None,
             part_id: "part".into(),
             instrument,
@@ -99,6 +103,8 @@ fn catalog_gain_scales_rendered_samples() {
     let render = |instrument| {
         let bytes = render_wav(
             &playback(vec![PlaybackNote {
+                unpitched: None,
+                velocity: None,
                 ornament_anchor: None,
                 part_id: "part".into(),
                 instrument,
@@ -138,6 +144,8 @@ fn honours_cancellation_while_mixing() {
     context.cancellation.cancel();
     let error = render_wav(
         &playback(vec![PlaybackNote {
+            unpitched: None,
+            velocity: None,
             ornament_anchor: None,
             part_id: "part".into(),
             instrument: SampleInstrument::Piano,
@@ -156,6 +164,8 @@ fn honours_cancellation_while_mixing() {
 fn reports_missing_catalog_and_corrupt_sample_paths() {
     let dir = tempfile::tempdir().unwrap();
     let timeline = playback(vec![PlaybackNote {
+        unpitched: None,
+        velocity: None,
         ornament_anchor: None,
         part_id: "part".into(),
         instrument: SampleInstrument::Piano,
@@ -174,4 +184,306 @@ fn reports_missing_catalog_and_corrupt_sample_paths() {
     std::fs::write(dir.path().join("bad.ogg"), b"not audio").unwrap();
     let error = render_wav(&timeline, dir.path(), &RunContext::default()).unwrap_err();
     assert!(error.message.contains("bad.ogg"));
+}
+
+fn stroke(pitch: u8, velocity: u8, start_seconds: f64) -> PlaybackNote {
+    PlaybackNote {
+        unpitched: ossia_types::DrumSound::from_midi(pitch).map(Into::into),
+        velocity: Some(velocity),
+        ornament_anchor: None,
+        part_id: "kit".into(),
+        instrument: SampleInstrument::Drums,
+        pitch,
+        start_seconds,
+        duration_seconds: 0.02,
+    }
+}
+
+// Distinct long samples keep these tests independent of the installed drum recordings.
+fn drum_catalog() -> tempfile::TempDir {
+    let root = tempfile::tempdir().unwrap();
+    for key in ["A3", "A4", "A5"] {
+        let file = format!("{key}.ogg");
+        std::fs::copy(
+            audio_root().join("salamander").join(&file),
+            root.path().join(file),
+        )
+        .unwrap();
+    }
+    std::fs::write(
+        root.path().join("manifest.json"),
+        r#"{"instruments":{"drums":{
+        "mapping":"exact","oneShot":true,
+        "chokeGroups":[{"targets":[46],"triggers":[42,44],"fadeMs":12}],
+        "samples":[
+        {"pitch":36,"minVelocity":1,"maxVelocity":127,"ogg":"A3.ogg"},
+        {"pitch":38,"minVelocity":1,"maxVelocity":64,"ogg":"A3.ogg"},
+        {"pitch":38,"minVelocity":65,"maxVelocity":127,"ogg":"A4.ogg"},
+        {"pitch":38,"minVelocity":65,"maxVelocity":127,"ogg":"A5.ogg"},
+        {"pitch":42,"minVelocity":1,"maxVelocity":127,"ogg":"A4.ogg"},
+        {"pitch":44,"minVelocity":1,"maxVelocity":127,"ogg":"A5.ogg"},
+        {"pitch":46,"minVelocity":1,"maxVelocity":127,"ogg":"A3.ogg"}
+    ]}}}"#,
+    )
+    .unwrap();
+    root
+}
+
+fn render_strokes(root: &std::path::Path, notes: Vec<PlaybackNote>) -> Vec<i16> {
+    let bytes = render_wav(&playback(notes), root, &RunContext::default()).unwrap();
+    hound::WavReader::new(Cursor::new(bytes))
+        .unwrap()
+        .samples::<i16>()
+        .map(Result::unwrap)
+        .collect()
+}
+
+#[test]
+fn drums_require_exact_keys_and_velocity_layers() {
+    let root = drum_catalog();
+    for (pitch, velocity) in [(37, 80), (38, 0), (38, 128)] {
+        let notes = playback(vec![stroke(pitch, velocity, 0.0)]);
+        assert!(render_wav(&notes, root.path(), &RunContext::default()).is_err());
+    }
+    let hit = |key, velocity| render_strokes(root.path(), vec![stroke(key, velocity, 0.0)]);
+    assert!(hit(38, 64) == hit(46, 64));
+    assert!(hit(38, 65) == hit(42, 65));
+    assert!(hit(38, 65) != hit(38, 127));
+    let mut default = stroke(38, 80, 0.0);
+    default.velocity = None;
+    assert!(render_strokes(root.path(), vec![default]) == hit(38, 80));
+}
+
+#[test]
+fn drums_rotate_per_layer_in_manifest_order_and_ring_past_note_off() {
+    let root = drum_catalog();
+    let render = |keys: [u8; 4]| {
+        render_strokes(
+            root.path(),
+            vec![
+                stroke(keys[0], 65, 0.0),
+                stroke(keys[1], 45, 0.125),
+                stroke(keys[2], 110, 0.25),
+                stroke(keys[3], 110, 0.375),
+            ],
+        )
+    };
+    let attacks = render([38; 4]);
+    assert!(attacks == render([42, 36, 44, 42]));
+    assert!(attacks[2 * 44_100..].iter().any(|v| *v != 0));
+}
+
+#[test]
+fn closed_and_pedal_hats_choke_all_open_tails_only_on_the_same_kit() {
+    let root = drum_catalog();
+    for key in [42, 44] {
+        let closing = stroke(key, 90, 0.25);
+        let mut notes = vec![stroke(46, 90, 0.0), stroke(46, 90, 0.125), closing.clone()];
+        let choked = render_strokes(root.path(), notes.clone());
+        let closed = render_strokes(root.path(), vec![closing]);
+        let after = 2 * 44_100 * 27 / 100;
+        assert!(choked[after..] == closed[after..]);
+        assert!(choked[..after] != closed[..after]);
+        notes[2].part_id = "other".into();
+        let ringing = render_strokes(root.path(), notes);
+        assert!(ringing[after..] != closed[after..]);
+    }
+}
+
+#[test]
+fn bundled_drums_cover_all_recorded_keys_and_velocity_boundaries() {
+    let catalog: serde_json::Value =
+        serde_json::from_slice(&std::fs::read(audio_root().join("manifest.json")).unwrap())
+            .unwrap();
+    let samples = catalog["instruments"]["drums"]["samples"]
+        .as_array()
+        .unwrap();
+    let mut notes = Vec::new();
+    let keys = samples
+        .iter()
+        .map(|s| s["pitch"].as_u64().unwrap() as u8)
+        .collect::<std::collections::BTreeSet<_>>();
+    // Recording coverage is independent of LilyPond's larger notation vocabulary.
+    for key in [36, 38, 42, 44, 46, 49, 51] {
+        assert!(keys.contains(&key));
+    }
+    for key in keys {
+        assert!(ossia_types::DrumSound::from_midi(key).is_some());
+        for velocity in 1..=127 {
+            let matches = samples
+                .iter()
+                .filter(|sample| {
+                    sample["pitch"] == key
+                        && sample["minVelocity"].as_u64().unwrap() <= velocity
+                        && sample["maxVelocity"].as_u64().unwrap() >= velocity
+                })
+                .count();
+            assert!(matches > 0, "missing MIDI key {key}, velocity {velocity}");
+            if matches!(key, 38 | 42) {
+                assert!(
+                    matches >= 2,
+                    "missing repeated takes for key {key}, velocity {velocity}"
+                );
+            }
+        }
+        let layers = samples
+            .iter()
+            .filter(|sample| sample["pitch"] == key)
+            .map(|sample| sample["minVelocity"].as_u64().unwrap())
+            .collect::<std::collections::BTreeSet<_>>();
+        assert!(layers.len() >= 3, "missing layers for key {key}");
+        notes.push(stroke(key, 80, notes.len() as f64 * 0.125));
+    }
+    let count = notes.len();
+    let samples = render_strokes(&audio_root(), notes);
+    assert!(samples
+        .chunks(2 * 44100 / 8)
+        .take(count)
+        .all(|segment| segment.iter().any(|value| *value != 0)));
+}
+
+#[test]
+fn excerpt_fades_the_mix_at_the_requested_boundary() {
+    let root = drum_catalog();
+    let mut timeline = playback(vec![stroke(46, 110, 0.0), stroke(38, 80, 0.495)]);
+    timeline.duration_seconds = 0.5;
+    let whole = render_strokes(root.path(), timeline.notes.clone());
+    let mut context = RunContext::default();
+    context.audio_excerpt = true;
+    let bytes = render_wav(&timeline, root.path(), &context).unwrap();
+    let excerpt = hound::WavReader::new(Cursor::new(bytes))
+        .unwrap()
+        .samples::<i16>()
+        .map(Result::unwrap)
+        .collect::<Vec<_>>();
+    assert_eq!(excerpt.len(), 44_100);
+    let fade = excerpt.len() - 441 * 2;
+    assert!(excerpt[..fade] == whole[..fade]);
+    assert!(excerpt[fade..] != whole[fade..excerpt.len()]);
+    assert_eq!(&excerpt[excerpt.len() - 2..], &[0; 2]);
+}
+
+#[test]
+fn bundled_backbeat_keeps_headroom_and_audible_cymbal_tail() {
+    let mut notes = Vec::new();
+    for beat in 0..8 {
+        let start = f64::from(beat) * 0.25;
+        notes.push(stroke(42, 82, start));
+        if beat % 2 == 0 {
+            notes.push(stroke(if beat % 4 == 0 { 36 } else { 38 }, 105, start));
+        }
+    }
+    notes.push(stroke(49, 110, 2.0));
+    let samples = render_strokes(&audio_root(), notes);
+    assert!(samples
+        .iter()
+        .all(|value| !matches!(*value, i16::MIN | i16::MAX)));
+    assert!(samples[3 * 44_100 * 2..]
+        .iter()
+        .any(|v| v.unsigned_abs() > 16));
+}
+
+#[test]
+fn melodic_bank_can_rotate_layered_transposed_one_shots_and_choke_by_root() {
+    let root = drum_catalog();
+    std::fs::write(
+        root.path().join("manifest.json"),
+        r#"{"instruments":{"guitar":{
+        "oneShot":true,
+        "chokeGroups":[{"targets":[60],"triggers":[72],"fadeMs":40}],
+        "samples":[
+            {"pitch":60,"minVelocity":1,"maxVelocity":70,"ogg":"A3.ogg"},
+            {"pitch":60,"minVelocity":71,"maxVelocity":127,"ogg":"A4.ogg"},
+            {"pitch":60,"minVelocity":71,"maxVelocity":127,"ogg":"A5.ogg"},
+            {"pitch":72,"ogg":"A5.ogg"}
+        ]}}}"#,
+    )
+    .unwrap();
+    let note = |pitch, velocity, time| PlaybackNote {
+        instrument: SampleInstrument::Guitar,
+        unpitched: None,
+        ..stroke(pitch, velocity, time)
+    };
+    let render = |notes| render_strokes(root.path(), notes);
+    let first = note(61, 71, 0.0);
+    let second = note(61, 105, 0.125);
+    let mute = note(73, 90, 0.25);
+    let single = render(vec![first.clone()]);
+    let layered = render(vec![first.clone(), second.clone()]);
+    assert!(layered[..11024] == single[..11024]);
+    assert!(layered != render(vec![note(61, 70, 0.), second.clone()]));
+    let ring = render(vec![first, second, mute.clone()]);
+    let muted = render(vec![mute]);
+    assert!(ring[24_000..25_000] != muted[24_000..25_000]);
+    assert!(ring[26_000..] == muted[26_000..]);
+    assert!(single.len() > 2 * 44_100);
+    assert!(single.len() < render(vec![note(60, 71, 0.)]).len());
+}
+
+#[test]
+fn unlayered_defaults_preserve_tuning_gain_and_release_independently_of_mapping() {
+    let root = drum_catalog();
+    let render = |mut bank: serde_json::Value, pitch, velocity| {
+        bank["samples"] = serde_json::json!([{"pitch":60,"ogg":"A4.ogg"}]);
+        let catalog = serde_json::json!({"instruments":{"violin":bank}});
+        std::fs::write(root.path().join("manifest.json"), catalog.to_string()).unwrap();
+        render_strokes(
+            root.path(),
+            vec![PlaybackNote {
+                instrument: SampleInstrument::Violin,
+                unpitched: None,
+                ..stroke(pitch, velocity, 0.)
+            }],
+        )
+    };
+    let default = render(serde_json::json!({}), 60, 30);
+    assert!(
+        default
+            == render(
+                serde_json::json!({"mapping":"exact","oneShot":false,"releaseMs":350}),
+                60,
+                127
+            )
+    );
+    assert!(default != render(serde_json::json!({}), 61, 30));
+    let short = render(serde_json::json!({"releaseMs":40}), 60, 30);
+    assert!(short[12_000..].iter().all(|v| *v == 0));
+    assert!(default[12_000..].iter().any(|v| *v != 0));
+}
+
+#[test]
+fn excerpt_skips_prior_one_shots_before_rotation_but_keeps_gated_notes() {
+    let root = drum_catalog();
+    std::fs::write(
+        root.path().join("manifest.json"),
+        r#"{"instruments":{
+            "guitar":{"oneShot":true,"samples":[{"pitch":60,"ogg":"A3.ogg"},{"pitch":60,"ogg":"A4.ogg"}]},
+            "violin":{"samples":[{"pitch":60,"ogg":"A5.ogg"}]}
+        }}"#,
+    ).unwrap();
+    let note = |instrument, start_seconds| PlaybackNote {
+        instrument,
+        start_seconds,
+        duration_seconds: 0.15,
+        unpitched: None,
+        ..stroke(60, 80, 0.0)
+    };
+    let mut context = RunContext::default();
+    context.audio_excerpt = true;
+    let render = |notes| {
+        let mut timeline = playback(notes);
+        timeline.duration_seconds = 0.5;
+        render_wav(&timeline, root.path(), &context).unwrap()
+    };
+    let earlier = note(SampleInstrument::Guitar, -0.2);
+    let next = note(SampleInstrument::Guitar, 0.25);
+    let held = note(SampleInstrument::Violin, -0.2);
+    let actual = render(vec![earlier.clone(), held, next.clone()]);
+    assert!(actual == render(vec![note(SampleInstrument::Violin, 0.0), next.clone()]));
+    assert!(actual != render(vec![next]));
+    let silent = render(vec![earlier]);
+    assert!(hound::WavReader::new(Cursor::new(silent))
+        .unwrap()
+        .samples::<i16>()
+        .all(|value| value.unwrap() == 0));
 }
