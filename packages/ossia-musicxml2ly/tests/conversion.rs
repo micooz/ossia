@@ -1237,3 +1237,30 @@ fn ambiguous_or_non_kit_instruments_keep_their_notation() {
         );
     }
 }
+
+#[test]
+fn reports_omitted_tempo_and_conflicting_note_lengths_at_the_written_measure() {
+    let score = r#"<score-partwise>
+      <part-list><score-part id="V"><part-name>Voice</part-name></score-part></part-list>
+      <part id="V"><measure number="7b"><attributes><divisions>8</divisions></attributes>
+        <direction><direction-type><metronome><beat-unit>quarter</beat-unit>
+          <per-minute>ca. 100</per-minute></metronome></direction-type></direction>
+        <note><grace/><pitch><step>B</step><octave>3</octave></pitch><type>16th</type></note>
+        <note><pitch><step>C</step><octave>4</octave></pitch><duration>8</duration><type>half</type></note>
+        <note><pitch><step>D</step><octave>4</octave></pitch><duration>8</duration><type>half</type></note>
+      </measure></part></score-partwise>"#;
+    let result = convert_with_diagnostics(score, Options::default()).unwrap();
+    let losses: Vec<_> = result
+        .diagnostics
+        .iter()
+        .map(|d| (d.measure.as_deref(), d.feature))
+        .collect();
+    assert_eq!(
+        losses,
+        [(Some("7b"), "per-minute"), (Some("7b"), "duration")]
+    );
+
+    let consistent = score.replace("ca. 100", "100").replace("half", "quarter");
+    let result = convert_with_diagnostics(&consistent, Options::default()).unwrap();
+    assert!(result.diagnostics.is_empty(), "{:?}", result.diagnostics);
+}

@@ -2550,6 +2550,19 @@ impl<'p, 'a, 'x> MeasureParser<'p, 'a, 'x> {
         duration.add_duration_tuple(kind, dots);
         duration.set_tuplets(tuplets);
         if (duration.quarter_length() - quarter_length).abs() > 1e-7 {
+            // Grace notes and full-measure rests can legitimately have
+            // different written and elapsed lengths.
+            if element.find("duration").is_some()
+                && element.find("grace").is_none()
+                && !element
+                    .find("rest")
+                    .is_some_and(|r| r.get("measure") == Some("yes"))
+            {
+                self.loss(
+                    "duration",
+                    "Written note value differs from the encoded duration and may change playback timing",
+                );
+            }
             duration.set_linked(false);
             duration.set_quarter_length(quarter_length)?;
         }
@@ -3153,6 +3166,14 @@ impl<'p, 'a, 'x> MeasureParser<'p, 'a, 'x> {
             }
             "metronome" => {
                 let tempo = metronome(specific, placement_of(direction))?;
+                if specific.find("per-minute").is_some()
+                    && matches!(&tempo, StreamElement::MetronomeMark(mark) if mark.number().is_none())
+                {
+                    self.loss(
+                        "per-minute",
+                        "Could not preserve the metronome marking as a numeric tempo",
+                    );
+                }
                 self.insert(total, staff, tempo);
             }
             "words" => {
@@ -4421,7 +4442,9 @@ pub(super) fn metronome(written: &Xml, placement: Option<Placement>) -> Result<S
                     .ok_or_else(|| import_error("a beat unit with no written value"))?;
                 *last = Duration::from_type_with_dots(kind, dots + 1);
             }
-            "per-minute" if count.is_none() => count = parse_float(child.stripped()),
+            "per-minute" if count.is_none() => {
+                count = parse_float(child.stripped()).filter(|n| n.is_finite() && *n > 0.0);
+            }
             _ => {}
         }
     }
