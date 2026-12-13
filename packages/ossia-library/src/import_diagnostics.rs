@@ -3,7 +3,7 @@ use ossia_types::{
     RenderManifest, Severity,
 };
 
-/// Add notation losses observed while rendering experimental imports.
+/// Add notation losses observed while rendering imported scores.
 pub fn add_recognition_render_diagnostics(
     report: &mut ImportReport,
     render: &RenderManifest,

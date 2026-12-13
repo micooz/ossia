@@ -614,6 +614,7 @@ fn native_drum_midi_round_trip() {
     let root = PathBuf::from(std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").unwrap());
     let dir = tempfile::tempdir().unwrap();
     let mut context = RunContext::default();
+    context.musicxml_converter = Some(ossia_types::MusicXmlConverter::LilyPond);
     let engine = Engine::verify(&root, &dir.path().join("scratch"), &context).unwrap();
     let midi = band_midi(0);
     for selection in [
@@ -625,8 +626,8 @@ fn native_drum_midi_round_trip() {
             part_selection: Some(selection.clone()),
             ..Default::default()
         });
-        for experimental in [false, true] {
-            let source = if experimental {
+        for use_ossia in [false, true] {
+            let source = if use_ossia {
                 let scratch = Scratch::new(dir.path()).unwrap();
                 let result = convert(&midi, None, None, &scratch, &context).unwrap();
                 let xml = String::from_utf8(result.xml).unwrap();
@@ -644,7 +645,7 @@ fn native_drum_midi_round_trip() {
             assert!(source.contains("DrumStaff"), "{source}");
             let snapshot =
                 SourceSnapshot::new(DocumentId::new(), source.as_bytes().to_vec()).unwrap();
-            let output = dir.path().join(format!("{selection:?}-{experimental}"));
+            let output = dir.path().join(format!("{selection:?}-{use_ossia}"));
             let compiled = engine
                 .compile(
                     &snapshot,
@@ -862,7 +863,8 @@ fn native_gm_ensemble_preserves_programs_on_both_routes() {
     use crate::{CompileOptions, DocumentId, Engine, InputFormat, RenderFormat, SourceSnapshot};
     let root = PathBuf::from(std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").unwrap());
     let dir = tempfile::tempdir().unwrap();
-    let context = RunContext::default();
+    let mut context = RunContext::default();
+    context.musicxml_converter = Some(ossia_types::MusicXmlConverter::LilyPond);
     let engine = Engine::verify(&root, &dir.path().join("scratch"), &context).unwrap();
     let midi = ensemble_midi(&[
         (b"bass", 32, 40),
@@ -870,8 +872,8 @@ fn native_gm_ensemble_preserves_programs_on_both_routes() {
         (b"synth", 80, 71),
         (b"trumpet", 56, 62),
     ]);
-    for experimental in [false, true] {
-        let source = if experimental {
+    for use_ossia in [false, true] {
+        let source = if use_ossia {
             let scratch = Scratch::new(dir.path()).unwrap();
             let result = convert(&midi, None, None, &scratch, &context).unwrap();
             let xml = String::from_utf8(result.xml).unwrap();
@@ -893,7 +895,7 @@ fn native_gm_ensemble_preserves_programs_on_both_routes() {
             );
         }
         let snapshot = SourceSnapshot::new(DocumentId::new(), source.as_bytes().to_vec()).unwrap();
-        let output = dir.path().join(format!("ensemble-{experimental}"));
+        let output = dir.path().join(format!("ensemble-{use_ossia}"));
         let compiled = engine
             .compile(
                 &snapshot,

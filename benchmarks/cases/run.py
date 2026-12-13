@@ -16,6 +16,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 PIPELINE = ROOT / "benchmarks/pipeline"
+DEFAULT_CONVERTER = "ossia"
 sys.path.insert(0, str(PIPELINE))
 from metrics import evaluate, guitar_ledger_estimate, notation_complexity, pitch_retention, read_midi
 from audio_metrics import evaluate_pedal, evaluate_pianovam_labels, evaluate_seconds, read_seconds
@@ -48,7 +49,7 @@ def wait_for_job(job, call, timeout, clock=time.monotonic):
     return job
 
 
-def run_corpus(manifest, data_dir, output_dir, cli, engine, static, port, beat_model, duet_model=None, audio_model=None, audio_service=None, timeout=600, pedal_reference=None, converter="lilypond"):
+def run_corpus(manifest, data_dir, output_dir, cli, engine, static, port, beat_model, duet_model=None, audio_model=None, audio_service=None, timeout=600, pedal_reference=None, converter=DEFAULT_CONVERTER):
     output_dir.mkdir(parents=True, exist_ok=False)
     manifest_bytes = manifest.read_bytes()
     manifest_hash = hashlib.sha256(manifest_bytes).hexdigest()
@@ -236,7 +237,7 @@ def main():
     parser.add_argument("--audio-service", choices=("mobimml-piano", "muscriptor-small-fp32", "muscriptor-medium-int4", "muscriptor-medium-fp16", "muscriptor-medium-fp8"))
     parser.add_argument("--timeout", type=float, default=600, help="Maximum seconds for each queued or running job")
     parser.add_argument("--pedal-reference", choices=("key-release",), help="Reference MIDI note-offs represent key releases")
-    parser.add_argument("--converter", choices=("lilypond", "ossia"), default="lilypond", help="MusicXML converter used by the product import")
+    parser.add_argument("--converter", choices=("lilypond", "ossia"), default=DEFAULT_CONVERTER, help="MusicXML converter used by the product import")
     args = parser.parse_args()
     if bool(args.audio_model_dir) != bool(args.audio_service):
         parser.error("--audio-model-dir and --audio-service must be supplied together")

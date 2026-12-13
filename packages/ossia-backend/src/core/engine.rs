@@ -45,7 +45,6 @@ impl RuntimeEngine {
         report.engine_build_id = self.build_id.clone();
         report.model_service.clone_from(&context.model_service);
         report.midi_notation.clone_from(&context.midi_notation);
-        report.musicxml_converter = context.musicxml_converter;
         if report.status == ImportStatus::Refused && confirmation.is_some() {
             return Err(AppError::new(
                 ErrorCode::ImportRefused,
@@ -59,7 +58,7 @@ impl RuntimeEngine {
                     &self.build_id,
                     &context.model_service,
                     &context.midi_notation,
-                    &context.musicxml_converter,
+                    &report.musicxml_converter,
                     &report.source_hash,
                     &report.losses,
                     model,
@@ -70,7 +69,7 @@ impl RuntimeEngine {
                     &self.build_id,
                     &context.model_service,
                     &context.midi_notation,
-                    &context.musicxml_converter,
+                    &report.musicxml_converter,
                     &report.source_hash,
                     &report.losses,
                 ))

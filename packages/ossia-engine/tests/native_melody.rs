@@ -84,6 +84,7 @@ fn melody_instruments_convert_render_and_preserve_notes() {
     let root = PathBuf::from(std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").unwrap());
     let work = tempfile::tempdir().unwrap();
     let mut context = RunContext::default();
+    context.musicxml_converter = Some(ossia_types::MusicXmlConverter::LilyPond);
     context.midi_notation = Some(MidiNotation {
         engine: MidiNotationEngine::Ossia,
         ..Default::default()

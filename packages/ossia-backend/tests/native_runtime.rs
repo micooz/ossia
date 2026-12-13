@@ -214,9 +214,24 @@ async fn real_mcp_cli_http_native_loop_and_runtime_lifecycle() {
         ("xml-clean.mxl", InputFormat::Mxl),
         ("midi-valid.mid", InputFormat::Midi),
     ] {
-        let job_ref:Job=serde_json::from_value(call(&client,"ossia_import",json!({"path":fixtures.join(file).canonicalize().unwrap(),"title":file,"format":format,"author":"native-agent"})).await).unwrap();
-        let imported: ImportOutcome =
+        let mut args = json!({"path":fixtures.join(file).canonicalize().unwrap(),"title":file,"format":format,"author":"native-agent"});
+        let job_ref: Job =
+            serde_json::from_value(call(&client, "ossia_import", args.clone()).await).unwrap();
+        let mut imported: ImportOutcome =
             serde_json::from_value(job(&client, job_ref.job_id).await.result.unwrap()).unwrap();
+        assert_eq!(
+            imported.report.musicxml_converter,
+            (format != InputFormat::Ly).then_some(MusicXmlConverter::Ossia)
+        );
+        if format == InputFormat::Midi && imported.report.status == ImportStatus::NeedsConfirmation
+        {
+            args["confirmation"] = json!(imported.report.confirmation.unwrap());
+            let confirmed: Job =
+                serde_json::from_value(call(&client, "ossia_import", args).await).unwrap();
+            imported = serde_json::from_value(job(&client, confirmed.job_id).await.result.unwrap())
+                .unwrap();
+            assert!(imported.report.confirmed);
+        }
         let doc = imported.document.unwrap();
         let initial = doc.head_version_id.unwrap();
         let context = call(
@@ -501,6 +516,32 @@ async fn native_musicxml_cli_mcp_http() {
         .serve(TokioChildProcess::new(mcp).unwrap())
         .await
         .unwrap();
+
+    let xml = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("../../tests/fixtures/inputs/xml-clean.musicxml");
+    let mut args = json!({"path":xml,"includeSource":true,"verifyRender":false});
+    let mut sources = Vec::new();
+    for choice in [
+        None,
+        Some(MusicXmlConverter::Ossia),
+        Some(MusicXmlConverter::LilyPond),
+    ] {
+        if let Some(converter) = choice {
+            args["musicxmlConverter"] = json!(converter);
+        }
+        let queued: Job =
+            serde_json::from_value(call(&client, "ossia_convert", args.clone()).await).unwrap();
+        let report: ImportReport =
+            serde_json::from_value(job(&client, queued.job_id).await.result.unwrap()).unwrap();
+        assert_eq!(report.status, ImportStatus::Clean, "{report:?}");
+        assert_eq!(
+            report.musicxml_converter,
+            Some(choice.unwrap_or(MusicXmlConverter::Ossia))
+        );
+        sources.push(report.source.unwrap());
+    }
+    assert_eq!(sources[0], sources[1]);
+    assert_ne!(sources[0], sources[2]);
 
     let input = work.path().join("seed.ly");
     let source = r#"\version "2.26.0"

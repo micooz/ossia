@@ -485,7 +485,7 @@ def main():
     parser.add_argument("--models", type=Path, help="installed model or Audiveris revision directory")
     parser.add_argument("--service", choices=("copisteria", "homr", "audiveris", "custom"), default="copisteria")
     parser.add_argument("--remote-url", help="loopback HTTP endpoint for the custom remote service")
-    parser.add_argument("--converter", choices=("lilypond", "ossia"), default="lilypond")
+    parser.add_argument("--converter", choices=("lilypond", "ossia"), default="ossia")
     parser.add_argument("--tessdata", type=Path, help="Audiveris OCR directory containing eng.traineddata")
     parser.add_argument("--input-mode", choices=("original", "low-resolution", "resize-2x", "pdf", "pdf-two-page"), default="original")
     parser.add_argument("--enhance-dir", type=Path, help="Real-ESRGAN revision directory for an explicit paired run")

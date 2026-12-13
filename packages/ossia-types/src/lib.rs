@@ -329,7 +329,7 @@ pub struct ImportReport {
     /// Model service used for this conversion, when applicable.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub model_service: Option<String>,
-    /// MusicXML converter selected for this conversion, when supplied.
+    /// MusicXML converter used, including the default when applicable.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub musicxml_converter: Option<MusicXmlConverter>,
     /// MIDI notation settings used for the conversion, when selected.

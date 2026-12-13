@@ -39,7 +39,8 @@ It does not operate on the user's library.
 For local services, pass the installed revision directory with `--models`.
 For Audiveris, `--tessdata` can point to a directory with `eng.traineddata`;
 without it the run has no enabled OCR language. These choices and model hashes
-are recorded. `--converter ossia` selects the experimental converter.
+are recorded. Ossia is the default MusicXML converter. Use
+`--converter lilypond` to select the bundled `musicxml2ly`.
 
 Use `--input-mode` for the [input variants](derive.py). The two-page
 PDF checks the workflow only. The single-page reference cannot verify

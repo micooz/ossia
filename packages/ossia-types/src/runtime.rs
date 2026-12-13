@@ -182,12 +182,12 @@ pub enum MidiNotationEngine {
     Duet,
 }
 
-/// MusicXML-to-LilyPond converter. The Rust converter is experimental.
+/// MusicXML-to-LilyPond converter. Defaults to Ossia. Select lilypond for musicxml2ly.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema, TS)]
 #[serde(rename_all = "lowercase")]
 pub enum MusicXmlConverter {
-    #[default]
     LilyPond,
+    #[default]
     Ossia,
 }
 

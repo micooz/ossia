@@ -205,6 +205,8 @@ fn native_import_edit_check_commit_restore_and_reopen() {
     let library = Library::open(&home).unwrap();
     let fixtures = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../tests/fixtures/inputs");
     let mut cases = vec![];
+    let mut conversion = RunContext::default();
+    conversion.musicxml_converter = Some(MusicXmlConverter::LilyPond);
     for (file, format, original_name) in [
         ("inline-staff.ly", InputFormat::Ly, "input.ly"),
         (
@@ -226,7 +228,7 @@ fn native_import_edit_check_commit_restore_and_reopen() {
                     confirmation: None,
                     author: "native-test",
                 },
-                &RunContext::default(),
+                &conversion,
             )
             .unwrap();
         let doc = imported.document.unwrap();
@@ -338,7 +340,7 @@ fn native_import_edit_check_commit_restore_and_reopen() {
                 confirmation: None,
                 author: "native-test",
             },
-            &RunContext::default(),
+            &conversion,
         )
         .unwrap();
     assert_eq!(pending.report.status, ImportStatus::NeedsConfirmation);
@@ -354,7 +356,7 @@ fn native_import_edit_check_commit_restore_and_reopen() {
                 confirmation: Some(&confirmation),
                 author: "native-test",
             },
-            &RunContext::default(),
+            &conversion,
         )
         .unwrap();
     assert!(accepted.report.confirmed);
@@ -370,7 +372,7 @@ fn native_import_edit_check_commit_restore_and_reopen() {
                 confirmation: None,
                 author: "native-test",
             },
-            &RunContext::default(),
+            &conversion,
         )
         .unwrap();
     assert_eq!(negative.report.status, ImportStatus::NeedsConfirmation);

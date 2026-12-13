@@ -1,6 +1,6 @@
 [package]
 name = "ossia-musicxml2ly"
-description = "Ossia's experimental in-memory MusicXML to LilyPond converter"
+description = "Ossia's in-memory MusicXML to LilyPond converter"
 version.workspace = true
 edition = "2024"
 license = "AGPL-3.0-only"

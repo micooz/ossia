@@ -244,7 +244,8 @@ fn single_file_validation_keeps_opaque_handwritten_source_but_rejects_user_depen
 #[test]
 fn import_confirmation_handles_progress_and_converter_failures() {
     let f = fixture();
-    let context = RunContext::default();
+    let mut context = RunContext::default();
+    context.musicxml_converter = Some(ossia_types::MusicXmlConverter::LilyPond);
     let loss = f
         .engine
         .convert(b"loss", InputFormat::MusicXml, None, &context)

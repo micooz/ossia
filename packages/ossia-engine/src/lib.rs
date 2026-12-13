@@ -73,7 +73,7 @@ impl Default for CompileOptions {
 /// Options for MusicXML conversion.
 #[derive(Debug, Clone, Copy, Default)]
 pub struct ConvertOptions {
-    /// Let musicxml2ly discard page layout and break information.
+    /// Discard imported page layout and break information.
     pub ignore_page_layout: bool,
     /// Let LilyPond infer beams when the recognition model does not supply them.
     pub infer_beaming: bool,
@@ -399,7 +399,7 @@ impl Engine {
         let mut losses = Vec::new();
         let mut blocking = Vec::new();
         let mut diagnostics = Vec::new();
-        let mut direct_musicxml_used = false;
+        let mut musicxml_converter = None;
         let mut models_used = Vec::new();
         let text = match format {
             InputFormat::Ly => std::str::from_utf8(input)
@@ -457,16 +457,9 @@ impl Engine {
                 } else {
                     None
                 };
-                let direct_musicxml = context.musicxml_converter == Some(MusicXmlConverter::Ossia);
-                if direct_musicxml
-                    && !matches!(format, InputFormat::MusicXml | InputFormat::Mxl)
-                    && midi_xml.is_none()
-                {
-                    return Err(AppError::invalid(
-                        "Ossia MusicXML conversion requires MusicXML input or a MIDI notation engine that produces MusicXML",
-                    ));
-                }
-                direct_musicxml_used = direct_musicxml;
+                let converter = context.musicxml_converter.unwrap_or_default();
+                musicxml_converter = Some(converter);
+                let direct_musicxml = converter == MusicXmlConverter::Ossia;
                 let xml = midi_xml
                     .as_deref()
                     .or(extracted.as_deref())
@@ -504,7 +497,7 @@ impl Engine {
                     let features = musicxml_direct::unsupported_features(&input, context)?;
                     if !features.is_empty() {
                         losses.push(format!(
-                            "The experimental Ossia MusicXML converter may not fully preserve: {}",
+                            "The Ossia MusicXML converter may not fully preserve: {}",
                             features.join(", ")
                         ));
                     }
@@ -528,16 +521,14 @@ impl Engine {
                     if options.ignore_page_layout {
                         worker_args.push("--ignore-page-layout");
                     }
-                    let output = process::run(
+                    process::run(
                         &executable,
                         &[],
                         &worker_args,
                         &scratch,
                         self.log_root.as_deref(),
                         context,
-                    )?;
-                    losses.push("The experimental Ossia MusicXML converter may omit notation, layout, or other score information".into());
-                    output
+                    )?
                 } else {
                     self.run(tool, &args, &scratch, context)?
                 };
@@ -612,7 +603,7 @@ impl Engine {
             blocking.push("empty input or converted source".into());
         }
         let index = ossia_score::build_index(&text);
-        if (direct_musicxml_used || format == InputFormat::Midi)
+        if (musicxml_converter == Some(MusicXmlConverter::Ossia) || format == InputFormat::Midi)
             && index.measure_count().is_err()
             && ossia_score::tokenize(&text).iter().any(|token| {
                 matches!(
@@ -641,7 +632,7 @@ impl Engine {
                     &input_hash,
                     self.build_id(),
                     &context.midi_notation,
-                    &context.musicxml_converter,
+                    &musicxml_converter,
                     &source_hash,
                     &losses,
                 ))
@@ -670,7 +661,7 @@ impl Engine {
         };
         Ok(ImportReport {
             model_service: None,
-            musicxml_converter: context.musicxml_converter,
+            musicxml_converter,
             midi_notation: (format == InputFormat::Midi)
                 .then(|| context.midi_notation.clone())
                 .flatten(),

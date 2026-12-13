@@ -673,7 +673,7 @@
           "type": "object"
         },
         "MusicXmlConverter": {
-          "description": "MusicXML-to-LilyPond converter. The Rust converter is experimental.",
+          "description": "MusicXML-to-LilyPond converter. Defaults to Ossia. Select lilypond for musicxml2ly.",
           "enum": [
             "lilypond",
             "ossia"
@@ -1156,7 +1156,7 @@
           "type": "object"
         },
         "MusicXmlConverter": {
-          "description": "MusicXML-to-LilyPond converter. The Rust converter is experimental.",
+          "description": "MusicXML-to-LilyPond converter. Defaults to Ossia. Select lilypond for musicxml2ly.",
           "enum": [
             "lilypond",
             "ossia"

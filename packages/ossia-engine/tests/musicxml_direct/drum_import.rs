@@ -68,7 +68,8 @@ fn performance_kit_is_playable_in_the_rust_importer() {
 fn both_routes_preserve_kit_channels_keys_and_onsets() {
     let root = PathBuf::from(std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").unwrap());
     let work = tempfile::tempdir().unwrap();
-    let run = RunContext::new(Duration::from_secs(180));
+    let mut run = RunContext::new(Duration::from_secs(180));
+    run.musicxml_converter = Some(ossia_types::MusicXmlConverter::LilyPond);
     let engine = Engine::verify(&root, &work.path().join("scratch"), &run).unwrap();
     let fixture = include_str!("../../../ossia-musicxml2ly/tests/fixtures/drum-kit.musicxml");
     for (case, xml, expected) in [
@@ -154,7 +155,8 @@ fn both_routes_match_the_shared_kit_and_report_unresolved_parts() {
 
     let root = PathBuf::from(std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").unwrap());
     let work = tempfile::tempdir().unwrap();
-    let run = RunContext::new(Duration::from_secs(180));
+    let mut run = RunContext::new(Duration::from_secs(180));
+    run.musicxml_converter = Some(ossia_types::MusicXmlConverter::LilyPond);
     let engine = Engine::verify(&root, &work.path().join("scratch"), &run).unwrap();
     let mut instruments = String::new();
     let mut assignments = String::new();
@@ -210,7 +212,8 @@ fn both_routes_match_the_shared_kit_and_report_unresolved_parts() {
 fn both_routes_require_unambiguous_unpitched_instruments() {
     let root = PathBuf::from(std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").unwrap());
     let work = tempfile::tempdir().unwrap();
-    let run = RunContext::new(Duration::from_secs(180));
+    let mut run = RunContext::new(Duration::from_secs(180));
+    run.musicxml_converter = Some(ossia_types::MusicXmlConverter::LilyPond);
     let engine = Engine::verify(&root, &work.path().join("scratch"), &run).unwrap();
     let duplicate =
         r#"<score-instrument id="I"><instrument-name>Kick</instrument-name></score-instrument>"#;

@@ -154,6 +154,9 @@ async fn midi_import_exports_score_and_preserves_playback_events() {
         }
         let mut imported = completed("import", args.clone()).await;
         let report = &imported.result.as_ref().unwrap()["report"];
+        if parts.is_none() {
+            assert_eq!(report["musicxmlConverter"], "ossia", "{name}");
+        }
         assert!(report["playbackError"].is_null(), "{name}: {report}");
         if report["status"] == "needs-confirmation" {
             args["confirmation"] = report["confirmation"].clone();

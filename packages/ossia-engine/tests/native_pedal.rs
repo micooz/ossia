@@ -109,11 +109,13 @@ fn native_ossia_preserves_ensemble_unisons_programs_and_pedal() {
     let work = tempfile::tempdir().unwrap();
     let engine =
         Engine::verify(&root, &work.path().join("scratch"), &RunContext::default()).unwrap();
-    let context = RunContext::default();
+    let mut context = RunContext::default();
+    context.musicxml_converter = Some(ossia_types::MusicXmlConverter::LilyPond);
     let report = engine
         .convert(&ensemble_with_pedal(), InputFormat::Midi, None, &context)
         .unwrap();
     let mut explicit = RunContext::default();
+    explicit.musicxml_converter = Some(ossia_types::MusicXmlConverter::LilyPond);
     explicit.midi_notation = Some(MidiNotation::default());
     let explicit_report = engine
         .convert(&ensemble_with_pedal(), InputFormat::Midi, None, &explicit)
@@ -250,7 +252,8 @@ fn native_piano_midi_keeps_sustain_events() {
     let root = PathBuf::from(std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").unwrap());
     let input = fs::read(std::env::var_os("OSSIA_TEST_MIDI").unwrap()).unwrap();
     let work = tempfile::tempdir().unwrap();
-    let context = RunContext::default();
+    let mut context = RunContext::default();
+    context.musicxml_converter = Some(ossia_types::MusicXmlConverter::LilyPond);
     let engine = Engine::verify(&root, &work.path().join("scratch"), &context).unwrap();
     let report = engine
         .convert(&input, InputFormat::Midi, None, &context)

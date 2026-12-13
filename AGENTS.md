@@ -15,9 +15,9 @@ the GUI when no subcommand is given.
 - `packages/ossia-midi-notation`: in-memory performance MIDI interpretation,
   meter inference, quantization and MusicXML generation; model inference and
   process management belong to other crates.
-- `packages/ossia-musicxml2ly`: experimental in-memory MusicXML to LilyPond
-  converter. `ossia-engine` runs it in a supervised worker when selected.
-  LilyPond's `musicxml2ly` is the default for both imported and generated MusicXML.
+- `packages/ossia-musicxml2ly`: default in-memory MusicXML to LilyPond
+  converter. `ossia-engine` runs it in a supervised worker for imported and
+  generated MusicXML. LilyPond's `musicxml2ly` is available by explicit request.
 - `packages/ossia-engine`: bundled LilyPond toolchain, conversion/compilation,
   process supervision and render artifacts.
 - `packages/ossia-library`: SQLite, content-addressed snapshots, the public

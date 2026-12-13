@@ -15,6 +15,8 @@ fn native_mxl_import_preserves_archive_and_renders() {
         Engine::verify(&root, &work.path().join("scratch"), &RunContext::default()).unwrap();
     let library = Library::open(&work.path().join("library")).unwrap();
     let input = include_bytes!("../../../tests/fixtures/inputs/xml-clean.mxl");
+    let mut run = RunContext::default();
+    run.musicxml_converter = Some(MusicXmlConverter::LilyPond);
     let imported = library
         .import(
             &engine,
@@ -25,7 +27,7 @@ fn native_mxl_import_preserves_archive_and_renders() {
                 confirmation: None,
                 author: "native-test",
             },
-            &RunContext::default(),
+            &run,
         )
         .unwrap();
     let document = imported.document.unwrap();
@@ -54,6 +56,8 @@ fn native_musicxml_rehearsal_import_preserves_markup_anchors_and_tempo() {
         Engine::verify(&root, &work.path().join("scratch"), &RunContext::default()).unwrap();
     let library = Library::open(&work.path().join("library")).unwrap();
     let input = include_bytes!("../../../tests/fixtures/inputs/xml-rehearsal.musicxml");
+    let mut run = RunContext::default();
+    run.musicxml_converter = Some(MusicXmlConverter::LilyPond);
     let imported = library
         .import(
             &engine,
@@ -64,7 +68,7 @@ fn native_musicxml_rehearsal_import_preserves_markup_anchors_and_tempo() {
                 confirmation: None,
                 author: "native-test",
             },
-            &RunContext::default(),
+            &run,
         )
         .unwrap();
     let document = imported.document.unwrap();

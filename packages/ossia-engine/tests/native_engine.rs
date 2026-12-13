@@ -673,7 +673,8 @@ fn native_conversion_compilation_cache_and_original_mapping() {
     copy_tree(&root, &relocated);
     let root = relocated;
     let scratch = work.path().join("中文 scratch");
-    let context = RunContext::new(Duration::from_secs(180));
+    let mut context = RunContext::new(Duration::from_secs(180));
+    context.musicxml_converter = Some(ossia_types::MusicXmlConverter::LilyPond);
     let engine = Engine::verify(&root, &scratch, &context).unwrap();
     let fixtures = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../tests/fixtures");
     let document = "10000000-0000-4000-8000-000000000001".parse().unwrap();
@@ -961,8 +962,10 @@ fn omr_conversion_can_drop_musicxml_page_layout() {
   </part>
 </score-partwise>
 "#;
+    let mut context = RunContext::default();
+    context.musicxml_converter = Some(MusicXmlConverter::LilyPond);
     let layout = engine
-        .convert(source, InputFormat::MusicXml, None, &RunContext::default())
+        .convert(source, InputFormat::MusicXml, None, &context)
         .unwrap();
     assert!(layout.source.unwrap().contains("paper-width"));
     let compact = engine
@@ -970,7 +973,7 @@ fn omr_conversion_can_drop_musicxml_page_layout() {
             source,
             InputFormat::MusicXml,
             None,
-            &RunContext::default(),
+            &context,
             ConvertOptions {
                 ignore_page_layout: true,
                 ..ConvertOptions::default()

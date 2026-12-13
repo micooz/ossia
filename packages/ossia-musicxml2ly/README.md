@@ -12,5 +12,6 @@ cargo run --locked -p ossia-musicxml2ly -- input.musicxml output.ly
 # Optional: add --ignore-page-layout to drop imported page and system breaks.
 ```
 
-The package is experimental. It neither renders the output nor unpacks MXL.
-Ossia's default importer still uses LilyPond's `musicxml2ly`.
+Ossia uses this converter by default for imported and generated MusicXML.
+The engine unpacks MXL before conversion and renders the resulting source.
+Select `musicxmlConverter: "lilypond"` to use the bundled `musicxml2ly`.

@@ -32,7 +32,7 @@ conversion rather than robustness to performance or transcription errors.
 ## Run
 
 `benchmarks/cases/run.py` accepts `--converter lilypond` or `--converter ossia`
-(default `lilypond`), records the requested converter for each case and checks
+(default `ossia`), records the requested converter for each case and checks
 the converter observed in successful import reports. Comparisons require this
 provenance; older runs without it are incomparable. Use `--vary converter`
 to compare the two converters explicitly. For audio, the retained transcription

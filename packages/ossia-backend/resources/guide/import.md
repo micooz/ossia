@@ -33,10 +33,11 @@ version does not guarantee playback; follow the report's `playbackError`.
 
 ### MusicXML (`.musicxml`, `.xml`, `.mxl`)
 
-`musicxmlConverter` also applies to OMR and the MusicXML produced by MIDI
-notation. Choose `lilypond` (the default) or the experimental `ossia`
-converter. The Ossia converter may omit notation or layout; review the loss
-report and rendered score, and reuse options when confirming.
+Ossia is the default converter for MusicXML, including scores produced by
+OMR, MIDI notation and audio transcription. To compare results or handle
+unsupported notation, select `musicxmlConverter: "lilypond"` for LilyPond's
+`musicxml2ly`. Review the loss report and rendered score. Keep the same
+converter when confirming.
 
 For unpitched parts, follow each note's instrument reference and check its sound
 against the source. Compare staff position and notehead separately. Flag

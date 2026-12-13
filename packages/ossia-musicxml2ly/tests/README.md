@@ -121,10 +121,10 @@ failure, update its baseline entry as part of the fix to prevent backsliding.
 
 ### Reference results
 
-| Converter                    | Conversion | Engraving | Scoped MIDI |
-| ---------------------------- | ---------: | --------: | ----------: |
-| `musicxml2ly` 2.26.0         |    185/185 |   185/185 |       25/25 |
-| Ossia experimental converter |    185/185 |   185/185 |       25/25 |
+| Converter            | Conversion | Engraving | Scoped MIDI |
+| -------------------- | ---------: | --------: | ----------: |
+| `musicxml2ly` 2.26.0 |    185/185 |   185/185 |       25/25 |
+| Ossia converter      |    185/185 |   185/185 |       25/25 |
 
 The runner also checks free-meter timing, chord names, a fret diagram,
 and open repeat barlines. The corpus cross-voice slur case is also checked

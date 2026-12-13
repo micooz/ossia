@@ -380,6 +380,7 @@ impl Runtime {
                                 &report.engine_build_id,
                                 &context.model_service,
                                 &context.midi_notation,
+                                &report.musicxml_converter,
                                 &report.source_hash,
                                 &report.losses,
                                 error,

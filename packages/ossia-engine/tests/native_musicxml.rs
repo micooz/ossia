@@ -13,7 +13,8 @@ fn native_musicxml_import_renders_orphan_slashed_grace() {
     use ossia_engine::{CompileOptions, RenderFormat};
     let root = PathBuf::from(std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").unwrap());
     let work = tempfile::tempdir().unwrap();
-    let run = RunContext::default();
+    let mut run = RunContext::default();
+    run.musicxml_converter = Some(ossia_types::MusicXmlConverter::LilyPond);
     let engine = Engine::verify(&root, &work.path().join("scratch"), &run).unwrap();
     let report = engine
         .convert(
@@ -54,7 +55,8 @@ fn native_musicxml_import_keeps_inline_clef_and_tied_note() {
 
     let root = PathBuf::from(std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").unwrap());
     let work = tempfile::tempdir().unwrap();
-    let run = RunContext::default();
+    let mut run = RunContext::default();
+    run.musicxml_converter = Some(ossia_types::MusicXmlConverter::LilyPond);
     let engine = Engine::verify(&root, &work.path().join("scratch"), &run).unwrap();
     let report = engine
         .convert(
@@ -267,7 +269,8 @@ fn native_musicxml_exports_multiple_chord_tracks() {
 fn native_musicxml_exports_editable_notation() {
     let root = PathBuf::from(std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").unwrap());
     let work = tempfile::tempdir().unwrap();
-    let run = RunContext::new(Duration::from_secs(120));
+    let mut run = RunContext::new(Duration::from_secs(120));
+    run.musicxml_converter = Some(ossia_types::MusicXmlConverter::LilyPond);
     let engine = Engine::verify(&root, &work.path().join("scratch"), &run).unwrap();
     for (name, source) in [
         ("lead-sheet", LEAD_SHEET),
@@ -1127,7 +1130,8 @@ fn native_musicxml_roundtrips_plain_sustain_across_a_barline() {
     use ossia_engine::{CompileOptions, RenderFormat};
     let root = PathBuf::from(std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").unwrap());
     let work = tempfile::tempdir().unwrap();
-    let run = RunContext::default();
+    let mut run = RunContext::default();
+    run.musicxml_converter = Some(ossia_types::MusicXmlConverter::LilyPond);
     let engine = Engine::verify(&root, &work.path().join("scratch"), &run).unwrap();
     let source = r#"\version "2.26.0"
       \score { \new Staff << { \time 4/4 c'2. d'2 e'4 fis'2 }
@@ -1228,7 +1232,8 @@ fn native_inferred_piano_triplets_render_and_play_at_the_written_subdivisions() 
 
     let root = PathBuf::from(std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").unwrap());
     let work = tempfile::tempdir().unwrap();
-    let run = RunContext::default();
+    let mut run = RunContext::default();
+    run.musicxml_converter = Some(ossia_types::MusicXmlConverter::LilyPond);
     let engine = Engine::verify(&root, &work.path().join("scratch"), &run).unwrap();
     let report = engine
         .convert(xml.as_bytes(), InputFormat::MusicXml, None, &run)
