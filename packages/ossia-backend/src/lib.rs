@@ -2,6 +2,7 @@
 extern crate self as ossia_backend;
 
 mod models;
+pub mod sounds;
 pub use models::{
     audio_models, audiveris, beat_this, copisteria, dependency_updates, duet, homr, mobimml_piano,
     model_lease, model_paths, muscriptor, ocr_data, realesrgan,

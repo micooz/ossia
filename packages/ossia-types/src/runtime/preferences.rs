@@ -119,6 +119,10 @@ pub struct UiPreferences {
     /// Whether local piano transcription is enabled.
     #[serde(default)]
     pub mobimml_piano_enabled: bool,
+    /// Optional banks enabled for score playback and export.
+    #[serde(default)]
+    #[ts(skip)]
+    pub enabled_sounds: Vec<SampleInstrument>,
     /// Whether the local Beat This! beat detector is enabled.
     #[serde(default)]
     pub beat_this_enabled: bool,
@@ -178,6 +182,7 @@ impl Default for UiPreferences {
             realesrgan_enabled: false,
             realesrgan_models: Vec::new(),
             mobimml_piano_enabled: false,
+            enabled_sounds: Vec::new(),
             beat_this_enabled: false,
             duet_enabled: false,
             audiveris_languages: Vec::new(),

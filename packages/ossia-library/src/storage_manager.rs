@@ -64,6 +64,7 @@ impl Library {
         let audio_bytes = audio_cache.iter().map(|entry| entry.bytes).sum::<u64>();
         let run = directory_size(&self.store.path("run")?)?;
         let integrations = directory_size(&self.store.path("integrations")?)?;
+        let sounds = directory_size(&self.store.path("sounds")?)?;
         let documentation = directory_size(&self.store.path("docs")?)?;
         let preferences = file_size(&self.store.path("preferences.json")?)?;
         let lock = file_size(&self.store.path("library.lock")?)?;
@@ -83,6 +84,7 @@ impl Library {
                 .saturating_add(audio_bytes)
                 .saturating_add(transient)
                 .saturating_add(integrations)
+                .saturating_add(sounds)
                 .saturating_add(documentation),
             core_bytes: core,
             cache_bytes: artifacts.saturating_add(audio_bytes),
@@ -94,6 +96,7 @@ impl Library {
             transient_bytes: transient,
             integrations_bytes: integrations,
             documentation_bytes: documentation,
+            sounds_bytes: sounds,
             job_count: jobs,
             render_count: renders,
             core_warning: core > CORE_WARNING_BYTES,

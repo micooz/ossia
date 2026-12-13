@@ -321,6 +321,7 @@ export function managementData({
     transientBytes: 0,
     integrationsBytes: 1_000_000,
     documentationBytes: 0,
+    soundsBytes: 0,
     jobCount: 42,
     renderCount: 18,
     coreWarning: false,

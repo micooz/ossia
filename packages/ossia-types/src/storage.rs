@@ -41,6 +41,9 @@ pub struct StorageStatus {
     pub transient_bytes: u64,
     pub integrations_bytes: u64,
     pub documentation_bytes: u64,
+    /// User-installed sounds are never evicted with the cache.
+    #[serde(default)]
+    pub sounds_bytes: u64,
     pub job_count: u64,
     pub render_count: u64,
     pub core_warning: bool,

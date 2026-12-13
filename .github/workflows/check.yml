@@ -107,6 +107,12 @@ jobs:
       - run: pnpm build:ui
       - run: cargo clippy --workspace --all-targets -- -D warnings
       - run: cargo test --workspace --exclude ossia-score --exclude ossia-types --exclude ossia-api --lib --bins --tests -- --test-threads=1 --skip watcher_debounces_atomic_saves_and_recovers_deleted_file
+      - name: Install, audition and remove pinned sound packs
+        env:
+          OSSIA_TEST_SOUND_PACKS: ${{ runner.temp }}/ossia-sounds
+        run: |
+          node scripts/audio/packs.mjs "$OSSIA_TEST_SOUND_PACKS"
+          cargo test -p ossia-desktop --lib sounds::tests::verify_sound_archives -- --ignored
       - name: Native watcher isolation
         run: cargo test --workspace --exclude ossia-score --exclude ossia-types --exclude ossia-api --lib --bins --tests -- --test-threads=1 watcher_debounces_atomic_saves_and_recovers_deleted_file
       - name: Save Rust check cache

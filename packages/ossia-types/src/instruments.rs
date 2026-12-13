@@ -1,4 +1,4 @@
-//! General MIDI identities, written staff conventions and bundled sounds.
+//! General MIDI identities, written staff conventions and playback sounds.
 use crate::{AppError, DrumSound, UnpitchedSound};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
@@ -158,7 +158,7 @@ pub fn gm_program_by_name(name: &str) -> Option<u8> {
         .map(|index| index as u8)
 }
 
-/// One of the bundled sample banks used for score playback.
+/// One of the sample banks used for score playback.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema, TS)]
 #[serde(rename_all = "lowercase")]
 pub enum SampleInstrument {
@@ -221,7 +221,7 @@ pub fn sample_for_name(name: &str) -> Option<SampleInstrument> {
     }
 }
 
-/// Resolve a General MIDI program to a bundled sample bank.
+/// Resolve a General MIDI program to a supported sample bank.
 pub fn sample_for_program(program: u8) -> Option<SampleInstrument> {
     match program {
         0..=7 => Some(SampleInstrument::Piano),
@@ -428,4 +428,36 @@ impl NotationInstrument {
             _ => self.program().and_then(sample_for_program),
         }
     }
+}
+
+/// Management view of a built-in or independently installed sample library.
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+pub struct SoundStatus {
+    pub instrument: SampleInstrument,
+    pub name: String,
+    pub sources: Vec<String>,
+    pub license: String,
+    pub license_url: String,
+    pub download_bytes: u32,
+    /// Uncompressed size of the currently installed optional sound.
+    pub installed_bytes: u64,
+    pub installed: bool,
+    pub enabled: bool,
+    pub damaged: bool,
+    pub update_available: bool,
+    pub downloading: bool,
+    pub progress: u8,
+    pub error: Option<String>,
+}
+
+/// Local action on a single optional sample bank.
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, TS, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub enum SoundAction {
+    Enable,
+    Disable,
+    Update,
+    Cancel,
+    Delete,
 }

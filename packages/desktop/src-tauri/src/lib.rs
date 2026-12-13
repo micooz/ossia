@@ -3,6 +3,7 @@ mod download_source;
 mod model_install;
 mod preferences;
 mod single_instance;
+mod sounds;
 mod tray;
 mod update;
 mod window;
@@ -78,6 +79,7 @@ struct Management {
     muscriptor_install: muscriptor_install::Manager,
     realesrgan_install: realesrgan_install::Manager,
     mobimml_piano_install: mobimml_piano_install::Manager,
+    sounds: sounds::Manager,
     beat_this_install: beat_this_install::Manager,
     duet_install: duet_install::Manager,
     copisteria_install: copisteria_install::Manager,
@@ -518,6 +520,7 @@ async fn management_preferences_change(
         realesrgan_enabled: previous.realesrgan_enabled,
         realesrgan_models: previous.realesrgan_models.clone(),
         mobimml_piano_enabled: previous.mobimml_piano_enabled,
+        enabled_sounds: previous.enabled_sounds.clone(),
         beat_this_enabled: previous.beat_this_enabled,
         duet_enabled: previous.duet_enabled,
         audiveris_languages: previous.audiveris_languages.clone(),
@@ -614,6 +617,43 @@ async fn management_mobimml_piano_status(
     let state = state.inner().clone();
     tauri::async_runtime::spawn_blocking(move || {
         state.mobimml_piano_install.status(&config(&state)?.home)
+    })
+    .await
+    .map_err(storage)?
+}
+
+#[tauri::command]
+async fn management_sounds(
+    state: tauri::State<'_, Management>,
+) -> Result<Vec<ossia_types::SoundStatus>> {
+    let config = config(&state)?;
+    let manager = state.sounds.clone();
+    tauri::async_runtime::spawn_blocking(move || manager.list(&config))
+        .await
+        .map_err(storage)?
+}
+
+#[tauri::command]
+async fn management_sound_change(
+    state: tauri::State<'_, Management>,
+    instrument: ossia_types::SampleInstrument,
+    action: ossia_types::SoundAction,
+) -> Result<()> {
+    let config = config(&state)?;
+    let manager = state.sounds.clone();
+    tauri::async_runtime::spawn_blocking(move || manager.change(config, instrument, action))
+        .await
+        .map_err(storage)?
+}
+
+#[tauri::command]
+async fn management_sound_preview(
+    state: tauri::State<'_, Management>,
+    instrument: ossia_types::SampleInstrument,
+) -> Result<tauri::ipc::Response> {
+    let config = config(&state)?;
+    tauri::async_runtime::spawn_blocking(move || {
+        sounds::preview(&config, instrument).map(tauri::ipc::Response::new)
     })
     .await
     .map_err(storage)?
@@ -1760,6 +1800,7 @@ pub fn run(config: Result<server::Config>, show_main_window: bool) {
         muscriptor_install: muscriptor_install::Manager::default(),
         realesrgan_install: realesrgan_install::Manager::default(),
         mobimml_piano_install: mobimml_piano_install::Manager::default(),
+        sounds: sounds::Manager::default(),
         beat_this_install: beat_this_install::Manager::default(),
         duet_install: duet_install::Manager::default(),
         copisteria_install: copisteria_install::Manager::default(),
@@ -1923,6 +1964,9 @@ pub fn run(config: Result<server::Config>, show_main_window: bool) {
             management_mobimml_piano_delete,
             management_mobimml_piano_reinstall,
             management_mobimml_piano_update,
+            management_sounds,
+            management_sound_change,
+            management_sound_preview,
             management_beat_this_status,
             management_duet_status,
             management_duet_set_enabled,

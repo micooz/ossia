@@ -19,6 +19,8 @@ fn main() {
         PartFilter,
         PartSelection,
         SampleInstrument,
+        SoundStatus,
+        SoundAction,
         ScoreSettings,
         DocsRequest,
         DocsHit,
