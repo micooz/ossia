@@ -41,7 +41,7 @@ attachment = "bach-bwv66-6.musicxml"
 [[groups.skills]]
 id = "import-midi"
 title = { "zh-CN" = "导入 MIDI 文件", "en-US" = "Import a MIDI file" }
-description = { "zh-CN" = "把录制或合奏 MIDI 整理成易读的乐谱。", "en-US" = "Import a MIDI performance and organize it into a readable score." }
+description = { "zh-CN" = "把 MIDI 演奏整理成总谱，或按轨道、通道、音色编号或乐器族提取声部。", "en-US" = "Turn a MIDI performance into a full score or select parts by track, channel, program or instrument family." }
 turns = [
   { prompt = { "zh-CN" = "把这份巴赫《C 大调前奏曲》BWV 846 的 MIDI 整理成清晰的钢琴谱，保留全曲和两条演奏轨道。", "en-US" = "Turn this MIDI of Bach’s Prelude in C major, BWV 846 into a clear piano score. Keep the complete piece and both performance tracks." }, reply = { "zh-CN" = "已整理为三页钢琴谱，共 35 小节。两条演奏轨均已保留；逐音核对了 549 个音的音高、起音和时值，与原 MIDI 一致。", "en-US" = "The piece is now arranged as a three-page piano score with 35 measures. Both performance tracks are preserved. I checked the pitch, onset, and duration of all 549 notes against the original MIDI; they match." }, scoreImage = "import-midi/assets/bwv846-page-1.webp", scoreTitle = "巴赫《C 大调前奏曲》BWV 846" },
 ]
@@ -53,9 +53,9 @@ category = "transcribe"
 [[groups.skills]]
 id = "transcribe-audio"
 title = { "zh-CN" = "音频转谱", "en-US" = "Transcribe audio" }
-description = { "zh-CN" = "将音频转写为乐谱草稿，并整理节奏和排版。", "en-US" = "Turn audio into a score draft and organize its rhythm and layout." }
+description = { "zh-CN" = "用已启用的转谱服务将录音转成乐谱草稿，校对声部、节奏和排版。", "en-US" = "Use an enabled transcription service to draft a score from a recording and check parts, rhythm and layout." }
 turns = [
-  { prompt = { "zh-CN" = "导入此音频", "en-US" = "Import this audio." }, reply = { "zh-CN" = "已使用本地 MuScriptor 生成包含 109 个音符的乐谱草稿。音高、节奏和声部尚未与原音频逐音核对。", "en-US" = "Local MuScriptor produced a score draft with 109 notes. Pitches, rhythm, and voices have not yet been checked note by note against the audio." }, scoreImage = "transcribe-audio/assets/first.webp", scoreTitle = "The Farewell" },
+  { prompt = { "zh-CN" = "导入此音频", "en-US" = "Import this audio." }, reply = { "zh-CN" = "已将录音转成乐谱草稿，共 109 个音符。音高、节奏和声部尚未与原音频逐音核对。", "en-US" = "I transcribed the recording into a draft score with 109 notes. Pitches, rhythm, and voices have not yet been checked note by note against the audio." }, scoreImage = "transcribe-audio/assets/first.webp", scoreTitle = "The Farewell" },
   { prompt = { "zh-CN" = "修正速度并整理排版。", "en-US" = "Adjust the tempo and organize the layout." }, reply = { "zh-CN" = "已根据识别结果估算速度为 ♩=134，整理成单页钢琴谱。速度、节奏、拍号和声部仍需对照原音频试听校对。", "en-US" = "I estimated the tempo at ♩=134 from the transcription and arranged it as a one-page piano score. Tempo, rhythm, meter, and voices still need to be checked against the audio." }, scoreImage = "transcribe-audio/assets/result.webp", scoreTitle = "The Farewell" },
 ]
 attachment = "The Farewell.wav"
@@ -150,6 +150,15 @@ turns = [
   { prompt = { "zh-CN" = "《晚风里的微光》上声部主旋律能不能做成一把标准调弦吉他的六线谱？前八小节够了，尽量在前五品，保存为《晚风里的微光 · 吉他旋律课》。", "en-US" = "Can you put the upper melody of Evening Glimmer in standard-tuning guitar tablature? Just the first eight measures, staying within the first five frets if possible. Save it as “晚风里的微光 · 吉他旋律课”." }, reply = { "zh-CN" = "已保存前八小节的五线谱和六线谱。旋律整体降低一个八度，音都在空弦到第四品。第 1–4 小节留在第一把位，四品可以用小指按。", "en-US" = "Saved the first eight measures in notation and tablature. The melody is an octave lower and stays between the open strings and fret 4. In measures 1–4, stay in first position and use your pinky for fret 4." }, scoreImage = "arrange-guitar/assets/result.webp", scoreTitle = "晚风里的微光 · 吉他旋律课" },
 ]
 initialScore = "arrange-guitar/assets/input.webp"
+
+[[groups.skills]]
+id = "arrange-drums"
+title = { "zh-CN" = "编写或修改架子鼓谱", "en-US" = "Write or edit a drum part" }
+description = { "zh-CN" = "编写架子鼓律动与加花，修改选中小节，或为乐队总谱配鼓。", "en-US" = "Write drum kit grooves and fills, edit selected measures or add drums to an ensemble." }
+turns = [
+  { prompt = { "zh-CN" = "写一段 8 小节的摇滚架子鼓练习《Backbeat》，4/4 拍，每分钟 100 拍。第 4 小节末开镲，第 5 小节第一拍踩住镲，手上打强音镲。", "en-US" = "Write an eight-bar rock drum exercise called Backbeat in 4/4 at 100 BPM. Open the hi-hat at the end of bar 4, then close it with the pedal as I hit the crash on the downbeat of bar 5." }, reply = { "zh-CN" = "军鼓落在第 2、4 拍，底鼓有几处切分。第 4 小节最后一个八分音符开镲，第 5 小节第一拍同时打强音镲、踩底鼓和合镲。", "en-US" = "The snare lands on beats 2 and 4 over a syncopated kick. Open the hat on the last eighth of bar 4. The crash, kick and pedal closure land together on beat 1 of bar 5." }, scoreImage = "arrange-drums/assets/first.webp", scoreTitle = "Backbeat" },
+  { prompt = { "zh-CN" = "只把第 8 小节最后两拍换成从高到低的通鼓加花，脚下不变。", "en-US" = "Replace just the last two beats of bar 8 with a descending tom fill. Keep the feet the same." }, reply = { "zh-CN" = "第 3 拍从高音通鼓打到低音通鼓，各两下十六分音符。第 4 拍在落地通鼓上打两个八分音符，最后一下加重音。脚部节奏和前七小节都保持原样。", "en-US" = "On beat 3, play two sixteenths each on the high and low toms. Finish with two eighths on the floor tom, accenting the last hit. The foot pattern and bars 1–7 are unchanged." }, scoreImage = "arrange-drums/assets/result.webp", scoreTitle = "Backbeat" },
+]
 
 [[groups.skills]]
 id = "arrange-instrument-piano-duet"
