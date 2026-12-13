@@ -2,6 +2,9 @@ use ossia_engine::{DocumentId, Engine, ErrorCode, InputFormat, RunContext, Sourc
 use roxmltree::{Document, Node};
 use std::{path::PathBuf, process::Command, time::Duration};
 
+#[path = "native_musicxml/drums.rs"]
+mod drums;
+
 const LEAD_SHEET: &str = include_str!("../../../tests/fixtures/musicxml/chinese-lead-sheet.ly");
 
 #[test]
@@ -946,7 +949,20 @@ fn native_musicxml_refuses_unsupported_notation_and_respects_context() {
         ),
         (r#"{ c'8*4[ d'8*4] }"#, "marked note"),
         ("\\score {{ c'1 }} \\score {{ d'1 }}", "one unambiguous"),
-        ("\\new DrumStaff \\drummode { bd1 }", "DrumStaff"),
+        (r#"\new DrumStaff \drummode { tri1 }"#, "triangle"),
+        (
+            r#"\new DrumStaff \with { \override StaffSymbol.line-count = #1 } \drummode { bd1 }"#,
+            "five-line",
+        ),
+        (
+            r#"\new DrumStaff \drummode { \clef bass bd1 }"#,
+            "nonstandard drum clef",
+        ),
+        (r#"\new Staff { \clef percussion c'1 }"#, "percussion clef"),
+        (
+            r#"\new DrumStaff \with { drumStyleTable = #agostini-drums-style } \drummode { bd1 }"#,
+            "drum style",
+        ),
         (
             "{ \\tuplet 3/2 { c'4 \\tuplet 3/2 { d'8 e' f' } g'4 } }",
             "nested tuplets",
@@ -999,7 +1015,10 @@ fn native_musicxml_refuses_unsupported_notation_and_respects_context() {
             source = snapshot.source()
         );
         assert!(error.message.contains(feature), "{error:?}");
-        if feature == "nested tuplets" || feature == "cross-staff" {
+        if matches!(
+            feature,
+            "nested tuplets" | "cross-staff" | "triangle" | "drum style" | "five-line"
+        ) {
             assert!(
                 error
                     .detail

@@ -199,6 +199,7 @@ pub(super) fn split_notes(
 // The continuation carries the outgoing ties, but no new attack or lyrics.
 fn continuation(note: &mut Note, duration: Tick) -> Note {
     let mut next = Note::new(duration, note.written, note.measure_rest);
+    next.stem = note.stem;
     next.heads = note.heads.clone();
     for (head, tail) in note.heads.iter_mut().zip(&mut next.heads) {
         head.tie_start = true;

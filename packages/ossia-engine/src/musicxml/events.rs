@@ -1,7 +1,8 @@
+use super::unpitched::Unpitched;
 use super::Result;
 use super::{invalid_events, unsupported};
 use crate::RunContext;
-use ossia_types::AppError;
+use ossia_types::{AppError, DrumSound};
 use serde::{de::DeserializeOwned, Deserialize};
 use serde_json::Value;
 use std::collections::BTreeMap;
@@ -50,14 +51,51 @@ pub(super) struct Duration(pub Fraction, pub i8, pub u8);
 #[derive(Debug, Deserialize)]
 pub(super) struct Articulation(pub String, pub i8, pub String, pub String);
 
+#[derive(Debug, Deserialize, PartialEq, Eq, Hash)]
+#[serde(untagged)]
+pub(super) enum RawSound {
+    Pitch(Pitch),
+    Drum(String),
+}
+
+// Keep the written identity through chord and tie resolution.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(super) enum Sound {
+    Pitch(Pitch),
+    Unpitched(Box<Unpitched>),
+}
+
+impl RawSound {
+    pub fn resolve(self, event: &Event, source: &str) -> Result<Sound> {
+        match self {
+            Self::Pitch(pitch) if pitch.chromatic().is_some() && (0..=9).contains(&pitch.1) => {
+                Ok(Sound::Pitch(pitch))
+            }
+            Self::Pitch(_) => Err(event.fail(source, "microtonal or out-of-range pitches")),
+            Self::Drum(name) => {
+                let drum = DrumSound::from_lily(&name)
+                    .ok_or_else(|| event.fail(source, format_args!("drum type {name}")))?;
+                Ok(Sound::Unpitched(Box::new(Unpitched {
+                    instrument: drum.into(),
+                    midi: Some((ossia_types::GM_PERCUSSION_CHANNEL, drum.midi())),
+                    position: drum.position(),
+                    notehead: drum.notehead(),
+                    technique: drum.musicxml_technique(),
+                })))
+            }
+        }
+    }
+}
+
 #[derive(Debug, Deserialize)]
 pub(super) struct RawNote(
-    pub Pitch,
+    pub RawSound,
     pub Duration,
     pub bool,
     pub bool,
     pub bool,
     pub Vec<Articulation>,
+    pub bool,
 );
 
 #[derive(Debug, Deserialize)]

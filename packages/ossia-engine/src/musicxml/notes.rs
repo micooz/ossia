@@ -1,11 +1,12 @@
-use super::events::{ticks, Duration, Event, Fraction, Id, Pitch, RawNote, Tick};
+use super::events::{ticks, Duration, Event, Fraction, Id, RawNote, RawSound, Sound, Tick};
 use super::tablature::{positions, TabPosition};
 use super::{invalid_events, Result};
-use std::collections::{BTreeMap, HashMap, HashSet};
+use std::collections::{BTreeMap, HashMap};
 
 #[derive(Clone, Debug)]
 pub(super) struct Head {
-    pub pitch: Pitch,
+    pub sound: Sound,
+    pub parenthesized: bool,
     pub tab: Option<TabPosition>,
     pub force: bool,
     pub cautionary: bool,
@@ -24,6 +25,7 @@ pub(super) struct Lyric {
 
 #[derive(Debug)]
 pub(super) struct Note {
+    pub stem: Option<i8>,
     pub duration: Tick,
     pub written: Duration,
     pub heads: Vec<Head>,
@@ -67,6 +69,7 @@ impl Beam {
 impl Note {
     pub(super) fn new(duration: Tick, written: Duration, measure_rest: bool) -> Self {
         Self {
+            stem: None,
             duration,
             written,
             heads: Vec::new(),
@@ -158,24 +161,38 @@ pub(super) fn build_voice(events: &[&Event], scale: i64, source: &str, tab: bool
 
         // Use resolved spanner endpoints. A raw tie on a chord can be
         // unmatched, cover just one unison, or end on a grace note.
-        let mut ties = frame
+        let mut ties = HashMap::new();
+        for event in frame
             .iter()
             .filter(|e| matches!(e.kind.as_str(), "tied-head" | "tied-stop"))
-            .map(|e| {
-                e.fields::<(Pitch,)>()
-                    .map(|(pitch,)| (e.kind.as_str(), pitch, &e.position))
-            })
-            .collect::<Result<HashSet<_>>>()?;
+        {
+            let (sound,): (RawSound,) = event.fields()?;
+            let (start, stop) = ties
+                .entry((sound, &event.position))
+                .or_insert((false, false));
+            if event.kind == "tied-head" {
+                *start = true;
+            } else {
+                *stop = true;
+            }
+        }
         let mut note = None::<Note>;
         let mut representative = None;
         for event in &frame {
             match event.kind.as_str() {
                 "note" => {
-                    let RawNote(pitch, written, slash, force, cautionary, articulations) =
-                        event.fields()?;
-                    if pitch.chromatic().is_none() || !(0..=9).contains(&pitch.1) {
-                        return Err(event.fail(source, "microtonal or out-of-range pitches"));
-                    }
+                    let RawNote(
+                        sound,
+                        written,
+                        slash,
+                        force,
+                        cautionary,
+                        articulations,
+                        parenthesized,
+                    ) = event.fields()?;
+                    let key = (sound, &event.position);
+                    let (tie_start, tie_stop) = ties.remove(&key).unwrap_or_default();
+                    let sound = key.0.resolve(event, source)?;
                     representative = Some(*event);
                     let mut candidate = Note::new(ticks(written.0, scale)?, written, false);
                     candidate.grace = (grace != 0).then_some(slash);
@@ -187,12 +204,16 @@ pub(super) fn build_voice(events: &[&Event], scale: i64, source: &str, tab: bool
                         return Err(event.fail(source, "overlapping notes in a single voice"));
                     }
                     let mut head = Head {
-                        pitch,
-                        tab: positions.remove(&pitch),
+                        parenthesized,
+                        tab: match &sound {
+                            Sound::Pitch(pitch) => positions.remove(pitch),
+                            Sound::Unpitched(_) => None,
+                        },
                         force,
                         cautionary,
-                        tie_start: ties.remove(&("tied-head", pitch, &event.position)),
-                        tie_stop: ties.remove(&("tied-stop", pitch, &event.position)),
+                        sound,
+                        tie_start,
+                        tie_stop,
                         articulations: Vec::new(),
                     };
                     if tab && head.tab.is_none() {
@@ -248,7 +269,7 @@ pub(super) fn build_voice(events: &[&Event], scale: i64, source: &str, tab: bool
             for head in note.heads.iter().filter(|h| h.tie_stop) {
                 let index = pending_ties
                     .iter()
-                    .position(|p| *p == (head.pitch, time, grace))
+                    .position(|(sound, t, g)| sound == &head.sound && *t == time && *g == grace)
                     .ok_or_else(|| event.fail(source, "a non-adjacent tie"))?;
                 pending_ties.swap_remove(index);
             }
@@ -269,7 +290,7 @@ pub(super) fn build_voice(events: &[&Event], scale: i64, source: &str, tab: bool
                             .ok_or_else(invalid_events)?,
                     )
                 };
-                pending_ties.push((head.pitch, end, offset));
+                pending_ties.push((head.sound.clone(), end, offset));
             }
             if grace == 0 {
                 if let Some((end_of_tuplet, actual, normal, _)) = tuplet {
@@ -310,6 +331,10 @@ pub(super) fn build_voice(events: &[&Event], scale: i64, source: &str, tab: bool
                             .filter(|lines| (1..=8).contains(lines))
                             .ok_or_else(|| annotation.fail(source, "this tremolo value"))?;
                         note.tremolo = Some(lines);
+                    }
+                    "stem-direction" => {
+                        let (direction,): (i8,) = annotation.fields()?;
+                        note.stem = Some(direction);
                     }
                     "beam" => {
                         let (beams,): (Vec<Beam>,) = annotation.fields()?;

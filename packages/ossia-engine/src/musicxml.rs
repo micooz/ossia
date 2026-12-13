@@ -8,7 +8,12 @@ mod note_xml;
 mod notes;
 mod score;
 mod tablature;
+mod unpitched;
 mod write;
+
+#[cfg(test)]
+#[path = "../tests/native_musicxml/unpitched.rs"]
+mod unpitched_tests;
 
 type Result<T> = std::result::Result<T, AppError>;
 

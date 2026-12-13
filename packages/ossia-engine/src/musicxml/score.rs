@@ -4,7 +4,7 @@ use super::measures::{apply_repeats, measure_grid, split_notes, Measure};
 use super::notes::{attach_lyrics, build_voice, Voice};
 use super::{invalid_events, unsupported, Result};
 use crate::RunContext;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 pub(super) struct Score {
     pub metadata: Metadata,
@@ -24,6 +24,7 @@ pub(super) struct Metronome(pub i8, pub u8, pub Fraction, pub Fraction);
 
 pub(super) struct Part {
     pub name: String,
+    pub midi_program: Option<u8>,
     pub staves: Vec<Staff>,
     pub harmonies: Harmonies,
 }
@@ -101,7 +102,7 @@ impl Score {
             run.check()?;
             let context_events = streams.get(&context.id).map(Vec::as_slice).unwrap_or(&[]);
             match context.kind.as_str() {
-                "Voice" | "TabVoice" => {
+                "Voice" | "TabVoice" | "DrumVoice" => {
                     voices.insert(
                         context.id,
                         build_voice(context_events, scale, source, context.kind == "TabVoice")?,
@@ -110,8 +111,9 @@ impl Score {
                 "Lyrics" => {
                     lyrics.insert(context.id, context_events.to_vec());
                 }
-                "Score" | "Staff" | "TabStaff" | "PianoStaff" | "GrandStaff" | "StaffGroup"
-                | "ChoirStaff" | "Dynamics" | "NullVoice" | "ChordNames" | "FretBoards" => {}
+                "Score" | "Staff" | "TabStaff" | "DrumStaff" | "PianoStaff" | "GrandStaff"
+                | "StaffGroup" | "ChoirStaff" | "Dynamics" | "NullVoice" | "ChordNames"
+                | "FretBoards" => {}
                 kind => return Err(unsupported(source, &[], format_args!("the {kind} context"))),
             }
         }
@@ -120,10 +122,12 @@ impl Score {
         let mut groups = BTreeMap::<Id, Vec<Id>>::new();
         for staff in contexts
             .values()
-            .filter(|c| matches!(c.kind.as_str(), "Staff" | "TabStaff"))
+            .filter(|c| matches!(c.kind.as_str(), "Staff" | "TabStaff" | "DrumStaff"))
         {
             let parent = contexts.get(&staff.parent).ok_or_else(invalid_events)?;
-            let key = if matches!(parent.kind.as_str(), "PianoStaff" | "GrandStaff") {
+            let key = if staff.kind != "DrumStaff"
+                && matches!(parent.kind.as_str(), "PianoStaff" | "GrandStaff")
+            {
                 parent.id
             } else {
                 staff.id
@@ -131,7 +135,11 @@ impl Score {
             groups.entry(key).or_default().push(staff.id);
         }
         if groups.is_empty() {
-            return Err(unsupported(source, &[], "a score without a pitched staff"));
+            return Err(unsupported(
+                source,
+                &[],
+                "a score without a supported staff",
+            ));
         }
 
         let mut harmonies = build_harmonies(&contexts, &streams, &groups, end.time, source, run)?;
@@ -140,11 +148,14 @@ impl Score {
         let mut has_notation = false;
         for (group, staff_ids) in groups {
             let mut staves = Vec::new();
+            let mut programs = BTreeSet::new();
             let is_piano = contexts[&group].kind == "PianoStaff";
             let name = names(group)?;
             let name = if name.trim().is_empty() {
                 if is_piano {
                     "Piano".into()
+                } else if contexts[&group].kind == "DrumStaff" {
+                    "Drums".into()
                 } else {
                     let label = &contexts[&group].name;
                     if label.is_empty() || label.starts_with('\\') {
@@ -161,7 +172,20 @@ impl Score {
                 for event in streams.get(&staff_id).into_iter().flatten() {
                     match event.kind.as_str() {
                         "clef" => {
-                            staff.clefs.insert(event.time, event.fields()?);
+                            let clef: Clef = event.fields()?;
+                            if contexts[&staff_id].kind == "DrumStaff"
+                                && (clef.0 != "clefs.percussion" || clef.1 != 0 || clef.2 != 0)
+                            {
+                                return Err(event.fail(source, "a nonstandard drum clef"));
+                            }
+                            if contexts[&staff_id].kind != "DrumStaff"
+                                && clef.0 == "clefs.percussion"
+                            {
+                                return Err(
+                                    event.fail(source, "a percussion clef without a drum staff")
+                                );
+                            }
+                            staff.clefs.insert(event.time, clef);
                         }
                         "key" => {
                             let key: Key = event.fields()?;
@@ -206,6 +230,15 @@ impl Score {
                         let number = staff.voices.len() + 1;
                         let context_events =
                             streams.get(&context.id).map(Vec::as_slice).unwrap_or(&[]);
+                        // Missing or unknown settings count too. Every sounding
+                        // voice in every staff of the part must agree.
+                        for event in context_events
+                            .iter()
+                            .filter(|e| e.kind == "midi-instrument")
+                        {
+                            let (name,): (String,) = event.fields()?;
+                            programs.insert(ossia_types::gm_program_by_name(&name));
+                        }
                         for event in context_events.iter().filter(|e| e.kind == "voice-staff") {
                             let (target,): (Id,) = event.fields()?;
                             let index = staff_ids
@@ -256,6 +289,11 @@ impl Score {
             }
             parts.push(Part {
                 name,
+                midi_program: if programs.len() == 1 {
+                    programs.pop_first().flatten()
+                } else {
+                    None
+                },
                 staves,
                 harmonies: harmonies.remove(&group).unwrap_or_default(),
             });

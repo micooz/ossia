@@ -81,11 +81,28 @@
 #(define (ossia-xml-unsupported ctx e description)
    (ossia-xml-emit 'unsupported ctx e description))
 
+#(define (ossia-xml-sound event)
+   (and (ly:stream-event? event)
+        (let ((pitch (ly:event-property event 'pitch #f)))
+          (if (ly:pitch? pitch) (ossia-xml-pitch pitch)
+              (ly:event-property event 'drum-type #f)))))
+
 #(define (ossia-xml-note e event)
-   (let ((ctx (ly:translator-context e))
-         (pitch (ly:event-property event 'pitch #f)))
-     (if (ly:pitch? pitch)
-         (ossia-xml-emit 'note ctx event (ossia-xml-pitch pitch) (ossia-xml-duration event)
+   (let* ((ctx (ly:translator-context e))
+          (sound (ossia-xml-sound event))
+          (drums? (eq? (ly:context-name ctx) 'DrumVoice)))
+     (cond
+      ((not sound) (ossia-xml-unsupported ctx event "unpitched note"))
+      ((not (eq? drums? (symbol? sound)))
+       (ossia-xml-unsupported ctx event "a note in the wrong drum or pitched voice"))
+      ((and drums? (not (eq? (ly:context-property ctx 'drumStyleTable) drums-style)))
+       (ossia-xml-unsupported ctx event "a custom drum style"))
+      ((and drums?
+            (not (equal? 5 (assoc-get 'line-count
+                            (ly:context-grob-definition (ly:context-find ctx 'Staff) 'StaffSymbol) 5))))
+       (ossia-xml-unsupported ctx event "drums outside a five-line staff"))
+      (else
+         (ossia-xml-emit 'note ctx event sound (ossia-xml-duration event)
           (and (not (zero? (ly:moment-grace (ly:context-current-moment ctx))))
                (equal? (assoc-get 'stroke-style (ly:context-grob-definition ctx 'Flag)) "grace"))
           (ly:event-property event 'force-accidental #f)
@@ -95,8 +112,8 @@
                        (ly:event-property art 'span-direction 0)
                        (ly:event-property art 'articulation-type "")
                        (format #f "~a" (ly:event-property art 'spanner-id ""))))
-               (filter ly:stream-event? (ly:event-property event 'articulations '()))))
-         (ossia-xml-unsupported ctx event "unpitched note"))))
+               (filter ly:stream-event? (ly:event-property event 'articulations '())))
+          (and drums? (eq? #t (assoc-get 'parenthesized (ly:event-property event 'tweaks '())))))))))
 
 #(define ((ossia-xml-rest kind) e event)
    (let ((ctx (ly:translator-context e)))
@@ -145,13 +162,13 @@
         (when (and head next (= (car head) (car next)))
           (let* ((cause (ly:grob-property left 'cause))
                  (target (ly:grob-property right 'cause))
-                 (pitch (and (ly:stream-event? cause) (ly:event-property cause 'pitch #f)))
-                 (end-pitch (and (ly:stream-event? target) (ly:event-property target 'pitch #f))))
-            (when (and (ly:pitch? pitch) (ly:pitch? end-pitch))
+                 (sound (ossia-xml-sound cause))
+                 (end-sound (ossia-xml-sound target)))
+            (when (and sound end-sound)
               (ossia-xml-line 'tied-head (car head) (cadr head)
-                              (ossia-xml-origin cause) (list (ossia-xml-pitch pitch)))
+                              (ossia-xml-origin cause) (list sound))
               (ossia-xml-line 'tied-stop (car next) (cadr next)
-                              (ossia-xml-origin target) (list (ossia-xml-pitch end-pitch))))))))
+                              (ossia-xml-origin target) (list end-sound)))))))
     ossia-xml-ties))
 
 #(define (ossia-xml-stem-counts stem)
@@ -162,6 +179,14 @@
          '(0 0))))
 
 #(define (ossia-xml-write-beams)
+   ;; Automatic stem direction depends on the complete chord and beam.
+   (hash-for-each
+    (lambda (stem anchor)
+      (when (eq? (caddr anchor) 'DrumVoice)
+        (let ((direction (ly:grob-property stem 'direction 0)))
+          (when (memv direction '(1 -1))
+            (ossia-xml-line 'stem-direction (car anchor) (cadr anchor) '() (list direction))))))
+    ossia-xml-stems)
    (for-each
     (lambda (beam)
       (let* ((array (ly:grob-object beam 'stems))
@@ -193,11 +218,18 @@
     ossia-xml-beams))
 
 #(define (ossia-xml-voice ctx)
-   (let ((staff 0) (anchor #f))
+   (let ((staff 0) (anchor #f) (program #f))
     (make-engraver
     (listeners
      ((note-event e event)
       (set! anchor event)
+      ;; Read the effective setting, including inheritance and staff changes.
+      ;; An empty first value records a voice with no explicit instrument.
+      (unless (eq? (ly:context-name ctx) 'DrumVoice)
+        (let ((current (ly:context-property ctx 'midiInstrument "")))
+          (unless (equal? current program)
+            (set! program current)
+            (ossia-xml-emit 'midi-instrument ctx event current))))
       (ossia-xml-note e event))
      ((rest-event e event)
       (set! anchor event)
@@ -236,7 +268,7 @@
       (set! ossia-xml-ties (cons tie ossia-xml-ties)))
      ((stem-interface e stem source)
       (hashq-set! ossia-xml-stems stem
-                  (list (ossia-xml-context ctx) (ossia-xml-moment ctx)))))
+                  (list (ossia-xml-context ctx) (ossia-xml-moment ctx) (ly:context-name ctx)))))
     (end-acknowledgers
      ((beam-interface e beam source)
       (set! ossia-xml-beams (cons beam ossia-xml-beams))))
@@ -490,7 +522,8 @@ afterGrace =
   \context { \TabStaff \consists #ossia-xml-staff \consists #ossia-xml-tab-staff }
   \context { \TabVoice \consists #ossia-xml-voice \consists #ossia-xml-tab-voice }
   \context { \FretBoards \consists #ossia-xml-chords \consists #ossia-xml-fretboards }
-  \context { \DrumStaff \consists #ossia-xml-group }
+  \context { \DrumStaff \consists #ossia-xml-staff }
+  \context { \DrumVoice \consists #ossia-xml-voice }
   \context { \RhythmicStaff \consists #ossia-xml-group }
   \context { \Dynamics \consists #ossia-xml-voice }
 }

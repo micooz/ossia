@@ -1,7 +1,7 @@
 use super::events::Tick;
 use super::harmony::Chord;
 use super::measures::{Barline, Measure};
-use super::note_xml::{duration_type, write_note_group};
+use super::note_xml::{duration_type, write_note_group, NoteTrack};
 use super::score::{key_signature, Direction, Metronome, Part, Score, Tempo};
 use super::tablature::write_tuning;
 use super::{invalid_events, Result};
@@ -40,6 +40,16 @@ pub(super) fn encode(score: &Score, run: &RunContext) -> Result<Vec<u8>> {
     for (i, part) in score.parts.iter().enumerate() {
         xml.start("score-part", &[("id", &format!("P{}", i + 1))])?;
         xml.value("part-name", &part.name)?;
+        if let Some(program) = part.midi_program {
+            let id = format!("P{}-I1", i + 1);
+            let name = ossia_types::gm_program_name(program).ok_or_else(invalid_events)?;
+            xml.score_instrument(&id, name)?;
+            xml.start("midi-instrument", &[("id", &id)])?;
+            xml.value("midi-program", program + 1)?;
+            xml.end("midi-instrument")?;
+        } else {
+            super::unpitched::write_instruments(&mut xml, i + 1, part)?;
+        }
         xml.end("score-part")?;
     }
     xml.end("part-list")?;
@@ -157,6 +167,11 @@ pub(super) fn encode(score: &Score, run: &RunContext) -> Result<Vec<u8>> {
             for (track_index, &(home_staff, voice_number, slur_base, voice)) in
                 tracks.iter().enumerate()
             {
+                let track = NoteTrack {
+                    part: i + 1,
+                    voice: voice_number,
+                    slur_base,
+                };
                 let mut cursor = measure.from;
                 if track_index > 0 {
                     seek(&mut xml, "backup", measure.to - measure.from, None)?;
@@ -171,11 +186,11 @@ pub(super) fn encode(score: &Score, run: &RunContext) -> Result<Vec<u8>> {
                     if let Some(group) = voice.graces.get(&time) {
                         for (grace, note) in group {
                             let staff = voice.staff_at(time, *grace, home_staff);
-                            write_note_group(&mut xml, note, voice_number, staff, slur_base)?;
+                            write_note_group(&mut xml, note, track, staff)?;
                         }
                     }
                     let staff = voice.staff_at(time, 0, home_staff);
-                    write_note_group(&mut xml, note, voice_number, staff, slur_base)?;
+                    write_note_group(&mut xml, note, track, staff)?;
                     cursor = time + note.duration;
                 }
                 seek(
@@ -333,6 +348,7 @@ fn write_attributes(
             "clefs.G" | "clefs.G_change" => "G",
             "clefs.F" | "clefs.F_change" => "F",
             "clefs.C" | "clefs.C_change" => "C",
+            "clefs.percussion" => "percussion",
             "clefs.tab" | "clefs.tab_change" | "clefs.moderntab" | "clefs.moderntab_change" => {
                 "TAB"
             }
@@ -550,6 +566,12 @@ fn emit_offset(xml: &mut Xml, offset: Tick) -> Result<()> {
 pub(super) struct Xml(Writer<Vec<u8>>);
 
 impl Xml {
+    pub(super) fn score_instrument(&mut self, id: &str, name: &str) -> Result<()> {
+        self.start("score-instrument", &[("id", id)])?;
+        self.value("instrument-name", name)?;
+        self.end("score-instrument")
+    }
+
     pub(super) fn start(&mut self, name: &str, attributes: &[(&str, &str)]) -> Result<()> {
         let mut tag = BytesStart::new(name);
         tag.extend_attributes(attributes.iter().copied());
