@@ -44,7 +44,7 @@ class WrittenScoreTest(unittest.TestCase):
             for case in cases[:2]:
                 path = root / (case["id"] + ".json")
                 path.write_text(case["id"])
-                rows.append(dict(id=case["id"], activations_sha256=digest(path)))
+                rows.append(dict(id=case["id"], activations_sha256=digest(path), results_sha256="a" * 64))
             rows.append(dict(id="missing", failure="no file"))
             captures.write_text(json.dumps(dict(manifest_sha256=digest(manifest), cases=rows)))
             output = root / "written"
@@ -58,6 +58,7 @@ class WrittenScoreTest(unittest.TestCase):
             result = json.loads((output / "results.json").read_bytes())
             self.assertEqual(result["captures_sha256"], digest(captures))
             a, b, c = result["cases"]
+            self.assertEqual(a["desktop_sha256"], "a" * 64)
             self.assertIn("reference", a["failure"])
             self.assertIn("prediction_sha256", a)
             self.assertEqual(b["failure"], "probe exit 2")

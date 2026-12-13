@@ -203,6 +203,8 @@ def evaluate(manifest, data, run):
             if not digest(data / info["path"]) == info["sha256"] == source["input_sha256"][role]:
                 raise ValueError(f"{role} hash mismatch for {case['id']}")
         row = dict(id=case["id"], input_sha256=source["input_sha256"])
+        if "desktop_sha256" in source:
+            row["desktop_sha256"] = source["desktop_sha256"]
         rows.append(row)
         path = run / (case["id"] + ".musicxml")
         if "prediction_sha256" in source:

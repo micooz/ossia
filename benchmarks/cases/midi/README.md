@@ -3,7 +3,8 @@
 The [public validation panel](validation.md) measures written rhythm
 within individual measures on 28 performances of 18 works. It includes
 desktop capture, replay, coverage checks and separate estimates of
-note corrections.
+note corrections. The [manual repair study](repair.md) records active
+time, editor-reported actions and independent acceptance on desktop scores.
 
 Evaluate the product CLI's Ossia MIDI notation using different beat sources. The generated fixtures are original, small MIDI files; optional
 external MIDI and score references are supplied by the operator. The benchmark

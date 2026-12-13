@@ -140,6 +140,12 @@
       "coverage": "28 ASAP performances of 18 works, desktop playback and unfolded measure rhythm with note edit diagnostics.",
       "limits": "Public validation only. Unsupported references remain in coverage. Heuristic edit counts do not measure human time."
     },
+    "piano-repair": {
+      "path": "benchmarks/cases/midi/repair.md",
+      "kind": "diagnostic",
+      "coverage": "Protocol and local timer for desktop piano corrections, operator-reported actions and independent review.",
+      "limits": "Requires human participants. Time and action medians are conditional on acceptance. No measured cohort baseline."
+    },
     "audio-timing": {
       "path": "benchmarks/pipeline/diagnose_timing.py",
       "kind": "diagnostic",
@@ -378,7 +384,7 @@
         "packages/ossia-backend/src/core/engine.rs",
         "packages/ossia-engine/src/ossia_notation.rs"
       ],
-      "evidence": ["midi-baseline", "midi-benchmark", "midi-corpus", "performance-meter", "written-piano", "piano-validation", "midi-tests"],
+      "evidence": ["midi-baseline", "midi-benchmark", "midi-corpus", "performance-meter", "written-piano", "piano-validation", "piano-repair", "midi-tests"],
       "baseline_status": "partial"
     },
     {

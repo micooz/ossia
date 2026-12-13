@@ -367,6 +367,7 @@ def main():
     if any(not c["id"] or Path(c["id"]).name != c["id"] for c in cases):
         parser.error("case IDs must be file names")
     provenance = {}
+    desktop_runs = {}
     if args.captures:
         captures = json.loads(args.captures.read_bytes())
         if (captures["manifest_sha256"] != digest(args.manifest)
@@ -379,6 +380,8 @@ def main():
                     raise ValueError("unexpected activation for failed capture")
             elif not path.is_file() or digest(path) != row["activations_sha256"]:
                 raise ValueError(f"activation mismatch for {row['id']}")
+            else:
+                desktop_runs[row["id"]] = row["results_sha256"]
         provenance["captures_sha256"] = digest(args.captures)
     args.output_dir.mkdir(parents=True)
     rows = []
@@ -394,6 +397,8 @@ def main():
         raw = args.activations / (case["id"] + ".json")
         row = {"id": case["id"], "input_sha256": {role: case["files"][role]["sha256"] for role in paths}}
         rows.append(row)
+        if case["id"] in desktop_runs:
+            row["desktop_sha256"] = desktop_runs[case["id"]]
         if args.record_failures and not raw.is_file():
             row["failure"] = "missing activation"
             continue
