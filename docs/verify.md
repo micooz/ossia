@@ -54,6 +54,42 @@ cargo test -p ossia-engine --test native_engine slurs_preserve_playback_and_loca
 Set `OSSIA_TEST_MUSICXML_XSD` to a local MusicXML 4.0 schema with its imports
 resolved locally to enable offline schema validation with `xmllint`.
 
+## Instruments and drum kits
+
+Run `pnpm build:backend` and set `OSSIA_TEST_LILYPOND_ROOT` to the installed
+LilyPond 2.26.0 directory and `OSSIA_TEST_EXECUTABLE` to the absolute path of
+the debug desktop binary. Use the same patched engine as the app.
+
+```sh
+cargo test -p ossia-types --test contracts
+cargo test -p ossia-midi-notation -p ossia-score --tests
+cargo test -p ossia-engine --lib native_gm_ensemble -- --ignored
+cargo test -p ossia-engine --lib unpitched
+pnpm verify:musicxml
+cargo test -p ossia-engine --test native_drums -- --ignored
+cargo test -p ossia-engine -p ossia-backend --lib drum -- --ignored --test-threads=1
+cargo test -p ossia-backend --test native_runtime midi_import_exports_score_and_preserves_playback_events -- --ignored
+pnpm test:ui drums.browser.spec.ts
+pnpm test:ui:native --grep 'drum kit'
+```
+
+The tests check every kit spelling, head selection, a piano playing the kick's
+MIDI key at the same time, the starter and skill examples, both MusicXML
+converters, and MIDI imports with `all`, `drums` and structured part filters.
+Check that a bass and a saxophone keep separate programs even when both
+use piano samples. The unpitched writer tests use an anvil with and without
+a MIDI mapping. The browser checks cover velocity layers, sample rotation,
+choke groups, navigation and playback.
+
+To check transcription separately, export MIDI and WAV from the same score.
+For [Rock Groove No. 13](../packages/ossia-backend/resources/starter/drums-rock-13.ly),
+use `audioOptions.instruments` set to `["drums"]` if supported. For a mix use
+the complete known instrumentation or omit that option. Try both part
+selections on the same input. Compare the report's intermediate MIDI to
+the original using [drum onset metrics](../benchmarks/pipeline/README.md#drum-kits).
+Check the quantized score separately for meter, fills and retained ensemble
+parts. Synthetic audio alone cannot establish accuracy on live recordings.
+
 ## Jianpu
 
 Run the fixed cases with the installed LilyPond engine. The suite checks PDF and

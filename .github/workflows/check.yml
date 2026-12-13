@@ -324,6 +324,12 @@ jobs:
         run: cargo test -p ossia-engine --test native_playback_ornaments -- --ignored --test-threads=1
         env:
           OSSIA_TEST_LILYPOND_ROOT: ${{ github.workspace }}/vendor/lilypond/2.26.0-linux-x86_64
+      - name: Verify instrument playback, examples and conversion
+        run: |
+          cargo test -p ossia-engine --test native_drums -- --ignored --test-threads=1
+          cargo test -p ossia-engine -p ossia-backend --lib -- --ignored drum native_gm_ensemble --test-threads=1
+        env:
+          OSSIA_TEST_LILYPOND_ROOT: ${{ github.workspace }}/vendor/lilypond/2.26.0-linux-x86_64
       - name: Build backend for conversion checks
         run: pnpm build:backend
       - name: Verify MIDI import and playback
@@ -338,7 +344,7 @@ jobs:
         run: |
           if git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null &&
              git diff --quiet "$BASE_SHA" HEAD -- packages/ossia-musicxml2ly/ \
-               Cargo.toml Cargo.lock vendor/ scripts/engine/ .github/workflows/check.yml; then
+               packages/ossia-types/src/{drums,instruments}.rs Cargo.toml Cargo.lock vendor/ scripts/engine/ .github/workflows/check.yml; then
             echo "MusicXML converter and toolchain unchanged"
             exit 0
           fi
