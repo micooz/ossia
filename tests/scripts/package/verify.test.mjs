@@ -315,6 +315,7 @@ test('packaged sample banks preserve the source recordings, settings, credits an
     writePayload(root, path.join(root, 'ossia'));
     const audio = path.join(root, 'ui/audio');
     const licenses = path.join(root, 'licenses');
+    fs.rmSync(audio, { recursive: true });
     fs.cpSync(path.resolve('packages/ui/public/audio'), audio, { recursive: true });
     const manifest = path.join(audio, 'manifest.json');
     const catalog = JSON.parse(fs.readFileSync(manifest, 'utf8'));
@@ -328,6 +329,9 @@ test('packaged sample banks preserve the source recordings, settings, credits an
       }
     }
     fs.writeFileSync(path.join(licenses, 'THIRD-PARTY-NOTICES.md'), credits.join('\n'));
+    assert.throws(() => verifyAudioBanks(root), /unexpected bundled sound/);
+    for (const name of Object.keys(catalog.instruments))
+      if (name !== 'piano') fs.rmSync(path.join(audio, name), { recursive: true });
     inspectPayload(root);
     verifyAudioBanks(root);
     catalog.instruments.piano.samples.reverse();

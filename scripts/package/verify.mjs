@@ -191,7 +191,7 @@ export function inspectPayload(root) {
         ) {
           throw new Error(`invalid packaged ${instrument} sample path: ${relative}`);
         }
-        if (!fs.existsSync(path.join(audio, relative))) {
+        if (instrument === 'piano' && !fs.existsSync(path.join(audio, relative))) {
           throw new Error(`packaged ${instrument} sample is missing: ${relative}`);
         }
       }
@@ -270,18 +270,29 @@ export function verifyAudioBanks(resources) {
     }
   };
   const credits = fs.readFileSync(path.join(licenses, 'THIRD-PARTY-NOTICES.md'), 'utf8');
-  for (const bank of Object.values(packaged.instruments)) {
+  const allowed = new Set(['manifest.json', 'salamander/README']);
+  for (const [id, bank] of Object.entries(packaged.instruments)) {
     for (const { author, licenseUrl, notice } of bank.sources ?? []) {
       if (!credits.includes(author) || !credits.includes(licenseUrl)) {
         throw new Error(`missing packaged audio credit for ${author}`);
       }
-      checkFile(audio, notice);
+
       checkFile(licenses, notice);
     }
+    if (id !== 'piano') continue;
     for (const sample of bank.samples) {
+      allowed.add(sample.ogg);
+      allowed.add(sample.mp3);
       checkFile(audio, sample.ogg);
       checkFile(audio, sample.mp3);
     }
+  }
+  for (const file of fs.readdirSync(audio, { recursive: true })) {
+    if (
+      fs.statSync(path.join(audio, file)).isFile() &&
+      !allowed.has(file.split(path.sep).join('/'))
+    )
+      throw new Error('unexpected bundled sound file: ' + file);
   }
 }
 

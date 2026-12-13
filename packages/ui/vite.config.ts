@@ -1,4 +1,6 @@
+import fs from 'node:fs';
 import type { ServerResponse } from 'node:http';
+import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import react from '@vitejs/plugin-react';
@@ -10,6 +12,37 @@ import { createDevProxyLogging } from './dev-proxy.ts';
 const devOrigin = 'http://127.0.0.1:5173';
 const backendOrigin = 'http://127.0.0.1:3211';
 const devProxyLogging = createDevProxyLogging(createLogger(), { devOrigin, backendOrigin });
+
+/** Keep downloadable recordings out of both the web payload and the embedded UI. */
+function bundledResources(): Plugin {
+  return {
+    name: 'ossia-bundled-resources',
+    apply: 'build',
+    writeBundle(options) {
+      if (!options.dir) throw new Error('UI build has no destination');
+      const root = fileURLToPath(new URL('./public', import.meta.url));
+      const audio = path.join(root, 'audio');
+      const manifest = JSON.parse(fs.readFileSync(path.join(audio, 'manifest.json'), 'utf8'));
+      const files = new Set<string>(['manifest.json', 'salamander/README']);
+      for (const sample of manifest.instruments.piano.samples) {
+        files.add(sample.ogg);
+        files.add(sample.mp3);
+      }
+      fs.cpSync(root, options.dir, {
+        recursive: true,
+        filter(file) {
+          const relative = path.relative(audio, file).split(path.sep).join('/');
+          return (
+            !relative ||
+            relative.startsWith('..') ||
+            files.has(relative) ||
+            [...files].some((name) => name.startsWith(relative + '/'))
+          );
+        },
+      });
+    },
+  };
+}
 
 function skillResources(): Plugin {
   return {
@@ -64,8 +97,9 @@ export default defineConfig(({ mode }) => {
   return {
     base: './',
     customLogger: devProxyLogging.logger,
-    plugins: [react(), scoresRoute(), skillResources()],
+    plugins: [bundledResources(), react(), scoresRoute(), skillResources()],
     build: {
+      copyPublicDir: false,
       target: 'es2022',
       outDir: mode === 'browser' ? 'dist-browser' : 'dist',
       sourcemap: false,
@@ -76,6 +110,9 @@ export default defineConfig(({ mode }) => {
       port: 5173,
       strictPort: true,
       proxy: {
+        ...(mode === 'fixtures'
+          ? {}
+          : { '/audio/': { target: backendOrigin, changeOrigin: true } }),
         '/api': {
           target: backendOrigin,
           changeOrigin: true,

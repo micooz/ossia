@@ -7,14 +7,14 @@ export default defineConfig({
   fullyParallel: false,
   workers: process.env.CI ? 2 : 4,
   use: {
-    baseURL: 'http://127.0.0.1:5173',
+    baseURL: 'http://127.0.0.1:5273',
     channel: 'chrome',
     locale: 'zh-CN',
     trace: 'retain-on-failure',
   },
   webServer: {
-    command: 'pnpm dev',
-    url: 'http://127.0.0.1:5173/scores',
+    command: 'pnpm dev --mode fixtures --port 5273',
+    url: 'http://127.0.0.1:5273/scores',
     timeout: 180_000,
     reuseExistingServer: !process.env.CI,
   },

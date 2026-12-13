@@ -183,9 +183,12 @@ test('score toolbar buttons do not draw focus outlines', async ({ context, page 
   ).toEqual({ focusVisible: true, outlineStyle: 'none' });
 });
 
-test('touch-only input hides tooltips and shows touch gestures in help', async ({ browser }) => {
+test('touch-only input hides tooltips and shows touch gestures in help', async ({
+  browser,
+  baseURL,
+}) => {
   const context = await browser.newContext({
-    baseURL: 'http://127.0.0.1:5173',
+    baseURL,
     hasTouch: true,
     isMobile: true,
     locale: 'zh-CN',

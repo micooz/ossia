@@ -12,7 +12,7 @@ The score route uses `/scores?documentId=…`. [`vite.config.ts`](vite.config.ts
 
 [`useScoreSync`](src/score/hooks/useScoreSync.ts) first fetches status and document context, then subscribes using the instance/sequence cursor. It refreshes context on relevant events and reconnects through a new snapshot. It rejects older context responses for the same instance and ignores its own selection event after applying the corresponding response.
 
-Selection and SVG geometry come from the backend. Playback joins backend timing and rendered note groups with browser audio. `public/audio/manifest.json` describes the shared sample resources used by playback and WAV export; the packaged HTTP UI carries those files. A render's identity and source hash matter when caching or displaying results because asynchronous jobs can complete after the source changes.
+Selection and SVG geometry come from the backend. Playback joins backend timing and rendered note groups with browser audio. `public/audio/manifest.json` describes the shared sample resources used by playback and WAV export; the packaged HTTP UI carries piano recordings. The backend resolves enabled sound packs and serves the active catalog and versioned recordings under `/audio/`. A render's identity and source hash matter when caching or displaying results because asynchronous jobs can complete after the source changes.
 
 ## Generated types and validation
 

@@ -188,12 +188,18 @@ Ossia stores your score library, imported originals, and version history locally
 - macOS: `~/.ossia` (that is, `/Users/<username>/.ossia`)
 - Windows: `%USERPROFILE%\.ossia` (usually `C:\Users\<username>\.ossia`)
 
+### Instrument sounds
+
+Piano works offline out of the box. Open **Library → Sounds** in the desktop window to download guitar, violin, ukulele or drums. Preview a downloaded sound even when it is switched off. Use the trash button to remove its files.
+
+Playback and WAV export identify any sounds you need to download or enable. Your part assignments stay in place. MIDI export works without the samples.
+
 ### Updates
 
-Under **Settings → About**, you can enable automatic update downloads and choose a download source for updates and model services:
+Under **Settings → About**, you can enable automatic update downloads and choose a download source for updates, model services and instrument sounds.
 
 - **Ossia**: optimized for mainland China.
-- **Official**: GitHub for Ossia updates and each model’s original host for model files (default).
+- **Official**: GitHub hosts Ossia updates and sound packs. Model files come from their original hosts. This is the default.
 
 ### Extracting MIDI parts
 
