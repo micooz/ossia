@@ -1,5 +1,8 @@
 # Public piano validation
 
+The [results and coverage report](report/piano-validation.md) separates
+desktop playback, strict written measures and manual repair observations.
+
 [The pinned manifest](corpus-piano-validation.json) contains 28 single-piano
 performances of 18 works by six composers, including ten two-take works.
 It uses [ASAP](https://github.com/fosfrancesco/asap-dataset/tree/afc815c75c42e83a79c03feb6da8a35e77d4c6b8)

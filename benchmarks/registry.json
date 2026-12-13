@@ -135,9 +135,9 @@
       "limits": "Single-channel piano with retained Beat This! activations. Excludes grace notes and measures the notation writer before LilyPond conversion."
     },
     "piano-validation": {
-      "path": "benchmarks/cases/midi/validation.md",
+      "path": "benchmarks/cases/midi/report/piano-validation.md",
       "kind": "benchmark",
-      "coverage": "28 ASAP performances of 18 works, desktop playback and unfolded measure rhythm with note edit diagnostics.",
+      "coverage": "28 ASAP performances of 18 works. Desktop playback for 27 performances and strict measure rhythm with edit diagnostics for 19.",
       "limits": "Public validation only. Unsupported references remain in coverage. Heuristic edit counts do not measure human time."
     },
     "piano-repair": {
