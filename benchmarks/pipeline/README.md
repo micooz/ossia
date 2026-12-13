@@ -238,6 +238,25 @@ failures. Rescore both runs after changing an evaluator. Summaries verify record
 artifact hashes; older artifacts without hashes are marked unverified. Keep raw
 errors and complete artifacts under `.bench/`.
 
+To isolate opening offsets in a retained audio run, use the original data root:
+
+```sh
+.bench/midi-venv/bin/python benchmarks/pipeline/diagnose_timing.py \
+  --run-dir .bench/audio-piano-run --data-dir benchmarks/dataset/data \
+  --output .bench/audio-piano-run/timing.json
+```
+
+The diagnostic requires a complete manifest and matching case IDs. It keeps
+failed rows and checks input, reference and MIDI hashes and both recorded onset
+scores for successful rows. A positive `playback_minus_transcription_seconds`
+means playback starts later. The span ratio compares last minus first onset,
+so missed or extra notes at either end can affect it. A zero span has no ratio.
+`shifted_onset` uses the original 50 ms tolerance after moving playback to the
+transcription's first onset. It never selects an offset using the reference or
+rescales time. Missing notes in any of the three tracks leave this diagnostic
+unavailable. Keep the original scores for comparisons. An incorrect first note
+can make the shifted score worse.
+
 ```sh
 /tmp/ossia-midi-eval/bin/python -m unittest discover -s tests/benchmarks/pipeline -v
 ```
