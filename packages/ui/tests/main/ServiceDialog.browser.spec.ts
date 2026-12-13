@@ -2,6 +2,39 @@ import { expect, test } from '@playwright/test';
 
 import { mockManagement } from './management.ts';
 
+test('keeps startup errors beside the retry button even in a narrow window', async ({ page }) => {
+  await mockManagement(page);
+  await page.goto('/main.html');
+  await page.getByRole('button', { name: '服务未连接' }).click();
+  const dialog = page.getByRole('dialog', { name: '本地服务' });
+  const start = dialog.getByRole('button', { name: '启动服务' });
+  const alert = dialog.getByRole('alert');
+  const message = 'runtime home, protocol or schema mismatch';
+  await page.evaluate((message) => {
+    type Bridge = { invoke: (command: string, args?: unknown) => Promise<unknown> };
+    const bridge = (window as unknown as { __TAURI_INTERNALS__: Bridge }).__TAURI_INTERNALS__;
+    const invoke = bridge.invoke;
+    bridge.invoke = async (command, args) => {
+      if (command !== 'management_start') return invoke(command, args);
+      bridge.invoke = invoke;
+      throw new Error(message);
+    };
+  }, message);
+  await start.click();
+  await expect(alert).toHaveText(message);
+  for (const width of [1080, 480]) {
+    await page.setViewportSize({ width, height: 720 });
+    const error = (await alert.boundingBox())!;
+    const button = (await start.boundingBox())!;
+    expect(error.x + error.width).toBeLessThan(button.x);
+    expect(Math.abs(error.y + error.height / 2 - (button.y + button.height / 2))).toBeLessThan(2);
+    expect(button.x + button.width).toBeLessThan(width);
+  }
+  await start.click();
+  await expect(dialog.getByRole('button', { name: '停止服务' })).toBeVisible();
+  await expect(alert).toHaveCount(0);
+});
+
 for (const fallback of [false, true]) {
   test(`dialog backdrop remains a window drag region (fallback: ${fallback})`, async ({ page }) => {
     if (fallback) {

@@ -55,11 +55,6 @@ export function ServiceDialog({
       </div>
       <div className="dialog-content">
         <p className="page-description">{t('serviceDescription')}</p>
-        {error && (
-          <p className="error" role="alert">
-            {error}
-          </p>
-        )}
         <div className="settings-list">
           <InfoRow
             label={t('serviceStatus')}
@@ -121,6 +116,11 @@ export function ServiceDialog({
         )}
       </div>
       <footer className="dialog-footer action-row">
+        {error && (
+          <span className="error" role="alert">
+            {error}
+          </span>
+        )}
         <button
           className={running ? '' : 'primary'}
           type="button"

@@ -89,6 +89,15 @@
   padding: 12px 24px;
   border-block-start: 1px solid var(--line);
 }
+
+.dialog-footer .error {
+  flex: 1;
+  min-width: 0;
+  align-self: center;
+  text-align: end;
+  overflow-wrap: anywhere;
+}
+
 .dialog-footer.action-row button {
   font-size: 14px;
 }
