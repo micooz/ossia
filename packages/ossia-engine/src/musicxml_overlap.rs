@@ -146,8 +146,10 @@ pub(crate) fn overlapping_notes(xml: &[u8], context: &RunContext) -> Result<Vec<
                         timeline_seen |= duration > 0;
                         cursor = cursor.saturating_add(duration);
                     }
-                    "measure" if comparable && divisions.is_some_and(|d| d > 0) => {
-                        if intervals.values_mut().any(|events| {
+                    "measure"
+                        if comparable && divisions.is_some_and(|d| d > 0) && found.len() < 8 =>
+                    {
+                        let overlaps = intervals.values_mut().any(|events| {
                             events.sort_unstable();
                             let mut end = i64::MIN;
                             for &(start, stop) in events.iter() {
@@ -157,8 +159,8 @@ pub(crate) fn overlapping_notes(xml: &[u8], context: &RunContext) -> Result<Vec<
                                 end = end.max(stop);
                             }
                             false
-                        }) && found.len() < 8
-                        {
+                        });
+                        if overlaps {
                             found.insert(measure.clone());
                         }
                     }
