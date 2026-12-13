@@ -23,7 +23,7 @@ together to detect known cross-split groups; validate hashes separately with
 path outside the repository or under `benchmarks/dataset/data/private/`. Choose
 distinct private seeds and protect the output.
 Group checks cannot establish musical independence or detect every derivative.
-The local private pilot is stored under `benchmarks/dataset/data/private/`;
+Keep private test material under `benchmarks/dataset/data/private/`;
 its directories are restricted to the owner and its files to owner read/write.
 Keep its manifests, seeds, inputs and case-level outputs private. This local
 directory is not automatically backed up.
@@ -38,8 +38,3 @@ summaries with `benchmarks/cases/omr/summarize_exploratory.py`, and MIDI/audio s
 use separate panels because their reference durations differ. OMR exact-measure
 anchors are a diagnostic when measure counts differ, not a score for unaligned
 measures.
-
-The trial still lacks independently verified post-training real samples,
-broader instruments and notation, and complete
-human-free source/reference validation. Do not interpret its averages as
-population accuracy or proof of absence from model training.

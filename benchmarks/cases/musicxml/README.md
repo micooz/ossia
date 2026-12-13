@@ -35,25 +35,11 @@ python3 benchmarks/cases/musicxml/run.py \
   --output "$out/result.json" recognized.musicxml
 ```
 
-Each converter's `measure_timing` compares three pairs. `recognized` measures
-OMR against the reference, `preserved` measures the output against OMR, and
-`rendered` measures the output against the reference. The XML reader tracks
-the furthest position reached in each part, including forwards and events
-before a backup. Output boundaries come from LilyPond's score clock and
-measure position. Neither converter supplies the expected bar lengths.
+[measure_timing.py](measure_timing.py) separates recognition accuracy
+(`recognized`), conversion fidelity (`preserved`) and final accuracy
+(`rendered`). Check local timing alongside absolute onset to identify
+accumulated drift. Pickups count as bars.
 
-The comparison matches written pitch and local onset (`onset`), then also
-requires the written event duration (`duration`). It counts duplicate
-noteheads and both ends of ties separately. Times are exact fractions of a
-quarter note. It excludes grace notes, rests and silent hidden slur helpers,
-and ignores voice and staff assignment. `rendered.absolute` compares pitch
-and onset from the start of the score, so one overfull bar can shift every
-later onset. This measures notation events before MIDI performance effects.
-
-Inspect `bars` for the signed output minus reference `start_error` and
-`length_error`, and each part's `input_lengths`. The `lost` and `gained`
-counts track which reference matches disappeared or appeared in conversion.
-Bar ordinals include pickups. There is no realignment around missing bars.
 Use `--reference-bars N` only for a manually verified common prefix. It is
 required for differing XML bar counts. Reference parts must agree on each
 evaluated bar length. Use `--allow-shared-unit` to fill missing OMR divisions
@@ -66,21 +52,9 @@ cannot be combined with `--report`.
 
 ## Focused fixtures
 
-The suite also runs `fixtures/debussy-f10-forward.musicxml` and
-`fixtures/debussy-f21-forward.musicxml` separately using `--only-inputs`.
-They reduce Copisteria revision `935a273ac188f733af745639a741adaaa180b118`
-recognition of low-resolution Debussy manuscript `12148_btv1b100758011`
-pages f10 and f21. The original recognized MusicXML SHA-256 values are
-`24184ece3dd40ec3aaa71f72bab2f4f79dfc47a31f8057d60cfff34c819c1250`
-and `4ebacde06757e4bab6b8bce379b0b2b08518ca3c1c15fef8c5dd652675252260`,
-respectively. Each reduced sample retains only a `forward` duration (48 or 84)
-in a part without a `divisions` declaration. These are regression inputs
-from recognition output. Their musical accuracy has not been verified.
-Both converters must preserve a positive spacer and a matching score end.
-For an isolated forward with declared divisions the benchmark also checks
-the exact length. Without divisions, the report leaves the expected length
-unset. The Ossia worker's own tests verify its default time unit. Empty
-fixtures have no note F1 score or staff mapping for implicit clefs.
+Use `--only-inputs` with the [Debussy fixtures](report/fixture-sources.md)
+to check spacer preservation when divisions are missing. Exact duration
+requires a declared time unit.
 
 Check sustain timing between notes, staccato duration, dynamic velocities and
 an unfolded repeat in MIDI:
@@ -94,21 +68,8 @@ python3 benchmarks/cases/musicxml/check_playback.py \
 The repeat check explicitly unfolds it. Ossia's ordinary MIDI playback plays
 the folded score once, as verified by `native_playback_records_folded_volta_repeat_once`.
 
-The script invokes the same worker as the product and the bundled converter
-directly, then uses the Ossia LilyPond event probe. It compares note pitch,
-onset and duration, ties, clefs, slur endpoints and note grouping within
-measures. The input determines which lyrics, repeat, dynamics, pedal and
-staccato markers to check. These presence checks do not assess layout,
-playback or interactive editing. The XML audit is intended for the
-included partwise single-part fixtures and similarly structured piano inputs;
-staff and voice identifiers in independent parts may collide. Microtonal pitch,
-grace notes, all rest events, and cross-measure voice identity are not audited.
-For unsupported probe output the report records a rejection rather than a pass.
-
-The current [recorded comparison](report/converter-fixtures.json) includes per-case
-results and provenance. `--report` replaces it atomically after a completed run
-and requires `--output` for the complete results and diagnostic logs. It records
-the executable, converter, engine, evaluator, fixture and environment hashes;
-a dirty workspace and executable hash do not by themselves reconstruct the
-source used to build the binary. A failed `--check` is included in the report
-and returns a nonzero exit code.
+See [audit.py](audit.py) for event checks, [check_playback.py](check_playback.py)
+for MIDI checks and the [comparison report](report/converter-fixtures.json)
+for results. The event audit targets single-part fixtures. Inspect layout
+and interactive editing separately. Use `--report` with `--output` to
+write a summary and retain the detailed logs.

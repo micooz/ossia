@@ -23,7 +23,7 @@ python3 benchmarks/dataset/verify.py --group musicocr
 ```
 
 Pass multiple `--group` options to fetch or verify several groups. The `urmp`
-group provides the historical Spring and Jupiter audio, score and annotation
+group provides the Spring and Jupiter audio, score and annotation
 inputs from the pinned URMP mirror. Review the source dataset's terms before
 using them:
 
@@ -41,24 +41,22 @@ source, including `collabscore/`, `kraisler/`, `maestro-asap/`, `openscore/`,
 
 ## Sources and terms
 
-- `collabscore`: five works from the [CollabScore dataset](https://github.com/collabscore/dataset),
+- `collabscore` uses works from the [CollabScore dataset](https://github.com/collabscore/dataset),
   with annotations and MusicXML at revision `f6f2330be765ddffcbe15941d8ce0c10eeb6e327`
   and MEI at `ef30b956acc428d5e992fb30b00c4001d8d763a5`. CollabScore is
   CC BY-NC-SA 4.0. The scanned images are BnF Gallica NoC-NC items, with
   non-commercial use restrictions; their separate rights and required source
   attributions are in [metadata/collabscore/README.md](metadata/collabscore/README.md).
-  They are not covered by Ossia's software license. The earlier eight-page
-  local experiment also used C006_0, C079_0 and C437_0; their source manifests
-  declare contractual restrictions, so those three are not included here.
-  The shared five-page set reproduces that subset, not the entire experiment.
+  They are not covered by Ossia's software license. C006_0, C079_0
+  and C437_0 are excluded due to contractual restrictions.
   Gallica responses can change; if a page no longer matches the pinned hash,
   the fetcher rejects it and a matching copy must be obtained separately.
-- `musicocr`: three photographs and cleaned versions of the same Clementi work,
+- `musicocr` includes photographs and cleaned versions of the same Clementi work,
   a Boogie image and references from [MusicOCR revision 75d48c9](https://github.com/pauldubois98/OpticalMusicRecognition/tree/75d48c9e6c3e5be8014cb8bdd991581eec5820b1/test_images).
   The files are downloaded from upstream, not redistributed here. Their
   individual reuse rights have not been established; consult the source before
-  use or redistribution. The three photographs are pages of one work.
-- `urmp`: 10 source files from the [URMP mirror pinned by the MIDI benchmark](../cases/midi/README.md).
+  use or redistribution. The photographs belong to one work.
+- `urmp` uses the [URMP mirror pinned by the MIDI benchmark](../cases/midi/README.md).
   Mirror terms require source verification; these files are not redistributed
   in this repository.
 - The repository also includes small original LilyPond test fixtures in
@@ -118,20 +116,18 @@ explained in that benchmark's README. Dataset terms differ by case; the manifest
 record their provenance and hashes.
 
 Audiveris issue attachments with unclear rights, SMD and MAESTRO clips,
-generated ASAP pages, and other local experiment inputs
+generated ASAP pages, and other local inputs
 are optional and are not part of the default download. If available, keep them
 under `data/`; obtain third-party files from their original sources under their
 terms. These optional files are not required by `benchmarks/dataset/verify.py`.
 
-The historical [SMD v2](https://zenodo.org/records/13753319) source hashes are
-in [metadata/smd/recordings.json](metadata/smd/recordings.json). The six MAESTRO v2 / ASAP
+The [SMD v2](https://zenodo.org/records/13753319) source hashes are
+in [metadata/smd/recordings.json](metadata/smd/recordings.json). The MAESTRO v2 / ASAP
 cases and input hashes are in [metadata/maestro-asap/recordings.json](metadata/maestro-asap/recordings.json);
 obtain source data from [MAESTRO](https://magenta.tensorflow.org/datasets/maestro)
-and [ASAP](https://github.com/fosfrancesco/asap-dataset) under their terms. The
-historical audio preprocessing took the first 60 seconds with FFmpeg at 16 kHz
-mono (`ffmpeg -i INPUT -t 60 -ar 16000 -ac 1 OUTPUT.wav`). FFmpeg versions can
-produce different bytes; check the recorded hashes. These larger historical
-inputs do not yet have an automated acquisition/derivation command here.
+and [ASAP](https://github.com/fosfrancesco/asap-dataset) under their terms. Prepare
+mono excerpts with FFmpeg (`ffmpeg -i INPUT -t 60 -ar 16000 -ac 1 OUTPUT.wav`). FFmpeg versions can
+produce different bytes; check the recorded hashes. These inputs do not yet have an automated acquisition/derivation command here.
 
 For recognition and reference comparisons using these samples, see the
 [Copisteria benchmark](../cases/omr/copisteria/README.md#inference-timing).

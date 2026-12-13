@@ -27,7 +27,10 @@ their limitations.
 
 Run the commands from the repository root. Store benchmark runs and comparison
 results in the Git-ignored `.bench/` directory, with a separate directory for
-each run. Each route's `report/` contains tracked summaries.
+each run. Keep guides focused on purpose, prerequisites, commands and interpretation.
+Link to the runner and manifest for experimental procedures and inputs.
+Keep measurements, case observations and run-specific limitations in each
+route's `report/`.
 
 ## Run the local dashboard suite
 
@@ -35,13 +38,6 @@ each run. Each route's `report/` contains tracked summaries.
 manifest for the local dashboard and its additional x4, GuitarSet beat and
 MusicXML playback checks. It names each case set, route and summary, and lists
 checks outside the suite.
-
-The OMR, MIDI and audio routes run with both `lilypond` and `ossia`
-MusicXML converters using the same inputs and options. The suite also runs
-the reduced manuscript timing fixtures separately. Converter comparison panels
-keep failures in coverage and only pair scores when the required intermediate
-artifacts match; missing provenance or different intermediate outputs do not
-establish a controlled comparison.
 
 Review the scope and installed prerequisites with:
 
@@ -59,16 +55,8 @@ that environment:
 python benchmarks/suite/run.py --output .bench/full/run-1
 ```
 
-The runner builds the desktop CLI once and executes the manifest sequentially.
-It records the source commit, tracked diff, untracked file contents and symlink
-targets, executable hash, suite, interpreter, manifest copies and hashes, and
-resource file metadata. Individual route results retain their input, model and
-evaluator hashes. Changes to the
-recorded source, executable, manifests or model/resource files stop the run;
-start a new run if they change. File metadata detects ordinary resource changes
-but is not a cryptographic model identity: use each route's recorded hashes for
-comparisons. Runtime and timing are not comparable to a controlled performance
-benchmark.
+See the [suite runner](suite/run.py) for execution and provenance checks.
+Keep source, models, binaries and manifests unchanged during a run.
 
 Inspect `status.md` and `state.json` in the run directory. A case-level failure
 with the complete requested cohort is recorded as `measured-failures`; a

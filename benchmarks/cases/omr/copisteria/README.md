@@ -1,11 +1,8 @@
 # Copisteria score recognition benchmark
 
-This benchmark renders the first page of three piano scores from the
-[ASAP dataset](https://github.com/fosfrancesco/asap-dataset) as images,
-recognizes each image with the Ossia worker, converts the MusicXML with the
-bundled `musicxml2ly`, and renders MIDI with LilyPond. The reference MIDI is
-generated from the original MusicXML by the same converter and renderer. It
-compares note pitches and intervals between onsets using MusicOCR's scorer.
+The [worker benchmark](run.mjs) checks recognition and MIDI playback on
+rendered pages from the [ASAP dataset](https://github.com/fosfrancesco/asap-dataset).
+Both sides use the same converter and renderer.
 
 The sample paths, first-page ranges and source SHA-256 values are in
 `samples.json`. Fetch the dataset separately at the specified revision. ASAP
@@ -121,7 +118,7 @@ Copisteria worker. Inspect the error as well as the exit status.
 
 ## Repeat-ending regression samples
 
-`ending-samples.json` lists three additional ASAP score pages containing repeat
+[ending-samples.json](ending-samples.json) lists ASAP score pages containing repeat
 endings. They are rendered and recognized with the same tools and pinned
 models as the pitch benchmark. The runner verifies source and model hashes and
 records failures and the first part's ending markers in source and recognized
@@ -139,20 +136,4 @@ Verovio, not photographs, and possible model training overlap is unknown.
 The output directory contains the rendered pages and recognized XML for manual
 inspection. ASAP files and derived pages remain outside this repository.
 
-On 2026-12-07, macOS, with adapter version 9 and the pinned models:
-
-- Schumann, Kreisleriana No. 7: recognition refused the page because an ending
-  extent was unknown.
-- Beethoven, Piano Sonata Op. 31 No. 3, III: recognition succeeded but omitted
-  both markers of the second ending at sequential measure 11. The markers for
-  the first ending and the later pair were present.
-- Schumann, Kreisleriana No. 5: marker positions and numbers matched; the last
-  ending was written as `stop` where the source uses `discontinue`.
-
-The previously used two-part LilyPond fixture passes marker-placement checks,
-but has not been compared against independent multi-instrument scores or
-expanded playback. The narrower multi-rest guard rejected the generated
-eight-measure case while the 2-, 4- and 6-measure cases passed recognition
-without identifying the multi-rest. These are known missed detections, not
-successful multi-rest recognition. The cross-system and cross-page ending
-fixtures were refused because the extent could not be determined.
+See the [ending and rest observations](../report/README.md#copisteria-ending-and-rest-probes).

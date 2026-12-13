@@ -2,11 +2,8 @@
 
 ## Fast CI check
 
-The `native_runtime` integration test runs three pinned synthetic MIDI inputs
-through an isolated product backend using the MIDI grid. It imports each score, exports LilyPond,
-PDF and playback MIDI, and checks the PDF signature, nonempty editable source
-and strict pitch/onset/duration event matches. The fixtures include piano,
-flute and two instruments; their MIDI hashes and expected note counts are fixed.
+The `native_runtime` test checks fixture imports and score exports through
+an isolated backend using the MIDI grid.
 
 ```sh
 OSSIA_TEST_EXECUTABLE="$PWD/target/debug/ossia-desktop" \
@@ -94,24 +91,10 @@ quality threshold. Use the audio commands below for WAV inputs.
 
 ## Measurements and interpretation
 
-Time is measured in reference quarter notes. The reference MIDI and the generated
-score's playback MIDI are matched one-to-one by pitch and onset, with precision,
-recall, and F1 reported. The joint metric also compares durations. The onset
-tolerance is 1/8 quarter for the broad metric and 1/32 quarter for the strict
-metric. Duration tolerance is the larger of the onset tolerance and 20% of the
-reference duration. Pitch multiset F1 ignores timing; input pitch retention
-compares pitch counts before and after import. Neither proves note ordering.
-Zero-duration events are counted and excluded rather than treated as verified.
-
-Audio diagnostics include unmatched events, possible pitch substitutions and
-onset/duration errors. Substitution candidates are ambiguous in polyphony.
-Raw scores do not shift or scale time; first-onset and half/double-pulse
-alignments are separate diagnostics. Reference repeats, ornaments and durations
-may differ from the written score.
-
-Readability measures are proxies, not visual quality scores. Inspect PDF
-passages for pitch, rhythm, key, meter, voices, rests and readability. A high
-onset score does not establish correct rhythm or notation.
+[metrics.py](metrics.py) scores playback in written quarter notes. Pitch
+multiset F1 ignores timing. Joint F1 also checks onset and duration. Keep
+raw results separate from time-shift and pulse-scale diagnostics. Inspect
+the rendered score for layout, staff assignment and readability.
 
 Original source material is not included. See the manifests for sources,
 licenses, derivations, and hashes. Some sources restrict commercial use or have
@@ -133,16 +116,6 @@ is generated from complete runs:
 
 Use the same interpreter and dependencies as the corpus run. The summary rejects
 incomplete runs or mismatched manifests; full outputs remain in `.bench/`.
-The tracked results include the earlier automatic beat selection case; rerun
-the model corpus before regenerating the summary against its current manifest.
-The current results do not record Git state and the corpus run does not record
-per-case model provenance. A binary hash alone does not establish its revision.
-
-The audio model-route manifests exercise Beat This! using the original WAV and
-DuET on piano transcription. MuScriptor variant manifests select one model per
-run, including the legacy INT4 selection. See the model-route reports in the
-audio directories for outcomes. A successful import does not establish a correct
-beat grid or score.
 
 ## Audio inputs
 
@@ -150,7 +123,7 @@ beat grid or score.
 [the MuScriptor corpus](../cases/audio/muscriptor/corpus.json) uses the URMP flute WAV, performance annotation
 and score MIDI. The latter runs MuScriptor both without a constraint and with
 the complete instrument set `flutes`. The model directory must be an installed
-revision, with the revision directory above `small-fp32` for MuScriptor.
+revision, with the selected variant subdirectory for MuScriptor.
 
 ```sh
 .bench/midi-venv/bin/python benchmarks/cases/run.py \
@@ -163,53 +136,17 @@ revision, with the revision directory above `small-fp32` for MuScriptor.
   --audio-service muscriptor-small-fp32 --audio-model-dir /path/to/muscriptor/REVISION/small-fp32
 ```
 
-The runner saves the transcription MIDI before importing the score, as well as
-the final LilyPond, PDF and playback MIDI. It compares transcription and final
-playback separately against performance events in absolute seconds, using a
-50 ms onset tolerance and duration tolerance of 50 ms or 20% of the reference,
-whichever is larger. Performance notes are clipped to the WAV duration. The
-flute score comparison uses score MIDI in quarter-note units and has no verified
-alignment to the recording. No aligned score reference is supplied for the
-piano excerpt. Performance-event agreement is not a notation readability or
-visual quality assessment. Beat This! and DuET can change inferred tempo or
-opening alignment, so absolute-seconds playback scores are diagnostic and do
-not alone establish notation quality. The sources are a small exploratory set; check
-dataset terms and training overlap before generalizing results.
+[audio_metrics.py](audio_metrics.py) scores transcription and final playback
+separately in seconds. A performance reference cannot verify written rhythm.
+Use `--pedal-reference key-release` only for references with verified
+key-release semantics. See the [pedal analysis](../cases/audio/mobimml-piano/report/pedal-analysis.md)
+for interpretation. [rescore_audio.py](rescore_audio.py) accepts PianoVAM
+author labels for a single-case run via `--pianovam-labels PATH` and
+`--pianovam-labels-sha256 SHA256`.
 
-For a reference MIDI whose note-offs represent key releases, add
-`--pedal-reference key-release` when running or rescoring an audio corpus. The
-report retains the original note-off metrics and adds two diagnostic comparisons:
-reference notes extended by CC64 versus the transcription's raw note ends, and
-reference and playback notes both extended by their respective CC64 events.
-The latter estimates how MIDI sustain affects playback; it does not verify
-actual rendered audio. MobiMML's upstream training applies pedal extension to
-its note targets, so the first comparison is more appropriate than treating its
-predicted note ends as physical key releases.
-
-The binary CC64 approximation does not measure acoustic decay or half-pedal
-behavior; missing controls or ambiguous overlapping notes are unavailable.
-Use it only when the reference note-off semantics are established. See the
-[pedal analysis](pedal-analysis.md) for evidence and limits.
-
-The PianoVAM corpus may additionally include its pinned author TSV as
-`author_note_labels` with `authorNoteLabelsFormat: pianovam-tsv`. Its published
-`key_offset` values must match the clipped reference MIDI note events to within
-two microseconds before `frame_offset` is compared with transcription output.
-The frame labels are MIDI/pedal-derived, not measured acoustic decay. To score
-retained runs without changing their recorded manifests, `rescore_audio.py`
-accepts `--pianovam-labels PATH --pianovam-labels-sha256 SHA256` for a
-single-case run. The result records the label hash and pedal policy; compare
-only runs with matching references, policies and evaluator hashes.
-Runs record the Git commit, dirty state and tracked-diff hash, and retain the
-tracked diff. Those records do not prove which source built the CLI; executable
-and evaluator hashes identify the files actually used.
-
-Use `summarize.py` as above, with the relevant audio run and manifest, to replace
-the [piano](../cases/audio/mobimml-piano/report/maestro-sample.json) or
-[MuScriptor](../cases/audio/muscriptor/report/urmp-flute.json)
-report. The complete artifacts remain under `.bench/`.
-
-Compare two audio runs with their original manifests:
+Use [summarize.py](summarize.py) for the [piano](../cases/audio/mobimml-piano/report/maestro-sample.json)
+and [MuScriptor](../cases/audio/muscriptor/report/urmp-flute.json) reports.
+Compare runs with their original manifests.
 
 ```sh
 .bench/midi-venv/bin/python benchmarks/pipeline/compare_audio.py \
@@ -246,16 +183,9 @@ To isolate opening offsets in a retained audio run, use the original data root:
   --output .bench/audio-piano-run/timing.json
 ```
 
-The diagnostic requires a complete manifest and matching case IDs. It keeps
-failed rows and checks input, reference and MIDI hashes and both recorded onset
-scores for successful rows. A positive `playback_minus_transcription_seconds`
-means playback starts later. The span ratio compares last minus first onset,
-so missed or extra notes at either end can affect it. A zero span has no ratio.
-`shifted_onset` uses the original 50 ms tolerance after moving playback to the
-transcription's first onset. It never selects an offset using the reference or
-rescales time. Missing notes in any of the three tracks leave this diagnostic
-unavailable. Keep the original scores for comparisons. An incorrect first note
-can make the shifted score worse.
+See [diagnose_timing.py](diagnose_timing.py) for offset and span calculations.
+A positive `playback_minus_transcription_seconds` means playback starts
+later. Missing or extra boundary notes can distort both diagnostics.
 
 ```sh
 /tmp/ossia-midi-eval/bin/python -m unittest discover -s tests/benchmarks/pipeline -v

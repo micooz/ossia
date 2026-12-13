@@ -1,20 +1,14 @@
 # MuScriptor audio baseline
 
-The [corpus](corpus.json) and [current report](report/urmp-flute.json)
+The [corpus](corpus.json) and [baseline report](report/urmp-flute.json)
 cover WAV transcription with and without an instrument constraint and the
 resulting score. Run it with the [shared score pipeline](../../../pipeline/README.md#audio-inputs).
 The [decoder benchmark](decoder/benchmark_decoder.py) measures model performance
 separately from end-to-end score quality.
 
-[Model routes](report/model-routes.json) record Beat This!, model variants and
+[Model routes](report/model-routes.json) and [case notes](report/README.md) record Beat This!, model variants and
 their failures on the pinned recordings. The current settings filter legacy
 `medium-int4`, so an explicit request is rejected before inference.
-
-On the exploratory flute recording, `medium-fp16` without an instrument
-constraint reached an unsupported instrument in notation; `medium-fp8` without
-the constraint failed because some output notes lacked instrument assignments.
-Both completed with `flutes` selected. These are case results, not general
-quality measurements. The full errors remain in the local run artifacts.
 
 For a variant run, use the shared pipeline command with its matching manifest,
 service and installed revision directory, for example:
@@ -51,13 +45,10 @@ reference from a selected score track. The latter is not independently aligned
 to the recording. These are exploratory excerpts, with source terms and model
 training overlap still to be verified. See [expanded results](report/urmp-performances.json).
 
-The [GuitarSet corpus](corpus-guitarset.json) adds six players, with a solo and
-an accompaniment performance for each. Audio is the 16 kHz microphone version
-from the pinned mirror; note references are derived from the six original JAMS
-`note_midi` tracks. MIDI pitch is rounded to the nearest semitone, and timings
-to 1/960 second. The reference conversion preserves string channels, although
-the current event scorer does not score string identity. The corpus excludes
-the three files named in the [upstream known-issues list](https://zenodo.org/records/3371780).
+The [GuitarSet corpus](corpus-guitarset.json) uses microphone audio and
+JAMS note annotations. [derive.py](../../../pipeline/derive.py) defines
+reference conversion. The event metrics ignore string identity.
+See the [upstream known issues](https://zenodo.org/records/3371780).
 The source is GuitarSet, Xi et al. (ISMIR 2018), CC BY 4.0. Training overlap
 with the evaluated models is unknown; these are not a verified holdout.
 
@@ -70,14 +61,9 @@ Use the matching `corpus-guitarset-medium-*` or
 `corpus-guitarset-unconditioned.json` manifest for those model selections.
 The score reference is a performance annotation, not a written guitar score.
 
-The [source audit](report/guitarset-source-audit.json) compares the mirror's
-annotations byte-for-byte with the official 1.1.0 annotation archive. It also
-compares each mirror WAV with its official microphone WAV after FFmpeg resampling
-to 16 kHz. All twelve reached at least 0.9999 sampled waveform correlation at
-zero lag; frame counts differed by at most one. The official audio files were
-read as individual ZIP entries and checked by ZIP CRC; the full audio archive's
-published checksum was not independently verified for this run. The correlation
-is an alignment check, not a proof that every sample is identical.
+The [source audit](report/guitarset-source-audit.json) covers annotation
+identity and audio alignment. See [audit_guitarset.py](audit_guitarset.py)
+for the checks and their scope.
 
 To repeat the audit, obtain the two archives from the [official release](https://zenodo.org/records/3371780),
 verify the published checksums, extract its microphone WAVs to a directory, and run:

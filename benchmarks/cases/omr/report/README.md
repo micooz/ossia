@@ -58,3 +58,36 @@ not support a timing comparison. Some input-variant and converter probes used
 different runner or derivation hashes; interpret them as diagnostic probes.
 The samples are development or previously seen examples, their references have
 not all been checked against the scans, and model training overlap is unknown.
+
+## Copisteria ending and rest probes
+
+See the [worker benchmark](../copisteria/README.md#repeat-ending-regression-samples)
+for the pinned inputs and runner.
+
+On 2026-12-07, macOS, with adapter version 9 and the pinned models:
+
+- Schumann, Kreisleriana No. 7: recognition refused the page because an ending
+  extent was unknown.
+- Beethoven, Piano Sonata Op. 31 No. 3, III: recognition succeeded but omitted
+  both markers of the second ending at sequential measure 11. The markers for
+  the first ending and the later pair were present.
+- Schumann, Kreisleriana No. 5: marker positions and numbers matched; the last
+  ending was written as `stop` where the source uses `discontinue`.
+
+The previously used two-part LilyPond fixture passes marker-placement checks,
+but has not been compared against independent multi-instrument scores or
+expanded playback. The narrower multi-rest guard rejected the generated
+eight-measure case while the 2-, 4- and 6-measure cases passed recognition
+without identifying the multi-rest. These are known missed detections, not
+successful multi-rest recognition. The cross-system and cross-page ending
+fixtures were refused because the extent could not be determined.
+
+## OpenScore coverage limits
+
+The [page results](../openscore/report/openscore-pages.json) include an
+Audiveris staff-spacing failure at original size and a successful retry
+at double size. Part and measure mismatches prevented strict scoring.
+Some playback references required removal of empty dynamics placeholders.
+The original recognition files lack recorded hashes, and overlapping runs
+preclude speed comparisons. Visual checks of the Brahms and Schubert
+sources covered page content and measure ranges only.

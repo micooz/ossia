@@ -24,7 +24,7 @@ This is contextual evidence, not a directly comparable validation of our metric.
 
 ## Measured cases
 
-The [real-audio report](../cases/audio/mobimml-piano/report/real.json) records the model,
+The [real-audio report](real.json) records the model,
 input, reference, evaluator and output hashes for the following macOS runs. It
 uses 50 ms onset tolerance and a duration tolerance of 50 ms or 20% of the
 reference duration, whichever is larger. All values below are note F1 for pitch,
@@ -62,7 +62,7 @@ unavailable CC64, unsupported channel-mode controls, and ambiguous overlapping
 same-pitch events on a channel are reported. The
 algorithm is a binary MIDI approximation and cannot infer half pedaling,
 sympathetic resonance, release tails or room decay. See the
-[pipeline guide](README.md#audio-inputs) for running and rescoring the metrics.
+[pipeline guide](../../../../pipeline/README.md#audio-inputs) for running and rescoring the metrics.
 
 The first ten KRAISLER MIDI files each contain many intermediate CC64 values,
 not just zero and 127. All ten have releases during the binary sustain state,

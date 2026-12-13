@@ -91,6 +91,27 @@ Six works lack usable written references. Scoring ignores grace notes,
 articulation spelling, voice separation and visual layout. An exact rhythm
 bar can still require editing.
 
+## Selection
+
+The source metadata.csv SHA-256 is
+`b327d92e498e281b381161ee387dacfd4b1c360c9c240d9107171f78e571b2a5`.
+The selection excluded 157 of 235 folders appearing in previous MIDI
+candidates, including failed cases, or in the MAESTRO-ASAP audio panel.
+Related movements, repeat variants and matching BWV numbers share a work
+identity. Individually numbered études and ballades count separately.
+Each family is represented by its lexicographically first folder. The
+selection keys are SHA-256 digests of UTF-8 folder and performance paths,
+in ascending order within each composer and folder respectively.
+
+Of the 25 remaining work families, the panel includes five by Bach, six
+by Beethoven, four by Chopin and all three works by other composers.
+Seven remain unused. The [manifest](../corpus-piano-validation.json) fixes
+the takes independently of output quality or reference parser support.
+No MIDI or MusicXML file matched a prior local input or reference by SHA-256.
+The [panel tests](../../../../tests/benchmarks/cases/midi/test_validation.py)
+check content and work overlap with published MIDI corpora. Historical
+local experiment inventories are not distributed.
+
 ## Reproduction checks
 
 All cases ran in separate isolated desktop homes. The same CLI, engine,

@@ -23,7 +23,7 @@
     "musicxml-corpus": {
       "path": "packages/ossia-musicxml2ly/tests/README.md",
       "kind": "regression",
-      "coverage": "185 pinned inputs for conversion and engraving, with independent scoped MIDI checks for 25 cases and focused assertions.",
+      "coverage": "Pinned conversion and engraving corpus with scoped independent MIDI checks and focused assertions.",
       "limits": "Standalone converters; not complete semantic fidelity or desktop import."
     },
     "musicxml-benchmark": {
@@ -41,25 +41,25 @@
     "copisteria-scan-baseline": {
       "path": "benchmarks/cases/omr/README.md",
       "kind": "benchmark",
-      "coverage": "Five scanned pages through product import, rendering and MIDI; page-aligned reference and playback comparisons where available.",
+      "coverage": "Scanned pages through product import, rendering and MIDI; page-aligned reference and playback comparisons where available.",
       "limits": "Small development set; reference and model training overlap not fully independently verified; MusicXML re-export and metrics may be unavailable."
     },
     "omr-service-comparison": {
       "path": "benchmarks/cases/omr/report/README.md",
       "kind": "benchmark",
-      "coverage": "Five shared scans with Copisteria, homr and Audiveris; selected PDF, resize, enhancement, converter and loopback API probes.",
+      "coverage": "Shared scans with Copisteria, homr and Audiveris; selected PDF, resize, enhancement, converter and loopback API probes.",
       "limits": "Small development set, single-case variant probes and controlled local API; deployed services and broad multipage accuracy are not established."
     },
     "omr-openscore": {
       "path": "benchmarks/cases/omr/openscore/README.md",
       "kind": "benchmark",
-      "coverage": "Ten digitally rendered Lieder pages through local OMR, with pitch-bag and playback diagnostics.",
+      "coverage": "Digitally rendered Lieder pages through local OMR, with pitch-bag and playback diagnostics.",
       "limits": "Not scans; model training overlap and reference correctness are not fully verified; strict part-and-measure scores are unavailable."
     },
     "copisteria-benchmark": {
       "path": "benchmarks/cases/omr/copisteria/README.md",
       "kind": "benchmark",
-      "coverage": "Three ASAP piano pages through recognition worker, musicxml2ly and MIDI; CollabScore pitch scorer and ending probes.",
+      "coverage": "ASAP piano pages through recognition worker, musicxml2ly and MIDI; CollabScore pitch scorer and ending probes.",
       "limits": "Worker instead of backend import; digital pages, narrow references and no complete notation or UI quality."
     },
     "copisteria-tests": {
@@ -137,14 +137,14 @@
     "piano-validation": {
       "path": "benchmarks/cases/midi/report/piano-validation.md",
       "kind": "benchmark",
-      "coverage": "28 ASAP performances of 18 works. Desktop playback for 27 performances and strict measure rhythm with edit diagnostics for 19.",
+      "coverage": "Public ASAP performances with desktop playback, written rhythm by measure and note edit estimates.",
       "limits": "Public validation only. Unsupported references remain in coverage. Heuristic edit counts do not measure human time."
     },
     "piano-repair": {
       "path": "benchmarks/cases/midi/repair.md",
       "kind": "diagnostic",
       "coverage": "Protocol and local timer for desktop piano corrections, operator-reported actions and independent review.",
-      "limits": "Requires human participants. Time and action medians are conditional on acceptance. No measured cohort baseline."
+      "limits": "Requires human participants. Time and action medians are conditional on acceptance."
     },
     "audio-timing": {
       "path": "benchmarks/pipeline/diagnose_timing.py",
@@ -155,14 +155,14 @@
     "audio-piano-baseline": {
       "path": "benchmarks/cases/audio/mobimml-piano/report/maestro-sample.json",
       "kind": "benchmark",
-      "coverage": "One piano WAV through MobiMML, MIDI-grid notation, import and export; transcription and final playback compared with performance MIDI.",
-      "limits": "One exploratory excerpt; no aligned score reference, visual review or independent training-overlap assessment."
+      "coverage": "Piano audio through MobiMML, MIDI-grid notation, import and export; transcription and final playback compared with performance MIDI.",
+      "limits": "No aligned score reference, visual review or independent training-overlap assessment."
     },
     "audio-muscriptor-baseline": {
       "path": "benchmarks/cases/audio/muscriptor/report/urmp-flute.json",
       "kind": "benchmark",
-      "coverage": "One flute WAV through MuScriptor Small FP32, unconditioned and flute-conditioned, then notation, import and export; transcription and final playback compared with performance annotation.",
-      "limits": "One exploratory excerpt; score-to-recording alignment, visual quality and model training overlap are not established."
+      "coverage": "Flute audio through MuScriptor Small FP32, unconditioned and flute-conditioned, then notation, import and export; transcription and final playback compared with performance annotation.",
+      "limits": "Score alignment, visual quality and training overlap are unverified."
     },
     "audio-guitarset": {
       "path": "benchmarks/cases/audio/muscriptor/report/guitarset.json",
