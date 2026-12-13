@@ -8,16 +8,38 @@ owned by other crates.
 
 ## Instruments
 
-The notation path supports piano, guitar, violin, cello, flute and piccolo on separate
-MIDI channels. Piano uses two staves. Paired `upper` and `lower` tracks
-provide explicit hand assignments. Other instruments use one staff.
-Channel program changes and percussion are rejected.
-Guitar uses an octave-transposing treble clef at written pitch.
-Piccolo uses sounding pitch with a standard treble clef.
+The notation path accepts all 128 General MIDI melodic programs. A part
+retains its track, channel and program at each attack. Tracks can share a
+channel. A program change creates a separate part on the same timeline.
+An explicit track program takes priority over a program supplied by a
+different track on that channel. Missing programs use GM program zero.
+
+Acoustic grand piano uses two staves. Unambiguous `upper` and `lower`
+piano tracks can share a part when their sustain streams agree or only one
+has pedal events. Other melodic programs use a single staff. Guitars use
+an octave-transposing treble clef. Generic parts use sounding pitch and
+a treble or bass clef. The GM program and LilyPond instrument name remain
+available even when playback uses a substitute sample bank.
+
+Selection applies to attacks before grouping. Track, channel, program and
+instrument family filters preserve the original tempo and meter timeline.
+An exclusion overrides a matching inclusion. General MIDI channel 10
+carries percussion. Tracks using the same kit share a staff. The selected
+reader reports excluded attacks, unknown drum keys and nonstandard kits.
+The strict reader rejects lossy imports.
 
 ## Timing and notation
 
-The default sixteenth-note grid can refine down to a 128th note to preserve
+Drum notation groups hand and foot attacks independently on a shared
+meter and tempo grid. It ignores sustain controllers and note releases,
+including the synthetic 10 ms gates in transcribed MIDI. Sixteenths can
+refine to 32nds or 64ths. Complete eighth-note triplets and long-short
+shuffle pairs use thirds of a quarter. Strong velocity contrasts on the same
+drum can suggest accents or snare ghost notes. Uniform velocities provide
+no such evidence. MusicXML identifies each stroke by its kit instrument,
+one-based MIDI number and unpitched staff position.
+
+For pitched parts the default sixteenth-note grid can refine down to a 128th note to preserve
 repeated attacks on the same pitch. For non-piano melodies, short gaps may be
 filled in the written durations. Overlapping neighborhoods and longer rests
 are preserved.

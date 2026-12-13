@@ -269,7 +269,7 @@ fn details(home: &Path, id: &str, verified: Option<bool>) -> Value {
             Some("https://github.com/liebharc/homr/blob/v0.7.1/LICENSE_FAQ.md"),
         ),
         "beat-this" => (
-            "Detects beats and downbeats to guide Ossia MIDI notation. Audio transcription uses the original WAV; MIDI input is synthesized to piano audio first.",
+            "Detects beats and downbeats to guide Ossia MIDI notation. Audio transcription uses the original WAV; MIDI input is synthesized using the bundled sample banks first.",
             "Beat and downbeat estimates can be inaccurate; check inferred meter and rhythm. This model does not transcribe notes.",
             "MIT code and weights",
             Some("Some training files are copyrighted or under restricted Creative Commons licenses; review upstream terms for your use."),
@@ -294,7 +294,7 @@ fn details(home: &Path, id: &str, verified: Option<bool>) -> Value {
             "Determined by service provider", None, None,
         ),
         _ if id.starts_with("muscriptor-") => (
-            "Transcribes multi-instrument audio to MIDI note and instrument events.",
+            "Transcribes multi-instrument audio to MIDI, including drum hits. Use midiNotation.partSelection to extract parts from a mix.",
             "Does not predict note velocity; Ossia writes a fixed velocity. Drums contain onsets only, with synthetic MIDI offsets. Overlapping notes of the same pitch and instrument cannot be fully represented. Dense mixes and unusual timbres may be less accurate. Ossia accepts WAV up to 128 MiB and 30 minutes.",
             "CC BY-NC 4.0 weights; MIT code",
             Some("Weights are for non-commercial use and subject to additional upstream terms."),

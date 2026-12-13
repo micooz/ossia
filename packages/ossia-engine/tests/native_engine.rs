@@ -708,12 +708,23 @@ fn native_conversion_compilation_cache_and_original_mapping() {
             InputFormat::MusicXml,
             ImportStatus::NeedsConfirmation,
         ),
-        ("midi-valid.mid", InputFormat::Midi, ImportStatus::Clean),
+        (
+            "midi-valid.mid",
+            InputFormat::Midi,
+            ImportStatus::NeedsConfirmation,
+        ),
     ] {
         let bytes = fs::read(fixtures.join("inputs").join(file)).unwrap();
         let before = ContentHash::of(&bytes);
         let report = engine.convert(&bytes, format, None, &context).unwrap();
         assert_eq!(report.status, expected, "{file}: {report:?}");
+        if format == InputFormat::Midi {
+            assert!(report.confirmation.is_some());
+            assert!(report
+                .losses
+                .iter()
+                .any(|loss| loss.contains("quantized the original MIDI timing")));
+        }
         let again = engine.convert(&bytes, format, None, &context).unwrap();
         assert_eq!(
             report.source, again.source,

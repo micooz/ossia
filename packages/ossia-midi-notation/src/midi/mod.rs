@@ -6,7 +6,7 @@ pub use grid::{midi_notation_grid, midi_notation_grid_with_meter};
 
 use crate::PerformanceNote;
 use midly::{Format, MetaMessage, MidiMessage, Smf, Timing, TrackEventKind};
-use ossia_types::AppError;
+use ossia_types::{is_percussion_channel, AppError, DrumSound, NotationInstrument, PartSelection};
 use std::collections::{BTreeMap, BTreeSet};
 
 /// A MIDI sustain controller event in performance seconds.
@@ -17,33 +17,11 @@ pub struct PerformancePedal {
     pub channel: u8,
 }
 
-/// Instruments supported by the notation writer.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum NotationInstrument {
-    Piano,
-    Violin,
-    Cello,
-    Flute,
-    Piccolo,
-    /// General MIDI guitar program, in the range 24–31.
-    Guitar(u8),
-}
-
-impl NotationInstrument {
-    /// Resolve a supported General MIDI program to its notation instrument.
-    pub fn from_program(program: u8) -> Result<Self, AppError> {
-        match program {
-            0 => Ok(Self::Piano),
-            40 => Ok(Self::Violin),
-            42 => Ok(Self::Cello),
-            72 => Ok(Self::Piccolo),
-            73 => Ok(Self::Flute),
-            24..=31 => Ok(Self::Guitar(program)),
-            _ => Err(AppError::unsupported(
-                "Ossia notation supports acoustic piano, guitar, violin, cello, flute and piccolo",
-            )),
-        }
-    }
+struct ActiveNote {
+    start: u64,
+    velocity: u8,
+    program: Option<u8>,
+    selected: bool,
 }
 
 /// Source information for one MIDI note.
@@ -53,6 +31,27 @@ pub struct PerformanceSource {
     pub channel: u8,
     /// Explicit program in effect at the note onset, if present.
     pub program: Option<u8>,
+}
+
+impl PerformanceSource {
+    /// Score part identity. Tracks carrying strokes of the same kit share a
+    /// staff. Implicit program zero and an explicit zero select the same sound.
+    pub fn part_key(self) -> Self {
+        Self {
+            track: if is_percussion_channel(self.channel) {
+                0
+            } else {
+                self.track
+            },
+            channel: self.channel,
+            program: Some(self.program.unwrap_or(0)),
+        }
+    }
+
+    /// Channel ten selects a kit independently of melodic program numbers.
+    pub fn instrument(self) -> Result<NotationInstrument, AppError> {
+        NotationInstrument::from_midi(self.channel, self.program)
+    }
 }
 
 /// A performance with its original channel and program for each note.
@@ -129,52 +128,60 @@ pub fn midi_key_signatures(input: &[u8]) -> Result<MidiKeySignatures, AppError> 
 pub fn midi_named_piano_hands(
     input: &[u8],
     performance: &Performance,
-) -> Result<Option<[u8; 2]>, AppError> {
+) -> Result<Option<[PerformanceSource; 2]>, AppError> {
     let midi = Smf::parse(input).map_err(|error| AppError::invalid(error.to_string()))?;
-    let mut channels = [None, None];
+    let mut hands = [None, None];
     for (index, track) in midi.tracks.iter().enumerate() {
-        let names: Vec<_> = track
-            .iter()
-            .filter_map(|event| match event.kind {
-                TrackEventKind::Meta(MetaMessage::TrackName(name)) => {
-                    std::str::from_utf8(name).ok()
-                }
-                _ => None,
-            })
-            .collect();
-        let sources: Vec<_> = performance
-            .note_sources
-            .iter()
-            .filter(|source| source.track == index)
-            .collect();
-        if sources.is_empty() {
-            continue;
-        }
-        let hand = if names.len() == 1 && names[0].trim().eq_ignore_ascii_case("upper") {
+        let mut names = track.iter().filter_map(|event| match event.kind {
+            TrackEventKind::Meta(MetaMessage::TrackName(name)) => std::str::from_utf8(name).ok(),
+            _ => None,
+        });
+        let Some(name) = names.next() else { continue };
+        let hand = if name.trim().eq_ignore_ascii_case("upper") {
             0
-        } else if names.len() == 1 && names[0].trim().eq_ignore_ascii_case("lower") {
+        } else if name.trim().eq_ignore_ascii_case("lower") {
             1
         } else {
-            return Ok(None);
+            continue;
         };
-        let channel = sources[0].channel;
-        if channels[hand].is_some()
-            || sources
-                .iter()
-                .any(|s| s.channel != channel || s.program.unwrap_or(0) != 0)
+        let mut parts = performance
+            .note_sources
+            .iter()
+            .filter(|source| source.track == index && !is_percussion_channel(source.channel))
+            .map(|source| source.part_key());
+        let Some(part) = parts.next() else { continue };
+        if names.next().is_some()
+            || hands[hand].is_some()
+            || part.instrument()? != NotationInstrument::Piano
+            || parts.any(|other| other != part)
         {
             return Ok(None);
         }
-        channels[hand] = Some(channel);
+        hands[hand] = Some(part);
     }
-    match channels {
-        [Some(upper), Some(lower)] if upper != lower => Ok(Some([upper, lower])),
-        _ => Ok(None),
-    }
+    Ok(match hands {
+        [Some(upper), Some(lower)] => Some([upper, lower]),
+        _ => None,
+    })
 }
 
 /// Parse supported instruments from format 0 or 1 MIDI.
 pub fn read_performance_midi(input: &[u8]) -> Result<Performance, AppError> {
+    let (performance, losses) = read_selected_performance_midi(input, PartSelection::All)?;
+    if !losses.is_empty() {
+        return Err(AppError::unsupported(losses.join(". ")));
+    }
+    Ok(performance)
+}
+
+/// Read selected parts and report omissions for import confirmation. Timing
+/// events always come from the complete file, including unselected tracks.
+pub fn read_selected_performance_midi(
+    input: &[u8],
+    selection: PartSelection,
+) -> Result<(Performance, Vec<String>), AppError> {
+    selection.validate()?;
+    let selection = selection.into_filter();
     let midi = Smf::parse(input).map_err(|error| AppError::invalid(error.to_string()))?;
     let ticks_per_quarter = match midi.header.timing {
         Timing::Metrical(value)
@@ -204,7 +211,7 @@ pub fn read_performance_midi(input: &[u8]) -> Result<Performance, AppError> {
         (elapsed + (tick - current) as f64 * f64::from(tempo))
             / (ticks_per_quarter as f64 * 1_000_000.0)
     };
-    let mut program_changes = [const { Vec::new() }; 16];
+    let mut programs = ossia_types::MidiPrograms::default();
     for (track_index, track) in midi.tracks.iter().enumerate() {
         let mut tick = 0u64;
         for (event_index, event) in track.iter().enumerate() {
@@ -216,26 +223,26 @@ pub fn read_performance_midi(input: &[u8]) -> Result<Performance, AppError> {
                 message: MidiMessage::ProgramChange { program },
             } = event.kind
             {
-                program_changes[channel.as_int() as usize].push((
-                    tick,
+                programs.insert(
                     track_index,
+                    channel.as_int(),
+                    tick,
                     event_index,
                     program.as_int(),
-                ));
+                );
             }
         }
-    }
-    for changes in &mut program_changes {
-        changes.sort_unstable();
     }
     let mut notes = Vec::new();
     let mut controls = Vec::new();
     let mut selected = BTreeSet::new();
-    let mut channel_instruments = BTreeMap::new();
-    let mut instrument_explicit = true;
+
+    let mut unknown_drums = BTreeMap::<u8, usize>::new();
+    let mut kits = BTreeSet::new();
+    let mut ignored = 0usize;
     for (track_index, track) in midi.tracks.iter().enumerate() {
         let mut tick = 0u64;
-        let mut active = BTreeMap::<(u8, u8), Vec<(u64, u8, Option<u8>)>>::new();
+        let mut active = BTreeMap::<(u8, u8), Vec<ActiveNote>>::new();
         for (event_index, event) in track.iter().enumerate() {
             tick = tick
                 .checked_add(u64::from(event.delta.as_int()))
@@ -246,37 +253,66 @@ pub fn read_performance_midi(input: &[u8]) -> Result<Performance, AppError> {
             let channel = channel.as_int();
             match message {
                 MidiMessage::NoteOn { key, vel } if vel.as_int() > 0 => {
-                    let changes = &program_changes[channel as usize];
-                    let index = changes.partition_point(|&(t, track, event, _)| {
-                        (t, track, event) <= (tick, track_index, event_index)
-                    });
-                    let program = index.checked_sub(1).map(|i| changes[i].3);
-                    instrument_explicit &= program.is_some();
-                    if channel == 9 {
-                        return Err(AppError::unsupported(
-                            "percussion notation is not supported",
-                        ));
+                    let program = programs.for_note(track_index, channel, tick, event_index);
+                    let included = selection.includes(track_index, channel, program);
+                    if included {
+                        selected.insert(channel);
+                    } else {
+                        ignored += 1;
                     }
-                    let instrument = NotationInstrument::from_program(program.unwrap_or(0))?;
-                    if channel_instruments
-                        .insert(channel, instrument)
-                        .is_some_and(|previous| previous != instrument)
-                    {
-                        return Err(AppError::unsupported(
-                            "instrument changes on a MIDI channel are not supported",
+                    if is_percussion_channel(channel) {
+                        if !included {
+                            continue;
+                        }
+                        // One-shot drums can lack releases or use synthetic 10ms gates.
+                        // Only their attacks define the rhythm.
+                        if DrumSound::from_midi(key.as_int()).is_none() {
+                            *unknown_drums.entry(key.as_int()).or_default() += 1;
+                            continue;
+                        }
+                        if let Some(kit) = program.filter(|kit| *kit != 0) {
+                            kits.insert(kit);
+                        }
+                        let start_seconds = seconds(tick);
+                        notes.push((
+                            PerformanceNote {
+                                pitch: key.as_int(),
+                                velocity: vel.as_int(),
+                                start_seconds,
+                                end_seconds: start_seconds + 0.01,
+                            },
+                            PerformanceSource {
+                                track: track_index,
+                                channel,
+                                program,
+                            },
                         ));
+                        continue;
                     }
-                    selected.insert(channel);
-                    active.entry((channel, key.as_int())).or_default().push((
-                        tick,
-                        vel.as_int(),
-                        program,
-                    ));
+                    // Excluded attacks still own releases. Without them an
+                    // overlapping key on a selected program could end early.
+                    active
+                        .entry((channel, key.as_int()))
+                        .or_default()
+                        .push(ActiveNote {
+                            start: tick,
+                            velocity: vel.as_int(),
+                            program,
+                            selected: included,
+                        });
                 }
                 MidiMessage::NoteOff { key, .. } | MidiMessage::NoteOn { key, .. } => {
                     if let Some(open) = active.get_mut(&(channel, key.as_int())) {
-                        if let Some(index) = open.iter().position(|(start, _, _)| *start < tick) {
-                            let (start, velocity, program) = open.remove(index);
+                        if let Some(index) = open.iter().position(|note| note.start < tick) {
+                            let ActiveNote {
+                                start,
+                                velocity,
+                                program,
+                                selected: included,
+                            } = open.remove(index);
+                            if !included {
+                                continue;
+                            }
                             notes.push((
                                 PerformanceNote {
                                     pitch: key.as_int(),
@@ -293,22 +329,65 @@ pub fn read_performance_midi(input: &[u8]) -> Result<Performance, AppError> {
                         }
                     }
                 }
-                MidiMessage::Controller { controller, value } if controller.as_int() == 64 => {
+                MidiMessage::Controller { controller, value }
+                    if !is_percussion_channel(channel) && controller.as_int() == 64 =>
+                {
                     controls.push((track_index, channel, tick, value.as_int()));
                 }
                 _ => {}
             }
         }
-        if active.values().any(|notes| !notes.is_empty()) {
+        if active.values().flatten().any(|note| note.selected) {
             return Err(AppError::invalid("MIDI contains unterminated notes"));
         }
     }
-    if selected.is_empty() {
+    let mut losses = Vec::new();
+    // Only read our fixed, numeric marker at the start of a transcription.
+    if let Some(TrackEventKind::Meta(MetaMessage::Text(text))) = midi
+        .tracks
+        .first()
+        .and_then(|track| track.first())
+        .map(|event| event.kind)
+    {
+        if let Some(count) = std::str::from_utf8(text)
+            .ok()
+            .and_then(|value| value.strip_prefix(ossia_types::MUSCRIPTOR_OMITTED_NOTES))
+            .and_then(|count| count.parse::<u32>().ok())
+            .filter(|count| *count > 0)
+        {
+            losses.push(format!(
+                "MuScriptor omitted {count} pitched notes without an identifiable instrument"
+            ));
+        }
+    }
+    if notes.is_empty() && ignored > 0 && unknown_drums.is_empty() {
+        return Err(AppError::unsupported(
+            "No MIDI notes match the requested part selection",
+        ));
+    }
+    if ignored > 0 {
+        losses.push(format!("Part selection excluded {ignored} MIDI attacks"));
+    }
+    if !kits.is_empty() {
+        losses.push(format!(
+            "Channel 10 kit programs {kits:?} were interpreted using the standard GM drum kit"
+        ));
+    }
+    for (pitch, count) in unknown_drums {
+        losses.push(format!(
+            "Omitted {count} unmapped drum attacks on channel 10 (MIDI key {pitch})"
+        ));
+    }
+    if notes.is_empty() {
+        if !losses.is_empty() {
+            return Err(AppError::unsupported(losses.join(". ")));
+        }
         return Err(AppError::invalid("MIDI has no notes"));
     }
-    let unmapped_pedal = controls
-        .iter()
-        .any(|(_, channel, _, _)| !selected.contains(channel));
+    let unmapped_pedal = selection == Default::default()
+        && controls
+            .iter()
+            .any(|(_, channel, _, _)| !selected.contains(channel));
     let mut pedal: Vec<_> = controls
         .into_iter()
         .filter(|(_, channel, _, _)| selected.contains(channel))
@@ -320,14 +399,20 @@ pub fn read_performance_midi(input: &[u8]) -> Result<Performance, AppError> {
         .collect();
     pedal.sort_by(|a, b| a.seconds.total_cmp(&b.seconds));
     notes.sort_by(|a, b| a.0.start_seconds.total_cmp(&b.0.start_seconds));
+    let instrument_explicit = notes
+        .iter()
+        .all(|(_, source)| is_percussion_channel(source.channel) || source.program.is_some());
     let (notes, note_sources) = notes.into_iter().unzip();
-    Ok(Performance {
-        notes,
-        pedal,
-        unmapped_pedal,
-        instrument_explicit,
-        note_sources,
-    })
+    Ok((
+        Performance {
+            notes,
+            pedal,
+            unmapped_pedal,
+            instrument_explicit,
+            note_sources,
+        },
+        losses,
+    ))
 }
 
 #[cfg(test)]

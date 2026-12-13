@@ -213,3 +213,51 @@ fn confirmed_audio_can_be_queued_after_switching_to_an_uninstalled_model() {
         ossia_types::JobState::Queued
     );
 }
+
+#[test]
+fn drum_selection_uses_muscriptor_and_preserves_input_conditioning() {
+    let options: MidiNotation =
+        serde_json::from_value(json!({"engine":"ossia","partSelection":"drums"})).unwrap();
+    assert_eq!(
+        audio_service_for_parts(None, Some(&options)).unwrap(),
+        Some("muscriptor")
+    );
+    assert!(audio_service_for_parts(Some("mobimml-piano"), Some(&options)).is_err());
+    let service = "muscriptor-small-fp32";
+    assert_eq!(
+        audio_service_for_parts(Some(service), Some(&options)).unwrap(),
+        Some(service)
+    );
+    let mut conditioning = ossia_types::AudioOptions {
+        instruments: Some(vec!["drums".into(), "acoustic_piano".into()]),
+    };
+    validate_audio_options(Some(&mut conditioning), InputFormat::Wav, Some(service)).unwrap();
+    assert_eq!(
+        conditioning.instruments.unwrap(),
+        ["acoustic_piano", "drums"]
+    );
+    assert!(MidiNotation {
+        engine: MidiNotationEngine::Duet,
+        ..options
+    }
+    .validate()
+    .is_err());
+}
+
+#[test]
+fn family_selection_routes_to_a_multitrack_service_and_all_keeps_the_requested_model() {
+    let mut notation: MidiNotation = serde_json::from_value(
+        json!({"engine":"ossia","partSelection":{"include":{"families":["bass"]}}}),
+    )
+    .unwrap();
+    assert_eq!(
+        audio_service_for_parts(None, Some(&notation)).unwrap(),
+        Some("muscriptor")
+    );
+    assert!(audio_service_for_parts(Some("mobimml-piano"), Some(&notation)).is_err());
+    notation.part_selection = Some(ossia_types::PartSelection::All);
+    assert_eq!(
+        audio_service_for_parts(Some("mobimml-piano"), Some(&notation)).unwrap(),
+        Some("mobimml-piano")
+    );
+}

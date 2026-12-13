@@ -1,5 +1,7 @@
 //! Mapping performance-time notes onto a detected notation grid.
 
+mod drums;
+pub use drums::quantize_drums;
 mod legato;
 mod local;
 mod triplets;

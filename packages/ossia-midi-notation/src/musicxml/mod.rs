@@ -1,5 +1,6 @@
 //! Construct a MusicXML score from quantized instrument parts.
 
+mod drums;
 mod parts;
 mod triplets;
 mod voices;
@@ -7,7 +8,7 @@ mod voices;
 pub use parts::{write_musicxml_parts, write_musicxml_parts_with_keys, NotationPart};
 
 use crate::{NotationInstrument, QuantizedNote};
-use ossia_types::AppError;
+use ossia_types::{AppError, NotationStaff};
 use std::fmt::Write;
 
 const DIVISIONS: u64 = 480;
@@ -27,6 +28,16 @@ pub struct TimeSignature {
     pub tick: u64,
     pub numerator: u8,
     pub denominator: u8,
+}
+
+impl TimeSignature {
+    pub(crate) fn beat_ticks(self) -> u64 {
+        if self.denominator == 8 && self.numerator >= 6 && self.numerator.is_multiple_of(3) {
+            720
+        } else {
+            1920 / u64::from(self.denominator)
+        }
+    }
 }
 
 /// A key signature beginning at a bar boundary in 480-division ticks.
@@ -68,38 +79,34 @@ pub fn write_musicxml_with_metadata(
     title: Option<&str>,
     tempos: &[(u64, f64)],
 ) -> Result<String, AppError> {
-    write_part(
-        &NotationPart {
+    write_musicxml_parts(
+        &[NotationPart {
             notes,
             instrument,
             staves: None,
-        },
+        }],
         signatures,
         pickup_ticks,
         title,
         tempos,
-        &[],
     )
 }
 
 fn write_part(
     part: &NotationPart<'_>,
+    part_number: usize,
     signatures: &[TimeSignature],
     pickup_ticks: u64,
-    title: Option<&str>,
     tempos: &[(u64, f64)],
     keys: &[KeySignature],
-) -> Result<String, AppError> {
+    score_end: u64,
+) -> Result<(String, String), AppError> {
     let NotationPart {
         notes,
         instrument,
         staves,
     } = *part;
-    if let NotationInstrument::Guitar(program) = instrument {
-        if !(24..=31).contains(&program) {
-            return Err(AppError::invalid("invalid guitar MIDI program"));
-        }
-    }
+    let staff_layout = instrument.staff();
     if notes.is_empty() || signatures.is_empty() || signatures[0].tick != 0 {
         return Err(AppError::invalid(
             "a score needs notes and an initial time signature",
@@ -111,7 +118,7 @@ fn write_part(
         return Err(AppError::invalid("invalid key signature"));
     }
     if staves.is_some_and(|staves| {
-        instrument != NotationInstrument::Piano
+        staff_layout != NotationStaff::Grand
             || staves.len() != notes.len()
             || staves.iter().any(|staff| *staff > 1)
     }) {
@@ -132,13 +139,24 @@ fn write_part(
                 || n.piano_staff.is_some_and(|staff| staff > 1)
         })
     {
-        return Err(AppError::invalid("invalid quantized piano score"));
+        return Err(AppError::invalid("invalid quantized score"));
     }
-    let end = notes.iter().map(|n| n.end_tick).max().unwrap();
-    let voices = voices::allocate(notes, instrument, staves)?;
+    let kit = (staff_layout == NotationStaff::Percussion)
+        .then(|| drums::Kit::new(part_number, notes))
+        .transpose()?;
+    let keys = if kit.is_some() { &[][..] } else { keys };
+    let voices = if let Some(kit) = &kit {
+        kit.voices()?
+    } else {
+        voices::allocate(notes, instrument, staves)?
+    };
     let other_voice_boundaries: [Vec<Vec<u64>>; 2] = std::array::from_fn(|staff| {
         (0..voices[staff].len().max(1))
             .map(|voice_index| {
+                // Fixed drum stems can beam across a pedal attack.
+                if kit.is_some() {
+                    return Vec::new();
+                }
                 let mut times: Vec<_> = voices[staff]
                     .iter()
                     .enumerate()
@@ -156,36 +174,33 @@ fn write_part(
             .collect()
     });
 
-    let (name, program, sound) = match instrument {
-        NotationInstrument::Piano => ("Piano", 1, "keyboard.piano"),
-        NotationInstrument::Violin => ("Violin", 41, "strings.violin"),
-        NotationInstrument::Cello => ("Cello", 43, "strings.cello"),
-        NotationInstrument::Flute => ("Flute", 74, "wind.flutes.flute"),
-        NotationInstrument::Piccolo => ("Piccolo", 73, "wind.flutes.piccolo"),
-        NotationInstrument::Guitar(program) => ("Guitar", u16::from(program) + 1, "pluck.guitar"),
-    };
-    let mut xml = if instrument == NotationInstrument::Piano {
-        String::from("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<score-partwise version=\"4.0\"><part-list><score-part id=\"P1\"><part-name>Piano</part-name></score-part></part-list><part id=\"P1\">")
-    } else {
-        format!("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<score-partwise version=\"4.0\"><part-list><score-part id=\"P1\"><part-name>{name}</part-name><score-instrument id=\"I1\"><instrument-name>{name}</instrument-name><instrument-sound>{sound}</instrument-sound></score-instrument><midi-instrument id=\"I1\"><midi-channel>1</midi-channel><midi-program>{program}</midi-program></midi-instrument></score-part></part-list><part id=\"P1\">")
-    };
-    if let Some(title) = title {
-        let escaped = title
-            .replace('&', "&amp;")
-            .replace('<', "&lt;")
-            .replace('>', "&gt;")
-            .replace('"', "&quot;")
-            .replace('\'', "&apos;");
-        xml = xml.replacen(
-            "<part-list>",
-            &format!("<work><work-title>{escaped}</work-title></work><part-list>"),
-            1,
-        );
+    let name = instrument.name()?;
+    let mut definition =
+        format!(r#"<score-part id="P{part_number}"><part-name>{name}</part-name>"#);
+    if let Some(kit) = &kit {
+        kit.write_instruments(&mut definition)?;
+    } else if staff_layout != NotationStaff::Grand {
+        // Acoustic piano uses the default GM program on both staves.
+        let program = u16::from(
+            instrument
+                .program()
+                .ok_or_else(|| AppError::invalid("missing melodic program"))?,
+        ) + 1;
+        let sound = instrument
+            .musicxml_sound()
+            .map(|sound| format!("<instrument-sound>{sound}</instrument-sound>"))
+            .unwrap_or_default();
+        // Without a source channel in NotationPart, allow the reader to
+        // allocate channels rather than forcing every melody onto channel 1.
+        write!(definition, r#"<score-instrument id="I{part_number}"><instrument-name>{name}</instrument-name>{sound}</score-instrument><midi-instrument id="I{part_number}"><midi-program>{program}</midi-program></midi-instrument>"#).unwrap();
     }
+    definition.push_str("</score-part>");
+
+    let mut xml = format!(r#"<part id="P{part_number}">"#);
     let mut start = 0u64;
     let mut index = 0;
     let mut number = 1;
-    while start < end {
+    while start < score_end {
         if number > MAX_MEASURES {
             return Err(AppError::invalid("too many measures"));
         }
@@ -248,16 +263,13 @@ fn write_part(
                 .unwrap();
             }
             if start == 0 {
-                if instrument == NotationInstrument::Piano {
-                    xml.push_str("<staves>2</staves><clef number=\"1\"><sign>G</sign><line>2</line></clef><clef number=\"2\"><sign>F</sign><line>4</line></clef>");
-                } else if instrument == NotationInstrument::Cello {
-                    xml.push_str("<clef><sign>F</sign><line>4</line></clef>");
-                } else if matches!(instrument, NotationInstrument::Guitar(_)) {
-                    // musicxml2ly positions sounding pitches using the octave clef.
-                    xml.push_str("<clef><sign>G</sign><line>2</line><clef-octave-change>-1</clef-octave-change></clef>");
-                } else {
-                    xml.push_str("<clef><sign>G</sign><line>2</line></clef>");
-                }
+                xml.push_str(match staff_layout {
+                    NotationStaff::Grand => r#"<staves>2</staves><clef number="1"><sign>G</sign><line>2</line></clef><clef number="2"><sign>F</sign><line>4</line></clef>"#,
+                    NotationStaff::Percussion => "<clef><sign>percussion</sign><line>3</line></clef>",
+                    NotationStaff::Bass => "<clef><sign>F</sign><line>4</line></clef>",
+                    NotationStaff::Guitar => "<clef><sign>G</sign><line>2</line><clef-octave-change>-1</clef-octave-change></clef>",
+                    NotationStaff::Treble => "<clef><sign>G</sign><line>2</line></clef>",
+                });
             }
             xml.push_str("</attributes>");
         }
@@ -273,18 +285,18 @@ fn write_part(
             write!(xml, "<direction><direction-type><words></words></direction-type><offset>{}</offset><sound tempo=\"{bpm}\"/></direction>", tick - start).unwrap();
         }
         let mut first_voice = true;
-        let staff_count = if instrument == NotationInstrument::Piano {
-            2
-        } else {
-            1
-        };
+        let staff_count = instrument.staff_count();
         for (staff, staff_voices) in voices.iter().take(staff_count).enumerate() {
             for (voice_index, boundaries) in other_voice_boundaries[staff].iter().enumerate() {
                 if !first_voice {
                     write!(xml, "<backup><duration>{measure_len}</duration></backup>").unwrap();
                 }
                 first_voice = false;
-                let voice = staff * 100 + voice_index + 1;
+                let voice = if let Some(kit) = &kit {
+                    kit.voice_number(voice_index)
+                } else {
+                    staff * 100 + voice_index + 1
+                };
                 let mut cursor = start;
                 let mut slices = Vec::new();
                 for note in staff_voices.get(voice_index).into_iter().flatten() {
@@ -320,15 +332,7 @@ fn write_part(
                         at += duration;
                     }
                 }
-                // A compound eighth-note meter groups three eighths per beat.
-                let beat_ticks = if signature.denominator == 8
-                    && signature.numerator >= 6
-                    && signature.numerator.is_multiple_of(3)
-                {
-                    720
-                } else {
-                    1920 / u64::from(signature.denominator)
-                };
+                let beat_ticks = signature.beat_ticks();
                 let phase_offset = if number == 1 && pickup_ticks > 0 {
                     full_measure_len - pickup_ticks
                 } else {
@@ -380,7 +384,21 @@ fn write_part(
                 }
                 for ((note, at, duration, kind, dots), beam) in slices.into_iter().zip(beams) {
                     if at > cursor {
-                        write_gap(&mut xml, at - cursor, voice, staff + 1, voice_index != 0);
+                        write_gap(
+                            &mut xml,
+                            at - cursor,
+                            voice,
+                            staff + 1,
+                            voice_index != 0 && kit.is_none(),
+                        );
+                    }
+                    if let Some(kit) = &kit {
+                        if at != note.start_tick || at + duration != note.end_tick {
+                            return Err(AppError::invalid("drum stroke would need a tie"));
+                        }
+                        kit.write_chord(&mut xml, note, voice, kind, dots, beam)?;
+                        cursor = at + duration;
+                        continue;
                     }
                     let tie_in = at > note.start_tick;
                     for (chord_index, &(pitch, pitch_end)) in
@@ -406,7 +424,13 @@ fn write_part(
                     cursor = at + duration;
                 }
                 if cursor < stop {
-                    write_gap(&mut xml, stop - cursor, voice, staff + 1, voice_index != 0);
+                    write_gap(
+                        &mut xml,
+                        stop - cursor,
+                        voice,
+                        staff + 1,
+                        voice_index != 0 && kit.is_none(),
+                    );
                 }
             }
         }
@@ -418,8 +442,8 @@ fn write_part(
     if signatures.last().is_some_and(|s| s.tick >= start) {
         return Err(AppError::invalid("time signature is beyond the score"));
     }
-    xml.push_str("</part></score-partwise>");
-    Ok(xml)
+    xml.push_str("</part>");
+    Ok((definition, xml))
 }
 
 fn write_gap(xml: &mut String, mut ticks: u64, voice: usize, staff: usize, hidden: bool) {

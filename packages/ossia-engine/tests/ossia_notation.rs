@@ -1,5 +1,4 @@
 use super::*;
-use ossia_midi_notation::PerformanceNote;
 use std::path::PathBuf;
 
 #[test]
@@ -88,6 +87,7 @@ fn notation_without_model_uses_midi_grid_and_reports_uncertainty() {
 
     context.midi_notation = Some(crate::MidiNotation {
         engine: crate::MidiNotationEngine::Ossia,
+        part_selection: None,
         beat_source: Some(crate::MidiBeatSource::Midi),
         time_signature: Some(crate::MidiTimeSignature {
             numerator: 3,
@@ -340,33 +340,6 @@ fn named_piano_hands_share_one_part_even_when_ranges_overlap() {
 }
 
 #[test]
-fn synthesized_piano_uses_midi_velocity() {
-    let samples = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../ui/public/audio");
-    let make = |velocity| Performance {
-        notes: vec![PerformanceNote {
-            pitch: 60,
-            velocity,
-            start_seconds: 0.0,
-            end_seconds: 0.3,
-        }],
-        pedal: Vec::new(),
-        unmapped_pedal: false,
-        instrument_explicit: true,
-        note_sources: Vec::new(),
-    };
-    let loud = synthesize(&make(127), b"test", Some(&samples), &RunContext::default()).unwrap();
-    let soft = synthesize(&make(32), b"test", Some(&samples), &RunContext::default()).unwrap();
-    let energy = |wav: Vec<u8>| {
-        let mut reader = hound::WavReader::new(std::io::Cursor::new(wav)).unwrap();
-        reader
-            .samples::<i16>()
-            .map(|sample| f64::from(sample.unwrap()).powi(2))
-            .sum::<f64>()
-    };
-    assert!(energy(loud) > 8.0 * energy(soft));
-}
-
-#[test]
 fn beat_worker_output_uses_shared_wire_contract() {
     let output = ossia_types::BeatThisOutput {
         activations: ossia_types::BeatThisActivations {
@@ -481,4 +454,538 @@ fn midi_grid_preserves_regular_piano_rests() {
         })
         .collect();
     assert_eq!(durations, ["120"; 3]);
+}
+
+fn band_midi(program: u8) -> Vec<u8> {
+    use midly::{
+        Format, Header, MetaMessage, MidiMessage, Smf, Timing, TrackEvent, TrackEventKind,
+    };
+    let event = |delta: u32, kind| TrackEvent {
+        delta: delta.into(),
+        kind,
+    };
+    let message = |delta, channel: u8, message| {
+        event(
+            delta,
+            TrackEventKind::Midi {
+                channel: channel.into(),
+                message,
+            },
+        )
+    };
+    let note = |delta, channel, pitch: u8, velocity: u8| {
+        message(
+            delta,
+            channel,
+            MidiMessage::NoteOn {
+                key: pitch.into(),
+                vel: velocity.into(),
+            },
+        )
+    };
+    let end = event(0, TrackEventKind::Meta(MetaMessage::EndOfTrack));
+    let mut bytes = Vec::new();
+    Smf {
+        header: Header {
+            format: Format::Parallel,
+            timing: Timing::Metrical(480.into()),
+        },
+        tracks: vec![
+            vec![
+                event(0, TrackEventKind::Meta(MetaMessage::Tempo(600_000.into()))),
+                message(
+                    0,
+                    0,
+                    MidiMessage::ProgramChange {
+                        program: program.into(),
+                    },
+                ),
+                note(0, 0, 36, 100),
+                note(480, 0, 36, 0),
+                end,
+            ],
+            vec![
+                message(
+                    0,
+                    9,
+                    MidiMessage::Controller {
+                        controller: 64.into(),
+                        value: 127.into(),
+                    },
+                ),
+                note(480, 9, 36, 100),
+                note(10, 9, 36, 0),
+                note(470, 9, 38, 100),
+                end,
+            ],
+            vec![
+                note(480, 9, 42, 100),
+                note(240, 9, 42, 100),
+                note(240, 9, 42, 100),
+                note(0, 9, 42, 100),
+                note(240, 9, 90, 100),
+                end,
+            ],
+        ],
+    }
+    .write_std(&mut bytes)
+    .unwrap();
+    bytes
+}
+
+#[test]
+fn mixed_kit_and_piano_share_the_grid_while_hitting_the_same_key() {
+    let dir = tempfile::tempdir().unwrap();
+    let scratch = Scratch::new(dir.path()).unwrap();
+    let result = convert(&band_midi(0), None, None, &scratch, &RunContext::default()).unwrap();
+    assert_eq!(
+        result.instruments,
+        [NotationInstrument::Piano, NotationInstrument::Drums]
+    );
+    assert!(result.pedal.iter().all(|p| p.events.is_empty()));
+    assert!(result.losses.iter().any(|s| s.contains("MIDI key 90")));
+    assert!(result.losses.iter().any(|s| s.contains("1 duplicate drum")));
+    assert!(!result.losses.iter().any(|s| s.contains("default piano")));
+    assert_eq!(result.tempos, [(0, 100.)]);
+    let xml = String::from_utf8(result.xml).unwrap();
+    assert_eq!(xml.matches("<unpitched>").count(), 5);
+    assert_eq!(xml.matches("<pitch>").count(), 1);
+    assert!(xml.contains("<midi-unpitched>37</midi-unpitched>"));
+    assert!(xml.contains("<instrument id=\"P2-D36\"/>"));
+}
+
+#[test]
+fn transcribed_drums_only_keep_the_original_grid_and_do_not_infer_dynamics() {
+    let dir = tempfile::tempdir().unwrap();
+    let scratch = Scratch::new(dir.path()).unwrap();
+    let mut context = RunContext::default();
+    context.midi_notation = Some(crate::MidiNotation {
+        part_selection: Some(ossia_types::PartSelection::Drums),
+        beat_source: Some(MidiBeatSource::Midi),
+        ..Default::default()
+    });
+    let result = convert(
+        &band_midi(100),
+        Some(b"no model needed for midi timing"),
+        None,
+        &scratch,
+        &context,
+    )
+    .unwrap();
+    assert_eq!(result.instruments, [NotationInstrument::Drums]);
+    assert_eq!(result.tempos, [(0, 100.)]);
+    let xml = String::from_utf8(result.xml).unwrap();
+    assert!(xml.contains("<rest/><duration>480</duration><voice>1</voice>"));
+    assert!(!xml.contains("<pitch>"));
+    assert!(!xml.contains("<accent/>"));
+    assert!(!xml.contains("parentheses="));
+    assert!(result.losses.iter().any(|s| s.contains("synthetic")));
+    assert!(result.losses.iter().any(|s| s.contains("Hi-Hat (42) × 4")));
+    assert!(!result.losses.iter().any(|s| s.contains("programs")));
+    context.midi_notation.as_mut().unwrap().beat_source = Some(MidiBeatSource::BeatThis);
+    assert_eq!(
+        convert(&band_midi(100), None, None, &scratch, &context)
+            .err()
+            .unwrap()
+            .code,
+        ErrorCode::RuntimeUnavailable
+    );
+}
+
+#[test]
+fn drumstaff_keeps_its_own_midi_channel_and_implicit_clef() {
+    let source = r#"\score { << \new DrumStaff \drummode { bd4 sn hh hh } >> }"#;
+    let kit = PedalPart {
+        events: vec![],
+        staves: [true, false],
+    };
+    let source =
+        set_instruments_and_pedal(source.into(), &[NotationInstrument::Drums], &[kit]).unwrap();
+    let source = set_playback_tempos(source, &[(0, 100.), (960, 110.)]).unwrap();
+    assert!(source.contains("\\tempo 4 = 100"));
+    assert!(source.contains("\\tempo 4 = 110"));
+    assert!(!source.contains("midiInstrument"));
+}
+
+#[test]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with drum-aware converters"]
+fn native_drum_midi_round_trip() {
+    use crate::{CompileOptions, DocumentId, Engine, InputFormat, RenderFormat, SourceSnapshot};
+    let root = PathBuf::from(std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").unwrap());
+    let dir = tempfile::tempdir().unwrap();
+    let mut context = RunContext::default();
+    let engine = Engine::verify(&root, &dir.path().join("scratch"), &context).unwrap();
+    let midi = band_midi(0);
+    for selection in [
+        ossia_types::PartSelection::All,
+        ossia_types::PartSelection::Drums,
+    ] {
+        context.midi_notation = Some(crate::MidiNotation {
+            beat_source: Some(MidiBeatSource::Midi),
+            part_selection: Some(selection.clone()),
+            ..Default::default()
+        });
+        for experimental in [false, true] {
+            let source = if experimental {
+                let scratch = Scratch::new(dir.path()).unwrap();
+                let result = convert(&midi, None, None, &scratch, &context).unwrap();
+                let xml = String::from_utf8(result.xml).unwrap();
+                let source = ossia_musicxml2ly::convert(&xml, Default::default()).unwrap();
+                let source =
+                    set_instruments_and_pedal(source, &result.instruments, &result.pedal).unwrap();
+                set_playback_tempos(source, &result.tempos).unwrap()
+            } else {
+                let report = engine
+                    .convert(&midi, InputFormat::Midi, None, &context)
+                    .unwrap();
+                assert!(report.source.is_some(), "{report:?}");
+                report.source.unwrap()
+            };
+            assert!(source.contains("DrumStaff"), "{source}");
+            let snapshot =
+                SourceSnapshot::new(DocumentId::new(), source.as_bytes().to_vec()).unwrap();
+            let output = dir.path().join(format!("{selection:?}-{experimental}"));
+            let compiled = engine
+                .compile(
+                    &snapshot,
+                    &CompileOptions {
+                        formats: vec![RenderFormat::Svg, RenderFormat::Midi],
+                        point_and_click: true,
+                    },
+                    &output,
+                    &context,
+                )
+                .unwrap();
+            assert!(
+                compiled.format_errors.is_empty(),
+                "{:?}\n{source}",
+                compiled.format_errors
+            );
+            assert!(!compiled.pages.is_empty());
+            let file = ossia_score::parse_midi(
+                &fs::read(output.join(compiled.midi.unwrap().path)).unwrap(),
+            )
+            .unwrap();
+            let ossia_score::MidiDivision::Ppqn { ticks_per_quarter } = file.division else {
+                panic!("expected metrical MIDI")
+            };
+            let mut drums = Vec::new();
+            let mut others = Vec::new();
+            for note in file.tracks.iter().flat_map(|track| &track.notes) {
+                if note.channel == 9 {
+                    drums.push((note.time * 480 / u64::from(ticks_per_quarter), note.note));
+                } else {
+                    others.push(note.note);
+                }
+            }
+            drums.sort();
+            assert_eq!(
+                drums,
+                [(480, 36), (480, 42), (720, 42), (960, 38), (960, 42)],
+                "{source}"
+            );
+            if selection == ossia_types::PartSelection::Drums {
+                assert!(others.is_empty(), "{source}");
+            } else {
+                assert_eq!(others, [36], "{source}");
+            }
+            assert!(
+                file.tempos
+                    .iter()
+                    .any(|t| t.microseconds_per_quarter == 600_000),
+                "{source}"
+            );
+        }
+    }
+}
+
+// Every part reuses channel 1. The later note on each track checks that
+// a different track's program at tick zero cannot take over its identity.
+fn ensemble_midi(parts: &[(&'static [u8], u8, u8)]) -> Vec<u8> {
+    use midly::{
+        Format, Header, MetaMessage, MidiMessage, Smf, Timing, TrackEvent, TrackEventKind,
+    };
+    let tracks = parts
+        .iter()
+        .map(|&(name, program, pitch)| {
+            let event = |delta: u32, kind| TrackEvent {
+                delta: delta.into(),
+                kind,
+            };
+            let channel_event = |delta, message| {
+                event(
+                    delta,
+                    TrackEventKind::Midi {
+                        channel: 0.into(),
+                        message,
+                    },
+                )
+            };
+            let note = |delta, vel: u8| {
+                channel_event(
+                    delta,
+                    MidiMessage::NoteOn {
+                        key: pitch.into(),
+                        vel: vel.into(),
+                    },
+                )
+            };
+            vec![
+                event(0, TrackEventKind::Meta(MetaMessage::TrackName(name))),
+                channel_event(
+                    0,
+                    MidiMessage::ProgramChange {
+                        program: program.into(),
+                    },
+                ),
+                note(0, 96),
+                note(240, 0),
+                note(240, 96),
+                note(240, 0),
+                event(0, TrackEventKind::Meta(MetaMessage::EndOfTrack)),
+            ]
+        })
+        .collect();
+    let mut bytes = Vec::new();
+    Smf {
+        header: Header {
+            format: Format::Parallel,
+            timing: Timing::Metrical(480.into()),
+        },
+        tracks,
+    }
+    .write_std(&mut bytes)
+    .unwrap();
+    bytes
+}
+
+#[test]
+fn track_identity_survives_channel_reuse_and_selection() {
+    let midi = ensemble_midi(&[
+        (b"first", 56, 60),
+        (b"second", 56, 60),
+        (b"bass", 32, 40),
+        (b"acoustic", 25, 50),
+    ]);
+    let dir = tempfile::tempdir().unwrap();
+    let scratch = Scratch::new(dir.path()).unwrap();
+    let mut context = RunContext::default();
+    let import = |context: &RunContext| convert(&midi, None, None, &scratch, context).unwrap();
+    let result = import(&context);
+    assert_eq!(
+        result
+            .instruments
+            .iter()
+            .map(|i| i.program().unwrap())
+            .collect::<Vec<_>>(),
+        [56, 56, 32, 25]
+    );
+    let xml = String::from_utf8(result.xml).unwrap();
+    assert_eq!(xml.matches("<pitch>").count(), 8);
+    assert_eq!(xml.matches("<part-name>trumpet</part-name>").count(), 2);
+    assert!(result.losses.iter().any(|s| s.contains("piano samples")
+        && s.contains("trumpet")
+        && s.contains("acoustic bass")
+        && !s.contains("guitar")));
+    context.midi_notation = Some(
+        serde_json::from_str(
+            r#"{
+                "engine": "ossia",
+                "beatSource": "midi",
+                "partSelection": {
+                    "include": {"tracks": [0,1,2], "channels": [0], "families": ["brass","bass"]},
+                    "exclude": {"tracks": [0]}
+                }
+            }"#,
+        )
+        .unwrap(),
+    );
+    let filtered = import(&context);
+    assert_eq!(
+        filtered
+            .instruments
+            .iter()
+            .map(|i| i.program().unwrap())
+            .collect::<Vec<_>>(),
+        [56, 32]
+    );
+    assert_eq!(
+        String::from_utf8(filtered.xml)
+            .unwrap()
+            .matches("<pitch>")
+            .count(),
+        4
+    );
+    assert!(filtered.losses.iter().any(|s| s.contains("excluded 4")));
+}
+
+#[test]
+fn named_hands_can_share_a_channel_without_merging_unrelated_parts() {
+    let midi = ensemble_midi(&[
+        (b"lower", 0, 64),
+        (b"upper", 0, 60),
+        (b"keys", 0, 48),
+        (b"sax", 65, 70),
+    ]);
+    let dir = tempfile::tempdir().unwrap();
+    let scratch = Scratch::new(dir.path()).unwrap();
+    let result = convert(&midi, None, None, &scratch, &RunContext::default()).unwrap();
+    assert_eq!(
+        result.instruments,
+        [
+            NotationInstrument::Piano,
+            NotationInstrument::Piano,
+            NotationInstrument::GeneralMidi(65)
+        ]
+    );
+    let xml = String::from_utf8(result.xml).unwrap();
+    let doc = roxmltree::Document::parse(&xml).unwrap();
+    let piano = doc.descendants().find(|n| n.has_tag_name("part")).unwrap();
+    for (step, staff) in [("C", "1"), ("E", "2")] {
+        assert_eq!(
+            piano
+                .descendants()
+                .filter(|n| n.has_tag_name("note")
+                    && n.descendants()
+                        .any(|v| v.has_tag_name("step") && v.text() == Some(step))
+                    && n.children()
+                        .any(|v| v.has_tag_name("staff") && v.text() == Some(staff)))
+                .count(),
+            2
+        );
+    }
+}
+
+#[test]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT"]
+fn native_gm_ensemble_preserves_programs_on_both_routes() {
+    use crate::{CompileOptions, DocumentId, Engine, InputFormat, RenderFormat, SourceSnapshot};
+    let root = PathBuf::from(std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").unwrap());
+    let dir = tempfile::tempdir().unwrap();
+    let context = RunContext::default();
+    let engine = Engine::verify(&root, &dir.path().join("scratch"), &context).unwrap();
+    let midi = ensemble_midi(&[
+        (b"bass", 32, 40),
+        (b"sax", 65, 69),
+        (b"synth", 80, 71),
+        (b"trumpet", 56, 62),
+    ]);
+    for experimental in [false, true] {
+        let source = if experimental {
+            let scratch = Scratch::new(dir.path()).unwrap();
+            let result = convert(&midi, None, None, &scratch, &context).unwrap();
+            let xml = String::from_utf8(result.xml).unwrap();
+            let source = ossia_musicxml2ly::convert(&xml, Default::default()).unwrap();
+            let source =
+                set_instruments_and_pedal(source, &result.instruments, &result.pedal).unwrap();
+            set_playback_tempos(source, &result.tempos).unwrap()
+        } else {
+            engine
+                .convert(&midi, InputFormat::Midi, None, &context)
+                .unwrap()
+                .source
+                .unwrap()
+        };
+        for name in ["acoustic bass", "alto sax", "lead 1 (square)", "trumpet"] {
+            assert!(
+                source.contains(&format!("midiInstrument = \"{name}\"")),
+                "{source}"
+            );
+        }
+        let snapshot = SourceSnapshot::new(DocumentId::new(), source.as_bytes().to_vec()).unwrap();
+        let output = dir.path().join(format!("ensemble-{experimental}"));
+        let compiled = engine
+            .compile(
+                &snapshot,
+                &CompileOptions {
+                    formats: vec![RenderFormat::Midi],
+                    point_and_click: true,
+                },
+                &output,
+                &context,
+            )
+            .unwrap();
+        assert!(compiled.format_errors.is_empty(), "{source}");
+        let file =
+            ossia_score::parse_midi(&fs::read(output.join(compiled.midi.unwrap().path)).unwrap())
+                .unwrap();
+        let mut attacks = file
+            .tracks
+            .iter()
+            .flat_map(|t| &t.notes)
+            .map(|n| {
+                (
+                    ossia_score::midi_program_at(&file, n.channel, n.time).unwrap(),
+                    n.note,
+                )
+            })
+            .collect::<Vec<_>>();
+        attacks.sort();
+        assert_eq!(
+            attacks,
+            [
+                (32, 40),
+                (32, 40),
+                (56, 62),
+                (56, 62),
+                (65, 69),
+                (65, 69),
+                (80, 71),
+                (80, 71)
+            ],
+            "{source}"
+        );
+    }
+}
+
+#[test]
+fn unrecorded_keys_keep_their_notation_and_report_missing_samples() {
+    let dir = tempfile::tempdir().unwrap();
+    let scratch = Scratch::new(dir.path()).unwrap();
+    let root = dir.path();
+    fs::write(
+        root.join("manifest.json"),
+        r#"{"instruments":{"drums":{"mapping":"exact","samples":[{"pitch":36,"ogg":"kick.ogg"}]}}}"#,
+    ).unwrap();
+    let mut context = RunContext::default();
+    context.beat_this_model_dir = Some(dir.path().join("missing-model"));
+    let midi = b"MThd\0\0\0\x06\0\0\0\x01\0\x60MTrk\0\0\0\x10\0\x99\x24\x50\x60\x99\x27\x50\x60\x99\x3a\x50\0\xff\x2f\0";
+    let result = convert(midi, None, Some(root), &scratch, &context).unwrap();
+    assert!(result.models_used.is_empty());
+    assert!(result
+        .losses
+        .iter()
+        .any(|loss| loss.contains("notation uses MIDI tempo")));
+    assert!(!result
+        .losses
+        .iter()
+        .any(|loss| loss.contains("no sample for MIDI key 36")));
+    let xml = String::from_utf8(result.xml).unwrap();
+    assert_eq!(xml.matches("<unpitched>").count(), 3);
+    for key in [39, 58] {
+        assert!(
+            result
+                .losses
+                .iter()
+                .any(|loss| loss.contains(&format!("no sample for MIDI key {key}"))),
+            "{:?}",
+            result.losses
+        );
+    }
+
+    // The original recording needs no synthesis. Explicit requests cannot silently switch grids.
+    assert!(
+        matches!(convert(midi, Some(b"recording"), Some(root), &scratch, &context), Err(error) if error.code == ErrorCode::RuntimeUnavailable)
+    );
+    context.midi_notation = Some(crate::MidiNotation {
+        beat_source: Some(MidiBeatSource::BeatThis),
+        ..Default::default()
+    });
+    assert!(
+        matches!(convert(midi, None, Some(root), &scratch, &context), Err(error) if error.code == ErrorCode::RuntimeUnavailable)
+    );
+    context.midi_notation.as_mut().unwrap().beat_source = Some(MidiBeatSource::Midi);
+    let without_catalog =
+        convert(midi, None, Some(&root.join("absent")), &scratch, &context).unwrap();
+    assert_eq!(without_catalog.xml, xml.as_bytes());
 }

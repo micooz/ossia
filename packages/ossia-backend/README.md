@@ -22,9 +22,11 @@ The UI receives source-linked selection geometry and playback data produced by t
 
 ## Import and output routing
 
-`RuntimeEngine` in [`src/core/engine.rs`](src/core/engine.rs) delegates normal conversion and all rendering to the local engine. For PDF and images it uses the selected local or remote transcription service, then converts its MusicXML locally. The local backend and standalone OMR service use `ossia-models` for input validation, Audiveris execution and output validation. WAV audio is routed by transcription capability to an available adapter; MuScriptor produces MIDI, and the shared import pipeline converts the adapter’s actual output format. MuScriptor supports separately installed small FP32, medium INT4 and medium FP16 ONNX exports. The original audio, intermediate result and model identity are retained for Agent review. Transcription success is only an intermediate result: import still has conversion, validation and publication steps.
+`RuntimeEngine` in [`src/core/engine.rs`](src/core/engine.rs) delegates conversion and rendering to the local engine. For PDF and images it uses the selected local or remote transcription service, then converts its MusicXML locally. WAV input is routed to a ready service by capability. The import pipeline processes the returned format and retains the recording, intermediate result and service identity for Agent review. Conversion, validation and publication follow transcription.
 
-New libraries import the embedded scores under [`resources/starter/`](resources/starter/) asynchronously. The manifest is validated at startup; entries import in order, and a resumed batch skips source hashes already present in the library.
+Ossia notation keeps all parts by default. For imported or transcribed MIDI, [`midiNotation.partSelection`](../ossia-types/src/runtime/parts.rs) filters by track, channel, GM program or instrument family. If a service accepts instrumentation hints, they describe the full recording independently of the output selection.
+
+New libraries import the embedded scores under [`resources/starter/`](resources/starter/) asynchronously. The manifest is validated at startup. Entries import in order, and a resumed batch skips source hashes already present in the library. Libraries that have completed initialization receive no additional scores.
 
 Outputs use a completed job snapshot or an immutable version. Storage cleanup is scheduled around runtime work and is delegated to the library's retention policy.
 
@@ -40,3 +42,5 @@ cargo test -p ossia-backend
 ```
 
 `pnpm dev:backend` runs the development backend and Vite; its configuration is in [`scripts/dev/backend.mjs`](../../scripts/dev/backend.mjs).
+
+See [verification instructions](../../docs/verify.md) for tests that use the bundled LilyPond engine.

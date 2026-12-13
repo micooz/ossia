@@ -1,19 +1,23 @@
 use super::{PedalPart, PEDAL_TICKS_PER_QUARTER};
 use crate::AppError;
-use ossia_midi_notation::NotationInstrument;
+use ossia_types::{NotationInstrument, NotationStaff};
 
 pub(crate) fn set_playback_tempos(
     mut source: String,
     tempos: &[(u64, f64)],
 ) -> Result<String, AppError> {
     use std::fmt::Write;
-    let clef = source
-        .find("\\clef")
-        .ok_or_else(|| AppError::unsupported("converted notation is missing its clef"))?;
-    source.insert_str(
-        clef,
-        &format!("\\tempo 4 = {} ", (tempos[0].1.round() as u64).max(1)),
-    );
+    let clef = source.find("\\clef");
+    if let Some(clef) = clef {
+        source.insert_str(
+            clef,
+            &format!("\\tempo 4 = {} ", (tempos[0].1.round() as u64).max(1)),
+        );
+    } else if !source.contains("DrumStaff") {
+        return Err(AppError::unsupported(
+            "converted notation is missing its clef",
+        ));
+    }
     let score = source
         .rfind("\\score")
         .ok_or_else(|| AppError::unsupported("converted notation is missing its score"))?;
@@ -27,7 +31,10 @@ pub(crate) fn set_playback_tempos(
         if bpm == 0 {
             return Err(AppError::invalid("notation tempo is too small"));
         }
-        if index > 0 {
+        if index == 0 && clef.is_none() {
+            // A DrumStaff can use its implicit percussion clef.
+            writeln!(voice, "      \\tempo 4 = {bpm}").unwrap();
+        } else if index > 0 {
             writeln!(
                 voice,
                 "      \\once \\omit Score.MetronomeMark \\tempo 4 = {bpm}"
@@ -51,28 +58,6 @@ pub(crate) fn set_instruments_and_pedal(
     instruments: &[NotationInstrument],
     pedal: &[PedalPart],
 ) -> Result<String, AppError> {
-    fn names(instrument: NotationInstrument) -> (&'static str, &'static str) {
-        match instrument {
-            NotationInstrument::Piano => ("Piano", "acoustic grand"),
-            NotationInstrument::Violin => ("Violin", "violin"),
-            NotationInstrument::Cello => ("Cello", "cello"),
-            NotationInstrument::Flute => ("Flute", "flute"),
-            NotationInstrument::Piccolo => ("Piccolo", "piccolo"),
-            NotationInstrument::Guitar(program) => (
-                "Guitar",
-                match program {
-                    24 => "acoustic guitar (nylon)",
-                    25 => "acoustic guitar (steel)",
-                    26 => "electric guitar (jazz)",
-                    27 => "electric guitar (clean)",
-                    28 => "electric guitar (muted)",
-                    29 => "overdriven guitar",
-                    30 => "distorted guitar",
-                    _ => "guitar harmonics",
-                },
-            ),
-        }
-    }
     fn pedal_voice(events: &[(u64, bool)], hidden: bool) -> Result<String, AppError> {
         use std::fmt::Write;
         let mut voice = String::from("\n      \\new Voice { ");
@@ -100,11 +85,19 @@ pub(crate) fn set_instruments_and_pedal(
     if instruments.len() != pedal.len() {
         return Err(AppError::invalid("instrument and pedal part counts differ"));
     }
+    if instruments.contains(&NotationInstrument::Drums) && !source.contains("DrumStaff") {
+        return Err(AppError::unsupported(
+            "converted drum part is missing its DrumStaff",
+        ));
+    }
     if instruments.len() == 1 && pedal[0].events.is_empty() {
-        if instruments[0] == NotationInstrument::Piano {
+        if matches!(
+            instruments[0],
+            NotationInstrument::Piano | NotationInstrument::Drums
+        ) {
             return Ok(source);
         }
-        let (_, name) = names(instruments[0]);
+        let name = instruments[0].midi_instrument()?;
         if !source.contains("\\clef") {
             return Err(AppError::unsupported(
                 "converted melody is missing its clef",
@@ -127,11 +120,10 @@ pub(crate) fn set_instruments_and_pedal(
         let tokens = ossia_score::tokenize(&source);
         let mut settings = Vec::new();
         for (&instrument, part_pedal) in instruments.iter().zip(pedal) {
-            for staff_index in 0..if instrument == NotationInstrument::Piano {
-                2
-            } else {
-                1
-            } {
+            if instrument.staff() == NotationStaff::Percussion {
+                continue;
+            }
+            for staff_index in 0..instrument.staff_count() {
                 let found = staff.find_at(&source, cursor).ok_or_else(|| {
                     AppError::unsupported("converted notation has no identifiable staff")
                 })?;
@@ -153,7 +145,7 @@ pub(crate) fn set_instruments_and_pedal(
                     .ok_or_else(|| AppError::unsupported("converted staff has no closing brace"))?;
                 let insertion = format!(
                     "\n      \\new Voice {{ \\set Staff.midiInstrument = \"{}\" }}{}",
-                    names(instrument).1,
+                    instrument.midi_instrument()?,
                     if part_pedal.staves[staff_index] && !part_pedal.events.is_empty() {
                         pedal_voice(&part_pedal.events, staff_index > 0 && part_pedal.staves[0])?
                     } else {
@@ -171,8 +163,12 @@ pub(crate) fn set_instruments_and_pedal(
         return Ok(source);
     }
     for (&instrument, part_pedal) in instruments.iter().zip(pedal) {
-        let (label, midi_name) = names(instrument);
-        let context = if instrument == NotationInstrument::Piano {
+        if instrument.staff() == NotationStaff::Percussion {
+            continue;
+        }
+        let label = instrument.name()?;
+        let midi_name = instrument.midi_instrument()?;
+        let context = if instrument.staff() == NotationStaff::Grand {
             "PianoStaff"
         } else {
             "Staff"
@@ -190,7 +186,7 @@ pub(crate) fn set_instruments_and_pedal(
         source.insert_str(pos, &setting);
         cursor = pos + setting.len();
         if !part_pedal.events.is_empty() {
-            if instrument == NotationInstrument::Piano {
+            if instrument.staff() == NotationStaff::Grand {
                 for staff_index in 0..2 {
                     if !part_pedal.staves[staff_index] {
                         continue;

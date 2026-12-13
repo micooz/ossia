@@ -42,6 +42,27 @@ fn validate_musicxml_converter(
     Ok(())
 }
 
+// The target parts filter the decoded MIDI. MuScriptor conditioning still
+// describes the entire recording and is shared across output selections.
+fn audio_service_for_parts<'a>(
+    requested: Option<&'a str>,
+    notation: Option<&MidiNotation>,
+) -> Result<Option<&'a str>> {
+    if notation
+        .and_then(|options| options.part_selection.as_ref())
+        .is_none_or(|selection| *selection == ossia_types::PartSelection::All)
+    {
+        return Ok(requested);
+    }
+    match requested {
+        None | Some("muscriptor") => Ok(Some("muscriptor")),
+        Some(id) if model_services::muscriptor_variant(id).is_some() => Ok(Some(id)),
+        _ => Err(invalid(
+            "Selecting parts from audio requires a MuScriptor service",
+        )),
+    }
+}
+
 fn validate_audio_options(
     options: Option<&mut ossia_types::AudioOptions>,
     format: InputFormat,
@@ -301,7 +322,10 @@ impl Runtime {
         let model_service = if format.is_audio() {
             Some(model_services::select_audio(
                 self.library.home(),
-                args.model_service.as_deref(),
+                audio_service_for_parts(
+                    args.model_service.as_deref(),
+                    args.midi_notation.as_ref(),
+                )?,
                 format,
             )?)
         } else if format.is_omr() {
@@ -405,7 +429,10 @@ impl Runtime {
             } else {
                 Some(model_services::select_audio(
                     self.library.home(),
-                    args.model_service.as_deref(),
+                    audio_service_for_parts(
+                        args.model_service.as_deref(),
+                        args.midi_notation.as_ref(),
+                    )?,
                     format,
                 )?)
             }

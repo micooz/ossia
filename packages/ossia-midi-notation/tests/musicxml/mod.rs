@@ -629,3 +629,53 @@ fn incomplete_mixed_or_bar_crossing_triplets_are_rejected() {
     broken[1].start_tick += 1;
     assert!(write_musicxml(&broken, &meter).is_err());
 }
+
+#[test]
+fn generic_gm_programs_keep_names_programs_and_concert_pitch() {
+    let note = QuantizedNote {
+        pitch: 60,
+        velocity: 100,
+        start_tick: 0,
+        end_tick: 480,
+        piano_staff: None,
+        staccato: false,
+    };
+    let meter = TimeSignature {
+        tick: 0,
+        numerator: 4,
+        denominator: 4,
+    };
+    for program in 1..=127 {
+        let instrument = NotationInstrument::from_program(program).unwrap();
+        let xml = write_musicxml_with_pickup(&[note], &[meter], 0, instrument).unwrap();
+        let doc = roxmltree::Document::parse(&xml).unwrap();
+        let text = |tag| {
+            doc.descendants()
+                .find(|n| n.has_tag_name(tag))
+                .unwrap()
+                .text()
+                .unwrap()
+        };
+        assert_eq!(text("midi-program").parse::<u8>().unwrap(), program + 1);
+        assert_eq!(text("part-name"), instrument.name().unwrap());
+        assert_eq!(text("step"), "C");
+        assert_eq!(text("octave"), "4");
+        assert_eq!(
+            doc.descendants().filter(|n| n.has_tag_name("clef")).count(),
+            1
+        );
+        if let NotationInstrument::GeneralMidi(_) = instrument {
+            assert_eq!(
+                Some(text("part-name")),
+                ossia_types::gm_program_name(program)
+            );
+            assert!(!xml.contains("<instrument-sound>"));
+        }
+    }
+    for invalid in [
+        NotationInstrument::GeneralMidi(128),
+        NotationInstrument::Guitar(23),
+    ] {
+        assert!(write_musicxml_with_pickup(&[note], &[meter], 0, invalid).is_err());
+    }
+}

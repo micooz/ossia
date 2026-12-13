@@ -1,6 +1,7 @@
 use super::{write_part, KeySignature, TimeSignature};
 use crate::{NotationInstrument, QuantizedNote};
 use ossia_types::AppError;
+use std::fmt::Write;
 
 /// One instrument on a shared notation grid.
 pub struct NotationPart<'a> {
@@ -33,38 +34,43 @@ pub fn write_musicxml_parts_with_keys(
     if parts.is_empty() {
         return Err(AppError::invalid("a score needs at least one part"));
     }
-    let mut part_list = String::new();
-    let mut bodies = String::new();
-    let mut prefix = String::new();
+    // Pad early-ending voices with rests through the last shared bar.
+    let score_end = parts
+        .iter()
+        .flat_map(|part| part.notes)
+        .map(|n| n.end_tick)
+        .max()
+        .unwrap_or(0);
+    let mut xml = String::from(
+        r#"<?xml version="1.0" encoding="UTF-8"?>
+<score-partwise version="4.0">"#,
+    );
+    if let Some(title) = title {
+        let escaped = title
+            .replace('&', "&amp;")
+            .replace('<', "&lt;")
+            .replace('>', "&gt;")
+            .replace('"', "&quot;")
+            .replace('\'', "&apos;");
+        write!(xml, "<work><work-title>{escaped}</work-title></work>").unwrap();
+    }
+    xml.push_str("<part-list>");
+    let mut bodies = Vec::with_capacity(parts.len());
     for (index, part) in parts.iter().enumerate() {
-        let xml = write_part(
+        let (definition, body) = write_part(
             part,
+            index + 1,
             signatures,
             pickup_ticks,
-            title,
             if index == 0 { tempos } else { &[] },
             keys,
+            score_end,
         )?;
-        let list_start = xml.find("<part-list>").unwrap();
-        let list_end = xml.find("</part-list>").unwrap();
-        if index == 0 {
-            prefix.push_str(&xml[..list_start]);
-        }
-        let id = index + 1;
-        part_list.push_str(
-            &xml[list_start + "<part-list>".len()..list_end]
-                .replace("id=\"P1\"", &format!("id=\"P{id}\""))
-                .replace("id=\"I1\"", &format!("id=\"I{id}\"")),
-        );
-        let body_start = list_end + "</part-list>".len();
-        let body_end = xml.find("</score-partwise>").unwrap();
-        bodies.push_str(&xml[body_start..body_end].replacen(
-            "id=\"P1\"",
-            &format!("id=\"P{id}\""),
-            1,
-        ));
+        xml.push_str(&definition);
+        bodies.push(body);
     }
-    Ok(format!(
-        "{prefix}<part-list>{part_list}</part-list>{bodies}</score-partwise>"
-    ))
+    xml.push_str("</part-list>");
+    xml.extend(bodies);
+    xml.push_str("</score-partwise>");
+    Ok(xml)
 }
