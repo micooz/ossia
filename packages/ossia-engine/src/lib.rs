@@ -103,11 +103,38 @@ impl Engine {
         Self::verify_with_log_root(root, scratch_root, None, context)
     }
 
+    /// Verify resources and tool versions on every backend start. Reuse a successful
+    /// SVG probe in the private runtime directory while the engine stays unchanged.
+    pub fn verify_for_startup(
+        root: &Path,
+        run_root: &Path,
+        log_root: Option<PathBuf>,
+        context: &RunContext,
+    ) -> Result<Self, AppError> {
+        Self::verify_inner(
+            root,
+            &run_root.join("scratch"),
+            log_root,
+            Some(&run_root.join("engine-svg.sha256")),
+            context,
+        )
+    }
+
     /// Verify the engine and place temporary process logs in the supplied directory.
     pub fn verify_with_log_root(
         root: &Path,
         scratch_root: &Path,
         log_root: Option<PathBuf>,
+        context: &RunContext,
+    ) -> Result<Self, AppError> {
+        Self::verify_inner(root, scratch_root, log_root, None, context)
+    }
+
+    fn verify_inner(
+        root: &Path,
+        scratch_root: &Path,
+        log_root: Option<PathBuf>,
+        svg_marker: Option<&Path>,
         context: &RunContext,
     ) -> Result<Self, AppError> {
         context.check()?;
@@ -128,10 +155,9 @@ impl Engine {
             )
         })?;
         let root = root.canonicalize().map_err(io_error)?;
-        let inventory: Inventory = serde_json::from_slice(
-            &fs::read(cache::confined(&root, "resources.json")?).map_err(io_error)?,
-        )
-        .map_err(|_| {
+        let inventory_bytes =
+            fs::read(cache::confined(&root, "resources.json")?).map_err(io_error)?;
+        let inventory: Inventory = serde_json::from_slice(&inventory_bytes).map_err(|_| {
             failure(
                 "integrity",
                 "invalid engine resource inventory; prepare the engine again",
@@ -185,7 +211,7 @@ impl Engine {
             target,
             audio_root: None,
         };
-        verify::probes(&engine, context)?;
+        verify::probes(&engine, context, svg_marker, &inventory_bytes)?;
         Ok(engine)
     }
     /// Configure the shared audio resource directory used for WAV export.

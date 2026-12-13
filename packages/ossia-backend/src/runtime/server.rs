@@ -98,12 +98,12 @@ pub async fn serve(config: Config) -> Result<()> {
         .map_err(|error| startup_error("configuration", error))?;
     let run = secure_run(library.home()).map_err(|error| startup_error("configuration", error))?;
     let root = config.engine_root.clone();
-    let scratch = run.join("scratch");
+    let engine_run = run.clone();
     let log_root = crate::diagnostics::ensure_directory(library.home()).ok();
     let engine = tokio::task::spawn_blocking(move || {
-        ossia_engine::Engine::verify_with_log_root(
+        ossia_engine::Engine::verify_for_startup(
             &root,
-            &scratch,
+            &engine_run,
             log_root,
             &ossia_engine::RunContext::default(),
         )

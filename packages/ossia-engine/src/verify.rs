@@ -111,26 +111,45 @@ fn tool_version(
     Ok(())
 }
 
+const SVG_SOURCE: &str = "\\version \"2.26.0\"\n\\score { { c'1 } \\layout {} }\n";
+const SVG_ARGS: &[&str] = &["--svg", "-o", "score", "score.ly"];
+
+fn svg_probe_key(engine: &Engine, inventory: &[u8]) -> ContentHash {
+    // The verified inventory binds the target, build ID, archive and every file digest.
+    let tool = &engine.target.tools["lilypond"];
+    let key = (
+        engine.root.as_os_str().as_encoded_bytes(),
+        &engine.version,
+        ContentHash::of(inventory),
+        &tool.program,
+        &tool.args,
+        SVG_SOURCE,
+        SVG_ARGS,
+    );
+    ContentHash::of(&serde_json::to_vec(&key).expect("SVG probe key serializes"))
+}
+
 fn svg_smoke(engine: &Engine, context: &RunContext) -> Result<(), AppError> {
     let scratch = Scratch::new(&engine.scratch_root)?;
-    fs::write(
-        scratch.path().join("score.ly"),
-        "\\version \"2.26.0\"\n\\score { { c'1 } \\layout {} }\n",
-    )
-    .map_err(io_error)?;
-    let output = engine.run(
-        "lilypond",
-        &["--svg", "-o", "score", "score.ly"],
-        &scratch,
-        context,
-    )?;
+    fs::write(scratch.path().join("score.ly"), SVG_SOURCE).map_err(io_error)?;
+    let output = engine.run("lilypond", SVG_ARGS, &scratch, context)?;
     if !output.success || !scratch.path().join("score.svg").is_file() {
         return Err(failure("engine-smoke", "engine SVG smoke test failed"));
     }
     Ok(())
 }
 
-pub(super) fn probes(engine: &Engine, context: &RunContext) -> Result<(), AppError> {
+pub(super) fn probes(
+    engine: &Engine,
+    context: &RunContext,
+    svg_marker: Option<&Path>,
+    inventory: &[u8],
+) -> Result<(), AppError> {
+    let marker = svg_marker.map(|path| (path, svg_probe_key(engine, inventory)));
+    let cached = marker.as_ref().is_some_and(|(path, key)| {
+        fs::symlink_metadata(path).is_ok_and(|m| m.is_file() && m.len() == 64)
+            && fs::read(path).is_ok_and(|bytes| bytes == key.as_str().as_bytes())
+    });
     let version = regex::Regex::new(r"\b2\.26\.0(?:\s|$)").unwrap();
     // Every probe has its own scratch directory and can fail independently.
     let first_failure = std::thread::scope(|scope| {
@@ -143,7 +162,9 @@ pub(super) fn probes(engine: &Engine, context: &RunContext) -> Result<(), AppErr
             handles
                 .push(scope.spawn(move || (index, tool_version(engine, name, version, context))));
         }
-        handles.push(scope.spawn(|| (3, svg_smoke(engine, context))));
+        if !cached {
+            handles.push(scope.spawn(|| (3, svg_smoke(engine, context))));
+        }
         handles
             .into_iter()
             .filter_map(|handle| {
@@ -154,8 +175,14 @@ pub(super) fn probes(engine: &Engine, context: &RunContext) -> Result<(), AppErr
             })
             .min_by_key(|(index, _)| *index)
     });
-    match first_failure {
-        Some((_, error)) => Err(error),
-        None => Ok(()),
+    if let Some((_, error)) = first_failure {
+        return Err(error);
     }
+    if let Some((path, key)) = marker.filter(|_| !cached) {
+        // A failed cache write only costs another probe on the next startup.
+        if cache::atomic_write(path, key.as_str().as_bytes()).is_err() {
+            tracing::warn!(target: "ossia_diagnostics", event_name = "engine.probe_cache_write_failed", event_fields = "{}");
+        }
+    }
+    Ok(())
 }

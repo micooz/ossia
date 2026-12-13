@@ -4,7 +4,11 @@ The engine executes the prepared LilyPond toolchain and produces conversion repo
 
 ## Resource and process boundary
 
-`Engine::verify` checks the locked target, resource inventory and hashes, then probes the native tools. The resource root is supplied explicitly; [`src/process.rs`](src/process.rs) runs tools in isolated scratch directories with controlled environment and process-tree cleanup. A `RunContext` supplies one operation-wide deadline and cancellation signal, including time spent waiting for a cache lock.
+`Engine::verify` checks the locked target, resource inventory and hashes, then checks tool versions and renders a small SVG. The `ossia doctor` CLI always runs this full check.
+
+The backend uses `Engine::verify_for_startup`. It checks every resource and tool version on each start. It can skip the SVG render when `run/engine-svg.sha256` matches the engine path, version, verified inventory and probe inputs. Only a successful check updates the marker. A missing or invalid marker triggers a fresh render.
+
+The resource root is supplied explicitly. [`src/process.rs`](src/process.rs) runs tools in isolated scratch directories with controlled environment and process-tree cleanup. A `RunContext` supplies one operation-wide deadline and cancellation signal, including time spent waiting for a cache lock.
 
 Source validation limits file dependencies to supported engine resources. LilyPond source can execute Scheme, so this validation is a dependency boundary, not a sandbox for untrusted input.
 

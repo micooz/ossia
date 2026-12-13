@@ -429,6 +429,72 @@ fn invalid_resource_inventories_fail_without_running_tools() {
 
 #[cfg(unix)]
 #[test]
+fn startup_reuses_only_the_verified_svg_probe_and_doctor_always_renders() {
+    let f = fixture();
+    let run = f._dir.path().join("run");
+    let calls = f.root.join("calls");
+    let start = || Engine::verify_for_startup(&f.root, &run, None, &RunContext::default());
+    start().unwrap();
+    fs::remove_file(&calls).unwrap();
+    start().unwrap();
+    assert!(
+        !calls.exists(),
+        "unchanged engine should skip SVG rendering"
+    );
+
+    Engine::verify(&f.root, &f.scratch, &RunContext::default()).unwrap();
+    fs::remove_file(&calls).unwrap();
+    let resource = f.root.join("share/lilypond/2.26.0/ly/english.ly");
+    fs::write(&resource, "% modified").unwrap();
+    assert!(start().unwrap_err().message.contains("damaged"));
+    assert!(!calls.exists());
+    write_inventory(&f.root, &target());
+    start().unwrap();
+    fs::remove_file(&calls).unwrap();
+    start().unwrap();
+    assert!(!calls.exists());
+
+    fs::write(run.join("engine-svg.sha256"), [b'0'; 64]).unwrap();
+    start().unwrap();
+    assert!(calls.exists(), "invalid marker must trigger a new render");
+}
+
+#[cfg(unix)]
+#[test]
+fn startup_retries_failed_svg_probes_and_always_checks_versions() {
+    let f = fixture();
+    let run = f._dir.path().join("run");
+    let start = || Engine::verify_for_startup(&f.root, &run, None, &RunContext::default());
+    let program = f
+        .root
+        .join(target()["tools"]["lilypond"]["program"].as_str().unwrap());
+    let script = format!(
+        r#"#!/bin/sh
+dir="{}"
+case "$*" in
+  *--version*) test -f "$dir/bad-version" && exit 1
+               echo 'GNU LilyPond 2.26.0'; exit 0 ;;
+esac
+test -f "$dir/no-svg" && exit 1
+echo '<svg/>' > score.svg
+"#,
+        f._dir.path().display()
+    );
+    fs::write(&program, script).unwrap();
+    write_inventory(&f.root, &target());
+    let no_svg = f._dir.path().join("no-svg");
+    fs::write(&no_svg, "").unwrap();
+    for _ in 0..2 {
+        assert!(start().unwrap_err().message.contains("SVG smoke"));
+    }
+    fs::remove_file(&no_svg).unwrap();
+    start().unwrap();
+    fs::write(f._dir.path().join("bad-version"), "").unwrap();
+    assert_eq!(start().unwrap_err().code, ErrorCode::RuntimeIncompatible);
+}
+
+#[cfg(unix)]
+#[test]
 fn prepared_resource_verification_checks_versions_tools_and_build_identity() {
     use std::os::unix::fs::PermissionsExt;
 
