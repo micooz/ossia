@@ -1,8 +1,8 @@
 //! Dynamic programming over bar starts, meter and minimum meter duration.
 
+use super::METERS;
 use ossia_types::AppError;
 
-const BAR_PULSES: [usize; 5] = [2, 3, 4, 2, 3];
 const DWELL: usize = 3;
 
 /// Evidence and constraints for choosing a sequence of notated bars.
@@ -17,10 +17,11 @@ pub struct MeterEvidence<'a> {
     pub first_anchor: Option<usize>,
     pub allow_changes: bool,
     pub switch_cost: f64,
-    pub cadence: &'a [[f64; 5]],
+    pub cadence: &'a [[f64; METERS.len()]],
     pub boundary: &'a [f64],
     pub allowed: &'a [bool],
     pub required: &'a [bool],
+    pub extra_pulse: &'a [bool],
     pub arrivals: &'a [usize],
 }
 
@@ -39,7 +40,7 @@ pub fn solve_meter_path(input: &MeterEvidence<'_>) -> Result<(Vec<MeterBar>, f64
         || input.last >= n
         || input.first >= input.last
         || input.templates.is_empty()
-        || input.templates.iter().any(|index| *index >= 5)
+        || input.templates.iter().any(|index| *index >= METERS.len())
         || input.strength.len() != n
         || input.subdivision.len() != n
         || input.local_interval.len() != n
@@ -47,6 +48,7 @@ pub fn solve_meter_path(input: &MeterEvidence<'_>) -> Result<(Vec<MeterBar>, f64
         || input.boundary.len() != n
         || input.allowed.len() != n
         || input.required.len() != n
+        || input.extra_pulse.len() != n
         || input.arrivals.len() != n
         || input.first_anchor.is_some_and(|index| index >= n)
         || input.times.windows(2).any(|pair| pair[0] >= pair[1])
@@ -74,7 +76,7 @@ pub fn solve_meter_path(input: &MeterEvidence<'_>) -> Result<(Vec<MeterBar>, f64
     let mut before = vec![None; dp.len()];
     let index = |i: usize, m: usize, c: usize| (i * count + m) * (DWELL + 1) + c;
     for (m, &template) in input.templates.iter().enumerate() {
-        let end = (input.first + BAR_PULSES[template] + 1).min(n - 2);
+        let end = (input.first + METERS[template].0 + 1).min(n - 2);
         for start in input.first..end {
             if input.first_anchor.is_some_and(|anchor| start != anchor) {
                 continue;
@@ -87,7 +89,7 @@ pub fn solve_meter_path(input: &MeterEvidence<'_>) -> Result<(Vec<MeterBar>, f64
     let mut finish = None;
     for i in input.first..=input.last {
         for (m, &state) in input.templates.iter().enumerate() {
-            let meter = BAR_PULSES[state];
+            let meter = METERS[state].0;
             for c in 1..=DWELL {
                 let value = dp[index(i, m, c)];
                 if value <= -1e9 {
@@ -120,7 +122,9 @@ pub fn solve_meter_path(input: &MeterEvidence<'_>) -> Result<(Vec<MeterBar>, f64
                         intervals[middle]
                     };
                     let normal = (period / estimate).ln().abs();
-                    if offset != 0 && normal > if input.required[j] { 0.52 } else { 0.23 } {
+                    let flexible = input.required[j] || (offset == 1 && input.extra_pulse[j]);
+                    let limit = if flexible { 0.52 } else { 0.23 };
+                    if offset != 0 && normal > limit {
                         continue;
                     }
                     let cost = 2.2 * normal
@@ -151,14 +155,14 @@ pub fn solve_meter_path(input: &MeterEvidence<'_>) -> Result<(Vec<MeterBar>, f64
                     for (target, &next_template) in input.templates.iter().enumerate() {
                         let changing = m != target;
                         if input.required[j]
-                            && (!changing || BAR_PULSES[next_template] != input.arrivals[j])
+                            && (!changing || METERS[next_template].0 != input.arrivals[j])
                         {
                             continue;
                         }
                         if changing
                             && (!input.allow_changes
                                 || c != DWELL
-                                || left < 3 * BAR_PULSES[next_template]
+                                || left < 3 * METERS[next_template].0
                                 || !input.allowed[j])
                         {
                             continue;

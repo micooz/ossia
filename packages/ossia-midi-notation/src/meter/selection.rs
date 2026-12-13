@@ -93,15 +93,69 @@ pub enum PulseChoice {
     Guarded,
 }
 
+fn gaps(beats: &[f64]) -> usize {
+    let intervals: Vec<_> = beats.windows(2).map(|w| w[1] - w[0]).collect();
+    intervals
+        .iter()
+        .enumerate()
+        .filter(|(i, gap)| {
+            let mut local = [0.0; 13];
+            for (j, value) in local.iter_mut().enumerate() {
+                *value = intervals[(i + j).saturating_sub(6).min(intervals.len() - 1)];
+            }
+            local.sort_by(f64::total_cmp);
+            **gap > 1.62 * local[6]
+        })
+        .count()
+}
+
+// A larger change can replace a sustained tempo section rather than fill gaps.
+const MAX_PULSE_RATIO: f64 = 1.15;
+
+/// Repair missed pulses only if both rhythm decoders support a common grid.
+fn binary_choice(candidates: &PulseCandidates) -> PulseChoice {
+    let adaptive = &candidates.adaptive.beats;
+    let meter = &candidates.meter.beats;
+    let guarded = &candidates.guarded.beats;
+    // Keep the original tempo level. Multiple long gaps must disappear
+    // without displacing most of the original pulse positions.
+    if meter.len() != guarded.len()
+        || meter.len() <= adaptive.len()
+        || meter.len() as f64 / adaptive.len() as f64 > MAX_PULSE_RATIO
+        || gaps(adaptive) < 2
+        || gaps(guarded) != 0
+    {
+        return PulseChoice::Adaptive;
+    }
+    let agreement = meter
+        .iter()
+        .zip(guarded)
+        .filter(|(a, b)| (*a - *b).abs() <= 0.04)
+        .count();
+    let preserved = adaptive
+        .iter()
+        .filter(|t| {
+            guarded
+                .get(guarded.partition_point(|v| *v < **t - 0.08))
+                .is_some_and(|v| *v <= **t + 0.08)
+        })
+        .count();
+    if agreement * 20 >= meter.len() * 19 && preserved * 5 >= adaptive.len() * 4 {
+        PulseChoice::Guarded
+    } else {
+        PulseChoice::Adaptive
+    }
+}
+
 /// Select between pulse candidates using rhythmic subdivisions and missing-beat evidence.
 pub fn choose_pulses(
-    candidates: &PulseCandidates,
+    tracks: &PulseCandidates,
     notes: &[PerformanceNote],
 ) -> Result<(PulseChoice, bool), AppError> {
     let candidates = [
-        (PulseChoice::Adaptive, &candidates.adaptive),
-        (PulseChoice::Meter, &candidates.meter),
-        (PulseChoice::Guarded, &candidates.guarded),
+        (PulseChoice::Adaptive, &tracks.adaptive),
+        (PulseChoice::Meter, &tracks.meter),
+        (PulseChoice::Guarded, &tracks.guarded),
     ];
     if candidates.iter().any(|(_, track)| {
         track.beats.len() < 2
@@ -161,7 +215,7 @@ pub fn choose_pulses(
         if let Some((choice, _)) = slower {
             return Ok((choice, true));
         }
-        return Ok((PulseChoice::Adaptive, false));
+        return Ok((binary_choice(tracks), false));
     }
     let mut selected = PulseChoice::Adaptive;
     let mut best = f64::NEG_INFINITY;
@@ -183,25 +237,11 @@ pub fn choose_pulses(
                 .count() as f64
                 / primary.len() as f64;
             let ratio = primary.len() as f64 / beats.len() as f64;
-            if aligned < 0.68 || !(0.80..=1.15).contains(&ratio) {
+            if aligned < 0.68 || !(0.80..=MAX_PULSE_RATIO).contains(&ratio) {
                 continue;
             }
         }
-        let gaps: Vec<f64> = beats.windows(2).map(|pair| pair[1] - pair[0]).collect();
-        let holes = gaps
-            .iter()
-            .enumerate()
-            .filter(|(i, gap)| {
-                let mut local: Vec<f64> = (-6..=6)
-                    .map(|offset| {
-                        gaps[(*i as isize + offset).clamp(0, gaps.len() as isize - 1) as usize]
-                    })
-                    .collect();
-                local.sort_by(f64::total_cmp);
-                **gap > 1.62 * local[6]
-            })
-            .count() as f64
-            / gaps.len() as f64;
+        let holes = gaps(beats) as f64 / (beats.len() - 1) as f64;
         let (compound, _) = compound_fraction(track)?;
         let score = compound
             - 1.25 * holes

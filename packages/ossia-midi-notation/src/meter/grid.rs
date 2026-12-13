@@ -1,10 +1,8 @@
 //! Construct a notation-time grid from inferred bar starts.
 
-use super::path::MeterBar;
+use super::{path::MeterBar, METERS};
 use crate::{NotationGrid, PerformanceNote, TimeSignature};
 use ossia_types::AppError;
-
-const METERS: [(usize, u8, u8); 5] = [(2, 2, 4), (3, 3, 4), (4, 4, 4), (2, 6, 8), (3, 9, 8)];
 
 /// Audio-to-score mapping and the time signatures inferred at bar boundaries.
 #[derive(Debug)]
@@ -44,7 +42,8 @@ pub fn build_meter_grid(
         .map(|note| note.start_seconds)
         .fold(f64::INFINITY, f64::min);
     let elapsed = (beats[first.pulse] - first_attack) / step * unit;
-    let mut opening = ((2.0 * elapsed - 0.30).ceil() / 2.0).clamp(0.0, count as f64 * unit);
+    let bar_length = count as f64 * unit;
+    let mut opening = ((2.0 * elapsed - 0.30).ceil() / 2.0).clamp(0.0, bar_length);
     if elapsed < 0.23 * unit {
         opening = 0.0;
     }
@@ -153,7 +152,9 @@ pub fn build_meter_grid(
     Ok(MeterGrid {
         grid,
         signatures: result,
-        pickup_quarters: opening,
+        // A full opening bar shifts the first detected downbeat, but
+        // must not be emitted as an incomplete measure.
+        pickup_quarters: if opening < bar_length { opening } else { 0.0 },
     })
 }
 

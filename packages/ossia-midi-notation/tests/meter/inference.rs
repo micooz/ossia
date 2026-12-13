@@ -39,3 +39,386 @@ fn stable_quarter_pulses_form_a_regular_four_four_grid() {
     assert!((grid.grid.position(2.0).unwrap() - 4.0).abs() < 1e-9);
     assert_eq!(grid.pickup_quarters, 0.0);
 }
+
+#[test]
+fn compound_grouping_preserves_tempo_pickup_and_subdivisions() {
+    // The same dotted-quarter pulse can belong to two, three or four-pulse bars.
+    // Vary tempo and lead-in independently of the accent pattern.
+    for (step, lead, pickup) in [(24, 10, 0), (42, 72, 0), (30, 22, 1)] {
+        for (count, expected) in [(2, 6), (3, 9), (4, 12)] {
+            let frame = |i: usize| lead + i * step + i / 6;
+            let beats: Vec<_> = (0..=48).map(|i| frame(i) as f64 / 50.0).collect();
+            let track = PulseTrack {
+                beats: beats.clone(),
+                downbeats: beats.iter().skip(pickup).step_by(count).copied().collect(),
+            };
+            let candidates = PulseCandidates {
+                adaptive: track.clone(),
+                meter: track.clone(),
+                guarded: track,
+            };
+            let mut view = vec![[-6.0, -6.0]; frame(49)];
+            let mut notes = Vec::new();
+            for i in 0..48 {
+                view[frame(i)][0] = 6.0;
+                if i % count == pickup {
+                    view[frame(i)][1] = 6.0;
+                }
+                for sub in 0..3 {
+                    let start = beats[i] + (beats[i + 1] - beats[i]) * (sub as f64 / 3.0);
+                    notes.push(PerformanceNote {
+                        pitch: 60 + sub,
+                        velocity: 80,
+                        start_seconds: start,
+                        end_seconds: start + 0.1,
+                    });
+                }
+            }
+            let grid = infer_meter_grid(&candidates, &notes, &vec![view; 7]).unwrap();
+            assert_eq!(grid.signatures.len(), 1);
+            assert_eq!(
+                (grid.signatures[0].numerator, grid.signatures[0].denominator),
+                (expected, 8)
+            );
+            assert_eq!(grid.pickup_quarters, 1.5 * pickup as f64);
+            for (i, t) in beats.iter().enumerate() {
+                assert!((grid.grid.position(*t).unwrap() - 1.5 * i as f64).abs() < 1e-6);
+            }
+        }
+    }
+}
+
+#[test]
+fn an_extra_pulse_between_stable_bars_does_not_shift_later_downbeats() {
+    for count in [2, 3, 4] {
+        let beats: Vec<_> = (0..=count * 16 + 1).map(|i| i as f64 * 0.5).collect();
+        let downbeats: Vec<_> = (0..=16)
+            .map(|i| beats[i * count + usize::from(i >= 8)])
+            .collect();
+        let track = PulseTrack {
+            beats: beats.clone(),
+            downbeats: downbeats.clone(),
+        };
+        let candidates = PulseCandidates {
+            adaptive: track.clone(),
+            meter: track.clone(),
+            guarded: track,
+        };
+        let mut view = vec![[-5.0, -5.0]; beats.len() * 25];
+        let mut notes = Vec::new();
+        for (i, t) in beats.iter().enumerate() {
+            view[i * 25][0] = 5.0;
+            if downbeats.contains(t) {
+                view[i * 25][1] = 5.0;
+            }
+            notes.push(PerformanceNote {
+                pitch: 62,
+                velocity: 80,
+                start_seconds: *t,
+                end_seconds: t + 0.2,
+            });
+        }
+        let views = vec![view; 7];
+        if count < 4 {
+            let intact = infer_meter_grid(&candidates, &notes, &views).unwrap();
+            assert_eq!(
+                intact.grid.position(downbeats[8]).unwrap(),
+                (8 * count + 1) as f64
+            );
+        }
+        notes.remove(8 * count);
+        let result = infer_meter_grid(&candidates, &notes, &views).unwrap();
+        assert_eq!(result.signatures.len(), 1);
+        for (i, t) in downbeats.iter().enumerate() {
+            assert_eq!(result.grid.position(*t).unwrap(), (i * count) as f64);
+        }
+    }
+}
+
+// The decoding path follows the subdivisions. Only the activation views
+// and the performed attacks distinguish the main pulse from its divisions.
+fn layered_grid(
+    division: usize,
+    frames: usize,
+    lead: usize,
+    mixed: bool,
+    strong_views: usize,
+) -> crate::MeterGrid {
+    let mut notes = Vec::new();
+    let mut beats = Vec::new();
+    let mut views = vec![vec![[-6.0; 2]; (50 * division + lead) * frames]; 7];
+    for i in 0..=48 * division + lead {
+        let frame = (i + 1) * frames + i / 9;
+        let t = frame as f64 / 50.0;
+        beats.push(t);
+        let main = i >= lead && (i - lead).is_multiple_of(division);
+        for (j, view) in views.iter_mut().enumerate() {
+            view[frame][0] = if main || j.abs_diff(3) > strong_views / 2 {
+                5.0
+            } else {
+                -4.0
+            };
+            if main && ((i - lead) / division).is_multiple_of(4) {
+                view[frame][1] = 6.0;
+            }
+        }
+        let steps = if mixed && (i / division) % 4 < 2 {
+            3
+        } else {
+            1
+        };
+        for j in 0..steps {
+            let start = t + (j * frames) as f64 / (steps * 50) as f64;
+            notes.push(PerformanceNote {
+                pitch: 52 + (i % 9 + j) as u8,
+                velocity: 80,
+                start_seconds: start,
+                end_seconds: start + frames as f64 / (steps * 55) as f64,
+            });
+        }
+    }
+    let track = PulseTrack {
+        downbeats: beats
+            .iter()
+            .skip(lead)
+            .step_by(division * 4)
+            .copied()
+            .collect(),
+        beats,
+    };
+    infer_meter_grid(
+        &PulseCandidates {
+            adaptive: track.clone(),
+            meter: track.clone(),
+            guarded: track,
+        },
+        &notes,
+        &views,
+    )
+    .unwrap()
+}
+
+#[test]
+fn double_pulse_with_mixed_halves_and_triplets_stays_in_simple_meter() {
+    for frames in [15, 25, 32] {
+        for pickup in [0, 1] {
+            let result = layered_grid(2, frames, pickup, true, 3);
+            assert_eq!(result.signatures.len(), 1);
+            let sig = &result.signatures[0];
+            assert_eq!((sig.numerator, sig.denominator), (4, 4));
+            assert_eq!(result.pickup_quarters, pickup as f64 * 0.5);
+            let end = ((97 + pickup) * frames + (96 + pickup) / 9) as f64 / 50.0;
+            assert!(
+                (result.grid.position(end).unwrap() - 48.0 - result.pickup_quarters).abs() < 1e-6
+            );
+        }
+    }
+}
+
+#[test]
+fn three_fast_pulses_per_beat_can_share_a_compound_pulse() {
+    for frames in [12, 18] {
+        let result = layered_grid(3, frames, 0, false, 3);
+        let sig = &result.signatures[0];
+        assert_eq!((sig.numerator, sig.denominator), (12, 8));
+        let end = (145 * frames + 144 / 9) as f64 / 50.0;
+        assert!((result.grid.position(end).unwrap() - 72.0).abs() < 1e-6);
+    }
+}
+
+#[test]
+fn one_activation_view_cannot_halve_the_pulse() {
+    let result = layered_grid(2, 20, 0, false, 1);
+    let end = (97 * 20 + 96 / 9) as f64 / 50.0;
+    assert!((result.grid.position(end).unwrap() - 96.0).abs() < 1e-6);
+}
+
+#[test]
+fn offbeat_attacks_alone_cannot_override_the_notated_pulse() {
+    let beats: Vec<_> = (0..=80).map(|i| i as f64 * 0.4).collect();
+    let mut notes = Vec::new();
+    let mut view = vec![[-6.0; 2]; 1650];
+    for (i, &t) in beats.iter().enumerate() {
+        if i % 2 == 0 {
+            view[i * 20][0] = 5.0;
+        }
+        if i % 4 == 0 {
+            view[i * 20][1] = 5.0;
+        }
+        if i % 2 == 1 || i % 8 == 0 {
+            notes.push(PerformanceNote {
+                pitch: 67,
+                velocity: 90,
+                start_seconds: t,
+                end_seconds: t + 0.15,
+            });
+        }
+    }
+    let track = PulseTrack {
+        downbeats: beats.iter().step_by(4).copied().collect(),
+        beats,
+    };
+    let tracks = PulseCandidates {
+        adaptive: track.clone(),
+        meter: track.clone(),
+        guarded: track,
+    };
+    let result = infer_meter_grid(&tracks, &notes, &vec![view; 7]).unwrap();
+    assert_eq!(result.grid.position(32.0).unwrap(), 80.0);
+}
+
+#[test]
+fn recurring_straight_beats_and_triplet_runs_can_share_a_simple_bar() {
+    let beats: Vec<_> = (0..=48).map(|i| i as f64 * 0.6).collect();
+    let mut notes = Vec::new();
+    let mut view = vec![[-6.0; 2]; 1500];
+    for (i, &t) in beats.iter().enumerate() {
+        view[i * 30][0] = 6.0;
+        if i % 4 == 0 {
+            view[i * 30][1] = 6.0;
+        }
+        let slots = if i % 4 < 2 { 2 } else { 3 };
+        for j in 0..slots {
+            let start = t + 0.6 * j as f64 / slots as f64;
+            notes.push(PerformanceNote {
+                pitch: 68 + j as u8,
+                velocity: 84,
+                start_seconds: start,
+                end_seconds: start + 0.5 / slots as f64,
+            });
+        }
+    }
+    let track = PulseTrack {
+        downbeats: beats.iter().step_by(4).copied().collect(),
+        beats,
+    };
+    let tracks = PulseCandidates {
+        adaptive: track.clone(),
+        meter: track.clone(),
+        guarded: track,
+    };
+    let result = infer_meter_grid(&tracks, &notes, &vec![view; 7]).unwrap();
+    assert_eq!(result.signatures.len(), 1);
+    assert_eq!(
+        (
+            result.signatures[0].numerator,
+            result.signatures[0].denominator
+        ),
+        (4, 4)
+    );
+}
+
+#[test]
+fn a_slower_decoder_cannot_explain_strong_barlines_between_its_beats() {
+    for (division, count) in [(2, 3), (3, 4)] {
+        let beats: Vec<_> = (0..=96).map(|i| i as f64 * 0.32).collect();
+        let mut view = vec![[-6.0; 2]; 1600];
+        let mut notes = Vec::new();
+        for (i, &time) in beats.iter().enumerate() {
+            view[i * 16][0] = 5.0;
+            if i % count == 0 {
+                view[i * 16][1] = 5.0;
+            }
+            notes.push(PerformanceNote {
+                pitch: 70 + (i % 3) as u8,
+                velocity: 85,
+                start_seconds: time,
+                end_seconds: time + 0.27,
+            });
+        }
+        let slow = PulseTrack {
+            beats: beats.iter().step_by(division).copied().collect(),
+            downbeats: beats.iter().step_by(division * 2).copied().collect(),
+        };
+        let fast = PulseTrack {
+            downbeats: beats.iter().step_by(count).copied().collect(),
+            beats,
+        };
+        let candidates = PulseCandidates {
+            adaptive: slow.clone(),
+            meter: fast,
+            guarded: slow,
+        };
+        let grid = infer_meter_grid(&candidates, &notes, &vec![view.clone(); 7]).unwrap();
+        assert_eq!(grid.signatures[0].numerator as usize, count);
+        assert_eq!(grid.signatures[0].denominator, 4);
+        assert!((grid.grid.position(30.72).unwrap() - 96.0).abs() < 1e-6);
+
+        // Keep the same candidate labels and MIDI, but remove model
+        // support for the intervening barlines. The slower interpretation
+        // is equally plausible and must not be displaced by attack density.
+        for (i, frame) in view.iter_mut().step_by(16).enumerate() {
+            frame[1] = if i.is_multiple_of(division * 2) {
+                5.0
+            } else {
+                -6.0
+            };
+        }
+        let unchanged = infer_meter_grid(&candidates, &notes, &vec![view; 7]).unwrap();
+        let expected = if division == 2 { (2, 4) } else { (6, 8) };
+        let sig = &unchanged.signatures[0];
+        assert_eq!((sig.numerator, sig.denominator), expected);
+        assert!((unchanged.grid.position(30.72).unwrap() - 48.0).abs() < 1e-6);
+    }
+}
+
+#[test]
+fn different_performance_tempos_recover_the_same_written_half_beats_and_triplets() {
+    for step in [15, 24, 30] {
+        let mut view = vec![[-5.0; 2]; 66 * step];
+        let mut notes = Vec::new();
+        let mut beats = Vec::new();
+        let mut expected = Vec::new();
+        for i in 0..=64 {
+            let frame = (i + 1) * step;
+            beats.push(frame as f64 / 50.0);
+            if i % 2 == 0 {
+                view[frame][0] = 5.0;
+            }
+            if i % 8 == 0 {
+                view[frame][1] = 5.0;
+            }
+            if i == 64 {
+                break;
+            }
+            let slots = if i % 8 < 4 { 1 } else { 3 };
+            for j in 0..slots {
+                let onset = (frame + j * step / slots) as f64 / 50.0;
+                let duration = step as f64 / (50 * slots) as f64;
+                notes.push(PerformanceNote {
+                    pitch: 68 + (i % 4 + j) as u8,
+                    velocity: 84,
+                    start_seconds: onset,
+                    end_seconds: onset + 0.95 * duration,
+                });
+                expected.push(((i * 240 + j * 240 / slots) as u64, (240 / slots) as u64));
+            }
+        }
+        let track = PulseTrack {
+            downbeats: beats.iter().step_by(8).copied().collect(),
+            beats,
+        };
+        let tracks = PulseCandidates {
+            adaptive: track.clone(),
+            meter: track.clone(),
+            guarded: track,
+        };
+        let result = infer_meter_grid(&tracks, &notes, &vec![view; 7]).unwrap();
+        let (quantized, _) = crate::quantize_piano_performance(
+            &result.grid,
+            &notes,
+            &[],
+            None,
+            &result.signatures,
+            0,
+        )
+        .unwrap();
+        let mut actual: Vec<_> = quantized
+            .notes
+            .iter()
+            .map(|n| (n.start_tick, n.end_tick - n.start_tick))
+            .collect();
+        actual.sort_unstable();
+        assert_eq!(actual, expected);
+    }
+}

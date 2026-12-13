@@ -4,7 +4,7 @@ use super::{
     beat_likelihood, boundary_strength, build_meter_grid, choose_pulses,
     corroborated_count_changes, local_intervals, meter_probabilities, meter_weights,
     opening_pulses, persistent_switches, section_weights, solve_meter_path, stable_count_changes,
-    subdivision_confidence, ternary_support, MeterEvidence, MeterGrid, PulseChoice,
+    subdivision_confidence, ternary_support, MeterEvidence, MeterGrid, PulseChoice, METERS,
 };
 use crate::{PerformanceNote, PulseCandidates};
 use ossia_types::AppError;
@@ -32,9 +32,12 @@ pub fn infer_meter_grid(
         PulseChoice::Meter => &candidates.meter,
         PulseChoice::Guarded => &candidates.guarded,
     };
+    let probabilities = meter_probabilities(views)?;
+    let (alternative, compound) = super::scale::compete(candidates, track, compound, notes, views);
+    let track = alternative.as_ref().unwrap_or(track);
     let beats = opening_pulses(&track.beats, notes)?;
     let local = local_intervals(&beats)?;
-    let mut strong = beat_likelihood(&beats, track, notes, &meter_probabilities(views)?)?;
+    let mut strong = beat_likelihood(&beats, track, notes, &probabilities)?;
     let attack = subdivision_confidence(&beats, notes)?;
     let phase = ternary_support(&beats, notes)?;
     let cue: Vec<_> = attack
@@ -94,8 +97,26 @@ pub fn infer_meter_grid(
         .max(beats.partition_point(|t| *t < last_attack))
         .min(beats.len() - 1);
     let mut anchor = None;
+    let mut extra_pulse = vec![false; beats.len()];
     if trusted && !compound && changes.is_empty() {
         templates = vec![dominant - 2];
+        // A single overlong bar can change the phase of every following
+        // downbeat. Require three regular bars on each side of the gap.
+        for group in marks.windows(8) {
+            if group[4] - group[3] == dominant + 1
+                && group[..4]
+                    .windows(2)
+                    .chain(group[4..].windows(2))
+                    .all(|w| w[1] - w[0] == dominant)
+            {
+                // Keep the pulse count when every position has an actual attack.
+                extra_pulse[group[4]] = beats[group[3] + 1..=group[4]].iter().any(|t| {
+                    !notes
+                        .iter()
+                        .any(|note| (note.start_seconds - t).abs() <= 0.055)
+                });
+            }
+        }
         for &i in &marks {
             strong[i] += 1.8;
         }
@@ -103,15 +124,31 @@ pub fn infer_meter_grid(
             anchor = Some(marks[0]);
         }
     }
+    let regular_compound = compound
+        && trusted
+        && counts[dominant] * 10 >= (marks.len() - 1) * 9
+        && marks[0] >= first
+        && marks[0] <= first + dominant
+        && cue.iter().filter(|v| **v > 0.5).count() * 2 > cue.len()
+        && stable_count_changes(&beats, &track.downbeats, 8)?.is_empty();
+    let paired = regular_compound
+        && dominant == 2
+        && super::features::paired_accents(&beats[marks[0]..], views);
+    let stable_compound = regular_compound && (dominant > 2 || paired);
+    if stable_compound {
+        let count = if paired { 4 } else { dominant };
+        templates = vec![count + 1];
+        anchor = Some(marks[0]);
+    }
     let n = beats.len();
-    let mut cadence = vec![[0.0; 5]; n];
+    let mut cadence = vec![[0.0; METERS.len()]; n];
     let mut boundary = vec![0.0; n];
     let mut allowed = vec![false; n];
     let mut required = vec![false; n];
     let mut arrivals = vec![0; n];
-    let allow_changes = compound || !changes.is_empty();
+    let allow_changes = (compound && !stable_compound) || !changes.is_empty();
     let switch_cost = if compound { 4.1 } else { 5.0 };
-    if compound {
+    if compound && !stable_compound {
         let empty = MeterEvidence {
             times: &beats,
             strength: &strong,
@@ -127,6 +164,7 @@ pub fn infer_meter_grid(
             boundary: &boundary,
             allowed: &vec![true; n],
             required: &required,
+            extra_pulse: &extra_pulse,
             arrivals: &arrivals,
         };
         let (original, _) = solve_meter_path(&empty)?;
@@ -167,6 +205,7 @@ pub fn infer_meter_grid(
         boundary: &boundary,
         allowed: &allowed,
         required: &required,
+        extra_pulse: &extra_pulse,
         arrivals: &arrivals,
     };
     let (bars, _) = solve_meter_path(&input)?;

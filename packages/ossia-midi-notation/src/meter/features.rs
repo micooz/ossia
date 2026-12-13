@@ -3,6 +3,46 @@
 use crate::{PerformanceNote, PulseTrack};
 use ossia_types::AppError;
 
+/// Peak probability within three activation frames of a pulse.
+fn downbeat_peak(view: &[[f32; 2]], time: f64) -> f64 {
+    let frame = (ossia_types::BEAT_THIS_FPS * time).round_ties_even() as usize;
+    let start = frame.saturating_sub(3).min(view.len());
+    let end = frame.saturating_add(4).min(view.len());
+    let logit = view[start..end]
+        .iter()
+        .map(|v| v[1])
+        .fold(f32::NEG_INFINITY, f32::max);
+    1.0 / (1.0 + (-f64::from(logit)).exp())
+}
+
+/// Compound duple and quadruple share the same dotted-quarter pulse. Pair
+/// consecutive two-pulse groups only when multiple scales repeatedly
+/// distinguish the first accent from the halfway accent.
+pub(super) fn paired_accents(beats: &[f64], views: &[Vec<[f32; 2]>]) -> bool {
+    let pairs = beats.len() / 4;
+    if pairs < 4 {
+        return false;
+    }
+    let mut supporting = 0;
+    for view in views {
+        let mut contrast = 0.0;
+        let mut stronger = 0;
+        for group in beats.as_chunks::<4>().0 {
+            let delta = downbeat_peak(view, group[0]) - downbeat_peak(view, group[2]);
+            contrast += delta;
+            stronger += usize::from(delta > 0.1);
+        }
+        let average = contrast / pairs as f64;
+        if average < -0.2 {
+            return false;
+        }
+        if average > 0.25 && stronger * 2 > pairs {
+            supporting += 1;
+        }
+    }
+    supporting >= 2
+}
+
 /// Average smoothed beat and downbeat probabilities across all model views.
 pub fn meter_probabilities(views: &[Vec<[f32; 2]>]) -> Result<Vec<[f64; 2]>, AppError> {
     if views.len() != ossia_types::BEAT_THIS_SCALES.len()

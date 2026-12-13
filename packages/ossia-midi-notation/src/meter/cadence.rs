@@ -1,5 +1,6 @@
 //! Symbolic texture evidence for pulse groups and phrase boundaries.
 
+use super::METERS;
 use crate::PerformanceNote;
 use ossia_types::AppError;
 
@@ -149,9 +150,9 @@ pub fn repeated_groups(features: &[[f64; 4]]) -> Result<Vec<[f64; 2]>, AppError>
     Ok(energy)
 }
 
-type MeterWeights = (Vec<[f64; 5]>, Vec<[f64; 2]>);
+type MeterWeights = (Vec<[f64; METERS.len()]>, Vec<[f64; 2]>);
 
-/// Combine periodic texture evidence into the five meter template scores.
+/// Combine periodic texture evidence into the meter template scores.
 pub fn meter_weights(
     beats: &[f64],
     notes: &[PerformanceNote],
@@ -169,13 +170,8 @@ pub fn meter_weights(
             let duple = (-diff - 0.06).max(0.0);
             let two = strength * (1.5 * duple - 2.2 * triple);
             let three = strength * (2.7 * triple - 1.2 * duple);
-            [
-                two,
-                three,
-                strength * (0.35 * duple - 0.8 * triple),
-                two,
-                three,
-            ]
+            let four = strength * (0.35 * duple - 0.8 * triple);
+            [two, three, four, two, three, four]
         })
         .collect();
     Ok((score, energy))
@@ -185,7 +181,7 @@ pub fn meter_weights(
 pub fn section_weights(
     energy: &[[f64; 2]],
     novelty: &[f64],
-) -> Result<(Vec<[f64; 5]>, Vec<usize>), AppError> {
+) -> Result<(Vec<[f64; METERS.len()]>, Vec<usize>), AppError> {
     if energy.is_empty()
         || energy.len() != novelty.len()
         || energy
@@ -215,7 +211,7 @@ pub fn section_weights(
         .chain(landmarks.iter().copied())
         .chain(std::iter::once(energy.len()))
         .collect();
-    let mut result = vec![[0.0; 5]; energy.len()];
+    let mut result = vec![[0.0; METERS.len()]; energy.len()];
     for pair in boundaries.windows(2) {
         let (a, b) = (pair[0], pair[1]);
         if b - a < 7 {
@@ -224,7 +220,7 @@ pub fn section_weights(
         let diff = energy[a..b].iter().map(|v| v[1] - v[0]).sum::<f64>() / (b - a) as f64;
         let triple = ((diff - 0.045) * 19.0).clamp(-0.64, 1.25);
         for row in &mut result[a..b] {
-            *row = [-0.72 * triple, triple, 0.0, -0.72 * triple, triple];
+            *row = [-0.72 * triple, triple, 0.0, -0.72 * triple, triple, 0.0];
         }
     }
     Ok((result, landmarks))

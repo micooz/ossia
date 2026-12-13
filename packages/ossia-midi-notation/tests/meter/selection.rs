@@ -97,3 +97,50 @@ fn selects_slower_compound_candidate_when_fast_pulses_are_subdivisions() {
         (PulseChoice::Adaptive, false)
     );
 }
+
+#[test]
+fn repairs_missing_beats_only_when_two_decoders_agree() {
+    use super::{binary_choice, PulseChoice};
+    use crate::{PulseCandidates, PulseTrack};
+    let beats: Vec<_> = (0..=48).map(|i| i as f64 * 0.5).collect();
+    let complete = PulseTrack {
+        downbeats: beats.iter().step_by(4).copied().collect(),
+        beats,
+    };
+    let mut candidates = PulseCandidates {
+        adaptive: complete.clone(),
+        guarded: complete.clone(),
+        meter: complete,
+    };
+    candidates.adaptive.beats.remove(33);
+    assert_eq!(binary_choice(&candidates), PulseChoice::Adaptive);
+    candidates.adaptive.beats.remove(17);
+    candidates.adaptive.beats.remove(9);
+    assert_eq!(binary_choice(&candidates), PulseChoice::Guarded);
+    candidates.meter.beats.remove(17);
+    assert_eq!(binary_choice(&candidates), PulseChoice::Adaptive);
+}
+
+#[test]
+fn does_not_replace_a_sustained_tempo_change_with_a_denser_grid() {
+    use super::{binary_choice, PulseChoice};
+    use crate::{PulseCandidates, PulseTrack};
+    let beats: Vec<_> = (0..=64).map(|i| 0.4 * i as f64).collect();
+    let regular = PulseTrack {
+        downbeats: beats.iter().step_by(4).copied().collect(),
+        beats,
+    };
+    let mut changing = regular.clone();
+    changing.beats = regular
+        .beats
+        .iter()
+        .enumerate()
+        .filter_map(|(i, &t)| ((i <= 44 && i != 7 && i != 15) || i % 2 == 0).then_some(t))
+        .collect();
+    let candidates = PulseCandidates {
+        adaptive: changing,
+        meter: regular.clone(),
+        guarded: regular,
+    };
+    assert_eq!(binary_choice(&candidates), PulseChoice::Adaptive);
+}

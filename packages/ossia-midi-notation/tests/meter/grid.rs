@@ -85,3 +85,23 @@ fn pickup_keeps_real_meter_and_maps_the_first_full_bar() {
     assert_eq!(result.grid.position(1.5).unwrap(), 0.0);
     assert_eq!(result.grid.position(2.0).unwrap(), 1.0);
 }
+
+#[test]
+fn a_full_opening_bar_advances_the_grid_without_a_pickup() {
+    for (template, pulses, quarters) in [(2, 4, 4.0), (3, 2, 3.0)] {
+        let beats: Vec<_> = (0..=pulses * 3).map(|i| i as f64 * 0.5).collect();
+        let bars = [1, 2, 3].map(|i| MeterBar {
+            pulse: pulses * i,
+            template,
+        });
+        let notes = [PerformanceNote {
+            pitch: 64,
+            velocity: 80,
+            start_seconds: 0.0,
+            end_seconds: 0.25,
+        }];
+        let result = build_meter_grid(&beats, &bars, &notes).unwrap();
+        assert_eq!(result.grid.position(beats[pulses]).unwrap(), quarters);
+        assert_eq!(result.pickup_quarters, 0.0);
+    }
+}

@@ -8,7 +8,7 @@ fn stable_four_pulse_bars_follow_strong_pulses() {
         .collect();
     let zero = vec![0.0; n];
     let local = vec![0.5; n];
-    let cadence = vec![[0.0; 5]; n];
+    let cadence = vec![[0.0; 6]; n];
     let allowed = vec![false; n];
     let arrivals = vec![0; n];
     let evidence = MeterEvidence {
@@ -26,6 +26,7 @@ fn stable_four_pulse_bars_follow_strong_pulses() {
         boundary: &zero,
         allowed: &allowed,
         required: &allowed,
+        extra_pulse: &vec![false; n],
         arrivals: &arrivals,
     };
     let (bars, _) = solve_meter_path(&evidence).unwrap();
@@ -51,7 +52,7 @@ fn required_change_switches_to_the_requested_pulse_count() {
         .collect();
     let zero = vec![0.0; n];
     let local = vec![0.5; n];
-    let cadence = vec![[0.0; 5]; n];
+    let cadence = vec![[0.0; 6]; n];
     let mut required = vec![false; n];
     required[12] = true;
     let mut arrivals = vec![0; n];
@@ -71,6 +72,7 @@ fn required_change_switches_to_the_requested_pulse_count() {
         boundary: &zero,
         allowed: &required,
         required: &required,
+        extra_pulse: &vec![false; n],
         arrivals: &arrivals,
     };
     let (bars, _) = solve_meter_path(&evidence).unwrap();

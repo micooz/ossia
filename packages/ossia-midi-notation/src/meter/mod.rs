@@ -6,8 +6,20 @@ mod features;
 mod grid;
 mod inference;
 mod path;
+mod scale;
 mod selection;
 mod subdivision;
+
+// Pulses per bar, numerator and denominator. Simple and compound meters
+// each occupy three consecutive entries, ordered by pulse count.
+const METERS: [(usize, u8, u8); 6] = [
+    (2, 2, 4),
+    (3, 3, 4),
+    (4, 4, 4),
+    (2, 6, 8),
+    (3, 9, 8),
+    (4, 12, 8),
+];
 
 use cadence::{boundary_strength, meter_weights, persistent_switches, section_weights};
 use features::{
