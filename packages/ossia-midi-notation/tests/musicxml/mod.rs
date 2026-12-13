@@ -7,12 +7,16 @@ fn spells_extreme_key_signatures_with_correct_octaves() {
     use crate::{write_musicxml_parts_with_keys, KeySignature, NotationPart};
     let notes = [
         QuantizedNote {
+            piano_staff: None,
+            staccato: false,
             pitch: 71,
             velocity: 90,
             start_tick: 0,
             end_tick: 480,
         },
         QuantizedNote {
+            piano_staff: None,
+            staccato: false,
             pitch: 60,
             velocity: 90,
             start_tick: 480,
@@ -63,6 +67,8 @@ fn spells_extreme_key_signatures_with_correct_octaves() {
 fn equal_simultaneous_pitches_remain_on_both_explicit_staves() {
     use crate::{write_musicxml_parts_with_keys, NotationPart};
     let note = QuantizedNote {
+        piano_staff: None,
+        staccato: false,
         pitch: 60,
         velocity: 90,
         start_tick: 0,
@@ -100,12 +106,16 @@ fn equal_simultaneous_pitches_remain_on_both_explicit_staves() {
 fn melody_instruments_use_one_staff_and_preserve_pitch_and_program() {
     let notes = [
         QuantizedNote {
+            piano_staff: None,
+            staccato: false,
             pitch: 60,
             velocity: 80,
             start_tick: 0,
             end_tick: 480,
         },
         QuantizedNote {
+            piano_staff: None,
+            staccato: false,
             pitch: 64,
             velocity: 80,
             start_tick: 480,
@@ -155,6 +165,8 @@ fn melody_instruments_use_one_staff_and_preserve_pitch_and_program() {
 #[test]
 fn guitar_uses_octave_clef_and_keeps_sounding_pitch_for_lilypond() {
     let notes = [QuantizedNote {
+        piano_staff: None,
+        staccato: false,
         pitch: 48,
         velocity: 90,
         start_tick: 0,
@@ -188,6 +200,8 @@ fn guitar_uses_octave_clef_and_keeps_sounding_pitch_for_lilypond() {
 #[test]
 fn pickup_retains_the_full_time_signature_and_shortens_the_first_measure() {
     let notes = [QuantizedNote {
+        piano_staff: None,
+        staccato: false,
         pitch: 60,
         velocity: 90,
         start_tick: 0,
@@ -238,6 +252,8 @@ fn pickup_retains_the_full_time_signature_and_shortens_the_first_measure() {
 #[test]
 fn writes_chords_voices_and_ties_with_complete_measures() {
     let note = |pitch, start_tick, end_tick| QuantizedNote {
+        piano_staff: None,
+        staccato: false,
         pitch,
         velocity: 80,
         start_tick,
@@ -309,6 +325,8 @@ fn writes_chords_voices_and_ties_with_complete_measures() {
 #[test]
 fn rejects_time_signature_changes_inside_a_measure() {
     let notes = [QuantizedNote {
+        piano_staff: None,
+        staccato: false,
         pitch: 60,
         velocity: 90,
         start_tick: 0,
@@ -333,18 +351,24 @@ fn rejects_time_signature_changes_inside_a_measure() {
 fn simultaneous_notes_of_different_lengths_share_a_voice_and_tie_independently() {
     let notes = [
         QuantizedNote {
+            piano_staff: None,
+            staccato: false,
             pitch: 60,
             velocity: 80,
             start_tick: 0,
             end_tick: 960,
         },
         QuantizedNote {
+            piano_staff: None,
+            staccato: false,
             pitch: 64,
             velocity: 80,
             start_tick: 0,
             end_tick: 480,
         },
         QuantizedNote {
+            piano_staff: None,
+            staccato: false,
             pitch: 67,
             velocity: 80,
             start_tick: 480,
@@ -406,6 +430,8 @@ fn beams_short_notes_within_each_beat_and_breaks_at_rests() {
         .into_iter()
         .enumerate()
         .map(|(i, start_tick)| QuantizedNote {
+            piano_staff: None,
+            staccato: false,
             pitch: 60 + i as u8,
             velocity: 80,
             start_tick,
@@ -445,6 +471,8 @@ fn beams_short_notes_within_each_beat_and_breaks_at_rests() {
 #[test]
 fn beam_breaks_when_an_overlapping_voice_ends() {
     let note = |pitch, start_tick, end_tick| QuantizedNote {
+        piano_staff: None,
+        staccato: false,
         pitch,
         velocity: 80,
         start_tick,
@@ -477,4 +505,127 @@ fn beam_breaks_when_an_overlapping_voice_ends() {
             .unwrap();
         assert!(n.children().all(|e| !e.has_tag_name("beam")));
     }
+}
+
+#[test]
+fn staccato_is_written_once_per_complete_chord_and_never_on_tied_fragments() {
+    let note = |pitch, end_tick, staccato| QuantizedNote {
+        piano_staff: None,
+        pitch,
+        start_tick: 0,
+        end_tick,
+        velocity: 80,
+        staccato,
+    };
+    let bars = [TimeSignature {
+        tick: 0,
+        numerator: 2,
+        denominator: 4,
+    }];
+    let chord = [note(60, 240, true), note(64, 240, true)];
+    let xml = write_musicxml(&chord, &bars).unwrap();
+    let document = roxmltree::Document::parse(&xml).unwrap();
+    let marks: Vec<_> = document
+        .descendants()
+        .filter(|n| n.has_tag_name("staccato"))
+        .collect();
+    assert_eq!(marks.len(), 1);
+    let root = marks[0]
+        .ancestors()
+        .find(|n| n.has_tag_name("note"))
+        .unwrap();
+    assert!(!root.children().any(|n| n.has_tag_name("chord")));
+    for other in [note(64, 240, false), note(64, 480, true)] {
+        assert!(!write_musicxml(&[chord[0], other], &bars)
+            .unwrap()
+            .contains("staccato"));
+    }
+    let split = write_musicxml(&[note(60, 1200, true)], &bars).unwrap();
+    assert!(split.contains("<tied "));
+    assert!(!split.contains("staccato"));
+}
+
+fn equal_triplet(start: u64, step: u64) -> [QuantizedNote; 3] {
+    std::array::from_fn(|i| QuantizedNote {
+        piano_staff: None,
+        pitch: 64 + i as u8,
+        velocity: 80,
+        staccato: false,
+        start_tick: start + i as u64 * step,
+        end_tick: start + (i as u64 + 1) * step,
+    })
+}
+
+#[test]
+fn complete_triplets_write_exact_spans_note_types_and_one_bracket_per_group() {
+    let mut notes = equal_triplet(0, 160).to_vec();
+    notes.extend(equal_triplet(480, 80));
+    notes.extend(equal_triplet(720, 40));
+    notes.push(QuantizedNote {
+        pitch: 72,
+        ..notes[0]
+    });
+    let xml = write_musicxml(
+        &notes,
+        &[TimeSignature {
+            tick: 0,
+            numerator: 2,
+            denominator: 4,
+        }],
+    )
+    .unwrap();
+    let doc = roxmltree::Document::parse(&xml).unwrap();
+    let mut types = Vec::new();
+    let mut positions = Vec::new();
+    for note in doc
+        .descendants()
+        .filter(|n| n.has_tag_name("note") && n.children().any(|c| c.has_tag_name("pitch")))
+    {
+        let value = |name: &str| {
+            note.descendants()
+                .find(|n| n.has_tag_name(name))
+                .unwrap()
+                .text()
+                .unwrap()
+        };
+        assert_eq!(value("actual-notes"), "3");
+        assert_eq!(value("normal-notes"), "2");
+        types.push((value("type"), value("duration")));
+        for n in note.descendants().filter(|n| n.has_tag_name("tuplet")) {
+            assert!(!note.children().any(|c| c.has_tag_name("chord")));
+            positions.push(n.attribute("type").unwrap());
+        }
+    }
+    assert_eq!(
+        types,
+        [
+            [("eighth", "160"); 4].as_slice(),
+            &[("16th", "80"); 3],
+            &[("32nd", "40"); 3]
+        ]
+        .concat()
+    );
+    assert_eq!(positions, ["start", "stop"].repeat(3));
+}
+
+#[test]
+fn incomplete_mixed_or_bar_crossing_triplets_are_rejected() {
+    let meter = [TimeSignature {
+        tick: 0,
+        numerator: 1,
+        denominator: 4,
+    }];
+    let notes = equal_triplet(0, 160);
+    assert!(write_musicxml(&notes[..2], &meter).is_err());
+    assert!(write_musicxml(&equal_triplet(240, 160), &meter).is_err());
+    let mut mixed = notes.to_vec();
+    mixed.push(QuantizedNote {
+        pitch: 72,
+        end_tick: 120,
+        ..notes[0]
+    });
+    assert!(write_musicxml(&mixed, &meter).is_err());
+    let mut broken = notes;
+    broken[1].start_tick += 1;
+    assert!(write_musicxml(&broken, &meter).is_err());
 }

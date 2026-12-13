@@ -419,3 +419,66 @@ fn piano_pedal_reaches_both_staves_with_beam_settings() {
     }
     assert_eq!(result.matches("\\omit Staff.SustainPedal").count(), 1);
 }
+
+#[test]
+fn midi_grid_preserves_regular_piano_rests() {
+    use midly::{
+        Format, Header, MetaMessage, MidiMessage, Smf, Timing, TrackEvent, TrackEventKind,
+    };
+    let mut track = Vec::new();
+    for pitch in [60_u8, 62, 64] {
+        for velocity in [80_u8, 0] {
+            track.push(TrackEvent {
+                delta: if track.is_empty() {
+                    0.into()
+                } else {
+                    120.into()
+                },
+                kind: TrackEventKind::Midi {
+                    channel: 0.into(),
+                    message: MidiMessage::NoteOn {
+                        key: pitch.into(),
+                        vel: velocity.into(),
+                    },
+                },
+            });
+        }
+    }
+    track.push(TrackEvent {
+        delta: 0.into(),
+        kind: TrackEventKind::Meta(MetaMessage::EndOfTrack),
+    });
+    let mut midi = Vec::new();
+    Smf {
+        header: Header {
+            format: Format::SingleTrack,
+            timing: Timing::Metrical(480.into()),
+        },
+        tracks: vec![track],
+    }
+    .write_std(&mut midi)
+    .unwrap();
+    let dir = tempfile::tempdir().unwrap();
+    let scratch = Scratch::new(dir.path()).unwrap();
+    let result = convert(&midi, None, None, &scratch, &RunContext::default()).unwrap();
+    assert!(!result
+        .losses
+        .iter()
+        .any(|loss| loss.contains("piano note endings")));
+    let xml = String::from_utf8(result.xml).unwrap();
+    let doc = roxmltree::Document::parse(&xml).unwrap();
+    let durations: Vec<_> = doc
+        .descendants()
+        .filter(|node| {
+            node.has_tag_name("note") && node.children().any(|n| n.has_tag_name("pitch"))
+        })
+        .map(|node| {
+            node.children()
+                .find(|n| n.has_tag_name("duration"))
+                .unwrap()
+                .text()
+                .unwrap()
+        })
+        .collect();
+    assert_eq!(durations, ["120"; 3]);
+}

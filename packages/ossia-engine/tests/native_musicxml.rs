@@ -1152,3 +1152,105 @@ fn native_musicxml_roundtrips_plain_sustain_across_a_barline() {
     assert_eq!(original.len(), 6);
     assert_eq!(pitches(&converted, "roundtrip"), original);
 }
+
+#[test]
+#[ignore = "requires native LilyPond 2.26.0"]
+fn native_inferred_piano_triplets_render_and_play_at_the_written_subdivisions() {
+    use ossia_engine::{CompileOptions, RenderFormat};
+    use ossia_midi_notation::{
+        quantize_piano_performance, write_musicxml_with_pickup, NotationGrid, NotationInstrument,
+        PerformanceNote, TimeSignature,
+    };
+    let grid = NotationGrid::new(vec![0.0, 1.0], vec![0.0, 1.0]).unwrap();
+    let meter = [TimeSignature {
+        tick: 0,
+        numerator: 2,
+        denominator: 4,
+    }];
+    let mut expected = vec![
+        (45_u8, 0_u64, 960_u64),
+        (76, 0, 160),
+        (77, 480, 480),
+        (64, 720, 240),
+        (72, 840, 120),
+    ];
+    for (start, step, pitches) in [
+        (0, 160, [60, 61, 62]),
+        (480, 80, [61, 60, 59]),
+        (720, 40, [60, 61, 62]),
+        (960, 160, [72, 74, 76]),
+        (1440, 160, [77, 76, 74]),
+    ] {
+        for (j, pitch) in pitches.into_iter().enumerate() {
+            expected.push((pitch, start + j as u64 * step, step));
+        }
+    }
+    let input: Vec<_> = expected
+        .iter()
+        .map(|&(pitch, tick, duration)| {
+            // The second bar is played late with a gradually decreasing delay.
+            let delay = if tick < 960 {
+                0
+            } else {
+                40 - (tick - 960) / 40
+            };
+            PerformanceNote {
+                pitch,
+                velocity: 72,
+                start_seconds: (tick + delay) as f64 / 480.0,
+                end_seconds: (tick + delay + duration - 3) as f64 / 480.0,
+            }
+        })
+        .collect();
+    let (quantized, _) = quantize_piano_performance(&grid, &input, &[], None, &meter, 0).unwrap();
+    let xml =
+        write_musicxml_with_pickup(&quantized.notes, &meter, 0, NotationInstrument::Piano).unwrap();
+    assert_eq!(xml.matches("<time-modification>").count(), 16);
+
+    let root = PathBuf::from(std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").unwrap());
+    let work = tempfile::tempdir().unwrap();
+    let run = RunContext::default();
+    let engine = Engine::verify(&root, &work.path().join("scratch"), &run).unwrap();
+    let report = engine
+        .convert(xml.as_bytes(), InputFormat::MusicXml, None, &run)
+        .unwrap();
+    let snapshot =
+        SourceSnapshot::new(DocumentId::new(), report.source.unwrap().into_bytes()).unwrap();
+    let assets = work.path().join("assets");
+    let render = engine
+        .compile(
+            &snapshot,
+            &CompileOptions {
+                formats: vec![RenderFormat::Svg, RenderFormat::Midi],
+                point_and_click: false,
+            },
+            &assets,
+            &run,
+        )
+        .unwrap();
+    assert!(
+        render.format_errors.is_empty(),
+        "{:?}",
+        render.format_errors
+    );
+    assert!(!render.pages.is_empty());
+    let midi =
+        ossia_score::parse_midi(&std::fs::read(assets.join(render.midi.unwrap().path)).unwrap())
+            .unwrap();
+    let ossia_score::MidiDivision::Ppqn { ticks_per_quarter } = midi.division else {
+        panic!("expected MIDI ticks per quarter");
+    };
+    let mut actual: Vec<_> = midi
+        .tracks
+        .iter()
+        .flat_map(|track| &track.notes)
+        .map(|n| (n.note, n.time * 480, n.duration.unwrap() * 480))
+        .collect();
+    for (_, tick, duration) in &mut expected {
+        *tick *= u64::from(ticks_per_quarter);
+        *duration *= u64::from(ticks_per_quarter);
+    }
+    actual.sort_unstable();
+    expected.sort_unstable();
+    assert_eq!(actual, expected);
+}

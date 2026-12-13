@@ -1,6 +1,8 @@
 //! Construct a MusicXML score from quantized instrument parts.
 
 mod parts;
+mod triplets;
+mod voices;
 
 pub use parts::{write_musicxml_parts, write_musicxml_parts_with_keys, NotationPart};
 
@@ -15,6 +17,8 @@ struct Chord {
     start_tick: u64,
     end_tick: u64,
     pitches: Vec<(u8, u64)>,
+    staccato: bool,
+    triplet: Option<triplets::Triplet>,
 }
 
 /// A time signature beginning at the given quantized tick.
@@ -125,53 +129,13 @@ fn write_part(
         || notes.iter().any(|n| {
             n.pitch > 127
                 || n.start_tick >= n.end_tick
-                || n.start_tick % 15 != 0
-                || n.end_tick % 15 != 0
+                || n.piano_staff.is_some_and(|staff| staff > 1)
         })
     {
         return Err(AppError::invalid("invalid quantized piano score"));
     }
     let end = notes.iter().map(|n| n.end_tick).max().unwrap();
-    let mut sorted: Vec<_> = notes
-        .iter()
-        .enumerate()
-        .map(|(index, note)| (*note, staves.map(|s| s[index])))
-        .collect();
-    sorted.sort_by_key(|(note, staff)| (note.start_tick, *staff, note.pitch, note.end_tick));
-    let mut groups: [Vec<Chord>; 2] = [Vec::new(), Vec::new()];
-    for (note, assigned_staff) in sorted {
-        let staff = assigned_staff.map(usize::from).unwrap_or_else(|| {
-            usize::from(instrument == NotationInstrument::Piano && note.pitch < 60)
-        });
-        if let Some(chord) = groups[staff]
-            .last_mut()
-            .filter(|chord| chord.start_tick == note.start_tick)
-        {
-            chord.end_tick = chord.end_tick.max(note.end_tick);
-            chord.pitches.push((note.pitch, note.end_tick));
-            continue;
-        }
-        groups[staff].push(Chord {
-            start_tick: note.start_tick,
-            end_tick: note.end_tick,
-            pitches: vec![(note.pitch, note.end_tick)],
-        });
-    }
-    let mut voices: [Vec<Vec<Chord>>; 2] = [Vec::new(), Vec::new()];
-    for (staff, groups) in groups.into_iter().enumerate() {
-        for chord in groups {
-            let available = voices[staff].iter().position(|voice| {
-                voice
-                    .last()
-                    .is_none_or(|previous| previous.end_tick <= chord.start_tick)
-            });
-            let voice = available.unwrap_or_else(|| {
-                voices[staff].push(Vec::new());
-                voices[staff].len() - 1
-            });
-            voices[staff][voice].push(chord);
-        }
-    }
+    let voices = voices::allocate(notes, instrument, staves)?;
     let other_voice_boundaries: [Vec<Vec<u64>>; 2] = std::array::from_fn(|staff| {
         (0..voices[staff].len().max(1))
             .map(|voice_index| {
@@ -327,6 +291,19 @@ fn write_part(
                     if note.end_tick <= start || note.start_tick >= stop {
                         continue;
                     }
+                    if let Some(triplet) = note.triplet {
+                        if note.end_tick > stop {
+                            return Err(AppError::invalid("triplet crosses a barline"));
+                        }
+                        slices.push((
+                            note,
+                            note.start_tick,
+                            note.end_tick - note.start_tick,
+                            triplet.kind,
+                            0,
+                        ));
+                        continue;
+                    }
                     let note_end = note.end_tick.min(stop);
                     let mut at = note.start_tick.max(start);
                     while at < note_end {
@@ -420,8 +397,10 @@ fn write_part(
                             tie_in,
                             at + duration < pitch_end,
                             chord_index != 0,
+                            note.staccato && chord_index == 0,
                             if chord_index == 0 { beam } else { None },
                             active_key,
+                            note.triplet,
                         );
                     }
                     cursor = at + duration;
@@ -500,8 +479,10 @@ fn write_note(
     tie_in: bool,
     tie_out: bool,
     chord_member: bool,
+    staccato: bool,
     beam: Option<&str>,
     key: Option<(i8, bool)>,
+    triplet: Option<triplets::Triplet>,
 ) {
     let pitch = i16::from(pitch);
     let fallback = if key.is_some_and(|(fifths, _)| fifths < 0) {
@@ -591,17 +572,27 @@ fn write_note(
     for _ in 0..dots {
         xml.push_str("<dot/>");
     }
+    if triplet.is_some() {
+        xml.push_str("<time-modification><actual-notes>3</actual-notes><normal-notes>2</normal-notes></time-modification>");
+    }
     write!(xml, "<staff>{staff}</staff>").unwrap();
     if let Some(beam) = beam {
         write!(xml, "<beam number=\"1\">{beam}</beam>").unwrap();
     }
-    if tie_in || tie_out {
+    let edge = triplet.filter(|_| !chord_member).and_then(|t| t.edge);
+    if tie_in || tie_out || staccato || edge.is_some() {
         xml.push_str("<notations>");
         if tie_in {
             xml.push_str("<tied type=\"stop\"/>");
         }
         if tie_out {
             xml.push_str("<tied type=\"start\"/>");
+        }
+        if let Some(edge) = edge {
+            write!(xml, "<tuplet type=\"{edge}\"/>").unwrap();
+        }
+        if staccato && !tie_in && !tie_out {
+            xml.push_str("<articulations><staccato/></articulations>");
         }
         xml.push_str("</notations>");
     }

@@ -17,8 +17,8 @@ pub use musicxml::{
     write_musicxml_with_pickup, KeySignature, NotationPart, TimeSignature,
 };
 pub use quantization::{
-    quantize_notes, simplify_melody_gaps, NotationGrid, PerformanceNote, QuantizedNote,
-    QuantizedNotes,
+    quantize_notes, quantize_piano_performance, simplify_melody_gaps, NotationGrid,
+    PerformanceNote, QuantizedNote, QuantizedNotes,
 };
 
 #[cfg(test)]

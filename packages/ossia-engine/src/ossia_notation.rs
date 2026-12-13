@@ -9,8 +9,8 @@ use crate::{
 };
 use ossia_midi_notation::{
     decode_pulses, infer_meter_grid, midi_key_signatures, midi_named_piano_hands, quantize_notes,
-    read_performance_midi, simplify_melody_gaps, write_musicxml_parts_with_keys,
-    NotationInstrument, NotationPart, Performance,
+    quantize_piano_performance, read_performance_midi, simplify_melody_gaps,
+    write_musicxml_parts_with_keys, NotationInstrument, NotationPart, Performance,
 };
 use std::{
     collections::BTreeMap,
@@ -249,6 +249,8 @@ pub(crate) fn convert(
     let mut pedal_parts = Vec::new();
     let mut instruments = Vec::new();
     let mut inferred_durations = 0;
+    let mut piano_releases = 0;
+    let mut staccato_notes = 0;
     let mut collisions = 0;
     let mut clamped_onsets = 0;
     let mut truncated = 0;
@@ -258,20 +260,38 @@ pub(crate) fn convert(
     let mut collapsed_pedal = false;
     for (channel, (instrument, notes)) in by_channel {
         part_channels.push(channel);
-        let mut quantized = quantize_notes(&grid, &notes)?;
-        if instrument != NotationInstrument::Piano {
-            inferred_durations += simplify_melody_gaps(&mut quantized.notes);
-        }
+        let channel_pedal: Vec<_> = performance
+            .pedal
+            .iter()
+            .copied()
+            .filter(|e| e.channel == channel)
+            .collect();
+        let quantized =
+            if instrument == NotationInstrument::Piano && !using_midi_grid && recording.is_none() {
+                let (part, changes) = quantize_piano_performance(
+                    &grid,
+                    &notes,
+                    &channel_pedal,
+                    hands.map(|[_, lower]| u8::from(channel == lower)),
+                    &signatures,
+                    pickup_ticks,
+                )?;
+                piano_releases += changes;
+                staccato_notes += part.notes.iter().filter(|n| n.staccato).count();
+                part
+            } else {
+                let mut part = quantize_notes(&grid, &notes)?;
+                if instrument != NotationInstrument::Piano {
+                    inferred_durations += simplify_melody_gaps(&mut part.notes);
+                }
+                part
+            };
         collisions += quantized.collisions;
         clamped_onsets += quantized.clamped_onsets;
         truncated += quantized.truncated;
         let mut pedal = Vec::new();
         let mut down = false;
-        for event in performance
-            .pedal
-            .iter()
-            .filter(|event| event.channel == channel)
-        {
+        for event in channel_pedal {
             partial_pedal |= event.value != 0 && event.value != 127;
             let next = event.value >= 64;
             if next == down {
@@ -289,8 +309,8 @@ pub(crate) fn convert(
         collapsed_pedal |= coalesce_pedal(&mut pedal);
         let staves = if instrument == NotationInstrument::Piano {
             [
-                quantized.notes.iter().any(|note| note.pitch >= 60),
-                quantized.notes.iter().any(|note| note.pitch < 60),
+                quantized.notes.iter().any(|note| note.staff_index() == 0),
+                quantized.notes.iter().any(|note| note.staff_index() == 1),
             ]
         } else {
             [true, false]
@@ -381,6 +401,14 @@ pub(crate) fn convert(
     }
     if inferred_durations > 0 {
         losses.push(format!("Ossia inferred written durations for {inferred_durations} melody notes across short gaps; score playback does not retain their original note-off timing"));
+    }
+    if piano_releases > 0 {
+        losses.push(format!(
+            "Ossia adjusted {piano_releases} piano note endings based on the spacing and length of nearby key presses. Playback may differ from the original articulation"
+        ));
+    }
+    if staccato_notes > 0 {
+        losses.push(format!("Ossia inferred staccato on {staccato_notes} piano notes from short key presses and relative velocity. Check the articulation against the performance"));
     }
     if !using_midi_grid && options.is_none_or(|value| value.start_offset_ms.is_none()) {
         losses.push("The opening bar and pickup are inferred; leading silence or earlier complete rests cannot be recovered reliably from a single performance".into());
