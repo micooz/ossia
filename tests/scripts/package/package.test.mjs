@@ -13,7 +13,7 @@ import {
   clearBundleOutputs,
   specFor,
 } from '../../../scripts/package/common.mjs';
-import { packageTarget } from '../../../scripts/package/package.mjs';
+import { packageOverlay, packageTarget } from '../../../scripts/package/package.mjs';
 import { windowsInstallerArgs } from '../../../scripts/package/windows-install-state.mjs';
 
 function temporaryRoot() {
@@ -96,6 +96,21 @@ test('source packaging rejects modified tracked files and untracked files', () =
 
 test('packaging cannot bypass source consistency checks', async () => {
   await assert.rejects(packageTarget('darwin-arm64', { allowDirty: true }), /dirty/i);
+});
+
+test('the package overlay disables the second UI build and keeps browser resources', () => {
+  const stage = temporaryRoot();
+  try {
+    const { file } = packageOverlay(stage, 'darwin-arm64', { version: '2.26.0' });
+    const config = JSON.parse(fs.readFileSync(file, 'utf8'));
+    assert.equal(config.build?.beforeBuildCommand, null);
+    assert.equal(
+      config.bundle.resources[path.resolve('packages/ui/dist-browser') + path.sep],
+      'ui',
+    );
+  } finally {
+    fs.rmSync(stage, { recursive: true, force: true });
+  }
 });
 
 test('targets map to Rust triples and platform bundles', () => {
