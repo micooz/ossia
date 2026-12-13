@@ -26,7 +26,7 @@ test('About saves the update source and GitHub token', async ({ page }) => {
   const source = section.getByRole('group', { name: '下载源' });
   await expect(
     section.getByText(
-      '用于 Ossia 自身更新及模型下载。Ossia 源为中国大陆优化，官方源为 Github 和 Hugging Face。',
+      '用于 Ossia 自身更新、模型和音色下载。Ossia 源为中国大陆优化，官方源为 GitHub 和 Hugging Face。',
     ),
   ).toBeVisible();
   await expect(section.getByText('无法更新或下载时尝试切换下载源。')).toBeVisible();

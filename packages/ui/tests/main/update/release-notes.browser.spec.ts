@@ -93,7 +93,7 @@ test('English release notes hide installation notes written in Chinese', async (
   const downloads = page.getByRole('region', { name: 'Updates and downloads' });
   await expect(downloads.getByRole('button', { name: 'Official' })).toBeVisible();
   await expect(
-    downloads.getByText('Used for Ossia updates and model downloads.', { exact: false }),
+    downloads.getByText('Used for Ossia updates, models and sounds.', { exact: false }),
   ).toBeVisible();
   await expect(page.getByText('Automatically check for and download Ossia updates.')).toBeVisible();
   await page.locator('.update-notes-row').getByRole('button', { name: 'Open' }).click();

@@ -7,6 +7,7 @@ import {
   Bot,
   Info,
   Library,
+  Music2,
   ScanLine,
   Settings,
   Sparkles,
@@ -54,6 +55,7 @@ import { OmrSettingsPage } from './components/OmrSettingsPage.tsx';
 import { ServiceDialog } from './components/ServiceDialog.tsx';
 import { SettingsPage } from './components/SettingsPage.tsx';
 import { SkillsPage } from './components/SkillsPage.tsx';
+import { SoundsPage } from './components/SoundsPage.tsx';
 import { NavItem, formatBytes } from './components/ui.tsx';
 import { useUpdate } from './hooks/useUpdate.ts';
 import { platformName } from './types.ts';
@@ -73,6 +75,7 @@ export function MainContent({ native, preferences, setPreferences, notify }: Mai
     const saved = localStorage.getItem('ossia:management:last-page');
     return saved === 'scores' ||
       saved === 'skills' ||
+      saved === 'sounds' ||
       saved === 'omr' ||
       saved === 'audio' ||
       saved === 'general' ||
@@ -577,6 +580,7 @@ export function MainContent({ native, preferences, setPreferences, notify }: Mai
   const pages: Record<Page, { group: string; title: string }> = {
     agents: { group: t('integrationGroup'), title: t('agents') },
     scores: { group: t('libraryGroup'), title: t('myScores') },
+    sounds: { group: t('libraryGroup'), title: t('sounds') },
     skills: { group: t('libraryGroup'), title: t('skills') },
     omr: { group: t('modelServices'), title: t('scoreTranscription') },
     audio: { group: t('modelServices'), title: t('audioTranscription') },
@@ -645,6 +649,12 @@ export function MainContent({ native, preferences, setPreferences, notify }: Mai
               icon={<Sparkles />}
               label={t('skills')}
               onClick={() => setPage('skills')}
+            />
+            <NavItem
+              active={page === 'sounds'}
+              icon={<Music2 />}
+              label={t('sounds')}
+              onClick={() => setPage('sounds')}
             />
           </div>
           <div className="nav-group">
@@ -777,6 +787,7 @@ export function MainContent({ native, preferences, setPreferences, notify }: Mai
               onStartService={() => void action('management_start')}
             />
           )}
+          {page === 'sounds' && <SoundsPage native={native} notify={notify} />}
           {page === 'skills' && <SkillsPage native={native} notify={notify} />}
           {page === 'omr' && (
             <OmrSettingsPage

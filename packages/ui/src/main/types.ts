@@ -7,7 +7,15 @@ import dshIcon from './assets/agents/dsh.svg';
 import piIcon from './assets/agents/pi.svg?no-inline';
 import workbuddyIcon from './assets/agents/workbuddy.svg';
 
-export type Page = 'agents' | 'scores' | 'skills' | 'omr' | 'audio' | 'general' | 'about';
+export type Page =
+  | 'agents'
+  | 'scores'
+  | 'skills'
+  | 'sounds'
+  | 'omr'
+  | 'audio'
+  | 'general'
+  | 'about';
 
 export const stateKeys: Record<AgentState, MessageKey> = {
   available: 'stateAvailable',

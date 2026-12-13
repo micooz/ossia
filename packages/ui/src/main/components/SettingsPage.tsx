@@ -230,6 +230,11 @@ export function SettingsPage({
                       ? t('loading')
                       : t('storageServiceRequired')}
                 </span>
+                {storage && storage.soundsBytes > 0 && (
+                  <span className="setting-note">
+                    {t('sounds')} {formatBytes(storage.soundsBytes)}
+                  </span>
+                )}
                 {storage && (
                   <span className="setting-note">
                     {t('storageRecords', {

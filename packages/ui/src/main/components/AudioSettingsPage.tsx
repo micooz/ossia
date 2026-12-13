@@ -12,7 +12,7 @@ import type {
 } from '../../generated/protocol.ts';
 import { useI18n } from '../../i18n.tsx';
 import { BeatThisSettings } from './BeatThisSettings.tsx';
-import { DeleteDownloadButton } from './DeleteDownloadButton.tsx';
+import { DownloadActions } from './DownloadActions.tsx';
 import { DuetSettings } from './DuetSettings.tsx';
 import { MobimmlPianoSettings } from './MobimmlPianoSettings.tsx';
 
@@ -332,72 +332,23 @@ export function AudioSettingsPage({
                       </span>
                     </div>
                     <div className="omr-install-control">
-                      {state.updateAvailable && !state.downloading && (
-                        <button
-                          className="secondary-button"
-                          type="button"
-                          aria-label={t('modelUpdateAction', {
-                            model: `MuScriptor ${model.label}`,
-                          })}
-                          disabled={!native || busy}
-                          onClick={() => void modelAction('management_muscriptor_update', model.id)}
-                        >
-                          {t('omrLocalUpdate')}
-                        </button>
-                      )}
-                      {state.waiting && (
-                        <span className="setting-note" role="status">
-                          {t('audioWaiting')}
-                        </span>
-                      )}
-                      {state.downloading && !state.waiting && (
-                        <span
-                          className="setting-note"
-                          role="progressbar"
-                          aria-label={t('audioDownloading', { percent: state.progress })}
-                          aria-valuemin={0}
-                          aria-valuemax={100}
-                          aria-valuenow={state.progress}
-                        >
-                          {t('audioDownloading', { percent: state.progress })}
-                        </span>
-                      )}
-                      {(state.installed || state.installedVersion) && state.downloading && (
-                        <button
-                          className="secondary-button"
-                          type="button"
-                          aria-label={t('modelCancelUpdateAction', {
-                            model: `MuScriptor ${model.label}`,
-                          })}
-                          disabled={!native || busy}
-                          onClick={() =>
-                            void modelAction('management_muscriptor_cancel_download', model.id)
-                          }
-                        >
-                          {t('cancel')}
-                        </button>
-                      )}
-                      {!state.installed && !state.downloading && state.error && (
-                        <button
-                          className="secondary-button"
-                          type="button"
-                          disabled={!native || busy || !status.enabled || !status.supported}
-                          onClick={() =>
-                            state.enabled
-                              ? void modelAction('management_muscriptor_reinstall', model.id)
-                              : void setModel(model.id, true)
-                          }
-                        >
-                          {t('audioRetry')}
-                        </button>
-                      )}
-                      {(state.installed || state.installedVersion) && (
-                        <DeleteDownloadButton
-                          label={model.label}
-                          disabled={!native || busy || state.downloading}
-                          onDelete={() => void deleteModel(model.id)}
-                        />
-                      )}
+                      <DownloadActions
+                        state={state}
+                        label={model.label}
+                        updateLabel={`MuScriptor ${model.label}`}
+                        disabled={!native || busy}
+                        retryDisabled={!status.enabled || !status.supported}
+                        onUpdate={() => void modelAction('management_muscriptor_update', model.id)}
+                        onCancel={() =>
+                          void modelAction('management_muscriptor_cancel_download', model.id)
+                        }
+                        onDelete={() => void deleteModel(model.id)}
+                        onRetry={() =>
+                          state.enabled
+                            ? void modelAction('management_muscriptor_reinstall', model.id)
+                            : void setModel(model.id, true)
+                        }
+                      />
                       <button
                         className="switch"
                         type="button"

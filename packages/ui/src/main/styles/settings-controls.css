@@ -367,3 +367,25 @@ code.setting-value {
 .audiveris-link {
   margin-inline-start: 4px;
 }
+
+.sound-preview {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  margin-inline-start: -4px;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--accent-text);
+}
+
+.sound-preview:hover:not(:disabled) {
+  background: var(--hover-surface);
+}
+
+.sound-preview:disabled {
+  color: var(--muted);
+}
