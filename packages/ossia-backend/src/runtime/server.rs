@@ -164,7 +164,7 @@ pub async fn serve(config: Config) -> Result<()> {
     let engine = crate::RuntimeEngine::new(
         engine,
         library.home().to_path_buf(),
-        config.static_dir.as_ref().map(|path| path.join("audio")),
+        crate::sounds::audio_root(config.static_dir.as_deref(), config.dev_origin.is_some()),
     );
     let runtime = Runtime::with_web_access(library, Arc::new(engine), access);
     // The marker cannot outlive the library lock it identifies.

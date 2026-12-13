@@ -28,10 +28,7 @@ struct Task {
 pub(crate) struct Manager(Arc<Mutex<HashMap<&'static str, Task>>>);
 
 fn audio(config: &Config) -> Result<std::path::PathBuf> {
-    config
-        .static_dir
-        .as_ref()
-        .map(|dir| dir.join("audio"))
+    sounds::audio_root(config.static_dir.as_deref(), config.dev_origin.is_some())
         .ok_or_else(|| storage("Missing audio directory"))
 }
 

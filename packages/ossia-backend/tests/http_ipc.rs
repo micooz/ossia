@@ -889,11 +889,21 @@ async fn http_boundary_accepts_configured_lan_hosts_and_origins() {
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-async fn dev_scores_route_redirects_to_vite_origin() {
+async fn dev_routes_redirect_scores_to_vite_and_serve_public_audio() {
     let root = tempfile::tempdir().unwrap();
     let web = tempfile::tempdir().unwrap();
+    let dist = web.path().join("ui/dist");
+    let audio = web.path().join("ui/public/audio");
+    std::fs::create_dir_all(&dist).unwrap();
+    std::fs::create_dir_all(audio.join("salamander")).unwrap();
+    std::fs::write(audio.join("salamander/test.ogg"), b"public sample").unwrap();
     std::fs::write(
-        web.path().join("scores.html"),
+        audio.join("manifest.json"),
+        json!({"instruments":{"piano":{"samples":[{"ogg":"salamander/test.ogg"}]}}}).to_string(),
+    )
+    .unwrap();
+    std::fs::write(
+        dist.join("scores.html"),
         "<!doctype html><title>scores-entry</title>",
     )
     .unwrap();
@@ -906,7 +916,7 @@ async fn dev_scores_route_redirects_to_vite_origin() {
     let scheduler = tokio::spawn(runtime.clone().schedule());
     let app = http::router(
         runtime.clone(),
-        Some(web.path().to_owned()),
+        Some(dist),
         Some("http://127.0.0.1:5173".into()),
     );
     let server = tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
@@ -925,6 +935,13 @@ async fn dev_scores_route_redirects_to_vite_origin() {
         scores.headers()["location"],
         "http://127.0.0.1:5173/scores?documentId=missing"
     );
+    let sample = client
+        .get(format!("{base}/audio/salamander/test.ogg"))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(sample.status(), 200);
+    assert_eq!(sample.bytes().await.unwrap().as_ref(), b"public sample");
 
     runtime.stop().unwrap();
     scheduler.await.unwrap();

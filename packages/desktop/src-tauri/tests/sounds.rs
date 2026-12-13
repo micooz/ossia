@@ -14,6 +14,35 @@ fn config(home: &Path) -> Config {
 }
 
 #[test]
+fn dev_sounds_use_public_audio_even_when_dist_is_stale() {
+    let dir = tempfile::tempdir().unwrap();
+    let ui = dir.path().join("packages/ui");
+    let dist = ui.join("dist");
+    let public = ui.join("public/audio");
+    fs::create_dir_all(dist.join("audio")).unwrap();
+    fs::create_dir_all(&public).unwrap();
+    let manifest = include_bytes!("../../../ui/public/audio/manifest.json");
+    fs::write(public.join("manifest.json"), manifest).unwrap();
+    let mut stale: serde_json::Value = serde_json::from_slice(manifest).unwrap();
+    stale["instruments"]
+        .as_object_mut()
+        .unwrap()
+        .remove("drums");
+    fs::write(dist.join("audio/manifest.json"), stale.to_string()).unwrap();
+
+    let mut config = config(dir.path());
+    config.static_dir = Some(dist);
+    config.dev_origin = Some("http://127.0.0.1:5173".into());
+    let manager = Manager::default();
+    let list = manager.list(&config).unwrap();
+    assert!(list.iter().any(|s| s.instrument == SampleInstrument::Drums));
+    assert_eq!(audio(&config).unwrap(), public);
+
+    config.dev_origin = None;
+    assert_eq!(audio(&config).unwrap(), ui.join("dist/audio"));
+}
+
+#[test]
 fn fresh_install_and_invalid_archives() {
     let dir = tempfile::tempdir().unwrap();
     let config = config(dir.path());

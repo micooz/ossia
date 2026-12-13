@@ -13,6 +13,16 @@ use std::{
     time::SystemTime,
 };
 
+/// Resolve the shared catalog and built-in recordings for playback and rendering.
+pub fn audio_root(static_dir: Option<&Path>, development: bool) -> Option<PathBuf> {
+    let dir = static_dir?;
+    // Both Vite launchers keep the HTML in ui/dist, which can outlive changes to public/audio.
+    if development && dir.ends_with("ui/dist") {
+        return Some(dir.with_file_name("public").join("audio"));
+    }
+    Some(dir.join("audio"))
+}
+
 /// A pinned archive and the fingerprint of its unpacked files.
 #[derive(Deserialize)]
 pub struct Release {

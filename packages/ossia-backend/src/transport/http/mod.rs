@@ -66,8 +66,8 @@ pub fn router(
     let dev_redirect = dev_origin.clone();
     let state = WebState {
         runtime,
+        audio: crate::sounds::audio_root(static_dir.as_deref(), dev_origin.is_some()),
         dev_origin,
-        audio: static_dir.as_ref().map(|dir| dir.join("audio")),
     };
     let mut app = Router::new()
         .route(
