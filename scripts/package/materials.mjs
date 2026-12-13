@@ -135,6 +135,22 @@ export function collectNpmLicenses(
   return entries;
 }
 
+/** Bundle source notices for every bank, retaining the original attribution fields. */
+export function collectAudioLicenses(audio, licenses) {
+  const { instruments } = JSON.parse(fs.readFileSync(path.join(audio, 'manifest.json'), 'utf8'));
+  return Object.entries(instruments).map(([id, bank]) => {
+    const { name, source, author, attribution, license, licenseUrl, processing, sources } = bank;
+    for (const { notice } of sources ?? []) {
+      if (!notice || path.isAbsolute(notice) || notice.split(/[\\/]/).includes('..'))
+        throw new Error(`invalid audio notice path for ${id}`);
+      const destination = path.join(licenses, notice);
+      fs.mkdirSync(path.dirname(destination), { recursive: true });
+      fs.copyFileSync(path.join(audio, notice), destination);
+    }
+    return { id, name, source, author, attribution, license, licenseUrl, processing, sources };
+  });
+}
+
 function notices(manifest) {
   const lines = [
     '# Third-party notices',
@@ -144,9 +160,22 @@ function notices(manifest) {
     'The LilyPond engine and its complete license tree are included under `licenses/engine/`.',
     'Offline LilyPond manuals and their original notices are included under `docs/` and `licenses/documentation/`.',
     'Ossia itself is GPL-3.0-or-later; the full license text is `licenses/Ossia-GPL-3.0-or-later.txt`.',
-    'Audio sample sources, licenses, and processing are recorded in `ui/audio/manifest.json`; Salamander Grand Piano V2 by Alexander Holm is licensed under CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/).',
+    'Audio sample sources, licenses and processing are recorded in `ui/audio/manifest.json`.',
     '',
   ];
+  for (const bank of manifest.sampleLibraries) {
+    const title = bank.source ? `[${bank.name}](${bank.source})` : bank.name;
+    const credit = bank.author ? ` by ${bank.author}` : '';
+    lines.push(
+      `${title}${credit} ([${bank.license}](${bank.licenseUrl})). ${bank.processing}`,
+      ...(bank.attribution ? [bank.attribution] : []),
+      ...(bank.sources ?? []).map(
+        (source) =>
+          `- [${source.name}](${source.source}) by ${source.author}. [${source.license}](${source.licenseUrl}). See \`licenses/${source.notice}\`.`,
+      ),
+      '',
+    );
+  }
   lines.push(
     'MobiMML Piano uses an ONNX conversion of High-resolution Piano Transcription by Qiuqiang Kong and collaborators (https://doi.org/10.5281/zenodo.4034264); the checkpoint is distributed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).',
     'The Rust decoder adapts the MIT-licensed piano_transcription_inference; its license is included as `licenses/mobimml-piano-inference-MIT.txt`.',
@@ -250,7 +279,9 @@ export function materials(stage, target, entry) {
       path.join(docsLicenses, file),
     );
   const commit = run('git', ['rev-parse', 'HEAD']).trim();
+  const audio = path.join(ROOT, 'packages/ui/public/audio');
   const manifest = {
+    sampleLibraries: collectAudioLicenses(audio, licenses),
     documentation: { ...documentation, contentHash: docsManifest.contentHash },
     schemaVersion: 2,
     appVersion: APP_VERSION,

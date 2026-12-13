@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
+import { isDeepStrictEqual } from 'node:util';
 
 import {
   APP_BUNDLE,
@@ -179,7 +180,7 @@ export function inspectPayload(root) {
   const audio = path.join(resources, 'ui/audio');
   const catalog = JSON.parse(fs.readFileSync(path.join(audio, 'manifest.json'), 'utf8'));
   for (const [instrument, entry] of Object.entries(catalog.instruments)) {
-    if (!entry.samples?.length) throw new Error(`packaged audio has no ${instrument} samples`);
+    verifySampler(instrument, entry);
     for (const sample of entry.samples) {
       for (const format of ['ogg', 'mp3']) {
         const relative = sample[format];
@@ -199,8 +200,94 @@ export function inspectPayload(root) {
   return { executable, resources };
 }
 
+function verifySampler(instrument, bank) {
+  if (!Array.isArray(bank.samples) || !bank.samples.length)
+    throw new Error(`packaged audio has no ${instrument} samples`);
+  const validMs = (ms) => Number.isInteger(ms) && ms >= 0 && ms <= 65535;
+  if (
+    ![undefined, 'nearest', 'exact'].includes(bank.mapping) ||
+    (bank.oneShot !== undefined && typeof bank.oneShot !== 'boolean') ||
+    (bank.gain !== undefined && (!Number.isFinite(bank.gain) || bank.gain <= 0)) ||
+    (bank.releaseMs !== undefined && !validMs(bank.releaseMs)) ||
+    (bank.chokeGroups !== undefined && !Array.isArray(bank.chokeGroups))
+  )
+    throw new Error(`invalid packaged ${instrument} playback settings`);
+
+  const roots = Map.groupBy(bank.samples, (sample) => sample.pitch);
+  for (const [pitch, samples] of roots) {
+    if (!Number.isInteger(pitch) || pitch < 0 || pitch > 127)
+      throw new Error(`invalid packaged ${instrument} pitch ${pitch}`);
+    const layers = Map.groupBy(samples, (sample) => sample.minVelocity);
+    let next = 1;
+    for (const [low, takes] of [...layers].sort(([a], [b]) => (a ?? 1) - (b ?? 1))) {
+      const high = takes[0].maxVelocity;
+      const plain = low === undefined && high === undefined;
+      if (
+        (!plain && (low !== next || !Number.isInteger(high) || high < low || high > 127)) ||
+        (plain && layers.size !== 1) ||
+        takes.some((sample) => sample.maxVelocity !== high) ||
+        new Set(takes.map((sample) => sample.sourceFile ?? sample.ogg)).size !== takes.length
+      )
+        throw new Error(
+          `invalid ${instrument} velocity layer or repeated take at MIDI key ${pitch}`,
+        );
+      next = (high ?? 127) + 1;
+    }
+    if (next !== 128)
+      throw new Error(`incomplete ${instrument} velocity layers at MIDI key ${pitch}`);
+  }
+
+  // A root may trigger several groups but has only one choke envelope.
+  const assigned = new Set();
+  const knownKeys = (keys) =>
+    Array.isArray(keys) && keys.length && keys.every((key) => roots.has(key));
+  for (const { targets, triggers, fadeMs } of bank.chokeGroups ?? []) {
+    if (
+      !knownKeys(targets) ||
+      !knownKeys(triggers) ||
+      !validMs(fadeMs) ||
+      targets.some((key) => assigned.has(key))
+    )
+      throw new Error(`invalid packaged ${instrument} choke group`);
+    for (const key of targets) assigned.add(key);
+  }
+}
+
+/** Check every bank's settings, take order, recordings and source notices against the shipped inputs. */
+export function verifyAudioBanks(resources) {
+  const source = path.join(ROOT, 'packages/ui/public/audio');
+  const audio = path.join(resources, 'ui/audio');
+  const licenses = path.join(resources, 'licenses');
+  const catalog = (dir) => JSON.parse(fs.readFileSync(path.join(dir, 'manifest.json'), 'utf8'));
+  const packaged = catalog(audio);
+  if (!isDeepStrictEqual(packaged, catalog(source))) {
+    throw new Error('packaged audio catalog or take order does not match the source');
+  }
+  const checkFile = (directory, relative) => {
+    const bytes = fs.readFileSync(path.join(directory, relative));
+    if (!bytes.length || !bytes.equals(fs.readFileSync(path.join(source, relative)))) {
+      throw new Error(`invalid packaged audio resource: ${relative}`);
+    }
+  };
+  const credits = fs.readFileSync(path.join(licenses, 'THIRD-PARTY-NOTICES.md'), 'utf8');
+  for (const bank of Object.values(packaged.instruments)) {
+    for (const { author, licenseUrl, notice } of bank.sources ?? []) {
+      if (!credits.includes(author) || !credits.includes(licenseUrl)) {
+        throw new Error(`missing packaged audio credit for ${author}`);
+      }
+      checkFile(audio, notice);
+      checkFile(licenses, notice);
+    }
+    for (const sample of bank.samples) {
+      checkFile(audio, sample.ogg);
+      checkFile(audio, sample.mp3);
+    }
+  }
+}
+
 async function verifyPayload(root, label, entry) {
   const { executable, resources } = inspectPayload(root);
+  verifyAudioBanks(resources);
   verifyMaterials(resources, entry, run('git', ['rev-parse', 'HEAD']).trim());
   const version = run(executable, ['--version']).trim();
   if (!version.includes(APP_VERSION)) {

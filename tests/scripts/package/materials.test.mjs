@@ -7,6 +7,7 @@ import path from 'node:path';
 import { test } from 'vite-plus/test';
 
 import {
+  collectAudioLicenses,
   collectNpmLicenses,
   collectRustLicenses,
   rustDependencies,
@@ -165,6 +166,25 @@ test('npm license inventory does not expose local dependency paths', () => {
     assert.equal(entries.length, 1);
     assert.deepEqual(entries[0].licenseFiles, ['LICENSE']);
     assert.ok(!JSON.stringify(entries).includes(root));
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('audio credits and notice files follow the catalog across banks', () => {
+  const root = temporaryRoot();
+  try {
+    const licenses = path.join(root, 'licenses');
+    const banks = collectAudioLicenses(path.resolve('packages/ui/public/audio'), licenses);
+    assert.ok(banks.find((bank) => bank.id === 'piano')?.author);
+    assert.ok(banks.find((bank) => bank.id === 'violin')?.attribution);
+    for (const bank of banks) {
+      assert.ok(bank.licenseUrl && bank.processing);
+      for (const source of bank.sources ?? []) {
+        assert.ok(fs.statSync(path.join(licenses, source.notice)).size > 0);
+      }
+    }
+    assert.ok(banks.some((bank) => bank.sources?.length));
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }

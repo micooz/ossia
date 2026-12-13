@@ -9,6 +9,7 @@ import { APP_VERSION, BUILD_STAMP, setBuildVersion } from '../../../scripts/pack
 import {
   inspectPayload,
   verifyMaterials,
+  verifyAudioBanks,
   waitForStarterPreviews,
 } from '../../../scripts/package/verify.mjs';
 
@@ -25,7 +26,7 @@ function writePayload(root, executable) {
   fs.writeFileSync(
     path.join(root, 'ui/audio/manifest.json'),
     JSON.stringify({
-      instruments: { piano: { samples: [{ ogg: 'test.ogg', mp3: 'test.mp3' }] } },
+      instruments: { piano: { samples: [{ pitch: 60, ogg: 'test.ogg', mp3: 'test.mp3' }] } },
     }),
   );
   fs.writeFileSync(path.join(root, 'ui/audio/test.ogg'), 'sample');
@@ -244,6 +245,94 @@ test('payload inspection rejects a package without documentation', () => {
     writePayload(resources, executable);
     fs.rmSync(path.join(resources, 'docs'), { recursive: true });
     assert.throws(() => inspectPayload(root), /missing docs\/lilypond/);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('payload inspection validates sampler settings for arbitrary banks', () => {
+  const root = temporaryRoot();
+  try {
+    writePayload(root, path.join(root, 'ossia'));
+    const sample = { pitch: 60, ogg: 'test.ogg', mp3: 'test.mp3' };
+    const group = { targets: [60], triggers: [62], fadeMs: 27 };
+    const inspect = (changes) => {
+      const strings = {
+        mapping: 'nearest',
+        oneShot: false,
+        releaseMs: 140,
+        chokeGroups: [group],
+        samples: [
+          { ...sample, minVelocity: 1, maxVelocity: 64 },
+          { ...sample, minVelocity: 65, maxVelocity: 127 },
+          { ...sample, pitch: 62 },
+        ],
+        ...changes,
+      };
+      fs.writeFileSync(
+        path.join(root, 'ui/audio/manifest.json'),
+        JSON.stringify({ instruments: { strings } }),
+      );
+      inspectPayload(root);
+    };
+    inspect({});
+    inspect({ mapping: 'exact', oneShot: true });
+    for (const changes of [
+      { mapping: 'approximate' },
+      { releaseMs: -1 },
+      { oneShot: 'yes' },
+      { gain: 0 },
+    ])
+      assert.throws(() => inspect(changes), /strings playback settings/);
+    for (const changes of [{ triggers: [61] }, { targets: [] }, { fadeMs: -1 }])
+      assert.throws(
+        () => inspect({ chokeGroups: [{ ...group, ...changes }] }),
+        /strings choke group/,
+      );
+    assert.throws(() => inspect({ chokeGroups: [group, group] }), /strings choke group/);
+    for (const samples of [
+      [sample, sample],
+      [{ ...sample, minVelocity: 1, maxVelocity: 90 }],
+      [
+        { ...sample, minVelocity: 1, maxVelocity: 64 },
+        { ...sample, minVelocity: 66, maxVelocity: 127 },
+      ],
+      [
+        { ...sample, minVelocity: 1, maxVelocity: 65 },
+        { ...sample, minVelocity: 65, maxVelocity: 127 },
+      ],
+      [{ ...sample, minVelocity: 1 }],
+    ])
+      assert.throws(() => inspect({ samples }), /strings velocity layer/);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('packaged sample banks preserve the source recordings, settings, credits and take order', () => {
+  const root = temporaryRoot();
+  try {
+    writePayload(root, path.join(root, 'ossia'));
+    const audio = path.join(root, 'ui/audio');
+    const licenses = path.join(root, 'licenses');
+    fs.cpSync(path.resolve('packages/ui/public/audio'), audio, { recursive: true });
+    const manifest = path.join(audio, 'manifest.json');
+    const catalog = JSON.parse(fs.readFileSync(manifest, 'utf8'));
+    const credits = [];
+    for (const bank of Object.values(catalog.instruments)) {
+      for (const source of bank.sources ?? []) {
+        credits.push(source.author, source.licenseUrl);
+        const notice = path.join(licenses, source.notice);
+        fs.mkdirSync(path.dirname(notice), { recursive: true });
+        fs.copyFileSync(path.join(audio, source.notice), notice);
+      }
+    }
+    fs.writeFileSync(path.join(licenses, 'THIRD-PARTY-NOTICES.md'), credits.join('\n'));
+    inspectPayload(root);
+    verifyAudioBanks(root);
+    catalog.instruments.piano.samples.reverse();
+    fs.writeFileSync(manifest, JSON.stringify(catalog));
+    assert.throws(() => verifyAudioBanks(root), /take order/);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }

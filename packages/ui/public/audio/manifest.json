@@ -531,6 +531,823 @@
       ],
       "licenseUrl": "https://creativecommons.org/licenses/by/3.0/us/",
       "attribution": "FluidR3 GM: Copyright (c) 2000-2002, 2008 Frank Wen <getfrank@gmail.com>; MIDI.js Soundfonts pre-rendering: Benjamin Gleitzman."
+    },
+    "drums": {
+      "name": "Ossia Acoustic Drums",
+      "license": "CC-BY-SA-3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "processing": "Selected, remapped and level-balanced acoustic hits with three velocity layers. MIDI 40 uses an acoustic snare edge. Trimmed pre-roll, faded tails up to 10 s and encoded as 44.1 kHz OGG Vorbis and MP3. Matches rotate in manifest order.",
+      "sources": [
+        {
+          "name": "MuldjordKit FreePats 2020-10-18",
+          "author": "Lars Muldjord, stereo edition by roberto@zenvoid.org for FreePats",
+          "source": "https://freepats.zenvoid.org/Percussion/acoustic-drum-kit.html#MuldjordKit",
+          "archive": "https://github.com/freepats/muldjordkit/releases/download/2020-10-18/MuldjordKit-SFZ%2BFLAC-20201018.7z",
+          "sha256": "89261006296a9a4d93dfda2c1c5a3925215e24329f408c2c8bc1bcf6ea123c8f",
+          "license": "CC-BY-4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+          "notice": "drums/CC-BY-4.0.txt"
+        },
+        {
+          "name": "AVL Drumkits Black Pearl 2023 repack",
+          "author": "Glen MacArthur (2015)",
+          "source": "https://www.bandshed.net/avldrumkits/",
+          "archive": "https://www.bandshed.net/sounds/AVLDrumkits_SFZ/BLACK_PEARL_2023_repack.zip",
+          "sha256": "1ab43270ce4ea5d8794e98b158210a566e431d7e76646ef778ebabafba807609",
+          "license": "CC-BY-SA-3.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+          "notice": "drums/AVL-Drumkits-License.pdf"
+        }
+      ],
+      "range": [35, 59],
+      "mapping": "exact",
+      "oneShot": true,
+      "chokeGroups": [{ "targets": [46], "triggers": [42, 44], "fadeMs": 12 }],
+      "samples": [
+        {
+          "name": "35-acoustic-kick-v1-1",
+          "pitch": 35,
+          "minVelocity": 1,
+          "maxVelocity": 53,
+          "ogg": "drums/35-acoustic-kick-v1-1.ogg",
+          "mp3": "drums/35-acoustic-kick-v1-1.mp3",
+          "sourceFile": "MuldjordKit SFZ+FLAC-20201018/samples/KdrumL/4-KdrumL.flac"
+        },
+        {
+          "name": "35-acoustic-kick-v1-2",
+          "pitch": 35,
+          "minVelocity": 1,
+          "maxVelocity": 53,
+          "ogg": "drums/35-acoustic-kick-v1-2.ogg",
+          "mp3": "drums/35-acoustic-kick-v1-2.mp3",
+          "sourceFile": "MuldjordKit SFZ+FLAC-20201018/samples/KdrumL/5-KdrumL.flac"
+        },
+        {
+          "name": "35-acoustic-kick-v54-1",
+          "pitch": 35,
+          "minVelocity": 54,
+          "maxVelocity": 95,
+          "ogg": "drums/35-acoustic-kick-v54-1.ogg",
+          "mp3": "drums/35-acoustic-kick-v54-1.mp3",
+          "sourceFile": "MuldjordKit SFZ+FLAC-20201018/samples/KdrumL/12-KdrumL.flac"
+        },
+        {
+          "name": "35-acoustic-kick-v54-2",
+          "pitch": 35,
+          "minVelocity": 54,
+          "maxVelocity": 95,
+          "ogg": "drums/35-acoustic-kick-v54-2.ogg",
+          "mp3": "drums/35-acoustic-kick-v54-2.mp3",
+          "sourceFile": "MuldjordKit SFZ+FLAC-20201018/samples/KdrumL/13-KdrumL.flac"
+        },
+        {
+          "name": "35-acoustic-kick-v96-1",
+          "pitch": 35,
+          "minVelocity": 96,
+          "maxVelocity": 127,
+          "ogg": "drums/35-acoustic-kick-v96-1.ogg",
+          "mp3": "drums/35-acoustic-kick-v96-1.mp3",
+          "sourceFile": "MuldjordKit SFZ+FLAC-20201018/samples/KdrumL/22-KdrumL.flac"
+        },
+        {
+          "name": "35-acoustic-kick-v96-2",
+          "pitch": 35,
+          "minVelocity": 96,
+          "maxVelocity": 127,
+          "ogg": "drums/35-acoustic-kick-v96-2.ogg",
+          "mp3": "drums/35-acoustic-kick-v96-2.mp3",
+          "sourceFile": "MuldjordKit SFZ+FLAC-20201018/samples/KdrumL/25-KdrumL.flac"
+        },
+        {
+          "name": "36-kick-v1-1",
+          "pitch": 36,
+          "minVelocity": 1,
+          "maxVelocity": 53,
+          "ogg": "drums/36-kick-v1-1.ogg",
+          "mp3": "drums/36-kick-v1-1.mp3",
+          "sourceFile": "MuldjordKit SFZ+FLAC-20201018/samples/KdrumR/2-KdrumR.flac"
+        },
+        {
+          "name": "36-kick-v1-2",
+          "pitch": 36,
+          "minVelocity": 1,
+          "maxVelocity": 53,
+          "ogg": "drums/36-kick-v1-2.ogg",
+          "mp3": "drums/36-kick-v1-2.mp3",
+          "sourceFile": "MuldjordKit SFZ+FLAC-20201018/samples/KdrumR/3-KdrumR.flac"
+        },
+        {
+          "name": "36-kick-v54-1",
+          "pitch": 36,
+          "minVelocity": 54,
+          "maxVelocity": 95,
+          "ogg": "drums/36-kick-v54-1.ogg",
+          "mp3": "drums/36-kick-v54-1.mp3",
+          "sourceFile": "MuldjordKit SFZ+FLAC-20201018/samples/KdrumR/9-KdrumR.flac"
+        },
+        {
+          "name": "36-kick-v54-2",
+          "pitch": 36,
+          "minVelocity": 54,
+          "maxVelocity": 95,
+          "ogg": "drums/36-kick-v54-2.ogg",
+          "mp3": "drums/36-kick-v54-2.mp3",
+          "sourceFile": "MuldjordKit SFZ+FLAC-20201018/samples/KdrumR/11-KdrumR.flac"
+        },
+        {
+          "name": "36-kick-v96-1",
+          "pitch": 36,
+          "minVelocity": 96,
+          "maxVelocity": 127,
+          "ogg": "drums/36-kick-v96-1.ogg",
+          "mp3": "drums/36-kick-v96-1.mp3",
+          "sourceFile": "MuldjordKit SFZ+FLAC-20201018/samples/KdrumR/20-KdrumR.flac"
+        },
+        {
+          "name": "36-kick-v96-2",
+          "pitch": 36,
+          "minVelocity": 96,
+          "maxVelocity": 127,
+          "ogg": "drums/36-kick-v96-2.ogg",
+          "mp3": "drums/36-kick-v96-2.mp3",
+          "sourceFile": "MuldjordKit SFZ+FLAC-20201018/samples/KdrumR/24-KdrumR.flac"
+        },
+        {
+          "name": "37-side-stick-v1-1",
+          "pitch": 37,
+          "minVelocity": 1,
+          "maxVelocity": 53,
+          "ogg": "drums/37-side-stick-v1-1.ogg",
+          "mp3": "drums/37-side-stick-v1-1.mp3",
+          "sourceFile": "BLACK_PEARL_2023_repack/37-Pearl-14-SideStick-1.wav"
+        },
+        {
+          "name": "37-side-stick-v54-1",
+          "pitch": 37,
+          "minVelocity": 54,
+          "maxVelocity": 95,
+          "ogg": "drums/37-side-stick-v54-1.ogg",
+          "mp3": "drums/37-side-stick-v54-1.mp3",
+          "sourceFile": "BLACK_PEARL_2023_repack/37-Pearl-14-SideStick-3.wav"
+        },
+        {
+          "name": "37-side-stick-v96-1",
+          "pitch": 37,
+          "minVelocity": 96,
+          "maxVelocity": 127,
+          "ogg": "drums/37-side-stick-v96-1.ogg",
+          "mp3": "drums/37-side-stick-v96-1.mp3",
+          "sourceFile": "BLACK_PEARL_2023_repack/37-Pearl-14-SideStick-5.wav"
+        },
+        {
+          "name": "38-snare-v1-1",
+          "pitch": 38,
+          "minVelocity": 1,
+          "maxVelocity": 53,
+          "ogg": "drums/38-snare-v1-1.ogg",
+          "mp3": "drums/38-snare-v1-1.mp3",
+          "sourceFile": "MuldjordKit SFZ+FLAC-20201018/samples/Snare1/9-Snare.flac"
+        },
+        {
+          "name": "38-snare-v1-2",
+          "pitch": 38,
+          "minVelocity": 1,
+          "maxVelocity": 53,
+          "ogg": "drums/38-snare-v1-2.ogg",
+          "mp3": "drums/38-snare-v1-2.mp3",
+          "sourceFile": "MuldjordKit SFZ+FLAC-20201018/samples/Snare1/11-Snare.flac"
+        },
+        {
+          "name": "38-snare-v1-3",
+          "pitch": 38,
+          "minVelocity": 1,
+          "maxVelocity": 53,
+          "ogg": "drums/38-snare-v1-3.ogg",
+          "mp3": "drums/38-snare-v1-3.mp3",
+          "sourceFile": "MuldjordKit SFZ+FLAC-20201018/samples/Snare1/13-Snare.flac"
+        },
+        {
+          "name": "38-snare-v54-1",
+          "pitch": 38,
+          "minVelocity": 54,
+          "maxVelocity": 95,
+          "ogg": "drums/38-snare-v54-1.ogg",
+          "mp3": "drums/38-snare-v54-1.mp3",
+          "sourceFile": "MuldjordKit SFZ+FLAC-20201018/samples/Snare1/29-Snare.flac"
+        },
+        {
+          "name": "38-snare-v54-2",
+          "pitch": 38,
+          "minVelocity": 54,
+          "maxVelocity": 95,
+          "ogg": "drums/38-snare-v54-2.ogg",
+          "mp3": "drums/38-snare-v54-2.mp3",
+          "sourceFile": "MuldjordKit SFZ+FLAC-20201018/samples/Snare1/32-Snare.flac"
+        },
+        {
+          "name": "38-snare-v54-3",
+          "pitch": 38,
+          "minVelocity": 54,
+          "maxVelocity": 95,
+          "ogg": "drums/38-snare-v54-3.ogg",
+          "mp3": "drums/38-snare-v54-3.mp3",
+          "sourceFile": "MuldjordKit SFZ+FLAC-20201018/samples/Snare1/34-Snare.flac"
+        },
+        {
+          "name": "38-snare-v96-1",
+          "pitch": 38,
+          "minVelocity": 96,
+          "maxVelocity": 127,
+          "ogg": "drums/38-snare-v96-1.ogg",
+          "mp3": "drums/38-snare-v96-1.mp3",
+          "sourceFile": "MuldjordKit SFZ+FLAC-20201018/samples/Snare1/49-Snare.flac"
+        },
+        {
+          "name": "38-snare-v96-2",
+          "pitch": 38,
+          "minVelocity": 96,
+          "maxVelocity": 127,
+          "ogg": "drums/38-snare-v96-2.ogg",
+          "mp3": "drums/38-snare-v96-2.mp3",
+          "sourceFile": "MuldjordKit SFZ+FLAC-20201018/samples/Snare1/53-Snare.flac"
+        },
+        {
+          "name": "38-snare-v96-3",
+          "pitch": 38,
+          "minVelocity": 96,
+          "maxVelocity": 127,
+          "ogg": "drums/38-snare-v96-3.ogg",
+          "mp3": "drums/38-snare-v96-3.mp3",
+          "sourceFile": "MuldjordKit SFZ+FLAC-20201018/samples/Snare1/54-Snare.flac"
+        },
+        {
+          "name": "40-snare-edge-v1-1",
+          "pitch": 40,
+          "minVelocity": 1,
+          "maxVelocity": 53,
+          "ogg": "drums/40-snare-edge-v1-1.ogg",
+          "mp3": "drums/40-snare-edge-v1-1.mp3",
+          "sourceFile": "BLACK_PEARL_2023_repack/40-Pearl-14-SnareEdge-2.wav"
+        },
+        {
+          "name": "40-snare-edge-v54-1",
+          "pitch": 40,
+          "minVelocity": 54,
+          "maxVelocity": 95,
+          "ogg": "drums/40-snare-edge-v54-1.ogg",
+          "mp3": "drums/40-snare-edge-v54-1.mp3",
+          "sourceFile": "BLACK_PEARL_2023_repack/40-Pearl-14-SnareEdge-3.wav"
+        },
+        {
+          "name": "40-snare-edge-v96-1",
+          "pitch": 40,
+          "minVelocity": 96,
+          "maxVelocity": 127,
+          "ogg": "drums/40-snare-edge-v96-1.ogg",
+          "mp3": "drums/40-snare-edge-v96-1.mp3",
+          "sourceFile": "BLACK_PEARL_2023_repack/40-Pearl-14-SnareEdge-5.wav"
+        },
+        {
+          "name": "41-low-floor-tom-v1-1",
+          "pitch": 41,
+          "minVelocity": 1,
+          "maxVelocity": 53,
+          "ogg": "drums/41-low-floor-tom-v1-1.ogg",
+          "mp3": "drums/41-low-floor-tom-v1-1.mp3",
+          "sourceFile": "MuldjordKit SFZ+FLAC-20201018/samples/Tom4/2-Tom4.flac"
+        },
+        {
+          "name": "41-low-floor-tom-v54-1",
+          "pitch": 41,
+          "minVelocity": 54,
+          "maxVelocity": 95,
+          "ogg": "drums/41-low-floor-tom-v54-1.ogg",
+          "mp3": "drums/41-low-floor-tom-v54-1.mp3",
+          "sourceFile": "MuldjordKit SFZ+FLAC-20201018/samples/Tom4/7-Tom4.flac"
+        },
+        {
+          "name": "41-low-floor-tom-v96-1",
+          "pitch": 41,
+          "minVelocity": 96,
+          "maxVelocity": 127,
+          "ogg": "drums/41-low-floor-tom-v96-1.ogg",
+          "mp3": "drums/41-low-floor-tom-v96-1.mp3",
+          "sourceFile": "MuldjordKit SFZ+FLAC-20201018/samples/Tom4/13-Tom4.flac"
+        },
+        {
+          "name": "42-closed-hat-v1-1",
+          "pitch": 42,
+          "minVelocity": 1,
+          "maxVelocity": 53,
+          "ogg": "drums/42-closed-hat-v1-1.ogg",
+          "mp3": "drums/42-closed-hat-v1-1.mp3",
+          "sourceFile": "MuldjordKit SFZ+FLAC-20201018/samples/HihatClosed/12-HihatClosed.flac"
+        },
+        {
+          "name": "42-closed-hat-v1-2",
+          "pitch": 42,
+          "minVelocity": 1,
+          "maxVelocity": 53,
+          "ogg": "drums/42-closed-hat-v1-2.ogg",
+          "mp3": "drums/42-closed-hat-v1-2.mp3",
+          "sourceFile": "MuldjordKit SFZ+FLAC-20201018/samples/HihatClosed/14-HihatClosed.flac"
+        },
+        {
+          "name": "42-closed-hat-v1-3",
+          "pitch": 42,
+          "minVelocity": 1,
+          "maxVelocity": 53,
+          "ogg": "drums/42-closed-hat-v1-3.ogg",
+          "mp3": "drums/42-closed-hat-v1-3.mp3",
+          "sourceFile": "MuldjordKit SFZ+FLAC-20201018/samples/HihatClosed/15-HihatClosed.flac"
+        },
+        {
+          "name": "42-closed-hat-v54-1",
+          "pitch": 42,
+          "minVelocity": 54,
+          "maxVelocity": 95,
+          "ogg": "drums/42-closed-hat-v54-1.ogg",
+          "mp3": "drums/42-closed-hat-v54-1.mp3",
+          "sourceFile": "MuldjordKit SFZ+FLAC-20201018/samples/HihatClosed/20-HihatClosed.flac"
+        },
+        {
+          "name": "42-closed-hat-v54-2",
+          "pitch": 42,
+          "minVelocity": 54,
+          "maxVelocity": 95,
+          "ogg": "drums/42-closed-hat-v54-2.ogg",
+          "mp3": "drums/42-closed-hat-v54-2.mp3",
+          "sourceFile": "MuldjordKit SFZ+FLAC-20201018/samples/HihatClosed/21-HihatClosed.flac"
+        },
+        {
+          "name": "42-closed-hat-v54-3",
+          "pitch": 42,
+          "minVelocity": 54,
+          "maxVelocity": 95,
+          "ogg": "drums/42-closed-hat-v54-3.ogg",
+          "mp3": "drums/42-closed-hat-v54-3.mp3",
+          "sourceFile": "MuldjordKit SFZ+FLAC-20201018/samples/HihatClosed/22-HihatClosed.flac"
+        },
+        {
+          "name": "42-closed-hat-v96-1",
+          "pitch": 42,
+          "minVelocity": 96,
+          "maxVelocity": 127,
+          "ogg": "drums/42-closed-hat-v96-1.ogg",
+          "mp3": "drums/42-closed-hat-v96-1.mp3",
+          "sourceFile": "MuldjordKit SFZ+FLAC-20201018/samples/HihatClosed/27-HihatClosed.flac"
+        },
+        {
+          "name": "42-closed-hat-v96-2",
+          "pitch": 42,
+          "minVelocity": 96,
+          "maxVelocity": 127,
+          "ogg": "drums/42-closed-hat-v96-2.ogg",
+          "mp3": "drums/42-closed-hat-v96-2.mp3",
+          "sourceFile": "MuldjordKit SFZ+FLAC-20201018/samples/HihatClosed/29-HihatClosed.flac"
+        },
+        {
+          "name": "42-closed-hat-v96-3",
+          "pitch": 42,
+          "minVelocity": 96,
+          "maxVelocity": 127,
+          "ogg": "drums/42-closed-hat-v96-3.ogg",
+          "mp3": "drums/42-closed-hat-v96-3.mp3",
+          "sourceFile": "MuldjordKit SFZ+FLAC-20201018/samples/HihatClosed/28-HihatClosed.flac"
+        },
+        {
+          "name": "43-high-floor-tom-v1-1",
+          "pitch": 43,
+          "minVelocity": 1,
+          "maxVelocity": 53,
+          "ogg": "drums/43-high-floor-tom-v1-1.ogg",
+          "mp3": "drums/43-high-floor-tom-v1-1.mp3",
+          "sourceFile": "BLACK_PEARL_2023_repack/41-Pearl-16-FloorTom-2.wav"
+        },
+        {
+          "name": "43-high-floor-tom-v54-1",
+          "pitch": 43,
+          "minVelocity": 54,
+          "maxVelocity": 95,
+          "ogg": "drums/43-high-floor-tom-v54-1.ogg",
+          "mp3": "drums/43-high-floor-tom-v54-1.mp3",
+          "sourceFile": "BLACK_PEARL_2023_repack/41-Pearl-16-FloorTom-3.wav"
+        },
+        {
+          "name": "43-high-floor-tom-v96-1",
+          "pitch": 43,
+          "minVelocity": 96,
+          "maxVelocity": 127,
+          "ogg": "drums/43-high-floor-tom-v96-1.ogg",
+          "mp3": "drums/43-high-floor-tom-v96-1.mp3",
+          "sourceFile": "BLACK_PEARL_2023_repack/41-Pearl-16-FloorTom-5.wav"
+        },
+        {
+          "name": "44-pedal-hat-v1-1",
+          "pitch": 44,
+          "minVelocity": 1,
+          "maxVelocity": 53,
+          "ogg": "drums/44-pedal-hat-v1-1.ogg",
+          "mp3": "drums/44-pedal-hat-v1-1.mp3",
+          "sourceFile": "BLACK_PEARL_2023_repack/44-Sabian-13-HatPedal-1.wav"
+        },
+        {
+          "name": "44-pedal-hat-v54-1",
+          "pitch": 44,
+          "minVelocity": 54,
+          "maxVelocity": 95,
+          "ogg": "drums/44-pedal-hat-v54-1.ogg",
+          "mp3": "drums/44-pedal-hat-v54-1.mp3",
+          "sourceFile": "BLACK_PEARL_2023_repack/44-Sabian-13-HatPedal-3.wav"
+        },
+        {
+          "name": "44-pedal-hat-v96-1",
+          "pitch": 44,
+          "minVelocity": 96,
+          "maxVelocity": 127,
+          "ogg": "drums/44-pedal-hat-v96-1.ogg",
+          "mp3": "drums/44-pedal-hat-v96-1.mp3",
+          "sourceFile": "BLACK_PEARL_2023_repack/44-Sabian-13-HatPedal-5.wav"
+        },
+        {
+          "name": "45-low-tom-v1-1",
+          "pitch": 45,
+          "minVelocity": 1,
+          "maxVelocity": 53,
+          "ogg": "drums/45-low-tom-v1-1.ogg",
+          "mp3": "drums/45-low-tom-v1-1.mp3",
+          "sourceFile": "MuldjordKit SFZ+FLAC-20201018/samples/Tom3/2-Tom3.flac"
+        },
+        {
+          "name": "45-low-tom-v54-1",
+          "pitch": 45,
+          "minVelocity": 54,
+          "maxVelocity": 95,
+          "ogg": "drums/45-low-tom-v54-1.ogg",
+          "mp3": "drums/45-low-tom-v54-1.mp3",
+          "sourceFile": "MuldjordKit SFZ+FLAC-20201018/samples/Tom3/5-Tom3.flac"
+        },
+        {
+          "name": "45-low-tom-v96-1",
+          "pitch": 45,
+          "minVelocity": 96,
+          "maxVelocity": 127,
+          "ogg": "drums/45-low-tom-v96-1.ogg",
+          "mp3": "drums/45-low-tom-v96-1.mp3",
+          "sourceFile": "MuldjordKit SFZ+FLAC-20201018/samples/Tom3/14-Tom3.flac"
+        },
+        {
+          "name": "46-open-hat-v1-1",
+          "pitch": 46,
+          "minVelocity": 1,
+          "maxVelocity": 53,
+          "ogg": "drums/46-open-hat-v1-1.ogg",
+          "mp3": "drums/46-open-hat-v1-1.mp3",
+          "sourceFile": "MuldjordKit SFZ+FLAC-20201018/samples/HihatOpen/6-HihatOpen.flac"
+        },
+        {
+          "name": "46-open-hat-v1-2",
+          "pitch": 46,
+          "minVelocity": 1,
+          "maxVelocity": 53,
+          "ogg": "drums/46-open-hat-v1-2.ogg",
+          "mp3": "drums/46-open-hat-v1-2.mp3",
+          "sourceFile": "MuldjordKit SFZ+FLAC-20201018/samples/HihatOpen/7-HihatOpen.flac"
+        },
+        {
+          "name": "46-open-hat-v54-1",
+          "pitch": 46,
+          "minVelocity": 54,
+          "maxVelocity": 95,
+          "ogg": "drums/46-open-hat-v54-1.ogg",
+          "mp3": "drums/46-open-hat-v54-1.mp3",
+          "sourceFile": "MuldjordKit SFZ+FLAC-20201018/samples/HihatOpen/13-HihatOpen.flac"
+        },
+        {
+          "name": "46-open-hat-v54-2",
+          "pitch": 46,
+          "minVelocity": 54,
+          "maxVelocity": 95,
+          "ogg": "drums/46-open-hat-v54-2.ogg",
+          "mp3": "drums/46-open-hat-v54-2.mp3",
+          "sourceFile": "MuldjordKit SFZ+FLAC-20201018/samples/HihatOpen/15-HihatOpen.flac"
+        },
+        {
+          "name": "46-open-hat-v96-1",
+          "pitch": 46,
+          "minVelocity": 96,
+          "maxVelocity": 127,
+          "ogg": "drums/46-open-hat-v96-1.ogg",
+          "mp3": "drums/46-open-hat-v96-1.mp3",
+          "sourceFile": "MuldjordKit SFZ+FLAC-20201018/samples/HihatOpen/29-HihatOpen.flac"
+        },
+        {
+          "name": "46-open-hat-v96-2",
+          "pitch": 46,
+          "minVelocity": 96,
+          "maxVelocity": 127,
+          "ogg": "drums/46-open-hat-v96-2.ogg",
+          "mp3": "drums/46-open-hat-v96-2.mp3",
+          "sourceFile": "MuldjordKit SFZ+FLAC-20201018/samples/HihatOpen/30-HihatOpen.flac"
+        },
+        {
+          "name": "47-low-mid-tom-v1-1",
+          "pitch": 47,
+          "minVelocity": 1,
+          "maxVelocity": 53,
+          "ogg": "drums/47-low-mid-tom-v1-1.ogg",
+          "mp3": "drums/47-low-mid-tom-v1-1.mp3",
+          "sourceFile": "MuldjordKit SFZ+FLAC-20201018/samples/Tom2/2-Tom2.flac"
+        },
+        {
+          "name": "47-low-mid-tom-v54-1",
+          "pitch": 47,
+          "minVelocity": 54,
+          "maxVelocity": 95,
+          "ogg": "drums/47-low-mid-tom-v54-1.ogg",
+          "mp3": "drums/47-low-mid-tom-v54-1.mp3",
+          "sourceFile": "MuldjordKit SFZ+FLAC-20201018/samples/Tom2/6-Tom2.flac"
+        },
+        {
+          "name": "47-low-mid-tom-v96-1",
+          "pitch": 47,
+          "minVelocity": 96,
+          "maxVelocity": 127,
+          "ogg": "drums/47-low-mid-tom-v96-1.ogg",
+          "mp3": "drums/47-low-mid-tom-v96-1.mp3",
+          "sourceFile": "MuldjordKit SFZ+FLAC-20201018/samples/Tom2/12-Tom2.flac"
+        },
+        {
+          "name": "48-high-mid-tom-v1-1",
+          "pitch": 48,
+          "minVelocity": 1,
+          "maxVelocity": 53,
+          "ogg": "drums/48-high-mid-tom-v1-1.ogg",
+          "mp3": "drums/48-high-mid-tom-v1-1.mp3",
+          "sourceFile": "BLACK_PEARL_2023_repack/45-Pearl-12-Tom-1.wav"
+        },
+        {
+          "name": "48-high-mid-tom-v54-1",
+          "pitch": 48,
+          "minVelocity": 54,
+          "maxVelocity": 95,
+          "ogg": "drums/48-high-mid-tom-v54-1.ogg",
+          "mp3": "drums/48-high-mid-tom-v54-1.mp3",
+          "sourceFile": "BLACK_PEARL_2023_repack/45-Pearl-12-Tom-3.wav"
+        },
+        {
+          "name": "48-high-mid-tom-v96-1",
+          "pitch": 48,
+          "minVelocity": 96,
+          "maxVelocity": 127,
+          "ogg": "drums/48-high-mid-tom-v96-1.ogg",
+          "mp3": "drums/48-high-mid-tom-v96-1.mp3",
+          "sourceFile": "BLACK_PEARL_2023_repack/45-Pearl-12-Tom-5.wav"
+        },
+        {
+          "name": "49-crash-1-v1-1",
+          "pitch": 49,
+          "minVelocity": 1,
+          "maxVelocity": 53,
+          "ogg": "drums/49-crash-1-v1-1.ogg",
+          "mp3": "drums/49-crash-1-v1-1.mp3",
+          "sourceFile": "MuldjordKit SFZ+FLAC-20201018/samples/CrashL/4-CrashL.flac"
+        },
+        {
+          "name": "49-crash-1-v54-1",
+          "pitch": 49,
+          "minVelocity": 54,
+          "maxVelocity": 95,
+          "ogg": "drums/49-crash-1-v54-1.ogg",
+          "mp3": "drums/49-crash-1-v54-1.mp3",
+          "sourceFile": "MuldjordKit SFZ+FLAC-20201018/samples/CrashL/6-CrashL.flac"
+        },
+        {
+          "name": "49-crash-1-v96-1",
+          "pitch": 49,
+          "minVelocity": 96,
+          "maxVelocity": 127,
+          "ogg": "drums/49-crash-1-v96-1.ogg",
+          "mp3": "drums/49-crash-1-v96-1.mp3",
+          "sourceFile": "MuldjordKit SFZ+FLAC-20201018/samples/CrashL/9-CrashL.flac"
+        },
+        {
+          "name": "50-high-tom-v1-1",
+          "pitch": 50,
+          "minVelocity": 1,
+          "maxVelocity": 53,
+          "ogg": "drums/50-high-tom-v1-1.ogg",
+          "mp3": "drums/50-high-tom-v1-1.mp3",
+          "sourceFile": "MuldjordKit SFZ+FLAC-20201018/samples/Tom1/2-Tom1.flac"
+        },
+        {
+          "name": "50-high-tom-v54-1",
+          "pitch": 50,
+          "minVelocity": 54,
+          "maxVelocity": 95,
+          "ogg": "drums/50-high-tom-v54-1.ogg",
+          "mp3": "drums/50-high-tom-v54-1.mp3",
+          "sourceFile": "MuldjordKit SFZ+FLAC-20201018/samples/Tom1/5-Tom1.flac"
+        },
+        {
+          "name": "50-high-tom-v96-1",
+          "pitch": 50,
+          "minVelocity": 96,
+          "maxVelocity": 127,
+          "ogg": "drums/50-high-tom-v96-1.ogg",
+          "mp3": "drums/50-high-tom-v96-1.mp3",
+          "sourceFile": "MuldjordKit SFZ+FLAC-20201018/samples/Tom1/10-Tom1.flac"
+        },
+        {
+          "name": "51-ride-1-v1-1",
+          "pitch": 51,
+          "minVelocity": 1,
+          "maxVelocity": 53,
+          "ogg": "drums/51-ride-1-v1-1.ogg",
+          "mp3": "drums/51-ride-1-v1-1.mp3",
+          "sourceFile": "MuldjordKit SFZ+FLAC-20201018/samples/RideR/3-RideR.flac"
+        },
+        {
+          "name": "51-ride-1-v54-1",
+          "pitch": 51,
+          "minVelocity": 54,
+          "maxVelocity": 95,
+          "ogg": "drums/51-ride-1-v54-1.ogg",
+          "mp3": "drums/51-ride-1-v54-1.mp3",
+          "sourceFile": "MuldjordKit SFZ+FLAC-20201018/samples/RideR/6-RideR.flac"
+        },
+        {
+          "name": "51-ride-1-v96-1",
+          "pitch": 51,
+          "minVelocity": 96,
+          "maxVelocity": 127,
+          "ogg": "drums/51-ride-1-v96-1.ogg",
+          "mp3": "drums/51-ride-1-v96-1.mp3",
+          "sourceFile": "MuldjordKit SFZ+FLAC-20201018/samples/RideR/9-RideR.flac"
+        },
+        {
+          "name": "52-china-v1-1",
+          "pitch": 52,
+          "minVelocity": 1,
+          "maxVelocity": 53,
+          "ogg": "drums/52-china-v1-1.ogg",
+          "mp3": "drums/52-china-v1-1.mp3",
+          "sourceFile": "MuldjordKit SFZ+FLAC-20201018/samples/China/3-China.flac"
+        },
+        {
+          "name": "52-china-v54-1",
+          "pitch": 52,
+          "minVelocity": 54,
+          "maxVelocity": 95,
+          "ogg": "drums/52-china-v54-1.ogg",
+          "mp3": "drums/52-china-v54-1.mp3",
+          "sourceFile": "MuldjordKit SFZ+FLAC-20201018/samples/China/6-China.flac"
+        },
+        {
+          "name": "52-china-v96-1",
+          "pitch": 52,
+          "minVelocity": 96,
+          "maxVelocity": 127,
+          "ogg": "drums/52-china-v96-1.ogg",
+          "mp3": "drums/52-china-v96-1.mp3",
+          "sourceFile": "MuldjordKit SFZ+FLAC-20201018/samples/China/11-China.flac"
+        },
+        {
+          "name": "53-ride-bell-v1-1",
+          "pitch": 53,
+          "minVelocity": 1,
+          "maxVelocity": 53,
+          "ogg": "drums/53-ride-bell-v1-1.ogg",
+          "mp3": "drums/53-ride-bell-v1-1.mp3",
+          "sourceFile": "MuldjordKit SFZ+FLAC-20201018/samples/RideRBell/3-RideRBell.flac"
+        },
+        {
+          "name": "53-ride-bell-v54-1",
+          "pitch": 53,
+          "minVelocity": 54,
+          "maxVelocity": 95,
+          "ogg": "drums/53-ride-bell-v54-1.ogg",
+          "mp3": "drums/53-ride-bell-v54-1.mp3",
+          "sourceFile": "MuldjordKit SFZ+FLAC-20201018/samples/RideRBell/5-RideRBell.flac"
+        },
+        {
+          "name": "53-ride-bell-v96-1",
+          "pitch": 53,
+          "minVelocity": 96,
+          "maxVelocity": 127,
+          "ogg": "drums/53-ride-bell-v96-1.ogg",
+          "mp3": "drums/53-ride-bell-v96-1.mp3",
+          "sourceFile": "MuldjordKit SFZ+FLAC-20201018/samples/RideRBell/8-RideRBell.flac"
+        },
+        {
+          "name": "55-splash-v1-1",
+          "pitch": 55,
+          "minVelocity": 1,
+          "maxVelocity": 53,
+          "ogg": "drums/55-splash-v1-1.ogg",
+          "mp3": "drums/55-splash-v1-1.mp3",
+          "sourceFile": "BLACK_PEARL_2023_repack/55-Zildjian-10-Splash-1.wav"
+        },
+        {
+          "name": "55-splash-v54-1",
+          "pitch": 55,
+          "minVelocity": 54,
+          "maxVelocity": 95,
+          "ogg": "drums/55-splash-v54-1.ogg",
+          "mp3": "drums/55-splash-v54-1.mp3",
+          "sourceFile": "BLACK_PEARL_2023_repack/55-Zildjian-10-Splash-3.wav"
+        },
+        {
+          "name": "55-splash-v96-1",
+          "pitch": 55,
+          "minVelocity": 96,
+          "maxVelocity": 127,
+          "ogg": "drums/55-splash-v96-1.ogg",
+          "mp3": "drums/55-splash-v96-1.mp3",
+          "sourceFile": "BLACK_PEARL_2023_repack/55-Zildjian-10-Splash-5.wav"
+        },
+        {
+          "name": "56-cowbell-v1-1",
+          "pitch": 56,
+          "minVelocity": 1,
+          "maxVelocity": 53,
+          "ogg": "drums/56-cowbell-v1-1.ogg",
+          "mp3": "drums/56-cowbell-v1-1.mp3",
+          "sourceFile": "BLACK_PEARL_2023_repack/56-Cowbell-1.wav"
+        },
+        {
+          "name": "56-cowbell-v54-1",
+          "pitch": 56,
+          "minVelocity": 54,
+          "maxVelocity": 95,
+          "ogg": "drums/56-cowbell-v54-1.ogg",
+          "mp3": "drums/56-cowbell-v54-1.mp3",
+          "sourceFile": "BLACK_PEARL_2023_repack/56-Cowbell-3.wav"
+        },
+        {
+          "name": "56-cowbell-v96-1",
+          "pitch": 56,
+          "minVelocity": 96,
+          "maxVelocity": 127,
+          "ogg": "drums/56-cowbell-v96-1.ogg",
+          "mp3": "drums/56-cowbell-v96-1.mp3",
+          "sourceFile": "BLACK_PEARL_2023_repack/56-Cowbell-5.wav"
+        },
+        {
+          "name": "57-crash-2-v1-1",
+          "pitch": 57,
+          "minVelocity": 1,
+          "maxVelocity": 53,
+          "ogg": "drums/57-crash-2-v1-1.ogg",
+          "mp3": "drums/57-crash-2-v1-1.mp3",
+          "sourceFile": "MuldjordKit SFZ+FLAC-20201018/samples/CrashR/3-CrashR.flac"
+        },
+        {
+          "name": "57-crash-2-v54-1",
+          "pitch": 57,
+          "minVelocity": 54,
+          "maxVelocity": 95,
+          "ogg": "drums/57-crash-2-v54-1.ogg",
+          "mp3": "drums/57-crash-2-v54-1.mp3",
+          "sourceFile": "MuldjordKit SFZ+FLAC-20201018/samples/CrashR/6-CrashR.flac"
+        },
+        {
+          "name": "57-crash-2-v96-1",
+          "pitch": 57,
+          "minVelocity": 96,
+          "maxVelocity": 127,
+          "ogg": "drums/57-crash-2-v96-1.ogg",
+          "mp3": "drums/57-crash-2-v96-1.mp3",
+          "sourceFile": "MuldjordKit SFZ+FLAC-20201018/samples/CrashR/11-CrashR.flac"
+        },
+        {
+          "name": "59-ride-2-v1-1",
+          "pitch": 59,
+          "minVelocity": 1,
+          "maxVelocity": 53,
+          "ogg": "drums/59-ride-2-v1-1.ogg",
+          "mp3": "drums/59-ride-2-v1-1.mp3",
+          "sourceFile": "MuldjordKit SFZ+FLAC-20201018/samples/RideL/3-RideL.flac"
+        },
+        {
+          "name": "59-ride-2-v54-1",
+          "pitch": 59,
+          "minVelocity": 54,
+          "maxVelocity": 95,
+          "ogg": "drums/59-ride-2-v54-1.ogg",
+          "mp3": "drums/59-ride-2-v54-1.mp3",
+          "sourceFile": "MuldjordKit SFZ+FLAC-20201018/samples/RideL/6-RideL.flac"
+        },
+        {
+          "name": "59-ride-2-v96-1",
+          "pitch": 59,
+          "minVelocity": 96,
+          "maxVelocity": 127,
+          "ogg": "drums/59-ride-2-v96-1.ogg",
+          "mp3": "drums/59-ride-2-v96-1.mp3",
+          "sourceFile": "MuldjordKit SFZ+FLAC-20201018/samples/RideL/10-RideL.flac"
+        }
+      ]
     }
   }
 }
