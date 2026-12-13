@@ -29,12 +29,15 @@ function buildUI() {
   });
 }
 
-function overlay(stage, target, entry) {
+/** Write Tauri's packaging overrides for the selected target. */
+export function packageOverlay(stage, target, entry) {
   const spec = specFor(target);
   const engine = path.join(ROOT, 'vendor/lilypond', `${entry.version}-${target}`);
   const ui = path.join(ROOT, 'packages/ui/dist-browser');
   const licenses = path.join(stage, 'materials/licenses');
   const config = {
+    // buildUI already generated the types and prepared dist-tauri.
+    build: { beforeBuildCommand: null },
     bundle: {
       resources: {
         [`${engine}${path.sep}`]: 'engine',
@@ -177,7 +180,7 @@ async function buildPackage(target) {
   fs.rmSync(stage, { recursive: true, force: true });
   fs.mkdirSync(stage, { recursive: true });
   const material = materials(stage, target, entry);
-  const config = overlay(stage, target, entry);
+  const config = packageOverlay(stage, target, entry);
   const tauri = path.join(
     ROOT,
     'packages/desktop/node_modules/.bin',
@@ -204,14 +207,17 @@ async function buildPackage(target) {
   fs.mkdirSync(artifactDir, { recursive: true });
   const files = [];
   if (spec.platform === 'macos') {
+    console.log('Checking bundled engine resources');
     const app = findApp(target);
     await normalizeEngine(app, target, entry);
     const installed = path.join(artifactDir, APP_BUNDLE);
     run('ditto', [app, installed]);
     const zip = path.join(artifactDir, `ossia_${APP_VERSION}_${spec.triple}.app.zip`);
+    console.log('Creating ZIP');
     run('ditto', ['-c', '-k', '--sequesterRsrc', '--keepParent', installed, zip]);
     files.push(zip);
     const disk = path.join(artifactDir, `ossia_${APP_VERSION}_${spec.triple}.dmg`);
+    console.log('Creating DMG');
     createDmg(artifactDir, installed, disk);
     files.push(disk);
   } else {

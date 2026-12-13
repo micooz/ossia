@@ -1,6 +1,12 @@
-name: Ossia update feed
+name: Publish mirror
 
 on:
+  workflow_call:
+    inputs:
+      sounds_tag:
+        description: Stage only the sound packs for this unpublished tag
+        required: true
+        type: string
   workflow_run:
     workflows: [Release]
     types: [completed]
@@ -15,14 +21,15 @@ permissions:
   contents: read
 
 concurrency:
-  group: ossia-update-publication
+  group: ${{ inputs.sounds_tag && 'ossia-sound-publication' || 'ossia-update-publication' }}
   cancel-in-progress: false
 
 jobs:
   publish:
     if: >-
       github.repository == 'micooz/ossia' &&
-      (github.event_name == 'workflow_dispatch' ||
+      ((github.event_name == 'push' && github.ref_type == 'tag' && inputs.sounds_tag == github.ref_name) ||
+      github.event_name == 'workflow_dispatch' ||
       (github.event.workflow_run.conclusion == 'success' &&
       github.event.workflow_run.event == 'push' &&
       github.event.workflow_run.head_repository.full_name == github.repository))
@@ -31,7 +38,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
         with:
-          ref: ${{ github.event.workflow_run.head_sha || inputs.tag }}
+          ref: ${{ github.event.workflow_run.head_sha || inputs.tag || github.sha }}
           fetch-depth: 0
       - uses: actions/setup-node@v7.1.0
         with:
@@ -43,11 +50,10 @@ jobs:
           cache: true
           install: false
       - run: pnpm install --frozen-lockfile
-      - name: Verify published release
+      - name: Verify release tag
         id: release
         env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.event.workflow_run.head_branch || inputs.tag }}
+          TAG: ${{ github.event.workflow_run.head_branch || inputs.tag || inputs.sounds_tag }}
           CHECKED_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
           set -euo pipefail
@@ -58,18 +64,21 @@ jobs:
             test "$(git rev-parse "refs/tags/$TAG^{}")" = "$CHECKED_SHA"
           fi
           test "$(git rev-parse HEAD)" = "$(git rev-parse "refs/tags/$TAG^{}")"
-          gh release view "$TAG" --json isDraft,body > release.json
-          test "$(jq -r .isDraft release.json)" = false
-          jq -er '.body | select(length > 0)' release.json > release-notes.md
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
           node scripts/release/tags.mjs current "$TAG"
-      - name: Download and verify release assets
-        if: steps.release.outputs.current == 'true'
+      - name: Build pinned sound archives
+        if: inputs.sounds_tag && steps.release.outputs.current == 'true'
+        run: node scripts/audio/packs.mjs "$RUNNER_TEMP/sounds"
+      - name: Download and verify published release
+        if: inputs.sounds_tag == '' && steps.release.outputs.current == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.release.outputs.tag }}
         run: |
           set -euo pipefail
+          gh release view "$TAG" --json isDraft,body > release.json
+          test "$(jq -r .isDraft release.json)" = false
+          jq -er '.body | select(length > 0)' release.json > release-notes.md
           mkdir release
           gh release download "$TAG" --dir release \
             --pattern 'ossia-darwin-arm64.zip' \
@@ -87,15 +96,15 @@ jobs:
           for asset in ossia-darwin-arm64.zip ossia-darwin-arm64.dmg ossia-darwin-amd64.zip ossia-darwin-amd64.dmg ossia-windows-amd64.exe; do
             grep -F "  $asset" SHA256SUMS | sha256sum --check
           done
-      - name: Check before updating Ossia feed
+      - name: Check before uploading to Ossia
         if: steps.release.outputs.current == 'true'
-        id: before-feed
+        id: before-upload
         env:
           TAG: ${{ steps.release.outputs.tag }}
         run: node scripts/release/tags.mjs current "$TAG"
-      - name: Publish Ossia update feed
-        if: steps.before-feed.outputs.current == 'true'
-        env:
+      - name: Publish and verify sound archives
+        if: inputs.sounds_tag && steps.before-upload.outputs.current == 'true'
+        env: &cos
           TAG: ${{ steps.release.outputs.tag }}
           OSSIA_RELEASES_URL: ${{ secrets.OSSIA_RELEASES_URL }}
           OSSIA_RELEASES_PREFIX: ${{ secrets.OSSIA_RELEASES_PREFIX }}
@@ -105,6 +114,10 @@ jobs:
           OSSIA_RELEASES_SECRET_KEY: ${{ secrets.OSSIA_RELEASES_SECRET_KEY }}
           OSSIA_RELEASES_SECURITY_TOKEN: ${{ secrets.OSSIA_RELEASES_SECURITY_TOKEN }}
           OSSIA_RELEASES_ACL: ${{ secrets.OSSIA_RELEASES_ACL }}
+        run: node scripts/release/sounds.mjs "$TAG" "$RUNNER_TEMP/sounds"
+      - name: Publish installers and update manifests
+        if: inputs.sounds_tag == '' && steps.before-upload.outputs.current == 'true'
+        env: *cos
         run: |
           set -euo pipefail
           test -n "$OSSIA_RELEASES_URL"

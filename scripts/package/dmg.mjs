@@ -48,6 +48,8 @@ export function detachDmg(mount, execute = run, wait = () => spawnSync('sleep', 
       execute('hdiutil', ['detach', mount]);
       return;
     } catch (error) {
+      // A previous detach can finish while hdiutil is reporting a failure.
+      if (error.status === 1 && !fs.statSync(mount, { throwIfNoEntry: false })) return;
       if (attempt === 4) throw error;
       wait();
     }

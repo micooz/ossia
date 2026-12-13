@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
+import COS from 'cos-nodejs-sdk-v5';
 import { test, vi } from 'vite-plus/test';
 
 import { soundPack, buildPacks, soundReleases } from '../../../scripts/audio/packs.mjs';
@@ -12,6 +15,59 @@ const { unzipSync } = createRequire(new URL('../../../packages/ui/package.json',
   'fflate',
 );
 const audio = new URL('../../../packages/ui/public/audio/', import.meta.url);
+
+vi.mock('cos-nodejs-sdk-v5', () => ({ default: vi.fn() }));
+
+test('pre-publication stages only new sound packs and verifies existing objects on retry', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'ossia-sounds-'));
+  const targets = [...new Map(soundReleases().map((r) => [r.id, r])).values()];
+  const tag = targets.at(-1).tag;
+  const objects = new Map();
+  const uploadFile = vi.fn(({ Key, FilePath }) => objects.set(Key, readFileSync(FilePath)));
+  COS.mockImplementation(function () {
+    return {
+      uploadFile,
+      headObject({ Key }) {
+        if (!objects.has(Key)) throw Object.assign(new Error('missing'), { statusCode: 404 });
+      },
+    };
+  });
+  try {
+    buildPacks(dir);
+    const sources = new Map();
+    for (const entry of targets) {
+      if (entry.tag === tag) continue;
+      const bytes = readFileSync(join(dir, entry.file));
+      objects.set(`dependencies/sounds/${entry.id}/${entry.revision}/${entry.file}`, bytes);
+      sources.set(
+        `https://github.com/micooz/ossia/releases/download/${entry.tag}/${entry.file}`,
+        bytes,
+      );
+    }
+    vi.stubGlobal('fetch', async (url) => {
+      const bytes = url.startsWith(OSSIA_SOURCE + '/')
+        ? objects.get(url.slice(OSSIA_SOURCE.length + 1))
+        : sources.get(url);
+      assert.ok(bytes, url);
+      return new Response(bytes);
+    });
+    await publishSounds(tag, dir, {});
+    assert.equal(uploadFile.mock.calls.length, targets.filter((r) => r.tag === tag).length);
+    uploadFile.mockClear();
+    await publishSounds(tag, dir, {});
+    const entry = targets.at(-1);
+    objects.set(
+      `dependencies/sounds/${entry.id}/${entry.revision}/${entry.file}`,
+      new Uint8Array(entry.size),
+    );
+    await assert.rejects(publishSounds(tag, dir, {}), /Sound checksum mismatch/);
+    assert.equal(uploadFile.mock.calls.length, 0);
+  } finally {
+    vi.unstubAllGlobals();
+    COS.mockReset();
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
 
 test('pinned sound packs preserve the complete mappings, recordings and notices', () => {
   const catalog = JSON.parse(readFileSync(new URL('manifest.json', audio), 'utf8'));

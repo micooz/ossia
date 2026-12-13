@@ -7,7 +7,7 @@ The release workflows expect the repository `micooz/ossia`, with `main` as the r
 - `DEEPSEEK_API_KEY` repository secret for bilingual release notes.
 - `OSSIA_RELEASES_URL`, `OSSIA_RELEASES_BUCKET`, `OSSIA_RELEASES_REGION`,
   `OSSIA_RELEASES_SECRET_ID` and `OSSIA_RELEASES_SECRET_KEY` repository secrets for
-  the Ossia update feed. `OSSIA_RELEASES_PREFIX`, `OSSIA_RELEASES_SECURITY_TOKEN`
+  the Ossia release mirror. `OSSIA_RELEASES_PREFIX`, `OSSIA_RELEASES_SECURITY_TOKEN`
   and `OSSIA_RELEASES_ACL` are optional secrets.
 
 Set the DeepSeek key without putting it in shell history:
@@ -56,9 +56,11 @@ the next beta or patch version is used.
    all platform builds use the generated documentation artifact.
 4. Each build installs or extracts its installable artifacts and runs the same
    packaged smoke check.
-5. The publish job creates a draft release and verifies its exact asset set.
-6. The publish job publishes the GitHub release as a Pre-release or Latest release.
-7. The separate `Ossia update feed` workflow verifies the published release and
+5. `Release` calls `Publish mirror` with `sounds_tag` to stage and verify
+   sound packs for the checked tag. This step leaves installer manifests untouched.
+6. The publish job creates a draft, verifies its exact asset set, publishes it
+   as a Pre-release or Latest release and checks both public sound sources.
+7. After `Release` succeeds, `Publish mirror` verifies the published release and
    uploads versioned assets for all targets, including the macOS DMG downloads.
    The EdgeOne function in `scripts/release/edge-latest.js` redirects each
    platform's `latest` download URL to the newest stable version in its manifest.
@@ -121,11 +123,11 @@ earlier entries for installed versions. If the planned tag changes, update
 the tag on unpublished entries only.
 
 Run `node scripts/audio/packs.mjs .bench/sounds` without a tag to reproduce and
-verify every current archive without changing the lock. The Release job adds
-only archives pinned to its own tag, verifies reused GitHub URLs and stages
-new immutable Ossia mirror objects before publication. Both public sources
-are checked against the pinned hashes after publication. Application updates
-continue to select the platform installer by its exact filename.
+verify every current archive without changing the lock. The pre-publication
+call builds the pinned archives from the tagged sources, uploads new immutable
+objects to the Ossia mirror and verifies reused GitHub URLs. Only archives
+pinned to this tag are attached to the GitHub release. Both public sources
+are checked against the pinned hashes after publication.
 
 ## Self-update
 
@@ -154,8 +156,8 @@ GitHub release, and third-party materials are included in each installation.
 Feed publication runs serially across workflow runs. Each target is updated
 individually. The uploader reads the current manifest from COS before merging,
 then uploads assets before the manifest using the COS global acceleration
-endpoint. If publication fails, rerun `Ossia update feed` or start it manually
-with `gh workflow run update-feed.yml --ref main -f tag=<tag>`. GitHub Release
+endpoint. If publication fails, rerun `Publish mirror` or start it manually
+with `gh workflow run publish-mirror.yml --ref main -f tag=<tag>`. GitHub Release
 remains available independently of the feed. An existing manifest entry cannot
 be replaced with a different installer digest under the same version.
 

@@ -456,10 +456,13 @@ async function uninstallWindows(root) {
 export async function verifyArtifacts(target, artifactDir, files, entry) {
   const spec = specFor(target);
   if (spec.platform === 'macos') {
+    console.log('Verifying app bundle');
     await verifyPayload(path.join(artifactDir, APP_BUNDLE), 'app bundle', entry);
     const disk = files.find((file) => file.endsWith('.dmg'));
+    console.log('Verifying DMG');
     await verifyDmg(disk, entry);
     const zip = files.find((file) => file.endsWith('.zip'));
+    console.log('Verifying ZIP');
     const root = temporaryDirectory('ossia-zip-');
     try {
       run('ditto', ['-x', '-k', zip, root]);
