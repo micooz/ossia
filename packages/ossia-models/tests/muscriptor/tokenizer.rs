@@ -35,6 +35,7 @@ fn instrument_group_round_trip() {
         assert_eq!(instrument_for_program(program), *name, "{name}");
     }
     assert_eq!(instrument_for_program(DRUM_PROGRAM), "drums");
+    assert_eq!(instrument_for_program(96), "program_96");
     assert_eq!(program_for_instrument("program_97"), Some(97));
     assert_eq!(instrument_class_ids(&["ACOUSTIC_PIANO"]), Ok(vec![0]));
     assert_eq!(instrument_class_ids(&["timp"]), Ok(vec![14]));
@@ -123,10 +124,53 @@ fn unlabelled_notes_use_a_unique_later_program() {
         decoder.push(token(event), &mut events);
     }
     decoder.finish(&mut events);
-    decoder.resolve_instruments(&mut events).unwrap();
+    assert_eq!(decoder.resolve_instruments(&mut events).unwrap(), 0);
     let notes = events_to_notes(&events);
     assert_eq!(notes.len(), 1);
     assert_eq!(notes[0].program, 40);
+}
+
+#[test]
+fn drum_program_does_not_make_the_only_melodic_program_ambiguous() {
+    let mut decoder = TokenDecoder::new(100);
+    let mut events = Vec::new();
+    decoder.start_chunk(0.0, None, &mut events);
+    for event in [
+        Event::Tie,
+        Event::Velocity(1),
+        Event::Pitch(74),
+        Event::Program(DRUM_PROGRAM),
+        Event::Pitch(36),
+        Event::Program(40),
+        Event::Pitch(65),
+    ] {
+        decoder.push(token(event), &mut events);
+    }
+    let (notes, omitted) = super::super::decoded_notes(decoder, events, 5.).unwrap();
+    assert_eq!(omitted, 0);
+    assert_eq!(
+        notes
+            .iter()
+            .map(|n| (n.program, n.pitch))
+            .collect::<Vec<_>>(),
+        [(40, 65), (40, 74), (DRUM_PROGRAM, 36)]
+    );
+}
+
+#[test]
+fn out_of_range_program_cannot_identify_a_part() {
+    let mut decoder = TokenDecoder::new(100);
+    let mut events = Vec::new();
+    decoder.start_chunk(0.0, None, &mut events);
+    for event in [
+        Event::Tie,
+        Event::Program(129),
+        Event::Velocity(1),
+        Event::Pitch(60),
+    ] {
+        decoder.push(token(event), &mut events);
+    }
+    assert!(super::super::decoded_notes(decoder, events, 5.).is_err());
 }
 
 #[test]
@@ -458,4 +502,47 @@ fn instrument_class_ids(names: &[impl AsRef<str>]) -> std::result::Result<Vec<u3
         }
     }
     Ok(ids)
+}
+
+#[test]
+fn ambiguous_pitches_keep_identified_parts_and_report_omissions_with_or_without_drums() {
+    for (programs, drums) in [
+        (vec![], vec![42, 36]),
+        (vec![(0, 60), (40, 60)], vec![42, 36]),
+        (vec![(0, 60), (40, 65)], vec![36]),
+        (vec![(0, 60), (40, 65)], vec![]),
+    ] {
+        let mut decoder = TokenDecoder::new(100);
+        let mut events = Vec::new();
+        decoder.start_chunk(0.0, None, &mut events);
+        for event in [Event::Tie, Event::Velocity(1), Event::Pitch(74)] {
+            decoder.push(token(event), &mut events);
+        }
+        for &(program, pitch) in &programs {
+            decoder.push(token(Event::Program(program)), &mut events);
+            decoder.push(token(Event::Pitch(pitch)), &mut events);
+        }
+        for &pitch in &drums {
+            decoder.push(token(Event::Drum(pitch)), &mut events);
+        }
+        let (notes, omitted) = super::super::decoded_notes(decoder, events, 5.).unwrap();
+        assert_eq!(omitted, 1);
+        assert_eq!(notes.len(), drums.len() + programs.len());
+        assert_eq!(notes.iter().filter(|n| n.is_drum).count(), drums.len());
+        assert_eq!(
+            notes
+                .iter()
+                .filter(|n| !n.is_drum)
+                .map(|n| (n.program, n.pitch))
+                .collect::<Vec<_>>(),
+            programs
+        );
+        let bytes = super::super::midi::notes_to_midi_bytes(&notes, omitted);
+        let midi = midly::Smf::parse(&bytes).unwrap();
+        let report = format!("{}1", ossia_types::MUSCRIPTOR_OMITTED_NOTES);
+        assert_eq!(
+            midi.tracks[0][0].kind,
+            midly::TrackEventKind::Meta(midly::MetaMessage::Text(report.as_bytes()))
+        );
+    }
 }

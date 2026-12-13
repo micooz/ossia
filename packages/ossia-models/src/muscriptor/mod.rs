@@ -14,6 +14,25 @@ use ort::{
 };
 use std::{path::PathBuf, time::Instant};
 
+fn decoded_notes(
+    mut td: tokenizer::TokenDecoder,
+    mut events: Vec<tokenizer::NoteEvent>,
+    duration: f64,
+) -> Result<(Vec<tokenizer::Note>, usize)> {
+    td.finish(&mut events);
+    let omitted = td.resolve_instruments(&mut events)?;
+    let mut notes = tokenizer::events_to_notes(&events);
+    notes.retain(|note| note.onset < duration);
+    for note in &mut notes {
+        note.offset = note.offset.min(duration);
+    }
+    notes.retain(|note| note.offset > note.onset);
+    if notes.is_empty() {
+        return Err(anyhow!("MuScriptor found no notes in this audio"));
+    }
+    Ok((notes, omitted))
+}
+
 fn spectrogram(samples: &[f32]) -> Vec<f32> {
     const N: usize = 2048;
     const M: usize = 512;
@@ -202,19 +221,8 @@ pub fn run(args: &[std::ffi::OsString]) -> Result<()> {
             t.elapsed().as_secs_f32()
         );
     }
-    td.finish(&mut events);
-    td.resolve_instruments(&mut events)?;
-    let duration = samples.len() as f64 / 16_000.0;
-    let mut notes = tokenizer::events_to_notes(&events);
-    notes.retain(|note| note.onset < duration);
-    for note in &mut notes {
-        note.offset = note.offset.min(duration);
-    }
-    notes.retain(|note| note.offset > note.onset);
-    if notes.is_empty() {
-        return Err(anyhow!("MuScriptor found no notes in this audio"));
-    }
-    std::fs::write(output_path, midi::notes_to_midi_bytes(&notes))?;
+    let (notes, omitted) = decoded_notes(td, events, samples.len() as f64 / 16_000.0)?;
+    std::fs::write(output_path, midi::notes_to_midi_bytes(&notes, omitted))?;
     println!(
         "notes={} total_sec={:.2}",
         notes.len(),

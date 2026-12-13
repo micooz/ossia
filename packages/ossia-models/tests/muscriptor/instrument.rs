@@ -20,7 +20,11 @@ fn groups_and_token_mask_follow_selected_instruments() {
     assert!(c.allows(violin.unwrap()));
     assert!(!c.allows(piano.unwrap()));
     assert!(c.allows(drum.unwrap()));
-    assert_eq!(c.single_program(), None);
+    assert_eq!(c.single_program(), Some(40));
+    let ensemble = InstrumentCondition::parse(Some(&r#"["violin","acoustic_piano"]"#.into()))
+        .unwrap()
+        .unwrap();
+    assert_eq!(ensemble.single_program(), None);
     let piano = InstrumentCondition::parse(Some(&r#"["acoustic_piano"]"#.into()))
         .unwrap()
         .unwrap();
@@ -29,6 +33,10 @@ fn groups_and_token_mask_follow_selected_instruments() {
         .unwrap()
         .unwrap();
     assert_eq!(drums.single_program(), None);
+    assert!(drums.allows(drum.unwrap()));
+    assert!(!drums.allows(1064)); // melodic pitch 60
+    assert!(c.allows(1064));
+    assert!(drums.allows(1133)); // velocity
     assert!(InstrumentCondition::parse(Some(&r#"["unknown"]"#.into())).is_err());
     assert!(InstrumentCondition::parse(Some(&"[]".into())).is_err());
 }

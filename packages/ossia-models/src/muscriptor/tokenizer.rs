@@ -130,7 +130,8 @@ pub fn instrument_for_program(program: i32) -> String {
     let groups = group_program_map();
     for (name, gid) in GROUP_NAMES.iter() {
         if let Some(programs) = groups.get(*gid as usize) {
-            if programs.first() == Some(&program) {
+            // The drums conditioning ID overlaps a melodic singleton group.
+            if *name != "drums" && programs.first() == Some(&program) {
                 return name.to_string();
             }
         }
@@ -200,29 +201,44 @@ pub struct TokenDecoder {
 }
 
 impl TokenDecoder {
-    /// Resolve notes missing a program only when the decoded stream identifies one instrument.
-    pub fn resolve_instruments(&self, events: &mut [NoteEvent]) -> anyhow::Result<()> {
+    /// Recover unlabelled notes from a unique melodic program, or count omissions.
+    pub fn resolve_instruments(&self, events: &mut Vec<NoteEvent>) -> anyhow::Result<usize> {
         if !self.has_unknown_notes {
-            return Ok(());
+            return Ok(0);
         }
-        if self.observed_programs.len() != 1
-            || !self
-                .observed_programs
-                .iter()
-                .all(|program| (0..128).contains(program))
-        {
-            anyhow::bail!("MuScriptor omitted the instrument for some notes; select a single instrument and transcribe again");
-        }
-        let program = *self.observed_programs.iter().next().unwrap();
-        let instrument = instrument_for_program(program);
-        for event in events {
-            if let NoteEvent::Start(note) = event {
-                if note.instrument == UNKNOWN_INSTRUMENT {
-                    note.instrument.clone_from(&instrument);
+        if self.observed_programs.len() == 1 {
+            let instrument = instrument_for_program(*self.observed_programs.iter().next().unwrap());
+            for event in events {
+                if let NoteEvent::Start(note) = event {
+                    if note.instrument == UNKNOWN_INSTRUMENT {
+                        note.instrument.clone_from(&instrument);
+                    }
                 }
             }
+            return Ok(0);
         }
-        Ok(())
+
+        // Drop both events for each unassignable note, counting it only once.
+        let mut unknown = std::collections::HashSet::new();
+        events.retain(|event| match event {
+            NoteEvent::Start(note) if note.instrument == UNKNOWN_INSTRUMENT => {
+                unknown.insert(note.index);
+                false
+            }
+            NoteEvent::End { start_index, .. } => !unknown.contains(start_index),
+            _ => true,
+        });
+        if events.is_empty() {
+            anyhow::bail!("MuScriptor omitted the instrument for some notes; select a single instrument and transcribe again");
+        }
+        Ok(unknown.len())
+    }
+
+    fn set_program(&mut self, program: i32) {
+        if (0..DRUM_PROGRAM).contains(&program) {
+            self.observed_programs.insert(program);
+        }
+        self.program_state = (0..=DRUM_PROGRAM).contains(&program).then_some(program);
     }
 
     /// Use the selected instrument until the model emits a program token.
@@ -346,10 +362,7 @@ impl TokenDecoder {
                         });
                     }
                 }
-                Event::Program(p) => {
-                    self.observed_programs.insert(p);
-                    self.program_state = Some(p);
-                }
+                Event::Program(p) => self.set_program(p),
                 Event::Pitch(pitch) => {
                     let program = self.program_state.unwrap_or(UNKNOWN_PROGRAM);
                     let key = (program, pitch);
@@ -385,10 +398,7 @@ impl TokenDecoder {
                     self.tick_state = self.start_tick + v as i64;
                 }
             }
-            Event::Program(p) => {
-                self.observed_programs.insert(p);
-                self.program_state = Some(p);
-            }
+            Event::Program(p) => self.set_program(p),
             Event::Velocity(v) => self.velocity_state = Some(v),
             Event::Drum(pitch) => {
                 let time = self.tick_state as f64 / self.frame_rate;

@@ -9,12 +9,11 @@ pub(super) struct InstrumentCondition {
 }
 
 impl InstrumentCondition {
-    /// Return the program only when the selected instrument is unambiguous.
+    /// Drum tokens are separate, so only melodic programs can label a pitch.
     pub fn single_program(&self) -> Option<i32> {
-        if self.groups.len() == 1 && !self.drums {
-            self.programs.first().copied()
-        } else {
-            None
+        match self.programs.as_slice() {
+            [program] => Some(*program),
+            _ => None,
         }
     }
 
@@ -50,6 +49,7 @@ impl InstrumentCondition {
         match tokenizer::decode_token(id as u32) {
             Some(Event::Program(program)) => self.programs.contains(&program),
             Some(Event::Drum(_)) => self.drums,
+            Some(Event::Pitch(_)) => !self.programs.is_empty(),
             _ => true,
         }
     }

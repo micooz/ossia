@@ -2,7 +2,7 @@
 use ossia_types::MuscriptorVariant;
 use std::path::{Path, PathBuf};
 
-pub const ADAPTER_VERSION: &str = "2";
+pub const ADAPTER_VERSION: &str = "4";
 pub const VARIANTS: [MuscriptorVariant; 3] = [
     MuscriptorVariant::SmallFp32,
     MuscriptorVariant::MediumFp16,

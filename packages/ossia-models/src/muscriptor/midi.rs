@@ -3,6 +3,7 @@
 //! ordering, channel assignment, running status and end-of-track handling.
 
 use super::tokenizer::{Note, DRUM_PROGRAM};
+use ossia_types::{is_percussion_channel, GM_PERCUSSION_CHANNEL};
 
 const TICKS_PER_BEAT: u32 = 480;
 const TEMPO_US: f64 = 500_000.; // 120 bpm
@@ -34,7 +35,7 @@ fn push_varlen(out: &mut Vec<u8>, mut value: u64) {
 }
 
 /// Serialize notes to a single-track (format 0) MIDI file.
-pub fn notes_to_midi_bytes(notes: &[Note]) -> Vec<u8> {
+pub fn notes_to_midi_bytes(notes: &[Note], omitted: usize) -> Vec<u8> {
     // Notes to on/off events; drums get only an onset here...
     let mut events = Vec::with_capacity(notes.len() * 2);
     for note in notes {
@@ -76,6 +77,12 @@ pub fn notes_to_midi_bytes(notes: &[Note]) -> Vec<u8> {
     });
 
     let mut track: Vec<u8> = Vec::new();
+    if omitted != 0 {
+        let message = format!("{}{omitted}", ossia_types::MUSCRIPTOR_OMITTED_NOTES);
+        track.extend_from_slice(&[0, 0xff, 1]);
+        push_varlen(&mut track, message.len() as u64);
+        track.extend_from_slice(message.as_bytes());
+    }
     let mut running_status: Option<u8> = None;
     let mut push_message = |track: &mut Vec<u8>, delta: u64, status: u8, data: &[u8]| {
         push_varlen(track, delta);
@@ -89,7 +96,8 @@ pub fn notes_to_midi_bytes(notes: &[Note]) -> Vec<u8> {
     // Programs are assigned channels 0-8, 10-15 in order of first appearance;
     // drums always use channel 9. Overflow falls back to channel 15.
     let mut program_to_channel: std::collections::HashMap<i32, u8> = Default::default();
-    let mut available_channels: std::collections::VecDeque<u8> = (0..9).chain(10..16).collect();
+    let mut available_channels: std::collections::VecDeque<u8> =
+        (0..16).filter(|&ch| !is_percussion_channel(ch)).collect();
     let mut drums_initialized = false;
     let mut current_tick = 0i64;
     for ev in &events {
@@ -101,11 +109,11 @@ pub fn notes_to_midi_bytes(notes: &[Note]) -> Vec<u8> {
             Some(&ch) => ch,
             None if ev.program == DRUM_PROGRAM || ev.is_drum => {
                 if !drums_initialized {
-                    push_message(&mut track, delta_tick, 0xc9, &[0]);
+                    push_message(&mut track, delta_tick, 0xc0 | GM_PERCUSSION_CHANNEL, &[0]);
                     delta_tick = 0;
                     drums_initialized = true;
                 }
-                9
+                GM_PERCUSSION_CHANNEL
             }
             None => {
                 let ch = available_channels.pop_front().unwrap_or(15);

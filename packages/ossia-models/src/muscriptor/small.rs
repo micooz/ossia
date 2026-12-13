@@ -104,18 +104,10 @@ pub(super) fn run(args: &[OsString]) -> Result<()> {
         }
         crate::audio_progress::report(chunk + 1, chunks)?;
     }
-    tokens.finish(&mut events);
-    tokens.resolve_instruments(&mut events)?;
-    let duration = samples.len() as f64 / 16000.0;
-    let mut notes = tokenizer::events_to_notes(&events);
-    notes.retain(|note| note.onset < duration);
-    for note in &mut notes {
-        note.offset = note.offset.min(duration);
-    }
-    notes.retain(|note| note.offset > note.onset);
-    if notes.is_empty() {
-        return Err(anyhow!("MuScriptor found no notes in this audio"));
-    }
-    std::fs::write(PathBuf::from(&args[2]), midi::notes_to_midi_bytes(&notes))?;
+    let (notes, omitted) = super::decoded_notes(tokens, events, samples.len() as f64 / 16_000.0)?;
+    std::fs::write(
+        PathBuf::from(&args[2]),
+        midi::notes_to_midi_bytes(&notes, omitted),
+    )?;
     Ok(())
 }

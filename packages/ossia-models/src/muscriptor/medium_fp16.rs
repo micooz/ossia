@@ -147,19 +147,8 @@ pub(super) fn run(args: &[OsString]) -> Result<()> {
             t.elapsed().as_secs_f32()
         );
     }
-    td.finish(&mut events);
-    td.resolve_instruments(&mut events)?;
-    let duration = samples.len() as f64 / 16_000.0;
-    let mut notes = tokenizer::events_to_notes(&events);
-    notes.retain(|note| note.onset < duration);
-    for note in &mut notes {
-        note.offset = note.offset.min(duration);
-    }
-    notes.retain(|note| note.offset > note.onset);
-    if notes.is_empty() {
-        return Err(anyhow!("MuScriptor found no notes in this audio"));
-    }
-    std::fs::write(output_path, midi::notes_to_midi_bytes(&notes))?;
+    let (notes, omitted) = super::decoded_notes(td, events, samples.len() as f64 / 16_000.0)?;
+    std::fs::write(output_path, midi::notes_to_midi_bytes(&notes, omitted))?;
     println!(
         "notes={} total_sec={:.2}",
         notes.len(),
