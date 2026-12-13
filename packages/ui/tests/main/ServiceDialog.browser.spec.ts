@@ -2,6 +2,55 @@ import { expect, test } from '@playwright/test';
 
 import { mockManagement } from './management.ts';
 
+test('automatic startup updates the badge even if an older status poll finishes later', async ({
+  page,
+}) => {
+  await page.clock.install({ time: new Date('2026-11-20T08:00:00Z') });
+  await page.clock.pauseAt(new Date('2026-11-20T08:00:01Z'));
+  await mockManagement(page);
+  await page.goto('/main.html');
+  await expect(page.getByRole('button', { name: '服务未连接' })).toBeVisible();
+  await page.evaluate(() => {
+    type Bridge = { invoke: (command: string, args?: unknown) => Promise<unknown> };
+    const host = window as Window & { __TAURI_INTERNALS__?: Bridge; releasePoll?: () => void };
+    const bridge = host.__TAURI_INTERNALS__!;
+    const invoke = bridge.invoke;
+    bridge.invoke = async (command, args) => {
+      const result = await invoke(command, args);
+      if (command === 'management_status') {
+        await new Promise<void>((resolve) => {
+          host.releasePoll = resolve;
+        });
+      }
+      return result;
+    };
+  });
+  await page.clock.runFor(2000);
+  await page.evaluate(async () => {
+    const host = window as Window & {
+      emitRuntimeStarted?: () => Promise<void>;
+      releasePoll?: () => void;
+    };
+    await host.emitRuntimeStarted!();
+    host.releasePoll!();
+  });
+  await expect(page.getByRole('button', { name: '服务运行中' })).toBeVisible();
+});
+
+test('manual startup uses the returned snapshot without another status call', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-11-20T08:00:00Z') });
+  await page.clock.pauseAt(new Date('2026-11-20T08:00:01Z'));
+  await mockManagement(page);
+  await page.goto('/main.html');
+  await page.getByRole('button', { name: '服务未连接' }).click();
+  await page.getByRole('button', { name: '启动服务' }).click();
+  await expect(page.getByRole('button', { name: '停止服务' })).toBeVisible();
+  const calls = await page.evaluate(
+    () => (window as Window & { managementCommands?: string[] }).managementCommands ?? [],
+  );
+  expect(calls.slice(calls.indexOf('management_start'))).not.toContain('management_status');
+});
+
 test('keeps startup errors beside the retry button even in a narrow window', async ({ page }) => {
   await mockManagement(page);
   await page.goto('/main.html');

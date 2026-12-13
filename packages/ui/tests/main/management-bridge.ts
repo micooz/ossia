@@ -146,7 +146,7 @@ export function installManagementBridge(raw: string, createModels: typeof create
       }
       const modelResult = await models.invoke(command, args);
       if (modelResult !== undefined) return modelResult;
-      if (command === 'management_status') return status;
+      if (command === 'management_status') return structuredClone(status);
       if (command === 'management_storage_status') return status.runtime ? storage : null;
       if (command === 'management_storage_cleanup') {
         const report: StorageCleanupReport = {
@@ -332,6 +332,7 @@ export function installManagementBridge(raw: string, createModels: typeof create
     openedScores?: string[];
     openedLinks?: string[];
     emitLanguage?: (language: string) => void;
+    emitRuntimeStarted?: () => Promise<void>;
     setScores?: (scores: ManagementScoreSummary[]) => void;
     setScorePreview?: (documentId: string, outcome: ManagementScorePreview) => void;
     finishAgentDetection?: () => void;
@@ -352,6 +353,11 @@ export function installManagementBridge(raw: string, createModels: typeof create
     const handler = eventHandlers.get('ui-language-changed');
     if (handler)
       callbacks.get(handler)?.({ event: 'ui-language-changed', id: 1, payload: language });
+  };
+  ownWindow.emitRuntimeStarted = async () => {
+    const snapshot = await internals.invoke('management_start');
+    const handler = eventHandlers.get('runtime-started');
+    if (handler) callbacks.get(handler)?.({ event: 'runtime-started', id: 1, payload: snapshot });
   };
   ownWindow.managementCommands = commands;
   ownWindow.managementAgentChanges = agentChanges;

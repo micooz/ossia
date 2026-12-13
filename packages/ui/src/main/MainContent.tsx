@@ -134,6 +134,7 @@ export function MainContent({ native, preferences, setPreferences, notify }: Mai
   const pendingAgentIds = useRef(new Set<string>());
   const agentQueue = useRef(Promise.resolve());
   const agentRequest = useRef(0);
+  const statusRequest = useRef<symbol | null>(null);
   const previousPage = useRef(page);
   const [error, setError] = useState('');
   const [working, setWorking] = useState(false);
@@ -183,11 +184,22 @@ export function MainContent({ native, preferences, setPreferences, notify }: Mai
 
   async function refreshStatus() {
     if (!native) return;
+    const request = Symbol();
+    statusRequest.current = request;
     try {
-      setState(await invoke<ManagementSnapshot>('management_status'));
+      const next = await invoke<ManagementSnapshot>('management_status');
+      if (request === statusRequest.current) setState(next);
     } catch (caught) {
-      notify(describe(caught), 'error');
+      if (request === statusRequest.current) notify(describe(caught), 'error');
+    } finally {
+      if (request === statusRequest.current) statusRequest.current = null;
     }
+  }
+
+  function runtimeStarted(snapshot: ManagementSnapshot) {
+    // Ignore a disconnected snapshot requested before the startup handshake.
+    statusRequest.current = null;
+    setState(snapshot);
   }
 
   useEffect(() => {
@@ -201,8 +213,17 @@ export function MainContent({ native, preferences, setPreferences, notify }: Mai
     void listen<{ message?: string }>('runtime-start-failed', (event) => {
       if (live) notify(event.payload.message ?? JSON.stringify(event.payload), 'error');
     }).then((dispose) => disposers.push(dispose));
-    void refreshStatus();
-    const timer = window.setInterval(() => void refreshStatus(), 2000);
+    void listen<ManagementSnapshot>('runtime-started', (event) => {
+      if (live) runtimeStarted(event.payload);
+    }).then((dispose) => {
+      if (!live) return dispose();
+      disposers.push(dispose);
+      // The backend may have finished starting before the listener was registered.
+      void refreshStatus();
+    });
+    const timer = window.setInterval(() => {
+      if (!statusRequest.current) void refreshStatus();
+    }, 2000);
     return () => {
       live = false;
       for (const dispose of disposers) dispose();
@@ -252,8 +273,12 @@ export function MainContent({ native, preferences, setPreferences, notify }: Mai
     setWorking(true);
     setError('');
     try {
-      await invoke(command);
-      await refreshStatus();
+      if (command === 'management_start') {
+        runtimeStarted(await invoke<ManagementSnapshot>(command));
+      } else {
+        await invoke(command);
+        await refreshStatus();
+      }
       notify(
         command === 'management_start' ? t('serviceStartedToast') : t('serviceStoppedToast'),
         'success',

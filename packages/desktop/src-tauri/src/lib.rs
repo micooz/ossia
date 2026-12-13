@@ -106,7 +106,14 @@ fn ensure_model_update_backend(home: &std::path::Path) -> Result<()> {
 }
 
 async fn snapshot(config: &server::Config) -> ManagementSnapshot {
-    let (runtime, error) = match ipc::connect(&config.home).await {
+    snapshot_from_discovery(config, ipc::connect(&config.home).await)
+}
+
+fn snapshot_from_discovery(
+    config: &server::Config,
+    discovery: Result<ipc::Discovery>,
+) -> ManagementSnapshot {
+    let (runtime, error) = match discovery {
         Ok(discovery) => (Some(discovery.runtime), None),
         // Discovery may not exist yet during startup, or after an intentional stop.
         Err(error) if error.code == ErrorCode::RuntimeUnavailable => (None, None),
@@ -280,11 +287,18 @@ fn start_runtime(app: tauri::AppHandle, config: Result<server::Config>, manageme
                 return;
             }
         };
-        if let Err(error) =
-            server::ensure_runtime_owned(&config, &executable, std::process::id()).await
-        {
-            eprintln!("ossia: cannot start local backend: {error}");
-            let _ = app.emit("runtime-start-failed", error);
+        match server::ensure_runtime_owned(&config, &executable, std::process::id()).await {
+            Ok(discovery) => {
+                let _ = app.emit_to(
+                    window::LABEL,
+                    "runtime-started",
+                    snapshot_from_discovery(&config, Ok(discovery)),
+                );
+            }
+            Err(error) => {
+                eprintln!("ossia: cannot start local backend: {error}");
+                let _ = app.emit("runtime-start-failed", error);
+            }
         }
     });
 }
@@ -360,8 +374,8 @@ async fn management_start(state: tauri::State<'_, Management>) -> Result<Managem
         ));
     }
     let executable = std::env::current_exe().map_err(storage)?;
-    server::ensure_runtime_owned(&config, &executable, std::process::id()).await?;
-    Ok(snapshot(&config).await)
+    let discovery = server::ensure_runtime_owned(&config, &executable, std::process::id()).await?;
+    Ok(snapshot_from_discovery(&config, Ok(discovery)))
 }
 
 #[tauri::command]
