@@ -18,10 +18,17 @@ meter map or ambiguous timing may expose `measure: null`; never treat a missing
 number as measure one.
 
 `pitchTokens` preserve the literal source note tokens, including duration and
-articulation text. `pitches` are the sounding MIDI pitches predicted from the
-source. Performance notes use `pitchName`, which is a canonical sharp spelling;
-it cannot distinguish enharmonic spellings such as F♯ and G♭. Use source
-`pitchTokens` when spelling matters.
+articulation text. For pitched instruments, `pitches` predict sounding MIDI
+pitches. Performance `pitchName` uses a canonical sharp spelling. Use the
+source to distinguish F♯ from G♭ or to check a transposing part.
+
+For a written event with `unpitched` sounds, match them to `pitchTokens`
+in written order. The `pitches` array sorts MIDI trigger keys numerically.
+For example, `<hh sn>` lists hi-hat then snare but gives keys `[38, 42]`.
+Identify each sound by `id`, using `name` or `nameZh` for display. Exclude
+these events from key, chord and range analysis. Compare hits by channel,
+key and onset. Check the source for techniques that share a key. A short MIDI gate
+alone cannot establish the written rhythm or the length of a sound’s decay.
 
 Source evidence can be partial when the LilyPond input uses constructs outside
 the verified analysis subset. `\transpose`, `\relative`, `\tempo` and

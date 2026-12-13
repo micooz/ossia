@@ -10,10 +10,11 @@ each linked path and resolving links relative to the containing document.
 - [MCP and CLI](guide/mcp-cli.md): transport, commands and schemas.
 - [Skills](guide/skills.md): skill discovery and management.
 - [Create and edit](guide/editing.md): score creation, selections, user
-  annotations, freehand drawings, editing, library titles, Jianpu and LilyPond
-  reference.
+  annotations, freehand drawings, editing, library titles, instrumental parts, Jianpu
+  and LilyPond reference.
 - [Import and transcription](guide/import.md): supported inputs, conversion,
-  remote score transcription, import reports and validation.
+  selecting instruments from MIDI or audio, remote score transcription,
+  import reports and validation.
 - [Evidence and checks](guide/evidence.md): musical evidence, expectations,
   reference comparisons, existing-version review and paged job results.
 - [History and deletion](guide/library.md): history, restoration, trash and

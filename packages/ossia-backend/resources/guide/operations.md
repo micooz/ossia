@@ -5,11 +5,10 @@
 Use paged evidence when event details are needed. For a version or a job without
 stored analysis, use `ossia_evidence`. Submit interrupted work again.
 
-For live import, conversion and export progress, poll `ossia_job`. `completed`
-and `total` apply only to the current phase: audio transcription counts
-inference windows, Copisteria counts recognized pages, SVG/PNG export counts
-generated pages, and WAV rendering reports a percentage out of 100. Counts may
-be null; do not infer a percentage without them or a remaining time from them.
+For live import, conversion and export progress, poll `ossia_job`. Interpret
+`completed` and `total` within the current phase. Units vary by service and
+operation, for example pages, audio windows or a percentage. Counts may be
+null. Do not infer a percentage without them or estimate time remaining.
 `audioTranscriptionReused` indicates that a validated cached MIDI was reused.
 Report the phase, elapsed time and cache reuse when relevant. Use `job.state` to
 determine whether the job has finished; progress updates do not end the wait.

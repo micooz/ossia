@@ -38,46 +38,74 @@ notation. Choose `lilypond` (the default) or the experimental `ossia`
 converter. The Ossia converter may omit notation or layout; review the loss
 report and rendered score, and reuse options when confirming.
 
+For unpitched parts, follow each note's instrument reference and check its sound
+against the source. Compare staff position and notehead separately. Flag
+ambiguous mappings, including unpitched notes with only a display position.
+A clef alone cannot identify the instrument.
+
 ### MIDI (`.mid`, `.midi`)
 
-MIDI and WAV transcribed to MIDI use Ossia notation by default. When Beat This!
-is available, it analyzes the original WAV or synthesized piano audio for MIDI;
-otherwise the MIDI timing grid is used. The MIDI grid does not infer pickups.
-The report's `modelsUsed` lists models in pipeline order, including cached output
-and models run before fallback. An empty list means none; an absent list is unknown.
+Ossia notation is the default for MIDI, including MIDI produced by audio
+transcription. Check the report for the timing source. The MIDI grid does
+not infer pickups. `modelsUsed` lists models in pipeline order, including
+cached results and models run before fallback. An empty list means none.
+An absent list means unknown.
 
-Use `midiNotation` with `engine: "ossia"` when a known beat source, time
-signature, score start or pickup should guide transcription. A fixed time
-signature replaces meter changes. Consult the tool schema for options and reuse
-them when confirming an import.
+Use `midiNotation` with `engine: "ossia"` for part selection or to specify
+a beat source, meter, score start or pickup. A fixed meter replaces meter
+changes. Reuse the same options when confirming. If the user requests
+another engine, check its availability and supported options first.
 
-For piano performance MIDI, `midiNotation: {"engine":"duet"}` selects the
-optional DuET score model; enable it in **Model services → Audio transcription**
-first. It infers notation from MIDI, not directly from audio, and does not accept
-beat source, meter, start or pickup overrides. Review rhythm and staff assignment.
+#### Select parts for notation
 
-MuScriptor may label its broader flutes category with the piccolo MIDI program;
-that label alone does not identify the source instrument.
+Before filtering, page through `ossia_midi_notes` with `nextOffset`. Match
+attacks by track, channel, program and family. A track may contain several
+instruments. For unpitched notes, check the sound ID and name. A generic
+label such as `Percussion 82` identifies only a key.
+
+Use Ossia notation and omit `partSelection` to keep the ensemble. For example,
+to keep bass and percussion except for guide track 3, pass this `midiNotation`.
+
+```json
+{
+  "engine": "ossia",
+  "partSelection": {
+    "include": { "families": ["bass", "percussion"] },
+    "exclude": { "tracks": [3] }
+  }
+}
+```
+
+Indices are zero-based. Channel 9 matches the `percussion` family, never a
+melodic program. Match any value within a field and every specified field.
+Exclusions win. Consult the tool schema for allowed values.
+
+Check first entrances against the original bar grid and verify written
+transposition separately from playback. Report missing parts, unmapped sounds,
+sample substitutions and timing conflicts. A program assigned during audio
+transcription may represent a whole instrument family.
 
 ### Audio (`.wav`)
 
-When transcription produces MIDI, the notation options above apply. Call
-`ossia_model_services` to select a ready `audio_transcription` service that
-supports the input and requested options; honor the user's choice. Wait for one
-model to finish before trying another, and tell the user before sending audio to
-a remote service. If none is ready, direct the user to **Model services → Audio
-transcription**; MCP and CLI cannot change settings. Query each selected model's
-details for its limitations and license.
+Call `ossia_model_services` to find a ready `audio_transcription` service
+that supports the input and requested options. Honor the user's choice.
+Check the service details for limitations and licensing. If none qualifies,
+explain what is missing and direct the user to **Model services → Audio
+transcription**. MCP and CLI cannot change settings. Notify the user before
+sending audio to a remote service. Wait for one job to finish before trying
+another.
 
-`audioOptions.instruments` describes the complete set of instrument categories in
-the recording, not the desired output. Leave it unset when unknown or incomplete;
-do not guess. Reuse the options for confirmation. A retry reuses the original
-transcription and model; if an unconfirmed result has been cleaned up, transcribe
-again.
+For part extraction, verify that the service supports multi-instrument
+transcription and part selection. Apply `midiNotation.partSelection` to the
+transcribed MIDI as above. Supply `audioOptions.instruments` only if the
+service accepts it and the complete instrumentation is known. Reuse the
+same service and options for confirmation. If the cached result has been
+cleaned up, transcribe again.
 
-Use `ossia_midi_notes` on the report's `audioSource`, following `nextOffset`, and
-compare the draft with the source audio when possible. Check meter, rhythm,
-voices and playback. If you cannot analyze the audio, say so.
+If the report provides MIDI in `audioSource`, inspect it with `ossia_midi_notes`
+and follow `nextOffset`. Report any count of omitted notes. Check the meter,
+rhythm, voices and playback against the recording. Uniform velocities cannot
+establish accents. If you cannot analyze the audio, say so.
 
 ### Image and PDF (`.pdf`, `.png`, `.jpg`, `.jpeg`, `.tif`, `.tiff`)
 

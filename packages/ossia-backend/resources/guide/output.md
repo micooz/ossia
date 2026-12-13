@@ -37,6 +37,10 @@ within a piano or grand staff part. The receiving editor reflows the score.
 Unsupported notation returns an error naming the feature, such as a second
 movement, after-grace notes or a voice moving between separate parts.
 
+For unpitched parts, verify sounds and rhythms as well as noteheads, stems and
+display positions. MusicXML `midi-unpitched` counts from one, so a kick on MIDI
+key 36 has value 37. Check the mapping in the receiving editor when possible.
+
 ### PDF (`pdf`)
 
 An open password can restrict access to the exported document.
@@ -59,10 +63,17 @@ A measure range crossing pages merges matches on each page.
 ### MIDI (`midi`)
 
 MIDI preserves channel, controller, program, SysEx, tempo and time-signature events.
+Check the exported programs against the intended instruments. A part may
+receive a different channel after extraction. Verify percussion keys and
+onsets on General MIDI channel 10 separately from pitched notes.
 
 ### WAV (`wav`)
 
 Uses the score page's playback mix. Its release tail may extend beyond the range end.
+Check the actual sample assigned to each part. Some MIDI programs have no
+matching built-in sound.
+Listen for the balance between parts and the decay of the final notes.
+State whether the audio was actually heard.
 
 ### Audio range
 

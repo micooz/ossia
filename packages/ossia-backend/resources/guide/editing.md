@@ -20,6 +20,18 @@ The installed Ossia skill keeps starter sources under `references/` beside its
 Take clef, key, octave, time, instruments and paper size from the request.
 Scaffolds other than Jianpu use LilyPond's default A4 portrait layout.
 
+## Instrumental parts
+
+For a new part, check the player's range, clef and written pitch against
+the sounding music. A General MIDI program identifies a sound. Verify any
+transposition separately before handing the part to a player. When adding
+instruments, preserve the ensemble's pickup, meter changes and rehearsal
+marks. For extracting parts from MIDI or audio, see [Import and transcription](import.md).
+
+Keep unpitched parts out of pitch transposition and Jianpu conversion.
+When editing a selection, identify the part, voice and measure before
+changing notes. Preserve simultaneous notes outside the selection.
+
 ## Selections
 
 Selections are shared by a document's browser tabs. Refresh `ossia_context`
