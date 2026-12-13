@@ -130,13 +130,19 @@ async fn finish(runtime: Arc<Runtime>, scheduler: tokio::task::JoinHandle<()>) {
 #[test]
 fn embedded_manifest_and_resources_are_valid() {
     let scores = manifest().unwrap();
-    assert_eq!(scores.len(), 5);
+    assert_eq!(scores.len(), 6);
     assert_eq!(scores[0].id, "praeludium-i");
     assert_eq!(scores[0].title, "Piano: Praeludium I (BWV 846)");
     assert!(scores[0].input.starts_with(b"\\version \"2.26.0\""));
     assert_eq!(
         scores[4].input,
         include_bytes!("../../../ossia-integrations/resources/skill/ossia/references/jianpu.ly")
+    );
+    assert_eq!(scores[5].id, "drums-rock-13");
+    assert_eq!(scores[5].title, "Drums: Rock Groove No. 13");
+    assert_eq!(
+        scores[5].input,
+        include_bytes!("../../resources/starter/drums-rock-13.ly")
     );
 }
 

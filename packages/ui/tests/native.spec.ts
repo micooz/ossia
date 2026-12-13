@@ -720,3 +720,54 @@ test('native SVG colors chord parts, ornaments and a complete cross-page tie cha
   await expect(coloredTitle).not.toHaveCSS('fill', 'rgb(0, 0, 0)');
   await expect(page.locator('.selection-box')).toHaveCount(0);
 });
+
+test('@ci-native drum kit auditions individual heads and plays the rock groove', async ({
+  page,
+}) => {
+  const title = '架子鼓谱面试听测试';
+  const source = path.join(root, 'packages/ossia-backend/resources/starter/drums-rock-13.ly');
+  await waitJob(await cli<Job>('import', { title, path: source }));
+  const score = (await cli<DocumentPage>('list')).items.find((doc) => doc.title === title)!;
+  await page.goto(score.url!);
+  const play = page.getByRole('button', { name: '播放', exact: true });
+  await expect(play).toBeEnabled({ timeout: 30_000 });
+  const api = `${new URL(score.url!).origin}/api/v1`;
+  const context: DocumentContext = await (
+    await page.request.get(`${api}/documents/${score.documentId}/context`)
+  ).json();
+  const render = `${api}/renders/${context.render!.renderKey}`;
+  const geometry: RenderGeometry = await (await page.request.get(`${render}/geometry`)).json();
+  const playback: ScorePlayback = await (await page.request.get(`${render}/playback`)).json();
+  expect(geometry.pages).toHaveLength(1);
+  expect(playback.notes.filter((note) => note.unpitched)).toHaveLength(217);
+  const first = geometry.pages[0]!;
+  const box = first.viewBox!;
+  const overlay = page.locator('.overlay.interactive').first();
+  await expect(overlay).toBeVisible();
+  for (const [pitch, name] of [
+    [36, '底鼓'],
+    [42, '踩镲'],
+    [38, '军鼓'],
+  ] as const) {
+    const group = playback.groups.find((g) => g.pitches.includes(pitch))!;
+    const note = first.elements.find(
+      ({ region }) =>
+        region.target.kind === 'element' && group.elementIds.includes(region.target.elementId),
+    )!;
+    const x = (note.bounds.x0 + note.bounds.x1) / 2;
+    const y = (note.bounds.y0 + note.bounds.y1) / 2;
+    await clickScore(overlay, (x - box.x0) / (box.x1 - box.x0), (y - box.y0) / (box.y1 - box.y0));
+    await expect(page.locator('.score-sound-label')).toHaveText(name);
+    await expect(page.locator('.playback-active').first()).toBeVisible();
+  }
+  await page.screenshot({ path: test.info().outputPath('drum-audition.png') });
+  await play.click();
+  await expect(page.getByRole('button', { name: '暂停', exact: true })).toBeVisible();
+  // SVG lines have zero bounding width. Check the cursor's height and motion.
+  const cursor = page.locator('.score-playhead').first();
+  await expect(cursor).toBeAttached();
+  const start = Number(await cursor.getAttribute('x1'));
+  expect(await cursor.evaluate((line) => line.getBoundingClientRect().height)).toBeGreaterThan(0);
+  await expect.poll(async () => Number(await cursor.getAttribute('x1'))).toBeGreaterThan(start);
+  await page.screenshot({ path: test.info().outputPath('drum-playback.png') });
+});
