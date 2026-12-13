@@ -11,6 +11,7 @@ export function SharedDialog({
   title,
   triggerLabel,
   triggerIcon,
+  onOpen,
   triggerClassName,
   className,
   children,
@@ -18,6 +19,7 @@ export function SharedDialog({
   title: string;
   triggerLabel: string;
   triggerIcon: ReactNode;
+  onOpen?: () => void;
   triggerClassName?: string;
   className?: string;
   children: ReactNode;
@@ -40,6 +42,7 @@ export function SharedDialog({
           if (!element || element.open) return;
           registerDialogFallback(element);
           element.showModal();
+          onOpen?.();
         }}
       >
         {triggerIcon}

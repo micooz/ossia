@@ -269,7 +269,7 @@ fn details(home: &Path, id: &str, verified: Option<bool>) -> Value {
             Some("https://github.com/liebharc/homr/blob/v0.7.1/LICENSE_FAQ.md"),
         ),
         "beat-this" => (
-            "Detects beats and downbeats to guide Ossia MIDI notation. Audio transcription uses the original WAV; MIDI input is synthesized using the bundled sample banks first.",
+            "Detects beats and downbeats to guide Ossia MIDI notation. Audio transcription uses the original WAV; MIDI input is synthesized using enabled sounds first.",
             "Beat and downbeat estimates can be inaccurate; check inferred meter and rhythm. This model does not transcribe notes.",
             "MIT code and weights",
             Some("Some training files are copyrighted or under restricted Creative Commons licenses; review upstream terms for your use."),

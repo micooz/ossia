@@ -519,3 +519,40 @@ test('starting inside a sustained note resumes its sample at the elapsed offset'
     )
     .toBe(true);
 });
+
+test('missing sounds are listed together and invalidate the decoded cache on retry', async ({
+  context,
+}) => {
+  const timeline = playback([system(1, 0, 3)]);
+  timeline.parts = [
+    { id: 'part', name: 'Melody', instrument: 'guitar' },
+    { id: 'second', name: 'Strings', instrument: 'violin' },
+  ];
+  timeline.notes = [
+    { partId: 'part', instrument: 'guitar', pitch: 60, startSeconds: 0, durationSeconds: 1 },
+    { partId: 'second', instrument: 'violin', pitch: 65, startSeconds: 0, durationSeconds: 1 },
+  ];
+  let available = false;
+  await context.route('**/audio/manifest.json', async (route) => {
+    if (available) return route.continue();
+    await route.fulfill({
+      json: {
+        instruments: { guitar: { unavailable: 'missing' }, violin: { unavailable: 'disabled' } },
+      },
+    });
+  });
+  const { page } = await pageWithPlayback(context, timeline);
+  const play = page.getByRole('button', { name: '播放', exact: true });
+  await play.click();
+  await expect(page.getByText(/吉他.*未下载.*小提琴.*已停用/)).toBeVisible();
+  await page.getByRole('button', { name: '乐谱设置' }).click();
+  const dialog = page.getByRole('dialog', { name: '乐谱设置' });
+  await expect(dialog.getByLabel('Melody').locator('option').first()).toContainText('未下载');
+  await dialog.getByRole('button', { name: '关闭' }).click();
+  available = true;
+  await play.click();
+  await page.getByRole('button', { name: '暂停', exact: true }).click();
+  available = false;
+  await play.click();
+  await expect(play).toBeVisible();
+});

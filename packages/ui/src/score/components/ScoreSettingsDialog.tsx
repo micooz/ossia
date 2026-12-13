@@ -1,21 +1,15 @@
 import { Settings } from 'lucide-react';
-import { useId, useState } from 'react';
+import { useId, useState, useEffect } from 'react';
 
 import type { PlaybackPart, SampleInstrument, UiLanguage } from '../../generated/protocol.ts';
 import { useI18n } from '../../i18n.tsx';
-import type { MessageKey } from '../../i18n.tsx';
+import { soundNames as names, soundReasons } from '../../sounds.ts';
 import type { useScoreSettings } from '../hooks/useScoreSettings.ts';
+import { soundCatalog } from '../scoreAudio.ts';
 import type { Api } from '../utils/api.ts';
 import { compatibleBanks } from '../utils/playbackTimeline.ts';
 import { SharedDialog } from './SharedDialog.tsx';
 
-const names: Record<SampleInstrument, MessageKey> = {
-  drums: 'sampleDrums',
-  piano: 'samplePiano',
-  guitar: 'sampleGuitar',
-  violin: 'sampleViolin',
-  ukulele: 'sampleUkulele',
-};
 const instruments = Object.keys(names) as SampleInstrument[];
 
 /** Score-wide settings; individual sections can be added without changing the entry point. */
@@ -34,6 +28,20 @@ export function ScoreSettingsDialog({
   const controlsId = useId();
   const [saving, setSaving] = useState(false);
   const [savingLanguage, setSavingLanguage] = useState(false);
+  const [catalog, setCatalog] = useState<Awaited<ReturnType<typeof soundCatalog>>>();
+  function refresh() {
+    void soundCatalog().then(setCatalog).catch(onError);
+  }
+  useEffect(() => {
+    if (!catalog) return;
+    const focus = () => void soundCatalog().then(setCatalog).catch(onError);
+    window.addEventListener('focus', focus);
+    return () => window.removeEventListener('focus', focus);
+  }, [catalog, onError]);
+  function label(id: SampleInstrument) {
+    const reason = catalog?.instruments[id]?.unavailable;
+    return t(names[id]) + (reason ? ' · ' + t(soundReasons[reason]) : '');
+  }
   const partName = (part: PlaybackPart, index: number) => {
     const instrument = instruments.find((value) => value === part.name.toLowerCase());
     return instrument
@@ -42,6 +50,7 @@ export function ScoreSettingsDialog({
   };
   return (
     <SharedDialog
+      onOpen={refresh}
       title={t('scoreSettings')}
       triggerLabel={t('scoreSettings')}
       triggerIcon={<Settings aria-hidden="true" size={17} />}
@@ -73,6 +82,9 @@ export function ScoreSettingsDialog({
       </section>
       <section className="shared-dialog-group">
         <h3>{t('scoreSettingsPlayback')}</h3>
+        {parts?.length && instruments.some((id) => catalog?.instruments[id]?.unavailable) ? (
+          <p>{t('soundGuide')}</p>
+        ) : null}
         {parts === null ? (
           <p>{t('scoreSettingsLoading')}</p>
         ) : parts.length === 0 ? (
@@ -115,11 +127,11 @@ export function ScoreSettingsDialog({
                         }}
                       >
                         <option value="auto">
-                          {t('scoreSettingsAuto', { instrument: t(names[part.instrument]) })}
+                          {t('scoreSettingsAuto', { instrument: label(part.instrument) })}
                         </option>
                         {choices.map((instrument) => (
                           <option key={instrument} value={instrument}>
-                            {t(names[instrument])}
+                            {label(instrument)}
                           </option>
                         ))}
                       </select>

@@ -70,8 +70,10 @@ onsets on General MIDI channel 10 separately from pitched notes.
 ### WAV (`wav`)
 
 Uses the score page's playback mix. Its release tail may extend beyond the range end.
-Check the actual sample assigned to each part. Some MIDI programs have no
-matching built-in sound.
+Check each part’s playback sound. Piano is built in. If an assigned sound is
+unavailable, tell the user which sounds to enable or download in **Library →
+Sounds** in the desktop window. Keep their part assignments unless they request a
+change. MIDI export works without downloaded sounds.
 Listen for the balance between parts and the decay of the final notes.
 State whether the audio was actually heard.
 

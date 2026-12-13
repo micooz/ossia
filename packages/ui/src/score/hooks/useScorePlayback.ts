@@ -7,6 +7,7 @@ import type {
   ScorePlayback,
   ScoreSettings,
 } from '../../generated/protocol.ts';
+import { useI18n } from '../../i18n.tsx';
 import { scoreAudio } from '../scoreAudio.ts';
 import { ApiError } from '../utils/api.ts';
 import type { Api } from '../utils/api.ts';
@@ -61,6 +62,7 @@ export function useScorePlayback(
   settings: ScoreSettings | null,
   selectedMeasure?: number,
 ) {
+  const { language } = useI18n();
   const [state, setState] = useState<PlaybackState>(EMPTY_STATE);
   const [session, setSession] = useState<{ viewKey: string; render: RenderReference } | null>(null);
   const [unavailableReason, setUnavailableReason] = useState<string | null>(null);
@@ -82,6 +84,7 @@ export function useScorePlayback(
   const scheduledIndexRef = useRef(0);
   const auditionRef = useRef<number | null>(null);
   const auditionGroupRef = useRef<PlaybackNoteGroup | null>(null);
+  const auditionRequest = useRef(0);
   const playheadGroupRef = useRef<PlaybackNoteGroup | null>(null);
   const resumeReadyRef = useRef(false);
   const timerRef = useRef<number | null>(null);
@@ -235,6 +238,7 @@ export function useScorePlayback(
     if (!timeline || !enabled || !render) return;
     const run = generation.current;
     setSession({ viewKey, render });
+    auditionRequest.current++;
     const playing = (async () => {
       try {
         const wasPaused = phaseRef.current === 'paused';
@@ -255,6 +259,7 @@ export function useScorePlayback(
           timeline.notes.map((note) =>
             playbackInstrument(note.instrument, note.partId, settingsRef.current),
           ),
+          language,
         );
         if (run !== generation.current) return;
         if (instruments !== JSON.stringify(settingsRef.current?.instruments ?? {})) {
@@ -286,6 +291,7 @@ export function useScorePlayback(
   }, [
     beginAt,
     enabled,
+    language,
     onError,
     publishPosition,
     render,
@@ -369,6 +375,12 @@ export function useScorePlayback(
     ) => {
       if (!enabled) return;
       const run = generation.current;
+      // Repeated clicks may address the same group while the catalog is loading.
+      const request = ++auditionRequest.current;
+      const current = () =>
+        run === generation.current &&
+        request === auditionRequest.current &&
+        auditionGroupRef.current === group;
       const members = auditionMembers(timelineRef.current, group, options?.simultaneous ?? false);
       const combined = combinedAuditionGroup(members, group);
       const activeGroup =
@@ -395,10 +407,13 @@ export function useScorePlayback(
       }
       if (sounds.length) {
         try {
-          await scoreAudio.load(sounds.map((sound) => sound.instrument));
-          if (run !== generation.current || auditionGroupRef.current !== group) return;
+          await scoreAudio.load(
+            sounds.map((sound) => sound.instrument),
+            language,
+          );
+          if (!current()) return;
           await scoreAudio.resume();
-          if (run !== generation.current || auditionGroupRef.current !== group) return;
+          if (!current()) return;
           const now = scoreAudio.now();
           await Promise.all(
             sounds.map(({ pitch, duration, instrument, note }) =>
@@ -406,11 +421,11 @@ export function useScorePlayback(
             ),
           );
         } catch (error) {
-          if (run === generation.current) onError(error);
+          if (current()) onError(error);
         }
       }
     },
-    [beginAt, enabled, onError],
+    [beginAt, enabled, language, onError],
   );
 
   const auditionAdjacent = useCallback(

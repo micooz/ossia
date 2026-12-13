@@ -23,6 +23,7 @@ use api::api;
 pub struct WebState {
     pub runtime: Arc<Runtime>,
     pub dev_origin: Option<String>,
+    audio: Option<PathBuf>,
 }
 
 impl IntoResponse for AppErrorResponse {
@@ -66,6 +67,7 @@ pub fn router(
     let state = WebState {
         runtime,
         dev_origin,
+        audio: static_dir.as_ref().map(|dir| dir.join("audio")),
     };
     let mut app = Router::new()
         .route(
@@ -75,6 +77,7 @@ pub fn router(
         .route("/api/v1/{*path}", any(api))
         .layer(DefaultBodyLimit::max(129 * 1024 * 1024));
     if let Some(path) = static_dir {
+        app = app.route("/audio/{*name}", get(sound_file));
         app = app.route_service("/", ServeFile::new(path.join("index.html")));
         app = match dev_redirect {
             Some(origin) => app.route(
@@ -95,6 +98,45 @@ pub fn router(
     }
     app.layer(middleware::from_fn_with_state(state.clone(), boundary))
         .with_state(state)
+}
+
+async fn sound_file(
+    State(state): State<WebState>,
+    axum::extract::Path(name): axum::extract::Path<String>,
+    uri: Uri,
+) -> std::result::Result<Response, AppErrorResponse> {
+    let audio = state
+        .audio
+        .ok_or_else(|| invalid("Missing audio resources"))?;
+    let home = state.runtime.library.home().to_path_buf();
+    let (kind, bytes) = tokio::task::spawn_blocking(move || -> Result<_> {
+        if name == "manifest.json" {
+            let catalog = crate::sounds::catalog(&home, &audio)?;
+            return Ok((
+                "application/json",
+                serde_json::to_vec(&catalog).map_err(storage)?,
+            ));
+        }
+        let kind = if name.ends_with(".ogg") {
+            "audio/ogg"
+        } else if name.ends_with(".mp3") {
+            "audio/mpeg"
+        } else {
+            return Err(AppError::new(ErrorCode::NotFound, "Unknown audio file"));
+        };
+        let revision = uri.query().and_then(|q| q.strip_prefix("v="));
+        Ok((kind, crate::sounds::sample(&home, &audio, &name, revision)?))
+    })
+    .await
+    .map_err(storage)??;
+    Ok((
+        [
+            (header::CONTENT_TYPE, kind),
+            (header::CACHE_CONTROL, "no-store"),
+        ],
+        bytes,
+    )
+        .into_response())
 }
 
 async fn boundary(State(state): State<WebState>, mut request: Request, next: Next) -> Response {

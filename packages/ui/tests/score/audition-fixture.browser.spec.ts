@@ -380,7 +380,10 @@ for (const fixture of fixtures) {
           const visible = new Set(playable.map(groupFor));
           const first = sequence.findIndex((group) => visible.has(group));
           const startHead = playable.find((element) => groupFor(element) === sequence[first])!;
-          await click(startHead);
+          // Wait for the initial audition before counting the next arrow's notes.
+          await reset();
+          const selected = await click(startHead);
+          await assertGroup(groupFor(selected), selected);
           let last = first;
           for (let i = first + 1; i < sequence.length && visible.has(sequence[i]!); i++) {
             await reset();

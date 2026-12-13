@@ -25,6 +25,7 @@ import type {
   UiLanguage,
 } from '../../generated/protocol.ts';
 import { jobStateKey, translate } from '../../i18n.tsx';
+import { soundJobWarning } from '../../sounds.ts';
 import { createUuid } from './uuid.ts';
 
 export class ApiError extends Error {
@@ -188,7 +189,8 @@ export function makeApi(language: () => UiLanguage, signal?: AbortSignal) {
         throw new ApiError(
           422,
           job.error?.code ?? job.state,
-          job.error?.message ??
+          soundJobWarning(language(), job.error?.detail) ??
+            job.error?.message ??
             translate(language(), 'jobState', {
               state: translate(language(), jobStateKey(job.state)),
             }),

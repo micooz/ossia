@@ -129,7 +129,14 @@ impl EngineBackend for RuntimeEngine {
         let root = self.audio_root.as_deref().ok_or_else(|| {
             invalid("WAV export requires a static UI directory containing audio samples")
         })?;
-        ossia_engine::render_wav(playback, root, context)
+        let mut context = context.clone();
+        let _sounds = crate::sounds::attach(
+            &self.home,
+            &mut context,
+            playback.notes.iter().map(|note| note.instrument),
+            false,
+        )?;
+        ossia_engine::render_wav(playback, root, &context)
     }
 
     fn rasterize_svg(
@@ -189,6 +196,7 @@ impl EngineBackend for RuntimeEngine {
         } else {
             None
         };
+        let _sounds;
         let mut automatic_context;
         let context =
             if format == InputFormat::Midi || format.is_audio() {
@@ -218,6 +226,14 @@ impl EngineBackend for RuntimeEngine {
                         crate::dependency_updates::beat_this_error(&self.home, release).is_none()
                     });
                 if available {
+                    if format == InputFormat::Midi {
+                        _sounds = crate::sounds::attach(
+                            &self.home,
+                            &mut automatic_context,
+                            SampleInstrument::ALL.iter().copied(),
+                            false,
+                        )?;
+                    }
                     automatic_context.beat_this_model_dir =
                         Some(crate::beat_this::model_dir(&self.home));
                 } else {

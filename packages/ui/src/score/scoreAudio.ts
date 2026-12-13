@@ -1,4 +1,5 @@
-import type { PlaybackNote, SampleInstrument } from '../generated/protocol.ts';
+import type { PlaybackNote, SampleInstrument, UiLanguage } from '../generated/protocol.ts';
+import { type soundReasons, soundWarning } from '../sounds.ts';
 import { reportBrowserFailure } from './utils/diagnostics.ts';
 
 interface Sample {
@@ -15,6 +16,8 @@ interface ChokeGroup {
   fadeMs: number;
 }
 interface Instrument {
+  revision?: string;
+  unavailable?: keyof typeof soundReasons;
   samples: Sample[];
   gain?: number;
   mapping?: 'nearest' | 'exact';
@@ -24,6 +27,13 @@ interface Instrument {
 }
 interface AudioCatalog {
   instruments: Record<string, Instrument>;
+}
+/** Read the current local installation independently of the decoded sample cache. */
+export async function soundCatalog(): Promise<AudioCatalog> {
+  const url = new URL(`${import.meta.env.BASE_URL}audio/manifest.json`, window.location.href);
+  const response = await fetch(url, { cache: 'no-store' });
+  if (!response.ok) throw new Error(`audio catalog ${url} failed to load`);
+  return response.json();
 }
 interface AudioState {
   context: AudioContext;
@@ -92,7 +102,22 @@ export class ScoreAudio {
   private rotations = new Map<string, Map<Sample, number>>();
   private generation = 0;
 
-  async load(instruments: readonly SampleInstrument[] = []) {
+  async load(instruments: readonly SampleInstrument[] = [], language?: UiLanguage) {
+    // Piano never changes while the page is open. Keep single-note piano
+    // auditions independent of a round trip to the score server.
+    if (language && this.loaded && instruments.some((id) => id !== 'piano')) {
+      const catalog = await soundCatalog();
+      for (const key of this.banks.keys()) {
+        const next = catalog.instruments[key];
+        if (
+          !next ||
+          next.unavailable ||
+          next.revision !== this.loaded.catalog.instruments[key]?.revision
+        )
+          this.banks.delete(key);
+      }
+      this.loaded.catalog = catalog;
+    }
     if (!this.loaded) {
       this.loading ??= this.loadCatalog().finally(() => {
         this.loading = null;
@@ -100,7 +125,15 @@ export class ScoreAudio {
       this.loaded = await this.loading;
     }
     const state = this.loaded;
-    await Promise.all([...new Set(instruments)].map((instrument) => this.bank(state, instrument)));
+    const unique = [...new Set(instruments)];
+    const problems: Partial<Record<SampleInstrument, keyof typeof soundReasons>> = {};
+    for (const id of unique) {
+      const reason = state.catalog.instruments[id]?.unavailable;
+      if (reason) problems[id] = reason;
+    }
+    const warning = soundWarning(language ?? 'en-US', problems);
+    if (warning) throw new Error(warning);
+    await Promise.all(unique.map((instrument) => this.bank(state, instrument)));
     return state;
   }
 
@@ -126,7 +159,7 @@ export class ScoreAudio {
     attack?: Pick<PlaybackNote, 'partId' | 'velocity'>,
   ) {
     const generation = this.generation;
-    const state = await this.load([instrument]);
+    const state = this.loaded ?? (await this.load([instrument]));
     const bank = await this.bank(state, instrument);
     if (generation !== this.generation) return;
     const oneShot = bank.oneShot ?? false;
@@ -226,10 +259,7 @@ export class ScoreAudio {
     master.connect(context.destination);
     const base = new URL(`${import.meta.env.BASE_URL}audio/`, window.location.href);
     try {
-      const url = new URL('manifest.json', base);
-      const response = await fetch(url);
-      if (!response.ok) throw new Error(`audio catalog ${url} failed to load`);
-      const catalog: AudioCatalog = await response.json();
+      const catalog = await soundCatalog();
       return { context, master, catalog, base };
     } catch (error) {
       reportBrowserFailure('audio-init');
@@ -257,6 +287,7 @@ export class ScoreAudio {
         await Promise.all(
           samples.map(async (sample) => {
             const url = new URL(sample[extension], state.base);
+            if (entry.revision) url.searchParams.set('v', entry.revision);
             const response = await fetch(url);
             if (!response.ok) throw new Error(`${instrument} sample ${url} failed to load`);
             try {

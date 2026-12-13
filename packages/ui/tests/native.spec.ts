@@ -10,6 +10,7 @@ import { promisify } from 'node:util';
 import { test, expect, type Locator, type Page } from '@playwright/test';
 import { unzipSync } from 'fflate';
 
+import { soundPack } from '../../../scripts/audio/packs.mjs';
 import { candidateRoots } from '../../../scripts/engine/engine.mjs';
 import type {
   AgentDocumentContext,
@@ -732,6 +733,41 @@ test('@ci-native drum kit auditions individual heads and plays the rock groove',
   const play = page.getByRole('button', { name: '播放', exact: true });
   await expect(play).toBeEnabled({ timeout: 30_000 });
   const api = `${new URL(score.url!).origin}/api/v1`;
+  const catalogUrl = new URL('/audio/manifest.json', score.url!).href;
+  expect((await (await page.request.get(catalogUrl)).json()).instruments.drums.unavailable).toBe(
+    'missing',
+  );
+  await play.click();
+  await expect(page.getByText(/架子鼓.*未下载/)).toBeVisible();
+  const outputPath = path.join(temporary, 'drum-excerpt.wav');
+  const exportWav = () =>
+    cli<Job>('output', {
+      source: { kind: 'version', versionId: score.headVersionId },
+      format: 'wav',
+      audioRange: { start: 1, end: 1 },
+      outputPath,
+      waitMs: 10000,
+    });
+  const unavailable = await exportWav();
+  expect(unavailable.error?.message).toContain('download drums');
+  await expect(fs.access(outputPath)).rejects.toMatchObject({ code: 'ENOENT' });
+  const { zip, metadata } = soundPack('drums');
+  const destination = path.join(home, 'sounds', 'drums', metadata.revision);
+  for (const [name, bytes] of Object.entries(unzipSync(zip))) {
+    const target = path.join(destination, name);
+    await fs.mkdir(path.dirname(target), { recursive: true });
+    await fs.writeFile(target, bytes);
+  }
+  const prefs = path.join(home, 'preferences.json');
+  const existing = await fs
+    .readFile(prefs, 'utf8')
+    .then(JSON.parse, () => ({ theme: 'system', trayClickAction: 'window' }));
+  await fs.writeFile(prefs, JSON.stringify({ ...existing, enabledSounds: ['drums'] }));
+  expect((await (await page.request.get(catalogUrl)).json()).instruments.drums.revision).toBe(
+    metadata.revision,
+  );
+  await waitJob(await exportWav());
+  expect((await fs.readFile(outputPath)).subarray(0, 4).toString()).toBe('RIFF');
   const context: DocumentContext = await (
     await page.request.get(`${api}/documents/${score.documentId}/context`)
   ).json();
