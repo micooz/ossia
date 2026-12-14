@@ -90,7 +90,7 @@ pub fn install(
                     eprintln!("ossia: cannot open the management window: {error}");
                 }
             }
-            "quit" => crate::request_quit(app),
+            "quit" => crate::runtime::request_quit(app),
             _ => {}
         });
     #[cfg(target_os = "macos")]

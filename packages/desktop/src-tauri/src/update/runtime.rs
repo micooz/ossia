@@ -264,7 +264,7 @@ pub(crate) async fn update_apply(
     }
     let was_running = ipc::connect(&config.home).await.is_ok();
     if was_running {
-        match crate::stop_runtime(&config).await {
+        match crate::runtime::stop_runtime(&config).await {
             Ok(()) => {}
             Err(error) if error.code == ErrorCode::RuntimeUnavailable => {}
             Err(error) => return Err(error),

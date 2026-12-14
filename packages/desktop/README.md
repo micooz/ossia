@@ -10,7 +10,10 @@ The management window can invoke native operations; the score page is a browser 
 
 ## Native commands
 
-A new management command needs four coordinated registrations: its function and `tauri::generate_handler!` entry in [`src-tauri/src/lib.rs`](src-tauri/src/lib.rs), its name in `AppManifest::commands` in [`src-tauri/build.rs`](src-tauri/build.rs), and an `allow-<command>` grant in [`src-tauri/capabilities/default.json`](src-tauri/capabilities/default.json). That capability is scoped to the `management` window.
+1. Implement the command in the matching module under [`src-tauri/src/commands/`](src-tauri/src/commands/) or in [`src-tauri/src/update/runtime.rs`](src-tauri/src/update/runtime.rs) for updater commands.
+2. Register its module path in `tauri::generate_handler!` in [`src-tauri/src/lib.rs`](src-tauri/src/lib.rs).
+3. Add its command name to `AppManifest::commands` in [`src-tauri/build.rs`](src-tauri/build.rs).
+4. Grant `allow-<command>` only to the `management` window in [`src-tauri/capabilities/default.json`](src-tauri/capabilities/default.json).
 
 The build script also supplies a build stamp used by the updater. Follow [`docs/self-update.md`](../../docs/self-update.md) when changing update behavior.
 

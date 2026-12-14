@@ -2,6 +2,8 @@ use ossia_backend::{
     path_text, server, AppError, ErrorCode, ManagementPreferences, Result, StartupAction,
     TrayClickAction, UiLanguage, UiPreferences, OSSIA_OMR_URL,
 };
+use std::time::Duration;
+use tauri::Emitter;
 use tauri_plugin_autostart::ManagerExt;
 
 /// Load preferences and seed the language from the operating system on first launch.
@@ -43,6 +45,29 @@ pub fn rollback(
         update_source,
     );
     ossia_backend::preferences::save(home, &current)
+}
+
+pub(crate) fn watch_language(app: tauri::AppHandle, config: server::Config, initial: UiLanguage) {
+    tauri::async_runtime::spawn(async move {
+        let mut applied = initial;
+        loop {
+            tokio::time::sleep(Duration::from_millis(500)).await;
+            let Ok(current) = ossia_backend::preferences::load(&config.home) else {
+                continue;
+            };
+            let language = language(&current);
+            if applied == language {
+                continue;
+            }
+            if crate::tray::apply(&app, language, current.tray_click_action).is_err()
+                || crate::window::set_language(&app, language).is_err()
+            {
+                continue;
+            }
+            applied = language;
+            let _ = app.emit("ui-language-changed", language);
+        }
+    });
 }
 
 pub fn system_language() -> UiLanguage {

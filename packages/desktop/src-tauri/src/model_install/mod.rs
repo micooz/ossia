@@ -1,13 +1,142 @@
 pub(crate) mod audio_bundle;
 pub(crate) mod audiveris_install;
-pub(crate) mod audiveris_languages;
-pub(crate) mod beat_this_install;
-pub(crate) mod copisteria_install;
-pub(crate) mod homr_install;
+mod audiveris_languages;
+mod beat_this_install;
+mod copisteria_install;
+mod homr_install;
 mod homr_provision;
-pub(crate) mod mobimml_piano_install;
-pub(crate) mod muscriptor_install;
-pub(crate) mod realesrgan_install;
+mod mobimml_piano_install;
+mod muscriptor_install;
+mod realesrgan_install;
+
+use crate::storage;
+use ossia_backend::{AppError, ErrorCode, Result};
+use serde_json::json;
+
+pub(crate) fn ensure_update_backend(home: &std::path::Path) -> Result<()> {
+    ossia_backend::model_lease::try_mutation(home, "upgrade-gate")
+        .map_err(storage)?
+        .ok_or_else(|| AppError {
+            code: ErrorCode::RuntimeUnavailable,
+            message: "An incompatible Ossia backend is running. Restart it after its current work finishes, then retry the model update".into(),
+            detail: Some(json!({"reason": "model-backend-incompatible"})),
+        })?;
+    Ok(())
+}
+
+#[derive(Clone)]
+pub(crate) struct Installers {
+    pub(crate) audiveris: audiveris_install::AudiverisInstallManager,
+    pub(crate) audiveris_languages: audiveris_languages::AudiverisLanguageManager,
+    pub(crate) muscriptor: muscriptor_install::Manager,
+    pub(crate) realesrgan: realesrgan_install::Manager,
+    pub(crate) mobimml_piano: mobimml_piano_install::Manager,
+    pub(crate) beat_this: beat_this_install::Manager,
+    pub(crate) duet: audio_bundle::Manager,
+    pub(crate) dettato: audio_bundle::Manager,
+    pub(crate) copisteria: copisteria_install::Manager,
+    pub(crate) homr: homr_install::Manager,
+}
+
+impl Default for Installers {
+    fn default() -> Self {
+        Self {
+            audiveris: audiveris_install::AudiverisInstallManager::default(),
+            audiveris_languages: audiveris_languages::AudiverisLanguageManager::default(),
+            muscriptor: muscriptor_install::Manager::default(),
+            realesrgan: realesrgan_install::Manager::default(),
+            mobimml_piano: mobimml_piano_install::Manager::default(),
+            beat_this: beat_this_install::Manager::default(),
+            duet: audio_bundle::Manager::new(audio_bundle::Model::Duet),
+            dettato: audio_bundle::Manager::new(audio_bundle::Model::Dettato),
+            copisteria: copisteria_install::Manager::default(),
+            homr: homr_install::Manager::default(),
+        }
+    }
+}
+
+impl Installers {
+    /// Start missing downloads for enabled models and clean up old installations.
+    pub(crate) fn initialize(
+        &self,
+        home: &std::path::Path,
+        preferences: &ossia_backend::UiPreferences,
+    ) {
+        if preferences.audiveris_enabled {
+            self.audiveris.set_enabled(home.to_path_buf(), true);
+        }
+        self.audiveris.cleanup(home.to_path_buf());
+        if preferences.muscriptor_enabled {
+            for model in preferences.muscriptor_models() {
+                if !ossia_backend::muscriptor::installed(home, model) {
+                    self.muscriptor.reinstall(home.to_path_buf(), model);
+                }
+            }
+        }
+        for model in ossia_backend::muscriptor::VARIANTS {
+            self.muscriptor.cleanup(home.to_path_buf(), model);
+        }
+        if preferences.realesrgan_enabled {
+            for &model in &preferences.realesrgan_models {
+                if !ossia_backend::realesrgan::installed(home, model) {
+                    self.realesrgan.install(home.to_path_buf(), model);
+                }
+            }
+        }
+        for model in [
+            ossia_types::RealEsrganVariant::Fp32,
+            ossia_types::RealEsrganVariant::X4Fp32,
+        ] {
+            self.realesrgan.cleanup(home.to_path_buf(), model);
+        }
+        if preferences.mobimml_piano_enabled
+            && ossia_backend::audio_models::supported()
+            && !ossia_backend::mobimml_piano::installed(home)
+        {
+            self.mobimml_piano.install(home.to_path_buf());
+        }
+        self.mobimml_piano.cleanup(home.to_path_buf());
+        if preferences.beat_this_enabled
+            && ossia_backend::audio_models::supported()
+            && !ossia_backend::beat_this::installed(home)
+        {
+            self.beat_this.install(home.to_path_buf());
+        }
+        self.beat_this.cleanup(home.to_path_buf());
+        if preferences.duet_enabled
+            && ossia_backend::audio_models::supported()
+            && !ossia_backend::duet::installed(home)
+        {
+            self.duet.install(home.to_path_buf());
+        }
+        self.duet.cleanup(home.to_path_buf());
+        if preferences.dettato_enabled
+            && ossia_backend::audio_models::supported()
+            && !ossia_backend::dettato::installed(home)
+        {
+            self.dettato.install(home.to_path_buf());
+        }
+        self.dettato.cleanup(home.to_path_buf());
+        if preferences.copisteria_enabled
+            && ossia_backend::copisteria::supported()
+            && !ossia_backend::copisteria::installed(home)
+        {
+            self.copisteria.install(home.to_path_buf());
+        }
+        self.copisteria.cleanup(home.to_path_buf());
+        if preferences.homr_enabled
+            && ossia_backend::homr::supported()
+            && !ossia_backend::homr::installed(home)
+        {
+            self.homr.install(home.to_path_buf());
+        }
+        self.homr.cleanup(home.to_path_buf());
+        for &language in &preferences.audiveris_languages {
+            self.audiveris_languages
+                .set_enabled(home.to_path_buf(), language, true);
+        }
+    }
+}
 
 fn install_cancelled(tool: &'static str, model: Option<serde_json::Value>) {
     ossia_backend::diagnostics::event(
