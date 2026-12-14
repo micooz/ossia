@@ -3845,6 +3845,7 @@ dependencies = [
  "libc",
  "lopdf",
  "midly",
+ "ossia-convert-ly",
  "ossia-midi-notation",
  "ossia-musicxml2ly",
  "ossia-process",

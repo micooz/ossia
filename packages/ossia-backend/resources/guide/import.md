@@ -23,13 +23,16 @@ For score creation and editing, see [Create and edit](editing.md). For verificat
 
 ### LilyPond (`.ly`)
 
-LilyPond source requires a supported, consistent top-level `\version`. To
-migrate an older file, call `ossia_convert` with `migrateLilypond: true` and
-`includeSource: true`; review the source, diagnostics, losses and playback.
-If the user wants to proceed, save the candidate as a new `.ly` file and import
-it. Do not overwrite the original or merely change its version declaration.
-The import has its own confirmation, separate from the conversion. A supported
-version does not guarantee playback; follow the report's `playbackError`.
+Import the original file directly. Its top-level `\version` declarations must
+agree and specify a three-part version from 2.14.0 through 2.26.0. Ossia
+automatically migrates sources older than 2.24.0 to 2.26.0 and preserves the
+original file alongside the editable score. For migration warnings, review
+the losses and retry the import with the same original file after confirmation.
+
+To preview the candidate, call `ossia_convert` with `includeSource: true`.
+The preview follows the same version policy. Set `migrateLilypond: true` to
+request an upgrade even for 2.24.0 or newer sources. Review diagnostics,
+losses and `playbackError` before using the candidate.
 
 ### MusicXML (`.musicxml`, `.xml`, `.mxl`)
 

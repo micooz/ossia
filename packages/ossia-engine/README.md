@@ -16,6 +16,8 @@ Source validation limits file dependencies to supported engine resources. LilyPo
 
 [`src/lib.rs`](src/lib.rs) converts LilyPond, MusicXML, compressed MusicXML and MIDI to LilyPond. The `ImportReport` can contain readable candidate source even when publication is refused or requires confirmation. A confirmation hash binds the input, candidate, engine build and loss report. PDF and image recognition is handled by the backend's OMR adapter, not this crate.
 
+LilyPond imports accept 2.14.0 through 2.26.0. The engine [migrates](../ossia-convert-ly/README.md) sources older than 2.24.0 to 2.26.0 in memory. Newer supported sources pass through unchanged unless the caller explicitly requests migration. The library retains the original bytes and saves the accepted candidate as `score.ly`. Migration warnings require confirmation. A stopped migration cannot be confirmed.
+
 The default MusicXML converter runs in a supervised child of the host executable. Hosts using this route must dispatch `__musicxml_worker` to `run_musicxml_worker`, as the desktop entry point does. Set `RunContext.musicxml_converter` to `Some(MusicXmlConverter::LilyPond)` for the bundled `musicxml2ly` tool. The report records the converter used for both imported and generated MusicXML.
 
 `Engine::compile` compiles an immutable `SourceSnapshot` into requested SVG, PDF and MIDI formats. Each format can fail independently and contribute a `formatErrors` entry; cancellation and deadline failures abort the operation. `render_wav` produces WAV from a playback timeline and an explicit audio resource directory. Configure an `Engine` with `with_audio_root` before using it as a library backend for WAV export.

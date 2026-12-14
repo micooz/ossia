@@ -550,3 +550,115 @@ fn prepared_resource_verification_checks_versions_tools_and_build_identity() {
         .contains("tool is missing"));
     assert!(fs::read_dir(&scratch).unwrap().next().is_none());
 }
+
+#[cfg(unix)]
+#[test]
+fn migration_without_a_python_converter_reports_review_and_refusal() {
+    let f = fixture();
+    assert!(target()["tools"].get("convert-ly").is_none());
+    let context = RunContext::default();
+    let input = b"\\version \"2.14.2\"\n{ \\times 2/3 { c'4 d' e' } }";
+    let automatic = f
+        .engine
+        .convert(input, InputFormat::Ly, None, &context)
+        .unwrap();
+    assert_eq!(automatic.status, ImportStatus::Clean);
+    assert_eq!(automatic.lilypond_version.as_deref(), Some("2.26.0"));
+    let result = f.engine.migrate_lilypond(input, &context).unwrap();
+    assert_eq!(result.status, ImportStatus::Clean);
+    assert_eq!(automatic.source, result.source);
+    assert_eq!(result.input_hash, ContentHash::of(input));
+    assert!(result.source.unwrap().contains("\\tuplet 3/2"));
+
+    let input = b"\\version \"2.24.0\"\n{ \\set subdivideBeams = ##t c'4 }";
+    let report = f.engine.migrate_lilypond(input, &context).unwrap();
+    assert_eq!(report.status, ImportStatus::NeedsConfirmation);
+    assert!(report.losses.iter().any(|s| s.contains("subdivideBeams")));
+    assert!(report
+        .diagnostics
+        .iter()
+        .any(|d| d.severity == Severity::Warning));
+    assert!(report.confirmation.is_some());
+    assert_eq!(report.input_hash, ContentHash::of(input));
+    assert_eq!(
+        report.source_hash,
+        Some(ContentHash::of(report.source.unwrap().as_bytes()))
+    );
+
+    let input = b"\\version \"2.24.0\"\nmaximumBeamSubdivisionInterval = #unknown";
+    let report = f.engine.migrate_lilypond(input, &context).unwrap();
+    assert_eq!(report.status, ImportStatus::Refused);
+    assert!(report.confirmation.is_none());
+    assert!(report.blocking.iter().any(|s| s.contains("2.25.25")));
+    assert!(report
+        .diagnostics
+        .iter()
+        .any(|d| d.severity == Severity::Error));
+    assert!(f
+        .engine
+        .migrate_lilypond(b"\\version \"2.13.0\"", &context)
+        .is_err());
+    context.cancellation.cancel();
+    assert_eq!(
+        f.engine.migrate_lilypond(input, &context).unwrap_err().code,
+        ErrorCode::Cancelled
+    );
+}
+
+#[cfg(unix)]
+#[test]
+fn ordinary_lilypond_import_migrates_only_supported_legacy_versions() {
+    let f = fixture();
+    let context = RunContext::default();
+    let convert = |input: &[u8], confirmation: Option<&ContentHash>| {
+        f.engine
+            .convert(input, InputFormat::Ly, confirmation, &context)
+    };
+    for version in ["2.14.0", "2.16.0", "2.22.2", "2.23.99"] {
+        let input = format!("\\version \"{version}\"\r\n{{ c'4 }}");
+        let report = convert(input.as_bytes(), None).unwrap();
+        assert_eq!(report.status, ImportStatus::Clean, "{version}");
+        assert_eq!(
+            report.source.as_deref(),
+            Some("\\version \"2.26.0\"\n{ c'4 }")
+        );
+        assert_eq!(report.input_hash, ContentHash::of(input.as_bytes()));
+        assert_ne!(report.source_hash, Some(report.input_hash));
+    }
+    for version in ["2.24.0", "2.24.4", "2.25.1", "2.26.0"] {
+        let input = format!("% \\version \"2.14.0\"\r\n\\version \"{version}\"\r\n{{ \\set subdivideBeams = ##t c'4 }}");
+        let report = convert(input.as_bytes(), None).unwrap();
+        assert_eq!(report.status, ImportStatus::Clean);
+        assert_eq!(report.lilypond_version.as_deref(), Some(version));
+        assert_eq!(report.source.as_deref(), Some(input.as_str()));
+        assert_eq!(report.source_hash, Some(report.input_hash));
+    }
+    for input in [
+        "\\version \"2.13.99\"",
+        "\\version \"2.26.1\"",
+        "% \\version \"2.18.0\"",
+        "\\version \"2.18.0\" \\version \"2.24.0\"",
+        "\\version \"2.14.0\"\n#(ly:set-option 'old-relative)",
+    ] {
+        let report = convert(input.as_bytes(), None).unwrap();
+        assert_eq!(report.status, ImportStatus::Refused, "{input}");
+        assert!(report.confirmation.is_none());
+        assert!(!report.blocking.is_empty());
+    }
+    let input = b"\\version \"2.18.0\"\n\\set subdivideBeams = ##t";
+    let pending = convert(input, None).unwrap();
+    assert_eq!(pending.status, ImportStatus::NeedsConfirmation);
+    assert!(!pending.confirmed);
+    let token = pending.confirmation.as_ref().unwrap();
+    assert!(convert(input, Some(token)).unwrap().confirmed);
+    let changed = b"\\version \"2.20.0\"\n\\set subdivideBeams = ##t";
+    assert_eq!(
+        convert(changed, Some(token)).unwrap_err().code,
+        ErrorCode::Conflict
+    );
+    let stopped = b"\\version \"2.14.0\"\n#(ly:set-option 'old-relative)";
+    assert_eq!(
+        convert(stopped, Some(token)).unwrap_err().code,
+        ErrorCode::ImportRefused
+    );
+}

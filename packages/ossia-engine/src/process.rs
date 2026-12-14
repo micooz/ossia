@@ -201,7 +201,6 @@ pub(crate) fn run(
     context.check()?;
     let tool = match program.file_stem().and_then(|name| name.to_str()) {
         Some("lilypond") => "lilypond",
-        Some("convert-ly") => "convert-ly",
         Some("musicxml2ly") => "musicxml2ly",
         _ => "engine-tool",
     };

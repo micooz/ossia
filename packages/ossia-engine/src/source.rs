@@ -18,7 +18,6 @@ mod scanner;
 mod scores;
 mod version;
 use scanner::scan;
-pub(crate) use version::check_migration_input;
 pub(crate) use version::check_version;
 
 /// Static single-file validation is a dependency boundary, not a Scheme sandbox.

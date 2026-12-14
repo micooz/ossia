@@ -29,6 +29,7 @@ const backendArgs = [
 const watchRoots = [
   'packages/ossia-types',
   'packages/ossia-score',
+  'packages/ossia-convert-ly',
   'packages/ossia-engine',
   'packages/ossia-library',
   'packages/ossia-backend',
@@ -39,7 +40,7 @@ const watchRoots = [
 ];
 const watchedPatterns = [
   /^Cargo\.(?:toml|lock)$/,
-  /^packages\/ossia-(?:types|score|engine|library|backend|api|transcription)\/(?:Cargo\.toml|build\.rs|src(?:\/|$))/,
+  /^packages\/ossia-(?:types|score|convert-ly|engine|library|backend|api|transcription)\/(?:Cargo\.toml|build\.rs|src(?:\/|$))/,
   /^packages\/ossia-(?:backend|integrations)\/resources(?:\/|$)/,
   /^packages\/ossia-integrations\/(?:Cargo\.toml|build\.rs|src(?:\/|$))/,
   /^packages\/desktop\/src-tauri\/(?:Cargo\.toml|build\.rs|src(?:\/|$)|capabilities(?:\/|$)|tauri[^/]*\.json$)/,

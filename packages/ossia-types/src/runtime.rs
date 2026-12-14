@@ -333,7 +333,8 @@ pub struct ConvertArgs {
     /// Include candidate source, including refused candidates.
     #[serde(default)]
     pub include_source: bool,
-    /// Migrate LilyPond with bundled convert-ly on a temporary copy; use includeSource to read it.
+    /// Upgrade LilyPond 2.24.0 through 2.26.0 to 2.26.0 as well.
+    /// Inputs from 2.14.0 through 2.23.x migrate automatically.
     #[serde(default)]
     pub migrate_lilypond: bool,
     /// Wait up to 30 seconds for the conversion job.

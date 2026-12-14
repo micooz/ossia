@@ -39,12 +39,6 @@
           "args": [
             "libexec/musicxml2ly"
           ]
-        },
-        "convert-ly": {
-          "program": "libexec/python3.14",
-          "args": [
-            "libexec/convert-ly"
-          ]
         }
       },
       "runtimeDependencies": {
@@ -85,12 +79,6 @@
           "program": "libexec/python3.14",
           "args": [
             "libexec/musicxml2ly"
-          ]
-        },
-        "convert-ly": {
-          "program": "libexec/python3.14",
-          "args": [
-            "libexec/convert-ly"
           ]
         }
       },
@@ -133,12 +121,6 @@
           "args": [
             "libexec/musicxml2ly"
           ]
-        },
-        "convert-ly": {
-          "program": "libexec/python3.14",
-          "args": [
-            "libexec/convert-ly"
-          ]
         }
       },
       "runtimeDependencies": {
@@ -179,12 +161,6 @@
           "program": "bin/python.exe",
           "args": [
             "bin/musicxml2ly.py"
-          ]
-        },
-        "convert-ly": {
-          "program": "bin/python.exe",
-          "args": [
-            "bin/convert-ly.py"
           ]
         }
       },

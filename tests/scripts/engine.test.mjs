@@ -40,6 +40,9 @@ test('engine lock declares actual launchers', () => {
     fs.readFileSync(new URL('../../vendor/ENGINE.lock', import.meta.url), 'utf8'),
   );
   assert.equal(Object.keys(lock.targets).length, 4);
+  for (const target of Object.values(lock.targets)) {
+    assert.deepEqual(Object.keys(target.tools).sort(), ['lilypond', 'musicxml2ly']);
+  }
   assert.equal(lock.targets['mingw-x86_64'].tools.musicxml2ly.program, 'bin/python.exe');
   assert.deepEqual(lock.targets['mingw-x86_64'].tools.musicxml2ly.args, ['bin/musicxml2ly.py']);
   assert.throws(() => parseLock('{"schemaVersion":2}'));

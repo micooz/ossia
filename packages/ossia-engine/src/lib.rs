@@ -79,6 +79,13 @@ pub struct ConvertOptions {
     pub infer_beaming: bool,
 }
 
+#[derive(Default)]
+struct ConversionSettings<'a> {
+    options: ConvertOptions,
+    performance_audio: Option<&'a [u8]>,
+    migrate_lilypond: bool,
+}
+
 pub fn host_target() -> Result<&'static str, AppError> {
     match (std::env::consts::OS, std::env::consts::ARCH) {
         ("macos", "aarch64") => Ok("darwin-arm64"),
@@ -139,7 +146,7 @@ impl Engine {
     ) -> Result<Self, AppError> {
         context.check()?;
         let lock = resources::load_lock()?;
-        if lock.schema_version != 1 || lock.version != "2.26.0" {
+        if lock.schema_version != 1 || lock.version != ossia_convert_ly::TARGET {
             return Err(failure("engine-lock", "unsupported engine lock"));
         }
         let target_name = host_target()?;
@@ -191,7 +198,7 @@ impl Engine {
                 ));
             }
         }
-        for name in ["lilypond", "musicxml2ly", "convert-ly"] {
+        for name in ["lilypond", "musicxml2ly"] {
             let tool = target
                 .tools
                 .get(name)
@@ -288,69 +295,22 @@ impl Engine {
         )
     }
 
-    /// Migrate a LilyPond input in scratch space and return the candidate without publishing it.
+    /// Migrate a LilyPond input in memory and return the candidate without publishing it.
     pub fn migrate_lilypond(
         &self,
         input: &[u8],
         context: &RunContext,
     ) -> Result<ImportReport, AppError> {
-        let source = std::str::from_utf8(input).map_err(|_| {
-            AppError::new(ErrorCode::InvalidEncoding, "LilyPond source must be UTF-8")
-        })?;
-        source::check_migration_input(source, &self.version).map_err(AppError::invalid)?;
-        let scratch = Scratch::new(&self.scratch_root)?;
-        fs::write(scratch.path().join("input.ly"), input).map_err(io_error)?;
-        let output = self.run(
-            "convert-ly",
-            &["--edit", "--current-version", "input.ly"],
-            &scratch,
+        self.convert_input(
+            input,
+            InputFormat::Ly,
+            None,
             context,
-        )?;
-        let converted = fs::read(scratch.path().join("input.ly")).map_err(io_error)?;
-        let mut report = self.convert(&converted, InputFormat::Ly, None, context)?;
-        report.input_hash = ContentHash::of(input);
-        report.diagnostics.extend(diagnostics::parse(
-            &output.log,
-            scratch.path(),
-            &self.root,
-            None,
-            None,
-        ));
-        if !output.success {
-            report.status = ImportStatus::Refused;
-            report
-                .blocking
-                .push("convert-ly failed; inspect the conversion diagnostics".into());
-            report.confirmation = None;
-            report.confirmed = false;
-        } else {
-            for line in output.log.lines() {
-                let lower = line.to_lowercase();
-                if lower.contains("warning")
-                    || lower.contains("not smart enough")
-                    || lower.contains("error")
-                {
-                    report
-                        .losses
-                        .push(diagnostics::redact(line, scratch.path(), &self.root));
-                }
-            }
-            if !report.losses.is_empty() && report.status != ImportStatus::Refused {
-                report.status = ImportStatus::NeedsConfirmation;
-                report.confirmation = Some(ContentHash::of(
-                    &serde_json::to_vec(&(
-                        &report.input_hash,
-                        self.build_id(),
-                        &context.midi_notation,
-                        &context.musicxml_converter,
-                        &report.source_hash,
-                        &report.losses,
-                    ))
-                    .map_err(|error| AppError::invalid(error.to_string()))?,
-                ));
-            }
-        }
-        Ok(report)
+            ConversionSettings {
+                migrate_lilypond: true,
+                ..Default::default()
+            },
+        )
     }
 
     /// Convert with options that do not affect LilyPond or MIDI inputs.
@@ -362,7 +322,16 @@ impl Engine {
         context: &RunContext,
         options: ConvertOptions,
     ) -> Result<ImportReport, AppError> {
-        self.convert_input(input, format, confirmation, context, options, None)
+        self.convert_input(
+            input,
+            format,
+            confirmation,
+            context,
+            ConversionSettings {
+                options,
+                ..Default::default()
+            },
+        )
     }
 
     /// Convert transcribed MIDI using the original recording for beat detection.
@@ -377,8 +346,10 @@ impl Engine {
             InputFormat::Midi,
             None,
             context,
-            ConvertOptions::default(),
-            Some(wav),
+            ConversionSettings {
+                performance_audio: Some(wav),
+                ..Default::default()
+            },
         )
     }
 
@@ -388,9 +359,13 @@ impl Engine {
         format: InputFormat,
         confirmation: Option<&ContentHash>,
         context: &RunContext,
-        options: ConvertOptions,
-        performance_audio: Option<&[u8]>,
+        settings: ConversionSettings<'_>,
     ) -> Result<ImportReport, AppError> {
+        let ConversionSettings {
+            options,
+            performance_audio,
+            migrate_lilypond,
+        } = settings;
         context.check()?;
         if let Some(notation) = &context.midi_notation {
             notation.validate()?;
@@ -401,12 +376,53 @@ impl Engine {
         let mut diagnostics = Vec::new();
         let mut musicxml_converter = None;
         let mut models_used = Vec::new();
+        let mut lilypond_version = None;
         let text = match format {
-            InputFormat::Ly => std::str::from_utf8(input)
-                .map_err(|_| {
+            InputFormat::Ly => {
+                let source = std::str::from_utf8(input).map_err(|_| {
                     AppError::new(ErrorCode::InvalidEncoding, "LilyPond source must be UTF-8")
-                })?
-                .to_owned(),
+                })?;
+                match source::check_version(source, &self.version) {
+                    Err(reason) if migrate_lilypond => return Err(AppError::invalid(reason)),
+                    Err(reason) => {
+                        blocking.push(reason);
+                        source.to_owned()
+                    }
+                    Ok((version, value)) if !migrate_lilypond && version >= [2, 24, 0] => {
+                        lilypond_version = Some(value);
+                        source.to_owned()
+                    }
+                    Ok(_) => {
+                        // Keep the original bytes for hashing and confirmation. Only the
+                        // candidate goes through validation, indexing and rendering.
+                        let migration = ossia_convert_ly::migrate_with_cancel(source, || {
+                            context.check().is_err()
+                        });
+                        context.check()?;
+                        let migration = migration.map_err(AppError::invalid)?;
+                        for message in migration.warnings {
+                            losses.push(message.clone());
+                            diagnostics.push(Diagnostic {
+                                severity: Severity::Warning,
+                                message,
+                                raw_position: None,
+                                position: None,
+                            });
+                        }
+                        if let Some(message) = migration.failure {
+                            blocking.push(message.clone());
+                            diagnostics.push(Diagnostic {
+                                severity: Severity::Error,
+                                message,
+                                raw_position: None,
+                                position: None,
+                            });
+                        }
+                        lilypond_version = Some(migration.version);
+                        migration.source
+                    }
+                }
+            }
             InputFormat::MusicXml | InputFormat::Mxl | InputFormat::Midi => {
                 let midi = (format == InputFormat::Midi)
                     .then(|| ossia_score::parse_midi(input))
@@ -602,13 +618,6 @@ impl Engine {
                 ));
             }
         };
-        let mut lilypond_version = None;
-        if format == InputFormat::Ly && !text.is_empty() {
-            match source::check_version(&text, &self.version) {
-                Ok(version) => lilypond_version = Some(version),
-                Err(reason) => blocking.push(reason),
-            }
-        }
         if !text.is_empty() {
             source::validate(&text, &self.root, &self.version)?;
         } else {

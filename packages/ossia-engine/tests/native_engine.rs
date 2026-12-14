@@ -37,7 +37,27 @@ fn native_convert_ly_migrates_an_independent_candidate() {
         "{:?}",
         render.format_errors
     );
-    assert!(render.midi.is_some());
+    assert!(!render.pages.is_empty());
+    let midi = fs::read(work.path().join("assets").join(render.midi.unwrap().path)).unwrap();
+    let midi = ossia_score::parse_midi(&midi).unwrap();
+    let ossia_score::MidiDivision::Ppqn { ticks_per_quarter } = midi.division else {
+        panic!("expected metrical timing");
+    };
+    let span = u64::from(ticks_per_quarter) * 2 / 3;
+    let notes: Vec<_> = midi
+        .tracks
+        .iter()
+        .flat_map(|track| &track.notes)
+        .map(|n| (n.note, n.time, n.duration))
+        .collect();
+    assert_eq!(
+        notes,
+        [
+            (60, 0, Some(span)),
+            (62, span, Some(span)),
+            (64, 2 * span, Some(span))
+        ]
+    );
 }
 
 #[test]
