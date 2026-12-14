@@ -16,6 +16,7 @@ impl Library {
     pub fn edit_activity(&self, document: DocumentId) -> Result<Option<EditActivity>> {
         Ok(
             db::active_edit(&*self.db()?, document)?.map(|edit| EditActivity {
+                focus: edit.focus.filter(|_| edit.status == EditStatus::Active),
                 author: edit.author,
                 status: edit.status,
             }),

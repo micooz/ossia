@@ -357,6 +357,7 @@ pub struct ContextArgs {
 pub enum EditAction {
     Begin,
     Resume,
+    Focus,
     End,
     Discard,
     ResolveRecoveryConflict,
@@ -366,6 +367,12 @@ pub enum EditAction {
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct EditArgs {
     pub action: EditAction,
+    /// Report intended measures before writing. Staff indices start at 0, measure
+    /// numbers at 1 (inclusive). Optional on begin/resume. For focus, supply the
+    /// full replacement list, or [] to clear. Visual only, independent of voice.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub target_measures: Option<Vec<Locator>>,
     pub document_id: DocumentId,
     pub base_version_id: Option<VersionId>,
     pub expected_source_hash: ContentHash,
@@ -537,6 +544,9 @@ fn deserialize_rpc_result<'de, D: serde::Deserializer<'de>>(
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema, TS)]
 #[serde(rename_all = "camelCase")]
 pub struct EditActivity {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub focus: Option<EditFocus>,
     pub author: String,
     pub status: EditStatus,
 }

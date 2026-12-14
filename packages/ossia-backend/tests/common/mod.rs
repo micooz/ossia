@@ -340,6 +340,7 @@ impl Fixture {
             self.runtime
                 .edit(EditArgs {
                     action: EditAction::Begin,
+                    target_measures: None,
                     document_id: self.doc.document_id,
                     base_version_id: self.doc.head_version_id,
                     expected_source_hash: self.doc.source_hash.clone(),

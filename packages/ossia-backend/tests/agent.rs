@@ -686,6 +686,7 @@ async fn stale_source_errors_carry_recovery_context() {
         .runtime
         .edit(EditArgs {
             action: EditAction::Begin,
+            target_measures: None,
             document_id: f.doc.document_id,
             base_version_id: f.doc.head_version_id,
             expected_source_hash: ContentHash::of(b"stale"),

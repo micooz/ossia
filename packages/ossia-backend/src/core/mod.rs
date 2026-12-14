@@ -457,6 +457,14 @@ impl Runtime {
             return Err(error);
         }
         let action = args.action;
+        if args.target_measures.is_some()
+            && !matches!(
+                action,
+                EditAction::Begin | EditAction::Resume | EditAction::Focus
+            )
+        {
+            return Err(invalid("targetMeasures requires begin, resume or focus"));
+        }
         let edit = match args.action {
             EditAction::Begin => Some(self.library.begin_edit(BeginEditRequest {
                 document_id: args.document_id,
@@ -464,17 +472,30 @@ impl Runtime {
                 expected_source_hash: &args.expected_source_hash,
                 author: &args.author,
                 adopt_workspace: args.adopt_workspace,
+                target_measures: args.target_measures.unwrap_or_default(),
             })?),
             EditAction::Resume => {
                 let id = args
                     .edit_id
                     .ok_or_else(|| invalid("resume requires editId"))?;
-                self.owned_edit(args.document_id, id)?;
                 Some(self.library.resume_edit(
                     id,
                     args.base_version_id,
                     &args.expected_source_hash,
+                    args.target_measures.unwrap_or_default(),
                 )?)
+            }
+            EditAction::Focus => {
+                let id = args
+                    .edit_id
+                    .ok_or_else(|| invalid("focus requires editId"))?;
+                let targets = args
+                    .target_measures
+                    .ok_or_else(|| invalid("focus requires targetMeasures"))?;
+                Some(
+                    self.library
+                        .focus_edit(id, &args.expected_source_hash, targets)?,
+                )
             }
             EditAction::End => {
                 let id = args.edit_id.ok_or_else(|| invalid("end requires editId"))?;

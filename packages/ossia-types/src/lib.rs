@@ -436,9 +436,23 @@ pub enum EditStatus {
     Ended,
 }
 
+/// A visual indication of intended edits on one source snapshot.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema, ts_rs::TS)]
+#[serde(rename_all = "camelCase")]
+pub struct EditFocus {
+    /// The score displayed before the intended changes.
+    pub source_hash: ContentHash,
+    /// Printed staff and measure ranges for this batch.
+    pub target_measures: Vec<Locator>,
+}
+
+/// One owned editing session, including any pending visual targets.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
 pub struct EditSession {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub focus: Option<EditFocus>,
     pub edit_id: EditId,
     pub document_id: DocumentId,
     pub base_version_id: Option<VersionId>,

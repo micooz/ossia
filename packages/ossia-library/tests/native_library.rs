@@ -348,6 +348,7 @@ fn native_import_edit_check_commit_restore_and_reopen() {
                 base_version_id: Some(initial),
                 expected_source_hash: &doc.source_hash,
                 author: "native-agent",
+                target_measures: Vec::new(),
                 adopt_workspace: false,
             })
             .unwrap();
@@ -600,6 +601,7 @@ fn native_scale_expectations_gate_commit_before_output() {
             base_version_id: doc.head_version_id,
             expected_source_hash: &doc.source_hash,
             author: "test",
+            target_measures: Vec::new(),
             adopt_workspace: false,
         })
         .unwrap();
@@ -990,6 +992,7 @@ lower = { \\time 4/4 c2 g,2 | }\n\
             base_version_id: Some(original_version),
             expected_source_hash: &document.source_hash,
             author: "test",
+            target_measures: Vec::new(),
             adopt_workspace: false,
         })
         .unwrap();

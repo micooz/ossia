@@ -1495,7 +1495,7 @@
   },
   {
     "name": "ossia_edit",
-    "description": "Begin, resume, end or discard an owned edit; recovery actions are advanced. Returns EditSession or null. Keep editId private.",
+    "description": "Begin, resume, focus, end or discard an owned edit. Report known targetMeasures on begin/resume or use focus before writing each new batch. Returns EditSession or null. Keep editId private.",
     "inputSchema": {
       "$defs": {
         "ContentHash": {
@@ -1505,11 +1505,43 @@
           "enum": [
             "begin",
             "resume",
+            "focus",
             "end",
             "discard",
             "resolve-recovery-conflict"
           ],
           "type": "string"
+        },
+        "Locator": {
+          "properties": {
+            "measureEnd": {
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "measureStart": {
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "staffIndex": {
+              "format": "uint",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "voice": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "staffIndex",
+            "measureStart",
+            "measureEnd"
+          ],
+          "type": "object"
         }
       },
       "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -1546,6 +1578,16 @@
         },
         "expectedSourceHash": {
           "$ref": "#/$defs/ContentHash"
+        },
+        "targetMeasures": {
+          "description": "Report intended measures before writing. Staff indices start at 0, measure\nnumbers at 1 (inclusive). Optional on begin/resume. For focus, supply the\nfull replacement list, or [] to clear. Visual only, independent of voice.",
+          "items": {
+            "$ref": "#/$defs/Locator"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
         }
       },
       "required": [

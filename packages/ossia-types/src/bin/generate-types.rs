@@ -130,6 +130,7 @@ fn main() {
         FormatError,
         RenderManifest,
         EditStatus,
+        EditFocus,
         EditSession,
         DocumentEditState,
         DocumentState,

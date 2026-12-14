@@ -140,6 +140,8 @@ pub struct ImportRequest<'a> {
 }
 
 pub struct BeginEditRequest<'a> {
+    /// Intended changes on the expected source snapshot.
+    pub target_measures: Vec<Locator>,
     pub document_id: DocumentId,
     pub base_version_id: Option<VersionId>,
     pub expected_source_hash: &'a ContentHash,

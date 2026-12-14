@@ -78,21 +78,29 @@ most 1.
 1. Use `ossia_list` to identify the score when needed, then call `ossia_context`
    with the selected `documentId` to inspect its current state.
 2. Call `ossia_edit` with action `begin`, the current `baseVersionId`, and the
-   exact `expectedSourceHash`. Keep `editId` private.
+   exact `expectedSourceHash`. Keep `editId` private. Include `targetMeasures`
+   when the affected staves and measures are already known.
 3. Read through `ossia_read_source` even when you authored the host file: its
    spans are authoritative. Do not compute byte offsets yourself. Use
    `includeLineSpans:true` for editable line fragments.
-4. Use `ossia_write_source` for non-overlapping edits. Reserve whole-source
+4. Before writing, show the measures you intend to change. If the range
+   became clear after reading or changes for a new batch, use `ossia_edit`
+   with action `focus` and the full `targetMeasures` for the current source.
+   Use printed staff indices (zero-based) and inclusive measure numbers
+   (one-based). Include only affected staves. Clear obsolete targets with
+   an empty list. For global changes or uncertain locations, omit the
+   highlight. It does not constrain edits.
+5. Use `ossia_write_source` for non-overlapping edits. Reserve whole-source
    replacement for a deliberate rewrite. Do not edit the source file directly.
    Keep the returned new `sourceHash` for the check.
-5. Call `ossia_check` with the returned source hash and the same `editId`. Add
+6. Call `ossia_check` with the returned source hash and the same `editId`. Add
    `expect` or `reference` when musical intent is known. Pass `waitMs`, or poll `ossia_job`.
    Inspect the check result and verification, then inspect a preview. Repeat
    write/check within the same edit; do not re-import drafts. A done job means the
    check ran: declared expectations must also have verification status `passed`
    before commit. See [Evidence and checks](evidence.md) for verification and
    [Rendering and output](output.md) for rendered structure.
-6. Call `ossia_commit` when ready. If it conflicts, reread context and do not
+7. Call `ossia_commit` when ready. If it conflicts, reread context and do not
    overwrite another task. Auto-preview does not authorize commit.
 
 ## Edit sessions

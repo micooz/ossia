@@ -48,6 +48,23 @@ pub(crate) fn not_found() -> AppError {
     AppError::new(ErrorCode::NotFound, "library entry not found")
 }
 
+fn edit_focus(
+    source_hash: &ContentHash,
+    target_measures: Vec<Locator>,
+) -> Result<Option<EditFocus>> {
+    for target in &target_measures {
+        MeasureRange {
+            start: target.measure_start,
+            end: target.measure_end,
+        }
+        .validate()?;
+    }
+    Ok((!target_measures.is_empty()).then(|| EditFocus {
+        source_hash: source_hash.clone(),
+        target_measures,
+    }))
+}
+
 fn import_expectation_error(verification: &Verification, music: &MusicReport) -> AppError {
     let notes = &music.performance.notes;
     let pitches = notes
@@ -336,6 +353,7 @@ impl Library {
         }
         let edit = EditSession {
             edit_id: EditId::new(),
+            focus: edit_focus(request.expected_source_hash, request.target_measures)?,
             document_id: doc.id,
             base_version_id: doc.head,
             status: EditStatus::Active,
@@ -351,11 +369,33 @@ impl Library {
         db::edit(&*self.db()?, id)
     }
 
+    /// Replace the active edit's displayed targets without changing the source.
+    pub fn focus_edit(
+        &self,
+        id: EditId,
+        expected: &ContentHash,
+        targets: Vec<Locator>,
+    ) -> Result<EditSession> {
+        let mut conn = self.db()?;
+        let tx = conn.transaction().map_err(storage_error)?;
+        let mut edit = db::edit(&tx, id)?;
+        if edit.status != EditStatus::Active {
+            return Err(conflict("only an active edit can change focus"));
+        }
+        self.no_intent(&tx, edit.document_id)?;
+        self.expect_snapshot(&db::document(&tx, edit.document_id)?, expected)?;
+        edit.focus = edit_focus(expected, targets)?;
+        db::save_edit(&tx, &edit)?;
+        tx.commit().map_err(storage_error)?;
+        Ok(edit)
+    }
+
     pub fn resume_edit(
         &self,
         id: EditId,
         base: Option<VersionId>,
         expected: &ContentHash,
+        targets: Vec<Locator>,
     ) -> Result<EditSession> {
         let mut conn = self.db()?;
         let tx = conn.transaction().map_err(storage_error)?;
@@ -370,6 +410,7 @@ impl Library {
             return Err(conflict("edit base changed"));
         }
         self.expect_snapshot(&doc, expected)?;
+        edit.focus = edit_focus(expected, targets)?;
         edit.status = EditStatus::Active;
         db::save_edit(&tx, &edit)?;
         tx.execute(

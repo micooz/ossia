@@ -401,3 +401,68 @@ async fn context_reports_edit_activity_without_credentials_and_version_renders_a
     );
     f.finish().await;
 }
+
+#[tokio::test]
+async fn edit_focus_tracks_the_reported_snapshot_independently_of_selection() {
+    let f = Fixture::new(false).await;
+    let doc = &f.doc;
+    let submit = |args| f.runtime.edit(serde_json::from_value(args).unwrap());
+    let context = || f.runtime.context(doc.document_id).unwrap();
+    let target = json!({"staffIndex":1,"measureStart":5,"measureEnd":7});
+    let begin = json!({"action":"begin","documentId":doc.document_id,
+        "baseVersionId":doc.head_version_id,"expectedSourceHash":doc.source_hash,
+        "targetMeasures":[target]});
+    let mut invalid = begin.clone();
+    invalid["targetMeasures"][0]["measureStart"] = json!(0);
+    assert!(submit(invalid).is_err());
+    let edit = submit(begin).unwrap();
+    let before = context();
+    let initial = before.edit_activity.unwrap().focus.unwrap();
+    assert_eq!(initial.target_measures[0].staff_index, 1);
+    assert_eq!(initial.source_hash, doc.source_hash);
+
+    let mut focus = json!({"action":"focus","documentId":doc.document_id,
+        "expectedSourceHash":doc.source_hash,"editId":edit["editId"],
+        "targetMeasures":[{"staffIndex":0,"measureStart":8,"measureEnd":8}]});
+    for (field, value) in [
+        ("editId", json!(EditId::new())),
+        ("editId", json!(null)),
+        ("targetMeasures", json!(null)),
+        ("expectedSourceHash", json!(ContentHash::of(b"stale"))),
+    ] {
+        let mut bad = focus.clone();
+        bad[field] = value;
+        assert!(submit(bad).is_err());
+    }
+    assert_eq!(context().edit_activity.unwrap().focus.unwrap(), initial);
+    submit(focus.clone()).unwrap();
+    let after = context();
+    assert!(after.seq > before.seq);
+    assert!(!serde_json::to_string(&after)
+        .unwrap()
+        .contains(edit["editId"].as_str().unwrap()));
+    let changed = after.edit_activity.unwrap().focus.unwrap();
+    assert_eq!(changed.target_measures.len(), 1);
+    assert_eq!(changed.target_measures[0].measure_start, 8);
+    assert_eq!(after.document.source_hash, doc.source_hash);
+
+    let next = f.save(b"\\score { { d'1 } }");
+    assert_eq!(context().edit_activity.unwrap().focus.unwrap(), changed);
+    assert!(submit(focus.clone()).is_err());
+    focus["expectedSourceHash"] = json!(next);
+    submit(focus.clone()).unwrap();
+    assert_eq!(
+        context().edit_activity.unwrap().focus.unwrap().source_hash,
+        next
+    );
+    focus["targetMeasures"] = json!([]);
+    submit(focus.clone()).unwrap();
+    assert!(context().edit_activity.unwrap().focus.is_none());
+    let mut end = focus.clone();
+    end["action"] = json!("end");
+    end.as_object_mut().unwrap().remove("targetMeasures");
+    submit(end).unwrap();
+    assert!(context().edit_activity.is_none());
+    assert!(submit(focus).is_err());
+    f.finish().await;
+}
