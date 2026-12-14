@@ -1,0 +1,51 @@
+Dettato
+Copyright 2026 KobiMusic
+
+This product includes software and model weights developed by KobiMusic
+(https://github.com/kobimusic/dettato, https://huggingface.co/kobimusic).
+
+----------------------------------------------------------------------
+Modifications (Apache License 2.0, section 4(b))
+
+This repository contains a modified form of the "dettato" transcriber
+weights (https://huggingface.co/kobimusic/dettato and dettato-drums, model.safetensors) and
+network code. Changes made by fpp-ableton:
+
+- The PyTorch network was exported to ONNX (opset 17) as `transcriber.onnx`
+  with tools/export_dettato_onnx.py.
+- The torch.stft call of the harmonic front end was replaced by an
+  equivalent zero-padded DFT convolution so the front end can run inside
+  the ONNX graph. The network layers and weights are unchanged.
+- The six output heads are passed through a sigmoid and stacked into one
+  output tensor.
+- The drum model (https://huggingface.co/kobimusic/dettato-drums) was
+  exported the same way as `drums.onnx`: its three log-spectrogram front
+  ends (and the level normalisation) run inside the graph as DFT
+  convolutions, the whole-recording attention uses the non-chunked path, and
+  the drum-kit net and the three orchestral experts are combined in one graph
+  that outputs probabilities (the expert outputs are averaged, as in the
+  reference). Network layers and weights are unchanged.
+- The grouper (https://huggingface.co/kobimusic/dettato-grouper) was exported as
+  `grouper.onnx` with its front end inside the graph: torch.stft became a DFT
+  convolution, the FFT-based PCEN smoother became an equivalent causal FIR
+  convolution and the note rasters were rewritten with functional scatter
+  operations. `transcriber-taps.onnx` is the transcriber with two extra
+  outputs. `grouper-head.json` holds the grouper's track-head weights and decode
+  settings. Network layers and weights are unchanged.
+
+- The evidence repairer (https://huggingface.co/kobimusic/dettato-evidence) was exported as `evidence.onnx` with
+  tools/export_evidence_onnx.py. The note-embedding step is rewritten so that the two neighbourhood feature blocks
+  (context_features, grid_features) are inputs instead of being computed in the graph, which lets the graph take any
+  number of notes; the rotary attention, layers and weights are unchanged.
+
+This repository is not affiliated with or endorsed by KobiMusic.
+
+Ossia modifications to Dettato and fpp-ableton's Apache-2.0 export tools
+(https://huggingface.co/fpp-ableton/dettato-onnx, revision
+6a368357af3a07e0f61d138b89d774e025464f54):
+
+Ossia exports FP32 graphs directly from KobiMusic checkpoints. The exporter
+pins source and input hashes and moves drum level normalization to the caller
+so long recordings can use a common gain. The Rust adapter ports the tuning,
+windowing, evidence, clustering, drum decoding and MIDI pipeline with bounded
+feature storage and segmented percussion inference.

@@ -1,0 +1,10 @@
+torch==2.15.0
+numpy==2.5.5
+scipy==1.18.1
+soundfile==0.14.0
+soxr==1.2.0
+pretty_midi==0.2.11.post0
+huggingface_hub==2.7.0
+safetensors==0.8.0
+onnx==1.23.2
+onnxruntime==1.32.0
