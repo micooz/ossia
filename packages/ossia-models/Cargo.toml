@@ -7,7 +7,7 @@ license.workspace = true
 rust-version.workspace = true
 
 [features]
-local-audio = ["dep:anyhow", "dep:half", "dep:hound", "dep:midly", "dep:ort"]
+local-audio = ["dep:libm", "dep:anyhow", "dep:half", "dep:hound", "dep:midly", "dep:ort"]
 image-enhancement = ["dep:anyhow", "dep:image", "dep:ort"]
 copisteria = ["dep:anyhow", "dep:image", "dep:num-rational", "dep:ort", "dep:tempfile"]
 copisteria-profile = ["copisteria"]
@@ -68,3 +68,8 @@ path = "tests/mobimml_piano/native.rs"
 name = "copisteria_native"
 path = "tests/copisteria/native.rs"
 required-features = ["copisteria"]
+
+[[test]]
+name = "dettato_native"
+path = "tests/dettato/native.rs"
+required-features = ["local-audio"]

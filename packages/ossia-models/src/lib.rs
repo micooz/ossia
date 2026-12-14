@@ -32,6 +32,10 @@ type Result<T> = std::result::Result<T, ossia_types::AppError>;
 #[cfg(feature = "local-audio")]
 pub mod muscriptor;
 
+/// Dettato multi-instrument transcription and track grouping.
+#[cfg(feature = "local-audio")]
+pub mod dettato;
+
 /// Local piano audio transcription adapter.
 #[cfg(feature = "local-audio")]
 pub mod mobimml_piano;
