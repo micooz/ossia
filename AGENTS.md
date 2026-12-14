@@ -30,8 +30,9 @@ Within this list, crates may depend only on earlier entries.
 ## Conversion and shared services
 
 - `ossia-midi-notation` infers meter and quantizes performance MIDI into MusicXML.
-- `ossia-musicxml2ly` converts MusicXML to LilyPond by default. Keep both
-  conversion algorithms and `ossia-score` in memory, free of file, database,
+- `ossia-musicxml2ly` converts MusicXML to LilyPond by default.
+- `ossia-convert-ly` migrates LilyPond syntax. Keep all three conversion
+  algorithms and `ossia-score` in memory, free of file, database,
   network, process and Tauri access.
 - `ossia-models` handles model inputs, inference and output validation for the
   backend, desktop and standalone API.
@@ -45,6 +46,10 @@ Keep `ossia-integrations`, `ossia-models` and `ossia-api` independent of
 
 # Cross-file contracts
 
+- When upgrading LilyPond in `vendor/ENGINE.lock`, update the target version,
+  migration rules and fixtures in `ossia-convert-ly` together. Run the
+  [differential tests](packages/ossia-convert-ly/README.md#testing) against
+  the new distribution's `convert-ly`.
 - Never hand-edit `packages/ui/src/generated/protocol.ts`. Register new exports
   in `packages/ossia-types/src/bin/generate-types.rs`. Run `pnpm generate:types`
   after changing shared types or `packages/ossia-types/resources/i18n.json`.
