@@ -63,6 +63,34 @@ source, including `collabscore/`, `kraisler/`, `maestro-asap/`, `openscore/`,
   [packages/ossia-models/tests/copisteria/fixtures](../../packages/ossia-models/tests/copisteria/fixtures).
   They are available directly in a clone and can be rendered with LilyPond.
 
+## Profile inputs
+
+Daily requires CollabScore and the development [studies](../synthetic/README.md).
+Full adds private studies, Debussy, Groove, SMD v2, ASAP and URMP. Prepare the
+matching pinned manifests and check the plan before starting.
+
+```sh
+python benchmarks/dataset/fetch.py --group collabscore
+python benchmarks/dataset/fetch.py --group groove --group debussy --group urmp
+python benchmarks/dataset/verify.py --group groove --group debussy --group urmp
+python benchmarks/pipeline/fetch.py --manifest benchmarks/cases/midi/corpus-urmp-expanded.json --data-dir benchmarks/dataset/data
+for corpus in piano-performances piano-rhythm piano-validation; do
+  python benchmarks/pipeline/fetch.py --manifest "benchmarks/cases/midi/corpus-$corpus.json" \
+    --data-dir benchmarks/dataset/data/midi-notation
+done
+```
+
+Use the [pipeline guide](../pipeline/README.md) to derive URMP references.
+Place the pinned SMD v2 clips below in `data/audio/smd/<piece>/audio.wav`
+and `performance.mid`. The validation corpus is only required by its specialist.
+
+The [Groove MIDI Dataset](https://magenta.tensorflow.org/datasets/groove)
+by Gillick et al. is available under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+The [catalog](metadata/groove/catalog.json) pins pairs by archive member, length
+and SHA-256. Acquisition verifies individual members via byte ranges. It does
+not verify the whole archive. The scorer maps Roland hi-hat edge pitches 22
+and 26 to 42 and 46. Source files remain unchanged.
+
 ## MIDI, audio and private files
 
 Benchmark development inputs are kept under `data/benchmark/`. Fetch the pinned

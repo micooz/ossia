@@ -52,7 +52,7 @@ def fetch(entry, root):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--group", action="append", choices=(*GROUPS, "debussy", "kraisler"))
+    parser.add_argument("--group", action="append", choices=(*GROUPS, "debussy", "kraisler", "groove"))
     parser.add_argument("--data-dir", type=Path, default=ROOT / "data")
     args = parser.parse_args()
     groups = args.group or ["collabscore"]
@@ -71,8 +71,10 @@ def main():
     if "debussy" in groups:
         subprocess.run([sys.executable, str(Path(__file__).with_name("fetch_debussy.py")),
                         "--output", str(args.data_dir / "benchmark/debussy")], check=True)
-    if "kraisler" in groups:
-        subprocess.run([sys.executable, str(Path(__file__).with_name("fetch_kraisler.py")), "--data-dir", str(args.data_dir)], check=True)
+    for group in ("kraisler", "groove"):
+        if group not in groups:
+            continue
+        subprocess.run([sys.executable, str(Path(__file__).with_name("fetch_kraisler.py")), "--group", group, "--data-dir", str(args.data_dir)], check=True)
     if ordinary:
         print(f"Ready: {len(entries)} files")
 

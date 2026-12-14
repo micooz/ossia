@@ -1,5 +1,36 @@
 # Synthetic samples
 
+## Profile studies
+
+Use the built UI's audio catalog with the matching piano, guitar, violin
+and drum samples. Copy `packages/ui/dist/audio/manifest.json` and its
+`salamander/` directory into a local sound directory. Extract the
+`guitar/`, `violin/` and `drums/` subtrees of the matching Ossia sound
+packs there, preserving the UI catalog. Install FFmpeg, Poppler, bundled
+LilyPond and the [Python dependencies](../requirements.txt).
+
+```sh
+python benchmarks/synthetic/prepare.py --sounds .bench/quality-sounds
+python benchmarks/synthetic/prepare.py --sounds .bench/quality-sounds --private
+```
+
+Daily uses the 24 development scores in `data/benchmark/studies-v1`. Full
+also needs the eight local studies in `data/private/studies-v1`. Each bank
+is created once. Keep the private directory owner-only and reuse its frozen
+manifest for comparisons. Never publish the seeds or artifacts.
+
+The [study definitions](studies.py) cover melody and rests, meter and
+pickup, syncopation and ties, piano textures, expression, ensembles, drums
+and two-page form. Match written notes to the written reference and timed
+audio attacks to the performance MIDI. Audio uses a fixed performance clock
+with timing and velocity perturbations. The sampled mix does not model
+sustain. Use the pedal specialist for recorded pedal data. The two-page
+study has no audio. Shared generation rules limit interpretation of the
+private split.
+
+## Development fixtures for model specialists
+
+
 The generated development scores are not a verified independent model holdout.
 They have four measures, 3/4 or 4/4, C or G major, eighth, quarter, dotted
 quarter and half notes, rests, and one or two staves. They do not yet cover ties,

@@ -1,4 +1,4 @@
-"""Fetch and verify pinned KRAISLER ZIP members using HTTP byte ranges."""
+"""Fetch and verify pinned dataset ZIP members using HTTP byte ranges."""
 
 import argparse
 import io
@@ -49,8 +49,8 @@ class RangeReader(io.RawIOBase):
         return data
 
 
-def run(data_dir, verify_only=False):
-    metadata = json.loads((ROOT / "metadata/kraisler/catalog.json").read_text())
+def run(data_dir, verify_only=False, group="kraisler"):
+    metadata = json.loads((ROOT / f"metadata/{group}/catalog.json").read_text())
     entries = metadata["files"]
     missing = []
     for entry in entries:
@@ -61,7 +61,7 @@ def run(data_dir, verify_only=False):
             missing.append(entry)
     if verify_only:
         if missing:
-            raise ValueError(f"{len(missing)} KRAISLER files missing")
+            raise ValueError(f"{len(missing)} {group} files missing")
     elif missing:
         source = metadata["archive"]
         with zipfile.ZipFile(RangeReader(source["url"], source["bytes"])) as archive:
@@ -89,15 +89,16 @@ def run(data_dir, verify_only=False):
                 finally:
                     if temporary:
                         temporary.unlink(missing_ok=True)
-    print(f"Verified {len(entries)} KRAISLER files")
+    print(f"Verified {len(entries)} {group} files")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data-dir", type=Path, default=ROOT / "data")
     parser.add_argument("--verify", action="store_true")
+    parser.add_argument("--group", choices=("kraisler", "groove"), default="kraisler")
     args = parser.parse_args()
-    run(args.data_dir, args.verify)
+    run(args.data_dir, args.verify, args.group)
 
 
 if __name__ == "__main__":

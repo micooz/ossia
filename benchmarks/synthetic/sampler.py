@@ -15,8 +15,11 @@ def render(timed, total, rate, root, ffmpeg, instrument="piano"):
     hashes = {}
     attacks = {}
     result = [0.0] * total
-    for start, end, pitch in timed:
+    for start, end, pitch, *velocity in timed:
+        level = velocity[0] if velocity else 80
         sample = min(bank["samples"], key=lambda item: abs(item["pitch"] - pitch))
+        if instrument == "drums":
+            sample = next(s for s in bank["samples"] if s["pitch"] == pitch and s["minVelocity"] <= level <= s["maxVelocity"])
         path = (root / sample["ogg"]).resolve()
         if not path.is_relative_to(root.resolve()):
             raise ValueError("sample path escapes audio root")
@@ -38,6 +41,8 @@ def render(timed, total, rate, root, ffmpeg, instrument="piano"):
             if first is None:
                 raise ValueError(f"sample attack unavailable: {path}")
             attacks[calibration_key] = round(first / ratio / rate * 1000, 3)
+        if instrument == "drums":
+            end = min(total, start + len(data))
         for offset in range(end - start):
             index = offset * ratio
             left = int(index)
@@ -45,13 +50,13 @@ def render(timed, total, rate, root, ffmpeg, instrument="piano"):
                 break
             value = data[left] + (data[left + 1] - data[left]) * (index - left)
             release = min(1.0, (end - start - offset) / (0.03 * rate))
-            result[start + offset] += value * 0.15 * release
+            result[start + offset] += value * (level / 80) * 0.15 * release
     peak = max((abs(value) for value in result), default=0)
     if not math.isfinite(peak) or peak == 0:
         raise ValueError("empty or nonfinite sampled audio")
     if peak > 0.95:
         result = [value * 0.95 / peak for value in result]
-    return result, {"synthesis": f"sampled {instrument}", "license": bank["license"], "source": bank["source"],
+    return result, {"synthesis": f"sampled {instrument}", "license": bank["license"], "source": bank["source"] if "source" in bank else bank["sources"],
                     "catalog_sha256": hashlib.sha256(catalog_path.read_bytes()).hexdigest(),
                     "sample_sha256": hashes, "sample_rate": rate, "sample_attack_ms": attacks,
                     "attack_method": "first decoded sample at 1% of first 200ms peak; isolated sample"}

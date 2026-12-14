@@ -1,0 +1,62 @@
+{
+  "archive": {
+    "url": "https://storage.googleapis.com/magentadata/datasets/groove/groove-v1.0.0.zip",
+    "bytes": 5111599714
+  },
+  "files": [
+    {
+      "member": "groove/drummer1/eval_session/1_funk-groove1_138_beat_4-4.mid",
+      "path": "audio/groove/drummer1/eval_session/1_funk-groove1_138_beat_4-4.mid",
+      "bytes": 4793,
+      "sha256": "0c579a8e907ef5a9ccb7e47096f9894179a3a0ab1a2d97acb420044fc34f3562"
+    },
+    {
+      "member": "groove/drummer1/eval_session/1_funk-groove1_138_beat_4-4.wav",
+      "path": "audio/groove/drummer1/eval_session/1_funk-groove1_138_beat_4-4.wav",
+      "bytes": 4919604,
+      "sha256": "38ea8fc3ce15f1e69a14dbf25d9e6005002cc05673281d13370f8bd4ef778ad3"
+    },
+    {
+      "member": "groove/drummer5/eval_session/2_funk-groove2_105_beat_4-4.mid",
+      "path": "audio/groove/drummer5/eval_session/2_funk-groove2_105_beat_4-4.mid",
+      "bytes": 3305,
+      "sha256": "60dc7b5d4c7d0a501ae10c34a9754aedbe1771ef599e70dacf840fe06c0522a8"
+    },
+    {
+      "member": "groove/drummer5/eval_session/2_funk-groove2_105_beat_4-4.wav",
+      "path": "audio/groove/drummer5/eval_session/2_funk-groove2_105_beat_4-4.wav",
+      "bytes": 6465230,
+      "sha256": "f7d6dd045f77859eaab127712102a3b4ce167ca8230c9656b93e92357781973b"
+    },
+    {
+      "member": "groove/drummer7/eval_session/3_soul-groove3_86_beat_4-4.mid",
+      "path": "audio/groove/drummer7/eval_session/3_soul-groove3_86_beat_4-4.mid",
+      "bytes": 4217,
+      "sha256": "73f98d8e6c5f42c8dc8b76785dcc97a3ce20518a87927f67d56e7052d4e7c1d1"
+    },
+    {
+      "member": "groove/drummer7/eval_session/3_soul-groove3_86_beat_4-4.wav",
+      "path": "audio/groove/drummer7/eval_session/3_soul-groove3_86_beat_4-4.wav",
+      "bytes": 7884024,
+      "sha256": "5a8a120df2c2c7a04e4c768b611fe11ef0ede0823e5b45eb148d59abb77e822f"
+    },
+    {
+      "member": "groove/drummer8/eval_session/4_soul-groove4_80_beat_4-4.mid",
+      "path": "audio/groove/drummer8/eval_session/4_soul-groove4_80_beat_4-4.mid",
+      "bytes": 2516,
+      "sha256": "dc8a57e374a3def912cf1ec8a75398d2dc81ec970e32c42dc7c9f1abeb3f9a4d"
+    },
+    {
+      "member": "groove/drummer8/eval_session/4_soul-groove4_80_beat_4-4.wav",
+      "path": "audio/groove/drummer8/eval_session/4_soul-groove4_80_beat_4-4.wav",
+      "bytes": 8481248,
+      "sha256": "ced8770fbe76824a18544fa0b882a123f9ea0d7df75e6c20202ebcdf16209e9e"
+    }
+  ],
+  "source": "https://magenta.withgoogle.com/datasets/groove",
+  "license": "CC BY 4.0",
+  "credit": "Groove MIDI Dataset v1.0.0, Google LLC, Gillick et al. (2019)",
+  "split": "test",
+  "overlap": "unknown",
+  "reference": "Roland TD-11 MIDI and aligned electronic drum audio, not acoustic recordings"
+}
