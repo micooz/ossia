@@ -11,7 +11,7 @@
   color: #565b67;
   padding: 5px 14px;
 }
-.segmented button[aria-pressed="true"] {
+.segmented button[aria-pressed='true'] {
   background: white;
   color: var(--ink);
   font-weight: 600;
@@ -103,7 +103,7 @@
   padding: 3px 8px;
   min-height: 28px;
 }
-#history [aria-pressed="true"] {
+#history [aria-pressed='true'] {
   background: var(--ink);
   color: white;
 }

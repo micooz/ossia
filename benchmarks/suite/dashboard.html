@@ -40,7 +40,8 @@
         <section class="panel">
           <h2>路线表现</h2>
           <div class="lanes" id="lanes">
-            <small>转谱路线</small><small>功能通过</small><small>有评分</small><small>任务用时</small>
+            <small>转谱路线</small><small>功能通过</small><small>有评分</small
+            ><small>任务用时</small>
           </div>
         </section>
         <section class="panel">
@@ -63,13 +64,20 @@
           </div>
         </div>
         <div id="metricGroups"></div>
-        <small>同一作品内先取平均，再按作品等权计算。缺分不参与均值，功能通过率计入所有案例。</small>
+        <small
+          >同一作品内先取平均，再按作品等权计算。缺分不参与均值，功能通过率计入所有案例。</small
+        >
       </section>
       <p id="audit"></p>
     </section>
     <section id="case-view" hidden>
       <div class="filters">
-        <input type="search" id="query" aria-label="搜索案例" placeholder="搜索案例、特征或失败原因" />
+        <input
+          type="search"
+          id="query"
+          aria-label="搜索案例"
+          placeholder="搜索案例、特征或失败原因"
+        />
         <select id="route" aria-label="路线"></select
         ><select id="model" aria-label="模型"></select>
         <select id="cohort" aria-label="用途"></select>
@@ -114,7 +122,7 @@
     <div id="drawerContent"></div>
   </dialog>
   <script>
-    const data = "__DATA__";
+    const data = __DATA__;
     /*__APP__*/
   </script>
 </html>

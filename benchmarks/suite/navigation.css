@@ -9,11 +9,11 @@
   align-items: center;
   font-weight: 550;
 }
-#chooseReport[aria-expanded="true"] {
+#chooseReport[aria-expanded='true'] {
   background: var(--paper);
   border-color: #a4a9b3;
 }
-#chooseReport[aria-expanded="true"] svg {
+#chooseReport[aria-expanded='true'] svg {
   transform: rotate(180deg);
 }
 #reportList {

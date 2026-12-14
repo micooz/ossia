@@ -17,5 +17,5 @@ def page(name, data):
         .replace("<!--__LOGO__-->", (assets / "ossia-logo.svg").read_text())
         .replace("/*__CSS__*/", "\n".join((HERE / f"{s}.css").read_text() for s in styles))
         .replace("/*__APP__*/", "\n".join((HERE / f"{s}.js").read_text() for s in scripts))
-        .replace('"__DATA__"', canonical(data).replace("<", r"\u003c"))
+        .replace("__DATA__", canonical(data).replace("<", r"\u003c"))
     )

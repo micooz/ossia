@@ -20,14 +20,14 @@
   background: transparent;
   white-space: nowrap;
 }
-.tabs button[aria-pressed="true"],
+.tabs button[aria-pressed='true'],
 .tabs button:hover {
   color: var(--ink);
   font-weight: 600;
 }
-.tabs button[aria-pressed="true"]::after {
+.tabs button[aria-pressed='true']::after {
   position: absolute;
-  content: "";
+  content: '';
   left: 0;
   right: 0;
   bottom: 0;
@@ -44,7 +44,7 @@
   background: #e6e8ed;
   padding: 1px 6px;
 }
-.tabs [aria-pressed="true"] span {
+.tabs [aria-pressed='true'] span {
   background: #ffe8a9;
 }
 .filters {
@@ -52,7 +52,7 @@
   flex-wrap: wrap;
   margin: 16px 0;
 }
-.filters input[type="search"] {
+.filters input[type='search'] {
   flex: 1;
   min-width: 175px;
   font-weight: 400;
@@ -245,7 +245,7 @@ code {
     flex: 1 0 35%;
     min-width: 0;
   }
-  .filters input[type="search"] {
+  .filters input[type='search'] {
     flex-basis: 100%;
   }
   .filters .text {

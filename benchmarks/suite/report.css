@@ -11,8 +11,8 @@
   font:
     14px/1.5 -apple-system,
     BlinkMacSystemFont,
-    "PingFang SC",
-    "Microsoft YaHei",
+    'PingFang SC',
+    'Microsoft YaHei',
     sans-serif;
   color: var(--ink);
   background: var(--paper);
