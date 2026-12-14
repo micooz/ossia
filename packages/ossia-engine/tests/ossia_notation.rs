@@ -1022,3 +1022,34 @@ fn unavailable_guitar_changes_only_synthesized_auto_beat_detection() {
         .unwrap();
     assert!(error.message.contains("model files"));
 }
+
+#[test]
+fn automatic_timing_preserves_score_midi_without_overriding_a_recording_or_model_request() {
+    // Three bars of quarter notes in 3/4 at 96 ticks per quarter.
+    let mut midi =
+        b"MThd\0\0\0\x06\0\0\0\x01\0\x60MTrk\0\0\0\x54\0\xff\x58\x04\x03\x02\x18\x08".to_vec();
+    for key in 60..69 {
+        midi.extend([0, 0x90, key, 80, 96, 0x80, key, 0]);
+    }
+    midi.extend([0, 0xff, 0x2f, 0]);
+    let dir = tempfile::tempdir().unwrap();
+    let scratch = Scratch::new(dir.path()).unwrap();
+    let mut context = RunContext::default();
+    context.beat_this_model_dir = Some(dir.path().join("missing-model"));
+    let result = convert(&midi, None, None, &scratch, &context).unwrap();
+    assert!(result.models_used.is_empty());
+    assert!(String::from_utf8(result.xml)
+        .unwrap()
+        .contains("<beats>3</beats>"));
+    assert!(!result.losses.iter().any(|s| s.contains("unavailable")));
+    assert!(
+        matches!(convert(&midi,Some(b"audio"),None,&scratch,&context),Err(e) if e.code==ErrorCode::RuntimeUnavailable)
+    );
+    context.midi_notation = Some(crate::MidiNotation {
+        beat_source: Some(MidiBeatSource::BeatThis),
+        ..Default::default()
+    });
+    assert!(
+        matches!(convert(&midi,None,None,&scratch,&context),Err(e) if e.code==ErrorCode::RuntimeUnavailable)
+    );
+}

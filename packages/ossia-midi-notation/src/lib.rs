@@ -12,7 +12,7 @@ pub use midi::{
     read_selected_performance_midi, MidiKeySignatures, Performance, PerformancePedal,
     PerformanceSource,
 };
-pub use midi::{midi_notation_grid, midi_notation_grid_with_meter};
+pub use midi::{midi_notation_grid, midi_notation_grid_with_meter, quantized_midi_grid};
 pub use musicxml::{
     write_musicxml_parts, write_musicxml_parts_with_keys, write_musicxml_with_metadata,
     write_musicxml_with_pickup, KeySignature, NotationPart, TimeSignature,

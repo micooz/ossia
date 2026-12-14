@@ -105,10 +105,22 @@ pub(crate) fn convert(
             losses.push(format!("{bank} has no sample for MIDI key {key}. Notation and MIDI retain the key, but it cannot be played or rendered to WAV"));
         }
     }
+    let fixed_meter = options
+        .and_then(|value| value.time_signature)
+        .map(|s| (s.numerator, s.denominator));
+    let authored = if beat_source == MidiBeatSource::Auto
+        && recording.is_none()
+        && context.beat_this_model_dir.is_some()
+    {
+        ossia_midi_notation::quantized_midi_grid(midi, fixed_meter, &performance.notes)
+    } else {
+        None
+    };
     // Automatic beat detection needs a complete mix. Original recordings
     // are independent of sample availability. Honor explicit model requests.
     let mut unavailable = false;
     if recording.is_none()
+        && authored.is_none()
         && beat_source != MidiBeatSource::Midi
         && context.beat_this_model_dir.is_some()
     {
@@ -130,7 +142,7 @@ pub(crate) fn convert(
         }
     }
     let model_dir = match beat_source {
-        MidiBeatSource::Auto if unavailable => None,
+        MidiBeatSource::Auto if unavailable || authored.is_some() => None,
         MidiBeatSource::Midi => None,
         MidiBeatSource::Auto if recording.is_none() && !missing_samples.is_empty() => None,
         _ => context.beat_this_model_dir.as_deref(),
@@ -172,13 +184,11 @@ pub(crate) fn convert(
     let mut using_midi_grid = model_dir.is_none() || skip_short;
     let mut short_grid_fallback = skip_short;
     let mut models_used = Vec::new();
-    let fixed_meter = options
-        .and_then(|value| value.time_signature)
-        .map(|s| (s.numerator, s.denominator));
     let midi_grid = || ossia_midi_notation::midi_notation_grid_with_meter(midi, fixed_meter);
-    let (grid, signatures, pickup_ticks) = if let Some(model_dir) =
-        model_dir.filter(|_| !skip_short)
-    {
+    let prefer_midi = authored.is_some();
+    let (grid, signatures, pickup_ticks) = if let Some((grid, signatures)) = authored {
+        (grid, signatures, 0)
+    } else if let Some(model_dir) = model_dir.filter(|_| !skip_short) {
         let model_paths = [
             model_dir.join(ossia_types::BEAT_THIS_LOGMEL_FILE),
             model_dir.join(ossia_types::BEAT_THIS_MODEL_FILE),
@@ -487,7 +497,9 @@ pub(crate) fn convert(
         losses.push("MIDI piccolo may represent MuScriptor's entire flutes family; piccolo is written at sounding pitch without an octave-transposing clef".into());
     }
     if using_midi_grid {
-        if beat_source == MidiBeatSource::Midi && fixed_meter.is_some() {
+        if prefer_midi {
+            losses.push("Automatic beat selection kept the MIDI tempo grid because note attacks align with its subdivisions".into());
+        } else if beat_source == MidiBeatSource::Midi && fixed_meter.is_some() {
             losses.push("Notation uses the selected MIDI tempo (default 120 BPM when missing) and the supplied time signature; they may not match the performance".into());
         } else if beat_source == MidiBeatSource::Midi {
             losses.push("Notation uses the selected MIDI tempo and time signatures (default 120 BPM and 4/4 when missing), which may not match the performance".into());

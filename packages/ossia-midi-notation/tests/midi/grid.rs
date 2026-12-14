@@ -152,3 +152,35 @@ fn duplicate_timing_events_are_deduplicated_and_conflicts_are_rejected() {
     assert!(midi_notation_grid_with_meter(&encode(a, b), Some((4, 4))).is_ok());
     assert_eq!(midi_notation_grid(&encode(a, a)).unwrap().1.len(), 1);
 }
+
+#[test]
+fn automatic_grid_requires_authored_meter_and_distinct_aligned_attacks() {
+    let file = midi(&[
+        (0, MetaMessage::TimeSignature(3, 2, 24, 8)),
+        (1440, MetaMessage::Tempo(u24::new(750_000))),
+    ]);
+    let mut notes: Vec<_> = (0..16)
+        .map(|i| {
+            let q = i as f64 / 3.0;
+            let start_seconds = q.min(3.0) * 0.5 + (q - 3.0).max(0.0) * 0.75;
+            crate::PerformanceNote {
+                pitch: 60,
+                velocity: 64,
+                start_seconds,
+                end_seconds: start_seconds + 0.1,
+            }
+        })
+        .collect();
+    let (grid, signatures) = quantized_midi_grid(&file, None, &notes).unwrap();
+    assert_eq!(signatures[0].numerator, 3);
+    assert_eq!(grid.position(2.25).unwrap(), 4.0);
+    assert!(quantized_midi_grid(&file, None, &[notes[0]; 20]).is_none());
+    assert!(quantized_midi_grid(&midi(&[]), None, &notes).is_none());
+    for (i, note) in notes.iter_mut().enumerate() {
+        note.start_seconds = i as f64 / 4.0;
+    }
+    assert!(quantized_midi_grid(&midi(&[]), None, &notes).is_none());
+    assert!(quantized_midi_grid(&midi(&[]), Some((3, 4)), &notes).is_some());
+    notes[3].start_seconds += 0.019;
+    assert!(quantized_midi_grid(&midi(&[]), Some((3, 4)), &notes).is_none());
+}

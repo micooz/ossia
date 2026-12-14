@@ -2,7 +2,7 @@
 
 mod grid;
 mod timing;
-pub use grid::{midi_notation_grid, midi_notation_grid_with_meter};
+pub use grid::{midi_notation_grid, midi_notation_grid_with_meter, quantized_midi_grid};
 
 use crate::PerformanceNote;
 use midly::{Format, MetaMessage, MidiMessage, Smf, Timing, TrackEventKind};

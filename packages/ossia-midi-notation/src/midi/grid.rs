@@ -12,10 +12,60 @@ pub fn midi_notation_grid_with_meter(
     input: &[u8],
     fixed_meter: Option<(u8, u8)>,
 ) -> Result<(NotationGrid, Vec<TimeSignature>), AppError> {
+    let midi = Smf::parse(input).map_err(|error| AppError::invalid(error.to_string()))?;
+    build_grid(&midi, fixed_meter)
+}
+
+/// Recognize already quantized MIDI in automatic mode. A default tempo
+/// alone says nothing about the intended bar structure. Invalid meter
+/// metadata disqualifies this candidate, while explicit MIDI still reports it.
+pub fn quantized_midi_grid(
+    input: &[u8],
+    fixed_meter: Option<(u8, u8)>,
+    notes: &[crate::PerformanceNote],
+) -> Option<(NotationGrid, Vec<TimeSignature>)> {
+    let midi = Smf::parse(input).ok()?;
+    if fixed_meter.is_none()
+        && !midi.tracks.iter().any(|track| {
+            track.iter().take_while(|e| e.delta.as_int() == 0).any(|e| {
+                matches!(
+                    e.kind,
+                    midly::TrackEventKind::Meta(midly::MetaMessage::TimeSignature(..))
+                )
+            })
+        })
+    {
+        return None;
+    }
+    let (grid, signatures) = build_grid(&midi, fixed_meter).ok()?;
+    let mut previous = None;
+    let mut distinct = 0;
+    // Count simultaneous notes once. Require exact binary or triplet
+    // subdivisions (apart from floating point tempo integration error).
+    for note in notes {
+        let q = grid.position(note.start_seconds).ok()?;
+        if previous == Some(q) {
+            continue;
+        }
+        if ![8.0, 6.0].into_iter().any(|division| {
+            let slot = q * division;
+            (slot - slot.round()).abs() < 1e-6
+        }) {
+            return None;
+        }
+        previous = Some(q);
+        distinct += 1;
+    }
+    (distinct >= 8).then_some((grid, signatures))
+}
+
+fn build_grid(
+    midi: &Smf<'_>,
+    fixed_meter: Option<(u8, u8)>,
+) -> Result<(NotationGrid, Vec<TimeSignature>), AppError> {
     if fixed_meter.is_some_and(|(n, d)| n == 0 || !matches!(d, 1 | 2 | 4 | 8 | 16)) {
         return Err(AppError::invalid("invalid fixed time signature"));
     }
-    let midi = Smf::parse(input).map_err(|error| AppError::invalid(error.to_string()))?;
     let ppqn = match midi.header.timing {
         Timing::Metrical(value)
             if value.as_int() > 0 && midi.header.format != Format::Sequential =>
@@ -28,10 +78,10 @@ pub fn midi_notation_grid_with_meter(
             ))
         }
     };
-    let tempos = super::timing::tempos(&midi)?;
+    let tempos = super::timing::tempos(midi)?;
     let mut signatures = Vec::new();
     if fixed_meter.is_none() {
-        for (tick, numerator, denominator) in super::timing::signatures(&midi)? {
+        for (tick, numerator, denominator) in super::timing::signatures(midi)? {
             let scaled = u128::from(tick) * 480;
             if !scaled.is_multiple_of(u128::from(ppqn)) {
                 return Err(AppError::invalid(
