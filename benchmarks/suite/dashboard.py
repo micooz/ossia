@@ -21,6 +21,10 @@ SCORES = {
     "导出谱": "metrics.final_structure.pitch_onset_duration.f1",
     "DuET 起音": "duet_timing.onset.f1",
     "DuET 起音与时值": "duet_timing.onset_and_duration.f1",
+    "演奏起音（秒）": "notation_timing.onset.f1",
+    "演奏时值（秒）": "notation_timing.onset_and_duration.f1",
+    "平移后起音": "notation_timing.aligned_onset.f1",
+    "平移后时值": "notation_timing.aligned_onset_and_duration.f1",
     "转写起音": "transcription_metrics.onset.f1",
     "转写时值": "transcription_metrics.onset_and_duration.f1",
     "乐器归属": "assignment.family_onset.f1",
@@ -35,6 +39,10 @@ SCORES = {
     "作者标注": "author_frame_metrics.onset_and_duration.f1",
     "拍点": "grid.beat.f1",
     "小节线": "grid.downbeat.f1",
+    "平移后拍点": "grid.aligned_beat.f1",
+    "平移后小节线": "grid.aligned_downbeat.f1",
+    "小节对齐后节奏": "written.aligned.rhythm_f1",
+    "小节对齐后音高与节奏": "written.aligned.pitch_rhythm_f1",
     "书面节奏": "written.rhythm_f1",
     "书面音高与节奏": "written.pitch_rhythm_f1",
     "完整小节": "written.exact_pitch_rhythm_rate",
@@ -61,6 +69,9 @@ def scores(route, result):
         total = audit.get("source_notes", 0) + audit.get("dest_notes", 0)
         return {"转换保真": 2 * audit["duration_and_onset_match"] / total} if total else {}
     row = result.copy()
+    if "notation_timing" in row:
+        # New runs also retain the original DuET fields for existing consumers.
+        row.pop("duet_timing", None)
     if route == "omr":
         row["pedal_roundtrip"] = field(result, "roundtrip.pedal_roundtrip")
         row["metrics"] = {**result.get("metrics", {}), **result.get("playback", {}).get("metrics", {})}
@@ -208,6 +219,8 @@ def record(task, row, definition):
     }
     if "duet_timing" in row:
         info["duet_timing"] = row["duet_timing"]
+    if "notation_timing" in row:
+        info["notation_timing"] = row["notation_timing"]
     pedal = field(row, "roundtrip.pedal_roundtrip" if route == "omr" else "pedal_roundtrip")
     if pedal is not None:
         info["pedal_roundtrip"] = pedal

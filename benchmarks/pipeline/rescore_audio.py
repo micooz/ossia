@@ -9,7 +9,7 @@ from pathlib import Path
 from importlib.metadata import version
 
 from audio_metrics import evaluate_pedal, evaluate_pianovam_labels, evaluate_seconds, read_seconds
-from metrics import evaluate, guitar_ledger_estimate, notation_complexity, read_midi
+from metrics import evaluate, guitar_ledger_estimate, notation_complexity, read_midi, read_score_midi
 
 
 def digest(path):
@@ -31,6 +31,9 @@ def rescore(recorded, manifest, data_dir, run_dir, pedal_reference=None, author_
             raise ValueError(f"successful audio case lacks score metrics: {row['id']}")
         stages = {"transcription_metrics": "transcription.mid", "playback_performance_metrics": "output.mid", "metrics": "output.mid"}
         needed = {filename for field, filename in stages.items() if field in row}
+        if "metrics" in row and ("output.ly" in row.get("artifact_sha256", {})
+                                 or (run_dir / row["id"] / "output.ly").is_file()):
+            needed.add("output.ly")
         if "guitar_ledger_estimate" in row:
             needed.update(("output.mid", "output.ly"))
         if "notation_complexity" in row:
@@ -82,7 +85,9 @@ def rescore(recorded, manifest, data_dir, run_dir, pedal_reference=None, author_
             row["author_frame_reference_sha256"] = digest(labels)
             row["author_frame_metrics"] = evaluate_pianovam_labels(labels, paths["performance_reference"], directory / "transcription.mid", duration)
         if "metrics" in row:
-            reference, output = read_midi(paths["reference_midi"]), read_midi(directory / "output.mid")
+            reference = read_midi(paths["reference_midi"])
+            source = (directory / "output.ly").read_text() if "output.ly" in needed else ""
+            output = read_score_midi(directory / "output.mid", source)
             row["metrics"] = evaluate(reference["notes"], output["notes"])
             row["zero_duration_notes_excluded"] = {"reference": reference["zero_duration_notes_excluded"], "output": output["zero_duration_notes_excluded"]}
             for label, parsed in (("reference", reference), ("output", output)):

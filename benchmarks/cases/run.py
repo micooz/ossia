@@ -18,8 +18,8 @@ ROOT = Path(__file__).resolve().parents[2]
 PIPELINE = ROOT / "benchmarks/pipeline"
 DEFAULT_CONVERTER = "ossia"
 sys.path.insert(0, str(PIPELINE))
-from metrics import compare_pedal, evaluate, guitar_ledger_estimate, notation_complexity, pitch_retention, read_midi
-from audio_metrics import duet_timing, evaluate_pedal, evaluate_pianovam_labels, evaluate_seconds, read_seconds
+from metrics import compare_pedal, evaluate, guitar_ledger_estimate, notation_complexity, pitch_retention, read_midi, read_score_midi
+from audio_metrics import notation_timing, evaluate_pedal, evaluate_pianovam_labels, evaluate_seconds, read_seconds
 from backend import start_backend, stop_backend
 import quality
 
@@ -198,7 +198,8 @@ def run_corpus(manifest, data_dir, output_dir, cli, engine, static, port, beat_m
                         with wave.open(str(paths["input"]), "rb") as wav:
                             audio_seconds = wav.getnframes() / wav.getframerate()
                         performance = quality.remap_drums(read_seconds(paths["performance_reference"], audio_seconds), case.get("drumMap", {}))
-                        row["transcription_metrics"] = evaluate_seconds(performance, read_seconds(case_dir / "transcription.mid"))
+                        transcribed = read_seconds(case_dir / "transcription.mid")
+                        row["transcription_metrics"] = evaluate_seconds(performance, transcribed)
                         if case.get("evaluateAssignment") and any(not n.drum for n in performance):
                             row["assignment"] = quality.assigned(paths["performance_reference"],case_dir/"transcription.mid",True,audio_seconds)
                     if report["status"] == "needs-confirmation":
@@ -229,23 +230,26 @@ def run_corpus(manifest, data_dir, output_dir, cli, engine, static, port, beat_m
                         row.setdefault("artifact_sha256", {})[filename] = digest(target)
                         timings[fmt] = time.monotonic()-begin
                     row["stage"] = "score"
-                    output = read_midi(case_dir / "output.mid")
+                    output = read_score_midi(case_dir / "output.mid", (case_dir / "output.ly").read_text())
+                    if output["lead_in_ticks"]:
+                        row["lead_in_ticks"] = output["lead_in_ticks"]
                     if "trial" in case and not output["notes"]:
                         raise ValueError("no sounding events")
-                    if row["midiNotation"].get("engine") == "duet":
-                        performance_midi = case_dir / "transcription.mid" if "modelService" in case else paths["input"]
-                        row["duet_timing"] = duet_timing(read_seconds(performance_midi), read_seconds(case_dir / "output.mid"))
+                    duet = row["midiNotation"].get("engine") == "duet"
+                    measure_timing = ("trial" in case or duet) and case.get("selectedProgram") is None
+                    if measure_timing or "modelService" in case:
+                        played = read_seconds(case_dir / "output.mid")
+                    if measure_timing:
+                        source_notes = transcribed if "modelService" in case else read_seconds(paths["input"])
+                        row["notation_timing"] = notation_timing(source_notes, played)
+                        if duet:
+                            row["duet_timing"] = row["notation_timing"]
                     if "reference_midi" in paths:
                         reference = read_midi(paths["reference_midi"])
                         if case.get("selectedProgram") is not None:
                             row["selection"] = quality.assigned(paths["reference_midi"], case_dir/"output.mid", selected=case["selectedProgram"])
                         else:
                             row["metrics"] = evaluate(reference["notes"], output["notes"])
-                        if case.get("group")=="asap" and "trial" in case:
-                            try:
-                                row["grid"] = quality.score_grid(paths["annotations"],case_dir/"output.mid")
-                            except ValueError as exc:
-                                row["grid"] = {"reason":str(exc)}
                         if "trial" in case:
                             visual = paths.get("reference_visual")
                             begin=time.monotonic()
@@ -254,11 +258,23 @@ def run_corpus(manifest, data_dir, output_dir, cli, engine, static, port, beat_m
                             else:
                                 row["written"] = {"reason":"no matching written reference for these parts"}
                             timings["written"] = time.monotonic() - begin
+                            if case.get("group") == "asap":
+                                try:
+                                    if "pickup_quarters" not in row["written"]:
+                                        raise ValueError("written pickup unavailable")
+                                    row["grid"] = quality.score_grid(
+                                        paths["annotations"], case_dir / "output.mid",
+                                        pickup=row["written"]["pickup_quarters"],
+                                        lead_ticks=output["lead_in_ticks"],
+                                        offset=row.get("notation_timing", {}).get("offset_seconds"),
+                                    )
+                                except ValueError as exc:
+                                    row["grid"] = {"reason": str(exc)}
                         row["zero_duration_notes_excluded"] = {"reference": reference["zero_duration_notes_excluded"], "output": output["zero_duration_notes_excluded"]}
                         row["meter_reference"] = [list(map(str, v)) for v in reference["time_signatures"]]
                         row["key_reference"] = [list(map(str, v)) for v in reference["keys"]]
                     if "modelService" in case:
-                        row["playback_performance_metrics"] = evaluate_seconds(performance, read_seconds(case_dir / "output.mid"))
+                        row["playback_performance_metrics"] = evaluate_seconds(performance, played)
                         if pedal_reference == "key-release":
                             row["pedal_reference_policy"] = pedal_reference
                             row["transcription_pedal_metrics"] = evaluate_pedal(paths["performance_reference"], case_dir / "transcription.mid", audio_seconds)

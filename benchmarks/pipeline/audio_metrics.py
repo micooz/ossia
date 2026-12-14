@@ -4,6 +4,7 @@ from collections import defaultdict, deque
 from bisect import bisect_right
 import csv
 from fractions import Fraction
+from statistics import median
 
 import mido
 
@@ -156,19 +157,41 @@ def evaluate_pianovam_labels(labels_path, reference_path, output_path, limit):
     return result
 
 
-def duet_timing(reference, output):
+def notation_timing(reference, output):
     """Measure the notation stage against its input on the original playback clock."""
-    def span(notes):
-        attacks = [note.start for note in notes if not note.drum]
-        return max(attacks) - min(attacks) if attacks else None
-
-    source, played = span(reference), span(output)
+    reference = [n for n in reference if not n.drum]
+    output = [n for n in output if not n.drum]
+    if not reference or not output:
+        return {}
     tolerance = Fraction(1, 20)
-    return {
-        "span_ratio": float(played / source) if source and played is not None else None,
+    first, last = min(n.start for n in reference), max(n.start for n in reference)
+    start, end = min(n.start for n in output), max(n.start for n in output)
+    result = {
+        "first_delta_seconds": float(start - first),
+        "span_delta_seconds": float((end - start) - (last - first)),
+        "span_ratio": float((end - start) / (last - first)) if first < last else None,
         "onset": counts(reference, output, False, tolerance),
         "onset_and_duration": counts(reference, output, True, tolerance),
     }
+    # Estimate one translation from performance notes only. Skip ambiguous
+    # pitches with added or dropped attacks and require majority coverage.
+    def attacks(notes):
+        by_pitch = defaultdict(list)
+        for note in notes:
+            by_pitch[note.pitch].append(note.start)
+        return by_pitch
+
+    left, right = attacks(reference), attacks(output)
+    pairs = [(a, b) for pitch, times in left.items() if len(times) == len(right[pitch])
+             for a, b in zip(sorted(times), sorted(right[pitch]))]
+    if (2 * len(pairs) > max(len(reference), len(output))
+            and len({a for a, _ in pairs}) >= 3 and len({b for _, b in pairs}) >= 3):
+        offset = median(b - a for a, b in pairs)
+        result["offset_seconds"] = float(offset)
+        shifted = [Note(n.pitch, n.start - offset, n.duration) for n in output]
+        result["aligned_onset"] = counts(reference, shifted, False, tolerance)
+        result["aligned_onset_and_duration"] = counts(reference, shifted, True, tolerance)
+    return result
 
 
 def evaluate_seconds(reference, output):

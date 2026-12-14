@@ -1,7 +1,8 @@
 """Compare score playback against reference notation in quarter-note units."""
 
+import re
 from collections import Counter, defaultdict, deque
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from fractions import Fraction
 from pathlib import Path
 
@@ -58,8 +59,32 @@ def read_midi(path: Path) -> dict:
             raise ValueError("unterminated MIDI notes")
     # Preserve off/on order at one tick on a channel, independent of track order.
     pedal.sort(key=lambda e: e[:2])
-    return {"notes": sorted(notes, key=lambda n: (n.start, n.pitch, n.duration)), "pedal": pedal,
+    return {"ppqn": midi.ticks_per_beat, "notes": sorted(notes, key=lambda n: (n.start, n.pitch, n.duration)), "pedal": pedal,
             "time_signatures": sorted(signatures), "keys": sorted(keys), "zero_duration_notes_excluded": zero_duration_notes}
+
+
+def playback_origin(source, ppqn):
+    """Count only Ossia's playback-only skip, never written rests or grace notes."""
+    match = re.search(r"(?m)^\s*\\new\s+Devnull\s*\{\s*\\grace\s*\{\s*s4\*(\d+)/225\s*\}", source)
+    return int(match[1]) * ppqn // 1000 if match else 0
+
+
+def read_score_midi(path, source):
+    """Use written positions for note and meter scoring, retaining absolute CC64 times."""
+    result = read_midi(path)
+    lead = playback_origin(source, result["ppqn"])
+    result["lead_in_ticks"] = lead
+    if not lead:
+        return result
+    origin = Fraction(lead, result["ppqn"])
+    result["notes"] = [replace(n, start=n.start - origin) for n in result["notes"]]
+    for key in ("time_signatures", "keys"):
+        events = result[key]
+        # LilyPond may issue a default meter during the silent grace.
+        initial = [e for e in events if e[0] <= origin]
+        result[key] = [(max(Fraction(0), t - origin), *values)
+                       for t, *values in events if not initial or t >= initial[-1][0]]
+    return result
 
 
 def compare_pedal(before, after):

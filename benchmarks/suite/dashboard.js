@@ -37,6 +37,14 @@ el('files').onclick = () =>
   );
 function inspect(row, list = rows) {
   const scores = Object.entries(row.scores);
+  const timing = row.notation_timing || row.duet_timing;
+  const deltas = [
+    ['首音偏差', timing?.first_delta_seconds],
+    ['首尾起音跨度差', timing?.span_delta_seconds],
+    ['整体偏移', timing?.offset_seconds],
+  ]
+    .filter(([, value]) => Number.isFinite(value))
+    .map(([name, value]) => [name, (value * 1000).toFixed(1) + ' ms']);
   const notes = Object.entries(row.unavailable || {})
     .map(([k, v]) => `<p>${esc(k)}　${esc(v)}</p>`)
     .join('');
@@ -51,7 +59,8 @@ function inspect(row, list = rows) {
     title: row.case,
     subtitle: [label(row.route), label(row.cohort), info(row), statusOf(row)].join(' · '),
     sides: [{ title: '输出', row, prefix }],
-    metrics: status + rating + notes,
+    metrics:
+      status + rating + (deltas.length ? table(['回放减输入', '时间差'], deltas) : '') + notes,
     summary: status + scores.map(([k, v]) => `<span>${esc(k)} <b>${pct(v)}</b></span>`).join(''),
     position: list.indexOf(row),
     total: list.length,

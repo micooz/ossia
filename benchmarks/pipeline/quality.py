@@ -22,18 +22,23 @@ from beat_quality import match
 def written(reference, directory, engine):
     import roundtrip
 
+    details = {}
     try:
-        a = reference_timeline(reference)
         analysis = directory / "notation"
         analysis.mkdir()
         shutil.copyfile(directory / "output.ly", analysis / "score.ly")
         trace = roundtrip.extract(analysis, engine)
-        b = notation_timeline(trace)
-        result = compare(a, b)["ordered"]
+        notes, measures, pickup = notation_timeline(trace)
+        # The exported pickup still determines the playback grid when the
+        # reference MusicXML cannot be compared to the written score.
+        details["pickup_quarters"] = str(pickup)
+        scores = compare(reference_timeline(reference), (notes, measures))
+        result = scores["ordered"]
         result.pop("bars")
-        return dict(status="scored", source="lilypond-events", **result)
+        aligned = {key: scores["aligned"][key] for key in ("rhythm_f1", "pitch_rhythm_f1")}
+        return dict(status="scored", source="lilypond-events", aligned=aligned, **details, **result)
     except (ET.ParseError, ValueError, ZeroDivisionError, RuntimeError, subprocess.CalledProcessError) as exc:
-        return dict(status="unavailable", reason=str(exc))
+        return dict(status="unavailable", reason=str(exc), **details)
 
 
 def programs(path, seconds=False, limit=None):
@@ -85,7 +90,7 @@ def remap_drums(events, mapping):
     return [replace(n, pitch=mapping.get(str(n.pitch), n.pitch)) if n.drum else n for n in events]
 
 
-def score_grid(annotations, path):
+def score_grid(annotations, path, *, pickup=0, offset=None, lead_ticks=0):
     """ASAP beat annotations vs the exported playback grid, never raw model peaks."""
     beats, down = [], []
     for line in annotations.read_text().splitlines():
@@ -101,10 +106,13 @@ def score_grid(annotations, path):
     tempo = 500000
     numerator = denominator = 4
     tick = pos = 0
-    pulse = Fraction(0)
+    pickup_tick = Fraction(pickup) * mid.ticks_per_beat
+    if pickup_tick < 0:
+        raise ValueError("negative pickup")
+    pulse = lead_ticks + pickup_tick % mid.ticks_per_beat
     step = mid.ticks_per_beat
     output, barlines = [], []
-    origin = 0
+    origin = lead_ticks + pickup_tick
     for event in mido.merge_tracks(mid.tracks):
         end = tick + event.time
         while pulse < end:
@@ -122,8 +130,19 @@ def score_grid(annotations, path):
             step = Fraction(4 * mid.ticks_per_beat, denominator) * (
                 3 if numerator in (6, 9, 12) and denominator == 8 else 1
             )
-            origin = pulse = tick
-    return dict(beat=match(beats, output), downbeat=match(down, barlines))
+            if tick <= lead_ticks:
+                pulse = lead_ticks + pickup_tick % step
+            else:
+                origin = pulse = tick
+    scores = dict(beat=match(beats, output), downbeat=match(down, barlines))
+    if offset is not None:
+        # Shift the earlier clock forward so no leading beats are discarded.
+        def aligned(reference, played):
+            return match([t + max(0, offset) for t in reference],
+                         [t - min(0, offset) for t in played])
+
+        scores.update(aligned_beat=aligned(beats, output), aligned_downbeat=aligned(down, barlines))
+    return scores
 
 
 def notation_timeline(path):
@@ -133,7 +152,8 @@ def notation_timeline(path):
     from roundtrip import sounding_notes
     from written_score import Measure, Attack
 
-    bars = []
+    boundaries = {}
+    pickup = Fraction(0)
     end = None
     for line in path.read_text().splitlines():
         event = json.loads(line)
@@ -144,11 +164,21 @@ def notation_timeline(path):
         if event[0] == "grid":
             start = 4 * Fraction(*event[2][0])
             position, length, n, d = event[4]
-            if Fraction(*position) > 0:
+            pos = Fraction(*position)
+            if pos > 0 or (pos < 0 and (start != 0 or -pos >= Fraction(*length))):
                 raise ValueError("incomplete or ambiguous measure origin")
-            bars.append((start, (n, d)))
+            # LilyPond reports a negative measurePosition at the pickup.
+            # The next grid event can already be the second full measure.
+            # A silent grace may have emitted a provisional 4/4 at zero.
+            boundaries[start] = (n, d)
+            if pos < 0:
+                pickup = -4 * pos
+                boundaries[pickup] = (n, d)
+    bars = list(boundaries.items())
     if not bars or end is None or bars[0][0] != 0:
         raise ValueError("missing written boundaries")
+    if bars[-1][0] > end or any(a[0] >= b[0] for a, b in zip(bars, bars[1:])):
+        raise ValueError("invalid written boundary order")
     if bars[-1][0] == end:
         bars.pop()
     measures = [
@@ -159,7 +189,7 @@ def notation_timeline(path):
     notes = [Attack(p, t, d, False) for p, t, d in sorted(keys.elements(), key=lambda item: item[1])]
     if not notes or not measures or notes[-1].start >= end:
         raise ValueError("empty or truncated timeline")
-    return notes, measures
+    return notes, measures, pickup
 
 
 def reference_timeline(reference):

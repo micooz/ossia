@@ -61,6 +61,14 @@ class RescoreAudioTest(unittest.TestCase):
         result = rescore({"cases": [row]}, [self.case], self.root, self.root)
         self.assertFalse(result["rescoring"]["artifacts"][0]["artifacts"]["transcription.mid"]["original_hash_recorded"])
 
+    def test_requires_recorded_score_for_playback_origin(self):
+        row = {"id": "case", "status": "error", "metrics": {}, "artifact_sha256": {"output.ly": "wrong"}}
+        with self.assertRaises(FileNotFoundError):
+            rescore({"cases": [row]}, [self.case], self.root, self.root)
+        (self.case_dir / "output.ly").write_text("changed")
+        with self.assertRaisesRegex(ValueError, "artifact SHA-256 mismatch"):
+            rescore({"cases": [row]}, [self.case], self.root, self.root)
+
     def test_rejects_changed_reference(self):
         row = {"id": "case", "status": "error", "playback_performance_metrics": {}}
         (self.root / "reference.mid").write_bytes(b"changed")

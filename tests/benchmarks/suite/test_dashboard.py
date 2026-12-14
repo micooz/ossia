@@ -8,12 +8,25 @@ from dashboard import aggregate, comparisons, record, render, scores, verify_out
 
 
 class DashboardTests(unittest.TestCase):
+    def test_absolute_and_aligned_scores_keep_their_own_denominators(self):
+        row = {"notation_timing": {"onset": {"f1": 0}, "aligned_onset": {"f1": 1}},
+               "written": {"rhythm_f1": 0.1, "aligned": {"rhythm_f1": 0.75}},
+               "grid": {"downbeat": {"f1": 0}, "aligned_downbeat": {"f1": 0.8}}}
+        self.assertEqual(scores("midi", row), {
+            "演奏起音（秒）": 0, "平移后起音": 1, "书面节奏": 0.1,
+            "小节对齐后节奏": 0.75, "小节线": 0, "平移后小节线": 0.8,
+        })
+
     def test_duet_timing_remains_separate_from_end_to_end_playback(self):
         row = {"duet_timing": {"onset": {"f1": 0.8}, "onset_and_duration": {"f1": 0.5}},
                "playback_performance_metrics": {"onset": {"f1": 0.6}}}
         self.assertEqual(scores("audio", row), {"DuET 起音": 0.8, "DuET 起音与时值": 0.5, "播放起音": 0.6})
         self.assertEqual(scores("midi", row)["DuET 起音"], 0.8)
         self.assertNotIn("DuET 起音", scores("midi", {}))
+        row["notation_timing"] = row["duet_timing"]
+        self.assertEqual(scores("audio", row), {
+            "演奏起音（秒）": 0.8, "演奏时值（秒）": 0.5, "播放起音": 0.6,
+        })
 
     def test_pedal_score_only_counts_evaluated_roundtrips(self):
         for route in ("midi", "audio", "omr"):

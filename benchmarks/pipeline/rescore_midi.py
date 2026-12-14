@@ -7,7 +7,7 @@ import platform
 from pathlib import Path
 from importlib.metadata import version
 
-from metrics import evaluate, guitar_ledger_estimate, notation_complexity, pitch_retention, read_midi
+from metrics import evaluate, guitar_ledger_estimate, notation_complexity, pitch_retention, read_midi, read_score_midi
 
 
 def main():
@@ -33,7 +33,13 @@ def main():
         reference_file = args.data_dir / reference_info["path"]
         if hashlib.sha256(reference_file.read_bytes()).hexdigest() != reference_info["sha256"]:
             raise SystemExit(f"reference checksum mismatch: {reference_file}")
-        reference, output = read_midi(reference_file), read_midi(path)
+        source = path.with_suffix(".ly")
+        hashes = row.get("artifact_sha256", {})
+        for artifact in (source, path):
+            if artifact.name in hashes and hashlib.sha256(artifact.read_bytes()).hexdigest() != hashes[artifact.name]:
+                raise SystemExit(f"artifact checksum mismatch: {artifact}")
+        reference = read_midi(reference_file)
+        output = read_score_midi(path, source.read_text() if source.exists() else "")
         row["notation_complexity"] = notation_complexity(row.get("music"))
         row["metrics"] = evaluate(reference["notes"], output["notes"])
         input_info = case["files"]["input"]

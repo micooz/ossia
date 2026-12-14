@@ -15,20 +15,35 @@ from metrics import Note
 
 
 class AudioMetricsTest(unittest.TestCase):
-    def test_duet_timing_measures_absolute_seconds_and_relative_span(self):
-        from audio_metrics import duet_timing
+    def test_clock_alignment_preserves_raw_errors_and_local_drift(self):
+        from audio_metrics import notation_timing
+
+        def line(*times):
+            return [Note(60 + i, Fraction(t), Fraction(1, 4)) for i, t in enumerate(times)]
+
+        result = notation_timing(line(2, 3, 4, 5), line(0, 1, 2, 3.25))
+        self.assertEqual(result["onset"]["matched"], 0)
+        self.assertEqual(result["aligned_onset"]["matched"], 3)
+        self.assertEqual(result["offset_seconds"], -2)
+        self.assertEqual(result["first_delta_seconds"], -2)
+        self.assertEqual(result["span_delta_seconds"], 0.25)
+        self.assertNotIn("offset_seconds", notation_timing(line(0, 1), line(0)))
+        self.assertNotIn("offset_seconds", notation_timing(line(0), line(1)))
+
+    def test_notation_timing_measures_absolute_seconds_and_relative_span(self):
+        from audio_metrics import notation_timing
 
         def line(*times):
             return [Note(60, Fraction(t), Fraction(1, 4)) for t in times]
 
         reference = line(0, 1, 2)
-        slow = duet_timing(reference, line(0, 2, 4))
+        slow = notation_timing(reference, line(0, 2, 4))
         self.assertEqual(slow["span_ratio"], 2)
         self.assertEqual(slow["onset"]["matched"], 2)
-        shifted = duet_timing(reference, line(3, 4, 5))
+        shifted = notation_timing(reference, line(3, 4, 5))
         self.assertEqual(shifted["span_ratio"], 1)
         self.assertEqual(shifted["onset"]["matched"], 0)
-        self.assertIsNone(duet_timing(line(0), line(0))["span_ratio"])
+        self.assertIsNone(notation_timing(line(0), line(0))["span_ratio"])
 
     def test_pedal_extension_respects_restrike_channel_threshold_and_clip(self):
         with tempfile.TemporaryDirectory() as tmp:

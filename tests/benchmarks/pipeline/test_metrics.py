@@ -10,10 +10,34 @@ from tempfile import TemporaryDirectory
 
 import mido
 
-from metrics import compare_pedal, Note, counts, evaluate, guitar_ledger_estimate, read_midi
+from metrics import compare_pedal, Note, counts, evaluate, guitar_ledger_estimate, read_midi, playback_origin, read_score_midi
 
 
 class MetricsTest(unittest.TestCase):
+    def test_silent_origin_moves_score_positions_but_keeps_pedal_absolute(self):
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "output.mid"
+            midi = mido.MidiFile(ticks_per_beat=384)
+            track = midi.add_track()
+            track.extend([
+                mido.MetaMessage("time_signature", numerator=4, denominator=4),
+                mido.MetaMessage("time_signature", numerator=3, denominator=4, time=399),
+                mido.Message("control_change", control=64, value=127),
+                mido.Message("note_on", note=60, time=96),
+                mido.Message("note_off", note=60, time=384),
+                mido.MetaMessage("time_signature", numerator=2, denominator=4, time=672),
+            ])
+            midi.save(path)
+            result = read_score_midi(path, r"\new Devnull { \grace { s4*1040/225 } s1 }")
+            self.assertEqual(result["notes"], [Note(60, F(1, 4), 1)])
+            self.assertEqual(result["time_signatures"], [(0, 3, 4), (3, 2, 4)])
+            self.assertEqual(result["pedal"], [(F(399, 384), 0, 127)])
+
+    def test_only_generated_silent_prefix_moves_the_written_clock(self):
+        self.assertEqual(playback_origin(r"\new Devnull { \grace { s4*1040/225 } s1 }", 384), 399)
+        self.assertEqual(playback_origin(r"\new Staff { \grace { s4*1040/225 } c'1 }", 384), 0)
+        self.assertEqual(playback_origin(r"\new Devnull { s4 \grace { s4*1040/225 } }", 384), 0)
+
     def test_one_to_one_matching_prevents_duplicate_credit(self):
         reference = [Note(60, F(0), F(1)), Note(60, F(1, 16), F(1))]
         output = [Note(60, F(0), F(1))]

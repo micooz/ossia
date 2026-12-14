@@ -266,3 +266,17 @@ raw beat specialist in the MIDI guide to inspect model peaks. Instrument
 assignment requires a matching GM program family, pitch and attack.
 Part selection compares the requested reference program against all output
 attacks so unwanted notes reduce precision. Drum hits are reported separately.
+
+The written grid includes the pickup as its own measure. Pulses count back
+from the first full bar into the pickup. The generated silent lead-in delays
+playback but occupies no written beats. Quarter-note comparisons remove only
+this explicit delay. CC64 round trips retain the complete playback clock.
+
+For complete pitched parts, `notation_timing` compares the input MIDI (or
+retained audio transcription) with the rendered MIDI in seconds. The first
+onset and onset span deltas are playback minus input. The aligned diagnostic
+subtracts one median offset from playback, including its beat grid. It pairs
+attacks in order within pitches with equal counts, requiring a majority of
+notes and at least three distinct times on each side. It never fits the
+reference or rescales time. Read it alongside the absolute scores. Aligned
+written scores use monotone pitch-only bar matching and count unpaired notes.
