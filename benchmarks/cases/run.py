@@ -21,6 +21,7 @@ sys.path.insert(0, str(PIPELINE))
 from metrics import evaluate, guitar_ledger_estimate, notation_complexity, pitch_retention, read_midi
 from audio_metrics import evaluate_pedal, evaluate_pianovam_labels, evaluate_seconds, read_seconds
 from backend import start_backend, stop_backend
+import quality
 
 
 def digest(path):
@@ -62,7 +63,7 @@ def run_corpus(manifest, data_dir, output_dir, cli, engine, static, port, beat_m
     dirty = bool(subprocess.check_output(["git", "status", "--porcelain"], cwd=ROOT))
     (output_dir / "source.diff").write_bytes(tracked_diff)
     shutil.copyfile(manifest, output_dir / "manifest.json")
-    for path in (Path(__file__), PIPELINE / "metrics.py", PIPELINE / "audio_metrics.py", PIPELINE / "backend.py"):
+    for path in (Path(__file__), PIPELINE / "quality.py", PIPELINE / "metrics.py", PIPELINE / "audio_metrics.py", PIPELINE / "backend.py"):
         shutil.copyfile(path, output_dir / path.name)
     cases = json.loads(manifest_bytes)
     rows = []
@@ -131,6 +132,7 @@ def run_corpus(manifest, data_dir, output_dir, cli, engine, static, port, beat_m
                 case_dir.mkdir()
                 row = {"id": name, "group": case["group"], "split": case.get("split"), "stage": "input", "musicxmlConverter": converter, "midiNotation": case.get("midiNotation", {"engine": "ossia", "beatSource": "midi"}), "files": case["files"]}
                 rows.append(row)
+                timings = row["stage_seconds"] = {}
                 try:
                     paths = {}
                     row["input_sha256"] = {}
@@ -141,6 +143,13 @@ def run_corpus(manifest, data_dir, output_dir, cli, engine, static, port, beat_m
                         if actual != info["sha256"]:
                             raise ValueError(f"{role} SHA-256 mismatch: {path}")
                         paths[role] = path
+                    low_rate = case.get("trial", {}).get("mode") == "low-rate"
+                    if low_rate:
+                        derived = case_dir / "low-rate.wav"
+                        subprocess.run(["ffmpeg", "-v", "error", "-i", str(paths["input"]), "-ar", "22050", str(derived)], check=True)
+                        paths["input"] = derived
+                        row["derived_input_sha256"] = digest(derived)
+                        row["artifact_sha256"] = {derived.name: row["derived_input_sha256"]}
                     args = {"path": str(paths["input"]), "musicxmlConverter": converter, "midiNotation": case.get("midiNotation", {"engine": "ossia", "beatSource": "midi"}), "waitMs": 30000}
                     if "modelService" in case:
                         if case["modelService"] != audio_service:
@@ -148,12 +157,23 @@ def run_corpus(manifest, data_dir, output_dir, cli, engine, static, port, beat_m
                         args["modelService"] = audio_service
                         if "audioOptions" in case:
                             args["audioOptions"] = case["audioOptions"]
+                    timings["input"] = time.monotonic()-start
                     row["stage"] = "import"
+                    begin = time.monotonic()
                     initial = wait(call("import", args))
+                    timings["import"] = time.monotonic()-begin
                     report = initial["result"]["report"]
                     row["report"] = {k: report.get(k) for k in ("status", "losses", "blocking", "playbackError", "measures", "voices", "noteEvents", "modelsUsed", "midiNotation", "musicxmlConverter", "engineBuildId", "audioModel", "audioSourceFormat")}
+                    row["stage"] = "routing"
                     if report.get("musicxmlConverter") != converter:
                         raise RuntimeError("observed MusicXML converter does not match the requested converter")
+                    if "trial" in case:
+                        quality.verify_route(case, report, audio_service, audio_model)
+                        row["routing_verified"] = True
+                        if low_rate and not any("skipped drum detection" in loss for loss in report["losses"]):
+                            row["stage"] = "drum-warning"
+                            raise ValueError("missing low-rate drum warning")
+                    row["stage"] = "import"
                     if "modelService" in case:
                         row["stage"] = "transcription-score"
                         transcription = report.get("audioSource")
@@ -163,14 +183,22 @@ def run_corpus(manifest, data_dir, output_dir, cli, engine, static, port, beat_m
                         row.setdefault("artifact_sha256", {})["transcription.mid"] = digest(case_dir / "transcription.mid")
                         with wave.open(str(paths["input"]), "rb") as wav:
                             audio_seconds = wav.getnframes() / wav.getframerate()
-                        performance = read_seconds(paths["performance_reference"], audio_seconds)
+                        performance = quality.remap_drums(read_seconds(paths["performance_reference"], audio_seconds), case.get("drumMap", {}))
                         row["transcription_metrics"] = evaluate_seconds(performance, read_seconds(case_dir / "transcription.mid"))
+                        if case.get("group") == "studies" and any(not n.drum for n in performance):
+                            row["assignment"] = quality.assigned(paths["performance_reference"],case_dir/"transcription.mid",True,audio_seconds)
                     if report["status"] == "needs-confirmation":
                         row["stage"] = "confirmation"
                         if report.get("playbackError"):
                             raise RuntimeError(f"playback unavailable: {report['playbackError']}")
                         args["confirmation"] = report["confirmation"]
+                        begin = time.monotonic()
                         initial = wait(call("import", args))
+                        timings["confirm"] = time.monotonic()-begin
+                        final = initial["result"]["report"]
+                        if "trial" in case and any(final.get(k) != report.get(k) for k in ("musicxmlConverter","midiNotation","audioModel")):
+                            row["stage"] = "routing"
+                            raise ValueError("confirmation changed route")
                     document = initial["result"].get("document")
                     if not document:
                         raise RuntimeError(f"import produced no score: {report}")
@@ -179,14 +207,46 @@ def run_corpus(manifest, data_dir, output_dir, cli, engine, static, port, beat_m
                     source = {"kind": "version", "versionId": document["headVersionId"]}
                     for fmt, filename in (("midi", "output.mid"), ("pdf", "output.pdf"), ("ly", "output.ly")):
                         row["stage"] = f"export-{fmt}"
+                        begin = time.monotonic()
                         target = case_dir / filename
                         wait(call("output", {"source": source, "format": fmt, "outputPath": str(target), "waitMs": 30000}))
+                        if not target.stat().st_size:
+                            raise ValueError("empty export")
                         row.setdefault("artifact_sha256", {})[filename] = digest(target)
+                        timings[fmt] = time.monotonic()-begin
                     row["stage"] = "score"
                     output = read_midi(case_dir / "output.mid")
+                    if "trial" in case and not output["notes"]:
+                        raise ValueError("no sounding events")
                     if "reference_midi" in paths:
                         reference = read_midi(paths["reference_midi"])
-                        row["metrics"] = evaluate(reference["notes"], output["notes"])
+                        if case.get("selectedProgram") is not None:
+                            row["selection"] = quality.assigned(paths["reference_midi"], case_dir/"output.mid", selected=case["selectedProgram"])
+                        else:
+                            row["metrics"] = evaluate(reference["notes"], output["notes"])
+                        if case.get("group")=="asap" and "trial" in case:
+                            try:
+                                row["grid"] = quality.score_grid(paths["annotations"],case_dir/"output.mid")
+                            except ValueError as exc:
+                                row["grid"] = {"reason":str(exc)}
+                        if "trial" in case:
+                            visual = paths.get("reference_visual")
+                            target=case_dir/"output.musicxml"
+                            begin=time.monotonic()
+                            if visual and visual.suffix == ".musicxml" and "selectedProgram" not in case:
+                                row["written"]=quality.written(visual,case_dir,engine)
+                            else:
+                                row["written"] = {"reason":"no matching written reference for these parts"}
+                            try:
+                                wait(call("output", {"source":source,"format":"musicxml","outputPath":str(target),"waitMs":30000}))
+                                if not target.stat().st_size:
+                                    raise RuntimeError("empty MusicXML export")
+                                row["artifact_sha256"][target.name]=digest(target)
+                                row["xml_export"]="ok"
+                            except RuntimeError as exc:
+                                row["xml_export"]="error"
+                                row["xml_error"]=str(exc)
+                            timings["written"]=time.monotonic()-begin
                         row["zero_duration_notes_excluded"] = {"reference": reference["zero_duration_notes_excluded"], "output": output["zero_duration_notes_excluded"]}
                         row["meter_reference"] = [list(map(str, v)) for v in reference["time_signatures"]]
                         row["key_reference"] = [list(map(str, v)) for v in reference["keys"]]
@@ -208,6 +268,9 @@ def run_corpus(manifest, data_dir, output_dir, cli, engine, static, port, beat_m
                         row["guitar_ledger_estimate"] = guitar_ledger_estimate(output["notes"], (case_dir / "output.ly").read_text())
                     row["meter_output"] = [list(map(str, v)) for v in output["time_signatures"]]
                     row["key_output"] = [list(map(str, v)) for v in output["keys"]]
+                    if row.get("xml_export")=="error":
+                        row["stage"]="export-musicxml"
+                        raise RuntimeError(row["xml_error"])
                     row["status"] = "ok"
                     row["stage"] = "complete"
                 except (OSError, ValueError, KeyError, RuntimeError, subprocess.SubprocessError) as exc:

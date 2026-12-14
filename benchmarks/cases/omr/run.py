@@ -370,11 +370,6 @@ def run(args):
                             shutil.copyfile(intermediate, directory / "recognized.musicxml")
                     if (directory / "recognized.musicxml").is_file():
                         row["recognized_sha256"] = digest(directory / "recognized.musicxml")
-                    document = result.get("document")
-                    if not document:
-                        raise RuntimeError(f"no document created: {report.get('status')}")
-                    row["document_created"] = True
-                    row["exports"] = {}
                     row["metrics"] = {}
                     if (directory / "recognized.musicxml").is_file():
                         recognized = ET.parse(directory / "recognized.musicxml").getroot()
@@ -385,6 +380,17 @@ def run(args):
                                                                    if args.input_mode != "pdf-two-page" else {"status": "not-scored-multipage"})
                     else:
                         row["metrics"]["recognition"] = {"status": "unavailable"}
+                    row["stage_seconds"] = {"recognition_import": time.monotonic()-started}
+                    if case.get("trial") and (report.get("modelService") != args.service or
+                                              report.get("musicxmlConverter") != args.converter):
+                        row["stage"] = "routing"
+                        raise ValueError("OMR route mismatch")
+                    document = result.get("document")
+                    if not document:
+                        raise RuntimeError(f"no document created: {report.get('status')}")
+                    row["document_created"] = True
+                    row["exports"] = {}
+                    export_start=time.monotonic()
                     for fmt, filename in (("ly", "score.ly"), ("pdf", "score.pdf"),
                                           ("midi", "playback.mid"), ("musicxml", "final.musicxml")):
                         row["stage"] = f"export-{fmt}"
@@ -394,6 +400,7 @@ def run(args):
                             row["exports"][fmt] = {"status": "error", "error": str(exc)}
                             if fmt != "musicxml":
                                 raise
+                    row["stage_seconds"]["exports"]=time.monotonic()-export_start
                     row["stage"] = "read-playback-midi"
                     midi = read_midi(directory / "playback.mid")
                     row["playback"] = {"notes": len(midi["notes"]),
@@ -404,7 +411,11 @@ def run(args):
                         row["playback"]["reference_status"] = "not-scored-multipage"
                     else:
                         try:
-                            reference = reference_playback(files["musicxml"], numbers, directory, args.engine)
+                            if "score_midi" in files:
+                                reference = read_midi(files["score_midi"])
+                                reference["reference_preparation"]={"reference_midi_sha256":digest(files["score_midi"])}
+                            else:
+                                reference = reference_playback(files["musicxml"], numbers, directory, args.engine)
                             row["playback"]["reference_notes"] = len(reference["notes"])
                             row["playback"]["reference_preparation"] = reference["reference_preparation"]
                             row["playback"]["metrics"] = evaluate(reference["notes"], midi["notes"])
@@ -428,6 +439,7 @@ def run(args):
                     row["metrics"]["final_structure"] = (compare_structure(files["musicxml"], candidate, numbers)
                                                            if exported and args.input_mode != "pdf-two-page"
                                                            else {"status": "not-scored-multipage" if args.input_mode == "pdf-two-page" else "unavailable"})
+                    row["stage_seconds"]["score_roundtrip"]=time.monotonic()-export_start-row["stage_seconds"]["exports"]
                     row["stage"] = "edit"
                     doc_id = document["documentId"]
                     base_hash = document["sourceHash"]

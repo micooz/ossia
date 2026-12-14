@@ -216,3 +216,19 @@ scores group kick, snare, hi-hat, tom and cymbal articulations. Other keys
 retain separate identities. Matching is one-to-one within 50 ms for recorded
 audio and 1/32 of a quarter note for notation. Drum releases, including
 synthetic gates, are excluded from duration and sustain comparisons.
+
+## Conversion profile metrics
+
+The [profile runner](../README.md#run-a-conversion-profile) keeps transcription,
+notation and final playback separate. The [quality scorer](quality.py) reads
+the unedited LilyPond event trace in written bar order. Rhythm, joint pitch
+and rhythm, and exact bars have separate scores. Unsupported boundaries or
+missing references leave a reason in the result. A failed MusicXML export
+still counts as a functional failure.
+
+Beat and downbeat F1 compare the exported playback grid with ASAP annotations
+within 70 ms. These values include notation and playback changes. Use the
+raw beat specialist in the MIDI guide to inspect model peaks. Instrument
+assignment requires a matching GM program family, pitch and attack.
+Part selection compares the requested reference program against all output
+attacks so unwanted notes reduce precision. Drum hits are reported separately.
