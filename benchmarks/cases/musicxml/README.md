@@ -6,12 +6,12 @@ additional MusicXML corpus can be supplied as positional arguments.
 
 ```sh
 cargo build -p ossia-desktop --no-default-features
-mkdir -p .bench/summaries/cases/musicxml/report
+mkdir -p .bench/public/summaries/cases/musicxml/report
 python3 benchmarks/cases/musicxml/run.py \
   --desktop target/debug/ossia-desktop \
   --lilypond-bin vendor/lilypond/2.26.0-darwin-arm64/bin \
   --output .bench/musicxml-comparison.json \
-  --report .bench/summaries/cases/musicxml/report/converter-fixtures.json --check
+  --report .bench/public/summaries/cases/musicxml/report/converter-fixtures.json --check
 ```
 
 Use the appropriate bundled LilyPond directory on the host. Add `--check` to

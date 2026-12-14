@@ -34,9 +34,8 @@ conversion rather than robustness to performance or transcription errors.
 Run the focused piano comparison with
 `python benchmarks/suite/run.py --profile specialist --suite-name duet-tempo`.
 Use `--route midi` or `--route audio` to narrow it further. The profile uses
-performance MIDI from original studies, SMD and the KRAISLER piano parts,
-plus MobiMML Piano transcriptions of studies and SMD recordings. Report
-synthetic holdouts separately. Training overlap for the real recordings is
+performance MIDI from SMD and KRAISLER plus MobiMML Piano transcriptions
+of SMD recordings. Training overlap for the real recordings is
 unknown, and the KRAISLER performances share musicians.
 
 The DuET scores compare rendered playback to the exact MIDI sent to the
@@ -143,11 +142,11 @@ the same performance with the MIDI grid and explicit Beat This! selection.
 Generate the local MIDI summary from both complete runs.
 
 ```sh
-mkdir -p .bench/summaries/cases/midi/report
+mkdir -p .bench/public/summaries/cases/midi/report
 .bench/midi-venv/bin/python benchmarks/pipeline/summarize.py \
   --run corpus .bench/midi-corpus-run/results.json benchmarks/cases/midi/corpus.json \
   --run models .bench/midi-models-run/results.json benchmarks/cases/midi/corpus-models.json \
-  --output .bench/summaries/cases/midi/report/notation-corpus.json
+  --output .bench/public/summaries/cases/midi/report/notation-corpus.json
 ```
 
 Use the same interpreter and dependencies as the corpus run. The summary rejects

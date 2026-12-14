@@ -10,16 +10,12 @@ page-slicing and cross-page-spanner limitations.
 See the [case manifest](cases.json) and [preparer](prepare.py) for the
 selected pages and integrity checks. Training overlap is unknown.
 
-Download the pinned test parquet from the dataset revision and install the
-optional parquet dependency into the benchmark environment:
+Install the optional extraction dependency and fetch the selected files.
 
 ```sh
-.bench/midi-venv/bin/pip install pyarrow==20.0.0
-mkdir -p benchmarks/dataset/data/score-images
-curl -L 'https://huggingface.co/datasets/zzsi/openscore/resolve/5f4e3a279df5f859d15b547d19ba19c85f698238/pages_transcribed/test-00000-of-00001.parquet' \
-  -o benchmarks/dataset/data/score-images/openscore-test.parquet
-.bench/midi-venv/bin/python benchmarks/cases/omr/openscore/prepare.py \
-  benchmarks/dataset/data/score-images/openscore-test.parquet
+python3 -m pip install pyarrow==20.0.0
+python3 benchmarks/dataset/fetch.py --group openscore
+python3 benchmarks/dataset/verify.py --group openscore
 ```
 
 The preparer verifies the parquet, selected identities and individual file

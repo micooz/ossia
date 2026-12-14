@@ -1,7 +1,7 @@
 {
   "version": 1,
   "dataset_manifest": "benchmarks/dataset/manifest.json",
-  "dataset_manifest_sha256": "793765ffd75b70a976cc9f2f06bdfba1ceadc3f81c3705c5e85caaa7c529594c",
+  "dataset_manifest_sha256": "038cc8de6826b33c7b9bc754f9fb2d13f548a0527d141b119d7eb446d13d1d67",
   "group": "collabscore",
   "cases": [
     { "id": "C010_0", "split": "development" },

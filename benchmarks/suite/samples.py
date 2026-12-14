@@ -1,4 +1,4 @@
-"""Resolve study assignments against pinned source manifests, never benchmark output."""
+"""Resolve public trials against pinned source manifests, never benchmark output."""
 
 from dataclasses import asdict
 from datetime import date
@@ -6,8 +6,11 @@ from hashlib import sha256
 import json
 from pathlib import Path
 
+from matrix import SCANS
+
 BENCH = Path(__file__).resolve().parents[1]
 DATA = BENCH / "dataset/data"
+HISTORY_HOME = BENCH.parent / ".bench/public"
 META = BENCH / "dataset/metadata"
 
 
@@ -87,8 +90,6 @@ def assess(row, policy, specialist):
     if trial["mode"] == "auto-enabled":
         models.append("beat-this")
     group = row["group"]
-    if group == "studies":
-        return "synthetic-holdout" if row["split"] == "test" else "synthetic-development"
     source = row["files"].get("input", row["files"].get("jpg"))["sha256"]
     assessed = policy["assessments"].get(group, {})
     stages = {}
@@ -109,41 +110,8 @@ def assess(row, policy, specialist):
 
 
 class Catalog:
-    def __init__(self, private, synthetic=True):
-        self.samples = {}
-        if not synthetic:
-            return
-        for folder in ["benchmark", "private"] if private else ["benchmark"]:
-            base = Path(folder) / "studies-v1"
-            directory = DATA / base
-            if folder == "private" and (
-                directory.is_symlink()
-                or directory.parent.is_symlink()
-                or directory.stat().st_mode & 0o077
-                or directory.parent.stat().st_mode & 0o077
-            ):
-                raise ValueError("private study bank must be owner-only")
-            document = load(directory / "manifest.json")
-            for row in document["cases"]:
-                if row["id"] in self.samples or row["split"] != (
-                    "test" if folder == "private" else "development"
-                ):
-                    raise ValueError("duplicate or misplaced study")
-                if any(
-                    not (directory / f["path"]).resolve().is_relative_to(directory.resolve())
-                    for f in row["files"].values()
-                ):
-                    raise ValueError("study outside expected split")
-                files = {k: dict(v, path=str(base / v["path"])) for k, v in row["files"].items()}
-                reference = DATA / files["reference.json"]["path"]
-                if digest(reference) != files["reference.json"]["sha256"]:
-                    raise ValueError("study reference changed")
-                fp = fingerprint(load(reference)["events"])
-                self.samples[row["id"]] = dict(row, files=files, fingerprint=fp)
-        check_split(self.samples.values())
-
     def real(self, name):
-        if name.startswith(("C0", "R1", "12148")):
+        if name.startswith("12148") or name in SCANS:
             hand = name.startswith("12148")
             manifest = load(
                 BENCH / ("cases/generated/debussy/omr-cases.json" if hand else "cases/omr/cases.json")
@@ -206,38 +174,17 @@ class Catalog:
         raise ValueError(f"no catalog entry for {name}")
 
     def resolve(self, r):
-        source = self.samples.get(r.sample) or self.real(r.sample)
-        synthetic = r.sample in self.samples
-        bank = source["files"]
-        files = {}
-        if r.route == "midi" and source.get("origin") in ("smd", "kraisler"):
-            files = {"input": bank["performance_reference"]}
-        elif not synthetic:
-            files = bank
-        elif r.route == "omr":
-            image = {"pdf": "score.pdf", "skew": "skew.png", "blur": "blur.png"}.get(r.mode, "page-1.png")
-            files = dict(jpg=bank[image], musicxml=bank["score.musicxml"], score_midi=bank["written.mid"])
-        elif r.route == "midi":
-            files = dict(
-                input=bank["performance.mid" if r.mode == "performance" else "written.mid"],
-                reference_midi=bank["written.mid"],
-                reference_visual=bank["score.musicxml"],
-            )
-        else:
-            files = dict(
-                input=bank["clean.wav" if r.mode in ("original", "low-rate") else r.mode + ".wav"],
-                performance_reference=bank[
-                    r.mode + ".mid" if r.mode in ("crop", "splice") else "performance.mid"
-                ],
-            )
+        source = self.real(r.sample)
+        files = source["files"]
+        if r.route == "midi" and source["origin"] in ("smd", "kraisler"):
+            files = {"input": files["performance_reference"]}
         files = {k: dict(path=v["path"], sha256=v["sha256"]) for k, v in files.items()}
-        split = source.get("split", "development") if synthetic else "development"
-        origin = source.get("origin", "studies")
+        origin = source["origin"]
         work = source.get("work", r.sample)
         data = dict(
             id=r.sample,
             group=origin,
-            split=split,
+            split=source.get("split", "development"),
             files=files,
             work=work,
             source_groups=source.get("source_groups", [work]),
@@ -257,13 +204,6 @@ class Catalog:
             data["midiNotation"] = (
                 dict(engine="duet") if r.timing == "duet" else dict(engine="ossia", beatSource=r.timing)
             )
-            if r.mode == "select":
-                data["midiNotation"]["partSelection"] = {"include": {"programs": [40]}}
-                data["selectedProgram"] = 40
-            if r.mode.startswith("auto-"):
-                data["midiNotation"].update(
-                    pickupSixteenths=2, timeSignature=dict(numerator=2, denominator=4)
-                )
             if r.route == "audio":
                 data["modelService"] = r.model
                 if r.hint:

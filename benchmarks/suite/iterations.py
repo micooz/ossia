@@ -15,9 +15,9 @@ from urllib.parse import quote
 
 import dashboard
 from presentation import page
-from samples import BENCH, canonical, digest, load
+from samples import HISTORY_HOME, canonical, digest, load
 
-HOME = BENCH.parent / ".bench"
+HOME = HISTORY_HOME
 SNAPSHOT = "snapshots/complete.json"
 
 
@@ -297,7 +297,7 @@ def append(root, suite, state, snapshot_path, report, label):
 def register(root, label=None):
     root = root.resolve()
     if not root.is_relative_to(HOME) or root == HOME:
-        raise ValueError("iteration directories must be inside .bench/")
+        raise ValueError(f"iteration directories must be inside {HOME}")
     suite, state = validate(root)
     name, number = append(
         root, suite, state, root / SNAPSHOT, root / "report.html", label or suite.get("label")
@@ -331,7 +331,7 @@ def main():
             for run in group["runs"]:
                 mark = "*" if run["id"] == group["baseline"] else " "
                 print(
-                    f"{mark} {name} #{run['id']} {run['time'][:19]} {run['label']} .bench/{run['directory']}"
+                    f"{mark} {name} #{run['id']} {run['time'][:19]} {run['label']} {HOME / run['directory']}"
                 )
 
 

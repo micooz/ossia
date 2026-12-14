@@ -42,6 +42,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--verify", action="store_true", help="verify pinned local files without network access")
+    parser.add_argument("--cases-dir", type=Path, default=Path(__file__).resolve().parent.parent / "cases/generated/debussy")
     args = parser.parse_args()
     root = args.output.resolve()
     if args.verify:
@@ -51,6 +52,10 @@ def main():
                 if not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != expected:
                     raise ValueError(f"missing or mismatched file: {path}")
         validate(json.loads((root / "manifest.json").read_text()), root)
+        catalog = (root / "omr-catalog.json").read_bytes()
+        cases = json.loads((args.cases_dir / "omr-cases.json").read_text())
+        if hashlib.sha256(catalog).hexdigest() != cases["dataset_manifest_sha256"]:
+            raise ValueError("Debussy OMR catalog mismatch")
         print(f"Verified {len(EXPECTED)} Debussy pages")
         return
     root.mkdir(parents=True, exist_ok=True)
@@ -96,7 +101,7 @@ def main():
     (root / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
     catalog_path = root / "omr-catalog.json"
     catalog_path.write_text(json.dumps({"version": 1, "files": catalog}, indent=2) + "\n")
-    cases_dir = Path(__file__).resolve().parent.parent / "cases/generated/debussy"
+    cases_dir = args.cases_dir
     cases_dir.mkdir(parents=True, exist_ok=True)
     omr_manifest = {"version": 1, "dataset_manifest": os.path.relpath(catalog_path, cases_dir),
                     "dataset_manifest_sha256": hashlib.sha256(catalog_path.read_bytes()).hexdigest(),

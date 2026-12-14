@@ -15,8 +15,6 @@
 - `cases/audio/muscriptor/decoder/benchmark_decoder.py` measures ONNX decoder load time, CPU
   inference time and peak memory. Its dependencies are listed in
   [`packages/ossia-models/src/muscriptor/scripts/requirements.lock`](../packages/ossia-models/src/muscriptor/scripts/requirements.lock).
-- [Synthetic sample generation](synthetic/README.md) creates original probes and
-  matched references for multiple routes.
 - [Real exploratory inputs](cases/real/README.md) describes the exploratory
   samples, provenance and split isolation; it is not yet a representative holdout.
 
@@ -36,26 +34,32 @@ under `.bench/`. Commit only benchmark definitions, tools and documentation.
 
 Install `benchmarks/requirements.txt` in the active Python environment. Prepare
 the built UI, bundled LilyPond, desktop build tools and local model revisions.
-[Prepare the studies](synthetic/README.md) and [real pairs](dataset/README.md).
+Use the [dataset guide](dataset/README.md) to prepare the public inputs.
+Daily uses CollabScore scans and URMP parts. Full adds manuscripts,
+piano performances and drums. Both include small converter fixtures.
 Execution plans, reports, history and logs can
 contain private material. Keep them local.
 
 | Profile | OMR | MIDI | Audio | MusicXML | Cases | Additional checks | Target |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| daily | 6 | 6 | 6 | 18 | 36 | 1 playback | 10 min |
-| full | 30 | 26 | 46 | 18 | 120 | 1 playback | 60 min |
+| ------- | --: | ---: | ----: | -------: | ----: | ----------------: | ------ |
+| daily   |   6 |    6 |     6 |       18 |    36 |        1 playback | 10 min |
+| full    |  19 |   14 |    24 |       18 |    75 |        1 playback | 60 min |
 
 ```sh
+python benchmarks/dataset/fetch.py --profile daily
+python benchmarks/dataset/verify.py --profile daily
 python benchmarks/suite/run.py --profile daily --plan
 python benchmarks/suite/run.py --profile daily --label "Rhythm quantization"
+python benchmarks/dataset/fetch.py --profile full
+python benchmarks/dataset/verify.py --profile full
 python benchmarks/suite/run.py --profile full
-python benchmarks/suite/run.py --profile full --route audio --output .bench/audio-1
+python benchmarks/suite/run.py --profile full --route audio --output .bench/public/audio-1
 python benchmarks/suite/run.py --profile specialist --suite-name ensemble-drums --plan
 ```
 
 Daily is the default and a subset of Full. The [assignments](suite/matrix.py)
 expand into isolated tasks. Inspect `inventory` for input counts, routes, model
-directories and a rough planning estimate. A missing bank can only yield
+directories and a rough planning estimate. A missing input can only yield
 planned route totals. `--route` takes `omr`, `midi`, `audio` or `musicxml`.
 Review coverage and elapsed time in the local run report.
 Budgets apply to prepared machines and exclude downloads, data preparation
@@ -75,7 +79,7 @@ use the summary dashboard below.
 
 ### Baselines and iterations
 
-Each completed profile creates a numbered iteration. Open `.bench/index.html`
+Each completed profile creates a numbered iteration. Open `.bench/public/index.html`
 locally to select a scope and any two iterations, reverse A and B or switch
 between the baseline and the previous run. Click a metric for individual
 scores. The two rows of colored marks show functional results for A and B.
@@ -87,7 +91,7 @@ iteration view to open another report directly. The menu groups iterations
 by scope, newest first, and marks the current run, baseline and latest run.
 Refresh an already open tab after a new run completes.
 The latest single-run report also has a stable entry point at
-`.bench/iterations/<scope>/latest.html`.
+`.bench/public/iterations/<scope>/latest.html`.
 
 The first complete run in each scope becomes its fixed baseline. A measured
 functional failure counts as a result. Interrupted and incomplete runs stay
@@ -99,7 +103,7 @@ order. Changing the selectors has no effect on future runs.
 ```sh
 python benchmarks/suite/iterations.py list
 python benchmarks/suite/iterations.py baseline daily 2
-python benchmarks/suite/iterations.py import .bench/daily-1 --label "First run"
+python benchmarks/suite/iterations.py import .bench/public/daily-1 --label "First run"
 python benchmarks/suite/iterations.py rebuild
 ```
 
@@ -115,13 +119,13 @@ controls, unmatched cases and functional changes are listed separately.
 The task time difference covers all tasks in each run, including checks.
 Review differences in coverage before interpreting time changes.
 
-The runner prints a unique directory under `.bench/iterations/<scope>/runs/`.
+The runner prints a unique directory under `.bench/public/iterations/<scope>/runs/`.
 You can choose a new directory with `--output`. Only directories under
-`.bench/` join local history. Keep each directory for its detailed report.
-The catalog and hashed comparison snapshots live in `.bench/iterations/`.
+`.bench/public/` join local history. Keep each directory for its detailed report.
+The catalog and hashed comparison snapshots live in `.bench/public/iterations/`.
 Use `import` to register an existing complete profile or retry publication,
 and `rebuild` to refresh the offline pages from the catalog. Generated views
-in `.bench/iterations/<scope>/reports/` use the current template. Each
+in `.bench/public/iterations/<scope>/reports/` use the current template. Each
 iteration links to its original published report as well.
 
 ### Read or resume a run
@@ -141,8 +145,7 @@ A failed build requires a new directory.
 Each configuration counts once. Multiple takes of one work are averaged
 before averaging works. Read coverage with each metric. A failed export can
 still have a valid upstream score. Missing references and unsupported probes
-leave the metric unavailable. Read original studies, private synthetic studies,
-real regression and training-risk specialists separately. See the
+leave the metric unavailable. Read regressions and training-risk specialists separately. See the
 [training review](suite/sources.md). No real generalization claim
 follows from an unknown split.
 
@@ -201,11 +204,11 @@ recovery. Record the samples, observations and any unverified coverage.
 
 ## Visual report
 
-For Daily, Full and specialist profiles, open `.bench/index.html` as described
+For Daily, Full and specialist profiles, open `.bench/public/index.html` as described
 in [Baselines and iterations](#baselines-and-iterations).
 
 To combine OMR, MIDI, MusicXML, MobiMML Piano and MuScriptor summaries, prepare
-the files listed in [panels.py](report/panels.py) under `.bench/summaries/`.
+the files listed in [panels.py](report/panels.py) under `.bench/public/summaries/`.
 Use the relative paths from the panel definitions, such as
 `cases/midi/report/notation-corpus.json`. A fresh checkout contains no results.
 Generate the dashboard once all required summaries are present.
@@ -214,7 +217,7 @@ Generate the dashboard once all required summaries are present.
 python3 benchmarks/report/generate.py
 ```
 
-Open `.bench/report.html` locally. Each chart shows completion or export
+Open `.bench/public/report.html` locally. Each chart shows completion or export
 counts and the main F1 scores side by side. F1 is averaged over matching
 inputs and references with scores for each variant that has any scores. Each
 cell shows both the shared and available sample counts. Follow the source
@@ -235,15 +238,15 @@ python3 benchmarks/report/generate.py --save-run before
 python3 benchmarks/report/generate.py --save-run after
 ```
 
-Open `.bench/report.html` and choose any two saved runs. The existing charts
+Open `.bench/public/report.html` and choose any two saved runs. The existing charts
 show both values and their difference in percentage points. F1 differences
 use cases with matching inputs, references, route options and evaluator
 hashes. Coverage differences use the complete matching cohort. Where these
 conditions cannot be verified, the report displays the available values
 without a difference.
 
-Snapshots are stored under `.bench/report/runs/`. Each name can be used once.
+Snapshots are stored under `.bench/public/report/runs/`. Each name can be used once.
 A snapshot captures the current source summaries for every chart, including
 failed cases, and does not run the benchmarks. Use `--summary-root PATH` for
-a different set with the same layout as `.bench/summaries/` and
+a different set with the same layout as `.bench/public/summaries/` and
 `--runs-dir PATH` to select an alternate snapshot directory.

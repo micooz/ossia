@@ -148,10 +148,10 @@ def build(output_dir, summary_root, summaries, runs, run_status=None):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output", type=Path, default=ROOT / ".bench" / "report.html")
-    parser.add_argument("--summary-root", type=Path, default=ROOT / ".bench" / "summaries",
-                        help="Read local case summaries (default: .bench/summaries/)")
-    parser.add_argument("--runs-dir", type=Path, default=ROOT / ".bench" / "report" / "runs",
+    parser.add_argument("--output", type=Path, default=ROOT / ".bench" / "public" / "report.html")
+    parser.add_argument("--summary-root", type=Path, default=ROOT / ".bench" / "public" / "summaries",
+                        help="Read local case summaries (default: .bench/public/summaries/)")
+    parser.add_argument("--runs-dir", type=Path, default=ROOT / ".bench" / "public" / "report" / "runs",
                         help="Directory of saved benchmark snapshots")
     parser.add_argument("--save-run", metavar="NAME",
                         help="Archive the complete dashboard summaries under a new name")

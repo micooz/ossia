@@ -75,17 +75,13 @@ def case_data(section, panel, case, origin):
         image = case.get("enhanced_input_sha256") or case.get("derived_input_sha256")
         key = (key, image) if key and image else None
         settings += [origin.get(name) for name in ("service", "converter", "input_mode", "enhancement_revision")]
-    if section == "piano" and "cases/audio/mobimml-piano/report/synthetic.json" in panel.sources:
-        audio_hash = (case.get("input_sha256") or {}).get("input")
-        key = (key, audio_hash) if key and audio_hash else None
-
     scorers = [origin.get(name) for name in SCORERS[section]]
     if section == "omr":
         playback = case.get("playback", {})
         rescored = playback.get("rescore", {})
         retry = case.get("retry", {})
         scorers[0] = rescored.get("metrics_sha256") or retry.get("midi_reader_sha256") or scorers[0]
-        if any(source in ("cases/omr/report/synthetic.json", "cases/omr/report/real.json") for source in panel.sources):
+        if "cases/omr/report/real.json" in panel.sources:
             scorers.append(origin.get("structure_scorer_sha256"))
     recognition_scorer = origin.get("scorer_sha256") if section == "omr" else None
     identity = json.dumps([key, settings], sort_keys=True) if key else None

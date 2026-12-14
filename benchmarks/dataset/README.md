@@ -1,7 +1,7 @@
 # Validation samples
 
 This directory provides reproducible inputs for Ossia benchmarks. From a fresh
-checkout, run the following from the repository root (Python 3.9 or newer):
+checkout, run the following from the repository root (Python 3.10 or newer):
 
 ```sh
 python3 benchmarks/dataset/fetch.py
@@ -49,8 +49,8 @@ source, including `collabscore/`, `kraisler/`, `maestro-asap/`, `openscore/`,
   attributions are in [metadata/collabscore/README.md](metadata/collabscore/README.md).
   They are not covered by Ossia's software license. C006_0, C079_0
   and C437_0 are excluded due to contractual restrictions.
-  Gallica responses can change; if a page no longer matches the pinned hash,
-  the fetcher rejects it and a matching copy must be obtained separately.
+  Each JPEG uses a fixed public snapshot. The manifest retains the original
+  Gallica IIIF endpoint in `source_url` for attribution.
 - `musicocr` includes photographs and cleaned versions of the same Clementi work,
   a Boogie image and references from [MusicOCR revision 75d48c9](https://github.com/pauldubois98/OpticalMusicRecognition/tree/75d48c9e6c3e5be8014cb8bdd991581eec5820b1/test_images).
   The files are downloaded from upstream, not redistributed here. Their
@@ -65,24 +65,37 @@ source, including `collabscore/`, `kraisler/`, `maestro-asap/`, `openscore/`,
 
 ## Profile inputs
 
-Daily requires CollabScore and the development [studies](../synthetic/README.md).
-Full adds private studies, Debussy, Groove, SMD v2, ASAP and URMP. Prepare the
-matching pinned manifests and check the plan before starting.
+Install [the benchmark dependencies](../requirements.txt) in the active Python
+environment. Daily needs CollabScore and URMP. Full adds ASAP, Groove,
+Debussy and SMD v2. Install FFmpeg for the piano excerpts.
 
 ```sh
-python benchmarks/dataset/fetch.py --group collabscore
-python benchmarks/dataset/fetch.py --group groove --group debussy --group urmp
-python benchmarks/dataset/verify.py --group groove --group debussy --group urmp
-python benchmarks/pipeline/fetch.py --manifest benchmarks/cases/midi/corpus-urmp-expanded.json --data-dir benchmarks/dataset/data
-for corpus in piano-performances piano-rhythm piano-validation; do
-  python benchmarks/pipeline/fetch.py --manifest "benchmarks/cases/midi/corpus-$corpus.json" \
-    --data-dir benchmarks/dataset/data/midi-notation
-done
+python3 -m pip install -r benchmarks/requirements.txt
+python3 benchmarks/dataset/fetch.py --profile daily
+python3 benchmarks/dataset/verify.py --profile daily
+python3 benchmarks/dataset/fetch.py --profile full
+python3 benchmarks/dataset/verify.py --profile full
 ```
 
-Use the [pipeline guide](../pipeline/README.md) to derive URMP references.
-Place the pinned SMD v2 clips below in `data/audio/smd/<piece>/audio.wav`
-and `performance.mid`. The validation corpus is only required by its specialist.
+Both commands accept repeated `--group` options. Verification reads only local
+files. The suite uses the default data directory. A custom `--data-dir` keeps
+derived URMP files and Debussy case metadata with the alternate data.
+
+| Group                      | Inputs or preparation                                                                                                             |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `urmp-references`          | Derive both MIDI and audio references from URMP annotations and scores                                                            |
+| `asap`, `piano-validation` | Piano performances and rhythm, or the separate validation set                                                                     |
+| `midi`, `guitarset`        | [Mixed MIDI](../pipeline/README.md) or [guitar audio](../cases/audio/muscriptor/README.md) and derived references                 |
+| `asap-pages`               | MusicXML under `data/score-images/asap-source` for [Copisteria rendering](../cases/omr/copisteria/README.md)                      |
+| `openscore`                | Ten pairs from the pinned test parquet. Install `pyarrow==20.0.0` for extraction only                                             |
+| `maestro-asap`, `smd`      | Performance MIDI and 60-second audio excerpts                                                                                     |
+| `musicxml`                 | [MusicXML converter corpus](../../packages/ossia-musicxml2ly/tests/README.md) in its own checkout. Use the default data directory |
+
+Prepare Full before running specialists. For `omr-models` add `openscore`.
+For `audio-models` add `maestro-asap`, `guitarset`, `kraisler` and `pianovam`.
+Use `maestro-asap` for `historical-regressions`, `kraisler` for `duet-tempo`,
+and `kraisler` plus `pianovam` for `audio-pedal`. Prepare the PianoVAM excerpt
+as described below. Use `piano-validation` for its namesake specialist.
 
 The [Groove MIDI Dataset](https://magenta.tensorflow.org/datasets/groove)
 by Gillick et al. is available under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
@@ -91,14 +104,10 @@ and SHA-256. Acquisition verifies individual members via byte ranges. It does
 not verify the whole archive. The scorer maps Roland hi-hat edge pitches 22
 and 26 to 42 and 46. Source files remain unchanged.
 
-## MIDI, audio and private files
+## Additional inputs
 
-Benchmark development inputs are kept under `data/benchmark/`. Fetch the pinned
-Debussy image and MusicXML pairs with `python3 benchmarks/dataset/fetch.py --group debussy`
-and verify them with `python3 benchmarks/dataset/verify.py --group debussy`. Synthetic
-development samples are generated into `data/benchmark/synthetic-development`
-as described in [the synthetic sample guide](../synthetic/README.md). Model
-training overlap for the Debussy material is unknown.
+Use `--group debussy` to fetch or verify the paired page images and MusicXML.
+Model training overlap for the Debussy material is unknown.
 
 `python3 benchmarks/dataset/fetch.py --group pianovam` retrieves one author-reported
 2024 piano recording, its performance MIDI, author note labels and metadata. Run
@@ -124,38 +133,21 @@ a non-commercial restriction; clarify the conflicting terms before commercial
 use or redistribution. Dataset and model evidence is in
 `metadata/pianovam/cases.json` and `metadata/kraisler/cases.json`.
 
-`data/private/` is an ignored, owner-restricted directory for private test data.
-Never add private manifests, seeds, cases or outputs to Git.
-
-The existing [MIDI notation corpus](../pipeline/README.md)
-uses a separate pinned manifest and fetcher, including derivation of MIDI inputs.
-To place it in this sample directory:
-
-```sh
-python3 -m venv /tmp/ossia-midi-samples
-/tmp/ossia-midi-samples/bin/pip install -r benchmarks/pipeline/requirements.txt
-/tmp/ossia-midi-samples/bin/python benchmarks/pipeline/fetch.py \
-  --manifest benchmarks/cases/midi/corpus.json \
-  --data-dir benchmarks/dataset/data/midi-notation
-```
+Keep local inputs, generated manifests and case-level output out of Git.
 
 The transcription corpus requires the model, CLI and separate manifest as
 explained in that benchmark's README. Dataset terms differ by case; the manifests
 record their provenance and hashes.
 
-Audiveris issue attachments with unclear rights, SMD and MAESTRO clips,
-generated ASAP pages, and other local inputs
-are optional and are not part of the default download. If available, keep them
-under `data/`; obtain third-party files from their original sources under their
-terms. These optional files are not required by `benchmarks/dataset/verify.py`.
-
-The [SMD v2](https://zenodo.org/records/13753319) source hashes are
-in [metadata/smd/recordings.json](metadata/smd/recordings.json). The MAESTRO v2 / ASAP
-cases and input hashes are in [metadata/maestro-asap/recordings.json](metadata/maestro-asap/recordings.json);
-obtain source data from [MAESTRO](https://magenta.tensorflow.org/datasets/maestro)
-and [ASAP](https://github.com/fosfrancesco/asap-dataset) under their terms. Prepare
-mono excerpts with FFmpeg (`ffmpeg -i INPUT -t 60 -ar 16000 -ac 1 OUTPUT.wav`). FFmpeg versions can
-produce different bytes; check the recorded hashes. These inputs do not yet have an automated acquisition/derivation command here.
+The recording fetcher uses byte ranges to retrieve selected members from
+[SMD v2](https://zenodo.org/records/13753319) and
+[MAESTRO v2](https://magenta.tensorflow.org/datasets/maestro).
+The [SMD](metadata/smd/recordings.json) and [MAESTRO/ASAP](metadata/maestro-asap/recordings.json)
+catalogs pin the performance MIDI and the first 60 seconds of mono 16 kHz WAV.
+The latter includes the [ASAP](https://github.com/fosfrancesco/asap-dataset)
+pairing metadata. Only the scoring inputs are prepared. The checks cover
+the excerpts and MIDI. FFmpeg 8.0.1 produces the expected WAV headers on
+macOS. Other builds may change the bytes and fail verification.
 
 For recognition and reference comparisons using these samples, see the
 [Copisteria benchmark](../cases/omr/copisteria/README.md#inference-timing).

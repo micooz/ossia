@@ -199,7 +199,7 @@ def run_corpus(manifest, data_dir, output_dir, cli, engine, static, port, beat_m
                             audio_seconds = wav.getnframes() / wav.getframerate()
                         performance = quality.remap_drums(read_seconds(paths["performance_reference"], audio_seconds), case.get("drumMap", {}))
                         row["transcription_metrics"] = evaluate_seconds(performance, read_seconds(case_dir / "transcription.mid"))
-                        if case.get("group") == "studies" and any(not n.drum for n in performance):
+                        if case.get("evaluateAssignment") and any(not n.drum for n in performance):
                             row["assignment"] = quality.assigned(paths["performance_reference"],case_dir/"transcription.mid",True,audio_seconds)
                     if report["status"] == "needs-confirmation":
                         row["stage"] = "confirmation"

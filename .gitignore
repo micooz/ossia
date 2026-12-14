@@ -35,3 +35,9 @@ vendor/docs/
 packages/ui/test-results/
 packages/ui/playwright-report/
 .impeccable/review/
+
+# Local evaluation code, inputs, and tests
+/benchmarks/internal/
+/benchmarks/synthetic/
+/tests/benchmarks/internal/
+/tests/benchmarks/synthetic/

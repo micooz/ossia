@@ -192,8 +192,6 @@ def omr(load):
               "输入是电脑排版的乐谱图片。Audiveris 2× 使用同一批页面的放大版本。"),
     ]
     for source, title, note in (
-        ("cases/omr/report/synthetic.json", "原创合成谱面 · 配对变体",
-         "同一批原创谱面的原图和模糊图；不代表真实扫描或复杂谱面的整体质量。"),
         ("cases/omr/report/real.json", "Debussy 手稿 · 探索样本",
          "模型训练重叠未知，参考未人工核对；失败和无法评分的样本保留在分母中。"),
     ):
@@ -236,14 +234,6 @@ def midi(load):
               group(explicit_notation(c for run in runs(load, expanded) for c in run["cases"]), notation),
               key, (OK,), SCORE_MIDI, "演奏与参考谱的时间对齐尚未独立核验。"),
     ]
-    source = "cases/midi/report/synthetic.json"
-    try:
-        synthetic = runs(load, source)
-    except (FileNotFoundError, KeyError):
-        synthetic = []
-    if synthetic:
-        panels.append(Panel("原创合成谱面 MIDI", (source,), by_run(synthetic), key, (OK,), SCORE_MIDI,
-                            "原创谱面生成的 MIDI；检查转换与播放保留，不代表真人演奏记谱质量。"))
     panels.extend(converter_panels(load, 'midi'))
     return panels
 
@@ -280,27 +270,6 @@ def piano(load):
                   sample_key("performance_reference"), (OK,), SCORE_AUDIO,
                   "所有路线先使用 MobiMML Piano 将录音转成 MIDI，再分别用 MIDI 网格、DuET 或 Beat This! 记谱。"
                   "Beat This! 使用原始录音估计节拍。原始 note-off 时值未统一踏板语义。")]
-    synthetic_source = "cases/audio/mobimml-piano/report/synthetic.json"
-    try:
-        cases = [c for run in runs(load, synthetic_source) for c in run["cases"]]
-    except (FileNotFoundError, KeyError):
-        cases = []
-    def variant(case):
-        return "加噪" if case["id"].endswith("-audio-noise.wav") else "干净"
-    def paired(case):
-        identity = case["id"].removesuffix("-audio-noise.wav").removesuffix("-audio.wav")
-        reference = case.get("files", {}).get("performance_reference", {}).get("sha256")
-        return (identity, reference) if reference else None
-    paired_cases = [case for case in cases if case["id"].endswith(("-audio.wav", "-audio-noise.wav"))]
-    if paired_cases:
-        panels.append(Panel("原创合成 · 钢琴采样", (synthetic_source,), group(paired_cases, variant), paired,
-                        (OK,), SCORE_AUDIO, "同一 MIDI 使用钢琴采样合成，干净和加噪配对；不是真人演奏。"))
-    for suffix, label in (("-audio-crop.wav", "裁剪"), ("-audio-splice.wav", "拼接")):
-        selected = [case for case in cases if case["id"].endswith(suffix)]
-        if selected:
-            panels.append(Panel(f"原创合成 · 钢琴采样{label}", (synthetic_source,), {label: selected},
-                                sample_key("performance_reference"), (OK,), SCORE_AUDIO,
-                                "参考音符已随音频裁剪或拼接同步调整；不直接与完整音频分数配对。"))
     real_source = "cases/audio/mobimml-piano/report/real.json"
     try:
         real_runs = runs(load, real_source)
@@ -345,15 +314,6 @@ def muscriptor(load):
                         "各路线使用 MuScriptor 的 Small 或 Medium 型号转写。"
                         "带 Beat 的路线使用 Beat This! 根据原始录音估拍，其余使用 MIDI 网格。"
                         "转写和播放均按实际演奏时间评分。"))
-    source = "cases/audio/muscriptor/report/synthetic-instruments.json"
-    try:
-        synthetic = runs(load, source)
-    except (FileNotFoundError, KeyError):
-        synthetic = []
-    for run in synthetic:
-        panels.append(Panel(f"原创合成 · {run['label']}", (source,), {run["label"]: run["cases"]},
-                            sample_key("performance_reference"), (OK,), SCORE_AUDIO,
-                            "指定乐器采样合成；训练重叠与真实演奏表现不能由此推断。"))
     panels.extend(converter_panels(load, 'audio', lambda name: not name.startswith('piano-')))
     return panels
 

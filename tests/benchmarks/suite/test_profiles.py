@@ -21,7 +21,7 @@ class ProfileTests(unittest.TestCase):
 
     def test_model_specialists(self):
         context = dict.fromkeys("python cli models port engine static".split(), "/unused")
-        for route, count in [("audio", 144), ("omr", 102)]:
+        for route, count in [("audio", 104), ("omr", 92)]:
             try:
                 suite = profiles.compile_suite("specialist", route + "-models", None, Path("unused"))
                 inv = profiles.inventory(suite, context, run)
@@ -37,7 +37,7 @@ class ProfileTests(unittest.TestCase):
         from matrix import Trial
         from samples import Catalog
 
-        catalog = Catalog(False, synthetic=False)
+        catalog = Catalog()
         recordings = ["Bach_BWV849-02", "kraisler-01"]
         cases = [catalog.resolve(Trial("midi", name, mode="performance", timing="duet"))
                  for name in recordings]
@@ -59,10 +59,8 @@ class ProfileTests(unittest.TestCase):
         self.assertEqual(report["checks"], 1)
 
     def test_local_profiles_expand_to_unique_nested_cases(self):
-        if not (profiles.DATA / "private/studies-v1/manifest.json").exists():
-            self.skipTest("local studies unavailable")
         context = dict.fromkeys("python cli models port engine static".split(), "/unused")
-        for name, count in [("daily", 36), ("full", 120)]:
+        for name, count in [("daily", 36), ("full", 75)]:
             try:
                 suite = profiles.compile_suite(name, None, None, Path("unused"))
             except FileNotFoundError:

@@ -1,6 +1,6 @@
 """Pinned runtime resources, fixed converter checks and model-specific corpora."""
 
-from matrix import AUTO, PIANO, SERVICES, SMALL
+from matrix import AUTO, PIANO, SERVICES
 from samples import BENCH, load
 
 COMMON = ["--cli", "{cli}", "--engine", "{engine}", "--static", "{static}", "--port", "{port}"]
@@ -96,14 +96,6 @@ def omr_tasks():
         manifest="omr/openscore/cases",
         catalog="metadata/openscore/catalog.json",
     )
-    for variant in ("page", "blur"):
-        yield scan(
-            f"synthetic-omr-{variant}",
-            "copisteria",
-            manifest=f"generated/synthetic-development/omr-{variant}",
-            catalog="data/benchmark/synthetic-development/omr-catalog.json",
-            data="data/benchmark/synthetic-development",
-        )
     for mode in ("original", "low-resolution"):
         yield scan(
             f"debussy-{mode}",
@@ -130,8 +122,6 @@ def audio_tasks():
             raise ValueError(f"expected one audio service in {cases}")
         service = services.pop()
         data = "benchmarks/dataset/data"
-        if manifest.startswith("generated/synthetic-development/"):
-            data += "/benchmark/synthetic-development"
         cmd = [
             "{python}",
             "benchmarks/cases/run.py",
@@ -161,7 +151,6 @@ def audio_tasks():
 
     yield audio("piano-grid", "audio/mobimml-piano/corpus-expanded")
     yield audio("piano-models", "audio/mobimml-piano/corpus-expanded-models")
-    yield audio("piano-synthetic", f"generated/synthetic-development/audio-{PIANO}")
     yield audio("piano-pianovam", "generated/pianovam/corpus", pedal=True)
     yield audio("piano-kraisler", "real/benchmark-kraisler-audio-expanded", pedal=True)
     guitar = "audio/muscriptor/corpus-guitarset"
@@ -173,5 +162,4 @@ def audio_tasks():
         for timing in ("", "-beat"):
             suffix = "" if variant == "small-fp32" else "-" + variant
             yield audio(f"urmp-{variant}{timing}", f"audio/muscriptor/corpus-expanded{suffix}{timing}")
-    yield audio("muscriptor-synthetic", f"generated/synthetic-development/audio-{SMALL}")
     yield audio("guitar-beat", guitar + "-beat")

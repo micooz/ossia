@@ -3,12 +3,8 @@
 from collections import Counter, defaultdict
 from hashlib import sha256
 from pathlib import Path
-import sys
 
 from matrix import select, SPECIALISTS
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "synthetic"))
-from studies import GROUPS as STUDY_GROUPS
 from samples import BENCH, DATA, META, assess, Catalog, canonical, check_split, digest, load
 
 from tasks import COMMON, MODELS, audio_tasks, musicxml_tasks, omr_tasks
@@ -161,8 +157,7 @@ def compile_suite(profile, name, route, root):
         trials = [t for t in select(profile, name) if not route or t.route == route]
         rows = []
         if trials:
-            studies = [t.sample for t in trials if t.sample.rpartition("-")[0] in STUDY_GROUPS]
-            catalog = Catalog(any(s.endswith("-3") for s in studies), bool(studies))
+            catalog = Catalog()
             policy = load(META / "training.json")
             rows = [catalog.resolve(t) for t in trials]
             check_split(rows)
@@ -248,8 +243,6 @@ def inventory(suite, context, runner):
                     seconds += 85 if timing == "beat-this" else 35
                 else:
                     seconds += 12 if timing == "beat-this" else 5
-            elif c.get("group") == "studies":
-                seconds += 14 if c["modelService"] == "dettato" else 9
             else:
                 seconds += 24
     return dict(
@@ -279,7 +272,7 @@ def add_arguments(p):
 
 
 def prepare(args, root, context, runner):
-    """Preflight exactly the requested subset, including a count-only plan without study banks."""
+    """Preflight exactly the requested subset, including a count-only plan without downloaded data."""
     if args.suite:
         if args.baseline:
             raise ValueError("baseline comparisons require a profile")

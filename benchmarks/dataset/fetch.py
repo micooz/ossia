@@ -8,9 +8,8 @@ import os
 from pathlib import Path
 import tempfile
 import urllib.request
-import subprocess
-import sys
 
+from groups import arguments, prepare
 from catalog import GROUPS, ROOT, selected, target_path, valid
 
 
@@ -52,15 +51,12 @@ def fetch(entry, root):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--group", action="append", choices=(*GROUPS, "debussy", "kraisler", "groove"))
-    parser.add_argument("--data-dir", type=Path, default=ROOT / "data")
-    args = parser.parse_args()
-    groups = args.group or ["collabscore"]
+    data, groups = arguments(parser)
     ordinary = [group for group in groups if group in GROUPS]
     entries = selected(ROOT / "manifest.json", ordinary) if ordinary else []
     errors = []
     with ThreadPoolExecutor(max_workers=4) as pool:
-        futures = {pool.submit(fetch, entry, args.data_dir): entry for entry in entries}
+        futures = {pool.submit(fetch, entry, data): entry for entry in entries}
         for future in as_completed(futures):
             try:
                 print(future.result(), flush=True)
@@ -68,13 +64,7 @@ def main():
                 errors.append(f"{futures[future]['path']}: {error}")
     if errors:
         raise SystemExit("\n".join(errors))
-    if "debussy" in groups:
-        subprocess.run([sys.executable, str(Path(__file__).with_name("fetch_debussy.py")),
-                        "--output", str(args.data_dir / "benchmark/debussy")], check=True)
-    for group in ("kraisler", "groove"):
-        if group not in groups:
-            continue
-        subprocess.run([sys.executable, str(Path(__file__).with_name("fetch_kraisler.py")), "--group", group, "--data-dir", str(args.data_dir)], check=True)
+    prepare(groups, data, fetch)
     if ordinary:
         print(f"Ready: {len(entries)} files")
 

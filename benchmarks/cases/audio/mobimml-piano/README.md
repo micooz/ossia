@@ -11,10 +11,10 @@ with the tempo and alignment limitations in the shared pipeline guide.
 The [expanded corpus](corpus-expanded.json) pairs MAESTRO recordings
 with performance MIDI. The
 [expanded model corpus](corpus-expanded-models.json) selects Beat This! and
-DuET for those same recordings. The original files are not redistributed or
-automatically fetched. Use the source and preprocessing details in the
-[sample catalog](../../../dataset/README.md#midi-audio-and-private-files)
-and verify every resulting hash against the manifest before running. These are
+DuET for those same recordings. Run `python3 benchmarks/dataset/fetch.py --group maestro-asap`
+and verify the pairs with `python3 benchmarks/dataset/verify.py --group maestro-asap`.
+See the [sample catalog](../../../dataset/README.md#additional-inputs).
+These are
 exploratory samples. Score alignment, training overlap and score readability
 are not established by performance-event matching. Compare transcription and
 playback separately. Distinguish physical key release from pedal-extended

@@ -13,7 +13,7 @@ class MatrixTests(unittest.TestCase):
         daily, full = select("daily"), select("full")
         self.assertLess(set(daily), set(full))
         self.assertEqual(Counter(r.route for r in daily), dict(midi=6, omr=6, audio=6))
-        self.assertEqual(Counter(r.route for r in full), dict(midi=26, omr=30, audio=46))
+        self.assertEqual(Counter(r.route for r in full), dict(midi=14, omr=19, audio=24))
         self.assertEqual(len(full), len(set(full)))
         self.assertTrue(all(r.converter == "ossia" for r in daily))
         alternatives = [r for r in full if r.converter == "lilypond"]
@@ -25,9 +25,8 @@ class MatrixTests(unittest.TestCase):
 
     def test_duet_tempo_only_runs_piano_routes(self):
         cases = select("specialist", "duet-tempo")
-        self.assertEqual(Counter(r.route for r in cases), {"midi": 40, "audio": 8})
+        self.assertEqual(Counter(r.route for r in cases), {"midi": 16, "audio": 4})
         self.assertEqual(len(cases), len(set(cases)))
         self.assertTrue(all(r.timing == "duet" and r.converter == "ossia" for r in cases))
-        self.assertFalse(any(r.sample.startswith(("kit-", "ensemble-")) for r in cases))
         self.assertTrue({(r.route, r.sample) for r in select("full") if r.timing == "duet"}
                         <= {(r.route, r.sample) for r in cases})

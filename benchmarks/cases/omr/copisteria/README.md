@@ -5,7 +5,8 @@ rendered pages from the [ASAP dataset](https://github.com/fosfrancesco/asap-data
 Both sides use the same converter and renderer.
 
 The sample paths, first-page ranges and source SHA-256 values are in
-`samples.json`. Fetch the dataset separately at the specified revision. ASAP
+`samples.json`. Run `python3 benchmarks/dataset/fetch.py --group asap-pages` and
+use `benchmarks/dataset/data/score-images/asap-source` as `DATASET_DIR`. ASAP
 is licensed CC BY-NC-SA 4.0; its score files and derived images are not
 redistributed in this repository. Consult its license before using them.
 

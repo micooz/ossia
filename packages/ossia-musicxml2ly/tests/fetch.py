@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Fetch the pinned MusicXML test suite into this package."""
 
+import argparse
 from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
@@ -12,7 +13,10 @@ URL = "https://github.com/w3c-cg/musicxmlTestSuite.git"
 
 
 def main():
-    if CORPUS.exists():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--verify", action="store_true", help="check the local checkout without downloading")
+    args = parser.parse_args()
+    if args.verify or CORPUS.exists():
         check_corpus(CORPUS)
         print(f"Corpus already available: {CORPUS}")
         return

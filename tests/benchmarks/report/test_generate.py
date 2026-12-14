@@ -11,7 +11,7 @@ from unittest.mock import patch
 
 import generate
 from generate import paired_scores
-from panels import converter_panels, field, midi, piano, sample_key, xml_note_f1
+from panels import converter_panels, field, midi, sample_key, xml_note_f1
 
 
 def case(sample, reference, score):
@@ -22,15 +22,15 @@ class SummaryRootTest(unittest.TestCase):
     def test_missing_local_summaries_leave_existing_report_intact(self):
         with TemporaryDirectory() as directory:
             root = _Path(directory)
-            report = root / ".bench" / "report.html"
-            report.parent.mkdir()
+            report = root / ".bench" / "public" / "report.html"
+            report.parent.mkdir(parents=True)
             report.write_text("previous")
             errors = StringIO()
             with patch.object(generate, "ROOT", root), patch.object(_sys, "argv", ["generate.py"]):
                 with redirect_stderr(errors), self.assertRaises(SystemExit) as raised:
                     generate.main()
             self.assertEqual(raised.exception.code, 2)
-            self.assertIn(str(root / ".bench" / "summaries"), errors.getvalue())
+            self.assertIn(str(root / ".bench" / "public" / "summaries"), errors.getvalue())
             self.assertIn("--summary-root", errors.getvalue())
             self.assertEqual(report.read_text(), "previous")
 
@@ -109,20 +109,6 @@ class PairedScoresTest(unittest.TestCase):
         rows = {"A": [case("a", "x", 0.9)], "B": [case("b", "x", 0.2)]}
         scores = list(paired_scores(rows, sample_key("reference_midi"), field("f1")))
         self.assertEqual(scores, [(None, 1, 0), (None, 1, 0)])
-
-    def test_sampled_audio_pairs_only_clean_and_noise(self):
-        def audio(name, reference):
-            return {"id": "piece-" + name, "files": {"performance_reference": {"sha256": reference}},
-                    "transcription_metrics": {"onset": {"f1": 0.8}}}
-        data = {"cases/audio/mobimml-piano/report/maestro-performances.json": {"runs": []},
-                "cases/audio/mobimml-piano/report/synthetic.json": {"runs": [{"cases": [audio("audio.wav", "x"),
-                    audio("audio-noise.wav", "x"), audio("audio-crop.wav", "y")]}]}}
-        panels = piano(data.__getitem__)
-        self.assertEqual(len(panels), 3)
-        matched = list(paired_scores(panels[1].rows, panels[1].key, field("transcription_metrics.onset.f1")))
-        self.assertEqual(matched, [(0.8, 1, 1), (0.8, 1, 1)])
-        self.assertEqual(list(panels[2].rows), ["裁剪"])
-
 
 if __name__ == "__main__":
     unittest.main()

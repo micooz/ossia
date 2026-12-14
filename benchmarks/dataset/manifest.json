@@ -94,7 +94,8 @@
       "sha256": "e86ecc8e6cac928b4a60f1d183ced8b426c896d659b30b620c92e9d25eb94031",
       "bytes": 225383,
       "group": "collabscore",
-      "url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k386168k/f2/full/2600,/0/default.jpg",
+      "source_url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k386168k/f2/full/2600,/0/default.jpg",
+      "url": "https://raw.githubusercontent.com/micooz/ossia/13c74cb8b95d53f53f1cf593a433c1ed18ba6d8e/samples/fixtures/collabscore/C010_0.jpg",
       "terms": "BnF Gallica NoC-NC; non-commercial reuse with attribution; see metadata/collabscore/README.md"
     },
     {
@@ -126,7 +127,8 @@
       "sha256": "946e6ffa720101d4c8b5f06bd14fd90eb3e3f92b6a5acdf2d769a7c7605e1c14",
       "bytes": 344060,
       "group": "collabscore",
-      "url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k3939359/f3/full/2600,/0/default.jpg",
+      "source_url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k3939359/f3/full/2600,/0/default.jpg",
+      "url": "https://raw.githubusercontent.com/micooz/ossia/13c74cb8b95d53f53f1cf593a433c1ed18ba6d8e/samples/fixtures/collabscore/C035_0.jpg",
       "terms": "BnF Gallica NoC-NC; non-commercial reuse with attribution; see metadata/collabscore/README.md"
     },
     {
@@ -158,7 +160,8 @@
       "sha256": "611b83eb8de4af8db164969704467b5eb77caf3d8c3157b076f6168e2714487d",
       "bytes": 391511,
       "group": "collabscore",
-      "url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k3821202/f5/full/2600,/0/default.jpg",
+      "source_url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k3821202/f5/full/2600,/0/default.jpg",
+      "url": "https://raw.githubusercontent.com/micooz/ossia/13c74cb8b95d53f53f1cf593a433c1ed18ba6d8e/samples/fixtures/collabscore/C036_0.jpg",
       "terms": "BnF Gallica NoC-NC; non-commercial reuse with attribution; see metadata/collabscore/README.md"
     },
     {
@@ -190,7 +193,8 @@
       "sha256": "87d4c717ef5b60b03a35527e34ba72b90d50788844aa3eea27e69b87384095cc",
       "bytes": 373138,
       "group": "collabscore",
-      "url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1281536h/f6/full/2600,/0/default.jpg",
+      "source_url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1281536h/f6/full/2600,/0/default.jpg",
+      "url": "https://raw.githubusercontent.com/micooz/ossia/13c74cb8b95d53f53f1cf593a433c1ed18ba6d8e/samples/fixtures/collabscore/C307_0.jpg",
       "terms": "BnF Gallica NoC-NC; non-commercial reuse with attribution; see metadata/collabscore/README.md"
     },
     {
@@ -222,7 +226,8 @@
       "sha256": "4fe2327501be9f9ad242f864229bf10f61ee925179dc3f208716a8422134e659",
       "bytes": 488655,
       "group": "collabscore",
-      "url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1170233d/f7/full/2600,/0/default.jpg",
+      "source_url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1170233d/f7/full/2600,/0/default.jpg",
+      "url": "https://raw.githubusercontent.com/micooz/ossia/13c74cb8b95d53f53f1cf593a433c1ed18ba6d8e/samples/fixtures/collabscore/R165_1.jpg",
       "terms": "BnF Gallica NoC-NC; non-commercial reuse with attribution; see metadata/collabscore/README.md"
     },
     {

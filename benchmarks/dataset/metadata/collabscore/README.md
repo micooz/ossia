@@ -5,9 +5,9 @@ benchmarks. They are separate from the project's software license.
 Each BnF IIIF manifest identifies the item as No Copyright – Non-Commercial Use
 Only; consult the [Gallica terms](https://gallica.bnf.fr/accueil/fr/html/conditions-dutilisation-de-gallica)
 and each linked rights statement before reuse. Source: gallica.bnf.fr / BnF.
-The source service's JPEG responses can change. If a response no longer matches
-the pinned hash, the fetcher rejects it; an existing matching local copy remains
-usable. The corresponding CollabScore annotations and score encodings are
+The source service can return different JPEG bytes over time.
+Each download uses a hash-checked snapshot with its Gallica IIIF URL retained
+in the manifest. The corresponding CollabScore annotations and score encodings are
 fetched separately under CC BY-NC-SA 4.0.
 
 | File       | BnF source and holding                                                                                             |

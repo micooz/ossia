@@ -12,7 +12,7 @@
       "path": "benchmarks/suite/matrix.py",
       "kind": "benchmark",
       "coverage": "Daily and full product conversion runs with separate functional checks, stage metrics and paired comparisons.",
-      "limits": "Real recordings and scans have uncertain training overlap. Synthetic studies share generation rules."
+      "limits": "Real recordings and scans have uncertain training overlap."
     },
     "score-fixtures": {
       "path": "docs/verify.md",
