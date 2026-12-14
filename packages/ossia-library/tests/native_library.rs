@@ -218,19 +218,39 @@ fn native_import_edit_check_commit_restore_and_reopen() {
         ("midi-valid.mid", InputFormat::Midi, "input.mid"),
     ] {
         let input = fs::read(fixtures.join(file)).unwrap();
-        let imported = library
-            .import(
-                &engine,
-                ImportRequest {
-                    title: file,
-                    input: &input,
-                    format,
-                    confirmation: None,
-                    author: "native-test",
-                },
-                &conversion,
-            )
-            .unwrap();
+        let import = |confirmation: Option<&ContentHash>| {
+            library
+                .import(
+                    &engine,
+                    ImportRequest {
+                        title: file,
+                        input: &input,
+                        format,
+                        confirmation,
+                        author: "native-test",
+                    },
+                    &conversion,
+                )
+                .unwrap()
+        };
+        let mut imported = import(None);
+        if format == InputFormat::Midi {
+            assert_eq!(imported.report.status, ImportStatus::NeedsConfirmation);
+            assert!(!imported.report.confirmed);
+            assert!(imported.document.is_none());
+            assert!(imported
+                .report
+                .losses
+                .iter()
+                .any(|loss| loss.contains("quantized the original MIDI timing")));
+            let token = imported.report.confirmation.as_ref().unwrap();
+            let confirmed = import(Some(token));
+            assert!(confirmed.report.confirmed);
+            assert_eq!(confirmed.report.source_hash, imported.report.source_hash);
+            imported = confirmed;
+        } else {
+            assert_eq!(imported.report.status, ImportStatus::Clean, "{file}");
+        }
         let doc = imported.document.unwrap();
         let initial = doc.head_version_id.unwrap();
         let original = fs::read(&doc.source_path).unwrap();
@@ -383,58 +403,34 @@ fn native_import_edit_check_commit_restore_and_reopen() {
         .iter()
         .any(|loss| loss.contains("Negative skip")));
     let broken = b"\\version \"2.26.0\"\n\\score { { c'1 \\unknownPThreeCommand } \\layout {} }\n";
-    let draft = library
-        .import(
+    let import_ly = |input: &[u8]| {
+        library.import(
             &engine,
             ImportRequest {
                 title: "repairable",
-                input: broken,
+                input,
                 format: InputFormat::Ly,
                 confirmation: None,
                 author: "native-test",
             },
             &RunContext::default(),
         )
-        .unwrap()
-        .document
-        .unwrap();
-    assert!(draft.head_version_id.is_none());
-    assert_eq!(draft.last_check.as_ref().unwrap().state, JobState::Error);
-    let repair = library
-        .begin_edit(BeginEditRequest {
-            document_id: draft.document_id,
-            base_version_id: None,
-            expected_source_hash: &draft.source_hash,
-            author: "native-fixer",
-            adopt_workspace: false,
-        })
-        .unwrap();
-    let fixed = b"\\version \"2.26.0\"\n\\score { { c'1 } \\layout {} }\n";
-    fs::write(&draft.source_path, fixed).unwrap();
-    let hash = ContentHash::of(fixed);
-    let checked = library
-        .check(
-            &engine,
-            CheckRequest {
-                expect: None,
-                reference: None,
-                document_id: draft.document_id,
-                edit_id: Some(repair.edit_id),
-                expected_source_hash: &hash,
-                options: &CompileOptions::default(),
-            },
-            &RunContext::default(),
-        )
-        .unwrap();
-    assert_eq!(checked.job.state, JobState::Done);
+    };
+    let before = library.document_count().unwrap();
+    let error = import_ly(broken).unwrap_err();
+    assert_eq!(error.code, ErrorCode::CompileFailed);
+    assert_eq!(library.document_count().unwrap(), before);
+    let detail = error.detail.unwrap();
+    let candidate = detail["report"]["source"].as_str().unwrap();
+    assert_eq!(candidate.as_bytes(), broken);
+    let fixed = candidate.replace(r" \unknownPThreeCommand", "");
+    let repaired = import_ly(fixed.as_bytes()).unwrap().document.unwrap();
     let fixed_version = library
-        .commit(CommitRequest {
-            edit_id: repair.edit_id,
-            base_version_id: None,
-            expected_source_hash: &hash,
-            summary: "First successful compilation",
-        })
+        .history(repaired.document_id)
+        .unwrap()
+        .pop()
         .unwrap();
+    assert_eq!(Some(fixed_version.version_id), repaired.head_version_id);
     assert_eq!(fixed_version.origin, VersionOrigin::Import);
     assert_eq!(fixed_version.seq, 1);
     drop(library);
