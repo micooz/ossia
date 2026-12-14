@@ -66,7 +66,8 @@ Keep `ossia-integrations`, `ossia-models` and `ossia-api` independent of
   testing Rust changes through the app or HTTP.
 - Use [score verification](docs/verify.md) for rendering, playback, selection,
   Jianpu and MusicXML changes. Follow the [benchmark guide](benchmarks/README.md)
-  for quality comparisons and review summaries before updating tracked reports.
+  for quality comparisons. Keep all measurements, reports and run notes local
+  under `.bench/`.
 - Read the [updater guide](docs/self-update.md) before changing the updater.
   Follow the [release guide](docs/releasing.md) for releases.
 - Commit unrelated changes separately and follow the

@@ -135,5 +135,3 @@ or verify expanded playback. The MusicXML sources are digitally engraved with
 Verovio, not photographs, and possible model training overlap is unknown.
 The output directory contains the rendered pages and recognized XML for manual
 inspection. ASAP files and derived pages remain outside this repository.
-
-See the [ending and rest observations](../report/README.md#copisteria-ending-and-rest-probes).

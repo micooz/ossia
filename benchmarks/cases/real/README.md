@@ -16,6 +16,6 @@ first publication dates are uncertain.
   [additional](benchmark-kraisler-audio-additional.json) or
   [combined](benchmark-kraisler-audio-expanded.json) manifest.
 
-Use `benchmarks/dataset/data` as the data root. See the
-[real audio results](../audio/mobimml-piano/report/real.json) and
-[pedal analysis](../audio/mobimml-piano/report/pedal-analysis.md).
+Use `benchmarks/dataset/data` as the data root. Follow the
+[audio pipeline](../../pipeline/README.md#audio-inputs) for pedal reference
+selection and scoring.

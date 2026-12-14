@@ -1,14 +1,12 @@
 # MuScriptor audio baseline
 
-The [corpus](corpus.json) and [baseline report](report/urmp-flute.json)
-cover WAV transcription with and without an instrument constraint and the
-resulting score. Run it with the [shared score pipeline](../../../pipeline/README.md#audio-inputs).
+The [corpus](corpus.json) covers WAV transcription with and without an
+instrument constraint and the resulting score. Run it with the
+[shared score pipeline](../../../pipeline/README.md#audio-inputs).
 The [decoder benchmark](decoder/benchmark_decoder.py) measures model performance
 separately from end-to-end score quality.
 
-[Model routes](report/model-routes.json) and [case notes](report/README.md) record Beat This!, model variants and
-their failures on the pinned recordings. The current settings filter legacy
-`medium-int4`, so an explicit request is rejected before inference.
+The current settings reject explicit requests for `medium-int4` before inference.
 
 For a variant run, use the shared pipeline command with its matching manifest,
 service and installed revision directory, for example:
@@ -43,7 +41,7 @@ Fetch the pinned source files and derive the two MIDI references with:
 The performance reference is derived from note annotations and the score
 reference from a selected score track. The latter is not independently aligned
 to the recording. These are exploratory excerpts, with source terms and model
-training overlap still to be verified. See [expanded results](report/urmp-performances.json).
+training overlap still to be verified.
 
 The [GuitarSet corpus](corpus-guitarset.json) uses microphone audio and
 JAMS note annotations. [derive.py](../../../pipeline/derive.py) defines
@@ -61,9 +59,8 @@ Use the matching `corpus-guitarset-medium-*` or
 `corpus-guitarset-unconditioned.json` manifest for those model selections.
 The score reference is a performance annotation, not a written guitar score.
 
-The [source audit](report/guitarset-source-audit.json) covers annotation
-identity and audio alignment. See [audit_guitarset.py](audit_guitarset.py)
-for the checks and their scope.
+The [source audit](audit_guitarset.py) checks annotation identity and audio
+alignment.
 
 To repeat the audit, obtain the two archives from the [official release](https://zenodo.org/records/3371780),
 verify the published checksums, extract its microphone WAVs to a directory, and run:
@@ -74,8 +71,7 @@ verify the published checksums, extract its microphone WAVs to a directory, and 
   --official-annotations /path/to/annotation.zip --output .bench/guitarset-source-audit.json
 ```
 
-The [GuitarSet results](report/guitarset.json) and
-[stage diagnostics](report/guitarset-diagnostics.json) retain per-case results,
-failures and provenance. Compare transcription and final playback separately:
-notation can change timing, so a difference alone does not identify its cause.
+Keep per-case results, failures and provenance in the local run directory.
+Compare transcription and final playback separately. Notation can change
+timing, so a difference alone does not identify its cause.
 The samples are exploratory and do not establish population accuracy.

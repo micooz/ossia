@@ -6,12 +6,12 @@ additional MusicXML corpus can be supplied as positional arguments.
 
 ```sh
 cargo build -p ossia-desktop --no-default-features
-mkdir -p .bench
+mkdir -p .bench/summaries/cases/musicxml/report
 python3 benchmarks/cases/musicxml/run.py \
   --desktop target/debug/ossia-desktop \
   --lilypond-bin vendor/lilypond/2.26.0-darwin-arm64/bin \
   --output .bench/musicxml-comparison.json \
-  --report benchmarks/cases/musicxml/report/converter-fixtures.json --check
+  --report .bench/summaries/cases/musicxml/report/converter-fixtures.json --check
 ```
 
 Use the appropriate bundled LilyPond directory on the host. Add `--check` to
@@ -69,8 +69,7 @@ python3 benchmarks/cases/musicxml/run.py \
 
 To compare recognition results for one complete work, replace `"$score"` with
 `--reference original.musicxml --reference-score original.ly a.xml b.xml c.xml`.
-Omit `--converter ossia` to run both converters. See the
-[paired comparison](report/measure-selection.md) for an example.
+Omit `--converter ossia` to run both converters.
 
 `selection.passed` requires a source index, ordered layout and playback
 columns, and a selectable source range for every bar on every staff. The
@@ -86,7 +85,7 @@ no pass threshold. Omit this option for prefix comparisons.
 
 ## Focused fixtures
 
-Use `--only-inputs` with the [Debussy fixtures](report/fixture-sources.md)
+Use `--only-inputs` with the [Debussy fixtures](fixture-sources.md)
 to check spacer preservation when divisions are missing. Exact duration
 requires a declared time unit.
 
@@ -102,8 +101,7 @@ python3 benchmarks/cases/musicxml/check_playback.py \
 The repeat check explicitly unfolds it. Ossia's ordinary MIDI playback plays
 the folded score once, as verified by `native_playback_records_folded_volta_repeat_once`.
 
-See [audit.py](audit.py) for event checks, [check_playback.py](check_playback.py)
-for MIDI checks and the [comparison report](report/converter-fixtures.json)
-for results. The event audit targets single-part fixtures. Inspect layout
+See [audit.py](audit.py) for event checks and [check_playback.py](check_playback.py)
+for MIDI checks. The event audit targets single-part fixtures. Inspect layout
 and interactive editing separately. Use `--report` with `--output` to
 write a summary and retain the detailed logs.

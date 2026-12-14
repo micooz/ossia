@@ -39,10 +39,7 @@ for the other services. Metrics require compatible part and measure structures;
 unscored or failed cases remain in the denominator. See the
 [runner](../README.md) for the exact scoring limits and retained artifacts.
 
-See the [page results](report/openscore-pages.json) for coverage and
-provenance. [Pitch bags](pitch_bag.py) ignore note order and rhythm.
+[Pitch bags](pitch_bag.py) ignore note order and rhythm.
 [Measure-local scoring](rescore_structure.py) requires matching measure
-counts and does not infer missing bars. Read the [pitch-bag report](report/pitch-bag.json)
-and [structure report](report/structure.json) alongside the
-[coverage limits](../report/README.md#openscore-coverage-limits) and
-[visual spot checks](../report/visual-audit.md).
+counts and does not infer missing bars. Review coverage and visually check
+the page images against the exported scores before interpreting these metrics.

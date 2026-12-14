@@ -29,8 +29,8 @@ Run the commands from the repository root. Store benchmark runs and comparison
 results in the Git-ignored `.bench/` directory, with a separate directory for
 each run. Keep guides focused on purpose, prerequisites, commands and interpretation.
 Link to the runner and manifest for experimental procedures and inputs.
-Keep measurements, case observations and run-specific limitations in each
-route's `report/`.
+Keep all measurements, summaries, case observations and run-specific limitations
+under `.bench/`. Commit only benchmark definitions, tools and documentation.
 
 ## Run a conversion profile
 
@@ -165,10 +165,10 @@ registry entries record exceptions with `baseline_scope` and
 `baseline_scope_constraint`.
 
 Update the registry when routes or evidence change, retaining stable route IDs
-and recording each evidence entry's scope and limitations. Keep current summaries
-under each route's `report/`; record input, reference, model, executable,
-evaluator and environment provenance. Compare only compatible runs, or explicitly
-identify the single variable changed in a paired experiment. Unknown provenance
+and recording each evidence entry's scope and limitations. Link to manifests,
+runners or guides. Record input, reference, model, executable, evaluator and
+environment provenance in the local summaries. Compare only compatible runs,
+or identify the single variable changed in a paired experiment. Unknown provenance
 and unexecuted checks remain unverified. Keep a benchmark until a replacement
 covers its inputs, assertions, failure conditions and execution frequency.
 
@@ -201,8 +201,14 @@ recovery. Record the samples, observations and any unverified coverage.
 
 ## Visual report
 
-Generate a self-contained HTML report of the main metrics for OMR, MIDI,
-MusicXML, MobiMML Piano, and MuScriptor:
+For Daily, Full and specialist profiles, open `.bench/index.html` as described
+in [Baselines and iterations](#baselines-and-iterations).
+
+To combine OMR, MIDI, MusicXML, MobiMML Piano and MuScriptor summaries, prepare
+the files listed in [panels.py](report/panels.py) under `.bench/summaries/`.
+Use the relative paths from the panel definitions, such as
+`cases/midi/report/notation-corpus.json`. A fresh checkout contains no results.
+Generate the dashboard once all required summaries are present.
 
 ```sh
 python3 benchmarks/report/generate.py
@@ -214,14 +220,9 @@ inputs and references with scores for each variant that has any scores. Each
 cell shows both the shared and available sample counts. Follow the source
 links for case-level results and provenance.
 
-When generated directly from tracked summaries, the report may combine
-different runs. Verify the linked provenance before comparing them, or use the
-suite runner for a report isolated to one execution.
-
-After running benchmarks, update the corresponding summaries and rerun the
-command. The report reads the summaries selected in
-[`report/panels.py`](report/panels.py). Use `--output PATH` to choose
-another destination.
+Summaries may come from different runs. Verify the linked provenance before
+comparing them. Rerun the command after updating local summaries. Use
+`--output PATH` to choose another destination.
 
 ### Compare two complete runs
 
@@ -243,7 +244,6 @@ without a difference.
 
 Snapshots are stored under `.bench/report/runs/`. Each name can be used once.
 A snapshot captures the current source summaries for every chart, including
-failed cases, and does not run the benchmarks. For a complete set kept
-outside the repository summaries, pass `--summary-root PATH` with the same
-relative layout as `benchmarks/`. Use `--runs-dir PATH` to select an
-alternate snapshot directory.
+failed cases, and does not run the benchmarks. Use `--summary-root PATH` for
+a different set with the same layout as `.bench/summaries/` and
+`--runs-dir PATH` to select an alternate snapshot directory.

@@ -4,14 +4,14 @@ Use [run.py](run.py) for generated fixtures or local MIDI files. Use the
 [shared pipeline](../../pipeline/README.md) for pinned corpora and desktop
 exports. Keep full runs under `.bench/`.
 
-| Scope                       | Inputs                                                            | Results                                                                                        |
-| --------------------------- | ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| Desktop import and playback | [MIDI corpus](corpus.json) and [model routes](corpus-models.json) | [Notation](report/notation-corpus.json)                                                        |
-| Performance comparison      | [ASAP piano](corpus-piano-performances.json)                      | [Piano performances](report/piano-performances.md)                                             |
-| Paired rhythm               | [ASAP pairs](corpus-piano-rhythm.json)                            | [Rhythm](report/piano-rhythm.md)                                                               |
-| Independent works           | [Validation panel](validation.md)                                 | [Measure accuracy](report/piano-validation.md)                                                 |
-| Instrument performances     | [URMP](corpus-urmp-expanded.json)                                 | [Performance](report/urmp-performance.json)                                                    |
-| Beat and meter diagnostics  | [GuitarSet](../audio/muscriptor/README.md)                        | [Beat peaks](report/guitarset-beats.json) and [score meter](report/guitarset-score-meter.json) |
+| Scope                       | Inputs                                                            |
+| --------------------------- | ----------------------------------------------------------------- |
+| Desktop import and playback | [MIDI corpus](corpus.json) and [model routes](corpus-models.json) |
+| Performance comparison      | [ASAP piano](corpus-piano-performances.json)                      |
+| Paired rhythm               | [ASAP pairs](corpus-piano-rhythm.json)                            |
+| Independent works           | [Validation panel](validation.md)                                 |
+| Instrument performances     | [URMP](corpus-urmp-expanded.json)                                 |
+| Beat and meter diagnostics  | [GuitarSet](../audio/muscriptor/README.md)                        |
 
 See the [manual repair protocol](repair.md) for active editing time and
 independent acceptance. Automated edit estimates cannot establish human effort.

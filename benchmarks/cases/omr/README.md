@@ -4,7 +4,7 @@ The separate [OpenScore page probes](openscore/README.md) use pinned digital
 page images with per-page MusicXML references from different works.
 
 Use the [OMR runner](run.py) to assess recognition, editing and export on
-scans. The [manual review](report/README.md) covers visual fidelity.
+scans. Review the exported score visually against the source.
 
 ## Run
 
@@ -71,9 +71,9 @@ python3 benchmarks/cases/omr/compare.py \
 The comparison rejects missing cases, input hash, executable, scorer,
 converter or environment mismatches. The service and model are expected to
 differ. Enhanced runs require separate paired analysis. Use
-`summarize.py --run LABEL DIRECTORY --output FILE` to write a sanitized
-summary for version control; it omits raw diagnostic strings and local paths
-and replaces an existing summary. Keep complete artifacts in `.bench/`.
+`summarize.py --run LABEL DIRECTORY --output FILE` to write a local
+summary under `.bench/`. The command omits raw diagnostic strings and local
+paths and replaces an existing summary.
 Pass `--vary-cli` for an explicit product-executable experiment; the comparison
 records changed executable hashes and still requires the other controls to match.
 
@@ -84,13 +84,11 @@ restrictions. Training overlap and reference correctness are uncertain.
 
 ## Controlled 2× comparison
 
-For the [resize comparison](report/resize-2x-comparison.json), use
-`--input-mode resize-2x` and `summarize.py --require-comparable`.
+Use `--input-mode resize-2x` and `summarize.py --require-comparable`.
 Keep separate output directories and verify derived input hashes.
 
-The [reference audit](report/reference-audit.json) checks hashes and page
-structure, not whether notes match the scans. The [manual review](report/README.md#reference-review)
-states what was inspected.
+The [reference audit](audit_reference.py) checks hashes and page structure.
+Check note correspondence against the scans manually.
 
 ## Reports and interpretation
 
@@ -116,12 +114,7 @@ See `roundtrip.checks` in the run artifacts for differences in written
 events, slurs, measure boundaries and playback. These checks exclude layout,
 dynamics, pedal events and schema validity.
 
-## Recorded results
-
-The [baseline](report/copisteria-baseline.json) and [service comparison](report/collabscore-routes.json)
-contain measured results and provenance. The [manual review](report/README.md)
-records observations that are not measured by those files. Complete run
-artifacts belong under `.bench/` and are not tracked.
+## Runner tests
 
 ```sh
 python3 -m unittest discover -s tests/benchmarks/cases/omr -p 'test_*.py' -v

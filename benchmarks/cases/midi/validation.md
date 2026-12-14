@@ -1,10 +1,9 @@
 # Public piano validation
 
 Use the [ASAP manifest](corpus-piano-validation.json) for a work-disjoint
-comparison of desktop playback and written rhythm. The
-[validation report](report/piano-validation.md) records selection, coverage,
-exclusions and results. Keep development cases separate. Training overlap
-is unknown. Review the [ASAP terms](https://github.com/fosfrancesco/asap-dataset)
+comparison of desktop playback and written rhythm. Record selection, coverage
+and exclusions with the local results. Keep development cases separate.
+Training overlap is unknown. Review the [ASAP terms](https://github.com/fosfrancesco/asap-dataset)
 before acquiring the files (CC BY-NC-SA 4.0).
 
 ## Desktop run

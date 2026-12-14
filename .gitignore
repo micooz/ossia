@@ -4,6 +4,7 @@
 /.docs/
 /.bench/
 /benchmarks/suite/report/
+/benchmarks/cases/**/report/
 /.demos/
 /.ossia/
 

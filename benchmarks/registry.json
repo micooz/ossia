@@ -45,13 +45,13 @@
       "limits": "Targeted import/export cases, not general fidelity."
     },
     "copisteria-scan-baseline": {
-      "path": "benchmarks/cases/omr/README.md",
+      "path": "benchmarks/cases/omr/run.py",
       "kind": "benchmark",
       "coverage": "Scanned pages through product import, rendering and MIDI; page-aligned reference and playback comparisons where available.",
       "limits": "Small development set; reference and model training overlap not fully independently verified; MusicXML re-export and metrics may be unavailable."
     },
     "omr-service-comparison": {
-      "path": "benchmarks/cases/omr/report/README.md",
+      "path": "benchmarks/cases/omr/README.md",
       "kind": "benchmark",
       "coverage": "Shared scans with Copisteria, homr and Audiveris; selected PDF, resize, enhancement, converter and loopback API probes.",
       "limits": "Small development set, single-case variant probes and controlled local API; deployed services and broad multipage accuracy are not established."
@@ -60,7 +60,7 @@
       "path": "benchmarks/cases/omr/openscore/README.md",
       "kind": "benchmark",
       "coverage": "Digitally rendered Lieder pages through local OMR, with pitch-bag and playback diagnostics.",
-      "limits": "Not scans; model training overlap and reference correctness are not fully verified; strict part-and-measure scores are unavailable."
+      "limits": "Not scans; model training overlap and reference correctness are not fully verified; strict scores require matching part and measure structures."
     },
     "copisteria-benchmark": {
       "path": "benchmarks/cases/omr/copisteria/README.md",
@@ -111,7 +111,7 @@
       "limits": "No identified paired end-to-end OMR accuracy baseline."
     },
     "midi-benchmark": {
-      "path": "benchmarks/cases/midi/README.md",
+      "path": "benchmarks/cases/midi/run.py",
       "kind": "benchmark",
       "coverage": "Product CLI conversion, generated and optional external MIDI, grid and Beat This!, event and pedal checks.",
       "limits": "Generated MIDI playback is not browser audio; visual quality, staff identity and all musical semantics are not established."
@@ -123,10 +123,10 @@
       "limits": "Transcription MIDI is imported as MIDI, so Beat This! uses synthesized audio; not WAV-to-score end-to-end. Split and model overlap require review."
     },
     "midi-baseline": {
-      "path": "benchmarks/cases/midi/report/notation-corpus.json",
+      "path": "benchmarks/cases/midi/README.md",
       "kind": "benchmark",
       "coverage": "Product MIDI import with grid, Beat This!, auto and DuET; PDF, LilyPond and playback MIDI with reference event metrics.",
-      "limits": "Small corpus; performance/score alignment, visual quality and model training overlap are not established. Run Git state and some per-case model provenance were not recorded."
+      "limits": "Small corpus; performance/score alignment, visual quality and model training overlap are not established."
     },
     "performance-meter": {
       "path": "benchmarks/cases/midi/performance_meter.py",
@@ -141,7 +141,7 @@
       "limits": "Single-channel piano with retained Beat This! activations. Excludes grace notes and measures the notation writer before LilyPond conversion."
     },
     "piano-validation": {
-      "path": "benchmarks/cases/midi/report/piano-validation.md",
+      "path": "benchmarks/cases/midi/validation.md",
       "kind": "benchmark",
       "coverage": "Public ASAP performances with desktop playback, written rhythm by measure and note edit estimates.",
       "limits": "Public validation only. Unsupported references remain in coverage. Heuristic edit counts do not measure human time."
@@ -159,19 +159,19 @@
       "limits": "Requires both MIDI artifacts and verified hashes. Missing or extra boundary notes can distort both diagnostics. Shifted scores do not establish correct notation."
     },
     "audio-piano-baseline": {
-      "path": "benchmarks/cases/audio/mobimml-piano/report/maestro-sample.json",
+      "path": "benchmarks/cases/audio/mobimml-piano/corpus.json",
       "kind": "benchmark",
       "coverage": "Piano audio through MobiMML, MIDI-grid notation, import and export; transcription and final playback compared with performance MIDI.",
       "limits": "No aligned score reference, visual review or independent training-overlap assessment."
     },
     "audio-muscriptor-baseline": {
-      "path": "benchmarks/cases/audio/muscriptor/report/urmp-flute.json",
+      "path": "benchmarks/cases/audio/muscriptor/corpus.json",
       "kind": "benchmark",
       "coverage": "Flute audio through MuScriptor Small FP32, unconditioned and flute-conditioned, then notation, import and export; transcription and final playback compared with performance annotation.",
       "limits": "Score alignment, visual quality and training overlap are unverified."
     },
     "audio-guitarset": {
-      "path": "benchmarks/cases/audio/muscriptor/report/guitarset.json",
+      "path": "benchmarks/cases/audio/muscriptor/corpus-guitarset.json",
       "kind": "benchmark",
       "coverage": "Twelve acoustic guitar recordings from six players through three MuScriptor variants and unconditioned Small, with transcription and playback metrics.",
       "limits": "Exploratory performance-note references; model training overlap, written score and visual fidelity are not established."

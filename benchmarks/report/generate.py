@@ -149,8 +149,8 @@ def build(output_dir, summary_root, summaries, runs, run_status=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=ROOT / ".bench" / "report.html")
-    parser.add_argument("--summary-root", type=Path, default=ROOT / "benchmarks",
-                        help="Read summaries from this directory, with the same layout as benchmarks/")
+    parser.add_argument("--summary-root", type=Path, default=ROOT / ".bench" / "summaries",
+                        help="Read local case summaries (default: .bench/summaries/)")
     parser.add_argument("--runs-dir", type=Path, default=ROOT / ".bench" / "report" / "runs",
                         help="Directory of saved benchmark snapshots")
     parser.add_argument("--save-run", metavar="NAME",
@@ -159,7 +159,11 @@ def main():
     args = parser.parse_args()
     output = args.output.resolve()
     summary_root = args.summary_root.resolve()
-    summaries = read_summaries(summary_root)
+    try:
+        summaries = read_summaries(summary_root)
+    except FileNotFoundError as error:
+        parser.error(f"Missing local summary {error.filename}. Generate the required summaries "
+                     "or pass --summary-root with a complete set.")
     if args.save_run:
         print(save_run(args.runs_dir, args.save_run, summaries))
     html = build(output.parent, summary_root, summaries, archived_runs(args.runs_dir), args.run_status)

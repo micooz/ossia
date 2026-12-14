@@ -31,7 +31,7 @@ First publication may be unknown; an unknown date cannot support a post-training
 claim. Model assessments record the checkpoint, status and evidence where
 available. Validation cannot verify the truth of a source's statements.
 
-The dashboard reads each route’s `report/` summaries, separately identifying
+The dashboard reads local summaries from `.bench/summaries/`, identifying
 synthetic and real inputs and showing failed and unscored cases. Rebuild OMR
 summaries with `benchmarks/cases/omr/summarize_exploratory.py`, and MIDI/audio summaries with the existing
 `benchmarks/pipeline/summarize.py`. Pair only same-source variants; audio crops and splices

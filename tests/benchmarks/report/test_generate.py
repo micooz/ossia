@@ -4,6 +4,10 @@ from pathlib import Path as _Path
 _sys.path.insert(0, str(_Path(__file__).resolve().parents[3] / "benchmarks/report"))
 
 import unittest
+from contextlib import redirect_stderr
+from io import StringIO
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
 import generate
 from generate import paired_scores
@@ -12,6 +16,23 @@ from panels import converter_panels, field, midi, piano, sample_key, xml_note_f1
 
 def case(sample, reference, score):
     return {"input_sha256": {"input": sample, "reference_midi": reference}, "f1": score}
+
+
+class SummaryRootTest(unittest.TestCase):
+    def test_missing_local_summaries_leave_existing_report_intact(self):
+        with TemporaryDirectory() as directory:
+            root = _Path(directory)
+            report = root / ".bench" / "report.html"
+            report.parent.mkdir()
+            report.write_text("previous")
+            errors = StringIO()
+            with patch.object(generate, "ROOT", root), patch.object(_sys, "argv", ["generate.py"]):
+                with redirect_stderr(errors), self.assertRaises(SystemExit) as raised:
+                    generate.main()
+            self.assertEqual(raised.exception.code, 2)
+            self.assertIn(str(root / ".bench" / "summaries"), errors.getvalue())
+            self.assertIn("--summary-root", errors.getvalue())
+            self.assertEqual(report.read_text(), "previous")
 
 
 class PairedScoresTest(unittest.TestCase):

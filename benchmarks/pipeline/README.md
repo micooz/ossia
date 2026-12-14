@@ -104,14 +104,14 @@ and movement boundaries for each case.
 The [model corpus](../cases/midi/corpus-models.json) runs the piano performance with
 DuET. Supply `--duet-model-dir` for this case. The main MIDI corpus evaluates
 the same performance with the MIDI grid and explicit Beat This! selection.
-The tracked [MIDI baseline](../cases/midi/report/notation-corpus.json)
-is generated from complete runs:
+Generate the local MIDI summary from both complete runs.
 
 ```sh
+mkdir -p .bench/summaries/cases/midi/report
 .bench/midi-venv/bin/python benchmarks/pipeline/summarize.py \
   --run corpus .bench/midi-corpus-run/results.json benchmarks/cases/midi/corpus.json \
   --run models .bench/midi-models-run/results.json benchmarks/cases/midi/corpus-models.json \
-  --output benchmarks/cases/midi/report/notation-corpus.json
+  --output .bench/summaries/cases/midi/report/notation-corpus.json
 ```
 
 Use the same interpreter and dependencies as the corpus run. The summary rejects
@@ -156,14 +156,13 @@ jq 'map(.modelService = "dettato")' \
 [audio_metrics.py](audio_metrics.py) scores transcription and final playback
 separately in seconds. A performance reference cannot verify written rhythm.
 Use `--pedal-reference key-release` only for references with verified
-key-release semantics. See the [pedal analysis](../cases/audio/mobimml-piano/report/pedal-analysis.md)
-for interpretation. [rescore_audio.py](rescore_audio.py) accepts PianoVAM
+key-release semantics. Pedal sustain can extend a sounding note past key
+release. [rescore_audio.py](rescore_audio.py) accepts PianoVAM
 author labels for a single-case run via `--pianovam-labels PATH` and
 `--pianovam-labels-sha256 SHA256`.
 
-Use [summarize.py](summarize.py) for the [piano](../cases/audio/mobimml-piano/report/maestro-sample.json)
-and [MuScriptor](../cases/audio/muscriptor/report/urmp-flute.json) reports.
-Compare runs with their original manifests.
+Use [summarize.py](summarize.py) to write local piano and MuScriptor summaries
+under `.bench/`. Compare runs with their original manifests.
 
 ```sh
 .bench/midi-venv/bin/python benchmarks/pipeline/compare_audio.py \
