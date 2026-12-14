@@ -1,5 +1,5 @@
 import { invoke } from '@tauri-apps/api/core';
-import { ExternalLink } from 'lucide-react';
+import { Box, ExternalLink, Puzzle } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
 import type { ToastKind } from '../../components/Toast.tsx';
@@ -183,7 +183,10 @@ export function OmrSettingsPage({
         </p>
       </div>
       <div className="settings-groups">
-        <h2 className="settings-divider">{t('scoreTranscriptionModels')}</h2>
+        <h2 className="settings-divider">
+          <Box aria-hidden="true" />
+          {t('scoreTranscriptionModels')}
+        </h2>
         <CopisteriaSettings native={native} notify={notify} control={copisteria} />
         <HomrSettings native={native} notify={notify} control={homr} />
         <section className="settings-group" aria-labelledby="audiveris-title">
@@ -470,7 +473,10 @@ export function OmrSettingsPage({
             )}
           </form>
         </section>
-        <h2 className="settings-divider">{t('audioAuxiliaryModels')}</h2>
+        <h2 className="settings-divider">
+          <Puzzle aria-hidden="true" />
+          {t('audioAuxiliaryModels')}
+        </h2>
         <RealEsrganSettings native={native} notify={notify} control={realEsrgan} />
       </div>
     </section>

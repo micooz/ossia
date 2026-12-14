@@ -1,5 +1,5 @@
 import { invoke } from '@tauri-apps/api/core';
-import { ExternalLink } from 'lucide-react';
+import { Box, ExternalLink, Puzzle } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 
 import type { ToastKind } from '../../components/Toast.tsx';
@@ -117,7 +117,10 @@ export function AudioSettingsPage({
         </a>
       </div>
       <div className="settings-groups">
-        <h2 className="settings-divider">{t('audioTranscriptionModels')}</h2>
+        <h2 className="settings-divider">
+          <Box aria-hidden="true" />
+          {t('audioTranscriptionModels')}
+        </h2>
         <AudioBundleSettings model="dettato" native={native} notify={notify} control={dettato} />
         <section className="settings-group" aria-labelledby="muscriptor-title">
           <h3 className="settings-group-title" id="muscriptor-title">
@@ -277,7 +280,10 @@ export function AudioSettingsPage({
           </div>
         </section>
         <MobimmlPianoSettings native={native} notify={notify} control={piano} />
-        <h2 className="settings-divider">{t('audioAuxiliaryModels')}</h2>
+        <h2 className="settings-divider">
+          <Puzzle aria-hidden="true" />
+          {t('audioAuxiliaryModels')}
+        </h2>
         <AudioBundleSettings model="duet" native={native} notify={notify} control={duet} />
         <BeatThisSettings native={native} notify={notify} control={beatThis} />
       </div>
