@@ -33,6 +33,24 @@ class ProfileTests(unittest.TestCase):
             for task in suite["tasks"]:
                 self.assertEqual(profiles.option(task["command"], "--converter"), "ossia")
 
+    def test_duet_real_midi_uses_performance_tracks_without_audio_models(self):
+        from matrix import Trial
+        from samples import Catalog
+
+        catalog = Catalog(False, synthetic=False)
+        recordings = ["Bach_BWV849-02", "kraisler-01"]
+        cases = [catalog.resolve(Trial("midi", name, mode="performance", timing="duet"))
+                 for name in recordings]
+        for case, name in zip(cases, recordings):
+            ref = catalog.real(name)["files"]["performance_reference"]
+            self.assertEqual(set(case["files"]), {"input"})
+            self.assertEqual(case["files"]["input"]["sha256"], ref["sha256"])
+            self.assertEqual(case["midiNotation"], {"engine": "duet"})
+        task, = profiles.commands(cases, Path("unused"))
+        self.assertIn("--duet-model-dir", task["command"])
+        self.assertNotIn("--audio-model-dir", task["command"])
+        self.assertNotIn("--pedal-reference", task["command"])
+
     def test_fixed_fixtures_require_no_models_or_data(self):
         suite = profiles.compile_suite("daily", None, "musicxml", Path("unused"))
         context = dict.fromkeys("python cli engine static".split(), "/unused")

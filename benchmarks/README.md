@@ -64,7 +64,7 @@ and building. The runner finishes the cohort even when the budget is exceeded.
 Use `--profile specialist --suite-name NAME` for focused runs.
 
 - `omr-preprocessing`, `omr-models`, `robustness`, `input-limits` and `historical-regressions`
-- `piano-validation`, `piano-rhythm` and `beat-meter`
+- `piano-validation`, `piano-rhythm`, `beat-meter` and [`duet-tempo`](pipeline/README.md#duet-playback-timing)
 - `audio-models`, `audio-pedal` and `ensemble-drums`
 - `musicxml-corpus` runs the [converter corpus](../packages/ossia-musicxml2ly/tests/README.md)
   as one external check with its own fixture counts and report.

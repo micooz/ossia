@@ -29,6 +29,29 @@ or previously seen; report each input type separately. Score-generated input and
 reference MIDI are usually identical, so these cases test notation and playback
 conversion rather than robustness to performance or transcription errors.
 
+### DuET playback timing
+
+Run the focused piano comparison with
+`python benchmarks/suite/run.py --profile specialist --suite-name duet-tempo`.
+Use `--route midi` or `--route audio` to narrow it further. The profile uses
+performance MIDI from original studies, SMD and the KRAISLER piano parts,
+plus MobiMML Piano transcriptions of studies and SMD recordings. Report
+synthetic holdouts separately. Training overlap for the real recordings is
+unknown, and the KRAISLER performances share musicians.
+
+The DuET scores compare rendered playback to the exact MIDI sent to the
+notation model. On audio inputs this is the retained transcription. Check
+its hash across runs and use the separate playback scores to measure the
+whole chain against the recorded performance. Keep MIDI and audio results
+from the same work together when averaging by work.
+
+The onset F1 requires the same pitch within 50 ms on the original clock.
+The joint F1 also checks duration within 50 ms or 20% of the reference
+duration, whichever is larger. The `duet_timing.span_ratio` diagnostic
+divides the playback interval from first to last attack by the input
+interval. A value near one can coexist with a shifted first attack or
+local timing errors. A single input attack has no measurable span.
+
 ### Sustain pedal round trip
 
 When score playback contains MIDI CC64, the runner exports MusicXML, imports

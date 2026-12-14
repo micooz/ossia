@@ -22,3 +22,12 @@ class MatrixTests(unittest.TestCase):
             self.assertIn(replace(r, converter="ossia", daily=True, panel="standard"), daily)
         self.assertFalse(any(r.model == "dettato" and "urmp" in r.sample for r in full))
         self.assertEqual(len(select("specialist", "piano-validation")), 28)
+
+    def test_duet_tempo_only_runs_piano_routes(self):
+        cases = select("specialist", "duet-tempo")
+        self.assertEqual(Counter(r.route for r in cases), {"midi": 40, "audio": 8})
+        self.assertEqual(len(cases), len(set(cases)))
+        self.assertTrue(all(r.timing == "duet" and r.converter == "ossia" for r in cases))
+        self.assertFalse(any(r.sample.startswith(("kit-", "ensemble-")) for r in cases))
+        self.assertTrue({(r.route, r.sample) for r in select("full") if r.timing == "duet"}
+                        <= {(r.route, r.sample) for r in cases})

@@ -8,6 +8,13 @@ from dashboard import aggregate, comparisons, record, render, scores, verify_out
 
 
 class DashboardTests(unittest.TestCase):
+    def test_duet_timing_remains_separate_from_end_to_end_playback(self):
+        row = {"duet_timing": {"onset": {"f1": 0.8}, "onset_and_duration": {"f1": 0.5}},
+               "playback_performance_metrics": {"onset": {"f1": 0.6}}}
+        self.assertEqual(scores("audio", row), {"DuET 起音": 0.8, "DuET 起音与时值": 0.5, "播放起音": 0.6})
+        self.assertEqual(scores("midi", row)["DuET 起音"], 0.8)
+        self.assertNotIn("DuET 起音", scores("midi", {}))
+
     def test_pedal_score_only_counts_evaluated_roundtrips(self):
         for route in ("midi", "audio", "omr"):
             self.assertNotIn("踏板往返一致", scores(route, {}))

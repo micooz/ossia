@@ -210,7 +210,9 @@ class Catalog:
         synthetic = r.sample in self.samples
         bank = source["files"]
         files = {}
-        if not synthetic:
+        if r.route == "midi" and source.get("origin") in ("smd", "kraisler"):
+            files = {"input": bank["performance_reference"]}
+        elif not synthetic:
             files = bank
         elif r.route == "omr":
             image = {"pdf": "score.pdf", "skew": "skew.png", "blur": "blur.png"}.get(r.mode, "page-1.png")

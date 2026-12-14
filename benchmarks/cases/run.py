@@ -19,7 +19,7 @@ PIPELINE = ROOT / "benchmarks/pipeline"
 DEFAULT_CONVERTER = "ossia"
 sys.path.insert(0, str(PIPELINE))
 from metrics import compare_pedal, evaluate, guitar_ledger_estimate, notation_complexity, pitch_retention, read_midi
-from audio_metrics import evaluate_pedal, evaluate_pianovam_labels, evaluate_seconds, read_seconds
+from audio_metrics import duet_timing, evaluate_pedal, evaluate_pianovam_labels, evaluate_seconds, read_seconds
 from backend import start_backend, stop_backend
 import quality
 
@@ -232,6 +232,9 @@ def run_corpus(manifest, data_dir, output_dir, cli, engine, static, port, beat_m
                     output = read_midi(case_dir / "output.mid")
                     if "trial" in case and not output["notes"]:
                         raise ValueError("no sounding events")
+                    if row["midiNotation"].get("engine") == "duet":
+                        performance_midi = case_dir / "transcription.mid" if "modelService" in case else paths["input"]
+                        row["duet_timing"] = duet_timing(read_seconds(performance_midi), read_seconds(case_dir / "output.mid"))
                     if "reference_midi" in paths:
                         reference = read_midi(paths["reference_midi"])
                         if case.get("selectedProgram") is not None:

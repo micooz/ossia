@@ -46,7 +46,7 @@ def commands(rows, root):
             proc,
             r["converter"],
             mode == "auto-disabled",
-            row["group"] in ("pianovam", "kraisler"),
+            r["route"] == "audio" and row["group"] in ("pianovam", "kraisler"),
         ].append(row)
     for (route, model, mode, converter, disabled, pedal), batch in buckets.items():
         name = "-".join(

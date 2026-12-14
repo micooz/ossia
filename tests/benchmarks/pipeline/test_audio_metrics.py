@@ -15,6 +15,21 @@ from metrics import Note
 
 
 class AudioMetricsTest(unittest.TestCase):
+    def test_duet_timing_measures_absolute_seconds_and_relative_span(self):
+        from audio_metrics import duet_timing
+
+        def line(*times):
+            return [Note(60, Fraction(t), Fraction(1, 4)) for t in times]
+
+        reference = line(0, 1, 2)
+        slow = duet_timing(reference, line(0, 2, 4))
+        self.assertEqual(slow["span_ratio"], 2)
+        self.assertEqual(slow["onset"]["matched"], 2)
+        shifted = duet_timing(reference, line(3, 4, 5))
+        self.assertEqual(shifted["span_ratio"], 1)
+        self.assertEqual(shifted["onset"]["matched"], 0)
+        self.assertIsNone(duet_timing(line(0), line(0))["span_ratio"])
+
     def test_pedal_extension_respects_restrike_channel_threshold_and_clip(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "pedal.mid"

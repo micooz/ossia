@@ -117,6 +117,7 @@ SPECIALISTS = (
     "piano-validation",
     "piano-rhythm",
     "beat-meter",
+    "duet-tempo",
     "audio-models",
     "audio-pedal",
     "ensemble-drums",
@@ -158,6 +159,18 @@ def select(profile, name=None):
     if name == "historical-regressions":
         return [Trial("omr", "12148_btv1b100758011_f" + n, "copisteria") for n in ["10", "21"]] + [
             Trial("audio", "beethoven-5-1-mobimml", PIANO)
+        ]
+    if name == "duet-tempo":
+        studies = [f"{group}-{i}" for group in ("piano", "expression", "meter", "syncopation", "form", "melody")
+                   for i in range(4)]
+        recordings = ["Bach_BWV849-02", "Bartok_SZ080-03", "Chopin_Op010-04", "Ravel_JeuxDEau"]
+        real = recordings + ["Beethoven_Op031No2-03", "Mozart_KV265"] + [f"kraisler-{i:02}" for i in range(1, 11)]
+        return [
+            Trial("midi", page, mode="performance", timing="duet", panel=name)
+            for page in studies + real
+        ] + [
+            Trial("audio", page, PIANO, timing="duet", panel=name)
+            for page in ["piano-1", "expression-1", "melody-0", "piano-3", *recordings]
         ]
     if name == "beat-meter":
         return [r for r in full() if r.timing in ("beat-this", "auto")]

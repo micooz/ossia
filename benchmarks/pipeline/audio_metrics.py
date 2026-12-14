@@ -156,6 +156,21 @@ def evaluate_pianovam_labels(labels_path, reference_path, output_path, limit):
     return result
 
 
+def duet_timing(reference, output):
+    """Measure the notation stage against its input on the original playback clock."""
+    def span(notes):
+        attacks = [note.start for note in notes if not note.drum]
+        return max(attacks) - min(attacks) if attacks else None
+
+    source, played = span(reference), span(output)
+    tolerance = Fraction(1, 20)
+    return {
+        "span_ratio": float(played / source) if source and played is not None else None,
+        "onset": counts(reference, output, False, tolerance),
+        "onset_and_duration": counts(reference, output, True, tolerance),
+    }
+
+
 def evaluate_seconds(reference, output):
     tolerance = Fraction(1, 20)
     drums = drum_metrics(reference, output, tolerance)

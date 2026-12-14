@@ -17,6 +17,8 @@ SCORES = {
     "识别节奏": "metrics.recognition_structure.pitch_onset_duration.f1",
     "休止": "metrics.recognition_structure.rests.f1",
     "导出谱": "metrics.final_structure.pitch_onset_duration.f1",
+    "DuET 起音": "duet_timing.onset.f1",
+    "DuET 起音与时值": "duet_timing.onset_and_duration.f1",
     "转写起音": "transcription_metrics.onset.f1",
     "转写时值": "transcription_metrics.onset_and_duration.f1",
     "乐器归属": "assignment.family_onset.f1",
@@ -202,6 +204,8 @@ def record(task, row, definition):
         or field(row, "metrics.recognition_structure.reason")
         or "",
     }
+    if "duet_timing" in row:
+        info["duet_timing"] = row["duet_timing"]
     pedal = field(row, "roundtrip.pedal_roundtrip" if route == "omr" else "pedal_roundtrip")
     if pedal is not None:
         info["pedal_roundtrip"] = pedal
