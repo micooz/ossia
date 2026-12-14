@@ -4,6 +4,7 @@ import { createPortal } from 'react-dom';
 
 import type {
   GeometryElement,
+  EditFocus,
   DrawingColor,
   GeometryPage,
   PlaybackSystemSpan,
@@ -53,6 +54,8 @@ interface Props {
   selectable?: boolean;
   annotations?: SelectionAnnotation[];
   agentEditing?: boolean;
+  editFocus?: EditFocus;
+  debugAgentRing?: boolean;
   annotate?: boolean;
   onAnnotationClose?: () => void;
   onAnnotationsChange?: (annotations: SelectionAnnotation[]) => void;
@@ -92,6 +95,8 @@ export function ScoreView({
   selectable = false,
   annotations = EMPTY_ANNOTATIONS,
   agentEditing = false,
+  editFocus,
+  debugAgentRing,
   annotate = false,
   onAnnotationClose,
   onAnnotationsChange,
@@ -217,6 +222,15 @@ export function ScoreView({
     previewTargets ?? (activeAnnotationIndex >= 0 ? editor?.annotation?.targets : undefined);
   const graphicPreviewIndex =
     previewTargets || activeAnnotationIndex < 0 ? previewIndex : activeAnnotationIndex;
+  const focus = useMemo(() => {
+    if (editFocus || !debugAgentRing || !geometry) return editFocus;
+    const targetMeasures = selected.flatMap((target) =>
+      target.kind === 'measure' ? [target.locator] : [],
+    );
+    const first = geometry.pages.find((page) => page.regions.length)?.regions[0];
+    if (!targetMeasures.length && first) targetMeasures.push(first.locator);
+    return { sourceHash: geometry.sourceHash, targetMeasures };
+  }, [debugAgentRing, editFocus, geometry, selected]);
   const selectionKeys = useMemo(() => new Set(selected.map(selectionKey)), [selected]);
   const graphicColors = useMemo(
     () =>
@@ -475,7 +489,7 @@ export function ScoreView({
                 const width = (BASE_PAGE_WIDTH * zoom) / 100;
                 return (
                   <div
-                    className={`page-host ${agentEditing ? 'is-agent-editing' : ''}`}
+                    className="page-host"
                     key={page}
                     ref={pageRefs.get(page)}
                     data-page={page}
@@ -507,7 +521,8 @@ export function ScoreView({
                         draftActive={!!draft}
                         interactive={canSelect || canAnnotate || canPlay}
                         showHitBoxes={showHitBoxes}
-                        agentEditing={agentEditing}
+                        sourceHash={geometry!.sourceHash}
+                        editFocus={focus}
                         zoom={zoom}
                         actions={actions}
                         onPageReady={onPageReady}

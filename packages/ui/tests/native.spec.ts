@@ -430,8 +430,25 @@ test('@ci-native real browser, LilyPond, Agent editing, history, restore and exp
     expectedSourceHash: initial.document.sourceHash,
     editId: null,
     author: 'P05 test agent',
+    targetMeasures: [{ staffIndex: 1, measureStart: 1, measureEnd: 2 }],
     adoptWorkspace: false,
   });
+  const ring = page.locator('.agent-edit-measure');
+  await expect(ring).toHaveCount(1);
+  const lower = await ring.boundingBox();
+  await page
+    .locator('.page-host')
+    .first()
+    .screenshot({ path: test.info().outputPath('focus-lower.png') });
+  await cli('edit', {
+    action: 'focus',
+    documentId,
+    expectedSourceHash: initial.document.sourceHash,
+    editId: edit.editId,
+    targetMeasures: [{ staffIndex: 0, measureStart: 1, measureEnd: 1 }],
+  });
+  await expect.poll(async () => (await ring.boundingBox())?.y).toBeLessThan(lower!.y);
+  expect((await ring.boundingBox())!.width).toBeLessThan(lower!.width);
   const sourcePath = (await fullContext()).document.sourcePath;
   const source = await fs.readFile(sourcePath, 'utf8');
   const changed = source.replace('c1', 'd1') + '\n% P05 synthetic edit\n';
@@ -441,6 +458,7 @@ test('@ci-native real browser, LilyPond, Agent editing, history, restore and exp
   await expect
     .poll(async () => (await fullContext()).render?.manifest.sourceHash, { timeout: 30_000 })
     .toBe(hash);
+  await expect(ring).toHaveCount(0);
   await expectDocumentHint(page, 'P05 test agent 正在编辑乐谱', 30_000);
   await waitJob(
     await cli<Job>('check', {

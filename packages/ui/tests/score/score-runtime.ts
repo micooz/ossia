@@ -7,6 +7,7 @@ import type {
   DocumentState,
   DocumentSummary,
   Drawing,
+  EditFocus,
   GeometryElement,
   Job,
   OutputArgs,
@@ -135,6 +136,7 @@ export async function mockScoreRuntime(
     eventServer.closeAllConnections();
     eventServer.close();
   });
+  let focus: EditFocus | undefined;
   const contextFor = (documentId: string): DocumentContext | null => {
     const document = states.find((state) => state.documentId === documentId);
     if (!document) return null;
@@ -151,7 +153,10 @@ export async function mockScoreRuntime(
             manifest: document.lastSuccessfulRender,
           }
         : null,
-      editActivity: null,
+      editActivity:
+        documentId === firstId && document.editState === 'active'
+          ? { author: 'Ossia', status: 'active', focus }
+          : null,
     };
   };
   await context.route('**/api/v1/**', async (route) => {
@@ -472,6 +477,10 @@ export async function mockScoreRuntime(
       }
     },
     contextFor,
+    setFocus: (value?: EditFocus) => {
+      focus = value;
+      emit('document-changed', firstId);
+    },
     rerender: (renderKey: string) => {
       updatedRenders.set(firstId, renderKey);
       states[0]!.lastSuccessfulRender = { ...reference.manifest, optionsHash: renderKey };

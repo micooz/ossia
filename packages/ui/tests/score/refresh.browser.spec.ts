@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 import type { RenderGeometry } from '../../src/generated/protocol.ts';
-import { firstId, mockScoreRuntime, newer, secondId } from './score-runtime.ts';
+import { firstId, hash, mockScoreRuntime, newer, secondId } from './score-runtime.ts';
 
 function deferred() {
   let release!: () => void;
@@ -184,6 +184,11 @@ for (const failure of ['geometry', 'parse']) {
     page,
   }) => {
     const runtime = await mockScoreRuntime(context);
+    runtime.states[0]!.editState = 'active';
+    runtime.setFocus({
+      sourceHash: hash,
+      targetMeasures: [{ staffIndex: 0, measureStart: 1, measureEnd: 1, voice: null }],
+    });
     await context.route(`**/api/v1/renders/${newer}/geometry`, (route) =>
       failure === 'geometry'
         ? route.fulfill({
@@ -206,6 +211,7 @@ for (const failure of ['geometry', 'parse']) {
     await expect(page.locator('.score-image')).toHaveCount(2);
     await expect(page.locator('.score-image').first()).toHaveAttribute('viewBox', '0 0 100 140');
     await expect(page.locator('.score-loading-state')).toHaveCount(0);
+    await expect(page.locator('.agent-edit-measure')).toHaveCount(1);
   });
 }
 

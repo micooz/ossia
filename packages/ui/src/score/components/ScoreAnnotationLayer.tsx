@@ -14,20 +14,12 @@ import {
   draftBoxOccurrences,
   draftOccurrences,
 } from '../utils/annotationGeometry.ts';
+import { percentBounds } from '../utils/scoreLayout.ts';
 
 function percentPosition(point: { x: number; y: number }, box: GeometryBounds) {
   return {
     left: `${((point.x - box.x0) / Math.max(1e-9, box.x1 - box.x0)) * 100}%`,
     top: `${((point.y - box.y0) / Math.max(1e-9, box.y1 - box.y0)) * 100}%`,
-  };
-}
-
-function percentBounds(bounds: GeometryBounds, box: GeometryBounds) {
-  return {
-    left: `${((bounds.x0 - box.x0) / Math.max(1e-9, box.x1 - box.x0)) * 100}%`,
-    top: `${((bounds.y0 - box.y0) / Math.max(1e-9, box.y1 - box.y0)) * 100}%`,
-    width: `${((bounds.x1 - bounds.x0) / Math.max(1e-9, box.x1 - box.x0)) * 100}%`,
-    height: `${((bounds.y1 - bounds.y0) / Math.max(1e-9, box.y1 - box.y0)) * 100}%`,
   };
 }
 

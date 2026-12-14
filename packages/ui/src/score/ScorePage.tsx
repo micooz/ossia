@@ -325,7 +325,10 @@ function ScoreApp({
     null,
   );
   const draftAvailable =
-    !!doc && (doc.dirty || (state.versionsReady && doc.sourceHash !== latestVersion?.sourceHash));
+    !!doc &&
+    (doc.editState === 'active' ||
+      doc.dirty ||
+      (state.versionsReady && doc.sourceHash !== latestVersion?.sourceHash));
   const viewKey = `${documentId ?? 'none'}:${historyVersion ?? 'draft'}`;
   const viewMemory = useScoreViewMemory(documentId ?? null, historyVersion);
   const { layout, zoom, initialPan, setLayout, setZoom, savePan } = viewMemory;
@@ -562,6 +565,7 @@ function ScoreApp({
         render={render ?? null}
         renderPending={renderPending}
         agentEditing={agentEditing}
+        editFocus={agentEditing ? state.context?.editActivity?.focus : undefined}
         layout={layout}
         onLayout={setLayout}
         zoom={zoom}

@@ -6,6 +6,7 @@ import type { ReactNode, RefObject } from 'react';
 import { Button } from '../../components/ui/button.tsx';
 import type {
   DocumentState,
+  EditFocus,
   DrawingColor,
   GeometryElement,
   RenderReference,
@@ -240,6 +241,7 @@ interface ScoreWorkspaceProps {
   render: RenderReference | null;
   renderPending: boolean;
   agentEditing: boolean;
+  editFocus?: EditFocus;
   layout: ScoreLayout;
   onLayout: (layout: ScoreLayout) => void;
   zoom: number;
@@ -282,6 +284,7 @@ export function ScoreWorkspace({
   render,
   renderPending,
   agentEditing,
+  editFocus,
   layout,
   onLayout,
   zoom,
@@ -429,7 +432,9 @@ export function ScoreWorkspace({
             onZoomChange={onZoom}
             selected={selection.selected}
             annotations={selection.annotations}
-            agentEditing={agentEditing || debugAgentRing}
+            agentEditing={agentEditing}
+            editFocus={editFocus}
+            debugAgentRing={debugAgentRing}
             annotate={annotationMode && !!render && !stale}
             onAnnotationClose={() => onAnnotationMode(false)}
             onAnnotationsChange={selection.setAnnotations}

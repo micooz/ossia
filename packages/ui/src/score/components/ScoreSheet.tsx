@@ -4,6 +4,7 @@ import type { CSSProperties, MouseEvent, PointerEvent } from 'react';
 import { describe } from '../../errors.ts';
 import type {
   AnnotationBox,
+  EditFocus,
   GeometryBounds,
   GeometryPage,
   PlaybackSystemSpan,
@@ -16,8 +17,9 @@ import { annotationOccurrences, draftOccurrences } from '../utils/annotationGeom
 import type { Api } from '../utils/api.ts';
 import { selectionKey } from '../utils/api.ts';
 import { reportBrowserFailure } from '../utils/diagnostics.ts';
+import { editBounds } from '../utils/editFocus.ts';
 import { cachedRenderPages, loadRenderPage } from '../utils/renderCache.ts';
-import { BASE_PAGE_WIDTH } from '../utils/scoreLayout.ts';
+import { BASE_PAGE_WIDTH, percentBounds } from '../utils/scoreLayout.ts';
 import {
   selectedBounds,
   selectedElementBounds,
@@ -50,7 +52,8 @@ interface Props {
   draftActive: boolean;
   interactive: boolean;
   showHitBoxes: boolean;
-  agentEditing: boolean;
+  sourceHash: string;
+  editFocus?: EditFocus;
   zoom: number;
   actions: ScoreSheetActions;
   onPageReady: (layout: GeometryPage) => void;
@@ -60,6 +63,7 @@ const EMPTY_IDS = new Set<string>();
 const EMPTY_COLORS = new Map<string, string>();
 interface DrawingSnapshot {
   key: string;
+  sourceHash: string;
   source: string;
   layout: GeometryPage;
 }
@@ -81,7 +85,8 @@ export const ScoreSheet = memo(function ScoreSheet({
   draftActive,
   interactive,
   showHitBoxes,
-  agentEditing,
+  sourceHash,
+  editFocus,
   zoom,
   actions,
   onPageReady,
@@ -90,7 +95,7 @@ export const ScoreSheet = memo(function ScoreSheet({
   const page = pageLayout.page;
   const [candidate, setCandidate] = useState<DrawingSnapshot | null>(() => {
     const source = cachedRenderPages(renderKey, [page])[page];
-    return source === undefined ? null : { key: renderKey, source, layout: pageLayout };
+    return source === undefined ? null : { key: renderKey, sourceHash, source, layout: pageLayout };
   });
   const [displayed, setDisplayed] = useState<DrawingSnapshot | null>(null);
   const drawingReady = displayed !== null;
@@ -113,7 +118,7 @@ export const ScoreSheet = memo(function ScoreSheet({
           setCandidate((previous) =>
             previous?.key === renderKey && previous.source === value
               ? previous
-              : { key: renderKey, source: value, layout: pageLayout },
+              : { key: renderKey, sourceHash, source: value, layout: pageLayout },
           );
       })
       .catch((reason: unknown) => {
@@ -123,7 +128,7 @@ export const ScoreSheet = memo(function ScoreSheet({
         }
       });
     return () => controller.abort();
-  }, [api, renderKey, page, pageLayout, priority, svgError]);
+  }, [api, renderKey, sourceHash, page, pageLayout, priority, svgError]);
   const selectedGraphicIds = useMemo(
     () => selectedGraphics(displayLayout, selectionKeys),
     [displayLayout, selectionKeys],
@@ -159,6 +164,14 @@ export const ScoreSheet = memo(function ScoreSheet({
     }
     return measureBoxes;
   }, [displayLayout, annotations, previewTargets, previewIndex]);
+  // Keep the old drawing and its focus together until ScoreSvg commits the new page.
+  const focusBounds = useMemo(
+    () =>
+      editFocus && displayed?.sourceHash === editFocus.sourceHash
+        ? editBounds(displayed.layout, editFocus.targetMeasures)
+        : [],
+    [displayed, editFocus],
+  );
   const selectedRegions = useMemo(
     () => selectedBounds(displayLayout, selectionKeys),
     [displayLayout, selectionKeys],
@@ -263,11 +276,23 @@ export const ScoreSheet = memo(function ScoreSheet({
           ))}
       </svg>
       {annotationLayer}
-      {agentEditing && (
-        <div className="agent-edit-frame" aria-hidden="true">
-          <span className="agent-edit-frame-ring" />
+      {focusBounds.map((bounds) => (
+        <div
+          key={`${bounds.x0}:${bounds.y0}`}
+          className="agent-edit-measure"
+          aria-hidden="true"
+          style={
+            {
+              ...percentBounds(bounds, box),
+              '--edit-glow-size': `${(3 * zoom) / 100}px`,
+            } as CSSProperties
+          }
+        >
+          <div className="agent-edit-frame">
+            <span className="agent-edit-frame-ring" />
+          </div>
         </div>
-      )}
+      ))}
     </>
   );
 });

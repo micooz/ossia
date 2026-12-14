@@ -1,3 +1,5 @@
+import type { GeometryBounds } from '../../generated/protocol.ts';
+
 export const PAGE_GAP = 24;
 export const CANVAS_PADDING = 32;
 export const CANVAS_TOP_PADDING = 32;
@@ -10,4 +12,14 @@ export type ScoreLayout = 'vertical' | 'horizontal';
 
 export function clampZoom(zoom: number) {
   return Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, zoom));
+}
+
+/** Position a page overlay relative to the displayed SVG view box. */
+export function percentBounds(bounds: GeometryBounds, box: GeometryBounds) {
+  return {
+    left: `${((bounds.x0 - box.x0) / Math.max(1e-9, box.x1 - box.x0)) * 100}%`,
+    top: `${((bounds.y0 - box.y0) / Math.max(1e-9, box.y1 - box.y0)) * 100}%`,
+    width: `${((bounds.x1 - bounds.x0) / Math.max(1e-9, box.x1 - box.x0)) * 100}%`,
+    height: `${((bounds.y1 - bounds.y0) / Math.max(1e-9, box.y1 - box.y0)) * 100}%`,
+  };
 }
