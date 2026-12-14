@@ -21,6 +21,7 @@ const labels = {
   specialist: "专项",
   verified: "真实独立",
   "training-risk": "训练集风险 · 专项",
+  "pedal-roundtrip": "延音踏板往返",
   "export-musicxml": "导出 MusicXML",
   import: "导入",
   roundtrip: "往返验证",

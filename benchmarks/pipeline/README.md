@@ -29,6 +29,19 @@ or previously seen; report each input type separately. Score-generated input and
 reference MIDI are usually identical, so these cases test notation and playback
 conversion rather than robustness to performance or transcription errors.
 
+### Sustain pedal round trip
+
+When score playback contains MIDI CC64, the runner exports MusicXML, imports
+it with the selected converter and renders a fresh `roundtrip.mid`. The
+`pedal_roundtrip` check requires identical quarter-note positions, channels,
+controller values and event order within each channel, including a release
+and press at the same tick. Different MIDI tick resolutions are allowed.
+A mismatch fails the case and records the first differing event. Cases
+without CC64 in score playback are excluded from this metric.
+
+The comparison starts with the rendered score. It does not measure whether
+transcription or notation recovered the original performance's pedal use.
+
 ## Run
 
 `benchmarks/cases/run.py` accepts `--converter lilypond` or `--converter ossia`

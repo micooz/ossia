@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[2]
 PIPELINE = ROOT / "benchmarks/pipeline"
 DEFAULT_CONVERTER = "ossia"
 sys.path.insert(0, str(PIPELINE))
-from metrics import evaluate, guitar_ledger_estimate, notation_complexity, pitch_retention, read_midi
+from metrics import compare_pedal, evaluate, guitar_ledger_estimate, notation_complexity, pitch_retention, read_midi
 from audio_metrics import evaluate_pedal, evaluate_pianovam_labels, evaluate_seconds, read_seconds
 from backend import start_backend, stop_backend
 import quality
@@ -48,6 +48,20 @@ def wait_for_job(job, call, timeout, clock=time.monotonic):
     if job.get("state") != "done":
         raise RuntimeError(job.get("error") or job)
     return job
+
+
+def pedal_roundtrip(xml, target, before, converter, call, wait):
+    """Reimport the exported score and compare rendered pedal events, not the raw performance."""
+    args = {"path": str(xml), "musicxmlConverter": converter, "waitMs": 30000}
+    result = wait(call("import", args))["result"]
+    if result["report"]["status"] == "needs-confirmation":
+        args["confirmation"] = result["report"]["confirmation"]
+        result = wait(call("import", args))["result"]
+    if not result.get("document") or result["report"].get("musicxmlConverter") != converter:
+        raise RuntimeError(f"MusicXML pedal reimport failed: {result['report'].get('blocking')}")
+    source = {"kind": "version", "versionId": result["document"]["headVersionId"]}
+    wait(call("output", {"source": source, "format": "midi", "outputPath": str(target), "waitMs": 30000}))
+    return compare_pedal(before, read_midi(target)["pedal"])
 
 
 def run_corpus(manifest, data_dir, output_dir, cli, engine, static, port, beat_model, duet_model=None, audio_model=None, audio_service=None, timeout=600, pedal_reference=None, converter=DEFAULT_CONVERTER):
@@ -231,22 +245,12 @@ def run_corpus(manifest, data_dir, output_dir, cli, engine, static, port, beat_m
                                 row["grid"] = {"reason":str(exc)}
                         if "trial" in case:
                             visual = paths.get("reference_visual")
-                            target=case_dir/"output.musicxml"
                             begin=time.monotonic()
                             if visual and visual.suffix == ".musicxml" and "selectedProgram" not in case:
                                 row["written"]=quality.written(visual,case_dir,engine)
                             else:
                                 row["written"] = {"reason":"no matching written reference for these parts"}
-                            try:
-                                wait(call("output", {"source":source,"format":"musicxml","outputPath":str(target),"waitMs":30000}))
-                                if not target.stat().st_size:
-                                    raise RuntimeError("empty MusicXML export")
-                                row["artifact_sha256"][target.name]=digest(target)
-                                row["xml_export"]="ok"
-                            except RuntimeError as exc:
-                                row["xml_export"]="error"
-                                row["xml_error"]=str(exc)
-                            timings["written"]=time.monotonic()-begin
+                            timings["written"] = time.monotonic() - begin
                         row["zero_duration_notes_excluded"] = {"reference": reference["zero_duration_notes_excluded"], "output": output["zero_duration_notes_excluded"]}
                         row["meter_reference"] = [list(map(str, v)) for v in reference["time_signatures"]]
                         row["key_reference"] = [list(map(str, v)) for v in reference["keys"]]
@@ -268,9 +272,30 @@ def run_corpus(manifest, data_dir, output_dir, cli, engine, static, port, beat_m
                         row["guitar_ledger_estimate"] = guitar_ledger_estimate(output["notes"], (case_dir / "output.ly").read_text())
                     row["meter_output"] = [list(map(str, v)) for v in output["time_signatures"]]
                     row["key_output"] = [list(map(str, v)) for v in output["keys"]]
-                    if row.get("xml_export")=="error":
-                        row["stage"]="export-musicxml"
-                        raise RuntimeError(row["xml_error"])
+                    if output["pedal"]:
+                        row["pedal_roundtrip"] = {"before": len(output["pedal"]), "exact": False}
+                    if output["pedal"] or ("trial" in case and "reference_midi" in paths):
+                        row["stage"] = "export-musicxml"
+                        begin = time.monotonic()
+                        row["xml_export"] = "error"
+                        xml = case_dir / "output.musicxml"
+                        wait(call("output", {"source": source, "format": "musicxml",
+                                             "outputPath": str(xml), "waitMs": 30000}))
+                        if not xml.stat().st_size:
+                            raise RuntimeError("empty MusicXML export")
+                        row["artifact_sha256"][xml.name] = digest(xml)
+                        row["xml_export"] = "ok"
+                        timings["export-musicxml"] = time.monotonic() - begin
+                        if output["pedal"]:
+                            row["stage"] = "pedal-roundtrip"
+                            begin = time.monotonic()
+                            target = case_dir / "roundtrip.mid"
+                            check = pedal_roundtrip(xml, target, output["pedal"], converter, call, wait)
+                            row["pedal_roundtrip"] = check
+                            row["artifact_sha256"][target.name] = digest(target)
+                            timings["pedal-roundtrip"] = time.monotonic() - begin
+                            if not check["exact"]:
+                                raise ValueError(f"CC64 mismatch: {check['first_difference']}")
                     row["status"] = "ok"
                     row["stage"] = "complete"
                 except (OSError, ValueError, KeyError, RuntimeError, subprocess.SubprocessError) as exc:

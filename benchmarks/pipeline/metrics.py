@@ -21,6 +21,7 @@ def read_midi(path: Path) -> dict:
     if midi.type == 2 or midi.ticks_per_beat <= 0:
         raise ValueError("only MIDI format 0/1 with metrical ticks is supported")
     notes = []
+    pedal = []
     zero_duration_notes = 0
     signatures = set()
     keys = set()
@@ -31,6 +32,8 @@ def read_midi(path: Path) -> dict:
             tick += event.time
             if event.type == "time_signature":
                 signatures.add((Fraction(tick, midi.ticks_per_beat), event.numerator, event.denominator))
+            elif event.type == "control_change" and event.control == 64:
+                pedal.append((Fraction(tick, midi.ticks_per_beat), event.channel, event.value))
             elif event.type == "key_signature":
                 keys.add((Fraction(tick, midi.ticks_per_beat), event.key))
             elif event.type == "note_on" and event.velocity:
@@ -53,7 +56,27 @@ def read_midi(path: Path) -> dict:
                 notes.append(Note(event.note, Fraction(start, midi.ticks_per_beat), Fraction(tick-start, midi.ticks_per_beat)))
         if any(active.values()):
             raise ValueError("unterminated MIDI notes")
-    return {"notes": sorted(notes, key=lambda n: (n.start, n.pitch, n.duration)), "time_signatures": sorted(signatures), "keys": sorted(keys), "zero_duration_notes_excluded": zero_duration_notes}
+    # Preserve off/on order at one tick on a channel, independent of track order.
+    pedal.sort(key=lambda e: e[:2])
+    return {"notes": sorted(notes, key=lambda n: (n.start, n.pitch, n.duration)), "pedal": pedal,
+            "time_signatures": sorted(signatures), "keys": sorted(keys), "zero_duration_notes_excluded": zero_duration_notes}
+
+
+def compare_pedal(before, after):
+    """Compare CC64 in exact quarter notes, including controller value and channel."""
+    result = {"before": len(before), "after": len(after), "exact": before == after}
+    if before != after:
+        index = next((i for i, pair in enumerate(zip(before, after)) if pair[0] != pair[1]),
+                     min(len(before), len(after)))
+
+        def describe(events):
+            if index >= len(events):
+                return None
+            time, channel, value = events[index]
+            return {"quarter": str(time), "channel": channel, "value": value}
+
+        result["first_difference"] = {"index": index, "before": describe(before), "after": describe(after)}
+    return result
 
 
 def match_notes(reference: list[Note], output: list[Note], duration: bool, tolerance=Fraction(1, 8)) -> dict:

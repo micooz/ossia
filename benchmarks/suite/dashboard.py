@@ -26,6 +26,7 @@ SCORES = {
     "鼓件": "transcription_metrics.drums.family.f1",
     "播放鼓键": "playback_performance_metrics.drums.exact.f1",
     "播放鼓件": "playback_performance_metrics.drums.family.f1",
+    "踏板往返一致": "pedal_roundtrip.exact",
     "踏板延长": "transcription_pedal_metrics.reference_pedal_output_raw.onset_and_duration.f1",
     "作者标注": "author_frame_metrics.onset_and_duration.f1",
     "拍点": "grid.beat.f1",
@@ -57,6 +58,7 @@ def scores(route, result):
         return {"转换保真": 2 * audit["duration_and_onset_match"] / total} if total else {}
     row = result.copy()
     if route == "omr":
+        row["pedal_roundtrip"] = field(result, "roundtrip.pedal_roundtrip")
         row["metrics"] = {**result.get("metrics", {}), **result.get("playback", {}).get("metrics", {})}
     if route == "audio":
         row["metrics"] = {
@@ -200,6 +202,9 @@ def record(task, row, definition):
         or field(row, "metrics.recognition_structure.reason")
         or "",
     }
+    pedal = field(row, "roundtrip.pedal_roundtrip" if route == "omr" else "pedal_roundtrip")
+    if pedal is not None:
+        info["pedal_roundtrip"] = pedal
     if info["mode"] == "low-rate":
         info["scores"] = {}
         info["unavailable"]["drums"] = "rate below 40 kHz, warning check only"

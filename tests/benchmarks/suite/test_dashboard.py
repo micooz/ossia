@@ -8,6 +8,15 @@ from dashboard import aggregate, comparisons, record, render, scores, verify_out
 
 
 class DashboardTests(unittest.TestCase):
+    def test_pedal_score_only_counts_evaluated_roundtrips(self):
+        for route in ("midi", "audio", "omr"):
+            self.assertNotIn("踏板往返一致", scores(route, {}))
+            for exact in (False, True):
+                row = {"pedal_roundtrip": {"exact": exact}}
+                if route == "omr":
+                    row = {"roundtrip": row}
+                self.assertEqual(scores(route, row)["踏板往返一致"], int(exact))
+
     def test_offline_snapshot_escapes_diagnostics(self):
         html = render({"rows": [{"reason": "</script><script>test()"}]})
         self.assertIn(r"\u003c/script>\u003cscript>test()", html)

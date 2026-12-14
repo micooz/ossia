@@ -10,7 +10,7 @@ from tempfile import TemporaryDirectory
 
 import mido
 
-from metrics import Note, counts, evaluate, guitar_ledger_estimate, read_midi
+from metrics import compare_pedal, Note, counts, evaluate, guitar_ledger_estimate, read_midi
 
 
 class MetricsTest(unittest.TestCase):
@@ -95,6 +95,29 @@ class DrumMetricsTest(unittest.TestCase):
         self.assertEqual(drums["family"]["precision"], 0.5)
         late = [Note(36, F(51, 1000), F(0), drum=True)]
         self.assertEqual(evaluate_seconds(performance, late)["drums"]["exact"]["matched"], 0)
+
+
+class PedalRoundtripTests(unittest.TestCase):
+    def test_exact_score_time_channel_value_and_same_tick_order(self):
+        def events(ppq, controls):
+            with TemporaryDirectory() as root:
+                path = Path(root) / "play.mid"
+                midi = mido.MidiFile(ticks_per_beat=ppq)
+                track = midi.add_track()
+                for delta, channel, value in controls:
+                    track.append(mido.Message("control_change", control=64, value=value, channel=channel, time=delta))
+                midi.save(path)
+                return read_midi(path)["pedal"]
+
+        ref = events(480, [(240, 1, 127), (480, 1, 0), (0, 1, 127)])
+        self.assertEqual(len(ref), 3)
+        self.assertTrue(compare_pedal(ref, events(384, [(192, 1, 127), (384, 1, 0), (0, 1, 127)]))["exact"])
+        for controls in ([], [(240, 1, 127)], [(240, 1, 127), (480, 1, 127), (0, 1, 0)],
+                         [(240, 1, 126), (480, 1, 0), (0, 1, 127)],
+                         [(240, 0, 127), (480, 1, 0), (0, 1, 127)],
+                         [(240, 1, 127), (481, 1, 0), (0, 1, 127)]):
+            with self.subTest(controls=controls):
+                self.assertFalse(compare_pedal(ref, events(480, controls))["exact"])
 
 
 if __name__ == "__main__":

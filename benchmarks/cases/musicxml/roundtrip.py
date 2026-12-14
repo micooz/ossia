@@ -7,7 +7,7 @@ import shutil
 import subprocess
 
 from audit import parse_ly, parse_xml
-from metrics import read_midi
+from metrics import compare_pedal, read_midi
 
 PROBE = Path(__file__).resolve().parents[3] / "packages/ossia-engine/src/musicxml"
 
@@ -63,12 +63,16 @@ def compare(source, xml, imported, before, after):
     checks = {
         "xml_notes": notes == sounding_notes(exported),
         "reimport_notes": notes == sounding_notes(recovered),
-        "midi_notes": bool(before) and Counter(before) == Counter(after),
+        "midi_notes": bool(before["notes"]) and Counter(before["notes"]) == Counter(after["notes"]),
         "measure_grid": grid(source) == grid(imported),
         "slur_endpoints": slurs is not None and slurs == xml_slurs == recovered_slurs,
     }
-    return {"status": "ok" if all(checks.values()) else "mismatch", "checks": checks,
-            "notes": sum(notes.values()), "playback_notes": len(before)}
+    result = {"checks": checks, "notes": sum(notes.values()), "playback_notes": len(before["notes"])}
+    if before["pedal"] or after["pedal"]:
+        result["pedal_roundtrip"] = compare_pedal(before["pedal"], after["pedal"])
+        checks["pedal"] = result["pedal_roundtrip"]["exact"]
+    result["status"] = "ok" if all(checks.values()) else "mismatch"
+    return result
 
 
 def check(directory, engine, playback, import_score, export):
@@ -79,4 +83,4 @@ def check(directory, engine, playback, import_score, export):
     export(document, target, "ly", "score.ly")
     export(document, target, "midi", "playback.mid")
     return compare(extract(directory, engine), xml, extract(target, engine),
-                   playback, read_midi(target / "playback.mid")["notes"])
+                   playback, read_midi(target / "playback.mid"))

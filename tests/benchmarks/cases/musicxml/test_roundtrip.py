@@ -28,12 +28,19 @@ class RoundtripTest(unittest.TestCase):
             xml.write_text("""<score-partwise><part id="P1"><measure><note>
                 <pitch><step>C</step><octave>4</octave></pitch><duration>1</duration>
                 </note></measure></part></score-partwise>""")
-            midi = [(60, 0, 1)]
+            midi = {"notes": [(60, 0, 1)], "pedal": []}
+            pressed = dict(midi, pedal=[(0, 0, 127)])
+            for before, after in [(pressed, midi), (midi, pressed)]:
+                result = compare(source, xml, imported, before, after)
+                self.assertEqual(result["status"], "mismatch")
+                self.assertFalse(result["checks"]["pedal"])
+                self.assertEqual(result["pedal_roundtrip"]["first_difference"]["index"], 0)
+            self.assertEqual(compare(source, xml, imported, pressed, pressed)["status"], "ok")
             self.assertEqual(compare(source, xml, imported, midi, midi)["status"], "ok")
             xml.write_text(xml.read_text().replace(">C<", ">D<"))
             imported.write_text(note.replace("[0,4,", "[1,4,") + "\n" + grid.replace("4,4", "3,4")
                                 + '\n["slur-event",1,[[0,1],[0,1]],[],[-1,1]]')
-            result = compare(source, xml, imported, midi, midi * 2)
+            result = compare(source, xml, imported, midi, dict(midi, notes=midi["notes"] * 2))
             self.assertEqual(result["status"], "mismatch")
             self.assertEqual(set(result["checks"]), {"xml_notes", "reimport_notes", "midi_notes",
                                                      "measure_grid", "slur_endpoints"})

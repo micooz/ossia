@@ -428,7 +428,7 @@ def run(args):
                     if exported:
                         row["stage"] = "roundtrip"
                         try:
-                            row["roundtrip"] = roundtrip.check(directory, args.engine, midi["notes"], import_score, export)
+                            row["roundtrip"] = roundtrip.check(directory, args.engine, midi, import_score, export)
                         except (OSError, EOFError, ValueError, RuntimeError, ET.ParseError,
                                 mido.midifiles.meta.KeySignatureError, subprocess.SubprocessError) as exc:
                             row["roundtrip"] = {"status": "error", "error": str(exc)}
