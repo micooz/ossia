@@ -218,19 +218,17 @@ fn confirmed_audio_can_be_queued_after_switching_to_an_uninstalled_model() {
 fn drum_selection_uses_muscriptor_and_preserves_input_conditioning() {
     let options: MidiNotation =
         serde_json::from_value(json!({"engine":"ossia","partSelection":"drums"})).unwrap();
-    assert_eq!(
-        audio_service_for_parts(None, Some(&options)).unwrap(),
-        Some("muscriptor")
-    );
-    assert!(audio_service_for_parts(Some("mobimml-piano"), Some(&options)).is_err());
+    assert!(requires_multitrack(Some(&options)));
+    assert!(!model_services::is_multitrack("mobimml-piano"));
     let service = "muscriptor-small-fp32";
-    assert_eq!(
-        audio_service_for_parts(Some(service), Some(&options)).unwrap(),
-        Some(service)
-    );
+    assert!(model_services::is_multitrack(service));
+    assert!(model_services::is_multitrack("dettato"));
     let mut conditioning = ossia_types::AudioOptions {
         instruments: Some(vec!["drums".into(), "acoustic_piano".into()]),
     };
+    assert!(
+        validate_audio_options(Some(&mut conditioning), InputFormat::Wav, Some("dettato")).is_err()
+    );
     validate_audio_options(Some(&mut conditioning), InputFormat::Wav, Some(service)).unwrap();
     assert_eq!(
         conditioning.instruments.unwrap(),
@@ -250,14 +248,7 @@ fn family_selection_routes_to_a_multitrack_service_and_all_keeps_the_requested_m
         json!({"engine":"ossia","partSelection":{"include":{"families":["bass"]}}}),
     )
     .unwrap();
-    assert_eq!(
-        audio_service_for_parts(None, Some(&notation)).unwrap(),
-        Some("muscriptor")
-    );
-    assert!(audio_service_for_parts(Some("mobimml-piano"), Some(&notation)).is_err());
+    assert!(requires_multitrack(Some(&notation)));
     notation.part_selection = Some(ossia_types::PartSelection::All);
-    assert_eq!(
-        audio_service_for_parts(Some("mobimml-piano"), Some(&notation)).unwrap(),
-        Some("mobimml-piano")
-    );
+    assert!(!requires_multitrack(Some(&notation)));
 }

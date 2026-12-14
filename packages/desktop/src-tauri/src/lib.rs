@@ -537,6 +537,7 @@ async fn management_preferences_change(
         enabled_sounds: previous.enabled_sounds.clone(),
         beat_this_enabled: previous.beat_this_enabled,
         duet_enabled: previous.duet_enabled,
+        dettato_enabled: previous.dettato_enabled,
         audiveris_languages: previous.audiveris_languages.clone(),
         ossia_omr_enabled: previous.ossia_omr_enabled,
         ossia_omr_url: previous.ossia_omr_url.clone(),

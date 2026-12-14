@@ -129,6 +129,9 @@ pub struct UiPreferences {
     /// Whether local DuET score interpretation is enabled.
     #[serde(default)]
     pub duet_enabled: bool,
+    /// Enable automatic multi-instrument transcription with Dettato.
+    #[serde(default)]
+    pub dettato_enabled: bool,
     #[serde(default)]
     pub audiveris_languages: Vec<AudiverisLanguage>,
     /// None denotes preferences saved before the explicit OMR switch existed.
@@ -185,6 +188,7 @@ impl Default for UiPreferences {
             enabled_sounds: Vec::new(),
             beat_this_enabled: false,
             duet_enabled: false,
+            dettato_enabled: false,
             audiveris_languages: Vec::new(),
             ossia_omr_enabled: Some(false),
             ossia_omr_url: None,

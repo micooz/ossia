@@ -44,23 +44,22 @@ fn validate_musicxml_converter(
 
 // The target parts filter the decoded MIDI. MuScriptor conditioning still
 // describes the entire recording and is shared across output selections.
-fn audio_service_for_parts<'a>(
-    requested: Option<&'a str>,
+fn select_audio_service(
+    home: &std::path::Path,
+    requested: Option<&str>,
     notation: Option<&MidiNotation>,
-) -> Result<Option<&'a str>> {
-    if notation
+    format: InputFormat,
+) -> Result<String> {
+    if !requires_multitrack(notation) {
+        return model_services::select_audio(home, requested, format);
+    }
+    model_services::select_multitrack_audio(home, requested)
+}
+
+fn requires_multitrack(notation: Option<&MidiNotation>) -> bool {
+    notation
         .and_then(|options| options.part_selection.as_ref())
-        .is_none_or(|selection| *selection == ossia_types::PartSelection::All)
-    {
-        return Ok(requested);
-    }
-    match requested {
-        None | Some("muscriptor") => Ok(Some("muscriptor")),
-        Some(id) if model_services::muscriptor_variant(id).is_some() => Ok(Some(id)),
-        _ => Err(invalid(
-            "Selecting parts from audio requires a MuScriptor service",
-        )),
-    }
+        .is_some_and(|selection| *selection != ossia_types::PartSelection::All)
 }
 
 fn validate_audio_options(
@@ -320,12 +319,10 @@ impl Runtime {
             return Err(invalid("migrateLilypond requires LilyPond input"));
         }
         let model_service = if format.is_audio() {
-            Some(model_services::select_audio(
+            Some(select_audio_service(
                 self.library.home(),
-                audio_service_for_parts(
-                    args.model_service.as_deref(),
-                    args.midi_notation.as_ref(),
-                )?,
+                args.model_service.as_deref(),
+                args.midi_notation.as_ref(),
                 format,
             )?)
         } else if format.is_omr() {
@@ -390,63 +387,62 @@ impl Runtime {
             instruments.sort_unstable();
             instruments.dedup();
         }
-        let model_service = if format.is_audio() {
-            let confirmed = args.confirmation.as_ref().and_then(|token| {
-                super::audio::confirmed_variant(
-                    self.library.home(),
-                    &bytes,
-                    token,
-                    args.audio_options.as_ref(),
-                )
-            });
-            if args.confirmation.as_ref().is_some_and(|token| {
-                super::audio::confirmed_mobimml_piano(self.library.home(), &bytes, token)
-            }) {
-                if args
-                    .model_service
-                    .as_deref()
-                    .is_some_and(|id| id != "mobimml-piano")
-                {
-                    return Err(invalid("confirmation belongs to a different audio model"));
-                }
-                Some("mobimml-piano".to_string())
-            } else if let Some(variant) = confirmed {
-                let service = model_services::muscriptor_service(variant).0;
-                if !crate::preferences::load(self.library.home())?.muscriptor_enabled {
-                    return Err(AppError::new(
-                        ErrorCode::RuntimeUnavailable,
-                        "MuScriptor is not enabled",
-                    ));
-                }
-                if args
-                    .model_service
-                    .as_deref()
-                    .is_some_and(|id| id != "muscriptor" && id != service)
-                {
-                    return Err(invalid("confirmation belongs to a different audio model"));
-                }
-                Some(service.to_string())
-            } else {
-                Some(model_services::select_audio(
-                    self.library.home(),
-                    audio_service_for_parts(
+        let model_service =
+            if format.is_audio() {
+                let confirmed = args.confirmation.as_ref().and_then(|token| {
+                    super::audio::confirmed_variant(
+                        self.library.home(),
+                        &bytes,
+                        token,
+                        args.audio_options.as_ref(),
+                    )
+                });
+                if let Some(service) = args.confirmation.as_ref().and_then(|token| {
+                    super::audio::confirmed_local(self.library.home(), &bytes, token)
+                }) {
+                    if args
+                        .model_service
+                        .as_deref()
+                        .is_some_and(|id| id != service)
+                    {
+                        return Err(invalid("confirmation belongs to a different audio model"));
+                    }
+                    Some(service.to_string())
+                } else if let Some(variant) = confirmed {
+                    let service = model_services::muscriptor_service(variant).0;
+                    if !crate::preferences::load(self.library.home())?.muscriptor_enabled {
+                        return Err(AppError::new(
+                            ErrorCode::RuntimeUnavailable,
+                            "MuScriptor is not enabled",
+                        ));
+                    }
+                    if args
+                        .model_service
+                        .as_deref()
+                        .is_some_and(|id| id != "muscriptor" && id != service)
+                    {
+                        return Err(invalid("confirmation belongs to a different audio model"));
+                    }
+                    Some(service.to_string())
+                } else {
+                    Some(select_audio_service(
+                        self.library.home(),
                         args.model_service.as_deref(),
                         args.midi_notation.as_ref(),
-                    )?,
-                    format,
+                        format,
+                    )?)
+                }
+            } else if format.is_omr() {
+                Some(model_services::select(
+                    self.library.home(),
+                    args.model_service.as_deref(),
                 )?)
-            }
-        } else if format.is_omr() {
-            Some(model_services::select(
-                self.library.home(),
-                args.model_service.as_deref(),
-            )?)
-        } else {
-            if args.model_service.is_some() {
-                return Err(invalid("modelService requires a transcription input"));
-            }
-            None
-        };
+            } else {
+                if args.model_service.is_some() {
+                    return Err(invalid("modelService requires a transcription input"));
+                }
+                None
+            };
         validate_audio_options(
             args.audio_options.as_mut(),
             format,

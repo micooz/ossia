@@ -17,6 +17,17 @@ fn model_details_describe_distinct_capabilities_and_licenses() {
     let piano = detail("mobimml-piano");
     assert!(piano["purpose"].as_str().unwrap().contains("sustain pedal"));
     assert!(piano["licenseNotes"].as_str().unwrap().contains("MAESTRO"));
+    let dettato = detail("dettato");
+    assert_eq!(dettato["availableVersion"], crate::dettato::REVISION);
+    assert_eq!(
+        dettato["downloadBytes"],
+        crate::dettato::FILES.iter().map(|f| f.1).sum::<u64>()
+    );
+    assert!(dettato["limitations"].as_str().unwrap().contains("40 kHz"));
+    assert!(dettato["licenseNotes"]
+        .as_str()
+        .unwrap()
+        .contains("non-commercial"));
     let duet = detail("duet");
     assert!(duet["purpose"]
         .as_str()
@@ -47,7 +58,15 @@ fn catalog_includes_disabled_and_auxiliary_models() {
         },
     )
     .unwrap();
-    for id in ["copisteria", "homr", "beat-this", "duet", "ossia", "custom"] {
+    for id in [
+        "copisteria",
+        "homr",
+        "beat-this",
+        "dettato",
+        "duet",
+        "ossia",
+        "custom",
+    ] {
         let entry = entries.iter().find(|entry| entry["id"] == id).unwrap();
         assert_eq!(entry["enabled"], false, "{id}");
         assert_eq!(entry["ready"], false, "{id}");

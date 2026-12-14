@@ -9,29 +9,99 @@ use std::{
     time::Duration,
 };
 
-fn cache(model: &crate::mobimml_piano::Release, root: &Path, hash: &ContentHash) -> PathBuf {
-    root.join(format!(
-        "{hash}-{}-{}-{}",
-        model.revision, model.adapter_version, model.sha256
-    ))
+#[derive(Clone, Copy)]
+pub(super) enum Model {
+    Piano(&'static crate::mobimml_piano::Release),
+    Dettato(&'static crate::dettato::Release),
 }
 
-pub(super) fn confirmed(home: &Path, input: &[u8], confirmation: &ContentHash) -> bool {
-    confirmed_cache(home, input, confirmation).is_some()
+impl Model {
+    fn id(self) -> &'static str {
+        match self {
+            Self::Piano(_) => "mobimml-piano",
+            Self::Dettato(_) => "dettato",
+        }
+    }
+
+    pub(super) fn metadata(self) -> ossia_types::AudioTranscriptionModel {
+        let (repository, revision, adapter_version) = match self {
+            Self::Piano(r) => (r.repository, r.revision, r.adapter_version),
+            Self::Dettato(r) => (r.repository, r.revision, crate::dettato::ADAPTER_VERSION),
+        };
+        ossia_types::AudioTranscriptionModel {
+            model: repository.into(),
+            variant: None,
+            instruments: None,
+            revision: revision.into(),
+            runtime: "ONNX Runtime 1.31 CPU".into(),
+            adapter_version: adapter_version.into(),
+        }
+    }
+
+    fn fingerprint(self) -> ContentHash {
+        match self {
+            Self::Piano(r) => super::super::model_services::mobimml_piano_release_fingerprint(r),
+            Self::Dettato(r) => crate::dettato::fingerprint(r),
+        }
+    }
+
+    fn path(self, home: &Path) -> PathBuf {
+        match self {
+            Self::Piano(r) => crate::mobimml_piano::release_dir(home, r).join(r.filename),
+            Self::Dettato(r) => crate::dettato::release_dir(home, r),
+        }
+    }
+
+    fn verify(self, home: &Path, context: &RunContext) -> Result<()> {
+        let path = self.path(home);
+        match self {
+            Self::Piano(r) => verify_file(&path, r.size, r.sha256, context)?,
+            Self::Dettato(r) => {
+                for (name, size, sha) in r.files {
+                    verify_file(&path.join(name), *size, sha, context)?;
+                }
+            }
+        }
+        Ok(())
+    }
+}
+
+fn cache(model: Model, root: &Path, hash: &ContentHash) -> PathBuf {
+    match model {
+        Model::Piano(r) => root.join(format!(
+            "{hash}-{}-{}-{}",
+            r.revision, r.adapter_version, r.sha256
+        )),
+        Model::Dettato(r) => root.join(format!(
+            "{hash}-{}-{}-{}",
+            r.revision,
+            crate::dettato::ADAPTER_VERSION,
+            model.fingerprint()
+        )),
+    }
+}
+
+pub(super) fn confirmed(
+    home: &Path,
+    input: &[u8],
+    confirmation: &ContentHash,
+) -> Option<&'static str> {
+    confirmed_cache(home, &ContentHash::of(input), confirmation).map(|(model, _)| model.id())
 }
 
 fn confirmed_cache(
     home: &Path,
-    input: &[u8],
+    hash: &ContentHash,
     confirmation: &ContentHash,
-) -> Option<(&'static crate::mobimml_piano::Release, PathBuf)> {
-    let root = home.join("imports/audio/mobimml-piano");
-    let hash = ContentHash::of(input);
+) -> Option<(Model, PathBuf)> {
     crate::mobimml_piano::RELEASES
         .iter()
         .rev()
+        .map(Model::Piano)
+        .chain(crate::dettato::RELEASES.iter().rev().map(Model::Dettato))
         .find_map(|model| {
-            let path = cache(model, &root, &hash);
+            let root = home.join("imports/audio").join(model.id());
+            let path = cache(model, &root, hash);
             path.join(format!("confirmation-{confirmation}"))
                 .is_file()
                 .then_some((model, path))
@@ -40,31 +110,26 @@ fn confirmed_cache(
 
 pub(super) fn transcribe(
     home: &Path,
-    model: &'static crate::mobimml_piano::Release,
+    model: Model,
     input: &[u8],
     confirmation: Option<&ContentHash>,
     context: &RunContext,
-) -> Result<(
-    Vec<u8>,
-    PathBuf,
-    PathBuf,
-    &'static crate::mobimml_piano::Release,
-)> {
+) -> Result<(Vec<u8>, PathBuf, PathBuf, Model)> {
     let preferences = crate::preferences::load(home)?;
-    if !preferences.mobimml_piano_enabled
-        || (confirmation.is_none() && !crate::mobimml_piano::installed(home))
-    {
+    let enabled = match model {
+        Model::Piano(_) => preferences.mobimml_piano_enabled,
+        Model::Dettato(_) => preferences.dettato_enabled,
+    };
+    if !enabled || (confirmation.is_none() && !model.path(home).exists()) {
         return Err(AppError::new(
             ErrorCode::RuntimeUnavailable,
-            "Piano transcription is not enabled and installed",
+            "Audio transcription is not enabled and installed",
         ));
     }
-    if context.model_service_config.as_ref()
-        != Some(&super::super::model_services::mobimml_piano_release_fingerprint(model))
-    {
+    if context.model_service_config.as_ref() != Some(&model.fingerprint()) {
         return Err(AppError::new(
             ErrorCode::Conflict,
-            "Piano model changed; submit the operation again",
+            "Audio model changed; submit the operation again",
         ));
     }
     context.report_progress("waiting-for-audio-model", None);
@@ -84,7 +149,7 @@ pub(super) fn transcribe(
         }
     };
     context.report_progress("preparing-audio-transcription", None);
-    let root = home.join("imports/audio/mobimml-piano");
+    let root = home.join("imports/audio").join(model.id());
     fs::create_dir_all(&root).map_err(crate::storage)?;
     let hash = ContentHash::of(input);
     let source = root.join(format!("{hash}.wav"));
@@ -98,12 +163,14 @@ pub(super) fn transcribe(
         ));
     }
     let (cache_model, cache) = if let Some(token) = confirmation {
-        confirmed_cache(home, input, token).ok_or_else(|| {
-            AppError::new(
-                ErrorCode::Conflict,
-                "Audio confirmation result is unavailable; convert again",
-            )
-        })?
+        confirmed_cache(home, &hash, token)
+            .filter(|(found, _)| found.id() == model.id())
+            .ok_or_else(|| {
+                AppError::new(
+                    ErrorCode::Conflict,
+                    "Audio confirmation result is unavailable; convert again",
+                )
+            })?
     } else {
         (model, cache(model, &root, &hash))
     };
@@ -143,7 +210,7 @@ pub(super) fn transcribe(
             "Audio confirmation result is unavailable; convert again",
         ));
     }
-    verify_model(home, model, context)?;
+    model.verify(home, context)?;
     let job = tempfile::Builder::new()
         .prefix(".audio-")
         .tempdir_in(&root)
@@ -155,8 +222,8 @@ pub(super) fn transcribe(
     let mut command = Command::new(std::env::current_exe().map_err(crate::storage)?);
     command
         .arg("__audio_worker")
-        .arg("mobimml-piano")
-        .arg(crate::mobimml_piano::release_dir(home, model).join(model.filename))
+        .arg(model.id())
+        .arg(model.path(home))
         .arg(&source)
         .arg(&output)
         .env(
@@ -171,27 +238,33 @@ pub(super) fn transcribe(
         crate::diagnostics::event(
             "warn",
             "model.worker_failed",
-            serde_json::json!({"tool":"piano","phase":"spawn"}),
+            serde_json::json!({"tool":model.id(),"phase":"spawn"}),
         );
         AppError::new(
             ErrorCode::RuntimeUnavailable,
-            format!("Cannot start piano worker: {e}"),
+            format!("Cannot start {} worker: {e}", model.id()),
         )
     })?;
-    let status =
-        super::super::worker::wait_audio(&mut child, &log_path, &progress_path, "Piano", context)?;
+    let status = super::super::worker::wait_audio(
+        &mut child,
+        &log_path,
+        &progress_path,
+        model.id(),
+        context,
+    )?;
     context.report_progress("validating-audio-transcription", None);
     if !status.success() {
         return Err(AppError::new(
             ErrorCode::CompileFailed,
             format!(
-                "Piano worker failed: {}",
+                "{} worker failed: {}",
+                model.id(),
                 fs::read_to_string(&log_path).unwrap_or_default().trim()
             ),
         ));
     }
     if fs::metadata(&output).map_err(crate::storage)?.len() > 32 * 1024 * 1024 {
-        return Err(crate::invalid("Piano MIDI output is too large"));
+        return Err(crate::invalid("Audio MIDI output is too large"));
     }
     let midi = fs::read(&output).map_err(crate::storage)?;
     ossia_score::parse_midi(&midi)?;
@@ -208,16 +281,10 @@ pub(super) fn transcribe(
     Ok((midi, retained, source, model))
 }
 
-fn verify_model(
-    home: &Path,
-    model: &crate::mobimml_piano::Release,
-    context: &RunContext,
-) -> Result<()> {
+fn verify_file(path: &Path, size: u64, sha256: &str, context: &RunContext) -> Result<()> {
     use sha2::{Digest, Sha256};
     use std::io::Read;
-    let mut file =
-        fs::File::open(crate::mobimml_piano::release_dir(home, model).join(model.filename))
-            .map_err(crate::storage)?;
+    let mut file = fs::File::open(path).map_err(crate::storage)?;
     let mut hash = Sha256::new();
     let mut total = 0u64;
     let mut buffer = [0u8; 64 * 1024];
@@ -228,8 +295,8 @@ fn verify_model(
             break;
         }
         total += n as u64;
-        if total > model.size {
-            return Err(crate::storage("Piano model size mismatch"));
+        if total > size {
+            return Err(crate::storage("Audio model size mismatch"));
         }
         hash.update(&buffer[..n]);
     }
@@ -238,12 +305,12 @@ fn verify_model(
         .iter()
         .map(|b| format!("{b:02x}"))
         .collect::<String>();
-    if total != model.size || actual != model.sha256 {
-        return Err(crate::storage("Piano model checksum mismatch"));
+    if total != size || actual != sha256 {
+        return Err(crate::storage("Audio model checksum mismatch"));
     }
     Ok(())
 }
 
 #[cfg(test)]
-#[path = "../../../tests/core/audio/mobimml_piano.rs"]
+#[path = "../../../tests/core/audio/local.rs"]
 mod tests;

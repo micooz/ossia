@@ -228,6 +228,30 @@ fn list_with_preferences(
             },
         });
     }
+    if audio && preferences.dettato_enabled {
+        let installed = requested_audio.is_none_or(|requested| requested == "dettato")
+            && crate::dettato::installed_release(home).is_some_and(|release| {
+                crate::dependency_updates::dettato_error(home, release).is_none()
+            });
+        services.push(ModelService {
+            id: "dettato",
+            name: "Dettato",
+            location: "local",
+            capabilities: vec![ModelCapability {
+                id: "audio_transcription",
+                formats: vec!["wav"],
+                languages: None,
+                audio_options: Some(vec![]),
+                instruments: None,
+            }],
+            ready: installed,
+            status: if installed {
+                "installed"
+            } else {
+                "not-installed"
+            },
+        });
+    }
     if score && preferences.ossia_omr_enabled() {
         let (id, name) = match preferences.ossia_omr_provider {
             OssiaOmrProvider::Ossia => ("ossia", "Ossia OMR"),
@@ -327,6 +351,16 @@ pub(crate) fn select_audio(
     )
 }
 
+pub(super) fn select_multitrack_audio(home: &Path, requested: Option<&str>) -> Result<String> {
+    let mut services = list_for(home, Some("audio_transcription"), requested)?;
+    services.retain(|s| is_multitrack(s.id));
+    select_audio_from(services, requested, "wav")
+}
+
+pub(super) fn is_multitrack(service: &str) -> bool {
+    service == "dettato" || muscriptor_variant(service).is_some()
+}
+
 fn select_audio_from(
     services: Vec<ModelService>,
     requested: Option<&str>,
@@ -410,6 +444,11 @@ pub(crate) fn fingerprint(home: &Path, service: &str) -> Result<Option<ossia_typ
     }
     if service == "copisteria" {
         return Ok(Some(copisteria_fingerprint(home)));
+    }
+    if service == "dettato" {
+        return Ok(Some(crate::dettato::fingerprint(crate::dettato::active(
+            home,
+        ))));
     }
     if service == "mobimml-piano" {
         return Ok(Some(mobimml_piano_fingerprint(home)));

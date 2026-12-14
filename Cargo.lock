@@ -3721,6 +3721,7 @@ dependencies = [
  "dirs 7.0.0",
  "fs2",
  "hayro",
+ "hound",
  "if-addrs",
  "image",
  "include_dir",

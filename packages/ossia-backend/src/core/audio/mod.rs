@@ -1,5 +1,5 @@
 //! Audio transcription routing; each provider owns its execution and artifacts.
-mod mobimml_piano;
+mod local;
 mod muscriptor;
 
 use crate::{invalid, Result};
@@ -15,12 +15,12 @@ pub(super) struct Transcription {
     pub model: AudioTranscriptionModel,
 }
 
-pub(super) fn confirmed_mobimml_piano(
+pub(super) fn confirmed_local(
     home: &Path,
     input: &[u8],
     confirmation: &ContentHash,
-) -> bool {
-    mobimml_piano::confirmed(home, input, confirmation)
+) -> Option<&'static str> {
+    local::confirmed(home, input, confirmation)
 }
 
 pub(super) fn confirmed_variant(
@@ -40,25 +40,21 @@ pub(super) fn transcribe(
     context: &RunContext,
 ) -> Result<Transcription> {
     match context.model_service.as_deref() {
-        Some("mobimml-piano") if format == InputFormat::Wav => {
-            let _lease =
-                crate::model_lease::shared(home, "mobimml-piano").map_err(crate::storage)?;
-            let model = crate::mobimml_piano::active(home);
+        Some(service @ ("mobimml-piano" | "dettato")) if format == InputFormat::Wav => {
+            let _lease = crate::model_lease::shared(home, service).map_err(crate::storage)?;
+            let model = if service == "dettato" {
+                local::Model::Dettato(crate::dettato::active(home))
+            } else {
+                local::Model::Piano(crate::mobimml_piano::active(home))
+            };
             let (bytes, retained, original, model) =
-                mobimml_piano::transcribe(home, model, input, confirmation, context)?;
+                local::transcribe(home, model, input, confirmation, context)?;
             Ok(Transcription {
                 bytes,
                 format: InputFormat::Midi,
                 retained,
                 original,
-                model: AudioTranscriptionModel {
-                    model: model.repository.into(),
-                    variant: None,
-                    instruments: None,
-                    revision: model.revision.into(),
-                    runtime: "ONNX Runtime 1.31 CPU".into(),
-                    adapter_version: model.adapter_version.into(),
-                },
+                model: model.metadata(),
             })
         }
         Some(service)

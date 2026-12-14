@@ -446,3 +446,59 @@ fn legacy_model_preferences_and_multiple_model_services() {
         muscriptor_fingerprint(home.path(), ossia_types::MuscriptorVariant::MediumFp16)
     );
 }
+
+#[test]
+fn dettato_is_independent_and_never_resolves_the_muscriptor_alias() {
+    let home = tempfile::tempdir().unwrap();
+    assert!(
+        !crate::preferences::load(home.path())
+            .unwrap()
+            .dettato_enabled
+    );
+    let prefs = UiPreferences {
+        dettato_enabled: true,
+        ..Default::default()
+    };
+    crate::preferences::save(home.path(), &prefs).unwrap();
+    let entries = list(home.path()).unwrap();
+    assert_eq!(entries.len(), 1);
+    let entry = &entries[0];
+    assert_eq!(entry.id, "dettato");
+    assert_eq!(entry.location, "local");
+    assert!(!entry.ready);
+    assert_eq!(entry.capabilities[0].formats, ["wav"]);
+    assert_eq!(entry.capabilities[0].audio_options, Some(vec![]));
+    assert_eq!(
+        fingerprint(home.path(), "dettato").unwrap(),
+        Some(crate::dettato::fingerprint(crate::dettato::target()))
+    );
+    let auto = || service("dettato", "audio_transcription", vec!["wav"], true);
+    let other = || {
+        service(
+            "muscriptor-small-fp32",
+            "audio_transcription",
+            vec!["wav"],
+            true,
+        )
+    };
+    assert_eq!(
+        select_audio_from(vec![auto()], None, "wav").unwrap(),
+        "dettato"
+    );
+    assert!(select_audio_from(vec![auto()], Some("muscriptor"), "wav").is_err());
+    assert_eq!(
+        select_audio_from(vec![auto(), other()], Some("muscriptor"), "wav").unwrap(),
+        "muscriptor-small-fp32"
+    );
+    assert_eq!(
+        select_audio_from(vec![auto(), other()], Some("dettato"), "wav").unwrap(),
+        "dettato"
+    );
+    assert_eq!(
+        select_audio_from(vec![auto(), other()], None, "wav")
+            .unwrap_err()
+            .detail
+            .unwrap()["reason"],
+        "model-service-required"
+    );
+}

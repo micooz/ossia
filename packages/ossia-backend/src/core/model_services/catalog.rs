@@ -51,6 +51,7 @@ pub(crate) fn catalog(home: &Path, args: CatalogArgs) -> Result<Vec<Value>> {
         ossia_types::RealEsrganVariant::X4Fp32,
     ];
     all.mobimml_piano_enabled = true;
+    all.dettato_enabled = true;
     all.ossia_omr_enabled = Some(true);
     all.ossia_omr_provider = OssiaOmrProvider::Ossia;
     let mut services = list_with_preferences(home, None, None, &all)?;
@@ -125,7 +126,7 @@ pub(crate) fn catalog(home: &Path, args: CatalogArgs) -> Result<Vec<Value>> {
             _ => crate::audio_models::supported(),
         };
         let settings = if id.starts_with("muscriptor-")
-            || matches!(id, "mobimml-piano" | "beat-this" | "duet")
+            || matches!(id, "mobimml-piano" | "dettato" | "beat-this" | "duet")
         {
             "audio"
         } else {
@@ -207,6 +208,7 @@ fn has_installation_directory(home: &Path, id: &str) -> bool {
         "homr" => crate::homr::model_root(home),
         "beat-this" => home.join("models/audio/beat-this"),
         "duet" => home.join("models/audio/duet"),
+        "dettato" => home.join("models/audio/dettato"),
         "mobimml-piano" => home.join("models/audio/mobimml-piano"),
         _ if id.starts_with("muscriptor-") => {
             return muscriptor_variant(id).is_some_and(|v| {
@@ -233,6 +235,7 @@ fn has_complete_files(home: &Path, id: &str) -> bool {
         "homr" => crate::homr::installed_release(home).is_some(),
         "beat-this" => crate::beat_this::installed_release(home).is_some(),
         "duet" => crate::duet::installed_release(home).is_some(),
+        "dettato" => crate::dettato::installed_release(home).is_some(),
         "mobimml-piano" => crate::mobimml_piano::installed_release(home).is_some(),
         "realesrgan-x2-fp32" => {
             crate::realesrgan::installed_release(home, ossia_types::RealEsrganVariant::Fp32)
@@ -280,6 +283,13 @@ fn details(home: &Path, id: &str, verified: Option<bool>) -> Value {
             "Designed for piano performance MIDI; does not transcribe audio directly. Beat source, meter, start and pickup overrides are unsupported. Review rhythm and staff assignment.",
             "CC BY-NC 4.0 weights; MIT code", None,
             Some("https://github.com/wei-zeng98/DuET"),
+        ),
+        "dettato" => (
+            "Automatically separates instruments in WAV audio into named MIDI tracks, including drums.",
+            "No instrument hints. Drum detection requires a source rate of at least 40 kHz. Check for merged parts, incorrect instrument labels and extra drum hits. WAV input is limited to 128 MiB and 30 minutes.",
+            "Apache-2.0 code and weights",
+            Some("Some training data for grouping and drums carries non-commercial terms. Review the upstream model cards for your use."),
+            Some("https://github.com/kobimusic/dettato#licence"),
         ),
         "mobimml-piano" => (
             "Transcribes solo piano audio to MIDI notes, velocity and sustain pedal events.",
@@ -334,6 +344,11 @@ fn details(home: &Path, id: &str, verified: Option<bool>) -> Value {
             crate::duet::installed_release(home).map(|r| r.revision),
             Some(crate::duet::target().revision),
             Some(crate::duet::target().files.iter().map(|f| f.1).sum()),
+        ),
+        "dettato" => (
+            crate::dettato::installed_release(home).map(|r| r.revision),
+            Some(crate::dettato::target().revision),
+            Some(crate::dettato::target().files.iter().map(|f| f.1).sum()),
         ),
         "mobimml-piano" => (
             crate::mobimml_piano::installed_release(home).map(|r| r.revision),

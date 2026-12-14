@@ -261,6 +261,14 @@ impl EngineBackend for RuntimeEngine {
             report.audio_source = Some(path_text(&output.retained));
             report.audio_source_format = Some(output.format);
             let model_id = match context.model_service.as_deref() {
+                Some("dettato") => {
+                    if hound::WavReader::new(std::io::Cursor::new(input))
+                        .is_ok_and(|reader| reader.spec().sample_rate < 40_000)
+                    {
+                        report.losses.push("Dettato skipped drum detection because the WAV sample rate is below 40 kHz".into());
+                    }
+                    "dettato"
+                }
                 Some("mobimml-piano") => "mobimml-piano",
                 Some(service) if super::model_services::muscriptor_variant(service).is_some() => {
                     "muscriptor"

@@ -96,6 +96,11 @@ transcription**. MCP and CLI cannot change settings. Notify the user before
 sending audio to a remote service. Wait for one job to finish before trying
 another.
 
+Dettato assigns instruments automatically. Check the track labels and drum hits
+before extracting a part. Sources below 40 kHz skip drum detection, and
+upsampling cannot recover the missing frequencies. For a known ensemble,
+MuScriptor accepts instrument hints.
+
 For part extraction, verify that the service supports multi-instrument
 transcription and part selection. Apply `midiNotation.partSelection` to the
 transcribed MIDI as above. Supply `audioOptions.instruments` only if the
