@@ -1,109 +1,73 @@
-# Project architecture
+# Architecture
 
-Ossia is a local-first score editor. Rust owns the core; Vite + React owns the
-browser library and score pages; Tauri owns the management window.
-`packages/desktop/src-tauri` is the shipping app entry. It dispatches CLI
-subcommands and internal workers without creating a Tauri window and starts
-the GUI when no subcommand is given.
+Ossia is a local-first score editor. One Rust backend owns each data directory,
+its library and its running jobs. Browser pages use HTTP. CLI and MCP clients
+use IPC and can start the backend on demand. Closing a page or MCP connection
+leaves compilation running.
 
-- `packages/ossia-types`: shared DTOs, typed identifiers, error codes and
-  protocol/schema versions.
-- `packages/ossia-process`: cross-platform subprocess tree supervision.
-- `packages/ossia-log`: local, bounded diagnostic event recording.
-- `packages/ossia-score`: pure in-memory analysis. It must not use files, a
-  database, the network or LilyPond processes, and must not depend on Tauri.
-- `packages/ossia-midi-notation`: in-memory performance MIDI interpretation,
-  meter inference, quantization and MusicXML generation; model inference and
-  process management belong to other crates.
-- `packages/ossia-musicxml2ly`: default in-memory MusicXML to LilyPond
-  converter. `ossia-engine` runs it in a supervised worker for imported and
-  generated MusicXML. LilyPond's `musicxml2ly` is available by explicit request.
-- `packages/ossia-engine`: bundled LilyPond toolchain, conversion/compilation,
-  process supervision and render artifacts.
-- `packages/ossia-library`: SQLite, content-addressed snapshots, the public
-  `score.ly`, edit ownership, versions and recovery.
-- `packages/ossia-backend`: single-instance local backend, IPC, HTTP, jobs,
-  file watching, document contexts/events, CLI and MCP.
-- `packages/ossia-models`: shared model adapters, input preprocessing, execution
-  and output validation, used by the backend, desktop and standalone API.
-- `packages/ossia-api`: standalone HTTP model service with authentication and a
-  persistent job queue; currently it exposes Audiveris OMR.
-- `packages/ossia-integrations`: Agent host detection and integration lifecycle;
-  it stays independent of the backend's HTTP/IPC implementation.
-- `packages/ui`: browser library (`index.html`) and score (`scores.html`) pages,
-  plus the management entry (`main.html`); it owns display and interaction,
-  not parsing or version state.
-- `packages/ossia-integrations/resources`: embedded Skill, score templates,
-  icon and DSH resources. Host adapters construct their plugin configuration.
-- `packages/ossia-backend/resources/guide.md` and `resources/guide/`: embedded
-  Agent workflow guide and topic documents.
-- `packages/ossia-backend/resources/skills/`: built-in task skills. Keep
-  `SKILL.md`, `SKILL.zh-CN.md`, and the catalog and demos in `index.toml` in sync.
-  The integration Skill directs agents to the guide and the skill catalog.
+## Application packages
 
-Allowed dependency direction:
-`ossia-types` → `ossia-score` → `ossia-engine` → `ossia-library` →
-`ossia-backend`; dependencies within that chain point to earlier crates.
-`ossia-midi-notation` depends on `ossia-types` and is used by `ossia-engine`.
-`ossia-process` is shared by the engine, models and backend; `ossia-log` is
-used by the backend and API. `ossia-integrations` depends on `ossia-types`;
-`ossia-models` depends on `ossia-types` and `ossia-process`. Both are used by
-the backend and desktop. `ossia-api` uses types, models and logging independently
-of the backend. One backend instance owns each data directory.
+- `packages/desktop/src-tauri` ships one executable. It dispatches CLI commands and
+  internal workers without initializing the GUI. With no subcommand it starts
+  the Tauri management app.
+- `packages/ui` uses React and Vite for the browser library, score pages and management
+  window. Only the `management` window has Tauri privileges.
+- `ossia-api` runs a standalone HTTP model service. PDF and image transcription
+  can send source files to a configured remote OMR service.
 
-The browser pages talk to the backend over HTTP, which listens on loopback by
-default and can be configured for LAN access. CLI operations and MCP call the
-same backend operations over IPC and start the resident backend on demand.
-Closing a page or MCP connection does not stop compilation. Browser pages have
-no Tauri privileges; only the `management` window does.
-PDF and image transcription can send source files to a configured remote OMR
-service; the desktop updater also accesses the network.
+## Rust core
 
-# Cross-layer contracts
+Within this list, crates may depend only on earlier entries.
 
-- Rust owns shared frontend types. Edit definitions in `packages/ossia-types`,
-  register new exports in `packages/ossia-types/src/bin/generate-types.rs`, then
-  run `pnpm generate:types`; never edit
-  `packages/ui/src/generated/protocol.ts` by hand.
-- Shared translations in `packages/ossia-types/resources/i18n.json` are also
-  generated into `protocol.ts` as `sharedMessages` for the UI. After editing
-  them, run `pnpm generate:types`; use `pnpm check:types` to verify the result.
-- MCP tool schemas are generated from `ossia_backend::mcp::tools()`; run
-  `pnpm generate:mcp`; never edit
-  `tests/fixtures/contracts/mcp-tools.json` by hand.
-- A Tauri command needs a function in
-  `packages/desktop/src-tauri/src/lib.rs`, an entry in
-  `tauri::generate_handler!`, the same command in `AppManifest::commands` in
-  `packages/desktop/src-tauri/build.rs`, and an `allow-<command>` grant in
-  `packages/desktop/src-tauri/capabilities/default.json`. Keep it scoped to the
-  `management` window.
+1. `ossia-types` defines shared requests, results, identifiers and protocol versions.
+2. `ossia-score` analyzes LilyPond source, SVG geometry and MIDI playback.
+3. `ossia-engine` supervises conversion workers and runs LilyPond to render scores.
+4. `ossia-library` manages SQLite, source snapshots, edit ownership, versions
+   and recovery.
+5. `ossia-backend` coordinates jobs, file watching and document events. HTTP,
+   IPC, CLI and MCP share the same backend operations.
 
-# Development and verification
+## Conversion and shared services
 
-- `pnpm run setup` installs dependencies and downloads the LilyPond engine and
-  documentation. `pnpm dev:desktop` starts the development app, which uses
-  the repository's `.ossia` directory, separate from the release app.
-- Select checks for the change: `pnpm check`, `cargo test -p <crate>`,
-  `pnpm test:ui` for browser tests, and `pnpm test:ui:native` for tests using
-  the real backend. `cargo test` alone uses the workspace default members, not
-  every crate; select other crates explicitly or use `--workspace`.
-- Use `pnpm check:types` and `pnpm check:mcp` to check generated contracts
-  without rewriting them. `pnpm build:ui` builds the browser entries.
-- For score rendering, playback, selection, Jianpu or MusicXML changes, see
-  [docs/verify.md](docs/verify.md) for the relevant fixture suites, engine
-  prerequisites and native integration tests. Rebuild and restart the backend
-  after Rust changes when testing through a running app or HTTP API.
-- For transcription, MIDI notation or converter quality comparisons, see
-  [benchmarks/README.md](benchmarks/README.md). Use a separate directory under
-  `.bench/` for each run and review summaries before updating tracked reports.
-- Group related changes into focused commits; commit unrelated changes
-  separately, even when they were made during the same task.
+- `ossia-midi-notation` infers meter and quantizes performance MIDI into MusicXML.
+- `ossia-musicxml2ly` converts MusicXML to LilyPond by default. Keep both
+  conversion algorithms and `ossia-score` in memory, free of file, database,
+  network, process and Tauri access.
+- `ossia-models` handles model inputs, inference and output validation for the
+  backend, desktop and standalone API.
+- `ossia-integrations` detects Agent hosts and installs the integration Skill.
+  The backend embeds the workflow guide and task skills.
+- `ossia-process` supervises subprocess trees. `ossia-log` records bounded
+  diagnostic logs.
 
-# Required reading
+Keep `ossia-integrations`, `ossia-models` and `ossia-api` independent of
+`ossia-backend`.
 
-- For score terminology, see [GLOSSARY.md](GLOSSARY.md).
-- Before changing code, follow [docs/coding.md](docs/coding.md).
-- Before changing the updater, follow [docs/self-update.md](docs/self-update.md).
-- For release procedures, follow [docs/releasing.md](docs/releasing.md).
-- When writing a commit message, follow
-  [.github/COMMIT_MESSAGE_INSTRUCTIONS.md](.github/COMMIT_MESSAGE_INSTRUCTIONS.md).
+# Cross-file contracts
+
+- Never hand-edit `packages/ui/src/generated/protocol.ts`. Register new exports
+  in `packages/ossia-types/src/bin/generate-types.rs`. Run `pnpm generate:types`
+  after changing shared types or `packages/ossia-types/resources/i18n.json`.
+- After changing `ossia_backend::mcp::tools()`, regenerate
+  `tests/fixtures/contracts/mcp-tools.json` with `pnpm generate:mcp`.
+- `pnpm check` rewrites generated types. Use `pnpm check:types` and
+  `pnpm check:mcp` to verify generated files without rewriting them.
+- Tauri commands require matching handler, manifest and permission entries.
+  Follow [Native commands](packages/desktop/README.md#native-commands).
+- In `packages/ossia-backend/resources/skills/`, keep `SKILL.md`,
+  `SKILL.zh-CN.md` and the catalog entries and demos in `index.toml` in sync.
+
+# Working in this repository
+
+- Before changing code, follow [coding conventions](docs/coding.md). Use the
+  [glossary](GLOSSARY.md) for score terminology.
+- Bare `cargo test` covers only workspace default members. Select other crates
+  with `cargo test -p <crate>`. Rebuild and restart the resident backend before
+  testing Rust changes through the app or HTTP.
+- Use [score verification](docs/verify.md) for rendering, playback, selection,
+  Jianpu and MusicXML changes. Follow the [benchmark guide](benchmarks/README.md)
+  for quality comparisons and review summaries before updating tracked reports.
+- Read the [updater guide](docs/self-update.md) before changing the updater.
+  Follow the [release guide](docs/releasing.md) for releases.
+- Commit unrelated changes separately and follow the
+  [commit message rules](.github/COMMIT_MESSAGE_INSTRUCTIONS.md).
