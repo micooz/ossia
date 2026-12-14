@@ -199,3 +199,11 @@ fn unpitched_identity_and_sample_compatibility_are_independent_of_kit_names() {
         }
     }
 }
+
+#[test]
+fn ipc_preserves_a_successful_null_edit_result() {
+    let ended: RpcResponse = serde_json::from_value(json!({"result": null})).unwrap();
+    assert_eq!(ended.result, Some(Value::Null));
+    let missing: RpcResponse = serde_json::from_value(json!({})).unwrap();
+    assert!(missing.result.is_none());
+}
