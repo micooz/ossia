@@ -1,6 +1,6 @@
 //! Compare decoded pulse levels using activation contrast and performed subdivisions.
 
-use crate::{PerformanceNote, PulseCandidates, PulseTrack};
+use crate::{PulseCandidates, PulseTrack};
 use ossia_types::{BEAT_THIS_FPS, BEAT_THIS_NORMAL_VIEW};
 
 const WINDOW: usize = 8;
@@ -13,7 +13,7 @@ struct Candidate {
 
 // Compare the same pulses across views around the recording's natural
 // speed. The outermost time stretches can change the perceived beat level.
-fn peaks(time: f64, channel: usize, views: &[Vec<[f32; 2]>]) -> [f64; 3] {
+pub(super) fn peaks(time: f64, channel: usize, views: &[Vec<[f32; 2]>]) -> [f64; 3] {
     let frame = (time * BEAT_THIS_FPS).round_ties_even() as usize;
     std::array::from_fn(|i| {
         let view = &views[BEAT_THIS_NORMAL_VIEW + i - 1];
@@ -184,12 +184,10 @@ pub(super) fn compete(
     candidates: &PulseCandidates,
     track: &PulseTrack,
     compound: bool,
-    notes: &[PerformanceNote],
+    attacks: &[f64],
     views: &[Vec<[f32; 2]>],
 ) -> (Option<PulseTrack>, bool) {
     let evidence: Vec<_> = track.beats.iter().map(|&t| peaks(t, 0, views)).collect();
-    let mut attacks: Vec<_> = notes.iter().map(|n| n.start_seconds).collect();
-    attacks.sort_by(f64::total_cmp);
     let best = [2, 3]
         .into_iter()
         .filter_map(|d| candidate(&evidence, d))
@@ -206,7 +204,7 @@ pub(super) fn compete(
             if beats.windows(2).filter(|p| p[1] - p[0] <= 1.6).count() * 4 < n * 3 {
                 return None;
             }
-            let slots = subdivisions(&beats, &attacks);
+            let slots = subdivisions(&beats, attacks);
             let aligned = if c.division == 2 {
                 slots.halves
             } else {
@@ -218,11 +216,11 @@ pub(super) fn compete(
         .max_by(|a, b| a.0.total_cmp(&b.0));
     let faster_candidate = [&candidates.adaptive, &candidates.meter, &candidates.guarded]
         .into_iter()
-        .filter_map(|other| finer(track, other, &attacks, views).map(|score| (score, other)))
+        .filter_map(|other| finer(track, other, attacks, views).map(|score| (score, other)))
         .max_by(|a, b| a.0.total_cmp(&b.0));
     if let Some((score, faster)) = faster_candidate {
         if best.as_ref().is_none_or(|b| score > b.0) {
-            let slots = subdivisions(&faster.beats, &attacks);
+            let slots = subdivisions(&faster.beats, attacks);
             let dotted = !slots.mixed
                 && slots.thirds > slots.halves
                 && slots.thirds * 2 >= faster.beats.len() - 1;
@@ -232,10 +230,7 @@ pub(super) fn compete(
     let Some((_, beats, slots)) = best else {
         // A mixture of straight beats and triplet runs can produce
         // strong ternary evidence without a change of quarter length.
-        return (
-            None,
-            compound && !subdivisions(&track.beats, &attacks).mixed,
-        );
+        return (None, compound && !subdivisions(&track.beats, attacks).mixed);
     };
     let dotted = !slots.mixed && slots.thirds > slots.halves;
     // Fast-track bar labels may now fall between beats. Preserve only

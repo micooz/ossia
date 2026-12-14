@@ -33,7 +33,13 @@ pub fn infer_meter_grid(
         PulseChoice::Guarded => &candidates.guarded,
     };
     let probabilities = meter_probabilities(views)?;
-    let (alternative, compound) = super::scale::compete(candidates, track, compound, notes, views);
+    let mut times: Vec<_> = notes.iter().map(|n| n.start_seconds).collect();
+    times.sort_by(f64::total_cmp);
+    let regular = super::accents::regular_track(track, candidates, &times)?;
+    let (alternative, compound) = match regular {
+        Some((track, dotted)) => (Some(track), dotted),
+        None => super::scale::compete(candidates, track, compound, &times, views),
+    };
     let track = alternative.as_ref().unwrap_or(track);
     let beats = opening_pulses(&track.beats, notes)?;
     let local = local_intervals(&beats)?;
@@ -96,6 +102,17 @@ pub fn infer_meter_grid(
     let last = (first + 2)
         .max(beats.partition_point(|t| *t < last_attack))
         .min(beats.len() - 1);
+    // An isolated early detection can otherwise anchor the entire piece
+    // to the pickup. Require a stronger onset and three agreeing bars.
+    if trusted
+        && marks[0] >= first
+        && marks[1] < first + dominant
+        && marks[1..5].windows(2).all(|w| w[1] - w[0] == dominant)
+        && strong[marks[0]] < 0.0
+        && strong[marks[1]] > 0.0
+    {
+        marks.remove(0);
+    }
     let mut anchor = None;
     let mut extra_pulse = vec![false; beats.len()];
     if trusted && !compound && changes.is_empty() {
@@ -209,7 +226,13 @@ pub fn infer_meter_grid(
         arrivals: &arrivals,
     };
     let (bars, _) = solve_meter_path(&input)?;
-    build_meter_grid(&beats, &bars, notes)
+    let mut meter = build_meter_grid(&beats, &bars, notes)?;
+    // Pair only complete groups. Keep the original opening tempo and pickup
+    // instead of interpolating them again across twice as many beats.
+    if bars[0].pulse < first + 2 && super::accents::pair_simple_bars(&bars, &beats, &times, views) {
+        meter.signatures[0].numerator = 4;
+    }
+    Ok(meter)
 }
 
 #[cfg(test)]
