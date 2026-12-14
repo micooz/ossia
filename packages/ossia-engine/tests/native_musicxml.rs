@@ -1330,3 +1330,86 @@ fn exports_devnull_playback_tempos_at_score_positions() {
         [(0, 0, "132"), (0, divisions * 3 / 2, "90"), (1, 0, "108")]
     );
 }
+
+#[test]
+#[ignore = "requires native LilyPond 2.26.0"]
+fn exports_sustain_pedal_per_staff_with_precise_playback_offsets() {
+    let root = PathBuf::from(std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").unwrap());
+    let work = tempfile::tempdir().unwrap();
+    let run = RunContext::default();
+    let engine = Engine::verify(&root, &work.path().join("scratch"), &run).unwrap();
+    let source = r#"\version "2.26.0"
+\score {
+  \new PianoStaff <<
+    \new Staff <<
+      \new Voice { c''1 d''1 }
+      \new Voice { s4*7/11 <>\sustainOn s4*37/11 <>\sustainOff <>\sustainOn s2 <>\sustainOff }
+    >>
+    \new Staff { \clef bass c1\sustainOn d1\sustainOff }
+  >>
+  \layout {}
+}"#;
+    let xml = export(&engine, source, &run);
+    validate_schema(&xml, work.path(), "sustain");
+    let doc = Document::parse(std::str::from_utf8(&xml).unwrap()).unwrap();
+    let part = named(doc.root_element(), "part")[0];
+    let bars = named(part, "measure");
+    let divisions: i64 = value(named(bars[0], "attributes")[0], "divisions")
+        .parse()
+        .unwrap();
+    let mut pedals = Vec::new();
+    for (bar, measure) in bars.iter().enumerate() {
+        for mark in measure.descendants().filter(|n| n.has_tag_name("pedal")) {
+            let direction = mark.parent().unwrap().parent().unwrap();
+            let offset = named(direction, "offset").first().map_or(0, |n| {
+                assert_eq!(n.attribute("sound"), Some("yes"));
+                n.text().unwrap().parse::<i64>().unwrap()
+            });
+            let staff = value(direction, "staff");
+            let kind = mark.attribute("type").unwrap();
+            assert_eq!(mark.attribute("number"), Some(staff));
+            assert_eq!(
+                named(direction, "sound")[0].attribute("damper-pedal"),
+                Some(if kind == "start" { "yes" } else { "no" })
+            );
+            pedals.push((staff, bar, offset, kind));
+        }
+    }
+    pedals.sort_by_key(|&(staff, bar, offset, _)| (staff, bar, offset));
+    assert_eq!(
+        pedals,
+        [
+            ("1", 0, divisions * 7 / 11, "start"),
+            ("1", 1, 0, "stop"),
+            ("1", 1, 0, "start"),
+            ("1", 1, divisions * 2, "stop"),
+            ("2", 0, 0, "start"),
+            ("2", 1, 0, "stop"),
+        ]
+    );
+
+    let reimported =
+        ossia_musicxml2ly::convert(std::str::from_utf8(&xml).unwrap(), Default::default()).unwrap();
+    let playback = |text: &str, name: &str| {
+        let snapshot = SourceSnapshot::new(DocumentId::new(), text.as_bytes().to_vec()).unwrap();
+        let assets = work.path().join(name);
+        let rendered = engine
+            .compile(
+                &snapshot,
+                &ossia_engine::CompileOptions {
+                    formats: vec![ossia_engine::RenderFormat::Midi],
+                    point_and_click: false,
+                },
+                &assets,
+                &run,
+            )
+            .unwrap();
+        let bytes = std::fs::read(assets.join(rendered.midi.unwrap().path)).unwrap();
+        let mut midi = ossia_score::parse_midi(&bytes).unwrap();
+        midi.sustain.sort_by_key(|e| (e.time, e.channel));
+        (midi.division, midi.sustain)
+    };
+    let before = playback(source, "before");
+    assert_eq!(before.1.len(), pedals.len());
+    assert_eq!(playback(&reimported, "after"), before);
+}

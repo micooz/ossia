@@ -251,6 +251,7 @@
       (ossia-xml-emit 'articulation-event (ly:translator-context e) event
                        (ly:event-property event 'articulation-type "")))
      (tuplet-span-event . ossia-xml-tuplet)
+     (sustain-event . ossia-xml-span)
      (absolute-dynamic-event . ossia-xml-dynamic)
      (crescendo-event . ossia-xml-span)
      (decrescendo-event . ossia-xml-span)

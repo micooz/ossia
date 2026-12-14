@@ -141,7 +141,7 @@ pub(super) fn encode(score: &Score, run: &RunContext) -> Result<Vec<u8>> {
             }
             for (staff_index, staff) in part.staves.iter().enumerate() {
                 for (time, voice, target, direction) in
-                    staff.dynamics.iter().filter(|(time, _, _, _)| {
+                    staff.directions.iter().filter(|(time, _, _, _)| {
                         (measure.from..measure.to).contains(time)
                             || (*time == measure.to && index + 1 == score.measures.len())
                     })
@@ -476,6 +476,21 @@ fn write_direction(
     xml.start("direction", &[("placement", "below")])?;
     xml.start("direction-type", &[])?;
     match direction {
+        Direction::Sustain(down) => {
+            if staff > 16 {
+                return Err(AppError::unsupported(
+                    "MusicXML supports at most 16 numbered pedal lines",
+                ));
+            }
+            xml.empty(
+                "pedal",
+                &[
+                    ("type", if *down { "start" } else { "stop" }),
+                    ("number", &staff.to_string()),
+                    ("line", "yes"),
+                ],
+            )?;
+        }
         Direction::Dynamic(value) => {
             xml.start("dynamics", &[])?;
             match value.as_str() {
@@ -496,9 +511,19 @@ fn write_direction(
         }
     }
     xml.end("direction-type")?;
-    emit_offset(xml, offset)?;
-    xml.value("voice", voice)?;
+    if matches!(direction, Direction::Sustain(_)) {
+        playback_offset(xml, offset)?;
+    } else {
+        emit_offset(xml, offset)?;
+        xml.value("voice", voice)?;
+    }
     xml.value("staff", staff)?;
+    if let Direction::Sustain(down) = direction {
+        xml.empty(
+            "sound",
+            &[("damper-pedal", if *down { "yes" } else { "no" })],
+        )?;
+    }
     xml.end("direction")
 }
 

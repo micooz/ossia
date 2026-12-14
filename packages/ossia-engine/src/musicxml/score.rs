@@ -36,10 +36,11 @@ pub(super) struct Staff {
     pub keys: BTreeMap<Tick, Key>,
     pub transpositions: BTreeMap<Tick, (i64, i64)>,
     pub voices: Vec<Voice>,
-    pub dynamics: Vec<(Tick, usize, usize, Direction)>,
+    pub directions: Vec<(Tick, usize, usize, Direction)>,
 }
 
 pub(super) enum Direction {
+    Sustain(bool),
     Dynamic(String),
     Wedge(&'static str),
 }
@@ -252,7 +253,7 @@ impl Score {
                                 .staff_changes
                                 .insert((event.time, event.grace), index + 1);
                         }
-                        staff.dynamics.extend(
+                        staff.directions.extend(
                             directions(context_events, end.time)?.into_iter().map(
                                 |(time, direction)| {
                                     (
@@ -279,7 +280,7 @@ impl Score {
                 .values()
                 .filter(|c| c.parent == group && c.kind == "Dynamics")
             {
-                staves[0].dynamics.extend(
+                staves[0].directions.extend(
                     directions(
                         streams.get(&ctx.id).map(Vec::as_slice).unwrap_or(&[]),
                         end.time,
@@ -349,6 +350,13 @@ fn directions(events: &[&Event], end: Tick) -> Result<Vec<(Tick, Direction)>> {
     let mut active = false;
     for event in events {
         match event.kind.as_str() {
+            "sustain-event" => {
+                let (side,): (i8,) = event.fields()?;
+                if !matches!(side, -1 | 1) {
+                    return Err(invalid_events());
+                }
+                result.push((event.time, Direction::Sustain(side == -1)));
+            }
             "dynamic" => {
                 let (value,): (String,) = event.fields()?;
                 if active {
