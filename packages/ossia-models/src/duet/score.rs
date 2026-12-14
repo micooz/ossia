@@ -43,6 +43,57 @@ pub struct DuetScore {
     pub conflicting_bars: usize,
 }
 
+// Broad quarter-note bounds for inferred piano performance. A shorter
+// interval than this permits is usually a split chord, not a new pulse.
+const MIN_BPM: f64 = 15.;
+const MAX_BPM: f64 = 360.;
+const TOLERANCE: f64 = 0.030;
+
+fn plausible(left: (u64, f64), right: (u64, f64)) -> bool {
+    let beats = (right.0 - left.0) as f64 / 480.;
+    let elapsed = right.1 - left.1;
+    (60. * beats / MAX_BPM..=60. * beats / MIN_BPM).contains(&elapsed)
+}
+
+// When two attacks cannot both fit, keep the one better supported by
+// the surrounding span. Never delete score notes or the two endpoints.
+fn filter_attacks(points: &[(u64, f64)]) -> Vec<(u64, f64)> {
+    let mut kept = vec![points[0]];
+    for (i, &right) in points.iter().enumerate().skip(1) {
+        let left = kept[kept.len() - 1];
+        if !plausible(left, right) {
+            let previous = kept
+                .iter()
+                .rev()
+                .nth(1)
+                .copied()
+                .filter(|&p| plausible(p, right));
+            let next = points.get(i + 1).copied().filter(|&n| plausible(left, n));
+            match (previous, next) {
+                (Some(previous), Some(next)) => {
+                    let residual = |(tick, seconds): (u64, f64)| {
+                        let fraction = (tick - previous.0) as f64 / (next.0 - previous.0) as f64;
+                        (seconds - previous.1 - fraction * (next.1 - previous.1)).abs()
+                    };
+                    if residual(left) <= residual(right) {
+                        continue;
+                    }
+                    kept.pop();
+                }
+                (Some(_), None) => {
+                    kept.pop();
+                }
+                (None, Some(_)) => continue,
+                // No local repair. Bound this interval in the fit instead
+                // of discarding distant anchors to explain a long pause.
+                (None, None) => {}
+            }
+        }
+        kept.push(right);
+    }
+    kept
+}
+
 impl DuetScore {
     // Each predicted note retains its performance identity, even across staves
     // and inference windows. A rolled chord contributes one median attack.
@@ -72,6 +123,7 @@ impl DuetScore {
         if points.len() < 2 {
             return Ok(Vec::new());
         }
+        let mut points = filter_attacks(&points);
         // Account for written opening rests, but don't convert recording
         // pre-roll into a delay when the score starts with an attack.
         if points[0].0 > 0 && points[0].1 > 0.0 {
@@ -83,9 +135,8 @@ impl DuetScore {
         while start + 1 < points.len() {
             // Keep one integer LilyPond tempo as long as every attack fits
             // within 30 ms. This absorbs onset jitter without cumulative drift.
-            const TOLERANCE: f64 = 0.030;
-            let mut slowest = 4.0_f64; // MIDI has a 24-bit microseconds-per-quarter field.
-            let mut fastest = 60_000_000.0_f64;
+            let mut slowest = MIN_BPM;
+            let mut fastest = MAX_BPM;
             let mut end = start;
             let mut bpm = 0;
             for (index, &(tick, seconds)) in points.iter().enumerate().skip(start + 1) {

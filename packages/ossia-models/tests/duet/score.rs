@@ -111,3 +111,79 @@ fn long_performances_do_not_accumulate_integer_tempo_rounding_error() {
         elapsed += 60. / f64::from(tempos[active].1);
     }
 }
+
+#[test]
+fn a_nearly_simultaneous_pair_cannot_force_a_tempo_spike() {
+    let score = assemble_score(&[
+        record(0, 0, 0),
+        record(1, 0, 1),
+        record(2, 0, 2),
+        record(3, 0, 3),
+    ])
+    .unwrap();
+    for starts in [[0., 0.5, 0.501, 1.5], [0., 0.999, 1., 1.5]] {
+        let tempos = score.playback_tempos(&performance(&starts)).unwrap();
+        assert_eq!(tempos, [(0, 120)]);
+    }
+}
+
+#[test]
+fn an_unrepresentable_final_pause_does_not_retime_the_whole_piece() {
+    let score = assemble_score(&[
+        record(0, 0, 0),
+        record(1, 0, 1),
+        record(2, 0, 2),
+        record(3, 0, 3),
+    ])
+    .unwrap();
+    let notes = performance(&[0., 0.5, 1., 14.]);
+    assert_eq!(
+        score.playback_tempos(&notes).unwrap(),
+        [(0, 120), (960, 15)]
+    );
+}
+
+#[test]
+fn sustained_tempo_changes_are_not_treated_as_outliers() {
+    let score = assemble_score(
+        &(0..10)
+            .map(|i| record(i, i as i64 / 4, i as i64 % 4))
+            .collect::<Vec<_>>(),
+    )
+    .unwrap();
+    let mut starts = vec![0.];
+    for tempo in [60., 60., 60., 208., 208., 208., 72., 72., 72.] {
+        starts.push(starts.last().unwrap() + 60. / tempo);
+    }
+    assert_eq!(
+        score.playback_tempos(&performance(&starts)).unwrap(),
+        [(0, 60), (1440, 208), (2880, 72)]
+    );
+}
+
+#[test]
+fn local_repairs_are_independent_of_tempo_delay_and_position() {
+    let records: Vec<_> = (0..24)
+        .map(|i| record(i, i as i64 / 4, i as i64 % 4))
+        .collect();
+    let score = assemble_score(&records).unwrap();
+    for bpm in [32, 73, 119, 179, 250, 318] {
+        for delay in [0., 0.47, 4.625] {
+            let starts: Vec<_> = (0..24)
+                .map(|i| delay + f64::from(i) * 60. / f64::from(bpm))
+                .collect();
+            for i in 1..starts.len() - 1 {
+                for displaced in [starts[i - 1] + 0.001, starts[i + 1] - 0.001] {
+                    let mut notes = performance(&starts);
+                    notes[i].start_seconds = displaced;
+                    notes[i].end_seconds = displaced + 0.2;
+                    assert_eq!(
+                        score.playback_tempos(&notes).unwrap(),
+                        [(0, bpm)],
+                        "bpm={bpm} delay={delay} i={i}"
+                    );
+                }
+            }
+        }
+    }
+}

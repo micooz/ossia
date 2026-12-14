@@ -13,8 +13,15 @@ voices. The score requires review.
 
 Playback uses a tempo map inferred from aligned performance and score attacks.
 Each chord contributes its median attack time. Grace notes do not set the tempo.
-One integer tempo covers consecutive attacks within 30 ms where possible.
-With fewer than two distinct attacks Ossia uses the initial MIDI tempo.
+When an interval falls outside 15–360 quarter notes per minute, the fit
+checks whether either neighboring span can bridge it. If both can, it
+keeps the attack closer to the local linear interpolation. The notes
+themselves remain in the score.
+
+One integer tempo covers consecutive anchors within 30 ms where possible.
+Unresolvable intervals use the nearest tempo within those bounds, so very
+long pauses or extreme tempi can still differ from the performance. With
+fewer than two distinct attacks Ossia uses the initial MIDI tempo.
 
 The Rust adapter and vocabulary derive from the MIT-licensed DuET inference
 implementation; see `LICENSE.upstream`. The separately distributed model
