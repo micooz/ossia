@@ -136,6 +136,23 @@ revision, with the selected variant subdirectory for MuScriptor.
   --audio-service muscriptor-small-fp32 --audio-model-dir /path/to/muscriptor/REVISION/small-fp32
 ```
 
+For Dettato, reuse the unconditioned GuitarSet recordings and references.
+Set `DETTATO_DIR` to the installed revision directory under
+`models/audio/dettato`. Leave instrument hints unset. These recordings are
+16 kHz, so the comparison measures pitched notes only. Check track labels
+separately and use recordings at 40 kHz or above for drum evaluation.
+
+```sh
+mkdir -p .bench/dettato
+jq 'map(.modelService = "dettato")' \
+  benchmarks/cases/audio/muscriptor/corpus-guitarset-unconditioned.json \
+  > .bench/dettato/guitarset.json
+.bench/midi-venv/bin/python benchmarks/cases/run.py \
+  --manifest .bench/dettato/guitarset.json \
+  --data-dir benchmarks/dataset/data --output-dir .bench/dettato/guitarset-run \
+  --audio-service dettato --audio-model-dir "$DETTATO_DIR"
+```
+
 [audio_metrics.py](audio_metrics.py) scores transcription and final playback
 separately in seconds. A performance reference cannot verify written rhythm.
 Use `--pedal-reference key-release` only for references with verified

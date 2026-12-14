@@ -11,7 +11,7 @@
 - The `ossia-benchmarks` Rust crate builds the OMR profiling and comparison
   binaries with their respective model features.
 - Audio baselines evaluate WAV-to-score routes for
-  [MobiMML Piano](cases/audio/mobimml-piano/README.md) and [MuScriptor](cases/audio/muscriptor/README.md).
+  [Dettato](pipeline/README.md#audio-inputs), [MobiMML Piano](cases/audio/mobimml-piano/README.md) and [MuScriptor](cases/audio/muscriptor/README.md).
 - `cases/audio/muscriptor/decoder/benchmark_decoder.py` measures ONNX decoder load time, CPU
   inference time and peak memory. Its dependencies are listed in
   [`packages/ossia-models/src/muscriptor/scripts/requirements.lock`](../packages/ossia-models/src/muscriptor/scripts/requirements.lock).

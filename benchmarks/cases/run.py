@@ -92,14 +92,16 @@ def run_corpus(manifest, data_dir, output_dir, cli, engine, static, port, beat_m
             preferences["duetEnabled"] = True
         audio_hashes = None
         if audio_model:
-            family = "mobimml-piano" if audio_service == "mobimml-piano" else "muscriptor"
+            family = "muscriptor" if audio_service.startswith("muscriptor-") else audio_service
             target = Path(home) / "models/audio" / family / audio_model.name
             if audio_service.startswith("muscriptor-") and audio_service != "muscriptor-medium-int4":
                 target = Path(home) / "models/audio" / family / audio_model.parent.name / audio_model.name
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copytree(audio_model, target)
             audio_hashes = {p.name: digest(p) for p in sorted(target.iterdir()) if p.is_file()}
-            if family == "mobimml-piano":
+            if family == "dettato":
+                preferences["dettatoEnabled"] = True
+            elif family == "mobimml-piano":
                 preferences["mobimmlPianoEnabled"] = True
             else:
                 preferences["muscriptorEnabled"] = True
@@ -234,7 +236,7 @@ def main():
     parser.add_argument("--beat-model-dir", type=Path, help="installed Beat This! revision directory")
     parser.add_argument("--duet-model-dir", type=Path, help="installed DuET revision directory")
     parser.add_argument("--audio-model-dir", type=Path, help="installed transcription revision directory")
-    parser.add_argument("--audio-service", choices=("mobimml-piano", "muscriptor-small-fp32", "muscriptor-medium-int4", "muscriptor-medium-fp16", "muscriptor-medium-fp8"))
+    parser.add_argument("--audio-service", choices=("dettato", "mobimml-piano", "muscriptor-small-fp32", "muscriptor-medium-int4", "muscriptor-medium-fp16", "muscriptor-medium-fp8"))
     parser.add_argument("--timeout", type=float, default=600, help="Maximum seconds for each queued or running job")
     parser.add_argument("--pedal-reference", choices=("key-release",), help="Reference MIDI note-offs represent key releases")
     parser.add_argument("--converter", choices=("lilypond", "ossia"), default=DEFAULT_CONVERTER, help="MusicXML converter used by the product import")
