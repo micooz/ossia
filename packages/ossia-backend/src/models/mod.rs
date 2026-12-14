@@ -3,6 +3,7 @@ pub mod audiveris;
 pub mod beat_this;
 pub mod copisteria;
 pub mod dependency_updates;
+pub mod dettato;
 pub mod duet;
 pub mod homr;
 pub mod mobimml_piano;

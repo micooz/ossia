@@ -24,12 +24,7 @@ pub const FILES: [(&str, u64, &str); 3] = [
     ),
 ];
 
-/// A compatible managed export.
-pub struct Release {
-    pub repository: &'static str,
-    pub revision: &'static str,
-    pub files: &'static [(&'static str, u64, &'static str)],
-}
+pub use super::audio_models::Release;
 
 /// Supported exports, oldest first.
 pub const RELEASES: &[Release] = &[Release {
@@ -38,27 +33,21 @@ pub const RELEASES: &[Release] = &[Release {
     files: &FILES,
 }];
 
-/// Export selected for installation.
+pub const BUNDLE: super::audio_models::Bundle = super::audio_models::Bundle {
+    id: "duet",
+    releases: RELEASES,
+};
+
 pub fn target() -> &'static Release {
-    &RELEASES[RELEASES.len() - 1]
+    BUNDLE.target()
 }
 
-/// Installed compatible export.
 pub fn installed_release(home: &Path) -> Option<&'static Release> {
-    if !crate::audio_models::supported() {
-        return None;
-    }
-    RELEASES.iter().rev().find(|release| {
-        release.files.iter().all(|(name, size, _)| {
-            std::fs::metadata(release_dir(home, release).join(name))
-                .is_ok_and(|m| m.is_file() && m.len() == *size)
-        })
-    })
+    BUNDLE.installed_release(home)
 }
 
-/// Directory of an export.
 pub fn release_dir(home: &Path, release: &Release) -> PathBuf {
-    crate::model_paths::audio(home, "duet").join(release.revision)
+    BUNDLE.release_dir(home, release)
 }
 
 /// Path for the verified model files.

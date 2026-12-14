@@ -3,6 +3,10 @@
     "zh-CN": "拍点检测模型，用于提升 Ossia 内置 MIDI 到可读 MusicXML 乐谱算法的转写效果。",
     "en-US": "A beat detection model that improves Ossia's built-in algorithm for converting MIDI into readable MusicXML scores."
   },
+  "dettatoDescription": {
+    "zh-CN": "多乐器音频转写模型，音频采样率达到 40 kHz 时可识别鼓组。",
+    "en-US": "A multi-instrument audio transcription model. Drum detection requires a sample rate of at least 40 kHz."
+  },
   "duetDescription": {
     "zh-CN": "钢琴 MIDI 转写模型，用于将钢琴 MIDI 转写为可读 MusicXML 乐谱 。",
     "en-US": "A piano MIDI transcription model that converts piano MIDI into readable MusicXML scores."

@@ -1,6 +1,7 @@
 //! Shared installed dependency update detection for management and Agent status.
 use crate::{
-    audiveris, beat_this, copisteria, duet, homr, mobimml_piano, muscriptor, ocr_data, realesrgan,
+    audiveris, beat_this, copisteria, dettato, duet, homr, mobimml_piano, muscriptor, ocr_data,
+    realesrgan,
 };
 use ossia_types::{
     AgentDependencyUpdate, AudiverisLanguage, DependencyDescriptionKey as Key, DependencySettings,
@@ -148,6 +149,10 @@ pub fn duet_error(home: &Path, release: &duet::Release) -> Option<String> {
     model_error(&duet::release_dir(home, release), release.files)
 }
 
+pub fn dettato_error(home: &Path, release: &dettato::Release) -> Option<String> {
+    model_error(&dettato::release_dir(home, release), release.files)
+}
+
 pub fn beat_this_error(home: &Path, release: &beat_this::Release) -> Option<String> {
     model_error(&beat_this::release_dir(home, release), release.files)
 }
@@ -245,6 +250,16 @@ pub fn available(home: &Path, language: Option<UiLanguage>) -> Vec<AgentDependen
         "DuET",
         None,
         Key::DuetDescription,
+        audio,
+    );
+    add(
+        dettato::installed_release(home).is_some_and(|r| {
+            is_update(Some(r.revision), dettato::target().revision)
+                && dettato_error(home, r).is_none()
+        }),
+        "Dettato",
+        None,
+        Key::DettatoDescription,
         audio,
     );
     add(
