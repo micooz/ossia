@@ -6,6 +6,7 @@ mod cadence;
 mod features;
 mod grid;
 mod inference;
+mod joint;
 mod path;
 mod scale;
 mod selection;

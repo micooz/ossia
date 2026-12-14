@@ -45,14 +45,26 @@ filled in the written durations. Overlapping neighborhoods and longer rests
 are preserved.
 
 When inferring meter, the decoder compares its selected pulse with every
-second or third pulse and with independently decoded faster tracks. Slower
-candidates need repeated contrast in the normal activation view and an
-adjacent view, plus performed attacks on the main beat and its subdivisions.
+second or third pulse and with independently decoded faster tracks. To
+favor a slower pulse, the activation comparison requires repeated contrast
+in the normal view and an adjacent view, plus performed attacks on the
+main beat and its subdivisions.
 Faster candidates must preserve the slower pulses and explain additional
 downbeats supported by the model. A regular mix of straight and triplet
 figures within short phrases favors simple meter. Sustained thirds support
-a dotted beat. Scale selection uses the whole performance. Local changes of
-pulse level and meters with a sixteenth-note denominator remain ambiguous.
+a dotted beat. When two decoders recover intervening attacks with strong
+model support, the decoder compares their complete grids before reducing
+the pulse rate.
+
+For stable passages, repeated bass, chord and velocity accents can resolve
+bar length and starting phase together with the pulse rate. A slower pulse
+needs independent accents on beats other than the downbeat. A competing
+grid must explain the performed subdivisions and retain support for its
+opening bars. A change of meter between candidates requires stronger
+downbeat agreement and a substantial reduction in timing error. A pickup
+can use the observed preceding pulse when its tempo differs from the
+following bar. Weak evidence, local changes of pulse level and meters with
+a sixteenth-note denominator remain ambiguous.
 
 Piano notes default to a split at middle C. With inferred beats, a line of
 at least three rhythmically connected attacks can cross that split on one

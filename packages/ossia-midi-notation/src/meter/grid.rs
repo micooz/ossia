@@ -69,6 +69,16 @@ pub fn build_meter_grid(
             opening_seconds = first_attack;
         }
     }
+    // Count observed pickup pulses when the performance stretches the
+    // opening relative to the first full bar. Keep partial beats fractional.
+    if first.pulse > 0 && opening != unit {
+        let preceding = beats[first.pulse - 1];
+        let span = beats[first.pulse] - preceding;
+        if (first_attack - preceding).abs() <= 0.07 && (0.6..=1.6).contains(&(span / step)) {
+            opening = unit;
+            opening_seconds = preceding;
+        }
+    }
     let mut seconds = vec![beats[first.pulse]];
     let mut quarters = vec![opening];
     let mut signatures = Vec::new();

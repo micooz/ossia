@@ -232,6 +232,34 @@ pub(super) fn compete(
         // strong ternary evidence without a change of quarter length.
         return (None, compound && !subdivisions(&track.beats, attacks).mixed);
     };
+    // Weak alternating peaks can also mean that just one decoder placed
+    // the intervening pulses too late. Let complete meter paths compete
+    // if two other tracks recover those attacks with model support.
+    let restored = |other: &PulseTrack| {
+        let n = other.beats.len();
+        if n.abs_diff(track.beats.len()) * 10 > track.beats.len() {
+            return false;
+        }
+        let mut missing = 0;
+        let mut supported = 0;
+        for &t in &other.beats {
+            if near(&beats, t, 0.07) {
+                continue;
+            }
+            missing += 1;
+            let p = peaks(t, 0, views);
+            if near(attacks, t, 0.055) && p[1] > 0.5 && (p[0] > 0.5 || p[2] > 0.5) {
+                supported += 1;
+            }
+        }
+        missing * 3 >= n && supported * 4 >= 3 * missing
+    };
+    if super::joint::concur(&candidates.meter.beats, &candidates.guarded.beats)
+        && restored(&candidates.meter)
+        && restored(&candidates.guarded)
+    {
+        return (None, compound);
+    }
     let dotted = !slots.mixed && slots.thirds > slots.halves;
     // Fast-track bar labels may now fall between beats. Preserve only
     // labels that still coincide with an actual beat.

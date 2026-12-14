@@ -105,3 +105,19 @@ fn a_full_opening_bar_advances_the_grid_without_a_pickup() {
         assert_eq!(result.pickup_quarters, 0.0);
     }
 }
+
+#[test]
+fn an_accented_pickup_can_be_slower_than_the_first_bar() {
+    let beats = [0.4, 1.3, 1.9, 2.5, 3.1, 3.7, 4.3, 4.9];
+    let bars = [1, 4, 7].map(|pulse| MeterBar { pulse, template: 1 });
+    let notes = beats.map(|t| PerformanceNote {
+        pitch: 62,
+        velocity: 75,
+        start_seconds: t,
+        end_seconds: t + 0.25,
+    });
+    let meter = build_meter_grid(&beats, &bars, &notes).unwrap();
+    assert_eq!(meter.pickup_quarters, 1.0);
+    assert!(meter.grid.position(0.4).unwrap().abs() < 1e-9);
+    assert!((meter.grid.position(1.3).unwrap() - 1.0).abs() < 1e-9);
+}

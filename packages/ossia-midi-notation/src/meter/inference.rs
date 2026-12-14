@@ -1,12 +1,13 @@
 //! Integrate pulse candidates and symbolic evidence into a meter grid.
 
+use super::joint::{self, Support};
 use super::{
     beat_likelihood, boundary_strength, build_meter_grid, choose_pulses,
     corroborated_count_changes, local_intervals, meter_probabilities, meter_weights,
     opening_pulses, persistent_switches, section_weights, solve_meter_path, stable_count_changes,
     subdivision_confidence, ternary_support, MeterEvidence, MeterGrid, PulseChoice, METERS,
 };
-use crate::{PerformanceNote, PulseCandidates};
+use crate::{PerformanceNote, PulseCandidates, PulseTrack};
 use ossia_types::AppError;
 
 fn nearest(beats: &[f64], time: f64) -> usize {
@@ -41,9 +42,88 @@ pub fn infer_meter_grid(
         None => super::scale::compete(candidates, track, compound, &times, views),
     };
     let track = alternative.as_ref().unwrap_or(track);
+    // Keep established level corrections and sustained changes of meter.
+    let stable = alternative.is_none()
+        && stable_count_changes(&track.beats, &track.downbeats, 8)?.is_empty();
+    let recurring = if stable {
+        joint::recurring_grid(track, notes, views)
+    } else {
+        None
+    };
+    let (track, compound) = match &recurring {
+        Some((resolved, stride)) => (resolved, *stride == 3 || (*stride == 1 && compound)),
+        None => (track, compound),
+    };
+    let solve = |track: &PulseTrack| {
+        solve_track(
+            track,
+            compound,
+            notes,
+            views,
+            &probabilities,
+            &times,
+            candidates,
+        )
+    };
+    let (mut meter, support) = solve(track)?;
+    if !compound
+        && stable
+        && recurring.is_none()
+        && choice == PulseChoice::Adaptive
+        && meter.signatures.len() == 1
+        && track.beats.len() >= 32
+        && joint::concur(&candidates.meter.beats, &candidates.guarded.beats)
+    {
+        // Compare complete grids, including each candidate's pickup.
+        // A cleaner pulse sequence alone cannot justify a new meter.
+        let base = joint::fit(&meter, &times)?;
+        let initial = meter.signatures[0];
+        let mut best = base - 0.003;
+        for other in [&candidates.meter, &candidates.guarded] {
+            let ratio = other.beats.len() as f64 / track.beats.len() as f64;
+            if !(0.8..=1.2).contains(&ratio) || other.beats == track.beats {
+                continue;
+            }
+            // A competing track may not span a complete bar of the
+            // performance. Keep the valid path in that case.
+            let Ok((candidate, evidence)) = solve(other) else {
+                continue;
+            };
+            if candidate.signatures.len() != 1
+                || evidence.opening < support.opening.max(3)
+                || evidence.agreement + 0.1 < support.agreement
+            {
+                continue;
+            }
+            let loss = joint::fit(&candidate, &times)?;
+            if candidate.signatures[0] != initial
+                && (evidence.agreement <= support.agreement || loss * 2.0 > base)
+            {
+                continue;
+            }
+            // One extra subdivision costs the same as losing all bar support.
+            let cost = loss + joint::DIVISION_COST * (support.agreement - evidence.agreement);
+            if cost < best {
+                meter = candidate;
+                best = cost;
+            }
+        }
+    }
+    Ok(meter)
+}
+
+fn solve_track(
+    track: &PulseTrack,
+    compound: bool,
+    notes: &[PerformanceNote],
+    views: &[Vec<[f32; 2]>],
+    probabilities: &[[f64; 2]],
+    times: &[f64],
+    candidates: &PulseCandidates,
+) -> Result<(MeterGrid, Support), AppError> {
     let beats = opening_pulses(&track.beats, notes)?;
     let local = local_intervals(&beats)?;
-    let mut strong = beat_likelihood(&beats, track, notes, &probabilities)?;
+    let mut strong = beat_likelihood(&beats, track, notes, probabilities)?;
     let attack = subdivision_confidence(&beats, notes)?;
     let phase = ternary_support(&beats, notes)?;
     let cue: Vec<_> = attack
@@ -225,14 +305,42 @@ pub fn infer_meter_grid(
         extra_pulse: &extra_pulse,
         arrivals: &arrivals,
     };
-    let (bars, _) = solve_meter_path(&input)?;
+    let (mut bars, _) = solve_meter_path(&input)?;
+    let mut support = Support::measure(&beats, &bars, candidates);
+    if anchor.is_none() && !allow_changes {
+        let template = bars[0].template;
+        if let Some(start) = joint::opening_anchor(&beats, first, METERS[template].0, candidates) {
+            if start != bars[0].pulse && start + METERS[template].0 <= last {
+                let anchored = MeterEvidence {
+                    first_anchor: Some(start),
+                    templates: &[template],
+                    ..input
+                };
+                let proposed = solve_meter_path(&anchored)?.0;
+                let evidence = Support::measure(&beats, &proposed, candidates);
+                // Give each corroborated opening bar one extra vote. A
+                // pickup must not move an otherwise well-supported path.
+                if evidence.opening > support.opening
+                    && evidence.agreement
+                        + (evidence.opening - support.opening) as f64 / bars.len() as f64
+                        >= support.agreement
+                {
+                    support = evidence;
+                    bars = proposed;
+                }
+            }
+        }
+    }
     let mut meter = build_meter_grid(&beats, &bars, notes)?;
     // Pair only complete groups. Keep the original opening tempo and pickup
     // instead of interpolating them again across twice as many beats.
-    if bars[0].pulse < first + 2 && super::accents::pair_simple_bars(&bars, &beats, &times, views) {
+    if bars[0].pulse < first + 2 && super::accents::pair_simple_bars(&bars, &beats, times, views) {
         meter.signatures[0].numerator = 4;
+        // The intervening two-beat marks are now midpoints, not bar starts.
+        let paired: Vec<_> = bars.into_iter().step_by(2).collect();
+        support = Support::measure(&beats, &paired, candidates);
     }
-    Ok(meter)
+    Ok((meter, support))
 }
 
 #[cfg(test)]
