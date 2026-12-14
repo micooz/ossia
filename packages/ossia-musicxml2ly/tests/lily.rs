@@ -1528,3 +1528,35 @@ fn implicit_and_suffixed_fragments_do_not_claim_the_rest_of_a_bar() {
         assert!(converter.irregular_measures.is_empty());
     }
 }
+
+#[test]
+fn sustain_uses_one_continuous_voice_and_the_original_direction_grid() {
+    let xml = r#"<score-partwise version="4.0">
+      <part-list><score-part id="P1"><part-name>Piano</part-name></score-part></part-list>
+      <part id="P1"><measure number="1">
+        <attributes><divisions>100000</divisions><time><beats>1</beats><beat-type>4</beat-type></time></attributes>
+        <direction><direction-type><pedal type="start"/></direction-type><offset>12347</offset></direction>
+        <note><rest/><duration>100000</duration><type>quarter</type></note>
+      </measure><measure number="2">
+        <note><rest/><duration>100000</duration><type>quarter</type></note>
+      </measure><measure number="3">
+        <direction><direction-type><pedal type="stop"/></direction-type><offset>99999</offset></direction>
+        <note><rest/><duration>100000</duration><type>quarter</type></note>
+      </measure></part></score-partwise>"#;
+    let text = crate::convert(xml, crate::Options::default()).unwrap();
+    let voice = r#"\context Voice = "ossia-directions-0""#;
+    assert_in_order(
+        &text,
+        &[
+            voice,
+            "s4*12347/100000",
+            r"\sustainOn",
+            "s4*87653/100000",
+            voice,
+            "s4*100000/100000",
+            voice,
+            "s4*99999/100000",
+            r"\sustainOff",
+        ],
+    );
+}

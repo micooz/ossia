@@ -12,6 +12,7 @@ use crate::bar::{Barline, BarlineType, Ending, RepeatDirection};
 use crate::chord::Chord;
 use crate::chordsymbol::{ChordStepModification, ChordSymbol};
 use crate::clef::Clef;
+use crate::common::numbertools::DENOM_LIMIT;
 use crate::defaults::{FloatType, IntegerType};
 use crate::duration::{
     Duration, DurationType, Grace, Tuplet, TupletBracket, TupletShow, TupletType,
@@ -268,6 +269,7 @@ struct MeasureIr {
     items: Vec<Item>,
     voices: Vec<VoiceIr>,
     staff_duration: FloatType,
+    fine_divisions: Option<i64>,
     display_staves: std::collections::HashMap<usize, String>,
 }
 
@@ -1531,6 +1533,7 @@ impl<'a, 'x> PartParser<'a, 'x> {
                     items: Vec::new(),
                     voices: Vec::new(),
                     staff_duration: measure.highest_time(),
+                    fine_divisions: measure.fine_divisions,
                     display_staves: Default::default(),
                 };
                 let mut seq = 0usize;
@@ -1627,6 +1630,7 @@ fn build_measure(mut measure: MeasureIr) -> (Stream, Vec<Option<usize>>) {
     }
     let mut stream = Stream::from_events(StreamKind::Measure, events);
     stream.staff_duration = measure.staff_duration;
+    stream.fine_divisions = measure.fine_divisions;
     stream.set_number(measure.number);
     stream.set_number_suffix(measure.suffix);
     stream.set_number_hidden(measure.hidden);
@@ -1768,9 +1772,15 @@ impl<'p, 'a, 'x> MeasureParser<'p, 'a, 'x> {
                 _ => {}
             }
         }
+        self.measure.fine_divisions = self.fine_divisions();
         self.resolve_octave_marks();
         self.resolve_wedges();
         Ok(())
+    }
+
+    fn fine_divisions(&self) -> Option<i64> {
+        (self.divisions > DENOM_LIMIT as FloatType && self.divisions.fract() == 0.0)
+            .then_some(self.divisions as i64)
     }
 
     /// Puts an element into the measure itself.
@@ -1782,7 +1792,12 @@ impl<'p, 'a, 'x> MeasureParser<'p, 'a, 'x> {
     ) -> usize {
         let uid = self.part.importer.uid();
         self.measure.items.push(Item {
-            offset: op_frac(offset),
+            // Keep fine direction offsets intact until writing the timing voice.
+            offset: if self.fine_divisions().is_some() {
+                offset
+            } else {
+                op_frac(offset)
+            },
             seq: self.seq,
             staff,
             uid: Some(uid),

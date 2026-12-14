@@ -507,6 +507,7 @@ struct Converter<'a> {
     split_rest_position: Option<i32>,
     staff_id: String,
     staff_index: Option<usize>,
+    staff_has_pedal: bool,
     drum_kit: bool,
     staff_lowest_line: i32,
     measure_clefs: Vec<(FloatType, i32)>,
@@ -749,6 +750,22 @@ fn collect_grace_padding(
         start = end;
     }
     Ok(())
+}
+
+// Independent rational approximations of adjacent skips can overflow
+// LilyPond's moment arithmetic. Use the source grid when both ends fit.
+fn direction_gap(measure: &Stream, from: FloatType, to: FloatType) -> Result<String> {
+    if let Some(divisions) = measure.fine_divisions {
+        let start = from * divisions as FloatType;
+        let end = to * divisions as FloatType;
+        if (start.round() - start).abs() < 1e-6 && (end.round() - end).abs() < 1e-6 {
+            let ticks = end.round() - start.round();
+            if ticks > 0.0 {
+                return Ok(format!("4*{ticks}/{divisions}"));
+            }
+        }
+    }
+    scaled_duration(to - from)
 }
 
 fn scaled_duration(quarters: FloatType) -> Result<String> {
@@ -1015,6 +1032,7 @@ impl<'a> Converter<'a> {
             split_rest_position: None,
             staff_id: String::new(),
             staff_index: None,
+            staff_has_pedal: false,
             drum_kit: false,
             staff_lowest_line: 31,
             measure_clefs: Vec::new(),
@@ -1491,6 +1509,10 @@ impl<'a> Converter<'a> {
     ) -> Result<usize> {
         if is_part(stream) {
             self.drum_kit = stream.drum_kit;
+            self.staff_has_pedal = stream.events().iter().any(|event| {
+                matches!(event.element(), StreamElement::Stream(bar)
+                    if bar.events().iter().any(|item| matches!(item.element(), StreamElement::PedalBoundary(_))))
+            });
             self.staff_id = stream.id().map(letters_only).unwrap_or_default();
             self.staff_lowest_line = 31;
             self.measure_clefs.clear();
@@ -2149,10 +2171,16 @@ impl<'a> Converter<'a> {
                 self.suppress_measure_metadata = true;
                 self.append_stream(measure)?;
                 self.suppress_measure_metadata = false;
-                let next = self.embedded(if self.drum_kit {
-                    "} \\new DrumVoice { "
+                // The MIDI pedal performer belongs to Voice. Keep that context
+                // alive through barlines, including bars with no directions.
+                let voice = if self.drum_kit { "DrumVoice" } else { "Voice" };
+                let next = self.embedded(if self.staff_has_pedal {
+                    format!(
+                        "}} \\context {voice} = \"ossia-directions-{}\" {{ ",
+                        self.staff_index.unwrap_or(0)
+                    )
                 } else {
-                    "} \\new Voice { "
+                    format!("}} \\new {voice} {{ ")
                 });
                 self.append_to_context(next)?;
                 let mut at = 0.0;
@@ -2182,7 +2210,8 @@ impl<'a> Converter<'a> {
                     }
                     let gap = event.offset() - at;
                     if gap > 1e-9 {
-                        let skip = self.embedded(format!("s{} ", scaled_duration(gap)?));
+                        let skip = self
+                            .embedded(format!("s{} ", direction_gap(measure, at, event.offset())?));
                         self.append_to_context(skip)?;
                     }
                     at = event.offset();
@@ -2210,8 +2239,8 @@ impl<'a> Converter<'a> {
                     .map_or(0.0, |(_, padding)| *padding);
                 let end = measure.end_offset();
                 let target = measure.staff_duration.max(end + padding);
-                if target > end + 1e-9 && target > at + 1e-9 {
-                    let skip = self.embedded(format!("s{} ", scaled_duration(target - at)?));
+                if (self.staff_has_pedal || target > end + 1e-9) && target > at + 1e-9 {
+                    let skip = self.embedded(format!("s{} ", direction_gap(measure, at, target)?));
                     self.append_to_context(skip)?;
                 }
                 let mut parallel = String::from("} ");
