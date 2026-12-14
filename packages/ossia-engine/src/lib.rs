@@ -450,6 +450,18 @@ impl Engine {
                         MidiNotationEngine::Duet => {
                             let result = duet_notation::convert(input, &scratch, context)?;
                             models_used.push("duet".into());
+                            // A single attack has no inter-onset interval. Use the
+                            // MIDI initial tempo (500,000 µs/quarter if absent).
+                            let mut tempos = result.tempos;
+                            if tempos.is_empty() {
+                                let micros = midi
+                                    .tempos
+                                    .first()
+                                    .filter(|t| t.tick == 0)
+                                    .map_or(500_000, |t| t.microseconds_per_quarter);
+                                tempos.push((0, 60_000_000.0 / f64::from(micros)));
+                            }
+                            notation_tempos = Some(tempos);
                             losses.extend(result.losses);
                             Some(result.xml)
                         }

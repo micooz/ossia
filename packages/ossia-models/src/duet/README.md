@@ -11,6 +11,11 @@ separate voices. Playback can still shorten or combine overlapping notes of the
 same pitch; the LilyPond converter may warn when a staff has more than four
 voices. The score requires review.
 
+Playback uses a tempo map inferred from aligned performance and score attacks.
+Each chord contributes its median attack time. Grace notes do not set the tempo.
+One integer tempo covers consecutive attacks within 30 ms where possible.
+With fewer than two distinct attacks Ossia uses the initial MIDI tempo.
+
 The Rust adapter and vocabulary derive from the MIT-licensed DuET inference
 implementation; see `LICENSE.upstream`. The separately distributed model
 weights are licensed under CC BY-NC 4.0. The adapter does not grant rights to

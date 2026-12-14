@@ -6,6 +6,7 @@ use std::{fs, io::Read};
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct WorkerReport {
+    tempos: Vec<(u64, u32)>,
     input_notes: usize,
     score_notes: usize,
     overlapping_unisons: bool,
@@ -16,6 +17,7 @@ struct WorkerReport {
 
 pub(crate) struct Notation {
     pub xml: Vec<u8>,
+    pub tempos: Vec<(u64, f64)>,
     pub losses: Vec<String>,
 }
 
@@ -88,7 +90,7 @@ pub(crate) fn convert(
         return Err(failure("duet-inference", &message));
     }
     let report: WorkerReport =
-        serde_json::from_slice(&read_output(scratch, "duet-report.json", 64 * 1024)?)
+        serde_json::from_slice(&read_output(scratch, "duet-report.json", 8 * 1024 * 1024)?)
             .map_err(|_| failure("duet-output", "DuET produced an invalid report"))?;
     if report.input_notes == 0 || report.input_notes != report.score_notes {
         return Err(failure(
@@ -96,9 +98,22 @@ pub(crate) fn convert(
             "DuET did not retain every input note",
         ));
     }
+    if report.tempos.len() > report.input_notes
+        || report.tempos.first().is_some_and(|t| t.0 != 0)
+        || report.tempos.windows(2).any(|pair| pair[0].0 >= pair[1].0)
+        || report
+            .tempos
+            .iter()
+            .any(|&(_, bpm)| !(4..=60_000_000).contains(&bpm))
+    {
+        return Err(failure(
+            "duet-output",
+            "DuET produced invalid playback tempos",
+        ));
+    }
     let mut losses = vec![
         "DuET inferred the score rhythm, meter, voice and staff assignments from the performance MIDI".to_owned(),
-        "MIDI tempo and tempo changes are not retained in the score".to_owned(),
+        "Playback tempos are estimated from the performance and may differ from the original MIDI".to_owned(),
         "MIDI note velocities are not retained in the score".to_owned(),
     ];
     if report.sustain_events > 0 {
@@ -126,6 +141,11 @@ pub(crate) fn convert(
         ));
     }
     Ok(Notation {
+        tempos: report
+            .tempos
+            .into_iter()
+            .map(|(tick, bpm)| (tick, f64::from(bpm)))
+            .collect(),
         xml: read_output(scratch, "duet-output.musicxml", 128 * 1024 * 1024)?,
         losses,
     })

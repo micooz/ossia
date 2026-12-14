@@ -25,6 +25,7 @@ pub fn run(args: &[std::ffi::OsString]) -> anyhow::Result<()> {
     let score = assemble_score(&records)?;
     std::fs::write(Path::new(&args[2]), write_musicxml(&score)?).context("write DuET MusicXML")?;
     let report = serde_json::json!({
+        "tempos": score.playback_tempos(&performance.notes)?,
         "inputNotes": performance.notes.len(),
         "scoreNotes": score.notes.len(),
         "overlappingUnisons": score.has_overlapping_unisons(),

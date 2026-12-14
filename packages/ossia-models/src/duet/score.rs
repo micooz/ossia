@@ -44,6 +44,90 @@ pub struct DuetScore {
 }
 
 impl DuetScore {
+    // Each predicted note retains its performance identity, even across staves
+    // and inference windows. A rolled chord contributes one median attack.
+    pub(super) fn playback_tempos(&self, notes: &[super::DuetNote]) -> Result<Vec<(u64, u32)>> {
+        let mut attacks = BTreeMap::<u64, Vec<f64>>::new();
+        for note in self.notes.iter().filter(|note| !note.grace) {
+            let input = notes
+                .get(note.input_id)
+                .context("invalid DuET performance note")?;
+            attacks
+                .entry(note.start_tick)
+                .or_default()
+                .push(input.start_seconds);
+        }
+        let mut points = Vec::new();
+        for (tick, mut times) in attacks {
+            times.sort_unstable_by(f64::total_cmp);
+            let seconds = (times[(times.len() - 1) / 2] + times[times.len() / 2]) / 2.0;
+            // Independently quantized voices can cross in performance time.
+            if points
+                .last()
+                .is_none_or(|&(_, previous)| seconds > previous)
+            {
+                points.push((tick, seconds));
+            }
+        }
+        if points.len() < 2 {
+            return Ok(Vec::new());
+        }
+        // Account for written opening rests, but don't convert recording
+        // pre-roll into a delay when the score starts with an attack.
+        if points[0].0 > 0 && points[0].1 > 0.0 {
+            points.insert(0, (0, 0.0));
+        }
+        let mut result = Vec::new();
+        let mut start = 0;
+        let mut played = points[0].1;
+        while start + 1 < points.len() {
+            // Keep one integer LilyPond tempo as long as every attack fits
+            // within 30 ms. This absorbs onset jitter without cumulative drift.
+            const TOLERANCE: f64 = 0.030;
+            let mut slowest = 4.0_f64; // MIDI has a 24-bit microseconds-per-quarter field.
+            let mut fastest = 60_000_000.0_f64;
+            let mut end = start;
+            let mut bpm = 0;
+            for (index, &(tick, seconds)) in points.iter().enumerate().skip(start + 1) {
+                let beats = (tick - points[start].0) as f64 / 480.0;
+                let elapsed = seconds - played;
+                if elapsed <= 0.0 {
+                    continue;
+                }
+                let min = slowest.max((60.0 * beats / (elapsed + TOLERANCE)).ceil());
+                let max = fastest.min((60.0 * beats / (elapsed - TOLERANCE).max(0.0)).floor());
+                if min > max && end > start {
+                    break;
+                }
+                // A single long interval may require fractional BPM. Use
+                // the nearest representable tempo and carry its error forward.
+                let nearest = (60.0 * beats / elapsed).round();
+                end = index;
+                if min > max {
+                    bpm = nearest.clamp(slowest, fastest) as u32;
+                    break;
+                }
+                slowest = min;
+                fastest = max;
+                bpm = nearest.clamp(min, max) as u32;
+            }
+            if end == start {
+                break;
+            }
+            if result.last().is_none_or(|&(_, previous)| previous != bpm) {
+                let tick = if result.is_empty() {
+                    0
+                } else {
+                    points[start].0
+                };
+                result.push((tick, bpm));
+            }
+            played += (points[end].0 - points[start].0) as f64 / 480.0 * 60.0 / f64::from(bpm);
+            start = end;
+        }
+        Ok(result)
+    }
+
     /// Whether same-pitch notes overlap on one staff and may merge during playback.
     pub fn has_overlapping_unisons(&self) -> bool {
         let mut notes: Vec<_> = self.notes.iter().filter(|note| !note.grace).collect();
