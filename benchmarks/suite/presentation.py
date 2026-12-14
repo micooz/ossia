@@ -10,8 +10,11 @@ HERE = Path(__file__).parent
 def page(name, data):
     assets = BENCH.parent / "packages/ui/src/main/assets"
     template = (HERE / f"{name}.html").read_text()
-    styles = ["report", "tables", "navigation", name]
-    scripts = ["report", "comparison", name] if name == "iterations" else ["report", name]
+    styles = ["report", "tables", "navigation", name, "preview"]
+    scripts = ["report", "audition", "preview"]
+    if name == "iterations":
+        scripts.append("comparison")
+    scripts.append(name)
     return (
         template.replace("<!--__ICON__-->", (assets / "ossia-icon.svg").read_text())
         .replace("<!--__LOGO__-->", (assets / "ossia-logo.svg").read_text())

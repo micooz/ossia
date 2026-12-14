@@ -349,6 +349,10 @@ def main():
         'cli': str(cli),
     }
     suite = profiles.prepare(args, root, context, sys.modules[__name__])
+    if suite.get('version') == 2:
+        for task in suite['tasks']:
+            if task['kind'] == 'musicxml':
+                task['command'].extend(['--artifacts', '{output}/sources'])
     if args.plan:
         print(json.dumps(suite, ensure_ascii=False, indent=2))
         return 2 if suite.get('inventory', {}).get('missing') else 0

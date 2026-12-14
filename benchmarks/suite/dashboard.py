@@ -1,6 +1,7 @@
 """Validated, self-contained snapshots for the selected profile only."""
 
 import json
+import time
 from collections import Counter, defaultdict
 from hashlib import sha256
 from html import escape
@@ -10,6 +11,7 @@ from statistics import mean, median
 
 from presentation import page
 from profiles import option
+from preview import Preview, source_path, verify_preview
 from samples import BENCH, canonical, digest, evidence, load
 
 SCORES = {
@@ -351,7 +353,13 @@ def verify_retained(root, suite, state):
     for name in ("report.html", "snapshots/complete.json"):
         if digest(root / name) != state["published"][name]:
             raise ValueError(f"changed report: {name}")
+    verify_preview(root, load(root / "snapshots/complete.json"))
     for task in suite["tasks"]:
+        if task["kind"] == "musicxml":
+            directory = Path(state["tasks"][task["id"]]["directory"])
+            for row in load(directory / "report.json").get("cases", []):
+                if row.get("source_sha256"):
+                    source_path(directory, row)
         if task["kind"] in ("omr", "pipeline"):
             directory = Path(state["tasks"][task["id"]]["directory"])
             for row in load(directory / "results.json")["cases"]:
@@ -374,6 +382,8 @@ def actual_cohort(item, controls):
 def publish(root, suite, state, baseline, history=None):
     rows = []
     checks = []
+    preview = Preview(root, state["context"])
+    preview_seconds = 0
     scorer = sha256()
     scorer.update((BENCH / "cases/run.py").read_bytes())
     # Scheduling and presentation changes do not alter a case's scoring controls.
@@ -436,11 +446,13 @@ def publish(root, suite, state, baseline, history=None):
             machine=state["build"]["machine"],
         )
         for row in raw["cases"]:
+            fixture = None
             if xml:
                 paths = [BENCH.parent / p for p in t.get("fixtures", [])] or list(
                     (BENCH.parent / "tests/fixtures/musicxml-conversion").glob("*.musicxml")
                 )
-                if not any(p.name == row["fixture"] and digest(p) == row["sha256"] for p in paths):
+                fixture = next((p for p in paths if p.name == row["fixture"] and digest(p) == row["sha256"]), None)
+                if fixture is None:
                     raise ValueError("fixture changed")
             if not xml:
                 verify_outputs(directory / row["id"], row)
@@ -455,6 +467,10 @@ def publish(root, suite, state, baseline, history=None):
                 active.pop("duet_model_sha256", None)
             item["cohort"] = actual_cohort(item, active)
             item.update(index=len(rows) + 1, task=t["id"], controls=active)
+            started = time.monotonic()
+            item["preview"] = preview.case(t, directory, row, {} if xml else definitions[row["id"]], fixture)
+            item["detail"] = preview.script(item)
+            preview_seconds += time.monotonic() - started
             rows.append(item)
     if len(rows) != suite["inventory"]["cases"]:
         raise ValueError("incomplete rows")
@@ -469,6 +485,8 @@ def publish(root, suite, state, baseline, history=None):
     data = {
         "version": 2,
         "profile": suite["name"],
+        "preview_seconds": round(preview_seconds, 3),
+        "preview_files": sorted(preview.files),
         "baseline": suite.get("baseline"),
         "inventory": dict(suite["inventory"], cohorts=dict(Counter(r["cohort"] for r in rows))),
         "task_seconds": {name: x["seconds"] for name, x in state["tasks"].items()},

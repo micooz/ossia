@@ -25,7 +25,7 @@ el('cards').innerHTML =
   stat(
     '任务用时',
     clock(data.measured),
-    `附加检查通过 ${count(data.checks, (c) => c.status === 'passed')} / ${data.checks.length}`,
+    `附加检查通过 ${count(data.checks, (c) => c.status === 'passed')} / ${data.checks.length} · 另计预览 ${secs(data.preview_seconds)}`,
   );
 el('casesTotal').textContent = rows.length;
 el('pairTotal').textContent = data.comparisons.length;
@@ -35,7 +35,7 @@ el('files').onclick = () =>
     el('title').textContent,
     `<div class="files">${link(prefix + 'status.md', '运行状态')}${link(prefix + 'snapshots/complete.json', '质量快照')}${link(prefix + 'suite.json', '执行清单')}${run.original ? link(run.original, '原始报告') : ''}</div>`,
   );
-function inspect(row) {
+function inspect(row, list = rows) {
   const scores = Object.entries(row.scores);
   const notes = Object.entries(row.unavailable || {})
     .map(([k, v]) => `<p>${esc(k)}　${esc(v)}</p>`)
@@ -46,13 +46,17 @@ function inspect(row) {
         scores.map(([k, v]) => [esc(k), pct(v)]),
       )
     : '<p>此案例暂无质量评分。</p>';
-  drawer(
-    row.case,
-    label(row.route) + ' / ' + label(row.cohort),
-    `<p>${statusTag(row)}　${esc(info(row))}</p>
- ${row.reason ? `<p class="issue">${esc(row.reason)}</p>` : ''}${rating}${notes}
- <details><summary>完整诊断与运行参数</summary><pre>${esc(JSON.stringify(row, null, 2))}</pre></details>`,
-  );
+  const status = statusTag(row) + (!row.ok && row.reason ? ' ' + esc(row.reason) : '');
+  void caseView({
+    title: row.case,
+    subtitle: [label(row.route), label(row.cohort), info(row), statusOf(row)].join(' · '),
+    sides: [{ title: '输出', row, prefix }],
+    metrics: status + rating + notes,
+    summary: status + scores.map(([k, v]) => `<span>${esc(k)} <b>${pct(v)}</b></span>`).join(''),
+    position: list.indexOf(row),
+    total: list.length,
+    go: (i) => inspect(list[i], list),
+  });
 }
 strips([{ name: '', rows }], inspect, (route) => drill('route', route));
 
@@ -285,7 +289,7 @@ el('pairs').innerHTML = table(
       regressed.add(b.index);
     return [
       esc(c.kind),
-      esc(b.case),
+      `<button class="text">${esc(b.case)}</button>`,
       (c.kind === '版本' ? '基线' : group(a)) + ' → ' + group(b),
       (c.failed ? '<em>新增失败 </em>' : '') +
         (c.lost.length ? '缺失 ' + esc(c.lost.join('、')) + '　' : '') +
@@ -304,6 +308,7 @@ el('pairs').innerHTML = table(
     ];
   }),
 );
+rowButtons('pairs', (i) => inspect(rows[data.comparisons[i].right - 1]));
 for (const check of data.checks) {
   const p = document.createElement('p');
   p.textContent =
@@ -346,7 +351,8 @@ function refresh() {
           .toLowerCase()
           .includes(q)),
   );
-  el('count').textContent = `显示 ${visible.length} / ${rows.length} 条，选择案例查看评分和诊断。`;
+  el('count').textContent =
+    `显示 ${visible.length} / ${rows.length} 条，选择案例查看转换效果、评分和诊断。`;
   el('rows').innerHTML = visible.length
     ? table(
         ['案例', '配置', '功能结果', '评分项', '耗时'],
@@ -359,7 +365,7 @@ function refresh() {
         ]),
       )
     : '<div class="empty">没有匹配的案例，请调整筛选条件。</div>';
-  rowButtons('rows', (i) => inspect(visible[i]));
+  rowButtons('rows', (i) => inspect(visible[i], visible));
 }
 for (const id of [...keys, 'query', 'state']) el(id).oninput = refresh;
 el('reset').onclick = () => {

@@ -75,6 +75,7 @@ const statusTag = (r) => badge(statusOf(r), !r ? '' : r.ok ? 'pass' : 'fail');
 const colors = { pass: '通过', fail: '失败', missing: '无对应案例', excluded: '条件变化' };
 
 function drawer(title, subtitle, body) {
+  leaveCase();
   const panel = el('drawer');
   el('drawerTitle').textContent = title;
   el('drawerSub').textContent = subtitle;

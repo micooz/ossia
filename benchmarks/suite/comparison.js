@@ -3,7 +3,14 @@ const desc = ([route, cohort, model, converter, timing, mode, hint]) =>
 const bar = (n) =>
   n == null ? '—' : `<div class="reading">${pct(n)}<i><u style="width:${n * 100}%"></u></i></div>`;
 
-function inspectPair(a, b, x, y, back) {
+function inspectPair(
+  a,
+  b,
+  x,
+  y,
+  back,
+  keys = [...new Set([...a.rows, ...b.rows].map((row) => row.key))],
+) {
   const r = y || x;
   const valid = x && y && x.controls === y.controls;
   const pick = (run, row) =>
@@ -18,19 +25,41 @@ function inspectPair(a, b, x, y, back) {
       return [esc(name), pct(l), pct(r), delta(valid && l != null && r != null ? r - l : null)];
     }),
   );
-  drawer(
-    r.case,
-    '对照 #' + a.id + ' 与目标 #' + b.id,
-    `${back ? '<button class="text" id="back">‹ 返回逐例评分</button>' : ''}<p>${desc(r.group)}</p>${states}
+  const details = `<p>${desc(r.group)}</p>${states}
  ${valid ? '' : '<p>案例缺席或控制条件已变，无法计算差值。</p>'}
- ${scores.length ? grid : '<p>此案例没有质量评分。</p>'}`,
-  );
-  if (back) {
-    el('back').onclick = back;
-    el('back').focus();
-  }
+ ${scores.length ? grid : '<p>此案例没有质量评分。</p>'}`;
+  void caseView({
+    title: r.case,
+    subtitle:
+      label(r.group[0]) +
+      ' · ' +
+      info({
+        model: r.group[2],
+        converter: r.group[3],
+        timing: r.group[4],
+        mode: r.group[5],
+        hint: r.group[6],
+      }),
+    sides: [
+      { title: 'A · #' + a.id, row: x, prefix: a.prefix },
+      { title: 'B · #' + b.id, row: y, prefix: b.prefix },
+    ],
+    metrics: details,
+    summary: details,
+    back,
+    position: keys.indexOf(r.key),
+    total: keys.length,
+    go: (i) =>
+      inspectPair(
+        a,
+        b,
+        a.rows.find((row) => row.key === keys[i]),
+        b.rows.find((row) => row.key === keys[i]),
+        back,
+        keys,
+      ),
+  });
 }
-
 function renderMetrics(groups, a, b) {
   const query = el('search').value.trim().toLowerCase();
   const list = groups.filter(
@@ -93,6 +122,7 @@ function renderMetrics(groups, a, b) {
           details(i);
           el('drawerContent').querySelectorAll('tbody button')[j].focus();
         },
+        m.rows.map((row) => row[3]),
       );
     });
   }
@@ -129,7 +159,15 @@ function renderAudit(a, b, audit) {
     .slice(0, audit.length)
     .entries()) {
     row.classList.add('inspect');
-    row.onclick = () => inspectPair(a, b, audit[i][0], audit[i][1]);
+    row.onclick = () =>
+      inspectPair(
+        a,
+        b,
+        audit[i][0],
+        audit[i][1],
+        null,
+        audit.map(([x, y]) => (x || y).key),
+      );
   }
 }
 

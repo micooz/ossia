@@ -1,0 +1,291 @@
+dialog.caseView {
+  width: min(1480px, 96%);
+  height: 96%;
+  margin: auto;
+  border-radius: 14px;
+  box-shadow: 0 16px 72px #17192024;
+}
+dialog.caseView.expanded {
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+}
+.caseView .drawerTop {
+  padding: 14px 22px;
+  align-items: center;
+}
+.caseView .drawerTop small {
+  margin-top: 2px;
+}
+.caseView #drawerContent {
+  padding: 0 22px 22px;
+}
+.caseNav,
+.caseNav > div,
+.previewModes,
+.mediaPane header,
+.pageTools,
+.listenTracks,
+.transport,
+.mediaPane footer,
+.miniScores {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.caseNav,
+.previewModes {
+  padding: 10px 0;
+}
+.caseNav {
+  border-bottom: 1px solid var(--rule);
+}
+.caseNav > div,
+.pageTools,
+.previewModes label:first-of-type,
+.listenTracks small {
+  margin-left: auto;
+}
+.caseNav small {
+  padding: 0 6px;
+}
+.caseView button,
+.caseView select {
+  min-height: 32px;
+  padding: 5px 10px;
+}
+.caseView select {
+  padding-right: 30px;
+}
+.caseNav > button,
+.previewModes button,
+.listenTracks button {
+  border-color: transparent;
+  background: transparent;
+}
+.caseNav > button[aria-pressed='true'] {
+  background: var(--ink);
+  color: white;
+}
+.previewModes [aria-pressed='true'] {
+  background: var(--hint);
+  font-weight: 600;
+}
+.previewModes label {
+  display: flex;
+  align-items: center;
+  color: var(--dim);
+  font-size: 13px;
+}
+.previewModes input {
+  min-height: auto;
+  accent-color: var(--green);
+}
+.spread {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.mediaPane {
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.mediaPane header {
+  background: var(--paper);
+  padding: 8px 10px;
+}
+.mediaPane select {
+  max-width: min(100%, 155px);
+  font-size: 12px;
+}
+.pageTools {
+  font-size: 12px;
+  flex-wrap: nowrap;
+}
+.pageTools button {
+  min-width: 28px;
+  min-height: 28px;
+  padding: 3px 6px;
+  font-size: 15px;
+  line-height: 1;
+}
+.pageTools [data-act='fit'] {
+  font-size: 12px;
+}
+.viewport {
+  flex: auto;
+  background: #eceef1;
+  overflow: auto;
+  height: clamp(285px, calc(96vh - 435px), 76vh);
+  padding: 9px;
+  overscroll-behavior: contain;
+  color: var(--dim);
+}
+.expanded .viewport {
+  height: calc(100vh - 352px);
+  min-height: 320px;
+}
+.paper {
+  position: relative;
+  margin: auto;
+  background: white;
+  box-shadow: 0 1px 5px #23252c19;
+}
+.paper img,
+.paper canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.paper pre,
+.unavailable {
+  padding: 18px;
+  margin: 0;
+  color: var(--ink);
+}
+.paper [data-clock] {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--red);
+}
+.mediaPane footer {
+  gap: 4px 13px;
+  padding: 8px 12px;
+  border-top: 1px solid var(--rule);
+  font-size: 11px;
+  color: var(--green);
+}
+.mediaPane footer a:before {
+  content: '↓ ';
+  font-weight: bold;
+}
+#listen {
+  background: var(--ink);
+  color: white;
+  border-radius: 10px;
+  padding: 10px 14px;
+  margin-top: 12px;
+}
+.listenTracks small {
+  color: #c2c5ce;
+  font-size: 11px;
+}
+.listenTracks button {
+  font-size: 12px;
+  min-height: 28px;
+}
+.listenTracks [aria-pressed='true'],
+#play {
+  color: var(--ink);
+  background: var(--gold);
+  border-color: var(--gold);
+}
+.transport {
+  gap: 12px;
+  margin-top: 8px;
+  flex-wrap: nowrap;
+  font-size: 12px;
+}
+#play {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  font-size: 14px;
+}
+#seek {
+  min-width: 48px;
+  flex: 1;
+  accent-color: var(--gold);
+  padding: 0;
+  cursor: pointer;
+}
+#speed {
+  background-color: #393c45;
+  border-color: #545763;
+  background-image: none;
+  appearance: auto;
+  -webkit-appearance: auto;
+  padding: 4px;
+}
+#listenError {
+  color: #ffb9ae;
+}
+.miniScores {
+  margin-top: 14px;
+  gap: 10px 20px;
+  font-size: 13px;
+}
+.miniScores b {
+  margin-left: 4px;
+  color: var(--green);
+}
+.miniScores table,
+.miniScores .pairInfo {
+  width: 100%;
+}
+#rating,
+.miniScores {
+  overflow: auto;
+}
+.caseView [aria-pressed='false']:hover {
+  border-color: #9499a2;
+}
+@media (max-width: 900px) {
+  dialog.caseView {
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+  }
+  .caseView #drawerContent {
+    padding: 0 10px 15px;
+  }
+  .caseView .drawerTop {
+    padding: 10px 12px;
+  }
+  .spread {
+    grid-auto-flow: row;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .viewport,
+  .expanded .viewport {
+    height: 38vh;
+    min-height: 235px;
+  }
+  .caseNav > div {
+    margin-left: 0;
+  }
+  .caseNav button,
+  .previewModes button {
+    font-size: 12px;
+    padding: 5px 7px;
+  }
+  .previewModes label:first-of-type,
+  .listenTracks small {
+    margin-left: 0;
+  }
+  .pageTools {
+    margin: 0;
+  }
+  .transport {
+    gap: 6px;
+  }
+  #listen {
+    padding: 8px;
+    position: sticky;
+    bottom: 4px;
+    z-index: 1;
+  }
+  .listenTracks {
+    gap: 2px;
+  }
+  .listenTracks button {
+    padding: 3px 6px;
+  }
+}

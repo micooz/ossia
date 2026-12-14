@@ -83,7 +83,7 @@ def checks_pass(results):
 
 def report_cases(results):
     fields = ("sha256", "converter", "convert_exit", "convert_error_kind", "probe_exit", "feature_markers",
-              "probe_rejections", "audit", "forward")
+              "probe_rejections", "audit", "forward", "source_sha256")
     return [{"fixture": Path(row["input"]).name, "check_passed": checks_pass([row]), **{k: row[k] for k in fields if k in row}}
             for row in results]
 
@@ -110,6 +110,7 @@ def main():
     parser.add_argument("--desktop", required=True, type=Path, help="Built ossia-desktop executable")
     parser.add_argument("--lilypond-bin", required=True, type=Path, help="Bundled LilyPond bin directory")
     parser.add_argument("--output", type=Path, help="Write JSON results here")
+    parser.add_argument("--artifacts", type=Path, help="Retain converted LilyPond sources by input hash and converter")
     parser.add_argument("--report", type=Path, help="Replace a sanitized, provenance-bearing summary")
     parser.add_argument("--reference", type=Path, help="Shared MusicXML reference for all explicit inputs")
     parser.add_argument("--playback-fixture", type=Path, help="Check source, layout, playback and staff selection")
@@ -185,6 +186,11 @@ def main():
                 generated = directory / "converted.ly"
                 if converted.returncode or not generated.exists():
                     continue
+                if args.artifacts:
+                    target = args.artifacts / row["sha256"] / f"{method}.ly"
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copyfile(generated, target)
+                    row["source_sha256"] = digest(target)
                 text = generated.read_text()
                 (directory / "score.ly").write_text(text)
                 (directory / "probe.ly").write_text('\\version "2.26.0"\n\\include "extract.ily"\n\\include "score.ly"\n')

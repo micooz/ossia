@@ -134,6 +134,7 @@ def compact(snapshot):
             {
                 "key": identity,
                 "index": row["index"],
+                "detail": row.get("detail"),
                 "controls": fingerprint(dashboard.controls(row)),
                 "group": dashboard.group_key(row),
                 "work": row["work"],
@@ -178,6 +179,7 @@ def render(groups):
         for run in group["runs"]:
             snapshot = load(verified(run["snapshot"]))
             path = view_path(name, run["id"])
+            root = quote(run["directory"]) + "/"
             original = quote(run["report"])
             view = {
                 "scope": name,
@@ -190,7 +192,7 @@ def render(groups):
             }
             content = dashboard.render(dict(snapshot, view=view), "../../../index.html?scope=" + name)
             atomic(HOME / path, content)
-            runs.append(dict(run, href=path.as_posix(), originalHref=original, **compact(snapshot)))
+            runs.append(dict(run, href=path.as_posix(), prefix=root, originalHref=original, **compact(snapshot)))
         data[name] = dict(group, runs=runs)
     return page("iterations", data)
 
@@ -325,7 +327,11 @@ def main():
         print(f"Baseline: {args.scope} #{args.number}")
     elif args.action == "rebuild":
         with locked():
-            save(catalog())
+            groups = catalog()
+            for group in groups.values():
+                for run in group["runs"]:
+                    dashboard.verify_preview(HOME / run["directory"], load(verified(run["snapshot"])))
+            save(groups)
     else:
         for name, group in catalog().items():
             for run in group["runs"]:
