@@ -51,6 +51,7 @@ export function createModelBridge(preferences: ManagementPreferences) {
     cleanupError: null,
   };
   const duet = {
+    sizeBytes: 425976994,
     descriptionKey: 'duetDescription',
     recommended: false,
     supported: true,
@@ -60,6 +61,12 @@ export function createModelBridge(preferences: ManagementPreferences) {
     progress: 0,
     error: null as string | null,
     cleanupError: null,
+  };
+  const dettato = {
+    ...duet,
+    recommended: true,
+    descriptionKey: 'dettatoDescription',
+    sizeBytes: 182369667,
   };
   const copisteria = {
     descriptionKey: 'copisteriaDescription',
@@ -189,6 +196,18 @@ export function createModelBridge(preferences: ManagementPreferences) {
       if (command === 'management_duet_delete') {
         duet.enabled = false;
         duet.installed = false;
+        return null;
+      }
+      if (command === 'management_dettato_status') return { ...dettato };
+      if (command === 'management_dettato_set_enabled') {
+        dettato.enabled = Boolean(args?.enabled);
+        dettato.downloading = dettato.enabled && !dettato.installed;
+        dettato.progress = dettato.downloading ? 40 : 0;
+        return null;
+      }
+      if (command === 'management_dettato_delete') {
+        dettato.enabled = false;
+        dettato.installed = false;
         return null;
       }
       if (command === 'management_beat_this_set_enabled') {

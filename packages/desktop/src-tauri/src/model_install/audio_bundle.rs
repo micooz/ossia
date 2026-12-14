@@ -8,10 +8,50 @@ use std::{
     time::Duration,
 };
 
-static INSTALL: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+use ossia_backend::audio_models::{Bundle, Release};
+use ossia_types::{DependencyDescriptionKey, UiPreferences};
 
-#[derive(Default, Clone)]
+#[derive(Clone, Copy)]
+pub(crate) enum Model {
+    Duet,
+    Dettato,
+}
+
+impl Model {
+    fn bundle(self) -> Bundle {
+        match self {
+            Self::Duet => ossia_backend::duet::BUNDLE,
+            Self::Dettato => ossia_backend::dettato::BUNDLE,
+        }
+    }
+
+    fn enabled(self, prefs: &mut UiPreferences) -> &mut bool {
+        match self {
+            Self::Duet => &mut prefs.duet_enabled,
+            Self::Dettato => &mut prefs.dettato_enabled,
+        }
+    }
+
+    fn description(self) -> DependencyDescriptionKey {
+        match self {
+            Self::Duet => DependencyDescriptionKey::DuetDescription,
+            Self::Dettato => DependencyDescriptionKey::DettatoDescription,
+        }
+    }
+
+    fn lock(self) -> &'static tokio::sync::Mutex<()> {
+        static DUET: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+        static DETTATO: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+        match self {
+            Self::Duet => &DUET,
+            Self::Dettato => &DETTATO,
+        }
+    }
+}
+
+#[derive(Clone)]
 pub(crate) struct Manager {
+    model: Model,
     state: Arc<Mutex<State>>,
 }
 #[derive(Default)]
@@ -28,18 +68,48 @@ fn failure(error: impl std::fmt::Display) -> AppError {
 }
 
 impl Manager {
-    pub fn status(&self, home: &Path) -> Result<ossia_types::DuetStatus> {
-        let preferences = ossia_backend::preferences::load(home)?;
-        let installed = ossia_backend::duet::installed_release(home);
-        let verification_error = installed
-            .and_then(|release| ossia_backend::dependency_updates::duet_error(home, release));
-        let target = ossia_backend::duet::target();
+    pub fn new(model: Model) -> Self {
+        Self {
+            model,
+            state: Default::default(),
+        }
+    }
+
+    pub fn set_enabled(&self, home: PathBuf, enabled: bool) -> Result<()> {
+        if enabled && !ossia_backend::audio_models::supported() {
+            return Err(AppError::new(
+                ErrorCode::RuntimeUnavailable,
+                "Audio model is not supported on this platform",
+            ));
+        }
+        let mut prefs = ossia_backend::preferences::load(&home)?;
+        *self.model.enabled(&mut prefs) = enabled;
+        ossia_backend::preferences::save(&home, &prefs)?;
+        if enabled && !self.status(&home)?.installed {
+            self.install(home);
+        } else if !enabled {
+            self.cancel();
+        }
+        Ok(())
+    }
+
+    pub fn status(&self, home: &Path) -> Result<ossia_types::AudioBundleStatus> {
+        let mut preferences = ossia_backend::preferences::load(home)?;
+        let installed = self.model.bundle().installed_release(home);
+        let verification_error = installed.and_then(|release| {
+            ossia_backend::dependency_updates::model_error(
+                &self.model.bundle().release_dir(home, release),
+                release.files,
+            )
+        });
+        let target = self.model.bundle().target();
         let state = self.state.lock().unwrap_or_else(|e| e.into_inner());
-        Ok(ossia_types::DuetStatus {
-            description_key: ossia_types::DependencyDescriptionKey::DuetDescription,
-            recommended: false,
+        Ok(ossia_types::AudioBundleStatus {
+            description_key: self.model.description(),
+            recommended: matches!(self.model, Model::Dettato),
             supported: ossia_backend::audio_models::supported(),
-            enabled: preferences.duet_enabled,
+            enabled: *self.model.enabled(&mut preferences),
+            size_bytes: target.files.iter().map(|f| f.1).sum::<u64>() as u32,
             installed: installed.is_some() && verification_error.is_none(),
             installed_version: installed.map(|release| release.revision.to_owned()),
             installed_source: installed.map(|release| release.repository.to_owned()),
@@ -59,7 +129,7 @@ impl Manager {
     pub fn cancel(&self) {
         let mut state = self.state.lock().unwrap_or_else(|e| e.into_inner());
         if let Some(cancel) = state.cancel.take() {
-            super::install_cancelled("duet", None);
+            super::install_cancelled(self.model.bundle().id, None);
             let _ = cancel.send(true);
         }
         state.generation += 1;
@@ -76,19 +146,21 @@ impl Manager {
         state.downloading = true;
         drop(state);
         let shared = self.state.clone();
+        let kind = self.model;
+        let model = kind.bundle();
         tauri::async_runtime::spawn(async move {
-            super::install_started("duet", None);
+            super::install_started(model.id, None);
             let started = std::time::Instant::now();
             let cancelled = receiver.clone();
-            let result = install(&home, receiver, shared.clone(), generation).await;
-            super::install_finished("duet", None, started, &result, *cancelled.borrow());
+            let result = install(kind, &home, receiver, shared.clone(), generation).await;
+            super::install_finished(model.id, None, started, &result, *cancelled.borrow());
             let installed = result.is_ok();
-            if result.is_err() && !ossia_backend::duet::installed(&home) {
+            if result.is_err() && model.installed_release(&home).is_none() {
                 if let Ok(_file_guard) = ossia_backend::preferences::lock(&home) {
                     let mut state = shared.lock().unwrap_or_else(|e| e.into_inner());
                     if state.generation == generation {
                         if let Ok(mut preferences) = ossia_backend::preferences::load(&home) {
-                            preferences.duet_enabled = false;
+                            *kind.enabled(&mut preferences) = false;
                             if let Err(error) =
                                 ossia_backend::preferences::save(&home, &preferences)
                             {
@@ -108,47 +180,52 @@ impl Manager {
             }
             drop(state);
             if installed {
-                start_cleanup(home, shared);
+                start_cleanup(kind, home, shared);
             }
         });
     }
     pub fn cleanup(&self, home: PathBuf) {
-        start_cleanup(home, self.state.clone());
+        start_cleanup(self.model, home, self.state.clone());
     }
     pub async fn delete(&self, home: &Path) -> Result<()> {
         self.cancel();
-        let _guard = INSTALL.lock().await;
-        let _publisher = ossia_backend::model_lease::try_exclusive(home, "install-duet")
+        let kind = self.model;
+        let model = kind.bundle();
+        let _guard = kind.lock().lock().await;
+        let _publisher =
+            ossia_backend::model_lease::try_exclusive(home, &format!("install-{}", model.id))
+                .map_err(failure)?
+                .ok_or_else(|| failure("Audio model is being updated; retry shortly"))?;
+        let _lease = ossia_backend::model_lease::try_mutation(home, model.id)
             .map_err(failure)?
-            .ok_or_else(|| failure("DuET is being updated; retry shortly"))?;
-        let _lease = ossia_backend::model_lease::try_mutation(home, "duet")
-            .map_err(failure)?
-            .ok_or_else(|| failure("DuET is in use; retry after the current task finishes"))?;
-        for release in ossia_backend::duet::RELEASES {
-            remove_release(home, release)?;
+            .ok_or_else(|| {
+                failure("Audio model is in use; retry after the current task finishes")
+            })?;
+        for release in model.releases {
+            remove_release(model, home, release)?;
         }
         let _preferences = ossia_backend::preferences::lock(home)?;
         let mut preferences = ossia_backend::preferences::load(home)?;
-        preferences.duet_enabled = false;
+        *kind.enabled(&mut preferences) = false;
         ossia_backend::preferences::save(home, &preferences)?;
-        super::model_deleted("duet", None);
+        super::model_deleted(model.id, None);
         Ok(())
     }
 }
 
-fn remove_release(home: &Path, release: &ossia_backend::duet::Release) -> Result<()> {
-    match fs::remove_dir_all(ossia_backend::duet::release_dir(home, release)) {
+fn remove_release(model: Bundle, home: &Path, release: &Release) -> Result<()> {
+    match fs::remove_dir_all(model.release_dir(home, release)) {
         Ok(()) => Ok(()),
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(()),
         Err(error) => Err(failure(error)),
     }
 }
 
-fn start_cleanup(home: PathBuf, state: Arc<Mutex<State>>) {
+fn start_cleanup(kind: Model, home: PathBuf, state: Arc<Mutex<State>>) {
     tauri::async_runtime::spawn(async move {
         loop {
-            let guard = INSTALL.lock().await;
-            let result = cleanup(&home);
+            let guard = kind.lock().lock().await;
+            let result = cleanup(kind.bundle(), &home);
             drop(guard);
             match result {
                 Ok(true) => {
@@ -171,23 +248,26 @@ fn start_cleanup(home: PathBuf, state: Arc<Mutex<State>>) {
     });
 }
 
-fn cleanup(home: &Path) -> Result<bool> {
-    use ossia_backend::duet as model;
-    let target = model::target();
-    if model::installed_release(home).is_none_or(|release| release.revision != target.revision) {
+fn cleanup(model: Bundle, home: &Path) -> Result<bool> {
+    let target = model.target();
+    if model
+        .installed_release(home)
+        .is_none_or(|release| release.revision != target.revision)
+    {
         return Ok(true);
     }
-    let obsolete: Vec<_> = model::RELEASES
+    let obsolete: Vec<_> = model
+        .releases
         .iter()
         .filter(|release| release.revision != target.revision)
         .map(|release| {
-            ossia_backend::model_lease::Obsolete::Directory(model::release_dir(home, release))
+            ossia_backend::model_lease::Obsolete::Directory(model.release_dir(home, release))
         })
         .collect();
     ossia_backend::model_lease::cleanup(
         home,
-        "duet",
-        &model::release_dir(home, target),
+        model.id,
+        &model.release_dir(home, target),
         target.files,
         &obsolete,
     )
@@ -195,14 +275,15 @@ fn cleanup(home: &Path) -> Result<bool> {
 }
 
 async fn install(
+    kind: Model,
     home: &Path,
     cancelled: tokio::sync::watch::Receiver<bool>,
     state: Arc<Mutex<State>>,
     generation: u64,
 ) -> Result<()> {
-    use ossia_backend::duet as model;
+    let model = kind.bundle();
     let source = ossia_backend::preferences::load(home)?.update_source;
-    let target = model::target();
+    let target = model.target();
     let files: Vec<_> = target
         .files
         .iter()
@@ -211,7 +292,10 @@ async fn install(
                 "https://huggingface.co/{}/resolve/{}/{}",
                 target.repository, target.revision, name
             );
-            let path = format!("duet/{}/{}/{}", target.repository, target.revision, name);
+            let path = format!(
+                "{}/{}/{}/{}",
+                model.id, target.repository, target.revision, name
+            );
             DownloadFile {
                 name,
                 size: *size,
@@ -220,7 +304,7 @@ async fn install(
             }
         })
         .collect();
-    install_files(home, cancelled, state, generation, &files).await
+    install_files(kind, home, cancelled, state, generation, &files).await
 }
 
 struct DownloadFile<'a> {
@@ -231,21 +315,22 @@ struct DownloadFile<'a> {
 }
 
 async fn install_files(
+    kind: Model,
     home: &Path,
     mut cancelled: tokio::sync::watch::Receiver<bool>,
     state: Arc<Mutex<State>>,
     generation: u64,
     files: &[DownloadFile<'_>],
 ) -> Result<()> {
-    use ossia_backend::duet as model;
+    let model = kind.bundle();
     let _guard = tokio::select! {
-        guard = INSTALL.lock() => guard,
+        guard = kind.lock().lock() => guard,
         _ = cancelled.changed() => return Err(failure("Download cancelled")),
     };
     if *cancelled.borrow() {
         return Err(failure("Download cancelled"));
     }
-    let root = ossia_backend::model_paths::audio(home, "duet");
+    let root = ossia_backend::model_paths::audio(home, model.id);
     fs::create_dir_all(&root).map_err(failure)?;
     let stage = tempfile::Builder::new()
         .prefix(".install-")
@@ -296,12 +381,12 @@ async fn install_files(
         drop(output);
         received += size;
     }
-    let _publisher = super::publish_lease(home, "duet", &mut cancelled).await?;
+    let _publisher = super::publish_lease(home, model.id, &mut cancelled).await?;
     let current = state.lock().unwrap_or_else(|e| e.into_inner());
     if *cancelled.borrow() || current.generation != generation {
         return Err(failure("Download cancelled"));
     }
-    let destination = model::release_dir(home, model::target());
+    let destination = model.release_dir(home, model.target());
     if destination.exists() {
         let backup = tempfile::Builder::new()
             .prefix(".old-")
@@ -322,5 +407,5 @@ async fn install_files(
 }
 
 #[cfg(test)]
-#[path = "../../tests/model_install/duet_install.rs"]
+#[path = "../../tests/model_install/audio_bundle.rs"]
 mod tests;

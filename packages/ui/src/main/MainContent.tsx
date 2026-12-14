@@ -27,7 +27,7 @@ import type {
   AudiverisLanguageStatus,
   BeatThisStatus,
   CopisteriaStatus,
-  DuetStatus,
+  AudioBundleStatus,
   HomrStatus,
   ManagementPreferences,
   ManagementPreferencesChange,
@@ -87,6 +87,11 @@ export function MainContent({ native, preferences, setPreferences, notify }: Mai
   });
   const [state, setState] = useState<ManagementSnapshot | null>(null);
   const audioActive = native && page === 'audio';
+  const dettato = useModelStatus<AudioBundleStatus>(
+    audioActive,
+    'management_dettato_status',
+    notify,
+  );
   const muscriptor = useModelStatus<MuscriptorInstallStatus>(
     audioActive,
     'management_muscriptor_status',
@@ -97,7 +102,7 @@ export function MainContent({ native, preferences, setPreferences, notify }: Mai
     'management_mobimml_piano_status',
     notify,
   );
-  const duet = useModelStatus<DuetStatus>(audioActive, 'management_duet_status', notify);
+  const duet = useModelStatus<AudioBundleStatus>(audioActive, 'management_duet_status', notify);
   const beatThis = useModelStatus<BeatThisStatus>(
     audioActive,
     'management_beat_this_status',
@@ -887,6 +892,7 @@ export function MainContent({ native, preferences, setPreferences, notify }: Mai
               muscriptor={muscriptor}
               piano={piano}
               duet={duet}
+              dettato={dettato}
               beatThis={beatThis}
             />
           )}

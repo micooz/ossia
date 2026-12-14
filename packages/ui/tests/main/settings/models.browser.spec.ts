@@ -14,23 +14,39 @@ test('Beat This! and Piano Transcription downloads can be enabled and cancelled 
   const muscriptor = page.getByRole('switch', { name: '启用 MuScriptor 模型' });
   await expect(muscriptor).toHaveAccessibleDescription(/推荐/);
   const groups = page.locator('.settings-groups > .settings-group');
-  await expect(groups.nth(0)).toContainText('MuScriptor');
+  const dettato = groups.nth(0);
+  await expect(groups.nth(1)).toContainText('MuScriptor');
+  await expect(dettato).toContainText('多乐器音频转写模型，音频采样率达到 40 kHz 时可识别鼓组。');
+  await expect(dettato).toContainText('174 MiB');
+  await expect(dettato).toContainText('许可：Apache-2.0');
+  await expect(dettato.getByText('推荐', { exact: true })).toBeVisible();
+  await expect(
+    dettato.locator('a[href="https://huggingface.co/ossia-music/dettato-onnx"]'),
+  ).toHaveCount(1);
+  const autoTracks = dettato.getByRole('switch', { name: '启用 Dettato 模型' });
+  await expect(autoTracks).toHaveAccessibleDescription(/推荐/);
+  await expect(autoTracks).not.toBeChecked();
+  await autoTracks.click();
+  await expect(dettato.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '40');
+  await expect(muscriptor).not.toBeChecked();
+  await autoTracks.click();
+  await expect(dettato.getByRole('progressbar')).toHaveCount(0);
   await expect(page.getByRole('heading', { name: '音频转写模型', level: 2 })).toBeVisible();
   await expect(page.getByRole('heading', { name: '辅助模型', level: 2 })).toBeVisible();
-  await expect(groups.nth(1)).toContainText('Piano Transcription (ByteDance)');
-  await expect(groups.nth(2)).toContainText('DuET');
-  await expect(groups.nth(2).getByText('推荐', { exact: true })).toHaveCount(0);
-  await expect(groups.nth(2)).toContainText(
-    '钢琴 MIDI 转写模型，用于将钢琴 MIDI 转写为可读 MusicXML 乐谱 。',
-  );
-  await expect(groups.nth(3)).toContainText('Beat This!');
+  await expect(groups.nth(2)).toContainText('Piano Transcription (ByteDance)');
+  await expect(groups.nth(3)).toContainText('DuET');
   await expect(groups.nth(3).getByText('推荐', { exact: true })).toHaveCount(0);
   await expect(groups.nth(3)).toContainText(
+    '钢琴 MIDI 转写模型，用于将钢琴 MIDI 转写为可读 MusicXML 乐谱 。',
+  );
+  await expect(groups.nth(4)).toContainText('Beat This!');
+  await expect(groups.nth(4).getByText('推荐', { exact: true })).toHaveCount(0);
+  await expect(groups.nth(4)).toContainText(
     '拍点检测模型，用于提升 Ossia 内置 MIDI 到可读 MusicXML 乐谱算法的转写效果。',
   );
-  await expect(groups.nth(3)).toContainText('许可：MIT');
-  await expect(groups.nth(1)).toContainText('钢琴独奏音频转写模型，用于将钢琴音频转写为 MIDI。');
-  await expect(groups.nth(1)).toContainText('许可：CC BY 4.0');
+  await expect(groups.nth(4)).toContainText('许可：MIT');
+  await expect(groups.nth(2)).toContainText('钢琴独奏音频转写模型，用于将钢琴音频转写为 MIDI。');
+  await expect(groups.nth(2)).toContainText('许可：CC BY 4.0');
   await expect(page.getByRole('link', { name: '在 GitHub 上查看钢琴转写项目' })).toHaveAttribute(
     'href',
     'https://github.com/bytedance/piano_transcription',
@@ -111,7 +127,7 @@ test('audio models can be enabled independently and download automatically', asy
   await expect(page.getByText('许可：CC BY-NC 4.0', { exact: true })).toHaveCount(3);
   const recommendedModel = page.getByRole('switch', { name: 'Medium FP16', exact: true });
   await expect(recommendedModel).toHaveAccessibleDescription(/推荐/);
-  await expect(page.getByText('推荐', { exact: true })).toHaveCount(2);
+  await expect(page.getByText('推荐', { exact: true })).toHaveCount(3);
   await expect(
     page.getByRole('switch', { name: '启用 DuET 钢琴 MIDI 转写模型' }),
   ).not.toHaveAccessibleDescription(/推荐/);
@@ -142,8 +158,7 @@ test('audio models can be enabled independently and download automatically', asy
     .poll(() =>
       page
         .locator('.settings-list')
-        .first()
-        .evaluate((el) => el.scrollWidth <= el.clientWidth),
+        .evaluateAll((lists) => lists.every((el) => el.scrollWidth <= el.clientWidth)),
     )
     .toBe(true);
 });
@@ -160,6 +175,9 @@ test('model recommendations follow backend status', async ({ page }) => {
     const original = bridge.invoke;
     bridge.invoke = async (command, args) => {
       const result = await original(command, args);
+      if (command === 'management_dettato_status') {
+        return { ...(result as object), recommended: false };
+      }
       if (command === 'management_beat_this_status') {
         return { ...(result as object), recommended: true };
       }
@@ -178,6 +196,9 @@ test('model recommendations follow backend status', async ({ page }) => {
   });
   await page.getByRole('button', { name: '音频转谱', exact: true }).click();
   await page.getByRole('switch', { name: '启用 MuScriptor 模型' }).click();
+  await expect(
+    page.getByRole('switch', { name: '启用 Dettato 模型' }),
+  ).not.toHaveAccessibleDescription(/推荐/);
   await expect(page.getByRole('switch', { name: 'Small FP32' })).toHaveAccessibleDescription(
     /推荐/,
   );
@@ -235,6 +256,11 @@ for (const model of [
     page: '音频转谱',
     name: '启用 Piano Transcription (ByteDance) 模型',
     command: 'management_mobimml_piano_status',
+  },
+  {
+    page: '音频转谱',
+    name: '启用 Dettato 模型',
+    command: 'management_dettato_status',
   },
   {
     page: '音频转谱',
@@ -427,6 +453,7 @@ test('background checks leave room for other IPC and skip queued reads on a hidd
       [
         'management_muscriptor_status',
         'management_mobimml_piano_status',
+        'management_dettato_status',
         'management_duet_status',
         'management_beat_this_status',
       ].includes(name),

@@ -9,7 +9,7 @@ mod update;
 mod window;
 
 use model_install::{
-    audiveris_install, audiveris_languages, beat_this_install, copisteria_install, duet_install,
+    audio_bundle, audiveris_install, audiveris_languages, beat_this_install, copisteria_install,
     homr_install, mobimml_piano_install, muscriptor_install, realesrgan_install,
 };
 
@@ -81,7 +81,8 @@ struct Management {
     mobimml_piano_install: mobimml_piano_install::Manager,
     sounds: sounds::Manager,
     beat_this_install: beat_this_install::Manager,
-    duet_install: duet_install::Manager,
+    duet_install: audio_bundle::Manager,
+    dettato_install: audio_bundle::Manager,
     copisteria_install: copisteria_install::Manager,
     homr_install: homr_install::Manager,
 }
@@ -689,11 +690,23 @@ async fn management_beat_this_status(
 #[tauri::command]
 async fn management_duet_status(
     state: tauri::State<'_, Management>,
-) -> Result<ossia_types::DuetStatus> {
+) -> Result<ossia_types::AudioBundleStatus> {
     let state = state.inner().clone();
     tauri::async_runtime::spawn_blocking(move || state.duet_install.status(&config(&state)?.home))
         .await
         .map_err(storage)?
+}
+
+#[tauri::command]
+async fn management_dettato_status(
+    state: tauri::State<'_, Management>,
+) -> Result<ossia_types::AudioBundleStatus> {
+    let state = state.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        state.dettato_install.status(&config(&state)?.home)
+    })
+    .await
+    .map_err(storage)?
 }
 
 #[tauri::command]
@@ -940,68 +953,90 @@ async fn management_beat_this_cancel(state: tauri::State<'_, Management>) -> Res
     Ok(())
 }
 
-#[tauri::command]
-async fn management_duet_set_enabled(
-    state: tauri::State<'_, Management>,
+async fn set_audio_bundle_enabled(
+    state: &Management,
+    manager: audio_bundle::Manager,
     enabled: bool,
 ) -> Result<()> {
-    let state = state.inner().clone();
+    let state = state.clone();
     tauri::async_runtime::spawn_blocking(move || {
         let home = config(&state)?.home;
-        if enabled && !ossia_backend::audio_models::supported() {
-            return Err(AppError::new(
-                ErrorCode::RuntimeUnavailable,
-                "DuET is not supported on this platform",
-            ));
-        }
         let _file_guard = ossia_backend::preferences::lock(&home)?;
         let _guard = state
             .preferences_lock
             .lock()
             .map_err(|_| storage("preferences lock is poisoned"))?;
-        let mut preferences = ossia_backend::preferences::load(&home)?;
-        preferences.duet_enabled = enabled;
-        ossia_backend::preferences::save(&home, &preferences)?;
-        if enabled && !state.duet_install.status(&home)?.installed {
-            state.duet_install.install(home);
-        } else if !enabled {
-            state.duet_install.cancel();
+        manager.set_enabled(home, enabled)
+    })
+    .await
+    .map_err(storage)?
+}
+
+async fn update_audio_bundle(
+    home: std::path::PathBuf,
+    manager: audio_bundle::Manager,
+) -> Result<()> {
+    tauri::async_runtime::spawn_blocking(move || {
+        ensure_model_update_backend(&home)?;
+        let status = manager.status(&home)?;
+        if !status.supported || !status.update_available || status.downloading {
+            return Err(AppError::new(
+                ErrorCode::RuntimeUnavailable,
+                "Audio model update is unavailable",
+            ));
         }
+        manager.install(home);
         Ok(())
     })
     .await
     .map_err(storage)?
+}
+
+#[tauri::command]
+async fn management_duet_set_enabled(
+    state: tauri::State<'_, Management>,
+    enabled: bool,
+) -> Result<()> {
+    set_audio_bundle_enabled(&state, state.duet_install.clone(), enabled).await
 }
 
 #[tauri::command]
 async fn management_duet_delete(state: tauri::State<'_, Management>) -> Result<()> {
-    let home = config(&state)?.home;
-    state.duet_install.delete(&home).await
+    state.duet_install.delete(&config(&state)?.home).await
 }
 
 #[tauri::command]
 async fn management_duet_update(state: tauri::State<'_, Management>) -> Result<()> {
-    let state = state.inner().clone();
-    tauri::async_runtime::spawn_blocking(move || {
-        let home = config(&state)?.home;
-        ensure_model_update_backend(&home)?;
-        let status = state.duet_install.status(&home)?;
-        if !status.supported || !status.update_available || status.downloading {
-            return Err(AppError::new(
-                ErrorCode::RuntimeUnavailable,
-                "DuET update is unavailable",
-            ));
-        }
-        state.duet_install.install(home);
-        Ok(())
-    })
-    .await
-    .map_err(storage)?
+    update_audio_bundle(config(&state)?.home, state.duet_install.clone()).await
 }
 
 #[tauri::command]
 async fn management_duet_cancel(state: tauri::State<'_, Management>) -> Result<()> {
     state.duet_install.cancel();
+    Ok(())
+}
+
+#[tauri::command]
+async fn management_dettato_set_enabled(
+    state: tauri::State<'_, Management>,
+    enabled: bool,
+) -> Result<()> {
+    set_audio_bundle_enabled(&state, state.dettato_install.clone(), enabled).await
+}
+
+#[tauri::command]
+async fn management_dettato_delete(state: tauri::State<'_, Management>) -> Result<()> {
+    state.dettato_install.delete(&config(&state)?.home).await
+}
+
+#[tauri::command]
+async fn management_dettato_update(state: tauri::State<'_, Management>) -> Result<()> {
+    update_audio_bundle(config(&state)?.home, state.dettato_install.clone()).await
+}
+
+#[tauri::command]
+async fn management_dettato_cancel(state: tauri::State<'_, Management>) -> Result<()> {
+    state.dettato_install.cancel();
     Ok(())
 }
 
@@ -1824,7 +1859,8 @@ pub fn run(config: Result<server::Config>, show_main_window: bool) {
         mobimml_piano_install: mobimml_piano_install::Manager::default(),
         sounds: sounds::Manager::default(),
         beat_this_install: beat_this_install::Manager::default(),
-        duet_install: duet_install::Manager::default(),
+        duet_install: audio_bundle::Manager::new(audio_bundle::Model::Duet),
+        dettato_install: audio_bundle::Manager::new(audio_bundle::Model::Dettato),
         copisteria_install: copisteria_install::Manager::default(),
         homr_install: homr_install::Manager::default(),
     };
@@ -1891,6 +1927,13 @@ pub fn run(config: Result<server::Config>, show_main_window: bool) {
             management.duet_install.install(config.home.clone());
         }
         management.duet_install.cleanup(config.home.clone());
+        if preferences.dettato_enabled
+            && ossia_backend::audio_models::supported()
+            && !ossia_backend::dettato::installed(&config.home)
+        {
+            management.dettato_install.install(config.home.clone());
+        }
+        management.dettato_install.cleanup(config.home.clone());
         if preferences.copisteria_enabled
             && ossia_backend::copisteria::supported()
             && !ossia_backend::copisteria::installed(&config.home)
@@ -1991,10 +2034,15 @@ pub fn run(config: Result<server::Config>, show_main_window: bool) {
             management_sound_preview,
             management_beat_this_status,
             management_duet_status,
+            management_dettato_status,
             management_duet_set_enabled,
+            management_dettato_set_enabled,
             management_duet_delete,
+            management_dettato_delete,
             management_duet_update,
+            management_dettato_update,
             management_duet_cancel,
+            management_dettato_cancel,
             management_beat_this_set_enabled,
             management_beat_this_delete,
             management_beat_this_update,

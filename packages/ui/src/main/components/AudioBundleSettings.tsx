@@ -4,25 +4,36 @@ import { useEffect, useRef } from 'react';
 
 import type { ToastKind } from '../../components/Toast.tsx';
 import { describe } from '../../errors.ts';
-import type { DuetStatus } from '../../generated/protocol.ts';
+import type { AudioBundleStatus } from '../../generated/protocol.ts';
 import { useI18n } from '../../i18n.tsx';
 import type { ModelControl } from '../hooks/useModelStatus.ts';
 import { DeleteDownloadButton } from './DeleteDownloadButton.tsx';
 
-const projectUrl = 'https://github.com/wei-zeng98/DuET';
+const models = {
+  duet: { name: 'DuET', projectUrl: 'https://github.com/wei-zeng98/DuET', license: 'CC BY-NC 4.0' },
+  dettato: {
+    name: 'Dettato',
+    projectUrl: 'https://github.com/kobimusic/dettato',
+    license: 'Apache-2.0',
+  },
+} as const;
 
-export function DuetSettings({
+export function AudioBundleSettings({
+  model,
   native,
   notify,
   control,
 }: {
+  model: keyof typeof models;
   native: boolean;
   notify: (message: string, kind?: ToastKind) => void;
-  control: ModelControl<DuetStatus>;
+  control: ModelControl<AudioBundleStatus>;
 }) {
+  const { name, projectUrl, license } = models[model];
   const { t } = useI18n();
   const { status, busy, action } = control;
-  const modelSource = status?.installedSource ?? status?.targetSource ?? 'ossia-music/duet-onnx';
+  const modelSource =
+    status?.installedSource ?? status?.targetSource ?? `ossia-music/${model}-onnx`;
   const modelUrl = `https://huggingface.co/${modelSource}`;
   const lastDownloadError = useRef<string | null>(null);
   const lastCleanupError = useRef<string | null>(null);
@@ -30,26 +41,26 @@ export function DuetSettings({
   useEffect(() => {
     if (!status) return;
     if (status.error && status.error !== lastDownloadError.current) {
-      notify(`DuET：${status.error} ${t('downloadSourceRetry')}`, 'error');
+      notify(`${name}：${status.error} ${t('downloadSourceRetry')}`, 'error');
     }
     lastDownloadError.current = status.error;
     if (status.cleanupError && status.cleanupError !== lastCleanupError.current) {
-      notify(t('modelCleanupFailed', { model: 'DuET', error: status.cleanupError }), 'error');
+      notify(t('modelCleanupFailed', { model: name, error: status.cleanupError }), 'error');
     }
     lastCleanupError.current = status.cleanupError;
-  }, [status, notify, t]);
+  }, [status, notify, t, name]);
 
   return (
-    <section className="settings-group" aria-labelledby="duet-title">
-      <h3 className="settings-group-title" id="duet-title">
-        DuET
+    <section className="settings-group" aria-labelledby={`${model}-title`}>
+      <h3 className="settings-group-title" id={`${model}-title`}>
+        {name}
         <a
           className="omr-docs-link audiveris-link"
           href={projectUrl}
           target="_blank"
           rel="noreferrer"
-          aria-label={t('duetProjectWebsite')}
-          title={t('duetProjectWebsite')}
+          aria-label={t(`${model}ProjectWebsite`)}
+          title={t(`${model}ProjectWebsite`)}
           onClick={(event) => {
             if (native) {
               event.preventDefault();
@@ -66,15 +77,15 @@ export function DuetSettings({
         <div className="settings-row">
           <div className="setting-copy">
             <span className="setting-label setting-label-with-badge">
-              <span id="duet-label">{t('duetEnabled')}</span>
+              <span id={`${model}-label`}>{t(`${model}Enabled`)}</span>
               {status?.recommended && (
-                <span className="setting-badge" id="duet-recommended">
+                <span className="setting-badge" id={`${model}-recommended`}>
                   {t('modelRecommended')}
                 </span>
               )}
             </span>
-            <span className="setting-note" id="duet-description">
-              {t(status?.descriptionKey ?? 'duetDescription')}
+            <span className="setting-note" id={`${model}-description`}>
+              {t(status?.descriptionKey ?? `${model}Description`)}
               <br />
               {t('audioSource', { source: modelSource })}{' '}
               <a
@@ -82,7 +93,7 @@ export function DuetSettings({
                 href={modelUrl}
                 target="_blank"
                 rel="noreferrer"
-                aria-label={`${t('audioSourceWebsite')}: DuET`}
+                aria-label={`${t('audioSourceWebsite')}: ${name}`}
                 title={t('audioSourceWebsite')}
                 onClick={(event) => {
                   if (native) {
@@ -97,11 +108,13 @@ export function DuetSettings({
               </a>
               {status && ' · '}
               {status &&
-                t(status.installed ? 'audioModelSize' : 'audioDownloadSize', { size: '407 MiB' })}
+                t(status.installed ? 'audioModelSize' : 'audioDownloadSize', {
+                  size: `${Math.round(status.sizeBytes / 1048576)} MiB`,
+                })}
               {status?.installed && ` · ${t('audioInstalled')}`}
               {status?.updateAvailable && ` · ${t('modelUpdateAvailable')}`}
               <br />
-              {t('audioLicense', { license: 'CC BY-NC 4.0' })}
+              {t('audioLicense', { license })}
             </span>
             {status && !status.supported && (
               <span className="setting-note">{t('audioUnsupported')}</span>
@@ -112,9 +125,9 @@ export function DuetSettings({
               <button
                 className="secondary-button"
                 type="button"
-                aria-label={t('modelUpdateAction', { model: 'DuET' })}
+                aria-label={t('modelUpdateAction', { model: name })}
                 disabled={!native || busy}
-                onClick={() => void action('management_duet_update')}
+                onClick={() => void action(`management_${model}_update`)}
               >
                 {t('omrLocalUpdate')}
               </button>
@@ -135,9 +148,9 @@ export function DuetSettings({
               <button
                 className="secondary-button"
                 type="button"
-                aria-label={t('modelCancelUpdateAction', { model: 'DuET' })}
+                aria-label={t('modelCancelUpdateAction', { model: name })}
                 disabled={!native || busy}
-                onClick={() => void action('management_duet_cancel')}
+                onClick={() => void action(`management_${model}_cancel`)}
               >
                 {t('cancel')}
               </button>
@@ -147,16 +160,16 @@ export function DuetSettings({
                 className="secondary-button"
                 type="button"
                 disabled={!native || busy || !status.supported}
-                onClick={() => void action('management_duet_set_enabled', { enabled: true })}
+                onClick={() => void action(`management_${model}_set_enabled`, { enabled: true })}
               >
                 {t('audioRetry')}
               </button>
             )}
             {(status?.installed || status?.installedVersion) && (
               <DeleteDownloadButton
-                label="DuET"
+                label={name}
                 disabled={busy || status.downloading}
-                onDelete={() => void action('management_duet_delete')}
+                onDelete={() => void action(`management_${model}_delete`)}
               />
             )}
             {native && !status ? (
@@ -168,12 +181,12 @@ export function DuetSettings({
                 className="switch"
                 type="button"
                 role="switch"
-                aria-labelledby="duet-label"
-                aria-describedby={`${status?.recommended ? 'duet-recommended ' : ''}duet-description`}
+                aria-labelledby={`${model}-label`}
+                aria-describedby={`${status?.recommended ? `${model}-recommended ` : ''}${model}-description`}
                 aria-checked={status?.enabled ?? false}
                 disabled={!native || busy || !status?.supported}
                 onClick={() =>
-                  void action('management_duet_set_enabled', { enabled: !status?.enabled })
+                  void action(`management_${model}_set_enabled`, { enabled: !status?.enabled })
                 }
               >
                 <span />

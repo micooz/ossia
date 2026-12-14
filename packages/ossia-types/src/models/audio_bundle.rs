@@ -1,9 +1,9 @@
 use crate::*;
 
-/// Local DuET model installation state.
+/// Local multi-file audio model installation state.
 #[derive(Debug, Clone, Serialize, Deserialize, schemars::JsonSchema, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
-pub struct DuetStatus {
+pub struct AudioBundleStatus {
     pub description_key: crate::DependencyDescriptionKey,
     pub recommended: bool,
     pub supported: bool,
@@ -11,6 +11,7 @@ pub struct DuetStatus {
     pub installed: bool,
     pub installed_version: Option<String>,
     pub installed_source: Option<String>,
+    pub size_bytes: u32,
     pub target_version: String,
     pub target_source: String,
     pub update_available: bool,

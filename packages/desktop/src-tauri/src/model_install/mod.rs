@@ -1,8 +1,8 @@
+pub(crate) mod audio_bundle;
 pub(crate) mod audiveris_install;
 pub(crate) mod audiveris_languages;
 pub(crate) mod beat_this_install;
 pub(crate) mod copisteria_install;
-pub(crate) mod duet_install;
 pub(crate) mod homr_install;
 mod homr_provision;
 pub(crate) mod mobimml_piano_install;

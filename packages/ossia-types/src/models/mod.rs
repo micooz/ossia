@@ -1,7 +1,7 @@
 mod beat_this;
 pub use beat_this::*;
-mod duet;
-pub use duet::*;
+mod audio_bundle;
+pub use audio_bundle::*;
 mod copisteria;
 pub use copisteria::*;
 mod homr;

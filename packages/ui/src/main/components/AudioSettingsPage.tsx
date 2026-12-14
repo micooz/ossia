@@ -6,16 +6,16 @@ import type { ToastKind } from '../../components/Toast.tsx';
 import { describe } from '../../errors.ts';
 import type {
   BeatThisStatus,
-  DuetStatus,
+  AudioBundleStatus,
   MobimmlPianoStatus,
   MuscriptorInstallStatus,
   MuscriptorVariant,
 } from '../../generated/protocol.ts';
 import { useI18n } from '../../i18n.tsx';
 import type { ModelControl } from '../hooks/useModelStatus.ts';
+import { AudioBundleSettings } from './AudioBundleSettings.tsx';
 import { BeatThisSettings } from './BeatThisSettings.tsx';
 import { DownloadActions } from './DownloadActions.tsx';
-import { DuetSettings } from './DuetSettings.tsx';
 import { MobimmlPianoSettings } from './MobimmlPianoSettings.tsx';
 
 const projectUrl = 'https://github.com/muscriptor/muscriptor';
@@ -47,13 +47,15 @@ export function AudioSettingsPage({
   muscriptor,
   piano,
   duet,
+  dettato,
   beatThis,
 }: {
   native: boolean;
   notify: (message: string, kind?: ToastKind) => void;
   muscriptor: ModelControl<MuscriptorInstallStatus>;
   piano: ModelControl<MobimmlPianoStatus>;
-  duet: ModelControl<DuetStatus>;
+  duet: ModelControl<AudioBundleStatus>;
+  dettato: ModelControl<AudioBundleStatus>;
   beatThis: ModelControl<BeatThisStatus>;
 }) {
   const { t } = useI18n();
@@ -116,6 +118,7 @@ export function AudioSettingsPage({
       </div>
       <div className="settings-groups">
         <h2 className="settings-divider">{t('audioTranscriptionModels')}</h2>
+        <AudioBundleSettings model="dettato" native={native} notify={notify} control={dettato} />
         <section className="settings-group" aria-labelledby="muscriptor-title">
           <h3 className="settings-group-title" id="muscriptor-title">
             MuScriptor
@@ -275,7 +278,7 @@ export function AudioSettingsPage({
         </section>
         <MobimmlPianoSettings native={native} notify={notify} control={piano} />
         <h2 className="settings-divider">{t('audioAuxiliaryModels')}</h2>
-        <DuetSettings native={native} notify={notify} control={duet} />
+        <AudioBundleSettings model="duet" native={native} notify={notify} control={duet} />
         <BeatThisSettings native={native} notify={notify} control={beatThis} />
       </div>
     </section>

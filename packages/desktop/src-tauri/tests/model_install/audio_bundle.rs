@@ -16,7 +16,7 @@ fn same_size_corruption_is_not_installed() {
             .set_len(*size)
             .unwrap();
     }
-    let status = Manager::default().status(home.path()).unwrap();
+    let status = Manager::new(Model::Duet).status(home.path()).unwrap();
     assert!(!status.installed && status.error.unwrap().contains("checksum mismatch"));
     assert_eq!(status.installed_version.as_deref(), Some(release.revision));
 }
@@ -79,6 +79,7 @@ async fn validates_all_files_before_replacing_existing_model() {
     ];
     let (_sender, receiver) = tokio::sync::watch::channel(false);
     let result = install_files(
+        Model::Duet,
         home.path(),
         receiver,
         Arc::new(Mutex::new(State::default())),
@@ -121,7 +122,7 @@ async fn installs_three_verified_files_together() {
     ];
     let (_sender, receiver) = tokio::sync::watch::channel(false);
     let state = Arc::new(Mutex::new(State::default()));
-    install_files(home.path(), receiver, state.clone(), 0, &files)
+    install_files(Model::Duet, home.path(), receiver, state.clone(), 0, &files)
         .await
         .unwrap();
     server.join().unwrap();
@@ -147,6 +148,7 @@ async fn cancellation_preserves_an_existing_model_before_download() {
         url: "http://127.0.0.1:1".into(),
     }];
     let error = install_files(
+        Model::Duet,
         home.path(),
         receiver,
         Arc::new(Mutex::new(State::default())),
@@ -162,26 +164,48 @@ async fn cancellation_preserves_an_existing_model_before_download() {
 #[tokio::test]
 #[ignore = "downloads the full DuET model from the public Ossia mirror"]
 async fn installs_from_ossia_mirror() {
+    install_from_mirror(Model::Duet).await;
+}
+
+#[tokio::test]
+#[ignore = "downloads the full Dettato model from the public Ossia mirror"]
+async fn installs_dettato_from_ossia_mirror() {
+    install_from_mirror(Model::Dettato).await;
+}
+
+async fn install_from_mirror(kind: Model) {
     let home = tempfile::tempdir().unwrap();
     let mut preferences = ossia_backend::preferences::load(home.path()).unwrap();
     preferences.update_source = ossia_types::UpdateSource::Ossia;
     ossia_backend::preferences::save(home.path(), &preferences).unwrap();
     let (_sender, receiver) = tokio::sync::watch::channel(false);
     let state = Arc::new(Mutex::new(State::default()));
-    install(home.path(), receiver, state.clone(), 0)
+    install(kind, home.path(), receiver, state.clone(), 0)
         .await
         .unwrap();
-    assert!(ossia_backend::duet::installed(home.path()));
+    let status = Manager::new(kind).status(home.path()).unwrap();
+    assert!(status.installed, "{:?}", status.error);
+    assert_eq!(
+        status.installed_version.as_deref(),
+        Some(kind.bundle().target().revision)
+    );
     assert_eq!(state.lock().unwrap().progress, 100);
 }
 
 #[tokio::test]
 #[ignore = "downloads the full DuET model from Hugging Face into OSSIA_DUET_TEST_HOME"]
 async fn installs_from_default_source() {
-    let home = PathBuf::from(
-        std::env::var_os("OSSIA_DUET_TEST_HOME")
-            .expect("set an empty isolated OSSIA_DUET_TEST_HOME"),
-    );
+    install_from_source(Model::Duet, "OSSIA_DUET_TEST_HOME").await;
+}
+
+#[tokio::test]
+#[ignore = "downloads the full Dettato model into OSSIA_DETTATO_TEST_HOME"]
+async fn installs_dettato_from_default_source() {
+    install_from_source(Model::Dettato, "OSSIA_DETTATO_TEST_HOME").await;
+}
+
+async fn install_from_source(kind: Model, variable: &str) {
+    let home = PathBuf::from(std::env::var_os(variable).expect("set an empty isolated test home"));
     fs::create_dir_all(&home).unwrap();
     assert_eq!(
         fs::read_dir(&home).unwrap().count(),
@@ -190,9 +214,9 @@ async fn installs_from_default_source() {
     );
     let mut preferences = ossia_backend::preferences::load(&home).unwrap();
     assert_eq!(preferences.update_source, ossia_types::UpdateSource::Github);
-    preferences.duet_enabled = true;
+    *kind.enabled(&mut preferences) = true;
     ossia_backend::preferences::save(&home, &preferences).unwrap();
-    let manager = Manager::default();
+    let manager = Manager::new(kind);
     manager.install(home.clone());
     let status = tokio::time::timeout(Duration::from_secs(600), async {
         loop {
@@ -212,5 +236,35 @@ async fn installs_from_default_source() {
     );
     assert!(status.enabled && status.installed);
     assert_eq!(status.progress, 100);
-    assert_eq!(status.installed_version.as_deref(), Some("epoch83-v1"));
+    assert_eq!(
+        status.installed_version.as_deref(),
+        Some(kind.bundle().target().revision)
+    );
+}
+
+#[tokio::test]
+async fn dettato_deletion_respects_the_worker_lease_and_preserves_duet() {
+    let home = tempfile::tempdir().unwrap();
+    let path = home.path();
+    let duet = ossia_backend::duet::model_dir(path);
+    let dettato = ossia_backend::dettato::release_dir(path, ossia_backend::dettato::target());
+    fs::create_dir_all(&duet).unwrap();
+    fs::create_dir_all(&dettato).unwrap();
+    let mut prefs = ossia_backend::preferences::load(path).unwrap();
+    prefs.dettato_enabled = true;
+    prefs.duet_enabled = true;
+    ossia_backend::preferences::save(path, &prefs).unwrap();
+    let manager = Manager::new(Model::Dettato);
+    let status = manager.status(path).unwrap();
+    assert!(status.enabled && !status.installed && status.recommended);
+    assert_eq!(status.target_source, "ossia-music/dettato-onnx");
+    let guard = ossia_backend::model_lease::shared(path, "dettato").unwrap();
+    assert!(manager.delete(path).await.is_err());
+    assert!(dettato.is_dir());
+    drop(guard);
+    manager.delete(path).await.unwrap();
+    assert!(!dettato.exists());
+    assert!(duet.is_dir());
+    let prefs = ossia_backend::preferences::load(path).unwrap();
+    assert!(prefs.duet_enabled && !prefs.dettato_enabled);
 }
