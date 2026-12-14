@@ -1383,6 +1383,24 @@ impl<'a> Converter<'a> {
             groups.push((first, last));
         }
         let mut items = Vec::new();
+        // A recording lead-in delays playback without extending the pickup.
+        let delay = score
+            .metadata()
+            .map_or(&[][..], |m| m.get("ossia:playback-lead-in-ms"));
+        let ms = match delay {
+            [] => 0,
+            [field] => field
+                .text()
+                .trim()
+                .parse::<u32>()
+                .map_err(|_| lily_error("invalid playback lead-in"))?,
+            _ => return Err(lily_error("multiple playback lead-ins")),
+        };
+        if ms > 0 {
+            items.push(Item::Text(format!(
+                "\\new Devnull {{ \\grace {{ s4*{ms}/225 }} s1*1/1920 }} "
+            )));
+        }
         for (index, composite) in composites.into_iter().enumerate() {
             if groups.iter().any(|&(first, _)| first == index) {
                 items.push(Item::Text("\\new PianoStaff << ".to_string()));

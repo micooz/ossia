@@ -32,6 +32,7 @@ pub(crate) struct Notation {
     pub instruments: Vec<NotationInstrument>,
     pub pedal: Vec<PedalPart>,
     pub tempos: Vec<(u64, f64)>,
+    pub lead_in_ms: u32,
 }
 
 struct WrittenPart {
@@ -413,7 +414,13 @@ pub(crate) fn convert(
             upper_part.pedal.staves = [true, true];
         }
     }
-    let mut tempos = grid.tempos();
+    let (lead_in_ms, mut tempos) =
+        if using_midi_grid || options.is_some_and(|value| value.start_offset_ms.is_some()) {
+            (0, grid.tempos())
+        } else {
+            let playback = grid.inferred_playback()?;
+            (playback.lead_in_ms, playback.tempos)
+        };
     let score_end = written
         .values()
         .flat_map(|part| &part.notes)
@@ -474,7 +481,7 @@ pub(crate) fn convert(
         losses.push(format!("Ossia inferred staccato on {staccato_notes} piano notes from short key presses and relative velocity. Check the articulation against the performance"));
     }
     if !using_midi_grid && options.is_none_or(|value| value.start_offset_ms.is_none()) {
-        losses.push("The opening bar and pickup are inferred; leading silence or earlier complete rests cannot be recovered reliably from a single performance".into());
+        losses.push("The opening bar and pickup are inferred. Earlier complete rests cannot be recovered reliably from a single performance".into());
     }
     if !performance.instrument_explicit {
         losses.push("MIDI has no explicit instrument program for some notes; the default piano program was used".into());
@@ -571,6 +578,7 @@ pub(crate) fn convert(
         instruments,
         pedal: pedal_parts,
         tempos,
+        lead_in_ms,
     })
 }
 

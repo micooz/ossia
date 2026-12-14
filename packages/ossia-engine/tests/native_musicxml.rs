@@ -1281,6 +1281,34 @@ fn native_inferred_piano_triplets_render_and_play_at_the_written_subdivisions() 
 
 #[test]
 #[ignore = "requires native LilyPond 2.26.0"]
+fn silent_lead_in_keeps_pickup_separate_from_the_first_full_measure() {
+    let root = PathBuf::from(std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").unwrap());
+    let work = tempfile::tempdir().unwrap();
+    let run = RunContext::default();
+    let engine = Engine::verify(&root, &work.path().join("scratch"), &run).unwrap();
+    let xml = export(
+        &engine,
+        r#"\version "2.26.0"
+\score { <<
+  \new Devnull { \grace { s4*1040/225 } s1*1/1920 }
+  \new Staff { \partial 8 \time 3/4 \tempo 4 = 120 c'8 | d'2. | e'2. | }
+>> \layout {} }"#,
+        &run,
+    );
+    validate_schema(&xml, work.path(), "delayed-pickup");
+    let text = std::str::from_utf8(&xml).unwrap();
+    let doc = Document::parse(text).unwrap();
+    let bars = named(named(doc.root_element(), "part")[0], "measure");
+    assert_eq!(bars.len(), 3);
+    assert_eq!(bars[0].attribute("implicit"), Some("yes"));
+    assert_eq!(bars[1].attribute("implicit"), None);
+    let ly = ossia_musicxml2ly::convert(text, Default::default()).unwrap();
+    assert_eq!(ossia_score::playback_lead_in_ms(&ly), 1040);
+    assert!(ly.contains(r"\partial"), "{ly}");
+}
+
+#[test]
+#[ignore = "requires native LilyPond 2.26.0"]
 fn exports_devnull_playback_tempos_at_score_positions() {
     let root = PathBuf::from(std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").unwrap());
     let work = tempfile::tempdir().unwrap();
@@ -1292,6 +1320,7 @@ fn exports_devnull_playback_tempos_at_score_positions() {
 \score {
   <<
     \new Devnull {
+      \grace { s4*1250/225 }
       s1*720/1920
       \once \omit Score.MetronomeMark \tempo 4 = 90
       s1*1200/1920
@@ -1305,6 +1334,9 @@ fn exports_devnull_playback_tempos_at_score_positions() {
         &run,
     );
     validate_schema(&xml, work.path(), "playback-tempos");
+    let source =
+        ossia_musicxml2ly::convert(std::str::from_utf8(&xml).unwrap(), Default::default()).unwrap();
+    assert!(source.contains(r"\grace { s4*1250/225 }"), "{source}");
     let doc = Document::parse(std::str::from_utf8(&xml).unwrap()).unwrap();
     let parts = named(doc.root_element(), "part");
     assert_eq!(parts.len(), 1);

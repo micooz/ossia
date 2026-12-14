@@ -128,7 +128,14 @@ note endings were adjusted.
 Beat-derived opening bars and pickups are estimates. Leading complete rests
 cannot be reliably inferred from a single performance, and meter and rhythm
 may differ from the source performance.
-The output playback follows the grid with tempo rounded to whole beats per minute.
+For inferred grids, playback preserves silence longer than 30 ms before
+score position zero without adding written rests. A pickup occupies its
+own written time. An explicit score start overrides the inferred origin.
+The engine chooses the adjacent integer BPM that keeps the next pulse
+closest to its target time, carrying rounding error across tempo changes.
+Ossia records the playback delay in the MusicXML miscellaneous field
+`ossia:playback-lead-in-ms`. The built-in converter restores this delay.
+Other readers may ignore it.
 
 ## Reported losses
 

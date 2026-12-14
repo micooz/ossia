@@ -1,6 +1,34 @@
 use super::*;
 
 #[test]
+fn recording_delay_requires_one_numeric_field() {
+    let convert_delay = |values: &[&str]| {
+        let fields = values.iter().map(|value| format!(
+            r#"<miscellaneous-field name="ossia:playback-lead-in-ms">{value}</miscellaneous-field>"#
+        )).collect::<String>();
+        let xml = format!(
+            r#"<score-partwise>
+            <identification><miscellaneous>{fields}</miscellaneous></identification>
+            <part-list><score-part id="P1"><part-name>Voice</part-name></score-part></part-list>
+            <part id="P1"><measure number="1"><attributes><divisions>1</divisions></attributes>
+            <note><pitch><step>C</step><octave>4</octave></pitch><duration>1</duration>
+            <type>quarter</type></note></measure></part></score-partwise>"#
+        );
+        convert(&xml, Options::default())
+    };
+    assert!(!convert_delay(&["0"]).unwrap().contains("Devnull"));
+    assert!(
+        convert_delay(&["328"])
+            .unwrap()
+            .contains(r"\grace { s4*328/225 }")
+    );
+    for value in ["-1", "4294967296", "2/3", r"1 \break"] {
+        assert!(matches!(convert_delay(&[value]), Err(Error::Write(_))));
+    }
+    assert!(matches!(convert_delay(&["42", "42"]), Err(Error::Write(_))));
+}
+
+#[test]
 fn invalid_xml_and_unsupported_roots_report_read_errors() {
     for xml in ["<score-partwise>", "<score-timewise/>"] {
         let error = convert(xml, Options::default()).unwrap_err();

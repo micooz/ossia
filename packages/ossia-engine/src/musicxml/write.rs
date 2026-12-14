@@ -34,6 +34,16 @@ pub(super) fn encode(score: &Score, run: &RunContext) -> Result<Vec<u8>> {
     xml.start("encoding", &[])?;
     xml.value("software", "Ossia")?;
     xml.end("encoding")?;
+    if score.lead_in_ms > 0 {
+        // Recording silence has no written duration or staff assignment.
+        xml.start("miscellaneous", &[])?;
+        xml.text(
+            "miscellaneous-field",
+            &[("name", "ossia:playback-lead-in-ms")],
+            &score.lead_in_ms.to_string(),
+        )?;
+        xml.end("miscellaneous")?;
+    }
     xml.end("identification")?;
 
     xml.start("part-list", &[])?;

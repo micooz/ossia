@@ -418,10 +418,18 @@
       ((initialize e) (ossia-xml-context ctx))
       ((stop-translation-timestep e)
        (ossia-xml-discover-contexts ctx)
-       (let* ((pos (ly:moment-main (ly:context-property ctx 'measurePosition (ly:make-moment 0))))
+       (let* ((time (ossia-xml-time ctx))
+              (position (ly:moment-main (ly:context-property ctx 'measurePosition (ly:make-moment 0))))
               (len (ly:context-property ctx 'measureLength 1))
               (meter (ly:context-property ctx 'timeSignature '(4 . 4)))
-              (start (- (ossia-xml-time ctx) pos))
+              ;; After an opening grace step LilyPond can report a pickup
+              ;; as an offset into the first bar instead of a negative span.
+              (pos (if (and grid (zero? time) (rational? len) (< 0 position len))
+                       (- position len)
+                       position))
+              ;; Compare the native bar origin throughout the pickup so
+              ;; intermediate skips do not emit another meter change.
+              (start (- time position))
               (spec (list start len meter)))
          (if (or (not (ly:context-property ctx 'timing #t))
                  (not (rational? len)) (not (pair? meter)))

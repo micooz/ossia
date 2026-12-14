@@ -19,6 +19,7 @@ mod timing;
 use fermatas::Fermatas;
 use groups::{note_groups, NoteGroupBuild};
 use systems::system_spans;
+pub use timing::playback_lead_in_ms;
 use timing::{ppqn, seconds_at};
 
 const ONSET_EPSILON_SECONDS: f64 = 0.001;

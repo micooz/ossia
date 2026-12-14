@@ -8,6 +8,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 pub(super) struct Score {
     pub metadata: Metadata,
+    pub lead_in_ms: u32,
     pub divisions: Tick,
     pub measures: Vec<Measure>,
     pub parts: Vec<Part>,
@@ -337,6 +338,7 @@ impl Score {
             .collect::<Result<_>>()?;
         Ok(Self {
             metadata,
+            lead_in_ms: ossia_score::playback_lead_in_ms(source),
             divisions: scale / 4,
             measures,
             parts,

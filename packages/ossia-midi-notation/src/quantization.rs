@@ -4,6 +4,8 @@ mod drums;
 pub use drums::quantize_drums;
 mod legato;
 mod local;
+mod playback;
+pub use playback::InferredPlayback;
 mod triplets;
 mod voices;
 

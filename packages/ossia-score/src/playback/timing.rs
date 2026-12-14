@@ -3,9 +3,8 @@ use crate::{measure_ticks, MidiDivision, MidiFile};
 use ossia_types::AppError;
 use std::collections::BTreeMap;
 
-// A silent grace skip at the start of the generated tempo voice moves
-// the MIDI origin but has no note head from which to infer the offset.
-pub(super) fn lead_in_ticks(source: &str, ppqn: u64) -> u64 {
+/// Playback delay encoded by the silent grace skip in Ossia's tempo voice.
+pub fn playback_lead_in_ms(source: &str) -> u32 {
     if !source.contains("Devnull") || !source.contains(r"\grace") {
         return 0;
     }
@@ -21,10 +20,16 @@ pub(super) fn lead_in_ticks(source: &str, ppqn: u64) -> u64 {
             let [r"\new", "Devnull", "{", r"\grace", "{", "s4", "*", ratio, "}"] = w else {
                 return None;
             };
-            let ms = ratio.strip_suffix("/225")?.parse::<u32>().ok()?;
-            u64::from(ms).checked_mul(ppqn).map(|ticks| ticks / 1000)
+            ratio.strip_suffix("/225")?.parse::<u32>().ok()
         })
         .unwrap_or(0)
+}
+
+pub(super) fn lead_in_ticks(source: &str, ppqn: u64) -> u64 {
+    u64::from(playback_lead_in_ms(source))
+        .checked_mul(ppqn)
+        .unwrap_or(0)
+        / 1000
 }
 
 pub(super) fn first_measure(

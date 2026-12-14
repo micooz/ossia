@@ -19,8 +19,8 @@ pub use musicxml::{
 };
 pub use ossia_types::NotationInstrument;
 pub use quantization::{
-    quantize_drums, quantize_notes, quantize_piano_performance, simplify_melody_gaps, NotationGrid,
-    PerformanceNote, QuantizedNote, QuantizedNotes,
+    quantize_drums, quantize_notes, quantize_piano_performance, simplify_melody_gaps,
+    InferredPlayback, NotationGrid, PerformanceNote, QuantizedNote, QuantizedNotes,
 };
 
 #[cfg(test)]

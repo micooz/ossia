@@ -459,6 +459,7 @@ impl Engine {
                                 context,
                             )?;
                             models_used.extend(result.models_used);
+                            lead_in_ms = result.lead_in_ms;
                             notation_instrument = Some((result.instruments, result.pedal));
                             notation_tempos = Some(result.tempos);
                             losses.extend(result.losses);
