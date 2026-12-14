@@ -12,9 +12,9 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 
 ROOT = Path(__file__).resolve().parents[2]
-SUITE = Path(__file__).with_name('local-dashboard.json')
 TERMINAL = {'ok', 'error'}
 
 
@@ -212,6 +212,8 @@ def outcome(task, directory, returncode, finished=False):
             complete = (count == expected_count(task)
                         and [row['id'] for row in rows] == [case['id'] for case in cases]
                         and all(row.get('status') in TERMINAL for row in rows))
+            if any(r.get("stage") in ("input","routing") for r in rows):
+                return "error", None
             if task['kind'] == 'omr':
                 complete &= data.get('requested') == count and data.get('attempted') == count
                 passed = [omr_passed(row) for row in rows]
@@ -230,6 +232,7 @@ def resolve_command(command, context):
 
 
 def execute_task(task, root, previous, context, invoke=subprocess.run):
+    started = time.monotonic()
     attempt = previous.get('attempt', 0) + 1
     directory = root / 'tasks' / task['id'] / f'attempt-{attempt}'
     directory.parent.mkdir(parents=True, exist_ok=True)
@@ -252,7 +255,7 @@ def execute_task(task, root, previous, context, invoke=subprocess.run):
     status, count = outcome(task, directory, code, finished)
     result = (log if task['kind'] == 'check' else
               directory / ('report.json' if task['kind'] == 'musicxml' else 'results.json'))
-    return {'status': status, 'attempt': attempt, 'returncode': code,
+    return {'status': status, 'seconds': round(time.monotonic()-started, 3), 'attempt': attempt, 'returncode': code,
             'cases': count, 'directory': str(directory), 'log': str(log), 'command': command,
             'result_sha256': digest(result) if result.is_file() else None}
 
@@ -314,35 +317,70 @@ def write_status(root, suite, state):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--output', type=Path, help='new run directory')
+    p.add_argument('--label', help='short description for the local iteration history')
     p.add_argument('--resume', action='store_true', help='retry unfinished tasks in an existing run')
     p.add_argument('--plan', action='store_true', help='list the suite without running it')
-    p.add_argument('--suite', type=Path, default=SUITE)
+    import profiles
+    profiles.add_arguments(p)
     p.add_argument('--models', type=Path, default=ROOT / '.ossia/models')
     p.add_argument('--engine', type=Path, default=ROOT / 'vendor/lilypond/2.26.0-darwin-arm64')
     p.add_argument('--static', type=Path, default=ROOT / 'packages/ui/dist')
     p.add_argument('--port', type=int, default=18840)
     args = p.parse_args()
-    suite = load_suite(args.suite)
+    if args.suite and (args.profile or args.route or args.suite_name):
+        p.error('custom --suite cannot be combined with profiles')
+    if (args.profile == 'specialist') != bool(args.suite_name):
+        p.error('specify --profile specialist together with --suite-name')
+    if not args.plan and (args.resume or args.suite) and args.output is None:
+        p.error('--output is required for --resume or a custom suite')
+    if args.suite and args.label:
+        p.error('--label requires a profile')
+    if not args.plan and not args.suite:
+        import iterations
+        iterations.configure(args)
+    root = (args.output or ROOT / '.bench/preview').resolve()
+    cli = (ROOT / 'target/debug/ossia-desktop').resolve()
+    context = {
+        'python': sys.executable,
+        'models': str(args.models.resolve()),
+        'engine': str(args.engine.resolve()),
+        'static': str(args.static.resolve()),
+        'port': str(args.port),
+        'cli': str(cli),
+    }
+    suite = profiles.prepare(args, root, context, sys.modules[__name__])
     if args.plan:
         print(json.dumps(suite, ensure_ascii=False, indent=2))
-        return 0
-    if args.output is None:
-        p.error('--output is required unless --plan is used')
-    root = args.output.resolve()
-    if root.is_relative_to(ROOT) and subprocess.run(
-        ['git', 'check-ignore', '-q', str(root)], cwd=ROOT
-    ).returncode:
+        return 2 if suite.get('inventory', {}).get('missing') else 0
+    modern = suite['version'] == 2
+    if modern:
+        os.umask(0o077)
+        if args.route and args.suite_name:
+            suite['route'] = args.route
+        if args.resume and not args.label:
+            args.label = profiles.load(root / 'suite.json').get('label')
+        if args.label:
+            suite['label'] = args.label
+        print(f'Run directory: {root}', flush=True)
+    if root.is_relative_to(ROOT) and subprocess.run(['git', 'check-ignore', '-q', str(root)], cwd=ROOT).returncode:
         raise ValueError('run output inside the repository must be Git-ignored')
-    cli = (ROOT / 'target/debug/ossia-desktop').resolve()
-    context = {'python': sys.executable, 'models': str(args.models.resolve()), 'engine': str(args.engine.resolve()),
-               'static': str(args.static.resolve()), 'port': str(args.port), 'cli': str(cli)}
+
+    def suite_hash():
+        if not modern:
+            return digest(args.suite)
+        return hashlib.sha256(profiles.canonical(suite).encode()).hexdigest()
+
+    if args.resume and modern:
+        if json.loads((root/'suite.json').read_text())!=suite:
+            raise ValueError('saved execution plan changed')
+        profiles.freeze(suite,True)
     if args.resume:
         state = json.loads((root / 'state.json').read_text())
         if not state.get('source'):
             raise ValueError('the build did not finish with a stable source; start a new run')
         current, _ = source_state()
         if (current != state['source'] or digest(cli) != state['cli_sha256']
-                or digest(args.suite) != state['suite_sha256'] or context != state['context']
+                or suite_hash() != state['suite_sha256'] or context != state['context']
                 or input_state(suite, context) != state['inputs']):
             raise ValueError('source, executable, suite or runtime configuration changed; start a new run')
         for task in suite['tasks']:
@@ -353,16 +391,24 @@ def main():
                 if not result.is_file() or digest(result) != info.get('result_sha256'):
                     raise ValueError(f"retained result changed: {task['id']}")
         if state['status'] == 'complete':
+            if modern:
+                from dashboard import verify_retained
+                verify_retained(root, suite, state)
             return 1 if any(t['status'] == 'measured-failures' for t in state['tasks'].values()) else 0
     else:
         root.mkdir(parents=True, exist_ok=False)
+        if modern:
+            profiles.freeze(suite, False)
         write_json(root / 'suite.json', suite)
         before, _ = source_state()
         (root / 'logs').mkdir()
         print('Building desktop CLI', flush=True)
         with (root / 'logs/build.log').open('w', encoding='utf-8') as log:
             try:
-                build = subprocess.run(['cargo', 'build', '-p', 'ossia-desktop', '--no-default-features'],
+                build_args = ['cargo', 'build', '-p', 'ossia-desktop', '--no-default-features']
+                if args.suite_name == 'musicxml-corpus':
+                    build_args += ['-p', 'ossia-musicxml2ly']
+                build = subprocess.run(build_args,
                                        cwd=ROOT, stdout=log, stderr=subprocess.STDOUT)
                 build_returncode = build.returncode
             except OSError as error:
@@ -384,11 +430,12 @@ def main():
         inputs = input_state(suite, context)
         save_manifests(root, inputs)
         state = {'version': 1, 'status': 'running', 'source': source, 'cli_sha256': digest(cli),
-                 'suite_sha256': digest(args.suite), 'context': context, 'inputs': inputs,
+                 'suite_sha256': suite_hash(), 'context': context, 'inputs': inputs,
                  'build': {'rustc': subprocess.check_output(['rustc', '-vV'], text=True).strip(),
                            'cargo': subprocess.check_output(['cargo', '--version'], text=True).strip(),
                            'platform': platform.platform(), 'machine': platform.machine()},
                  'tasks': {}, 'summaries': {}}
+    started = time.monotonic()
     state['status'] = 'running'
     write_status(root, suite, state)
     current_task = None
@@ -399,7 +446,7 @@ def main():
                 continue
             current, _ = source_state()
             if (current != state['source'] or digest(cli) != state['cli_sha256']
-                    or digest(args.suite) != state['suite_sha256'] or input_state(suite, context) != state['inputs']):
+                    or suite_hash() != state['suite_sha256'] or input_state(suite, context) != state['inputs']):
                 state['status'] = 'environment-changed'
                 write_status(root, suite, state)
                 return 2
@@ -418,11 +465,24 @@ def main():
         complete = all(t.get('status') in {'passed', 'measured-failures'} for t in state['tasks'].values()) and all(v == 'written' for v in state['summaries'].values())
         current, _ = source_state()
         if (current != state['source'] or digest(cli) != state['cli_sha256']
-                or digest(args.suite) != state['suite_sha256'] or input_state(suite, context) != state['inputs']):
+                or suite_hash() != state['suite_sha256'] or input_state(suite, context) != state['inputs']):
             state['status'] = 'environment-changed'
             write_status(root, suite, state)
             return 2
-        if complete:
+        if complete and modern:
+            from dashboard import publish
+            history = iterations.history_link(root, suite)
+            publish(root, suite, state, args.baseline, history)
+            state['wall_seconds'] = round(time.monotonic() - started, 3) if not args.resume else None
+            state['published'] = {name: digest(root / name) for name in ('report.html', 'snapshots/complete.json')}
+            if (source_state()[0] != state['source'] or digest(cli) != state['cli_sha256']
+                    or input_state(suite, context) != state['inputs']):
+                (root / 'report.html').unlink(missing_ok=True)
+                (root / 'snapshots/complete.json').unlink(missing_ok=True)
+                state['status'] = 'environment-changed'
+                write_status(root, suite, state)
+                return 2
+        elif complete:
             command = [sys.executable, 'benchmarks/report/generate.py', '--summary-root', str(root / 'summaries'),
                        '--runs-dir', str(root / 'snapshots'), '--output', str(root / 'report.html'),
                        '--run-status', 'status.md']
@@ -438,7 +498,7 @@ def main():
                 complete = subprocess.run(command, cwd=ROOT, stdout=log, stderr=subprocess.STDOUT).returncode == 0
             current, _ = source_state()
             if (current != state['source'] or digest(cli) != state['cli_sha256']
-                    or digest(args.suite) != state['suite_sha256'] or input_state(suite, context) != state['inputs']):
+                    or suite_hash() != state['suite_sha256'] or input_state(suite, context) != state['inputs']):
                 state['status'] = 'environment-changed'
                 (root / 'report.html').unlink(missing_ok=True)
                 snapshot.unlink(missing_ok=True)
@@ -451,18 +511,25 @@ def main():
         write_status(root, suite, state)
         if not complete:
             return 2
-        return 1 if any(t['status'] == 'measured-failures' for t in state['tasks'].values()) else 0
     except BaseException:
         if current_task is not None:
             state['tasks'][current_task]['status'] = 'interrupted'
         state['status'] = 'interrupted'
         write_status(root, suite, state)
         raise
+    if modern and root.is_relative_to(iterations.HOME):
+        try:
+            iterations.register(root)
+        except (OSError, KeyError, ValueError, RuntimeError):
+            print(f'Run complete. Retry history publication with benchmarks/suite/iterations.py import "{root}"',
+                  file=sys.stderr)
+            raise
+    return 1 if any(t['status'] == 'measured-failures' for t in state['tasks'].values()) else 0
 
 
 if __name__ == '__main__':
     try:
         sys.exit(main())
-    except (OSError, ValueError, RuntimeError) as error:
+    except (OSError, ValueError, RuntimeError, KeyError) as error:
         print(error, file=sys.stderr)
         sys.exit(2)

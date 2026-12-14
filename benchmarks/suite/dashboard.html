@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Ossia · 评测报告</title>
+  <style>
+    /*__CSS__*/
+  </style>
+  <header>
+    <div class="wrap">
+      <div class="wordmark"><!--__ICON__--><!--__LOGO__--></div>
+      <span class="product">转谱评测</span>
+      <div id="reportPicker" hidden>
+        <button type="button" id="chooseReport" aria-expanded="false" aria-controls="reportList">
+          切换报告 <svg aria-hidden="true" viewBox="0 0 16 16"><path d="m4 6 4 4 4-4" /></svg>
+        </button>
+        <nav id="reportList" aria-label="切换报告" hidden></nav>
+      </div>
+      <div class="tools"><!--__HISTORY__--><button id="files">运行文件</button></div>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="heading">
+      <h1 id="title"></h1>
+      <div id="runLabel"></div>
+    </div>
+    <div class="console">
+      <div class="stats" id="cards"></div>
+      <div id="roll"></div>
+    </div>
+    <nav class="tabs" id="switcher" aria-label="报告内容">
+      <button data-tab="overview">概览</button>
+      <button data-tab="case-view">案例 <span id="casesTotal"></span></button>
+      <button data-tab="group-view">分组指标</button>
+      <button data-tab="pair-view">配对变化 <span id="pairTotal"></span></button>
+      <button data-tab="task-view">任务与检查</button>
+    </nav>
+    <section id="overview">
+      <div class="panels" id="breakdown">
+        <section class="panel">
+          <h2>路线表现</h2>
+          <div class="lanes" id="lanes">
+            <small>转谱路线</small><small>功能通过</small><small>有评分</small><small>任务用时</small>
+          </div>
+        </section>
+        <section class="panel">
+          <div class="topline">
+            <h2>失败阶段</h2>
+            <small id="failedTotal"></small>
+          </div>
+          <div id="failure"></div>
+        </section>
+      </div>
+      <section class="panel" id="quality">
+        <div class="topline">
+          <div class="scoreHeading">
+            <h2>分组质量</h2>
+            <small class="scoreScale">0% <i aria-hidden="true"></i> 100%</small>
+          </div>
+          <div class="tools">
+            <select id="metricRoute" aria-label="评分路线"></select
+            ><select id="metric" aria-label="质量指标"></select>
+          </div>
+        </div>
+        <div id="metricGroups"></div>
+        <small>同一作品内先取平均，再按作品等权计算。缺分不参与均值，功能通过率计入所有案例。</small>
+      </section>
+      <p id="audit"></p>
+    </section>
+    <section id="case-view" hidden>
+      <div class="filters">
+        <input type="search" id="query" aria-label="搜索案例" placeholder="搜索案例、特征或失败原因" />
+        <select id="route" aria-label="路线"></select
+        ><select id="model" aria-label="模型"></select>
+        <select id="cohort" aria-label="用途"></select>
+        <select id="state" aria-label="状态">
+          <option value="">全部状态</option>
+          <option value="ok">功能通过</option>
+          <option value="error">功能失败</option>
+          <option value="lost">版本退化</option>
+          <option value="none">无分数</option>
+        </select>
+        <button id="reset" class="text">重置</button>
+      </div>
+      <p id="count"></p>
+      <div class="sheet" id="rows"></div>
+    </section>
+    <section id="task-view" hidden><div class="sheet" id="stages"></div></section>
+    <section id="group-view" hidden>
+      <div class="filters">
+        <select id="groupRoute" aria-label="分组路线"></select>
+        <select id="groupMetric" aria-label="分组指标"></select>
+        <button class="text" id="resetGroups">重置</button>
+        <small id="groupCount" role="status"></small>
+      </div>
+      <div class="scoreGuide">
+        <small class="scoreScale">0% <i aria-hidden="true"></i> 100%</small>
+        <p>长度和颜色表示作品等权均值。缺分不计为零，颜色仅表示分数高低。</p>
+      </div>
+      <div class="sheet" id="groups"></div>
+    </section>
+    <section id="pair-view" hidden><div class="sheet" id="pairs"></div></section>
+  </main>
+  <dialog id="drawer" aria-labelledby="drawerTitle">
+    <div class="drawerTop">
+      <div>
+        <h2 id="drawerTitle"></h2>
+        <small id="drawerSub"></small>
+      </div>
+      <button id="close" aria-label="关闭详情">
+        <svg viewBox="0 0 20 20"><path d="M5 5l10 10M15 5 5 15" /></svg>
+      </button>
+    </div>
+    <div id="drawerContent"></div>
+  </dialog>
+  <script>
+    const data = "__DATA__";
+    /*__APP__*/
+  </script>
+</html>

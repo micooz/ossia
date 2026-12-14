@@ -1,0 +1,316 @@
+#runLabel {
+  color: var(--dim);
+  font-size: 13px;
+}
+.panels {
+  display: grid;
+  grid-template-columns: 1.65fr 1fr;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.panel {
+  padding: 22px;
+  min-width: 0;
+}
+.lanes,
+#failure,
+#metricGroups {
+  display: grid;
+  align-items: center;
+  gap: 15px 20px;
+  margin-top: 16px;
+  font-size: 13px;
+}
+.lanes {
+  grid-template-columns: minmax(82px, 1fr) 1.6fr 1.6fr auto;
+}
+.lanes > :nth-child(4n) {
+  text-align: right;
+}
+#failure {
+  grid-template-columns: auto 1fr;
+  gap: 14px 18px;
+}
+.panel button {
+  padding: 0;
+  background: none;
+  border: none;
+  min-height: 20px;
+  text-align: left;
+  font-weight: 550;
+}
+.panel button:hover {
+  text-decoration: underline;
+}
+#failure button {
+  color: var(--red);
+}
+.meter {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.meter .track {
+  background: var(--hint);
+  border-radius: 4px;
+  height: 7px;
+  flex: 1;
+  overflow: hidden;
+}
+.meter i {
+  background: var(--mark);
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+}
+.meter strong {
+  min-width: 47px;
+  text-align: right;
+  font-weight: 500;
+}
+#failure .meter strong {
+  min-width: 20px;
+}
+#metricGroups {
+  grid-template-columns: minmax(230px, 1.45fr) 1fr minmax(140px, 0.6fr);
+  margin-bottom: 20px;
+  overflow-wrap: anywhere;
+}
+#metricGroups > :nth-child(3n) {
+  text-align: right;
+}
+#metricGroups small {
+  margin-top: 3px;
+}
+#groups td:first-child,
+#pairs td:nth-child(2) {
+  min-width: 170px;
+}
+#pairs td:nth-child(3) {
+  width: 28%;
+}
+#pairs td span {
+  display: inline-block;
+  white-space: nowrap;
+  margin: 3px 14px 3px 0;
+}
+#pairs b {
+  color: var(--green);
+}
+#rows td:first-child {
+  width: 34%;
+}
+#stages p {
+  padding: 0 16px;
+}
+#stages a {
+  color: var(--green);
+  margin-left: 10px;
+}
+.files {
+  display: grid;
+  gap: 8px;
+  margin: 18px 0;
+}
+.files a {
+  padding: 12px;
+  background: var(--paper);
+  border-radius: 8px;
+  justify-content: space-between;
+}
+.issue {
+  padding: 12px;
+  color: #973a2a;
+  background: #fff1ed;
+  border-radius: 8px;
+}
+details {
+  margin: 20px 0;
+}
+summary {
+  cursor: pointer;
+  font-weight: 500;
+}
+pre {
+  font-size: 12px;
+  padding: 12px;
+  background: var(--paper);
+}
+@media (max-width: 980px) {
+  .panels {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 720px) {
+  .panel {
+    padding: 15px;
+  }
+  .lanes {
+    grid-template-columns: 1.3fr 1fr 1fr auto;
+    gap: 14px 8px;
+    font-size: 12px;
+  }
+  .lanes button,
+  .lanes small {
+    font-size: 12px;
+  }
+  .lanes .meter {
+    display: block;
+    text-align: right;
+  }
+  .lanes .meter .track {
+    margin-bottom: 3px;
+  }
+  #metricGroups {
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+  }
+  #metricGroups > div:nth-child(3n + 1) {
+    grid-column: 1/-1;
+    margin-top: 8px;
+  }
+  #metricGroups > small {
+    display: none;
+  }
+  #quality .tools {
+    max-width: 100%;
+    gap: 6px;
+  }
+  #quality select {
+    min-width: 0;
+  }
+  #rows td:first-child,
+  #pairs td:nth-child(3) {
+    width: auto;
+  }
+  #groups td:last-child,
+  #pairs td:nth-child(n + 3),
+  #stages td:last-child,
+  #rows td:nth-child(2) {
+    grid-column: 1/-1;
+  }
+}
+
+@media (max-width: 440px) {
+  #switcher {
+    gap: 0;
+    justify-content: space-between;
+  }
+  #switcher span {
+    display: none;
+  }
+}
+
+#group-view .filters {
+  margin-bottom: 0;
+}
+.scoreGuide,
+.scoreHeading,
+.scoreScale {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.scoreGuide {
+  margin: 10px 0 14px;
+  row-gap: 6px;
+}
+.scoreGuide p {
+  font-size: 13px;
+  margin: 0;
+}
+.scoreScale {
+  gap: 7px;
+  flex-wrap: nowrap;
+}
+.scoreScale i {
+  width: 120px;
+  height: 7px;
+  border-radius: 4px;
+  background: var(--scale);
+}
+#metricGroups .meter strong,
+#groups .meter strong {
+  color: var(--mark);
+  filter: brightness(0.8);
+}
+#groupCount {
+  margin-left: auto;
+}
+#groups td:first-child {
+  width: 27%;
+  vertical-align: top;
+}
+#groups td:first-child small:last-child {
+  margin-top: 8px;
+}
+#groups .scoreLine {
+  display: grid;
+  grid-template-columns: minmax(105px, 1fr) minmax(145px, 2.8fr) 75px 82px;
+  align-items: center;
+  gap: 16px;
+  text-align: right;
+}
+#groups .scoreLine > :first-child {
+  text-align: left;
+}
+#groups th .scoreLine > :nth-child(2) {
+  text-align: left;
+}
+#groups .scoreLine + .scoreLine {
+  margin-top: 9px;
+}
+#groups .meter strong {
+  min-width: 62px;
+  font-weight: 600;
+}
+#groups .coverage,
+#groups .median {
+  color: var(--dim);
+}
+#groups .coverage span,
+#groups .median span {
+  display: none;
+}
+@media (max-width: 900px) {
+  #groups .scoreLine {
+    gap: 8px;
+    grid-template-columns: 100px minmax(120px, 1fr) 65px 76px;
+  }
+}
+@media (max-width: 720px) {
+  #groups td:first-child {
+    width: 100%;
+    font-size: 14px;
+  }
+  #groups td:last-child::before {
+    display: none;
+  }
+  #groups .scoreLine {
+    grid-template-columns: 1fr auto;
+    gap: 4px 10px;
+    text-align: left;
+  }
+  #groups .scoreLine + .scoreLine {
+    margin-top: 12px;
+  }
+  #groups .scoreLine > :first-child {
+    grid-column: 1/-1;
+    font-weight: 550;
+  }
+  #groups .meter {
+    grid-column: 1/-1;
+  }
+  #groups .coverage span,
+  #groups .median span {
+    display: inline;
+  }
+  #groups .coverage,
+  #groups .median {
+    font-size: 12px;
+  }
+  #group-view .filters select {
+    flex-basis: 40%;
+  }
+}

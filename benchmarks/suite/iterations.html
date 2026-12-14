@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Ossia · 迭代对比</title>
+  <style>
+    /*__CSS__*/
+  </style>
+  <header>
+    <div class="wrap">
+      <div class="wordmark"><!--__ICON__--><!--__LOGO__--></div>
+      <span class="product">转谱评测</span>
+      <div id="reportPicker" hidden>
+        <button type="button" id="chooseReport" aria-expanded="false" aria-controls="reportList">
+          切换报告 <svg aria-hidden="true" viewBox="0 0 16 16"><path d="m4 6 4 4 4-4" /></svg>
+        </button>
+        <nav id="reportList" aria-label="切换报告" hidden></nav>
+      </div>
+      <div class="tools">
+        <select id="scope" aria-label="评测范围"></select
+        ><a id="latest" class="action" aria-label="最新报告"
+          ><span>最新报告</span> <svg viewBox="0 0 16 16"><path d="M3 13 13 3M4 3h9v9" /></svg
+        ></a>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="heading">
+      <h1>迭代对比</h1>
+      <div id="shortcuts" class="segmented">
+        <button id="pinned">基线与最新</button><button id="previous">最近两次</button>
+      </div>
+    </div>
+    <div id="selection">
+      <div class="picker">
+        <span>A</span
+        ><select id="a" aria-label="对照迭代"></select>
+        <div id="linkA"></div>
+      </div>
+      <button id="swap" aria-label="交换对照与目标" title="交换方向">
+        <svg viewBox="0 0 22 22"><path d="M3 7h16l-4-4M19 15H3l4 4" /></svg>
+      </button>
+      <div class="picker">
+        <span>B</span
+        ><select id="b" aria-label="目标迭代"></select>
+        <div id="linkB"></div>
+      </div>
+    </div>
+    <div class="console" aria-live="polite">
+      <div id="stats" class="stats"></div>
+      <div id="roll"></div>
+    </div>
+    <div class="topline" id="switcher">
+      <nav class="tabs" aria-label="对比内容">
+        <button data-tab="quality">配对指标 <span id="metricTotal"></span></button>
+        <button data-tab="changes">功能与覆盖 <span id="auditTotal"></span></button>
+        <button data-tab="archive">迭代记录 <span id="runTotal"></span></button>
+      </nav>
+      <button class="text" id="help">比较口径 <span class="info">?</span></button>
+    </div>
+    <p id="notice" role="status"></p>
+    <section id="quality">
+      <div class="filters">
+        <input
+          id="search"
+          type="search"
+          aria-label="搜索配对指标"
+          placeholder="搜索指标、模型或数据用途"
+        />
+        <select id="route" aria-label="路线"></select
+        ><select id="metric" aria-label="指标"></select>
+        <label class="check"
+          ><input id="changed" type="checkbox" /><span id="changedCount">只看变化</span></label
+        >
+        <button class="text" id="clear">重置</button>
+      </div>
+      <div class="sheet" id="metrics"></div>
+    </section>
+    <section id="changes" hidden><div class="sheet" id="audit"></div></section>
+    <section id="archive" hidden>
+      <div id="history" class="sheet"></div>
+      <p id="pin"></p>
+      <small
+        >每个范围单独设置基线。源码列依次显示提交和本地源码指纹。总用时不含构建，恢复运行只记录任务用时。</small
+      >
+    </section>
+  </main>
+  <dialog id="drawer" aria-labelledby="drawerTitle">
+    <div class="drawerTop">
+      <div>
+        <h2 id="drawerTitle"></h2>
+        <small id="drawerSub"></small>
+      </div>
+      <button id="close" aria-label="关闭详情">
+        <svg viewBox="0 0 20 20"><path d="M5 5l10 10M15 5 5 15" /></svg>
+      </button>
+    </div>
+    <div id="drawerContent"></div>
+  </dialog>
+  <script>
+    const catalog = "__DATA__";
+    /*__APP__*/
+  </script>
+</html>

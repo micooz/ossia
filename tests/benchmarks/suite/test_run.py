@@ -1,44 +1,40 @@
 import importlib.util
 import json
 from pathlib import Path
+import sys
 import tempfile
 import types
 import unittest
 
 ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT / 'benchmarks/suite'))
+from tasks import audio_tasks, musicxml_tasks
 spec = importlib.util.spec_from_file_location('benchmark_suite', ROOT / 'benchmarks/suite/run.py')
 suite = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(suite)
 
 
 class SuiteTest(unittest.TestCase):
-    def test_manifest_covers_dashboard_sources_without_duplicate_tasks(self):
-        plan = suite.load_suite(suite.SUITE)
-        self.assertGreaterEqual(len(plan['tasks']), 30)
-        paths = {summary['path'] for summary in plan['summaries']}
-        self.assertIn('cases/omr/report/collabscore-routes.json', paths)
-        self.assertIn('cases/audio/muscriptor/report/guitarset.json', paths)
-        self.assertIn('cases/musicxml/report/converter-fixtures.json', paths)
+    def test_custom_manifest_validates_tasks_and_summaries(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / 'suite.json'
+            task = dict(id='fixture', kind='musicxml', command=['check'])
+            summary = dict(path='report.json', kind='copy', runs=[['musicxml', 'fixture']])
+            plan = dict(version=1, tasks=[task], summaries=[summary])
+            path.write_text(json.dumps(plan))
+            self.assertEqual(suite.load_suite(path), plan)
+            plan['tasks'].append(task)
+            path.write_text(json.dumps(plan))
+            with self.assertRaisesRegex(ValueError, 'duplicate task ID'):
+                suite.load_suite(path)
 
-    def test_converter_routes_are_paired_with_identical_inputs(self):
-        plan = suite.load_suite(suite.SUITE)
-        tasks = {task['id']: task for task in plan['tasks']}
-        for task in plan['tasks']:
-            if task['kind'] not in ('pipeline', 'omr') or task['id'].endswith('-ossia'):
-                continue
-            other = tasks[task['id'] + '-ossia']
-            self.assertEqual(task['cases'], other['cases'])
-            self.assertEqual(task.get('selected_cases'), other.get('selected_cases'))
-            before, after = list(task['command']), list(other['command'])
-            self.assertEqual(before[-2:], ['--converter', 'lilypond'])
-            self.assertEqual(after[-2:], ['--converter', 'ossia'])
-            self.assertEqual(before[:-2], after[:-2])
-        complex_task = tasks['musicxml-complex-time']
-        self.assertEqual(len(complex_task['fixtures']), 2)
-        self.assertEqual(suite.expected_count(complex_task), 4)
+    def test_converter_fixtures_and_playback(self):
+        tasks = list(musicxml_tasks())
+        self.assertEqual([suite.expected_count(t) for t in tasks if t['kind'] == 'musicxml'], [14, 4])
+        self.assertEqual([t['id'] for t in tasks if t['kind'] == 'check'], ['musicxml-playback'])
 
     def test_complex_time_failures_are_measured(self):
-        task = next(t for t in suite.load_suite(suite.SUITE)['tasks'] if t['id'] == 'musicxml-complex-time')
+        task = next(t for t in musicxml_tasks() if t['id'] == 'musicxml-complex-time')
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             rows = [{'fixture': p.name, 'converter': converter} for p in suite.musicxml_fixtures(task)
@@ -48,10 +44,11 @@ class SuiteTest(unittest.TestCase):
             self.assertEqual(suite.outcome(task, root, 1, True), ('measured-failures', 4))
 
     def test_pipeline_tasks_only_require_models_used_by_their_cases(self):
-        plan = suite.load_suite(suite.SUITE)
-        for task in plan['tasks']:
-            if task['kind'] != 'pipeline':
-                continue
+        try:
+            tasks = list(audio_tasks())
+        except FileNotFoundError:
+            self.skipTest('generated audio manifests unavailable')
+        for task in tasks:
             path = ROOT / task['cases']
             if not path.exists():
                 continue

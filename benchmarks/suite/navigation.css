@@ -1,0 +1,132 @@
+#reportPicker {
+  position: relative;
+  margin-left: 18px;
+  flex: none;
+}
+#chooseReport {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  font-weight: 550;
+}
+#chooseReport[aria-expanded="true"] {
+  background: var(--paper);
+  border-color: #a4a9b3;
+}
+#chooseReport[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+#reportList {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 8px);
+  left: 0;
+  width: 365px;
+  max-height: min(670px, calc(100vh - 82px));
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: white;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  box-shadow:
+    0 10px 36px #18233721,
+    0 2px 5px #1823370b;
+  padding: 7px;
+}
+#reportList h3 {
+  margin: 0;
+  padding: 7px 10px;
+  font-size: 12px;
+  font-weight: 550;
+  color: var(--dim);
+  background: white;
+  position: sticky;
+  top: -7px;
+}
+#reportList section + section {
+  border-top: 1px solid var(--hint);
+  padding-top: 5px;
+  margin-top: 5px;
+}
+#reportList a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 7px;
+  scroll-margin-top: 33px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+#reportList a:hover,
+#reportList a:focus-visible {
+  background: var(--paper);
+  text-decoration: none;
+}
+#reportList a[aria-current] {
+  background: #fff8e3;
+  box-shadow: inset 3px 0 var(--gold);
+}
+#reportList .tags {
+  display: flex;
+  gap: 4px;
+  flex: none;
+}
+#reportList .badge {
+  font-size: 11px;
+  padding: 2px 6px;
+}
+#reportList [aria-current] .badge:first-child {
+  background: var(--ink);
+  color: white;
+}
+@media (max-width: 720px) {
+  #reportPicker {
+    margin: 0;
+    position: static;
+  }
+  header .wrap {
+    position: relative;
+  }
+  #reportList {
+    width: min(365px, 100%);
+    top: calc(100% - 2px);
+  }
+  #chooseReport,
+  header #files {
+    padding: 7px 9px;
+    gap: 5px;
+  }
+  header .tools {
+    margin-left: auto;
+    padding-left: 6px;
+  }
+}
+@media (max-width: 480px) {
+  #latest span {
+    display: none;
+  }
+  #latest {
+    padding: 8px;
+  }
+  #scope {
+    padding-left: 8px;
+    padding-right: 25px;
+    background-position: right 6px center;
+  }
+}
+@media (max-width: 350px) {
+  header .tools {
+    gap: 5px;
+  }
+  #chooseReport,
+  header #files {
+    padding: 7px 5px;
+  }
+  #reportList .tags {
+    flex-wrap: wrap;
+    max-width: 86px;
+    justify-content: flex-end;
+  }
+}

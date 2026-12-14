@@ -32,51 +32,126 @@ Link to the runner and manifest for experimental procedures and inputs.
 Keep measurements, case observations and run-specific limitations in each
 route's `report/`.
 
-## Run the local dashboard suite
+## Run a conversion profile
 
-[`suite/local-dashboard.json`](suite/local-dashboard.json) is the execution
-manifest for the local dashboard and its additional x4, GuitarSet beat and
-MusicXML playback checks. It names each case set, route and summary, and lists
-checks outside the suite.
+Install `benchmarks/requirements.txt` in the active Python environment. Prepare
+the built UI, bundled LilyPond, desktop build tools and local model revisions.
+[Prepare the studies](synthetic/README.md) and [real pairs](dataset/README.md).
+Execution plans, reports, history and logs can
+contain private material. Keep them local.
 
-Review the scope and installed prerequisites with:
-
-```sh
-python3 benchmarks/suite/run.py --plan
-```
-
-Prepare the pinned datasets and generated development manifests under
-`benchmarks/dataset/data` and `benchmarks/cases/generated`, install the models,
-LilyPond and built UI assets described by the route guides, and install
-`benchmarks/requirements.txt` into a Python environment. Start a new run from
-that environment:
+| Profile | OMR | MIDI | Audio | MusicXML | Cases | Additional checks | Target |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| daily | 6 | 6 | 6 | 18 | 36 | 1 playback | 10 min |
+| full | 30 | 26 | 46 | 18 | 120 | 1 playback | 60 min |
 
 ```sh
-python benchmarks/suite/run.py --output .bench/full/run-1
+python benchmarks/suite/run.py --profile daily --plan
+python benchmarks/suite/run.py --profile daily --label "Rhythm quantization"
+python benchmarks/suite/run.py --profile full
+python benchmarks/suite/run.py --profile full --route audio --output .bench/audio-1
+python benchmarks/suite/run.py --profile specialist --suite-name ensemble-drums --plan
 ```
 
-See the [suite runner](suite/run.py) for execution and provenance checks.
-Keep source, models, binaries and manifests unchanged during a run.
+Daily is the default and a subset of Full. The [assignments](suite/matrix.py)
+expand into isolated tasks. Inspect `inventory` for input counts, routes, model
+directories and a rough planning estimate. A missing bank can only yield
+planned route totals. `--route` takes `omr`, `midi`, `audio` or `musicxml`.
+Review coverage and elapsed time in the local run report.
+Budgets apply to prepared machines and exclude downloads, data preparation
+and building. The runner finishes the cohort even when the budget is exceeded.
 
-Inspect `status.md` and `state.json` in the run directory. A case-level failure
-with the complete requested cohort is recorded as `measured-failures`; a
-missing or incomplete result is `error`, and dependent summaries are blocked.
-The runner exits 0 for an all-passing suite, 1 for a complete suite containing
-measured failures, and 2 for an incomplete run or failed build. Missing data and
-models are not silently skipped. An interrupted or incomplete run can be
-continued with the same arguments and `--resume`; completed results are checked
-against their hashes and incomplete attempts are retained in separate folders.
-The source and runtime configuration must still match. A failed build requires a
-new run directory.
+Use `--profile specialist --suite-name NAME` for focused runs.
 
-Only a fully measured suite with all summaries produces `report.html` and a
-`snapshots/complete.json` dashboard snapshot. The report links to the execution
-status and reads only that run's summaries. Runs write under their own directory
-and do not replace tracked route reports. After review, copy the relevant fresh
-summaries to their corresponding tracked paths; keep unrelated existing reports
-and user changes intact. The suite excludes the specialist and manual checks
-listed in its manifest and status report; completing it is not a release or
-cross-platform certification.
+- `omr-preprocessing`, `omr-models`, `robustness`, `input-limits` and `historical-regressions`
+- `piano-validation`, `piano-rhythm` and `beat-meter`
+- `audio-models`, `audio-pedal` and `ensemble-drums`
+- `musicxml-corpus` runs the [converter corpus](../packages/ossia-musicxml2ly/tests/README.md)
+  as one external check with its own fixture counts and report.
+
+The [runtime and corpus definitions](suite/tasks.py) pin model revisions,
+MusicXML checks and the two model specialists. Custom `--suite` manifests
+use the summary dashboard below.
+
+### Baselines and iterations
+
+Each completed profile creates a numbered iteration. Open `.bench/index.html`
+locally to select a scope and any two iterations, reverse A and B or switch
+between the baseline and the previous run. Click a metric for individual
+scores. The two rows of colored marks show functional results for A and B.
+Select a mark to see both sets of scores, then open either case for full
+diagnostics. Use the left and right arrow keys within a route and Enter
+to inspect the focused case. Selecting a route name filters the metric table.
+Use **切换报告** in the header of the comparison page or any generated
+iteration view to open another report directly. The menu groups iterations
+by scope, newest first, and marks the current run, baseline and latest run.
+Refresh an already open tab after a new run completes.
+The latest single-run report also has a stable entry point at
+`.bench/iterations/<scope>/latest.html`.
+
+The first complete run in each scope becomes its fixed baseline. A measured
+functional failure counts as a result. Interrupted and incomplete runs stay
+out of history. Daily, Full, individual routes (such as `daily-musicxml`)
+and named specialists have independent histories. The latest run is the
+one with the most recent completion time. Iteration numbers follow registration
+order. Changing the selectors has no effect on future runs.
+
+```sh
+python benchmarks/suite/iterations.py list
+python benchmarks/suite/iterations.py baseline daily 2
+python benchmarks/suite/iterations.py import .bench/daily-1 --label "First run"
+python benchmarks/suite/iterations.py rebuild
+```
+
+The list marks each fixed baseline with `*`. Review failures and coverage
+before promoting a run by number. Promotion changes future comparisons and
+leaves all prior reports intact. Use `--baseline PATH` with a completed profile
+snapshot for a one-off comparison. Keep the same argument when resuming it.
+
+The comparison uses B minus A in percentage points. Each configuration and
+metric uses only paired cases scored in both runs, averaged within each work
+and then equally across works. A zero score counts. Missing scores, changed
+controls, unmatched cases and functional changes are listed separately.
+The task time difference covers all tasks in each run, including checks.
+Review differences in coverage before interpreting time changes.
+
+The runner prints a unique directory under `.bench/iterations/<scope>/runs/`.
+You can choose a new directory with `--output`. Only directories under
+`.bench/` join local history. Keep each directory for its detailed report.
+The catalog and hashed comparison snapshots live in `.bench/iterations/`.
+Use `import` to register an existing complete profile or retry publication,
+and `rebuild` to refresh the offline pages from the catalog. Generated views
+in `.bench/iterations/<scope>/reports/` use the current template. Each
+iteration links to its original published report as well.
+
+### Read or resume a run
+
+Open the report from the iteration list or open the run's `report.html`
+locally. Inspect `status.md`, `suite.json` and `state.json` for execution details.
+Select a route or failure stage in the overview to inspect matching cases.
+Use the metric selector to compare work-weighted means, medians and the
+number of scored cases for each configuration. Task time excludes the
+runner's verification and report generation.
+Exit 0 means all checks passed. Exit 1 means all cases were measured with
+functional failures. Exit 2 indicates an execution or publication error. Only complete runs
+publish a snapshot. For interrupted runs repeat the same command with
+`--resume --output PATH`, using the directory printed at startup. Keep source, build, manifests, models and retained results unchanged.
+A failed build requires a new directory.
+
+Each configuration counts once. Multiple takes of one work are averaged
+before averaging works. Read coverage with each metric. A failed export can
+still have a valid upstream score. Missing references and unsupported probes
+leave the metric unavailable. Read original studies, private synthetic studies,
+real regression and training-risk specialists separately. See the
+[training review](suite/sources.md). No real generalization claim
+follows from an unknown split.
+
+Quality deltas in percentage points are advisory. Version comparisons require
+matching inputs, references, options, evaluator, runtime and model controls.
+Converter pairs also require the same recognized MusicXML or transcribed MIDI
+where applicable. A missing pair is incomparable. Functional checks include
+requested routing, usable exports, OMR editing and round trip, fixed fixture
+assertions and playback. Inspect measured failures before promoting reports.
 
 ## Quality evidence
 

@@ -3,6 +3,7 @@
 !.env.example
 /.docs/
 /.bench/
+/benchmarks/suite/report/
 /.demos/
 /.ossia/
 

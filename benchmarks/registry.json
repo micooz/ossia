@@ -8,6 +8,12 @@
     "not_established": "No route-specific quality baseline was identified in the listed evidence."
   },
   "evidence": {
+    "conversion-profiles": {
+      "path": "benchmarks/suite/matrix.py",
+      "kind": "benchmark",
+      "coverage": "Daily and full product conversion runs with separate functional checks, stage metrics and paired comparisons.",
+      "limits": "Real recordings and scans have uncertain training overlap. Synthetic studies share generation rules."
+    },
     "score-fixtures": {
       "path": "docs/verify.md",
       "kind": "regression",
@@ -467,6 +473,25 @@
         "muscriptor-performance",
         "midi-corpus"
       ],
+      "baseline_status": "partial"
+    },
+    {
+      "id": "A3",
+      "inputs": ["wav"],
+      "steps": [
+        "Dettato transcription to MIDI",
+        "Ossia notation or DuET where applicable",
+        "MusicXML converter S2 or S3",
+        "render and playback"
+      ],
+      "selection": "explicit ready Dettato service",
+      "support": "multiple instruments and drums",
+      "fallback": "Drum detection is skipped below 40 kHz with a reported warning.",
+      "sources": [
+        "packages/ossia-backend/src/core/audio/mod.rs",
+        "packages/ossia-backend/src/core/engine.rs"
+      ],
+      "evidence": ["conversion-profiles", "audio-tests", "audio-model-tests"],
       "baseline_status": "partial"
     }
   ]
