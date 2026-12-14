@@ -1278,3 +1278,55 @@ fn native_inferred_piano_triplets_render_and_play_at_the_written_subdivisions() 
     expected.sort_unstable();
     assert_eq!(actual, expected);
 }
+
+#[test]
+#[ignore = "requires native LilyPond 2.26.0"]
+fn exports_devnull_playback_tempos_at_score_positions() {
+    let root = PathBuf::from(std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").unwrap());
+    let work = tempfile::tempdir().unwrap();
+    let run = RunContext::default();
+    let engine = Engine::verify(&root, &work.path().join("scratch"), &run).unwrap();
+    let xml = export(
+        &engine,
+        r#"\version "2.26.0"
+\score {
+  <<
+    \new Devnull {
+      s1*720/1920
+      \once \omit Score.MetronomeMark \tempo 4 = 90
+      s1*1200/1920
+      \once \omit Score.MetronomeMark \tempo 4 = 108
+      s1*1/1920
+    }
+    \new Staff { \tempo 4 = 132 c'1 | d'1 }
+  >>
+  \layout {}
+}"#,
+        &run,
+    );
+    validate_schema(&xml, work.path(), "playback-tempos");
+    let doc = Document::parse(std::str::from_utf8(&xml).unwrap()).unwrap();
+    let parts = named(doc.root_element(), "part");
+    assert_eq!(parts.len(), 1);
+    let bars = named(parts[0], "measure");
+    assert_eq!(bars.len(), 2);
+    let divisions: i64 = value(named(bars[0], "attributes")[0], "divisions")
+        .parse()
+        .unwrap();
+    let mut tempos = Vec::new();
+    for (index, bar) in bars.iter().enumerate() {
+        assert_eq!(named(*bar, "note").len(), 1);
+        for sound in bar.descendants().filter(|n| n.has_tag_name("sound")) {
+            let direction = sound.parent().unwrap();
+            let offset = named(direction, "offset").first().map_or(0, |n| {
+                assert_eq!(n.attribute("sound"), Some("yes"));
+                n.text().unwrap().parse::<i64>().unwrap()
+            });
+            tempos.push((index, offset, sound.attribute("tempo").unwrap()));
+        }
+    }
+    assert_eq!(
+        tempos,
+        [(0, 0, "132"), (0, divisions * 3 / 2, "90"), (1, 0, "108")]
+    );
+}

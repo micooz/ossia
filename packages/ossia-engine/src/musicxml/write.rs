@@ -456,7 +456,7 @@ fn write_tempo(xml: &mut Xml, tempo: &Tempo, offset: Tick) -> Result<()> {
         xml.end("metronome")?;
         xml.end("direction-type")?;
     }
-    emit_offset(xml, offset)?;
+    playback_offset(xml, offset)?;
     if let Some(Metronome(_, _, _, tempo)) = &tempo.metronome {
         xml.empty(
             "sound",
@@ -552,6 +552,14 @@ fn seek(xml: &mut Xml, element: &str, duration: Tick, track: Option<(usize, usiz
             xml.value("staff", staff)?;
         }
         xml.end(element)?;
+    }
+    Ok(())
+}
+
+// A direction offset is visual only unless playback is explicitly enabled.
+fn playback_offset(xml: &mut Xml, offset: Tick) -> Result<()> {
+    if offset != 0 {
+        xml.text("offset", &[("sound", "yes")], &offset.to_string())?;
     }
     Ok(())
 }

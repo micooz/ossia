@@ -111,9 +111,10 @@ impl Score {
                 "Lyrics" => {
                     lyrics.insert(context.id, context_events.to_vec());
                 }
-                "Score" | "Staff" | "TabStaff" | "DrumStaff" | "PianoStaff" | "GrandStaff"
-                | "StaffGroup" | "ChoirStaff" | "Dynamics" | "NullVoice" | "ChordNames"
-                | "FretBoards" => {}
+                // Devnull carries playback skips. The Score listener collects its tempo changes.
+                "Devnull" | "Score" | "Staff" | "TabStaff" | "DrumStaff" | "PianoStaff"
+                | "GrandStaff" | "StaffGroup" | "ChoirStaff" | "Dynamics" | "NullVoice"
+                | "ChordNames" | "FretBoards" => {}
                 kind => return Err(unsupported(source, &[], format_args!("the {kind} context"))),
             }
         }
