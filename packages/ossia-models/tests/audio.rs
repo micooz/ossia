@@ -45,3 +45,36 @@ fn reads_and_downmixes_stereo_wav() {
         .iter()
         .all(|sample| (sample - 0.25).abs() < 0.00001));
 }
+
+#[test]
+fn rejects_oversize_overlong_and_nonfinite_wavs_before_inference() {
+    let file = tempfile::NamedTempFile::new().unwrap();
+    file.as_file().set_len(128 * 1024 * 1024 + 1).unwrap();
+    assert!(read_mono(file.path())
+        .unwrap_err()
+        .to_string()
+        .contains("128 MiB"));
+    let spec = hound::WavSpec {
+        channels: 2,
+        sample_rate: 8000,
+        bits_per_sample: 32,
+        sample_format: hound::SampleFormat::Float,
+    };
+    for value in [f32::NAN, f32::INFINITY, f32::MAX] {
+        let mut wav = hound::WavWriter::create(file.path(), spec).unwrap();
+        wav.write_sample(value).unwrap();
+        wav.write_sample(value).unwrap();
+        wav.finalize().unwrap();
+        assert!(read_mono(file.path()).is_err());
+    }
+    let mut header = std::fs::read(file.path()).unwrap();
+    let data = header.windows(4).position(|b| b == b"data").unwrap() + 4;
+    let size = (8000u32 * 1800 + 1) * 8;
+    header[data..data + 4].copy_from_slice(&size.to_le_bytes());
+    header[4..8].copy_from_slice(&(size + data as u32 - 4).to_le_bytes());
+    std::fs::write(file.path(), header).unwrap();
+    assert!(read_mono(file.path())
+        .unwrap_err()
+        .to_string()
+        .contains("30 minute"));
+}

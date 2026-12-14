@@ -4,43 +4,7 @@
 //! The caller supplies a Hann window and HTK mel filterbank. FFT and filterbank
 //! accumulation use f64.
 
-/// In-place iterative radix-2 Cooley-Tukey FFT.
-fn fft_inplace(re: &mut [f64], im: &mut [f64], twiddle_re: &[f64], twiddle_im: &[f64]) {
-    let n = re.len();
-    // Bit-reversal permutation.
-    let mut j = 0usize;
-    for i in 0..n {
-        if i < j {
-            re.swap(i, j);
-            im.swap(i, j);
-        }
-        let mut bit = n >> 1;
-        while j & bit != 0 {
-            j ^= bit;
-            bit >>= 1;
-        }
-        j |= bit;
-    }
-    let mut len = 2;
-    while len <= n {
-        let step = n / len;
-        for start in (0..n).step_by(len) {
-            for k in 0..len / 2 {
-                let w_re = twiddle_re[k * step];
-                let w_im = twiddle_im[k * step];
-                let a = start + k;
-                let b = start + k + len / 2;
-                let t_re = re[b] * w_re - im[b] * w_im;
-                let t_im = re[b] * w_im + im[b] * w_re;
-                re[b] = re[a] - t_re;
-                im[b] = im[a] - t_im;
-                re[a] += t_re;
-                im[a] += t_im;
-            }
-        }
-        len <<= 1;
-    }
-}
+use crate::audio::fft_inplace;
 
 #[derive(Debug, Clone)]
 pub struct MelSpectrogram {

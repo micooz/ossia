@@ -11,6 +11,16 @@ pub(crate) fn read_wav(path: &Path) -> Result<Vec<f32>> {
 
 /// Read a WAV and resample it to the requested model input rate.
 pub(crate) fn read_wav_at_rate(path: &Path, target_rate: u32) -> Result<Vec<f32>> {
+    let (rate, mono) = read_mono(path)?;
+    let output = resample_to(&mono, rate, target_rate);
+    if output.is_empty() {
+        bail!("WAV is too short to transcribe");
+    }
+    Ok(output)
+}
+
+/// Read the original rate before deciding which frequency bands are usable.
+pub(crate) fn read_mono(path: &Path) -> Result<(u32, Vec<f32>)> {
     if std::fs::metadata(path).context("cannot stat WAV")?.len() > 128 * 1024 * 1024 {
         bail!("WAV exceeds the 128 MiB input limit");
     }
@@ -46,11 +56,48 @@ pub(crate) fn read_wav_at_rate(path: &Path, target_rate: u32) -> Result<Vec<f32>
         .chunks_exact(usize::from(spec.channels))
         .map(|frame| frame.iter().sum::<f32>() / f32::from(spec.channels))
         .collect();
-    let output = resample_to(&mono, spec.sample_rate, target_rate);
-    if output.is_empty() {
-        bail!("WAV is too short to transcribe");
+    if mono.iter().any(|v| !v.is_finite()) {
+        bail!("WAV downmix is not finite");
     }
-    Ok(output)
+    Ok((spec.sample_rate, mono))
+}
+
+/// In-place iterative radix-2 Cooley-Tukey FFT.
+pub(crate) fn fft_inplace(re: &mut [f64], im: &mut [f64], twiddle_re: &[f64], twiddle_im: &[f64]) {
+    let n = re.len();
+    // Bit-reversal permutation.
+    let mut j = 0usize;
+    for i in 0..n {
+        if i < j {
+            re.swap(i, j);
+            im.swap(i, j);
+        }
+        let mut bit = n >> 1;
+        while j & bit != 0 {
+            j ^= bit;
+            bit >>= 1;
+        }
+        j |= bit;
+    }
+    let mut len = 2;
+    while len <= n {
+        let step = n / len;
+        for start in (0..n).step_by(len) {
+            for k in 0..len / 2 {
+                let w_re = twiddle_re[k * step];
+                let w_im = twiddle_im[k * step];
+                let a = start + k;
+                let b = start + k + len / 2;
+                let t_re = re[b] * w_re - im[b] * w_im;
+                let t_im = re[b] * w_im + im[b] * w_re;
+                re[b] = re[a] - t_re;
+                im[b] = im[a] - t_im;
+                re[a] += t_re;
+                im[a] += t_im;
+            }
+        }
+        len <<= 1;
+    }
 }
 
 fn resample_to(samples: &[f32], rate: u32, target_rate: u32) -> Vec<f32> {
