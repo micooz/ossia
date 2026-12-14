@@ -1,0 +1,13 @@
+[package]
+name = "ossia-convert-ly"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+ossia-score = { path = "../ossia-score" }
+fancy-regex = "0.21"
+
+[dev-dependencies]
+tempfile.workspace = true
