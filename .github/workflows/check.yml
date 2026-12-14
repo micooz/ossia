@@ -326,6 +326,13 @@ jobs:
         run: pnpm verify:jianpu
       - name: Verify MusicXML export
         run: pnpm verify:musicxml
+      - name: Verify LilyPond migration and native score imports
+        run: |
+          cargo test -p ossia-convert-ly --test differential official_rules -- --ignored
+          cargo test -p ossia-engine --test native_engine native_convert_ly -- --ignored
+          cargo test -p ossia-library --test native_library native_import -- --ignored --test-threads=1
+        env:
+          OSSIA_TEST_LILYPOND_ROOT: ${{ github.workspace }}/vendor/lilypond/2.26.0-linux-x86_64
       - name: Verify native playback ornaments
         run: cargo test -p ossia-engine --test native_playback_ornaments -- --ignored --test-threads=1
         env:
