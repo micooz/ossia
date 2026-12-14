@@ -70,14 +70,16 @@ pub fn playback_measure_bounds(
     midi: &MidiFile,
     range: MeasureRange,
 ) -> Result<Range<f64>, AppError> {
-    let bounds = crate::midi_measure_bounds(midi, range)?;
     let ppqn = ppqn(midi)?;
+    let first = timing::first_measure(index.source(), midi, ppqn);
+    let bounds = crate::measure_bounds_with_pickup(midi, range, first)?;
+    let lead = first.map_or(0, |m| m.lead_in);
     let fermatas = Fermatas::from_layout(index, layout, midi, ppqn);
     let time = |tick: u64| {
         let shifted = if tick == 0 {
             tick
         } else {
-            tick.checked_add(fermatas.origin_tick)
+            tick.checked_add(fermatas.origin_tick.saturating_sub(lead))
                 .ok_or_else(|| unsupported("playback measure range overflow"))?
         };
         Ok::<_, AppError>(fermatas.time(seconds_at(shifted, ppqn, midi)))
@@ -143,7 +145,7 @@ pub fn build_playback(
         midi,
         ppqn,
         last_tick,
-        timing::pickup_ticks(index.source(), ppqn),
+        timing::first_measure(index.source(), midi, ppqn),
         crate::is_jianpu_source(index.source()),
     );
     let NoteGroupBuild {

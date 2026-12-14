@@ -5,6 +5,7 @@ use ossia_types::{NotationInstrument, NotationStaff};
 pub(crate) fn set_playback_tempos(
     mut source: String,
     tempos: &[(u64, f64)],
+    lead_in_ms: u32,
 ) -> Result<String, AppError> {
     use std::fmt::Write;
     let clef = source.find("\\clef");
@@ -26,6 +27,11 @@ pub(crate) fn set_playback_tempos(
         .ok_or_else(|| AppError::unsupported("converted notation is missing its score contents"))?;
     let at = score + relative + 2;
     let mut voice = String::from("\n    \\new Devnull {\n");
+    if lead_in_ms > 0 {
+        // At LilyPond's initial 60 BPM a grace quarter takes 9/40 s.
+        // Devnull delays MIDI without inserting a printed rest or bar.
+        writeln!(voice, "      \\grace {{ s4*{lead_in_ms}/225 }}").unwrap();
+    }
     for (index, &(tick, bpm)) in tempos.iter().enumerate() {
         let bpm = bpm.round() as u64;
         if bpm == 0 {

@@ -16,6 +16,21 @@ pub fn midi_measure_bounds(
     midi: &MidiFile,
     range: MeasureRange,
 ) -> Result<MidiMeasureBounds, AppError> {
+    measure_bounds_with_pickup(midi, range, None)
+}
+
+#[derive(Clone, Copy)]
+pub(crate) struct FirstMeasure {
+    pub length: u64,
+    pub signature_index: usize,
+    pub lead_in: u64,
+}
+
+pub(crate) fn measure_bounds_with_pickup(
+    midi: &MidiFile,
+    range: MeasureRange,
+    pickup: Option<FirstMeasure>,
+) -> Result<MidiMeasureBounds, AppError> {
     range.validate()?;
     let ppqn = match midi.division {
         MidiDivision::Ppqn { ticks_per_quarter } if midi.format != 2 && ticks_per_quarter > 0 => {
@@ -38,7 +53,7 @@ pub fn midi_measure_bounds(
     }
     let mut tick = 0u64;
     let mut measure = 1u32;
-    let mut signature_index = 0usize;
+    let mut signature_index = pickup.map_or(0, |m| m.signature_index);
     let mut start_tick = None;
     while measure <= range.end {
         while let Some(next) = midi.time_signatures.get(signature_index + 1) {
@@ -57,6 +72,11 @@ pub fn midi_measure_bounds(
         let length = measure_ticks(ppqn, signature).ok_or_else(|| {
             AppError::unsupported("MIDI time signature cannot be represented as whole ticks")
         })?;
+        let length = if measure == 1 {
+            pickup.map_or(length, |m| m.length)
+        } else {
+            length
+        };
         let end = tick
             .checked_add(length)
             .ok_or_else(|| AppError::unsupported("MIDI measure range overflow"))?;

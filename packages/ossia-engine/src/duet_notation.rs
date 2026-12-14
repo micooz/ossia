@@ -6,6 +6,7 @@ use std::{fs, io::Read};
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct WorkerReport {
+    lead_in_ms: u32,
     tempos: Vec<(u64, u32)>,
     input_notes: usize,
     score_notes: usize,
@@ -16,6 +17,7 @@ struct WorkerReport {
 }
 
 pub(crate) struct Notation {
+    pub lead_in_ms: u32,
     pub xml: Vec<u8>,
     pub tempos: Vec<(u64, f64)>,
     pub losses: Vec<String>,
@@ -141,6 +143,7 @@ pub(crate) fn convert(
         ));
     }
     Ok(Notation {
+        lead_in_ms: report.lead_in_ms,
         tempos: report
             .tempos
             .into_iter()

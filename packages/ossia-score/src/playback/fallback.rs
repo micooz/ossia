@@ -15,7 +15,7 @@ pub(super) fn fallback_note_groups(
     layout: &ScoreLayout,
     pages: &[ossia_types::GeometryPage],
     midi: &crate::MidiFile,
-    timing: (u64, Option<u64>),
+    timing: (u64, Option<crate::FirstMeasure>),
     groups: &mut Vec<PlaybackNoteGroup>,
     covered: &HashSet<String>,
     element_hints: &ElementHints<'_>,
@@ -606,7 +606,7 @@ pub(super) fn fill_rest_groups(
     groups: &mut [PlaybackNoteGroup],
     midi: &crate::MidiFile,
     ppqn: u64,
-    pickup: Option<u64>,
+    pickup: Option<crate::FirstMeasure>,
 ) {
     let last_tick = midi
         .tracks

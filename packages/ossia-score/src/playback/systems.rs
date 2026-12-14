@@ -11,7 +11,7 @@ pub(super) fn system_spans(
     midi: &crate::MidiFile,
     ppqn: u64,
     last_tick: u64,
-    pickup: Option<u64>,
+    pickup: Option<crate::FirstMeasure>,
     jianpu: bool,
 ) -> Vec<PlaybackSystemSpan> {
     let Some(mut times) = measure_times(midi, ppqn, last_tick, pickup) else {

@@ -38,6 +38,7 @@ fn grace_ticks(note: &EngravedNote, ppqn: u64) -> Option<i128> {
 
 /// LilyPond offsets the full MIDI score when the first grace begins before tick zero.
 pub(super) fn midi_origin(index: &ScoreIndex, layout: &ScoreLayout, ppqn: u64) -> u64 {
+    let lead = super::timing::lead_in_ticks(index.source(), ppqn);
     let leading = layout
         .pages
         .iter()
@@ -52,13 +53,14 @@ pub(super) fn midi_origin(index: &ScoreIndex, layout: &ScoreLayout, ppqn: u64) -
         .any(|(object, _)| super::graces::is_marked(object))
         || super::ornaments::midi_is_articulated(index)
     {
-        return 0;
+        return lead;
     }
     leading
         .filter_map(|(_, note)| grace_ticks(note, ppqn))
         .min()
         .and_then(|tick| (-tick).try_into().ok())
-        .unwrap_or(0)
+        .unwrap_or(0u64)
+        .max(lead)
 }
 
 pub(super) fn moment_ticks(numerator: i128, denominator: u64, ppqn: u64) -> Option<u64> {

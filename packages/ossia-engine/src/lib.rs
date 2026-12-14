@@ -435,6 +435,7 @@ impl Engine {
                 let scratch = Scratch::new(&self.scratch_root)?;
                 let mut notation_instrument = None;
                 let mut notation_tempos = None;
+                let mut lead_in_ms = 0;
                 let midi_xml = if let Some(midi) = midi {
                     if midi.format > 1
                         || !matches!(midi.division, ossia_score::MidiDivision::Ppqn { .. })
@@ -465,6 +466,7 @@ impl Engine {
                         }
                         MidiNotationEngine::Duet => {
                             let result = duet_notation::convert(input, &scratch, context)?;
+                            lead_in_ms = result.lead_in_ms;
                             models_used.push("duet".into());
                             // A single attack has no inter-onset interval. Use the
                             // MIDI initial tempo (500,000 µs/quarter if absent).
@@ -595,7 +597,7 @@ impl Engine {
                             text
                         };
                         let text = if let Some(tempos) = notation_tempos.as_deref() {
-                            ossia_notation::set_playback_tempos(text, tempos)?
+                            ossia_notation::set_playback_tempos(text, tempos, lead_in_ms)?
                         } else {
                             text
                         };

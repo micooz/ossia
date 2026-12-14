@@ -42,3 +42,31 @@ fn ambiguous_mid_measure_meter_change_is_not_assumed_to_be_a_grace() {
         assert!(measure_times(&midi(&signatures), 384, 5376, None).is_none());
     }
 }
+
+#[test]
+fn silent_count_in_uses_the_written_meter_at_the_first_beat() {
+    let source = r"\new Devnull { \grace { s4*1250/225 } s1 }";
+    let score = midi(&[(0, 4, 4), (480, 3, 4), (1632, 2, 4)]);
+    let first = first_measure(source, &score, 384);
+    let times = measure_times(&score, 384, 2400, first).unwrap();
+    assert_eq!(times.len(), 2);
+    assert_eq!(times[0].start_seconds, 0.);
+    assert_eq!(times[1].start_seconds, 2.125);
+    assert_eq!(times[1].end_seconds, 3.125);
+}
+
+#[test]
+fn scaled_pickups_and_silent_skips_have_distinct_durations() {
+    assert_eq!(pickup_ticks(r"\partial 32*12", 384), Some(576));
+    assert_eq!(pickup_ticks(r"\partial 4*2/3", 384), Some(256));
+    assert_eq!(pickup_ticks(r"\partial 32*0", 384), None);
+    assert_eq!(pickup_ticks(r"\partial 32*4 \partial 32*8", 384), None);
+    assert_eq!(
+        lead_in_ticks(r"\new Staff { \grace { s4*1000/225 } c' }", 384),
+        0
+    );
+    assert_eq!(
+        lead_in_ticks(r"% \new Devnull { \grace { s4*1000/225 } s1 }", 384),
+        0
+    );
+}

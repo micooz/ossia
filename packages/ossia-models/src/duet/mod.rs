@@ -22,9 +22,11 @@ pub fn run(args: &[std::ffi::OsString]) -> anyhow::Result<()> {
     let bytes = std::fs::read(Path::new(&args[1])).context("read DuET MIDI input")?;
     let performance = read_performance(&bytes)?;
     let records = DuetPredictor::load(Path::new(&args[0]))?.infer(&performance)?;
-    let score = assemble_score(&records)?;
+    let mut score = assemble_score(&records)?;
+    let lead_in_ms = score.align_opening(&performance.notes)?;
     std::fs::write(Path::new(&args[2]), write_musicxml(&score)?).context("write DuET MusicXML")?;
     let report = serde_json::json!({
+        "leadInMs": lead_in_ms,
         "tempos": score.playback_tempos(&performance.notes)?,
         "inputNotes": performance.notes.len(),
         "scoreNotes": score.notes.len(),

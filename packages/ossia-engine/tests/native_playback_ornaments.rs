@@ -340,3 +340,36 @@ fn native_ornaments_follow_accidentals_ties_and_arpeggio_direction() {
         );
     }
 }
+
+#[test]
+#[ignore = "requires native LilyPond 2.26.0"]
+fn native_silent_lead_in_preserves_pickup_and_measure_times() {
+    let source = r#"\version "2.26.0"
+\score {
+  <<
+    \new Devnull { \grace { s4*1250/225 } s1 }
+    \new Staff { \partial 32*8 \time 3/4 \tempo 4 = 120 c'4 | d'4 e'4 f'4 | }
+  >>
+  \layout {} \midi {}
+}
+"#;
+    let (layout, midi, playback, _) = compile_playback(source);
+    assert_eq!(playback.notes.len(), 4);
+    for (i, note) in playback.notes.iter().enumerate() {
+        let time = 1.25 + i as f64 * 0.5;
+        assert!((note.start_seconds - time).abs() < 0.001);
+        assert!(playback
+            .groups
+            .iter()
+            .any(|g| g.pitches.contains(&note.pitch)
+                && g.start_seconds.is_some_and(|t| (t - time).abs() < 0.001)));
+    }
+    let second = playback_measure_bounds(
+        &build_index(source),
+        &layout,
+        &midi,
+        MeasureRange { start: 2, end: 2 },
+    )
+    .unwrap();
+    assert_eq!(second, 1.75..3.25);
+}

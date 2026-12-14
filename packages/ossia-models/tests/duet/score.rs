@@ -71,15 +71,15 @@ fn performance(starts: &[f64]) -> Vec<crate::duet::DuetNote> {
 fn median_chord_attacks_ignore_grace_notes_and_small_onset_variations() {
     let mut score = assemble_score(&[
         record(0, 0, 0),
-        record(1, 0, 0),
-        record(2, 0, 0),
+        record(1, 0, 1),
+        record(2, 0, 1),
         record(3, 0, 1),
         record(4, 0, 2),
         record(5, 0, 3),
     ])
     .unwrap();
-    score.notes[3].grace = true;
-    let notes = performance(&[0.02, 0.1, 0.12, 0.3, 1.36, 1.975]);
+    score.notes[4].grace = true;
+    let notes = performance(&[0.1, 0.6, 0.725, 0.74, 1.15, 1.975]);
     assert_eq!(score.playback_tempos(&notes).unwrap(), [(0, 96)]);
 }
 
@@ -128,6 +128,34 @@ fn a_nearly_simultaneous_pair_cannot_force_a_tempo_spike() {
 }
 
 #[test]
+fn a_near_zero_attack_does_not_accelerate_through_empty_beats() {
+    let mut score = assemble_score(&[record(0, 0, 2), record(1, 0, 3)]).unwrap();
+    let notes = performance(&[0.01, 0.51]);
+    assert_eq!(score.align_opening(&notes).unwrap(), 0);
+    assert_eq!(score.notes[0].start_tick, 0);
+    assert_eq!(score.playback_tempos(&notes).unwrap(), [(0, 120)]);
+}
+
+#[test]
+fn opening_roll_does_not_shift_subsequent_beats() {
+    let mut score = assemble_score(&[
+        record(0, 0, 0),
+        record(1, 0, 0),
+        record(2, 0, 0),
+        record(3, 0, 1),
+        record(4, 0, 2),
+        record(5, 0, 3),
+    ])
+    .unwrap();
+    for delay in [0., 0.25, 1.125, 5.] {
+        let starts = [0., 0.09, 0.11, 0.5, 1., 1.5].map(|n| n + delay);
+        let notes = performance(&starts);
+        assert_eq!(score.align_opening(&notes).unwrap(), (delay * 1000.) as u32);
+        assert_eq!(score.playback_tempos(&notes).unwrap(), [(0, 120)]);
+    }
+}
+
+#[test]
 fn an_unrepresentable_final_pause_does_not_retime_the_whole_piece() {
     let score = assemble_score(&[
         record(0, 0, 0),
@@ -141,6 +169,44 @@ fn an_unrepresentable_final_pause_does_not_retime_the_whole_piece() {
         score.playback_tempos(&notes).unwrap(),
         [(0, 120), (960, 15)]
     );
+}
+
+#[test]
+fn pickup_trims_only_silent_time_across_staves_and_empty_measures() {
+    let mut score = assemble_score(&[record(0, 1, 2), record(1, 1, 3), record(2, 2, 0)]).unwrap();
+    score.notes[1].staff = 1;
+    let notes = performance(&[0., 0.5, 1.]);
+    assert_eq!(score.align_opening(&notes).unwrap(), 0);
+    assert_eq!(score.inherited_bars, 0);
+    assert_eq!(score.bars.len(), 2);
+    assert_eq!(score.bars[0].length_tick, 960);
+    assert_eq!(score.bars[1].start_tick, 960);
+    for (i, note) in score.notes.iter().enumerate() {
+        assert_eq!(note.start_tick, 480 * i as u64);
+        assert_eq!(note.duration_tick, 480);
+    }
+    assert_eq!(score.playback_tempos(&notes).unwrap(), [(0, 120)]);
+    let xml = crate::duet::write_musicxml(&score).unwrap();
+    assert_eq!(xml.matches("implicit=\"yes\"").count(), 2);
+}
+
+#[test]
+fn lead_in_and_written_rest_are_not_counted_twice() {
+    let mut score = assemble_score(&[record(0, 0, 1), record(1, 0, 2)]).unwrap();
+    let notes = performance(&[1., 1.5]);
+    assert_eq!(score.align_opening(&notes).unwrap(), 0);
+    assert_eq!(score.notes[0].start_tick, 480);
+    assert_eq!(
+        score.playback_tempos(&notes).unwrap(),
+        [(0, 60), (480, 120)]
+    );
+    let delayed = performance(&[6., 6.5]);
+    assert_eq!(score.align_opening(&delayed).unwrap(), 6000);
+    assert_eq!(score.notes[0].start_tick, 0);
+    assert_eq!(score.playback_tempos(&delayed).unwrap(), [(0, 120)]);
+    let mut single = assemble_score(&[record(0, 0, 0)]).unwrap();
+    assert_eq!(single.align_opening(&delayed[..1]).unwrap(), 6000);
+    assert!(single.playback_tempos(&delayed[..1]).unwrap().is_empty());
 }
 
 #[test]

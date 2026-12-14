@@ -601,7 +601,7 @@ fn drumstaff_keeps_its_own_midi_channel_and_implicit_clef() {
     };
     let source =
         set_instruments_and_pedal(source.into(), &[NotationInstrument::Drums], &[kit]).unwrap();
-    let source = set_playback_tempos(source, &[(0, 100.), (960, 110.)]).unwrap();
+    let source = set_playback_tempos(source, &[(0, 100.), (960, 110.)], 0).unwrap();
     assert!(source.contains("\\tempo 4 = 100"));
     assert!(source.contains("\\tempo 4 = 110"));
     assert!(!source.contains("midiInstrument"));
@@ -634,7 +634,7 @@ fn native_drum_midi_round_trip() {
                 let source = ossia_musicxml2ly::convert(&xml, Default::default()).unwrap();
                 let source =
                     set_instruments_and_pedal(source, &result.instruments, &result.pedal).unwrap();
-                set_playback_tempos(source, &result.tempos).unwrap()
+                set_playback_tempos(source, &result.tempos, 0).unwrap()
             } else {
                 let report = engine
                     .convert(&midi, InputFormat::Midi, None, &context)
@@ -880,7 +880,7 @@ fn native_gm_ensemble_preserves_programs_on_both_routes() {
             let source = ossia_musicxml2ly::convert(&xml, Default::default()).unwrap();
             let source =
                 set_instruments_and_pedal(source, &result.instruments, &result.pedal).unwrap();
-            set_playback_tempos(source, &result.tempos).unwrap()
+            set_playback_tempos(source, &result.tempos, 0).unwrap()
         } else {
             engine
                 .convert(&midi, InputFormat::Midi, None, &context)

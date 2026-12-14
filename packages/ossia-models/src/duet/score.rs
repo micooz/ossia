@@ -95,8 +95,51 @@ fn filter_attacks(points: &[(u64, f64)]) -> Vec<(u64, f64)> {
 }
 
 impl DuetScore {
+    // A pickup may begin partway through an inferred measure. Only trim
+    // empty time that cannot represent the recorded lead-in. Leave the
+    // downbeat and all relative positions (including graces) intact.
+    pub(super) fn align_opening(&mut self, notes: &[super::DuetNote]) -> Result<u32> {
+        let first = notes
+            .first()
+            .context("missing DuET performance")?
+            .start_seconds;
+        let gap = self
+            .notes
+            .iter()
+            .map(|n| n.start_tick)
+            .min()
+            .context("empty DuET score")?;
+        if gap > 0 {
+            if first > TOLERANCE && plausible((0, 0.), (gap, first)) {
+                return Ok(0);
+            }
+            let empty = self
+                .bars
+                .partition_point(|bar| bar.start_tick + bar.length_tick <= gap);
+            self.bars.drain(..empty);
+            self.inherited_bars = self.inherited_bars.saturating_sub(empty);
+            let bar = self.bars.first_mut().context("missing DuET opening bar")?;
+            bar.length_tick -= gap - bar.start_tick;
+            bar.start_tick = gap;
+            for bar in &mut self.bars {
+                bar.start_tick -= gap;
+            }
+            for note in &mut self.notes {
+                note.start_tick -= gap;
+            }
+        }
+        if first <= TOLERANCE {
+            return Ok(0);
+        }
+        let millis = (first * 1000.).round();
+        if millis > f64::from(u32::MAX) {
+            bail!("DuET lead-in is too long");
+        }
+        Ok(millis as u32)
+    }
+
     // Each predicted note retains its performance identity, even across staves
-    // and inference windows. A rolled chord contributes one median attack.
+    // and inference windows. Each chord contributes one attack.
     pub(super) fn playback_tempos(&self, notes: &[super::DuetNote]) -> Result<Vec<(u64, u32)>> {
         let mut attacks = BTreeMap::<u64, Vec<f64>>::new();
         for note in self.notes.iter().filter(|note| !note.grace) {
@@ -111,7 +154,13 @@ impl DuetScore {
         let mut points = Vec::new();
         for (tick, mut times) in attacks {
             times.sort_unstable_by(f64::total_cmp);
-            let seconds = (times[(times.len() - 1) / 2] + times[times.len() / 2]) / 2.0;
+            // Playback starts at the first key press, even for a rolled
+            // chord. Using its median here would bias every later beat.
+            let seconds = if points.is_empty() {
+                times[0]
+            } else {
+                (times[(times.len() - 1) / 2] + times[times.len() / 2]) / 2.0
+            };
             // Independently quantized voices can cross in performance time.
             if points
                 .last()
@@ -124,10 +173,16 @@ impl DuetScore {
             return Ok(Vec::new());
         }
         let mut points = filter_attacks(&points);
-        // Account for written opening rests, but don't convert recording
-        // pre-roll into a delay when the score starts with an attack.
-        if points[0].0 > 0 && points[0].1 > 0.0 {
-            points.insert(0, (0, 0.0));
+        if points[0].0 > 0 {
+            // An earlier grace can already carry a silent lead-in.
+            let origin = if self.notes.iter().any(|n| n.start_tick == 0) {
+                notes[0].start_seconds
+            } else {
+                0.
+            };
+            if plausible((0, origin), points[0]) {
+                points.insert(0, (0, origin));
+            }
         }
         let mut result = Vec::new();
         let mut start = 0;

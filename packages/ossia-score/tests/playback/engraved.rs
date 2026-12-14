@@ -315,3 +315,15 @@ fn rests_use_engraved_moments_and_durations_across_tempo_changes() {
     .unwrap();
     assert_eq!(playback.duration_seconds, 11.5);
 }
+
+#[test]
+fn silent_lead_in_offsets_heads_without_adding_written_beats() {
+    let (_, layout, _, _) = fixture(&[60, 62]);
+    let index = build_index(
+        r"\score { << \new Devnull {
+      \grace { s4*1250/225 }
+      s1
+    } \new Staff { c'4 d'4 } >> }",
+    );
+    assert_eq!(midi_origin(&index, &layout, 384), 480);
+}

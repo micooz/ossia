@@ -3,7 +3,58 @@ use crate::{measure_ticks, MidiDivision, MidiFile};
 use ossia_types::AppError;
 use std::collections::BTreeMap;
 
-pub(super) fn pickup_ticks(source: &str, ppqn: u64) -> Option<u64> {
+// A silent grace skip at the start of the generated tempo voice moves
+// the MIDI origin but has no note head from which to infer the offset.
+pub(super) fn lead_in_ticks(source: &str, ppqn: u64) -> u64 {
+    if !source.contains("Devnull") || !source.contains(r"\grace") {
+        return 0;
+    }
+    let tokens = crate::tokenize(source);
+    let words: Vec<_> = tokens
+        .iter()
+        .filter(|t| !t.trivia())
+        .map(|t| t.raw.as_str())
+        .collect();
+    words
+        .windows(9)
+        .find_map(|w| {
+            let [r"\new", "Devnull", "{", r"\grace", "{", "s4", "*", ratio, "}"] = w else {
+                return None;
+            };
+            let ms = ratio.strip_suffix("/225")?.parse::<u32>().ok()?;
+            u64::from(ms).checked_mul(ppqn).map(|ticks| ticks / 1000)
+        })
+        .unwrap_or(0)
+}
+
+pub(super) fn first_measure(
+    source: &str,
+    midi: &MidiFile,
+    ppqn: u64,
+) -> Option<crate::FirstMeasure> {
+    let pickup = pickup_ticks(source, ppqn);
+    let lead_in = lead_in_ticks(source, ppqn);
+    if lead_in == 0 && pickup.is_none() {
+        return None;
+    }
+    // LilyPond can emit default 4/4 during silent grace time and the
+    // written signature at the first downbeat.
+    let signature_index = midi
+        .time_signatures
+        .partition_point(|s| s.tick <= lead_in)
+        .checked_sub(1)?;
+    let written = pickup.unwrap_or(measure_ticks(ppqn, &midi.time_signatures[signature_index])?);
+    Some(crate::FirstMeasure {
+        length: written.checked_add(lead_in)?,
+        signature_index,
+        lead_in,
+    })
+}
+
+fn pickup_ticks(source: &str, ppqn: u64) -> Option<u64> {
+    if !source.contains(r"\partial") {
+        return None;
+    }
     let tokens = crate::tokenize(source);
     let mut pickup = None;
     for (i, _) in tokens
@@ -11,16 +62,24 @@ pub(super) fn pickup_ticks(source: &str, ppqn: u64) -> Option<u64> {
         .enumerate()
         .filter(|(_, token)| token.command() == Some("partial"))
     {
-        let raw = &tokens[i + 1..].iter().find(|token| !token.trivia())?.raw;
+        let mut args = tokens[i + 1..].iter().filter(|token| !token.trivia());
+        let raw = &args.next()?.raw;
         let digits = raw.trim_end_matches('.');
         let denominator: u64 = digits.parse().ok()?;
         let dots = u32::try_from(raw.len().checked_sub(digits.len())?).ok()?;
         let factor = 1u64.checked_shl(dots)?;
-        let numerator = ppqn
+        let mut numerator = ppqn
             .checked_mul(4)?
             .checked_mul(factor.checked_mul(2)?.checked_sub(1)?)?;
-        let denominator = denominator.checked_mul(factor)?;
-        if denominator == 0 || numerator % denominator != 0 {
+        let mut denominator = denominator.checked_mul(factor)?;
+        // MusicXML pickups use scaled durations such as \partial 32*12.
+        if args.next().is_some_and(|t| t.raw == "*") {
+            let scale = args.next()?.raw.as_str();
+            let (n, d) = scale.split_once('/').unwrap_or((scale, "1"));
+            numerator = numerator.checked_mul(n.trim().parse().ok()?)?;
+            denominator = denominator.checked_mul(d.trim().parse().ok()?)?;
+        }
+        if numerator == 0 || denominator == 0 || numerator % denominator != 0 {
             return None;
         }
         let ticks = numerator / denominator;
@@ -61,7 +120,7 @@ pub(super) fn measure_times(
     midi: &MidiFile,
     ppqn: u64,
     last_tick: u64,
-    pickup: Option<u64>,
+    pickup: Option<crate::FirstMeasure>,
 ) -> Option<Vec<MeasureTime>> {
     let signatures = &midi.time_signatures;
     if signatures
@@ -71,7 +130,7 @@ pub(super) fn measure_times(
         return None;
     }
     let mut result = Vec::new();
-    let mut signature_index = 0usize;
+    let mut signature_index = pickup.map_or(0, |m| m.signature_index);
     let mut tick = 0u64;
     let mut measure = 1u32;
     while tick < last_tick {
@@ -85,7 +144,7 @@ pub(super) fn measure_times(
         }
         let signature = signatures.get(signature_index)?;
         let length = if measure == 1 {
-            pickup.unwrap_or(measure_ticks(ppqn, signature)?)
+            pickup.map_or(measure_ticks(ppqn, signature)?, |m| m.length)
         } else {
             measure_ticks(ppqn, signature)?
         };
@@ -123,7 +182,7 @@ mod tests;
 pub(super) fn midi_clusters(
     midi: &MidiFile,
     ppqn: u64,
-    pickup: Option<u64>,
+    pickup: Option<crate::FirstMeasure>,
 ) -> Result<Vec<MidiCluster>, AppError> {
     let mut grouped = BTreeMap::<(u64, u64, usize, u8), Vec<u8>>::new();
     for track in &midi.tracks {
