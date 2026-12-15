@@ -65,8 +65,10 @@ const MASTER_GAIN = 0.82;
 interface Voice {
   source: AudioBufferSourceNode;
   gain: GainNode;
+  when: number;
+  envelope?: { end: number; release: number; level: number };
   stopAt?: number;
-  choke?: { group: ChokeGroup; part: string; fade: GainNode; stopped?: boolean };
+  choke?: { group: ChokeGroup; part: string; fade: GainNode; start?: number };
 }
 
 // Resolve one root before filtering velocity. Equal-distance ties and takes
@@ -201,14 +203,14 @@ export class ScoreAudio {
   }
 
   async resume() {
-    const { context } = await this.load();
+    const context = this.audioClock();
     if (context.state !== 'running') await context.resume();
   }
   async suspend() {
-    if (this.loaded?.context.state === 'running') await this.loaded.context.suspend();
+    if (this.clock?.state === 'running') await this.clock.suspend();
   }
   now() {
-    return this.loaded?.context.currentTime ?? 0;
+    return this.clock?.currentTime ?? 0;
   }
 
   /** Resume gated samples at the given offset. One-shots only start at their attack. */
@@ -254,7 +256,7 @@ export class ScoreAudio {
         );
       }
       source.connect(gain);
-      const voice: Voice = { source, gain };
+      const voice: Voice = { source, gain, when };
       for (const group of bank.chokeGroups ?? []) {
         if (group.triggers.includes(sample.pitch)) this.choke(group, part, when);
         if (group.targets.includes(sample.pitch)) {
@@ -266,6 +268,7 @@ export class ScoreAudio {
       else gain.connect(state.master);
       source.start(when, sampleOffset);
       if (!oneShot) {
+        voice.envelope = { end: when + length, release, level };
         voice.stopAt = when + length + release + 0.02;
         source.stop(voice.stopAt);
       }
@@ -282,13 +285,47 @@ export class ScoreAudio {
   private choke(group: ChokeGroup, part: string, when: number) {
     for (const voice of this.voices) {
       const target = voice.choke;
-      if (!target || target.stopped || target.group !== group || target.part !== part) continue;
+      if (!target || target.start !== undefined || target.group !== group || target.part !== part)
+        continue;
       const end = when + group.fadeMs / 1000;
       target.fade.gain.setValueAtTime(1, when);
       target.fade.gain.linearRampToValueAtTime(0, end);
       // A later stop() replaces the previous one in Web Audio.
       if (voice.stopAt === undefined || end < voice.stopAt) voice.source.stop(end);
-      target.stopped = true;
+      target.start = when;
+    }
+  }
+
+  /** Keep sounding attacks at their original pitch and move only their release. */
+  retime(now: number, ratio: number) {
+    this.generation++;
+    for (const voice of this.voices) {
+      if (voice.when > now) {
+        voice.source.stop();
+        this.voices.delete(voice);
+        continue;
+      }
+      const choke = voice.choke;
+      if (choke?.start !== undefined) {
+        if (choke.start <= now) continue;
+        // Undo the pending trigger's fade and stop before its attack is rescheduled.
+        choke.fade.gain.cancelScheduledValues(now);
+        choke.start = undefined;
+        voice.source.stop(
+          voice.stopAt ??
+            voice.when + voice.source.buffer!.duration / voice.source.playbackRate.value,
+        );
+      }
+      const envelope = voice.envelope;
+      if (!envelope || envelope.end <= now) continue;
+      envelope.end = now + (envelope.end - now) * ratio;
+      const { end, release, level } = envelope;
+      const gain = voice.gain.gain;
+      gain.cancelScheduledValues(now);
+      gain.setValueAtTime(level, end);
+      gain.exponentialRampToValueAtTime((0.001 * level) / MASTER_GAIN, end + release);
+      voice.stopAt = end + release + 0.02;
+      voice.source.stop(voice.stopAt);
     }
   }
 
@@ -307,7 +344,11 @@ export class ScoreAudio {
     }
   }
 
-  private async loadCatalog(): Promise<AudioState> {
+  private clock?: AudioContext;
+
+  /** The metronome can run before any sample catalog is installed or loaded. */
+  audioClock() {
+    if (this.clock) return this.clock;
     let context: AudioContext;
     try {
       context = new (contextConstructor())();
@@ -315,6 +356,12 @@ export class ScoreAudio {
       reportBrowserFailure('audio-init');
       throw error;
     }
+    this.clock = context;
+    return context;
+  }
+
+  private async loadCatalog(): Promise<AudioState> {
+    const context = this.audioClock();
     const master = context.createGain();
     master.connect(context.destination);
     const base = new URL(`${import.meta.env.BASE_URL}audio/`, window.location.href);
@@ -327,7 +374,7 @@ export class ScoreAudio {
       return { context, master, catalog, base, format } satisfies AudioState;
     } catch (error) {
       reportBrowserFailure('audio-init');
-      await context.close().catch(() => {});
+      master.disconnect();
       throw error;
     }
   }

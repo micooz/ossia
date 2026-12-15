@@ -473,3 +473,23 @@ test('single-note audition keeps the actual attack, velocity and held duration',
   expect(stops[0].when - starts[0].when).toBeCloseTo(2.02, 5);
   expect(levels[0]).toBeCloseTo(0.82 * Math.sqrt(32 / 127), 5);
 });
+
+test('retiming a pending closed hat also moves the open hat cutoff', async ({ context, page }) => {
+  await observeAudio(context);
+  await page.route('**/api/v1/**', (route) => route.abort());
+  await page.goto('/');
+  await page.evaluate(async (modulePath) => {
+    const { ScoreAudio }: typeof import('../../src/score/scoreAudio.ts') = await import(modulePath);
+    const audio = new ScoreAudio();
+    await audio.load(['drums']);
+    await audio.suspend();
+    const now = audio.now();
+    await audio.play([46], now, 1, 'drums');
+    await audio.play([42], now + 0.1, 1, 'drums');
+    audio.retime(now, 2);
+    await audio.play([42], now + 0.2, 1, 'drums');
+  }, '/src/score/scoreAudio.ts');
+  const { starts, stops } = await recordings(page);
+  const lastStop = stops.findLast(({ id }: { id: number }) => id === 5);
+  expect(lastStop.when - starts[0].when).toBeCloseTo(0.212, 5);
+});
