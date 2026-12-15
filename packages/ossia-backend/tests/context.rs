@@ -378,6 +378,9 @@ async fn context_reports_edit_activity_without_credentials_and_version_renders_a
     let context = f.runtime.context(f.doc.document_id).unwrap();
     let activity = context.edit_activity.as_ref().unwrap();
     assert_eq!(activity.author, "test-agent");
+    let focus = activity.focus.as_ref().unwrap();
+    assert_eq!(focus.source_hash, f.doc.source_hash);
+    assert!(focus.target_measures.is_empty());
     let public = serde_json::to_string(&context).unwrap();
     assert!(!public.contains(&edit.edit_id.to_string()));
     let changed = f.save(b"\\score { { g'1 } }");
@@ -427,7 +430,6 @@ async fn edit_focus_tracks_the_reported_snapshot_independently_of_selection() {
     for (field, value) in [
         ("editId", json!(EditId::new())),
         ("editId", json!(null)),
-        ("targetMeasures", json!(null)),
         ("expectedSourceHash", json!(ContentHash::of(b"stale"))),
     ] {
         let mut bad = focus.clone();
@@ -458,9 +460,13 @@ async fn edit_focus_tracks_the_reported_snapshot_independently_of_selection() {
     focus["targetMeasures"] = json!([]);
     submit(focus.clone()).unwrap();
     assert!(context().edit_activity.unwrap().focus.is_none());
+    focus.as_object_mut().unwrap().remove("targetMeasures");
+    submit(focus.clone()).unwrap();
+    let whole = context().edit_activity.unwrap().focus.unwrap();
+    assert_eq!(whole.source_hash, next);
+    assert!(whole.target_measures.is_empty());
     let mut end = focus.clone();
     end["action"] = json!("end");
-    end.as_object_mut().unwrap().remove("targetMeasures");
     submit(end).unwrap();
     assert!(context().edit_activity.is_none());
     assert!(submit(focus).is_err());

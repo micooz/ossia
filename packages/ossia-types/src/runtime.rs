@@ -367,9 +367,9 @@ pub enum EditAction {
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct EditArgs {
     pub action: EditAction,
-    /// Report intended measures before writing. Staff indices start at 0, measure
-    /// numbers at 1 (inclusive). Optional on begin/resume. For focus, supply the
-    /// full replacement list, or [] to clear. Visual only, independent of voice.
+    /// On begin, resume or focus, omit for whole-score edits or supply only
+    /// local targets (zero-based staff, one-based inclusive measures). Each
+    /// list replaces the previous targets. Use [] to hide all highlights.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub target_measures: Option<Vec<Locator>>,

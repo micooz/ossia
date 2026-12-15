@@ -126,7 +126,7 @@ fn trash_survives_restart_and_purge_leaves_shared_content_and_external_files_alo
                 base_version_id: doc.head_version_id,
                 expected_source_hash: &doc.source_hash,
                 author: "test",
-                target_measures: Vec::new(),
+                target_measures: None,
                 adopt_workspace: false,
             })
             .unwrap();

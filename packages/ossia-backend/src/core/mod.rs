@@ -472,7 +472,7 @@ impl Runtime {
                 expected_source_hash: &args.expected_source_hash,
                 author: &args.author,
                 adopt_workspace: args.adopt_workspace,
-                target_measures: args.target_measures.unwrap_or_default(),
+                target_measures: args.target_measures,
             })?),
             EditAction::Resume => {
                 let id = args
@@ -482,20 +482,18 @@ impl Runtime {
                     id,
                     args.base_version_id,
                     &args.expected_source_hash,
-                    args.target_measures.unwrap_or_default(),
+                    args.target_measures,
                 )?)
             }
             EditAction::Focus => {
                 let id = args
                     .edit_id
                     .ok_or_else(|| invalid("focus requires editId"))?;
-                let targets = args
-                    .target_measures
-                    .ok_or_else(|| invalid("focus requires targetMeasures"))?;
-                Some(
-                    self.library
-                        .focus_edit(id, &args.expected_source_hash, targets)?,
-                )
+                Some(self.library.focus_edit(
+                    id,
+                    &args.expected_source_hash,
+                    args.target_measures,
+                )?)
             }
             EditAction::End => {
                 let id = args.edit_id.ok_or_else(|| invalid("end requires editId"))?;

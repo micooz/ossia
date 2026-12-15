@@ -123,7 +123,7 @@ pub fn tools() -> Vec<Tool> {
         ),
         write_tool::<EditArgs>(
             "ossia_edit",
-            "Begin, resume, focus, end or discard an owned edit. Report known targetMeasures on begin/resume or use focus before writing each new batch. Returns EditSession or null. Keep editId private.",
+            "Begin, resume, focus, end or discard an owned edit. Omit targetMeasures for whole-score edits. Report only local ranges on begin/resume or focus. Returns EditSession or null. Keep editId private.",
             true,
         ),
         write_tool::<WriteSourceArgs>(

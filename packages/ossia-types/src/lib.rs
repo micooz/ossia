@@ -442,7 +442,7 @@ pub enum EditStatus {
 pub struct EditFocus {
     /// The score displayed before the intended changes.
     pub source_hash: ContentHash,
-    /// Printed staff and measure ranges for this batch.
+    /// Printed staff and measure ranges. An empty list in an active focus covers all pages.
     pub target_measures: Vec<Locator>,
 }
 

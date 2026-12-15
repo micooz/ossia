@@ -40,14 +40,44 @@ test('only adjacent measures on the same staff and system share a ring', () => {
   expect(editBounds({ ...layout, regions: [] }, targets)).toEqual([]);
 });
 
-test('an edit without declared measures leaves every sheet unlit', async ({ context, page }) => {
+test('separate ranges can jointly cover a multi-measure rest', async ({ context, page }) => {
+  const h = await mockScoreRuntime(context, { pageCount: 1 });
+  const layout = geometry([], undefined, 1);
+  layout.pages[0]!.regions[0]!.locator = target(0, 1, 3);
+  layout.pages[0]!.regions[1]!.locator = target(1, 1, 3);
+  await context.route('**/renders/*/geometry', (route) => route.fulfill({ json: layout }));
+  h.states[0]!.editState = 'active';
+  const split = [target(0, 3), target(0, 1, 2)];
+  h.setFocus({ sourceHash: hash, targetMeasures: [...split, target(1, 1, 3)] });
+  await page.goto(`/scores?documentId=${firstId}`);
+  await expect(page.locator('.page-host > .agent-edit-frame')).toHaveCount(1);
+  h.setFocus({ sourceHash: hash, targetMeasures: [...split, target(1, 1), target(1, 3)] });
+  await expect(page.locator('.agent-edit-measure')).toHaveCount(1);
+  await expect(page.locator('.page-host > .agent-edit-frame')).toHaveCount(0);
+});
+
+test('whole-score targets use one page ring per sheet and local targets replace them', async ({
+  context,
+  page,
+}) => {
   const h = await mockScoreRuntime(context);
   h.states[0]!.editState = 'active';
+  h.setFocus({ sourceHash: hash, targetMeasures: [] });
   await page.goto(`/scores?documentId=${firstId}`);
   await expect(page.locator('.score-image')).toHaveCount(2);
   await expect(page.locator('.score-version-trigger')).toHaveText('正在编辑');
+  const sheets = page.locator('.page-host > .agent-edit-frame');
+  const measures = page.locator('.agent-edit-measure');
+  await expect(sheets).toHaveCount(2);
+  await expect(measures).toHaveCount(0);
+  h.setFocus({ sourceHash: hash, targetMeasures: [target(0, 1), target(1, 1)] });
+  await expect(measures).toHaveCount(2);
+  await expect(sheets).toHaveCount(0);
+  h.setFocus({ sourceHash: hash, targetMeasures: [target(0, 1), target(0, 2), target(1, 1, 2)] });
+  await expect(sheets).toHaveCount(2);
+  await expect(measures).toHaveCount(0);
+  h.setFocus();
   await expect(page.locator('.agent-edit-frame')).toHaveCount(0);
-  await expect(page.locator('.page-host.is-agent-editing')).toHaveCount(0);
 });
 
 test('declared measures follow the staff across pages, tabs and changes of focus', async ({
@@ -89,53 +119,54 @@ test('declared measures follow the staff across pages, tabs and changes of focus
   await expect(second.locator('.score-version-trigger')).toHaveText('正在编辑');
 });
 
-test('a new source keeps the ring until its SVG replaces the old drawing', async ({
-  context,
-  page,
-}) => {
-  const runtime = await mockScoreRuntime(context);
-  runtime.states[0]!.editState = 'active';
-  runtime.setFocus({ sourceHash: hash, targetMeasures: [target(1, 1)] });
-  await page.goto(`/scores?documentId=${firstId}`);
-  const ring = page.locator('.agent-edit-measure');
-  await expect(ring).toHaveCount(1);
-  runtime.change();
-  await expect(page.locator('.overlay.interactive')).toHaveCount(0);
-  await expect(ring).toHaveCount(1);
-  await context.route(`**/renders/${newer}/geometry`, (route) =>
-    route.fulfill({
-      json: { ...geometry([], undefined, 2, newer), sourceHash: newer },
-    }),
-  );
-  const path = `**/renders/${newer}/pages/1`;
-  let release!: () => void;
-  const gate = new Promise<void>((resolve) => {
-    release = resolve;
-  });
-  await context.route(path, async (route) => {
-    await gate;
-    await route.fallback();
-  });
-  const pending = page.waitForRequest(path);
-  runtime.states[0]!.lastSuccessfulRender = {
-    ...runtime.states[0]!.lastSuccessfulRender!,
-    sourceHash: newer,
-  };
-  runtime.emit('job-changed', firstId);
-  try {
-    await pending;
+for (const scope of ['page', 'measure'] as const)
+  test(`a new source keeps the ${scope} ring until its SVG replaces the old drawing`, async ({
+    context,
+    page,
+  }) => {
+    const runtime = await mockScoreRuntime(context);
+    runtime.states[0]!.editState = 'active';
+    runtime.setFocus({ sourceHash: hash, targetMeasures: scope === 'page' ? [] : [target(1, 1)] });
+    await page.goto(`/scores?documentId=${firstId}`);
+    const ring = page.locator('[data-page="1"] .agent-edit-frame');
     await expect(ring).toHaveCount(1);
-  } finally {
-    release();
-  }
-  await expect(ring).toHaveCount(0);
-  await expect(page.locator('.score-version-trigger')).toHaveText('正在编辑');
-  runtime.setFocus({ sourceHash: newer, targetMeasures: [target(1, 1)] });
-  await expect(ring).toHaveCount(1);
-  runtime.states[0]!.editState = 'idle';
-  runtime.emit('document-changed', firstId);
-  await expect(ring).toHaveCount(0);
-});
+    runtime.change();
+    await expect(page.locator('.overlay.interactive')).toHaveCount(0);
+    await expect(ring).toHaveCount(1);
+    await context.route(`**/renders/${newer}/geometry`, (route) =>
+      route.fulfill({
+        json: { ...geometry([], undefined, 2, newer), sourceHash: newer },
+      }),
+    );
+    const path = `**/renders/${newer}/pages/1`;
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    await context.route(path, async (route) => {
+      await gate;
+      await route.fallback();
+    });
+    const pending = page.waitForRequest(path);
+    runtime.states[0]!.lastSuccessfulRender = {
+      ...runtime.states[0]!.lastSuccessfulRender!,
+      sourceHash: newer,
+    };
+    runtime.emit('job-changed', firstId);
+    try {
+      await pending;
+      await expect(ring).toHaveCount(1);
+    } finally {
+      release();
+    }
+    await expect(ring).toHaveCount(0);
+    await expect(page.locator('.score-version-trigger')).toHaveText('正在编辑');
+    runtime.setFocus({ sourceHash: newer, targetMeasures: [target(1, 1)] });
+    await expect(ring).toHaveCount(1);
+    runtime.states[0]!.editState = 'idle';
+    runtime.emit('document-changed', firstId);
+    await expect(ring).toHaveCount(0);
+  });
 
 test('ring preview respects zoom, layout, and reduced motion', async ({ context, page }) => {
   await mockScoreRuntime(context);

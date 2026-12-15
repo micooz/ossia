@@ -430,9 +430,18 @@ test('@ci-native real browser, LilyPond, Agent editing, history, restore and exp
     expectedSourceHash: initial.document.sourceHash,
     editId: null,
     author: 'P05 test agent',
-    targetMeasures: [{ staffIndex: 1, measureStart: 1, measureEnd: 2 }],
     adoptWorkspace: false,
   });
+  const pageRings = page.locator('.page-host > .agent-edit-frame');
+  await expect(pageRings).toHaveCount(geometry.pages.length);
+  await cli('edit', {
+    action: 'focus',
+    documentId,
+    expectedSourceHash: initial.document.sourceHash,
+    editId: edit.editId,
+    targetMeasures: [{ staffIndex: 1, measureStart: 1, measureEnd: 2 }],
+  });
+  await expect(pageRings).toHaveCount(0);
   const ring = page.locator('.agent-edit-measure');
   await expect(ring).toHaveCount(1);
   const lower = await ring.boundingBox();

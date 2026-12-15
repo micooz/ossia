@@ -5,19 +5,54 @@ import type {
   Locator,
 } from '../../generated/protocol.ts';
 
+/** Combine adjacent targets before matching printed multi-measure rests. */
+export function mergeEditTargets(targets: readonly Locator[]) {
+  const ranges: Locator[] = [];
+  for (const target of [...targets].sort(
+    (a, b) => a.staffIndex - b.staffIndex || a.measureStart - b.measureStart,
+  )) {
+    const last = ranges.at(-1);
+    if (
+      last &&
+      last.staffIndex === target.staffIndex &&
+      target.measureStart <= last.measureEnd + 1
+    ) {
+      last.measureEnd = Math.max(last.measureEnd, target.measureEnd);
+    } else {
+      ranges.push({ ...target });
+    }
+  }
+  return ranges;
+}
+
+function includesMeasure(targets: readonly Locator[], locator: Locator) {
+  return targets.some(
+    (target) =>
+      target.staffIndex === locator.staffIndex &&
+      target.measureStart <= locator.measureStart &&
+      target.measureEnd >= locator.measureEnd,
+  );
+}
+
+/** Only collapse explicit ranges when every page and staff can be accounted for. */
+export function coversScore(pages: readonly GeometryPage[], targets: readonly Locator[]) {
+  return (
+    pages.length > 0 &&
+    pages.every(
+      (page) =>
+        page.capability === 'measure' &&
+        page.regions.length > 0 &&
+        page.regions.every((region) => includesMeasure(targets, region.locator)),
+    )
+  );
+}
+
 /** Merge consecutive printed measures on the same staff of one system. */
 export function editBounds(page: GeometryPage, targets: readonly Locator[]) {
   const regions = page.regions
     .filter(
       ({ locator, bounds }) =>
-        bounds.x1 > bounds.x0 &&
-        bounds.y1 > bounds.y0 &&
-        targets.some(
-          (target) =>
-            target.staffIndex === locator.staffIndex &&
-            target.measureStart <= locator.measureStart &&
-            target.measureEnd >= locator.measureEnd,
-        ),
+        bounds.x1 > bounds.x0 && bounds.y1 > bounds.y0 && includesMeasure(targets, locator),
     )
     .sort(
       (a, b) =>

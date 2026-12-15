@@ -234,7 +234,7 @@ impl Fixture {
                 base_version_id: state.head_version_id,
                 expected_source_hash: &state.source_hash,
                 author: "agent",
-                target_measures: Vec::new(),
+                target_measures: None,
                 adopt_workspace: false,
             })
             .unwrap()

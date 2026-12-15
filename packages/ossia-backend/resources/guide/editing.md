@@ -78,18 +78,17 @@ most 1.
 1. Use `ossia_list` to identify the score when needed, then call `ossia_context`
    with the selected `documentId` to inspect its current state.
 2. Call `ossia_edit` with action `begin`, the current `baseVersionId`, and the
-   exact `expectedSourceHash`. Keep `editId` private. Include `targetMeasures`
-   when the affected staves and measures are already known.
+   exact `expectedSourceHash`. Keep `editId` private. For whole-score changes, omit
+   `targetMeasures` to highlight each page. Never enumerate the entire score.
+   For local changes, include only the affected staves and measures.
 3. Read through `ossia_read_source` even when you authored the host file: its
    spans are authoritative. Do not compute byte offsets yourself. Use
    `includeLineSpans:true` for editable line fragments.
-4. Before writing, show the measures you intend to change. If the range
-   became clear after reading or changes for a new batch, use `ossia_edit`
-   with action `focus` and the full `targetMeasures` for the current source.
-   Use printed staff indices (zero-based) and inclusive measure numbers
-   (one-based). Include only affected staves. Clear obsolete targets with
-   an empty list. For global changes or uncertain locations, omit the
-   highlight. It does not constrain edits.
+4. If the scope changes, update it with `focus` before writing. Report all
+   local targets for the new batch together, using zero-based printed staff
+   indices and one-based inclusive measures. Omit the range to return to
+   page highlights. Use an empty list to hide highlights while locating
+   uncertain targets. Highlights do not constrain edits.
 5. Use `ossia_write_source` for non-overlapping edits. Reserve whole-source
    replacement for a deliberate rewrite. Do not edit the source file directly.
    Keep the returned new `sourceHash` for the check.

@@ -50,8 +50,13 @@ pub(crate) fn not_found() -> AppError {
 
 fn edit_focus(
     source_hash: &ContentHash,
-    target_measures: Vec<Locator>,
+    targets: Option<Vec<Locator>>,
 ) -> Result<Option<EditFocus>> {
+    // An explicit empty list clears feedback. Omission covers the whole score.
+    if matches!(&targets, Some(ranges) if ranges.is_empty()) {
+        return Ok(None);
+    }
+    let target_measures = targets.unwrap_or_default();
     for target in &target_measures {
         MeasureRange {
             start: target.measure_start,
@@ -59,7 +64,7 @@ fn edit_focus(
         }
         .validate()?;
     }
-    Ok((!target_measures.is_empty()).then(|| EditFocus {
+    Ok(Some(EditFocus {
         source_hash: source_hash.clone(),
         target_measures,
     }))
@@ -374,7 +379,7 @@ impl Library {
         &self,
         id: EditId,
         expected: &ContentHash,
-        targets: Vec<Locator>,
+        targets: Option<Vec<Locator>>,
     ) -> Result<EditSession> {
         let mut conn = self.db()?;
         let tx = conn.transaction().map_err(storage_error)?;
@@ -395,7 +400,7 @@ impl Library {
         id: EditId,
         base: Option<VersionId>,
         expected: &ContentHash,
-        targets: Vec<Locator>,
+        targets: Option<Vec<Locator>>,
     ) -> Result<EditSession> {
         let mut conn = self.db()?;
         let tx = conn.transaction().map_err(storage_error)?;

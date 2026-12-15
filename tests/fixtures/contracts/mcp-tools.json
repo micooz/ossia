@@ -1495,7 +1495,7 @@
   },
   {
     "name": "ossia_edit",
-    "description": "Begin, resume, focus, end or discard an owned edit. Report known targetMeasures on begin/resume or use focus before writing each new batch. Returns EditSession or null. Keep editId private.",
+    "description": "Begin, resume, focus, end or discard an owned edit. Omit targetMeasures for whole-score edits. Report only local ranges on begin/resume or focus. Returns EditSession or null. Keep editId private.",
     "inputSchema": {
       "$defs": {
         "ContentHash": {
@@ -1580,7 +1580,7 @@
           "$ref": "#/$defs/ContentHash"
         },
         "targetMeasures": {
-          "description": "Report intended measures before writing. Staff indices start at 0, measure\nnumbers at 1 (inclusive). Optional on begin/resume. For focus, supply the\nfull replacement list, or [] to clear. Visual only, independent of voice.",
+          "description": "On begin, resume or focus, omit for whole-score edits or supply only\nlocal targets (zero-based staff, one-based inclusive measures). Each\nlist replaces the previous targets. Use [] to hide all highlights.",
           "items": {
             "$ref": "#/$defs/Locator"
           },

@@ -225,7 +225,7 @@ impl Fixture {
                 base_version_id: state.head_version_id,
                 expected_source_hash: &state.source_hash,
                 author: "agent",
-                target_measures: Vec::new(),
+                target_measures: None,
                 adopt_workspace: false,
             })
             .unwrap()
@@ -619,7 +619,7 @@ fn ownership_unchanged_commits_and_explicit_workspace_adoption() {
                 base_version_id: f.doc.head_version_id,
                 expected_source_hash: &f.doc.source_hash,
                 author: "other",
-                target_measures: Vec::new(),
+                target_measures: None,
                 adopt_workspace: false
             })
             .unwrap_err()
@@ -646,7 +646,7 @@ fn ownership_unchanged_commits_and_explicit_workspace_adoption() {
                 base_version_id: f.doc.head_version_id,
                 expected_source_hash: &hash,
                 author: "agent",
-                target_measures: Vec::new(),
+                target_measures: None,
                 adopt_workspace: false
             })
             .unwrap_err()
@@ -660,7 +660,7 @@ fn ownership_unchanged_commits_and_explicit_workspace_adoption() {
             base_version_id: f.doc.head_version_id,
             expected_source_hash: &hash,
             author: "agent",
-            target_measures: Vec::new(),
+            target_measures: None,
             adopt_workspace: true,
         })
         .unwrap();
@@ -1066,7 +1066,7 @@ fn different_documents_can_compile_without_holding_database_lock() {
             base_version_id: other.head_version_id,
             expected_source_hash: &other.source_hash,
             author: "test",
-            target_measures: Vec::new(),
+            target_measures: None,
             adopt_workspace: false,
         })
         .unwrap();
@@ -1134,7 +1134,7 @@ fn restart_preserves_edits_jobs_and_requires_explicit_capability_resume() {
         voice: None,
     };
     f.library
-        .focus_edit(edit.edit_id, &hash, vec![target])
+        .focus_edit(edit.edit_id, &hash, Some(vec![target]))
         .unwrap();
     let home = f.library.home().to_owned();
     drop(f.library);
@@ -1145,7 +1145,7 @@ fn restart_preserves_edits_jobs_and_requires_explicit_capability_resume() {
         .unwrap()
         .focus
         .is_none());
-    assert!(library.focus_edit(edit.edit_id, &hash, Vec::new()).is_err());
+    assert!(library.focus_edit(edit.edit_id, &hash, None).is_err());
     assert_eq!(
         library.get_document(f.doc.document_id).unwrap().edit_state,
         DocumentEditState::Interrupted
@@ -1184,16 +1184,18 @@ fn restart_preserves_edits_jobs_and_requires_explicit_capability_resume() {
     );
     assert_eq!(
         library
-            .resume_edit(EditId::new(), edit.base_version_id, &hash, Vec::new())
+            .resume_edit(EditId::new(), edit.base_version_id, &hash, None)
             .unwrap_err()
             .code,
         ErrorCode::NotFound
     );
     let resumed = library
-        .resume_edit(edit.edit_id, edit.base_version_id, &hash, Vec::new())
+        .resume_edit(edit.edit_id, edit.base_version_id, &hash, None)
         .unwrap();
     assert_eq!(resumed.edit_id, edit.edit_id);
-    assert!(resumed.focus.is_none());
+    let focus = resumed.focus.unwrap();
+    assert_eq!(focus.source_hash, hash);
+    assert!(focus.target_measures.is_empty());
     assert_eq!(
         library
             .commit(CommitRequest {

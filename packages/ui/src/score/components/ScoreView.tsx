@@ -28,6 +28,7 @@ import { isAnnotationModifierPressed } from '../utils/annotationInput.ts';
 import { selectionKey } from '../utils/api.ts';
 import type { Api } from '../utils/api.ts';
 import { DEFAULT_PEN_COLOR, DRAWING_COLORS } from '../utils/drawing.ts';
+import { mergeEditTargets } from '../utils/editFocus.ts';
 import {
   BASE_PAGE_WIDTH,
   CANVAS_PADDING,
@@ -223,12 +224,17 @@ export function ScoreView({
   const graphicPreviewIndex =
     previewTargets || activeAnnotationIndex < 0 ? previewIndex : activeAnnotationIndex;
   const focus = useMemo(() => {
-    if (editFocus || !debugAgentRing || !geometry) return editFocus;
+    if (editFocus)
+      return { ...editFocus, targetMeasures: mergeEditTargets(editFocus.targetMeasures) };
+    if (!debugAgentRing || !geometry) return;
     const targetMeasures = selected.flatMap((target) =>
       target.kind === 'measure' ? [target.locator] : [],
     );
     const first = geometry.pages.find((page) => page.regions.length)?.regions[0];
-    if (!targetMeasures.length && first) targetMeasures.push(first.locator);
+    if (!targetMeasures.length) {
+      if (!first) return;
+      targetMeasures.push(first.locator);
+    }
     return { sourceHash: geometry.sourceHash, targetMeasures };
   }, [debugAgentRing, editFocus, geometry, selected]);
   const selectionKeys = useMemo(() => new Set(selected.map(selectionKey)), [selected]);
@@ -507,7 +513,7 @@ export function ScoreView({
                       <ScoreSheet
                         key={page}
                         api={api}
-                        renderKey={geometry!.renderKey}
+                        geometry={geometry!}
                         pageLayout={pageLayout}
                         priority={visible.has(page) ? 0 : 1}
                         selectionKeys={selectionKeys}
@@ -521,7 +527,6 @@ export function ScoreView({
                         draftActive={!!draft}
                         interactive={canSelect || canAnnotate || canPlay}
                         showHitBoxes={showHitBoxes}
-                        sourceHash={geometry!.sourceHash}
                         editFocus={focus}
                         zoom={zoom}
                         actions={actions}
