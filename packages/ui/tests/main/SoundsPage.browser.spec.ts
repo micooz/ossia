@@ -25,23 +25,25 @@ test('sounds support preview, cancellation, offline re-enable and confirmed dele
       let cancelled = false;
       bridge.invoke = async (command: string, args: Record<string, string>) => {
         if (command === 'management_sounds')
-          return Object.keys(banks).map((instrument) => {
-            const bank = banks[instrument];
-            const pack = packs.findLast((entry: { id: string }) => entry.id === instrument);
-            const guitar = instrument === 'guitar';
-            const violin = instrument === 'violin';
-            return {
-              instrument,
-              installed: instrument === 'piano' || (guitar && installed) || violin,
-              enabled: instrument === 'piano' || (guitar && enabled),
-              downloadBytes: pack?.size ?? 0,
-              installedBytes: pack?.unpacked ?? 0,
-              downloading: (guitar && downloading) || (installed && instrument === 'drums'),
-              updateAvailable: violin,
-              progress: guitar ? 42 : 65,
-              sources: bank.sources ?? [bank],
-            };
-          });
+          return Object.keys(banks)
+            .reverse()
+            .map((instrument) => {
+              const bank = banks[instrument];
+              const pack = packs.findLast((entry: { id: string }) => entry.id === instrument);
+              const guitar = instrument === 'guitar';
+              const violin = instrument === 'violin';
+              return {
+                instrument,
+                installed: instrument === 'piano' || (guitar && installed) || violin,
+                enabled: instrument === 'piano' || (guitar && enabled),
+                downloadBytes: pack?.size ?? 0,
+                installedBytes: pack?.unpacked ?? 0,
+                downloading: (guitar && downloading) || (installed && instrument === 'drums'),
+                updateAvailable: violin,
+                progress: guitar ? 42 : 65,
+                sources: bank.sources ?? [bank],
+              };
+            });
         if (command === 'management_sound_change') {
           if (args.action === 'enable') {
             if (!installed && !cancelled) downloading = true;
@@ -88,22 +90,22 @@ test('sounds support preview, cancellation, offline re-enable and confirmed dele
   const panel = page.getByRole('region', { name: '音色', exact: true });
   const groups = {
     内置: ['钢琴'],
+    打击乐: ['架子鼓', '颤音琴', '定音鼓', '钟琴', '马林巴琴', '管钟', '木琴'],
+    弦乐: ['弦乐合奏', '低音提琴', '小提琴', '大提琴', '中提琴'],
+    拨弦乐: ['吉他', '竖琴', '尤克里里'],
+    木管乐: ['长笛', '双簧管', '单簧管', '短笛', '巴松管'],
+    铜管乐: ['小号', '圆号', '长号', '大号'],
     键盘乐: ['钢片琴'],
-    弦乐: ['小提琴', '中提琴', '大提琴', '低音提琴', '弦乐合奏'],
-    拨弦乐: ['吉他', '尤克里里', '竖琴'],
-    木管乐: ['短笛', '长笛', '双簧管', '单簧管', '巴松管'],
-    铜管乐: ['圆号', '小号', '长号', '大号'],
-    打击乐: ['架子鼓', '定音鼓', '钟琴', '木琴', '马林巴琴', '颤音琴', '管钟'],
   };
   await expect(panel.getByRole('heading', { level: 2 })).toHaveText(Object.keys(groups));
   await expect(panel.getByRole('switch')).toHaveCount(Object.keys(catalog.instruments).length);
   for (const [name, instruments] of Object.entries(groups)) {
     const section = panel.getByRole('region', { name, exact: true });
     await expect(section.getByRole('switch')).toHaveCount(instruments.length);
-    for (const instrument of instruments) {
-      await expect(
-        section.getByRole('switch', { name: `启用${instrument}音色`, exact: true }),
-      ).toBeVisible();
+    for (const [index, instrument] of instruments.entries()) {
+      await expect(section.getByRole('switch').nth(index)).toHaveAccessibleName(
+        `启用${instrument}音色`,
+      );
     }
   }
   const drums = panel.getByRole('switch', { name: '启用架子鼓音色' }).locator('xpath=../..');

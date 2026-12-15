@@ -5,50 +5,26 @@ import { useEffect, useRef, useState } from 'react';
 import type { ToastKind } from '../../components/Toast.tsx';
 import { describe } from '../../errors.ts';
 import type { SampleInstrument, SoundAction, SoundStatus } from '../../generated/protocol.ts';
-import { useI18n } from '../../i18n.tsx';
+import { useI18n, type MessageKey } from '../../i18n.tsx';
 import { soundNames } from '../../sounds.ts';
 import { DownloadActions } from './DownloadActions.tsx';
 import { formatBytes } from './ui.tsx';
 
+// Pin the built-in piano, then order families and banks by the number of
+// distinct ABC-Lakh MIDI arrangements containing them. Keep that order even
+// when the native catalog arrives in a different order during a refresh.
 const groups = [
-  'soundBuiltin',
-  'soundKeyboards',
-  'soundStrings',
-  'soundPlucked',
-  'soundWoodwinds',
-  'soundBrass',
-  'soundPercussion',
-] as const;
-
-// Group by the instrument being played, independently of download status.
-const groupFor: Record<SampleInstrument, (typeof groups)[number]> = {
-  piano: 'soundBuiltin',
-  celesta: 'soundKeyboards',
-  violin: 'soundStrings',
-  viola: 'soundStrings',
-  cello: 'soundStrings',
-  contrabass: 'soundStrings',
-  strings: 'soundStrings',
-  harp: 'soundPlucked',
-  guitar: 'soundPlucked',
-  ukulele: 'soundPlucked',
-  piccolo: 'soundWoodwinds',
-  flute: 'soundWoodwinds',
-  oboe: 'soundWoodwinds',
-  clarinet: 'soundWoodwinds',
-  bassoon: 'soundWoodwinds',
-  horn: 'soundBrass',
-  trumpet: 'soundBrass',
-  trombone: 'soundBrass',
-  tuba: 'soundBrass',
-  drums: 'soundPercussion',
-  timpani: 'soundPercussion',
-  glockenspiel: 'soundPercussion',
-  xylophone: 'soundPercussion',
-  marimba: 'soundPercussion',
-  vibraphone: 'soundPercussion',
-  tubularbells: 'soundPercussion',
-};
+  ['soundBuiltin', ['piano']],
+  [
+    'soundPercussion',
+    ['drums', 'vibraphone', 'timpani', 'glockenspiel', 'marimba', 'tubularbells', 'xylophone'],
+  ],
+  ['soundStrings', ['strings', 'contrabass', 'violin', 'cello', 'viola']],
+  ['soundPlucked', ['guitar', 'harp', 'ukulele']],
+  ['soundWoodwinds', ['flute', 'oboe', 'clarinet', 'piccolo', 'bassoon']],
+  ['soundBrass', ['trumpet', 'horn', 'trombone', 'tuba']],
+  ['soundKeyboards', ['celesta']],
+] as const satisfies ReadonlyArray<readonly [MessageKey, readonly SampleInstrument[]]>;
 
 /** Downloaded sounds can be auditioned independently of the playback switch. */
 export function SoundsPage({
@@ -169,6 +145,7 @@ export function SoundsPage({
       </a>
     );
   }
+  const byInstrument = new Map(sounds.map((sound) => [sound.instrument, sound]));
   return (
     <section className="page-section settings-page" aria-labelledby="sounds-title">
       <div className="page-intro">
@@ -186,8 +163,10 @@ export function SoundsPage({
         !sounds.length && <span role="status">{t(native ? 'loading' : 'soundsDesktop')}</span>
       )}
       <div className="settings-groups">
-        {groups.map((group) => {
-          const entries = sounds.filter((entry) => groupFor[entry.instrument] === group);
+        {groups.map(([group, instruments]) => {
+          const entries = instruments
+            .map((id) => byInstrument.get(id))
+            .filter((sound) => sound !== undefined);
           if (!entries.length) return null;
           return (
             <section className="settings-group" key={group} aria-labelledby={group}>
