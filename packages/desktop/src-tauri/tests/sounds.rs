@@ -52,8 +52,18 @@ fn fresh_install_and_invalid_archives() {
     for s in list {
         assert_eq!(s.enabled, s.instrument == SampleInstrument::Piano);
         assert_eq!(s.installed, s.enabled);
-        assert!(!s.license_url.is_empty());
         assert!(!s.sources.is_empty());
+        for source in &s.sources {
+            assert!(!source.name.is_empty() && !source.source.is_empty());
+            assert!(!source.license.is_empty() && !source.license_url.is_empty());
+        }
+        if s.instrument == SampleInstrument::Drums {
+            assert_eq!(s.sources.len(), 2);
+            assert!(s.sources[0].name.contains("MuldjordKit"));
+            assert_eq!(s.sources[0].license, "CC-BY-4.0");
+            assert!(s.sources[1].name.contains("Black Pearl"));
+            assert_eq!(s.sources[1].license, "CC-BY-SA-3.0");
+        }
         if s.installed {
             assert!(manager
                 .change(config.clone(), s.instrument, SoundAction::Delete)

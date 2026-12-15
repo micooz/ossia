@@ -360,15 +360,22 @@ impl NotationInstrument {
     }
 }
 
+/// Recording library credited in a sound pack, with its own license.
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+pub struct SoundSource {
+    pub name: String,
+    pub source: String,
+    pub license: String,
+    pub license_url: String,
+}
+
 /// Management view of a built-in or independently installed sample library.
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
 pub struct SoundStatus {
     pub instrument: SampleInstrument,
-    pub name: String,
-    pub sources: Vec<String>,
-    pub license: String,
-    pub license_url: String,
+    pub sources: Vec<SoundSource>,
     pub download_bytes: u32,
     /// Uncompressed size of the currently installed optional sound.
     pub installed_bytes: u64,

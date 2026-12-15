@@ -214,27 +214,15 @@ pub fn status(
         Some(r) => read_bank(&r.root(home), id)?,
         None => read_bank(audio, id)?,
     };
-    let sources = bank["source"]
-        .as_str()
-        .into_iter()
-        .chain(
-            bank["sources"]
-                .as_array()
-                .into_iter()
-                .flatten()
-                .filter_map(|s| s["source"].as_str()),
-        )
-        .map(String::from)
-        .collect();
+    // A composite pack names its recording libraries separately. The pack
+    // name and aggregate license are not the credit for either recording.
+    let sources = match bank.get("sources") {
+        Some(sources) => serde_json::from_value(sources.clone()).map_err(storage)?,
+        None => vec![serde_json::from_value(bank).map_err(storage)?],
+    };
     Ok(SoundStatus {
         instrument: id,
-        name: bank["name"]
-            .as_str()
-            .unwrap_or(id.catalog_key())
-            .to_string(),
         sources,
-        license: bank["license"].as_str().unwrap_or_default().into(),
-        license_url: bank["licenseUrl"].as_str().unwrap_or_default().into(),
         download_bytes: target.map_or(0, |r| r.size),
         installed_bytes: local.map_or(0, |r| r.unpacked),
         installed,

@@ -19,6 +19,7 @@ fn main() {
         PartFilter,
         PartSelection,
         SampleInstrument,
+        SoundSource,
         SoundStatus,
         SoundAction,
         ScoreSettings,

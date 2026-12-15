@@ -219,27 +219,27 @@ export function SoundsPage({
               <PreviewIcon size={12} fill={active ? 'currentColor' : 'none'} aria-hidden="true" />
             </button>
           </span>
-          <span className="setting-note" id={description}>
-            {t('audioSource', { source: sound.name })}
-            {sound.sources.map((url, i) =>
-              link(
-                url,
-                `${t('soundSource')} ${name}${sound.sources.length > 1 ? ' ' + (i + 1) : ''}`,
-              ),
+          <div id={description}>
+            {sound.sources.map(({ name: library, source, license, licenseUrl }) => (
+              <div className="setting-note" key={source}>
+                {t('audioSource', { source: library })}
+                {link(source, `${t('soundSource')} ${library}`)}
+                {' · '}
+                {t('audioLicense', { license })}
+                {link(licenseUrl, `${library} ${license}`)}
+              </div>
+            ))}
+            {!builtin && (
+              <div className="setting-note">
+                {t(installed ? 'soundSize' : 'audioDownloadSize', {
+                  size: formatBytes(installed ? sound.installedBytes : sound.downloadBytes),
+                })}
+                {installed && ` · ${t('audioInstalled')}`}
+                {damaged && ` · ${t('soundDamaged')}`}
+                {updateAvailable && ` · ${t('modelUpdateAvailable')}`}
+              </div>
             )}
-            {!builtin && ' · '}
-            {!builtin &&
-              t(installed ? 'soundSize' : 'audioDownloadSize', {
-                size: formatBytes(installed ? sound.installedBytes : sound.downloadBytes),
-              })}
-            {installed && !builtin && ` · ${t('audioInstalled')}`}
-            {damaged && ` · ${t('soundDamaged')}`}
-            {updateAvailable && ` · ${t('modelUpdateAvailable')}`}
-          </span>
-          <span className="setting-note" id={description + '-license'}>
-            {t('audioLicense', { license: sound.license })}
-            {link(sound.licenseUrl, sound.license)}
-          </span>
+          </div>
         </div>
         <div className="omr-install-control">
           {!builtin && (
@@ -257,7 +257,7 @@ export function SoundsPage({
             type="button"
             role="switch"
             aria-label={t('soundEnable', { name })}
-            aria-describedby={`${description} ${description}-license`}
+            aria-describedby={description}
             aria-checked={enabled || firstDownload}
             className="switch"
             disabled={builtin || busy || (downloading && !firstDownload)}

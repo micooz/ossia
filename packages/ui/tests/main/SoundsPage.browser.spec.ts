@@ -32,7 +32,6 @@ test('sounds support preview, cancellation, offline re-enable and confirmed dele
             const violin = instrument === 'violin';
             return {
               instrument,
-              name: bank.name,
               installed: instrument === 'piano' || (guitar && installed) || violin,
               enabled: instrument === 'piano' || (guitar && enabled),
               downloadBytes: pack?.size ?? 0,
@@ -40,9 +39,7 @@ test('sounds support preview, cancellation, offline re-enable and confirmed dele
               downloading: (guitar && downloading) || (installed && instrument === 'drums'),
               updateAvailable: violin,
               progress: guitar ? 42 : 65,
-              sources: bank.sources?.map((s: { source: string }) => s.source) ?? [bank.source],
-              license: bank.license,
-              licenseUrl: bank.licenseUrl,
+              sources: bank.sources ?? [bank],
             };
           });
         if (command === 'management_sound_change') {
@@ -108,6 +105,18 @@ test('sounds support preview, cancellation, offline re-enable and confirmed dele
       ).toBeVisible();
     }
   }
+  const drums = panel.getByRole('switch', { name: '启用架子鼓音色' }).locator('xpath=../..');
+  await expect(drums).not.toContainText('Ossia Acoustic Drums');
+  for (const { name, source, license, licenseUrl } of catalog.instruments.drums.sources) {
+    await expect(drums.getByRole('link', { name: `来源 ${name}`, exact: true })).toHaveAttribute(
+      'href',
+      source,
+    );
+    await expect(
+      drums.getByRole('link', { name: `${name} ${license}`, exact: true }),
+    ).toHaveAttribute('href', licenseUrl);
+  }
+  await drums.screenshot({ path: testInfo.outputPath('drum-sources.png'), animations: 'disabled' });
   const toggle = page.getByRole('switch', { name: '启用吉他音色' });
   const preview = page.getByRole('button', { name: '试听 吉他' });
   await expect(page.getByRole('switch', { name: '启用钢琴音色' })).toBeDisabled();
@@ -170,7 +179,6 @@ test('sound updates preserve the old bank and its switch across cancellation, fa
     const original = bridge.invoke;
     const sound = {
       instrument: 'violin',
-      name: 'FluidR3 GM Violin (MIDI.js Soundfonts)',
       installed: true,
       enabled: true,
       updateAvailable: true,
@@ -178,9 +186,14 @@ test('sound updates preserve the old bank and its switch across cancellation, fa
       progress: 40,
       downloadBytes: 7823564,
       installedBytes: 8131148,
-      sources: ['https://example.org'],
-      license: 'CC BY 3.0',
-      licenseUrl: 'https://example.org/license',
+      sources: [
+        {
+          name: 'FluidR3 GM Violin (MIDI.js Soundfonts)',
+          source: 'https://example.org',
+          license: 'CC BY 3.0',
+          licenseUrl: 'https://example.org/license',
+        },
+      ],
       error: '',
     };
     bridge.invoke = async (command: string, args: Record<string, string>) => {
@@ -246,14 +259,18 @@ test('failed first download resets its switch and retries without showing a dele
         return [
           {
             instrument: 'ukulele',
-            name: 'FreePats Ukulele',
             installed: false,
             enabled: false,
             downloading: attempts === 2,
             progress: 30,
-            sources: [],
-            license: 'CC0',
-            licenseUrl: 'https://example.org/license',
+            sources: [
+              {
+                name: 'FreePats Ukulele',
+                source: 'https://example.org',
+                license: 'CC0',
+                licenseUrl: 'https://example.org/license',
+              },
+            ],
             downloadBytes: 611005,
             error: attempts === 1 ? 'Download failed' : null,
           },
