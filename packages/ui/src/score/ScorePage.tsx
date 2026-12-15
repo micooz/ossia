@@ -413,6 +413,7 @@ function ScoreApp({
   const playback = useScorePlayback(
     api,
     activeRender,
+    documentId,
     viewKey,
     playbackEnabled && !!scoreSettings.settings,
     onError,

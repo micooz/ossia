@@ -11,6 +11,7 @@ import { useI18n } from '../../i18n.tsx';
 import { scoreAudio } from '../scoreAudio.ts';
 import { ApiError } from '../utils/api.ts';
 import type { Api } from '../utils/api.ts';
+import { Metronome, nextBeat } from '../utils/metronome.ts';
 import { prepareWindow, scheduleWindow } from '../utils/playbackSchedule.ts';
 import { auditionAttacks, playbackInstrument } from '../utils/playbackSounds.ts';
 import {
@@ -23,6 +24,7 @@ import {
   simultaneousGroups,
 } from '../utils/playbackTimeline.ts';
 import { loadScorePlayback, peekScorePlayback } from '../utils/renderCache.ts';
+import { readTempo, rememberTempo, type TempoPreferences } from '../utils/tempoMemory.ts';
 
 export type PlaybackPhase = 'idle' | 'loading' | 'playing' | 'paused' | 'unavailable';
 
@@ -57,6 +59,7 @@ const PREFETCH_SECONDS = 4;
 export function useScorePlayback(
   api: Api,
   latestRender: RenderReference | null,
+  documentId: string | undefined,
   viewKey: string,
   enabled: boolean,
   onError: (error: unknown) => void,
@@ -82,6 +85,26 @@ export function useScorePlayback(
   // Audio scheduling starts slightly early; the playhead must never paint before the selected note.
   const positionFloorRef = useRef(0);
   const anchorRef = useRef(0);
+  const [preferences, setPreferences] = useState(() => readTempo(documentId));
+  const { rate, volume, bpm, accents } = preferences;
+  const rateRef = useRef(rate);
+  const [clicking, setClicking] = useState(false);
+  const [pulse, setPulse] = useState(0);
+  const beatFrame = useRef<HTMLDivElement>(null);
+  const [swing, setSwing] = useState(false);
+  const click = useRef<Metronome | null>(null);
+  useEffect(() => {
+    const saved = readTempo(documentId);
+    rateRef.current = saved.rate;
+    setPreferences(saved);
+  }, [documentId]);
+
+  function adjustPreferences(patch: Partial<TempoPreferences>) {
+    const next = { ...preferences, ...patch };
+    setPreferences(next);
+    rememberTempo(documentId, next);
+  }
+
   const scheduledIndexRef = useRef(0);
   const preloadIndexRef = useRef(0);
   const transport = useRef(0);
@@ -135,8 +158,11 @@ export function useScorePlayback(
       clearScheduler();
       transport.current++;
       scoreAudio.stopAll(natural);
+      click.current?.free(rateRef.current);
+      // The playhead rewinds, but a running click keeps the final meter and tempo.
+      const position = natural && click.current ? (timelineRef.current?.durationSeconds ?? 0) : 0;
       playheadGroupRef.current = null;
-      positionRef.current = 0;
+      positionRef.current = position;
       positionFloorRef.current = 0;
       scheduledIndexRef.current = 0;
       seekRef.current = null;
@@ -146,7 +172,7 @@ export function useScorePlayback(
       setState((current) => ({
         ...current,
         phase: 'idle',
-        position: 0,
+        position,
         playheadGroup: null,
         playhead: false,
       }));
@@ -159,19 +185,19 @@ export function useScorePlayback(
     const timeline = timelineRef.current;
     if (!timeline || phaseRef.current !== 'playing') return;
     const now = scoreAudio.now();
-    const position = now - anchorRef.current;
+    const position = (now - anchorRef.current) * rateRef.current;
     if (position >= timeline.durationSeconds + 0.02) {
       finish();
       return;
     }
-    const horizon = position + LOOKAHEAD_SECONDS;
+    const horizon = position + LOOKAHEAD_SECONDS * rateRef.current;
     const batch = scheduleWindow(timeline.notes, scheduledIndexRef.current, position, horizon);
     for (const note of batch.notes) {
       void scoreAudio
         .play(
           [note.pitch],
-          anchorRef.current + note.startSeconds,
-          note.durationSeconds,
+          anchorRef.current + note.startSeconds / rateRef.current,
+          note.durationSeconds / rateRef.current,
           playbackInstrument(note.instrument, note.partId, settingsRef.current),
           !!note.ornamentAnchor,
           0,
@@ -184,7 +210,7 @@ export function useScorePlayback(
       timeline,
       settingsRef.current,
       preloadIndexRef.current,
-      position + PREFETCH_SECONDS,
+      position + PREFETCH_SECONDS * rateRef.current,
     );
     preloadIndexRef.current = upcoming.nextIndex;
     if (upcoming.attacks.length) {
@@ -200,7 +226,10 @@ export function useScorePlayback(
 
   const tick = useCallback(() => {
     if (phaseRef.current !== 'playing') return;
-    const position = Math.max(positionFloorRef.current, scoreAudio.now() - anchorRef.current);
+    const position = Math.max(
+      positionFloorRef.current,
+      (scoreAudio.now() - anchorRef.current) * rateRef.current,
+    );
     publishPosition(position);
     frameRef.current = window.requestAnimationFrame(tick);
   }, [publishPosition]);
@@ -222,7 +251,7 @@ export function useScorePlayback(
         timeline,
         settingsRef.current,
         0,
-        safeOffset + START_BUFFER_SECONDS,
+        safeOffset + START_BUFFER_SECONDS * rateRef.current,
         safeOffset,
       );
       try {
@@ -238,7 +267,9 @@ export function useScorePlayback(
         return;
       }
       preloadIndexRef.current = initial.nextIndex;
-      anchorRef.current = scoreAudio.now() + START_LEAD_SECONDS - safeOffset;
+      anchorRef.current = scoreAudio.now() + START_LEAD_SECONDS - safeOffset / rateRef.current;
+      if (timeline.beats?.length)
+        click.current?.follow(timeline.beats, anchorRef.current, rateRef.current, safeOffset);
       positionFloorRef.current = safeOffset;
       scheduledIndexRef.current = initial.firstOnset;
       resumeReadyRef.current = false;
@@ -248,11 +279,11 @@ export function useScorePlayback(
         void scoreAudio
           .play(
             [pitch],
-            anchorRef.current + safeOffset,
-            note.durationSeconds - offset,
+            anchorRef.current + safeOffset / rateRef.current,
+            (note.durationSeconds - offset) / rateRef.current,
             instrument,
             true,
-            offset,
+            offset / rateRef.current,
             note,
           )
           .catch(onError);
@@ -274,7 +305,6 @@ export function useScorePlayback(
     const playing = (async () => {
       try {
         const wasPaused = phaseRef.current === 'paused';
-        const canResume = resumeReadyRef.current;
         const selectedSpan =
           selectedMeasure === undefined
             ? undefined
@@ -299,7 +329,7 @@ export function useScorePlayback(
           setPhase('paused');
           return;
         }
-        if (wasPaused && canResume) {
+        if (wasPaused && resumeReadyRef.current) {
           await scoreAudio.resume();
           if (run !== generation.current) return;
           setPhase('playing');
@@ -337,12 +367,18 @@ export function useScorePlayback(
   const pause = useCallback(async () => {
     if (phaseRef.current !== 'playing') return;
     transport.current++;
-    const position = Math.max(positionFloorRef.current, scoreAudio.now() - anchorRef.current);
+    const position = Math.max(
+      positionFloorRef.current,
+      (scoreAudio.now() - anchorRef.current) * rateRef.current,
+    );
     clearScheduler();
     publishPosition(position);
-    resumeReadyRef.current = true;
+    resumeReadyRef.current = !click.current;
     setPhase('paused');
-    await scoreAudio.suspend().catch(onError);
+    if (click.current) {
+      scoreAudio.stopAll();
+      click.current.free(rateRef.current);
+    } else await scoreAudio.suspend().catch(onError);
   }, [clearScheduler, onError, publishPosition, setPhase]);
 
   const instrumentSettingsKey = JSON.stringify(settings?.instruments ?? {});
@@ -431,6 +467,7 @@ export function useScorePlayback(
         resumeReadyRef.current = false;
         scoreAudio.stopAll();
         positionRef.current = start;
+        setState((current) => ({ ...current, position: start }));
       } else if (phaseRef.current === 'paused') {
         resumeReadyRef.current = false;
         scoreAudio.stopAll();
@@ -482,7 +519,10 @@ export function useScorePlayback(
       if (!enabled || !timeline || phaseRef.current !== 'playing') return false;
       const requested =
         seekTargetRef.current ??
-        Math.max(positionFloorRef.current, scoreAudio.now() - anchorRef.current);
+        Math.max(
+          positionFloorRef.current,
+          (scoreAudio.now() - anchorRef.current) * rateRef.current,
+        );
       const current = measureSpanAt(timeline, requested);
       if (!current) return false;
       const index = timeline.systems.indexOf(current);
@@ -515,6 +555,9 @@ export function useScorePlayback(
     starting.current = null;
     clearScheduler();
     scoreAudio.stopAll();
+    click.current?.stop();
+    click.current = null;
+    setClicking(false);
     timelineRef.current = null;
     auditionRef.current = null;
     auditionGroupRef.current = null;
@@ -621,7 +664,148 @@ export function useScorePlayback(
     [state.playheadGroup],
   );
 
+  const beats = state.timeline?.beats;
+  const beat = beats?.[Math.max(0, nextBeat(beats, state.position) - 1)];
+
+  useEffect(() => {
+    if (beat && (state.phase === 'idle' || state.phase === 'paused')) click.current?.cue(beat);
+  }, [beat, state.phase]);
+
+  function changeBpm(value: number | null) {
+    if (!beat || !beats) return;
+    const fixed = value === null ? null : { ...beat, bpm: value };
+    adjustPreferences({ bpm: value });
+    const running = click.current;
+    if (!running) return;
+    running.setTempo(fixed ?? beat, fixed ? null : rateRef.current);
+    if (!fixed && phaseRef.current === 'playing') {
+      running.follow(beats, anchorRef.current, rateRef.current, positionFloorRef.current);
+    }
+  }
+
+  function toggleClick() {
+    if (click.current) {
+      click.current.stop();
+      click.current = null;
+      setClicking(false);
+      return;
+    }
+    if (!beat || !beats || !enabled) return;
+    if (resumeReadyRef.current) {
+      scoreAudio.stopAll();
+      resumeReadyRef.current = false;
+    }
+    try {
+      const context = scoreAudio.audioClock();
+      const metronome = new Metronome(
+        context,
+        bpm === null ? beat : { ...beat, bpm },
+        bpm === null ? rateRef.current : null,
+        volume,
+        accents,
+      );
+      metronome.onPulse = (index, accented, intervalMs) => {
+        setPulse(index);
+        setSwing((previous) => !previous);
+        // Use the scheduled click even at zero volume, with no independent visual timer.
+        const frame = beatFrame.current;
+        if (!frame) return;
+        const touch =
+          matchMedia('(pointer: coarse), (hover: none)').matches &&
+          !matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (touch) {
+          const opacity = accented ? 1 : 0.76;
+          frame.animate([{ opacity }, { opacity, offset: 0.2 }, { opacity: 0 }], {
+            duration: Math.min(260, intervalMs * 0.8),
+          });
+        } else {
+          frame.animate([{ opacity: accented ? 0.95 : 0.56 }, { opacity: 0 }], {
+            duration: 190,
+            easing: 'ease-out',
+          });
+        }
+      };
+      click.current = metronome;
+      if (phaseRef.current === 'playing') {
+        metronome.follow(beats, anchorRef.current, rateRef.current, positionFloorRef.current);
+      } else metronome.free(rateRef.current);
+      setClicking(true);
+      void context.resume().catch((error) => {
+        if (click.current !== metronome) return;
+        metronome.stop();
+        click.current = null;
+        setClicking(false);
+        onError(error);
+      });
+    } catch (error) {
+      click.current?.stop();
+      click.current = null;
+      setClicking(false);
+      onError(error);
+    }
+  }
+
+  function changeRate(value: number) {
+    const next = Math.min(2, Math.max(0.25, value));
+    const previous = rateRef.current;
+    if (!Number.isFinite(next) || previous === next) return;
+    const timeline = timelineRef.current;
+    rateRef.current = next;
+    adjustPreferences({ rate: next });
+    if (phaseRef.current !== 'playing' || !timeline) {
+      if (resumeReadyRef.current) {
+        scoreAudio.stopAll();
+        resumeReadyRef.current = false;
+      }
+      click.current?.free(next);
+      return;
+    }
+    const now = scoreAudio.now();
+    const position = (now - anchorRef.current) * previous;
+    anchorRef.current = now - position / next;
+    scoreAudio.retime(now, previous / next);
+    // Only the lookahead window needs rewinding. Never replay a held attack.
+    while (
+      scheduledIndexRef.current > 0 &&
+      timeline.notes[scheduledIndexRef.current - 1]!.startSeconds > position
+    ) {
+      scheduledIndexRef.current--;
+    }
+    if (beats?.length)
+      click.current?.follow(beats, anchorRef.current, next, positionFloorRef.current);
+    window.clearTimeout(timerRef.current ?? undefined);
+    schedule();
+  }
+
   return {
+    tempo: {
+      rate,
+      beat,
+      bpm: bpm ?? Math.round((beat?.bpm ?? 0) * rate),
+      linked: bpm === null,
+      changeBpm,
+      pulse,
+      visual: preferences.visual,
+      toggleVisual: () => adjustPreferences({ visual: !preferences.visual }),
+      volume,
+      clicking,
+      swing,
+      toggleClick,
+      accents,
+      toggleAccent: (index: number) => {
+        const next = accents.includes(index)
+          ? accents.filter((n) => n !== index)
+          : [...accents, index];
+        adjustPreferences({ accents: next });
+        click.current?.setAccents(next);
+      },
+      changeRate,
+      changeVolume: (value: number) => {
+        adjustPreferences({ volume: value });
+        click.current?.volume(value);
+      },
+    },
+    beatFrame,
     render,
     unavailableReason,
     ...state,
