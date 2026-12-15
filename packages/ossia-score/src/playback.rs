@@ -55,6 +55,9 @@ struct MidiCluster {
 
 #[derive(Debug, Clone, Copy)]
 struct MeasureTime {
+    start_tick: u64,
+    end_tick: u64,
+    signature: usize,
     measure: u32,
     start_seconds: f64,
     end_seconds: f64,
@@ -141,12 +144,15 @@ pub fn build_playback(
         .chain([fermatas.last_release_tick])
         .max()
         .unwrap_or(0);
+    let pickup = timing::first_measure(index.source(), midi, ppqn);
+    let times = timing::measure_times(midi, ppqn, last_tick, pickup).unwrap_or_default();
+    let mut beats = timing::beats(&times, midi, ppqn, pickup, &fermatas);
     let systems = system_spans(
         layout,
         midi,
         ppqn,
         last_tick,
-        timing::first_measure(index.source(), midi, ppqn),
+        times,
         crate::is_jianpu_source(index.source()),
     );
     let NoteGroupBuild {
@@ -229,7 +235,9 @@ pub fn build_playback(
             }))
             .chain(fermatas.end())
             .fold(0.0, f64::max);
+    beats.retain(|beat| beat.start_seconds < duration_seconds);
     Ok(ScorePlayback {
+        beats: (!beats.is_empty()).then_some(beats),
         render_key,
         source_hash: index.source_hash.clone(),
         duration_seconds,

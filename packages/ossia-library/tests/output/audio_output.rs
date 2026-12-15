@@ -5,6 +5,7 @@ use ossia_types::*;
 fn clips_playback_to_overlapping_measure_range() {
     let hash = ContentHash::of(b"clip");
     let playback = ScorePlayback {
+        beats: None,
         render_key: hash.clone(),
         source_hash: hash,
         duration_seconds: 8.0,
@@ -83,6 +84,7 @@ fn clips_playback_to_overlapping_measure_range() {
 fn excerpt_distinguishes_earlier_hits_and_preserves_compatible_settings() {
     let hash = ContentHash::of(b"drum-clip");
     let playback = ScorePlayback {
+        beats: None,
         render_key: hash.clone(),
         source_hash: hash,
         duration_seconds: 3.0,

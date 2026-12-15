@@ -1,6 +1,5 @@
 use super::geometry::first_note_x;
 use super::groups::ElementPosition;
-use super::timing::measure_times;
 use super::MeasureTime;
 use crate::ScoreLayout;
 use ossia_types::{PlaybackNoteGroup, PlaybackSystemSpan};
@@ -11,12 +10,9 @@ pub(super) fn system_spans(
     midi: &crate::MidiFile,
     ppqn: u64,
     last_tick: u64,
-    pickup: Option<crate::FirstMeasure>,
+    mut times: Vec<MeasureTime>,
     jianpu: bool,
 ) -> Vec<PlaybackSystemSpan> {
-    let Some(mut times) = measure_times(midi, ppqn, last_tick, pickup) else {
-        return Vec::new();
-    };
     // Jianpu systems are already padded around their engraved ink.
     let padding = if jianpu { 0. } else { 1.2 };
     if layout

@@ -659,6 +659,19 @@ pub struct PlaybackSystemSpan {
     pub y1: f64,
 }
 
+/// One metronome pulse on the expressive playback timeline.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema, TS)]
+#[serde(rename_all = "camelCase")]
+pub struct PlaybackBeat {
+    pub start_seconds: f64,
+    pub bpm: f64,
+    /// Zero-based pulse within the bar, including missing beats of a pickup.
+    pub index: u8,
+    pub count: u8,
+    pub denominator: u32,
+    pub dotted: bool,
+}
+
 /// Browser playback data derived from one immutable render.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema, TS)]
 #[serde(rename_all = "camelCase")]
@@ -669,6 +682,9 @@ pub struct ScorePlayback {
     pub parts: Vec<PlaybackPart>,
     pub notes: Vec<PlaybackNote>,
     pub groups: Vec<PlaybackNoteGroup>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub beats: Option<Vec<PlaybackBeat>>,
     pub systems: Vec<PlaybackSystemSpan>,
 }
 

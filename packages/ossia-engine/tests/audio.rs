@@ -9,6 +9,7 @@ fn audio_root() -> PathBuf {
 fn playback(notes: Vec<PlaybackNote>) -> ScorePlayback {
     let hash = ContentHash::of(b"audio-test");
     ScorePlayback {
+        beats: None,
         render_key: hash.clone(),
         source_hash: hash,
         duration_seconds: notes

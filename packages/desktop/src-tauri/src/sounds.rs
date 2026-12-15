@@ -319,6 +319,7 @@ pub(crate) fn preview(config: &Config, instrument: SampleInstrument) -> Result<V
     }
     let hash = ContentHash::of(instrument.catalog_key().as_bytes());
     let playback = ScorePlayback {
+        beats: None,
         render_key: hash.clone(),
         source_hash: hash,
         duration_seconds: 4.6,

@@ -141,6 +141,7 @@ fn clip_playback(
         })
         .collect();
     Ok(ScorePlayback {
+        beats: None,
         render_key: playback.render_key,
         source_hash: playback.source_hash,
         duration_seconds: bounds.end - bounds.start,

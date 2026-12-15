@@ -70,3 +70,39 @@ fn scaled_pickups_and_silent_skips_have_distinct_durations() {
         0
     );
 }
+
+#[test]
+fn pulses_follow_changes_in_meter_and_tempo() {
+    let mut score = midi(&[(0, 3, 4), (1152, 6, 8), (2304, 5, 8)]);
+    score.tempos.push(crate::MidiTempo {
+        tick: 384,
+        microseconds_per_quarter: 1_000_000,
+    });
+    let bars = measure_times(&score, 384, 3264, None).unwrap();
+    let pulses = beats(&bars, &score, 384, None, &Default::default());
+    assert_eq!(pulses.len(), 10);
+    assert_eq!(pulses[0].bpm, 120.);
+    assert_eq!(pulses[1].bpm, 60.);
+    assert_eq!(pulses[3].start_seconds, 2.5);
+    assert!(pulses[3].dotted);
+    assert_eq!(pulses[4].bpm, 40.);
+    assert_eq!(pulses[4].start_seconds, 4.);
+    assert_eq!(pulses[5].index, 0);
+    assert_eq!(pulses[5].count, 5);
+}
+
+#[test]
+fn fractional_pickup_excludes_silent_lead_and_preserves_downbeat() {
+    let score = midi(&[(0, 4, 4)]);
+    let first = Some(crate::FirstMeasure {
+        length: 576 + 48,
+        signature_index: 0,
+        lead_in: 48,
+    });
+    let bars = measure_times(&score, 384, 2160, first).unwrap();
+    let pulses = beats(&bars, &score, 384, first, &Default::default());
+    assert_eq!(pulses.len(), 5);
+    assert_eq!(pulses[0].index, 3);
+    assert_eq!(pulses[0].start_seconds, 0.3125);
+    assert_eq!(pulses[1].index, 0);
+}

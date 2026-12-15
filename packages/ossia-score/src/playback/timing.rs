@@ -106,19 +106,25 @@ pub(super) fn ppqn(midi: &MidiFile) -> Result<u64, AppError> {
 }
 
 pub(super) fn seconds_at(tick: u64, ppqn: u64, midi: &MidiFile) -> f64 {
+    tempo_cursor(ppqn, midi)(tick).0
+}
+
+/// Return elapsed seconds and active tempo for successive nondecreasing ticks.
+fn tempo_cursor(ppqn: u64, midi: &MidiFile) -> impl FnMut(u64) -> (f64, u32) + '_ {
     let mut cursor = 0u64;
     let mut seconds = 0.0;
     let mut tempo = 500_000u32;
-    for change in &midi.tempos {
-        if change.tick > tick {
-            break;
+    let mut changes = midi.tempos.iter().peekable();
+    let duration =
+        move |ticks: u64, tempo: u32| ticks as f64 * f64::from(tempo) / (ppqn as f64 * 1_000_000.0);
+    move |tick| {
+        while let Some(change) = changes.next_if(|change| change.tick <= tick) {
+            seconds += duration(change.tick - cursor, tempo);
+            cursor = change.tick;
+            tempo = change.microseconds_per_quarter;
         }
-        seconds += ((change.tick - cursor) as f64 * f64::from(tempo)) / (ppqn as f64 * 1_000_000.0);
-        cursor = change.tick;
-        tempo = change.microseconds_per_quarter;
+        (seconds + duration(tick - cursor, tempo), tempo)
     }
-    seconds += ((tick - cursor) as f64 * f64::from(tempo)) / (ppqn as f64 * 1_000_000.0);
-    seconds
 }
 
 pub(super) fn measure_times(
@@ -147,6 +153,7 @@ pub(super) fn measure_times(
                 signature_index += 1;
             }
         }
+        let active_signature = signature_index;
         let signature = signatures.get(signature_index)?;
         let length = if measure == 1 {
             pickup.map_or(measure_ticks(ppqn, signature)?, |m| m.length)
@@ -170,6 +177,9 @@ pub(super) fn measure_times(
             signature_index += 1;
         }
         result.push(MeasureTime {
+            start_tick: tick,
+            end_tick: end,
+            signature: active_signature,
             measure,
             start_seconds: seconds_at(tick, ppqn, midi),
             end_seconds: seconds_at(end, ppqn, midi),
@@ -178,6 +188,49 @@ pub(super) fn measure_times(
         tick = end;
     }
     Some(result)
+}
+
+pub(super) fn beats(
+    times: &[MeasureTime],
+    midi: &MidiFile,
+    ppqn: u64,
+    pickup: Option<crate::FirstMeasure>,
+    fermatas: &super::Fermatas,
+) -> Vec<ossia_types::PlaybackBeat> {
+    let mut beats = Vec::new();
+    let mut time_at = tempo_cursor(ppqn, midi);
+    let lead = pickup.map_or(0, |first| first.lead_in);
+    for bar in times {
+        let meter = &midi.time_signatures[bar.signature];
+        let dotted = meter.denominator == 8 && meter.numerator >= 6 && meter.numerator % 3 == 0;
+        let count = meter.numerator / if dotted { 3 } else { 1 };
+        let Some(length) = measure_ticks(ppqn, meter) else {
+            return Vec::new();
+        };
+        if count == 0 || length % u64::from(count) != 0 {
+            return Vec::new();
+        }
+        let step = length / u64::from(count);
+        // Count back from the barline so even a fractional pickup keeps its phase.
+        for index in 0..count {
+            let Some(tick) = bar.end_tick.checked_sub(step * u64::from(count - index)) else {
+                continue;
+            };
+            if tick < bar.start_tick.max(lead) {
+                continue;
+            }
+            let (seconds, tempo) = time_at(tick);
+            beats.push(ossia_types::PlaybackBeat {
+                start_seconds: fermatas.time(seconds),
+                bpm: 60_000_000. * ppqn as f64 / (f64::from(tempo) * step as f64),
+                index,
+                count,
+                denominator: if dotted { 4 } else { meter.denominator },
+                dotted,
+            });
+        }
+    }
+    beats
 }
 
 #[cfg(test)]
