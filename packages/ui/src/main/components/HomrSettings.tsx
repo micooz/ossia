@@ -63,8 +63,11 @@ export function HomrSettings({
       <div className="settings-list">
         <div className="settings-row">
           <div className="setting-copy">
-            <span className="setting-label" id="homr-label">
-              {t('homrEnabled')}
+            <span className="setting-label setting-label-with-badge">
+              <span id="homr-label">{t('homrEnabled')}</span>
+              <span className="setting-badge" id="homr-recommended">
+                {t('modelRecommended')}
+              </span>
             </span>
             <span className="setting-note" id="homr-description">
               {t(status?.descriptionKey ?? 'homrDescription')}
@@ -180,7 +183,7 @@ export function HomrSettings({
                 type="button"
                 role="switch"
                 aria-labelledby="homr-label"
-                aria-describedby="homr-description"
+                aria-describedby="homr-recommended homr-description"
                 aria-checked={status?.enabled ?? false}
                 disabled={!native || busy || !status?.supported}
                 onClick={() =>

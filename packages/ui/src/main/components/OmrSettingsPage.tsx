@@ -187,8 +187,8 @@ export function OmrSettingsPage({
           <Box aria-hidden="true" />
           {t('scoreTranscriptionModels')}
         </h2>
-        <CopisteriaSettings native={native} notify={notify} control={copisteria} />
         <HomrSettings native={native} notify={notify} control={homr} />
+        <CopisteriaSettings native={native} notify={notify} control={copisteria} />
         <section className="settings-group" aria-labelledby="audiveris-title">
           <h3 className="settings-group-title" id="audiveris-title">
             Audiveris
