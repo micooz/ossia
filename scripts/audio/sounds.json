@@ -188,5 +188,75 @@
     "sha256": "06f9a820d8067d193b6228fe67f1615f164f9718877677f02df3698539137e57",
     "file": "ossia-sound-tuba-fee8fbe78a90b4cb.zip",
     "tag": "v0.3.4"
+  },
+  {
+    "id": "celesta",
+    "revision": "652ed97044da2da0",
+    "digest": "652ed97044da2da08d1d36a0b08c96c6acdfa571a77168374c105067dec9cb47",
+    "unpacked": 5645957,
+    "size": 5455988,
+    "sha256": "292d2b6474449294132743568f41794b44d3dbfc4e57a01901833c61b2c3d98d",
+    "file": "ossia-sound-celesta-652ed97044da2da0.zip",
+    "tag": "v0.3.4"
+  },
+  {
+    "id": "timpani",
+    "revision": "4bc33031fe909025",
+    "digest": "4bc33031fe909025f8f7b87447e5e5be898823ab756de7eae9b3c6fef5c4f771",
+    "unpacked": 9234006,
+    "size": 8917860,
+    "sha256": "f578f3ae27a71827844cffc902f693d7067554eff24c75390089ddc9146a0958",
+    "file": "ossia-sound-timpani-4bc33031fe909025.zip",
+    "tag": "v0.3.4"
+  },
+  {
+    "id": "glockenspiel",
+    "revision": "99494aab12380929",
+    "digest": "99494aab12380929a8ee448e1685226714ae0507f2dbe3a5607041fa1baeb921",
+    "unpacked": 5021984,
+    "size": 4948442,
+    "sha256": "68ab834934c444eeb0c8f3a86a1d9a81af5b230d0e2858cc8d48841dcc2d3109",
+    "file": "ossia-sound-glockenspiel-99494aab12380929.zip",
+    "tag": "v0.3.4"
+  },
+  {
+    "id": "xylophone",
+    "revision": "d87687e889e8156e",
+    "digest": "d87687e889e8156e970adb12e8c9b2d91f8c76446e5a4059debd6aa959d3901a",
+    "unpacked": 604771,
+    "size": 524929,
+    "sha256": "fa08daded3eef52340df348b4656d8eaf102ca25a6e19f8f15f9585dc954a7eb",
+    "file": "ossia-sound-xylophone-d87687e889e8156e.zip",
+    "tag": "v0.3.4"
+  },
+  {
+    "id": "marimba",
+    "revision": "9d6bdfa1db39c7c3",
+    "digest": "9d6bdfa1db39c7c349376529c25de54fc451a15c5098815c259ee54cd1384b16",
+    "unpacked": 1585097,
+    "size": 1316520,
+    "sha256": "2a406df6754b2ed89a80ce363ff56fc5bfbd296349fac855a38aab51571e9c2f",
+    "file": "ossia-sound-marimba-9d6bdfa1db39c7c3.zip",
+    "tag": "v0.3.4"
+  },
+  {
+    "id": "vibraphone",
+    "revision": "309dd6f0a0211541",
+    "digest": "309dd6f0a0211541c2b92fb4f4d0800ea1280b066f872e7d53b8c58cac43d652",
+    "unpacked": 8992381,
+    "size": 8887721,
+    "sha256": "8458e1f54780a88845f6811abc5e97d16bf48aae52b35395e1244f28516f349c",
+    "file": "ossia-sound-vibraphone-309dd6f0a0211541.zip",
+    "tag": "v0.3.4"
+  },
+  {
+    "id": "tubularbells",
+    "revision": "215300b1927fde78",
+    "digest": "215300b1927fde78d210b4248f505400089c9bbb3ce41b1f6fe9e55ecaac9f71",
+    "unpacked": 10694542,
+    "size": 10548321,
+    "sha256": "e9752bad90bb958038893806e11091cdd61b71874874fb7d85c5949ab4b8d91a",
+    "file": "ossia-sound-tubularbells-215300b1927fde78.zip",
+    "tag": "v0.3.4"
   }
 ]

@@ -1,0 +1,6 @@
+VCSL Marimba
+Versilian Studios, Versilian Community Sample Library
+https://github.com/sgossner/VCSL
+CC0-1.0
+https://creativecommons.org/publicdomain/zero/1.0/
+Selected stereo strikes, trimmed, tuned and level-balanced with natural decay. Encoded as 44.1 kHz Ogg Vorbis and MP3.

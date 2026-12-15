@@ -313,7 +313,7 @@ impl NotationInstrument {
             Self::Piano => NotationStaff::Grand,
             Self::Drums => NotationStaff::Percussion,
             Self::Guitar(_) => NotationStaff::Guitar,
-            Self::Cello | Self::GeneralMidi(32..=39 | 43 | 58 | 70) => NotationStaff::Bass,
+            Self::Cello | Self::GeneralMidi(32..=39 | 43 | 47 | 58 | 70) => NotationStaff::Bass,
             _ => NotationStaff::Treble,
         }
     }

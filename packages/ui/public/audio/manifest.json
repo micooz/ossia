@@ -4299,6 +4299,1564 @@
           "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/Tuba/sus/Tuba3_sus_D3_v1_rr1_Mid.wav"
         }
       ]
+    },
+    "celesta": {
+      "name": "A Sampled Celesta",
+      "source": "https://gitlab.com/echoparallax/a-sampled-celesta",
+      "attribution": "Neil Bickford",
+      "notice": "celesta/LICENSE.txt",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "processing": "Selected stereo strikes, trimmed, tuned and level-balanced with natural decay. Encoded as 44.1 kHz Ogg Vorbis and MP3.",
+      "range": [60, 108],
+      "releaseMs": 650,
+      "samples": [
+        {
+          "name": "60-v1-1",
+          "pitch": 60,
+          "minVelocity": 1,
+          "maxVelocity": 127,
+          "ogg": "celesta/60-v1-1.ogg",
+          "mp3": "celesta/60-v1-1.mp3",
+          "sourceFile": "https://gitlab.com/api/v4/projects/echoparallax%2Fa-sampled-celesta/repository/files/Samples%2FCelesta%20Tuned%20Denoised%20Mix.sf2/raw?ref=934c7fd6ab414668dcb7acf391745337bc6c426a&lfs=true#midi-60"
+        },
+        {
+          "name": "62-v1-1",
+          "pitch": 62,
+          "minVelocity": 1,
+          "maxVelocity": 127,
+          "ogg": "celesta/62-v1-1.ogg",
+          "mp3": "celesta/62-v1-1.mp3",
+          "sourceFile": "https://gitlab.com/api/v4/projects/echoparallax%2Fa-sampled-celesta/repository/files/Samples%2FCelesta%20Tuned%20Denoised%20Mix.sf2/raw?ref=934c7fd6ab414668dcb7acf391745337bc6c426a&lfs=true#midi-62"
+        },
+        {
+          "name": "64-v1-1",
+          "pitch": 64,
+          "minVelocity": 1,
+          "maxVelocity": 127,
+          "ogg": "celesta/64-v1-1.ogg",
+          "mp3": "celesta/64-v1-1.mp3",
+          "sourceFile": "https://gitlab.com/api/v4/projects/echoparallax%2Fa-sampled-celesta/repository/files/Samples%2FCelesta%20Tuned%20Denoised%20Mix.sf2/raw?ref=934c7fd6ab414668dcb7acf391745337bc6c426a&lfs=true#midi-64"
+        },
+        {
+          "name": "66-v1-1",
+          "pitch": 66,
+          "minVelocity": 1,
+          "maxVelocity": 127,
+          "ogg": "celesta/66-v1-1.ogg",
+          "mp3": "celesta/66-v1-1.mp3",
+          "sourceFile": "https://gitlab.com/api/v4/projects/echoparallax%2Fa-sampled-celesta/repository/files/Samples%2FCelesta%20Tuned%20Denoised%20Mix.sf2/raw?ref=934c7fd6ab414668dcb7acf391745337bc6c426a&lfs=true#midi-66"
+        },
+        {
+          "name": "68-v1-1",
+          "pitch": 68,
+          "minVelocity": 1,
+          "maxVelocity": 127,
+          "ogg": "celesta/68-v1-1.ogg",
+          "mp3": "celesta/68-v1-1.mp3",
+          "sourceFile": "https://gitlab.com/api/v4/projects/echoparallax%2Fa-sampled-celesta/repository/files/Samples%2FCelesta%20Tuned%20Denoised%20Mix.sf2/raw?ref=934c7fd6ab414668dcb7acf391745337bc6c426a&lfs=true#midi-68"
+        },
+        {
+          "name": "70-v1-1",
+          "pitch": 70,
+          "minVelocity": 1,
+          "maxVelocity": 127,
+          "ogg": "celesta/70-v1-1.ogg",
+          "mp3": "celesta/70-v1-1.mp3",
+          "sourceFile": "https://gitlab.com/api/v4/projects/echoparallax%2Fa-sampled-celesta/repository/files/Samples%2FCelesta%20Tuned%20Denoised%20Mix.sf2/raw?ref=934c7fd6ab414668dcb7acf391745337bc6c426a&lfs=true#midi-70"
+        },
+        {
+          "name": "72-v1-1",
+          "pitch": 72,
+          "minVelocity": 1,
+          "maxVelocity": 127,
+          "ogg": "celesta/72-v1-1.ogg",
+          "mp3": "celesta/72-v1-1.mp3",
+          "sourceFile": "https://gitlab.com/api/v4/projects/echoparallax%2Fa-sampled-celesta/repository/files/Samples%2FCelesta%20Tuned%20Denoised%20Mix.sf2/raw?ref=934c7fd6ab414668dcb7acf391745337bc6c426a&lfs=true#midi-72"
+        },
+        {
+          "name": "74-v1-1",
+          "pitch": 74,
+          "minVelocity": 1,
+          "maxVelocity": 127,
+          "ogg": "celesta/74-v1-1.ogg",
+          "mp3": "celesta/74-v1-1.mp3",
+          "sourceFile": "https://gitlab.com/api/v4/projects/echoparallax%2Fa-sampled-celesta/repository/files/Samples%2FCelesta%20Tuned%20Denoised%20Mix.sf2/raw?ref=934c7fd6ab414668dcb7acf391745337bc6c426a&lfs=true#midi-74"
+        },
+        {
+          "name": "76-v1-1",
+          "pitch": 76,
+          "minVelocity": 1,
+          "maxVelocity": 127,
+          "ogg": "celesta/76-v1-1.ogg",
+          "mp3": "celesta/76-v1-1.mp3",
+          "sourceFile": "https://gitlab.com/api/v4/projects/echoparallax%2Fa-sampled-celesta/repository/files/Samples%2FCelesta%20Tuned%20Denoised%20Mix.sf2/raw?ref=934c7fd6ab414668dcb7acf391745337bc6c426a&lfs=true#midi-76"
+        },
+        {
+          "name": "78-v1-1",
+          "pitch": 78,
+          "minVelocity": 1,
+          "maxVelocity": 127,
+          "ogg": "celesta/78-v1-1.ogg",
+          "mp3": "celesta/78-v1-1.mp3",
+          "sourceFile": "https://gitlab.com/api/v4/projects/echoparallax%2Fa-sampled-celesta/repository/files/Samples%2FCelesta%20Tuned%20Denoised%20Mix.sf2/raw?ref=934c7fd6ab414668dcb7acf391745337bc6c426a&lfs=true#midi-78"
+        },
+        {
+          "name": "80-v1-1",
+          "pitch": 80,
+          "minVelocity": 1,
+          "maxVelocity": 127,
+          "ogg": "celesta/80-v1-1.ogg",
+          "mp3": "celesta/80-v1-1.mp3",
+          "sourceFile": "https://gitlab.com/api/v4/projects/echoparallax%2Fa-sampled-celesta/repository/files/Samples%2FCelesta%20Tuned%20Denoised%20Mix.sf2/raw?ref=934c7fd6ab414668dcb7acf391745337bc6c426a&lfs=true#midi-80"
+        },
+        {
+          "name": "82-v1-1",
+          "pitch": 82,
+          "minVelocity": 1,
+          "maxVelocity": 127,
+          "ogg": "celesta/82-v1-1.ogg",
+          "mp3": "celesta/82-v1-1.mp3",
+          "sourceFile": "https://gitlab.com/api/v4/projects/echoparallax%2Fa-sampled-celesta/repository/files/Samples%2FCelesta%20Tuned%20Denoised%20Mix.sf2/raw?ref=934c7fd6ab414668dcb7acf391745337bc6c426a&lfs=true#midi-82"
+        },
+        {
+          "name": "84-v1-1",
+          "pitch": 84,
+          "minVelocity": 1,
+          "maxVelocity": 127,
+          "ogg": "celesta/84-v1-1.ogg",
+          "mp3": "celesta/84-v1-1.mp3",
+          "sourceFile": "https://gitlab.com/api/v4/projects/echoparallax%2Fa-sampled-celesta/repository/files/Samples%2FCelesta%20Tuned%20Denoised%20Mix.sf2/raw?ref=934c7fd6ab414668dcb7acf391745337bc6c426a&lfs=true#midi-84"
+        },
+        {
+          "name": "86-v1-1",
+          "pitch": 86,
+          "minVelocity": 1,
+          "maxVelocity": 127,
+          "ogg": "celesta/86-v1-1.ogg",
+          "mp3": "celesta/86-v1-1.mp3",
+          "sourceFile": "https://gitlab.com/api/v4/projects/echoparallax%2Fa-sampled-celesta/repository/files/Samples%2FCelesta%20Tuned%20Denoised%20Mix.sf2/raw?ref=934c7fd6ab414668dcb7acf391745337bc6c426a&lfs=true#midi-86"
+        },
+        {
+          "name": "88-v1-1",
+          "pitch": 88,
+          "minVelocity": 1,
+          "maxVelocity": 127,
+          "ogg": "celesta/88-v1-1.ogg",
+          "mp3": "celesta/88-v1-1.mp3",
+          "sourceFile": "https://gitlab.com/api/v4/projects/echoparallax%2Fa-sampled-celesta/repository/files/Samples%2FCelesta%20Tuned%20Denoised%20Mix.sf2/raw?ref=934c7fd6ab414668dcb7acf391745337bc6c426a&lfs=true#midi-88"
+        },
+        {
+          "name": "90-v1-1",
+          "pitch": 90,
+          "minVelocity": 1,
+          "maxVelocity": 127,
+          "ogg": "celesta/90-v1-1.ogg",
+          "mp3": "celesta/90-v1-1.mp3",
+          "sourceFile": "https://gitlab.com/api/v4/projects/echoparallax%2Fa-sampled-celesta/repository/files/Samples%2FCelesta%20Tuned%20Denoised%20Mix.sf2/raw?ref=934c7fd6ab414668dcb7acf391745337bc6c426a&lfs=true#midi-90"
+        },
+        {
+          "name": "92-v1-1",
+          "pitch": 92,
+          "minVelocity": 1,
+          "maxVelocity": 127,
+          "ogg": "celesta/92-v1-1.ogg",
+          "mp3": "celesta/92-v1-1.mp3",
+          "sourceFile": "https://gitlab.com/api/v4/projects/echoparallax%2Fa-sampled-celesta/repository/files/Samples%2FCelesta%20Tuned%20Denoised%20Mix.sf2/raw?ref=934c7fd6ab414668dcb7acf391745337bc6c426a&lfs=true#midi-92"
+        },
+        {
+          "name": "94-v1-1",
+          "pitch": 94,
+          "minVelocity": 1,
+          "maxVelocity": 127,
+          "ogg": "celesta/94-v1-1.ogg",
+          "mp3": "celesta/94-v1-1.mp3",
+          "sourceFile": "https://gitlab.com/api/v4/projects/echoparallax%2Fa-sampled-celesta/repository/files/Samples%2FCelesta%20Tuned%20Denoised%20Mix.sf2/raw?ref=934c7fd6ab414668dcb7acf391745337bc6c426a&lfs=true#midi-94"
+        },
+        {
+          "name": "96-v1-1",
+          "pitch": 96,
+          "minVelocity": 1,
+          "maxVelocity": 127,
+          "ogg": "celesta/96-v1-1.ogg",
+          "mp3": "celesta/96-v1-1.mp3",
+          "sourceFile": "https://gitlab.com/api/v4/projects/echoparallax%2Fa-sampled-celesta/repository/files/Samples%2FCelesta%20Tuned%20Denoised%20Mix.sf2/raw?ref=934c7fd6ab414668dcb7acf391745337bc6c426a&lfs=true#midi-96"
+        },
+        {
+          "name": "98-v1-1",
+          "pitch": 98,
+          "minVelocity": 1,
+          "maxVelocity": 127,
+          "ogg": "celesta/98-v1-1.ogg",
+          "mp3": "celesta/98-v1-1.mp3",
+          "sourceFile": "https://gitlab.com/api/v4/projects/echoparallax%2Fa-sampled-celesta/repository/files/Samples%2FCelesta%20Tuned%20Denoised%20Mix.sf2/raw?ref=934c7fd6ab414668dcb7acf391745337bc6c426a&lfs=true#midi-98"
+        },
+        {
+          "name": "100-v1-1",
+          "pitch": 100,
+          "minVelocity": 1,
+          "maxVelocity": 127,
+          "ogg": "celesta/100-v1-1.ogg",
+          "mp3": "celesta/100-v1-1.mp3",
+          "sourceFile": "https://gitlab.com/api/v4/projects/echoparallax%2Fa-sampled-celesta/repository/files/Samples%2FCelesta%20Tuned%20Denoised%20Mix.sf2/raw?ref=934c7fd6ab414668dcb7acf391745337bc6c426a&lfs=true#midi-100"
+        },
+        {
+          "name": "102-v1-1",
+          "pitch": 102,
+          "minVelocity": 1,
+          "maxVelocity": 127,
+          "ogg": "celesta/102-v1-1.ogg",
+          "mp3": "celesta/102-v1-1.mp3",
+          "sourceFile": "https://gitlab.com/api/v4/projects/echoparallax%2Fa-sampled-celesta/repository/files/Samples%2FCelesta%20Tuned%20Denoised%20Mix.sf2/raw?ref=934c7fd6ab414668dcb7acf391745337bc6c426a&lfs=true#midi-102"
+        },
+        {
+          "name": "104-v1-1",
+          "pitch": 104,
+          "minVelocity": 1,
+          "maxVelocity": 127,
+          "ogg": "celesta/104-v1-1.ogg",
+          "mp3": "celesta/104-v1-1.mp3",
+          "sourceFile": "https://gitlab.com/api/v4/projects/echoparallax%2Fa-sampled-celesta/repository/files/Samples%2FCelesta%20Tuned%20Denoised%20Mix.sf2/raw?ref=934c7fd6ab414668dcb7acf391745337bc6c426a&lfs=true#midi-104"
+        },
+        {
+          "name": "106-v1-1",
+          "pitch": 106,
+          "minVelocity": 1,
+          "maxVelocity": 127,
+          "ogg": "celesta/106-v1-1.ogg",
+          "mp3": "celesta/106-v1-1.mp3",
+          "sourceFile": "https://gitlab.com/api/v4/projects/echoparallax%2Fa-sampled-celesta/repository/files/Samples%2FCelesta%20Tuned%20Denoised%20Mix.sf2/raw?ref=934c7fd6ab414668dcb7acf391745337bc6c426a&lfs=true#midi-106"
+        },
+        {
+          "name": "108-v1-1",
+          "pitch": 108,
+          "minVelocity": 1,
+          "maxVelocity": 127,
+          "ogg": "celesta/108-v1-1.ogg",
+          "mp3": "celesta/108-v1-1.mp3",
+          "sourceFile": "https://gitlab.com/api/v4/projects/echoparallax%2Fa-sampled-celesta/repository/files/Samples%2FCelesta%20Tuned%20Denoised%20Mix.sf2/raw?ref=934c7fd6ab414668dcb7acf391745337bc6c426a&lfs=true#midi-108"
+        }
+      ]
+    },
+    "timpani": {
+      "name": "VCSL Timpani",
+      "source": "https://github.com/sgossner/VCSL",
+      "attribution": "Versilian Studios, Versilian Community Sample Library",
+      "notice": "timpani/LICENSE.txt",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "processing": "Selected stereo strikes, trimmed, tuned and level-balanced with natural decay. Encoded as 44.1 kHz Ogg Vorbis and MP3.",
+      "range": [41, 55],
+      "releaseMs": 850,
+      "samples": [
+        {
+          "name": "41-v1-1",
+          "pitch": 41,
+          "minVelocity": 1,
+          "maxVelocity": 54,
+          "ogg": "timpani/41-v1-1.ogg",
+          "mp3": "timpani/41-v1-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Timpani%201/Hit/Timpani1_Hit_v2_rr1_Sum.wav"
+        },
+        {
+          "name": "41-v1-2",
+          "pitch": 41,
+          "minVelocity": 1,
+          "maxVelocity": 54,
+          "ogg": "timpani/41-v1-2.ogg",
+          "mp3": "timpani/41-v1-2.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Timpani%201/Hit/Timpani1_Hit_v2_rr2_Sum.wav"
+        },
+        {
+          "name": "41-v55-1",
+          "pitch": 41,
+          "minVelocity": 55,
+          "maxVelocity": 94,
+          "ogg": "timpani/41-v55-1.ogg",
+          "mp3": "timpani/41-v55-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Timpani%201/Hit/Timpani1_Hit_v3_rr3_Sum.wav"
+        },
+        {
+          "name": "41-v55-2",
+          "pitch": 41,
+          "minVelocity": 55,
+          "maxVelocity": 94,
+          "ogg": "timpani/41-v55-2.ogg",
+          "mp3": "timpani/41-v55-2.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Timpani%201/Hit/Timpani1_Hit_v3_rr4_Sum.wav"
+        },
+        {
+          "name": "41-v95-1",
+          "pitch": 41,
+          "minVelocity": 95,
+          "maxVelocity": 127,
+          "ogg": "timpani/41-v95-1.ogg",
+          "mp3": "timpani/41-v95-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Timpani%201/Hit/Timpani1_Hit_v4_rr1_Sum.wav"
+        },
+        {
+          "name": "41-v95-2",
+          "pitch": 41,
+          "minVelocity": 95,
+          "maxVelocity": 127,
+          "ogg": "timpani/41-v95-2.ogg",
+          "mp3": "timpani/41-v95-2.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Timpani%201/Hit/Timpani1_Hit_v4_rr2_Sum.wav"
+        },
+        {
+          "name": "47-v1-1",
+          "pitch": 47,
+          "minVelocity": 1,
+          "maxVelocity": 54,
+          "ogg": "timpani/47-v1-1.ogg",
+          "mp3": "timpani/47-v1-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Timpani%201/Hit/Timpani2_Hit_v2_rr1_Sum.wav"
+        },
+        {
+          "name": "47-v1-2",
+          "pitch": 47,
+          "minVelocity": 1,
+          "maxVelocity": 54,
+          "ogg": "timpani/47-v1-2.ogg",
+          "mp3": "timpani/47-v1-2.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Timpani%201/Hit/Timpani2_Hit_v2_rr2_Sum.wav"
+        },
+        {
+          "name": "47-v55-1",
+          "pitch": 47,
+          "minVelocity": 55,
+          "maxVelocity": 94,
+          "ogg": "timpani/47-v55-1.ogg",
+          "mp3": "timpani/47-v55-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Timpani%201/Hit/Timpani2_Hit_v3_rr1_Sum.wav"
+        },
+        {
+          "name": "47-v55-2",
+          "pitch": 47,
+          "minVelocity": 55,
+          "maxVelocity": 94,
+          "ogg": "timpani/47-v55-2.ogg",
+          "mp3": "timpani/47-v55-2.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Timpani%201/Hit/Timpani2_Hit_v3_rr2_Sum.wav"
+        },
+        {
+          "name": "47-v95-1",
+          "pitch": 47,
+          "minVelocity": 95,
+          "maxVelocity": 127,
+          "ogg": "timpani/47-v95-1.ogg",
+          "mp3": "timpani/47-v95-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Timpani%201/Hit/Timpani2_Hit_v4_rr1_Sum.wav"
+        },
+        {
+          "name": "47-v95-2",
+          "pitch": 47,
+          "minVelocity": 95,
+          "maxVelocity": 127,
+          "ogg": "timpani/47-v95-2.ogg",
+          "mp3": "timpani/47-v95-2.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Timpani%201/Hit/Timpani2_Hit_v4_rr2_Sum.wav"
+        },
+        {
+          "name": "50-v1-1",
+          "pitch": 50,
+          "minVelocity": 1,
+          "maxVelocity": 54,
+          "ogg": "timpani/50-v1-1.ogg",
+          "mp3": "timpani/50-v1-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Timpani%201/Hit/Timpani3_Hit_v2_rr1_Sum.wav"
+        },
+        {
+          "name": "50-v1-2",
+          "pitch": 50,
+          "minVelocity": 1,
+          "maxVelocity": 54,
+          "ogg": "timpani/50-v1-2.ogg",
+          "mp3": "timpani/50-v1-2.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Timpani%201/Hit/Timpani3_Hit_v2_rr2_Sum.wav"
+        },
+        {
+          "name": "50-v55-1",
+          "pitch": 50,
+          "minVelocity": 55,
+          "maxVelocity": 94,
+          "ogg": "timpani/50-v55-1.ogg",
+          "mp3": "timpani/50-v55-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Timpani%201/Hit/Timpani3_Hit_v3_rr1_Sum.wav"
+        },
+        {
+          "name": "50-v55-2",
+          "pitch": 50,
+          "minVelocity": 55,
+          "maxVelocity": 94,
+          "ogg": "timpani/50-v55-2.ogg",
+          "mp3": "timpani/50-v55-2.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Timpani%201/Hit/Timpani3_Hit_v3_rr2_Sum.wav"
+        },
+        {
+          "name": "50-v95-1",
+          "pitch": 50,
+          "minVelocity": 95,
+          "maxVelocity": 127,
+          "ogg": "timpani/50-v95-1.ogg",
+          "mp3": "timpani/50-v95-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Timpani%201/Hit/Timpani3_Hit_v4_rr1_Sum.wav"
+        },
+        {
+          "name": "50-v95-2",
+          "pitch": 50,
+          "minVelocity": 95,
+          "maxVelocity": 127,
+          "ogg": "timpani/50-v95-2.ogg",
+          "mp3": "timpani/50-v95-2.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Timpani%201/Hit/Timpani3_Hit_v4_rr2_Sum.wav"
+        },
+        {
+          "name": "52-v1-1",
+          "pitch": 52,
+          "minVelocity": 1,
+          "maxVelocity": 54,
+          "ogg": "timpani/52-v1-1.ogg",
+          "mp3": "timpani/52-v1-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Timpani%201/Hit/Timpani4_Hit_v2_rr1_Sum.wav"
+        },
+        {
+          "name": "52-v1-2",
+          "pitch": 52,
+          "minVelocity": 1,
+          "maxVelocity": 54,
+          "ogg": "timpani/52-v1-2.ogg",
+          "mp3": "timpani/52-v1-2.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Timpani%201/Hit/Timpani4_Hit_v2_rr2_Sum.wav"
+        },
+        {
+          "name": "52-v55-1",
+          "pitch": 52,
+          "minVelocity": 55,
+          "maxVelocity": 94,
+          "ogg": "timpani/52-v55-1.ogg",
+          "mp3": "timpani/52-v55-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Timpani%201/Hit/Timpani4_Hit_v3_rr1_Sum.wav"
+        },
+        {
+          "name": "52-v55-2",
+          "pitch": 52,
+          "minVelocity": 55,
+          "maxVelocity": 94,
+          "ogg": "timpani/52-v55-2.ogg",
+          "mp3": "timpani/52-v55-2.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Timpani%201/Hit/Timpani4_Hit_v3_rr2_Sum.wav"
+        },
+        {
+          "name": "52-v95-1",
+          "pitch": 52,
+          "minVelocity": 95,
+          "maxVelocity": 127,
+          "ogg": "timpani/52-v95-1.ogg",
+          "mp3": "timpani/52-v95-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Timpani%201/Hit/Timpani4_Hit_v4_rr1_Sum.wav"
+        },
+        {
+          "name": "52-v95-2",
+          "pitch": 52,
+          "minVelocity": 95,
+          "maxVelocity": 127,
+          "ogg": "timpani/52-v95-2.ogg",
+          "mp3": "timpani/52-v95-2.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Timpani%201/Hit/Timpani4_Hit_v4_rr2_Sum.wav"
+        },
+        {
+          "name": "55-v1-1",
+          "pitch": 55,
+          "minVelocity": 1,
+          "maxVelocity": 54,
+          "ogg": "timpani/55-v1-1.ogg",
+          "mp3": "timpani/55-v1-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Timpani%201/Hit/Timpani5_Hit_v2_rr1_Sum.wav"
+        },
+        {
+          "name": "55-v1-2",
+          "pitch": 55,
+          "minVelocity": 1,
+          "maxVelocity": 54,
+          "ogg": "timpani/55-v1-2.ogg",
+          "mp3": "timpani/55-v1-2.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Timpani%201/Hit/Timpani5_Hit_v2_rr2_Sum.wav"
+        },
+        {
+          "name": "55-v55-1",
+          "pitch": 55,
+          "minVelocity": 55,
+          "maxVelocity": 94,
+          "ogg": "timpani/55-v55-1.ogg",
+          "mp3": "timpani/55-v55-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Timpani%201/Hit/Timpani5_Hit_v3_rr1_Sum.wav"
+        },
+        {
+          "name": "55-v55-2",
+          "pitch": 55,
+          "minVelocity": 55,
+          "maxVelocity": 94,
+          "ogg": "timpani/55-v55-2.ogg",
+          "mp3": "timpani/55-v55-2.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Timpani%201/Hit/Timpani5_Hit_v3_rr2_Sum.wav"
+        },
+        {
+          "name": "55-v95-1",
+          "pitch": 55,
+          "minVelocity": 95,
+          "maxVelocity": 127,
+          "ogg": "timpani/55-v95-1.ogg",
+          "mp3": "timpani/55-v95-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Timpani%201/Hit/Timpani5_Hit_v4_rr1_Sum.wav"
+        },
+        {
+          "name": "55-v95-2",
+          "pitch": 55,
+          "minVelocity": 95,
+          "maxVelocity": 127,
+          "ogg": "timpani/55-v95-2.ogg",
+          "mp3": "timpani/55-v95-2.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Timpani%201/Hit/Timpani5_Hit_v4_rr2_Sum.wav"
+        }
+      ]
+    },
+    "glockenspiel": {
+      "name": "VCSL Glockenspiel",
+      "source": "https://github.com/sgossner/VCSL",
+      "attribution": "Versilian Studios, Versilian Community Sample Library",
+      "notice": "glockenspiel/LICENSE.txt",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "processing": "Selected stereo strikes, trimmed, tuned and level-balanced with natural decay. Encoded as 44.1 kHz Ogg Vorbis and MP3.",
+      "range": [79, 108],
+      "releaseMs": 1200,
+      "samples": [
+        {
+          "name": "79-v1-1",
+          "pitch": 79,
+          "minVelocity": 1,
+          "maxVelocity": 54,
+          "ogg": "glockenspiel/79-v1-1.ogg",
+          "mp3": "glockenspiel/79-v1-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Glockenspiel/glock_soft_G4_01.wav"
+        },
+        {
+          "name": "79-v55-1",
+          "pitch": 79,
+          "minVelocity": 55,
+          "maxVelocity": 94,
+          "ogg": "glockenspiel/79-v55-1.ogg",
+          "mp3": "glockenspiel/79-v55-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Glockenspiel/glock_medium_G4_01.wav"
+        },
+        {
+          "name": "79-v95-1",
+          "pitch": 79,
+          "minVelocity": 95,
+          "maxVelocity": 127,
+          "ogg": "glockenspiel/79-v95-1.ogg",
+          "mp3": "glockenspiel/79-v95-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Glockenspiel/glock_loud_G4_01.wav"
+        },
+        {
+          "name": "84-v1-1",
+          "pitch": 84,
+          "minVelocity": 1,
+          "maxVelocity": 54,
+          "ogg": "glockenspiel/84-v1-1.ogg",
+          "mp3": "glockenspiel/84-v1-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Glockenspiel/glock_soft_C5_02.wav"
+        },
+        {
+          "name": "84-v55-1",
+          "pitch": 84,
+          "minVelocity": 55,
+          "maxVelocity": 94,
+          "ogg": "glockenspiel/84-v55-1.ogg",
+          "mp3": "glockenspiel/84-v55-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Glockenspiel/glock_medium_C5_01.wav"
+        },
+        {
+          "name": "84-v95-1",
+          "pitch": 84,
+          "minVelocity": 95,
+          "maxVelocity": 127,
+          "ogg": "glockenspiel/84-v95-1.ogg",
+          "mp3": "glockenspiel/84-v95-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Glockenspiel/glock_loud_C5_01.wav"
+        },
+        {
+          "name": "91-v1-1",
+          "pitch": 91,
+          "minVelocity": 1,
+          "maxVelocity": 54,
+          "ogg": "glockenspiel/91-v1-1.ogg",
+          "mp3": "glockenspiel/91-v1-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Glockenspiel/glock_soft_G5_01.wav"
+        },
+        {
+          "name": "91-v55-1",
+          "pitch": 91,
+          "minVelocity": 55,
+          "maxVelocity": 94,
+          "ogg": "glockenspiel/91-v55-1.ogg",
+          "mp3": "glockenspiel/91-v55-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Glockenspiel/glock_medium_G5_01.wav"
+        },
+        {
+          "name": "91-v95-1",
+          "pitch": 91,
+          "minVelocity": 95,
+          "maxVelocity": 127,
+          "ogg": "glockenspiel/91-v95-1.ogg",
+          "mp3": "glockenspiel/91-v95-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Glockenspiel/glock_loud_G5_01.wav"
+        },
+        {
+          "name": "96-v1-1",
+          "pitch": 96,
+          "minVelocity": 1,
+          "maxVelocity": 54,
+          "ogg": "glockenspiel/96-v1-1.ogg",
+          "mp3": "glockenspiel/96-v1-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Glockenspiel/glock_soft_C6_01.wav"
+        },
+        {
+          "name": "96-v55-1",
+          "pitch": 96,
+          "minVelocity": 55,
+          "maxVelocity": 94,
+          "ogg": "glockenspiel/96-v55-1.ogg",
+          "mp3": "glockenspiel/96-v55-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Glockenspiel/glock_medium_C6_01.wav"
+        },
+        {
+          "name": "96-v95-1",
+          "pitch": 96,
+          "minVelocity": 95,
+          "maxVelocity": 127,
+          "ogg": "glockenspiel/96-v95-1.ogg",
+          "mp3": "glockenspiel/96-v95-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Glockenspiel/glock_loud_C6_01.wav"
+        },
+        {
+          "name": "103-v1-1",
+          "pitch": 103,
+          "minVelocity": 1,
+          "maxVelocity": 54,
+          "ogg": "glockenspiel/103-v1-1.ogg",
+          "mp3": "glockenspiel/103-v1-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Glockenspiel/glock_soft_G6_01.wav"
+        },
+        {
+          "name": "103-v55-1",
+          "pitch": 103,
+          "minVelocity": 55,
+          "maxVelocity": 94,
+          "ogg": "glockenspiel/103-v55-1.ogg",
+          "mp3": "glockenspiel/103-v55-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Glockenspiel/glock_medium_G6_01.wav"
+        },
+        {
+          "name": "103-v95-1",
+          "pitch": 103,
+          "minVelocity": 95,
+          "maxVelocity": 127,
+          "ogg": "glockenspiel/103-v95-1.ogg",
+          "mp3": "glockenspiel/103-v95-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Glockenspiel/glock_loud_G%236_01.wav"
+        },
+        {
+          "name": "108-v1-1",
+          "pitch": 108,
+          "minVelocity": 1,
+          "maxVelocity": 54,
+          "ogg": "glockenspiel/108-v1-1.ogg",
+          "mp3": "glockenspiel/108-v1-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Glockenspiel/glock_soft_C7_03.wav"
+        },
+        {
+          "name": "108-v55-1",
+          "pitch": 108,
+          "minVelocity": 55,
+          "maxVelocity": 94,
+          "ogg": "glockenspiel/108-v55-1.ogg",
+          "mp3": "glockenspiel/108-v55-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Glockenspiel/glock_medium_C7_01.wav"
+        },
+        {
+          "name": "108-v95-1",
+          "pitch": 108,
+          "minVelocity": 95,
+          "maxVelocity": 127,
+          "ogg": "glockenspiel/108-v95-1.ogg",
+          "mp3": "glockenspiel/108-v95-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Glockenspiel/glock_loud_C7_01.wav"
+        }
+      ]
+    },
+    "xylophone": {
+      "name": "VCSL Xylophone",
+      "source": "https://github.com/sgossner/VCSL",
+      "attribution": "Versilian Studios, Versilian Community Sample Library",
+      "notice": "xylophone/LICENSE.txt",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "processing": "Selected stereo strikes, trimmed, tuned and level-balanced with natural decay. Encoded as 44.1 kHz Ogg Vorbis and MP3.",
+      "range": [67, 108],
+      "releaseMs": 450,
+      "samples": [
+        {
+          "name": "67-v1-1",
+          "pitch": 67,
+          "minVelocity": 1,
+          "maxVelocity": 83,
+          "ogg": "xylophone/67-v1-1.ogg",
+          "mp3": "xylophone/67-v1-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Xylophone/Medium%20Mallets/Xylo_Medium_G3_pp_01_far.wav"
+        },
+        {
+          "name": "67-v84-1",
+          "pitch": 67,
+          "minVelocity": 84,
+          "maxVelocity": 127,
+          "ogg": "xylophone/67-v84-1.ogg",
+          "mp3": "xylophone/67-v84-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Xylophone/Medium%20Mallets/Xylo_Medium_G3_ff_01_far.wav"
+        },
+        {
+          "name": "72-v1-1",
+          "pitch": 72,
+          "minVelocity": 1,
+          "maxVelocity": 83,
+          "ogg": "xylophone/72-v1-1.ogg",
+          "mp3": "xylophone/72-v1-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Xylophone/Medium%20Mallets/Xylo_Medium_C4_pp_01_far.wav"
+        },
+        {
+          "name": "72-v84-1",
+          "pitch": 72,
+          "minVelocity": 84,
+          "maxVelocity": 127,
+          "ogg": "xylophone/72-v84-1.ogg",
+          "mp3": "xylophone/72-v84-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Xylophone/Medium%20Mallets/Xylo_Medium_C4_ff_01_far.wav"
+        },
+        {
+          "name": "79-v1-1",
+          "pitch": 79,
+          "minVelocity": 1,
+          "maxVelocity": 83,
+          "ogg": "xylophone/79-v1-1.ogg",
+          "mp3": "xylophone/79-v1-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Xylophone/Medium%20Mallets/Xylo_Medium_G4_pp_01_far.wav"
+        },
+        {
+          "name": "79-v84-1",
+          "pitch": 79,
+          "minVelocity": 84,
+          "maxVelocity": 127,
+          "ogg": "xylophone/79-v84-1.ogg",
+          "mp3": "xylophone/79-v84-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Xylophone/Medium%20Mallets/Xylo_Medium_G4_ff_01_far.wav"
+        },
+        {
+          "name": "84-v1-1",
+          "pitch": 84,
+          "minVelocity": 1,
+          "maxVelocity": 83,
+          "ogg": "xylophone/84-v1-1.ogg",
+          "mp3": "xylophone/84-v1-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Xylophone/Medium%20Mallets/Xylo_Medium_C5_pp_01_far.wav"
+        },
+        {
+          "name": "84-v84-1",
+          "pitch": 84,
+          "minVelocity": 84,
+          "maxVelocity": 127,
+          "ogg": "xylophone/84-v84-1.ogg",
+          "mp3": "xylophone/84-v84-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Xylophone/Medium%20Mallets/Xylo_Medium_C5_ff_01_far.wav"
+        },
+        {
+          "name": "91-v1-1",
+          "pitch": 91,
+          "minVelocity": 1,
+          "maxVelocity": 83,
+          "ogg": "xylophone/91-v1-1.ogg",
+          "mp3": "xylophone/91-v1-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Xylophone/Medium%20Mallets/Xylo_Medium_G5_pp_01_far.wav"
+        },
+        {
+          "name": "91-v84-1",
+          "pitch": 91,
+          "minVelocity": 84,
+          "maxVelocity": 127,
+          "ogg": "xylophone/91-v84-1.ogg",
+          "mp3": "xylophone/91-v84-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Xylophone/Medium%20Mallets/Xylo_Medium_G5_ff_01_far.wav"
+        },
+        {
+          "name": "96-v1-1",
+          "pitch": 96,
+          "minVelocity": 1,
+          "maxVelocity": 83,
+          "ogg": "xylophone/96-v1-1.ogg",
+          "mp3": "xylophone/96-v1-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Xylophone/Medium%20Mallets/Xylo_Medium_C6_pp_01_far.wav"
+        },
+        {
+          "name": "96-v84-1",
+          "pitch": 96,
+          "minVelocity": 84,
+          "maxVelocity": 127,
+          "ogg": "xylophone/96-v84-1.ogg",
+          "mp3": "xylophone/96-v84-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Xylophone/Medium%20Mallets/Xylo_Medium_C6_ff_01_far.wav"
+        },
+        {
+          "name": "103-v1-1",
+          "pitch": 103,
+          "minVelocity": 1,
+          "maxVelocity": 83,
+          "ogg": "xylophone/103-v1-1.ogg",
+          "mp3": "xylophone/103-v1-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Xylophone/Medium%20Mallets/Xylo_Medium_G6_pp_01_far.wav"
+        },
+        {
+          "name": "103-v84-1",
+          "pitch": 103,
+          "minVelocity": 84,
+          "maxVelocity": 127,
+          "ogg": "xylophone/103-v84-1.ogg",
+          "mp3": "xylophone/103-v84-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Xylophone/Medium%20Mallets/Xylo_Medium_G6_ff_01_far.wav"
+        },
+        {
+          "name": "108-v1-1",
+          "pitch": 108,
+          "minVelocity": 1,
+          "maxVelocity": 83,
+          "ogg": "xylophone/108-v1-1.ogg",
+          "mp3": "xylophone/108-v1-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Xylophone/Medium%20Mallets/Xylo_Medium_C7_pp_01_far.wav"
+        },
+        {
+          "name": "108-v84-1",
+          "pitch": 108,
+          "minVelocity": 84,
+          "maxVelocity": 127,
+          "ogg": "xylophone/108-v84-1.ogg",
+          "mp3": "xylophone/108-v84-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Xylophone/Medium%20Mallets/Xylo_Medium_C7_ff_01_far.wav"
+        }
+      ]
+    },
+    "marimba": {
+      "name": "VCSL Marimba",
+      "source": "https://github.com/sgossner/VCSL",
+      "attribution": "Versilian Studios, Versilian Community Sample Library",
+      "notice": "marimba/LICENSE.txt",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "processing": "Selected stereo strikes, trimmed, tuned and level-balanced with natural decay. Encoded as 44.1 kHz Ogg Vorbis and MP3.",
+      "range": [41, 96],
+      "releaseMs": 800,
+      "samples": [
+        {
+          "name": "41-v1-1",
+          "pitch": 41,
+          "minVelocity": 1,
+          "maxVelocity": 54,
+          "ogg": "marimba/41-v1-1.ogg",
+          "mp3": "marimba/41-v1-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Marimba/Marimba_hit_Outrigger_F1_soft_01.wav"
+        },
+        {
+          "name": "41-v55-1",
+          "pitch": 41,
+          "minVelocity": 55,
+          "maxVelocity": 94,
+          "ogg": "marimba/41-v55-1.ogg",
+          "mp3": "marimba/41-v55-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Marimba/Marimba_hit_Outrigger_F1_med_01.wav"
+        },
+        {
+          "name": "41-v95-1",
+          "pitch": 41,
+          "minVelocity": 95,
+          "maxVelocity": 127,
+          "ogg": "marimba/41-v95-1.ogg",
+          "mp3": "marimba/41-v95-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Marimba/Marimba_hit_Outrigger_F1_loud_01.wav"
+        },
+        {
+          "name": "48-v1-1",
+          "pitch": 48,
+          "minVelocity": 1,
+          "maxVelocity": 54,
+          "ogg": "marimba/48-v1-1.ogg",
+          "mp3": "marimba/48-v1-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Marimba/Marimba_hit_Outrigger_C2_soft_01.wav"
+        },
+        {
+          "name": "48-v55-1",
+          "pitch": 48,
+          "minVelocity": 55,
+          "maxVelocity": 94,
+          "ogg": "marimba/48-v55-1.ogg",
+          "mp3": "marimba/48-v55-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Marimba/Marimba_hit_Outrigger_C2_med_01.wav"
+        },
+        {
+          "name": "48-v95-1",
+          "pitch": 48,
+          "minVelocity": 95,
+          "maxVelocity": 127,
+          "ogg": "marimba/48-v95-1.ogg",
+          "mp3": "marimba/48-v95-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Marimba/Marimba_hit_Outrigger_C2_loud_01.wav"
+        },
+        {
+          "name": "55-v1-1",
+          "pitch": 55,
+          "minVelocity": 1,
+          "maxVelocity": 54,
+          "ogg": "marimba/55-v1-1.ogg",
+          "mp3": "marimba/55-v1-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Marimba/Marimba_hit_Outrigger_G2_soft_01.wav"
+        },
+        {
+          "name": "55-v55-1",
+          "pitch": 55,
+          "minVelocity": 55,
+          "maxVelocity": 94,
+          "ogg": "marimba/55-v55-1.ogg",
+          "mp3": "marimba/55-v55-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Marimba/Marimba_hit_Outrigger_G2_med_01.wav"
+        },
+        {
+          "name": "55-v95-1",
+          "pitch": 55,
+          "minVelocity": 95,
+          "maxVelocity": 127,
+          "ogg": "marimba/55-v95-1.ogg",
+          "mp3": "marimba/55-v95-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Marimba/Marimba_hit_Outrigger_G2_loud_01.wav"
+        },
+        {
+          "name": "59-v1-1",
+          "pitch": 59,
+          "minVelocity": 1,
+          "maxVelocity": 54,
+          "ogg": "marimba/59-v1-1.ogg",
+          "mp3": "marimba/59-v1-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Marimba/Marimba_hit_Outrigger_B2_soft_01.wav"
+        },
+        {
+          "name": "59-v55-1",
+          "pitch": 59,
+          "minVelocity": 55,
+          "maxVelocity": 94,
+          "ogg": "marimba/59-v55-1.ogg",
+          "mp3": "marimba/59-v55-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Marimba/Marimba_hit_Outrigger_B2_med_01.wav"
+        },
+        {
+          "name": "59-v95-1",
+          "pitch": 59,
+          "minVelocity": 95,
+          "maxVelocity": 127,
+          "ogg": "marimba/59-v95-1.ogg",
+          "mp3": "marimba/59-v95-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Marimba/Marimba_hit_Outrigger_B2_loud_01.wav"
+        },
+        {
+          "name": "65-v1-1",
+          "pitch": 65,
+          "minVelocity": 1,
+          "maxVelocity": 54,
+          "ogg": "marimba/65-v1-1.ogg",
+          "mp3": "marimba/65-v1-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Marimba/Marimba_hit_Outrigger_F3_soft_01.wav"
+        },
+        {
+          "name": "65-v55-1",
+          "pitch": 65,
+          "minVelocity": 55,
+          "maxVelocity": 94,
+          "ogg": "marimba/65-v55-1.ogg",
+          "mp3": "marimba/65-v55-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Marimba/Marimba_hit_Outrigger_F3_med_01.wav"
+        },
+        {
+          "name": "65-v95-1",
+          "pitch": 65,
+          "minVelocity": 95,
+          "maxVelocity": 127,
+          "ogg": "marimba/65-v95-1.ogg",
+          "mp3": "marimba/65-v95-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Marimba/Marimba_hit_Outrigger_F3_loud_01.wav"
+        },
+        {
+          "name": "72-v1-1",
+          "pitch": 72,
+          "minVelocity": 1,
+          "maxVelocity": 54,
+          "ogg": "marimba/72-v1-1.ogg",
+          "mp3": "marimba/72-v1-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Marimba/Marimba_hit_Outrigger_C4_soft_01.wav"
+        },
+        {
+          "name": "72-v55-1",
+          "pitch": 72,
+          "minVelocity": 55,
+          "maxVelocity": 94,
+          "ogg": "marimba/72-v55-1.ogg",
+          "mp3": "marimba/72-v55-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Marimba/Marimba_hit_Outrigger_C4_med_01.wav"
+        },
+        {
+          "name": "72-v95-1",
+          "pitch": 72,
+          "minVelocity": 95,
+          "maxVelocity": 127,
+          "ogg": "marimba/72-v95-1.ogg",
+          "mp3": "marimba/72-v95-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Marimba/Marimba_hit_Outrigger_C4_loud_01.wav"
+        },
+        {
+          "name": "79-v1-1",
+          "pitch": 79,
+          "minVelocity": 1,
+          "maxVelocity": 54,
+          "ogg": "marimba/79-v1-1.ogg",
+          "mp3": "marimba/79-v1-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Marimba/Marimba_hit_Outrigger_G4_soft_01.wav"
+        },
+        {
+          "name": "79-v55-1",
+          "pitch": 79,
+          "minVelocity": 55,
+          "maxVelocity": 94,
+          "ogg": "marimba/79-v55-1.ogg",
+          "mp3": "marimba/79-v55-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Marimba/Marimba_hit_Outrigger_G4_med_01.wav"
+        },
+        {
+          "name": "79-v95-1",
+          "pitch": 79,
+          "minVelocity": 95,
+          "maxVelocity": 127,
+          "ogg": "marimba/79-v95-1.ogg",
+          "mp3": "marimba/79-v95-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Marimba/Marimba_hit_Outrigger_G4_loud_01.wav"
+        },
+        {
+          "name": "83-v1-1",
+          "pitch": 83,
+          "minVelocity": 1,
+          "maxVelocity": 54,
+          "ogg": "marimba/83-v1-1.ogg",
+          "mp3": "marimba/83-v1-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Marimba/Marimba_hit_Outrigger_B4_soft_01.wav"
+        },
+        {
+          "name": "83-v55-1",
+          "pitch": 83,
+          "minVelocity": 55,
+          "maxVelocity": 94,
+          "ogg": "marimba/83-v55-1.ogg",
+          "mp3": "marimba/83-v55-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Marimba/Marimba_hit_Outrigger_B4_med_01.wav"
+        },
+        {
+          "name": "83-v95-1",
+          "pitch": 83,
+          "minVelocity": 95,
+          "maxVelocity": 127,
+          "ogg": "marimba/83-v95-1.ogg",
+          "mp3": "marimba/83-v95-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Marimba/Marimba_hit_Outrigger_B4_loud_01.wav"
+        },
+        {
+          "name": "89-v1-1",
+          "pitch": 89,
+          "minVelocity": 1,
+          "maxVelocity": 54,
+          "ogg": "marimba/89-v1-1.ogg",
+          "mp3": "marimba/89-v1-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Marimba/Marimba_hit_Outrigger_F5_soft_01.wav"
+        },
+        {
+          "name": "89-v55-1",
+          "pitch": 89,
+          "minVelocity": 55,
+          "maxVelocity": 94,
+          "ogg": "marimba/89-v55-1.ogg",
+          "mp3": "marimba/89-v55-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Marimba/Marimba_hit_Outrigger_F5_med_01.wav"
+        },
+        {
+          "name": "89-v95-1",
+          "pitch": 89,
+          "minVelocity": 95,
+          "maxVelocity": 127,
+          "ogg": "marimba/89-v95-1.ogg",
+          "mp3": "marimba/89-v95-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Marimba/Marimba_hit_Outrigger_F5_loud_01.wav"
+        },
+        {
+          "name": "96-v1-1",
+          "pitch": 96,
+          "minVelocity": 1,
+          "maxVelocity": 54,
+          "ogg": "marimba/96-v1-1.ogg",
+          "mp3": "marimba/96-v1-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Marimba/Marimba_hit_Outrigger_C6_soft_01.wav"
+        },
+        {
+          "name": "96-v55-1",
+          "pitch": 96,
+          "minVelocity": 55,
+          "maxVelocity": 94,
+          "ogg": "marimba/96-v55-1.ogg",
+          "mp3": "marimba/96-v55-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Marimba/Marimba_hit_Outrigger_C6_med_01.wav"
+        },
+        {
+          "name": "96-v95-1",
+          "pitch": 96,
+          "minVelocity": 95,
+          "maxVelocity": 127,
+          "ogg": "marimba/96-v95-1.ogg",
+          "mp3": "marimba/96-v95-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Marimba/Marimba_hit_Outrigger_C6_loud_01.wav"
+        }
+      ]
+    },
+    "vibraphone": {
+      "name": "VCSL Vibraphone",
+      "source": "https://github.com/sgossner/VCSL",
+      "attribution": "Versilian Studios, Versilian Community Sample Library",
+      "notice": "vibraphone/LICENSE.txt",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "processing": "Selected stereo strikes, trimmed, tuned and level-balanced with natural decay. Encoded as 44.1 kHz Ogg Vorbis and MP3.",
+      "range": [53, 88],
+      "releaseMs": 700,
+      "samples": [
+        {
+          "name": "53-v1-1",
+          "pitch": 53,
+          "minVelocity": 1,
+          "maxVelocity": 83,
+          "ogg": "vibraphone/53-v1-1.ogg",
+          "mp3": "vibraphone/53-v1-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Vibraphone/Soft%20Mallets/Vibes_soft_F2_v1_rr1_Main.wav"
+        },
+        {
+          "name": "53-v84-1",
+          "pitch": 53,
+          "minVelocity": 84,
+          "maxVelocity": 127,
+          "ogg": "vibraphone/53-v84-1.ogg",
+          "mp3": "vibraphone/53-v84-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Vibraphone/Soft%20Mallets/Vibes_soft_F2_v2_rr1_Main.wav"
+        },
+        {
+          "name": "57-v1-1",
+          "pitch": 57,
+          "minVelocity": 1,
+          "maxVelocity": 83,
+          "ogg": "vibraphone/57-v1-1.ogg",
+          "mp3": "vibraphone/57-v1-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Vibraphone/Soft%20Mallets/Vibes_soft_A2_v1_rr1_Main.wav"
+        },
+        {
+          "name": "57-v84-1",
+          "pitch": 57,
+          "minVelocity": 84,
+          "maxVelocity": 127,
+          "ogg": "vibraphone/57-v84-1.ogg",
+          "mp3": "vibraphone/57-v84-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Vibraphone/Soft%20Mallets/Vibes_soft_A2_v2_rr1_Main.wav"
+        },
+        {
+          "name": "60-v1-1",
+          "pitch": 60,
+          "minVelocity": 1,
+          "maxVelocity": 83,
+          "ogg": "vibraphone/60-v1-1.ogg",
+          "mp3": "vibraphone/60-v1-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Vibraphone/Soft%20Mallets/Vibes_soft_C3_v1_rr2_Main.wav"
+        },
+        {
+          "name": "60-v84-1",
+          "pitch": 60,
+          "minVelocity": 84,
+          "maxVelocity": 127,
+          "ogg": "vibraphone/60-v84-1.ogg",
+          "mp3": "vibraphone/60-v84-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Vibraphone/Soft%20Mallets/Vibes_soft_C3_v2_rr1_Main.wav"
+        },
+        {
+          "name": "64-v1-1",
+          "pitch": 64,
+          "minVelocity": 1,
+          "maxVelocity": 83,
+          "ogg": "vibraphone/64-v1-1.ogg",
+          "mp3": "vibraphone/64-v1-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Vibraphone/Soft%20Mallets/Vibes_soft_E3_v1_rr2_Main.wav"
+        },
+        {
+          "name": "64-v84-1",
+          "pitch": 64,
+          "minVelocity": 84,
+          "maxVelocity": 127,
+          "ogg": "vibraphone/64-v84-1.ogg",
+          "mp3": "vibraphone/64-v84-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Vibraphone/Soft%20Mallets/Vibes_soft_E3_v2_rr1_Main.wav"
+        },
+        {
+          "name": "67-v1-1",
+          "pitch": 67,
+          "minVelocity": 1,
+          "maxVelocity": 83,
+          "ogg": "vibraphone/67-v1-1.ogg",
+          "mp3": "vibraphone/67-v1-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Vibraphone/Soft%20Mallets/Vibes_soft_G3_v1_rr1_Main.wav"
+        },
+        {
+          "name": "67-v84-1",
+          "pitch": 67,
+          "minVelocity": 84,
+          "maxVelocity": 127,
+          "ogg": "vibraphone/67-v84-1.ogg",
+          "mp3": "vibraphone/67-v84-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Vibraphone/Soft%20Mallets/Vibes_soft_G3_v2_rr1_Main.wav"
+        },
+        {
+          "name": "71-v1-1",
+          "pitch": 71,
+          "minVelocity": 1,
+          "maxVelocity": 83,
+          "ogg": "vibraphone/71-v1-1.ogg",
+          "mp3": "vibraphone/71-v1-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Vibraphone/Soft%20Mallets/Vibes_soft_B3_v1_rr1_Main.wav"
+        },
+        {
+          "name": "71-v84-1",
+          "pitch": 71,
+          "minVelocity": 84,
+          "maxVelocity": 127,
+          "ogg": "vibraphone/71-v84-1.ogg",
+          "mp3": "vibraphone/71-v84-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Vibraphone/Soft%20Mallets/Vibes_soft_B3_v2_rr1_Main.wav"
+        },
+        {
+          "name": "74-v1-1",
+          "pitch": 74,
+          "minVelocity": 1,
+          "maxVelocity": 83,
+          "ogg": "vibraphone/74-v1-1.ogg",
+          "mp3": "vibraphone/74-v1-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Vibraphone/Soft%20Mallets/Vibes_soft_D4_v1_rr1_Main.wav"
+        },
+        {
+          "name": "74-v84-1",
+          "pitch": 74,
+          "minVelocity": 84,
+          "maxVelocity": 127,
+          "ogg": "vibraphone/74-v84-1.ogg",
+          "mp3": "vibraphone/74-v84-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Vibraphone/Soft%20Mallets/Vibes_soft_D4_v2_rr1_Main.wav"
+        },
+        {
+          "name": "77-v1-1",
+          "pitch": 77,
+          "minVelocity": 1,
+          "maxVelocity": 83,
+          "ogg": "vibraphone/77-v1-1.ogg",
+          "mp3": "vibraphone/77-v1-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Vibraphone/Soft%20Mallets/Vibes_soft_F4_v1_rr1_Main.wav"
+        },
+        {
+          "name": "77-v84-1",
+          "pitch": 77,
+          "minVelocity": 84,
+          "maxVelocity": 127,
+          "ogg": "vibraphone/77-v84-1.ogg",
+          "mp3": "vibraphone/77-v84-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Vibraphone/Soft%20Mallets/Vibes_soft_F4_v2_rr1_Main.wav"
+        },
+        {
+          "name": "81-v1-1",
+          "pitch": 81,
+          "minVelocity": 1,
+          "maxVelocity": 83,
+          "ogg": "vibraphone/81-v1-1.ogg",
+          "mp3": "vibraphone/81-v1-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Vibraphone/Soft%20Mallets/Vibes_soft_A4_v1_rr1_Main.wav"
+        },
+        {
+          "name": "81-v84-1",
+          "pitch": 81,
+          "minVelocity": 84,
+          "maxVelocity": 127,
+          "ogg": "vibraphone/81-v84-1.ogg",
+          "mp3": "vibraphone/81-v84-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Vibraphone/Soft%20Mallets/Vibes_soft_A4_v2_rr1_Main.wav"
+        },
+        {
+          "name": "84-v1-1",
+          "pitch": 84,
+          "minVelocity": 1,
+          "maxVelocity": 83,
+          "ogg": "vibraphone/84-v1-1.ogg",
+          "mp3": "vibraphone/84-v1-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Vibraphone/Soft%20Mallets/Vibes_soft_C5_v1_rr1_Main.wav"
+        },
+        {
+          "name": "84-v84-1",
+          "pitch": 84,
+          "minVelocity": 84,
+          "maxVelocity": 127,
+          "ogg": "vibraphone/84-v84-1.ogg",
+          "mp3": "vibraphone/84-v84-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Vibraphone/Soft%20Mallets/Vibes_soft_C5_v2_rr1_Main.wav"
+        },
+        {
+          "name": "88-v1-1",
+          "pitch": 88,
+          "minVelocity": 1,
+          "maxVelocity": 83,
+          "ogg": "vibraphone/88-v1-1.ogg",
+          "mp3": "vibraphone/88-v1-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Vibraphone/Soft%20Mallets/Vibes_soft_E5_v1_rr1_Main.wav"
+        },
+        {
+          "name": "88-v84-1",
+          "pitch": 88,
+          "minVelocity": 84,
+          "maxVelocity": 127,
+          "ogg": "vibraphone/88-v84-1.ogg",
+          "mp3": "vibraphone/88-v84-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Vibraphone/Soft%20Mallets/Vibes_soft_E5_v2_rr1_Main.wav"
+        }
+      ]
+    },
+    "tubularbells": {
+      "name": "VCSL Tubular Bells",
+      "source": "https://github.com/sgossner/VCSL",
+      "attribution": "Versilian Studios, Versilian Community Sample Library",
+      "notice": "tubularbells/LICENSE.txt",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "processing": "Selected stereo strikes, trimmed, tuned and level-balanced with natural decay. Encoded as 44.1 kHz Ogg Vorbis and MP3.",
+      "range": [60, 77],
+      "releaseMs": 1300,
+      "samples": [
+        {
+          "name": "60-v1-1",
+          "pitch": 60,
+          "minVelocity": 1,
+          "maxVelocity": 83,
+          "ogg": "tubularbells/60-v1-1.ogg",
+          "mp3": "tubularbells/60-v1-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Tubular%20Bells%202/TB_hit_C4_v2_1.wav"
+        },
+        {
+          "name": "60-v84-1",
+          "pitch": 60,
+          "minVelocity": 84,
+          "maxVelocity": 127,
+          "ogg": "tubularbells/60-v84-1.ogg",
+          "mp3": "tubularbells/60-v84-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Tubular%20Bells%202/TB_hit_C4_v4_1.wav"
+        },
+        {
+          "name": "62-v1-1",
+          "pitch": 62,
+          "minVelocity": 1,
+          "maxVelocity": 83,
+          "ogg": "tubularbells/62-v1-1.ogg",
+          "mp3": "tubularbells/62-v1-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Tubular%20Bells%202/TB_hit_D4_v2_1.wav"
+        },
+        {
+          "name": "62-v84-1",
+          "pitch": 62,
+          "minVelocity": 84,
+          "maxVelocity": 127,
+          "ogg": "tubularbells/62-v84-1.ogg",
+          "mp3": "tubularbells/62-v84-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Tubular%20Bells%202/TB_hit_D4_v4_2.wav"
+        },
+        {
+          "name": "64-v1-1",
+          "pitch": 64,
+          "minVelocity": 1,
+          "maxVelocity": 83,
+          "ogg": "tubularbells/64-v1-1.ogg",
+          "mp3": "tubularbells/64-v1-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Tubular%20Bells%202/TB_hit_E4_v2_1.wav"
+        },
+        {
+          "name": "64-v84-1",
+          "pitch": 64,
+          "minVelocity": 84,
+          "maxVelocity": 127,
+          "ogg": "tubularbells/64-v84-1.ogg",
+          "mp3": "tubularbells/64-v84-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Tubular%20Bells%202/TB_hit_E4_v4_1.wav"
+        },
+        {
+          "name": "65-v1-1",
+          "pitch": 65,
+          "minVelocity": 1,
+          "maxVelocity": 83,
+          "ogg": "tubularbells/65-v1-1.ogg",
+          "mp3": "tubularbells/65-v1-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Tubular%20Bells%202/TB_hit_F4_v2_2.wav"
+        },
+        {
+          "name": "65-v84-1",
+          "pitch": 65,
+          "minVelocity": 84,
+          "maxVelocity": 127,
+          "ogg": "tubularbells/65-v84-1.ogg",
+          "mp3": "tubularbells/65-v84-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Tubular%20Bells%202/TB_hit_F4_v4_1.wav"
+        },
+        {
+          "name": "67-v1-1",
+          "pitch": 67,
+          "minVelocity": 1,
+          "maxVelocity": 83,
+          "ogg": "tubularbells/67-v1-1.ogg",
+          "mp3": "tubularbells/67-v1-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Tubular%20Bells%202/TB_hit_G4_v2_1.wav"
+        },
+        {
+          "name": "67-v84-1",
+          "pitch": 67,
+          "minVelocity": 84,
+          "maxVelocity": 127,
+          "ogg": "tubularbells/67-v84-1.ogg",
+          "mp3": "tubularbells/67-v84-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Tubular%20Bells%202/TB_hit_G4_v4_1.wav"
+        },
+        {
+          "name": "69-v1-1",
+          "pitch": 69,
+          "minVelocity": 1,
+          "maxVelocity": 83,
+          "ogg": "tubularbells/69-v1-1.ogg",
+          "mp3": "tubularbells/69-v1-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Tubular%20Bells%202/TB_hit_A4_v2_1.wav"
+        },
+        {
+          "name": "69-v84-1",
+          "pitch": 69,
+          "minVelocity": 84,
+          "maxVelocity": 127,
+          "ogg": "tubularbells/69-v84-1.ogg",
+          "mp3": "tubularbells/69-v84-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Tubular%20Bells%202/TB_hit_A4_v4_1.wav"
+        },
+        {
+          "name": "71-v1-1",
+          "pitch": 71,
+          "minVelocity": 1,
+          "maxVelocity": 83,
+          "ogg": "tubularbells/71-v1-1.ogg",
+          "mp3": "tubularbells/71-v1-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Tubular%20Bells%202/TB_hit_B4_v2_1.wav"
+        },
+        {
+          "name": "71-v84-1",
+          "pitch": 71,
+          "minVelocity": 84,
+          "maxVelocity": 127,
+          "ogg": "tubularbells/71-v84-1.ogg",
+          "mp3": "tubularbells/71-v84-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Tubular%20Bells%202/TB_hit_B4_v4_1.wav"
+        },
+        {
+          "name": "72-v1-1",
+          "pitch": 72,
+          "minVelocity": 1,
+          "maxVelocity": 83,
+          "ogg": "tubularbells/72-v1-1.ogg",
+          "mp3": "tubularbells/72-v1-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Tubular%20Bells%202/TB_hit_C5_v2_1.wav"
+        },
+        {
+          "name": "72-v84-1",
+          "pitch": 72,
+          "minVelocity": 84,
+          "maxVelocity": 127,
+          "ogg": "tubularbells/72-v84-1.ogg",
+          "mp3": "tubularbells/72-v84-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Tubular%20Bells%202/TB_hit_C5_v4_1.wav"
+        },
+        {
+          "name": "74-v1-1",
+          "pitch": 74,
+          "minVelocity": 1,
+          "maxVelocity": 83,
+          "ogg": "tubularbells/74-v1-1.ogg",
+          "mp3": "tubularbells/74-v1-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Tubular%20Bells%202/TB_hit_D5_v2_2.wav"
+        },
+        {
+          "name": "74-v84-1",
+          "pitch": 74,
+          "minVelocity": 84,
+          "maxVelocity": 127,
+          "ogg": "tubularbells/74-v84-1.ogg",
+          "mp3": "tubularbells/74-v84-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Tubular%20Bells%202/TB_hit_D5_v4_1.wav"
+        },
+        {
+          "name": "76-v1-1",
+          "pitch": 76,
+          "minVelocity": 1,
+          "maxVelocity": 83,
+          "ogg": "tubularbells/76-v1-1.ogg",
+          "mp3": "tubularbells/76-v1-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Tubular%20Bells%202/TB_hit_E5_v2_1.wav"
+        },
+        {
+          "name": "76-v84-1",
+          "pitch": 76,
+          "minVelocity": 84,
+          "maxVelocity": 127,
+          "ogg": "tubularbells/76-v84-1.ogg",
+          "mp3": "tubularbells/76-v84-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Tubular%20Bells%202/TB_hit_E5_v4_2.wav"
+        },
+        {
+          "name": "77-v1-1",
+          "pitch": 77,
+          "minVelocity": 1,
+          "maxVelocity": 83,
+          "ogg": "tubularbells/77-v1-1.ogg",
+          "mp3": "tubularbells/77-v1-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Tubular%20Bells%202/TB_hit_F5_v2_2.wav"
+        },
+        {
+          "name": "77-v84-1",
+          "pitch": 77,
+          "minVelocity": 84,
+          "maxVelocity": 127,
+          "ogg": "tubularbells/77-v84-1.ogg",
+          "mp3": "tubularbells/77-v84-1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Tubular%20Bells%202/TB_hit_F5_v4_1.wav"
+        }
+      ]
     }
   }
 }

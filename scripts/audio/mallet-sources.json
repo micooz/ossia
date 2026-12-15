@@ -1,0 +1,500 @@
+{
+  "glockenspiel": {
+    "79": [
+      {
+        "Idiophones/Struck Idiophones/Glockenspiel/glock_soft_G4_01.wav": "cd92f9402c28d3e951dc8d575ce61f0a550b7e316cb6427b1b455ac3aab09000"
+      },
+      {
+        "Idiophones/Struck Idiophones/Glockenspiel/glock_medium_G4_01.wav": "6c4649b13e24fa01e4634edad8fe8edf18aef33facc5d49fe53097b376bac4da"
+      },
+      {
+        "Idiophones/Struck Idiophones/Glockenspiel/glock_loud_G4_01.wav": "be0bf94731720c0094276fea5646e75ff3a8a646b3c828258e9aaab6a8ef6c49"
+      }
+    ],
+    "84": [
+      {
+        "Idiophones/Struck Idiophones/Glockenspiel/glock_soft_C5_02.wav": "4fa149e6f224557df5fab98ad660a8f192bc6fbf2556077dd1089509bf4424e2"
+      },
+      {
+        "Idiophones/Struck Idiophones/Glockenspiel/glock_medium_C5_01.wav": "635f898e0bcb6975b96b18efd9c896f6f1b97ff12174a339ada4814e49675660"
+      },
+      {
+        "Idiophones/Struck Idiophones/Glockenspiel/glock_loud_C5_01.wav": "b28baea01b6028e061e5cc978fca70f9062af6a59d155b0fe55e54ec89f42c07"
+      }
+    ],
+    "91": [
+      {
+        "Idiophones/Struck Idiophones/Glockenspiel/glock_soft_G5_01.wav": "73f6a6de89291d0292b303d641444de5e6e1561881f09f6cf20d77f245f7bec3"
+      },
+      {
+        "Idiophones/Struck Idiophones/Glockenspiel/glock_medium_G5_01.wav": "7045c0ef7260e2f1ad11a64406cf7575ed898d1207a91104d33d78caefac63e4"
+      },
+      {
+        "Idiophones/Struck Idiophones/Glockenspiel/glock_loud_G5_01.wav": "8aaf97481ef2582c14ef0382ec54c17c1b0a2f901a42976c332bac20fadd74a2"
+      }
+    ],
+    "96": [
+      {
+        "Idiophones/Struck Idiophones/Glockenspiel/glock_soft_C6_01.wav": "e0fdb3a134ee828530c654db7f94b04f94272984938875b0d5535ec40c658324"
+      },
+      {
+        "Idiophones/Struck Idiophones/Glockenspiel/glock_medium_C6_01.wav": "e942cbf502cf6731df2925945fe3234c876cb63f047d91007b6929887f9e4904"
+      },
+      {
+        "Idiophones/Struck Idiophones/Glockenspiel/glock_loud_C6_01.wav": "7ca228de549d54770f90bb125e23edcd1dc06cec2b9e1f452661720262f0ecd0"
+      }
+    ],
+    "103": [
+      {
+        "Idiophones/Struck Idiophones/Glockenspiel/glock_soft_G6_01.wav": "b4407b60c2dff43a3a80fe5231beed95caad4d9b8f3f9cdbd80a27642207f35d"
+      },
+      {
+        "Idiophones/Struck Idiophones/Glockenspiel/glock_medium_G6_01.wav": "a2ba94e59119cd5272c1161fc8b8fbfb94c7b44de45a9a6cc5973b1c332103af"
+      },
+      {
+        "Idiophones/Struck Idiophones/Glockenspiel/glock_loud_G#6_01.wav": "7649dda2c67decfcf7a8b98b5225c1b2693a191713d4bb83d4e0afa8b88e51c6"
+      }
+    ],
+    "108": [
+      {
+        "Idiophones/Struck Idiophones/Glockenspiel/glock_soft_C7_03.wav": "68d823a0deffef138d4ed583bd027b9932643a630064274e73d67a644385be4c"
+      },
+      {
+        "Idiophones/Struck Idiophones/Glockenspiel/glock_medium_C7_01.wav": "b2ecbe0e60c983bbfaa49a1f45f8a11559f7dba27b8c8a032eb2cb7366a36910"
+      },
+      {
+        "Idiophones/Struck Idiophones/Glockenspiel/glock_loud_C7_01.wav": "d9410b4cd52c1b5eb458098d9f8e7685d6dc12d512ee32db378f19d04f2b1f4b"
+      }
+    ]
+  },
+  "marimba": {
+    "41": [
+      {
+        "Idiophones/Struck Idiophones/Marimba/Marimba_hit_Outrigger_F1_soft_01.wav": "eadaeb8bd491b3161197478119be60771e0e1d8620d4848e39595976f9c9c998"
+      },
+      {
+        "Idiophones/Struck Idiophones/Marimba/Marimba_hit_Outrigger_F1_med_01.wav": "484de6300831ebb267a867a4c435567bacfb77aed953f317fde5b1c312bafac4"
+      },
+      {
+        "Idiophones/Struck Idiophones/Marimba/Marimba_hit_Outrigger_F1_loud_01.wav": "c5cb5ce59540b0a23628a919e90153a6cee9bb35325b056e0710c12b64f0b193"
+      }
+    ],
+    "48": [
+      {
+        "Idiophones/Struck Idiophones/Marimba/Marimba_hit_Outrigger_C2_soft_01.wav": "5fd3c75ab7eafebc24a693793e2c4404922dfad37d8dd9bf80e8ca483500ed80"
+      },
+      {
+        "Idiophones/Struck Idiophones/Marimba/Marimba_hit_Outrigger_C2_med_01.wav": "fd9c329513ed9d54c36174bbe45add471a80ffad411c686428bbf0bbc0121438"
+      },
+      {
+        "Idiophones/Struck Idiophones/Marimba/Marimba_hit_Outrigger_C2_loud_01.wav": "bfad3b0e57d04c31e6079aba11fb0a6c5c84627fd4bc46e4e0923663586c460c"
+      }
+    ],
+    "55": [
+      {
+        "Idiophones/Struck Idiophones/Marimba/Marimba_hit_Outrigger_G2_soft_01.wav": "bb41b6fce6b5cf73086480754f83a4b33ae61a7e6f19c7e7ee3b01d0171e7f63"
+      },
+      {
+        "Idiophones/Struck Idiophones/Marimba/Marimba_hit_Outrigger_G2_med_01.wav": "e9c2d33b9f50f0689b349dc9aee20a5b621961cf8294abb5ac4ba5a4674bd7c2"
+      },
+      {
+        "Idiophones/Struck Idiophones/Marimba/Marimba_hit_Outrigger_G2_loud_01.wav": "3bd173f56481e537c3489a94d1e4dd59c304f9f98679c7c90890fc9f5795c25d"
+      }
+    ],
+    "59": [
+      {
+        "Idiophones/Struck Idiophones/Marimba/Marimba_hit_Outrigger_B2_soft_01.wav": "10e4a47853920c93423fd72f224e46bf1bce60319d5e7ae501d1b8431ec7d78a"
+      },
+      {
+        "Idiophones/Struck Idiophones/Marimba/Marimba_hit_Outrigger_B2_med_01.wav": "4d0ffc47858d0c4545191eef3240d470c40df1c090841c0fb2ae2f47900794ee"
+      },
+      {
+        "Idiophones/Struck Idiophones/Marimba/Marimba_hit_Outrigger_B2_loud_01.wav": "a329138008daae1c03652822d7079c0e1e9941071b8c22195e1985f0c685fdeb"
+      }
+    ],
+    "65": [
+      {
+        "Idiophones/Struck Idiophones/Marimba/Marimba_hit_Outrigger_F3_soft_01.wav": "6eb7ccf5fa10b1bdaf10f0cc7a50d8c42ef086636a9e88c6527fb3af58e5ee1f"
+      },
+      {
+        "Idiophones/Struck Idiophones/Marimba/Marimba_hit_Outrigger_F3_med_01.wav": "a493b31ac2e588ed961c522a66b790acc584b59a08918bd7193d6e6fa8df4756"
+      },
+      {
+        "Idiophones/Struck Idiophones/Marimba/Marimba_hit_Outrigger_F3_loud_01.wav": "379e749add43b12959fae06cc272f1871899cc05460faf41ead77b93e5d01843"
+      }
+    ],
+    "72": [
+      {
+        "Idiophones/Struck Idiophones/Marimba/Marimba_hit_Outrigger_C4_soft_01.wav": "4d03d005166e8b366e6a983b7a4a89e0847e1d58a6d34dda35ddf74289cace94"
+      },
+      {
+        "Idiophones/Struck Idiophones/Marimba/Marimba_hit_Outrigger_C4_med_01.wav": "3e88c006eef05e8f7891f8f6027042006199a4ec3b53a0ad7308f9782a52d4df"
+      },
+      {
+        "Idiophones/Struck Idiophones/Marimba/Marimba_hit_Outrigger_C4_loud_01.wav": "4af539d47a452d7fad26e171b1c8adcca272cee97191f040d192680462c880b8"
+      }
+    ],
+    "79": [
+      {
+        "Idiophones/Struck Idiophones/Marimba/Marimba_hit_Outrigger_G4_soft_01.wav": "d3e23f018b091a60d91c3c93b38b605d02a9e26c7cf5830ffb866cfe84130cd0"
+      },
+      {
+        "Idiophones/Struck Idiophones/Marimba/Marimba_hit_Outrigger_G4_med_01.wav": "278e738d8214cdc192e63c3350b1e464a72c86dc135ddf0c5ce035569be66c71"
+      },
+      {
+        "Idiophones/Struck Idiophones/Marimba/Marimba_hit_Outrigger_G4_loud_01.wav": "36f39f9f24789001add2b4c440defb7641178b0e8449c5cb7f1960bccaf0aaaf"
+      }
+    ],
+    "83": [
+      {
+        "Idiophones/Struck Idiophones/Marimba/Marimba_hit_Outrigger_B4_soft_01.wav": "278f5123442162e7946fa68a48ed650e3838b1ddcd3e2173d3ea69f30079c534"
+      },
+      {
+        "Idiophones/Struck Idiophones/Marimba/Marimba_hit_Outrigger_B4_med_01.wav": "d676b76e3850d85333c85b1fc77d20f4524ff2e9e6f03551f52c5b22fbe8ab30"
+      },
+      {
+        "Idiophones/Struck Idiophones/Marimba/Marimba_hit_Outrigger_B4_loud_01.wav": "d04aed26222822d14435fa61b88cdcce95606a5e94bb5e7167d266875343a39c"
+      }
+    ],
+    "89": [
+      {
+        "Idiophones/Struck Idiophones/Marimba/Marimba_hit_Outrigger_F5_soft_01.wav": "f98ea1bd715aee0091ec8eaf61c9fc3c96440f403e9d32ec33f194fb70d9938c"
+      },
+      {
+        "Idiophones/Struck Idiophones/Marimba/Marimba_hit_Outrigger_F5_med_01.wav": "430da3d4f0a323838b7495d9cc5a98bc3829e2f11be11335af526a48ea88b8e6"
+      },
+      {
+        "Idiophones/Struck Idiophones/Marimba/Marimba_hit_Outrigger_F5_loud_01.wav": "a434c15978b2ea4b8921feeb3fd1f177447324d06c177801e0e46c12a97abc86"
+      }
+    ],
+    "96": [
+      {
+        "Idiophones/Struck Idiophones/Marimba/Marimba_hit_Outrigger_C6_soft_01.wav": "55d5793308bb10feaf3c1e341c0e4e4dbf8ce7fbea805e118b55177389ec3a09"
+      },
+      {
+        "Idiophones/Struck Idiophones/Marimba/Marimba_hit_Outrigger_C6_med_01.wav": "d93fc6f7b399ac28d1ecf91987e9eb55b34024c6033b7f0e3aaf35f49d51a2f2"
+      },
+      {
+        "Idiophones/Struck Idiophones/Marimba/Marimba_hit_Outrigger_C6_loud_01.wav": "2e42b1b6f6923f32e3daadc12b063e94d15af20fa410ddcb267eb906fd6e0e89"
+      }
+    ]
+  },
+  "tubularbells": {
+    "60": [
+      {
+        "Idiophones/Struck Idiophones/Tubular Bells 2/TB_hit_C4_v2_1.wav": "a0a3cb432ed46c166ee5228c67b8a8a88a06fe24550a5b954547ef1528ffb0fd"
+      },
+      {
+        "Idiophones/Struck Idiophones/Tubular Bells 2/TB_hit_C4_v4_1.wav": "d11d52910e0fc03c348bec0b0969960d737a6fdd3fa7380804f5751959e422c2"
+      }
+    ],
+    "62": [
+      {
+        "Idiophones/Struck Idiophones/Tubular Bells 2/TB_hit_D4_v2_1.wav": "b1cfe7ba1e981f1d39487d4be03876c7ed932dd0e299444b1550279ef9f08d05"
+      },
+      {
+        "Idiophones/Struck Idiophones/Tubular Bells 2/TB_hit_D4_v4_2.wav": "4b496c05b345b33241342726237218b9c466f958bce36d95a504da21396e1694"
+      }
+    ],
+    "64": [
+      {
+        "Idiophones/Struck Idiophones/Tubular Bells 2/TB_hit_E4_v2_1.wav": "e1d7ae40d1d8632dbd44b6b6e1b32f3978e7bc52a22126919263dccf171c218d"
+      },
+      {
+        "Idiophones/Struck Idiophones/Tubular Bells 2/TB_hit_E4_v4_1.wav": "0bc73d5d044c3b43608a0f94e0658b46ce74da301186c304c8a673838cd78ca4"
+      }
+    ],
+    "65": [
+      {
+        "Idiophones/Struck Idiophones/Tubular Bells 2/TB_hit_F4_v2_2.wav": "ca9d6627163e6f638a4e353d13c9ef11ea5f355436ee4e04a55103cfb840e645"
+      },
+      {
+        "Idiophones/Struck Idiophones/Tubular Bells 2/TB_hit_F4_v4_1.wav": "e2b2e695b67d845ee23cf8cf9c47754906a1d884f892065765ee0a47cc2cd6ef"
+      }
+    ],
+    "67": [
+      {
+        "Idiophones/Struck Idiophones/Tubular Bells 2/TB_hit_G4_v2_1.wav": "6e7d2c65a88cc22203f25af7da82a1e075b5a702b52d043a80cce083b0bf50d3"
+      },
+      {
+        "Idiophones/Struck Idiophones/Tubular Bells 2/TB_hit_G4_v4_1.wav": "de3df68f1dd86e71819de9c3a8284d5b5b11650e6f1c37483f505f86aa07cf68"
+      }
+    ],
+    "69": [
+      {
+        "Idiophones/Struck Idiophones/Tubular Bells 2/TB_hit_A4_v2_1.wav": "1adb591ce8d5cf491a7e2a9fb9c2a4bc8ad6dd9f19f73e09e228f4ee1d1097d4"
+      },
+      {
+        "Idiophones/Struck Idiophones/Tubular Bells 2/TB_hit_A4_v4_1.wav": "1767a647f2f8d5ac52f69c67692335f5718eedd2bce68106472f8b1ebacba9d0"
+      }
+    ],
+    "71": [
+      {
+        "Idiophones/Struck Idiophones/Tubular Bells 2/TB_hit_B4_v2_1.wav": "4442f49d2484136651bcb87759e3406f474b949d450390db89517ae1a695d8f3"
+      },
+      {
+        "Idiophones/Struck Idiophones/Tubular Bells 2/TB_hit_B4_v4_1.wav": "46dd90b325c971e8a37a9282e143da8cf457dfee1650276ba47b40480e74538f"
+      }
+    ],
+    "72": [
+      {
+        "Idiophones/Struck Idiophones/Tubular Bells 2/TB_hit_C5_v2_1.wav": "816b398d78d7bb0881c88e64ba781aaec4a1816495401f9ff4674854f4b70bec"
+      },
+      {
+        "Idiophones/Struck Idiophones/Tubular Bells 2/TB_hit_C5_v4_1.wav": "6ffc24c2ac7fba7158cd05ea0489bf4695a72388f45726c8fe68c4320a608661"
+      }
+    ],
+    "74": [
+      {
+        "Idiophones/Struck Idiophones/Tubular Bells 2/TB_hit_D5_v2_2.wav": "9d788db2ad32fabb9d8479560f24444b05e0e4169f17c8eb7c312d954f6151a7"
+      },
+      {
+        "Idiophones/Struck Idiophones/Tubular Bells 2/TB_hit_D5_v4_1.wav": "d318b3ae041debbaf8205ddca22c6d2bc0b5cc435fa4ec5d7ea26e36158ea707"
+      }
+    ],
+    "76": [
+      {
+        "Idiophones/Struck Idiophones/Tubular Bells 2/TB_hit_E5_v2_1.wav": "441d548b7feea9262dba6b1bc60a31e147e1f5f10d685bfa55c8114998215cce"
+      },
+      {
+        "Idiophones/Struck Idiophones/Tubular Bells 2/TB_hit_E5_v4_2.wav": "c4da2e348ffce8859213013ad839b5710300141368749cf380e1ecb76c2212d9"
+      }
+    ],
+    "77": [
+      {
+        "Idiophones/Struck Idiophones/Tubular Bells 2/TB_hit_F5_v2_2.wav": "34736a3a68fad88dde3ff7d04613bdbc1ba7be0804b039fc07312089e5cb1c44"
+      },
+      {
+        "Idiophones/Struck Idiophones/Tubular Bells 2/TB_hit_F5_v4_1.wav": "73092de8cf6e23ee4b4d1e0ad8df28743b7ec3c04de3afe48f1c01f7d1ebd2bc"
+      }
+    ]
+  },
+  "vibraphone": {
+    "53": [
+      {
+        "Idiophones/Struck Idiophones/Vibraphone/Soft Mallets/Vibes_soft_F2_v1_rr1_Main.wav": "df5cfcc72af80fac2191300d09922474c4ac25c5cbc43ff387953d607f7c1320"
+      },
+      {
+        "Idiophones/Struck Idiophones/Vibraphone/Soft Mallets/Vibes_soft_F2_v2_rr1_Main.wav": "14c3f7a2492f6a87aecd6463611bbbbfe2094383bfa267a2df67f94766e00df5"
+      }
+    ],
+    "57": [
+      {
+        "Idiophones/Struck Idiophones/Vibraphone/Soft Mallets/Vibes_soft_A2_v1_rr1_Main.wav": "b6e23a94322107d0ab884d7c38e51be538eb45f613c6a24e980c2261151bed75"
+      },
+      {
+        "Idiophones/Struck Idiophones/Vibraphone/Soft Mallets/Vibes_soft_A2_v2_rr1_Main.wav": "683d2b5a9ece5e5bcf421a9ae62d74e5004b40493e1b5893f125bb96fd52cb64"
+      }
+    ],
+    "60": [
+      {
+        "Idiophones/Struck Idiophones/Vibraphone/Soft Mallets/Vibes_soft_C3_v1_rr2_Main.wav": "1dda9a4c3205c365345d66dcb68c8e09c0dca76a310b8fe8108e43c7e8c1cd0a"
+      },
+      {
+        "Idiophones/Struck Idiophones/Vibraphone/Soft Mallets/Vibes_soft_C3_v2_rr1_Main.wav": "83950902ab4323f372bbf81b924fc05c6bd0ea42c9742db44464d562c20414bf"
+      }
+    ],
+    "64": [
+      {
+        "Idiophones/Struck Idiophones/Vibraphone/Soft Mallets/Vibes_soft_E3_v1_rr2_Main.wav": "620a241017d0de0e6cb789c97d439401f25d659d08f753746690632e71de8f0b"
+      },
+      {
+        "Idiophones/Struck Idiophones/Vibraphone/Soft Mallets/Vibes_soft_E3_v2_rr1_Main.wav": "268f0a703ca5e394533913bce3760e8c06661a5d72841601ade887ea72a00312"
+      }
+    ],
+    "67": [
+      {
+        "Idiophones/Struck Idiophones/Vibraphone/Soft Mallets/Vibes_soft_G3_v1_rr1_Main.wav": "9b479e4c84fb1caafba8c1c106a8922cea20bba81c37d65f93afae339626767f"
+      },
+      {
+        "Idiophones/Struck Idiophones/Vibraphone/Soft Mallets/Vibes_soft_G3_v2_rr1_Main.wav": "ecd350b0fec96ce465a185c44a9c3b2ee966d6b56784c27c17d42e9b5d887882"
+      }
+    ],
+    "71": [
+      {
+        "Idiophones/Struck Idiophones/Vibraphone/Soft Mallets/Vibes_soft_B3_v1_rr1_Main.wav": "7edfbd70f93781d2cbb17c2fc8befe474de9987c6353db2358af4e13a0269345"
+      },
+      {
+        "Idiophones/Struck Idiophones/Vibraphone/Soft Mallets/Vibes_soft_B3_v2_rr1_Main.wav": "9d2466c4d3375f2eb24c57f17e15736052a5492d6c84b876c1d0a4997eea99a0"
+      }
+    ],
+    "74": [
+      {
+        "Idiophones/Struck Idiophones/Vibraphone/Soft Mallets/Vibes_soft_D4_v1_rr1_Main.wav": "daedf613863d4de0a383d66b2db6ab9ffd8dc492d16ff7d735cf3b3107046a26"
+      },
+      {
+        "Idiophones/Struck Idiophones/Vibraphone/Soft Mallets/Vibes_soft_D4_v2_rr1_Main.wav": "aa5626038a653de08057e1dae8a7160b12f2ce26c85a525bc545b8d14843ce80"
+      }
+    ],
+    "77": [
+      {
+        "Idiophones/Struck Idiophones/Vibraphone/Soft Mallets/Vibes_soft_F4_v1_rr1_Main.wav": "95b7d6eeb71d77cce607c0c52b0a6dfd23d0eeedc2eb393fb9a6c5a5768f4aa5"
+      },
+      {
+        "Idiophones/Struck Idiophones/Vibraphone/Soft Mallets/Vibes_soft_F4_v2_rr1_Main.wav": "76c2813ea1e87870dfbf3035360af46aee54214eda5e95b03bffb83f64a89b1c"
+      }
+    ],
+    "81": [
+      {
+        "Idiophones/Struck Idiophones/Vibraphone/Soft Mallets/Vibes_soft_A4_v1_rr1_Main.wav": "48e942290a982768d7a0038e28a76a99cb666673518b29ebdc55de5e1491025f"
+      },
+      {
+        "Idiophones/Struck Idiophones/Vibraphone/Soft Mallets/Vibes_soft_A4_v2_rr1_Main.wav": "fb507c5cb2f2023289fdf1384092f3c5e13f03a2b5b1c39f6792cc57aa77d58d"
+      }
+    ],
+    "84": [
+      {
+        "Idiophones/Struck Idiophones/Vibraphone/Soft Mallets/Vibes_soft_C5_v1_rr1_Main.wav": "be995c1164dcbbcf83688d095864a4abd0feaa68b71d1d2e78c35f62461fc03b"
+      },
+      {
+        "Idiophones/Struck Idiophones/Vibraphone/Soft Mallets/Vibes_soft_C5_v2_rr1_Main.wav": "129c5661e386f3c08a4f777c108815f174d96e02f5fb4b4026a9437905327847"
+      }
+    ],
+    "88": [
+      {
+        "Idiophones/Struck Idiophones/Vibraphone/Soft Mallets/Vibes_soft_E5_v1_rr1_Main.wav": "d2a9412550115bfdc4e1087cad3cd6e9d8146c1f4a91bf47f60aa7936c5f5dbe"
+      },
+      {
+        "Idiophones/Struck Idiophones/Vibraphone/Soft Mallets/Vibes_soft_E5_v2_rr1_Main.wav": "7e854b01269cd206cd863025c5b61416bba90362fa965597a7b174851d07648e"
+      }
+    ]
+  },
+  "xylophone": {
+    "67": [
+      {
+        "Idiophones/Struck Idiophones/Xylophone/Medium Mallets/Xylo_Medium_G3_pp_01_far.wav": "71aed638f20118b13a1e0e282cc77b51fa45c63ab83f08142d6f258521adc581"
+      },
+      {
+        "Idiophones/Struck Idiophones/Xylophone/Medium Mallets/Xylo_Medium_G3_ff_01_far.wav": "7fd42d4a659886367b7a54275e4050328385294e680de33eba5ee0007e53eb7c"
+      }
+    ],
+    "72": [
+      {
+        "Idiophones/Struck Idiophones/Xylophone/Medium Mallets/Xylo_Medium_C4_pp_01_far.wav": "bea188b7a606c5e75ce78fb5d2b81643899caa7634e9b44afe326257261bb7ec"
+      },
+      {
+        "Idiophones/Struck Idiophones/Xylophone/Medium Mallets/Xylo_Medium_C4_ff_01_far.wav": "ef8650516f0734369c5f409f726315db13544e508f59cb82cf46f4206c10518d"
+      }
+    ],
+    "79": [
+      {
+        "Idiophones/Struck Idiophones/Xylophone/Medium Mallets/Xylo_Medium_G4_pp_01_far.wav": "32157b9952f62c45db97546734e2a31069de29397702694cb1f6664b231803df"
+      },
+      {
+        "Idiophones/Struck Idiophones/Xylophone/Medium Mallets/Xylo_Medium_G4_ff_01_far.wav": "f7e72d629db9b1f7d37b050cc1abf18bbde9629d616c91647d7abe5d7fb249b8"
+      }
+    ],
+    "84": [
+      {
+        "Idiophones/Struck Idiophones/Xylophone/Medium Mallets/Xylo_Medium_C5_pp_01_far.wav": "cd9c4e1400e26d1e69806989b1b69b8d49f93466cca7c26dc370bfabcbf031f5"
+      },
+      {
+        "Idiophones/Struck Idiophones/Xylophone/Medium Mallets/Xylo_Medium_C5_ff_01_far.wav": "b2ceeb64877d9975afbdf2fafb8892c416ac760c63bb2bc544007ef2331d35fd"
+      }
+    ],
+    "91": [
+      {
+        "Idiophones/Struck Idiophones/Xylophone/Medium Mallets/Xylo_Medium_G5_pp_01_far.wav": "74c7cf3c4ddba750a89ca168cb748aec24229ff5154bc212ce1fb6d424697814"
+      },
+      {
+        "Idiophones/Struck Idiophones/Xylophone/Medium Mallets/Xylo_Medium_G5_ff_01_far.wav": "d5b45edd0c164356c0425b663b9307bbb77a647ba7554423c6a8aa455ac8b2b3"
+      }
+    ],
+    "96": [
+      {
+        "Idiophones/Struck Idiophones/Xylophone/Medium Mallets/Xylo_Medium_C6_pp_01_far.wav": "cd255a44972d733dd8d21a0244297e1ff1ca0482a828474923a25ddadd695c45"
+      },
+      {
+        "Idiophones/Struck Idiophones/Xylophone/Medium Mallets/Xylo_Medium_C6_ff_01_far.wav": "183d04381c44705f65c3750383f28695f4b2576311ace8fdbe567134f416ff27"
+      }
+    ],
+    "103": [
+      {
+        "Idiophones/Struck Idiophones/Xylophone/Medium Mallets/Xylo_Medium_G6_pp_01_far.wav": "cf9d1796ab4a2cb182d1325af53e4090d77970d2d552cb448be13b97ee6e5bbf"
+      },
+      {
+        "Idiophones/Struck Idiophones/Xylophone/Medium Mallets/Xylo_Medium_G6_ff_01_far.wav": "8d46e7cb1d2f61f466458f042bd20ce6086802a2396cfc1dab13a5d72232d8bf"
+      }
+    ],
+    "108": [
+      {
+        "Idiophones/Struck Idiophones/Xylophone/Medium Mallets/Xylo_Medium_C7_pp_01_far.wav": "158cad742278f85a1e76b2fc6abc5a6415fd8427c380eb896b8c1cac54fea31e"
+      },
+      {
+        "Idiophones/Struck Idiophones/Xylophone/Medium Mallets/Xylo_Medium_C7_ff_01_far.wav": "f922a9ca996341c3cd6d54d3f3c569812e5c4c3325b1bb19de503b113b9a9197"
+      }
+    ]
+  },
+  "timpani": {
+    "41": [
+      {
+        "Membranophones/Struck Membranophones/Timpani 1/Hit/Timpani1_Hit_v2_rr1_Sum.wav": "cb04c9f4ab7f59442076f3cebe78696e38165abace51b0a99829ec03cc95a5f3",
+        "Membranophones/Struck Membranophones/Timpani 1/Hit/Timpani1_Hit_v2_rr2_Sum.wav": "ad3887d4186d2d3c7fce01b0b195db1061cdde50555ea3a6260332445238bccd"
+      },
+      {
+        "Membranophones/Struck Membranophones/Timpani 1/Hit/Timpani1_Hit_v3_rr3_Sum.wav": "25455f78f6a4dbbc9b26dad2e1896a4707f87eab458a55334b66e85bf05d0556",
+        "Membranophones/Struck Membranophones/Timpani 1/Hit/Timpani1_Hit_v3_rr4_Sum.wav": "168ec4041ddacc8e3b7053acd52bc2ecd5dc4700538dd981a2adc14646f7f818"
+      },
+      {
+        "Membranophones/Struck Membranophones/Timpani 1/Hit/Timpani1_Hit_v4_rr1_Sum.wav": "b51d81444425e1ba0c09d94dbdc384a8cd4b4681c42959cc8676ccaf6d6ea793",
+        "Membranophones/Struck Membranophones/Timpani 1/Hit/Timpani1_Hit_v4_rr2_Sum.wav": "0c965885fc0d1545d89fd70e93e35b53b6e64cc5c07fe174c092c7fe36ddb5a4"
+      }
+    ],
+    "47": [
+      {
+        "Membranophones/Struck Membranophones/Timpani 1/Hit/Timpani2_Hit_v2_rr1_Sum.wav": "09b65502794713d4956e0775a3c490a9ae843ab5ff5184d9f5496d4ad2937927",
+        "Membranophones/Struck Membranophones/Timpani 1/Hit/Timpani2_Hit_v2_rr2_Sum.wav": "8f3c4426e03af874f66b1b201b35b20f5764df0af5739b5e1fb748503b3ee84e"
+      },
+      {
+        "Membranophones/Struck Membranophones/Timpani 1/Hit/Timpani2_Hit_v3_rr1_Sum.wav": "69e5d604effd3f29c86117d22ad2335f73e43f5d47868dc57d8fa593975ee241",
+        "Membranophones/Struck Membranophones/Timpani 1/Hit/Timpani2_Hit_v3_rr2_Sum.wav": "828019517a0475cb9b42d1e40e2cb0a62159f3a9de1d67a5c238f3687e41761e"
+      },
+      {
+        "Membranophones/Struck Membranophones/Timpani 1/Hit/Timpani2_Hit_v4_rr1_Sum.wav": "b737b4bde0c2f54f57866ea7cdce79bc2e67162e37906a6820614fbc57324940",
+        "Membranophones/Struck Membranophones/Timpani 1/Hit/Timpani2_Hit_v4_rr2_Sum.wav": "d2a6e02a97f484147ab52e779477398e9a91a408fe455df7ff203996dd3adc81"
+      }
+    ],
+    "50": [
+      {
+        "Membranophones/Struck Membranophones/Timpani 1/Hit/Timpani3_Hit_v2_rr1_Sum.wav": "1bb344850cf9d3e3aea46743adeb6a7a2ab5dd7c5e34d3ac068c761cfcdb67e2",
+        "Membranophones/Struck Membranophones/Timpani 1/Hit/Timpani3_Hit_v2_rr2_Sum.wav": "c345c49ffaea9130ccdd4f161f0031f33a352a24a077b778bbcafd8d575a9a19"
+      },
+      {
+        "Membranophones/Struck Membranophones/Timpani 1/Hit/Timpani3_Hit_v3_rr1_Sum.wav": "46cd2ba3798f9e3a6be515b13dbc37d2ef65c82afb0d0e9e34121e4524bfcd3a",
+        "Membranophones/Struck Membranophones/Timpani 1/Hit/Timpani3_Hit_v3_rr2_Sum.wav": "8eb961265ed1e07249dd2fc164f20b82f3e544c3e19ab3c9efef43a51e1c9575"
+      },
+      {
+        "Membranophones/Struck Membranophones/Timpani 1/Hit/Timpani3_Hit_v4_rr1_Sum.wav": "59a58eb828dc109e3cc7b7744a0f84e47182cadf2cf548a0c0b94ae5581cdc60",
+        "Membranophones/Struck Membranophones/Timpani 1/Hit/Timpani3_Hit_v4_rr2_Sum.wav": "cd85951fa4e74ce9128bc10c58365538b041d71dd28de21ac21048ab7a8f37dd"
+      }
+    ],
+    "52": [
+      {
+        "Membranophones/Struck Membranophones/Timpani 1/Hit/Timpani4_Hit_v2_rr1_Sum.wav": "b056686de44c87fd32dd7ea62351e35e1fd694d4dd922f104c9f338b2d587d5e",
+        "Membranophones/Struck Membranophones/Timpani 1/Hit/Timpani4_Hit_v2_rr2_Sum.wav": "33e18aab1d619a483f376b7d7dcea9ebfeee9da72966ca4ac851cbc686b83ace"
+      },
+      {
+        "Membranophones/Struck Membranophones/Timpani 1/Hit/Timpani4_Hit_v3_rr1_Sum.wav": "05170757d30297aa680bfbc082c6e438deb1d1d72c5e757610d0b1bbd525968f",
+        "Membranophones/Struck Membranophones/Timpani 1/Hit/Timpani4_Hit_v3_rr2_Sum.wav": "ff4a34bdf6c98489dbe496c92671020bac7b3e92331f310fc8542085fb75d014"
+      },
+      {
+        "Membranophones/Struck Membranophones/Timpani 1/Hit/Timpani4_Hit_v4_rr1_Sum.wav": "71161169062458913095b6d87d0eacb1bc344622e28832fef9458c7f142c8860",
+        "Membranophones/Struck Membranophones/Timpani 1/Hit/Timpani4_Hit_v4_rr2_Sum.wav": "fa78ee249f1011bf5a66522bfa8387eb0cc952a637701fc924ed98e0a9b51600"
+      }
+    ],
+    "55": [
+      {
+        "Membranophones/Struck Membranophones/Timpani 1/Hit/Timpani5_Hit_v2_rr1_Sum.wav": "e87703aecdb6a2633dcf3527a44815b4a1e071d890f251e42ad15d776aa9a979",
+        "Membranophones/Struck Membranophones/Timpani 1/Hit/Timpani5_Hit_v2_rr2_Sum.wav": "53860981d8239103e8b55386a7181c8e93f36f39705e4e87a988c64ce0beecf3"
+      },
+      {
+        "Membranophones/Struck Membranophones/Timpani 1/Hit/Timpani5_Hit_v3_rr1_Sum.wav": "da8212316bb05e3c06c730d6a67ae4b3c8ed90ca5ec8c52410cb9d0cde1bddb4",
+        "Membranophones/Struck Membranophones/Timpani 1/Hit/Timpani5_Hit_v3_rr2_Sum.wav": "e1195b473349412495d9c398840dc19b3fb1bf7530b4b85ab78a6d448caa9c40"
+      },
+      {
+        "Membranophones/Struck Membranophones/Timpani 1/Hit/Timpani5_Hit_v4_rr1_Sum.wav": "520bcf3b2f5d974076d0eb0eb3ba5201de0be5098860e9d752c6deaa295ae3ba",
+        "Membranophones/Struck Membranophones/Timpani 1/Hit/Timpani5_Hit_v4_rr2_Sum.wav": "1f34a78ec7d5ce9f1a5ded7ccffd04da806507f43503b6ba9f380d315623a6ce"
+      }
+    ]
+  }
+}

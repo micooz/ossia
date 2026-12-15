@@ -65,7 +65,7 @@ fn chamber_instruments_resolve_by_name_and_program_without_changing_other_banks(
         assert!(bank.compatible_with(SampleInstrument::Violin));
         assert!(!bank.compatible_with(SampleInstrument::Drums));
     }
-    for other in [32, 44, 45, 47, 50, 59, 61, 69, 74, 75] {
+    for other in [10, 15, 32, 44, 45, 50, 59, 61, 69, 74, 75] {
         assert_eq!(program_sample_instrument(other), None);
     }
 }
@@ -73,9 +73,16 @@ fn chamber_instruments_resolve_by_name_and_program_without_changing_other_banks(
 #[test]
 fn orchestral_sounds_match_concert_programs_and_localized_names() {
     for (program, key, label) in [
+        (8, "celesta", "钢片琴"),
+        (9, "glockenspiel", "钟琴"),
+        (11, "vibraphone", "颤音琴"),
+        (12, "marimba", "马林巴琴"),
+        (13, "xylophone", "木琴"),
+        (14, "tubularbells", "管钟"),
         (41, "viola", "中提琴"),
         (43, "contrabass", "低音提琴"),
         (46, "harp", "竖琴"),
+        (47, "timpani", "定音鼓"),
         (48, "strings", "弦乐合奏"),
         (49, "strings", "弦乐合奏"),
         (56, "trumpet", "小号"),

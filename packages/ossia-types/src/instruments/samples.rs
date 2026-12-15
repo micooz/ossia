@@ -25,6 +25,13 @@ pub enum SampleInstrument {
     Trumpet,
     Trombone,
     Tuba,
+    Celesta,
+    Timpani,
+    Glockenspiel,
+    Xylophone,
+    Marimba,
+    Vibraphone,
+    TubularBells,
     Drums,
 }
 
@@ -49,6 +56,13 @@ impl SampleInstrument {
         Self::Trumpet,
         Self::Trombone,
         Self::Tuba,
+        Self::Celesta,
+        Self::Timpani,
+        Self::Glockenspiel,
+        Self::Xylophone,
+        Self::Marimba,
+        Self::Vibraphone,
+        Self::TubularBells,
         Self::Drums,
     ];
 
@@ -83,6 +97,13 @@ impl SampleInstrument {
             Self::Trumpet => "trumpet",
             Self::Trombone => "trombone",
             Self::Tuba => "tuba",
+            Self::Celesta => "celesta",
+            Self::Timpani => "timpani",
+            Self::Glockenspiel => "glockenspiel",
+            Self::Xylophone => "xylophone",
+            Self::Marimba => "marimba",
+            Self::Vibraphone => "vibraphone",
+            Self::TubularBells => "tubularbells",
             Self::Drums => "drums",
         }
     }
@@ -117,6 +138,15 @@ pub fn sample_for_name(name: &str) -> Option<SampleInstrument> {
         "trumpet" | "小号" => Some(SampleInstrument::Trumpet),
         "trombone" | "tenor trombone" | "长号" => Some(SampleInstrument::Trombone),
         "tuba" | "大号" => Some(SampleInstrument::Tuba),
+        "celesta" | "celeste" | "钢片琴" => Some(SampleInstrument::Celesta),
+        "timpani" | "kettledrums" | "定音鼓" => Some(SampleInstrument::Timpani),
+        "glockenspiel" | "钟琴" => Some(SampleInstrument::Glockenspiel),
+        "xylophone" | "木琴" => Some(SampleInstrument::Xylophone),
+        "marimba" | "马林巴" | "马林巴琴" => Some(SampleInstrument::Marimba),
+        "vibraphone" | "颤音铁琴" | "颤音琴" => Some(SampleInstrument::Vibraphone),
+        "tubular bells" | "tubularbells" | "管钟琴" | "管钟" => {
+            Some(SampleInstrument::TubularBells)
+        }
         "piano" | "acoustic grand" | "acoustic grand piano" | "钢琴" => {
             Some(SampleInstrument::Piano)
         }
@@ -128,12 +158,19 @@ pub fn sample_for_name(name: &str) -> Option<SampleInstrument> {
 pub fn sample_for_program(program: u8) -> Option<SampleInstrument> {
     match program {
         0..=7 => Some(SampleInstrument::Piano),
+        8 => Some(SampleInstrument::Celesta),
+        9 => Some(SampleInstrument::Glockenspiel),
+        11 => Some(SampleInstrument::Vibraphone),
+        12 => Some(SampleInstrument::Marimba),
+        13 => Some(SampleInstrument::Xylophone),
+        14 => Some(SampleInstrument::TubularBells),
         24 | 25 => Some(SampleInstrument::Guitar),
         40 => Some(SampleInstrument::Violin),
         41 => Some(SampleInstrument::Viola),
         42 => Some(SampleInstrument::Cello),
         43 => Some(SampleInstrument::Contrabass),
         46 => Some(SampleInstrument::Harp),
+        47 => Some(SampleInstrument::Timpani),
         48 | 49 => Some(SampleInstrument::Strings),
         56 => Some(SampleInstrument::Trumpet),
         57 => Some(SampleInstrument::Trombone),

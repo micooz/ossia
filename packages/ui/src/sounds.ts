@@ -20,6 +20,13 @@ export const soundNames: Record<SampleInstrument, MessageKey> = {
   trumpet: 'sampleTrumpet',
   trombone: 'sampleTrombone',
   tuba: 'sampleTuba',
+  celesta: 'sampleCelesta',
+  timpani: 'sampleTimpani',
+  glockenspiel: 'sampleGlockenspiel',
+  xylophone: 'sampleXylophone',
+  marimba: 'sampleMarimba',
+  vibraphone: 'sampleVibraphone',
+  tubularbells: 'sampleTubularBells',
   drums: 'sampleDrums',
 };
 

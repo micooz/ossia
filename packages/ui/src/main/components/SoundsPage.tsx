@@ -12,6 +12,7 @@ import { formatBytes } from './ui.tsx';
 
 const groups = [
   'soundBuiltin',
+  'soundKeyboards',
   'soundStrings',
   'soundPlucked',
   'soundWoodwinds',
@@ -22,6 +23,7 @@ const groups = [
 // Group by the instrument being played, independently of download status.
 const groupFor: Record<SampleInstrument, (typeof groups)[number]> = {
   piano: 'soundBuiltin',
+  celesta: 'soundKeyboards',
   violin: 'soundStrings',
   viola: 'soundStrings',
   cello: 'soundStrings',
@@ -40,6 +42,12 @@ const groupFor: Record<SampleInstrument, (typeof groups)[number]> = {
   trombone: 'soundBrass',
   tuba: 'soundBrass',
   drums: 'soundPercussion',
+  timpani: 'soundPercussion',
+  glockenspiel: 'soundPercussion',
+  xylophone: 'soundPercussion',
+  marimba: 'soundPercussion',
+  vibraphone: 'soundPercussion',
+  tubularbells: 'soundPercussion',
 };
 
 /** Downloaded sounds can be auditioned independently of the playback switch. */

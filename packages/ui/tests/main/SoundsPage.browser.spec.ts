@@ -88,11 +88,12 @@ test('sounds support preview, cancellation, offline re-enable and confirmed dele
   const panel = page.getByRole('region', { name: '音色', exact: true });
   const groups = {
     内置: ['钢琴'],
+    键盘乐: ['钢片琴'],
     弦乐: ['小提琴', '中提琴', '大提琴', '低音提琴', '弦乐合奏'],
     拨弦乐: ['吉他', '尤克里里', '竖琴'],
-    木管乐: ['短笛', '长笛', '双簧管', '单簧管', '大管'],
+    木管乐: ['短笛', '长笛', '双簧管', '单簧管', '巴松管'],
     铜管乐: ['圆号', '小号', '长号', '大号'],
-    打击乐: ['架子鼓'],
+    打击乐: ['架子鼓', '定音鼓', '钟琴', '木琴', '马林巴琴', '颤音琴', '管钟'],
   };
   await expect(panel.getByRole('heading', { level: 2 })).toHaveText(Object.keys(groups));
   await expect(panel.getByRole('switch')).toHaveCount(Object.keys(catalog.instruments).length);
