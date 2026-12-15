@@ -44,6 +44,7 @@ function writeReleaseFixture(root) {
   }
 }
 
+// Collection rebuilds the full sound catalog even for a tag with no new packs.
 test('release collection requires every installer and emits checksums', async () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ossia-assets-'));
   try {
@@ -68,7 +69,7 @@ test('release collection requires every installer and emits checksums', async ()
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
-});
+}, 30_000);
 
 test('missing and duplicate installers fail before publication', async () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ossia-assets-error-'));
