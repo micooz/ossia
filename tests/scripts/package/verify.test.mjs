@@ -144,6 +144,8 @@ test('installed materials identify the matching source and build', () => {
       'Ossia-GPL-3.0-or-later.txt',
       'THIRD-PARTY-NOTICES.md',
       'duet-inference-MIT.txt',
+      'dettato-Apache-2.0.txt',
+      'dettato-NOTICE.txt',
     ]) {
       fs.writeFileSync(path.join(licenses, file), 'notice');
     }
