@@ -202,7 +202,8 @@ pub(super) fn beats(
     let lead = pickup.map_or(0, |first| first.lead_in);
     for bar in times {
         let meter = &midi.time_signatures[bar.signature];
-        let dotted = meter.denominator == 8 && meter.numerator >= 6 && meter.numerator % 3 == 0;
+        let dotted =
+            meter.denominator == 8 && meter.numerator >= 6 && meter.numerator.is_multiple_of(3);
         let count = meter.numerator / if dotted { 3 } else { 1 };
         let Some(length) = measure_ticks(ppqn, meter) else {
             return Vec::new();
