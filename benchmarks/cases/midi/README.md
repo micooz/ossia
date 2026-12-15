@@ -9,7 +9,7 @@ exports. Keep full runs under `.bench/`.
 | Desktop import and playback | [MIDI corpus](corpus.json) and [model routes](corpus-models.json) |
 | Performance comparison      | [ASAP piano](corpus-piano-performances.json)                      |
 | Paired rhythm               | [ASAP pairs](corpus-piano-rhythm.json)                            |
-| Independent works           | [Validation panel](validation.md)                                 |
+| Piano regression            | [Validation panel](validation.md)                                 |
 | Instrument performances     | [URMP](corpus-urmp-expanded.json)                                 |
 | Beat and meter diagnostics  | [GuitarSet](../audio/muscriptor/README.md)                        |
 
@@ -18,9 +18,12 @@ independent acceptance. Automated edit estimates cannot establish human effort.
 
 ## Performance beats and barlines
 
+Use the [meter panel](meter.md) for work-level splits, controlled inputs,
+POP909 grouping diagnostics and offline reports.
+
 [performance_meter.py](performance_meter.py) compares the notation grid
-with constant-meter ASAP annotations. `bar_scale` describes written span
-relative to the reference. It cannot establish local barline accuracy.
+with time-stamped ASAP annotations, including meter changes. `bar_scale`
+describes written span relative to the reference. It cannot establish local barline accuracy.
 Use the [capture instructions](validation.md#desktop-run) and build the
 [Rust probe](meter_probe.rs) with
 `cargo build --locked -p ossia-benchmarks --bin meter_probe`.

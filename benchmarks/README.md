@@ -4,6 +4,8 @@
   quality and playback preservation using generated fixtures. The shared
   [pipeline](pipeline/README.md) runs the pinned MIDI and audio corpora through
   product import and export.
+- [Meter panel](cases/midi/meter.md) isolates works for beat, barline, pickup,
+  meter-change and written rhythm evaluation.
 - [MusicXML conversion](cases/musicxml/README.md) compares conversion quality and
   playback preservation.
 - [OMR](cases/omr/README.md) evaluates scan-to-score routes and provides
