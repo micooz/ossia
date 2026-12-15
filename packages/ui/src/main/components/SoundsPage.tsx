@@ -10,6 +10,38 @@ import { soundNames } from '../../sounds.ts';
 import { DownloadActions } from './DownloadActions.tsx';
 import { formatBytes } from './ui.tsx';
 
+const groups = [
+  'soundBuiltin',
+  'soundStrings',
+  'soundPlucked',
+  'soundWoodwinds',
+  'soundBrass',
+  'soundPercussion',
+] as const;
+
+// Group by the instrument being played, independently of download status.
+const groupFor: Record<SampleInstrument, (typeof groups)[number]> = {
+  piano: 'soundBuiltin',
+  violin: 'soundStrings',
+  viola: 'soundStrings',
+  cello: 'soundStrings',
+  contrabass: 'soundStrings',
+  strings: 'soundStrings',
+  harp: 'soundPlucked',
+  guitar: 'soundPlucked',
+  ukulele: 'soundPlucked',
+  piccolo: 'soundWoodwinds',
+  flute: 'soundWoodwinds',
+  oboe: 'soundWoodwinds',
+  clarinet: 'soundWoodwinds',
+  bassoon: 'soundWoodwinds',
+  horn: 'soundBrass',
+  trumpet: 'soundBrass',
+  trombone: 'soundBrass',
+  tuba: 'soundBrass',
+  drums: 'soundPercussion',
+};
+
 /** Downloaded sounds can be auditioned independently of the playback switch. */
 export function SoundsPage({
   native,
@@ -146,9 +178,8 @@ export function SoundsPage({
         !sounds.length && <span role="status">{t(native ? 'loading' : 'soundsDesktop')}</span>
       )}
       <div className="settings-groups">
-        {(['soundBuiltin', 'soundOptional'] as const).map((group) => {
-          const builtin = group === 'soundBuiltin';
-          const entries = sounds.filter((entry) => (entry.instrument === 'piano') === builtin);
+        {groups.map((group) => {
+          const entries = sounds.filter((entry) => groupFor[entry.instrument] === group);
           if (!entries.length) return null;
           return (
             <section className="settings-group" key={group} aria-labelledby={group}>
