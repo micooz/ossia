@@ -1,5 +1,6 @@
 import type { RenderGeometry, RenderReference, ScorePlayback } from '../../generated/protocol.ts';
 import type { Api } from './api.ts';
+import { cachedRequest, LruCache } from './cache.ts';
 
 const VERSION_LIMIT = 24;
 const GEOMETRY_LIMIT = 24;
@@ -7,51 +8,10 @@ const PLAYBACK_LIMIT = 24;
 const PAGE_LIMIT = 128;
 const PAGE_BYTES = 32 * 1024 * 1024;
 
-/** Small insertion-ordered LRU used for immutable render-derived data. */
-class RenderCache<K, V> {
-  private readonly values = new Map<K, V>();
-  private readonly limit: number;
-  private size = 0;
-  private readonly byteLimit: number;
-  private readonly bytes: (value: V) => number;
-
-  constructor(limit: number, byteLimit = Infinity, bytes: (value: V) => number = () => 0) {
-    this.limit = limit;
-    this.byteLimit = byteLimit;
-    this.bytes = bytes;
-  }
-
-  get(key: K) {
-    const value = this.values.get(key);
-    if (value === undefined) return undefined;
-    this.values.delete(key);
-    this.values.set(key, value);
-    return value;
-  }
-
-  set(key: K, value: V) {
-    const previous = this.values.get(key);
-    if (previous !== undefined) this.size -= this.bytes(previous);
-    this.values.delete(key);
-    this.values.set(key, value);
-    this.size += this.bytes(value);
-    while (this.values.size > this.limit || this.size > this.byteLimit) {
-      const oldest = this.values.keys().next();
-      if (oldest.done) break;
-      this.size -= this.bytes(this.values.get(oldest.value)!);
-      this.values.delete(oldest.value);
-    }
-  }
-}
-
-const versions = new RenderCache<string, RenderReference>(VERSION_LIMIT);
-const geometry = new RenderCache<string, RenderGeometry>(GEOMETRY_LIMIT);
-const playback = new RenderCache<string, ScorePlayback>(PLAYBACK_LIMIT);
-const pages = new RenderCache<string, string>(
-  PAGE_LIMIT,
-  PAGE_BYTES,
-  (source) => source.length * 2,
-);
+const versions = new LruCache<string, RenderReference>(VERSION_LIMIT);
+const geometry = new LruCache<string, RenderGeometry>(GEOMETRY_LIMIT);
+const playback = new LruCache<string, ScorePlayback>(PLAYBACK_LIMIT);
+const pages = new LruCache<string, string>(PAGE_LIMIT, PAGE_BYTES, (source) => source.length * 2);
 const versionRequests = new Map<string, Promise<RenderReference>>();
 const geometryRequests = new Map<string, Promise<RenderGeometry>>();
 const playbackRequests = new Map<string, Promise<ScorePlayback>>();
@@ -100,16 +60,6 @@ function versionKey(documentId: string, versionId: string) {
 
 function pageKey(renderKey: string, page: number) {
   return `${renderKey}:${page}`;
-}
-
-function cachedRequest<T>(requests: Map<string, Promise<T>>, key: string, load: () => Promise<T>) {
-  const existing = requests.get(key);
-  if (existing) return existing;
-  const request = load().finally(() => {
-    if (requests.get(key) === request) requests.delete(key);
-  });
-  requests.set(key, request);
-  return request;
 }
 
 export function peekVersionRender(documentId: string | null, versionId: string | null) {

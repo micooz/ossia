@@ -11,7 +11,7 @@ import { useI18n } from '../../i18n.tsx';
 import { scoreAudio } from '../scoreAudio.ts';
 import { ApiError } from '../utils/api.ts';
 import type { Api } from '../utils/api.ts';
-import { scheduleWindow } from '../utils/playbackSchedule.ts';
+import { prepareWindow, scheduleWindow } from '../utils/playbackSchedule.ts';
 import { auditionAttacks, playbackInstrument } from '../utils/playbackSounds.ts';
 import {
   adjacentAuditionGroup,
@@ -50,6 +50,8 @@ const EMPTY_STATE: PlaybackState = {
 
 const LOOKAHEAD_SECONDS = 0.18;
 const START_LEAD_SECONDS = 0.03;
+const START_BUFFER_SECONDS = 1.25;
+const PREFETCH_SECONDS = 4;
 
 /** Own score playback timing, audio scheduling, audition state and the playhead. */
 export function useScorePlayback(
@@ -81,6 +83,8 @@ export function useScorePlayback(
   const positionFloorRef = useRef(0);
   const anchorRef = useRef(0);
   const scheduledIndexRef = useRef(0);
+  const preloadIndexRef = useRef(0);
+  const transport = useRef(0);
   const auditionRef = useRef<number | null>(null);
   const auditionGroupRef = useRef<PlaybackNoteGroup | null>(null);
   const auditionRequest = useRef(0);
@@ -126,26 +130,30 @@ export function useScorePlayback(
     }
   }, []);
 
-  const finish = useCallback(() => {
-    clearScheduler();
-    scoreAudio.stopAll(true);
-    playheadGroupRef.current = null;
-    positionRef.current = 0;
-    positionFloorRef.current = 0;
-    scheduledIndexRef.current = 0;
-    seekRef.current = null;
-    seekTargetRef.current = null;
-    resumeReadyRef.current = false;
-    setSession(null);
-    setState((current) => ({
-      ...current,
-      phase: 'idle',
-      position: 0,
-      playheadGroup: null,
-      playhead: false,
-    }));
-    phaseRef.current = 'idle';
-  }, [clearScheduler]);
+  const finish = useCallback(
+    (natural = true) => {
+      clearScheduler();
+      transport.current++;
+      scoreAudio.stopAll(natural);
+      playheadGroupRef.current = null;
+      positionRef.current = 0;
+      positionFloorRef.current = 0;
+      scheduledIndexRef.current = 0;
+      seekRef.current = null;
+      seekTargetRef.current = null;
+      resumeReadyRef.current = false;
+      setSession(null);
+      setState((current) => ({
+        ...current,
+        phase: 'idle',
+        position: 0,
+        playheadGroup: null,
+        playhead: false,
+      }));
+      phaseRef.current = 'idle';
+    },
+    [clearScheduler],
+  );
 
   const schedule = useCallback(() => {
     const timeline = timelineRef.current;
@@ -163,7 +171,7 @@ export function useScorePlayback(
         .play(
           [note.pitch],
           anchorRef.current + note.startSeconds,
-          note.ornamentAnchor ? note.durationSeconds : Math.max(0.05, note.durationSeconds),
+          note.durationSeconds,
           playbackInstrument(note.instrument, note.partId, settingsRef.current),
           !!note.ornamentAnchor,
           0,
@@ -172,6 +180,21 @@ export function useScorePlayback(
         .catch(onError);
     }
     scheduledIndexRef.current = batch.nextIndex;
+    const upcoming = prepareWindow(
+      timeline,
+      settingsRef.current,
+      preloadIndexRef.current,
+      position + PREFETCH_SECONDS,
+    );
+    preloadIndexRef.current = upcoming.nextIndex;
+    if (upcoming.attacks.length) {
+      const run = transport.current;
+      void scoreAudio.preload(upcoming.attacks).catch((error) => {
+        if (transport.current !== run) return;
+        finish(false);
+        onError(error);
+      });
+    }
     timerRef.current = window.setTimeout(schedule, 60);
   }, [finish, onError]);
 
@@ -183,43 +206,53 @@ export function useScorePlayback(
   }, [publishPosition]);
 
   const beginAt = useCallback(
-    async (offset: number, keepPlaying = true) => {
+    async (offset: number) => {
       const timeline = timelineRef.current;
       if (!timeline || !enabled) return;
       const run = generation.current;
       const instruments = JSON.stringify(settingsRef.current?.instruments ?? {});
+      const request = ++transport.current;
       clearScheduler();
       scoreAudio.stopAll();
-      await scoreAudio.resume();
-      if (run !== generation.current) return;
-      if (instruments !== JSON.stringify(settingsRef.current?.instruments ?? {})) {
-        setPhase('paused');
-        return;
-      }
       const safeOffset = Math.min(
         Math.max(0, Number.isFinite(offset) ? offset : 0),
         timeline.durationSeconds,
       );
+      const initial = prepareWindow(
+        timeline,
+        settingsRef.current,
+        0,
+        safeOffset + START_BUFFER_SECONDS,
+        safeOffset,
+      );
+      try {
+        await Promise.all([scoreAudio.resume(), scoreAudio.preload(initial.attacks)]);
+      } catch (error) {
+        if (request !== transport.current) return;
+        finish(false);
+        throw error;
+      }
+      if (request !== transport.current || run !== generation.current) return;
+      if (instruments !== JSON.stringify(settingsRef.current?.instruments ?? {})) {
+        setPhase('paused');
+        return;
+      }
+      preloadIndexRef.current = initial.nextIndex;
       anchorRef.current = scoreAudio.now() + START_LEAD_SECONDS - safeOffset;
       positionFloorRef.current = safeOffset;
-      const index = timeline.notes.findIndex((note) => note.startSeconds >= safeOffset - 0.0001);
-      scheduledIndexRef.current = index < 0 ? timeline.notes.length : index;
+      scheduledIndexRef.current = initial.firstOnset;
       resumeReadyRef.current = false;
       publishPosition(safeOffset);
-      if (!keepPlaying) return;
-      for (const note of timeline.notes) {
-        if (note.startSeconds >= safeOffset - 0.0001) break;
-        const elapsed = safeOffset - note.startSeconds;
-        const remaining = note.durationSeconds - elapsed;
-        if (remaining <= 0) continue;
+      for (const { note, pitch, instrument, offset } of initial.attacks) {
+        if (!offset) break;
         void scoreAudio
           .play(
-            [note.pitch],
+            [pitch],
             anchorRef.current + safeOffset,
-            remaining,
-            playbackInstrument(note.instrument, note.partId, settingsRef.current),
+            note.durationSeconds - offset,
+            instrument,
             true,
-            elapsed,
+            offset,
             note,
           )
           .catch(onError);
@@ -228,7 +261,7 @@ export function useScorePlayback(
       schedule();
       tick();
     },
-    [clearScheduler, enabled, onError, publishPosition, schedule, setPhase, tick],
+    [clearScheduler, enabled, finish, onError, publishPosition, schedule, setPhase, tick],
   );
 
   const play = useCallback(async () => {
@@ -303,6 +336,7 @@ export function useScorePlayback(
 
   const pause = useCallback(async () => {
     if (phaseRef.current !== 'playing') return;
+    transport.current++;
     const position = Math.max(positionFloorRef.current, scoreAudio.now() - anchorRef.current);
     clearScheduler();
     publishPosition(position);
@@ -316,14 +350,10 @@ export function useScorePlayback(
   useEffect(() => {
     if (previousSettingsKey.current === instrumentSettingsKey) return;
     previousSettingsKey.current = instrumentSettingsKey;
-    if (phaseRef.current === 'playing') {
-      void pause();
-      scoreAudio.stopAll();
-      resumeReadyRef.current = false;
-    } else {
-      scoreAudio.stopAll();
-      resumeReadyRef.current = false;
-    }
+    auditionRequest.current++;
+    if (phaseRef.current === 'playing') void pause();
+    scoreAudio.stopAll();
+    resumeReadyRef.current = false;
   }, [instrumentSettingsKey, pause]);
 
   const clearAuditionHighlight = useCallback(() => {
@@ -394,9 +424,10 @@ export function useScorePlayback(
       if (start !== null) {
         auditionRef.current = start;
         if (phaseRef.current === 'playing') {
-          await beginAt(start);
+          await beginAt(start).catch(onError);
           return;
         }
+        transport.current++;
         resumeReadyRef.current = false;
         scoreAudio.stopAll();
         positionRef.current = start;
@@ -409,14 +440,15 @@ export function useScorePlayback(
           await scoreAudio.load(
             sounds.map((sound) => sound.instrument),
             language,
+            true,
           );
           if (!current()) return;
-          await scoreAudio.resume();
+          await Promise.all([scoreAudio.preload(sounds), scoreAudio.resume()]);
           if (!current()) return;
           const now = scoreAudio.now();
           await Promise.all(
             sounds.map(({ pitch, duration, instrument, note }) =>
-              scoreAudio.play([pitch], now, duration, instrument, false, 0, note),
+              scoreAudio.play([pitch], now, duration, instrument, !!note?.ornamentAnchor, 0, note),
             ),
           );
         } catch (error) {
@@ -479,6 +511,7 @@ export function useScorePlayback(
 
   const stop = useCallback(() => {
     generation.current++;
+    transport.current++;
     starting.current = null;
     clearScheduler();
     scoreAudio.stopAll();
@@ -497,7 +530,14 @@ export function useScorePlayback(
     setState(EMPTY_STATE);
   }, [clearScheduler]);
 
-  useEffect(() => () => stop(), [stop]);
+  useEffect(() => {
+    const invalidate = () => scoreAudio.invalidateCatalog();
+    window.addEventListener('focus', invalidate);
+    return () => {
+      window.removeEventListener('focus', invalidate);
+      stop();
+    };
+  }, [stop]);
 
   const renderKey = render?.renderKey ?? null;
   useEffect(() => {

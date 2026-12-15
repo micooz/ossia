@@ -237,19 +237,16 @@ for (const format of ['ogg', 'mp3'] as const) {
       if (path.startsWith('/audio/') && !path.endsWith('.json') && response.ok()) loaded.add(path);
     });
     const { page } = await pageWithPlayback(context, timeline);
-    const catalog = await (await page.request.get('/audio/manifest.json')).json();
     await page.getByRole('button', { name: '播放', exact: true }).click();
     await expect(page.getByRole('button', { name: '暂停', exact: true })).toBeVisible({
       timeout: 20_000,
     });
     expect(loaded).toEqual(
-      new Set(
-        instruments.flatMap((id) =>
-          catalog.instruments[id].samples.map(
-            (sample: Record<string, string>) => '/audio/' + sample[format],
-          ),
-        ),
-      ),
+      new Set([
+        `/audio/violin/A4.${format}`,
+        `/audio/cello/Bb4.${format}`,
+        `/audio/flute/A4.${format}`,
+      ]),
     );
   });
 
@@ -265,7 +262,10 @@ for (const format of ['ogg', 'mp3'] as const) {
     const { page } = await pageWithPlayback(context, playback([system(1, 0, 2)]));
     await page.getByRole('button', { name: '播放', exact: true }).click();
     await expect(page.getByRole('button', { name: '暂停', exact: true })).toBeVisible();
-    expect(loaded).toHaveLength(30);
+    expect(loaded.map((url) => new URL(url).pathname).sort()).toEqual([
+      `/audio/salamander/C4.${format}`,
+      `/audio/salamander/Fs4.${format}`,
+    ]);
     expect(loaded.every((url) => new URL(url).pathname.endsWith(`.${format}`))).toBe(true);
   });
 }

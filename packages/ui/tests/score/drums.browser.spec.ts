@@ -258,9 +258,7 @@ test('pause and resume preserve scheduled strokes, seeking clears tails without 
 });
 
 for (const format of ['ogg', 'mp3'] as const) {
-  test(`bundled drum kit decodes all ${format} layers without loading melodic banks`, async ({
-    context,
-  }) => {
+  test(`drum playback loads only the selected ${format} layers and takes`, async ({ context }) => {
     await context.addInitScript((selected) => {
       HTMLMediaElement.prototype.canPlayType = () => (selected === 'ogg' ? 'probably' : '');
     }, format);
@@ -272,14 +270,15 @@ for (const format of ['ogg', 'mp3'] as const) {
     const timeline = kit();
     timeline.durationSeconds = 10;
     const { page } = await pageWithPlayback(context, timeline);
-    const catalog = await page.request.get('/audio/manifest.json');
-    const { samples } = (await catalog.json()).instruments.drums;
     await page.getByRole('button', { name: '播放', exact: true }).click();
     await expect(page.getByRole('button', { name: '暂停', exact: true })).toBeVisible({
       timeout: 20000,
     });
     expect(paths).toEqual(
-      new Set(samples.map((entry: Record<string, string>) => '/audio/' + entry[format])),
+      new Set([
+        `/audio/drums/38-snare-v54-1.${format}`,
+        `/audio/drums/42-closed-hat-v54-1.${format}`,
+      ]),
     );
   });
 }
@@ -355,7 +354,7 @@ test('melodic banks combine root-based choking, transposed one-shots and layered
   for (const stop of stops) expect(stop.when - starts[3].when).toBeCloseTo(0.04, 5);
 });
 
-test('gated exact mapping honors release time and plain nearest banks keep their original level', async ({
+test('gated exact and plain nearest banks use the same velocity curve and their own release', async ({
   context,
 }) => {
   await observeAudio(context);
@@ -387,7 +386,7 @@ test('gated exact mapping honors release time and plain nearest banks keep their
   expect(stops[0].when - starts[0].when).toBeCloseTo(0.26, 5);
   expect(stops[1].when - starts[1].when).toBeCloseTo(0.57, 5);
   expect(levels[0]).toBeCloseTo(0.82 * Math.sqrt(20 / 127), 5);
-  expect(levels[2]).toBeCloseTo(0.82, 5);
+  expect(levels[2]).toBeCloseTo(0.82 * Math.sqrt(20 / 127), 5);
 });
 
 test('a choke during release cannot extend a gated voice beyond its scheduled stop', async ({
@@ -437,4 +436,36 @@ test('seek skips one-shots before rotation but resumes a gated sample at its off
     { id: 2, when: 0 },
     { id: 7, when: 0 },
   ]);
+});
+
+test('natural playback end leaves the last melodic release scheduled', async ({ context }) => {
+  await observeAudio(context);
+  const timeline = playback([system(1, 0, 1)]);
+  timeline.durationSeconds = 0.3;
+  timeline.notes = [{ ...timeline.notes[0]!, durationSeconds: 0.3 }];
+  const { page } = await pageWithPlayback(context, timeline);
+  const play = page.getByRole('button', { name: '播放', exact: true });
+  await play.click();
+  await expect.poll(async () => (await recordings(page)).starts).toHaveLength(1);
+  await expect(play).toBeVisible();
+  const { starts, stops } = await recordings(page);
+  expect(stops).toHaveLength(1);
+  expect(stops[0].when - starts[0].when).toBeCloseTo(0.67, 5);
+});
+
+test('single-note audition keeps the actual attack, velocity and held duration', async ({
+  context,
+}) => {
+  await observeAudio(context);
+  const timeline = playback([system(1, 0, 2)]);
+  timeline.notes[0]!.velocity = 32;
+  timeline.notes[0]!.durationSeconds = 1.65;
+  const { page } = await pageWithPlayback(context, timeline);
+  const overlay = page.locator('.overlay').first();
+  const box = (await overlay.boundingBox())!;
+  await overlay.click({ position: { x: box.width * 0.31, y: box.height * 0.18 } });
+  await expect.poll(async () => (await recordings(page)).starts).toHaveLength(1);
+  const { starts, stops, levels } = await recordings(page);
+  expect(stops[0].when - starts[0].when).toBeCloseTo(2.02, 5);
+  expect(levels[0]).toBeCloseTo(0.82 * Math.sqrt(32 / 127), 5);
 });

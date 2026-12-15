@@ -69,6 +69,7 @@ struct NotePlan {
     gain: f32,
     sample: usize,
     start_frame: usize,
+    elapsed_frames: usize,
     hold_frames: usize,
     stop_frames: usize,
     pitch_step: f64,
@@ -353,6 +354,9 @@ pub(crate) fn render_wav_with_gains(
             continue;
         }
         let velocity = note.velocity.unwrap_or(80);
+        if !(1..=127).contains(&velocity) {
+            return Err(audio_error(format!("invalid velocity {velocity}")));
+        }
         let part = note.part_id.as_str();
         let entry = bank.select(
             note.pitch,
@@ -393,12 +397,18 @@ pub(crate) fn render_wav_with_gains(
                 ringing.entry(key).or_default().push(plans.len());
             }
         }
-        // Beat detection supplies velocity gains for unlayered samples. A
-        // layered recording uses the same dynamics as browser playback once.
-        let dynamics = if entry.min_velocity.is_some() {
-            (f32::from(velocity) / 127.0).sqrt()
+        // Ordinary playback uses the same curve for every bank. Beat analysis
+        // supplies its own gain for plain recordings and must apply it only once.
+        let dynamics = match (velocity_gains, entry.min_velocity) {
+            (Some(gains), None) => gains[index],
+            _ => (f32::from(velocity) / 127.0).sqrt(),
+        };
+        // Range exports retain the original attack time and the remaining
+        // duration. Resume within a held sample as the browser does on seek.
+        let elapsed_frames = if context.audio_excerpt && note.start_seconds < 0.0 {
+            seconds_to_frames(-note.start_seconds)?
         } else {
-            velocity_gains.map_or(1.0, |gains| gains[index])
+            0
         };
         plans.push(NotePlan {
             release: (!bank.one_shot).then_some(release),
@@ -406,6 +416,7 @@ pub(crate) fn render_wav_with_gains(
             gain: bank.gain * dynamics,
             sample,
             start_frame,
+            elapsed_frames,
             hold_frames,
             stop_frames,
             pitch_step: pitch_step(note.pitch, sample_pitch),
@@ -509,9 +520,9 @@ pub(crate) fn render_wav_with_gains(
             let step = plan.pitch_step * f64::from(sample.rate) / f64::from(OUTPUT_RATE);
             for frame in overlap_start..overlap_end {
                 let local = frame - plan.start_frame;
-                let source_position = local as f64 * step;
+                let source_position = (local as f64 + plan.elapsed_frames as f64) * step;
                 let source = source_position as usize;
-                if source + 1 >= sample_frames {
+                if source >= sample_frames - 1 {
                     break;
                 }
                 let fraction = source_position.fract() as f32;

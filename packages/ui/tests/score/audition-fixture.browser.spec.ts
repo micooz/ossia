@@ -148,6 +148,7 @@ for (const fixture of fixtures) {
           Reflect.set(window, 'ornamentAttacks', []);
           scoreAudio.now = () => Reflect.get(window, 'fixtureClock');
           Reflect.set(scoreAudio, 'load', async () => {});
+          Reflect.set(scoreAudio, 'preload', async () => {});
           Reflect.set(scoreAudio, 'resume', async () => {});
           scoreAudio.play = async (
             [pitch]: number[],
@@ -217,18 +218,15 @@ for (const fixture of fixtures) {
       const { timeline } = await openFixture(context, page, fixture);
       await page.evaluate(
         async (modulePath) => {
-          const { scoreAudio } = await import(modulePath);
+          const { scoreAudio }: typeof import('../../src/score/scoreAudio.ts') = await import(
+            modulePath
+          );
           const play = scoreAudio.play.bind(scoreAudio);
           const calls: number[][] = [];
           Reflect.set(window, 'auditionCalls', calls);
-          scoreAudio.play = async (
-            pitches: number[],
-            start: number,
-            duration: number,
-            instrument: string,
-          ) => {
-            calls.push([...pitches]);
-            await play(pitches, start, duration, instrument);
+          scoreAudio.play = async (...args: Parameters<typeof play>) => {
+            calls.push([...args[0]]);
+            await play(...args);
           };
         },
         await audioModuleUrl(page),
@@ -423,6 +421,7 @@ for (const fixture of fixtures) {
         Reflect.set(window, 'fixtureClock', 0);
         Reflect.set(window, 'fixtureLead', null);
         Reflect.set(scoreAudio, 'load', async () => {});
+        Reflect.set(scoreAudio, 'preload', async () => {});
         Reflect.set(scoreAudio, 'resume', async () => {});
         scoreAudio.now = () => Reflect.get(window, 'fixtureClock');
         scoreAudio.play = async (_pitches: number[], start: number) => {

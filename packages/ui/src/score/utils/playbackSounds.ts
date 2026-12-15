@@ -7,10 +7,6 @@ import type {
 } from '../../generated/protocol.ts';
 import { auditionSounds, SIMULTANEOUS_ONSET_SECONDS } from './playbackTimeline.ts';
 
-function auditionDuration(group: PlaybackNoteGroup) {
-  return Math.min(0.9, Math.max(0.18, group.durationSeconds ?? 0.6));
-}
-
 /** Sample choices that preserve the part’s key mapping. */
 export function compatibleBanks(instrument: SampleInstrument): readonly SampleInstrument[] {
   return sampleOverrides[instrument];
@@ -56,7 +52,7 @@ export function auditionAttacks(
       return {
         pitch,
         note,
-        duration: auditionDuration(member),
+        duration: note?.durationSeconds ?? member.durationSeconds ?? 0.6,
         instrument: playbackInstrument(instrument, member.partId, settings),
       };
     }),

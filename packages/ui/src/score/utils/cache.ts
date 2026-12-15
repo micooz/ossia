@@ -1,0 +1,51 @@
+/** Small insertion-ordered LRU used for immutable resources. */
+export class LruCache<K, V> {
+  private readonly values = new Map<K, V>();
+  private readonly limit: number;
+  private size = 0;
+  private readonly byteLimit: number;
+  private readonly bytes: (value: V) => number;
+
+  constructor(limit: number, byteLimit = Infinity, bytes: (value: V) => number = () => 0) {
+    this.limit = limit;
+    this.byteLimit = byteLimit;
+    this.bytes = bytes;
+  }
+
+  get(key: K) {
+    const value = this.values.get(key);
+    if (value === undefined) return undefined;
+    this.values.delete(key);
+    this.values.set(key, value);
+    return value;
+  }
+
+  set(key: K, value: V) {
+    const previous = this.values.get(key);
+    if (previous !== undefined) this.size -= this.bytes(previous);
+    this.values.delete(key);
+    this.values.set(key, value);
+    this.size += this.bytes(value);
+    while (this.values.size > this.limit || this.size > this.byteLimit) {
+      const oldest = this.values.keys().next();
+      if (oldest.done) break;
+      this.size -= this.bytes(this.values.get(oldest.value)!);
+      this.values.delete(oldest.value);
+    }
+  }
+}
+
+/** Share pending work and allow failed requests to be retried. */
+export function cachedRequest<T>(
+  requests: Map<string, Promise<T>>,
+  key: string,
+  load: () => Promise<T>,
+) {
+  const existing = requests.get(key);
+  if (existing) return existing;
+  const request = load().finally(() => {
+    if (requests.get(key) === request) requests.delete(key);
+  });
+  requests.set(key, request);
+  return request;
+}

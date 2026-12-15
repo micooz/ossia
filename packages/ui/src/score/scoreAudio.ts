@@ -1,5 +1,6 @@
 import type { PlaybackNote, SampleInstrument, UiLanguage } from '../generated/protocol.ts';
 import { type soundReasons, soundWarning } from '../sounds.ts';
+import { cachedRequest, LruCache } from './utils/cache.ts';
 import { reportBrowserFailure } from './utils/diagnostics.ts';
 
 interface Sample {
@@ -40,12 +41,25 @@ interface AudioState {
   master: GainNode;
   catalog: AudioCatalog;
   base: URL;
+  format: 'ogg' | 'mp3';
 }
 interface Bank extends Instrument {
   gain: number;
-  buffers: Map<Sample, AudioBuffer>;
 }
 
+type Attack = Pick<PlaybackNote, 'partId' | 'velocity'>;
+type Rotations = Map<string, Map<Sample, number>>;
+
+/** One attack to prepare before starting the audio clock. */
+export interface SampleRequest {
+  instrument: SampleInstrument;
+  pitch: number;
+  note?: Attack;
+  offset?: number;
+}
+
+const CACHE_BYTES = 96 * 1024 * 1024;
+const AUDITION_CATALOG_MS = 3000;
 const MASTER_GAIN = 0.82;
 
 interface Voice {
@@ -57,7 +71,10 @@ interface Voice {
 
 // Resolve one root before filtering velocity. Equal-distance ties and takes
 // within one layer use catalog order, matching the WAV renderer.
-function selectSample(bank: Bank, pitch: number, velocity: number, rotations: Map<Sample, number>) {
+function selectSample(bank: Bank, pitch: number, attack: Attack | undefined, counters: Rotations) {
+  const part = attack?.partId ?? '';
+  const velocity = attack?.velocity ?? 80;
+  if (!(velocity >= 1 && velocity <= 127)) throw new Error(`invalid velocity ${velocity}`);
   const root =
     bank.mapping === 'exact'
       ? pitch
@@ -80,6 +97,11 @@ function selectSample(bank: Bank, pitch: number, velocity: number, rotations: Ma
   const first = matches[0];
   if (!first) throw new Error(`missing sample for MIDI key ${pitch}, velocity ${velocity}`);
   if (matches.length === 1) return first;
+  let rotations = counters.get(part);
+  if (!rotations) {
+    rotations = new Map();
+    counters.set(part, rotations);
+  }
   const index = rotations.get(first) ?? 0;
   rotations.set(first, index + 1);
   return matches[index % matches.length]!;
@@ -97,32 +119,56 @@ function contextConstructor() {
 export class ScoreAudio {
   private loaded: AudioState | null = null;
   private loading: Promise<AudioState> | null = null;
-  private banks = new Map<SampleInstrument, Promise<Bank>>();
+  private banks = new Map<SampleInstrument, Bank>();
+  private buffers = new LruCache<string, AudioBuffer>(
+    256,
+    CACHE_BYTES,
+    (buffer) => buffer.numberOfChannels * buffer.length * Float32Array.BYTES_PER_ELEMENT,
+  );
+  private requests = new Map<string, Promise<AudioBuffer>>();
+  private refresh: Promise<void> | null = null;
+  private checkedAt = -Infinity;
   private voices = new Set<Voice>();
-  private rotations = new Map<string, Map<Sample, number>>();
+  private rotations: Rotations = new Map();
+  // Lookahead visits attacks in score order without consuming sounding takes.
+  private upcoming: Rotations = new Map();
   private generation = 0;
 
-  async load(instruments: readonly SampleInstrument[] = [], language?: UiLanguage) {
-    // Piano never changes while the page is open. Keep single-note piano
-    // auditions independent of a round trip to the score server.
-    if (language && this.loaded && instruments.some((id) => id !== 'piano')) {
-      const catalog = await soundCatalog();
-      for (const key of this.banks.keys()) {
-        const next = catalog.instruments[key];
-        if (
-          !next ||
-          next.unavailable ||
-          next.revision !== this.loaded.catalog.instruments[key]?.revision
-        )
-          this.banks.delete(key);
-      }
-      this.loaded.catalog = catalog;
-    }
+  /** The desktop may have installed, disabled or removed a sound while away. */
+  invalidateCatalog() {
+    this.checkedAt = -Infinity;
+  }
+
+  /** Recheck installed revisions on playback and after a burst of auditions. */
+  async load(
+    instruments: readonly SampleInstrument[] = [],
+    language?: UiLanguage,
+    audition = false,
+  ) {
     if (!this.loaded) {
       this.loading ??= this.loadCatalog().finally(() => {
         this.loading = null;
       });
       this.loaded = await this.loading;
+    } else if (
+      language &&
+      instruments.some((id) => id !== 'piano') &&
+      (!audition || performance.now() - this.checkedAt >= AUDITION_CATALOG_MS)
+    ) {
+      const state = this.loaded;
+      this.refresh ??= soundCatalog()
+        .then((catalog) => {
+          for (const [id, bank] of this.banks) {
+            const next = catalog.instruments[id];
+            if (!next || next.unavailable || next.revision !== bank.revision) this.banks.delete(id);
+          }
+          state.catalog = catalog;
+          this.checkedAt = performance.now();
+        })
+        .finally(() => {
+          this.refresh = null;
+        });
+      await this.refresh;
     }
     const state = this.loaded;
     const unique = [...new Set(instruments)];
@@ -132,9 +178,26 @@ export class ScoreAudio {
       if (reason) problems[id] = reason;
     }
     const warning = soundWarning(language ?? 'en-US', problems);
-    if (warning) throw new Error(warning);
-    await Promise.all(unique.map((instrument) => this.bank(state, instrument)));
+    if (warning) {
+      this.checkedAt = -Infinity;
+      throw new Error(warning);
+    }
+    for (const id of unique) this.bank(state, id);
     return state;
+  }
+
+  /** Prepare each upcoming attack once, including simultaneous and held notes. */
+  async preload(attacks: readonly SampleRequest[]) {
+    const state = this.loaded;
+    if (!state) throw new Error('Audio catalog has not loaded');
+    const files = new Set<string>();
+    for (const { instrument, pitch, note, offset } of attacks) {
+      const bank = this.bank(state, instrument);
+      if (bank.oneShot && offset) continue;
+      const sample = selectSample(bank, pitch, note, this.upcoming);
+      files.add(this.url(state, bank, sample));
+    }
+    await Promise.all([...files].map((url) => this.buffer(state, url)));
   }
 
   async resume() {
@@ -156,30 +219,26 @@ export class ScoreAudio {
     instrument: SampleInstrument,
     exactDuration = false,
     offset = 0,
-    attack?: Pick<PlaybackNote, 'partId' | 'velocity'>,
+    attack?: Attack,
   ) {
     const generation = this.generation;
     const state = this.loaded ?? (await this.load([instrument]));
-    const bank = await this.bank(state, instrument);
+    const bank = this.bank(state, instrument);
     if (generation !== this.generation) return;
     const oneShot = bank.oneShot ?? false;
     if (oneShot && offset > 0) return;
     const part = attack?.partId ?? '';
     const velocity = attack?.velocity ?? 80;
     const release = (bank.releaseMs ?? 350) / 1000;
-    const when = Math.max(start, state.context.currentTime);
+
     const length = exactDuration ? duration : Math.max(0.05, duration);
-    let rotations = this.rotations.get(part);
-    if (!rotations) {
-      rotations = new Map();
-      this.rotations.set(part, rotations);
-    }
     for (const pitch of pitches) {
-      const sample = selectSample(bank, pitch, velocity, rotations);
-      const dynamics = sample.minVelocity === undefined ? 1 : Math.sqrt(velocity / 127);
+      const sample = selectSample(bank, pitch, attack, this.rotations);
+      const dynamics = Math.sqrt(velocity / 127);
       const level = MASTER_GAIN * bank.gain * dynamics;
-      const buffer = bank.buffers.get(sample);
-      if (!buffer) throw new Error(`missing ${instrument} sample ${sample.name}`);
+      const buffer = await this.buffer(state, this.url(state, bank, sample));
+      if (generation !== this.generation) return;
+      const when = Math.max(start, state.context.currentTime);
       const source = state.context.createBufferSource();
       const gain = state.context.createGain();
       source.buffer = buffer;
@@ -233,12 +292,13 @@ export class ScoreAudio {
     }
   }
 
-  /** Preserve one-shot tails only at the natural end of the score. */
+  /** At natural completion let every scheduled release and one-shot finish. */
   stopAll(keepTails = false) {
     this.generation++;
     this.rotations.clear();
+    this.upcoming.clear();
+    if (keepTails) return;
     for (const voice of this.voices) {
-      if (keepTails && voice.stopAt === undefined) continue;
       voice.source.stop();
       voice.source.disconnect();
       voice.gain.disconnect();
@@ -260,7 +320,11 @@ export class ScoreAudio {
     const base = new URL(`${import.meta.env.BASE_URL}audio/`, window.location.href);
     try {
       const catalog = await soundCatalog();
-      return { context, master, catalog, base };
+      this.checkedAt = performance.now();
+      const format = document.createElement('audio').canPlayType('audio/ogg; codecs="vorbis"')
+        ? 'ogg'
+        : 'mp3';
+      return { context, master, catalog, base, format } satisfies AudioState;
     } catch (error) {
       reportBrowserFailure('audio-init');
       await context.close().catch(() => {});
@@ -269,46 +333,42 @@ export class ScoreAudio {
   }
 
   private bank(state: AudioState, instrument: SampleInstrument) {
-    let promise = this.banks.get(instrument);
-    if (!promise) {
-      promise = (async () => {
-        const entry = state.catalog.instruments[instrument];
-        const samples = entry?.samples;
-        const gain = entry?.gain ?? 1;
-        if (!Number.isFinite(gain) || gain <= 0)
-          throw new Error(`invalid ${instrument} sample gain`);
-        if (!entry || !Array.isArray(samples) || !samples.length)
-          throw new Error(`invalid ${instrument} sample catalog`);
-        if (entry.mapping !== undefined && entry.mapping !== 'nearest' && entry.mapping !== 'exact')
-          throw new Error(`invalid ${instrument} sample mapping`);
-        const audio = document.createElement('audio');
-        const extension = audio.canPlayType('audio/ogg; codecs="vorbis"') ? 'ogg' : 'mp3';
-        const buffers = new Map<Sample, AudioBuffer>();
-        await Promise.all(
-          samples.map(async (sample) => {
-            const url = new URL(sample[extension], state.base);
-            if (entry.revision) url.searchParams.set('v', entry.revision);
-            const response = await fetch(url);
-            if (!response.ok) throw new Error(`${instrument} sample ${url} failed to load`);
-            try {
-              buffers.set(
-                sample,
-                await state.context.decodeAudioData(await response.arrayBuffer()),
-              );
-            } catch (error) {
-              throw new Error(`cannot decode ${instrument} sample ${url}: ${String(error)}`);
-            }
-          }),
-        );
-        return { ...entry, samples, buffers, gain };
-      })().catch((error) => {
+    const cached = this.banks.get(instrument);
+    if (cached) return cached;
+    const entry = state.catalog.instruments[instrument];
+    const gain = entry?.gain ?? 1;
+    if (!Number.isFinite(gain) || gain <= 0) throw new Error(`invalid ${instrument} sample gain`);
+    if (!entry || !Array.isArray(entry.samples) || !entry.samples.length)
+      throw new Error(`invalid ${instrument} sample catalog`);
+    if (entry.mapping !== undefined && entry.mapping !== 'nearest' && entry.mapping !== 'exact')
+      throw new Error(`invalid ${instrument} sample mapping`);
+    const bank = { ...entry, gain };
+    this.banks.set(instrument, bank);
+    return bank;
+  }
+
+  private url(state: AudioState, bank: Bank, sample: Sample) {
+    const url = new URL(sample[state.format], state.base);
+    if (bank.revision) url.searchParams.set('v', bank.revision);
+    return url.href;
+  }
+
+  private buffer(state: AudioState, url: string) {
+    const cached = this.buffers.get(url);
+    if (cached) return Promise.resolve(cached);
+    return cachedRequest(this.requests, url, async () => {
+      try {
+        const response = await fetch(url);
+        if (!response.ok) throw new Error(`audio sample ${url} failed to load`);
+        const buffer = await state.context.decodeAudioData(await response.arrayBuffer());
+        this.buffers.set(url, buffer);
+        return buffer;
+      } catch (error) {
+        this.checkedAt = -Infinity;
         reportBrowserFailure('audio-sample');
-        this.banks.delete(instrument);
         throw error;
-      });
-      this.banks.set(instrument, promise);
-    }
-    return promise;
+      }
+    });
   }
 }
 

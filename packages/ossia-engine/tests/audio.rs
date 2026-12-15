@@ -460,7 +460,7 @@ fn melodic_bank_can_rotate_layered_transposed_one_shots_and_choke_by_root() {
 }
 
 #[test]
-fn unlayered_defaults_preserve_tuning_gain_and_release_independently_of_mapping() {
+fn unlayered_samples_follow_velocity_independently_of_mapping_and_release() {
     let root = drum_catalog();
     let render = |mut bank: serde_json::Value, pitch, velocity| {
         bank["samples"] = serde_json::json!([{"pitch":60,"ogg":"A4.ogg"}]);
@@ -481,9 +481,12 @@ fn unlayered_defaults_preserve_tuning_gain_and_release_independently_of_mapping(
             == render(
                 serde_json::json!({"mapping":"exact","oneShot":false,"releaseMs":350}),
                 60,
-                127
+                30
             )
     );
+    let loud = render(serde_json::json!({}), 60, 120);
+    let peak = |samples: &[i16]| samples.iter().map(|v| v.unsigned_abs()).max().unwrap();
+    assert!(peak(&loud).abs_diff(2 * peak(&default)) <= 1);
     assert!(default != render(serde_json::json!({}), 61, 30));
     let short = render(serde_json::json!({"releaseMs":40}), 60, 30);
     assert!(short[12_000..].iter().all(|v| *v == 0));
@@ -518,7 +521,18 @@ fn excerpt_skips_prior_one_shots_before_rotation_but_keeps_gated_notes() {
     let next = note(SampleInstrument::Guitar, 0.25);
     let held = note(SampleInstrument::Violin, -0.2);
     let actual = render(vec![earlier.clone(), held, next.clone()]);
-    assert!(actual == render(vec![note(SampleInstrument::Violin, 0.0), next.clone()]));
+    // The clipped note has 150 ms left after entering at 200 ms.
+    let mut full = note(SampleInstrument::Violin, 0.0);
+    full.duration_seconds = 0.35;
+    let full = render_strokes(root.path(), vec![full]);
+    let offset = 8820 * 2;
+    let excerpt = hound::WavReader::new(Cursor::new(&actual))
+        .unwrap()
+        .samples::<i16>()
+        .take(8000)
+        .map(Result::unwrap)
+        .collect::<Vec<_>>();
+    assert!(excerpt == full[offset..offset + excerpt.len()]);
     assert!(actual != render(vec![next]));
     let silent = render(vec![earlier]);
     assert!(hound::WavReader::new(Cursor::new(silent))
