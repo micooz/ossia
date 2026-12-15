@@ -3790,7 +3790,7 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "ossia-engine",
- "ossia-midi-notation",
+ "ossia-midi2xml",
  "ossia-models",
  "ossia-types",
  "serde_json",
@@ -3848,7 +3848,7 @@ dependencies = [
  "lopdf",
  "midly",
  "ossia-convert-ly",
- "ossia-midi-notation",
+ "ossia-midi2xml",
  "ossia-musicxml2ly",
  "ossia-process",
  "ossia-score",
@@ -3919,7 +3919,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "ossia-midi-notation"
+name = "ossia-midi2xml"
 version = "0.1.0"
 dependencies = [
  "midly",

@@ -155,7 +155,7 @@ fn technique<'a>(note: Node<'a, '_>) -> Option<(&'a str, &'a str)> {
 #[test]
 #[ignore = "requires native LilyPond 2.26.0"]
 fn native_musicxml_exports_kit_spellings_and_scopes_instruments_by_part() {
-    use ossia_midi_notation::{
+    use ossia_midi2xml::{
         write_musicxml_with_pickup, NotationInstrument, QuantizedNote, TimeSignature,
     };
     use ossia_types::DrumSound;

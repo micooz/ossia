@@ -1,5 +1,5 @@
 use super::*;
-use ossia_midi_notation::PerformanceNote;
+use ossia_midi2xml::PerformanceNote;
 use std::path::PathBuf;
 
 fn energy(wav: Vec<u8>) -> f64 {
@@ -23,7 +23,7 @@ fn synthesized_piano_uses_midi_velocity() {
         pedal: Vec::new(),
         unmapped_pedal: false,
         instrument_explicit: true,
-        note_sources: vec![ossia_midi_notation::PerformanceSource {
+        note_sources: vec![ossia_midi2xml::PerformanceSource {
             track: 0,
             channel: 0,
             program: Some(0),
@@ -36,7 +36,7 @@ fn synthesized_piano_uses_midi_velocity() {
 
 #[test]
 fn beat_synthesis_selects_the_drum_bank_and_velocity_layer() {
-    use ossia_midi_notation::PerformanceSource;
+    use ossia_midi2xml::PerformanceSource;
     let samples = tempfile::tempdir().unwrap();
     let path = samples.path();
     // A single matching sample tests routing without relying on the shipping kit.
@@ -103,7 +103,7 @@ fn shipped_kit_synthesizes_distinct_kick_and_snare_for_beat_detection() {
                 start_seconds: 0.,
                 end_seconds: 0.01,
             }],
-            note_sources: vec![ossia_midi_notation::PerformanceSource {
+            note_sources: vec![ossia_midi2xml::PerformanceSource {
                 track: 0,
                 channel: 9,
                 program: None,

@@ -1,5 +1,6 @@
 [package]
-name = "ossia-midi-notation"
+name = "ossia-midi2xml"
+description = "Infer meter and quantize performance MIDI into MusicXML scores"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

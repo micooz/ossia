@@ -15,7 +15,7 @@ meter-capture = ["dep:ossia-engine", "dep:tempfile", "ossia-models/local-audio"]
 anyhow = "1"
 tempfile = { version = "3", optional = true }
 ossia-engine = { path = "../packages/ossia-engine", optional = true }
-ossia-midi-notation = { path = "../packages/ossia-midi-notation" }
+ossia-midi2xml = { path = "../packages/ossia-midi2xml" }
 ossia-types = { path = "../packages/ossia-types" }
 serde_json.workspace = true
 ossia-models = { path = "../packages/ossia-models" }

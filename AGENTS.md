@@ -29,7 +29,7 @@ Within this list, crates may depend only on earlier entries.
 
 ## Conversion and shared services
 
-- `ossia-midi-notation` infers meter and quantizes performance MIDI into MusicXML.
+- `ossia-midi2xml` infers meter and quantizes performance MIDI into MusicXML.
 - `ossia-musicxml2ly` converts MusicXML to LilyPond by default.
 - `ossia-convert-ly` migrates LilyPond syntax. Keep all three conversion
   algorithms and `ossia-score` in memory, free of file, database,

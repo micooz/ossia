@@ -1180,7 +1180,7 @@ fn native_musicxml_roundtrips_plain_sustain_across_a_barline() {
 #[ignore = "requires native LilyPond 2.26.0"]
 fn native_inferred_piano_triplets_render_and_play_at_the_written_subdivisions() {
     use ossia_engine::{CompileOptions, RenderFormat};
-    use ossia_midi_notation::{
+    use ossia_midi2xml::{
         quantize_piano_performance, write_musicxml_with_pickup, NotationGrid, NotationInstrument,
         PerformanceNote, TimeSignature,
     };

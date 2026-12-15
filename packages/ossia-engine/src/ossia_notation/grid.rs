@@ -1,5 +1,5 @@
 use crate::AppError;
-use ossia_midi_notation::{KeySignature, NotationGrid, TimeSignature};
+use ossia_midi2xml::{KeySignature, NotationGrid, TimeSignature};
 use ossia_types::MidiNotation;
 
 pub(super) fn midi_keys(

@@ -9,7 +9,7 @@ use crate::{
     diagnostics, failure, io_error, process, AppError, ErrorCode, MidiBeatSource, RunContext,
     Scratch,
 };
-use ossia_midi_notation::{
+use ossia_midi2xml::{
     decode_pulses, infer_meter_grid, midi_key_signatures, midi_named_piano_hands, quantize_drums,
     quantize_notes, quantize_piano_performance, read_selected_performance_midi,
     simplify_melody_gaps, write_musicxml_parts_with_keys, NotationInstrument, NotationPart,
@@ -113,7 +113,7 @@ pub(crate) fn convert(
         && recording.is_none()
         && context.beat_this_model_dir.is_some()
     {
-        ossia_midi_notation::quantized_midi_grid(midi, fixed_meter, &performance.notes)
+        ossia_midi2xml::quantized_midi_grid(midi, fixed_meter, &performance.notes)
     } else {
         None
     };
@@ -185,7 +185,7 @@ pub(crate) fn convert(
     let mut using_midi_grid = model_dir.is_none() || skip_short;
     let mut short_grid_fallback = skip_short;
     let mut models_used = Vec::new();
-    let midi_grid = || ossia_midi_notation::midi_notation_grid_with_meter(midi, fixed_meter);
+    let midi_grid = || ossia_midi2xml::midi_notation_grid_with_meter(midi, fixed_meter);
     let prefer_midi = authored.is_some();
     let (grid, signatures, pickup_ticks) = if let Some((grid, signatures)) = authored {
         (grid, signatures, 0)
@@ -583,7 +583,7 @@ pub(crate) fn convert(
 }
 
 fn drum_report(
-    notes: &[ossia_midi_notation::PerformanceNote],
+    notes: &[ossia_midi2xml::PerformanceNote],
     collisions: usize,
     from_audio: bool,
 ) -> Vec<String> {

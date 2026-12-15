@@ -2,7 +2,7 @@
 use crate::{
     audio, AppError, ContentHash, PlaybackNote, RunContext, SampleInstrument, ScorePlayback,
 };
-use ossia_midi_notation::Performance;
+use ossia_midi2xml::Performance;
 use std::path::Path;
 
 /// Render the velocity-weighted performance used by MIDI beat detection.

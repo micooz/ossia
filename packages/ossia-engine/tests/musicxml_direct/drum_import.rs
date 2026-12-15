@@ -1,7 +1,7 @@
 use crate::{
     CompileOptions, DocumentId, Engine, InputFormat, RenderFormat, RunContext, SourceSnapshot,
 };
-use ossia_midi_notation::{
+use ossia_midi2xml::{
     write_musicxml_parts, NotationInstrument, NotationPart, QuantizedNote, TimeSignature,
 };
 use ossia_score::{parse_midi, MidiDivision};

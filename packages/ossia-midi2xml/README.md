@@ -1,4 +1,4 @@
-# ossia-midi-notation
+# ossia-midi2xml
 
 Pure Rust algorithms for interpreting performance MIDI as written notation.
 The crate parses MIDI note and sustain events, decodes beat-model activations,

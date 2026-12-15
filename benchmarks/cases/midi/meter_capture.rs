@@ -1,7 +1,7 @@
 //! Capture the same model input as MIDI import without rendering a score.
 use anyhow::{ensure, Result};
 use ossia_engine::{render_beat_input, RunContext};
-use ossia_midi_notation::read_performance_midi;
+use ossia_midi2xml::read_performance_midi;
 use std::{env, fs, path::PathBuf, time::Duration};
 
 fn main() -> Result<()> {

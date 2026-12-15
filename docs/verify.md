@@ -62,7 +62,7 @@ the debug desktop binary. Use the same patched engine as the app.
 
 ```sh
 cargo test -p ossia-types --test contracts
-cargo test -p ossia-midi-notation -p ossia-score --tests
+cargo test -p ossia-midi2xml -p ossia-score --tests
 cargo test -p ossia-engine --lib native_gm_ensemble -- --ignored
 cargo test -p ossia-engine --lib unpitched
 pnpm verify:musicxml
