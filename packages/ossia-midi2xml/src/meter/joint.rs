@@ -1,6 +1,10 @@
 //! Resolve pulse level, bar length and phase when the decoder tracks subdivisions.
 
-use super::{path::MeterBar, scale::peaks, MeterGrid};
+use super::{
+    path::MeterBar,
+    scale::{near, peaks},
+    MeterGrid,
+};
 use crate::{PerformanceNote, PulseCandidates, PulseTrack};
 use ossia_types::AppError;
 
@@ -166,9 +170,10 @@ pub(super) fn opening_anchor(
 // Score alternative paths against the same performed attacks. Distances
 // are fractions of a pulse. Prefer simpler divisions at equal error.
 pub(super) fn fit(grid: &MeterGrid, times: &[f64]) -> Result<f64, AppError> {
+    let unit = grid.signatures[0].beat_ticks() as f64 / 480.0;
     let mut loss = 0.0;
     for &time in times {
-        let q = grid.grid.position(time)?;
+        let q = grid.grid.position(time)? / unit;
         let distance = (q - q.round()).abs();
         loss += distance
             .min((0.5 - distance).abs())
@@ -230,4 +235,155 @@ impl Support {
             agreement: score / 3.0,
         }
     }
+}
+
+/// Estimate period and phase from multiple independent four-bar windows.
+/// Competing phases include the midpoint of a possible four-beat bar.
+struct Cycle {
+    count: usize,
+    phase: usize,
+    confidence: f64,
+}
+
+fn cycle(track: &PulseTrack, probabilities: &[[f64; 2]]) -> Option<Cycle> {
+    let levels: Vec<_> = track
+        .beats
+        .iter()
+        .map(|&time| {
+            let frame = (time * ossia_types::BEAT_THIS_FPS).round() as usize;
+            let start = frame.saturating_sub(2).min(probabilities.len());
+            let end = frame.saturating_add(3).min(probabilities.len());
+            probabilities[start..end]
+                .iter()
+                .map(|p| p[1])
+                .fold(0.0, f64::max)
+        })
+        .collect();
+    let mut best: Option<Cycle> = None;
+    for count in 2..=4 {
+        let windows = levels.chunks_exact(count * 4);
+        let n = windows.len();
+        if n < 3 {
+            continue;
+        }
+        let mut votes = [0; 4];
+        let mut first = None;
+        for (index, window) in windows.enumerate() {
+            let mut mean = [0.0; 4];
+            for (i, &value) in window.iter().enumerate() {
+                mean[i % count] += value / 4.0;
+            }
+            let phase = (0..count).max_by(|&a, &b| mean[a].total_cmp(&mean[b]))?;
+            let lead = mean[phase];
+            mean[phase] = 0.0;
+            let other = mean.into_iter().fold(0.0, f64::max);
+            if lead >= 0.35 && lead - other > 0.20 {
+                votes[phase] += 1;
+                if index == 0 {
+                    first = Some(phase);
+                }
+            }
+        }
+        let Some(phase) = first else {
+            continue;
+        };
+        let confidence = votes[phase] as f64 / n as f64;
+        if best.as_ref().is_none_or(|b| confidence > b.confidence) {
+            best = Some(Cycle {
+                count,
+                phase,
+                confidence,
+            });
+        }
+    }
+    best
+}
+
+/// A decoder may follow subdivisions or drift off the played pulse. Compare
+/// its timing with an independent meter path before choosing a bar phase.
+pub(super) fn consensus(
+    primary: &PulseTrack,
+    candidates: &PulseCandidates,
+    times: &[f64],
+    probabilities: &[[f64; 2]],
+) -> Option<(PulseTrack, bool)> {
+    // A clear cycle on the original path vetoes slower alternatives that
+    // would swallow genuine downbeats (e.g. a sparse accompaniment).
+    if primary.beats.len() < 24
+        || cycle(primary, probabilities).is_some_and(|c| c.confidence >= 0.75)
+    {
+        return None;
+    }
+    let on_attack = |t: f64| near(times, t, 0.055);
+    let coverage = |b: &[f64]| b.iter().filter(|&&t| on_attack(t)).count() as f64 / b.len() as f64;
+    let base = coverage(&primary.beats);
+    for track in [&candidates.meter, &candidates.guarded] {
+        if track.beats == primary.beats || track.beats.len() < 24 {
+            continue;
+        }
+        let supported = coverage(&track.beats);
+        if supported < 0.8 {
+            continue;
+        }
+        let ratio = primary.beats.len() as f64 / track.beats.len() as f64;
+        let division = ratio.round() as usize;
+        if !(1..=3).contains(&division) || (ratio - division as f64).abs() > 0.2 {
+            continue;
+        }
+        // Phase can slip through an expressive tempo change. Compare the
+        // actual timestamps of common pulses and bar starts in that case.
+        if division > 1
+            && track.downbeats.len() >= 8
+            && supported >= base + 0.1
+            && matches(track.beats.iter().copied(), &primary.beats) * 5 >= track.beats.len() * 4
+            && matches(track.downbeats.iter().copied(), &primary.downbeats) * 5
+                >= track.downbeats.len() * 4
+        {
+            return Some((track.clone(), division == 3));
+        }
+        let Some(c) = cycle(track, probabilities) else {
+            continue;
+        };
+        if c.confidence < 0.75 {
+            continue;
+        }
+        if division == 1 {
+            // For two tracks at the same rate require independent agreement
+            // on both the pulse positions and the bar starts.
+            if supported < base + 0.1
+                || !concur(&candidates.meter.beats, &candidates.guarded.beats)
+                || !concur(&candidates.meter.downbeats, &candidates.guarded.downbeats)
+            {
+                continue;
+            }
+        } else {
+            // A slower, strictly periodic path must explain the intervening
+            // attacks at the faster decoder's actual pulse times.
+            let n = track.beats.len() - 1;
+            let hits = track
+                .beats
+                .windows(2)
+                .filter(|pair| {
+                    let gap = pair[1] - pair[0];
+                    (0..division).all(|j| {
+                        let at = pair[0] + gap * j as f64 / division as f64;
+                        let tol = TOLERANCE.min(gap / (division * 4) as f64);
+                        on_attack(at) && near(&primary.beats, at, tol)
+                    })
+                })
+                .count();
+            if hits * 3 < n * 2 {
+                continue;
+            }
+        }
+        let beats = track.beats.clone();
+        let downbeats = beats
+            .iter()
+            .skip(c.phase)
+            .step_by(c.count)
+            .copied()
+            .collect();
+        return Some((PulseTrack { beats, downbeats }, division == 3));
+    }
+    None
 }

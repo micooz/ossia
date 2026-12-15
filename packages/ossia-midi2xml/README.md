@@ -56,15 +56,20 @@ a dotted beat. When two decoders recover intervening attacks with strong
 model support, the decoder compares their complete grids before reducing
 the pulse rate.
 
-For stable passages, repeated bass, chord and velocity accents can resolve
-bar length and starting phase together with the pulse rate. A slower pulse
-needs independent accents on beats other than the downbeat. A competing
-grid must explain the performed subdivisions and retain support for its
-opening bars. A change of meter between candidates requires stronger
-downbeat agreement and a substantial reduction in timing error. A pickup
-can use the observed preceding pulse when its tempo differs from the
-following bar. Weak evidence, local changes of pulse level and meters with
-a sixteenth-note denominator remain ambiguous.
+Repeated bass, chord and velocity accents can resolve bar length and
+starting phase together with the pulse rate. For ambiguous pulse tracks,
+the decoder compares downbeat phases in four-bar windows. A recurring
+cycle must agree with the opening. A slower track needs evidence from
+intervening attacks or a better fit to played pulses with shared bar
+starts. A strong existing cycle protects sparse accompaniments.
+
+For a stable simple meter, the written beat unit also depends on performed
+subdivisions. A slow pulse with sustained four-way subdivision favors
+half notes. Fast triple groups with binary subdivision favor eighth notes.
+The beat timestamps stay fixed as the written tempo and pickup scale with
+the unit. A pickup can use the observed preceding pulse when its tempo
+differs from the following bar. Weak evidence, local changes of pulse level
+and meters with a sixteenth-note denominator remain ambiguous.
 
 Piano notes default to a split at middle C. With inferred beats, a line of
 at least three rhythmically connected attacks can cross that split on one

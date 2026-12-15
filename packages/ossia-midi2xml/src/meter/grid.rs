@@ -34,7 +34,15 @@ pub fn build_meter_grid(
         return Err(AppError::invalid("invalid meter grid inputs"));
     }
     let first = bars[0];
-    let (count, numerator, denominator) = METERS[first.template];
+    let mut meters = METERS;
+    if bars.iter().all(|bar| bar.template == first.template) {
+        meters[first.template] = super::scale::written_pulse(
+            &beats[first.pulse..=bars.last().unwrap().pulse],
+            notes,
+            meters[first.template],
+        );
+    }
+    let (count, numerator, denominator) = meters[first.template];
     let unit = f64::from(numerator) * 4.0 / f64::from(denominator) / count as f64;
     let step = (beats[bars[1].pulse] - beats[first.pulse]) / count as f64;
     let first_attack = notes
@@ -43,7 +51,8 @@ pub fn build_meter_grid(
         .fold(f64::INFINITY, f64::min);
     let elapsed = (beats[first.pulse] - first_attack) / step * unit;
     let bar_length = count as f64 * unit;
-    let mut opening = ((2.0 * elapsed - 0.30).ceil() / 2.0).clamp(0.0, bar_length);
+    let slot = (unit / 2.0).min(0.5);
+    let mut opening = ((elapsed / slot - 0.30).ceil() * slot).clamp(0.0, bar_length);
     if elapsed < 0.23 * unit {
         opening = 0.0;
     }
@@ -86,7 +95,7 @@ pub fn build_meter_grid(
     for pair in bars.windows(2) {
         let current = pair[0];
         let next = pair[1];
-        let (amount, num, den) = METERS[current.template];
+        let (amount, num, den) = meters[current.template];
         let unit = f64::from(num) * 4.0 / f64::from(den) / amount as f64;
         if previous != Some(current.template) {
             signatures.push((quarters[quarters.len() - 1], num, den));
@@ -115,7 +124,7 @@ pub fn build_meter_grid(
         }
     }
     let last = *bars.last().unwrap();
-    let (amount, num, den) = METERS[last.template];
+    let (amount, num, den) = meters[last.template];
     let unit = f64::from(num) * 4.0 / f64::from(den) / amount as f64;
     if previous != Some(last.template) {
         signatures.push((*quarters.last().unwrap(), num, den));

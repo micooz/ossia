@@ -27,7 +27,7 @@ pub(super) fn peaks(time: f64, channel: usize, views: &[Vec<[f32; 2]>]) -> [f64;
     })
 }
 
-fn near(times: &[f64], time: f64, tolerance: f64) -> bool {
+pub(super) fn near(times: &[f64], time: f64, tolerance: f64) -> bool {
     times
         .get(times.partition_point(|&t| t < time - tolerance))
         .is_some_and(|&t| t <= time + tolerance)
@@ -270,4 +270,43 @@ pub(super) fn compete(
         .filter(|t| beats.binary_search_by(|b| b.total_cmp(t)).is_ok())
         .collect();
     (Some(PulseTrack { beats, downbeats }), dotted)
+}
+
+/// Infer the note value of a simple pulse from tempo and occupied slots.
+/// Simultaneous notes contribute only once to each subdivision.
+pub(super) fn written_pulse(
+    beats: &[f64],
+    notes: &[crate::PerformanceNote],
+    (count, num, den): (usize, u8, u8),
+) -> (usize, u8, u8) {
+    if beats.len() < 8 * count + 1 || den != 4 {
+        return (count, num, den);
+    }
+    let mut times: Vec<_> = notes.iter().map(|n| n.start_seconds).collect();
+    times.sort_by(f64::total_cmp);
+    let mut dense = 0;
+    let mut light = 0;
+    for pair in beats.windows(2) {
+        let step = pair[1] - pair[0];
+        let hit = |slot: f64| near(&times, pair[0] + slot * step, (step / 12.0).min(0.055));
+        if !hit(0.0) {
+            continue;
+        }
+        let middle = hit(0.5);
+        let thirds = hit(1.0 / 3.0) && hit(2.0 / 3.0);
+        let quarters = hit(0.25) && hit(0.75);
+        dense += usize::from(step >= 0.8 && middle && quarters);
+        light += usize::from(step <= 1.0 / 3.0 && middle && !quarters && !thirds);
+    }
+    let n = beats.len() - 1;
+    // A slow pulse with a continuous four-way subdivision can be written
+    // as two quarters. A fast triple bar with binary divisions fits 3/8.
+    // Keep the conventional quarter when tempo and texture disagree.
+    if dense * 3 >= n * 2 {
+        (count, num, 2)
+    } else if count == 3 && light * 2 >= n {
+        (count, num, 8)
+    } else {
+        (count, num, den)
+    }
 }

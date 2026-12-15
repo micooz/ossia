@@ -41,6 +41,16 @@ pub fn infer_meter_grid(
         Some((track, dotted)) => (Some(track), dotted),
         None => super::scale::compete(candidates, track, compound, &times, views),
     };
+    // A periodic accent can also mark a phrase spanning multiple bars.
+    // Keep pulse corrections already supported by the performed divisions
+    // and activation contrast before considering a different decoder.
+    let (alternative, compound) = match alternative {
+        Some(resolved) => (Some(resolved), compound),
+        None => match joint::consensus(track, candidates, &times, &probabilities) {
+            Some((resolved, dotted)) => (Some(resolved), dotted || compound),
+            None => (None, compound),
+        },
+    };
     let track = alternative.as_ref().unwrap_or(track);
     // Keep established level corrections and sustained changes of meter.
     let stable = alternative.is_none()
@@ -96,7 +106,9 @@ pub fn infer_meter_grid(
                 continue;
             }
             let loss = joint::fit(&candidate, &times)?;
-            if candidate.signatures[0] != initial
+            // Rewriting an unchanged pulse as a half or eighth note preserves
+            // the bar grouping. Only regrouping needs additional bar support.
+            if candidate.signatures[0].numerator != initial.numerator
                 && (evidence.agreement <= support.agreement || loss * 2.0 > base)
             {
                 continue;
