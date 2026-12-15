@@ -41,17 +41,40 @@ end run
 `;
 }
 
-/** Detach the Finder volume before converting the writable image. */
-export function detachDmg(mount, execute = run, wait = () => spawnSync('sleep', ['1'])) {
-  for (let attempt = 0; attempt < 5; attempt += 1) {
+function attachedDevice(writable, execute) {
+  const plist = execute('hdiutil', ['info', '-plist']);
+  const { images } = JSON.parse(
+    execute('plutil', ['-convert', 'json', '-o', '-', '-'], {
+      input: plist,
+      stdio: ['pipe', 'pipe', 'pipe'],
+    }),
+  );
+  const canonical = fs.realpathSync(writable);
+  const image = images.find(
+    (item) => item['image-path'] === canonical || item['image-path'] === path.resolve(writable),
+  );
+  if (!image) return;
+  const device = image['system-entities'].find((entry) =>
+    /^\/dev\/disk\d+$/.test(entry['dev-entry']),
+  );
+  if (!device) throw new Error(`No whole disk for attached image ${writable}`);
+  return device['dev-entry'];
+}
+
+/** A volume can disappear while its disk still holds the writable image open. */
+export function detachDmg(writable, execute = run, wait = () => spawnSync('sleep', ['1'])) {
+  let failure;
+  for (let attempt = 0; ; attempt += 1) {
+    // Look up the image again after every attempt. Disk numbers can be reassigned.
+    const device = attachedDevice(writable, execute);
+    if (!device) return;
+    if (attempt === 5) throw failure ?? new Error(`Image still attached: ${writable} on ${device}`);
     try {
-      execute('hdiutil', ['detach', mount]);
-      return;
+      execute('hdiutil', ['detach', device]);
+      failure = undefined;
     } catch (error) {
-      // A previous detach can finish while hdiutil is reporting a failure.
-      if (error.status === 1 && !fs.statSync(mount, { throwIfNoEntry: false })) return;
-      if (attempt === 4) throw error;
-      wait();
+      failure = error;
+      if (attempt < 4) wait();
     }
   }
 }
@@ -97,12 +120,12 @@ export function convertDmg(
 
 export function createDmg(root, app, destination, { volumeName = 'Ossia' } = {}) {
   const staging = path.join(root, 'dmg-root');
-  const writable = path.join(root, 'dmg-writable.dmg');
+  const work = fs.mkdtempSync(path.join(root, 'dmg-work-'));
+  const writable = path.join(work, 'writable.dmg');
   const script = path.join(root, 'dmg-layout.applescript');
-  let mounted;
+  let attached = false;
   try {
     fs.rmSync(staging, { recursive: true, force: true });
-    fs.rmSync(writable, { force: true });
     fs.rmSync(destination, { force: true });
     fs.mkdirSync(staging, { recursive: true });
     run('ditto', [app, path.join(staging, APP_BUNDLE)]);
@@ -141,43 +164,42 @@ export function createDmg(root, app, destination, { volumeName = 'Ossia' } = {})
       'HFS+',
       writable,
     ]);
-    const attached = run('hdiutil', [
-      'attach',
-      '-mountrandom',
-      '/Volumes',
-      '-readwrite',
-      '-noverify',
-      '-noautoopen',
-      '-nobrowse',
-      writable,
-    ]);
-    mounted = attached
-      .split(/\r?\n/)
-      .flatMap((line) => line.split('\t'))
-      .map((part) => part.trim())
-      .find((part) => part.startsWith('/Volumes/'));
-    if (!mounted) throw new Error('hdiutil did not report a DMG mount point');
-    run('SetFile', ['-a', 'C', mounted]);
-    fs.writeFileSync(script, finderDmgLayoutScript());
-    run('osascript', [script, path.basename(mounted), mounted]);
-    for (let attempt = 0; attempt < 50; attempt += 1) {
-      if (fs.existsSync(path.join(mounted, '.DS_Store'))) break;
-      spawnSync('sleep', ['0.1']);
+    try {
+      attached = true;
+      const output = run('hdiutil', [
+        'attach',
+        '-mountrandom',
+        '/Volumes',
+        '-readwrite',
+        '-noverify',
+        '-noautoopen',
+        '-nobrowse',
+        writable,
+      ]);
+      const mounted = output
+        .split(/\r?\n/)
+        .flatMap((line) => line.split('\t'))
+        .map((part) => part.trim())
+        .find((part) => part.startsWith('/Volumes/'));
+      if (!mounted) throw new Error('hdiutil did not report a DMG mount point');
+      run('SetFile', ['-a', 'C', mounted]);
+      fs.writeFileSync(script, finderDmgLayoutScript());
+      run('osascript', [script, path.basename(mounted), mounted]);
+      for (let attempt = 0; attempt < 50; attempt += 1) {
+        if (fs.existsSync(path.join(mounted, '.DS_Store'))) break;
+        spawnSync('sleep', ['0.1']);
+      }
+      if (!fs.existsSync(path.join(mounted, '.DS_Store'))) {
+        throw new Error('Finder did not persist the DMG window layout');
+      }
+    } finally {
+      detachDmg(writable);
+      attached = false;
     }
-    if (!fs.existsSync(path.join(mounted, '.DS_Store'))) {
-      throw new Error('Finder did not persist the DMG window layout');
-    }
-    detachDmg(mounted);
-    mounted = undefined;
     convertDmg(writable, destination);
   } finally {
-    if (mounted) {
-      try {
-        run('hdiutil', ['detach', mounted, '-quiet', '-force']);
-      } catch {}
-    }
     fs.rmSync(staging, { recursive: true, force: true });
-    fs.rmSync(writable, { force: true });
+    if (!attached) fs.rmSync(work, { recursive: true, force: true });
     fs.rmSync(script, { force: true });
   }
 }

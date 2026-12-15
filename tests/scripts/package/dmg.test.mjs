@@ -70,51 +70,70 @@ test('DMG conversion reports permanent errors immediately', (context) => {
   );
 });
 
-test('DMG detach accepts a missing volume only after the mount point disappears', () => {
-  const mount = fs.mkdtempSync(path.join(os.tmpdir(), 'ossia-detach-'));
-  const failure = Object.assign(new Error('detach failed'), {
-    status: 1,
-    stderr: 'hdiutil: detach failed - 无此文件或目录\n',
+function diskFixture(context, devices) {
+  const { writable } = conversionFiles(context);
+  fs.writeFileSync(writable, 'source');
+  const detached = [];
+  const image = (file, device) => ({
+    'image-path': file,
+    'system-entities': [{ 'dev-entry': device + 's1' }, { 'dev-entry': device }],
   });
-  const detach = () => {
-    throw failure;
+  return {
+    writable,
+    detached,
+    execute: (command, args, options) => {
+      if (command === 'plutil') return options.input;
+      assert.equal(command, 'hdiutil');
+      if (args[0] === 'info') {
+        const images = [image('/another.dmg', '/dev/disk1')];
+        const device = devices.shift();
+        if (device) images.push(image(fs.realpathSync(writable), device));
+        return JSON.stringify({ images });
+      }
+      assert.equal(args[0], 'detach');
+      detached.push(args[1]);
+    },
   };
-  try {
-    assert.throws(
-      () => detachDmg(mount, detach, () => {}),
-      (error) => error === failure,
-    );
-  } finally {
-    fs.rmdirSync(mount);
-  }
-  detachDmg(mount, detach, () => assert.fail('the volume is already gone'));
+}
+
+test('detach targets the whole disk even when the volume has no mount point', (context) => {
+  const { writable, detached, execute } = diskFixture(context, ['/dev/disk2']);
+  detachDmg(writable, execute);
+  detachDmg(writable, execute);
+  assert.deepEqual(detached, ['/dev/disk2']);
 });
 
-test('DMG detach retries transient failures and reports a persistent error', () => {
-  let attempts = 0;
-  const failure = new Error('resource busy');
+test('detach checks the image again before retrying a busy device', (context) => {
+  const { writable, detached, execute } = diskFixture(context, ['/dev/disk2', '/dev/disk3']);
   detachDmg(
-    '/Volumes/test',
-    () => {
-      attempts += 1;
-      if (attempts < 3) throw failure;
+    writable,
+    (...args) => {
+      const result = execute(...args);
+      if (detached.length === 1 && args[1][0] === 'detach') throw new Error('busy');
+      return result;
     },
     () => {},
   );
-  assert.equal(attempts, 3);
+  assert.deepEqual(detached, ['/dev/disk2', '/dev/disk3']);
+});
 
-  attempts = 0;
+test('a successful command cannot mask a disk that remains attached', (context) => {
+  const { writable, detached, execute } = diskFixture(context, Array(6).fill('/dev/disk2'));
+  assert.throws(() => detachDmg(writable, execute), /Image still attached/);
+  assert.equal(detached.length, 5);
+});
+
+test('detach reports the last error for a persistently busy image', (context) => {
+  const { writable, detached, execute } = diskFixture(context, Array(6).fill('/dev/disk2'));
+  const failure = new Error('resource busy');
+  const busy = (...args) => {
+    const result = execute(...args);
+    if (args[1][0] === 'detach') throw failure;
+    return result;
+  };
   assert.throws(
-    () =>
-      detachDmg(
-        '/Volumes/test',
-        () => {
-          attempts += 1;
-          throw failure;
-        },
-        () => {},
-      ),
+    () => detachDmg(writable, busy, () => {}),
     (error) => error === failure,
   );
-  assert.equal(attempts, 5);
+  assert.equal(detached.length, 5);
 });
