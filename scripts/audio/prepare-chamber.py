@@ -13,7 +13,7 @@ import shutil
 import subprocess
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from urllib.parse import quote
+from urllib.parse import quote, unquote
 
 import numpy as np
 import soundfile as sf
@@ -52,6 +52,45 @@ BANKS = {
 }
 
 
+# The target level is the RMS before velocity and master gain. The harp
+# uses the attack window instead of the sustained portion of the note.
+ORCHESTRA = {
+    "viola": ("Viola Section", -23),
+    "contrabass": ("Solo Contrabass", -22),
+    "harp": ("Harp", -21),
+    "strings": ("String Ensemble", -24),
+    "piccolo": ("Piccolo", -26),
+    "oboe": ("Oboe", -24),
+    "clarinet": ("Clarinet", -23),
+    "bassoon": ("Bassoon", -23),
+    "horn": ("French Horn", -23),
+    "trumpet": ("Trumpet", -25),
+    "trombone": ("Tenor Trombone", -24),
+    "tuba": ("Tuba", -23),
+}
+
+
+def orchestra_recordings():
+    # Use the exact archive path and digest for each take. Pitch is the
+    # sounding MIDI key, independent of the written transposition. VSCO
+    # v1 precedes v2/v3/v4 regardless of JSON property order.
+    sources = json.loads(Path(__file__).with_name("orchestra-sources.json").read_text())
+    for bank, roots in sources.items():
+        for key, takes in roots.items():
+            layers = [(1, 127)] if len(takes) == 1 else [(1, 84), (85, 127)]
+            for (path, digest), velocity in zip(
+                sorted(takes.items()), layers, strict=True
+            ):
+                yield bank, VSCO + quote(path), int(key), velocity, digest
+
+
+def chamber_recordings():
+    hashes = json.loads(Path(__file__).with_name("chamber-sources.json").read_text())
+    for filename, digest in hashes.items():
+        bank, folder, key, velocity = recording(filename)
+        yield bank, folder + filename, key, velocity, digest
+
+
 def pitch(key):
     return 12 * (int(key[-1]) + 1) + NOTES.index(key[:-1])
 
@@ -80,10 +119,10 @@ def recording(filename):
     raise ValueError(filename)
 
 
-def tune(data, key):
+def tune(data, key, plucked=False):
     # Average several harmonics over the sustained tone. The lowest string
     # can have a stronger second or third harmonic than its fundamental.
-    window = data[RATE // 3 : RATE * 2].mean(axis=1)
+    window = data[0 if plucked else RATE // 3 : RATE * 2].mean(axis=1)
     size = 131072
     power = abs(np.fft.rfft(window * np.hanning(len(window)), size)) ** 2
     ratios = np.fft.rfftfreq(size, 1 / RATE) / (440 * 2 ** ((key - 69) / 12))
@@ -128,7 +167,7 @@ def sustain(data, frames):
     return np.concatenate([data[:offset]] + [loop] * cycles)[:frames]
 
 
-def process(source, bank, key, low):
+def process(source, bank, key, low, target):
     data, rate = sf.read(source, always_2d=True)
     if rate != RATE or data.shape[1] != 2:
         raise ValueError(f"Unexpected format for {source}")
@@ -136,33 +175,51 @@ def process(source, bank, key, low):
     envelope = np.mean(
         data[: len(data) // block * block].reshape(-1, block * 2) ** 2, axis=1
     )
-    active = np.flatnonzero(envelope > np.percentile(envelope, 95) * 0.012)
-    data = data[max(0, active[0] * block - RATE // 250) : active[-1] * block]
-    data = tune(data, key)
-    target = {"violin": -23, "flute": -24, "cello": -22}[bank]
+    if bank == "harp":
+        # A pluck decays naturally. Retain quiet resonance and never loop it.
+        active = np.flatnonzero(envelope > envelope.max() * 1e-5)
+        data = data[max(0, active[0] * block - RATE // 250) : (active[-1] + 1) * block]
+        data = tune(data, key, plucked=True)[: 12 * RATE]
+        gain_window = RATE // 4
+    else:
+        active = np.flatnonzero(envelope > np.percentile(envelope, 95) * 0.012)
+        data = data[max(0, active[0] * block - RATE // 250) : active[-1] * block]
+        data = tune(data, key)
+        length = 10 if bank in ORCHESTRA else (15 if bank == "violin" else 12)
+        data = sustain(data, RATE * length)
+        gain_window = RATE * 2
     if low > 1:
         target += 1.5
-    data = sustain(data, RATE * (15 if bank == "violin" else 12))
-    rms = np.sqrt(np.mean(data[: RATE * 2] ** 2))
+    rms = np.sqrt(np.mean(data[:gain_window] ** 2))
     data *= min(10 ** (target / 20) / rms, 0.68 / np.max(abs(data)))
     data[:100] *= np.linspace(0, 1, 100)[:, None]
-    data[-RATE // 4 :] *= np.linspace(1, 0, RATE // 4)[:, None]
+    fade = min(len(data) // 4, RATE // 4)
+    data[-fade:] *= np.linspace(1, 0, fade)[:, None]
     return data
 
 
-def prepare(cache, work):
+def prepare(cache, work, orchestra):
     manifest = AUDIO / "manifest.json"
     catalog = json.loads(manifest.read_text())
-    hashes = json.loads(Path(__file__).with_name("chamber-sources.json").read_text())
-    samples = {bank: [] for bank in BANKS}
-    for bank in BANKS:
+    if orchestra:
+        banks = {
+            key: {**COMMON, "name": "VSCO 2 CE " + name}
+            for key, (name, _) in ORCHESTRA.items()
+        }
+        banks["harp"]["releaseMs"] = 1200
+        levels = {key: level for key, (_, level) in ORCHESTRA.items()}
+        recordings = orchestra_recordings()
+    else:
+        banks = BANKS
+        levels = {"violin": -23, "flute": -24, "cello": -22}
+        recordings = chamber_recordings()
+    samples = {bank: [] for bank in banks}
+    for bank in banks:
         (work / bank).mkdir()
-    for filename, digest in hashes.items():
-        bank, folder, key, (low, high) = recording(filename)
-        url = folder + filename
-        source = fetch(cache / filename, url, digest)
+    for bank, url, key, (low, high), digest in recordings:
+        source = fetch(cache / unquote(url.rsplit("/", 1)[1]), url, digest)
         name = NOTES[key % 12] + str(key // 12 - 1) + ("-f" if low > 1 else "")
-        write_sample(process(source, bank, key, low), work / bank / name)
+        write_sample(process(source, bank, key, low, levels[bank]), work / bank / name)
         samples[bank].append(
             {
                 "name": name,
@@ -174,12 +231,18 @@ def prepare(cache, work):
                 "sourceFile": url,
             }
         )
-    for bank, info in BANKS.items():
+    for bank, info in banks.items():
         rows = sorted(samples[bank], key=lambda row: (row["pitch"], row["minVelocity"]))
-        processing = (
-            info["processing"]
-            + " Trimmed, tuned, level-balanced, sustained with crossfades and encoded as 44.1 kHz Ogg Vorbis and MP3."
-        )
+        if bank == "harp":
+            processing = "Plucked notes with natural decay. Trimmed, tuned, level-balanced and encoded as 44.1 kHz Ogg Vorbis and MP3."
+        else:
+            description = info.get("processing", "Sustained orchestral recordings.")
+            if bank == "strings":
+                description = "Cello, viola and violin sections assigned by register."
+            processing = (
+                description
+                + " Trimmed, tuned, level-balanced, sustained with crossfades and encoded as 44.1 kHz Ogg Vorbis and MP3."
+            )
         catalog["instruments"][bank] = {
             **info,
             "processing": processing,
@@ -211,9 +274,13 @@ def prepare(cache, work):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("cache", type=Path)
-    cache = parser.parse_args().cache.resolve()
+    parser.add_argument(
+        "--orchestra", action="store_true", help="build the additional orchestral banks"
+    )
+    args = parser.parse_args()
+    cache = args.cache.resolve()
     if cache == AUDIO or AUDIO in cache.parents:
         parser.error("source recordings must stay outside the packaged audio directory")
     cache.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory() as temp:
-        prepare(cache, Path(temp))
+        prepare(cache, Path(temp), args.orchestra)

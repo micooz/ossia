@@ -1886,6 +1886,2419 @@
           "sourceFile": "https://theremin.music.uiowa.edu/sound%20files/MIS%20Pitches%20-%202014/Strings/Cello/Cello.arco.ff.sulA.Ab5.stereo.aif"
         }
       ]
+    },
+    "viola": {
+      "source": "https://versilian-studios.com/vsco-community/",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attribution": "Versilian Studios Chamber Orchestra 2 Community Edition",
+      "name": "VSCO 2 CE Viola Section",
+      "processing": "Sustained orchestral recordings. Trimmed, tuned, level-balanced, sustained with crossfades and encoded as 44.1 kHz Ogg Vorbis and MP3.",
+      "notice": "viola/LICENSE.txt",
+      "range": [48, 86],
+      "samples": [
+        {
+          "name": "C3",
+          "pitch": 48,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "viola/C3.ogg",
+          "mp3": "viola/C3.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Viola%20Section/susvib/ViolaEns_susvib_C2_v1_1.wav"
+        },
+        {
+          "name": "C3-f",
+          "pitch": 48,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "viola/C3-f.ogg",
+          "mp3": "viola/C3-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Viola%20Section/susvib/ViolaEns_susvib_C2_v2_1.wav"
+        },
+        {
+          "name": "D3",
+          "pitch": 50,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "viola/D3.ogg",
+          "mp3": "viola/D3.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Viola%20Section/susvib/ViolaEns_susvib_D2_v1_1.wav"
+        },
+        {
+          "name": "D3-f",
+          "pitch": 50,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "viola/D3-f.ogg",
+          "mp3": "viola/D3-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Viola%20Section/susvib/ViolaEns_susvib_D2_v2_1.wav"
+        },
+        {
+          "name": "E3",
+          "pitch": 52,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "viola/E3.ogg",
+          "mp3": "viola/E3.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Viola%20Section/susvib/ViolaEns_susvib_E2_v1_1.wav"
+        },
+        {
+          "name": "E3-f",
+          "pitch": 52,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "viola/E3-f.ogg",
+          "mp3": "viola/E3-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Viola%20Section/susvib/ViolaEns_susvib_E2_v2_1.wav"
+        },
+        {
+          "name": "G3",
+          "pitch": 55,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "viola/G3.ogg",
+          "mp3": "viola/G3.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Viola%20Section/susvib/ViolaEns_susvib_G2_v1_1.wav"
+        },
+        {
+          "name": "G3-f",
+          "pitch": 55,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "viola/G3-f.ogg",
+          "mp3": "viola/G3-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Viola%20Section/susvib/ViolaEns_susvib_G2_v2_1.wav"
+        },
+        {
+          "name": "B3",
+          "pitch": 59,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "viola/B3.ogg",
+          "mp3": "viola/B3.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Viola%20Section/susvib/ViolaEns_susvib_B2_v1_1.wav"
+        },
+        {
+          "name": "B3-f",
+          "pitch": 59,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "viola/B3-f.ogg",
+          "mp3": "viola/B3-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Viola%20Section/susvib/ViolaEns_susvib_B2_v2_1.wav"
+        },
+        {
+          "name": "D4",
+          "pitch": 62,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "viola/D4.ogg",
+          "mp3": "viola/D4.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Viola%20Section/susvib/ViolaEns_susvib_D3_v1_1.wav"
+        },
+        {
+          "name": "D4-f",
+          "pitch": 62,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "viola/D4-f.ogg",
+          "mp3": "viola/D4-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Viola%20Section/susvib/ViolaEns_susvib_D3_v2_1.wav"
+        },
+        {
+          "name": "F4",
+          "pitch": 65,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "viola/F4.ogg",
+          "mp3": "viola/F4.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Viola%20Section/susvib/ViolaEns_susvib_F3_v1_1.wav"
+        },
+        {
+          "name": "F4-f",
+          "pitch": 65,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "viola/F4-f.ogg",
+          "mp3": "viola/F4-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Viola%20Section/susvib/ViolaEns_susvib_F3_v2_1.wav"
+        },
+        {
+          "name": "A4",
+          "pitch": 69,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "viola/A4.ogg",
+          "mp3": "viola/A4.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Viola%20Section/susvib/ViolaEns_susvib_A3_v1_1.wav"
+        },
+        {
+          "name": "A4-f",
+          "pitch": 69,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "viola/A4-f.ogg",
+          "mp3": "viola/A4-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Viola%20Section/susvib/ViolaEns_susvib_A3_v2_1.wav"
+        },
+        {
+          "name": "C5",
+          "pitch": 72,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "viola/C5.ogg",
+          "mp3": "viola/C5.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Viola%20Section/susvib/ViolaEns_susvib_C4_v1_1.wav"
+        },
+        {
+          "name": "C5-f",
+          "pitch": 72,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "viola/C5-f.ogg",
+          "mp3": "viola/C5-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Viola%20Section/susvib/ViolaEns_susvib_C4_v2_1.wav"
+        },
+        {
+          "name": "E5",
+          "pitch": 76,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "viola/E5.ogg",
+          "mp3": "viola/E5.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Viola%20Section/susvib/ViolaEns_susvib_E4_v1_1.wav"
+        },
+        {
+          "name": "E5-f",
+          "pitch": 76,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "viola/E5-f.ogg",
+          "mp3": "viola/E5-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Viola%20Section/susvib/ViolaEns_susvib_E4_v2_1.wav"
+        },
+        {
+          "name": "G5",
+          "pitch": 79,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "viola/G5.ogg",
+          "mp3": "viola/G5.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Viola%20Section/susvib/ViolaEns_susvib_G4_v1_1.wav"
+        },
+        {
+          "name": "G5-f",
+          "pitch": 79,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "viola/G5-f.ogg",
+          "mp3": "viola/G5-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Viola%20Section/susvib/ViolaEns_susvib_G4_v2_1.wav"
+        },
+        {
+          "name": "B5",
+          "pitch": 83,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "viola/B5.ogg",
+          "mp3": "viola/B5.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Viola%20Section/susvib/ViolaEns_susvib_B4_v1_1.wav"
+        },
+        {
+          "name": "B5-f",
+          "pitch": 83,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "viola/B5-f.ogg",
+          "mp3": "viola/B5-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Viola%20Section/susvib/ViolaEns_susvib_B4_v2_1.wav"
+        },
+        {
+          "name": "D6",
+          "pitch": 86,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "viola/D6.ogg",
+          "mp3": "viola/D6.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Viola%20Section/susvib/ViolaEns_susvib_D5_v1_1.wav"
+        },
+        {
+          "name": "D6-f",
+          "pitch": 86,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "viola/D6-f.ogg",
+          "mp3": "viola/D6-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Viola%20Section/susvib/ViolaEns_susvib_D5_v2_1.wav"
+        }
+      ]
+    },
+    "contrabass": {
+      "source": "https://versilian-studios.com/vsco-community/",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attribution": "Versilian Studios Chamber Orchestra 2 Community Edition",
+      "name": "VSCO 2 CE Solo Contrabass",
+      "processing": "Sustained orchestral recordings. Trimmed, tuned, level-balanced, sustained with crossfades and encoded as 44.1 kHz Ogg Vorbis and MP3.",
+      "notice": "contrabass/LICENSE.txt",
+      "range": [30, 59],
+      "samples": [
+        {
+          "name": "Gb1",
+          "pitch": 30,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "contrabass/Gb1.ogg",
+          "mp3": "contrabass/Gb1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Solo%20Contrabass/SusVib/BKCtbss_SusVib_F%230_v1_rr1.wav"
+        },
+        {
+          "name": "Gb1-f",
+          "pitch": 30,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "contrabass/Gb1-f.ogg",
+          "mp3": "contrabass/Gb1-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Solo%20Contrabass/SusVib/BKCtbss_SusVib_F%230_v3_rr1.wav"
+        },
+        {
+          "name": "G1",
+          "pitch": 31,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "contrabass/G1.ogg",
+          "mp3": "contrabass/G1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Solo%20Contrabass/SusVib/BKCtbss_SusVib_G0_v1_rr1.wav"
+        },
+        {
+          "name": "G1-f",
+          "pitch": 31,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "contrabass/G1-f.ogg",
+          "mp3": "contrabass/G1-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Solo%20Contrabass/SusVib/BKCtbss_SusVib_G0_v3_rr1.wav"
+        },
+        {
+          "name": "Bb1",
+          "pitch": 34,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "contrabass/Bb1.ogg",
+          "mp3": "contrabass/Bb1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Solo%20Contrabass/SusVib/BKCtbss_SusVib_A%230_v1_rr1.wav"
+        },
+        {
+          "name": "Bb1-f",
+          "pitch": 34,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "contrabass/Bb1-f.ogg",
+          "mp3": "contrabass/Bb1-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Solo%20Contrabass/SusVib/BKCtbss_SusVib_A%230_v3_rr1.wav"
+        },
+        {
+          "name": "C2",
+          "pitch": 36,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "contrabass/C2.ogg",
+          "mp3": "contrabass/C2.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Solo%20Contrabass/SusVib/BKCtbss_SusVib_C1_v1_rr1.wav"
+        },
+        {
+          "name": "C2-f",
+          "pitch": 36,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "contrabass/C2-f.ogg",
+          "mp3": "contrabass/C2-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Solo%20Contrabass/SusVib/BKCtbss_SusVib_C1_v3_rr1.wav"
+        },
+        {
+          "name": "D2",
+          "pitch": 38,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "contrabass/D2.ogg",
+          "mp3": "contrabass/D2.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Solo%20Contrabass/SusVib/BKCtbss_SusVib_D1_v1_rr1.wav"
+        },
+        {
+          "name": "D2-f",
+          "pitch": 38,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "contrabass/D2-f.ogg",
+          "mp3": "contrabass/D2-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Solo%20Contrabass/SusVib/BKCtbss_SusVib_D1_v3_rr1.wav"
+        },
+        {
+          "name": "E2",
+          "pitch": 40,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "contrabass/E2.ogg",
+          "mp3": "contrabass/E2.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Solo%20Contrabass/SusVib/BKCtbss_SusVib_E1_v1_rr1.wav"
+        },
+        {
+          "name": "E2-f",
+          "pitch": 40,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "contrabass/E2-f.ogg",
+          "mp3": "contrabass/E2-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Solo%20Contrabass/SusVib/BKCtbss_SusVib_E1_v3_rr1.wav"
+        },
+        {
+          "name": "Gb2",
+          "pitch": 42,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "contrabass/Gb2.ogg",
+          "mp3": "contrabass/Gb2.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Solo%20Contrabass/SusVib/BKCtbss_SusVib_F%231_v1_rr1.wav"
+        },
+        {
+          "name": "Gb2-f",
+          "pitch": 42,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "contrabass/Gb2-f.ogg",
+          "mp3": "contrabass/Gb2-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Solo%20Contrabass/SusVib/BKCtbss_SusVib_F%231_v3_rr1.wav"
+        },
+        {
+          "name": "Ab2",
+          "pitch": 44,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "contrabass/Ab2.ogg",
+          "mp3": "contrabass/Ab2.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Solo%20Contrabass/SusVib/BKCtbss_SusVib_G%231_v1_rr1.wav"
+        },
+        {
+          "name": "Ab2-f",
+          "pitch": 44,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "contrabass/Ab2-f.ogg",
+          "mp3": "contrabass/Ab2-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Solo%20Contrabass/SusVib/BKCtbss_SusVib_G%231_v3_rr1.wav"
+        },
+        {
+          "name": "A2",
+          "pitch": 45,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "contrabass/A2.ogg",
+          "mp3": "contrabass/A2.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Solo%20Contrabass/SusVib/BKCtbss_SusVib_A1_v1_rr1.wav"
+        },
+        {
+          "name": "A2-f",
+          "pitch": 45,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "contrabass/A2-f.ogg",
+          "mp3": "contrabass/A2-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Solo%20Contrabass/SusVib/BKCtbss_SusVib_A1_v3_rr1.wav"
+        },
+        {
+          "name": "Db3",
+          "pitch": 49,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "contrabass/Db3.ogg",
+          "mp3": "contrabass/Db3.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Solo%20Contrabass/SusVib/BKCtbss_SusVib_C%232_v1_rr1.wav"
+        },
+        {
+          "name": "Db3-f",
+          "pitch": 49,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "contrabass/Db3-f.ogg",
+          "mp3": "contrabass/Db3-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Solo%20Contrabass/SusVib/BKCtbss_SusVib_C%232_v3_rr1.wav"
+        },
+        {
+          "name": "E3",
+          "pitch": 52,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "contrabass/E3.ogg",
+          "mp3": "contrabass/E3.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Solo%20Contrabass/SusVib/BKCtbss_SusVib_E2_v1_rr1.wav"
+        },
+        {
+          "name": "E3-f",
+          "pitch": 52,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "contrabass/E3-f.ogg",
+          "mp3": "contrabass/E3-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Solo%20Contrabass/SusVib/BKCtbss_SusVib_E2_v3_rr1.wav"
+        },
+        {
+          "name": "Ab3",
+          "pitch": 56,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "contrabass/Ab3.ogg",
+          "mp3": "contrabass/Ab3.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Solo%20Contrabass/SusVib/BKCtbss_SusVib_G%232_v1_rr1.wav"
+        },
+        {
+          "name": "Ab3-f",
+          "pitch": 56,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "contrabass/Ab3-f.ogg",
+          "mp3": "contrabass/Ab3-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Solo%20Contrabass/SusVib/BKCtbss_SusVib_G%232_v3_rr1.wav"
+        },
+        {
+          "name": "B3",
+          "pitch": 59,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "contrabass/B3.ogg",
+          "mp3": "contrabass/B3.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Solo%20Contrabass/SusVib/BKCtbss_SusVib_B2_v1_rr1.wav"
+        },
+        {
+          "name": "B3-f",
+          "pitch": 59,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "contrabass/B3-f.ogg",
+          "mp3": "contrabass/B3-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Solo%20Contrabass/SusVib/BKCtbss_SusVib_B2_v3_rr1.wav"
+        }
+      ]
+    },
+    "harp": {
+      "source": "https://versilian-studios.com/vsco-community/",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attribution": "Versilian Studios Chamber Orchestra 2 Community Edition",
+      "name": "VSCO 2 CE Harp",
+      "releaseMs": 1200,
+      "processing": "Plucked notes with natural decay. Trimmed, tuned, level-balanced and encoded as 44.1 kHz Ogg Vorbis and MP3.",
+      "notice": "harp/LICENSE.txt",
+      "range": [28, 101],
+      "samples": [
+        {
+          "name": "E1",
+          "pitch": 28,
+          "minVelocity": 1,
+          "maxVelocity": 127,
+          "ogg": "harp/E1.ogg",
+          "mp3": "harp/E1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Harp/KSHarp_E1_f.wav"
+        },
+        {
+          "name": "G1",
+          "pitch": 31,
+          "minVelocity": 1,
+          "maxVelocity": 127,
+          "ogg": "harp/G1.ogg",
+          "mp3": "harp/G1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Harp/KSHarp_G1_mp.wav"
+        },
+        {
+          "name": "B1",
+          "pitch": 35,
+          "minVelocity": 1,
+          "maxVelocity": 127,
+          "ogg": "harp/B1.ogg",
+          "mp3": "harp/B1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Harp/KSHarp_B1_mf.wav"
+        },
+        {
+          "name": "D2",
+          "pitch": 38,
+          "minVelocity": 1,
+          "maxVelocity": 127,
+          "ogg": "harp/D2.ogg",
+          "mp3": "harp/D2.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Harp/KSHarp_D2_mf.wav"
+        },
+        {
+          "name": "F2",
+          "pitch": 41,
+          "minVelocity": 1,
+          "maxVelocity": 127,
+          "ogg": "harp/F2.ogg",
+          "mp3": "harp/F2.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Harp/KSHarp_F2_mf.wav"
+        },
+        {
+          "name": "A2",
+          "pitch": 45,
+          "minVelocity": 1,
+          "maxVelocity": 127,
+          "ogg": "harp/A2.ogg",
+          "mp3": "harp/A2.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Harp/KSHarp_A2_mf.wav"
+        },
+        {
+          "name": "C3",
+          "pitch": 48,
+          "minVelocity": 1,
+          "maxVelocity": 127,
+          "ogg": "harp/C3.ogg",
+          "mp3": "harp/C3.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Harp/KSHarp_C3_mf.wav"
+        },
+        {
+          "name": "E3",
+          "pitch": 52,
+          "minVelocity": 1,
+          "maxVelocity": 127,
+          "ogg": "harp/E3.ogg",
+          "mp3": "harp/E3.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Harp/KSHarp_E3_mf.wav"
+        },
+        {
+          "name": "G3",
+          "pitch": 55,
+          "minVelocity": 1,
+          "maxVelocity": 127,
+          "ogg": "harp/G3.ogg",
+          "mp3": "harp/G3.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Harp/KSHarp_G3_mf.wav"
+        },
+        {
+          "name": "B3",
+          "pitch": 59,
+          "minVelocity": 1,
+          "maxVelocity": 127,
+          "ogg": "harp/B3.ogg",
+          "mp3": "harp/B3.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Harp/KSHarp_B3_mf.wav"
+        },
+        {
+          "name": "D4",
+          "pitch": 62,
+          "minVelocity": 1,
+          "maxVelocity": 127,
+          "ogg": "harp/D4.ogg",
+          "mp3": "harp/D4.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Harp/KSHarp_D4_mf.wav"
+        },
+        {
+          "name": "F4",
+          "pitch": 65,
+          "minVelocity": 1,
+          "maxVelocity": 127,
+          "ogg": "harp/F4.ogg",
+          "mp3": "harp/F4.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Harp/KSHarp_F4_mf.wav"
+        },
+        {
+          "name": "A4",
+          "pitch": 69,
+          "minVelocity": 1,
+          "maxVelocity": 127,
+          "ogg": "harp/A4.ogg",
+          "mp3": "harp/A4.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Harp/KSHarp_A4_mf.wav"
+        },
+        {
+          "name": "C5",
+          "pitch": 72,
+          "minVelocity": 1,
+          "maxVelocity": 127,
+          "ogg": "harp/C5.ogg",
+          "mp3": "harp/C5.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Harp/KSHarp_C5_mf.wav"
+        },
+        {
+          "name": "E5",
+          "pitch": 76,
+          "minVelocity": 1,
+          "maxVelocity": 127,
+          "ogg": "harp/E5.ogg",
+          "mp3": "harp/E5.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Harp/KSHarp_E5_mf.wav"
+        },
+        {
+          "name": "G5",
+          "pitch": 79,
+          "minVelocity": 1,
+          "maxVelocity": 127,
+          "ogg": "harp/G5.ogg",
+          "mp3": "harp/G5.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Harp/KSHarp_G5_mf.wav"
+        },
+        {
+          "name": "B5",
+          "pitch": 83,
+          "minVelocity": 1,
+          "maxVelocity": 127,
+          "ogg": "harp/B5.ogg",
+          "mp3": "harp/B5.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Harp/KSHarp_B5_mf.wav"
+        },
+        {
+          "name": "D6",
+          "pitch": 86,
+          "minVelocity": 1,
+          "maxVelocity": 127,
+          "ogg": "harp/D6.ogg",
+          "mp3": "harp/D6.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Harp/KSHarp_D6_mf.wav"
+        },
+        {
+          "name": "F6",
+          "pitch": 89,
+          "minVelocity": 1,
+          "maxVelocity": 127,
+          "ogg": "harp/F6.ogg",
+          "mp3": "harp/F6.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Harp/KSHarp_F6_mf.wav"
+        },
+        {
+          "name": "A6",
+          "pitch": 93,
+          "minVelocity": 1,
+          "maxVelocity": 127,
+          "ogg": "harp/A6.ogg",
+          "mp3": "harp/A6.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Harp/KSHarp_A6_mf.wav"
+        },
+        {
+          "name": "B6",
+          "pitch": 95,
+          "minVelocity": 1,
+          "maxVelocity": 127,
+          "ogg": "harp/B6.ogg",
+          "mp3": "harp/B6.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Harp/KSHarp_B6_mf.wav"
+        },
+        {
+          "name": "D7",
+          "pitch": 98,
+          "minVelocity": 1,
+          "maxVelocity": 127,
+          "ogg": "harp/D7.ogg",
+          "mp3": "harp/D7.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Harp/KSHarp_D7_f.wav"
+        },
+        {
+          "name": "F7",
+          "pitch": 101,
+          "minVelocity": 1,
+          "maxVelocity": 127,
+          "ogg": "harp/F7.ogg",
+          "mp3": "harp/F7.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Harp/KSHarp_F7_f.wav"
+        }
+      ]
+    },
+    "strings": {
+      "source": "https://versilian-studios.com/vsco-community/",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attribution": "Versilian Studios Chamber Orchestra 2 Community Edition",
+      "name": "VSCO 2 CE String Ensemble",
+      "processing": "Cello, viola and violin sections assigned by register. Trimmed, tuned, level-balanced, sustained with crossfades and encoded as 44.1 kHz Ogg Vorbis and MP3.",
+      "notice": "strings/LICENSE.txt",
+      "range": [36, 86],
+      "samples": [
+        {
+          "name": "C2",
+          "pitch": 36,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "strings/C2.ogg",
+          "mp3": "strings/C2.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Cello%20Section/susvib/susvib_C1_v1_1.wav"
+        },
+        {
+          "name": "C2-f",
+          "pitch": 36,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "strings/C2-f.ogg",
+          "mp3": "strings/C2-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Cello%20Section/susvib/susvib_C1_v3_1.wav"
+        },
+        {
+          "name": "E2",
+          "pitch": 40,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "strings/E2.ogg",
+          "mp3": "strings/E2.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Cello%20Section/susvib/susvib_E1_v1_1.wav"
+        },
+        {
+          "name": "E2-f",
+          "pitch": 40,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "strings/E2-f.ogg",
+          "mp3": "strings/E2-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Cello%20Section/susvib/susvib_E1_v3_1.wav"
+        },
+        {
+          "name": "G2",
+          "pitch": 43,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "strings/G2.ogg",
+          "mp3": "strings/G2.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Cello%20Section/susvib/susvib_G1_v1_1.wav"
+        },
+        {
+          "name": "G2-f",
+          "pitch": 43,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "strings/G2-f.ogg",
+          "mp3": "strings/G2-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Cello%20Section/susvib/susvib_G1_v3_1.wav"
+        },
+        {
+          "name": "B2",
+          "pitch": 47,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "strings/B2.ogg",
+          "mp3": "strings/B2.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Cello%20Section/susvib/susvib_B1_v1_1.wav"
+        },
+        {
+          "name": "B2-f",
+          "pitch": 47,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "strings/B2-f.ogg",
+          "mp3": "strings/B2-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Cello%20Section/susvib/susvib_B1_v3_1.wav"
+        },
+        {
+          "name": "D3",
+          "pitch": 50,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "strings/D3.ogg",
+          "mp3": "strings/D3.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Viola%20Section/susvib/ViolaEns_susvib_D2_v1_1.wav"
+        },
+        {
+          "name": "D3-f",
+          "pitch": 50,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "strings/D3-f.ogg",
+          "mp3": "strings/D3-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Viola%20Section/susvib/ViolaEns_susvib_D2_v2_1.wav"
+        },
+        {
+          "name": "G3",
+          "pitch": 55,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "strings/G3.ogg",
+          "mp3": "strings/G3.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Viola%20Section/susvib/ViolaEns_susvib_G2_v1_1.wav"
+        },
+        {
+          "name": "G3-f",
+          "pitch": 55,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "strings/G3-f.ogg",
+          "mp3": "strings/G3-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Viola%20Section/susvib/ViolaEns_susvib_G2_v2_1.wav"
+        },
+        {
+          "name": "B3",
+          "pitch": 59,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "strings/B3.ogg",
+          "mp3": "strings/B3.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Viola%20Section/susvib/ViolaEns_susvib_B2_v1_1.wav"
+        },
+        {
+          "name": "B3-f",
+          "pitch": 59,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "strings/B3-f.ogg",
+          "mp3": "strings/B3-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Viola%20Section/susvib/ViolaEns_susvib_B2_v2_1.wav"
+        },
+        {
+          "name": "D4",
+          "pitch": 62,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "strings/D4.ogg",
+          "mp3": "strings/D4.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Violin%20Section/susVib/VlnEns_susVib_D3_v1.wav"
+        },
+        {
+          "name": "D4-f",
+          "pitch": 62,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "strings/D4-f.ogg",
+          "mp3": "strings/D4-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Violin%20Section/susVib/VlnEns_susVib_D3_v2.wav"
+        },
+        {
+          "name": "Gb4",
+          "pitch": 66,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "strings/Gb4.ogg",
+          "mp3": "strings/Gb4.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Violin%20Section/susVib/VlnEns_susVib_F%233_v1.wav"
+        },
+        {
+          "name": "Gb4-f",
+          "pitch": 66,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "strings/Gb4-f.ogg",
+          "mp3": "strings/Gb4-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Violin%20Section/susVib/VlnEns_susVib_F%233_v2.wav"
+        },
+        {
+          "name": "A4",
+          "pitch": 69,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "strings/A4.ogg",
+          "mp3": "strings/A4.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Violin%20Section/susVib/VlnEns_susVib_A3_v1.wav"
+        },
+        {
+          "name": "A4-f",
+          "pitch": 69,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "strings/A4-f.ogg",
+          "mp3": "strings/A4-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Violin%20Section/susVib/VlnEns_susVib_A3_v2.wav"
+        },
+        {
+          "name": "C5",
+          "pitch": 72,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "strings/C5.ogg",
+          "mp3": "strings/C5.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Violin%20Section/susVib/VlnEns_susVib_C4_v1.wav"
+        },
+        {
+          "name": "C5-f",
+          "pitch": 72,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "strings/C5-f.ogg",
+          "mp3": "strings/C5-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Violin%20Section/susVib/VlnEns_susVib_C4_v2.wav"
+        },
+        {
+          "name": "E5",
+          "pitch": 76,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "strings/E5.ogg",
+          "mp3": "strings/E5.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Violin%20Section/susVib/VlnEns_susVib_E4_v1.wav"
+        },
+        {
+          "name": "E5-f",
+          "pitch": 76,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "strings/E5-f.ogg",
+          "mp3": "strings/E5-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Violin%20Section/susVib/VlnEns_susVib_E4_v2.wav"
+        },
+        {
+          "name": "G5",
+          "pitch": 79,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "strings/G5.ogg",
+          "mp3": "strings/G5.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Violin%20Section/susVib/VlnEns_susVib_G4_v1.wav"
+        },
+        {
+          "name": "G5-f",
+          "pitch": 79,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "strings/G5-f.ogg",
+          "mp3": "strings/G5-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Violin%20Section/susVib/VlnEns_susVib_G4_v2.wav"
+        },
+        {
+          "name": "B5",
+          "pitch": 83,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "strings/B5.ogg",
+          "mp3": "strings/B5.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Violin%20Section/susVib/VlnEns_susVib_B4_v1.wav"
+        },
+        {
+          "name": "B5-f",
+          "pitch": 83,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "strings/B5-f.ogg",
+          "mp3": "strings/B5-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Violin%20Section/susVib/VlnEns_susVib_B4_v2.wav"
+        },
+        {
+          "name": "D6",
+          "pitch": 86,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "strings/D6.ogg",
+          "mp3": "strings/D6.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Violin%20Section/susVib/VlnEns_susVib_D5_v1.wav"
+        },
+        {
+          "name": "D6-f",
+          "pitch": 86,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "strings/D6-f.ogg",
+          "mp3": "strings/D6-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Violin%20Section/susVib/VlnEns_susVib_D5_v2.wav"
+        }
+      ]
+    },
+    "piccolo": {
+      "source": "https://versilian-studios.com/vsco-community/",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attribution": "Versilian Studios Chamber Orchestra 2 Community Edition",
+      "name": "VSCO 2 CE Piccolo",
+      "processing": "Sustained orchestral recordings. Trimmed, tuned, level-balanced, sustained with crossfades and encoded as 44.1 kHz Ogg Vorbis and MP3.",
+      "notice": "piccolo/LICENSE.txt",
+      "range": [79, 103],
+      "samples": [
+        {
+          "name": "G5",
+          "pitch": 79,
+          "minVelocity": 1,
+          "maxVelocity": 127,
+          "ogg": "piccolo/G5.ogg",
+          "mp3": "piccolo/G5.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Piccolo/Sus/piccolo_G4_sustain1.wav"
+        },
+        {
+          "name": "C6",
+          "pitch": 84,
+          "minVelocity": 1,
+          "maxVelocity": 127,
+          "ogg": "piccolo/C6.ogg",
+          "mp3": "piccolo/C6.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Piccolo/Sus/piccolo_C5_sustain1.wav"
+        },
+        {
+          "name": "G6",
+          "pitch": 91,
+          "minVelocity": 1,
+          "maxVelocity": 127,
+          "ogg": "piccolo/G6.ogg",
+          "mp3": "piccolo/G6.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Piccolo/Sus/piccolo_G5_sustain1.wav"
+        },
+        {
+          "name": "C7",
+          "pitch": 96,
+          "minVelocity": 1,
+          "maxVelocity": 127,
+          "ogg": "piccolo/C7.ogg",
+          "mp3": "piccolo/C7.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Piccolo/Sus/piccolo_C6_sustain1.wav"
+        },
+        {
+          "name": "G7",
+          "pitch": 103,
+          "minVelocity": 1,
+          "maxVelocity": 127,
+          "ogg": "piccolo/G7.ogg",
+          "mp3": "piccolo/G7.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Piccolo/Sus/piccolo_G6_sustain1.wav"
+        }
+      ]
+    },
+    "oboe": {
+      "source": "https://versilian-studios.com/vsco-community/",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attribution": "Versilian Studios Chamber Orchestra 2 Community Edition",
+      "name": "VSCO 2 CE Oboe",
+      "processing": "Sustained orchestral recordings. Trimmed, tuned, level-balanced, sustained with crossfades and encoded as 44.1 kHz Ogg Vorbis and MP3.",
+      "notice": "oboe/LICENSE.txt",
+      "range": [58, 89],
+      "samples": [
+        {
+          "name": "Bb3",
+          "pitch": 58,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "oboe/Bb3.ogg",
+          "mp3": "oboe/Bb3.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Oboe/Sus/Oboe_Sus_A%232_v1_Main.wav"
+        },
+        {
+          "name": "Bb3-f",
+          "pitch": 58,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "oboe/Bb3-f.ogg",
+          "mp3": "oboe/Bb3-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Oboe/Sus/Oboe_Sus_A%232_v3_Main.wav"
+        },
+        {
+          "name": "D4",
+          "pitch": 62,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "oboe/D4.ogg",
+          "mp3": "oboe/D4.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Oboe/Sus/Oboe_Sus_D3_v1_Main.wav"
+        },
+        {
+          "name": "D4-f",
+          "pitch": 62,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "oboe/D4-f.ogg",
+          "mp3": "oboe/D4-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Oboe/Sus/Oboe_Sus_D3_v3_Main.wav"
+        },
+        {
+          "name": "F4",
+          "pitch": 65,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "oboe/F4.ogg",
+          "mp3": "oboe/F4.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Oboe/Sus/Oboe_Sus_F3_v1_Main.wav"
+        },
+        {
+          "name": "F4-f",
+          "pitch": 65,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "oboe/F4-f.ogg",
+          "mp3": "oboe/F4-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Oboe/Sus/Oboe_Sus_F3_v3_Main.wav"
+        },
+        {
+          "name": "Bb4",
+          "pitch": 70,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "oboe/Bb4.ogg",
+          "mp3": "oboe/Bb4.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Oboe/Sus/Oboe_Sus_A%233_v1_Main.wav"
+        },
+        {
+          "name": "Bb4-f",
+          "pitch": 70,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "oboe/Bb4-f.ogg",
+          "mp3": "oboe/Bb4-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Oboe/Sus/Oboe_Sus_A%233_v3_Main.wav"
+        },
+        {
+          "name": "D5",
+          "pitch": 74,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "oboe/D5.ogg",
+          "mp3": "oboe/D5.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Oboe/Sus/Oboe_Sus_D4_v1_Main.wav"
+        },
+        {
+          "name": "D5-f",
+          "pitch": 74,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "oboe/D5-f.ogg",
+          "mp3": "oboe/D5-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Oboe/Sus/Oboe_Sus_D4_v3_Main.wav"
+        },
+        {
+          "name": "F5",
+          "pitch": 77,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "oboe/F5.ogg",
+          "mp3": "oboe/F5.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Oboe/Sus/Oboe_Sus_F4_v1_Main.wav"
+        },
+        {
+          "name": "F5-f",
+          "pitch": 77,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "oboe/F5-f.ogg",
+          "mp3": "oboe/F5-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Oboe/Sus/Oboe_Sus_F4_v3_Main.wav"
+        },
+        {
+          "name": "Bb5",
+          "pitch": 82,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "oboe/Bb5.ogg",
+          "mp3": "oboe/Bb5.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Oboe/Sus/Oboe_Sus_A%234_v1_Main.wav"
+        },
+        {
+          "name": "Bb5-f",
+          "pitch": 82,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "oboe/Bb5-f.ogg",
+          "mp3": "oboe/Bb5-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Oboe/Sus/Oboe_Sus_A%234_v3_Main.wav"
+        },
+        {
+          "name": "D6",
+          "pitch": 86,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "oboe/D6.ogg",
+          "mp3": "oboe/D6.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Oboe/Sus/Oboe_Sus_D5_v1_Main.wav"
+        },
+        {
+          "name": "D6-f",
+          "pitch": 86,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "oboe/D6-f.ogg",
+          "mp3": "oboe/D6-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Oboe/Sus/Oboe_Sus_D5_v3_Main.wav"
+        },
+        {
+          "name": "F6",
+          "pitch": 89,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "oboe/F6.ogg",
+          "mp3": "oboe/F6.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Oboe/Sus/Oboe_Sus_F5_v1_Main.wav"
+        },
+        {
+          "name": "F6-f",
+          "pitch": 89,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "oboe/F6-f.ogg",
+          "mp3": "oboe/F6-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Oboe/Sus/Oboe_Sus_F5_v3_Main.wav"
+        }
+      ]
+    },
+    "clarinet": {
+      "source": "https://versilian-studios.com/vsco-community/",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attribution": "Versilian Studios Chamber Orchestra 2 Community Edition",
+      "name": "VSCO 2 CE Clarinet",
+      "processing": "Sustained orchestral recordings. Trimmed, tuned, level-balanced, sustained with crossfades and encoded as 44.1 kHz Ogg Vorbis and MP3.",
+      "notice": "clarinet/LICENSE.txt",
+      "range": [50, 89],
+      "samples": [
+        {
+          "name": "D3",
+          "pitch": 50,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "clarinet/D3.ogg",
+          "mp3": "clarinet/D3.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Clarinet/susLong/DCClar_susLong_D2_v1_rr1_sum.wav"
+        },
+        {
+          "name": "D3-f",
+          "pitch": 50,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "clarinet/D3-f.ogg",
+          "mp3": "clarinet/D3-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Clarinet/susLong/DCClar_susLong_D2_v3_rr1_sum.wav"
+        },
+        {
+          "name": "F3",
+          "pitch": 53,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "clarinet/F3.ogg",
+          "mp3": "clarinet/F3.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Clarinet/susLong/DCClar_susLong_F2_v1_rr1_sum.wav"
+        },
+        {
+          "name": "F3-f",
+          "pitch": 53,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "clarinet/F3-f.ogg",
+          "mp3": "clarinet/F3-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Clarinet/susLong/DCClar_susLong_F2_v3_rr1_sum.wav"
+        },
+        {
+          "name": "Bb3",
+          "pitch": 58,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "clarinet/Bb3.ogg",
+          "mp3": "clarinet/Bb3.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Clarinet/susLong/DCClar_susLong_A%232_v1_rr1_sum.wav"
+        },
+        {
+          "name": "Bb3-f",
+          "pitch": 58,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "clarinet/Bb3-f.ogg",
+          "mp3": "clarinet/Bb3-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Clarinet/susLong/DCClar_susLong_A%232_v3_rr1_sum.wav"
+        },
+        {
+          "name": "D4",
+          "pitch": 62,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "clarinet/D4.ogg",
+          "mp3": "clarinet/D4.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Clarinet/susLong/DCClar_susLong_D3_v1_rr1_sum.wav"
+        },
+        {
+          "name": "D4-f",
+          "pitch": 62,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "clarinet/D4-f.ogg",
+          "mp3": "clarinet/D4-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Clarinet/susLong/DCClar_susLong_D3_v3_rr1_sum.wav"
+        },
+        {
+          "name": "F4",
+          "pitch": 65,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "clarinet/F4.ogg",
+          "mp3": "clarinet/F4.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Clarinet/susLong/DCClar_susLong_F3_v1_rr1_sum.wav"
+        },
+        {
+          "name": "F4-f",
+          "pitch": 65,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "clarinet/F4-f.ogg",
+          "mp3": "clarinet/F4-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Clarinet/susLong/DCClar_susLong_F3_v3_rr1_sum.wav"
+        },
+        {
+          "name": "Bb4",
+          "pitch": 70,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "clarinet/Bb4.ogg",
+          "mp3": "clarinet/Bb4.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Clarinet/susLong/DCClar_susLong_A%233_v1_rr1_sum.wav"
+        },
+        {
+          "name": "Bb4-f",
+          "pitch": 70,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "clarinet/Bb4-f.ogg",
+          "mp3": "clarinet/Bb4-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Clarinet/susLong/DCClar_susLong_A%233_v3_rr1_sum.wav"
+        },
+        {
+          "name": "D5",
+          "pitch": 74,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "clarinet/D5.ogg",
+          "mp3": "clarinet/D5.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Clarinet/susLong/DCClar_susLong_D4_v1_rr1_sum.wav"
+        },
+        {
+          "name": "D5-f",
+          "pitch": 74,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "clarinet/D5-f.ogg",
+          "mp3": "clarinet/D5-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Clarinet/susLong/DCClar_susLong_D4_v3_rr1_sum.wav"
+        },
+        {
+          "name": "F5",
+          "pitch": 77,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "clarinet/F5.ogg",
+          "mp3": "clarinet/F5.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Clarinet/susLong/DCClar_susLong_F4_v1_rr1_sum.wav"
+        },
+        {
+          "name": "F5-f",
+          "pitch": 77,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "clarinet/F5-f.ogg",
+          "mp3": "clarinet/F5-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Clarinet/susLong/DCClar_susLong_F4_v3_rr1_sum.wav"
+        },
+        {
+          "name": "Bb5",
+          "pitch": 82,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "clarinet/Bb5.ogg",
+          "mp3": "clarinet/Bb5.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Clarinet/susLong/DCClar_susLong_A%234_v1_rr1_sum.wav"
+        },
+        {
+          "name": "Bb5-f",
+          "pitch": 82,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "clarinet/Bb5-f.ogg",
+          "mp3": "clarinet/Bb5-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Clarinet/susLong/DCClar_susLong_A%234_v3_rr1_sum.wav"
+        },
+        {
+          "name": "D6",
+          "pitch": 86,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "clarinet/D6.ogg",
+          "mp3": "clarinet/D6.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Clarinet/susLong/DCClar_susLong_D5_v1_rr1_sum.wav"
+        },
+        {
+          "name": "D6-f",
+          "pitch": 86,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "clarinet/D6-f.ogg",
+          "mp3": "clarinet/D6-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Clarinet/susLong/DCClar_susLong_D5_v3_rr1_sum.wav"
+        },
+        {
+          "name": "F6",
+          "pitch": 89,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "clarinet/F6.ogg",
+          "mp3": "clarinet/F6.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Clarinet/susLong/DCClar_susLong_F%235_v1_rr1_sum.wav"
+        },
+        {
+          "name": "F6-f",
+          "pitch": 89,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "clarinet/F6-f.ogg",
+          "mp3": "clarinet/F6-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Clarinet/susLong/DCClar_susLong_F%235_v3_rr1_sum.wav"
+        }
+      ]
+    },
+    "bassoon": {
+      "source": "https://versilian-studios.com/vsco-community/",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attribution": "Versilian Studios Chamber Orchestra 2 Community Edition",
+      "name": "VSCO 2 CE Bassoon",
+      "processing": "Sustained orchestral recordings. Trimmed, tuned, level-balanced, sustained with crossfades and encoded as 44.1 kHz Ogg Vorbis and MP3.",
+      "notice": "bassoon/LICENSE.txt",
+      "range": [34, 75],
+      "samples": [
+        {
+          "name": "Bb1",
+          "pitch": 34,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "bassoon/Bb1.ogg",
+          "mp3": "bassoon/Bb1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Bassoon/sus/PSBassoon_A%230_v1_1.wav"
+        },
+        {
+          "name": "Bb1-f",
+          "pitch": 34,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "bassoon/Bb1-f.ogg",
+          "mp3": "bassoon/Bb1-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Bassoon/sus/PSBassoon_A%230_v2_1.wav"
+        },
+        {
+          "name": "Db2",
+          "pitch": 37,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "bassoon/Db2.ogg",
+          "mp3": "bassoon/Db2.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Bassoon/sus/PSBassoon_C%231_v1_1.wav"
+        },
+        {
+          "name": "Db2-f",
+          "pitch": 37,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "bassoon/Db2-f.ogg",
+          "mp3": "bassoon/Db2-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Bassoon/sus/PSBassoon_C%231_v2_1.wav"
+        },
+        {
+          "name": "F2",
+          "pitch": 41,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "bassoon/F2.ogg",
+          "mp3": "bassoon/F2.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Bassoon/sus/PSBassoon_F1_v1_1.wav"
+        },
+        {
+          "name": "F2-f",
+          "pitch": 41,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "bassoon/F2-f.ogg",
+          "mp3": "bassoon/F2-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Bassoon/sus/PSBassoon_F1_v2_1.wav"
+        },
+        {
+          "name": "A2",
+          "pitch": 45,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "bassoon/A2.ogg",
+          "mp3": "bassoon/A2.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Bassoon/sus/PSBassoon_A1_v1_1.wav"
+        },
+        {
+          "name": "A2-f",
+          "pitch": 45,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "bassoon/A2-f.ogg",
+          "mp3": "bassoon/A2-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Bassoon/sus/PSBassoon_A1_v2_1.wav"
+        },
+        {
+          "name": "Bb2",
+          "pitch": 46,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "bassoon/Bb2.ogg",
+          "mp3": "bassoon/Bb2.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Bassoon/sus/PSBassoon_A%231_v1_1.wav"
+        },
+        {
+          "name": "Bb2-f",
+          "pitch": 46,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "bassoon/Bb2-f.ogg",
+          "mp3": "bassoon/Bb2-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Bassoon/sus/PSBassoon_A%231_v2_1.wav"
+        },
+        {
+          "name": "C3",
+          "pitch": 48,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "bassoon/C3.ogg",
+          "mp3": "bassoon/C3.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Bassoon/sus/PSBassoon_C2_v1_1.wav"
+        },
+        {
+          "name": "C3-f",
+          "pitch": 48,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "bassoon/C3-f.ogg",
+          "mp3": "bassoon/C3-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Bassoon/sus/PSBassoon_C2_v2_1.wav"
+        },
+        {
+          "name": "G3",
+          "pitch": 55,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "bassoon/G3.ogg",
+          "mp3": "bassoon/G3.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Bassoon/sus/PSBassoon_G2_v1_1.wav"
+        },
+        {
+          "name": "G3-f",
+          "pitch": 55,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "bassoon/G3-f.ogg",
+          "mp3": "bassoon/G3-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Bassoon/sus/PSBassoon_G2_v2_1.wav"
+        },
+        {
+          "name": "C4",
+          "pitch": 60,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "bassoon/C4.ogg",
+          "mp3": "bassoon/C4.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Bassoon/sus/PSBassoon_C3_v1_1.wav"
+        },
+        {
+          "name": "C4-f",
+          "pitch": 60,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "bassoon/C4-f.ogg",
+          "mp3": "bassoon/C4-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Bassoon/sus/PSBassoon_C3_v2_1.wav"
+        },
+        {
+          "name": "Eb4",
+          "pitch": 63,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "bassoon/Eb4.ogg",
+          "mp3": "bassoon/Eb4.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Bassoon/sus/PSBassoon_D%233_v1_1.wav"
+        },
+        {
+          "name": "Eb4-f",
+          "pitch": 63,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "bassoon/Eb4-f.ogg",
+          "mp3": "bassoon/Eb4-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Bassoon/sus/PSBassoon_D%233_v2_1.wav"
+        },
+        {
+          "name": "Ab4",
+          "pitch": 68,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "bassoon/Ab4.ogg",
+          "mp3": "bassoon/Ab4.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Bassoon/sus/PSBassoon_G%233_v1_1.wav"
+        },
+        {
+          "name": "Ab4-f",
+          "pitch": 68,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "bassoon/Ab4-f.ogg",
+          "mp3": "bassoon/Ab4-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Bassoon/sus/PSBassoon_G%233_v2_1.wav"
+        },
+        {
+          "name": "A4",
+          "pitch": 69,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "bassoon/A4.ogg",
+          "mp3": "bassoon/A4.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Bassoon/sus/PSBassoon_A3_v1_1.wav"
+        },
+        {
+          "name": "A4-f",
+          "pitch": 69,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "bassoon/A4-f.ogg",
+          "mp3": "bassoon/A4-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Bassoon/sus/PSBassoon_A3_v2_1.wav"
+        },
+        {
+          "name": "C5",
+          "pitch": 72,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "bassoon/C5.ogg",
+          "mp3": "bassoon/C5.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Bassoon/sus/PSBassoon_C4_v1_1.wav"
+        },
+        {
+          "name": "C5-f",
+          "pitch": 72,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "bassoon/C5-f.ogg",
+          "mp3": "bassoon/C5-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Bassoon/sus/PSBassoon_C4_v2_1.wav"
+        },
+        {
+          "name": "Eb5",
+          "pitch": 75,
+          "minVelocity": 1,
+          "maxVelocity": 127,
+          "ogg": "bassoon/Eb5.ogg",
+          "mp3": "bassoon/Eb5.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Bassoon/sus/PSBassoon_D%234_v2_1.wav"
+        }
+      ]
+    },
+    "horn": {
+      "source": "https://versilian-studios.com/vsco-community/",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attribution": "Versilian Studios Chamber Orchestra 2 Community Edition",
+      "name": "VSCO 2 CE French Horn",
+      "processing": "Sustained orchestral recordings. Trimmed, tuned, level-balanced, sustained with crossfades and encoded as 44.1 kHz Ogg Vorbis and MP3.",
+      "notice": "horn/LICENSE.txt",
+      "range": [33, 77],
+      "samples": [
+        {
+          "name": "A1",
+          "pitch": 33,
+          "minVelocity": 1,
+          "maxVelocity": 127,
+          "ogg": "horn/A1.ogg",
+          "mp3": "horn/A1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/F%20Horn/sus/MOHorn_sus_A0_v1_1.wav"
+        },
+        {
+          "name": "C2",
+          "pitch": 36,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "horn/C2.ogg",
+          "mp3": "horn/C2.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/F%20Horn/sus/MOHorn_sus_C1_v1_1.wav"
+        },
+        {
+          "name": "C2-f",
+          "pitch": 36,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "horn/C2-f.ogg",
+          "mp3": "horn/C2-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/F%20Horn/sus/MOHorn_sus_C1_v3_1.wav"
+        },
+        {
+          "name": "Eb2",
+          "pitch": 39,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "horn/Eb2.ogg",
+          "mp3": "horn/Eb2.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/F%20Horn/sus/MOHorn_sus_D%231_v1_1.wav"
+        },
+        {
+          "name": "Eb2-f",
+          "pitch": 39,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "horn/Eb2-f.ogg",
+          "mp3": "horn/Eb2-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/F%20Horn/sus/MOHorn_sus_D%231_v3_1.wav"
+        },
+        {
+          "name": "G2",
+          "pitch": 43,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "horn/G2.ogg",
+          "mp3": "horn/G2.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/F%20Horn/sus/MOHorn_sus_G1_v1_1.wav"
+        },
+        {
+          "name": "G2-f",
+          "pitch": 43,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "horn/G2-f.ogg",
+          "mp3": "horn/G2-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/F%20Horn/sus/MOHorn_sus_G1_v3_1.wav"
+        },
+        {
+          "name": "Bb2",
+          "pitch": 46,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "horn/Bb2.ogg",
+          "mp3": "horn/Bb2.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/F%20Horn/sus/MOHorn_sus_A%231_v1_1.wav"
+        },
+        {
+          "name": "Bb2-f",
+          "pitch": 46,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "horn/Bb2-f.ogg",
+          "mp3": "horn/Bb2-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/F%20Horn/sus/MOHorn_sus_A%231_v3_1.wav"
+        },
+        {
+          "name": "D3",
+          "pitch": 50,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "horn/D3.ogg",
+          "mp3": "horn/D3.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/F%20Horn/sus/MOHorn_sus_D2_v1_1.wav"
+        },
+        {
+          "name": "D3-f",
+          "pitch": 50,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "horn/D3-f.ogg",
+          "mp3": "horn/D3-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/F%20Horn/sus/MOHorn_sus_D2_v4_1.wav"
+        },
+        {
+          "name": "F3",
+          "pitch": 53,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "horn/F3.ogg",
+          "mp3": "horn/F3.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/F%20Horn/sus/MOHorn_sus_F2_v1_1.wav"
+        },
+        {
+          "name": "F3-f",
+          "pitch": 53,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "horn/F3-f.ogg",
+          "mp3": "horn/F3-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/F%20Horn/sus/MOHorn_sus_F2_v3_1.wav"
+        },
+        {
+          "name": "A3",
+          "pitch": 57,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "horn/A3.ogg",
+          "mp3": "horn/A3.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/F%20Horn/sus/MOHorn_sus_A2_v1_1.wav"
+        },
+        {
+          "name": "A3-f",
+          "pitch": 57,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "horn/A3-f.ogg",
+          "mp3": "horn/A3-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/F%20Horn/sus/MOHorn_sus_A2_v3_1.wav"
+        },
+        {
+          "name": "C4",
+          "pitch": 60,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "horn/C4.ogg",
+          "mp3": "horn/C4.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/F%20Horn/sus/MOHorn_sus_C3_v1_1.wav"
+        },
+        {
+          "name": "C4-f",
+          "pitch": 60,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "horn/C4-f.ogg",
+          "mp3": "horn/C4-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/F%20Horn/sus/MOHorn_sus_C3_v4_1.wav"
+        },
+        {
+          "name": "D5",
+          "pitch": 74,
+          "minVelocity": 1,
+          "maxVelocity": 127,
+          "ogg": "horn/D5.ogg",
+          "mp3": "horn/D5.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/F%20Horn/sus/MOHorn_sus_D4_v1_1.wav"
+        },
+        {
+          "name": "F5",
+          "pitch": 77,
+          "minVelocity": 1,
+          "maxVelocity": 127,
+          "ogg": "horn/F5.ogg",
+          "mp3": "horn/F5.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/F%20Horn/sus/MOHorn_sus_F4_v1_1.wav"
+        }
+      ]
+    },
+    "trumpet": {
+      "source": "https://versilian-studios.com/vsco-community/",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attribution": "Versilian Studios Chamber Orchestra 2 Community Edition",
+      "name": "VSCO 2 CE Trumpet",
+      "processing": "Sustained orchestral recordings. Trimmed, tuned, level-balanced, sustained with crossfades and encoded as 44.1 kHz Ogg Vorbis and MP3.",
+      "notice": "trumpet/LICENSE.txt",
+      "range": [53, 84],
+      "samples": [
+        {
+          "name": "F3",
+          "pitch": 53,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "trumpet/F3.ogg",
+          "mp3": "trumpet/F3.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/Trumpet/sus/Sum_SHTrumpet_sus_F2_v1_rr1.wav"
+        },
+        {
+          "name": "F3-f",
+          "pitch": 53,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "trumpet/F3-f.ogg",
+          "mp3": "trumpet/F3-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/Trumpet/sus/Sum_SHTrumpet_sus_F2_v3_rr1.wav"
+        },
+        {
+          "name": "A3",
+          "pitch": 57,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "trumpet/A3.ogg",
+          "mp3": "trumpet/A3.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/Trumpet/sus/Sum_SHTrumpet_sus_A2_v1_rr1.wav"
+        },
+        {
+          "name": "A3-f",
+          "pitch": 57,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "trumpet/A3-f.ogg",
+          "mp3": "trumpet/A3-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/Trumpet/sus/Sum_SHTrumpet_sus_A2_v3_rr1.wav"
+        },
+        {
+          "name": "C4",
+          "pitch": 60,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "trumpet/C4.ogg",
+          "mp3": "trumpet/C4.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/Trumpet/sus/Sum_SHTrumpet_sus_C3_v1_rr1.wav"
+        },
+        {
+          "name": "C4-f",
+          "pitch": 60,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "trumpet/C4-f.ogg",
+          "mp3": "trumpet/C4-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/Trumpet/sus/Sum_SHTrumpet_sus_C3_v3_rr1.wav"
+        },
+        {
+          "name": "Eb4",
+          "pitch": 63,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "trumpet/Eb4.ogg",
+          "mp3": "trumpet/Eb4.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/Trumpet/sus/Sum_SHTrumpet_sus_D%233_v1_rr1.wav"
+        },
+        {
+          "name": "Eb4-f",
+          "pitch": 63,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "trumpet/Eb4-f.ogg",
+          "mp3": "trumpet/Eb4-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/Trumpet/sus/Sum_SHTrumpet_sus_D%233_v3_rr1.wav"
+        },
+        {
+          "name": "G4",
+          "pitch": 67,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "trumpet/G4.ogg",
+          "mp3": "trumpet/G4.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/Trumpet/sus/Sum_SHTrumpet_sus_G3_v1_rr1.wav"
+        },
+        {
+          "name": "G4-f",
+          "pitch": 67,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "trumpet/G4-f.ogg",
+          "mp3": "trumpet/G4-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/Trumpet/sus/Sum_SHTrumpet_sus_G3_v3_rr1.wav"
+        },
+        {
+          "name": "Bb4",
+          "pitch": 70,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "trumpet/Bb4.ogg",
+          "mp3": "trumpet/Bb4.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/Trumpet/sus/Sum_SHTrumpet_sus_A%233_v1_rr1.wav"
+        },
+        {
+          "name": "Bb4-f",
+          "pitch": 70,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "trumpet/Bb4-f.ogg",
+          "mp3": "trumpet/Bb4-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/Trumpet/sus/Sum_SHTrumpet_sus_A%233_v3_rr1.wav"
+        },
+        {
+          "name": "D5",
+          "pitch": 74,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "trumpet/D5.ogg",
+          "mp3": "trumpet/D5.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/Trumpet/sus/Sum_SHTrumpet_sus_D4_v1_rr1.wav"
+        },
+        {
+          "name": "D5-f",
+          "pitch": 74,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "trumpet/D5-f.ogg",
+          "mp3": "trumpet/D5-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/Trumpet/sus/Sum_SHTrumpet_sus_D4_v3_rr1.wav"
+        },
+        {
+          "name": "F5",
+          "pitch": 77,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "trumpet/F5.ogg",
+          "mp3": "trumpet/F5.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/Trumpet/sus/Sum_SHTrumpet_sus_F4_v1_rr1.wav"
+        },
+        {
+          "name": "F5-f",
+          "pitch": 77,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "trumpet/F5-f.ogg",
+          "mp3": "trumpet/F5-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/Trumpet/sus/Sum_SHTrumpet_sus_F4_v3_rr1.wav"
+        },
+        {
+          "name": "A5",
+          "pitch": 81,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "trumpet/A5.ogg",
+          "mp3": "trumpet/A5.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/Trumpet/sus/Sum_SHTrumpet_sus_A4_v1_rr1.wav"
+        },
+        {
+          "name": "A5-f",
+          "pitch": 81,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "trumpet/A5-f.ogg",
+          "mp3": "trumpet/A5-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/Trumpet/sus/Sum_SHTrumpet_sus_A4_v3_rr1.wav"
+        },
+        {
+          "name": "C6",
+          "pitch": 84,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "trumpet/C6.ogg",
+          "mp3": "trumpet/C6.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/Trumpet/sus/Sum_SHTrumpet_sus_C5_v1_rr1.wav"
+        },
+        {
+          "name": "C6-f",
+          "pitch": 84,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "trumpet/C6-f.ogg",
+          "mp3": "trumpet/C6-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/Trumpet/sus/Sum_SHTrumpet_sus_C5_v3_rr1.wav"
+        }
+      ]
+    },
+    "trombone": {
+      "source": "https://versilian-studios.com/vsco-community/",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attribution": "Versilian Studios Chamber Orchestra 2 Community Edition",
+      "name": "VSCO 2 CE Tenor Trombone",
+      "processing": "Sustained orchestral recordings. Trimmed, tuned, level-balanced, sustained with crossfades and encoded as 44.1 kHz Ogg Vorbis and MP3.",
+      "notice": "trombone/LICENSE.txt",
+      "range": [34, 65],
+      "samples": [
+        {
+          "name": "Bb1",
+          "pitch": 34,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "trombone/Bb1.ogg",
+          "mp3": "trombone/Bb1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/Tenor%20Trombone/sus/tenortbn_sus_A%230_v1_1.wav"
+        },
+        {
+          "name": "Bb1-f",
+          "pitch": 34,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "trombone/Bb1-f.ogg",
+          "mp3": "trombone/Bb1-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/Tenor%20Trombone/sus/tenortbn_sus_A%230_v2_1.wav"
+        },
+        {
+          "name": "Db2",
+          "pitch": 37,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "trombone/Db2.ogg",
+          "mp3": "trombone/Db2.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/Tenor%20Trombone/sus/tenortbn_sus_C%231_v1_1.wav"
+        },
+        {
+          "name": "Db2-f",
+          "pitch": 37,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "trombone/Db2-f.ogg",
+          "mp3": "trombone/Db2-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/Tenor%20Trombone/sus/tenortbn_sus_C%231_v2_1.wav"
+        },
+        {
+          "name": "Eb2",
+          "pitch": 39,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "trombone/Eb2.ogg",
+          "mp3": "trombone/Eb2.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/Tenor%20Trombone/sus/tenortbn_sus_D%231_v1_1.wav"
+        },
+        {
+          "name": "Eb2-f",
+          "pitch": 39,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "trombone/Eb2-f.ogg",
+          "mp3": "trombone/Eb2-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/Tenor%20Trombone/sus/tenortbn_sus_D%231_v3_1.wav"
+        },
+        {
+          "name": "F2",
+          "pitch": 41,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "trombone/F2.ogg",
+          "mp3": "trombone/F2.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/Tenor%20Trombone/sus/tenortbn_sus_F1_v1_1.wav"
+        },
+        {
+          "name": "F2-f",
+          "pitch": 41,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "trombone/F2-f.ogg",
+          "mp3": "trombone/F2-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/Tenor%20Trombone/sus/tenortbn_sus_F1_v3_1.wav"
+        },
+        {
+          "name": "Bb2",
+          "pitch": 46,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "trombone/Bb2.ogg",
+          "mp3": "trombone/Bb2.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/Tenor%20Trombone/sus/tenortbn_sus_A%231_v1_1.wav"
+        },
+        {
+          "name": "Bb2-f",
+          "pitch": 46,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "trombone/Bb2-f.ogg",
+          "mp3": "trombone/Bb2-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/Tenor%20Trombone/sus/tenortbn_sus_A%231_v3_1.wav"
+        },
+        {
+          "name": "D3",
+          "pitch": 50,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "trombone/D3.ogg",
+          "mp3": "trombone/D3.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/Tenor%20Trombone/sus/tenortbn_sus_D2_v1_1.wav"
+        },
+        {
+          "name": "D3-f",
+          "pitch": 50,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "trombone/D3-f.ogg",
+          "mp3": "trombone/D3-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/Tenor%20Trombone/sus/tenortbn_sus_D2_v3_1.wav"
+        },
+        {
+          "name": "F3",
+          "pitch": 53,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "trombone/F3.ogg",
+          "mp3": "trombone/F3.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/Tenor%20Trombone/sus/tenortbn_sus_F2_v1_1.wav"
+        },
+        {
+          "name": "F3-f",
+          "pitch": 53,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "trombone/F3-f.ogg",
+          "mp3": "trombone/F3-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/Tenor%20Trombone/sus/tenortbn_sus_F2_v3_1.wav"
+        },
+        {
+          "name": "C4",
+          "pitch": 60,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "trombone/C4.ogg",
+          "mp3": "trombone/C4.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/Tenor%20Trombone/sus/tenortbn_sus_C3_v1_1.wav"
+        },
+        {
+          "name": "C4-f",
+          "pitch": 60,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "trombone/C4-f.ogg",
+          "mp3": "trombone/C4-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/Tenor%20Trombone/sus/tenortbn_sus_C3_v3_1.wav"
+        },
+        {
+          "name": "Db4",
+          "pitch": 61,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "trombone/Db4.ogg",
+          "mp3": "trombone/Db4.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/Tenor%20Trombone/sus/tenortbn_sus_C%233_v1_1.wav"
+        },
+        {
+          "name": "Db4-f",
+          "pitch": 61,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "trombone/Db4-f.ogg",
+          "mp3": "trombone/Db4-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/Tenor%20Trombone/sus/tenortbn_sus_C%233_v3_1.wav"
+        },
+        {
+          "name": "Eb4",
+          "pitch": 63,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "trombone/Eb4.ogg",
+          "mp3": "trombone/Eb4.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/Tenor%20Trombone/sus/tenortbn_sus_D%233_v1_1.wav"
+        },
+        {
+          "name": "Eb4-f",
+          "pitch": 63,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "trombone/Eb4-f.ogg",
+          "mp3": "trombone/Eb4-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/Tenor%20Trombone/sus/tenortbn_sus_D%233_v3_1.wav"
+        },
+        {
+          "name": "F4",
+          "pitch": 65,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "trombone/F4.ogg",
+          "mp3": "trombone/F4.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/Tenor%20Trombone/sus/tenortbn_sus_F3_v1_1.wav"
+        },
+        {
+          "name": "F4-f",
+          "pitch": 65,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "trombone/F4-f.ogg",
+          "mp3": "trombone/F4-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/Tenor%20Trombone/sus/tenortbn_sus_F3_v3_1.wav"
+        }
+      ]
+    },
+    "tuba": {
+      "source": "https://versilian-studios.com/vsco-community/",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attribution": "Versilian Studios Chamber Orchestra 2 Community Edition",
+      "name": "VSCO 2 CE Tuba",
+      "processing": "Sustained orchestral recordings. Trimmed, tuned, level-balanced, sustained with crossfades and encoded as 44.1 kHz Ogg Vorbis and MP3.",
+      "notice": "tuba/LICENSE.txt",
+      "range": [29, 62],
+      "samples": [
+        {
+          "name": "F1",
+          "pitch": 29,
+          "minVelocity": 1,
+          "maxVelocity": 127,
+          "ogg": "tuba/F1.ogg",
+          "mp3": "tuba/F1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/Tuba/sus/Tuba3_sus_F0_v1_rr1_Mid.wav"
+        },
+        {
+          "name": "Bb1",
+          "pitch": 34,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "tuba/Bb1.ogg",
+          "mp3": "tuba/Bb1.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/Tuba/sus/Tuba3_sus_A%230_v1_rr1_Mid.wav"
+        },
+        {
+          "name": "Bb1-f",
+          "pitch": 34,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "tuba/Bb1-f.ogg",
+          "mp3": "tuba/Bb1-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/Tuba/sus/Tuba3_sus_A%230_v3_rr1_Mid.wav"
+        },
+        {
+          "name": "Eb2",
+          "pitch": 39,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "tuba/Eb2.ogg",
+          "mp3": "tuba/Eb2.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/Tuba/sus/Tuba3_sus_D%231_v1_rr1_Mid.wav"
+        },
+        {
+          "name": "Eb2-f",
+          "pitch": 39,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "tuba/Eb2-f.ogg",
+          "mp3": "tuba/Eb2-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/Tuba/sus/Tuba3_sus_D%231_v3_rr1_Mid.wav"
+        },
+        {
+          "name": "F2",
+          "pitch": 41,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "tuba/F2.ogg",
+          "mp3": "tuba/F2.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/Tuba/sus/Tuba3_sus_F1_v1_rr1_Mid.wav"
+        },
+        {
+          "name": "F2-f",
+          "pitch": 41,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "tuba/F2-f.ogg",
+          "mp3": "tuba/F2-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/Tuba/sus/Tuba3_sus_F1_v3_rr1_Mid.wav"
+        },
+        {
+          "name": "Bb2",
+          "pitch": 46,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "tuba/Bb2.ogg",
+          "mp3": "tuba/Bb2.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/Tuba/sus/Tuba3_sus_A%231_v1_rr1_Mid.wav"
+        },
+        {
+          "name": "Bb2-f",
+          "pitch": 46,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "tuba/Bb2-f.ogg",
+          "mp3": "tuba/Bb2-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/Tuba/sus/Tuba3_sus_A%231_v3_rr1_Mid.wav"
+        },
+        {
+          "name": "D3",
+          "pitch": 50,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "tuba/D3.ogg",
+          "mp3": "tuba/D3.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/Tuba/sus/Tuba3_sus_D2_v1_rr1_Mid.wav"
+        },
+        {
+          "name": "D3-f",
+          "pitch": 50,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "tuba/D3-f.ogg",
+          "mp3": "tuba/D3-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/Tuba/sus/Tuba3_sus_D2_v3_rr1_Mid.wav"
+        },
+        {
+          "name": "F3",
+          "pitch": 53,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "tuba/F3.ogg",
+          "mp3": "tuba/F3.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/Tuba/sus/Tuba3_sus_F2_v1_rr1_Mid.wav"
+        },
+        {
+          "name": "F3-f",
+          "pitch": 53,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "tuba/F3-f.ogg",
+          "mp3": "tuba/F3-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/Tuba/sus/Tuba3_sus_F2_v3_rr1_Mid.wav"
+        },
+        {
+          "name": "Bb3",
+          "pitch": 58,
+          "minVelocity": 1,
+          "maxVelocity": 84,
+          "ogg": "tuba/Bb3.ogg",
+          "mp3": "tuba/Bb3.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/Tuba/sus/Tuba3_sus_A%232_v1_rr1_Mid.wav"
+        },
+        {
+          "name": "Bb3-f",
+          "pitch": 58,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "tuba/Bb3-f.ogg",
+          "mp3": "tuba/Bb3-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/Tuba/sus/Tuba3_sus_A%232_v3_rr1_Mid.wav"
+        },
+        {
+          "name": "D4",
+          "pitch": 62,
+          "minVelocity": 1,
+          "maxVelocity": 127,
+          "ogg": "tuba/D4.ogg",
+          "mp3": "tuba/D4.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/Tuba/sus/Tuba3_sus_D3_v1_rr1_Mid.wav"
+        }
+      ]
     }
   }
 }

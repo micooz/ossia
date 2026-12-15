@@ -1,0 +1,564 @@
+{
+  "viola": {
+    "48": {
+      "Strings/Viola Section/susvib/ViolaEns_susvib_C2_v1_1.wav": "8b4e0e0985d245ac9ddc39cdd06cec5bd74fa80056c074736d6eb38fdccfe636",
+      "Strings/Viola Section/susvib/ViolaEns_susvib_C2_v2_1.wav": "09db4ed2c8eda02d1f6a27258a2292b56e65e94ecc0337265bbbac5d9978dc92"
+    },
+    "50": {
+      "Strings/Viola Section/susvib/ViolaEns_susvib_D2_v1_1.wav": "49b09bcaec177f67382644913da5ca5582fe1d1d74a9f097edb6e0b5db43d35f",
+      "Strings/Viola Section/susvib/ViolaEns_susvib_D2_v2_1.wav": "d3bf192cc03925a4da5ee626763287f85aad1dc498578abf612a97eb548736eb"
+    },
+    "52": {
+      "Strings/Viola Section/susvib/ViolaEns_susvib_E2_v1_1.wav": "5c4c636583ce43b694583e8cbf7a14d1f3efcb0e871fe7dedff8a6b354c432bf",
+      "Strings/Viola Section/susvib/ViolaEns_susvib_E2_v2_1.wav": "bb31bed6936b5c855fceb94d829e2d3a0492f9af4ad7a2cee57e783719710ceb"
+    },
+    "55": {
+      "Strings/Viola Section/susvib/ViolaEns_susvib_G2_v1_1.wav": "557c2e033951015c30765bf18266bce0dd0412e3ca646dd1a225c32422c60662",
+      "Strings/Viola Section/susvib/ViolaEns_susvib_G2_v2_1.wav": "e3552ebd2d1ac5d089cd2424d31ea88be8d887643311cb23abf5b416838ce2ba"
+    },
+    "59": {
+      "Strings/Viola Section/susvib/ViolaEns_susvib_B2_v1_1.wav": "ad96d747c5125adec8f069c49091ee3ba937efd4a5b909d3c4938f17e3c8513d",
+      "Strings/Viola Section/susvib/ViolaEns_susvib_B2_v2_1.wav": "edc77038a83f47cf49296c0009fdac23cb5ade3133a2beabd0d2d1f591ccf3cb"
+    },
+    "62": {
+      "Strings/Viola Section/susvib/ViolaEns_susvib_D3_v1_1.wav": "61ab4cfc0ea90c683433a7c50b3bb4fa86a81c9d4854589562707d54ed028349",
+      "Strings/Viola Section/susvib/ViolaEns_susvib_D3_v2_1.wav": "f941028c5d5e854b4391669056f0f639799f80ac7c8da3939c7788b1a394d16c"
+    },
+    "65": {
+      "Strings/Viola Section/susvib/ViolaEns_susvib_F3_v1_1.wav": "7a37f00ecb58fcaa5c32427a5ffb30950787b40c247409a8e18cfe0880955fd8",
+      "Strings/Viola Section/susvib/ViolaEns_susvib_F3_v2_1.wav": "d281171e60b852451deecce57a6f5e9b623eea9632916336324c52c4ada6c750"
+    },
+    "69": {
+      "Strings/Viola Section/susvib/ViolaEns_susvib_A3_v1_1.wav": "7cea6482a8f67536e3108f01b688d54d198e5820ffcd0ac5a49652d38f6ec065",
+      "Strings/Viola Section/susvib/ViolaEns_susvib_A3_v2_1.wav": "35984c7bfffe781d8e33bee045f66427a827794ff5c53c3d3bb82baeee3272dd"
+    },
+    "72": {
+      "Strings/Viola Section/susvib/ViolaEns_susvib_C4_v1_1.wav": "144ec7666be1b3b4da50937db4b1fc3675ca34bc2e871264707d83b8a0d526e6",
+      "Strings/Viola Section/susvib/ViolaEns_susvib_C4_v2_1.wav": "81e1ef9109a1434974092c0165ffee44918b2553fd4afeeee42b91b8007ad263"
+    },
+    "76": {
+      "Strings/Viola Section/susvib/ViolaEns_susvib_E4_v1_1.wav": "b70d7b94014a9fc40f0e8cc12542fa85e0304386fe411ef4305b55b7f194afcb",
+      "Strings/Viola Section/susvib/ViolaEns_susvib_E4_v2_1.wav": "29899afd4513761c3f1e3a4cc56f5c11cdb4de2b204f9f1467946327362e4bd7"
+    },
+    "79": {
+      "Strings/Viola Section/susvib/ViolaEns_susvib_G4_v1_1.wav": "624a70ef842744cb7847a07fba3115ace5689746a107da91f237bf2534d42b03",
+      "Strings/Viola Section/susvib/ViolaEns_susvib_G4_v2_1.wav": "b09b8338945b814b9ce6dd8980a49323d10e55f89f1c4dcf6d58b04cd672d99c"
+    },
+    "83": {
+      "Strings/Viola Section/susvib/ViolaEns_susvib_B4_v1_1.wav": "abb1fe57a4a3175e1e243ceba0c0c0052ec5af5c3061e4f446266b9c832d6d02",
+      "Strings/Viola Section/susvib/ViolaEns_susvib_B4_v2_1.wav": "cac7c5f73d9f7974156ef52c7b5202428271d8fcf9ceb11936e694c199be2f31"
+    },
+    "86": {
+      "Strings/Viola Section/susvib/ViolaEns_susvib_D5_v1_1.wav": "801bcea9c53c2521900cbbbe70ff2fe4f66a1c182f26744f608144905ec5f880",
+      "Strings/Viola Section/susvib/ViolaEns_susvib_D5_v2_1.wav": "d3c5d05da8f90533aa7587649f18f4e68147aa7abc7a5559d8741089bea32239"
+    }
+  },
+  "contrabass": {
+    "30": {
+      "Strings/Solo Contrabass/SusVib/BKCtbss_SusVib_F#0_v1_rr1.wav": "b965551477a816f38305f65b4cfa4595ca5c0d38e92c8b6128f070eb768671b5",
+      "Strings/Solo Contrabass/SusVib/BKCtbss_SusVib_F#0_v3_rr1.wav": "bc9070ac281edf964d9feac92b153325fec22e6a88b53a73acf2aa7850d1b9c3"
+    },
+    "31": {
+      "Strings/Solo Contrabass/SusVib/BKCtbss_SusVib_G0_v1_rr1.wav": "b73fed4cfd524f10eb2879032a44e079346d3b88ed6e5a7f776bc2a11103daab",
+      "Strings/Solo Contrabass/SusVib/BKCtbss_SusVib_G0_v3_rr1.wav": "6d841bd02829835078fc968ffd30ad2c01e458390e2723dac916b1a1115bd666"
+    },
+    "34": {
+      "Strings/Solo Contrabass/SusVib/BKCtbss_SusVib_A#0_v1_rr1.wav": "bfed36e434e4f8a10abecf9ef8875a409ed32a698ab0faad7e253337c7bc6bf6",
+      "Strings/Solo Contrabass/SusVib/BKCtbss_SusVib_A#0_v3_rr1.wav": "f5fca51ec4a3c1d03fcd6a9d94784bf84384c05e309838d6d8929d076762f991"
+    },
+    "36": {
+      "Strings/Solo Contrabass/SusVib/BKCtbss_SusVib_C1_v1_rr1.wav": "35031ed9356f18b2ad4de86fff3192fe0cbcf79d5d63c079285246b51472f280",
+      "Strings/Solo Contrabass/SusVib/BKCtbss_SusVib_C1_v3_rr1.wav": "21749ba7c5dc3d7655ce1dde97a0c51daeaa8eb1bbe5d822b32c4b159f3f89e8"
+    },
+    "38": {
+      "Strings/Solo Contrabass/SusVib/BKCtbss_SusVib_D1_v1_rr1.wav": "02aafdc953cd07649f4e0be571a5569c80665cf61ac6062b6bae22c302289d2f",
+      "Strings/Solo Contrabass/SusVib/BKCtbss_SusVib_D1_v3_rr1.wav": "c554aa070923f478cda513f67b6677c453405cdbdf38c1af681d029b3640ada1"
+    },
+    "40": {
+      "Strings/Solo Contrabass/SusVib/BKCtbss_SusVib_E1_v1_rr1.wav": "ffe06f830d10a24f04beb4683d5aae7516810d27c38dba3cc7a55d1c785840cd",
+      "Strings/Solo Contrabass/SusVib/BKCtbss_SusVib_E1_v3_rr1.wav": "aab357aa26c66c89024d241de02570095ad439a9850b98832811f9983a072af3"
+    },
+    "42": {
+      "Strings/Solo Contrabass/SusVib/BKCtbss_SusVib_F#1_v1_rr1.wav": "dbf26625b7e12392fb8222f75b82fc2e48d3121cbb9b7b7ebe6361225b9a2313",
+      "Strings/Solo Contrabass/SusVib/BKCtbss_SusVib_F#1_v3_rr1.wav": "ee6701e62ce18dbf4c20f758e8e164e4334ea0078157df0a7b5afa75be6f36a3"
+    },
+    "44": {
+      "Strings/Solo Contrabass/SusVib/BKCtbss_SusVib_G#1_v1_rr1.wav": "601eda5755db1d15efa3203d457a8c43eb26f85ffe19455bf4efa895ed54adc6",
+      "Strings/Solo Contrabass/SusVib/BKCtbss_SusVib_G#1_v3_rr1.wav": "93ffb027fc3725c7da5d80783a81332c5baedd16b3039899a0cb85b96e7b6079"
+    },
+    "45": {
+      "Strings/Solo Contrabass/SusVib/BKCtbss_SusVib_A1_v1_rr1.wav": "c1594db9e43851d429e34086cf16944b5a9f5e48d544d10ebd17a4f682d376e1",
+      "Strings/Solo Contrabass/SusVib/BKCtbss_SusVib_A1_v3_rr1.wav": "1abfc2d6bddeabe86b3195e9c4361991ec759b572baac2364ba8072b27903b40"
+    },
+    "49": {
+      "Strings/Solo Contrabass/SusVib/BKCtbss_SusVib_C#2_v1_rr1.wav": "083751a59f87ed5ded98d073226ea975441748ee5a2a1647784029cb60cb4570",
+      "Strings/Solo Contrabass/SusVib/BKCtbss_SusVib_C#2_v3_rr1.wav": "7be4df2b55ed12b796b84575f88d714155b68340a7f667006e5edb84910ef4f3"
+    },
+    "52": {
+      "Strings/Solo Contrabass/SusVib/BKCtbss_SusVib_E2_v1_rr1.wav": "1f4f7b8718c3e3562f4dd851981ceccf2200741573adc24d3f8bfe9fc3087123",
+      "Strings/Solo Contrabass/SusVib/BKCtbss_SusVib_E2_v3_rr1.wav": "b21c1861b57c6b7b54270406c6050e20b10a243792595417c7905c44e719ba80"
+    },
+    "56": {
+      "Strings/Solo Contrabass/SusVib/BKCtbss_SusVib_G#2_v1_rr1.wav": "ddde6da7902a3b00d5086bce6604ce1c4b6b6a45e81cff8ea2225420ab3d397d",
+      "Strings/Solo Contrabass/SusVib/BKCtbss_SusVib_G#2_v3_rr1.wav": "fefc88c63020db273d4ed7a27b48f00b70945b680e0c64ad7036969b44bf8274"
+    },
+    "59": {
+      "Strings/Solo Contrabass/SusVib/BKCtbss_SusVib_B2_v1_rr1.wav": "c7d2fcd4794786c654c930b86909cf3ae3e09df37ec1120e13d13a8fbee23f9f",
+      "Strings/Solo Contrabass/SusVib/BKCtbss_SusVib_B2_v3_rr1.wav": "31b343087d55a947c0d7e13a9ac8cdeaf438da1115dcfd96f829ca0d2261ba52"
+    }
+  },
+  "harp": {
+    "28": {
+      "Strings/Harp/KSHarp_E1_f.wav": "70f534627d6155bab46262e0383a8b431c25fde78ca029947d453748b1f73038"
+    },
+    "31": {
+      "Strings/Harp/KSHarp_G1_mp.wav": "f9fa1a6ea784320125fef31495ff223ceea675641d0728c2a33b431c06a78bfb"
+    },
+    "35": {
+      "Strings/Harp/KSHarp_B1_mf.wav": "284034807efbb429cb63f6fb744834b18e6281a4914e6460de0a5818b5d0d0e6"
+    },
+    "38": {
+      "Strings/Harp/KSHarp_D2_mf.wav": "b9cbdc08e43fc0b28ac70246df991cb390f5cbd7f31519b3cc7f70d283b70566"
+    },
+    "41": {
+      "Strings/Harp/KSHarp_F2_mf.wav": "d5c0fb42c176af334fd6f6d1b97858556619c51e177efb5b0c6c23bc19ce6dad"
+    },
+    "45": {
+      "Strings/Harp/KSHarp_A2_mf.wav": "1df9f4d138ca3931fcb458bcdf01304cadf2e5f4eef67bbc17b0e42c0e60fce6"
+    },
+    "48": {
+      "Strings/Harp/KSHarp_C3_mf.wav": "e5d232771704e140959819de8cf2a3e0ba49d021ca77354c42664ce4fce6d9f3"
+    },
+    "52": {
+      "Strings/Harp/KSHarp_E3_mf.wav": "aafa9d41ec0f77da8f2891055af8b3f9557e0ba1f1df93d53ae6e1fda07afae5"
+    },
+    "55": {
+      "Strings/Harp/KSHarp_G3_mf.wav": "62600eb1b37bc2829ca65351f7ca7e506c9ae472abd5bea0765a8b8fa7df2772"
+    },
+    "59": {
+      "Strings/Harp/KSHarp_B3_mf.wav": "f6f71be8c640822ef48a448b245585659acdfcc7ed5774e10f37be2fc02fcab4"
+    },
+    "62": {
+      "Strings/Harp/KSHarp_D4_mf.wav": "ebfde8aab4411019e37e3426f4dd88d6a52a38c2d0261d7f10ec63d8ff584dc7"
+    },
+    "65": {
+      "Strings/Harp/KSHarp_F4_mf.wav": "db27ebbb37334c10e06f2ae63f4d9ff555e4d11704fcc6f0bcf503863867e577"
+    },
+    "69": {
+      "Strings/Harp/KSHarp_A4_mf.wav": "3665f3975cad4a33f46784aa4f896f4b4319ba2b7831e892d975bc38c9f09f23"
+    },
+    "72": {
+      "Strings/Harp/KSHarp_C5_mf.wav": "7c8b862f6fd3f1442ed87537af976d84bda8c05a5b4900e8907d570b5202a517"
+    },
+    "76": {
+      "Strings/Harp/KSHarp_E5_mf.wav": "95dd9ddb0bd15bee7687906e00f25aafcaa43020cc9501f0e8b6cabf0e9a53ec"
+    },
+    "79": {
+      "Strings/Harp/KSHarp_G5_mf.wav": "f2004dfc617997fbabc6f849add2af06f4f859361c44a8fca0f993dc7f999540"
+    },
+    "83": {
+      "Strings/Harp/KSHarp_B5_mf.wav": "f2757b674c6b7301bed52e17a1ae3e3d34d628b3f7edc5773ebb25798d2541f7"
+    },
+    "86": {
+      "Strings/Harp/KSHarp_D6_mf.wav": "b040b61fb279efa1a9b9c60dcbd8626a37f57ffb30f3b50747a2123ee4db5bd2"
+    },
+    "89": {
+      "Strings/Harp/KSHarp_F6_mf.wav": "7cf4c012542df737be39900af262fdd980681956e734f43af106718184f34213"
+    },
+    "93": {
+      "Strings/Harp/KSHarp_A6_mf.wav": "4605355d22fae6f58190bf0d033d2ebdd745d63e2e43204d6f41ad27e4f09af0"
+    },
+    "95": {
+      "Strings/Harp/KSHarp_B6_mf.wav": "720e56b99f84d4ef1b9bc8cd3c217170320f523edb68488af3da76d2217e16f7"
+    },
+    "98": {
+      "Strings/Harp/KSHarp_D7_f.wav": "87ca6f45c5c242d9cd595911278290a4abdba587f71ed263acb1650236fcd4a7"
+    },
+    "101": {
+      "Strings/Harp/KSHarp_F7_f.wav": "638b40d6c6c674257daa89b0b1e5108973ccbf13d7cc282e21266d3fb71500c5"
+    }
+  },
+  "strings": {
+    "36": {
+      "Strings/Cello Section/susvib/susvib_C1_v1_1.wav": "abdcea431f384e135c469b0f3e4ac2a437f282f521dc5bcbe22abc221536e8de",
+      "Strings/Cello Section/susvib/susvib_C1_v3_1.wav": "19195ab85ab71626bd11e7100febdaeeba1c237ff5887b934fd0ffd8dfad82cb"
+    },
+    "40": {
+      "Strings/Cello Section/susvib/susvib_E1_v1_1.wav": "de31a61b02d4e1d5a79b8bc432b0f35fe2e434290ad34402cc0f2dd7dc278cde",
+      "Strings/Cello Section/susvib/susvib_E1_v3_1.wav": "ee190b95be4f2416b9f41d248d255a4d7067b722f9b21482b30bc9872a9bb0d1"
+    },
+    "43": {
+      "Strings/Cello Section/susvib/susvib_G1_v1_1.wav": "9e5d24e8e28d6c7f650f9bb2b33d43c13e341a8bd33124c64e23881378b181ba",
+      "Strings/Cello Section/susvib/susvib_G1_v3_1.wav": "e4c61d4ab855ec20ddb69ff608a1c066ff8a779ddd08d1dfe1d534d3a4563ad0"
+    },
+    "47": {
+      "Strings/Cello Section/susvib/susvib_B1_v1_1.wav": "4f95c087c4b8d87ee591e9d39c3c9caf085c6f1b9125eac3ca9e4e637da628ee",
+      "Strings/Cello Section/susvib/susvib_B1_v3_1.wav": "8331a0e13f41243efab111f9b5e9185524c27ee48631269acecafc954ab7eaa8"
+    },
+    "50": {
+      "Strings/Viola Section/susvib/ViolaEns_susvib_D2_v1_1.wav": "49b09bcaec177f67382644913da5ca5582fe1d1d74a9f097edb6e0b5db43d35f",
+      "Strings/Viola Section/susvib/ViolaEns_susvib_D2_v2_1.wav": "d3bf192cc03925a4da5ee626763287f85aad1dc498578abf612a97eb548736eb"
+    },
+    "55": {
+      "Strings/Viola Section/susvib/ViolaEns_susvib_G2_v1_1.wav": "557c2e033951015c30765bf18266bce0dd0412e3ca646dd1a225c32422c60662",
+      "Strings/Viola Section/susvib/ViolaEns_susvib_G2_v2_1.wav": "e3552ebd2d1ac5d089cd2424d31ea88be8d887643311cb23abf5b416838ce2ba"
+    },
+    "59": {
+      "Strings/Viola Section/susvib/ViolaEns_susvib_B2_v1_1.wav": "ad96d747c5125adec8f069c49091ee3ba937efd4a5b909d3c4938f17e3c8513d",
+      "Strings/Viola Section/susvib/ViolaEns_susvib_B2_v2_1.wav": "edc77038a83f47cf49296c0009fdac23cb5ade3133a2beabd0d2d1f591ccf3cb"
+    },
+    "62": {
+      "Strings/Violin Section/susVib/VlnEns_susVib_D3_v1.wav": "583e660bc5daa4e094aef5fc014fbb92751040be8741ed7a16847306a1fe0a99",
+      "Strings/Violin Section/susVib/VlnEns_susVib_D3_v2.wav": "77893dbf1ea1be8c40ad756d16b916298e6b1b0742495e9853e020375592357c"
+    },
+    "66": {
+      "Strings/Violin Section/susVib/VlnEns_susVib_F#3_v1.wav": "8dc13d197373f0d1fe1b0744de57796800bde372906d3667398c55d473a383ea",
+      "Strings/Violin Section/susVib/VlnEns_susVib_F#3_v2.wav": "d7bc6b4c259b9543de4fe66228ee107205b8f539c8d7c1de71f5781d45a14fc7"
+    },
+    "69": {
+      "Strings/Violin Section/susVib/VlnEns_susVib_A3_v1.wav": "72817a53dfd2eb61eca94658c14e1cab6017629ca2f27bab8e394c6675bfaad7",
+      "Strings/Violin Section/susVib/VlnEns_susVib_A3_v2.wav": "3fc4a9e22037643fce11e755da72c61c664893f83e637c24a7b5c2d3824ab986"
+    },
+    "72": {
+      "Strings/Violin Section/susVib/VlnEns_susVib_C4_v1.wav": "c07edd5b2119fa1da2207aba996961b50dd616f69bbcf2300ab271bc6c16239f",
+      "Strings/Violin Section/susVib/VlnEns_susVib_C4_v2.wav": "5857387b40c412f756ef281c1171247664432a4e5078c98142d595d15cd92ef9"
+    },
+    "76": {
+      "Strings/Violin Section/susVib/VlnEns_susVib_E4_v1.wav": "787fb4bcfb47d5c88ee1573c8db15f32d345386301be4a8eea6a825847413ae2",
+      "Strings/Violin Section/susVib/VlnEns_susVib_E4_v2.wav": "030c09a631ebbc7304fc0b47bb5c346cd646e7451d9fdc531870f2534c60d9e9"
+    },
+    "79": {
+      "Strings/Violin Section/susVib/VlnEns_susVib_G4_v1.wav": "ed2a89cf254432d2af073699fa43ebfa16cfbc5552c7fc964a184fc434eaaa39",
+      "Strings/Violin Section/susVib/VlnEns_susVib_G4_v2.wav": "a1d6d5a0397541692e2f88a0cd9820eabe90407784ee631aa3bfa74772637a65"
+    },
+    "83": {
+      "Strings/Violin Section/susVib/VlnEns_susVib_B4_v1.wav": "ec4cea41ac77f251bf5f4158fe9cbeeae13755e3785106e505808de18fdddc0d",
+      "Strings/Violin Section/susVib/VlnEns_susVib_B4_v2.wav": "bdb85532f47e4ebd681f9617a415116e7e5aeb786dce2eeab5ab9b93c1b31644"
+    },
+    "86": {
+      "Strings/Violin Section/susVib/VlnEns_susVib_D5_v1.wav": "f8d870457826c94270b9c3ead8e8ec02cb7e6c4a3481cded055641b7fab7df62",
+      "Strings/Violin Section/susVib/VlnEns_susVib_D5_v2.wav": "0c2ca9de723bed0a0968e32126b934f778cd678b367a29e7fde91004daf84daf"
+    }
+  },
+  "piccolo": {
+    "79": {
+      "Woodwinds/Piccolo/Sus/piccolo_G4_sustain1.wav": "6bdc2e38e2b5982fa5a9a05dc7d8ad5d6a7e0617a1fe4f23df571400757a5a95"
+    },
+    "84": {
+      "Woodwinds/Piccolo/Sus/piccolo_C5_sustain1.wav": "d3069f1cf627d1cf9715ea5564e26e0988d321a6e7c5d4ffe8ff5345ff78c09f"
+    },
+    "91": {
+      "Woodwinds/Piccolo/Sus/piccolo_G5_sustain1.wav": "1d12025a1985e51c4223b21b03baa9dc3c4f6a344f0358bcdcfdecce41158cd5"
+    },
+    "96": {
+      "Woodwinds/Piccolo/Sus/piccolo_C6_sustain1.wav": "72a4ef9adf0788a3accbf38bd5f1f850220c67c92146f998f2c2b91e30627f43"
+    },
+    "103": {
+      "Woodwinds/Piccolo/Sus/piccolo_G6_sustain1.wav": "a17900c99093951d62a1179f4cafbc14b19b8a8e9ff4375ff0b83e8f0cbebbf6"
+    }
+  },
+  "oboe": {
+    "58": {
+      "Woodwinds/Oboe/Sus/Oboe_Sus_A#2_v1_Main.wav": "6f943c1e5d87d6782e9ff12e4b79c6cae9a396ffa1def8d10d975adfe6050df2",
+      "Woodwinds/Oboe/Sus/Oboe_Sus_A#2_v3_Main.wav": "78333824a35f1187a8d30e039ca1965113ee194cd9710afe2c3a1e9eb5a486b6"
+    },
+    "62": {
+      "Woodwinds/Oboe/Sus/Oboe_Sus_D3_v1_Main.wav": "a9ebaf19502bde43fe8409debddf8d326c0843980598f978e521ce3526750350",
+      "Woodwinds/Oboe/Sus/Oboe_Sus_D3_v3_Main.wav": "8016596d214a18c814bd19e9c9c61a4e902f6d067ddeeeaa7b5e4e2ff2238a7c"
+    },
+    "65": {
+      "Woodwinds/Oboe/Sus/Oboe_Sus_F3_v1_Main.wav": "cae24d6d4c5733067dca85203c2cec5c2eaabfcb210e3a71d9e88b5810fef9f0",
+      "Woodwinds/Oboe/Sus/Oboe_Sus_F3_v3_Main.wav": "58d69a9cb3cd71dae917b83afe2efc3dbee1ab6c1d330fe2c3faf89b269f673c"
+    },
+    "70": {
+      "Woodwinds/Oboe/Sus/Oboe_Sus_A#3_v1_Main.wav": "07a36bd18290315aee1a98221c4d40935f1d926c85ba6f29017e59f7b450444a",
+      "Woodwinds/Oboe/Sus/Oboe_Sus_A#3_v3_Main.wav": "fcd9b2165297d50d1968bea121226450f78838b9d18087f3925ce92b6e9798b9"
+    },
+    "74": {
+      "Woodwinds/Oboe/Sus/Oboe_Sus_D4_v1_Main.wav": "cbc9cdf1b6ca5765ec67918cd4a19669f792f9c6f755837ab807d3b8e0f3dfa9",
+      "Woodwinds/Oboe/Sus/Oboe_Sus_D4_v3_Main.wav": "d8ffaa22803a6238ae8c9d4664e9659e717916d70a2f2c48742f3eb519815497"
+    },
+    "77": {
+      "Woodwinds/Oboe/Sus/Oboe_Sus_F4_v1_Main.wav": "e4d1bf4166f77f42ad1f113f23c758db109e860c4764d5dd19705c70917a7c43",
+      "Woodwinds/Oboe/Sus/Oboe_Sus_F4_v3_Main.wav": "ff2d3e89da82b3fa184e0a6a1ebe817f73879f5e01833e44f9ee6c0991632bae"
+    },
+    "82": {
+      "Woodwinds/Oboe/Sus/Oboe_Sus_A#4_v1_Main.wav": "b22a4feac3fb400fa5cd8454f9c45b3ca008b7ac22bdbbe18616161c3235a928",
+      "Woodwinds/Oboe/Sus/Oboe_Sus_A#4_v3_Main.wav": "dc9a1faae5ccaea8aea2b67438b9efde2c1b1b7f422c97b70d493445e07009e8"
+    },
+    "86": {
+      "Woodwinds/Oboe/Sus/Oboe_Sus_D5_v1_Main.wav": "e276fa641f2074b97da41289e1cc99caf6facfec83225fd8b086295b9f14f3a0",
+      "Woodwinds/Oboe/Sus/Oboe_Sus_D5_v3_Main.wav": "13fb1986bbde4d6e61c13c39d0fb18eec4d0bbffd2f8c9fcda11d9874f5cbe92"
+    },
+    "89": {
+      "Woodwinds/Oboe/Sus/Oboe_Sus_F5_v1_Main.wav": "4b9f2e24f15aafa331c43040967bc8238988a201dae23006819c190dea397a16",
+      "Woodwinds/Oboe/Sus/Oboe_Sus_F5_v3_Main.wav": "9c24e524a1c8fdaf82a5874c944db46de26ff8ce4a0eb209d3e12fd65634e2f3"
+    }
+  },
+  "clarinet": {
+    "50": {
+      "Woodwinds/Clarinet/susLong/DCClar_susLong_D2_v1_rr1_sum.wav": "359344f125ee42ea30b1143ef7ad3ea0d8a19f871d400a07bf784bd691b1a72a",
+      "Woodwinds/Clarinet/susLong/DCClar_susLong_D2_v3_rr1_sum.wav": "346775f54394b9cf5e9513a4ab8292274f20370f2ac4cd47cea6319c1fa494ff"
+    },
+    "53": {
+      "Woodwinds/Clarinet/susLong/DCClar_susLong_F2_v1_rr1_sum.wav": "008d2f0894c90e912f8315639ff8ed2687454195be14054e5fadee8e0db3b559",
+      "Woodwinds/Clarinet/susLong/DCClar_susLong_F2_v3_rr1_sum.wav": "7049e55a73851574d5e11a518aeaa3c646bdd0f2323780a10abc379410dad2cf"
+    },
+    "58": {
+      "Woodwinds/Clarinet/susLong/DCClar_susLong_A#2_v1_rr1_sum.wav": "f4e51e4addda4e87e84b0a57b1de21cb447adff0a2c1aa5c71b5d3ef5618a93e",
+      "Woodwinds/Clarinet/susLong/DCClar_susLong_A#2_v3_rr1_sum.wav": "45db5a4eda1927cb627006145cd751d99bfd4449576730009d521191bfb8d746"
+    },
+    "62": {
+      "Woodwinds/Clarinet/susLong/DCClar_susLong_D3_v1_rr1_sum.wav": "74ba0ec6cb0698f314b07cee2f63cd309d5fd30db262d10d1f69e6aec9cd5896",
+      "Woodwinds/Clarinet/susLong/DCClar_susLong_D3_v3_rr1_sum.wav": "bec366e903704a8d267202b16c3f170c513aef18fc6727f5bc4ec424c27efeb3"
+    },
+    "65": {
+      "Woodwinds/Clarinet/susLong/DCClar_susLong_F3_v1_rr1_sum.wav": "0677787afa8d1fdc99e267a1518a49dacf3f1899dc27239c1fbe93568fda2222",
+      "Woodwinds/Clarinet/susLong/DCClar_susLong_F3_v3_rr1_sum.wav": "6b434e88f724e46116dd71bdfe52dc82c9b1ec7cec5f512bf9719be51e646671"
+    },
+    "70": {
+      "Woodwinds/Clarinet/susLong/DCClar_susLong_A#3_v1_rr1_sum.wav": "c314aa26ec148ffa30afe988d7f4f178941a38ca401f487ea2633ce635e78d3f",
+      "Woodwinds/Clarinet/susLong/DCClar_susLong_A#3_v3_rr1_sum.wav": "29fc72eb3b93cc297095d6cdeb54b3d819de8e4070855c565302bb0a471b0a5c"
+    },
+    "74": {
+      "Woodwinds/Clarinet/susLong/DCClar_susLong_D4_v1_rr1_sum.wav": "61ff877d4b500c2e1b6b51f693cd1ea8df05c7473c2ea458a207b1450495e430",
+      "Woodwinds/Clarinet/susLong/DCClar_susLong_D4_v3_rr1_sum.wav": "f913c749eb6b5a1c621e13548d5c30c8f67a6007a2992a6f85deb977c2d41b1f"
+    },
+    "77": {
+      "Woodwinds/Clarinet/susLong/DCClar_susLong_F4_v1_rr1_sum.wav": "e7b54b1ac626a6c54db3fa320a38acd3f099c33c936fca0d82259f9f9641e4f3",
+      "Woodwinds/Clarinet/susLong/DCClar_susLong_F4_v3_rr1_sum.wav": "8d9bcdf56ed0c2adebb38242d7b5bb0e2da6884fa9f42a6d4226fb21c1bc7f68"
+    },
+    "82": {
+      "Woodwinds/Clarinet/susLong/DCClar_susLong_A#4_v1_rr1_sum.wav": "9669ede565f46af967a1ff72cb106a14736e0325680aa3b62ee148f8750efd88",
+      "Woodwinds/Clarinet/susLong/DCClar_susLong_A#4_v3_rr1_sum.wav": "6867f47637a3a869504911814be53dbc5e01fa52c2705a87afee20d2b71fc5aa"
+    },
+    "86": {
+      "Woodwinds/Clarinet/susLong/DCClar_susLong_D5_v1_rr1_sum.wav": "0ed79db13dc312c9f5adaf11492f6fd871a5619a9e452434043c33d7a1608697",
+      "Woodwinds/Clarinet/susLong/DCClar_susLong_D5_v3_rr1_sum.wav": "4bcff7aa31fe94c9d4a23acde1a9c2cb437dd4ee9c9804c981bbfb184c76509a"
+    },
+    "89": {
+      "Woodwinds/Clarinet/susLong/DCClar_susLong_F#5_v1_rr1_sum.wav": "26fcfdba581d7251cf96007650890bbb3f8c61d020278b45441113d47ce1c05e",
+      "Woodwinds/Clarinet/susLong/DCClar_susLong_F#5_v3_rr1_sum.wav": "13355ccf2ead9ed98142c0062682aecf3ed3c443df619e94a9b3ec7ef523f057"
+    }
+  },
+  "bassoon": {
+    "34": {
+      "Woodwinds/Bassoon/sus/PSBassoon_A#0_v1_1.wav": "266347f2ffdd2c6efbda0a1067520c630b906e70a572a82c02569b78327128a1",
+      "Woodwinds/Bassoon/sus/PSBassoon_A#0_v2_1.wav": "6d3a270be26862e40c1689111c0f91ef0ff9439ecb9805db344f1aba6ff7fff5"
+    },
+    "37": {
+      "Woodwinds/Bassoon/sus/PSBassoon_C#1_v1_1.wav": "fa4a7503610fa847815e8369d30eb14e99dccbcbf3a5948dab79055dddca9140",
+      "Woodwinds/Bassoon/sus/PSBassoon_C#1_v2_1.wav": "b92996681196177fd90af2baf0b3fe1f58b52b085bf292da1fefef83dd0ec94f"
+    },
+    "41": {
+      "Woodwinds/Bassoon/sus/PSBassoon_F1_v1_1.wav": "608e46b7b18cee5ebfe6a8d385eb57038cc3ef89f408c1448ded53e1cc123a29",
+      "Woodwinds/Bassoon/sus/PSBassoon_F1_v2_1.wav": "e510329bca3889d1a6e826f4ca1644c8347567e1dcc751eee6f6a2143935d0bc"
+    },
+    "45": {
+      "Woodwinds/Bassoon/sus/PSBassoon_A1_v1_1.wav": "6d123ad58cd31d085d0d6c16f498e5ef9305f7fd0f25b1788968de6e00089c26",
+      "Woodwinds/Bassoon/sus/PSBassoon_A1_v2_1.wav": "b954f1115c3c937ed9f793b1727a3ede0498d246045e4410111d5b620494cb41"
+    },
+    "46": {
+      "Woodwinds/Bassoon/sus/PSBassoon_A#1_v1_1.wav": "2e0fc56aacb70e26631a3979069b5c379ae18fb6a48dc944ea0e48f2d332127d",
+      "Woodwinds/Bassoon/sus/PSBassoon_A#1_v2_1.wav": "c6f682ed7117316525b21bf33be5e4a9562eb2abbe1c421bc9305a2b967602f3"
+    },
+    "48": {
+      "Woodwinds/Bassoon/sus/PSBassoon_C2_v1_1.wav": "709401175aa7010b579e3bd1b5b9709797e489cbfdb9b5c4a8ab504098a61239",
+      "Woodwinds/Bassoon/sus/PSBassoon_C2_v2_1.wav": "836cda0976c44922375cf2cad0ac280c4638d8b943f44cadb1c3a75259bd22cf"
+    },
+    "55": {
+      "Woodwinds/Bassoon/sus/PSBassoon_G2_v1_1.wav": "ab779b251e22d0e39dfacd9b760d032ab9c3381eda89c86236c28ae14cfbfcf4",
+      "Woodwinds/Bassoon/sus/PSBassoon_G2_v2_1.wav": "74f59f6ad00584ed709b16c58769f099b64e4886c3af1bb74f2626719611f35c"
+    },
+    "60": {
+      "Woodwinds/Bassoon/sus/PSBassoon_C3_v1_1.wav": "facb567a76b81e7859253f0bf2dc750e05d4c4170f70824ce48887547ca9aaf3",
+      "Woodwinds/Bassoon/sus/PSBassoon_C3_v2_1.wav": "c1162eee63c6334ee60c7add58ce0e2f8d87b427c7a7cb64930f3bd63494e121"
+    },
+    "63": {
+      "Woodwinds/Bassoon/sus/PSBassoon_D#3_v1_1.wav": "b615ff978c0e61ed49eaff82178b2a3cb87398d561ac3a83355ba745529f8cc8",
+      "Woodwinds/Bassoon/sus/PSBassoon_D#3_v2_1.wav": "25b80a0a842290c24a15bde363528254bc611a556af4e517150769c253fb126b"
+    },
+    "68": {
+      "Woodwinds/Bassoon/sus/PSBassoon_G#3_v1_1.wav": "64cb998236ef9ae04c8a3d6048db551f1f1e02918ffc4a60db163193ab9da10f",
+      "Woodwinds/Bassoon/sus/PSBassoon_G#3_v2_1.wav": "0fdc30b08b1836e444c0f6f6bc2bec485973c28d4bfeb110572038777558984a"
+    },
+    "69": {
+      "Woodwinds/Bassoon/sus/PSBassoon_A3_v1_1.wav": "a029039844afafbf1aff59870d47401fd3a253b9edb47f35122651f6140b9a63",
+      "Woodwinds/Bassoon/sus/PSBassoon_A3_v2_1.wav": "f3d5c76d885236a006ef184bae4ba9f3d94cadbcf40fb157964349a8db6eedc8"
+    },
+    "72": {
+      "Woodwinds/Bassoon/sus/PSBassoon_C4_v1_1.wav": "d5b66ec79aacc7563620ace09f7e20610b48040ad08aff2fec7b0146aaa00748",
+      "Woodwinds/Bassoon/sus/PSBassoon_C4_v2_1.wav": "5609028197a4ab16724398b17618b08704bf27fd0ae6e9e3cdd3bcee88f8e438"
+    },
+    "75": {
+      "Woodwinds/Bassoon/sus/PSBassoon_D#4_v2_1.wav": "7e4bd7de6c81a2060d6d108aaa3032c4509eca9352bd182ae6fc0052e0ed1f95"
+    }
+  },
+  "horn": {
+    "33": {
+      "Brass/F Horn/sus/MOHorn_sus_A0_v1_1.wav": "cf71214116045722b401d12867c1c4ea0c52314834e5fc0538eeae8b7da6acad"
+    },
+    "36": {
+      "Brass/F Horn/sus/MOHorn_sus_C1_v1_1.wav": "886fd6f490b64f7f2a597f45fe6af01e8c90da9e01d0bf8bdcaceb540a071283",
+      "Brass/F Horn/sus/MOHorn_sus_C1_v3_1.wav": "ab9e142f880687083e8f6fa72d37a60f3d1a067065feb457028e7f254490d2b7"
+    },
+    "39": {
+      "Brass/F Horn/sus/MOHorn_sus_D#1_v1_1.wav": "b5568812f0ed56900071c55cae86518d030b2eb23f9ee094b0706e47984b16d8",
+      "Brass/F Horn/sus/MOHorn_sus_D#1_v3_1.wav": "cab9954a651d0aa23becff6910f149442f6bc29c05a1843b2389445822f124f8"
+    },
+    "43": {
+      "Brass/F Horn/sus/MOHorn_sus_G1_v1_1.wav": "f26c86c4ed934343c37291c33324c4797db1de62f5030dee1670d2d6e64dcb65",
+      "Brass/F Horn/sus/MOHorn_sus_G1_v3_1.wav": "10bf965bc7ea2db883983e93bf52fa44590ec8dc812801b564863640ee3cedce"
+    },
+    "46": {
+      "Brass/F Horn/sus/MOHorn_sus_A#1_v1_1.wav": "134f9c522ea928e5bfebb49c649b5eeb809075f1b9f42ac6b984f16ff7457fec",
+      "Brass/F Horn/sus/MOHorn_sus_A#1_v3_1.wav": "d30b661831843acb75220ae59549daec1557102cd6271414e54bff28da9f6766"
+    },
+    "50": {
+      "Brass/F Horn/sus/MOHorn_sus_D2_v1_1.wav": "c8a320cff7c6d19f7089c374e3041b1cbbc73718ba9de37149a82a1117866015",
+      "Brass/F Horn/sus/MOHorn_sus_D2_v4_1.wav": "0acdf87ea416c52dd5178a62279f03b2014f32c98a6a2ea517a481c7365cf292"
+    },
+    "53": {
+      "Brass/F Horn/sus/MOHorn_sus_F2_v1_1.wav": "d3dcfb6c90cb76954887eb56a85041d5e758bad21234ec0ed11e476d6f05352b",
+      "Brass/F Horn/sus/MOHorn_sus_F2_v3_1.wav": "87351ffabbfb953553edb38d0f53c5f2a3f95a9085024461346ea977afb296bc"
+    },
+    "57": {
+      "Brass/F Horn/sus/MOHorn_sus_A2_v1_1.wav": "897ffa7cfdf4e0413e4c80e7fa935f28e0a0971691e112f1516c6102da61809f",
+      "Brass/F Horn/sus/MOHorn_sus_A2_v3_1.wav": "7ca89d390ac4f9d680d8052a0df0adac9051d844f6fca9154f29cc7aa8b4095a"
+    },
+    "60": {
+      "Brass/F Horn/sus/MOHorn_sus_C3_v1_1.wav": "d96bc1821e46352e620fc0e3eaa9bbc415824e0f84f19aac6373c54c6aaa34da",
+      "Brass/F Horn/sus/MOHorn_sus_C3_v4_1.wav": "e8668437838648d4cb6a0fd9e7b207de399bfb87ab1e0e025b5d14e3175aff7d"
+    },
+    "74": {
+      "Brass/F Horn/sus/MOHorn_sus_D4_v1_1.wav": "2866520e737f3826ee9f53693f148109a9cc2d2e54235db0b92f78b2c100b8f7"
+    },
+    "77": {
+      "Brass/F Horn/sus/MOHorn_sus_F4_v1_1.wav": "580b2e57aa42f5fd6e4ecb65dcb79f01dfe510e98ddc2bea0a77fca1cba8d424"
+    }
+  },
+  "trumpet": {
+    "53": {
+      "Brass/Trumpet/sus/Sum_SHTrumpet_sus_F2_v1_rr1.wav": "abda84b86c7eb12a236e976230bbde9898c709f39ba992424b5426bf612c915b",
+      "Brass/Trumpet/sus/Sum_SHTrumpet_sus_F2_v3_rr1.wav": "31992fbdf596d77e9464dc57166718389f13870f8b9b1f1e83380f5ec2217c87"
+    },
+    "57": {
+      "Brass/Trumpet/sus/Sum_SHTrumpet_sus_A2_v1_rr1.wav": "151613515233cb0ac29daba9c9c0db443e2e19465285d50967c66824b5ccdba9",
+      "Brass/Trumpet/sus/Sum_SHTrumpet_sus_A2_v3_rr1.wav": "6c331fb59ab6668e4f77ce59c19445fc52d1082f376df853c9282ed518205a5f"
+    },
+    "60": {
+      "Brass/Trumpet/sus/Sum_SHTrumpet_sus_C3_v1_rr1.wav": "fc49adedf0922c42583145eedd7ba4707cf97a92fb446b73bf160003190efebe",
+      "Brass/Trumpet/sus/Sum_SHTrumpet_sus_C3_v3_rr1.wav": "4a55ab4d867cfa3499fbcf1c5d8d530f757621a9979aee5b46d3fd69a2931c99"
+    },
+    "63": {
+      "Brass/Trumpet/sus/Sum_SHTrumpet_sus_D#3_v1_rr1.wav": "360a5b80fcb79e0ebe95b993eaaf031a47c1a5fbf9a235eb2c359ceb9796765d",
+      "Brass/Trumpet/sus/Sum_SHTrumpet_sus_D#3_v3_rr1.wav": "8cf8ffb7948c8d787fa9dd2469ff7fc60ad26f079721ed038c9d6a9d6b402318"
+    },
+    "67": {
+      "Brass/Trumpet/sus/Sum_SHTrumpet_sus_G3_v1_rr1.wav": "949446498df4e1402f00023c91bd45c3b9a793ce8076a871b800e76ce144d4fa",
+      "Brass/Trumpet/sus/Sum_SHTrumpet_sus_G3_v3_rr1.wav": "e916631d4ef5c7d2afa356b76cb0d3a18ba2702d1229535edf4fb6d73c2e521c"
+    },
+    "70": {
+      "Brass/Trumpet/sus/Sum_SHTrumpet_sus_A#3_v1_rr1.wav": "0a432ceeddcecea962e2e0ebb5c3e80be3d3f251d38c5d4ddc0df4089e97351b",
+      "Brass/Trumpet/sus/Sum_SHTrumpet_sus_A#3_v3_rr1.wav": "c931621fae92e22cc73ee43924c0d30ee629764bb37c30cc427b59411198461d"
+    },
+    "74": {
+      "Brass/Trumpet/sus/Sum_SHTrumpet_sus_D4_v1_rr1.wav": "fa4a3f77ead22cb58afdaa1732b9b6c8ec6033708ae339df6446a56c1b7cc8e9",
+      "Brass/Trumpet/sus/Sum_SHTrumpet_sus_D4_v3_rr1.wav": "71d77fc5c3c43b9453f17293c6039bf8554dec6581ca15c14c45893f8bc57566"
+    },
+    "77": {
+      "Brass/Trumpet/sus/Sum_SHTrumpet_sus_F4_v1_rr1.wav": "81954b71f23a9ebe3ea02c7c9c6cfb68a3904a965bc916bc27f061e643604992",
+      "Brass/Trumpet/sus/Sum_SHTrumpet_sus_F4_v3_rr1.wav": "4138d1dc994d485f8b7deecbe7811c2152006d5e8cde8d4c1256c72be7179af3"
+    },
+    "81": {
+      "Brass/Trumpet/sus/Sum_SHTrumpet_sus_A4_v1_rr1.wav": "f720df13ae0eef9889692283a4ea9033ef4d4826ded3f47dbe81a0dd2585a3cf",
+      "Brass/Trumpet/sus/Sum_SHTrumpet_sus_A4_v3_rr1.wav": "0cd9d6d4dedadc6bfb9625045e632f84f6cd7b2a005f72b7efd198e5b0571172"
+    },
+    "84": {
+      "Brass/Trumpet/sus/Sum_SHTrumpet_sus_C5_v1_rr1.wav": "8112b044343d65e2c368ef740fd36935ceaa1865dcbcceb9ee409544ef805bd8",
+      "Brass/Trumpet/sus/Sum_SHTrumpet_sus_C5_v3_rr1.wav": "ba7dc7050f277c5bba6c59a6dd330c2d50e29dc1d97bd19fb6bcbba4a8cad4d5"
+    }
+  },
+  "trombone": {
+    "34": {
+      "Brass/Tenor Trombone/sus/tenortbn_sus_A#0_v1_1.wav": "44a23123a24d683e9423d5982157ffdc8b1bfb80bd9b4e4523bdff6d47adf461",
+      "Brass/Tenor Trombone/sus/tenortbn_sus_A#0_v2_1.wav": "c8192572a34ba0c410cb77a33fe200a5850b334e1763b2ebc91ab5292978a0d4"
+    },
+    "37": {
+      "Brass/Tenor Trombone/sus/tenortbn_sus_C#1_v1_1.wav": "924bbeffefd019a942bb38ff33100ef9bf0ae68a30ffb548e4ffd9c55a23fbf4",
+      "Brass/Tenor Trombone/sus/tenortbn_sus_C#1_v2_1.wav": "b957256f8057fef478fb8d713dd284ad9a1aa57f720ef9f18a4e0d1d59bbe65e"
+    },
+    "39": {
+      "Brass/Tenor Trombone/sus/tenortbn_sus_D#1_v1_1.wav": "c197b4c5e8c28a4160ff8665eb880abbe99e42ed2830a59707407b76ce225d60",
+      "Brass/Tenor Trombone/sus/tenortbn_sus_D#1_v3_1.wav": "dd2e358d7994ae2b3fce9ccdc902f53f22393294d6b0408821a2a916f3c42d3a"
+    },
+    "41": {
+      "Brass/Tenor Trombone/sus/tenortbn_sus_F1_v1_1.wav": "a33428ce832fe0108e5399026bc8a7687b43c1503a4d19bb38fe24cdff071b25",
+      "Brass/Tenor Trombone/sus/tenortbn_sus_F1_v3_1.wav": "7993b96b4a0643f413332cd1321ce992c31a883343a992511d343b9b6ff979b6"
+    },
+    "46": {
+      "Brass/Tenor Trombone/sus/tenortbn_sus_A#1_v1_1.wav": "0d87a1004cbfeff3786f72731731cda752ec6f99d3b2a2e50cdd9a574b23272a",
+      "Brass/Tenor Trombone/sus/tenortbn_sus_A#1_v3_1.wav": "9385dcf9b1a1b32db2d29b696d051fe8fe00aac9bfbd81270ff3570c57970d39"
+    },
+    "50": {
+      "Brass/Tenor Trombone/sus/tenortbn_sus_D2_v1_1.wav": "44809d90ad88bcc42af6caa27749954886b7de5ea93c97dc490b2d52c627d853",
+      "Brass/Tenor Trombone/sus/tenortbn_sus_D2_v3_1.wav": "aad670ae4e1c97487c000c7e8b47f90486d1b835e6244de4ddad18e06b70465b"
+    },
+    "53": {
+      "Brass/Tenor Trombone/sus/tenortbn_sus_F2_v1_1.wav": "c9d6777e444e1076000b0dbbacce691739ce7f7f9968b410f29501e38214a764",
+      "Brass/Tenor Trombone/sus/tenortbn_sus_F2_v3_1.wav": "675abd9954c0bb01bd6049cb7f5dcf908f627c673668ac9393226a09ba0fad2a"
+    },
+    "60": {
+      "Brass/Tenor Trombone/sus/tenortbn_sus_C3_v1_1.wav": "a77fcd4bcdd66ae6a8c94045de492553b725a8b9b3489c9e817afb2ba08d1dc9",
+      "Brass/Tenor Trombone/sus/tenortbn_sus_C3_v3_1.wav": "ba3760e74edf6c25f96a0deb526bf87eba2bf74be94ba76bf31d0d6592efe687"
+    },
+    "61": {
+      "Brass/Tenor Trombone/sus/tenortbn_sus_C#3_v1_1.wav": "6ac439fe6933ffb0b0f1010a8767171449464bfb81b94ef53183b10d8b54aba1",
+      "Brass/Tenor Trombone/sus/tenortbn_sus_C#3_v3_1.wav": "7d70f3324d34c2f1d34d210b11bc2b43158f47b7dc77fa2f65c7157f0d786404"
+    },
+    "63": {
+      "Brass/Tenor Trombone/sus/tenortbn_sus_D#3_v1_1.wav": "f8506296062218d14899d8c74cfc32149de105d65520aafe7282d3fd07c206c2",
+      "Brass/Tenor Trombone/sus/tenortbn_sus_D#3_v3_1.wav": "289630ed8e777ff4f2542b010654e2aad372b8f4addb4635ef21ee1536eec615"
+    },
+    "65": {
+      "Brass/Tenor Trombone/sus/tenortbn_sus_F3_v1_1.wav": "c6b852da342f0afd5279b26b48d3d882d02bf52001f40c1b23542c61315ceeb6",
+      "Brass/Tenor Trombone/sus/tenortbn_sus_F3_v3_1.wav": "6f27199604f9f14254ae2fca7368b08cb17039f7401402fa95b9d9e2b7943420"
+    }
+  },
+  "tuba": {
+    "29": {
+      "Brass/Tuba/sus/Tuba3_sus_F0_v1_rr1_Mid.wav": "cfcf1705f2e5ead3e0e5a95a046b29412c7037865c823583285ff72541286d2c"
+    },
+    "34": {
+      "Brass/Tuba/sus/Tuba3_sus_A#0_v1_rr1_Mid.wav": "0a6738c9e6e1b0500b228baa6adbad9c1c77081eff020c9185bdade25928d0a2",
+      "Brass/Tuba/sus/Tuba3_sus_A#0_v3_rr1_Mid.wav": "13617e024fcfc70d3b93430909d96e2a2c551505eb8c0a94b0de63b2612bc74d"
+    },
+    "39": {
+      "Brass/Tuba/sus/Tuba3_sus_D#1_v1_rr1_Mid.wav": "04bc8b6878adab4df91d14ad102372377e2d6da80e9b7d011120679a7e0b056e",
+      "Brass/Tuba/sus/Tuba3_sus_D#1_v3_rr1_Mid.wav": "c267f4e366f2521b4a00b3e99de648441928fa84998f882d31aa80be30f4a360"
+    },
+    "41": {
+      "Brass/Tuba/sus/Tuba3_sus_F1_v1_rr1_Mid.wav": "ae5f0afd08dfd4439f60b647859ef1eb4897f12804d3a729b2f3d12096a0fdb5",
+      "Brass/Tuba/sus/Tuba3_sus_F1_v3_rr1_Mid.wav": "f1e7a7834d7e1bc906cad605507d83876b52becc707cb0d77ef3dbd629ffe4cf"
+    },
+    "46": {
+      "Brass/Tuba/sus/Tuba3_sus_A#1_v1_rr1_Mid.wav": "cee95c4c80bb8673c37e757e21c4435df4796eacfbe7911a3efd1c0e0c35f7db",
+      "Brass/Tuba/sus/Tuba3_sus_A#1_v3_rr1_Mid.wav": "b69c9899debceb9f37ada54bc85f5fba9df5e7c8dc85356e5c01091383b77a0a"
+    },
+    "50": {
+      "Brass/Tuba/sus/Tuba3_sus_D2_v1_rr1_Mid.wav": "20751d96684e69040d86f6714955ae40c5c2d42694c8b6a70fef1c4aef1d5157",
+      "Brass/Tuba/sus/Tuba3_sus_D2_v3_rr1_Mid.wav": "714f93eab4ac32aaa88b1265ac12261d39bd97798cea0a81e7fd20afd977af81"
+    },
+    "53": {
+      "Brass/Tuba/sus/Tuba3_sus_F2_v1_rr1_Mid.wav": "54dd19d0c35215f8b62cf10b5f4de52f869d506fc061bedabb1e6bfbe7c4e8e5",
+      "Brass/Tuba/sus/Tuba3_sus_F2_v3_rr1_Mid.wav": "0d60f5d3dd72d4a1b79d6f1366249a1b834e19f38a87b04645cad3bbf5982c0a"
+    },
+    "58": {
+      "Brass/Tuba/sus/Tuba3_sus_A#2_v1_rr1_Mid.wav": "4b199229056857d3b65b5da8a58b6844537c68ed02bb9aaa36517156b59bda28",
+      "Brass/Tuba/sus/Tuba3_sus_A#2_v3_rr1_Mid.wav": "6c527d8ded1c71114971b60c718fb3a533b4a66c75ebfe69519d36b0ec7bda05"
+    },
+    "62": {
+      "Brass/Tuba/sus/Tuba3_sus_D3_v1_rr1_Mid.wav": "8f2bc8f32c619d25955c397ed9bfa5b2bb78f702688d952ae48764bf6f8f68b1"
+    }
+  }
+}

@@ -2,13 +2,25 @@ import type { SampleInstrument, UiLanguage } from './generated/protocol.ts';
 import { translate, type MessageKey } from './i18n.tsx';
 
 export const soundNames: Record<SampleInstrument, MessageKey> = {
-  drums: 'sampleDrums',
   piano: 'samplePiano',
   guitar: 'sampleGuitar',
-  violin: 'sampleViolin',
-  cello: 'sampleCello',
-  flute: 'sampleFlute',
   ukulele: 'sampleUkulele',
+  harp: 'sampleHarp',
+  violin: 'sampleViolin',
+  viola: 'sampleViola',
+  cello: 'sampleCello',
+  contrabass: 'sampleContrabass',
+  strings: 'sampleStrings',
+  piccolo: 'samplePiccolo',
+  flute: 'sampleFlute',
+  oboe: 'sampleOboe',
+  clarinet: 'sampleClarinet',
+  bassoon: 'sampleBassoon',
+  horn: 'sampleHorn',
+  trumpet: 'sampleTrumpet',
+  trombone: 'sampleTrombone',
+  tuba: 'sampleTuba',
+  drums: 'sampleDrums',
 };
 
 export const soundReasons = {

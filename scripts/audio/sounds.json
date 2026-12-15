@@ -68,5 +68,125 @@
     "sha256": "0a6e775d00414919a3e78dc5a2c6d12512ac9ca3495b7a4d57f317a26fdda136",
     "file": "ossia-sound-cello-d597f00c14ee9d5d.zip",
     "tag": "v0.3.4"
+  },
+  {
+    "id": "viola",
+    "revision": "eaede865817f103c",
+    "digest": "eaede865817f103c8b188608e86970af6238b60231d5764e0ba3526557791f26",
+    "unpacked": 15411837,
+    "size": 15292885,
+    "sha256": "2642810add12195004c939f0ce45a77854bcd73f40386cfdff2b9b762b3ab862",
+    "file": "ossia-sound-viola-eaede865817f103c.zip",
+    "tag": "v0.3.4"
+  },
+  {
+    "id": "contrabass",
+    "revision": "a07577ec4d659fa6",
+    "digest": "a07577ec4d659fa60390de7170a9945457b3988081246df521ae179e8c5bbd6f",
+    "unpacked": 14641740,
+    "size": 14576324,
+    "sha256": "f4eb140bb95c6b9b690db8823e5e36a590d1e2ed14049fd8efaa12058d33e0bf",
+    "file": "ossia-sound-contrabass-a07577ec4d659fa6.zip",
+    "tag": "v0.3.4"
+  },
+  {
+    "id": "harp",
+    "revision": "bc045986aa302bc6",
+    "digest": "bc045986aa302bc6153a5f06ff2a93a95e95040f1231b5a9cef990952ee8ee13",
+    "unpacked": 8718350,
+    "size": 8658995,
+    "sha256": "3b9a53db2aeffedc61d30cff9b56cdb774d8b8fa7ed71af85de0a36fca8c9399",
+    "file": "ossia-sound-harp-bc045986aa302bc6.zip",
+    "tag": "v0.3.4"
+  },
+  {
+    "id": "strings",
+    "revision": "dd954d3af368a63a",
+    "digest": "dd954d3af368a63a29bb69ce68c352e2f4262d5f4c59e12a8a66e23c86d034c9",
+    "unpacked": 17812256,
+    "size": 17687384,
+    "sha256": "cec25529e99a74f582cacda0085f22aa3a24bc3a0fa194e7aeda833be665a202",
+    "file": "ossia-sound-strings-dd954d3af368a63a.zip",
+    "tag": "v0.3.4"
+  },
+  {
+    "id": "piccolo",
+    "revision": "47d8370e4022429e",
+    "digest": "47d8370e4022429e224ce7876b3f8f06e3e1d6d9052ab457d47c9c5ca0c6817c",
+    "unpacked": 3011897,
+    "size": 2997946,
+    "sha256": "cef41ee34ed9e5292aa197ef6f01498576b2033e50f9d1f32746e0577f783190",
+    "file": "ossia-sound-piccolo-47d8370e4022429e.zip",
+    "tag": "v0.3.4"
+  },
+  {
+    "id": "oboe",
+    "revision": "cb51daf270c9cbdf",
+    "digest": "cb51daf270c9cbdf5e0664627426514ca56db4a17bdd5d9fe7f882cc5f8bbc47",
+    "unpacked": 10161462,
+    "size": 9973051,
+    "sha256": "297f0a9d819c51cd5024451a1988e728969b00b3b30d1cb1b866c3f2f7b2f622",
+    "file": "ossia-sound-oboe-cb51daf270c9cbdf.zip",
+    "tag": "v0.3.4"
+  },
+  {
+    "id": "clarinet",
+    "revision": "95f807bdfc62f4c9",
+    "digest": "95f807bdfc62f4c9797f36e9652d1b4144d08927e37122d328ccec2df570d8a9",
+    "unpacked": 12691843,
+    "size": 12541948,
+    "sha256": "19805b307d4f9b2421fc62845921eac01c97ed7d70fe1d0d2e477f2abb7ee09b",
+    "file": "ossia-sound-clarinet-95f807bdfc62f4c9.zip",
+    "tag": "v0.3.4"
+  },
+  {
+    "id": "bassoon",
+    "revision": "71e3bf36d831c67d",
+    "digest": "71e3bf36d831c67dcb12bb1b9dd8c8902a9250677ea0f6ee2aa427122ba727ea",
+    "unpacked": 12132810,
+    "size": 11829634,
+    "sha256": "39dfa976285f9392a0f42d31a24ce2fd0c4fbde31bac0cc7548db7b32879fd26",
+    "file": "ossia-sound-bassoon-71e3bf36d831c67d.zip",
+    "tag": "v0.3.4"
+  },
+  {
+    "id": "horn",
+    "revision": "059b17b4b71ab23c",
+    "digest": "059b17b4b71ab23c5a11c5dd8168afd1fa21f9f7a1adc1123487609448440cf6",
+    "unpacked": 9351495,
+    "size": 9235412,
+    "sha256": "4aa40650b11c2cc95bd78c9343a348714328af4aeffe6ea11c14d81986337ded",
+    "file": "ossia-sound-horn-059b17b4b71ab23c.zip",
+    "tag": "v0.3.4"
+  },
+  {
+    "id": "trumpet",
+    "revision": "ab700d7c14becff9",
+    "digest": "ab700d7c14becff9f440be3950c1a8dd0988e07225fe33431d9d663e7bbfca66",
+    "unpacked": 11468666,
+    "size": 11354187,
+    "sha256": "936086a420cf338f65fee599fa6aa5fa1d3648ebc28fe158f489548ebf907dfc",
+    "file": "ossia-sound-trumpet-ab700d7c14becff9.zip",
+    "tag": "v0.3.4"
+  },
+  {
+    "id": "trombone",
+    "revision": "31c2cbded03c8bf3",
+    "digest": "31c2cbded03c8bf36f333fde438f148a45a86c06d7e2e7a44168cfb4ea3019b7",
+    "unpacked": 14036182,
+    "size": 13927550,
+    "sha256": "9d13732c1eba3662ef6bdd02bbde5fd5d517332faa082eed7f11e186d9c52a93",
+    "file": "ossia-sound-trombone-31c2cbded03c8bf3.zip",
+    "tag": "v0.3.4"
+  },
+  {
+    "id": "tuba",
+    "revision": "fee8fbe78a90b4cb",
+    "digest": "fee8fbe78a90b4cb90580c85007d1520f3c4626f76c305f493f40b9b38ea8f8b",
+    "unpacked": 9034310,
+    "size": 8967970,
+    "sha256": "06f9a820d8067d193b6228fe67f1615f164f9718877677f02df3698539137e57",
+    "file": "ossia-sound-tuba-fee8fbe78a90b4cb.zip",
+    "tag": "v0.3.4"
   }
 ]

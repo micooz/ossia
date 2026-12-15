@@ -87,7 +87,7 @@ fn renders_each_melodic_instrument_with_its_own_samples() {
 }
 
 #[test]
-fn chamber_samples_sustain_transposed_notes_and_release_after_note_off() {
+fn orchestral_samples_sustain_transposed_notes_and_release_after_note_off() {
     for (instrument, pitch, velocity) in [
         (SampleInstrument::Flute, 61, 80),
         (SampleInstrument::Flute, 87, 81),
@@ -95,6 +95,17 @@ fn chamber_samples_sustain_transposed_notes_and_release_after_note_off() {
         (SampleInstrument::Violin, 95, 85),
         (SampleInstrument::Cello, 37, 50),
         (SampleInstrument::Cello, 75, 110),
+        (SampleInstrument::Viola, 61, 72),
+        (SampleInstrument::Strings, 51, 85),
+        (SampleInstrument::Contrabass, 35, 64),
+        (SampleInstrument::Piccolo, 87, 68),
+        (SampleInstrument::Oboe, 66, 88),
+        (SampleInstrument::Bassoon, 43, 56),
+        (SampleInstrument::Clarinet, 78, 92),
+        (SampleInstrument::Horn, 67, 82),
+        (SampleInstrument::Trumpet, 78, 90),
+        (SampleInstrument::Trombone, 57, 75),
+        (SampleInstrument::Tuba, 33, 100),
     ] {
         let note = PlaybackNote {
             unpitched: None,

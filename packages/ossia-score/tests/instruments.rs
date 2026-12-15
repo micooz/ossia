@@ -30,7 +30,7 @@ fn recognizes_only_supported_names_and_programs() {
         program_sample_instrument(40),
         Some(SampleInstrument::Violin)
     );
-    assert_eq!(program_sample_instrument(72), None);
+    assert_eq!(program_sample_instrument(74), None);
     assert_eq!(
         select_sample_instrument(Some("Guitar"), Some(29)),
         SampleInstrument::Piano
@@ -65,9 +65,53 @@ fn chamber_instruments_resolve_by_name_and_program_without_changing_other_banks(
         assert!(bank.compatible_with(SampleInstrument::Violin));
         assert!(!bank.compatible_with(SampleInstrument::Drums));
     }
-    for other in [41, 43, 72, 74, 75] {
+    for other in [32, 44, 45, 47, 50, 59, 61, 69, 74, 75] {
         assert_eq!(program_sample_instrument(other), None);
     }
+}
+
+#[test]
+fn orchestral_sounds_match_concert_programs_and_localized_names() {
+    for (program, key, label) in [
+        (41, "viola", "中提琴"),
+        (43, "contrabass", "低音提琴"),
+        (46, "harp", "竖琴"),
+        (48, "strings", "弦乐合奏"),
+        (49, "strings", "弦乐合奏"),
+        (56, "trumpet", "小号"),
+        (57, "trombone", "长号"),
+        (58, "tuba", "大号"),
+        (60, "horn", "圆号"),
+        (68, "oboe", "双簧管"),
+        (70, "bassoon", "大管"),
+        (71, "clarinet", "单簧管"),
+        (72, "piccolo", "短笛"),
+    ] {
+        let bank = program_sample_instrument(program).expect(key);
+        assert_eq!(bank.catalog_key(), key);
+        for name in [key, label, ossia_types::gm_program_name(program).unwrap()] {
+            assert_eq!(named_sample_instrument(name), Some(bank), "{name}");
+        }
+        assert_eq!(select_sample_instrument(Some("Piano"), Some(program)), bank);
+        assert!(SampleInstrument::ALL.contains(&bank));
+        assert!(!bank.is_keyed());
+        assert_eq!(
+            ossia_types::NotationInstrument::from_midi(9, Some(program))
+                .unwrap()
+                .sample(),
+            Some(SampleInstrument::Drums)
+        );
+    }
+    assert_eq!(
+        named_sample_instrument("Double Bass"),
+        program_sample_instrument(43)
+    );
+    assert_eq!(
+        named_sample_instrument("巴松管"),
+        program_sample_instrument(70)
+    );
+    assert_eq!(named_sample_instrument("English horn"), None);
+    assert_eq!(named_sample_instrument("bass"), None);
 }
 
 #[test]

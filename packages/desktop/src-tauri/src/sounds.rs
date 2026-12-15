@@ -297,8 +297,13 @@ pub(crate) fn preview(config: &Config, instrument: SampleInstrument) -> Result<V
         }
     } else {
         let root = match instrument {
-            SampleInstrument::Cello => 48,
+            SampleInstrument::Contrabass | SampleInstrument::Tuba => 36,
+            SampleInstrument::Cello
+            | SampleInstrument::Bassoon
+            | SampleInstrument::Trombone
+            | SampleInstrument::Horn => 48,
             SampleInstrument::Flute => 72,
+            SampleInstrument::Piccolo => 84,
             _ => 60,
         };
         for (i, interval) in [0, 4, 7, 12, 11, 7, 4, 2, 0].into_iter().enumerate() {

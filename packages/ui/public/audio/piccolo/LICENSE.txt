@@ -1,0 +1,7 @@
+VSCO 2 CE Piccolo
+Versilian Studios Chamber Orchestra 2 Community Edition
+https://versilian-studios.com/vsco-community/
+CC0-1.0
+https://creativecommons.org/publicdomain/zero/1.0/
+Sustained orchestral recordings. Trimmed, tuned, level-balanced, sustained with crossfades and encoded as 44.1 kHz Ogg Vorbis and MP3.
+Individual recording URLs are listed in manifest.json.

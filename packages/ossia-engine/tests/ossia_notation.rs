@@ -785,7 +785,7 @@ fn track_identity_survives_channel_reuse_and_selection() {
     assert_eq!(xml.matches("<pitch>").count(), 8);
     assert_eq!(xml.matches("<part-name>trumpet</part-name>").count(), 2);
     assert!(result.losses.iter().any(|s| s.contains("piano samples")
-        && s.contains("trumpet")
+        && !s.contains("trumpet")
         && s.contains("acoustic bass")
         && !s.contains("guitar")));
     context.midi_notation = Some(
