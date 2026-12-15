@@ -1,0 +1,126 @@
+use super::{is_loopback_name, request_host};
+use axum::{
+    body::Body,
+    extract::{Request, State},
+    http::{header, Method, StatusCode},
+    middleware::Next,
+    response::{IntoResponse, Redirect, Response},
+};
+use hyper_util::{
+    client::legacy::{connect::HttpConnector, Client},
+    rt::{TokioExecutor, TokioIo},
+};
+
+#[derive(Clone)]
+pub(super) struct Proxy {
+    origin: String,
+    client: Client<HttpConnector, Body>,
+}
+
+impl Proxy {
+    pub(super) fn new(origin: &str) -> Self {
+        Self {
+            origin: origin.to_owned(),
+            client: Client::builder(TokioExecutor::new()).build_http(),
+        }
+    }
+}
+
+pub(super) async fn serve(State(proxy): State<Proxy>, request: Request, next: Next) -> Response {
+    let path = request.uri().path();
+    let hmr = path == "/"
+        && matches!(
+            request
+                .headers()
+                .get(header::SEC_WEBSOCKET_PROTOCOL)
+                .and_then(|v| v.to_str().ok()),
+            Some("vite-hmr" | "vite-ping")
+        );
+    let module = path == "/@react-refresh"
+        || (path.starts_with("/@fs/") && path.contains("/node_modules/"))
+        || ["/@vite/", "/@id/", "/src/", "/node_modules/"]
+            .iter()
+            .any(|prefix| path.starts_with(prefix));
+    if !matches!(*request.method(), Method::GET | Method::HEAD)
+        || !(path == "/scores" || module || hmr)
+    {
+        return next.run(request).await;
+    }
+
+    let decoded = percent_encoding::percent_decode_str(path).decode_utf8_lossy();
+    if decoded.split(['/', '\\']).any(|segment| segment == "..") {
+        return StatusCode::BAD_REQUEST.into_response();
+    }
+
+    // The outer HTTP boundary has already checked the Host and Origin.
+    let local = request
+        .headers()
+        .get(header::HOST)
+        .and_then(|host| host.to_str().ok())
+        .and_then(request_host)
+        .is_some_and(|(name, _)| is_loopback_name(&name));
+    let target = format!(
+        "{}{}",
+        proxy.origin,
+        request.uri().path_and_query().unwrap()
+    );
+    if local {
+        return if path == "/scores" {
+            Redirect::temporary(&target).into_response()
+        } else {
+            next.run(request).await
+        };
+    }
+
+    forward(&proxy, request, target, hmr).await
+}
+
+async fn forward(proxy: &Proxy, mut request: Request, target: String, hmr: bool) -> Response {
+    // Only pass module cache validators and Vite's WebSocket handshake to loopback.
+    let mut builder = Request::builder().method(request.method()).uri(target);
+    for name in [header::ACCEPT, header::IF_NONE_MATCH] {
+        if let Some(value) = request.headers().get(&name) {
+            builder = builder.header(name, value);
+        }
+    }
+    if hmr {
+        for name in [
+            header::UPGRADE,
+            header::CONNECTION,
+            header::ORIGIN,
+            header::SEC_WEBSOCKET_KEY,
+            header::SEC_WEBSOCKET_VERSION,
+            header::SEC_WEBSOCKET_PROTOCOL,
+        ] {
+            let Some(value) = request.headers().get(&name) else {
+                return StatusCode::BAD_REQUEST.into_response();
+            };
+            builder = builder.header(name, value);
+        }
+    }
+    let Ok(upstream) = builder.body(Body::empty()) else {
+        return StatusCode::BAD_REQUEST.into_response();
+    };
+    let mut response = match proxy.client.request(upstream).await {
+        Ok(response) => response,
+        Err(error) => {
+            tracing::warn!(%error, "Vite request failed");
+            return StatusCode::BAD_GATEWAY.into_response();
+        }
+    };
+    if hmr && response.status() == StatusCode::SWITCHING_PROTOCOLS {
+        // Keep Vite's token check and frame handling on the original WebSocket server.
+        let browser = hyper::upgrade::on(&mut request);
+        let vite = hyper::upgrade::on(&mut response);
+        tokio::spawn(async move {
+            if let Ok((browser, vite)) = tokio::try_join!(browser, vite) {
+                let _ = tokio::io::copy_bidirectional(
+                    &mut TokioIo::new(browser),
+                    &mut TokioIo::new(vite),
+                )
+                .await;
+            }
+        });
+    }
+    response.map(Body::new)
+}

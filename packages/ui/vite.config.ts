@@ -109,6 +109,11 @@ export default defineConfig(({ mode }) => {
       host: '127.0.0.1',
       port: 5173,
       strictPort: true,
+      // LAN score pages load Vite modules through the backend. Keep the rest of the
+      // workspace outside Vite's file access scope.
+      fs: {
+        allow: ['.', '../../node_modules', '../ossia-backend/resources/skills'],
+      },
       proxy: {
         ...(mode === 'fixtures'
           ? {}

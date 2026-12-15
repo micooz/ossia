@@ -1,10 +1,10 @@
 use crate::*;
 use axum::{
     body::to_bytes,
-    extract::{DefaultBodyLimit, OriginalUri, Request, State},
+    extract::{DefaultBodyLimit, Request, State},
     http::{header, HeaderValue, StatusCode, Uri},
     middleware::{self, Next},
-    response::{IntoResponse, Redirect, Response},
+    response::{IntoResponse, Response},
     routing::{any, get},
     Router,
 };
@@ -16,6 +16,7 @@ const CLIENT_ID_HEADER: &str = "x-ossia-client-id";
 
 mod api;
 mod transfer;
+mod vite;
 
 use api::api;
 
@@ -63,7 +64,6 @@ pub fn router(
     static_dir: Option<PathBuf>,
     dev_origin: Option<String>,
 ) -> Router {
-    let dev_redirect = dev_origin.clone();
     let state = WebState {
         runtime,
         audio: crate::sounds::audio_root(static_dir.as_deref(), dev_origin.is_some()),
@@ -79,22 +79,14 @@ pub fn router(
     if let Some(path) = static_dir {
         app = app.route("/audio/{*name}", get(sound_file));
         app = app.route_service("/", ServeFile::new(path.join("index.html")));
-        app = match dev_redirect {
-            Some(origin) => app.route(
-                "/scores",
-                get(move |OriginalUri(uri): OriginalUri| {
-                    let origin = origin.clone();
-                    async move {
-                        let target = uri
-                            .path_and_query()
-                            .map_or_else(|| origin.clone(), |path| format!("{origin}{path}"));
-                        Redirect::temporary(&target)
-                    }
-                }),
-            ),
-            None => app.route_service("/scores", ServeFile::new(path.join("scores.html"))),
-        };
+        app = app.route_service("/scores", ServeFile::new(path.join("scores.html")));
         app = app.fallback_service(tower_http::services::ServeDir::new(path));
+        if let Some(origin) = &state.dev_origin {
+            app = app.layer(middleware::from_fn_with_state(
+                vite::Proxy::new(origin),
+                vite::serve,
+            ));
+        }
     }
     app.layer(middleware::from_fn_with_state(state.clone(), boundary))
         .with_state(state)

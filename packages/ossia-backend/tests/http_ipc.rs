@@ -889,7 +889,7 @@ async fn http_boundary_accepts_configured_lan_hosts_and_origins() {
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-async fn dev_routes_redirect_scores_to_vite_and_serve_public_audio() {
+async fn dev_routes_redirect_loopback_and_proxy_lan_scores_to_vite() {
     let root = tempfile::tempdir().unwrap();
     let web = tempfile::tempdir().unwrap();
     let dist = web.path().join("ui/dist");
@@ -912,13 +912,15 @@ async fn dev_routes_redirect_scores_to_vite_and_serve_public_audio() {
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let port = listener.local_addr().unwrap().port();
     let base = format!("http://localhost:{port}");
-    let runtime = Runtime::new(library, engine, base.clone());
+    let runtime = Runtime::new(library, engine, format!("http://192.168.1.20:{port}"));
     let scheduler = tokio::spawn(runtime.clone().schedule());
-    let app = http::router(
-        runtime.clone(),
-        Some(dist),
-        Some("http://127.0.0.1:5173".into()),
-    );
+    let vite = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let origin = format!("http://{}", vite.local_addr().unwrap());
+    let upstream = axum::Router::new()
+        .route("/", axum::routing::get(mock_vite_upgrade))
+        .fallback(|uri: axum::http::Uri| async move { format!("vite {uri}") });
+    let vite_server = tokio::spawn(async move { axum::serve(vite, upstream).await.unwrap() });
+    let app = http::router(runtime.clone(), Some(dist), Some(origin.clone()));
     let server = tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
     let client = reqwest::Client::builder()
         .redirect(reqwest::redirect::Policy::none())
@@ -933,8 +935,62 @@ async fn dev_routes_redirect_scores_to_vite_and_serve_public_audio() {
     assert_eq!(scores.status(), 307);
     assert_eq!(
         scores.headers()["location"],
-        "http://127.0.0.1:5173/scores?documentId=missing"
+        format!("{origin}/scores?documentId=missing")
     );
+    for path in [
+        "/scores?documentId=missing",
+        "/@vite/client",
+        "/src/score/index.tsx?t=42",
+    ] {
+        let lan = client
+            .get(format!("{base}{path}"))
+            .header("Host", format!("192.168.1.20:{port}"))
+            .send()
+            .await
+            .unwrap();
+        assert_eq!(lan.status(), 200);
+        assert_eq!(lan.text().await.unwrap(), format!("vite {path}"));
+    }
+    for path in ["/@fs/workspace/private.txt", "/__open-in-editor"] {
+        let response = client
+            .get(format!("{base}{path}"))
+            .header("Host", format!("192.168.1.20:{port}"))
+            .send()
+            .await
+            .unwrap();
+        assert_eq!(response.status(), 404);
+    }
+    use base64::{engine::general_purpose::STANDARD, Engine as _};
+    use tokio::io::{AsyncReadExt, AsyncWriteExt};
+
+    let upgrade = |origin: &str| {
+        client
+            .get(format!("{base}/?token=test"))
+            .header("Host", format!("192.168.1.20:{port}"))
+            .header("Origin", origin)
+            .header("Connection", "Upgrade")
+            .header("Upgrade", "websocket")
+            .header("Sec-WebSocket-Protocol", "vite-hmr")
+            .header("Sec-WebSocket-Key", STANDARD.encode([0u8; 16]))
+            .header("Sec-WebSocket-Version", "13")
+    };
+    let rejected = upgrade("https://example.org").send().await.unwrap();
+    assert_eq!(rejected.status(), 403);
+    let handshake = upgrade(&format!("http://192.168.1.20:{port}"))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(handshake.status(), 101);
+    let mut socket = handshake.upgrade().await.unwrap();
+    socket.write_all(b"ping").await.unwrap();
+    let mut reply = [0; 4];
+    tokio::time::timeout(Duration::from_secs(3), socket.read_exact(&mut reply))
+        .await
+        .unwrap()
+        .unwrap();
+    assert_eq!(&reply, b"pong");
+    vite_server.abort();
+
     let sample = client
         .get(format!("{base}/audio/salamander/test.ogg"))
         .send()
@@ -946,6 +1002,31 @@ async fn dev_routes_redirect_scores_to_vite_and_serve_public_audio() {
     runtime.stop().unwrap();
     scheduler.await.unwrap();
     server.abort();
+}
+
+async fn mock_vite_upgrade(
+    mut request: axum::extract::Request,
+) -> impl axum::response::IntoResponse {
+    use tokio::io::{AsyncReadExt, AsyncWriteExt};
+    assert_eq!(request.uri().query(), Some("token=test"));
+    assert_eq!(request.headers()["sec-websocket-protocol"], "vite-hmr");
+    assert!(request.headers().contains_key("origin"));
+    let upgrade = hyper::upgrade::on(&mut request);
+    tokio::spawn(async move {
+        let mut socket = hyper_util::rt::TokioIo::new(upgrade.await.unwrap());
+        let mut input = [0; 4];
+        socket.read_exact(&mut input).await.unwrap();
+        assert_eq!(&input, b"ping");
+        socket.write_all(b"pong").await.unwrap();
+    });
+    (
+        axum::http::StatusCode::SWITCHING_PROTOCOLS,
+        [
+            ("connection", "Upgrade"),
+            ("upgrade", "websocket"),
+            ("sec-websocket-protocol", "vite-hmr"),
+        ],
+    )
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]

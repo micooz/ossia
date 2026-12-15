@@ -3748,6 +3748,8 @@ dependencies = [
  "fs2",
  "hayro",
  "hound",
+ "hyper",
+ "hyper-util",
  "if-addrs",
  "image",
  "include_dir",
