@@ -33,6 +33,10 @@ titles, two or three beats per group, two quavers per beat and regular spacing
 of group flags in the MIDI labels. It tests arranged pop timing. It cannot
 establish original written meter or expressive performance quality.
 
+For separately acquired changing-meter performances, see the
+[transition challenge](meter-transitions.md). It has its own capture
+cache and stays outside the development and acceptance splits.
+
 ## Run
 
 Set `BEAT_MODEL` to the installed revision directory containing both ONNX

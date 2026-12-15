@@ -8,6 +8,7 @@ from pathlib import Path
 from statistics import mean
 
 LABELS = {
+    "transitions": "真实演奏变拍专项", "pianocore": "钢琴录音转写", "wjazzd": "爵士独奏转录",
     "all-asap": "全部开发作品", "legacy-validation": "原验证集（回归）",
     "legacy-performances": "演奏回归", "legacy-rhythm": "节奏回归",
     "asap": "ASAP 新增", "pop909": "POP909 编曲", "controls": "合成对照",
@@ -77,6 +78,16 @@ def section(report):
                      [["清单", *(f'{summaries[k]["works"]} 组 · {summaries[k]["cases"]} 例' for k in panels)],
                       *rows]))
     cases = report["cases"]
+    if report["split"] == "transitions":
+        out.append("<p>钢琴变拍位置来自原谱与演奏起音的直接对齐，普通拍点可能含插值。"
+                   "爵士组依据人工转录的独奏音符和逐拍标注，部分变拍处没有独奏起音。"
+                   "按 70 毫秒容差汇总变拍事件，拍号序列另行评分。</p>")
+        events = []
+        for key in panels:
+            scores = [r["scores"]["changes"] for r in cases if r["panel"] == key and "scores" in r]
+            counts = [sum(v[field] for v in scores) for field in ("reference", "matched", "extra", "missed")]
+            events.append([LABELS[key], len(scores), *counts])
+        out.append(table(["来源", "有效输入", "参考变拍", "命中", "误报", "漏检"], events))
     out.append(coverage(cases))
     failures = Counter(msg for r in cases for k, msg in r.items() if k.endswith("failure"))
     out.append("<p>" + "　".join(f"{escape(k)} × {n}" for k, n in failures.items()) + "</p>")

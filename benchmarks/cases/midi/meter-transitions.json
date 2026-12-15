@@ -1,0 +1,216 @@
+{
+  "wjazzd_sha256": "af6a0d9debf042c3581565bd75baad591d32e166cd2ec7298519883de614bf12",
+  "pianocore_revision": "cb3e646435f4a03bfc75ee5e0bed95e522f79b12",
+  "cases": [
+    {
+      "title": "Pablo's Story",
+      "source": "wjazzd",
+      "work": "wjazzd-110",
+      "input": "51385846b1633e1b954f170d2ed228235d9964324df2b76c64f8ea1e13cd0706",
+      "annotations": "2c65463e2abab3ad836af4962f4da83b254a28850d089f4a447cb5e602bd6315",
+      "melid": 110
+    },
+    {
+      "title": "Blues for Two",
+      "source": "wjazzd",
+      "work": "wjazzd-116",
+      "input": "91ea79b72a794a4df6b91b1d5009d8961432cf0db68210bad9c94fa08c663c09",
+      "annotations": "9c77a9e248f8dccb99f55ea4414d38b59291f7db483524571e810d7ee5f7a3bf",
+      "melid": 116
+    },
+    {
+      "title": "You Stepped Out of a Dream",
+      "source": "wjazzd",
+      "work": "wjazzd-152",
+      "input": "d0d77c4d4a2eb2c0c79f0dba9340565678a68cf55e0e5b7d0ee676c737664730",
+      "annotations": "69e6f70a8829e071d92f17253e8c442972793513425ba1120297951584b94f4d",
+      "melid": 152
+    },
+    {
+      "title": "Never Alone",
+      "source": "wjazzd",
+      "work": "wjazzd-305",
+      "input": "6963209083d08449ede86f9bced27fafd0b9d104957a6e11ebd2bcafb00263df",
+      "annotations": "9a35010728cc8a4b56cccb22763cdf1558aa69cb24d09e8deb91ba01c8d86bd9",
+      "melid": 305
+    },
+    {
+      "title": "Song for Bilbao",
+      "source": "wjazzd",
+      "work": "wjazzd-308",
+      "input": "897e3a7ddce442c59fcd17ceb95a11088cb9b443719ce2ea49b61780229c9ac8",
+      "annotations": "59d3d8a7338c0d20f1c2c6a0ed3a6299f5beb22a4ac81b8e4938edc19fa90f52",
+      "melid": 308
+    },
+    {
+      "title": "Segment",
+      "source": "wjazzd",
+      "work": "wjazzd-408",
+      "input": "09c84fad114c8b934da1c8134ed6748e7dcc4c7ec436a79ef92f3ff94b9fd73a",
+      "annotations": "c029ccbc085ebebc11e89d4b80576c03fc63a57105db986fabc6eed89fa548fe",
+      "melid": 408
+    },
+    {
+      "title": "Rachmaninoff Etudes-Tableaux, Op.39 No.5 in E flat minor",
+      "source": "pianocore",
+      "work": "PianoCoRe_203971",
+      "input": "80a04436bd037903182975e472680214ee2264f1414f02484b6937ff987ea917",
+      "annotations": "76392b9cc7713ae99a8401ce93ce07369bf1d074106d7981b124b9e86d0e3a20",
+      "group": 12,
+      "index": 861,
+      "performance_id": "PERiScoPe_585711642",
+      "score_id": "Etude-Tableaux_No._5_Opus_39_No._5.mxl",
+      "source_hashes": {
+        "mid": "eb0e80a43ee6197a659a0435694b264923c7d8c55cfc434642d658932d2be277",
+        "mxl": "76b9a2272ca8e1b1b104a53b2477155b76028e8f63164819585731aa8d143f13",
+        "perf": "80a04436bd037903182975e472680214ee2264f1414f02484b6937ff987ea917",
+        "npz": "31c93d1a19c408c14ab1ccb990f37c2a60e97de2c56b30bef95ba55950bfba29"
+      },
+      "shard": "train-00012-of-00016.parquet"
+    },
+    {
+      "title": "Bach Partita No.4 in D major, BWV 828 1. Overture",
+      "source": "pianocore",
+      "work": "PianoCoRe_017188",
+      "input": "bef9e18aecf22e08ae88c5ebb11f87c988f853e34a69a7ba365954362fa7ced8",
+      "annotations": "2195294f7bff68b808919a8519b74761e6df28fe2262224e2d88be92b36e47bc",
+      "group": 14,
+      "index": 169,
+      "performance_id": "PERiScoPe_2014804617",
+      "score_id": "MS_130612",
+      "source_hashes": {
+        "mid": "2feea90df7b6ce13b8dda784398c93f3b11ed5a13a326357be6b753278588aa8",
+        "mxl": "f309935ae99bc1539b32adbe33718bd9d94551b902ae9e46e19e784aef4427ec",
+        "perf": "bef9e18aecf22e08ae88c5ebb11f87c988f853e34a69a7ba365954362fa7ced8",
+        "npz": "b0fc2b0fecd38cddf27de93a526c116363a88b9c4c97ae646c3ada2225a41c2e"
+      },
+      "shard": "train-00000-of-00016.parquet"
+    },
+    {
+      "title": "Mussorgsky Pictures at an Exhibition 7. The Market-Place at Limoges - 8. Catacombae (Sepulcrum romanum)",
+      "source": "pianocore",
+      "work": "PianoCoRe_194135",
+      "input": "238a304b4fe387e4b791bc8db825263b54031cf1a86058477726364b3a443012",
+      "annotations": "5da81a1df43d0b5955be33caf6d02a44699ad9deb31c8e4dc1bfe79fc37e4903",
+      "group": 3,
+      "index": 222,
+      "performance_id": "PERiScoPe_2155237007",
+      "score_id": "MS_1616261",
+      "source_hashes": {
+        "mid": "a2ae31af327a453a9e990f282fbdba083271581e63568c3dc3435e939c8d6ea0",
+        "mxl": "9a0fed0512b3197dd42a6b10e876e88ed003e135160a2c3060f92d00f784cfbb",
+        "perf": "238a304b4fe387e4b791bc8db825263b54031cf1a86058477726364b3a443012",
+        "npz": "11f511676f718996cebb3bb73738609b1bf4b100a2269c68610e39c339f6c88f"
+      },
+      "shard": "train-00012-of-00016.parquet"
+    },
+    {
+      "title": "Satie Gnossiennes, IES 24 5. Modéré",
+      "source": "pianocore",
+      "work": "PianoCoRe_215775",
+      "input": "7d142e2de277070d9c754baa81fcb42e739a1e487e7870dac267b9d65fe42133",
+      "annotations": "48f4312ab19f26100e2c39beee219992a92b9b2c6e56a821b6a5d1f6b88283c7",
+      "group": 8,
+      "index": 635,
+      "performance_id": "PERiScoPe_65527236",
+      "score_id": "MS_5399289",
+      "source_hashes": {
+        "mid": "860b88f14f0fdfc4937cf7d631cc4afb41e84cf31f5ba3e5314104a601a75b44",
+        "mxl": "0c2a783fbdbaea6e4b4bf93be9fc89f9d32eb448bc34b88fd08993c452350bf2",
+        "perf": "7d142e2de277070d9c754baa81fcb42e739a1e487e7870dac267b9d65fe42133",
+        "npz": "9935213536439cef3e2940d624bc588afe5694d43cc4b197a7feec946e5908fe"
+      },
+      "shard": "train-00013-of-00016.parquet"
+    },
+    {
+      "title": "Rachmaninoff 9 Etudes-Tableaux, Op.33 No.5 (Op.posth.) in D minor",
+      "source": "pianocore",
+      "work": "PianoCoRe_200025",
+      "input": "ffeaa6d45783dd98731b77c16f2fd4e47f70fd4f8234ec627fba65f2a27d96c7",
+      "annotations": "03027ffadc6a5733292bec1846e8786bd09a1ec3ec84a3ec10009219bb608c0e",
+      "group": 8,
+      "index": 915,
+      "performance_id": "PERiScoPe_585711562",
+      "score_id": "MS_7804907",
+      "source_hashes": {
+        "mid": "1db2a18eb9546517360c4c634be0a2b4b802967bac5c3c8dc3adfac475344b6b",
+        "mxl": "7496d3042d58b3d8fa13b2a65a8e48efef67ca32b4bb54d7f8c4853c722757d9",
+        "perf": "ffeaa6d45783dd98731b77c16f2fd4e47f70fd4f8234ec627fba65f2a27d96c7",
+        "npz": "4c261f076847965595d5e9ecdc3ec31e8988a11275d1c9c3490b744f48791cbd"
+      },
+      "shard": "train-00012-of-00016.parquet"
+    },
+    {
+      "title": "Debussy 12 Etudes, Book 1, L.136 10. Pour les sonorités opposées",
+      "source": "pianocore",
+      "work": "PianoCoRe_135857",
+      "input": "59d59285aa7cb2cab53fa9ff738384e5e5989c3eabfc0f72edc9eeba2bd6d657",
+      "annotations": "9100e08e759558225f1580c94ae0a0aaf282f3e3bae011dc5e4fce15ba1bbc74",
+      "group": 10,
+      "index": 545,
+      "performance_id": "PERiScoPe_354539401",
+      "score_id": "MS_8179626",
+      "source_hashes": {
+        "mid": "b78ca67dd2aad6cc766b3a109027bb2a0a566b700d1f719d51b196ca0359d2ae",
+        "mxl": "f33bc75e06f49009684d7a4194a068a41c38b4b080e73353bd9cf8e0cdfe8432",
+        "perf": "59d59285aa7cb2cab53fa9ff738384e5e5989c3eabfc0f72edc9eeba2bd6d657",
+        "npz": "00474b5442e175f79eb370e73c988230d6d5e63a4679ff793c67a3fc1f375ac7"
+      },
+      "shard": "train-00008-of-00016.parquet"
+    },
+    {
+      "title": "Debussy Préludes, Book 2, L.123 1. Brouillards",
+      "source": "pianocore",
+      "work": "PianoCoRe_144263",
+      "input": "1a06fc4b0577e5ce2ae7032bd88b7f5b3b17492872f81c56c61f5bd02ddd4023",
+      "annotations": "15bdbc6ab6d9e586edc88c1ba47e54bbcc8d35e5629267fa85eba6e5bdc758ae",
+      "group": 18,
+      "index": 74,
+      "performance_id": "PERiScoPe_65548860",
+      "score_id": "PDMX_6197179",
+      "source_hashes": {
+        "mid": "0fe0a58f13fa365a55992b2373c6d476229010677efde0441f7040f4ac664483",
+        "mxl": "0f1d24a41b7438402717d74ee03a54cffd66c9d794546b612ccf859d73122497",
+        "perf": "1a06fc4b0577e5ce2ae7032bd88b7f5b3b17492872f81c56c61f5bd02ddd4023",
+        "npz": "847449658ca48cc823bd28fc1b80cb3249a1a7d2de75835b501b7358e076b756"
+      },
+      "shard": "train-00008-of-00016.parquet"
+    },
+    {
+      "title": "Albéniz Iberia 9. Lavapiés",
+      "source": "pianocore",
+      "work": "PianoCoRe_001290",
+      "input": "2ca32f41d0a8163ad528bc28a7867907a316be6a0cd790cfb553c9806dd32473",
+      "annotations": "433c7a8745759349af41a6511d3ad4ac66c4baeedd6c88fc3c6e92278e430953",
+      "group": 1,
+      "index": 269,
+      "performance_id": "PERiScoPe_1429438232",
+      "score_id": "MS_5659982",
+      "source_hashes": {
+        "mid": "3f48619e632d1a1d1bf98bb9f222697cde6155d0369cb886208da1b25688e1d5",
+        "mxl": "e0196e1f89dbf3fbe31ba1e304c61b67e4f1eabf00bdb46cd4e3972f1f0b9d7d",
+        "perf": "2ca32f41d0a8163ad528bc28a7867907a316be6a0cd790cfb553c9806dd32473",
+        "npz": "1cd748d197bcc5838cd1f8344173a66cb4a2088656989e8d49974df0d50c318b"
+      },
+      "shard": "train-00000-of-00016.parquet"
+    },
+    {
+      "title": "Bartók 14 Bagatelles, Op.6 2. Allegro giocoso",
+      "source": "pianocore",
+      "work": "PianoCoRe_027867",
+      "input": "c345facdb12a829e345758f876dc9b19086c14da80c2e2cc5547d852127969cb",
+      "annotations": "7b7e071d69aa5c77a3f89ead5cb69db039f32ad7195b2163f956fec31dd37e35",
+      "group": 24,
+      "index": 649,
+      "performance_id": "PERiScoPe_1915275267",
+      "score_id": "PDMX_6405560",
+      "source_hashes": {
+        "mid": "685f6ea6ec2cd29b69d170efaa361f5cd2be0dcd96d9b7cbfe95e8f5e2dda611",
+        "mxl": "55be60e14e0dab28c8ada0302e1c7ac537f65d74535c172e5c20056b561a6bfd",
+        "perf": "c345facdb12a829e345758f876dc9b19086c14da80c2e2cc5547d852127969cb",
+        "npz": "1888e226e11ae05d3cd435bb35100cf67f0ae936119e1c0cf38b6693bb1a2739"
+      },
+      "shard": "train-00000-of-00016.parquet"
+    }
+  ]
+}
