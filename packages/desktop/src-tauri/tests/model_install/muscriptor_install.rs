@@ -24,7 +24,7 @@ fn same_size_corruption_is_reported_per_variant() {
 }
 
 #[test]
-fn status_marks_medium_fp16_as_recommended() {
+fn status_marks_medium_fp8_as_recommended() {
     let home = tempfile::tempdir().unwrap();
     let status = Manager::default().status(home.path()).unwrap();
     let recommended: Vec<_> = status
@@ -33,7 +33,7 @@ fn status_marks_medium_fp16_as_recommended() {
         .filter(|model| model.recommended)
         .map(|model| model.model)
         .collect();
-    assert_eq!(recommended, vec![MuscriptorVariant::MediumFp16]);
+    assert_eq!(recommended, vec![MuscriptorVariant::MediumFp8]);
 }
 
 #[test]

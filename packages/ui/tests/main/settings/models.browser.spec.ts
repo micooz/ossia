@@ -121,17 +121,24 @@ test('audio models can be enabled independently and download automatically', asy
   await page.getByRole('button', { name: '音频转谱', exact: true }).click();
   const enabled = page.getByRole('switch', { name: '启用 MuScriptor 模型' });
   const small = page.getByRole('switch', { name: 'Small FP32' });
-  const medium = page.getByRole('switch', { name: 'Medium FP8' });
+  const medium = page.getByRole('switch', { name: 'Medium FP8', exact: true });
   await expect(small).toHaveCount(0);
   await enabled.click();
   await expect(page.getByText('许可：CC BY-NC 4.0', { exact: true })).toHaveCount(3);
-  const recommendedModel = page.getByRole('switch', { name: 'Medium FP16', exact: true });
-  await expect(recommendedModel).toHaveAccessibleDescription(/推荐/);
+  await expect(page.getByText(/^(Medium FP8|Medium FP16|Small FP32)$/)).toHaveText([
+    'Medium FP8',
+    'Medium FP16',
+    'Small FP32',
+  ]);
+  await expect(medium).toHaveAccessibleDescription(/推荐/);
+  await expect(page.getByRole('switch', { name: 'Medium FP16' })).not.toHaveAccessibleDescription(
+    /推荐/,
+  );
   await expect(page.getByText('推荐', { exact: true })).toHaveCount(3);
   await expect(
     page.getByRole('switch', { name: '启用 DuET 钢琴 MIDI 转写模型' }),
   ).not.toHaveAccessibleDescription(/推荐/);
-  const bounds = await page.locator('#muscriptor-medium-fp16').evaluate((element) => {
+  const bounds = await page.locator('#muscriptor-medium-fp8').evaluate((element) => {
     const text = element.getBoundingClientRect();
     const badge = element.nextElementSibling!.getBoundingClientRect();
     return Math.abs(text.top + text.height / 2 - (badge.top + badge.height / 2));
@@ -202,7 +209,7 @@ test('model recommendations follow backend status', async ({ page }) => {
   await expect(page.getByRole('switch', { name: 'Small FP32' })).toHaveAccessibleDescription(
     /推荐/,
   );
-  await expect(page.getByRole('switch', { name: 'Medium FP16' })).not.toHaveAccessibleDescription(
+  await expect(page.getByRole('switch', { name: 'Medium FP8' })).not.toHaveAccessibleDescription(
     /推荐/,
   );
   await expect(

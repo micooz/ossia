@@ -64,7 +64,7 @@ impl Manager {
                 let state = task.lock().unwrap_or_else(|e| e.into_inner());
                 MuscriptorModelStatus {
                     model,
-                    recommended: model == MuscriptorVariant::MediumFp16,
+                    recommended: model == MuscriptorVariant::MediumFp8,
                     enabled: selected.contains(&model),
                     installed: installed.is_some() && verification_error.is_none(),
                     installed_version: installed.map(|release| release.revision.to_owned()),

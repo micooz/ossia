@@ -22,12 +22,6 @@ const projectUrl = 'https://github.com/muscriptor/muscriptor';
 const issuesUrl = 'https://github.com/micooz/ossia/issues';
 const models: { id: MuscriptorVariant; label: string; size: string; source: string }[] = [
   {
-    id: 'small-fp32',
-    label: 'Small FP32',
-    size: '393 MiB',
-    source: 'ossia-music/muscriptor-onnx',
-  },
-  {
     id: 'medium-fp8',
     label: 'Medium FP8',
     size: '306 MiB',
@@ -37,6 +31,12 @@ const models: { id: MuscriptorVariant; label: string; size: string; source: stri
     id: 'medium-fp16',
     label: 'Medium FP16',
     size: '593 MiB',
+    source: 'ossia-music/muscriptor-onnx',
+  },
+  {
+    id: 'small-fp32',
+    label: 'Small FP32',
+    size: '393 MiB',
     source: 'ossia-music/muscriptor-onnx',
   },
 ];

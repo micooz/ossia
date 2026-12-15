@@ -105,7 +105,7 @@ export function createModelBridge(preferences: ManagementPreferences) {
     error: null as string | null,
     models: ['small-fp32', 'medium-fp8', 'medium-fp16'].map((model) => ({
       model,
-      recommended: model === 'medium-fp16',
+      recommended: model === 'medium-fp8',
       enabled: model === 'medium-fp8',
       installed: false,
       downloading: false,
