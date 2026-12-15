@@ -56,6 +56,45 @@ export function detachDmg(mount, execute = run, wait = () => spawnSync('sleep', 
   }
 }
 
+// Verbose output reports Darwin EAGAIN (35) even when the failure text is localized.
+const CONVERT_UNAVAILABLE =
+  /hdiutil: convert: result: 35$|hdiutil: convert failed - (?:Resource temporarily unavailable|资源暂时不可用)$/m;
+
+/** Compress the detached writable image into the distribution DMG. */
+export function convertDmg(
+  writable,
+  destination,
+  execute = run,
+  wait = (seconds) => run('sleep', [String(seconds)]),
+) {
+  const args = [
+    'convert',
+    writable,
+    '-verbose',
+    '-format',
+    'UDZO',
+    '-imagekey',
+    'zlib-level=9',
+    '-o',
+    destination,
+  ];
+  // The mount point can disappear before the writable image lock is released.
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      execute('hdiutil', args);
+      return;
+    } catch (error) {
+      if (attempt >= 5 || error.status !== 1 || !CONVERT_UNAVAILABLE.test(error.stderr))
+        throw error;
+      console.warn(
+        `DMG conversion temporarily unavailable, retrying in ${attempt}s (attempt ${attempt + 1}/5)`,
+      );
+      fs.rmSync(destination, { force: true });
+      wait(attempt);
+    }
+  }
+}
+
 export function createDmg(root, app, destination, { volumeName = 'Ossia' } = {}) {
   const staging = path.join(root, 'dmg-root');
   const writable = path.join(root, 'dmg-writable.dmg');
@@ -130,16 +169,7 @@ export function createDmg(root, app, destination, { volumeName = 'Ossia' } = {})
     }
     detachDmg(mounted);
     mounted = undefined;
-    run('hdiutil', [
-      'convert',
-      writable,
-      '-format',
-      'UDZO',
-      '-imagekey',
-      'zlib-level=9',
-      '-o',
-      destination,
-    ]);
+    convertDmg(writable, destination);
   } finally {
     if (mounted) {
       try {
