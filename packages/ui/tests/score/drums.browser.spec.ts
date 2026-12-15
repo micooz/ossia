@@ -235,6 +235,10 @@ test('pause and resume preserve scheduled strokes, seeking clears tails without 
   context,
 }) => {
   await observeAudio(context);
+  // Keep the second stroke outside the scheduling window until the explicit seek.
+  await context.addInitScript(() => {
+    Object.defineProperty(AudioContext.prototype, 'currentTime', { value: 0 });
+  });
   const timeline = kit();
   timeline.notes[0]!.durationSeconds = 1.8;
   const { page } = await pageWithPlayback(context, timeline);
