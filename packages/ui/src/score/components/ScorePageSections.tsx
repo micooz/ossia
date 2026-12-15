@@ -207,7 +207,7 @@ export function ScorePageHeader({
               <Popover.Content
                 className="score-header-actions-popover"
                 align="end"
-                sideOffset={8}
+                sideOffset={6}
                 onInteractOutside={(event) => {
                   if (
                     event.target instanceof Element &&
@@ -348,6 +348,9 @@ export function ScoreWorkspace({
       )}
       <div className="score-workspace">
         {featureToolbar}
+        {playback.tempo.visual && playback.tempo.clicking && (
+          <div ref={playback.beatFrame} className="score-beat-frame" aria-hidden="true" />
+        )}
         {playback.activeSounds.length > 0 &&
           playback.phase !== 'playing' &&
           !annotationMode &&

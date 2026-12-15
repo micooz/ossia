@@ -1,0 +1,540 @@
+import { expect, test } from '@playwright/test';
+
+import { pageWithPlayback, playback, system } from './playback-fixture.ts';
+import { firstId, secondId } from './score-runtime.ts';
+
+function practiceScore() {
+  const timeline = playback([system(1, 0, 8)]);
+  timeline.durationSeconds = 8;
+  timeline.beats = Array.from({ length: 16 }, (_, index) => ({
+    index: index % 4,
+    count: 4,
+    startSeconds: index / 2,
+    bpm: 120,
+    denominator: 4,
+    dotted: false,
+  }));
+  return timeline;
+}
+
+test('tempo controls keep keyboard focus without outlines', async ({ context }) => {
+  const { page } = await pageWithPlayback(context, practiceScore());
+  const trigger = page.locator('.tempo-trigger');
+  await trigger.press('Enter');
+  const panel = page.locator('.tempo-panel');
+  await expect(panel).toBeVisible();
+  for (const control of await panel.locator('button, input, [role="slider"]').all()) {
+    await control.focus();
+    await expect(control).toBeFocused();
+    await expect(control).toHaveCSS('outline-style', 'none', { timeout: 500 });
+  }
+  await page.keyboard.press('Escape');
+  await expect(trigger).toBeFocused();
+  await expect(trigger).toHaveCSS('outline-style', 'none');
+});
+
+test('toolbar hints stay hidden until the tempo panel closes', async ({ context }) => {
+  const { page } = await pageWithPlayback(context, practiceScore());
+  const play = page.locator('.score-playback-toggle');
+  const hint = () => play.evaluate((button) => getComputedStyle(button, '::after').display);
+  const trigger = page.locator('.tempo-trigger');
+  await trigger.hover();
+  await expect(trigger).toHaveAttribute('data-tooltip', '速度与节拍器（M）');
+  await trigger.click();
+  await play.hover();
+  await expect(page.locator('.tempo-panel')).toBeVisible();
+  expect(await hint()).toBe('none');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.tempo-panel')).toBeHidden();
+  expect(await hint()).not.toBe('none');
+});
+
+test('drawing panels suppress neighboring hints and tempo switches have hover padding', async ({
+  context,
+}) => {
+  const { page } = await pageWithPlayback(context, practiceScore());
+  const play = page.locator('.score-playback-toggle');
+  for (const name of ['画笔', '橡皮擦']) {
+    await page.getByRole('button', { name, exact: true }).click();
+    await expect(page.locator('.score-drawing-options')).toBeVisible();
+    await play.hover();
+    expect(await play.evaluate((button) => getComputedStyle(button, '::after').display)).toBe(
+      'none',
+    );
+  }
+  await page.keyboard.press('Escape');
+  await page.locator('.tempo-trigger').click();
+  for (const row of await page.locator('.tempo-switch').all()) {
+    await row.hover();
+    const padding = await row.evaluate((element) => {
+      const style = getComputedStyle(element);
+      return Math.min(parseFloat(style.paddingLeft), parseFloat(style.paddingRight));
+    });
+    expect(padding).toBeGreaterThanOrEqual(8);
+  }
+});
+
+test('the metronome runs without samples, follows playback and survives pause', async ({
+  context,
+}) => {
+  await context.addInitScript(() => {
+    OscillatorNode.prototype.start = function (when) {
+      document.body.dataset.pulses = String(Number(document.body.dataset.pulses ?? 0) + 1);
+      AudioScheduledSourceNode.prototype.start.call(this, when);
+    };
+  });
+  const { page } = await pageWithPlayback(context, practiceScore());
+  const click = page.getByRole('button', { name: '速度与节拍器' });
+  const play = page.getByRole('button', { name: '播放', exact: true });
+  await click.click();
+  await expect(click).toHaveAttribute('data-clicking', 'false');
+  await page.getByRole('button', { name: '开始', exact: true }).click();
+  await page.keyboard.press('Escape');
+  const pulses = async () => Number(await page.locator('body').getAttribute('data-pulses'));
+  await expect.poll(pulses).toBeGreaterThan(1);
+  await expect(play).toBeVisible();
+  await play.click();
+  const pause = page.getByRole('button', { name: '暂停', exact: true });
+  await expect(pause).toBeVisible();
+  await page.locator('.tempo-trigger').click();
+  await page.getByRole('button', { name: '75%' }).click();
+  await expect(page.getByRole('textbox', { name: '每分钟拍数' })).toHaveValue('90');
+
+  await page.keyboard.press('Escape');
+  await pause.click();
+  const count = await pulses();
+  await expect.poll(pulses).toBeGreaterThan(count);
+  await play.click();
+  await expect(pause).toBeVisible();
+  await page.keyboard.press('m');
+  await expect(pause).toBeVisible();
+  await expect(click).toHaveAttribute('data-clicking', 'false');
+  const stopped = await pulses();
+  await page.waitForTimeout(800);
+  expect(await pulses()).toBe(stopped);
+});
+
+test('playback speed stays independent when BPM is changed manually', async ({ context }) => {
+  const { page } = await pageWithPlayback(context, practiceScore());
+  const trigger = page.locator('.tempo-trigger');
+  await trigger.click();
+  const percent = page.getByRole('textbox', { name: '速度百分比' });
+  await percent.fill('60');
+  await percent.press('Enter');
+  const linked = page.getByRole('switch', { name: '跟随乐谱速度' });
+  const bpm = page.getByRole('textbox', { name: '每分钟拍数' });
+  await expect(bpm).toHaveValue('72');
+  await bpm.fill('80');
+  await bpm.press('Enter');
+  await expect(linked).not.toBeChecked();
+  await expect(trigger).toHaveText('');
+  await expect(percent).toHaveValue('60');
+  await page.getByLabel('速度百分比 · 加快', { exact: true }).click();
+  await expect(percent).toHaveValue('65');
+  await page.getByRole('slider', { name: '速度百分比' }).press('ArrowLeft');
+  await expect(percent).toHaveValue('64');
+  await page.getByRole('button', { name: '原速', exact: true }).click();
+  await expect(percent).toHaveValue('100');
+  await expect(bpm).toHaveValue('80');
+  await linked.click();
+  await expect(bpm).toHaveValue('120');
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.setViewportSize({ width: 320, height: 640 });
+  await expect(page.locator('.tempo-panel')).toBeInViewport({ ratio: 1 });
+});
+
+test('tempo preferences survive reload and version changes without starting the click', async ({
+  context,
+}) => {
+  const { page } = await pageWithPlayback(context, practiceScore());
+  const trigger = page.getByRole('button', { name: '速度与节拍器' });
+  const volume = page.getByRole('slider', { name: '节拍器音量' });
+  const percent = page.getByRole('textbox', { name: '速度百分比' });
+  const bpm = page.getByRole('textbox', { name: '每分钟拍数' });
+  const follow = page.getByRole('switch', { name: '跟随乐谱速度' });
+  await trigger.click();
+  const visual = page.getByRole('switch', { name: '视觉节拍' });
+  await expect(visual).not.toBeChecked();
+  await visual.click();
+  await page.getByRole('button', { name: '75%' }).click();
+  await bpm.fill('83');
+  await bpm.press('Enter');
+  await volume.press('ArrowRight');
+  await page.locator('.tempo-start').click();
+  await expect(trigger).toHaveAttribute('data-clicking', 'true');
+  const checkSaved = async () => {
+    await trigger.click();
+    await expect(trigger).toHaveAttribute('data-clicking', 'false');
+    await expect(percent).toHaveValue('75');
+    await expect(bpm).toHaveValue('83');
+    await expect(follow).not.toBeChecked();
+    await expect(volume).toHaveAttribute('aria-valuenow', '51');
+    await expect(visual).toBeChecked();
+  };
+  await page.reload();
+  await checkSaved();
+  await page.keyboard.press('Escape');
+  await page.locator('.score-version-trigger').click();
+  await page.getByRole('menuitemradio', { name: /版本 1/ }).click();
+  await expect(page.getByRole('button', { name: '恢复至此版本' })).toBeVisible();
+  await checkSaved();
+  await page.goto('/scores?documentId=' + secondId);
+  await trigger.click();
+  await expect(percent).toHaveValue('100');
+  await expect(follow).toBeChecked();
+  await expect(volume).toHaveAttribute('aria-valuenow', '50');
+  await expect(visual).not.toBeChecked();
+  await page.getByRole('button', { name: '50%' }).click();
+  await page.goto('/scores?documentId=' + firstId);
+  await checkSaved();
+  await follow.click();
+  await page.reload();
+  await trigger.click();
+  await expect(follow).toBeChecked();
+  await expect(bpm).toHaveValue('90');
+});
+
+test('half speed keeps samples in tune and both clocks agree on attacks', async ({ context }) => {
+  await context.addInitScript(() => {
+    const sourceStart = Object.getOwnPropertyDescriptor(AudioBufferSourceNode.prototype, 'start')!;
+    AudioBufferSourceNode.prototype.start = new Proxy(sourceStart.value, {
+      apply(target, source: AudioBufferSourceNode, args: number[]) {
+        const marker = document.createElement('i');
+        marker.dataset.attack = String(args[0]);
+        marker.dataset.rate = String(source.playbackRate.value);
+        document.body.append(marker);
+        return Reflect.apply(target, source, args);
+      },
+    });
+    OscillatorNode.prototype.start = function (when) {
+      const marker = document.createElement('i');
+      marker.dataset.click = String(when);
+      document.body.append(marker);
+      AudioScheduledSourceNode.prototype.start.call(this, when);
+    };
+  });
+  const timeline = practiceScore();
+  timeline.notes[1]!.pitch = 60;
+  const { page } = await pageWithPlayback(context, timeline);
+  await page.locator('.tempo-trigger').click();
+  await page.getByRole('button', { name: '50%' }).click();
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('m');
+  await page.getByRole('button', { name: '播放', exact: true }).click();
+  await expect(page.locator('[data-attack]')).toHaveCount(2);
+  const attacks = await page
+    .locator('[data-attack]')
+    .evaluateAll((nodes) => nodes.map((n) => Number(n.getAttribute('data-attack'))));
+  expect(attacks[1]! - attacks[0]!).toBeCloseTo(2, 2);
+  await expect(page.locator('[data-attack]').first()).toHaveAttribute('data-rate', '1');
+  await expect
+    .poll(async () =>
+      page
+        .locator('[data-click]')
+        .evaluateAll(
+          (nodes, times) =>
+            times.every((t) =>
+              nodes.some((n) => Math.abs(Number(n.getAttribute('data-click')) - t) < 0.005),
+            ),
+          attacks,
+        ),
+    )
+    .toBe(true);
+});
+
+test('manual pulse spacing survives starting and slowing playback until linked again', async ({
+  context,
+}) => {
+  await context.addInitScript(() => {
+    OscillatorNode.prototype.start = function (when) {
+      const pulse = document.createElement('i');
+      pulse.dataset.pulseTime = String(when);
+      document.body.append(pulse);
+      AudioScheduledSourceNode.prototype.start.call(this, when);
+    };
+  });
+  const { page } = await pageWithPlayback(context, practiceScore());
+  const click = page.getByRole('button', { name: '速度与节拍器' });
+  await click.click();
+  const bpm = page.getByRole('textbox', { name: '每分钟拍数' });
+  await bpm.fill('80');
+  await bpm.press('Enter');
+  await page.locator('.tempo-start').click();
+  await page.getByRole('button', { name: '播放', exact: true }).click();
+  await expect(page.getByRole('button', { name: '暂停', exact: true })).toBeVisible();
+  await page.locator('.tempo-trigger').click();
+  await page.getByRole('button', { name: '50%' }).click();
+  await expect(bpm).toHaveValue('80');
+  const times = () =>
+    page
+      .locator('[data-pulse-time]')
+      .evaluateAll((nodes) => nodes.map((n) => Number(n.getAttribute('data-pulse-time'))));
+  const before = (await times()).length;
+  await expect.poll(async () => (await times()).length).toBeGreaterThanOrEqual(before + 2);
+  const manual = await times();
+  expect(manual[before + 1]! - manual[before]!).toBeCloseTo(0.75, 3);
+  await page.getByRole('switch', { name: '跟随乐谱速度' }).click();
+  await expect(bpm).toHaveValue('60');
+  const after = (await times()).length;
+  await expect.poll(async () => (await times()).length).toBeGreaterThanOrEqual(after + 2);
+  const linked = await times();
+  expect(linked[after + 1]! - linked[after]!).toBeCloseTo(1, 3);
+});
+
+test('beat dots toggle accents without skipping clicks and remember an empty pattern per score', async ({
+  context,
+}) => {
+  await context.addInitScript(() => {
+    const method = Object.getOwnPropertyDescriptor(AudioParam.prototype, 'setValueAtTime')!;
+    AudioParam.prototype.setValueAtTime = new Proxy(method.value, {
+      apply(target, param, args: number[]) {
+        if (args[0]! > 1) {
+          const marker = document.createElement('i');
+          marker.dataset.frequency = String(args[0]);
+          marker.dataset.when = String(args[1]);
+          document.body.append(marker);
+        }
+        return Reflect.apply(target, param, args);
+      },
+    });
+  });
+  const { page } = await pageWithPlayback(context, practiceScore());
+  const trigger = page.getByRole('button', { name: '速度与节拍器' });
+  const first = page.getByRole('button', { name: '第 1 拍重音' });
+  const second = page.getByRole('button', { name: '第 2 拍重音' });
+  await trigger.click();
+  await expect(first).toHaveAttribute('aria-pressed', 'true');
+  for (const dot of [first, second]) {
+    await dot.hover();
+    await expect(dot).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)', { timeout: 500 });
+  }
+  await first.click();
+  await expect(first).toHaveAttribute('aria-pressed', 'false');
+  await page.locator('.tempo-start').click();
+  const tones = page.locator('[data-frequency]');
+  await expect.poll(() => tones.count()).toBeGreaterThanOrEqual(4);
+  const normal = await tones.first().getAttribute('data-frequency');
+  expect(
+    await tones.evaluateAll((nodes) =>
+      nodes.slice(0, 4).map((n) => n.getAttribute('data-frequency')),
+    ),
+  ).toEqual(Array(4).fill(normal));
+  await first.click();
+  await expect
+    .poll(async () =>
+      tones.evaluateAll(
+        (nodes) => new Set(nodes.map((n) => n.getAttribute('data-frequency'))).size,
+      ),
+    )
+    .toBe(2);
+  await first.click();
+  await page.reload();
+  await trigger.click();
+  await expect(first).toHaveAttribute('aria-pressed', 'false');
+  await second.press('Space');
+  await expect(second).toHaveAttribute('aria-pressed', 'true');
+  await page.goto('/scores?documentId=' + secondId);
+  await trigger.click();
+  await expect(first).toHaveAttribute('aria-pressed', 'true');
+  await expect(second).toHaveAttribute('aria-pressed', 'false');
+  await page.goto('/scores?documentId=' + firstId);
+  await trigger.click();
+  await expect(first).toHaveAttribute('aria-pressed', 'false');
+  await expect(second).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('visual beats stay on the workspace with the panel closed and volume at zero', async ({
+  context,
+}) => {
+  const { page } = await pageWithPlayback(context, practiceScore());
+  const trigger = page.getByRole('button', { name: '速度与节拍器' });
+  const frame = page.locator('.score-beat-frame');
+  const visual = page.getByRole('switch', { name: '视觉节拍' });
+  await trigger.click();
+  await page.getByRole('slider', { name: '节拍器音量' }).press('Home');
+  await page.locator('.tempo-start').click();
+  await expect(frame).toHaveCount(0);
+  await visual.click();
+  await page.keyboard.press('Escape');
+  await expect(frame).toHaveCSS('pointer-events', 'none');
+  expect(await frame.boundingBox()).toEqual(await page.locator('.score-workspace').boundingBox());
+  await expect
+    .poll(() => frame.evaluate((node) => Number(getComputedStyle(node).opacity)), {
+      intervals: [40],
+    })
+    .toBeGreaterThan(0);
+  await trigger.click();
+  await visual.click();
+  await expect(frame).toHaveCount(0);
+  await expect(trigger).toHaveAttribute('data-clicking', 'true');
+  await visual.click();
+  await page.locator('.tempo-start').click();
+  await expect(frame).toHaveCount(0);
+});
+
+test.describe('touch visual beats', () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+
+  test('ordinary pulses remain visible at 100 ms and fade before the next fast click', async ({
+    context,
+  }) => {
+    const timeline = practiceScore();
+    const { page } = await pageWithPlayback(context, timeline);
+    await page.locator('.tempo-trigger').tap();
+    await page.getByRole('switch', { name: '视觉节拍' }).tap();
+    await page.getByRole('button', { name: '第 1 拍重音' }).tap();
+    await page.locator('.tempo-start').tap();
+    const frame = page.locator('.score-beat-frame');
+    const sample = () =>
+      frame.evaluate((node) => {
+        const animation = node.getAnimations().at(-1);
+        if (!animation) return 0;
+        animation.pause();
+        animation.currentTime = 100;
+        return Number(getComputedStyle(node).opacity);
+      });
+    await expect.poll(sample, { intervals: [40] }).toBeGreaterThan(0.5);
+    await page.locator('.tempo-start').tap();
+    const bpm = page.getByRole('textbox', { name: '每分钟拍数' });
+    await bpm.fill('300');
+    await bpm.press('Enter');
+    await page.locator('.tempo-start').tap();
+    await expect
+      .poll(
+        () => frame.evaluate((node) => node.getAnimations().at(-1)?.effect?.getTiming().duration),
+        { intervals: [40] },
+      )
+      .toBeCloseTo(160);
+  });
+});
+
+test.describe('tablet tempo panel', () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 820, height: 1180 } });
+
+  test('compact controls accept taps outside their visible edges without overlapping the slider', async ({
+    context,
+  }) => {
+    const { page } = await pageWithPlayback(context, practiceScore());
+    const trigger = page.locator('.tempo-trigger');
+    await trigger.tap();
+    expect((await trigger.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    const preset = page.getByRole('button', { name: '75%' });
+    const plus = page.getByLabel('速度百分比 · 加快', { exact: true });
+    const percent = page.getByRole('textbox', { name: '速度百分比' });
+    const p = (await preset.boundingBox())!;
+    const b = (await plus.boundingBox())!;
+    expect(p.height).toBeLessThanOrEqual(30);
+    expect(b.height).toBe(32);
+    await page.touchscreen.tap(p.x + p.width / 2, p.y - 6);
+    await expect(percent).toHaveValue('75');
+    await page.touchscreen.tap(b.x + b.width + 4, b.y + b.height / 2);
+    await expect(percent).toHaveValue('80');
+    const rail = (await page.locator('.tempo-rail').first().boundingBox())!;
+    await page.touchscreen.tap(rail.x + rail.width / 2, rail.y + rail.height / 2);
+    await expect(percent).toHaveValue('113');
+  });
+});
+
+test('manual BPM follows meter changes and restarts the accent cycle without retiming clicks', async ({
+  context,
+}) => {
+  await context.addInitScript(() => {
+    const tones = new WeakMap<AudioParam, number>();
+    const method = Object.getOwnPropertyDescriptor(AudioParam.prototype, 'setValueAtTime')!;
+    AudioParam.prototype.setValueAtTime = new Proxy(method.value, {
+      apply(target, param: AudioParam, args: number[]) {
+        tones.set(param, args[0]!);
+        return Reflect.apply(target, param, args);
+      },
+    });
+    OscillatorNode.prototype.start = function (when) {
+      const pulse = document.createElement('i');
+      pulse.dataset.manualTime = String(when);
+      pulse.dataset.tone = String(tones.get(this.frequency));
+      document.body.append(pulse);
+      AudioScheduledSourceNode.prototype.start.call(this, when);
+    };
+  });
+  const timeline = practiceScore();
+  timeline.beats = Array.from({ length: 13 }, (_, i) => ({
+    count: i < 4 ? 4 : 3,
+    denominator: 4,
+    dotted: false,
+    index: i < 4 ? i : (i - 4) % 3,
+    bpm: i < 4 ? 120 : 90,
+    startSeconds: i < 4 ? i * 0.5 : 2 + ((i - 4) * 2) / 3,
+  }));
+  const { page } = await pageWithPlayback(context, timeline);
+  await page.locator('.tempo-trigger').click();
+  const bpm = page.getByRole('textbox', { name: '每分钟拍数' });
+  await bpm.fill('150');
+  await bpm.press('Enter');
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: '播放', exact: true }).click();
+  await expect(page.getByRole('button', { name: '暂停', exact: true })).toBeVisible();
+  await page.locator('.tempo-trigger').click();
+  await page.locator('.tempo-start').click();
+  const dots = page.locator('.tempo-pulses button');
+  await expect(dots).toHaveCount(4);
+  await expect(dots).toHaveCount(3);
+  await expect(bpm).toHaveValue('150');
+  const markers = page.locator('[data-manual-time]');
+  await expect.poll(() => markers.count()).toBeGreaterThanOrEqual(10);
+  const pulses = await markers.evaluateAll((nodes) =>
+    nodes.map((node) => ({
+      time: Number(node.getAttribute('data-manual-time')),
+      tone: Number(node.getAttribute('data-tone')),
+    })),
+  );
+  for (let i = 1; i < pulses.length; i++)
+    expect(pulses[i]!.time - pulses[i - 1]!.time).toBeCloseTo(0.4, 4);
+  const tail = pulses.slice(-4);
+  expect(tail[0]!.tone).toBe(tail[3]!.tone);
+  expect(new Set(tail.map((p) => p.tone)).size).toBe(2);
+});
+
+test('natural completion keeps the final pulse and meter until playback restarts', async ({
+  context,
+}) => {
+  await context.addInitScript(() => {
+    OscillatorNode.prototype.start = function (when) {
+      const marker = document.createElement('i');
+      marker.dataset.tick = String(when);
+      document.body.append(marker);
+      AudioScheduledSourceNode.prototype.start.call(this, when);
+    };
+  });
+  const timeline = practiceScore();
+  timeline.durationSeconds = 2.5;
+  timeline.beats = Array.from({ length: 7 }, (_, i) => ({
+    index: i < 4 ? i : i - 4,
+    count: i < 4 ? 4 : 3,
+    denominator: 4,
+    dotted: false,
+    startSeconds: i < 4 ? i / 4 : 1 + (i - 4) / 2,
+    bpm: i < 4 ? 240 : 120,
+  }));
+  const { page } = await pageWithPlayback(context, timeline);
+  const play = page.getByRole('button', { name: '播放', exact: true });
+  const trigger = page.locator('.tempo-trigger');
+  const bpm = page.getByRole('textbox', { name: '每分钟拍数' });
+  await page.keyboard.press('m');
+  await expect(trigger).toHaveAttribute('data-clicking', 'true');
+  await play.click();
+  await expect(page.getByRole('button', { name: '暂停', exact: true })).toBeVisible();
+  await expect(play).toBeVisible();
+  await trigger.click();
+  await expect(bpm).toHaveValue('120', { timeout: 800 });
+  await expect(page.locator('.tempo-pulses button')).toHaveCount(3);
+  const ticks = page.locator('[data-tick]');
+  const count = await ticks.count();
+  await expect.poll(() => ticks.count()).toBeGreaterThan(count);
+  const times = await ticks.evaluateAll((nodes) =>
+    nodes.map((n) => Number(n.getAttribute('data-tick'))),
+  );
+  for (let i = count - 2; i <= count; i++) expect(times[i]! - times[i - 1]!).toBeCloseTo(0.5, 3);
+  await play.click();
+  await trigger.click();
+  await expect(bpm).toHaveValue('240');
+  await expect(page.locator('.tempo-pulses button')).toHaveCount(4);
+});

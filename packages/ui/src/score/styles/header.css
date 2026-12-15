@@ -398,6 +398,9 @@
 .score-topbar .topbar-action[data-tooltip] {
   position: relative;
 }
+.topbar-right:has([aria-expanded='true']) .topbar-action[data-tooltip]::after {
+  display: none;
+}
 .score-topbar .topbar-action[data-tooltip]::after {
   content: attr(data-tooltip);
   position: absolute;

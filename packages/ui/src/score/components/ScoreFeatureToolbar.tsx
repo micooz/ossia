@@ -9,15 +9,16 @@ import {
   RotateCcw,
   SquareDashedMousePointer,
 } from 'lucide-react';
-import type { RefObject } from 'react';
+import { useState, type RefObject } from 'react';
 
 import type { DrawingColor } from '../../generated/protocol.ts';
 import { useI18n } from '../../i18n.tsx';
 import type { MessageKey } from '../../i18n.tsx';
 import type { DrawingMode } from '../hooks/useDrawingInput.ts';
-import type { PlaybackPhase } from '../hooks/useScorePlayback.ts';
+import type { PlaybackPhase, useScorePlayback } from '../hooks/useScorePlayback.ts';
 import { resolveAnnotationModifier } from '../utils/annotationInput.ts';
 import { DRAWING_COLORS, DRAWING_PALETTE, ERASER_SIZES, PEN_SIZES } from '../utils/drawing.ts';
+import { TempoControls } from './TempoControls.tsx';
 
 const COLOR_LABELS: Record<DrawingColor, MessageKey> = {
   black: 'drawingColorBlack',
@@ -32,6 +33,7 @@ export function ScoreFeatureToolbar({
   annotationEnabled,
   annotationAvailable,
   onToggleAnnotation,
+  tempo,
   playbackPhase,
   playbackAvailable,
   playbackUnavailableReason,
@@ -56,6 +58,7 @@ export function ScoreFeatureToolbar({
   annotationEnabled: boolean;
   annotationAvailable: boolean;
   onToggleAnnotation: () => void;
+  tempo: ReturnType<typeof useScorePlayback>['tempo'];
   playbackPhase: PlaybackPhase;
   playbackAvailable: boolean;
   playbackUnavailableReason: string | null;
@@ -77,6 +80,7 @@ export function ScoreFeatureToolbar({
   onPenColor: (color: DrawingColor) => void;
 }) {
   const { t } = useI18n();
+  const [tempoOpen, setTempoOpen] = useState(false);
   const modifier = resolveAnnotationModifier();
   const label = annotationEnabled ? t('annotationClose') : t('annotationOpen');
   const tooltip = annotationEnabled
@@ -109,6 +113,7 @@ export function ScoreFeatureToolbar({
     <div
       className={`score-feature-toolbar${floating ? ' is-floating' : ''}`}
       aria-label={t('scoreTools')}
+      data-panel-open={tempoOpen ? !editing && playbackAvailable : !!sizingMode && drawingAvailable}
     >
       <button
         type="button"
@@ -129,6 +134,12 @@ export function ScoreFeatureToolbar({
           <Play aria-hidden="true" size={17} fill="currentColor" strokeWidth={1.8} />
         )}
       </button>
+      <TempoControls
+        tempo={tempo}
+        disabled={editing || !playbackAvailable}
+        open={tempoOpen}
+        onOpenChange={setTempoOpen}
+      />
       {(annotationAvailable || editing) && (
         <button
           type="button"
@@ -194,7 +205,7 @@ export function ScoreFeatureToolbar({
           <RotateCcw aria-hidden="true" size={17} strokeWidth={2.1} />
         </button>
       )}
-      {sizingMode && drawingAvailable && (
+      {!tempoOpen && sizingMode && drawingAvailable && (
         <div className="score-drawing-options">
           <div
             className="score-drawing-sizes"

@@ -13,6 +13,7 @@ interface ScoreShortcutOptions {
   playbackPhase: string;
   setAnnotationMode: Dispatch<SetStateAction<boolean>>;
   setDrawingMode: Dispatch<SetStateAction<DrawingMode>>;
+  toggleMetronome: () => void;
   togglePlayback: () => Promise<void>;
   clearPlaybackHighlight: () => void;
   seekMeasure: (direction: 'previous' | 'next') => boolean;
@@ -31,6 +32,7 @@ export function useScoreShortcuts({
   playbackPhase,
   setAnnotationMode,
   setDrawingMode,
+  toggleMetronome,
   togglePlayback,
   clearPlaybackHighlight,
   seekMeasure,
@@ -123,9 +125,21 @@ export function useScoreShortcuts({
         event.ctrlKey ||
         event.altKey ||
         event.shiftKey ||
-        event.key !== ' ' ||
-        isInteractiveKeyboardTarget(event.target)
-      ) {
+        (event.key !== ' ' && event.key.toLowerCase() !== 'm') ||
+        isEditableKeyboardTarget(event.target)
+      )
+        return;
+      if (event.key.toLowerCase() === 'm') {
+        if (
+          document.querySelector('[data-radix-popper-content-wrapper]') &&
+          !document.querySelector('.tempo-panel')
+        )
+          return;
+        event.preventDefault();
+        toggleMetronome();
+        return;
+      }
+      if (isInteractiveKeyboardTarget(event.target)) {
         return;
       }
       event.preventDefault();
@@ -133,7 +147,7 @@ export function useScoreShortcuts({
     };
     document.addEventListener('keydown', onKeyDown);
     return () => document.removeEventListener('keydown', onKeyDown);
-  }, [playbackEnabled, togglePlayback]);
+  }, [playbackEnabled, toggleMetronome, togglePlayback]);
 
   useEffect(() => {
     if (!playbackEnabled) return;

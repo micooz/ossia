@@ -27,6 +27,8 @@ export function ScoreHelpDialog() {
     {
       heading: 'helpPlayback',
       rows: [
+        { trigger: t('tempoTitle'), description: 'helpTempo' },
+        { trigger: t('metronome'), description: 'helpMetronome' },
         { trigger: t('helpTriggerNoteClick'), description: 'helpPlaybackClick' },
         { trigger: '← / →', description: 'helpPlaybackNavigate', desktopOnly: true },
         {

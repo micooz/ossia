@@ -62,7 +62,7 @@ export function ScoreQrCode({
           <PopoverPrimitive.Content
             className="score-qr-panel"
             align="end"
-            sideOffset={8}
+            sideOffset={6}
             collisionPadding={12}
             aria-label={t('qrCodeAction')}
             onCloseAutoFocus={(event) => {

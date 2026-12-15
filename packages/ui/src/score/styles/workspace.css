@@ -77,7 +77,7 @@
 }
 .score-drawing-options {
   position: absolute;
-  inset-block-start: calc(100% + 8px);
+  inset-block-start: calc(100% + 2px);
   inset-inline-start: 50%;
   transform: translateX(-50%);
   display: flex;
@@ -288,6 +288,9 @@
   color: var(--topbar-muted);
   opacity: 0.52;
   cursor: default;
+}
+.score-feature-toolbar[data-panel-open='true'] .score-feature-toggle[data-tooltip]::after {
+  display: none;
 }
 .score-feature-toggle[data-tooltip]::after {
   content: attr(data-tooltip);

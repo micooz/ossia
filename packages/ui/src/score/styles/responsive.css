@@ -102,9 +102,10 @@
     padding: 1rem 2rem 2.8rem;
   }
 }
-@media (max-width: 560px) {
+@media (max-width: 680px) {
   .score-topbar {
-    gap: 0.15rem;
+    /* Expand gradually so the version label keeps its space as the window grows. */
+    column-gap: clamp(0.15rem, calc(25vw - 9.2rem), 0.75rem);
   }
 }
 @media (hover: none) {

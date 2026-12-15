@@ -468,6 +468,7 @@ function ScoreApp({
     playbackPhase: playback.phase,
     setAnnotationMode,
     setDrawingMode,
+    toggleMetronome: playback.tempo.toggleClick,
     togglePlayback: playback.toggle,
     clearPlaybackHighlight: playback.clearAuditionHighlight,
     seekMeasure: playback.seekMeasure,
@@ -499,6 +500,7 @@ function ScoreApp({
     fullscreen.active;
   const featureToolbar = showFeatureToolbar ? (
     <ScoreFeatureToolbar
+      tempo={playback.tempo}
       editing={agentEditing}
       annotationEnabled={annotationActive}
       annotationAvailable={annotationAvailable}
