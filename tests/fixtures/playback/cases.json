@@ -1,5 +1,15 @@
 [
   {
+    "id": "hidden-staves",
+    "source": "hidden-staves.ly",
+    "origin": "Ensemble with silent staves hidden after the first system",
+    "checks": [
+      { "kind": "playhead", "time": 4, "pitch": 62, "needle": "d'1" },
+      { "kind": "playhead", "time": 10, "pitch": 57, "needle": "a2" },
+      { "kind": "forward", "from": 0, "to": 12 }
+    ]
+  },
+  {
     "id": "duet-grace-tuplets",
     "source": "../source-analysis/duet-grace-tuplets.ly",
     "origin": "DuET-style grace, tuplet and scaled skip in measure selection",

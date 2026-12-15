@@ -185,7 +185,7 @@ fn element_system(
                     .iter()
                     .enumerate()
                     .filter_map(|(i, system)| {
-                        let staff = system.staves.get(staff_index)?;
+                        let staff = system.staff(staff_index)?;
                         if x < staff.x0 || x > staff.x1 {
                             return None;
                         }
@@ -332,13 +332,13 @@ fn object_region(
         let (_, y) = object.bbox.center();
         page.systems
             .iter()
-            .flat_map(|s| s.staves.iter().enumerate())
-            .min_by(|(_, a), (_, b)| {
+            .flat_map(|s| &s.staves)
+            .min_by(|a, b| {
                 ((a.top + a.bot) / 2. - y)
                     .abs()
                     .total_cmp(&((b.top + b.bot) / 2. - y).abs())
             })
-            .map(|(i, _)| i)
+            .map(|staff| staff.source_index)
     };
     let staff_index = if matches!(
         object.kind.as_str(),
@@ -502,7 +502,8 @@ pub fn selection_geometry(
             let Some((start, end)) = range else {
                 continue;
             };
-            for (staff_index, staff) in system.staves.iter().enumerate() {
+            for staff in &system.staves {
+                let staff_index = staff.source_index;
                 let locator = Locator {
                     staff_index,
                     measure_start: start,
@@ -531,7 +532,7 @@ pub fn selection_geometry(
                             .systems
                             .iter()
                             .enumerate()
-                            .filter_map(|(i, s)| s.staves.get(staff_index).map(|s| (i, s)))
+                            .filter_map(|(i, s)| s.staff(staff_index).map(|s| (i, s)))
                             .min_by(|(_, a), (_, b)| {
                                 let y = object.bbox.center().1;
                                 ((a.top + a.bot) / 2. - y)

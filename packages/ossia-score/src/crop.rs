@@ -74,7 +74,7 @@ pub fn crop_regions(layout: &ScoreLayout, query: &CropQuery) -> Result<Vec<CropR
         let mut clip_bounds = Vec::new();
         for (system_index, system) in matching {
             let selected_staff = query.staff.map(|index| {
-                system.staves.get(index).ok_or_else(|| {
+                system.staff(index).ok_or_else(|| {
                     AppError::invalid(format!(
                         "staff index {index} is outside page {} system {system_index}",
                         page.page

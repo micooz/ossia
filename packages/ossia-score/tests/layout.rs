@@ -102,6 +102,33 @@ fn parallel_staves_and_all_pages_have_one_global_measure_grid() {
 }
 
 #[test]
+fn visible_rows_keep_source_staff_indices_even_when_the_total_fits_one_system() {
+    let source = text("playback/hidden-staves.ly");
+    let mut svg = String::from("<svg viewBox='0 0 100 100'>");
+    // Two connected rows followed by a single row, with equally spaced staves.
+    svg += "<rect x='10' y='10' width='0.15' height='14'/>";
+    for (top, staff) in [(10, 0), (20, 2), (30, 1)] {
+        for y in top..=top + 4 {
+            svg += &format!("<line x1='10' x2='50' y1='{y}' y2='{y}'/>");
+        }
+        for x in [10, 50] {
+            svg += &format!(
+                "<g data-ossia-kind='BarLine' data-ossia-staff='{staff}' data-ossia-bounds='{x} {top} {} {}'/>",
+                x + 1, top + 4
+            );
+        }
+    }
+    svg += "</svg>";
+    let (index, layout) = layout(&source, &[svg]);
+    assert_eq!(layout.pages[0].systems.len(), 2);
+    for (y, staff, measure) in [(12., 0, 1), (22., 2, 1), (32., 1, 2)] {
+        let hit = point(&index, &layout, 1, 20., y).region.unwrap();
+        assert_eq!(hit.locator.staff_index, staff);
+        assert_eq!(hit.locator.measure_start, measure);
+    }
+}
+
+#[test]
 fn sequential_variables_share_one_engraved_measure_grid() {
     let (source, pages) = rendered("sequential-variables");
     let (_, layout) = layout(&source, &pages);
@@ -203,6 +230,7 @@ fn measure_crop_stays_within_selected_columns_and_neighboring_systems() {
             top,
             bot: top + 4.0,
             staves: vec![StaffGeometry {
+                source_index: 0,
                 top,
                 bot: top + 4.0,
                 x0: 0.0,

@@ -5,7 +5,7 @@ import { test } from 'vite-plus/test';
 import { auditSelection } from '../../../scripts/verify/selection-audit.mjs';
 
 function fixture() {
-  const staff = { x0: 5, x1: 45, top: 10, bot: 14 };
+  const staff = { sourceIndex: 0, x0: 5, x1: 45, top: 10, bot: 14 };
   const system = { barXs: [5, 25, 45], staves: [staff] };
   const locators = [1, 2].map((number) => ({
     staffIndex: 0,

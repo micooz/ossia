@@ -52,7 +52,8 @@ export function auditSelection({ layout, geometry, selection }) {
         continue;
       }
       for (let column = 0; column + 1 < system.barXs.length; column++) {
-        for (const [staffIndex, staff] of system.staves.entries()) {
+        for (const staff of system.staves) {
+          const staffIndex = staff.sourceIndex;
           const x0 = Math.max(staff.x0, system.barXs[column]);
           const x1 = Math.min(staff.x1, system.barXs[column + 1]);
           if (x1 - x0 <= page.staffSpace * 0.5) continue;

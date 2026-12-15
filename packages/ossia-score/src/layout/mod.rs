@@ -435,7 +435,7 @@ pub fn locate(
         }
     }
     for (system_index, sys) in p.systems.iter().enumerate() {
-        let Some((staff_index, staff)) = sys.staves.iter().enumerate().find(|(_, s)| {
+        let Some(staff) = sys.staves.iter().find(|s| {
             y >= s.top - p.staff_space * 1.2
                 && y <= s.bot + p.staff_space * 1.2
                 && x >= s.x0
@@ -458,7 +458,7 @@ pub fn locate(
                 let region = resolve_locator(
                     index,
                     &Locator {
-                        staff_index,
+                        staff_index: staff.source_index,
                         measure_start: start,
                         measure_end: end,
                         voice: None,
@@ -476,7 +476,6 @@ pub fn locate(
                 }
             }
         }
-        let _ = staff;
         if !anchors.is_empty() {
             return Ok(LocationResult {
                 capability: LocationCapability::AnchorOnly,

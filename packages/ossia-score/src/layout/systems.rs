@@ -3,9 +3,13 @@ use crate::{AppError, StaffKind};
 use serde::{Deserialize, Serialize};
 use std::collections::HashSet;
 
+mod ruled;
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct StaffGeometry {
+    /// Zero-based source staff, independent of the visible row in this system.
+    pub source_index: usize,
     pub top: f64,
     pub bot: f64,
     pub x0: f64,
@@ -31,105 +35,11 @@ fn sorted_unique(mut n: Vec<f64>) -> Vec<f64> {
     n
 }
 
-fn ruled_staves(
-    elements: &[SvgElement],
-    staff_kinds: &[StaffKind],
-) -> Result<(f64, Vec<StaffGeometry>), AppError> {
-    let horizontal: Vec<_> = elements
-        .iter()
-        .filter(|e| {
-            e.kind == "line" && (e.bbox.y1 - e.bbox.y0).abs() < 1e-6 && e.bbox.x1 - e.bbox.x0 > 5.
-        })
-        .collect();
-    // Staff rules share horizontal endpoints; isolated tuplet brackets or ledger
-    // lines near a staff must not become extra staff rules.
-    let lines: Vec<_> = horizontal
-        .iter()
-        .copied()
-        .filter(|line| {
-            sorted_unique(
-                horizontal
-                    .iter()
-                    .filter(|other| {
-                        (other.bbox.x0 - line.bbox.x0).abs() < 0.01
-                            && (other.bbox.x1 - line.bbox.x1).abs() < 0.01
-                    })
-                    .map(|other| rounded(other.bbox.y0, 1000.))
-                    .collect(),
-            )
-            .len()
-                >= 3
-        })
-        .collect();
-    let ys = sorted_unique(lines.iter().map(|e| rounded(e.bbox.y0, 1000.)).collect());
-    if ys.len() < 5 {
-        return Err(AppError::unsupported("no five-line staff geometry"));
+impl SystemGeometry {
+    /// Find a source staff if it is visible in this system.
+    pub(crate) fn staff(&self, index: usize) -> Option<&StaffGeometry> {
+        self.staves.iter().find(|staff| staff.source_index == index)
     }
-    let gaps: Vec<_> = ys
-        .windows(2)
-        .map(|w| rounded(w[1] - w[0], 1000.))
-        .filter(|n| *n > 0.)
-        .collect();
-    let unique = sorted_unique(gaps.clone());
-    let staff_space = *unique
-        .iter()
-        .max_by(|a, b| {
-            let ac = gaps.iter().filter(|g| (**g - **a).abs() < 1e-6).count();
-            let bc = gaps.iter().filter(|g| (**g - **b).abs() < 1e-6).count();
-            ac.cmp(&bc).then_with(|| b.total_cmp(a))
-        })
-        .ok_or_else(|| AppError::unsupported("staff spacing unavailable"))?;
-    let mut runs: Vec<Vec<f64>> = vec![vec![ys[0]]];
-    for &y in &ys[1..] {
-        if y - runs.last().unwrap().last().unwrap() >= staff_space * 1.6 {
-            runs.push(Vec::new());
-        }
-        runs.last_mut().unwrap().push(y);
-    }
-    let matches = |kind: StaffKind, lines: usize| match kind {
-        StaffKind::Notation | StaffKind::Percussion => lines == 5,
-        StaffKind::Tablature => (3..=8).contains(&lines),
-    };
-    let mut staves = Vec::new();
-    for run in runs {
-        if !staff_kinds.iter().any(|kind| matches(*kind, run.len())) {
-            continue;
-        }
-        let line_count = run.len();
-        let top = run[0];
-        let bot = run[line_count - 1];
-        let ls: Vec<_> = lines
-            .iter()
-            .filter(|l| (l.bbox.y0 - top).abs() < 1e-3 || (l.bbox.y0 - bot).abs() < 1e-3)
-            .collect();
-        staves.push((
-            line_count,
-            StaffGeometry {
-                top,
-                bot,
-                x0: ls.iter().map(|l| l.bbox.x0).fold(f64::INFINITY, f64::min),
-                x1: ls
-                    .iter()
-                    .map(|l| l.bbox.x1)
-                    .fold(f64::NEG_INFINITY, f64::max),
-            },
-        ));
-    }
-    if !staves.chunks(staff_kinds.len().max(1)).all(|group| {
-        group.len() == staff_kinds.len()
-            && group
-                .iter()
-                .zip(staff_kinds)
-                .all(|((lines, _), kind)| matches(*kind, *lines))
-    }) {
-        return Err(AppError::unsupported(
-            "source staff mapping does not match SVG",
-        ));
-    }
-    Ok((
-        staff_space,
-        staves.into_iter().map(|(_, staff)| staff).collect(),
-    ))
 }
 
 pub(super) fn normalize_jianpu_staff_indices(objects: &mut [SvgObject], staff_count: usize) {
@@ -159,11 +69,17 @@ pub(super) fn systems(
     staff_kinds: &[StaffKind],
     jianpu: bool,
 ) -> Result<(f64, Vec<SystemGeometry>), AppError> {
-    let (staff_space, staves) = if jianpu {
+    if staff_kinds.is_empty() {
+        return Err(AppError::unsupported(
+            "source staff mapping does not match SVG",
+        ));
+    }
+    let (staff_space, groups) = if jianpu {
         let mut staves: Vec<_> = objects
             .iter()
             .filter(|object| object.kind == "JianpuStaff" && !object.hit_only)
             .map(|object| StaffGeometry {
+                source_index: 0,
                 top: object.bbox.y0,
                 bot: object.bbox.y1,
                 x0: object.bbox.x0,
@@ -171,12 +87,26 @@ pub(super) fn systems(
             })
             .collect();
         staves.sort_by(|a, b| a.top.total_cmp(&b.top));
+        if !staves.len().is_multiple_of(staff_kinds.len()) {
+            return Err(AppError::unsupported(
+                "source staff mapping does not match SVG",
+            ));
+        }
+        for (i, staff) in staves.iter_mut().enumerate() {
+            staff.source_index = i % staff_kinds.len();
+        }
         // LilyPond emits coordinates in staff spaces.
-        (1., staves)
+        (
+            1.,
+            staves
+                .chunks(staff_kinds.len())
+                .map(<[_]>::to_vec)
+                .collect(),
+        )
     } else {
-        ruled_staves(elements, staff_kinds)?
+        ruled::groups(elements, objects, staff_kinds)?
     };
-    if staff_kinds.is_empty() || staves.is_empty() || staves.len() % staff_kinds.len() != 0 {
+    if groups.is_empty() {
         return Err(AppError::unsupported(
             "source staff mapping does not match SVG",
         ));
@@ -200,9 +130,12 @@ pub(super) fn systems(
         }) {
             let y = object.bbox.center().1;
             let mut closest = None;
-            for (system_index, group) in staves.chunks(staff_kinds.len()).enumerate() {
+            for (system_index, group) in groups.iter().enumerate() {
                 // Engraving staff ids are not guaranteed to be local zero-based indices.
-                let distance = match object.staff_index.and_then(|index| group.get(index)) {
+                let distance = match object
+                    .staff_index
+                    .and_then(|index| group.iter().find(|staff| staff.source_index == index))
+                {
                     Some(staff) => Some(vertical_distance(staff, y)),
                     None => group
                         .iter()
@@ -223,12 +156,11 @@ pub(super) fn systems(
     } else {
         HashSet::new()
     };
-    // Source contexts determine staves per system, removing the ambiguous one-gap/two-staff case.
-    for (system_index, group) in staves.chunks(staff_kinds.len()).enumerate() {
+    for (system_index, group) in groups.into_iter().enumerate() {
         let mut system = SystemGeometry {
             top: group[0].top,
             bot: group.last().unwrap().bot,
-            staves: group.to_vec(),
+            staves: group,
             bar_xs: Vec::new(),
         };
         let bars: Vec<_> = objects
