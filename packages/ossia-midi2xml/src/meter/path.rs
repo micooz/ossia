@@ -34,6 +34,17 @@ pub struct MeterBar {
 
 /// Choose a meter path with optional independent change constraints.
 pub fn solve_meter_path(input: &MeterEvidence<'_>) -> Result<(Vec<MeterBar>, f64), AppError> {
+    solve(input, false)
+}
+
+/// Require the path to rejoin the existing grid exactly at the last pulse.
+pub(super) fn solve_to_boundary(
+    input: &MeterEvidence<'_>,
+) -> Result<(Vec<MeterBar>, f64), AppError> {
+    solve(input, true)
+}
+
+fn solve(input: &MeterEvidence<'_>, exact_end: bool) -> Result<(Vec<MeterBar>, f64), AppError> {
     let n = input.times.len();
     if n < 4
         || input.first >= n
@@ -72,11 +83,13 @@ pub fn solve_meter_path(input: &MeterEvidence<'_>) -> Result<(Vec<MeterBar>, f64
         return Err(AppError::invalid("invalid meter path evidence"));
     }
     let count = input.templates.len();
-    let mut dp = vec![-1e10; n * count * (DWELL + 1)];
+    let mut dp = vec![-1e10; (input.last - input.first + 1) * count * (DWELL + 1)];
     let mut before = vec![None; dp.len()];
-    let index = |i: usize, m: usize, c: usize| (i * count + m) * (DWELL + 1) + c;
+    let index = |i: usize, m: usize, c: usize| ((i - input.first) * count + m) * (DWELL + 1) + c;
     for (m, &template) in input.templates.iter().enumerate() {
-        let end = (input.first + METERS[template].0 + 1).min(n - 2);
+        let end = (input.first + METERS[template].0 + 1)
+            .min(n - 2)
+            .min(input.last + 1);
         for start in input.first..end {
             if input.first_anchor.is_some_and(|anchor| start != anchor) {
                 continue;
@@ -96,7 +109,7 @@ pub fn solve_meter_path(input: &MeterEvidence<'_>) -> Result<(Vec<MeterBar>, f64
                     continue;
                 }
                 let left = input.last - i;
-                if left < meter {
+                if left < meter && (!exact_end || left == 0) {
                     let tail = value - 0.24 * left as f64;
                     if tail > best {
                         best = tail;

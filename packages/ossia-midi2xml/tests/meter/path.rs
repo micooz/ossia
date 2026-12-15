@@ -82,3 +82,40 @@ fn required_change_switches_to_the_requested_pulse_count() {
         .filter(|bar| bar.pulse < 12)
         .all(|bar| bar.template == 0));
 }
+
+#[test]
+fn a_local_repair_must_reach_the_existing_right_barline() {
+    let n = 40;
+    let times: Vec<_> = (0..n).map(|i| i as f64 * 0.5).collect();
+    let zeros = vec![0.; n];
+    let flags = vec![false; n];
+    let mut region = MeterEvidence {
+        times: &times,
+        first: 10,
+        last: 16,
+        first_anchor: Some(10),
+        templates: &[1],
+        strength: &zeros,
+        subdivision: &zeros,
+        local_interval: &vec![0.5; n],
+        allow_changes: false,
+        switch_cost: 5.,
+        cadence: &vec![[0.; 6]; n],
+        boundary: &zeros,
+        allowed: &flags,
+        required: &flags,
+        extra_pulse: &flags,
+        arrivals: &vec![0; n],
+    };
+    let path = super::solve_to_boundary(&region).unwrap().0;
+    assert_eq!(
+        path.iter().map(|b| b.pulse).collect::<Vec<_>>(),
+        [10, 13, 16]
+    );
+    region.last = 17;
+    assert!(super::solve_to_boundary(&region).is_err());
+    assert_eq!(
+        solve_meter_path(&region).unwrap().0.last().unwrap().pulse,
+        16
+    );
+}

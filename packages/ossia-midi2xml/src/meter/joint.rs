@@ -12,12 +12,16 @@ pub(super) const DIVISION_COST: f64 = 0.04;
 const TOLERANCE: f64 = 0.07;
 
 #[derive(Clone, Copy)]
-struct Accent {
-    played: Option<f64>,
-    downbeat: f64,
+pub(super) struct Accent {
+    pub(super) played: Option<f64>,
+    pub(super) downbeat: f64,
 }
 
-fn accents(beats: &[f64], notes: &[PerformanceNote], views: &[Vec<[f32; 2]>]) -> Vec<Accent> {
+pub(super) fn accents(
+    beats: &[f64],
+    notes: &[PerformanceNote],
+    views: &[Vec<[f32; 2]>],
+) -> Vec<Accent> {
     let mut attacks: Vec<_> = notes.iter().collect();
     attacks.sort_by(|a, b| a.start_seconds.total_cmp(&b.start_seconds));
     beats
@@ -203,7 +207,7 @@ pub(super) fn concur(a: &[f64], b: &[f64]) -> bool {
     matches(a.iter().copied(), b) * 5 >= a.len().max(b.len()) * 4
 }
 
-fn corroborated(t: f64, candidates: &PulseCandidates) -> bool {
+pub(super) fn corroborated(t: f64, candidates: &PulseCandidates) -> bool {
     [&candidates.adaptive, &candidates.guarded, &candidates.meter]
         .iter()
         .filter(|track| track.downbeats.iter().any(|d| (d - t).abs() <= TOLERANCE))
@@ -214,6 +218,7 @@ fn corroborated(t: f64, candidates: &PulseCandidates) -> bool {
 pub(super) struct Support {
     pub opening: usize,
     pub agreement: f64,
+    per_track: [f64; 3],
 }
 
 impl Support {
@@ -224,16 +229,29 @@ impl Support {
             .take(4)
             .filter(|&t| corroborated(t, tracks))
             .count();
-        let mut score = 0.0;
-        for track in [&tracks.adaptive, &tracks.guarded, &tracks.meter] {
+        let per_track = [&tracks.adaptive, &tracks.guarded, &tracks.meter].map(|track| {
             let marks = &track.downbeats;
             let matched = matches(starts.clone(), marks);
-            score += 2.0 * matched as f64 / (marks.len() + bars.len()) as f64;
-        }
+            2.0 * matched as f64 / (marks.len() + bars.len()) as f64
+        });
         Self {
             opening,
-            agreement: score / 3.0,
+            agreement: per_track.iter().sum::<f64>() / 3.0,
+            per_track,
         }
+    }
+
+    /// Restoring pulses should also preserve the surrounding bar structure.
+    pub fn preserves_bars(&self, baseline: &Self, gap_count: usize) -> bool {
+        let consensus = self.per_track.iter().filter(|&&f| f >= 0.9).count() >= 2;
+        let support = self
+            .per_track
+            .iter()
+            .zip(baseline.per_track)
+            .filter(|(a, b)| **a >= *b)
+            .count();
+        self.agreement >= baseline.agreement
+            && (consensus || support == 3 || (gap_count == 1 && support >= 2))
     }
 }
 

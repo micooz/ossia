@@ -63,6 +63,18 @@ cycle must agree with the opening. A slower track needs evidence from
 intervening attacks or a better fit to played pulses with shared bar
 starts. A strong existing cycle protects sparse accompaniments.
 
+Across bars, a local loss of pulses can be repaired when two decoders
+agree on the missing beats and the original tempo resumes on both sides.
+Longer gaps also need recurring attacks. The repaired path must preserve
+support for the bar starts. Around a pause, consistent downbeats on either
+side can distinguish a phase slip from a change of meter.
+
+Sustained changes in accent spacing can support a new meter even when
+the texture stays similar. For a brief switch back and forth, the decoder
+checks accents inside the passage and tries to rejoin the existing
+barlines in the surrounding meter. Ambiguous transitions can remain,
+especially when the pulse level and subdivision change together.
+
 For a stable simple meter, the written beat unit also depends on performed
 subdivisions. A slow pulse with sustained four-way subdivision favors
 half notes. Fast triple groups with binary subdivision favor eighth notes.

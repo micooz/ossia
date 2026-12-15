@@ -3,6 +3,7 @@
 mod accents;
 pub(crate) mod beat_decode;
 mod cadence;
+mod continuity;
 mod features;
 mod grid;
 mod inference;

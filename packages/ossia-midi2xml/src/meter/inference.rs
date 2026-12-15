@@ -1,5 +1,6 @@
 //! Integrate pulse candidates and symbolic evidence into a meter grid.
 
+use super::continuity;
 use super::joint::{self, Support};
 use super::{
     beat_likelihood, boundary_strength, build_meter_grid, choose_pulses,
@@ -65,15 +66,33 @@ pub fn infer_meter_grid(
         None => (track, compound),
     };
     let solve = |track: &PulseTrack| {
-        solve_track(
-            track,
-            compound,
-            notes,
-            views,
-            &probabilities,
-            &times,
-            candidates,
-        )
+        let solve_beats = |path: &PulseTrack| {
+            solve_track(
+                path,
+                compound,
+                notes,
+                views,
+                &probabilities,
+                &times,
+                candidates,
+            )
+        };
+        let original = solve_beats(track)?;
+        if let Some(repaired) = continuity::fill_gaps(&track.beats, candidates, &times) {
+            let candidate = PulseTrack {
+                beats: repaired,
+                downbeats: track.downbeats.clone(),
+            };
+            if let Ok(proposal) = solve_beats(&candidate) {
+                if proposal
+                    .1
+                    .preserves_bars(&original.1, candidate.beats.len() - track.beats.len())
+                {
+                    return Ok::<_, AppError>(proposal);
+                }
+            }
+        }
+        Ok(original)
     };
     let (mut meter, support) = solve(track)?;
     if !compound
@@ -205,9 +224,14 @@ fn solve_track(
     {
         marks.remove(0);
     }
+    let accents = if !compound && last >= first + 4 * continuity::ACCENT_BARS {
+        continuity::accent_changes(&beats, notes, views, candidates, first, last)
+    } else {
+        Vec::new()
+    };
     let mut anchor = None;
     let mut extra_pulse = vec![false; beats.len()];
-    if trusted && !compound && changes.is_empty() {
+    if trusted && !compound && changes.is_empty() && accents.is_empty() {
         templates = vec![dominant - 2];
         // A single overlong bar can change the phase of every following
         // downbeat. Require three regular bars on each side of the gap.
@@ -233,6 +257,16 @@ fn solve_track(
             anchor = Some(marks[0]);
         }
     }
+    if templates.len() == 1 {
+        continuity::bridges(
+            &beats,
+            times,
+            candidates,
+            dominant,
+            &mut extra_pulse,
+            &mut strong,
+        );
+    }
     let regular_compound = compound
         && trusted
         && counts[dominant] * 10 >= (marks.len() - 1) * 9
@@ -255,7 +289,8 @@ fn solve_track(
     let mut allowed = vec![false; n];
     let mut required = vec![false; n];
     let mut arrivals = vec![0; n];
-    let allow_changes = (compound && !stable_compound) || !changes.is_empty();
+    let allow_changes =
+        (compound && !stable_compound) || !changes.is_empty() || !accents.is_empty();
     let switch_cost = if compound { 4.1 } else { 5.0 };
     if compound && !stable_compound {
         let empty = MeterEvidence {
@@ -295,6 +330,18 @@ fn solve_track(
         (required, arrivals) = persistent_switches(&energy, &landmarks)?;
         boundary = novelty.iter().map(|x| 7.0 * x).collect();
     } else {
+        // Reward the supported grouping on each side of the boundary.
+        // The path can decline a switch if it cannot place it consistently.
+        for (i, before, after) in accents {
+            allowed[i] = true;
+            boundary[i] = switch_cost;
+            for row in &mut cadence[i - before * continuity::ACCENT_BARS..i] {
+                row[before - 2] = 1.0;
+            }
+            for row in &mut cadence[i..i + after * continuity::ACCENT_BARS] {
+                row[after - 2] = 1.0;
+            }
+        }
         for index in changes {
             allowed[index] = true;
         }
@@ -318,6 +365,9 @@ fn solve_track(
         arrivals: &arrivals,
     };
     let (mut bars, _) = solve_meter_path(&input)?;
+    if allow_changes {
+        continuity::stabilize(&mut bars, &input, notes, views);
+    }
     let mut support = Support::measure(&beats, &bars, candidates);
     if anchor.is_none() && !allow_changes {
         let template = bars[0].template;
