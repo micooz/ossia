@@ -2569,9 +2569,9 @@ impl<'p, 'a, 'x> MeasureParser<'p, 'a, 'x> {
             // different written and elapsed lengths.
             if element.find("duration").is_some()
                 && element.find("grace").is_none()
-                && !element
+                && element
                     .find("rest")
-                    .is_some_and(|r| r.get("measure") == Some("yes"))
+                    .is_none_or(|r| r.get("measure") != Some("yes"))
             {
                 self.loss(
                     "duration",
