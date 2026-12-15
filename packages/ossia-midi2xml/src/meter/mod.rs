@@ -10,6 +10,7 @@ mod inference;
 mod joint;
 mod path;
 mod scale;
+mod segments;
 mod selection;
 mod subdivision;
 

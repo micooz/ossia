@@ -1,6 +1,5 @@
 //! Integrate pulse candidates and symbolic evidence into a meter grid.
 
-use super::continuity;
 use super::joint::{self, Support};
 use super::{
     beat_likelihood, boundary_strength, build_meter_grid, choose_pulses,
@@ -8,6 +7,7 @@ use super::{
     opening_pulses, persistent_switches, section_weights, solve_meter_path, stable_count_changes,
     subdivision_confidence, ternary_support, MeterEvidence, MeterGrid, PulseChoice, METERS,
 };
+use super::{continuity, segments};
 use crate::{PerformanceNote, PulseCandidates, PulseTrack};
 use ossia_types::AppError;
 
@@ -77,22 +77,38 @@ pub fn infer_meter_grid(
                 candidates,
             )
         };
-        let original = solve_beats(track)?;
-        if let Some(repaired) = continuity::fill_gaps(&track.beats, candidates, &times) {
+        let mut best = solve_beats(track)?;
+        for repaired in [
+            continuity::fill_gaps(&track.beats, candidates, &times),
+            segments::propose(track, candidates, &times, views),
+        ]
+        .into_iter()
+        .flatten()
+        {
             let candidate = PulseTrack {
                 beats: repaired,
                 downbeats: track.downbeats.clone(),
             };
             if let Ok(proposal) = solve_beats(&candidate) {
-                if proposal
-                    .1
-                    .preserves_bars(&original.1, candidate.beats.len() - track.beats.len())
-                {
-                    return Ok::<_, AppError>(proposal);
+                // Count removed pulses too. Opposite level changes can cancel
+                // in the total length without being an isolated missing beat.
+                let removed = track
+                    .beats
+                    .iter()
+                    .filter(|t| {
+                        candidate
+                            .beats
+                            .binary_search_by(|x| x.total_cmp(t))
+                            .is_err()
+                    })
+                    .count();
+                let edits = candidate.beats.len() + 2 * removed - track.beats.len();
+                if proposal.1.preserves_bars(&best.1, edits) {
+                    best = proposal;
                 }
             }
         }
-        Ok(original)
+        Ok::<_, AppError>(best)
     };
     let (mut meter, support) = solve(track)?;
     if !compound
@@ -267,6 +283,11 @@ fn solve_track(
             &mut strong,
         );
     }
+    let turns = if compound {
+        segments::compound_turns(&beats, times, views)
+    } else {
+        Vec::new()
+    };
     let regular_compound = compound
         && trusted
         && counts[dominant] * 10 >= (marks.len() - 1) * 9
@@ -368,6 +389,9 @@ fn solve_track(
     if allow_changes {
         continuity::stabilize(&mut bars, &input, notes, views);
     }
+    if !turns.is_empty() {
+        segments::reconsider(&input, &mut bars, &turns);
+    }
     let mut support = Support::measure(&beats, &bars, candidates);
     if anchor.is_none() && !allow_changes {
         let template = bars[0].template;
@@ -393,6 +417,7 @@ fn solve_track(
             }
         }
     }
+    segments::written_clock(&mut bars, &beats, times, candidates);
     let mut meter = build_meter_grid(&beats, &bars, notes)?;
     // Pair only complete groups. Keep the original opening tempo and pickup
     // instead of interpolating them again across twice as many beats.

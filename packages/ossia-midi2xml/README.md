@@ -69,6 +69,19 @@ Longer gaps also need recurring attacks. The repaired path must preserve
 support for the bar starts. Around a pause, consistent downbeats on either
 side can distinguish a phase slip from a change of meter.
 
+For passages with repeated changes in pulse level, the decoder compares
+one, two or three intervals between shared time anchors. A dynamic program
+balances tempo continuity against the cost of inserting or dropping pulses.
+Inserted beats need attack support. Existing downbeats and strong detected
+pulses cannot be removed. The resulting bars compete with the original path.
+
+A change between simple and compound grouping can preserve the eighth-note
+duration. The decoder checks sustained binary and ternary attacks on both
+sides and requires an agreed downbeat. For a change between two and three
+dotted beats per bar, it compares repeated downbeat contrasts and keeps
+the preceding phrase fixed. Brief changes remain difficult to distinguish
+from local accents.
+
 Sustained changes in accent spacing can support a new meter even when
 the texture stays similar. For a brief switch back and forth, the decoder
 checks accents inside the passage and tries to rejoin the existing
