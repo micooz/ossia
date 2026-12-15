@@ -62,14 +62,9 @@ fn renders_stereo_pcm_wav_with_audible_piano_samples() {
 }
 
 #[test]
-fn renders_each_bundled_instrument_with_its_own_samples() {
+fn renders_each_melodic_instrument_with_its_own_samples() {
     let mut results = Vec::new();
-    for instrument in [
-        SampleInstrument::Piano,
-        SampleInstrument::Guitar,
-        SampleInstrument::Violin,
-        SampleInstrument::Ukulele,
-    ] {
+    for &instrument in SampleInstrument::ALL.iter().filter(|id| !id.is_keyed()) {
         let timeline = playback(vec![PlaybackNote {
             unpitched: None,
             velocity: None,
@@ -88,6 +83,39 @@ fn renders_each_bundled_instrument_with_its_own_samples() {
             "{instrument:?} rendered like another bank"
         );
         results.push(bytes);
+    }
+}
+
+#[test]
+fn chamber_samples_sustain_transposed_notes_and_release_after_note_off() {
+    for (instrument, pitch, velocity) in [
+        (SampleInstrument::Flute, 61, 80),
+        (SampleInstrument::Flute, 87, 81),
+        (SampleInstrument::Violin, 56, 84),
+        (SampleInstrument::Violin, 95, 85),
+        (SampleInstrument::Cello, 37, 50),
+        (SampleInstrument::Cello, 75, 110),
+    ] {
+        let note = PlaybackNote {
+            unpitched: None,
+            velocity: Some(velocity),
+            ornament_anchor: None,
+            part_id: "solo".into(),
+            instrument,
+            pitch,
+            start_seconds: 0.0,
+            duration_seconds: 6.0,
+        };
+        let samples = render_strokes(&audio_root(), vec![note]);
+        let second = 44_100 * 2;
+        for window in samples[..6 * second].chunks(second / 4) {
+            assert!(
+                window.iter().any(|v| v.unsigned_abs() > 100),
+                "{instrument:?} {pitch} dropped out"
+            );
+        }
+        assert!(samples[6 * second..].iter().any(|v| v.unsigned_abs() > 100));
+        assert!(samples.last().unwrap().unsigned_abs() < 100);
     }
 }
 

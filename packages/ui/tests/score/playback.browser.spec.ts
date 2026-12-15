@@ -96,6 +96,8 @@ test('score settings remember each part and apply its sample during playback', a
   await expect(dialog.getByRole('columnheader', { name: '音色' })).toBeVisible();
   const melody = dialog.getByLabel('Melody');
   await expect(melody.locator('option').first()).toHaveText('自动（小提琴）');
+  await expect(melody.locator('option[value="flute"]')).toHaveText('长笛');
+  await expect(melody.locator('option[value="cello"]')).toHaveText('大提琴');
   await melody.selectOption('guitar');
   await expect.poll(() => runtime.scoreSettings.get(firstId)?.instruments.part).toBe('guitar');
   await dialog.getByRole('button', { name: '关闭' }).click();
@@ -211,6 +213,46 @@ test('score settings remain usable on a narrow screen and return keyboard focus 
 });
 
 for (const format of ['ogg', 'mp3'] as const) {
+  test(`decodes chamber ${format} samples for simultaneous parts`, async ({ context }) => {
+    await context.addInitScript((selected) => {
+      HTMLMediaElement.prototype.canPlayType = () => (selected === 'ogg' ? 'probably' : '');
+    }, format);
+    const timeline = playback([system(1, 0, 2)]);
+    const instruments = ['violin', 'cello', 'flute'] as const;
+    timeline.parts = instruments.map((instrument) => ({
+      id: instrument,
+      name: instrument,
+      instrument,
+    }));
+    timeline.notes = instruments.map((instrument) => ({
+      partId: instrument,
+      instrument,
+      pitch: 69,
+      startSeconds: 0,
+      durationSeconds: 1,
+    }));
+    const loaded = new Set<string>();
+    context.on('response', (response) => {
+      const path = new URL(response.url()).pathname;
+      if (path.startsWith('/audio/') && !path.endsWith('.json') && response.ok()) loaded.add(path);
+    });
+    const { page } = await pageWithPlayback(context, timeline);
+    const catalog = await (await page.request.get('/audio/manifest.json')).json();
+    await page.getByRole('button', { name: '播放', exact: true }).click();
+    await expect(page.getByRole('button', { name: '暂停', exact: true })).toBeVisible({
+      timeout: 20_000,
+    });
+    expect(loaded).toEqual(
+      new Set(
+        instruments.flatMap((id) =>
+          catalog.instruments[id].samples.map(
+            (sample: Record<string, string>) => '/audio/' + sample[format],
+          ),
+        ),
+      ),
+    );
+  });
+
   test(`loads and decodes piano ${format} samples from the catalog`, async ({ context }) => {
     await context.addInitScript((selected) => {
       HTMLMediaElement.prototype.canPlayType = () => (selected === 'ogg' ? 'probably' : '');

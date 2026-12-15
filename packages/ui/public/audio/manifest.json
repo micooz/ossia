@@ -417,121 +417,286 @@
       "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
     },
     "violin": {
-      "name": "FluidR3 GM Violin (MIDI.js Soundfonts)",
+      "source": "https://versilian-studios.com/vsco-community/",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attribution": "Versilian Studios Chamber Orchestra 2 Community Edition",
+      "name": "VSCO 2 CE Solo Violin",
+      "processing": "Soft and forte bowed vibrato recordings. Trimmed, tuned, level-balanced, sustained with crossfades and encoded as 44.1 kHz Ogg Vorbis and MP3.",
       "notice": "violin/LICENSE.txt",
-      "source": "https://github.com/gleitz/midi-js-soundfonts/blob/044fab8e1456bfafc5776e86dfd6bb8697149aef/FluidR3_GM/violin-ogg.js",
-      "license": "CC BY 3.0",
-      "processing": "Benjamin Gleitzman pre-rendered FluidR3 GM violin OGG samples; sustain extended with crossfades, normalized to -20 LUFS and encoded as OGG Vorbis and MP3.",
       "range": [55, 96],
       "samples": [
         {
           "name": "G3",
           "pitch": 55,
+          "minVelocity": 1,
+          "maxVelocity": 84,
           "ogg": "violin/G3.ogg",
           "mp3": "violin/G3.mp3",
-          "sourceFile": "https://github.com/gleitz/midi-js-soundfonts/blob/044fab8e1456bfafc5776e86dfd6bb8697149aef/FluidR3_GM/violin-ogg.js#G3"
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Solo%20Violin/Arco%20Vib/LLVln_ArcoVib_G3_p.wav"
+        },
+        {
+          "name": "G3-f",
+          "pitch": 55,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "violin/G3-f.ogg",
+          "mp3": "violin/G3-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Solo%20Violin/Arco%20Vib/LLVln_ArcoVib_G3_f.wav"
         },
         {
           "name": "A3",
           "pitch": 57,
+          "minVelocity": 1,
+          "maxVelocity": 84,
           "ogg": "violin/A3.ogg",
           "mp3": "violin/A3.mp3",
-          "sourceFile": "https://github.com/gleitz/midi-js-soundfonts/blob/044fab8e1456bfafc5776e86dfd6bb8697149aef/FluidR3_GM/violin-ogg.js#A3"
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Solo%20Violin/Arco%20Vib/LLVln_ArcoVib_A3_p.wav"
+        },
+        {
+          "name": "A3-f",
+          "pitch": 57,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "violin/A3-f.ogg",
+          "mp3": "violin/A3-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Solo%20Violin/Arco%20Vib/LLVln_ArcoVib_A3_f.wav"
         },
         {
           "name": "C4",
           "pitch": 60,
+          "minVelocity": 1,
+          "maxVelocity": 84,
           "ogg": "violin/C4.ogg",
           "mp3": "violin/C4.mp3",
-          "sourceFile": "https://github.com/gleitz/midi-js-soundfonts/blob/044fab8e1456bfafc5776e86dfd6bb8697149aef/FluidR3_GM/violin-ogg.js#C4"
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Solo%20Violin/Arco%20Vib/LLVln_ArcoVib_C4_p.wav"
+        },
+        {
+          "name": "C4-f",
+          "pitch": 60,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "violin/C4-f.ogg",
+          "mp3": "violin/C4-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Solo%20Violin/Arco%20Vib/LLVln_ArcoVib_C4_f.wav"
         },
         {
           "name": "E4",
           "pitch": 64,
+          "minVelocity": 1,
+          "maxVelocity": 84,
           "ogg": "violin/E4.ogg",
           "mp3": "violin/E4.mp3",
-          "sourceFile": "https://github.com/gleitz/midi-js-soundfonts/blob/044fab8e1456bfafc5776e86dfd6bb8697149aef/FluidR3_GM/violin-ogg.js#E4"
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Solo%20Violin/Arco%20Vib/LLVln_ArcoVib_E4_p.wav"
+        },
+        {
+          "name": "E4-f",
+          "pitch": 64,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "violin/E4-f.ogg",
+          "mp3": "violin/E4-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Solo%20Violin/Arco%20Vib/LLVln_ArcoVib_E4_f.wav"
         },
         {
           "name": "G4",
           "pitch": 67,
+          "minVelocity": 1,
+          "maxVelocity": 84,
           "ogg": "violin/G4.ogg",
           "mp3": "violin/G4.mp3",
-          "sourceFile": "https://github.com/gleitz/midi-js-soundfonts/blob/044fab8e1456bfafc5776e86dfd6bb8697149aef/FluidR3_GM/violin-ogg.js#G4"
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Solo%20Violin/Arco%20Vib/LLVln_ArcoVib_G4_p.wav"
+        },
+        {
+          "name": "G4-f",
+          "pitch": 67,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "violin/G4-f.ogg",
+          "mp3": "violin/G4-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Solo%20Violin/Arco%20Vib/LLVln_ArcoVib_G4_f.wav"
         },
         {
           "name": "A4",
           "pitch": 69,
+          "minVelocity": 1,
+          "maxVelocity": 84,
           "ogg": "violin/A4.ogg",
           "mp3": "violin/A4.mp3",
-          "sourceFile": "https://github.com/gleitz/midi-js-soundfonts/blob/044fab8e1456bfafc5776e86dfd6bb8697149aef/FluidR3_GM/violin-ogg.js#A4"
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Solo%20Violin/Arco%20Vib/LLVln_ArcoVib_A4_p.wav"
+        },
+        {
+          "name": "A4-f",
+          "pitch": 69,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "violin/A4-f.ogg",
+          "mp3": "violin/A4-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Solo%20Violin/Arco%20Vib/LLVln_ArcoVib_A4_f.wav"
         },
         {
           "name": "C5",
           "pitch": 72,
+          "minVelocity": 1,
+          "maxVelocity": 84,
           "ogg": "violin/C5.ogg",
           "mp3": "violin/C5.mp3",
-          "sourceFile": "https://github.com/gleitz/midi-js-soundfonts/blob/044fab8e1456bfafc5776e86dfd6bb8697149aef/FluidR3_GM/violin-ogg.js#C5"
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Solo%20Violin/Arco%20Vib/LLVln_ArcoVib_C5_p.wav"
+        },
+        {
+          "name": "C5-f",
+          "pitch": 72,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "violin/C5-f.ogg",
+          "mp3": "violin/C5-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Solo%20Violin/Arco%20Vib/LLVln_ArcoVib_C5_f.wav"
         },
         {
           "name": "E5",
           "pitch": 76,
+          "minVelocity": 1,
+          "maxVelocity": 84,
           "ogg": "violin/E5.ogg",
           "mp3": "violin/E5.mp3",
-          "sourceFile": "https://github.com/gleitz/midi-js-soundfonts/blob/044fab8e1456bfafc5776e86dfd6bb8697149aef/FluidR3_GM/violin-ogg.js#E5"
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Solo%20Violin/Arco%20Vib/LLVln_ArcoVib_E5_p.wav"
+        },
+        {
+          "name": "E5-f",
+          "pitch": 76,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "violin/E5-f.ogg",
+          "mp3": "violin/E5-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Solo%20Violin/Arco%20Vib/LLVln_ArcoVib_E5_f.wav"
         },
         {
           "name": "G5",
           "pitch": 79,
+          "minVelocity": 1,
+          "maxVelocity": 84,
           "ogg": "violin/G5.ogg",
           "mp3": "violin/G5.mp3",
-          "sourceFile": "https://github.com/gleitz/midi-js-soundfonts/blob/044fab8e1456bfafc5776e86dfd6bb8697149aef/FluidR3_GM/violin-ogg.js#G5"
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Solo%20Violin/Arco%20Vib/LLVln_ArcoVib_G5_p.wav"
+        },
+        {
+          "name": "G5-f",
+          "pitch": 79,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "violin/G5-f.ogg",
+          "mp3": "violin/G5-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Solo%20Violin/Arco%20Vib/LLVln_ArcoVib_G5_f.wav"
         },
         {
           "name": "A5",
           "pitch": 81,
+          "minVelocity": 1,
+          "maxVelocity": 84,
           "ogg": "violin/A5.ogg",
           "mp3": "violin/A5.mp3",
-          "sourceFile": "https://github.com/gleitz/midi-js-soundfonts/blob/044fab8e1456bfafc5776e86dfd6bb8697149aef/FluidR3_GM/violin-ogg.js#A5"
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Solo%20Violin/Arco%20Vib/LLVln_ArcoVib_A5_p.wav"
+        },
+        {
+          "name": "A5-f",
+          "pitch": 81,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "violin/A5-f.ogg",
+          "mp3": "violin/A5-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Solo%20Violin/Arco%20Vib/LLVln_ArcoVib_A5_f.wav"
         },
         {
           "name": "C6",
           "pitch": 84,
+          "minVelocity": 1,
+          "maxVelocity": 84,
           "ogg": "violin/C6.ogg",
           "mp3": "violin/C6.mp3",
-          "sourceFile": "https://github.com/gleitz/midi-js-soundfonts/blob/044fab8e1456bfafc5776e86dfd6bb8697149aef/FluidR3_GM/violin-ogg.js#C6"
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Solo%20Violin/Arco%20Vib/LLVln_ArcoVib_C6_p.wav"
+        },
+        {
+          "name": "C6-f",
+          "pitch": 84,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "violin/C6-f.ogg",
+          "mp3": "violin/C6-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Solo%20Violin/Arco%20Vib/LLVln_ArcoVib_C6_f.wav"
         },
         {
           "name": "E6",
           "pitch": 88,
+          "minVelocity": 1,
+          "maxVelocity": 84,
           "ogg": "violin/E6.ogg",
           "mp3": "violin/E6.mp3",
-          "sourceFile": "https://github.com/gleitz/midi-js-soundfonts/blob/044fab8e1456bfafc5776e86dfd6bb8697149aef/FluidR3_GM/violin-ogg.js#E6"
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Solo%20Violin/Arco%20Vib/LLVln_ArcoVib_E6_p.wav"
+        },
+        {
+          "name": "E6-f",
+          "pitch": 88,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "violin/E6-f.ogg",
+          "mp3": "violin/E6-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Solo%20Violin/Arco%20Vib/LLVln_ArcoVib_E6_f.wav"
         },
         {
           "name": "G6",
           "pitch": 91,
+          "minVelocity": 1,
+          "maxVelocity": 84,
           "ogg": "violin/G6.ogg",
           "mp3": "violin/G6.mp3",
-          "sourceFile": "https://github.com/gleitz/midi-js-soundfonts/blob/044fab8e1456bfafc5776e86dfd6bb8697149aef/FluidR3_GM/violin-ogg.js#G6"
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Solo%20Violin/Arco%20Vib/LLVln_ArcoVib_G6_p.wav"
+        },
+        {
+          "name": "G6-f",
+          "pitch": 91,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "violin/G6-f.ogg",
+          "mp3": "violin/G6-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Solo%20Violin/Arco%20Vib/LLVln_ArcoVib_G6_f.wav"
         },
         {
           "name": "A6",
           "pitch": 93,
+          "minVelocity": 1,
+          "maxVelocity": 84,
           "ogg": "violin/A6.ogg",
           "mp3": "violin/A6.mp3",
-          "sourceFile": "https://github.com/gleitz/midi-js-soundfonts/blob/044fab8e1456bfafc5776e86dfd6bb8697149aef/FluidR3_GM/violin-ogg.js#A6"
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Solo%20Violin/Arco%20Vib/LLVln_ArcoVib_A6_p.wav"
+        },
+        {
+          "name": "A6-f",
+          "pitch": 93,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "violin/A6-f.ogg",
+          "mp3": "violin/A6-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Solo%20Violin/Arco%20Vib/LLVln_ArcoVib_A6_f.wav"
         },
         {
           "name": "C7",
           "pitch": 96,
+          "minVelocity": 1,
+          "maxVelocity": 84,
           "ogg": "violin/C7.ogg",
           "mp3": "violin/C7.mp3",
-          "sourceFile": "https://github.com/gleitz/midi-js-soundfonts/blob/044fab8e1456bfafc5776e86dfd6bb8697149aef/FluidR3_GM/violin-ogg.js#C7"
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Solo%20Violin/Arco%20Vib/LLVln_ArcoVib_C7_p.wav"
+        },
+        {
+          "name": "C7-f",
+          "pitch": 96,
+          "minVelocity": 85,
+          "maxVelocity": 127,
+          "ogg": "violin/C7-f.ogg",
+          "mp3": "violin/C7-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Solo%20Violin/Arco%20Vib/LLVln_ArcoVib_C7_f.wav"
         }
-      ],
-      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/us/",
-      "attribution": "FluidR3 GM: Copyright (c) 2000-2002, 2008 Frank Wen <getfrank@gmail.com>; MIDI.js Soundfonts pre-rendering: Benjamin Gleitzman."
+      ]
     },
     "drums": {
       "name": "Ossia Acoustic Drums",
@@ -563,7 +728,13 @@
       "range": [35, 59],
       "mapping": "exact",
       "oneShot": true,
-      "chokeGroups": [{ "targets": [46], "triggers": [42, 44], "fadeMs": 12 }],
+      "chokeGroups": [
+        {
+          "targets": [46],
+          "triggers": [42, 44],
+          "fadeMs": 12
+        }
+      ],
       "samples": [
         {
           "name": "35-acoustic-kick-v1-1",
@@ -1347,6 +1518,372 @@
           "ogg": "drums/59-ride-2-v96-1.ogg",
           "mp3": "drums/59-ride-2-v96-1.mp3",
           "sourceFile": "MuldjordKit SFZ+FLAC-20201018/samples/RideL/10-RideL.flac"
+        }
+      ]
+    },
+    "flute": {
+      "source": "https://versilian-studios.com/vsco-community/",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attribution": "Versilian Studios Chamber Orchestra 2 Community Edition",
+      "name": "VSCO 2 CE Flute",
+      "processing": "Vibrato and straight sustained notes mapped to two velocity ranges. Trimmed, tuned, level-balanced, sustained with crossfades and encoded as 44.1 kHz Ogg Vorbis and MP3.",
+      "notice": "flute/LICENSE.txt",
+      "range": [60, 96],
+      "samples": [
+        {
+          "name": "C4",
+          "pitch": 60,
+          "minVelocity": 1,
+          "maxVelocity": 80,
+          "ogg": "flute/C4.ogg",
+          "mp3": "flute/C4.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Flute/susvib/LDFlute_susvib_C3_v1_1.wav"
+        },
+        {
+          "name": "C4-f",
+          "pitch": 60,
+          "minVelocity": 81,
+          "maxVelocity": 127,
+          "ogg": "flute/C4-f.ogg",
+          "mp3": "flute/C4-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Flute/susNV/LDFlute_susNV_C3_v3_1.wav"
+        },
+        {
+          "name": "E4",
+          "pitch": 64,
+          "minVelocity": 1,
+          "maxVelocity": 80,
+          "ogg": "flute/E4.ogg",
+          "mp3": "flute/E4.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Flute/susvib/LDFlute_susvib_E3_v1_1.wav"
+        },
+        {
+          "name": "E4-f",
+          "pitch": 64,
+          "minVelocity": 81,
+          "maxVelocity": 127,
+          "ogg": "flute/E4-f.ogg",
+          "mp3": "flute/E4-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Flute/susNV/LDFlute_susNV_E3_v3_1.wav"
+        },
+        {
+          "name": "A4",
+          "pitch": 69,
+          "minVelocity": 1,
+          "maxVelocity": 80,
+          "ogg": "flute/A4.ogg",
+          "mp3": "flute/A4.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Flute/susvib/LDFlute_susvib_A3_v1_1.wav"
+        },
+        {
+          "name": "A4-f",
+          "pitch": 69,
+          "minVelocity": 81,
+          "maxVelocity": 127,
+          "ogg": "flute/A4-f.ogg",
+          "mp3": "flute/A4-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Flute/susNV/LDFlute_susNV_A3_v3_1.wav"
+        },
+        {
+          "name": "C5",
+          "pitch": 72,
+          "minVelocity": 1,
+          "maxVelocity": 80,
+          "ogg": "flute/C5.ogg",
+          "mp3": "flute/C5.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Flute/susvib/LDFlute_susvib_C4_v1_1.wav"
+        },
+        {
+          "name": "C5-f",
+          "pitch": 72,
+          "minVelocity": 81,
+          "maxVelocity": 127,
+          "ogg": "flute/C5-f.ogg",
+          "mp3": "flute/C5-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Flute/susNV/LDFlute_susNV_C4_v3_1.wav"
+        },
+        {
+          "name": "E5",
+          "pitch": 76,
+          "minVelocity": 1,
+          "maxVelocity": 80,
+          "ogg": "flute/E5.ogg",
+          "mp3": "flute/E5.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Flute/susvib/LDFlute_susvib_E4_v1_1.wav"
+        },
+        {
+          "name": "E5-f",
+          "pitch": 76,
+          "minVelocity": 81,
+          "maxVelocity": 127,
+          "ogg": "flute/E5-f.ogg",
+          "mp3": "flute/E5-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Flute/susNV/LDFlute_susNV_E4_v3_1.wav"
+        },
+        {
+          "name": "A5",
+          "pitch": 81,
+          "minVelocity": 1,
+          "maxVelocity": 80,
+          "ogg": "flute/A5.ogg",
+          "mp3": "flute/A5.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Flute/susvib/LDFlute_susvib_A4_v1_1.wav"
+        },
+        {
+          "name": "A5-f",
+          "pitch": 81,
+          "minVelocity": 81,
+          "maxVelocity": 127,
+          "ogg": "flute/A5-f.ogg",
+          "mp3": "flute/A5-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Flute/susNV/LDFlute_susNV_A4_v3_1.wav"
+        },
+        {
+          "name": "C6",
+          "pitch": 84,
+          "minVelocity": 1,
+          "maxVelocity": 80,
+          "ogg": "flute/C6.ogg",
+          "mp3": "flute/C6.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Flute/susvib/LDFlute_susvib_C5_v1_1.wav"
+        },
+        {
+          "name": "C6-f",
+          "pitch": 84,
+          "minVelocity": 81,
+          "maxVelocity": 127,
+          "ogg": "flute/C6-f.ogg",
+          "mp3": "flute/C6-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Flute/susNV/LDFlute_susNV_C5_v2_1.wav"
+        },
+        {
+          "name": "E6",
+          "pitch": 88,
+          "minVelocity": 1,
+          "maxVelocity": 80,
+          "ogg": "flute/E6.ogg",
+          "mp3": "flute/E6.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Flute/susvib/LDFlute_susvib_E5_v1_1.wav"
+        },
+        {
+          "name": "E6-f",
+          "pitch": 88,
+          "minVelocity": 81,
+          "maxVelocity": 127,
+          "ogg": "flute/E6-f.ogg",
+          "mp3": "flute/E6-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Flute/susNV/LDFlute_susNV_E5_v2_1.wav"
+        },
+        {
+          "name": "A6",
+          "pitch": 93,
+          "minVelocity": 1,
+          "maxVelocity": 80,
+          "ogg": "flute/A6.ogg",
+          "mp3": "flute/A6.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Flute/susvib/LDFlute_susvib_A5_v1_1.wav"
+        },
+        {
+          "name": "A6-f",
+          "pitch": 93,
+          "minVelocity": 81,
+          "maxVelocity": 127,
+          "ogg": "flute/A6-f.ogg",
+          "mp3": "flute/A6-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Flute/susNV/LDFlute_susNV_A5_v3_1.wav"
+        },
+        {
+          "name": "C7",
+          "pitch": 96,
+          "minVelocity": 1,
+          "maxVelocity": 80,
+          "ogg": "flute/C7.ogg",
+          "mp3": "flute/C7.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Flute/susvib/LDFlute_susvib_C6_v1_1.wav"
+        },
+        {
+          "name": "C7-f",
+          "pitch": 96,
+          "minVelocity": 81,
+          "maxVelocity": 127,
+          "ogg": "flute/C7-f.ogg",
+          "mp3": "flute/C7-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Flute/susNV/LDFlute_susNV_C6_v1_1.wav"
+        }
+      ]
+    },
+    "cello": {
+      "name": "University of Iowa Solo Cello",
+      "source": "https://theremin.music.uiowa.edu/MIS-Pitches-2012/MISCello2012.html",
+      "license": "University of Iowa MIS",
+      "licenseUrl": "https://theremin.music.uiowa.edu/MIS.html",
+      "attribution": "University of Iowa Electronic Music Studios, cello performed by Yoo-Jung Chang (2012).",
+      "processing": "Bowed solo cello recordings from all four strings. Trimmed, tuned, level-balanced, sustained with crossfades and encoded as 44.1 kHz Ogg Vorbis and MP3.",
+      "notice": "cello/LICENSE.txt",
+      "range": [36, 80],
+      "samples": [
+        {
+          "name": "C2",
+          "pitch": 36,
+          "minVelocity": 1,
+          "maxVelocity": 127,
+          "ogg": "cello/C2.ogg",
+          "mp3": "cello/C2.mp3",
+          "sourceFile": "https://theremin.music.uiowa.edu/sound%20files/MIS%20Pitches%20-%202014/Strings/Cello/Cello.arco.ff.sulC.C2.stereo.aif"
+        },
+        {
+          "name": "Eb2",
+          "pitch": 39,
+          "minVelocity": 1,
+          "maxVelocity": 127,
+          "ogg": "cello/Eb2.ogg",
+          "mp3": "cello/Eb2.mp3",
+          "sourceFile": "https://theremin.music.uiowa.edu/sound%20files/MIS%20Pitches%20-%202014/Strings/Cello/Cello.arco.ff.sulC.Eb2.stereo.aif"
+        },
+        {
+          "name": "Gb2",
+          "pitch": 42,
+          "minVelocity": 1,
+          "maxVelocity": 127,
+          "ogg": "cello/Gb2.ogg",
+          "mp3": "cello/Gb2.mp3",
+          "sourceFile": "https://theremin.music.uiowa.edu/sound%20files/MIS%20Pitches%20-%202014/Strings/Cello/Cello.arco.ff.sulC.Gb2.stereo.aif"
+        },
+        {
+          "name": "A2",
+          "pitch": 45,
+          "minVelocity": 1,
+          "maxVelocity": 127,
+          "ogg": "cello/A2.ogg",
+          "mp3": "cello/A2.mp3",
+          "sourceFile": "https://theremin.music.uiowa.edu/sound%20files/MIS%20Pitches%20-%202014/Strings/Cello/Cello.arco.ff.sulG.A2.stereo.aif"
+        },
+        {
+          "name": "C3",
+          "pitch": 48,
+          "minVelocity": 1,
+          "maxVelocity": 127,
+          "ogg": "cello/C3.ogg",
+          "mp3": "cello/C3.mp3",
+          "sourceFile": "https://theremin.music.uiowa.edu/sound%20files/MIS%20Pitches%20-%202014/Strings/Cello/Cello.arco.ff.sulG.C3.stereo.aif"
+        },
+        {
+          "name": "D3",
+          "pitch": 50,
+          "minVelocity": 1,
+          "maxVelocity": 127,
+          "ogg": "cello/D3.ogg",
+          "mp3": "cello/D3.mp3",
+          "sourceFile": "https://theremin.music.uiowa.edu/sound%20files/MIS%20Pitches%20-%202014/Strings/Cello/Cello.arco.ff.sulD.D3.stereo.aif"
+        },
+        {
+          "name": "E3",
+          "pitch": 52,
+          "minVelocity": 1,
+          "maxVelocity": 127,
+          "ogg": "cello/E3.ogg",
+          "mp3": "cello/E3.mp3",
+          "sourceFile": "https://theremin.music.uiowa.edu/sound%20files/MIS%20Pitches%20-%202014/Strings/Cello/Cello.arco.ff.sulD.E3.stereo.aif"
+        },
+        {
+          "name": "G3",
+          "pitch": 55,
+          "minVelocity": 1,
+          "maxVelocity": 127,
+          "ogg": "cello/G3.ogg",
+          "mp3": "cello/G3.mp3",
+          "sourceFile": "https://theremin.music.uiowa.edu/sound%20files/MIS%20Pitches%20-%202014/Strings/Cello/Cello.arco.ff.sulD.G3.stereo.aif"
+        },
+        {
+          "name": "A3",
+          "pitch": 57,
+          "minVelocity": 1,
+          "maxVelocity": 127,
+          "ogg": "cello/A3.ogg",
+          "mp3": "cello/A3.mp3",
+          "sourceFile": "https://theremin.music.uiowa.edu/sound%20files/MIS%20Pitches%20-%202014/Strings/Cello/Cello.arco.ff.sulA.A3.stereo.aif"
+        },
+        {
+          "name": "C4",
+          "pitch": 60,
+          "minVelocity": 1,
+          "maxVelocity": 127,
+          "ogg": "cello/C4.ogg",
+          "mp3": "cello/C4.mp3",
+          "sourceFile": "https://theremin.music.uiowa.edu/sound%20files/MIS%20Pitches%20-%202014/Strings/Cello/Cello.arco.ff.sulA.C4.stereo.aif"
+        },
+        {
+          "name": "D4",
+          "pitch": 62,
+          "minVelocity": 1,
+          "maxVelocity": 127,
+          "ogg": "cello/D4.ogg",
+          "mp3": "cello/D4.mp3",
+          "sourceFile": "https://theremin.music.uiowa.edu/sound%20files/MIS%20Pitches%20-%202014/Strings/Cello/Cello.arco.ff.sulA.D4.stereo.aif"
+        },
+        {
+          "name": "E4",
+          "pitch": 64,
+          "minVelocity": 1,
+          "maxVelocity": 127,
+          "ogg": "cello/E4.ogg",
+          "mp3": "cello/E4.mp3",
+          "sourceFile": "https://theremin.music.uiowa.edu/sound%20files/MIS%20Pitches%20-%202014/Strings/Cello/Cello.arco.ff.sulA.E4.stereo.aif"
+        },
+        {
+          "name": "G4",
+          "pitch": 67,
+          "minVelocity": 1,
+          "maxVelocity": 127,
+          "ogg": "cello/G4.ogg",
+          "mp3": "cello/G4.mp3",
+          "sourceFile": "https://theremin.music.uiowa.edu/sound%20files/MIS%20Pitches%20-%202014/Strings/Cello/Cello.arco.ff.sulA.G4.stereo.aif"
+        },
+        {
+          "name": "Bb4",
+          "pitch": 70,
+          "minVelocity": 1,
+          "maxVelocity": 127,
+          "ogg": "cello/Bb4.ogg",
+          "mp3": "cello/Bb4.mp3",
+          "sourceFile": "https://theremin.music.uiowa.edu/sound%20files/MIS%20Pitches%20-%202014/Strings/Cello/Cello.arco.ff.sulA.Bb4.stereo.aif"
+        },
+        {
+          "name": "C5",
+          "pitch": 72,
+          "minVelocity": 1,
+          "maxVelocity": 127,
+          "ogg": "cello/C5.ogg",
+          "mp3": "cello/C5.mp3",
+          "sourceFile": "https://theremin.music.uiowa.edu/sound%20files/MIS%20Pitches%20-%202014/Strings/Cello/Cello.arco.ff.sulA.C5.stereo.aif"
+        },
+        {
+          "name": "D5",
+          "pitch": 74,
+          "minVelocity": 1,
+          "maxVelocity": 127,
+          "ogg": "cello/D5.ogg",
+          "mp3": "cello/D5.mp3",
+          "sourceFile": "https://theremin.music.uiowa.edu/sound%20files/MIS%20Pitches%20-%202014/Strings/Cello/Cello.arco.ff.sulA.D5.stereo.aif"
+        },
+        {
+          "name": "E5",
+          "pitch": 76,
+          "minVelocity": 1,
+          "maxVelocity": 127,
+          "ogg": "cello/E5.ogg",
+          "mp3": "cello/E5.mp3",
+          "sourceFile": "https://theremin.music.uiowa.edu/sound%20files/MIS%20Pitches%20-%202014/Strings/Cello/Cello.arco.ff.sulA.E5.stereo.aif"
+        },
+        {
+          "name": "Ab5",
+          "pitch": 80,
+          "minVelocity": 1,
+          "maxVelocity": 127,
+          "ogg": "cello/Ab5.ogg",
+          "mp3": "cello/Ab5.mp3",
+          "sourceFile": "https://theremin.music.uiowa.edu/sound%20files/MIS%20Pitches%20-%202014/Strings/Cello/Cello.arco.ff.sulA.Ab5.stereo.aif"
         }
       ]
     }

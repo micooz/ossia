@@ -9,19 +9,18 @@ sources. The bundled bank works offline without the preparation toolchain.
 """
 
 import argparse
-import hashlib
 import json
 import shutil
 import subprocess
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-import imageio_ffmpeg
 import numpy as np
 import soundfile as sf
 
+from sample_files import RATE, fetch, write_sample
+
 AUDIO = Path(__file__).resolve().parents[2] / "packages/ui/public/audio"
-RATE = 44100
 MULDJORD = "MuldjordKit SFZ+FLAC-20201018"
 PEARL = "BLACK_PEARL_2023_repack"
 SOURCES = [
@@ -77,15 +76,6 @@ KIT = [
 LAYERS = [(1, 53, -8), (54, 95, -3.5), (96, 127, 0)]
 
 
-def fetch(path, url, sha256):
-    if not path.exists():
-        subprocess.run(["curl", "-fLsS", "--retry", "2", "-o", path, url], check=True)
-    with path.open("rb") as stream:
-        if hashlib.file_digest(stream, "sha256").hexdigest() != sha256:
-            raise ValueError(f"Source checksum mismatch for {path}")
-    return path
-
-
 def encode(source, destination, level):
     data, rate = sf.read(source, always_2d=True)
     if rate != RATE or data.shape[1] not in (1, 2):
@@ -100,51 +90,7 @@ def encode(source, destination, level):
     fade = min(len(data) // 10, RATE)
     data[-fade:] *= np.cos(np.linspace(0, np.pi / 2, fade))[:, None] ** 2
 
-    # Use one PCM input for both codecs and fixed Ogg serials on repeated runs.
-    subprocess.run(
-        [
-            imageio_ffmpeg.get_ffmpeg_exe(),
-            "-loglevel",
-            "error",
-            "-f",
-            "f32le",
-            "-ar",
-            str(RATE),
-            "-ac",
-            str(data.shape[1]),
-            "-i",
-            "pipe:0",
-            "-bitexact",
-            "-c:a",
-            "libvorbis",
-            "-q:a",
-            "8",
-            destination.with_suffix(".ogg"),
-            "-bitexact",
-            "-c:a",
-            "libmp3lame",
-            "-q:a",
-            "0",
-            destination.with_suffix(".mp3"),
-        ],
-        input=data.astype("<f4").tobytes(),
-        check=True,
-    )
-    for suffix in (".ogg", ".mp3"):
-        path = destination.with_suffix(suffix)
-        decoded, rate = sf.read(path, always_2d=True)
-        # MP3 decoders can retain a partial frame of trailing padding.
-        padding = 1152 if suffix == ".mp3" else 0
-        if (
-            rate != RATE
-            or decoded.shape[1] != data.shape[1]
-            or not 0 <= len(decoded) - len(data) <= padding
-            or not np.isfinite(decoded).all()
-            or not 0.01 < np.max(np.abs(decoded)) < 1
-        ):
-            raise ValueError(
-                f"Invalid encoded sample {path} {decoded.shape} vs {data.shape} peak {np.max(np.abs(decoded))}"
-            )
+    write_sample(data, destination)
 
 
 def prepare(cache, work):

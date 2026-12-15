@@ -1,0 +1,7 @@
+University of Iowa Solo Cello
+University of Iowa Electronic Music Studios, cello performed by Yoo-Jung Chang (2012).
+https://theremin.music.uiowa.edu/MIS-Pitches-2012/MISCello2012.html
+University of Iowa MIS
+https://theremin.music.uiowa.edu/MIS.html
+Bowed solo cello recordings from all four strings. Trimmed, tuned, level-balanced, sustained with crossfades and encoded as 44.1 kHz Ogg Vorbis and MP3.
+Individual recording URLs are listed in manifest.json.

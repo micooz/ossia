@@ -190,8 +190,7 @@ Ossia stores your score library, imported originals, and version history locally
 
 ### Instrument sounds
 
-Piano works offline out of the box. Open **Library → Sounds** in the desktop window to download guitar, violin, ukulele or drums. Preview a downloaded sound even when it is switched off. Use the trash button to remove its files.
-
+Ossia includes a piano sound that works offline. To enable other instrument sounds as needed, open **Library → Sounds** in the desktop window.
 Playback and WAV export identify any sounds you need to download or enable. Your part assignments stay in place. MIDI export works without the samples.
 
 ### Updates
@@ -275,15 +274,16 @@ Ossia is made possible by open-source software and its community. Thanks to thes
 
 ### Data and audio samples
 
-| Resource                                                                                                                                                      | Use                                                                 | License                                                                   |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| [Tesseract tessdata](https://github.com/tesseract-ocr/tessdata)                                                                                               | Optional English and Simplified Chinese language data for Audiveris | [Apache-2.0](https://github.com/tesseract-ocr/tessdata/blob/main/LICENSE) |
-| [Salamander Grand Piano V2](https://freepats.zenvoid.org/Piano/acoustic-grand-piano.html) by Alexander Holm                                                   | Piano samples                                                       | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)                 |
-| [Meta Nylon Guitar](https://github.com/facebookincubator/Meta-open-sound)                                                                                     | Guitar samples                                                      | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)             |
-| [FreePats Ukulele](https://freepats.zenvoid.org/GuitarFamily/ukulele.html)                                                                                    | Ukulele samples                                                     | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)             |
-| [FluidR3 GM Violin (MIDI.js Soundfonts)](https://github.com/gleitz/midi-js-soundfonts/blob/044fab8e1456bfafc5776e86dfd6bb8697149aef/FluidR3_GM/violin-ogg.js) | Violin samples                                                      | [CC BY 3.0 US](https://creativecommons.org/licenses/by/3.0/us/)           |
-| [FreePats MuldjordKit](https://freepats.zenvoid.org/Percussion/acoustic-drum-kit.html#MuldjordKit)                                                            | Acoustic drum kit samples                                           | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)                 |
-| [AVL Drumkits Black Pearl](https://www.bandshed.net/avldrumkits/)                                                                                             | Acoustic drum kit samples                                           | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)           |
+| Resource                                                                                                             | Use                                                                 | License                                                                   |
+| -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| [Tesseract tessdata](https://github.com/tesseract-ocr/tessdata)                                                      | Optional English and Simplified Chinese language data for Audiveris | [Apache-2.0](https://github.com/tesseract-ocr/tessdata/blob/main/LICENSE) |
+| [Salamander Grand Piano V2](https://freepats.zenvoid.org/Piano/acoustic-grand-piano.html) by Alexander Holm          | Piano samples                                                       | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)                 |
+| [Meta Nylon Guitar](https://github.com/facebookincubator/Meta-open-sound)                                            | Guitar samples                                                      | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)             |
+| [FreePats Ukulele](https://freepats.zenvoid.org/GuitarFamily/ukulele.html)                                           | Ukulele samples                                                     | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)             |
+| [VSCO 2 Community Edition](https://versilian-studios.com/vsco-community/)                                            | Solo violin and flute samples                                       | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)             |
+| [University of Iowa Musical Instrument Samples](https://theremin.music.uiowa.edu/MIS-Pitches-2012/MISCello2012.html) | Solo cello samples                                                  | [University of Iowa MIS](https://theremin.music.uiowa.edu/MIS.html)       |
+| [FreePats MuldjordKit](https://freepats.zenvoid.org/Percussion/acoustic-drum-kit.html#MuldjordKit)                   | Acoustic drum kit samples                                           | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)                 |
+| [AVL Drumkits Black Pearl](https://www.bandshed.net/avldrumkits/)                                                    | Acoustic drum kit samples                                           | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)           |
 
 See the [sample manifest](packages/ui/public/audio/manifest.json) for attribution and processing details.
 

@@ -25,7 +25,7 @@ test('sounds support preview, cancellation, offline re-enable and confirmed dele
       let cancelled = false;
       bridge.invoke = async (command: string, args: Record<string, string>) => {
         if (command === 'management_sounds')
-          return ['piano', 'guitar', 'violin', 'ukulele', 'drums'].map((instrument) => {
+          return Object.keys(banks).map((instrument) => {
             const bank = banks[instrument];
             const pack = packs.findLast((entry: { id: string }) => entry.id === instrument);
             const guitar = instrument === 'guitar';
@@ -91,6 +91,10 @@ test('sounds support preview, cancellation, offline re-enable and confirmed dele
   const toggle = page.getByRole('switch', { name: '启用吉他音色' });
   const preview = page.getByRole('button', { name: '试听 吉他' });
   await expect(page.getByRole('switch', { name: '启用钢琴音色' })).toBeDisabled();
+  for (const label of ['长笛', '大提琴']) {
+    await expect(page.getByRole('switch', { name: `启用${label}音色` })).not.toBeChecked();
+    await expect(page.getByRole('button', { name: `试听 ${label}` })).toBeDisabled();
+  }
   await expect(preview).toBeDisabled();
   await toggle.click();
   await expect(toggle).toBeChecked();

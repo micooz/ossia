@@ -38,5 +38,35 @@
     "sha256": "39f11253c1a35cd0e72320cc5b15cd34d7496bf278a7e6d3a6a7053ced36aeff",
     "file": "ossia-sound-drums-181d39a42f8bbae4.zip",
     "tag": "v0.3.2"
+  },
+  {
+    "id": "violin",
+    "revision": "b720a5eaa63f0e20",
+    "digest": "b720a5eaa63f0e200208851db8c75aa923f080cc491b990f692c6903b24a69dc",
+    "unpacked": 27264355,
+    "size": 26958696,
+    "sha256": "462a65b8749f0c2b30f50457327d8edbde63a40b601d4e1175fbb7eb26873c77",
+    "file": "ossia-sound-violin-b720a5eaa63f0e20.zip",
+    "tag": "v0.3.4"
+  },
+  {
+    "id": "flute",
+    "revision": "5dee1a15104040d2",
+    "digest": "5dee1a15104040d2f68409db5eb5fb4a3f080ebd216a5999cfc8cadf66725537",
+    "unpacked": 14349921,
+    "size": 14244481,
+    "sha256": "b4ec551e4abb1923b81fac98d0878c5819308258ccf43b634ec93d01fa9d09e8",
+    "file": "ossia-sound-flute-5dee1a15104040d2.zip",
+    "tag": "v0.3.4"
+  },
+  {
+    "id": "cello",
+    "revision": "d597f00c14ee9d5d",
+    "digest": "d597f00c14ee9d5d5dc8cb97777edc82f3cbb0e17e24571ad0c0e825302ff1bd",
+    "unpacked": 12174935,
+    "size": 11979468,
+    "sha256": "0a6e775d00414919a3e78dc5a2c6d12512ac9ca3495b7a4d57f317a26fdda136",
+    "file": "ossia-sound-cello-d597f00c14ee9d5d.zip",
+    "tag": "v0.3.4"
   }
 ]

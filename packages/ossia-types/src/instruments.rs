@@ -166,6 +166,8 @@ pub enum SampleInstrument {
     Piano,
     Guitar,
     Violin,
+    Cello,
+    Flute,
     Ukulele,
     Drums,
 }
@@ -176,6 +178,8 @@ impl SampleInstrument {
         Self::Piano,
         Self::Guitar,
         Self::Violin,
+        Self::Cello,
+        Self::Flute,
         Self::Ukulele,
         Self::Drums,
     ];
@@ -196,6 +200,8 @@ impl SampleInstrument {
             Self::Piano => "piano",
             Self::Guitar => "guitar",
             Self::Violin => "violin",
+            Self::Cello => "cello",
+            Self::Flute => "flute",
             Self::Ukulele => "ukulele",
             Self::Drums => "drums",
         }
@@ -214,6 +220,8 @@ pub fn sample_for_name(name: &str) -> Option<SampleInstrument> {
         | "古典吉他"
         | "木吉他" => Some(SampleInstrument::Guitar),
         "violin" | "小提琴" => Some(SampleInstrument::Violin),
+        "cello" | "violoncello" | "大提琴" => Some(SampleInstrument::Cello),
+        "flute" | "长笛" => Some(SampleInstrument::Flute),
         "piano" | "acoustic grand" | "acoustic grand piano" | "钢琴" => {
             Some(SampleInstrument::Piano)
         }
@@ -227,6 +235,8 @@ pub fn sample_for_program(program: u8) -> Option<SampleInstrument> {
         0..=7 => Some(SampleInstrument::Piano),
         24 | 25 => Some(SampleInstrument::Guitar),
         40 => Some(SampleInstrument::Violin),
+        42 => Some(SampleInstrument::Cello),
+        73 => Some(SampleInstrument::Flute),
         _ => None,
     }
 }

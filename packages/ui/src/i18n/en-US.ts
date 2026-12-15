@@ -330,6 +330,8 @@ export const enUS = {
   samplePiano: 'Piano',
   sampleGuitar: 'Guitar',
   sampleViolin: 'Violin',
+  sampleCello: 'Cello',
+  sampleFlute: 'Flute',
   sampleDrums: 'Drum Kit',
   sampleUkulele: 'Ukulele',
   playbackUnavailable: 'Playback unavailable',

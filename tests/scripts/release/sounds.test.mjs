@@ -18,6 +18,9 @@ const audio = new URL('../../../packages/ui/public/audio/', import.meta.url);
 
 vi.mock('cos-nodejs-sdk-v5', () => ({ default: vi.fn() }));
 
+// Each release check compresses and verifies the real sound libraries.
+vi.setConfig({ testTimeout: 30_000 });
+
 test('pre-publication stages only new sound packs and verifies existing objects on retry', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'ossia-sounds-'));
   const targets = [...new Map(soundReleases().map((r) => [r.id, r])).values()];

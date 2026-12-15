@@ -30,7 +30,7 @@ fn recognizes_only_supported_names_and_programs() {
         program_sample_instrument(40),
         Some(SampleInstrument::Violin)
     );
-    assert_eq!(program_sample_instrument(73), None);
+    assert_eq!(program_sample_instrument(72), None);
     assert_eq!(
         select_sample_instrument(Some("Guitar"), Some(29)),
         SampleInstrument::Piano
@@ -47,10 +47,27 @@ fn recognizes_only_supported_names_and_programs() {
         select_sample_instrument(Some("ukulele"), Some(24)),
         SampleInstrument::Ukulele
     );
-    assert_eq!(
-        select_sample_instrument(Some("flute"), Some(73)),
-        SampleInstrument::Piano
-    );
+}
+
+#[test]
+fn chamber_instruments_resolve_by_name_and_program_without_changing_other_banks() {
+    for (program, names, key) in [
+        (42, ["Cello", "大提琴", "violoncello"], "cello"),
+        (73, ["Flute", "长笛", " FLUTE "], "flute"),
+    ] {
+        let bank = program_sample_instrument(program).unwrap();
+        assert_eq!(bank.catalog_key(), key);
+        assert_eq!(select_sample_instrument(Some("Piano"), Some(program)), bank);
+        for name in names {
+            assert_eq!(named_sample_instrument(name), Some(bank));
+            assert_eq!(select_sample_instrument(Some(name), None), bank);
+        }
+        assert!(bank.compatible_with(SampleInstrument::Violin));
+        assert!(!bank.compatible_with(SampleInstrument::Drums));
+    }
+    for other in [41, 43, 72, 74, 75] {
+        assert_eq!(program_sample_instrument(other), None);
+    }
 }
 
 #[test]

@@ -296,8 +296,18 @@ pub(crate) fn preview(config: &Config, instrument: SampleInstrument) -> Result<V
             }
         }
     } else {
-        for (i, pitch) in [60, 64, 67, 72, 71, 67, 64, 62, 60].into_iter().enumerate() {
-            note(pitch, i as f64 * 0.46, if i == 8 { 0.86 } else { 0.43 }, 90);
+        let root = match instrument {
+            SampleInstrument::Cello => 48,
+            SampleInstrument::Flute => 72,
+            _ => 60,
+        };
+        for (i, interval) in [0, 4, 7, 12, 11, 7, 4, 2, 0].into_iter().enumerate() {
+            note(
+                root + interval,
+                i as f64 * 0.46,
+                if i == 8 { 0.86 } else { 0.43 },
+                90,
+            );
         }
     }
     let hash = ContentHash::of(instrument.catalog_key().as_bytes());

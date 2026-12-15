@@ -6,6 +6,8 @@ export const soundNames: Record<SampleInstrument, MessageKey> = {
   piano: 'samplePiano',
   guitar: 'sampleGuitar',
   violin: 'sampleViolin',
+  cello: 'sampleCello',
+  flute: 'sampleFlute',
   ukulele: 'sampleUkulele',
 };
 
