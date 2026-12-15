@@ -61,12 +61,12 @@
   },
   {
     "id": "cello",
-    "revision": "d597f00c14ee9d5d",
-    "digest": "d597f00c14ee9d5d5dc8cb97777edc82f3cbb0e17e24571ad0c0e825302ff1bd",
-    "unpacked": 12174935,
-    "size": 11979468,
-    "sha256": "0a6e775d00414919a3e78dc5a2c6d12512ac9ca3495b7a4d57f317a26fdda136",
-    "file": "ossia-sound-cello-d597f00c14ee9d5d.zip",
+    "revision": "262459ac7616f67f",
+    "digest": "262459ac7616f67fc83fd7553dcfd733f6b81c1c52d1bc5576689dff94fa9c89",
+    "unpacked": 12402181,
+    "size": 12172260,
+    "sha256": "8aeb9a691db53817fdf43b65e4da5bea84a70ba9d16233ee59b8d5408d81f854",
+    "file": "ossia-sound-cello-262459ac7616f67f.zip",
     "tag": "v0.3.4"
   },
   {

@@ -572,3 +572,41 @@ fn managed_render_lists_unavailable_banks_and_keeps_piano_independent() {
     let piano = playback(vec![note(SampleInstrument::Piano)]);
     assert!(render_wav(&piano, &audio_root(), &context).is_ok());
 }
+
+#[test]
+fn bowed_cello_sustains_do_not_repeat_the_recorded_release() {
+    let root = audio_root();
+    let catalog: serde_json::Value =
+        serde_json::from_slice(&std::fs::read(root.join("manifest.json")).unwrap()).unwrap();
+    let mut swells = Vec::new();
+    for entry in catalog["instruments"]["cello"]["samples"]
+        .as_array()
+        .unwrap()
+    {
+        let pitch = entry["pitch"].as_u64().unwrap() as u8;
+        let note = PlaybackNote {
+            instrument: SampleInstrument::Cello,
+            unpitched: None,
+            duration_seconds: 6.0,
+            ..stroke(pitch, 80, 0.)
+        };
+        let samples = render_strokes(&root, vec![note]);
+        // Ignore the initial bow attack. A loop must not fade to the recorded
+        // release and jump back to full sustain within a few hundred ms.
+        let levels = samples[..6 * 44100 * 2]
+            .chunks_exact(4410 * 2)
+            .skip(8)
+            .map(|chunk| chunk.iter().map(|v| f64::from(*v).powi(2)).sum::<f64>())
+            .collect::<Vec<_>>();
+        if levels
+            .windows(4)
+            .any(|w| w[1..].iter().any(|level| *level > 8.0 * w[0]))
+        {
+            swells.push(pitch);
+        }
+    }
+    assert!(
+        swells.is_empty(),
+        "repeated cello swells at MIDI keys {swells:?}"
+    );
+}

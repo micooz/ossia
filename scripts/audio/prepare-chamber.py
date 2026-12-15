@@ -144,6 +144,21 @@ def tune(data, key, plucked=False):
     )
 
 
+def before_release(data):
+    # The Iowa takes include a change in bow pressure and room decay.
+    # Stop at the first departure from the body of the note, before
+    # correlating waveforms. Phase alone cannot distinguish a quiet tail.
+    block = RATE // 10
+    power = np.mean(
+        data[: len(data) // block * block].reshape(-1, block * 2) ** 2, axis=1
+    )
+    body = np.median(power[len(power) // 4 : len(power) // 2])
+    for i in range(len(power) // 2, len(power)):
+        if power[i] < body / 2 or power[i] > body * 2:
+            return data[: i * block]
+    return data
+
+
 def sustain(data, frames):
     if len(data) >= frames:
         return data[:frames].copy()
@@ -185,6 +200,8 @@ def process(source, bank, key, low, target):
         active = np.flatnonzero(envelope > np.percentile(envelope, 95) * 0.012)
         data = data[max(0, active[0] * block - RATE // 250) : active[-1] * block]
         data = tune(data, key)
+        if bank == "cello":
+            data = before_release(data)
         length = 10 if bank in ORCHESTRA else (15 if bank == "violin" else 12)
         data = sustain(data, RATE * length)
         gain_window = RATE * 2
