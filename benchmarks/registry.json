@@ -132,7 +132,7 @@
       "path": "benchmarks/cases/midi/performance_meter.py",
       "kind": "diagnostic",
       "coverage": "Replays retained Beat This! activations and compares candidate and notation-grid beats and barlines against ASAP performance annotations.",
-      "limits": "Constant annotated meter only. Measures the inferred grid before quantization and export. Requires matching retained activations."
+      "limits": "Uncertain beat positions exclude affected bars from span diagnostics. Measures the inferred grid before quantization and export. Requires matching retained activations."
     },
     "written-piano": {
       "path": "benchmarks/cases/midi/written_score.py",

@@ -10,6 +10,23 @@ from quality import Note, assigned, remap_drums, score_grid, verify_route, notat
 
 
 class QualityTests(unittest.TestCase):
+    def test_compound_sixteenth_grid_includes_uncertain_beat_times(self):
+        with TemporaryDirectory() as temp:
+            path = Path(temp) / "m.mid"
+            ref = Path(temp) / "ref"
+            ref.write_text("0\t0\tdb,6/16\n0.375\t0.375\tbR\n0.75\t0.75\tdb\n")
+            midi = mido.MidiFile(ticks_per_beat=480)
+            track = midi.add_track()
+            track.append(mido.MetaMessage("time_signature", numerator=6, denominator=16))
+            track.append(mido.MetaMessage("end_of_track", time=721))
+            midi.save(path)
+            scores = score_grid(ref, path)
+            self.assertEqual(scores["beat"]["matched"], 3)
+            self.assertEqual(scores["downbeat"]["f1"], 1)
+            ref.write_text("0\t0\tdb,6/16\n0.375\t0.375\tx\n")
+            with self.assertRaises(ValueError):
+                score_grid(ref, path)
+
     def test_silent_lead_in_precedes_pickup_and_does_not_add_beats(self):
         with TemporaryDirectory() as temp:
             path = Path(temp) / "m.mid"

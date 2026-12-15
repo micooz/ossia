@@ -17,6 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "cases/musicxml"))
 from bar_quality import compare
 from written_score import read_timeline
 from beat_quality import match
+from performance_meter import pulses
 
 
 def written(reference, directory, engine):
@@ -95,8 +96,8 @@ def score_grid(annotations, path, *, pickup=0, offset=None, lead_ticks=0):
     beats, down = [], []
     for line in annotations.read_text().splitlines():
         values = line.split("\t")
-        if len(values) < 3 or values[2].split(",")[0] not in ("b", "db"):
-            continue
+        if len(values) < 3 or values[2].split(",")[0] not in ("b", "db", "bR"):
+            raise ValueError("invalid ASAP beat label")
         beats.append(float(values[0]))
         if values[2].startswith("db"):
             down.append(beats[-1])
@@ -127,9 +128,8 @@ def score_grid(annotations, path, *, pickup=0, offset=None, lead_ticks=0):
             tempo = event.tempo
         elif event.type == "time_signature":
             numerator, denominator = event.numerator, event.denominator
-            step = Fraction(4 * mid.ticks_per_beat, denominator) * (
-                3 if numerator in (6, 9, 12) and denominator == 8 else 1
-            )
+            step = Fraction(4 * mid.ticks_per_beat * numerator,
+                            denominator * pulses(numerator, denominator))
             if tick <= lead_ticks:
                 pulse = lead_ticks + pickup_tick % step
             else:
