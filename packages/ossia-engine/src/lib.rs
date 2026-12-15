@@ -5,6 +5,7 @@ mod cache;
 mod compile;
 mod ossia_notation;
 pub use compile::render_options_hash;
+pub use ossia_notation::synthesize as render_beat_input;
 mod diagnostics;
 mod duet_notation;
 mod musicxml;

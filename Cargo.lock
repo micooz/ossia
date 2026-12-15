@@ -3789,10 +3789,12 @@ name = "ossia-benchmarks"
 version = "0.1.0"
 dependencies = [
  "anyhow",
+ "ossia-engine",
  "ossia-midi-notation",
  "ossia-models",
  "ossia-types",
  "serde_json",
+ "tempfile",
 ]
 
 [[package]]

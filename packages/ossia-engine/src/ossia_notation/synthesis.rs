@@ -5,7 +5,8 @@ use crate::{
 use ossia_midi_notation::Performance;
 use std::path::Path;
 
-pub(super) fn synthesize(
+/// Render the velocity-weighted performance used by MIDI beat detection.
+pub fn synthesize(
     performance: &Performance,
     midi: &[u8],
     samples: Option<&Path>,

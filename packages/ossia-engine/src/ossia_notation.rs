@@ -1,7 +1,7 @@
 mod grid;
 mod source;
 mod synthesis;
-use synthesis::synthesize;
+pub use synthesis::synthesize;
 
 pub(crate) use source::{set_instruments_and_pedal, set_playback_tempos};
 

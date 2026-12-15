@@ -9,9 +9,12 @@ publish = false
 [features]
 copisteria-profile = ["ossia-models/copisteria-profile"]
 homr = ["ossia-models/homr"]
+meter-capture = ["dep:ossia-engine", "dep:tempfile", "ossia-models/local-audio"]
 
 [dependencies]
 anyhow = "1"
+tempfile = { version = "3", optional = true }
+ossia-engine = { path = "../packages/ossia-engine", optional = true }
 ossia-midi-notation = { path = "../packages/ossia-midi-notation" }
 ossia-types = { path = "../packages/ossia-types" }
 serde_json.workspace = true
@@ -30,3 +33,8 @@ required-features = ["homr"]
 [[bin]]
 name = "meter_probe"
 path = "cases/midi/meter_probe.rs"
+
+[[bin]]
+name = "meter_capture"
+path = "cases/midi/meter_capture.rs"
+required-features = ["meter-capture"]
