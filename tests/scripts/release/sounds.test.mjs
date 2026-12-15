@@ -72,17 +72,20 @@ test('pre-publication stages only new sound packs and verifies existing objects 
   }
 });
 
-test('pinned sound packs preserve the complete mappings, recordings and notices', () => {
+test('pinned sound packs preserve the complete mappings, recordings and notices', ({
+  onTestFinished,
+}) => {
+  const dir = mkdtempSync(join(tmpdir(), 'ossia-pinned-'));
+  onTestFinished(() => rmSync(dir, { recursive: true, force: true }));
   const catalog = JSON.parse(readFileSync(new URL('manifest.json', audio), 'utf8'));
   const targets = new Map(soundReleases().map((r) => [r.id, r]));
   assert.ok(!targets.has('piano'));
   assert.deepEqual(
-    buildPacks(),
+    buildPacks(dir),
     [...targets.values()].map((r) => r.file),
   );
   for (const [id, entry] of targets) {
-    const { zip, metadata } = soundPack(id);
-    assert.deepEqual({ ...metadata, tag: entry.tag }, entry);
+    const zip = readFileSync(join(dir, entry.file));
     const files = unzipSync(zip);
     const bank = catalog.instruments[id];
     assert.deepEqual(JSON.parse(Buffer.from(files['manifest.json']).toString()), {
@@ -112,8 +115,10 @@ test('normal releases upload only newly introduced archives', () => {
 test('later releases verify both pinned URLs and reject a changed mirror', async () => {
   const targets = new Map(soundReleases().map((r) => [r.id, r]));
   const sources = new Map();
-  for (const { id, tag, file, revision } of targets.values()) {
-    const { zip } = soundPack(id);
+  for (const entry of targets.values()) {
+    const { id, tag, file, revision } = entry;
+    const { zip, metadata } = soundPack(id);
+    assert.deepEqual({ ...metadata, tag }, entry);
     sources.set(`https://github.com/micooz/ossia/releases/download/${tag}/${file}`, zip);
     sources.set(`${OSSIA_SOURCE}/dependencies/sounds/${id}/${revision}/${file}`, zip);
   }

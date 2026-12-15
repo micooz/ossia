@@ -13,8 +13,7 @@ const lock = fileURLToPath(new URL('./sounds.json', import.meta.url));
 const catalog = JSON.parse(fs.readFileSync(path.join(audio, 'manifest.json'), 'utf8'));
 const sha = (bytes) => createHash('sha256').update(bytes).digest('hex');
 
-/** Build the same ZIP across time zones, platforms and release targets. */
-export function soundPack(id) {
+function readSound(id) {
   const bank = catalog.instruments[id];
   const files = new Map();
   files.set(
@@ -41,8 +40,12 @@ export function soundPack(id) {
     unpacked += bytes.length;
     entries[name] = bytes;
   }
+  return { id, entries, unpacked, digest: contents.digest('hex') };
+}
+
+/** Build the same ZIP across time zones, platforms and release targets. */
+function compressSound({ id, entries, unpacked, digest }) {
   const zip = zipSync(entries, { level: 6, mtime: new Date(2000, 0, 1) });
-  const digest = contents.digest('hex');
   const revision = digest.slice(0, 16);
   return {
     zip,
@@ -58,6 +61,11 @@ export function soundPack(id) {
   };
 }
 
+/** Build one instrument archive and its release metadata. */
+export function soundPack(id) {
+  return compressSound(readSound(id));
+}
+
 /** Preserve old revisions so an existing installation keeps working until the user updates it. */
 export function soundReleases() {
   return JSON.parse(fs.readFileSync(lock, 'utf8'));
@@ -68,8 +76,11 @@ export function buildPacks(output, { tag, refresh = false, releaseOnly = false }
   const releases = fs.existsSync(lock) ? soundReleases() : [];
   const assets = [];
   for (const id of Object.keys(catalog.instruments).filter((id) => id !== 'piano')) {
-    const { zip, metadata } = soundPack(id);
+    const sound = readSound(id);
     const previous = releases.findLast((entry) => entry.id === id);
+    // Check the sources even for reused sounds, but only compress archives we ship.
+    if (releaseOnly && previous?.digest === sound.digest && previous.tag !== tag) continue;
+    const { zip, metadata } = compressSound(sound);
     let current = previous;
     if (previous?.digest !== metadata.digest) {
       if (!refresh || !tag) throw new Error('Refresh sound lock for ' + id);
