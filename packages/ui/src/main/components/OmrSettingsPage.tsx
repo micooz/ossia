@@ -176,11 +176,7 @@ export function OmrSettingsPage({
     <section className="page-section settings-page" aria-labelledby="omr-title">
       <div className="page-intro">
         <h1 id="omr-title">{t('scoreTranscription')}</h1>
-        <p>
-          {t('scoreTranscriptionDescription')}
-          <br />
-          {t('scoreTranscriptionOptional')}
-        </p>
+        <p>{t('scoreTranscriptionDescription')}</p>
       </div>
       <div className="settings-groups">
         <h2 className="settings-divider">

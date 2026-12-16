@@ -475,7 +475,7 @@ export const zhCN: Record<MessageKey, string> = {
   audioTranscriptionModels: '音频转写模型',
   audioAuxiliaryModels: '辅助模型',
   audioDescription:
-    'Ossia 提供下面的模型来优化音频转谱的质量和效率，可以同时配置多个，Agent 会自动使用它们。',
+    '当 Agent 能力不足时，可启用下面的模型来优化音频转谱的质量和效率，可以同时配置多个，Agent 会自动使用它们。',
   audioExperimentalNotice: '此功能目前处于实验性阶段，如遇问题请反馈给开发者。',
   audioReportIssue: '在 GitHub 上反馈问题',
   beatThisEnabled: '启用 Beat This! 拍点检测模型',
@@ -513,9 +513,7 @@ export const zhCN: Record<MessageKey, string> = {
   scoreTranscriptionModels: '乐谱转写模型',
   scoreTranscription: '乐谱识别',
   scoreTranscriptionDescription:
-    'Ossia 提供下面的服务或模型来优化图片、PDF 转谱质量和效率，可以同时配置多个，Agent 会自动使用它们。',
-  scoreTranscriptionOptional:
-    '这些服务或模型是可选的，没有配置时，Agent 将依赖自身能力识别乐谱，可能需要更多时间和花费。',
+    '当 Agent 能力不足时，可启用下面的模型来优化图片、PDF 转谱质量和效率，可以同时配置多个，Agent 会自动使用它们。',
   openScoresInBrowser: '在浏览器中打开我的乐谱',
   myScores: '我的乐谱',
   myScoresDescription: '浏览、搜索和管理保存在本机的乐谱。',

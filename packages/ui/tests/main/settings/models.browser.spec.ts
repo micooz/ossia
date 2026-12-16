@@ -8,6 +8,12 @@ test('Beat This! and Piano Transcription downloads can be enabled and cancelled 
   await mockManagement(page);
   await page.goto('/main.html');
   await page.getByRole('button', { name: '音频转谱', exact: true }).click();
+  await expect(
+    page.getByText(
+      '当 Agent 能力不足时，可启用下面的模型来优化音频转谱的质量和效率，可以同时配置多个，Agent 会自动使用它们。',
+      { exact: true },
+    ),
+  ).toBeVisible();
   const piano = page.getByRole('switch', {
     name: '启用 Piano Transcription (ByteDance) 模型',
   });

@@ -250,7 +250,8 @@ test('new recognition settings default to custom service', async ({ page }) => {
   await expect(page.getByRole('heading', { name: '乐谱识别', exact: true })).toBeVisible();
   await expect(
     page.getByText(
-      '这些服务或模型是可选的，没有配置时，Agent 将依赖自身能力识别乐谱，可能需要更多时间和花费。',
+      '当 Agent 能力不足时，可启用下面的模型来优化图片、PDF 转谱质量和效率，可以同时配置多个，Agent 会自动使用它们。',
+      { exact: true },
     ),
   ).toBeVisible();
   await page.reload();

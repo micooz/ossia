@@ -494,7 +494,7 @@ export const enUS = {
   audioTranscriptionModels: 'Audio transcription models',
   audioAuxiliaryModels: 'Supporting models',
   audioDescription:
-    'Ossia provides the models below to improve the quality and efficiency of audio transcription. You can configure multiple models, and the agent will automatically use them.',
+    'If the agent struggles to transcribe audio, you can enable the models below to improve accuracy and speed. You can configure multiple models, and the agent will use them automatically.',
   audioExperimentalNotice:
     'This feature is experimental. If you encounter any problems, please report them to the developer.',
   audioReportIssue: 'Report an issue on GitHub',
@@ -534,9 +534,7 @@ export const enUS = {
   scoreTranscriptionModels: 'Score transcription models',
   scoreTranscription: 'Score transcription',
   scoreTranscriptionDescription:
-    'Ossia provides the services and models below to improve the quality and efficiency of image and PDF transcription. You can configure multiple options, and the agent will automatically use them.',
-  scoreTranscriptionOptional:
-    'These services and models are optional. Without them, the agent relies on its own capabilities to recognize scores, which may take more time and cost more.',
+    'If the agent struggles to transcribe images or PDFs, you can enable the models below to improve accuracy and speed. You can configure multiple models, and the agent will use them automatically.',
   openScoresInBrowser: 'Open My Scores in browser',
   myScores: 'My scores',
   myScoresDescription: 'Browse, search and manage scores stored on this computer.',
