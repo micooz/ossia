@@ -16,9 +16,9 @@ function score() {
   return playback([measureSpan(1, 0, 1, 10, 50), measureSpan(2, 1, 2, 50, 80)]);
 }
 
-async function point(page: Page, x: number, index = 0) {
+async function point(page: Page, x: number, index = 0, y = 25) {
   const box = (await page.locator('.overlay.interactive').nth(index).boundingBox())!;
-  return { x: box.x + (box.width * x) / 100, y: box.y + (box.height * 25) / 140 };
+  return { x: box.x + (box.width * x) / 100, y: box.y + (box.height * y) / 140 };
 }
 
 test('selecting by endpoints, resizing, cancelling and leaving a loop', async ({ context }) => {
@@ -294,6 +294,7 @@ test('dragging along the lower staff isolates its audio, cursor and saved range,
   await page.mouse.move(top.x, bottom, { steps: 6 });
   await page.mouse.up();
   await expect(toggle).toHaveAttribute('data-tooltip', /Guitar.*1–2/);
+  await page.setViewportSize({ width: 960, height: 720 });
   await page.reload();
   await expect(page.locator('.score-loop rect')).toHaveAttribute('y', '47');
   await expect(page.locator('.score-loop rect')).toHaveAttribute('height', '16');
@@ -301,8 +302,10 @@ test('dragging along the lower staff isolates its audio, cursor and saved range,
   await expect(page.locator('.score-playhead')).toHaveAttribute('y1', '47');
   await expect.poll(() => samples.length).toBeGreaterThan(0);
   expect(samples.every((s) => s.includes('/guitar/'))).toBe(true);
-  await page.mouse.click(top.x, top.y);
-  await page.mouse.click(end.x, bottom);
+  const first = await point(page, 31);
+  await page.mouse.click(first.x, first.y);
+  const last = await point(page, 61, 0, 55);
+  await page.mouse.click(last.x, last.y);
   await expect(page.locator('.score-loop rect')).toHaveAttribute('height', '45');
   await expect.poll(() => samples.some((s) => s.includes('/salamander/'))).toBe(true);
 });
