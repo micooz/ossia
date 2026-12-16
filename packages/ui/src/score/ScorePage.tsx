@@ -460,7 +460,24 @@ function ScoreApp({
     },
     [playback.timeline, playback.audition],
   );
+  const loop = playback.loop;
+  function toggleLoop() {
+    if (!loop.enabled) return;
+    if (!loop.active) {
+      setAnnotationMode(false);
+      setDrawingMode(null);
+    }
+    loop.toggle();
+  }
+  useEffect(() => {
+    if (annotationActive || activeDrawingMode) {
+      if (loop.range) loop.cancel();
+      else if (loop.active) loop.toggle();
+    }
+  }, [annotationActive, activeDrawingMode]);
   useScoreShortcuts({
+    toggleLoop,
+    escapeLoop: loop.active && !annotationActive && !activeDrawingMode ? loop.escape : undefined,
     annotationAvailable,
     annotationMode: annotationActive,
     drawingMode: activeDrawingMode,
@@ -500,6 +517,8 @@ function ScoreApp({
     fullscreen.active;
   const featureToolbar = showFeatureToolbar ? (
     <ScoreFeatureToolbar
+      loop={loop}
+      onToggleLoop={toggleLoop}
       tempo={playback.tempo}
       editing={agentEditing}
       annotationEnabled={annotationActive}

@@ -20,6 +20,7 @@ import type { useScorePlayback } from '../hooks/useScorePlayback.ts';
 import type { useScoreSettings } from '../hooks/useScoreSettings.ts';
 import type { ScoreViewPan } from '../hooks/useScoreViewMemory.ts';
 import type { useSelection } from '../hooks/useSelection.ts';
+import { useTouchOnlyInput } from '../hooks/useTouchOnlyInput.ts';
 import type { useVersionRender } from '../hooks/useVersionRender.ts';
 import type { Api } from '../utils/api.ts';
 import type { ScoreLayout } from '../utils/scoreLayout.ts';
@@ -107,8 +108,9 @@ export function ScorePageHeader({
   const compactVersion = rightWidth < 72;
   const versionLabelWidth = 104;
   const actionWidth = 36;
+  const touchOnly = useTouchOnlyInput();
   const visibleActions =
-    rightWidth >= versionLabelWidth + actionWidth * 4
+    rightWidth >= (touchOnly ? actionWidth : versionLabelWidth) + actionWidth * 4
       ? 4
       : Math.max(
           0,
@@ -409,6 +411,8 @@ export function ScoreWorkspace({
               activeElementIds={playback.activeElementIds}
               playheadElementIds={playback.playheadElementIds}
               playhead={playback.playhead}
+              loop={playback.loop}
+              loopPosition={playback.phase === 'playing' ? playback.position : undefined}
               playbackSystems={playback.timeline?.systems}
               onAuditionNote={onActivateNote}
               onCueMeasure={playback.cueMeasure}
@@ -445,6 +449,8 @@ export function ScoreWorkspace({
             activeElementIds={playback.activeElementIds}
             playheadElementIds={playback.playheadElementIds}
             playhead={playback.playhead}
+            loop={playback.loop}
+            loopPosition={playback.phase === 'playing' ? playback.position : undefined}
             playbackSystems={playback.timeline?.systems}
             onAuditionNote={render && !stale ? onActivateNote : undefined}
             onCueMeasure={playback.cueMeasure}

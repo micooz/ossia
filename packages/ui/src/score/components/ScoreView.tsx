@@ -17,6 +17,8 @@ import { useAnnotationMarquee } from '../hooks/useAnnotationMarquee.ts';
 import type { DrawingController } from '../hooks/useDrawing.ts';
 import { useDrawingInput } from '../hooks/useDrawingInput.ts';
 import type { DrawingMode } from '../hooks/useDrawingInput.ts';
+import { useLoopGesture } from '../hooks/useLoopGesture.ts';
+import type { LoopController } from '../hooks/usePlaybackLoop.ts';
 import { usePlayheadPosition } from '../hooks/usePlayheadPosition.ts';
 import { useScoreAnnotations } from '../hooks/useScoreAnnotations.ts';
 import type { ScoreViewPan } from '../hooks/useScoreViewMemory.ts';
@@ -66,6 +68,8 @@ interface Props {
   activeElementIds?: Set<string>;
   playheadElementIds?: Set<string>;
   playhead?: boolean;
+  loop?: LoopController;
+  loopPosition?: number;
   playbackSystems?: PlaybackSystemSpan[];
   onAuditionNote?: (element: GeometryElement, simultaneous: boolean) => void;
   onCueMeasure?: (page: number, measure: number) => void;
@@ -107,6 +111,8 @@ export function ScoreView({
   activeElementIds = EMPTY_IDS,
   playheadElementIds = EMPTY_IDS,
   playhead = false,
+  loop,
+  loopPosition,
   playbackSystems = EMPTY_SYSTEMS,
   onAuditionNote,
   onCueMeasure,
@@ -121,7 +127,7 @@ export function ScoreView({
 }: Props) {
   const { t } = useI18n();
   const { geometry, error, layouts, missingGeometry, ready } = useScoreViewResources(api, render);
-  const locatedPlayhead = usePlayheadPosition(
+  const lastPlayhead = usePlayheadPosition(
     render.renderKey,
     geometry?.renderKey === render.renderKey ? geometry.pages : EMPTY_PAGES,
     playbackSystems,
@@ -131,6 +137,10 @@ export function ScoreView({
   const pageHosts = useRef(new Map<number, HTMLDivElement>());
   const canvasRef = useRef<HTMLDivElement>(null);
   const drawingInput = useDrawingInput(drawing, drawingMode, penSize, eraserSize, penColor);
+  const locatedPlayhead =
+    loop?.range && playhead && !playheadElementIds.size
+      ? { span: loop.range.first, x: loop.range.first.x0 }
+      : lastPlayhead;
   const [drawingPointer, setDrawingPointer] = useState<{ x: number; y: number } | null>(null);
   const updateDrawingPointer = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (!drawingMode) return;
@@ -264,7 +274,44 @@ export function ScoreView({
     panBy,
     onSelect: chooseTargets,
   });
+  const looping = useLoopGesture(
+    loop,
+    playbackSystems,
+    geometry?.pages,
+    pageHosts,
+    viewport,
+    panBy,
+    canPlay && !canAnnotate,
+  );
+  const previousPosition = useRef<number | undefined>(undefined);
+  useLayoutEffect(() => {
+    const previous = previousPosition.current;
+    previousPosition.current = loopPosition;
+    if (
+      !loop?.range ||
+      loop.preview ||
+      loopPosition === undefined ||
+      previous === undefined ||
+      previous <= loopPosition
+    )
+      return;
+    const first = loop.range.first;
+    const rect = pageHosts.current.get(first.page)?.getBoundingClientRect();
+    const box = geometry?.pages.find((page) => page.page === first.page)?.viewBox;
+    const view = viewport.current?.getBoundingClientRect();
+    if (!rect || !box || !view) return;
+    const scale = rect.width / (box.x1 - box.x0);
+    const x = rect.left + (first.x0 - box.x0) * scale,
+      y =
+        rect.top +
+        ((looping.regions.get(first.page)?.find((row) => row.first)?.y0 ?? first.y0) - box.y0) *
+          scale;
+    const dx = x < view.left || x > view.right ? view.left + 40 - x : 0;
+    const dy = y < view.top || y > view.bottom ? view.top + 80 - y : 0;
+    if (dx || dy) panBy(dx, dy);
+  }, [loopPosition, loop?.range, loop?.preview, geometry, pageHosts, viewport, panBy]);
   const interaction = useRef({
+    looping,
     canSelect,
     canAnnotate,
     canPlay,
@@ -283,6 +330,7 @@ export function ScoreView({
   });
   useLayoutEffect(() => {
     interaction.current = {
+      looping,
       canSelect,
       canAnnotate,
       canPlay,
@@ -331,6 +379,7 @@ export function ScoreView({
         }
         current.dismiss();
         if (event.metaKey || event.ctrlKey) return;
+        if (current.looping.click(event)) return;
         if (current.canPlay) {
           const element = hitElement(pageLayout, point.x, point.y);
           if (
@@ -435,6 +484,10 @@ export function ScoreView({
         className={`score-scroll ${dragging ? 'is-panning' : ''} ${
           modifierDown && !annotate ? 'can-pan' : ''
         } ${annotate ? 'is-annotating' : ''} ${marquee.rect ? 'is-marquee-selecting' : ''} ${drawingMode ? 'is-drawing' : ''} ${drawingMode === 'eraser' || (drawingMode === 'pen' && modifierDown) ? 'is-erasing' : ''}`}
+        onPointerDownCapture={looping.down}
+        onPointerMoveCapture={looping.move}
+        onPointerUpCapture={looping.up}
+        onPointerCancelCapture={looping.cancel}
         onPointerDown={(event) => {
           const result = drawingInput.down(event);
           if (result !== 'ignore') updateDrawingPointer(event);
@@ -519,6 +572,7 @@ export function ScoreView({
                         selectionKeys={selectionKeys}
                         graphicColors={graphicColors}
                         activeElementIds={activeElementIds}
+                        loopRegions={looping.regions.get(page)}
                         playhead={locatedPlayhead?.span.page === page ? locatedPlayhead : null}
                         annotations={annotations}
                         previewTargets={previewTargets}

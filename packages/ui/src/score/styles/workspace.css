@@ -392,3 +392,59 @@
   padding-inline: 0.4rem;
   font-variant-numeric: tabular-nums;
 }
+
+.score-loop path {
+  fill: none;
+  stroke: var(--accent-border);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+[data-loop-edge='start'] .overlay.interactive,
+[data-loop-edge='end'] .overlay.interactive {
+  cursor: ew-resize;
+}
+[data-loop-edge='start'] .score-loop .loop-start,
+[data-loop-edge='end'] .score-loop .loop-end {
+  stroke-width: 3;
+}
+.score-loop-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.score-loop-hint {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 6px 12px;
+  font-size: 0.82rem;
+  text-align: center;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+  border-radius: 12px;
+  pointer-events: none;
+  animation: hide-loop-hint 3s forwards;
+}
+@keyframes hide-loop-hint {
+  0%,
+  90% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .score-loop-hint {
+    animation-timing-function: step-end;
+  }
+}

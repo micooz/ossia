@@ -6,16 +6,18 @@ import {
   Pause,
   Play,
   Pencil,
+  Repeat,
   RotateCcw,
   SquareDashedMousePointer,
 } from 'lucide-react';
-import { useState, type RefObject } from 'react';
+import { useEffect, useState, type RefObject } from 'react';
 
 import type { DrawingColor } from '../../generated/protocol.ts';
 import { useI18n } from '../../i18n.tsx';
 import type { MessageKey } from '../../i18n.tsx';
 import type { DrawingMode } from '../hooks/useDrawingInput.ts';
 import type { PlaybackPhase, useScorePlayback } from '../hooks/useScorePlayback.ts';
+import { useTouchOnlyInput } from '../hooks/useTouchOnlyInput.ts';
 import { resolveAnnotationModifier } from '../utils/annotationInput.ts';
 import { DRAWING_COLORS, DRAWING_PALETTE, ERASER_SIZES, PEN_SIZES } from '../utils/drawing.ts';
 import { TempoControls } from './TempoControls.tsx';
@@ -33,6 +35,8 @@ export function ScoreFeatureToolbar({
   annotationEnabled,
   annotationAvailable,
   onToggleAnnotation,
+  loop,
+  onToggleLoop,
   tempo,
   playbackPhase,
   playbackAvailable,
@@ -58,6 +62,8 @@ export function ScoreFeatureToolbar({
   annotationEnabled: boolean;
   annotationAvailable: boolean;
   onToggleAnnotation: () => void;
+  loop: ReturnType<typeof useScorePlayback>['loop'];
+  onToggleLoop: () => void;
   tempo: ReturnType<typeof useScorePlayback>['tempo'];
   playbackPhase: PlaybackPhase;
   playbackAvailable: boolean;
@@ -108,12 +114,48 @@ export function ScoreFeatureToolbar({
         : playing
           ? t('playbackPauseTooltip')
           : t('playbackPlayTooltip'));
+  const range = loop.range;
+  const loopLabel = t('loopPlayback');
+  const staff = range?.staffRange;
+  const scope = staff
+    ? (loop.staffName ??
+      t('loopStaff', {
+        number: staff.top === staff.bottom ? staff.top + 1 : `${staff.top + 1}–${staff.bottom + 1}`,
+      }))
+    : null;
+  const loopStatus = range
+    ? (scope ? loopLabel + ' · ' + scope : loopLabel) +
+      ' · ' +
+      t(range.first === range.last ? 'measure' : 'loopMeasures', {
+        start: range.first.measureStart,
+        end: range.last.measureEnd,
+      })
+    : loopLabel;
+  const touchOnly = useTouchOnlyInput();
+  const loopHint =
+    loop.staves.size > 1 && !loop.anchor
+      ? t('loopStaffHint')
+      : touchOnly
+        ? t(loop.anchor ? 'loopTouchEndHint' : 'loopTouchHint')
+        : t(loop.anchor ? 'loopEndHint' : 'loopHint');
+  const choosing = loop.active && (!range || !!loop.anchor);
+  const [hintVisible, setHintVisible] = useState(false);
+  useEffect(() => {
+    if (!choosing) return;
+    setHintVisible(true);
+    const timeout = window.setTimeout(() => setHintVisible(false), 3000);
+    return () => window.clearTimeout(timeout);
+  }, [choosing, loop.anchor]);
   const playbackDisabled = editing || !playbackAvailable || loading;
   return (
     <div
       className={`score-feature-toolbar${floating ? ' is-floating' : ''}`}
       aria-label={t('scoreTools')}
-      data-panel-open={tempoOpen ? !editing && playbackAvailable : !!sizingMode && drawingAvailable}
+      data-panel-open={
+        tempoOpen
+          ? !editing && playbackAvailable
+          : (!!sizingMode && drawingAvailable) || (choosing && hintVisible)
+      }
     >
       <button
         type="button"
@@ -121,7 +163,9 @@ export function ScoreFeatureToolbar({
         aria-label={playbackDisabled ? playbackTooltip : playbackLabel}
         aria-pressed={playing}
         aria-disabled={playbackDisabled}
-        data-tooltip={playbackTooltip}
+        data-tooltip={
+          !playing && !playbackDisabled && range ? t('loopPlayTooltip') : playbackTooltip
+        }
         onClick={() => {
           if (!playbackDisabled) onTogglePlayback();
         }}
@@ -134,6 +178,32 @@ export function ScoreFeatureToolbar({
           <Play aria-hidden="true" size={17} fill="currentColor" strokeWidth={1.8} />
         )}
       </button>
+      <button
+        type="button"
+        className="score-feature-toggle score-loop-toggle"
+        aria-label={loopLabel}
+        aria-keyshortcuts="L"
+        aria-pressed={loop.active}
+        aria-disabled={!loop.enabled}
+        data-tooltip={
+          loop.enabled
+            ? loopStatus + ' (L)'
+            : playbackDisabled
+              ? playbackTooltip
+              : t('measureRangeUnavailable')
+        }
+        onClick={onToggleLoop}
+      >
+        <Repeat size={17} aria-hidden="true" />
+      </button>
+      <span role="status" className="score-loop-status">
+        {loop.active ? (loop.anchor || !range ? loopHint : loopStatus) : ''}
+      </span>
+      {choosing && hintVisible && !tempoOpen && (
+        <span key={loop.anchor ? 'end' : 'start'} className="score-loop-hint" aria-hidden="true">
+          {loopHint}
+        </span>
+      )}
       <TempoControls
         tempo={tempo}
         disabled={editing || !playbackAvailable}

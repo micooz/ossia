@@ -13,6 +13,8 @@ interface ScoreShortcutOptions {
   playbackPhase: string;
   setAnnotationMode: Dispatch<SetStateAction<boolean>>;
   setDrawingMode: Dispatch<SetStateAction<DrawingMode>>;
+  toggleLoop: () => void;
+  escapeLoop?: () => void;
   toggleMetronome: () => void;
   togglePlayback: () => Promise<void>;
   clearPlaybackHighlight: () => void;
@@ -32,12 +34,38 @@ export function useScoreShortcuts({
   playbackPhase,
   setAnnotationMode,
   setDrawingMode,
+  toggleLoop,
+  escapeLoop,
   toggleMetronome,
   togglePlayback,
   clearPlaybackHighlight,
   seekMeasure,
   auditionAdjacent,
 }: ScoreShortcutOptions) {
+  useEffect(() => {
+    if (!playbackEnabled) return;
+    const handle = (e: KeyboardEvent) => {
+      if (
+        e.defaultPrevented ||
+        e.isComposing ||
+        e.repeat ||
+        e.ctrlKey ||
+        e.metaKey ||
+        e.altKey ||
+        e.shiftKey ||
+        isEditableKeyboardTarget(e.target) ||
+        document.querySelector('dialog[open], [data-radix-popper-content-wrapper]')
+      )
+        return;
+      const action =
+        e.key === 'Escape' ? escapeLoop : e.key.toLowerCase() === 'l' ? toggleLoop : undefined;
+      if (!action) return;
+      e.preventDefault();
+      action();
+    };
+    document.addEventListener('keydown', handle);
+    return () => document.removeEventListener('keydown', handle);
+  }, [playbackEnabled, toggleLoop, escapeLoop]);
   useEffect(() => {
     if (!annotationAvailable) {
       setAnnotationMode(false);

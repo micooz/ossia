@@ -13,6 +13,7 @@ import type {
   SelectionTarget,
 } from '../../generated/protocol.ts';
 import { useI18n } from '../../i18n.tsx';
+import type { LoopRegions } from '../hooks/useLoopGesture.ts';
 import { annotationColor } from '../utils/annotationColors.ts';
 import { annotationOccurrences, draftOccurrences } from '../utils/annotationGeometry.ts';
 import type { Api } from '../utils/api.ts';
@@ -45,6 +46,7 @@ interface Props {
   selectionKeys: Set<string>;
   graphicColors: ReadonlyMap<string, string>;
   activeElementIds: Set<string>;
+  loopRegions?: LoopRegions;
   playhead: { span: PlaybackSystemSpan; x: number } | null;
   annotations: SelectionAnnotation[];
   previewTargets: SelectionTarget[] | undefined;
@@ -76,6 +78,7 @@ export const ScoreSheet = memo(function ScoreSheet({
   selectionKeys,
   graphicColors,
   activeElementIds,
+  loopRegions,
   playhead,
   annotations,
   previewTargets,
@@ -193,6 +196,7 @@ export const ScoreSheet = memo(function ScoreSheet({
       ) : null,
     [annotations, draftActive, previewBoxes, previewTargets, displayLayout, actions, page, zoom],
   );
+  const loopRow = loopRegions?.find((row) => row.system === playhead?.span.systemIndex);
   return (
     <>
       {error && (
@@ -224,6 +228,23 @@ export const ScoreSheet = memo(function ScoreSheet({
           if (currentDrawing && interactive) actions.click(displayLayout, event);
         }}
       >
+        {currentDrawing &&
+          loopRegions?.map(({ x0, x1, y0, y1, first, last }, index) => (
+            <g key={index} className="score-loop" pointerEvents="none">
+              <rect
+                x={x0}
+                y={y0}
+                width={x1 - x0}
+                height={y1 - y0}
+                fill="var(--accent)"
+                fillOpacity={0.08}
+              />
+              {first && (
+                <path className="loop-start" d={`M${x0 + 1.15} ${y0} H${x0} V${y1} h1.15`} />
+              )}
+              {last && <path className="loop-end" d={`M${x1 - 1.15} ${y0} H${x1} V${y1} h-1.15`} />}
+            </g>
+          ))}
         {selectedRegions.map(({ bounds }, index) => (
           <rect
             key={index}
@@ -257,8 +278,8 @@ export const ScoreSheet = memo(function ScoreSheet({
             strokeWidth={(3 * (box.x1 - box.x0)) / BASE_PAGE_WIDTH}
             x1={playhead.x}
             x2={playhead.x}
-            y1={playhead.span.y0}
-            y2={playhead.span.y1}
+            y1={loopRow?.y0 ?? playhead.span.y0}
+            y2={loopRow?.y1 ?? playhead.span.y1}
           />
         )}
         {showHitBoxes &&
