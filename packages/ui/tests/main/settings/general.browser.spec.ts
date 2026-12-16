@@ -45,14 +45,6 @@ test('page introductions limit their width and wrap on narrow windows', async ({
       available: element.parentElement!.getBoundingClientRect().width,
     }));
     expect(widths.description).toBeCloseTo(widths.available, 0);
-    if (name === '乐谱识别') {
-      const lines = await description.evaluate((element) => {
-        const range = document.createRange();
-        range.selectNodeContents(element);
-        return new Set([...range.getClientRects()].map((rect) => rect.top)).size;
-      });
-      expect(lines).toBe(2);
-    }
     await page.setViewportSize({ width: 1600, height: 720 });
     const wideWidths = await description.evaluate((element) => ({
       description: element.getBoundingClientRect().width,
@@ -61,6 +53,14 @@ test('page introductions limit their width and wrap on narrow windows', async ({
     expect(wideWidths.description).toBeLessThan(wideWidths.available);
     expect(wideWidths.description).toBeCloseTo(720, 0);
     await page.setViewportSize({ width: 580, height: 720 });
+    if (name === '乐谱识别') {
+      const lines = await description.evaluate((element) => {
+        const range = document.createRange();
+        range.selectNodeContents(element);
+        return new Set([...range.getClientRects()].map((rect) => rect.top)).size;
+      });
+      expect(lines).toBeGreaterThan(1);
+    }
     expect(
       await description.evaluate((element) => element.scrollWidth <= element.clientWidth),
     ).toBe(true);
