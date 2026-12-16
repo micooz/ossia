@@ -1,20 +1,16 @@
 import { expect, test, type Page } from '@playwright/test';
 
 import {
-  loopAttacks,
-  loopPosition,
-  loopWindow,
-  measureLoop,
-} from '../../src/score/utils/playbackLoop.ts';
-import {
   measureSpan,
   pageWithNotes,
   positionedNote,
   pageWithPlayback,
   playback,
   system,
+  svg,
 } from './playback-fixture.ts';
-import { firstId, secondId } from './score-runtime.ts';
+import { geometry } from './score-runtime-data.ts';
+import { firstId, secondId, mockScoreRuntime } from './score-runtime.ts';
 
 function score() {
   return playback([measureSpan(1, 0, 1, 10, 50), measureSpan(2, 1, 2, 50, 80)]);
@@ -24,43 +20,6 @@ async function point(page: Page, x: number, index = 0) {
   const box = (await page.locator('.overlay.interactive').nth(index).boundingBox())!;
   return { x: box.x + (box.width * x) / 100, y: box.y + (box.height * 25) / 140 };
 }
-
-test('short loop windows preserve held offsets and one hundred exact pass boundaries', () => {
-  const loop = measureLoop(system(1, 1, 1.125), system(1, 1, 1.125));
-  const note = score().notes[0]!;
-  const attacks = loopAttacks(
-    [
-      { ...note, startSeconds: 0.75, durationSeconds: 1 },
-      { ...note, startSeconds: 1 },
-      { ...note, startSeconds: 1.125 },
-    ],
-    loop,
-  );
-  expect(attacks.map((a) => a.offset)).toEqual([0.25, 0]);
-  for (const rate of [0.25, 0.5, 1, 2]) {
-    const events = loopWindow(attacks, loop, 1, 13.5);
-    expect(events).toHaveLength(200);
-    for (const [i, event] of events.entries()) {
-      expect((event.time - 1) / rate).toBe((Math.floor(i / 2) * 0.125) / rate);
-      expect(loopPosition(event.time, loop)).toBe(1);
-    }
-  }
-});
-
-test('fractional measure lengths wrap at the scheduled downbeat across adjacent windows', () => {
-  for (const length of [0.15, 0.23, 1 / 3, 1.875, 3.789]) {
-    const span = system(1, 3.9876, 3.9876 + length);
-    const loop = measureLoop(span, span);
-    const until = loop.start + 100 * (loop.end - loop.start);
-    const events = [];
-    for (let from = loop.start; from < until; from += 0.18) {
-      events.push(...loopWindow([span], loop, from, Math.min(until, from + 0.18)));
-    }
-    expect(events).toHaveLength(100);
-    expect(events.every(({ time }) => loopPosition(time, loop) === loop.start)).toBe(true);
-    expect(events.every(({ time }) => loopPosition(time + 0.001, loop) > loop.start)).toBe(true);
-  }
-});
 
 test('selecting by endpoints, resizing, cancelling and leaving a loop', async ({ context }) => {
   const { page } = await pageWithPlayback(context, score());
@@ -346,4 +305,73 @@ test('dragging along the lower staff isolates its audio, cursor and saved range,
   await page.mouse.click(end.x, bottom);
   await expect(page.locator('.score-loop rect')).toHaveAttribute('height', '45');
   await expect.poll(() => samples.some((s) => s.includes('/salamander/'))).toBe(true);
+});
+
+test('redrawing a full loop from its bracket keeps only the two inner staves after reload', async ({
+  page,
+  context,
+}) => {
+  const timeline = score();
+  const spans = timeline.systems;
+  const layout = geometry([], undefined, 1);
+  const sheet = layout.pages[0]!;
+  sheet.regions = [];
+  for (const span of spans) {
+    span.y1 = 66;
+    for (let staffIndex = 0; staffIndex < 5; staffIndex++) {
+      const y = 20 + staffIndex * 10;
+      sheet.regions.push({
+        systemIndex: 0,
+        locator: {
+          staffIndex,
+          measureStart: span.measureStart,
+          measureEnd: span.measureEnd,
+          voice: null,
+        },
+        bounds: { x0: span.x0, x1: span.x1, y0: y, y1: y + 4 },
+      });
+    }
+  }
+  const group = timeline.groups[0]!,
+    note = timeline.notes[0]!;
+  timeline.groups = Array.from({ length: 5 }, (_, staffIndex) => ({
+    ...group,
+    staffIndex,
+    partId: String(staffIndex),
+    pitches: [60 + staffIndex],
+    elementIds: [String(staffIndex)],
+  }));
+  timeline.notes = timeline.groups.map((g) => ({
+    ...note,
+    partId: g.partId!,
+    pitch: g.pitches[0]!,
+  }));
+  timeline.parts = timeline.notes.map((n) => ({
+    id: n.partId,
+    name: n.partId,
+    instrument: n.instrument,
+  }));
+  await mockScoreRuntime(context, { playback: timeline, svg, pageCount: 1 });
+  await context.route('**/api/v1/renders/*/geometry', (route) => route.fulfill({ json: layout }));
+  await page.goto('/scores?documentId=' + firstId);
+  await page.locator('.score-loop-toggle').click();
+  const box = (await page.locator('.overlay.interactive').boundingBox())!;
+  const move = (x: number, y: number) =>
+    page.mouse.move(box.x + (x * box.width) / 100, box.y + (y * box.height) / 140);
+  const rect = page.locator('.score-loop rect');
+  await move(20, 22);
+  await page.mouse.down();
+  await move(70, 62);
+  await page.mouse.up();
+  await expect(rect).toHaveAttribute('height', '48');
+  await move(10, 42);
+  await page.mouse.down();
+  await move(70, 52);
+  await page.mouse.up();
+  // Staff lines span y=40..44 and 50..54. Each outside edge adds 30% of four units.
+  await expect(rect).toHaveAttribute('y', '38.8');
+  await expect(rect).toHaveAttribute('height', /^16\.4/);
+  await page.reload();
+  await expect(rect).toHaveAttribute('y', '38.8');
+  await expect(rect).toHaveAttribute('height', /^16\.4/);
 });

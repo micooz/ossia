@@ -19,7 +19,7 @@
     "engine:verify": "node scripts/engine/engine.mjs verify",
     "test:scripts": "vp test tests/scripts",
     "test:scripts:portable": "vp test tests/scripts --exclude 'tests/scripts/platform/**'",
-    "test:ui": "pnpm --filter @ossia/ui test",
+    "test:ui": "vp test run packages/ui/tests && pnpm --filter @ossia/ui test",
     "test:ui:native": "pnpm --filter @ossia/ui test:native",
     "verify": "node scripts/verify/verify.mjs",
     "verify:audition": "node scripts/verify/audition-cases.mjs",

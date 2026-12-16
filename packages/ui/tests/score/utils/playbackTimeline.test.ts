@@ -1,11 +1,11 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from 'vite-plus/test';
 
 import {
   auditionMembers,
   groupAt,
   simultaneousGroups,
-} from '../../src/score/utils/playbackTimeline.ts';
-import { playback } from './playback-fixture.ts';
+} from '../../../src/score/utils/playbackTimeline.ts';
+import { playback } from '../playback-data.ts';
 
 test('playhead lookup reads each group once even when grace timing reorders the groups', () => {
   const timeline = playback([]);

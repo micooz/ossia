@@ -1,7 +1,6 @@
 import { expect, test } from '@playwright/test';
 
 import type { ScorePlayback } from '../../src/generated/protocol.ts';
-import { scheduleWindow } from '../../src/score/utils/playbackSchedule.ts';
 import {
   positionedNote,
   rest,
@@ -11,42 +10,6 @@ import {
   pageWithNotes,
 } from './playback-fixture.ts';
 import { firstId, secondId, hash, newer } from './score-runtime.ts';
-
-test('the scheduler includes every note sharing an onset', () => {
-  const notes = [
-    {
-      partId: 'part',
-      instrument: 'piano' as const,
-      pitch: 36,
-      startSeconds: 0,
-      durationSeconds: 1,
-    },
-    {
-      partId: 'part',
-      instrument: 'piano' as const,
-      pitch: 48,
-      startSeconds: 0,
-      durationSeconds: 1,
-    },
-    {
-      partId: 'part',
-      instrument: 'piano' as const,
-      pitch: 64,
-      startSeconds: 0,
-      durationSeconds: 1,
-    },
-    {
-      partId: 'part',
-      instrument: 'piano' as const,
-      pitch: 67,
-      startSeconds: 1,
-      durationSeconds: 1,
-    },
-  ];
-  const window = scheduleWindow(notes, 0, -0.01, 0.2);
-  expect(window.notes.map((note) => note.pitch)).toEqual([36, 48, 64]);
-  expect(window.nextIndex).toBe(3);
-});
 
 test('a refreshed render waits for the current playback to finish', async ({ context }) => {
   const timeline = playback([system(1, 0, 3)]);

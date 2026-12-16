@@ -25,4 +25,6 @@ pnpm test:ui
 pnpm test:ui:native
 ```
 
+From the workspace root, `pnpm test:ui` runs `*.test.ts` unit tests in Node with Vite+, then runs Playwright browser tests. Extra arguments filter the browser suite, so `pnpm test:ui loop.browser.spec.ts` runs all UI unit tests followed by the loop browser tests.
+
 Playwright separates browser and native projects in [`playwright.config.ts`](playwright.config.ts); the native project exercises additional runtime integration.
