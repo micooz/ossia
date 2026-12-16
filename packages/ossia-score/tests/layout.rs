@@ -129,6 +129,45 @@ fn visible_rows_keep_source_staff_indices_even_when_the_total_fits_one_system() 
 }
 
 #[test]
+fn hidden_staves_with_chord_names_resolve_to_the_written_staff_on_each_page() {
+    let source = r#"
+        upper = { c''1 | \pageBreak R1 | }
+        lower = { R1 | d'1 | }
+        \score {
+          <<
+            \new ChordNames \chordmode { c1 | d1 | }
+            \new Staff \with { \RemoveAllEmptyStaves } \upper
+            \new Staff \with { \RemoveAllEmptyStaves } \lower
+          >>
+          \layout { }
+        }
+    "#;
+    let pages = [1, 2].map(|staff| {
+        let mut svg = String::from("<svg viewBox='0 0 100 100'>");
+        for y in 10..=14 {
+            svg += &format!("<line x1='10' x2='50' y1='{y}' y2='{y}'/>");
+        }
+        svg += &format!(
+            "<g data-ossia-kind='ChordName' data-ossia-staff='0' data-ossia-bounds='20 5 22 7'/>
+             <g data-ossia-kind='NoteHead' data-ossia-staff='{staff}' data-ossia-bounds='20 11 21 12'/>
+             <g data-ossia-kind='BarLine' data-ossia-staff='{staff}' data-ossia-bounds='10 10 11 14'/>
+             <g data-ossia-kind='BarLine' data-ossia-staff='{staff}' data-ossia-bounds='49 10 50 14'/></svg>"
+        );
+        svg
+    });
+    let (index, layout) = layout(source, &pages);
+    assert_eq!(layout.pages.len(), 2);
+    for (page, staff, measure, note) in [(1, 0, 1, "c''1"), (2, 1, 2, "d'1")] {
+        let hit = point(&index, &layout, page, 30., 12.).region.unwrap();
+        assert_eq!(hit.locator.staff_index, staff);
+        assert_eq!(hit.locator.measure_start, measure);
+        assert_eq!(hit.spans.len(), 1);
+        let span = &hit.spans[0];
+        assert!(source[span.byte_start..span.byte_end].contains(note));
+    }
+}
+
+#[test]
 fn sequential_variables_share_one_engraved_measure_grid() {
     let (source, pages) = rendered("sequential-variables");
     let (_, layout) = layout(&source, &pages);

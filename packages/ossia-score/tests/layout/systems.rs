@@ -1,5 +1,52 @@
 use super::*;
 
+fn object(kind: &str, staff_index: usize, y: f64) -> SvgObject {
+    SvgObject {
+        note: None,
+        timing: None,
+        ornament: None,
+        kind: kind.into(),
+        bbox: BBox {
+            x0: 20.,
+            y0: y,
+            x1: 21.5,
+            y1: y + 1.,
+        },
+        span: None,
+        staff_index: Some(staff_index),
+        hit_only: false,
+        graphic_id: None,
+        owners: Vec::new(),
+        related: Vec::new(),
+    }
+}
+
+#[test]
+fn normalize_staff_indices_skips_chord_names_and_preserves_source_order() {
+    let mut first = [
+        object("ChordName", 0, 5.),
+        object("MultiMeasureRest", 3, 12.),
+        object("Clef", 3, 12.),
+    ];
+    let mut second = [
+        object("NoteHead", 1, 12.),
+        object("ChordName", 2, 17.),
+        object("TabNoteHead", 4, 22.),
+    ];
+    normalize_staff_indices([first.as_mut_slice(), second.as_mut_slice()].into_iter(), 3);
+    assert_eq!(first.map(|o| o.staff_index), [None, Some(1), Some(1)]);
+    assert_eq!(second.map(|o| o.staff_index), [Some(0), None, Some(2)]);
+}
+
+#[test]
+fn normalize_staff_indices_leaves_incomplete_or_excess_ids_unchanged() {
+    for count in [1, 3] {
+        let mut objects = [object("BarLine", 1, 12.), object("Rest", 3, 22.)];
+        normalize_staff_indices(std::iter::once(objects.as_mut_slice()), count);
+        assert_eq!(objects.map(|o| o.staff_index), [Some(1), Some(3)]);
+    }
+}
+
 #[test]
 fn ledger_line_notes_keep_their_system() {
     let lines = (16..=20)
@@ -15,24 +62,7 @@ fn ledger_line_notes_keep_their_system() {
             anchor: None,
         })
         .collect::<Vec<_>>();
-    let note = SvgObject {
-        note: None,
-        timing: None,
-        ornament: None,
-        kind: "NoteHead".into(),
-        bbox: BBox {
-            x0: 20.,
-            y0: 21.5,
-            x1: 21.5,
-            y1: 22.5,
-        },
-        span: None,
-        staff_index: Some(0),
-        hit_only: false,
-        graphic_id: None,
-        owners: Vec::new(),
-        related: Vec::new(),
-    };
+    let note = object("NoteHead", 0, 21.5);
     let (staff_space, systems) = systems(&lines, &[note], &[StaffKind::Notation], false).unwrap();
     assert_eq!(staff_space, 1.);
     assert_eq!(systems.len(), 1);
@@ -57,25 +87,7 @@ fn staff_ids_outside_the_system_group_fall_back_to_geometry() {
             anchor: None,
         })
         .collect::<Vec<_>>();
-    let note = |staff_index, y| SvgObject {
-        note: None,
-        timing: None,
-        ornament: None,
-        kind: "NoteHead".into(),
-        bbox: BBox {
-            x0: 20.,
-            y0: y,
-            x1: 21.5,
-            y1: y + 1.,
-        },
-        span: None,
-        staff_index: Some(staff_index),
-        hit_only: false,
-        graphic_id: None,
-        owners: Vec::new(),
-        related: Vec::new(),
-    };
-    let notes = [note(2, 21.5), note(3, 51.5)];
+    let notes = [object("NoteHead", 2, 21.5), object("NoteHead", 3, 51.5)];
     let (_, systems) = systems(
         &lines,
         &notes,

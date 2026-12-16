@@ -70,7 +70,18 @@ pub fn build_layout(index: &ScoreIndex, pages: &[SvgPage<'_>]) -> Result<ScoreLa
     let mut occurrences = HashMap::<(u32, u32), usize>::new();
     let staff_kinds: Vec<_> = index.staves.iter().map(|staff| staff.kind).collect();
     let jianpu = crate::is_jianpu_source(index.source());
-    for p in input {
+    let mut parsed: Vec<_> = input.iter().map(|p| read_svg(p.svg, &map)).collect();
+    // A staff may be hidden for an entire page. Resolve engraving IDs once
+    // across the score so the same row keeps its identity after a page turn.
+    systems::normalize_staff_indices(
+        parsed.iter_mut().filter_map(|page| {
+            page.as_mut()
+                .ok()
+                .map(|(_, _, objects)| objects.as_mut_slice())
+        }),
+        staff_kinds.len(),
+    );
+    for (p, parsed_page) in input.into_iter().zip(parsed) {
         let mut page = PageLayout {
             page: p.page,
             view_box: None,
@@ -82,15 +93,12 @@ pub fn build_layout(index: &ScoreIndex, pages: &[SvgPage<'_>]) -> Result<ScoreLa
             reason: None,
             error: None,
         };
-        match read_svg(p.svg, &map) {
+        match parsed_page {
             Err(error) => {
                 page.reason = Some(error.to_string());
                 page.error = Some(error);
             }
-            Ok((view_box, elements, mut objects)) => {
-                if jianpu {
-                    systems::normalize_jianpu_staff_indices(&mut objects, staff_kinds.len());
-                }
+            Ok((view_box, elements, objects)) => {
                 page.view_box = Some(view_box);
                 page.elements = elements;
                 page.objects = objects;

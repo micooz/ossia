@@ -42,20 +42,29 @@ impl SystemGeometry {
     }
 }
 
-pub(super) fn normalize_jianpu_staff_indices(objects: &mut [SvgObject], staff_count: usize) {
+pub(super) fn normalize_staff_indices<'a>(
+    pages: impl Iterator<Item = &'a mut [SvgObject]>,
+    staff_count: usize,
+) {
+    let pages: Vec<_> = pages.collect();
     // ChordNames and other non-pitched contexts can take an interaction staff ID.
     // Only the pitched staves contribute numbers, rests or measure boundaries.
-    let mut pitched: Vec<_> = objects
+    let mut pitched: Vec<_> = pages
         .iter()
+        .flat_map(|page| page.iter())
         .filter(|object| {
-            !object.hit_only && matches!(object.kind.as_str(), "NoteHead" | "Rest" | "BarLine")
+            !object.hit_only
+                && matches!(
+                    object.kind.as_str(),
+                    "NoteHead" | "TabNoteHead" | "Rest" | "MultiMeasureRest" | "BarLine"
+                )
         })
         .filter_map(|object| object.staff_index)
         .collect();
     pitched.sort_unstable();
     pitched.dedup();
     if pitched.len() == staff_count {
-        for object in objects {
+        for object in pages.into_iter().flatten() {
             object.staff_index = object
                 .staff_index
                 .and_then(|staff| pitched.binary_search(&staff).ok());
