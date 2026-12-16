@@ -1,4 +1,5 @@
 import type { PlaybackBeat } from '../../generated/protocol.ts';
+import { loopCycle, loopPosition, type PlaybackLoop } from './playbackLoop.ts';
 
 /** First pulse strictly after a position, including repeated performance measures. */
 export function nextBeat(beats: PlaybackBeat[], position: number) {
@@ -38,6 +39,8 @@ export class Metronome {
     anchor: number;
     rate: number;
     start: number;
+    loop?: PlaybackLoop | null;
+    cycle: number;
   };
 
   constructor(
@@ -61,20 +64,28 @@ export class Metronome {
     this.output.gain.value = value / 100;
   }
 
-  follow(beats: PlaybackBeat[], anchor: number, rate: number, start: number) {
+  follow(
+    beats: PlaybackBeat[],
+    anchor: number,
+    rate: number,
+    start: number,
+    loop?: PlaybackLoop | null,
+  ) {
     const now = this.context.currentTime;
     this.cancelFuture(now);
     if (this.independent) {
-      this.sync = { beats, anchor, rate, start, index: 0 };
+      this.sync = { beats, anchor, rate, start, loop, cycle: 0, index: 0 };
       this.schedule();
       return;
     }
     this.rate = rate;
-    const index = nextBeat(beats, Math.max(start - 0.00001, (now - anchor) * rate - 0.00001));
-    const beat = beats[index];
-    if (beat) {
-      this.sync = { beats, index, anchor, rate, start };
-      this.next = { beat, time: anchor + beat.startSeconds / rate };
+    const position = Math.max(start, (now - anchor) * rate);
+    const cycle = loop ? loopCycle(position, loop) : 0;
+    const index = nextBeat(beats, loopPosition(position, loop) - 0.00001);
+    this.sync = { beats, index, anchor, rate, start, loop, cycle };
+    const pulse = this.linkedPulse();
+    if (pulse) {
+      this.next = pulse;
     } else {
       this.sync = undefined;
       const last = beats.at(-1)!;
@@ -137,10 +148,26 @@ export class Metronome {
     }
   }
 
+  private linkedPulse(): Pulse | undefined {
+    const sync = this.sync!;
+    const { beats, loop, anchor, rate } = sync;
+    let beat = beats[sync.index];
+    if (loop && (!beat || beat.startSeconds >= loop.end)) {
+      sync.index = nextBeat(beats, loop.start - 0.00001);
+      sync.cycle++;
+      beat = beats[sync.index];
+      if (!beat || beat.startSeconds >= loop.end) return;
+    }
+    if (!beat) return;
+    const shift = loop ? sync.cycle * (loop.end - loop.start) : 0;
+    return { beat, time: anchor + (beat.startSeconds + shift) / rate };
+  }
+
   private after({ time, beat }: Pulse): Pulse {
     if (this.sync && !this.independent) {
-      const next = this.sync.beats[++this.sync.index];
-      if (next) return { time: this.sync.anchor + next.startSeconds / this.rate, beat: next };
+      this.sync.index++;
+      const next = this.linkedPulse();
+      if (next) return next;
       this.sync = undefined;
     }
     return {
@@ -157,7 +184,10 @@ export class Metronome {
       // instant, not at the current playhead, which trails the lookahead window.
       if (this.independent && this.sync) {
         const { beats, anchor, rate, start } = this.sync;
-        const position = Math.max(start, (this.next.time - anchor) * rate);
+        const position = loopPosition(
+          Math.max(start, (this.next.time - anchor) * rate),
+          this.sync.loop,
+        );
         this.adoptMeter(beats[Math.max(0, nextBeat(beats, position + 1e-6) - 1)]!);
       }
       const pulse = this.next;

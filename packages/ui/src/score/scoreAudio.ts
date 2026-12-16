@@ -68,6 +68,7 @@ interface Voice {
   when: number;
   envelope?: { end: number; release: number; level: number };
   stopAt?: number;
+  boundary?: { fade: GainNode; time: number };
   choke?: { group: ChokeGroup; part: string; fade: GainNode; start?: number };
 }
 
@@ -222,6 +223,7 @@ export class ScoreAudio {
     exactDuration = false,
     offset = 0,
     attack?: Attack,
+    boundary?: number,
   ) {
     const generation = this.generation;
     const state = this.loaded ?? (await this.load([instrument]));
@@ -264,8 +266,15 @@ export class ScoreAudio {
           voice.choke = { group, part, fade: state.context.createGain() };
         }
       }
-      if (voice.choke) gain.connect(voice.choke.fade).connect(state.master);
-      else gain.connect(state.master);
+      let output: AudioNode = gain;
+      if (voice.choke) output = gain.connect(voice.choke.fade);
+      if (boundary !== undefined) {
+        const fade = state.context.createGain();
+        output = output.connect(fade);
+        voice.boundary = { fade, time: boundary };
+        this.fadeBoundary(voice, when);
+      }
+      output.connect(state.master);
       source.start(when, sampleOffset);
       if (!oneShot) {
         voice.envelope = { end: when + length, release, level };
@@ -278,6 +287,7 @@ export class ScoreAudio {
         source.disconnect();
         gain.disconnect();
         voice.choke?.fade.disconnect();
+        voice.boundary?.fade.disconnect();
       };
     }
   }
@@ -296,6 +306,14 @@ export class ScoreAudio {
     }
   }
 
+  // Cap both release tails and ungated percussion without cutting the waveform abruptly.
+  private fadeBoundary(voice: Voice, now: number) {
+    const { fade, time } = voice.boundary!;
+    fade.gain.cancelScheduledValues(now);
+    fade.gain.setValueAtTime(1, Math.max(now, time - 0.005));
+    fade.gain.linearRampToValueAtTime(0, Math.max(now, time));
+  }
+
   /** Keep sounding attacks at their original pitch and move only their release. */
   retime(now: number, ratio: number) {
     this.generation++;
@@ -304,6 +322,10 @@ export class ScoreAudio {
         voice.source.stop();
         this.voices.delete(voice);
         continue;
+      }
+      if (voice.boundary && voice.boundary.time > now) {
+        voice.boundary.time = now + (voice.boundary.time - now) * ratio;
+        this.fadeBoundary(voice, now);
       }
       const choke = voice.choke;
       if (choke?.start !== undefined) {
@@ -340,6 +362,7 @@ export class ScoreAudio {
       voice.source.disconnect();
       voice.gain.disconnect();
       voice.choke?.fade.disconnect();
+      voice.boundary?.fade.disconnect();
       this.voices.delete(voice);
     }
   }
