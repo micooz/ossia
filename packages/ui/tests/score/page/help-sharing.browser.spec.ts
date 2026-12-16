@@ -18,7 +18,7 @@ test('score header opens the help dialog and returns focus to the score', async 
   await expect(dialog.getByRole('heading', { name: '播放' })).toBeVisible();
   await expect(dialog.getByRole('heading', { name: '标注' })).toBeVisible();
   await expect(dialog.getByRole('heading', { name: '视图' })).toBeVisible();
-  await expect(dialog.locator('.help-row')).toHaveCount(17);
+  await expect(dialog.locator('.help-row')).toHaveCount(18);
   await expect(dialog.getByText('选中并试听该音符。')).toBeVisible();
   await expect(dialog.getByText('试听该时刻所有发声的音符，适合听和弦。')).toBeVisible();
   await expect(dialog.getByText('标注单个元素。')).toBeVisible();
@@ -29,19 +29,26 @@ test('score header opens the help dialog and returns focus to the score', async 
     .locator('.help-row dd')
     .evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().left));
   expect(Math.max(...descriptionLefts) - Math.min(...descriptionLefts)).toBeLessThan(0.5);
-  const [speed, metronome, ...keys] = await dialog.locator('.help-trigger').allTextContents();
-  expect([speed, metronome]).toEqual(['播放速度', '节拍器']);
-  expect(keys.slice(0, 4)).toEqual(['点击音符', '← / →', 'Alt + 点击音符', 'Space']);
-  expect(keys[4]).toBe('E');
-  expect(keys[5]).toBe('点击元素');
-  expect(keys[6]).toBe('框选');
-  expect(keys[7]).toMatch(/^(Command|Ctrl) \+ 点击\/框选$/);
-  expect(keys[8]).toBe('Esc');
-  expect(keys[9]).toMatch(/^(Command|Ctrl) \+ 拖拽$/);
-  expect(keys[10]).toMatch(/^(Command|Ctrl) \+ 滚轮$/);
-  expect(keys.slice(11, 13)).toEqual(['D', 'R']);
-  expect(keys[13]).toMatch(/^(Command|Ctrl) \+ 绘画$/);
-  expect(keys[14]).toBe('Esc');
+  await expect(dialog.locator('.help-trigger')).toHaveText([
+    'Space',
+    '点击音符',
+    '← / →',
+    'L',
+    '播放速度',
+    '节拍器',
+    'Alt + 点击音符',
+    /^(Command|Ctrl) \+ 拖拽$/,
+    /^(Command|Ctrl) \+ 滚轮$/,
+    'E',
+    '点击元素',
+    '框选',
+    /^(Command|Ctrl) \+ 点击\/框选$/,
+    'Esc',
+    'D',
+    'R',
+    /^(Command|Ctrl) \+ 绘画$/,
+    'Esc',
+  ]);
 
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
@@ -222,15 +229,16 @@ test('touch-only input hides tooltips and shows touch gestures in help', async (
 
     await page.getByRole('button', { name: '帮助', exact: true }).click();
     const dialog = page.getByRole('dialog', { name: '帮助' });
-    await expect(dialog.locator('.help-row')).toHaveCount(8);
+    await expect(dialog.locator('.help-row')).toHaveCount(9);
     expect(await dialog.locator('.help-trigger').allTextContents()).toEqual([
+      '点击音符',
+      '循环播放',
       '播放速度',
       '节拍器',
-      '点击音符',
-      '点击元素',
-      '框选',
       '单指拖动',
       '双指捏合',
+      '点击元素',
+      '框选',
       '手指或触控笔',
     ]);
     await expect(dialog.getByRole('heading', { name: '视图' })).toBeVisible();

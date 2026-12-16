@@ -27,30 +27,20 @@ export function ScoreHelpDialog() {
     {
       heading: 'helpPlayback',
       rows: [
-        { trigger: t('tempoTitle'), description: 'helpTempo' },
-        { trigger: t('metronome'), description: 'helpMetronome' },
+        { trigger: 'Space', description: 'helpPlaybackToggle', desktopOnly: true },
         { trigger: t('helpTriggerNoteClick'), description: 'helpPlaybackClick' },
         { trigger: '← / →', description: 'helpPlaybackNavigate', desktopOnly: true },
+        {
+          trigger: touchOnly ? t('loopPlayback') : 'L',
+          description: touchOnly ? 'helpLoopTouch' : 'helpLoopPlayback',
+        },
+        { trigger: t('tempoTitle'), description: 'helpTempo' },
+        { trigger: t('metronome'), description: 'helpMetronome' },
         {
           trigger: t('helpTriggerChordClick'),
           description: 'helpPlaybackChordClick',
           desktopOnly: true,
         },
-        { trigger: 'Space', description: 'helpPlaybackToggle', desktopOnly: true },
-      ],
-    },
-    {
-      heading: 'helpAnnotation',
-      rows: [
-        { trigger: 'E', description: 'helpAnnotationToggle', desktopOnly: true },
-        { trigger: t('helpTriggerClickElement'), description: 'helpAnnotationClickElement' },
-        { trigger: t('helpTriggerBoxSelect'), description: 'helpAnnotationBoxSelect' },
-        {
-          trigger: t('helpTriggerModifierGroup', { modifier }),
-          description: 'helpAnnotationMulti',
-          desktopOnly: true,
-        },
-        { trigger: 'Esc', description: 'helpAnnotationDismiss', desktopOnly: true },
       ],
     },
     {
@@ -68,6 +58,20 @@ export function ScoreHelpDialog() {
         },
         { trigger: t('helpTriggerTouchPan'), description: 'helpViewTouchPan', touchOnly: true },
         { trigger: t('helpTriggerTouchZoom'), description: 'helpViewTouchZoom', touchOnly: true },
+      ],
+    },
+    {
+      heading: 'helpAnnotation',
+      rows: [
+        { trigger: 'E', description: 'helpAnnotationToggle', desktopOnly: true },
+        { trigger: t('helpTriggerClickElement'), description: 'helpAnnotationClickElement' },
+        { trigger: t('helpTriggerBoxSelect'), description: 'helpAnnotationBoxSelect' },
+        {
+          trigger: t('helpTriggerModifierGroup', { modifier }),
+          description: 'helpAnnotationMulti',
+          desktopOnly: true,
+        },
+        { trigger: 'Esc', description: 'helpAnnotationDismiss', desktopOnly: true },
       ],
     },
     {
