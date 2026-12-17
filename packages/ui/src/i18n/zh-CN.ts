@@ -9,7 +9,7 @@ export const zhCN: Record<MessageKey, string> = {
   skillsMine: '我的技能',
   skillsAdded: '已添加',
   skillsDescription:
-    '技能可以帮助 Agent 更有效率地完成任务，点击下方内置技能查看演示案例。你也可以自定义技能打磨专属工作流。',
+    '技能可以帮助 Agent 更有效率地完成任务，当 Agent 知道怎么做时，技能不是必须的。你可以自定义技能打磨专属工作流。',
   skillsMineAgentHint: 'Agent 会自动使用这里的技能。你也可以让 Agent 创建、修改、删除、启停技能。',
   skillsEditAgentHint: '可以让 Agent 替你总结、修改、优化技能。',
   skillsTitle: '技能名称',
@@ -22,8 +22,6 @@ export const zhCN: Record<MessageKey, string> = {
   skillsCreate: '找谱与导入',
   skillsCreateNotice: '在「乐谱识别」中开启任意模型服务，可加速图片和 PDF 乐谱导入。',
   skillsTranscribe: '扒谱',
-  skillsTranscribeNotice:
-    '从音频扒谱需开启「音频转谱」模型服务。根据画面扒谱需 Agent 支持视频分析。',
   skillsViewImage: '查看大图',
   skillsPreviousPage: '上一页',
   skillsNextPage: '下一页',

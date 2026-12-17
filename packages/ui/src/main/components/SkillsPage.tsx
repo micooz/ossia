@@ -330,9 +330,6 @@ export function SkillsPage({
               {category === 'create' && (
                 <p className="skills-model-notice">{t('skillsCreateNotice')}</p>
               )}
-              {category === 'transcribe' && (
-                <p className="skills-model-notice">{t('skillsTranscribeNotice')}</p>
-              )}
               <ul className="skills-list">
                 {cases
                   .filter((item) => item.category === category)

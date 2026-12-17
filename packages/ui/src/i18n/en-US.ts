@@ -7,7 +7,7 @@ export const enUS = {
   skillsMine: 'My skills',
   skillsAdded: 'Added',
   skillsDescription:
-    'Skills help agents complete tasks more efficiently. Click a built-in skill below to see a demo. You can also create custom skills to refine your own workflow.',
+    'Skills help agents complete tasks more efficiently. Skills are optional when an agent already knows how to complete the task. You can create custom skills to refine your own workflow.',
   skillsMineAgentHint:
     'Agents automatically use skills here. You can also ask an Agent to create, edit, delete, enable, or disable skills.',
   skillsEditAgentHint: 'You can ask an Agent to summarize, edit, or improve this skill for you.',
@@ -22,8 +22,6 @@ export const enUS = {
   skillsCreateNotice:
     'Enable a model service in Score recognition to speed up importing score images and PDFs.',
   skillsTranscribe: 'Transcribe',
-  skillsTranscribeNotice:
-    'Audio transcription requires an enabled model service. Transcribing from visual cues requires an agent that can analyze video frames.',
   skillsViewImage: 'View full image',
   skillsPreviousPage: 'Previous page',
   skillsNextPage: 'Next page',
