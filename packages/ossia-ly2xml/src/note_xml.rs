@@ -1,4 +1,4 @@
-use super::events::Sound;
+use super::events::{Fraction, Sound};
 use super::notes::{Head, Note};
 use super::write::Xml;
 use super::{invalid_events, Result};
@@ -63,7 +63,11 @@ fn write_note(
             xml.start("pitch", &[])?;
             xml.value("step", pitch.step()?)?;
             if pitch.2 .0 != 0 {
-                xml.value("alter", pitch.2.integer().ok_or_else(invalid_events)?)?;
+                match pitch.2 {
+                    Fraction(n, 1) => xml.value("alter", n)?,
+                    Fraction(n, 2) => xml.value("alter", n as f64 / 2.0)?,
+                    _ => return Err(invalid_events()),
+                }
             }
             xml.value("octave", pitch.1)?;
             xml.end("pitch")?;
@@ -95,12 +99,16 @@ fn write_note(
         let Sound::Pitch(pitch) = &head.sound else {
             return Err(invalid_events());
         };
-        let value = match pitch.2.integer() {
-            Some(-2) => "flat-flat",
-            Some(-1) => "flat",
-            Some(0) => "natural",
-            Some(1) => "sharp",
-            Some(2) => "double-sharp",
+        let value = match pitch.2 {
+            Fraction(-2, 1) => "flat-flat",
+            Fraction(-3, 2) => "three-quarters-flat",
+            Fraction(-1, 1) => "flat",
+            Fraction(-1, 2) => "quarter-flat",
+            Fraction(0, 1) => "natural",
+            Fraction(1, 2) => "quarter-sharp",
+            Fraction(1, 1) => "sharp",
+            Fraction(3, 2) => "three-quarters-sharp",
+            Fraction(2, 1) => "double-sharp",
             _ => {
                 return Err(AppError::unsupported(
                     "MusicXML export does not support this explicit accidental",

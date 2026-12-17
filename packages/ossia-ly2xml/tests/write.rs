@@ -9,7 +9,7 @@ fn pedal_and_dotted_metronome_offsets_apply_to_playback() {
                 "tempo",
                 1,
                 [1, 4],
-                json!(["Swing & sway", [[2, 1, [80, 1], [120, 1]]]]),
+                json!(["Swing & sway", [[2, 1, "80", [120, 1]]]]),
             ),
             event("sustain-event", 3, [1, 8], json!([-1])),
             event("sustain-event", 3, [7, 8], json!([1])),
@@ -86,4 +86,23 @@ fn two_voices_keep_separate_slur_numbers_and_silent_gaps() {
     for forward in nodes(doc.root(), "forward") {
         assert_eq!(texts(forward, "voice"), ["2"]);
     }
+}
+
+#[test]
+fn a_marked_measure_rest_stays_visible_between_rest_groups() {
+    let data = xml(
+        [
+            event("measure-rest", 3, [0, 1], json!([[[2, 1], 0, 0]])),
+            event("measure-rest", 3, [2, 1], json!([[[3, 1], 0, 0]])),
+            event("articulation-event", 3, [2, 1], json!(["fermata"])),
+        ],
+        [5, 1],
+    );
+    let doc = Document::parse(&data).unwrap();
+    assert_eq!(texts(doc.root(), "multiple-rest"), ["2", "2"]);
+    assert_eq!(texts(doc.root(), "fermata"), ["normal"]);
+    assert_eq!(
+        texts(nodes(doc.root(), "measure")[2], "fermata"),
+        ["normal"]
+    );
 }

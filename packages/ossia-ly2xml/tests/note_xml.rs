@@ -97,3 +97,21 @@ fn unknown_articulations_are_reported_with_their_source_anchor() {
     assert_eq!(texts(doc.root(), "miscellaneous-field"), result.warnings);
     assert_eq!(texts(doc.root(), "step"), ["C"]);
 }
+
+#[test]
+fn explicit_quarter_tones_keep_the_accidental_and_exact_pitch() {
+    for (numerator, alter, name) in [
+        (-3, "-1.5", "three-quarters-flat"),
+        (-1, "-0.5", "quarter-flat"),
+        (1, "0.5", "quarter-sharp"),
+        (3, "1.5", "three-quarters-sharp"),
+    ] {
+        let mut n = note(3, [0, 1], 3, [1, 1], 0);
+        n[4][0][2] = json!([numerator, 2]);
+        n[4][3] = json!(true);
+        let data = xml([n], [1, 1]);
+        let doc = Document::parse(&data).unwrap();
+        assert_eq!(texts(doc.root(), "alter"), [alter]);
+        assert_eq!(texts(doc.root(), "accidental"), [name]);
+    }
+}

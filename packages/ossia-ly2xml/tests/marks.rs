@@ -40,7 +40,7 @@ fn unresolved_spanners_report_source_positions_instead_of_dangling_xml() {
         [
             note(3, [0, 1], 0, [1, 1], 0),
             event("glissando", 3, [0, 1], json!([])),
-            event("trill-span-event", 3, [0, 1], json!([-1])),
+            event("trill-span-event", 3, [0, 1], json!([1])),
         ],
         [1, 1],
     );
@@ -52,4 +52,24 @@ fn unresolved_spanners_report_source_positions_instead_of_dangling_xml() {
     let root = Document::parse(std::str::from_utf8(&result.musicxml).unwrap()).unwrap();
     assert!(nodes(root.root(), "glissando").is_empty());
     assert!(nodes(root.root(), "wavy-line").is_empty());
+}
+
+#[test]
+fn restarting_a_trill_closes_the_previous_line_before_the_last_single_note_trill() {
+    let data = xml(
+        [
+            note(3, [0, 1], 0, [1, 2], 1),
+            event("trill-span-event", 3, [0, 1], json!([-1])),
+            note(3, [1, 2], 1, [1, 2], 1),
+            event("trill-span-event", 3, [1, 2], json!([-1])),
+        ],
+        [1, 1],
+    );
+    let doc = Document::parse(&data).unwrap();
+    let notes = nodes(doc.root(), "note");
+    assert_eq!(attrs(notes[0], "wavy-line", "type"), ["start"]);
+    assert_eq!(
+        attrs(notes[1], "wavy-line", "type"),
+        ["stop", "start", "stop"]
+    );
 }

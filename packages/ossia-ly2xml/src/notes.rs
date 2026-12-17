@@ -107,6 +107,20 @@ pub(super) struct Voice {
 }
 
 impl Voice {
+    // Attach after splitting so the mark follows the final tied fragment.
+    pub(super) fn attach_breaths(&mut self, events: &[&Event], warnings: &mut crate::Warnings<'_>) {
+        for event in events.iter().filter(|e| e.kind == "breath") {
+            let previous = self.notes.range_mut(..event.time).next_back();
+            if let Some((_, note)) = previous
+                .filter(|(start, note)| event.grace == 0 && event.time - **start == note.duration)
+            {
+                note.articulations.push(Mark::Articulation("breath-mark"));
+            } else {
+                warnings.omit(event, "a breath without a preceding note");
+            }
+        }
+    }
+
     pub fn staff_at(&self, time: Tick, grace: Tick, home_staff: usize) -> usize {
         self.staff_changes
             .range(..=(time, grace))
@@ -170,11 +184,18 @@ pub(super) fn build_voice(
                         cautionary,
                         articulations,
                         parenthesized,
+                        style,
                     ) = event.fields()?;
                     let key = (sound, &event.position);
                     let (tie_start, tie_stop) = ties.remove(&key).unwrap_or_default();
                     let lines = glisses.remove(&key).unwrap_or_default();
-                    let sound = key.0.resolve(event, source)?;
+                    let sound = match (key.0, style) {
+                        (RawSound::Drum(name), Some(style)) => {
+                            style.resolve(name, event, source)?
+                        }
+                        (raw, None) => raw.resolve(event, source)?,
+                        _ => return Err(invalid_events()),
+                    };
                     representative = Some(*event);
                     let mut candidate = Note::new(ticks(written.0, scale)?, written, false);
                     candidate.grace = (grace != 0).then_some(slash);
@@ -208,6 +229,8 @@ pub(super) fn build_voice(
                             "articulation-event" => {
                                 add_articulation(&mut head.articulations, &art.2, event, warnings);
                             }
+                            "laissez-vibrer-event" => head.articulations.push(Mark::LetRing),
+                            "repeat-tie-event" => head.articulations.push(Mark::RepeatTie),
                             "fingering-event" => head.articulations.push(Mark::finger(&art.2)?),
                             "slur-event" | "phrasing-slur-event" => {
                                 slurs.apply(note, event, &art.0, art.1, art.3)?
@@ -229,7 +252,6 @@ pub(super) fn build_voice(
                         event.kind == "measure-rest",
                     ));
                 }
-                "repeat-tie-event" => return Err(event.fail(source, "explicit repeat ties")),
                 _ => {}
             }
         }
@@ -310,6 +332,16 @@ pub(super) fn build_voice(
                         let (digit,): (u8,) = annotation.fields()?;
                         note.articulations.push(Mark::Finger(digit));
                     }
+                    "laissez-vibrer-event" | "repeat-tie-event" => {
+                        let mark = if annotation.kind == "laissez-vibrer-event" {
+                            Mark::LetRing
+                        } else {
+                            Mark::RepeatTie
+                        };
+                        for head in &mut note.heads {
+                            head.articulations.push(mark);
+                        }
+                    }
                     "tremolo-event" => {
                         let (value,): (u32,) = annotation.fields()?;
                         let division = value.checked_ilog2().ok_or_else(invalid_events)?;
@@ -375,7 +407,6 @@ pub(super) fn build_voice(
         return Err(super::unsupported(source, &[], "a non-adjacent tie"));
     }
     slurs.finish(&mut voice, warnings)?;
-    crate::marks::trill_lines(&mut voice, events, warnings)?;
     crate::graces::attach(&mut voice, events, source, warnings)?;
     Ok(voice)
 }

@@ -10,7 +10,7 @@ pub(super) fn write_attributes(
     part: &Part,
     time: Tick,
     divisions: Option<Tick>,
-    meter: Option<(u32, u32)>,
+    meter: Option<&super::events::TimeSignature>,
     multi_rest: usize,
 ) -> Result<()> {
     let keys = part
@@ -68,10 +68,19 @@ pub(super) fn write_attributes(
             break;
         }
     }
-    if let Some((beats, beat_type)) = meter {
+    if let Some(signature) = meter {
         xml.start("time", &[])?;
-        xml.value("beats", beats)?;
-        xml.value("beat-type", beat_type)?;
+        for (beats, unit) in signature {
+            xml.value(
+                "beats",
+                beats
+                    .iter()
+                    .map(u32::to_string)
+                    .collect::<Vec<_>>()
+                    .join("+"),
+            )?;
+            xml.value("beat-type", unit)?;
+        }
         xml.end("time")?;
     }
     if divisions.is_some() && part.staves.len() > 1 {
@@ -92,7 +101,9 @@ pub(super) fn write_attributes(
                 )))
             }
         };
-        let line = if sign == "TAB" {
+        let line = if let Some(lines) = part.staves[i].drum_lines {
+            i32::from(lines.div_ceil(2))
+        } else if sign == "TAB" {
             5
         } else {
             3 + i32::from(*position) / 2
@@ -117,6 +128,15 @@ pub(super) fn write_attributes(
             xml.value("clef-octave-change", transpose / 7)?;
         }
         xml.end("clef")?;
+    }
+    if divisions.is_some() {
+        for (i, staff) in part.staves.iter().enumerate() {
+            if let Some(lines) = staff.drum_lines.filter(|&lines| lines != 5) {
+                xml.numbered("staff-details", (part.staves.len() > 1).then_some(i + 1))?;
+                xml.value("staff-lines", lines)?;
+                xml.end("staff-details")?;
+            }
+        }
     }
     for (i, tuning) in tunings {
         write_tuning(xml, tuning, (part.staves.len() > 1).then_some(i + 1))?;

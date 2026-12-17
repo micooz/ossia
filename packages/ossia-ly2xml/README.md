@@ -34,7 +34,19 @@ that arbitrary LilyPond markup or engraving overrides survived.
 The converter stores score time as exact rational subdivisions. Each
 nested tuplet retains its own bracket ratio. A note's time modification
 combines all enclosing ratios. Only explicitly nested repeats with
-distinct barlines can open inside another repeat.
+distinct barlines can open inside another repeat. Parallel staves can
+declare the same inner repeat when both boundaries, nesting depth and
+pass counts agree.
+
+Additive time signatures keep their beat groups. Mixed meters emit a
+beats and beat-type pair per component. Fractional units are expressed
+as equivalent integer ratios. Printed metronome counts follow LilyPond's
+precision setting, while playback uses the resolved score tempo.
+
+For percussion, a custom drum style supplies the notehead, display
+position and technique. The pitch table supplies the MIDI key. Multiple
+instruments can share a staff position. The exporter supports one to
+five drum staff lines and rejects unsupported style entries.
 
 A grace group before a skip uses an invisible rest of the skip's duration.
 Terminal grace notes at the last release keep their cursor position and

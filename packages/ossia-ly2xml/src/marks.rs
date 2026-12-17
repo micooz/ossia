@@ -1,4 +1,5 @@
-use crate::events::{Event, RawSound};
+use crate::events::{Event, RawSound, Tick};
+use crate::notes::Voice;
 use crate::write::Xml;
 use crate::{invalid_events, Result};
 use std::collections::BTreeSet;
@@ -6,12 +7,17 @@ use std::collections::HashMap;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub(super) enum Mark {
+    LetRing,
+    RepeatTie,
     Articulation(&'static str),
     Ornament(&'static str),
     Technical(&'static str),
     Fermata(&'static str),
     Finger(u8),
-    TrillLine(&'static str),
+    // BTreeSet order closes an earlier span before opening the next.
+    TrillStop,
+    TrillStart,
+    TrillSingle,
     GlissStop(u8),
     GlissStart(u8),
 }
@@ -23,6 +29,7 @@ impl Mark {
             "staccato" => Articulation("staccato"),
             "staccatissimo" => Articulation("staccatissimo"),
             "tenuto" => Articulation("tenuto"),
+            "espressivo" => Articulation("soft-accent"),
             "accent" => Articulation("accent"),
             "marcato" => Articulation("strong-accent"),
             "portato" => Articulation("detached-legato"),
@@ -58,7 +65,7 @@ pub(super) fn write_marks(xml: &mut Xml, marks: BTreeSet<Mark>) -> Result<()> {
     for mark in marks {
         let next = match mark {
             Articulation(_) => Some("articulations"),
-            Ornament(_) | TrillLine(_) => Some("ornaments"),
+            Ornament(_) | TrillStop | TrillStart | TrillSingle => Some("ornaments"),
             Technical(_) | Finger(_) => Some("technical"),
             _ => None,
         };
@@ -73,9 +80,21 @@ pub(super) fn write_marks(xml: &mut Xml, marks: BTreeSet<Mark>) -> Result<()> {
         }
         match mark {
             Articulation(tag) | Ornament(tag) | Technical(tag) => xml.empty(tag, &[])?,
+            LetRing => xml.empty("tied", &[("type", "let-ring")])?,
+            RepeatTie => {
+                // An incoming printed tie has both ends on this head.
+                // It does not join two attacks in the playback stream.
+                xml.empty("tied", &[("type", "stop")])?;
+                xml.empty("tied", &[("type", "start")])?;
+            }
             Fermata(shape) => xml.value("fermata", shape)?,
             Finger(digit) => xml.value("fingering", digit)?,
-            TrillLine(side) => xml.empty("wavy-line", &[("type", side)])?,
+            TrillStop => xml.empty("wavy-line", &[("type", "stop")])?,
+            TrillStart => xml.empty("wavy-line", &[("type", "start")])?,
+            TrillSingle => {
+                xml.empty("wavy-line", &[("type", "start")])?;
+                xml.empty("wavy-line", &[("type", "stop")])?;
+            }
             GlissStart(number) | GlissStop(number) => xml.empty(
                 "glissando",
                 &[
@@ -112,44 +131,55 @@ pub(super) fn add_articulation(
 }
 
 pub(super) fn trill_lines(
-    voice: &mut crate::notes::Voice,
+    voice: &mut Voice,
     events: &[&Event],
     warnings: &mut crate::Warnings<'_>,
 ) -> Result<()> {
-    let mut start: Option<&Event> = None;
-    for e in events
-        .iter()
-        .copied()
-        .filter(|e| e.kind == "trill-span-event")
-    {
-        let (side,): (i8,) = e.fields()?;
-        if e.grace != 0 || !voice.notes.contains_key(&e.time) {
-            warnings.omit(e, "a trill endpoint without a regular note");
+    let mut start = None;
+    for event in events.iter().filter(|e| e.kind == "trill-span-event") {
+        let (side,): (i8,) = event.fields()?;
+        if event.grace != 0 || !voice.notes.contains_key(&event.time) {
+            warnings.omit(event, "a trill endpoint without a regular note");
             continue;
         }
-        match (side, start) {
-            (-1, None) => start = Some(e),
-            (1, Some(first)) if first.time < e.time => {
-                let marks = &mut voice
-                    .notes
-                    .get_mut(&first.time)
-                    .ok_or_else(invalid_events)?
-                    .articulations;
-                marks.push(Mark::Ornament("trill-mark"));
-                marks.push(Mark::TrillLine("start"));
-                voice
-                    .notes
-                    .get_mut(&e.time)
-                    .ok_or_else(invalid_events)?
-                    .articulations
-                    .push(Mark::TrillLine("stop"));
-                start = None;
-            }
-            _ => warnings.omit(e, "an unmatched trill endpoint"),
+        if !matches!(side, -1 | 1) {
+            return Err(invalid_events());
+        }
+        // LilyPond closes the active trill on the next start, even
+        // without an explicit stop. An open final trill runs to the end.
+        if let Some(from) = start.take() {
+            trill_span(voice, from, event.time)?;
+        } else if side == 1 {
+            warnings.omit(event, "an unmatched trill endpoint");
+        }
+        if side == -1 {
+            start = Some(event.time);
         }
     }
-    if let Some(e) = start {
-        warnings.omit(e, "an unclosed trill line");
+    if let Some(from) = start {
+        let (&last, _) = voice.notes.last_key_value().ok_or_else(invalid_events)?;
+        trill_span(voice, from, last)?;
+    }
+    Ok(())
+}
+
+fn trill_span(voice: &mut Voice, from: Tick, to: Tick) -> Result<()> {
+    let marks = &mut voice
+        .notes
+        .get_mut(&from)
+        .ok_or_else(invalid_events)?
+        .articulations;
+    marks.push(Mark::Ornament("trill-mark"));
+    if from == to {
+        marks.push(Mark::TrillSingle);
+    } else {
+        marks.push(Mark::TrillStart);
+        voice
+            .notes
+            .get_mut(&to)
+            .ok_or_else(invalid_events)?
+            .articulations
+            .push(Mark::TrillStop);
     }
     Ok(())
 }

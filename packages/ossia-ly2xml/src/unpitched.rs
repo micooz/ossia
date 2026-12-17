@@ -82,3 +82,61 @@ pub(super) fn write_instruments(xml: &mut Xml, number: usize, part: &Part) -> Re
     }
     Ok(())
 }
+
+#[derive(Debug, serde::Deserialize)]
+pub(super) struct DrumStyle(String, i8, String, i8, i16);
+
+impl DrumStyle {
+    pub(super) fn resolve(
+        self,
+        name: String,
+        event: &super::events::Event,
+        source: &str,
+    ) -> Result<Sound> {
+        let Self(head, position, sign, direction, key) = self;
+        let unsupported = || event.fail(source, format_args!("this drum style for {name}"));
+        let notehead = match head.as_str() {
+            "default" => "normal",
+            "cross" => "x",
+            "xcircle" => "circle-x",
+            "diamond" => "diamond",
+            "triangle" => "triangle",
+            "mi" => "mi",
+            _ => return Err(unsupported()),
+        };
+        let placement = if direction < 0 { "below" } else { "above" };
+        let technique = match sign.as_str() {
+            "" => None,
+            "open" => Some(("open-string", placement)),
+            "stopped" => Some(("stopped", placement)),
+            _ => return Err(unsupported()),
+        };
+        if name.is_empty()
+            || !name
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_')
+            || UnpitchedSound::musicxml_display(position).is_none()
+        {
+            return Err(unsupported());
+        }
+        let midi = match key {
+            -1 => None,
+            0..=127 => Some((ossia_types::GM_PERCUSSION_CHANNEL, key as u8)),
+            _ => return Err(unsupported()),
+        };
+        let instrument = ossia_types::DrumSound::from_lily(&name)
+            .map(UnpitchedSound::from)
+            .unwrap_or_else(|| UnpitchedSound {
+                id: format!("drum-{name}"),
+                name,
+                name_zh: None,
+            });
+        Ok(Sound::Unpitched(Box::new(Unpitched {
+            instrument,
+            midi,
+            position,
+            notehead,
+            technique,
+        })))
+    }
+}

@@ -87,6 +87,35 @@
           (if (ly:pitch? pitch) (ossia-xml-pitch pitch)
               (ly:event-property event 'drum-type #f)))))
 
+% Preserve the resolved notation and playback key independently. A custom
+% drum table can put several instruments on the same line.
+#(define (ossia-xml-drum-style ctx event sound)
+   (let* ((table (ly:context-property ctx 'drumStyleTable))
+          (spec (and (hash-table? table) (hashq-ref table sound)))
+          (pitches (ly:context-property ctx 'drumPitchTable #f))
+          (pitch (if (hash-table? pitches) (hashq-ref pitches sound)
+                     (assq-ref midiDrumPitches sound))))
+     (cond
+      ((eq? table drums-style) '())
+      ((and (list? spec) (= 3 (length spec)) (integer? (caddr spec))
+            (or (symbol? (car spec)) (null? (car spec)))
+            (or (not (cadr spec)) (symbol? (cadr spec))
+                (and (pair? (cadr spec)) (symbol? (caadr spec)) (integer? (cdadr spec)))))
+       (let ((sign (cadr spec)))
+         (list (list (if (null? (car spec)) 'default (car spec))
+                     (caddr spec)
+                     (if (pair? sign) (car sign) (or sign ""))
+                     (if (pair? sign) (cdr sign) 1)
+                     (if (ly:pitch? pitch) (+ 60 (ly:pitch-semitones pitch)) -1)))))
+      (else (ossia-xml-unsupported ctx event "an invalid drum style entry") '()))))
+
+#(define (ossia-xml-digit ctx event)
+   (let ((digit (or (ly:event-property event 'digit #f)
+                    (string->number (ossia-xml-text (ly:event-property event 'text ""))))))
+     (if (and (and (integer? digit) (exact? digit)) (<= 0 digit 255))
+         digit
+         (begin (ossia-xml-unsupported ctx event "a non-numeric fingering") 0))))
+
 #(define (ossia-xml-note e event)
    (let* ((ctx (ly:translator-context e))
           (sound (ossia-xml-sound event))
@@ -95,16 +124,10 @@
       ((not sound) (ossia-xml-unsupported ctx event "unpitched note"))
       ((not (eq? drums? (symbol? sound)))
        (ossia-xml-unsupported ctx event "a note in the wrong drum or pitched voice"))
-      ((and drums? (not (eq? (ly:context-property ctx 'drumStyleTable) drums-style)))
-       (ossia-xml-unsupported ctx event "a custom drum style"))
-      ((and drums?
-            (not (equal? 5 (assoc-get 'line-count
-                            (ly:context-grob-definition (ly:context-find ctx 'Staff) 'StaffSymbol) 5))))
-       (ossia-xml-unsupported ctx event "drums outside a five-line staff"))
       (else
          (when (ly:event-property event 'ossia-xml-after-grace #f)
            (ossia-xml-emit 'after-grace ctx event))
-         (ossia-xml-emit 'note ctx event sound (ossia-xml-duration event)
+         (apply ossia-xml-emit 'note ctx event sound (ossia-xml-duration event)
           (and (not (zero? (ly:moment-grace (ly:context-current-moment ctx))))
                (equal? (assoc-get 'stroke-style (ly:context-grob-definition ctx 'Flag)) "grace"))
           (ly:event-property event 'force-accidental #f)
@@ -113,11 +136,12 @@
                  (list (car (ly:event-property art 'class))
                        (ly:event-property art 'span-direction 0)
                        (if (ly:in-event-class? art 'fingering-event)
-                           (number->string (ly:event-property art 'digit))
+                           (number->string (ossia-xml-digit ctx art))
                            (ly:event-property art 'articulation-type ""))
                        (format #f "~a" (ly:event-property art 'spanner-id ""))))
                (filter ly:stream-event? (ly:event-property event 'articulations '())))
-          (and drums? (eq? #t (assoc-get 'parenthesized (ly:event-property event 'tweaks '())))))))))
+          (and drums? (eq? #t (assoc-get 'parenthesized (ly:event-property event 'tweaks '()))))
+          (if drums? (ossia-xml-drum-style ctx event sound) '()))))))
 
 #(define ((ossia-xml-rest kind) e event)
    (let ((ctx (ly:translator-context e)))
@@ -275,14 +299,18 @@
       ((ossia-xml-rest 'skip) e event))
      (tie-event . ossia-xml-span)
      (repeat-tie-event . ossia-xml-span)
+     (laissez-vibrer-event . ossia-xml-span)
      ((arpeggio-event e event)
       (let ((direction (assoc-get 'arpeggio-direction (ly:context-grob-definition ctx 'Arpeggio) 0)))
         (ossia-xml-emit 'arpeggio ctx event (if (integer? direction) direction 0))))
      (slur-event . ossia-xml-slur)
      (phrasing-slur-event . ossia-xml-slur)
      ((articulation-event e event)
-      (ossia-xml-emit 'articulation-event (ly:translator-context e) event
-                       (ly:event-property event 'articulation-type "")))
+      (ossia-xml-emit 'articulation-event ctx event
+                      (ly:event-property event 'articulation-type "")))
+     ((multi-measure-articulation-event e event)
+      (ossia-xml-emit 'articulation-event ctx event
+                      (ly:event-property event 'articulation-type "")))
      ((text-script-event e event)
       (ossia-xml-emit 'words ctx event (ossia-xml-text (ly:event-property event 'text ""))
                       (ly:event-property event 'direction 0)))
@@ -293,8 +321,9 @@
      (sostenuto-event . ossia-xml-span)
      (una-corda-event . ossia-xml-span)
      ((glissando-event e event) (ossia-xml-emit 'glissando ctx event))
+     ((breathing-event e event) (ossia-xml-emit 'breath ctx event))
      ((fingering-event e event)
-      (ossia-xml-emit 'fingering-event ctx event (ly:event-property event 'digit)))
+      (ossia-xml-emit 'fingering-event ctx event (ossia-xml-digit ctx event)))
      (tuplet-span-event . ossia-xml-tuplet)
      (sustain-event . ossia-xml-span)
      (absolute-dynamic-event . ossia-xml-dynamic)
@@ -305,7 +334,7 @@
      ((tremolo-event e event)
       (ossia-xml-emit 'tremolo-event (ly:translator-context e) event
                        (ly:event-property event 'tremolo-type)))
-     ((tremolo-span-event e event) ((ossia-xml-reject "alternating tremolo")) e event))
+     ((tremolo-span-event e event) ((ossia-xml-reject "alternating tremolo") e event)))
     (acknowledgers
      ((note-head-interface e head source)
       (hashq-set! ossia-xml-tie-heads head
@@ -313,8 +342,17 @@
      ((glissando-interface e line source)
       (set! ossia-xml-glissandi (cons line ossia-xml-glissandi)))
      ((tie-interface e tie source)
-      (set! ossia-xml-ties (cons tie ossia-xml-ties)))
+      ;; RepeatTie and LaissezVibrerTie are single-note items. Only a
+      ;; spanner has bounds that identify a pair of sounding notes.
+      (when (ly:spanner? tie)
+        (set! ossia-xml-ties (cons tie ossia-xml-ties))))
      ((stem-interface e stem source)
+      ;; Read overrides before engraving resolves automatic directions.
+      ;; Drum voices use the final direction from the beam pass.
+      (unless (eq? (ly:context-name ctx) 'DrumVoice)
+        (let ((direction (ly:grob-property-data stem 'direction)))
+          (when (memv direction '(1 -1))
+            (ossia-xml-emit 'stem-direction ctx #f direction))))
       (hashq-set! ossia-xml-stems stem
                   (list (ossia-xml-context ctx) (ossia-xml-moment ctx) (ly:context-name ctx)))))
     (end-acknowledgers
@@ -391,7 +429,13 @@
    (let ((clef #f) (name #f) (transposition #f))
      (make-engraver
       (listeners (key-change-event . ossia-xml-key))
-      ((initialize e) (ossia-xml-context ctx))
+      ((initialize e)
+       (ossia-xml-context ctx)
+       (when (eq? (ly:context-name ctx) 'DrumStaff)
+         (let ((lines (assoc-get 'line-count (ly:context-grob-definition ctx 'StaffSymbol) 5)))
+           (if (and (integer? lines) (<= 1 lines 5))
+               (ossia-xml-emit 'drum-lines ctx #f lines)
+               (ossia-xml-unsupported ctx #f "this drum staff line count")))))
       ((stop-translation-timestep e)
        (let ((score (ly:context-find ctx 'Score)))
          (when (and score
@@ -424,19 +468,30 @@
      (ossia-xml-emit 'name ctx #f
                       (ossia-xml-text (ly:context-property ctx 'instrumentName ""))))))
 
-#(define (ossia-xml-tempo e event)
-   (let ((ctx (ly:translator-context e))
-         (unit (ly:event-property event 'tempo-unit #f))
+% The displayed rate follows tempoCountPrecision. The playback rate
+% comes from the translated Score, including an explicit tempo override.
+#(define (ossia-xml-tempo ctx event)
+   (let ((unit (ly:event-property event 'tempo-unit #f))
          (count (ly:event-property event 'metronome-count #f))
+         (precision (ly:context-property ctx 'tempoCountPrecision 1/4))
+         (playback (ly:context-property ctx 'tempoWholesPerMinute #f))
          (text (ossia-xml-text (ly:event-property event 'text #f))))
+     (define (printed n)
+       (let* ((step (inexact->exact precision))
+              (v (* step (round (/ (inexact->exact n) step)))))
+         (number->string (if (integer? v) v (exact->inexact v)))))
      (cond
-      ((and (ly:duration? unit) (number? count))
-       (let ((speed (inexact->exact count)))
+      ((and (ly:duration? unit) (or (rational? count) (number-pair? count))
+            (rational? precision) (positive? precision))
+       (let ((label (if (pair? count)
+                        (string-append (printed (car count)) "–" (printed (cdr count)))
+                        (printed count))))
          (ossia-xml-emit 'tempo ctx event text
-          (list (list (ly:duration-log unit) (ly:duration-dot-count unit)
-                      (ossia-xml-fraction speed)
-                      (ossia-xml-fraction (* speed 4 (ly:moment-main (ly:duration->moment unit)))))))))
-      ((ly:duration? unit) (ossia-xml-unsupported ctx event "metronome ranges"))
+           (list (append (list (ly:duration-log unit) (ly:duration-dot-count unit) label)
+                         (if (rational? playback)
+                             (list (ossia-xml-fraction (inexact->exact (* 4 playback))))
+                             '()))))))
+      ((ly:duration? unit) (ossia-xml-unsupported ctx event "this metronome marking"))
       ((not (string-null? text)) (ossia-xml-emit 'tempo ctx event text '())))))
 
 % Record explicit nesting before translation. Interleaved events from
@@ -452,14 +507,40 @@
      (ossia-xml-emit tag (ly:translator-context e) event
                    (ly:event-property event 'repeat-count 2)
                    (ly:event-property event 'volta-numbers '())
-                   (ly:event-property event 'span-direction 0))))
+                   (if (memq tag '(nested-volta-start nested-volta-end))
+                       nested (ly:event-property event 'span-direction 0)))))
 
 #(define (ossia-xml-discover-contexts ctx)
    (ossia-xml-context ctx)
    (for-each ossia-xml-discover-contexts (ly:context-children ctx)))
 
+% A standalone music glyph is a visual direction, not a playback jump.
+% Inspect the markup before markup->string loses the distinction from text.
+#(define (ossia-xml-mark ctx event text)
+   (define (glyph? name)
+     (let ((glyph (make-musicglyph-markup name)))
+       (or (equal? text glyph)
+           (equal? text (make-line-markup (list glyph))))))
+   (cond ((glyph? "scripts.coda") (ossia-xml-emit 'coda-symbol ctx event))
+         ((glyph? "scripts.segno") (ossia-xml-emit 'segno-symbol ctx event))
+         (else (ossia-xml-emit 'rehearsal ctx event (ossia-xml-text text)))))
+
+% Keep additive numerators and mixed beat units. If the written unit or
+% beat count is fractional, express its exact duration as integral terms.
+#(define (ossia-xml-meter meter)
+   (define (component pair)
+     (and (pair? pair)
+          (rational? (cdr pair)) (positive? (cdr pair))
+          (let ((beats (if (list? (car pair)) (car pair) (list (car pair))))
+                (unit (cdr pair)))
+            (and (pair? beats) (every (lambda (b) (and (rational? b) (positive? b))) beats)
+                 (let ((factor (apply lcm (denominator unit) (map denominator beats))))
+                   (list (map (lambda (b) (* b factor)) beats) (* unit factor)))))))
+   (let ((parts (map component (if (list? meter) meter (list meter)))))
+     (and (pair? parts) (every identity parts) parts)))
+
 #(define (ossia-xml-score ctx)
-   (let ((grid #f))
+   (let ((grid #f) (tempo #f))
      (make-engraver
       (listeners
        ((line-break-event e event)
@@ -468,7 +549,7 @@
        ((page-break-event e event)
         (when (eq? (ly:event-property event 'break-permission) 'force)
           (ossia-xml-emit 'page-break ctx event)))
-       (tempo-change-event . ossia-xml-tempo)
+       ((tempo-change-event e event) (set! tempo event))
        (volta-repeat-start-event . ossia-xml-repeat)
        (volta-repeat-end-event . ossia-xml-repeat)
        (volta-span-event . ossia-xml-repeat)
@@ -476,16 +557,19 @@
        ((dal-segno-event e event) ((ossia-xml-reject "D.S. or D.C. jump") e event))
        ((segno-mark-event e event) ((ossia-xml-reject "segno jump") e event))
        ((coda-mark-event e event) ((ossia-xml-reject "coda jump") e event))
-       ((ad-hoc-jump-event e event) ((ossia-xml-reject "custom repeat jump")) e event))
+       ((ad-hoc-jump-event e event) ((ossia-xml-reject "custom repeat jump") e event)))
       ;; Use the formatted mark so automatic rehearsal letters and custom
       ;; mark formatters agree with the engraved score.
       (acknowledgers
        ((rehearsal-mark-interface e grob source)
-        (ossia-xml-emit 'rehearsal ctx (ly:grob-property grob 'cause)
-                        (ossia-xml-text (ly:grob-property grob 'text)))))
+        (ossia-xml-mark ctx (ly:grob-property grob 'cause)
+                        (ly:grob-property grob 'text))))
       ((initialize e) (ossia-xml-context ctx))
       ((stop-translation-timestep e)
        (ossia-xml-discover-contexts ctx)
+       (when tempo
+         (ossia-xml-tempo ctx tempo)
+         (set! tempo #f))
        (let* ((time (ossia-xml-time ctx))
               (position (ly:moment-main (ly:context-property ctx 'measurePosition (ly:make-moment 0))))
               (len (ly:context-property ctx 'measureLength 1))
@@ -504,8 +588,13 @@
              (ossia-xml-unsupported ctx #f "unmetered or unsupported time signature")
              (unless (equal? spec grid)
                (set! grid spec)
-               (ossia-xml-emit 'grid ctx #f (ossia-xml-fraction pos) (ossia-xml-fraction len)
-                               (car meter) (cdr meter))))))
+               (let ((parts (ossia-xml-meter meter)))
+                 (cond
+                  ((not parts) (ossia-xml-unsupported ctx #f "an unsupported time signature"))
+                  ((and (null? (cdr parts)) (null? (cdaar parts)))
+                   (ossia-xml-emit 'grid ctx #f (ossia-xml-fraction pos) (ossia-xml-fraction len)
+                                   (caaar parts) (cadar parts)))
+                  (else (ossia-xml-emit 'grid ctx #f (ossia-xml-fraction pos) (ossia-xml-fraction len) parts))))))))
       ((finalize e) (ossia-xml-emit 'end ctx #f)))))
 
 #(define (ossia-xml-header key score book)
@@ -528,7 +617,7 @@ afterGrace =
                   m) copy)
      (ossia-xml-original-after-grace fraction main copy)))
 
-#(define (ossia-xml-unsupported-music music in-volta?)
+#(define (ossia-xml-unsupported-music music depth)
    (and (ly:music? music)
         (let* ((name (ly:music-property music 'name))
                (volta? (eq? name 'VoltaRepeatedMusic))
@@ -536,15 +625,15 @@ afterGrace =
                       ((eq? name 'PartCombineMusic) "partCombine")
                       ((eq? name 'PercentRepeatedMusic) "percent repeats")
                       ((eq? name 'SegnoRepeatedMusic) "segno jumps")
-                      ((and volta? in-volta?)
+                      ((and volta? (positive? depth))
                        (let ((origin (ossia-xml-origin music)))
                          (if (null? origin)
                              "nested volta repeats without source positions"
-                             (begin (hash-set! ossia-xml-nested-voltas origin #t) #f))))
+                             (begin (hash-set! ossia-xml-nested-voltas origin depth) #f))))
                       (else #f))))
           (if what
               (cons music what)
-              (let ((walk (lambda (item) (ossia-xml-unsupported-music item (or in-volta? volta?)))))
+              (let ((walk (lambda (item) (ossia-xml-unsupported-music item (if volta? (+ depth 1) depth)))))
                 (or (walk (ly:music-property music 'element #f))
                     (any walk (ly:music-property music 'elements '()))))))))
 
@@ -567,7 +656,7 @@ afterGrace =
                              (ly:parser-lookup '$defaultlayout))))
                 (paper (ly:parser-lookup '$defaultpaper))
                 (music (ly:score-music score))
-                (unsupported (ossia-xml-unsupported-music music #f)))
+                (unsupported (ossia-xml-unsupported-music music 0)))
            (when unsupported
              (ossia-xml-line 'reject (string-append "MusicXML export does not support " (cdr unsupported))
                              (ossia-xml-origin (car unsupported))))

@@ -5,12 +5,13 @@ use super::note_xml::{write_note_group, NoteTrack};
 use super::score::{Part, Score};
 use super::{invalid_events, Result};
 use crate::attributes::write_attributes;
-use crate::directions::{write_direction, write_tempo};
+use crate::directions::{write_direction, write_tempo, ScoreMark};
 use crate::{failure, io_error, Check};
 use ossia_types::AppError;
 use quick_xml::events::{BytesDecl, BytesEnd, BytesStart, BytesText, Event};
 use quick_xml::Writer;
 use std::collections::BTreeSet;
+use std::ops::Bound::{Excluded, Included};
 
 pub(super) fn encode(score: &Score, check: &Check<'_>) -> Result<Vec<u8>> {
     let mut xml = Xml(Writer::new(Vec::new()));
@@ -134,7 +135,7 @@ pub(super) fn encode(score: &Score, check: &Check<'_>) -> Result<Vec<u8>> {
                 part,
                 measure.from,
                 (index == 0).then_some(score.divisions),
-                score.meters.get(&measure.from).copied(),
+                score.meters.get(&measure.from),
                 grouped_rests[index],
             )?;
 
@@ -166,24 +167,28 @@ pub(super) fn encode(score: &Score, check: &Check<'_>) -> Result<Vec<u8>> {
             let mut cursor = measure.from;
             for time in offsets {
                 seek(&mut xml, "forward", time - cursor, None)?;
-                write_attributes(
-                    &mut xml,
-                    part,
-                    time,
-                    None,
-                    score.meters.get(&time).copied(),
-                    0,
-                )?;
+                write_attributes(&mut xml, part, time, None, score.meters.get(&time), 0)?;
                 cursor = time;
             }
             seek(&mut xml, "backup", cursor - measure.from, None)?;
 
             if i == 0 {
-                for (&time, marks) in score.layout.rehearsals.range(measure.from..measure.to) {
-                    for text in marks {
+                // Internal barlines belong to the next measure. Only the
+                // final measure also owns its right endpoint.
+                let upper = if index + 1 == score.measures.len() {
+                    Included(measure.to)
+                } else {
+                    Excluded(measure.to)
+                };
+                for (&time, marks) in score.layout.marks.range((Included(measure.from), upper)) {
+                    for mark in marks {
                         xml.start("direction", &[("placement", "above")])?;
                         xml.start("direction-type", &[])?;
-                        xml.value("rehearsal", text)?;
+                        match mark {
+                            ScoreMark::Rehearsal(text) => xml.value("rehearsal", text)?,
+                            ScoreMark::Coda => xml.empty("coda", &[])?,
+                            ScoreMark::Segno => xml.empty("segno", &[])?,
+                        }
                         xml.end("direction-type")?;
                         emit_offset(&mut xml, time - measure.from)?;
                         xml.end("direction")?;
@@ -306,7 +311,7 @@ fn multi_measure_rests(part: &Part, score: &Score) -> Vec<usize> {
             || score.layout.breaks.contains_key(&measure.from)
             || score
                 .layout
-                .rehearsals
+                .marks
                 .range(measure.from..measure.to)
                 .next()
                 .is_some()
@@ -322,7 +327,7 @@ fn multi_measure_rests(part: &Part, score: &Score) -> Vec<usize> {
         let rest = voice
             .notes
             .get(&measure.from)
-            .is_some_and(|note| note.measure_rest)
+            .is_some_and(|note| note.measure_rest && note.articulations.is_empty())
             && !measure.implicit
             && measure.right.repeat.is_none()
             && measure.right.ending.is_none();

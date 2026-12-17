@@ -205,3 +205,36 @@ fn a_mid_score_partial_does_not_shift_later_full_bars() {
     assert_eq!(texts(doc.root(), "duration"), ["4", "1", "4"]);
     assert_eq!(texts(doc.root(), "beats"), ["4"]);
 }
+
+#[test]
+fn parallel_inner_repeats_must_agree_on_both_boundaries_and_depth() {
+    let inner = |side: &str, beat: i32, line: i32, depth: u32| {
+        let mut row = event(
+            &format!("nested-volta-{side}"),
+            1,
+            [beat, 4],
+            json!([2, [], depth]),
+        );
+        row[3] = json!([line, 0]);
+        row
+    };
+    let mut rows = quarters();
+    rows.extend([
+        event("volta-repeat-start-event", 1, [0, 1], json!([2, [], 0])),
+        inner("start", 1, 3, 1),
+        inner("start", 1, 8, 1),
+        inner("end", 3, 8, 1),
+        inner("end", 3, 3, 1),
+        event("volta-repeat-end-event", 1, [1, 1], json!([2, [], 0])),
+    ]);
+    let data = xml(rows.clone(), [1, 1]);
+    assert_eq!(
+        nodes(Document::parse(&data).unwrap().root(), "repeat").len(),
+        4
+    );
+    let mut conflict = rows.clone();
+    conflict.push(inner("start", 1, 12, 2));
+    rejected(conflict, "sharing a barline");
+    rows.push(inner("start", 1, 12, 1));
+    rejected(rows, "nested, overlapping");
+}

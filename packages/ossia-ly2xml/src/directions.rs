@@ -89,10 +89,16 @@ pub(super) fn directions(
     Ok(result)
 }
 
+pub(super) enum ScoreMark {
+    Rehearsal(String),
+    Coda,
+    Segno,
+}
+
 #[derive(Default)]
 pub(super) struct Layout {
     pub breaks: BTreeMap<Tick, &'static str>,
-    pub rehearsals: BTreeMap<Tick, Vec<String>>,
+    pub marks: BTreeMap<Tick, Vec<ScoreMark>>,
 }
 
 impl Layout {
@@ -104,7 +110,7 @@ impl Layout {
         let mut result = Self::default();
         let end = measures.last().ok_or_else(invalid_events)?.to;
         for e in events {
-            match e.kind.as_str() {
+            let mark = match e.kind.as_str() {
                 "system-break" | "page-break" if e.time > 0 && e.time < end => {
                     if measures.binary_search_by_key(&e.time, |m| m.from).is_err() {
                         warnings.omit(e, "a layout break inside a measure");
@@ -113,16 +119,24 @@ impl Layout {
                     } else {
                         result.breaks.entry(e.time).or_insert("new-system");
                     }
+                    continue;
                 }
+                "coda-symbol" => ScoreMark::Coda,
+                "segno-symbol" => ScoreMark::Segno,
                 "rehearsal" => {
                     let (text,): (String,) = e.fields()?;
-                    if text.trim().is_empty() || e.time >= end {
-                        warnings.omit(e, "a rehearsal mark without text or a following beat");
-                    } else {
-                        result.rehearsals.entry(e.time).or_default().push(text);
+                    if text.trim().is_empty() {
+                        warnings.omit(e, "a rehearsal mark without text");
+                        continue;
                     }
+                    ScoreMark::Rehearsal(text)
                 }
-                _ => {}
+                _ => continue,
+            };
+            if e.time > end {
+                warnings.omit(e, "a mark outside the score");
+            } else {
+                result.marks.entry(e.time).or_default().push(mark);
             }
         }
         Ok(result)
@@ -227,12 +241,12 @@ pub(super) fn write_tempo(xml: &mut Xml, tempo: &Tempo, offset: Tick) -> Result<
         for _ in 0..*dots {
             xml.empty("beat-unit-dot", &[])?;
         }
-        xml.value("per-minute", count.0 as f64 / count.1 as f64)?;
+        xml.value("per-minute", count)?;
         xml.end("metronome")?;
         xml.end("direction-type")?;
     }
     playback_offset(xml, offset)?;
-    if let Some(Metronome(_, _, _, tempo)) = &tempo.metronome {
+    if let Some(Metronome(_, _, _, Some(tempo))) = &tempo.metronome {
         xml.empty(
             "sound",
             &[("tempo", &(tempo.0 as f64 / tempo.1 as f64).to_string())],

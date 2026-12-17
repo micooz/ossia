@@ -328,3 +328,49 @@ fn native_musicxml_declares_only_explicit_stable_programs_alongside_drums() {
         assert!(named(*part, "midi-instrument").is_empty());
     }
 }
+
+#[test]
+#[ignore = "requires native LilyPond 2.26.0"]
+fn drum_styles_keep_positions_separate_from_midi_identity() {
+    let root = PathBuf::from(std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").unwrap());
+    let work = tempfile::tempdir().unwrap();
+    let run = RunContext::default();
+    let engine = Engine::verify(&root, work.path(), &run).unwrap();
+    let xml = export(
+        &engine,
+        r#" <<
+      \new DrumStaff \with {
+        \override StaffSymbol.line-count = #1
+        drumStyleTable = #(alist->hash-table '((cabasa cross #f 0) (maracas () #f 0)))
+      } \drummode { cab4 mar <cab mar>2 }
+      \new DrumStaff \with { drumStyleTable = #agostini-drums-style } \drummode { bd1 }
+    >>"#,
+        &run,
+    );
+    validate_schema(&xml, work.path(), "drum-style");
+    let doc = Document::parse(std::str::from_utf8(&xml).unwrap()).unwrap();
+    let score = doc.root_element();
+    validate_measure_timing(score, "drum-style");
+    let kits = named(named(score, "part-list")[0], "score-part");
+    let parts = named(score, "part");
+    let first = named(parts[0], "measure")[0];
+    let attrs = named(first, "attributes")[0];
+    assert_eq!(value(named(attrs, "staff-details")[0], "staff-lines"), "1");
+    assert_eq!(value(named(attrs, "clef")[0], "line"), "1");
+    let strokes = named(first, "note");
+    assert_eq!(strokes.len(), 4);
+    for (n, (key, head)) in
+        strokes
+            .into_iter()
+            .zip([("70", "x"), ("71", "normal"), ("70", "x"), ("71", "normal")])
+    {
+        assert_eq!(drum_number(kits[0], n), key);
+        assert_eq!(value(n, "notehead"), head);
+        let u = named(n, "unpitched")[0];
+        assert_eq!(value(u, "display-step"), "B");
+        assert_eq!(value(u, "display-octave"), "4");
+    }
+    let bass = named(named(parts[1], "measure")[0], "note")[0];
+    assert_eq!(drum_number(kits[1], bass), "37");
+    assert_eq!(value(named(bass, "unpitched")[0], "display-step"), "D");
+}

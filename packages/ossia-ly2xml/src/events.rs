@@ -68,10 +68,17 @@ pub(super) enum Sound {
 impl RawSound {
     pub fn resolve(self, event: &Event, source: &str) -> Result<Sound> {
         match self {
-            Self::Pitch(pitch) if pitch.chromatic().is_some() && (0..=9).contains(&pitch.1) => {
+            Self::Pitch(pitch)
+                if pitch.0 < 7
+                    && (0..=9).contains(&pitch.1)
+                    && matches!(pitch.2, Fraction(_, 1) | Fraction(-3 | -1 | 1 | 3, 2)) =>
+            {
                 Ok(Sound::Pitch(pitch))
             }
-            Self::Pitch(_) => Err(event.fail(source, "microtonal or out-of-range pitches")),
+            Self::Pitch(_) => Err(event.fail(
+                source,
+                "microtonal pitches outside the quarter-tone grid or out-of-range pitches",
+            )),
             Self::Drum(name) => {
                 let drum = DrumSound::from_lily(&name)
                     .ok_or_else(|| event.fail(source, format_args!("drum type {name}")))?;
@@ -96,13 +103,20 @@ pub(super) struct RawNote(
     pub bool,
     pub Vec<Articulation>,
     pub bool,
+    #[serde(default)] pub Option<super::unpitched::DrumStyle>,
 );
 
+pub(super) type TimeSignature = Vec<(Vec<u32>, u32)>;
+
 #[derive(Debug, Deserialize)]
-pub(super) struct Meter(pub Fraction, pub Fraction, pub u32, pub u32);
+#[serde(untagged)]
+pub(super) enum Meter {
+    Simple(Fraction, Fraction, u32, u32),
+    Compound(Fraction, Fraction, TimeSignature),
+}
 
 pub(super) type Key = (Pitch, Vec<(u8, Fraction)>);
-pub(super) type Clef = (String, i8, i8);
+pub(super) type Clef = (String, i8, i32);
 pub(super) type Repeat = (u32, Vec<u32>, i8);
 pub(super) type Harmony = (Vec<Pitch>, Vec<Pitch>, bool);
 
@@ -228,9 +242,10 @@ impl Notation {
                             }
                         }
                         "grid" => {
-                            let meter: Meter = decode(&event.4)?;
-                            accumulate_scale(&mut scale, meter.0, source, &event.3)?;
-                            accumulate_scale(&mut scale, meter.1, source, &event.3)?;
+                            let (Meter::Simple(pos, len, ..) | Meter::Compound(pos, len, _)) =
+                                decode(&event.4)?;
+                            accumulate_scale(&mut scale, pos, source, &event.3)?;
+                            accumulate_scale(&mut scale, len, source, &event.3)?;
                         }
                         "tuplet" => {
                             let (_, _, len): (u32, u32, Fraction) = decode(&event.4)?;

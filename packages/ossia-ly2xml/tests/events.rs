@@ -47,3 +47,10 @@ fn one_complete_layout_is_required() {
         "UnknownStaff",
     );
 }
+
+#[test]
+fn unsupported_microtones_are_not_rounded_to_quarter_tones() {
+    let mut n = note(3, [0, 1], 3, [1, 1], 0);
+    n[4][0][2] = json!([1, 3]);
+    rejected([n], "microtonal");
+}

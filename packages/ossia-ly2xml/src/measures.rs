@@ -29,21 +29,29 @@ pub(super) fn measure_grid(
     scale: i64,
     source: &str,
     check: &Check<'_>,
-    meters: &mut BTreeMap<Tick, (u32, u32)>,
+    meters: &mut BTreeMap<Tick, super::events::TimeSignature>,
 ) -> Result<Vec<Measure>> {
     let mut changes = BTreeMap::new();
 
     for event in events.iter().filter(|event| event.kind == "grid") {
-        let Meter(position, length, beats, beat_type) = event.fields()?;
+        let (position, length, signature) = match event.fields()? {
+            Meter::Simple(p, l, beats, unit) => (p, l, vec![(vec![beats], unit)]),
+            Meter::Compound(p, l, signature) => (p, l, signature),
+        };
         let position = ticks(position, scale)?;
         let length = ticks(length, scale)?;
-        if length <= 0 || beats == 0 || beat_type == 0 {
+        if length <= 0
+            || signature.is_empty()
+            || signature
+                .iter()
+                .any(|(beats, unit)| beats.is_empty() || beats.contains(&0) || *unit == 0)
+        {
             return Err(event.fail(source, "an invalid meter"));
         }
         // A signature takes effect at the event, even though LilyPond's
         // measurePosition can point back to a different bar origin.
-        if meters.last_key_value().map(|(_, value)| *value) != Some((beats, beat_type)) {
-            meters.insert(event.time, (beats, beat_type));
+        if meters.last_key_value().map(|(_, value)| value) != Some(&signature) {
+            meters.insert(event.time, signature);
         }
         changes.insert(event.time, (position, length));
     }
@@ -147,7 +155,9 @@ pub(super) fn split_notes(
                 }
             }
             if remaining.measure_rest && at == bar.from && until == bar.to {
-                notes.insert(at, Note::measure_rest(until - at));
+                let mut rest = Note::measure_rest(until - at);
+                rest.articulations = std::mem::take(&mut remaining.articulations);
+                notes.insert(at, rest);
             } else {
                 let next = if until < end {
                     Some(continuation(&mut remaining, end - until))
@@ -320,6 +330,9 @@ pub(super) fn apply_repeats(
     events: &[Event],
     source: &str,
 ) -> Result<()> {
+    // Parallel staves may spell the same inner repeat at different source
+    // locations. Match the full set of origins at both ends of each span.
+    let mut origins = BTreeMap::<(Tick, Boundary), BTreeSet<&[usize]>>::new();
     let mut boundaries = BTreeMap::<(Tick, Boundary), (Repeat, &Event)>::new();
     for event in events {
         let (kind, fields) = match event.kind.as_str() {
@@ -338,14 +351,19 @@ pub(super) fn apply_repeats(
             }
             _ => continue,
         };
+        if event.kind.starts_with("nested-volta") {
+            origins
+                .entry((event.time, kind))
+                .or_default()
+                .insert(&event.position);
+        }
         match boundaries.entry((event.time, kind)) {
             Entry::Vacant(entry) => {
                 entry.insert((fields, event));
             }
             Entry::Occupied(entry)
                 if entry.get().1.kind != event.kind
-                    || (event.kind.starts_with("nested-volta")
-                        && entry.get().1.position != event.position) =>
+                    || (event.kind.starts_with("nested-volta") && entry.get().0 .2 != fields.2) =>
             {
                 return Err(event.fail(source, "nested volta repeats sharing a barline"));
             }
@@ -409,7 +427,10 @@ pub(super) fn apply_repeats(
             }
             "nested-volta-end" => {
                 let start = nested.pop().ok_or_else(fail)?;
-                if start.position != event.position || start.fields::<Repeat>()?.0 != count {
+                if origins.get(&(start.time, Boundary::RepeatStart))
+                    != origins.get(&(time, Boundary::RepeatEnd))
+                    || start.fields::<Repeat>()? != event.fields::<Repeat>()?
+                {
                     return Err(fail());
                 }
                 let bar = index

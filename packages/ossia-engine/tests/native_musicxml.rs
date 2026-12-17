@@ -1,9 +1,16 @@
 use ossia_engine::{DocumentId, Engine, ErrorCode, InputFormat, RunContext, SourceSnapshot};
 use roxmltree::{Document, Node};
-use std::{path::PathBuf, process::Command, time::Duration};
+use std::{path::PathBuf, time::Duration};
+
+#[path = "native_musicxml/checks.rs"]
+mod checks;
+use checks::{named, validate_measure_timing, validate_schema, value};
 
 #[path = "native_musicxml/drums.rs"]
 mod drums;
+
+#[path = "native_musicxml/community.rs"]
+mod community;
 
 const LEAD_SHEET: &str = include_str!("../../../tests/fixtures/musicxml/chinese-lead-sheet.ly");
 
@@ -118,99 +125,6 @@ fn export(engine: &Engine, source: &str, run: &RunContext) -> Vec<u8> {
     engine
         .export_musicxml(&snapshot, run)
         .unwrap_or_else(|error| panic!("{error:?}"))
-}
-
-fn named<'a, 'input>(node: Node<'a, 'input>, name: &'static str) -> Vec<Node<'a, 'input>> {
-    node.children()
-        .filter(|child| child.has_tag_name(name))
-        .collect()
-}
-
-fn value<'a>(node: Node<'a, '_>, name: &str) -> &'a str {
-    node.children()
-        .find(|child| child.has_tag_name(name))
-        .and_then(|child| child.text())
-        .unwrap()
-}
-
-fn validate_schema(xml: &[u8], base: &std::path::Path, label: &str) {
-    let Some(schema) = std::env::var_os("OSSIA_TEST_MUSICXML_XSD") else {
-        return;
-    };
-    let path = base.join(format!("{label}.musicxml"));
-    std::fs::write(&path, xml).unwrap();
-    let output = Command::new("xmllint")
-        .args(["--nonet", "--noout", "--schema"])
-        .arg(schema)
-        .arg(path)
-        .output()
-        .unwrap();
-    assert!(
-        output.status.success(),
-        "{label}: {}",
-        String::from_utf8_lossy(&output.stderr)
-    );
-}
-
-fn validate_measure_timing(root: Node<'_, '_>, label: &str) {
-    for part in named(root, "part") {
-        let mut divisions = 0;
-        let mut meter = (0, 0);
-        let measures = named(part, "measure");
-        for (index, &measure) in measures.iter().enumerate() {
-            let number = measure.attribute("number").unwrap();
-            let mut cursor = 0;
-            let mut furthest = 0;
-            for item in measure.children().filter(Node::is_element) {
-                let duration = || {
-                    let duration = value(item, "duration").parse::<i64>().unwrap();
-                    assert!(duration > 0, "{label}, measure {number}");
-                    duration
-                };
-                match item.tag_name().name() {
-                    "attributes" => {
-                        if let Some(node) = named(item, "divisions").first() {
-                            divisions = node.text().unwrap().parse::<i64>().unwrap();
-                        }
-                        if let Some(time) = named(item, "time").first() {
-                            meter = (
-                                value(*time, "beats").parse::<i64>().unwrap(),
-                                value(*time, "beat-type").parse::<i64>().unwrap(),
-                            );
-                        }
-                    }
-                    "backup" => cursor -= duration(),
-                    "forward" => cursor += duration(),
-                    "note" if !named(item, "grace").is_empty() => {
-                        assert!(
-                            named(item, "duration").is_empty(),
-                            "{label}, measure {number}"
-                        );
-                    }
-                    "note" if named(item, "chord").is_empty() => cursor += duration(),
-                    _ => {}
-                }
-                assert!(cursor >= 0, "{label}, measure {number}");
-                furthest = furthest.max(cursor);
-            }
-            assert!(
-                divisions > 0 && meter.0 > 0 && meter.1 > 0,
-                "{label}, measure {number}"
-            );
-            let full = 4 * divisions * meter.0 / meter.1;
-            assert_eq!(cursor, furthest, "{label}, measure {number}");
-            let begins_split_measure = measures
-                .get(index + 1)
-                .and_then(|next| next.attribute("number"))
-                .and_then(|next| next.split_once('.'))
-                .is_some_and(|(base, _)| base == number);
-            if measure.attribute("implicit") == Some("yes") || begins_split_measure {
-                assert!((1..=full).contains(&furthest), "{label}, measure {number}");
-            } else {
-                assert_eq!(furthest, full, "{label}, measure {number}");
-            }
-        }
-    }
 }
 
 #[test]
@@ -947,8 +861,8 @@ fn native_musicxml_refuses_unsupported_notation_and_respects_context() {
         ("\\score {{ c'1 }} \\score {{ d'1 }}", "one unambiguous"),
         (r#"\new DrumStaff \drummode { tri1 }"#, "triangle"),
         (
-            r#"\new DrumStaff \with { \override StaffSymbol.line-count = #1 } \drummode { bd1 }"#,
-            "five-line",
+            r#"\new DrumStaff \with { \override StaffSymbol.line-count = #0 } \drummode { bd1 }"#,
+            "drum staff line count",
         ),
         (
             r#"\new DrumStaff \drummode { \clef bass bd1 }"#,
@@ -956,7 +870,7 @@ fn native_musicxml_refuses_unsupported_notation_and_respects_context() {
         ),
         (r#"\new Staff { \clef percussion c'1 }"#, "percussion clef"),
         (
-            r#"\new DrumStaff \with { drumStyleTable = #agostini-drums-style } \drummode { bd1 }"#,
+            r#"\new DrumStaff \with { drumStyleTable = #timbales-style } \drummode { bd1 }"#,
             "drum style",
         ),
         (
@@ -1003,10 +917,7 @@ fn native_musicxml_refuses_unsupported_notation_and_respects_context() {
             source = snapshot.source()
         );
         assert!(error.message.contains(feature), "{error:?}");
-        if matches!(
-            feature,
-            "cross-staff" | "triangle" | "drum style" | "five-line"
-        ) {
+        if matches!(feature, "cross-staff" | "triangle" | "drum style") {
             assert!(
                 error
                     .detail

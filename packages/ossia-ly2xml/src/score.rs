@@ -13,7 +13,7 @@ pub(super) struct Score {
     pub metadata: Metadata,
     pub lead_in_ms: u32,
     pub divisions: Tick,
-    pub meters: BTreeMap<Tick, (u32, u32)>,
+    pub meters: BTreeMap<Tick, super::events::TimeSignature>,
     pub measures: Vec<Measure>,
     pub parts: Vec<Part>,
     pub tempo: BTreeMap<Tick, Tempo>,
@@ -25,7 +25,12 @@ pub(super) struct Tempo {
 }
 
 #[derive(serde::Deserialize)]
-pub(super) struct Metronome(pub i8, pub u8, pub Fraction, pub Fraction);
+pub(super) struct Metronome(
+    pub i8,
+    pub u8,
+    pub String,
+    #[serde(default)] pub Option<Fraction>,
+);
 
 pub(super) struct Part {
     pub name: String,
@@ -36,6 +41,7 @@ pub(super) struct Part {
 
 #[derive(Default)]
 pub(super) struct Staff {
+    pub drum_lines: Option<u8>,
     pub octaves: Octaves,
     pub tablature: BTreeMap<Tick, Vec<Pitch>>,
     pub clefs: BTreeMap<Tick, Clef>,
@@ -185,6 +191,14 @@ impl Score {
                 };
                 for event in streams.get(&staff_id).into_iter().flatten() {
                     match event.kind.as_str() {
+                        "drum-lines" => {
+                            let (lines,): (u8,) = event.fields()?;
+                            if !(1..=5).contains(&lines) || contexts[&staff_id].kind != "DrumStaff"
+                            {
+                                return Err(invalid_events());
+                            }
+                            staff.drum_lines = Some(lines);
+                        }
                         "clef" => {
                             let clef: Clef = event.fields()?;
                             if contexts[&staff_id].kind == "DrumStaff"
@@ -279,6 +293,8 @@ impl Score {
                         );
                         if !voice.notes.is_empty() || !context_events.is_empty() {
                             split_notes(scale, &measures, &mut voice, source, context_events)?;
+                            voice.attach_breaths(context_events, &mut warnings);
+                            crate::marks::trill_lines(&mut voice, context_events, &mut warnings)?;
                             has_notation |= !voice.notes.is_empty();
                             staff.voices.push(voice);
                         }
@@ -337,10 +353,8 @@ impl Score {
                 if beats.next().is_some()
                     || metronome.as_ref().is_some_and(|beat| {
                         beat.1 > 8
-                            || beat.2 .0 <= 0
-                            || beat.2 .1 <= 0
-                            || beat.3 .0 <= 0
-                            || beat.3 .1 <= 0
+                            || beat.2.is_empty()
+                            || beat.3.is_some_and(|rate| rate.0 <= 0 || rate.1 <= 0)
                     })
                 {
                     return Err(event.fail(source, "this metronome marking"));
