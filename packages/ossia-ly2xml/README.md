@@ -60,3 +60,5 @@ unchanged and use cursor movement for start and stop positions.
 Run `cargo test -p ossia-ly2xml` without a LilyPond installation.
 Use [the native MusicXML suite](../../docs/verify.md#musicxml-import-and-export)
 to verify extraction and schema conformance with the installed engine.
+Run `pnpm verify:musicxml --official` for the pinned
+[LilyPond regression cases](../../docs/verify.md#official-lilypond-export-cases).

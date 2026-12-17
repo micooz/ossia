@@ -41,11 +41,49 @@ nested tuplets. For a new notation feature, assert the expected XML and
 verify unaffected pitches, durations and measure cursors. For lossy
 conversion, check the diagnostic as well as the remaining notation.
 
+### Official LilyPond export cases
+
+Run the [selected regression cases](../packages/ossia-engine/tests/lilypond_regression.rs)
+with the installed engine. The optional filter matches Rust test names.
+
+```sh
+pnpm verify:musicxml --official
+pnpm verify:musicxml --official trill_spanner
+pnpm verify:musicxml --official catalog::tuplet
+pnpm verify:musicxml --official unsupported::
+```
+
+The first run uses `curl` to cache the [LilyPond 2.26.0 regression archive](https://gitlab.com/lilypond/lilypond/-/tree/v2.26.0/input/regression)
+under `.bench/lilypond-regression/`. Each run verifies its SHA-256 and uses
+`tar` to unpack fresh inputs. The default native suite runs offline without
+this archive. Set `OSSIA_TEST_MUSICXML_XSD` to enable schema checks in either suite.
+
+Select self-contained scores from `input/regression` and review embedded
+Scheme. Replace hyphens in the upstream filename with underscores for the
+Rust test name. Keep files needing external includes, expected compiler
+failures and tests without musical content out of this suite.
+
+- Use a focused case for musical expectations such as the note carrying a
+  tie, the order of repeat boundaries or the displayed and sounding tempos.
+- The [catalog](../packages/ossia-engine/tests/lilypond_regression/catalog.rs)
+  checks part, measure and note counts, required XML elements, measure timing
+  and expected warnings. A note count includes rests, grace notes and every
+  chord head. Layout specimens can exercise the same musical structures.
+  Review any changed counts against the source before updating them.
+- [Unsupported features](../packages/ossia-engine/tests/lilypond_regression/unsupported.rs)
+  must return the intended feature error. Move a case to the export tests
+  when support lands. Report these rejections separately from successful
+  exports. A passing suite establishes only the assertions it exercises.
+
+### MusicXML import corpus
+
 For the standalone converter, use the [MusicXML converter regression
 harness](../packages/ossia-musicxml2ly/tests/README.md). It runs the complete pinned
 community corpus against both converters with the same LilyPond release.
 Per-fixture conversion, SVG rendering and selected MIDI assertions are
 separate results; rendering success is not a fidelity score.
+
+### Cross-staff and cross-voice slurs
 
 To check cross-staff and cross-voice slurs, including MIDI and note mapping,
 set `OSSIA_TEST_LILYPOND_ROOT` to the installed LilyPond 2.26.0 directory and
