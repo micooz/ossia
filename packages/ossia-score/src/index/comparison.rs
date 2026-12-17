@@ -224,7 +224,7 @@ fn bars(index: &ScoreIndex) -> (Vec<Bar>, bool) {
                     .collect::<Vec<_>>();
                 normalized.insert(
                     event.span.byte_start,
-                    format!("{:?}{members:?}", event.kind),
+                    format!("{:?}{:?}{members:?}", event.voice, event.kind),
                 );
             }
         }

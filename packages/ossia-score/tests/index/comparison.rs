@@ -252,3 +252,28 @@ fn chord_ties_keep_their_member_position() {
     }
     assert!(compare("<c~ e>2 <c e>2 |", "<c ~ e>2 <c e> |").is_empty());
 }
+
+#[test]
+fn implicit_parallel_branches_preserve_event_ownership() {
+    let left = "c1 | << { c2 d2 } { e2 f2 } >> | g1 |";
+    for right in [
+        "c1 | << { c2 } { d2 e2 } { f2 } >> | g1 |",
+        "c1 | << { c2 d2 } { e2 } { f2 } >> | g1 |",
+    ] {
+        let changes = compare(left, right);
+        assert_eq!(changes.len(), 1);
+        assert_eq!(changes[0].kind, DifferenceKind::Modified);
+        assert_eq!((changes[0].left.start, changes[0].left.end), (2, 2));
+    }
+    assert!(compare(left, "c1 | << { c2 { d } } % voice\n { e2 f } >> | g1 |").is_empty());
+    let standalone = compare(
+        "<< { c1 | d1 | } { e1 | f1 | } >>",
+        "<< { c1 | d1 | } { e1 | g1 | } >>",
+    );
+    assert_eq!(standalone[0].left.start, 2);
+    let single = compare(
+        "<< { c2 d2 } { e2 f2 } >> |",
+        "<< { c2 } { d2 e2 } { f2 } >> |",
+    );
+    assert_eq!(single[0].left.start, 1);
+}
