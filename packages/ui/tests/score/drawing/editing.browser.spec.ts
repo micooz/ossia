@@ -248,3 +248,36 @@ test('touch erasing displays the eraser range until the finger is lifted', async
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   await expect(page.locator('.score-eraser-indicator')).toHaveCount(0);
 });
+
+test.describe('drawing panels on touchscreens', () => {
+  test.use({ hasTouch: true, viewport: { width: 820, height: 1180 } });
+
+  test('panels follow the active tool and stay on screen after resizing', async ({
+    context,
+    page,
+  }) => {
+    await mockScoreRuntime(context);
+    await page.goto(`/scores?documentId=${firstId}`);
+    const panel = page.locator('.score-drawing-options');
+    for (const name of ['画笔', '橡皮擦']) {
+      const tool = page.getByRole('button', { name, exact: true });
+      await tool.tap();
+      await expect(panel).toBeVisible();
+      const button = (await tool.boundingBox())!;
+      const box = (await panel.boundingBox())!;
+      expect(box.x + box.width / 2).toBeCloseTo(button.x + button.width / 2, 0);
+      expect(box.y).toBeGreaterThan(button.y + button.height);
+      if (name === '画笔') await page.getByRole('button', { name: '全屏', exact: true }).tap();
+    }
+    await page.setViewportSize({ width: 320, height: 700 });
+    for (const name of ['橡皮擦', '画笔']) {
+      if (name === '画笔') await page.getByRole('button', { name, exact: true }).tap();
+      await expect
+        .poll(async () => {
+          const box = (await panel.boundingBox())!;
+          return Math.min(box.x, 320 - box.x - box.width);
+        })
+        .toBeGreaterThanOrEqual(7);
+    }
+  });
+});

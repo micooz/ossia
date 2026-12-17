@@ -11,7 +11,7 @@ import {
   RotateCcw,
   SquareDashedMousePointer,
 } from 'lucide-react';
-import { useEffect, useState, type RefObject } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 
 import type { DrawingColor } from '../../generated/protocol.ts';
 import { useI18n } from '../../i18n.tsx';
@@ -151,6 +151,33 @@ export function ScoreFeatureToolbar({
     const timeout = window.setTimeout(() => setHintVisible(false), 3000);
     return () => window.clearTimeout(timeout);
   }, [choosing, loop.anchor]);
+  const activeTool = useRef<HTMLButtonElement>(null);
+  const drawingPanel = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const button = activeTool.current;
+    const panel = drawingPanel.current;
+    const toolbar = panel?.parentElement;
+    if (!button || !panel || !toolbar) return;
+
+    // Keep the panel under its tool, shifting it only at the viewport edges.
+    const position = () => {
+      const anchor = button.getBoundingClientRect();
+      const center = anchor.left + anchor.width / 2;
+      const margin = panel.getBoundingClientRect().width / 2 + 8;
+      const x = Math.max(margin, Math.min(center, document.documentElement.clientWidth - margin));
+      panel.style.left = `${x - toolbar.getBoundingClientRect().left}px`;
+    };
+    position();
+    const observer = new ResizeObserver(position);
+    observer.observe(toolbar);
+    observer.observe(panel);
+    window.addEventListener('resize', position);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', position);
+    };
+  }, [sizingMode, tempoOpen, drawingAvailable, floating]);
+
   const playbackDisabled = editing || !playbackAvailable || loading;
   return (
     <div
@@ -237,6 +264,7 @@ export function ScoreFeatureToolbar({
           return (
             <button
               key={mode}
+              ref={sizingMode === mode ? activeTool : undefined}
               type="button"
               className="score-feature-toggle"
               aria-label={label}
@@ -281,7 +309,7 @@ export function ScoreFeatureToolbar({
         </button>
       )}
       {!tempoOpen && sizingMode && drawingAvailable && (
-        <div className="score-drawing-options">
+        <div ref={drawingPanel} className="score-drawing-options">
           <div className="score-drawing-tools">
             <div
               className="score-drawing-sizes"
