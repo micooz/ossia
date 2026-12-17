@@ -27,6 +27,7 @@ fn page_output_batches_selected_pages_into_one_directory() {
                 output_directory: Some(parent.to_string_lossy().into_owned()),
                 crop: None,
                 padding_staff_spaces: None,
+                expand_repeats: None,
                 audio_range: None,
                 include_drawing: None,
                 wait_ms: None,
@@ -70,6 +71,7 @@ fn page_batch_uses_the_drawing_snapshot_for_each_page() {
         output_directory: None,
         crop: None,
         padding_staff_spaces: None,
+        expand_repeats: None,
         audio_range: None,
         wait_ms: None,
     };

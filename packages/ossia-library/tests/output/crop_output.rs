@@ -36,6 +36,7 @@ fn crop_args(version_id: VersionId, page: Option<u32>) -> OutputArgs {
             staff: None,
         }),
         padding_staff_spaces: None,
+        expand_repeats: None,
         audio_range: None,
         include_drawing: None,
         wait_ms: None,

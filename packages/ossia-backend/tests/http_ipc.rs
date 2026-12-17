@@ -619,6 +619,7 @@ async fn http_document_routes_support_localhost_without_tokens_or_views() {
             output_directory: None,
             crop: None,
             padding_staff_spaces: None,
+            expand_repeats: None,
             audio_range: None,
             include_drawing: None,
             wait_ms: None,

@@ -3334,6 +3334,13 @@
             }
           ]
         },
+        "expandRepeats": {
+          "description": "Expand written repeats in whole MIDI exports by default. Set false to keep the original MIDI.\nAlready unfolded MIDI is unchanged. With audioRange, measures always refer to the original MIDI.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
         "format": {
           "$ref": "#/$defs/OutputFormat"
         },

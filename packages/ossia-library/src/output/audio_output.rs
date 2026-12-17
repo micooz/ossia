@@ -71,12 +71,11 @@ impl Library {
         engine.render_wav(&playback, &context)
     }
 
-    fn audio_playback(
+    pub(crate) fn audio_layout(
         &self,
         snapshot: &SourceSnapshot,
         render: &RenderManifest,
-        range: Option<MeasureRange>,
-    ) -> Result<ScorePlayback> {
+    ) -> Result<(ScoreIndex, ossia_score::ScoreLayout)> {
         let index: ScoreIndex = ossia_score::build_index(snapshot.source());
         let mut sources = Vec::with_capacity(render.pages.len());
         for page in &render.pages {
@@ -90,6 +89,16 @@ impl Library {
             .map(|(page, svg)| SvgPage { page: *page, svg })
             .collect::<Vec<_>>();
         let layout = ossia_score::build_layout(&index, &pages)?;
+        Ok((index, layout))
+    }
+
+    fn audio_playback(
+        &self,
+        snapshot: &SourceSnapshot,
+        render: &RenderManifest,
+        range: Option<MeasureRange>,
+    ) -> Result<ScorePlayback> {
+        let (index, layout) = self.audio_layout(snapshot, render)?;
         let midi_asset = render
             .midi
             .as_ref()

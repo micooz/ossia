@@ -72,6 +72,11 @@ pub struct OutputArgs {
     pub output_directory: Option<String>,
     pub crop: Option<OutputCrop>,
     pub padding_staff_spaces: Option<f64>,
+    /// Expand written repeats in whole MIDI exports by default. Set false to keep the original MIDI.
+    /// Already unfolded MIDI is unchanged. With audioRange, measures always refer to the original MIDI.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub expand_repeats: Option<bool>,
     /// Inclusive measures for MIDI/WAV snippets; None exports the complete snapshot.
     pub audio_range: Option<MeasureRange>,
     pub wait_ms: Option<u64>,

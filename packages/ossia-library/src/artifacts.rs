@@ -357,6 +357,19 @@ impl Library {
                 )?;
                 self.read_artifact(&raster)?
             }
+            OutputFormat::Midi
+                if request.expand_repeats.unwrap_or(true)
+                    && request.audio_range.is_none()
+                    && snapshot.source().contains(r"\repeat") =>
+            {
+                let render = self.audio_render(engine, &snapshot, checked, context)?;
+                let (index, layout) = self.audio_layout(&snapshot, &render)?;
+                let asset = render
+                    .midi
+                    .as_ref()
+                    .ok_or_else(|| storage_error("audio render has no MIDI artifact"))?;
+                ossia_score::expand_midi_repeats(&index, &layout, self.read_artifact(asset)?)?
+            }
             OutputFormat::Pdf | OutputFormat::Midi => {
                 let format = if request.format == OutputFormat::Pdf {
                     RenderFormat::Pdf
