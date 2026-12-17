@@ -277,3 +277,55 @@ fn nested_repeats_with_distinct_boundaries_keep_inner_counts() {
         ]
     );
 }
+
+#[test]
+#[ignore = "requires native LilyPond 2.26.0"]
+fn chord_extensions_and_parallel_glissandi_survive_extraction() {
+    let root = PathBuf::from(std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").unwrap());
+    let work = tempfile::tempdir().unwrap();
+    let run = RunContext::default();
+    let engine = Engine::verify(&root, &work.path().join("scratch"), &run).unwrap();
+    let source = r#"<< \new ChordNames \chordmode { c1:1.3.5.9 c:7.9- c:maj7.11+^5 c:13 c:7sus4 }
+        \new Staff { <c' e'>2\glissando <d' f'>2 c'1\prallmordent c'1 c'1 c'1 } >>"#;
+    let snapshot = SourceSnapshot::new(DocumentId::new(), source.as_bytes().to_vec()).unwrap();
+    let result = engine
+        .export_musicxml_report(&snapshot, &run, false)
+        .unwrap();
+    validate_schema(&result.musicxml, work.path(), "extensions");
+    let doc = Document::parse(std::str::from_utf8(&result.musicxml).unwrap()).unwrap();
+    validate_measure_timing(doc.root_element(), "extensions");
+    assert_eq!(result.diagnostics.len(), 1);
+    assert!(result.diagnostics[0].message.contains("prallmordent"));
+    assert_eq!(result.diagnostics[0].position.as_ref().unwrap().line, 2);
+    let gliss = doc
+        .descendants()
+        .filter(|n| n.has_tag_name("glissando"))
+        .map(|n| (n.attribute("type").unwrap(), n.attribute("number").unwrap()))
+        .collect::<Vec<_>>();
+    assert_eq!(
+        gliss,
+        [("start", "1"), ("start", "2"), ("stop", "1"), ("stop", "2")]
+    );
+    let degrees = doc
+        .descendants()
+        .filter(|n| n.has_tag_name("degree"))
+        .map(|n| {
+            (
+                value(n, "degree-value"),
+                value(n, "degree-alter"),
+                value(n, "degree-type"),
+            )
+        })
+        .collect::<Vec<_>>();
+    assert_eq!(
+        degrees,
+        [
+            ("9", "0", "add"),
+            ("9", "-1", "add"),
+            ("5", "0", "subtract"),
+            ("11", "1", "add"),
+            ("13", "0", "add"),
+            ("7", "0", "add")
+        ]
+    );
+}

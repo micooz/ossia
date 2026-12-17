@@ -55,6 +55,7 @@ pub(super) fn attach_frames(
             .filter_map(|track| track.get_mut(&event.time))
             .filter(|chord| {
                 chord.kind == diagram.kind
+                    && chord.degrees == diagram.degrees
                     && pitch_class(chord.root) == pitch_class(diagram.root)
                     && pitch_class(chord.bass) == pitch_class(diagram.bass)
             });

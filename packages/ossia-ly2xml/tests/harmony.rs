@@ -71,3 +71,75 @@ fn unsupported_chord_and_duplicate_track_position_fail_explicitly() {
     rows.push(event("no-chord", 4, [0, 1], json!([true])));
     rejected(rows, "unique score position");
 }
+
+#[test]
+fn extensions_and_omissions_keep_their_spelled_degree() {
+    for (tones, kind, expected) in [
+        (
+            json!([
+                [0, 4, [0, 1]],
+                [2, 4, [0, 1]],
+                [4, 4, [0, 1]],
+                [1, 5, [0, 1]]
+            ]),
+            "major",
+            vec![("9", "0", "add")],
+        ),
+        (
+            json!([
+                [0, 4, [0, 1]],
+                [2, 4, [0, 1]],
+                [4, 4, [0, 1]],
+                [6, 4, [-1, 1]],
+                [1, 5, [-1, 1]]
+            ]),
+            "dominant",
+            vec![("9", "-1", "add")],
+        ),
+        (
+            json!([
+                [0, 4, [0, 1]],
+                [2, 4, [0, 1]],
+                [6, 4, [0, 1]],
+                [3, 5, [1, 1]]
+            ]),
+            "major-seventh",
+            vec![("5", "0", "subtract"), ("11", "1", "add")],
+        ),
+        (
+            json!([
+                [0, 4, [0, 1]],
+                [2, 4, [0, 1]],
+                [4, 4, [-1, 1]],
+                [6, 4, [-1, 1]]
+            ]),
+            "dominant",
+            vec![("5", "-1", "alter")],
+        ),
+        (
+            json!([
+                [0, 4, [0, 1]],
+                [3, 4, [0, 1]],
+                [4, 4, [0, 1]],
+                [6, 4, [-1, 1]]
+            ]),
+            "suspended-fourth",
+            vec![("7", "0", "add")],
+        ),
+    ] {
+        let data = xml(chord(tones), [1, 1]);
+        let doc = Document::parse(&data).unwrap();
+        assert_eq!(texts(doc.root(), "kind"), [kind]);
+        assert_eq!(
+            nodes(doc.root(), "degree")
+                .iter()
+                .map(|&n| (
+                    texts(n, "degree-value")[0],
+                    texts(n, "degree-alter")[0],
+                    texts(n, "degree-type")[0]
+                ))
+                .collect::<Vec<_>>(),
+            expected
+        );
+    }
+}

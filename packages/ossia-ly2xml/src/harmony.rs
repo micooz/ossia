@@ -8,7 +8,15 @@ use std::collections::{BTreeMap, BTreeSet};
 
 pub(super) type Harmonies = BTreeMap<Tick, Vec<(usize, Chord)>>;
 
+#[derive(Debug, PartialEq, Eq)]
+pub(super) struct Degree {
+    pub value: i32,
+    pub alter: i64,
+    pub kind: &'static str,
+}
+
 pub(super) struct Chord {
+    pub degrees: Vec<Degree>,
     pub root: Option<Pitch>,
     pub kind: &'static str,
     pub bass: Option<Pitch>,
@@ -74,6 +82,7 @@ pub(super) fn build_harmonies(
                 "no-chord" => {
                     let (visible,): (bool,) = event.fields()?;
                     Chord {
+                        degrees: Vec::new(),
                         root: None,
                         kind: "none",
                         bass: None,
@@ -141,28 +150,7 @@ pub(super) fn classify_chord(pitches: &[Pitch], bass: &[Pitch]) -> Option<Chord>
         })
         .collect::<Option<BTreeSet<_>>>()?;
     let intervals = intervals.into_iter().collect::<Vec<_>>();
-    let kind = match intervals.as_slice() {
-        [(0, 0), (2, 4), (4, 7)] => "major",
-        [(0, 0), (2, 3), (4, 7)] => "minor",
-        [(0, 0), (2, 4), (4, 8)] => "augmented",
-        [(0, 0), (2, 3), (4, 6)] => "diminished",
-        [(0, 0), (1, 2), (4, 7)] => "suspended-second",
-        [(0, 0), (3, 5), (4, 7)] => "suspended-fourth",
-        [(0, 0), (2, 4), (4, 7), (6, 10)] => "dominant",
-        [(0, 0), (2, 4), (4, 7), (6, 11)] => "major-seventh",
-        [(0, 0), (2, 3), (4, 7), (6, 10)] => "minor-seventh",
-        [(0, 0), (2, 3), (4, 7), (6, 11)] => "major-minor",
-        [(0, 0), (2, 3), (4, 6), (6, 9)] => "diminished-seventh",
-        [(0, 0), (2, 3), (4, 6), (6, 10)] => "half-diminished",
-        [(0, 0), (2, 4), (4, 8), (6, 10)] => "augmented-seventh",
-        [(0, 0), (2, 4), (4, 7), (5, 9)] => "major-sixth",
-        [(0, 0), (2, 3), (4, 7), (5, 9)] => "minor-sixth",
-        [(0, 0), (2, 4), (4, 7), (6, 11), (8, 14)] => "major-ninth",
-        [(0, 0), (2, 3), (4, 7), (6, 10), (8, 14)] => "minor-ninth",
-        [(0, 0), (2, 4), (4, 7), (6, 10), (8, 14), (10, 17)] => "dominant-11th",
-        [(0, 0), (4, 7)] => "power",
-        _ => return None,
-    };
+    let (kind, degrees) = describe(&intervals)?;
     let bass = match bass {
         [] => None,
         [p] if p.chromatic().is_some() => Some(*p),
@@ -170,11 +158,134 @@ pub(super) fn classify_chord(pitches: &[Pitch], bass: &[Pitch]) -> Option<Chord>
     };
     Some(Chord {
         root: Some(root),
+        degrees,
         kind,
         bass,
         frame: None,
         visible: true,
     })
+}
+
+// Preserve diatonic spelling. A raised ninth is not a minor third even
+// when the sounding pitch classes coincide.
+fn describe(intervals: &[(i32, i64)]) -> Option<(&'static str, Vec<Degree>)> {
+    let mut tones: BTreeMap<_, _> = intervals.iter().copied().collect();
+    if tones.len() != intervals.len() || tones.remove(&0) != Some(0) || tones.is_empty() {
+        return None;
+    }
+    let mut degrees = Vec::new();
+    let third = tones.remove(&2);
+    let fifth = tones.remove(&4);
+    let seventh = tones.get(&6).copied();
+    let (mut kind, base_fifth) = match (third, fifth, seventh) {
+        (None, Some(7), _) if tones.get(&3) == Some(&5) => {
+            tones.remove(&3);
+            ("suspended-fourth", 7)
+        }
+        (None, Some(7), _) if tones.get(&1) == Some(&2) => {
+            tones.remove(&1);
+            ("suspended-second", 7)
+        }
+        (None, Some(7), None) if tones.is_empty() => ("power", 7),
+        (Some(3), Some(6), Some(9)) => ("diminished-seventh", 6),
+        (Some(3), Some(6), Some(10)) => ("half-diminished", 6),
+        (Some(3), Some(6), None) => ("diminished", 6),
+        (Some(4), Some(8), Some(10)) => ("augmented-seventh", 8),
+        (Some(4), Some(8), None) => ("augmented", 8),
+        (Some(3), _, Some(10)) => ("minor-seventh", 7),
+        (Some(3), _, Some(11)) => ("major-minor", 7),
+        (Some(4), _, Some(10)) => ("dominant", 7),
+        (Some(4), _, Some(11)) => ("major-seventh", 7),
+        (Some(3 | 4), _, None) if tones.get(&5) == Some(&9) => {
+            tones.remove(&5);
+            (
+                if third == Some(3) {
+                    "minor-sixth"
+                } else {
+                    "major-sixth"
+                },
+                7,
+            )
+        }
+        (Some(3), _, _) => ("minor", 7),
+        (Some(4), _, _) => ("major", 7),
+        (None, Some(7), Some(10 | 11)) => {
+            degrees.push(Degree {
+                value: 3,
+                alter: 0,
+                kind: "subtract",
+            });
+            (
+                if seventh == Some(10) {
+                    "dominant"
+                } else {
+                    "major-seventh"
+                },
+                7,
+            )
+        }
+        _ => return None,
+    };
+    if matches!(
+        kind,
+        "diminished-seventh"
+            | "half-diminished"
+            | "augmented-seventh"
+            | "minor-seventh"
+            | "major-minor"
+            | "dominant"
+            | "major-seventh"
+    ) {
+        tones.remove(&6);
+    }
+    match fifth {
+        None => degrees.push(Degree {
+            value: 5,
+            alter: 0,
+            kind: "subtract",
+        }),
+        Some(n) if n != base_fifth => degrees.push(Degree {
+            value: 5,
+            alter: n - base_fifth,
+            kind: "alter",
+        }),
+        _ => {}
+    }
+    // Use an extended kind only if all its implied lower degrees exist.
+    for (step, semitones) in [(8, 14), (10, 17), (12, 21)] {
+        if tones.get(&step) != Some(&semitones) {
+            break;
+        }
+        kind = match kind {
+            "dominant" => "dominant-ninth",
+            "major-seventh" => "major-ninth",
+            "minor-seventh" => "minor-ninth",
+            "dominant-ninth" => "dominant-11th",
+            "major-ninth" => "major-11th",
+            "minor-ninth" => "minor-11th",
+            "dominant-11th" => "dominant-13th",
+            "major-11th" => "major-13th",
+            "minor-11th" => "minor-13th",
+            _ => break,
+        };
+        tones.remove(&step);
+    }
+    // MusicXML added degrees are relative to the dominant scale.
+    for (step, semitones) in tones {
+        if !(1..=12).contains(&step) {
+            return None;
+        }
+        let natural = 12 * i64::from(step / 7) + [0, 2, 4, 5, 7, 9, 10][(step % 7) as usize];
+        degrees.push(Degree {
+            value: step + 1,
+            alter: semitones - natural,
+            kind: "add",
+        });
+    }
+    if degrees.iter().any(|d| !(-2..=2).contains(&d.alter)) {
+        return None;
+    }
+    Some((kind, degrees))
 }
 
 pub(super) fn write_harmony(
@@ -207,6 +318,13 @@ pub(super) fn write_harmony(
             xml.value("bass-alter", bass.2.integer().ok_or_else(invalid_events)?)?;
         }
         xml.end("bass")?;
+    }
+    for degree in &chord.degrees {
+        xml.start("degree", &[])?;
+        xml.value("degree-value", degree.value)?;
+        xml.value("degree-alter", degree.alter)?;
+        xml.value("degree-type", degree.kind)?;
+        xml.end("degree")?;
     }
     if let Some(frame) = &chord.frame {
         frame.write(xml)?;
