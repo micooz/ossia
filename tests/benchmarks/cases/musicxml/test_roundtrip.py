@@ -18,6 +18,33 @@ class RoundtripTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "unresolved tie"):
             sounding_notes([first, (60, 1, 1, "2", "1", False)])
 
+    def test_tie_to_grace_consumes_only_a_matching_release(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            source, xml = Path(tmp) / "score", Path(tmp) / "score.musicxml"
+            source.write_text(
+                '["note",1,[[0,1],[0,1]],[],[[0,4,[0,1]],[[1,4]]]]\n'
+                '["tied-head",1,[[0,1],[0,1]],[],[[0,4,[0,1]]]]\n'
+                '["note",1,[[1,4],[-1,16]],[],[[0,4,[0,1]],[[1,16]]]]\n'
+                '["tied-stop",1,[[1,4],[-1,16]],[],[[0,4,[0,1]]]]\n'
+                '["grid",1,[[0,1],[0,1]],[],[4,4]]')
+            prefix = """<score-partwise><part id="P1"><measure><note>
+                <pitch><step>C</step><octave>4</octave></pitch><duration>1</duration>
+                <tie type="start"/></note>"""
+            grace = """<note><grace/><pitch><step>C</step><octave>4</octave></pitch>
+                <tie type="stop"/><voice>1</voice><staff>1</staff></note>"""
+            suffix = "</measure></part></score-partwise>"
+            midi = {"notes": [(60, 0, 1)], "pedal": []}
+            xml.write_text(prefix + grace + suffix)
+            result = compare(source, xml, source, midi, midi)
+            self.assertEqual(result["status"], "ok")
+            self.assertEqual(result["notes"], 1)
+            for changed in (grace.replace(">C<", ">D<"), grace.replace('type="stop"', 'type="start"'),
+                            grace.replace("1</voice>", "2</voice>"), grace.replace("1</staff>", "2</staff>"),
+                            "<forward><duration>1</duration></forward>" + grace):
+                xml.write_text(prefix + changed + suffix)
+                with self.assertRaisesRegex(ValueError, "unresolved tie"):
+                    compare(source, xml, source, midi, midi)
+
     def test_actual_content_gates_success(self):
         with tempfile.TemporaryDirectory() as tmp:
             source, xml, imported = (Path(tmp) / name for name in ("before", "score.musicxml", "after"))

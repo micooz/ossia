@@ -56,9 +56,9 @@ def grid(path):
 
 
 def compare(source, xml, imported, before, after):
-    original, _, _, slurs = parse_ly(source)
-    exported, _, _, xml_slurs = parse_xml(xml, qualify_voices=True)
-    recovered, _, _, recovered_slurs = parse_ly(imported)
+    original, _, _, slurs = parse_ly(source, resolve_grace_ties=True)
+    exported, _, _, xml_slurs = parse_xml(xml, qualify_voices=True, resolve_grace_ties=True)
+    recovered, _, _, recovered_slurs = parse_ly(imported, resolve_grace_ties=True)
     notes = sounding_notes(original)
     checks = {
         "xml_notes": notes == sounding_notes(exported),

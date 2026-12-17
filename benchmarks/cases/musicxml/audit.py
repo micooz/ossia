@@ -18,7 +18,20 @@ def slur_pairs(events):
     return None if active else pairs
 
 
-def parse_xml(path, *, qualify_voices=False):
+def metered_ties(notes, grace_stops):
+    """A tie ending on a grace head ends the metered duration at that beat."""
+    result = []
+    for pitch, onset, duration, voice, staff, tied in notes:
+        key = pitch, onset + duration, voice, staff
+        if tied and grace_stops[key]:
+            grace_stops[key] -= 1
+            tied = False
+        result.append((pitch, onset, duration, voice, staff, tied))
+    return result
+
+
+def parse_xml(path, *, qualify_voices=False, resolve_grace_ties=False):
+    grace_stops = Counter()
     slurs = []
     notes=[]; clefs=defaultdict(dict); boundaries=[]
     for part in ET.parse(path).getroot().findall('part'):
@@ -44,7 +57,7 @@ def parse_xml(path, *, qualify_voices=False):
                         if slur.get('type') in ('start', 'stop'):
                             key = (part.get('id'), slur.get('number', '1'))
                             slurs.append((key, slur.get('type'), origin + chord))
-                    if grace:
+                    if grace and not resolve_grace_ties:
                         continue
                     p=el.find('pitch')
                     if p is not None:
@@ -53,13 +66,20 @@ def parse_xml(path, *, qualify_voices=False):
                         voice = el.findtext('voice', '1')
                         if qualify_voices:
                             voice = (part.get('id'), voice)
+                        if grace:
+                            if 'stop' in ties:
+                                grace_stops[int(pitch), origin + chord, voice, el.findtext('staff', '1')] += 1
+                            continue
                         notes.append((int(pitch),origin+chord,duration,voice,el.findtext('staff','1'),'start' in ties))
                 elif el.tag=='backup':cur-=duration
                 elif el.tag=='forward':cur+=duration;high=max(high,cur)
             origin+=high
+    if grace_stops:
+        notes = metered_ties(notes, grace_stops)
     return notes,clefs,boundaries,slur_pairs(slurs)
 
-def parse_ly(path):
+def parse_ly(path, *, resolve_grace_ties=False):
+    grace_stops = Counter()
     slurs = []
     contexts={}; notes=[]; tied=set(); clefs=defaultdict(dict)
     for line in path.read_text().splitlines():
@@ -70,13 +90,20 @@ def parse_ly(path):
             slurs.append(((e[1], number), 'start' if direction == -1 else 'stop', 4*F(*e[2][0])))
         if e[0]=='clef':
             glyph,line,trans=e[4];clefs[e[1]][4*F(*e[2][0])]=(glyph.removesuffix('_change'),line,trans)
-        if e[0] not in ('note','tied-head') or F(*e[2][1]):continue
+        grace_stop = resolve_grace_ties and e[0] == 'tied-stop' and F(*e[2][1])
+        if not grace_stop and (e[0] not in ('note','tied-head') or F(*e[2][1])):continue
         kind,cid,t,loc,p=e; idx,oct,alt=p[0]; pitch=int(12*(oct+1)+STEP['CDEFGAB'[idx]]+F(*alt)); pos=4*F(*t[0])
         if kind=='tied-head':tied.add((cid,pos,pitch));continue
         parent=cid
         while parent in contexts and contexts[parent][1] not in ('Staff','TabStaff','RhythmicStaff'): parent=contexts[parent][0]
+        if grace_stop:
+            grace_stops[pitch, pos, str(cid), str(parent)] += 1
+            continue
         notes.append((pitch,pos,4*F(*p[1][0]),str(cid),str(parent)))
-    return [(*n,(int(n[3]),n[1],n[0]) in tied) for n in notes],{str(k):v for k,v in clefs.items()},contexts,slur_pairs(slurs)
+    marked = [(*n, (int(n[3]), n[1], n[0]) in tied) for n in notes]
+    if grace_stops:
+        marked = metered_ties(marked, grace_stops)
+    return marked,{str(k):v for k,v in clefs.items()},contexts,slur_pairs(slurs)
 
 def pairs(src,dst,field):
     left=sorted({x[field] for x in src}); right=sorted({x[field] for x in dst})
