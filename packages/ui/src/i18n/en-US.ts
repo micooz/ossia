@@ -441,7 +441,7 @@ export const enUS = {
   annotationDeleteGroup: 'Delete annotation group',
   annotationVoiceInput: 'Voice input',
   annotationBadge: 'Added {annotations} annotations',
-  annotationCommand: '/ossia Review my annotations',
+  annotationCommand: '/ossia Review my annotations in “{title}”',
   copyAnnotationCommand: 'Copy command',
   annotationCommandCopied: 'Command copied',
   copyAnnotationCommandFailed: 'Could not copy command',

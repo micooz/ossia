@@ -403,6 +403,7 @@ export function ScoreWorkspace({
         )}
         {render && !historyVersion && (
           <ScoreAnnotationBadge
+            documentTitle={doc.title}
             annotationCount={selection.annotations.length}
             onClear={selection.clear}
           />

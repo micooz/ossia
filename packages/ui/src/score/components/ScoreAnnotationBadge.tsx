@@ -5,9 +5,11 @@ import { useI18n } from '../../i18n.tsx';
 import { copyText } from '../utils/clipboard.ts';
 
 export function ScoreAnnotationBadge({
+  documentTitle,
   annotationCount,
   onClear,
 }: {
+  documentTitle: string;
   annotationCount: number;
   onClear: () => void;
 }) {
@@ -33,7 +35,7 @@ export function ScoreAnnotationBadge({
           data-tooltip={t('copyAnnotationCommand')}
           onClick={async () => {
             try {
-              await copyText(t('annotationCommand'));
+              await copyText(t('annotationCommand', { title: documentTitle }));
               setCopyStatus({ kind: 'success' });
             } catch {
               setCopyStatus({ kind: 'error' });

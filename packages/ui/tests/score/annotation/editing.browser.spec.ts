@@ -380,7 +380,7 @@ test('the bottom badge summarizes annotations and clears them', async ({ context
   const copy = page.getByRole('button', { name: '复制指令' });
   await copy.click();
   expect(await page.evaluate(() => (window as Window & { copiedText?: string }).copiedText)).toBe(
-    '/ossia 查看我的标注',
+    '/ossia 查看我在《合成钢琴练习》中的标注',
   );
   await expect(page.getByRole('status').filter({ hasText: '指令已复制' }).last()).toBeVisible();
   await expect(badge).toContainText('已添加 1 个标注');
@@ -406,9 +406,15 @@ test('the bottom badge summarizes annotations and clears them', async ({ context
   await expect.poll(() => runtime.selections.get(firstId)).toBeNull();
 });
 
-test('copies the annotation command in the interface language', async ({ context, page }) => {
+test('copies the current title in the annotation command after switching scores', async ({
+  context,
+  page,
+}) => {
   await mockScoreRuntime(context, { language: 'en-US' });
   await page.goto(`/scores?documentId=${firstId}`);
+  await page.locator('.topbar-title').click();
+  await page.getByRole('menuitemradio', { name: '另一份乐谱' }).click();
+  await expect(page.locator('.topbar-title')).toHaveText('另一份乐谱');
   await expect(page.locator('.score-image')).toHaveCount(2);
   await page.keyboard.press('e');
   await clickScore(page, 0.4, 55);
@@ -427,7 +433,7 @@ test('copies the annotation command in the interface language', async ({ context
   });
   await page.getByRole('button', { name: 'Copy command' }).click();
   expect(await page.evaluate(() => (window as Window & { copiedText?: string }).copiedText)).toBe(
-    '/ossia Review my annotations',
+    '/ossia Review my annotations in “另一份乐谱”',
   );
   await expect(page.getByRole('status').filter({ hasText: 'Command copied' }).last()).toBeVisible();
 });

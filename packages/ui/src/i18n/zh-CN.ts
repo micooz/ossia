@@ -421,7 +421,7 @@ export const zhCN: Record<MessageKey, string> = {
   annotationDeleteGroup: '删除这组标注',
   annotationVoiceInput: '语音输入',
   annotationBadge: '已添加 {annotations} 个标注',
-  annotationCommand: '/ossia 查看我的标注',
+  annotationCommand: '/ossia 查看我在《{title}》中的标注',
   copyAnnotationCommand: '复制指令',
   annotationCommandCopied: '指令已复制',
   copyAnnotationCommandFailed: '无法复制指令',
