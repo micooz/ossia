@@ -1,6 +1,8 @@
 use super::events::{Context, Event, Harmony, Id, Pitch, Tick};
 use super::tablature::{attach_frames, Frame};
 use super::{unsupported, Result};
+use crate::invalid_events;
+use crate::write::{emit_offset, Xml};
 use crate::Check;
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -173,4 +175,43 @@ pub(super) fn classify_chord(pitches: &[Pitch], bass: &[Pitch]) -> Option<Chord>
         frame: None,
         visible: true,
     })
+}
+
+pub(super) fn write_harmony(
+    xml: &mut Xml,
+    chord: &Chord,
+    offset: Tick,
+    staff: usize,
+) -> Result<()> {
+    let attributes: &[(&str, &str)] = if chord.visible {
+        &[("placement", "above")]
+    } else {
+        &[("placement", "above"), ("print-object", "no")]
+    };
+    xml.start("harmony", attributes)?;
+    xml.start("root", &[])?;
+    if let Some(root) = chord.root {
+        xml.value("root-step", root.step()?)?;
+        if root.2 .0 != 0 {
+            xml.value("root-alter", root.2.integer().ok_or_else(invalid_events)?)?;
+        }
+    } else {
+        xml.text("root-step", &[("text", "")], "C")?;
+    }
+    xml.end("root")?;
+    xml.value("kind", chord.kind)?;
+    if let Some(bass) = chord.bass {
+        xml.start("bass", &[])?;
+        xml.value("bass-step", bass.step()?)?;
+        if bass.2 .0 != 0 {
+            xml.value("bass-alter", bass.2.integer().ok_or_else(invalid_events)?)?;
+        }
+        xml.end("bass")?;
+    }
+    if let Some(frame) = &chord.frame {
+        frame.write(xml)?;
+    }
+    emit_offset(xml, offset)?;
+    xml.value("staff", staff)?;
+    xml.end("harmony")
 }

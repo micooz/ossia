@@ -1,10 +1,11 @@
 use super::events::Tick;
-use super::harmony::Chord;
+use super::harmony::write_harmony;
 use super::measures::Barline;
-use super::note_xml::{duration_type, write_note_group, NoteTrack};
-use super::score::{key_signature, Direction, Metronome, Part, Score, Tempo};
-use super::tablature::write_tuning;
+use super::note_xml::{write_note_group, NoteTrack};
+use super::score::{Part, Score};
 use super::{invalid_events, Result};
+use crate::attributes::write_attributes;
+use crate::directions::{write_direction, write_tempo};
 use crate::{failure, io_error, Check};
 use ossia_types::AppError;
 use quick_xml::events::{BytesDecl, BytesEnd, BytesStart, BytesText, Event};
@@ -41,7 +42,7 @@ pub(super) fn encode(score: &Score, check: &Check<'_>) -> Result<Vec<u8>> {
             xml.text(
                 "miscellaneous-field",
                 &[("name", "ossia:export-warning")],
-                warning,
+                &warning.message,
             )?;
         }
         if score.lead_in_ms > 0 {
@@ -117,6 +118,9 @@ pub(super) fn encode(score: &Score, check: &Check<'_>) -> Result<Vec<u8>> {
             } else {
                 xml.start("measure", &[("number", &number)])?;
             }
+            if let Some(attribute) = score.layout.breaks.get(&measure.from) {
+                xml.empty("print", &[(attribute, "yes")])?;
+            }
             write_barline(&mut xml, &measure.left, true)?;
             write_attributes(
                 &mut xml,
@@ -168,11 +172,22 @@ pub(super) fn encode(score: &Score, check: &Check<'_>) -> Result<Vec<u8>> {
             seek(&mut xml, "backup", cursor - measure.from, None)?;
 
             if i == 0 {
+                for (&time, marks) in score.layout.rehearsals.range(measure.from..measure.to) {
+                    for text in marks {
+                        xml.start("direction", &[("placement", "above")])?;
+                        xml.start("direction-type", &[])?;
+                        xml.value("rehearsal", text)?;
+                        xml.end("direction-type")?;
+                        emit_offset(&mut xml, time - measure.from)?;
+                        xml.end("direction")?;
+                    }
+                }
                 for (&time, tempo) in score.tempo.range(measure.from..measure.to) {
                     write_tempo(&mut xml, tempo, time - measure.from)?;
                 }
             }
             for (staff_index, staff) in part.staves.iter().enumerate() {
+                staff.octaves.write(&mut xml, measure, staff_index + 1)?;
                 for (time, voice, target, direction) in
                     staff.directions.iter().filter(|(time, _, _, _)| {
                         (measure.from..measure.to).contains(time)
@@ -275,6 +290,13 @@ fn multi_measure_rests(part: &Part, score: &Score) -> Vec<usize> {
             .range(measure.from..measure.to)
             .next()
             .is_some()
+            || score.layout.breaks.contains_key(&measure.from)
+            || score
+                .layout
+                .rehearsals
+                .range(measure.from..measure.to)
+                .next()
+                .is_some()
             || measure.left.repeat.is_some()
             || measure.left.ending.is_some()
             || staff.keys.range(measure.from..measure.to).next().is_some()
@@ -307,262 +329,6 @@ fn multi_measure_rests(part: &Part, score: &Score) -> Vec<usize> {
         }
     }
     counts
-}
-
-fn write_attributes(
-    xml: &mut Xml,
-    part: &Part,
-    time: Tick,
-    divisions: Option<Tick>,
-    meter: Option<(u32, u32)>,
-    multi_rest: usize,
-) -> Result<()> {
-    let keys = part
-        .staves
-        .iter()
-        .enumerate()
-        .filter_map(|(i, staff)| staff.keys.get(&time).map(|k| (i, k)))
-        .collect::<Vec<_>>();
-    let clefs = part
-        .staves
-        .iter()
-        .enumerate()
-        .filter_map(|(i, staff)| staff.clefs.get(&time).map(|c| (i, c)))
-        .collect::<Vec<_>>();
-    let transpositions = part
-        .staves
-        .iter()
-        .enumerate()
-        .filter_map(|(i, staff)| staff.transpositions.get(&time).map(|value| (i, value)))
-        .collect::<Vec<_>>();
-    let tunings = part
-        .staves
-        .iter()
-        .enumerate()
-        .filter_map(|(i, staff)| staff.tablature.get(&time).map(|tuning| (i, tuning)))
-        .collect::<Vec<_>>();
-    if divisions.is_none()
-        && meter.is_none()
-        && keys.is_empty()
-        && clefs.is_empty()
-        && transpositions.is_empty()
-        && tunings.is_empty()
-        && multi_rest == 0
-    {
-        return Ok(());
-    }
-    xml.start("attributes", &[])?;
-    if let Some(value) = divisions {
-        xml.value("divisions", value)?;
-    }
-    let all_keys_equal = keys.len() == part.staves.len()
-        && keys
-            .windows(2)
-            .all(|pair| key_signature(pair[0].1) == key_signature(pair[1].1));
-    for (i, key) in keys {
-        let (fifths, mode) = key_signature(key).ok_or_else(invalid_events)?;
-        xml.numbered(
-            "key",
-            (part.staves.len() > 1 && !all_keys_equal).then_some(i + 1),
-        )?;
-        xml.value("fifths", fifths)?;
-        xml.value("mode", mode)?;
-        xml.end("key")?;
-        if all_keys_equal {
-            break;
-        }
-    }
-    if let Some((beats, beat_type)) = meter {
-        xml.start("time", &[])?;
-        xml.value("beats", beats)?;
-        xml.value("beat-type", beat_type)?;
-        xml.end("time")?;
-    }
-    if divisions.is_some() && part.staves.len() > 1 {
-        xml.value("staves", part.staves.len())?;
-    }
-    for (i, (glyph, position, transpose)) in clefs {
-        let sign = match glyph.as_str() {
-            "clefs.G" | "clefs.G_change" => "G",
-            "clefs.F" | "clefs.F_change" => "F",
-            "clefs.C" | "clefs.C_change" => "C",
-            "clefs.percussion" => "percussion",
-            "clefs.tab" | "clefs.tab_change" | "clefs.moderntab" | "clefs.moderntab_change" => {
-                "TAB"
-            }
-            _ => {
-                return Err(AppError::unsupported(format!(
-                    "MusicXML export does not support clef {glyph}"
-                )))
-            }
-        };
-        let line = if sign == "TAB" {
-            5
-        } else {
-            3 + i32::from(*position) / 2
-        };
-        if !(1..=5).contains(&line) || *transpose % 7 != 0 {
-            return Err(AppError::unsupported(
-                "MusicXML export does not support this clef position",
-            ));
-        }
-        xml.numbered("clef", (part.staves.len() > 1).then_some(i + 1))?;
-        xml.value("sign", sign)?;
-        if sign != "TAB"
-            || part.staves[i]
-                .tablature
-                .range(..=time)
-                .next_back()
-                .is_some_and(|(_, tuning)| tuning.len() >= 5)
-        {
-            xml.value("line", line)?;
-        }
-        if *transpose != 0 {
-            xml.value("clef-octave-change", transpose / 7)?;
-        }
-        xml.end("clef")?;
-    }
-    for (i, tuning) in tunings {
-        write_tuning(xml, tuning, (part.staves.len() > 1).then_some(i + 1))?;
-    }
-    for (i, (diatonic, chromatic)) in transpositions {
-        xml.numbered("transpose", (part.staves.len() > 1).then_some(i + 1))?;
-        xml.value("diatonic", diatonic)?;
-        xml.value("chromatic", chromatic)?;
-        xml.end("transpose")?;
-    }
-    if multi_rest > 1 {
-        xml.start("measure-style", &[])?;
-        xml.value("multiple-rest", multi_rest)?;
-        xml.end("measure-style")?;
-    }
-    xml.end("attributes")
-}
-
-fn write_harmony(xml: &mut Xml, chord: &Chord, offset: Tick, staff: usize) -> Result<()> {
-    let attributes: &[(&str, &str)] = if chord.visible {
-        &[("placement", "above")]
-    } else {
-        &[("placement", "above"), ("print-object", "no")]
-    };
-    xml.start("harmony", attributes)?;
-    xml.start("root", &[])?;
-    if let Some(root) = chord.root {
-        xml.value("root-step", root.step()?)?;
-        if root.2 .0 != 0 {
-            xml.value("root-alter", root.2.integer().ok_or_else(invalid_events)?)?;
-        }
-    } else {
-        xml.text("root-step", &[("text", "")], "C")?;
-    }
-    xml.end("root")?;
-    xml.value("kind", chord.kind)?;
-    if let Some(bass) = chord.bass {
-        xml.start("bass", &[])?;
-        xml.value("bass-step", bass.step()?)?;
-        if bass.2 .0 != 0 {
-            xml.value("bass-alter", bass.2.integer().ok_or_else(invalid_events)?)?;
-        }
-        xml.end("bass")?;
-    }
-    if let Some(frame) = &chord.frame {
-        frame.write(xml)?;
-    }
-    emit_offset(xml, offset)?;
-    xml.value("staff", staff)?;
-    xml.end("harmony")
-}
-
-fn write_tempo(xml: &mut Xml, tempo: &Tempo, offset: Tick) -> Result<()> {
-    xml.start("direction", &[("placement", "above")])?;
-    if !tempo.text.is_empty() {
-        xml.start("direction-type", &[])?;
-        xml.value("words", &tempo.text)?;
-        xml.end("direction-type")?;
-    }
-    if let Some(Metronome(log, dots, count, _)) = &tempo.metronome {
-        xml.start("direction-type", &[])?;
-        xml.start("metronome", &[])?;
-        let kind = duration_type(*log).ok_or_else(|| {
-            AppError::unsupported("MusicXML export does not support this metronome beat unit")
-        })?;
-        xml.value("beat-unit", kind)?;
-        for _ in 0..*dots {
-            xml.empty("beat-unit-dot", &[])?;
-        }
-        xml.value("per-minute", count.0 as f64 / count.1 as f64)?;
-        xml.end("metronome")?;
-        xml.end("direction-type")?;
-    }
-    playback_offset(xml, offset)?;
-    if let Some(Metronome(_, _, _, tempo)) = &tempo.metronome {
-        xml.empty(
-            "sound",
-            &[("tempo", &(tempo.0 as f64 / tempo.1 as f64).to_string())],
-        )?;
-    }
-    xml.end("direction")
-}
-
-fn write_direction(
-    xml: &mut Xml,
-    direction: &Direction,
-    offset: Tick,
-    staff: usize,
-    voice: usize,
-) -> Result<()> {
-    xml.start("direction", &[("placement", "below")])?;
-    xml.start("direction-type", &[])?;
-    match direction {
-        Direction::Sustain(down) => {
-            if staff > 16 {
-                return Err(AppError::unsupported(
-                    "MusicXML supports at most 16 numbered pedal lines",
-                ));
-            }
-            xml.empty(
-                "pedal",
-                &[
-                    ("type", if *down { "start" } else { "stop" }),
-                    ("number", &staff.to_string()),
-                    ("line", "yes"),
-                ],
-            )?;
-        }
-        Direction::Dynamic(value) => {
-            xml.start("dynamics", &[])?;
-            match value.as_str() {
-                "p" | "pp" | "ppp" | "pppp" | "ppppp" | "pppppp" | "f" | "ff" | "fff" | "ffff"
-                | "fffff" | "ffffff" | "mp" | "mf" | "sf" | "sfp" | "sfpp" | "fp" | "rf"
-                | "rfz" | "sfz" | "sffz" | "fz" | "n" | "pf" | "sfzp" => xml.empty(value, &[])?,
-                _ => xml.value("other-dynamics", value)?,
-            }
-            xml.end("dynamics")?;
-        }
-        Direction::Wedge(kind) => {
-            if voice > 16 {
-                return Err(AppError::unsupported(
-                    "MusicXML export does not support this many hairpin voices",
-                ));
-            }
-            xml.empty("wedge", &[("type", kind), ("number", &voice.to_string())])?;
-        }
-    }
-    xml.end("direction-type")?;
-    if matches!(direction, Direction::Sustain(_)) {
-        playback_offset(xml, offset)?;
-    } else {
-        emit_offset(xml, offset)?;
-        xml.value("voice", voice)?;
-    }
-    xml.value("staff", staff)?;
-    if let Direction::Sustain(down) = direction {
-        xml.empty(
-            "sound",
-            &[("damper-pedal", if *down { "yes" } else { "no" })],
-        )?;
-    }
-    xml.end("direction")
 }
 
 fn write_barline(xml: &mut Xml, bar: &Barline, left: bool) -> Result<()> {
@@ -603,7 +369,12 @@ fn write_barline(xml: &mut Xml, bar: &Barline, left: bool) -> Result<()> {
     xml.end("barline")
 }
 
-fn seek(xml: &mut Xml, element: &str, duration: Tick, track: Option<(usize, usize)>) -> Result<()> {
+pub(super) fn seek(
+    xml: &mut Xml,
+    element: &str,
+    duration: Tick,
+    track: Option<(usize, usize)>,
+) -> Result<()> {
     if duration < 0 {
         return Err(invalid_events());
     }
@@ -619,15 +390,7 @@ fn seek(xml: &mut Xml, element: &str, duration: Tick, track: Option<(usize, usiz
     Ok(())
 }
 
-// A direction offset is visual only unless playback is explicitly enabled.
-fn playback_offset(xml: &mut Xml, offset: Tick) -> Result<()> {
-    if offset != 0 {
-        xml.text("offset", &[("sound", "yes")], &offset.to_string())?;
-    }
-    Ok(())
-}
-
-fn emit_offset(xml: &mut Xml, offset: Tick) -> Result<()> {
+pub(super) fn emit_offset(xml: &mut Xml, offset: Tick) -> Result<()> {
     if offset != 0 {
         xml.value("offset", offset)?;
     }

@@ -3,11 +3,13 @@ use super::harmony::{build_harmonies, Harmonies};
 use super::measures::{apply_repeats, measure_grid, split_notes, Measure};
 use super::notes::{attach_lyrics, build_voice, Voice};
 use super::{invalid_events, unsupported, Result};
+use crate::directions::{directions, Direction, Layout, Octaves};
 use crate::Check;
 use std::collections::{BTreeMap, BTreeSet};
 
 pub(super) struct Score {
-    pub warnings: Vec<String>,
+    pub warnings: Vec<ossia_types::Diagnostic>,
+    pub layout: Layout,
     pub metadata: Metadata,
     pub lead_in_ms: u32,
     pub divisions: Tick,
@@ -34,18 +36,13 @@ pub(super) struct Part {
 
 #[derive(Default)]
 pub(super) struct Staff {
+    pub octaves: Octaves,
     pub tablature: BTreeMap<Tick, Vec<Pitch>>,
     pub clefs: BTreeMap<Tick, Clef>,
     pub keys: BTreeMap<Tick, Key>,
     pub transpositions: BTreeMap<Tick, (i64, i64)>,
     pub voices: Vec<Voice>,
     pub directions: Vec<(Tick, usize, usize, Direction)>,
-}
-
-pub(super) enum Direction {
-    Sustain(bool),
-    Dynamic(String),
-    Wedge(&'static str),
 }
 
 impl Score {
@@ -96,7 +93,8 @@ impl Score {
                 })
         };
 
-        let mut warnings = Vec::new();
+        let mut warnings = crate::Warnings::new(source);
+        let layout = Layout::read(&events, &measures, &mut warnings)?;
         let mut voices = BTreeMap::new();
         let mut lyrics = BTreeMap::new();
         for context in contexts.values() {
@@ -111,7 +109,8 @@ impl Score {
                             scale,
                             source,
                             context.kind == "TabVoice",
-                            omit_unpaired_slurs.then_some(&mut warnings),
+                            omit_unpaired_slurs,
+                            &mut warnings,
                         )?,
                     );
                 }
@@ -176,7 +175,14 @@ impl Score {
                 name
             };
             for (staff_index, &staff_id) in staff_ids.iter().enumerate() {
-                let mut staff = Staff::default();
+                let mut staff = Staff {
+                    octaves: Octaves::read(
+                        streams.get(&staff_id).map_or(&[], Vec::as_slice),
+                        end.time,
+                        source,
+                    )?,
+                    ..Default::default()
+                };
                 for event in streams.get(&staff_id).into_iter().flatten() {
                     match event.kind.as_str() {
                         "clef" => {
@@ -260,16 +266,16 @@ impl Score {
                                 .insert((event.time, event.grace), index + 1);
                         }
                         staff.directions.extend(
-                            directions(context_events, end.time)?.into_iter().map(
-                                |(time, direction)| {
+                            directions(context_events, end.time, &mut warnings)?
+                                .into_iter()
+                                .map(|(time, direction)| {
                                     (
                                         time,
                                         number,
                                         voice.staff_at(time, 0, staff_index + 1),
                                         direction,
                                     )
-                                },
-                            ),
+                                }),
                         );
                         if !voice.notes.is_empty() || !context_events.is_empty() {
                             split_notes(scale, &measures, &mut voice, source, context_events)?;
@@ -290,6 +296,7 @@ impl Score {
                     directions(
                         streams.get(&ctx.id).map(Vec::as_slice).unwrap_or(&[]),
                         end.time,
+                        &mut warnings,
                     )?
                     .into_iter()
                     .map(|(time, direction)| (time, 1, 1, direction)),
@@ -342,7 +349,8 @@ impl Score {
             })
             .collect::<Result<_>>()?;
         Ok(Self {
-            warnings,
+            layout,
+            warnings: warnings.items,
             metadata,
             lead_in_ms: ossia_score::playback_lead_in_ms(source),
             divisions: scale / 4,
@@ -352,53 +360,6 @@ impl Score {
             tempo,
         })
     }
-}
-
-fn directions(events: &[&Event], end: Tick) -> Result<Vec<(Tick, Direction)>> {
-    let mut result = Vec::new();
-    let mut active = false;
-    for event in events {
-        match event.kind.as_str() {
-            "sustain-event" => {
-                let (side,): (i8,) = event.fields()?;
-                if !matches!(side, -1 | 1) {
-                    return Err(invalid_events());
-                }
-                result.push((event.time, Direction::Sustain(side == -1)));
-            }
-            "dynamic" => {
-                let (value,): (String,) = event.fields()?;
-                if active {
-                    result.push((event.time, Direction::Wedge("stop")));
-                    active = false;
-                }
-                result.push((event.time, Direction::Dynamic(value)));
-            }
-            "crescendo-event" | "decrescendo-event" => {
-                let (side,): (i8,) = event.fields()?;
-                if side == -1 {
-                    if active {
-                        result.push((event.time, Direction::Wedge("stop")));
-                    }
-                    let kind = if event.kind == "crescendo-event" {
-                        "crescendo"
-                    } else {
-                        "diminuendo"
-                    };
-                    result.push((event.time, Direction::Wedge(kind)));
-                    active = true;
-                } else if active {
-                    result.push((event.time, Direction::Wedge("stop")));
-                    active = false;
-                }
-            }
-            _ => {}
-        }
-    }
-    if active {
-        result.push((end, Direction::Wedge("stop")));
-    }
-    Ok(result)
 }
 
 pub(super) fn key_signature((tonic, entries): &Key) -> Option<(i64, &'static str)> {

@@ -1533,3 +1533,6 @@ fn optional_slur_recovery_keeps_pairs_and_reports_omissions() {
         );
     }
 }
+
+#[path = "native_musicxml/expressions.rs"]
+mod expressions;

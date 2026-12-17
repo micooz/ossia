@@ -1,6 +1,7 @@
 use super::events::{ticks, Duration, Event, Fraction, Id, RawNote, RawSound, Sound, Tick};
 use super::tablature::{positions, TabPosition};
 use super::{invalid_events, Result};
+use crate::marks::{add_articulation, Mark};
 use crate::slurs::Slurs;
 use std::collections::{BTreeMap, HashMap};
 
@@ -13,7 +14,7 @@ pub(super) struct Head {
     pub cautionary: bool,
     pub tie_start: bool,
     pub tie_stop: bool,
-    pub articulations: Vec<&'static str>,
+    pub articulations: Vec<Mark>,
 }
 
 #[derive(Debug)]
@@ -37,7 +38,7 @@ pub(super) struct Note {
     pub tuplet_start: bool,
     pub tuplet_stop: bool,
     pub lyrics: Vec<Lyric>,
-    pub articulations: Vec<&'static str>,
+    pub articulations: Vec<Mark>,
     pub tremolo: Option<u32>,
     pub beams: Vec<Beam>,
     pub arpeggio: Option<i8>,
@@ -114,7 +115,8 @@ pub(super) fn build_voice(
     scale: i64,
     source: &str,
     tab: bool,
-    warnings: Option<&mut Vec<String>>,
+    recover: bool,
+    warnings: &mut crate::Warnings<'_>,
 ) -> Result<Voice> {
     let mut frames = BTreeMap::<(Tick, Tick), Vec<&Event>>::new();
     for event in events {
@@ -128,7 +130,7 @@ pub(super) fn build_voice(
     }
 
     let mut voice = Voice::default();
-    let mut slurs = Slurs::new(source, warnings);
+    let mut slurs = Slurs::new(source, recover);
     let mut pending_ties = Vec::new();
     let mut tuplet = None;
     let mut last_note = None;
@@ -168,6 +170,7 @@ pub(super) fn build_voice(
 
         // Use resolved spanner endpoints. A raw tie on a chord can be
         // unmatched, cover just one unison, or end on a grace note.
+        let mut glisses = crate::marks::glissandi(&frame, warnings)?;
         let mut ties = HashMap::new();
         for event in frame
             .iter()
@@ -199,6 +202,7 @@ pub(super) fn build_voice(
                     ) = event.fields()?;
                     let key = (sound, &event.position);
                     let (tie_start, tie_stop) = ties.remove(&key).unwrap_or_default();
+                    let lines = glisses.remove(&key).unwrap_or_default();
                     let sound = key.0.resolve(event, source)?;
                     representative = Some(*event);
                     let mut candidate = Note::new(ticks(written.0, scale)?, written, false);
@@ -221,7 +225,7 @@ pub(super) fn build_voice(
                         sound,
                         tie_start,
                         tie_stop,
-                        articulations: Vec::new(),
+                        articulations: lines,
                     };
                     if tab && head.tab.is_none() {
                         return Err(
@@ -231,10 +235,9 @@ pub(super) fn build_voice(
                     for art in articulations {
                         match art.0.as_str() {
                             "articulation-event" => {
-                                if let Some(value) = articulation(&art.2) {
-                                    head.articulations.push(value);
-                                }
+                                add_articulation(&mut head.articulations, &art.2, event, warnings);
                             }
+                            "fingering-event" => head.articulations.push(Mark::finger(&art.2)?),
                             "slur-event" | "phrasing-slur-event" => {
                                 slurs.apply(note, event, &art.0, art.1, art.3)?
                             }
@@ -259,7 +262,7 @@ pub(super) fn build_voice(
                 _ => {}
             }
         }
-        if !positions.is_empty() {
+        if !positions.is_empty() || !glisses.is_empty() {
             return Err(invalid_events());
         }
 
@@ -318,9 +321,11 @@ pub(super) fn build_voice(
                     }
                     "articulation-event" => {
                         let (name,): (String,) = annotation.fields()?;
-                        if let Some(value) = articulation(&name) {
-                            note.articulations.push(value);
-                        }
+                        add_articulation(&mut note.articulations, &name, annotation, warnings);
+                    }
+                    "fingering-event" => {
+                        let (digit,): (u8,) = annotation.fields()?;
+                        note.articulations.push(Mark::Finger(digit));
                     }
                     "tremolo-event" => {
                         let (value,): (u32,) = annotation.fields()?;
@@ -352,6 +357,9 @@ pub(super) fn build_voice(
         } else {
             for event in &frame {
                 match event.kind.as_str() {
+                    "fingering-event" | "articulation-event" => {
+                        warnings.omit(event, &format!("{} without a note anchor", event.kind))
+                    }
                     "tie-event" => return Err(event.fail(source, "a tie without a note anchor")),
                     "slur-event" | "phrasing-slur-event" => {
                         slurs.omit(event, "a slur without a note anchor")?
@@ -386,7 +394,8 @@ pub(super) fn build_voice(
     if !pending_ties.is_empty() {
         return Err(super::unsupported(source, &[], "a non-adjacent tie"));
     }
-    slurs.finish(&mut voice)?;
+    slurs.finish(&mut voice, warnings)?;
+    crate::marks::trill_lines(&mut voice, events, warnings)?;
     for time in voice.graces.keys() {
         if !voice.notes.contains_key(time) {
             let event = events
@@ -400,18 +409,6 @@ pub(super) fn build_voice(
         }
     }
     Ok(voice)
-}
-
-fn articulation(name: &str) -> Option<&'static str> {
-    match name {
-        "staccato" => Some("staccato"),
-        "staccatissimo" => Some("staccatissimo"),
-        "tenuto" => Some("tenuto"),
-        "accent" => Some("accent"),
-        "marcato" => Some("strong-accent"),
-        "portato" => Some("detached-legato"),
-        _ => None,
-    }
 }
 
 #[derive(Default)]

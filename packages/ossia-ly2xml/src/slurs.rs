@@ -11,20 +11,26 @@ struct OpenSlur<'a> {
 
 pub(super) struct Slurs<'a, 'b> {
     open: Vec<OpenSlur<'a>>,
-    warnings: Option<&'b mut Vec<String>>,
+    recover: bool,
+    omitted: Vec<(&'a Event, &'static str)>,
     source: &'b str,
 }
 
 impl<'a, 'b> Slurs<'a, 'b> {
-    pub(super) fn new(source: &'b str, warnings: Option<&'b mut Vec<String>>) -> Self {
+    pub(super) fn new(source: &'b str, recover: bool) -> Self {
         Self {
             open: Vec::new(),
             source,
-            warnings,
+            recover,
+            omitted: Vec::new(),
         }
     }
 
-    pub(super) fn finish(mut self, voice: &mut Voice) -> Result<()> {
+    pub(super) fn finish(
+        mut self,
+        voice: &mut Voice,
+        warnings: &mut crate::Warnings<'_>,
+    ) -> Result<()> {
         for start in std::mem::take(&mut self.open) {
             self.omit(start.event, "an unclosed slur")?;
             let event = start.event;
@@ -42,18 +48,17 @@ impl<'a, 'b> Slurs<'a, 'b> {
                 .slurs
                 .retain(|entry| *entry != (start.number, "start"));
         }
+        for (event, reason) in self.omitted {
+            warnings.omit(event, reason);
+        }
         Ok(())
     }
 
-    pub(super) fn omit(&mut self, event: &Event, reason: &str) -> Result<()> {
-        let Some(warnings) = &mut self.warnings else {
+    pub(super) fn omit(&mut self, event: &'a Event, reason: &'static str) -> Result<()> {
+        if !self.recover {
             return Err(event.fail(self.source, reason));
-        };
-        let location = match event.position.as_slice() {
-            [line, column] => format!("line {line}, column {}", column.saturating_add(1)),
-            _ => format!("tick {}", event.time),
-        };
-        warnings.push(format!("Omitted {reason} (voice {}, {location})", event.id));
+        }
+        self.omitted.push((event, reason));
         Ok(())
     }
 

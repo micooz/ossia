@@ -185,11 +185,7 @@ fn write_note(
             }
         }
         if !articulations.is_empty() {
-            xml.start("articulations", &[])?;
-            for name in articulations {
-                xml.empty(name, &[])?;
-            }
-            xml.end("articulations")?;
+            crate::marks::write_marks(xml, articulations)?;
         }
         if let Some((mark, placement)) = technique {
             xml.start("technical", &[])?;

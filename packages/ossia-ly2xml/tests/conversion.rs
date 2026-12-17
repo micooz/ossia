@@ -82,8 +82,10 @@ fn malformed_input_and_cancellation_are_distinct() {
 }
 
 mod common;
+mod directions;
 mod events;
 mod harmony;
+mod marks;
 mod measures;
 mod note_xml;
 mod notes;

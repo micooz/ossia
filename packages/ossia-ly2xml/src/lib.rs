@@ -1,9 +1,14 @@
 //! In-memory MusicXML 4.0 encoding for LilyPond notation events.
+use diagnostics::Warnings;
 use ossia_score::SourceMap;
 use ossia_types::{AppError, ErrorCode};
 
+mod attributes;
+mod diagnostics;
+mod directions;
 mod events;
 mod harmony;
+mod marks;
 mod measures;
 mod note_xml;
 mod notes;
@@ -42,6 +47,8 @@ pub struct ExportResult {
     pub musicxml: Vec<u8>,
     /// Messages also embedded in the document's ossia:export-warning fields.
     pub warnings: Vec<String>,
+    /// Source-located warnings for callers displaying or reporting conversion losses.
+    pub diagnostics: Vec<ossia_types::Diagnostic>,
 }
 
 /// Encode the JSON Lines stream extracted from the supplied LilyPond source.
@@ -73,7 +80,8 @@ pub fn convert_with_check(
     }
     Ok(ExportResult {
         musicxml,
-        warnings: score.warnings,
+        warnings: score.warnings.iter().map(|w| w.message.clone()).collect(),
+        diagnostics: score.warnings,
     })
 }
 

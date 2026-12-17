@@ -110,7 +110,9 @@
           (map (lambda (art)
                  (list (car (ly:event-property art 'class))
                        (ly:event-property art 'span-direction 0)
-                       (ly:event-property art 'articulation-type "")
+                       (if (ly:in-event-class? art 'fingering-event)
+                           (number->string (ly:event-property art 'digit))
+                           (ly:event-property art 'articulation-type ""))
                        (format #f "~a" (ly:event-property art 'spanner-id ""))))
                (filter ly:stream-event? (ly:event-property event 'articulations '())))
           (and drums? (eq? #t (assoc-get 'parenthesized (ly:event-property event 'tweaks '())))))))))
@@ -151,6 +153,35 @@
 #(define ossia-xml-beams '())
 #(define ossia-xml-tie-heads (make-hash-table))
 #(define ossia-xml-ties '())
+
+#(define ossia-xml-glissandi '())
+
+% LilyPond resolves glissandoMap, skipped heads and chord endpoints.
+% Reuse a number only after its previous spanner has ended.
+#(define (ossia-xml-write-glissandi)
+   (let ((ends (make-vector 16 #f)))
+     (for-each
+      (lambda (line)
+        (let* ((left (ly:spanner-bound line LEFT))
+               (right (ly:spanner-bound line RIGHT))
+               (head (hashq-ref ossia-xml-tie-heads left))
+               (next (hashq-ref ossia-xml-tie-heads right)))
+          (when (and head next (= (car head) (car next)))
+            (let* ((slot (find (lambda (i)
+                                 (let ((end (vector-ref ends i)))
+                                   (or (not end) (not (ly:moment<? (caddr head) end)))))
+                               (iota 16)))
+                   (start (ly:grob-property left 'cause))
+                   (stop (ly:grob-property right 'cause)))
+              (if slot
+                  (begin
+                    (vector-set! ends slot (caddr next))
+                    (ossia-xml-line 'gliss-start (car head) (cadr head) (ossia-xml-origin start)
+                                    (list (ossia-xml-sound start) (+ 1 slot)))
+                    (ossia-xml-line 'gliss-stop (car next) (cadr next) (ossia-xml-origin stop)
+                                    (list (ossia-xml-sound stop) (+ 1 slot))))
+                  (ossia-xml-line 'reject "More than sixteen concurrent glissandi"))))))
+      (reverse ossia-xml-glissandi))))
 
 #(define (ossia-xml-write-ties)
    (for-each
@@ -250,6 +281,18 @@
      ((articulation-event e event)
       (ossia-xml-emit 'articulation-event (ly:translator-context e) event
                        (ly:event-property event 'articulation-type "")))
+     ((text-script-event e event)
+      (ossia-xml-emit 'words ctx event (ossia-xml-text (ly:event-property event 'text ""))
+                      (ly:event-property event 'direction 0)))
+     ((ottava-event e event)
+      (ossia-xml-emit 'ottava (ly:context-find ctx 'Staff) event
+                      (ly:event-property event 'ottava-number)))
+     (trill-span-event . ossia-xml-span)
+     (sostenuto-event . ossia-xml-span)
+     (una-corda-event . ossia-xml-span)
+     ((glissando-event e event) (ossia-xml-emit 'glissando ctx event))
+     ((fingering-event e event)
+      (ossia-xml-emit 'fingering-event ctx event (ly:event-property event 'digit)))
      (tuplet-span-event . ossia-xml-tuplet)
      (sustain-event . ossia-xml-span)
      (absolute-dynamic-event . ossia-xml-dynamic)
@@ -264,7 +307,9 @@
     (acknowledgers
      ((note-head-interface e head source)
       (hashq-set! ossia-xml-tie-heads head
-                  (list (ossia-xml-context ctx) (ossia-xml-moment ctx))))
+                  (list (ossia-xml-context ctx) (ossia-xml-moment ctx) (ly:context-current-moment ctx))))
+     ((glissando-interface e line source)
+      (set! ossia-xml-glissandi (cons line ossia-xml-glissandi)))
      ((tie-interface e tie source)
       (set! ossia-xml-ties (cons tie ossia-xml-ties)))
      ((stem-interface e stem source)
@@ -406,6 +451,12 @@
    (let ((grid #f))
      (make-engraver
       (listeners
+       ((line-break-event e event)
+        (when (eq? (ly:event-property event 'break-permission) 'force)
+          (ossia-xml-emit 'system-break ctx event)))
+       ((page-break-event e event)
+        (when (eq? (ly:event-property event 'break-permission) 'force)
+          (ossia-xml-emit 'page-break ctx event)))
        (tempo-change-event . ossia-xml-tempo)
        (volta-repeat-start-event . ossia-xml-repeat)
        (volta-repeat-end-event . ossia-xml-repeat)
@@ -415,6 +466,12 @@
        ((segno-mark-event e event) ((ossia-xml-reject "segno jump") e event))
        ((coda-mark-event e event) ((ossia-xml-reject "coda jump") e event))
        ((ad-hoc-jump-event e event) ((ossia-xml-reject "custom repeat jump")) e event))
+      ;; Use the formatted mark so automatic rehearsal letters and custom
+      ;; mark formatters agree with the engraved score.
+      (acknowledgers
+       ((rehearsal-mark-interface e grob source)
+        (ossia-xml-emit 'rehearsal ctx (ly:grob-property grob 'cause)
+                        (ossia-xml-text (ly:grob-property grob 'text)))))
       ((initialize e) (ossia-xml-context ctx))
       ((stop-translation-timestep e)
        (ossia-xml-discover-contexts ctx)
@@ -509,6 +566,7 @@ afterGrace =
             (ly:output-def-scope paper))
            (unless unsupported
              (ly:run-translator music layout)
+             (ossia-xml-write-glissandi)
              (ossia-xml-write-beams)
              (ossia-xml-write-ties))))
      (force-output ossia-xml-port)))

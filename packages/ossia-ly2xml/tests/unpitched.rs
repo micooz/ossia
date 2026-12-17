@@ -40,6 +40,7 @@ fn anvil_score(midi: Option<(u8, u8)>) -> Score {
         voice.notes.insert(time, note);
     }
     Score {
+        layout: Default::default(),
         metadata: Default::default(),
         warnings: vec![],
         meters: [(0, (2, 4))].into(),

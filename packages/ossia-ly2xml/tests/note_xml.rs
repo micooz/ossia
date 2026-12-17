@@ -80,3 +80,20 @@ fn fractional_multiplier_needs_exact_time_modification_without_bracket() {
     assert_eq!(texts(doc.root(), "normal-notes"), ["2"]);
     assert!(nodes(doc.root(), "tuplet").is_empty());
 }
+
+#[test]
+fn unknown_articulations_are_reported_with_their_source_anchor() {
+    let input = stream(
+        [
+            note(3, [0, 1], 0, [1, 1], 0),
+            event("articulation-event", 3, [0, 1], json!(["custom-art"])),
+        ],
+        [1, 1],
+    );
+    let result = convert("c'1", &input, ExportOptions::default()).unwrap();
+    assert_eq!(result.warnings.len(), 1);
+    assert!(result.warnings[0].contains("custom-art"));
+    let doc = Document::parse(std::str::from_utf8(&result.musicxml).unwrap()).unwrap();
+    assert_eq!(texts(doc.root(), "miscellaneous-field"), result.warnings);
+    assert_eq!(texts(doc.root(), "step"), ["C"]);
+}
