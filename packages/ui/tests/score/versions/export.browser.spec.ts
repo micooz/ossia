@@ -82,6 +82,36 @@ test('export preview can recover from a page loading error', async ({ context, p
   await expect(dialog.getByText('第 1 页 / 共 2 页')).toBeVisible();
 });
 
+test('whole MIDI export defaults to repeats and remembers the original MIDI option', async ({
+  context,
+  page,
+}) => {
+  const h = await mockScoreRuntime(context);
+  await page.goto('/scores?documentId=' + firstId);
+  const dialog = page.locator('.export-dialog');
+  await page.getByRole('button', { name: '导出' }).click();
+  await dialog.getByRole('button', { name: /MIDI/ }).click();
+  const option = dialog.getByLabel('展开反复记号');
+  await expect(option).toBeChecked();
+  await expect(dialog.getByText(/按演奏顺序导出/)).toHaveCount(0);
+  await dialog.getByText('展开反复记号').hover();
+  await expect(dialog.getByRole('tooltip')).toContainText('按演奏顺序导出');
+  await dialog.getByLabel('文件名').hover();
+  await expect(dialog.getByRole('tooltip')).toHaveCount(0);
+  for (const expandRepeats of [true, false]) {
+    if (!expandRepeats) await option.uncheck();
+    const download = page.waitForEvent('download');
+    await dialog.getByRole('button', { name: '导出', exact: true }).click();
+    await download;
+    expect(h.outputs.at(-1)).toMatchObject({ format: 'midi', expandRepeats, audioRange: null });
+  }
+  await page.reload();
+  await page.getByRole('button', { name: '导出' }).click();
+  await expect(option).not.toBeChecked();
+  await dialog.getByRole('button', { name: /WAV/ }).click();
+  await expect(option).toHaveCount(0);
+});
+
 test('MIDI and WAV exports accept validated measure ranges', async ({ context, page }) => {
   const playback: ScorePlayback = {
     renderKey: hash,
@@ -122,6 +152,9 @@ test('MIDI and WAV exports accept validated measure ranges', async ({ context, p
   const range = dialog.getByLabel('导出指定小节');
   await expect(range).toBeEnabled();
   await range.check();
+  await expect(dialog.getByLabel('展开反复记号')).toBeDisabled();
+  await dialog.getByText('展开反复记号').hover();
+  await expect(dialog.getByRole('tooltip')).toContainText('按原始 MIDI 截取');
   await dialog.getByLabel('起始小节').fill('2');
   await dialog.getByLabel('结束小节').fill('3');
 
@@ -133,6 +166,11 @@ test('MIDI and WAV exports accept validated measure ranges', async ({ context, p
     audioRange: { start: 2, end: 3 },
   });
 
+  expect(h.outputs[0]).not.toHaveProperty('expandRepeats');
+  await range.uncheck();
+  await expect(dialog.getByLabel('展开反复记号')).toBeChecked();
+  await range.check();
+  await dialog.getByLabel('起始小节').fill('2');
   await dialog.getByLabel('结束小节').fill('4');
   await expect(dialog.getByRole('button', { name: '导出', exact: true })).toBeDisabled();
   await dialog.getByLabel('结束小节').fill('3');

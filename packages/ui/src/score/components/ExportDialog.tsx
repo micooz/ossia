@@ -18,6 +18,12 @@ import { Button } from '../../components/ui/button.tsx';
 import { Checkbox } from '../../components/ui/checkbox.tsx';
 import { Input } from '../../components/ui/input.tsx';
 import { Slider } from '../../components/ui/slider.tsx';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '../../components/ui/tooltip.tsx';
 import { describe } from '../../errors.ts';
 import type {
   JobProgress,
@@ -117,6 +123,7 @@ export function ExportDialog({
     pageRangeEnabled,
     pageStart,
     pageEnd,
+    expandRepeats,
     measureRangeEnabled,
     measureStart,
     measureEnd,
@@ -362,6 +369,7 @@ export function ExportDialog({
         outputDirectory: null,
         crop: null,
         paddingStaffSpaces: null,
+        ...(format === 'midi' && !measureRangeEnabled ? { expandRepeats } : {}),
         audioRange:
           ['midi', 'wav'].includes(format) && measureRangeEnabled
             ? { start: measureStart, end: measureEnd }
@@ -551,6 +559,28 @@ export function ExportDialog({
               onChange={(event) => updateSettings({ fileName: event.target.value })}
             />
           </label>
+          {format === 'midi' && (
+            <TooltipProvider delayDuration={300} disableHoverableContent>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <label className="export-check" htmlFor="export-expand-repeats">
+                    <Checkbox
+                      id="export-expand-repeats"
+                      checked={!measureRangeEnabled && expandRepeats}
+                      disabled={measureRangeEnabled}
+                      onCheckedChange={(checked) =>
+                        updateSettings({ expandRepeats: checked === true })
+                      }
+                    />
+                    <span>{t('exportExpandRepeats')}</span>
+                  </label>
+                </TooltipTrigger>
+                <TooltipContent container={dialog.current} align="start" side="top">
+                  {t(measureRangeEnabled ? 'exportMidiRangeHint' : 'exportExpandRepeatsHint')}
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
+          )}
           {['midi', 'wav'].includes(format) && (
             <div className="export-measure-range">
               <label className="export-check" htmlFor="export-measure-range">

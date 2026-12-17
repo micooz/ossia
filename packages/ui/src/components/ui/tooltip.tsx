@@ -22,12 +22,16 @@ function TooltipTrigger(props: ComponentProps<typeof TooltipPrimitive.Trigger>) 
 
 function TooltipContent({
   className,
+  container,
   sideOffset = 4,
   children,
   ...props
-}: ComponentProps<typeof TooltipPrimitive.Content>) {
+}: ComponentProps<typeof TooltipPrimitive.Content> & {
+  /** Keep the portal in the top layer when its trigger is inside a modal dialog. */
+  container?: ComponentProps<typeof TooltipPrimitive.Portal>['container'];
+}) {
   return (
-    <TooltipPrimitive.Portal>
+    <TooltipPrimitive.Portal container={container}>
       <TooltipPrimitive.Content
         data-slot="tooltip-content"
         className={cn('ui-tooltip-content', className)}

@@ -180,6 +180,10 @@
   background: color-mix(in srgb, var(--ink) 7%, transparent);
   color: var(--ink);
 }
+/* The MIDI hint floats above the file name. Let the input receive pointer events. */
+.export-dialog > [data-radix-popper-content-wrapper] {
+  pointer-events: none;
+}
 .export-check {
   display: flex;
   align-items: center;

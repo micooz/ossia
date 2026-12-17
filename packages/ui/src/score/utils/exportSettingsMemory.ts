@@ -12,6 +12,7 @@ export interface ExportSettings {
   pageRangeEnabled: boolean;
   pageStart: number;
   pageEnd: number;
+  expandRepeats: boolean;
   measureRangeEnabled: boolean;
   measureStart: number;
   measureEnd: number;
@@ -27,6 +28,7 @@ const defaults: ExportSettings = {
   pageRangeEnabled: false,
   pageStart: 1,
   pageEnd: 1,
+  expandRepeats: true,
   measureRangeEnabled: false,
   measureStart: 1,
   measureEnd: 1,
@@ -50,6 +52,7 @@ export function readExportSettings(documentId: string): ExportSettings {
       'includeDrawing',
       'pngTransparent',
       'pageRangeEnabled',
+      'expandRepeats',
       'measureRangeEnabled',
     ] as const) {
       if (typeof stored[key] === 'boolean') result[key] = stored[key];
