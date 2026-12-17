@@ -50,7 +50,7 @@ pub struct ExportResult {
     /// Messages also embedded in the document's ossia:export-warning fields.
     pub warnings: Vec<String>,
     /// Source-located warnings for callers displaying or reporting conversion losses.
-    pub diagnostics: Vec<ossia_types::Diagnostic>,
+    pub diagnostics: Vec<ossia_types::MusicXmlDiagnostic>,
 }
 
 /// Encode the JSON Lines stream extracted from the supplied LilyPond source.
@@ -82,7 +82,11 @@ pub fn convert_with_check(
     }
     Ok(ExportResult {
         musicxml,
-        warnings: score.warnings.iter().map(|w| w.message.clone()).collect(),
+        warnings: score
+            .warnings
+            .iter()
+            .map(|w| w.diagnostic.message.clone())
+            .collect(),
         diagnostics: score.warnings,
     })
 }

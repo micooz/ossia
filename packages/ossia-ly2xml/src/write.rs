@@ -42,7 +42,7 @@ pub(super) fn encode(score: &Score, check: &Check<'_>) -> Result<Vec<u8>> {
             xml.text(
                 "miscellaneous-field",
                 &[("name", "ossia:export-warning")],
-                &warning.message,
+                &warning.diagnostic.message,
             )?;
         }
         if score.lead_in_ms > 0 {

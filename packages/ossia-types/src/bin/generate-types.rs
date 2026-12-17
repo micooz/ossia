@@ -231,6 +231,8 @@ fn main() {
         OutputFormat,
         OutputCrop,
         OutputArgs,
+        MusicXmlWarningKind,
+        MusicXmlDiagnostic,
         OutputOutcome,
         OutputFile,
         OutputBatchOutcome,

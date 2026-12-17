@@ -37,6 +37,7 @@ pub(super) fn attach(
                 {
                     warnings.report(
                         event,
+                        ossia_types::MusicXmlWarningKind::TerminalGrace,
                         "Kept terminal grace notes without a following attack",
                     );
                     voice.after_graces.insert(

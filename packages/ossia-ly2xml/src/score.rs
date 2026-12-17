@@ -8,7 +8,7 @@ use crate::Check;
 use std::collections::{BTreeMap, BTreeSet};
 
 pub(super) struct Score {
-    pub warnings: Vec<ossia_types::Diagnostic>,
+    pub warnings: Vec<ossia_types::MusicXmlDiagnostic>,
     pub layout: Layout,
     pub metadata: Metadata,
     pub lead_in_ms: u32,

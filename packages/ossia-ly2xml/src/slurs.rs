@@ -49,7 +49,11 @@ impl<'a, 'b> Slurs<'a, 'b> {
                 .retain(|entry| *entry != (start.number, "start"));
         }
         for (event, reason) in self.omitted {
-            warnings.omit(event, reason);
+            warnings.report(
+                event,
+                ossia_types::MusicXmlWarningKind::Slur,
+                &format!("Omitted {reason}"),
+            );
         }
         Ok(())
     }

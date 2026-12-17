@@ -101,11 +101,14 @@ impl EngineBackend for Engine {
         Ok(ossia_engine::MusicXmlExport {
             musicxml: xml.into_bytes(),
             warnings: vec!["Incomplete marking".into()],
-            diagnostics: vec![Diagnostic {
-                severity: Severity::Warning,
-                message: "Incomplete marking".into(),
-                raw_position: None,
-                position: None,
+            diagnostics: vec![MusicXmlDiagnostic {
+                kind: MusicXmlWarningKind::Articulation,
+                diagnostic: Diagnostic {
+                    severity: Severity::Warning,
+                    message: "Incomplete marking".into(),
+                    raw_position: None,
+                    position: None,
+                },
             }],
         })
     }

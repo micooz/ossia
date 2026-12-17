@@ -820,12 +820,15 @@ async fn musicxml_output_publishes_the_checked_snapshot_once() {
         .unwrap();
         let job = f.runtime.output(request).unwrap();
         let export = wait_job(&f.runtime, job.job_id).await;
-        let result: OutputOutcome = serde_json::from_value(export.result.unwrap()).unwrap();
+        let output = export.result.unwrap();
+        assert_eq!(output["diagnostics"][0]["kind"], "articulation");
+        assert_eq!(output["diagnostics"][0]["message"], "Incomplete marking");
+        let result: OutputOutcome = serde_json::from_value(output).unwrap();
         let path = Path::new(&result.path);
         let bytes = std::fs::read(path).unwrap();
         assert_eq!(path.extension().unwrap(), "musicxml");
         assert_eq!(
-            result.diagnostics.as_ref().unwrap()[0].message,
+            result.diagnostics.as_ref().unwrap()[0].diagnostic.message,
             "Incomplete marking"
         );
         assert_eq!(result.source_hash, expected);

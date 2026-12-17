@@ -56,6 +56,10 @@ fn recovery_returns_the_same_warning_as_the_document() {
     )
     .unwrap();
     assert_eq!(result.warnings.len(), 1);
+    assert_eq!(
+        result.diagnostics[0].kind,
+        ossia_types::MusicXmlWarningKind::Slur
+    );
     let doc = Document::parse(std::str::from_utf8(&result.musicxml).unwrap()).unwrap();
     let warning = doc
         .descendants()

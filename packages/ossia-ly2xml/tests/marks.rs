@@ -47,7 +47,7 @@ fn unresolved_spanners_report_source_positions_instead_of_dangling_xml() {
     let result = convert("c'1", &input, ExportOptions::default()).unwrap();
     assert_eq!(result.diagnostics.len(), 2);
     for d in &result.diagnostics {
-        assert_eq!(d.position.as_ref().unwrap().line, 1);
+        assert_eq!(d.diagnostic.position.as_ref().unwrap().line, 1);
     }
     let root = Document::parse(std::str::from_utf8(&result.musicxml).unwrap()).unwrap();
     assert!(nodes(root.root(), "glissando").is_empty());

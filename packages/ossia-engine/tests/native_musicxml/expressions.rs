@@ -295,8 +295,19 @@ fn chord_extensions_and_parallel_glissandi_survive_extraction() {
     let doc = Document::parse(std::str::from_utf8(&result.musicxml).unwrap()).unwrap();
     validate_measure_timing(doc.root_element(), "extensions");
     assert_eq!(result.diagnostics.len(), 1);
-    assert!(result.diagnostics[0].message.contains("prallmordent"));
-    assert_eq!(result.diagnostics[0].position.as_ref().unwrap().line, 2);
+    assert!(result.diagnostics[0]
+        .diagnostic
+        .message
+        .contains("prallmordent"));
+    assert_eq!(
+        result.diagnostics[0]
+            .diagnostic
+            .position
+            .as_ref()
+            .unwrap()
+            .line,
+        2
+    );
     let gliss = doc
         .descendants()
         .filter(|n| n.has_tag_name("glissando"))

@@ -86,6 +86,34 @@ pub struct OutputArgs {
     pub wait_ms: Option<u64>,
 }
 
+/// Notation affected by an export warning, independent of diagnostic wording.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema, TS)]
+#[serde(rename_all = "kebab-case")]
+pub enum MusicXmlWarningKind {
+    Slur,
+    TerminalGrace,
+    Articulation,
+    Fingering,
+    Breath,
+    TrillLine,
+    Glissando,
+    Words,
+    LayoutBreak,
+    Rehearsal,
+    #[default]
+    #[serde(other)]
+    Other,
+}
+
+/// MusicXML export warning with the original diagnostic fields on the wire.
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema, TS)]
+pub struct MusicXmlDiagnostic {
+    #[serde(default)]
+    pub kind: MusicXmlWarningKind,
+    #[serde(flatten)]
+    pub diagnostic: Diagnostic,
+}
+
 /// Verified local output file and immutable provenance.
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema, TS)]
 #[serde(rename_all = "camelCase")]
@@ -103,7 +131,7 @@ pub struct OutputOutcome {
     /// Source-located conversion warnings, omitted for lossless exports.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
-    pub diagnostics: Option<Vec<Diagnostic>>,
+    pub diagnostics: Option<Vec<MusicXmlDiagnostic>>,
 }
 
 /// One verified file produced by a visual crop batch.
