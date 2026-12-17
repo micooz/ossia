@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
 import type { ScorePlayback } from '../../../src/generated/protocol.ts';
+import { measureSpan, playback as scorePlayback } from '../playback-data.ts';
 import { firstId, hash, mockScoreRuntime, secondId } from '../score-runtime.ts';
 
 test('export settings persist per score without saving the PDF password', async ({
@@ -376,7 +377,9 @@ test('saved measures wait for playback data and survive a failed request', async
   context,
   page,
 }) => {
-  await mockScoreRuntime(context);
+  await mockScoreRuntime(context, {
+    playback: scorePlayback([measureSpan(1, 0, 1, 10, 40), measureSpan(2, 1, 2, 40, 80)]),
+  });
   await page.addInitScript(
     (id) =>
       localStorage.setItem(
@@ -384,8 +387,8 @@ test('saved measures wait for playback data and survive a failed request', async
         JSON.stringify({
           format: 'midi',
           measureRangeEnabled: true,
-          measureStart: 1,
-          measureEnd: 1,
+          measureStart: 2,
+          measureEnd: 2,
         }),
       ),
     firstId,
@@ -397,16 +400,29 @@ test('saved measures wait for playback data and survive a failed request', async
   });
   await page.goto('/scores?documentId=' + firstId);
   await expect(page.locator('.score-image')).toHaveCount(2);
+  const release = await holdVersionRender(page);
   await page.getByRole('button', { name: '导出' }).click();
   const dialog = page.locator('.export-dialog');
+  try {
+    await expect(dialog.locator('.score-loading')).toBeVisible();
+    await expect(dialog.getByLabel('导出指定小节')).toBeChecked();
+    await expect(dialog.getByLabel('起始小节')).toHaveCount(0);
+    await expect(dialog.getByLabel('结束小节')).toHaveCount(0);
+  } finally {
+    release();
+  }
   await expect(dialog.locator('.export-preview-stage img')).toHaveCount(2);
   await expect(dialog.getByText('当前版本没有可识别的小节范围')).toHaveCount(0);
-  await expect(dialog.getByLabel('起始小节')).toBeDisabled();
-  await expect(dialog.getByLabel('结束小节')).toBeDisabled();
+  await expect(dialog.getByText('无法载入小节范围')).toBeVisible();
+  await expect(dialog.getByLabel('起始小节')).toHaveCount(0);
+  await expect(dialog.getByLabel('结束小节')).toHaveCount(0);
+  await expect(dialog.getByLabel('导出指定小节')).toBeChecked();
+  await expect(dialog.getByRole('button', { name: '导出', exact: true })).toBeDisabled();
   await expect(dialog.getByLabel('导出指定小节')).toBeEnabled();
   fail = false;
   await dialog.getByRole('button', { name: '重试' }).click();
   await expect(dialog.getByLabel('结束小节')).toBeEnabled();
-  await expect(dialog.getByLabel('结束小节')).toHaveValue('1');
+  await expect(dialog.getByLabel('起始小节')).toHaveValue('2');
+  await expect(dialog.getByLabel('结束小节')).toHaveValue('2');
   await expect(dialog.getByRole('button', { name: '导出', exact: true })).toBeEnabled();
 });

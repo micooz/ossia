@@ -621,7 +621,7 @@ export function ExportDialog({
               {measureAvailability === null && !previewLoading && !previewError && (
                 <p className="hint export-measure-hint">{t('measureRangeUnavailable')}</p>
               )}
-              {measureRangeEnabled && (
+              {measureRangeEnabled && maxMeasure !== undefined && (
                 <div className="export-measure-fields">
                   <label className="export-field" htmlFor="export-measure-start">
                     <span>{t('startMeasure')}</span>
@@ -630,7 +630,6 @@ export function ExportDialog({
                       type="number"
                       min={1}
                       max={maxMeasure}
-                      disabled={maxMeasure === undefined}
                       step={1}
                       value={measureStart}
                       onChange={(event) =>
@@ -645,7 +644,6 @@ export function ExportDialog({
                       type="number"
                       min={measureStart}
                       max={maxMeasure}
-                      disabled={maxMeasure === undefined}
                       step={1}
                       value={measureEnd}
                       onChange={(event) =>
