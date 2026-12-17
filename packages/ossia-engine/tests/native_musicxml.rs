@@ -941,9 +941,6 @@ fn native_musicxml_refuses_unsupported_notation_and_respects_context() {
         (r#"{ c'4\=1( d'\=2( e'\=1) f' }"#, "unclosed slur"),
         (r#"{ c'4) d'2. }"#, "unmatched slur"),
         (r#"{ c'4 \grace { d'16 } s4 e'2 }"#, "grace group without"),
-        (r#"{ c'1 \partial 4 d'4 e'1 }"#, "measure boundaries"),
-        (r#"{ c'4 \time 3/4 d'2 e'2. f'2. }"#, "meter change"),
-        (r#"{ c'4 \key g \major d'2. e'1 }"#, "key change"),
         (
             r#"{ \tuplet 3/2 { c'8*5 d'8 e'8 } }"#,
             "scaled duration inside a tuplet",
@@ -1445,12 +1442,13 @@ fn exports_sustain_pedal_per_staff_with_precise_playback_offsets() {
 
 #[test]
 #[ignore = "requires native LilyPond 2.26.0"]
-fn exports_marked_fragments() {
+fn exports_marked_fragments_and_inline_signatures() {
     let root = PathBuf::from(std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").unwrap());
     let work = tempfile::tempdir().unwrap();
     let run = RunContext::default();
     let engine = Engine::verify(&root, &work.path().join("scratch"), &run).unwrap();
     for (name, source, tag, count) in [
+        ("partial", r#"{ c'1 \partial 4 d'4 e'1 }"#, "measure", 3),
         ("attack", r#"{ c'2. d'2-. e'2. }"#, "staccato", 1),
         ("tremolo", r#"{ r2. c'2:32 d'2. }"#, "tremolo", 2),
         ("chord", r#"{ r2. <c' e'>2\arpeggio r2. }"#, "arpeggiate", 2),
@@ -1462,7 +1460,15 @@ fn exports_marked_fragments() {
             "tuplet",
             2,
         ),
+        (
+            "short-meter",
+            r#"{ c'2 \time 2/4 d'4 e'4 f'2 }"#,
+            "measure",
+            3,
+        ),
         ("scaled-accent", r#"{ c'8*4-> d'2 }"#, "accent", 1),
+        ("meter", r#"{ c'4 \time 3/4 d'2 e'2. f'2. }"#, "time", 2),
+        ("key", r#"{ c'4 \key g \major d'2. e'1 }"#, "key", 1),
     ] {
         let xml = export(&engine, source, &run);
         validate_schema(&xml, work.path(), name);
@@ -1473,5 +1479,23 @@ fn exports_marked_fragments() {
             count,
             "{name}"
         );
+        if matches!(name, "key" | "meter") {
+            let change = doc
+                .descendants()
+                .rfind(|n| n.has_tag_name(tag))
+                .unwrap()
+                .parent()
+                .unwrap();
+            let seek = change.prev_sibling_element().unwrap();
+            assert!(seek.has_tag_name("forward"));
+            assert_eq!(
+                value(seek, "duration"),
+                doc.descendants()
+                    .find(|n| n.has_tag_name("divisions"))
+                    .unwrap()
+                    .text()
+                    .unwrap()
+            );
+        }
     }
 }

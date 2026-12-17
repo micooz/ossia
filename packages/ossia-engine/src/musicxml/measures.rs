@@ -18,7 +18,6 @@ pub(super) struct Measure {
     pub to: Tick,
     pub number: usize,
     pub fragment: usize,
-    pub time: Option<(u32, u32)>,
     pub implicit: bool,
     pub left: Barline,
     pub right: Barline,
@@ -30,9 +29,10 @@ pub(super) fn measure_grid(
     scale: i64,
     source: &str,
     run: &RunContext,
+    meters: &mut BTreeMap<Tick, (u32, u32)>,
 ) -> Result<Vec<Measure>> {
     let mut changes = BTreeMap::new();
-    let mut pickup = 0;
+
     for event in events.iter().filter(|event| event.kind == "grid") {
         let Meter(position, length, beats, beat_type) = event.fields()?;
         let position = ticks(position, scale)?;
@@ -40,31 +40,17 @@ pub(super) fn measure_grid(
         if length <= 0 || beats == 0 || beat_type == 0 {
             return Err(event.fail(source, "an invalid meter"));
         }
-        if position < 0 {
-            if event.time != 0 {
-                return Err(event.fail(source, "a pickup inside the score"));
-            }
-            pickup = position.checked_neg().ok_or_else(invalid_events)?;
+        // A signature takes effect at the event, even though LilyPond's
+        // measurePosition can point back to a different bar origin.
+        if meters.last_key_value().map(|(_, value)| *value) != Some((beats, beat_type)) {
+            meters.insert(event.time, (beats, beat_type));
         }
-        let from = event
-            .time
-            .checked_sub(position)
-            .ok_or_else(invalid_events)?;
-        if from < 0
-            || (position > 0
-                && changes
-                    .get(&from)
-                    .is_some_and(|prev| *prev != (length, beats, beat_type)))
-        {
-            return Err(event.fail(source, "a meter change inside a measure"));
-        }
-        changes.insert(from, (length, beats, beat_type));
+        changes.insert(event.time, (position, length));
     }
 
     let mut result = Vec::new();
     let mut from = 0;
-    let mut previous_time = None;
-    let mut number = usize::from(pickup == 0);
+    let mut number = usize::from(!changes.get(&0).is_some_and(|&(pos, _)| pos < 0));
     while from < end {
         if result.len() % 1024 == 0 {
             run.check()?;
@@ -72,37 +58,44 @@ pub(super) fn measure_grid(
         if result.len() >= MAX_MEASURES {
             return Err(unsupported(source, &[], "more than 100,000 measures"));
         }
-        let info_at = from.max(pickup);
-        let (_, &(length, beats, beat_type)) = changes
-            .range(..=info_at)
+        let (&observed, &(position, length)) = changes
+            .range(..=from)
             .next_back()
             .ok_or_else(|| unsupported(source, &[], "a score without a stable measure grid"))?;
-        let nominal_end = if from < pickup {
-            pickup
+        // LilyPond normalizes an overfull position on its next timestep
+        // after a shorter meter. Keep the elapsed music in the preceding bar.
+        let offset = if observed == from { position } else { 0 };
+        let span = if offset < 0 {
+            offset.checked_neg().ok_or_else(invalid_events)?
         } else {
-            from.checked_add(length).ok_or_else(invalid_events)?
+            length - offset % length
         };
-        if changes.range((from + 1)..nominal_end).next().is_some() {
-            return Err(unsupported(
-                source,
-                &[],
-                "inconsistent or independent staff measure boundaries",
-            ));
+        let mut nominal_end = from.checked_add(span).ok_or_else(invalid_events)?;
+        let mut implicit = offset != 0;
+        // A position reset (e.g. a partial bar) changes the next boundary.
+        // Never move already written notes or backdate the new signature.
+        for (&at, &(pos, len)) in changes.range((from + 1)..) {
+            if at >= nominal_end || at >= end {
+                break;
+            }
+            if pos <= 0 || pos >= len {
+                nominal_end = at;
+                implicit = true;
+                break;
+            }
+            implicit = at - from != pos;
+            nominal_end = at.checked_add(len - pos).ok_or_else(invalid_events)?;
         }
         let to = nominal_end.min(end);
-        let current_time = (beats, beat_type);
-        let time = (previous_time != Some(current_time)).then_some(current_time);
         result.push(Measure {
             from,
             to,
             number,
             fragment: 0,
-            time,
-            implicit: from < pickup || to < nominal_end,
+            implicit: implicit || to < nominal_end,
             left: Barline::default(),
             right: Barline::default(),
         });
-        previous_time = Some(current_time);
         from = to;
         number += 1;
     }
@@ -372,7 +365,6 @@ pub(super) fn apply_repeats(
                     to: measure.to,
                     number: measure.number,
                     fragment: measure.fragment + 1,
-                    time: None,
                     implicit: true,
                     left: Barline::default(),
                     right: Barline::default(),

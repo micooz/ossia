@@ -10,6 +10,7 @@ pub(super) struct Score {
     pub metadata: Metadata,
     pub lead_in_ms: u32,
     pub divisions: Tick,
+    pub meters: BTreeMap<Tick, (u32, u32)>,
     pub measures: Vec<Measure>,
     pub parts: Vec<Part>,
     pub tempo: BTreeMap<Tick, Tempo>,
@@ -66,19 +67,10 @@ impl Score {
             ));
         };
         let score_id = end.id;
-        let mut measures = measure_grid(&events, end.time, scale, source, run)?;
+        let mut meters = BTreeMap::new();
+        let mut measures = measure_grid(&events, end.time, scale, source, run, &mut meters)?;
         if measures.is_empty() {
             return Err(unsupported(source, &[], "an empty score"));
-        }
-        // A serialisation fragment is not a metrical boundary. Check the
-        // original grid before adding any fragments for repeat barlines.
-        for key in events.iter().filter(|event| event.kind == "key") {
-            if measures
-                .binary_search_by_key(&key.time, |m| m.from)
-                .is_err()
-            {
-                return Err(key.fail(source, "a key change inside a measure"));
-            }
         }
         apply_repeats(&mut measures, &events, source)?;
 
@@ -340,6 +332,7 @@ impl Score {
             metadata,
             lead_in_ms: ossia_score::playback_lead_in_ms(source),
             divisions: scale / 4,
+            meters,
             measures,
             parts,
             tempo,

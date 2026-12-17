@@ -1,6 +1,6 @@
 use super::events::Tick;
 use super::harmony::Chord;
-use super::measures::{Barline, Measure};
+use super::measures::Barline;
 use super::note_xml::{duration_type, write_note_group, NoteTrack};
 use super::score::{key_signature, Direction, Metronome, Part, Score, Tempo};
 use super::tablature::write_tuning;
@@ -92,7 +92,7 @@ pub(super) fn encode(score: &Score, run: &RunContext) -> Result<Vec<u8>> {
                 "MusicXML export does not support this many distinct slurs in one part",
             ));
         }
-        let grouped_rests = multi_measure_rests(part, &score.measures);
+        let grouped_rests = multi_measure_rests(part, score);
         for (index, measure) in score.measures.iter().enumerate() {
             run.check()?;
             if xml.0.get_ref().len() as u64 > super::MAX_NOTATION_BYTES {
@@ -114,7 +114,7 @@ pub(super) fn encode(score: &Score, run: &RunContext) -> Result<Vec<u8>> {
                 part,
                 measure.from,
                 (index == 0).then_some(score.divisions),
-                measure.time,
+                score.meters.get(&measure.from).copied(),
                 grouped_rests[index],
             )?;
 
@@ -127,6 +127,7 @@ pub(super) fn encode(score: &Score, run: &RunContext) -> Result<Vec<u8>> {
                         .clefs
                         .range(range.clone())
                         .map(|(&time, _)| time)
+                        .chain(staff.keys.range(range.clone()).map(|(&time, _)| time))
                         .chain(staff.transpositions.range(range).map(|(&time, _)| time))
                         .chain(
                             staff
@@ -135,11 +136,24 @@ pub(super) fn encode(score: &Score, run: &RunContext) -> Result<Vec<u8>> {
                                 .map(|(&time, _)| time),
                         )
                 })
+                .chain(
+                    score
+                        .meters
+                        .range((measure.from + 1)..measure.to)
+                        .map(|(&time, _)| time),
+                )
                 .collect();
             let mut cursor = measure.from;
             for time in offsets {
                 seek(&mut xml, "forward", time - cursor, None)?;
-                write_attributes(&mut xml, part, time, None, None, 0)?;
+                write_attributes(
+                    &mut xml,
+                    part,
+                    time,
+                    None,
+                    score.meters.get(&time).copied(),
+                    0,
+                )?;
                 cursor = time;
             }
             seek(&mut xml, "backup", cursor - measure.from, None)?;
@@ -236,7 +250,8 @@ pub(super) fn encode(score: &Score, run: &RunContext) -> Result<Vec<u8>> {
     Ok(xml.0.into_inner())
 }
 
-fn multi_measure_rests(part: &Part, measures: &[Measure]) -> Vec<usize> {
+fn multi_measure_rests(part: &Part, score: &Score) -> Vec<usize> {
+    let measures = &score.measures;
     let mut counts = vec![0; measures.len()];
     let [staff] = part.staves.as_slice() else {
         return counts;
@@ -246,7 +261,11 @@ fn multi_measure_rests(part: &Part, measures: &[Measure]) -> Vec<usize> {
     };
     let mut from = None;
     for (i, measure) in measures.iter().enumerate() {
-        let boundary = measure.time.is_some()
+        let boundary = score
+            .meters
+            .range(measure.from..measure.to)
+            .next()
+            .is_some()
             || measure.left.repeat.is_some()
             || measure.left.ending.is_some()
             || staff.keys.range(measure.from..measure.to).next().is_some()
