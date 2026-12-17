@@ -14,7 +14,7 @@ Source validation limits file dependencies to supported engine resources. LilyPo
 
 ## Conversion and compilation
 
-[`src/lib.rs`](src/lib.rs) converts LilyPond, MusicXML, compressed MusicXML and MIDI to LilyPond. The `ImportReport` can contain readable candidate source even when publication is refused or requires confirmation. A confirmation hash binds the input, candidate, engine build and loss report. PDF and image recognition is handled by the backend's OMR adapter, not this crate.
+[`src/convert.rs`](src/convert.rs) converts LilyPond, MusicXML, compressed MusicXML and MIDI to LilyPond. The `ImportReport` can contain readable candidate source even when publication is refused or requires confirmation. A confirmation hash binds the input, candidate, engine build and loss report. PDF and image recognition is handled by the backend's OMR adapter, not this crate.
 
 LilyPond imports accept 2.14.0 through 2.26.0. The engine [migrates](../ossia-convert-ly/README.md) sources older than 2.24.0 to 2.26.0 in memory. Newer supported sources pass through unchanged unless the caller explicitly requests migration. The library retains the original bytes and saves the accepted candidate as `score.ly`. Migration warnings require confirmation. A stopped migration cannot be confirmed.
 

@@ -1,5 +1,6 @@
 use super::*;
 use crate::cache::Cache;
+use std::{collections::BTreeSet, fs};
 
 /// Cache identity of the current render derivation and point-and-click setting.
 pub fn render_options_hash(point_and_click: bool) -> ContentHash {

@@ -1,13 +1,138 @@
 use crate::{
-    cache, failure, io_error, process::Scratch, resources::ResourceFile, AppError, ContentHash,
-    Engine, ErrorCode, RunContext,
+    cache, failure, host_target, io_error,
+    process::{executable_path, tool_path, Scratch},
+    resources::{self, resource_files, Inventory, ResourceFile},
+    AppError, ContentHash, Engine, ErrorCode, RunContext,
 };
 use std::{
     collections::BTreeSet,
     fs,
-    path::Path,
+    path::{Path, PathBuf},
     sync::atomic::{AtomicBool, AtomicUsize, Ordering},
 };
+
+impl Engine {
+    /// Verifies prepared, immutable resources and runs native converter/version and SVG smoke probes.
+    pub fn verify(
+        root: &Path,
+        scratch_root: &Path,
+        context: &RunContext,
+    ) -> Result<Self, AppError> {
+        Self::verify_with_log_root(root, scratch_root, None, context)
+    }
+
+    /// Verify resources and tool versions on every backend start. Reuse a successful
+    /// SVG probe in the private runtime directory while the engine stays unchanged.
+    pub fn verify_for_startup(
+        root: &Path,
+        run_root: &Path,
+        log_root: Option<PathBuf>,
+        context: &RunContext,
+    ) -> Result<Self, AppError> {
+        Self::verify_inner(
+            root,
+            &run_root.join("scratch"),
+            log_root,
+            Some(&run_root.join("engine-svg.sha256")),
+            context,
+        )
+    }
+
+    /// Verify the engine and place temporary process logs in the supplied directory.
+    pub fn verify_with_log_root(
+        root: &Path,
+        scratch_root: &Path,
+        log_root: Option<PathBuf>,
+        context: &RunContext,
+    ) -> Result<Self, AppError> {
+        Self::verify_inner(root, scratch_root, log_root, None, context)
+    }
+
+    fn verify_inner(
+        root: &Path,
+        scratch_root: &Path,
+        log_root: Option<PathBuf>,
+        svg_marker: Option<&Path>,
+        context: &RunContext,
+    ) -> Result<Self, AppError> {
+        context.check()?;
+        let lock = resources::load_lock()?;
+        if lock.schema_version != 1 || lock.version != ossia_convert_ly::TARGET {
+            return Err(failure("engine-lock", "unsupported engine lock"));
+        }
+        let target_name = host_target()?;
+        let target = lock
+            .targets
+            .get(target_name)
+            .ok_or_else(|| failure("target", "engine target is not locked"))?
+            .clone();
+        let archive = target.archive.as_ref().ok_or_else(|| {
+            AppError::new(
+                ErrorCode::RuntimeIncompatible,
+                "engine target has not been built and locked",
+            )
+        })?;
+        let root = root.canonicalize().map_err(io_error)?;
+        let inventory_bytes =
+            fs::read(cache::confined(&root, "resources.json")?).map_err(io_error)?;
+        let inventory: Inventory = serde_json::from_slice(&inventory_bytes).map_err(|_| {
+            failure(
+                "integrity",
+                "invalid engine resource inventory; prepare the engine again",
+            )
+        })?;
+        if inventory.schema_version != 1
+            || inventory.target != target_name
+            || inventory.engine_build_id != target.engine_build_id
+            || inventory.archive_sha256 != archive.sha256
+        {
+            return Err(failure(
+                "integrity",
+                "engine resources do not match the locked build",
+            ));
+        }
+        let paths = resources(&root, &inventory.files, context)?;
+        let mut actual = BTreeSet::new();
+        resource_files(&root, &root, &mut actual)?;
+        if actual != paths {
+            return Err(failure(
+                "integrity",
+                "engine resource inventory is incomplete",
+            ));
+        }
+        for required in &target.required_directories {
+            let path = cache::confined(&root, required)?;
+            if !path.is_dir() || fs::read_dir(path).map_err(io_error)?.next().is_none() {
+                return Err(failure(
+                    "missing-resource",
+                    "engine dependency directory is missing or empty",
+                ));
+            }
+        }
+        for name in ["lilypond", "musicxml2ly"] {
+            let tool = target
+                .tools
+                .get(name)
+                .ok_or_else(|| failure("missing-tool", "engine tool is not declared"))?;
+            tool_path(&root, &tool.program)?;
+            for arg in &tool.args {
+                tool_path(&root, arg)?;
+            }
+        }
+        fs::create_dir_all(scratch_root).map_err(io_error)?;
+        let scratch_root = executable_path(&scratch_root.canonicalize().map_err(io_error)?);
+        let engine = Self {
+            root,
+            scratch_root,
+            log_root,
+            version: lock.version,
+            target,
+            audio_root: None,
+        };
+        probes(&engine, context, svg_marker, &inventory_bytes)?;
+        Ok(engine)
+    }
+}
 
 fn resource_file(root: &Path, file: &ResourceFile, context: &RunContext) -> Result<(), AppError> {
     context.check()?;
@@ -33,7 +158,7 @@ fn resource_file(root: &Path, file: &ResourceFile, context: &RunContext) -> Resu
     Ok(())
 }
 
-pub(super) fn resources(
+fn resources(
     root: &Path,
     files: &[ResourceFile],
     context: &RunContext,
@@ -139,7 +264,7 @@ fn svg_smoke(engine: &Engine, context: &RunContext) -> Result<(), AppError> {
     Ok(())
 }
 
-pub(super) fn probes(
+fn probes(
     engine: &Engine,
     context: &RunContext,
     svg_marker: Option<&Path>,

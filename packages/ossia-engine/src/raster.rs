@@ -4,6 +4,7 @@ use crate::{
 };
 use imagequant::RGBA;
 use resvg::{tiny_skia, usvg};
+use std::fs;
 
 impl Engine {
     /// Rasterize a verified SVG page with bounded dimensions and no external image reads.

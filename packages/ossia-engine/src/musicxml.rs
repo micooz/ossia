@@ -1,5 +1,6 @@
 use super::*;
 use ossia_ly2xml::{ExportOptions, MAX_NOTATION_BYTES};
+use std::fs;
 
 impl Engine {
     /// Export one engravable score snapshot as uncompressed MusicXML 4.0.
