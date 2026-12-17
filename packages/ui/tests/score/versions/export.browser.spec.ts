@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 import type { ScorePlayback } from '../../../src/generated/protocol.ts';
 import { measureSpan, playback as scorePlayback } from '../playback-data.ts';
+import { doneJob } from '../score-runtime-data.ts';
 import { firstId, hash, mockScoreRuntime, secondId } from '../score-runtime.ts';
 
 test('export settings persist per score without saving the PDF password', async ({
@@ -448,4 +449,37 @@ test('MusicXML slur recovery is opt-in and scoped to MusicXML', async ({ context
   await dialog.getByRole('button', { name: '导出', exact: true }).click();
   await download;
   expect(h.outputs.at(-1)).not.toHaveProperty('omitUnpairedSlurs');
+});
+
+test('MusicXML reports conversion warnings and clears them after a clean export', async ({
+  context,
+  page,
+}) => {
+  await mockScoreRuntime(context);
+  let diagnostics = [
+    {
+      severity: 'warning',
+      message: 'Omitted an unclosed slur (voice 3, line 2, column 4)',
+      position: null,
+      rawPosition: null,
+    },
+  ];
+  await context.route('**/api/v1/outputs', (route) =>
+    route.fulfill({ json: doneJob('output-test', { format: 'musicxml', diagnostics }) }),
+  );
+  await page.goto('/scores?documentId=' + firstId);
+  await page.getByRole('button', { name: '导出' }).click();
+  const dialog = page.locator('.export-dialog');
+  await dialog.getByRole('button', { name: /MusicXML/ }).click();
+  const download = async () => {
+    const pending = page.waitForEvent('download');
+    await dialog.getByRole('button', { name: '导出', exact: true }).click();
+    await pending;
+  };
+  await download();
+  await dialog.getByText(/有 1 条记谱警告/).click();
+  await expect(dialog.getByText(/line 2, column 4/)).toBeVisible();
+  diagnostics = [];
+  await download();
+  await expect(dialog.getByText(/line 2, column 4/)).toHaveCount(0);
 });

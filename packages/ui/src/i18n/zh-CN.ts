@@ -242,6 +242,7 @@ export const zhCN: Record<MessageKey, string> = {
   musicXmlDescription: '可编辑乐谱',
   musicXmlBeta: '测试',
   omitUnpairedSlurs: '跳过未配对的连奏线并在文件中记录警告',
+  musicXmlLosses: '已导出，有 {count} 条记谱警告，点击查看',
   musicXmlWarning:
     'MusicXML 导出尚不稳定，部分记谱可能无法完整转换，建议在导入其他软件后核对乐谱。',
   wavDescription: '无损音频',

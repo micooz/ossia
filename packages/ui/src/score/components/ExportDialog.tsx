@@ -29,6 +29,8 @@ import { describe } from '../../errors.ts';
 import type {
   JobProgress,
   OutputBatchOutcome,
+  OutputOutcome,
+  Diagnostic,
   RenderReference,
   Version,
 } from '../../generated/protocol.ts';
@@ -156,6 +158,7 @@ export function ExportDialog({
   const [measureAttempt, setMeasureAttempt] = useState(0);
   const [exporting, setExporting] = useState(false);
   const [exportProgress, setExportProgress] = useState<JobProgress | null>(null);
+  const [diagnostics, setDiagnostics] = useState<Diagnostic[]>([]);
   const [exportError, setExportError] = useState('');
   const versionId = exportVersionId;
   const versionDocumentId = documentId;
@@ -214,6 +217,7 @@ export function ExportDialog({
     setPasswordVisible(false);
     setMeasureResult(undefined);
     setExportError('');
+    setDiagnostics([]);
     setExporting(false);
     if (!element.open) element.showModal();
   }, [open]);
@@ -341,6 +345,7 @@ export function ExportDialog({
   function chooseFormat(next: ExportFormat) {
     updateSettings({ format: next });
     setExportError('');
+    setDiagnostics([]);
   }
 
   function toggleMeasureRange(enabled: boolean) {
@@ -356,6 +361,7 @@ export function ExportDialog({
     setExporting(true);
     setExportProgress({ phase: 'preparing', completed: null, total: null });
     setExportError('');
+    setDiagnostics([]);
     try {
       const base = fileName
         .trim()
@@ -391,21 +397,26 @@ export function ExportDialog({
       });
       if (job.state === 'queued')
         setExportProgress({ phase: 'queued', completed: null, total: null });
-      const result = await api.waitJob<OutputBatchOutcome>(job, ({ job: current, progress }) => {
-        if (current.state === 'queued') {
-          setExportProgress({ phase: 'queued', completed: null, total: null });
-        } else if (current.state === 'running') {
-          setExportProgress(progress ?? { phase: 'generating', completed: null, total: null });
-        }
-      });
+      const result = await api.waitJob<OutputBatchOutcome | OutputOutcome>(
+        job,
+        ({ job: current, progress }) => {
+          if (current.state === 'queued') {
+            setExportProgress({ phase: 'queued', completed: null, total: null });
+          } else if (current.state === 'running') {
+            setExportProgress(progress ?? { phase: 'generating', completed: null, total: null });
+          }
+        },
+      );
       setExportProgress({ phase: 'downloading', completed: null, total: null });
       if (format === 'pdf' || format === 'wav' || format === 'musicxml') {
+        if (format === 'musicxml' && 'diagnostics' in result)
+          setDiagnostics(result.diagnostics ?? []);
         const downloadName = `${safeBase}.${FORMAT_EXTENSIONS[format]}`;
         triggerUrlDownload(api.outputDownloadUrl(job.jobId, downloadName), downloadName);
         return;
       }
       const files =
-        visualPages && visualPages.length > 1
+        'files' in result && visualPages && visualPages.length > 1
           ? await Promise.all(
               result.files.map(async (file, index) => ({
                 page: file.page,
@@ -765,7 +776,18 @@ export function ExportDialog({
             {format === 'musicxml' && (
               <>
                 <TriangleAlert aria-hidden="true" size={18} />
-                <span>{t('musicXmlWarning')}</span>
+                {diagnostics.length ? (
+                  <details className="export-musicxml-diagnostics">
+                    <summary>{t('musicXmlLosses', { count: diagnostics.length })}</summary>
+                    <ul>
+                      {diagnostics.map(({ message }, index) => (
+                        <li key={index}>{message}</li>
+                      ))}
+                    </ul>
+                  </details>
+                ) : (
+                  <span>{t('musicXmlWarning')}</span>
+                )}
               </>
             )}
           </div>
