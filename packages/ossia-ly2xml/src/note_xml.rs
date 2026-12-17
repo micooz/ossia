@@ -35,9 +35,24 @@ fn write_note(
     track: NoteTrack,
     staff: usize,
 ) -> Result<()> {
-    xml.start("note", &[])?;
+    if note.hidden_rest {
+        xml.start("note", &[("print-object", "no")])?;
+    } else {
+        xml.start("note", &[])?;
+    }
     if let Some(slash) = note.grace {
-        xml.empty("grace", &[("slash", if slash { "yes" } else { "no" })])?;
+        let slash = if slash { "yes" } else { "no" };
+        if let Some(percent) = note.steal_previous {
+            xml.empty(
+                "grace",
+                &[
+                    ("slash", slash),
+                    ("steal-time-previous", &percent.to_string()),
+                ],
+            )?;
+        } else {
+            xml.empty("grace", &[("slash", slash)])?;
+        }
     }
     if chord {
         xml.empty("chord", &[])?;
@@ -144,8 +159,8 @@ fn write_note(
     }
     let group_notations = !chord
         && (!note.slurs.is_empty()
-            || note.tuplet_start
-            || note.tuplet_stop
+            || !note.tuplet_start.is_empty()
+            || !note.tuplet_stop.is_empty()
             || note.tremolo.is_some());
     let tab = head.and_then(|head| head.tab.as_ref());
     let arpeggio = note.arpeggio.filter(|_| head.is_some());
@@ -172,11 +187,12 @@ fn write_note(
                     ],
                 )?;
             }
-            if note.tuplet_start {
-                xml.empty("tuplet", &[("type", "start")])?;
-            }
-            if note.tuplet_stop {
-                xml.empty("tuplet", &[("type", "stop")])?;
+            for bracket in note
+                .tuplet_start
+                .iter()
+                .chain(note.tuplet_stop.iter().rev())
+            {
+                bracket.write(xml)?;
             }
             if let Some(lines) = note.tremolo {
                 xml.start("ornaments", &[])?;

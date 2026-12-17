@@ -42,6 +42,13 @@ pub(super) fn write_instruments(xml: &mut Xml, number: usize, part: &Part) -> Re
                 .notes
                 .values()
                 .chain(voice.graces.values().flatten().map(|(_, note)| note))
+                .chain(
+                    voice
+                        .after_graces
+                        .values()
+                        .flatten()
+                        .map(|(_, _, note)| note),
+                )
         })
         .flat_map(|note| &note.heads);
     let mut instruments = BTreeMap::new();

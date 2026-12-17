@@ -84,6 +84,7 @@ fn malformed_input_and_cancellation_are_distinct() {
 mod common;
 mod directions;
 mod events;
+mod graces;
 mod harmony;
 mod marks;
 mod measures;
@@ -92,4 +93,5 @@ mod notes;
 mod score;
 mod slurs;
 mod tablature;
+mod tuplets;
 mod write;

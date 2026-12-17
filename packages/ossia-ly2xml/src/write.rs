@@ -90,6 +90,13 @@ pub(super) fn encode(score: &Score, check: &Check<'_>) -> Result<Vec<u8>> {
                         .notes
                         .values()
                         .chain(voice.graces.values().flatten().map(|(_, note)| note))
+                        .chain(
+                            voice
+                                .after_graces
+                                .values()
+                                .flatten()
+                                .map(|(_, _, note)| note),
+                        )
                         .flat_map(|note| &note.slurs)
                         .map(|(number, _)| *number)
                         .max()
@@ -240,6 +247,12 @@ pub(super) fn encode(score: &Score, check: &Check<'_>) -> Result<Vec<u8>> {
                     let staff = voice.staff_at(time, 0, home_staff);
                     write_note_group(&mut xml, note, track, staff)?;
                     cursor = time + note.duration;
+                    if let Some(group) = voice.after_graces.get(&cursor) {
+                        for (at, grace, ornament) in group {
+                            let staff = voice.staff_at(*at, *grace, home_staff);
+                            write_note_group(&mut xml, ornament, track, staff)?;
+                        }
+                    }
                 }
                 seek(
                     &mut xml,

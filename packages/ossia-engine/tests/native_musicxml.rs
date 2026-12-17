@@ -940,7 +940,6 @@ fn native_musicxml_refuses_unsupported_notation_and_respects_context() {
         ),
         (r#"{ c'4\=1( d'\=2( e'\=1) f' }"#, "unclosed slur"),
         (r#"{ c'4) d'2. }"#, "unmatched slur"),
-        (r#"{ c'4 \grace { d'16 } s4 e'2 }"#, "grace group without"),
         (
             r#"{ \tuplet 3/2 { c'8*5 d'8 e'8 } }"#,
             "scaled duration inside a tuplet",
@@ -959,10 +958,6 @@ fn native_musicxml_refuses_unsupported_notation_and_respects_context() {
         (
             r#"\new DrumStaff \with { drumStyleTable = #agostini-drums-style } \drummode { bd1 }"#,
             "drum style",
-        ),
-        (
-            "{ \\tuplet 3/2 { c'4 \\tuplet 3/2 { d'8 e' f' } g'4 } }",
-            "nested tuplets",
         ),
         (
             r#"{ \repeat volta 2 { \repeat volta 2 { c'1 } } }"#,
@@ -984,10 +979,6 @@ fn native_musicxml_refuses_unsupported_notation_and_respects_context() {
             "cross-staff",
         ),
         ("{ \\repeat segno 2 { c'1 } }", "jump"),
-        (
-            r#"{ \afterGrace 1/1 c'2 { d'16 } e'2 }"#,
-            "after-grace notes",
-        ),
         (r#"{ \grace { r16 c' } d'1 }"#, "grace rest"),
         (
             r#"\new TabStaff { c,,,1 }"#,
@@ -1014,7 +1005,7 @@ fn native_musicxml_refuses_unsupported_notation_and_respects_context() {
         assert!(error.message.contains(feature), "{error:?}");
         if matches!(
             feature,
-            "nested tuplets" | "cross-staff" | "triangle" | "drum style" | "five-line"
+            "cross-staff" | "triangle" | "drum style" | "five-line"
         ) {
             assert!(
                 error

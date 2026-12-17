@@ -102,6 +102,8 @@
                             (ly:context-grob-definition (ly:context-find ctx 'Staff) 'StaffSymbol) 5))))
        (ossia-xml-unsupported ctx event "drums outside a five-line staff"))
       (else
+         (when (ly:event-property event 'ossia-xml-after-grace #f)
+           (ossia-xml-emit 'after-grace ctx event))
          (ossia-xml-emit 'note ctx event sound (ossia-xml-duration event)
           (and (not (zero? (ly:moment-grace (ly:context-current-moment ctx))))
                (equal? (assoc-get 'stroke-style (ly:context-grob-definition ctx 'Flag)) "grace"))
@@ -510,16 +512,18 @@
    (ly:music-function-extract (ly:parser-lookup 'afterGrace)))
 afterGrace =
 #(define-music-function (fraction main grace) ((scale?) ly:music? ly:music?)
-   (let ((music (ossia-xml-original-after-grace fraction main grace)))
-     (ly:music-set-property! music 'ossia-xml-after-grace #t)
-     music))
+   (let ((copy (ly:music-deep-copy grace)))
+     (music-map (lambda (m)
+                  (when (music-is-of-type? m 'note-event)
+                    (ly:music-set-property! m 'ossia-xml-after-grace #t))
+                  m) copy)
+     (ossia-xml-original-after-grace fraction main copy)))
 
 #(define (ossia-xml-unsupported-music music in-volta?)
    (and (ly:music? music)
         (let* ((name (ly:music-property music 'name))
                (volta? (eq? name 'VoltaRepeatedMusic))
                (what (cond
-                      ((ly:music-property music 'ossia-xml-after-grace #f) "after-grace notes")
                       ((eq? name 'PartCombineMusic) "partCombine")
                       ((eq? name 'PercentRepeatedMusic) "percent repeats")
                       ((eq? name 'SegnoRepeatedMusic) "segno jumps")

@@ -237,6 +237,7 @@ fn reconnect_beams(notes: &mut BTreeMap<Tick, Note>) {
 // The continuation carries the outgoing ties, but no new attack or lyrics.
 fn continuation(note: &mut Note, duration: Tick) -> Note {
     let mut next = Note::new(duration, note.written, note.measure_rest);
+    next.hidden_rest = note.hidden_rest;
     next.stem = note.stem;
     next.tremolo = note.tremolo;
     next.tuplet = note.tuplet;

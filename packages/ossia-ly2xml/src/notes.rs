@@ -32,11 +32,13 @@ pub(super) struct Note {
     pub written: Duration,
     pub heads: Vec<Head>,
     pub measure_rest: bool,
+    pub hidden_rest: bool,
     pub grace: Option<bool>,
+    pub steal_previous: Option<f64>,
     pub slurs: Vec<(u8, &'static str)>,
     pub tuplet: Option<(u32, u32)>,
-    pub tuplet_start: bool,
-    pub tuplet_stop: bool,
+    pub tuplet_start: Vec<crate::tuplets::Bracket>,
+    pub tuplet_stop: Vec<crate::tuplets::Bracket>,
     pub lyrics: Vec<Lyric>,
     pub articulations: Vec<Mark>,
     pub tremolo: Option<u32>,
@@ -76,11 +78,13 @@ impl Note {
             written,
             heads: Vec::new(),
             measure_rest,
+            hidden_rest: false,
             grace: None,
+            steal_previous: None,
             slurs: Vec::new(),
             tuplet: None,
-            tuplet_start: false,
-            tuplet_stop: false,
+            tuplet_start: Vec::new(),
+            tuplet_stop: Vec::new(),
             lyrics: Vec::new(),
             articulations: Vec::new(),
             tremolo: None,
@@ -97,6 +101,7 @@ impl Note {
 #[derive(Debug, Default)]
 pub(super) struct Voice {
     pub notes: BTreeMap<Tick, Note>,
+    pub after_graces: BTreeMap<Tick, Vec<(Tick, Tick, Note)>>,
     pub graces: BTreeMap<Tick, Vec<(Tick, Note)>>,
     pub staff_changes: BTreeMap<(Tick, Tick), usize>,
 }
@@ -132,42 +137,8 @@ pub(super) fn build_voice(
     let mut voice = Voice::default();
     let mut slurs = Slurs::new(source, recover);
     let mut pending_ties = Vec::new();
-    let mut tuplet = None;
-    let mut last_note = None;
     for ((time, grace), frame) in frames {
         let mut positions = positions(&frame, source)?;
-        for event in frame.iter().filter(|event| event.kind == "tuplet-end") {
-            let (end, _, _, _) = tuplet
-                .take()
-                .ok_or_else(|| event.fail(source, "an orphaned tuplet end"))?;
-            if end != time {
-                return Err(event.fail(source, "an inconsistent tuplet end"));
-            }
-            voice
-                .notes
-                .get_mut(&last_note.ok_or_else(invalid_events)?)
-                .ok_or_else(invalid_events)?
-                .tuplet_stop = true;
-        }
-        let mut tuplet_start = false;
-        for event in frame.iter().filter(|event| event.kind == "tuplet") {
-            let (normal, actual, length): (u32, u32, Fraction) = event.fields()?;
-            if tuplet.is_some() {
-                return Err(event.fail(source, "nested tuplets"));
-            }
-            let length = ticks(length, scale)?;
-            if normal == 0 || actual == 0 || length <= 0 {
-                return Err(invalid_events());
-            }
-            tuplet = Some((
-                time.checked_add(length).ok_or_else(invalid_events)?,
-                actual,
-                normal,
-                *event,
-            ));
-            tuplet_start = true;
-        }
-
         // Use resolved spanner endpoints. A raw tie on a chord can be
         // unmatched, cover just one unison, or end on a grace note.
         let mut glisses = crate::marks::glissandi(&frame, warnings)?;
@@ -262,6 +233,23 @@ pub(super) fn build_voice(
                 _ => {}
             }
         }
+        // MusicXML needs a note or rest to carry a grace group. Materialize
+        // only an explicit skip in the same voice, never an inferred gap.
+        if grace == 0 && note.is_none() && voice.graces.contains_key(&time) {
+            for &skip in frame.iter().filter(|e| e.kind == "skip") {
+                let (written,): (Duration,) = skip.fields()?;
+                if written.0 .0 <= 0 {
+                    continue;
+                }
+                if note.is_some() {
+                    return Err(skip.fail(source, "ambiguous skips after grace notes"));
+                }
+                let mut rest = Note::new(ticks(written.0, scale)?, written, false);
+                rest.hidden_rest = true;
+                note = Some(rest);
+                representative = Some(skip);
+            }
+        }
         if !positions.is_empty() || !glisses.is_empty() {
             return Err(invalid_events());
         }
@@ -279,7 +267,13 @@ pub(super) fn build_voice(
             for head in note.heads.iter().filter(|h| h.tie_stop) {
                 let index = pending_ties
                     .iter()
-                    .position(|(sound, t, g)| sound == &head.sound && *t == time && *g == grace)
+                    .position(|(sound, t, g)| {
+                        // A metered release shares the next grace group's main
+                        // moment. Only its first frame can consume this tie.
+                        sound == &head.sound
+                            && *t == time
+                            && (*g == grace || (*g == 0 && grace < 0))
+                    })
                     .ok_or_else(|| event.fail(source, "a non-adjacent tie"))?;
                 pending_ties.swap_remove(index);
             }
@@ -301,17 +295,6 @@ pub(super) fn build_voice(
                     )
                 };
                 pending_ties.push((head.sound.clone(), end, offset));
-            }
-            if grace == 0 {
-                if let Some((end_of_tuplet, actual, normal, _)) = tuplet {
-                    if time.checked_add(note.duration).ok_or_else(invalid_events)? > end_of_tuplet
-                        || note.measure_rest
-                    {
-                        return Err(event.fail(source, "a note crossing a tuplet boundary"));
-                    }
-                    note.tuplet = Some((actual, normal));
-                    note.tuplet_start = tuplet_start;
-                }
             }
             for annotation in &frame {
                 match annotation.kind.as_str() {
@@ -384,30 +367,16 @@ pub(super) fn build_voice(
                         .fail(source, "overlapping durations in a single voice"));
                 }
             }
-            last_note = Some(time);
             voice.notes.insert(time, note);
         }
     }
-    if let Some((_, _, _, event)) = tuplet {
-        return Err(event.fail(source, "an unclosed tuplet"));
-    }
+    crate::tuplets::attach(&mut voice, events, scale, source)?;
     if !pending_ties.is_empty() {
         return Err(super::unsupported(source, &[], "a non-adjacent tie"));
     }
     slurs.finish(&mut voice, warnings)?;
     crate::marks::trill_lines(&mut voice, events, warnings)?;
-    for time in voice.graces.keys() {
-        if !voice.notes.contains_key(time) {
-            let event = events
-                .iter()
-                .find(|event| event.time == *time && event.grace != 0 && event.kind == "note")
-                .ok_or_else(invalid_events)?;
-            return Err(event.fail(
-                source,
-                "a grace group without a following note at the same beat",
-            ));
-        }
-    }
+    crate::graces::attach(&mut voice, events, source, warnings)?;
     Ok(voice)
 }
 

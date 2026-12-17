@@ -7,6 +7,7 @@ mod attributes;
 mod diagnostics;
 mod directions;
 mod events;
+mod graces;
 mod harmony;
 mod marks;
 mod measures;
@@ -15,6 +16,7 @@ mod notes;
 mod score;
 mod slurs;
 mod tablature;
+mod tuplets;
 mod unpitched;
 mod write;
 
