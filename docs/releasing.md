@@ -32,8 +32,15 @@ v0.1.0-beta.1
 ```
 
 Stable tags become the Latest release. Beta tags become Pre-releases and never
-become Latest. Tags are immutable; a failed or superseded tag is abandoned and
-the next beta or patch version is used.
+become Latest. Keep the same version if a release fails before publication.
+Never move a tag after its release or pre-release is public.
+
+Before retrying, confirm that the release is absent or still a draft,
+the tag is still the highest release tag and the previous run has stopped.
+For a transient failure, rerun the failed jobs on the same commit. If a fix
+is needed, push it to `main` and wait for the full `Check` to pass. Move the
+annotated tag to that commit and push it with an explicit lease against the
+previously verified remote tag object ID. This starts a new `Release` run.
 
 ## Release flow
 
@@ -46,8 +53,8 @@ the next beta or patch version is used.
    git push origin v0.1.0
    ```
 
-   Choose a new version above all existing release tags. The tagged commit must
-   be an ancestor of `main`.
+   For a new release, choose a version above all existing release tags.
+   The tagged commit must be an ancestor of `main`.
 
 2. `Release` validates the annotated tag. Each package build temporarily injects
    the tag version into the manifests and lockfile.
