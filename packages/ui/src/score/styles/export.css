@@ -231,6 +231,16 @@
 .export-measure-hint {
   margin: 0;
 }
+.export-measure-range .export-error {
+  align-items: center;
+  margin-block-end: 0;
+  padding: 0.25rem 0.65rem;
+}
+.export-measure-range .export-error button {
+  flex: none;
+  margin-block-start: 0;
+  min-block-size: 1.6rem;
+}
 .export-measure-fields {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
