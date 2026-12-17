@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 import type { ScorePlayback } from '../../../src/generated/protocol.ts';
 import { firstId, hash, mockScoreRuntime, secondId } from '../score-runtime.ts';
@@ -266,5 +266,147 @@ test('export displays actual stage progress and clears it on failure', async ({
   phase = 'error';
   await expect(dialog.getByRole('progressbar')).toHaveCount(0);
   await expect(dialog.getByText('export failed')).toBeVisible();
+  await expect(dialog.getByRole('button', { name: '导出', exact: true })).toBeEnabled();
+});
+
+async function holdVersionRender(page: Page) {
+  let release!: () => void;
+  const pending = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route('**/versions/*/render', async (route) => {
+    await pending;
+    await route.fallback();
+  });
+  return release;
+}
+
+test('measure availability waits for the version preview', async ({ context, page }) => {
+  await mockScoreRuntime(context);
+  await page.goto('/scores?documentId=' + firstId);
+  await expect(page.locator('.score-image')).toHaveCount(2);
+  const release = await holdVersionRender(page);
+  await page.getByRole('button', { name: '导出' }).click();
+  const dialog = page.locator('.export-dialog');
+  await dialog.getByRole('button', { name: /MIDI/ }).click();
+  const hint = dialog.getByText('当前版本没有可识别的小节范围');
+  const range = dialog.getByLabel('导出指定小节');
+  try {
+    await expect(dialog.locator('.score-loading')).toBeVisible();
+    await expect(range).toBeDisabled();
+    expect(await hint.count()).toBe(0);
+  } finally {
+    release();
+  }
+  await expect(range).toBeEnabled();
+  await expect(hint).toHaveCount(0);
+});
+
+test('WAV shows the unavailable hint after an empty measure result', async ({ context, page }) => {
+  await mockScoreRuntime(context, {
+    playback: {
+      renderKey: hash,
+      sourceHash: hash,
+      durationSeconds: 2,
+      parts: [],
+      groups: [],
+      systems: [],
+      notes: [],
+    },
+  });
+  await page.goto('/scores?documentId=' + firstId);
+  await page.getByRole('button', { name: '导出' }).click();
+  const dialog = page.locator('.export-dialog');
+  await dialog.getByRole('button', { name: /WAV/ }).click();
+  await expect(dialog.getByText('当前版本没有可识别的小节范围')).toBeVisible();
+  await expect(dialog.getByLabel('导出指定小节')).toBeDisabled();
+});
+
+test('pending export previews do not report missing pages or invalidate saved page ranges', async ({
+  context,
+  page,
+}) => {
+  await mockScoreRuntime(context);
+  await page.goto('/scores?documentId=' + firstId);
+  await expect(page.locator('.score-image')).toHaveCount(2);
+  await page.evaluate(
+    (id) =>
+      localStorage.setItem(
+        'ossia:export-settings:v1:' + id,
+        JSON.stringify({ format: 'png', pageRangeEnabled: true, pageStart: 1, pageEnd: 2 }),
+      ),
+    firstId,
+  );
+  await page.reload();
+  await expect(page.locator('.score-image')).toHaveCount(2);
+  const release = await holdVersionRender(page);
+  const dialog = page.locator('.export-dialog');
+  await dialog.evaluate((el) => {
+    const stage = el.querySelector('.export-preview-stage')!;
+    const observer = new MutationObserver((records) => {
+      if (
+        records.some((r) => Array.from(r.addedNodes).some((n) => n.textContent === '尚无可用谱面'))
+      )
+        el.setAttribute('data-empty-preview', 'true');
+    });
+    observer.observe(stage, { childList: true, subtree: true });
+  });
+  await page.getByRole('button', { name: '导出' }).click();
+  try {
+    for (const format of ['PNG', 'PDF', 'SVG', 'MusicXML']) {
+      await dialog.getByRole('button', { name: new RegExp(format) }).click();
+      await expect(dialog.locator('.score-loading')).toBeVisible();
+      if (format === 'MusicXML') continue;
+      await expect(dialog.getByRole('button', { name: '导出', exact: true })).toBeDisabled();
+      await expect(dialog.locator('input:invalid')).toHaveCount(0);
+      await expect(dialog.getByLabel('起始页')).toBeDisabled();
+    }
+  } finally {
+    release();
+  }
+  await expect(dialog.locator('.export-preview-stage img')).toHaveCount(2);
+  await dialog.getByRole('button', { name: /PNG/ }).click();
+  await expect(dialog.getByLabel('结束页')).toHaveValue('2');
+  await expect(dialog.getByLabel('结束页')).toBeEnabled();
+  await expect(dialog.getByRole('button', { name: '导出', exact: true })).toBeEnabled();
+  await expect(dialog).not.toHaveAttribute('data-empty-preview', 'true');
+});
+
+test('saved measures wait for playback data and survive a failed request', async ({
+  context,
+  page,
+}) => {
+  await mockScoreRuntime(context);
+  await page.addInitScript(
+    (id) =>
+      localStorage.setItem(
+        'ossia:export-settings:v1:' + id,
+        JSON.stringify({
+          format: 'midi',
+          measureRangeEnabled: true,
+          measureStart: 1,
+          measureEnd: 1,
+        }),
+      ),
+    firstId,
+  );
+  let fail = true;
+  await page.route('**/renders/*/playback', async (route) => {
+    if (fail) await route.fulfill({ status: 502, body: 'unavailable' });
+    else await route.fallback();
+  });
+  await page.goto('/scores?documentId=' + firstId);
+  await expect(page.locator('.score-image')).toHaveCount(2);
+  await page.getByRole('button', { name: '导出' }).click();
+  const dialog = page.locator('.export-dialog');
+  await expect(dialog.locator('.export-preview-stage img')).toHaveCount(2);
+  await expect(dialog.getByText('当前版本没有可识别的小节范围')).toHaveCount(0);
+  await expect(dialog.getByLabel('起始小节')).toBeDisabled();
+  await expect(dialog.getByLabel('结束小节')).toBeDisabled();
+  await expect(dialog.getByLabel('导出指定小节')).toBeEnabled();
+  fail = false;
+  await dialog.getByRole('button', { name: '重试' }).click();
+  await expect(dialog.getByLabel('结束小节')).toBeEnabled();
+  await expect(dialog.getByLabel('结束小节')).toHaveValue('1');
   await expect(dialog.getByRole('button', { name: '导出', exact: true })).toBeEnabled();
 });

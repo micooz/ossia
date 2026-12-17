@@ -229,6 +229,7 @@ export const zhCN: Record<MessageKey, string> = {
   exportMeasureRange: '导出指定小节',
   startMeasure: '起始小节',
   endMeasure: '结束小节',
+  exportMeasureLoadFailed: '无法载入小节范围',
   measureRangeUnavailable: '当前版本没有可识别的小节范围',
   pdfDescription: '适合打印与分享',
   exportExpandRepeats: '展开反复记号',

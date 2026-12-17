@@ -148,7 +148,11 @@ export function ExportDialog({
     start: false,
     end: false,
   });
-  const [maxMeasure, setMaxMeasure] = useState<number | null>(null);
+  const [measureResult, setMeasureResult] = useState<{
+    key: string;
+    last: number | null | 'error';
+  }>();
+  const [measureAttempt, setMeasureAttempt] = useState(0);
   const [exporting, setExporting] = useState(false);
   const [exportProgress, setExportProgress] = useState<JobProgress | null>(null);
   const [exportError, setExportError] = useState('');
@@ -162,13 +166,15 @@ export function ExportDialog({
     : [];
   const pageCount = pageNumbers.length;
   const previewKey = previewRender?.renderKey ?? '';
+  const measureAvailability = measureResult?.key === previewKey ? measureResult.last : undefined;
+  const maxMeasure = typeof measureAvailability === 'number' ? measureAvailability : undefined;
   const pageKey = pageNumbers.join(',');
   const validWidth = Number.isInteger(width) && width >= 1 && width <= 4096;
   const validQuality =
     Number.isInteger(pngQuality) && pngQuality >= PNG_QUALITY_MIN && pngQuality <= PNG_QUALITY_MAX;
   const validMeasureRange =
     !measureRangeEnabled ||
-    (maxMeasure !== null &&
+    (maxMeasure !== undefined &&
       Number.isInteger(measureStart) &&
       Number.isInteger(measureEnd) &&
       measureStart >= 1 &&
@@ -199,12 +205,13 @@ export function ExportDialog({
     registerDialogFallback(element);
     if (!open) {
       if (element.open) element.close();
+      setVersionRender(null);
       return;
     }
     setVisiblePage(1);
     setPdfPassword('');
     setPasswordVisible(false);
-    setMaxMeasure(null);
+    setMeasureResult(undefined);
     setExportError('');
     setExporting(false);
     if (!element.open) element.showModal();
@@ -213,6 +220,7 @@ export function ExportDialog({
   useEffect(() => {
     if (!open) return;
     setPreviewError('');
+    setPreviewUrls({});
     if (!versionId || !versionDocumentId) {
       setVersionRender(null);
       setPreviewLoading(false);
@@ -225,13 +233,15 @@ export function ExportDialog({
       .renderVersion(versionDocumentId, versionId)
       .then((job) => api.waitJob<RenderReference>(job))
       .then((render) => {
-        if (live) setVersionRender(render);
+        if (!live) return;
+        setVersionRender(render);
+        // Keep the loading state until the page images are ready.
+        if (!render.manifest.pages.length) setPreviewLoading(false);
       })
       .catch((reason) => {
-        if (live) setPreviewError(describe(reason));
-      })
-      .finally(() => {
-        if (live) setPreviewLoading(false);
+        if (!live) return;
+        setPreviewError(describe(reason));
+        setPreviewLoading(false);
       });
     return () => {
       live = false;
@@ -305,11 +315,11 @@ export function ExportDialog({
 
   useEffect(() => {
     if (!open || !['midi', 'wav'].includes(format) || !previewKey) {
-      setMaxMeasure(null);
+      setMeasureResult(undefined);
       return;
     }
     let live = true;
-    setMaxMeasure(null);
+    setMeasureResult(undefined);
     loadScorePlayback(api, previewKey)
       .then((playback) => {
         if (!live) return;
@@ -317,15 +327,15 @@ export function ExportDialog({
           (maximum, system) => Math.max(maximum, system.measureEnd),
           0,
         );
-        setMaxMeasure(last > 0 ? last : null);
+        setMeasureResult({ key: previewKey, last: last > 0 ? last : null });
       })
       .catch(() => {
-        if (live) setMaxMeasure(null);
+        if (live) setMeasureResult({ key: previewKey, last: 'error' });
       });
     return () => {
       live = false;
     };
-  }, [api, format, open, previewKey]);
+  }, [api, format, open, previewKey, measureAttempt]);
 
   function chooseFormat(next: ExportFormat) {
     updateSettings({ format: next });
@@ -334,7 +344,7 @@ export function ExportDialog({
 
   function toggleMeasureRange(enabled: boolean) {
     updateSettings(
-      enabled && maxMeasure !== null
+      enabled && maxMeasure !== undefined
         ? { measureRangeEnabled: true, measureStart: 1, measureEnd: maxMeasure }
         : { measureRangeEnabled: enabled },
     );
@@ -430,7 +440,7 @@ export function ExportDialog({
         <Checkbox
           id="export-page-range"
           checked={pageRangeEnabled}
-          disabled={!pageCount}
+          disabled={!pageCount && !pageRangeEnabled}
           onCheckedChange={(checked) => {
             updateSettings(
               checked === true
@@ -449,7 +459,8 @@ export function ExportDialog({
               id="export-page-start"
               type="number"
               min={1}
-              max={pageCount}
+              max={pageCount || undefined}
+              disabled={!pageCount}
               step={1}
               value={pageStart}
               onChange={(event) => updateSettings({ pageStart: Number(event.target.value) })}
@@ -461,7 +472,8 @@ export function ExportDialog({
               id="export-page-end"
               type="number"
               min={pageStart}
-              max={pageCount}
+              max={pageCount || undefined}
+              disabled={!pageCount}
               step={1}
               value={pageEnd}
               onChange={(event) => updateSettings({ pageEnd: Number(event.target.value) })}
@@ -593,12 +605,20 @@ export function ExportDialog({
                 <Checkbox
                   id="export-measure-range"
                   checked={measureRangeEnabled}
-                  disabled={maxMeasure === null}
+                  disabled={maxMeasure === undefined && !measureRangeEnabled}
                   onCheckedChange={(checked) => toggleMeasureRange(checked === true)}
                 />
                 <span>{t('exportMeasureRange')}</span>
               </label>
-              {maxMeasure === null && (
+              {measureAvailability === 'error' && !previewLoading && !previewError && (
+                <div className="export-error" role="alert">
+                  <span>{t('exportMeasureLoadFailed')}</span>
+                  <button type="button" onClick={() => setMeasureAttempt((value) => value + 1)}>
+                    {t('retry')}
+                  </button>
+                </div>
+              )}
+              {measureAvailability === null && !previewLoading && !previewError && (
                 <p className="hint export-measure-hint">{t('measureRangeUnavailable')}</p>
               )}
               {measureRangeEnabled && (
@@ -609,7 +629,8 @@ export function ExportDialog({
                       id="export-measure-start"
                       type="number"
                       min={1}
-                      max={maxMeasure ?? undefined}
+                      max={maxMeasure}
+                      disabled={maxMeasure === undefined}
                       step={1}
                       value={measureStart}
                       onChange={(event) =>
@@ -623,7 +644,8 @@ export function ExportDialog({
                       id="export-measure-end"
                       type="number"
                       min={measureStart}
-                      max={maxMeasure ?? undefined}
+                      max={maxMeasure}
+                      disabled={maxMeasure === undefined}
                       step={1}
                       value={measureEnd}
                       onChange={(event) =>

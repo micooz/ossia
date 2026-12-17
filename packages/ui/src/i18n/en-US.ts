@@ -245,6 +245,7 @@ export const enUS = {
   exportMeasureRange: 'Export selected measures',
   startMeasure: 'Start measure',
   endMeasure: 'End measure',
+  exportMeasureLoadFailed: 'Could not load the measure range.',
   measureRangeUnavailable: 'No reliable measure range is available for this version',
   pdfDescription: 'For printing and sharing',
   exportExpandRepeats: 'Expand repeats',
