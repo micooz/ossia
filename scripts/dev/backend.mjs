@@ -293,6 +293,6 @@ process.on('exit', () => {
 });
 
 startUi();
-process.stdout.write('[backend] UI: http://127.0.0.1:5173/scores\n');
+process.stdout.write('[backend] UI: http://127.0.0.1:3211/scores\n');
 startWatcher();
 void rebuild();

@@ -83,7 +83,7 @@ pub fn router(
         app = app.fallback_service(tower_http::services::ServeDir::new(path));
         if let Some(origin) = &state.dev_origin {
             app = app.layer(middleware::from_fn_with_state(
-                vite::Proxy::new(origin),
+                vite::Proxy::new(origin, state.runtime.clone()),
                 vite::serve,
             ));
         }

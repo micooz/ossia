@@ -891,7 +891,35 @@ async fn http_boundary_accepts_configured_lan_hosts_and_origins() {
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-async fn dev_routes_redirect_loopback_and_proxy_lan_scores_to_vite() {
+async fn dev_scores_without_lan_redirect_to_vite() {
+    let root = tempfile::tempdir().unwrap();
+    let library = Library::open(root.path()).unwrap();
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let port = listener.local_addr().unwrap().port();
+    let runtime = Runtime::new(
+        library,
+        Arc::new(Engine::default()),
+        format!("http://localhost:{port}"),
+    );
+    let origin = "http://127.0.0.1:5173";
+    let app = http::router(runtime, Some(root.path().join("dist")), Some(origin.into()));
+    let server = tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
+    let route = "/scores?documentId=missing&view=page";
+    let response = reqwest::Client::builder()
+        .redirect(reqwest::redirect::Policy::none())
+        .build()
+        .unwrap()
+        .get(format!("http://127.0.0.1:{port}{route}"))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(response.status(), 307);
+    assert_eq!(response.headers()["location"], format!("{origin}{route}"));
+    server.abort();
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn dev_routes_redirect_loopback_to_lan_and_proxy_scores_to_vite() {
     let root = tempfile::tempdir().unwrap();
     let web = tempfile::tempdir().unwrap();
     let dist = web.path().join("ui/dist");
@@ -922,7 +950,7 @@ async fn dev_routes_redirect_loopback_and_proxy_lan_scores_to_vite() {
         .route("/", axum::routing::get(mock_vite_upgrade))
         .fallback(|uri: axum::http::Uri| async move { format!("vite {uri}") });
     let vite_server = tokio::spawn(async move { axum::serve(vite, upstream).await.unwrap() });
-    let app = http::router(runtime.clone(), Some(dist), Some(origin.clone()));
+    let app = http::router(runtime.clone(), Some(dist), Some(origin));
     let server = tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
     let client = reqwest::Client::builder()
         .redirect(reqwest::redirect::Policy::none())
@@ -937,7 +965,7 @@ async fn dev_routes_redirect_loopback_and_proxy_lan_scores_to_vite() {
     assert_eq!(scores.status(), 307);
     assert_eq!(
         scores.headers()["location"],
-        format!("{origin}/scores?documentId=missing")
+        format!("http://192.168.1.20:{port}/scores?documentId=missing")
     );
     for path in [
         "/scores?documentId=missing",

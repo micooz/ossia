@@ -1,4 +1,4 @@
-use super::{is_loopback_name, request_host};
+use super::{is_loopback_name, origin_host_port, request_host, Arc, Runtime};
 use axum::{
     body::Body,
     extract::{Request, State},
@@ -14,13 +14,15 @@ use hyper_util::{
 #[derive(Clone)]
 pub(super) struct Proxy {
     origin: String,
+    runtime: Arc<Runtime>,
     client: Client<HttpConnector, Body>,
 }
 
 impl Proxy {
-    pub(super) fn new(origin: &str) -> Self {
+    pub(super) fn new(origin: &str, runtime: Arc<Runtime>) -> Self {
         Self {
             origin: origin.to_owned(),
+            runtime,
             client: Client::builder(TokioExecutor::new()).build_http(),
         }
     }
@@ -59,19 +61,24 @@ pub(super) async fn serve(State(proxy): State<Proxy>, request: Request, next: Ne
         .and_then(|host| host.to_str().ok())
         .and_then(request_host)
         .is_some_and(|(name, _)| is_loopback_name(&name));
-    let target = format!(
-        "{}{}",
-        proxy.origin,
-        request.uri().path_and_query().unwrap()
-    );
+    let route = request.uri().path_and_query().unwrap();
     if local {
-        return if path == "/scores" {
-            Redirect::temporary(&target).into_response()
+        if path != "/scores" {
+            return next.run(request).await;
+        }
+        // Resolve at navigation time so a network change also updates newly opened scores.
+        let access = proxy.runtime.web_access();
+        let origin = if origin_host_port(&access.base_url)
+            .is_some_and(|(host, _)| !is_loopback_name(&host))
+        {
+            &access.base_url
         } else {
-            next.run(request).await
+            &proxy.origin
         };
+        return Redirect::temporary(&format!("{origin}{route}")).into_response();
     }
 
+    let target = format!("{}{route}", proxy.origin);
     forward(&proxy, request, target, hmr).await
 }
 
