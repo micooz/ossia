@@ -428,27 +428,25 @@ test('saved measures wait for playback data and survive a failed request', async
   await expect(dialog.getByRole('button', { name: '导出', exact: true })).toBeEnabled();
 });
 
-test('MusicXML slur recovery is opt-in and scoped to MusicXML', async ({ context, page }) => {
+test('MusicXML automatically skips unpaired slurs without affecting MIDI', async ({
+  context,
+  page,
+}) => {
   const h = await mockScoreRuntime(context);
   await page.goto('/scores?documentId=' + firstId);
   await page.getByRole('button', { name: '导出' }).click();
   const dialog = page.locator('.export-dialog');
   await dialog.getByRole('button', { name: /MusicXML/ }).click();
-  const option = dialog.getByLabel(/跳过未配对的连奏线/);
-  await expect(option).not.toBeChecked();
-  for (const recover of [false, true]) {
-    if (recover) await option.check();
+  await expect(dialog.getByRole('checkbox')).toHaveCount(0);
+  for (const format of ['musicxml', 'midi']) {
+    if (format === 'midi') await dialog.getByRole('button', { name: /MIDI/ }).click();
     const download = page.waitForEvent('download');
     await dialog.getByRole('button', { name: '导出', exact: true }).click();
     await download;
-    expect(h.outputs.at(-1)?.omitUnpairedSlurs).toBe(recover || undefined);
+    expect(h.outputs.at(-1)?.format).toBe(format);
+    if (format === 'musicxml') expect(h.outputs.at(-1)?.omitUnpairedSlurs).toBe(true);
+    else expect(h.outputs.at(-1)).not.toHaveProperty('omitUnpairedSlurs');
   }
-  await dialog.getByRole('button', { name: /MIDI/ }).click();
-  await expect(option).toHaveCount(0);
-  const download = page.waitForEvent('download');
-  await dialog.getByRole('button', { name: '导出', exact: true }).click();
-  await download;
-  expect(h.outputs.at(-1)).not.toHaveProperty('omitUnpairedSlurs');
 });
 
 test('MusicXML reports conversion warnings and clears them after a clean export', async ({
