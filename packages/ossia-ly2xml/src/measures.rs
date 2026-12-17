@@ -323,8 +323,10 @@ pub(super) fn apply_repeats(
     let mut boundaries = BTreeMap::<(Tick, Boundary), (Repeat, &Event)>::new();
     for event in events {
         let (kind, fields) = match event.kind.as_str() {
-            "volta-repeat-start-event" => (Boundary::RepeatStart, event.fields()?),
-            "volta-repeat-end-event" => (Boundary::RepeatEnd, event.fields()?),
+            "volta-repeat-start-event" | "nested-volta-start" => {
+                (Boundary::RepeatStart, event.fields()?)
+            }
+            "volta-repeat-end-event" | "nested-volta-end" => (Boundary::RepeatEnd, event.fields()?),
             "volta-span-event" => {
                 let fields: Repeat = event.fields()?;
                 let kind = match fields.2 {
@@ -339,6 +341,13 @@ pub(super) fn apply_repeats(
         match boundaries.entry((event.time, kind)) {
             Entry::Vacant(entry) => {
                 entry.insert((fields, event));
+            }
+            Entry::Occupied(entry)
+                if entry.get().1.kind != event.kind
+                    || (event.kind.starts_with("nested-volta")
+                        && entry.get().1.position != event.position) =>
+            {
+                return Err(event.fail(source, "nested volta repeats sharing a barline"));
             }
             Entry::Occupied(entry) if entry.get().0 != fields => {
                 return Err(event.fail(source, "conflicting repeats across voices"));
@@ -379,12 +388,44 @@ pub(super) fn apply_repeats(
         *measures = fragments;
     }
 
+    let mut nested: Vec<&Event> = Vec::new();
     let mut repeat = None;
     let mut ending = None;
     let mut boundaries = boundaries.into_iter().peekable();
     while let Some(((time, kind), ((count, passes, _), event))) = boundaries.next() {
         let index = measures.partition_point(|m| m.from < time);
         let fail = || event.fail(source, "nested, overlapping, or unaligned repeats");
+        // A simple inner repeat must have a distinct barline at each
+        // endpoint and close the very same source expression.
+        match event.kind.as_str() {
+            "nested-volta-start" if repeat.is_some() && ending.is_none() && count > 0 => {
+                let bar = measures
+                    .get_mut(index)
+                    .filter(|m| m.from == time)
+                    .ok_or_else(fail)?;
+                bar.left.repeat = Some(count);
+                nested.push(event);
+                continue;
+            }
+            "nested-volta-end" => {
+                let start = nested.pop().ok_or_else(fail)?;
+                if start.position != event.position || start.fields::<Repeat>()?.0 != count {
+                    return Err(fail());
+                }
+                let bar = index
+                    .checked_sub(1)
+                    .and_then(|idx| measures.get_mut(idx))
+                    .filter(|m| m.to == time)
+                    .ok_or_else(fail)?;
+                bar.right.repeat = Some(count);
+                continue;
+            }
+            "nested-volta-start" => {
+                return Err(event.fail(source, "nested volta repeats without distinct boundaries"))
+            }
+            _ if !nested.is_empty() => return Err(fail()),
+            _ => {}
+        }
         let fail_ending = || {
             event.fail(
                 source,

@@ -235,3 +235,45 @@ fn grace_skip_is_silent_and_does_not_delay_the_next_note() {
     assert_eq!(value(notes[2], "duration"), value(notes[0], "duration"));
     assert_eq!(value(named(notes[3], "pitch")[0], "step"), "E");
 }
+
+#[test]
+#[ignore = "requires native LilyPond 2.26.0"]
+fn nested_repeats_with_distinct_boundaries_keep_inner_counts() {
+    let root = PathBuf::from(std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").unwrap());
+    let work = tempfile::tempdir().unwrap();
+    let run = RunContext::default();
+    let engine = Engine::verify(&root, &work.path().join("scratch"), &run).unwrap();
+    let bytes = export(
+        &engine,
+        r#"{ \repeat volta 2 { c'1 \repeat volta 3 { d'1 e'1 } f'1 } g'1 }"#,
+        &run,
+    );
+    validate_schema(&bytes, work.path(), "nested-volta");
+    let doc = Document::parse(std::str::from_utf8(&bytes).unwrap()).unwrap();
+    validate_measure_timing(doc.root_element(), "nested-volta");
+    let repeats = doc
+        .descendants()
+        .filter(|n| n.has_tag_name("repeat"))
+        .map(|n| {
+            (
+                n.parent()
+                    .unwrap()
+                    .parent()
+                    .unwrap()
+                    .attribute("number")
+                    .unwrap(),
+                n.attribute("direction").unwrap(),
+                n.attribute("times"),
+            )
+        })
+        .collect::<Vec<_>>();
+    assert_eq!(
+        repeats,
+        [
+            ("1", "forward", None),
+            ("2", "forward", None),
+            ("3", "backward", Some("3")),
+            ("4", "backward", Some("2"))
+        ]
+    );
+}

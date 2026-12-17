@@ -439,11 +439,20 @@
       ((ly:duration? unit) (ossia-xml-unsupported ctx event "metronome ranges"))
       ((not (string-null? text)) (ossia-xml-emit 'tempo ctx event text '())))))
 
+% Record explicit nesting before translation. Interleaved events from
+% independent voices must never be interpreted as nested repeats.
+#(define ossia-xml-nested-voltas (make-hash-table))
 #(define (ossia-xml-repeat e event)
-   (ossia-xml-emit (car (ly:event-property event 'class)) (ly:translator-context e) event
+   (let* ((kind (car (ly:event-property event 'class)))
+          (nested (hash-ref ossia-xml-nested-voltas (ossia-xml-origin event)))
+          (tag (cond
+                ((and nested (eq? kind 'volta-repeat-start-event)) 'nested-volta-start)
+                ((and nested (eq? kind 'volta-repeat-end-event)) 'nested-volta-end)
+                (else kind))))
+     (ossia-xml-emit tag (ly:translator-context e) event
                    (ly:event-property event 'repeat-count 2)
                    (ly:event-property event 'volta-numbers '())
-                   (ly:event-property event 'span-direction 0)))
+                   (ly:event-property event 'span-direction 0))))
 
 #(define (ossia-xml-discover-contexts ctx)
    (ossia-xml-context ctx)
@@ -527,7 +536,11 @@ afterGrace =
                       ((eq? name 'PartCombineMusic) "partCombine")
                       ((eq? name 'PercentRepeatedMusic) "percent repeats")
                       ((eq? name 'SegnoRepeatedMusic) "segno jumps")
-                      ((and volta? in-volta?) "nested volta repeats")
+                      ((and volta? in-volta?)
+                       (let ((origin (ossia-xml-origin music)))
+                         (if (null? origin)
+                             "nested volta repeats without source positions"
+                             (begin (hash-set! ossia-xml-nested-voltas origin #t) #f))))
                       (else #f))))
           (if what
               (cons music what)
