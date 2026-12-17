@@ -441,6 +441,7 @@ export const zhCN: Record<MessageKey, string> = {
   fullscreenAction: '全屏',
   exitFullscreen: '退出全屏',
   realignScores: '重新对齐两侧谱面',
+  comparisonHistory: '{count} 条修改记录',
   comparisonPage: '第 {page} 页',
   'comparison.header-title': '标题',
   'comparison.header-subtitle': '副标题',

@@ -328,15 +328,6 @@ button {
 }
 
 @supports not (grid-template-columns: subgrid) {
-  @media (min-width: 901px) {
-    .compare .compare-pane {
-      grid-template-rows: 3.6rem minmax(0, 1fr);
-    }
-    .compare .pane-summary {
-      max-block-size: 2.9em;
-    }
-  }
-
   .shared-dialog-group,
   .help-list,
   .help-row {

@@ -240,6 +240,7 @@ export function useComparisonSession(
   const active = Math.min(position, Math.max(0, count - 1));
   return {
     ...result,
+    versions,
     pair,
     documentId,
     viewedId,

@@ -1,4 +1,5 @@
-import { ChevronLeft, ChevronRight, RotateCcw } from 'lucide-react';
+import * as Popover from '@radix-ui/react-popover';
+import { ChevronDown, ChevronLeft, ChevronRight, RotateCcw } from 'lucide-react';
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 
 import { Button } from '../../components/ui/button.tsx';
@@ -29,7 +30,6 @@ interface Props {
 function Pane({
   api,
   label,
-  summary,
   render,
   history,
   pending,
@@ -44,7 +44,6 @@ function Pane({
 }: {
   api: Api;
   label: string;
-  summary: string;
   render: RenderReference | null;
   history: ComparisonSession['left']['history'];
   pending: boolean;
@@ -65,11 +64,6 @@ function Pane({
   );
   return (
     <section className="compare-pane" aria-label={label}>
-      <div className="pane-bar">
-        <strong>{label}</strong>
-        <span className="pane-summary">{summary}</span>
-        {render && zoom > 0 && <span className="pane-zoom">{Math.round(zoom)}%</span>}
-      </div>
       <div className="pane-body">
         {history.error ? (
           <p role="alert" className="comparison-error">
@@ -135,18 +129,26 @@ export function CompareView({ api, session, draftHint, pending, layout }: Props)
         ),
     );
   }, []);
-  const pane = (side: 'left' | 'right') => {
-    const { version, render, history, current } = session[side];
-    const label = version
+  const label = ({ version, current }: ComparisonSession['left']) =>
+    version
       ? current
         ? t('currentVersion', { seq: version.seq })
         : `${t('version')} ${version.seq}`
       : t('currentDraft');
+  const first = session.left.version?.seq;
+  const last = session.right.version?.seq;
+  const entries = session.versions
+    .filter((v) => first !== undefined && v.seq > first && (last === undefined || v.seq <= last))
+    .sort((a, b) => a.seq - b.seq)
+    .map((v) => ({ label: `${t('version')} ${v.seq}`, summary: v.summary || v.origin }));
+  if (!session.right.version) entries.push({ label: t('currentDraft'), summary: draftHint });
+  const historyLabel = t('comparisonHistory', { count: entries.length });
+  const pane = (side: 'left' | 'right') => {
+    const { render, history } = session[side];
     return (
       <Pane
         key={`${side}:${render?.renderKey}`}
-        label={label}
-        summary={version ? version.summary || version.origin : draftHint}
+        label={label(session[side])}
         api={api}
         render={render}
         history={history}
@@ -166,6 +168,40 @@ export function CompareView({ api, session, draftHint, pending, layout }: Props)
   };
   return (
     <section className="score-workspace" aria-label={t('compareTitle')}>
+      <div className="pane-bar">
+        <strong>{label(session.left)}</strong>
+        <div className="comparison-direction">
+          {entries.length > 1 ? (
+            <Popover.Root>
+              <Popover.Trigger className="comparison-history-trigger">
+                {historyLabel}
+                <ChevronDown size={14} aria-hidden="true" />
+              </Popover.Trigger>
+              <Popover.Portal>
+                <Popover.Content
+                  className="comparison-history"
+                  aria-label={historyLabel}
+                  sideOffset={8}
+                  collisionPadding={12}
+                >
+                  <ol>
+                    {entries.map((entry) => (
+                      <li key={entry.label}>
+                        <strong>{entry.label}</strong>
+                        <span>{entry.summary}</span>
+                      </li>
+                    ))}
+                  </ol>
+                </Popover.Content>
+              </Popover.Portal>
+            </Popover.Root>
+          ) : (
+            <span className="pane-summary">{entries[0]?.summary}</span>
+          )}
+          <ChevronRight aria-hidden="true" size={16} />
+        </div>
+        <strong>{label(session.right)}</strong>
+      </div>
       <div className="compare" ref={container}>
         {pane('left')}
         {pane('right')}

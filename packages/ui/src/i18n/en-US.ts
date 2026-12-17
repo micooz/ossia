@@ -461,6 +461,7 @@ export const enUS = {
   fullscreenAction: 'Full screen',
   exitFullscreen: 'Exit full screen',
   realignScores: 'Realign both scores',
+  comparisonHistory: '{count} revisions',
   comparisonPage: 'Page {page}',
   'comparison.header-title': 'Title',
   'comparison.header-subtitle': 'Subtitle',

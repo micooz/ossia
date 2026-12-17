@@ -68,7 +68,7 @@ test('version menu compares read-only scores, navigates both and shares zoom but
   const location = await page.locator('.change-location').boundingBox();
   expect(reset!.x).toBeGreaterThanOrEqual(next!.x + next!.width);
   expect(location!.x).toBeGreaterThanOrEqual(reset!.x + reset!.width);
-  await expect(panes.locator('strong')).toHaveText(['版本 1', '版本 2（当前）']);
+  await expect(page.locator('.pane-bar strong')).toHaveText(['版本 1', '版本 2（当前）']);
   await expect(page.getByRole('button', { name: '导出' })).toHaveCount(0);
   await expect(page.locator('.measure-change[data-active=true]')).toHaveCount(2);
   const topGaps = () =>
@@ -84,8 +84,8 @@ test('version menu compares read-only scores, navigates both and shares zoom but
   await expect(zoom).toHaveCount(2);
   const original = await zoom.last().innerText();
   await expect(zoom.first()).toHaveText(original);
-  await expect(panes.locator('.pane-summary')).toHaveText(['初始版本', '当前版本']);
-  const headers = panes.locator('.pane-bar');
+  await expect(page.locator('.pane-summary')).toHaveText(['当前版本']);
+  const headers = page.locator('.pane-bar');
   const originalBounds = await headers.first().boundingBox();
   const [left, right] = await panes.evaluateAll((nodes) =>
     nodes.map((n) => n.getBoundingClientRect().toJSON()),
@@ -111,7 +111,7 @@ test('version menu compares read-only scores, navigates both and shares zoom but
   await panes.first().getByRole('button', { name: '放大', exact: true }).click();
   await expect(zoom.first()).not.toHaveText(original);
   const changed = await zoom.first().innerText();
-  await expect(panes.locator('.pane-zoom')).toHaveText([changed, changed]);
+  await expect(headers).not.toContainText('%');
   expect(await headers.first().boundingBox()).toEqual(originalBounds);
   await expect(zoom.last()).toHaveText(changed);
   expect(Math.abs((await centerY()) - anchor)).toBeLessThan(1);
@@ -170,7 +170,7 @@ test('historical comparison shows no changes and returns to the original version
   await page.locator('.version-compare').click();
   await expect(page.getByText('未发现记谱差异')).toBeVisible();
   await expect(page.getByRole('button', { name: '重新对齐两侧谱面' })).toHaveCount(0);
-  await expect(page.locator('.compare-pane strong')).toHaveText(['版本 1', '版本 2（当前）']);
+  await expect(page.locator('.pane-bar strong')).toHaveText(['版本 1', '版本 2（当前）']);
   await expect(page.getByRole('button', { name: '恢复至此版本' })).toHaveCount(0);
   await page.getByRole('button', { name: '退出对比' }).click();
   await expect(menu).toHaveText('版本 1');
@@ -258,7 +258,7 @@ test('switching targets ignores a delayed version and leaves the left version se
   await expect(page.getByRole('button', { name: '重新对齐两侧谱面' })).toHaveCount(0);
   release();
   await expect.poll(() => h.versionRenders.length).toBe(2);
-  await expect(page.locator('.compare-pane strong')).toHaveText(['版本 2', '版本 3（当前）']);
+  await expect(page.locator('.pane-bar strong')).toHaveText(['版本 2', '版本 3（当前）']);
   await page.getByRole('button', { name: '退出对比' }).click();
   await menu.click();
   await page.getByRole('menuitemradio', { name: /版本 1/ }).click();
@@ -293,7 +293,7 @@ test('a draft is the newer side even when comparison starts from it', async ({ p
   await menu.click();
   await page.getByRole('menuitemradio', { name: /版本 1/ }).hover();
   await page.getByRole('menuitem', { name: '与版本 1对比' }).click();
-  await expect(page.locator('.compare-pane strong')).toHaveText(['版本 1', '当前草稿']);
+  await expect(page.locator('.pane-bar strong')).toHaveText(['版本 1', '当前草稿']);
   await expect(page.locator('.change-location')).toContainText('新增 · 第 2 小节');
   await expect(
     page.locator('.compare-pane').last().locator('.measure-change[data-missing=false]'),
@@ -360,7 +360,7 @@ test('continuous changes join per staff and system with proportionate corners at
     await pane.locator('.score-view').hover();
     await pane.getByLabel('谱面缩放').click();
     await page.getByRole('menuitemradio', { name: percent, exact: true }).click();
-    await expect(pane.locator('.pane-zoom')).toHaveText(percent);
+    await expect(page.getByLabel('谱面缩放').first()).toHaveText(percent);
     expect(await ratio()).toBeCloseTo(original, 3);
   }
 });
@@ -411,7 +411,7 @@ test('comparison restores the change and independent viewports per document unti
   await left.locator('.score-view').hover();
   await left.getByRole('button', { name: '横向' }).click();
   await left.getByRole('button', { name: '放大', exact: true }).click();
-  const zoom = await left.locator('.pane-zoom').innerText();
+  const zoom = await page.getByLabel('谱面缩放').first().innerText();
   await left.locator('.score-scroll').dispatchEvent('wheel', { deltaX: 137 });
   await panes.last().locator('.score-scroll').dispatchEvent('wheel', { deltaY: 68 });
   const offsets = () =>
@@ -422,7 +422,7 @@ test('comparison restores the change and independent viewports per document unti
   const before = await offsets();
   const verify = async () => {
     await expect(page.locator('.change-progress')).toHaveText('2 / 2');
-    await expect(panes.locator('.pane-zoom')).toHaveText([zoom, zoom]);
+    await expect(page.getByLabel('谱面缩放')).toHaveText([zoom, zoom]);
     await expect(left.locator('.score-pages.horizontal')).toHaveCount(1);
     await expect.poll(offsets).toEqual(before);
   };
@@ -442,7 +442,7 @@ test('comparison restores the change and independent viewports per document unti
   await expect(panes).toHaveCount(0);
 });
 
-test('missing draft has no loading message and long descriptions keep the panes aligned', async ({
+test('missing draft has no loading message and uses one shared header', async ({
   context,
   page,
 }) => {
@@ -463,10 +463,8 @@ test('missing draft has no loading message and long descriptions keep the panes 
   await expect(page.getByText('尚无可用谱面')).toBeVisible();
   await expect(page.locator('.compare-pane .score-image').first()).toBeVisible();
   await expect(page.locator('header')).not.toContainText('正在读取');
-  const heights = await page
-    .locator('.pane-bar')
-    .evaluateAll((nodes) => nodes.map((n) => n.clientHeight));
-  expect(heights[0]).toBe(heights[1]);
+  await expect(page.locator('.pane-bar')).toHaveCount(1);
+  await expect(page.locator('.pane-bar')).not.toContainText('长版本说明');
 });
 
 for (const fromHistory of [false, true]) {
@@ -496,7 +494,7 @@ for (const fromHistory of [false, true]) {
     await expect(page.getByText('未发现记谱差异')).toBeVisible();
     items = versionList(firstId, 3);
     await page.reload();
-    await expect(page.locator('.compare-pane strong')).toHaveText(['版本 1', '版本 2']);
+    await expect(page.locator('.pane-bar strong')).toHaveText(['版本 1', '版本 2']);
     await expect(page.getByText('未发现记谱差异')).toBeVisible();
     h.versionRenders.length = 0;
     items = items.filter((v) => v.versionId !== olderVersionId);
@@ -629,5 +627,44 @@ test('comparison buttons stay under the pointer across label and digit changes',
       await expect(progress).toHaveText(`${forward ? 1 + i : 11 - i} / 11`);
       expect(await positions()).toEqual(before);
     }
+  }
+});
+
+test('cross-version history lists only changes after the base in chronological order', async ({
+  page,
+  context,
+}) => {
+  await mockScoreRuntime(context, { versionCount: 3 });
+  const summary = '调整第 35 小节的左手伴奏。'.repeat(12);
+  await page.route('**/documents/*/versions?*', async (route) => {
+    const items = versionList(firstId, 3);
+    items[0]!.summary = summary;
+    await route.fulfill({ json: { items, total: 3, offset: 0, nextOffset: null } });
+  });
+  await page.goto('/scores?documentId=' + firstId);
+  await page.locator('.score-version-trigger').click();
+  await page.getByRole('menuitemradio', { name: /版本 1/ }).hover();
+  await page.locator('.version-compare').last().click();
+  const bar = page.locator('.pane-bar');
+  const trigger = bar.getByRole('button', { name: '2 条修改记录' });
+  await expect(trigger).toBeVisible();
+  await expect(bar).not.toContainText('%');
+  await expect(bar.locator('strong')).toHaveText(['版本 1', '版本 3（当前）']);
+  for (const width of [1280, 390, 320]) {
+    await page.setViewportSize({ width, height: 800 });
+    const boxes = await bar
+      .locator('strong, button, .comparison-direction > svg')
+      .evaluateAll((nodes) => nodes.map((n) => n.getBoundingClientRect().toJSON()));
+    expect(boxes).toHaveLength(4);
+    for (let i = 1; i < boxes.length; i++)
+      expect(boxes[i].left).toBeGreaterThanOrEqual(boxes[i - 1].right);
+    expect(boxes[3].right).toBeLessThanOrEqual(width);
+    await trigger.click();
+    const history = page.getByRole('dialog', { name: '2 条修改记录' });
+    await expect(history.locator('li strong')).toHaveText(['版本 2', '版本 3']);
+    await expect(history.locator('li span')).toHaveText(['当前版本', summary]);
+    await expect(history).toBeInViewport({ ratio: 0.99 });
+    await page.keyboard.press('Escape');
+    await expect(history).toBeHidden();
   }
 });
