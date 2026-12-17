@@ -1,0 +1,82 @@
+use super::common::*;
+
+#[test]
+fn cautionary_accidentals_keep_pitch_spelling() {
+    for (alter, name) in [
+        (-2, "flat-flat"),
+        (-1, "flat"),
+        (0, "natural"),
+        (1, "sharp"),
+        (2, "double-sharp"),
+    ] {
+        let mut n = note(3, [0, 1], 3, [1, 1], 0);
+        n[4][0][2] = json!([alter, 1]);
+        n[4][4] = json!(true);
+        let data = xml([n], [1, 1]);
+        let doc = Document::parse(&data).unwrap();
+        assert_eq!(texts(doc.root(), "step"), ["F"]);
+        assert_eq!(texts(doc.root(), "accidental"), [name]);
+        assert_eq!(attrs(doc.root(), "accidental", "cautionary"), ["yes"]);
+        assert_eq!(attrs(doc.root(), "accidental", "parentheses"), ["yes"]);
+    }
+}
+
+#[test]
+fn split_head_articulation_and_forced_accidental_apply_to_attack_only() {
+    let mut n = note(3, [3, 4], 0, [1, 2], 1);
+    n[4][3] = json!(true);
+    n[4][5] = json!([["articulation-event", 0, "staccato", ""]]);
+    let data = xml([n, note(3, [3, 4], 2, [1, 2], 1)], [5, 4]);
+    let doc = Document::parse(&data).unwrap();
+    let notes = nodes(doc.root(), "note");
+    assert_eq!(notes.len(), 4);
+    for tag in ["accidental", "staccato"] {
+        assert_eq!(nodes(doc.root(), tag).len(), 1);
+        assert_eq!(nodes(notes[0], tag).len(), 1);
+    }
+}
+
+#[test]
+fn shorter_tremolo_fragments_subtract_the_new_flags() {
+    let data = xml(
+        [
+            note(3, [7, 8], 0, [3, 8], 1),
+            event("tremolo-event", 3, [7, 8], json!([32])),
+        ],
+        [5, 4],
+    );
+    let doc = Document::parse(&data).unwrap();
+    assert_eq!(texts(doc.root(), "type"), ["eighth", "quarter"]);
+    assert_eq!(texts(doc.root(), "tremolo"), ["2", "3"]);
+}
+
+#[test]
+fn respelling_a_middle_note_reconnects_both_beam_groups() {
+    let mut rows = Vec::new();
+    for (start, len, beam) in [
+        (0, 1, "begin"),
+        (1, 1, "continue"),
+        (2, 2, "continue"),
+        (4, 1, "continue"),
+        (5, 1, "end"),
+    ] {
+        rows.push(note(3, [start, 8], 0, [len, 8], 3));
+        rows.push(event("beam", 3, [start, 8], json!([[beam]])));
+    }
+    let data = xml(rows, [6, 8]);
+    let doc = Document::parse(&data).unwrap();
+    assert_eq!(texts(doc.root(), "beam"), ["begin", "end", "begin", "end"]);
+    assert_eq!(
+        texts(doc.root(), "type"),
+        ["eighth", "eighth", "quarter", "eighth", "eighth"]
+    );
+}
+
+#[test]
+fn fractional_multiplier_needs_exact_time_modification_without_bracket() {
+    let data = xml([note(3, [0, 1], 0, [1, 12], 3)], [1, 12]);
+    let doc = Document::parse(&data).unwrap();
+    assert_eq!(texts(doc.root(), "actual-notes"), ["3"]);
+    assert_eq!(texts(doc.root(), "normal-notes"), ["2"]);
+    assert!(nodes(doc.root(), "tuplet").is_empty());
+}

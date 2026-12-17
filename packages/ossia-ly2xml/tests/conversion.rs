@@ -80,3 +80,14 @@ fn malformed_input_and_cancellation_are_distinct() {
     assert_eq!(err.code, ErrorCode::Cancelled);
     assert_eq!(err.message, "cancel conversion");
 }
+
+mod common;
+mod events;
+mod harmony;
+mod measures;
+mod note_xml;
+mod notes;
+mod score;
+mod slurs;
+mod tablature;
+mod write;
