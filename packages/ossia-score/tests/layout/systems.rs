@@ -136,3 +136,78 @@ fn short_tuplet_brackets_near_staff_lines_do_not_hide_staves() {
         (25., 29.)
     );
 }
+
+#[test]
+fn single_line_drum_staves_extend_the_system_and_keep_bar_height() {
+    let mut lines: Vec<_> = (10..=14)
+        .chain([21, 30])
+        .map(|y| SvgElement {
+            kind: "line".into(),
+            bbox: BBox {
+                x0: 10.,
+                y0: y as f64,
+                x1: 90.,
+                y1: y as f64,
+            },
+            anchor: None,
+        })
+        .collect();
+    lines.push(SvgElement {
+        kind: "rect".into(),
+        bbox: BBox {
+            x0: 10.,
+            y0: 10.,
+            x1: 10.1,
+            y1: 30.,
+        },
+        anchor: None,
+    });
+    let bars = [12., 21., 30.]
+        .into_iter()
+        .enumerate()
+        .map(|(i, y)| {
+            let mut bar = object("BarLine", i, y - 1.);
+            bar.bbox.y1 = y + 1.;
+            bar.bbox.x0 = 89.8;
+            bar.bbox.x1 = 90.;
+            bar
+        })
+        .collect::<Vec<_>>();
+    let (_, rows) = systems(
+        &lines,
+        &bars,
+        &[
+            StaffKind::Notation,
+            StaffKind::Percussion,
+            StaffKind::Percussion,
+        ],
+        false,
+    )
+    .unwrap();
+    assert_eq!(rows.len(), 1);
+    assert_eq!(rows[0].staves.len(), 3);
+    assert_eq!(rows[0].bot, 31.);
+}
+
+#[test]
+fn isolated_drum_line_needs_a_matching_percussion_bar() {
+    let rule = SvgElement {
+        kind: "line".into(),
+        bbox: BBox {
+            x0: 10.,
+            y0: 12.,
+            x1: 21.5,
+            y1: 12.,
+        },
+        anchor: None,
+    };
+    let mut bar = object("BarLine", 0, 11.);
+    bar.bbox.y1 = 13.;
+    let lines = [rule];
+    let bars = [bar];
+    let (space, rows) = systems(&lines, &bars, &[StaffKind::Percussion], false).unwrap();
+    assert_eq!(space, 1.);
+    assert_eq!((rows[0].top, rows[0].bot), (11., 13.));
+    assert!(systems(&lines, &bars, &[StaffKind::Notation], false).is_err());
+    assert!(systems(&lines, &[], &[StaffKind::Percussion], false).is_err());
+}
