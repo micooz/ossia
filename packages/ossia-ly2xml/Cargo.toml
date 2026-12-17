@@ -1,0 +1,22 @@
+[package]
+name = "ossia-ly2xml"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+autotests = false
+description = "Encode LilyPond notation events as editable MusicXML 4.0"
+
+[dependencies]
+ossia-score = { path = "../ossia-score" }
+ossia-types = { path = "../ossia-types" }
+quick-xml.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+roxmltree = "0.21"
+
+[[test]]
+name = "conversion"
+path = "tests/conversion.rs"

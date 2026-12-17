@@ -30,6 +30,7 @@ pnpm verify:source duet-grace-tuplets
 
 ## MusicXML import and export
 
+Run `cargo test -p ossia-ly2xml` for in-memory export tests.
 Run `pnpm verify:musicxml` with the installed LilyPond engine. CI runs this
 suite on Linux. The import regression checks that a mid-measure clef stays on
 the correct staff and beat, with the tied note still playing as one attack.
@@ -64,7 +65,7 @@ the debug desktop binary. Use the same patched engine as the app.
 cargo test -p ossia-types --test contracts
 cargo test -p ossia-midi2xml -p ossia-score --tests
 cargo test -p ossia-engine --lib native_gm_ensemble -- --ignored
-cargo test -p ossia-engine --lib unpitched
+cargo test -p ossia-ly2xml
 pnpm verify:musicxml
 cargo test -p ossia-engine --test native_drums -- --ignored
 cargo test -p ossia-engine -p ossia-backend --lib drum -- --ignored --test-threads=1

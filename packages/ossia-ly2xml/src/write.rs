@@ -5,13 +5,13 @@ use super::note_xml::{duration_type, write_note_group, NoteTrack};
 use super::score::{key_signature, Direction, Metronome, Part, Score, Tempo};
 use super::tablature::write_tuning;
 use super::{invalid_events, Result};
-use crate::{failure, io_error, RunContext};
+use crate::{failure, io_error, Check};
 use ossia_types::AppError;
 use quick_xml::events::{BytesDecl, BytesEnd, BytesStart, BytesText, Event};
 use quick_xml::Writer;
 use std::collections::BTreeSet;
 
-pub(super) fn encode(score: &Score, run: &RunContext) -> Result<Vec<u8>> {
+pub(super) fn encode(score: &Score, check: &Check<'_>) -> Result<Vec<u8>> {
     let mut xml = Xml(Writer::new(Vec::new()));
     xml.0
         .write_event(Event::Decl(BytesDecl::new("1.0", Some("UTF-8"), None)))
@@ -103,7 +103,7 @@ pub(super) fn encode(score: &Score, run: &RunContext) -> Result<Vec<u8>> {
         }
         let grouped_rests = multi_measure_rests(part, score);
         for (index, measure) in score.measures.iter().enumerate() {
-            run.check()?;
+            check()?;
             if xml.0.get_ref().len() as u64 > super::MAX_NOTATION_BYTES {
                 return Err(failure("output-limit", "MusicXML output exceeds 32 MiB"));
             }

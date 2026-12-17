@@ -3,7 +3,7 @@ use super::harmony::{build_harmonies, Harmonies};
 use super::measures::{apply_repeats, measure_grid, split_notes, Measure};
 use super::notes::{attach_lyrics, build_voice, Voice};
 use super::{invalid_events, unsupported, Result};
-use crate::RunContext;
+use crate::Check;
 use std::collections::{BTreeMap, BTreeSet};
 
 pub(super) struct Score {
@@ -52,7 +52,7 @@ impl Score {
     pub fn build(
         notation: Notation,
         source: &str,
-        run: &RunContext,
+        check: &Check<'_>,
         omit_unpaired_slurs: bool,
     ) -> Result<Self> {
         let Notation {
@@ -74,7 +74,7 @@ impl Score {
         };
         let score_id = end.id;
         let mut meters = BTreeMap::new();
-        let mut measures = measure_grid(&events, end.time, scale, source, run, &mut meters)?;
+        let mut measures = measure_grid(&events, end.time, scale, source, check, &mut meters)?;
         if measures.is_empty() {
             return Err(unsupported(source, &[], "an empty score"));
         }
@@ -100,7 +100,7 @@ impl Score {
         let mut voices = BTreeMap::new();
         let mut lyrics = BTreeMap::new();
         for context in contexts.values() {
-            run.check()?;
+            check()?;
             let context_events = streams.get(&context.id).map(Vec::as_slice).unwrap_or(&[]);
             match context.kind.as_str() {
                 "Voice" | "TabVoice" | "DrumVoice" => {
@@ -150,7 +150,7 @@ impl Score {
             ));
         }
 
-        let mut harmonies = build_harmonies(&contexts, &streams, &groups, end.time, source, run)?;
+        let mut harmonies = build_harmonies(&contexts, &streams, &groups, end.time, source, check)?;
 
         let mut parts = Vec::new();
         let mut has_notation = false;

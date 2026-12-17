@@ -7,6 +7,7 @@ license.workspace = true
 rust-version.workspace = true
 
 [dependencies]
+ossia-ly2xml = { path = "../ossia-ly2xml" }
 ossia-convert-ly = { path = "../ossia-convert-ly" }
 ossia-process = { path = "../ossia-process" }
 tracing = "0.1"

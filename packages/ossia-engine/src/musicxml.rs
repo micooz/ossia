@@ -1,23 +1,5 @@
 use super::*;
-use ossia_score::SourceMap;
-
-mod events;
-mod harmony;
-mod measures;
-mod note_xml;
-mod notes;
-mod score;
-mod tablature;
-mod unpitched;
-mod write;
-
-#[cfg(test)]
-#[path = "../tests/native_musicxml/unpitched.rs"]
-mod unpitched_tests;
-
-type Result<T> = std::result::Result<T, AppError>;
-
-const MAX_NOTATION_BYTES: u64 = 32 * 1024 * 1024;
+use ossia_ly2xml::{ExportOptions, MAX_NOTATION_BYTES};
 
 impl Engine {
     /// Export one engravable score snapshot as uncompressed MusicXML 4.0.
@@ -25,7 +7,7 @@ impl Engine {
         &self,
         snapshot: &SourceSnapshot,
         context: &RunContext,
-    ) -> Result<Vec<u8>> {
+    ) -> Result<Vec<u8>, AppError> {
         self.export_musicxml_with_options(snapshot, context, false)
     }
 
@@ -35,7 +17,7 @@ impl Engine {
         snapshot: &SourceSnapshot,
         context: &RunContext,
         omit_unpaired_slurs: bool,
-    ) -> Result<Vec<u8>> {
+    ) -> Result<Vec<u8>, AppError> {
         context.check()?;
         let original = snapshot.source();
         source::validate(original, &self.root, &self.version)?;
@@ -44,12 +26,12 @@ impl Engine {
         fs::write(scratch.path().join("score.ly"), &derived.text).map_err(io_error)?;
         fs::write(
             scratch.path().join("extract.ily"),
-            include_str!("musicxml/extract.ily"),
+            ossia_ly2xml::EXTRACT_ILY,
         )
         .map_err(io_error)?;
         fs::write(
             scratch.path().join("tablature.ily"),
-            include_str!("musicxml/tablature.ily"),
+            ossia_ly2xml::TABLATURE_ILY,
         )
         .map_err(io_error)?;
         fs::write(
@@ -93,43 +75,14 @@ impl Engine {
             ));
         }
         let data = fs::read_to_string(path).map_err(io_error)?;
-        let notation = events::Notation::read(&data, original, context)?;
-        let score = score::Score::build(notation, original, context, omit_unpaired_slurs)?;
-        let xml = write::encode(&score, context)?;
-        context.check()?;
-        if xml.len() as u64 > MAX_NOTATION_BYTES {
-            return Err(failure("output-limit", "MusicXML output exceeds 32 MiB"));
-        }
-        Ok(xml)
+        let result = ossia_ly2xml::convert_with_check(
+            original,
+            &data,
+            ExportOptions {
+                omit_unpaired_slurs,
+            },
+            || context.check(),
+        )?;
+        Ok(result.musicxml)
     }
-}
-
-fn unsupported(source: &str, location: &[usize], feature: impl std::fmt::Display) -> AppError {
-    source_error(
-        source,
-        location,
-        format!("MusicXML export does not support {feature}"),
-    )
-}
-
-fn source_error(source: &str, location: &[usize], message: String) -> AppError {
-    let position = if let [line, column] = location {
-        let map = SourceMap::new(source);
-        map.display_byte(*line, column.saturating_add(1))
-            .and_then(|byte| map.position(byte).ok())
-    } else {
-        None
-    };
-    AppError {
-        code: ErrorCode::UnsupportedSource,
-        message,
-        detail: position.map(|position| serde_json::json!({"position": position})),
-    }
-}
-
-fn invalid_events() -> AppError {
-    failure(
-        "musicxml-events",
-        "invalid or incomplete LilyPond notation events",
-    )
 }

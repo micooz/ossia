@@ -1,7 +1,7 @@
 use super::events::{Context, Event, Harmony, Id, Pitch, Tick};
 use super::tablature::{attach_frames, Frame};
 use super::{unsupported, Result};
-use crate::RunContext;
+use crate::Check;
 use std::collections::{BTreeMap, BTreeSet};
 
 pub(super) type Harmonies = BTreeMap<Tick, Vec<(usize, Chord)>>;
@@ -26,12 +26,12 @@ pub(super) fn build_harmonies(
     groups: &BTreeMap<Id, Vec<Id>>,
     end: Tick,
     source: &str,
-    run: &RunContext,
+    check: &Check<'_>,
 ) -> Result<BTreeMap<Id, Harmonies>> {
     let mut tracks = BTreeMap::<Id, Vec<Track>>::new();
     let mut fretboards = None;
     for context in contexts.values() {
-        run.check()?;
+        check()?;
         match context.kind.as_str() {
             "ChordNames" => {}
             "FretBoards" if fretboards.is_none() => {

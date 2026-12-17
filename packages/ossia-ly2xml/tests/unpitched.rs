@@ -3,7 +3,7 @@ use super::measures::Measure;
 use super::notes::{Head, Note, Voice};
 use super::score::{Part, Score, Staff};
 use super::unpitched::Unpitched;
-use super::{write, RunContext};
+use super::write;
 use ossia_types::UnpitchedSound;
 use roxmltree::Document;
 
@@ -70,7 +70,7 @@ fn anvil_score(midi: Option<(u8, u8)>) -> Score {
 
 #[test]
 fn unmapped_anvil_keeps_one_instrument_across_notation_changes() {
-    let xml = write::encode(&anvil_score(None), &RunContext::default()).unwrap();
+    let xml = write::encode(&anvil_score(None), &|| Ok(())).unwrap();
     let doc = Document::parse(std::str::from_utf8(&xml).unwrap()).unwrap();
     let elements = |tag: &'static str| doc.descendants().filter(move |n| n.has_tag_name(tag));
     let instruments: Vec<_> = elements("score-instrument").collect();
@@ -106,7 +106,7 @@ fn unmapped_anvil_keeps_one_instrument_across_notation_changes() {
 
 #[test]
 fn explicit_mapping_keeps_the_supplied_channel_and_key() {
-    let xml = write::encode(&anvil_score(Some((2, 127))), &RunContext::default()).unwrap();
+    let xml = write::encode(&anvil_score(Some((2, 127))), &|| Ok(())).unwrap();
     let doc = Document::parse(std::str::from_utf8(&xml).unwrap()).unwrap();
     let mut mappings = doc
         .descendants()

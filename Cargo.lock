@@ -3850,6 +3850,7 @@ dependencies = [
  "lopdf",
  "midly",
  "ossia-convert-ly",
+ "ossia-ly2xml",
  "ossia-midi2xml",
  "ossia-musicxml2ly",
  "ossia-process",
@@ -3918,6 +3919,18 @@ dependencies = [
  "uuid",
  "widestring",
  "windows-sys 0.101.0",
+]
+
+[[package]]
+name = "ossia-ly2xml"
+version = "0.1.0"
+dependencies = [
+ "ossia-score",
+ "ossia-types",
+ "quick-xml 0.42.0",
+ "roxmltree 0.21.2",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]

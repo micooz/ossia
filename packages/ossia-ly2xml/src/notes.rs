@@ -1,6 +1,7 @@
 use super::events::{ticks, Duration, Event, Fraction, Id, RawNote, RawSound, Sound, Tick};
 use super::tablature::{positions, TabPosition};
 use super::{invalid_events, Result};
+use crate::slurs::Slurs;
 use std::collections::{BTreeMap, HashMap};
 
 #[derive(Clone, Debug)]
@@ -127,11 +128,7 @@ pub(super) fn build_voice(
     }
 
     let mut voice = Voice::default();
-    let mut slurs = Slurs {
-        open: Vec::new(),
-        warnings,
-        source,
-    };
+    let mut slurs = Slurs::new(source, warnings);
     let mut pending_ties = Vec::new();
     let mut tuplet = None;
     let mut last_note = None;
@@ -389,23 +386,7 @@ pub(super) fn build_voice(
     if !pending_ties.is_empty() {
         return Err(super::unsupported(source, &[], "a non-adjacent tie"));
     }
-    for start in std::mem::take(&mut slurs.open) {
-        slurs.omit(start.event, "an unclosed slur")?;
-        let event = start.event;
-        let anchor = if event.grace == 0 {
-            voice.notes.get_mut(&event.time)
-        } else {
-            voice
-                .graces
-                .get_mut(&event.time)
-                .and_then(|group| group.iter_mut().find(|(offset, _)| *offset == event.grace))
-                .map(|(_, note)| note)
-        }
-        .ok_or_else(invalid_events)?;
-        anchor
-            .slurs
-            .retain(|entry| *entry != (start.number, "start"));
-    }
+    slurs.finish(&mut voice)?;
     for time in voice.graces.keys() {
         if !voice.notes.contains_key(time) {
             let event = events
@@ -419,70 +400,6 @@ pub(super) fn build_voice(
         }
     }
     Ok(voice)
-}
-
-struct OpenSlur<'a> {
-    phrasing: bool,
-    id: String,
-    number: u8,
-    event: &'a Event,
-}
-
-struct Slurs<'a, 'b> {
-    open: Vec<OpenSlur<'a>>,
-    warnings: Option<&'b mut Vec<String>>,
-    source: &'b str,
-}
-
-impl<'a> Slurs<'a, '_> {
-    fn omit(&mut self, event: &Event, reason: &str) -> Result<()> {
-        let Some(warnings) = &mut self.warnings else {
-            return Err(event.fail(self.source, reason));
-        };
-        let location = match event.position.as_slice() {
-            [line, column] => format!("line {line}, column {}", column.saturating_add(1)),
-            _ => format!("tick {}", event.time),
-        };
-        warnings.push(format!("Omitted {reason} (voice {}, {location})", event.id));
-        Ok(())
-    }
-
-    fn apply(
-        &mut self,
-        note: &mut Note,
-        event: &'a Event,
-        kind: &str,
-        direction: i8,
-        id: String,
-    ) -> Result<()> {
-        let phrasing = kind == "phrasing-slur-event";
-        let open = self
-            .open
-            .iter()
-            .position(|s| s.phrasing == phrasing && s.id == id);
-        match (direction, open) {
-            (-1, None) => {
-                let number = (1..=16)
-                    .find(|number| !self.open.iter().any(|s| s.number == *number))
-                    .ok_or_else(|| event.fail(self.source, "more than sixteen concurrent slurs"))?;
-                self.open.push(OpenSlur {
-                    phrasing,
-                    id,
-                    number,
-                    event,
-                });
-                note.slurs.push((number, "start"));
-            }
-            (1, Some(index)) => {
-                let start = self.open.swap_remove(index);
-                note.slurs.push((start.number, "stop"));
-            }
-            (-1, Some(_)) => self.omit(event, "a duplicate slur start")?,
-            (1, None) => self.omit(event, "an unmatched slur stop")?,
-            _ => return Err(invalid_events()),
-        }
-        Ok(())
-    }
 }
 
 fn articulation(name: &str) -> Option<&'static str> {

@@ -9,7 +9,7 @@ import subprocess
 from audit import parse_ly, parse_xml
 from metrics import compare_pedal, read_midi
 
-PROBE = Path(__file__).resolve().parents[3] / "packages/ossia-engine/src/musicxml"
+PROBE = Path(__file__).resolve().parents[3] / "packages/ossia-ly2xml/resources"
 
 
 def sounding_notes(notes):

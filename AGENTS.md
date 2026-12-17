@@ -31,7 +31,9 @@ Within this list, crates may depend only on earlier entries.
 
 - `ossia-midi2xml` infers meter and quantizes performance MIDI into MusicXML.
 - `ossia-musicxml2ly` converts MusicXML to LilyPond by default.
-- `ossia-convert-ly` migrates LilyPond syntax. Keep all three conversion
+- `ossia-ly2xml` owns the LilyPond event schema, extraction scripts and
+  MusicXML encoder. Run LilyPond only from `ossia-engine`.
+- `ossia-convert-ly` migrates LilyPond syntax. Keep all four conversion
   algorithms and `ossia-score` in memory, free of file, database,
   network, process and Tauri access.
 - `ossia-models` handles model inputs, inference and output validation for the

@@ -1,7 +1,7 @@
 use super::unpitched::Unpitched;
 use super::Result;
 use super::{invalid_events, unsupported};
-use crate::RunContext;
+use crate::Check;
 use ossia_types::{AppError, DrumSound};
 use serde::{de::DeserializeOwned, Deserialize};
 use serde_json::Value;
@@ -152,14 +152,14 @@ pub(super) struct Notation {
 }
 
 impl Notation {
-    pub fn read(data: &str, source: &str, run: &RunContext) -> Result<Self> {
+    pub fn read(data: &str, source: &str, check: &Check<'_>) -> Result<Self> {
         let mut metadata = None;
         let mut contexts = BTreeMap::new();
         let mut raw = Vec::new();
         let mut scale = 4_i64;
         for (line_index, line) in data.lines().enumerate() {
             if line_index % 1024 == 0 {
-                run.check()?;
+                check()?;
             }
             let value: Value = serde_json::from_str(line).map_err(|_| invalid_events())?;
             let row = value.as_array().ok_or_else(invalid_events)?;

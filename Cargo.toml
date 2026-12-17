@@ -5,6 +5,7 @@ default-members = [
   "packages/ossia-convert-ly",
   "packages/ossia-types",
   "packages/ossia-score",
+  "packages/ossia-ly2xml",
   "packages/ossia-engine",
   "packages/ossia-library",
   "packages/ossia-integrations",

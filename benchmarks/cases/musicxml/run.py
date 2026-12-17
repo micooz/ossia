@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parents[3]
 from audit import evaluate
 
 FIXTURES = ROOT / "tests/fixtures/musicxml-conversion"
-PROBE = ROOT / "packages/ossia-engine/src/musicxml"
+PROBE = ROOT / "packages/ossia-ly2xml/resources"
 
 
 def run(command, directory):

@@ -1,7 +1,7 @@
 use super::events::{ticks, Duration, Event, Fraction, Meter, Repeat, Tick};
 use super::notes::{Beam, Note, Voice};
 use super::{invalid_events, unsupported, Result};
-use crate::RunContext;
+use crate::Check;
 use std::collections::{btree_map::Entry, BTreeMap, BTreeSet};
 use std::ops::Bound::Excluded;
 
@@ -28,7 +28,7 @@ pub(super) fn measure_grid(
     end: Tick,
     scale: i64,
     source: &str,
-    run: &RunContext,
+    check: &Check<'_>,
     meters: &mut BTreeMap<Tick, (u32, u32)>,
 ) -> Result<Vec<Measure>> {
     let mut changes = BTreeMap::new();
@@ -53,7 +53,7 @@ pub(super) fn measure_grid(
     let mut number = usize::from(!changes.get(&0).is_some_and(|&(pos, _)| pos < 0));
     while from < end {
         if result.len() % 1024 == 0 {
-            run.check()?;
+            check()?;
         }
         if result.len() >= MAX_MEASURES {
             return Err(unsupported(source, &[], "more than 100,000 measures"));

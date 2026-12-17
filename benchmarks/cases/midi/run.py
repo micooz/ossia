@@ -19,7 +19,7 @@ import mido
 ROOT = Path(__file__).resolve().parents[3]
 from fixtures import create
 
-PROBE = ROOT / "packages/ossia-engine/src/musicxml"
+PROBE = ROOT / "packages/ossia-ly2xml/resources"
 REVISION = "9279159bf762d06d5155e609c7b69d9cbc24c0ee"
 
 
