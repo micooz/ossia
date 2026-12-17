@@ -55,6 +55,7 @@ pub(super) fn system_spans(
                 let x0 = start_x + width * f64::from(offset) / f64::from(count);
                 let x1 = start_x + width * f64::from(offset + 1) / f64::from(count);
                 spans.push(PlaybackSystemSpan {
+                    repeat_passes: None,
                     page: page.page,
                     system_index: column.system_index,
                     measure_start: measure,
@@ -110,6 +111,7 @@ fn fallback_spans(
         let end = seconds_at_measure_position(times, measures * (index + 1) as f64 / count);
         let x0 = first_note_x(layout, column);
         spans.push(PlaybackSystemSpan {
+            repeat_passes: None,
             page: page.page,
             system_index: column.system_index,
             measure_start: u32::try_from(index + 1).unwrap_or(u32::MAX),

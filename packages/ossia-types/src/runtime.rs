@@ -640,6 +640,17 @@ pub struct PlaybackNoteGroup {
     pub part_id: Option<String>,
 }
 
+/// One level of a written repeat at a particular performance position.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema, TS)]
+#[serde(rename_all = "camelCase")]
+pub struct PlaybackRepeatPass {
+    /// First printed bar of this section, including on later visits.
+    pub start_measure: u32,
+    /// One-based visit within the enclosing pass.
+    pub pass: usize,
+    pub count: usize,
+}
+
 /// One measure's playhead rectangle within a rendered system.
 ///
 /// A measure span starts at its first notehead, not at the preceding
@@ -647,6 +658,10 @@ pub struct PlaybackNoteGroup {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema, TS)]
 #[serde(rename_all = "camelCase")]
 pub struct PlaybackSystemSpan {
+    /// Active repeat sections, outermost first. Omitted outside repeats.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub repeat_passes: Option<Vec<PlaybackRepeatPass>>,
     pub page: u32,
     pub system_index: usize,
     pub measure_start: u32,

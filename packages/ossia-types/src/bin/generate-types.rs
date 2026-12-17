@@ -202,6 +202,7 @@ fn main() {
         PlaybackPart,
         PlaybackNoteGroup,
         PlaybackBeat,
+        PlaybackRepeatPass,
         PlaybackSystemSpan,
         ScorePlayback,
         LayoutStaff,

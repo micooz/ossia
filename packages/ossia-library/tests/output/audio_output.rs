@@ -54,6 +54,7 @@ fn clips_playback_to_overlapping_measure_range() {
         ],
         groups: Vec::new(),
         systems: vec![PlaybackSystemSpan {
+            repeat_passes: None,
             page: 1,
             system_index: 0,
             measure_start: 1,
@@ -104,6 +105,7 @@ fn excerpt_distinguishes_earlier_hits_and_preserves_compatible_settings() {
             .collect(),
         groups: vec![],
         systems: vec![PlaybackSystemSpan {
+            repeat_passes: None,
             page: 1,
             system_index: 0,
             measure_start: 1,

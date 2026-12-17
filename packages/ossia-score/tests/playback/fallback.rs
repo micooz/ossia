@@ -133,6 +133,7 @@ fn tied_continuations_do_not_consume_or_join_a_new_midi_attack() {
             tempos: Vec::new(),
         };
         let systems = vec![PlaybackSystemSpan {
+            repeat_passes: None,
             page: 1,
             system_index: 0,
             measure_start: 1,
