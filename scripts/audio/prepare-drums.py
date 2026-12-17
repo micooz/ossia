@@ -76,6 +76,41 @@ KIT = [
 LAYERS = [(1, 53, -8), (54, 95, -3.5), (96, 127, 0)]
 
 
+def shaker_samples(bank):
+    # Model individual bead impacts exciting short, damped resonances.
+    # Cabasa chains scrape in pulses. Loose seeds strike in a shorter burst.
+    for pitch, drum, modes in [
+        (69, "cabasa", (3200, 5700, 8200, 10500)),
+        (70, "maracas", (1600, 3550, 4900, 7300)),
+    ]:
+        for low, high, delta in LAYERS:
+            rng = np.random.default_rng(pitch * 128 + low)
+            t = np.arange(RATE // 4) / RATE
+            if drum == "cabasa":
+                envelope = np.exp(-t * 18) * (1 + 0.55 * np.sin(2 * np.pi * 85 * t))
+            else:
+                envelope = (1 - np.exp(-t * 420)) * np.exp(-t * 34)
+            hit = np.zeros_like(t)
+            decay = np.arange(RATE // 100) / RATE
+            for frequency in modes:
+                impacts = rng.standard_normal(t.size) * (rng.random(t.size) < 0.12)
+                response = np.sin(2 * np.pi * frequency * decay) * np.exp(-decay * 1750)
+                hit += np.convolve(impacts * envelope, response)[: t.size]
+            hit *= np.minimum(1, (t[-1] - t) * 50)
+            rms = np.sqrt(np.mean(hit[: RATE // 10] ** 2))
+            hit *= min(10 ** ((-26 + delta) / 20) / rms, 0.63 / np.max(np.abs(hit)))
+            name = f"{pitch}-{drum}-v{low}-1"
+            write_sample(hit[:, None], bank / name)
+            yield {
+                "name": name,
+                "pitch": pitch,
+                "minVelocity": low,
+                "maxVelocity": high,
+                "ogg": f"drums/{name}.ogg",
+                "mp3": f"drums/{name}.mp3",
+            }
+
+
 def encode(source, destination, level):
     data, rate = sf.read(source, always_2d=True)
     if rate != RATE or data.shape[1] not in (1, 2):
@@ -129,6 +164,7 @@ def prepare(cache, work):
                         "sourceFile": source.as_posix(),
                     }
                 )
+    samples.extend(shaker_samples(bank))
     manifest = AUDIO / "manifest.json"
     catalog = json.loads(manifest.read_text())
     catalog["instruments"]["drums"] = {
@@ -137,11 +173,11 @@ def prepare(cache, work):
         "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
         "processing": (
             "Selected, remapped and level-balanced acoustic hits with three velocity layers. "
-            "MIDI 40 uses an acoustic snare edge. Trimmed pre-roll, faded tails up to 10 s "
+            "MIDI 40 uses an acoustic snare edge. MIDI 69 and 70 use synthesized bead impacts. Trimmed pre-roll, faded tails up to 10 s "
             "and encoded as 44.1 kHz OGG Vorbis and MP3. Matches rotate in manifest order."
         ),
         "sources": SOURCES,
-        "range": [min(row[0] for row in KIT), max(row[0] for row in KIT)],
+        "range": [samples[0]["pitch"], samples[-1]["pitch"]],
         "mapping": "exact",
         "oneShot": True,
         "chokeGroups": [{"targets": [46], "triggers": [42, 44], "fadeMs": 12}],

@@ -273,6 +273,10 @@ for (const format of ['ogg', 'mp3'] as const) {
     });
     const timeline = kit();
     timeline.durationSeconds = 10;
+    timeline.notes.push(
+      { ...hit(70, 60, 0.1), unpitched: undefined },
+      { ...hit(69, 42, 0.2), unpitched: undefined },
+    );
     const { page } = await pageWithPlayback(context, timeline);
     await page.getByRole('button', { name: '播放', exact: true }).click();
     await expect(page.getByRole('button', { name: '暂停', exact: true })).toBeVisible({
@@ -282,6 +286,8 @@ for (const format of ['ogg', 'mp3'] as const) {
       new Set([
         `/audio/drums/38-snare-v54-1.${format}`,
         `/audio/drums/42-closed-hat-v54-1.${format}`,
+        `/audio/drums/70-maracas-v54-1.${format}`,
+        `/audio/drums/69-cabasa-v1-1.${format}`,
       ]),
     );
   });

@@ -344,11 +344,12 @@ fn bundled_drums_cover_all_recorded_keys_and_velocity_boundaries() {
         .map(|s| s["pitch"].as_u64().unwrap() as u8)
         .collect::<std::collections::BTreeSet<_>>();
     // Recording coverage is independent of LilyPond's larger notation vocabulary.
-    for key in [36, 38, 42, 44, 46, 49, 51] {
+    for key in [36, 38, 42, 44, 46, 49, 51, 69, 70] {
         assert!(keys.contains(&key));
     }
     for key in keys {
-        assert!(ossia_types::DrumSound::from_midi(key).is_some());
+        // Cabasa and maracas use LilyPond’s percussion style outside drums-style.
+        assert!(matches!(key, 69 | 70) || ossia_types::DrumSound::from_midi(key).is_some());
         for velocity in 1..=127 {
             let matches = samples
                 .iter()

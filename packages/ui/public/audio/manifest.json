@@ -702,7 +702,7 @@
       "name": "Ossia Acoustic Drums",
       "license": "CC-BY-SA-3.0",
       "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
-      "processing": "Selected, remapped and level-balanced acoustic hits with three velocity layers. MIDI 40 uses an acoustic snare edge. Trimmed pre-roll, faded tails up to 10 s and encoded as 44.1 kHz OGG Vorbis and MP3. Matches rotate in manifest order.",
+      "processing": "Selected, remapped and level-balanced acoustic hits with three velocity layers. MIDI 40 uses an acoustic snare edge. MIDI 69 and 70 use synthesized bead impacts. Trimmed pre-roll, faded tails up to 10 s and encoded as 44.1 kHz OGG Vorbis and MP3. Matches rotate in manifest order.",
       "sources": [
         {
           "name": "MuldjordKit FreePats 2020-10-18",
@@ -725,7 +725,7 @@
           "notice": "drums/AVL-Drumkits-License.pdf"
         }
       ],
-      "range": [35, 59],
+      "range": [35, 70],
       "mapping": "exact",
       "oneShot": true,
       "chokeGroups": [
@@ -1518,6 +1518,54 @@
           "ogg": "drums/59-ride-2-v96-1.ogg",
           "mp3": "drums/59-ride-2-v96-1.mp3",
           "sourceFile": "MuldjordKit SFZ+FLAC-20201018/samples/RideL/10-RideL.flac"
+        },
+        {
+          "name": "69-cabasa-v1-1",
+          "pitch": 69,
+          "minVelocity": 1,
+          "maxVelocity": 53,
+          "ogg": "drums/69-cabasa-v1-1.ogg",
+          "mp3": "drums/69-cabasa-v1-1.mp3"
+        },
+        {
+          "name": "69-cabasa-v54-1",
+          "pitch": 69,
+          "minVelocity": 54,
+          "maxVelocity": 95,
+          "ogg": "drums/69-cabasa-v54-1.ogg",
+          "mp3": "drums/69-cabasa-v54-1.mp3"
+        },
+        {
+          "name": "69-cabasa-v96-1",
+          "pitch": 69,
+          "minVelocity": 96,
+          "maxVelocity": 127,
+          "ogg": "drums/69-cabasa-v96-1.ogg",
+          "mp3": "drums/69-cabasa-v96-1.mp3"
+        },
+        {
+          "name": "70-maracas-v1-1",
+          "pitch": 70,
+          "minVelocity": 1,
+          "maxVelocity": 53,
+          "ogg": "drums/70-maracas-v1-1.ogg",
+          "mp3": "drums/70-maracas-v1-1.mp3"
+        },
+        {
+          "name": "70-maracas-v54-1",
+          "pitch": 70,
+          "minVelocity": 54,
+          "maxVelocity": 95,
+          "ogg": "drums/70-maracas-v54-1.ogg",
+          "mp3": "drums/70-maracas-v54-1.mp3"
+        },
+        {
+          "name": "70-maracas-v96-1",
+          "pitch": 70,
+          "minVelocity": 96,
+          "maxVelocity": 127,
+          "ogg": "drums/70-maracas-v96-1.ogg",
+          "mp3": "drums/70-maracas-v96-1.mp3"
         }
       ]
     },
