@@ -15,6 +15,40 @@ export function measureSpanAt(timeline: ScorePlayback, position: number) {
   );
 }
 
+/** Prefer the current pass when a printed target occurs more than once. */
+export function playbackVisit<T extends { startSeconds: number | null }>(
+  timeline: ScorePlayback,
+  candidates: T[],
+  position: number,
+) {
+  if (candidates.length < 2 || position <= 0 || position >= timeline.durationSeconds)
+    return candidates[0];
+  const active = measureSpanAt(timeline, position)?.repeatPasses;
+  if (!active?.length) return candidates[0];
+
+  // Candidates are in performance order. Preserve shared enclosing passes,
+  // then take the first visit of any section newly entered by the jump.
+  let best = candidates[0];
+  let matched = 0;
+  for (const candidate of candidates) {
+    if (candidate.startSeconds === null) continue;
+    const passes = measureSpanAt(timeline, candidate.startSeconds)?.repeatPasses;
+    if (!passes) continue;
+    let depth = 0;
+    for (const pass of passes) {
+      const current = active[depth];
+      if (current?.startMeasure !== pass.startMeasure || current.pass !== pass.pass) break;
+      depth++;
+    }
+    if (depth > matched) {
+      best = candidate;
+      matched = depth;
+      if (depth === active.length) break;
+    }
+  }
+  return best;
+}
+
 /** Time at which the playhead visits a printed notehead or rest. */
 export function playheadOnset(group: PlaybackNoteGroup) {
   return group.playheadSeconds ?? group.startSeconds;
@@ -82,6 +116,7 @@ export function simultaneousGroups(timeline: ScorePlayback, onset: number) {
 
 export function sameNoteGroup(left: PlaybackNoteGroup, right: PlaybackNoteGroup) {
   return (
+    left.startSeconds === right.startSeconds &&
     left.elementIds.length === right.elementIds.length &&
     left.elementIds.every((elementId, index) => elementId === right.elementIds[index])
   );

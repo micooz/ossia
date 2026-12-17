@@ -1,11 +1,13 @@
 import { expect, test } from 'vite-plus/test';
 
 import {
+  adjacentAuditionGroup,
   auditionMembers,
   groupAt,
+  playbackVisit,
   simultaneousGroups,
 } from '../../../src/score/utils/playbackTimeline.ts';
-import { playback } from '../playback-data.ts';
+import { measureSpan, playback } from '../playback-data.ts';
 
 test('playhead lookup reads each group once even when grace timing reorders the groups', () => {
   const timeline = playback([]);
@@ -47,6 +49,49 @@ test('a rounded upper boundary cannot hide the group at the exact onset', () => 
   const next = { ...timeline.groups[1]!, startSeconds: 0.501 };
   timeline.groups = [first, next];
   expect(simultaneousGroups(timeline, 0.5)).toEqual([first]);
+});
+
+test('clicks and adjacent auditions keep the current visit to repeated measures', () => {
+  const timeline = playback(
+    [1, 2, 1, 2].map((measure, i) => ({
+      ...measureSpan(measure, i, i + 1, 10, 80),
+      repeatPasses: [{ startMeasure: 1, pass: i < 2 ? 1 : 2, count: 2 }],
+    })),
+  );
+  timeline.durationSeconds = 4;
+  const [first, second] = timeline.groups;
+  const repeat = { ...first!, startSeconds: 2 };
+  const last = { ...second!, startSeconds: 3 };
+  timeline.groups.push(repeat, last);
+  expect(playbackVisit(timeline, [first!, repeat], 0)).toBe(first);
+  expect(playbackVisit(timeline, [first!, repeat], 1.9)).toBe(first);
+  expect(playbackVisit(timeline, [second!, last], 2)).toBe(last);
+  expect(playbackVisit(timeline, [second!, last], timeline.durationSeconds)).toBe(second);
+  expect(adjacentAuditionGroup(timeline, repeat, 'next', false)).toBe(last);
+});
+
+test('leaving an inner repeat resets just that repeat on re-entry', () => {
+  const timeline = playback(
+    [1, 2, 2, 3, 1, 2, 2, 3, 4].map((m, i) => ({
+      ...measureSpan(m, i, i + 1, 10, 80),
+      repeatPasses: [
+        ...(m === 4 ? [] : [{ startMeasure: 1, pass: i < 4 ? 1 : 2, count: 2 }]),
+        ...(m === 2 ? [{ startMeasure: 2, pass: i % 4 === 1 ? 1 : 2, count: 2 }] : []),
+      ],
+    })),
+  );
+  timeline.durationSeconds = 9;
+  const visit = (measure: number, position: number) =>
+    playbackVisit(
+      timeline,
+      timeline.systems.filter((s) => s.measureStart === measure),
+      position,
+    )?.startSeconds;
+  expect(visit(1, 3.9)).toBe(0);
+  expect(visit(2, 6.5)).toBe(6);
+  expect(visit(2, 7.1)).toBe(5);
+  expect(visit(1, 6.5)).toBe(4);
+  expect(visit(2, 8.1)).toBe(1);
 });
 
 test('a subdivided rest leads simultaneous full-bar rests until a note sounds', () => {

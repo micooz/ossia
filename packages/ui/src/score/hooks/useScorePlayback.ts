@@ -28,6 +28,7 @@ import {
   combinedAuditionGroup,
   groupAt,
   measureSpanAt,
+  playbackVisit,
   playheadOnset,
   simultaneousGroups,
 } from '../utils/playbackTimeline.ts';
@@ -471,16 +472,30 @@ export function useScorePlayback(
     );
   }, []);
 
+  const elementGroup = useCallback((id: string) => {
+    const timeline = timelineRef.current;
+    if (!timeline) return;
+    const groups = timeline.groups.filter((g) => g.elementIds.includes(id));
+    return playbackVisit(timeline, groups, positionRef.current);
+  }, []);
+
   const cueMeasure = useCallback(
     (page: number, measure: number) => {
       if (!enabled || phaseRef.current === 'loading') return;
-      const span = timelineRef.current?.systems.find(
-        (candidate) =>
-          candidate.page === page &&
-          candidate.measureStart <= measure &&
-          candidate.measureEnd >= measure,
+      const timeline = timelineRef.current;
+      if (!timeline) return;
+      const span = playbackVisit(
+        timeline,
+        timeline.systems.filter(
+          (candidate) =>
+            candidate.page === page &&
+            candidate.measureStart <= measure &&
+            candidate.measureEnd >= measure,
+        ),
+        positionRef.current,
       );
       if (!span) return;
+      positionRef.current = span.startSeconds;
       auditionRef.current = span.startSeconds;
       auditionGroupRef.current = null;
       playheadGroupRef.current = null;
@@ -959,6 +974,7 @@ export function useScorePlayback(
       }
       await toggle();
     },
+    elementGroup,
     cueMeasure,
     audition,
     auditionAdjacent,

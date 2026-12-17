@@ -283,19 +283,35 @@ export function ScoreView({
     panBy,
     canPlay && !canAnnotate,
   );
+  // The performance clock keeps advancing at a written repeat. Follow the
+  // printed destination only at a jump or a system change, leaving pans intact.
+  const followSpans = useMemo(() => {
+    const jumps = (span: PlaybackSystemSpan, i: number) =>
+      i > 0 && span.measureStart <= playbackSystems[i - 1]!.measureStart;
+    if (!playbackSystems.some(jumps)) return [];
+    return playbackSystems.filter((span, i) => {
+      const previous = playbackSystems[i - 1];
+      return (
+        previous &&
+        (jumps(span, i) || previous.page !== span.page || previous.systemIndex !== span.systemIndex)
+      );
+    });
+  }, [playbackSystems]);
   const previousPosition = useRef<number | undefined>(undefined);
   useLayoutEffect(() => {
     const previous = previousPosition.current;
     previousPosition.current = loopPosition;
-    if (
-      !loop?.range ||
-      loop.preview ||
-      loopPosition === undefined ||
-      previous === undefined ||
-      previous <= loopPosition
-    )
-      return;
-    const first = loop.range.first;
+    if (loop?.preview || loopPosition === undefined || previous === undefined) return;
+    const wrapped = previous > loopPosition && loop?.range;
+    const first = wrapped
+      ? wrapped.first
+      : followSpans.find(
+          (span) =>
+            previous < span.startSeconds &&
+            span.startSeconds <= loopPosition &&
+            loopPosition < span.endSeconds,
+        );
+    if (!first) return;
     const rect = pageHosts.current.get(first.page)?.getBoundingClientRect();
     const box = geometry?.pages.find((page) => page.page === first.page)?.viewBox;
     const view = viewport.current?.getBoundingClientRect();
@@ -304,12 +320,24 @@ export function ScoreView({
     const x = rect.left + (first.x0 - box.x0) * scale,
       y =
         rect.top +
-        ((looping.regions.get(first.page)?.find((row) => row.first)?.y0 ?? first.y0) - box.y0) *
+        ((looping.regions.get(first.page)?.find((row) => row.system === first.systemIndex)?.y0 ??
+          first.y0) -
+          box.y0) *
           scale;
     const dx = x < view.left || x > view.right ? view.left + 40 - x : 0;
     const dy = y < view.top || y > view.bottom ? view.top + 80 - y : 0;
     if (dx || dy) panBy(dx, dy);
-  }, [loopPosition, loop?.range, loop?.preview, geometry, pageHosts, viewport, panBy]);
+  }, [
+    loopPosition,
+    loop?.range,
+    loop?.preview,
+    geometry,
+    pageHosts,
+    viewport,
+    panBy,
+    followSpans,
+    looping.regions,
+  ]);
   const interaction = useRef({
     looping,
     canSelect,

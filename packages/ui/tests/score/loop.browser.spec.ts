@@ -378,3 +378,28 @@ test('redrawing a full loop from its bracket keeps only the two inner staves aft
   await expect(rect).toHaveAttribute('y', '38.8');
   await expect(rect).toHaveAttribute('height', /^16\.4/);
 });
+
+test('a manual loop uses each printed bar once across repeated visits', async ({ context }) => {
+  const timeline = score();
+  timeline.systems.push(
+    ...timeline.systems.map((s) => ({
+      ...s,
+      startSeconds: s.startSeconds + 2,
+      endSeconds: s.endSeconds + 2,
+    })),
+  );
+  timeline.durationSeconds = 4;
+  const { page } = await pageWithPlayback(context, timeline);
+  await page.keyboard.press('l');
+  const a = await point(page, 31);
+  const b = await point(page, 61);
+  await page.mouse.click(a.x, a.y);
+  await page.mouse.click(b.x, b.y);
+  await expect(page.locator('.score-loop rect')).toHaveCount(1);
+  const saved = await page.evaluate(() => {
+    const key = Object.keys(localStorage).find((key) => key.startsWith('ossia:loop:v1:'));
+    return key && JSON.parse(localStorage.getItem(key)!);
+  });
+  expect(saved.first).toEqual([0, 1, 1]);
+  expect(saved.last).toEqual([1, 2, 2]);
+});

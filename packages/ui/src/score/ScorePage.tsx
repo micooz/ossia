@@ -449,16 +449,14 @@ function ScoreApp({
     (element: GeometryElement, simultaneous: boolean) => {
       const target = element.region.target;
       if (!target || target.kind !== 'element') return;
-      const group = playback.timeline?.groups.find((candidate) =>
-        candidate.elementIds.includes(target.elementId),
-      );
+      const group = playback.elementGroup(target.elementId);
       if (group)
         void playback.audition(group, {
           simultaneous,
           highlightElementId: target.elementId,
         });
     },
-    [playback.timeline, playback.audition],
+    [playback.elementGroup, playback.audition],
   );
   const loop = playback.loop;
   function toggleLoop() {

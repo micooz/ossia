@@ -20,7 +20,15 @@ type Drag = {
 
 /** Use engraved measure edges where available. The playback span can start at the first note. */
 function barsForPage(page: GeometryPage, systems: Measure[]) {
-  const bars = systems.filter((s) => s.page === page.page && s.endSeconds > s.startSeconds);
+  // Each printed bar has one hit target, even when the performance revisits it.
+  const seen = new Set<string>();
+  const bars = systems.filter((span) => {
+    if (span.page !== page.page || span.endSeconds <= span.startSeconds) return false;
+    const key = [span.systemIndex, span.measureStart, span.measureEnd, span.x0, span.x1].join('/');
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
   const bands = new Map<number, Map<number, { y0: number; y1: number }>>();
   for (const { systemIndex, locator, bounds } of page.regions) {
     const staves = bands.get(systemIndex) ?? new Map<number, { y0: number; y1: number }>();
