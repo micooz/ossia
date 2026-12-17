@@ -95,7 +95,12 @@ impl Library {
             .as_ref()
             .ok_or_else(|| storage_error("audio render has no MIDI artifact"))?;
         let midi = ossia_score::parse_midi(&self.read_artifact(midi_asset)?)?;
-        let playback = ossia_score::build_playback(
+        let build = if range.is_some() {
+            ossia_score::build_excerpt_playback
+        } else {
+            ossia_score::build_playback
+        };
+        let playback = build(
             &index,
             &layout,
             &midi,

@@ -12,6 +12,7 @@ mod matching;
 mod ornaments;
 mod parts;
 mod pedal;
+mod repeats;
 mod source;
 mod systems;
 mod timing;
@@ -67,6 +68,44 @@ fn unsupported(message: impl Into<String>) -> AppError {
     AppError::new(ErrorCode::UnsupportedSource, message)
 }
 
+/// Full playback and excerpt clipping must apply the same holds on every pass.
+struct PerformanceTiming {
+    last_tick: u64,
+    pickup: Option<crate::FirstMeasure>,
+    times: Vec<MeasureTime>,
+    visits: Option<repeats::Visits>,
+    fermatas: Fermatas,
+}
+
+impl PerformanceTiming {
+    fn new(index: &ScoreIndex, layout: &ScoreLayout, midi: &MidiFile, ppqn: u64) -> Self {
+        let mut fermatas = Fermatas::from_layout(index, layout, midi, ppqn, &Default::default());
+        let last_tick = midi
+            .tracks
+            .iter()
+            .flat_map(|track| &track.notes)
+            .map(|note| note.time + note.playback_duration().unwrap_or(0))
+            .chain([fermatas.last_release_tick])
+            .max()
+            .unwrap_or(0);
+        let pickup = timing::first_measure(index.source(), midi, ppqn);
+        let times = timing::measure_times(midi, ppqn, last_tick, pickup).unwrap_or_default();
+        let visits = repeats::Visits::new(index, layout, midi, &times, ppqn);
+        if let Some(visits) = &visits {
+            if fermatas.last_release_tick > 0 {
+                fermatas = Fermatas::from_layout(index, layout, midi, ppqn, &visits.offsets);
+            }
+        }
+        Self {
+            last_tick,
+            pickup,
+            times,
+            visits,
+            fermatas,
+        }
+    }
+}
+
 /// Resolve MIDI measure boundaries in the expressive playback timeline.
 pub fn playback_measure_bounds(
     index: &ScoreIndex,
@@ -75,10 +114,11 @@ pub fn playback_measure_bounds(
     range: MeasureRange,
 ) -> Result<Range<f64>, AppError> {
     let ppqn = ppqn(midi)?;
-    let first = timing::first_measure(index.source(), midi, ppqn);
+    let timeline = PerformanceTiming::new(index, layout, midi, ppqn);
+    let first = timeline.pickup;
     let bounds = crate::measure_bounds_with_pickup(midi, range, first)?;
     let lead = first.map_or(0, |m| m.lead_in);
-    let fermatas = Fermatas::from_layout(index, layout, midi, ppqn);
+    let fermatas = timeline.fermatas;
     let time = |tick: u64| {
         let shifted = if tick == 0 {
             tick
@@ -98,6 +138,26 @@ pub fn build_playback(
     midi: &MidiFile,
     render_key: ContentHash,
 ) -> Result<ScorePlayback, AppError> {
+    build_timeline(index, layout, midi, render_key, true)
+}
+
+/// Keep the original MIDI clock when clipping a printed measure range.
+pub fn build_excerpt_playback(
+    index: &ScoreIndex,
+    layout: &ScoreLayout,
+    midi: &MidiFile,
+    render_key: ContentHash,
+) -> Result<ScorePlayback, AppError> {
+    build_timeline(index, layout, midi, render_key, false)
+}
+
+fn build_timeline(
+    index: &ScoreIndex,
+    layout: &ScoreLayout,
+    midi: &MidiFile,
+    render_key: ContentHash,
+    expand_repeats: bool,
+) -> Result<ScorePlayback, AppError> {
     if index.source_hash != layout.source_hash {
         return Err(AppError::new(
             ErrorCode::StaleSelection,
@@ -105,7 +165,7 @@ pub fn build_playback(
         ));
     }
     let ppqn = ppqn(midi)?;
-    let fermatas = Fermatas::from_layout(index, layout, midi, ppqn);
+    let timeline = PerformanceTiming::new(index, layout, midi, ppqn);
     let programs = crate::instruments::ProgramTimeline::new(midi);
     let mut notes = Vec::new();
     for (track_index, track) in midi.tracks.iter().enumerate() {
@@ -136,33 +196,35 @@ pub fn build_playback(
     }
     // Keep source order for simultaneous program changes until part metadata is assigned.
     notes.sort_by_key(|(_, tick, ..)| *tick);
-    let last_tick = midi
-        .tracks
-        .iter()
-        .flat_map(|track| &track.notes)
-        .map(|note| note.time + note.playback_duration().unwrap_or(0))
-        .chain([fermatas.last_release_tick])
-        .max()
-        .unwrap_or(0);
-    let pickup = timing::first_measure(index.source(), midi, ppqn);
-    let times = timing::measure_times(midi, ppqn, last_tick, pickup).unwrap_or_default();
-    let mut beats = timing::beats(&times, midi, ppqn, pickup, &fermatas);
-    let systems = system_spans(
-        layout,
-        midi,
-        ppqn,
-        last_tick,
-        times,
-        crate::is_jianpu_source(index.source()),
-    );
+    let (groups_and_pages, mut systems) = if let Some(visits) = &timeline.visits {
+        visits.map(index, layout, midi, &timeline.times, ppqn)?
+    } else {
+        let systems = system_spans(
+            layout,
+            midi,
+            ppqn,
+            timeline.last_tick,
+            &timeline.times,
+            crate::is_jianpu_source(index.source()),
+        );
+        let build = note_groups(index, layout, midi, &programs, ppqn, &systems)?;
+        let systems =
+            systems::refine_system_spans(layout, &build.groups, &build.element_positions, systems);
+        (build, systems)
+    };
     let NoteGroupBuild {
         mut groups,
         muted_notes,
-        element_positions,
         pages,
-    } = note_groups(index, layout, midi, &programs, ppqn, &systems)?;
-    let mut systems =
-        systems::refine_system_spans(layout, groups.as_slice(), &element_positions, systems);
+        ..
+    } = groups_and_pages;
+    let mut beats = timing::beats(
+        &timeline.times,
+        midi,
+        ppqn,
+        timeline.pickup,
+        &timeline.fermatas,
+    );
     notes.retain(|(note, tick, track, channel, _)| {
         !muted_notes.iter().any(|muted| {
             note.pitch == muted.pitch
@@ -183,6 +245,11 @@ pub fn build_playback(
         && !notes.is_empty()
         && (has_unpitched || has_graces || !ornaments.is_empty())
     {
+        let identity = repeats::TickOffsets::default();
+        let offsets = timeline
+            .visits
+            .as_ref()
+            .map_or(&identity, |visits| &visits.offsets);
         let mut attacks = matching::head_attacks(
             layout,
             &pages,
@@ -190,16 +257,20 @@ pub fn build_playback(
             &notes,
             ppqn,
             engraved::midi_origin(index, layout, ppqn),
+            offsets,
         );
         if has_unpitched {
             // Recover the written technique, then exclude percussion from melodic ornaments.
-            attacks.retain(|_, head| {
-                let Some(sound) = head.head.note.as_ref().and_then(|n| n.unpitched.as_ref()) else {
-                    return true;
-                };
-                notes[head.attack].0.unpitched = Some(sound.clone());
-                false
-            });
+            for visits in attacks.values_mut() {
+                visits.retain(|_, head| {
+                    let Some(sound) = head.head.note.as_ref().and_then(|n| n.unpitched.as_ref())
+                    else {
+                        return true;
+                    };
+                    notes[head.attack].0.unpitched = Some(sound.clone());
+                    false
+                });
+            }
         }
         if has_graces {
             graces::realize(layout, &attacks, midi, ppqn, &mut groups, &mut notes);
@@ -210,7 +281,9 @@ pub fn build_playback(
     }
     pedal::apply(&mut notes, midi, ppqn);
     let mut notes: Vec<_> = notes.into_iter().map(|(note, ..)| note).collect();
-    fermatas.apply(&mut notes, &mut groups, &mut systems);
+    timeline
+        .fermatas
+        .apply(&mut notes, &mut groups, &mut systems);
     notes.sort_by(|a, b| {
         a.start_seconds
             .total_cmp(&b.start_seconds)
@@ -233,10 +306,10 @@ pub fn build_playback(
             .chain(groups.iter().filter_map(|group| {
                 Some(group.start_seconds? + group.duration_seconds.unwrap_or(0.))
             }))
-            .chain(fermatas.end())
+            .chain(timeline.fermatas.end())
             .fold(0.0, f64::max);
     beats.retain(|beat| beat.start_seconds < duration_seconds);
-    Ok(ScorePlayback {
+    let mut playback = ScorePlayback {
         beats: (!beats.is_empty()).then_some(beats),
         render_key,
         source_hash: index.source_hash.clone(),
@@ -245,5 +318,20 @@ pub fn build_playback(
         notes,
         groups,
         systems,
-    })
+    };
+    if expand_repeats
+        && timeline.visits.is_none()
+        && index.source().contains(r"\repeat")
+        && !timeline.times.is_empty()
+    {
+        repeats::expand(
+            index,
+            layout,
+            &timeline.times,
+            ppqn,
+            &timeline.fermatas,
+            &mut playback,
+        );
+    }
+    Ok(playback)
 }

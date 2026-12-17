@@ -28,6 +28,7 @@ impl Fermatas {
         layout: &ScoreLayout,
         midi: &MidiFile,
         ppqn: u64,
+        visits: &super::repeats::TickOffsets,
     ) -> Self {
         let objects = layout
             .pages
@@ -80,16 +81,21 @@ impl Fermatas {
             ) else {
                 continue;
             };
-            let Some(end) = start.checked_add(length).filter(|_| length > 0) else {
-                continue;
-            };
-            let extra = (seconds_at(end, ppqn, midi) - seconds_at(start, ppqn, midi))
-                * EXTRA_DURATION_RATIO;
-            // Multiple voices marking the same release share a single hold.
-            holds
-                .entry(end)
-                .and_modify(|hold| *hold = hold.max(extra))
-                .or_insert(extra);
+            for offset in visits.at(start) {
+                let Some(start) = start.checked_add(*offset) else {
+                    continue;
+                };
+                let Some(end) = start.checked_add(length).filter(|_| length > 0) else {
+                    continue;
+                };
+                let extra = (seconds_at(end, ppqn, midi) - seconds_at(start, ppqn, midi))
+                    * EXTRA_DURATION_RATIO;
+                // Multiple voices marking the same release share a single hold.
+                holds
+                    .entry(end)
+                    .and_modify(|hold| *hold = hold.max(extra))
+                    .or_insert(extra);
+            }
         }
         let mut offset = 0.;
         Self {

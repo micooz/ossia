@@ -701,14 +701,28 @@
       },
       {
         "kind": "mapped",
-        "time": 95,
+        "time": 143,
         "pitch": 43,
         "duration": 2,
         "needle": "g,4_\\fermata"
       },
       {
         "kind": "mapped",
-        "time": 95.5,
+        "time": 143.5,
+        "pitch": 67,
+        "duration": 1.5,
+        "needle": "g4\\fermata"
+      },
+      {
+        "kind": "mapped",
+        "time": 192,
+        "pitch": 43,
+        "duration": 2,
+        "needle": "g,4_\\fermata"
+      },
+      {
+        "kind": "mapped",
+        "time": 192.5,
         "pitch": 67,
         "duration": 1.5,
         "needle": "g4\\fermata"

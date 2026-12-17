@@ -1,5 +1,5 @@
 use super::engraved::moment_ticks;
-use super::matching::{Attack, HeadAttack};
+use super::matching::{Attack, HeadAttack, HeadIndex};
 use super::timing::seconds_at;
 use crate::{MidiFile, ScoreLayout, SvgObject};
 use ossia_types::PlaybackNoteGroup;
@@ -204,7 +204,7 @@ fn plan<'a>(
 
 pub(super) fn realize(
     layout: &ScoreLayout,
-    attacks: &HashMap<&str, HeadAttack<'_>>,
+    attacks: &HeadIndex<'_>,
     midi: &MidiFile,
     ppqn: u64,
     groups: &mut [PlaybackNoteGroup],
@@ -232,15 +232,23 @@ pub(super) fn realize(
     }
     let mut claims = vec![0; notes.len()];
     let plans = principals
-        .into_iter()
-        .filter_map(|(related, principal)| {
+        .iter()
+        .flat_map(|(related, principal)| {
+            related
+                .first()
+                .and_then(|id| attacks.get(id.as_str()))
+                .into_iter()
+                .flat_map(|visits| visits.keys())
+                .map(move |offset| (related, principal, offset))
+        })
+        .filter_map(|(related, principal, offset)| {
             let grace = related
                 .iter()
-                .map(|id| attacks.get(id.as_str()))
+                .map(|id| attacks.get(id.as_str())?.get(offset))
                 .collect::<Option<Vec<_>>>()?;
             let principal = principal
                 .iter()
-                .map(|head| attacks.get(head.graphic_id.as_deref()?))
+                .map(|head| attacks.get(head.graphic_id.as_deref()?)?.get(offset))
                 .collect::<Option<Vec<_>>>()?;
             let plan = plan(&grace, principal, notes, midi, ppqn)?;
             let attacks = plan.attacks();
@@ -253,6 +261,7 @@ pub(super) fn realize(
 
     let mut releases = attacks
         .values()
+        .flat_map(|visits| visits.values())
         .filter(|head| {
             head.head
                 .note
@@ -317,6 +326,7 @@ pub(super) fn realize(
     schedule_playhead(&mut applied, groups);
     for head in attacks
         .values()
+        .flat_map(|visits| visits.values())
         .filter(|head| grace_kind(head.head) == Some("acciaccatura"))
     {
         notes[head.attack].0.ornament_anchor = Some(head.anchor.to_owned());

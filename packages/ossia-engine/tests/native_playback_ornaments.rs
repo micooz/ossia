@@ -373,3 +373,33 @@ fn native_silent_lead_in_preserves_pickup_and_measure_times() {
     .unwrap();
     assert_eq!(second, 1.75..3.25);
 }
+
+#[test]
+#[ignore = "requires native LilyPond 2.26.0"]
+fn native_unfolded_midi_repeats_ornaments_and_expressive_measure_bounds() {
+    let source = r#"\version "2.26.0"
+theme = { \time 4/4 \repeat volta 2 { c'4\trill d'4 e'4 f'4\fermata | } g'1 | }
+\score { \new Staff \theme \layout {} }
+\score { \unfoldRepeats \new Staff \theme \midi { \tempo 4 = 60 } }
+"#;
+    let (layout, midi, playback, _) = compile_playback(source);
+    assert_eq!(playback.duration_seconds, 14.);
+    for (i, span) in playback.systems.iter().take(2).enumerate() {
+        let start = 5. * i as f64;
+        assert_eq!(span.start_seconds, start);
+        let trills = playback.notes.iter().filter(|n| {
+            n.ornament_anchor.is_some() && n.start_seconds >= start && n.start_seconds < start + 1.
+        });
+        assert_eq!(trills.count(), 14);
+    }
+    assert_eq!(
+        playback_measure_bounds(
+            &build_index(source),
+            &layout,
+            &midi,
+            MeasureRange { start: 2, end: 2 }
+        )
+        .unwrap(),
+        5. ..10.
+    );
+}

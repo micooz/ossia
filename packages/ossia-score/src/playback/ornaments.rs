@@ -1,5 +1,5 @@
 use super::engraved::moment_ticks;
-use super::matching::{Attack, HeadAttack};
+use super::matching::{Attack, HeadAttack, HeadIndex};
 use super::timing::seconds_at;
 use super::{MidiFile, ScoreIndex, ScoreLayout, ONSET_EPSILON_SECONDS};
 use crate::{SvgObject, TokenKind};
@@ -17,12 +17,13 @@ pub(super) fn midi_is_articulated(index: &ScoreIndex) -> bool {
 
 fn owners<'a, 'b>(
     ornament: &SvgObject,
-    attacks: &'b HashMap<&str, HeadAttack<'a>>,
+    attacks: &'b HeadIndex<'a>,
+    offset: u64,
 ) -> Option<Vec<&'b HeadAttack<'a>>> {
     let mut found = Vec::new();
     let mut used = HashSet::new();
     for graphic in &ornament.owners {
-        let owner = attacks.get(graphic.as_str())?;
+        let owner = attacks.get(graphic.as_str())?.get(&offset)?;
         if owner.head.note.as_ref()?.grace_numerator != 0 {
             return None;
         }
@@ -170,7 +171,7 @@ pub(super) fn collect<'a>(
 
 pub(super) fn expand(
     ornaments: Vec<&SvgObject>,
-    attacks: &HashMap<&str, HeadAttack<'_>>,
+    attacks: &HeadIndex<'_>,
     midi: &MidiFile,
     ppqn: u64,
     notes: Vec<Attack>,
@@ -178,39 +179,49 @@ pub(super) fn expand(
     let mut claims = vec![0; notes.len()];
     let mut ornaments_to_apply = Vec::new();
     for ornament in ornaments {
-        let Some(owners) = owners(ornament, attacks) else {
+        let Some(visits) = ornament
+            .owners
+            .first()
+            .and_then(|id| attacks.get(id.as_str()))
+        else {
             continue;
         };
-        let name = ornament.ornament.as_deref().unwrap();
-        let changes: Option<Vec<_>> = if ornament.kind == "Arpeggio" {
-            arpeggio(name, owners, &notes)
-        } else {
-            owners
-                .iter()
-                .map(|owner| {
-                    let (original, tick, ..) = &notes[owner.attack];
-                    let timing = owner.head.timing?;
-                    let length = moment_ticks(
-                        timing.duration_numerator.into(),
-                        timing.duration_denominator,
-                        ppqn,
-                    )?;
-                    let written = seconds_at(tick + length, ppqn, midi) - original.start_seconds;
-                    let sequence = script(
-                        name,
-                        owner,
-                        original,
-                        written.min(original.duration_seconds),
-                    )?;
-                    Some((owner.attack, sequence))
-                })
-                .collect()
-        };
-        if let Some(changes) = changes {
-            for (index, _) in &changes {
-                claims[*index] += 1;
+        for &offset in visits.keys() {
+            let Some(owners) = owners(ornament, attacks, offset) else {
+                continue;
+            };
+            let name = ornament.ornament.as_deref().unwrap();
+            let changes: Option<Vec<_>> = if ornament.kind == "Arpeggio" {
+                arpeggio(name, owners, &notes)
+            } else {
+                owners
+                    .iter()
+                    .map(|owner| {
+                        let (original, tick, ..) = &notes[owner.attack];
+                        let timing = owner.head.timing?;
+                        let length = moment_ticks(
+                            timing.duration_numerator.into(),
+                            timing.duration_denominator,
+                            ppqn,
+                        )?;
+                        let written =
+                            seconds_at(tick + length, ppqn, midi) - original.start_seconds;
+                        let sequence = script(
+                            name,
+                            owner,
+                            original,
+                            written.min(original.duration_seconds),
+                        )?;
+                        Some((owner.attack, sequence))
+                    })
+                    .collect()
+            };
+            if let Some(changes) = changes {
+                for (index, _) in &changes {
+                    claims[*index] += 1;
+                }
+                ornaments_to_apply.push(changes);
             }
-            ornaments_to_apply.push(changes);
         }
     }
 

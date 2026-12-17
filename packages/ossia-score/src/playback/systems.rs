@@ -10,7 +10,7 @@ pub(super) fn system_spans(
     midi: &crate::MidiFile,
     ppqn: u64,
     last_tick: u64,
-    mut times: Vec<MeasureTime>,
+    times: &[MeasureTime],
     jianpu: bool,
 ) -> Vec<PlaybackSystemSpan> {
     // Jianpu systems are already padded around their engraved ink.
@@ -20,6 +20,7 @@ pub(super) fn system_spans(
         .iter()
         .any(|column| column.measure_start.is_none() || column.measure_end.is_none())
     {
+        let mut times = times.to_vec();
         if let Some(last) = times.last_mut() {
             last.end_seconds = last
                 .end_seconds

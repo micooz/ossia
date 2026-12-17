@@ -888,6 +888,178 @@ fn tablature_playhead_and_fallback_timing_start_at_the_first_note() {
 #[test]
 fn complete_implicit_final_measure_emits_playhead_groups_and_spans() {
     let source = "music = { \\time 4/4 c'4 d'4 e'4 f'4 | g'4 a'4 b'4 c''4 } \\score { \\new Staff \\music \\layout {} \\midi {} }";
+    let playback = two_bar_playback(source, &[0, 1]);
+    assert_eq!(playback.groups.len(), 8);
+    assert_eq!(playback.systems.len(), 2);
+    assert_eq!(playback.groups[0].start_seconds, Some(0.0));
+}
+
+#[test]
+fn nested_repeats_revisit_the_same_heads_in_performance_order() {
+    let source = r"music = { \time 4/4 \repeat volta 2 { c'4 d'4 e'4 f'4 | \repeat volta 2 { g'4 a'4 b'4 c''4 | } } } \score { \new Staff \music }";
+    let playback = two_bar_playback(source, &[0, 1, 1, 0, 1, 1]);
+    assert_eq!(
+        playback
+            .systems
+            .iter()
+            .map(|s| s.measure_start)
+            .collect::<Vec<_>>(),
+        [1, 2, 2, 1, 2, 2]
+    );
+    let rounds = playback
+        .systems
+        .iter()
+        .map(|span| {
+            span.repeat_passes
+                .as_ref()
+                .unwrap()
+                .iter()
+                .map(|section| (section.start_measure, section.pass, section.count))
+                .collect::<Vec<_>>()
+        })
+        .collect::<Vec<_>>();
+    assert_eq!(rounds[2], [(1, 1, 2), (2, 2, 2)]);
+    assert_eq!(rounds[3], [(1, 2, 2)]);
+    assert_eq!(rounds[4], [(1, 2, 2), (2, 1, 2)]);
+    assert_eq!(playback.groups.len(), 24);
+    for (i, group) in playback.groups.iter().enumerate() {
+        assert_eq!(group.start_seconds, Some(i as f64 / 2.));
+        assert!(!group.element_ids.is_empty());
+        assert_eq!(group.element_ids, playback.groups[i % 12].element_ids);
+    }
+}
+
+#[test]
+fn a_different_midi_sequence_with_the_same_length_does_not_trigger_repeats() {
+    let source = r"music = { \repeat volta 2 { c'4 d'4 e'4 f'4 | g'4 a'4 b'4 c''4 | } } \score { \new Staff \music }";
+    let playback = two_bar_playback(source, &[0, 1, 1, 0]);
+    assert_eq!(playback.systems.len(), 2);
+    assert_eq!(playback.notes.len(), 16);
+}
+
+#[test]
+fn repeated_heads_follow_the_tempo_of_each_visit() {
+    let source = r"music = { \repeat volta 2 { c'4 d'4 e'4 f'4 | g'4 a'4 b'4 c''4 | } } \score { \new Staff \music }";
+    let playback = two_bar_fixture(source, &[0, 1, 0, 1], |midi| {
+        midi.tempos.push(MidiTempo {
+            tick: 480 * 8,
+            microseconds_per_quarter: 250_000,
+        });
+    });
+    assert_eq!(playback.systems[3].start_seconds, 5.);
+    assert_eq!(playback.duration_seconds, 6.);
+    assert_eq!(playback.groups[15].start_seconds, Some(5.75));
+    assert_eq!(playback.groups[15].duration_seconds, Some(0.25));
+    assert_eq!(
+        playback.groups[15].element_ids,
+        playback.groups[7].element_ids
+    );
+}
+
+#[test]
+fn unfolded_midi_maps_implicit_measures_on_every_pass() {
+    let source = r"music = { \repeat volta 2 { c'4 d'4 e'4 f'4 g'4 a'4 b'4 c''4 } } \score { \new Staff \music }";
+    let playback = two_bar_playback(source, &[0, 1, 0, 1]);
+    assert_eq!(playback.systems.len(), 4);
+    assert_eq!(playback.groups.len(), 16);
+    assert_eq!(
+        playback.systems[2].repeat_passes.as_ref().unwrap()[0].pass,
+        2
+    );
+}
+
+#[test]
+fn folded_midi_repeats_implicit_bars_with_their_own_tempo_and_beats() {
+    let source = r"music = { \repeat volta 3 { c'4 d'4 e'4 f'4 g'4 a'4 b'4 c''4 } } \score { \new Staff \music }";
+    let playback = two_bar_fixture(source, &[0, 1], |midi| {
+        midi.tempos.push(MidiTempo {
+            tick: 1920,
+            microseconds_per_quarter: 250_000,
+        });
+    });
+    assert_eq!(playback.duration_seconds, 9.);
+    assert_eq!(playback.notes.len(), 24);
+    assert_eq!(playback.groups.len(), 24);
+    assert_eq!(playback.beats.unwrap().len(), 24);
+    for (i, span) in playback.systems.iter().enumerate() {
+        assert_eq!(span.measure_start, 1 + (i % 2) as u32);
+        assert_eq!(span.repeat_passes.as_ref().unwrap()[0].pass, i / 2 + 1);
+        assert_eq!(span.start_seconds, (i / 2 * 3 + i % 2 * 2) as f64);
+        assert_eq!(
+            playback.groups[4 * i].start_seconds,
+            Some(span.start_seconds)
+        );
+        assert_eq!(playback.notes[4 * i].start_seconds, span.start_seconds);
+    }
+}
+
+#[test]
+fn folded_midi_and_unfolded_midi_play_the_same_nested_sequence() {
+    let source = r"music = { \repeat volta 2 { c'4 d'4 e'4 f'4 | \repeat volta 2 { g'4 a'4 b'4 c''4 | } } } \score { \new Staff \music }";
+    let folded = two_bar_playback(source, &[0, 1]);
+    let unfolded = two_bar_playback(source, &[0, 1, 1, 0, 1, 1]);
+    assert_eq!(folded.systems, unfolded.systems);
+    assert_eq!(folded.groups, unfolded.groups);
+    assert_eq!(folded.notes, unfolded.notes);
+    assert_eq!(folded.beats, unfolded.beats);
+}
+
+#[test]
+fn folded_midi_closes_the_pedal_at_a_jump_but_keeps_it_into_the_coda() {
+    let source = r"music = { \repeat volta 2 { c'4 d'4 e'4 f'4 | } g'4 a'4 b'4 c''4 } \score { \new Staff \music }";
+    let playback = two_bar_fixture(source, &[0, 1], |midi| {
+        midi.sustain = vec![
+            MidiSustain {
+                time: 1440,
+                channel: 0,
+                down: true,
+            },
+            MidiSustain {
+                time: 2400,
+                channel: 0,
+                down: false,
+            },
+        ];
+    });
+    assert_eq!(playback.systems.len(), 3);
+    assert_eq!(playback.notes[3].duration_seconds, 0.5);
+    assert_eq!(playback.notes[7].duration_seconds, 1.);
+    assert_eq!(playback.notes[8].start_seconds, 4.);
+    assert_eq!(playback.systems[2].repeat_passes, None);
+}
+
+#[test]
+fn matching_attacks_in_two_printed_bars_do_not_imply_unfolded_midi() {
+    let source = r"music = { \repeat volta 2 { c'4 d'4 e'4 f'4 g'4 a'4 b'4 c''4 } } \score { \new Staff \music }";
+    let playback = two_bar_playback(source, &[0, 0]);
+    assert_eq!(playback.systems.len(), 4);
+    assert_eq!(playback.systems[1].measure_start, 2);
+}
+
+#[test]
+fn unfolded_midi_realizes_ornaments_and_holds_on_each_visit() {
+    let source = r"music = { \repeat volta 2 { c'4\mordent d'4 e'4 f'4\fermata | } g'4 a'4 b'4 c''4 } \score { \new Staff \music }";
+    let playback = two_bar_playback(source, &[0, 0, 1]);
+    assert_eq!(playback.duration_seconds, 7.);
+    assert_eq!(playback.systems[2].start_seconds, 5.);
+    for start in [0., 2.5] {
+        let attacks = playback
+            .notes
+            .iter()
+            .filter(|note| note.start_seconds >= start && note.start_seconds < start + 0.5);
+        assert_eq!(attacks.map(|n| n.pitch).collect::<Vec<_>>(), [60, 58, 60]);
+    }
+}
+
+fn two_bar_playback(source: &str, order: &[usize]) -> ossia_types::ScorePlayback {
+    two_bar_fixture(source, order, |_| {})
+}
+
+fn two_bar_fixture(
+    source: &str,
+    order: &[usize],
+    setup: impl FnOnce(&mut MidiFile),
+) -> ossia_types::ScorePlayback {
     let notes = [
         ("c1", 20.0, "c'4", 60),
         ("d1", 30.0, "d'4", 62),
@@ -900,25 +1072,32 @@ fn complete_implicit_final_measure_emits_playhead_groups_and_spans() {
     ];
     let heads = notes
         .iter()
-        .map(|(id, x, token, _)| {
+        .enumerate()
+        .map(|(beat, (id, x, token, pitch))| {
             let start = source.find(token).unwrap();
             format!(
-                r#"<g data-ossia-kind="NoteHead" data-ossia-id="{id}" data-ossia-staff="0"
+                r#"<g data-ossia-kind="NoteHead" data-ossia-id="{id}" data-ossia-note="{pitch},{beat},4,0,1" data-ossia-timing="{beat},4,1,4" data-ossia-ornament="-2,2" data-ossia-staff="0"
                      data-ossia-bounds="{x} 21 {} 23"
-                     data-ossia-source="{start}:{}">
-                     <rect x="{x}" y="21" width="2" height="2"/>
-                   </g>"#,
+                     data-ossia-source="{start}:{}"/>"#,
                 x + 2.,
                 start + token.len()
             )
         })
         .collect::<String>();
+    let scripts = if source.contains(r"\mordent") {
+        r#"<g data-ossia-kind="Script" data-ossia-id="m" data-ossia-owners="c1"
+              data-ossia-ornament="mordent" data-ossia-bounds="20 16 22 18"/>
+           <g data-ossia-kind="Script" data-ossia-id="f" data-ossia-owners="f1"
+              data-ossia-ornament="fermata" data-ossia-bounds="45 16 47 18"/>"#
+    } else {
+        ""
+    };
     let svg = format!(
         r#"<svg viewBox="0 0 100 60">
           <g><line x1="10" x2="90" y1="20" y2="20"/><line x1="10" x2="90" y1="21" y2="21"/>
           <line x1="10" x2="90" y1="22" y2="22"/><line x1="10" x2="90" y1="23" y2="23"/>
           <line x1="10" x2="90" y1="24" y2="24"/></g>
-          {heads}
+          {heads}{scripts}
           <g data-ossia-kind="BarLine" data-ossia-bounds="9.8 20 10 24"/>
           <g data-ossia-kind="BarLine" data-ossia-bounds="49.8 20 50 24"/>
           <g data-ossia-kind="BarLine" data-ossia-bounds="89.8 20 90 24"/>
@@ -928,19 +1107,21 @@ fn complete_implicit_final_measure_emits_playhead_groups_and_spans() {
         0x00, 0xff, 0x58, 0x04, 0x04, 0x02, 0x18, 0x08, // 4/4
         0x00, 0xff, 0x51, 0x03, 0x07, 0xa1, 0x20, // 500000 us
     ];
-    for (_, _, _, pitch) in notes {
+    for (_, _, _, pitch) in order
+        .iter()
+        .flat_map(|bar| notes[bar * 4..bar * 4 + 4].iter().copied())
+    {
         track.extend([0x00, 0x90, pitch, 0x40, 0x83, 0x60, 0x80, pitch, 0x00]);
     }
     track.extend([0x00, 0xff, 0x2f, 0x00]);
-    let midi = parse_midi(&smf(480, &track)).unwrap();
+    let mut midi = parse_midi(&smf(480, &track)).unwrap();
+    setup(&mut midi);
     let index = build_index(source);
     let layout = build_layout(&index, &[SvgPage { page: 1, svg: &svg }]).unwrap();
     let playback =
         build_playback(&index, &layout, &midi, ContentHash::of(b"implicit-final")).unwrap();
     assert_eq!(layout.columns.len(), 2);
-    assert_eq!(playback.groups.len(), 8);
-    assert_eq!(playback.systems.len(), 2);
-    assert_eq!(playback.groups[0].start_seconds, Some(0.0));
+    playback
 }
 
 #[test]
@@ -1251,9 +1432,24 @@ fn sequential_variables_map_midi_onto_the_engraved_measure_grid() {
     let index = build_index(&source);
     let layout = build_layout(&index, &[SvgPage { page: 1, svg: &svg }]).unwrap();
     let playback = build_playback(&index, &layout, &midi, ContentHash::of(b"sequential")).unwrap();
-    assert_eq!(playback.notes.len(), 9);
-    assert_eq!(playback.systems.len(), 9);
-    assert!(playback.duration_seconds > 8.0);
+    let written =
+        build_excerpt_playback(&index, &layout, &midi, ContentHash::of(b"excerpt")).unwrap();
+    assert_eq!(written.notes.len(), 9);
+    assert_eq!(written.systems.len(), 9);
+    assert!(written.duration_seconds > 8.0);
+    let expected = [1, 2, 3, 4, 5, 6, 7, 3, 4, 5, 8, 9];
+    assert_eq!(
+        playback
+            .systems
+            .iter()
+            .map(|s| s.measure_start)
+            .collect::<Vec<_>>(),
+        expected
+    );
+    assert_eq!(playback.notes.len(), expected.len());
+    for (note, bar) in playback.notes.iter().zip(expected) {
+        assert_eq!(note.pitch, written.notes[bar as usize - 1].pitch);
+    }
 }
 
 #[test]
