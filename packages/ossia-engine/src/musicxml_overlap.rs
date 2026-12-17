@@ -174,3 +174,7 @@ pub(crate) fn overlapping_notes(xml: &[u8], context: &RunContext) -> Result<Vec<
         }
     }
 }
+
+#[cfg(test)]
+#[path = "../tests/musicxml_overlap.rs"]
+mod tests;
