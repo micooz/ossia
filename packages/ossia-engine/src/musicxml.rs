@@ -18,6 +18,18 @@ impl Engine {
         context: &RunContext,
         omit_unpaired_slurs: bool,
     ) -> Result<Vec<u8>, AppError> {
+        Ok(self
+            .export_musicxml_report(snapshot, context, omit_unpaired_slurs)?
+            .musicxml)
+    }
+
+    /// Export the score and return its source-located notation warnings.
+    pub fn export_musicxml_report(
+        &self,
+        snapshot: &SourceSnapshot,
+        context: &RunContext,
+        omit_unpaired_slurs: bool,
+    ) -> Result<MusicXmlExport, AppError> {
         context.check()?;
         let original = snapshot.source();
         source::validate(original, &self.root, &self.version)?;
@@ -75,14 +87,13 @@ impl Engine {
             ));
         }
         let data = fs::read_to_string(path).map_err(io_error)?;
-        let result = ossia_ly2xml::convert_with_check(
+        ossia_ly2xml::convert_with_check(
             original,
             &data,
             ExportOptions {
                 omit_unpaired_slurs,
             },
             || context.check(),
-        )?;
-        Ok(result.musicxml)
+        )
     }
 }

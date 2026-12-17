@@ -11,7 +11,7 @@ pub trait EngineBackend: Send + Sync {
         _snapshot: &SourceSnapshot,
         _context: &RunContext,
         _omit_unpaired_slurs: bool,
-    ) -> Result<Vec<u8>> {
+    ) -> Result<ossia_engine::MusicXmlExport> {
         Err(AppError::unsupported(
             "MusicXML unavailable in this engine backend",
         ))
@@ -79,8 +79,8 @@ impl EngineBackend for Engine {
         snapshot: &SourceSnapshot,
         context: &RunContext,
         omit_unpaired_slurs: bool,
-    ) -> Result<Vec<u8>> {
-        self.export_musicxml_with_options(snapshot, context, omit_unpaired_slurs)
+    ) -> Result<ossia_engine::MusicXmlExport> {
+        self.export_musicxml_report(snapshot, context, omit_unpaired_slurs)
     }
 
     fn migrate_lilypond(&self, input: &[u8], context: &RunContext) -> Result<ImportReport> {

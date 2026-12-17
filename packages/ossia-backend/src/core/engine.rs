@@ -121,9 +121,9 @@ impl EngineBackend for RuntimeEngine {
         snapshot: &SourceSnapshot,
         context: &RunContext,
         omit_unpaired_slurs: bool,
-    ) -> Result<Vec<u8>> {
+    ) -> Result<ossia_engine::MusicXmlExport> {
         self.engine
-            .export_musicxml_with_options(snapshot, context, omit_unpaired_slurs)
+            .export_musicxml_report(snapshot, context, omit_unpaired_slurs)
     }
 
     fn migrate_lilypond(&self, input: &[u8], context: &RunContext) -> Result<ImportReport> {

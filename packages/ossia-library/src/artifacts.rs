@@ -295,6 +295,7 @@ impl Library {
             ));
         }
         context.report_progress("generating", None);
+        let mut diagnostics = None;
         let bytes = match request.format {
             OutputFormat::MusicXml => {
                 if request.crop.is_some()
@@ -311,11 +312,15 @@ impl Library {
                         "check again with the current engine before generating MusicXML",
                     ));
                 }
-                engine.render_musicxml(
+                let result = engine.render_musicxml(
                     &snapshot,
                     context,
                     request.omit_unpaired_slurs.unwrap_or(false),
-                )?
+                )?;
+                if !result.diagnostics.is_empty() {
+                    diagnostics = Some(result.diagnostics);
+                }
+                result.musicxml
             }
             OutputFormat::Ly => snapshot.bytes().to_vec(),
             OutputFormat::Svg => {
@@ -441,6 +446,7 @@ impl Library {
             OutputFormat::MusicXml => "application/vnd.recordare.musicxml+xml",
         };
         Ok(OutputOutcome {
+            diagnostics,
             source: request.source.clone(),
             document_id: snapshot.document_id(),
             source_hash: snapshot.source_hash().clone(),

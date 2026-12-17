@@ -824,6 +824,10 @@ async fn musicxml_output_publishes_the_checked_snapshot_once() {
         let path = Path::new(&result.path);
         let bytes = std::fs::read(path).unwrap();
         assert_eq!(path.extension().unwrap(), "musicxml");
+        assert_eq!(
+            result.diagnostics.as_ref().unwrap()[0].message,
+            "Incomplete marking"
+        );
         assert_eq!(result.source_hash, expected);
         assert_eq!(result.sha256, ContentHash::of(&bytes));
         assert_eq!(result.media_type, "application/vnd.recordare.musicxml+xml");

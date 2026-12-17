@@ -86,7 +86,7 @@ impl EngineBackend for Engine {
         snapshot: &SourceSnapshot,
         context: &RunContext,
         _omit_unpaired_slurs: bool,
-    ) -> Result<Vec<u8>> {
+    ) -> Result<ossia_engine::MusicXmlExport> {
         self.active.fetch_add(1, Ordering::SeqCst);
         let _active = Active(self, snapshot.document_id());
         while self.hold.load(Ordering::Acquire) {
@@ -94,11 +94,20 @@ impl EngineBackend for Engine {
             std::thread::sleep(Duration::from_millis(5));
         }
         context.check()?;
-        Ok(format!(
+        let xml = format!(
             "<score-partwise version=\"4.0\"><work><work-title>{}</work-title></work></score-partwise>",
             snapshot.source_hash()
-        )
-        .into_bytes())
+        );
+        Ok(ossia_engine::MusicXmlExport {
+            musicxml: xml.into_bytes(),
+            warnings: vec!["Incomplete marking".into()],
+            diagnostics: vec![Diagnostic {
+                severity: Severity::Warning,
+                message: "Incomplete marking".into(),
+                raw_position: None,
+                position: None,
+            }],
+        })
     }
 
     fn migrate_lilypond(&self, input: &[u8], context: &RunContext) -> Result<ImportReport> {

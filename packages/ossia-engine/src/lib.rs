@@ -9,6 +9,7 @@ pub use ossia_notation::synthesize as render_beat_input;
 mod diagnostics;
 mod duet_notation;
 mod musicxml;
+pub use ossia_ly2xml::ExportResult as MusicXmlExport;
 mod musicxml_direct;
 mod musicxml_overlap;
 pub use musicxml_direct::run_worker as run_musicxml_worker;
