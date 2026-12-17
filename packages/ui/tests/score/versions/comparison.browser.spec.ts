@@ -668,3 +668,25 @@ test('cross-version history lists only changes after the base in chronological o
     await expect(history).toBeHidden();
   }
 });
+
+test('failed pane retry stays transparent on hover and reloads the score', async ({
+  page,
+  context,
+}) => {
+  await mockScoreRuntime(context);
+  await page.route('**/versions/*/render', (route) => route.abort(), { times: 1 });
+  await page.goto('/scores?documentId=' + firstId);
+  await page.locator('.score-version-trigger').click();
+  await page.getByRole('menuitemradio', { name: /版本 1/ }).hover();
+  await page.locator('.version-compare').click();
+  const pane = page.locator('.compare-pane').first();
+  const retry = pane.getByRole('button', { name: '重试' });
+  await retry.hover();
+  for (const colorScheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme });
+    await expect(retry).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    await expect(retry).toHaveCSS('text-decoration-line', 'underline');
+  }
+  await retry.click();
+  await expect(pane.locator('.score-image').first()).toBeVisible();
+});

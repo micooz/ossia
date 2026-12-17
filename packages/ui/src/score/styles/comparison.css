@@ -53,12 +53,14 @@
   border: 0;
   padding: 0.45rem 0.3rem;
   font: inherit;
-  font-weight: 600;
   color: var(--accent-text);
   cursor: pointer;
 }
-.comparison-error button:hover {
-  color: var(--ink);
+.comparison-error button:hover:not(:disabled),
+.comparison-error button:focus-visible {
+  background: transparent;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 
 .comparison-actions .ui-button {
