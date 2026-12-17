@@ -99,7 +99,7 @@ fn measure_content(
     } = events;
     let from = tokens.partition_point(|t| t.byte_start < span.byte_start);
     let mut content = Vec::new();
-    let mut chord = false;
+    let mut chord_member = None;
     let mut skip_to = 0;
     let mut first_event = true;
     for token in tokens[from..]
@@ -124,11 +124,18 @@ fn measure_content(
         {
             continue;
         }
-        if chord && token.kind == TokenKind::ChordC {
-            chord = false;
-            continue;
-        }
-        if chord && token.kind == TokenKind::Note {
+        // Member pitches are normalized at the chord opener. Keep the
+        // attachment point of a partial tie distinct from a whole-chord tie.
+        if let Some(member) = &mut chord_member {
+            match token.kind {
+                TokenKind::ChordC => chord_member = None,
+                TokenKind::Note | TokenKind::Drum => *member += 1,
+                TokenKind::Tie => content.push(format!("tie@{member}")),
+                _ => {
+                    *complete &= token.kind != TokenKind::Scheme;
+                    content.push(token.raw.clone());
+                }
+            }
             continue;
         }
         if first_event && is_event(token.kind) {
@@ -141,7 +148,7 @@ fn measure_content(
             normalized.get(&token.byte_start),
             durations.get(&token.byte_start),
         ) {
-            chord = token.kind == TokenKind::ChordO;
+            chord_member = (token.kind == TokenKind::ChordO).then_some(0usize);
             let rest = if token.raw.starts_with('R') { "R" } else { "" };
             // A compressed rest is printed once but occupies several measures.
             let count = expanded.get(&span.byte_start).copied().unwrap_or(1);

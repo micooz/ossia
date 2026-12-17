@@ -231,3 +231,24 @@ fn inline_voices_inherit_written_durations_across_branch_boundaries() {
     )
     .is_empty());
 }
+
+#[test]
+fn chord_ties_keep_their_member_position() {
+    for (left, right) in [
+        (
+            r"<< { <c~ e>2 <c e>2 } \\ { g1 } >>",
+            r"<< { <c e~>2 <c e>2 } \\ { g1 } >>",
+        ),
+        ("<c~ e g~>2 <c e g>2", "<c e~ g~>2 <c e g>2"),
+        ("<c e~>2 <c e>2", "<c e>2~ <c e>2"),
+    ] {
+        let changes = compare(
+            &format!("a1 | {left} | b1 |"),
+            &format!("a1 | {right} | b1 |"),
+        );
+        assert_eq!(changes.len(), 1, "{left}");
+        assert_eq!(changes[0].kind, DifferenceKind::Modified);
+        assert_eq!((changes[0].left.start, changes[0].left.end), (2, 2));
+    }
+    assert!(compare("<c~ e>2 <c e>2 |", "<c ~ e>2 <c e> |").is_empty());
+}
