@@ -71,7 +71,7 @@ impl SelectionGeometry {
     }
 }
 
-fn bounds(b: BBox) -> GeometryBounds {
+pub(crate) fn bounds(b: BBox) -> GeometryBounds {
     GeometryBounds {
         x0: b.x0,
         y0: b.y0,

@@ -771,3 +771,6 @@ fn malformed_and_unsupported_svg_are_distinct_structured_errors() {
         assert_eq!(layout.pages[0].error.as_ref().unwrap().code, code);
     }
 }
+
+#[path = "layout/comparison.rs"]
+mod comparison;

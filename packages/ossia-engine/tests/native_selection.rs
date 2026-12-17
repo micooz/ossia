@@ -1087,3 +1087,73 @@ fn graphical_tempo_keeps_interactive_svg_well_formed() {
         "{elements:#?}"
     );
 }
+
+#[test]
+#[ignore = "requires native LilyPond 2.26.0"]
+fn printed_comparison_tracks_headers_markup_and_marks() {
+    let root = PathBuf::from(std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").unwrap());
+    let work = tempfile::tempdir().unwrap();
+    let engine =
+        Engine::verify(&root, &work.path().join("scratch"), &RunContext::default()).unwrap();
+    let render = |source: &str| {
+        let snapshot = SourceSnapshot::new(DocumentId::new(), source.as_bytes().to_vec()).unwrap();
+        let artifacts = work.path().join("artifacts");
+        let output = engine
+            .compile(
+                &snapshot,
+                &CompileOptions {
+                    formats: vec![RenderFormat::Svg],
+                    point_and_click: true,
+                },
+                &artifacts,
+                &RunContext::default(),
+            )
+            .unwrap();
+        assert!(
+            output.format_errors.is_empty(),
+            "{:?}",
+            output.format_errors
+        );
+        let svg = fs::read_to_string(artifacts.join(&output.pages[0].artifact.path)).unwrap();
+        let index = build_index(source);
+        let layout = build_layout(&index, &[SvgPage { page: 1, svg: &svg }]).unwrap();
+        (index, layout)
+    };
+    let source = r#"\version "2.26.0"
+\header { title = "晨曲" composer = "A & B" }
+\markup { "Before playing" }
+music = { \mark \markup "A" \tempo "Adagio" 4 = 60 c'1^"dolce" | d'1 | }
+\score { \new Staff \music \layout {} }
+"#;
+    let (a, x) = render(source);
+    let (b, y) = render(
+        &source
+            .replace("晨曲", "晚曲")
+            .replace("A & B", "B & C")
+            .replace("Before playing", "After playing")
+            .replace("\"A\"", "\"B\"")
+            .replace("60", "80")
+            .replace("dolce", "forte"),
+    );
+    let (_, bars) = ossia_score::compare_measures(&a, &b);
+    let changes = ossia_score::compare_pages((&a, &x), (&b, &y), &bars).unwrap();
+    for kind in [
+        "header-title",
+        "header-composer",
+        "PageText",
+        "RehearsalMark",
+        "MetronomeMark",
+        "TextScript",
+    ] {
+        let change = changes
+            .iter()
+            .find(|c| c.element_kind == kind)
+            .unwrap_or_else(|| panic!("missing {kind}: {changes:?}"));
+        assert_eq!(change.kind, ossia_types::DifferenceKind::Modified);
+        assert!(change.left.as_ref().unwrap().bounds.x1 > change.left.as_ref().unwrap().bounds.x0);
+        if kind == "TextScript" {
+            assert_eq!(change.measure_index, Some(0));
+        }
+    }
+    assert_eq!(changes.len(), 6, "{changes:?}");
+}

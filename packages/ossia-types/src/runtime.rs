@@ -592,6 +592,27 @@ pub struct ScoreComparison {
     pub right_key: ContentHash,
     pub status: AnalysisStatus,
     pub differences: Vec<MeasureDifference>,
+    #[serde(default)]
+    pub page_differences: Vec<PageDifference>,
+}
+
+/// Visible text or notation, with an optional index into the matching measure changes.
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema, TS)]
+#[serde(rename_all = "camelCase")]
+pub struct PageDifference {
+    pub kind: DifferenceKind,
+    pub element_kind: String,
+    pub left: Option<PageMark>,
+    pub right: Option<PageMark>,
+    pub measure_index: Option<usize>,
+}
+
+/// The printed extent of a changed page element in SVG coordinates.
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema, TS)]
+#[serde(rename_all = "camelCase")]
+pub struct PageMark {
+    pub page: u32,
+    pub bounds: GeometryBounds,
 }
 
 /// A contiguous change. A missing side uses its adjacent measure as a navigation anchor.

@@ -200,6 +200,8 @@ fn main() {
         RenderGeometry,
         ScoreComparison,
         MeasureDifference,
+        PageDifference,
+        PageMark,
         DifferenceKind,
         PlaybackNote,
         PlaybackPart,

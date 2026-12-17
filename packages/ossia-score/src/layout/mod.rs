@@ -3,6 +3,8 @@ use ossia_types::{AppError, ContentHash, ErrorCode, LocatedRegion, LocationCapab
 use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, HashSet};
 
+mod comparison;
+pub use comparison::compare_pages;
 mod svg;
 mod systems;
 
@@ -25,6 +27,8 @@ pub struct PageLayout {
     pub systems: Vec<SystemGeometry>,
     pub elements: Vec<SvgElement>,
     pub objects: Vec<SvgObject>,
+    #[serde(skip)]
+    printed: svg::PrintedContent,
     pub capability: LocationCapability,
     pub reason: Option<String>,
     pub error: Option<AppError>,
@@ -77,7 +81,7 @@ pub fn build_layout(index: &ScoreIndex, pages: &[SvgPage<'_>]) -> Result<ScoreLa
         parsed.iter_mut().filter_map(|page| {
             page.as_mut()
                 .ok()
-                .map(|(_, _, objects)| objects.as_mut_slice())
+                .map(|(_, _, objects, _)| objects.as_mut_slice())
         }),
         staff_kinds.len(),
     );
@@ -89,6 +93,7 @@ pub fn build_layout(index: &ScoreIndex, pages: &[SvgPage<'_>]) -> Result<ScoreLa
             systems: Vec::new(),
             elements: Vec::new(),
             objects: Vec::new(),
+            printed: Default::default(),
             capability: LocationCapability::None,
             reason: None,
             error: None,
@@ -98,7 +103,8 @@ pub fn build_layout(index: &ScoreIndex, pages: &[SvgPage<'_>]) -> Result<ScoreLa
                 page.reason = Some(error.to_string());
                 page.error = Some(error);
             }
-            Ok((view_box, elements, objects)) => {
+            Ok((view_box, elements, objects, printed)) => {
+                page.printed = printed;
                 page.view_box = Some(view_box);
                 page.elements = elements;
                 page.objects = objects;

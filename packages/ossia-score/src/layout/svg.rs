@@ -62,12 +62,27 @@ struct Frame {
     object: Option<ObjectOrigin>,
     graphic: Option<String>,
     link_rect: bool,
+    text: Option<usize>,
 }
 
-pub(crate) fn read_svg(
-    svg: &str,
-    map: &SourceMap<'_>,
-) -> Result<(BBox, Vec<SvgElement>, Vec<SvgObject>), AppError> {
+#[derive(Debug, Clone, Default)]
+pub(super) struct PrintedContent {
+    pub runs: Vec<TextRun>,
+    pub glyphs: HashMap<String, Vec<u64>>,
+}
+
+#[derive(Debug, Clone)]
+pub(super) struct TextRun {
+    pub graphic: Option<String>,
+    pub text: String,
+    pub origin: BBox,
+    pub size: f64,
+}
+
+type ParsedPage = (BBox, Vec<SvgElement>, Vec<SvgObject>, PrintedContent);
+
+pub(super) fn read_svg(svg: &str, map: &SourceMap<'_>) -> Result<ParsedPage, AppError> {
+    let mut printed = PrintedContent::default();
     let mut reader = Reader::from_str(svg);
     let mut stack = vec![Frame {
         matrix: Matrix::identity(),
@@ -76,6 +91,7 @@ pub(crate) fn read_svg(
         object: None,
         graphic: None,
         link_rect: false,
+        text: None,
     }];
     let mut elements = Vec::new();
     let mut objects = Vec::new();
@@ -241,10 +257,37 @@ pub(crate) fn read_svg(
                 };
                 if !frame.hidden {
                     if let Some(bbox) = bbox {
+                        if tag == "text" && !empty {
+                            frame.text = Some(printed.runs.len());
+                            // Font sizes may be CSS lengths. Only use numeric SVG units for estimates.
+                            let size = attrs
+                                .get("font-size")
+                                .and_then(|v| v.parse::<f64>().ok())
+                                .filter(|v| v.is_finite())
+                                .unwrap_or(2.);
+                            let (x, y) = frame.matrix.point(0., size);
+                            let (a, b) = frame.matrix.point(0., 0.);
+                            printed.runs.push(TextRun {
+                                graphic: frame.graphic.clone(),
+                                text: String::new(),
+                                origin: bbox,
+                                size: (x - a).hypot(y - b),
+                            });
+                        }
                         if let Some(id) = &frame.graphic {
                             if tag == "text" {
                                 graphic_text.insert(id.clone());
                             } else {
+                                if let Some(path) = attrs.get("d") {
+                                    use std::hash::{DefaultHasher, Hash, Hasher};
+                                    let mut hash = DefaultHasher::new();
+                                    path.hash(&mut hash);
+                                    printed
+                                        .glyphs
+                                        .entry(id.clone())
+                                        .or_default()
+                                        .push(hash.finish());
+                                }
                                 graphic_boxes
                                     .entry(id.clone())
                                     .and_modify(|current| {
@@ -307,6 +350,21 @@ pub(crate) fn read_svg(
                     closed_root = true;
                 }
             }
+            Event::Text(_) | Event::GeneralRef(_) | Event::CData(_) => {
+                let frame = stack.last().unwrap();
+                if let Some(i) = frame.text.filter(|_| !frame.hidden) {
+                    let value: &str = &event;
+                    let text = &mut printed.runs[i].text;
+                    if matches!(event, Event::GeneralRef(_)) {
+                        text.push_str(
+                            &quick_xml::escape::unescape(&format!("&{value};"))
+                                .map_err(|_| AppError::invalid("invalid SVG text entity"))?,
+                        );
+                    } else {
+                        text.push_str(value);
+                    }
+                }
+            }
             Event::DocType(_) => return Err(AppError::unsupported("SVG DTD is not supported")),
             Event::Eof => break,
             _ => {}
@@ -333,9 +391,25 @@ pub(crate) fn read_svg(
                 .unwrap_or(flipped)
         };
     }
+    // Discard musical glyphs before caching the layout. Graphics may precede their metadata.
+    let retained = objects
+        .iter()
+        .filter(|o| !o.hit_only && super::comparison::compared_kind(&o.kind))
+        .filter_map(|o| o.graphic_id.as_deref())
+        .collect::<HashSet<_>>();
+    printed
+        .glyphs
+        .retain(|id, _| retained.contains(id.as_str()));
+    printed.glyphs.shrink_to_fit();
+    printed.runs.retain(|run| {
+        run.graphic
+            .as_deref()
+            .is_none_or(|id| retained.contains(id))
+    });
     Ok((
         view_box.ok_or_else(|| AppError::invalid("empty SVG"))?,
         elements,
         objects,
+        printed,
     ))
 }

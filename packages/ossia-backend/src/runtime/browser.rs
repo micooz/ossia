@@ -119,12 +119,22 @@ impl Runtime {
         if a.document_id() != b.document_id() {
             return Err(invalid("comparison requires renders of the same score"));
         }
-        let (status, differences) = if a.source_hash() == b.source_hash() {
-            (AnalysisStatus::Complete, Vec::new())
+        let (status, differences, page_differences) = if a.source_hash() == b.source_hash() {
+            (AnalysisStatus::Complete, Vec::new(), Vec::new())
         } else {
-            ossia_score::compare_measures(&self.score_index(&a), &self.score_index(&b))
+            let x = self.score_index(&a);
+            let y = self.score_index(&b);
+            let (status, differences) = ossia_score::compare_measures(&x, &y);
+            let left_layout = self.score_layout(&a, &self.library.render(&left)?.1)?;
+            let right_layout = self.score_layout(&b, &self.library.render(&right)?.1)?;
+            match ossia_score::compare_pages((&x, &left_layout), (&y, &right_layout), &differences)
+            {
+                Some(pages) => (status, differences, pages),
+                None => (AnalysisStatus::Partial, differences, Vec::new()),
+            }
         };
         Ok(ScoreComparison {
+            page_differences,
             left_key: left,
             right_key: right,
             status,
