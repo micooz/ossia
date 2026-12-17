@@ -116,8 +116,14 @@ impl RuntimeEngine {
 }
 
 impl EngineBackend for RuntimeEngine {
-    fn render_musicxml(&self, snapshot: &SourceSnapshot, context: &RunContext) -> Result<Vec<u8>> {
-        self.engine.export_musicxml(snapshot, context)
+    fn render_musicxml(
+        &self,
+        snapshot: &SourceSnapshot,
+        context: &RunContext,
+        omit_unpaired_slurs: bool,
+    ) -> Result<Vec<u8>> {
+        self.engine
+            .export_musicxml_with_options(snapshot, context, omit_unpaired_slurs)
     }
 
     fn migrate_lilypond(&self, input: &[u8], context: &RunContext) -> Result<ImportReport> {

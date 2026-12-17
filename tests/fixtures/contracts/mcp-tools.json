@@ -3351,6 +3351,13 @@
             "null"
           ]
         },
+        "omitUnpairedSlurs": {
+          "description": "MusicXML only. Omit unpaired slur endpoints and record warnings in the file.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
         "outputDirectory": {
           "description": "Absolute parent directory for a multi-page or crop batch. Omit to use the system temporary directory.",
           "type": [

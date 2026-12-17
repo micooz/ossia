@@ -81,7 +81,12 @@ impl Drop for Active<'_> {
 }
 
 impl EngineBackend for Engine {
-    fn render_musicxml(&self, snapshot: &SourceSnapshot, context: &RunContext) -> Result<Vec<u8>> {
+    fn render_musicxml(
+        &self,
+        snapshot: &SourceSnapshot,
+        context: &RunContext,
+        _omit_unpaired_slurs: bool,
+    ) -> Result<Vec<u8>> {
         self.active.fetch_add(1, Ordering::SeqCst);
         let _active = Active(self, snapshot.document_id());
         while self.hold.load(Ordering::Acquire) {

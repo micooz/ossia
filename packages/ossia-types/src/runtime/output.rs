@@ -77,6 +77,10 @@ pub struct OutputArgs {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub expand_repeats: Option<bool>,
+    /// MusicXML only. Omit unpaired slur endpoints and record warnings in the file.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub omit_unpaired_slurs: Option<bool>,
     /// Inclusive measures for MIDI/WAV snippets; None exports the complete snapshot.
     pub audio_range: Option<MeasureRange>,
     pub wait_ms: Option<u64>,

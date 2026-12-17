@@ -7,6 +7,7 @@ use crate::RunContext;
 use std::collections::{BTreeMap, BTreeSet};
 
 pub(super) struct Score {
+    pub warnings: Vec<String>,
     pub metadata: Metadata,
     pub lead_in_ms: u32,
     pub divisions: Tick,
@@ -48,7 +49,12 @@ pub(super) enum Direction {
 }
 
 impl Score {
-    pub fn build(notation: Notation, source: &str, run: &RunContext) -> Result<Self> {
+    pub fn build(
+        notation: Notation,
+        source: &str,
+        run: &RunContext,
+        omit_unpaired_slurs: bool,
+    ) -> Result<Self> {
         let Notation {
             metadata,
             contexts,
@@ -90,6 +96,7 @@ impl Score {
                 })
         };
 
+        let mut warnings = Vec::new();
         let mut voices = BTreeMap::new();
         let mut lyrics = BTreeMap::new();
         for context in contexts.values() {
@@ -99,7 +106,13 @@ impl Score {
                 "Voice" | "TabVoice" | "DrumVoice" => {
                     voices.insert(
                         context.id,
-                        build_voice(context_events, scale, source, context.kind == "TabVoice")?,
+                        build_voice(
+                            context_events,
+                            scale,
+                            source,
+                            context.kind == "TabVoice",
+                            omit_unpaired_slurs.then_some(&mut warnings),
+                        )?,
                     );
                 }
                 "Lyrics" => {
@@ -329,6 +342,7 @@ impl Score {
             })
             .collect::<Result<_>>()?;
         Ok(Self {
+            warnings,
             metadata,
             lead_in_ms: ossia_score::playback_lead_in_ms(source),
             divisions: scale / 4,

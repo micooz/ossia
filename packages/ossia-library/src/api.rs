@@ -10,6 +10,7 @@ pub trait EngineBackend: Send + Sync {
         &self,
         _snapshot: &SourceSnapshot,
         _context: &RunContext,
+        _omit_unpaired_slurs: bool,
     ) -> Result<Vec<u8>> {
         Err(AppError::unsupported(
             "MusicXML unavailable in this engine backend",
@@ -73,8 +74,13 @@ pub trait EngineBackend: Send + Sync {
 }
 
 impl EngineBackend for Engine {
-    fn render_musicxml(&self, snapshot: &SourceSnapshot, context: &RunContext) -> Result<Vec<u8>> {
-        self.export_musicxml(snapshot, context)
+    fn render_musicxml(
+        &self,
+        snapshot: &SourceSnapshot,
+        context: &RunContext,
+        omit_unpaired_slurs: bool,
+    ) -> Result<Vec<u8>> {
+        self.export_musicxml_with_options(snapshot, context, omit_unpaired_slurs)
     }
 
     fn migrate_lilypond(&self, input: &[u8], context: &RunContext) -> Result<ImportReport> {

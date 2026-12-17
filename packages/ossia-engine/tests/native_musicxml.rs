@@ -1499,3 +1499,37 @@ fn exports_marked_fragments_and_inline_signatures() {
         }
     }
 }
+
+#[test]
+#[ignore = "requires native LilyPond 2.26.0"]
+fn optional_slur_recovery_keeps_pairs_and_reports_omissions() {
+    let root = PathBuf::from(std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").unwrap());
+    let work = tempfile::tempdir().unwrap();
+    let run = RunContext::default();
+    let engine = Engine::verify(&root, &work.path().join("scratch"), &run).unwrap();
+    for source in [
+        r#"{ c'4) d'( e') f'( }"#,
+        r#"{ c'4\=1( d'\=2( e'\=1) f'\=3) }"#,
+    ] {
+        let snapshot = SourceSnapshot::new(DocumentId::new(), source.as_bytes().to_vec()).unwrap();
+        assert!(engine.export_musicxml(&snapshot, &run).is_err());
+        let xml = engine
+            .export_musicxml_with_options(&snapshot, &run, true)
+            .unwrap();
+        validate_schema(&xml, work.path(), "slur-recovery");
+        let doc = Document::parse(std::str::from_utf8(&xml).unwrap()).unwrap();
+        assert_eq!(
+            doc.descendants()
+                .filter(|n| n.attribute("name") == Some("ossia:export-warning"))
+                .count(),
+            2
+        );
+        assert_eq!(
+            doc.descendants()
+                .filter(|n| n.has_tag_name("slur"))
+                .map(|n| n.attribute("type").unwrap())
+                .collect::<Vec<_>>(),
+            ["start", "stop"]
+        );
+    }
+}

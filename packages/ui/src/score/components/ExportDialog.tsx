@@ -136,6 +136,7 @@ export function ExportDialog({
     rememberExportSettings(documentId, next);
   }
   const [pageAspects, setPageAspects] = useState<Record<number, number>>({});
+  const [omitUnpairedSlurs, setOmitUnpairedSlurs] = useState(false);
   const [pdfPassword, setPdfPassword] = useState('');
   const [passwordVisible, setPasswordVisible] = useState(false);
   const [versionRender, setVersionRender] = useState<RenderReference | null>(null);
@@ -380,6 +381,7 @@ export function ExportDialog({
         outputDirectory: null,
         crop: null,
         paddingStaffSpaces: null,
+        ...(format === 'musicxml' && omitUnpairedSlurs ? { omitUnpairedSlurs } : {}),
         ...(format === 'midi' && !measureRangeEnabled ? { expandRepeats } : {}),
         audioRange:
           ['midi', 'wav'].includes(format) && measureRangeEnabled
@@ -572,6 +574,16 @@ export function ExportDialog({
               onChange={(event) => updateSettings({ fileName: event.target.value })}
             />
           </label>
+          {format === 'musicxml' && (
+            <label className="export-check" htmlFor="export-omit-unpaired-slurs">
+              <Checkbox
+                id="export-omit-unpaired-slurs"
+                checked={omitUnpairedSlurs}
+                onCheckedChange={(checked) => setOmitUnpairedSlurs(checked === true)}
+              />
+              <span>{t('omitUnpairedSlurs')}</span>
+            </label>
+          )}
           {format === 'midi' && (
             <div className="export-repeat-option">
               <label className="export-check" htmlFor="export-expand-repeats">

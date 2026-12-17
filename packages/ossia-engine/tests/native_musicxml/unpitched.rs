@@ -41,6 +41,7 @@ fn anvil_score(midi: Option<(u8, u8)>) -> Score {
     }
     Score {
         metadata: Default::default(),
+        warnings: vec![],
         meters: [(0, (2, 4))].into(),
         lead_in_ms: 0,
         divisions: 1,

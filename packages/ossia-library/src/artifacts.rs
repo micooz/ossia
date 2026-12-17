@@ -311,7 +311,11 @@ impl Library {
                         "check again with the current engine before generating MusicXML",
                     ));
                 }
-                engine.render_musicxml(&snapshot, context)?
+                engine.render_musicxml(
+                    &snapshot,
+                    context,
+                    request.omit_unpaired_slurs.unwrap_or(false),
+                )?
             }
             OutputFormat::Ly => snapshot.bytes().to_vec(),
             OutputFormat::Svg => {

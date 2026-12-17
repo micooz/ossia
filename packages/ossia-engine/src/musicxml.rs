@@ -26,6 +26,16 @@ impl Engine {
         snapshot: &SourceSnapshot,
         context: &RunContext,
     ) -> Result<Vec<u8>> {
+        self.export_musicxml_with_options(snapshot, context, false)
+    }
+
+    /// Optionally omit orphan slur endpoints and record each omission in XML metadata.
+    pub fn export_musicxml_with_options(
+        &self,
+        snapshot: &SourceSnapshot,
+        context: &RunContext,
+        omit_unpaired_slurs: bool,
+    ) -> Result<Vec<u8>> {
         context.check()?;
         let original = snapshot.source();
         source::validate(original, &self.root, &self.version)?;
@@ -84,7 +94,7 @@ impl Engine {
         }
         let data = fs::read_to_string(path).map_err(io_error)?;
         let notation = events::Notation::read(&data, original, context)?;
-        let score = score::Score::build(notation, original, context)?;
+        let score = score::Score::build(notation, original, context, omit_unpaired_slurs)?;
         let xml = write::encode(&score, context)?;
         context.check()?;
         if xml.len() as u64 > MAX_NOTATION_BYTES {

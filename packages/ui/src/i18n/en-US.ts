@@ -258,6 +258,7 @@ export const enUS = {
   svgDescription: 'Lossless vector image',
   musicXmlDescription: 'Editable sheet music',
   musicXmlBeta: 'Beta',
+  omitUnpairedSlurs: 'Skip unpaired slurs and record warnings in the file',
   musicXmlWarning:
     'MusicXML export is still in beta. Some notation may not convert correctly. Check the score after importing it.',
   wavDescription: 'Lossless audio',
