@@ -134,3 +134,33 @@ fn rejects_invalid_and_out_of_range_measures() {
         ErrorCode::InvalidInput
     );
 }
+
+#[test]
+fn midi_export_visits_each_ending_once_and_never_expands_twice() {
+    use ossia_score::{build_index, build_layout, expand_midi_repeats, SvgPage};
+    let index = build_index(include_str!(
+        "../../../../tests/fixtures/rendered/sequential-variables/score.ly"
+    ));
+    let layout = build_layout(
+        &index,
+        &[SvgPage {
+            page: 1,
+            svg: include_str!("../../../../tests/fixtures/rendered/sequential-variables/score.svg"),
+        }],
+    )
+    .unwrap();
+    let bytes =
+        include_bytes!("../../../../tests/fixtures/rendered/sequential-variables/score.midi");
+    let expanded = expand_midi_repeats(&index, &layout, bytes.to_vec()).unwrap();
+    let midi = parse_midi(&expanded).unwrap();
+    let pitches = midi
+        .tracks
+        .iter()
+        .flat_map(|t| t.notes.iter().map(|n| n.note))
+        .collect::<Vec<_>>();
+    assert_eq!(pitches, [60, 62, 64, 65, 67, 69, 71, 64, 65, 67, 72, 74]);
+    assert_eq!(
+        expand_midi_repeats(&index, &layout, expanded.clone()).unwrap(),
+        expanded
+    );
+}

@@ -3,6 +3,48 @@ use crate::playback::{Fermatas, MeasureTime};
 use crate::{ScoreIndex, ScoreLayout};
 use ossia_types::ScorePlayback;
 
+fn sequence(
+    index: &ScoreIndex,
+    layout: &ScoreLayout,
+    times: &[MeasureTime],
+    ppqn: u64,
+    systems: &[ossia_types::PlaybackSystemSpan],
+) -> Option<Vec<order::Visit>> {
+    if systems.len() != times.len()
+        || systems
+            .iter()
+            .zip(times)
+            .any(|(s, t)| s.measure_start != t.measure || s.measure_end != t.measure)
+    {
+        return None;
+    }
+    let onsets = super::printed_onsets(index, layout, times, ppqn)?;
+    order::parse(index, times.len(), order::MidiOrder::Folded, Some(&onsets))
+}
+
+/// Use MIDI ticks directly, preserving the original performance tempo map.
+pub(in crate::playback) fn tick_runs(
+    index: &ScoreIndex,
+    layout: &ScoreLayout,
+    times: &[MeasureTime],
+    ppqn: u64,
+    spans: &[ossia_types::PlaybackSystemSpan],
+    end_tick: u64,
+) -> Option<Vec<std::ops::Range<u64>>> {
+    let order = sequence(index, layout, times, ppqn, spans)?;
+    let runs = order
+        .chunk_by(|a, b| a.bar + 1 == b.bar)
+        .map(|run| {
+            let first = run[0].bar;
+            let end = times
+                .get(first + run.len())
+                .map_or(end_tick, |bar| bar.start_tick);
+            times[first].start_tick..end
+        })
+        .collect::<Vec<_>>();
+    Some(runs)
+}
+
 /// Repeat the finished performance so that ornaments, pedal releases, holds
 /// and all simultaneous staves share the same jumps as the playhead.
 pub(in crate::playback) fn expand(
@@ -13,20 +55,7 @@ pub(in crate::playback) fn expand(
     fermatas: &Fermatas,
     playback: &mut ScorePlayback,
 ) {
-    if playback.systems.len() != times.len()
-        || playback
-            .systems
-            .iter()
-            .zip(times)
-            .any(|(s, t)| s.measure_start != t.measure || s.measure_end != t.measure)
-    {
-        return;
-    }
-    let Some(onsets) = super::printed_onsets(index, layout, times, ppqn) else {
-        return;
-    };
-    let Some(order) = order::parse(index, times.len(), order::MidiOrder::Folded, Some(&onsets))
-    else {
+    let Some(order) = sequence(index, layout, times, ppqn, &playback.systems) else {
         return;
     };
     let mut systems = Vec::with_capacity(order.len());

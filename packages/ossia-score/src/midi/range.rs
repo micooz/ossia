@@ -125,6 +125,9 @@ fn seconds_at(tick: u64, ppqn: u64, midi: &MidiFile) -> f64 {
     seconds
 }
 
+mod repeats;
+pub(crate) use repeats::repeat_runs;
+
 struct RawMidi {
     format: u16,
     division: u16,

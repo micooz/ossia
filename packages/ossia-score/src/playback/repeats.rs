@@ -5,7 +5,7 @@ use std::collections::{BTreeMap, HashMap};
 
 mod folded;
 mod order;
-pub(super) use folded::expand;
+pub(super) use folded::{expand, tick_runs};
 
 /// Link source offsets to written bars without requiring bar checks in each voice.
 /// Grace events borrow time from the surrounding notes and cannot define a bar.

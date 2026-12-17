@@ -106,6 +106,43 @@ impl PerformanceTiming {
     }
 }
 
+/// Expand only verified folded performances. Keep original MIDI bytes when
+/// no written jumps are needed, including MIDI already unfolded by LilyPond.
+pub fn expand_midi_repeats(
+    index: &ScoreIndex,
+    layout: &ScoreLayout,
+    bytes: Vec<u8>,
+) -> Result<Vec<u8>, AppError> {
+    if index.source_hash != layout.source_hash {
+        return Err(AppError::new(
+            ErrorCode::StaleSelection,
+            "MIDI layout belongs to another source",
+        ));
+    }
+    if !index.source().contains(r"\repeat") {
+        return Ok(bytes);
+    }
+    let midi = crate::parse_midi(&bytes)?;
+    let ppqn = ppqn(&midi)?;
+    let timing = PerformanceTiming::new(index, layout, &midi, ppqn);
+    if timing.visits.is_some() || timing.times.is_empty() {
+        return Ok(bytes);
+    }
+    let times = &timing.times;
+    let spans = system_spans(
+        layout,
+        &midi,
+        ppqn,
+        timing.last_tick,
+        times,
+        crate::is_jianpu_source(index.source()),
+    );
+    let Some(runs) = repeats::tick_runs(index, layout, times, ppqn, &spans, midi.end_tick) else {
+        return Ok(bytes);
+    };
+    crate::midi::repeat_runs(&bytes, &runs)
+}
+
 /// Resolve MIDI measure boundaries in the expressive playback timeline.
 pub fn playback_measure_bounds(
     index: &ScoreIndex,
