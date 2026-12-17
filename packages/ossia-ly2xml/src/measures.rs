@@ -58,7 +58,7 @@ pub(super) fn measure_grid(
 
     let mut result = Vec::new();
     let mut from = 0;
-    let mut number = usize::from(!changes.get(&0).is_some_and(|&(pos, _)| pos < 0));
+    let mut number = usize::from(changes.get(&0).is_none_or(|&(pos, _)| pos >= 0));
     while from < end {
         if result.len() % 1024 == 0 {
             check()?;
