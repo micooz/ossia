@@ -1,27 +1,3 @@
-.export-dialog::backdrop {
-  opacity: 0;
-  transition: opacity 160ms ease;
-}
-.shared-dialog::backdrop {
-  opacity: 0;
-  transition: opacity 160ms ease;
-}
-.shared-dialog[open]::backdrop {
-  opacity: 1;
-}
-@starting-style {
-  .shared-dialog[open]::backdrop {
-    opacity: 0;
-  }
-}
-.export-dialog[open]::backdrop {
-  opacity: 1;
-}
-@starting-style {
-  .export-dialog[open]::backdrop {
-    opacity: 0;
-  }
-}
 .row {
   display: flex;
   align-items: center;
@@ -154,10 +130,10 @@
   .score-controls {
     transition: none;
   }
-  .export-dialog {
-    transition: none;
-  }
-  .shared-dialog {
+  .export-dialog,
+  .export-dialog::backdrop,
+  .shared-dialog,
+  .shared-dialog::backdrop {
     transition: none;
   }
   .confirm-dialog {

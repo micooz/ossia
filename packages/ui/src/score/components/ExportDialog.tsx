@@ -35,6 +35,7 @@ import type {
   Version,
 } from '../../generated/protocol.ts';
 import { useI18n } from '../../i18n.tsx';
+import { cancelDialog, closeDialog } from '../../lib/dialog.ts';
 import { registerDialogFallback } from '../../polyfills.ts';
 import type { DrawingController } from '../hooks/useDrawing.ts';
 import type { Api } from '../utils/api.ts';
@@ -208,7 +209,7 @@ export function ExportDialog({
     if (!element) return;
     registerDialogFallback(element);
     if (!open) {
-      if (element.open) element.close();
+      if (element.open) void closeDialog(element);
       setVersionRender(null);
       return;
     }
@@ -526,20 +527,20 @@ export function ExportDialog({
       ref={dialog}
       className="export-dialog"
       aria-labelledby="export-dialog-title"
+      onClose={onClose}
       onCancel={(event) => {
-        if (exporting) {
-          event.preventDefault();
-          return;
-        }
-        event.preventDefault();
-        onClose();
+        if (exporting) event.preventDefault();
+        else cancelDialog(event);
       }}
     >
       <div className="export-dialog-header">
         <h2 id="export-dialog-title" tabIndex={-1} autoFocus>
           {t('exportDialogTitle')}
         </h2>
-        <ButtonClose disabled={exporting} onClose={onClose} />
+        <ButtonClose
+          disabled={exporting}
+          onClose={() => dialog.current && void closeDialog(dialog.current)}
+        />
       </div>
       <div className="export-dialog-body">
         <nav className="export-formats" aria-label={t('exportFormatHeading')}>
@@ -574,7 +575,9 @@ export function ExportDialog({
           aria-label={t('exportSettings')}
           onSubmit={(event) => {
             event.preventDefault();
-            if (!exporting) void exportFile();
+            if (!exporting && dialog.current?.matches('[open]:not([data-closing])')) {
+              void exportFile();
+            }
           }}
         >
           <label className="export-field" htmlFor="export-file-name">

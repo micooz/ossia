@@ -105,3 +105,54 @@ test('export input remains visible in light and dark themes', async ({ context, 
   }
   expect(colors[0]).not.toBe(colors[1]);
 });
+
+for (const name of ['导出', '乐谱设置', '帮助']) {
+  test(`${name} fades before leaving the top layer without overlay transitions`, async ({
+    context,
+    page,
+    browserName,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    if (browserName === 'chromium') {
+      await context.addInitScript(() => {
+        const supports = CSS.supports.bind(CSS);
+        CSS.supports = (property: string, value?: string) =>
+          property !== 'overlay' &&
+          (value === undefined ? supports(property) : supports(property, value));
+      });
+    }
+    const runtime = await mockScoreRuntime(context);
+    await page.goto(`/scores?documentId=${firstId}`);
+    await page.getByRole('button', { name, exact: true }).click();
+    const dialog = page.getByRole('dialog', { name });
+    await expect(dialog).toHaveCSS('opacity', '1');
+    if (name === '导出') {
+      await expect(dialog.getByRole('button', { name: '导出', exact: true })).toBeEnabled();
+    }
+    const fade = await dialog.evaluateHandle((element, isExport) => {
+      const state = { faded: false };
+      const sample = () => {
+        if (!element.hasAttribute('open')) return;
+        const opacity = Number(getComputedStyle(element).opacity);
+        if (opacity > 0 && opacity < 1) {
+          state.faded = true;
+          // A submit during the exit transition must not start an export.
+          if (isExport) element.querySelector('form')!.requestSubmit();
+        } else requestAnimationFrame(sample);
+      };
+      requestAnimationFrame(sample);
+      return state;
+    }, name === '导出');
+    if (name === '乐谱设置') await page.keyboard.press('Escape');
+    else await dialog.getByRole('button', { name: '关闭' }).click();
+    await expect(dialog).toBeHidden();
+    expect(runtime.outputs).toHaveLength(0);
+    expect(await fade.jsonValue()).toEqual({ faded: true });
+    await expect(page.getByRole('main')).toBeFocused();
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.getByRole('button', { name, exact: true }).click();
+    await expect(dialog).toHaveCSS('transition-duration', '0s');
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+  });
+}

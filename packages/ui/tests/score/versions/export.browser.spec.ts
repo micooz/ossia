@@ -258,6 +258,8 @@ test('export displays actual stage progress and clears it on failure', async ({
   const dialog = page.locator('.export-dialog');
   await dialog.getByRole('button', { name: '导出', exact: true }).click();
   await expect(dialog.getByRole('progressbar', { name: '等待导出' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveJSProperty('open', true);
   phase = 'pages';
   await expect(dialog.getByText('生成页面', { exact: true })).toBeVisible();
   await expect(dialog.getByText('1 / 2', { exact: true })).toBeVisible();

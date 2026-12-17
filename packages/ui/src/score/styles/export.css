@@ -1,16 +1,3 @@
-.export-dialog:not([open]) {
-  display: none;
-}
-.export-dialog[open] {
-  opacity: 1;
-  transform: translateY(0) scale(1);
-}
-@starting-style {
-  .export-dialog[open] {
-    opacity: 0;
-    transform: translateY(8px) scale(0.985);
-  }
-}
 .export-dialog-header {
   flex: 0 0 auto;
   display: flex;

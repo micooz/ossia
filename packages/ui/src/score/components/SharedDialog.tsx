@@ -4,6 +4,7 @@ import { useId, useRef } from 'react';
 
 import { Button } from '../../components/ui/button.tsx';
 import { useI18n } from '../../i18n.tsx';
+import { cancelDialog, closeDialog } from '../../lib/dialog.ts';
 import { registerDialogFallback } from '../../polyfills.ts';
 
 /** Native modal shell shared by the score page's settings and help dialogs. */
@@ -51,6 +52,7 @@ export function SharedDialog({
         ref={dialog}
         className={['shared-dialog', className].filter(Boolean).join(' ')}
         aria-labelledby={titleId}
+        onCancel={cancelDialog}
       >
         <div className="shared-dialog-header">
           <h2 id={titleId} tabIndex={-1} autoFocus>
@@ -60,7 +62,7 @@ export function SharedDialog({
             type="button"
             className="shared-dialog-close"
             aria-label={t('close')}
-            onClick={() => dialog.current?.close()}
+            onClick={() => dialog.current && void closeDialog(dialog.current)}
           >
             <X aria-hidden="true" size={18} />
           </button>
