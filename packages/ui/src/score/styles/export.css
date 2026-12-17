@@ -127,13 +127,14 @@
   overflow-wrap: anywhere;
 }
 .export-musicxml-diagnostics summary {
+  margin-block-start: 0.4rem;
   cursor: pointer;
 }
 .export-musicxml-diagnostics ul {
   max-height: 9rem;
   overflow: auto;
   padding-inline-start: 1.1rem;
-  margin-block: 0.4rem 0;
+  margin-block: 0.4rem;
 }
 .export-musicxml-warning > svg {
   flex: none;

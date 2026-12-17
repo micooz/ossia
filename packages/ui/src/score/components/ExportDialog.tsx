@@ -30,7 +30,7 @@ import type {
   JobProgress,
   OutputBatchOutcome,
   OutputOutcome,
-  Diagnostic,
+  MusicXmlDiagnostic,
   RenderReference,
   Version,
 } from '../../generated/protocol.ts';
@@ -42,6 +42,7 @@ import { readExportSettings, rememberExportSettings } from '../utils/exportSetti
 import type { ExportFormat, ExportSettings } from '../utils/exportSettingsMemory.ts';
 import { loadScorePlayback } from '../utils/renderCache.ts';
 import { DrawingLayer } from './DrawingLayer.tsx';
+import { MusicXmlWarnings } from './MusicXmlWarnings.tsx';
 
 const PNG_QUALITY_MIN = 30;
 const PNG_QUALITY_MAX = 100;
@@ -157,7 +158,7 @@ export function ExportDialog({
   const [measureAttempt, setMeasureAttempt] = useState(0);
   const [exporting, setExporting] = useState(false);
   const [exportProgress, setExportProgress] = useState<JobProgress | null>(null);
-  const [diagnostics, setDiagnostics] = useState<Diagnostic[]>([]);
+  const [diagnostics, setDiagnostics] = useState<MusicXmlDiagnostic[]>([]);
   const [exportError, setExportError] = useState('');
   const versionId = exportVersionId;
   const versionDocumentId = documentId;
@@ -765,18 +766,7 @@ export function ExportDialog({
             {format === 'musicxml' && (
               <>
                 <TriangleAlert aria-hidden="true" size={18} />
-                {diagnostics.length ? (
-                  <details className="export-musicxml-diagnostics">
-                    <summary>{t('musicXmlLosses', { count: diagnostics.length })}</summary>
-                    <ul>
-                      {diagnostics.map(({ message }, index) => (
-                        <li key={index}>{message}</li>
-                      ))}
-                    </ul>
-                  </details>
-                ) : (
-                  <span>{t('musicXmlWarning')}</span>
-                )}
+                <MusicXmlWarnings diagnostics={diagnostics} />
               </>
             )}
           </div>

@@ -457,11 +457,21 @@ test('MusicXML reports conversion warnings and clears them after a clean export'
   let diagnostics = [
     {
       severity: 'warning',
+      kind: 'slur',
       message: 'Omitted an unclosed slur (voice 3, line 2, column 4)',
       position: null,
       rawPosition: null,
     },
   ];
+  diagnostics.push({
+    ...diagnostics[0]!,
+    message: 'Omitted a slur without a note anchor (voice 3, tick 8)',
+  });
+  diagnostics.push({
+    ...diagnostics[0]!,
+    kind: 'terminal-grace',
+    message: 'Kept terminal grace notes without a following attack (voice 3, tick 8)',
+  });
   await context.route('**/api/v1/outputs', (route) =>
     route.fulfill({ json: doneJob('output-test', { format: 'musicxml', diagnostics }) }),
   );
@@ -475,9 +485,16 @@ test('MusicXML reports conversion warnings and clears them after a clean export'
     await pending;
   };
   await download();
-  await dialog.getByText(/有 1 条记谱警告/).click();
+  await expect(dialog.getByText(/已导出/)).toBeVisible();
+  await expect(dialog.getByText(/连奏线不完整/)).toBeVisible();
+  await expect(dialog.getByText(/line 2, column 4/)).not.toBeVisible();
+  await expect(dialog.getByText(/已保留乐句末尾的倚音/)).toBeVisible();
+  await expect(dialog.getByText(/tick 8/).first()).not.toBeVisible();
+  await dialog.getByText('技术详情（3）').click();
   await expect(dialog.getByText(/line 2, column 4/)).toBeVisible();
   diagnostics = [];
   await download();
   await expect(dialog.getByText(/line 2, column 4/)).toHaveCount(0);
+  await expect(dialog.getByText('技术详情')).toHaveCount(0);
+  await expect(dialog.getByText(/连奏线不完整/)).toHaveCount(0);
 });
