@@ -93,7 +93,7 @@ impl Syntax {
         let end = self.close[open]?;
         let mut start = open + 1;
         let mut ranges = Vec::new();
-        for i in start..end {
+        for i in open + 1..end {
             if self.depth[i] == self.depth[open] + 1 && self.tokens[i].command() == Some("\\") {
                 if i == start {
                     return None;
@@ -214,8 +214,8 @@ pub(crate) fn region(
         let t = &tokens[i];
         t.mode != Mode::Text
             && t.command().is_some_and(|cmd| {
-                !crate::pitch::known_command(cmd)
-                    && !matches!(
+                !(crate::pitch::known_command(cmd)
+                    || matches!(
                         cmd,
                         "markup"
                             | "normal-text"
@@ -229,14 +229,14 @@ pub(crate) fn region(
                             | "appoggiatura"
                             | "slashedGrace"
                     )
-                    && !(i > rhs
+                    || (i > rhs
                         && tokens[i - 1].command() == Some("markup")
                         && crate::lexer::text_command(cmd)
                         && tokens
                             .get(i + 1)
                             .is_some_and(|arg| arg.kind == TokenKind::String))
-                    && !crate::pitch::safe_stem_direction_alias(source, cmd)
-                    && !decorations.contains(cmd)
+                    || crate::pitch::safe_stem_direction_alias(source, cmd)
+                    || decorations.contains(cmd))
             })
     }) {
         reason.get_or_insert("unresolved music command or variable".into());
