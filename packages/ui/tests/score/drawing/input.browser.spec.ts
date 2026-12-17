@@ -410,3 +410,136 @@ test('drawing locks wheel pan and zoom only while the pointer is down', async ({
   await page.mouse.wheel(0, 120);
   await expect.poll(async () => (await host.boundingBox())!.y).toBeLessThan(box.y - 50);
 });
+
+test('cancelled touch discards the preview and still allows finger drawing', async ({
+  context,
+  page,
+}) => {
+  const runtime = await mockScoreRuntime(context);
+  await page.goto(`/scores?documentId=${firstId}`);
+  await page.getByRole('button', { name: '画笔', exact: true }).click();
+  await expect(page.getByRole('button', { name: '仅用触控笔绘制' })).toHaveCount(0);
+  const box = (await page.locator('.page-host').first().boundingBox())!;
+  const point = { x: box.x + box.width * 0.4, y: box.y + box.height * 0.3, id: 1 };
+  const cdp = await context.newCDPSession(page);
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] });
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchCancel', touchPoints: [] });
+  const dot = { ...point, x: point.x + 60 };
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [dot] });
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await expect
+    .poll(() => runtime.drawings.get(firstId)?.strokes.at(-1)?.points[0]?.x)
+    .toBeCloseTo(0.4 + 60 / box.width, 3);
+  expect(runtime.drawings.get(firstId)?.strokes).toHaveLength(1);
+  await page.getByRole('button', { name: '橡皮擦', exact: true }).click();
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [dot] });
+  await expect(page.locator('.score-freehand-layer circle')).toHaveCount(0);
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchCancel', touchPoints: [] });
+  await expect(page.locator('.score-freehand-layer circle')).toHaveCount(1);
+});
+
+test.describe('touchscreen drawing tools', () => {
+  test.use({ hasTouch: true });
+  test('enabling stylus-only mode discards a touch already on the score', async ({
+    context,
+    page,
+  }) => {
+    await mockScoreRuntime(context);
+    await page.goto(`/scores?documentId=${firstId}`);
+    await page.getByRole('button', { name: '画笔', exact: true }).click();
+    const box = (await page.locator('.page-host').first().boundingBox())!;
+    const cdp = await context.newCDPSession(page);
+    await cdp.send('Input.dispatchTouchEvent', {
+      type: 'touchStart',
+      touchPoints: [{ x: box.x + box.width * 0.4, y: box.y + box.height * 0.3, id: 1 }],
+    });
+    const dot = page.locator('.score-freehand-layer circle');
+    await expect(dot).toHaveCount(1);
+    const option = page.getByRole('button', { name: '仅用触控笔绘制' });
+    await option.press('Space');
+    await expect(option).toHaveAttribute('aria-pressed', 'true');
+    await expect(dot).toHaveCount(0);
+    await expect(page.locator('.score-pen-indicator')).toHaveCount(0);
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await expect(dot).toHaveCount(0);
+  });
+
+  test('stylus-only drawing ignores stray touches, preserves pen dots and restores pinch after writing', async ({
+    context,
+    page,
+  }) => {
+    const runtime = await mockScoreRuntime(context);
+    await page.goto(`/scores?documentId=${firstId}`);
+    const pen = page.getByRole('button', { name: '画笔', exact: true });
+    await pen.click();
+    const option = page.getByRole('button', { name: '仅用触控笔绘制' });
+    await expect(option).toHaveAttribute('aria-pressed', 'false');
+    await option.tap();
+    await expect(page.getByText('仅允许触控笔绘制和擦除')).toBeVisible();
+    await page.reload();
+    await pen.click();
+    await expect(option).toHaveAttribute('aria-pressed', 'true');
+    const host = page.locator('.page-host').first();
+    const bounds = (await host.boundingBox())!;
+    const x = Math.round(bounds.x + bounds.width * 0.4);
+    const y = Math.round(bounds.y + bounds.height * 0.3);
+    const cdp = await context.newCDPSession(page);
+    const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', ...positions: number[]) =>
+      cdp.send('Input.dispatchTouchEvent', {
+        type,
+        touchPoints: positions.map((position, i) => ({ x: position, y, id: i + 1 })),
+      });
+    await touch('touchStart', x + 50);
+    await touch('touchEnd');
+    await touch('touchStart', x + 50);
+    await touch('touchMove', x + 100);
+    await cdp.send('Input.dispatchMouseEvent', {
+      type: 'mousePressed',
+      x,
+      y,
+      button: 'left',
+      buttons: 1,
+      clickCount: 1,
+      pointerType: 'pen',
+    });
+    await touch('touchMove', x + 150);
+    await cdp.send('Input.dispatchMouseEvent', {
+      type: 'mouseReleased',
+      x,
+      y,
+      button: 'left',
+      buttons: 0,
+      clickCount: 1,
+      pointerType: 'pen',
+    });
+    await touch('touchMove', x + 180);
+    await touch('touchEnd');
+    await expect
+      .poll(() => runtime.drawings.get(firstId)?.strokes.at(-1)?.points[0]?.x)
+      .toBeCloseTo(0.4, 2);
+    expect(runtime.drawings.get(firstId)?.strokes).toHaveLength(1);
+    expect(runtime.drawings.get(firstId)?.strokes[0]?.points).toHaveLength(1);
+    expect(await host.boundingBox()).toEqual(bounds);
+    await page.getByRole('button', { name: '橡皮擦', exact: true }).click();
+    await expect(option).toHaveCount(0);
+    await expect(page.locator('.score-drawing-options button')).toHaveCount(4);
+    await touch('touchStart', x);
+    await touch('touchEnd');
+    await touch('touchStart', x - 40, x + 40);
+    await touch('touchMove', x - 80, x + 80);
+    await touch('touchEnd');
+    await expect
+      .poll(async () => (await host.boundingBox())!.width)
+      .toBeGreaterThan(bounds.width * 1.5);
+    await expect(page.locator('.score-freehand-layer circle')).toHaveCount(1);
+    const zoomed = (await host.boundingBox())!;
+    await touch('touchStart', x - 40, x + 40);
+    await touch('touchMove', x - 90, x - 10);
+    await touch('touchEnd');
+    await expect.poll(async () => (await host.boundingBox())!.x).toBeLessThan(zoomed.x - 40);
+    await pen.tap();
+    await option.tap();
+    await expect(option).toHaveAttribute('aria-pressed', 'false');
+    await expect(page.getByText('已允许手指绘制和擦除')).toBeVisible();
+  });
+});

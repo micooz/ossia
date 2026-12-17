@@ -1,6 +1,7 @@
 import {
   LoaderCircle,
   Eraser,
+  Hand,
   Maximize2,
   Minimize2,
   Pause,
@@ -51,6 +52,8 @@ export function ScoreFeatureToolbar({
   sizingMode,
   onDrawingMode,
   drawingAvailable,
+  stylusOnly,
+  onStylusOnly,
   penSize,
   eraserSize,
   onPenSize,
@@ -78,6 +81,8 @@ export function ScoreFeatureToolbar({
   sizingMode: DrawingMode;
   onDrawingMode: (mode: DrawingMode) => void;
   drawingAvailable: boolean;
+  stylusOnly: boolean;
+  onStylusOnly: (enabled: boolean) => void;
   penSize: number;
   eraserSize: number;
   onPenSize: (size: number) => void;
@@ -277,23 +282,39 @@ export function ScoreFeatureToolbar({
       )}
       {!tempoOpen && sizingMode && drawingAvailable && (
         <div className="score-drawing-options">
-          <div
-            className="score-drawing-sizes"
-            role="group"
-            aria-label={sizingMode === 'pen' ? t('drawingPenSize') : t('drawingEraserSize')}
-          >
-            {(sizingMode === 'pen' ? PEN_SIZES : ERASER_SIZES).map((size, index) => (
+          <div className="score-drawing-tools">
+            <div
+              className="score-drawing-sizes"
+              role="group"
+              aria-label={sizingMode === 'pen' ? t('drawingPenSize') : t('drawingEraserSize')}
+            >
+              {(sizingMode === 'pen' ? PEN_SIZES : ERASER_SIZES).map((size, index) => (
+                <button
+                  key={size}
+                  type="button"
+                  className="score-drawing-size"
+                  aria-label={`${sizingMode === 'pen' ? t('drawingPenSize') : t('drawingEraserSize')} ${index + 1}`}
+                  aria-pressed={(sizingMode === 'pen' ? penSize : eraserSize) === size}
+                  onClick={() => (sizingMode === 'pen' ? onPenSize(size) : onEraserSize(size))}
+                >
+                  <span style={{ width: 4 + index * 4, height: 4 + index * 4 }} />
+                </button>
+              ))}
+            </div>
+            {sizingMode === 'pen' && navigator.maxTouchPoints > 0 && (
               <button
-                key={size}
                 type="button"
-                className="score-drawing-size"
-                aria-label={`${sizingMode === 'pen' ? t('drawingPenSize') : t('drawingEraserSize')} ${index + 1}`}
-                aria-pressed={(sizingMode === 'pen' ? penSize : eraserSize) === size}
-                onClick={() => (sizingMode === 'pen' ? onPenSize(size) : onEraserSize(size))}
+                className="score-stylus-only"
+                aria-label={t('drawingStylusOnly')}
+                title={t('drawingStylusOnly')}
+                aria-pressed={stylusOnly}
+                onClick={() => onStylusOnly(!stylusOnly)}
               >
-                <span style={{ width: 4 + index * 4, height: 4 + index * 4 }} />
+                <Hand aria-hidden="true" size={18}>
+                  {stylusOnly && <path d="M2 2l20 20" />}
+                </Hand>
               </button>
-            ))}
+            )}
           </div>
           {sizingMode === 'pen' && (
             <div className="score-drawing-colors" role="group" aria-label={t('drawingColor')}>

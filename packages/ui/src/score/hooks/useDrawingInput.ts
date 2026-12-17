@@ -28,6 +28,7 @@ export function useDrawingInput(
   penSize: number,
   eraserSize: number,
   color: DrawingColor,
+  stylusOnly: boolean,
 ) {
   const active = useRef<Session | null>(null);
   const touches = useRef(new Set<number>());
@@ -48,11 +49,14 @@ export function useDrawingInput(
         y: last.y + ((next.y - last.y) * i) / steps,
       });
   };
+  const clearSession = useCallback(() => {
+    active.current = null;
+    setPreview(null);
+  }, []);
   const finish = useCallback(() => {
     const session = active.current;
     if (!session || !controller) return;
-    active.current = null;
-    setPreview(null);
+    clearSession();
     const { page, width, points, aspect, erase, color } = session;
     if (erase) {
       controller.edit((strokes) =>
@@ -62,20 +66,20 @@ export function useDrawingInput(
       const stroke = { page, width, points, color };
       controller.edit((strokes) => [...strokes, stroke]);
     }
-  }, [controller]);
+  }, [clearSession, controller]);
   const down = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (!mode || !controller?.ready || event.button !== 0) return 'normal';
     const session = active.current;
     if (session?.pointerType === 'pen' && event.pointerType === 'touch') return 'ignore';
     let resetGesture = false;
     if (event.pointerType === 'pen' && (session?.pointerType === 'touch' || touches.current.size)) {
-      active.current = null;
-      setPreview(null);
+      clearSession();
       touches.current.clear();
       resetGesture = true;
     }
     if (event.pointerType === 'touch') {
       touches.current.add(event.pointerId);
+      if (stylusOnly) return 'normal';
       if (touches.current.size > 1) {
         if (session?.pointerType === 'touch') {
           const first = session.points[0]!;
@@ -88,8 +92,7 @@ export function useDrawingInput(
           );
           if (moved) finish();
           else {
-            active.current = null;
-            setPreview(null);
+            clearSession();
           }
         }
         return 'normal';
@@ -151,8 +154,13 @@ export function useDrawingInput(
     touches.current.delete(event.pointerId);
     if (active.current?.pointerType === 'pen' && event.pointerType === 'touch') return true;
     if (active.current?.pointerId === event.pointerId) {
-      if (event.type === 'pointerup') appendPoint(active.current, event.clientX, event.clientY);
-      finish();
+      if (event.type === 'pointerup') {
+        appendPoint(active.current, event.clientX, event.clientY);
+        finish();
+      } else {
+        // Cancellation and unexpected capture loss invalidate the preview, including erasures.
+        clearSession();
+      }
     }
     return false;
   };
@@ -169,5 +177,5 @@ export function useDrawingInput(
       { page: preview.page, width: preview.width, points: preview.points, color: preview.color },
     ];
   }
-  return { active, down, move, up, strokes: displayed as DrawingStroke[] };
+  return { active, clearSession, down, move, up, strokes: displayed as DrawingStroke[] };
 }

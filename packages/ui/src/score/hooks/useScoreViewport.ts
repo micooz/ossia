@@ -48,6 +48,7 @@ interface ViewportOptions {
   viewKey: string | undefined;
   initialPan: ScoreViewPan;
   panEnabled: boolean;
+  twoFingerPanOnly?: boolean;
   drawingActive?: RefObject<unknown>;
 }
 
@@ -73,6 +74,7 @@ export function useScoreViewport({
   viewKey,
   initialPan,
   panEnabled,
+  twoFingerPanOnly,
   drawingActive,
 }: ViewportOptions) {
   const viewport = useRef<HTMLDivElement>(null);
@@ -269,7 +271,7 @@ export function useScoreViewport({
         const point = { x: event.clientX, y: event.clientY };
         touchPointers.current.set(event.pointerId, point);
         if (touchPointers.current.size === 1) {
-          if (drawingActive?.current) return;
+          if (drawingActive?.current || twoFingerPanOnly) return;
           drag.current = {
             pointerId: event.pointerId,
             ...point,
@@ -298,7 +300,7 @@ export function useScoreViewport({
       node.setPointerCapture(event.pointerId);
       setDragging(true);
     },
-    [drawingActive, panEnabled, startPinch],
+    [drawingActive, panEnabled, startPinch, twoFingerPanOnly],
   );
 
   const handlePointerMove = useCallback(
@@ -356,7 +358,7 @@ export function useScoreViewport({
         if (touchPointers.current.size === 1) {
           const [pointerId, point] = touchPointers.current.entries().next().value ?? [];
           pinch.current = null;
-          if (pointerId !== undefined && point) {
+          if (!twoFingerPanOnly && pointerId !== undefined && point) {
             drag.current = {
               pointerId,
               ...point,
@@ -380,7 +382,7 @@ export function useScoreViewport({
         event.currentTarget.releasePointerCapture(event.pointerId);
       }
     },
-    [startPinch],
+    [startPinch, twoFingerPanOnly],
   );
 
   const handlePointerUp = useCallback(
@@ -435,6 +437,7 @@ export function useScoreViewport({
     gesture: {
       resetDirectPointers: () => {
         touchPointers.current.clear();
+        safariGesture.current = null;
         drag.current = null;
         pinch.current = null;
         setDragging(false);

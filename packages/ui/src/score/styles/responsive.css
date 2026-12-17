@@ -131,6 +131,7 @@
     min-inline-size: 44px;
     min-block-size: 44px;
   }
+  .score-stylus-only,
   .score-drawing-size {
     inline-size: 44px;
     block-size: 44px;

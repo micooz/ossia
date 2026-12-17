@@ -89,6 +89,7 @@
   box-shadow: 0 4px 16px rgb(0 0 0 / 16%);
   z-index: 10;
 }
+.score-drawing-tools,
 .score-drawing-sizes,
 .score-drawing-colors {
   display: flex;
@@ -119,6 +120,7 @@
   outline: 2px solid currentColor;
   outline-offset: 3px;
 }
+.score-stylus-only,
 .score-drawing-size {
   inline-size: 36px;
   block-size: 36px;
@@ -129,6 +131,13 @@
   border: 0;
   border-radius: 50%;
   background: transparent;
+}
+.score-stylus-only {
+  color: var(--topbar-muted);
+}
+.score-stylus-only[aria-pressed='true'] {
+  background: var(--feature-active-bg);
+  color: var(--feature-active-fg);
 }
 .score-drawing-size[aria-pressed='true'] {
   background: var(--topbar-group-bg);

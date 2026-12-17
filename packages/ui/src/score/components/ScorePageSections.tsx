@@ -267,6 +267,7 @@ interface ScoreWorkspaceProps {
   featureToolbar: ReactNode;
   drawing: DrawingController;
   drawingMode: DrawingMode;
+  stylusOnly: boolean;
   penSize: number;
   eraserSize: number;
   penColor: DrawingColor;
@@ -310,6 +311,7 @@ export function ScoreWorkspace({
   featureToolbar,
   drawing,
   drawingMode,
+  stylusOnly,
   penSize,
   eraserSize,
   penColor,
@@ -430,6 +432,7 @@ export function ScoreWorkspace({
               onPanChange={onPan}
               drawing={drawing}
               drawingMode={drawingMode}
+              stylusOnly={stylusOnly}
               penSize={penSize}
               eraserSize={eraserSize}
               penColor={penColor}
@@ -468,6 +471,7 @@ export function ScoreWorkspace({
             onPanChange={onPan}
             drawing={drawing}
             drawingMode={drawingMode}
+            stylusOnly={stylusOnly}
             penSize={penSize}
             eraserSize={eraserSize}
             penColor={penColor}

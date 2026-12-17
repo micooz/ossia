@@ -109,6 +109,13 @@ function ScoreApp({
   const [annotationMode, setAnnotationMode] = useState(false);
   const [drawingMode, setDrawingMode] = useState<DrawingMode>(null);
   const [drawingModifier, setDrawingModifier] = useState(false);
+  const [stylusOnly, setStylusOnly] = useState(() => {
+    try {
+      return localStorage.getItem('ossia:stylus-only') === 'true';
+    } catch {
+      return false;
+    }
+  });
   const [penSize, setPenSize] = useState(() => savedDrawingSize('ossia:pen-size', PEN_SIZES, 4));
   const [eraserSize, setEraserSize] = useState(() =>
     savedDrawingSize('ossia:eraser-size', ERASER_SIZES, 20),
@@ -123,13 +130,14 @@ function ScoreApp({
   });
   useEffect(() => {
     try {
+      localStorage.setItem('ossia:stylus-only', String(stylusOnly));
       localStorage.setItem('ossia:pen-size', String(penSize));
       localStorage.setItem('ossia:eraser-size', String(eraserSize));
       localStorage.setItem('ossia:pen-color', penColor);
     } catch {
       // Keep the selected settings for this session when storage is unavailable.
     }
-  }, [penSize, eraserSize, penColor]);
+  }, [penSize, eraserSize, penColor, stylusOnly]);
   const [leftZoom, setLeftZoom] = useState(100);
   const [rightZoom, setRightZoom] = useState(100);
   const [confirm, setConfirm] = useState<RestoreConfirmation | null>(null);
@@ -538,10 +546,15 @@ function ScoreApp({
         setDrawingMode(mode);
       }}
       drawingAvailable={drawingAvailable}
+      stylusOnly={stylusOnly}
       penSize={penSize}
       eraserSize={eraserSize}
       penColor={penColor}
       onPenColor={setPenColor}
+      onStylusOnly={(enabled) => {
+        setStylusOnly(enabled);
+        toast.show(enabled ? t('drawingStylusEnabled') : t('drawingTouchEnabled'));
+      }}
       onPenSize={setPenSize}
       onEraserSize={setEraserSize}
     />
@@ -609,6 +622,7 @@ function ScoreApp({
         featureToolbar={fullscreen.active ? featureToolbar : null}
         drawing={drawing}
         drawingMode={activeDrawingMode}
+        stylusOnly={stylusOnly}
         penSize={penSize}
         eraserSize={eraserSize}
         penColor={penColor}

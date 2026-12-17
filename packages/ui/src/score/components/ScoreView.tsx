@@ -78,6 +78,7 @@ interface Props {
   onPanChange?: (x: number, y: number) => void;
   drawing?: DrawingController;
   drawingMode?: DrawingMode;
+  stylusOnly?: boolean;
   penSize?: number;
   eraserSize?: number;
   penColor?: DrawingColor;
@@ -121,6 +122,7 @@ export function ScoreView({
   onPanChange,
   drawing,
   drawingMode = null,
+  stylusOnly = false,
   penSize = 4,
   eraserSize = 20,
   penColor = DEFAULT_PEN_COLOR,
@@ -136,15 +138,29 @@ export function ScoreView({
   );
   const pageHosts = useRef(new Map<number, HTMLDivElement>());
   const canvasRef = useRef<HTMLDivElement>(null);
-  const drawingInput = useDrawingInput(drawing, drawingMode, penSize, eraserSize, penColor);
+  const drawingInput = useDrawingInput(
+    drawing,
+    drawingMode,
+    penSize,
+    eraserSize,
+    penColor,
+    stylusOnly,
+  );
   const locatedPlayhead =
     loop?.range && playhead && !playheadElementIds.size
       ? { span: loop.range.first, x: loop.range.first.x0 }
       : lastPlayhead;
   const [drawingPointer, setDrawingPointer] = useState<{ x: number; y: number } | null>(null);
+  const { active, clearSession } = drawingInput;
+  useLayoutEffect(() => {
+    if (stylusOnly && active.current?.pointerType === 'touch') {
+      clearSession();
+      setDrawingPointer(null);
+    }
+  }, [active, clearSession, stylusOnly]);
   const updateDrawingPointer = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (!drawingMode) return;
-    const session = drawingInput.active.current;
+    const session = active.current;
     if (event.pointerType === 'touch' && !session) {
       setDrawingPointer(null);
       return;
@@ -174,7 +190,8 @@ export function ScoreView({
     viewKey,
     initialPan,
     panEnabled: !annotate,
-    drawingActive: drawingInput.active,
+    twoFingerPanOnly: !!drawingMode && stylusOnly,
+    drawingActive: active,
   });
   useEffect(() => {
     const node = viewport.current;
@@ -545,7 +562,7 @@ export function ScoreView({
           if (!drawingInput.up(event)) gesture.onPointerCancel(event);
         }}
         onPointerLeave={() => {
-          if (!drawingInput.active.current) setDrawingPointer(null);
+          if (!active.current) setDrawingPointer(null);
         }}
       >
         {!ready ? (
