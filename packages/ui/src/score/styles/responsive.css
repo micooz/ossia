@@ -5,13 +5,6 @@
   gap: 0.6rem;
 }
 @media (max-width: 900px) {
-  .compare {
-    grid-template-columns: minmax(0, 1fr);
-    overflow: auto;
-  }
-  .compare-pane {
-    min-block-size: 70dvh;
-  }
   .export-dialog-body {
     grid-template-columns: minmax(0, 1fr);
     overflow: auto;

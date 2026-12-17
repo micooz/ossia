@@ -1,150 +1,249 @@
-import type { SelectionTarget, RenderReference, Version } from '../../generated/protocol.ts';
+import { ChevronLeft, ChevronRight, RotateCcw } from 'lucide-react';
+import { useCallback, useLayoutEffect, useRef, useState } from 'react';
+
+import { Button } from '../../components/ui/button.tsx';
+import type { RenderReference } from '../../generated/protocol.ts';
 import { useI18n } from '../../i18n.tsx';
-import type { DrawingController } from '../hooks/useDrawing.ts';
-import { useVersionRender } from '../hooks/useVersionRender.ts';
+import type { ComparisonSession, ComparisonOverlay } from '../hooks/useComparison.ts';
+import { useComparisonMemory } from '../hooks/useComparisonMemory.ts';
 import type { Api } from '../utils/api.ts';
-import type { ScoreLayout } from '../utils/scoreLayout.ts';
+import type { ComparisonPaneView } from '../utils/comparisonMemory.ts';
+import {
+  BASE_PAGE_WIDTH,
+  CANVAS_PADDING,
+  clampZoom,
+  type ScoreLayout,
+} from '../utils/scoreLayout.ts';
 import { ScoreLoading } from './ScoreLoading.tsx';
 import { ScoreView } from './ScoreView.tsx';
 
-function VersionScore({
-  api,
-  documentId,
-  versionId,
-  layout,
-  onLayoutChange,
-  zoom,
-  onZoomChange,
-  drawing,
-}: {
+interface Props {
   api: Api;
-  documentId: string;
-  versionId: string;
+  session: ComparisonSession;
+  draftHint: string;
+  pending: boolean;
   layout: ScoreLayout;
-  onLayoutChange: (layout: ScoreLayout) => void;
-  zoom: number;
-  onZoomChange: (zoom: number) => void;
-  drawing: DrawingController;
-}) {
-  const { t } = useI18n();
-  const { render, error } = useVersionRender(api, documentId, versionId);
-  return error ? (
-    <p className="error" role="alert">
-      {error}
-    </p>
-  ) : render ? (
-    <ScoreView
-      api={api}
-      render={render}
-      layout={layout}
-      onLayoutChange={onLayoutChange}
-      zoom={zoom}
-      onZoomChange={onZoomChange}
-      drawing={drawing}
-    />
-  ) : (
-    <ScoreLoading label={t('loadingHistoryScore')} />
-  );
 }
 
-export function CompareView({
+function Pane({
   api,
-  documentId,
-  versions,
-  leftVersionId,
-  rightVersionId,
-  currentRender,
-  layout,
-  onLayoutChange,
-  leftZoom,
-  onLeftZoom,
-  rightZoom,
-  onRightZoom,
-  selected,
-  selectable,
-  onSelect,
-  onPoint,
-  drawing,
+  label,
+  summary,
+  render,
+  history,
+  pending,
+  zoom,
+  onZoomChange,
+  zoomAnchors,
+  side,
+  saveView,
+  initialPan,
+  initialLayout,
+  comparison,
 }: {
   api: Api;
-  documentId: string;
-  versions: Version[];
-  leftVersionId: string | null;
-  rightVersionId: string;
-  currentRender: RenderReference | null;
-  layout: ScoreLayout;
-  onLayoutChange: (layout: ScoreLayout) => void;
-  leftZoom: number;
-  onLeftZoom: (zoom: number) => void;
-  rightZoom: number;
-  onRightZoom: (zoom: number) => void;
-  selected: SelectionTarget[];
-  selectable: boolean;
-  onSelect: (target: SelectionTarget, linked?: SelectionTarget[]) => void;
-  onPoint: (page: number, x: number, y: number) => void;
-  drawing: DrawingController;
+  label: string;
+  summary: string;
+  render: RenderReference | null;
+  history: ComparisonSession['left']['history'];
+  pending: boolean;
+  zoom: number;
+  onZoomChange: (zoom: number) => void;
+  zoomAnchors: Set<() => void>;
+  side: 'left' | 'right';
+  saveView: ReturnType<typeof useComparisonMemory>;
+  initialPan?: ComparisonPaneView;
+  initialLayout: ScoreLayout;
+  comparison?: ComparisonOverlay;
 }) {
   const { t } = useI18n();
-  const leftVersion = versions.find((version) => version.versionId === leftVersionId);
-  const rightVersion = versions.find((version) => version.versionId === rightVersionId);
+  const [layout, setLayout] = useState(initialLayout);
+  const onPan = useCallback(
+    (x: number, y: number) => saveView(side, { layout, x, y }),
+    [layout, side, saveView],
+  );
   return (
-    <section className="compare" aria-label={t('compareTitle')}>
-      <div className="compare-pane">
-        <div className="pane-bar">
-          <strong>{leftVersion ? `${t('version')} ${leftVersion.seq}` : t('currentScore')}</strong>
-        </div>
-        <div className="pane-body">
-          {leftVersionId ? (
-            <VersionScore
-              api={api}
-              documentId={documentId}
-              versionId={leftVersionId}
-              layout={layout}
-              onLayoutChange={onLayoutChange}
-              zoom={leftZoom}
-              onZoomChange={onLeftZoom}
-              drawing={drawing}
-            />
-          ) : currentRender ? (
-            <ScoreView
-              api={api}
-              render={currentRender}
-              layout={layout}
-              onLayoutChange={onLayoutChange}
-              zoom={leftZoom}
-              onZoomChange={onLeftZoom}
-              drawing={drawing}
-              selected={selected}
-              selectable={selectable}
-              onSelect={onSelect}
-              onPoint={onPoint}
-            />
-          ) : (
-            <p className="score-loading">{t('noRenderTitle')}</p>
-          )}
-        </div>
+    <section className="compare-pane" aria-label={label}>
+      <div className="pane-bar">
+        <strong>{label}</strong>
+        <span className="pane-summary">{summary}</span>
+        {render && zoom > 0 && <span className="pane-zoom">{Math.round(zoom)}%</span>}
       </div>
-      <div className="compare-pane">
-        <div className="pane-bar">
-          <strong>
-            {rightVersion ? `${t('version')} ${rightVersion.seq}` : t('loadingHistoryScore')}
-          </strong>
-        </div>
-        <div className="pane-body">
-          <VersionScore
+      <div className="pane-body">
+        {history.error ? (
+          <p role="alert" className="comparison-error">
+            <span>{history.error}</span>
+            <button type="button" onClick={history.retry}>
+              {t('retry')}
+            </button>
+          </p>
+        ) : render && zoom > 0 ? (
+          <ScoreView
             api={api}
-            documentId={documentId}
-            versionId={rightVersionId}
+            render={render}
+            zoom={zoom}
+            onZoomChange={onZoomChange}
+            zoomAnchors={zoomAnchors}
             layout={layout}
-            onLayoutChange={onLayoutChange}
-            zoom={rightZoom}
-            onZoomChange={onRightZoom}
-            drawing={drawing}
+            onLayoutChange={setLayout}
+            initialPan={initialPan}
+            restoreComparisonPan={!!initialPan}
+            onPanChange={onPan}
+            comparison={comparison}
           />
-        </div>
+        ) : history.loading ? (
+          <ScoreLoading label={t('loadingHistoryScore')} />
+        ) : (
+          <p role="status" className="score-loading">
+            {t(pending ? 'waitingRender' : 'noRenderTitle')}
+          </p>
+        )}
       </div>
     </section>
   );
 }
 
-export { VersionScore };
+/** Both panes share a scale while preserving their own pan and page layout. */
+export function CompareView({ api, session, draftHint, pending, layout }: Props) {
+  const { t } = useI18n();
+  const container = useRef<HTMLDivElement>(null);
+  const [zoom, setZoom] = useState(0);
+  const [zoomAnchors] = useState(() => new Set<() => void>());
+  const changeZoom = useCallback(
+    (next: number) => {
+      if (next === zoom) return;
+      for (const capture of zoomAnchors) capture();
+      setZoom(next);
+    },
+    [zoomAnchors, zoom],
+  );
+  const { data, active, resume } = session;
+  const saveView = useComparisonMemory(session, zoom);
+  const [restoreOffsets] = useState(
+    () => resume?.width === window.innerWidth && resume.height === window.innerHeight,
+  );
+  useLayoutEffect(() => {
+    const root = container.current;
+    if (!root) return;
+    // Sample once. Later resizes must not undo manual zoom in either pane.
+    const width = Math.min(...Array.from(root.children, (node) => node.clientWidth));
+    setZoom(
+      resume?.zoom ??
+        clampZoom(
+          Math.min(100, Math.floor(((width - 2 * CANVAS_PADDING) * 100) / BASE_PAGE_WIDTH)),
+        ),
+    );
+  }, []);
+  const pane = (side: 'left' | 'right') => {
+    const { version, render, history, current } = session[side];
+    const label = version
+      ? current
+        ? t('currentVersion', { seq: version.seq })
+        : `${t('version')} ${version.seq}`
+      : t('currentDraft');
+    return (
+      <Pane
+        key={`${side}:${render?.renderKey}`}
+        label={label}
+        summary={version ? version.summary || version.origin : draftHint}
+        api={api}
+        render={render}
+        history={history}
+        pending={pending}
+        zoom={zoom}
+        onZoomChange={changeZoom}
+        zoomAnchors={zoomAnchors}
+        side={side}
+        saveView={saveView}
+        initialPan={restoreOffsets ? resume?.[side] : undefined}
+        initialLayout={resume?.[side].layout ?? layout}
+        comparison={
+          data ? { marks: data.sides[side], focus: data.targets[active]?.[side] } : undefined
+        }
+      />
+    );
+  };
+  return (
+    <section className="score-workspace" aria-label={t('compareTitle')}>
+      <div className="compare" ref={container}>
+        {pane('left')}
+        {pane('right')}
+      </div>
+    </section>
+  );
+}
+
+/** Navigate changes without taking a second row away from the scores. */
+export function ComparisonNavigation({ session }: { session: ComparisonSession }) {
+  const { t } = useI18n();
+  const { data, active, count, setPosition, error, retry, reset } = session;
+  // Each pane owns its loading, unavailable and failure messages.
+  if (!session.left.render || !session.right.render) return null;
+  if (error)
+    return (
+      <div role="alert" className="comparison-error">
+        <span>{error}</span>
+        <button type="button" onClick={retry}>
+          {t('retry')}
+        </button>
+      </div>
+    );
+  if (!data || !count) {
+    const message = !data
+      ? 'loading'
+      : data.unavailable
+        ? 'unavailableComparison'
+        : data.partial
+          ? 'partialComparison'
+          : 'noChanges';
+    return (
+      <span className="comparison-status" role="status">
+        {t(message)}
+      </span>
+    );
+  }
+  const { change: target } = data.targets[active]!;
+  const range = target.kind === 'leftOnly' ? target.left : target.right;
+  return (
+    <div className="comparison-actions" role="group" aria-label={t('compareTitle')}>
+      <Button
+        variant="ghost"
+        size="icon"
+        aria-label={t('previousChange')}
+        title={t('previousChange')}
+        disabled={!active}
+        onClick={() => setPosition(active - 1)}
+      >
+        <ChevronLeft size={18} />
+      </Button>
+      <span className="change-progress" aria-live="polite" title={t('changeCount', { count })}>
+        {active + 1} / {count}
+      </span>
+      <Button
+        variant="ghost"
+        size="icon"
+        aria-label={t('nextChange')}
+        title={t('nextChange')}
+        disabled={active + 1 >= count}
+        onClick={() => setPosition(active + 1)}
+      >
+        <ChevronRight size={18} />
+      </Button>
+      <Button
+        variant="ghost"
+        size="icon"
+        aria-label={t('realignScores')}
+        title={t('realignScores')}
+        onClick={reset}
+      >
+        <RotateCcw size={16} />
+      </Button>
+      <span className="change-location" data-kind={target.kind} aria-live="polite">
+        {t(target.kind)} ·{' '}
+        {range.start === range.end
+          ? t('measure', { start: range.start })
+          : t('loopMeasures', { start: range.start, end: range.end })}
+      </span>
+    </div>
+  );
+}

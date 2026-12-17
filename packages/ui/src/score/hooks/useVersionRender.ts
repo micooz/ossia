@@ -21,6 +21,7 @@ const EMPTY_STATE: VersionRenderState = {
 
 /** Loads the render associated with a committed version. */
 export function useVersionRender(api: Api, documentId: string | null, versionId: string | null) {
+  const [attempt, setAttempt] = useState(0);
   const [state, setState] = useState<VersionRenderState>(EMPTY_STATE);
   const key = documentId && versionId ? `${documentId}:${versionId}` : null;
   const cached = peekVersionRender(documentId, versionId);
@@ -52,7 +53,12 @@ export function useVersionRender(api: Api, documentId: string | null, versionId:
     return () => {
       live = false;
     };
-  }, [api, documentId, key, versionId]);
+  }, [api, documentId, key, versionId, attempt]);
 
-  return { render: current.render, error: current.error, loading: current.loading };
+  return {
+    retry: () => setAttempt((n) => n + 1),
+    render: current.render,
+    error: current.error,
+    loading: current.loading,
+  };
 }

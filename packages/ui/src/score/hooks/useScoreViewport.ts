@@ -40,6 +40,7 @@ interface SafariGestureEvent extends Event {
 }
 
 interface ViewportOptions {
+  zoomAnchors?: Set<() => void>;
   zoom: number;
   onZoomChange: (zoom: number) => void;
   layout: ScoreLayout;
@@ -66,6 +67,7 @@ function isDirectPointer(pointerType: string) {
 
 /** Owns free canvas panning, pointer-anchored zoom and view restoration. */
 export function useScoreViewport({
+  zoomAnchors,
   zoom,
   onZoomChange,
   layout,
@@ -125,6 +127,38 @@ export function useScoreViewport({
     },
     [pageHosts],
   );
+
+  // A gesture already supplies its pointer anchor. Keep the visible change
+  // stationary in the other pane, or keep its center if the reader panned away.
+  useLayoutEffect(() => {
+    if (!zoomAnchors || !ready) return;
+    const capture = () => {
+      const node = viewport.current;
+      if (!node || pendingAnchor.current) return;
+      const view = node.getBoundingClientRect();
+      const mark = Array.from(
+        node.querySelectorAll<HTMLElement>('.measure-change[data-active="true"]'),
+      ).find((el) => {
+        const rect = el.getBoundingClientRect();
+        return (
+          rect.right > view.left &&
+          rect.left < view.right &&
+          rect.bottom > view.top &&
+          rect.top < view.bottom
+        );
+      });
+      const box = mark?.getBoundingClientRect() ?? view;
+      const x = box.left + box.width / 2,
+        y = box.top + box.height / 2;
+      const origin = zoomOriginAt(x, y, mark);
+      if (origin.page && node.contains(origin.page))
+        pendingAnchor.current = { ...origin, clientX: x, clientY: y };
+    };
+    zoomAnchors.add(capture);
+    return () => {
+      zoomAnchors.delete(capture);
+    };
+  }, [zoomAnchors, ready, zoomOriginAt]);
 
   const applyZoomAt = useCallback(
     (value: number, origin: ZoomOrigin, clientX: number, clientY: number) => {

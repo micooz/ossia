@@ -183,6 +183,10 @@ pub(super) async fn api(
         let p: Vec<_> = path.iter().map(String::as_str).collect();
         let mut queued = false;
         let result = match (method.as_str(), p.as_slice()) {
+            ("GET", ["renders", left, "compare", right]) => value(
+                runtime
+                    .compare_renders(left.to_string().try_into()?, right.to_string().try_into()?)?,
+            )?,
             ("GET", ["renders", key, "geometry"]) => {
                 value(runtime.geometry(&key.to_string().try_into()?)?)?
             }

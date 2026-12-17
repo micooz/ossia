@@ -47,12 +47,16 @@ export function coversScore(pages: readonly GeometryPage[], targets: readonly Lo
   );
 }
 
-/** Merge consecutive printed measures on the same staff of one system. */
+/** Match printed measures fully contained in the edit targets. */
 export function editBounds(page: GeometryPage, targets: readonly Locator[]) {
+  return mergedMeasureBounds(page, (locator) => includesMeasure(targets, locator));
+}
+
+/** Merge consecutive printed measures on the same staff of one system. */
+export function mergedMeasureBounds(page: GeometryPage, matches: (locator: Locator) => boolean) {
   const regions = page.regions
     .filter(
-      ({ locator, bounds }) =>
-        bounds.x1 > bounds.x0 && bounds.y1 > bounds.y0 && includesMeasure(targets, locator),
+      ({ locator, bounds }) => bounds.x1 > bounds.x0 && bounds.y1 > bounds.y0 && matches(locator),
     )
     .sort(
       (a, b) =>

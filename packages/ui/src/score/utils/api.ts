@@ -14,6 +14,7 @@ import type {
   SelectionTarget,
   OutputArgs,
   RenderGeometry,
+  ScoreComparison,
   ScorePlayback,
   ScoreSettings,
   RestoreArgs,
@@ -135,6 +136,8 @@ export function makeApi(language: () => UiLanguage, signal?: AbortSignal) {
       }),
     locate: (documentId: string, body: LocateArgs) =>
       post<LocateOutcome>(`/documents/${documentId}/locate`, body),
+    compare: (left: string, right: string) =>
+      json<ScoreComparison>(`/renders/${left}/compare/${right}`),
     geometry: (key: string) => json<RenderGeometry>(`/renders/${key}/geometry`),
     playback: (key: string) => json<ScorePlayback>(`/renders/${key}/playback`),
     page: async (key: string, page: number, pageSignal?: AbortSignal) => {

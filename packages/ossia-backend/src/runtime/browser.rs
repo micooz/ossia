@@ -108,6 +108,30 @@ impl Runtime {
         })
     }
 
+    /// Compare immutable snapshots belonging to the same document.
+    pub fn compare_renders(
+        &self,
+        left: ContentHash,
+        right: ContentHash,
+    ) -> Result<ScoreComparison> {
+        let a = self.library.render_snapshot(&left)?;
+        let b = self.library.render_snapshot(&right)?;
+        if a.document_id() != b.document_id() {
+            return Err(invalid("comparison requires renders of the same score"));
+        }
+        let (status, differences) = if a.source_hash() == b.source_hash() {
+            (AnalysisStatus::Complete, Vec::new())
+        } else {
+            ossia_score::compare_measures(&self.score_index(&a), &self.score_index(&b))
+        };
+        Ok(ScoreComparison {
+            left_key: left,
+            right_key: right,
+            status,
+            differences,
+        })
+    }
+
     pub fn geometry(&self, key: &ContentHash) -> Result<RenderGeometry> {
         let (_, manifest) = self.library.render(key)?;
         let snapshot = self.library.render_snapshot(key)?;

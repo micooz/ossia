@@ -472,3 +472,67 @@ async fn edit_focus_tracks_the_reported_snapshot_independently_of_selection() {
     assert!(submit(focus).is_err());
     f.finish().await;
 }
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn compare_immutable_snapshots_only_within_one_document() {
+    let f = Fixture::new(true).await;
+    let key = |id| f.runtime.context(id).unwrap().render.unwrap().render_key;
+    let first = key(f.doc.document_id);
+    let second = f
+        .runtime
+        .library
+        .import(
+            f.engine.as_ref(),
+            ImportRequest {
+                title: "second",
+                input: SOURCE,
+                format: InputFormat::Ly,
+                confirmation: None,
+                author: "test",
+            },
+            &RunContext::default(),
+        )
+        .unwrap()
+        .document
+        .unwrap();
+    assert_eq!(
+        f.runtime
+            .compare_renders(first.clone(), key(second.document_id))
+            .unwrap_err()
+            .code,
+        ErrorCode::InvalidRequest
+    );
+    let job = f.check(f.save(br"\score { \new Staff { c'1 | f'1 | } \layout {} }"));
+    assert_eq!(wait_job(&f.runtime, job.job_id).await.state, JobState::Done);
+    let changed = key(f.doc.document_id);
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let port = listener.local_addr().unwrap().port();
+    let router = http::router(f.runtime.clone(), None, None);
+    let server = tokio::spawn(async move { axum::serve(listener, router).await.unwrap() });
+    // The fixture advertises a fixed authority while the test listener uses a free port.
+    let result: ScoreComparison = reqwest::Client::new()
+        .get(format!(
+            "http://localhost:{port}/api/v1/renders/{first}/compare/{changed}"
+        ))
+        .header("Host", "127.0.0.1:3211")
+        .send()
+        .await
+        .unwrap()
+        .error_for_status()
+        .unwrap()
+        .json()
+        .await
+        .unwrap();
+    server.abort();
+    assert_eq!(result.left_key, first);
+    assert_eq!(result.right_key, changed);
+    assert_eq!(result.differences.len(), 1);
+    assert_eq!(result.differences[0].left.start, 2);
+    assert!(f
+        .runtime
+        .compare_renders(first.clone(), first)
+        .unwrap()
+        .differences
+        .is_empty());
+    f.finish().await;
+}

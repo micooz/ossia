@@ -97,51 +97,6 @@
     transform: rotate(1turn);
   }
 }
-.compare {
-  flex: 1 1 auto;
-  min-block-size: 0;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.75rem;
-  padding: 0.75rem;
-  background: var(--page);
-}
-.compare-pane {
-  min-inline-size: 0;
-  min-block-size: 0;
-  display: flex;
-  flex-direction: column;
-  border: 1px solid var(--rule);
-  border-radius: 10px;
-  overflow: hidden;
-  background: var(--paper);
-}
-.pane-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.6rem;
-  padding: 0.45rem 0.65rem;
-  border-block-end: 1px solid var(--rule);
-}
-.pane-bar strong {
-  font-size: 0.86rem;
-}
-.pane-body {
-  flex: 1 1 auto;
-  min-block-size: 0;
-  display: flex;
-  flex-direction: column;
-  background: var(--score-bed);
-}
-.pane-body > .score-view {
-  flex: 1;
-}
-.pane-body > .score-loading,
-.pane-body > .error {
-  margin: 0;
-  padding: 1rem;
-}
 .score-empty {
   flex: 1 1 auto;
   min-block-size: 0;

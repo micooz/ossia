@@ -14,6 +14,7 @@ import type {
 } from '../../generated/protocol.ts';
 import { useI18n } from '../../i18n.tsx';
 import { useAnnotationMarquee } from '../hooks/useAnnotationMarquee.ts';
+import type { ComparisonOverlay } from '../hooks/useComparison.ts';
 import type { DrawingController } from '../hooks/useDrawing.ts';
 import { useDrawingInput } from '../hooks/useDrawingInput.ts';
 import type { DrawingMode } from '../hooks/useDrawingInput.ts';
@@ -36,6 +37,7 @@ import {
   CANVAS_PADDING,
   CANVAS_TOP_PADDING,
   PAGE_GAP,
+  percentBounds,
 } from '../utils/scoreLayout.ts';
 import type { ScoreLayout } from '../utils/scoreLayout.ts';
 import { hitElement, hitSelection, selectionGroup } from '../utils/selectionGeometry.ts';
@@ -47,6 +49,9 @@ import { ScoreSheet } from './ScoreSheet.tsx';
 import type { ScoreSheetActions } from './ScoreSheet.tsx';
 
 interface Props {
+  comparison?: ComparisonOverlay;
+  restoreComparisonPan?: boolean;
+  zoomAnchors?: Set<() => void>;
   api: Api;
   render: RenderReference;
   layout: ScoreLayout;
@@ -63,7 +68,6 @@ interface Props {
   onAnnotationClose?: () => void;
   onAnnotationsChange?: (annotations: SelectionAnnotation[]) => void;
   onSelect?: (target: SelectionTarget, linked?: SelectionTarget[]) => void;
-  onPoint?: (page: number, x: number, y: number) => void;
   showHitBoxes?: boolean;
   activeElementIds?: Set<string>;
   playheadElementIds?: Set<string>;
@@ -97,6 +101,9 @@ export function ScoreView({
   onLayoutChange,
   zoom,
   onZoomChange,
+  comparison,
+  restoreComparisonPan,
+  zoomAnchors,
   selected = EMPTY_SELECTION,
   selectable = false,
   annotations = EMPTY_ANNOTATIONS,
@@ -107,7 +114,6 @@ export function ScoreView({
   onAnnotationClose,
   onAnnotationsChange,
   onSelect,
-  onPoint,
   showHitBoxes = false,
   activeElementIds = EMPTY_IDS,
   playheadElementIds = EMPTY_IDS,
@@ -138,6 +144,7 @@ export function ScoreView({
   );
   const pageHosts = useRef(new Map<number, HTMLDivElement>());
   const canvasRef = useRef<HTMLDivElement>(null);
+  const pagesRef = useRef<HTMLDivElement>(null);
   const drawingInput = useDrawingInput(
     drawing,
     drawingMode,
@@ -182,6 +189,7 @@ export function ScoreView({
     });
   };
   const { viewport, dragging, modifierDown, pan, panBy, gesture } = useScoreViewport({
+    zoomAnchors,
     zoom,
     onZoomChange,
     layout,
@@ -278,6 +286,33 @@ export function ScoreView({
   );
   const currentGeometry =
     geometry?.renderKey === render.renderKey && geometry.sourceHash === render.manifest.sourceHash;
+  // Page hosts exist before their SVG is mounted, including on distant pages.
+  const targetMark = comparison?.focus;
+  const restoredPan = useRef(restoreComparisonPan);
+  useLayoutEffect(() => {
+    if (!targetMark || !ready || !currentGeometry) return;
+    if (restoredPan.current) {
+      restoredPan.current = false;
+      return;
+    }
+    const { page, bounds } = targetMark;
+    const box = geometry.pages.find((p) => p.page === page)?.viewBox;
+    const host = pageHosts.current.get(page)?.getBoundingClientRect();
+    const view = viewport.current?.getBoundingClientRect();
+    const pages = pagesRef.current?.getBoundingClientRect();
+    if (!host || !view || !box || !pages) return;
+    const x = host.left + (host.width * ((bounds.x0 + bounds.x1) / 2 - box.x0)) / (box.x1 - box.x0);
+    const y = host.top + (host.height * ((bounds.y0 + bounds.y1) / 2 - box.y0)) / (box.y1 - box.y0);
+    // Keep a fitted page fully visible even if the target is close to a margin.
+    const centerX = host.width <= view.width ? host.left + host.width / 2 : x;
+    // Near the beginning, keep the top margin instead of dragging the score down
+    // to center the change. Only automatic navigation constrains the canvas.
+    const dy = Math.min(
+      view.top + view.height * 0.4 - y,
+      view.top + CANVAS_TOP_PADDING - pages.top,
+    );
+    panBy(view.left + view.width / 2 - centerX, dy);
+  }, [targetMark, ready, currentGeometry, geometry, panBy, viewport]);
   const canSelect = !drawingMode && selectable && ready && currentGeometry;
   const canAnnotate = !drawingMode && annotate && ready && currentGeometry;
   const canPlay = !drawingMode && !!onAuditionNote && ready && currentGeometry;
@@ -368,7 +403,6 @@ export function ScoreView({
     onAuditionNote,
     onCueMeasure,
     onSelect,
-    onPoint,
     geometry,
     selectionKeys,
     edit,
@@ -387,7 +421,6 @@ export function ScoreView({
       onAuditionNote,
       onCueMeasure,
       onSelect,
-      onPoint,
       geometry,
       selectionKeys,
       edit,
@@ -447,7 +480,6 @@ export function ScoreView({
             target,
             selectionGroup(current.geometry!.pages, target, current.selectionKeys),
           );
-        else current.onPoint?.(pageLayout.page, point.x, point.y);
       },
       open(annotation, bounds, page) {
         interaction.current.edit(annotation, bounds, page);
@@ -576,6 +608,7 @@ export function ScoreView({
             }}
           >
             <div
+              ref={pagesRef}
               className={`score-pages ${layout}`}
               style={{
                 gap: PAGE_GAP,
@@ -632,6 +665,24 @@ export function ScoreView({
                         onPageReady={onPageReady}
                       />
                     )}
+                    {mounted.has(page) &&
+                      comparison?.marks.get(page)?.map((mark, i) => (
+                        <span
+                          key={i}
+                          aria-hidden="true"
+                          className="measure-change"
+                          data-kind={mark.kind}
+                          data-active={mark.index === targetMark?.index}
+                          data-missing={mark.missing}
+                          style={{
+                            ...percentBounds(mark.bounds, box),
+                            borderRadius: mark.missing
+                              ? 0
+                              : (((mark.bounds.y1 - mark.bounds.y0) * width) / (box.x1 - box.x0)) *
+                                0.08,
+                          }}
+                        />
+                      ))}
                     {drawing && paintedPages.has(page) && (
                       <DrawingLayer page={page} aspect={1 / ratio} strokes={drawingInput.strokes} />
                     )}

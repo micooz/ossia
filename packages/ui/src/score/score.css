@@ -8,5 +8,6 @@
 @import './styles/dialogs.css';
 @import './styles/export.css';
 @import './styles/responsive.css';
+@import './styles/comparison.css';
 @import '../focus.css';
 @import './styles/tempo.css';

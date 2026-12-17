@@ -584,6 +584,35 @@ pub struct RenderGeometry {
     pub pages: Vec<GeometryPage>,
 }
 
+/// Differences between two immutable render snapshots.
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema, TS)]
+#[serde(rename_all = "camelCase")]
+pub struct ScoreComparison {
+    pub left_key: ContentHash,
+    pub right_key: ContentHash,
+    pub status: AnalysisStatus,
+    pub differences: Vec<MeasureDifference>,
+}
+
+/// A contiguous change. A missing side uses its adjacent measure as a navigation anchor.
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema, TS)]
+#[serde(rename_all = "camelCase")]
+pub struct MeasureDifference {
+    pub kind: DifferenceKind,
+    pub left: MeasureRange,
+    pub right: MeasureRange,
+    pub staves: Vec<usize>,
+}
+
+/// Left and right refer to display order, independent of version chronology.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema, TS)]
+#[serde(rename_all = "camelCase")]
+pub enum DifferenceKind {
+    Modified,
+    LeftOnly,
+    RightOnly,
+}
+
 /// One scheduled MIDI note in wall-clock seconds.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema, TS)]
 #[serde(rename_all = "camelCase")]

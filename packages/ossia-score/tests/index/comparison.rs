@@ -1,0 +1,185 @@
+use ossia_score::{build_index, compare_measures};
+use ossia_types::{AnalysisStatus, DifferenceKind, MeasureDifference};
+
+fn compare(a: &str, b: &str) -> Vec<MeasureDifference> {
+    let score = |s: &str| {
+        build_index(&format!(
+            r"music = {{ {s} }} \score {{ \new Staff \music \layout {{}} }}"
+        ))
+    };
+    let (status, diff) = compare_measures(&score(a), &score(b));
+    assert_eq!(status, AnalysisStatus::Complete);
+    diff
+}
+
+#[test]
+fn notation() {
+    for changed in [
+        "d4 d e f",
+        "c8 d8 e4 f2",
+        "r4 d e f",
+        "c4\\p d e f",
+        "c4( d) e f",
+        "<c e>4 d e f",
+        "c4~ c d e",
+        "c4-. d e f",
+    ] {
+        let d = compare("a1 | c4 d e f | g1 |", &format!("a1 | {changed} | g1 |"));
+        assert_eq!(d.len(), 1, "{changed}");
+        assert_eq!(d[0].left.start, 2);
+        assert_eq!(d[0].left.end, 2);
+    }
+    assert!(compare("c4 d e f | g1 |", "c4 d4 e4 f4 | % note\n \\break g1 |").is_empty());
+}
+#[test]
+fn insertion() {
+    let d = compare("c1 | d1 | e1 |", "c1 | f1 | g1 | d1 | e1 |");
+    assert_eq!(d.len(), 1);
+    assert_eq!(d[0].kind, DifferenceKind::RightOnly);
+    assert_eq!((d[0].right.start, d[0].right.end), (2, 3));
+}
+
+#[test]
+fn piano_and_renamed_voices() {
+    let piano = |name: &str, note: &str| {
+        build_index(&format!(
+            r#"upper = {{ c'1 | d'1 | }} {name} = {{ c1 | {note}1 | }} \score {{ \new PianoStaff << \new Staff \upper \new Staff \{name} >> \layout {{}} }}"#
+        ))
+    };
+    let a = piano("lower", "d");
+    assert!(compare_measures(&a, &piano("bass", "d")).1.is_empty());
+    let (status, d) = compare_measures(&a, &piano("bass", "e"));
+    assert_eq!(status, AnalysisStatus::Complete);
+    assert_eq!(d.len(), 1);
+    assert_eq!(d[0].staves, vec![1]);
+    assert_eq!(d[0].left.start, 2);
+}
+
+#[test]
+fn boundary_and_repeated_bars() {
+    for (a, b, at) in [
+        ("f1 | c1 |", "c1 |", 1),
+        ("c1 | g1 |", "c1 |", 2),
+        ("c1 | c1 | d1 | c1 |", "c1 | c1 | c1 |", 3),
+    ] {
+        let d = compare(a, b);
+        assert_eq!(d.len(), 1);
+        assert_eq!(d[0].kind, DifferenceKind::LeftOnly);
+        assert_eq!(d[0].left.start, at);
+    }
+}
+#[test]
+fn relative_pitch_and_inherited_rhythm() {
+    let relative = |s: &str| {
+        build_index(&format!(
+            r"melody = \relative c' {{ {s} }} \score {{ \new Staff \melody \layout {{}} }}"
+        ))
+    };
+    let (status, d) = compare_measures(
+        &relative("c4 d e f | g a b c |"),
+        &relative("c4 d4 e4 f4 | g4 a4 b4 c4 |"),
+    );
+    assert_eq!(status, AnalysisStatus::Complete);
+    assert!(d.is_empty());
+    let (_, d) = compare_measures(
+        &relative("c4 d e f | g a b c |"),
+        &relative("c'4 d e f | g a b c |"),
+    );
+    assert_eq!(d[0].left.end, 2);
+}
+
+#[test]
+fn cross_measure_marks_include_their_interior() {
+    for marked in [
+        r"c1( | d1 | e1) |",
+        r"c1\< | d1 | e1\! |",
+        r"c1\sustainOn | d1 | e1\sustainOff |",
+    ] {
+        let d = compare("c1 | d1 | e1 |", marked);
+        assert_eq!(d.len(), 1, "{marked}");
+        assert_eq!(d[0].left.end, 3);
+    }
+}
+
+#[test]
+fn printed_regions_match_a_changed_lower_staff_on_the_second_page() {
+    use ossia_score::{build_layout, selection_geometry, SvgPage};
+    let source = include_str!("../../../../tests/fixtures/rendered/polyphonic-pages/score.ly");
+    let pages = [
+        SvgPage {
+            page: 1,
+            svg: include_str!("../../../../tests/fixtures/rendered/polyphonic-pages/score-1.svg"),
+        },
+        SvgPage {
+            page: 2,
+            svg: include_str!("../../../../tests/fixtures/rendered/polyphonic-pages/score-2.svg"),
+        },
+    ];
+    let index = build_index(source);
+    let layout = build_layout(&index, &pages).unwrap();
+    let geometry = selection_geometry(&index, &layout).unwrap();
+    let edited = build_index(&source.replace(
+        "Lower = \\relative c { c1 | % 1\n d1 | % 2\n e1",
+        "Lower = \\relative c { c1 | % 1\n d1 | % 2\n f1",
+    ));
+    let (status, d) = compare_measures(&index, &edited);
+    assert_eq!(status, AnalysisStatus::Complete);
+    assert_eq!(d.len(), 1);
+    assert_eq!(d[0].left.start, 3);
+    assert_eq!(d[0].staves, vec![1]);
+    assert!(geometry.pages[1]
+        .regions
+        .iter()
+        .any(|r| r.locator.staff_index == 1 && r.locator.measure_start == 3));
+    let reflow = build_index(&source.replace("\\pageBreak", ""));
+    assert!(compare_measures(&index, &reflow).1.is_empty());
+}
+
+#[test]
+fn compressed_rest_and_pickup() {
+    let score = include_str!("../../../../tests/fixtures/rendered/compressed-rest/score.ly");
+    let (status, d) = compare_measures(
+        &build_index(score),
+        &build_index(&score.replace("R1*4 | % 5", "R1*5 | % 6")),
+    );
+    assert_eq!(status, AnalysisStatus::Complete);
+    assert_eq!(d.len(), 1);
+    assert_eq!(d[0].kind, DifferenceKind::RightOnly);
+    let d = compare(r"\partial 4 c4 | d1 |", r"\partial 4 e4 | d1 |");
+    assert_eq!(d[0].left.end, 1);
+}
+
+#[test]
+fn signature_marks_and_rhythm_are_visible() {
+    for (a, b) in [
+        (r"\key c \major c1 |", r"\key g \major c1 |"),
+        (r"\time 4/4 c1 |", r"\time 2/2 c1 |"),
+        (r"\clef bass c1 |", r"\clef treble c1 |"),
+        (r"\tempo 4 = 80 c1 |", r"\tempo 4 = 90 c1 |"),
+        (r"\tuplet 3/2 { c8 d e } f2. |", r"c8 d16 e16 f2. |"),
+        ("cis1 |", "des1 |"),
+        ("<c e>1 |", "<c g>1 |"),
+        ("c2. d4 |", "c2 d2 |"),
+        ("c1~ | c1 |", "c1 | c1 |"),
+    ] {
+        let d = compare(a, b);
+        assert_eq!(d.len(), 1, "{a}");
+        assert_eq!(d[0].kind, DifferenceKind::Modified);
+    }
+}
+#[test]
+fn large_repeated_score_has_a_local_edit() {
+    let a = "c1 | d1 | ".repeat(1000);
+    let d = compare(&a, &format!("{a} e1 |"));
+    assert_eq!(d.len(), 1);
+    assert_eq!(d[0].right.start, 2001);
+}
+
+#[test]
+fn forced_accidentals_are_visible_even_when_pitch_is_unchanged() {
+    for (a, b) in [("c1 |", "c!1 |"), ("<c e>1 |", "<c e!>1 |")] {
+        let changes = compare(a, b);
+        assert_eq!(changes.len(), 1, "{b}");
+        assert_eq!(changes[0].kind, DifferenceKind::Modified);
+    }
+}

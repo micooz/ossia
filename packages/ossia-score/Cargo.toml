@@ -12,6 +12,7 @@ serde_json.workspace = true
 ossia-types = { path = "../ossia-types" }
 regex.workspace = true
 quick-xml.workspace = true
+similar = { version = "3.3", default-features = false }
 
 [[test]]
 name = "analysis"
@@ -56,3 +57,7 @@ path = "tests/source/selection_source.rs"
 [[test]]
 name = "verification"
 path = "tests/verification.rs"
+
+[[test]]
+name = "comparison"
+path = "tests/index/comparison.rs"

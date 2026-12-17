@@ -1,111 +1,38 @@
-import { Download, GitCompareArrows } from 'lucide-react';
+import { Download } from 'lucide-react';
 import { useState } from 'react';
 
 import { Button } from '../../components/ui/button.tsx';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '../../components/ui/dropdown-menu.tsx';
 import type { RenderReference, Version } from '../../generated/protocol.ts';
 import { useI18n } from '../../i18n.tsx';
 import type { DrawingController } from '../hooks/useDrawing.ts';
 import type { Api } from '../utils/api.ts';
 import { ExportDialog } from './ExportDialog.tsx';
 
-const SHOW_VERSION_COMPARE = false;
-
 export function ScoreToolbar({
   api,
   versions,
   viewingVersionId,
-  compareVersionId,
-  onCompare,
   documentTitle,
   currentRender,
-  documentHint,
   exportVersionId,
-  exportDisabled,
   drawing,
   documentId,
 }: {
   api: Api;
   versions: Version[];
   viewingVersionId: string | null;
-  compareVersionId: string | null;
-  onCompare: (versionId: string) => void;
   documentTitle: string;
   currentRender: RenderReference | null;
-  documentHint: string;
   exportVersionId: string | null;
-  exportDisabled: boolean;
   drawing: DrawingController;
   documentId: string;
 }) {
   const { t } = useI18n();
   const [exportOpen, setExportOpen] = useState(false);
   const activeVersion = versions.find((version) => version.versionId === viewingVersionId);
-  const compareVersion = versions.find((version) => version.versionId === compareVersionId);
   return (
     <>
       <div className="score-actions">
-        {SHOW_VERSION_COMPARE && (
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                className="topbar-action"
-                aria-label={t('compareMenu')}
-                aria-pressed={!!compareVersion}
-                title={
-                  compareVersion
-                    ? `${t('compareMenu')} · ${t('version')} ${compareVersion.seq}`
-                    : t('compareMenu')
-                }
-              >
-                <GitCompareArrows aria-hidden="true" size={17} />
-                {t('compare')}
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuRadioGroup
-                value={compareVersionId ?? ''}
-                onValueChange={(value) => {
-                  if (value) onCompare(value);
-                }}
-              >
-                <DropdownMenuRadioItem value="current" disabled>
-                  <span className="ui-menu-item-title">
-                    {activeVersion
-                      ? `${t('version')} ${activeVersion.seq} · ${t('current')}`
-                      : `${t('currentScore')} · ${t('current')}`}
-                  </span>
-                  <span className="ui-menu-item-description">
-                    {activeVersion ? activeVersion.summary || activeVersion.origin : documentHint}
-                  </span>
-                </DropdownMenuRadioItem>
-                <DropdownMenuSeparator />
-                {versions
-                  .filter((version) => version.versionId !== viewingVersionId)
-                  .map((version) => (
-                    <DropdownMenuRadioItem key={version.versionId} value={version.versionId}>
-                      <span className="ui-menu-item-title">
-                        {t('version')} {version.seq}
-                      </span>
-                      <span className="ui-menu-item-description">
-                        {version.summary || version.origin}
-                      </span>
-                    </DropdownMenuRadioItem>
-                  ))}
-              </DropdownMenuRadioGroup>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        )}
         <Button
           type="button"
           variant="ghost"
@@ -113,7 +40,7 @@ export function ScoreToolbar({
           className="topbar-action topbar-export"
           aria-label={t('exportAction')}
           data-tooltip={t('exportAction')}
-          disabled={exportDisabled || !exportVersionId}
+          disabled={!exportVersionId}
           onClick={() => setExportOpen(true)}
         >
           <Download aria-hidden="true" size={17} />

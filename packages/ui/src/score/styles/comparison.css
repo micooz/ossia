@@ -1,0 +1,296 @@
+.score-app .score-topbar[data-comparing] {
+  display: grid;
+  min-block-size: 3.25rem;
+  padding: 0.5rem 0.85rem;
+  gap: 0.55rem;
+}
+.score-topbar[data-comparing] .exit-comparison {
+  gap: 0.3rem;
+  color: var(--topbar-fg);
+}
+.comparison-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--topbar-fg);
+  font-size: 0.875rem;
+  white-space: nowrap;
+  min-inline-size: 0;
+}
+.comparison-status,
+.comparison-partial {
+  font-size: 0.85rem;
+  color: var(--topbar-muted);
+  text-align: center;
+}
+.comparison-partial {
+  color: var(--warn);
+  font-size: 0.8rem;
+  margin-inline-end: 0.6rem;
+}
+.comparison-error {
+  display: flex;
+  gap: 0.65rem;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.875rem;
+  color: var(--bad);
+}
+.comparison-error span {
+  overflow-wrap: anywhere;
+}
+.score-topbar .comparison-error span {
+  max-inline-size: min(40vw, 32rem);
+  max-block-size: 3.2em;
+  line-height: 1.5;
+  overflow: auto;
+}
+.comparison-error button {
+  flex: none;
+  background: transparent;
+  border: 0;
+  padding: 0.45rem 0.3rem;
+  font: inherit;
+  font-weight: 600;
+  color: var(--accent-text);
+  cursor: pointer;
+}
+.comparison-error button:hover {
+  color: var(--ink);
+}
+
+.comparison-actions .ui-button {
+  flex: none;
+  inline-size: 2rem;
+  block-size: 2rem;
+  padding: 0;
+}
+.change-progress {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  text-align: center;
+  min-inline-size: 3.1rem;
+}
+.change-location {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  border-inline-start: 1px solid var(--rule);
+  padding-inline: 0.9rem 0.4rem;
+  margin-inline-start: 0.3rem;
+  font-size: 0.82rem;
+  min-inline-size: 10rem;
+}
+.change-location::before {
+  content: '';
+  inline-size: 0.55rem;
+  block-size: 0.55rem;
+  background: var(--change-line);
+  border-radius: 2px;
+}
+.compare {
+  flex: 1 1 auto;
+  min-block-size: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  background: #c3c6cf;
+}
+@media (prefers-color-scheme: dark) {
+  .compare {
+    background: #4b4c56;
+  }
+}
+.compare-pane {
+  position: relative;
+  min-inline-size: 0;
+  min-block-size: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--score-bed);
+}
+.pane-body {
+  flex: 1;
+  min-block-size: 0;
+  display: flex;
+  flex-direction: column;
+}
+.pane-body > .score-loading,
+.pane-body > .comparison-error {
+  margin: auto;
+  padding: 1rem;
+}
+.pane-bar {
+  flex: none;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 1rem;
+  background: var(--paper);
+  border-block-end: 1px solid var(--topbar-border);
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--topbar-muted);
+}
+.pane-bar strong {
+  color: var(--topbar-fg);
+  font-weight: 600;
+  font-size: 0.875rem;
+}
+.pane-summary {
+  overflow-wrap: anywhere;
+  max-block-size: 6em;
+  overflow: auto;
+  user-select: text;
+}
+.pane-zoom {
+  font-variant-numeric: tabular-nums;
+  font-size: 0.78rem;
+}
+@media (min-width: 901px) {
+  .compare {
+    grid-template-rows: auto minmax(0, 1fr);
+    row-gap: 0;
+  }
+  .compare-pane {
+    display: grid;
+    grid-row: span 2;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: subgrid;
+  }
+}
+@media (max-width: 900px) {
+  .compare {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+  }
+  .score-topbar[data-comparing] .exit-comparison span {
+    display: none;
+  }
+  .score-topbar[data-comparing] .exit-comparison {
+    padding-inline: 0.5rem;
+  }
+  .pane-bar {
+    padding: 0.35rem 0.65rem;
+    gap: 0.5rem;
+  }
+}
+@media (max-width: 680px) {
+  .comparison-actions .change-location {
+    display: none;
+  }
+  .score-app .score-topbar[data-comparing] {
+    padding: 0.3rem;
+    gap: 0.1rem;
+    min-block-size: 2.8rem;
+  }
+  .score-topbar[data-comparing] .score-title-trigger .score-selector-label,
+  .score-topbar[data-comparing] .score-title-trigger .score-selector-chevron,
+  .score-topbar[data-comparing] .score-title-copy {
+    display: none;
+  }
+  .score-topbar[data-comparing] .topbar-right,
+  .comparison-actions {
+    gap: 0;
+  }
+  .comparison-partial {
+    margin: 0;
+    font-size: 0.75rem;
+    max-inline-size: 7em;
+    line-height: 1.25;
+  }
+  .score-topbar .comparison-error span {
+    max-inline-size: 46vw;
+  }
+}
+@media (max-width: 520px) {
+  .pane-bar {
+    row-gap: 0.1rem;
+  }
+  .pane-summary:not(:empty) {
+    grid-row: 2;
+    grid-column: 1/-1;
+  }
+  .pane-zoom {
+    grid-row: 1;
+    grid-column: 3;
+  }
+}
+@media (max-width: 400px) {
+  .score-topbar[data-comparing] .score-document-controls {
+    display: none;
+  }
+  .comparison-partial:lang(zh) {
+    max-inline-size: 4em;
+  }
+  .comparison-partial:lang(en) {
+    max-inline-size: 5em;
+    overflow-wrap: anywhere;
+  }
+}
+[data-kind='modified'] {
+  --change-line: #cf8500;
+  --change-fill: rgba(247, 176, 25, 0.2);
+}
+[data-kind='leftOnly'] {
+  --change-line: #ce5050;
+  --change-fill: rgba(216, 73, 73, 0.14);
+}
+[data-kind='rightOnly'] {
+  --change-line: #169967;
+  --change-fill: rgba(26, 184, 113, 0.17);
+}
+.measure-change {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+  background: var(--change-fill);
+  /* Multiply leaves the black ink underneath the highlight intact. */
+  mix-blend-mode: multiply;
+  border: 1px solid var(--change-line);
+  opacity: 0.56;
+}
+.measure-change[data-active='true'] {
+  opacity: 1;
+}
+.measure-change[data-missing='true'] {
+  border: 0;
+  border-inline-start: 1px dashed var(--change-line);
+}
+.measure-change[data-missing='true']::before {
+  content: '';
+  position: absolute;
+  bottom: calc(100% + 2px);
+  left: -4.5px;
+  border-inline: 4px solid transparent;
+  border-block-start: 5px solid var(--change-line);
+}
+
+/* Draw attention to the destination without moving the notation. */
+@media (prefers-reduced-motion: no-preference) {
+  .measure-change[data-active='true']::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    color: var(--change-line);
+    background: var(--change-fill);
+    animation: measure-arrival 850ms ease-out both;
+  }
+  @keyframes measure-arrival {
+    0% {
+      opacity: 0;
+      box-shadow: 0 0 0 0 currentColor;
+    }
+    18% {
+      opacity: 1;
+      box-shadow: 0 0 8px 2px currentColor;
+    }
+    100% {
+      opacity: 0;
+      box-shadow: 0 0 16px 5px currentColor;
+    }
+  }
+}

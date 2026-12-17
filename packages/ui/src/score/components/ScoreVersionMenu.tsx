@@ -21,6 +21,7 @@ export function ScoreVersionMenu({
   editing,
   viewingVersionId,
   onViewVersion,
+  onCompare,
   documentHint,
   api,
   documentId,
@@ -31,6 +32,7 @@ export function ScoreVersionMenu({
   draftAvailable: boolean;
   editing: boolean;
   viewingVersionId: string | null;
+  onCompare: (value: string) => void;
   onViewVersion: (versionId: string | null) => void;
   documentHint: string;
   api: Api;
@@ -79,6 +81,16 @@ export function ScoreVersionMenu({
         : t('version');
   const selectedVersion =
     viewingVersionId ?? (draftAvailable ? 'draft' : (latestVersion?.versionId ?? ''));
+  const compareAction = (id: string, label: string) =>
+    id !== selectedVersion && (
+      <DropdownMenuItem
+        className="version-compare"
+        aria-label={t('compareWith', { label })}
+        onSelect={() => onCompare(id)}
+      >
+        {t('compare')}
+      </DropdownMenuItem>
+    );
   const closeConfirmation = () => {
     setConfirming(false);
     setDeleteError(false);
@@ -162,15 +174,22 @@ export function ScoreVersionMenu({
             }}
           >
             {draftAvailable && (
-              <DropdownMenuRadioItem value="draft">
-                <span className="ui-menu-item-title">{draftLabel}</span>
-                <span className="ui-menu-item-description">{documentHint}</span>
-              </DropdownMenuRadioItem>
+              <div
+                className="score-version-row"
+                data-comparable={selectedVersion !== 'draft' || undefined}
+              >
+                <DropdownMenuRadioItem value="draft">
+                  <span className="ui-menu-item-title">{draftLabel}</span>
+                  <span className="ui-menu-item-description">{documentHint}</span>
+                </DropdownMenuRadioItem>
+                {compareAction('draft', draftLabel)}
+              </div>
             )}
             {versions.map((version) => (
               <div
                 className="score-version-row"
                 key={version.versionId}
+                data-comparable={selectedVersion !== version.versionId || undefined}
                 data-deletable={version.versionId !== latestVersion?.versionId ? 'true' : undefined}
                 data-selected={selected.includes(version.versionId) ? 'true' : undefined}
               >
@@ -191,6 +210,7 @@ export function ScoreVersionMenu({
                     {version.summary || version.origin}
                   </span>
                 </DropdownMenuRadioItem>
+                {compareAction(version.versionId, `${t('version')} ${version.seq}`)}
                 {version.versionId !== latestVersion?.versionId && (
                   <label className="score-version-checkbox">
                     <input

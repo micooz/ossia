@@ -206,21 +206,6 @@
   overflow: hidden;
   background: var(--score-bed);
 }
-.score-context-region {
-  flex: 0 0 auto;
-  padding-block: 0.75rem;
-  background: var(--score-bed);
-}
-.score-context-bar {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  padding-inline: 1rem;
-}
-.score-context-action {
-  min-block-size: 2rem;
-}
 .score-actions {
   display: inline-flex;
   align-items: center;
@@ -234,11 +219,74 @@
   min-inline-size: 0;
 }
 
-.score-version-menu {
-  padding-inline-end: 0.8rem;
+.score-version-menu.ui-menu-content {
+  --compare-width: 5.5rem;
+  inline-size: min(calc(22.4rem + var(--compare-width)), calc(100vw - 1.5rem));
+  max-inline-size: calc(100vw - 1.5rem);
+}
+.score-version-menu:lang(zh) {
+  --compare-width: 3.25rem;
 }
 .score-version-row {
   position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--compare-width);
+  align-items: center;
+}
+.score-version-row .ui-menu-item-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.score-version-row .version-compare {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 2.25rem;
+  padding: 0;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--accent-text);
+}
+/* The radio item and its compare action share one hover surface. */
+.score-version-row:is(:hover, :focus-within) {
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--accent) 10%, var(--paper));
+}
+.score-version-row .ui-menu-item[data-highlighted] {
+  background: transparent;
+}
+.score-version-row .version-compare:focus-visible {
+  font-weight: 700;
+}
+/* Only reserve a permanent action column when tapping is the primary input. */
+@media (hover: hover) and (pointer: fine) {
+  .score-version-menu.ui-menu-content {
+    inline-size: min(23rem, calc(100vw - 1.5rem));
+  }
+  .score-version-row {
+    display: block;
+  }
+  .score-version-row .version-compare {
+    position: absolute;
+    inset-inline-end: 0.25rem;
+    inset-block: 0;
+    margin-block: auto;
+    inline-size: var(--compare-width);
+    block-size: 2.25rem;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .score-version-row:hover .version-compare,
+  .score-version-row:focus-within .version-compare {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .score-version-row[data-comparable]:is(:hover, :focus-within) .ui-menu-item-body {
+    clip-path: inset(0 var(--compare-width) 0 0);
+  }
+}
+.score-version-row .ui-menu-item-description {
+  margin-block-start: 0.24rem;
 }
 .score-version-row .ui-menu-item-body {
   grid-column: 2;

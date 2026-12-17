@@ -132,6 +132,10 @@ fn music_group_end(events: &[Token], open: usize) -> Option<usize> {
 }
 
 fn rhythmic_atoms(events: &[Token]) -> Option<RhythmScan> {
+    scan_rhythm(events, false)
+}
+
+fn scan_rhythm(events: &[Token], allow_pickup: bool) -> Option<RhythmScan> {
     let mut atoms = Vec::new();
     let mut time_signatures = Vec::new();
     let mut duration = MeterFraction::new(1, 4)?;
@@ -259,6 +263,10 @@ fn rhythmic_atoms(events: &[Token]) -> Option<RhythmScan> {
                 .find(|next| !next.trivia())
                 .and_then(|signature| fraction(&signature.raw))?;
             time_signatures.push((token.byte_start, signature));
+            index += 1;
+            continue;
+        }
+        if allow_pickup && token.command() == Some("partial") {
             index += 1;
             continue;
         }
@@ -483,4 +491,22 @@ pub(super) fn scaled_measure_boundaries(
         _ => return None,
     }
     Some(boundaries)
+}
+
+/// Exact durations, including inherited values and tuplet scaling.
+pub(super) fn event_durations(events: &[Token]) -> Option<Vec<(usize, usize, u64, u64)>> {
+    Some(
+        scan_rhythm(events, true)?
+            .atoms
+            .into_iter()
+            .map(|a| {
+                (
+                    a.byte_start,
+                    a.byte_end,
+                    a.duration.numerator,
+                    a.duration.denominator,
+                )
+            })
+            .collect(),
+    )
 }

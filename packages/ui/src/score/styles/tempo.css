@@ -203,7 +203,7 @@
   }
 }
 @media (pointer: coarse) and (max-width: 480px) {
-  .score-topbar .score-feature-slot {
+  .score-topbar:not([data-comparing]) .score-feature-slot {
     grid-column: 1 / -1;
     grid-row: 2;
   }

@@ -1,5 +1,5 @@
 import * as Popover from '@radix-ui/react-popover';
-import { FileMusic, MoreHorizontal } from 'lucide-react';
+import { FileMusic, MoreHorizontal, X } from 'lucide-react';
 import { useLayoutEffect, useRef, useState } from 'react';
 import type { ReactNode, RefObject } from 'react';
 
@@ -14,6 +14,7 @@ import type {
   Version,
 } from '../../generated/protocol.ts';
 import { useI18n } from '../../i18n.tsx';
+import type { ComparisonSession } from '../hooks/useComparison.ts';
 import type { DrawingController } from '../hooks/useDrawing.ts';
 import type { DrawingMode } from '../hooks/useDrawingInput.ts';
 import type { useScorePlayback } from '../hooks/useScorePlayback.ts';
@@ -24,7 +25,7 @@ import { useTouchOnlyInput } from '../hooks/useTouchOnlyInput.ts';
 import type { useVersionRender } from '../hooks/useVersionRender.ts';
 import type { Api } from '../utils/api.ts';
 import type { ScoreLayout } from '../utils/scoreLayout.ts';
-import { CompareView } from './CompareView.tsx';
+import { ComparisonNavigation, CompareView } from './CompareView.tsx';
 import { ScoreAnnotationBadge } from './ScoreAnnotationBadge.tsx';
 import { ScoreHelpDialog } from './ScoreHelpDialog.tsx';
 import { ScoreLoading } from './ScoreLoading.tsx';
@@ -47,6 +48,7 @@ interface ScorePageHeaderProps {
   versions: Version[];
   draftAvailable: boolean;
   historyVersion: string | null;
+  comparison: ComparisonSession;
   compareVersion: string | null;
   render: RenderReference | null;
   documentHint: string;
@@ -71,6 +73,7 @@ export function ScorePageHeader({
   versions,
   draftAvailable,
   historyVersion,
+  comparison,
   compareVersion,
   render,
   documentHint,
@@ -96,15 +99,22 @@ export function ScorePageHeader({
     const update = () => {
       if (!document.querySelector('dialog[open]')) setRightWidth(element.clientWidth);
     };
-    const observer = new ResizeObserver(update);
+    // Move the version menu to or from overflow outside the current resize delivery.
+    let frame = 0;
+    const observer = new ResizeObserver(() => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(update);
+    });
     observer.observe(element);
     document.addEventListener('close', update, true);
     update();
     return () => {
+      cancelAnimationFrame(frame);
       observer.disconnect();
       document.removeEventListener('close', update, true);
     };
   }, []);
+  const [overflowOpen, setOverflowOpen] = useState(false);
   const compactVersion = rightWidth < 72;
   const versionLabelWidth = 104;
   const actionWidth = 36;
@@ -126,6 +136,11 @@ export function ScorePageHeader({
       draftAvailable={draftAvailable}
       editing={doc.editState === 'active'}
       viewingVersionId={historyVersion}
+      onCompare={(id) => {
+        setOverflowOpen(false);
+        onCompare(id);
+        onClearNotice();
+      }}
       onViewVersion={(versionId) => {
         onViewVersion(versionId);
         onCompare(null);
@@ -142,13 +157,9 @@ export function ScorePageHeader({
             api={api}
             versions={versions}
             viewingVersionId={historyVersion}
-            compareVersionId={compareVersion}
-            onCompare={onCompare}
             documentTitle={doc.title}
             currentRender={render}
-            documentHint={documentHint}
             exportVersionId={exportVersionId}
-            exportDisabled={!!compareVersion}
             drawing={drawing}
             documentId={doc.documentId}
           />,
@@ -166,7 +177,7 @@ export function ScorePageHeader({
   const hasOverflow = compactVersion || visibleActions < actions.length;
   const versionWidth = rightWidth - visibleActions * actionWidth - (hasOverflow ? actionWidth : 0);
   return (
-    <header className="bar score-topbar">
+    <header className="bar score-topbar" data-comparing={compareVersion ? true : undefined}>
       <div className="score-document-controls">
         {doc && !notFound ? (
           <ScoreTitleMenu
@@ -184,45 +195,72 @@ export function ScorePageHeader({
           </span>
         )}
       </div>
-      <div className="score-feature-slot">{featureToolbar}</div>
+      <div className="score-feature-slot">
+        {compareVersion ? <ComparisonNavigation session={comparison} /> : featureToolbar}
+      </div>
       <div
         className="topbar-right"
         ref={rightRef}
-        data-compact-version-label={versionWidth < versionLabelWidth ? 'true' : undefined}
+        data-compact-version-label={
+          !compareVersion && versionWidth < versionLabelWidth ? 'true' : undefined
+        }
       >
-        {!compactVersion && versionControl}
-        {actions.slice(0, visibleActions)}
-        {hasOverflow && (
-          <Popover.Root>
-            <Popover.Trigger asChild>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                className="topbar-action"
-                aria-label={t('moreActions')}
-              >
-                <MoreHorizontal aria-hidden="true" size={19} />
-              </Button>
-            </Popover.Trigger>
-            <Popover.Portal>
-              <Popover.Content
-                className="score-header-actions-popover"
-                align="end"
-                sideOffset={6}
-                onInteractOutside={(event) => {
-                  if (
-                    event.target instanceof Element &&
-                    event.target.closest('dialog, .score-qr-panel')
-                  )
-                    event.preventDefault();
-                }}
-              >
-                {compactVersion && versionControl}
-                {actions.slice(visibleActions)}
-              </Popover.Content>
-            </Popover.Portal>
-          </Popover.Root>
+        {compareVersion ? (
+          <>
+            {comparison.data?.partial && comparison.count > 0 && (
+              <span role="status" className="comparison-partial" title={t('partialComparison')}>
+                {t('partialComparison')}
+              </span>
+            )}
+            <Button
+              variant="ghost"
+              size="sm"
+              className="exit-comparison"
+              aria-label={t('exitCompare')}
+              title={t('exitCompare')}
+              onClick={() => onCompare(null)}
+            >
+              <X size={16} />
+              <span>{t('exitCompare')}</span>
+            </Button>
+          </>
+        ) : (
+          <>
+            {!compactVersion && versionControl}
+            {actions.slice(0, visibleActions)}
+            {hasOverflow && (
+              <Popover.Root open={overflowOpen} onOpenChange={setOverflowOpen}>
+                <Popover.Trigger asChild>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    className="topbar-action"
+                    aria-label={t('moreActions')}
+                  >
+                    <MoreHorizontal aria-hidden="true" size={19} />
+                  </Button>
+                </Popover.Trigger>
+                <Popover.Portal>
+                  <Popover.Content
+                    className="score-header-actions-popover"
+                    align="end"
+                    sideOffset={6}
+                    onInteractOutside={(event) => {
+                      if (
+                        event.target instanceof Element &&
+                        event.target.closest('dialog, .score-qr-panel')
+                      )
+                        event.preventDefault();
+                    }}
+                  >
+                    {compactVersion && versionControl}
+                    {actions.slice(visibleActions)}
+                  </Popover.Content>
+                </Popover.Portal>
+              </Popover.Root>
+            )}
+          </>
         )}
       </div>
     </header>
@@ -230,16 +268,15 @@ export function ScorePageHeader({
 }
 
 interface ScoreWorkspaceProps {
+  draftHint: string;
   api: Api;
   doc: DocumentState | undefined;
   notFound: boolean;
   connected: boolean;
   stale: boolean;
-  working: boolean;
-  versions: Version[];
   historyVersion: string | null;
+  comparison: ComparisonSession;
   compareVersion: string | null;
-  onCompare: (versionId: string | null) => void;
   render: RenderReference | null;
   renderPending: boolean;
   agentEditing: boolean;
@@ -248,10 +285,6 @@ interface ScoreWorkspaceProps {
   onLayout: (layout: ScoreLayout) => void;
   zoom: number;
   onZoom: (zoom: number) => void;
-  leftZoom: number;
-  onLeftZoom: (zoom: number) => void;
-  rightZoom: number;
-  onRightZoom: (zoom: number) => void;
   selection: SelectionController;
   playback: PlaybackController;
   versionRender: VersionRenderController;
@@ -263,7 +296,6 @@ interface ScoreWorkspaceProps {
   showHitBoxes: boolean;
   debugAgentRing: boolean;
   onActivateNote: (element: GeometryElement, simultaneous: boolean) => void;
-  onPoint: (page: number, x: number, y: number) => void;
   featureToolbar: ReactNode;
   drawing: DrawingController;
   drawingMode: DrawingMode;
@@ -274,16 +306,15 @@ interface ScoreWorkspaceProps {
 }
 
 export function ScoreWorkspace({
+  draftHint,
   api,
   doc,
   notFound,
   connected,
   stale,
-  working,
-  versions,
   historyVersion,
+  comparison,
   compareVersion,
-  onCompare,
   render,
   renderPending,
   agentEditing,
@@ -292,10 +323,6 @@ export function ScoreWorkspace({
   onLayout,
   zoom,
   onZoom,
-  leftZoom,
-  onLeftZoom,
-  rightZoom,
-  onRightZoom,
   selection,
   playback,
   versionRender,
@@ -307,7 +334,6 @@ export function ScoreWorkspace({
   showHitBoxes,
   debugAgentRing,
   onActivateNote,
-  onPoint,
   featureToolbar,
   drawing,
   drawingMode,
@@ -333,23 +359,19 @@ export function ScoreWorkspace({
       </div>
     );
   }
+  if (compareVersion)
+    return (
+      <CompareView
+        draftHint={draftHint}
+        key={`${doc.documentId}:${compareVersion}:${comparison.pair}:${comparison.alignment}`}
+        api={api}
+        session={comparison}
+        pending={stale || renderPending}
+        layout={layout}
+      />
+    );
   return (
     <>
-      {compareVersion && (
-        <div className="score-context-region">
-          <div className="score-context-bar">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              className="score-context-action"
-              onClick={() => onCompare(null)}
-            >
-              {t('exitCompare')}
-            </Button>
-          </div>
-        </div>
-      )}
       <div className="score-workspace">
         {featureToolbar}
         {playback.repeatPasses?.length ? (
@@ -379,33 +401,13 @@ export function ScoreWorkspace({
             {t('drawingSaveFailed')}
           </button>
         )}
-        {render && !historyVersion && !compareVersion && (
+        {render && !historyVersion && (
           <ScoreAnnotationBadge
             annotationCount={selection.annotations.length}
             onClear={selection.clear}
           />
         )}
-        {compareVersion ? (
-          <CompareView
-            api={api}
-            drawing={drawing}
-            documentId={doc.documentId}
-            versions={versions}
-            leftVersionId={historyVersion}
-            rightVersionId={compareVersion}
-            currentRender={render}
-            layout={layout}
-            onLayoutChange={onLayout}
-            leftZoom={leftZoom}
-            onLeftZoom={onLeftZoom}
-            rightZoom={rightZoom}
-            onRightZoom={onRightZoom}
-            selected={selection.selected}
-            selectable={connected && !stale && !working && !historyVersion}
-            onSelect={selection.choose}
-            onPoint={onPoint}
-          />
-        ) : historyVersion ? (
+        {historyVersion ? (
           versionRender.error ? (
             <p className="error" role="alert">
               {versionRender.error}

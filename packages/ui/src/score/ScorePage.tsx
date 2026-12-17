@@ -15,6 +15,7 @@ import { I18nProvider, useI18n } from '../i18n.tsx';
 import { registerDialogFallback } from '../polyfills.ts';
 import { ScoreFeatureToolbar } from './components/ScoreFeatureToolbar.tsx';
 import { RestoreDialog, ScorePageHeader, ScoreWorkspace } from './components/ScorePageSections.tsx';
+import { useComparisonSession } from './hooks/useComparison.ts';
 import { useDrawing } from './hooks/useDrawing.ts';
 import type { DrawingMode } from './hooks/useDrawingInput.ts';
 import { useModalGestureLock } from './hooks/useModalGestureLock.ts';
@@ -28,6 +29,7 @@ import { useSelection } from './hooks/useSelection.ts';
 import { useVersionRender } from './hooks/useVersionRender.ts';
 import { isEditableKeyboardTarget } from './utils/annotationInput.ts';
 import { makeApi } from './utils/api.ts';
+import { readComparison, rememberComparison } from './utils/comparisonMemory.ts';
 import { DEFAULT_PEN_COLOR, DRAWING_PALETTE, ERASER_SIZES, PEN_SIZES } from './utils/drawing.ts';
 import {
   documentIdFromLocation,
@@ -105,7 +107,10 @@ function ScoreApp({
   const [historyVersion, setHistoryVersion] = useState<string | null>(() =>
     readRememberedVersion(documentIdRef.current),
   );
-  const [compareVersion, setCompareVersion] = useState<string | null>(null);
+  const [comparisonSelection, setComparisonSelection] = useState<{
+    baseId: string;
+    targetId: string;
+  } | null>(() => readComparison(documentIdRef.current, historyVersion));
   const [annotationMode, setAnnotationMode] = useState(false);
   const [drawingMode, setDrawingMode] = useState<DrawingMode>(null);
   const [drawingModifier, setDrawingModifier] = useState(false);
@@ -138,8 +143,6 @@ function ScoreApp({
       // Keep the selected settings for this session when storage is unavailable.
     }
   }, [penSize, eraserSize, penColor, stylusOnly]);
-  const [leftZoom, setLeftZoom] = useState(100);
-  const [rightZoom, setRightZoom] = useState(100);
   const [confirm, setConfirm] = useState<RestoreConfirmation | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const onError = useCallback(
@@ -160,8 +163,9 @@ function ScoreApp({
   const drawingDirty = useRef(drawing.dirty);
   drawingDirty.current = drawing.dirty;
   const resetDocumentView = useCallback(() => {
-    setHistoryVersion(readRememberedVersion(documentIdRef.current));
-    setCompareVersion(null);
+    const viewed = readRememberedVersion(documentIdRef.current);
+    setHistoryVersion(viewed);
+    setComparisonSelection(readComparison(documentIdRef.current, viewed));
     setConfirm(null);
     setNotice('');
     setAnnotationMode(false);
@@ -203,15 +207,38 @@ function ScoreApp({
   }, [onError, refresh, resetDocumentView, t]);
   const doc = state.context?.document;
   const documentId = doc?.documentId;
+  const latestVersion = state.versions.reduce<Version | null>(
+    (latest, version) => (!latest || version.seq > latest.seq ? version : latest),
+    null,
+  );
+  const draftAvailable =
+    !!doc &&
+    (doc.editState === 'active' ||
+      doc.dirty ||
+      (state.versionsReady && doc.sourceHash !== latestVersion?.sourceHash));
+  // Validate remembered revisions before either render hook can start a job.
+  const available = (id: string) =>
+    id === 'draft' ? draftAvailable : state.versions.some((v) => v.versionId === id);
+  const compareVersion =
+    state.versionsReady &&
+    comparisonSelection &&
+    available(comparisonSelection.baseId) &&
+    available(comparisonSelection.targetId)
+      ? comparisonSelection.targetId
+      : null;
+  const baseId = historyVersion ?? (draftAvailable ? 'draft' : latestVersion?.versionId);
+  const selectComparison = useCallback(
+    (targetId: string | null) => {
+      const next = targetId && baseId ? { baseId, targetId } : null;
+      rememberComparison(documentIdRef.current, historyVersion, next);
+      setComparisonSelection(next);
+    },
+    [historyVersion, baseId],
+  );
   const scoreSettings = useScoreSettings(api, documentId, onError);
   useEffect(() => {
-    if (!documentId) return;
-    setHistoryVersion(readRememberedVersion(documentId));
-    setCompareVersion(null);
-    setConfirm(null);
-    setNotice('');
-    setAnnotationMode(false);
-  }, [documentId]);
+    if (documentId && documentId === documentIdRef.current) resetDocumentView();
+  }, [documentId, resetDocumentView]);
   useEffect(() => {
     if (
       !state.versionsReady ||
@@ -223,15 +250,15 @@ function ScoreApp({
       return;
     if (historyVersion && !state.versions.some((version) => version.versionId === historyVersion)) {
       selectVersion(null);
-    }
-    if (compareVersion && !state.versions.some((version) => version.versionId === compareVersion)) {
-      setCompareVersion(null);
-    }
+      selectComparison(null);
+    } else if (comparisonSelection && !compareVersion) selectComparison(null);
   }, [
+    comparisonSelection,
     compareVersion,
     documentId,
     historyVersion,
     selectVersion,
+    selectComparison,
     state.documentId,
     state.versions,
     state.versionsLoading,
@@ -267,34 +294,6 @@ function ScoreApp({
       setWorking(false);
     }
   }
-  async function choosePoint(page: number, x: number, y: number) {
-    const context = contextRef.current;
-    if (!context || state.connection !== 'connected') return;
-    const document = context.document;
-    if (context.render?.manifest.sourceHash !== document.sourceHash) return;
-    try {
-      const result = await api.locate(document.documentId, {
-        sourceHash: document.sourceHash,
-        page,
-        x,
-        y,
-      });
-      const current = contextRef.current;
-      if (
-        current?.document.documentId !== document.documentId ||
-        current.document.sourceHash !== document.sourceHash ||
-        current.render?.renderKey !== context.render.renderKey
-      )
-        return;
-      if (result.region) selection.choose(result.region.target);
-      else if (result.reason && result.reason !== 'no-hit') {
-        setNotice(t('cannotSelect', { reason: result.reason }));
-      }
-    } catch (error) {
-      onError(error);
-      await refresh().catch(onError);
-    }
-  }
   function requestRestore(version: Version) {
     const document = contextRef.current?.document;
     if (document) setConfirm({ version, document });
@@ -322,27 +321,34 @@ function ScoreApp({
       });
       await api.waitJob(job);
       selectVersion(null);
-      setCompareVersion(null);
+      selectComparison(null);
       setNotice(t('restoredVersion', { version: version.seq }));
     });
   }
   const render = state.context?.render;
   const stale = !!doc && !!render && doc.sourceHash !== render.manifest.sourceHash;
-  const latestVersion = state.versions.reduce<Version | null>(
-    (latest, version) => (!latest || version.seq > latest.seq ? version : latest),
-    null,
-  );
-  const draftAvailable =
-    !!doc &&
-    (doc.editState === 'active' ||
-      doc.dirty ||
-      (state.versionsReady && doc.sourceHash !== latestVersion?.sourceHash));
   const viewKey = `${documentId ?? 'none'}:${historyVersion ?? 'draft'}`;
   const viewMemory = useScoreViewMemory(documentId ?? null, historyVersion);
   const { layout, zoom, initialPan, setLayout, setZoom, savePan } = viewMemory;
-  const versionRender = useVersionRender(api, documentId ?? null, historyVersion);
+  // A previously current version can become historical while the score is closed.
+  const pinnedBase = comparisonSelection?.baseId;
+  const comparisonHistory = !comparisonSelection
+    ? historyVersion
+    : !compareVersion || pinnedBase === 'draft' || (!historyVersion && pinnedBase === baseId)
+      ? null
+      : comparisonSelection.baseId;
+  const versionRender = useVersionRender(api, documentId ?? null, comparisonHistory);
   const historyRender = historyVersion ? versionRender.render : null;
   const activeRender = historyVersion ? historyRender : (render ?? null);
+  const comparison = useComparisonSession(api, documentId ?? null, {
+    viewedId: historyVersion,
+    baseHistoryId: comparisonHistory,
+    targetId: compareVersion,
+    viewedHistory: versionRender,
+    currentRender: stale ? null : (render ?? null),
+    currentVersion: draftAvailable ? null : latestVersion,
+    versions: state.versions,
+  });
   const jobs =
     state.status?.jobs.filter(
       (job) => job.documentId === documentId && ['queued', 'running'].includes(job.state),
@@ -504,7 +510,7 @@ function ScoreApp({
     ? formatDocumentHint({
         doc,
         editActivity: state.context?.editActivity,
-        stale,
+        stale: stale && !compareVersion,
         jobs,
         language,
         t,
@@ -521,44 +527,45 @@ function ScoreApp({
     annotationAvailable ||
     (viewingVersion && connected && !working) ||
     fullscreen.active;
-  const featureToolbar = showFeatureToolbar ? (
-    <ScoreFeatureToolbar
-      loop={loop}
-      onToggleLoop={toggleLoop}
-      tempo={playback.tempo}
-      editing={agentEditing}
-      annotationEnabled={annotationActive}
-      annotationAvailable={annotationAvailable}
-      onToggleAnnotation={() => setAnnotationMode(!annotationActive)}
-      playbackPhase={playback.phase}
-      playbackAvailable={playback.available}
-      playbackUnavailableReason={playback.unavailableReason}
-      onTogglePlayback={() => void playback.toggle()}
-      onRestoreVersion={viewingVersion ? () => requestRestore(viewingVersion) : undefined}
-      fullscreen={fullscreen.active}
-      onToggleFullscreen={toggleFullscreen}
-      fullscreenButtonRef={fullscreenButton}
-      floating={fullscreen.active}
-      drawingMode={activeDrawingMode}
-      sizingMode={activeDrawingMode === 'pen' && drawingModifier ? 'eraser' : activeDrawingMode}
-      onDrawingMode={(mode) => {
-        setAnnotationMode(false);
-        setDrawingMode(mode);
-      }}
-      drawingAvailable={drawingAvailable}
-      stylusOnly={stylusOnly}
-      penSize={penSize}
-      eraserSize={eraserSize}
-      penColor={penColor}
-      onPenColor={setPenColor}
-      onStylusOnly={(enabled) => {
-        setStylusOnly(enabled);
-        toast.show(enabled ? t('drawingStylusEnabled') : t('drawingTouchEnabled'));
-      }}
-      onPenSize={setPenSize}
-      onEraserSize={setEraserSize}
-    />
-  ) : null;
+  const featureToolbar =
+    !compareVersion && showFeatureToolbar ? (
+      <ScoreFeatureToolbar
+        loop={loop}
+        onToggleLoop={toggleLoop}
+        tempo={playback.tempo}
+        editing={agentEditing}
+        annotationEnabled={annotationActive}
+        annotationAvailable={annotationAvailable}
+        onToggleAnnotation={() => setAnnotationMode(!annotationActive)}
+        playbackPhase={playback.phase}
+        playbackAvailable={playback.available}
+        playbackUnavailableReason={playback.unavailableReason}
+        onTogglePlayback={() => void playback.toggle()}
+        onRestoreVersion={viewingVersion ? () => requestRestore(viewingVersion) : undefined}
+        fullscreen={fullscreen.active}
+        onToggleFullscreen={toggleFullscreen}
+        fullscreenButtonRef={fullscreenButton}
+        floating={fullscreen.active}
+        drawingMode={activeDrawingMode}
+        sizingMode={activeDrawingMode === 'pen' && drawingModifier ? 'eraser' : activeDrawingMode}
+        onDrawingMode={(mode) => {
+          setAnnotationMode(false);
+          setDrawingMode(mode);
+        }}
+        drawingAvailable={drawingAvailable}
+        stylusOnly={stylusOnly}
+        penSize={penSize}
+        eraserSize={eraserSize}
+        penColor={penColor}
+        onPenColor={setPenColor}
+        onStylusOnly={(enabled) => {
+          setStylusOnly(enabled);
+          toast.show(enabled ? t('drawingStylusEnabled') : t('drawingTouchEnabled'));
+        }}
+        onPenSize={setPenSize}
+        onEraserSize={setEraserSize}
+      />
+    ) : null;
   return (
     <main className={`app score-app${fullscreen.active ? ' is-fullscreen' : ''}`} tabIndex={-1}>
       <ScorePageHeader
@@ -568,13 +575,14 @@ function ScoreApp({
         versions={state.versions}
         draftAvailable={draftAvailable}
         historyVersion={historyVersion}
+        comparison={comparison}
         compareVersion={compareVersion}
         render={render ?? null}
         documentHint={documentHint}
         exportVersionId={exportVersionId}
         onSelectDocument={selectDocument}
         onViewVersion={selectVersion}
-        onCompare={setCompareVersion}
+        onCompare={selectComparison}
         onClearNotice={() => setNotice('')}
         featureToolbar={fullscreen.active ? null : featureToolbar}
         drawing={drawing}
@@ -585,16 +593,15 @@ function ScoreApp({
         onRefreshVersions={refresh}
       />
       <ScoreWorkspace
+        draftHint={documentHint}
         api={api}
         doc={doc}
         notFound={notFound}
         connected={connected}
         stale={stale}
-        working={working}
-        versions={state.versions}
         historyVersion={historyVersion}
+        comparison={comparison}
         compareVersion={compareVersion}
-        onCompare={setCompareVersion}
         render={render ?? null}
         renderPending={renderPending}
         agentEditing={agentEditing}
@@ -603,10 +610,6 @@ function ScoreApp({
         onLayout={setLayout}
         zoom={zoom}
         onZoom={setZoom}
-        leftZoom={leftZoom}
-        onLeftZoom={setLeftZoom}
-        rightZoom={rightZoom}
-        onRightZoom={setRightZoom}
         selection={selection}
         playback={playback}
         versionRender={versionRender}
@@ -618,7 +621,6 @@ function ScoreApp({
         showHitBoxes={showHitBoxes}
         debugAgentRing={debugFlags.has('ring')}
         onActivateNote={activateNote}
-        onPoint={(page, x, y) => void choosePoint(page, x, y)}
         featureToolbar={fullscreen.active ? featureToolbar : null}
         drawing={drawing}
         drawingMode={activeDrawingMode}

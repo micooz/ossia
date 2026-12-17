@@ -758,3 +758,6 @@ fn decoration_assignments(
 #[cfg(test)]
 #[path = "../../tests/index.rs"]
 mod tests;
+
+mod comparison;
+pub use comparison::compare_measures;
