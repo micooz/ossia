@@ -88,6 +88,54 @@ impl Syntax {
         (t.kind == TokenKind::Cmd).then_some((from, from + 1))
     }
 
+    /// Half-open token ranges for the direct branches of simultaneous music.
+    pub(crate) fn branches(&self, open: usize) -> Option<Vec<(usize, usize)>> {
+        let end = self.close[open]?;
+        let mut start = open + 1;
+        let mut ranges = Vec::new();
+        for i in start..end {
+            if self.depth[i] == self.depth[open] + 1 && self.tokens[i].command() == Some("\\") {
+                if i == start {
+                    return None;
+                }
+                ranges.push((start, i));
+                start = i + 1;
+            }
+        }
+        if start == end {
+            return None;
+        }
+        if !ranges.is_empty() {
+            ranges.push((start, end));
+            return Some(ranges);
+        }
+        // Without voice separators each top-level expression runs in parallel.
+        // Skip its entire body so sequential groups inside it stay in one voice.
+        while start < end {
+            let token = &self.tokens[start];
+            let next = match token.kind {
+                TokenKind::Note | TokenKind::Drum | TokenKind::Skip | TokenKind::Rest => start + 1,
+                TokenKind::ChordO => {
+                    start
+                        + 1
+                        + self.tokens[start..end]
+                            .iter()
+                            .position(|t| t.kind == TokenKind::ChordC)?
+                }
+                _ => {
+                    let (_, next) = self.expression(start, end)?;
+                    if next == start + 1 {
+                        return None;
+                    }
+                    next
+                }
+            };
+            ranges.push((start, next));
+            start = next;
+        }
+        Some(ranges)
+    }
+
     pub(crate) fn context_body(&self, from: usize, limit: usize) -> Option<usize> {
         let mut body = from.checked_add(2)?;
         if self.tokens.get(body).is_some_and(|token| token.raw == "=") {
@@ -162,7 +210,8 @@ pub(crate) fn region(
         }
         reason.get_or_insert_with(|| format!("unsupported music structure: {}", token.raw));
     }
-    if tokens[rhs..end].iter().any(|t| {
+    if (rhs..end).any(|i| {
+        let t = &tokens[i];
         t.mode != Mode::Text
             && t.command().is_some_and(|cmd| {
                 !crate::pitch::known_command(cmd)
@@ -180,6 +229,12 @@ pub(crate) fn region(
                             | "appoggiatura"
                             | "slashedGrace"
                     )
+                    && !(i > rhs
+                        && tokens[i - 1].command() == Some("markup")
+                        && crate::lexer::text_command(cmd)
+                        && tokens
+                            .get(i + 1)
+                            .is_some_and(|arg| arg.kind == TokenKind::String))
                     && !crate::pitch::safe_stem_direction_alias(source, cmd)
                     && !decorations.contains(cmd)
             })
@@ -190,23 +245,28 @@ pub(crate) fn region(
     let base_depth = syntax.depth[open].saturating_add(1);
     let simultaneous =
         (open + 1..end - 1).find(|&i| tokens[i].raw == "<<" && syntax.depth[i] == base_depth);
-    if let Some(seq) = simultaneous {
-        if let Some(seq_end) = syntax.close[seq] {
-            let mut starts = vec![seq + 1];
-            starts.extend(
-                (seq + 1..seq_end)
-                    .filter(|&i| {
-                        syntax.depth[i] == base_depth.saturating_add(1)
-                            && tokens[i].command() == Some("\\")
-                    })
-                    .map(|i| i + 1),
-            );
-            let mut ends = starts[1..]
-                .iter()
-                .map(|start| start.saturating_sub(1))
-                .collect::<Vec<_>>();
-            ends.push(seq_end);
-            for (start, end) in starts.into_iter().zip(ends) {
+    // A temporary split shares the surrounding bar. Only a standalone
+    // parallel expression has independently numbered branches.
+    let is_boundary = |t: &Token| t.kind == TokenKind::Bar || t.command() == Some("bar");
+    let standalone = simultaneous.filter(|&seq| {
+        let Some(close) = syntax.close[seq] else {
+            return true;
+        };
+        // A single outer bar check can close unequal parallel branches.
+        // The shorter branches need not fill the measure on their own.
+        if tokens[close + 1..end - 1].iter().any(is_boundary)
+            && !tokens[seq + 1..close].iter().any(is_boundary)
+        {
+            return false;
+        }
+        tokens[open + 1..seq]
+            .iter()
+            .chain(&tokens[close + 1..end - 1])
+            .all(|token| !is_music_event(token))
+    });
+    if let Some(seq) = standalone {
+        if let Some(branches) = syntax.branches(seq) {
+            for (start, end) in branches {
                 let Some((body_start, body_end)) = expression_body(tokens, syntax, start, end)
                 else {
                     reason.get_or_insert(
@@ -228,12 +288,22 @@ pub(crate) fn region(
                 measure_groups.push(measures);
             }
         } else {
-            reason.get_or_insert("unbalanced simultaneous music".into());
+            reason.get_or_insert("unsupported simultaneous music branches".into());
         }
         if measure_groups.is_empty() {
             measure_groups.push(Vec::new());
         }
     } else {
+        // Counting bar checks in parallel branches serially would shift every
+        // subsequent measure. Require outer boundaries for inline splits.
+        if (open + 1..end - 1)
+            .filter(|&i| syntax.depth[i] == base_depth && tokens[i].raw == "<<")
+            .any(|i| {
+                syntax.close[i].is_none_or(|close| tokens[i + 1..close].iter().any(is_boundary))
+            })
+        {
+            reason.get_or_insert("nested measure boundaries in inline simultaneous music".into());
+        }
         let (measures, body_reason) = parse_measure_body(
             source,
             body_start,
@@ -312,6 +382,18 @@ fn expression_body(
     Some((tokens[first].byte_start, tokens[last].byte_end))
 }
 
+fn is_music_event(t: &Token) -> bool {
+    t.mode == Mode::Music
+        && matches!(
+            t.kind,
+            TokenKind::Note
+                | TokenKind::Drum
+                | TokenKind::Rest
+                | TokenKind::Skip
+                | TokenKind::ChordO
+        )
+}
+
 fn parse_measure_body(
     source: &str,
     body_start: usize,
@@ -354,16 +436,7 @@ fn parse_measure_body(
         {
             reason.get_or_insert("repeat ends without a reliable measure boundary".into());
         }
-        if t.mode == Mode::Music
-            && matches!(
-                t.kind,
-                TokenKind::Note
-                    | TokenKind::Drum
-                    | TokenKind::Rest
-                    | TokenKind::Skip
-                    | TokenKind::ChordO
-            )
-        {
+        if is_music_event(t) {
             has_music = true;
             trailing_music = true;
         }

@@ -106,7 +106,7 @@ fn pitchish(raw: &str, chord: bool) -> bool {
         .get_or_init(|| Regex::new(r"^[a-h](?:isis|eses|ses|is|es|ss|ff|s|f)?[',]*!?$").unwrap());
     p.is_match(raw) || (chord && b.is_match(raw))
 }
-fn text_command(cmd: &str) -> bool {
+pub(crate) fn text_command(cmd: &str) -> bool {
     matches!(
         cmd,
         "header"

@@ -400,3 +400,30 @@ fn change_one_drum_voice_in_one_measure_of_an_ensemble() {
     );
     assert_eq!(hit.pitches, [37, 42]);
 }
+
+#[test]
+fn inline_splits_preserve_outer_bars_and_standalone_branches_keep_their_own() {
+    let score = |body: &str| {
+        build_index(&format!(
+            r#"music = {{ {body} }} \score {{ \new Staff \music }}"#
+        ))
+    };
+    let inline = score(r"<< { c1 } \\ { e1 } >> | d1 | << { f1 } \\ { a1 } >> |");
+    assert_eq!(inline.measure_count(), Ok(3));
+    let standalone = score(r"\key c \major << { c1 | d1 | } \\ { e1 | f1 | } >> |");
+    assert_eq!(standalone.measure_count(), Ok(2));
+    assert_eq!(standalone.voice("music").unwrap().measure_groups.len(), 2);
+    let mixed = score(r"c1 | << { d1 | e1 | } \\ { f1 | g1 | } >> | a1 |");
+    assert!(mixed.measure_count().is_err());
+}
+
+#[test]
+fn quoted_markup_styles_do_not_hide_unknown_music_commands() {
+    for style in ["italic", "huge", "smaller"] {
+        let source = format!(r#"\score {{ \new Staff {{ c1^\markup \{style} "text" | d1 | }} }}"#);
+        assert_eq!(build_index(&source).measure_count(), Ok(2));
+        assert!(build_index(&source.replace(r"\markup", ""))
+            .measure_count()
+            .is_err());
+    }
+}

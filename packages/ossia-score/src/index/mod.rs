@@ -424,6 +424,11 @@ pub fn build_index(source: &str) -> ScoreIndex {
                     }
                 }
                 if let Some((open, end)) = syntax.expression(body, task.end) {
+                    // NullVoice supplies timing or lyric anchors without printed notation.
+                    if what == "NullVoice" {
+                        i = end;
+                        continue;
+                    }
                     let staff = if matches!(what, "Staff" | "TabStaff" | "DrumStaff") {
                         if cmd == Some("context") && label.is_none() && task.staff.is_some() {
                             task.staff
