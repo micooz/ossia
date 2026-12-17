@@ -215,7 +215,7 @@ test.describe('touch version menu', () => {
     const exitBox = await page.getByRole('button', { name: '退出对比' }).boundingBox();
     expect(retryBox!.y + retryBox!.height / 2).toBeCloseTo(exitBox!.y + exitBox!.height / 2, 0);
     await retry.tap();
-    await expect(page.getByText('仅能对比部分小节')).toBeVisible();
+    await expect(page.getByText('仅能对比部分内容')).toBeVisible();
     await expect(page.getByRole('button', { name: '重新对齐两侧谱面' })).toHaveCount(0);
     const panes = page.locator('.compare-pane');
     await expect(panes.first()).toBeInViewport({ ratio: 0.98 });
@@ -508,3 +508,126 @@ for (const fromHistory of [false, true]) {
     await expect(menu).toHaveText('版本 3（当前）');
   });
 }
+
+test('printed changes navigate alongside measures without repeating an attached mark', async ({
+  page,
+  context,
+}) => {
+  await mockScoreRuntime(context);
+  const mark = (page: number, y0: number) => ({ page, bounds: { x0: 20, x1: 60, y0, y1: y0 + 4 } });
+  const range = { start: 1, end: 1 };
+  await page.route('**/renders/*/compare/*', (route) =>
+    route.fulfill({
+      json: {
+        leftKey: hash,
+        rightKey: hash,
+        status: 'complete',
+        differences: [{ kind: 'modified', left: range, right: range, staves: [0] }],
+        pageDifferences: [
+          {
+            kind: 'leftOnly',
+            elementKind: 'PageText',
+            left: mark(2, 110),
+            right: null,
+            measureIndex: null,
+          },
+          {
+            kind: 'modified',
+            elementKind: 'RehearsalMark',
+            left: mark(1, 16),
+            right: mark(1, 16),
+            measureIndex: 0,
+          },
+          {
+            kind: 'rightOnly',
+            elementKind: 'header-composer',
+            left: null,
+            right: mark(1, 10),
+            measureIndex: null,
+          },
+          {
+            kind: 'modified',
+            elementKind: 'header-title',
+            left: mark(1, 3),
+            right: mark(1, 3),
+            measureIndex: null,
+          },
+        ],
+      },
+    }),
+  );
+  await page.goto('/scores?documentId=' + firstId);
+  await page.locator('.score-version-trigger').click();
+  await page.getByRole('menuitemradio', { name: /版本 1/ }).hover();
+  await page.getByRole('menuitem', { name: '与版本 1对比' }).click();
+  const location = page.locator('.change-location');
+  const next = page.getByRole('button', { name: '下一处' });
+  const active = page.locator('.measure-change[data-active=true]');
+  await expect(page.locator('.change-progress')).toHaveText('1 / 4');
+  await expect(location).toHaveText('有修改 · 第 1 页 · 标题');
+  await expect(active).toHaveCount(2);
+  await next.click();
+  await expect(location).toHaveText('新增 · 第 1 页 · 作曲者');
+  await expect(active).toHaveCount(1);
+  await next.click();
+  await expect(location).toHaveText('有修改 · 第 1 小节 · 排练标记');
+  await expect(active).toHaveCount(4);
+  await next.click();
+  await expect(location).toHaveText('删除 · 第 2 页 · 页面文字');
+  await expect(active).toBeInViewport();
+  await expect(next).toBeDisabled();
+});
+
+test('comparison buttons stay under the pointer across label and digit changes', async ({
+  page,
+  context,
+}) => {
+  await mockScoreRuntime(context);
+  const mark = { page: 1, bounds: { x0: 10, x1: 70, y0: 10, y1: 16 } };
+  await page.route('**/renders/*/compare/*', (route) =>
+    route.fulfill({
+      json: {
+        leftKey: hash,
+        rightKey: hash,
+        status: 'unavailable',
+        differences: [],
+        pageDifferences: Array.from({ length: 11 }, (_, i) => ({
+          kind: 'modified',
+          elementKind: i % 2 ? 'MultiMeasureRestScript' : 'header-title',
+          left: mark,
+          right: mark,
+          measureIndex: null,
+        })),
+      },
+    }),
+  );
+  await page.goto('/scores?documentId=' + firstId);
+  await page.locator('.score-version-trigger').click();
+  await page.getByRole('menuitemradio', { name: /版本 1/ }).hover();
+  await page.getByRole('menuitem', { name: '与版本 1对比' }).click();
+  const progress = page.locator('.change-progress');
+  await expect(progress).toHaveText('1 / 11');
+  await expect(page.locator('.comparison-partial')).toBeVisible();
+  const buttons = page.locator('.comparison-actions button');
+  const positions = () =>
+    buttons.evaluateAll((nodes) => nodes.map((n) => n.getBoundingClientRect().x));
+  for (const width of [1280, 720, 390]) {
+    await page.setViewportSize({ width, height: 800 });
+    const location = page.locator('.change-location');
+    if (width > 680) {
+      const toolbar = (await page.locator('.score-topbar').boundingBox())!;
+      const divider = (await location.boundingBox())!;
+      expect(Math.abs(divider.x - (toolbar.x + toolbar.width / 2))).toBeLessThan(1);
+    } else {
+      await expect(location).toBeHidden();
+    }
+    const before = await positions();
+    const forward = width !== 720;
+    const box = (await buttons.nth(forward ? 1 : 0).boundingBox())!;
+    for (let i = 1; i <= 10; i++) {
+      await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+      await expect(progress).toHaveText(`${forward ? 1 + i : 11 - i} / 11`);
+      expect(await positions()).toEqual(before);
+    }
+  }
+});

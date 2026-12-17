@@ -3,7 +3,8 @@ import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 
 import { Button } from '../../components/ui/button.tsx';
 import type { RenderReference } from '../../generated/protocol.ts';
-import { useI18n } from '../../i18n.tsx';
+import { useI18n, type MessageKey } from '../../i18n.tsx';
+import { messages } from '../../i18n/messages.ts';
 import type { ComparisonSession, ComparisonOverlay } from '../hooks/useComparison.ts';
 import { useComparisonMemory } from '../hooks/useComparisonMemory.ts';
 import type { Api } from '../utils/api.ts';
@@ -173,6 +174,10 @@ export function CompareView({ api, session, draftHint, pending, layout }: Props)
   );
 }
 
+function isMessage(key: string): key is MessageKey {
+  return Object.prototype.hasOwnProperty.call(messages['en-US'], key);
+}
+
 /** Navigate changes without taking a second row away from the scores. */
 export function ComparisonNavigation({ session }: { session: ComparisonSession }) {
   const { t } = useI18n();
@@ -202,8 +207,18 @@ export function ComparisonNavigation({ session }: { session: ComparisonSession }
       </span>
     );
   }
-  const { change: target } = data.targets[active]!;
-  const range = target.kind === 'leftOnly' ? target.left : target.right;
+  const { change: target, page, elementKind } = data.targets[active]!;
+  const range =
+    'staves' in target ? (target.kind === 'leftOnly' ? target.left : target.right) : null;
+  const label = 'comparison.' + elementKind;
+  const location = range
+    ? range.start === range.end
+      ? t('measure', { start: range.start })
+      : t('loopMeasures', { start: range.start, end: range.end })
+    : t('comparisonPage', { page });
+  const description = [t(target.kind), location, isMessage(label) ? t(label) : null]
+    .filter(Boolean)
+    .join(' · ');
   return (
     <div className="comparison-actions" role="group" aria-label={t('compareTitle')}>
       <Button
@@ -216,7 +231,12 @@ export function ComparisonNavigation({ session }: { session: ComparisonSession }
       >
         <ChevronLeft size={18} />
       </Button>
-      <span className="change-progress" aria-live="polite" title={t('changeCount', { count })}>
+      <span
+        className="change-progress"
+        style={{ inlineSize: `calc(${String(count).length * 2}ch + 1.25em)` }}
+        aria-live="polite"
+        title={t('changeCount', { count })}
+      >
         {active + 1} / {count}
       </span>
       <Button
@@ -239,10 +259,7 @@ export function ComparisonNavigation({ session }: { session: ComparisonSession }
         <RotateCcw size={16} />
       </Button>
       <span className="change-location" data-kind={target.kind} aria-live="polite">
-        {t(target.kind)} ·{' '}
-        {range.start === range.end
-          ? t('measure', { start: range.start })
-          : t('loopMeasures', { start: range.start, end: range.end })}
+        <span title={description}>{description}</span>
       </span>
     </div>
   );

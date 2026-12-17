@@ -10,6 +10,8 @@
 }
 .comparison-actions {
   display: flex;
+  justify-content: flex-end;
+  inline-size: min(64vw, 36rem);
   align-items: center;
   gap: 0.25rem;
   color: var(--topbar-fg);
@@ -79,9 +81,14 @@
   padding-inline: 0.9rem 0.4rem;
   margin-inline-start: 0.3rem;
   font-size: 0.82rem;
-  min-inline-size: 10rem;
+  flex: 0 0 50%;
+}
+.change-location > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .change-location::before {
+  flex: none;
   content: '';
   inline-size: 0.55rem;
   block-size: 0.55rem;
@@ -178,6 +185,9 @@
   }
 }
 @media (max-width: 680px) {
+  .comparison-actions {
+    inline-size: auto;
+  }
   .comparison-actions .change-location {
     display: none;
   }

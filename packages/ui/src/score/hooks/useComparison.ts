@@ -6,6 +6,7 @@ import type {
   RenderReference,
   Version,
   MeasureDifference,
+  PageDifference,
   ScoreComparison,
   GeometryBounds,
 } from '../../generated/protocol.ts';
@@ -63,26 +64,70 @@ function locate(pages: GeometryPage[], change: MeasureDifference, side: Side, in
 
 function overlays(result: ScoreComparison, left: GeometryPage[], right: GeometryPage[]) {
   const sides = { left: new Map<number, Mark[]>(), right: new Map<number, Mark[]>() };
-  const targets: { change: MeasureDifference; left: Mark | undefined; right: Mark | undefined }[] =
-    [];
-  let partial = result.status === 'partial';
-  result.differences.forEach((change) => {
-    const index = targets.length;
-    const a = locate(left, change, 'left', index);
-    const b = locate(right, change, 'right', index);
-    if (!a.length || !b.length) partial = true;
-    if (!a.length && !b.length) return;
-    targets.push({ change, left: a[0], right: b[0] });
-    for (const [map, marks] of [
-      [sides.left, a],
-      [sides.right, b],
-    ] as const) {
-      for (const mark of marks) {
-        const list = map.get(mark.page) ?? [];
+  type Group = {
+    change: MeasureDifference | PageDifference;
+    left: Mark[];
+    right: Mark[];
+    labels: Set<string>;
+  };
+  let partial = result.status !== 'complete';
+  const groups: Group[] = result.differences.map((change, index) => ({
+    change,
+    left: locate(left, change, 'left', index),
+    right: locate(right, change, 'right', index),
+    labels: new Set(),
+  }));
+  const barCount = groups.length;
+  for (const change of result.pageDifferences ?? []) {
+    let group =
+      change.measureIndex !== null && change.measureIndex < barCount
+        ? groups[change.measureIndex]
+        : undefined;
+    if (!group) {
+      group = { change, left: [], right: [], labels: new Set() };
+      groups.push(group);
+    }
+    group.labels.add(change.elementKind);
+    for (const side of ['left', 'right'] as const) {
+      const mark = change[side];
+      if (mark) group[side].push({ ...mark, kind: change.kind, missing: false, index: 0 });
+    }
+  }
+  const visible = groups.flatMap((group) => {
+    if ('staves' in group.change && (!group.left.length || !group.right.length)) partial = true;
+    const position = group.right.find((m) => !m.missing) ?? group.left[0] ?? group.right[0];
+    return position ? [{ group, position }] : [];
+  });
+  // Keep the original alignment order for bars, inserting page content in reading order.
+  const ordered = visible.filter(({ group }) => 'staves' in group.change);
+  const byPosition = (a: Mark, b: Mark) =>
+    a.page - b.page || a.bounds.y0 - b.bounds.y0 || a.bounds.x0 - b.bounds.x0;
+  const printed = visible
+    .filter(({ group }) => !('staves' in group.change))
+    .sort((a, b) => byPosition(a.position, b.position));
+  const merged: typeof visible = [];
+  let next = 0;
+  for (const bar of ordered) {
+    while (next < printed.length && byPosition(printed[next]!.position, bar.position) < 0)
+      merged.push(printed[next++]!);
+    merged.push(bar);
+  }
+  const targets = merged.concat(printed.slice(next)).map(({ group, position }, index) => {
+    for (const side of ['left', 'right'] as const) {
+      for (const mark of group[side]) {
+        mark.index = index;
+        const list = sides[side].get(mark.page) ?? [];
         list.push(mark);
-        map.set(mark.page, list);
+        sides[side].set(mark.page, list);
       }
     }
+    return {
+      change: group.change,
+      left: group.left[0],
+      right: group.right[0],
+      page: position.page,
+      elementKind: group.labels.size === 1 ? [...group.labels][0] : undefined,
+    };
   });
   return {
     sides,
