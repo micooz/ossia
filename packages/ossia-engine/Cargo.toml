@@ -47,7 +47,7 @@ roxmltree = "0.21"
 
 [[test]]
 name = "audio"
-path = "tests/audio.rs"
+path = "tests/audio_export.rs"
 
 [[test]]
 name = "native_coloring"
