@@ -313,7 +313,7 @@ pub fn dispatch(runtime: &Runtime, method: &str, params: Value) -> Result<Value>
         "management-archived-scores" => value(runtime.management_archived_scores(decode(params)?)?),
         "management-score-preview" => value(runtime.management_score_preview(decode(params)?)?),
         "management-archive-score" => value(runtime.management_archive_score(decode(params)?)?),
-        "management-service-url" => value(&runtime.local_info.web_base_url),
+        "management-service-url" => value(&runtime.web_access().base_url),
         "management-score-url" => value(runtime.management_score_url(decode(params)?)?),
         "model_services" => value(runtime.model_catalog(decode(params)?)?),
         "midi_notes" => {

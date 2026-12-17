@@ -99,7 +99,7 @@ async fn lan_change_updates_running_server() {
     let instance = discovery.runtime.instance_id.clone();
     assert_eq!(
         ipc::dispatch(&runtime, "management-service-url", json!({})).unwrap(),
-        format!("http://localhost:{port}")
+        format!("http://{old}:{port}")
     );
     ipc::publish_discovery(runtime.library.home(), &discovery).unwrap();
     let app = http::router(runtime.clone(), None, None);
@@ -131,6 +131,10 @@ async fn lan_change_updates_running_server() {
     assert!(events[0].document_id.is_none());
     let updated = ipc::read_discovery(runtime.library.home()).unwrap().runtime;
     assert_eq!(updated.instance_id, instance);
+    assert_eq!(
+        ipc::dispatch(&runtime, "management-service-url", json!({})).unwrap(),
+        updated.web_base_url
+    );
     assert_eq!(updated.web_base_url, format!("http://{new}:{port}"));
     assert_eq!(
         ipc::dispatch(&runtime, "handshake", json!({})).unwrap()["webBaseUrl"],
@@ -166,12 +170,12 @@ async fn lan_change_updates_running_server() {
 }
 
 #[tokio::test]
-async fn reconnect_keeps_the_local_score_and_edit_open() {
+async fn management_links_follow_lan_changes_without_ending_the_edit() {
     let f = common::Fixture::new(false).await;
     let id = f.doc.document_id;
     let edit = f.begin();
     let args = json!({"documentId": id});
-    let local = ipc::dispatch(&f.runtime, "management-score-url", args.clone()).unwrap();
+    let score_url = || ipc::dispatch(&f.runtime, "management-score-url", args.clone()).unwrap();
     let mut discovery = ipc::Discovery {
         runtime: f.runtime.info(),
         endpoint: "test".into(),
@@ -197,9 +201,17 @@ async fn reconnect_keeps_the_local_score_and_edit_open() {
             .web_base_url,
         "http://10.0.0.5:3211"
     );
+    assert_eq!(score_url(), expected);
+    refresh_lan(&f.runtime, &mut discovery, 3211, None, &[])
+        .await
+        .unwrap();
     assert_eq!(
-        ipc::dispatch(&f.runtime, "management-score-url", args).unwrap(),
-        local
+        score_url(),
+        format!("http://localhost:3211/scores?documentId={id}")
+    );
+    assert_eq!(
+        ipc::dispatch(&f.runtime, "management-service-url", json!({})).unwrap(),
+        "http://localhost:3211"
     );
     assert_eq!(
         f.runtime.library.get_edit(edit.edit_id).unwrap().status,

@@ -134,7 +134,7 @@ impl Runtime {
                 schema_version: SCHEMA_VERSION,
                 instance_id: uuid::Uuid::new_v4().to_string(),
                 home: path_text(library.home()),
-                web_base_url: access.browser_url.clone(),
+                web_base_url: access.base_url.clone(),
                 capabilities: vec![
                     "documents".into(),
                     "conversion".into(),

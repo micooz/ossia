@@ -5,7 +5,6 @@ use std::{collections::BTreeSet, net::Ipv4Addr, sync::Arc, time::Duration};
 #[derive(Debug, PartialEq, Eq)]
 pub(crate) struct WebAccess {
     pub(crate) base_url: String,
-    pub(crate) browser_url: String,
     pub(crate) allowed_hosts: Vec<String>,
 }
 
@@ -18,7 +17,6 @@ impl WebAccess {
             .into_iter()
             .collect();
         Self {
-            browser_url: base_url.clone(),
             base_url,
             allowed_hosts,
         }
@@ -161,14 +159,7 @@ pub(super) fn resolve_web_access(
             hosts.insert(listen.to_string());
         }
     }
-    // A local tab must stay connected to receive address changes over SSE.
-    let browser_url = if listen.is_unspecified() && public_url.is_none() {
-        format!("http://localhost:{port}")
-    } else {
-        base_url.clone()
-    };
     Ok(WebAccess {
-        browser_url,
         base_url,
         allowed_hosts: hosts.into_iter().collect(),
     })
