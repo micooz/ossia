@@ -1,5 +1,5 @@
 use super::events::{ticks, Duration, Event, Fraction, Meter, Repeat, Tick};
-use super::notes::{Note, Voice};
+use super::notes::{Beam, Note, Voice};
 use super::{invalid_events, unsupported, Result};
 use crate::RunContext;
 use std::collections::{btree_map::Entry, BTreeMap, BTreeSet};
@@ -118,6 +118,7 @@ pub(super) fn split_notes(
 ) -> Result<()> {
     let score_end = measures.last().ok_or_else(invalid_events)?.to;
     let mut notes = BTreeMap::new();
+    let mut shortened_beams = false;
     for (from, note) in std::mem::take(&mut voice.notes) {
         let fail = |feature| {
             events
@@ -135,18 +136,6 @@ pub(super) fn split_notes(
         let measure_start = measures.partition_point(|m| m.to <= from);
         if from < 0 || end > score_end || measure_start == measures.len() {
             return Err(fail("a note outside the measure grid"));
-        }
-        let crosses = end > measures[measure_start].to;
-        if note.tuplet.is_some() && (crosses || !written_duration_matches(&note, scale)) {
-            return Err(fail("a split or scaled duration inside a tuplet"));
-        }
-        let marked = note.tremolo.is_some()
-            || !note.beams.is_empty()
-            || note.arpeggio.is_some()
-            || !note.articulations.is_empty()
-            || note.heads.iter().any(|h| !h.articulations.is_empty());
-        if crosses && marked {
-            return Err(fail("splitting a marked note"));
         }
         let mut at = from;
         let mut remaining = note;
@@ -174,11 +163,26 @@ pub(super) fn split_notes(
                 };
                 remaining.duration = until - at;
                 remaining.measure_rest = false;
-                let written = remaining.written;
-                spell_duration(&mut remaining, scale)
-                    .ok_or_else(|| fail("an unrepresentable scaled duration"))?;
-                if marked && remaining.written != written {
-                    return Err(fail("respelling a marked note"));
+                let original_log = remaining.written.1;
+                spell_duration(&mut remaining, scale).ok_or_else(|| {
+                    fail(if remaining.tuplet.is_some() {
+                        "a scaled duration inside a tuplet"
+                    } else {
+                        "an unrepresentable scaled duration"
+                    })
+                })?;
+                if let Some(lines) = &mut remaining.tremolo {
+                    // A flag replaces one tremolo stroke when the base value shortens.
+                    let subdivision = *lines + original_log.max(2) as u32;
+                    *lines = subdivision
+                        .checked_sub(remaining.written.1.max(2) as u32)
+                        .filter(|v| (1..=8).contains(v))
+                        .ok_or_else(|| fail("an unrepresentable tremolo subdivision"))?;
+                }
+                let flags = remaining.written.1.saturating_sub(2).max(0) as usize;
+                if remaining.beams.len() > flags {
+                    shortened_beams = true;
+                    remaining.beams.truncate(flags);
                 }
                 notes.insert(at, remaining);
                 let Some(next) = next else {
@@ -192,18 +196,63 @@ pub(super) fn split_notes(
             at = until;
         }
     }
+    if shortened_beams {
+        reconnect_beams(&mut notes);
+    }
     voice.notes = notes;
     Ok(())
+}
+
+// A rewritten quarter or longer can break a beam group. Keep only edges
+// that both adjacent stems still support, including secondary beam levels.
+fn reconnect_beams(notes: &mut BTreeMap<Tick, Note>) {
+    let mut stems = notes
+        .values_mut()
+        .filter(|n| !n.heads.is_empty())
+        .peekable();
+    let mut previous = 0;
+    while let Some(note) = stems.next() {
+        let mut outgoing = 0;
+        let mut keep = note.beams.len();
+        for (level, beam) in note.beams.iter_mut().enumerate() {
+            if matches!(beam, Beam::ForwardHook | Beam::BackwardHook) {
+                continue;
+            }
+            let left = level < previous && matches!(beam, Beam::Continue | Beam::End);
+            let right = matches!(beam, Beam::Begin | Beam::Continue)
+                && stems.peek().is_some_and(|n| {
+                    matches!(n.beams.get(level), Some(Beam::Continue | Beam::End))
+                });
+            if right {
+                outgoing = level + 1;
+            }
+            *beam = match (left, right) {
+                (true, true) => Beam::Continue,
+                (true, false) => Beam::End,
+                (false, true) => Beam::Begin,
+                (false, false) => {
+                    keep = level;
+                    break;
+                }
+            };
+        }
+        previous = outgoing;
+        note.beams.truncate(keep);
+    }
 }
 
 // The continuation carries the outgoing ties, but no new attack or lyrics.
 fn continuation(note: &mut Note, duration: Tick) -> Note {
     let mut next = Note::new(duration, note.written, note.measure_rest);
     next.stem = note.stem;
+    next.tremolo = note.tremolo;
+    next.tuplet = note.tuplet;
+    next.tuplet_stop = std::mem::take(&mut note.tuplet_stop);
     next.heads = note.heads.clone();
     for (head, tail) in note.heads.iter_mut().zip(&mut next.heads) {
         head.tie_start = true;
         tail.tie_stop = true;
+        tail.articulations.clear();
         tail.force = false;
         tail.cautionary = false;
     }
@@ -222,6 +271,10 @@ fn spell_duration(note: &mut Note, scale: Tick) -> Option<()> {
                 return Some(());
             }
         }
+    }
+    // Keep the bracket ratio consistent across every member and fragment.
+    if note.tuplet.is_some() {
+        return None;
     }
     // Unbracketed multipliers (e.g. 8*2/3) still need an exact MusicXML
     // time-modification. Do not invent a tuplet bracket or round to ticks.

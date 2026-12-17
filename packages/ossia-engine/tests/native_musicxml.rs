@@ -938,8 +938,6 @@ fn native_musicxml_refuses_unsupported_notation_and_respects_context() {
             r#"{ \set tieWaitForNote = ##t c'4~ d'4 c'2 }"#,
             "non-adjacent tie",
         ),
-        (r#"{ c'2. d'2-. e'2. }"#, "marked note"),
-        (r#"{ r2. c'2:32 d'2. }"#, "marked note"),
         (r#"{ c'4\=1( d'\=2( e'\=1) f' }"#, "unclosed slur"),
         (r#"{ c'4) d'2. }"#, "unmatched slur"),
         (r#"{ c'4 \grace { d'16 } s4 e'2 }"#, "grace group without"),
@@ -950,7 +948,6 @@ fn native_musicxml_refuses_unsupported_notation_and_respects_context() {
             r#"{ \tuplet 3/2 { c'8*5 d'8 e'8 } }"#,
             "scaled duration inside a tuplet",
         ),
-        (r#"{ c'8*4[ d'8*4] }"#, "marked note"),
         ("\\score {{ c'1 }} \\score {{ d'1 }}", "one unambiguous"),
         (r#"\new DrumStaff \drummode { tri1 }"#, "triangle"),
         (
@@ -1444,4 +1441,37 @@ fn exports_sustain_pedal_per_staff_with_precise_playback_offsets() {
     let before = playback(source, "before");
     assert_eq!(before.1.len(), pedals.len());
     assert_eq!(playback(&reimported, "after"), before);
+}
+
+#[test]
+#[ignore = "requires native LilyPond 2.26.0"]
+fn exports_marked_fragments() {
+    let root = PathBuf::from(std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").unwrap());
+    let work = tempfile::tempdir().unwrap();
+    let run = RunContext::default();
+    let engine = Engine::verify(&root, &work.path().join("scratch"), &run).unwrap();
+    for (name, source, tag, count) in [
+        ("attack", r#"{ c'2. d'2-. e'2. }"#, "staccato", 1),
+        ("tremolo", r#"{ r2. c'2:32 d'2. }"#, "tremolo", 2),
+        ("chord", r#"{ r2. <c' e'>2\arpeggio r2. }"#, "arpeggiate", 2),
+        ("scaled", r#"{ c'8*4[ d'8*4] }"#, "beam", 0),
+        ("mixed-beams", r#"{ c'8[ d'8*4 e'8] r4 }"#, "beam", 0),
+        (
+            "split-tuplet",
+            r#"{ r2.. \tuplet 3/2 { c'8 d' e' } r2.. }"#,
+            "tuplet",
+            2,
+        ),
+        ("scaled-accent", r#"{ c'8*4-> d'2 }"#, "accent", 1),
+    ] {
+        let xml = export(&engine, source, &run);
+        validate_schema(&xml, work.path(), name);
+        let doc = Document::parse(std::str::from_utf8(&xml).unwrap()).unwrap();
+        validate_measure_timing(doc.root_element(), name);
+        assert_eq!(
+            doc.descendants().filter(|n| n.has_tag_name(tag)).count(),
+            count,
+            "{name}"
+        );
+    }
 }
