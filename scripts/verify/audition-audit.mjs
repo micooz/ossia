@@ -7,6 +7,8 @@ import {
   auditionMembers,
   auditionSounds,
   sameVoice,
+  sameNoteGroup,
+  playbackVisit,
 } from '../../packages/ui/src/score/utils/playbackTimeline.ts';
 
 /** Notated attacks are the audition reference, even when a symbol changes the performed notes. */
@@ -106,7 +108,10 @@ export function auditAudition(playback, geometry) {
         issues.push({ kind: 'unauditionable-head', ...detail });
         continue;
       }
-      if (matches.length !== 1)
+      // A repeated head must resolve to the exact visit at every onset.
+      if (
+        matches.some((match) => playbackVisit(playback, matches, match.startSeconds ?? 0) !== match)
+      )
         issues.push({ kind: 'ambiguous-audition', ...detail, groups: matches });
 
       if (!group.pitches.length) {
@@ -149,18 +154,11 @@ export function auditAudition(playback, geometry) {
         voices.set(voiceKey, { sequence, reached });
       }
       const { sequence: voice, reached } = voices.get(voiceKey);
-      const directions = ['next', 'previous'].filter(
-        (direction) => !reached.get(direction).has(group),
+      const directions = ['next', 'previous'].filter((direction) =>
+        matches.some((match) => !reached.get(direction).has(match)),
       );
       if (directions.length) issues.push({ kind: 'keyboard-skipped-head', directions, ...detail });
-      if (
-        voice.some(
-          (candidate) =>
-            candidate !== group &&
-            candidate.elementIds.length === group.elementIds.length &&
-            candidate.elementIds.every((id, i) => id === group.elementIds[i]),
-        )
-      )
+      if (voice.some((candidate) => candidate !== group && sameNoteGroup(candidate, group)))
         issues.push({ kind: 'ambiguous-keyboard-step', ...detail });
       const single = auditionMembers(playback, group, false);
       const combined = auditionMembers(playback, group, true);

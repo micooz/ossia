@@ -456,14 +456,17 @@ for (const fixture of fixtures) {
         })
         .toBeCloseTo(frame.x, 4);
     }
-    if (fixture.id === 'bach-goldberg-aria') {
-      const last = fixture.trace.at(-1)!;
-      await page.evaluate(async () => {
-        Reflect.set(window, 'fixtureClock', 96.75 + Reflect.get(window, 'fixtureLead'));
-        await new Promise<void>((resolve) =>
-          requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
-        );
-      });
+    const last = fixture.trace.at(-1);
+    if (last && inRange(fixture, last.time) && last.time < fixture.playback.durationSeconds) {
+      await page.evaluate(
+        async (time) => {
+          Reflect.set(window, 'fixtureClock', time + Reflect.get(window, 'fixtureLead'));
+          await new Promise<void>((resolve) =>
+            requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+          );
+        },
+        (last.time + fixture.playback.durationSeconds) / 2,
+      );
       await expect(page.getByRole('button', { name: '暂停', exact: true })).toBeVisible();
       const line = page.locator(`[data-page="${last.page}"] .score-playhead`);
       await expect.poll(async () => Number(await line.getAttribute('x1'))).toBeCloseTo(last.x, 4);

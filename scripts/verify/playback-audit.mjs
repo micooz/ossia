@@ -118,7 +118,20 @@ export function auditPlayback(playback, geometry) {
           current.system === previous.system &&
           current.x < previous.x - 0.01))
     ) {
-      issues.push({ kind: 'backward', from: previous, to: current });
+      const jump = playback.systems.some(
+        (span) =>
+          span.startSeconds > previous.time &&
+          span.startSeconds <= current.time &&
+          current.time < span.endSeconds &&
+          span.page === current.page &&
+          span.systemIndex === current.system &&
+          current.x >= span.x0 - 0.01 &&
+          current.x <= span.x1 + 0.01 &&
+          span.repeatPasses?.some(
+            (pass) => pass.pass > 1 && pass.startMeasure === span.measureStart,
+          ),
+      );
+      if (!jump) issues.push({ kind: 'backward', from: previous, to: current });
     }
     previous = current;
   }
