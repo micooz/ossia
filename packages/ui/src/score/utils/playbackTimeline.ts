@@ -61,7 +61,16 @@ function playheadWindow(timeline: ScorePlayback, position: number, mode: 'latest
 /** Prefer a sounding group at the latest printed onset, falling back to a rest. */
 export function groupAt(timeline: ScorePlayback, position: number) {
   const current = playheadWindow(timeline, position, 'latest');
-  return current.find(({ group }) => group.pitches.length)?.group ?? current[0]?.group ?? null;
+  // A full-bar rest is centered. Follow the shortest simultaneous rest
+  // so the next subdivision cannot pull the playhead back to the left.
+  let rest: PlaybackNoteGroup | null = null;
+  for (const { group } of current) {
+    if (group.pitches.length) return group;
+    if (!rest || (group.durationSeconds ?? Infinity) < (rest.durationSeconds ?? Infinity)) {
+      rest = group;
+    }
+  }
+  return rest;
 }
 
 /** Sounding groups across all parts at the specified printed onset. */

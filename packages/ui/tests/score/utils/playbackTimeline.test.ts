@@ -48,3 +48,14 @@ test('a rounded upper boundary cannot hide the group at the exact onset', () => 
   timeline.groups = [first, next];
   expect(simultaneousGroups(timeline, 0.5)).toEqual([first]);
 });
+
+test('a subdivided rest leads simultaneous full-bar rests until a note sounds', () => {
+  const timeline = playback([]);
+  const bar = { ...timeline.groups[0]!, pitches: [], durationSeconds: 2 };
+  const beat = { ...bar, staffIndex: 2, durationSeconds: 0.5 };
+  const next = { ...beat, startSeconds: 0.5 };
+  const note = { ...timeline.groups[1]!, startSeconds: 0.5 };
+  timeline.groups = [bar, beat, next, note];
+  expect(groupAt(timeline, 0)).toBe(beat);
+  expect(groupAt(timeline, 0.5)).toBe(note);
+});
