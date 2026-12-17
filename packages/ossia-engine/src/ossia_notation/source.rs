@@ -220,3 +220,7 @@ pub(crate) fn set_instruments_and_pedal(
     }
     Ok(source)
 }
+
+#[cfg(test)]
+#[path = "../../tests/ossia_notation/source.rs"]
+mod tests;

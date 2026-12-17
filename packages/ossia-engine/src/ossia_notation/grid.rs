@@ -128,5 +128,5 @@ pub(super) fn apply_options(
 }
 
 #[cfg(test)]
-#[path = "../../tests/ossia_notation_grid.rs"]
+#[path = "../../tests/ossia_notation/grid.rs"]
 mod tests;

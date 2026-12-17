@@ -1,28 +1,20 @@
+mod beat_this;
 mod grid;
+mod pedal;
 mod source;
 mod synthesis;
 pub use synthesis::synthesize;
 
 pub(crate) use source::{set_instruments_and_pedal, set_playback_tempos};
 
-use crate::{
-    diagnostics, failure, io_error, process, AppError, ErrorCode, MidiBeatSource, RunContext,
-    Scratch,
-};
+use crate::{AppError, ErrorCode, MidiBeatSource, RunContext, Scratch};
 use ossia_midi2xml::{
-    decode_pulses, infer_meter_grid, midi_key_signatures, midi_named_piano_hands, quantize_drums,
-    quantize_notes, quantize_piano_performance, read_selected_performance_midi,
-    simplify_melody_gaps, write_musicxml_parts_with_keys, NotationInstrument, NotationPart,
-    QuantizedNote,
+    midi_key_signatures, midi_named_piano_hands, quantize_drums, quantize_notes,
+    quantize_piano_performance, read_selected_performance_midi, simplify_melody_gaps,
+    write_musicxml_parts_with_keys, NotationInstrument, NotationPart, QuantizedNote,
 };
-use std::{
-    collections::BTreeMap,
-    fs::{self, File},
-    io::Read,
-    path::Path,
-};
+use std::{collections::BTreeMap, path::Path};
 
-const ACTIVATION_LIMIT: u64 = 256 * 1024 * 1024;
 const PEDAL_TICKS_PER_QUARTER: u64 = 480_000;
 
 pub(crate) struct Notation {
@@ -45,27 +37,6 @@ struct WrittenPart {
 pub(crate) struct PedalPart {
     events: Vec<(u64, bool)>,
     staves: [bool; 2],
-}
-
-fn coalesce_pedal(events: &mut Vec<(u64, bool)>) -> bool {
-    let mut grouped: Vec<(u64, bool)> = Vec::with_capacity(events.len());
-    let mut collapsed = false;
-    for &(tick, next) in events.iter() {
-        if let Some(last) = grouped.last_mut().filter(|last| last.0 == tick) {
-            last.1 = next;
-            collapsed = true;
-        } else {
-            grouped.push((tick, next));
-        }
-    }
-    let mut down = false;
-    grouped.retain(|(_, next)| {
-        let changed = *next != down;
-        down = *next;
-        changed
-    });
-    *events = grouped;
-    collapsed
 }
 
 pub(crate) fn convert(
@@ -154,20 +125,7 @@ pub(crate) fn convert(
             "Beat This! must be enabled and downloaded for the selected beat source",
         ));
     }
-    if let Some(model_dir) = model_dir {
-        if [
-            ossia_types::BEAT_THIS_LOGMEL_FILE,
-            ossia_types::BEAT_THIS_MODEL_FILE,
-        ]
-        .iter()
-        .any(|name| !model_dir.join(name).is_file())
-        {
-            return Err(AppError::new(
-                ErrorCode::RuntimeUnavailable,
-                "Beat This! model files are missing; download them in audio transcription settings",
-            ));
-        }
-    }
+    let model_paths = model_dir.map(beat_this::model_paths).transpose()?;
     let span = performance
         .notes
         .iter()
@@ -189,102 +147,15 @@ pub(crate) fn convert(
     let prefer_midi = authored.is_some();
     let (grid, signatures, pickup_ticks) = if let Some((grid, signatures)) = authored {
         (grid, signatures, 0)
-    } else if let Some(model_dir) = model_dir.filter(|_| !skip_short) {
-        let model_paths = [
-            model_dir.join(ossia_types::BEAT_THIS_LOGMEL_FILE),
-            model_dir.join(ossia_types::BEAT_THIS_MODEL_FILE),
-        ];
+    } else if let Some(paths) = model_paths.filter(|_| !skip_short) {
         let wav = match recording {
             Some(wav) => wav.to_vec(),
             None => synthesize(&performance, midi, sample_root, context)?,
         };
-        fs::write(scratch.path().join("recording.wav"), wav).map_err(io_error)?;
-        let model_paths: Vec<_> = model_paths
-            .iter()
-            .map(|path| {
-                path.to_str().ok_or_else(|| {
-                    AppError::invalid("Beat This! model directory must be a UTF-8 path")
-                })
-            })
-            .collect::<Result<_, _>>()?;
-        let executable = std::env::current_exe().map_err(io_error)?;
-        context.report_progress("beat-detection", None);
+        let output = beat_this::run(&paths, wav, scratch, context)?;
         models_used.push("beat-this".into());
-        let output = process::run(
-            &executable,
-            &[],
-            &[
-                "__audio_worker",
-                "beat-this",
-                model_paths[0],
-                model_paths[1],
-                "recording.wav",
-                "beats.json",
-            ],
-            scratch,
-            None,
-            context,
-        )?;
-        if !output.success {
-            let detail = output
-                .log
-                .lines()
-                .rev()
-                .find_map(|line| line.strip_prefix("Audio worker: "));
-            let message = detail
-                .map(|detail| {
-                    format!(
-                        "Beat This! beat detection failed: {}",
-                        diagnostics::redact(
-                            &detail.chars().take(512).collect::<String>(),
-                            scratch.path(),
-                            &executable
-                        )
-                    )
-                })
-                .unwrap_or_else(|| "Beat This! beat detection failed".into());
-            return Err(failure("beat-detection", &message));
-        }
-        let bytes = read_output(scratch, "beats.json", ACTIVATION_LIMIT)?;
-        let output: ossia_types::BeatThisOutput = serde_json::from_slice(&bytes)
-            .map_err(|_| failure("beat-detection-output", "invalid Beat This! output"))?;
-        if output.activations.frames < 2
-            || output.activations.views.len() != ossia_types::BEAT_THIS_SCALES.len()
-            || output
-                .activations
-                .views
-                .iter()
-                .any(|v| v.len() != output.activations.frames)
-        {
-            return Err(failure(
-                "beat-detection-output",
-                "invalid Beat This! activation dimensions",
-            ));
-        }
-        context.check()?;
-        let detected = (|| {
-            let candidates = decode_pulses(
-                &output.beats,
-                &output.downbeats,
-                &output.activations.views,
-                &performance.notes,
-            )?;
-            let meter =
-                infer_meter_grid(&candidates, &performance.notes, &output.activations.views)?;
-            let pickup_ticks = (meter.pickup_quarters * 480.0).round_ties_even() as u64;
-            let first = meter
-                .signatures
-                .first()
-                .ok_or_else(|| AppError::invalid("missing initial meter"))?;
-            let full_ticks = u64::from(first.numerator) * 1920 / u64::from(first.denominator);
-            let pickup_ticks = if pickup_ticks >= full_ticks {
-                0
-            } else {
-                pickup_ticks
-            };
-            Ok::<_, AppError>((meter.grid, meter.signatures, pickup_ticks))
-        })();
-        match detected {
+        // Only grid inference failures may fall back to MIDI for short clips.
+        match beat_this::infer_grid(&output, &performance.notes) {
             Ok(result) => result,
             Err(_) if beat_source == MidiBeatSource::Auto && recording.is_none() && span <= 4.0 => {
                 let (grid, signatures) = midi_grid()?;
@@ -313,10 +184,7 @@ pub(crate) fn convert(
     let mut collisions = 0;
     let mut clamped_onsets = 0;
     let mut truncated = 0;
-    let mut partial_pedal = false;
-    let mut clamped_pedal = false;
-    let mut rounded_pedal = false;
-    let mut collapsed_pedal = false;
+    let mut pedal_losses = pedal::PedalLosses::default();
     for (source, notes) in by_part {
         let instrument = source.instrument()?;
         let hand = hands
@@ -357,24 +225,7 @@ pub(crate) fn convert(
         }
         clamped_onsets += quantized.clamped_onsets;
         truncated += quantized.truncated;
-        let mut pedal = Vec::new();
-        let mut down = false;
-        for event in channel_pedal {
-            partial_pedal |= event.value != 0 && event.value != 127;
-            let next = event.value >= 64;
-            if next == down {
-                continue;
-            }
-            let position = grid.position(event.seconds)? * PEDAL_TICKS_PER_QUARTER as f64;
-            if !position.is_finite() || position > u64::MAX as f64 {
-                return Err(AppError::invalid("pedal time is too large"));
-            }
-            clamped_pedal |= position < 0.0;
-            rounded_pedal |= (position - position.round_ties_even()).abs() > 1e-3;
-            pedal.push((position.max(0.0).round_ties_even() as u64, next));
-            down = next;
-        }
-        collapsed_pedal |= coalesce_pedal(&mut pedal);
+        let pedal = pedal_losses.quantize(&grid, &channel_pedal)?;
         let staves = if instrument == NotationInstrument::Piano {
             [
                 quantized.notes.iter().any(|note| note.staff_index() == 0),
@@ -530,26 +381,7 @@ pub(crate) fn convert(
     if short_grid_fallback {
         losses.push("Beat detection could not infer a grid from this short input; MIDI tempo and time signatures were used instead".into());
     }
-    if partial_pedal {
-        losses.push(
-            "MIDI sustain pedal values were reduced to on/off; half-pedal detail is lost".into(),
-        );
-    }
-    if performance.unmapped_pedal {
-        losses.push("MIDI sustain pedal events on channels without notes could not be assigned to a score part".into());
-    }
-    if clamped_pedal {
-        losses.push(
-            "MIDI sustain pedal events before the notation grid were moved to its start".into(),
-        );
-    }
-    if rounded_pedal {
-        losses
-            .push("MIDI sustain pedal positions were rounded to 1/480000 of a quarter note".into());
-    }
-    if collapsed_pedal {
-        losses.push("Multiple MIDI sustain changes mapped to the same score position; intermediate changes were omitted".into());
-    }
+    pedal_losses.report(performance.unmapped_pedal, &mut losses);
     if !using_midi_grid && !performance.pedal.is_empty() {
         losses.push(
             "MIDI sustain pedal timing follows the inferred beat grid and rounded playback tempos"
@@ -616,30 +448,6 @@ fn drum_report(
         );
     }
     report
-}
-
-fn read_output(scratch: &Scratch, name: &str, limit: u64) -> Result<Vec<u8>, AppError> {
-    let path = scratch.path().join(name);
-    let invalid_output = || {
-        failure(
-            "beat-detection-output",
-            "beat detector produced missing or oversized output",
-        )
-    };
-    let meta = fs::symlink_metadata(&path).map_err(|_| invalid_output())?;
-    if !meta.is_file() || meta.len() == 0 || meta.len() > limit {
-        return Err(invalid_output());
-    }
-    let mut bytes = Vec::with_capacity(meta.len() as usize);
-    File::open(path)
-        .map_err(io_error)?
-        .take(limit + 1)
-        .read_to_end(&mut bytes)
-        .map_err(io_error)?;
-    if bytes.is_empty() || bytes.len() as u64 > limit {
-        return Err(invalid_output());
-    }
-    Ok(bytes)
 }
 
 #[cfg(test)]
