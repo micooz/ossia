@@ -28,6 +28,8 @@ function fixture() {
     playback: {
       renderKey: 'r',
       sourceHash: 's',
+      durationSeconds: 3,
+      systems: [],
       groups: elements.map((e, i) => ({
         elementIds: [e.region.target.elementId],
         pitches: [60 + i],
@@ -53,9 +55,21 @@ test('audits every head, including missing click groups and multi-pitch audition
   );
 });
 
-test('detects keyboard steps that are skipped because two groups share an identity', () => {
+test('distinguishes visits to the same head on separate repeat passes', () => {
   const { geometry, playback } = fixture();
   playback.groups.splice(1, 0, { ...playback.groups[0], startSeconds: 0.5 });
+  playback.notes.splice(1, 0, { pitch: 60, startSeconds: 0.5 });
+  playback.systems = [1, 2].map((pass) => ({
+    startSeconds: (pass - 1) / 2,
+    endSeconds: pass / 2,
+    repeatPasses: [{ startMeasure: 1, pass, count: 2 }],
+  }));
+  assert.deepEqual(auditAudition(playback, geometry).issues, []);
+});
+
+test('detects keyboard steps that are skipped because two groups share an identity', () => {
+  const { geometry, playback } = fixture();
+  playback.groups.splice(1, 0, { ...playback.groups[0] });
   const { issues } = auditAudition(playback, geometry);
   assert.ok(issues.some((i) => i.kind === 'ambiguous-keyboard-step' && i.elementId === 'a'));
   assert.ok(issues.some((i) => i.kind === 'ambiguous-audition' && i.elementId === 'a'));
