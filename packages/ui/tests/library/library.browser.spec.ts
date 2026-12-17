@@ -37,6 +37,7 @@ test('library browses paginated scores with previews, search, sorting and layout
     });
   });
   await page.goto('/');
+  await expect(page).toHaveTitle('我的乐谱 - Ossia');
   await expect(page.getByRole('heading', { name: '我的乐谱' })).toBeVisible();
   const search = page.getByPlaceholder('搜索乐谱').locator('..');
   await expect(search).toHaveCSS('border-top-style', 'solid');
