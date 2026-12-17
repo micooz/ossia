@@ -213,9 +213,9 @@ pub(crate) fn resolve_pitches_with_tokens(
             )));
         }
     }
-    if let Some(result) = resolve_simultaneous(source, span, &syntax)? {
-        return Ok(result);
-    }
+    // LilyPond resolves relative pitches in input order, including across
+    // voice separators. Branch identity only applies inside the split.
+    let mut branches = Vec::new();
     let mut events = Vec::new();
     let mut ref_di = 0i32;
     let mut relative = false;
@@ -253,7 +253,7 @@ pub(crate) fn resolve_pitches_with_tokens(
             {
                 active = true;
             }
-            if t.raw == "{" {
+            if t.raw == "{" || t.kind == TokenKind::String {
                 i += 1;
                 active = true;
                 continue;
@@ -263,7 +263,6 @@ pub(crate) fn resolve_pitches_with_tokens(
                 || t.kind == TokenKind::Cmd
                 || t.kind == TokenKind::Num
                 || t.kind == TokenKind::Ident
-                || t.kind == TokenKind::String
                 || t.kind == TokenKind::Fing
             {
                 i += 1;
@@ -273,6 +272,26 @@ pub(crate) fn resolve_pitches_with_tokens(
                 return Ok(unsupported("unbounded markup expression"));
             }
         }
+        match t.raw.as_str() {
+            "<<" if !branches.is_empty() => return Ok(unsupported("nested simultaneous voices")),
+            "<<" => {
+                let open = syntax
+                    .tokens
+                    .partition_point(|token| token.byte_start < t.byte_start);
+                let Some(ranges) = syntax.branches(open) else {
+                    return Ok(unsupported("unsupported simultaneous music branches"));
+                };
+                branches = ranges;
+            }
+            "\\\\" if branches.is_empty() => {
+                return Ok(unsupported("voice separator outside simultaneous music"))
+            }
+            ">>" => branches.clear(),
+            _ => {}
+        }
+        let voice = (!branches.is_empty()).then(|| {
+            branches.partition_point(|&(start, _)| syntax.tokens[start].byte_start <= t.byte_start)
+        });
         if let Some(cmd) = t.command() {
             if cmd == "relative" {
                 let next = (i + 1..tokens.len()).find(|&j| !tokens[j].trivia());
@@ -334,11 +353,6 @@ pub(crate) fn resolve_pitches_with_tokens(
             }
             i += 1;
             continue;
-        }
-        if t.raw == "<<" || t.raw == ">>" {
-            return Ok(unsupported(
-                "simultaneous music needs separate pitch states",
-            ));
         }
         if t.kind == TokenKind::Brace {
             if t.raw == "{" {
@@ -406,7 +420,7 @@ pub(crate) fn resolve_pitches_with_tokens(
                 pitches,
                 members,
                 ref_di,
-                voice: None,
+                voice,
             });
             i += 1;
             continue;
@@ -432,7 +446,7 @@ pub(crate) fn resolve_pitches_with_tokens(
                     members: Vec::new(),
                     ref_di,
                     out_of_range: false,
-                    voice: None,
+                    voice,
                 });
             } else {
                 let member = if t.kind == TokenKind::Drum {
@@ -486,7 +500,7 @@ pub(crate) fn resolve_pitches_with_tokens(
                         members: vec![member],
                         ref_di,
                         out_of_range: !(0..=127).contains(&n),
-                        voice: None,
+                        voice,
                     });
                 }
             }
@@ -512,94 +526,4 @@ fn pitch_neutral_include(raw: &str) -> bool {
         "\"english.ly\"" | "\"nederlands.ly\"" | "\"deutsch.ly\""
     ) || (raw.starts_with("\"predefined-guitar-") && raw.ends_with("-fretboards.ly\""))
         || raw == "\"predefined-guitar-fretboards.ly\""
-}
-
-fn resolve_simultaneous(
-    source: &str,
-    span: SourceSpan,
-    syntax: &Syntax,
-) -> Result<Option<PitchResult>, AppError> {
-    let tokens = &syntax.tokens;
-    let Some(first) = (0..tokens.len()).find(|&i| tokens[i].raw == "<<") else {
-        return Ok(None);
-    };
-    let Some(last) = syntax.close[first] else {
-        return Ok(None);
-    };
-    if tokens[..first]
-        .iter()
-        .chain(tokens[last + 1..].iter())
-        .any(music_token)
-        || tokens[..first]
-            .iter()
-            .any(|token| matches!(token.command(), Some("relative" | "transpose")))
-    {
-        return Ok(None);
-    }
-    let base = syntax.depth[first].saturating_add(1);
-    let mut starts = vec![first + 1];
-    starts.extend(
-        (first + 1..last)
-            .filter(|&i| syntax.depth[i] == base && tokens[i].command() == Some("\\"))
-            .map(|i| i + 1),
-    );
-    let mut ends = starts[1..]
-        .iter()
-        .map(|start| start.saturating_sub(1))
-        .collect::<Vec<_>>();
-    ends.push(last);
-    let map = SourceMap::new(source);
-    let mut events = Vec::new();
-    let mut unsupported = None;
-    for (branch, (start, end)) in starts.into_iter().zip(ends).enumerate() {
-        let Some((body_start, body_end)) = branch_body(tokens, syntax, start, end) else {
-            unsupported.get_or_insert("simultaneous music branch is not a music expression".into());
-            continue;
-        };
-        let branch_span = map.span(
-            span.byte_start.saturating_add(body_start),
-            span.byte_start.saturating_add(body_end),
-        )?;
-        let result = resolve_pitches(source, branch_span)?;
-        if let Some(reason) = result.unsupported {
-            unsupported.get_or_insert(reason);
-        }
-        for mut event in result.events {
-            event.voice = Some(branch + 1);
-            events.push(event);
-        }
-    }
-    if events.is_empty() && unsupported.is_none() {
-        unsupported = Some("simultaneous music has no verifiable notes".into());
-    }
-    Ok(Some(PitchResult {
-        events,
-        end_ref_di: None,
-        unsupported,
-    }))
-}
-
-fn music_token(token: &crate::Token) -> bool {
-    matches!(
-        token.kind,
-        crate::TokenKind::Note
-            | TokenKind::Drum
-            | crate::TokenKind::Rest
-            | crate::TokenKind::Skip
-            | crate::TokenKind::ChordO
-    )
-}
-
-fn branch_body(
-    tokens: &[crate::Token],
-    syntax: &Syntax,
-    start: usize,
-    end: usize,
-) -> Option<(usize, usize)> {
-    let first = (start..end).find(|&i| !tokens[i].trivia())?;
-    let last = (start..end).rev().find(|&i| !tokens[i].trivia())?;
-    if tokens[first].raw == "{" && tokens[last].raw == "}" && syntax.close[first] != Some(last) {
-        return None;
-    }
-    Some((tokens[first].byte_start, tokens[last].byte_end))
 }

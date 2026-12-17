@@ -427,3 +427,17 @@ fn quoted_markup_styles_do_not_hide_unknown_music_commands() {
             .is_err());
     }
 }
+
+#[test]
+fn parallel_durations_keep_written_order_without_summing_overlapping_voices() {
+    let tokens = crate::tokenize(r"{ c4 << { f'8 g } \\ { b' a16 } >> e }");
+    let durations = super::rhythm::event_durations(&tokens).unwrap();
+    assert_eq!(
+        durations
+            .into_iter()
+            .map(|(_, _, n, d)| (n, d))
+            .collect::<Vec<_>>(),
+        [(1, 4), (1, 8), (1, 8), (1, 8), (1, 16), (1, 16)]
+    );
+    assert_eq!(super::rhythm::fits_in_one_measure(&tokens, 0), None);
+}

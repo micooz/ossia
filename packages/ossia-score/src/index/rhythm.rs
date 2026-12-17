@@ -132,10 +132,16 @@ fn music_group_end(events: &[Token], open: usize) -> Option<usize> {
 }
 
 fn rhythmic_atoms(events: &[Token]) -> Option<RhythmScan> {
-    scan_rhythm(events, false)
+    scan_rhythm(events, Scan::MeasureBoundaries)
 }
 
-fn scan_rhythm(events: &[Token], allow_pickup: bool) -> Option<RhythmScan> {
+#[derive(PartialEq)]
+enum Scan {
+    MeasureBoundaries,
+    EventDurations,
+}
+
+fn scan_rhythm(events: &[Token], scan: Scan) -> Option<RhythmScan> {
     let mut atoms = Vec::new();
     let mut time_signatures = Vec::new();
     let mut duration = MeterFraction::new(1, 4)?;
@@ -254,7 +260,9 @@ fn scan_rhythm(events: &[Token], allow_pickup: bool) -> Option<RhythmScan> {
             index += 1;
             continue;
         }
-        if token.raw == "<<" || token.raw == ">>" {
+        // Written durations inherit in input order across parallel branches.
+        // Their elapsed times overlap, so never sum them to infer a bar line.
+        if scan == Scan::MeasureBoundaries && matches!(token.raw.as_str(), "<<" | ">>") {
             return None;
         }
         if token.command() == Some("time") {
@@ -266,7 +274,7 @@ fn scan_rhythm(events: &[Token], allow_pickup: bool) -> Option<RhythmScan> {
             index += 1;
             continue;
         }
-        if allow_pickup && token.command() == Some("partial") {
+        if scan == Scan::EventDurations && token.command() == Some("partial") {
             index += 1;
             continue;
         }
@@ -496,7 +504,7 @@ pub(super) fn scaled_measure_boundaries(
 /// Exact durations, including inherited values and tuplet scaling.
 pub(super) fn event_durations(events: &[Token]) -> Option<Vec<(usize, usize, u64, u64)>> {
     Some(
-        scan_rhythm(events, true)?
+        scan_rhythm(events, Scan::EventDurations)?
             .atoms
             .into_iter()
             .map(|a| {

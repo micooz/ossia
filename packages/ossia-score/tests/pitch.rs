@@ -94,3 +94,71 @@ fn unknown_grace_music_is_not_reported_as_complete() {
     let span = SourceMap::new(source).span(0, source.len()).unwrap();
     assert!(resolve_pitches(source, span).unwrap().unsupported.is_some());
 }
+
+#[test]
+fn inline_relative_voices_follow_input_order_and_keep_branch_labels() {
+    let source = r"\relative c' { c4 << { f'8 g } \\ { b' a16 } >> e }";
+    let span = SourceMap::new(source).span(0, source.len()).unwrap();
+    let result = resolve_pitches(source, span).unwrap();
+    assert_eq!(result.unsupported, None);
+    assert_eq!(
+        result
+            .events
+            .iter()
+            .map(|e| (e.pitches[0], e.voice))
+            .collect::<Vec<_>>(),
+        [
+            (60, None),
+            (77, Some(1)),
+            (79, Some(1)),
+            (95, Some(2)),
+            (93, Some(2)),
+            (88, None)
+        ]
+    );
+}
+
+#[test]
+fn temporary_voice_numbers_restart_and_scoped_pitches_stay_local() {
+    let source = r"{ c'4 << { <d' f'>4 } \\ { s4 } \\ { r4 } >> e'4 << { \transpose c d { c'4 } } \\ { g4 } >> f'4 }";
+    let span = SourceMap::new(source).span(0, source.len()).unwrap();
+    let result = resolve_pitches(source, span).unwrap();
+    assert_eq!(result.unsupported, None);
+    let events = result
+        .events
+        .iter()
+        .map(|event| (event.voice, event.pitches.as_slice()))
+        .collect::<Vec<_>>();
+    assert_eq!(
+        events,
+        [
+            (None, &[60][..]),
+            (Some(1), &[62, 65][..]),
+            (Some(2), &[][..]),
+            (Some(3), &[][..]),
+            (None, &[64][..]),
+            (Some(1), &[62][..]),
+            (Some(2), &[55][..]),
+            (None, &[65][..])
+        ]
+    );
+}
+
+#[test]
+fn adjacent_parallel_expressions_have_distinct_voices() {
+    let source = r"{ c1 << { <c e>2 { d2 } } { r2 e2 } { s1 } >> g1 }";
+    let result = resolve_pitches(
+        source,
+        SourceMap::new(source).span(0, source.len()).unwrap(),
+    )
+    .unwrap();
+    assert_eq!(result.unsupported, None);
+    assert_eq!(
+        result
+            .events
+            .iter()
+            .map(|event| event.voice)
+            .collect::<Vec<_>>(),
+        [None, Some(1), Some(1), Some(2), Some(2), Some(3), None]
+    );
+}

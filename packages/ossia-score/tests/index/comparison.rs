@@ -183,3 +183,51 @@ fn forced_accidentals_are_visible_even_when_pitch_is_unchanged() {
         assert_eq!(changes[0].kind, DifferenceKind::Modified);
     }
 }
+
+#[test]
+fn piano_with_tempo_track_and_inline_polyphony() {
+    let source = r#"
+upper = { c'1 | <d' f'>2 d'2 | << { e'1 } \\ { g2 a } >> | f'1 | }
+lower = { c1 | <d f>1 | e1^\markup \italic "rit." | f1 | }
+timing = { \set Score.tempoWholesPerMinute = #(/ 96 4) s1*4 }
+\score { \new PianoStaff <<
+  \new Staff << \upper \new NullVoice { \timing } >>
+  \new Staff { \lower }
+>> \layout {} }"#;
+    let before = build_index(source);
+    let after = build_index(
+        &source
+            .replace("<d' f'>", "<d'~ f'>")
+            .replace("<d f>", "d")
+            .replace("g2 a", "g2 b")
+            .replace("f1 |", "a1 |"),
+    );
+    let (status, changes) = compare_measures(&before, &after);
+    assert_eq!(status, AnalysisStatus::Complete);
+    assert_eq!(
+        changes
+            .iter()
+            .map(|d| (d.left.start, d.left.end, d.staves.clone()))
+            .collect::<Vec<_>>(),
+        [(2, 2, vec![0, 1]), (3, 3, vec![0]), (4, 4, vec![1])]
+    );
+    assert_eq!(before.measure_count(), Ok(4));
+}
+
+#[test]
+fn inline_voices_inherit_written_durations_across_branch_boundaries() {
+    let implicit = r"c4 << { f8 g } \\ { b a16 } >> e r8. |";
+    let explicit = r"c4 << { f8 g8 } \\ { b8 a16 } >> e16 r8. |";
+    assert!(compare(implicit, explicit).is_empty());
+    for changed in [
+        explicit.replace("b8 a16", "b16 a8"),
+        explicit.replace("g8", "d8"),
+    ] {
+        assert_eq!(compare(implicit, &changed).len(), 1);
+    }
+    assert!(compare(
+        r"c2 << { \tuplet 3/2 { d4 e f } } \\ { <g b> a } >> |",
+        r"c2 << { \tuplet 3/2 { d4 e4 f4 } } \\ { <g b>4 a4 } >> |",
+    )
+    .is_empty());
+}
