@@ -248,6 +248,7 @@ export const enUS = {
   measureRangeUnavailable: 'No reliable measure range is available for this version',
   pdfDescription: 'For printing and sharing',
   exportExpandRepeats: 'Expand repeats',
+  exportRepeatHelp: 'Help with MIDI repeats',
   exportExpandRepeatsHint:
     'Follow written repeats and alternate endings. Uncheck to keep the original MIDI.',
   exportMidiRangeHint: 'Measure ranges use the original MIDI.',

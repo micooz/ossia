@@ -232,6 +232,7 @@ export const zhCN: Record<MessageKey, string> = {
   measureRangeUnavailable: '当前版本没有可识别的小节范围',
   pdfDescription: '适合打印与分享',
   exportExpandRepeats: '展开反复记号',
+  exportRepeatHelp: '反复记号导出说明',
   exportExpandRepeatsHint: '按演奏顺序导出反复段和不同结尾。取消勾选可保留原始 MIDI。',
   exportMidiRangeHint: '指定小节按原始 MIDI 截取。',
   midiDescription: '用于音乐软件',

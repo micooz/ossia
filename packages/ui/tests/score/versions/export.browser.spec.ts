@@ -94,10 +94,17 @@ test('whole MIDI export defaults to repeats and remembers the original MIDI opti
   const option = dialog.getByLabel('展开反复记号');
   await expect(option).toBeChecked();
   await expect(dialog.getByText(/按演奏顺序导出/)).toHaveCount(0);
-  await dialog.getByText('展开反复记号').hover();
+  const help = dialog.getByRole('button', { name: '反复记号导出说明' });
+  await help.hover();
+  await expect(help).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
   await expect(dialog.getByRole('tooltip')).toContainText('按演奏顺序导出');
   await dialog.getByLabel('文件名').hover();
   await expect(dialog.getByRole('tooltip')).toHaveCount(0);
+  await help.focus();
+  await expect(dialog.getByRole('tooltip')).toContainText('按演奏顺序导出');
+  await help.click();
+  await expect(option).toBeChecked();
+  expect(h.outputs).toHaveLength(0);
   for (const expandRepeats of [true, false]) {
     if (!expandRepeats) await option.uncheck();
     const download = page.waitForEvent('download');
@@ -151,9 +158,13 @@ test('MIDI and WAV exports accept validated measure ranges', async ({ context, p
   await dialog.getByRole('button', { name: /MIDI/ }).click();
   const range = dialog.getByLabel('导出指定小节');
   await expect(range).toBeEnabled();
+  const label = dialog.getByText('展开反复记号');
+  const enabledColor = await label.evaluate((el) => getComputedStyle(el).color);
   await range.check();
+  await expect(label).not.toHaveCSS('color', enabledColor);
   await expect(dialog.getByLabel('展开反复记号')).toBeDisabled();
-  await dialog.getByText('展开反复记号').hover();
+  const help = dialog.getByRole('button', { name: '反复记号导出说明' });
+  await help.hover();
   await expect(dialog.getByRole('tooltip')).toContainText('按原始 MIDI 截取');
   await dialog.getByLabel('起始小节').fill('2');
   await dialog.getByLabel('结束小节').fill('3');

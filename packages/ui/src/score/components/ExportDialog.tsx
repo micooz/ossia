@@ -2,6 +2,7 @@ import { zipSync } from 'fflate';
 import {
   AlertCircle,
   AudioLines,
+  CircleHelp,
   Eye,
   EyeOff,
   FileMusic,
@@ -560,26 +561,31 @@ export function ExportDialog({
             />
           </label>
           {format === 'midi' && (
-            <TooltipProvider delayDuration={300} disableHoverableContent>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <label className="export-check" htmlFor="export-expand-repeats">
-                    <Checkbox
-                      id="export-expand-repeats"
-                      checked={!measureRangeEnabled && expandRepeats}
-                      disabled={measureRangeEnabled}
-                      onCheckedChange={(checked) =>
-                        updateSettings({ expandRepeats: checked === true })
-                      }
-                    />
-                    <span>{t('exportExpandRepeats')}</span>
-                  </label>
-                </TooltipTrigger>
-                <TooltipContent container={dialog.current} align="start" side="top">
-                  {t(measureRangeEnabled ? 'exportMidiRangeHint' : 'exportExpandRepeatsHint')}
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
+            <div className="export-repeat-option">
+              <label className="export-check" htmlFor="export-expand-repeats">
+                <Checkbox
+                  id="export-expand-repeats"
+                  checked={!measureRangeEnabled && expandRepeats}
+                  disabled={measureRangeEnabled}
+                  onCheckedChange={(checked) => updateSettings({ expandRepeats: checked === true })}
+                />
+                <span>{t('exportExpandRepeats')}</span>
+              </label>
+              <TooltipProvider delayDuration={300} disableHoverableContent>
+                <Tooltip>
+                  <TooltipTrigger
+                    type="button"
+                    className="export-repeat-help"
+                    aria-label={t('exportRepeatHelp')}
+                  >
+                    <CircleHelp aria-hidden="true" size={15} />
+                  </TooltipTrigger>
+                  <TooltipContent container={dialog.current} side="top">
+                    {t(measureRangeEnabled ? 'exportMidiRangeHint' : 'exportExpandRepeatsHint')}
+                  </TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
+            </div>
           )}
           {['midi', 'wav'].includes(format) && (
             <div className="export-measure-range">
