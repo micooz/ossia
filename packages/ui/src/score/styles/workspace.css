@@ -409,6 +409,29 @@
 [data-loop-edge='end'] .score-loop .loop-end {
   stroke-width: 3;
 }
+.score-repeat-passes {
+  position: absolute;
+  inset-block-start: 6px;
+  inset-inline-end: max(8px, env(safe-area-inset-right));
+  z-index: 5;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+  font: 500 0.76rem/1.5 var(--sans);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.is-fullscreen .score-repeat-passes {
+  inset-block-start: max(6px, env(safe-area-inset-top));
+}
+@media (max-width: 650px) {
+  .is-fullscreen .score-repeat-passes {
+    inset-block-start: calc(max(32px, env(safe-area-inset-top) + 18px) + 54px);
+  }
+}
 .score-loop-status {
   position: absolute;
   width: 1px;

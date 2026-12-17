@@ -303,6 +303,7 @@ export const zhCN: Record<MessageKey, string> = {
   tempoAccentOff: '取消重拍',
   tempoMissing: '此乐谱没有可用的拍点',
   playbackPause: '暂停',
+  repeatPasses: '反复 {passes}',
   loopPlayback: '循环播放',
   loopStaff: '第 {number} 谱表',
   loopStaffHint: '框选要循环的小节和谱表，或点选两个对角',

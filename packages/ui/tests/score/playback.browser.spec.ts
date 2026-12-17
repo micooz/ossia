@@ -561,3 +561,65 @@ test('missing sounds are listed together and invalidate the decoded cache on ret
   await play.click();
   await expect(play).toBeVisible();
 });
+
+test('a written repeat moves the playhead back and finishes after its last pass', async ({
+  context,
+}) => {
+  const timeline = playback([system(1, 0, 2), system(1, 2, 4)]);
+  timeline.systems.forEach((span, i) => {
+    span.repeatPasses = [{ startMeasure: 1, pass: i + 1, count: 2 }];
+  });
+  timeline.durationSeconds = 4;
+  timeline.groups.push(
+    ...timeline.groups.map((group) => ({ ...group, startSeconds: group.startSeconds! + 2 })),
+  );
+  timeline.notes.push(
+    ...timeline.notes.map((note) => ({ ...note, startSeconds: note.startSeconds + 2 })),
+  );
+  const { page } = await pageWithPlayback(context, timeline);
+  await page.locator('.score-playback-toggle').click();
+  const line = page.locator('.score-playhead');
+  await expect(line).toHaveAttribute('x1', '31.5');
+  await expect(line).toHaveAttribute('x1', '61.5');
+  const passes = page.locator('.score-repeat-passes');
+  await expect(passes).toHaveText('反复 1/2');
+  await page.mouse.move(400, 350);
+  await page.mouse.wheel(0, 1500);
+  await expect.poll(async () => (await line.boundingBox())?.y).toBeLessThan(0);
+  await expect(line).toHaveAttribute('x1', '31.5');
+  await expect(passes).toHaveText('反复 2/2');
+  await expect.poll(async () => (await line.boundingBox())?.y).toBeGreaterThan(0);
+  await expect(line).toHaveAttribute('x1', '61.5');
+  await expect(line).toHaveCount(0);
+  await expect(passes).toHaveCount(0);
+});
+
+test('nested repeat status stays at the top right of the score workspace', async ({ context }) => {
+  const span = system(1, 0, 30);
+  span.repeatPasses = [
+    { startMeasure: 1, pass: 2, count: 2 },
+    { startMeasure: 7, pass: 1, count: 2 },
+  ];
+  const timeline = playback([span]);
+  timeline.durationSeconds = 30;
+  const { page } = await pageWithPlayback(context, timeline);
+  const toggle = page.locator('.score-playback-toggle');
+  const badge = page.locator('.score-repeat-passes');
+  await expect(badge).toHaveCount(0);
+  await toggle.click();
+  await expect(badge).toHaveText('反复 2/2 › 1/2');
+  await toggle.click();
+  await expect(badge).toHaveCount(0);
+  await toggle.click();
+  await expect(badge).toHaveText('反复 2/2 › 1/2');
+  for (const width of [1354, 390]) {
+    await page.setViewportSize({ width, height: 820 });
+    const workspace = (await page.locator('.score-workspace').boundingBox())!;
+    const box = (await badge.boundingBox())!;
+    expect(box.x + box.width).toBeCloseTo(workspace.x + workspace.width - 8, 0);
+    expect(box.y).toBeCloseTo(workspace.y + 6, 0);
+  }
+  await page.locator('.score-fullscreen-toggle').click();
+  const toolbar = (await page.locator('.score-feature-toolbar.is-floating').boundingBox())!;
+  expect((await badge.boundingBox())!.y).toBeGreaterThan(toolbar.y + toolbar.height);
+});

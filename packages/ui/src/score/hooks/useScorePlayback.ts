@@ -936,6 +936,10 @@ export function useScorePlayback(
   );
   return {
     loop,
+    repeatPasses:
+      state.timeline && state.phase === 'playing'
+        ? measureSpanAt(state.timeline, state.position)?.repeatPasses
+        : undefined,
     tempo: {
       rate,
       beat,

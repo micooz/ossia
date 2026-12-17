@@ -320,6 +320,7 @@ export const enUS = {
   tempoAccentOff: 'Remove accent',
   tempoMissing: 'No beat information available',
   playbackPause: 'Pause',
+  repeatPasses: 'Repeat {passes}',
   loopPlayback: 'Loop playback',
   loopStaff: 'Staff {number}',
   loopStaffHint: 'Select opposite corners to loop the measures and staves between them',

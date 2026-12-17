@@ -350,6 +350,15 @@ export function ScoreWorkspace({
       )}
       <div className="score-workspace">
         {featureToolbar}
+        {playback.repeatPasses?.length ? (
+          <span role="status" className="score-repeat-passes">
+            {t('repeatPasses', {
+              passes: playback.repeatPasses
+                .map(({ pass, count }) => pass + '/' + count)
+                .join(' › '),
+            })}
+          </span>
+        ) : null}
         {playback.tempo.visual && playback.tempo.clicking && (
           <div ref={playback.beatFrame} className="score-beat-frame" aria-hidden="true" />
         )}
