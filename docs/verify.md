@@ -34,9 +34,12 @@ Run `cargo test -p ossia-ly2xml` for in-memory export tests.
 Run `pnpm verify:musicxml` with the installed LilyPond engine. CI runs this
 suite on Linux. The import regression checks that a mid-measure clef stays on
 the correct staff and beat, with the tied note still playing as one attack.
-Export cases cover complete scores and focused excerpts with grace notes,
-cross-staff voices, guitar tablature, chord diagrams, mid-measure repeats, and
-alternative endings.
+The [expression regressions](../packages/ossia-engine/tests/native_musicxml/expressions.rs)
+check the extracted marks and their note anchors, including fingerings on
+individual chord heads, glissandi, octave shifts, pedals, after-graces and
+nested tuplets. For a new notation feature, assert the expected XML and
+verify unaffected pitches, durations and measure cursors. For lossy
+conversion, check the diagnostic as well as the remaining notation.
 
 For the standalone converter, use the [MusicXML converter regression
 harness](../packages/ossia-musicxml2ly/tests/README.md). It runs the complete pinned
