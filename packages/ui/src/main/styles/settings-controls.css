@@ -110,6 +110,7 @@
 }
 
 .settings-row {
+  --ui-field-height: 28px;
   display: flex;
   min-height: 52px;
   align-items: center;

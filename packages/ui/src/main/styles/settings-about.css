@@ -223,6 +223,12 @@
   font: inherit;
 }
 
+.settings-row .secondary-button {
+  padding-inline: 10px;
+  border-radius: 7px;
+  font-size: 12px;
+}
+
 .secondary-button:not(:disabled):hover {
   background: var(--hover-surface);
 }
