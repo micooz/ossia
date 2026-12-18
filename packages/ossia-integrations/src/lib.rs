@@ -8,7 +8,7 @@ mod registry;
 mod resources;
 mod scan;
 
-use hosts::{antigravity, claude_code, claude_desktop, codex, dsh, pi, workbuddy};
+use hosts::{antigravity, claude_code, claude_desktop, codex, dsh, opencode, pi, workbuddy};
 
 pub use record::{ManagedEntry, ManagedRecord, TEMPLATE_VERSION};
 use resources::{Resource, ResourceSource};
@@ -789,6 +789,7 @@ fn default_config_root(agent_id: &str, paths: &HostPaths) -> String {
     match agent_id {
         "codex" => path_text(&paths.codex_home),
         "dsh" => path_text(&paths.dsh_home),
+        "opencode" => path_text(opencode::config_root(paths)),
         "pi" => path_text(
             absolute_env("PI_CODING_AGENT_DIR")
                 .unwrap_or_else(|| paths.workbuddy_home.join(".pi/agent")),
