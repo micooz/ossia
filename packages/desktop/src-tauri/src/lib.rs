@@ -85,9 +85,23 @@ fn show_startup_error(error: &str, preferences_path: Option<&std::path::Path>) {
         .show();
 }
 
+fn startup_failed(phase: &'static str, code: ErrorCode) {
+    ossia_backend::diagnostics::event(
+        "error",
+        "desktop.start_failed",
+        serde_json::json!({"phase":phase,"errorCode":code}),
+    );
+    ossia_backend::diagnostics::flush();
+}
+
 /// Start the management application or activate its existing window.
 pub fn run(config: Result<server::Config>, show_main_window: bool) {
-    ossia_backend::diagnostics::event("info", "desktop.start", serde_json::json!({}));
+    ossia_backend::diagnostics::event(
+        "info",
+        "desktop.start",
+        serde_json::json!({"os":std::env::consts::OS,"arch":std::env::consts::ARCH,"mode":if cfg!(debug_assertions) {"debug"} else {"release"}}),
+    );
+    let started = std::time::Instant::now();
     let _instance = match &config {
         Ok(config) => match single_instance::acquire(&config.home) {
             Ok(Some(owner)) => Some(owner),
@@ -97,12 +111,14 @@ pub fn run(config: Result<server::Config>, show_main_window: bool) {
                         &config.home,
                         Duration::from_secs(30),
                     )) {
+                        startup_failed("activate", error.code);
                         show_startup_error(&error.to_string(), None);
                     }
                 }
                 return;
             }
             Err(error) => {
+                startup_failed("instance", error.code);
                 show_startup_error(&error.to_string(), None);
                 return;
             }
@@ -126,6 +142,7 @@ pub fn run(config: Result<server::Config>, show_main_window: bool) {
     if let Ok(config) = &config {
         if let Err(error) = tauri::async_runtime::block_on(runtime::prepare_model_migration(config))
         {
+            startup_failed("migration", error.code);
             show_startup_error(&error.to_string(), None);
             return;
         }
@@ -135,6 +152,14 @@ pub fn run(config: Result<server::Config>, show_main_window: bool) {
         Err(error) => Err(error.clone()),
     };
     if let Err(error) = &initial_preferences {
+        startup_failed(
+            if config.is_ok() {
+                "preferences"
+            } else {
+                "configuration"
+            },
+            error.code,
+        );
         let preferences_path = config
             .as_ref()
             .ok()
@@ -176,7 +201,7 @@ pub fn run(config: Result<server::Config>, show_main_window: bool) {
         .manage(management.clone());
     let app = builder
         .setup(move |app| {
-            preferences::refresh_autostart(app.handle())?;
+            preferences::refresh_autostart(app.handle()).inspect_err(|e| startup_failed("autostart", e.code))?;
             let preferences = initial_preferences.clone()?;
             let language = preferences::language(&preferences);
             runtime::start_runtime(app.handle().clone(), config.clone(), management.clone());
@@ -184,17 +209,23 @@ pub fn run(config: Result<server::Config>, show_main_window: bool) {
                 app.handle(),
                 preferences::show_on_startup(preferences.startup_action, show_main_window),
                 language,
-            )?;
+            ).inspect_err(|e| startup_failed("window", e.code))?;
             if let Ok(config) = &config {
-                let listener = single_instance::listen(&config.home)?;
+                let listener = single_instance::listen(&config.home).inspect_err(|e| startup_failed("listen", e.code))?;
                 single_instance::serve(listener, app.handle().clone());
             }
-            tray::install(app.handle(), language, preferences.tray_click_action)?;
+            tray::install(app.handle(), language, preferences.tray_click_action).inspect_err(|e| startup_failed("tray", e.code))?;
             if let Ok(config) = config.clone() {
                 preferences::watch_language(app.handle().clone(), config, language);
             }
             update::runtime::start_update_schedule(app.handle().clone(), management.clone());
             commands::agents::sync_managed(app.handle().clone(), config);
+            let channel = update::version::effective_channel(preferences.update_channel, update::version::build_stamp());
+            ossia_backend::diagnostics::event(
+                "info",
+                "desktop.ready",
+                serde_json::json!({"durationMs":started.elapsed().as_millis() as u64,"channel":channel}),
+            );
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -296,6 +327,7 @@ pub fn run(config: Result<server::Config>, show_main_window: bool) {
     let app = match app {
         Ok(app) => app,
         Err(error) => {
+            startup_failed("build", ErrorCode::RuntimeUnavailable);
             show_startup_error(&error.to_string(), None);
             return;
         }
@@ -310,7 +342,9 @@ pub fn run(config: Result<server::Config>, show_main_window: bool) {
             }
         }
         tauri::RunEvent::Exit => {
-            update::runtime::finish_update_on_quit(&handle.state::<Management>())
+            let state = handle.state::<Management>();
+            update::runtime::finish_update_on_quit(&state);
+            state.quit.record_exit();
         }
         #[cfg(target_os = "macos")]
         tauri::RunEvent::Reopen { .. } => {
@@ -320,7 +354,6 @@ pub fn run(config: Result<server::Config>, show_main_window: bool) {
         }
         _ => {}
     });
-    ossia_backend::diagnostics::event("info", "desktop.stop", serde_json::json!({}));
 }
 
 #[cfg(test)]

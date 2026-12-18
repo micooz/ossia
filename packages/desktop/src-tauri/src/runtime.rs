@@ -18,6 +18,7 @@ use tauri::{Emitter, Manager};
 const RUNNING: u8 = 0;
 const STOPPING: u8 = 1;
 const APPROVED: u8 = 2;
+const UPDATING: u8 = 3;
 
 pub(crate) struct QuitState {
     phase: AtomicU8,
@@ -45,7 +46,21 @@ impl QuitState {
     }
 
     pub(crate) fn approved(&self) -> bool {
-        self.phase.load(Ordering::Acquire) == APPROVED
+        self.phase.load(Ordering::Acquire) >= APPROVED
+    }
+
+    pub(crate) fn approve_update(&self) {
+        self.phase.store(UPDATING, Ordering::Release);
+    }
+
+    pub(crate) fn record_exit(&self) {
+        let action = if self.phase.load(Ordering::Acquire) == UPDATING {
+            "update"
+        } else {
+            "quit"
+        };
+        ossia_backend::diagnostics::event("info", "desktop.stop", json!({"action":action}));
+        ossia_backend::diagnostics::flush();
     }
 }
 
@@ -214,8 +229,22 @@ pub(crate) fn request_quit(app: &tauri::AppHandle) {
             match tokio::time::timeout(Duration::from_secs(20), stop_runtime(&config)).await {
                 Ok(Ok(())) => {}
                 Ok(Err(error)) if error.code == ErrorCode::RuntimeUnavailable => {}
-                Ok(Err(error)) => eprintln!("ossia: cannot stop local backend: {error}"),
-                Err(_) => eprintln!("ossia: local backend did not stop within 20 seconds"),
+                Ok(Err(error)) => {
+                    ossia_backend::diagnostics::event(
+                        "warn",
+                        "backend.stop_failed",
+                        json!({"errorCode":error.code}),
+                    );
+                    eprintln!("ossia: cannot stop local backend: {error}")
+                }
+                Err(_) => {
+                    ossia_backend::diagnostics::event(
+                        "warn",
+                        "backend.stop_failed",
+                        json!({"errorCode":"timeout"}),
+                    );
+                    eprintln!("ossia: local backend did not stop within 20 seconds")
+                }
             }
         }
         update::runtime::finish_update_on_quit(&management);

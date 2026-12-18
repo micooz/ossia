@@ -213,3 +213,35 @@ async fn migration_timeout_preserves_files_while_library_is_busy() {
     assert_eq!(error.code, ErrorCode::LibraryBusy);
     assert_eq!(std::fs::read(source).unwrap(), b"data");
 }
+
+#[test]
+fn exit_flushes_the_last_event_before_process_termination() {
+    const CHILD: &str = "OSSIA_TEST_DESKTOP_EXIT";
+    if std::env::var_os(CHILD).is_none() {
+        let status = std::process::Command::new(std::env::current_exe().unwrap())
+            .arg("exit_flushes_the_last_event_before_process_termination")
+            .env(CHILD, "1")
+            .env_remove("OSSIA_LOG")
+            .status()
+            .unwrap();
+        assert!(status.success());
+        return;
+    }
+    let home = tempfile::tempdir().unwrap();
+    ossia_backend::diagnostics::init(home.path(), "desktop");
+    let quit = QuitState::new();
+    quit.approve_update();
+    assert!(quit.approved());
+    quit.record_exit();
+    let path = std::fs::read_dir(home.path().join("logs"))
+        .unwrap()
+        .flatten()
+        .map(|entry| entry.path())
+        .find(|path| path.extension().is_some_and(|ext| ext == "jsonl"))
+        .unwrap();
+    let records = std::fs::read_to_string(path).unwrap();
+    assert!(records.lines().any(|line| {
+        let event: serde_json::Value = serde_json::from_str(line).unwrap();
+        event["event"] == "desktop.stop" && event["action"] == "update"
+    }));
+}

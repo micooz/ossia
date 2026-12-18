@@ -100,6 +100,11 @@ pub fn host_target() -> Result<&'static str, AppError> {
 }
 
 impl Engine {
+    /// LilyPond version of the verified distribution.
+    pub fn lilypond_version(&self) -> &str {
+        &self.version
+    }
+
     /// Configure the shared audio resource directory used for WAV export.
     pub fn with_audio_root(mut self, root: PathBuf) -> Self {
         self.audio_root = Some(root);

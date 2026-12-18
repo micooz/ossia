@@ -112,7 +112,11 @@ pub async fn serve(config: Config) -> Result<()> {
     .map_err(storage)
     .and_then(|result| result)
     .map_err(|error| startup_error("engine", error))?;
-    crate::diagnostics::event("info", "backend.engine_ready", json!({}));
+    crate::diagnostics::event(
+        "info",
+        "backend.engine_ready",
+        json!({"engineVersion":engine.lilypond_version()}),
+    );
     let listen = configured_listen(config.listen, ui_preferences.lan_access);
     let local = if listen.is_unspecified() {
         local_ipv4_addresses().map_err(|error| startup_error("http", error))?
@@ -189,7 +193,7 @@ pub async fn serve(config: Config) -> Result<()> {
     crate::diagnostics::event(
         "info",
         "backend.ready",
-        json!({"instanceId": runtime.local_info.instance_id}),
+        json!({"instanceId": runtime.local_info.instance_id,"mode":if listen.is_loopback() {"loopback"} else {"lan"}}),
     );
     crate::startup_note(format!(
         "Ossia runtime {} at {}",

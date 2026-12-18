@@ -300,7 +300,7 @@ pub(crate) async fn update_apply(
                     ..snapshot
                 });
             }
-            state.quit.approve();
+            state.quit.approve_update();
             app.exit(0);
             Ok(snapshot)
         }

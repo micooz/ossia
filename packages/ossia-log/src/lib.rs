@@ -254,6 +254,9 @@ fn enqueue(level: &str, name: &str, fields: Value) {
                     | "channel"
                     | "suppressed"
                     | "remoteJobId"
+                    | "os"
+                    | "arch"
+                    | "engineVersion"
                     | "model"
             ) {
                 target.insert(key.clone(), value.clone());
