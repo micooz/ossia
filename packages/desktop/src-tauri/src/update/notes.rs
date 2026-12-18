@@ -132,6 +132,7 @@ pub fn select(
     let newer = cache
         .releases
         .iter()
+        .filter(|release| !version::is_newer(&release.version, &target))
         .take_while(|release| match current {
             Some(current) => version::is_newer(&release.version, current),
             None => true,

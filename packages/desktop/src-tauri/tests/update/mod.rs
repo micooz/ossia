@@ -336,6 +336,10 @@ fn notes_filter_internal_only_and_keep_range() {
     assert_eq!(selected.releases[0].version, "0.2.0-beta.2");
     assert!(!selected.maintenance_only);
 
+    let staged = notes::select(&cache, Some("0.1.0-beta.4"), Some("0.2.0-beta.1")).unwrap();
+    assert!(staged.maintenance_only);
+    assert!(staged.releases.is_empty());
+
     let latest = notes::select(&cache, Some("0.2.0-beta.2"), Some("0.2.0-beta.2")).unwrap();
     assert_eq!(latest.releases.len(), 1);
     assert_eq!(latest.releases[0].version, "0.2.0-beta.2");
