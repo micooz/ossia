@@ -43,7 +43,7 @@ test('Beat This! and Piano Transcription downloads can be enabled and cancelled 
   await expect(groups.nth(3)).toContainText('DuET');
   await expect(groups.nth(3).getByText('推荐', { exact: true })).toHaveCount(0);
   await expect(groups.nth(3)).toContainText(
-    '钢琴 MIDI 转写模型，用于将钢琴 MIDI 转写为可读 MusicXML 乐谱 。',
+    '钢琴 MIDI 转写模型，用于将钢琴 MIDI 转写为可读 MusicXML 乐谱。',
   );
   await expect(groups.nth(4)).toContainText('Beat This!');
   await expect(groups.nth(4).getByText('推荐', { exact: true })).toHaveCount(0);

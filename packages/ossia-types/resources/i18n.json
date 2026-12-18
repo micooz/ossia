@@ -8,7 +8,7 @@
     "en-US": "A multi-instrument audio transcription model. Drum detection requires a sample rate of at least 40 kHz."
   },
   "duetDescription": {
-    "zh-CN": "钢琴 MIDI 转写模型，用于将钢琴 MIDI 转写为可读 MusicXML 乐谱 。",
+    "zh-CN": "钢琴 MIDI 转写模型，用于将钢琴 MIDI 转写为可读 MusicXML 乐谱。",
     "en-US": "A piano MIDI transcription model that converts piano MIDI into readable MusicXML scores."
   },
   "audioModelDescription": {
