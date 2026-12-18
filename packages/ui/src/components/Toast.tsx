@@ -41,6 +41,8 @@ export function useToasts() {
       );
       active.current = { id, key, timer };
       setToasts([{ id, kind, message }]);
+      // A caller can retire its own notification without dismissing a newer one.
+      return () => dismiss(id);
     },
     [dismiss],
   );

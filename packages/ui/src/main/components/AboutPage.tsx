@@ -1,4 +1,4 @@
-import { ArrowUpCircle, ExternalLink } from 'lucide-react';
+import { ArrowUpCircle, CircleAlert, ExternalLink, TriangleAlert } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
 import { Input } from '../../components/ui/input.tsx';
@@ -48,6 +48,9 @@ export function AboutPage({
   const previousState = useRef<UpdateState | null>(update?.state ?? null);
 
   const debug = update?.isDebugBuild ?? false;
+  const restartRequired = update?.state === 'restart_required';
+  const tokenRejected = update?.state === 'auth_required' && preferences?.updateSource === 'github';
+  const tokenRow = useRef<HTMLDivElement>(null);
   const percent =
     update?.state === 'downloading' && update.total
       ? `${Math.floor(((update.done ?? 0) / update.total) * 100)}%`
@@ -105,6 +108,15 @@ export function AboutPage({
     if (!NOTICE_STATES.has(current)) setNotice(null);
   }, [update?.state]);
 
+  useEffect(() => {
+    if (!tokenRejected) return;
+    // Wait for the management page to reset its scroll position on navigation.
+    const frame = requestAnimationFrame(() =>
+      tokenRow.current?.scrollIntoView({ block: 'nearest' }),
+    );
+    return () => cancelAnimationFrame(frame);
+  }, [tokenRejected]);
+
   async function saveToken(next: string | null) {
     if (next !== null && !next.trim()) {
       setTokenError(t('githubTokenRequired'));
@@ -138,7 +150,13 @@ export function AboutPage({
         <div className="settings-row">
           <div className="setting-copy">
             <span className="setting-label">{t('version')}</span>
-            {update?.state === 'error' && update.error && (
+            {restartRequired && (
+              <span className="setting-note update-notice" data-tone="warn" role="status">
+                <TriangleAlert aria-hidden="true" />
+                {message}
+              </span>
+            )}
+            {(update?.state === 'error' || update?.state === 'ready') && update.error && (
               <span className="setting-note">
                 {t('updateFailed')}: <span>{update.error}</span> {t('downloadSourceRetry')}
               </span>
@@ -153,23 +171,27 @@ export function AboutPage({
           </div>
           <div className="update-version-actions">
             <span className="setting-value">{preferences?.appVersion ?? '—'}</span>
-            <span className="visually-hidden" role="status">
-              {statusText}
-            </span>
-            <button
-              className="text-button"
-              type="button"
-              disabled={busy || (debug && update?.state === 'ready')}
-              aria-busy={busy}
-              onClick={updates.action}
-            >
-              {mode !== 'check' && (
-                <span className="update-action-icon" aria-hidden="true">
-                  <ArrowUpCircle />
-                </span>
-              )}
-              <span>{label}</span>
-            </button>
+            {!restartRequired && update?.state !== 'auth_required' && (
+              <span className="visually-hidden" role="status">
+                {statusText}
+              </span>
+            )}
+            {!restartRequired && (
+              <button
+                className="text-button"
+                type="button"
+                disabled={busy || (debug && update?.state === 'ready')}
+                aria-busy={busy}
+                onClick={updates.action}
+              >
+                {mode !== 'check' && (
+                  <span className="update-action-icon" aria-hidden="true">
+                    <ArrowUpCircle />
+                  </span>
+                )}
+                <span>{label}</span>
+              </button>
+            )}
             {update?.state === 'downloading' && (
               <button
                 className="secondary-button"
@@ -258,7 +280,7 @@ export function AboutPage({
                 />
               </div>
               {preferences?.updateSource === 'github' && (
-                <div className="settings-row github-token-row update-token-row">
+                <div ref={tokenRow} className="settings-row github-token-row update-token-row">
                   <div className="setting-copy">
                     <div className="github-token-heading">
                       <label className="setting-label" htmlFor="update-github-token">
@@ -276,7 +298,14 @@ export function AboutPage({
                         <ExternalLink aria-hidden="true" />
                       </button>
                     </div>
-                    <span className="setting-note">{t('githubTokenDescription')}</span>
+                    {tokenRejected ? (
+                      <span className="setting-note update-notice" data-tone="danger" role="alert">
+                        <CircleAlert aria-hidden="true" />
+                        {message}
+                      </span>
+                    ) : (
+                      <span className="setting-note">{t('githubTokenDescription')}</span>
+                    )}
                   </div>
                   <div className="github-token-control">
                     {preferences?.githubTokenMasked ? (
@@ -363,7 +392,9 @@ function stateMessage(state: UpdateState, t: ReturnType<typeof useI18n>['t']) {
     case 'checking':
       return t('updateChecking');
     case 'auth_required':
-      return t('updateTokenRequired');
+      return t('updateTokenRejected');
+    case 'restart_required':
+      return t('updateRestartRequired');
     case 'latest':
       return t('updateLatest');
     case 'source':

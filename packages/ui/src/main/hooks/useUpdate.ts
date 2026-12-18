@@ -21,7 +21,11 @@ function notesFor(update: UpdateSnapshot | null): UpdateNotes | null {
   return { from: update.current, to: version, maintenanceOnly: false, releases: [] };
 }
 
-export function useUpdate(native: boolean, onError: (message: string) => void) {
+export function useUpdate(
+  native: boolean,
+  onError: (message: string) => void,
+  onApplyNotice: (state: 'restart_required' | 'auth_required') => void,
+) {
   const [snapshot, setSnapshot] = useState<UpdateSnapshot | null>(null);
   const [dialog, setDialog] = useState<{ notes: UpdateNotes; versionChanged: boolean } | null>(
     null,
@@ -31,8 +35,8 @@ export function useUpdate(native: boolean, onError: (message: string) => void) {
   const [applying, setApplying] = useState(false);
   const poll = useRef<number | undefined>(undefined);
   const revision = useRef(0);
-  const onErrorRef = useRef(onError);
-  onErrorRef.current = onError;
+  const callbacks = useRef({ onError, onApplyNotice });
+  callbacks.current = { onError, onApplyNotice };
 
   const stopPolling = useCallback(() => {
     window.clearTimeout(poll.current);
@@ -66,7 +70,7 @@ export function useUpdate(native: boolean, onError: (message: string) => void) {
             if (requested !== revision.current) return;
             receive(next);
           })
-          .catch((error) => onErrorRef.current(String(error)));
+          .catch((error) => callbacks.current.onError(String(error)));
       }, POLL_INTERVAL);
     },
     [stopPolling],
@@ -80,7 +84,7 @@ export function useUpdate(native: boolean, onError: (message: string) => void) {
       if (requested !== revision.current) return;
       receive(next);
     } catch (error) {
-      onErrorRef.current(String(error));
+      callbacks.current.onError(String(error));
     }
   }, [native, receive]);
 
@@ -118,7 +122,7 @@ export function useUpdate(native: boolean, onError: (message: string) => void) {
         }
         return next;
       } catch (error) {
-        onErrorRef.current(String(error));
+        callbacks.current.onError(String(error));
         return null;
       }
     },
@@ -151,7 +155,12 @@ export function useUpdate(native: boolean, onError: (message: string) => void) {
     setApplying(true);
     const next = await run('update_apply', { confirmedVersion });
     setApplying(false);
-    if (next?.error) onErrorRef.current(next.error);
+    if (next?.state === 'restart_required' || next?.state === 'auth_required') {
+      setDialog(null);
+      callbacks.current.onApplyNotice(next.state);
+      return;
+    }
+    if (next?.error) callbacks.current.onError(next.error);
     // A recheck may have found another release. Its notes need a new confirmation.
     const nextVersion = actionVersion(next);
     if (nextVersion && nextVersion !== confirmedVersion && !next?.isDebugBuild) {

@@ -269,7 +269,22 @@
 }
 
 .update-token-row {
+  grid-template-columns: minmax(180px, 1fr) auto;
   align-items: center;
+  scroll-margin-block: 16px;
+}
+
+.update-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.update-notice > svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin-block-start: 2px;
 }
 
 .github-token-control {

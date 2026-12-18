@@ -16,7 +16,7 @@ import {
 import { useEffect, useRef, useState } from 'react';
 import type { Dispatch, SetStateAction } from 'react';
 
-import type { ToastKind } from '../components/Toast.tsx';
+import type { useToasts } from '../components/Toast.tsx';
 import { describe } from '../errors.ts';
 import type {
   AgentIntegration,
@@ -69,7 +69,7 @@ interface MainContentProps {
   native: boolean;
   preferences: ManagementPreferences | null;
   setPreferences: Dispatch<SetStateAction<ManagementPreferences | null>>;
-  notify: (message: string, kind?: ToastKind) => void;
+  notify: ReturnType<typeof useToasts>['show'];
 }
 
 export function MainContent({ native, preferences, setPreferences, notify }: MainContentProps) {
@@ -156,9 +156,24 @@ export function MainContent({ native, preferences, setPreferences, notify }: Mai
   const [storageResult, setStorageResult] = useState<StorageCleanupReport | null>(null);
   const [storageBusy, setStorageBusy] = useState(false);
   const [pendingLanAccess, setPendingLanAccess] = useState<boolean | null>(null);
-  const update = useUpdate(native, (message) => notify(message, 'error'));
+  const dismissUpdateNotice = useRef<(() => void) | undefined>(undefined);
+  const update = useUpdate(
+    native,
+    (message) => notify(message, 'error'),
+    (state) => {
+      if (page === 'about') return;
+      dismissUpdateNotice.current =
+        state === 'restart_required'
+          ? notify(t('updateRestartRequired'), 'warning')
+          : notify(t('updateTokenRejected'), 'error');
+    },
+  );
 
   useEffect(() => {
+    if (page === 'about') {
+      dismissUpdateNotice.current?.();
+      dismissUpdateNotice.current = undefined;
+    }
     localStorage.setItem('ossia:management:last-page', page);
     if (pageContent.current) pageContent.current.scrollTop = 0;
   }, [page]);

@@ -87,7 +87,7 @@ export function managementData({
     autoDownload: true,
     updateChannel: 'stable',
     updateChannelPreference: 'auto',
-    updateSource: 'ossia',
+    updateSource: updateState?.source ?? 'ossia',
     githubTokenMasked,
     ossiaOmrProvider,
     audiverisEnabled: false,

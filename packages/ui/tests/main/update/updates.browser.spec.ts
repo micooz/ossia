@@ -445,3 +445,104 @@ test('background downloads are silent and open notes track the available version
   await dialog.getByRole('button', { name: '更新', exact: true }).click();
   await expect.poll(() => confirmedVersions(page)).toEqual(['0.3.0']);
 });
+
+test('a failed launch after replacement stops polling and requires a manual restart', async ({
+  page,
+}) => {
+  await page.clock.install();
+  await mockManagement(page, { updateState: { ...found, state: 'installing' } });
+  await page.goto('/main.html');
+  const header = page.locator('.update-header-action');
+  await expect(header).toBeDisabled();
+  const failed: UpdateSnapshot = {
+    ...found,
+    state: 'restart_required',
+    latest: null,
+    error: 'launch failed',
+  };
+  await page.evaluate((snapshot) => {
+    (window as Window & { emitUpdate?: (value: UpdateSnapshot) => void }).emitUpdate?.(snapshot);
+  }, failed);
+  await expect(header).toHaveCount(0);
+  const polls = () =>
+    page.evaluate(
+      () =>
+        (window as Window & { managementCommands?: string[] }).managementCommands?.filter(
+          (command) => command === 'update_state',
+        ).length,
+    );
+  const before = await polls();
+  expect(before).toBeGreaterThan(0);
+  await page.clock.runFor(1200);
+  expect(await polls()).toBe(before);
+  await page.getByRole('button', { name: '关于', exact: true }).click();
+  await expect(page.getByText('更新已安装，请退出并重新打开 Ossia。')).toBeVisible();
+  await expect(page.getByRole('button', { name: '检查更新', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: '更新', exact: true })).toHaveCount(0);
+});
+
+test('rejected GitHub credentials show recovery instructions without offering installation', async ({
+  page,
+}) => {
+  await mockManagement(page, {
+    updateState: { ...found, source: 'github', state: 'auth_required', error: 'HTTP 401' },
+  });
+  await page.goto('/main.html');
+  await page.getByRole('button', { name: '关于', exact: true }).click();
+  await expect(page.locator('.update-token-row').getByRole('alert')).toHaveText(
+    'GitHub Token 无效，请移除或更换后重试。',
+  );
+  await expect(page.getByRole('button', { name: '检查更新', exact: true })).toBeEnabled();
+});
+
+for (const [state, message, role] of [
+  ['restart_required', '更新已安装，请退出并重新打开 Ossia。', 'status'],
+  ['auth_required', 'GitHub Token 无效，请移除或更换后重试。', 'alert'],
+] as const) {
+  const ready: UpdateSnapshot = { ...found, source: 'github', state: 'ready', staged: true };
+  const result: UpdateSnapshot = {
+    ...ready,
+    state,
+    latest: state === 'restart_required' ? null : ready.latest,
+    staged: state === 'auth_required',
+    error: 'update failed',
+  };
+
+  async function confirmUpdate(page: Page, fromAbout: boolean) {
+    await mockManagement(page, {
+      updateState: ready,
+      applyResult: result,
+      githubTokenMasked: '••••••••test',
+    });
+    await page.goto('/main.html');
+    if (fromAbout) await page.getByRole('button', { name: '关于', exact: true }).click();
+    await page.getByRole('button', { name: '更新', exact: true }).click();
+    await page.getByRole('dialog').getByRole('button', { name: '更新', exact: true }).click();
+  }
+
+  async function expectInline(page: Page) {
+    const row = page.locator(state === 'restart_required' ? '.about-list' : '.update-token-row');
+    await expect(row.getByRole(role).filter({ hasText: message })).toBeInViewport({ ratio: 1 });
+    await expect(page.getByText(message, { exact: true })).toHaveCount(1);
+    await expect(page.locator('.toast-region').getByText(message)).toHaveCount(0);
+    if (state === 'auth_required') {
+      await expect(row.getByRole('button', { name: '移除' })).toBeInViewport({ ratio: 1 });
+      await row.getByRole('button', { name: '移除' }).click({ trial: true });
+    }
+  }
+
+  test(`About shows ${state} inline without a duplicate toast`, async ({ page }) => {
+    await page.setViewportSize({ width: 860, height: 560 });
+    await confirmUpdate(page, true);
+    await expectInline(page);
+  });
+
+  test(`title bar shows one ${state} toast until About opens`, async ({ page }) => {
+    await confirmUpdate(page, false);
+    await expect(page.locator('.toast-region').getByRole(role)).toHaveText(message);
+    await page.getByRole('button', { name: '关于', exact: true }).click();
+    await expectInline(page);
+    await page.getByRole('button', { name: '常规', exact: true }).click();
+    await expect(page.locator('.toast-region').getByText(message)).toHaveCount(0);
+  });
+}

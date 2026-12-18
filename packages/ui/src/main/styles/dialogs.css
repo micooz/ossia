@@ -159,11 +159,13 @@
   white-space: normal;
 }
 
-.settings-page .setting-note[data-tone='warn'] {
+.settings-page .setting-note[data-tone='warn'],
+.about-page .setting-note[data-tone='warn'] {
   color: var(--warn);
 }
 
-.settings-page .setting-note[data-tone='danger'] {
+.settings-page .setting-note[data-tone='danger'],
+.about-page .setting-note[data-tone='danger'] {
   color: var(--danger);
 }
 
