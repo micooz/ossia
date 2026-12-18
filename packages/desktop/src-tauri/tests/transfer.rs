@@ -119,7 +119,7 @@ fn asset<'a>(home: &'a tempfile::TempDir, size: u64, hash: &'a str) -> Asset<'a>
 async fn four_concurrent_ranges_cover_an_uneven_file_and_retry_only_the_broken_tail() {
     let (listener, request) = server().await;
     let home = tempfile::tempdir().unwrap();
-    let size = PARALLEL_THRESHOLD + 7;
+    let size = 16 * MIB + 7;
     let bytes: Vec<_> = (0..size).map(|n| (n % 251) as u8).collect();
     let hash = hex(&Sha256::digest(&bytes));
     let download = asset(&home, size, &hash);
@@ -219,13 +219,13 @@ async fn dropped_transfer_resumes_with_fresh_url_and_retries_transient_status() 
 #[tokio::test]
 async fn ignored_range_reuses_one_full_response() {
     let home = tempfile::tempdir().unwrap();
-    let bytes = vec![7; PARALLEL_THRESHOLD as usize];
+    let bytes = vec![7; 4 * MIB as usize];
     let hash = hex(&Sha256::digest(&bytes));
-    let download = asset(&home, PARALLEL_THRESHOLD, &hash);
+    let download = asset(&home, 4 * MIB, &hash);
     let (listener, request) = server().await;
     let serve = async {
         let (mut socket, range) = accept(&listener).await;
-        assert_eq!(range.as_deref(), Some("0-1048575"));
+        assert_eq!(range.as_deref(), Some("0-2097151"));
         reply(&mut socket, "200 OK", bytes.len(), &bytes).await;
     };
     let (r, ()) = tokio::join!(download.download(request, io::sink(), |_| {}), serve);
@@ -390,4 +390,109 @@ async fn slow_last_range_reconnects_only_once_without_losing_bytes() {
     r.unwrap();
     assert_eq!(part.retries, 1);
     assert_eq!(fs::read(part.path).unwrap(), b"abcdefghij");
+}
+
+#[test]
+fn concurrency_changes_at_binary_size_boundaries() {
+    for (boundary, before, after) in [(4 * MIB, 1, 2), (16 * MIB, 2, 4), (64 * MIB, 4, 8)] {
+        assert_eq!(concurrency(boundary - 1), before);
+        assert_eq!(concurrency(boundary), after);
+        assert_eq!(concurrency(boundary + 1), after);
+    }
+    assert_eq!(concurrency(u64::MAX), 8);
+}
+
+#[tokio::test]
+async fn large_download_starts_eight_ranges_before_any_body_completes() {
+    let home = tempfile::tempdir().unwrap();
+    let (listener, request) = server().await;
+    let size = 64 * MIB + 1;
+    let width = size.div_ceil(8);
+    let download = asset(&home, size, "unused");
+    let serve = async {
+        let mut sockets = Vec::new();
+        let mut ranges = Vec::new();
+        for _ in 0..8 {
+            let (mut socket, range) = accept(&listener).await;
+            let range = range.unwrap();
+            let (from, to) = range.split_once('-').unwrap();
+            let (from, to) = (from.parse::<u64>().unwrap(), to.parse::<u64>().unwrap());
+            reply(
+                &mut socket,
+                &format!("206 Partial Content\r\nContent-Range: bytes {range}/{size}"),
+                (to - from + 1) as usize,
+                &[],
+            )
+            .await;
+            ranges.push((from, to));
+            sockets.push(socket);
+        }
+        ranges.sort_unstable();
+        for (i, (from, to)) in ranges.into_iter().enumerate() {
+            assert_eq!(from, i as u64 * width);
+            assert_eq!(to, (from + width).min(size) - 1);
+        }
+    };
+    tokio::select! {
+        result=download.download(request,io::sink(),|_|{})=>panic!("unexpected completion {result:?}"),
+        _=serve=>{}
+    }
+}
+
+#[tokio::test]
+async fn existing_four_part_download_keeps_offsets_with_a_two_request_limit() {
+    let home = tempfile::tempdir().unwrap();
+    let size = 4 * MIB;
+    let bytes = vec![9; size as usize];
+    let hash = hex(&Sha256::digest(&bytes));
+    let dir = home
+        .path()
+        .join("downloads")
+        .join(hex(&Sha256::digest(format!("{hash}:{size}:4"))));
+    fs::create_dir_all(&dir).unwrap();
+    for i in 0..4 {
+        fs::write(dir.join(i.to_string()), &bytes[..MIB as usize - 100]).unwrap();
+    }
+    let (listener, request) = server().await;
+    let download = asset(&home, size, &hash);
+    let mut start = None;
+    let serve = async {
+        for pair in 0..2 {
+            let mut sockets = Vec::new();
+            for _ in 0..2 {
+                let (mut socket, range) = accept(&listener).await;
+                let range = range.unwrap();
+                reply(
+                    &mut socket,
+                    &format!("206 Partial Content\r\nContent-Range: bytes {range}/{size}"),
+                    100,
+                    &[],
+                )
+                .await;
+                sockets.push((range, socket));
+            }
+            if pair == 0 {
+                assert!(
+                    tokio::time::timeout(Duration::from_millis(100), listener.accept())
+                        .await
+                        .is_err()
+                );
+            }
+            sockets.sort_by_key(|s| s.0.clone());
+            for (i, (range, mut socket)) in sockets.into_iter().enumerate() {
+                let end = (pair * 2 + i as u64 + 1) * MIB;
+                assert_eq!(range, format!("{}-{}", end - 100, end - 1));
+                socket.write_all(&[9; 100]).await.unwrap();
+            }
+        }
+    };
+    let (result, ()) = tokio::join!(
+        download.download(request, io::sink(), |done| {
+            start.get_or_insert(done);
+        }),
+        serve
+    );
+    result.unwrap();
+    assert_eq!(start, Some(size - 400));
+    assert!(!dir.exists());
 }

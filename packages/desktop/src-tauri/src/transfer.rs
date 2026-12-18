@@ -1,5 +1,6 @@
 //! Verified asset transfers. Each range owns one append-only file, so dropping
 //! the future cancels all HTTP requests and leaves exact resume offsets.
+use futures_util::{stream, StreamExt, TryStreamExt};
 use reqwest::{header, RequestBuilder, Response, StatusCode};
 use sha2::{Digest, Sha256};
 use std::{
@@ -11,7 +12,17 @@ use std::{
     time::{Duration, Instant},
 };
 
-const PARALLEL_THRESHOLD: u64 = 4 * 1024 * 1024;
+const MIB: u64 = 1024 * 1024;
+
+fn concurrency(size: u64) -> usize {
+    match size / MIB {
+        0..=3 => 1,
+        4..=15 => 2,
+        16..=63 => 4,
+        _ => 8,
+    }
+}
+
 const RETRIES: usize = 3;
 
 /// Apply an idle timeout rather than a deadline for the entire asset.
@@ -90,18 +101,25 @@ impl Asset<'_> {
         if self.size == 0 || self.size > i64::MAX as u64 {
             return Err(io::Error::other("Invalid download size"));
         }
-        let count = if self.size >= PARALLEL_THRESHOLD {
-            4
-        } else {
-            1
-        };
+        let limit = concurrency(self.size);
         let cache = self.home.join("downloads");
         fs::create_dir_all(&cache)?;
-        // A digest pins the bytes even across signed URL changes and restarts.
-        let key = hex(&Sha256::digest(format!(
-            "{}:{}:{count}",
-            self.hash, self.size
-        )));
+        let key_for = |parts| {
+            hex(&Sha256::digest(format!(
+                "{}:{}:{parts}",
+                self.hash, self.size
+            )))
+        };
+        let mut count = limit as u64;
+        let mut key = key_for(count);
+        // Preserve the byte offsets of unfinished four-part downloads.
+        if matches!(limit, 2 | 8) && !cache.join(&key).try_exists()? {
+            let previous = key_for(4);
+            if cache.join(&previous).is_dir() {
+                count = 4;
+                key = previous;
+            }
+        }
         let lock = File::options()
             .create(true)
             .append(true)
@@ -140,7 +158,7 @@ impl Asset<'_> {
             }
             if response.status() == StatusCode::OK && range.is_some() {
                 // The server ignored Range. Reuse its body once, never append it
-                // to a partial file or issue three more full downloads.
+                // to a partial file or issue duplicate full downloads.
                 let retries = parts[first].retries;
                 parts.clear();
                 let mut whole = Part::open(dir.join("whole"), 0, self.size)?;
@@ -149,19 +167,16 @@ impl Asset<'_> {
                 meter.reset();
                 parts.push(whole);
             }
-            let mut jobs = parts.iter_mut().filter(|p| !p.complete());
-            let run = async |part: Option<&mut Part>, initial| {
-                if let Some(part) = part {
-                    part.fetch(&get, self.size, initial, &meter).await?;
-                }
-                Ok::<_, io::Error>(())
-            };
-            tokio::try_join!(
-                run(jobs.next(), Some(response)),
-                run(jobs.next(), None),
-                run(jobs.next(), None),
-                run(jobs.next(), None)
-            )?;
+            let mut initial = Some(response);
+            let jobs = parts
+                .iter_mut()
+                .filter(|p| !p.complete())
+                .map(|part| part.fetch(&get, self.size, initial.take(), &meter))
+                .collect::<Vec<_>>();
+            stream::iter(jobs)
+                .buffer_unordered(limit)
+                .try_collect::<Vec<_>>()
+                .await?;
         }
         let mut digest = Sha256::new();
         let mut buffer = vec![0; 128 * 1024];
@@ -303,7 +318,7 @@ impl Part {
                         self.written += n;
                         let done = meter.advance(n);
                         // A trickle keeps the idle timeout alive. If the other
-                        // three equal ranges finished and this one is still
+                        // ranges have finished and this one is still
                         // below half, reconnect once at the saved offset.
                         let length = self.end - self.start;
                         if self.retries == 0

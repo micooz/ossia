@@ -3814,6 +3814,7 @@ version = "0.1.0"
 dependencies = [
  "dunce",
  "fs2",
+ "futures-util",
  "interprocess",
  "ossia-backend",
  "ossia-engine",
