@@ -150,6 +150,8 @@ async fn old_renders_refresh_once_without_creating_a_version() {
             .state,
         JobState::Done
     );
+    // The job is persisted as done before the scheduler releases its slot.
+    common::until(|| f.runtime.storage_status().unwrap().idle).await;
     f.engine.legacy_render.store(false, Ordering::Release);
     let jobs = f.runtime.library.list_jobs().unwrap().len();
     let versions = f.runtime.library.history(f.doc.document_id).unwrap().len();
