@@ -38,3 +38,41 @@ fn export_ignores_old_raw_malformed_and_linked_files() {
         assert!(event.get(field).is_none());
     }
 }
+
+#[test]
+fn recent_files_can_contain_out_of_window_events_and_mistyped_fields() {
+    let home = tempfile::tempdir().unwrap();
+    let dir = ensure_directory(home.path()).unwrap();
+    let now = chrono::Utc::now();
+    let today = now.date_naive();
+    let lines = [-7, -6, 0, 1].map(|days| {
+        json!({
+            "event":"job.finished",
+            "timestamp":(now + chrono::Duration::days(days)).to_rfc3339(),
+            "sessionId":uuid::Uuid::new_v4(),
+            "durationMs":"private-data",
+            "success":"private-data",
+            "count":7,
+            "documentId":42,
+            "day":days
+        })
+        .to_string()
+    });
+    fs::write(
+        dir.join(format!("ossia-{today}.0000.jsonl")),
+        lines.join("\n"),
+    )
+    .unwrap();
+    let data = recent_records(home.path()).unwrap();
+    let records: Vec<Value> = serde_json::Deserializer::from_slice(&data)
+        .into_iter()
+        .collect::<Result<_, _>>()
+        .unwrap();
+    assert_eq!(records.len(), 2);
+    for record in records {
+        assert_eq!(record["count"], 7);
+        for name in ["documentId", "durationMs", "success", "day"] {
+            assert!(record.get(name).is_none(), "{name}");
+        }
+    }
+}
