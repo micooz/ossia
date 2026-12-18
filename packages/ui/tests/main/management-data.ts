@@ -283,7 +283,7 @@ export function managementData({
                   name: 'Antigravity',
                   icon: 'antigravity',
                   state: 'conflict' as const,
-                  hosts: ['Antigravity', 'Antigravity CLI'].map((name) => ({
+                  hosts: ['Antigravity Desktop', 'Antigravity CLI'].map((name) => ({
                     name,
                     error: null,
                     method: 'mcp' as const,

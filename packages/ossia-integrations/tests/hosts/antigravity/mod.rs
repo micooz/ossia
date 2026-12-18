@@ -49,6 +49,7 @@ fn make_record(entries: Vec<ManagedEntry>) -> ManagedRecord {
 #[cfg(unix)]
 #[test]
 fn lifecycle_preserves_unrelated_configuration_and_checks_ownership() {
+    let adapter = Antigravity::default();
     let temp = tempfile::tempdir().unwrap();
     let (integrator, detected) = fixture(temp.path());
     let ctx = AgentContext {
@@ -62,40 +63,41 @@ fn lifecycle_preserves_unrelated_configuration_and_checks_ownership() {
     )
     .unwrap();
     assert_eq!(
-        Antigravity.status(&ctx, None).unwrap().state,
+        adapter.status(&ctx, None).unwrap().state,
         AgentState::Available
     );
-    let mut record = make_record(Antigravity.install(&ctx, None, false).unwrap());
+    let mut record = make_record(adapter.install(&ctx, None, false).unwrap());
     assert_eq!(
-        Antigravity.status(&ctx, Some(&record)).unwrap().state,
+        adapter.status(&ctx, Some(&record)).unwrap().state,
         AgentState::Installed
     );
     assert!(fs::read_to_string(skill_path(&ctx))
         .unwrap()
         .contains("ossia_guide"));
-    record.entries = Antigravity.sync(&ctx, &record).unwrap().unwrap();
+    record.entries = adapter.sync(&ctx, &record).unwrap().unwrap();
     let mut value = read(&ctx).unwrap();
     value["theme"] = json!("light");
     record::atomic_write(&config(&ctx), &serde_json::to_vec(&value).unwrap()).unwrap();
     fs::write(skill_path(&ctx), "user edit").unwrap();
     assert_eq!(
-        Antigravity.status(&ctx, Some(&record)).unwrap().state,
+        adapter.status(&ctx, Some(&record)).unwrap().state,
         AgentState::Conflict
     );
-    assert!(Antigravity.remove(&ctx, &record).is_err());
-    assert!(Antigravity.install(&ctx, Some(&record), false).is_err());
-    record.entries = Antigravity.install(&ctx, Some(&record), true).unwrap();
-    Antigravity.remove(&ctx, &record).unwrap();
+    assert!(adapter.remove(&ctx, &record).is_err());
+    assert!(adapter.install(&ctx, Some(&record), false).is_err());
+    record.entries = adapter.install(&ctx, Some(&record), true).unwrap();
+    adapter.remove(&ctx, &record).unwrap();
     let value = read(&ctx).unwrap();
     assert_eq!(value["theme"], "light");
     assert_eq!(value["mcpServers"]["other"]["command"], "other");
     assert!(server(&value).is_none());
     assert!(!skill_path(&ctx).exists());
-    Antigravity.remove(&ctx, &record).unwrap();
+    adapter.remove(&ctx, &record).unwrap();
 }
 #[cfg(unix)]
 #[test]
 fn empty_config_can_be_read_and_installed() {
+    let adapter = Antigravity::default();
     let temp = tempfile::tempdir().unwrap();
     let (integrator, detected) = fixture(temp.path());
     let ctx = AgentContext {
@@ -106,33 +108,34 @@ fn empty_config_can_be_read_and_installed() {
     for content in ["", " \t\r\n"] {
         fs::write(config(&ctx), content).unwrap();
         assert_eq!(
-            Antigravity.status(&ctx, None).unwrap().state,
+            adapter.status(&ctx, None).unwrap().state,
             AgentState::Available
         );
         assert_eq!(fs::read_to_string(config(&ctx)).unwrap(), content);
-        let mut record = make_record(Antigravity.install(&ctx, None, false).unwrap());
+        let mut record = make_record(adapter.install(&ctx, None, false).unwrap());
         assert!(server(&read(&ctx).unwrap()).is_some());
         assert_eq!(
-            Antigravity.status(&ctx, Some(&record)).unwrap().state,
+            adapter.status(&ctx, Some(&record)).unwrap().state,
             AgentState::Installed
         );
         fs::write(config(&ctx), content).unwrap();
         assert_eq!(
-            Antigravity.status(&ctx, Some(&record)).unwrap().state,
+            adapter.status(&ctx, Some(&record)).unwrap().state,
             AgentState::Broken
         );
         assert_eq!(fs::read_to_string(config(&ctx)).unwrap(), content);
-        record.entries = Antigravity.install(&ctx, Some(&record), false).unwrap();
+        record.entries = adapter.install(&ctx, Some(&record), false).unwrap();
         assert_eq!(
-            Antigravity.status(&ctx, Some(&record)).unwrap().state,
+            adapter.status(&ctx, Some(&record)).unwrap().state,
             AgentState::Installed
         );
-        Antigravity.remove(&ctx, &record).unwrap();
+        adapter.remove(&ctx, &record).unwrap();
     }
 }
 #[cfg(unix)]
 #[test]
 fn invalid_conflicting_and_missing_are_reported() {
+    let adapter = Antigravity::default();
     let temp = tempfile::tempdir().unwrap();
     let (integrator, detected) = fixture(temp.path());
     let ctx = AgentContext {
@@ -142,7 +145,7 @@ fn invalid_conflicting_and_missing_are_reported() {
     fs::create_dir_all(&detected.config_root).unwrap();
     for content in ["{", "[]", "{\"mcpServers\":[]}", "\u{00a0}", "\u{000b}"] {
         fs::write(config(&ctx), content).unwrap();
-        assert!(Antigravity.install(&ctx, None, false).is_err());
+        assert!(adapter.install(&ctx, None, false).is_err());
         assert_eq!(fs::read_to_string(config(&ctx)).unwrap(), content);
     }
     fs::write(
@@ -151,30 +154,31 @@ fn invalid_conflicting_and_missing_are_reported() {
     )
     .unwrap();
     assert_eq!(
-        Antigravity.status(&ctx, None).unwrap().state,
+        adapter.status(&ctx, None).unwrap().state,
         AgentState::Conflict
     );
-    assert!(Antigravity.install(&ctx, None, false).is_err());
-    let record = make_record(Antigravity.install(&ctx, None, true).unwrap());
+    assert!(adapter.install(&ctx, None, false).is_err());
+    let record = make_record(adapter.install(&ctx, None, true).unwrap());
     fs::remove_file(skill_path(&ctx)).unwrap();
     assert_eq!(
-        Antigravity.status(&ctx, Some(&record)).unwrap().state,
+        adapter.status(&ctx, Some(&record)).unwrap().state,
         AgentState::Broken
     );
-    let record = make_record(Antigravity.install(&ctx, Some(&record), false).unwrap());
+    let record = make_record(adapter.install(&ctx, Some(&record), false).unwrap());
     let mut value = read(&ctx).unwrap();
     value["mcpServers"]["ossia"]["command"] = json!("modified");
     record::atomic_write(&config(&ctx), &serde_json::to_vec(&value).unwrap()).unwrap();
     assert_eq!(
-        Antigravity.status(&ctx, Some(&record)).unwrap().state,
+        adapter.status(&ctx, Some(&record)).unwrap().state,
         AgentState::Conflict
     );
-    assert!(Antigravity.remove(&ctx, &record).is_err());
+    assert!(adapter.remove(&ctx, &record).is_err());
 }
 
 #[cfg(unix)]
 #[test]
 fn failed_skill_install_restores_the_original_mcp_configuration() {
+    let adapter = Antigravity::default();
     let temp = tempfile::tempdir().unwrap();
     let (integrator, detected) = fixture(temp.path());
     let ctx = AgentContext {
@@ -185,7 +189,7 @@ fn failed_skill_install_restores_the_original_mcp_configuration() {
     let original = br#"{"mcpServers":{"other":{"command":"other"}}}"#;
     fs::write(config(&ctx), original).unwrap();
     fs::write(detected.config_root.join("skills"), "not a directory").unwrap();
-    assert!(Antigravity.install(&ctx, None, false).is_err());
+    assert!(adapter.install(&ctx, None, false).is_err());
     assert_eq!(fs::read(config(&ctx)).unwrap(), original);
     assert_eq!(
         fs::read_to_string(detected.config_root.join("skills")).unwrap(),
@@ -200,11 +204,12 @@ fn shared_integration_presents_each_detected_host() {
         executable: PathBuf::from("host"),
         version: version.into(),
     };
-    let app = host("Antigravity", "2.34.0");
-    let cli = host("Antigravity CLI", "1.5.15");
-    let mut agent = AgentIntegration {
+    let app = host(DESKTOP_NAME, "2.34.0");
+    let cli = host(CLI_NAME, "1.5.15");
+    let adapter = Antigravity::default();
+    let integration = || AgentIntegration {
         id: "antigravity".into(),
-        name: "Antigravity".into(),
+        name: adapter.name().into(),
         icon: "antigravity".into(),
         method: InstallMethod::Mcp,
         state: AgentState::Installed,
@@ -223,15 +228,20 @@ fn shared_integration_presents_each_detected_host() {
         hosts: vec![],
         conflicts: vec![],
     };
+    let mut agent = integration();
     present_hosts(&mut agent, std::slice::from_ref(&cli));
     assert_eq!(agent.name, "Antigravity CLI");
     assert_eq!(agent.hosts[0].version.as_deref(), Some("1.5.15"));
+    let mut agent = integration();
     present_hosts(&mut agent, std::slice::from_ref(&app));
-    assert_eq!(agent.name, "Antigravity");
+    assert_eq!(agent.name, "Antigravity Desktop");
     assert_eq!(agent.hosts[0].version.as_deref(), Some("2.34.0"));
+    let mut agent = integration();
     present_hosts(&mut agent, &[app, cli]);
     assert_eq!(agent.name, "Antigravity");
     assert_eq!(agent.hosts.len(), 2);
+    assert_eq!(agent.hosts[0].name, "Antigravity Desktop");
+    assert_eq!(agent.hosts[1].name, "Antigravity CLI");
     assert!(agent
         .hosts
         .iter()

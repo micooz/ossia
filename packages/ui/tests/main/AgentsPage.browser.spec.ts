@@ -142,7 +142,10 @@ test('agent detail states show all conflicts in a tooltip', async ({ page }) => 
   });
   await page.goto('/main.html');
   const details = page.locator('.agent-detail').filter({ hasText: 'Antigravity' });
-  await expect(details).toHaveCount(2);
+  await expect(details.locator('.agent-detail-head strong')).toHaveText([
+    'Antigravity Desktop',
+    'Antigravity CLI',
+  ]);
   for (const detail of await details.all()) {
     await expect(detail.locator('.error')).toHaveCount(0);
     const status = detail.getByRole('button', { name: '冲突' });

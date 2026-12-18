@@ -13,7 +13,7 @@ use hosts::{antigravity, claude_code, claude_desktop, codex, dsh, pi, workbuddy}
 pub use record::{ManagedEntry, ManagedRecord, TEMPLATE_VERSION};
 use resources::{Resource, ResourceSource};
 
-use agent::{AgentAdapter, AgentContext, AgentInspection};
+use agent::{present_hosts, AgentAdapter, AgentContext, AgentInspection};
 use files::*;
 use ossia_types::*;
 use std::{
@@ -184,12 +184,7 @@ impl Integrator {
                             let legacy = loaded.legacy.iter().find(|value| {
                                 value.agent_id == adapter.id() && value.profile == adapter.profile()
                             });
-                            let antigravity_hosts = (adapter.id() == "antigravity")
-                                .then(|| antigravity::hosts(&self.paths));
-                            let result = match &antigravity_hosts {
-                                Some(hosts) => Ok(antigravity::detected(&self.paths, hosts)),
-                                None => adapter.detect_with_env(&self.paths, environment),
-                            };
+                            let result = adapter.detect_with_env(&self.paths, environment);
                             let (detected, detection_error) = match result {
                                 Ok(detected) => (detected, None),
                                 Err(error) => (None, Some(error)),
@@ -333,9 +328,7 @@ impl Integrator {
                                     })
                                     .collect(),
                             };
-                            if let Some(hosts) = &antigravity_hosts {
-                                antigravity::present_hosts(&mut agent, hosts);
-                            }
+                            present_hosts(&mut agent, adapter.clients());
                             Some(agent)
                         })
                     })

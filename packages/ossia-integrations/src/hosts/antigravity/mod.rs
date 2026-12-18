@@ -1,8 +1,15 @@
+use crate::agent::Client as Host;
 use crate::*;
 use serde_json::{json, Value};
 use std::{fs, path::PathBuf};
 
-pub(crate) struct Antigravity;
+const DESKTOP_NAME: &str = "Antigravity Desktop";
+const CLI_NAME: &str = "Antigravity CLI";
+
+#[derive(Default)]
+pub(crate) struct Antigravity {
+    clients: std::sync::OnceLock<Vec<Host>>,
+}
 
 #[cfg(test)]
 #[path = "../../../tests/hosts/antigravity/mod.rs"]
@@ -95,7 +102,22 @@ impl AgentAdapter for Antigravity {
         }
     }
     fn detect(&self, paths: &HostPaths) -> Option<DetectedAgent> {
-        detected(paths, &hosts(paths))
+        self.detect_with_env(paths, &command::AgentEnvironment::new())
+            .ok()
+            .flatten()
+    }
+    fn detect_with_env(
+        &self,
+        paths: &HostPaths,
+        resolver: &command::AgentEnvironment,
+    ) -> Result<Option<DetectedAgent>, AppError> {
+        Ok(detected(
+            paths,
+            self.clients.get_or_init(|| hosts(paths, resolver)),
+        ))
+    }
+    fn clients(&self) -> &[Host] {
+        self.clients.get().map(Vec::as_slice).unwrap_or_default()
     }
 
     fn config_path(&self, ctx: &AgentContext) -> PathBuf {
@@ -252,7 +274,7 @@ impl AgentAdapter for Antigravity {
     }
 }
 
-pub(crate) fn detected(paths: &HostPaths, hosts: &[Host]) -> Option<DetectedAgent> {
+fn detected(paths: &HostPaths, hosts: &[Host]) -> Option<DetectedAgent> {
     let host = hosts.first()?;
     Some(DetectedAgent {
         command: host.executable.clone(),
@@ -265,14 +287,7 @@ pub(crate) fn detected(paths: &HostPaths, hosts: &[Host]) -> Option<DetectedAgen
     })
 }
 
-#[derive(Clone)]
-pub(crate) struct Host {
-    pub(crate) name: &'static str,
-    pub(crate) executable: PathBuf,
-    pub(crate) version: String,
-}
-
-pub(crate) fn hosts(paths: &HostPaths) -> Vec<Host> {
+fn hosts(paths: &HostPaths, resolver: &command::AgentEnvironment) -> Vec<Host> {
     let mut found = Vec::new();
     let home = &paths.workbuddy_home;
     #[cfg(target_os = "macos")]
@@ -310,12 +325,12 @@ pub(crate) fn hosts(paths: &HostPaths) -> Vec<Host> {
         #[cfg(not(target_os = "macos"))]
         let version = String::new();
         found.push(Host {
-            name: "Antigravity",
+            name: DESKTOP_NAME,
             executable,
             version,
         });
     }
-    if let Ok(Some((executable, _, version))) = command::AgentEnvironment::new().detect(
+    if let Ok(Some((executable, _, version))) = resolver.detect(
         "agy",
         None,
         scan::common_bin("agy")
@@ -325,7 +340,7 @@ pub(crate) fn hosts(paths: &HostPaths) -> Vec<Host> {
         &[],
     ) {
         found.push(Host {
-            name: "Antigravity CLI",
+            name: CLI_NAME,
             executable,
             version: version
                 .lines()
@@ -355,31 +370,4 @@ fn app_is_standalone(executable: &std::path::Path) -> bool {
 #[cfg(not(target_os = "macos"))]
 fn app_is_standalone(_: &std::path::Path) -> bool {
     true
-}
-
-pub(crate) fn present_hosts(agent: &mut AgentIntegration, hosts: &[Host]) {
-    agent.name = if hosts.len() == 1 {
-        hosts[0].name
-    } else {
-        "Antigravity"
-    }
-    .into();
-    agent.hosts = hosts
-        .iter()
-        .map(|host| AgentHost {
-            name: host.name.into(),
-            error: None,
-            method: agent.method,
-            state: agent.state,
-            version: (!host.version.is_empty()).then(|| host.version.clone()),
-            config_path: agent.config_path.clone(),
-            reload_hint: Some(AgentNotice::RestartSession {
-                agent: host.name.into(),
-            }),
-            conflicts: agent.conflicts.clone(),
-        })
-        .collect();
-    if !agent.hosts.is_empty() {
-        agent.reload_hint = None;
-    }
 }

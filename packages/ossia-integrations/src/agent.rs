@@ -77,6 +77,10 @@ pub(crate) trait AgentAdapter: Sync {
     ) -> Result<Option<DetectedAgent>, AppError> {
         Ok(self.detect(paths))
     }
+    /// Attach per-client details for hosts sharing one installation.
+    fn clients(&self) -> &[Client] {
+        &[]
+    }
     fn config_path(&self, ctx: &AgentContext) -> PathBuf;
     fn status(
         &self,
@@ -96,4 +100,35 @@ pub(crate) trait AgentAdapter: Sync {
     ) -> Result<Option<Vec<ManagedEntry>>, AppError>;
     fn remove(&self, ctx: &AgentContext, record: &ManagedRecord) -> Result<(), AppError>;
     fn remove_legacy(&self, ctx: &AgentContext, record: &LegacyRecord) -> Result<(), AppError>;
+}
+
+#[derive(Clone)]
+pub(crate) struct Client {
+    pub(crate) name: &'static str,
+    pub(crate) executable: PathBuf,
+    pub(crate) version: String,
+}
+
+pub(crate) fn present_hosts(agent: &mut AgentIntegration, hosts: &[Client]) {
+    if let [host] = hosts {
+        agent.name = host.name.into();
+    }
+    agent.hosts = hosts
+        .iter()
+        .map(|host| AgentHost {
+            name: host.name.into(),
+            error: agent.error.clone(),
+            method: agent.method,
+            state: agent.state,
+            version: (!host.version.is_empty()).then(|| host.version.clone()),
+            config_path: agent.config_path.clone(),
+            reload_hint: Some(AgentNotice::RestartSession {
+                agent: host.name.into(),
+            }),
+            conflicts: agent.conflicts.clone(),
+        })
+        .collect();
+    if !agent.hosts.is_empty() {
+        agent.reload_hint = None;
+    }
 }
