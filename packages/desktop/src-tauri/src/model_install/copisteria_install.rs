@@ -262,6 +262,8 @@ async fn install_files(
     for file in files {
         super::download(
             crate::transfer::Asset {
+                kind: "model",
+                tool: "copisteria",
                 home,
                 size: file.size,
                 hash: file.hash,

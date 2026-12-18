@@ -91,6 +91,8 @@ impl Download {
         })?;
         let progress = progress.clone();
         let asset = crate::transfer::Asset {
+            kind: "update",
+            tool: "app",
             home: home.unwrap_or_else(|| self.path.parent().unwrap()),
             size: self.asset.size,
             hash: &expected,

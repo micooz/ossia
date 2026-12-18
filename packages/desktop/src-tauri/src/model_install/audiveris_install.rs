@@ -317,6 +317,8 @@ async fn install_from_source(
     let client = crate::transfer::client().build().map_err(failure)?;
     super::download(
         crate::transfer::Asset {
+            kind: "model",
+            tool: "audiveris",
             home,
             size: total,
             hash: expected,

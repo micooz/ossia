@@ -1,5 +1,8 @@
 //! Verified asset transfers. Each range owns one append-only file, so dropping
 //! the future cancels all HTTP requests and leaves exact resume offsets.
+mod diagnostics;
+use diagnostics::{Counters, Report};
+use std::sync::atomic::Ordering::Relaxed;
 mod scheduler;
 pub(crate) use scheduler::DOWNLOADS;
 use scheduler::{Slot, Task};
@@ -38,6 +41,8 @@ pub(crate) fn client() -> reqwest::ClientBuilder {
 
 /// Bytes identified by the trusted size and digest in a release manifest.
 pub(crate) struct Asset<'a> {
+    pub kind: &'static str,
+    pub tool: &'static str,
     pub home: &'a Path,
     pub size: u64,
     pub hash: &'a str,
@@ -95,8 +100,25 @@ impl Asset<'_> {
     pub async fn receive<F, Fut>(
         &self,
         get: F,
+        output: impl Write,
+        progress: impl FnMut(u64) + Send,
+    ) -> io::Result<()>
+    where
+        F: Fn(Option<String>) -> Fut,
+        Fut: Future<Output = io::Result<Response>>,
+    {
+        let mut report = Report::new(self);
+        let result = self.transfer(get, output, progress, &mut report).await;
+        report.complete(&result);
+        result
+    }
+
+    async fn transfer<F, Fut>(
+        &self,
+        get: F,
         mut output: impl Write,
         progress: impl FnMut(u64) + Send,
+        report: &mut Report,
     ) -> io::Result<()>
     where
         F: Fn(Option<String>) -> Fut,
@@ -149,7 +171,9 @@ impl Asset<'_> {
             )?);
         }
         let cached = parts.iter().map(|p| p.written).sum();
+        report.ready(count, cached);
         let meter = Meter {
+            counters: &report.counters,
             progress: Mutex::new((cached, progress)),
             slow_after: (count > 1 && cached == 0).then_some(Duration::from_secs(5)),
         };
@@ -157,11 +181,29 @@ impl Asset<'_> {
         if let Some(first) = parts.iter().position(|p| !p.complete()) {
             let task = DOWNLOADS.task();
             let range = parts[first].range(self.size);
-            let mut response =
-                request(&task, &get, range.clone(), &mut parts[first].retries).await?;
+            let mut response = request(
+                &task,
+                &get,
+                range.clone(),
+                &mut parts[first].retries,
+                meter.counters,
+                first,
+            )
+            .await?;
             if response.0.status() == StatusCode::RANGE_NOT_SATISFIABLE && range.is_some() {
+                meter.counters.fallback(416);
                 drop(response);
-                response = request(&task, &get, None, &mut parts[first].retries).await?;
+                response = request(
+                    &task,
+                    &get,
+                    None,
+                    &mut parts[first].retries,
+                    meter.counters,
+                    first,
+                )
+                .await?;
+            } else if response.0.status() == StatusCode::OK && range.is_some() {
+                meter.counters.fallback(200);
             }
             if response.0.status() == StatusCode::OK && range.is_some() {
                 // The server ignored Range. Reuse its body once, never append it
@@ -177,14 +219,18 @@ impl Asset<'_> {
             let mut initial = Some(response);
             let jobs = parts
                 .iter_mut()
-                .filter(|p| !p.complete())
-                .map(|part| part.fetch(&task, &get, self.size, initial.take(), &meter))
+                .enumerate()
+                .filter(|(_, p)| !p.complete())
+                .map(|(index, part)| {
+                    part.fetch(&task, &get, self.size, initial.take(), &meter, index)
+                })
                 .collect::<Vec<_>>();
             stream::iter(jobs)
                 .buffer_unordered(limit)
                 .try_collect::<Vec<_>>()
                 .await?;
         }
+        report.phase = "assemble";
         let mut digest = Sha256::new();
         let mut buffer = vec![0; 128 * 1024];
         for part in parts {
@@ -202,6 +248,7 @@ impl Asset<'_> {
         output.flush()?;
         let actual = hex(&digest.finalize());
         fs::remove_dir_all(dir)?;
+        report.phase = "verify";
         if actual != self.hash {
             return Err(io::Error::new(
                 io::ErrorKind::InvalidData,
@@ -215,11 +262,12 @@ impl Asset<'_> {
     }
 }
 
-struct Meter<P> {
+struct Meter<'a, P> {
+    counters: &'a Counters,
     progress: Mutex<(u64, P)>,
     slow_after: Option<Duration>,
 }
-impl<P: FnMut(u64)> Meter<P> {
+impl<P: FnMut(u64)> Meter<'_, P> {
     fn advance(&self, n: u64) -> u64 {
         let (done, callback) = &mut *self.progress.lock().unwrap();
         *done += n;
@@ -278,7 +326,8 @@ impl Part {
         get: &F,
         total: u64,
         mut initial: Option<(Response, Slot<'_>)>,
-        meter: &Meter<impl FnMut(u64)>,
+        meter: &Meter<'_, impl FnMut(u64)>,
+        index: usize,
     ) -> io::Result<()>
     where
         F: Fn(Option<String>) -> Fut,
@@ -287,7 +336,17 @@ impl Part {
         'attempt: loop {
             let (mut response, slot) = match initial.take() {
                 Some(response) => response,
-                None => request(task, get, self.range(total), &mut self.retries).await?,
+                None => {
+                    request(
+                        task,
+                        get,
+                        self.range(total),
+                        &mut self.retries,
+                        meter.counters,
+                        index,
+                    )
+                    .await?
+                }
             };
             match response.status() {
                 StatusCode::PARTIAL_CONTENT => {
@@ -318,11 +377,13 @@ impl Part {
             // Queue time and earlier attempts, including yields, do not count.
             let body_start = Instant::now();
             let mut checkpoint = self.written;
+            let reason;
             let mut file = File::options().append(true).open(&self.path)?;
             loop {
                 match response.chunk().await {
                     Ok(Some(chunk)) => {
                         let n = chunk.len() as u64;
+                        meter.counters.received.fetch_add(n, Relaxed);
                         if n > self.end - self.start - self.written {
                             return Err(io::Error::other("Download exceeds expected size"));
                         }
@@ -337,6 +398,7 @@ impl Part {
                         {
                             checkpoint = self.written;
                             if slot.should_yield() {
+                                meter.counters.yields.fetch_add(1, Relaxed);
                                 drop(response);
                                 drop(slot);
                                 continue 'attempt;
@@ -354,6 +416,7 @@ impl Part {
                                 .slow_after
                                 .is_some_and(|threshold| body_start.elapsed() >= threshold)
                         {
+                            reason = "slow";
                             break;
                         }
                     }
@@ -362,9 +425,17 @@ impl Part {
                     Ok(None) if self.retries == RETRIES => {
                         return Err(io::Error::other("Incomplete download"))
                     }
-                    _ => break,
+                    other => {
+                        reason = if other.is_err() {
+                            "network"
+                        } else {
+                            "incomplete"
+                        };
+                        break;
+                    }
                 }
             }
+            meter.counters.retry(index, self.retries + 1, reason, None);
             drop(response);
             drop(slot);
             backoff(&mut self.retries).await;
@@ -382,13 +453,19 @@ async fn request<'a, F, Fut>(
     get: &F,
     range: Option<String>,
     retries: &mut usize,
+    counters: &Counters,
+    index: usize,
 ) -> io::Result<(Response, Slot<'a>)>
 where
     F: Fn(Option<String>) -> Fut,
     Fut: Future<Output = io::Result<Response>>,
 {
     loop {
+        let wait = Instant::now();
         let slot = task.acquire().await;
+        counters
+            .wait_us
+            .fetch_add(wait.elapsed().as_micros() as u64, Relaxed);
         match get(range.clone()).await {
             Ok(response) => {
                 let status = response.status();
@@ -400,15 +477,17 @@ where
                 if *retries == RETRIES
                     || !(status.is_server_error() || matches!(status.as_u16(), 408 | 429))
                 {
+                    counters.status.store(status.as_u16().into(), Relaxed);
                     return Err(io::Error::other(format!("Download failed: HTTP {status}")));
                 }
+                counters.retry(index, *retries + 1, "http", Some(status.as_u16()));
             }
             Err(error)
                 if *retries == RETRIES || error.kind() != io::ErrorKind::ConnectionAborted =>
             {
                 return Err(error)
             }
-            Err(_) => {}
+            Err(_) => counters.retry(index, *retries + 1, "network", None),
         }
         drop(slot);
         backoff(retries).await;

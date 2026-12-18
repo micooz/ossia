@@ -11,6 +11,8 @@ async fn measure_download() {
         .parse()
         .unwrap();
     let asset = Asset {
+        kind: "model",
+        tool: "transfer",
         home: home.path(),
         size,
         hash: &hash,
@@ -109,6 +111,8 @@ async fn reply(socket: &mut TcpStream, status: &str, length: usize, body: &[u8])
 
 fn asset<'a>(home: &'a tempfile::TempDir, size: u64, hash: &'a str) -> Asset<'a> {
     Asset {
+        kind: "model",
+        tool: "transfer",
         home: home.path(),
         size,
         hash,
@@ -354,7 +358,9 @@ async fn request_and_body_failures_share_one_retry_budget() {
 async fn slow_last_range_reconnects_only_once_without_losing_bytes() {
     let home = tempfile::tempdir().unwrap();
     let mut part = Part::open(home.path().join("last"), 30, 40).unwrap();
+    let counters = Counters::default();
     let meter = Meter {
+        counters: &counters,
         progress: Mutex::new((30, |_| {})),
         slow_after: Some(Duration::ZERO),
     };
@@ -387,9 +393,11 @@ async fn slow_last_range_reconnects_only_once_without_losing_bytes() {
         second.write_all(b"defghij").await.unwrap();
     };
     let task = DOWNLOADS.task();
-    let (r, ()) = tokio::join!(part.fetch(&task, &get, 40, None, &meter), serve);
+    let (r, ()) = tokio::join!(part.fetch(&task, &get, 40, None, &meter, 0), serve);
     r.unwrap();
     assert_eq!(part.retries, 1);
+    assert_eq!(counters.slow.load(Relaxed), 1);
+    assert_eq!(counters.received.load(Relaxed), 10);
     assert_eq!(fs::read(part.path).unwrap(), b"abcdefghij");
 }
 
@@ -513,7 +521,9 @@ async fn late_small_file_gets_a_slot_while_a_large_range_resumes_without_retryin
     }
     let home = tempfile::tempdir().unwrap();
     let mut part = Part::open(home.path().join("part"), 0, 3 * MIB).unwrap();
+    let counters = Counters::default();
     let meter = Meter {
+        counters: &counters,
         progress: Mutex::new((3 * MIB, |_| {})),
         slow_after: Some(Duration::from_millis(250)),
     };
@@ -555,9 +565,11 @@ async fn late_small_file_gets_a_slot_while_a_large_range_resumes_without_retryin
         .await;
         rest.write_all(&bytes).await.unwrap();
     };
-    let (r, ()) = tokio::join!(part.fetch(&large, &get, 6 * MIB, None, &meter), serve);
+    let (r, ()) = tokio::join!(part.fetch(&large, &get, 6 * MIB, None, &meter, 0), serve);
     r.unwrap();
     assert_eq!(part.retries, 0);
+    assert_eq!(counters.yields.load(Relaxed), 1);
+    assert_eq!(counters.retries.load(Relaxed), 0);
     assert_eq!(part.written, 3 * MIB);
     assert_eq!(meter.progress.lock().unwrap().0, 6 * MIB);
     assert_eq!(fs::read(part.path).unwrap(), vec![7; 3 * MIB as usize]);
@@ -575,7 +587,8 @@ async fn retry_backoff_releases_capacity_before_sleeping() {
     }
     let failure = |_| async { Err(io::Error::from(io::ErrorKind::ConnectionAborted)) };
     let mut retries = 0;
-    let mut retry = Box::pin(request(&first, &failure, None, &mut retries));
+    let counters = Counters::default();
+    let mut retry = Box::pin(request(&first, &failure, None, &mut retries, &counters, 0));
     assert!(futures_util::poll!(&mut retry).is_pending());
     let _last = second
         .acquire()
@@ -595,7 +608,9 @@ async fn waiting_for_a_slot_does_not_make_a_healthy_last_range_slow() {
     }
     let home = tempfile::tempdir().unwrap();
     let mut part = Part::open(home.path().join("last"), 10, 20).unwrap();
+    let counters = Counters::default();
     let meter = Meter {
+        counters: &counters,
         progress: Mutex::new((10, |_| {})),
         slow_after: Some(Duration::from_millis(250)),
     };
@@ -622,9 +637,24 @@ async fn waiting_for_a_slot_does_not_make_a_healthy_last_range_slow() {
         reply(&mut unexpected, "403 Forbidden", 0, b"").await;
     };
     tokio::select! {
-        result = part.fetch(&task, &get, 20, None, &meter) => result.unwrap(),
+        result = part.fetch(&task, &get, 20, None, &meter,0) => result.unwrap(),
         _ = serve => panic!("healthy range was requested twice"),
     }
     assert_eq!(part.retries, 0);
     assert_eq!(fs::read(part.path).unwrap(), b"abcdefghij");
+}
+
+#[test]
+fn summaries_distinguish_cancellation_from_redacted_errors() {
+    let home = tempfile::tempdir().unwrap();
+    let mut report = Report::new(&asset(&home, 100, "secret-digest"));
+    report.ready(2, 30);
+    assert_eq!(report.summary()["state"], "cancelled");
+    report.complete(&Err(io::Error::other("secret-url")));
+    let summary = report.summary();
+    assert_eq!(summary["state"], "error");
+    assert_eq!(summary["resumedBytes"], 30);
+    assert!(!summary.to_string().contains("secret"));
+    report.complete(&Ok(()));
+    assert_eq!(report.summary()["state"], "done");
 }

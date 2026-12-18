@@ -263,6 +263,8 @@ async fn install_files(
     for file in files {
         super::download(
             crate::transfer::Asset {
+                kind: "model",
+                tool: "beat-this",
                 home,
                 size: file.size,
                 hash: file.hash,

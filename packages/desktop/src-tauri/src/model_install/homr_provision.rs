@@ -48,6 +48,8 @@ pub(super) async fn prepare(
         let url = model_url(source, model);
         super::download(
             crate::transfer::Asset {
+                kind: "model",
+                tool: "homr",
                 home,
                 size: model.archive_size,
                 hash: model.archive_sha256,

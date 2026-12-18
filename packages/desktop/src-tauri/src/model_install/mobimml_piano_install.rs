@@ -232,6 +232,8 @@ async fn install_from(
     let client = crate::transfer::client().build().map_err(failure)?;
     super::download(
         crate::transfer::Asset {
+            kind: "model",
+            tool: "mobimml-piano",
             home,
             size: expected_size,
             hash: expected_hash,

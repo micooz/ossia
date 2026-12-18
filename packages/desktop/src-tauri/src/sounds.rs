@@ -125,35 +125,58 @@ impl Manager {
         };
         let manager = self.clone();
         tauri::async_runtime::spawn(async move {
+            let started = std::time::Instant::now();
+            ossia_backend::diagnostics::event(
+                "info",
+                "sound.install_started",
+                serde_json::json!({"tool":target.id}),
+            );
             let transfer = tokio::select! {
                 _ = cancel.changed() => None,
                 result = manager.download(&config.home, request, target) => Some(result),
             };
             let outcome = match transfer {
                 None => Ok(()),
-                Some(Err(error)) => Err(error),
+                Some(Err(error)) => Err(("download", error)),
                 Some(Ok(bytes)) => {
                     let current = manager.clone();
                     let cancelled = cancel.clone();
                     tauri::async_runtime::spawn_blocking(move || {
-                        let stage = unpack(&config.home, target, &bytes)?;
+                        let stage =
+                            unpack(&config.home, target, &bytes).map_err(|e| ("unpack", e))?;
                         // Serialize cancellation with the short, final publication step.
                         let _tasks = current.0.lock().unwrap();
                         if *cancelled.borrow() {
                             return Ok(());
                         }
-                        publish(&config.home, target, stage, enable)
+                        publish(&config.home, target, stage, enable).map_err(|e| ("publish", e))
                     })
                     .await
-                    .map_err(storage)
+                    .map_err(|e| ("worker", storage(e)))
                     .and_then(|r| r)
                 }
             };
             let mut tasks = manager.0.lock().unwrap();
             let task = tasks.get_mut(target.id.catalog_key()).unwrap();
             task.cancel = None;
-            if !*cancel.borrow() {
-                task.error = outcome.err().map(|e| e.message);
+            let cancelled = *cancel.borrow();
+            let failure = outcome.as_ref().err();
+            ossia_backend::diagnostics::event(
+                if cancelled || failure.is_none() {
+                    "info"
+                } else {
+                    "warn"
+                },
+                "sound.install_finished",
+                serde_json::json!({
+                    "tool":target.id,"durationMs":started.elapsed().as_millis() as u64,
+                    "phase":failure.map(|(phase,_)|phase),
+                    "state":if cancelled {"cancelled"} else if failure.is_some() {"error"} else {"done"},
+                    "errorCode":failure.map(|(_,e)|e.code)
+                }),
+            );
+            if !cancelled {
+                task.error = outcome.err().map(|(_, e)| e.message);
             }
         });
     }
@@ -167,6 +190,8 @@ impl Manager {
         let size = u64::from(target.size);
         let mut bytes = Vec::with_capacity(target.size as usize);
         crate::transfer::Asset {
+            kind: "sound",
+            tool: target.id.catalog_key(),
             home,
             size,
             hash: &target.sha256,

@@ -415,6 +415,8 @@ where
         let url = format!("{base}/{name}");
         super::download(
             crate::transfer::Asset {
+                kind: "model",
+                tool: "muscriptor",
                 home,
                 size: *expected_size,
                 hash: expected_hash,

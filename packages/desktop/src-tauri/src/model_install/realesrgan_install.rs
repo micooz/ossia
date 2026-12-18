@@ -315,6 +315,8 @@ async fn download(
     let client = crate::transfer::client().build().map_err(failure)?;
     super::download(
         crate::transfer::Asset {
+            kind: "model",
+            tool: "realesrgan",
             home,
             size: expected_size,
             hash: expected_hash,
