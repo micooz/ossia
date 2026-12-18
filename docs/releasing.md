@@ -133,8 +133,9 @@ Run `node scripts/audio/packs.mjs .bench/sounds` without a tag to reproduce and
 verify every current archive without changing the lock. The pre-publication
 call builds the pinned archives from the tagged sources, uploads new immutable
 objects to the Ossia mirror and verifies reused GitHub URLs. Only archives
-pinned to this tag are attached to the GitHub release. Both public sources
-are checked against the pinned hashes after publication.
+pinned to this tag are attached to the GitHub release. The workflow checks
+both public sources with HEAD requests after publication. It checks file
+sizes and availability. The build and desktop installer verify SHA-256.
 
 ## Self-update
 

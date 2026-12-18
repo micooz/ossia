@@ -182,8 +182,9 @@ current work finishes before a model update can start.
 
 ### Instrument sounds
 
-The normal Release workflow stages new mirror objects and verifies the two
-public copies. To recheck the current set against a published release, run
+The Release workflow stages new mirror objects and checks availability and
+size on both public sources with HEAD requests. The build and desktop installer
+verify archive hashes. To recheck the current set against a published release, run
 `node scripts/release/sounds.mjs <tag>` without a staging directory.
 
 ### Model service dependencies

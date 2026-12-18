@@ -47,12 +47,13 @@ test('pre-publication stages only new sound packs and verifies existing objects 
         bytes,
       );
     }
-    vi.stubGlobal('fetch', async (url) => {
+    vi.stubGlobal('fetch', async (url, options) => {
+      assert.equal(options.method, 'HEAD');
       const bytes = url.startsWith(OSSIA_SOURCE + '/')
         ? objects.get(url.slice(OSSIA_SOURCE.length + 1))
         : sources.get(url);
       assert.ok(bytes, url);
-      return new Response(bytes);
+      return new Response(null, { headers: { 'Content-Length': String(bytes.length) } });
     });
     await publishSounds(tag, dir, {});
     assert.equal(uploadFile.mock.calls.length, targets.filter((r) => r.tag === tag).length);
@@ -61,9 +62,9 @@ test('pre-publication stages only new sound packs and verifies existing objects 
     const entry = targets.at(-1);
     objects.set(
       `dependencies/sounds/${entry.id}/${entry.revision}/${entry.file}`,
-      new Uint8Array(entry.size),
+      new Uint8Array(entry.size - 1),
     );
-    await assert.rejects(publishSounds(tag, dir, {}), /Sound checksum mismatch/);
+    await assert.rejects(publishSounds(tag, dir, {}), /Content-Length/);
     assert.equal(uploadFile.mock.calls.length, 0);
   } finally {
     vi.unstubAllGlobals();
@@ -112,7 +113,7 @@ test('normal releases upload only newly introduced archives', () => {
   assert.deepEqual(buildPacks(undefined, { tag: 'v9.9.9', releaseOnly: true }), []);
 });
 
-test('later releases verify both pinned URLs and reject a changed mirror', async () => {
+test('later releases verify both pinned URLs and reject a truncated mirror', async () => {
   const targets = new Map(soundReleases().map((r) => [r.id, r]));
   const sources = new Map();
   for (const entry of targets.values()) {
@@ -123,17 +124,18 @@ test('later releases verify both pinned URLs and reject a changed mirror', async
     sources.set(`${OSSIA_SOURCE}/dependencies/sounds/${id}/${revision}/${file}`, zip);
   }
   const seen = new Set();
-  vi.stubGlobal('fetch', async (url) => {
+  vi.stubGlobal('fetch', async (url, options) => {
+    assert.equal(options.method, 'HEAD');
     assert.ok(sources.has(url), url);
     seen.add(url);
-    return new Response(sources.get(url));
+    return new Response(null, { headers: { 'Content-Length': String(sources.get(url).length) } });
   });
   try {
     await publishSounds('v9.9.9', 'no-new-archives');
     assert.deepEqual(seen, new Set(sources.keys()));
     const mirror = [...sources.keys()].find((url) => url.startsWith(OSSIA_SOURCE));
-    sources.set(mirror, new Uint8Array(sources.get(mirror).length));
-    await assert.rejects(publishSounds('v9.9.9'), /Sound checksum mismatch/);
+    sources.set(mirror, new Uint8Array(sources.get(mirror).length - 1));
+    await assert.rejects(publishSounds('v9.9.9'), /Content-Length/);
   } finally {
     vi.unstubAllGlobals();
   }

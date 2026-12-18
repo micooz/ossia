@@ -1,27 +1,12 @@
-import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 import { soundReleases } from '../audio/packs.mjs';
 import { cosClient, fileDigest, objectKey, putObject } from './cos.mjs';
 import { OSSIA_SOURCE } from './download-source.mjs';
+import { checkAvailability } from './mirror-verification.mjs';
 import { objectExists } from './mirrors.mjs';
 import { parseTag } from './version.mjs';
-
-async function verify(url, entry) {
-  const response = await fetch(url, { signal: AbortSignal.timeout(120000) });
-  if (!response.ok || !response.body)
-    throw new Error(`Sound download failed for ${url} (HTTP ${response.status})`);
-  const hash = createHash('sha256');
-  let size = 0;
-  for await (const chunk of response.body) {
-    size += chunk.length;
-    if (size > entry.size) throw new Error('Oversized sound archive ' + url);
-    hash.update(chunk);
-  }
-  if (size !== entry.size || hash.digest('hex') !== entry.sha256)
-    throw new Error('Sound checksum mismatch ' + url);
-}
 
 /** Publish only new immutable objects. Verify reused releases before exposing a client. */
 export async function publishSounds(tag, dir, env = process.env) {
@@ -55,12 +40,12 @@ export async function publishSounds(tag, dir, env = process.env) {
         });
       }
     } else {
-      await verify(
+      await checkAvailability(
         `https://github.com/micooz/ossia/releases/download/${entry.tag}/${entry.file}`,
-        entry,
+        entry.size,
       );
     }
-    await verify(`${OSSIA_SOURCE}/${relative}`, entry);
+    await checkAvailability(`${OSSIA_SOURCE}/${relative}`, entry.size);
   }
 }
 

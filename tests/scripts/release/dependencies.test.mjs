@@ -23,6 +23,7 @@ test('mirror verification checks availability without downloading files; full mo
       response.writeHead(404).end();
     } else {
       methods.push(request.method);
+      if (methods.length === 1) return response.writeHead(503).end();
       if (missing) {
         response.writeHead(404).end();
         return;
@@ -35,7 +36,7 @@ test('mirror verification checks availability without downloading files; full mo
   try {
     const options = { entries: [entry], baseUrl: `http://127.0.0.1:${server.address().port}` };
     await verifyDependencies(options);
-    assert.deepEqual(methods, ['HEAD']);
+    assert.deepEqual(methods, ['HEAD', 'HEAD']);
     corrupt = true;
     await verifyDependencies(options);
     await assert.rejects(verifyDependencies({ ...options, full: true }), /SHA-256 mismatch/);
