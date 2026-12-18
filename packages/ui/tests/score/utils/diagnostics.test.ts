@@ -26,7 +26,7 @@ test('a disconnected stream reports one recovery and omits raw errors and invali
   observe('connected', id);
   controller.abort();
   observe('event-parse');
-  reportBrowserFailure('audio-decode', new Error('secret'), { format: 'ogg' }, id);
+  reportBrowserFailure('audio-decode', new Error('secret'), { format: 'ogg', requestId: id });
   expect(events).toEqual([
     { failure: 'event-read', documentId: null, requestId: null },
     { failure: 'event-recovered', documentId: null, requestId: id, durationMs: expect.any(Number) },

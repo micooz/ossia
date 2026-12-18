@@ -2,6 +2,7 @@ import type { PlaybackNote, SampleInstrument, UiLanguage } from '../generated/pr
 import { type soundReasons, soundWarning } from '../sounds.ts';
 import { cachedRequest, LruCache } from './utils/cache.ts';
 import { reportBrowserFailure } from './utils/diagnostics.ts';
+import { documentIdFromLocation } from './utils/endpoint.ts';
 
 interface Sample {
   name: string;
@@ -441,6 +442,7 @@ export class ScoreAudio {
     const cached = this.buffers.get(url);
     if (cached) return Promise.resolve(cached);
     return cachedRequest(this.requests, url, async () => {
+      const documentId = documentIdFromLocation();
       let decoding = false;
       let id: string | null = null;
       try {
@@ -454,12 +456,11 @@ export class ScoreAudio {
         return buffer;
       } catch (error) {
         this.checkedAt = -Infinity;
-        reportBrowserFailure(
-          decoding ? 'audio-decode' : 'audio-fetch',
-          error,
-          { format: state.format },
-          id,
-        );
+        reportBrowserFailure(decoding ? 'audio-decode' : 'audio-fetch', error, {
+          format: state.format,
+          documentId,
+          requestId: id,
+        });
         throw error;
       }
     });

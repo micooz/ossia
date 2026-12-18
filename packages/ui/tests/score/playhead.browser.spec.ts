@@ -457,3 +457,22 @@ test('playback moves the playhead without panning the score canvas', async ({ co
   expect(Math.abs((await firstPage.boundingBox())!.y - initialTop)).toBeLessThan(1);
   await page.getByRole('button', { name: '暂停', exact: true }).click();
 });
+
+test('mapping summaries keep the original score after switching documents', async ({ context }) => {
+  const timeline = playback([system(1, 0, 30)]);
+  timeline.durationSeconds = 30;
+  timeline.groups[0]!.elementIds = ['missing-head'];
+  const { page } = await pageWithPlayback(context, timeline);
+  const reports: string[] = [];
+  await page.route('**/api/v1/diagnostics/browser', async (route) => {
+    const report = route.request().postDataJSON();
+    if (report.failure === 'playback-mapping') reports.push(report.documentId);
+    await route.fulfill({ status: 204 });
+  });
+  await page.getByRole('button', { name: '播放', exact: true }).click();
+  await expect(page.getByRole('button', { name: '暂停', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: /选择乐谱/ }).click();
+  await page.getByRole('menuitemradio', { name: '另一份乐谱' }).click();
+  await expect.poll(() => reports.length).toBe(1);
+  expect(reports).toEqual([firstId]);
+});

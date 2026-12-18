@@ -8,8 +8,7 @@ const lastSent = new Map<BrowserFailure, number>();
 export function reportBrowserFailure(
   failure: BrowserFailure,
   error?: unknown,
-  metrics: Omit<BrowserDiagnostic, 'failure' | 'documentId' | 'requestId'> = {},
-  origin?: string | null,
+  details: Partial<Omit<BrowserDiagnostic, 'failure'>> = {},
 ) {
   const now = Date.now();
   if (now - (lastSent.get(failure) ?? 0) < 30_000) return;
@@ -18,8 +17,10 @@ export function reportBrowserFailure(
     value && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value)
       ? value
       : null;
-  const documentId = uuid(documentIdFromLocation());
-  const requestId = uuid(origin ?? (error instanceof ApiError ? error.requestId : null));
+  const documentId = uuid(
+    details.documentId === undefined ? documentIdFromLocation() : details.documentId,
+  );
+  const requestId = uuid(details.requestId ?? (error instanceof ApiError ? error.requestId : null));
   if (failure !== 'event-recovered' && failure !== 'event-resync')
     console.warn('Ossia browser failure:', failure);
   void fetch('/api/v1/diagnostics/browser', {
@@ -29,11 +30,11 @@ export function reportBrowserFailure(
       failure,
       documentId,
       requestId,
-      durationMs: metrics.durationMs,
-      count: metrics.count,
-      unmappedCount: metrics.unmappedCount,
-      cachedCount: metrics.cachedCount,
-      format: metrics.format,
+      durationMs: details.durationMs,
+      count: details.count,
+      unmappedCount: details.unmappedCount,
+      cachedCount: details.cachedCount,
+      format: details.format,
     }),
     priority: 'low',
   }).catch(() => {});
@@ -57,17 +58,15 @@ export function streamDiagnostics(signal: AbortSignal) {
     if (signal.aborted) return;
     if (state === 'connected') {
       if (since !== undefined) {
-        reportBrowserFailure(
-          'event-recovered',
-          undefined,
-          { durationMs: Math.min(0xffffffff, Math.round(performance.now() - since)) },
+        reportBrowserFailure('event-recovered', undefined, {
+          durationMs: Math.min(0xffffffff, Math.round(performance.now() - since)),
           requestId,
-        );
+        });
         since = undefined;
       }
       return;
     }
     if (state !== 'event-resync') since ??= performance.now();
-    reportBrowserFailure(state, error, {}, requestId);
+    reportBrowserFailure(state, error, { requestId });
   };
 }
