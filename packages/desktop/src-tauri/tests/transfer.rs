@@ -356,7 +356,7 @@ async fn slow_last_range_reconnects_only_once_without_losing_bytes() {
     let mut part = Part::open(home.path().join("last"), 30, 40).unwrap();
     let meter = Meter {
         progress: Mutex::new((30, |_| {})),
-        fresh_start: Some(Instant::now() - Duration::from_secs(10)),
+        slow_after: Some(Duration::ZERO),
     };
     let (listener, request) = server().await;
     let get = |range: Option<String>| {
@@ -514,8 +514,8 @@ async fn late_small_file_gets_a_slot_while_a_large_range_resumes_without_retryin
     let home = tempfile::tempdir().unwrap();
     let mut part = Part::open(home.path().join("part"), 0, 3 * MIB).unwrap();
     let meter = Meter {
-        progress: Mutex::new((0, |_| {})),
-        fresh_start: None,
+        progress: Mutex::new((3 * MIB, |_| {})),
+        slow_after: Some(Duration::from_millis(250)),
     };
     let (listener, request) = server().await;
     let get = |range: Option<String>| {
@@ -539,7 +539,7 @@ async fn late_small_file_gets_a_slot_while_a_large_range_resumes_without_retryin
             .await
             .unwrap();
         assert!(
-            tokio::time::timeout(Duration::from_millis(50), listener.accept())
+            tokio::time::timeout(Duration::from_millis(300), listener.accept())
                 .await
                 .is_err()
         );
@@ -559,7 +559,7 @@ async fn late_small_file_gets_a_slot_while_a_large_range_resumes_without_retryin
     r.unwrap();
     assert_eq!(part.retries, 0);
     assert_eq!(part.written, 3 * MIB);
-    assert_eq!(meter.progress.lock().unwrap().0, 3 * MIB);
+    assert_eq!(meter.progress.lock().unwrap().0, 6 * MIB);
     assert_eq!(fs::read(part.path).unwrap(), vec![7; 3 * MIB as usize]);
 }
 
@@ -582,4 +582,49 @@ async fn retry_backoff_releases_capacity_before_sleeping() {
         .now_or_never()
         .expect("backoff held the last slot");
     assert!(second.acquire().now_or_never().is_none());
+}
+
+#[tokio::test]
+async fn waiting_for_a_slot_does_not_make_a_healthy_last_range_slow() {
+    let pool = scheduler::Scheduler::default();
+    let owner = pool.task();
+    let task = pool.task();
+    let mut held = vec![];
+    for _ in 0..12 {
+        held.push(owner.acquire().await);
+    }
+    let home = tempfile::tempdir().unwrap();
+    let mut part = Part::open(home.path().join("last"), 10, 20).unwrap();
+    let meter = Meter {
+        progress: Mutex::new((10, |_| {})),
+        slow_after: Some(Duration::from_millis(250)),
+    };
+    let (listener, request) = server().await;
+    let get = |range: Option<String>| {
+        let request = ranged(request.try_clone().unwrap(), range.as_deref());
+        async move { request.send().await.map_err(network) }
+    };
+    let serve = async {
+        tokio::time::sleep(Duration::from_millis(300)).await;
+        held.pop();
+        let (mut socket, range) = accept(&listener).await;
+        assert_eq!(range.as_deref(), Some("10-19"));
+        reply(
+            &mut socket,
+            "206 Partial Content\r\nContent-Range: bytes 10-19/20",
+            10,
+            b"ab",
+        )
+        .await;
+        tokio::time::sleep(Duration::from_millis(20)).await;
+        let _ = socket.write_all(b"cdefghij").await;
+        let (mut unexpected, _) = accept(&listener).await;
+        reply(&mut unexpected, "403 Forbidden", 0, b"").await;
+    };
+    tokio::select! {
+        result = part.fetch(&task, &get, 20, None, &meter) => result.unwrap(),
+        _ = serve => panic!("healthy range was requested twice"),
+    }
+    assert_eq!(part.retries, 0);
+    assert_eq!(fs::read(part.path).unwrap(), b"abcdefghij");
 }

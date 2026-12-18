@@ -151,7 +151,7 @@ impl Asset<'_> {
         let cached = parts.iter().map(|p| p.written).sum();
         let meter = Meter {
             progress: Mutex::new((cached, progress)),
-            fresh_start: (count > 1 && cached == 0).then(Instant::now),
+            slow_after: (count > 1 && cached == 0).then_some(Duration::from_secs(5)),
         };
         meter.advance(0);
         if let Some(first) = parts.iter().position(|p| !p.complete()) {
@@ -217,7 +217,7 @@ impl Asset<'_> {
 
 struct Meter<P> {
     progress: Mutex<(u64, P)>,
-    fresh_start: Option<Instant>,
+    slow_after: Option<Duration>,
 }
 impl<P: FnMut(u64)> Meter<P> {
     fn advance(&self, n: u64) -> u64 {
@@ -314,6 +314,9 @@ impl Part {
                 }
                 _ => return Err(io::Error::other("Unexpected download response")),
             }
+            // Start each observation after admission and response validation.
+            // Queue time and earlier attempts, including yields, do not count.
+            let body_start = Instant::now();
             let mut checkpoint = self.written;
             let mut file = File::options().append(true).open(&self.path)?;
             loop {
@@ -348,8 +351,8 @@ impl Part {
                             && self.written * 2 < length
                             && total - done == length - self.written
                             && meter
-                                .fresh_start
-                                .is_some_and(|start| start.elapsed() >= Duration::from_secs(5))
+                                .slow_after
+                                .is_some_and(|threshold| body_start.elapsed() >= threshold)
                         {
                             break;
                         }

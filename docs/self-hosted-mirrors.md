@@ -40,9 +40,10 @@ interrupted transfers.
 
 Each range can retry up to three times on network interruptions, incomplete
 responses, HTTP 408, 429 or 5xx. On a fresh parallel transfer, if all but one
-range finish and the last is still below halfway after five seconds,
-the client can spend one retry to reconnect at its current offset. Ossia
-checks the final size and SHA-256 before installation.
+range finish and the last is still below halfway after five seconds of
+receiving its current response body, the client can spend one retry to
+reconnect at its current offset. Queue time is excluded and a new response
+restarts the timer. Ossia checks the final size and SHA-256 before installation.
 
 ## Application updates
 
