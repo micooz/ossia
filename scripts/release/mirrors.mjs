@@ -10,7 +10,7 @@ import { pathToFileURL } from 'node:url';
 
 import { cosClient, fileDigest, objectKey, putObject } from './cos.mjs';
 import { OSSIA_SOURCE } from './download-source.mjs';
-import { verifyDependencies } from './mirror-verification.mjs';
+import { checkAvailability, verifyDependencies } from './mirror-verification.mjs';
 import { publishUpdateFeedFromArgs } from './publish-update-feed.mjs';
 
 async function fetchFile(url, file, expected) {
@@ -188,7 +188,14 @@ export async function publishDependencies({
         const verified = join(directory, '.verified', entry.path);
         await mkdir(dirname(verified), { recursive: true });
         try {
-          await fetchFile(url, verified, entry);
+          const origin = client.getObjectUrl({
+            Bucket: bucket,
+            Region: region,
+            Key: key,
+            Sign: false,
+          });
+          await fetchFile(origin, verified, entry);
+          await checkAvailability(url, entry.size);
         } finally {
           await rm(verified, { force: true });
         }

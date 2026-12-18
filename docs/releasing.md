@@ -162,9 +162,9 @@ The update feed contains installers. Corresponding source is available from the
 GitHub release, and third-party materials are included in each installation.
 
 Feed publication runs serially across workflow runs. Each target is updated
-individually. The uploader reads the current manifest from COS before merging,
-then uploads assets before the manifest using the COS global acceleration
-endpoint. If publication fails, rerun `Publish mirror` or start it manually
+individually. The uploader uses the global acceleration endpoint to read the
+current manifest from object storage, upload the assets and publish the merged
+manifest last. If publication fails, rerun `Publish mirror` or start it manually
 with `gh workflow run publish-mirror.yml --ref main -f tag=<tag>`. GitHub Release
 remains available independently of the feed. An existing manifest entry cannot
 be replaced with a different installer digest under the same version.
@@ -172,7 +172,7 @@ be replaced with a different installer digest under the same version.
 Run `pnpm dev:website` for local development, `pnpm build:website` to build into
 `dist/website/`, and `pnpm preview:website` to preview the build. The website
 workflow builds once and publishes the same output to GitHub Pages and the Ossia
-object store. COS uploads use the existing `OSSIA_RELEASES_*` secrets and retain
+object store. Mirror uploads use the existing `OSSIA_RELEASES_*` secrets and retain
 old objects. HTML and fixed-path assets are cached for 60 seconds; hashed assets
 are cached for one year with `immutable`. GitHub Pages controls its own cache
 headers. Run `Deploy website` manually to retry either deployment.

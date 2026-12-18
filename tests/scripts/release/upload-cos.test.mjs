@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
+import { createServer } from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 
@@ -19,6 +20,37 @@ test('COS release requests use the global acceleration endpoint', () => {
     Sign: false,
   });
   assert.equal(new URL(url).hostname, 'example-1250000000.cos.accelerate.myqcloud.com');
+});
+
+test('release file and manifest PUT requests use the accelerated host', async () => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'ossia-cos-host-'));
+  const server = createServer((request, response) => {
+    request.resume();
+    request.on('end', () => response.end());
+  });
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  try {
+    const client = cosClient({ secretId: 'test', secretKey: 'test' });
+    const requests = [];
+    client.on('before-send', (options) => {
+      const url = new URL(options.url);
+      requests.push([options.method, url.hostname, url.pathname]);
+      options.url = `http://127.0.0.1:${server.address().port}${url.pathname}`;
+    });
+    const common = { client, bucket: 'example-1250000000', region: 'ap-shanghai' };
+    const file = path.join(directory, 'asset.zip');
+    fs.writeFileSync(file, 'asset');
+    await putObject({ ...common, key: 'asset.zip', file });
+    await putObject({ ...common, key: 'index.json', body: Buffer.from('{}') });
+    const host = 'example-1250000000.cos.accelerate.myqcloud.com';
+    assert.deepEqual(requests, [
+      ['PUT', host, '/asset.zip'],
+      ['PUT', host, '/index.json'],
+    ]);
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+    fs.rmSync(directory, { recursive: true, force: true });
+  }
 });
 
 test('reads the authoritative manifest from object storage', async () => {

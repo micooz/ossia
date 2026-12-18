@@ -218,7 +218,8 @@ test('new objects are downloaded, uploaded and fully verified', async () => {
   let corruptMirror = false;
   const server = createServer((request, response) => {
     requests.push(`${request.method} ${request.url}`);
-    response.end(request.url.startsWith('/dependencies/') && corruptMirror ? 'fail' : bytes);
+    response.setHeader('Content-Length', bytes.length);
+    response.end(request.url.startsWith('/accelerated/') && corruptMirror ? 'fail' : bytes);
   });
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   try {
@@ -232,6 +233,10 @@ test('new objects are downloaded, uploaded and fully verified', async () => {
     };
     const uploads = [];
     const client = {
+      getObjectUrl({ Key, Sign }) {
+        assert.equal(Sign, false);
+        return baseUrl + '/accelerated/' + Key;
+      },
       headObject: async () => {
         throw Object.assign(new Error('missing'), { statusCode: 404, code: '404' });
       },
@@ -248,7 +253,11 @@ test('new objects are downloaded, uploaded and fully verified', async () => {
     };
     await publishDependencies(options);
     assert.ok(uploads.includes('dependencies/test/v1/file'));
-    assert.deepEqual(requests, ['GET /file', 'GET /dependencies/test/v1/file']);
+    assert.deepEqual(requests, [
+      'GET /file',
+      'GET /accelerated/dependencies/test/v1/file',
+      'HEAD /dependencies/test/v1/file',
+    ]);
     corruptMirror = true;
     await assert.rejects(publishDependencies(options), /SHA-256 mismatch/);
   } finally {
@@ -297,7 +306,9 @@ test('staging reuses only files with the expected size and hash', async () => {
 
 test('publishes a missing object when COS reports code 404', async () => {
   const bytes = Buffer.from('test');
-  const server = createServer((request, response) => response.end(bytes));
+  const server = createServer((request, response) =>
+    response.writeHead(200, { 'Content-Length': bytes.length }).end(bytes),
+  );
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   try {
     const baseUrl = `http://127.0.0.1:${server.address().port}`;
@@ -310,6 +321,10 @@ test('publishes a missing object when COS reports code 404', async () => {
     };
     const keys = [];
     const client = {
+      getObjectUrl({ Key, Sign }) {
+        assert.equal(Sign, false);
+        return baseUrl + '/accelerated/' + Key;
+      },
       headObject: async () => {
         throw Object.assign(new Error('Not Found'), { statusCode: 404, code: '404' });
       },

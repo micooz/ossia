@@ -221,8 +221,9 @@ node scripts/release/mirrors.mjs verify-dependencies --full
 The publisher checks all reviews before uploading. For an existing object, it
 checks public availability and Content-Length without downloading it. For a
 missing object, it verifies a staged file or downloads and verifies the official
-file, uploads it, then downloads the public bytes and verifies them. The dry run
-uses public HEAD requests to identify existing objects and stages missing files
+file. After uploading, it verifies the file through the global acceleration
+endpoint and checks the public mirror with HEAD. The dry run uses public HEAD
+requests to identify existing objects and stages missing files
 without uploading. Existing objects are assumed immutable; a same-size content
 change is only detected by a full verification. If post-upload verification
 fails, investigate and run the full verification before releasing a client;
