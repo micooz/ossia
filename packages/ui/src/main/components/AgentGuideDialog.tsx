@@ -100,6 +100,7 @@ export function AgentGuideDialog({ native }: { native: boolean }) {
             </button>
           ) : (
             <button
+              className="primary"
               type="button"
               disabled={!data || loading}
               onClick={async () => {

@@ -331,7 +331,7 @@
   transform: rotate(45deg);
 }
 .score-version-checkbox input:focus-visible {
-  outline: 2px solid var(--accent-text);
+  outline: 2px solid color-mix(in srgb, var(--accent) 48%, transparent);
   outline-offset: 2px;
 }
 @media (forced-colors: active) {
@@ -378,7 +378,7 @@
   color: color-mix(in srgb, var(--accent-text) 65%, var(--ink));
 }
 .score-version-delete.ui-menu-item:focus-visible {
-  outline: 2px solid var(--accent-text);
+  outline: 2px solid color-mix(in srgb, var(--accent) 48%, transparent);
   outline-offset: 2px;
 }
 .score-version-delete-footer::after {

@@ -272,6 +272,7 @@ dialog.skills-example-dialog .skills-demo-result::-webkit-scrollbar {
   border-radius: 50%;
   background: var(--text);
   color: var(--surface);
+  cursor: default;
 }
 
 .skills-demo-input button svg {
@@ -310,8 +311,18 @@ dialog.skills-example-dialog .skills-demo-result::-webkit-scrollbar {
   min-height: 100%;
   padding: 0;
   border: 0;
-  background: #e6e7eb;
+  background: var(--page);
   cursor: zoom-in;
+}
+
+:root[data-theme='dark'] .skills-result-open {
+  background: #e5e4e0;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .skills-result-open {
+    background: #e5e4e0;
+  }
 }
 .skills-result-page {
   position: relative;
@@ -336,7 +347,9 @@ dialog.skills-example-dialog .skills-demo-result::-webkit-scrollbar {
   overflow: hidden;
   border: 0;
   border-radius: 0;
-  background: rgb(20 20 22 / 40%);
+  background: rgb(16 16 20 / 78%);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   color: white;
   box-shadow: none;
 }
@@ -356,6 +369,13 @@ dialog.skills-example-dialog .skills-demo-result::-webkit-scrollbar {
   pointer-events: none;
 }
 .skills-image-close {
+  width: 34px;
+  height: 34px;
+  border: 1px solid rgb(255 255 255 / 22%);
+  border-radius: 999px;
+  background: rgb(32 32 36 / 86%);
+  color: #fff;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 35%);
   pointer-events: auto;
 }
 .skills-image-heading h2 {
@@ -391,7 +411,8 @@ dialog.skills-example-dialog .skills-demo-result::-webkit-scrollbar {
 .skills-image-close:hover,
 .skills-image-close:focus-visible {
   outline: none;
-  background: rgb(255 255 255 / 18%);
+  background: rgb(48 48 54 / 94%);
+  border-color: rgb(255 255 255 / 36%);
 }
 .skills-demo-attachment {
   display: flex;

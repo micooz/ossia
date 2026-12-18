@@ -3,20 +3,24 @@
   --page: #f4f4f6;
   --sidebar: #f7f7f9;
   --surface: #fff;
-  --nav-hover: #efeff2;
+  --track: #eaeaf0;
+  --nav-hover: var(--track);
   --text: #25252a;
-  --muted: #85858e;
+  --muted: #686872;
   --line: #e5e5ea;
   --active: #fff;
   --accent: #f2b91e;
+  --accent-contrast: #242017;
   --accent-border: #a06d00;
   --accent-text: #805900;
+  --accent-subtle: #fff4d1;
+  --accent-subtle-border: #ebd284;
   --success: #138847;
   --danger: #c7473e;
   --warn: #a3650f;
   --demo-link: #1559b6;
   --shadow: 0 1px 2px rgb(20 20 30 / 8%), 0 4px 12px rgb(20 20 30 / 3.5%);
-  --hover-surface: color-mix(in srgb, var(--text) 8%, var(--surface));
+  --hover-surface: color-mix(in srgb, var(--text) 7%, var(--surface));
   --switch-off: #b3b3bc;
   --switch-on: #24242a;
   --switch-thumb: #fff;
@@ -44,19 +48,24 @@
   --page: #1c1c20;
   --sidebar: #202024;
   --surface: #29292f;
-  --nav-hover: #18181b;
+  --track: #18181b;
+  --nav-hover: var(--track);
   --text: #ededf1;
   --muted: #a1a1aa;
   --line: #38383f;
   --active: #323239;
   --accent: #ffd35c;
+  --accent-contrast: #242017;
   --accent-border: #ffd35c;
   --accent-text: #ffd35c;
+  --accent-subtle: #473c22;
+  --accent-subtle-border: #7d6833;
   --success: #5cdc91;
   --danger: #ff9389;
   --warn: #f4bd6b;
   --demo-link: #8abaff;
   --shadow: 0 1px 2px rgb(0 0 0 / 24%);
+  --hover-surface: color-mix(in srgb, var(--text) 8%, var(--surface));
   --switch-off: #484852;
   --switch-on: #ffd35c;
   --switch-thumb: #fafafd;
@@ -70,19 +79,24 @@
     --page: #1c1c20;
     --sidebar: #202024;
     --surface: #29292f;
-    --nav-hover: #18181b;
+    --track: #18181b;
+    --nav-hover: var(--track);
     --text: #ededf1;
     --muted: #a1a1aa;
     --line: #38383f;
     --active: #323239;
     --accent: #ffd35c;
+    --accent-contrast: #242017;
     --accent-border: #ffd35c;
     --accent-text: #ffd35c;
+    --accent-subtle: #473c22;
+    --accent-subtle-border: #7d6833;
     --success: #5cdc91;
     --danger: #ff9389;
     --warn: #f4bd6b;
     --demo-link: #8abaff;
     --shadow: 0 1px 2px rgb(0 0 0 / 24%);
+    --hover-surface: color-mix(in srgb, var(--text) 8%, var(--surface));
     --switch-off: #484852;
     --switch-on: #ffd35c;
     --switch-thumb: #fafafd;
@@ -127,7 +141,7 @@ select {
 button:disabled,
 select:disabled {
   cursor: not-allowed;
-  opacity: 0.55;
+  opacity: 0.48;
 }
 
 [hidden] {
@@ -205,9 +219,9 @@ body[data-platform='macos'] .brand-bar {
 
 .brand-dev {
   flex: none;
-  padding: 2px 4px;
-  border-radius: 3px;
-  background: #d90000;
+  padding: 2px 5px;
+  border-radius: 4px;
+  background: var(--danger);
   color: #fff;
   font-size: 11px;
   font-weight: 700;
@@ -227,15 +241,15 @@ body[data-platform='macos'] .brand-bar {
 .navigation {
   display: grid;
   align-content: start;
-  gap: 26px;
+  gap: 24px;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 0 12px 18px;
+  padding: 4px 12px 20px;
 }
 
 .nav-group {
   display: grid;
-  gap: 3px;
+  gap: 4px;
 }
 
 .nav-heading {
@@ -243,20 +257,24 @@ body[data-platform='macos'] .brand-bar {
   padding: 0 12px;
   color: var(--muted);
   font-size: 12px;
-  font-weight: 550;
+  font-weight: 500;
 }
 
 .nav-item {
   display: flex;
-  min-height: 42px;
+  min-height: 40px;
   align-items: center;
   gap: 12px;
-  padding: 0 11px;
+  padding: 0 12px;
   border: 1px solid transparent;
-  border-radius: 11px;
+  border-radius: 10px;
   background: transparent;
   color: var(--text);
   text-align: start;
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease,
+    color 120ms ease;
 }
 
 .nav-item:hover {
@@ -267,6 +285,25 @@ body[data-platform='macos'] .brand-bar {
   border-color: var(--line);
   background: var(--active);
   box-shadow: var(--shadow);
+}
+
+@media (max-height: 620px) {
+  .navigation {
+    gap: 16px;
+    padding: 2px 12px 12px;
+  }
+
+  .nav-group {
+    gap: 2px;
+  }
+
+  .nav-heading {
+    margin: 0 0 4px;
+  }
+
+  .nav-item {
+    min-height: 36px;
+  }
 }
 
 .nav-icon {
@@ -285,7 +322,7 @@ body[data-platform='macos'] .brand-bar {
 }
 
 .nav-item.is-active .nav-icon {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .workspace {
@@ -304,7 +341,7 @@ body[data-platform='macos'] .brand-bar {
   min-height: var(--header-height);
   align-items: center;
   gap: 20px;
-  padding: 0 30px;
+  padding: 0 32px;
   border-block-end: 1px solid var(--line);
   background: color-mix(in srgb, var(--page) 94%, transparent);
   backdrop-filter: blur(14px);
@@ -320,7 +357,7 @@ body[data-platform='macos'] .brand-bar {
 }
 
 .breadcrumb-divider {
-  color: var(--line);
+  color: color-mix(in srgb, var(--muted) 48%, transparent);
 }
 
 .breadcrumb strong {
@@ -365,6 +402,9 @@ body[data-platform='macos'] .brand-bar {
   border-radius: 6px;
   background: transparent;
   color: var(--muted);
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
 }
 
 .window-controls svg {
@@ -373,6 +413,6 @@ body[data-platform='macos'] .brand-bar {
 }
 
 .window-controls button:hover {
-  background: #d94f48;
-  color: white;
+  background: var(--danger);
+  color: #fff;
 }

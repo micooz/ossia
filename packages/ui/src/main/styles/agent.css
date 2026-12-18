@@ -39,16 +39,29 @@
   min-height: 32px;
   align-items: center;
   gap: 7px;
-  padding: 4px 9px;
+  padding: 4px 10px;
   border: 1px solid var(--line);
-  border-radius: 9px;
+  border-radius: 8px;
   background: var(--surface);
   color: var(--text);
   font-size: 12px;
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease,
+    filter 120ms ease,
+    transform 100ms ease;
 }
 
 .agent-chip:not(.is-on):hover:not(:disabled) {
   background: var(--hover-surface);
+}
+
+.agent-chip.is-on:hover:not(:disabled) {
+  filter: brightness(0.96);
+}
+
+.agent-chip:active:not(:disabled) {
+  transform: scale(0.98);
 }
 
 .agent-chip[aria-disabled='true'] {
@@ -56,8 +69,8 @@
 }
 
 .agent-chip.is-on {
-  border-color: color-mix(in srgb, var(--accent) 38%, var(--line));
-  background: color-mix(in srgb, var(--accent) 9%, var(--surface));
+  border-color: var(--accent-subtle-border);
+  background: var(--accent-subtle);
 }
 
 .agent-chip.is-selected {
@@ -65,7 +78,16 @@
 }
 
 .agent-chip.is-conflict,
-.agent-chip.is-broken,
+.agent-chip.is-broken {
+  border-color: color-mix(in srgb, var(--danger) 42%, var(--line));
+  background: color-mix(in srgb, var(--danger) 5%, var(--surface));
+}
+
+.agent-chip.is-conflict .agent-chip-state,
+.agent-chip.is-broken .agent-chip-state {
+  color: var(--danger);
+}
+
 .agent-chip.is-update-required {
   border-color: color-mix(in srgb, var(--warn) 45%, var(--line));
 }
@@ -105,10 +127,10 @@
 }
 
 .agent-details {
-  padding: 14px 16px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--surface);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
 }
 
 .agent-guide-entry {
@@ -121,11 +143,21 @@
 .agent-guide-link {
   padding: 0;
   border: 0;
+  border-radius: 4px;
   background: none;
   color: var(--text);
   text-decoration: underline;
   text-underline-offset: 3px;
   cursor: pointer;
+  transition: color 120ms ease;
+}
+
+.agent-guide-link:hover:not(:disabled) {
+  color: var(--accent-text);
+}
+
+.service-dialog.agent-guide-dialog {
+  background: var(--surface);
 }
 
 .agent-guide-dialog .dialog-content {
@@ -178,12 +210,21 @@
 }
 
 .agent-details summary {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 5px;
+  margin-bottom: 8px;
+  padding: 2px 4px 2px 2px;
+  border-radius: 6px;
   cursor: pointer;
   color: var(--muted);
   font-size: 12px;
+  font-weight: 500;
+  transition: color 120ms ease;
+}
+
+.agent-details summary:hover {
+  color: var(--text);
 }
 
 .agent-details summary svg {
@@ -191,18 +232,26 @@
   height: 14px;
 }
 
+.agent-details-card {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
 .agent-detail {
   display: grid;
   gap: 9px;
-  margin-block-start: 12px;
-  padding: 13px;
-  border: 1px solid var(--line);
-  border-radius: 9px;
-  background: var(--page);
+  padding: 14px 16px;
+  background: transparent;
+}
+
+.agent-detail + .agent-detail {
+  border-top: 1px solid var(--line);
 }
 
 .agent-detail.is-selected {
-  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+  background: color-mix(in srgb, var(--accent) 6%, var(--surface));
 }
 
 .agent-detail > .hint {

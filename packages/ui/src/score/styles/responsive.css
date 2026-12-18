@@ -151,10 +151,10 @@
   align-items: flex-start;
   gap: 0.6rem;
   padding: 0.7rem;
-  border: 1px solid color-mix(in srgb, #c43b31 30%, var(--rule));
+  border: 1px solid color-mix(in srgb, var(--bad) 30%, var(--rule));
   border-radius: 0.5rem;
-  background: color-mix(in srgb, #c43b31 7%, var(--paper));
-  color: #b52e25;
+  background: color-mix(in srgb, var(--bad) 7%, var(--paper));
+  color: var(--bad);
   font-size: 0.82rem;
   overflow-wrap: anywhere;
 }
@@ -185,7 +185,7 @@
   overflow-wrap: anywhere;
 }
 .export-preview-error svg {
-  color: #b52e25;
+  color: var(--bad);
 }
 .export-preview-error p {
   margin: 0;

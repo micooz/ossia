@@ -87,7 +87,7 @@ export function AudioBundleSettings({
             <span className="setting-note" id={`${model}-description`}>
               {t(status?.descriptionKey ?? `${model}Description`)}
               <br />
-              {t('audioSource', { source: modelSource })}{' '}
+              {t('audioSource', { source: modelSource })}
               <a
                 className="omr-docs-link audiveris-link"
                 href={modelUrl}

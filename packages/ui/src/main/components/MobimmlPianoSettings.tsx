@@ -81,7 +81,7 @@ export function MobimmlPianoSettings({
             <span className="setting-note" id="mobimml-piano-description">
               {t(status?.descriptionKey ?? 'mobimmlPianoDescription')}
               <br />
-              {t('audioSource', { source: modelSource })}{' '}
+              {t('audioSource', { source: modelSource })}
               <a
                 className="omr-docs-link audiveris-link"
                 href={modelUrl}

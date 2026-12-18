@@ -205,90 +205,92 @@ export function AgentsPage({
               <ChevronDown aria-hidden="true" />
               {t('integrationDetails')}
             </summary>
-            {connected.map((agent) =>
-              agent.hosts.length > 0 ? (
-                agent.hosts.map((host) => (
-                  <article
-                    className={`agent-detail is-${host.state}${selected === agent.id ? ' is-selected' : ''}`}
-                    key={`${agent.id}:${host.name}`}
+            <div className="agent-details-card">
+              {connected.map((agent) =>
+                agent.hosts.length > 0 ? (
+                  agent.hosts.map((host) => (
+                    <article
+                      className={`agent-detail is-${host.state}${selected === agent.id ? ' is-selected' : ''}`}
+                      key={`${agent.id}:${host.name}`}
+                    >
+                      <div className="agent-detail-head">
+                        <strong>{host.name}</strong>
+                        <AgentDetailStatus
+                          label={t(stateKeys[host.state])}
+                          messages={[
+                            ...(host.error ? [host.error] : []),
+                            ...host.conflicts.map((item) => `${item.target}: ${item.message}`),
+                          ]}
+                        />
+                      </div>
+                      <dl>
+                        <dt>{t('agentVersion')}</dt>
+                        <dd>{host.version || t('unavailable')}</dd>
+                        <dt>{t('integrationMethod')}</dt>
+                        <dd>
+                          {host.method === 'plugin'
+                            ? t('localPlugin')
+                            : host.method === 'skill'
+                              ? 'Skill'
+                              : 'MCP'}
+                        </dd>
+                        <dt>{t('targetConfigPath')}</dt>
+                        <dd>
+                          <code>{displayPath(host.configPath)}</code>
+                        </dd>
+                      </dl>
+                      {host.reloadHint && <p className="hint">{noticeText(host.reloadHint)}</p>}
+                    </article>
+                  ))
+                ) : (
+                  <div
+                    className={`agent-detail is-${agent.state}${selected === agent.id ? ' is-selected' : ''}`}
+                    key={agent.id}
                   >
                     <div className="agent-detail-head">
-                      <strong>{host.name}</strong>
+                      <strong>{agent.name}</strong>
                       <AgentDetailStatus
-                        label={t(stateKeys[host.state])}
-                        messages={[
-                          ...(host.error ? [host.error] : []),
-                          ...host.conflicts.map((item) => `${item.target}: ${item.message}`),
-                        ]}
+                        label={t(stateKeys[agent.state])}
+                        messages={agent.conflicts.map((item) => `${item.target}: ${item.message}`)}
                       />
                     </div>
                     <dl>
                       <dt>{t('agentVersion')}</dt>
-                      <dd>{host.version || t('unavailable')}</dd>
+                      <dd>
+                        {agent.version ?? t('unavailable')}
+                        {agent.profile && ` (${agent.profile})`}
+                      </dd>
                       <dt>{t('integrationMethod')}</dt>
                       <dd>
-                        {host.method === 'plugin'
+                        {agent.method === 'plugin'
                           ? t('localPlugin')
-                          : host.method === 'skill'
+                          : agent.method === 'skill'
                             ? 'Skill'
                             : 'MCP'}
                       </dd>
+                      <dt>{t('agentConfigRoot')}</dt>
+                      <dd>
+                        <code>{displayPath(agent.configRoot)}</code>
+                      </dd>
+                      {agent.path && (
+                        <>
+                          <dt>{t('pluginPath')}</dt>
+                          <dd>
+                            <code>{displayPath(agent.path)}</code>
+                          </dd>
+                        </>
+                      )}
                       <dt>{t('targetConfigPath')}</dt>
                       <dd>
-                        <code>{displayPath(host.configPath)}</code>
+                        <code>{displayPath(agent.configPath)}</code>
                       </dd>
                     </dl>
-                    {host.reloadHint && <p className="hint">{noticeText(host.reloadHint)}</p>}
-                  </article>
-                ))
-              ) : (
-                <div
-                  className={`agent-detail is-${agent.state}${selected === agent.id ? ' is-selected' : ''}`}
-                  key={agent.id}
-                >
-                  <div className="agent-detail-head">
-                    <strong>{agent.name}</strong>
-                    <AgentDetailStatus
-                      label={t(stateKeys[agent.state])}
-                      messages={agent.conflicts.map((item) => `${item.target}: ${item.message}`)}
-                    />
+                    {agent.message && <p className="warn">{noticeText(agent.message)}</p>}
+                    {agent.reloadHint && <p className="hint">{noticeText(agent.reloadHint)}</p>}
                   </div>
-                  <dl>
-                    <dt>{t('agentVersion')}</dt>
-                    <dd>
-                      {agent.version ?? t('unavailable')}
-                      {agent.profile && ` (${agent.profile})`}
-                    </dd>
-                    <dt>{t('integrationMethod')}</dt>
-                    <dd>
-                      {agent.method === 'plugin'
-                        ? t('localPlugin')
-                        : agent.method === 'skill'
-                          ? 'Skill'
-                          : 'MCP'}
-                    </dd>
-                    <dt>{t('agentConfigRoot')}</dt>
-                    <dd>
-                      <code>{displayPath(agent.configRoot)}</code>
-                    </dd>
-                    {agent.path && (
-                      <>
-                        <dt>{t('pluginPath')}</dt>
-                        <dd>
-                          <code>{displayPath(agent.path)}</code>
-                        </dd>
-                      </>
-                    )}
-                    <dt>{t('targetConfigPath')}</dt>
-                    <dd>
-                      <code>{displayPath(agent.configPath)}</code>
-                    </dd>
-                  </dl>
-                  {agent.message && <p className="warn">{noticeText(agent.message)}</p>}
-                  {agent.reloadHint && <p className="hint">{noticeText(agent.reloadHint)}</p>}
-                </div>
-              ),
-            )}
+                ),
+              )}
+            </div>
           </details>
         </TooltipProvider>
       )}

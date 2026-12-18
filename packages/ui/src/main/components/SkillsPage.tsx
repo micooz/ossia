@@ -484,7 +484,7 @@ export function SkillsPage({
             )}
           </div>
           <footer className="dialog-footer action-row">
-            <button type="submit" disabled={busy}>
+            <button className="primary" type="submit" disabled={busy}>
               {t('skillsSave')}
             </button>
           </footer>

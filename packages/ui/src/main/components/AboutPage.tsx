@@ -303,6 +303,7 @@ export function AboutPage({
                           className="github-token-input"
                           id="update-github-token"
                           type="password"
+                          placeholder={t('githubToken')}
                           autoComplete="off"
                           autoCapitalize="off"
                           spellCheck={false}

@@ -1,3 +1,22 @@
 :focus {
   outline: none;
 }
+
+:is(.app-shell, .library-shell, .service-dialog)
+  :is(button, a, select, summary, [tabindex]:not([tabindex='-1'])):not(
+    .ui-input,
+    .skills-result-open
+  ):focus-visible {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 34%, transparent);
+}
+
+:is(.app-shell, .library-shell, .service-dialog)
+  :is(
+    .nav-item.is-active,
+    .segment-button[aria-pressed='true'],
+    .archived-filter.is-active
+  ):focus-visible {
+  box-shadow:
+    var(--shadow),
+    0 0 0 2px color-mix(in srgb, var(--accent) 34%, transparent);
+}

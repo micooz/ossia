@@ -428,16 +428,19 @@
   border-color: transparent;
   background: var(--accent);
   color: var(--accent-contrast);
+  font-weight: 600;
+  transition: filter 120ms ease;
 }
 .export-submit:hover:not(:disabled) {
   border-color: transparent;
-  background: color-mix(in srgb, var(--accent) 92%, #fff);
+  background: var(--accent);
+  filter: brightness(0.94);
 }
 dialog {
   color: var(--ink);
   background: var(--paper);
   border: 1px solid var(--rule);
-  border-radius: 12px;
+  border-radius: 16px;
   box-shadow: 0 24px 80px rgb(0 0 0 / 24%);
   max-inline-size: 30rem;
   width: calc(100% - 2rem);
@@ -513,15 +516,18 @@ dialog::backdrop {
   background: color-mix(in srgb, var(--ink) 6%, var(--paper));
 }
 .confirm-dialog-footer .ui-button:focus-visible {
-  outline: 2px solid var(--accent-text);
+  outline: 2px solid color-mix(in srgb, var(--accent) 48%, transparent);
   outline-offset: 2px;
 }
 .confirm-dialog .confirm-dialog-submit {
   border-color: transparent;
   background: var(--accent);
   color: var(--accent-contrast);
+  font-weight: 600;
+  transition: filter 120ms ease;
 }
 .confirm-dialog .confirm-dialog-submit:hover:not(:disabled) {
   border-color: transparent;
-  background: color-mix(in srgb, var(--accent) 92%, #fff);
+  background: var(--accent);
+  filter: brightness(0.94);
 }

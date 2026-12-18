@@ -1,5 +1,5 @@
 .settings-page {
-  gap: 14px;
+  gap: 20px;
 }
 
 .about-mark {
@@ -23,11 +23,11 @@
   }
 
   .page-content {
-    padding-inline: 22px;
+    padding-inline: 24px;
   }
 
   .page-header {
-    padding-inline: 22px;
+    padding-inline: 24px;
   }
 }
 
@@ -77,20 +77,32 @@
   }
 
   .score-collection.is-list .score-card {
-    grid-template-columns: 88px minmax(0, 1fr);
+    grid-template-columns: 56px minmax(0, 1fr);
     gap: 10px;
+    padding: 8px 10px;
   }
 
   .score-collection.is-list .score-preview {
-    width: 88px;
+    width: 56px;
+    height: 40px;
   }
 
   .score-collection.is-list .score-card-info {
-    gap: 4px;
+    gap: 8px;
   }
 
-  .score-collection.is-list .score-card-actions {
+  .score-collection.is-list .score-card-copy {
     flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+  }
+
+  .score-collection.is-list .score-card-title {
+    width: 100%;
+  }
+
+  .score-collection.is-list .score-card-time {
+    font-size: 11px;
   }
 }
 
@@ -115,14 +127,15 @@
   min-height: 30px;
   align-items: center;
   gap: 6px;
-  padding: 0 2px;
+  padding: 0 4px;
   border: 0;
-  border-radius: 4px;
+  border-radius: 6px;
   background: transparent;
   color: var(--accent-text);
   cursor: pointer;
   font: inherit;
   white-space: nowrap;
+  transition: color 120ms ease;
 }
 
 .text-button:not(:disabled):hover {
@@ -130,8 +143,7 @@
 }
 
 .text-button:disabled {
-  cursor: default;
-  opacity: 0.55;
+  opacity: 0.48;
 }
 
 .update-action-icon {
@@ -167,7 +179,7 @@
   border: 0;
   border-radius: 50%;
   background: transparent;
-  color: #fff;
+  color: var(--surface);
   cursor: pointer;
 }
 
@@ -176,7 +188,7 @@
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background: #805900;
+  background: var(--accent-text);
   content: '';
 }
 
@@ -199,6 +211,9 @@
   font-size: 12px;
   font-weight: 600;
   white-space: nowrap;
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease;
 }
 
 .update-header-action:not(:disabled):hover {
@@ -208,23 +223,29 @@
 }
 
 .update-header-action:disabled {
-  cursor: default;
-  opacity: 0.55;
+  opacity: 0.48;
 }
 
 .secondary-button {
-  min-height: var(--ui-field-height, 34px);
+  min-height: var(--ui-field-height, 32px);
   padding: 0 12px;
   border: 1px solid var(--line);
-  border-radius: 9px;
+  border-radius: var(--ui-field-radius, 8px);
   background: var(--surface);
   color: var(--text);
   cursor: pointer;
   font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease,
+    transform 100ms ease;
 }
 
 .settings-row .secondary-button {
-  padding-inline: 10px;
+  height: 30px;
+  padding-inline: 11px;
   border-radius: 7px;
   font-size: 12px;
 }
@@ -233,9 +254,12 @@
   background: var(--hover-surface);
 }
 
+.secondary-button:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
 .secondary-button:disabled {
-  cursor: default;
-  opacity: 0.55;
+  opacity: 0.48;
 }
 
 .github-token-row {

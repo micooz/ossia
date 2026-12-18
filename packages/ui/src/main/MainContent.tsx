@@ -135,6 +135,7 @@ export function MainContent({ native, preferences, setPreferences, notify }: Mai
   );
   const audiverisChange = useRef(0);
   const serviceDialog = useRef<HTMLDialogElement>(null);
+  const pageContent = useRef<HTMLDivElement>(null);
   const [exportingLogs, setExportingLogs] = useState(false);
   const [openingDirectory, setOpeningDirectory] = useState(false);
   const [pendingAgents, setPendingAgents] = useState<string[]>([]);
@@ -159,6 +160,7 @@ export function MainContent({ native, preferences, setPreferences, notify }: Mai
 
   useEffect(() => {
     localStorage.setItem('ossia:management:last-page', page);
+    if (pageContent.current) pageContent.current.scrollTop = 0;
   }, [page]);
 
   useEffect(() => {
@@ -841,7 +843,11 @@ export function MainContent({ native, preferences, setPreferences, notify }: Mai
           </div>
         </header>
 
-        <div className="page-content" data-preferences-saving={preferencesBusy || undefined}>
+        <div
+          ref={pageContent}
+          className="page-content"
+          data-preferences-saving={preferencesBusy || undefined}
+        >
           {page === 'agents' && (
             <AgentsPage
               native={native}

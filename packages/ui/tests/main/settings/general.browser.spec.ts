@@ -260,7 +260,7 @@ test('LAN access requires confirmation and shows the restarted service address',
   expect(disableColors.border).not.toBe(enableColors.border);
   expect(disableColors.background).not.toBe(enableColors.background);
   expect(disableColors.button).not.toBe(enableColors.button);
-  expect(disableColors.buttonBackground).toBe(enableColors.buttonBackground);
+  expect(disableColors.buttonBackground).not.toBe(enableColors.buttonBackground);
   await disable.getByRole('button', { name: '取消' }).click();
   await expect(lan).toBeChecked();
 });

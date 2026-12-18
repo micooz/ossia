@@ -63,7 +63,7 @@ export function CopisteriaSettings({
   return (
     <section className="settings-group" aria-labelledby="copisteria-title">
       <h3 className="settings-group-title" id="copisteria-title">
-        Copisteria {link(projectUrl, t('copisteriaProjectWebsite'))}
+        Copisteria{link(projectUrl, t('copisteriaProjectWebsite'))}
       </h3>
       <div className="settings-list">
         <div className="settings-row">
@@ -77,7 +77,8 @@ export function CopisteriaSettings({
             <span className="setting-note" id="copisteria-description">
               {t(status?.descriptionKey ?? 'copisteriaDescription')}
               <br />
-              {t('audioSource', { source: modelSource })} {link(modelUrl, t('audioSourceWebsite'))}
+              {t('audioSource', { source: modelSource })}
+              {link(modelUrl, t('audioSourceWebsite'))}
               {status && ' · '}
               {status &&
                 t(status.installed ? 'audioModelSize' : 'audioDownloadSize', { size: '118 MiB' })}
@@ -90,7 +91,7 @@ export function CopisteriaSettings({
               <span className="setting-note">{t('audioUnsupported')}</span>
             )}
             {status?.error && (
-              <span className="setting-note" role="status">
+              <span className="setting-note" data-tone="danger" role="status">
                 {status.error}
               </span>
             )}

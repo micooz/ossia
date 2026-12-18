@@ -2,8 +2,8 @@
   display: inline-flex;
   gap: 2px;
   padding: 3px;
-  border-radius: 9px;
-  background: var(--page);
+  border-radius: 8px;
+  background: var(--track, var(--page));
 }
 
 .segment-button {
@@ -13,14 +13,18 @@
   align-items: center;
   justify-content: center;
   min-inline-size: 52px;
-  min-block-size: 28px;
+  min-block-size: 26px;
   padding: 0 10px;
   border: 1px solid transparent;
-  border-radius: 7px;
+  border-radius: 5px;
   background: transparent;
   color: var(--ink-soft, var(--muted));
   font-size: 12px;
   white-space: nowrap;
+  transition:
+    color 120ms ease,
+    background-color 120ms ease,
+    border-color 120ms ease;
 }
 
 .segment-button:hover:not(:disabled) {
@@ -29,12 +33,23 @@
 
 .segment-button[aria-pressed='true'] {
   border-color: var(--rule, var(--line));
-  background: var(--paper, var(--surface));
+  background: var(--active, var(--paper, var(--surface)));
   box-shadow: var(--shadow);
   color: var(--ink, var(--text));
 }
 
 .segmented.is-compact .segment-button {
   min-inline-size: 30px;
-  padding: 0 6px;
+  padding: 0 8px;
+}
+
+.settings-row .segmented {
+  padding: 2px;
+  border-radius: 8px;
+}
+
+.settings-row .segment-button {
+  min-block-size: 26px;
+  height: 26px;
+  border-radius: 6px;
 }

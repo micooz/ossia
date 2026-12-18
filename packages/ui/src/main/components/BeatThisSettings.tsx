@@ -77,7 +77,7 @@ export function BeatThisSettings({
             <span className="setting-note" id="beat-this-description">
               {t(status?.descriptionKey ?? 'beatThisDescription')}
               <br />
-              {t('audioSource', { source: modelSource })}{' '}
+              {t('audioSource', { source: modelSource })}
               <a
                 className="omr-docs-link audiveris-link"
                 href={modelUrl}

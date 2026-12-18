@@ -6,6 +6,7 @@ button {
   :root {
     --hover-surface: #e9e9eb;
     --legacy-subtle: #f1f1f2;
+    --legacy-list-hover: rgba(24, 24, 28, 0.025);
     --legacy-accent-surface: #fef8e8;
     --legacy-warning-surface: #f8f3ec;
     --legacy-danger-surface: #fbefee;
@@ -26,6 +27,7 @@ button {
   :root[data-theme='dark'] {
     --hover-surface: #39393f;
     --legacy-subtle: #38383e;
+    --legacy-list-hover: rgba(255, 255, 255, 0.035);
     --legacy-accent-surface: #3e3a33;
     --legacy-warning-surface: #39342f;
     --legacy-danger-surface: #3e3133;
@@ -47,6 +49,7 @@ button {
     :root:not([data-theme='light']) {
       --hover-surface: #39393f;
       --legacy-subtle: #38383e;
+      --legacy-list-hover: rgba(255, 255, 255, 0.035);
       --legacy-accent-surface: #3e3a33;
       --legacy-warning-surface: #39342f;
       --legacy-danger-surface: #3e3133;
@@ -77,17 +80,32 @@ button {
     color: var(--skills-notice-text);
   }
 
+  .ui-input:hover:not(:disabled),
+  .settings-select:hover:not(:disabled) {
+    border-color: var(--muted, var(--ink-soft));
+  }
+
   .ui-input:focus,
-  .ui-input:focus-within {
+  .ui-input:focus-within,
+  :is(.app-shell, .library-shell, .service-dialog) .settings-select:focus-visible {
     border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(242, 185, 30, 0.24);
   }
 
-  .agent-chip.is-on,
+  :is(.app-shell, .library-shell, .service-dialog)
+    :is(button, a, select, summary, [tabindex]:not([tabindex='-1'])):not(
+      .ui-input,
+      .skills-result-open
+    ):focus-visible {
+    box-shadow: 0 0 0 2px rgba(242, 185, 30, 0.34);
+  }
+
+  .breadcrumb-divider {
+    color: var(--muted);
+    opacity: 0.45;
+  }
+
   .agent-detail.is-selected {
-    border-color: var(--accent);
-  }
-
-  .agent-chip.is-on {
     background: var(--legacy-accent-surface);
   }
 
@@ -96,7 +114,11 @@ button {
   }
 
   .agent-chip.is-conflict,
-  .agent-chip.is-broken,
+  .agent-chip.is-broken {
+    border-color: var(--danger);
+    background: var(--legacy-danger-surface);
+  }
+
   .agent-chip.is-update-required {
     border-color: var(--warn);
   }
@@ -105,9 +127,13 @@ button {
     background: var(--page);
   }
 
+  .score-collection.is-list .score-card:not(.is-archived):hover {
+    background: var(--legacy-list-hover);
+  }
+
   .score-search:focus-within,
   button.score-preview:hover,
-  .action-row button.primary,
+  .score-collection.is-list .score-card:not(.is-archived):hover .score-preview,
   .update-header-action,
   .update-header-action:not(:disabled):hover,
   .export-format-badge,
@@ -115,7 +141,6 @@ button {
     border-color: var(--accent);
   }
 
-  .action-row button.primary,
   .update-header-action,
   .update-header-action:not(:disabled):hover,
   .export-format-badge,
@@ -396,20 +421,32 @@ button {
     }
 
     .score-collection.is-list .score-card {
-      grid-template-columns: 88px minmax(0, 1fr);
+      grid-template-columns: 56px minmax(0, 1fr);
       gap: 10px;
+      padding: 8px 10px;
     }
 
     .score-collection.is-list .score-preview {
-      width: 88px;
+      width: 56px;
+      height: 40px;
     }
 
     .score-collection.is-list .score-card-info {
-      gap: 4px;
+      gap: 8px;
     }
 
-    .score-collection.is-list .score-card-actions {
+    .score-collection.is-list .score-card-copy {
       flex-direction: column;
+      align-items: flex-start;
+      gap: 3px;
+    }
+
+    .score-collection.is-list .score-card-title {
+      width: 100%;
+    }
+
+    .score-collection.is-list .score-card-time {
+      font-size: 11px;
     }
   }
 

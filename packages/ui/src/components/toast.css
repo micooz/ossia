@@ -75,6 +75,9 @@
   border-radius: 6px;
   background: transparent;
   color: var(--muted, var(--ink-soft));
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
 }
 
 .toast-close:hover {

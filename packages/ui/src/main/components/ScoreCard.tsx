@@ -147,7 +147,7 @@ export function ScoreCard({
     >
       {!archived && (preview.state === 'ready' || preview.state === 'missing') ? (
         <button
-          className="score-preview"
+          className={`score-preview${preview.state === 'ready' && preview.dataUrl ? ' has-image' : ''}`}
           type="button"
           aria-label={t('openScore', { title })}
           onClick={() => onOpen(score)}
@@ -155,7 +155,11 @@ export function ScoreCard({
           {previewContent()}
         </button>
       ) : (
-        <div className="score-preview">{previewContent()}</div>
+        <div
+          className={`score-preview${preview.state === 'ready' && preview.dataUrl ? ' has-image' : ''}`}
+        >
+          {previewContent()}
+        </div>
       )}
       <div className="score-card-info">
         <div className="score-card-copy">

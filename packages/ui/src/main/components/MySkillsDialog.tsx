@@ -126,6 +126,16 @@ export function MySkillsDialog({
                 </button>
                 <button
                   type="button"
+                  className={`score-icon-button score-delete-button${deleting === skill.name ? ' is-confirming' : ''}`}
+                  aria-label={`${t(deleting === skill.name ? 'confirmDelete' : 'skillsDelete')} ${label}`}
+                  disabled={busy}
+                  onClick={() => onRemove(skill.name, builtin)}
+                >
+                  <Trash2 />
+                  {deleting === skill.name && <span>{t('confirmDelete')}</span>}
+                </button>
+                <button
+                  type="button"
                   className="switch"
                   role="switch"
                   aria-label={label}
@@ -134,16 +144,6 @@ export function MySkillsDialog({
                   onClick={() => onToggle(skill.name, !skill.enabled)}
                 >
                   <span />
-                </button>
-                <button
-                  type="button"
-                  className={`score-icon-button score-delete-button${deleting === skill.name ? ' is-confirming' : ''}`}
-                  aria-label={`${t(deleting === skill.name ? 'confirmDelete' : 'skillsDelete')} ${label}`}
-                  disabled={busy}
-                  onClick={() => onRemove(skill.name, builtin)}
-                >
-                  <Trash2 />
-                  {deleting === skill.name && <span>{t('confirmDelete')}</span>}
                 </button>
               </li>
             ))}

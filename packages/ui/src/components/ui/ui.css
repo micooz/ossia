@@ -105,19 +105,26 @@
   cursor: default;
 }
 :root {
-  --ui-field-height: 34px;
+  --ui-field-height: 32px;
+  --ui-field-radius: 8px;
 }
 .ui-input {
   inline-size: 100%;
   min-block-size: var(--ui-field-height);
-  padding: 0 9px;
+  padding: 0 10px;
   border: 1px solid var(--rule, var(--line));
-  border-radius: 9px;
+  border-radius: var(--ui-field-radius);
   background: var(--paper, var(--surface));
   color: var(--ink, var(--text));
   font: inherit;
   font-size: 12px;
   font-weight: 400;
+  transition:
+    border-color 120ms ease,
+    box-shadow 120ms ease;
+}
+.ui-input:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--ink, var(--text)) 22%, var(--rule, var(--line)));
 }
 .ui-textarea {
   min-block-size: 8rem;
@@ -126,7 +133,8 @@
 }
 .ui-input:focus,
 .ui-input:focus-within {
-  border-color: color-mix(in srgb, var(--accent) 55%, var(--line, var(--rule)));
+  border-color: color-mix(in srgb, var(--accent) 62%, var(--line, var(--rule)));
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 24%, transparent);
 }
 .ui-input:disabled {
   cursor: default;

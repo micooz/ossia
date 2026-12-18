@@ -230,6 +230,7 @@
   background: var(--accent);
 }
 .tempo-switch[aria-checked='true'] span::before {
+  background: var(--accent-contrast);
   transform: translateX(11px);
 }
 @media (prefers-reduced-motion: no-preference) {

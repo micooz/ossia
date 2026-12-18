@@ -134,7 +134,7 @@ export function RealEsrganSettings({
                   <span className="setting-note" id={`${id}-description`}>
                     {t('realesrganScaleDescription', { scale: model.id === 'fp32' ? '2' : '4' })}
                     <br />
-                    {t('audioSource', { source })}{' '}
+                    {t('audioSource', { source })}
                     <a
                       className="omr-docs-link audiveris-link"
                       href={modelUrl}

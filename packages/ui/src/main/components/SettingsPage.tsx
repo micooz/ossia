@@ -225,20 +225,15 @@ export function SettingsPage({
                 <span className="setting-label">{t('storageUsage')}</span>
                 <span className="setting-note">
                   {storage
-                    ? t('storageSummary', {
+                    ? `${t('storageSummary', {
                         core: formatBytes(storage.coreBytes),
                         cache: formatBytes(storage.cacheBytes),
                         transient: formatBytes(storage.transientBytes),
-                      })
+                      })}${storage.soundsBytes > 0 ? ` · ${t('sounds')} ${formatBytes(storage.soundsBytes)}` : ''}`
                     : runtimeRunning
                       ? t('loading')
                       : t('storageServiceRequired')}
                 </span>
-                {storage && storage.soundsBytes > 0 && (
-                  <span className="setting-note">
-                    {t('sounds')} {formatBytes(storage.soundsBytes)}
-                  </span>
-                )}
                 {storage && (
                   <span className="setting-note">
                     {t('storageRecords', {
@@ -265,9 +260,9 @@ export function SettingsPage({
                 disabled={disabled}
                 options={[
                   { value: 'mib512', label: '512 MiB' },
-                  { value: 'gib1', label: '1 GB' },
-                  { value: 'gib3', label: '3 GB' },
-                  { value: 'gib10', label: '10 GB' },
+                  { value: 'gib1', label: '1 GiB' },
+                  { value: 'gib3', label: '3 GiB' },
+                  { value: 'gib10', label: '10 GiB' },
                 ]}
                 onChange={(value) => onStorageLimit(value as StorageCacheLimit)}
               />

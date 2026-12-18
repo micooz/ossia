@@ -281,9 +281,9 @@ test('storage settings show usage and run cleanup for the connected backend', as
   await expect(
     page.getByText('清理过期任务记录；缓存占用超过设置上限的 75% 后，才开始按最近最少使用淘汰。'),
   ).toBeVisible();
-  await expect(page.getByRole('button', { name: '1 GB' })).toBeVisible();
-  await expect(page.getByRole('button', { name: '3 GB' })).toBeVisible();
-  await expect(page.getByRole('button', { name: '10 GB' })).toBeVisible();
+  await expect(page.getByRole('button', { name: '1 GiB' })).toBeVisible();
+  await expect(page.getByRole('button', { name: '3 GiB' })).toBeVisible();
+  await expect(page.getByRole('button', { name: '10 GiB' })).toBeVisible();
   const autoCleanup = page.getByRole('switch', { name: '自动清理' });
   await expect(autoCleanup).toBeChecked();
   await autoCleanup.click();

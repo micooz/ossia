@@ -1,5 +1,5 @@
 .page-content {
-  --page-content-padding-top: 26px;
+  --page-content-padding-top: 24px;
   container-type: inline-size;
   min-height: 0;
   flex: 1;
@@ -11,14 +11,14 @@
 
 .page-section {
   display: grid;
-  gap: 22px;
+  gap: 20px;
   min-width: 0;
   width: 100%;
 }
 
 .page-intro {
   display: grid;
-  gap: 7px;
+  gap: 6px;
 }
 
 .page-intro h1,
@@ -26,8 +26,8 @@
 .page-section > h1 {
   margin: 0;
   font-size: 22px;
-  font-weight: 660;
-  letter-spacing: -0.025em;
+  font-weight: 600;
+  letter-spacing: -0.02em;
 }
 
 .page-intro p,
@@ -56,17 +56,18 @@
 .settings-divider {
   display: flex;
   align-items: center;
-  gap: 6px;
-  margin: 0;
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 500;
+  gap: 7px;
+  margin: 4px 0 -10px;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
 }
 
 .settings-divider > svg {
   width: 14px;
   height: 14px;
   flex: none;
+  color: var(--muted);
 }
 
 .settings-divider::after {
@@ -99,7 +100,7 @@
   margin: 0 0 8px 2px;
   color: var(--muted);
   font-size: 12px;
-  font-weight: 400;
+  font-weight: 500;
 }
 
 .settings-list {
@@ -110,22 +111,24 @@
 }
 
 .settings-row {
-  --ui-field-height: 28px;
+  --ui-field-height: 30px;
+  --ui-field-radius: 7px;
   display: flex;
   min-height: 52px;
   align-items: center;
   justify-content: space-between;
-  gap: 18px;
-  padding: 9px 16px;
+  gap: 16px;
+  padding: 12px 16px;
 }
 
 .settings-row + .settings-row {
   border-block-start: 1px solid var(--line);
+  padding-block-start: 11px;
 }
 
 .setting-label {
   font-size: 13px;
-  font-weight: 550;
+  font-weight: 500;
 }
 
 .setting-label-with-badge {
@@ -137,27 +140,13 @@
 
 .setting-badge {
   padding: 1px 6px;
-  border: 1px solid #f1d685;
+  border: 1px solid var(--accent-subtle-border);
   border-radius: 4px;
-  background: #fff1bd;
-  color: #795500;
+  background: var(--accent-subtle);
+  color: var(--accent-text);
   font-size: 11px;
-  font-weight: 550;
+  font-weight: 600;
   line-height: 1.4;
-}
-
-:root[data-theme='dark'] .setting-badge {
-  border-color: #a9893f;
-  background: #665224;
-  color: #ffe39a;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) .setting-badge {
-    border-color: #a9893f;
-    background: #665224;
-    color: #ffe39a;
-  }
 }
 
 .setting-copy {
@@ -169,13 +158,13 @@
 .hint,
 .settings-note-block {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 400;
-  line-height: 1.5;
+  line-height: 1.55;
 }
 
 .setting-note {
-  line-height: 1.65;
+  line-height: 1.55;
 }
 
 .setting-copy > .setting-note + .setting-note {
@@ -220,6 +209,11 @@ code.setting-value {
   border-radius: 999px;
   background: var(--switch-off);
   box-shadow: var(--switch-ring);
+  transition: background-color 140ms ease;
+}
+
+.switch:hover:not(:disabled) {
+  filter: brightness(0.95);
 }
 
 .switch[aria-checked='true'] {
@@ -227,12 +221,12 @@ code.setting-value {
 }
 
 :root[data-theme='dark'] .switch[aria-checked='true'] span {
-  background: #242017;
+  background: var(--accent-contrast);
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) .switch[aria-checked='true'] span {
-    background: #242017;
+    background: var(--accent-contrast);
   }
 }
 
@@ -255,21 +249,27 @@ code.setting-value {
 .action-row {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 8px;
 }
 
 .action-row button {
   display: inline-flex;
   min-height: 32px;
+  height: 32px;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
   padding: 0 12px;
   border: 1px solid var(--line);
   border-radius: 8px;
   background: var(--surface);
   font-size: 12px;
+  font-weight: 500;
   transition:
     background-color 120ms ease,
+    border-color 120ms ease,
+    color 120ms ease,
+    filter 120ms ease,
     transform 100ms ease;
 }
 
@@ -278,7 +278,7 @@ code.setting-value {
 }
 
 .action-row button:active:not(:disabled) {
-  transform: scale(0.96);
+  transform: scale(0.98);
 }
 
 .action-row button.text-action {
@@ -309,13 +309,19 @@ code.setting-value {
 }
 
 .action-row button.primary {
-  border-color: color-mix(in srgb, var(--accent) 36%, transparent);
-  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
-  color: var(--accent-text);
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font-weight: 600;
+}
+
+.action-row button.primary:hover:not(:disabled) {
+  background: var(--accent);
+  filter: brightness(0.94);
 }
 
 .action-row button.danger {
-  border-color: color-mix(in srgb, var(--danger) 34%, transparent);
+  border-color: color-mix(in srgb, var(--danger) 36%, var(--line));
   color: var(--danger);
 }
 
@@ -329,16 +335,14 @@ code.setting-value {
 }
 
 .settings-lan-confirm.is-enabling {
-  border-color: color-mix(in srgb, var(--accent) 28%, var(--line));
-  background: color-mix(in srgb, var(--accent) 5%, var(--surface));
+  border-color: color-mix(in srgb, var(--accent) 32%, var(--line));
+  background: color-mix(in srgb, var(--accent) 6%, var(--surface));
 }
 
-.settings-lan-confirm .action-row button.primary,
 .settings-lan-confirm .action-row button.danger {
   background: var(--surface);
 }
 
-.settings-lan-confirm .action-row button.primary:hover:not(:disabled),
 .settings-lan-confirm .action-row button.danger:hover:not(:disabled) {
   background: var(--hover-surface);
 }
@@ -356,6 +360,10 @@ code.setting-value {
   white-space: nowrap;
 }
 
+.omr-install-control .setting-note {
+  font-variant-numeric: tabular-nums;
+}
+
 .omr-install-control .download-delete,
 .omr-install-control .download-delete.is-confirming {
   border: 0;
@@ -365,6 +373,11 @@ code.setting-value {
   display: inline-flex;
   color: inherit;
   vertical-align: -0.15em;
+  transition: color 120ms ease;
+}
+
+.omr-docs-link:hover {
+  color: var(--text);
 }
 
 .omr-docs-link svg {

@@ -40,7 +40,7 @@ export function HomrSettings({
   return (
     <section className="settings-group" aria-labelledby="homr-title">
       <h3 className="settings-group-title" id="homr-title">
-        homr{' '}
+        homr
         <a
           className="omr-docs-link audiveris-link"
           href="https://github.com/liebharc/homr"
@@ -72,7 +72,7 @@ export function HomrSettings({
             <span className="setting-note" id="homr-description">
               {t(status?.descriptionKey ?? 'homrDescription')}
               <br />
-              {t('audioSource', { source: 'liebharc/homr' })}{' '}
+              {t('audioSource', { source: 'liebharc/homr' })}
               <a
                 className="omr-docs-link audiveris-link"
                 href={modelUrl}
@@ -108,7 +108,7 @@ export function HomrSettings({
               <span className="setting-note">{t('homrUnsupported')}</span>
             )}
             {status?.error && (
-              <span className="setting-note" role="status">
+              <span className="setting-note" data-tone="danger" role="status">
                 {status.error}
               </span>
             )}

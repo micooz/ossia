@@ -99,17 +99,20 @@
 }
 
 .dialog-footer.action-row button {
-  font-size: 14px;
+  font-size: 12px;
 }
 
 .icon-button {
   display: grid;
-  width: 30px;
-  height: 30px;
+  width: 28px;
+  height: 28px;
   place-items: center;
   border: 0;
   border-radius: 6px;
   background: transparent;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
 }
 
 .icon-button:hover {
@@ -143,8 +146,8 @@
   flex: 1;
 }
 
-.settings-page .setting-label,
-.about-page .setting-label {
+.settings-page .setting-label:not(.setting-label-with-badge),
+.about-page .setting-label:not(.setting-label-with-badge) {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -158,6 +161,10 @@
 
 .settings-page .setting-note[data-tone='warn'] {
   color: var(--warn);
+}
+
+.settings-page .setting-note[data-tone='danger'] {
+  color: var(--danger);
 }
 
 .settings-page .settings-row > .setting-label,

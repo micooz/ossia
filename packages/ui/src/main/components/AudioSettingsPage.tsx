@@ -210,7 +210,7 @@ export function AudioSettingsPage({
                         )}
                       </span>
                       <span className="setting-note" id={`${id}-description`}>
-                        {t('audioSource', { source })}{' '}
+                        {t('audioSource', { source })}
                         <a
                           className="omr-docs-link audiveris-link"
                           href={`https://huggingface.co/${source}`}
