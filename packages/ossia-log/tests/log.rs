@@ -60,6 +60,13 @@ fn tracing_events_are_written_with_request_context() {
             json!({"status":500,"operation":"edit"}),
         );
     });
+    for id in ["poll-a", "poll-b"] {
+        event(
+            "warn",
+            "http.response",
+            json!({"status":404,"operation":"job-status","requestId":id}),
+        );
+    }
     flush();
     let data = fs::read_to_string(home.path().join("logs").join(format!(
         "ossia-{}.0000.jsonl",
@@ -82,6 +89,8 @@ fn tracing_events_are_written_with_request_context() {
         .iter()
         .any(|r| r["event"] == "http.response" && r["requestId"] == "request-second"));
     assert!(!data.contains("do-not-log"));
+    assert!(data.contains("poll-a"));
+    assert!(!data.contains("poll-b"));
 }
 
 #[test]

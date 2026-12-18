@@ -38,7 +38,12 @@ impl Library {
         }
         let mut conn = Connection::open(store.path(storage::DATABASE)?).map_err(storage_error)?;
         if let Some(previous) = previous_schema {
-            storage::migrate(&mut conn, previous)?;
+            let result = storage::migrate(&mut conn, previous);
+            if previous != SCHEMA_VERSION || result.is_err() {
+                let fields=serde_json::json!({"fromSchema":previous,"toSchema":SCHEMA_VERSION,"success":result.is_ok(),"errorCode":result.as_ref().err().map(|e|e.code)}).to_string();
+                tracing::info!(target:"ossia_diagnostics",event_name="library.migration",event_fields=fields.as_str());
+            }
+            result?;
         }
         let schema: u32 = conn
             .pragma_query_value(None, "user_version", |r| r.get(0))
@@ -65,7 +70,10 @@ impl Library {
             #[cfg(test)]
             hooks: Mutex::default(),
         };
-        library.recover()?;
+        library.recover().inspect_err(|error|{
+            let fields=serde_json::json!({"errorCode":error.code}).to_string();
+            tracing::warn!(target:"ossia_diagnostics",event_name="library.recovery_failed",event_fields=fields.as_str());
+        })?;
         Ok(library)
     }
 

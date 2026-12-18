@@ -155,13 +155,27 @@ impl<S: tracing::Subscriber> tracing_subscriber::Layer<S> for DiagnosticLayer {
 
 /// Record a diagnostic event. Callers supply only safe, explicitly selected fields.
 pub fn event(level: &'static str, name: &'static str, mut fields: Value) {
-    if level == "warn"
-        && fields.get("requestId").is_none_or(Value::is_null)
-        && request_id().is_none()
+    // Preserve every explicit user operation, even when requests fail alike.
+    let background = name == "http.response"
         && matches!(
-            name,
-            "http.response" | "ipc.operation" | "http.rejected" | "watch.error"
-        )
+            fields.get("operation").and_then(Value::as_str),
+            Some(
+                "audio-sample"
+                    | "audio-catalog"
+                    | "render-page"
+                    | "job-status"
+                    | "library-preview"
+                    | "status"
+                    | "events"
+                    | "browser-diagnostic"
+            )
+        );
+    if level == "warn"
+        && (background
+            || name == "http.rejected"
+            || (fields.get("requestId").is_none_or(Value::is_null)
+                && request_id().is_none()
+                && matches!(name, "http.response" | "ipc.operation" | "watch.error")))
     {
         static RECENT: OnceLock<
             std::sync::Mutex<std::collections::HashMap<String, (std::time::Instant, u64)>>,
@@ -254,6 +268,9 @@ fn enqueue(level: &str, name: &str, fields: Value) {
                     | "channel"
                     | "suppressed"
                     | "remoteJobId"
+                    | "count"
+                    | "fromSchema"
+                    | "toSchema"
                     | "downloadId"
                     | "parts"
                     | "part"

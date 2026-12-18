@@ -47,7 +47,9 @@ impl IntoResponse for AppErrorResponse {
             ErrorCode::RuntimeUnavailable => StatusCode::SERVICE_UNAVAILABLE,
             _ => StatusCode::UNPROCESSABLE_ENTITY,
         };
-        (code, axum::Json(json!({"error":error}))).into_response()
+        let mut response = (code, axum::Json(json!({"error":error}))).into_response();
+        response.extensions_mut().insert(error.code);
+        response
     }
 }
 
@@ -207,6 +209,7 @@ async fn boundary(State(state): State<WebState>, mut request: Request, next: Nex
                 | "check"
                 | "commit"
                 | "version-render"
+                | "version-delete"
                 | "restore"
                 | "output"
                 | "cancel"
@@ -216,7 +219,7 @@ async fn boundary(State(state): State<WebState>, mut request: Request, next: Nex
             "debug"
         },
         "http.response",
-        json!({"requestId":request_id,"operation":operation,"status":status,"durationMs":started.elapsed().as_millis() as u64}),
+        json!({"requestId":request_id,"operation":operation,"status":status,"errorCode":response.extensions().get::<ErrorCode>(),"durationMs":started.elapsed().as_millis() as u64}),
     );
     response
 }
@@ -246,8 +249,38 @@ fn rejected_request(request_id: &str, phase: &'static str) -> Response {
 struct RequestId(String);
 
 fn diagnostic_operation(method: &str, path: &str) -> &'static str {
-    let parts: Vec<_> = path.trim_start_matches("/api/v1/").split('/').collect();
+    if path == "/audio/manifest.json" {
+        return "audio-catalog";
+    }
+    if path.starts_with("/audio/") {
+        return "audio-sample";
+    }
+    let Some(path) = path.strip_prefix("/api/v1/") else {
+        return "other";
+    };
+    let parts: Vec<_> = path.split('/').collect();
     match (method, parts.as_slice()) {
+        ("GET", ["renders", _, "compare", _]) => "render-compare",
+        ("GET", ["renders", _, "geometry"]) => "render-geometry",
+        ("GET", ["renders", _, "playback"]) => "render-playback",
+        ("GET", ["renders", _, "pages", _]) => "render-page",
+        ("GET", ["documents", _, "drawing"]) => "drawing-read",
+        ("PUT", ["documents", _, "drawing"]) => "drawing-write",
+        ("GET", ["documents", _, "settings"]) => "settings-read",
+        ("PUT", ["documents", _, "settings"]) => "settings-write",
+        ("PUT", ["documents", _, "selection"]) => "selection",
+        ("POST", ["documents", _, "locate"]) => "locate",
+        ("GET", ["library", "scores"]) => "library-list",
+        ("POST", ["library", "scores", _, "preview"]) => "library-preview",
+        ("GET", ["documents"]) => "document-list",
+        ("GET", ["documents", _]) => "document",
+        ("GET", ["documents", _, "context"]) => "context",
+        ("GET", ["documents", _, "versions"]) => "history",
+        ("POST", ["documents", _, "versions", "delete"]) => "version-delete",
+        ("GET", ["jobs", _]) => "job-status",
+        ("GET", ["jobs", _, "output"] | ["jobs", _, "outputs", _]) => "output-download",
+        ("POST", ["jobs", _, "reveal"] | ["jobs", _, "outputs", _, "reveal"]) => "output-reveal",
+        ("PUT", ["ui-language"]) => "language",
         ("POST", ["documents"]) => "import",
         ("POST", ["documents", _, "edits"]) => "edit",
         ("POST", ["documents", _, "check"]) => "check",

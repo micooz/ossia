@@ -12,6 +12,10 @@ async fn error_responses_hide_windows_verbatim_prefixes() {
 
     let response = AppErrorResponse(error).into_response();
     assert_eq!(response.status(), StatusCode::INTERNAL_SERVER_ERROR);
+    assert_eq!(
+        response.extensions().get::<ErrorCode>(),
+        Some(&ErrorCode::StorageError)
+    );
     let body = to_bytes(response.into_body(), usize::MAX).await.unwrap();
     let body: Value = serde_json::from_slice(&body).unwrap();
 
@@ -23,4 +27,23 @@ async fn error_responses_hide_windows_verbatim_prefixes() {
         body["error"]["detail"]["path"],
         r"E:\Projects\ossia\score.ly"
     );
+}
+
+#[test]
+fn diagnostic_routes_hide_identifiers_and_disambiguate_operations() {
+    for (method, path, name) in [
+        ("GET", "/api/v1/renders/a/compare/b", "render-compare"),
+        ("GET", "/api/v1/documents/private/drawing", "drawing-read"),
+        ("PUT", "/api/v1/documents/private/drawing", "drawing-write"),
+        (
+            "POST",
+            "/api/v1/documents/d/versions/delete",
+            "version-delete",
+        ),
+        ("GET", "/api/v1/jobs/j/outputs/1", "output-download"),
+        ("GET", "/audio/private.ogg", "audio-sample"),
+        ("GET", "/api/v1/private", "other"),
+    ] {
+        assert_eq!(diagnostic_operation(method, path), name);
+    }
 }

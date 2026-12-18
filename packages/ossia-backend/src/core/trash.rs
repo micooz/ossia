@@ -18,6 +18,11 @@ impl Runtime {
                 ));
             }
             self.library.delete_versions(document, versions)?;
+            crate::diagnostics::event(
+                "info",
+                "version.deleted",
+                json!({"documentId":document,"count":versions.len()}),
+            );
             self.emit("versions-changed", Some(document), None, json!({}));
             Ok(())
         })
@@ -81,6 +86,11 @@ impl Runtime {
                 json!({}),
             );
         }
+        crate::diagnostics::event(
+            "info",
+            "document.trashed",
+            json!({"documentId":args.document_id}),
+        );
         Ok(result)
     }
 
@@ -105,6 +115,11 @@ impl Runtime {
                 Some(args.document_id),
                 Some(summary.source_hash.clone()),
                 json!({}),
+            );
+            crate::diagnostics::event(
+                "info",
+                "document.restored",
+                json!({"documentId":args.document_id}),
             );
             Ok(summary)
         })
@@ -145,6 +160,11 @@ impl Runtime {
                 json!({}),
             );
         }
+        crate::diagnostics::event(
+            "info",
+            "document.purged",
+            json!({"documentId":args.document_id}),
+        );
         Ok(result)
     }
 

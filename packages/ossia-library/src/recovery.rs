@@ -370,6 +370,7 @@ impl Library {
                 rows.collect::<std::result::Result<_, _>>()
                     .map_err(storage_error)?
             };
+            let edit_count = edits.len();
             for body in edits {
                 let mut edit: EditSession = db::decode(body)?;
                 edit.status = EditStatus::Interrupted;
@@ -396,6 +397,10 @@ impl Library {
             tx.execute("DELETE FROM check_receipts", [])
                 .map_err(storage_error)?;
             tx.commit().map_err(storage_error)?;
+            if edit_count > 0 {
+                let fields = serde_json::json!({"count":edit_count}).to_string();
+                tracing::info!(target:"ossia_diagnostics",event_name="edit.recovered_interrupted",event_fields=fields.as_str());
+            }
             for (job_id, document_id) in interrupted {
                 let fields =
                     serde_json::json!({"jobId":job_id,"documentId":document_id}).to_string();
@@ -420,9 +425,12 @@ impl Library {
                 .store
                 .read_source(&doc.source_path)
                 .map(|bytes| ContentHash::of(&bytes));
+            let action;
             if doc.head != intent.base_version_id {
+                action = "conflict";
                 mark_conflict(&conn, doc.id)?;
             } else if hash.as_ref().ok() == Some(&intent.old_hash) {
+                action = "rollback";
                 conn.execute(
                     "DELETE FROM worktree_intents WHERE document_id=?1",
                     [doc.id.to_string()],
@@ -431,9 +439,14 @@ impl Library {
             } else if hash.as_ref().ok() == Some(&intent.target_hash) {
                 drop(conn);
                 self.finalize_intent(&intent)?;
+                action = "finalize";
             } else {
                 mark_conflict(&conn, doc.id)?;
+                action = "conflict";
             }
+            let fields =
+                serde_json::json!({"documentId":intent.document_id,"action":action}).to_string();
+            tracing::info!(target:"ossia_diagnostics",event_name="library.recovery",event_fields=fields.as_str());
         }
         Ok(())
     }
