@@ -1,0 +1,393 @@
+use super::*;
+
+#[tokio::test]
+#[ignore = "requires OSSIA_TEST_DOWNLOAD_URL, OSSIA_TEST_DOWNLOAD_SIZE and OSSIA_TEST_DOWNLOAD_SHA256"]
+async fn measure_download() {
+    let home = tempfile::tempdir().unwrap();
+    let url = std::env::var("OSSIA_TEST_DOWNLOAD_URL").unwrap();
+    let hash = std::env::var("OSSIA_TEST_DOWNLOAD_SHA256").unwrap();
+    let size = std::env::var("OSSIA_TEST_DOWNLOAD_SIZE")
+        .unwrap()
+        .parse()
+        .unwrap();
+    let asset = Asset {
+        home: home.path(),
+        size,
+        hash: &hash,
+    };
+    let client = reqwest::Client::builder()
+        .read_timeout(Duration::from_secs(30))
+        .build()
+        .unwrap();
+    let start = std::time::Instant::now();
+    let mut last = 0;
+    let mut next = 0;
+    let client = &client;
+    let url = url.as_str();
+    asset
+        .receive(
+            |range| async move {
+                let range = range.filter(|_| std::env::var_os("OSSIA_TEST_SINGLE").is_none());
+                let r = ranged(client.get(url), range.as_deref())
+                    .send()
+                    .await
+                    .map_err(network)?;
+                eprintln!(
+                    "{range:?} {} {:?}",
+                    r.status(),
+                    r.headers().get("eo-cache-status")
+                );
+                Ok(r)
+            },
+            File::create(home.path().join("asset")).unwrap(),
+            |n| {
+                assert!(n >= last && n <= size);
+                last = n;
+                if n >= next {
+                    eprintln!("{n} bytes at {:?}", start.elapsed());
+                    next += 10_000_000;
+                }
+            },
+        )
+        .await
+        .unwrap();
+    assert_eq!(last, size);
+    let seconds = start.elapsed().as_secs_f64();
+    eprintln!(
+        "SHA-256 verified. {size} bytes in {seconds:.3}s, {:.3} MB/s",
+        size as f64 / seconds / 1e6
+    );
+}
+
+use tokio::{
+    io::{AsyncBufReadExt, AsyncWriteExt, BufReader},
+    net::{TcpListener, TcpStream},
+};
+
+async fn server() -> (TcpListener, reqwest::RequestBuilder) {
+    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let url = format!("http://{}/asset", listener.local_addr().unwrap());
+    let request = reqwest::Client::builder()
+        .no_proxy()
+        .timeout(Duration::from_secs(5))
+        .build()
+        .unwrap()
+        .get(url);
+    (listener, request)
+}
+
+async fn accept(listener: &TcpListener) -> (TcpStream, Option<String>) {
+    let (mut socket, _) = tokio::time::timeout(Duration::from_secs(6), listener.accept())
+        .await
+        .unwrap()
+        .unwrap();
+    let mut reader = BufReader::new(&mut socket);
+    let mut range = None;
+    loop {
+        let mut line = String::new();
+        assert!(reader.read_line(&mut line).await.unwrap() > 0);
+        if line == "\r\n" {
+            break;
+        }
+        if let Some(value) = line.to_ascii_lowercase().strip_prefix("range: bytes=") {
+            range = Some(value.trim().to_string());
+        }
+    }
+    (socket, range)
+}
+
+async fn reply(socket: &mut TcpStream, status: &str, length: usize, body: &[u8]) {
+    socket
+        .write_all(
+            format!("HTTP/1.1 {status}\r\nContent-Length: {length}\r\nConnection: close\r\n\r\n")
+                .as_bytes(),
+        )
+        .await
+        .unwrap();
+    socket.write_all(body).await.unwrap();
+}
+
+fn asset<'a>(home: &'a tempfile::TempDir, size: u64, hash: &'a str) -> Asset<'a> {
+    Asset {
+        home: home.path(),
+        size,
+        hash,
+    }
+}
+
+#[tokio::test]
+async fn four_concurrent_ranges_cover_an_uneven_file_and_retry_only_the_broken_tail() {
+    let (listener, request) = server().await;
+    let home = tempfile::tempdir().unwrap();
+    let size = PARALLEL_THRESHOLD + 7;
+    let bytes: Vec<_> = (0..size).map(|n| (n % 251) as u8).collect();
+    let hash = hex(&Sha256::digest(&bytes));
+    let download = asset(&home, size, &hash);
+    let mut output = Vec::new();
+    let mut last = 0;
+    let serve = async {
+        let mut pending = Vec::new();
+        for _ in 0..4 {
+            let (mut socket, range) = accept(&listener).await;
+            let range = range.unwrap();
+            let (start, end) = range.split_once('-').unwrap();
+            let start = start.parse::<usize>().unwrap();
+            let end = end.parse::<usize>().unwrap();
+            let body = &bytes[start..=end];
+            reply(
+                &mut socket,
+                &format!("206 Partial Content\r\nContent-Range: bytes {range}/{size}"),
+                body.len(),
+                &[],
+            )
+            .await;
+            pending.push((socket, start, body));
+        }
+        // No body completes until all four requests are in flight.
+        for (mut socket, start, body) in pending.into_iter().rev() {
+            socket
+                .write_all(if start == 0 { &body[..100] } else { body })
+                .await
+                .unwrap();
+        }
+        let (mut socket, range) = accept(&listener).await;
+        let end = size.div_ceil(4) as usize;
+        assert_eq!(range, Some(format!("100-{}", end - 1)));
+        reply(
+            &mut socket,
+            &format!(
+                "206 Partial Content\r\nContent-Range: bytes 100-{}/{size}",
+                end - 1
+            ),
+            end - 100,
+            &bytes[100..end],
+        )
+        .await;
+    };
+    let (result, ()) = tokio::join!(
+        download.download(request, &mut output, |done| {
+            assert!((last..=size).contains(&done));
+            last = done;
+        }),
+        serve
+    );
+    result.unwrap();
+    assert_eq!(output, bytes);
+    assert_eq!(last, size);
+}
+
+#[tokio::test]
+async fn dropped_transfer_resumes_with_fresh_url_and_retries_transient_status() {
+    let home = tempfile::tempdir().unwrap();
+    let hash = hex(&Sha256::digest(b"abcdef"));
+    let download = asset(&home, 6, &hash);
+    let (listener, request) = server().await;
+    let (send, mut received) = tokio::sync::mpsc::unbounded_channel();
+    let serve = async {
+        let (mut socket, range) = accept(&listener).await;
+        assert!(range.is_none());
+        reply(&mut socket, "200 OK", 6, b"abc").await;
+        while received.recv().await.unwrap() != 3 {}
+    };
+    tokio::select! {
+        r=download.download(request,io::sink(),|n|send.send(n).unwrap())=>panic!("premature result {r:?}"),
+        _=serve=>{}
+    }
+    let (listener, request) = server().await;
+    let mut output = vec![];
+    let mut progress = vec![];
+    let serve = async {
+        for status in [
+            "503 Busy",
+            "206 Partial Content\r\nContent-Range: bytes 3-5/6",
+        ] {
+            let (mut socket, range) = accept(&listener).await;
+            assert_eq!(range.as_deref(), Some("3-5"));
+            reply(&mut socket, status, 3, b"def").await;
+        }
+    };
+    let (r, ()) = tokio::join!(
+        download.download(request, &mut output, |n| progress.push(n)),
+        serve
+    );
+    r.unwrap();
+    assert_eq!(output, b"abcdef");
+    assert_eq!(progress[0], 3);
+    assert_eq!(progress.last(), Some(&6));
+}
+
+#[tokio::test]
+async fn ignored_range_reuses_one_full_response() {
+    let home = tempfile::tempdir().unwrap();
+    let bytes = vec![7; PARALLEL_THRESHOLD as usize];
+    let hash = hex(&Sha256::digest(&bytes));
+    let download = asset(&home, PARALLEL_THRESHOLD, &hash);
+    let (listener, request) = server().await;
+    let serve = async {
+        let (mut socket, range) = accept(&listener).await;
+        assert_eq!(range.as_deref(), Some("0-1048575"));
+        reply(&mut socket, "200 OK", bytes.len(), &bytes).await;
+    };
+    let (r, ()) = tokio::join!(download.download(request, io::sink(), |_| {}), serve);
+    r.unwrap();
+}
+
+#[tokio::test]
+async fn permanent_errors_and_bad_bytes_do_not_poison_subsequent_attempts() {
+    let home = tempfile::tempdir().unwrap();
+    let hash = hex(&Sha256::digest(b"good"));
+    let download = asset(&home, 4, &hash);
+    for (status, bytes, expected) in [
+        ("404 Missing", "", "404"),
+        (
+            "206 Partial Content\r\nContent-Range: bytes 1-4/5",
+            "good",
+            "Content-Range",
+        ),
+        ("200 OK", "wrong", "exceeds"),
+        ("200 OK", "evil", "checksum"),
+        ("200 OK", "good", ""),
+    ] {
+        let (listener, request) = server().await;
+        let serve = async {
+            let (mut socket, range) = accept(&listener).await;
+            assert!(range.is_none());
+            reply(&mut socket, status, bytes.len(), bytes.as_bytes()).await;
+        };
+        let (r, ()) = tokio::join!(download.download(request, io::sink(), |_| {}), serve);
+        if expected.is_empty() {
+            r.unwrap()
+        } else {
+            assert!(r.unwrap_err().to_string().contains(expected));
+        }
+    }
+}
+
+#[tokio::test]
+#[ignore = "downloads a real update twice with an interruption, requires OSSIA_TEST_DOWNLOAD_*"]
+async fn measure_update_resume() {
+    use crate::update::download::to_file;
+    let home = tempfile::tempdir().unwrap();
+    let url = std::env::var("OSSIA_TEST_DOWNLOAD_URL").unwrap();
+    let hash = std::env::var("OSSIA_TEST_DOWNLOAD_SHA256").unwrap();
+    let size = std::env::var("OSSIA_TEST_DOWNLOAD_SIZE")
+        .unwrap()
+        .parse()
+        .unwrap();
+    let asset = || asset(&home, size, &hash);
+    let stop = tokio::sync::Notify::new();
+    let start = std::time::Instant::now();
+    let mut partial = 0;
+    let first = home.path().join("first");
+    tokio::select! {
+        biased;
+        _=stop.notified()=>{},
+        result=to_file(&url,None,&first,asset(),|n|{
+            partial=n;
+            if n>=size/3 {stop.notify_one();}
+        })=>panic!("unexpected completion {result:?}"),
+    }
+    eprintln!("Stopped at {partial} bytes after {:?}", start.elapsed());
+    let start = std::time::Instant::now();
+    let mut resumed = None;
+    let second = home.path().join("second");
+    to_file(&url, None, &second, asset(), |n| {
+        resumed.get_or_insert(n);
+    })
+    .await
+    .unwrap();
+    assert_eq!(resumed, Some(partial));
+    assert_eq!(fs::metadata(second).unwrap().len(), size);
+    eprintln!(
+        "Verified after resuming at {partial} bytes, remaining {} bytes took {:?}",
+        size - partial,
+        start.elapsed()
+    );
+}
+
+#[tokio::test]
+async fn rejected_resume_range_restarts_once_without_appending() {
+    let home = tempfile::tempdir().unwrap();
+    let hash = hex(&Sha256::digest(b"abcdef"));
+    let download = asset(&home, 6, &hash);
+    let (listener, request) = server().await;
+    let mut output = Vec::new();
+    let serve = async {
+        {
+            let (mut socket, range) = accept(&listener).await;
+            assert!(range.is_none());
+            reply(&mut socket, "200 OK", 6, b"abc").await;
+        }
+        {
+            let (mut socket, range) = accept(&listener).await;
+            assert_eq!(range.as_deref(), Some("3-5"));
+            reply(&mut socket, "200 OK", 6, b"abcdef").await;
+        }
+    };
+    let (r, ()) = tokio::join!(download.download(request, &mut output, |_| {}), serve);
+    r.unwrap();
+    assert_eq!(output, b"abcdef");
+}
+
+#[tokio::test]
+async fn request_and_body_failures_share_one_retry_budget() {
+    let home = tempfile::tempdir().unwrap();
+    let hash = hex(&Sha256::digest(b"abcdef"));
+    let download = asset(&home, 6, &hash);
+    let (listener, request) = server().await;
+    let serve = async {
+        for i in 0..4 {
+            let (mut socket, range) = accept(&listener).await;
+            if i == 0 {
+                reply(&mut socket, "200 OK", 6, b"abc").await;
+            } else {
+                assert_eq!(range.as_deref(), Some("3-5"));
+                reply(&mut socket, "503 Unavailable", 0, b"").await;
+            }
+        }
+    };
+    let (r, ()) = tokio::join!(download.download(request, io::sink(), |_| {}), serve);
+    assert!(r.unwrap_err().to_string().contains("503"));
+}
+
+#[tokio::test]
+async fn slow_last_range_reconnects_only_once_without_losing_bytes() {
+    let home = tempfile::tempdir().unwrap();
+    let mut part = Part::open(home.path().join("last"), 30, 40).unwrap();
+    let meter = Meter {
+        progress: Mutex::new((30, |_| {})),
+        fresh_start: Some(Instant::now() - Duration::from_secs(10)),
+    };
+    let (listener, request) = server().await;
+    let get = |range: Option<String>| {
+        let request = ranged(request.try_clone().unwrap(), range.as_deref());
+        async move { request.send().await.map_err(network) }
+    };
+    let serve = async {
+        let (mut first, range) = accept(&listener).await;
+        assert_eq!(range.as_deref(), Some("30-39"));
+        reply(
+            &mut first,
+            "206 Partial Content\r\nContent-Range: bytes 30-39/40",
+            10,
+            b"ab",
+        )
+        .await;
+        // First connection remains open. The retry must not wait for EOF.
+        let (mut second, range) = accept(&listener).await;
+        assert_eq!(range.as_deref(), Some("32-39"));
+        reply(
+            &mut second,
+            "206 Partial Content\r\nContent-Range: bytes 32-39/40",
+            8,
+            b"c",
+        )
+        .await;
+        tokio::time::sleep(Duration::from_millis(20)).await;
+        second.write_all(b"defghij").await.unwrap();
+    };
+    let (r, ()) = tokio::join!(part.fetch(&get, 40, None, &meter), serve);
+    r.unwrap();
+    assert_eq!(part.retries, 1);
+    assert_eq!(fs::read(part.path).unwrap(), b"abcdefghij");
+}

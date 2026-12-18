@@ -1,12 +1,10 @@
 //! Download and verify homr's pinned ONNX models.
 use ossia_backend::{AppError, ErrorCode, Result};
-use sha2::{Digest, Sha256};
 use std::{
     fs::{self, File},
     io::{Read, Write},
     path::Path,
     sync::Arc,
-    time::Duration,
 };
 
 type Cancel = tokio::sync::watch::Receiver<bool>;
@@ -34,30 +32,30 @@ fn model_url(source: ossia_types::UpdateSource, model: &ossia_backend::homr::Mod
 
 /// Prepare verified model files in a private staging directory.
 pub(super) async fn prepare(
+    home: &Path,
     stage: &Path,
     source: ossia_types::UpdateSource,
     mut cancelled: Cancel,
     progress: Progress,
 ) -> Result<()> {
     check(&cancelled)?;
-    let client = reqwest::Client::builder()
-        .timeout(Duration::from_secs(1800))
-        .build()
-        .map_err(failure)?;
+    let client = crate::transfer::client().build().map_err(failure)?;
     let models = ossia_backend::homr::models();
     let total: u64 = models.iter().map(|model| model.archive_size).sum();
     let mut completed = 0u64;
     for model in models {
         let archive = stage.join(model.archive);
         let url = model_url(source, model);
-        download(
-            &client,
-            &url,
-            &archive,
-            model.archive_size,
-            model.archive_sha256,
+        super::download(
+            crate::transfer::Asset {
+                home,
+                size: model.archive_size,
+                hash: model.archive_sha256,
+            },
+            client.get(&url),
+            File::create(&archive).map_err(failure)?,
             &mut cancelled,
-            &|done| progress(((completed + done) * 95 / total) as u8),
+            |done| progress(((completed + done) * 95 / total) as u8),
         )
         .await?;
         let target = stage.join(model.file);
@@ -125,48 +123,6 @@ fn extract(archive: &Path, target: &Path, name: &str, size: u64, cancelled: &Can
     }
     if total != size {
         return Err(failure("Extracted homr model size mismatch"));
-    }
-    Ok(())
-}
-
-async fn download(
-    client: &reqwest::Client,
-    url: &str,
-    path: &Path,
-    expected_size: u64,
-    expected_hash: &str,
-    cancelled: &mut Cancel,
-    progress: &(dyn Fn(u64) + Send + Sync),
-) -> Result<()> {
-    check(cancelled)?;
-    let mut response = tokio::select! {
-        response = client.get(url).send() => response.map_err(|e| failure(e.without_url()))?.error_for_status().map_err(|e| failure(e.without_url()))?,
-        _ = cancelled.changed() => return Err(failure("Download cancelled")),
-    };
-    let mut output = File::create(path).map_err(failure)?;
-    let mut hash = Sha256::new();
-    let mut size = 0u64;
-    loop {
-        let chunk = tokio::select! {
-            chunk = response.chunk() => chunk.map_err(|e| failure(e.without_url()))?,
-            _ = cancelled.changed() => return Err(failure("Download cancelled")),
-        };
-        let Some(chunk) = chunk else { break };
-        size += chunk.len() as u64;
-        if size > expected_size {
-            return Err(failure("Download exceeds expected size"));
-        }
-        hash.update(&chunk);
-        output.write_all(&chunk).map_err(failure)?;
-        progress(size);
-    }
-    let actual: String = hash
-        .finalize()
-        .iter()
-        .map(|byte| format!("{byte:02x}"))
-        .collect();
-    if size != expected_size || actual != expected_hash {
-        return Err(failure("Download checksum mismatch"));
     }
     Ok(())
 }

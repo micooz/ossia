@@ -1,5 +1,6 @@
 use super::*;
-use std::io::Read;
+use sha2::{Digest, Sha256};
+use std::io::{Read, Write};
 
 #[test]
 fn same_size_corruption_is_not_installed() {

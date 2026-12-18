@@ -10,6 +10,23 @@ for model service files.
 Each download keeps the source selected when it starts. Failures do not fall
 back automatically; switch sources manually before trying again.
 
+## File transfers
+
+For installers, sound packs and model dependencies, serve the uncompressed
+HTTP representation of the asset with its exact byte length. Support `HEAD`
+for availability checks. For files of at least 4 MiB the desktop client
+requests four non-overlapping byte ranges. Smaller files use one request.
+A server supporting `Range` must return `206` with a matching `Content-Range`
+including the full size. If the first request returns `200`, the client
+uses that complete response. Only servers supporting ranges can resume
+interrupted transfers.
+
+Each range can retry up to three times on network interruptions, incomplete
+responses, HTTP 408, 429 or 5xx. On a fresh parallel transfer, if three
+ranges finish and the fourth is still below halfway after five seconds,
+the client can spend one retry to reconnect at its current offset. Ossia
+checks the final size and SHA-256 before installation.
+
 ## Application updates
 
 ### Endpoints

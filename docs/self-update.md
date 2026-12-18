@@ -53,9 +53,12 @@ Automatic download is enabled by default; a found release downloads immediately
 and waits for the user. Closing or restarting Ossia without choosing **Update**
 discards the download and keeps the current version.
 
-Downloads can be cancelled from the About page or title bar. Cancellation removes
-the partial download and allows changing the source; a later check uses the
-selected source.
+Downloads can be cancelled from the About page or title bar. Cancellation
+stops active requests and allows changing the source. Ossia keeps partial
+ranges in `<data-directory>/downloads/` across restarts. A later download
+with the same expected size and SHA-256 can resume from those offsets.
+Ossia removes the ranges after verification, including on a checksum mismatch.
+To discard unfinished downloads, quit Ossia and remove this cache directory.
 
 Only one check, download, or install may run at a time. A verified download
 survives a failed later check, but not a process restart. A scheduled check that

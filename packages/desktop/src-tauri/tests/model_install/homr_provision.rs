@@ -24,6 +24,7 @@ async fn cancelled_download_does_not_install() {
     sender.send(true).unwrap();
     assert!(prepare(
         stage.path(),
+        stage.path(),
         ossia_types::UpdateSource::Github,
         receiver,
         Arc::new(|_| {})
@@ -73,6 +74,7 @@ async fn downloads_and_verifies_real_models() {
     let updates = Arc::new(std::sync::Mutex::new(Vec::new()));
     let recorded = updates.clone();
     prepare(
+        stage.path(),
         stage.path(),
         ossia_types::UpdateSource::Github,
         receiver,

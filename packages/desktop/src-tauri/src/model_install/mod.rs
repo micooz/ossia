@@ -206,3 +206,20 @@ async fn publish_lease(
         }
     }
 }
+
+async fn download(
+    asset: crate::transfer::Asset<'_>,
+    request: reqwest::RequestBuilder,
+    output: impl std::io::Write,
+    cancelled: &mut tokio::sync::watch::Receiver<bool>,
+    progress: impl FnMut(u64) + Send,
+) -> Result<()> {
+    if *cancelled.borrow() {
+        return Err(storage("Download cancelled"));
+    }
+    tokio::select! {
+        biased;
+        _ = cancelled.changed() => Err(storage("Download cancelled")),
+        result = asset.download(request, output, progress) => result.map_err(storage),
+    }
+}

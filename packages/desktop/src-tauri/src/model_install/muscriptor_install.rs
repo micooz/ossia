@@ -1,6 +1,5 @@
 use ossia_backend::{AppError, ErrorCode, Result};
 use ossia_types::{MuscriptorInstallStatus, MuscriptorModelStatus, MuscriptorVariant};
-use sha2::{Digest, Sha256};
 
 fn install_lock(variant: MuscriptorVariant) -> &'static tokio::sync::Mutex<()> {
     static SMALL_FP32: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
@@ -317,10 +316,6 @@ fn finish_install(
     state.error = error;
 }
 
-fn request_failure(error: reqwest::Error) -> AppError {
-    failure(error.without_url())
-}
-
 fn failure(error: impl std::fmt::Display) -> AppError {
     AppError::new(ErrorCode::StorageError, error.to_string())
 }
@@ -410,10 +405,7 @@ where
         .prefix(".install-")
         .tempdir_in(&root)
         .map_err(failure)?;
-    let client = reqwest::Client::builder()
-        .timeout(Duration::from_secs(1800))
-        .build()
-        .map_err(failure)?;
+    let client = crate::transfer::client().build().map_err(failure)?;
     let total: u64 = files.iter().map(|(_, size, _)| size).sum();
     let mut done = 0u64;
     for (name, expected_size, expected_hash) in files {
@@ -421,35 +413,24 @@ where
             return Err(failure("Download cancelled"));
         }
         let url = format!("{base}/{name}");
-        let mut response = tokio::select! { result = client.get(url).send() => result.map_err(request_failure)?.error_for_status().map_err(request_failure)?, _ = cancelled.changed() => return Err(failure("Download cancelled")) };
-        let mut file = create_file(&stage.path().join(name)).map_err(failure)?;
-        let mut hash = Sha256::new();
-        let mut size = 0u64;
-        loop {
-            let chunk = tokio::select! { chunk = response.chunk() => chunk.map_err(request_failure)?, _ = cancelled.changed() => return Err(failure("Download cancelled")) };
-            let Some(chunk) = chunk else {
-                break;
-            };
-            size += chunk.len() as u64;
-            if size > *expected_size {
-                return Err(failure("Model file exceeds expected size"));
-            }
-            hash.update(&chunk);
-            file.write_all(&chunk).map_err(failure)?;
-            let mut state = inner.lock().unwrap_or_else(|e| e.into_inner());
-            if state.generation == generation {
-                state.progress = ((done + size) * 100 / total) as u8;
-            }
-        }
-        let actual: String = hash
-            .finalize()
-            .iter()
-            .map(|byte| format!("{byte:02x}"))
-            .collect();
-        if size != *expected_size || actual != *expected_hash {
-            return Err(failure("Model file checksum mismatch"));
-        }
-        done += size;
+        super::download(
+            crate::transfer::Asset {
+                home,
+                size: *expected_size,
+                hash: expected_hash,
+            },
+            client.get(url),
+            create_file(&stage.path().join(name)).map_err(failure)?,
+            &mut cancelled,
+            |size| {
+                let mut state = inner.lock().unwrap_or_else(|e| e.into_inner());
+                if state.generation == generation {
+                    state.progress = ((done + size) * 100 / total) as u8;
+                }
+            },
+        )
+        .await?;
+        done += expected_size;
     }
     let _publisher = super::publish_lease(
         home,

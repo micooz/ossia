@@ -4,22 +4,15 @@ use std::path::Path;
 use std::sync::{Arc, Mutex};
 
 #[cfg(target_os = "macos")]
-use std::process::Stdio;
+use std::{io::Write, process::Stdio};
 
-#[cfg(any(
-    target_os = "macos",
-    all(target_os = "windows", target_arch = "x86_64")
-))]
-use sha2::{Digest, Sha256};
 #[cfg(any(
     target_os = "macos",
     all(target_os = "windows", target_arch = "x86_64")
 ))]
 use std::{
     fs::{self, File},
-    io::Write,
     process::Command,
-    time::Duration,
 };
 
 static INSTALL_LOCK: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
@@ -321,45 +314,25 @@ async fn install_from_source(
         format!("https://github.com/Audiveris/audiveris/releases/download/{version}/{asset}");
     let url =
         crate::download_source::url(source, &upstream, &format!("audiveris/{version}/{asset}"));
-    let client = reqwest::Client::builder()
-        .timeout(Duration::from_secs(600))
-        .build()
-        .map_err(failure)?;
-    let mut response = tokio::select! {
-        result = client.get(url).send() => result.map_err(failure)?.error_for_status().map_err(failure)?,
-        _ = cancelled.changed() => return Err(failure("Installation cancelled")),
-    };
-    let mut file = File::create(&package).map_err(failure)?;
-    let mut digest = Sha256::new();
-    let mut size = 0u64;
-    loop {
-        let chunk = tokio::select! {
-            result = response.chunk() => result.map_err(failure)?,
-            _ = cancelled.changed() => return Err(failure("Installation cancelled")),
-        };
-        let Some(chunk) = chunk else {
-            break;
-        };
-        size += chunk.len() as u64;
-        if size > total {
-            return Err(failure("Audiveris download exceeds expected size"));
-        }
-        digest.update(&chunk);
-        file.write_all(&chunk).map_err(failure)?;
-        let mut state = inner.lock().unwrap_or_else(|error| error.into_inner());
-        if state.generation == generation {
-            state.progress = (size * 100 / total).min(100) as u8;
-        }
-    }
-    let actual: String = digest
-        .finalize()
-        .iter()
-        .map(|byte| format!("{byte:02x}"))
-        .collect();
-    if size != total || actual != expected {
-        return Err(failure("Audiveris download checksum mismatch"));
-    }
-    drop(file);
+    let client = crate::transfer::client().build().map_err(failure)?;
+    super::download(
+        crate::transfer::Asset {
+            home,
+            size: total,
+            hash: expected,
+        },
+        client.get(url),
+        File::create(&package).map_err(failure)?,
+        &mut cancelled,
+        |size| {
+            let mut state = inner.lock().unwrap_or_else(|error| error.into_inner());
+            if state.generation == generation {
+                state.progress = (size * 100 / total).min(100) as u8;
+            }
+        },
+    )
+    .await?;
+
     if *cancelled.borrow() {
         return Err(failure("Installation cancelled"));
     }
@@ -543,7 +516,7 @@ fn unpack(
         if let Some(status) = child.try_wait().map_err(failure)? {
             break status;
         }
-        std::thread::sleep(Duration::from_millis(100));
+        std::thread::sleep(std::time::Duration::from_millis(100));
     };
     if !status.success() {
         return Err(failure(format!("Cannot extract Audiveris MSI: {status}")));
@@ -566,6 +539,7 @@ fn failure(error: impl std::fmt::Display) -> AppError {
 #[cfg(all(test, target_os = "macos"))]
 mod tests {
     use super::*;
+    use std::time::Duration;
 
     #[tokio::test]
     #[ignore = "downloads and mounts the upstream Audiveris disk image"]

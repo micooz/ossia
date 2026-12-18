@@ -1,8 +1,6 @@
 use ossia_backend::{AppError, ErrorCode, Result};
-use sha2::{Digest, Sha256};
 use std::{
     fs::{self, File},
-    io::Write,
     path::{Path, PathBuf},
     sync::{Arc, Mutex},
     time::Duration,
@@ -231,44 +229,30 @@ async fn install_from(
         .prefix(".install-")
         .tempdir_in(&root)
         .map_err(failure)?;
-    let client = reqwest::Client::builder()
-        .timeout(Duration::from_secs(1800))
-        .build()
-        .map_err(failure)?;
-    let mut response = tokio::select! { response = client.get(url).send() => response.map_err(|e| failure(e.without_url()))?.error_for_status().map_err(|e| failure(e.without_url()))?, _ = cancelled.changed() => return Err(failure("Download cancelled")) };
-    let mut file = File::create(stage.path().join(model::target().filename)).map_err(failure)?;
-    let mut hash = Sha256::new();
-    let mut size = 0u64;
-    loop {
-        let chunk = tokio::select! { chunk = response.chunk() => chunk.map_err(|e| failure(e.without_url()))?, _ = cancelled.changed() => return Err(failure("Download cancelled")) };
-        let Some(chunk) = chunk else {
-            break;
-        };
-        size += chunk.len() as u64;
-        if size > expected_size {
-            return Err(failure("Model file exceeds expected size"));
-        }
-        hash.update(&chunk);
-        file.write_all(&chunk).map_err(failure)?;
-        let mut s = state.lock().unwrap_or_else(|e| e.into_inner());
-        if s.generation == generation {
-            s.progress = (size * 100 / expected_size) as u8;
-        }
-    }
-    let actual = hash
-        .finalize()
-        .iter()
-        .map(|b| format!("{b:02x}"))
-        .collect::<String>();
-    if size != expected_size || actual != expected_hash {
-        return Err(failure("Model file checksum mismatch"));
-    }
+    let client = crate::transfer::client().build().map_err(failure)?;
+    super::download(
+        crate::transfer::Asset {
+            home,
+            size: expected_size,
+            hash: expected_hash,
+        },
+        client.get(url),
+        File::create(stage.path().join(model::target().filename)).map_err(failure)?,
+        &mut cancelled,
+        |size| {
+            let mut s = state.lock().unwrap_or_else(|e| e.into_inner());
+            if s.generation == generation {
+                s.progress = (size * 100 / expected_size) as u8;
+            }
+        },
+    )
+    .await?;
+
     let _publisher = super::publish_lease(home, "mobimml-piano", &mut cancelled).await?;
     let current = state.lock().unwrap_or_else(|e| e.into_inner());
     if *cancelled.borrow() || current.generation != generation {
         return Err(failure("Download cancelled"));
     }
-    drop(file);
     let destination = model::release_dir(home, model::target());
     if destination.exists() {
         let backup = tempfile::Builder::new()

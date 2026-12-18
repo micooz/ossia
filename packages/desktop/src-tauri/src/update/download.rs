@@ -1,49 +1,41 @@
 //! Streaming asset downloads with checksum computation.
 
 use super::{fetch, Error, Result};
+use crate::transfer::{self, Asset};
 use reqwest::{
     header::{HeaderMap, LOCATION},
     Response,
 };
-use sha2::{Digest, Sha256};
-use std::{fs::File, io::Write, path::Path, time::Duration};
-
-const DOWNLOAD_TIMEOUT: Duration = Duration::from_secs(600);
+use std::{fs::File, io, path::Path};
 
 pub async fn to_file(
     url: &str,
     token: Option<&str>,
     dest: &Path,
-    progress: &mut (dyn FnMut(u64, u64) + Send),
-) -> Result<String> {
-    let mut response = asset_response(url, token, DOWNLOAD_TIMEOUT).await?;
-    let total = response.content_length().unwrap_or(0);
-    let mut file = File::create(dest)?;
-    let mut hasher = Sha256::new();
-    let mut written = 0u64;
-    loop {
-        let Some(chunk) = response
-            .chunk()
-            .await
-            .map_err(|error| Error::other(format!("download: {error}")))?
-        else {
-            break;
-        };
-        file.write_all(&chunk)?;
-        hasher.update(&chunk);
-        written += chunk.len() as u64;
-        progress(written, total);
-    }
-    file.flush()?;
-    Ok(hasher
-        .finalize()
-        .iter()
-        .map(|byte| format!("{byte:02x}"))
-        .collect())
+    asset: Asset<'_>,
+    progress: impl FnMut(u64) + Send,
+) -> Result<()> {
+    asset
+        .receive(
+            |range| asset_response(url, token, range),
+            File::create(dest)?,
+            progress,
+        )
+        .await
+        .inspect_err(|e| {
+            if e.kind() == io::ErrorKind::InvalidData {
+                ossia_backend::diagnostics::event(
+                    "warn",
+                    "update.failed",
+                    serde_json::json!({"phase":"verify","errorCode":"checksum-mismatch"}),
+                );
+            }
+        })?;
+    Ok(())
 }
 
 pub async fn text(url: &str, token: Option<&str>) -> Result<String> {
-    let mut response = asset_response(url, token, Duration::from_secs(30)).await?;
+    let mut response = success(asset_response(url, token, None).await?).await?;
     let mut body = Vec::new();
     while let Some(chunk) = response
         .chunk()
@@ -59,40 +51,41 @@ pub async fn text(url: &str, token: Option<&str>) -> Result<String> {
     String::from_utf8(body).map_err(|error| Error::other(format!("download: {error}")))
 }
 
-async fn asset_response(url: &str, token: Option<&str>, timeout: Duration) -> Result<Response> {
-    fetch::ensure_secure(url)?;
-    let client = async_client(false)?;
+async fn asset_response(
+    url: &str,
+    token: Option<&str>,
+    range: Option<String>,
+) -> io::Result<Response> {
+    let other = |e: Error| io::Error::other(e.to_string());
+    fetch::ensure_secure(url).map_err(other)?;
+    let client = async_client(false).map_err(other)?;
     let mut request = client
         .get(url)
         .header(reqwest::header::ACCEPT, "application/octet-stream")
-        .header("X-GitHub-Api-Version", "2022-11-28")
-        .timeout(timeout);
+        .header("X-GitHub-Api-Version", "2022-11-28");
     if let Some(token) = token {
-        if !fetch::token_destination(url)? {
-            return Err(Error::other(
+        if !fetch::token_destination(url).map_err(other)? {
+            return Err(io::Error::other(
                 "refusing to send a GitHub token outside https://api.github.com",
             ));
         }
         request = request.bearer_auth(token);
     }
-    let response = request
+    let response = transfer::ranged(request, range.as_deref())
         .send()
         .await
-        .map_err(|error| Error::other(format!("download: {error}")))?;
-    let status = response.status().as_u16();
-    let response = if (300..400).contains(&status) {
-        let location = redirect_location(url, response.headers())?;
-        fetch::ensure_secure(&location)?;
-        async_client(true)?
-            .get(location)
-            .timeout(timeout)
-            .send()
-            .await
-            .map_err(|error| Error::other(format!("download: {error}")))?
-    } else {
-        response
-    };
-    success(response).await
+        .map_err(transfer::network)?;
+    if !response.status().is_redirection() {
+        return Ok(response);
+    }
+    let location = redirect_location(url, response.headers()).map_err(other)?;
+    fetch::ensure_secure(&location).map_err(other)?;
+    // A redirect receives the byte range but never the API credential.
+    let request = async_client(true).map_err(other)?.get(location);
+    transfer::ranged(request, range.as_deref())
+        .send()
+        .await
+        .map_err(transfer::network)
 }
 
 fn async_client(redirect: bool) -> Result<reqwest::Client> {
@@ -109,9 +102,8 @@ fn async_client(redirect: bool) -> Result<reqwest::Client> {
     } else {
         reqwest::redirect::Policy::none()
     };
-    reqwest::Client::builder()
+    transfer::client()
         .user_agent(concat!("ossia/", env!("CARGO_PKG_VERSION")))
-        .connect_timeout(Duration::from_secs(8))
         .redirect(policy)
         .build()
         .map_err(|error| Error::other(error.to_string()))

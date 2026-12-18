@@ -238,7 +238,7 @@ async fn install(
         .prefix(".install-")
         .tempdir_in(&root)
         .map_err(failure)?;
-    super::homr_provision::prepare(stage.path(), source, cancelled.clone(), progress).await?;
+    super::homr_provision::prepare(home, stage.path(), source, cancelled.clone(), progress).await?;
     publish(
         home,
         stage,

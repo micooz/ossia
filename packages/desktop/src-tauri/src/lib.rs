@@ -6,6 +6,7 @@ mod preferences;
 mod runtime;
 mod single_instance;
 mod sounds;
+mod transfer;
 mod tray;
 mod update;
 mod window;

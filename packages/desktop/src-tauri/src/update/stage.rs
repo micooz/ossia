@@ -52,9 +52,13 @@ pub fn prepare(
 }
 
 impl Download {
-    pub async fn run(self, progress: &Arc<Mutex<UpdateSnapshot>>) -> Result<PathBuf> {
+    pub async fn run(
+        self,
+        progress: &Arc<Mutex<UpdateSnapshot>>,
+        home: Option<&Path>,
+    ) -> Result<PathBuf> {
         let path = self.path.clone();
-        let fetched = self.fetch(progress).await;
+        let fetched = self.fetch(progress, home).await;
         if fetched.is_err() {
             if let Some(dir) = path.parent() {
                 let _ = std::fs::remove_dir_all(dir);
@@ -63,7 +67,11 @@ impl Download {
         fetched
     }
 
-    async fn fetch(self, progress: &Arc<Mutex<UpdateSnapshot>>) -> Result<PathBuf> {
+    async fn fetch(
+        self,
+        progress: &Arc<Mutex<UpdateSnapshot>>,
+        home: Option<&Path>,
+    ) -> Result<PathBuf> {
         let sums = match self.asset.digest {
             Some(_) => None,
             None => {
@@ -82,31 +90,21 @@ impl Download {
             );
         })?;
         let progress = progress.clone();
-        let actual = download::to_file(
+        let asset = crate::transfer::Asset {
+            home: home.unwrap_or_else(|| self.path.parent().unwrap()),
+            size: self.asset.size,
+            hash: &expected,
+        };
+        download::to_file(
             &self.asset.url,
             self.token.as_deref(),
             &self.path,
-            &mut |done, total| {
-                let mut snapshot = progress.lock().unwrap();
-                snapshot.done = Some(done);
-                if total > 0 {
-                    snapshot.total = Some(total);
-                }
+            asset,
+            |done| {
+                progress.lock().unwrap().done = Some(done);
             },
         )
         .await?;
-        if actual != expected {
-            ossia_backend::diagnostics::event(
-                "warn",
-                "update.failed",
-                serde_json::json!({"phase":"verify","errorCode":"checksum-mismatch"}),
-            );
-            let _ = std::fs::remove_file(&self.path);
-            return Err(Error::other(format!(
-                "{}: checksum mismatch, expected {expected}, got {actual}",
-                self.asset.name
-            )));
-        }
         ossia_backend::diagnostics::event(
             "info",
             "update.verified",

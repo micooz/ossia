@@ -1,10 +1,8 @@
 use ossia_backend::{AppError, ErrorCode, Result};
 use ossia_types::{RealEsrganInstallStatus, RealEsrganModelStatus, RealEsrganVariant};
-use sha2::{Digest, Sha256};
 use std::{
     collections::HashMap,
     fs,
-    io::Write,
     path::{Path, PathBuf},
     sync::{Arc, Mutex},
     time::Duration,
@@ -314,35 +312,25 @@ async fn download(
         &format!("https://huggingface.co/{repo}/resolve/{rev}/{name}"),
         &format!("realesrgan/{repo}/{rev}/{name}"),
     );
-    let client = reqwest::Client::builder()
-        .timeout(Duration::from_secs(1800))
-        .build()
-        .map_err(failure)?;
-    let mut response = tokio::select! { result = client.get(url).send() => result.map_err(|e| failure(e.without_url()))?.error_for_status().map_err(|e| failure(e.without_url()))?, _ = cancelled.changed() => return Err(failure("Download cancelled")) };
-    let mut hash = Sha256::new();
-    let mut size = 0u64;
-    loop {
-        let chunk = tokio::select! { result = response.chunk() => result.map_err(|e| failure(e.without_url()))?, _ = cancelled.changed() => return Err(failure("Download cancelled")) };
-        let Some(chunk) = chunk else { break };
-        size += chunk.len() as u64;
-        if size > expected_size {
-            return Err(failure("Model file exceeds expected size"));
-        }
-        hash.update(&chunk);
-        stage.write_all(&chunk).map_err(failure)?;
-        let mut state = task.lock().unwrap_or_else(|e| e.into_inner());
-        if state.generation == generation {
-            state.progress = (size * 100 / expected_size) as u8;
-        }
-    }
-    let digest: String = hash
-        .finalize()
-        .iter()
-        .map(|byte| format!("{byte:02x}"))
-        .collect();
-    if size != expected_size || digest != expected_hash {
-        return Err(failure("Model file checksum mismatch"));
-    }
+    let client = crate::transfer::client().build().map_err(failure)?;
+    super::download(
+        crate::transfer::Asset {
+            home,
+            size: expected_size,
+            hash: expected_hash,
+        },
+        client.get(url),
+        &mut stage,
+        &mut cancelled,
+        |size| {
+            let mut state = task.lock().unwrap_or_else(|e| e.into_inner());
+            if state.generation == generation {
+                state.progress = (size * 100 / expected_size) as u8;
+            }
+        },
+    )
+    .await?;
+
     let _publisher = super::publish_lease(
         home,
         ossia_backend::realesrgan::lease_name(model),

@@ -1,10 +1,8 @@
 use ossia_backend::{ocr_data, AppError, ErrorCode, Result};
 use ossia_types::{AudiverisLanguage, AudiverisLanguageStatus};
-use sha2::{Digest, Sha256};
 use std::{
     collections::HashMap,
     fs,
-    io::Write,
     path::{Path, PathBuf},
     sync::{Arc, Mutex},
     time::Duration,
@@ -253,46 +251,28 @@ async fn download_from_source(
         &upstream,
         &format!("tessdata/{}/{code}.traineddata", release.version),
     );
-    let client = reqwest::Client::builder()
-        .timeout(Duration::from_secs(600))
-        .build()
-        .map_err(failure)?;
-    let mut response = tokio::select! {
-        response = client.get(url).send() => response.map_err(failure)?.error_for_status().map_err(failure)?,
-        _ = cancelled.changed() => return Err(failure("Language download cancelled")),
-    };
-    let mut hash = Sha256::new();
-    let mut size = 0u64;
-    loop {
-        let chunk = tokio::select! {
-            chunk = response.chunk() => chunk.map_err(failure)?,
-            _ = cancelled.changed() => return Err(failure("Language download cancelled")),
-        };
-        let Some(chunk) = chunk else {
-            break;
-        };
-        size += chunk.len() as u64;
-        if size > total {
-            return Err(failure("Language data exceeds expected size"));
-        }
-        hash.update(&chunk);
-        temporary.write_all(&chunk).map_err(failure)?;
-        let mut tasks = tasks.lock().unwrap_or_else(|error| error.into_inner());
-        if let Some(task) = tasks
-            .get_mut(&language)
-            .filter(|task| task.generation == generation)
-        {
-            task.progress = (size * 100 / total).min(100) as u8;
-        }
-    }
-    let actual: String = hash
-        .finalize()
-        .iter()
-        .map(|byte| format!("{byte:02x}"))
-        .collect();
-    if size != total || actual != expected {
-        return Err(failure("Language data checksum mismatch"));
-    }
+    let client = crate::transfer::client().build().map_err(failure)?;
+    super::download(
+        crate::transfer::Asset {
+            home,
+            size: total,
+            hash: expected,
+        },
+        client.get(url),
+        &mut temporary,
+        &mut cancelled,
+        |size| {
+            let mut tasks = tasks.lock().unwrap_or_else(|error| error.into_inner());
+            if let Some(task) = tasks
+                .get_mut(&language)
+                .filter(|task| task.generation == generation)
+            {
+                task.progress = (size * 100 / total).min(100) as u8;
+            }
+        },
+    )
+    .await?;
+
     let _lease = wait_for_mutation(home, &mut cancelled).await?;
     let tasks = tasks.lock().unwrap_or_else(|error| error.into_inner());
     if *cancelled.borrow()

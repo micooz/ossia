@@ -605,7 +605,7 @@ impl UpdateService {
         let outcome = tokio::select! {
             biased;
             _ = cancelled.changed() => None,
-            result = prepared.run(&self.snapshot) => Some(result),
+            result = prepared.run(&self.snapshot, self.status_home.as_deref().map(PathBuf::as_path)) => Some(result),
         };
         let mut active = self.download.lock().unwrap();
         let was_cancelled = *cancelled.borrow();

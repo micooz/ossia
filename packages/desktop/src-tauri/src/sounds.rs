@@ -101,9 +101,8 @@ impl Manager {
                 target.file
             ),
         );
-        let request = reqwest::Client::builder()
+        let request = crate::transfer::client()
             .https_only(true)
-            .timeout(Duration::from_secs(600))
             .build()
             .map_err(storage)?
             .get(url);
@@ -128,7 +127,7 @@ impl Manager {
         tauri::async_runtime::spawn(async move {
             let transfer = tokio::select! {
                 _ = cancel.changed() => None,
-                result = manager.download(request, target) => Some(result),
+                result = manager.download(&config.home, request, target) => Some(result),
             };
             let outcome = match transfer {
                 None => Ok(()),
@@ -161,29 +160,27 @@ impl Manager {
 
     async fn download(
         &self,
+        home: &Path,
         request: reqwest::RequestBuilder,
         target: &Release,
     ) -> Result<Vec<u8>> {
-        let mut response = request
-            .send()
-            .await
-            .map_err(storage)?
-            .error_for_status()
-            .map_err(storage)?;
-        let size = target.size as usize;
-        let mut bytes = Vec::with_capacity(size);
-        while let Some(chunk) = response.chunk().await.map_err(storage)? {
-            if bytes.len() + chunk.len() > size {
-                return Err(storage("Sound download exceeds expected size"));
-            }
-            bytes.extend_from_slice(&chunk);
+        let size = u64::from(target.size);
+        let mut bytes = Vec::with_capacity(target.size as usize);
+        crate::transfer::Asset {
+            home,
+            size,
+            hash: &target.sha256,
+        }
+        .download(request, &mut bytes, |done| {
             self.0
                 .lock()
                 .unwrap()
                 .get_mut(target.id.catalog_key())
                 .unwrap()
-                .progress = (bytes.len() as u64 * 99 / size as u64) as u8;
-        }
+                .progress = (done * 99 / size) as u8;
+        })
+        .await
+        .map_err(storage)?;
         Ok(bytes)
     }
 }
