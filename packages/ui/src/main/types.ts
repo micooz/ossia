@@ -4,6 +4,7 @@ import antigravityIcon from './assets/agents/antigravity.svg';
 import claudeIcon from './assets/agents/claude.svg';
 import codexIcon from './assets/agents/codex.svg';
 import dshIcon from './assets/agents/dsh.svg';
+import opencodeIcon from './assets/agents/opencode.svg?no-inline';
 import piIcon from './assets/agents/pi.svg?no-inline';
 import workbuddyIcon from './assets/agents/workbuddy.svg';
 
@@ -52,6 +53,7 @@ const agentIcons: Record<string, { src: string; monochrome?: boolean }> = {
   claude: { src: claudeIcon },
   codex: { src: codexIcon },
   dsh: { src: dshIcon },
+  opencode: { src: opencodeIcon, monochrome: true },
   pi: { src: piIcon, monochrome: true },
   workbuddy: { src: workbuddyIcon },
 };

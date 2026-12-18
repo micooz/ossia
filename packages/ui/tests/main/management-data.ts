@@ -22,6 +22,7 @@ export function managementData({
   claudeHostError = '',
   claudeUnmanaged = false,
   antigravityConflict = false,
+  opencode = false,
   pi = false,
   initialRuntime = false,
   scores = [],
@@ -41,6 +42,7 @@ export function managementData({
   claudeHostError?: string;
   claudeUnmanaged?: boolean;
   antigravityConflict?: boolean;
+  opencode?: boolean | 'conflict';
   pi?: boolean;
   empty?: boolean;
   initializing?: boolean;
@@ -266,6 +268,39 @@ export function managementData({
     );
     claudeAgent.name = claude === 'desktop' ? 'Claude Desktop' : 'Claude Code';
   }
+  const openCodePath = '/example/.config/opencode/opencode.jsonc';
+  const openCodeConflicts =
+    opencode === 'conflict'
+      ? [
+          {
+            target: '/example/.config/opencode/commands/ossia.md',
+            kind: 'command',
+            message: 'Command was modified',
+          },
+        ]
+      : [];
+  const openCodeAgent: AgentIntegration = {
+    ...connected,
+    id: 'opencode',
+    name: 'OpenCode',
+    icon: 'opencode',
+    method: 'mcp',
+    state: opencode === 'conflict' ? 'conflict' : 'installed',
+    configPath: openCodePath,
+    configRoot: '/example/.config/opencode',
+    reloadHint: null,
+    conflicts: openCodeConflicts,
+    hosts: ['OpenCode Desktop', 'OpenCode CLI'].map((name) => ({
+      name,
+      method: 'mcp',
+      error: null,
+      version: '2.6.3',
+      state: opencode === 'conflict' ? 'conflict' : 'installed',
+      configPath: openCodePath,
+      reloadHint: { kind: 'restart-session', agent: name },
+      conflicts: openCodeConflicts,
+    })),
+  };
   const agents: AgentsSnapshot = {
     agents: empty
       ? []
@@ -274,6 +309,7 @@ export function managementData({
           available,
           ...workbuddyAgents,
           ...(claude ? [claudeAgent] : []),
+          ...(opencode ? [openCodeAgent] : []),
           ...(pi ? [{ ...connected, id: 'pi', name: 'Pi', icon: 'pi' }] : []),
           ...(antigravityConflict
             ? [

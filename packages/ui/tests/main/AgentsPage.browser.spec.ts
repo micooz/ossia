@@ -211,39 +211,81 @@ test('Agent changes can be queued independently', async ({ page }) => {
   ).toBe(2);
 });
 
-test('Pi icon keeps its shape in light and dark themes', async ({ page }) => {
-  await mockManagement(page, { pi: true });
+test('OpenCode has one switch for two clients and keeps the connection order', async ({ page }) => {
+  await mockManagement(page, { opencode: true });
   await page.goto('/main.html');
-  const icon = page.getByRole('button', { name: '移除 Pi' }).locator('.agent-chip-icon');
-  const mask = icon.locator('.agent-monochrome-icon');
-  await expect(mask).toHaveCSS('mask-image', /pi.*\.svg/);
-  await expect(mask).not.toHaveCSS('mask-image', /data:/);
-  for (const theme of ['light', 'dark']) {
-    await page.evaluate(
-      (value) => document.documentElement.setAttribute('data-theme', value),
-      theme,
-    );
-    const screenshot = await icon.screenshot();
-    const colors = await page.evaluate(async (base64) => {
-      const image = new Image();
-      image.src = `data:image/png;base64,${base64}`;
-      await image.decode();
-      const canvas = document.createElement('canvas');
-      canvas.width = image.width;
-      canvas.height = image.height;
-      const context = canvas.getContext('2d')!;
-      context.drawImage(image, 0, 0);
-      const data = context.getImageData(0, 0, canvas.width, canvas.height).data;
-      return new Set(
-        Array.from(
-          { length: data.length / 4 },
-          (_, i) => `${data[i * 4]},${data[i * 4 + 1]},${data[i * 4 + 2]}`,
-        ),
-      ).size;
-    }, screenshot.toString('base64'));
-    expect(colors).toBeGreaterThan(2);
+  const remove = page.getByRole('button', { name: '移除 OpenCode 插件' });
+  await expect(remove).toHaveCount(1);
+  const details = page.locator('.agent-detail').filter({ hasText: 'OpenCode' });
+  await expect(details).toHaveCount(2);
+  for (const name of ['OpenCode CLI', 'OpenCode Desktop']) {
+    const client = details.filter({ hasText: name });
+    await expect(client).toContainText('/example/.config/opencode/opencode.jsonc');
+    await expect(client).toContainText('新建会话或重启 ' + name);
   }
+  await remove.click();
+  await releaseAgentChange(page);
+  await expect(details).toHaveCount(0);
+  await page.getByRole('button', { name: '安装 OpenCode 插件' }).click();
+  await releaseAgentChange(page);
+  await expect(page.locator('.agent-detail-head strong')).toHaveText([
+    'Codex',
+    'OpenCode Desktop',
+    'OpenCode CLI',
+  ]);
+  await page.getByRole('button', { name: '常规', exact: true }).click();
+  await page.getByLabel('语言').selectOption('en-US');
+  await page.getByRole('button', { name: 'Agent', exact: true }).click();
+  await expect(details.first()).toContainText('Start a new session or restart OpenCode Desktop');
 });
+
+test('OpenCode identifies a conflicting command file', async ({ page }) => {
+  await mockManagement(page, { opencode: 'conflict' });
+  await page.goto('/main.html');
+  await expect(page.getByRole('button', { name: '覆盖接入 OpenCode' })).toBeVisible();
+  await page
+    .locator('.agent-detail')
+    .filter({ hasText: 'OpenCode CLI' })
+    .getByRole('button', { name: '冲突' })
+    .focus();
+  await expect(page.getByRole('tooltip')).toContainText('commands/ossia.md: Command was modified');
+});
+
+for (const name of ['Pi', 'OpenCode']) {
+  test(`${name} icon keeps its shape in light and dark themes`, async ({ page }) => {
+    await mockManagement(page, { pi: true, opencode: true });
+    await page.goto('/main.html');
+    const icon = page.getByRole('button', { name: `移除 ${name}` }).locator('.agent-chip-icon');
+    const mask = icon.locator('.agent-monochrome-icon');
+    await expect(mask).toHaveCSS('mask-image', new RegExp(`${name.toLowerCase()}.*[.]svg`));
+    await expect(mask).not.toHaveCSS('mask-image', /data:/);
+    for (const theme of ['light', 'dark']) {
+      await page.evaluate(
+        (value) => document.documentElement.setAttribute('data-theme', value),
+        theme,
+      );
+      const screenshot = await icon.screenshot();
+      const colors = await page.evaluate(async (base64) => {
+        const image = new Image();
+        image.src = `data:image/png;base64,${base64}`;
+        await image.decode();
+        const canvas = document.createElement('canvas');
+        canvas.width = image.width;
+        canvas.height = image.height;
+        const context = canvas.getContext('2d')!;
+        context.drawImage(image, 0, 0);
+        const data = context.getImageData(0, 0, canvas.width, canvas.height).data;
+        return new Set(
+          Array.from(
+            { length: data.length / 4 },
+            (_, i) => `${data[i * 4]},${data[i * 4 + 1]},${data[i * 4 + 2]}`,
+          ),
+        ).size;
+      }, screenshot.toString('base64'));
+      expect(colors).toBeGreaterThan(2);
+    }
+  });
+}
 
 test('Agent notices follow the selected language immediately', async ({ page }, testInfo) => {
   await mockManagement(page);
