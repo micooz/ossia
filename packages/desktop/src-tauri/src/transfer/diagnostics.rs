@@ -1,10 +1,10 @@
 //! A dropped transfer future represents cancellation, including during backoff.
-use super::Asset;
+use super::{Asset, Slot, Task};
 use ossia_backend::diagnostics::event;
 use serde_json::json;
 use std::{
     io,
-    sync::atomic::{AtomicU64, Ordering::Relaxed},
+    sync::atomic::{AtomicBool, AtomicU64, Ordering::Relaxed},
     time::Instant,
 };
 
@@ -12,6 +12,7 @@ use std::{
 pub(super) struct Counters {
     pub id: uuid::Uuid,
     pub received: AtomicU64,
+    restarted: AtomicBool,
     pub retries: AtomicU64,
     pub slow: AtomicU64,
     pub yields: AtomicU64,
@@ -20,6 +21,25 @@ pub(super) struct Counters {
 }
 
 impl Counters {
+    // Dropping a pending request also ends its wait, even without admission.
+    pub async fn acquire<'a>(&self, task: &'a Task<'_>) -> Slot<'a> {
+        struct Wait<'a> {
+            total: &'a AtomicU64,
+            start: Instant,
+        }
+        impl Drop for Wait<'_> {
+            fn drop(&mut self) {
+                self.total
+                    .fetch_add(self.start.elapsed().as_micros() as u64, Relaxed);
+            }
+        }
+        let _wait = Wait {
+            total: &self.wait_us,
+            start: Instant::now(),
+        };
+        task.acquire().await
+    }
+
     pub fn retry(&self, part: usize, attempt: usize, reason: &'static str, status: Option<u16>) {
         self.retries.fetch_add(1, Relaxed);
         if reason == "slow" {
@@ -36,6 +56,7 @@ impl Counters {
         );
     }
     pub fn fallback(&self, status: u16) {
+        self.restarted.store(true, Relaxed);
         event(
             "info",
             "download.range_fallback",
@@ -97,12 +118,18 @@ impl Report {
             Some(Err(_)) => "error",
         };
         let status = c.status.load(Relaxed);
+        // The initial plan is recorded at start. Report what survived fallback.
+        let (parts, resumed) = if c.restarted.load(Relaxed) {
+            (1, 0)
+        } else {
+            (self.parts, self.resumed)
+        };
         json!({
             "downloadId":c.id,"tool":self.tool,"kind":self.kind,"sizeBytes":self.size,
             "state":state,"success":state=="done","phase":self.phase,
             "errorCode":self.result.as_ref().and_then(|r|r.as_ref().err()).map(|e|format!("{e:?}")),
             "status":(status!=0).then_some(status),
-            "parts":self.parts,"resumedBytes":self.resumed,"receivedBytes":c.received.load(Relaxed),
+            "parts":parts,"resumedBytes":resumed,"receivedBytes":c.received.load(Relaxed),
             "retryCount":c.retries.load(Relaxed),"slowRangeCount":c.slow.load(Relaxed),
             "yieldCount":c.yields.load(Relaxed),"queueWaitMs":c.wait_us.load(Relaxed)/1000,
             "durationMs":self.start.elapsed().as_millis() as u64,

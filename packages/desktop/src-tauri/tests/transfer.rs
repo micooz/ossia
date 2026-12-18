@@ -658,3 +658,55 @@ fn summaries_distinguish_cancellation_from_redacted_errors() {
     report.complete(&Ok(()));
     assert_eq!(report.summary()["state"], "done");
 }
+
+#[tokio::test]
+async fn fallback_summary_excludes_discarded_cache_and_unused_ranges() {
+    let home = tempfile::tempdir().unwrap();
+    let bytes = vec![7; 4 * MIB as usize];
+    let hash = hex(&Sha256::digest(&bytes));
+    let size = bytes.len() as u64;
+    let download = asset(&home, size, &hash);
+    let key = hex(&Sha256::digest(format!("{hash}:{size}:2")));
+    let dir = home.path().join("downloads").join(key);
+    fs::create_dir_all(&dir).unwrap();
+    fs::write(dir.join("0"), [7; 3]).unwrap();
+    let (listener, req) = server().await;
+    let get = |range: Option<String>| {
+        let request = ranged(req.try_clone().unwrap(), range.as_deref());
+        async move { request.send().await.map_err(network) }
+    };
+    let serve = async {
+        let (mut socket, range) = accept(&listener).await;
+        assert_eq!(range.as_deref(), Some("3-2097151"));
+        reply(&mut socket, "200 OK", bytes.len(), &bytes).await;
+    };
+    let mut report = Report::new(&download);
+    let (r, ()) = tokio::join!(
+        download.transfer(get, io::sink(), |_| {}, &mut report),
+        serve
+    );
+    report.complete(&r);
+    r.unwrap();
+    let summary = report.summary();
+    assert_eq!(summary["receivedBytes"], size);
+    assert_eq!(summary["resumedBytes"], 0);
+    assert_eq!(summary["parts"], 1);
+}
+
+#[tokio::test]
+async fn cancelled_queue_wait_is_retained_in_diagnostics() {
+    let pool = scheduler::Scheduler::default();
+    let task = pool.task();
+    let mut occupied = Vec::new();
+    for _ in 0..12 {
+        occupied.push(task.acquire().await);
+    }
+    let counters = Counters::default();
+    let mut retries = 0;
+    let get = |_| async { panic!("no slot should be available") };
+    let mut waiting = Box::pin(request(&task, &get, None, &mut retries, &counters, 0));
+    assert!(futures_util::poll!(&mut waiting).is_pending());
+    tokio::time::sleep(Duration::from_millis(5)).await;
+    drop(waiting);
+    assert!(counters.wait_us.load(Relaxed) >= 1000);
+}

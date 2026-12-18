@@ -367,6 +367,7 @@ impl Part {
                 }
                 StatusCode::OK if self.start == 0 && self.end == total => {
                     if self.written != 0 {
+                        meter.counters.fallback(200);
                         self.reset()?;
                         meter.reset();
                     }
@@ -461,11 +462,7 @@ where
     Fut: Future<Output = io::Result<Response>>,
 {
     loop {
-        let wait = Instant::now();
-        let slot = task.acquire().await;
-        counters
-            .wait_us
-            .fetch_add(wait.elapsed().as_micros() as u64, Relaxed);
+        let slot = counters.acquire(task).await;
         match get(range.clone()).await {
             Ok(response) => {
                 let status = response.status();
