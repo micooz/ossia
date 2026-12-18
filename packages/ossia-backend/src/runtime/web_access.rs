@@ -40,41 +40,95 @@ fn advertisable_lan_ipv4(address: Ipv4Addr) -> bool {
 }
 
 pub(super) fn local_ipv4_addresses() -> Result<Vec<Ipv4Addr>> {
-    let mut addresses = if_addrs::get_if_addrs()
+    let addresses = if_addrs::get_if_addrs()
         .map_err(storage)?
         .into_iter()
         .filter_map(|interface| match interface.addr {
             if_addrs::IfAddr::V4(address) if advertisable_lan_ipv4(address.ip) => {
-                Some((interface.name, address.ip))
+                #[cfg(windows)]
+                let hardware = interface.index.and_then(is_hardware_interface);
+                #[cfg(not(windows))]
+                let hardware = None;
+                let rank = network_interface_rank(&interface.name, hardware);
+                Some((rank, address.ip))
             }
             _ => None,
         })
         .collect::<Vec<_>>();
-    addresses
-        .sort_by_key(|(name, address)| (network_interface_rank(name, *address), address.octets()));
-    let mut seen = BTreeSet::new();
-    addresses.retain(|(_, address)| seen.insert(*address));
-    Ok(addresses.into_iter().map(|(_, address)| address).collect())
+    Ok(ranked_ipv4_addresses(addresses))
 }
 
-fn network_interface_rank(name: &str, address: Ipv4Addr) -> u8 {
+fn ranked_ipv4_addresses(mut addresses: Vec<(InterfaceRank, Ipv4Addr)>) -> Vec<Ipv4Addr> {
+    addresses.sort_unstable_by_key(|&(rank, ip)| (rank, !ip.is_private(), ip));
+    let mut seen = BTreeSet::new();
+    addresses
+        .into_iter()
+        .map(|(_, ip)| ip)
+        .filter(|ip| seen.insert(*ip))
+        .collect()
+}
+
+#[cfg(windows)]
+fn is_hardware_interface(index: u32) -> Option<bool> {
+    use windows_sys::Win32::{
+        Foundation::ERROR_SUCCESS,
+        NetworkManagement::IpHelper::{GetIfEntry2, MIB_IF_ROW2},
+    };
+
+    // HardwareInterface is the first bit of InterfaceAndOperStatusFlags in netioapi.h.
+    const HARDWARE_INTERFACE: u8 = 1;
+    let mut row = MIB_IF_ROW2 {
+        InterfaceIndex: index,
+        ..Default::default()
+    };
+    // SAFETY: GetIfEntry2 receives a writable row initialized with the IPv4 index.
+    let status = unsafe { GetIfEntry2(&mut row) };
+    (status == ERROR_SUCCESS)
+        .then_some(row.InterfaceAndOperStatusFlags._bitfield & HARDWARE_INTERFACE != 0)
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+enum InterfaceRank {
+    Physical,
+    LikelyPhysical,
+    Unknown,
+    Virtual,
+}
+
+fn network_interface_rank(name: &str, hardware: Option<bool>) -> InterfaceRank {
+    // Windows interface aliases can be localized or renamed.
+    match hardware {
+        Some(true) => return InterfaceRank::Physical,
+        Some(false) => return InterfaceRank::Virtual,
+        None => {}
+    }
     let name = name.to_ascii_lowercase();
-    if ["utun", "tun", "tap", "tailscale", "wg", "vpn"]
-        .iter()
-        .any(|prefix| name.starts_with(prefix))
+    if [
+        "veth",
+        "vmnet",
+        "vboxnet",
+        "docker",
+        "bridge",
+        "utun",
+        "tun",
+        "tap",
+        "tailscale",
+        "wg",
+        "vpn",
+        "mihomo",
+    ]
+    .iter()
+    .any(|prefix| name.starts_with(prefix))
     {
-        3
+        InterfaceRank::Virtual
     } else if name.starts_with("en")
         || name.starts_with("eth")
         || name.starts_with("wlan")
         || name.contains("wi-fi")
-        || name.contains("ethernet")
     {
-        0
-    } else if address.is_private() {
-        1
+        InterfaceRank::LikelyPhysical
     } else {
-        2
+        InterfaceRank::Unknown
     }
 }
 

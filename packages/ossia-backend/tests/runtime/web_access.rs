@@ -20,14 +20,43 @@ fn lan_access_prefers_the_first_private_address() {
 
 #[test]
 fn physical_interfaces_rank_before_vpn_interfaces() {
-    assert!(
-        network_interface_rank("en0", Ipv4Addr::new(192, 168, 1, 20))
-            < network_interface_rank("utun4", Ipv4Addr::new(10, 0, 0, 4))
-    );
-    assert!(
-        network_interface_rank("Wi-Fi", Ipv4Addr::new(192, 168, 1, 20))
-            < network_interface_rank("bridge100", Ipv4Addr::new(192, 168, 64, 1))
-    );
+    assert!(network_interface_rank("en0", None) < network_interface_rank("utun4", None));
+    assert!(network_interface_rank("Wi-Fi", None) < network_interface_rank("bridge100", None));
+    assert!(network_interface_rank("以太网", None) < network_interface_rank("vEthernet", None));
+}
+
+#[test]
+fn windows_lan_prefers_wlan_over_wsl_and_mihomo() {
+    let wlan = Ipv4Addr::new(192, 168, 0, 100);
+    let wsl = Ipv4Addr::new(172, 24, 240, 1);
+    let tunnel = Ipv4Addr::new(198, 18, 0, 1);
+    for (physical, virtual_nic) in [(Some(true), Some(false)), (None, None)] {
+        let local = ranked_ipv4_addresses(vec![
+            (
+                network_interface_rank("vEthernet (WSL (Hyper-V firewall))", virtual_nic),
+                wsl,
+            ),
+            (network_interface_rank("Mihomo", virtual_nic), tunnel),
+            (network_interface_rank("WLAN", physical), wlan),
+        ]);
+        let access = resolve_web_access(Ipv4Addr::UNSPECIFIED, None, &local, 3212).unwrap();
+        assert_eq!(access.base_url, "http://192.168.0.100:3212");
+        assert!(access.allowed_hosts.contains(&wsl.to_string()));
+        assert!(access.allowed_hosts.contains(&tunnel.to_string()));
+    }
+}
+
+#[test]
+fn hardware_flag_takes_precedence_over_interface_alias_and_address() {
+    let lan = Ipv4Addr::new(172, 20, 0, 10);
+    let vpn = Ipv4Addr::new(10, 0, 0, 1);
+    let local = ranked_ipv4_addresses(vec![
+        (network_interface_rank("Ethernet 2", Some(false)), vpn),
+        (network_interface_rank("办公室", Some(true)), lan),
+    ]);
+    assert_eq!(local, [lan, vpn]);
+    let access = resolve_web_access(Ipv4Addr::UNSPECIFIED, None, &local[1..], 3212).unwrap();
+    assert_eq!(access.base_url, "http://10.0.0.1:3212");
 }
 
 #[test]
