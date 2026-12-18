@@ -109,10 +109,9 @@ Ossia can detect and connect these agents directly:
 
 - Codex
 - DeepSeek Harness
-- Antigravity
-- Antigravity CLI
-- Claude Code
-- Claude Desktop
+- OpenCode CLI / Desktop
+- Antigravity CLI / Desktop
+- Claude Code / Desktop
 - WorkBuddy
 - Pi
 

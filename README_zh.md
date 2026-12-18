@@ -109,10 +109,9 @@ Ossia 可检测并直接接入以下 Agent：
 
 - Codex
 - DeepSeek Harness
-- Antigravity
-- Antigravity CLI
-- Claude Code
-- Claude Desktop
+- OpenCode CLI / Desktop
+- Antigravity CLI / Desktop
+- Claude Code / Desktop
 - WorkBuddy
 - Pi
 

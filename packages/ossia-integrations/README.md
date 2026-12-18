@@ -4,7 +4,7 @@ This crate detects supported Agent hosts and manages the files and host configur
 
 ## Adapters and templates
 
-[`src/registry.rs`](src/registry.rs) registers Antigravity, Claude Desktop, Claude Code, Codex, DeepSeek Harness and dynamically detected WorkBuddy instances. Each implements the lifecycle in [`src/agent.rs`](src/agent.rs): detection, inspection, installation, synchronization and removal. Add a host through this boundary so host-specific behavior stays outside the backend.
+[`src/registry.rs`](src/registry.rs) registers Antigravity, Claude Desktop, Claude Code, Codex, DeepSeek Harness, OpenCode, Pi and dynamically detected WorkBuddy instances. Each implements the lifecycle in [`src/agent.rs`](src/agent.rs): detection, inspection, installation, synchronization and removal. Add a host through this boundary so host-specific behavior stays outside the backend.
 
 [`src/resources.rs`](src/resources.rs) embeds the Skill, score templates, icon and DSH resources from `resources/`. The installed Skill contains a generated CLI guide command for the selected home; MCP launches the Ossia executable with `mcp --home <home> --port <port>`. The full Agent workflow is owned by the backend's runtime guide.
 
@@ -14,11 +14,38 @@ This crate detects supported Agent hosts and manages the files and host configur
 
 ## Agent integrations
 
-Antigravity and Antigravity CLI share a user-level MCP entry and Ossia Skill in `~/.gemini/config`. Restart the app or start a new CLI session to load changes.
+### Codex
 
-Claude uses Desktop MCP configuration and a user-scoped Claude Code plugin. When enabled, synchronization adds newly detected Claude hosts. Quit and restart Desktop, or reload the Code plugin or start a new session after changes. Desktop hosts without a file reader can use existing scores and read the guide through MCP; creating source files and viewing exported images still require host file tools.
+Ossia registers a local marketplace and uses the Codex CLI to install `ossia@ossia-local`. The plugin bundles the MCP server configuration, Skill and score templates. Ossia checks that Codex has enabled the plugin and loaded its MCP server. Start a new session or restart Codex after changes.
 
-WorkBuddy hosts are discovered per configuration root and installed through the bundled `codebuddy` plugin CLI. `sync_managed` refreshes detected, managed integrations.
+### DeepSeek Harness
+
+Ossia uses the `dsh` CLI to add the local `ossia-dsh-plugin` bundle to the `desktop` profile. The bundle registers the MCP server and Skill. Its client can also insert a draft `/ossia` prompt with the score title and annotation count in the chat input. Start a new session or restart DeepSeek Harness after changes.
+
+### OpenCode CLI / Desktop
+
+Both clients share one MCP entry, Skill and custom `/ossia` command. Ossia looks for the configuration directory in `OPENCODE_CONFIG_DIR`, then `$XDG_CONFIG_HOME/opencode`, then `~/.config/opencode`. It edits `opencode.json` or `opencode.jsonc` in place, preserving comments and other settings. It keeps the existing MCP layout. For a new configuration, it uses `mcp.servers.ossia` when all detected clients run V2 and `mcp.ossia` otherwise.
+
+Ossia installs `skills/ossia/SKILL.md` and `commands/ossia.md`. If you explicitly overwrite a command defined in `command/ossia.md` or inline in JSON, Ossia keeps that location. Resolve duplicate definitions before connecting. Start a new session or restart OpenCode, then try `/ossia List my scores`.
+
+### Antigravity CLI / Desktop
+
+Both clients read the same files under `~/.gemini/config`. Ossia adds `mcpServers.ossia` to `mcp_config.json` and installs `skills/ossia/SKILL.md`. Restart the desktop app or start a new CLI session after changes.
+
+### Claude Code / Desktop
+
+One switch controls two separate installations. While the switch is on, `sync_managed` connects newly detected Claude clients.
+
+- **Claude Code** installs the user-scoped `ossia@ossia-claude` plugin from a local marketplace. The plugin includes the MCP configuration, Skill and score templates. Reload the plugin or start a new session after changes.
+- **Claude Desktop** uses only the `mcpServers.ossia` entry in `claude_desktop_config.json`. It can read the guide and work with existing scores through MCP. Creating source files and viewing exported images require host file tools. Fully quit and restart the app after changes.
+
+### WorkBuddy
+
+Each WorkBuddy configuration directory has its own connection and local marketplace. Ossia uses the bundled `codebuddy` CLI to install `ossia@ossia-workbuddy` with the MCP configuration, Skill and score templates. Restart WorkBuddy and start a new task. Approve the Ossia MCP connector before first use.
+
+### Pi
+
+Pi must support built-in MCP configuration through `mcp.json`. Ossia checks `pi mcp --help` before installation and reports that an update is required if the feature is missing. It adds `mcpServers.ossia` to `mcp.json` and installs `skills/ossia/SKILL.md` under `PI_CODING_AGENT_DIR` (default `~/.pi/agent`). Run `/reload` in the current session or start a new one.
 
 ## Checks
 
