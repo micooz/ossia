@@ -14,7 +14,7 @@ async fn debug_build_cannot_install_a_staged_download() {
         version: "0.2.0".into(),
     });
     let result = service
-        .install("0.2.0", async {
+        .install("0.2.0", dir.path(), async {
             panic!("debug build must not stop the backend")
         })
         .await;
@@ -40,7 +40,7 @@ fn finish_on_quit_discards_an_unused_download() {
 
     service.finish_on_quit();
 
-    assert!(service.staged().is_none());
+    assert!(service.staged_version().is_none());
     assert!(!dir.path().exists());
 }
 
@@ -183,4 +183,53 @@ async fn cancelling_stalled_downloads_cleans_up_and_allows_switching_source() {
         );
         server.join().unwrap();
     }
+}
+
+#[test]
+fn startup_notes_must_match_the_selected_source() {
+    let home = tempfile::tempdir().unwrap();
+    let path = super::notes::notes_path(home.path());
+    let cache = super::NotesCache {
+        channel: Some(UpdateChannel::Stable),
+        source: Some(UpdateSource::Ossia),
+        releases: vec![ossia_types::ReleaseNote {
+            version: "1.2.3".into(),
+            body: "mirror notes".into(),
+        }],
+        ..Default::default()
+    };
+    super::notes::save(&path, &cache).unwrap();
+    let mut preferences = ossia_types::UiPreferences {
+        update_channel: UpdateChannelPreference::Stable,
+        ..Default::default()
+    };
+    let service = UpdateService::new(home.path(), &preferences);
+    assert!(service.snapshot().notes.is_none());
+    preferences.update_source = UpdateSource::Ossia;
+    let service = UpdateService::new(home.path(), &preferences);
+    assert_eq!(service.snapshot().source, UpdateSource::Ossia);
+    assert!(service.snapshot().notes.is_some());
+    assert!(service.set_source(UpdateSource::Github).notes.is_none());
+    preferences.update_channel = UpdateChannelPreference::Beta;
+    let service = UpdateService::new(home.path(), &preferences);
+    assert_eq!(service.snapshot().channel, UpdateChannel::Beta);
+    assert!(service.snapshot().notes.is_none());
+}
+
+#[test]
+fn withdrawn_release_cannot_be_installed_after_an_empty_feed() {
+    let service = UpdateService::for_build("http://127.0.0.1:9", "micooz/ossia", "v0.1.0");
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("update.zip");
+    fs::write(&path, b"verified").unwrap();
+    *service.staged.lock().unwrap() = Some(Staged {
+        path: path.clone(),
+        version: "0.2.0".into(),
+    });
+    service.snapshot.lock().unwrap().latest = Some("0.2.0".into());
+    let settled = service.settle_nothing(UpdateChannel::Stable);
+    assert_eq!(settled.state, UpdateState::NoRelease);
+    assert!(!settled.staged);
+    assert!(settled.latest.is_none());
+    assert!(!path.exists());
 }

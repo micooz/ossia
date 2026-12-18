@@ -1,4 +1,4 @@
-//! Installing a verified download and handing it back to the caller.
+//! Claim a verified package and arrange the platform-specific restart.
 
 use super::*;
 use crate::update::install::{self, Installation};
@@ -8,7 +8,7 @@ use std::future::Future;
 pub enum InstallOutcome {
     NotStarted(UpdateSnapshot),
     Failed(UpdateSnapshot),
-    Completed(UpdateSnapshot, Installation),
+    Exit(UpdateSnapshot),
 }
 
 impl UpdateService {
@@ -16,9 +16,10 @@ impl UpdateService {
     pub async fn install(
         &self,
         confirmed_version: &str,
+        home: &Path,
         stop_backend: impl Future<Output = Result<()>>,
     ) -> InstallOutcome {
-        self.install_with(confirmed_version, stop_backend, |staged| {
+        self.install_with(confirmed_version, home, stop_backend, |staged| {
             let installation = install::prepare()?;
             installation.apply(staged, true)?;
             Ok(installation)
@@ -29,6 +30,7 @@ impl UpdateService {
     async fn install_with(
         &self,
         confirmed_version: &str,
+        home: &Path,
         stop_backend: impl Future<Output = Result<()>>,
         apply: impl FnOnce(&Path) -> Result<Installation> + Send + 'static,
     ) -> InstallOutcome {
@@ -38,10 +40,10 @@ impl UpdateService {
         };
         // Claim the confirmed package before interrupting running jobs.
         if let Err(error) = stop_backend.await {
-            return self.settle_install(Ok(Err(error)));
+            return self.settle_install(home, Ok(Err(error)));
         }
         let outcome = tokio::task::spawn_blocking(move || apply(&staged)).await;
-        self.settle_install(outcome)
+        self.settle_install(home, outcome)
     }
 
     fn begin_install(
@@ -53,61 +55,66 @@ impl UpdateService {
             self.set(failed.clone());
             return Err(Box::new(InstallOutcome::Failed(failed)));
         }
-        if !self.begin_with(true) {
+        // A check may have announced a new version while we waited for the
+        // runtime lock, even if the old package is still on disk.
+        let mut snapshot = self.snapshot.lock().unwrap();
+        if snapshot.state != UpdateState::Ready
+            || snapshot.error.is_some()
+            || snapshot.latest.as_deref() != Some(confirmed_version)
+        {
+            drop(snapshot);
             return Err(Box::new(InstallOutcome::NotStarted(self.snapshot())));
         }
-        // The staged package can change while waiting for the runtime lock.
         let staged = self.staged.lock().unwrap().clone();
-        let Some(staged) = staged else {
-            self.clear_installing();
-            let failed = self.fail(&Error::other("no downloaded update to install"));
+        let Some(staged) = staged.filter(|package| package.version == confirmed_version) else {
+            drop(snapshot);
+            let failed = self.fail(&Error::other("no matching downloaded update to install"));
             self.set(failed.clone());
             return Err(Box::new(InstallOutcome::Failed(failed)));
         };
-        if staged.version != confirmed_version {
-            self.clear_installing();
-            self.set(UpdateSnapshot {
-                state: UpdateState::Ready,
-                latest: Some(staged.version),
-                ..self.base_snapshot()
-            });
-            return Err(Box::new(InstallOutcome::NotStarted(self.snapshot())));
-        }
-        self.set(UpdateSnapshot {
-            state: UpdateState::Installing,
-            error: None,
-            ..self.base_snapshot()
-        });
+        self.installing.store(true, Ordering::SeqCst);
+        snapshot.state = UpdateState::Installing;
+        drop(snapshot);
+        self.notify();
         Ok(staged.path)
     }
 
     fn settle_install(
         &self,
+        home: &Path,
         outcome: std::result::Result<Result<Installation>, tokio::task::JoinError>,
     ) -> InstallOutcome {
-        self.clear_installing();
-        match outcome {
+        let result = match outcome {
             Ok(Ok(installation)) => {
-                ossia_backend::diagnostics::event(
-                    "info",
-                    "update.installed",
-                    serde_json::json!({"phase":"install"}),
-                );
-                if !cfg!(target_os = "windows") {
-                    if let Some(dir) = self
-                        .staged()
-                        .and_then(|path| path.parent().map(Path::to_path_buf))
-                    {
-                        let _ = std::fs::remove_dir_all(dir);
+                // NSIS owns the file after spawn. Only macOS has already replaced the app.
+                if matches!(installation, Installation::Windows) {
+                    self.staged.lock().unwrap().take();
+                    ossia_backend::diagnostics::event(
+                        "info",
+                        "update.installer_started",
+                        serde_json::json!({"phase":"install"}),
+                    );
+                } else {
+                    self.discard_staged();
+                    ossia_backend::diagnostics::event(
+                        "info",
+                        "update.installed",
+                        serde_json::json!({"phase":"install"}),
+                    );
+                }
+                match installation.relaunch(home) {
+                    Ok(()) => InstallOutcome::Exit(self.snapshot()),
+                    Err(error) => {
+                        let failed = UpdateSnapshot {
+                            state: UpdateState::RestartRequired,
+                            latest: None,
+                            error: Some(format!("the update is installed but could not be started ({error}). Quit and start Ossia again")),
+                            ..self.base_snapshot()
+                        };
+                        self.set(failed.clone());
+                        InstallOutcome::Failed(failed)
                     }
                 }
-                *self.staged.lock().unwrap() = None;
-                self.set(UpdateSnapshot {
-                    state: UpdateState::Installing,
-                    error: None,
-                    ..self.base_snapshot()
-                });
-                InstallOutcome::Completed(self.snapshot(), installation)
             }
             failed => {
                 let error = match failed {
@@ -119,7 +126,9 @@ impl UpdateService {
                 self.set(failed.clone());
                 InstallOutcome::Failed(failed)
             }
-        }
+        };
+        self.clear_installing();
+        result
     }
 }
 

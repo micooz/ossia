@@ -142,12 +142,16 @@ pub(crate) fn start_update_schedule(app: tauri::AppHandle, management: Managemen
                     NextCheck::After(schedule::retry_delay(failures))
                 }
                 ScheduledCheck::Checked(snapshot) => {
-                    if snapshot.state == UpdateState::Error {
+                    if snapshot.error.is_some() {
                         failures = failures.saturating_add(1);
                     } else if !snapshot.state.in_flight() {
                         failures = 0;
                     }
-                    schedule::next_check(snapshot.state, snapshot.channel, failures)
+                    if snapshot.state == UpdateState::Ready && snapshot.error.is_some() {
+                        NextCheck::After(schedule::retry_delay(failures))
+                    } else {
+                        schedule::next_check(snapshot.state, snapshot.channel, failures)
+                    }
                 }
             };
             match next {
@@ -274,7 +278,7 @@ pub(crate) async fn update_apply(
     }
     let mut was_running = false;
     let outcome = service
-        .install(&confirmed_version, async {
+        .install(&confirmed_version, &config.home, async {
             if ipc::connect(&config.home).await.is_ok() {
                 match crate::runtime::stop_runtime(&config).await {
                     Ok(()) => {}
@@ -286,41 +290,26 @@ pub(crate) async fn update_apply(
             Ok(())
         })
         .await;
-    let quitting = state.quit.stopping();
-    let restart = || {
-        let config = config.clone();
-        async move {
-            if was_running && !quitting {
-                let executable = std::env::current_exe().map_err(storage)?;
-                let result =
-                    server::ensure_runtime_owned(&config, &executable, std::process::id()).await;
+    match outcome {
+        InstallOutcome::Exit(snapshot) => {
+            state.quit.approve_update();
+            app.exit(0);
+            Ok(snapshot)
+        }
+        InstallOutcome::NotStarted(snapshot) | InstallOutcome::Failed(snapshot) => {
+            // Recovery must never replace the install or manual restart message.
+            if was_running && !state.quit.stopping() {
+                let result = async {
+                    let executable = std::env::current_exe().map_err(storage)?;
+                    server::ensure_runtime_owned(&config, &executable, std::process::id()).await
+                }
+                .await;
                 ossia_backend::diagnostics::event(
                     if result.is_ok() { "info" } else { "warn" },
                     "update.backend_restart",
                     serde_json::json!({"success":result.is_ok(),"errorCode":result.as_ref().err().map(|error| error.code)}),
                 );
             }
-            Ok::<_, AppError>(())
-        }
-    };
-    match outcome {
-        InstallOutcome::Completed(snapshot, installation) => {
-            if let Err(error) = installation.relaunch(&config.home) {
-                restart().await?;
-                return Ok(UpdateSnapshot {
-                    state: UpdateState::Error,
-                    error: Some(format!(
-                        "the update is in place but could not be started ({error}); quit and start Ossia again"
-                    )),
-                    ..snapshot
-                });
-            }
-            state.quit.approve_update();
-            app.exit(0);
-            Ok(snapshot)
-        }
-        InstallOutcome::NotStarted(snapshot) | InstallOutcome::Failed(snapshot) => {
-            restart().await?;
             Ok(snapshot)
         }
     }

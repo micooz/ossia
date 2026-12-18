@@ -18,29 +18,35 @@ pub mod version;
 pub use service::{InstallOutcome, UpdateService};
 
 #[derive(Debug)]
-pub struct Error(String);
+pub enum Error {
+    GithubAuth,
+    Other(String),
+}
 
 impl Error {
     pub fn other(message: impl Into<String>) -> Self {
-        Self(message.into())
+        Self::Other(message.into())
     }
 }
 
 impl fmt::Display for Error {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
-        formatter.write_str(&self.0)
+        match self {
+            Self::GithubAuth => formatter.write_str("GitHub rejected the configured token (HTTP 401). Replace or remove it and try again."),
+            Self::Other(message) => formatter.write_str(message),
+        }
     }
 }
 
 impl From<io::Error> for Error {
     fn from(error: io::Error) -> Self {
-        Self(error.to_string())
+        Self::other(error.to_string())
     }
 }
 
 impl From<serde_json::Error> for Error {
     fn from(error: serde_json::Error) -> Self {
-        Self(error.to_string())
+        Self::other(error.to_string())
     }
 }
 

@@ -4,7 +4,9 @@ use super::super::{Error, Result};
 use std::process::Command;
 
 pub fn installer_args(restart: bool, current_args: &[String]) -> String {
-    let mut args = String::from("/S /UPDATE");
+    // Passive mode skips the wizard but keeps NSIS errors visible if Restart
+    // Manager cannot close a process using the installed executable.
+    let mut args = String::from("/P /UPDATE");
     if restart {
         args.push_str(" /R");
         if !current_args.is_empty() {
@@ -46,3 +48,7 @@ pub fn install(staged: &std::path::Path, restart: bool) -> Result<()> {
     })?;
     Ok(())
 }
+
+#[cfg(test)]
+#[path = "../../../tests/update/install/windows.rs"]
+mod tests;

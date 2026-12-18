@@ -18,8 +18,8 @@ pub(crate) enum NextCheck {
 
 pub(crate) fn next_check(state: UpdateState, channel: UpdateChannel, failures: u32) -> NextCheck {
     match state {
-        UpdateState::Source => NextCheck::Stop,
-        UpdateState::Error => NextCheck::After(retry_delay(failures)),
+        UpdateState::Source | UpdateState::RestartRequired => NextCheck::Stop,
+        UpdateState::Error | UpdateState::AuthRequired => NextCheck::After(retry_delay(failures)),
         state if state.in_flight() => NextCheck::After(RETRY_BASE),
         _ => NextCheck::After(interval(channel)),
     }

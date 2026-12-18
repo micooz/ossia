@@ -116,3 +116,7 @@ fn loopback(url: &Url) -> bool {
                 .is_ok_and(|address| address.is_loopback())
     })
 }
+
+#[cfg(test)]
+#[path = "../../tests/update/fetch.rs"]
+mod tests;

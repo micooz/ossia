@@ -147,45 +147,44 @@ pub fn run(config: Result<server::Config>, show_main_window: bool) {
             return;
         }
     }
-    let initial_preferences = match &config {
-        Ok(config) => preferences::initialize(config),
-        Err(error) => Err(error.clone()),
+    let startup = config.as_ref().map_err(Clone::clone).and_then(|config| {
+        let preferences = preferences::initialize(config)?;
+        let args = preferences::autostart_args(config)?;
+        let update = update::UpdateService::new(&config.home, &preferences);
+        Ok((preferences, args, update))
+    });
+    let (initial_preferences, autostart_args, update) = match startup {
+        Ok(startup) => startup,
+        Err(error) => {
+            startup_failed(
+                if config.is_ok() {
+                    "preferences"
+                } else {
+                    "configuration"
+                },
+                error.code,
+            );
+            let preferences_path = config
+                .as_ref()
+                .ok()
+                .map(|config| config.home.join("preferences.json"));
+            show_startup_error(&error.to_string(), preferences_path.as_deref());
+            return;
+        }
     };
-    if let Err(error) = &initial_preferences {
-        startup_failed(
-            if config.is_ok() {
-                "preferences"
-            } else {
-                "configuration"
-            },
-            error.code,
-        );
-        let preferences_path = config
-            .as_ref()
-            .ok()
-            .map(|config| config.home.join("preferences.json"));
-        show_startup_error(&error.to_string(), preferences_path.as_deref());
-        return;
-    }
-    let autostart_args = match &config {
-        Ok(config) => preferences::autostart_args(config),
-        Err(_) => Vec::new(),
-    };
-    let update = config
-        .as_ref()
-        .ok()
-        .map(|config| update::UpdateService::new(&config.home));
     let management = Management {
         config: config.clone(),
         runtime_lock: Arc::new(tokio::sync::Mutex::new(())),
         preferences_lock: Arc::new(Mutex::new(())),
         quit: QuitState::new(),
-        update,
+        update: Some(update),
         models: model_install::Installers::default(),
         sounds: sounds::Manager::default(),
     };
-    if let (Ok(config), Ok(preferences)) = (&config, &initial_preferences) {
-        management.models.initialize(&config.home, preferences);
+    if let Ok(config) = &config {
+        management
+            .models
+            .initialize(&config.home, &initial_preferences);
     }
     let autostart = tauri_plugin_autostart::Builder::new()
         .app_name(if cfg!(debug_assertions) {
@@ -202,7 +201,7 @@ pub fn run(config: Result<server::Config>, show_main_window: bool) {
     let app = builder
         .setup(move |app| {
             preferences::refresh_autostart(app.handle()).inspect_err(|e| startup_failed("autostart", e.code))?;
-            let preferences = initial_preferences.clone()?;
+            let preferences = initial_preferences;
             let language = preferences::language(&preferences);
             runtime::start_runtime(app.handle().clone(), config.clone(), management.clone());
             window::create(

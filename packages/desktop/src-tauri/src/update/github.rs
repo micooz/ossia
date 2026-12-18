@@ -119,6 +119,9 @@ fn releases_page(
         .send()
         .map_err(|error| Error::other(format!("update feed: {error}")))?;
     let status = response.status().as_u16();
+    if status == 401 && token.is_some() {
+        return Err(Error::GithubAuth);
+    }
     let headers = response.headers().clone();
     let body = read_body(&mut response)?;
     if !(200..300).contains(&status) {
@@ -165,23 +168,29 @@ pub fn describe_failure(status: u16, headers: &reqwest::header::HeaderMap, body:
     let remaining = headers
         .get("x-ratelimit-remaining")
         .and_then(|value| value.to_str().ok());
-    let reset = headers
-        .get("x-ratelimit-reset")
+    let retry_after = headers
+        .get("retry-after")
         .and_then(|value| value.to_str().ok())
         .and_then(|value| value.parse::<u64>().ok());
-    if matches!(status, 403 | 429) && remaining == Some("0") {
-        let wait = reset.map_or_else(
+    if status == 429 || (status == 403 && (remaining == Some("0") || retry_after.is_some())) {
+        let delay = retry_after.or_else(|| {
+            let reset = headers
+                .get("x-ratelimit-reset")?
+                .to_str()
+                .ok()?
+                .parse::<u64>()
+                .ok()?;
+            let now = std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .ok()?
+                .as_secs();
+            Some(reset.saturating_sub(now))
+        });
+        let wait = delay.map_or_else(
             || "later".to_string(),
-            |reset| {
-                let now = std::time::SystemTime::now()
-                    .duration_since(std::time::UNIX_EPOCH)
-                    .map(|since| since.as_secs())
-                    .unwrap_or(0);
-                let minutes = reset.saturating_sub(now).div_ceil(60);
-                format!("in about {minutes} minute(s)")
-            },
+            |seconds| format!("in about {} minute(s)", seconds.div_ceil(60).max(1)),
         );
-        return format!("GitHub rate limit reached; try again {wait}");
+        return format!("GitHub rate limit reached. Retry {wait}, configure a GitHub token or switch to the Ossia source.");
     }
     match (status, message) {
         (401 | 403 | 404, _) => format!(

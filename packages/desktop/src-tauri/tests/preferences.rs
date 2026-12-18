@@ -31,7 +31,7 @@ fn autostart_args_preserve_runtime_configuration() {
         public_url: Some("http://ossia.test:3212".into()),
     };
     assert_eq!(
-        autostart_args(&config),
+        autostart_args(&config).unwrap(),
         [
             "--home",
             "/tmp/ossia home",
@@ -65,7 +65,7 @@ fn autostart_args_hide_verbatim_windows_paths() {
         listen: None,
         public_url: None,
     };
-    let args = autostart_args(&config);
+    let args = autostart_args(&config).unwrap();
 
     assert_eq!(
         args,
@@ -107,4 +107,23 @@ fn tray_action_values_round_trip() {
     for action in [TrayClickAction::Menu, TrayClickAction::Window] {
         assert_eq!(action_from_value(action_value(action)), action);
     }
+}
+
+#[cfg(any(target_os = "macos", windows))]
+#[test]
+fn autostart_leaves_bundled_resources_to_the_next_executable() {
+    let exe = std::env::current_exe().unwrap();
+    let root = exe.parent().unwrap();
+    let config = server::Config {
+        home: root.join("data"),
+        port: 3212,
+        engine_root: root.join("engine"),
+        docs_root: root.join("docs/lilypond/2.26.0"),
+        static_dir: Some(root.join("ui")),
+        dev_origin: None,
+        listen: None,
+        public_url: None,
+    };
+    let args = autostart_args(&config).unwrap();
+    assert_eq!(args, ["--home", &path_text(&config.home), "--port", "3212"]);
 }

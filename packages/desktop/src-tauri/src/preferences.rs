@@ -163,22 +163,19 @@ pub fn set_autostart<R: tauri::Runtime>(app: &tauri::AppHandle<R>, enabled: bool
         .map_err(|error| AppError::new(ErrorCode::StorageError, error.to_string()))
 }
 
-/// Startup flags preserve the selected data root and bundled resources.
-pub fn autostart_args(config: &server::Config) -> Vec<String> {
+/// Preserve the data root and explicit overrides while allowing packaged resources to move.
+pub fn autostart_args(config: &server::Config) -> Result<Vec<String>> {
     let mut args = vec![
         "--home".into(),
         path_text(&config.home),
         "--port".into(),
         config.port.to_string(),
-        "--engine-root".into(),
-        path_text(&config.engine_root),
-        "--docs-root".into(),
-        path_text(&config.docs_root),
     ];
-    if let Some(static_dir) = &config.static_dir {
-        args.push("--static-dir".into());
-        args.push(path_text(static_dir));
-    }
+    let executable = std::env::current_exe().map_err(crate::storage)?;
+    args.extend(ossia_backend::cli::resource_override_args(
+        config,
+        &executable,
+    )?);
     if let Some(origin) = &config.dev_origin {
         args.push("--dev-origin".into());
         args.push(origin.clone());
@@ -191,7 +188,7 @@ pub fn autostart_args(config: &server::Config) -> Vec<String> {
         args.push("--public-url".into());
         args.push(public_url.clone());
     }
-    args
+    Ok(args)
 }
 
 pub fn show_on_startup(action: StartupAction, show_main_window: bool) -> bool {

@@ -580,7 +580,7 @@ fn ossia_feed_rejects_unknown_schema_and_wrong_target() {
 fn platform_install_arguments_and_quotes_are_stable() {
     assert_eq!(
         install::windows::installer_args(true, &["--home".into(), "C:\\My Ossia".into()]),
-        "/S /UPDATE /R /ARGS --home \"C:\\My Ossia\""
+        "/P /UPDATE /R /ARGS --home \"C:\\My Ossia\""
     );
     assert_eq!(install::sh_quote("a b'c"), "'a b'\\''c'");
     let script = install::relaunch_script(
@@ -614,4 +614,93 @@ fn invalid_release_tags_fail_the_check() {
     )
     .unwrap_err();
     assert!(error.to_string().contains("invalid release tag"));
+}
+
+#[tokio::test]
+async fn failed_stable_check_cannot_offer_an_older_release_to_a_beta_build() {
+    let mock = Mock::start(Arc::new(|_, _| {
+        MockResponse::json(r#"[{"tag_name":"v0.3.11","body":"stable","assets":[]}]"#)
+    }));
+    let service = UpdateService::for_build(&mock.base, "micooz/ossia", "v0.4.0-beta.1");
+    service.set_channel(UpdateChannelPreference::Stable);
+    let check = || service.check(UpdateSource::Github, None, UpdateChannel::Stable, false);
+    assert_eq!(check().await.state, UpdateState::Latest);
+    drop(mock);
+    let failed = check().await;
+    assert_eq!(failed.state, UpdateState::Error);
+    assert_eq!(failed.latest, None);
+}
+
+#[tokio::test]
+async fn manual_checks_show_the_new_target_without_downloading_it_or_installing_the_old_one() {
+    let asset = Mock::start(Arc::new(|_, _| MockResponse::text("test")));
+    let url = format!("{}/asset", asset.base);
+    let advanced = Arc::new(AtomicBool::new(false));
+    let newer = advanced.clone();
+    let mock = Mock::start(Arc::new(move |_, _| {
+        let tag = if newer.load(Ordering::SeqCst) {
+            "v0.3.0"
+        } else {
+            "v0.2.0"
+        };
+        let body = serde_json::json!([{
+            "tag_name": tag, "body": tag,
+            "assets": [{
+                "name": super::target::current().unwrap().asset_name(),
+                "url": url, "size": 4,
+                "digest": "sha256:9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+            }]
+        }]);
+        MockResponse::json(body.to_string())
+    }));
+    let service = UpdateService::for_build(&mock.base, "micooz/ossia", "v0.1.0");
+    let check = |auto| service.check(UpdateSource::Github, None, UpdateChannel::Stable, auto);
+    assert_eq!(check(true).await.state, UpdateState::Ready);
+    advanced.store(true, Ordering::SeqCst);
+    let new = check(false).await;
+    assert_eq!(new.state, UpdateState::Found);
+    assert_eq!(new.latest.as_deref(), Some("0.3.0"));
+    assert_eq!(new.notes.unwrap().to, "0.3.0");
+    assert!(!new.staged);
+    let stale = service
+        .install("0.2.0", std::path::Path::new("."), async {
+            panic!("a delayed install must not stop the backend after a new target is announced")
+        })
+        .await;
+    assert!(matches!(stale, super::InstallOutcome::NotStarted(_)));
+    advanced.store(false, Ordering::SeqCst);
+    assert_eq!(check(false).await.state, UpdateState::Ready);
+    advanced.store(true, Ordering::SeqCst);
+    let apply =
+        |tag| service.check_for_apply(UpdateSource::Github, None, UpdateChannel::Stable, tag);
+    assert_eq!(apply("0.2.0").await.state, UpdateState::Found);
+    assert_eq!(asset.hits().len(), 1);
+    assert_eq!(apply("0.3.0").await.state, UpdateState::Ready);
+    assert_eq!(service.snapshot().latest.as_deref(), Some("0.3.0"));
+    assert_eq!(asset.hits().len(), 2);
+    service.finish_on_quit();
+}
+
+#[tokio::test]
+async fn github_credential_errors_clear_on_token_change_but_limits_do_not_require_auth() {
+    let mock = Mock::start(Arc::new(|_, token| {
+        let mut response = MockResponse::text("denied");
+        response.status = if token.is_some() { 401 } else { 403 };
+        if token.is_none() {
+            response
+                .headers
+                .push(("x-ratelimit-remaining".into(), "0".into()));
+            response.headers.push(("retry-after".into(), "90".into()));
+        }
+        response
+    }));
+    let service = UpdateService::for_build(&mock.base, "micooz/ossia", "v0.1.0");
+    let check = |token| service.check(UpdateSource::Github, token, UpdateChannel::Stable, false);
+    let rejected = check(Some("invalid")).await;
+    assert_eq!(rejected.state, UpdateState::AuthRequired);
+    assert_eq!(service.clear_token_requirement().state, UpdateState::Idle);
+    let limited = check(None).await;
+    assert_eq!(limited.state, UpdateState::Error);
+    assert!(limited.error.unwrap().contains("2 minute"));
+    assert_eq!(mock.hits().len(), 2);
 }

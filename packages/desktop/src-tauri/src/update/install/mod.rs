@@ -82,10 +82,11 @@ pub fn sh_quote(value: &str) -> String {
 }
 
 pub fn windows_quote(value: &str) -> String {
+    // NSIS GetOptions treats an unquoted slash as the next installer option.
     if !value.is_empty()
         && !value
             .bytes()
-            .any(|byte| matches!(byte, b' ' | b'\t' | b'"'))
+            .any(|byte| matches!(byte, b' ' | b'\t' | b'"' | b'/'))
     {
         return value.to_string();
     }

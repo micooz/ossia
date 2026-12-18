@@ -42,11 +42,15 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 sys-locale = { version = "0.3", optional = true }
 tokio = { version = "1", features = ["sync", "time", "io-util"], optional = true }
-futures-util = { version = "0.3.34", default-features = false, features = ["alloc"], optional = true }
+futures-util = { version = "0.3.34", default-features = false, features = [
+  "alloc",
+], optional = true }
 fs2 = { version = "0.4", optional = true }
 interprocess = { version = "2", features = ["tokio"], optional = true }
 reqwest = { version = "0.13", default-features = false, features = [
   "blocking",
+  "system-proxy",
+  "socks",
   "rustls",
 ], optional = true }
 semver = { version = "1", optional = true }

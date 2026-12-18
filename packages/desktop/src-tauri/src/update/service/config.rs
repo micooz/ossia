@@ -6,7 +6,10 @@ impl UpdateService {
     pub fn set_source(&self, source: UpdateSource) -> UpdateSnapshot {
         let changed = {
             let mut snapshot = self.snapshot.lock().unwrap();
-            if snapshot.source == source || snapshot.state.in_flight() {
+            if snapshot.source == source
+                || snapshot.state.in_flight()
+                || snapshot.state == UpdateState::RestartRequired
+            {
                 false
             } else {
                 snapshot.source = source;
@@ -31,7 +34,10 @@ impl UpdateService {
         let channel = version::effective_channel(preference, &self.build);
         let changed = {
             let mut snapshot = self.snapshot.lock().unwrap();
-            if snapshot.channel == channel || snapshot.state.in_flight() {
+            if snapshot.channel == channel
+                || snapshot.state.in_flight()
+                || snapshot.state == UpdateState::RestartRequired
+            {
                 false
             } else {
                 snapshot.channel = channel;
@@ -58,9 +64,6 @@ impl UpdateService {
     }
 
     pub fn clear_token_requirement(&self) -> UpdateSnapshot {
-        if !self.is_updatable() {
-            return self.snapshot();
-        }
         let mut snapshot = self.snapshot.lock().unwrap();
         if snapshot.state.in_flight() {
             drop(snapshot);

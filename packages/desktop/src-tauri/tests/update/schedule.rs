@@ -53,3 +53,15 @@ fn source_builds_stop_the_scheduler() {
         NextCheck::Stop
     );
 }
+
+#[test]
+fn manual_restart_stops_checks_while_auth_errors_back_off() {
+    assert_eq!(
+        next_check(UpdateState::RestartRequired, UpdateChannel::Stable, 1),
+        NextCheck::Stop
+    );
+    assert_eq!(
+        next_check(UpdateState::AuthRequired, UpdateChannel::Beta, 2),
+        NextCheck::After(2 * HOUR)
+    );
+}

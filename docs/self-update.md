@@ -15,6 +15,12 @@ when the GitHub source is selected. The token is stored in
 `<data-directory>/preferences.json` and is never returned to the UI. The
 management window shows only a masked suffix.
 
+The desktop client uses HTTP and HTTPS proxy environment variables and the
+native proxy settings on macOS and Windows. SOCKS proxies are supported.
+GitHub can rate-limit anonymous checks on a shared connection. Wait for the
+indicated retry time, set a token, or choose the Ossia source in About.
+If GitHub rejects a configured token, replace or remove it before retrying.
+
 When configured, the token is sent only to `https://api.github.com`. GitHub
 release assets are requested through the asset API; the signed redirect is
 followed without the token. The Ossia source never sends an authorization
@@ -59,6 +65,9 @@ Only **Update** in the dialog confirms installation. Ossia rechecks the feed,
 downloads and verifies the package if needed, then installs and restarts.
 If the target version changes, Ossia shows the new release notes and waits
 for another confirmation.
+With automatic downloads off, checks still announce a newer release even
+when an older package has already been verified. Only a package matching the
+current target is marked ready. An empty feed clears the staged package.
 
 In debug builds, **Update** in the release notes displays a notice and leaves
 the dialog open. It does not check, download or install anything. **Download
@@ -100,24 +109,30 @@ matching checksum entry is an error.
 - macOS: `ditto` extracts the ZIP into `.ossia-update` beside the `.app`, then
   swaps the bundle and restores the old bundle if the new one cannot be moved
   into place.
-- Windows: the staged NSIS installer starts with `/S /UPDATE`; a manual update
-  adds `/R` and preserves arguments with `/ARGS`.
+- Windows: Ossia hands the verified installer off to NSIS in passive mode
+  (`/P /UPDATE /R`) and exits. NSIS displays progress and any errors closing
+  processes that hold the executable open. On success it restarts Ossia with
+  the original arguments passed through `/ARGS`.
 
 Before an install, Ossia stops the local backend and cancels running tasks;
 uncommitted source files are preserved. The updater waits for the library lock
 to be released before installing. If an existing backend owns an older model
 layout at desktop startup, Ossia waits for its active jobs and requests a stop
-before migrating the model files. A failed install restarts the backend if it
-was running before. A successful install schedules the new executable with
-the original arguments and exits. The relaunch log is
+before migrating the model files. If installation or handoff fails while the
+desktop is still running, it attempts to restore a previously running backend.
+
+On macOS a separate process group waits for the old app to exit and starts the
+new executable with the original arguments. If Ossia cannot schedule the
+restart after replacing the bundle, About asks the user to quit and reopen
+Ossia. Further checks and installations stop until then. The relaunch log is
 `<data-directory>/logs/relaunch.log`. Before a relaunch, the file is cleared
 if it has reached 5 MiB; output from that relaunch may exceed the threshold.
 It contains process output and does not have the structured log's field filtering.
 
 ## Release notes
 
-The cache is `<data-directory>/update/releases.json`. It retains the current
-source's recent release bodies and selects the range from the installed version
+The cache is `<data-directory>/update/releases.json`. Startup loads cached notes
+only for the selected source and channel. Ossia selects the range from the installed version
 to the target, capped at five releases. Source and debug builds show the newest
 five visible releases. On-demand note checks in debug builds include prereleases
 even when the saved channel is stable. Opening the dialog loads missing notes
@@ -147,9 +162,9 @@ Only the `management` window has these commands:
 
 Snapshots are emitted on `ossia://update`. The states are `idle`, `checking`,
 `auth_required`, `latest`, `source`, `no_release`, `found`, `downloading`,
-`ready`, `installing`, and `error`.
+`ready`, `installing`, `restart_required`, and `error`.
 
 ## Limits
 
-There is no resumable download or embedded release credential. macOS and
+Ossia ships without an embedded release credential. macOS and
 Windows packages are unsigned; Gatekeeper or SmartScreen may still warn.

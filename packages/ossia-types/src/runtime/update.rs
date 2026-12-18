@@ -16,6 +16,7 @@ pub enum UpdateState {
     Downloading,
     Ready,
     Installing,
+    RestartRequired,
     Error,
 }
 

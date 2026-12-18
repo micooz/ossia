@@ -8,7 +8,8 @@ use super::{
     target, version, Error, Result,
 };
 use ossia_types::{
-    UpdateChannel, UpdateChannelPreference, UpdateSnapshot, UpdateSource, UpdateState,
+    UiPreferences, UpdateChannel, UpdateChannelPreference, UpdateSnapshot, UpdateSource,
+    UpdateState,
 };
 use std::{
     path::{Path, PathBuf},
@@ -53,7 +54,6 @@ pub struct UpdateService {
     build: Arc<str>,
     notes_path: Arc<PathBuf>,
     status_home: Option<Arc<PathBuf>>,
-    notes_cache: Arc<Mutex<NotesCache>>,
     release: Arc<Mutex<Option<Release>>>,
     staged: Arc<Mutex<Option<Staged>>>,
     download: Arc<Mutex<Option<ActiveDownload>>>,
@@ -64,7 +64,7 @@ pub struct UpdateService {
 }
 
 impl UpdateService {
-    pub fn new(home: &Path) -> Self {
+    pub fn new(home: &Path, preferences: &UiPreferences) -> Self {
         let notes_path = notes::notes_path(home);
         let cache = notes::load(&notes_path).unwrap_or_else(|error| {
             eprintln!("ossia: cannot read update notes cache: {error}");
@@ -85,6 +85,7 @@ impl UpdateService {
             notes_path,
             cache,
             cfg!(debug_assertions),
+            preferences,
         );
         service.status_home = Some(Arc::new(home.to_owned()));
         service
@@ -115,6 +116,7 @@ impl UpdateService {
             notes_path,
             NotesCache::default(),
             debug_build,
+            &UiPreferences::default(),
         )
     }
 
@@ -124,10 +126,12 @@ impl UpdateService {
         notes_path: PathBuf,
         cache: NotesCache,
         debug_build: bool,
+        preferences: &UiPreferences,
     ) -> Self {
-        let channel = version::effective_channel(UpdateChannelPreference::Auto, build);
+        let channel = version::effective_channel(preferences.update_channel, build);
+        let source = preferences.update_source;
         let current = (!debug_build && version::is_released(build)).then_some(build);
-        let retained = if debug_build || cache.channel == Some(channel) {
+        let retained = if cache.source == Some(source) && cache.channel == Some(channel) {
             notes::select(&cache, current, None).map(Box::new)
         } else {
             None
@@ -137,7 +141,7 @@ impl UpdateService {
                 state: UpdateState::Idle,
                 is_debug_build: debug_build,
                 current: build.to_string(),
-                source: UpdateSource::Github,
+                source,
                 channel,
                 latest: None,
                 error: None,
@@ -151,7 +155,6 @@ impl UpdateService {
             build: Arc::from(build),
             notes_path: Arc::new(notes_path),
             status_home: None,
-            notes_cache: Arc::new(Mutex::new(cache)),
             release: Arc::new(Mutex::new(None)),
             staged: Arc::new(Mutex::new(None)),
             download: Arc::new(Mutex::new(None)),
@@ -172,7 +175,7 @@ impl UpdateService {
 
     pub fn snapshot(&self) -> UpdateSnapshot {
         let mut snapshot = self.snapshot.lock().unwrap().clone();
-        snapshot.staged = self.staged().is_some();
+        snapshot.staged = snapshot.latest.is_some() && snapshot.latest == self.staged_version();
         snapshot
     }
 
@@ -204,14 +207,6 @@ impl UpdateService {
         let _guard = self.install_settled.0.lock().unwrap();
         self.installing.store(false, Ordering::SeqCst);
         self.install_settled.1.notify_all();
-    }
-
-    pub fn staged(&self) -> Option<PathBuf> {
-        self.staged
-            .lock()
-            .unwrap()
-            .as_ref()
-            .map(|staged| staged.path.clone())
     }
 
     fn staged_version(&self) -> Option<String> {
@@ -291,15 +286,25 @@ impl UpdateService {
             "update.failed",
             serde_json::json!({"phase":phase,"errorCode":"update-failed"}),
         );
-        UpdateSnapshot {
-            state: UpdateState::Error,
-            error: Some(error.to_string()),
-            ..self.base_snapshot()
+        let mut snapshot = self.base_snapshot();
+        // A completed check can report a stable release behind the running beta.
+        // Only a genuine update may be retried from an error snapshot.
+        if !self.debug_build {
+            snapshot.latest = snapshot
+                .latest
+                .filter(|latest| version::is_newer(latest, &self.build));
         }
+        snapshot.state = if matches!(error, Error::GithubAuth) {
+            UpdateState::AuthRequired
+        } else {
+            UpdateState::Error
+        };
+        snapshot.error = Some(error.to_string());
+        snapshot
     }
 
     fn fail_check(&self, error: &Error) -> UpdateSnapshot {
-        if self.staged().is_some() {
+        if self.snapshot().staged && !matches!(error, Error::GithubAuth) {
             ossia_backend::diagnostics::event(
                 "warn",
                 "update.failed",
@@ -315,17 +320,10 @@ impl UpdateService {
     }
 
     fn begin(&self) -> bool {
-        self.begin_with(false)
-    }
-
-    fn begin_with(&self, installing: bool) -> bool {
         {
             let mut snapshot = self.snapshot.lock().unwrap();
-            if snapshot.state.in_flight() {
+            if snapshot.state.in_flight() || snapshot.state == UpdateState::RestartRequired {
                 return false;
-            }
-            if installing {
-                self.installing.store(true, Ordering::SeqCst);
             }
             snapshot.state = UpdateState::Checking;
             snapshot.error = None;
@@ -451,14 +449,7 @@ impl UpdateService {
                         NotesCache::default()
                     }
                 };
-                *self.notes_cache.lock().unwrap() = cache.clone();
-                self.settle(
-                    releases[0].clone(),
-                    &cache,
-                    channel,
-                    auto_download,
-                    notes_only,
-                )
+                self.settle(releases[0].clone(), &cache, channel, notes_only)
             }
             Ok(Err(error)) => self.fail_check(&error),
             Err(error) => self.fail_check(&Error::other(format!("update check: {error}"))),
@@ -491,17 +482,12 @@ impl UpdateService {
     }
 
     fn settle_nothing(&self, channel: UpdateChannel) -> UpdateSnapshot {
-        if self.staged().is_some() {
-            return UpdateSnapshot {
-                state: UpdateState::Ready,
-                channel,
-                error: None,
-                ..self.base_snapshot()
-            };
-        }
+        // An empty feed cannot confirm a previous download for installation.
+        self.discard_staged();
         *self.release.lock().unwrap() = None;
         UpdateSnapshot {
             state: UpdateState::NoRelease,
+            notes: None,
             channel,
             latest: None,
             error: None,
@@ -514,7 +500,6 @@ impl UpdateService {
         release: Release,
         cache: &NotesCache,
         channel: UpdateChannel,
-        auto_download: bool,
         notes_only: bool,
     ) -> UpdateSnapshot {
         let latest = release.version.clone();
@@ -529,36 +514,21 @@ impl UpdateService {
                 ..self.base_snapshot()
             };
         }
-        if let Some(downloaded) = self.staged_version() {
-            if version::is_newer(&downloaded, &latest) {
-                self.discard_staged();
-            } else if latest == downloaded || !auto_download {
-                return UpdateSnapshot {
-                    state: UpdateState::Ready,
-                    channel,
-                    latest: Some(if latest == downloaded {
-                        latest.clone()
-                    } else {
-                        downloaded.clone()
-                    }),
-                    error: None,
-                    notes: notes::select(
-                        cache,
-                        (!self.debug_build).then_some(current.as_str()),
-                        Some(&downloaded),
-                    )
-                    .map(Box::new)
-                    .or_else(|| self.snapshot().notes),
-                    ..self.base_snapshot()
-                };
-            } else {
-                self.discard_staged();
-            }
+        // Keep an older package until a replacement download actually begins,
+        // but never report it as ready for a different target.
+        let staged = self.staged_version();
+        if staged
+            .as_deref()
+            .is_some_and(|v| version::is_newer(v, &latest))
+        {
+            self.discard_staged();
         }
-        let state = if self.debug_build || version::is_newer(&latest, &current) {
-            UpdateState::Found
-        } else {
+        let state = if !self.debug_build && !version::is_newer(&latest, &current) {
             UpdateState::Latest
+        } else if staged.as_deref() == Some(&latest) {
+            UpdateState::Ready
+        } else {
+            UpdateState::Found
         };
         *self.release.lock().unwrap() = Some(release);
         UpdateSnapshot {
@@ -589,14 +559,14 @@ impl UpdateService {
             self.set(self.fail(&Error::other("no release to download yet")));
             return None;
         };
-        let previous = self.staged.lock().unwrap().take().map(|staged| staged.path);
-        let prepared = match stage::prepare(&release, target, token, previous.as_deref()) {
+        let prepared = match stage::prepare(&release, target, token) {
             Ok(prepared) => prepared,
             Err(error) => {
                 self.set(self.fail(&error));
                 return None;
             }
         };
+        self.discard_staged();
         Some(prepared)
     }
 

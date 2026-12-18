@@ -21,12 +21,7 @@ pub struct Download {
     pub token: Option<String>,
 }
 
-pub fn prepare(
-    release: &Release,
-    target: Target,
-    token: Option<&str>,
-    previous: Option<&Path>,
-) -> Result<Download> {
+pub fn prepare(release: &Release, target: Target, token: Option<&str>) -> Result<Download> {
     let asset = release
         .asset_for(target)
         .ok_or_else(|| {
@@ -38,9 +33,6 @@ pub fn prepare(
         })?
         .clone();
     let dir = std::env::temp_dir().join(format!("ossia-update-{}", uuid::Uuid::new_v4()));
-    if let Some(dir) = previous.and_then(Path::parent) {
-        let _ = std::fs::remove_dir_all(dir);
-    }
     std::fs::create_dir_all(&dir)?;
     Ok(Download {
         version: release.version.clone(),
