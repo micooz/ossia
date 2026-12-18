@@ -115,7 +115,7 @@ export const enUS = {
     'Logs are stored locally. Sharing them helps developers diagnose issues.',
   diagnosticsArchive: 'Diagnostic archive',
   diagnosticsArchiveDescription:
-    'Save the last 7 days of logs, system details, and model and sound status in a local ZIP file.',
+    'Export logs from the last 7 days and system information to a ZIP file.',
   exportDiagnostics: 'Export diagnostics',
   diagnosticsExported: 'Diagnostic archive saved',
   openLogDirectory: 'View logs',

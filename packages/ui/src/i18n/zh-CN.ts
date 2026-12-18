@@ -109,8 +109,7 @@ export const zhCN: Record<MessageKey, string> = {
   diagnosticLogs: '诊断日志',
   diagnosticLogsDescription: '日志保存在本地，提供日志有助于开发者排查问题。',
   diagnosticsArchive: '诊断包',
-  diagnosticsArchiveDescription:
-    '将最近 7 天的日志、运行环境、模型和音色状态保存为 ZIP 文件，仅保存在本机。',
+  diagnosticsArchiveDescription: '将最近 7 天的日志和运行环境信息导出为 ZIP 文件。',
   exportDiagnostics: '导出诊断包',
   diagnosticsExported: '诊断包已保存',
   openLogDirectory: '查看日志',
