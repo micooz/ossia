@@ -644,7 +644,7 @@ export const zhCN: Record<MessageKey, string> = {
   notConnected: '未连接',
   working: '处理中…',
   agentTitle: 'Agent 接入',
-  agentDescription: '将 Ossia 接入到受支持的 Agent 中',
+  agentDescription: '将 Ossia 接入到任意 Agent，之后便可在 Agent 输入框中通过 /ossia 指令使用。',
   supportedAgents: '点击以下 Agent 接入或取消接入',
   openDirectory: '打开数据目录',
   installAgent: '安装 {agent} 插件',

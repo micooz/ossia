@@ -667,7 +667,8 @@ export const enUS = {
   notConnected: 'Not connected',
   working: 'Working…',
   agentTitle: 'Agent integration',
-  agentDescription: 'Connect Ossia to supported Agents.',
+  agentDescription:
+    'Connect Ossia to any Agent, then type /ossia in the Agent’s input box to use it.',
   supportedAgents: 'Click an Agent below to connect or disconnect',
   openDirectory: 'Open data directory',
   installAgent: 'Install {agent} plugin',

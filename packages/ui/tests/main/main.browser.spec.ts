@@ -203,7 +203,9 @@ test('browser management cannot invoke native commands', async ({ page }) => {
   );
   await expect(page.locator('[data-tauri-drag-region="deep"]')).toHaveCount(2);
   await page.getByRole('button', { name: 'Agent', exact: true }).click();
-  await expect(page.getByText('将 Ossia 接入到受支持的 Agent 中')).toBeVisible();
+  await expect(
+    page.getByText('将 Ossia 接入到任意 Agent，之后便可在 Agent 输入框中通过 /ossia 指令使用。'),
+  ).toBeVisible();
   await expect(page.getByRole('button', { name: '全部' })).toHaveCount(0);
   await page.getByRole('button', { name: '常规' }).click();
   await expect(page.getByRole('heading', { name: '常规' })).toBeVisible();
