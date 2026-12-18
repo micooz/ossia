@@ -224,6 +224,9 @@ impl Engine {
                 } else {
                     None
                 };
+                if midi_xml.is_some() {
+                    context.timing_stage(Some("converting-notation"));
+                }
                 let converter = context.musicxml_converter.unwrap_or_default();
                 musicxml_converter = Some(converter);
                 let direct_musicxml = converter == MusicXmlConverter::Ossia;
@@ -241,7 +244,16 @@ impl Engine {
                     xml
                 };
                 let input = source::strip_musicxml_source_paths(xml);
-                let overfull = musicxml_direct::overfull_measures(&input, context)?;
+                let preflight = musicxml_direct::preflight(&input, context)?;
+                if midi_xml.is_some() {
+                    let fields=serde_json::json!({
+                        "notation":context.midi_notation.as_ref().map(|n|n.engine).unwrap_or_default(),
+                        "beatThis":models_used.iter().any(|model| model=="beat-this"),
+                        "noteCount":preflight.notes,"measureCount":preflight.measures,"partCount":preflight.parts,
+                    }).to_string();
+                    tracing::info!(target:"ossia_diagnostics",event_name="notation.summary",event_fields=fields.as_str());
+                }
+                let overfull = preflight.overfull;
                 if !overfull.is_empty() {
                     let shown = overfull
                         .iter()

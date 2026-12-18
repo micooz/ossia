@@ -114,32 +114,83 @@ impl Runtime {
         left: ContentHash,
         right: ContentHash,
     ) -> Result<ScoreComparison> {
-        let a = self.library.render_snapshot(&left)?;
-        let b = self.library.render_snapshot(&right)?;
-        if a.document_id() != b.document_id() {
-            return Err(invalid("comparison requires renders of the same score"));
-        }
-        let (status, differences, page_differences) = if a.source_hash() == b.source_hash() {
-            (AnalysisStatus::Complete, Vec::new(), Vec::new())
-        } else {
-            let x = self.score_index(&a);
-            let y = self.score_index(&b);
-            let (status, differences) = ossia_score::compare_measures(&x, &y);
-            let left_layout = self.score_layout(&a, &self.library.render(&left)?.1)?;
-            let right_layout = self.score_layout(&b, &self.library.render(&right)?.1)?;
-            match ossia_score::compare_pages((&x, &left_layout), (&y, &right_layout), &differences)
-            {
-                Some(pages) => (status, differences, pages),
-                None => (AnalysisStatus::Partial, differences, Vec::new()),
+        let start = std::time::Instant::now();
+        let mut phase = "snapshot";
+        let mut fields = serde_json::json!({});
+        let result = (|| -> Result<ScoreComparison> {
+            let a = self.library.render_snapshot(&left)?;
+            fields["documentId"] = serde_json::json!(a.document_id());
+            let b = self.library.render_snapshot(&right)?;
+            if a.document_id() != b.document_id() {
+                return Err(invalid("comparison requires renders of the same score"));
+            }
+            let (status, differences, page_differences) = if a.source_hash() == b.source_hash() {
+                (AnalysisStatus::Complete, Vec::new(), Vec::new())
+            } else {
+                let x = self.score_index(&a);
+                let y = self.score_index(&b);
+                let (status, differences) = ossia_score::compare_measures(&x, &y);
+                phase = "layout";
+                let left_layout = self.score_layout(&a, &self.library.render(&left)?.1)?;
+                let right_layout = self.score_layout(&b, &self.library.render(&right)?.1)?;
+                fields["leftPages"] = serde_json::json!(left_layout.pages.len());
+                fields["rightPages"] = serde_json::json!(right_layout.pages.len());
+                match ossia_score::compare_pages(
+                    (&x, &left_layout),
+                    (&y, &right_layout),
+                    &differences,
+                ) {
+                    Some(pages) => (status, differences, pages),
+                    None => {
+                        fields["phase"] = serde_json::json!("pages");
+                        (AnalysisStatus::Partial, differences, Vec::new())
+                    }
+                }
+            };
+            Ok(ScoreComparison {
+                page_differences,
+                left_key: left,
+                right_key: right,
+                status,
+                differences,
+            })
+        })();
+        let elapsed = start.elapsed().as_millis() as u64;
+        fields["durationMs"] = serde_json::json!(elapsed);
+        let level = match &result {
+            Err(error) => {
+                fields["phase"] = serde_json::json!(phase);
+                fields["errorCode"] = serde_json::json!(error.code);
+                "warn"
+            }
+            Ok(comparison) => {
+                let mut left_count = 0u64;
+                let mut right_count = 0u64;
+                for diff in &comparison.differences {
+                    if diff.kind != DifferenceKind::RightOnly {
+                        left_count += u64::from(diff.left.end - diff.left.start) + 1;
+                    }
+                    if diff.kind != DifferenceKind::LeftOnly {
+                        right_count += u64::from(diff.right.end - diff.right.start) + 1;
+                    }
+                }
+                fields["leftMeasures"] = serde_json::json!(left_count);
+                fields["rightMeasures"] = serde_json::json!(right_count);
+                fields["pageOnlyCount"] = serde_json::json!(comparison
+                    .page_differences
+                    .iter()
+                    .filter(|p| p.measure_index.is_none())
+                    .count());
+                fields["status"] = serde_json::json!(comparison.status);
+                if elapsed >= 1000 || comparison.status != AnalysisStatus::Complete {
+                    "warn"
+                } else {
+                    "debug"
+                }
             }
         };
-        Ok(ScoreComparison {
-            page_differences,
-            left_key: left,
-            right_key: right,
-            status,
-            differences,
-        })
+        crate::diagnostics::event(level, "comparison.finished", fields);
+        result
     }
 
     pub fn geometry(&self, key: &ContentHash) -> Result<RenderGeometry> {

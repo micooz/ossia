@@ -165,16 +165,30 @@ impl Runtime {
                         json!({"jobId":task.job.job_id,"format":args.format}),
                     );
                     task.context.report_progress("preparing", None);
+                    let mut warnings = None;
                     let result = (|| match destination {
                         OutputDestination::File(destination) => {
-                            value(self.library.output_with_settings(
+                            let outcome = self.library.output_with_settings(
                                 self.engine.as_ref(),
                                 &args,
                                 &destination,
                                 &task.context,
                                 drawing.as_ref(),
                                 settings.as_ref(),
-                            )?)
+                            )?;
+                            if args.format == OutputFormat::MusicXml {
+                                let diagnostics =
+                                    outcome.diagnostics.as_deref().unwrap_or_default();
+                                let mut kinds = std::collections::BTreeMap::new();
+                                for entry in diagnostics {
+                                    let key = json!(entry.kind);
+                                    *kinds
+                                        .entry(key.as_str().unwrap_or("other").to_owned())
+                                        .or_insert(0usize) += 1;
+                                }
+                                warnings = Some((diagnostics.len(), kinds));
+                            }
+                            value(outcome)
                         }
                         OutputDestination::CropFile(destination) => {
                             value(self.library.crop_output_file_with_drawing(
@@ -208,10 +222,18 @@ impl Runtime {
                             drawing.as_ref(),
                         )?),
                     })();
+                    let mut fields = json!({"jobId":task.job.job_id,"format":args.format,"phase":"export","success":result.is_ok(),"errorCode":result.as_ref().err().map(|error: &AppError| error.code)});
+                    if let Some((count, kinds)) = warnings {
+                        fields["warningCount"] = json!(count);
+                        fields["recoveryApplied"] = json!(
+                            args.omit_unpaired_slurs == Some(true) && kinds.contains_key("slur")
+                        );
+                        fields["warningKinds"] = json!(kinds);
+                    }
                     crate::diagnostics::event(
                         if result.is_ok() { "info" } else { "warn" },
                         "output.finished",
-                        json!({"jobId":task.job.job_id,"format":args.format,"phase":"export","success":result.is_ok(),"errorCode":result.as_ref().err().map(|error: &AppError| error.code)}),
+                        fields,
                     );
                     result
                 }
@@ -233,6 +255,15 @@ impl Runtime {
                 )?;
             }
             Err(error) => {
+                if error.code != ErrorCode::Cancelled {
+                    if let Some(progress) = task.context.progress() {
+                        crate::diagnostics::event(
+                            "warn",
+                            "job.stage_failed",
+                            json!({"phase":progress.phase,"errorCode":error.code}),
+                        );
+                    }
+                }
                 let state = if error.code == ErrorCode::Cancelled {
                     JobState::Cancelled
                 } else {

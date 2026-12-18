@@ -4,8 +4,18 @@ use std::{collections::BTreeSet, fs, path::Path};
 
 const MAX_INPUT_BYTES: u64 = 128 * 1024 * 1024;
 
-/// Find measures whose encoded timeline exceeds the active time signature.
-pub(crate) fn overfull_measures(xml: &[u8], context: &RunContext) -> Result<Vec<String>, AppError> {
+#[derive(Default)]
+pub(crate) struct Preflight {
+    pub overfull: Vec<String>,
+    pub parts: usize,
+    pub measures: usize,
+    pub notes: usize,
+}
+
+/// Count pitched and percussion notes while checking the encoded timeline.
+pub(crate) fn preflight(xml: &[u8], context: &RunContext) -> Result<Preflight, AppError> {
+    let mut summary = Preflight::default();
+    let mut bars = 0;
     let mut reader = Reader::from_reader(xml);
     let mut stack: Vec<String> = Vec::new();
     let (mut divisions, mut beats, mut beat_type) = (0_i64, 0_i64, 0_i64);
@@ -14,7 +24,7 @@ pub(crate) fn overfull_measures(xml: &[u8], context: &RunContext) -> Result<Vec<
     let mut chord = false;
     let mut comparable = true;
     let mut measure = String::new();
-    let mut found = Vec::new();
+    let found = &mut summary.overfull;
     loop {
         context.check()?;
         match reader.read_event() {
@@ -22,12 +32,16 @@ pub(crate) fn overfull_measures(xml: &[u8], context: &RunContext) -> Result<Vec<
                 let tag = element.local_name().as_ref().to_owned();
                 match tag.as_str() {
                     "part" => {
+                        summary.parts += 1;
+                        bars = 0;
                         divisions = 0;
                         beats = 0;
                         beat_type = 0;
                         beat_components = 0;
                     }
                     "measure" => {
+                        bars += 1;
+                        summary.measures = summary.measures.max(bars);
                         cursor = 0;
                         maximum = 0;
                         comparable = true;
@@ -38,6 +52,7 @@ pub(crate) fn overfull_measures(xml: &[u8], context: &RunContext) -> Result<Vec<
                             .map(|a| a.value.to_string())
                             .unwrap_or_else(|| "?".into());
                     }
+                    "pitch" | "unpitched" => summary.notes += 1,
                     "note" => {
                         duration = 0;
                         chord = false;
@@ -98,7 +113,7 @@ pub(crate) fn overfull_measures(xml: &[u8], context: &RunContext) -> Result<Vec<
                 maximum = maximum.max(cursor);
                 stack.pop();
             }
-            Ok(Event::Eof) => return Ok(found),
+            Ok(Event::Eof) => return Ok(summary),
             Ok(_) => {}
             Err(error) => return Err(AppError::invalid(format!("invalid MusicXML: {error}"))),
         }

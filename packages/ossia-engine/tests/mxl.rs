@@ -77,8 +77,9 @@ fn utf16_rootfile_preserves_the_preflight_timeline_and_strips_source_paths() {
         assert!(text.contains("练习"));
         assert!(!text.contains("/private/"));
         assert_eq!(
-            crate::musicxml_direct::overfull_measures(&input, &crate::RunContext::default())
-                .unwrap(),
+            crate::musicxml_direct::preflight(&input, &crate::RunContext::default())
+                .unwrap()
+                .overfull,
             ["3"]
         );
     }

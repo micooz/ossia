@@ -253,8 +253,31 @@ impl EngineBackend for RuntimeEngine {
                 context
             };
         if format.is_audio() {
-            let output =
-                super::audio::transcribe(&self.home, input, format, confirmation, context)?;
+            let started = std::time::Instant::now();
+            let output = super::audio::transcribe(&self.home, input, format, confirmation, context);
+            let wav = hound::WavReader::new(std::io::Cursor::new(input)).ok();
+            let audio_ms = wav.as_ref().and_then(|r| {
+                (u64::from(r.duration()) * 1000).checked_div(u64::from(r.spec().sample_rate))
+            });
+            let progress = context.progress();
+            let tool = match context.model_service.as_deref() {
+                Some(id @ ("dettato" | "mobimml-piano")) => Some(id),
+                Some(service) if super::model_services::muscriptor_variant(service).is_some() => {
+                    Some("muscriptor")
+                }
+                _ => None,
+            };
+            crate::diagnostics::event(
+                if output.is_ok() { "info" } else { "warn" },
+                "audio.transcription",
+                serde_json::json!({
+                    "tool":tool,"model":output.as_ref().ok().and_then(|o|o.model.variant.as_ref()),
+                    "audioDurationMs":audio_ms,"durationMs":started.elapsed().as_millis() as u64,
+                    "cached":progress.as_ref().and_then(|p|p.audio_transcription_reused).unwrap_or(false),
+                    "phase":progress.map(|p|p.phase),"success":output.is_ok(),"errorCode":output.as_ref().err().map(|e|e.code),
+                }),
+            );
+            let output = output?;
             context.report_progress("converting-score", None);
             let mut report = if output.format == InputFormat::Midi {
                 self.engine
@@ -266,21 +289,14 @@ impl EngineBackend for RuntimeEngine {
             report.audio_original = Some(path_text(&output.original));
             report.audio_source = Some(path_text(&output.retained));
             report.audio_source_format = Some(output.format);
-            let model_id = match context.model_service.as_deref() {
-                Some("dettato") => {
-                    if hound::WavReader::new(std::io::Cursor::new(input))
-                        .is_ok_and(|reader| reader.spec().sample_rate < 40_000)
-                    {
-                        report.losses.push("Dettato skipped drum detection because the WAV sample rate is below 40 kHz".into());
-                    }
-                    "dettato"
-                }
-                Some("mobimml-piano") => "mobimml-piano",
-                Some(service) if super::model_services::muscriptor_variant(service).is_some() => {
-                    "muscriptor"
-                }
-                _ => return Err(invalid("unknown audio transcription service")),
-            };
+            let model_id = tool.ok_or_else(|| invalid("unknown audio transcription service"))?;
+            if model_id == "dettato" && wav.is_some_and(|reader| reader.spec().sample_rate < 40_000)
+            {
+                report.losses.push(
+                    "Dettato skipped drum detection because the WAV sample rate is below 40 kHz"
+                        .into(),
+                );
+            }
             report
                 .models_used
                 .get_or_insert_default()

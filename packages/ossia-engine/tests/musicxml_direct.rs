@@ -1,4 +1,4 @@
-use super::{overfull_measures, unsupported_features};
+use super::{preflight, unsupported_features};
 
 #[test]
 fn reports_observed_missing_musicxml_notation() {
@@ -49,7 +49,9 @@ fn finds_overfull_measures_without_counting_chords_twice() {
       <measure number="2"><note><duration>13</duration></note><backup><duration>13</duration></backup><note><duration>12</duration></note></measure>
       </part></score-partwise>"#;
     assert_eq!(
-        overfull_measures(xml, &crate::RunContext::default()).unwrap(),
+        preflight(xml, &crate::RunContext::default())
+            .unwrap()
+            .overfull,
         ["2"]
     );
 }
@@ -83,7 +85,9 @@ fn ignores_overfull_analysis_for_mid_measure_divisions_or_meter_changes() {
       <measure number="3"><note><duration>4</duration></note><attributes><time><beats>1</beats><beat-type>4</beat-type></time></attributes><note><duration>4</duration></note></measure>
     </part></score-partwise>"#;
     assert_eq!(
-        overfull_measures(xml, &crate::RunContext::default()).unwrap(),
+        preflight(xml, &crate::RunContext::default())
+            .unwrap()
+            .overfull,
         ["2"]
     );
 }
@@ -125,4 +129,11 @@ fn part_missing_divisions_uses_the_shared_time_unit() {
     let ly = ossia_musicxml2ly::convert(xml, Default::default()).unwrap();
     assert!(ly.contains("s 4 ") && ly.contains("d' 4 "), "{ly}");
     assert!(ly.contains("\\partial 32*16"), "{ly}");
+}
+
+#[test]
+fn notation_counts_exclude_rests_and_do_not_sum_measures_across_parts() {
+    let xml=br#"<score-partwise><part><measure><note><pitch></pitch></note><note><rest/></note></measure></part><part><measure><note><unpitched></unpitched></note></measure><measure></measure></part></score-partwise>"#;
+    let summary = preflight(xml, &crate::RunContext::default()).unwrap();
+    assert_eq!((summary.parts, summary.measures, summary.notes), (2, 2, 2));
 }
