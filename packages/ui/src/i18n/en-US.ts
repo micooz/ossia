@@ -113,6 +113,11 @@ export const enUS = {
   diagnosticLogs: 'Diagnostic logs',
   diagnosticLogsDescription:
     'Logs are stored locally. Sharing them helps developers diagnose issues.',
+  diagnosticsArchive: 'Diagnostic archive',
+  diagnosticsArchiveDescription:
+    'Save the last 7 days of logs, system details, and model and sound status in a local ZIP file.',
+  exportDiagnostics: 'Export diagnostics',
+  diagnosticsExported: 'Diagnostic archive saved',
   openLogDirectory: 'View logs',
   storageCleanupResult:
     'Freed {size}; removed {jobs} tasks and {renders} render records. Cache within the limit is kept.',

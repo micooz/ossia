@@ -12,6 +12,8 @@ use std::{
     time::Duration,
 };
 
+mod export;
+pub use export::recent_records;
 mod files;
 use files::{append, open_file, open_file_with_write_access, MAX_SIZE};
 static LOGGER: OnceLock<Logger> = OnceLock::new();
@@ -243,66 +245,7 @@ fn enqueue(level: &str, name: &str, fields: Value) {
             target.insert("jobId".into(), job_id.into());
         }
         for (key, value) in fields {
-            if matches!(
-                key.as_str(),
-                "requestId"
-                    | "instanceId"
-                    | "documentId"
-                    | "jobId"
-                    | "kind"
-                    | "preview"
-                    | "state"
-                    | "phase"
-                    | "errorCode"
-                    | "durationMs"
-                    | "operation"
-                    | "source"
-                    | "status"
-                    | "mode"
-                    | "action"
-                    | "failure"
-                    | "format"
-                    | "tool"
-                    | "success"
-                    | "exitCode"
-                    | "channel"
-                    | "suppressed"
-                    | "remoteJobId"
-                    | "warningCount"
-                    | "warningKinds"
-                    | "recoveryApplied"
-                    | "cached"
-                    | "notation"
-                    | "beatThis"
-                    | "audioDurationMs"
-                    | "noteCount"
-                    | "partCount"
-                    | "measureCount"
-                    | "leftPages"
-                    | "rightPages"
-                    | "leftMeasures"
-                    | "rightMeasures"
-                    | "pageOnlyCount"
-                    | "cachedCount"
-                    | "unmappedCount"
-                    | "count"
-                    | "fromSchema"
-                    | "toSchema"
-                    | "downloadId"
-                    | "parts"
-                    | "part"
-                    | "sizeBytes"
-                    | "resumedBytes"
-                    | "receivedBytes"
-                    | "retryCount"
-                    | "slowRangeCount"
-                    | "yieldCount"
-                    | "queueWaitMs"
-                    | "os"
-                    | "arch"
-                    | "engineVersion"
-                    | "model"
-            ) {
+            if allowed_field(key) {
                 target.insert(key.clone(), value.clone());
             }
         }
@@ -472,3 +415,66 @@ pub fn flush() {
 #[cfg(test)]
 #[path = "../tests/log.rs"]
 mod tests;
+
+fn allowed_field(key: &str) -> bool {
+    matches!(
+        key,
+        "requestId"
+            | "instanceId"
+            | "documentId"
+            | "jobId"
+            | "kind"
+            | "preview"
+            | "state"
+            | "phase"
+            | "errorCode"
+            | "durationMs"
+            | "operation"
+            | "source"
+            | "status"
+            | "mode"
+            | "action"
+            | "failure"
+            | "format"
+            | "tool"
+            | "success"
+            | "exitCode"
+            | "channel"
+            | "suppressed"
+            | "remoteJobId"
+            | "warningCount"
+            | "warningKinds"
+            | "recoveryApplied"
+            | "cached"
+            | "notation"
+            | "beatThis"
+            | "audioDurationMs"
+            | "noteCount"
+            | "partCount"
+            | "measureCount"
+            | "leftPages"
+            | "rightPages"
+            | "leftMeasures"
+            | "rightMeasures"
+            | "pageOnlyCount"
+            | "cachedCount"
+            | "unmappedCount"
+            | "count"
+            | "fromSchema"
+            | "toSchema"
+            | "downloadId"
+            | "parts"
+            | "part"
+            | "sizeBytes"
+            | "resumedBytes"
+            | "receivedBytes"
+            | "retryCount"
+            | "slowRangeCount"
+            | "yieldCount"
+            | "queueWaitMs"
+            | "os"
+            | "arch"
+            | "engineVersion"
+            | "model"
+    )
+}

@@ -352,6 +352,8 @@ test('opens diagnostic logs while the backend is stopped', async ({ page }) => {
       ),
     )
     .toContain('management_open_log_directory');
+  await logs.getByRole('button', { name: '导出诊断包' }).click();
+  await expect(page.getByText('诊断包已保存')).toBeVisible();
 });
 
 test('storage failures appear as dismissible error toasts', async ({ page }) => {

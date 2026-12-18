@@ -53,6 +53,7 @@ fn main() {
             "management_skills_change",
             "management_open_data_directory",
             "management_open_log_directory",
+            "management_export_diagnostics",
             "management_open_service",
             "management_start",
             "management_stop",

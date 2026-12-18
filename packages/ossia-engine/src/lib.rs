@@ -21,6 +21,8 @@ mod verify;
 pub use audio::render_wav;
 pub use compile::render_options_hash;
 pub use musicxml_direct::run_worker as run_musicxml_worker;
+/// LilyPond version required by the bundled engine.
+pub use ossia_convert_ly::TARGET as LILYPOND_VERSION;
 pub use ossia_ly2xml::ExportResult as MusicXmlExport;
 pub use ossia_notation::synthesize as render_beat_input;
 pub use ossia_types::*;

@@ -134,6 +134,7 @@ export function MainContent({ native, preferences, setPreferences, notify }: Mai
   );
   const audiverisChange = useRef(0);
   const serviceDialog = useRef<HTMLDialogElement>(null);
+  const [exportingLogs, setExportingLogs] = useState(false);
   const [openingDirectory, setOpeningDirectory] = useState(false);
   const [pendingAgents, setPendingAgents] = useState<string[]>([]);
   const pendingAgentIds = useRef(new Set<string>());
@@ -294,6 +295,19 @@ export function MainContent({ native, preferences, setPreferences, notify }: Mai
       notify(message, 'error');
     } finally {
       setWorking(false);
+    }
+  }
+
+  async function exportDiagnostics() {
+    if (!native || exportingLogs) return;
+    setExportingLogs(true);
+    try {
+      if (await invoke<boolean>('management_export_diagnostics'))
+        notify(t('diagnosticsExported'), 'success');
+    } catch (caught) {
+      notify(describe(caught), 'error');
+    } finally {
+      setExportingLogs(false);
     }
   }
 
@@ -909,6 +923,8 @@ export function MainContent({ native, preferences, setPreferences, notify }: Mai
               onAutostart={(enabled) => void setAutostart(enabled)}
               onStorageLimit={(limit) => void setStorageLimit(limit)}
               onCleanup={() => void cleanStorage()}
+              exportingLogs={exportingLogs}
+              onExportLogs={() => void exportDiagnostics()}
               onOpenLogs={() => {
                 void invoke('management_open_log_directory').catch((caught) =>
                   notify(describe(caught), 'error'),

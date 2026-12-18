@@ -8,6 +8,7 @@
     "allow-management-skills-change",
     "allow-management-open-data-directory",
     "allow-management-open-log-directory",
+    "allow-management-export-diagnostics",
     "allow-management-open-service",
     "allow-management-start",
     "allow-management-stop",

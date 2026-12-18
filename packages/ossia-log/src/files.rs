@@ -8,7 +8,7 @@ use std::{
 };
 
 pub(super) const MAX_SIZE: u64 = 5 * 1024 * 1024;
-const MAX_TOTAL: u64 = 5 * MAX_SIZE;
+pub(super) const MAX_TOTAL: u64 = 5 * MAX_SIZE;
 const DAYS: i64 = 14;
 
 pub(super) fn open_file(path: &Path) -> io::Result<fs::File> {
@@ -17,16 +17,30 @@ pub(super) fn open_file(path: &Path) -> io::Result<fs::File> {
 
 pub(super) fn open_file_with_write_access(path: &Path, write: bool) -> io::Result<fs::File> {
     let mut options = OpenOptions::new();
-    options.create(true).read(true);
+    options.create(true);
     if write {
         options.write(true);
     } else {
         options.append(true);
     }
+    let file = checked_open(path, options)?;
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        file.set_permissions(fs::Permissions::from_mode(0o600))?;
+    }
+    Ok(file)
+}
+
+// The export reader must not create files or change their permissions.
+pub(super) fn checked_open(path: &Path, mut options: OpenOptions) -> io::Result<fs::File> {
+    options.read(true);
     #[cfg(unix)]
     {
         use std::os::unix::fs::OpenOptionsExt;
-        options.mode(0o600).custom_flags(libc::O_NOFOLLOW);
+        options
+            .mode(0o600)
+            .custom_flags(libc::O_NOFOLLOW | libc::O_NONBLOCK);
     }
     #[cfg(windows)]
     {
@@ -36,11 +50,6 @@ pub(super) fn open_file_with_write_access(path: &Path, write: bool) -> io::Resul
     let file = options.open(path)?;
     if !file.metadata()?.is_file() || fs::symlink_metadata(path)?.file_type().is_symlink() {
         return Err(io::Error::other("invalid diagnostic file"));
-    }
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::PermissionsExt;
-        file.set_permissions(fs::Permissions::from_mode(0o600))?;
     }
     Ok(file)
 }
@@ -96,8 +105,8 @@ pub(super) fn append_locked_at(
     file.write_all(&data)
 }
 
-type DatedFile = (chrono::NaiveDate, u32, std::path::PathBuf, u64);
-fn dated_files(directory: &Path) -> io::Result<Vec<DatedFile>> {
+pub(super) type DatedFile = (chrono::NaiveDate, u32, std::path::PathBuf, u64);
+pub(super) fn dated_files(directory: &Path) -> io::Result<Vec<DatedFile>> {
     let mut files = Vec::new();
     for entry in fs::read_dir(directory)? {
         let entry = entry?;

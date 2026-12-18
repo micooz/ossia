@@ -232,6 +232,7 @@ pub fn run(config: Result<server::Config>, show_main_window: bool) {
             commands::service::management_status,
             commands::service::management_open_data_directory,
             commands::service::management_open_log_directory,
+            commands::diagnostics::management_export_diagnostics,
             commands::service::management_start,
             commands::service::management_stop,
             commands::service::management_doctor,

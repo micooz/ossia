@@ -228,6 +228,7 @@ export function installManagementBridge(raw: string, createModels: typeof create
       }
       if (command === 'management_open_data_directory') return null;
       if (command === 'management_open_log_directory') return null;
+      if (command === 'management_export_diagnostics') return true;
       if (command === 'management_open_service') {
         if (!status.runtime) throw new Error('local service is not running');
         openedLinks.push(status.runtime.webBaseUrl);

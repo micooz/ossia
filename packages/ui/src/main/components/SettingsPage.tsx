@@ -24,6 +24,8 @@ export function SettingsPage({
   onStorageLimit,
   onCleanup,
   onOpenLogs,
+  exportingLogs,
+  onExportLogs,
   onAutoCleanup,
   onLanAccess,
   pendingLanAccess,
@@ -47,6 +49,8 @@ export function SettingsPage({
   onStorageLimit: (limit: StorageCacheLimit) => void;
   onCleanup: () => void;
   onOpenLogs: () => void;
+  exportingLogs: boolean;
+  onExportLogs: () => void;
   onAutoCleanup: (enabled: boolean) => void;
   onLanAccess: (enabled: boolean) => void;
   pendingLanAccess: boolean | null;
@@ -326,6 +330,20 @@ export function SettingsPage({
                 onClick={onOpenLogs}
               >
                 {t('openLogDirectory')}
+              </button>
+            </div>
+            <div className="settings-row">
+              <div className="setting-copy">
+                <span className="setting-label">{t('diagnosticsArchive')}</span>
+                <span className="setting-note">{t('diagnosticsArchiveDescription')}</span>
+              </div>
+              <button
+                className="secondary-button"
+                type="button"
+                disabled={!native || exportingLogs}
+                onClick={onExportLogs}
+              >
+                {exportingLogs ? t('working') : t('exportDiagnostics')}
               </button>
             </div>
           </div>
