@@ -440,6 +440,34 @@ async fn debug_build_downloads_and_verifies_latest_even_at_same_version() {
 }
 
 #[tokio::test]
+async fn apply_only_downloads_the_confirmed_version() {
+    let asset = Mock::start(Arc::new(|_, _| MockResponse::text("test")));
+    let body = serde_json::json!([{ "tag_name": "v0.3.0", "body": "new changes", "assets": [{
+        "name": super::target::current().unwrap().asset_name(),
+        "url": format!("{}/asset", asset.base), "size": 4,
+        "digest": "sha256:9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+    }] }]);
+    let mock = Mock::start(Arc::new(move |_, _| MockResponse::json(body.to_string())));
+    let service = UpdateService::for_build(&mock.base, "micooz/ossia", "v0.1.0");
+    let check = |version| {
+        service.check_for_apply(UpdateSource::Github, None, UpdateChannel::Stable, version)
+    };
+    let changed = check("0.2.0").await;
+    assert_eq!(changed.state, UpdateState::Found);
+    assert_eq!(changed.latest.as_deref(), Some("0.3.0"));
+    assert_eq!(changed.notes.unwrap().releases[0].body, "new changes");
+    assert!(asset.hits().is_empty());
+
+    let ready = check("0.3.0").await;
+    assert_eq!(ready.state, UpdateState::Ready, "{:?}", ready.error);
+    assert!(ready.staged);
+    let retained = check("0.2.0").await;
+    assert_eq!(retained.latest.as_deref(), Some("0.3.0"));
+    assert!(retained.staged);
+    service.finish_on_quit();
+}
+
+#[tokio::test]
 async fn source_builds_do_not_request_the_feed() {
     let service = UpdateService::for_build("http://127.0.0.1:9", "micooz/ossia", "0.1.0-5-gabc");
     let snapshot = service

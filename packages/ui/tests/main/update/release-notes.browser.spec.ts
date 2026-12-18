@@ -100,6 +100,7 @@ test('English release notes hide installation notes written in Chinese', async (
   const dialog = page.getByRole('dialog', { name: 'v0.2.0 release notes' });
 
   await expect(dialog.getByText('Fixed the updater.')).toBeVisible();
+  await expect(dialog.getByRole('button', { name: 'Update', exact: true })).toBeVisible();
   await expect(dialog.getByText('安装说明')).toHaveCount(0);
   await expect(dialog.getByText('Should not appear')).toHaveCount(0);
 });
@@ -165,6 +166,7 @@ for (const fallback of [false, true]) {
     await mockManagement(page, {
       updateState: {
         ...found,
+        latest: newest,
         notes: {
           from: '0.1.0',
           to: newest,
@@ -182,6 +184,10 @@ for (const fallback of [false, true]) {
     const header = dialog.locator('.update-notes-header');
     const content = dialog.locator('.update-notes-content');
     const footer = dialog.locator('.update-notes-footer');
+    const close = await footer.getByRole('button', { name: '关闭' }).boundingBox();
+    const confirm = await footer.getByRole('button', { name: '更新', exact: true }).boundingBox();
+    expect(confirm!.x).toBeGreaterThan(close!.x + close!.width);
+    expect(confirm!.y).toBeCloseTo(close!.y, 0);
     const bounds = await dialog.boundingBox();
     const viewport = page.viewportSize();
     expect(bounds).not.toBeNull();
@@ -222,7 +228,15 @@ test('development builds open release notes on demand', async ({ page }) => {
   const open = page.locator('.update-notes-row').getByRole('button', { name: '打开' });
   await expect(open).toBeEnabled();
   await open.click();
-  await expect(page.getByRole('dialog', { name: 'v0.2.0 更新内容' })).toBeVisible();
+  const dialog = page.getByRole('dialog', { name: 'v0.2.0 更新内容' });
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole('button', { name: '更新', exact: true }).click();
+  await expect(dialog.getByRole('status')).toHaveText('开发版不会执行更新。');
+  expect(
+    await page.evaluate(
+      () => (window as Window & { managementCommands?: string[] }).managementCommands,
+    ),
+  ).not.toContain('update_apply');
   await expect
     .poll(() =>
       page.evaluate(() =>
@@ -260,4 +274,45 @@ test('release builds fetch release notes when the snapshot has none', async ({ p
       ),
     )
     .toBe(true);
+});
+
+test('release notes are read-only when the installed release is current', async ({ page }) => {
+  await mockManagement(page, {
+    updateState: { ...found, state: 'latest', current: 'v0.2.0' },
+  });
+  await page.goto('/main.html');
+  await page.getByRole('button', { name: '关于', exact: true }).click();
+  await page.locator('.update-notes-row').getByRole('button', { name: '打开' }).click();
+  const dialog = page.getByRole('dialog', { name: 'v0.2.0 更新内容' });
+  await expect(dialog.getByRole('button', { name: '关闭' })).toBeVisible();
+  await expect(dialog.getByRole('button', { name: '更新', exact: true })).toHaveCount(0);
+});
+
+test('Update in development release notes only shows a notice even with a verified package', async ({
+  page,
+}) => {
+  await mockManagement(page, {
+    updateState: { ...found, isDebugBuild: true, state: 'ready', staged: true },
+  });
+  await page.goto('/main.html');
+  await page.getByRole('button', { name: '常规', exact: true }).click();
+  await page.locator('.settings-select').selectOption('en-US');
+  await page.getByRole('button', { name: 'About', exact: true }).click();
+  const open = page.locator('.update-notes-row').getByRole('button', { name: 'Open' });
+  await open.click();
+  const dialog = page.getByRole('dialog', { name: 'v0.2.0 release notes' });
+  const update = dialog.getByRole('button', { name: 'Update', exact: true });
+  await expect(update).toBeVisible();
+  await update.click();
+  await expect(dialog.getByRole('status')).toHaveText('Development builds do not install updates.');
+  await update.click();
+  const commands = await page.evaluate(
+    () => (window as Window & { managementCommands?: string[] }).managementCommands,
+  );
+  expect(commands).not.toContain('update_check');
+  expect(commands).not.toContain('update_apply');
+  await dialog.getByRole('button', { name: 'Close' }).click();
+  await open.click();
+  await expect(update).toBeVisible();
+  await expect(dialog.getByText('Development builds do not install updates.')).toHaveCount(0);
 });

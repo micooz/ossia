@@ -49,9 +49,20 @@ effect on the next check; it does not start one immediately. Debug builds skip
 scheduled checks; a manual check downloads when automatic download is enabled.
 Other source builds stop the scheduler after reporting `source`.
 
-Automatic download is enabled by default; a found release downloads immediately
-and waits for the user. Closing or restarting Ossia without choosing **Update**
-discards the download and keeps the current version.
+Automatic download is enabled by default. A found release downloads silently
+and waits for the user. **Update** in the title bar or on the About page opens
+the release notes. Opening the notes directly from About offers the same
+**Update** button when an update is available. **Close** and Escape dismiss the
+dialog and keep any verified download until Ossia exits.
+
+Only **Update** in the dialog confirms installation. Ossia rechecks the feed,
+downloads and verifies the package if needed, then installs and restarts.
+If the target version changes, Ossia shows the new release notes and waits
+for another confirmation.
+
+In debug builds, **Update** in the release notes displays a notice and leaves
+the dialog open. It does not check, download or install anything. **Download
+and verify** in the title bar and on the About page still tests the package.
 
 Downloads can be cancelled from the About page or title bar. Cancellation
 stops active requests and allows changing the source. Ossia keeps partial
@@ -108,9 +119,10 @@ It contains process output and does not have the structured log's field filterin
 The cache is `<data-directory>/update/releases.json`. It retains the current
 source's recent release bodies and selects the range from the installed version
 to the target, capped at five releases. Source and debug builds show the newest
-five visible releases; on-demand note checks in debug builds include prereleases
-even when the saved channel is stable. If no notes are cached, **Open** loads
-them from the selected source.
+five visible releases. On-demand note checks in debug builds include prereleases
+even when the saved channel is stable. Opening the dialog loads missing notes
+from the selected source. If no notes are available, an installable version
+still shows its version number, a localized notice and the confirmation button.
 
 Release bodies use `<!-- lang:zh -->` to separate English and Chinese and stop at
 `### Installation` or `### 安装说明`. Releases marked
@@ -128,7 +140,8 @@ Only the `management` window has these commands:
 - `update_check`
 - `update_cancel`
 - `release_notes`
-- `update_apply`
+- `update_apply` takes the `confirmedVersion` shown in the dialog. The installer
+  also checks the staged package version against this value.
 - `update_token_set`
 - `open_external_url`
 

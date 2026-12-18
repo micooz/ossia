@@ -2,6 +2,7 @@
 
 use super::*;
 use crate::update::install::{self, Installation};
+use std::future::Future;
 
 #[derive(Debug)]
 pub enum InstallOutcome {
@@ -11,8 +12,13 @@ pub enum InstallOutcome {
 }
 
 impl UpdateService {
-    pub async fn install(&self) -> InstallOutcome {
-        self.install_with(|staged| {
+    /// Install only the verified package for the version shown in the dialog.
+    pub async fn install(
+        &self,
+        confirmed_version: &str,
+        stop_backend: impl Future<Output = Result<()>>,
+    ) -> InstallOutcome {
+        self.install_with(confirmed_version, stop_backend, |staged| {
             let installation = install::prepare()?;
             installation.apply(staged, true)?;
             Ok(installation)
@@ -22,17 +28,26 @@ impl UpdateService {
 
     async fn install_with(
         &self,
+        confirmed_version: &str,
+        stop_backend: impl Future<Output = Result<()>>,
         apply: impl FnOnce(&Path) -> Result<Installation> + Send + 'static,
     ) -> InstallOutcome {
-        let staged = match self.begin_install() {
+        let staged = match self.begin_install(confirmed_version) {
             Ok(staged) => staged,
             Err(outcome) => return *outcome,
         };
+        // Claim the confirmed package before interrupting running jobs.
+        if let Err(error) = stop_backend.await {
+            return self.settle_install(Ok(Err(error)));
+        }
         let outcome = tokio::task::spawn_blocking(move || apply(&staged)).await;
         self.settle_install(outcome)
     }
 
-    fn begin_install(&self) -> std::result::Result<PathBuf, Box<InstallOutcome>> {
+    fn begin_install(
+        &self,
+        confirmed_version: &str,
+    ) -> std::result::Result<PathBuf, Box<InstallOutcome>> {
         if !self.is_updatable() {
             let failed = self.fail(&Error::other("this build cannot install updates"));
             self.set(failed.clone());
@@ -41,18 +56,29 @@ impl UpdateService {
         if !self.begin_with(true) {
             return Err(Box::new(InstallOutcome::NotStarted(self.snapshot())));
         }
-        let Some(staged) = self.staged() else {
+        // The staged package can change while waiting for the runtime lock.
+        let staged = self.staged.lock().unwrap().clone();
+        let Some(staged) = staged else {
             self.clear_installing();
             let failed = self.fail(&Error::other("no downloaded update to install"));
             self.set(failed.clone());
             return Err(Box::new(InstallOutcome::Failed(failed)));
         };
+        if staged.version != confirmed_version {
+            self.clear_installing();
+            self.set(UpdateSnapshot {
+                state: UpdateState::Ready,
+                latest: Some(staged.version),
+                ..self.base_snapshot()
+            });
+            return Err(Box::new(InstallOutcome::NotStarted(self.snapshot())));
+        }
         self.set(UpdateSnapshot {
             state: UpdateState::Installing,
             error: None,
             ..self.base_snapshot()
         });
-        Ok(staged)
+        Ok(staged.path)
     }
 
     fn settle_install(
@@ -96,3 +122,7 @@ impl UpdateService {
         }
     }
 }
+
+#[cfg(test)]
+#[path = "../../../tests/update/service/install.rs"]
+mod tests;

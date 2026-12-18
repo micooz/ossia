@@ -28,11 +28,18 @@ pub use install::InstallOutcome;
 #[path = "../../tests/update/service.rs"]
 mod tests;
 
+enum CheckMode<'a> {
+    Check { auto_download: bool },
+    Notes,
+    Apply(&'a str),
+}
+
 struct ActiveDownload {
     cancel: tokio::sync::watch::Sender<bool>,
     done: tokio::sync::watch::Receiver<bool>,
 }
 
+#[derive(Clone)]
 struct Staged {
     path: PathBuf,
     version: String,
@@ -344,7 +351,7 @@ impl UpdateService {
         channel: UpdateChannel,
         auto_download: bool,
     ) -> UpdateSnapshot {
-        self.check_inner(source, token, channel, auto_download, false)
+        self.check_inner(source, token, channel, CheckMode::Check { auto_download })
             .await
     }
 
@@ -354,7 +361,20 @@ impl UpdateService {
         token: Option<&str>,
         channel: UpdateChannel,
     ) -> UpdateSnapshot {
-        self.check_inner(source, token, channel, false, true).await
+        self.check_inner(source, token, channel, CheckMode::Notes)
+            .await
+    }
+
+    /// Recheck the feed without downloading a replacement for the confirmed release.
+    pub async fn check_for_apply(
+        &self,
+        source: UpdateSource,
+        token: Option<&str>,
+        channel: UpdateChannel,
+        confirmed_version: &str,
+    ) -> UpdateSnapshot {
+        self.check_inner(source, token, channel, CheckMode::Apply(confirmed_version))
+            .await
     }
 
     async fn check_inner(
@@ -362,9 +382,14 @@ impl UpdateService {
         source: UpdateSource,
         token: Option<&str>,
         channel: UpdateChannel,
-        auto_download: bool,
-        notes_only: bool,
+        mode: CheckMode<'_>,
     ) -> UpdateSnapshot {
+        let notes_only = matches!(mode, CheckMode::Notes);
+        let auto_download = match mode {
+            CheckMode::Check { auto_download } => auto_download,
+            CheckMode::Notes => false,
+            CheckMode::Apply(_) => true,
+        };
         if !notes_only && !self.debug_build && !self.is_updatable() {
             let mut snapshot = self.snapshot.lock().unwrap();
             snapshot.state = UpdateState::Source;
@@ -444,7 +469,14 @@ impl UpdateService {
                 self.publish_agent_status(&settled);
             }
         }
-        if settled.state == UpdateState::Found && auto_download {
+        // An explicit update can advance only as far as the version the user saw.
+        let download = match mode {
+            CheckMode::Apply(version) if !self.debug_build => {
+                settled.latest.as_deref() == Some(version)
+            }
+            _ => auto_download,
+        };
+        if settled.state == UpdateState::Found && download {
             self.set(UpdateSnapshot {
                 state: UpdateState::Checking,
                 ..settled

@@ -1,7 +1,14 @@
-import { expect, test } from '@playwright/test';
+import { expect, type Page, test } from '@playwright/test';
 
+import type { UpdateSnapshot } from '../../../src/generated/protocol.ts';
 import { mockManagement } from '../management.ts';
 import { found } from './fixture.ts';
+
+function confirmedVersions(page: Page) {
+  return page.evaluate(
+    () => (window as Window & { confirmedVersions?: string[] }).confirmedVersions,
+  );
+}
 
 test('download failures remain visible and can be retried', async ({ page }) => {
   await mockManagement(page, {
@@ -11,7 +18,12 @@ test('download failures remain visible and can be retried', async ({ page }) => 
   await page.getByRole('button', { name: '关于', exact: true }).click();
   await expect(page.getByText('download: HTTP 403', { exact: true })).toBeVisible();
   await expect(page.getByText('可在“设置 → 关于”切换下载源后重试。')).toBeVisible();
-  await expect(page.getByRole('button', { name: '更新', exact: true })).toBeEnabled();
+  await page.getByRole('button', { name: '更新', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'v0.2.0 更新内容' });
+  await expect(dialog).toBeVisible();
+  expect(await confirmedVersions(page)).toEqual([]);
+  await dialog.getByRole('button', { name: '更新', exact: true }).click();
+  await expect.poll(() => confirmedVersions(page)).toEqual(['0.2.0']);
 });
 
 test('About saves the update source and GitHub token', async ({ page }) => {
@@ -81,15 +93,12 @@ test('update action, channel, and automatic download use saved preferences', asy
   await expect(page.getByRole('status').filter({ hasText: '发现新版本 0.2.0' })).toBeAttached();
   const update = page.getByRole('button', { name: '更新', exact: true });
   await update.click();
-  await expect
-    .poll(() =>
-      page.evaluate(() =>
-        (window as Window & { managementCommands?: string[] }).managementCommands?.includes(
-          'update_apply',
-        ),
-      ),
-    )
-    .toBe(true);
+  const dialog = page.getByRole('dialog', { name: 'v0.2.0 更新内容' });
+  await expect(dialog.getByText('支持新的更新流程')).toBeVisible();
+  expect(await confirmedVersions(page)).toEqual([]);
+  await dialog.getByRole('button', { name: '更新', exact: true }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect.poll(() => confirmedVersions(page)).toEqual(['0.2.0']);
 
   const autoDownload = page.getByRole('switch', { name: '自动下载更新' });
   await expect(autoDownload).toBeChecked();
@@ -135,8 +144,10 @@ test('returning to About does not replay a completed latest notice', async ({ pa
   await expect(action).toHaveText('检查更新');
 });
 
-test('the page header update action starts installation directly', async ({ page }) => {
-  await mockManagement(page, { updateState: found });
+test('the page header waits for explicit confirmation of the downloaded update', async ({
+  page,
+}) => {
+  await mockManagement(page, { updateState: { ...found, state: 'ready', staged: true } });
   await page.goto('/main.html');
   const header = page.getByRole('button', { name: '更新', exact: true }).first();
   await expect(header).toBeVisible();
@@ -145,16 +156,27 @@ test('the page header update action starts installation directly', async ({ page
   expect(updateBox).not.toBeNull();
   expect(serviceBox).not.toBeNull();
   expect(updateBox!.x).toBeLessThan(serviceBox!.x);
+  const dialog = page.getByRole('dialog', { name: 'v0.2.0 更新内容' });
+  await expect(dialog).toHaveCount(0);
   await header.click();
-  await expect
-    .poll(() =>
-      page.evaluate(() =>
-        (window as Window & { managementCommands?: string[] }).managementCommands?.includes(
-          'update_apply',
-        ),
-      ),
-    )
-    .toBe(true);
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole('heading', { name: 'v0.2.0 更新内容' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+  await expect(header).toBeFocused();
+  await header.click();
+  await dialog.getByRole('button', { name: '关闭' }).click();
+  await expect(dialog).toHaveCount(0);
+  expect(await confirmedVersions(page)).toEqual([]);
+  await header.click();
+  const confirm = dialog.getByRole('button', { name: '更新', exact: true });
+  await confirm.evaluate((button: HTMLButtonElement) => {
+    button.click();
+    button.click();
+  });
+  await expect(dialog).toHaveCount(0);
+  await expect.poll(() => confirmedVersions(page)).toEqual(['0.2.0']);
 });
 
 test('development builds can set the update channel', async ({ page }) => {
@@ -177,7 +199,9 @@ test('development builds can set the update channel', async ({ page }) => {
   const autoDownload = page.getByRole('switch', { name: '自动下载更新' });
   await expect(autoDownload).toBeChecked();
   await expect(autoDownload).toBeEnabled();
-  await expect(page.getByRole('button', { name: '下载验证' })).toBeEnabled();
+  await page.getByRole('button', { name: '下载验证' }).click();
+  await expect.poll(() => confirmedVersions(page)).toEqual(['0.2.0']);
+  await expect(page.getByRole('dialog')).toHaveCount(0);
 });
 
 test('development builds show verified downloads without an install action', async ({ page }) => {
@@ -297,4 +321,127 @@ test('development builds show a verified download without an install action in t
   });
   await page.goto('/main.html');
   await expect(page.getByRole('button', { name: '下载并校验完成' })).toBeDisabled();
+});
+
+test('missing release notes still require explicit version confirmation', async ({ page }) => {
+  await mockManagement(page, {
+    updateState: { ...found, notes: null, state: 'ready', staged: true },
+  });
+  await page.goto('/main.html');
+  await page.getByRole('button', { name: '更新', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'v0.2.0 更新内容' });
+  await expect(dialog.getByText('暂无更新内容')).toBeVisible();
+  const commands = await page.evaluate(
+    () => (window as Window & { managementCommands?: string[] }).managementCommands,
+  );
+  expect(commands).toContain('release_notes');
+  expect(await confirmedVersions(page)).toEqual([]);
+  await dialog.getByRole('button', { name: '更新', exact: true }).click();
+  await expect.poll(() => confirmedVersions(page)).toEqual(['0.2.0']);
+});
+
+const replacement: UpdateSnapshot = {
+  ...found,
+  latest: '0.3.0',
+  notes: {
+    from: '0.1.0',
+    to: '0.3.0',
+    maintenanceOnly: false,
+    releases: [{ version: '0.3.0', body: '<!-- lang:zh -->\n## 改进\n- 新版本的改动' }],
+  },
+};
+
+test('a failed recheck reports the error and keeps the verified update available', async ({
+  page,
+}) => {
+  const ready = { ...found, state: 'ready' as const, staged: true };
+  await mockManagement(page, {
+    updateState: ready,
+    applyResult: { ...ready, error: 'Update feed unavailable' },
+  });
+  await page.goto('/main.html');
+  const header = page.locator('.update-header-action');
+  await header.click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('button', { name: '更新', exact: true }).click();
+  await expect(page.locator('.toast-region').getByRole('alert')).toContainText(
+    'Update feed unavailable',
+  );
+  await header.click();
+  await expect(dialog.getByText('支持新的更新流程')).toBeVisible();
+  expect(await confirmedVersions(page)).toEqual(['0.2.0']);
+});
+
+test('a new target returned by the apply check needs its own confirmation', async ({
+  page,
+}, testInfo) => {
+  await mockManagement(page, {
+    updateState: { ...found, state: 'ready', staged: true },
+    applyResult: replacement,
+  });
+  await page.goto('/main.html');
+  await page.getByRole('button', { name: '更新', exact: true }).click();
+  const dialog = page.getByRole('dialog');
+  const confirm = dialog.getByRole('button', { name: '更新', exact: true });
+  await expect(dialog.getByText('支持新的更新流程')).toBeVisible();
+  await confirm.click();
+  await expect(dialog.getByText('新版本的改动')).toBeVisible();
+  await expect(dialog.getByRole('status')).toHaveText('可用版本已变更，请重新确认更新内容。');
+  await expect(dialog.getByRole('heading', { name: 'v0.3.0 更新内容' })).toBeFocused();
+  await expect(dialog).toHaveCSS('opacity', '1');
+  await dialog.screenshot({ path: testInfo.outputPath('update-version-changed.png') });
+  expect(await confirmedVersions(page)).toEqual(['0.2.0']);
+  await confirm.click();
+  await expect(dialog).toHaveCount(0);
+  await expect.poll(() => confirmedVersions(page)).toEqual(['0.2.0', '0.3.0']);
+});
+
+test('About can install a maintenance release from its notes', async ({ page }) => {
+  await mockManagement(page, {
+    updateState: {
+      ...found,
+      notes: { from: '0.1.0', to: '0.2.0', maintenanceOnly: true, releases: [] },
+    },
+  });
+  await page.goto('/main.html');
+  await page.getByRole('button', { name: '关于', exact: true }).click();
+  await page.locator('.update-notes-row').getByRole('button', { name: '打开' }).click();
+  const dialog = page.getByRole('dialog', { name: 'v0.2.0 更新内容' });
+  await expect(dialog.getByText('本次更新仅内部维护，应用功能和使用方式保持不变。')).toBeVisible();
+  expect(await confirmedVersions(page)).toEqual([]);
+  await dialog.getByRole('button', { name: '更新', exact: true }).click();
+  await expect.poll(() => confirmedVersions(page)).toEqual(['0.2.0']);
+});
+
+test('background downloads are silent and open notes track the available version', async ({
+  page,
+}) => {
+  await mockManagement(page, {
+    updateState: { ...found, state: 'downloading', done: 30, total: 100 },
+  });
+  await page.goto('/main.html');
+  await expect(page.getByRole('button', { name: /正在下载… 30%/ })).toBeVisible();
+  const emit = (update: UpdateSnapshot) =>
+    page.evaluate((next) => {
+      (window as Window & { emitUpdate?: (snapshot: UpdateSnapshot) => void }).emitUpdate?.(next);
+    }, update);
+
+  await emit({ ...found, state: 'ready', staged: true });
+  const header = page.getByRole('button', { name: '更新', exact: true });
+  await expect(header).toBeEnabled();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toHaveCount(0);
+  await header.click();
+  await expect(dialog.getByText('支持新的更新流程')).toBeVisible();
+  await emit({ ...replacement, state: 'ready', staged: true });
+  await expect(dialog.getByText('新版本的改动')).toBeVisible();
+  await expect(dialog.getByRole('heading', { name: 'v0.3.0 更新内容' })).toBeFocused();
+  await expect(dialog.getByRole('status')).toHaveText('可用版本已变更，请重新确认更新内容。');
+  await emit({ ...replacement, state: 'checking', staged: true });
+  await expect(dialog.getByRole('button', { name: '更新', exact: true })).toHaveCount(0);
+  await expect(dialog.getByText('新版本的改动')).toBeVisible();
+  await emit({ ...replacement, state: 'ready', staged: true });
+  expect(await confirmedVersions(page)).toEqual([]);
+  await dialog.getByRole('button', { name: '更新', exact: true }).click();
+  await expect.poll(() => confirmedVersions(page)).toEqual(['0.3.0']);
 });

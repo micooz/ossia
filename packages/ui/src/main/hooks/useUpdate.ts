@@ -2,13 +2,33 @@ import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import type { UpdateSnapshot } from '../../generated/protocol.ts';
+import type { UpdateNotes, UpdateSnapshot } from '../../generated/protocol.ts';
 
 const UPDATE_EVENT = 'ossia://update';
 const POLL_INTERVAL = 400;
 
+function actionVersion(update: UpdateSnapshot | null) {
+  if (!update?.latest) return null;
+  if (!update.isDebugBuild && update.latest === update.current.replace(/^v/, '')) return null;
+  if (update.state !== 'found' && update.state !== 'ready' && update.state !== 'error') return null;
+  return update.latest;
+}
+
+function notesFor(update: UpdateSnapshot | null): UpdateNotes | null {
+  const version = actionVersion(update);
+  if (!update || !version || update.isDebugBuild) return update?.notes ?? null;
+  if (update.notes?.to === version) return update.notes;
+  return { from: update.current, to: version, maintenanceOnly: false, releases: [] };
+}
+
 export function useUpdate(native: boolean, onError: (message: string) => void) {
   const [snapshot, setSnapshot] = useState<UpdateSnapshot | null>(null);
+  const [dialog, setDialog] = useState<{ notes: UpdateNotes; versionChanged: boolean } | null>(
+    null,
+  );
+  const [notesBusy, setNotesBusy] = useState(false);
+  const [notesUnavailable, setNotesUnavailable] = useState(false);
+  const [applying, setApplying] = useState(false);
   const poll = useRef<number | undefined>(undefined);
   const revision = useRef(0);
   const onErrorRef = useRef(onError);
@@ -19,13 +39,23 @@ export function useUpdate(native: boolean, onError: (message: string) => void) {
     poll.current = undefined;
   }, []);
 
-  const watch = useCallback(
-    (current: UpdateSnapshot | null) => {
+  const receive = useCallback(
+    (current: UpdateSnapshot) => {
+      setSnapshot(current);
+      // Keep the new notes through subsequent checks while the dialog stays open.
+      const version = actionVersion(current);
+      if (version && !current.isDebugBuild) {
+        setDialog((open) => {
+          if (!open || open.notes.to === version) return open;
+          const notes = notesFor(current);
+          return notes ? { notes, versionChanged: true } : open;
+        });
+      }
       stopPolling();
       if (
-        current?.state !== 'checking' &&
-        current?.state !== 'downloading' &&
-        current?.state !== 'installing'
+        current.state !== 'checking' &&
+        current.state !== 'downloading' &&
+        current.state !== 'installing'
       ) {
         return;
       }
@@ -34,8 +64,7 @@ export function useUpdate(native: boolean, onError: (message: string) => void) {
         void invoke<UpdateSnapshot>('update_state')
           .then((next) => {
             if (requested !== revision.current) return;
-            setSnapshot(next);
-            watch(next);
+            receive(next);
           })
           .catch((error) => onErrorRef.current(String(error)));
       }, POLL_INTERVAL);
@@ -49,12 +78,11 @@ export function useUpdate(native: boolean, onError: (message: string) => void) {
       const requested = revision.current;
       const next = await invoke<UpdateSnapshot>('update_state');
       if (requested !== revision.current) return;
-      setSnapshot(next);
-      watch(next);
+      receive(next);
     } catch (error) {
       onErrorRef.current(String(error));
     }
-  }, [native, watch]);
+  }, [native, receive]);
 
   useEffect(() => {
     if (!native) return;
@@ -63,8 +91,7 @@ export function useUpdate(native: boolean, onError: (message: string) => void) {
     void listen<UpdateSnapshot>(UPDATE_EVENT, (event) => {
       if (!live) return;
       revision.current += 1;
-      setSnapshot(event.payload);
-      watch(event.payload);
+      receive(event.payload);
     }).then((unlisten) => {
       if (live) dispose = unlisten;
       else unlisten();
@@ -75,16 +102,19 @@ export function useUpdate(native: boolean, onError: (message: string) => void) {
       dispose?.();
       stopPolling();
     };
-  }, [native, refresh, stopPolling, watch]);
+  }, [native, refresh, stopPolling, receive]);
 
   const run = useCallback(
-    async (command: 'update_check' | 'update_apply' | 'release_notes' | 'update_cancel') => {
+    async (
+      ...[command, args]:
+        | ['update_check' | 'release_notes' | 'update_cancel']
+        | ['update_apply', { confirmedVersion: string }]
+    ) => {
       try {
         const requested = ++revision.current;
-        const next = await invoke<UpdateSnapshot>(command);
+        const next = await invoke<UpdateSnapshot>(command, args);
         if (requested === revision.current) {
-          setSnapshot(next);
-          watch(next);
+          receive(next);
         }
         return next;
       } catch (error) {
@@ -92,15 +122,66 @@ export function useUpdate(native: boolean, onError: (message: string) => void) {
         return null;
       }
     },
-    [watch],
+    [receive],
   );
+
+  const target = actionVersion(snapshot);
+  const busy =
+    applying ||
+    notesBusy ||
+    snapshot?.state === 'checking' ||
+    snapshot?.state === 'downloading' ||
+    snapshot?.state === 'installing';
+
+  async function openNotes() {
+    if (notesBusy) return;
+    let current = snapshot;
+    if (!current?.notes || (target && !current.isDebugBuild && current.notes.to !== target)) {
+      setNotesBusy(true);
+      current = (await run('release_notes')) ?? current;
+      setNotesBusy(false);
+    }
+    const notes = notesFor(current);
+    setNotesUnavailable(!notes);
+    if (notes) setDialog({ notes, versionChanged: false });
+  }
+
+  async function apply(confirmedVersion: string) {
+    if (busy) return;
+    setApplying(true);
+    const next = await run('update_apply', { confirmedVersion });
+    setApplying(false);
+    if (next?.error) onErrorRef.current(next.error);
+    // A recheck may have found another release. Its notes need a new confirmation.
+    const nextVersion = actionVersion(next);
+    if (nextVersion && nextVersion !== confirmedVersion && !next?.isDebugBuild) {
+      const notes = notesFor(next);
+      if (notes) setDialog({ notes, versionChanged: true });
+    }
+  }
+
+  function action() {
+    if (busy) return;
+    if (!target) void run('update_check');
+    else if (snapshot?.isDebugBuild) void apply(target);
+    else void openNotes();
+  }
 
   return {
     snapshot,
-    refresh,
-    check: () => run('update_check'),
-    apply: () => run('update_apply'),
+    busy,
+    actionable: !!target,
+    action,
     cancel: () => run('update_cancel'),
-    notes: () => run('release_notes'),
+    openNotes,
+    notesBusy,
+    notesUnavailable,
+    notes: dialog?.notes,
+    versionChanged: !!dialog?.versionChanged,
+    closeNotes: () => setDialog(null),
+    confirm:
+      target && dialog?.notes.to === target && !snapshot?.isDebugBuild && !busy
+        ? () => void apply(target)
+        : undefined,
   };
 }

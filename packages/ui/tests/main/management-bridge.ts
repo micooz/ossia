@@ -27,6 +27,7 @@ export function installManagementBridge(raw: string, createModels: typeof create
     previewStates,
     update,
     releaseNotesState,
+    applyResult,
   } = JSON.parse(raw) as {
     preferences: ManagementPreferences;
     status: ManagementSnapshot;
@@ -39,6 +40,7 @@ export function installManagementBridge(raw: string, createModels: typeof create
     previewStates: Record<string, ManagementScorePreview>;
     update: UpdateSnapshot;
     releaseNotesState?: UpdateSnapshot;
+    applyResult?: UpdateSnapshot;
   };
   const models = createModels(preferences);
   let callbackId = 0;
@@ -49,6 +51,7 @@ export function installManagementBridge(raw: string, createModels: typeof create
   let holdAgentState = false;
   let releaseAgentState: (() => void) | null = null;
   const commands: string[] = [];
+  const confirmedVersions: (string | undefined)[] = [];
   const agentChanges: AgentsChange[] = [];
   const forgottenAgents: string[] = [];
   const previewCalls: string[] = [];
@@ -78,6 +81,7 @@ export function installManagementBridge(raw: string, createModels: typeof create
         enabled?: boolean;
         model?: string;
         language?: string;
+        confirmedVersion?: string;
         token?: string | null;
         event?: string;
         handler?: number;
@@ -95,7 +99,10 @@ export function installManagementBridge(raw: string, createModels: typeof create
       if (command === 'management_preferences') return preferences;
       if (command === 'update_state' || command === 'update_check') return update;
       if (command === 'release_notes') return releaseNotesState ?? update;
-      if (command === 'update_apply') return update;
+      if (command === 'update_apply') {
+        confirmedVersions.push(args?.confirmedVersion);
+        return applyResult ?? update;
+      }
       if (command === 'update_cancel') {
         Object.assign(update, { state: 'idle', latest: null, done: null, total: null });
         return { ...update };
@@ -327,6 +334,8 @@ export function installManagementBridge(raw: string, createModels: typeof create
     failManualGuide?: boolean;
     __TAURI_INTERNALS__?: typeof internals;
     managementCommands?: string[];
+    confirmedVersions?: (string | undefined)[];
+    emitUpdate?: (next: UpdateSnapshot) => void;
     managementAgentChanges?: AgentsChange[];
     managementForgottenAgents?: string[];
     scorePreviewCalls?: string[];
@@ -349,6 +358,11 @@ export function installManagementBridge(raw: string, createModels: typeof create
       unregisterListener: () => void;
     };
   };
+  ownWindow.emitUpdate = (next) => {
+    Object.assign(update, next);
+    const handler = eventHandlers.get('ossia://update');
+    if (handler) callbacks.get(handler)?.({ event: 'ossia://update', id: 1, payload: next });
+  };
   ownWindow.emitLanguage = (language) => {
     preferences.language = language as ManagementPreferences['language'];
     const handler = eventHandlers.get('ui-language-changed');
@@ -361,6 +375,7 @@ export function installManagementBridge(raw: string, createModels: typeof create
     if (handler) callbacks.get(handler)?.({ event: 'runtime-started', id: 1, payload: snapshot });
   };
   ownWindow.managementCommands = commands;
+  ownWindow.confirmedVersions = confirmedVersions;
   ownWindow.managementAgentChanges = agentChanges;
   ownWindow.managementForgottenAgents = forgottenAgents;
   ownWindow.setAgentState = (id, enabled) => {

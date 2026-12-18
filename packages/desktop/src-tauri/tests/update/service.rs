@@ -13,7 +13,11 @@ async fn debug_build_cannot_install_a_staged_download() {
         path: staged.clone(),
         version: "0.2.0".into(),
     });
-    let result = service.install().await;
+    let result = service
+        .install("0.2.0", async {
+            panic!("debug build must not stop the backend")
+        })
+        .await;
     match result {
         super::InstallOutcome::Failed(snapshot) => {
             assert!(snapshot.error.unwrap().contains("cannot install"))

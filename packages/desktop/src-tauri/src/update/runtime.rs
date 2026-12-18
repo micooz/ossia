@@ -231,6 +231,7 @@ pub(crate) async fn update_token_set(
 
 #[tauri::command]
 pub(crate) async fn update_apply(
+    confirmed_version: String,
     app: tauri::AppHandle,
     state: tauri::State<'_, Management>,
 ) -> Result<UpdateSnapshot> {
@@ -245,13 +246,22 @@ pub(crate) async fn update_apply(
     let source = preferences.update_source;
     let token = load_source_token(&preferences, source)?;
     let service = service(&state)?;
+    let confirmed_version = version::normalised(&confirmed_version);
     let checked = service
-        .check(source, token.as_deref(), channel(&preferences), true)
+        .check_for_apply(
+            source,
+            token.as_deref(),
+            channel(&preferences),
+            &confirmed_version,
+        )
         .await;
     if !service.is_updatable() {
         return Ok(checked);
     }
-    if checked.state != UpdateState::Ready || checked.error.is_some() {
+    if checked.state != UpdateState::Ready
+        || checked.error.is_some()
+        || checked.latest.as_deref() != Some(confirmed_version.as_str())
+    {
         return Ok(checked);
     }
 
@@ -262,15 +272,20 @@ pub(crate) async fn update_apply(
             "application is stopping",
         ));
     }
-    let was_running = ipc::connect(&config.home).await.is_ok();
-    if was_running {
-        match crate::runtime::stop_runtime(&config).await {
-            Ok(()) => {}
-            Err(error) if error.code == ErrorCode::RuntimeUnavailable => {}
-            Err(error) => return Err(error),
-        }
-    }
-    let outcome = service.install().await;
+    let mut was_running = false;
+    let outcome = service
+        .install(&confirmed_version, async {
+            if ipc::connect(&config.home).await.is_ok() {
+                match crate::runtime::stop_runtime(&config).await {
+                    Ok(()) => {}
+                    Err(error) if error.code == ErrorCode::RuntimeUnavailable => {}
+                    Err(error) => return Err(super::Error::other(error.to_string())),
+                }
+                was_running = true;
+            }
+            Ok(())
+        })
+        .await;
     let quitting = state.quit.stopping();
     let restart = || {
         let config = config.clone();

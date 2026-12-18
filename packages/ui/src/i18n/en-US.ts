@@ -763,6 +763,7 @@ export const enUS = {
   updateAutoDownload: 'Download updates automatically',
   updateAutoDownloadDescription: 'Automatically check for and download Ossia updates.',
   updatesAndDownloads: 'Updates and downloads',
+  updateDebugNotice: 'Development builds do not install updates.',
   updateDebugDownload: 'Download and verify',
   updateDebugReady: 'Downloaded and verified',
   updateChannel: 'Update channel',
@@ -779,6 +780,8 @@ export const enUS = {
   updateNotes: 'Release notes',
   updateOpenNotes: 'Open',
   updateNotesTitle: 'v{version} release notes',
+  updateVersionChanged:
+    'The available version has changed. Review the release notes before updating.',
   updateMaintenanceOnly:
     'This release contains internal maintenance only; app features and behavior remain unchanged.',
   updateOtherChanges: 'Other changes',

@@ -30,6 +30,7 @@ export function managementData({
   previewStates = {},
   updateState,
   releaseNotesState,
+  applyResult,
   githubTokenMasked = null,
   ossiaOmrProvider = 'custom',
   ossiaOmrEnabled = false,
@@ -65,6 +66,7 @@ export function managementData({
   previewStates?: Record<string, ManagementScorePreview>;
   updateState?: UpdateSnapshot;
   releaseNotesState?: UpdateSnapshot;
+  applyResult?: UpdateSnapshot;
   githubTokenMasked?: string | null;
   ossiaOmrProvider?: 'ossia' | 'custom';
   ossiaOmrEnabled?: boolean;
@@ -388,5 +390,6 @@ export function managementData({
     previewStates,
     update,
     releaseNotesState,
+    applyResult,
   };
 }

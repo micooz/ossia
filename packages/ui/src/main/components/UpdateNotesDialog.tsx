@@ -1,39 +1,48 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
-import type { UiLanguage, UpdateNotes } from '../../generated/protocol.ts';
+import type { UpdateNotes } from '../../generated/protocol.ts';
 import { useI18n } from '../../i18n.tsx';
 import { closeDialog, openDialog } from '../utils/dialog.ts';
 import { renderReleaseNotes, secureLinks } from '../utils/releaseNotes.ts';
 
 export function UpdateNotesDialog({
   notes,
-  language,
+  isDebugBuild,
+  versionChanged,
+  onUpdate,
   onClose,
   onOpenLink,
 }: {
   notes: UpdateNotes;
-  language: UiLanguage;
+  isDebugBuild: boolean;
+  versionChanged: boolean;
+  onUpdate?: () => void;
   onClose: () => void;
   onOpenLink: (url: string) => void;
 }) {
-  const { t } = useI18n();
+  const { language, t } = useI18n();
+  const [showDebugNotice, setShowDebugNotice] = useState(false);
+  const closing = useRef(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const content = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (dialog.current) openDialog(dialog.current);
+    if (!dialog.current) return;
+    openDialog(dialog.current);
+    dialog.current.querySelector('h2')?.focus();
   }, []);
 
   useEffect(() => {
     const root = content.current;
     if (!root) return;
-    if (notes.maintenanceOnly) {
+    if (!notes.maintenanceOnly) {
+      renderReleaseNotes(root, notes, language, t('updateOtherChanges'));
+    }
+    if (notes.maintenanceOnly || !root.textContent?.trim()) {
       const notice = document.createElement('p');
       notice.className = 'release-notes-maintenance';
-      notice.textContent = t('updateMaintenanceOnly');
+      notice.textContent = t(notes.maintenanceOnly ? 'updateMaintenanceOnly' : 'noUpdateNotes');
       root.replaceChildren(notice);
-    } else {
-      renderReleaseNotes(root, notes, language, t('updateOtherChanges'));
     }
   }, [notes, language, t]);
 
@@ -51,10 +60,13 @@ export function UpdateNotesDialog({
     return () => root.removeEventListener('click', click);
   }, [notes, onOpenLink]);
 
-  const close = () => {
-    if (dialog.current) void closeDialog(dialog.current).then(onClose);
-    else onClose();
-  };
+  async function close(confirm = false) {
+    if (closing.current) return;
+    closing.current = true;
+    if (dialog.current) await closeDialog(dialog.current);
+    onClose();
+    if (confirm) onUpdate?.();
+  }
   const version = (value: string) => value.replace(/^v/, '');
 
   return (
@@ -64,7 +76,7 @@ export function UpdateNotesDialog({
       aria-labelledby="update-notes-title"
       onCancel={(event) => {
         event.preventDefault();
-        close();
+        void close();
       }}
     >
       <div className="update-notes-header">
@@ -76,12 +88,34 @@ export function UpdateNotesDialog({
             v{version(notes.from)} → v{version(notes.to)}
           </p>
         )}
+        {versionChanged && (
+          <p className="update-notes-range" role="status">
+            {t('updateVersionChanged')}
+          </p>
+        )}
       </div>
       <div className="update-notes-content release-notes-content" ref={content} />
-      <footer className="update-notes-footer">
-        <button className="update-notes-close" type="button" onClick={close}>
+      <footer className="update-notes-footer action-row">
+        {isDebugBuild && (
+          <span className="update-notes-notice" role="status">
+            {showDebugNotice && t('updateDebugNotice')}
+          </span>
+        )}
+        <button className="text-action" type="button" onClick={() => void close()}>
           {t('close')}
         </button>
+        {(isDebugBuild || onUpdate) && (
+          <button
+            className="primary"
+            type="button"
+            onClick={() => {
+              if (isDebugBuild) setShowDebugNotice(true);
+              else void close(true);
+            }}
+          >
+            {t('updateAction')}
+          </button>
+        )}
       </footer>
     </dialog>
   );

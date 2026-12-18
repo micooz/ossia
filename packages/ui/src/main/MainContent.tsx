@@ -58,6 +58,7 @@ import { SettingsPage } from './components/SettingsPage.tsx';
 import { SkillsPage } from './components/SkillsPage.tsx';
 import { SoundsPage } from './components/SoundsPage.tsx';
 import { NavItem, formatBytes } from './components/ui.tsx';
+import { UpdateNotesDialog } from './components/UpdateNotesDialog.tsx';
 import { useModelStatus } from './hooks/useModelStatus.ts';
 import { useUpdate } from './hooks/useUpdate.ts';
 import { platformName } from './types.ts';
@@ -684,17 +685,10 @@ export function MainContent({ native, preferences, setPreferences, notify }: Mai
   const current = pages[page];
   const platform = native ? platformName() : 'browser';
   const updateActionable =
-    !!update.snapshot &&
-    (update.snapshot.state === 'found' ||
-      update.snapshot.state === 'ready' ||
-      update.snapshot.state === 'downloading' ||
-      update.snapshot.state === 'installing' ||
-      (update.snapshot.state === 'checking' && update.snapshot.latest !== null) ||
-      (update.snapshot.state === 'error' && update.snapshot.latest !== null));
-  const updateBusy =
-    update.snapshot?.state === 'checking' ||
+    update.actionable ||
     update.snapshot?.state === 'downloading' ||
-    update.snapshot?.state === 'installing';
+    update.snapshot?.state === 'installing' ||
+    (update.snapshot?.state === 'checking' && update.snapshot.latest !== null);
   const updatePercent =
     update.snapshot?.state === 'downloading' && update.snapshot.total
       ? `${Math.floor(((update.snapshot.done ?? 0) / update.snapshot.total) * 100)}%`
@@ -797,21 +791,11 @@ export function MainContent({ native, preferences, setPreferences, notify }: Mai
                   className="update-header-action"
                   type="button"
                   disabled={
-                    updateBusy ||
+                    update.busy ||
                     (update.snapshot?.isDebugBuild && update.snapshot.state === 'ready')
                   }
-                  aria-busy={updateBusy}
-                  onClick={() => {
-                    if (
-                      update.snapshot?.state === 'found' ||
-                      update.snapshot?.state === 'ready' ||
-                      (update.snapshot?.state === 'error' && update.snapshot.latest !== null)
-                    ) {
-                      void update.apply();
-                    } else {
-                      void update.check();
-                    }
-                  }}
+                  aria-busy={update.busy}
+                  onClick={update.action}
                 >
                   <span className="update-action-icon" aria-hidden="true">
                     <ArrowUpCircle />
@@ -947,11 +931,7 @@ export function MainContent({ native, preferences, setPreferences, notify }: Mai
               preferences={preferences}
               preferencesBusy={preferencesBusy}
               native={native}
-              update={update.snapshot}
-              onCheck={() => void update.check()}
-              onApply={() => void update.apply()}
-              onCancel={() => void update.cancel()}
-              onNotes={async () => (await update.notes())?.notes ?? null}
+              updates={update}
               onAutoDownload={(enabled) => void setAutoDownload(enabled)}
               onChannel={(channel) => void setUpdateChannel(channel)}
               onSource={(source) => void setUpdateSource(source)}
@@ -961,6 +941,17 @@ export function MainContent({ native, preferences, setPreferences, notify }: Mai
           )}
         </div>
       </main>
+      {update.notes && (
+        <UpdateNotesDialog
+          key={update.notes.to}
+          notes={update.notes}
+          isDebugBuild={update.snapshot?.isDebugBuild ?? false}
+          versionChanged={update.versionChanged}
+          onClose={update.closeNotes}
+          onUpdate={update.confirm}
+          onOpenLink={openExternal}
+        />
+      )}
       <ServiceDialog
         dialogRef={serviceDialog}
         native={native}

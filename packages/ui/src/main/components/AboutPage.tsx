@@ -5,15 +5,13 @@ import { Input } from '../../components/ui/input.tsx';
 import type {
   ManagementPreferences,
   UpdateChannel,
-  UpdateNotes,
-  UpdateSnapshot,
   UpdateSource,
   UpdateState,
 } from '../../generated/protocol.ts';
 import { useI18n } from '../../i18n.tsx';
 import icon from '../assets/ossia-icon.svg';
+import type { useUpdate } from '../hooks/useUpdate.ts';
 import { Segmented } from './ui.tsx';
-import { UpdateNotesDialog } from './UpdateNotesDialog.tsx';
 
 const NOTICE_STATES = new Set<UpdateState>(['latest', 'no_release', 'source']);
 const NOTICE_DURATION = 3_000;
@@ -23,11 +21,7 @@ export function AboutPage({
   preferences,
   preferencesBusy,
   native,
-  update,
-  onCheck,
-  onApply,
-  onCancel,
-  onNotes,
+  updates,
   onAutoDownload,
   onChannel,
   onSource,
@@ -37,21 +31,15 @@ export function AboutPage({
   preferences: ManagementPreferences | null;
   preferencesBusy: boolean;
   native: boolean;
-  update: UpdateSnapshot | null;
-  onCheck: () => void;
-  onApply: () => void;
-  onCancel: () => void;
-  onNotes: () => Promise<UpdateNotes | null>;
+  updates: ReturnType<typeof useUpdate>;
   onAutoDownload: (enabled: boolean) => void;
   onChannel: (channel: UpdateChannel) => void;
   onSource: (source: UpdateSource) => void;
   onSetUpdateToken: (token: string | null) => Promise<boolean>;
   onOpenExternal: (url: string) => void;
 }) {
-  const { language, t } = useI18n();
-  const [notes, setNotes] = useState<UpdateNotes | null>(null);
-  const [notesBusy, setNotesBusy] = useState(false);
-  const [notesUnavailable, setNotesUnavailable] = useState(false);
+  const { t } = useI18n();
+  const { snapshot: update, actionable, busy, notesBusy, notesUnavailable } = updates;
   const [token, setToken] = useState('');
   const [tokenBusy, setTokenBusy] = useState(false);
   const [tokenAction, setTokenAction] = useState<'save' | 'remove'>();
@@ -60,14 +48,6 @@ export function AboutPage({
   const previousState = useRef<UpdateState | null>(update?.state ?? null);
 
   const debug = update?.isDebugBuild ?? false;
-  const actionable =
-    update?.state === 'found' ||
-    update?.state === 'ready' ||
-    (update?.state === 'error' && update.latest !== null);
-  const busy =
-    update?.state === 'checking' ||
-    update?.state === 'downloading' ||
-    update?.state === 'installing';
   const percent =
     update?.state === 'downloading' && update.total
       ? `${Math.floor(((update.done ?? 0) / update.total) * 100)}%`
@@ -125,23 +105,6 @@ export function AboutPage({
     if (!NOTICE_STATES.has(current)) setNotice(null);
   }, [update?.state]);
 
-  async function openNotes() {
-    if (notesBusy) return;
-    if (update?.notes) {
-      setNotes(update.notes);
-      return;
-    }
-    setNotesBusy(true);
-    setNotesUnavailable(false);
-    try {
-      const loaded = await onNotes();
-      if (loaded) setNotes(loaded);
-      else setNotesUnavailable(true);
-    } finally {
-      setNotesBusy(false);
-    }
-  }
-
   async function saveToken(next: string | null) {
     if (next !== null && !next.trim()) {
       setTokenError(t('githubTokenRequired'));
@@ -198,7 +161,7 @@ export function AboutPage({
               type="button"
               disabled={busy || (debug && update?.state === 'ready')}
               aria-busy={busy}
-              onClick={() => (actionable ? onApply() : onCheck())}
+              onClick={updates.action}
             >
               {mode !== 'check' && (
                 <span className="update-action-icon" aria-hidden="true">
@@ -208,7 +171,11 @@ export function AboutPage({
               <span>{label}</span>
             </button>
             {update?.state === 'downloading' && (
-              <button className="secondary-button" type="button" onClick={onCancel}>
+              <button
+                className="secondary-button"
+                type="button"
+                onClick={() => void updates.cancel()}
+              >
                 {t('cancel')}
               </button>
             )}
@@ -225,7 +192,7 @@ export function AboutPage({
             type="button"
             disabled={notesDisabled}
             aria-busy={notesBusy}
-            onClick={() => void openNotes()}
+            onClick={() => void updates.openNotes()}
           >
             {notesBusy ? t('loading') : t('updateOpenNotes')}
           </button>
@@ -384,14 +351,6 @@ export function AboutPage({
           </div>
         </div>
       </section>
-      {notes && (
-        <UpdateNotesDialog
-          notes={notes}
-          language={language}
-          onClose={() => setNotes(null)}
-          onOpenLink={onOpenExternal}
-        />
-      )}
     </section>
   );
 }
