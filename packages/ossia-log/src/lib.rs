@@ -2,8 +2,7 @@
 use fs2::FileExt;
 use serde_json::{json, Value};
 use std::{
-    fs::{self, OpenOptions},
-    io::{self, Write},
+    fs, io,
     path::{Path, PathBuf},
     sync::{
         atomic::{AtomicU64, Ordering},
@@ -13,7 +12,8 @@ use std::{
     time::Duration,
 };
 
-const MAX_SIZE: u64 = 5 * 1024 * 1024;
+mod files;
+use files::{append, open_file, open_file_with_write_access, MAX_SIZE};
 static LOGGER: OnceLock<Logger> = OnceLock::new();
 thread_local! { static REQUEST_ID: std::cell::RefCell<Option<String>> = const { std::cell::RefCell::new(None) }; }
 thread_local! { static JOB_ID: std::cell::RefCell<Option<String>> = const { std::cell::RefCell::new(None) }; }
@@ -443,116 +443,6 @@ pub fn prepare_relaunch_log(home: &Path) -> io::Result<PathBuf> {
     })();
     let _ = FileExt::unlock(&lock);
     result
-}
-
-fn open_file(path: &Path) -> io::Result<fs::File> {
-    open_file_with_write_access(path, false)
-}
-
-fn open_file_with_write_access(path: &Path, write: bool) -> io::Result<fs::File> {
-    let mut options = OpenOptions::new();
-    options.create(true).read(true);
-    if write {
-        options.write(true);
-    } else {
-        options.append(true);
-    }
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::OpenOptionsExt;
-        options.mode(0o600).custom_flags(libc::O_NOFOLLOW);
-    }
-    #[cfg(windows)]
-    {
-        use std::os::windows::fs::OpenOptionsExt;
-        options.custom_flags(windows_sys::Win32::Storage::FileSystem::FILE_FLAG_OPEN_REPARSE_POINT);
-    }
-    let file = options.open(path)?;
-    if !file.metadata()?.is_file() || fs::symlink_metadata(path)?.file_type().is_symlink() {
-        return Err(io::Error::other("invalid diagnostic file"));
-    }
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::PermissionsExt;
-        file.set_permissions(fs::Permissions::from_mode(0o600))?;
-    }
-    Ok(file)
-}
-
-fn append(directory: &Path, event: &Value) -> io::Result<()> {
-    let lock = open_file(&directory.join(".ossia.lock"))?;
-    lock.lock_exclusive()?;
-    let result = append_locked(directory, event);
-    let _ = FileExt::unlock(&lock);
-    result
-}
-
-fn append_locked(directory: &Path, event: &Value) -> io::Result<()> {
-    append_locked_at(directory, event, chrono::Utc::now().date_naive())
-}
-
-fn append_locked_at(directory: &Path, event: &Value, date: chrono::NaiveDate) -> io::Result<()> {
-    let mut data = serde_json::to_vec(event)?;
-    data.push(b'\n');
-    let mut files = Vec::new();
-    for entry in fs::read_dir(directory)? {
-        let entry = entry?;
-        if !entry.file_type()?.is_file() {
-            continue;
-        }
-        let name = entry.file_name();
-        let Some(name) = name.to_str() else {
-            continue;
-        };
-        let Some(stem) = name
-            .strip_prefix("ossia-")
-            .and_then(|s| s.strip_suffix(".jsonl"))
-        else {
-            continue;
-        };
-        let Some((day, sequence)) = stem.rsplit_once('.') else {
-            continue;
-        };
-        let (Ok(day), Ok(number)) = (
-            chrono::NaiveDate::parse_from_str(day, "%Y-%m-%d"),
-            sequence.parse::<u32>(),
-        ) else {
-            continue;
-        };
-        if format!("{number:04}") != sequence {
-            continue;
-        }
-        files.push((day, number, entry.path()));
-    }
-    files.sort_unstable();
-    let mut number = files
-        .iter()
-        .filter(|(day, _, _)| *day == date)
-        .map(|(_, number, _)| *number)
-        .max()
-        .unwrap_or(0);
-    let mut path = directory.join(format!("ossia-{date}.{number:04}.jsonl"));
-    let mut file = open_file(&path)?;
-    if file.metadata()?.len() + data.len() as u64 > MAX_SIZE {
-        number = number
-            .checked_add(1)
-            .ok_or_else(|| io::Error::other("log sequence overflow"))?;
-        path = directory.join(format!("ossia-{date}.{number:04}.jsonl"));
-        file = open_file(&path)?;
-    }
-    if !files.iter().any(|(_, _, existing)| *existing == path) {
-        files.push((date, number, path.clone()));
-    }
-    files.sort_unstable();
-    while files.len() > 5 {
-        let index = files
-            .iter()
-            .position(|(_, _, candidate)| *candidate != path)
-            .ok_or_else(|| io::Error::other("no removable log file"))?;
-        let (_, _, old) = files.remove(index);
-        fs::remove_file(old)?;
-    }
-    file.write_all(&data)
 }
 
 /// Give the writer a bounded opportunity to persist queued events.

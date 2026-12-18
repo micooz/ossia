@@ -15,7 +15,8 @@ that terminates abruptly may lose queued events. Initialization failures are
 also reported on standard error.
 
 Dated `ossia-YYYY-MM-DD.NNNN.jsonl` files rotate at approximately 5 MiB and
-retain at most five files. Structured records accept only selected field names;
+retain up to 14 UTC calendar days and 25 MiB in total. Each append prunes
+expired files and then the oldest rotations as needed. Structured records accept only selected field names;
 callers must supply safe values and never include source text, file paths,
 credentials, request bodies or raw tool output.
 

@@ -1,4 +1,5 @@
-use super::*;
+use super::{files::append_locked_at, *};
+use std::fs::OpenOptions;
 
 #[test]
 fn concurrent_process_writer() {
@@ -113,16 +114,16 @@ fn rotates_and_preserves_json_records() {
 }
 
 #[test]
-fn dated_logs_keep_five_files_across_days() {
+fn dated_logs_keep_fourteen_utc_days() {
     let home = tempfile::tempdir().unwrap();
     let directory = ensure_directory(home.path()).unwrap();
     fs::write(directory.join("relaunch.log"), b"keep").unwrap();
     fs::write(directory.join("ossia.jsonl"), b"legacy").unwrap();
-    for day in 1..=7 {
+    for day in 1..=16 {
         let date = chrono::NaiveDate::from_ymd_opt(2026, 12, day).unwrap();
         append_locked_at(&directory, &json!({"day":day}), date).unwrap();
     }
-    for day in 1..=7 {
+    for day in 1..=16 {
         assert_eq!(
             directory
                 .join(format!("ossia-2026-12-{day:02}.0000.jsonl"))
@@ -199,4 +200,22 @@ fn rejects_symlinked_log_file() {
     .unwrap();
     assert!(append(&directory, &json!({"event":"test"})).is_err());
     assert_eq!(fs::read(target).unwrap(), b"unchanged");
+}
+
+#[test]
+fn size_budget_counts_the_incoming_line_and_ignores_unrelated_logs() {
+    let home = tempfile::tempdir().unwrap();
+    let dir = ensure_directory(home.path()).unwrap();
+    let date = chrono::NaiveDate::from_ymd_opt(2026, 12, 18).unwrap();
+    for n in 0..5 {
+        let path = dir.join(format!("ossia-2026-12-18.{n:04}.jsonl"));
+        fs::File::create(path).unwrap().set_len(MAX_SIZE).unwrap();
+    }
+    let other = dir.join("ossia-2026-1-1.0000.jsonl");
+    fs::write(&other, b"keep").unwrap();
+    append_locked_at(&dir, &json!({"event":"test"}), date).unwrap();
+    assert!(!dir.join("ossia-2026-12-18.0000.jsonl").exists());
+    assert!(dir.join("ossia-2026-12-18.0001.jsonl").exists());
+    assert!(dir.join("ossia-2026-12-18.0005.jsonl").exists());
+    assert!(other.exists());
 }
