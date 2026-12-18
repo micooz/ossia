@@ -268,6 +268,8 @@ fn enqueue(level: &str, name: &str, fields: Value) {
                     | "channel"
                     | "suppressed"
                     | "remoteJobId"
+                    | "cachedCount"
+                    | "unmappedCount"
                     | "count"
                     | "fromSchema"
                     | "toSchema"

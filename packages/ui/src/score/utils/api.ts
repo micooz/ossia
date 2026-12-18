@@ -27,6 +27,7 @@ import type {
 } from '../../generated/protocol.ts';
 import { jobStateKey, translate } from '../../i18n.tsx';
 import { soundJobWarning } from '../../sounds.ts';
+import type { streamDiagnostics } from './diagnostics.ts';
 import { createUuid } from './uuid.ts';
 
 export class ApiError extends Error {
@@ -204,23 +205,45 @@ export function makeApi(language: () => UiLanguage, signal?: AbortSignal) {
     async events(
       snapshot: { instanceId: string; seq: number },
       onEvent: (event: RuntimeEvent) => void,
+      observe?: ReturnType<typeof streamDiagnostics>,
     ) {
       const query = new URLSearchParams({
         instanceId: snapshot.instanceId,
         after: String(snapshot.seq),
       });
-      const response = await request(`/events?${query}`);
-      if (!response.body) throw new Error(translate(language(), 'eventsUnsupported'));
+      const response = await request(`/events?${query}`).catch((error) => {
+        observe?.('event-connect', null, error);
+        throw error;
+      });
+      const id = response.headers.get('X-Ossia-Request-Id');
+      if (!response.body) {
+        observe?.('event-connect', id);
+        throw new Error(translate(language(), 'eventsUnsupported'));
+      }
       const reader = response.body.getReader();
+      observe?.('connected', id);
+      const checkSize = (length: number) => {
+        if (length > 1024 * 1024) {
+          observe?.('event-oversize', id);
+          throw new Error(translate(language(), 'eventTooLarge'));
+        }
+      };
       const decoder = new TextDecoder();
       let buffer = '';
       try {
         for (;;) {
-          const { value, done } = await reader.read();
-          if (done) break;
+          const { value, done } = await reader.read().catch((error) => {
+            observe?.('event-read', id);
+            throw error;
+          });
+          if (done) {
+            observe?.('event-read', id);
+            break;
+          }
           buffer += decoder.decode(value, { stream: true });
           let boundary: RegExpExecArray | null;
           while ((boundary = /\r?\n\r?\n/.exec(buffer))) {
+            checkSize(boundary.index);
             const frame = buffer.slice(0, boundary.index);
             buffer = buffer.slice(boundary.index + boundary[0].length);
             let kind = '';
@@ -229,10 +252,22 @@ export function makeApi(language: () => UiLanguage, signal?: AbortSignal) {
               if (line.startsWith('event:')) kind = line.slice(6).trim();
               if (line.startsWith('data:')) data.push(line.slice(5).replace(/^ /, ''));
             }
-            if (kind === 'resync-required') return;
-            if (kind === 'runtime' && data.length) onEvent(JSON.parse(data.join('\n')));
+            if (kind === 'resync-required') {
+              observe?.('event-resync', id);
+              return;
+            }
+            if (kind === 'runtime' && data.length) {
+              let event: RuntimeEvent;
+              try {
+                event = JSON.parse(data.join('\n'));
+              } catch (error) {
+                observe?.('event-parse', id);
+                throw error;
+              }
+              onEvent(event);
+            }
           }
-          if (buffer.length > 1024 * 1024) throw new Error(translate(language(), 'eventTooLarge'));
+          checkSize(buffer.length);
         }
       } finally {
         await reader.cancel().catch(() => {});

@@ -200,12 +200,26 @@ export class ScoreAudio {
       const sample = selectSample(bank, pitch, note, this.upcoming);
       files.add(this.url(state, bank, sample));
     }
-    await Promise.all([...files].map((url) => this.buffer(state, url)));
+    let cachedCount = 0;
+    await Promise.all(
+      [...files].map((url) => {
+        if (this.buffers.has(url)) cachedCount++;
+        return this.buffer(state, url);
+      }),
+    );
+    return { count: files.size, cachedCount };
   }
 
   async resume() {
     const context = this.audioClock();
-    if (context.state !== 'running') await context.resume();
+    if (context.state !== 'running') {
+      try {
+        await context.resume();
+      } catch (error) {
+        reportBrowserFailure('audio-context');
+        throw error;
+      }
+    }
   }
   async suspend() {
     if (this.clock?.state === 'running') await this.clock.suspend();
@@ -376,7 +390,7 @@ export class ScoreAudio {
     try {
       context = new (contextConstructor())();
     } catch (error) {
-      reportBrowserFailure('audio-init');
+      reportBrowserFailure('audio-context');
       throw error;
     }
     this.clock = context;
@@ -396,7 +410,7 @@ export class ScoreAudio {
         : 'mp3';
       return { context, master, catalog, base, format } satisfies AudioState;
     } catch (error) {
-      reportBrowserFailure('audio-init');
+      reportBrowserFailure('audio-catalog');
       master.disconnect();
       throw error;
     }
@@ -427,15 +441,25 @@ export class ScoreAudio {
     const cached = this.buffers.get(url);
     if (cached) return Promise.resolve(cached);
     return cachedRequest(this.requests, url, async () => {
+      let decoding = false;
+      let id: string | null = null;
       try {
         const response = await fetch(url);
+        id = response.headers.get('X-Ossia-Request-Id');
         if (!response.ok) throw new Error(`audio sample ${url} failed to load`);
-        const buffer = await state.context.decodeAudioData(await response.arrayBuffer());
+        const data = await response.arrayBuffer();
+        decoding = true;
+        const buffer = await state.context.decodeAudioData(data);
         this.buffers.set(url, buffer);
         return buffer;
       } catch (error) {
         this.checkedAt = -Infinity;
-        reportBrowserFailure('audio-sample');
+        reportBrowserFailure(
+          decoding ? 'audio-decode' : 'audio-fetch',
+          error,
+          { format: state.format },
+          id,
+        );
         throw error;
       }
     });

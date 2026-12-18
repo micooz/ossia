@@ -5,7 +5,7 @@ import type { DocumentContext, UiLanguage } from '../../generated/protocol.ts';
 import { matchSystemLanguage } from '../../i18n.tsx';
 import { ApiError, delay } from '../utils/api.ts';
 import type { Api } from '../utils/api.ts';
-import { reportBrowserFailure } from '../utils/diagnostics.ts';
+import { streamDiagnostics } from '../utils/diagnostics.ts';
 import { initialState, reducer } from '../utils/state.ts';
 
 /** Publishes document data independently of status and version metadata. */
@@ -111,6 +111,7 @@ export function useScoreSync(
     let refreshing = false;
     let again = false;
     let subscribed = false;
+    const observe = streamDiagnostics(lifetime.signal);
     const requestRefresh = () => {
       again = true;
       if (timer || refreshing) return;
@@ -134,7 +135,10 @@ export function useScoreSync(
     void (async () => {
       while (!lifetime.signal.aborted) {
         try {
-          const snapshot = await refresh();
+          const snapshot = await refresh().catch((error) => {
+            observe('snapshot-load', null, error);
+            throw error;
+          });
           if (!snapshot) {
             await delay(100, lifetime.signal);
             continue;
@@ -152,50 +156,53 @@ export function useScoreSync(
             );
           }
           subscribed = true;
-          await api.events(snapshot, (event) => {
-            if (event.type === 'ui-language-changed') {
-              const cursor = languageCursor.current;
-              if (cursor?.instanceId === event.instanceId && event.seq < cursor.seq) return;
-              languageCursor.current = { instanceId: event.instanceId, seq: event.seq };
-              const next = (event.payload as { language?: UiLanguage | null }).language;
-              onLanguage(next ?? matchSystemLanguage(navigator.languages));
-              return;
-            }
-            if (event.documentId && event.documentId !== documentIdRef.current) return;
-            if (event.type === 'score-settings-changed' && event.documentId) {
-              window.dispatchEvent(
-                new CustomEvent('ossia-score-settings-changed', {
-                  detail: { documentId: event.documentId },
-                }),
-              );
-              return;
-            }
-            if (event.type === 'drawing-changed' && event.documentId) {
-              const revision = (event.payload as { revision?: unknown }).revision;
-              window.dispatchEvent(
-                new CustomEvent('ossia-drawing-changed', {
-                  detail: {
-                    documentId: event.documentId,
-                    revision: typeof revision === 'number' ? revision : undefined,
-                  },
-                }),
-              );
-              return;
-            }
-            if (event.type === 'selection-changed' && event.documentId) {
-              const origin = (event.payload as { clientId?: string | null }).clientId;
-              // The originating tab already applied the PUT response.
-              if (origin && origin === api.clientId) return;
-              if ((contextRef.current?.seq ?? -1) >= event.seq) return;
-              void refreshSelection(event.documentId).catch(onError);
-              return;
-            }
-            requestRefresh();
-          });
+          await api.events(
+            snapshot,
+            (event) => {
+              if (event.type === 'ui-language-changed') {
+                const cursor = languageCursor.current;
+                if (cursor?.instanceId === event.instanceId && event.seq < cursor.seq) return;
+                languageCursor.current = { instanceId: event.instanceId, seq: event.seq };
+                const next = (event.payload as { language?: UiLanguage | null }).language;
+                onLanguage(next ?? matchSystemLanguage(navigator.languages));
+                return;
+              }
+              if (event.documentId && event.documentId !== documentIdRef.current) return;
+              if (event.type === 'score-settings-changed' && event.documentId) {
+                window.dispatchEvent(
+                  new CustomEvent('ossia-score-settings-changed', {
+                    detail: { documentId: event.documentId },
+                  }),
+                );
+                return;
+              }
+              if (event.type === 'drawing-changed' && event.documentId) {
+                const revision = (event.payload as { revision?: unknown }).revision;
+                window.dispatchEvent(
+                  new CustomEvent('ossia-drawing-changed', {
+                    detail: {
+                      documentId: event.documentId,
+                      revision: typeof revision === 'number' ? revision : undefined,
+                    },
+                  }),
+                );
+                return;
+              }
+              if (event.type === 'selection-changed' && event.documentId) {
+                const origin = (event.payload as { clientId?: string | null }).clientId;
+                // The originating tab already applied the PUT response.
+                if (origin && origin === api.clientId) return;
+                if ((contextRef.current?.seq ?? -1) >= event.seq) return;
+                void refreshSelection(event.documentId).catch(onError);
+                return;
+              }
+              requestRefresh();
+            },
+            observe,
+          );
           if (!lifetime.signal.aborted)
             dispatch({ type: 'connection', connection: 'reconnecting' });
         } catch (error) {
-          if (!lifetime.signal.aborted) reportBrowserFailure('event-stream', error);
           onError(error);
           if (!lifetime.signal.aborted)
             dispatch({ type: 'connection', connection: 'reconnecting' });

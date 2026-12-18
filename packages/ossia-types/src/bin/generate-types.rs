@@ -251,6 +251,7 @@ fn main() {
         RpcRequest,
         RpcSource,
         BrowserFailure,
+        SampleEncoding,
         BrowserDiagnostic,
         RpcResponse,
         InstallMethod,

@@ -12,6 +12,10 @@ export class LruCache<K, V> {
     this.bytes = bytes;
   }
 
+  has(key: K) {
+    return this.values.has(key);
+  }
+
   get(key: K) {
     const value = this.values.get(key);
     if (value === undefined) return undefined;

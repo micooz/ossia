@@ -485,8 +485,30 @@ pub enum BrowserFailure {
     ResourceLoad,
     SvgParse,
     EventStream,
+    EventConnect,
+    EventRead,
+    EventParse,
+    EventOversize,
+    EventResync,
+    EventRecovered,
+    SnapshotLoad,
+    AudioContext,
+    AudioCatalog,
+    AudioFetch,
+    AudioDecode,
+    PlaybackLoad,
+    PlaybackMapping,
+    PlaybackSlow,
     AudioInit,
     AudioSample,
+}
+
+/// Browser sample encoding, without any resource URL.
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema, TS)]
+#[serde(rename_all = "lowercase")]
+pub enum SampleEncoding {
+    Ogg,
+    Mp3,
 }
 
 /// Minimal browser-side diagnostic event.
@@ -494,6 +516,21 @@ pub enum BrowserFailure {
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct BrowserDiagnostic {
     pub failure: BrowserFailure,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub format: Option<SampleEncoding>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub duration_ms: Option<u32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub count: Option<u32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub cached_count: Option<u32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub unmapped_count: Option<u32>,
     pub document_id: Option<DocumentId>,
     pub request_id: Option<uuid::Uuid>,
 }

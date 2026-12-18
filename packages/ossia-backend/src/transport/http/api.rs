@@ -48,10 +48,16 @@ pub(super) async fn api(
             return Ok(StatusCode::TOO_MANY_REQUESTS.into_response());
         }
         recent.push_back(now);
+        let (level, name) = match diagnostic.failure {
+            BrowserFailure::EventRecovered => ("info", "browser.recovered"),
+            BrowserFailure::EventResync => ("info", "browser.resync"),
+            BrowserFailure::PlaybackSlow => ("warn", "browser.slow"),
+            _ => ("warn", "browser.failure"),
+        };
         crate::diagnostics::event(
-            "warn",
-            "browser.failure",
-            json!({"failure":diagnostic.failure,"documentId":diagnostic.document_id,"requestId":diagnostic.request_id}),
+            level,
+            name,
+            serde_json::to_value(diagnostic).map_err(storage)?,
         );
         return Ok(StatusCode::NO_CONTENT.into_response());
     }

@@ -11,6 +11,7 @@ import { useI18n } from '../../i18n.tsx';
 import { scoreAudio } from '../scoreAudio.ts';
 import { ApiError } from '../utils/api.ts';
 import type { Api } from '../utils/api.ts';
+import { reportBrowserFailure } from '../utils/diagnostics.ts';
 import { staffPlayback } from '../utils/loopStaff.ts';
 import { Metronome, nextBeat } from '../utils/metronome.ts';
 import {
@@ -318,7 +319,14 @@ export function useScorePlayback(
         queuedUntil.current = safeOffset;
       }
       try {
-        await Promise.all([scoreAudio.resume(), scoreAudio.preload(initial.attacks)]);
+        const start = performance.now();
+        const [, stats] = await Promise.all([
+          scoreAudio.resume(),
+          scoreAudio.preload(initial.attacks),
+        ]);
+        const durationMs = Math.round(performance.now() - start);
+        if (durationMs >= 1000 && request === transport.current)
+          reportBrowserFailure('playback-slow', undefined, { ...stats, durationMs });
       } catch (error) {
         if (request !== transport.current) return;
         finish(false);
@@ -722,6 +730,7 @@ export function useScorePlayback(
         if (!live) return;
         setUnavailableReason(error instanceof Error ? error.message : null);
         if (!(error instanceof ApiError) || error.code !== 'unsupported-source') {
+          reportBrowserFailure('playback-load', error);
           onError(error);
         }
         setState({

@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 import type { GeometryPage, PlaybackSystemSpan } from '../../generated/protocol.ts';
+import { reportBrowserFailure } from '../utils/diagnostics.ts';
 import { locatePlayhead } from '../utils/playheadPosition.ts';
 
 interface LocatedPlayhead {
@@ -21,6 +22,21 @@ export function usePlayheadPosition(
     if (!active || !elementIds.size) return null;
     return locatePlayhead(pages, systems, elementIds);
   }, [pages, systems, elementIds, active]);
+
+  const mapping = useRef({ count: 0, unmappedCount: 0 });
+  useEffect(() => {
+    const totals = { count: 0, unmappedCount: 0 };
+    mapping.current = totals;
+    return () => {
+      if (totals.unmappedCount) reportBrowserFailure('playback-mapping', undefined, totals);
+    };
+  }, [active, renderKey]);
+  useEffect(() => {
+    if (active && pages.length && elementIds.size) {
+      mapping.current.count++;
+      if (!located) mapping.current.unmappedCount++;
+    }
+  }, [active, renderKey, located, elementIds, pages]);
 
   useEffect(() => {
     if (!active) {
