@@ -257,3 +257,17 @@ fn process_trees_are_reaped_on_success_crash_timeout_and_cancel() {
         assert!(fs::read_dir(root.path()).unwrap().next().is_none());
     }
 }
+
+#[test]
+fn diagnostic_stage_tracks_work_between_progress_updates() {
+    let context = RunContext::default();
+    context.report_progress("transcribing-audio", None);
+    context.timing_stage(Some("converting-notation"));
+    assert_eq!(context.progress().unwrap().phase, "transcribing-audio");
+    assert_eq!(
+        context.current_stage().as_deref(),
+        Some("converting-notation")
+    );
+    context.timing_stage(None);
+    assert!(context.current_stage().is_none());
+}

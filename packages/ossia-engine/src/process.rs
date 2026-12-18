@@ -89,6 +89,15 @@ impl RunContext {
         *stage = phase.map(|name| (name.to_owned(), now));
     }
 
+    /// Active timing stage, including work between visible progress updates.
+    pub fn current_stage(&self) -> Option<String> {
+        self.stage
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .as_ref()
+            .map(|(stage, _)| stage.clone())
+    }
+
     /// Report a stage and optional stage-local counts, limiting frequent updates.
     pub fn report_progress(&self, phase: &str, counts: Option<(u32, u32)>) {
         self.timing_stage(Some(phase));

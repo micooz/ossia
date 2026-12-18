@@ -47,3 +47,20 @@ fn diagnostic_routes_hide_identifiers_and_disambiguate_operations() {
         assert_eq!(diagnostic_operation(method, path), name);
     }
 }
+
+#[test]
+fn browser_diagnostics_accept_only_bounded_metrics_and_fixed_categories() {
+    let valid = json!({"failure":"audio-decode","format":"ogg","durationMs":34,"count":2});
+    assert!(serde_json::from_value::<BrowserDiagnostic>(valid.clone()).is_ok());
+    for (field, value) in [
+        ("format", json!("/private/path")),
+        ("message", json!("secret")),
+        ("failure", json!("user text")),
+        ("count", json!(-1)),
+        ("durationMs", json!(4294967296u64)),
+    ] {
+        let mut invalid = valid.clone();
+        invalid[field] = value;
+        assert!(serde_json::from_value::<BrowserDiagnostic>(invalid).is_err());
+    }
+}

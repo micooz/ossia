@@ -165,7 +165,8 @@ impl Runtime {
                         json!({"jobId":task.job.job_id,"format":args.format}),
                     );
                     task.context.report_progress("preparing", None);
-                    let mut warnings = None;
+                    let mut fields =
+                        json!({"jobId":task.job.job_id, "format":args.format, "phase":"export"});
                     let result = (|| match destination {
                         OutputDestination::File(destination) => {
                             let outcome = self.library.output_with_settings(
@@ -177,16 +178,11 @@ impl Runtime {
                                 settings.as_ref(),
                             )?;
                             if args.format == OutputFormat::MusicXml {
-                                let diagnostics =
-                                    outcome.diagnostics.as_deref().unwrap_or_default();
-                                let mut kinds = std::collections::BTreeMap::new();
-                                for entry in diagnostics {
-                                    let key = json!(entry.kind);
-                                    *kinds
-                                        .entry(key.as_str().unwrap_or("other").to_owned())
-                                        .or_insert(0usize) += 1;
-                                }
-                                warnings = Some((diagnostics.len(), kinds));
+                                record_musicxml_warnings(
+                                    &mut fields,
+                                    outcome.diagnostics.as_deref().unwrap_or_default(),
+                                    args.omit_unpaired_slurs == Some(true),
+                                );
                             }
                             value(outcome)
                         }
@@ -222,14 +218,8 @@ impl Runtime {
                             drawing.as_ref(),
                         )?),
                     })();
-                    let mut fields = json!({"jobId":task.job.job_id,"format":args.format,"phase":"export","success":result.is_ok(),"errorCode":result.as_ref().err().map(|error: &AppError| error.code)});
-                    if let Some((count, kinds)) = warnings {
-                        fields["warningCount"] = json!(count);
-                        fields["recoveryApplied"] = json!(
-                            args.omit_unpaired_slurs == Some(true) && kinds.contains_key("slur")
-                        );
-                        fields["warningKinds"] = json!(kinds);
-                    }
+                    fields["success"] = json!(result.is_ok());
+                    fields["errorCode"] = json!(result.as_ref().err().map(|e: &AppError| e.code));
                     crate::diagnostics::event(
                         if result.is_ok() { "info" } else { "warn" },
                         "output.finished",
@@ -256,11 +246,11 @@ impl Runtime {
             }
             Err(error) => {
                 if error.code != ErrorCode::Cancelled {
-                    if let Some(progress) = task.context.progress() {
+                    if let Some(phase) = task.context.current_stage() {
                         crate::diagnostics::event(
                             "warn",
                             "job.stage_failed",
-                            json!({"phase":progress.phase,"errorCode":error.code}),
+                            json!({"phase":phase,"errorCode":error.code}),
                         );
                     }
                 }
@@ -282,3 +272,27 @@ impl Runtime {
         Ok(())
     }
 }
+
+fn record_musicxml_warnings(
+    fields: &mut Value,
+    diagnostics: &[ossia_types::MusicXmlDiagnostic],
+    omit_slurs: bool,
+) {
+    let mut kinds = std::collections::BTreeMap::new();
+    let mut recovered = false;
+    for entry in diagnostics {
+        if entry.kind == ossia_types::MusicXmlWarningKind::Slur && omit_slurs {
+            recovered = true;
+        }
+        if let Value::String(kind) = json!(entry.kind) {
+            *kinds.entry(kind).or_insert(0usize) += 1;
+        }
+    }
+    fields["warningCount"] = json!(diagnostics.len());
+    fields["warningKinds"] = json!(kinds);
+    fields["recoveryApplied"] = json!(recovered);
+}
+
+#[cfg(test)]
+#[path = "../../../tests/core/jobs/worker.rs"]
+mod tests;

@@ -274,7 +274,7 @@ impl EngineBackend for RuntimeEngine {
                     "tool":tool,"model":output.as_ref().ok().and_then(|o|o.model.variant.as_ref()),
                     "audioDurationMs":audio_ms,"durationMs":started.elapsed().as_millis() as u64,
                     "cached":progress.as_ref().and_then(|p|p.audio_transcription_reused).unwrap_or(false),
-                    "phase":progress.map(|p|p.phase),"success":output.is_ok(),"errorCode":output.as_ref().err().map(|e|e.code),
+                    "phase":context.current_stage(),"success":output.is_ok(),"errorCode":output.as_ref().err().map(|e|e.code),
                 }),
             );
             let output = output?;
