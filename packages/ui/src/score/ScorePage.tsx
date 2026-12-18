@@ -114,6 +114,10 @@ function ScoreApp({
   const [annotationMode, setAnnotationMode] = useState(false);
   const [drawingMode, setDrawingMode] = useState<DrawingMode>(null);
   const [drawingModifier, setDrawingModifier] = useState(false);
+  // Virtual digitizers can report touch points on mouse-only desktops.
+  const [showStylusOnly, setShowStylusOnly] = useState(
+    () => matchMedia('(pointer: coarse)').matches,
+  );
   const [stylusOnly, setStylusOnly] = useState(() => {
     try {
       return localStorage.getItem('ossia:stylus-only') === 'true';
@@ -553,6 +557,7 @@ function ScoreApp({
           setDrawingMode(mode);
         }}
         drawingAvailable={drawingAvailable}
+        showStylusOnly={showStylusOnly}
         stylusOnly={stylusOnly}
         penSize={penSize}
         eraserSize={eraserSize}
@@ -567,7 +572,13 @@ function ScoreApp({
       />
     ) : null;
   return (
-    <main className={`app score-app${fullscreen.active ? ' is-fullscreen' : ''}`} tabIndex={-1}>
+    <main
+      className={`app score-app${fullscreen.active ? ' is-fullscreen' : ''}`}
+      tabIndex={-1}
+      onPointerDownCapture={({ pointerType }) => {
+        if (pointerType === 'touch' || pointerType === 'pen') setShowStylusOnly(true);
+      }}
+    >
       <ScorePageHeader
         api={api}
         doc={doc}

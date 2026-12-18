@@ -411,6 +411,33 @@ test('drawing locks wheel pan and zoom only while the pointer is down', async ({
   await expect.poll(async () => (await host.boundingBox())!.y).toBeLessThan(box.y - 50);
 });
 
+test('a desktop with virtual touch points reveals the stylus option only after touch or pen input', async ({
+  context,
+  page,
+}) => {
+  await mockScoreRuntime(context);
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'maxTouchPoints', { value: 10 });
+  });
+  await page.goto(`/scores?documentId=${firstId}`);
+  const pen = page.getByRole('button', { name: '画笔', exact: true });
+  const option = page.getByRole('button', { name: '仅用触控笔绘制' });
+  await pen.click();
+  await expect(option).toHaveCount(0);
+  await page.locator('.score-topbar').dispatchEvent('pointerdown', { pointerType: 'pen' });
+  await expect(option).toHaveAttribute('aria-pressed', 'false');
+  await option.click();
+  await expect(option).toHaveAttribute('aria-pressed', 'true');
+
+  await page.reload();
+  await pen.click();
+  await expect(option).toHaveCount(0);
+  await pen.click();
+  await page.locator('.score-topbar').dispatchEvent('pointerdown', { pointerType: 'touch' });
+  await pen.click();
+  await expect(option).toHaveAttribute('aria-pressed', 'true');
+});
+
 test('cancelled touch discards the preview and still allows finger drawing', async ({
   context,
   page,

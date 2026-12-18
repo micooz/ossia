@@ -52,6 +52,7 @@ export function ScoreFeatureToolbar({
   sizingMode,
   onDrawingMode,
   drawingAvailable,
+  showStylusOnly,
   stylusOnly,
   onStylusOnly,
   penSize,
@@ -81,6 +82,7 @@ export function ScoreFeatureToolbar({
   sizingMode: DrawingMode;
   onDrawingMode: (mode: DrawingMode) => void;
   drawingAvailable: boolean;
+  showStylusOnly: boolean;
   stylusOnly: boolean;
   onStylusOnly: (enabled: boolean) => void;
   penSize: number;
@@ -329,7 +331,7 @@ export function ScoreFeatureToolbar({
                 </button>
               ))}
             </div>
-            {sizingMode === 'pen' && navigator.maxTouchPoints > 0 && (
+            {sizingMode === 'pen' && showStylusOnly && (
               <button
                 type="button"
                 className="score-stylus-only"
