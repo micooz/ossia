@@ -21,7 +21,11 @@ jsonc-parser = { version = "0.34", features = ["cst", "serde_json"] }
 libc = "0.2"
 
 [target.'cfg(windows)'.dependencies]
-windows-sys = { version = "0.101", features = ["Win32_Foundation", "Win32_Storage_FileSystem", "Win32_Storage_Packaging_Appx"] }
+windows-sys = { version = "0.101", features = [
+  "Win32_Foundation",
+  "Win32_Storage_FileSystem",
+  "Win32_Storage_Packaging_Appx",
+] }
 
 [target.'cfg(target_os = "macos")'.dependencies]
 plist = "1.10"

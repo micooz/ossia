@@ -17,12 +17,12 @@ HTTP representation of the asset with its exact byte length. Support `HEAD`
 for availability checks. The desktop client selects a per-file request
 limit based on the expected file size.
 
-| File size | Concurrent requests |
-| --- | ---: |
-| Below 4 MiB | 1 |
-| 4 MiB to below 16 MiB | 2 |
-| 16 MiB to below 64 MiB | 4 |
-| 64 MiB and above | 8 |
+| File size              | Concurrent requests |
+| ---------------------- | ------------------: |
+| Below 4 MiB            |                   1 |
+| 4 MiB to below 16 MiB  |                   2 |
+| 16 MiB to below 64 MiB |                   4 |
+| 64 MiB and above       |                   8 |
 
 The desktop process shares 12 active download requests across application
 updates, sound packs and model dependencies. Files with fewer active
