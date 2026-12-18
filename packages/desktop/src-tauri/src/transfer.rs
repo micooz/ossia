@@ -146,15 +146,18 @@ impl Asset<'_> {
                 key = previous;
             }
         }
+        // Windows LockFileEx cannot lock an append-only handle.
         let lock = File::options()
             .create(true)
-            .append(true)
+            .truncate(false)
+            .read(true)
+            .write(true)
             .open(cache.join(format!("{key}.lock")))?;
         let temporary;
         let dir = match fs2::FileExt::try_lock_exclusive(&lock) {
             Ok(()) => cache.join(key),
             // Different models may independently request the same shared file.
-            Err(e) if e.kind() == io::ErrorKind::WouldBlock => {
+            Err(e) if e.raw_os_error() == fs2::lock_contended_error().raw_os_error() => {
                 temporary = tempfile::tempdir_in(&cache)?;
                 temporary.path().to_owned()
             }

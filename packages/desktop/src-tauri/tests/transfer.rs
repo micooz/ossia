@@ -120,6 +120,33 @@ fn asset<'a>(home: &'a tempfile::TempDir, size: u64, hash: &'a str) -> Asset<'a>
 }
 
 #[tokio::test]
+async fn concurrent_downloads_of_a_shared_asset_use_independent_files() {
+    let home = tempfile::tempdir().unwrap();
+    let hash = hex(&Sha256::digest(b"shared"));
+    let download = asset(&home, 6, &hash);
+    let (listener, request) = server().await;
+    let second = request.try_clone().unwrap();
+    let mut left = Vec::new();
+    let mut right = Vec::new();
+    let serve = async {
+        // Keep the first request open until both downloads have claimed storage.
+        let (mut first, _) = accept(&listener).await;
+        let (mut second, _) = accept(&listener).await;
+        reply(&mut first, "200 OK", 6, b"shared").await;
+        reply(&mut second, "200 OK", 6, b"shared").await;
+    };
+    let (first, second, ()) = tokio::join!(
+        download.download(request, &mut left, |_| {}),
+        download.download(second, &mut right, |_| {}),
+        serve
+    );
+    first.unwrap();
+    second.unwrap();
+    assert_eq!(left, b"shared");
+    assert_eq!(right, left);
+}
+
+#[tokio::test]
 async fn four_concurrent_ranges_cover_an_uneven_file_and_retry_only_the_broken_tail() {
     let (listener, request) = server().await;
     let home = tempfile::tempdir().unwrap();

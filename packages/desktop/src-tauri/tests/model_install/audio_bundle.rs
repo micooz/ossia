@@ -1,6 +1,6 @@
 use super::*;
 use sha2::{Digest, Sha256};
-use std::io::{Read, Write};
+use tokio::io::{AsyncReadExt, AsyncWriteExt};
 
 #[test]
 fn same_size_corruption_is_not_installed() {
@@ -22,21 +22,23 @@ fn same_size_corruption_is_not_installed() {
     assert_eq!(status.installed_version.as_deref(), Some(release.revision));
 }
 
-fn test_server() -> (String, std::thread::JoinHandle<()>) {
-    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+async fn test_server() -> (String, tokio::task::JoinHandle<()>) {
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let address = listener.local_addr().unwrap();
-    let handle = std::thread::spawn(move || {
+    let handle = tokio::spawn(async move {
         for body in [b"one".as_slice(), b"two".as_slice(), b"three".as_slice()] {
-            let (mut stream, _) = listener.accept().unwrap();
+            let (mut stream, _) = tokio::time::timeout(Duration::from_secs(6), listener.accept())
+                .await
+                .unwrap()
+                .unwrap();
             let mut request = [0; 1024];
-            assert!(stream.read(&mut request).unwrap() > 0);
-            write!(
-                stream,
+            assert!(stream.read(&mut request).await.unwrap() > 0);
+            let headers = format!(
                 "HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
                 body.len()
-            )
-            .unwrap();
-            stream.write_all(body).unwrap();
+            );
+            stream.write_all(headers.as_bytes()).await.unwrap();
+            stream.write_all(body).await.unwrap();
         }
     });
     (format!("http://{address}"), handle)
@@ -55,7 +57,7 @@ async fn validates_all_files_before_replacing_existing_model() {
     let destination = ossia_backend::duet::model_dir(home.path());
     fs::create_dir_all(&destination).unwrap();
     fs::write(destination.join("old"), b"old").unwrap();
-    let (url, server) = test_server();
+    let (url, server) = test_server().await;
     let good = digest(b"one");
     let second = digest(b"two");
     let files = [
@@ -88,8 +90,9 @@ async fn validates_all_files_before_replacing_existing_model() {
         &files,
     )
     .await;
-    server.join().unwrap();
-    assert!(result.unwrap_err().message.contains("checksum"));
+    let error = result.unwrap_err();
+    assert!(error.message.contains("checksum"), "{error}");
+    server.await.unwrap();
     assert_eq!(fs::read(destination.join("old")).unwrap(), b"old");
     assert!(!destination.join("first").exists());
 }
@@ -97,7 +100,7 @@ async fn validates_all_files_before_replacing_existing_model() {
 #[tokio::test]
 async fn installs_three_verified_files_together() {
     let home = tempfile::tempdir().unwrap();
-    let (url, server) = test_server();
+    let (url, server) = test_server().await;
     let first = digest(b"one");
     let second = digest(b"two");
     let third = digest(b"three");
@@ -126,7 +129,7 @@ async fn installs_three_verified_files_together() {
     install_files(Model::Duet, home.path(), receiver, state.clone(), 0, &files)
         .await
         .unwrap();
-    server.join().unwrap();
+    server.await.unwrap();
     let destination = ossia_backend::duet::model_dir(home.path());
     assert_eq!(fs::read(destination.join("first")).unwrap(), b"one");
     assert_eq!(fs::read(destination.join("second")).unwrap(), b"two");
