@@ -142,7 +142,19 @@ test('release notes merge categories and keep version badges inside entries', as
   await expect(fixes.locator('li').nth(2).locator('.release-version')).toHaveText('v0.1.9');
   await expect(dialog.locator('.update-notes-entry')).toHaveCount(0);
 
-  await page.screenshot({ path: testInfo.outputPath('release-notes-dialog.png') });
+  const close = dialog.getByRole('button', { name: '关闭' });
+  const update = dialog.getByRole('button', { name: '更新', exact: true });
+  for (const button of [close, update]) {
+    await expect(button).toHaveCSS('font-size', '12px');
+    await expect(button).toHaveCSS('height', '32px');
+    await expect(button).toHaveCSS('min-width', 'auto');
+  }
+  for (const colorScheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme });
+    const accent = await update.evaluate((button) => getComputedStyle(button).accentColor);
+    await expect(update).toHaveCSS('background-color', accent);
+    await page.screenshot({ path: testInfo.outputPath(`release-notes-dialog-${colorScheme}.png`) });
+  }
 });
 
 for (const fallback of [false, true]) {

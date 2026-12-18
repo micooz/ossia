@@ -141,6 +141,16 @@
   background: var(--surface);
 }
 
+.update-notes-footer.action-row button.primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #242017;
+}
+
+.update-notes-footer button.primary:hover {
+  filter: brightness(0.94);
+}
+
 .update-notes-notice {
   min-width: 0;
   flex: 1;
