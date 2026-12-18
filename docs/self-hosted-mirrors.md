@@ -24,6 +24,14 @@ limit based on the expected file size.
 | 16 MiB to below 64 MiB | 4 |
 | 64 MiB and above | 8 |
 
+The desktop process shares 12 active download requests across application
+updates, sound packs and model dependencies. Files with fewer active
+requests get priority. Files with equal counts take turns. When all slots
+are in use, a resumable range can yield a slot after writing another MiB
+if at least one MiB remains and another file needs capacity. It resumes
+at the saved offset without spending a retry. Waiting between retries
+does not occupy a slot.
+
 Resumed downloads keep their saved range boundaries within these limits.
 A server supporting `Range` must return `206` with a matching `Content-Range`
 including the full size. If the first request returns `200`, the client

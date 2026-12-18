@@ -386,7 +386,8 @@ async fn slow_last_range_reconnects_only_once_without_losing_bytes() {
         tokio::time::sleep(Duration::from_millis(20)).await;
         second.write_all(b"defghij").await.unwrap();
     };
-    let (r, ()) = tokio::join!(part.fetch(&get, 40, None, &meter), serve);
+    let task = DOWNLOADS.task();
+    let (r, ()) = tokio::join!(part.fetch(&task, &get, 40, None, &meter), serve);
     r.unwrap();
     assert_eq!(part.retries, 1);
     assert_eq!(fs::read(part.path).unwrap(), b"abcdefghij");
@@ -495,4 +496,90 @@ async fn existing_four_part_download_keeps_offsets_with_a_two_request_limit() {
     result.unwrap();
     assert_eq!(start, Some(size - 400));
     assert!(!dir.exists());
+}
+
+#[tokio::test]
+async fn late_small_file_gets_a_slot_while_a_large_range_resumes_without_retrying() {
+    let pool = scheduler::Scheduler::default();
+    let large = pool.task();
+    let other = pool.task();
+    let small = pool.task();
+    let mut occupied = vec![];
+    for _ in 0..7 {
+        occupied.push(large.acquire().await);
+    }
+    for _ in 0..4 {
+        occupied.push(other.acquire().await);
+    }
+    let home = tempfile::tempdir().unwrap();
+    let mut part = Part::open(home.path().join("part"), 0, 3 * MIB).unwrap();
+    let meter = Meter {
+        progress: Mutex::new((0, |_| {})),
+        fresh_start: None,
+    };
+    let (listener, request) = server().await;
+    let get = |range: Option<String>| {
+        let request = ranged(request.try_clone().unwrap(), range.as_deref());
+        async move { request.send().await.map_err(network) }
+    };
+    let serve = async {
+        let (mut first, range) = accept(&listener).await;
+        assert_eq!(range.as_deref(), Some("0-3145727"));
+        let mut waiting = Box::pin(small.acquire());
+        assert!(futures_util::poll!(&mut waiting).is_pending());
+        let bytes = vec![7; MIB as usize];
+        reply(
+            &mut first,
+            "206 Partial Content\r\nContent-Range: bytes 0-3145727/6291456",
+            bytes.len() * 3,
+            &bytes,
+        )
+        .await;
+        let slot = tokio::time::timeout(Duration::from_secs(2), waiting)
+            .await
+            .unwrap();
+        assert!(
+            tokio::time::timeout(Duration::from_millis(50), listener.accept())
+                .await
+                .is_err()
+        );
+        drop(slot);
+        let (mut rest, range) = accept(&listener).await;
+        assert_eq!(range.as_deref(), Some("1048576-3145727"));
+        reply(
+            &mut rest,
+            "206 Partial Content\r\nContent-Range: bytes 1048576-3145727/6291456",
+            bytes.len() * 2,
+            &bytes,
+        )
+        .await;
+        rest.write_all(&bytes).await.unwrap();
+    };
+    let (r, ()) = tokio::join!(part.fetch(&large, &get, 6 * MIB, None, &meter), serve);
+    r.unwrap();
+    assert_eq!(part.retries, 0);
+    assert_eq!(part.written, 3 * MIB);
+    assert_eq!(meter.progress.lock().unwrap().0, 3 * MIB);
+    assert_eq!(fs::read(part.path).unwrap(), vec![7; 3 * MIB as usize]);
+}
+
+#[tokio::test]
+async fn retry_backoff_releases_capacity_before_sleeping() {
+    use futures_util::FutureExt;
+    let pool = scheduler::Scheduler::default();
+    let first = pool.task();
+    let second = pool.task();
+    let mut occupied = Vec::new();
+    for _ in 0..11 {
+        occupied.push(first.acquire().await);
+    }
+    let failure = |_| async { Err(io::Error::from(io::ErrorKind::ConnectionAborted)) };
+    let mut retries = 0;
+    let mut retry = Box::pin(request(&first, &failure, None, &mut retries));
+    assert!(futures_util::poll!(&mut retry).is_pending());
+    let _last = second
+        .acquire()
+        .now_or_never()
+        .expect("backoff held the last slot");
+    assert!(second.acquire().now_or_never().is_none());
 }

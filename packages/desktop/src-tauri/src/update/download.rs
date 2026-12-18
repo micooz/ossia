@@ -35,6 +35,8 @@ pub async fn to_file(
 }
 
 pub async fn text(url: &str, token: Option<&str>) -> Result<String> {
+    let task = transfer::DOWNLOADS.task();
+    let _slot = task.acquire().await;
     let mut response = success(asset_response(url, token, None).await?).await?;
     let mut body = Vec::new();
     while let Some(chunk) = response

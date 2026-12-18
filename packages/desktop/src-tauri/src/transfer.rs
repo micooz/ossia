@@ -1,5 +1,9 @@
 //! Verified asset transfers. Each range owns one append-only file, so dropping
 //! the future cancels all HTTP requests and leaves exact resume offsets.
+mod scheduler;
+pub(crate) use scheduler::DOWNLOADS;
+use scheduler::{Slot, Task};
+
 use futures_util::{stream, StreamExt, TryStreamExt};
 use reqwest::{header, RequestBuilder, Response, StatusCode};
 use sha2::{Digest, Sha256};
@@ -151,12 +155,15 @@ impl Asset<'_> {
         };
         meter.advance(0);
         if let Some(first) = parts.iter().position(|p| !p.complete()) {
+            let task = DOWNLOADS.task();
             let range = parts[first].range(self.size);
-            let mut response = request(&get, range.clone(), &mut parts[first].retries).await?;
-            if response.status() == StatusCode::RANGE_NOT_SATISFIABLE && range.is_some() {
-                response = request(&get, None, &mut parts[first].retries).await?;
+            let mut response =
+                request(&task, &get, range.clone(), &mut parts[first].retries).await?;
+            if response.0.status() == StatusCode::RANGE_NOT_SATISFIABLE && range.is_some() {
+                drop(response);
+                response = request(&task, &get, None, &mut parts[first].retries).await?;
             }
-            if response.status() == StatusCode::OK && range.is_some() {
+            if response.0.status() == StatusCode::OK && range.is_some() {
                 // The server ignored Range. Reuse its body once, never append it
                 // to a partial file or issue duplicate full downloads.
                 let retries = parts[first].retries;
@@ -171,7 +178,7 @@ impl Asset<'_> {
             let jobs = parts
                 .iter_mut()
                 .filter(|p| !p.complete())
-                .map(|part| part.fetch(&get, self.size, initial.take(), &meter))
+                .map(|part| part.fetch(&task, &get, self.size, initial.take(), &meter))
                 .collect::<Vec<_>>();
             stream::iter(jobs)
                 .buffer_unordered(limit)
@@ -267,19 +274,20 @@ impl Part {
 
     async fn fetch<F, Fut>(
         &mut self,
+        task: &Task<'_>,
         get: &F,
         total: u64,
-        mut initial: Option<Response>,
+        mut initial: Option<(Response, Slot<'_>)>,
         meter: &Meter<impl FnMut(u64)>,
     ) -> io::Result<()>
     where
         F: Fn(Option<String>) -> Fut,
         Fut: Future<Output = io::Result<Response>>,
     {
-        loop {
-            let mut response = match initial.take() {
+        'attempt: loop {
+            let (mut response, slot) = match initial.take() {
                 Some(response) => response,
-                None => request(get, self.range(total), &mut self.retries).await?,
+                None => request(task, get, self.range(total), &mut self.retries).await?,
             };
             match response.status() {
                 StatusCode::PARTIAL_CONTENT => {
@@ -306,6 +314,7 @@ impl Part {
                 }
                 _ => return Err(io::Error::other("Unexpected download response")),
             }
+            let mut checkpoint = self.written;
             let mut file = File::options().append(true).open(&self.path)?;
             loop {
                 match response.chunk().await {
@@ -317,6 +326,19 @@ impl Part {
                         file.write_all(&chunk)?;
                         self.written += n;
                         let done = meter.advance(n);
+                        // Only yield resumable requests, at durable offsets.
+                        // Requeuing for fairness does not spend a network retry.
+                        if self.written - checkpoint >= MIB
+                            && self.end - self.start - self.written >= MIB
+                            && response.status() == StatusCode::PARTIAL_CONTENT
+                        {
+                            checkpoint = self.written;
+                            if slot.should_yield() {
+                                drop(response);
+                                drop(slot);
+                                continue 'attempt;
+                            }
+                        }
                         // A trickle keeps the idle timeout alive. If the other
                         // ranges have finished and this one is still
                         // below half, reconnect once at the saved offset.
@@ -341,6 +363,7 @@ impl Part {
                 }
             }
             drop(response);
+            drop(slot);
             backoff(&mut self.retries).await;
         }
     }
@@ -351,23 +374,25 @@ async fn backoff(retries: &mut usize) {
     *retries += 1;
 }
 
-async fn request<F, Fut>(
+async fn request<'a, F, Fut>(
+    task: &'a Task<'_>,
     get: &F,
     range: Option<String>,
     retries: &mut usize,
-) -> io::Result<Response>
+) -> io::Result<(Response, Slot<'a>)>
 where
     F: Fn(Option<String>) -> Fut,
     Fut: Future<Output = io::Result<Response>>,
 {
     loop {
+        let slot = task.acquire().await;
         match get(range.clone()).await {
             Ok(response) => {
                 let status = response.status();
                 if status.is_success()
                     || (range.is_some() && status == StatusCode::RANGE_NOT_SATISFIABLE)
                 {
-                    return Ok(response);
+                    return Ok((response, slot));
                 }
                 if *retries == RETRIES
                     || !(status.is_server_error() || matches!(status.as_u16(), 408 | 429))
@@ -382,6 +407,7 @@ where
             }
             Err(_) => {}
         }
+        drop(slot);
         backoff(retries).await;
     }
 }
