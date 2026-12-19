@@ -94,9 +94,21 @@ Ossia 可以帮你从现有乐谱或简单想法开始，一步步完成乐谱�
 
 ### 1. 安装 Ossia
 
-> ⚠️ 当前安装包尚未签名或公证，macOS 和 Windows 可能阻止安装，确保从可信源下载安装包，按指引解锁安装限制（仅首次安装时需要）。
+> ⚠️ 当前安装包尚未使用开发者证书签名，macOS 版也尚未公证。安装或首次启动时，系统可能会提示你确认是否允许运行。请先核实下载来源。
 
-Ossia 当前提供 macOS（Apple Silicon 或 Intel）和 Windows x64 平台的安装包，可前往 [Releases](https://github.com/micooz/ossia/releases) 页面下载。
+**让 AI Agent 帮你安装**
+
+如果你的 Agent 可以在本机执行命令，把下面这条指令发给它。
+
+```text
+阅读 https://ossia.apporz.com/SETUP.md，帮我下载安装 Ossia 并完成接入验证。
+```
+
+接入验证通过后，可直接跳到[第 3 步](#3-创建导入编辑乐谱)开始制作乐谱。
+
+**手动安装**
+
+从 [Releases](https://github.com/micooz/ossia/releases) 下载适用于 macOS（Apple Silicon 或 Intel）或 Windows x64 的安装包。安装完成后，按第 2 步接入 Agent。
 
 ### 2. 接入 Agent
 
