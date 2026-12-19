@@ -65,6 +65,48 @@
               sentence, a score file, a photo, or an audio recording.
             </span>
           </p>
+          <section class="intro-setup" aria-labelledby="intro-setup-title">
+            <p id="intro-setup-title" data-i18n="setup.title">Let your AI agent install Ossia</p>
+            <div class="setup-composer">
+              <div
+                id="setup-prompt"
+                class="setup-prompt"
+                role="textbox"
+                aria-readonly="true"
+                tabindex="0"
+                data-i18n-aria-label="setup.instruction"
+                aria-label="Copy this prompt and send it to your AI agent."
+                data-i18n="setup.prompt"
+              >
+                Read https://ossia.apporz.com/SETUP.md, install Ossia and verify the connection to
+                this agent.
+              </div>
+              <button class="button dark" type="button" data-copy="setup-prompt">
+                <svg
+                  width="17"
+                  height="17"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  aria-hidden="true"
+                >
+                  <g class="copy-icon">
+                    <rect x="8" y="8" width="13" height="13" rx="2" />
+                    <path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1" />
+                  </g>
+                  <path
+                    class="copied-icon"
+                    d="m4 12 5 5L20 6"
+                    stroke-width="2.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+                <span data-i18n="setup.copy" aria-live="polite">Copy prompt</span>
+              </button>
+            </div>
+          </section>
           <div class="actions">
             <a class="button primary" href="#download"
               ><span data-i18n="hero.download">Download Ossia</span
@@ -428,7 +470,7 @@
               <h2><span data-i18n="download.title">Start your next score.</span></h2>
               <p>
                 <span data-i18n="download.releaseDescription">
-                  Choose the installer for your platform.
+                  Ask your AI agent to install Ossia for you, or download and install it yourself.
                 </span>
               </p>
             </div>

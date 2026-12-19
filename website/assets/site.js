@@ -63,6 +63,9 @@ function renderDownloads() {
 function setLanguage(lang, save = false) {
   document.documentElement.lang = lang;
   document.querySelector('main').lang = lang;
+  document
+    .querySelectorAll('[data-copy].is-copied')
+    .forEach((button) => button.classList.remove('is-copied'));
   document.querySelectorAll('[data-i18n]').forEach((element) => {
     element.textContent = translations[element.dataset.i18n][lang];
   });
@@ -104,6 +107,12 @@ function setLanguage(lang, save = false) {
     } catch {}
   }
 }
+// Keep the two prompts and their local copy controls in sync.
+const downloadComposer = document.querySelector('.setup-composer').cloneNode(true);
+downloadComposer.querySelector('.setup-prompt').id = 'download-setup-prompt';
+downloadComposer.querySelector('[data-copy]').dataset.copy = 'download-setup-prompt';
+document.querySelector('.download-head').after(downloadComposer);
+
 setLanguage(document.documentElement.lang);
 renderDownloads();
 sourceButtons.forEach((button) => {
@@ -153,7 +162,8 @@ dialog.querySelector('button').addEventListener('click', () => dialog.close());
 dialog.addEventListener('click', (event) => {
   if (event.target === dialog) dialog.close();
 });
-document.querySelectorAll('[data-copy]').forEach((button) =>
+document.querySelectorAll('[data-copy]').forEach((button) => {
+  let resetTimer;
   button.addEventListener('click', async () => {
     const text = document.getElementById(button.dataset.copy).textContent.trim();
     const label = button.querySelector('[data-i18n]') ?? button;
@@ -172,17 +182,21 @@ document.querySelectorAll('[data-copy]').forEach((button) =>
         area.remove();
         if (!copied) throw new Error('copy failed');
       }
+      button.classList.add('is-copied');
       label.textContent = button.closest('main').lang === 'zh' ? '已复制' : 'Copied';
     } catch {
+      button.classList.remove('is-copied');
       label.textContent = button.closest('main').lang === 'zh' ? '复制失败' : 'Copy failed';
     }
-    setTimeout(() => {
+    clearTimeout(resetTimer);
+    resetTimer = setTimeout(() => {
+      button.classList.remove('is-copied');
       label.textContent = label.dataset.i18n
         ? translations[label.dataset.i18n][document.documentElement.lang]
         : original;
     }, 1400);
-  }),
-);
+  });
+});
 const manualLinks = [...document.querySelectorAll('.manual-nav a[href^="#"]')];
 const manualSections = manualLinks
   .map((link) => document.getElementById(link.getAttribute('href').slice(1)))

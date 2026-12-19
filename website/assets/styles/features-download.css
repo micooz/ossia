@@ -124,8 +124,86 @@
 }
 .download-head p {
   max-width: 56ch;
+  text-wrap: balance;
   color: #3a3322;
   margin-bottom: 0;
+}
+.hero-copy {
+  min-width: 0;
+}
+.intro-setup {
+  margin-top: 2rem;
+}
+.intro-setup > p {
+  margin-bottom: 0.85rem;
+  font: 650 1.15rem/1.3 var(--font-sans);
+  letter-spacing: -0.015em;
+}
+.setup-composer {
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  align-items: center;
+  gap: 1rem;
+  min-width: 0;
+  padding: 0.55rem 0.6rem 0.55rem 1.3rem;
+  background: #fffefa;
+  border: 1px solid rgba(72, 54, 12, 0.21);
+  border-radius: 1.35rem;
+  box-shadow: 0 8px 24px -10px rgba(74, 50, 0, 0.2);
+}
+.setup-prompt {
+  flex: auto;
+  min-width: 0;
+  overflow-x: auto;
+  white-space: nowrap;
+  scrollbar-width: none;
+  user-select: all;
+  -webkit-user-select: all;
+  cursor: text;
+}
+.setup-prompt:not(:focus) {
+  text-overflow: ellipsis;
+}
+.setup-prompt::-webkit-scrollbar {
+  display: none;
+}
+.setup-prompt:focus-visible {
+  outline: 2px solid var(--amber-ink);
+  outline-offset: 3px;
+}
+.setup-composer button {
+  flex: none;
+  border: 0;
+  border-radius: 0.95rem;
+  min-width: 8.4rem;
+  min-height: 2.65rem;
+  padding: 0.55rem;
+  cursor: pointer;
+  gap: 0.5rem;
+  justify-content: center;
+  font-size: 0.9rem;
+}
+.setup-composer .is-copied .copy-icon,
+.setup-composer button:not(.is-copied) .copied-icon {
+  display: none;
+}
+@media (max-width: 600px) {
+  .setup-composer {
+    gap: 0.6rem;
+    padding-left: 1rem;
+  }
+  .setup-composer button {
+    min-width: 2.65rem;
+    padding-inline: 0;
+  }
+  .setup-composer button span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
 }
 .source-switch {
   display: inline-flex;

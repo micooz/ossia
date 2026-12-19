@@ -76,8 +76,24 @@
     "zh": "开始你的下一份乐谱"
   },
   "download.releaseDescription": {
-    "en": "Choose the installer for your platform.",
-    "zh": "选择与你系统对应的安装包下载"
+    "en": "Ask your AI agent to install Ossia for you, or download and install it yourself.",
+    "zh": "你可以让 AI Agent 为你安装，也可以手动下载安装。"
+  },
+  "setup.title": {
+    "en": "Let your AI agent install Ossia",
+    "zh": "让 AI Agent 帮你安装"
+  },
+  "setup.instruction": {
+    "en": "Copy this prompt and send it to your AI agent.",
+    "zh": "复制这条指令，发给你的 AI Agent。"
+  },
+  "setup.prompt": {
+    "en": "Read https://ossia.apporz.com/SETUP.md, install Ossia and verify the connection to this agent.",
+    "zh": "阅读 https://ossia.apporz.com/SETUP.md，帮我下载安装 Ossia 并完成接入验证。"
+  },
+  "setup.copy": {
+    "en": "Copy prompt",
+    "zh": "复制指令"
   },
   "download.sourceLabel": {
     "en": "Download source",
@@ -341,7 +357,7 @@
   },
   "agent.connectStep": {
     "en": "Under Integrations → Agent, connect a detected agent. For another compatible agent, open the manual connection guide, copy the prompt, and send it to the agent for help connecting Ossia. For WorkBuddy, also trust Ossia MCP inside its connector before first use.",
-    "zh": "前往“接入 → Agent”，连接检测到的 Agent。其他兼容的 Agent 可打开“手动接入指引”，复制提示词并发送给 Agent，让它协助完成接入。使用 WorkBuddy 时，首次使用前还需在其连接器中信任 Ossia MCP。"
+    "zh": "前往“接入 → Agent”，连接检测到的 Agent。其他兼容的 Agent 可打开“手动接入指引”，复制指令并发送给 Agent，让它协助完成接入。使用 WorkBuddy 时，首次使用前还需在其连接器中信任 Ossia MCP。"
   },
   "agent.newConversationStep": {
     "en": "Open a new agent conversation and start with /ossia or $ossia—for example: “/ossia create an eight-bar C major piano exercise for a beginner.” You can also ask the agent to run a self-check first.",
