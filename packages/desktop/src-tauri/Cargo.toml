@@ -87,3 +87,7 @@ path = "tests/pdf_worker.rs"
 [[test]]
 name = "copisteria_worker"
 path = "tests/copisteria_worker.rs"
+
+[[test]]
+name = "integration_preview"
+path = "tests/integration_preview.rs"

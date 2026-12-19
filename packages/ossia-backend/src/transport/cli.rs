@@ -1,5 +1,8 @@
+mod integrate;
+
 use crate::*;
 use clap::{Parser, Subcommand};
+pub use integrate::{integrator, manual_integration, IntegrateAction};
 use serde_json::json;
 use std::{net::Ipv4Addr, path::PathBuf};
 
@@ -155,14 +158,6 @@ pub enum Command {
     },
 }
 
-#[derive(Subcommand)]
-pub enum IntegrateAction {
-    Detect,
-    Status,
-    Install { agent: String },
-    Remove { agent: String },
-    Sync,
-}
 impl Args {
     pub fn config(&self) -> Result<server::Config> {
         let executable = std::env::current_exe().map_err(storage)?;
@@ -397,7 +392,7 @@ pub async fn run(args: Args) -> Result<Option<serde_json::Value>> {
             &config.home,
             document.as_deref(),
         )?)?)),
-        Command::Integrate { action } => run_integrate(&config, action).await,
+        Command::Integrate { action } => Ok(Some(integrate::run(&config, action)?)),
         Command::Doctor => Ok(Some(value(server::doctor(&config).await?)?)),
         Command::Stop => {
             let discovery = ipc::connect(&config.home).await?;
@@ -465,58 +460,6 @@ fn tool_schema(command: &str) -> Result<serde_json::Value> {
         .find(|tool| tool.name == tool_name)
         .ok_or_else(|| invalid(format!("unknown Ossia operation: {command}")))?;
     serde_json::to_value(tool).map_err(storage)
-}
-
-async fn run_integrate(
-    config: &server::Config,
-    action: IntegrateAction,
-) -> Result<Option<serde_json::Value>> {
-    let executable = std::env::current_exe().map_err(storage)?;
-    if matches!(
-        action,
-        IntegrateAction::Install { .. } | IntegrateAction::Sync
-    ) {
-        ossia_integrations::launcher::publish(&config.home, &executable)?;
-    }
-    let mut paths = ossia_integrations::HostPaths::detected();
-    paths
-        .launch_env
-        .insert("OSSIA_DOCS_ROOT".into(), path_text(&config.docs_root));
-    paths
-        .launch_env
-        .insert("OSSIA_ENGINE_ROOT".into(), path_text(&config.engine_root));
-    if let Some(static_dir) = &config.static_dir {
-        paths
-            .launch_env
-            .insert("OSSIA_STATIC_DIR".into(), path_text(static_dir));
-    }
-    let integrator =
-        ossia_integrations::Integrator::with_paths(&config.home, executable, paths, config.port)?;
-    let value = match action {
-        IntegrateAction::Detect | IntegrateAction::Status => {
-            serde_json::to_value(integrator.agents()?).map_err(storage)?
-        }
-        IntegrateAction::Install { agent } => {
-            serde_json::to_value(integrator.set_agents(ossia_types::AgentsChange {
-                agent_ids: vec![agent],
-                enabled: true,
-                overwrite: false,
-            })?)
-            .map_err(storage)?
-        }
-        IntegrateAction::Remove { agent } => {
-            serde_json::to_value(integrator.set_agents(ossia_types::AgentsChange {
-                agent_ids: vec![agent],
-                enabled: false,
-                overwrite: false,
-            })?)
-            .map_err(storage)?
-        }
-        IntegrateAction::Sync => {
-            serde_json::to_value(integrator.sync_managed()?).map_err(storage)?
-        }
-    };
-    Ok(Some(value))
 }
 
 #[cfg(test)]

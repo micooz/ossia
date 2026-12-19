@@ -128,13 +128,20 @@ fn main() {
 
     let args = ossia_backend::cli::arguments();
     if let Ok(home) = ossia_backend::server::resolve_home(args.home.clone()) {
+        use ossia_backend::cli::{Command, IntegrateAction};
+        // A preview must leave even an unused data directory untouched.
         let role = match args.command.as_ref() {
-            Some(ossia_backend::cli::Command::Serve) => "backend",
-            Some(ossia_backend::cli::Command::Mcp) => "mcp",
-            Some(_) => "cli",
-            None => "desktop",
+            Some(Command::Integrate {
+                action: IntegrateAction::Install { dry_run: true, .. },
+            }) => None,
+            Some(Command::Serve) => Some("backend"),
+            Some(Command::Mcp) => Some("mcp"),
+            Some(_) => Some("cli"),
+            None => Some("desktop"),
         };
-        ossia_backend::diagnostics::init(&home, role);
+        if let Some(role) = role {
+            ossia_backend::diagnostics::init(&home, role);
+        }
     }
     if args.command.is_some() {
         let code = ossia_backend::cli::entry(args).unwrap_or(1);

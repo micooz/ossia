@@ -1,26 +1,9 @@
 use crate::{config, storage, Management};
 use ossia_backend::{
-    path_text, server, AgentManualIntegration, AgentsChange, AgentsMutation, AgentsSnapshot,
+    cli::integrator, server, AgentManualIntegration, AgentsChange, AgentsMutation, AgentsSnapshot,
     Result, SkillsChange, SkillsSnapshot,
 };
 use tauri::Emitter;
-
-fn integrator(config: &server::Config) -> Result<ossia_integrations::Integrator> {
-    let executable = std::env::current_exe().map_err(storage)?;
-    let mut paths = ossia_integrations::HostPaths::detected();
-    paths
-        .launch_env
-        .insert("OSSIA_DOCS_ROOT".into(), path_text(&config.docs_root));
-    paths
-        .launch_env
-        .insert("OSSIA_ENGINE_ROOT".into(), path_text(&config.engine_root));
-    if let Some(static_dir) = &config.static_dir {
-        paths
-            .launch_env
-            .insert("OSSIA_STATIC_DIR".into(), path_text(static_dir));
-    }
-    ossia_integrations::Integrator::with_paths(&config.home, executable, paths, config.port)
-}
 
 pub(crate) fn sync_managed(handle: tauri::AppHandle, config: Result<server::Config>) {
     std::thread::spawn(move || {
@@ -44,17 +27,7 @@ pub(crate) async fn management_agents_state(
 pub(crate) async fn management_agent_manual_integration(
     state: tauri::State<'_, Management>,
 ) -> Result<AgentManualIntegration> {
-    let config = config(&state)?;
-    let executable = std::env::current_exe().map_err(storage)?;
-    let mut integration = integrator(&config)?.manual_integration()?;
-    integration
-        .args
-        .extend(ossia_backend::cli::resource_override_args(
-            &config,
-            &executable,
-        )?);
-    integration.env.clear();
-    Ok(integration)
+    ossia_backend::cli::manual_integration(&config(&state)?)
 }
 
 #[tauri::command]

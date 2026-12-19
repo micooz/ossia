@@ -12,6 +12,14 @@ This crate detects supported Agent hosts and manages the files and host configur
 
 `Integrator` keeps ownership records under the selected home's `integrations/managed.json`. Its default host integration root is `<home>/integrations/hosts`; `OSSIA_HOST_INTEGRATION_ROOT` can select an absolute alternative. Shared-root and per-home locks protect mutations. File hashes and host state determine whether a managed entry can be updated or removed. Conflicts are surfaced, and a caller must explicitly request overwrite before an existing host configuration is replaced.
 
+## CLI setup
+
+Run `ossia integrate detect` to identify the target by its ID, profile and configuration path. Inspect `ossia integrate install <id> --dry-run` before installing. It reports the current state and conflicts under `current`, the affected clients, future group enrollment and pending legacy cleanup. It does not publish a launcher or change integration files.
+
+Review `requiresConfirmation` with the user before applying shared changes. A preview describes the current state. The install command checks for conflicts again. Check `problems` in its output and verify the connection from the target client after any required reload.
+
+For other clients, `ossia integrate manual` exports the MCP launch command, arguments, environment and the path to the generated Skill. Install the entire directory containing `skillPath` to include the score templates. The command leaves client configuration to the caller.
+
 ## Agent integrations
 
 ### Codex
