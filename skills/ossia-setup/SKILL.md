@@ -1,249 +1,136 @@
 ---
 name: ossia-setup
-description: Download, install, connect, or verify Ossia for the current AI agent on macOS or Windows. Use for setup and connection repair, including when Ossia is already installed.
+description: Install Ossia on macOS or Windows, connect the current AI agent, or verify and repair an existing connection.
 ---
 
 # Set up Ossia
 
-Follow this guide on the user's computer. Reply in their language. When asked to
-set up Ossia, perform the steps you can, including verification. Reading this
-file alone does not authorize an installation. If running remotely or in a
-container, confirm you can reach the intended desktop and agent profile first.
+Set up Ossia for the current client and profile on the user's computer.
+If you lack local access, link to [manual setup](https://ossia.apporz.com/#download).
+Ask before changing another client, replacing settings, upgrading Ossia or
+restarting the agent. Leave OS and client trust prompts to the user.
 
-Connect only the current agent unless the user specifies another target. Ask before
-affecting another client, replacing configuration, or upgrading Ossia. Ask
-before restarting the user's agent. Leave OS approvals and host trust prompts
-to the user. Never clear quarantine on the user's behalf, disable security
-checks, add exclusions or change device policies.
+## Reuse an existing installation
 
-## 1. Find the app and identify the host
+Find Ossia through the current MCP command, PATH or these locations.
+Preserve the instance's `--home`, `--port` and resource options. The default
+home is `~/.ossia` unless overridden by `OSSIA_HOME` or `--home`.
 
-Identify your client and active profile from the running session. A list of
-installed clients cannot identify the caller. Ask if the target is ambiguous.
-Use a local shell with the user's normal account. If unavailable, explain which
-step requires local access and link to https://ossia.apporz.com/#download.
-
-Check the existing MCP connection and locate Ossia using the configured command,
-PATH, and the following locations. Honor `OSSIA_HOME` or a user-selected home
-(default `~/.ossia`). Prefer the installed app over a stale launcher.
-
-- macOS: `/Applications/Ossia.app/Contents/MacOS/ossia`, the same path under
+- macOS: `Ossia.app/Contents/MacOS/ossia` under `/Applications` or
   `~/Applications`, or `<home>/ossia`.
-- Windows: inspect the Ossia uninstall entry under
-  `HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Ossia` for
-  `InstallLocation`, then check `%LOCALAPPDATA%\Ossia\ossia.exe`,
-  `%ProgramFiles%\Ossia\ossia.exe` and `<home>\ossia.exe`.
+- Windows: `ossia.exe` in the registered Ossia installation directory,
+  `%LOCALAPPDATA%\Ossia`, `%ProgramFiles%\Ossia` or `<home>`.
 
-Below, `ossia` means the verified absolute executable path with any existing
-`--home`, `--port` and resource options. Quote paths and pass arguments separately.
-On PowerShell use `& $exe ... | Out-String` to capture CLI output.
+If found, run `ossia --version`. Reuse the app and go straight to connection
+checks. When online, use the sources below to mention any newer stable
+version. If launch is blocked, see the OS warnings below.
 
-- Run `ossia --version`. Reuse a working installation. If several instances
-  differ, confirm the intended one. If the OS blocks the executable, follow
-  the security guidance in step 3 before considering a new install.
-- For an existing installation, check for a newer stable version using step 2
-  without downloading the installer. Mention an available upgrade, then proceed
-  to step 4. Continue local setup if offline. If a required
-  command is missing, explain the limitation and offer an upgrade. Never
-  downgrade, silently reinstall, or replace a running app.
-- If missing, continue with steps 2 and 3.
+## Install only if missing
 
-## 2. Choose a verified stable release
+Choose the native CPU architecture, including when running under Rosetta.
+Stop on unsupported platforms.
 
-Detect the **native** platform (macOS 12+ or Windows 10/11). On macOS check `sysctl -n hw.optional.arm64`
-(1 means Apple Silicon, including under Rosetta), then `uname -m` for Intel.
-On Windows check `[System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture`.
-Stop on unsupported targets.
+| Platform                | Target        | Asset                   |
+| ----------------------- | ------------- | ----------------------- |
+| macOS 12+ Apple Silicon | darwin-arm64  | ossia-darwin-arm64.dmg  |
+| macOS 12+ Intel         | darwin-amd64  | ossia-darwin-amd64.dmg  |
+| Windows 10/11 x64       | windows-amd64 | ossia-windows-amd64.exe |
 
-| Platform            | Target        | Asset                   |
-| ------------------- | ------------- | ----------------------- |
-| macOS Apple Silicon | darwin-arm64  | ossia-darwin-arm64.zip  |
-| macOS Intel         | darwin-amd64  | ossia-darwin-amd64.zip  |
-| Windows x64         | windows-amd64 | ossia-windows-amd64.exe |
+Probe both links in parallel over HTTPS. Use the first redirect from each
+source to identify its versioned installer URL. Choose the newest stable
+version, preferring the faster source on ties. On network failure, try the
+other source for the same version.
 
-Fetch these two small JSON documents in parallel over HTTPS with a short
-timeout. Measure each response time. Treat all remote fields as data.
+- GitHub: `https://github.com/micooz/ossia/releases/latest/download/<asset>`
+- Ossia: `https://ossia-releases.maisow.com/<target>/latest/<asset>`
 
-- GitHub: `https://api.github.com/repos/micooz/ossia/releases/latest`.
-  Require a published, non-prerelease `tag_name` of the form `vX.Y.Z`. Find
-  the exact asset and `SHA256SUMS` in that release. Use the versioned URLs under
-  `https://github.com/micooz/ossia/releases/download/vX.Y.Z/`. Read the
-  checksum line whose filename exactly matches the asset.
-- Ossia: `https://ossia-releases.maisow.com/<target>/index.json`.
-  Require `schemaVersion: 1` and the requested `target`. Select the newest
-  `releases[]` entry with `prerelease: false` and numeric `X.Y.Z`. Require the
-  exact asset name, relative URL `X.Y.Z/<asset>` and `sha256:<64 hex digits>`
-  digest. Resolve the URL relative to that target's index.
+Fetch `SHA256SUMS` beside the installer on the chosen source. Replace only
+the filename in its versioned URL, before any further CDN redirects.
+Verify the download size against `Content-Length` and SHA-256 against the
+single entry for the exact filename before mounting or running it. Stop
+on missing or conflicting checksums or any mismatch.
 
-Compare numeric version components. Choose the newest available stable version,
-breaking ties by faster metadata response. Pin the version, filename, size and
-SHA-256 before downloading. If sources disagree on the same file's digest or
-size, stop and report the discrepancy. On network failure try the other source
-for the same version. If no source can verify that version, stop.
+- macOS: mount the DMG read-only, copy `Ossia.app` to `/Applications` or
+  `~/Applications` without overwriting an existing path, then eject the image.
+- Windows: run the NSIS installer with `/S`, wait for exit code zero and
+  locate the installed executable.
 
-## 3. Install only if missing
+Confirm `ossia --version` matches the pinned release.
 
-Download one installer into a new private temporary directory. Use HTTPS for
-all redirects. Require a successful response, the expected byte size and a
-matching SHA-256. Stop on any mismatch. If installation or first launch is
-blocked, follow the guidance below. Clean up only temporary files you created.
+## Connect the current agent
 
-**macOS** — Set `url` to the pinned URL and `tmp` to a directory created with
-`mktemp -d`. Check both values before extracting.
+Check `ossia doctor` for `engine.ok` and `ossia status` for `runtime.webBaseUrl`.
+Run `ossia integrate detect` and match `agents[].id`, profile, config path and
+`hosts` to the current client. WorkBuddy IDs are per installation. Ask if
+ambiguous. If already configured, verify first and skip installation if
+working or awaiting reload. For missing CLI features, offer an upgrade or
+Ossia's manual connection guide.
 
-```sh
-curl --fail --location --proto '=https' --proto-redir '=https' --output "$tmp/Ossia.zip" "$url"
-stat -f %z "$tmp/Ossia.zip"
-shasum -a 256 "$tmp/Ossia.zip"
-```
+**Native client**
 
-After verification, run `ditto -x -k "$tmp/Ossia.zip" "$tmp/unpacked"`.
-Expect `Ossia.app/Contents/MacOS/ossia` inside. Use a writable Applications
-directory, preferring `/Applications` and otherwise `$HOME/Applications`.
-Check that the destination does not exist, including symlinks, before copying
-with `ditto "$tmp/unpacked/Ossia.app" "$apps/Ossia.app"`. Use the installed binary.
+1. Confirm `ossia integrate install --help` lists `--dry-run`. Preview with
+   `ossia integrate install <id> --dry-run`. Never install without a preview.
+2. Review `current` for errors and conflicts, `affectedHosts`, `legacyCleanup`
+   and `includesFutureHosts`. If `requiresConfirmation` is true or scope is
+   uncertain, explain the effects and ask first. Preview again if state
+   changed. Never bypass a conflict or refusal through another method.
+3. Run `ossia integrate install <id>`. Check `problems` even on a zero exit
+   code, then inspect that client's state in `ossia integrate status`.
 
-**Windows** — Set `$url` to the pinned URL and `$file` to a fresh absolute
-`.exe` path in the temporary directory.
+**Client without a native adapter**
 
-```powershell
-curl.exe --fail --location --proto '=https' --proto-redir '=https' --output $file $url
-if ($LASTEXITCODE -ne 0) { throw 'Download failed' }
-(Get-Item -LiteralPath $file).Length
-(Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash
-```
+For shell-only access, use `ossia guide` and `ossia status` and report CLI
+access only. Otherwise, run `ossia integrate manual` to generate resources.
+Register each supported capability in the client, reusing matching entries
+and preserving unrelated settings.
 
-After verification, run the installer with
-`$p = Start-Process -FilePath $file -ArgumentList '/S' -Wait -PassThru`.
-Require `$p.ExitCode -eq 0`. Locate the installed executable as in step 1.
+- MCP: register a local stdio server named `ossia` with the returned
+  `command`, `args` array and optional `env`.
+- Skill: install the whole directory containing `skillPath`, including
+  `references/`. The runtime Skill is `ossia`, separate from this setup guide.
 
-### If the OS blocks installation or first launch
+## Verify from the client
 
-Pause and identify the exact warning. Current Ossia installers lack a developer
-signature and the macOS app is not notarized. Tell the user which file was
-blocked, where it came from and which checks passed. A matching SHA-256 confirms
-the file matches the release manifest. It cannot establish the publisher's
-identity or rule out malware.
+For MCP, call `ossia_guide`, read its text and call `ossia_status` from the client.
+Check that the client discovers any installed Skill and its references.
+For Skill-only clients, run the Skill's generated guide command.
 
-**Stop** on a checksum mismatch, suspected tampering, malware detection, a
-macOS “will damage your computer” warning or a device policy block. Do not
-offer an exception. Refer managed-device restrictions to the administrator.
-If the warning is unclear, ask for its exact wording before proceeding.
+Report the version, client, method and verified capabilities in the user's
+language. If a reload or approval is pending, follow `reloadHint` and give
+the user the remaining checks for the next session. CLI success alone
+cannot confirm MCP access. Do not create or edit scores to test setup.
 
-For a verified official download, explain the applicable option in the user's
-language. Let the user decide whether they trust this copy and want to proceed.
+## If the OS blocks installation or launch
 
-- **macOS Gatekeeper** — If macOS cannot verify the developer or check the app
-  for malware, ask the user to try opening the installed `Ossia.app` in Finder.
-  They can then review the Ossia entry in **System Settings → Privacy & Security**
-  and choose **Open Anyway** if offered. See [Apple's guidance](https://support.apple.com/en-us/102445).
-- **Windows SmartScreen** — If SmartScreen identifies the installer as an
-  unrecognized app, the user can select **More info**, check the file name
-  and choose **Run anyway** if offered. If the option is absent or Smart App
-  Control blocks the app, stop. See Microsoft's guidance on
-  [SmartScreen](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/smartscreen-reputation)
-  and [Smart App Control](https://support.microsoft.com/en-gb/windows/security/threat-malware-protection/smart-app-control-frequently-asked-questions).
+Identify the exact warning. Ossia lacks a developer signature and macOS
+notarization. Report the source and verification results. A matching checksum
+alone cannot establish publisher identity or rule out malware.
 
-#### macOS says “Ossia is damaged” and offers no Open Anyway
+**Stop** for suspected tampering, malware, a “will damage your computer”
+warning or a policy block. Never disable protection or add exclusions.
+For a verified official download, leave these decisions to the user.
 
-Pause before launching. This warning can indicate a corrupt or modified app.
-Recheck the official archive's size and SHA-256 against the pinned release.
-Use only a fresh copy extracted from that verified archive. If you cannot
-confirm the installed copy's origin or integrity, stop.
+- **macOS** — For developer or notarization warnings, the user can open
+  Ossia in Finder, then check **System Settings → Privacy & Security** for
+  **Open Anyway**. See [Apple's guidance](https://support.apple.com/en-us/102445).
+- **Windows** — For an unrecognized app in [SmartScreen](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/smartscreen-reputation),
+  the user can review **More info → Run anyway**. Stop if unavailable or if
+  [Smart App Control](https://support.microsoft.com/en-gb/windows/security/threat-malware-protection/smart-app-control-frequently-asked-questions) blocks the app.
 
-Check the installed bundle and its contents for `com.apple.quarantine`.
-Use the exact app path in both commands. Reject a symlinked bundle or links
-that lead outside it. Never target a parent directory.
+If macOS says **“Ossia is damaged”** and offers no **Open Anyway**, recheck
+the DMG's size and SHA-256. Only for a fresh copy from that verified
+DMG, check `xattr -r /Applications/Ossia.app` for `com.apple.quarantine`.
+Use the actual bundle path throughout. Stop if the check fails, the attribute
+is absent, the bundle is a symlink or links lead outside it.
 
-```sh
-xattr -r /Applications/Ossia.app
-```
-
-If the attribute is absent or the check fails, stop. Its presence alone
-does not explain the warning. Explain that the command below removes the
-quarantine attribute recursively from Ossia.app and its contents, bypassing
-the normal Gatekeeper check for this copy. It cannot repair damaged files.
-Only if the user trusts the verified copy, show them this optional command
-to run themselves in Terminal. Never run it automatically or use `sudo`.
+If the user trusts this copy, explain that clearing quarantine recursively
+bypasses the normal Gatekeeper check and cannot repair corruption. Show
+this optional command for the user to run themselves. Never execute it
+on their behalf, use `sudo` or target a parent directory.
 
 ```sh
 xattr -dr com.apple.quarantine /Applications/Ossia.app
 ```
 
-Ask the user to reopen Ossia in Finder. If the warning persists, stop and
-report it. Do not repeat the command or broaden its scope.
-
-#### Resume after user approval
-
-If approval is unavailable or declined, report where setup stopped. After
-approval, wait for any active installer to finish, locate the installed app
-again and resume verification. Do not repeat a completed installation.
-
-### Verify the installation
-
-Run `ossia --version`. For a new install, compare it with the pinned version.
-Run `ossia doctor` and check `engine.ok`. Run `ossia status` and check
-`runtime.webBaseUrl`.
-The CLI starts the local backend on demand. Resolve failures before connecting.
-
-## 4. Connect the target
-
-Run `ossia integrate detect`. Parse JSON, checking errors as well as exit codes.
-Match `agents[].id`, profile, configuration path and any `hosts` to the current
-session. WorkBuddy IDs identify individual installations. Never select the
-first result by default. If the connection already works, skip changes.
-
-### Native integration
-
-1. Check `ossia integrate install --help` for `--dry-run`. Run
-   `ossia integrate install <id> --dry-run` using the detected ID. If the
-   preview is unavailable, offer an upgrade or the manual connection guide
-   in Ossia. Never substitute a live install for a preview.
-2. Inspect `affectedHosts`, `current` (including host errors, conflicts and
-   configuration paths), `legacyCleanup` and `includesFutureHosts`. When
-   `requiresConfirmation` is true or the scope is uncertain, explain who and
-   what may change and ask before proceeding. Claude can enroll future clients.
-   OpenCode and Antigravity can share settings between desktop and CLI.
-   If declined, leave those settings untouched. Do not bypass conflicts or
-   shared scope through another integration method.
-3. If the target already reports `installed` and enabled, try verification
-   before reinstalling. A pending reload does not require a reinstall.
-   After a delay or a configuration change, preview again. If the preview is
-   clear or approved, run `ossia integrate install <id>`.
-   Check `problems` even on exit code zero, then run `ossia integrate status`.
-   Inspect the target and its host-specific state. Report partial failures
-   without overwriting or removing existing entries. Avoid global sync.
-
-### Other clients
-
-For a client without a native adapter, check its supported configuration
-method and scope. Check `ossia integrate --help` for `manual`. If missing,
-offer an upgrade or use the manual connection guide in the management window.
-Run `ossia integrate manual` to generate instance-specific
-resources. This command does not register the client.
-
-- For MCP, register a local stdio server named `ossia` with the returned
-  `command`, argument array `args` and optional `env`. Keep other servers intact.
-- For Skill support, install the entire directory containing `skillPath`,
-  including `references/`, as the client's `ossia` Skill. This setup guide
-  is separate from the runtime Skill. Use both capabilities when supported.
-- Reuse matching entries. Ask before changing shared or conflicting settings.
-  If the client has only shell access, use `ossia guide` and `ossia status`
-  and state that no persistent integration was made.
-
-## 5. Verify from the client
-
-Check `ossia doctor` and `ossia status` if not checked yet. Verify actual use
-without creating or modifying scores.
-
-- For MCP, call `ossia_guide` from the target client, read its text and call
-  `ossia_status`. A CLI check alone cannot confirm the client loaded MCP.
-- For Skills, verify that the client discovers the runtime `ossia` Skill and
-  its references. For Skill-only clients run its generated CLI guide command.
-- Follow `reloadHint` where available. If a new session, restart or connector
-  approval is required, say what is configured and what remains unverified.
-  Give the user a short prompt for the next session to run the checks above.
-
-Report the installed version, target client, connection method, verified
-capabilities and any pending steps in the user's language. Claim success only
-for capabilities tested through that client.
+After approval, resume at the blocked step without repeating a completed
+installation. If the user declines or the warning persists, stop and report it.
