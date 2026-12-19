@@ -141,3 +141,23 @@ fn manual_mcp_resource_arguments_only_include_custom_locations() {
     assert_eq!(args.docs_root, Some(config.docs_root));
     assert_eq!(args.static_dir, config.static_dir);
 }
+
+#[test]
+fn manual_mcp_ignores_verbatim_prefixes_on_default_windows_resources() {
+    let resources = PathBuf::from(r"C:\Program Files\Ossia");
+    let canonical = PathBuf::from(r"\\?\C:\Program Files\Ossia");
+    let config = server::Config {
+        home: PathBuf::from(r"C:\Ossia data"),
+        port: 4321,
+        engine_root: PathBuf::from(r"\\?\D:\custom engine"),
+        docs_root: resources.join("docs/lilypond/2.26.0"),
+        static_dir: Some(resources.join("ui")),
+        dev_origin: None,
+        listen: None,
+        public_url: None,
+    };
+    assert_eq!(
+        resource_override_args_for(&config, &canonical),
+        ["--engine-root", r"D:\custom engine"]
+    );
+}

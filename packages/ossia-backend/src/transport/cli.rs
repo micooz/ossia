@@ -250,8 +250,13 @@ fn resource_override_args_for(config: &server::Config, resources: &std::path::Pa
             resources.join("ui"),
         ),
     ] {
-        if let Some(path) = actual.filter(|path| *path != &default) {
-            args.extend([flag.to_string(), path_text(path)]);
+        // The integrator canonicalizes the executable, which can add a Windows
+        // verbatim prefix absent from the CLI's original resource paths.
+        if let Some(path) = actual
+            .map(path_text)
+            .filter(|path| path != &path_text(&default))
+        {
+            args.extend([flag.to_string(), path]);
         }
     }
     args
