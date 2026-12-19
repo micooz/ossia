@@ -87,6 +87,10 @@ pub(crate) trait AgentAdapter: Sync {
         ctx: &AgentContext,
         record: Option<&ManagedRecord>,
     ) -> Result<AgentInspection, AppError>;
+    /// Files created by plugin installers outside the host configuration.
+    fn plugin_files(&self, _: &AgentContext) -> Result<Vec<FilePlan>, AppError> {
+        Ok(Vec::new())
+    }
     fn install(
         &self,
         ctx: &AgentContext,

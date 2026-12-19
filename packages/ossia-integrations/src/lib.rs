@@ -3,6 +3,7 @@ mod command;
 mod files;
 mod hosts;
 pub mod launcher;
+mod preview;
 mod record;
 mod registry;
 mod resources;
@@ -10,6 +11,7 @@ mod scan;
 
 use hosts::{antigravity, claude_code, claude_desktop, codex, dsh, opencode, pi, workbuddy};
 
+pub use preview::{InstallPreview, LegacyCleanup};
 pub use record::{ManagedEntry, ManagedRecord, TEMPLATE_VERSION};
 use resources::{Resource, ResourceSource};
 
@@ -171,11 +173,26 @@ impl Integrator {
     ) -> Result<AgentsSnapshot, AppError> {
         let loaded = record::load(&self.home)?;
         let adapters = registry::adapters(&self.paths);
+        let all = adapters.iter().map(Box::as_ref).collect::<Vec<_>>();
+        Ok(AgentsSnapshot {
+            agents: self.inspect_agents(environment, &loaded, &all, false),
+            connection_order: loaded.store.connection_order,
+            syncing: SYNCING.load(Ordering::Relaxed),
+            error: None,
+        })
+    }
+
+    fn inspect_agents(
+        &self,
+        environment: &command::AgentEnvironment,
+        loaded: &record::LoadedStore,
+        adapters: &[&dyn AgentAdapter],
+        installing: bool,
+    ) -> Vec<AgentIntegration> {
         let mut agents = std::thread::scope(|scope| {
             let handles: Vec<_> = adapters
                 .iter()
                 .map(|adapter| {
-                    let loaded = &loaded;
                     scope.spawn(move || {
                         command::scanning(|| {
                             let management_id =
@@ -210,13 +227,6 @@ impl Integrator {
                                 })
                             } else {
                                 match (&detected, record, legacy) {
-                                    (Some(detected), Some(record), _) => {
-                                        let ctx = AgentContext {
-                                            integrator: self,
-                                            detected,
-                                        };
-                                        adapter.status(&ctx, Some(record))
-                                    }
                                     (Some(_), None, Some(_)) => Ok(AgentInspection {
                                         state: AgentState::UpdateRequired,
                                         installed: false,
@@ -226,12 +236,16 @@ impl Integrator {
                                         message: Some(AgentNotice::LegacyReinstall),
                                         conflicts: Vec::new(),
                                     }),
-                                    (Some(detected), None, None) => {
+                                    (Some(detected), record, _) => {
                                         let ctx = AgentContext {
                                             integrator: self,
                                             detected,
                                         };
-                                        adapter.status(&ctx, None)
+                                        if installing {
+                                            preview::inspect(*adapter, &ctx, record)
+                                        } else {
+                                            adapter.status(&ctx, record)
+                                        }
                                     }
                                     (None, Some(record), _) => Ok(AgentInspection {
                                         state: AgentState::Unavailable,
@@ -404,12 +418,7 @@ impl Integrator {
             combined.reload_hint = None;
             agents.push(combined);
         }
-        Ok(AgentsSnapshot {
-            agents,
-            connection_order: loaded.store.connection_order,
-            syncing: SYNCING.load(Ordering::Relaxed),
-            error: None,
-        })
+        agents
     }
 
     /// Forget a managed Agent whose status cannot be inspected, without changing its host files.
@@ -450,15 +459,11 @@ impl Integrator {
         let _record = record::lock(&self.home)?;
         let loaded = record::load(&self.home)?;
         let mut store = loaded.store.clone();
-        self.cleanup_legacy(&loaded.legacy, &environment)?;
         let adapters = registry::adapters(&self.paths);
+        self.cleanup_legacy(&adapters, &loaded.legacy, &environment)?;
         let mut problems = Vec::new();
         for id in &change.agent_ids {
-            let matching: Vec<_> = adapters
-                .iter()
-                .map(Box::as_ref)
-                .filter(|adapter| adapter.id() == id)
-                .collect();
+            let matching = registry::matching(&adapters, id);
             if matching.is_empty() {
                 problems.push(AgentProblem {
                     agent_id: id.clone(),
@@ -466,7 +471,7 @@ impl Integrator {
                 });
                 continue;
             }
-            if id == "claude" {
+            if registry::syncs_group(id) {
                 store.enabled_groups.retain(|group| group != id);
                 if change.enabled {
                     store.enabled_groups.push(id.clone());
@@ -485,7 +490,7 @@ impl Integrator {
                     continue;
                 }
                 let Some(detected) = detection? else {
-                    if id == "claude" && (change.enabled || previous.is_none()) {
+                    if registry::syncs_group(id) && (change.enabled || previous.is_none()) {
                         continue;
                     }
                     problems.push(AgentProblem {
@@ -531,7 +536,7 @@ impl Integrator {
                 } else {
                     Ok(())
                 };
-                if id == "claude" {
+                if registry::syncs_group(id) {
                     match &result {
                         Ok(()) => {
                             store.group_problems.remove(&management_id);
@@ -673,15 +678,11 @@ impl Integrator {
 
     fn cleanup_legacy(
         &self,
+        adapters: &[Box<dyn AgentAdapter>],
         legacy: &[record::LegacyRecord],
         environment: &command::AgentEnvironment,
     ) -> Result<(), AppError> {
-        let adapters = registry::adapters(&self.paths);
-        for item in legacy {
-            let Some(adapter) = registry::find_profile(&adapters, &item.agent_id, &item.profile)
-            else {
-                continue;
-            };
+        for (adapter, item) in registry::legacy_targets(adapters, legacy) {
             let Some(detected) = adapter.detect_with_env(&self.paths, environment)? else {
                 return Err(AppError::new(
                     ErrorCode::Conflict,

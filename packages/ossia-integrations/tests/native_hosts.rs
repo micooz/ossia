@@ -43,8 +43,15 @@ fn integrator(work: &tempfile::TempDir) -> Integrator {
 fn codex_plugin_install_and_remove_round_trip() {
     let work = tempfile::tempdir().unwrap();
     let integrator = integrator(&work);
+    // Codex requires an existing directory when CODEX_HOME is explicit.
+    std::fs::create_dir_all(&integrator.paths().codex_home).unwrap();
     let before = integrator.agents().unwrap();
     assert!(before.agents.iter().any(|agent| agent.id == "codex"));
+    let preview = integrator.preview_install("codex").unwrap();
+    assert_eq!(preview.affected_hosts, ["Codex"]);
+    assert!(!preview.requires_confirmation, "{preview:?}");
+    assert!(!integrator.home().exists());
+    assert!(!integrator.shared_root().exists());
 
     let installed = integrator
         .set_agents(AgentsChange {

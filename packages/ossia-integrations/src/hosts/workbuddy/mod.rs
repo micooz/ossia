@@ -82,6 +82,10 @@ impl AgentAdapter for WorkBuddy {
         status::status(ctx, record)
     }
 
+    fn plugin_files(&self, ctx: &AgentContext) -> Result<Vec<FilePlan>, AppError> {
+        plugin_files(ctx).map(|(_, files)| files)
+    }
+
     fn install(
         &self,
         ctx: &AgentContext,

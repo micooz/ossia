@@ -31,3 +31,28 @@ pub(crate) fn find_profile<'a>(
         .map(Box::as_ref)
         .find(|adapter| adapter.id() == id && adapter.profile() == profile)
 }
+
+pub(crate) fn matching<'a>(
+    adapters: &'a [Box<dyn AgentAdapter>],
+    id: &str,
+) -> Vec<&'a dyn AgentAdapter> {
+    adapters
+        .iter()
+        .map(Box::as_ref)
+        .filter(|a| a.id() == id)
+        .collect()
+}
+
+pub(crate) fn legacy_targets<'a>(
+    adapters: &'a [Box<dyn AgentAdapter>],
+    legacy: &'a [crate::LegacyRecord],
+) -> impl Iterator<Item = (&'a dyn AgentAdapter, &'a crate::LegacyRecord)> {
+    legacy.iter().filter_map(move |item| {
+        find_profile(adapters, &item.agent_id, &item.profile).map(|adapter| (adapter, item))
+    })
+}
+
+/// Group installs also connect newly detected profiles on subsequent syncs.
+pub(crate) fn syncs_group(id: &str) -> bool {
+    id == "claude"
+}

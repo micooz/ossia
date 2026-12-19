@@ -49,6 +49,11 @@ fn claude_combines_hosts_and_adds_new_host_on_sync() {
         enabled,
         overwrite: false,
     };
+    let preview = integrator.preview_install("claude").unwrap();
+    assert_eq!(preview.affected_hosts, ["Claude Desktop"]);
+    assert!(preview.includes_future_hosts && preview.requires_confirmation);
+    assert!(!integrator.home().exists());
+    assert!(!std::path::Path::new(&preview.current.config_path).exists());
     let first = integrator.set_agents(change(true)).unwrap();
     assert!(first.problems.is_empty());
     let group = first
@@ -62,6 +67,10 @@ fn claude_combines_hosts_and_adds_new_host_on_sync() {
     assert_eq!(group.hosts.len(), 1);
     fs::write(&cli, "#!/bin/sh\ncase \"$1 $2\" in '--version ') echo '2.1.123 (Claude Code)';; 'plugin --help') exit 0;; 'plugin list') echo '[]';; *) exit 1;; esac\n").unwrap();
     fs::set_permissions(&cli, fs::Permissions::from_mode(0o755)).unwrap();
+    let preview = integrator.preview_install("claude").unwrap();
+    assert_eq!(preview.affected_hosts, ["Claude Desktop", "Claude Code"]);
+    assert!(preview.requires_confirmation);
+    assert!(!cli_home.exists());
     let partial = integrator.set_agents(change(true)).unwrap();
     assert_eq!(partial.problems.len(), 1);
     let group = partial
