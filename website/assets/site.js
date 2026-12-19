@@ -2,6 +2,8 @@ import coverEn from './cover-en.png';
 import coverZh from './cover-zh.png';
 import libraryEn from './library-en.webp';
 import libraryZh from './library-zh.webp';
+import scoreEn from './score-en.webp';
+import scoreZh from './score-zh.webp';
 import agentEn from './screenshots/10-agent-connected-en.png';
 import agentZh from './screenshots/10-agent-connected.png';
 import updatesEn from './screenshots/13-update-settings-en.png';
@@ -23,6 +25,7 @@ const INSTALLERS = {
 const localeImages = {
   cover: { en: coverEn, zh: coverZh },
   library: { en: libraryEn, zh: libraryZh },
+  score: { en: scoreEn, zh: scoreZh },
   agent: { en: agentEn, zh: agentZh },
   updates: { en: updatesEn, zh: updatesZh },
   omr: { en: omrEn, zh: omrZh },

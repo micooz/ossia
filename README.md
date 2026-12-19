@@ -135,7 +135,7 @@ Start a new agent conversation and begin your task with `$ossia` or `/ossia`. We
 
 Click a notehead to hear it, or select measures and ask your agent to edit them. You can also play the score, annotate, draw, restore earlier versions, switch scores, export, and adjust score settings.
 
-<img src="docs/readme-assets/score-zh.webp" alt="Score page and drawing tools" width="720">
+<img src="docs/readme-assets/score-en.webp" alt="Score page and drawing tools" width="720">
 
 ### 5. Export the score
 
