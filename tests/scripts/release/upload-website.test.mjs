@@ -15,6 +15,11 @@ test('uploads assets before the index without touching release objects', async (
     await writeFile(path.join(directory, 'assets', 'images', 'score.png'), 'image');
     await writeFile(path.join(directory, 'assets', 'site-AbCd1234_-567890.js'), 'js');
     await writeFile(path.join(directory, 'assets', 'site.js'), 'fixed');
+    await assert.rejects(
+      uploadWebsite({ directory, upload: async () => assert.fail() }),
+      /missing website setup Skill/,
+    );
+    await writeFile(path.join(directory, 'SETUP.md'), '# Setup');
     const calls = [];
     await uploadWebsite({
       directory,
@@ -37,6 +42,11 @@ test('uploads assets before the index without touching release objects', async (
         {
           key: 'releases/assets/site.js',
           contentType: 'text/javascript; charset=utf-8',
+          cacheControl: 'public, max-age=60',
+        },
+        {
+          key: 'releases/SETUP.md',
+          contentType: 'text/markdown; charset=utf-8',
           cacheControl: 'public, max-age=60',
         },
         {

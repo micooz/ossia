@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'website/**'
+      - 'skills/ossia-setup/SKILL.md'
       - 'scripts/release/cos.mjs'
       - 'scripts/release/upload-website.mjs'
       - 'pnpm-lock.yaml'

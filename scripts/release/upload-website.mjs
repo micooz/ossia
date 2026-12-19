@@ -27,11 +27,14 @@ const CONTENT_TYPES = {
 export async function uploadWebsite({ directory, prefix = '', upload }) {
   const root = resolve(directory);
   const entries = await readdir(root, { withFileTypes: true });
-  if (entries.some((entry) => !['index.html', 'assets'].includes(entry.name))) {
-    throw new Error('website may contain only index.html and assets/ at its root');
+  if (entries.some((entry) => !['index.html', 'SETUP.md', 'assets'].includes(entry.name))) {
+    throw new Error('website may contain only index.html, SETUP.md and assets/ at its root');
   }
   if (!entries.find((entry) => entry.name === 'index.html')?.isFile()) {
     throw new Error('missing website index');
+  }
+  if (!entries.find((entry) => entry.name === 'SETUP.md')?.isFile()) {
+    throw new Error('missing website setup Skill');
   }
   if (!entries.find((entry) => entry.name === 'assets')?.isDirectory()) {
     throw new Error('missing website assets directory');
@@ -56,6 +59,12 @@ export async function uploadWebsite({ directory, prefix = '', upload }) {
     }
   }
   await collect(join(root, 'assets'), '');
+  uploads.push({
+    file: join(root, 'SETUP.md'),
+    key: objectKey(prefix, 'SETUP.md'),
+    contentType: 'text/markdown; charset=utf-8',
+    cacheControl: SHORT_CACHE,
+  });
   uploads.push({
     file: join(root, 'index.html'),
     key: objectKey(prefix, 'index.html'),

@@ -5,6 +5,29 @@ import { parse, serialize } from 'parse5';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
 
+function setupSkill() {
+  const source = fileURLToPath(new URL('../skills/ossia-setup/SKILL.md', import.meta.url));
+  return {
+    name: 'ossia-setup-skill',
+    configureServer(server) {
+      server.middlewares.use((request, response, next) => {
+        if (
+          !['GET', 'HEAD'].includes(request.method) ||
+          request.url.split('?')[0] !== '/SETUP.md'
+        ) {
+          return next();
+        }
+        response.setHeader('Content-Type', 'text/markdown; charset=utf-8');
+        response.end(readFileSync(source));
+      });
+    },
+    generateBundle() {
+      this.addWatchFile(source);
+      this.emitFile({ type: 'asset', fileName: 'SETUP.md', source: readFileSync(source) });
+    },
+  };
+}
+
 function websiteHtml() {
   return {
     name: 'ossia-website-html',
@@ -45,7 +68,7 @@ function websiteHtml() {
 export default {
   root,
   base: './',
-  plugins: [websiteHtml()],
+  plugins: [websiteHtml(), setupSkill()],
   build: {
     outDir: '../dist/website',
     emptyOutDir: true,
