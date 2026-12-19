@@ -69,6 +69,9 @@ previously verified remote tag object ID. This starts a new `Release` run.
    as a Pre-release or Latest release and checks both public sound sources.
 7. After `Release` succeeds, `Publish mirror` verifies the published release and
    uploads versioned assets for all targets, including the macOS DMG downloads.
+   Each target directory contains the release's original `SHA256SUMS` at
+   `<target>/<version>/SHA256SUMS` alongside its installers. The mirror checks
+   all five installers against that file before uploading any target.
    The EdgeOne function in `scripts/release/edge-latest.js` redirects each
    platform's `latest` download URL to the newest stable version in its manifest.
    Deploy the function to EdgeOne when its routes change.

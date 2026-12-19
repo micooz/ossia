@@ -1,8 +1,9 @@
 import { execFileSync } from 'node:child_process';
-import { readFile, stat } from 'node:fs/promises';
-import { dirname, join, resolve } from 'node:path';
+import { readFile } from 'node:fs/promises';
+import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { fileDigest } from './cos.mjs';
 import { TARGETS } from './update-feed.mjs';
 import { parseTag } from './version.mjs';
 
@@ -28,20 +29,30 @@ export async function publishUpdateFeed({
   const notes = resolve(notesFile);
   if (!(await readFile(notes, 'utf8')).trim()) throw new Error('release notes are empty');
 
+  const checksums = join(directory, 'SHA256SUMS');
+  const lines = (await readFile(checksums, 'utf8')).split(/\r?\n/);
   const plan = Object.entries(TARGETS).map(([target, asset]) => ({
     target,
     asset: join(directory, asset),
     extra: DMGS[target] ? join(directory, DMGS[target]) : null,
   }));
+  // Validate every installer before updating the first target. Preserve the
+  // original file, including checksums for separately published sound packs.
   for (const { asset, extra } of plan) {
-    for (const file of [asset, ...(extra ? [extra] : [])]) {
-      if (!(await stat(file)).isFile()) throw new Error(`release asset is not a file: ${file}`);
+    for (const file of extra ? [asset, extra] : [asset]) {
+      const name = basename(file);
+      const entries = lines.filter((line) => line.endsWith(`  ${name}`));
+      const { sha256 } = await fileDigest(file);
+      if (entries.length !== 1 || entries[0] !== `${sha256}  ${name}`) {
+        throw new Error(`SHA256SUMS must contain exactly one matching checksum for ${name}`);
+      }
     }
   }
 
   for (const { target, asset, extra } of plan) {
     const args = ['--tag', tag, '--target', target, '--asset', asset, '--notes-file', notes];
     if (extra) args.push('--extra', extra);
+    args.push('--extra', checksums);
     if (stageDir) args.push('--stage-dir', resolve(stageDir));
     if (dryRun) args.push('--dry-run');
     await upload(args);

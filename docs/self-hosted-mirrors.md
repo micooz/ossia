@@ -273,4 +273,10 @@ then verifies those assets and invokes the same mirror entry point:
 node scripts/release/mirrors.mjs publish-updates --tag v0.2.0 --asset-dir /path/to/assets --notes-file /path/to/notes.md --stage-dir /path/to/stage
 ```
 
+Supply the five release installers and their original `SHA256SUMS` in
+`--asset-dir`. The publisher checks the installers and copies the same file
+to `<base-url>/<target>/<version>/SHA256SUMS` before publishing each manifest.
+Use the version from the installer URL without a leading `v`. Match the exact
+installer filename in the checksum file, which also covers other platforms.
+
 Add `--dry-run` to validate and stage the update manifests without uploading.

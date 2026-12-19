@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
-import { readFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
@@ -19,6 +19,10 @@ const installers = [
   'ossia-windows-amd64.exe',
 ];
 
+const sums = [...installers, 'ossia-sound-example.zip']
+  .map((name) => createHash('sha256').update(name).digest('hex') + '  ' + name + '\n')
+  .join('');
+
 async function fixture() {
   const root = await mkdtemp(path.join(os.tmpdir(), 'ossia-publish-feed-'));
   const assets = path.join(root, 'release');
@@ -26,11 +30,12 @@ async function fixture() {
   await mkdir(assets);
   for (const file of installers) await writeFile(path.join(assets, file), file);
   await writeFile(path.join(assets, 'ossia-0.1.0-beta.20-source.tar.gz'), 'source');
+  await writeFile(path.join(assets, 'SHA256SUMS'), sums);
   await writeFile(notes, 'Release notes');
   return { root, assets, notes };
 }
 
-test('publishes all updater targets and macOS DMGs without source archives', async () => {
+test('publishes the original checksums alongside every target and both macOS DMGs', async () => {
   const f = await fixture();
   const calls = [];
   try {
@@ -44,7 +49,16 @@ test('publishes all updater targets and macOS DMGs without source archives', asy
       calls.map((args) => args[args.indexOf('--target') + 1]),
       ['darwin-arm64', 'darwin-amd64', 'windows-amd64'],
     );
-    assert.equal(calls.filter((args) => args.includes('--extra')).length, 2);
+    assert.deepEqual(
+      calls.map((args) =>
+        args.flatMap((arg, index) => (arg === '--extra' ? [path.basename(args[index + 1])] : [])),
+      ),
+      [
+        ['ossia-darwin-arm64.dmg', 'SHA256SUMS'],
+        ['ossia-darwin-amd64.dmg', 'SHA256SUMS'],
+        ['SHA256SUMS'],
+      ],
+    );
     for (const args of calls) {
       assert.ok(args.includes('v0.1.0-beta.20'));
       assert.ok(args.includes(f.notes));
@@ -74,6 +88,36 @@ test('validates all inputs before uploading anything', async () => {
     await rm(f.root, { recursive: true, force: true });
   }
 });
+
+test.each(['missing', 'incomplete', 'stale', 'duplicate'])(
+  'rejects %s checksums before publishing any target',
+  async (kind) => {
+    const f = await fixture();
+    try {
+      const file = path.join(f.assets, 'SHA256SUMS');
+      if (kind === 'missing') await rm(file);
+      if (kind === 'incomplete')
+        await writeFile(
+          file,
+          sums.replace('ossia-windows-amd64.exe', 'ossia-windows-amd64.exe.bak'),
+        );
+      if (kind === 'stale')
+        await writeFile(path.join(f.assets, 'ossia-darwin-amd64.dmg'), 'changed');
+      if (kind === 'duplicate') await writeFile(file, sums + sums);
+      await assert.rejects(
+        publishUpdateFeed({
+          tag: 'v0.3.13',
+          assetDir: f.assets,
+          notesFile: f.notes,
+          upload: async () => assert.fail('unexpected upload'),
+        }),
+        /SHA256SUMS/,
+      );
+    } finally {
+      await rm(f.root, { recursive: true, force: true });
+    }
+  },
+);
 
 test('stops after an upload fails', async () => {
   const f = await fixture();
@@ -140,6 +184,9 @@ test('dry-run builds every feed using the real uploader without publishing', asy
       const index = JSON.parse(await readFile(path.join(stage, target, 'index.json'), 'utf8'));
       assert.equal(index.releases[0].version, '0.1.0-beta.20');
       assert.equal(index.releases[0].body, 'Release notes');
+      assert.equal(index.releases[0].assets.length, 1);
+      const checksums = await readFile(path.join(stage, target, '0.1.0-beta.20', 'SHA256SUMS'));
+      assert.deepEqual(checksums, Buffer.from(sums));
       assert.match(index.releases[0].assets[0].digest, /^sha256:[a-f0-9]{64}$/);
     }
   } finally {

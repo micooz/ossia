@@ -28,6 +28,7 @@ function requiredEnv(env, name) {
 }
 
 function contentType(file) {
+  if (basename(file) === 'SHA256SUMS') return 'text/plain; charset=utf-8';
   const extension = file.slice(file.lastIndexOf('.')).toLowerCase();
   return CONTENT_TYPES[extension] ?? 'application/octet-stream';
 }
