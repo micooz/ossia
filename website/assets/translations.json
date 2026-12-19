@@ -16,8 +16,8 @@
     "zh": "下载 Ossia"
   },
   "hero.guide": {
-    "en": "Installation guide",
-    "zh": "安装与上手指南"
+    "en": "Getting started",
+    "zh": "上手指南"
   },
   "features.title": {
     "en": "Create, refine, and export in one place",
@@ -140,12 +140,12 @@
     "zh": "查看全部版本"
   },
   "guide.landmarkLabel": {
-    "en": "Installation and quick-start guide",
-    "zh": "安装与上手指南"
+    "en": "Getting started",
+    "zh": "上手指南"
   },
   "guide.title": {
-    "en": "Installation & quick start",
-    "zh": "安装与上手指南"
+    "en": "Getting started",
+    "zh": "上手指南"
   },
   "guide.screenshotNote": {
     "en": "Screenshots below may show a Chinese UI and evolve across releases. Click any image to view it full size.",
@@ -539,17 +539,21 @@
     "en": "Skip to content",
     "zh": "跳到正文"
   },
+  "navigation.menu": {
+    "en": "Navigation menu",
+    "zh": "导航菜单"
+  },
   "navigation.features": {
     "en": "Features",
     "zh": "功能"
   },
   "navigation.download": {
-    "en": "Download",
-    "zh": "下载"
+    "en": "Download & install",
+    "zh": "下载安装"
   },
   "navigation.guide": {
-    "en": "Guide",
-    "zh": "安装与指南"
+    "en": "Getting started",
+    "zh": "上手指南"
   },
   "footer.tagline": {
     "en": "Open-source AI-native music notation · GPL-3.0",

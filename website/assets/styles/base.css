@@ -93,10 +93,12 @@ img {
 .header-inner {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
+  gap: clamp(0.9rem, 2.4vw, 1.9rem);
+  font-size: 0.9rem;
+  font-weight: 560;
 }
 .brand {
+  margin-right: auto;
   display: flex;
   align-items: center;
   gap: 0.6rem;
@@ -112,9 +114,11 @@ img {
 .nav {
   display: flex;
   align-items: center;
-  gap: clamp(0.9rem, 2.4vw, 1.9rem);
-  font-size: 0.9rem;
-  font-weight: 560;
+  gap: inherit;
+}
+.nav-toggle,
+.header svg {
+  display: none;
 }
 .nav a {
   color: var(--muted);

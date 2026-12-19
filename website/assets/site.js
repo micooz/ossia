@@ -32,6 +32,8 @@ const localeImages = {
   audio: { en: audioEn, zh: audioZh },
 };
 const languageButton = document.querySelector('.language');
+const navToggle = document.querySelector('.nav-toggle');
+const navigation = document.querySelector('.nav');
 const meta = document.querySelector('meta[name="description"]');
 const dialog = document.querySelector('.lightbox');
 const dialogImage = dialog.querySelector('img');
@@ -83,14 +85,12 @@ function setLanguage(lang, save = false) {
     if (link) link.href = image.src;
   });
   delete document.documentElement.dataset.translating;
-  languageButton.textContent = lang === 'zh' ? 'English' : '简体中文';
+  languageButton.querySelector('span').textContent = lang === 'zh' ? 'English' : '简体中文';
   languageButton.setAttribute(
     'aria-label',
     lang === 'zh' ? 'Switch language to English' : '切换语言为简体中文',
   );
-  document
-    .querySelector('.nav')
-    .setAttribute('aria-label', lang === 'zh' ? '主导航' : 'Main navigation');
+  navigation.setAttribute('aria-label', lang === 'zh' ? '主导航' : 'Main navigation');
   document.title =
     lang === 'zh' ? 'Ossia — AI 原生乐谱制作软件' : 'Ossia — AI-native music notation';
   meta.content =
@@ -146,6 +146,33 @@ function resolveAnchor() {
 }
 resolveAnchor();
 window.addEventListener('hashchange', resolveAnchor);
+
+function closeNavigation() {
+  if (navToggle.getAttribute('aria-expanded') === 'true') {
+    navToggle.setAttribute('aria-expanded', 'false');
+  }
+}
+
+navToggle.addEventListener('click', () => {
+  navToggle.setAttribute(
+    'aria-expanded',
+    String(navToggle.getAttribute('aria-expanded') !== 'true'),
+  );
+});
+document.addEventListener('click', (event) => {
+  if (!navToggle.contains(event.target)) closeNavigation();
+});
+document.addEventListener('focusin', (event) => {
+  if (!navigation.contains(event.target) && !navToggle.contains(event.target)) closeNavigation();
+});
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && navToggle.getAttribute('aria-expanded') === 'true') {
+    closeNavigation();
+    navToggle.focus();
+  }
+});
+window.matchMedia('(max-width: 680px)').addEventListener('change', closeNavigation);
+
 languageButton.addEventListener('click', () => {
   setLanguage(document.documentElement.lang === 'zh' ? 'en' : 'zh', true);
 });
