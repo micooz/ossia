@@ -190,8 +190,10 @@ LilyPond prints the original staff notation.
 ### Supported notation
 
 Jianpu accepts pitched staves with aligned measures, multiple voices, and voice
-changes between staves of the same `PianoStaff`. It supports grace notes and
-single-level tuplets. The key may be major or minor. Octave dots show the written
-pitch even inside an octave-displacement bracket. Key changes, explicit duration
-scaling and multi-measure rests are rejected. Inspect diagnostics before changing
-the source.
+changes between staves of the same `PianoStaff`. It supports grace notes,
+single-level tuplets, and single- or multi-measure rests (expanding
+single-measure rests to beat `0`s and rendering compressed multi-measure rests
+when the source enables `\compressEmptyMeasures` or `\compressMMRests`). The
+key may be major or minor. Octave dots show the written pitch even inside an
+octave-displacement bracket. Key changes and explicit duration scaling are
+rejected. Inspect diagnostics before changing the source.

@@ -441,3 +441,19 @@ fn parallel_durations_keep_written_order_without_summing_overlapping_voices() {
     );
     assert_eq!(super::rhythm::fits_in_one_measure(&tokens, 0), None);
 }
+
+#[test]
+fn compress_and_expand_empty_measures_keep_reliable_measure_ranges() {
+    let source = r#"\score { \new Staff { \time 4/4 \compressEmptyMeasures R1*4 | \expandEmptyMeasures R1*2 | c'1 | } }"#;
+    let index = build_index(source);
+    assert_eq!(index.measure_count(), Ok(7));
+    let voice = &index.voices[0];
+    assert_eq!(
+        voice
+            .measures
+            .iter()
+            .map(|m| (m.measure_start, m.measure_end))
+            .collect::<Vec<_>>(),
+        [(1, 4), (5, 6), (7, 7)]
+    );
+}

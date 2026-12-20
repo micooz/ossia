@@ -281,3 +281,44 @@ fn opening_barline_after_anchored_prefix_does_not_create_leading_column() {
     assert_eq!(rows.len(), 1);
     assert_eq!(rows[0].bar_xs, vec![18., 50.]);
 }
+
+#[test]
+fn jianpu_staff_fitting_includes_multi_measure_rests_and_scripts() {
+    let mut staff_marker = object("JianpuStaff", 0, 10.);
+    staff_marker.bbox = BBox {
+        x0: 8.,
+        y0: 5.,
+        x1: 60.,
+        y1: 25.,
+    };
+    let mut bar = object("BarLine", 0, 13.6);
+    bar.bbox = BBox {
+        x0: 50.,
+        y0: 13.6,
+        x1: 50.2,
+        y1: 16.4,
+    };
+    let mut mmr = object("MultiMeasureRest", 0, 12.2);
+    mmr.bbox = BBox {
+        x0: 20.,
+        y0: 12.2,
+        x1: 42.,
+        y1: 16.0,
+    };
+    let mut fermata = object("MultiMeasureRestScript", 0, 10.5);
+    fermata.bbox = BBox {
+        x0: 30.,
+        y0: 10.5,
+        x1: 32.,
+        y1: 11.7,
+    };
+    let (_, rows) = systems(
+        &[],
+        &[staff_marker, bar, mmr, fermata],
+        &[StaffKind::Notation],
+        true,
+    )
+    .unwrap();
+    assert_eq!(rows.len(), 1);
+    assert_eq!((rows[0].top, rows[0].bot), (10., 16.5));
+}

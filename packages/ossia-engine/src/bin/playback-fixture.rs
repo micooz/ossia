@@ -55,7 +55,13 @@ fn printed_rhythm(layout: &ScoreLayout, line_offset: usize) -> Vec<String> {
         .pages
         .iter()
         .flat_map(|page| &page.objects)
-        .filter(|object| !object.hit_only && matches!(object.kind.as_str(), "NoteHead" | "Rest"))
+        .filter(|object| {
+            !object.hit_only
+                && matches!(
+                    object.kind.as_str(),
+                    "NoteHead" | "Rest" | "MultiMeasureRest"
+                )
+        })
         .filter_map(|object| {
             let start = object.span.as_ref()?.start;
             Some(

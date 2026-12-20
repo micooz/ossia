@@ -123,6 +123,8 @@ pub(crate) fn known_command(cmd: &str) -> bool {
                 | "]"
                 | "\\"
                 | "compressMMRests"
+                | "compressEmptyMeasures"
+                | "expandEmptyMeasures"
                 | "mergeDifferentlyDottedOn"
                 | "mergeDifferentlyHeadedOn"
                 | "tweak"

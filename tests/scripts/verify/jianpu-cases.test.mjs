@@ -124,3 +124,29 @@ test('finds colliding simultaneous numbers and an incomplete measure grid', () =
   assert.ok(changed.issues.some(({ kind }) => kind === 'different-browser-playback'));
   assert.ok(changed.issues.some(({ kind }) => kind === 'different-printed-rhythm'));
 });
+
+test('checks multi-measure rest bounds and compressed measure columns', () => {
+  const page = {
+    page: 1,
+    regions: [
+      {
+        systemIndex: 0,
+        locator: { staffIndex: 0, measureStart: 1, measureEnd: 4, voice: null },
+        bounds: { x0: 10, x1: 30, y0: 10, y1: 16 },
+      },
+    ],
+    elements: [
+      {
+        systemIndex: 0,
+        bounds: { x0: 14, x1: 26, y0: 9.5, y1: 15 },
+        region: { elementKind: 'MultiMeasureRest', staffIndex: 0, label: 'R1*4' },
+      },
+    ],
+  };
+  assert.equal(
+    interactionBounds({ pages: [page] }, { systems: [] })[0]?.kind,
+    'rhythm-outside-measure-selection',
+  );
+  page.elements[0].bounds.y0 = 10.5;
+  assert.deepEqual(interactionBounds({ pages: [page] }, { systems: [] }), []);
+});

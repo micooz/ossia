@@ -264,10 +264,12 @@ fn fit_jianpu_staves(systems: &mut [SystemGeometry], objects: &[SvgObject], spac
                 "BarLine"
                     | "NoteHead"
                     | "Rest"
+                    | "MultiMeasureRest"
                     | "Slur"
                     | "PhrasingSlur"
                     | "Tie"
                     | "Script"
+                    | "MultiMeasureRestScript"
                     | "Arpeggio"
             )
     }) {

@@ -325,7 +325,6 @@ fn jianpu_keys_and_unsupported_features_use_source_positions() {
             "\\tuplet 3/2 { c'8 \\tuplet 3/2 { d'16 e' f' } g'8 } a'2.",
             "nested tuplets",
         ),
-        ("R1", "multi-measure rests"),
     ] {
         let score = compile(music);
         assert!(score.pages.is_empty(), "{feature}");
@@ -345,6 +344,284 @@ fn jianpu_keys_and_unsupported_features_use_source_positions() {
                         .any(|diagnostic| diagnostic["position"]["line"] == 3)
                 }),
             "{error:?}"
+        );
+    }
+}
+
+#[test]
+#[ignore = "requires native LilyPond and OSSIA_TEST_LILYPOND_ROOT"]
+fn jianpu_renders_single_and_compressed_multi_measure_rests() {
+    let root = PathBuf::from(std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").unwrap());
+    let work = tempfile::tempdir().unwrap();
+    let context = RunContext::new(Duration::from_secs(60));
+    let engine = Engine::verify(&root, &work.path().join("scratch"), &context).unwrap();
+    let assets = work.path().join("artifacts");
+
+    let compile_music = |music: &str, formats: Vec<RenderFormat>| {
+        let source = format!(
+            "{MARKER}\\version \"2.26.0\"\n\\score {{ {music} \\layout {{ }} \\midi {{ }} }}\n"
+        );
+        let snapshot = SourceSnapshot::new(DocumentId::new(), source.into_bytes()).unwrap();
+        let score = engine
+            .compile(
+                &snapshot,
+                &CompileOptions {
+                    formats,
+                    point_and_click: true,
+                },
+                &assets,
+                &context,
+            )
+            .unwrap();
+        assert!(
+            score.format_errors.is_empty(),
+            "{music}: {:?}",
+            score.format_errors
+        );
+        assert!(
+            score
+                .diagnostics
+                .iter()
+                .all(|d| !d.message.contains("cyclic dependency")),
+            "{music}: {:?}",
+            score.diagnostics
+        );
+        (snapshot, score)
+    };
+
+    // Single-measure full-bar rests expand beat-by-beat with 0s matching the meter.
+    for (name, music, expected_zeros, expected_underlines) in [
+        (
+            "4/4 single bar",
+            r"\new Staff { \time 4/4 R1 | c'1 | }",
+            4,
+            0,
+        ),
+        (
+            "3/4 single bar",
+            r"\new Staff { \time 3/4 R2. | c'2. | }",
+            3,
+            0,
+        ),
+        (
+            "2/4 single bar",
+            r"\new Staff { \time 2/4 R2 | c'2 | }",
+            2,
+            0,
+        ),
+        (
+            "3/8 single bar",
+            r"\new Staff { \time 3/8 R4. | c'4. | }",
+            3,
+            3,
+        ),
+        (
+            "6/8 single bar",
+            r"\new Staff { \time 6/8 R8*6 | c'2. | }",
+            6,
+            6,
+        ),
+        (
+            "2/2 single bar",
+            r"\new Staff { \time 2/2 R1 | c'1 | }",
+            4,
+            0,
+        ),
+        (
+            "uncompressed R1*2",
+            r"\new Staff { \time 4/4 R1*2 | c'1 | }",
+            8,
+            0,
+        ),
+    ] {
+        let (_, score) = compile_music(music, vec![RenderFormat::Svg]);
+        let svg = fs::read_to_string(assets.join(&score.pages[0].artifact.path)).unwrap();
+        assert_eq!(
+            svg.matches("<tspan>0</tspan>").count(),
+            expected_zeros,
+            "{name}"
+        );
+        let tree = roxmltree::Document::parse(&svg).unwrap();
+        let underlines = tree
+            .descendants()
+            .filter(|node| {
+                node.has_tag_name("line")
+                    && node.attribute("y1") == node.attribute("y2")
+                    && node.attribute("stroke-width") == Some("0.1100")
+            })
+            .count();
+        assert_eq!(underlines, expected_underlines, "{name}");
+    }
+
+    // Compressed multi-measure rests draw an H-bar with measure count above, preserve MIDI,
+    // map compressed measure ranges, and cover every logical measure in playback spans.
+    let compressed_music = r"\new Staff { \time 4/4 \compressEmptyMeasures R1*4 | \time 3/8 R4. | \time 4/4 R1*2-\fermata | c'1 | }";
+    let (snapshot, compressed) = compile_music(
+        compressed_music,
+        vec![RenderFormat::Svg, RenderFormat::Pdf, RenderFormat::Midi],
+    );
+    assert!(compressed.pdf.is_some());
+    let staff_source = snapshot.source().strip_prefix(MARKER).unwrap();
+    let staff_snapshot =
+        SourceSnapshot::new(DocumentId::new(), staff_source.as_bytes().to_vec()).unwrap();
+    let staff_midi_render = engine
+        .compile(
+            &staff_snapshot,
+            &CompileOptions {
+                formats: vec![RenderFormat::Midi],
+                point_and_click: true,
+            },
+            &assets,
+            &context,
+        )
+        .unwrap();
+    let jianpu_midi = fs::read(assets.join(compressed.midi.unwrap().path)).unwrap();
+    assert_eq!(
+        jianpu_midi,
+        fs::read(assets.join(staff_midi_render.midi.unwrap().path)).unwrap()
+    );
+
+    let svg = fs::read_to_string(assets.join(&compressed.pages[0].artifact.path)).unwrap();
+    // Only the 3/8 single-measure rest renders 3 beat zeros; compressed R1*4 and R1*2 use H-bars.
+    assert_eq!(svg.matches("<tspan>0</tspan>").count(), 3);
+    let index = build_index(snapshot.source());
+    let layout = build_layout(&index, &[SvgPage { page: 1, svg: &svg }]).unwrap();
+    assert_eq!(layout.capability, LocationCapability::Measure);
+    let ranges: Vec<_> = layout
+        .columns
+        .iter()
+        .map(|c| (c.measure_start, c.measure_end))
+        .collect();
+    assert_eq!(
+        ranges,
+        vec![
+            (Some(1), Some(4)),
+            (Some(5), Some(5)),
+            (Some(6), Some(7)),
+            (Some(8), Some(8)),
+        ]
+    );
+    let page = &layout.pages[0];
+    let mmrs: Vec<_> = page
+        .objects
+        .iter()
+        .filter(|o| !o.hit_only && o.kind == "MultiMeasureRest")
+        .collect();
+    assert_eq!(mmrs.len(), 3);
+    assert!(page
+        .objects
+        .iter()
+        .any(|o| !o.hit_only && o.kind == "MultiMeasureRestScript"));
+
+    let midi = parse_midi(&jianpu_midi).unwrap();
+    let playback = build_playback(&index, &layout, &midi, snapshot.source_hash().clone()).unwrap();
+    let spanned_measures: Vec<_> = playback
+        .systems
+        .iter()
+        .map(|s| (s.measure_start, s.measure_end))
+        .collect();
+    assert_eq!(
+        spanned_measures,
+        (1..=8).map(|m| (m, m)).collect::<Vec<_>>()
+    );
+
+    // Omitting MultiMeasureRestNumber removes the number height above the H-bar.
+    let (with_snap, with_num) = compile_music(
+        r"\new Staff { \time 4/4 \compressMMRests R1*4 | c'1 | }",
+        vec![RenderFormat::Svg],
+    );
+    let (without_snap, without_num) = compile_music(
+        r"\new Staff { \time 4/4 \omit MultiMeasureRestNumber \compressMMRests R1*4 | c'1 | }",
+        vec![RenderFormat::Svg],
+    );
+    let mmr_height = |snap: &SourceSnapshot, score: &ossia_engine::RenderManifest| {
+        let svg = fs::read_to_string(assets.join(&score.pages[0].artifact.path)).unwrap();
+        let layout = build_layout(
+            &build_index(snap.source()),
+            &[SvgPage { page: 1, svg: &svg }],
+        )
+        .unwrap();
+        let mmr = layout.pages[0]
+            .objects
+            .iter()
+            .find(|o| !o.hit_only && o.kind == "MultiMeasureRest")
+            .unwrap();
+        mmr.bbox.y1 - mmr.bbox.y0
+    };
+    let h_with = mmr_height(&with_snap, &with_num);
+    let h_without = mmr_height(&without_snap, &without_num);
+    assert!(
+        h_with > h_without + 0.5,
+        "expected measure number above H-bar: with={h_with}, without={h_without}"
+    );
+
+    // Polyphony keeps a voice's multi-measure rest in its own vertical lane below voice 1.
+    let (poly_snap, poly) = compile_music(
+        r"\new Staff { \time 4/4 << { c'4 d' e' f' } \\ { R1 } >> | c'1 | }",
+        vec![RenderFormat::Svg],
+    );
+    let poly_svg = fs::read_to_string(assets.join(&poly.pages[0].artifact.path)).unwrap();
+    let poly_layout = build_layout(
+        &build_index(poly_snap.source()),
+        &[SvgPage {
+            page: 1,
+            svg: &poly_svg,
+        }],
+    )
+    .unwrap();
+    let poly_page = &poly_layout.pages[0];
+    let head = poly_page
+        .objects
+        .iter()
+        .find(|o| !o.hit_only && o.kind == "NoteHead")
+        .unwrap();
+    let mmr = poly_page
+        .objects
+        .iter()
+        .find(|o| !o.hit_only && o.kind == "MultiMeasureRest")
+        .unwrap();
+    assert!(
+        mmr.bbox.y0 > head.bbox.y1,
+        "voice 2 multi-measure rest should sit below voice 1: mmr={:?}, head={:?}",
+        mmr.bbox,
+        head.bbox
+    );
+    // Voice 2 single-measure rest zeros should align horizontally with voice 1's four quarter notes.
+    let poly_tree = roxmltree::Document::parse(&poly_svg).unwrap();
+    let translate_x = |node: roxmltree::Node<'_, '_>| -> Option<f64> {
+        let mut current = Some(node);
+        while let Some(el) = current {
+            if let Some(tf) = el.attribute("transform") {
+                if let Some(args) = tf
+                    .strip_prefix("translate(")
+                    .and_then(|s| s.strip_suffix(')'))
+                {
+                    if let Some((x, _)) = args.split_once(',') {
+                        return x.trim().parse().ok();
+                    }
+                }
+            }
+            current = el.parent();
+        }
+        None
+    };
+    let mut note_xs = Vec::new();
+    let mut rest_xs = Vec::new();
+    for tspan in poly_tree.descendants().filter(|n| n.has_tag_name("tspan")) {
+        match tspan.text() {
+            Some("1" | "2" | "3" | "4") if note_xs.len() < 4 => {
+                note_xs.push(translate_x(tspan).unwrap())
+            }
+            Some("0") => rest_xs.push(translate_x(tspan).unwrap()),
+            _ => {}
+        }
+    }
+    assert_eq!(note_xs.len(), 4);
+    assert_eq!(rest_xs.len(), 4);
+    for (i, (nx, rx)) in note_xs.iter().zip(rest_xs.iter()).enumerate() {
+        assert!(
+            (nx - rx).abs() < 0.1,
+            "beat {i} rest zero should align horizontally with simultaneous note: note={nx}, rest={rx}"
         );
     }
 }

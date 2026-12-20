@@ -1,5 +1,6 @@
 #(define ossia-jianpu-staves (make-hash-table))
 #(define ossia-jianpu-beam-anchors (make-weak-key-hash-table))
+#(define ossia-jianpu-mmr-numbers (make-weak-key-hash-table))
 #(define ossia-jianpu-grace-scale 0.65)
 #(define ossia-jianpu-major '(0 2 4 5 7 9 11))
 #(define ossia-jianpu-labels '("C" "D" "E" "F" "G" "A" "B"))
@@ -215,6 +216,147 @@
                    empty-stencil (iota levels))))
          empty-stencil)))
 
+#(define (ossia-jianpu-power-of-two? n)
+   (and (integer? n) (> n 0) (zero? (logand n (1- n)))))
+
+#(define (ossia-jianpu-underlines-for-den den)
+   (let loop ((d den) (u 0))
+     (if (<= d 4) u (loop (quotient d 2) (1+ u)))))
+
+#(define (ossia-jianpu-mmr-beats time-sig measure-len)
+   (let* ((frac (and time-sig (time-signature->fraction time-sig)))
+          (den (if (pair? frac) (cdr frac) 4))
+          (len (if (and (number? measure-len) (> measure-len 0))
+                   measure-len
+                   (if (pair? frac) (/ (car frac) (cdr frac)) 1)))
+          (preferred (if (and (ossia-jianpu-power-of-two? den) (>= den 4)) den 4)))
+     (let loop ((candidates (cons preferred '(4 8 16 32))))
+       (if (null? candidates)
+           (cons 1 0)
+           (let* ((d (car candidates))
+                  (count (* len d)))
+             (if (and (integer? count) (> count 0))
+                 (cons (inexact->exact count) (ossia-jianpu-underlines-for-den d))
+                 (loop (cdr candidates))))))))
+
+#(define (ossia-jianpu-mmr-bounds grob)
+   (let* ((left-bound (ly:spanner-bound grob LEFT))
+          (right-bound (ly:spanner-bound grob RIGHT)))
+     (if (and (ly:grob? left-bound) (ly:grob? right-bound))
+         (let* ((refp (ly:grob-common-refpoint left-bound right-bound X))
+                (base (ly:grob-relative-coordinate grob refp X))
+                (pair (ly:grob-property grob 'spacing-pair '(break-alignment . break-alignment)))
+                (ext-l (ly:paper-column::break-align-width left-bound (car pair)))
+                (ext-r (ly:paper-column::break-align-width right-bound (cdr pair))))
+           (cons (- (interval-end ext-l) base)
+                 (- (interval-start ext-r) base)))
+         (let ((orig (ly:multi-measure-rest::print grob)))
+           (if (ly:stencil? orig) (ly:stencil-extent orig X) '(0 . 0))))))
+
+#(define (ossia-jianpu-mmr-number-stencil grob)
+   (let ((entry (hashq-ref ossia-jianpu-mmr-numbers (ly:grob-original grob))))
+     (and entry
+          (let* ((raw (car entry))
+                 (clones (if (ly:grob? raw) (ly:spanner-broken-into raw) '()))
+                 (num (if (pair? clones)
+                          (or (find (lambda (clone)
+                                      (eq? (ly:grob-system clone) (ly:grob-system grob)))
+                                    clones)
+                              (car clones))
+                          raw))
+                 (orig-stencil (cdr entry)))
+            (and (ly:grob? num)
+                 (not (null? (ly:grob-interfaces num)))
+                 orig-stencil
+                 (ly:grob-property num 'text #f)
+                 (let ((stil (ly:unpure-call orig-stencil num)))
+                   (and (ly:stencil? stil) (not (ly:stencil-empty? stil)) stil)))))))
+
+#(define (ossia-jianpu-mmr-beat-xs grob n left right)
+   (let* ((system (ly:grob-system grob))
+          (left-bound (ly:spanner-bound grob LEFT))
+          (right-bound (ly:spanner-bound grob RIGHT))
+          (left-when (and (ly:grob? left-bound) (ly:grob-property left-bound 'when #f)))
+          (right-when (and (ly:grob? right-bound) (ly:grob-property right-bound 'when #f)))
+          (columns (and (ly:grob? system) (ly:grob-object system 'columns)))
+          (span (max 0 (- right left)))
+          (even (lambda ()
+                  (map (lambda (i) (+ left (* (/ (+ i 0.5) n) span))) (iota n)))))
+     (if (and (ly:moment? left-when) (ly:moment? right-when) (ly:grob-array? columns))
+         (let* ((t0 (ly:moment-main left-when))
+                (t1 (ly:moment-main right-when))
+                (grob-x (ly:grob-relative-coordinate grob system X))
+                (raw (filter-map
+                       (lambda (col)
+                         (let ((when (and (not (ly:grob-property col 'non-musical #f))
+                                          (ly:grob-property col 'when #f))))
+                           (and (ly:moment? when)
+                                (zero? (ly:moment-grace when))
+                                (let ((t (ly:moment-main when)))
+                                  (and (>= t t0) (< t t1)
+                                       (cons t (- (ly:grob-relative-coordinate col system X)
+                                                  grob-x)))))))
+                       (ly:grob-array->list columns)))
+                (sorted (sort raw (lambda (a b) (< (car a) (car b)))))
+                (cols (fold-right
+                        (lambda (item acc)
+                          (if (and (pair? acc) (= (car item) (caar acc)))
+                              acc
+                              (cons item acc)))
+                        '()
+                        sorted)))
+           (if (or (null? cols) (<= t1 t0))
+               (even)
+               (let* ((anchors (append (if (> (caar cols) t0) (list (cons t0 left)) '())
+                                       cols
+                                       (list (cons t1 right))))
+                      (x-at (lambda (ti)
+                              (let loop ((rest anchors))
+                                (let ((a (car rest)) (b (cadr rest)))
+                                  (cond ((= ti (car a)) (cdr a))
+                                        ((or (<= ti (car b)) (null? (cddr rest)))
+                                         (if (= (car b) (car a))
+                                             (cdr a)
+                                             (+ (cdr a)
+                                                (* (/ (- ti (car a)) (- (car b) (car a)))
+                                                   (- (cdr b) (cdr a))))))
+                                        (else (loop (cdr rest)))))))))
+                 (map (lambda (i) (x-at (+ t0 (* (/ i n) (- t1 t0))))) (iota n)))))
+         (even))))
+
+#(define (ossia-jianpu-mmr-stencil grob time-sig measure-len)
+   (let* ((count (ly:grob-property grob 'measure-count 1))
+          (num-stil (ossia-jianpu-mmr-number-stencil grob))
+          (attach-number
+            (lambda (base)
+              (if (and num-stil (ly:stencil? base) (not (ly:stencil-empty? base)))
+                  (let* ((x (ly:stencil-extent base X))
+                         (center (/ (+ (car x) (cdr x)) 2))
+                         (centered (ly:stencil-translate-axis
+                                     (ly:stencil-aligned-to num-stil X CENTER)
+                                     center X)))
+                    (ly:stencil-combine-at-edge base Y UP centered 0.45))
+                  base))))
+     (if (> count 1)
+         (attach-number (ly:multi-measure-rest::print grob))
+         (let* ((beats (ossia-jianpu-mmr-beats time-sig measure-len))
+                (n (car beats))
+                (underlines (cdr beats))
+                (digit (ossia-jianpu-number grob "0" 0 0 underlines 0))
+                (bounds (ossia-jianpu-mmr-bounds grob))
+                (pad (ly:grob-property grob 'bound-padding 0.5))
+                (left (+ (car bounds) pad))
+                (right (- (cdr bounds) pad))
+                (xs (ossia-jianpu-mmr-beat-xs grob n left right))
+                (row (apply ly:stencil-add empty-stencil
+                       (map (lambda (x) (ly:stencil-translate-axis digit x X)) xs))))
+           (attach-number row)))))
+
+#(define (ossia-jianpu-mmr-pure-height grob start end)
+   (if (> (ly:grob-property grob 'measure-count 1) 1)
+       '(-1.0 . 3.5)
+       '(-0.85 . 0.85)))
+
 #(define (ossia-jianpu-ink x y)
    (if ossia-jianpu-svg
        (ly:make-stencil `(url-link "ossia:JianpuStaff:-1:-1:-1" ,x ,y) x y)
@@ -291,7 +433,8 @@
 
 #(define (ossia-jianpu-voice context)
    (let ((heads '()) (rest #f) (pending '()) (staff #f) (lane #f)
-         (home (ly:context-find context 'Staff)) (tuplet-scale #f))
+         (home (ly:context-find context 'Staff)) (tuplet-scale #f)
+         (mmrs '()) (step-mmr #f))
      (define (register! event)
        (let* ((target (ly:context-find context 'Staff))
               (data (hashq-ref ossia-jianpu-staves target)))
@@ -348,7 +491,7 @@
          (note-event . event-duration)
          (rest-event . event-duration)
          ((multi-measure-rest-event engraver event)
-          (ossia-jianpu-reject event "multi-measure rests")))
+          (register! event)))
        ((process-music engraver)
         (let* ((now (ly:moment-main (ly:context-current-moment context)))
                (next (and (not (grace?)) (assv now pending))))
@@ -387,12 +530,47 @@
                          (set! heads (cons (list pitch grob digit) heads))))
                      (ossia-jianpu-degree pitch (vector-ref staff 2))))))
          ((rest-interface engraver grob source)
-          (let* ((event (ly:grob-property grob 'cause))
-                 (duration (ly:event-property event 'duration))
-                 (grace (grace?)))
-            (ly:grob-set-property! grob 'stencil
-              (lambda (piece) (ossia-jianpu-rhythm-stencil piece "0" 0 0 duration grace #f)))
-            (set! rest grob))))
+          (unless (grob::has-interface grob 'multi-measure-rest-interface)
+            (let* ((event (ly:grob-property grob 'cause))
+                   (duration (ly:event-property event 'duration))
+                   (grace (grace?)))
+              (ly:grob-set-property! grob 'stencil
+                (lambda (piece) (ossia-jianpu-rhythm-stencil piece "0" 0 0 duration grace #f)))
+              (set! rest grob))))
+         ((multi-measure-rest-interface engraver grob source)
+          (when (not staff) (register! (ly:grob-property grob 'cause)))
+          (when (and staff lane)
+            (let* ((target staff)
+                   (voice-lane lane)
+                   (time-sig (ly:context-property context 'timeSignature '(4 . 4)))
+                   (measure-len (ly:context-property context 'measureLength 1))
+                   (beats (ossia-jianpu-mmr-beats time-sig measure-len))
+                   (orig-min (ly:grob-property-data grob 'minimum-length))
+                   (orig-stencil (ly:grob-property-data grob 'stencil)))
+              (set! step-mmr grob)
+              (set! mmrs (cons (cons grob voice-lane) mmrs))
+              (when orig-stencil
+                (ly:grob-set-property! grob 'stencil
+                  (lambda (piece) (ossia-jianpu-mmr-stencil piece time-sig measure-len))))
+              (ly:grob-set-property! grob 'Y-offset
+                (lambda (piece) (ossia-jianpu-lane-offset target voice-lane)))
+              (ly:grob-set-property! grob 'minimum-length
+                (lambda (piece)
+                  (let ((base (if (procedure? orig-min) (orig-min piece) orig-min)))
+                    (max (if (number? base) base 0)
+                         (if (> (ly:grob-property piece 'measure-count 1) 1)
+                             6.0
+                             (+ (* (car beats) (if (> (cdr beats) 0) 1.85 2.15)) 1.6)))))))))
+         ((multi-measure-rest-number-interface engraver grob source)
+          (let* ((parent (ly:grob-parent grob X))
+                 (owner (if (and (ly:grob? parent)
+                                 (grob::has-interface parent 'multi-measure-rest-interface))
+                            parent
+                            step-mmr)))
+            (when owner
+              (hashq-set! ossia-jianpu-mmr-numbers owner
+                (cons grob (ly:grob-property-data grob 'stencil)))
+              (ly:grob-set-property! grob 'stencil #f)))))
        ((process-acknowledged engraver)
         (when (and staff lane)
           (let* ((target staff)
@@ -425,7 +603,14 @@
                 (lambda (piece) (+ top (ossia-jianpu-lane-offset target voice-lane))))))))
        ((stop-translation-timestep engraver)
         (set! heads '())
-        (set! rest #f)))))
+        (set! rest #f)
+        (set! step-mmr #f))
+       ((finalize engraver)
+        (for-each
+          (lambda (entry)
+            (when (and (cdr entry) (> (ly:grob-property (car entry) 'measure-count 1) 1))
+              (vector-set! (cdr entry) 2 (max (vector-ref (cdr entry) 2) 2.2))))
+          mmrs)))))
 
 #(define (ossia-jianpu-score context)
    (make-engraver
@@ -449,6 +634,7 @@
     \remove Ledger_line_engraver
     \remove Note_collision_engraver
     \remove Rest_collision_engraver
+    \remove Merge_mmrest_numbers_engraver
     \override Clef.stencil = ##f
     \override OttavaBracket.stencil = ##f
     \override KeySignature.stencil = ##f
@@ -465,6 +651,13 @@
     \override NoteHead.stem-attachment = #'(0 . 0)
     \override Rest.X-extent = #ly:grob::stencil-width
     \override Rest.Y-extent = #grob::always-Y-extent-from-stencil
+    \override MultiMeasureRest.expand-limit = #1
+    \override MultiMeasureRest.voiced-position = #0
+    \override MultiMeasureRest.staff-position = #0
+    \override MultiMeasureRest.Y-extent = #(ly:make-unpure-pure-container ly:grob::stencil-height ossia-jianpu-mmr-pure-height)
+    \override MultiMeasureRestScript.staff-padding = ##f
+    \override MultiMeasureRestScript.padding = #0.45
+    \override MultiMeasureRestText.staff-padding = ##f
     \override Stem.transparent = ##t
     \override Beam.transparent = ##f
     \override Beam.stencil = #ossia-jianpu-beam-stencil

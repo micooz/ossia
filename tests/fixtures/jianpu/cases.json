@@ -117,10 +117,22 @@
   },
   {
     "id": "multi-measure-rest",
-    "source": "unsupported-multi-measure-rest.ly",
+    "source": "multi-measure-rest.ly",
     "expect": {
-      "unsupported": "multi-measure rests",
-      "line": 2
+      "measures": 10,
+      "columns": 6,
+      "staves": 1,
+      "compareOriginal": true
+    }
+  },
+  {
+    "id": "multi-measure-rest-ensemble",
+    "source": "multi-measure-rest-ensemble.ly",
+    "expect": {
+      "measures": 8,
+      "columns": 5,
+      "staves": 2,
+      "compareOriginal": true
     }
   }
 ]

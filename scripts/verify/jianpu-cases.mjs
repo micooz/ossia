@@ -38,7 +38,7 @@ function overlappingRhythms(layout, lineOffset) {
         object.hitOnly ||
         !object.span ||
         object.staffIndex == null ||
-        !['NoteHead', 'Rest'].includes(object.kind) ||
+        !['NoteHead', 'Rest', 'MultiMeasureRest'].includes(object.kind) ||
         !object.timing
       )
         continue;
@@ -109,7 +109,7 @@ export function interactionBounds(geometry, playback) {
     }
     for (const element of page.elements) {
       const { bounds, region, systemIndex } = element;
-      if (!['NoteHead', 'Rest'].includes(region.elementKind)) continue;
+      if (!['NoteHead', 'Rest', 'MultiMeasureRest'].includes(region.elementKind)) continue;
       const x = (bounds.x0 + bounds.x1) / 2;
       const measure = page.regions.find(
         ({ locator, systemIndex: system, bounds: cell }) =>
@@ -198,25 +198,38 @@ export function auditJianpu(bundle, expected = {}) {
   issues.push(...selection.issues);
   const measures = expected.measures ?? jianpu.sourceMeasureCount;
   const staves = expected.staves ?? bundle.selection.staves.length;
-  if (measures && selection.cells !== measures * staves)
+  const coveredCells = selection.clicks.reduce(
+    (sum, { target }) => sum + (target.locator.measureEnd - target.locator.measureStart + 1),
+    0,
+  );
+  if (expected.columns && selection.cells !== expected.columns * staves)
+    issues.push({
+      kind: 'unexpected-measure-count',
+      expected: expected.columns * staves,
+      actual: selection.cells,
+    });
+  else if (!expected.columns && measures && coveredCells !== measures * staves)
     issues.push({
       kind: 'unexpected-measure-count',
       expected: measures * staves,
-      actual: selection.cells,
+      actual: coveredCells,
     });
   if (expected.measures) {
     for (let staffIndex = 0; staffIndex < expected.staves; staffIndex++) {
       const locators = selection.clicks
         .filter((click) => click.staffIndex === staffIndex)
         .map(({ target }) => target.locator);
-      if (
-        locators.length !== expected.measures ||
-        locators.some(
-          ({ measureStart, measureEnd }, index) =>
-            measureStart !== index + 1 || measureEnd !== index + 1,
-        )
-      )
-        issues.push({ kind: 'wrong-engraved-measure-order', staffIndex });
+      const expectedColumns = expected.columns ?? expected.measures;
+      let nextMeasure = 1;
+      const ordered =
+        locators.length === expectedColumns &&
+        locators.every(({ measureStart, measureEnd }) => {
+          if (measureStart !== nextMeasure || measureEnd < measureStart) return false;
+          nextMeasure = measureEnd + 1;
+          return true;
+        }) &&
+        nextMeasure === expected.measures + 1;
+      if (!ordered) issues.push({ kind: 'wrong-engraved-measure-order', staffIndex });
     }
   }
   const timing = auditPlayback(playback, geometry);
