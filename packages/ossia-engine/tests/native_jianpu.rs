@@ -705,3 +705,95 @@ fn jianpu_centers_continuation_dashes_and_rest_zeros_vertically() {
         );
     }
 }
+
+#[test]
+#[ignore = "requires native LilyPond and OSSIA_TEST_LILYPOND_ROOT"]
+fn jianpu_supports_diatonic_modes_and_chinese_ensemble_idioms() {
+    let root = PathBuf::from(std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").unwrap());
+    let work = tempfile::tempdir().unwrap();
+    let context = RunContext::new(Duration::from_secs(60));
+    let engine = Engine::verify(&root, &work.path().join("scratch"), &context).unwrap();
+    let assets = work.path().join("artifacts");
+
+    for (key, notes, label, expected_digits) in [
+        ("d \\dorian", "d'4 e'4 g'4 a'4", "2 = D", ["2", "3", "5", "6"]),
+        ("e \\phrygian", "e'4 g'4 a'4 c''4", "3 = E", ["3", "5", "6", "1"]),
+        ("g \\mixolydian", "g'4 a'4 c''4 d''4", "5 = G", ["5", "6", "1", "2"]),
+        ("e \\mixolydian", "e'4 fis'4 a'4 b'4", "5 = E", ["5", "6", "1", "2"]),
+    ] {
+        let source = format!(
+            "{MARKER}\\version \"2.26.0\"\n\\score {{ \\new Staff {{ \\key {key} \\time 4/4 {notes} }} \\layout {{ }} }}\n"
+        );
+        let snapshot = SourceSnapshot::new(DocumentId::new(), source.into_bytes()).unwrap();
+        let score = engine
+            .compile(
+                &snapshot,
+                &CompileOptions {
+                    formats: vec![RenderFormat::Svg],
+                    point_and_click: true,
+                },
+                &assets,
+                &context,
+            )
+            .unwrap();
+        assert!(score.format_errors.is_empty(), "{key}: {:?}", score.format_errors);
+        let svg = fs::read_to_string(assets.join(&score.pages[0].artifact.path)).unwrap();
+        assert!(
+            svg.contains(&format!("<tspan>{label}</tspan>")),
+            "{key}: missing label {label}"
+        );
+        for digit in expected_digits {
+            assert!(
+                svg.contains(&format!("<tspan>{digit}</tspan>")),
+                "{key}: missing digit {digit}"
+            );
+        }
+    }
+
+    let ensemble = format!(
+        r#"{MARKER}\version "2.26.0"
+\score {{
+  \new StaffGroup <<
+    \new Staff \with {{ instrumentName = "竹笛" midiInstrument = "flute" }} {{
+      \key g \mixolydian \time 4/4
+      \grace {{ a'16 }} g'4\breathe a'8 b' c''4 d''4 |
+    }}
+    \new Staff \with {{ instrumentName = "古筝" midiInstrument = "orchestral harp" }} {{
+      \key g \mixolydian \time 4/4
+      <g' b' d''>4\arpeggio a'4:32 g'2 |
+    }}
+    \new Staff \with {{ instrumentName = "二胡" midiInstrument = "violin" }} {{
+      \key g \mixolydian \time 4/4
+      d'4\downbow\glissando e'4\upbow g'2 |
+    }}
+  >>
+  \layout {{ }}
+  \midi {{ }}
+}}
+"#
+    );
+    let snapshot = SourceSnapshot::new(DocumentId::new(), ensemble.into_bytes()).unwrap();
+    let score = engine
+        .compile(
+            &snapshot,
+            &CompileOptions {
+                formats: vec![RenderFormat::Svg, RenderFormat::Midi],
+                point_and_click: true,
+            },
+            &assets,
+            &context,
+        )
+        .unwrap();
+    assert!(
+        score.format_errors.is_empty(),
+        "ensemble errors: {:?}",
+        score.format_errors
+    );
+    assert_eq!(score.pages.len(), 1);
+    assert!(score.midi.is_some());
+    let svg = fs::read_to_string(assets.join(&score.pages[0].artifact.path)).unwrap();
+    for name in ["竹笛", "古筝", "二胡"] {
+        assert!(svg.contains(name), "missing instrument label {name}");
+    }
+    assert!(svg.contains("<tspan>5 = G</tspan>"));
+}

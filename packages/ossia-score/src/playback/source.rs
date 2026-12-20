@@ -130,7 +130,20 @@ fn mask_metadata_references(source: &str) -> String {
             match tokens[cursor].command() {
                 Some("key")
                     if cursor + 2 < end
-                        && matches!(tokens[cursor + 2].command(), Some("major" | "minor")) =>
+                        && matches!(
+                            tokens[cursor + 2].command(),
+                            Some(
+                                "major"
+                                    | "minor"
+                                    | "ionian"
+                                    | "dorian"
+                                    | "phrygian"
+                                    | "lydian"
+                                    | "mixolydian"
+                                    | "aeolian"
+                                    | "locrian"
+                            )
+                        ) =>
                 {
                     cursor += 3
                 }

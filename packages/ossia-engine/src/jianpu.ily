@@ -32,7 +32,6 @@
                  (degree (modulo (- name major) 7))
                  (alteration (* 2 (ly:pitch-alteration tonic))))
             (and (<= -7 fifths 7)
-                 (memv degree '(0 5))
                  (= alteration (* 2 (or (assv-ref entries name) 0)))
                  (every
                    (lambda (step)
@@ -41,7 +40,7 @@
                            (if (< step major) 12 0))
                         (+ major-semitone (list-ref ossia-jianpu-major (modulo (- step major) 7)))))
                    (iota 7))
-                 (list major major-semitone (if (= degree 0) "1 = " "6 = ")
+                 (list major major-semitone (string-append (number->string (1+ degree)) " = ")
                        (list-ref ossia-jianpu-labels name) alteration))))))
 
 #(define ossia-jianpu-default-key '(0 0 "1 = " "C" 0))
@@ -408,7 +407,7 @@
        (listeners
          ((key-change-event engraver event)
           (let ((key (ossia-jianpu-key event)))
-            (cond ((not key) (ossia-jianpu-reject event "a key outside standard major/minor"))
+            (cond ((not key) (ossia-jianpu-reject event "a key outside standard diatonic modes"))
                   ((and (or (vector-ref data 3)
                             (> (ly:moment-main (ly:context-current-moment context)) 0))
                         (not (equal? key (vector-ref data 2))))
