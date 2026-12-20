@@ -53,6 +53,63 @@
   gap: 24px;
 }
 
+.category-toolbar {
+  position: sticky;
+  top: calc(-1 * var(--page-content-padding-top));
+  z-index: 2;
+  background: var(--page);
+  box-shadow: inset 0 -1px var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-width: 0;
+}
+
+.category-nav {
+  align-self: stretch;
+  display: flex;
+  gap: 24px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.category-nav::-webkit-scrollbar {
+  display: none;
+}
+
+.category-nav button {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  white-space: nowrap;
+  padding: 10px 0;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--muted);
+  font-size: 13px;
+  transition:
+    color 120ms ease,
+    border-color 120ms ease;
+}
+
+.category-nav button:hover:not([aria-current]) {
+  color: var(--text);
+}
+
+.category-nav button[aria-current] {
+  color: var(--text);
+  border-bottom-color: var(--accent);
+  font-weight: 600;
+}
+
+.sounds-page .settings-group {
+  scroll-margin-top: 64px;
+  min-width: 0;
+}
+
 .settings-divider {
   display: flex;
   align-items: center;

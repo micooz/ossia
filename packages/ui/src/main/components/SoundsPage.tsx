@@ -7,6 +7,7 @@ import { describe } from '../../errors.ts';
 import type { SampleInstrument, SoundAction, SoundStatus } from '../../generated/protocol.ts';
 import { useI18n, type MessageKey } from '../../i18n.tsx';
 import { soundNames } from '../../sounds.ts';
+import { CategoryNav } from './CategoryNav.tsx';
 import { DownloadActions } from './DownloadActions.tsx';
 import { formatBytes } from './ui.tsx';
 
@@ -24,7 +25,10 @@ const groups = [
   ['soundWoodwinds', ['flute', 'oboe', 'clarinet', 'piccolo', 'bassoon']],
   ['soundBrass', ['trumpet', 'horn', 'trombone', 'tuba']],
   ['soundKeyboards', ['celesta']],
+  ['soundTraditional', ['erhu', 'guzheng']],
 ] as const satisfies ReadonlyArray<readonly [MessageKey, readonly SampleInstrument[]]>;
+
+type SoundGroup = (typeof groups)[number][0];
 
 /** Downloaded sounds can be auditioned independently of the playback switch. */
 export function SoundsPage({
@@ -41,6 +45,7 @@ export function SoundsPage({
   const [playing, setPlaying] = useState<SampleInstrument | null>(null);
   const request = useRef(0);
   const audio = useRef<AudioContext | null>(null);
+  const sections = useRef<Partial<Record<SoundGroup, HTMLElement | null>>>({});
   const lastErrors = useRef<Partial<Record<SampleInstrument, string | null>>>({});
   const polling = sounds.some((s) => s.downloading);
   async function refresh() {
@@ -146,12 +151,28 @@ export function SoundsPage({
     );
   }
   const byInstrument = new Map(sounds.map((sound) => [sound.instrument, sound]));
+  const visibleGroups = groups
+    .map(([group, instruments]) => ({
+      group,
+      entries: instruments.map((id) => byInstrument.get(id)).filter((sound) => sound !== undefined),
+    }))
+    .filter(({ entries }) => entries.length > 0);
+  const categoryItems = visibleGroups.map(({ group }) => ({ id: group, label: t(group) }));
   return (
-    <section className="page-section settings-page" aria-labelledby="sounds-title">
+    <section className="page-section settings-page sounds-page" aria-labelledby="sounds-title">
       <div className="page-intro">
         <h1 id="sounds-title">{t('sounds')}</h1>
         <p>{t('soundsDescription')}</p>
       </div>
+      {categoryItems.length > 0 && (
+        <CategoryNav
+          items={categoryItems}
+          sections={sections}
+          label={t('sounds')}
+          toolbarClassName="sounds-toolbar"
+          navClassName="sounds-categories"
+        />
+      )}
       {error ? (
         <div role="alert">
           {error}{' '}
@@ -163,20 +184,21 @@ export function SoundsPage({
         !sounds.length && <span role="status">{t(native ? 'loading' : 'soundsDesktop')}</span>
       )}
       <div className="settings-groups">
-        {groups.map(([group, instruments]) => {
-          const entries = instruments
-            .map((id) => byInstrument.get(id))
-            .filter((sound) => sound !== undefined);
-          if (!entries.length) return null;
-          return (
-            <section className="settings-group" key={group} aria-labelledby={group}>
-              <h2 className="settings-group-title" id={group}>
-                {t(group)}
-              </h2>
-              <div className="settings-list">{entries.map(renderSound)}</div>
-            </section>
-          );
-        })}
+        {visibleGroups.map(({ group, entries }) => (
+          <section
+            className="settings-group"
+            key={group}
+            aria-labelledby={group}
+            ref={(node) => {
+              sections.current[group] = node;
+            }}
+          >
+            <h2 className="settings-group-title" id={group}>
+              {t(group)}
+            </h2>
+            <div className="settings-list">{entries.map(renderSound)}</div>
+          </section>
+        ))}
       </div>
     </section>
   );

@@ -96,6 +96,7 @@ test('sounds support preview, cancellation, offline re-enable and confirmed dele
     木管乐: ['长笛', '双簧管', '单簧管', '短笛', '巴松管'],
     铜管乐: ['小号', '圆号', '长号', '大号'],
     键盘乐: ['钢片琴'],
+    传统乐器: ['二胡', '古筝'],
   };
   await expect(panel.getByRole('heading', { level: 2 })).toHaveText(Object.keys(groups));
   await expect(panel.getByRole('switch')).toHaveCount(Object.keys(catalog.instruments).length);
@@ -294,4 +295,74 @@ test('failed first download resets its switch and retries without showing a dele
   await page.getByRole('button', { name: '重试下载' }).click();
   await expect(toggle).toBeChecked();
   await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '30');
+});
+
+test('category navigation sticks, scrolls to instrument families and tracks page scroll', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 860, height: 560 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await mockManagement(page);
+  await page.goto('/main.html');
+  const catalog = JSON.parse(
+    readFileSync(new URL('../../public/audio/manifest.json', import.meta.url), 'utf8'),
+  );
+  const releases = JSON.parse(
+    readFileSync(new URL('../../../../scripts/audio/sounds.json', import.meta.url), 'utf8'),
+  );
+  await page.evaluate(
+    ({ banks, packs }) => {
+      const bridge = Reflect.get(window, '__TAURI_INTERNALS__');
+      const original = bridge.invoke;
+      bridge.invoke = async (command: string, args: Record<string, string>) => {
+        if (command === 'management_sounds')
+          return Object.keys(banks).map((instrument) => {
+            const bank = banks[instrument];
+            const pack = packs.findLast((entry: { id: string }) => entry.id === instrument);
+            return {
+              instrument,
+              installed: instrument === 'piano',
+              enabled: instrument === 'piano',
+              downloadBytes: pack?.size ?? 0,
+              installedBytes: pack?.unpacked ?? 0,
+              downloading: false,
+              updateAvailable: false,
+              progress: 0,
+              sources: bank.sources ?? [bank],
+            };
+          });
+        return original(command, args);
+      };
+    },
+    { banks: catalog.instruments, packs: releases },
+  );
+  await page.getByRole('button', { name: '音色', exact: true }).click();
+  const container = page.locator('.page-content');
+  const toolbar = page.locator('.sounds-toolbar');
+  const nav = page.locator('.sounds-categories');
+  const firstTab = nav.getByRole('button', { name: '内置', exact: true });
+  const traditionalTab = nav.getByRole('button', { name: '传统乐器', exact: true });
+  const woodwindsTab = nav.getByRole('button', { name: '木管乐', exact: true });
+  await expect(firstTab).toHaveAttribute('aria-current', 'location');
+
+  await container.evaluate((element) => {
+    element.scrollTop = element.scrollHeight;
+  });
+  await expect(traditionalTab).toHaveAttribute('aria-current', 'location');
+
+  await container.evaluate((element) => {
+    element.scrollTop = 0;
+  });
+  await expect(firstTab).toHaveAttribute('aria-current', 'location');
+
+  await woodwindsTab.click();
+  await expect(woodwindsTab).toHaveAttribute('aria-current', 'location');
+  const [box, bar, woodwindsHeading] = await Promise.all([
+    container.boundingBox(),
+    toolbar.boundingBox(),
+    page.getByRole('heading', { name: '木管乐', exact: true }).boundingBox(),
+  ]);
+  expect(Math.abs(bar!.y - box!.y)).toBeLessThan(2);
+  expect(woodwindsHeading!.y).toBeGreaterThanOrEqual(bar!.y + bar!.height - 4);
+  expect(woodwindsHeading!.y).toBeLessThan(bar!.y + bar!.height + 80);
 });

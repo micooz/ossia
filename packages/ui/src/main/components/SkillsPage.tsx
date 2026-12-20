@@ -16,6 +16,7 @@ import type {
 import { useI18n } from '../../i18n.tsx';
 import { builtinBody, skillBody } from '../utils/builtinSkills.ts';
 import { cancelDialog, closeDialog, openDialog } from '../utils/dialog.ts';
+import { CategoryNav } from './CategoryNav.tsx';
 import { MySkillsDialog } from './MySkillsDialog.tsx';
 import { SkillsExampleDialog } from './SkillsExampleDialog.tsx';
 
@@ -63,15 +64,10 @@ export function SkillsPage({
     displayedDescription: string;
     originalDescription: string;
   } | null>(null);
-  const [activeCategory, setActiveCategory] = useState<Category>('create');
   const form = useRef<HTMLDialogElement>(null);
   const formInput = useRef<HTMLInputElement>(null);
   const mySkills = useRef<HTMLDialogElement>(null);
   const mySkillsButton = useRef<HTMLButtonElement>(null);
-  const toolbar = useRef<HTMLDivElement>(null);
-  const categories = useRef<HTMLElement>(null);
-  const scrollTarget = useRef<Category | null>(null);
-  const scrollTimer = useRef<number | undefined>(undefined);
   const groups = useRef<Partial<Record<Category, HTMLElement | null>>>({});
 
   async function load() {
@@ -113,72 +109,10 @@ export function SkillsPage({
   const visibleCategories = (snapshot?.groups ?? [])
     .filter((group) => group.skills.length > 0)
     .map((group) => group.category);
-  useEffect(() => {
-    const nav = categories.current;
-    const active = nav?.querySelector<HTMLElement>('[aria-current="location"]');
-    if (!nav || !active) return;
-    const reveal = () => {
-      const bounds = nav.getBoundingClientRect();
-      const item = active.getBoundingClientRect();
-      const offset =
-        item.left < bounds.left ? item.left - bounds.left : Math.max(0, item.right - bounds.right);
-      if (offset) nav.scrollLeft += offset;
-    };
-    reveal();
-    const observer = new ResizeObserver(reveal);
-    observer.observe(nav);
-    observer.observe(active);
-    return () => observer.disconnect();
-  }, [activeCategory, language, snapshot]);
-  useEffect(() => {
-    const container = Object.values(groups.current).find(Boolean)?.closest('.page-content');
-    if (!container || visibleCategories.length === 0) return;
-    const update = () => {
-      if (scrollTarget.current) {
-        window.clearTimeout(scrollTimer.current);
-        scrollTimer.current = window.setTimeout(() => {
-          scrollTarget.current = null;
-        }, 150);
-        return;
-      }
-      if (
-        container.scrollHeight > container.clientHeight + 2 &&
-        container.scrollHeight - container.scrollTop - container.clientHeight < 2
-      ) {
-        const last = visibleCategories[visibleCategories.length - 1];
-        if (last) setActiveCategory(last);
-        return;
-      }
-      const top = container.getBoundingClientRect().top;
-      let current = visibleCategories[0];
-      for (const category of visibleCategories) {
-        const node = groups.current[category];
-        if (
-          node &&
-          node.getBoundingClientRect().top <=
-            top + parseFloat(getComputedStyle(node).scrollMarginTop) + 2
-        )
-          current = category;
-      }
-      if (current) setActiveCategory(current);
-    };
-    const interrupt = () => {
-      scrollTarget.current = null;
-      window.clearTimeout(scrollTimer.current);
-    };
-    update();
-    container.addEventListener('wheel', interrupt, { passive: true });
-    container.addEventListener('touchstart', interrupt, { passive: true });
-    container.addEventListener('keydown', interrupt);
-    container.addEventListener('scroll', update, { passive: true });
-    return () => {
-      container.removeEventListener('scroll', update);
-      container.removeEventListener('wheel', interrupt);
-      container.removeEventListener('touchstart', interrupt);
-      container.removeEventListener('keydown', interrupt);
-      window.clearTimeout(scrollTimer.current);
-    };
-  }, [snapshot]);
+  const categoryItems = visibleCategories.map((category) => ({
+    id: category,
+    label: t(categoryKeys[category]),
+  }));
 
   useEffect(() => {
     if (!deleting) return;
@@ -266,47 +200,29 @@ export function SkillsPage({
         <h1>{t('skills')}</h1>
         <p>{t('skillsDescription')}</p>
       </div>
-      <div className="skills-toolbar" ref={toolbar}>
-        <nav ref={categories} className="skills-categories" aria-label={t('skills')}>
-          {visibleCategories.map((category) => (
+      <CategoryNav
+        items={categoryItems}
+        sections={groups}
+        label={t('skills')}
+        toolbarClassName="skills-toolbar"
+        navClassName="skills-categories"
+        actions={
+          <div className="skills-toolbar-actions">
             <button
-              key={category}
               type="button"
-              aria-current={activeCategory === category ? 'location' : undefined}
-              onClick={() => {
-                setActiveCategory(category);
-                scrollTarget.current = category;
-                window.clearTimeout(scrollTimer.current);
-                scrollTimer.current = window.setTimeout(() => {
-                  scrollTarget.current = null;
-                }, 1000);
-                groups.current[category]?.scrollIntoView({
-                  behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
-                    ? 'auto'
-                    : 'smooth',
-                  block: 'start',
-                });
+              ref={mySkillsButton}
+              disabled={!snapshot || busy}
+              onClick={(event) => {
+                void load();
+                if (mySkills.current) openDialog(mySkills.current, event.currentTarget);
               }}
             >
-              {t(categoryKeys[category])}
+              <Library aria-hidden="true" />
+              {t('skillsMine')}
             </button>
-          ))}
-        </nav>
-        <div className="skills-toolbar-actions">
-          <button
-            type="button"
-            ref={mySkillsButton}
-            disabled={!snapshot || busy}
-            onClick={(event) => {
-              void load();
-              if (mySkills.current) openDialog(mySkills.current, event.currentTarget);
-            }}
-          >
-            <Library aria-hidden="true" />
-            {t('skillsMine')}
-          </button>
-        </div>
-      </div>
+          </div>
+        }
+      />
       {loadError && (
         <div role="alert">
           <p>{loadError}</p>
