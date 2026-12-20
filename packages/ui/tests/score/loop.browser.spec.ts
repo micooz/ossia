@@ -310,6 +310,44 @@ test('dragging along the lower staff isolates its audio, cursor and saved range,
   await expect.poll(() => samples.some((s) => s.includes('/salamander/'))).toBe(true);
 });
 
+test('staff selection falls back to element geometry when measure regions are unavailable', async ({
+  context,
+}) => {
+  const timeline = playback([measureSpan(1, 0, 1, 10, 50), measureSpan(2, 1, 2, 50, 80)]);
+  timeline.systems.forEach((span) => (span.y1 = 66));
+  const upper = positionedNote('first', 30, 24, 60);
+  const lower = positionedNote('second', 60, 54, 48);
+  lower.region.staffIndex = 1;
+  timeline.groups.push({
+    ...timeline.groups[0]!,
+    elementIds: ['second'],
+    partId: 'lower',
+    pitches: [48],
+    staffIndex: 1,
+  });
+  timeline.notes.push({ ...timeline.notes[0]!, partId: 'lower', pitch: 48 });
+  timeline.parts.push({ id: 'lower', name: 'Left', instrument: 'piano' });
+  const layout = geometry([upper, lower], undefined, 1);
+  layout.pages[0]!.regions = [];
+  await mockScoreRuntime(context, {
+    elements: [upper, lower],
+    pageCount: 1,
+    playback: timeline,
+    svg,
+  });
+  await context.route('**/api/v1/renders/*/geometry', (route) => route.fulfill({ json: layout }));
+  const page = await context.newPage();
+  await page.goto('/scores?documentId=' + firstId);
+  await expect(page.locator('.score-image')).toHaveCount(1);
+  await page.locator('.score-loop-toggle').click();
+  const first = await point(page, 31, 0, 54);
+  const last = await point(page, 61, 0, 54);
+  await page.mouse.click(first.x, first.y);
+  await page.mouse.click(last.x, last.y);
+  await expect(page.locator('.score-loop-toggle')).toHaveAttribute('data-tooltip', /Left.*1–2/);
+  await expect(page.locator('.score-loop rect')).toHaveAttribute('y', '53.4');
+});
+
 test('redrawing a full loop from its bracket keeps only the two inner staves after reload', async ({
   page,
   context,

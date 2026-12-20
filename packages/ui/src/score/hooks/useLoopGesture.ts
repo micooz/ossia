@@ -30,11 +30,46 @@ function barsForPage(page: GeometryPage, systems: Measure[]) {
     return true;
   });
   const bands = new Map<number, Map<number, { y0: number; y1: number }>>();
-  for (const { systemIndex, locator, bounds } of page.regions) {
-    const staves = bands.get(systemIndex) ?? new Map<number, { y0: number; y1: number }>();
-    const padding = (bounds.y1 - bounds.y0) * 0.3;
-    staves.set(locator.staffIndex, { y0: bounds.y0 - padding, y1: bounds.y1 + padding });
-    bands.set(systemIndex, staves);
+  function addBand(
+    target: Map<number, Map<number, { y0: number; y1: number }>>,
+    systemIndex: number,
+    staffIndex: number | null,
+    bounds: { y0: number; y1: number },
+  ) {
+    if (
+      staffIndex === null ||
+      !Number.isFinite(bounds.y0) ||
+      !Number.isFinite(bounds.y1) ||
+      bounds.y1 < bounds.y0
+    )
+      return;
+    const staves = target.get(systemIndex) ?? new Map<number, { y0: number; y1: number }>();
+    const current = staves.get(staffIndex);
+    staves.set(staffIndex, {
+      y0: current ? Math.min(current.y0, bounds.y0) : bounds.y0,
+      y1: current ? Math.max(current.y1, bounds.y1) : bounds.y1,
+    });
+    target.set(systemIndex, staves);
+  }
+
+  for (const { systemIndex, locator, bounds } of page.regions)
+    addBand(bands, systemIndex, locator.staffIndex, bounds);
+
+  // Anchor-only pages omit measure regions when source measures are ambiguous.
+  // Element geometry still carries reliable system and staff ownership, so use it
+  // to keep staff-only loop selection available in that degraded layout mode.
+  for (const element of page.elements) {
+    if (element.systemIndex === null) continue;
+    const staffIndex = element.region.staffIndex;
+    if (staffIndex === null || bands.get(element.systemIndex)?.has(staffIndex)) continue;
+    addBand(bands, element.systemIndex, staffIndex, element.bounds);
+  }
+
+  for (const staves of bands.values()) {
+    for (const [staffIndex, bounds] of staves) {
+      const padding = (bounds.y1 - bounds.y0) * 0.3;
+      staves.set(staffIndex, { y0: bounds.y0 - padding, y1: bounds.y1 + padding });
+    }
   }
   return bars.map((span, i) => {
     const region = page.regions.find(
