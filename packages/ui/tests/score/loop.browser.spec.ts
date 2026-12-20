@@ -348,6 +348,23 @@ test('staff selection falls back to element geometry when measure regions are un
   await expect(page.locator('.score-loop rect')).toHaveAttribute('y', '53.4');
 });
 
+test('previewing a new loop moves the playhead to its first measure', async ({ context }) => {
+  const { page } = await pageWithPlayback(
+    context,
+    playback([measureSpan(1, 0, 1, 10, 50), measureSpan(2, 1, 2, 50, 80)]),
+  );
+  const toggle = page.locator('.score-loop-toggle');
+  await toggle.click();
+  const first = await point(page, 31);
+  await page.mouse.click(first.x, first.y);
+  await page.mouse.click(first.x, first.y);
+  await expect(page.locator('.score-playhead')).toHaveAttribute('x1', '31.5');
+
+  const second = await point(page, 61);
+  await page.mouse.click(second.x, second.y);
+  await expect(page.locator('.score-playhead')).toHaveAttribute('x1', '50');
+});
+
 test('redrawing a full loop from its bracket keeps only the two inner staves after reload', async ({
   page,
   context,

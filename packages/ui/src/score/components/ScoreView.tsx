@@ -153,9 +153,10 @@ export function ScoreView({
     penColor,
     stylusOnly,
   );
+  const displayedLoop = loop?.preview ?? loop?.range;
   const locatedPlayhead =
-    loop?.range && playhead && !playheadElementIds.size
-      ? { span: loop.range.first, x: loop.range.first.x0 }
+    displayedLoop && playhead && (loop?.preview || !playheadElementIds.size)
+      ? { span: displayedLoop.first, x: displayedLoop.first.x0 }
       : lastPlayhead;
   const [drawingPointer, setDrawingPointer] = useState<{ x: number; y: number } | null>(null);
   const { active, clearSession } = drawingInput;
