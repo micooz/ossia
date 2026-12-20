@@ -625,3 +625,83 @@ fn jianpu_renders_single_and_compressed_multi_measure_rests() {
         );
     }
 }
+
+#[test]
+#[ignore = "requires native LilyPond and OSSIA_TEST_LILYPOND_ROOT"]
+fn jianpu_centers_continuation_dashes_and_rest_zeros_vertically() {
+    let root = PathBuf::from(std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").unwrap());
+    let work = tempfile::tempdir().unwrap();
+    let context = RunContext::new(Duration::from_secs(60));
+    let engine = Engine::verify(&root, &work.path().join("scratch"), &context).unwrap();
+    let assets = work.path().join("artifacts");
+    let source = format!(
+        "{MARKER}\\version \"2.26.0\"\n\\score {{ \\new Staff {{ \\time 4/4 c'1 | r1 | }} \\layout {{ }} }}\n"
+    );
+    let snapshot = SourceSnapshot::new(DocumentId::new(), source.into_bytes()).unwrap();
+    let score = engine
+        .compile(
+            &snapshot,
+            &CompileOptions {
+                formats: vec![RenderFormat::Svg],
+                point_and_click: true,
+            },
+            &assets,
+            &context,
+        )
+        .unwrap();
+    assert!(score.format_errors.is_empty(), "{:?}", score.format_errors);
+    let svg = fs::read_to_string(assets.join(&score.pages[0].artifact.path)).unwrap();
+    let tree = roxmltree::Document::parse(&svg).unwrap();
+
+    let translate_y = |node: roxmltree::Node<'_, '_>| -> Option<f64> {
+        let mut current = Some(node);
+        while let Some(el) = current {
+            if let Some(tf) = el.attribute("transform") {
+                if let Some(args) = tf
+                    .strip_prefix("translate(")
+                    .and_then(|s| s.strip_suffix(')'))
+                {
+                    if let Some((_, y)) = args.split_once(',') {
+                        return y.trim().parse().ok();
+                    }
+                }
+            }
+            current = el.parent();
+        }
+        None
+    };
+
+    let bar_y = tree
+        .descendants()
+        .find(|n| n.attribute("data-ossia-kind") == Some("BarLine"))
+        .and_then(|bar| bar.descendants().find(|n| n.has_tag_name("rect")))
+        .and_then(translate_y)
+        .unwrap();
+
+    let mut dash_ys = Vec::new();
+    let mut zero_ys = Vec::new();
+    for tspan in tree.descendants().filter(|n| n.has_tag_name("tspan")) {
+        match tspan.text() {
+            Some("–") => dash_ys.push(translate_y(tspan).unwrap()),
+            Some("0") => zero_ys.push(translate_y(tspan).unwrap()),
+            _ => {}
+        }
+    }
+    assert_eq!(dash_ys.len(), 3);
+    assert_eq!(zero_ys.len(), 4);
+    // Centered en-dash baseline sits below the staff center (bar_y) so its stroke is centered at bar_y.
+    for y in &dash_ys {
+        assert!(
+            *y > bar_y + 0.15,
+            "prolongation dash should be vertically centered (baseline below bar_y={bar_y}): y={y}"
+        );
+    }
+    // All four zeros of r1 must share the exact same vertical baseline.
+    let first_zero = zero_ys[0];
+    for y in &zero_ys[1..] {
+        assert!(
+            (*y - first_zero).abs() < 0.05,
+            "continuation rest zero misaligned with opening rest: first={first_zero}, got={y}"
+        );
+    }
+}

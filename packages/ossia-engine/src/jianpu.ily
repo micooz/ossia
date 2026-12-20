@@ -128,6 +128,19 @@
                          (cadr key) (list-ref ossia-jianpu-major degree))))
      (list degree alteration octave)))
 
+#(define (ossia-jianpu-continuation-stencil grob rest? dots)
+   (if rest?
+       (ossia-jianpu-number grob "0" 0 0 0 dots)
+       (let ((dash (ly:stencil-aligned-to
+                     (ly:stencil-aligned-to
+                       (grob-interpret-markup grob (make-simple-markup "–"))
+                       X CENTER)
+                     Y CENTER)))
+         (if (> dots 0)
+             (ly:stencil-combine-at-edge dash X RIGHT
+               (grob-interpret-markup grob (ossia-jianpu-dots dots)) 0.10)
+             dash))))
+
 #(define (ossia-jianpu-rhythm-stencil grob digit alteration octave duration grace? slashed?)
    (let ((log (ly:duration-log duration)))
      (let ((stencil
@@ -504,10 +517,10 @@
               (ly:grob-set-parent! grob Y (vector-ref start-staff 0))
               (ly:grob-set-property! grob 'Y-offset
                 (lambda (piece) (ossia-jianpu-lane-offset start-staff start-lane)))
-              (ly:grob-set-property! grob 'text
-                (make-concat-markup
-                  (list (make-simple-markup (if (list-ref spec 2) "0" "–"))
-                        (ossia-jianpu-dots (list-ref spec 3))))))
+              (ly:grob-set-property! grob 'extra-spacing-width '(-0.3 . 0.7))
+              (ly:grob-set-property! grob 'stencil
+                (lambda (piece)
+                  (ossia-jianpu-continuation-stencil piece (list-ref spec 2) (list-ref spec 3)))))
             (set! pending (assv-remove! pending now)))))
        (acknowledgers
          ((note-head-interface engraver grob source)
@@ -641,6 +654,8 @@
     \override KeyCancellation.stencil = ##f
     \override Accidental.stencil = ##f
     \override AccidentalCautionary.stencil = ##f
+    \override BarLine.space-alist.first-note = #'(semi-shrink-space . 2.0)
+    \override BarLine.space-alist.next-note = #'(semi-fixed-space . 2.0)
     \override TimeSignature.style = #'numbered
   }
   \context {
