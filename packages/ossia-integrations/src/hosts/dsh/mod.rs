@@ -263,6 +263,11 @@ pub(super) fn plugin_files(ctx: &AgentContext) -> Result<Vec<FilePlan>, AppError
             kind: "skill-reference",
         },
         FilePlan {
+            path: root.join("skills/ossia/references/chinese-ensemble.ly"),
+            bytes: ctx.resource(Resource::SkillChineseEnsemble)?,
+            kind: "skill-reference",
+        },
+        FilePlan {
             path: root.join("locale/en.json"),
             bytes: locale_en,
             kind: "locale",

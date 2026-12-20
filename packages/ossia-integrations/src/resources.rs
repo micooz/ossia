@@ -11,6 +11,8 @@ const SKILL_SINGLE_STAFF: &[u8] =
     include_bytes!("../resources/skill/ossia/references/single-staff.ly");
 const SKILL_GUITAR_TAB: &[u8] = include_bytes!("../resources/skill/ossia/references/guitar-tab.ly");
 const SKILL_JIANPU: &[u8] = include_bytes!("../resources/skill/ossia/references/jianpu.ly");
+const SKILL_CHINESE_ENSEMBLE: &[u8] =
+    include_bytes!("../resources/skill/ossia/references/chinese-ensemble.ly");
 const ICON: &[u8] = include_bytes!("../resources/assets/ossia.svg");
 const DSH_HOST: &[u8] = include_bytes!("../resources/dsh/index.js");
 const DSH_CLIENT: &[u8] = include_bytes!("../resources/dsh/client.js");
@@ -25,6 +27,7 @@ pub(crate) enum Resource {
     SkillSingleStaff,
     SkillGuitarTab,
     SkillJianpu,
+    SkillChineseEnsemble,
     Icon,
     DshHost,
     DshClient,
@@ -40,6 +43,7 @@ impl Resource {
             Self::SkillSingleStaff => "skill/ossia/references/single-staff.ly",
             Self::SkillGuitarTab => "skill/ossia/references/guitar-tab.ly",
             Self::SkillJianpu => "skill/ossia/references/jianpu.ly",
+            Self::SkillChineseEnsemble => "skill/ossia/references/chinese-ensemble.ly",
             Self::Icon => "assets/ossia.svg",
             Self::DshHost => "dsh/index.js",
             Self::DshClient => "dsh/client.js",
@@ -55,6 +59,7 @@ impl Resource {
             Self::SkillSingleStaff => SKILL_SINGLE_STAFF,
             Self::SkillGuitarTab => SKILL_GUITAR_TAB,
             Self::SkillJianpu => SKILL_JIANPU,
+            Self::SkillChineseEnsemble => SKILL_CHINESE_ENSEMBLE,
             Self::Icon => ICON,
             Self::DshHost => DSH_HOST,
             Self::DshClient => DSH_CLIENT,

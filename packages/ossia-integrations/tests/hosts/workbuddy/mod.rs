@@ -53,7 +53,7 @@ fn plugin_files_include_marketplace_skill_and_mcp() {
     };
     let (version, files) = plugin_files(&ctx).unwrap();
     assert!(version.starts_with(concat!(env!("CARGO_PKG_VERSION"), "+ossia.")));
-    assert_eq!(files.len(), 9);
+    assert_eq!(files.len(), 10);
     let marketplace = files
         .iter()
         .find(|file| file.kind == "marketplace")
@@ -99,7 +99,7 @@ fn plugin_files_include_marketplace_skill_and_mcp() {
             .iter()
             .filter(|file| file.kind == "skill-reference")
             .count(),
-        4
+        5
     );
     assert!(files
         .iter()
@@ -130,6 +130,7 @@ fn plugin_version_is_stable_and_binding_sensitive() {
         b"single",
         b"guitar",
         b"jianpu",
+        b"chinese",
         b"icon",
         &json!({"command": "/different/ossia"}),
     );
@@ -139,6 +140,7 @@ fn plugin_version_is_stable_and_binding_sensitive() {
         b"single",
         b"guitar",
         b"jianpu",
+        b"chinese",
         b"icon",
         &json!({"command": "/original/ossia"}),
     );

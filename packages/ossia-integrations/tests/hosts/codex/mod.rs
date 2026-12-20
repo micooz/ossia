@@ -52,7 +52,7 @@ fn plugin_files_point_to_the_absolute_runtime_and_shared_root() {
         integrator.paths().codex_home.join("config.toml")
     );
     let files = plugin_files(&ctx).unwrap();
-    assert_eq!(files.len(), 11);
+    assert_eq!(files.len(), 12);
     let manifest = files
         .iter()
         .find(|file| file.kind == "plugin-manifest")
@@ -108,9 +108,15 @@ fn plugin_files_point_to_the_absolute_runtime_and_shared_root() {
             .iter()
             .filter(|file| file.kind == "skill-reference")
             .count(),
-        4
+        5
     );
-    for name in ["piano.ly", "single-staff.ly", "guitar-tab.ly", "jianpu.ly"] {
+    for name in [
+        "piano.ly",
+        "single-staff.ly",
+        "guitar-tab.ly",
+        "jianpu.ly",
+        "chinese-ensemble.ly",
+    ] {
         assert!(files.iter().any(|file| {
             file.kind == "skill-reference"
                 && file

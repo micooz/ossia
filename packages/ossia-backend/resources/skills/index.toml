@@ -170,6 +170,14 @@ turns = [
 ]
 initialScore = "arrange-instrument-piano-duet/assets/input.webp"
 
+[[groups.skills]]
+id = "arrange-chinese-instruments"
+title = { "zh-CN" = "编写或改编中国传统乐器谱", "en-US" = "Write or arrange for Chinese instruments" }
+description = { "zh-CN" = "编写或改编二胡、古筝、竹笛等中国传统乐器独奏与合奏谱，支持五线谱与简谱。", "en-US" = "Write or arrange scores for Chinese traditional instruments and ensembles in staff or numbered notation." }
+turns = [
+  { prompt = { "zh-CN" = "帮我写一首四小节的中国传统室内乐四重奏《江南春晓》，按吹管、弹拨、拉弦排列，用竹笛、古筝、二胡和大提琴，D 宫五声调式，并标出常用技法。", "en-US" = "Write a four-measure Chinese chamber quartet titled “江南春晓” for dizi, guzheng, erhu and cello in D pentatonic, ordered winds, plucked, bowed, with idiomatic markings." }, reply = { "zh-CN" = "已保存四小节《江南春晓》，按竹笛、古筝、二胡、大提琴分组排列，标出气口、刮奏、摇指、推拉弓与滑音。二胡与古筝已映射到对应的专用音色包。", "en-US" = "Saved the four-measure quartet “江南春晓” grouped as dizi, guzheng, erhu and cello, with breath, arpeggio sweep, tremolo, bowing and slide markings. Erhu and guzheng route to their dedicated sound banks." }, scoreImage = "arrange-chinese-instruments/assets/result.webp", scoreTitle = "江南春晓" },
+]
+
 [[groups]]
 category = "convert"
 

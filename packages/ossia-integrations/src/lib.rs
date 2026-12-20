@@ -715,6 +715,7 @@ impl Integrator {
             ("single-staff.ly", Resource::SkillSingleStaff),
             ("guitar-tab.ly", Resource::SkillGuitarTab),
             ("jianpu.ly", Resource::SkillJianpu),
+            ("chinese-ensemble.ly", Resource::SkillChineseEnsemble),
         ] {
             files.push(FilePlan {
                 path: root.join("references").join(name),

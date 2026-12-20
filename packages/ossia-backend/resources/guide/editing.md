@@ -16,6 +16,7 @@ The installed Ossia skill keeps starter sources under `references/` beside its
 - `references/single-staff.ly`: single-staff example.
 - `references/guitar-tab.ly`: guitar tablature with string and fret indications.
 - `references/jianpu.ly`: two-staff Jianpu example.
+- `references/chinese-ensemble.ly`: Chinese chamber ensemble skeleton (winds, plucked, bowed).
 
 Take clef, key, octave, time, instruments and paper size from the request.
 Scaffolds other than Jianpu use LilyPond's default A4 portrait layout.
@@ -23,7 +24,11 @@ Scaffolds other than Jianpu use LilyPond's default A4 portrait layout.
 ## Instrumental parts
 
 For a new part, check the player's range, clef and written pitch against
-the sounding music. A General MIDI program identifies a sound. Verify any
+the sounding music. A General MIDI program identifies a sound; non-GM sample
+banks (such as `Ukulele` / `尤克里里`, `Erhu` / `二胡` and `Guzheng` / `古筝`)
+select their dedicated recordings when paired with a matching `instrumentName`
+(or `\header { instrument = ... }`) and a compatible GM `midiInstrument` fallback
+(or no `midiInstrument`). Verify any
 transposition separately before handing the part to a player. When adding
 instruments, preserve the ensemble's pickup, meter changes and rehearsal
 marks. For extracting parts from MIDI or audio, see [Import and transcription](import.md).
@@ -194,6 +199,8 @@ changes between staves of the same `PianoStaff`. It supports grace notes,
 single-level tuplets, and single- or multi-measure rests (expanding
 single-measure rests to beat `0`s and rendering compressed multi-measure rests
 when the source enables `\compressEmptyMeasures` or `\compressMMRests`). The
-key may be major or minor. Octave dots show the written pitch even inside an
+key may be any standard diatonic mode (major, minor, dorian, phrygian, lydian,
+mixolydian or locrian — covering Chinese pentatonic/modal labels such as `2 = D`
+and `5 = G`). Octave dots show the written pitch even inside an
 octave-displacement bracket. Key changes and explicit duration scaling are
 rejected. Inspect diagnostics before changing the source.

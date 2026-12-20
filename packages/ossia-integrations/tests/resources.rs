@@ -21,6 +21,7 @@ fn bundled_resources_are_complete() {
         Resource::SkillPiano,
         Resource::SkillSingleStaff,
         Resource::SkillGuitarTab,
+        Resource::SkillChineseEnsemble,
     ] {
         assert!(resources
             .read_text(resource)
@@ -45,12 +46,17 @@ fn bundled_resources_are_complete() {
         Resource::SkillPiano,
         Resource::SkillSingleStaff,
         Resource::SkillGuitarTab,
+        Resource::SkillChineseEnsemble,
     ] {
         assert!(resources
             .read_text(resource)
             .unwrap()
             .contains("tagline = ##f"));
     }
+    let chinese = resources.read_text(Resource::SkillChineseEnsemble).unwrap();
+    assert!(chinese.contains("instrumentName = \"二胡\""));
+    assert!(chinese.contains("instrumentName = \"古筝\""));
+    assert!(chinese.contains("tagline = ##f"));
     assert!(!resources
         .read_text(Resource::SkillSingleStaff)
         .unwrap()

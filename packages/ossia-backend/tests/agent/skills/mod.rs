@@ -1,5 +1,6 @@
 use super::*;
 
+mod chinese;
 mod drums;
 
 const CUSTOM: &str =
@@ -391,7 +392,7 @@ fn every_builtin_has_valid_matching_metadata() {
             .iter()
             .map(|group| group.skills.len())
             .collect::<Vec<_>>(),
-        [5, 2, 4, 6, 5, 4, 6, 6]
+        [5, 2, 4, 7, 5, 4, 6, 6]
     );
     for dir in BUILTIN_SKILLS.dirs() {
         let name = dir.path().file_name().unwrap().to_str().unwrap();
