@@ -28,6 +28,8 @@ export const soundNames: Record<SampleInstrument, MessageKey> = {
   vibraphone: 'sampleVibraphone',
   tubularbells: 'sampleTubularBells',
   drums: 'sampleDrums',
+  erhu: 'sampleErhu',
+  guzheng: 'sampleGuzheng',
 };
 
 export const soundReasons = {

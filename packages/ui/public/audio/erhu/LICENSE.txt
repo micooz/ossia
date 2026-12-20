@@ -1,0 +1,7 @@
+ErhuPT Solo Erhu
+Erhu Playing Technique Dataset (ErhuPT) by Zehao Wang and Jingru Li (Peking University)
+https://doi.org/10.5281/zenodo.4320991
+CC-BY-4.0
+https://creativecommons.org/licenses/by/4.0/
+Selected sustained detache recordings across D4-G6. Trimmed, tuned, level-balanced, sustained with crossfades and encoded as 44.1 kHz Ogg Vorbis and MP3.
+Individual recording URLs are listed in manifest.json.

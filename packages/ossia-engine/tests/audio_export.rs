@@ -107,6 +107,8 @@ fn orchestral_samples_sustain_transposed_notes_and_release_after_note_off() {
         (SampleInstrument::Trumpet, 78, 90),
         (SampleInstrument::Trombone, 57, 75),
         (SampleInstrument::Tuba, 33, 100),
+        (SampleInstrument::Erhu, 65, 60),
+        (SampleInstrument::Erhu, 77, 100),
     ] {
         let note = PlaybackNote {
             unpitched: None,

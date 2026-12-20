@@ -325,6 +325,7 @@ pub(crate) fn preview(config: &Config, instrument: SampleInstrument) -> Result<V
             | SampleInstrument::Trombone
             | SampleInstrument::Horn => 48,
             SampleInstrument::Timpani => 41,
+            SampleInstrument::Erhu | SampleInstrument::Guzheng => 62,
             SampleInstrument::Celesta | SampleInstrument::Xylophone | SampleInstrument::Flute => 72,
             SampleInstrument::Glockenspiel => 84,
             SampleInstrument::Piccolo => 84,

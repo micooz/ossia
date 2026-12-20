@@ -6,17 +6,18 @@ pub use ossia_types::{
 
 /// Select a sample bank from explicit metadata, defaulting to piano.
 pub fn select_sample_instrument(name: Option<&str>, program: Option<u8>) -> SampleInstrument {
+    let named = name.and_then(named_sample_instrument);
     let Some(program) = program else {
-        return name.and_then(named_sample_instrument).unwrap_or_default();
+        return named.unwrap_or_default();
     };
-    let bank = program_sample_instrument(program).unwrap_or_default();
-    // GM has no ukulele program. LilyPond scores use an acoustic guitar.
-    if bank == SampleInstrument::Guitar
-        && name.and_then(named_sample_instrument) == Some(SampleInstrument::Ukulele)
-    {
-        return SampleInstrument::Ukulele;
+    if let Some(instrument) = named {
+        // Non-GM instruments (such as ukulele, erhu and guzheng) use a close GM
+        // program in LilyPond MIDI output while keeping their explicit name.
+        if instrument.midi_fallback_programs().contains(&program) {
+            return instrument;
+        }
     }
-    bank
+    program_sample_instrument(program).unwrap_or_default()
 }
 
 /// Indexed MIDI program changes shared by all notes in a playback build.

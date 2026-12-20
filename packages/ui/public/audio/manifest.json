@@ -5905,6 +5905,616 @@
           "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Tubular%20Bells%202/TB_hit_F5_v4_1.wav"
         }
       ]
+    },
+    "erhu": {
+      "name": "ErhuPT Solo Erhu",
+      "source": "https://doi.org/10.5281/zenodo.4320991",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Erhu Playing Technique Dataset (ErhuPT) by Zehao Wang and Jingru Li (Peking University)",
+      "processing": "Selected sustained detache recordings across D4-G6. Trimmed, tuned, level-balanced, sustained with crossfades and encoded as 44.1 kHz Ogg Vorbis and MP3.",
+      "notice": "erhu/LICENSE.txt",
+      "range": [62, 91],
+      "samples": [
+        {
+          "name": "D4",
+          "pitch": 62,
+          "minVelocity": 1,
+          "maxVelocity": 127,
+          "ogg": "erhu/D4.ogg",
+          "mp3": "erhu/D4.mp3",
+          "sourceFile": "https://zenodo.org/api/records/4320991/files/ErhuPT.zip/content#train_data/11 classes/detache/detache_p_005.wav"
+        },
+        {
+          "name": "E4",
+          "pitch": 64,
+          "minVelocity": 1,
+          "maxVelocity": 127,
+          "ogg": "erhu/E4.ogg",
+          "mp3": "erhu/E4.mp3",
+          "sourceFile": "https://zenodo.org/api/records/4320991/files/ErhuPT.zip/content#train_data/11 classes/detache/detache_p_034.wav"
+        },
+        {
+          "name": "Gb4",
+          "pitch": 66,
+          "minVelocity": 1,
+          "maxVelocity": 127,
+          "ogg": "erhu/Gb4.ogg",
+          "mp3": "erhu/Gb4.mp3",
+          "sourceFile": "https://zenodo.org/api/records/4320991/files/ErhuPT.zip/content#train_data/11 classes/detache/detache_p_011.wav"
+        },
+        {
+          "name": "G4",
+          "pitch": 67,
+          "minVelocity": 1,
+          "maxVelocity": 127,
+          "ogg": "erhu/G4.ogg",
+          "mp3": "erhu/G4.mp3",
+          "sourceFile": "https://zenodo.org/api/records/4320991/files/ErhuPT.zip/content#train_data/11 classes/detache/detache_p_036.wav"
+        },
+        {
+          "name": "A4",
+          "pitch": 69,
+          "minVelocity": 1,
+          "maxVelocity": 127,
+          "ogg": "erhu/A4.ogg",
+          "mp3": "erhu/A4.mp3",
+          "sourceFile": "https://zenodo.org/api/records/4320991/files/ErhuPT.zip/content#train_data/11 classes/detache/detache_p_002.wav"
+        },
+        {
+          "name": "B4",
+          "pitch": 71,
+          "minVelocity": 1,
+          "maxVelocity": 127,
+          "ogg": "erhu/B4.ogg",
+          "mp3": "erhu/B4.mp3",
+          "sourceFile": "https://zenodo.org/api/records/4320991/files/ErhuPT.zip/content#train_data/11 classes/detache/detache_p_014.wav"
+        },
+        {
+          "name": "Db5",
+          "pitch": 73,
+          "minVelocity": 1,
+          "maxVelocity": 127,
+          "ogg": "erhu/Db5.ogg",
+          "mp3": "erhu/Db5.mp3",
+          "sourceFile": "https://zenodo.org/api/records/4320991/files/ErhuPT.zip/content#train_data/11 classes/detache/detache_p_039.wav"
+        },
+        {
+          "name": "D5",
+          "pitch": 74,
+          "minVelocity": 1,
+          "maxVelocity": 127,
+          "ogg": "erhu/D5.ogg",
+          "mp3": "erhu/D5.mp3",
+          "sourceFile": "https://zenodo.org/api/records/4320991/files/ErhuPT.zip/content#train_data/11 classes/detache/detache_p_040.wav"
+        },
+        {
+          "name": "E5",
+          "pitch": 76,
+          "minVelocity": 1,
+          "maxVelocity": 127,
+          "ogg": "erhu/E5.ogg",
+          "mp3": "erhu/E5.mp3",
+          "sourceFile": "https://zenodo.org/api/records/4320991/files/ErhuPT.zip/content#train_data/11 classes/detache/detache_p_017.wav"
+        },
+        {
+          "name": "Gb5",
+          "pitch": 78,
+          "minVelocity": 1,
+          "maxVelocity": 127,
+          "ogg": "erhu/Gb5.ogg",
+          "mp3": "erhu/Gb5.mp3",
+          "sourceFile": "https://zenodo.org/api/records/4320991/files/ErhuPT.zip/content#train_data/11 classes/detache/detache_p_042.wav"
+        },
+        {
+          "name": "G5",
+          "pitch": 79,
+          "minVelocity": 1,
+          "maxVelocity": 127,
+          "ogg": "erhu/G5.ogg",
+          "mp3": "erhu/G5.mp3",
+          "sourceFile": "https://zenodo.org/api/records/4320991/files/ErhuPT.zip/content#train_data/11 classes/detache/detache_p_043.wav"
+        },
+        {
+          "name": "A5",
+          "pitch": 81,
+          "minVelocity": 1,
+          "maxVelocity": 127,
+          "ogg": "erhu/A5.ogg",
+          "mp3": "erhu/A5.mp3",
+          "sourceFile": "https://zenodo.org/api/records/4320991/files/ErhuPT.zip/content#train_data/11 classes/detache/detache_p_044.wav"
+        },
+        {
+          "name": "B5",
+          "pitch": 83,
+          "minVelocity": 1,
+          "maxVelocity": 127,
+          "ogg": "erhu/B5.ogg",
+          "mp3": "erhu/B5.mp3",
+          "sourceFile": "https://zenodo.org/api/records/4320991/files/ErhuPT.zip/content#train_data/11 classes/detache/detache_p_021.wav"
+        },
+        {
+          "name": "D6",
+          "pitch": 86,
+          "minVelocity": 1,
+          "maxVelocity": 127,
+          "ogg": "erhu/D6.ogg",
+          "mp3": "erhu/D6.mp3",
+          "sourceFile": "https://zenodo.org/api/records/4320991/files/ErhuPT.zip/content#train_data/11 classes/detache/detache_p_054.wav"
+        },
+        {
+          "name": "E6",
+          "pitch": 88,
+          "minVelocity": 1,
+          "maxVelocity": 127,
+          "ogg": "erhu/E6.ogg",
+          "mp3": "erhu/E6.mp3",
+          "sourceFile": "https://zenodo.org/api/records/4320991/files/ErhuPT.zip/content#train_data/11 classes/detache/detache_p_048.wav"
+        },
+        {
+          "name": "Gb6",
+          "pitch": 90,
+          "minVelocity": 1,
+          "maxVelocity": 127,
+          "ogg": "erhu/Gb6.ogg",
+          "mp3": "erhu/Gb6.mp3",
+          "sourceFile": "https://zenodo.org/api/records/4320991/files/ErhuPT.zip/content#train_data/11 classes/detache/detache_p_049.wav"
+        },
+        {
+          "name": "G6",
+          "pitch": 91,
+          "minVelocity": 1,
+          "maxVelocity": 127,
+          "ogg": "erhu/G6.ogg",
+          "mp3": "erhu/G6.mp3",
+          "sourceFile": "https://zenodo.org/api/records/4320991/files/ErhuPT.zip/content#train_data/11 classes/detache/detache_p_050.wav"
+        }
+      ]
+    },
+    "guzheng": {
+      "name": "VCSL Dan Tranh (Guzheng)",
+      "source": "https://github.com/sgossner/VCSL",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attribution": "Versilian Community Sample Library (VCSL) Dan Tranh (re-tuned plucked zither samples)",
+      "releaseMs": 1200,
+      "processing": "Re-tuned 3-velocity-layer plucked zither recordings across B2-B5 with natural decay. Trimmed, tuned, level-balanced and encoded as 44.1 kHz Ogg Vorbis and MP3.",
+      "notice": "guzheng/LICENSE.txt",
+      "range": [47, 83],
+      "samples": [
+        {
+          "name": "B2-mf",
+          "pitch": 47,
+          "minVelocity": 1,
+          "maxVelocity": 54,
+          "ogg": "guzheng/B2-mf.ogg",
+          "mp3": "guzheng/B2-mf.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Dan%20Tranh/Normal/B1_mf_1.wav"
+        },
+        {
+          "name": "B2-f",
+          "pitch": 47,
+          "minVelocity": 55,
+          "maxVelocity": 94,
+          "ogg": "guzheng/B2-f.ogg",
+          "mp3": "guzheng/B2-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Dan%20Tranh/Normal/B1_f_1.wav"
+        },
+        {
+          "name": "B2-ff",
+          "pitch": 47,
+          "minVelocity": 95,
+          "maxVelocity": 127,
+          "ogg": "guzheng/B2-ff.ogg",
+          "mp3": "guzheng/B2-ff.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Dan%20Tranh/Normal/B1_ff_1.wav"
+        },
+        {
+          "name": "Db3-mf",
+          "pitch": 49,
+          "minVelocity": 1,
+          "maxVelocity": 54,
+          "ogg": "guzheng/Db3-mf.ogg",
+          "mp3": "guzheng/Db3-mf.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Dan%20Tranh/Normal/C%232_mf_1.wav"
+        },
+        {
+          "name": "Db3-f",
+          "pitch": 49,
+          "minVelocity": 55,
+          "maxVelocity": 94,
+          "ogg": "guzheng/Db3-f.ogg",
+          "mp3": "guzheng/Db3-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Dan%20Tranh/Normal/C%232_f_1.wav"
+        },
+        {
+          "name": "Db3-ff",
+          "pitch": 49,
+          "minVelocity": 95,
+          "maxVelocity": 127,
+          "ogg": "guzheng/Db3-ff.ogg",
+          "mp3": "guzheng/Db3-ff.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Dan%20Tranh/Normal/C%232_ff_1.wav"
+        },
+        {
+          "name": "Eb3-mf",
+          "pitch": 51,
+          "minVelocity": 1,
+          "maxVelocity": 54,
+          "ogg": "guzheng/Eb3-mf.ogg",
+          "mp3": "guzheng/Eb3-mf.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Dan%20Tranh/Normal/D%232_mf_1.wav"
+        },
+        {
+          "name": "Eb3-f",
+          "pitch": 51,
+          "minVelocity": 55,
+          "maxVelocity": 94,
+          "ogg": "guzheng/Eb3-f.ogg",
+          "mp3": "guzheng/Eb3-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Dan%20Tranh/Normal/D%232_f_1.wav"
+        },
+        {
+          "name": "Eb3-ff",
+          "pitch": 51,
+          "minVelocity": 95,
+          "maxVelocity": 127,
+          "ogg": "guzheng/Eb3-ff.ogg",
+          "mp3": "guzheng/Eb3-ff.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Dan%20Tranh/Normal/D%232_ff_1.wav"
+        },
+        {
+          "name": "Gb3-mf",
+          "pitch": 54,
+          "minVelocity": 1,
+          "maxVelocity": 54,
+          "ogg": "guzheng/Gb3-mf.ogg",
+          "mp3": "guzheng/Gb3-mf.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Dan%20Tranh/Normal/F%232_mf_1.wav"
+        },
+        {
+          "name": "Gb3-f",
+          "pitch": 54,
+          "minVelocity": 55,
+          "maxVelocity": 94,
+          "ogg": "guzheng/Gb3-f.ogg",
+          "mp3": "guzheng/Gb3-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Dan%20Tranh/Normal/F%232_f_1.wav"
+        },
+        {
+          "name": "Gb3-ff",
+          "pitch": 54,
+          "minVelocity": 95,
+          "maxVelocity": 127,
+          "ogg": "guzheng/Gb3-ff.ogg",
+          "mp3": "guzheng/Gb3-ff.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Dan%20Tranh/Normal/F%232_ff_1.wav"
+        },
+        {
+          "name": "Ab3-mf",
+          "pitch": 56,
+          "minVelocity": 1,
+          "maxVelocity": 54,
+          "ogg": "guzheng/Ab3-mf.ogg",
+          "mp3": "guzheng/Ab3-mf.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Dan%20Tranh/Normal/G%232_mf_1.wav"
+        },
+        {
+          "name": "Ab3-f",
+          "pitch": 56,
+          "minVelocity": 55,
+          "maxVelocity": 94,
+          "ogg": "guzheng/Ab3-f.ogg",
+          "mp3": "guzheng/Ab3-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Dan%20Tranh/Normal/G%232_f_1.wav"
+        },
+        {
+          "name": "Ab3-ff",
+          "pitch": 56,
+          "minVelocity": 95,
+          "maxVelocity": 127,
+          "ogg": "guzheng/Ab3-ff.ogg",
+          "mp3": "guzheng/Ab3-ff.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Dan%20Tranh/Normal/G%232_ff_1.wav"
+        },
+        {
+          "name": "B3-mf",
+          "pitch": 59,
+          "minVelocity": 1,
+          "maxVelocity": 54,
+          "ogg": "guzheng/B3-mf.ogg",
+          "mp3": "guzheng/B3-mf.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Dan%20Tranh/Normal/b2_mf_1.wav"
+        },
+        {
+          "name": "B3-f",
+          "pitch": 59,
+          "minVelocity": 55,
+          "maxVelocity": 94,
+          "ogg": "guzheng/B3-f.ogg",
+          "mp3": "guzheng/B3-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Dan%20Tranh/Normal/B2_f_1.wav"
+        },
+        {
+          "name": "B3-ff",
+          "pitch": 59,
+          "minVelocity": 95,
+          "maxVelocity": 127,
+          "ogg": "guzheng/B3-ff.ogg",
+          "mp3": "guzheng/B3-ff.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Dan%20Tranh/Normal/B2_ff_1.wav"
+        },
+        {
+          "name": "Db4-mf",
+          "pitch": 61,
+          "minVelocity": 1,
+          "maxVelocity": 54,
+          "ogg": "guzheng/Db4-mf.ogg",
+          "mp3": "guzheng/Db4-mf.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Dan%20Tranh/Normal/C%233_mf_1.wav"
+        },
+        {
+          "name": "Db4-f",
+          "pitch": 61,
+          "minVelocity": 55,
+          "maxVelocity": 94,
+          "ogg": "guzheng/Db4-f.ogg",
+          "mp3": "guzheng/Db4-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Dan%20Tranh/Normal/C%233_f_1.wav"
+        },
+        {
+          "name": "Db4-ff",
+          "pitch": 61,
+          "minVelocity": 95,
+          "maxVelocity": 127,
+          "ogg": "guzheng/Db4-ff.ogg",
+          "mp3": "guzheng/Db4-ff.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Dan%20Tranh/Normal/C%233_ff_1.wav"
+        },
+        {
+          "name": "Eb4-mf",
+          "pitch": 63,
+          "minVelocity": 1,
+          "maxVelocity": 54,
+          "ogg": "guzheng/Eb4-mf.ogg",
+          "mp3": "guzheng/Eb4-mf.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Dan%20Tranh/Normal/D%233_mf_1.wav"
+        },
+        {
+          "name": "Eb4-f",
+          "pitch": 63,
+          "minVelocity": 55,
+          "maxVelocity": 94,
+          "ogg": "guzheng/Eb4-f.ogg",
+          "mp3": "guzheng/Eb4-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Dan%20Tranh/Normal/D%233_f_1.wav"
+        },
+        {
+          "name": "Eb4-ff",
+          "pitch": 63,
+          "minVelocity": 95,
+          "maxVelocity": 127,
+          "ogg": "guzheng/Eb4-ff.ogg",
+          "mp3": "guzheng/Eb4-ff.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Dan%20Tranh/Normal/D%233_ff_1.wav"
+        },
+        {
+          "name": "Gb4-mf",
+          "pitch": 66,
+          "minVelocity": 1,
+          "maxVelocity": 54,
+          "ogg": "guzheng/Gb4-mf.ogg",
+          "mp3": "guzheng/Gb4-mf.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Dan%20Tranh/Normal/F%233_mf_1.wav"
+        },
+        {
+          "name": "Gb4-f",
+          "pitch": 66,
+          "minVelocity": 55,
+          "maxVelocity": 94,
+          "ogg": "guzheng/Gb4-f.ogg",
+          "mp3": "guzheng/Gb4-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Dan%20Tranh/Normal/F%233_f_1.wav"
+        },
+        {
+          "name": "Gb4-ff",
+          "pitch": 66,
+          "minVelocity": 95,
+          "maxVelocity": 127,
+          "ogg": "guzheng/Gb4-ff.ogg",
+          "mp3": "guzheng/Gb4-ff.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Dan%20Tranh/Normal/F%233_ff_1.wav"
+        },
+        {
+          "name": "Ab4-mf",
+          "pitch": 68,
+          "minVelocity": 1,
+          "maxVelocity": 54,
+          "ogg": "guzheng/Ab4-mf.ogg",
+          "mp3": "guzheng/Ab4-mf.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Dan%20Tranh/Normal/G%233_mf_1.wav"
+        },
+        {
+          "name": "Ab4-f",
+          "pitch": 68,
+          "minVelocity": 55,
+          "maxVelocity": 94,
+          "ogg": "guzheng/Ab4-f.ogg",
+          "mp3": "guzheng/Ab4-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Dan%20Tranh/Normal/G%233_f_1.wav"
+        },
+        {
+          "name": "Ab4-ff",
+          "pitch": 68,
+          "minVelocity": 95,
+          "maxVelocity": 127,
+          "ogg": "guzheng/Ab4-ff.ogg",
+          "mp3": "guzheng/Ab4-ff.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Dan%20Tranh/Normal/G%233_ff_1.wav"
+        },
+        {
+          "name": "B4-mf",
+          "pitch": 71,
+          "minVelocity": 1,
+          "maxVelocity": 54,
+          "ogg": "guzheng/B4-mf.ogg",
+          "mp3": "guzheng/B4-mf.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Dan%20Tranh/Normal/B3_mf_1.wav"
+        },
+        {
+          "name": "B4-f",
+          "pitch": 71,
+          "minVelocity": 55,
+          "maxVelocity": 94,
+          "ogg": "guzheng/B4-f.ogg",
+          "mp3": "guzheng/B4-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Dan%20Tranh/Normal/B3_f_1.wav"
+        },
+        {
+          "name": "B4-ff",
+          "pitch": 71,
+          "minVelocity": 95,
+          "maxVelocity": 127,
+          "ogg": "guzheng/B4-ff.ogg",
+          "mp3": "guzheng/B4-ff.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Dan%20Tranh/Normal/B3_ff_1.wav"
+        },
+        {
+          "name": "Db5-mf",
+          "pitch": 73,
+          "minVelocity": 1,
+          "maxVelocity": 54,
+          "ogg": "guzheng/Db5-mf.ogg",
+          "mp3": "guzheng/Db5-mf.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Dan%20Tranh/Normal/C%234_mf_1.wav"
+        },
+        {
+          "name": "Db5-f",
+          "pitch": 73,
+          "minVelocity": 55,
+          "maxVelocity": 94,
+          "ogg": "guzheng/Db5-f.ogg",
+          "mp3": "guzheng/Db5-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Dan%20Tranh/Normal/C%234_f_1.wav"
+        },
+        {
+          "name": "Db5-ff",
+          "pitch": 73,
+          "minVelocity": 95,
+          "maxVelocity": 127,
+          "ogg": "guzheng/Db5-ff.ogg",
+          "mp3": "guzheng/Db5-ff.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Dan%20Tranh/Normal/C%234_ff_1.wav"
+        },
+        {
+          "name": "Eb5-mf",
+          "pitch": 75,
+          "minVelocity": 1,
+          "maxVelocity": 54,
+          "ogg": "guzheng/Eb5-mf.ogg",
+          "mp3": "guzheng/Eb5-mf.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Dan%20Tranh/Normal/D%234_mf_1.wav"
+        },
+        {
+          "name": "Eb5-f",
+          "pitch": 75,
+          "minVelocity": 55,
+          "maxVelocity": 94,
+          "ogg": "guzheng/Eb5-f.ogg",
+          "mp3": "guzheng/Eb5-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Dan%20Tranh/Normal/D%234_f_1.wav"
+        },
+        {
+          "name": "Eb5-ff",
+          "pitch": 75,
+          "minVelocity": 95,
+          "maxVelocity": 127,
+          "ogg": "guzheng/Eb5-ff.ogg",
+          "mp3": "guzheng/Eb5-ff.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Dan%20Tranh/Normal/D%234_ff_1.wav"
+        },
+        {
+          "name": "Gb5-mf",
+          "pitch": 78,
+          "minVelocity": 1,
+          "maxVelocity": 54,
+          "ogg": "guzheng/Gb5-mf.ogg",
+          "mp3": "guzheng/Gb5-mf.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Dan%20Tranh/Normal/F%234_mf_1.wav"
+        },
+        {
+          "name": "Gb5-f",
+          "pitch": 78,
+          "minVelocity": 55,
+          "maxVelocity": 94,
+          "ogg": "guzheng/Gb5-f.ogg",
+          "mp3": "guzheng/Gb5-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Dan%20Tranh/Normal/F%234_f_1.wav"
+        },
+        {
+          "name": "Gb5-ff",
+          "pitch": 78,
+          "minVelocity": 95,
+          "maxVelocity": 127,
+          "ogg": "guzheng/Gb5-ff.ogg",
+          "mp3": "guzheng/Gb5-ff.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Dan%20Tranh/Normal/F%234_ff_1.wav"
+        },
+        {
+          "name": "Ab5-mf",
+          "pitch": 80,
+          "minVelocity": 1,
+          "maxVelocity": 54,
+          "ogg": "guzheng/Ab5-mf.ogg",
+          "mp3": "guzheng/Ab5-mf.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Dan%20Tranh/Normal/G%234_mf_1.wav"
+        },
+        {
+          "name": "Ab5-f",
+          "pitch": 80,
+          "minVelocity": 55,
+          "maxVelocity": 94,
+          "ogg": "guzheng/Ab5-f.ogg",
+          "mp3": "guzheng/Ab5-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Dan%20Tranh/Normal/G%234_f_1.wav"
+        },
+        {
+          "name": "Ab5-ff",
+          "pitch": 80,
+          "minVelocity": 95,
+          "maxVelocity": 127,
+          "ogg": "guzheng/Ab5-ff.ogg",
+          "mp3": "guzheng/Ab5-ff.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Dan%20Tranh/Normal/G%234_ff_1.wav"
+        },
+        {
+          "name": "B5-mf",
+          "pitch": 83,
+          "minVelocity": 1,
+          "maxVelocity": 54,
+          "ogg": "guzheng/B5-mf.ogg",
+          "mp3": "guzheng/B5-mf.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Dan%20Tranh/Normal/B4_mf_1.wav"
+        },
+        {
+          "name": "B5-f",
+          "pitch": 83,
+          "minVelocity": 55,
+          "maxVelocity": 94,
+          "ogg": "guzheng/B5-f.ogg",
+          "mp3": "guzheng/B5-f.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Dan%20Tranh/Normal/B4_f_1.wav"
+        },
+        {
+          "name": "B5-ff",
+          "pitch": 83,
+          "minVelocity": 95,
+          "maxVelocity": 127,
+          "ogg": "guzheng/B5-ff.ogg",
+          "mp3": "guzheng/B5-ff.mp3",
+          "sourceFile": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Dan%20Tranh/Normal/B4_ff_1.wav"
+        }
+      ]
     }
   }
 }

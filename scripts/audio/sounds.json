@@ -268,5 +268,25 @@
     "sha256": "e115b3abe7e9cb38fa0229d5e50d12a500518ef4ca3eea1850071ebf0bd31bb0",
     "file": "ossia-sound-drums-6eda5e8fbaf510be.zip",
     "tag": "v0.3.7"
+  },
+  {
+    "id": "erhu",
+    "revision": "bd76b1f477d77aef",
+    "digest": "bd76b1f477d77aefdda616c83cdd5b689485faf0d22ed65493043ed78f35840a",
+    "unpacked": 7088505,
+    "size": 6647697,
+    "sha256": "bca2f07c12d52c8136352b721cda32154a39c9454e8bfb04fc89b5609cbf938a",
+    "file": "ossia-sound-erhu-bd76b1f477d77aef.zip",
+    "tag": "v0.4.1"
+  },
+  {
+    "id": "guzheng",
+    "revision": "a3e214d2710d85ac",
+    "digest": "a3e214d2710d85acc21c95a5d26251f73141ee9e74ebe272f3df5002a499a0b5",
+    "unpacked": 3054449,
+    "size": 2634572,
+    "sha256": "8ef98877ddd9bd6542d9069b6058516d186146f3e1f48f49cd4c333d82c0bd88",
+    "file": "ossia-sound-guzheng-a3e214d2710d85ac.zip",
+    "tag": "v0.4.1"
   }
 ]

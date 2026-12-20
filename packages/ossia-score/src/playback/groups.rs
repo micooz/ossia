@@ -455,16 +455,9 @@ pub(super) fn note_groups(
                 .or(staff.instrument_name.as_deref())
         });
         let expected_program = expected_name.and_then(ossia_types::gm_program_by_name);
-        let expected_instrument =
-            expected_name
-                .and_then(crate::named_sample_instrument)
-                .map(|instrument| {
-                    if instrument == ossia_types::SampleInstrument::Ukulele {
-                        ossia_types::SampleInstrument::Guitar
-                    } else {
-                        instrument
-                    }
-                });
+        let expected_instrument = expected_name
+            .and_then(crate::named_sample_instrument)
+            .map(ossia_types::SampleInstrument::midi_fallback_sample);
         let affinity = |cluster: &super::MidiCluster| {
             if staff
                 .and_then(|staff| staff.label.as_deref())

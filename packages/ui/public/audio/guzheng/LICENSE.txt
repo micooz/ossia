@@ -1,0 +1,7 @@
+VCSL Dan Tranh (Guzheng)
+Versilian Community Sample Library (VCSL) Dan Tranh (re-tuned plucked zither samples)
+https://github.com/sgossner/VCSL
+CC0-1.0
+https://creativecommons.org/publicdomain/zero/1.0/
+Re-tuned 3-velocity-layer plucked zither recordings across B2-B5 with natural decay. Trimmed, tuned, level-balanced and encoded as 44.1 kHz Ogg Vorbis and MP3.
+Individual recording URLs are listed in manifest.json.

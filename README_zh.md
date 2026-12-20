@@ -285,18 +285,19 @@ Ossia 的诞生离不开开源软件和社区，感谢以下开源项目及其�
 
 ### 数据与音频采样
 
-| 资源                                                                                                                 | 用途                                           | 许可证                                                                    |
-| -------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- | ------------------------------------------------------------------------- |
-| [Tesseract tessdata](https://github.com/tesseract-ocr/tessdata)                                                      | Audiveris 可选的英文和简体中文语言数据         | [Apache-2.0](https://github.com/tesseract-ocr/tessdata/blob/main/LICENSE) |
-| [Salamander Grand Piano V2](https://freepats.zenvoid.org/Piano/acoustic-grand-piano.html)，作者 Alexander Holm       | 钢琴采样                                       | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)                 |
-| [Meta Nylon Guitar](https://github.com/facebookincubator/Meta-open-sound)                                            | 吉他采样                                       | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)             |
-| [FreePats Ukulele](https://freepats.zenvoid.org/GuitarFamily/ukulele.html)                                           | 尤克里里采样                                   | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)             |
-| [Versilian Community Sample Library](https://github.com/sgossner/VCSL)                                               | 定音鼓、钟琴、木琴、马林巴琴、颤音琴和管钟采样 | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)             |
-| [A Sampled Celesta](https://gitlab.com/echoparallax/a-sampled-celesta)                                               | 钢片琴采样                                     | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)             |
-| [VSCO 2 Community Edition](https://versilian-studios.com/vsco-community/)                                            | 弦乐、竖琴、木管和铜管采样                     | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)             |
-| [University of Iowa Musical Instrument Samples](https://theremin.music.uiowa.edu/MIS-Pitches-2012/MISCello2012.html) | 独奏大提琴采样                                 | [University of Iowa MIS](https://theremin.music.uiowa.edu/MIS.html)       |
-| [FreePats MuldjordKit](https://freepats.zenvoid.org/Percussion/acoustic-drum-kit.html#MuldjordKit)                   | 原声鼓组采样                                   | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)                 |
-| [AVL Drumkits Black Pearl](https://www.bandshed.net/avldrumkits/)                                                    | 原声鼓组采样                                   | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)           |
+| 资源                                                                                                                 | 用途                                                           | 许可证                                                                    |
+| -------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| [Tesseract tessdata](https://github.com/tesseract-ocr/tessdata)                                                      | Audiveris 可选的英文和简体中文语言数据                         | [Apache-2.0](https://github.com/tesseract-ocr/tessdata/blob/main/LICENSE) |
+| [Salamander Grand Piano V2](https://freepats.zenvoid.org/Piano/acoustic-grand-piano.html)，作者 Alexander Holm       | 钢琴采样                                                       | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)                 |
+| [Meta Nylon Guitar](https://github.com/facebookincubator/Meta-open-sound)                                            | 吉他采样                                                       | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)             |
+| [FreePats Ukulele](https://freepats.zenvoid.org/GuitarFamily/ukulele.html)                                           | 尤克里里采样                                                   | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)             |
+| [Versilian Community Sample Library](https://github.com/sgossner/VCSL)                                               | 定音鼓、钟琴、木琴、马林巴琴、颤音琴、管钟和越南筝（古筝）采样 | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)             |
+| [A Sampled Celesta](https://gitlab.com/echoparallax/a-sampled-celesta)                                               | 钢片琴采样                                                     | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)             |
+| [VSCO 2 Community Edition](https://versilian-studios.com/vsco-community/)                                            | 弦乐、竖琴、木管和铜管采样                                     | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)             |
+| [University of Iowa Musical Instrument Samples](https://theremin.music.uiowa.edu/MIS-Pitches-2012/MISCello2012.html) | 独奏大提琴采样                                                 | [University of Iowa MIS](https://theremin.music.uiowa.edu/MIS.html)       |
+| [FreePats MuldjordKit](https://freepats.zenvoid.org/Percussion/acoustic-drum-kit.html#MuldjordKit)                   | 原声鼓组采样                                                   | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)                 |
+| [AVL Drumkits Black Pearl](https://www.bandshed.net/avldrumkits/)                                                    | 原声鼓组采样                                                   | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)           |
+| [Erhu Playing Technique Dataset (ErhuPT)](https://doi.org/10.5281/zenodo.4320991)                                    | 二胡采样                                                       | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)                 |
 
 音频采样的署名与处理详情见[样本清单](packages/ui/public/audio/manifest.json)。
 

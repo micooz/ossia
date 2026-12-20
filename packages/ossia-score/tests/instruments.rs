@@ -135,6 +135,56 @@ fn program_lookup_observes_channel_and_time() {
 }
 
 #[test]
+fn chinese_instruments_resolve_by_name_and_gm_fallbacks() {
+    for (bank, key, names, fallbacks) in [
+        (
+            SampleInstrument::Erhu,
+            "erhu",
+            &["Erhu", "erhu", "二胡"][..],
+            &[40u8, 110][..],
+        ),
+        (
+            SampleInstrument::Guzheng,
+            "guzheng",
+            &["Guzheng", "zheng", "古筝"][..],
+            &[46u8, 107][..],
+        ),
+    ] {
+        assert_eq!(bank.catalog_key(), key);
+        assert!(SampleInstrument::ALL.contains(&bank));
+        assert!(!bank.is_keyed());
+        assert!(bank.compatible_with(SampleInstrument::Violin));
+        assert!(!bank.compatible_with(SampleInstrument::Drums));
+        for &name in names {
+            assert_eq!(named_sample_instrument(name), Some(bank), "{name}");
+            assert_eq!(select_sample_instrument(Some(name), None), bank, "{name}");
+            for &program in fallbacks {
+                assert_eq!(
+                    select_sample_instrument(Some(name), Some(program)),
+                    bank,
+                    "{name} with GM {program}"
+                );
+            }
+            // Explicit unrelated GM programs still take precedence over the label.
+            assert_eq!(
+                select_sample_instrument(Some(name), Some(42)),
+                SampleInstrument::Cello,
+                "{name} overridden by cello"
+            );
+        }
+    }
+    // Generic GM programs without an explicit Chinese label do not hijack other instruments.
+    assert_eq!(
+        select_sample_instrument(Some("fiddle"), Some(110)),
+        SampleInstrument::Piano
+    );
+    assert_eq!(
+        select_sample_instrument(Some("koto"), Some(107)),
+        SampleInstrument::Piano
+    );
+}
+
+#[test]
 fn playback_and_notation_agree_on_all_melodic_programs() {
     for program in 0..=127 {
         let instrument = ossia_types::NotationInstrument::from_program(program).unwrap();

@@ -33,6 +33,8 @@ pub enum SampleInstrument {
     Vibraphone,
     TubularBells,
     Drums,
+    Erhu,
+    Guzheng,
 }
 
 impl SampleInstrument {
@@ -64,7 +66,29 @@ impl SampleInstrument {
         Self::Vibraphone,
         Self::TubularBells,
         Self::Drums,
+        Self::Erhu,
+        Self::Guzheng,
     ];
+
+    /// GM programs a non-GM sample bank commonly uses in LilyPond MIDI output.
+    pub fn midi_fallback_programs(self) -> &'static [u8] {
+        match self {
+            Self::Ukulele => &[24, 25],
+            Self::Erhu => &[40, 110],
+            Self::Guzheng => &[46, 107],
+            _ => &[],
+        }
+    }
+
+    /// Representative GM-backed sample bank when matching MIDI clusters for a non-GM instrument.
+    pub fn midi_fallback_sample(self) -> Self {
+        match self {
+            Self::Ukulele => Self::Guitar,
+            Self::Erhu => Self::Violin,
+            Self::Guzheng => Self::Harp,
+            other => other,
+        }
+    }
 
     /// Fixed keys select distinct sounds rather than pitches of one sound.
     pub fn is_keyed(self) -> bool {
@@ -105,6 +129,8 @@ impl SampleInstrument {
             Self::Vibraphone => "vibraphone",
             Self::TubularBells => "tubularbells",
             Self::Drums => "drums",
+            Self::Erhu => "erhu",
+            Self::Guzheng => "guzheng",
         }
     }
 }
@@ -150,6 +176,8 @@ pub fn sample_for_name(name: &str) -> Option<SampleInstrument> {
         "piano" | "acoustic grand" | "acoustic grand piano" | "钢琴" => {
             Some(SampleInstrument::Piano)
         }
+        "erhu" | "二胡" => Some(SampleInstrument::Erhu),
+        "guzheng" | "zheng" | "古筝" => Some(SampleInstrument::Guzheng),
         _ => None,
     }
 }
