@@ -196,6 +196,7 @@ fn main() {
         UpdateSnapshot,
         GeometryBounds,
         GeometryRegion,
+        GeometryStaff,
         GeometryPage,
         RenderGeometry,
         ScoreComparison,

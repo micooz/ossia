@@ -211,3 +211,73 @@ fn isolated_drum_line_needs_a_matching_percussion_bar() {
     assert!(systems(&lines, &bars, &[StaffKind::Notation], false).is_err());
     assert!(systems(&lines, &[], &[StaffKind::Percussion], false).is_err());
 }
+
+#[test]
+fn opening_barline_after_anchored_prefix_does_not_create_leading_column() {
+    let mut elements = (10..=14)
+        .map(|y| SvgElement {
+            kind: "line".into(),
+            bbox: BBox {
+                x0: 8.,
+                y0: y as f64,
+                x1: 90.,
+                y1: y as f64,
+            },
+            anchor: None,
+        })
+        .collect::<Vec<_>>();
+    // Explicit clef/key/time commands produce anchored SVG elements before an opening repeat bar.
+    elements.push(SvgElement {
+        kind: "path".into(),
+        bbox: BBox {
+            x0: 15.,
+            y0: 10.,
+            x1: 17.,
+            y1: 14.,
+        },
+        anchor: Some(crate::SourceAnchor {
+            href: "textedit://score.ly:1:1:1".into(),
+            line: 1,
+            column: 1,
+            char_offset: 1,
+            byte: Some(0),
+        }),
+    });
+    let mut time_sig = object("TimeSignature", 0, 10.);
+    time_sig.bbox = BBox {
+        x0: 15.,
+        y0: 10.,
+        x1: 17.,
+        y1: 14.,
+    };
+    let mut opening_bar = object("BarLine", 0, 10.);
+    opening_bar.bbox = BBox {
+        x0: 18.,
+        y0: 10.,
+        x1: 20.,
+        y1: 14.,
+    };
+    let mut end_bar = object("BarLine", 0, 10.);
+    end_bar.bbox = BBox {
+        x0: 50.,
+        y0: 10.,
+        x1: 50.2,
+        y1: 14.,
+    };
+    let mut note = object("NoteHead", 0, 12.);
+    note.bbox = BBox {
+        x0: 22.,
+        y0: 12.,
+        x1: 23.3,
+        y1: 13.,
+    };
+    let (_, rows) = systems(
+        &elements,
+        &[time_sig, opening_bar, end_bar, note],
+        &[StaffKind::Notation],
+        false,
+    )
+    .unwrap();
+    assert_eq!(rows.len(), 1);
+    assert_eq!(rows[0].bar_xs, vec![18., 50.]);
+}

@@ -348,3 +348,57 @@ fn text_objects_use_the_complete_link_rect_instead_of_text_anchor_points() {
     let hit = hit_selection(&index, &pages, 1, 45., 10.).unwrap().unwrap();
     assert_eq!(hit.target, title.region.target);
 }
+
+#[test]
+fn opening_repeat_barline_keeps_engraved_measure_regions_and_anchor_only_staves() {
+    let source = r#"Music = { \clef treble \time 3/4 \bar ".|:" \customMusic c'2. d'2. } \score { \new Staff \Music }"#;
+    let index = build_index(source);
+    assert!(index.measure_count().is_err());
+    let first = source.find("c'2.").unwrap();
+    let second = source.find("d'2.").unwrap();
+    let time = source.find(r"\time").unwrap();
+    let build = |second_moment: i64| {
+        let svg = format!(
+            r#"<svg viewBox="0 0 100 60">
+                <line x1="8" x2="90" y1="20" y2="20"/><line x1="8" x2="90" y1="21" y2="21"/>
+                <line x1="8" x2="90" y1="22" y2="22"/><line x1="8" x2="90" y1="23" y2="23"/>
+                <line x1="8" x2="90" y1="24" y2="24"/>
+                <a xlink:href="textedit://score.ly:1:{time}:{time_end}">
+                    <g data-ossia-kind="TimeSignature" data-ossia-staff="0" data-ossia-bounds="15 20 17 24">
+                        <rect x="15" y="20" width="2" height="4"/>
+                    </g>
+                </a>
+                <g data-ossia-kind="BarLine" data-ossia-staff="0" data-ossia-bounds="18 20 20 24"/>
+                <g data-ossia-kind="BarLine" data-ossia-staff="0" data-ossia-bounds="50 20 50.2 24"/>
+                <g data-ossia-kind="BarLine" data-ossia-staff="0" data-ossia-bounds="89 20 89.2 24"/>
+                <g data-ossia-kind="NoteHead" data-ossia-staff="0" data-ossia-bounds="22 21 23.3 22"
+                    data-ossia-source="{first}:{first_end}" data-ossia-note="60,0,1,0,1"/>
+                <g data-ossia-kind="NoteHead" data-ossia-staff="0" data-ossia-bounds="55 21 56.3 22"
+                    data-ossia-source="{second}:{second_end}" data-ossia-note="62,{second_moment},1,0,1"/>
+            </svg>"#,
+            time = time + 1,
+            time_end = time + 6,
+            first_end = first + 4,
+            second_end = second + 4,
+        );
+        let layout = build_layout(&index, &[SvgPage { page: 1, svg: &svg }]).unwrap();
+        let geometry = selection_geometry(&index, &layout).unwrap();
+        (layout, geometry)
+    };
+    let (layout, ordered) = build(1);
+    assert_eq!(layout.columns.len(), 2);
+    assert!(ordered.has_engraved_measures());
+    assert_eq!(ordered[0].regions.len(), 2);
+    assert_eq!(ordered[0].regions[0].bounds.x0, 20.);
+    assert_eq!(ordered[0].regions[0].bounds.y0, 20.);
+    assert_eq!(ordered[0].regions[0].bounds.y1, 24.);
+
+    let (_, degraded) = build(0);
+    assert!(degraded[0].regions.is_empty());
+    let staves = degraded[0].staves.as_deref().unwrap();
+    assert_eq!(staves.len(), 1);
+    assert_eq!(staves[0].system_index, 0);
+    assert_eq!(staves[0].staff_index, 0);
+    assert_eq!(staves[0].bounds.y0, 20.);
+    assert_eq!(staves[0].bounds.y1, 24.);
+}

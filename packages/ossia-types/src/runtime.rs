@@ -603,6 +603,14 @@ pub struct GeometryRegion {
     pub system_index: usize,
     pub bounds: GeometryBounds,
 }
+/// One visible staff row's engraved bounds within a system.
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema, TS)]
+#[serde(rename_all = "camelCase")]
+pub struct GeometryStaff {
+    pub system_index: usize,
+    pub staff_index: usize,
+    pub bounds: GeometryBounds,
+}
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema, TS)]
 #[serde(rename_all = "camelCase")]
 pub struct GeometryPage {
@@ -611,6 +619,9 @@ pub struct GeometryPage {
     pub capability: LocationCapability,
     pub reason: Option<String>,
     pub regions: Vec<GeometryRegion>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub staves: Option<Vec<GeometryStaff>>,
     pub elements: Vec<GeometryElement>,
 }
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema, TS)]

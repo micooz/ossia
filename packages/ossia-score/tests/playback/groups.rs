@@ -61,6 +61,7 @@ fn chord_ties_with_shared_source_target_keep_independent_pitch_chains() {
         capability: LocationCapability::Measure,
         reason: None,
         regions: Vec::new(),
+        staves: None,
         elements: vec![
             element("a1", "NoteHead", &["a1", "a2", "tie"]),
             element("c1", "NoteHead", &["c1", "c2", "tie"]),
@@ -85,6 +86,7 @@ fn tied_continuation_stays_with_its_attack_not_the_following_note() {
         capability: LocationCapability::Measure,
         reason: None,
         regions: Vec::new(),
+        staves: None,
         elements: vec![
             element("start", "NoteHead", &["start", "tie", "continuation"]),
             element(
@@ -116,6 +118,7 @@ fn a_group_containing_only_a_tied_continuation_is_removed() {
         capability: LocationCapability::Measure,
         reason: None,
         regions: Vec::new(),
+        staves: None,
         elements: vec![
             element("start", "NoteHead", &["start", "tie", "continuation"]),
             element(

@@ -1,7 +1,6 @@
 use super::svg::{BBox, SvgElement, SvgObject};
 use crate::{AppError, StaffKind};
 use serde::{Deserialize, Serialize};
-use std::collections::HashSet;
 
 mod ruled;
 
@@ -121,23 +120,18 @@ pub(super) fn systems(
         ));
     }
     let mut result = Vec::new();
-    let has_rhythmic_objects = objects.iter().any(|object| {
+    let is_rhythmic = |object: &SvgObject| {
         !object.hit_only
             && matches!(
                 object.kind.as_str(),
                 "NoteHead" | "TabNoteHead" | "Rest" | "MultiMeasureRest"
             )
-    });
-    let rhythmic_systems = if has_rhythmic_objects {
-        let mut marked = HashSet::new();
-        for object in objects.iter().filter(|object| {
-            !object.hit_only
-                && matches!(
-                    object.kind.as_str(),
-                    "NoteHead" | "TabNoteHead" | "Rest" | "MultiMeasureRest"
-                )
-        }) {
-            let y = object.bbox.center().1;
+    };
+    let has_rhythmic_objects = objects.iter().any(is_rhythmic);
+    let mut rhythmic_xs = vec![Vec::new(); groups.len()];
+    if has_rhythmic_objects {
+        for object in objects.iter().filter(|object| is_rhythmic(object)) {
+            let (x, y) = object.bbox.center();
             let mut closest = None;
             for (system_index, group) in groups.iter().enumerate() {
                 // Engraving staff ids are not guaranteed to be local zero-based indices.
@@ -158,13 +152,10 @@ pub(super) fn systems(
                 }
             }
             if let Some((system_index, _)) = closest {
-                marked.insert(system_index);
+                rhythmic_xs[system_index].push(x);
             }
         }
-        marked
-    } else {
-        HashSet::new()
-    };
+    }
     for (system_index, group) in groups.into_iter().enumerate() {
         let mut system = SystemGeometry {
             top: group[0].top,
@@ -177,7 +168,7 @@ pub(super) fn systems(
             .filter(|o| o.kind == "BarLine" && o.bbox.y1 >= system.top && o.bbox.y0 <= system.bot)
             .map(|o| o.bbox.x0)
             .collect();
-        if has_rhythmic_objects && !rhythmic_systems.contains(&system_index) {
+        if has_rhythmic_objects && rhythmic_xs[system_index].is_empty() {
             continue;
         }
         system.bar_xs = if bars.is_empty() {
@@ -191,25 +182,32 @@ pub(super) fn systems(
             .map(|s| s.x0)
             .fold(f64::INFINITY, f64::min);
         if let Some(first) = system.bar_xs.first().copied() {
-            if first - left > staff_space
-                && (elements.iter().any(|e| {
+            // Only rhythmic content before the first barline forms a leading measure;
+            // anchored clefs, keys and time signatures before an opening barline do not.
+            let has_leading_music = if has_rhythmic_objects {
+                rhythmic_xs[system_index]
+                    .iter()
+                    .any(|&x| x >= left && x < first)
+            } else {
+                elements.iter().any(|e| {
                     let (x, y) = e.bbox.center();
                     e.anchor.as_ref().is_some_and(|a| a.byte.is_some())
                         && x >= left
                         && x < first
                         && y >= system.top - staff_space * 2.
                         && y <= system.bot + staff_space * 2.
-                }) || (jianpu
-                    && objects.iter().any(|object| {
-                        let (x, y) = object.bbox.center();
-                        object.note.is_some()
-                            && object.span.is_some()
-                            && x >= left
-                            && x < first
-                            && y >= system.top
-                            && y <= system.bot
-                    })))
-            {
+                })
+            } || (jianpu
+                && objects.iter().any(|object| {
+                    let (x, y) = object.bbox.center();
+                    object.note.is_some()
+                        && object.span.is_some()
+                        && x >= left
+                        && x < first
+                        && y >= system.top
+                        && y <= system.bot
+                }));
+            if first - left > staff_space && has_leading_music {
                 system.bar_xs.insert(0, left);
             }
         }

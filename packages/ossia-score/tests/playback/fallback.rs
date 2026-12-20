@@ -82,6 +82,7 @@ fn tied_continuations_do_not_consume_or_join_a_new_midi_attack() {
             capability: LocationCapability::AnchorOnly,
             reason: None,
             regions: Vec::new(),
+            staves: None,
             elements: vec![
                 element(
                     "attack",

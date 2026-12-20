@@ -1,7 +1,7 @@
 use crate::{resolve_locator, BBox, PageLayout, ScoreIndex, ScoreLayout, StaffGeometry, SvgObject};
 use ossia_types::{
     AppError, ContentHash, GeometryBounds, GeometryElement, GeometryPage, GeometryRegion,
-    LocationCapability, Locator, SelectionRegion, SelectionTarget, SourceSpan,
+    GeometryStaff, LocationCapability, Locator, SelectionRegion, SelectionTarget, SourceSpan,
 };
 use std::collections::HashMap;
 
@@ -589,6 +589,23 @@ pub fn selection_geometry(
                 });
             }
         }
+        let staves = page
+            .systems
+            .iter()
+            .enumerate()
+            .flat_map(|(system_index, system)| {
+                system.staves.iter().map(move |staff| GeometryStaff {
+                    system_index,
+                    staff_index: staff.source_index,
+                    bounds: GeometryBounds {
+                        x0: staff.x0,
+                        y0: staff.top,
+                        x1: staff.x1,
+                        y1: staff.bot,
+                    },
+                })
+            })
+            .collect::<Vec<_>>();
         pages.push(GeometryPage {
             page: page.page,
             view_box: page.view_box.map(bounds),
@@ -599,6 +616,7 @@ pub fn selection_geometry(
             },
             reason: engraved.is_empty().then(|| page.reason.clone()).flatten(),
             regions,
+            staves: (!staves.is_empty()).then_some(staves),
             elements,
         });
     }
