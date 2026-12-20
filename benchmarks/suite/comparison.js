@@ -213,3 +213,5 @@ function renderHistory(runs, baseline, select) {
     if (a || b) select(a || el('a').value, b || el('b').value);
   };
 }
+
+Object.assign(globalThis, { renderAudit, renderHistory, renderMetrics });

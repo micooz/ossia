@@ -311,3 +311,5 @@ async function caseView({ title, subtitle, sides, metrics, summary, position, to
     .join('');
   visuals(sides, read, signal);
 }
+
+if (typeof document !== 'undefined') globalThis.caseView = caseView;

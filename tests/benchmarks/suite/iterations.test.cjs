@@ -12,7 +12,7 @@ const row = (key, work, scores, extra) => ({
   ...extra,
 });
 
-test('common support, work weights, changed coverage and reversing A/B', () => {
+void test('common support, work weights, changed coverage and reversing A/B', () => {
   const a = [
     row('1', 'a', { f1: 0, other: 1 }),
     row('2', 'a', { f1: 1 }),
@@ -40,7 +40,7 @@ test('common support, work weights, changed coverage and reversing A/B', () => {
   assert.equal(reverse.groups.find((m) => m.name === 'f1').delta, 0.25);
 });
 
-test('unmatched cases, control changes and separate cohorts', () => {
+void test('unmatched cases, control changes and separate cohorts', () => {
   const one = row('1', 'work', { f1: 0 }),
     two = row('2', 'work', { f1: 1 }, { group: ['audio', 'real-regression'] });
   const a = [one, two, row('3', 'a', { f1: 1 }), row('4', 'b', {})];

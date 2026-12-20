@@ -273,4 +273,5 @@ function audition(tracks, read, signal) {
   update(tracks[0], 0);
 }
 
+if (typeof document !== 'undefined') Object.assign(globalThis, { audition, payload });
 if (typeof module !== 'undefined') module.exports = { stamp, nearest, drumName };

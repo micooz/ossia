@@ -247,3 +247,21 @@ function reportPicker(groups, current) {
     if (!picker.contains(e.target)) expand(false);
   });
 }
+
+Object.assign(globalThis, {
+  clock,
+  count,
+  delta,
+  drawer,
+  info,
+  link,
+  options,
+  pct,
+  reportPicker,
+  rowButtons,
+  secs,
+  stat,
+  strips,
+  statusTag,
+  table,
+});
