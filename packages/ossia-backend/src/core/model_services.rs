@@ -65,6 +65,7 @@ fn list_with_preferences(
     let mut services = Vec::new();
     let score = capability.is_none_or(|value| value == "score_transcription");
     let audio = capability.is_none_or(|value| value == "audio_transcription");
+    let separation = capability.is_none_or(|value| value == "audio_separation");
     let image = capability.is_none_or(|value| value == "image_enhancement");
     // Score selection only needs enabled service IDs; recognition validates the model later.
     if score && preferences.audiveris_enabled {
@@ -242,6 +243,28 @@ fn list_with_preferences(
                 formats: vec!["wav"],
                 languages: None,
                 audio_options: Some(vec![]),
+                instruments: None,
+            }],
+            ready: installed,
+            status: if installed {
+                "installed"
+            } else {
+                "not-installed"
+            },
+        });
+    }
+    if separation && preferences.scnet_enabled {
+        let installed = crate::scnet::installed_release(home)
+            .is_some_and(|release| crate::dependency_updates::scnet_error(home, release).is_none());
+        services.push(ModelService {
+            id: "scnet",
+            name: "SCNet",
+            location: "local",
+            capabilities: vec![ModelCapability {
+                id: "audio_separation",
+                formats: vec!["wav"],
+                languages: None,
+                audio_options: None,
                 instruments: None,
             }],
             ready: installed,

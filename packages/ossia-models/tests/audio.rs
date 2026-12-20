@@ -78,3 +78,33 @@ fn rejects_oversize_overlong_and_nonfinite_wavs_before_inference() {
         .to_string()
         .contains("30 minute"));
 }
+
+#[test]
+fn stereo_read_and_write_preserve_channels() {
+    let file = tempfile::NamedTempFile::new().unwrap();
+    let left = vec![0.5f32; 441];
+    let right = vec![-0.25f32; 441];
+    write_stereo_wav(file.path(), 44_100, &left, &right).unwrap();
+    let (rate, [rl, rr]) = read_stereo(file.path()).unwrap();
+    assert_eq!(rate, 44_100);
+    assert_eq!(rl.len(), 441);
+    assert!(rl.iter().all(|v| (v - 0.5).abs() < 1e-3));
+    assert!(rr.iter().all(|v| (v + 0.25).abs() < 1e-3));
+
+    // Mono input is duplicated cleanly to stereo.
+    let mono_file = tempfile::NamedTempFile::new().unwrap();
+    let spec = hound::WavSpec {
+        channels: 1,
+        sample_rate: 44_100,
+        bits_per_sample: 16,
+        sample_format: hound::SampleFormat::Int,
+    };
+    let mut writer = hound::WavWriter::create(mono_file.path(), spec).unwrap();
+    for _ in 0..200 {
+        writer.write_sample(16384i16).unwrap();
+    }
+    writer.finalize().unwrap();
+    let [ml, mr] = read_stereo_at_rate(mono_file.path(), 44_100).unwrap();
+    assert_eq!(ml, mr);
+    assert!(ml.iter().all(|v| (v - 0.5).abs() < 1e-3));
+}

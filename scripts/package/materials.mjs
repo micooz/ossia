@@ -180,6 +180,7 @@ function notices(manifest) {
     'MobiMML Piano uses an ONNX conversion of High-resolution Piano Transcription by Qiuqiang Kong and collaborators (https://doi.org/10.5281/zenodo.4034264); the checkpoint is distributed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).',
     'The Rust decoder adapts the MIT-licensed piano_transcription_inference; its license is included as `licenses/mobimml-piano-inference-MIT.txt`.',
     'The Dettato adapter derives from KobiMusic Dettato. See `licenses/dettato-Apache-2.0.txt` and `licenses/dettato-NOTICE.txt`.',
+    'The SCNet adapter derives from starrytong/SCNet and @audio/neural-separate. See `licenses/scnet-MIT.txt` and `licenses/scnet-NOTICE.txt`.',
     'The DuET adapter derives from the MIT-licensed DuET inference implementation; its license is included as `licenses/duet-inference-MIT.txt`. DuET model weights have separate terms.',
     'The optical music recognition implementation adapts Copisteria by KobiMusic (https://github.com/kobimusic/copisteria, Apache-2.0) and the MusicOCR port (https://github.com/pauldubois98/OpticalMusicRecognition, MIT); their licenses and notices are included under `licenses/copisteria/`.',
     'LilyPond source migration adapts GNU LilyPond convert-ly (GPL-3.0-or-later). See licenses/convert-ly-NOTICE.txt.',
@@ -238,6 +239,14 @@ export function materials(stage, target, entry) {
   fs.copyFileSync(
     path.join(ROOT, 'packages/ossia-models/src/dettato/NOTICE'),
     path.join(licenses, 'dettato-NOTICE.txt'),
+  );
+  fs.copyFileSync(
+    path.join(ROOT, 'packages/ossia-models/src/scnet/LICENSE.upstream'),
+    path.join(licenses, 'scnet-MIT.txt'),
+  );
+  fs.copyFileSync(
+    path.join(ROOT, 'packages/ossia-models/src/scnet/NOTICE'),
+    path.join(licenses, 'scnet-NOTICE.txt'),
   );
   const copisteria = path.join(licenses, 'copisteria');
   fs.mkdirSync(copisteria, { recursive: true });

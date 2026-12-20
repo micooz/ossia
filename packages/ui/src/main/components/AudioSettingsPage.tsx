@@ -48,6 +48,7 @@ export function AudioSettingsPage({
   piano,
   duet,
   dettato,
+  scnet,
   beatThis,
 }: {
   native: boolean;
@@ -56,6 +57,7 @@ export function AudioSettingsPage({
   piano: ModelControl<MobimmlPianoStatus>;
   duet: ModelControl<AudioBundleStatus>;
   dettato: ModelControl<AudioBundleStatus>;
+  scnet: ModelControl<AudioBundleStatus>;
   beatThis: ModelControl<BeatThisStatus>;
 }) {
   const { t } = useI18n();
@@ -286,6 +288,7 @@ export function AudioSettingsPage({
         </h2>
         <AudioBundleSettings model="duet" native={native} notify={notify} control={duet} />
         <BeatThisSettings native={native} notify={notify} control={beatThis} />
+        <AudioBundleSettings model="scnet" native={native} notify={notify} control={scnet} />
       </div>
     </section>
   );

@@ -2,6 +2,7 @@ use crate::Result;
 use serde::Deserialize;
 use serde_json::Value;
 
+pub(crate) mod audio_separate;
 pub(crate) mod image_enhance;
 mod image_resize;
 mod pdf_page;
@@ -24,6 +25,19 @@ pub enum UtilsArgs {
         output_path: String,
         /// Enabled model variant.
         model: ossia_types::RealEsrganVariant,
+    },
+    /// Separate a WAV audio file into stem WAV files using a local source separation model as an asynchronous job.
+    SeparateAudio {
+        /// Absolute path to a WAV audio file.
+        path: String,
+        /// Absolute path to a directory for stem WAV outputs; existing files are never overwritten.
+        #[serde(rename = "outputDir")]
+        output_dir: String,
+        /// Enabled separation model.
+        model: ossia_types::AudioSeparationModel,
+        /// Stems to output; defaults to ["vocals", "accompaniment"].
+        #[serde(default)]
+        stems: Option<Vec<ossia_types::AudioStem>>,
     },
     /// Enlarge a PNG or JPEG into a new PNG file.
     ResizeImage {
@@ -52,6 +66,7 @@ pub enum UtilsArgs {
 pub(crate) fn run(args: UtilsArgs) -> Result<Value> {
     match args {
         UtilsArgs::EnhanceImage { .. } => Err(crate::invalid("enhance-image requires a job")),
+        UtilsArgs::SeparateAudio { .. } => Err(crate::invalid("separate-audio requires a job")),
         UtilsArgs::ResizeImage {
             path,
             output_path,

@@ -117,6 +117,24 @@
     "description": "Run a local utility selected by action. See the action schema for arguments and the Ossia guide for workflows.",
     "inputSchema": {
       "$defs": {
+        "AudioSeparationModel": {
+          "description": "Local audio source separation model.",
+          "enum": [
+            "scnet"
+          ],
+          "type": "string"
+        },
+        "AudioStem": {
+          "description": "Requested output stem for audio source separation.",
+          "enum": [
+            "vocals",
+            "accompaniment",
+            "drums",
+            "bass",
+            "other"
+          ],
+          "type": "string"
+        },
         "RealEsrganVariant": {
           "description": "Real-ESRGAN model variant.",
           "enum": [
@@ -154,6 +172,46 @@
             "action",
             "path",
             "outputPath",
+            "model"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Separate a WAV audio file into stem WAV files using a local source separation model as an asynchronous job.",
+          "properties": {
+            "action": {
+              "const": "separate-audio",
+              "type": "string"
+            },
+            "model": {
+              "$ref": "#/$defs/AudioSeparationModel",
+              "description": "Enabled separation model."
+            },
+            "outputDir": {
+              "description": "Absolute path to a directory for stem WAV outputs; existing files are never overwritten.",
+              "type": "string"
+            },
+            "path": {
+              "description": "Absolute path to a WAV audio file.",
+              "type": "string"
+            },
+            "stems": {
+              "default": null,
+              "description": "Stems to output; defaults to [\"vocals\", \"accompaniment\"].",
+              "items": {
+                "$ref": "#/$defs/AudioStem"
+              },
+              "type": [
+                "array",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "action",
+            "path",
+            "outputDir",
             "model"
           ],
           "type": "object"

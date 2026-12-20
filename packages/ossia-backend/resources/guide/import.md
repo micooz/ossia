@@ -104,6 +104,14 @@ before extracting a part. Sources below 40 kHz skip drum detection, and
 upsampling cannot recover the missing frequencies. For a known ensemble,
 MuScriptor accepts instrument hints.
 
+For mixed vocal or multi-instrument recordings where isolating vocals or
+accompaniment helps transcription or verification, check `ossia_model_services`
+for a ready `audio_separation` service (such as `scnet`) and run `ossia_utils`
+with `action: "separate-audio"`. It writes 44.1 kHz stereo stem WAV files
+(default `vocals` and `accompaniment`, or individual `drums`, `bass`, `other`
+stems) to `outputDir` without overwriting existing files, which can then be
+transcribed individually or auditioned against the draft score.
+
 For part extraction, verify that the service supports multi-instrument
 transcription and part selection. Apply `midiNotation.partSelection` to the
 transcribed MIDI as above. Supply `audioOptions.instruments` only if the

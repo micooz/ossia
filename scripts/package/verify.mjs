@@ -369,6 +369,8 @@ export function verifyMaterials(resources, entry, commit) {
     'duet-inference-MIT.txt',
     'dettato-Apache-2.0.txt',
     'dettato-NOTICE.txt',
+    'scnet-MIT.txt',
+    'scnet-NOTICE.txt',
   ]) {
     if (!fs.existsSync(path.join(licenses, relative))) {
       throw new Error(`packaged license materials are missing ${relative}`);

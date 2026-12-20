@@ -26,6 +26,9 @@ pub mod realesrgan;
 #[cfg(feature = "local-audio")]
 mod audio;
 
+#[cfg(feature = "local-audio")]
+mod stft;
+
 type Result<T> = std::result::Result<T, ossia_types::AppError>;
 
 /// Local MuScriptor audio transcription adapter.
@@ -47,3 +50,7 @@ pub mod beat_this;
 /// DuET performance MIDI interpretation and score inference.
 #[cfg(feature = "local-audio")]
 pub mod duet;
+
+/// Local SCNet 4-stem music source separation adapter.
+#[cfg(feature = "local-audio")]
+pub mod scnet;

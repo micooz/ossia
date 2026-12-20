@@ -10,11 +10,23 @@ import type { ModelControl } from '../hooks/useModelStatus.ts';
 import { DeleteDownloadButton } from './DeleteDownloadButton.tsx';
 
 const models = {
-  duet: { name: 'DuET', projectUrl: 'https://github.com/wei-zeng98/DuET', license: 'CC BY-NC 4.0' },
+  duet: {
+    name: 'DuET',
+    projectUrl: 'https://github.com/wei-zeng98/DuET',
+    license: 'CC BY-NC 4.0',
+    defaultSource: 'ossia-music/duet-onnx',
+  },
   dettato: {
     name: 'Dettato',
     projectUrl: 'https://github.com/kobimusic/dettato',
     license: 'Apache-2.0',
+    defaultSource: 'ossia-music/dettato-onnx',
+  },
+  scnet: {
+    name: 'SCNet',
+    projectUrl: 'https://github.com/starrytong/SCNet',
+    license: 'MIT',
+    defaultSource: 'ossia-music/scnet-onnx',
   },
 } as const;
 
@@ -29,11 +41,10 @@ export function AudioBundleSettings({
   notify: (message: string, kind?: ToastKind) => void;
   control: ModelControl<AudioBundleStatus>;
 }) {
-  const { name, projectUrl, license } = models[model];
+  const { name, projectUrl, license, defaultSource } = models[model];
   const { t } = useI18n();
   const { status, busy, action } = control;
-  const modelSource =
-    status?.installedSource ?? status?.targetSource ?? `ossia-music/${model}-onnx`;
+  const modelSource = status?.installedSource ?? status?.targetSource ?? defaultSource;
   const modelUrl = `https://huggingface.co/${modelSource}`;
   const lastDownloadError = useRef<string | null>(null);
   const lastCleanupError = useRef<string | null>(null);

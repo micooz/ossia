@@ -10,6 +10,24 @@ pub(super) fn wait_audio(
     model: &str,
     context: &RunContext,
 ) -> Result<ExitStatus> {
+    wait_audio_with_phase(
+        child,
+        log,
+        progress_file,
+        model,
+        "transcribing-audio",
+        context,
+    )
+}
+
+pub(crate) fn wait_audio_with_phase(
+    child: &mut ProcessTree,
+    log: &Path,
+    progress_file: &Path,
+    model: &str,
+    phase: &str,
+    context: &RunContext,
+) -> Result<ExitStatus> {
     let started = std::time::Instant::now();
     crate::diagnostics::event(
         "info",
@@ -42,7 +60,7 @@ pub(super) fn wait_audio(
                         });
                     if valid && last_progress != Some((progress.completed, progress.total)) {
                         context.report_progress(
-                            "transcribing-audio",
+                            phase,
                             Some((progress.completed, progress.total)),
                         );
                         if context.progress().is_some_and(|p| {

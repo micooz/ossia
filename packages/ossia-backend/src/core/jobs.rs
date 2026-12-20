@@ -102,7 +102,7 @@ fn validate_audio_options(
 
 fn job_timeout(work: &Work) -> Duration {
     match work {
-        Work::EnhanceImage { .. } => Duration::from_secs(30 * 60),
+        Work::EnhanceImage { .. } | Work::SeparateAudio { .. } => Duration::from_secs(30 * 60),
         Work::Import(ImportWork { format, .. }) if format.is_omr() || format.is_audio() => {
             Duration::from_secs(30 * 60)
         }
@@ -148,6 +148,39 @@ impl Runtime {
                 path,
                 output_path,
                 model,
+                bytes,
+            },
+            false,
+        )
+    }
+
+    /// Queue audio source separation using an enabled separation model.
+    pub fn separate_audio(
+        &self,
+        path: String,
+        output_dir: String,
+        model: ossia_types::AudioSeparationModel,
+        stems: Option<Vec<ossia_types::AudioStem>>,
+        bytes: Vec<u8>,
+    ) -> Result<Job> {
+        self.available()?;
+        let stems = crate::utils::audio_separate::resolve_stems(stems)?;
+        crate::utils::audio_separate::validate(
+            self.library.home(),
+            &path,
+            &output_dir,
+            model,
+            &stems,
+            &bytes,
+        )?;
+        let job = self.library.create_job("separate-audio", None, None)?;
+        self.enqueue(
+            job,
+            Work::SeparateAudio {
+                path,
+                output_dir,
+                model,
+                stems,
                 bytes,
             },
             false,

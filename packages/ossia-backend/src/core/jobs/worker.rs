@@ -48,6 +48,21 @@ impl Runtime {
                     &bytes,
                     &task.context,
                 ),
+                Work::SeparateAudio {
+                    path,
+                    output_dir,
+                    model,
+                    stems,
+                    bytes,
+                } => crate::utils::audio_separate::run(
+                    self.library.home(),
+                    &path,
+                    &output_dir,
+                    model,
+                    &stems,
+                    &bytes,
+                    &task.context,
+                ),
                 Work::Check => unreachable!(),
                 Work::Evidence => {
                     let snapshot = self

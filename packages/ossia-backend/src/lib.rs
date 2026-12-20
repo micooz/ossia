@@ -5,7 +5,7 @@ mod models;
 pub mod sounds;
 pub use models::{
     audio_models, audiveris, beat_this, copisteria, dependency_updates, dettato, duet, homr,
-    mobimml_piano, model_lease, model_paths, muscriptor, ocr_data, realesrgan,
+    mobimml_piano, model_lease, model_paths, muscriptor, ocr_data, realesrgan, scnet,
 };
 mod agent;
 pub(crate) use agent::{agent_response, guide};

@@ -1,6 +1,6 @@
 mod audio;
 pub(super) mod model_services;
-mod worker;
+pub(crate) mod worker;
 use crate::runtime::web_access::WebAccess;
 use crate::*;
 use ossia_engine::{CompileOptions, RunContext};

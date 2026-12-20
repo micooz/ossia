@@ -200,6 +200,16 @@ pub(crate) async fn management_dettato_status(
         .map_err(storage)?
 }
 
+#[tauri::command]
+pub(crate) async fn management_scnet_status(
+    state: tauri::State<'_, Management>,
+) -> Result<ossia_types::AudioBundleStatus> {
+    let state = state.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || state.models.scnet.status(&config(&state)?.home))
+        .await
+        .map_err(storage)?
+}
+
 async fn set_audio_bundle_enabled(
     state: &Management,
     manager: audio_bundle::Manager,
@@ -284,5 +294,29 @@ pub(crate) async fn management_dettato_update(state: tauri::State<'_, Management
 #[tauri::command]
 pub(crate) async fn management_dettato_cancel(state: tauri::State<'_, Management>) -> Result<()> {
     state.models.dettato.cancel();
+    Ok(())
+}
+
+#[tauri::command]
+pub(crate) async fn management_scnet_set_enabled(
+    state: tauri::State<'_, Management>,
+    enabled: bool,
+) -> Result<()> {
+    set_audio_bundle_enabled(&state, state.models.scnet.clone(), enabled).await
+}
+
+#[tauri::command]
+pub(crate) async fn management_scnet_delete(state: tauri::State<'_, Management>) -> Result<()> {
+    state.models.scnet.delete(&config(&state)?.home).await
+}
+
+#[tauri::command]
+pub(crate) async fn management_scnet_update(state: tauri::State<'_, Management>) -> Result<()> {
+    update_audio_bundle(config(&state)?.home, state.models.scnet.clone()).await
+}
+
+#[tauri::command]
+pub(crate) async fn management_scnet_cancel(state: tauri::State<'_, Management>) -> Result<()> {
+    state.models.scnet.cancel();
     Ok(())
 }

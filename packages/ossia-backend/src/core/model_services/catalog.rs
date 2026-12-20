@@ -52,6 +52,7 @@ pub(crate) fn catalog(home: &Path, args: CatalogArgs) -> Result<Vec<Value>> {
     ];
     all.mobimml_piano_enabled = true;
     all.dettato_enabled = true;
+    all.scnet_enabled = true;
     all.ossia_omr_enabled = Some(true);
     all.ossia_omr_provider = OssiaOmrProvider::Ossia;
     let mut services = list_with_preferences(home, None, None, &all)?;
@@ -126,7 +127,7 @@ pub(crate) fn catalog(home: &Path, args: CatalogArgs) -> Result<Vec<Value>> {
             _ => crate::audio_models::supported(),
         };
         let settings = if id.starts_with("muscriptor-")
-            || matches!(id, "mobimml-piano" | "dettato" | "beat-this" | "duet")
+            || matches!(id, "mobimml-piano" | "dettato" | "scnet" | "beat-this" | "duet")
         {
             "audio"
         } else {
@@ -209,6 +210,7 @@ fn has_installation_directory(home: &Path, id: &str) -> bool {
         "beat-this" => home.join("models/audio/beat-this"),
         "duet" => home.join("models/audio/duet"),
         "dettato" => home.join("models/audio/dettato"),
+        "scnet" => home.join("models/audio/scnet"),
         "mobimml-piano" => home.join("models/audio/mobimml-piano"),
         _ if id.starts_with("muscriptor-") => {
             return muscriptor_variant(id).is_some_and(|v| {
@@ -236,6 +238,7 @@ fn has_complete_files(home: &Path, id: &str) -> bool {
         "beat-this" => crate::beat_this::installed_release(home).is_some(),
         "duet" => crate::duet::installed_release(home).is_some(),
         "dettato" => crate::dettato::installed_release(home).is_some(),
+        "scnet" => crate::scnet::installed_release(home).is_some(),
         "mobimml-piano" => crate::mobimml_piano::installed_release(home).is_some(),
         "realesrgan-x2-fp32" => {
             crate::realesrgan::installed_release(home, ossia_types::RealEsrganVariant::Fp32)
@@ -290,6 +293,13 @@ fn details(home: &Path, id: &str, verified: Option<bool>) -> Value {
             "Apache-2.0 code and weights",
             Some("Some training data for grouping and drums carries non-commercial terms. Review the upstream model cards for your use."),
             Some("https://github.com/kobimusic/dettato#licence"),
+        ),
+        "scnet" => (
+            "Separates WAV audio into vocals, accompaniment, drums, bass and other stem WAV files via ossia_utils separate-audio.",
+            "Trained on 44.1 kHz stereo mixes; outputs 44.1 kHz stereo WAV stems. Separation artifacts or bleed can still occur in dense mixes; audition stems before transcribing. WAV input is limited to 128 MiB and 30 minutes.",
+            "MIT code and weights",
+            Some("Trained on MUSDB18-HQ; review upstream model card terms for your use."),
+            Some("https://huggingface.co/ossia-music/scnet-onnx"),
         ),
         "mobimml-piano" => (
             "Transcribes solo piano audio to MIDI notes, velocity and sustain pedal events.",
@@ -349,6 +359,11 @@ fn details(home: &Path, id: &str, verified: Option<bool>) -> Value {
             crate::dettato::installed_release(home).map(|r| r.revision),
             Some(crate::dettato::target().revision),
             Some(crate::dettato::target().files.iter().map(|f| f.1).sum()),
+        ),
+        "scnet" => (
+            crate::scnet::installed_release(home).map(|r| r.revision),
+            Some(crate::scnet::target().revision),
+            Some(crate::scnet::target().files.iter().map(|f| f.1).sum()),
         ),
         "mobimml-piano" => (
             crate::mobimml_piano::installed_release(home).map(|r| r.revision),

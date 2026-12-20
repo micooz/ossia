@@ -467,6 +467,7 @@ test('background checks leave room for other IPC and skip queued reads on a hidd
         'management_muscriptor_status',
         'management_mobimml_piano_status',
         'management_dettato_status',
+        'management_scnet_status',
         'management_duet_status',
         'management_beat_this_status',
       ].includes(name),

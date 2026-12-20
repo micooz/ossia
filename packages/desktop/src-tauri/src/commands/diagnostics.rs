@@ -123,6 +123,7 @@ fn inventory(config: &Config, models: &Installers) -> Result<Value> {
     single!("beat-this", beat_this);
     single!("duet", duet);
     single!("dettato", dettato);
+    single!("scnet", scnet);
     single!("copisteria", copisteria);
     single!("homr", homr);
     Ok(Value::Array(items))

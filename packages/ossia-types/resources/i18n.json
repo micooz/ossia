@@ -7,6 +7,10 @@
     "zh-CN": "多乐器音频转写模型，音频采样率达到 40 kHz 时可识别鼓组。",
     "en-US": "A multi-instrument audio transcription model. Drum detection requires a sample rate of at least 40 kHz."
   },
+  "scnetDescription": {
+    "zh-CN": "多轨声音分离模型，可将音频分离为人声、伴奏、鼓、贝斯与其他乐器 WAV 文件。",
+    "en-US": "A multi-stem audio separation model that isolates vocals, accompaniment, drums, bass and other instruments as WAV files."
+  },
   "duetDescription": {
     "zh-CN": "钢琴 MIDI 转写模型，用于将钢琴 MIDI 转写为可读 MusicXML 乐谱。",
     "en-US": "A piano MIDI transcription model that converts piano MIDI into readable MusicXML scores."

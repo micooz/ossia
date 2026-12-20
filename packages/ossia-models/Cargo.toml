@@ -73,3 +73,8 @@ required-features = ["copisteria"]
 name = "dettato_native"
 path = "tests/dettato/native.rs"
 required-features = ["local-audio"]
+
+[[test]]
+name = "scnet_native"
+path = "tests/scnet/native.rs"
+required-features = ["local-audio"]

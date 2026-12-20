@@ -112,6 +112,8 @@ fn main() {
         MobimmlPianoStatus,
         BeatThisStatus,
         AudioBundleStatus,
+        AudioSeparationModel,
+        AudioStem,
         MuscriptorModelStatus,
         MuscriptorVariant,
         RealEsrganVariant,

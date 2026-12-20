@@ -8,6 +8,13 @@ pub(crate) enum Work {
         model: ossia_types::RealEsrganVariant,
         bytes: Vec<u8>,
     },
+    SeparateAudio {
+        path: String,
+        output_dir: String,
+        model: ossia_types::AudioSeparationModel,
+        stems: Vec<ossia_types::AudioStem>,
+        bytes: Vec<u8>,
+    },
     Check,
     Evidence,
     VersionRender(DocumentId, VersionId),

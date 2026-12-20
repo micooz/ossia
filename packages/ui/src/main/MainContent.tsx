@@ -93,6 +93,7 @@ export function MainContent({ native, preferences, setPreferences, notify }: Mai
     'management_dettato_status',
     notify,
   );
+  const scnet = useModelStatus<AudioBundleStatus>(audioActive, 'management_scnet_status', notify);
   const muscriptor = useModelStatus<MuscriptorInstallStatus>(
     audioActive,
     'management_muscriptor_status',
@@ -912,6 +913,7 @@ export function MainContent({ native, preferences, setPreferences, notify }: Mai
               piano={piano}
               duet={duet}
               dettato={dettato}
+              scnet={scnet}
               beatThis={beatThis}
             />
           )}

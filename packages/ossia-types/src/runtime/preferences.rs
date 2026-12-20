@@ -132,6 +132,9 @@ pub struct UiPreferences {
     /// Enable automatic multi-instrument transcription with Dettato.
     #[serde(default)]
     pub dettato_enabled: bool,
+    /// Enable local 4-stem audio source separation with SCNet.
+    #[serde(default)]
+    pub scnet_enabled: bool,
     #[serde(default)]
     pub audiveris_languages: Vec<AudiverisLanguage>,
     /// None denotes preferences saved before the explicit OMR switch existed.
@@ -189,6 +192,7 @@ impl Default for UiPreferences {
             beat_this_enabled: false,
             duet_enabled: false,
             dettato_enabled: false,
+            scnet_enabled: false,
             audiveris_languages: Vec::new(),
             ossia_omr_enabled: Some(false),
             ossia_omr_url: None,

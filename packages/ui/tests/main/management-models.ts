@@ -68,6 +68,13 @@ export function createModelBridge(preferences: ManagementPreferences) {
     descriptionKey: 'dettatoDescription',
     sizeBytes: 182369667,
   };
+  const scnet = {
+    ...duet,
+    recommended: false,
+    descriptionKey: 'scnetDescription',
+    sizeBytes: 12900277,
+    targetSource: 'ossia-music/scnet-onnx',
+  };
   const copisteria = {
     descriptionKey: 'copisteriaDescription',
     supported: true,
@@ -208,6 +215,18 @@ export function createModelBridge(preferences: ManagementPreferences) {
       if (command === 'management_dettato_delete') {
         dettato.enabled = false;
         dettato.installed = false;
+        return null;
+      }
+      if (command === 'management_scnet_status') return { ...scnet };
+      if (command === 'management_scnet_set_enabled') {
+        scnet.enabled = Boolean(args?.enabled);
+        scnet.downloading = scnet.enabled && !scnet.installed;
+        scnet.progress = scnet.downloading ? 40 : 0;
+        return null;
+      }
+      if (command === 'management_scnet_delete') {
+        scnet.enabled = false;
+        scnet.installed = false;
         return null;
       }
       if (command === 'management_beat_this_set_enabled') {

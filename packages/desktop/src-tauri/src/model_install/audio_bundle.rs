@@ -13,6 +13,7 @@ use ossia_types::{DependencyDescriptionKey, UiPreferences};
 pub(crate) enum Model {
     Duet,
     Dettato,
+    Scnet,
 }
 
 impl Model {
@@ -20,6 +21,7 @@ impl Model {
         match self {
             Self::Duet => ossia_backend::duet::BUNDLE,
             Self::Dettato => ossia_backend::dettato::BUNDLE,
+            Self::Scnet => ossia_backend::scnet::BUNDLE,
         }
     }
 
@@ -27,6 +29,7 @@ impl Model {
         match self {
             Self::Duet => &mut prefs.duet_enabled,
             Self::Dettato => &mut prefs.dettato_enabled,
+            Self::Scnet => &mut prefs.scnet_enabled,
         }
     }
 
@@ -34,15 +37,18 @@ impl Model {
         match self {
             Self::Duet => DependencyDescriptionKey::DuetDescription,
             Self::Dettato => DependencyDescriptionKey::DettatoDescription,
+            Self::Scnet => DependencyDescriptionKey::ScnetDescription,
         }
     }
 
     fn lock(self) -> &'static tokio::sync::Mutex<()> {
         static DUET: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
         static DETTATO: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+        static SCNET: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
         match self {
             Self::Duet => &DUET,
             Self::Dettato => &DETTATO,
+            Self::Scnet => &SCNET,
         }
     }
 }

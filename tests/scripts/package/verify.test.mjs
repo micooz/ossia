@@ -146,6 +146,8 @@ test('installed materials identify the matching source and build', () => {
       'duet-inference-MIT.txt',
       'dettato-Apache-2.0.txt',
       'dettato-NOTICE.txt',
+      'scnet-MIT.txt',
+      'scnet-NOTICE.txt',
     ]) {
       fs.writeFileSync(path.join(licenses, file), 'notice');
     }
