@@ -153,11 +153,6 @@ export function ScoreView({
     penColor,
     stylusOnly,
   );
-  const displayedLoop = loop?.preview ?? loop?.range;
-  const locatedPlayhead =
-    displayedLoop && playhead && (loop?.preview || !playheadElementIds.size)
-      ? { span: displayedLoop.first, x: displayedLoop.first.x0 }
-      : lastPlayhead;
   const [drawingPointer, setDrawingPointer] = useState<{ x: number; y: number } | null>(null);
   const { active, clearSession } = drawingInput;
   useLayoutEffect(() => {
@@ -336,6 +331,16 @@ export function ScoreView({
     panBy,
     canPlay && !canAnnotate,
   );
+  const displayedLoop = loop?.preview ?? loop?.range;
+  const firstLoopRow = displayedLoop
+    ? looping.regions
+        .get(displayedLoop.first.page)
+        ?.find((row) => row.first && row.system === displayedLoop.first.systemIndex)
+    : undefined;
+  const locatedPlayhead =
+    displayedLoop && playhead && (loop?.preview || !playheadElementIds.size)
+      ? { span: displayedLoop.first, x: firstLoopRow?.x0 ?? displayedLoop.first.x0 }
+      : lastPlayhead;
   // The performance clock keeps advancing at a written repeat. Follow the
   // printed destination only at a jump or a system change, leaving pans intact.
   const followSpans = useMemo(() => {

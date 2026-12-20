@@ -365,6 +365,182 @@ test('previewing a new loop moves the playhead to its first measure', async ({ c
   await expect(page.locator('.score-playhead')).toHaveAttribute('x1', '50');
 });
 
+test('anchor-only pages use full engraved staff bounds for upper and lower staff loops', async ({
+  context,
+}) => {
+  const timeline = playback([measureSpan(1, 0, 1, 22, 50), measureSpan(2, 1, 2, 55, 80)]);
+  timeline.systems.forEach((span) => {
+    span.y0 = 18;
+    span.y1 = 56;
+  });
+  const upper = positionedNote('first', 22, 21, 60);
+  const lower = positionedNote('second', 55, 52, 48);
+  lower.region.staffIndex = 1;
+  timeline.groups.push({
+    ...timeline.groups[0]!,
+    elementIds: ['second'],
+    partId: 'lower',
+    pitches: [48],
+    staffIndex: 1,
+  });
+  timeline.notes.push({ ...timeline.notes[0]!, partId: 'lower', pitch: 48 });
+  timeline.parts.push({ id: 'lower', name: 'Left', instrument: 'piano' });
+  const layout = geometry([upper, lower], undefined, 1);
+  layout.pages[0]!.regions = [];
+  layout.pages[0]!.staves = [
+    { systemIndex: 0, staffIndex: 0, bounds: { x0: 8, y0: 20, x1: 80, y1: 24 } },
+    { systemIndex: 0, staffIndex: 1, bounds: { x0: 8, y0: 50, x1: 80, y1: 54 } },
+  ];
+  await mockScoreRuntime(context, {
+    elements: [upper, lower],
+    pageCount: 1,
+    playback: timeline,
+    svg,
+  });
+  await context.route('**/api/v1/renders/*/geometry', (route) => route.fulfill({ json: layout }));
+  const page = await context.newPage();
+  await page.goto('/scores?documentId=' + firstId);
+  await expect(page.locator('.score-image')).toHaveCount(1);
+  await page.locator('.score-loop-toggle').click();
+
+  const upperStart = await point(page, 30, 0, 22);
+  const upperEnd = await point(page, 60, 0, 22);
+  await page.mouse.click(upperStart.x, upperStart.y);
+  await page.mouse.click(upperEnd.x, upperEnd.y);
+  await expect(page.locator('.score-loop rect')).toHaveAttribute('y', '18.8');
+  expect(Number(await page.locator('.score-loop rect').getAttribute('height'))).toBeCloseTo(6.4, 5);
+
+  const lowerStart = await point(page, 30, 0, 52);
+  const lowerEnd = await point(page, 60, 0, 52);
+  await page.mouse.click(lowerStart.x, lowerStart.y);
+  await page.mouse.click(lowerEnd.x, lowerEnd.y);
+  await expect(page.locator('.score-loop rect')).toHaveAttribute('y', '48.8');
+  expect(Number(await page.locator('.score-loop rect').getAttribute('height'))).toBeCloseTo(6.4, 5);
+});
+
+test('element fallback aggregates every core element on a staff when staff bounds are absent', async ({
+  context,
+}) => {
+  const timeline = playback([measureSpan(1, 0, 1, 10, 50), measureSpan(2, 1, 2, 50, 80)]);
+  timeline.systems.forEach((span) => (span.y1 = 66));
+  const upper = positionedNote('first', 30, 24, 60);
+  const lowerHigh = positionedNote('second', 30, 50, 52);
+  lowerHigh.region.staffIndex = 1;
+  const lowerLow = positionedNote('third', 60, 56, 45);
+  lowerLow.region.staffIndex = 1;
+  timeline.groups.push({
+    ...timeline.groups[0]!,
+    elementIds: ['second'],
+    partId: 'lower',
+    pitches: [52],
+    staffIndex: 1,
+  });
+  timeline.notes.push({ ...timeline.notes[0]!, partId: 'lower', pitch: 52 });
+  timeline.parts.push({ id: 'lower', name: 'Left', instrument: 'piano' });
+  const layout = geometry([upper, lowerHigh, lowerLow], undefined, 1);
+  layout.pages[0]!.regions = [];
+  await mockScoreRuntime(context, {
+    elements: [upper, lowerHigh, lowerLow],
+    pageCount: 1,
+    playback: timeline,
+    svg,
+  });
+  await context.route('**/api/v1/renders/*/geometry', (route) => route.fulfill({ json: layout }));
+  const page = await context.newPage();
+  await page.goto('/scores?documentId=' + firstId);
+  await expect(page.locator('.score-image')).toHaveCount(1);
+  await page.locator('.score-loop-toggle').click();
+  const first = await point(page, 31, 0, 54);
+  const last = await point(page, 61, 0, 54);
+  await page.mouse.click(first.x, first.y);
+  await page.mouse.click(last.x, last.y);
+  await expect(page.locator('.score-loop rect')).toHaveAttribute('y', '47.6');
+  expect(Number(await page.locator('.score-loop rect').getAttribute('height'))).toBeCloseTo(
+    12.8,
+    5,
+  );
+});
+
+test('previewing a new loop aligns the playhead with the engraved measure boundary', async ({
+  context,
+}) => {
+  const timeline = playback([measureSpan(1, 0, 1, 24, 50), measureSpan(2, 1, 2, 56, 80)]);
+  const layout = geometry(
+    [positionedNote('first', 24, 24, 60), positionedNote('second', 56, 24, 67)],
+    undefined,
+    1,
+  );
+  layout.pages[0]!.regions = [
+    {
+      locator: { staffIndex: 0, measureStart: 1, measureEnd: 1, voice: null },
+      systemIndex: 0,
+      bounds: { x0: 20, x1: 50, y0: 20, y1: 30 },
+    },
+    {
+      locator: { staffIndex: 0, measureStart: 2, measureEnd: 2, voice: null },
+      systemIndex: 0,
+      bounds: { x0: 50, x1: 80, y0: 20, y1: 30 },
+    },
+  ];
+  await mockScoreRuntime(context, {
+    elements: layout.pages[0]!.elements,
+    pageCount: 1,
+    playback: timeline,
+    svg,
+  });
+  await context.route('**/api/v1/renders/*/geometry', (route) => route.fulfill({ json: layout }));
+  const page = await context.newPage();
+  await page.goto('/scores?documentId=' + firstId);
+  await expect(page.locator('.score-image')).toHaveCount(1);
+  await page.locator('.score-loop-toggle').click();
+
+  const first = await point(page, 30);
+  await page.mouse.click(first.x, first.y);
+  await page.mouse.click(first.x, first.y);
+  await expect(page.locator('.score-loop rect')).toHaveAttribute('x', '20');
+
+  const second = await point(page, 60);
+  await page.mouse.click(second.x, second.y);
+  await expect(page.locator('.score-loop rect')).toHaveAttribute('x', '50');
+  await expect(page.locator('.score-playhead')).toHaveAttribute('x1', '50');
+});
+
+test('degraded pages without measure regions exclude leading clefs and time signatures', async ({
+  context,
+}) => {
+  const timeline = playback([measureSpan(1, 0, 1, 8, 50), measureSpan(2, 1, 2, 55, 80)]);
+  const clef = positionedNote('clef', 9, 20, 0);
+  clef.region.elementKind = 'Clef';
+  clef.bounds = { x0: 9, y0: 19, x1: 12, y1: 27 };
+  const timeSig = positionedNote('time', 15, 20, 0);
+  timeSig.region.elementKind = 'TimeSignature';
+  timeSig.bounds = { x0: 15, y0: 20, x1: 17, y1: 24 };
+  const restElement = positionedNote('first', 25, 22, 0);
+  restElement.region.elementKind = 'Rest';
+  const layout = geometry(
+    [clef, timeSig, restElement, positionedNote('second', 55, 24, 67)],
+    undefined,
+    1,
+  );
+  layout.pages[0]!.regions = [];
+  await mockScoreRuntime(context, {
+    elements: layout.pages[0]!.elements,
+    pageCount: 1,
+    playback: timeline,
+    svg,
+  });
+  await context.route('**/api/v1/renders/*/geometry', (route) => route.fulfill({ json: layout }));
+  const page = await context.newPage();
+  await page.goto('/scores?documentId=' + firstId);
+  await expect(page.locator('.score-image')).toHaveCount(1);
+  await page.locator('.score-loop-toggle').click();
+
+  const first = await point(page, 30);
+  await page.mouse.click(first.x, first.y);
+  await page.mouse.click(first.x, first.y);
+  await expect(page.locator('.score-loop rect')).toHaveAttribute('x', '21');
+});
+
 test('redrawing a full loop from its bracket keeps only the two inner staves after reload', async ({
   page,
   context,

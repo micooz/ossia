@@ -18,6 +18,18 @@ type Drag = {
   frame?: number;
 };
 
+const CORE_STAFF_KINDS = new Set([
+  'Clef',
+  'KeySignature',
+  'TimeSignature',
+  'NoteHead',
+  'TabNoteHead',
+  'Rest',
+  'MultiMeasureRest',
+]);
+const PREFIX_KINDS = new Set(['Clef', 'KeySignature', 'TimeSignature']);
+const RHYTHMIC_KINDS = new Set(['NoteHead', 'TabNoteHead', 'Rest', 'MultiMeasureRest']);
+
 /** Use engraved measure edges where available. The playback span can start at the first note. */
 function barsForPage(page: GeometryPage, systems: Measure[]) {
   // Each printed bar has one hit target, even when the performance revisits it.
@@ -55,14 +67,36 @@ function barsForPage(page: GeometryPage, systems: Measure[]) {
   for (const { systemIndex, locator, bounds } of page.regions)
     addBand(bands, systemIndex, locator.staffIndex, bounds);
 
-  // Anchor-only pages omit measure regions when source measures are ambiguous.
-  // Element geometry still carries reliable system and staff ownership, so use it
-  // to keep staff-only loop selection available in that degraded layout mode.
+  // Anchor-only pages omit measure regions, but still carry engraved staff bounds.
+  const staffBands = new Map<number, Map<number, { y0: number; y1: number }>>();
+  for (const { systemIndex, staffIndex, bounds } of page.staves ?? [])
+    addBand(staffBands, systemIndex, staffIndex, bounds);
+  for (const [systemIndex, staves] of staffBands) {
+    for (const [staffIndex, bounds] of staves) {
+      if (!bands.get(systemIndex)?.has(staffIndex)) addBand(bands, systemIndex, staffIndex, bounds);
+    }
+  }
+
+  // Keep staff-only selection available if both measure regions and staff bounds are absent.
+  const coreBands = new Map<number, Map<number, { y0: number; y1: number }>>();
+  const fallbackBands = new Map<number, Map<number, { y0: number; y1: number }>>();
   for (const element of page.elements) {
     if (element.systemIndex === null) continue;
     const staffIndex = element.region.staffIndex;
     if (staffIndex === null || bands.get(element.systemIndex)?.has(staffIndex)) continue;
-    addBand(bands, element.systemIndex, staffIndex, element.bounds);
+    if (element.region.elementKind && CORE_STAFF_KINDS.has(element.region.elementKind))
+      addBand(coreBands, element.systemIndex, staffIndex, element.bounds);
+    addBand(fallbackBands, element.systemIndex, staffIndex, element.bounds);
+  }
+  for (const [systemIndex, staves] of fallbackBands) {
+    for (const [staffIndex, bounds] of staves) {
+      addBand(
+        bands,
+        systemIndex,
+        staffIndex,
+        coreBands.get(systemIndex)?.get(staffIndex) ?? bounds,
+      );
+    }
   }
 
   for (const staves of bands.values()) {
@@ -72,21 +106,70 @@ function barsForPage(page: GeometryPage, systems: Measure[]) {
     }
   }
   return bars.map((span, i) => {
-    const region = page.regions.find(
-      (r) =>
+    let regionX0 = Infinity;
+    let regionX1 = -Infinity;
+    for (const r of page.regions) {
+      if (
         r.systemIndex === span.systemIndex &&
         r.locator.measureStart === span.measureStart &&
         r.locator.measureEnd === span.measureEnd &&
-        r.bounds.x0 <= span.x0 &&
-        r.bounds.x1 <= span.x1 + 0.5,
-    );
+        r.bounds.x0 < span.x1 &&
+        r.bounds.x1 <= span.x1 + 0.5
+      ) {
+        regionX0 = Math.min(regionX0, r.bounds.x0);
+        regionX1 = Math.max(regionX1, r.bounds.x1);
+      }
+    }
     const previous = bars[i - 1];
-    const x0 =
-      region?.bounds.x0 ??
-      (previous?.systemIndex === span.systemIndex && previous.x1 <= span.x0
-        ? previous.x1
-        : span.x0);
-    return { span, x0, x1: region?.bounds.x1 ?? span.x1, bands: bands.get(span.systemIndex) };
+    let x0: number;
+    if (Number.isFinite(regionX0)) {
+      x0 = regionX0;
+    } else if (previous?.systemIndex === span.systemIndex && previous.x1 <= span.x0) {
+      x0 = previous.x1;
+    } else {
+      x0 = span.x0;
+      // On degraded pages without measure regions, exclude leading clefs/signatures on rest bars.
+      let prefixEnd = -Infinity;
+      for (const element of page.elements) {
+        if (
+          element.systemIndex !== span.systemIndex ||
+          !element.region.elementKind ||
+          !PREFIX_KINDS.has(element.region.elementKind) ||
+          element.bounds.x0 < x0 - 1 ||
+          element.bounds.x1 >= span.x1
+        )
+          continue;
+        const precededByMusic = page.elements.some(
+          (other) =>
+            other.systemIndex === span.systemIndex &&
+            other.region.elementKind !== null &&
+            RHYTHMIC_KINDS.has(other.region.elementKind) &&
+            other.bounds.x0 >= x0 &&
+            other.bounds.x0 < element.bounds.x0,
+        );
+        if (!precededByMusic) prefixEnd = Math.max(prefixEnd, element.bounds.x1);
+      }
+      if (Number.isFinite(prefixEnd) && prefixEnd > x0) {
+        let firstMusic = Infinity;
+        for (const element of page.elements) {
+          if (
+            element.systemIndex === span.systemIndex &&
+            element.region.elementKind !== null &&
+            RHYTHMIC_KINDS.has(element.region.elementKind) &&
+            element.bounds.x0 >= prefixEnd &&
+            element.bounds.x0 < span.x1
+          )
+            firstMusic = Math.min(firstMusic, element.bounds.x0);
+        }
+        x0 = Number.isFinite(firstMusic) ? (prefixEnd + firstMusic) / 2 : prefixEnd;
+      }
+    }
+    return {
+      span,
+      x0,
+      x1: Number.isFinite(regionX1) ? regionX1 : span.x1,
+      bands: bands.get(span.systemIndex),
+    };
   });
 }
 
@@ -132,7 +215,8 @@ export function useLoopGesture(
           const previous = rows.at(-1);
           if (previous && previous.system === span.systemIndex && x0 >= previous.x0) {
             previous.x1 = x1;
-            previous.last = span === selected.last;
+            previous.first ||= span === selected.first;
+            previous.last ||= span === selected.last;
           } else
             rows.push({
               x0,
