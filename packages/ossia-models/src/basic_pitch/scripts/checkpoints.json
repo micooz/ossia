@@ -1,0 +1,12 @@
+{
+  "repository": "https://github.com/spotify/basic-pitch",
+  "commit": "fa5997af0a8210982619003269994a1be25eddf3",
+  "license": "Apache-2.0",
+  "model": {
+    "file": "nmp.onnx",
+    "upstream_path": "basic_pitch/saved_models/icassp_2022/nmp.onnx",
+    "url": "https://raw.githubusercontent.com/spotify/basic-pitch/fa5997af0a8210982619003269994a1be25eddf3/basic_pitch/saved_models/icassp_2022/nmp.onnx",
+    "size_bytes": 230444,
+    "sha256": "2c3c1d144bfa61ad236e92e169c13535c880469a12a047d4e73451f2c059a0ec"
+  }
+}

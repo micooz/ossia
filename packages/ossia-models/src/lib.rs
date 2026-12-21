@@ -58,3 +58,7 @@ pub mod scnet;
 /// Local Transkun v2 piano audio transcription adapter.
 #[cfg(feature = "local-audio")]
 pub mod transkun;
+
+/// Local Spotify Basic Pitch general-purpose audio transcription adapter.
+#[cfg(feature = "local-audio")]
+pub mod basic_pitch;

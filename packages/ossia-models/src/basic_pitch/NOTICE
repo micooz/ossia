@@ -1,0 +1,13 @@
+Basic Pitch (A Lightweight Instrument-Agnostic Model for Polyphonic Note Transcription and Multipitch Estimation)
+Copyright 2022 Spotify AB
+
+This product includes an inference adapter and polyphonic note decoder derived
+from Spotify Basic Pitch (https://github.com/spotify/basic-pitch, ICASSP 2022),
+licensed under the Apache License, Version 2.0; see LICENSE.upstream.
+
+The separately downloaded ONNX model weights (`nmp.onnx`) are mirrored
+byte-for-byte from the official `spotify/basic-pitch` repository
+(commit `fa5997af0a8210982619003269994a1be25eddf3`,
+`basic_pitch/saved_models/icassp_2022/nmp.onnx`, Apache-2.0) and hosted at
+https://huggingface.co/ossia-music/basic-pitch-onnx with verification scripts
+under `packages/ossia-models/src/basic_pitch/scripts/`.

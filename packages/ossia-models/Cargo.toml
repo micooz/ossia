@@ -83,3 +83,8 @@ required-features = ["local-audio"]
 name = "transkun_native"
 path = "tests/transkun/native.rs"
 required-features = ["local-audio"]
+
+[[test]]
+name = "basic_pitch_native"
+path = "tests/basic_pitch/native.rs"
+required-features = ["local-audio"]
