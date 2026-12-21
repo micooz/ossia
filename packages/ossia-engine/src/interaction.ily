@@ -374,4 +374,12 @@ afterGrace =
             voices))
         (set! timestep '())))))
 
-\layout { \context { \Score \consists #ossia-engraver } }
+\layout {
+  \context { \Score \consists #ossia-engraver }
+  \context {
+    \Voice
+    \override TupletNumber.avoid-slur = #'outside
+    \override TupletNumber.slur-padding = #0.5
+    \override TupletNumber.whiteout = ##t
+  }
+}
