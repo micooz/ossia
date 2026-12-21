@@ -1,4 +1,6 @@
-use super::events::{ticks, Duration, Event, Fraction, Id, RawNote, RawSound, Sound, Tick};
+use super::events::{
+    ticks, Duration, Event, Fraction, Id, RawNote, RawSound, RawTuplet, Sound, Tick,
+};
 use super::tablature::{positions, TabPosition};
 use super::{invalid_events, Result};
 use crate::marks::{add_articulation, Mark};
@@ -157,6 +159,33 @@ pub(super) fn build_voice(
         frames.entry((event.time, grace)).or_default().push(event);
     }
 
+    let has_written = events
+        .iter()
+        .any(|e| matches!(e.kind.as_str(), "note" | "rest" | "measure-rest"));
+    let mut written_times = Vec::new();
+    let mut tuplet_ranges = Vec::new();
+    if has_written {
+        for &event in events {
+            match event.kind.as_str() {
+                "note" | "rest" | "measure-rest" if event.grace == 0 => {
+                    written_times.push(event.time);
+                }
+                "tuplet" => {
+                    if let Ok(RawTuplet(_, _, length, _)) = event.fields::<RawTuplet>() {
+                        if let Ok(len) = ticks(length, scale) {
+                            if let Some(end) = event.time.checked_add(len).filter(|_| len > 0) {
+                                tuplet_ranges.push((event.time, end));
+                            }
+                        }
+                    }
+                }
+                _ => {}
+            }
+        }
+        written_times.sort_unstable();
+        written_times.dedup();
+    }
+
     let mut voice = Voice::default();
     let mut slurs = Slurs::new(source, recover);
     let mut pending_ties = Vec::new();
@@ -270,21 +299,53 @@ pub(super) fn build_voice(
                 _ => {}
             }
         }
-        // MusicXML needs a note or rest to carry a grace group. Materialize
-        // only an explicit skip in the same voice, never an inferred gap.
-        if grace == 0 && note.is_none() && voice.graces.contains_key(&time) {
-            for &skip in frame.iter().filter(|e| e.kind == "skip") {
-                let (written,): (Duration,) = skip.fields()?;
-                if written.0 .0 <= 0 {
-                    continue;
+        // MusicXML needs a note or rest to carry a grace group, and <forward>
+        // carries no <time-modification>, so scaled/tuplet skips must also
+        // materialize as hidden rests instead of breaking surrounding tuplets.
+        if grace == 0 && note.is_none() {
+            let needs_grace_carrier = voice.graces.contains_key(&time);
+            let inside_tuplet = tuplet_ranges
+                .iter()
+                .any(|&(start, end)| start <= time && time < end);
+            if needs_grace_carrier || has_written {
+                let mut skips = frame.iter().copied().filter(|e| e.kind == "skip");
+                if needs_grace_carrier {
+                    for skip in skips {
+                        let (written,): (Duration,) = skip.fields()?;
+                        if written.0 .0 <= 0 {
+                            continue;
+                        }
+                        if note.is_some() {
+                            return Err(skip.fail(source, "ambiguous skips after grace notes"));
+                        }
+                        let mut rest = Note::new(ticks(written.0, scale)?, written, false);
+                        rest.hidden_rest = true;
+                        note = Some(rest);
+                        representative = Some(skip);
+                    }
+                } else if let (Some(skip), None) = (skips.next(), skips.next()) {
+                    let (written,): (Duration,) = skip.fields()?;
+                    let non_dyadic = !crate::measures::is_dyadic(written.0 .0, written.0 .1);
+                    if written.0 .0 > 0
+                        && (inside_tuplet || non_dyadic)
+                        && (-3..=10).contains(&written.1)
+                        && written.2 <= 8
+                    {
+                        let dur = ticks(written.0, scale)?;
+                        let prev_ok = voice.notes.last_key_value().is_none_or(|(start, prev)| {
+                            start.saturating_add(prev.duration) <= time
+                        });
+                        let next_ok = written_times
+                            .get(written_times.partition_point(|&t| t <= time))
+                            .is_none_or(|&next| time.saturating_add(dur) <= next);
+                        if prev_ok && next_ok {
+                            let mut rest = Note::new(dur, written, false);
+                            rest.hidden_rest = true;
+                            note = Some(rest);
+                            representative = Some(skip);
+                        }
+                    }
                 }
-                if note.is_some() {
-                    return Err(skip.fail(source, "ambiguous skips after grace notes"));
-                }
-                let mut rest = Note::new(ticks(written.0, scale)?, written, false);
-                rest.hidden_rest = true;
-                note = Some(rest);
-                representative = Some(skip);
             }
         }
         if !positions.is_empty() || !glisses.is_empty() {

@@ -202,8 +202,173 @@ pub(super) fn split_notes(
     if shortened_beams {
         reconnect_beams(&mut notes);
     }
+    complete_tuplet_stops(&mut notes, measures, scale);
+    wrap_implicit_scaled_groups(&mut notes, measures, scale);
     voice.notes = notes;
     Ok(())
+}
+
+pub(super) fn is_dyadic(numerator: i64, denominator: i64) -> bool {
+    if denominator <= 0 {
+        return false;
+    }
+    let mut a = numerator.unsigned_abs();
+    let mut b = denominator as u64;
+    while b != 0 {
+        (a, b) = (b, a % b);
+    }
+    ((denominator as u64) / a).is_power_of_two()
+}
+
+// When an explicit LilyPond tuplet ends early before a trailing scaled skip
+// (e.g. `\tuplet 3/2 { f8 b8 } s8*2/3`), extend the non-nested <tuplet stop>
+// across contiguous trailing hidden rests of the same ratio until the span
+// completes a dyadic beat so MusicXML readers do not see an orphan tuplet.
+fn complete_tuplet_stops(notes: &mut BTreeMap<Tick, Note>, measures: &[Measure], scale: Tick) {
+    use crate::tuplets::Bracket;
+
+    let mut moves = Vec::new();
+    for bar in measures {
+        let items: Vec<_> = notes
+            .range(bar.from..bar.to)
+            .map(|(&time, note)| {
+                let starts_zero = note
+                    .tuplet_start
+                    .iter()
+                    .any(|b| matches!(b, Bracket::Start { level: 0, .. }));
+                let stops_zero = note
+                    .tuplet_stop
+                    .iter()
+                    .any(|b| matches!(b, Bracket::Stop(0)));
+                let any_bracket = !note.tuplet_start.is_empty() || !note.tuplet_stop.is_empty();
+                (
+                    time,
+                    note.duration,
+                    note.tuplet,
+                    note.hidden_rest,
+                    starts_zero,
+                    stops_zero,
+                    any_bracket,
+                )
+            })
+            .collect();
+        let mut open = None;
+        for (i, &(time, dur, tuplet, _, starts_zero, stops_zero, _)) in items.iter().enumerate() {
+            if starts_zero {
+                open = tuplet.map(|ratio| (time, ratio));
+            }
+            if stops_zero {
+                if let Some((start_time, ratio)) = open.take() {
+                    let mut cursor = time + dur;
+                    if !is_dyadic(cursor - start_time, scale) {
+                        for &(next_time, next_dur, next_tuplet, hidden, _, _, any_bracket) in
+                            &items[i + 1..]
+                        {
+                            if !hidden
+                                || next_time != cursor
+                                || next_tuplet != Some(ratio)
+                                || any_bracket
+                            {
+                                break;
+                            }
+                            cursor = next_time + next_dur;
+                            if is_dyadic(cursor - start_time, scale) {
+                                moves.push((time, next_time));
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    for (from, to) in moves {
+        if let Some(note) = notes.get_mut(&from) {
+            if let Some(pos) = note
+                .tuplet_stop
+                .iter()
+                .position(|b| matches!(b, Bracket::Stop(0)))
+            {
+                let bracket = note.tuplet_stop.remove(pos);
+                if let Some(target) = notes.get_mut(&to) {
+                    target.tuplet_stop.push(bracket);
+                }
+            }
+        }
+    }
+}
+
+// Wrap contiguous runs of unbracketed scaled notes/rests (e.g. `e8*2/3 s8*2/3 a8*2/3`)
+// that complete a dyadic span in an explicit hidden <tuplet bracket="no" show-number="none"/>
+// so MusicXML readers such as MuseScore do not invent visible tuplet numerals or brackets.
+fn wrap_implicit_scaled_groups(
+    notes: &mut BTreeMap<Tick, Note>,
+    measures: &[Measure],
+    scale: Tick,
+) {
+    use crate::tuplets::Bracket;
+
+    let mut groups = Vec::new();
+    for bar in measures {
+        let items: Vec<_> = notes
+            .range(bar.from..bar.to)
+            .map(|(&time, note)| {
+                (
+                    time,
+                    note.duration,
+                    note.tuplet,
+                    note.tuplet_start.len(),
+                    note.tuplet_stop.len(),
+                )
+            })
+            .collect();
+        let mut explicit_depth = 0usize;
+        let mut i = 0;
+        while i < items.len() {
+            let (time, dur, tuplet, starts, stops) = items[i];
+            explicit_depth += starts;
+            if explicit_depth == 0 {
+                if let Some((actual, normal)) = tuplet.filter(|(a, n)| a != n) {
+                    let mut end = time + dur;
+                    let mut j = i + 1;
+                    while j < items.len() {
+                        let (nt, nd, ntuplet, nstarts, nstops) = items[j];
+                        if nt != end
+                            || ntuplet != Some((actual, normal))
+                            || nstarts > 0
+                            || nstops > 0
+                        {
+                            break;
+                        }
+                        end = nt + nd;
+                        if is_dyadic(end - time, scale) {
+                            groups.push((time, nt, actual, normal));
+                            i = j;
+                            break;
+                        }
+                        j += 1;
+                    }
+                }
+            }
+            explicit_depth = explicit_depth.saturating_sub(stops);
+            i += 1;
+        }
+    }
+    for (start, stop, actual, normal) in groups {
+        if let Some(note) = notes.get_mut(&start) {
+            note.tuplet_start.push(Bracket::Start {
+                level: 0,
+                actual,
+                normal,
+                placement: 0,
+                bracket: Some(false),
+                show_number: false,
+            });
+        }
+        if let Some(note) = notes.get_mut(&stop) {
+            note.tuplet_stop.push(Bracket::Stop(0));
+        }
+    }
 }
 
 // A rewritten quarter or longer can break a beam group. Keep only edges

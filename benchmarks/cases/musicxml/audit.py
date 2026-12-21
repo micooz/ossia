@@ -140,6 +140,7 @@ def xml_hygiene(path):
     root = ET.parse(path).getroot()
     rest_stems = 0
     empty_voice_forwards = 0
+    non_dyadic_voice_forwards = 0
     dynamics = Counter()
     meter_vis = defaultdict(set)
     rest_positions = Counter()
@@ -198,6 +199,10 @@ def xml_hygiene(path):
                 elif el.tag == 'forward':
                     cur += duration
                     high = max(high, cur)
+                    if el.find('voice') is not None and duration > 0:
+                        whole = duration / 4
+                        if whole.denominator & (whole.denominator - 1):
+                            non_dyadic_voice_forwards += 1
             origin += high
         for sid, pos, dstep, doct in positioned_rests:
             timeline = clefs.get(sid, {})
@@ -212,6 +217,7 @@ def xml_hygiene(path):
     return {
         'rest_stems': rest_stems,
         'empty_voice_forwards': empty_voice_forwards,
+        'non_dyadic_voice_forwards': non_dyadic_voice_forwards,
         'dynamics': dynamics,
         'all_meters': set(meter_vis),
         'hidden_meters': {t for t, vis in meter_vis.items() if vis == {False}},
@@ -298,5 +304,6 @@ def evaluate(d):
             'dest_visible_dynamics':sum(lh['visible_dynamics'].values()),
             'source_rest_stems':xh['rest_stems'],
             'source_empty_voice_forwards':xh['empty_voice_forwards'],
+            'source_non_dyadic_voice_forwards':xh['non_dyadic_voice_forwards'],
             'source_rest_positions':sum(xh['rest_positions'].values()),
             'dest_rest_positions':sum(lh['rest_positions'].values())}

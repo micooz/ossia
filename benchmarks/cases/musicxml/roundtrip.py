@@ -61,10 +61,16 @@ def compare(source, xml, imported, before, after):
     recovered, _, _, recovered_slurs = parse_ly(imported, resolve_grace_ties=True)
     src_h = ly_hygiene(source)
     xml_h = xml_hygiene(xml)
+    rec_h = ly_hygiene(imported)
     notes = sounding_notes(original)
+    xml_visible_meters = xml_h["all_meters"] - xml_h["hidden_meters"]
     hidden_meters_ok = (
-        src_h["hidden_meters"] <= xml_h["hidden_meters"]
+        not (src_h["hidden_meters"] & xml_visible_meters)
         and not (src_h["visible_meters"] & xml_h["hidden_meters"])
+        and all(
+            t in xml_h["hidden_meters"] or t in rec_h["hidden_meters"]
+            for t in src_h["hidden_meters"]
+        )
     )
     rest_positions_ok = all(
         xml_h["rest_positions"][key] >= count
@@ -78,6 +84,7 @@ def compare(source, xml, imported, before, after):
         "slur_endpoints": slurs is not None and slurs == xml_slurs == recovered_slurs,
         "rest_stems_absent": xml_h["rest_stems"] == 0,
         "empty_voice_forwards_absent": xml_h["empty_voice_forwards"] == 0,
+        "non_dyadic_voice_forwards_absent": xml_h["non_dyadic_voice_forwards"] == 0,
         "visible_dynamics": src_h["visible_dynamics"] == xml_h["dynamics"],
         "hidden_meters": hidden_meters_ok,
         "rest_positions": rest_positions_ok,
@@ -90,6 +97,7 @@ def compare(source, xml, imported, before, after):
             "xml_bytes": Path(xml).stat().st_size,
             "rest_stems": xml_h["rest_stems"],
             "empty_voice_forwards": xml_h["empty_voice_forwards"],
+            "non_dyadic_voice_forwards": xml_h["non_dyadic_voice_forwards"],
             "source_visible_dynamics": sum(src_h["visible_dynamics"].values()),
             "xml_dynamics": sum(xml_h["dynamics"].values()),
             "hidden_meters_source": len(src_h["hidden_meters"]),

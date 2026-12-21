@@ -47,6 +47,7 @@ pub(super) struct Staff {
     pub clefs: BTreeMap<Tick, Clef>,
     pub keys: BTreeMap<Tick, Key>,
     pub time_signature_visibility: BTreeMap<Tick, bool>,
+    pub time_signature_symbols: BTreeMap<Tick, String>,
     pub transpositions: BTreeMap<Tick, (i64, i64)>,
     pub voices: Vec<Voice>,
     pub directions: Vec<(Tick, Option<usize>, usize, Direction)>,
@@ -224,8 +225,13 @@ impl Score {
                             staff.keys.insert(event.time, key);
                         }
                         "time-signature-visible" => {
-                            let (visible,): (bool,) = event.fields()?;
+                            #[derive(serde::Deserialize)]
+                            struct RawTimeSig(bool, #[serde(default)] String);
+                            let RawTimeSig(visible, symbol) = event.fields()?;
                             staff.time_signature_visibility.insert(event.time, visible);
+                            if matches!(symbol.as_str(), "common" | "cut") {
+                                staff.time_signature_symbols.insert(event.time, symbol);
+                            }
                         }
                         "transpose" => {
                             let (diatonic, chromatic): (i64, Fraction) = event.fields()?;

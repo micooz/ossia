@@ -205,6 +205,7 @@
 #(define ossia-xml-ties '())
 
 #(define ossia-xml-glissandi '())
+#(define ossia-xml-tuplet-brackets '())
 
 % LilyPond resolves glissandoMap, skipped heads and chord endpoints.
 % Reuse a number only after its previous spanner has ended.
@@ -298,6 +299,40 @@
                 (loop (cdr anchors) (cdr counts) right)))))))
     ossia-xml-beams))
 
+#(define (ossia-xml-write-tuplet-brackets)
+   (for-each
+    (lambda (entry)
+      (let* ((cid (car entry))
+             (moment (cadr entry))
+             (grob (caddr entry))
+             (vis (ly:grob-property grob 'bracket-visibility))
+             (st-data (ly:grob-property-data grob 'stencil))
+             (cols (ly:grob-object grob 'note-columns))
+             (n (if (ly:grob-array? cols) (ly:grob-array-length cols) 0))
+             (beams (if (> n 0)
+                        (map (lambda (i)
+                               (let* ((col (ly:grob-array-ref cols i))
+                                      (stem (ly:grob-object col 'stem)))
+                                 (and (ly:grob? stem) (ly:grob-object stem 'beam))))
+                             (iota n))
+                        '()))
+             (beam (and (pair? beams) (car beams)))
+             (beam-stems (and (ly:grob? beam) (ly:grob-object beam 'stems)))
+             (same-beam (and (ly:grob? beam)
+                             (every (lambda (b) (eq? b beam)) beams)
+                             (ly:grob-array? beam-stems)
+                             (= (ly:grob-array-length beam-stems) n)))
+             (shown (cond
+                     ((or (eq? st-data #f) (eq? vis #f)) #f)
+                     ((eq? vis #t) #t)
+                     (else (not same-beam))))
+             (cause (ly:grob-property grob 'cause))
+             (len-mom (and (ly:stream-event? cause) (ly:event-property cause 'length #f)))
+             (len-frac (and (ly:moment? len-mom) (ossia-xml-fraction (ly:moment-main len-mom)))))
+        (ossia-xml-line 'tuplet-bracket cid moment '()
+                        (if len-frac (list shown len-frac) (list shown)))))
+    (reverse ossia-xml-tuplet-brackets)))
+
 #(define (ossia-xml-voice ctx)
    (let ((staff 0) (anchor #f) (program #f))
     (make-engraver
@@ -369,6 +404,10 @@
       (let ((position (ly:grob-property-data rest 'staff-position)))
         (when (integer? position)
           (ossia-xml-emit 'rest-position ctx #f position))))
+     ((tuplet-bracket-interface e grob source)
+      (set! ossia-xml-tuplet-brackets
+            (cons (list (ossia-xml-context ctx) (ossia-xml-moment ctx) grob)
+                  ossia-xml-tuplet-brackets)))
      ((glissando-interface e line source)
       (set! ossia-xml-glissandi (cons line ossia-xml-glissandi)))
      ((tie-interface e tie source)
@@ -461,8 +500,15 @@
       (listeners (key-change-event . ossia-xml-key))
       (acknowledgers
        ((time-signature-interface e grob source)
-        (ossia-xml-emit 'time-signature-visible ctx #f
-                        (not (eq? #f (ly:grob-property-data grob 'stencil))))))
+        (let* ((visible (not (eq? #f (ly:grob-property-data grob 'stencil))))
+               (style (ly:grob-property grob 'style))
+               (sig (ly:grob-property grob 'time-signature))
+               (symbol (cond
+                        ((not (memq style '(C default))) "")
+                        ((equal? sig '(4 . 4)) "common")
+                        ((equal? sig '(2 . 2)) "cut")
+                        (else ""))))
+          (ossia-xml-emit 'time-signature-visible ctx #f visible symbol))))
       ((initialize e)
        (ossia-xml-context ctx)
        (when (eq? (ly:context-name ctx) 'DrumStaff)
@@ -708,7 +754,8 @@ afterGrace =
              (ly:run-translator music layout)
              (ossia-xml-write-glissandi)
              (ossia-xml-write-beams)
-             (ossia-xml-write-ties))))
+             (ossia-xml-write-ties)
+             (ossia-xml-write-tuplet-brackets))))
      (force-output ossia-xml-port)))
 
 #(define toplevel-book-handler ossia-xml-book)

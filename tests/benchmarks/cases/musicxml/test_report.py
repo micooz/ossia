@@ -114,19 +114,21 @@ class ReportTest(unittest.TestCase):
             path = Path(directory)
             xml_path = path / "score.musicxml"
             xml_path.write_text("""<score-partwise><part><measure>
-              <attributes><divisions>1</divisions><clef><sign>G</sign><line>2</line></clef></attributes>
-              <note><pitch><step>C</step><octave>5</octave></pitch><duration>1</duration><voice>1</voice></note>
+              <attributes><divisions>3</divisions><clef><sign>G</sign><line>2</line></clef></attributes>
+              <note><pitch><step>C</step><octave>5</octave></pitch><duration>3</duration><voice>1</voice></note>
               <attributes><clef><sign>F</sign><line>4</line></clef></attributes>
-              <note><pitch><step>C</step><octave>3</octave></pitch><duration>1</duration><voice>1</voice></note>
-              <backup><duration>2</duration></backup>
+              <note><pitch><step>C</step><octave>3</octave></pitch><duration>3</duration><voice>1</voice></note>
+              <backup><duration>6</duration></backup>
               <note><rest><display-step>F</display-step><display-octave>5</display-octave></rest>
-                <duration>2</duration><voice>2</voice><stem>up</stem></note>
-              <backup><duration>2</duration></backup>
-              <forward><duration>2</duration><voice>3</voice></forward>
+                <duration>5</duration><voice>2</voice><stem>up</stem></note>
+              <forward><duration>1</duration><voice>2</voice></forward>
+              <backup><duration>6</duration></backup>
+              <forward><duration>6</duration><voice>3</voice></forward>
             </measure></part></score-partwise>""")
             xh = xml_hygiene(xml_path)
             self.assertEqual(xh["rest_stems"], 1)
             self.assertEqual(xh["empty_voice_forwards"], 1)
+            self.assertEqual(xh["non_dyadic_voice_forwards"], 1)
             self.assertEqual(xh["rest_positions"][(0, 4)], 1)
             ly_path = path / "notation.jsonl"
             ly_path.write_text(

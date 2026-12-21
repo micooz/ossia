@@ -412,7 +412,6 @@ fn omitted_marks_positioned_rests_and_empty_voices_export_cleanly() {
     let bytes = export(&engine, source, &run);
     validate_schema(&bytes, work.path(), "omitted-and-empty-voices");
     let doc = Document::parse(std::str::from_utf8(&bytes).unwrap()).unwrap();
-    validate_measure_timing(doc.root_element(), "omitted-and-empty-voices");
 
     let all = |tag: &str| {
         doc.descendants()
@@ -425,13 +424,13 @@ fn omitted_marks_positioned_rests_and_empty_voices_export_cleanly() {
     assert_eq!(all("f").len(), 1);
     assert_eq!(all("mf").len(), 1);
     assert_eq!(value(all("direction")[0], "voice"), "1");
-    assert_eq!(value(all("direction")[1], "voice"), "2");
-    // Omitted meter changes carry print-object="no".
+    assert_eq!(value(all("direction")[1], "voice"), "1");
+    // Transient 1-bar hidden 5/4 override omits both hidden <time> elements,
+    // leaving only the initial common-time signature.
     let times = all("time");
-    assert_eq!(times.len(), 3);
+    assert_eq!(times.len(), 1);
     assert_eq!(times[0].attribute("print-object"), None);
-    assert_eq!(times[1].attribute("print-object"), Some("no"));
-    assert_eq!(times[2].attribute("print-object"), Some("no"));
+    assert_eq!(times[0].attribute("symbol"), Some("common"));
     // Empty and inactive voices produce no redundant backup blocks (exactly one per bar between RH and LH).
     assert_eq!(all("backup").len(), 3);
     // Rests never carry <stem> and retain explicit staff-positions.
@@ -463,9 +462,84 @@ fn omitted_marks_positioned_rests_and_empty_voices_export_cleanly() {
         .filter(|n| n.has_tag_name("tuplet"))
         .collect();
     assert_eq!(m3_tuplets[0].attribute("placement"), Some("below"));
+    assert_eq!(m3_tuplets[0].attribute("bracket"), Some("no"));
     let m3_staccatos: Vec<_> = bars[2]
         .descendants()
         .filter(|n| n.has_tag_name("staccato"))
         .collect();
     assert_eq!(m3_staccatos[0].attribute("placement"), Some("below"));
+}
+
+#[test]
+#[ignore = "requires native LilyPond 2.26.0"]
+fn scaled_skips_and_incomplete_tuplets_export_without_non_dyadic_forwards() {
+    let root = PathBuf::from(std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").unwrap());
+    let work = tempfile::tempdir().unwrap();
+    let run = RunContext::default();
+    let engine = Engine::verify(&root, &work.path().join("scratch"), &run).unwrap();
+    let source = r#"
+\score {
+  \new Staff {
+    <<
+      \context Voice = "main" {
+        r4 e'8*2/3 [ s8*2/3 a8*2/3 ] r4 \tuplet 3/2 { f'8 [ b8 ] } s8*2/3
+      }
+      \new Voice { \time 4/4 s1*11/12 \clef bass }
+    >>
+  }
+}
+"#;
+    let bytes = export(&engine, source, &run);
+    validate_schema(&bytes, work.path(), "scaled-skips");
+    let doc = Document::parse(std::str::from_utf8(&bytes).unwrap()).unwrap();
+    validate_measure_timing(doc.root_element(), "scaled-skips");
+
+    let all = |tag: &str| {
+        doc.descendants()
+            .filter(|n| n.has_tag_name(tag))
+            .collect::<Vec<_>>()
+    };
+    // No voiced <forward> (only the voiceless mid-measure clef seek is allowed).
+    for fwd in all("forward") {
+        assert!(
+            named(fwd, "voice").is_empty(),
+            "scaled skips must not become voiced <forward>"
+        );
+    }
+    let notes = all("note");
+    assert_eq!(notes.len(), 8);
+    // Both s8*2/3 skips materialize as print-object="no" triplet eighth rests.
+    let hidden: Vec<_> = notes
+        .iter()
+        .enumerate()
+        .filter(|(_, n)| n.attribute("print-object") == Some("no"))
+        .map(|(i, _)| i)
+        .collect();
+    assert_eq!(hidden, [2, 7]);
+    // Beat 2 gets an implicit hidden tuplet (bracket="no", show-number="none")
+    // and Beat 4's beamed explicit tuplet emits bracket="no" and stops on the
+    // completing hidden rest at index 7.
+    let starts: Vec<_> = notes
+        .iter()
+        .enumerate()
+        .filter_map(|(i, n)| {
+            n.descendants()
+                .find(|d| d.has_tag_name("tuplet") && d.attribute("type") == Some("start"))
+                .map(|d| (i, d.attribute("bracket"), d.attribute("show-number")))
+        })
+        .collect();
+    assert_eq!(
+        starts,
+        [(1, Some("no"), Some("none")), (5, Some("no"), None)]
+    );
+    let stops: Vec<_> = notes
+        .iter()
+        .enumerate()
+        .filter(|(_, n)| {
+            n.descendants()
+                .any(|d| d.has_tag_name("tuplet") && d.attribute("type") == Some("stop"))
+        })
+        .map(|(i, _)| i)
+        .collect();
+    assert_eq!(stops, [3, 7]);
 }

@@ -1,8 +1,9 @@
-use crate::events::{ticks, Event, RawTuplet, Tick};
+use crate::events::{ticks, Event, Fraction, RawTuplet, Tick};
 use crate::notes::Voice;
 use crate::write::Xml;
 use crate::{invalid_events, Result};
 use std::cmp::Reverse;
+use std::collections::BTreeMap;
 
 #[derive(Clone, Copy, Debug)]
 pub(super) enum Bracket {
@@ -11,22 +12,34 @@ pub(super) enum Bracket {
         actual: u32,
         normal: u32,
         placement: i8,
+        bracket: Option<bool>,
+        show_number: bool,
     },
     Stop(usize),
 }
 
 impl Bracket {
     pub fn write(self, xml: &mut Xml) -> Result<()> {
-        let (kind, level, placement) = match self {
+        let (kind, level, placement, bracket, show_number) = match self {
             Self::Start {
-                level, placement, ..
-            } => ("start", level, placement),
-            Self::Stop(level) => ("stop", level, 0),
+                level,
+                placement,
+                bracket,
+                show_number,
+                ..
+            } => ("start", level, placement, bracket, show_number),
+            Self::Stop(level) => ("stop", level, 0, None, true),
         };
         let number = level.to_string();
         let mut attrs = vec![("type", kind)];
         if level != 0 {
             attrs.push(("number", &number));
+        }
+        if let Some(shown) = bracket {
+            attrs.push(("bracket", if shown { "yes" } else { "no" }));
+        }
+        if !show_number {
+            attrs.push(("show-number", "none"));
         }
         if placement == 1 {
             attrs.push(("placement", "above"));
@@ -59,8 +72,12 @@ pub(super) fn attach(
     scale: Tick,
     source: &str,
 ) -> Result<()> {
+    #[derive(serde::Deserialize)]
+    struct RawTupletBracket(bool, #[serde(default)] Option<Fraction>);
+
     let mut spans = Vec::new();
     let mut ends = Vec::new();
+    let mut bracket_visibility: BTreeMap<(Tick, Option<Tick>), Vec<bool>> = BTreeMap::new();
     for &e in events {
         match e.kind.as_str() {
             "tuplet" => {
@@ -73,6 +90,20 @@ pub(super) fn attach(
                 spans.push((e, end, actual, normal, placement));
             }
             "tuplet-end" => ends.push(e.time),
+            "tuplet-bracket" => {
+                let RawTupletBracket(shown, length) = e.fields()?;
+                let end = match length {
+                    Some(frac) => {
+                        let len = ticks(frac, scale)?;
+                        Some(e.time.checked_add(len).ok_or_else(invalid_events)?)
+                    }
+                    None => None,
+                };
+                bracket_visibility
+                    .entry((e.time, end))
+                    .or_default()
+                    .push(shown);
+            }
             _ => {}
         }
     }
@@ -104,6 +135,14 @@ pub(super) fn attach(
         stack.push(end);
         let nested = stack.len() > 1 || spans.get(i + 1).is_some_and(|s| s.0.time < end);
         let level = if nested { stack.len() } else { 0 };
+        let bracket = bracket_visibility
+            .get_mut(&(event.time, Some(end)))
+            .and_then(|list| (!list.is_empty()).then(|| list.remove(0)))
+            .or_else(|| {
+                bracket_visibility
+                    .get_mut(&(event.time, None))
+                    .and_then(|list| (!list.is_empty()).then(|| list.remove(0)))
+            });
         let mut group = voice.notes.range_mut(event.time..end).peekable();
         let mut first = true;
         while let Some((&at, note)) = group.next() {
@@ -123,6 +162,8 @@ pub(super) fn attach(
                     actual,
                     normal,
                     placement,
+                    bracket,
+                    show_number: true,
                 });
                 first = false;
             }

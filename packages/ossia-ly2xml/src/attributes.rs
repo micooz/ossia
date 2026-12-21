@@ -78,12 +78,23 @@ pub(super) fn write_attributes(
                 .staves
                 .iter()
                 .all(|staff| staff.time_signature_visibility.get(&time) != Some(&true));
-        let attrs: &[(&str, &str)] = if hidden {
-            &[("print-object", "no")]
-        } else {
-            &[]
-        };
-        xml.start("time", attrs)?;
+        let symbol = part
+            .staves
+            .iter()
+            .find_map(|staff| staff.time_signature_symbols.get(&time))
+            .map(String::as_str)
+            .filter(|&sym| {
+                (sym == "common" && signature == &[([4].to_vec(), 4)])
+                    || (sym == "cut" && signature == &[([2].to_vec(), 2)])
+            });
+        let mut attrs = Vec::new();
+        if let Some(sym) = symbol {
+            attrs.push(("symbol", sym));
+        }
+        if hidden {
+            attrs.push(("print-object", "no"));
+        }
+        xml.start("time", &attrs)?;
         for (beats, unit) in signature {
             xml.value(
                 "beats",

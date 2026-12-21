@@ -71,8 +71,8 @@ class RoundtripTest(unittest.TestCase):
             self.assertEqual(result["status"], "mismatch")
             self.assertEqual(set(result["checks"]), {
                 "xml_notes", "reimport_notes", "midi_notes", "measure_grid", "slur_endpoints",
-                "rest_stems_absent", "empty_voice_forwards_absent", "visible_dynamics",
-                "hidden_meters", "rest_positions",
+                "rest_stems_absent", "empty_voice_forwards_absent", "non_dyadic_voice_forwards_absent",
+                "visible_dynamics", "hidden_meters", "rest_positions",
             })
             for key in ("xml_notes", "reimport_notes", "midi_notes", "measure_grid", "slur_endpoints"):
                 self.assertFalse(result["checks"][key])
@@ -110,30 +110,37 @@ class RoundtripTest(unittest.TestCase):
             self.assertTrue(all(clean["checks"].values()))
             self.assertEqual(clean["export_hygiene"]["rest_stems"], 0)
             self.assertEqual(clean["export_hygiene"]["empty_voice_forwards"], 0)
+            self.assertEqual(clean["export_hygiene"]["non_dyadic_voice_forwards"], 0)
             self.assertEqual(clean["export_hygiene"]["xml_dynamics"], 1)
             self.assertEqual(clean["export_hygiene"]["hidden_meters_xml"], 1)
             self.assertEqual(clean["export_hygiene"]["rest_positions_xml"], 1)
 
             dirty_xml = clean_xml.replace(
+                "<divisions>1</divisions>", "<divisions>3</divisions>"
+            ).replace(
+                "<duration>1</duration>", "<duration>3</duration>"
+            ).replace(
                 'print-object="no"', ""
             ).replace(
                 "<dynamics><f/></dynamics>", "<dynamics><f/></dynamics></direction-type></direction>"
                 "<direction><direction-type><dynamics><p/></dynamics>"
             ).replace(
-                "<rest><display-step>F</display-step><display-octave>5</display-octave></rest><duration>1</duration><voice>1</voice>",
-                "<rest/><duration>1</duration><voice>1</voice><stem>up</stem>",
+                "<rest><display-step>F</display-step><display-octave>5</display-octave></rest><duration>3</duration><voice>1</voice></note>",
+                "<rest/><duration>2</duration><voice>1</voice><stem>up</stem></note><forward><duration>1</duration><voice>1</voice></forward>",
             ).replace(
                 "</measure>",
-                "<backup><duration>2</duration></backup><forward><duration>2</duration><voice>2</voice></forward></measure>",
+                "<backup><duration>6</duration></backup><forward><duration>6</duration><voice>2</voice></forward></measure>",
             )
             xml.write_text(dirty_xml)
             dirty = compare(source, xml, imported, midi, midi)
             self.assertEqual(dirty["status"], "mismatch")
             for key in ("rest_stems_absent", "empty_voice_forwards_absent",
-                        "visible_dynamics", "hidden_meters", "rest_positions"):
+                        "non_dyadic_voice_forwards_absent", "visible_dynamics",
+                        "hidden_meters", "rest_positions"):
                 self.assertFalse(dirty["checks"][key], key)
             self.assertEqual(dirty["export_hygiene"]["rest_stems"], 1)
             self.assertEqual(dirty["export_hygiene"]["empty_voice_forwards"], 1)
+            self.assertEqual(dirty["export_hygiene"]["non_dyadic_voice_forwards"], 1)
             self.assertEqual(dirty["export_hygiene"]["xml_dynamics"], 2)
             self.assertEqual(dirty["export_hygiene"]["hidden_meters_xml"], 0)
             self.assertEqual(dirty["export_hygiene"]["rest_positions_xml"], 0)

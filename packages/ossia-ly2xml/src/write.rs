@@ -5,7 +5,8 @@ use super::note_xml::{write_note_group, NoteTrack};
 use super::score::{Part, Score};
 use super::{invalid_events, Result};
 use crate::attributes::write_attributes;
-use crate::directions::{write_direction, write_tempo, Octaves, ScoreMark};
+use crate::directions::{write_direction, write_tempo, Direction, Octaves, ScoreMark};
+use crate::marks::Mark;
 use crate::{failure, io_error, Check};
 use ossia_types::AppError;
 use quick_xml::events::{BytesDecl, BytesEnd, BytesStart, BytesText, Event};
@@ -75,36 +76,14 @@ pub(super) fn encode(score: &Score, check: &Check<'_>) -> Result<Vec<u8>> {
     }
     xml.end("part-list")?;
 
+    let suppressed = suppressed_meters(score);
     for (i, part) in score.parts.iter().enumerate() {
         xml.start("part", &[("id", &format!("P{}", i + 1))])?;
-        let mut voice_number = 0;
-        let mut slur_base = 0;
-        let mut tracks = Vec::new();
-        let mut voice_bases = Vec::new();
-        for (staff_index, staff) in part.staves.iter().enumerate() {
-            voice_bases.push(voice_number);
-            for voice in &staff.voices {
-                voice_number += 1;
-                tracks.push((staff_index + 1, voice_number, slur_base, voice));
-                slur_base += usize::from(
-                    voice
-                        .notes
-                        .values()
-                        .chain(voice.graces.values().flatten().map(|(_, note)| note))
-                        .chain(
-                            voice
-                                .after_graces
-                                .values()
-                                .flatten()
-                                .map(|(_, _, note)| note),
-                        )
-                        .flat_map(|note| &note.slurs)
-                        .map(|(number, _, _)| *number)
-                        .max()
-                        .unwrap_or(0),
-                );
-            }
-        }
+        let CompactedTracks {
+            tracks,
+            voice_numbers,
+            slur_base,
+        } = compact_voice_slots(part, &score.measures);
         if slur_base > 16 {
             return Err(AppError::unsupported(
                 "MusicXML export does not support this many distinct slurs in one part",
@@ -135,7 +114,9 @@ pub(super) fn encode(score: &Score, check: &Check<'_>) -> Result<Vec<u8>> {
                 part,
                 measure.from,
                 (index == 0).then_some(score.divisions),
-                score.meters.get(&measure.from),
+                (!suppressed.contains(&measure.from))
+                    .then(|| score.meters.get(&measure.from))
+                    .flatten(),
                 grouped_rests[index],
             )?;
 
@@ -198,11 +179,12 @@ pub(super) fn encode(score: &Score, check: &Check<'_>) -> Result<Vec<u8>> {
                     write_tempo(&mut xml, tempo, time - measure.from)?;
                 }
             }
-            let active_tracks: Vec<_> = tracks
+            let mut active_tracks: Vec<_> = tracks
                 .iter()
                 .copied()
                 .filter(|&(.., voice)| voice.notes.range(measure.from..measure.to).next().is_some())
                 .collect();
+            active_tracks.sort_by_key(|&(home_staff, voice_number, ..)| (home_staff, voice_number));
             let mut inline_octaves = vec![Vec::new(); active_tracks.len()];
             for (staff_index, staff) in part.staves.iter().enumerate() {
                 let staff_number = staff_index + 1;
@@ -240,7 +222,7 @@ pub(super) fn encode(score: &Score, check: &Check<'_>) -> Result<Vec<u8>> {
                         direction,
                         time - measure.from,
                         *target,
-                        voice.map(|voice| voice_bases[staff_index] + voice),
+                        voice.map(|voice| voice_numbers[staff_index][voice - 1]),
                     )?;
                 }
             }
@@ -359,6 +341,243 @@ pub(super) fn encode(score: &Score, check: &Check<'_>) -> Result<Vec<u8>> {
     }
     xml.end("score-partwise")?;
     Ok(xml.0.into_inner())
+}
+
+/// (home staff, voice number, slur base, voice)
+type Track<'a> = (usize, usize, usize, &'a crate::notes::Voice);
+
+struct CompactedTracks<'a> {
+    tracks: Vec<Track<'a>>,
+    voice_numbers: Vec<Vec<usize>>,
+    slur_base: usize,
+}
+
+/// Reuse one MusicXML voice number for voices on the same staff whose
+/// occupied measures never overlap, so readers do not invent phantom voices.
+fn compact_voice_slots<'a>(
+    part: &'a Part,
+    measures: &[crate::measures::Measure],
+) -> CompactedTracks<'a> {
+    let measure_of = |time: Tick| -> usize {
+        if measures.is_empty() {
+            return 0;
+        }
+        let idx = measures.partition_point(|m| m.to <= time);
+        idx.min(measures.len() - 1)
+    };
+    let mut voice_number = 0usize;
+    let mut slur_base = 0usize;
+    let mut tracks = Vec::new();
+    let mut voice_numbers = Vec::with_capacity(part.staves.len());
+
+    for (staff_index, staff) in part.staves.iter().enumerate() {
+        let mut occupied: Vec<BTreeSet<usize>> = Vec::with_capacity(staff.voices.len());
+        let mut max_slurs = Vec::with_capacity(staff.voices.len());
+
+        for (v_idx, voice) in staff.voices.iter().enumerate() {
+            let mut bars = BTreeSet::new();
+            let mut open_slurs: std::collections::BTreeMap<u8, usize> =
+                std::collections::BTreeMap::new();
+            let mut open_trill: Option<usize> = None;
+            let mut open_gliss: std::collections::BTreeMap<u8, usize> =
+                std::collections::BTreeMap::new();
+
+            for (&time, note) in &voice.notes {
+                let bar = measure_of(time);
+                bars.insert(bar);
+                for &(num, kind, _) in &note.slurs {
+                    if kind == "start" {
+                        open_slurs.insert(num, bar);
+                    } else if kind == "stop" {
+                        if let Some(start_bar) = open_slurs.remove(&num) {
+                            bars.extend(start_bar..=bar);
+                        }
+                    }
+                }
+                for mark in note
+                    .articulations
+                    .iter()
+                    .chain(note.heads.iter().flat_map(|h| &h.articulations))
+                {
+                    match mark {
+                        Mark::TrillStart => open_trill = Some(bar),
+                        Mark::TrillStop => {
+                            if let Some(start_bar) = open_trill.take() {
+                                bars.extend(start_bar..=bar);
+                            }
+                        }
+                        Mark::GlissStart(num) => {
+                            open_gliss.insert(*num, bar);
+                        }
+                        Mark::GlissStop(num) => {
+                            if let Some(start_bar) = open_gliss.remove(num) {
+                                bars.extend(start_bar..=bar);
+                            }
+                        }
+                        _ => {}
+                    }
+                }
+            }
+            for &time in voice.graces.keys() {
+                bars.insert(measure_of(time));
+            }
+            for &time in voice.after_graces.keys() {
+                let idx = if time > 0 {
+                    measures.partition_point(|m| m.to < time)
+                } else {
+                    0
+                };
+                if !measures.is_empty() {
+                    bars.insert(idx.min(measures.len() - 1));
+                }
+            }
+
+            let mut open_wedge: Option<usize> = None;
+            let mut open_pedal: Option<usize> = None;
+            for (time, dir_voice, _, direction) in &staff.directions {
+                if *dir_voice != Some(v_idx + 1) {
+                    continue;
+                }
+                let bar = measure_of(*time);
+                bars.insert(bar);
+                match direction {
+                    Direction::Wedge("crescendo" | "diminuendo") => open_wedge = Some(bar),
+                    Direction::Wedge("stop") => {
+                        if let Some(start_bar) = open_wedge.take() {
+                            bars.extend(start_bar..=bar);
+                        }
+                    }
+                    Direction::Pedal(_, true) => open_pedal = Some(bar),
+                    Direction::Pedal(_, false) => {
+                        if let Some(start_bar) = open_pedal.take() {
+                            bars.extend(start_bar..=bar);
+                        }
+                    }
+                    _ => {}
+                }
+            }
+
+            let max_slur = usize::from(
+                voice
+                    .notes
+                    .values()
+                    .chain(voice.graces.values().flatten().map(|(_, note)| note))
+                    .chain(
+                        voice
+                            .after_graces
+                            .values()
+                            .flatten()
+                            .map(|(_, _, note)| note),
+                    )
+                    .flat_map(|note| &note.slurs)
+                    .map(|(number, _, _)| *number)
+                    .max()
+                    .unwrap_or(0),
+            );
+            occupied.push(bars);
+            max_slurs.push(max_slur);
+        }
+
+        let mut slot_occupied: Vec<BTreeSet<usize>> = Vec::new();
+        let mut slot_max_slur: Vec<usize> = Vec::new();
+        let mut voice_slot = Vec::with_capacity(staff.voices.len());
+        for (bars, max_slur) in occupied.into_iter().zip(max_slurs) {
+            let slot = slot_occupied
+                .iter()
+                .position(|used| used.is_disjoint(&bars))
+                .unwrap_or_else(|| {
+                    slot_occupied.push(BTreeSet::new());
+                    slot_max_slur.push(0);
+                    slot_occupied.len() - 1
+                });
+            slot_occupied[slot].extend(bars);
+            slot_max_slur[slot] = slot_max_slur[slot].max(max_slur);
+            voice_slot.push(slot);
+        }
+
+        let mut slot_voice_number = Vec::with_capacity(slot_occupied.len());
+        let mut slot_slur_base = Vec::with_capacity(slot_occupied.len());
+        for max_slur in slot_max_slur {
+            voice_number += 1;
+            slot_voice_number.push(voice_number);
+            slot_slur_base.push(slur_base);
+            slur_base += max_slur;
+        }
+
+        let mut staff_voice_numbers = Vec::with_capacity(staff.voices.len());
+        for (v_idx, voice) in staff.voices.iter().enumerate() {
+            let slot = voice_slot[v_idx];
+            let number = slot_voice_number[slot];
+            staff_voice_numbers.push(number);
+            tracks.push((staff_index + 1, number, slot_slur_base[slot], voice));
+        }
+        voice_numbers.push(staff_voice_numbers);
+    }
+    CompactedTracks {
+        tracks,
+        voice_numbers,
+        slur_base,
+    }
+}
+
+// Omit a transient single-measure hidden meter override that immediately
+// returns invisibly to the prevailing meter (e.g. an overfull fermata bar
+// encoded with `\once \omit Staff.TimeSignature \time 5/4` followed by
+// `\once \omit Staff.TimeSignature \time 4/4`). Emitting `<time print-object="no">`
+// causes MusicXML readers such as MuseScore to draw a courtesy time signature
+// at the preceding system break and overlapping invisible time signatures,
+// while leaving the prevailing meter active represents the irregular measure
+// cleanly and round-trips losslessly through Ossia's MusicXML importer.
+fn suppressed_meters(score: &Score) -> BTreeSet<Tick> {
+    let is_hidden = |time: Tick| {
+        let mut saw = false;
+        for part in &score.parts {
+            for staff in &part.staves {
+                if let Some(&visible) = staff.time_signature_visibility.get(&time) {
+                    if visible {
+                        return false;
+                    }
+                    saw = true;
+                }
+            }
+        }
+        saw
+    };
+    let mut suppressed = BTreeSet::new();
+    for (index, measure) in score.measures.iter().enumerate() {
+        if index == 0 || measure.fragment != 0 {
+            continue;
+        }
+        let Some(current) = score.meters.get(&measure.from) else {
+            continue;
+        };
+        if !is_hidden(measure.from) {
+            continue;
+        }
+        let Some((_, prev)) = score.meters.range(..measure.from).next_back() else {
+            continue;
+        };
+        let Some(next_bar) = score.measures.get(index + 1) else {
+            continue;
+        };
+        let Some(next) = score.meters.get(&next_bar.from) else {
+            continue;
+        };
+        if next_bar.fragment == 0
+            && current != prev
+            && next == prev
+            && is_hidden(next_bar.from)
+            && score
+                .meters
+                .range((measure.from + 1)..next_bar.from)
+                .next()
+                .is_none()
+        {
+            suppressed.insert(measure.from);
+            suppressed.insert(next_bar.from);
+        }
+    }
+    suppressed
 }
 
 fn multi_measure_rests(part: &Part, score: &Score) -> Vec<usize> {

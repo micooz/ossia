@@ -156,3 +156,59 @@ fn rests_omit_stems_and_preserve_staff_position_and_mark_placement() {
         Some("below")
     );
 }
+
+#[test]
+fn scaled_and_tuplet_skips_materialize_as_hidden_rests_and_complete_tuplets() {
+    let data = xml(
+        [
+            // Beat 1: unbracketed scaled triplet with middle skip (e'8*2/3 s8*2/3 a8*2/3)
+            note(3, [0, 1], 2, [1, 12], 3),
+            event("skip", 3, [1, 12], json!([[[1, 12], 3, 0]])),
+            note(3, [1, 6], 0, [1, 12], 3),
+            // Beat 2: incomplete explicit 3:2 tuplet followed by trailing scaled skip
+            event("tuplet", 3, [1, 4], json!([2, 3, [1, 6], -1])),
+            note(3, [1, 4], 3, [1, 12], 3),
+            note(3, [1, 3], 4, [1, 12], 3),
+            event("tuplet-end", 3, [5, 12], json!([])),
+            event("skip", 3, [5, 12], json!([[[1, 12], 3, 0]])),
+            // Beats 3-4: normal dyadic half skip stays a <forward>
+            event("skip", 3, [1, 2], json!([[[1, 2], 1, 0]])),
+        ],
+        [1, 1],
+    );
+    let doc = Document::parse(&data).unwrap();
+    let root = doc.root();
+    let notes = nodes(root, "note");
+    assert_eq!(notes.len(), 6);
+    assert_eq!(notes[1].attribute("print-object"), Some("no"));
+    assert_eq!(notes[5].attribute("print-object"), Some("no"));
+    assert_eq!(texts(root, "actual-notes"), ["3"; 6]);
+    assert_eq!(texts(root, "normal-notes"), ["2"; 6]);
+    // Beat 1 gets an implicit hidden tuplet (bracket="no", show-number="none")
+    // and Beat 2's explicit tuplet stop moves from notes[4] to notes[5].
+    let tuplet_starts: Vec<_> = notes
+        .iter()
+        .enumerate()
+        .filter_map(|(i, n)| {
+            n.descendants()
+                .find(|d| d.has_tag_name("tuplet") && d.attribute("type") == Some("start"))
+                .map(|d| (i, d.attribute("bracket"), d.attribute("show-number")))
+        })
+        .collect();
+    assert_eq!(
+        tuplet_starts,
+        [(0, Some("no"), Some("none")), (3, None, None)]
+    );
+    let tuplet_stops: Vec<_> = notes
+        .iter()
+        .enumerate()
+        .filter(|(_, n)| {
+            n.descendants()
+                .any(|d| d.has_tag_name("tuplet") && d.attribute("type") == Some("stop"))
+        })
+        .map(|(i, _)| i)
+        .collect();
+    assert_eq!(tuplet_stops, [2, 5]);
+    // Only the normal dyadic half skip at beats 3-4 remains a <forward>.
+    assert_eq!(nodes(root, "forward").len(), 1);
+}
