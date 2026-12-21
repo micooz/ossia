@@ -28,10 +28,19 @@ class SuiteTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'duplicate task ID'):
                 suite.load_suite(path)
 
-    def test_converter_fixtures_and_playback(self):
+    def test_converter_fixtures_and_checks(self):
         tasks = list(musicxml_tasks())
-        self.assertEqual([suite.expected_count(t) for t in tasks if t['kind'] == 'musicxml'], [14, 4])
-        self.assertEqual([t['id'] for t in tasks if t['kind'] == 'check'], ['musicxml-playback'])
+        self.assertEqual([suite.expected_count(t) for t in tasks if t['kind'] == 'musicxml'], [16, 4])
+        self.assertEqual([t['id'] for t in tasks if t['kind'] == 'check'],
+                         ['musicxml-playback', 'musicxml-staccato'])
+
+    def test_staccato_check_tracks_the_render_executable(self):
+        task = next(t for t in musicxml_tasks() if t['id'] == 'musicxml-staccato')
+        context = dict.fromkeys(('engine', 'static', 'python', 'cli'), '/unused')
+        command = suite.resolve_command(task['command'], context)
+        fixture = command[command.index('--playback-fixture') + 1]
+        inputs = suite.input_state({'tasks': [task]}, context)
+        self.assertIn(fixture, inputs['resources'])
 
     def test_complex_time_failures_are_measured(self):
         task = next(t for t in musicxml_tasks() if t['id'] == 'musicxml-complex-time')

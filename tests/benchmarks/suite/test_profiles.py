@@ -56,7 +56,7 @@ class ProfileTests(unittest.TestCase):
         context = dict.fromkeys("python cli engine static".split(), "/unused")
         report = profiles.inventory(suite, context, run)
         self.assertEqual(report["routes"], {"musicxml": 20})
-        self.assertEqual(report["checks"], 1)
+        self.assertEqual(report["checks"], 2)
 
     def test_local_profiles_expand_to_unique_nested_cases(self):
         context = dict.fromkeys("python cli models port engine static".split(), "/unused")
@@ -68,6 +68,6 @@ class ProfileTests(unittest.TestCase):
             inv = profiles.inventory(suite, context, run)
             self.assertEqual(inv["cases"], count)
             self.assertEqual(sum(inv["cohorts"].values()), count)
-            self.assertEqual(inv["checks"], 1)
+            self.assertEqual(inv["checks"], 2)
             self.assertNotIn("training-risk", inv["cohorts"])
             self.assertLessEqual(inv["estimated_seconds"], inv["budget_seconds"])

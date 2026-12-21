@@ -57,7 +57,8 @@ def input_state(suite, context):
         for i, arg in enumerate(command):
             if arg == '--catalog':
                 manifests.add(str((ROOT / command[i + 1]).resolve()))
-            if arg in {'--models', '--tessdata', '--beat-model-dir', '--duet-model-dir', '--audio-model-dir', '--enhance-dir'}:
+            if arg in {'--models', '--tessdata', '--beat-model-dir', '--duet-model-dir',
+                       '--audio-model-dir', '--enhance-dir', '--playback-fixture'}:
                 resources.add(command[i + 1])
     resources.update([str(Path(context['engine']) / 'resources.json'), context['static']])
     files = {}
@@ -412,6 +413,8 @@ def main():
                 build_args = ['cargo', 'build', '-p', 'ossia-desktop', '--no-default-features']
                 if args.suite_name == 'musicxml-corpus':
                     build_args += ['-p', 'ossia-musicxml2ly']
+                if any(t['id'] == 'musicxml-staccato' for t in suite['tasks']):
+                    build_args += ['-p', 'ossia-engine', '--bin', 'ossia-desktop', '--bin', 'playback-fixture']
                 build = subprocess.run(build_args,
                                        cwd=ROOT, stdout=log, stderr=subprocess.STDOUT)
                 build_returncode = build.returncode

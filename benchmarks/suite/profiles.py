@@ -284,17 +284,17 @@ def prepare(args, root, context, runner):
         if not args.plan or profile not in ("daily", "full"):
             raise
         counts = Counter(t.route for t in select(profile) if not args.route or args.route == t.route)
-        xml = args.route in (None, "musicxml")
+        xml = list(musicxml_tasks()) if args.route in (None, "musicxml") else []
         if xml:
             counts["musicxml"] = sum(
-                runner.expected_count(t) for t in musicxml_tasks() if t["kind"] == "musicxml"
+                runner.expected_count(t) for t in xml if t["kind"] == "musicxml"
             )
         return dict(
             name=profile,
             inventory=dict(
                 cases=sum(counts.values()),
                 routes=counts,
-                checks=int(xml),
+                checks=sum(t["kind"] == "check" for t in xml),
                 missing=[error.filename],
                 ready=False,
             ),

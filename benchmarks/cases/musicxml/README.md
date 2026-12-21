@@ -83,6 +83,35 @@ exact pitch, absolute onset and duration in quarter notes. Duplicate notes
 count separately. The resulting `selection.midi.f1` is descriptive and has
 no pass threshold. Omit this option for prefix comparisons.
 
+## Staccato direction
+
+Daily and Full run `musicxml-staccato` as a separate check on the MusicXML
+route. To run just this check from the repository root, use the bundled
+LilyPond directory for your platform.
+
+```sh
+cargo build --no-default-features -p ossia-desktop -p ossia-engine \
+  --bin ossia-desktop --bin playback-fixture
+python3 benchmarks/cases/musicxml/check_staccato.py \
+  --desktop target/debug/ossia-desktop \
+  --playback-fixture target/debug/playback-fixture \
+  --lilypond-bin vendor/lilypond/2.26.0-darwin-arm64/bin
+```
+
+The [check](check_staccato.py) renders two generated scores. One exercises
+existing segmented LilyPond sources with four voice styles, both stem
+directions, notes and chords, four kinds of neighboring voice and six
+articulation spellings. The other passes MusicXML through the desktop
+worker to check neutral and explicit placement alongside a hidden rest.
+
+Explicit directions take precedence. A neutral dot goes opposite the stem
+when the other voice contains only skips. Visible rests and sounding notes
+keep the outward direction of the voice. Each attack must have one dot
+on the expected side of all its noteheads and a complete source span.
+The check also compares MIDI pitches, onsets and durations, counting
+duplicates. It prints failures by score and bar and exits nonzero on any
+mismatch. The generated bars do not increase the converter fixture count.
+
 ## Focused fixtures
 
 Use `--only-inputs` with the [Debussy fixtures](fixture-sources.md)

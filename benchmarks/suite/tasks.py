@@ -41,6 +41,15 @@ def musicxml_tasks():
         command=["{python}", f"{base}/check_playback.py", *runtime],
     )
     yield dict(
+        id="musicxml-staccato",
+        route="musicxml",
+        kind="check",
+        command=[
+            "{python}", f"{base}/check_staccato.py", *runtime,
+            "--playback-fixture", str(BENCH.parent / "target/debug/playback-fixture"),
+        ],
+    )
+    yield dict(
         id="musicxml-complex-time",
         route="musicxml",
         kind="musicxml",

@@ -35,8 +35,8 @@
     "musicxml-benchmark": {
       "path": "benchmarks/cases/musicxml/README.md",
       "kind": "benchmark",
-      "coverage": "Product worker and musicxml2ly comparisons for targeted events, expressions and MIDI playback.",
-      "limits": "No visual layout, audio or interactive editing; feature and input scope is limited."
+      "coverage": "Product worker and musicxml2ly comparisons for targeted events, expressions and MIDI playback. Ossia also checks engraved staccato placement and source selection.",
+      "limits": "The visual check covers staccato dots on generated examples. Audio and interactive editing are outside its scope."
     },
     "musicxml-native": {
       "path": "docs/verify.md",
