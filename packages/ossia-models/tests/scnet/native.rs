@@ -46,6 +46,9 @@ fn real_model_separates_audio_into_requested_stems() {
         assert_eq!(reader.spec().sample_rate, 44_100);
         assert_eq!(reader.duration() as usize, n);
         let samples: Vec<i16> = reader.samples::<i16>().map(|s| s.unwrap()).collect();
-        assert!(samples.iter().any(|&s| s != 0), "{name} should be non-silent");
+        assert!(
+            samples.iter().any(|&s| s != 0),
+            "{name} should be non-silent"
+        );
     }
 }

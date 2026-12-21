@@ -175,10 +175,7 @@ pub(super) fn assemble_segment_notes(
 }
 
 /// Merge segment notes across boundaries and resolve same-pitch overlaps (`TransKun.transcribe`).
-pub(super) fn stitch_and_resolve(
-    segments: Vec<Vec<Note>>,
-    duration: f64,
-) -> Vec<Note> {
+pub(super) fn stitch_and_resolve(segments: Vec<Vec<Note>>, duration: f64) -> Vec<Note> {
     let mut by_pitch: HashMap<i32, Vec<Note>> = HashMap::new();
     for seg_notes in segments {
         for note in seg_notes {

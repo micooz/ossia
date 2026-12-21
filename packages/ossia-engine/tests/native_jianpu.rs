@@ -716,10 +716,30 @@ fn jianpu_supports_diatonic_modes_and_chinese_ensemble_idioms() {
     let assets = work.path().join("artifacts");
 
     for (key, notes, label, expected_digits) in [
-        ("d \\dorian", "d'4 e'4 g'4 a'4", "2 = D", ["2", "3", "5", "6"]),
-        ("e \\phrygian", "e'4 g'4 a'4 c''4", "3 = E", ["3", "5", "6", "1"]),
-        ("g \\mixolydian", "g'4 a'4 c''4 d''4", "5 = G", ["5", "6", "1", "2"]),
-        ("e \\mixolydian", "e'4 fis'4 a'4 b'4", "5 = E", ["5", "6", "1", "2"]),
+        (
+            "d \\dorian",
+            "d'4 e'4 g'4 a'4",
+            "2 = D",
+            ["2", "3", "5", "6"],
+        ),
+        (
+            "e \\phrygian",
+            "e'4 g'4 a'4 c''4",
+            "3 = E",
+            ["3", "5", "6", "1"],
+        ),
+        (
+            "g \\mixolydian",
+            "g'4 a'4 c''4 d''4",
+            "5 = G",
+            ["5", "6", "1", "2"],
+        ),
+        (
+            "e \\mixolydian",
+            "e'4 fis'4 a'4 b'4",
+            "5 = E",
+            ["5", "6", "1", "2"],
+        ),
     ] {
         let source = format!(
             "{MARKER}\\version \"2.26.0\"\n\\score {{ \\new Staff {{ \\key {key} \\time 4/4 {notes} }} \\layout {{ }} }}\n"
@@ -736,7 +756,11 @@ fn jianpu_supports_diatonic_modes_and_chinese_ensemble_idioms() {
                 &context,
             )
             .unwrap();
-        assert!(score.format_errors.is_empty(), "{key}: {:?}", score.format_errors);
+        assert!(
+            score.format_errors.is_empty(),
+            "{key}: {:?}",
+            score.format_errors
+        );
         let svg = fs::read_to_string(assets.join(&score.pages[0].artifact.path)).unwrap();
         assert!(
             svg.contains(&format!("<tspan>{label}</tspan>")),

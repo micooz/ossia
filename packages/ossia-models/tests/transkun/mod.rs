@@ -117,9 +117,7 @@ fn midi_encode_emits_balanced_notes_and_pedals() {
             match message {
                 MidiMessage::NoteOn { vel, .. } if vel.as_int() > 0 => note_ons += 1,
                 MidiMessage::NoteOff { .. } | MidiMessage::NoteOn { .. } => note_offs += 1,
-                MidiMessage::Controller { controller, .. } if controller.as_int() == 64 => {
-                    ccs += 1
-                }
+                MidiMessage::Controller { controller, .. } if controller.as_int() == 64 => ccs += 1,
                 _ => {}
             }
         }
@@ -132,7 +130,8 @@ fn midi_encode_emits_balanced_notes_and_pedals() {
 #[test]
 #[ignore = "requires OSSIA_TEST_TRANSKUN_MODEL and OSSIA_TEST_TRANSKUN_REF"]
 fn frontend_and_viterbi_match_pytorch_reference_fixtures() {
-    let model_dir = std::path::PathBuf::from(std::env::var_os("OSSIA_TEST_TRANSKUN_MODEL").unwrap());
+    let model_dir =
+        std::path::PathBuf::from(std::env::var_os("OSSIA_TEST_TRANSKUN_MODEL").unwrap());
     let ref_dir = std::path::PathBuf::from(std::env::var_os("OSSIA_TEST_TRANSKUN_REF").unwrap());
     let read_f32 = |path: std::path::PathBuf| -> Vec<f32> {
         std::fs::read(path)
@@ -154,12 +153,16 @@ fn frontend_and_viterbi_match_pytorch_reference_fixtures() {
         .map(|(&a, &b)| (a - b).abs())
         .fold(0.0f32, f32::max);
     eprintln!("MelFrontend max_abs_err vs PyTorch = {max_err:.3e}");
-    assert!(max_err < 1e-4, "MelFrontend max_abs_err too large: {max_err}");
+    assert!(
+        max_err < 1e-4,
+        "MelFrontend max_abs_err too large: {max_err}"
+    );
 
     let s = read_f32(ref_dir.join("ref3c_S.f32"));
-    let expected_map: std::collections::HashMap<String, Vec<[usize; 2]>> =
-        serde_json::from_str(&std::fs::read_to_string(ref_dir.join("ref3c_intervals.json")).unwrap())
-            .unwrap();
+    let expected_map: std::collections::HashMap<String, Vec<[usize; 2]>> = serde_json::from_str(
+        &std::fs::read_to_string(ref_dir.join("ref3c_intervals.json")).unwrap(),
+    )
+    .unwrap();
     let decoded = viterbi_backward(&s, 66, 90, None);
     for (k, intervals) in decoded.iter().enumerate() {
         let exp: Vec<(usize, usize)> = expected_map[&k.to_string()]

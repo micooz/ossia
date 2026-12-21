@@ -344,9 +344,9 @@ pub fn dispatch(runtime: &Runtime, method: &str, params: Value) -> Result<Value>
                     stems,
                 } => {
                     let bytes = read_input_file(&path, "separate audio")?;
-                    value(crate::agent::summarize_job(runtime.separate_audio(
-                        path, output_dir, model, stems, bytes,
-                    )?))
+                    value(crate::agent::summarize_job(
+                        runtime.separate_audio(path, output_dir, model, stems, bytes)?,
+                    ))
                 }
                 args => crate::utils::run(args),
             }

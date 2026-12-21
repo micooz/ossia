@@ -59,10 +59,7 @@ pub(crate) fn wait_audio_with_phase(
                             progress.total == total && progress.completed >= done
                         });
                     if valid && last_progress != Some((progress.completed, progress.total)) {
-                        context.report_progress(
-                            phase,
-                            Some((progress.completed, progress.total)),
-                        );
+                        context.report_progress(phase, Some((progress.completed, progress.total)));
                         if context.progress().is_some_and(|p| {
                             p.completed == Some(progress.completed)
                                 && p.total == Some(progress.total)

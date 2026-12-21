@@ -4,8 +4,9 @@ use ossia_engine::{Engine, RunContext};
 use ossia_library::{ImportRequest, Library};
 use std::sync::Arc;
 
-const CHINESE_ENSEMBLE_STARTER: &str =
-    include_str!("../../../../ossia-integrations/resources/skill/ossia/references/chinese-ensemble.ly");
+const CHINESE_ENSEMBLE_STARTER: &str = include_str!(
+    "../../../../ossia-integrations/resources/skill/ossia/references/chinese-ensemble.ly"
+);
 
 const ERHU_JIANPU_SAMPLE: &str = r#"% ossia:notation=jianpu
 \version "2.26.0"
@@ -97,7 +98,10 @@ fn native_chinese_starter_and_jianpu_route_dedicated_sounds() {
         assert!(!playback.notes.is_empty(), "case {index}");
         for instrument in expected {
             assert!(
-                playback.notes.iter().any(|note| note.instrument == *instrument),
+                playback
+                    .notes
+                    .iter()
+                    .any(|note| note.instrument == *instrument),
                 "case {index}: expected {instrument:?} in playback parts {:?}",
                 playback.parts
             );

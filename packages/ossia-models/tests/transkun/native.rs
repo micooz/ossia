@@ -28,7 +28,8 @@ fn real_model_transcribes_piano_audio_to_balanced_midi() {
                         let env = (-dt * 2.5).exp() * (1.0 - (-dt * 120.0).exp());
                         for h in 1..=6 {
                             let amp = 0.35 / (h as f32).powf(1.2);
-                            sample += env * amp * (2.0 * std::f32::consts::PI * f0 * h as f32 * dt).sin();
+                            sample +=
+                                env * amp * (2.0 * std::f32::consts::PI * f0 * h as f32 * dt).sin();
                         }
                     }
                 }
