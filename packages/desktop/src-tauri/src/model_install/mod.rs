@@ -36,6 +36,8 @@ pub(crate) struct Installers {
     pub(crate) dettato: audio_bundle::Manager,
     pub(crate) scnet: audio_bundle::Manager,
     pub(crate) transkun: audio_bundle::Manager,
+    pub(crate) basic_pitch: audio_bundle::Manager,
+    pub(crate) rosvot: audio_bundle::Manager,
     pub(crate) copisteria: copisteria_install::Manager,
     pub(crate) homr: homr_install::Manager,
 }
@@ -53,6 +55,8 @@ impl Default for Installers {
             dettato: audio_bundle::Manager::new(audio_bundle::Model::Dettato),
             scnet: audio_bundle::Manager::new(audio_bundle::Model::Scnet),
             transkun: audio_bundle::Manager::new(audio_bundle::Model::Transkun),
+            basic_pitch: audio_bundle::Manager::new(audio_bundle::Model::BasicPitch),
+            rosvot: audio_bundle::Manager::new(audio_bundle::Model::Rosvot),
             copisteria: copisteria_install::Manager::default(),
             homr: homr_install::Manager::default(),
         }
@@ -135,6 +139,20 @@ impl Installers {
             self.transkun.install(home.to_path_buf());
         }
         self.transkun.cleanup(home.to_path_buf());
+        if preferences.basic_pitch_enabled
+            && ossia_backend::audio_models::supported()
+            && !ossia_backend::basic_pitch::installed(home)
+        {
+            self.basic_pitch.install(home.to_path_buf());
+        }
+        self.basic_pitch.cleanup(home.to_path_buf());
+        if preferences.rosvot_enabled
+            && ossia_backend::audio_models::supported()
+            && !ossia_backend::rosvot::installed(home)
+        {
+            self.rosvot.install(home.to_path_buf());
+        }
+        self.rosvot.cleanup(home.to_path_buf());
         if preferences.copisteria_enabled
             && ossia_backend::copisteria::supported()
             && !ossia_backend::copisteria::installed(home)

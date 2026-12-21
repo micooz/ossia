@@ -1,7 +1,7 @@
 //! Shared installed dependency update detection for management and Agent status.
 use crate::{
-    audiveris, beat_this, copisteria, dettato, duet, homr, mobimml_piano, muscriptor, ocr_data,
-    realesrgan, scnet, transkun,
+    audiveris, basic_pitch, beat_this, copisteria, dettato, duet, homr, mobimml_piano, muscriptor,
+    ocr_data, realesrgan, rosvot, scnet, transkun,
 };
 use ossia_types::{
     AgentDependencyUpdate, AudiverisLanguage, DependencyDescriptionKey as Key, DependencySettings,
@@ -161,6 +161,14 @@ pub fn transkun_error(home: &Path, release: &transkun::Release) -> Option<String
     model_error(&transkun::release_dir(home, release), release.files)
 }
 
+pub fn basic_pitch_error(home: &Path, release: &basic_pitch::Release) -> Option<String> {
+    model_error(&basic_pitch::release_dir(home, release), release.files)
+}
+
+pub fn rosvot_error(home: &Path, release: &rosvot::Release) -> Option<String> {
+    model_error(&rosvot::release_dir(home, release), release.files)
+}
+
 pub fn beat_this_error(home: &Path, release: &beat_this::Release) -> Option<String> {
     model_error(&beat_this::release_dir(home, release), release.files)
 }
@@ -287,6 +295,26 @@ pub fn available(home: &Path, language: Option<UiLanguage>) -> Vec<AgentDependen
         "Transkun",
         None,
         Key::TranskunDescription,
+        audio,
+    );
+    add(
+        basic_pitch::installed_release(home).is_some_and(|r| {
+            is_update(Some(r.revision), basic_pitch::target().revision)
+                && basic_pitch_error(home, r).is_none()
+        }),
+        "Basic Pitch",
+        None,
+        Key::BasicPitchDescription,
+        audio,
+    );
+    add(
+        rosvot::installed_release(home).is_some_and(|r| {
+            is_update(Some(r.revision), rosvot::target().revision)
+                && rosvot_error(home, r).is_none()
+        }),
+        "ROSVOT",
+        None,
+        Key::RosvotDescription,
         audio,
     );
     add(

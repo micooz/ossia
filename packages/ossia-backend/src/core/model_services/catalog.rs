@@ -54,6 +54,8 @@ pub(crate) fn catalog(home: &Path, args: CatalogArgs) -> Result<Vec<Value>> {
     all.dettato_enabled = true;
     all.scnet_enabled = true;
     all.transkun_enabled = true;
+    all.basic_pitch_enabled = true;
+    all.rosvot_enabled = true;
     all.ossia_omr_enabled = Some(true);
     all.ossia_omr_provider = OssiaOmrProvider::Ossia;
     let mut services = list_with_preferences(home, None, None, &all)?;
@@ -130,9 +132,15 @@ pub(crate) fn catalog(home: &Path, args: CatalogArgs) -> Result<Vec<Value>> {
         let settings = if id.starts_with("muscriptor-")
             || matches!(
                 id,
-                "mobimml-piano" | "transkun" | "dettato" | "scnet" | "beat-this" | "duet"
-            )
-        {
+                "mobimml-piano"
+                    | "transkun"
+                    | "basic-pitch"
+                    | "rosvot"
+                    | "dettato"
+                    | "scnet"
+                    | "beat-this"
+                    | "duet"
+            ) {
             "audio"
         } else {
             "score-recognition"
@@ -216,6 +224,8 @@ fn has_installation_directory(home: &Path, id: &str) -> bool {
         "dettato" => home.join("models/audio/dettato"),
         "scnet" => home.join("models/audio/scnet"),
         "transkun" => home.join("models/audio/transkun"),
+        "basic-pitch" => home.join("models/audio/basic-pitch"),
+        "rosvot" => home.join("models/audio/rosvot"),
         "mobimml-piano" => home.join("models/audio/mobimml-piano"),
         _ if id.starts_with("muscriptor-") => {
             return muscriptor_variant(id).is_some_and(|v| {
@@ -245,6 +255,8 @@ fn has_complete_files(home: &Path, id: &str) -> bool {
         "dettato" => crate::dettato::installed_release(home).is_some(),
         "scnet" => crate::scnet::installed_release(home).is_some(),
         "transkun" => crate::transkun::installed_release(home).is_some(),
+        "basic-pitch" => crate::basic_pitch::installed_release(home).is_some(),
+        "rosvot" => crate::rosvot::installed_release(home).is_some(),
         "mobimml-piano" => crate::mobimml_piano::installed_release(home).is_some(),
         "realesrgan-x2-fp32" => {
             crate::realesrgan::installed_release(home, ossia_types::RealEsrganVariant::Fp32)
@@ -321,6 +333,20 @@ fn details(home: &Path, id: &str, verified: Option<bool>) -> Value {
             Some("Trained on the MAESTRO dataset (CC BY-NC-SA 4.0); review upstream terms when evaluating commercial use."),
             Some("https://github.com/Yujia-Yan/Transkun"),
         ),
+        "basic-pitch" => (
+            "Lightweight instrument-agnostic model that transcribes single-track WAV audio (guitar, strings, winds, synth or melody) into polyphonic MIDI notes.",
+            "Optimized for lightweight general-purpose single-track transcription; for solo piano prefer Transkun, and for full multi-instrument mixes prefer Dettato or separate stems first with SCNet. Ossia accepts WAV up to 128 MiB and 30 minutes.",
+            "Apache-2.0 code and weights",
+            None,
+            Some("https://github.com/spotify/basic-pitch"),
+        ),
+        "rosvot" => (
+            "Transcribes singing voice WAV audio into monophonic MIDI melody notes with word/note boundary detection and F0 pitch extraction.",
+            "Designed for monophonic vocal melodies; for mixed songs with accompaniment, separate the vocals stem first with SCNet (ossia_utils separate-audio) before transcribing. Ossia accepts WAV up to 128 MiB and 30 minutes.",
+            "MIT code and weights",
+            Some("Trained primarily on M4Singer (CC BY-NC-SA 4.0) and MIR-ST500; review upstream dataset terms when evaluating commercial use."),
+            Some("https://github.com/RickyL-2000/ROSVOT"),
+        ),
         "ossia" | "custom" => (
             "Sends score images or PDFs to a remote service for transcription.",
             "Configuration does not establish connectivity or recognition quality. The source file is sent to the service; custom service capabilities depend on its provider.",
@@ -382,6 +408,16 @@ fn details(home: &Path, id: &str, verified: Option<bool>) -> Value {
             crate::transkun::installed_release(home).map(|r| r.revision),
             Some(crate::transkun::target().revision),
             Some(crate::transkun::target().files.iter().map(|f| f.1).sum()),
+        ),
+        "basic-pitch" => (
+            crate::basic_pitch::installed_release(home).map(|r| r.revision),
+            Some(crate::basic_pitch::target().revision),
+            Some(crate::basic_pitch::target().files.iter().map(|f| f.1).sum()),
+        ),
+        "rosvot" => (
+            crate::rosvot::installed_release(home).map(|r| r.revision),
+            Some(crate::rosvot::target().revision),
+            Some(crate::rosvot::target().files.iter().map(|f| f.1).sum()),
         ),
         "mobimml-piano" => (
             crate::mobimml_piano::installed_release(home).map(|r| r.revision),

@@ -12,27 +12,45 @@ import { DeleteDownloadButton } from './DeleteDownloadButton.tsx';
 const models = {
   duet: {
     name: 'DuET',
+    commandPrefix: 'duet',
     projectUrl: 'https://github.com/wei-zeng98/DuET',
     license: 'CC BY-NC 4.0',
     defaultSource: 'ossia-music/duet-onnx',
   },
   dettato: {
     name: 'Dettato',
+    commandPrefix: 'dettato',
     projectUrl: 'https://github.com/kobimusic/dettato',
     license: 'Apache-2.0',
     defaultSource: 'ossia-music/dettato-onnx',
   },
   scnet: {
     name: 'SCNet',
+    commandPrefix: 'scnet',
     projectUrl: 'https://github.com/starrytong/SCNet',
     license: 'MIT',
     defaultSource: 'ossia-music/scnet-onnx',
   },
   transkun: {
     name: 'Transkun',
+    commandPrefix: 'transkun',
     projectUrl: 'https://github.com/Yujia-Yan/Transkun',
     license: 'MIT',
     defaultSource: 'ossia-music/transkun-onnx',
+  },
+  basicPitch: {
+    name: 'Basic Pitch',
+    commandPrefix: 'basic_pitch',
+    projectUrl: 'https://github.com/spotify/basic-pitch',
+    license: 'Apache-2.0',
+    defaultSource: 'ossia-music/basic-pitch-onnx',
+  },
+  rosvot: {
+    name: 'ROSVOT',
+    commandPrefix: 'rosvot',
+    projectUrl: 'https://github.com/RickyL-2000/ROSVOT',
+    license: 'MIT',
+    defaultSource: 'ossia-music/rosvot-onnx',
   },
 } as const;
 
@@ -47,7 +65,7 @@ export function AudioBundleSettings({
   notify: (message: string, kind?: ToastKind) => void;
   control: ModelControl<AudioBundleStatus>;
 }) {
-  const { name, projectUrl, license, defaultSource } = models[model];
+  const { name, commandPrefix, projectUrl, license, defaultSource } = models[model];
   const { t } = useI18n();
   const { status, busy, action } = control;
   const modelSource = status?.installedSource ?? status?.targetSource ?? defaultSource;
@@ -126,7 +144,10 @@ export function AudioBundleSettings({
               {status && ' · '}
               {status &&
                 t(status.installed ? 'audioModelSize' : 'audioDownloadSize', {
-                  size: `${Math.round(status.sizeBytes / 1048576)} MiB`,
+                  size:
+                    status.sizeBytes < 1048576
+                      ? `${Math.max(1, Math.round(status.sizeBytes / 1024))} KiB`
+                      : `${Math.round(status.sizeBytes / 1048576)} MiB`,
                 })}
               {status?.installed && ` · ${t('audioInstalled')}`}
               {status?.updateAvailable && ` · ${t('modelUpdateAvailable')}`}
@@ -144,7 +165,7 @@ export function AudioBundleSettings({
                 type="button"
                 aria-label={t('modelUpdateAction', { model: name })}
                 disabled={!native || busy}
-                onClick={() => void action(`management_${model}_update`)}
+                onClick={() => void action(`management_${commandPrefix}_update`)}
               >
                 {t('omrLocalUpdate')}
               </button>
@@ -167,7 +188,7 @@ export function AudioBundleSettings({
                 type="button"
                 aria-label={t('modelCancelUpdateAction', { model: name })}
                 disabled={!native || busy}
-                onClick={() => void action(`management_${model}_cancel`)}
+                onClick={() => void action(`management_${commandPrefix}_cancel`)}
               >
                 {t('cancel')}
               </button>
@@ -177,7 +198,9 @@ export function AudioBundleSettings({
                 className="secondary-button"
                 type="button"
                 disabled={!native || busy || !status.supported}
-                onClick={() => void action(`management_${model}_set_enabled`, { enabled: true })}
+                onClick={() =>
+                  void action(`management_${commandPrefix}_set_enabled`, { enabled: true })
+                }
               >
                 {t('audioRetry')}
               </button>
@@ -186,7 +209,7 @@ export function AudioBundleSettings({
               <DeleteDownloadButton
                 label={name}
                 disabled={busy || status.downloading}
-                onDelete={() => void action(`management_${model}_delete`)}
+                onDelete={() => void action(`management_${commandPrefix}_delete`)}
               />
             )}
             {native && !status ? (
@@ -203,7 +226,9 @@ export function AudioBundleSettings({
                 aria-checked={status?.enabled ?? false}
                 disabled={!native || busy || !status?.supported}
                 onClick={() =>
-                  void action(`management_${model}_set_enabled`, { enabled: !status?.enabled })
+                  void action(`management_${commandPrefix}_set_enabled`, {
+                    enabled: !status?.enabled,
+                  })
                 }
               >
                 <span />

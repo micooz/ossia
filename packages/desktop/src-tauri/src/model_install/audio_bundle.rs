@@ -15,6 +15,8 @@ pub(crate) enum Model {
     Dettato,
     Scnet,
     Transkun,
+    BasicPitch,
+    Rosvot,
 }
 
 impl Model {
@@ -24,6 +26,8 @@ impl Model {
             Self::Dettato => ossia_backend::dettato::BUNDLE,
             Self::Scnet => ossia_backend::scnet::BUNDLE,
             Self::Transkun => ossia_backend::transkun::BUNDLE,
+            Self::BasicPitch => ossia_backend::basic_pitch::BUNDLE,
+            Self::Rosvot => ossia_backend::rosvot::BUNDLE,
         }
     }
 
@@ -33,6 +37,8 @@ impl Model {
             Self::Dettato => &mut prefs.dettato_enabled,
             Self::Scnet => &mut prefs.scnet_enabled,
             Self::Transkun => &mut prefs.transkun_enabled,
+            Self::BasicPitch => &mut prefs.basic_pitch_enabled,
+            Self::Rosvot => &mut prefs.rosvot_enabled,
         }
     }
 
@@ -42,6 +48,8 @@ impl Model {
             Self::Dettato => DependencyDescriptionKey::DettatoDescription,
             Self::Scnet => DependencyDescriptionKey::ScnetDescription,
             Self::Transkun => DependencyDescriptionKey::TranskunDescription,
+            Self::BasicPitch => DependencyDescriptionKey::BasicPitchDescription,
+            Self::Rosvot => DependencyDescriptionKey::RosvotDescription,
         }
     }
 
@@ -50,11 +58,15 @@ impl Model {
         static DETTATO: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
         static SCNET: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
         static TRANSKUN: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+        static BASIC_PITCH: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+        static ROSVOT: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
         match self {
             Self::Duet => &DUET,
             Self::Dettato => &DETTATO,
             Self::Scnet => &SCNET,
             Self::Transkun => &TRANSKUN,
+            Self::BasicPitch => &BASIC_PITCH,
+            Self::Rosvot => &ROSVOT,
         }
     }
 }

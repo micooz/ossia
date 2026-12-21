@@ -15,6 +15,14 @@
     "zh-CN": "高精度钢琴独奏音频转写模型，支持力度、延音与弱音踏板识别。",
     "en-US": "A high-accuracy solo piano audio transcription model with velocity, sustain and soft pedal detection."
   },
+  "basicPitchDescription": {
+    "zh-CN": "轻量通用音频转写模型，适用于任意单轨器乐或哼唱录音的快速转 MIDI。",
+    "en-US": "A lightweight instrument-agnostic audio transcription model for fast audio-to-MIDI on any single-track instrument or melody."
+  },
+  "rosvotDescription": {
+    "zh-CN": "歌声人声主旋律转写模型，适用于清唱或经 SCNet 分离后的人声干声转 MIDI。",
+    "en-US": "A singing voice transcription model for turning solo vocals or SCNet-separated vocal stems into melody MIDI."
+  },
   "duetDescription": {
     "zh-CN": "钢琴 MIDI 转写模型，用于将钢琴 MIDI 转写为可读 MusicXML 乐谱。",
     "en-US": "A piano MIDI transcription model that converts piano MIDI into readable MusicXML scores."

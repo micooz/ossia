@@ -50,6 +50,8 @@ export function AudioSettingsPage({
   dettato,
   scnet,
   transkun,
+  basicPitch,
+  rosvot,
   beatThis,
 }: {
   native: boolean;
@@ -60,6 +62,8 @@ export function AudioSettingsPage({
   dettato: ModelControl<AudioBundleStatus>;
   scnet: ModelControl<AudioBundleStatus>;
   transkun: ModelControl<AudioBundleStatus>;
+  basicPitch: ModelControl<AudioBundleStatus>;
+  rosvot: ModelControl<AudioBundleStatus>;
   beatThis: ModelControl<BeatThisStatus>;
 }) {
   const { t } = useI18n();
@@ -285,6 +289,13 @@ export function AudioSettingsPage({
         </section>
         <AudioBundleSettings model="transkun" native={native} notify={notify} control={transkun} />
         <MobimmlPianoSettings native={native} notify={notify} control={piano} />
+        <AudioBundleSettings
+          model="basicPitch"
+          native={native}
+          notify={notify}
+          control={basicPitch}
+        />
+        <AudioBundleSettings model="rosvot" native={native} notify={notify} control={rosvot} />
         <h2 className="settings-divider">
           <Puzzle aria-hidden="true" />
           {t('audioAuxiliaryModels')}

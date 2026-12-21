@@ -182,6 +182,8 @@ function notices(manifest) {
     'The Dettato adapter derives from KobiMusic Dettato. See `licenses/dettato-Apache-2.0.txt` and `licenses/dettato-NOTICE.txt`.',
     'The SCNet adapter derives from starrytong/SCNet and ZFTurbo/Music-Source-Separation-Training. See `licenses/scnet-MIT.txt` and `licenses/scnet-NOTICE.txt`.',
     'The Transkun adapter derives from Yujia-Yan/Transkun. See `licenses/transkun-MIT.txt` and `licenses/transkun-NOTICE.txt`.',
+    'The Basic Pitch adapter derives from spotify/basic-pitch. See `licenses/basic-pitch-Apache-2.0.txt` and `licenses/basic-pitch-NOTICE.txt`.',
+    'The ROSVOT adapter derives from RickyL-2000/ROSVOT. See `licenses/rosvot-MIT.txt` and `licenses/rosvot-NOTICE.txt`.',
     'The DuET adapter derives from the MIT-licensed DuET inference implementation; its license is included as `licenses/duet-inference-MIT.txt`. DuET model weights have separate terms.',
     'The optical music recognition implementation adapts Copisteria by KobiMusic (https://github.com/kobimusic/copisteria, Apache-2.0) and the MusicOCR port (https://github.com/pauldubois98/OpticalMusicRecognition, MIT); their licenses and notices are included under `licenses/copisteria/`.',
     'LilyPond source migration adapts GNU LilyPond convert-ly (GPL-3.0-or-later). See licenses/convert-ly-NOTICE.txt.',
@@ -256,6 +258,22 @@ export function materials(stage, target, entry) {
   fs.copyFileSync(
     path.join(ROOT, 'packages/ossia-models/src/transkun/NOTICE'),
     path.join(licenses, 'transkun-NOTICE.txt'),
+  );
+  fs.copyFileSync(
+    path.join(ROOT, 'packages/ossia-models/src/basic_pitch/LICENSE.upstream'),
+    path.join(licenses, 'basic-pitch-Apache-2.0.txt'),
+  );
+  fs.copyFileSync(
+    path.join(ROOT, 'packages/ossia-models/src/basic_pitch/NOTICE'),
+    path.join(licenses, 'basic-pitch-NOTICE.txt'),
+  );
+  fs.copyFileSync(
+    path.join(ROOT, 'packages/ossia-models/src/rosvot/LICENSE.upstream'),
+    path.join(licenses, 'rosvot-MIT.txt'),
+  );
+  fs.copyFileSync(
+    path.join(ROOT, 'packages/ossia-models/src/rosvot/NOTICE'),
+    path.join(licenses, 'rosvot-NOTICE.txt'),
   );
   const copisteria = path.join(licenses, 'copisteria');
   fs.mkdirSync(copisteria, { recursive: true });

@@ -150,6 +150,10 @@ test('installed materials identify the matching source and build', () => {
       'scnet-NOTICE.txt',
       'transkun-MIT.txt',
       'transkun-NOTICE.txt',
+      'basic-pitch-Apache-2.0.txt',
+      'basic-pitch-NOTICE.txt',
+      'rosvot-MIT.txt',
+      'rosvot-NOTICE.txt',
     ]) {
       fs.writeFileSync(path.join(licenses, file), 'notice');
     }

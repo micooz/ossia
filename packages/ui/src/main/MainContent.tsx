@@ -99,6 +99,12 @@ export function MainContent({ native, preferences, setPreferences, notify }: Mai
     'management_transkun_status',
     notify,
   );
+  const basicPitch = useModelStatus<AudioBundleStatus>(
+    audioActive,
+    'management_basic_pitch_status',
+    notify,
+  );
+  const rosvot = useModelStatus<AudioBundleStatus>(audioActive, 'management_rosvot_status', notify);
   const muscriptor = useModelStatus<MuscriptorInstallStatus>(
     audioActive,
     'management_muscriptor_status',
@@ -920,6 +926,8 @@ export function MainContent({ native, preferences, setPreferences, notify }: Mai
               dettato={dettato}
               scnet={scnet}
               transkun={transkun}
+              basicPitch={basicPitch}
+              rosvot={rosvot}
               beatThis={beatThis}
             />
           )}

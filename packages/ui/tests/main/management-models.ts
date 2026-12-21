@@ -82,6 +82,20 @@ export function createModelBridge(preferences: ManagementPreferences) {
     sizeBytes: 58166356,
     targetSource: 'ossia-music/transkun-onnx',
   };
+  const basicPitch = {
+    ...duet,
+    recommended: false,
+    descriptionKey: 'basicPitchDescription',
+    sizeBytes: 230444,
+    targetSource: 'ossia-music/basic-pitch-onnx',
+  };
+  const rosvot = {
+    ...duet,
+    recommended: false,
+    descriptionKey: 'rosvotDescription',
+    sizeBytes: 279889237,
+    targetSource: 'ossia-music/rosvot-onnx',
+  };
   const copisteria = {
     descriptionKey: 'copisteriaDescription',
     supported: true,
@@ -246,6 +260,30 @@ export function createModelBridge(preferences: ManagementPreferences) {
       if (command === 'management_transkun_delete') {
         transkun.enabled = false;
         transkun.installed = false;
+        return null;
+      }
+      if (command === 'management_basic_pitch_status') return { ...basicPitch };
+      if (command === 'management_basic_pitch_set_enabled') {
+        basicPitch.enabled = Boolean(args?.enabled);
+        basicPitch.downloading = basicPitch.enabled && !basicPitch.installed;
+        basicPitch.progress = basicPitch.downloading ? 40 : 0;
+        return null;
+      }
+      if (command === 'management_basic_pitch_delete') {
+        basicPitch.enabled = false;
+        basicPitch.installed = false;
+        return null;
+      }
+      if (command === 'management_rosvot_status') return { ...rosvot };
+      if (command === 'management_rosvot_set_enabled') {
+        rosvot.enabled = Boolean(args?.enabled);
+        rosvot.downloading = rosvot.enabled && !rosvot.installed;
+        rosvot.progress = rosvot.downloading ? 40 : 0;
+        return null;
+      }
+      if (command === 'management_rosvot_delete') {
+        rosvot.enabled = false;
+        rosvot.installed = false;
         return null;
       }
       if (command === 'management_beat_this_set_enabled') {

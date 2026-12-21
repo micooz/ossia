@@ -373,6 +373,10 @@ export function verifyMaterials(resources, entry, commit) {
     'scnet-NOTICE.txt',
     'transkun-MIT.txt',
     'transkun-NOTICE.txt',
+    'basic-pitch-Apache-2.0.txt',
+    'basic-pitch-NOTICE.txt',
+    'rosvot-MIT.txt',
+    'rosvot-NOTICE.txt',
   ]) {
     if (!fs.existsSync(path.join(licenses, relative))) {
       throw new Error(`packaged license materials are missing ${relative}`);

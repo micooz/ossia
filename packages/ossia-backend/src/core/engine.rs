@@ -261,7 +261,9 @@ impl EngineBackend for RuntimeEngine {
             });
             let progress = context.progress();
             let tool = match context.model_service.as_deref() {
-                Some(id @ ("dettato" | "mobimml-piano" | "transkun")) => Some(id),
+                Some(
+                    id @ ("dettato" | "mobimml-piano" | "transkun" | "basic-pitch" | "rosvot"),
+                ) => Some(id),
                 Some(service) if super::model_services::muscriptor_variant(service).is_some() => {
                     Some("muscriptor")
                 }

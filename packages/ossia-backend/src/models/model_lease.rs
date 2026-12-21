@@ -78,6 +78,16 @@ pub fn capability_name() -> String {
         crate::transkun::REVISION,
         crate::transkun::FILES
     ));
+    identity.push_str(&format!(
+        "basic-pitch:{}:{:?}",
+        crate::basic_pitch::REVISION,
+        crate::basic_pitch::FILES
+    ));
+    identity.push_str(&format!(
+        "rosvot:{}:{:?}",
+        crate::rosvot::REVISION,
+        crate::rosvot::FILES
+    ));
     for release in crate::homr::RELEASES {
         identity.push_str(&format!("homr:{}:{}", release.revision, release.version));
         for model in release.models {

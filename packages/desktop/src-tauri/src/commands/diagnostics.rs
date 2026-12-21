@@ -125,6 +125,8 @@ fn inventory(config: &Config, models: &Installers) -> Result<Value> {
     single!("dettato", dettato);
     single!("scnet", scnet);
     single!("transkun", transkun);
+    single!("basic-pitch", basic_pitch);
+    single!("rosvot", rosvot);
     single!("copisteria", copisteria);
     single!("homr", homr);
     Ok(Value::Array(items))

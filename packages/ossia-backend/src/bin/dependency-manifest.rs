@@ -1,6 +1,6 @@
 use ossia_backend::{
-    audiveris, beat_this, copisteria, dettato, duet, homr, mobimml_piano, muscriptor, ocr_data,
-    realesrgan, scnet, transkun,
+    audiveris, basic_pitch, beat_this, copisteria, dettato, duet, homr, mobimml_piano, muscriptor,
+    ocr_data, realesrgan, rosvot, scnet, transkun,
 };
 use ossia_types::{AudiverisLanguage, RealEsrganVariant};
 use serde_json::{json, Value};
@@ -40,6 +40,14 @@ fn main() {
     let transkun_target = transkun::target();
     for &(name, size, sha256) in transkun_target.files {
         entries.push(json!({"group":"transkun", "path":format!("transkun/{}/{}/{}",transkun_target.repository,transkun_target.revision,name), "url":format!("https://huggingface.co/{}/resolve/{}/{}",transkun_target.repository,transkun_target.revision,name), "size":size,"sha256":sha256}));
+    }
+    let basic_pitch_target = basic_pitch::target();
+    for &(name, size, sha256) in basic_pitch_target.files {
+        entries.push(json!({"group":"basic-pitch", "path":format!("basic-pitch/{}/{}/{}",basic_pitch_target.repository,basic_pitch_target.revision,name), "url":format!("https://huggingface.co/{}/resolve/{}/{}",basic_pitch_target.repository,basic_pitch_target.revision,name), "size":size,"sha256":sha256}));
+    }
+    let rosvot_target = rosvot::target();
+    for &(name, size, sha256) in rosvot_target.files {
+        entries.push(json!({"group":"rosvot", "path":format!("rosvot/{}/{}/{}",rosvot_target.repository,rosvot_target.revision,name), "url":format!("https://huggingface.co/{}/resolve/{}/{}",rosvot_target.repository,rosvot_target.revision,name), "size":size,"sha256":sha256}));
     }
     let piano = mobimml_piano::target();
     entries.push(json!({"group":"mobimml-piano", "path":format!("mobimml-piano/{}/{}/{}", piano.repository, piano.revision, piano.filename), "url":format!("https://huggingface.co/{}/resolve/{}/{}", piano.repository, piano.revision, piano.filename), "size":piano.size, "sha256":piano.sha256}));

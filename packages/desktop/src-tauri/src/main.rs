@@ -116,6 +116,8 @@ fn main() {
             Some("duet") => ossia_models::duet::run(&args[1..]),
             Some("scnet") => ossia_models::scnet::run(&args[1..]),
             Some("transkun") => ossia_models::transkun::run(&args[1..]),
+            Some("basic-pitch") => ossia_models::basic_pitch::run(&args[1..]),
+            Some("rosvot") => ossia_models::rosvot::run(&args[1..]),
             _ => {
                 eprintln!("Unknown audio transcription worker");
                 std::process::exit(1);

@@ -277,6 +277,54 @@ fn list_with_preferences(
             },
         });
     }
+    if audio && preferences.basic_pitch_enabled {
+        let installed = requested_audio.is_none_or(|requested| requested == "basic-pitch")
+            && crate::basic_pitch::installed_release(home).is_some_and(|release| {
+                crate::dependency_updates::basic_pitch_error(home, release).is_none()
+            });
+        services.push(ModelService {
+            id: "basic-pitch",
+            name: "Basic Pitch",
+            location: "local",
+            capabilities: vec![ModelCapability {
+                id: "audio_transcription",
+                formats: vec!["wav"],
+                languages: None,
+                audio_options: Some(vec![]),
+                instruments: None,
+            }],
+            ready: installed,
+            status: if installed {
+                "installed"
+            } else {
+                "not-installed"
+            },
+        });
+    }
+    if audio && preferences.rosvot_enabled {
+        let installed = requested_audio.is_none_or(|requested| requested == "rosvot")
+            && crate::rosvot::installed_release(home).is_some_and(|release| {
+                crate::dependency_updates::rosvot_error(home, release).is_none()
+            });
+        services.push(ModelService {
+            id: "rosvot",
+            name: "ROSVOT",
+            location: "local",
+            capabilities: vec![ModelCapability {
+                id: "audio_transcription",
+                formats: vec!["wav"],
+                languages: None,
+                audio_options: Some(vec![]),
+                instruments: None,
+            }],
+            ready: installed,
+            status: if installed {
+                "installed"
+            } else {
+                "not-installed"
+            },
+        });
+    }
     if separation && preferences.scnet_enabled {
         let installed = crate::scnet::installed_release(home)
             .is_some_and(|release| crate::dependency_updates::scnet_error(home, release).is_none());
@@ -499,6 +547,16 @@ pub(crate) fn fingerprint(home: &Path, service: &str) -> Result<Option<ossia_typ
     }
     if service == "transkun" {
         return Ok(Some(crate::transkun::fingerprint(crate::transkun::active(
+            home,
+        ))));
+    }
+    if service == "basic-pitch" {
+        return Ok(Some(crate::basic_pitch::fingerprint(
+            crate::basic_pitch::active(home),
+        )));
+    }
+    if service == "rosvot" {
+        return Ok(Some(crate::rosvot::fingerprint(crate::rosvot::active(
             home,
         ))));
     }

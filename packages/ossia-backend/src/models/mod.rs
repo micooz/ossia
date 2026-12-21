@@ -1,5 +1,6 @@
 pub mod audio_models;
 pub mod audiveris;
+pub mod basic_pitch;
 pub mod beat_this;
 pub mod copisteria;
 pub mod dependency_updates;
@@ -12,5 +13,6 @@ pub mod model_paths;
 pub mod muscriptor;
 pub mod ocr_data;
 pub mod realesrgan;
+pub mod rosvot;
 pub mod scnet;
 pub mod transkun;
