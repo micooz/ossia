@@ -62,3 +62,7 @@ pub mod transkun;
 /// Local Spotify Basic Pitch general-purpose audio transcription adapter.
 #[cfg(feature = "local-audio")]
 pub mod basic_pitch;
+
+/// Local ROSVOT singing voice melody transcription adapter.
+#[cfg(feature = "local-audio")]
+pub mod rosvot;

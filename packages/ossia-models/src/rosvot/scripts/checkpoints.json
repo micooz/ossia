@@ -1,0 +1,23 @@
+{
+  "repository": "https://github.com/RickyL-2000/ROSVOT",
+  "commit": "3c8332bf43adae35f6e4d64971862f2f6139b310",
+  "license": "MIT",
+  "checkpoints_archive_url": "https://drive.usercontent.google.com/download?id=1JNtNT37KiLq9uFQqHk7JFs-3trxd3bRh&export=download&confirm=t",
+  "files": {
+    "checkpoints/rmvpe/model.pt": {
+      "sha256": "19dc1809cf4cdb0a18db93441816bc327e14e5644b72eeaae5220560c6736fe2"
+    },
+    "checkpoints/rwbd/config.yaml": {
+      "sha256": "3bb41f1d9eaa85aa1b3e5b6d94fff4ab4affb39719028ab69b4505974b9a1bc7"
+    },
+    "checkpoints/rwbd/model.pt": {
+      "sha256": "0bc2d42a6d4b7a05436deb937e2deda1c12de49e5687cfda0bdf6a430120dcd2"
+    },
+    "checkpoints/rosvot/config.yaml": {
+      "sha256": "2ad2cb756623418c471b7dc2f56175cce88b69a70b4a2c354fa1a78525aa54e2"
+    },
+    "checkpoints/rosvot/model.pt": {
+      "sha256": "7501fb5f913d971c2f51bcb3063b930027b03206581820a4d2bfdc394c9c3fcb"
+    }
+  }
+}

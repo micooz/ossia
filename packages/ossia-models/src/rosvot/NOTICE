@@ -1,0 +1,18 @@
+ROSVOT (Robust Singing Voice Transcription and MIDI Extraction)
+Copyright (c) 2024 Ruiqi Li
+
+This product includes an inference adapter and note boundary/pitch decoder for
+ROSVOT (https://github.com/RickyL-2000/ROSVOT, ACL 2024), licensed under the
+MIT License; see LICENSE.upstream.
+
+The separately downloaded ONNX graphs (`rmvpe.onnx`, `rwbd.onnx`,
+`rosvot-encoder.onnx`, `rosvot-pitch.onnx`) and mel filterbank tables
+(`rmvpe-mel.f32`, `rosvot-mel.f32`) are exported by Ossia
+(https://huggingface.co/ossia-music/rosvot-onnx) using the scripts in
+`packages/ossia-models/src/rosvot/scripts/` directly from the official
+`RickyL-2000/ROSVOT` checkpoints (`checkpoints/{rmvpe,rwbd,rosvot}/model.pt`,
+MIT).
+
+The official ROSVOT checkpoints were trained on the M4Singer dataset
+(CC BY-NC-SA 4.0). Review the upstream model and dataset terms when evaluating
+commercial use.
