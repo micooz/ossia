@@ -63,6 +63,8 @@ fn catalog_includes_disabled_and_auxiliary_models() {
         "homr",
         "beat-this",
         "dettato",
+        "basic-pitch",
+        "rosvot",
         "duet",
         "ossia",
         "custom",
@@ -70,11 +72,43 @@ fn catalog_includes_disabled_and_auxiliary_models() {
         let entry = entries.iter().find(|entry| entry["id"] == id).unwrap();
         assert_eq!(entry["enabled"], false, "{id}");
         assert_eq!(entry["ready"], false, "{id}");
-        assert!(entry.get("detail").is_none());
     }
     assert!(entries
         .iter()
         .any(|entry| entry["id"] == "muscriptor-small-fp32"));
+}
+
+#[test]
+fn compact_purposes_match_individual_model_details() {
+    let home = tempfile::tempdir().unwrap();
+    let entries = catalog(
+        home.path(),
+        CatalogArgs {
+            all: true,
+            id: None,
+        },
+    )
+    .unwrap();
+    for entry in &entries {
+        let id = entry["id"].as_str().unwrap();
+        assert!(entry.get("detail").is_none(), "{id}");
+        let purpose = entry["purpose"].as_str().expect(id);
+        assert!(!purpose.trim().is_empty(), "{id}");
+        let selected = catalog(
+            home.path(),
+            CatalogArgs {
+                id: Some(id.into()),
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        assert_eq!(selected[0]["detail"]["purpose"], purpose, "{id}");
+        assert!(selected[0].get("purpose").is_none(), "{id}");
+    }
+    for (id, term) in [("basic-pitch", "polyphonic"), ("rosvot", "singing voice")] {
+        let entry = entries.iter().find(|entry| entry["id"] == id).unwrap();
+        assert!(entry["purpose"].as_str().unwrap().contains(term), "{id}");
+    }
 }
 
 #[test]
@@ -94,6 +128,8 @@ fn default_catalog_returns_only_ready_enabled_services() {
     assert_eq!(entries[0]["id"], "custom");
     assert_eq!(entries[0]["ready"], true);
     assert_eq!(entries[0]["status"], "configured");
+    assert!(entries[0]["purpose"].as_str().unwrap().contains("remote"));
+    assert!(entries[0].get("detail").is_none());
     prefs.ossia_omr_custom_token = None;
     crate::preferences::save(home.path(), &prefs).unwrap();
     assert!(catalog(home.path(), CatalogArgs::default())

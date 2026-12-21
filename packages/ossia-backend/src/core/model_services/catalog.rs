@@ -24,6 +24,8 @@ struct Entry {
     remedy: Option<&'static str>,
     settings: &'static str,
     #[serde(skip_serializing_if = "Option::is_none")]
+    purpose: Option<&'static str>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     detail: Option<Value>,
 }
 
@@ -194,7 +196,11 @@ pub(crate) fn catalog(home: &Path, args: CatalogArgs) -> Result<Vec<Value>> {
         } else if reason == Some("installation-incomplete") {
             service.status = "installation-incomplete";
         }
-        let detail = args.id.as_ref().map(|_| details(home, id, installed));
+        let (purpose, detail) = if args.id.is_some() {
+            (None, Some(details(home, id, installed)))
+        } else {
+            (Some(description(id).purpose), None)
+        };
         output.push(
             serde_json::to_value(Entry {
                 service,
@@ -203,6 +209,7 @@ pub(crate) fn catalog(home: &Path, args: CatalogArgs) -> Result<Vec<Value>> {
                 reason,
                 remedy,
                 settings,
+                purpose,
                 detail,
             })
             .map_err(crate::storage)?,
@@ -271,7 +278,15 @@ fn has_complete_files(home: &Path, id: &str) -> bool {
     }
 }
 
-fn details(home: &Path, id: &str, verified: Option<bool>) -> Value {
+struct Description {
+    purpose: &'static str,
+    limitations: &'static str,
+    license: &'static str,
+    license_notes: Option<&'static str>,
+    source: Option<&'static str>,
+}
+
+fn description(id: &str) -> Description {
     let (purpose, limitations, license, license_notes, source) = match id {
         "audiveris" => (
             "Recognizes printed staff notation from scores.",
@@ -307,7 +322,7 @@ fn details(home: &Path, id: &str, verified: Option<bool>) -> Value {
         ),
         "dettato" => (
             "Automatically separates instruments in WAV audio into named MIDI tracks, including drums.",
-            "No instrument hints. Drum detection requires a source rate of at least 40 kHz. Check for merged parts, incorrect instrument labels and extra drum hits. WAV input is limited to 128 MiB and 30 minutes.",
+            "No instrument hints. Drum detection requires a source rate of at least 40 kHz. Upsampling cannot recover missing frequencies. Check for merged parts, incorrect instrument labels and extra drum hits. WAV input is limited to 128 MiB and 30 minutes.",
             "Apache-2.0 code and weights",
             Some("Some training data for grouping and drums carries non-commercial terms. Review the upstream model cards for your use."),
             Some("https://github.com/kobimusic/dettato#licence"),
@@ -368,6 +383,17 @@ fn details(home: &Path, id: &str, verified: Option<bool>) -> Value {
         ),
         _ => unreachable!("catalog contains only known model IDs"),
     };
+    Description {
+        purpose,
+        limitations,
+        license,
+        license_notes,
+        source,
+    }
+}
+
+fn details(home: &Path, id: &str, verified: Option<bool>) -> Value {
+    let info = description(id);
     let (installed, target, bytes) = match id {
         "audiveris" => (
             crate::audiveris::installed(home).map(|(v, _)| v),
@@ -447,7 +473,17 @@ fn details(home: &Path, id: &str, verified: Option<bool>) -> Value {
         }
         _ => (None, None, None),
     };
-    json!({"purpose":purpose,"limitations":limitations,"license":license,"licenseUrl":source,"licenseNotes":license_notes,"installedVersion":if verified == Some(true) { installed } else { None },"availableVersion":target,"updateAvailable":if verified == Some(true) { installed.zip(target).map(|(a,b)| a != b) } else { None },"downloadBytes":bytes})
+    json!({
+        "purpose": info.purpose,
+        "limitations": info.limitations,
+        "license": info.license,
+        "licenseUrl": info.source,
+        "licenseNotes": info.license_notes,
+        "installedVersion": if verified == Some(true) { installed } else { None },
+        "availableVersion": target,
+        "updateAvailable": if verified == Some(true) { installed.zip(target).map(|(a,b)| a != b) } else { None },
+        "downloadBytes": bytes,
+    })
 }
 
 #[cfg(test)]

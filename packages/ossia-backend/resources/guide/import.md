@@ -91,29 +91,21 @@ transcription may represent a whole instrument family.
 
 ### Audio (`.wav`)
 
-Call `ossia_model_services` to find a ready `audio_transcription` service
-that supports the input and requested options. Honor the user's choice.
-Check the service details for limitations and licensing. If none qualifies,
-explain what is missing and direct the user to **Model services → Audio
-transcription**. MCP and CLI cannot change settings. Notify the user before
-sending audio to a remote service. Wait for one job to finish before trying
-another.
+Call `ossia_model_services` and compare each ready `audio_transcription`
+service's `purpose` and `capabilities` with the recording, target parts and
+requested options. Honor the user's choice. Query the selected service by
+`id` to check its limitations and licensing. Pass its ID as `modelService`
+when converting or importing.
 
-Dettato assigns instruments automatically. Check the track labels and drum hits
-before extracting a part. Sources below 40 kHz skip drum detection, and
-upsampling cannot recover the missing frequencies. For a known ensemble,
-MuScriptor accepts instrument hints. For solo piano recordings, prefer `transkun` (or `mobimml-piano`) when ready.
-For singing voice melody transcription, prefer `rosvot` (for mixed songs, first
-isolate the `vocals` stem with `scnet`). For lightweight, fast transcription of
-single-track non-piano instruments or melodies, `basic-pitch` is also available.
+If no service qualifies, explain what is missing and direct the user to
+**Model services → Audio transcription**. MCP and CLI cannot change settings.
+Notify the user before sending audio to a remote service. Wait for one job
+to finish before trying another.
 
-For mixed vocal or multi-instrument recordings where isolating vocals or
-accompaniment helps transcription or verification, check `ossia_model_services`
-for a ready `audio_separation` service (such as `scnet`) and run `ossia_utils`
-with `action: "separate-audio"`. It writes 44.1 kHz stereo stem WAV files
-(default `vocals` and `accompaniment`, or individual `drums`, `bass`, `other`
-stems) to `outputDir` without overwriting existing files, which can then be
-transcribed individually or auditioned against the draft score.
+If isolating a part would help with transcription or verification, use a
+ready `audio_separation` service. Call `ossia_utils` with
+`action: "separate-audio"` and the service ID as `model`. Audition the WAV
+stems in `outputDir` and transcribe the ones you need.
 
 For part extraction, verify that the service supports multi-instrument
 transcription and part selection. Apply `midiNotation.partSelection` to the
