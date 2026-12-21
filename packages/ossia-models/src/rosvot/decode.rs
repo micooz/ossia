@@ -1,7 +1,7 @@
 //! RMVPE F0 decoding, ROSVOT boundary regulation, attention pooling and note assembly.
 
 const RMVPE_CLASSES: usize = 360;
-const RMVPE_CONST: f64 = 1997.3794084376191;
+const RMVPE_CONST: f64 = 1_997.379_408_437_619;
 const RMVPE_THRED: f32 = 0.03;
 const RMVPE_FMIN: f64 = 30.0;
 const RMVPE_FMAX: f64 = 12_000.0;
@@ -224,11 +224,11 @@ pub(super) fn regulate_boundary(
                 // Match Python `round((bd_idx + last_bd_idx) / 2)` (banker's rounding on .5).
                 let sum = bd_idx + last_bd_idx as usize;
                 bd_res[last_bd_idx as usize] = 0;
-                bd_idx = if sum % 2 == 0 {
+                bd_idx = if sum.is_multiple_of(2) {
                     sum / 2
                 } else {
                     let half = sum / 2;
-                    if half % 2 == 0 {
+                    if half.is_multiple_of(2) {
                         half
                     } else {
                         half + 1
@@ -362,7 +362,7 @@ pub(super) fn assemble_notes(
                 best_cls = c;
             }
         }
-        if best_cls < NOTE_START || best_cls > NOTE_NUM {
+        if !(NOTE_START..=NOTE_NUM).contains(&best_cls) {
             continue;
         }
         notes.push(Note {
