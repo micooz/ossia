@@ -262,7 +262,7 @@ fn opaque_len(s: &str) -> Option<(TokenKind, usize)> {
     }
     if s.starts_with('#') || s.starts_with('$') {
         static SCHEME: OnceLock<Regex> = OnceLock::new();
-        let re = SCHEME.get_or_init(|| Regex::new(r##"^[#$](?:#[a-zA-Z][a-zA-Z0-9_-]*|-?(?:[0-9]+(?:\.[0-9]*)?|[a-z]+)|[a-zA-Z][a-zA-Z0-9_-]*|"(?:[^"\\]|\\.)*")"##).unwrap());
+        let re = SCHEME.get_or_init(|| Regex::new(r##"^[#$](?:ly:[a-zA-Z0-9:_-]+|#[a-zA-Z][a-zA-Z0-9_-]*|-?(?:[0-9]+(?:\.[0-9]*)?|[a-z]+)|[a-zA-Z][a-zA-Z0-9_-]*|"(?:[^"\\]|\\.)*")"##).unwrap());
         return re.find(s).map(|m| (TokenKind::Scheme, m.end()));
     }
     None
@@ -314,7 +314,22 @@ pub(crate) fn tokenize_music(source: &str, mut drums: bool) -> Vec<Token> {
         let (kind, len) = if let Some(hit) = hit {
             hit
         } else if let Some(m) = word().find(s) {
-            let raw = m.as_str();
+            // An attached downward articulation starts at the underscore.
+            // Preserve underscores inside identifiers and text.
+            let mut raw = m.as_str();
+            if mode == Mode::Music && !arg_pending {
+                if let Some((prefix, suffix)) = raw.split_once('_') {
+                    // An opaque pitch spelling (e.g. a quarter tone) can still
+                    // have a selectable attachment without a known MIDI pitch.
+                    let attachment = s[prefix.len() + 1..].starts_with(['\\', '.', '"']);
+                    if attachment
+                        || (suffix.is_empty()
+                            && (pitchish(prefix, chord > 0) || (drums && is_drum(prefix))))
+                    {
+                        raw = prefix;
+                    }
+                }
+            }
             let kind = if drums && mode == Mode::Music && !arg_pending && is_drum(raw) {
                 TokenKind::Drum
             } else if mode == Mode::Music
@@ -330,7 +345,7 @@ pub(crate) fn tokenize_music(source: &str, mut drums: bool) -> Vec<Token> {
                 TokenKind::Ident
             };
             arg_pending = false;
-            (kind, m.end())
+            (kind, raw.len())
         } else {
             (TokenKind::Raw, s.chars().next().unwrap().len_utf8())
         };

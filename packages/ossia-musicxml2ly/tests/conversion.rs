@@ -1292,3 +1292,28 @@ fn reports_omitted_tempo_and_conflicting_note_lengths_at_the_written_measure() {
     let result = convert_with_diagnostics(&consistent, Options::default()).unwrap();
     assert!(result.diagnostics.is_empty(), "{:?}", result.diagnostics);
 }
+
+#[test]
+fn incoming_cross_staff_notes_protect_only_their_destination_measure() {
+    let upper = r#"<backup><duration>3</duration></backup>
+        <note><pitch><step>C</step><octave>5</octave></pitch><duration>3</duration><voice>1</voice><type>quarter</type><staff>1</staff>
+        <notations><articulations><staccato/></articulations></notations></note>
+        <backup><duration>3</duration></backup>
+        <note print-object="no"><rest/><duration>3</duration><voice>2</voice><type>quarter</type><staff>1</staff></note>"#;
+    let xml = include_str!("fixtures/cross-staff-tuplet.musicxml");
+    let (first, _) = xml.split_once("</measure>").unwrap();
+    let xml = format!(
+        r#"{first}{upper}</measure>
+        <measure number="2">
+        <note><pitch><step>C</step><octave>3</octave></pitch><duration>3</duration><voice>5</voice><type>quarter</type><staff>2</staff></note>
+        {upper}</measure></part></score-partwise>"#
+    );
+    let text = convert(&xml, Options::default()).unwrap();
+    assert!(text.contains(r"\change Staff"), "{text}");
+    let marks: Vec<_> = text
+        .lines()
+        .filter(|line| line.contains(r"\staccato"))
+        .map(|line| line.contains("calc-direction"))
+        .collect();
+    assert_eq!(marks, [false, true], "{text}");
+}

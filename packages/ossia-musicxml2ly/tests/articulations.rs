@@ -12,9 +12,6 @@ impl Articulation {
     pub(crate) fn point_direction(&self) -> Option<&str> {
         self.point_direction.as_deref()
     }
-    pub(crate) fn placement(&self) -> Option<&str> {
-        self.placement.as_deref()
-    }
     pub(crate) fn substitution(&self) -> bool {
         self.substitution
     }

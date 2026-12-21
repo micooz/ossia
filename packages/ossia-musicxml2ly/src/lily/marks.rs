@@ -1,5 +1,5 @@
 //! Note and chord suffixes. Only fixed commands and checked numbers enter the music.
-use super::{Duration, Expression};
+use super::{Duration, Expression, Stream, StreamElement};
 use crate::articulations::{Articulation, ArticulationKind, Finger};
 use crate::expressions::OrnamentKind;
 
@@ -31,7 +31,38 @@ pub(super) fn tremolo(expressions: &[Expression], duration: Option<&Duration>) -
     Some(format!(":{}", base << strokes))
 }
 
-pub(super) fn articulations(post: &mut Vec<String>, marks: &[Articulation], per_pitch: bool) {
+/// Hidden rests become spacers. Visible rests, including those in silent
+/// voices, still participate in polyphonic layout.
+pub(super) fn one_written_voice(voices: &[&Stream]) -> bool {
+    let mut written = 0;
+    for voice in voices {
+        let mut active = false;
+        for event in voice.events() {
+            if event.display_staff.is_some() {
+                return false;
+            }
+            active |= match event.element() {
+                StreamElement::Rest(rest) => !rest.hidden(),
+                StreamElement::Note(_) | StreamElement::Chord(_) => true,
+                StreamElement::Dynamic(_)
+                | StreamElement::Clef(_)
+                | StreamElement::TimeSignature(_)
+                | StreamElement::KeySignature(_)
+                | StreamElement::Key(_) => false,
+                _ => return false,
+            };
+        }
+        written += usize::from(active);
+    }
+    written == 1
+}
+
+pub(super) fn articulations(
+    post: &mut Vec<String>,
+    marks: &[Articulation],
+    per_pitch: bool,
+    automatic_staccato: bool,
+) {
     use ArticulationKind::*;
     let mut short = false;
     for mark in marks {
@@ -66,6 +97,14 @@ pub(super) fn articulations(post: &mut Vec<String>, marks: &[Articulation], per_
             }
             _ => continue,
         };
-        post.push(command.to_string());
+        let direction = match (kind.is_staccato(), mark.placement()) {
+            (true, Some("above")) => "^",
+            (true, Some("below")) => "_",
+            (true, None) if automatic_staccato && matches!(kind, Staccato | Spiccato) => {
+                r"-\tweak direction #ly:script-interface::calc-direction "
+            }
+            _ => "",
+        };
+        post.push(format!("{direction}{command}"));
     }
 }

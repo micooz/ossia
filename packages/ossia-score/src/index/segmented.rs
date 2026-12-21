@@ -154,7 +154,7 @@ pub(super) fn voices(
                 return None;
             }
             if t[brace + 1..limit - 1].iter().any(|token| {
-                unsupported_token(token)
+                (unsupported_token(token) && !literal_pair(token))
                     || token.command().is_some_and(|cmd| {
                         cmd == "bar"
                             || (!crate::pitch::known_command(cmd)
@@ -392,3 +392,21 @@ impl DisplaySpans {
 #[cfg(test)]
 #[path = "../../tests/index/segmented.rs"]
 mod tests;
+
+// A quoted numeric pair such as an extra-offset is inert. Keep computed
+// values and embedded music opaque to the segmented voice index.
+fn literal_pair(token: &crate::Token) -> bool {
+    let Some(pair) = token
+        .raw
+        .strip_prefix("#'(")
+        .and_then(|s| s.strip_suffix(')'))
+    else {
+        return false;
+    };
+    let mut fields = pair.split_whitespace();
+    let number = |field: &str| field.parse::<f64>().is_ok_and(f64::is_finite);
+    fields.next().is_some_and(number)
+        && fields.next() == Some(".")
+        && fields.next().is_some_and(number)
+        && fields.next().is_none()
+}

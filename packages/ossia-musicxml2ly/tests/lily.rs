@@ -1586,3 +1586,87 @@ fn hidden_time_signatures_emit_once_omit() {
         ],
     );
 }
+
+#[test]
+fn staccato_preserves_explicit_placement_on_notes_and_chords() {
+    use crate::articulations::{Articulation, ArticulationKind};
+    let mut converter = Converter::new();
+    let mut note = quarter("C4");
+    let mut dot = Articulation::of_kind(ArticulationKind::Staccato);
+    dot.set_placement(Some("above".into()));
+    note.articulations_mut().push(dot.clone());
+    let mut chord = Chord::new(vec![quarter("D5"), quarter("F5")]);
+    chord.set_duration(Duration::quarter());
+    dot.set_placement(Some("below".into()));
+    chord.articulations_mut().push(dot);
+    converter.append_note(&note).unwrap();
+    converter.append_chord(&chord, chord.duration()).unwrap();
+    assert_in_order(
+        &converter.tree.str_of(converter.top),
+        &[r"^\staccato", r"_\staccato"],
+    );
+}
+
+#[test]
+fn staccato_in_spacer_groups_is_portable_without_changing_voice_style() {
+    use crate::articulations::{Articulation, ArticulationKind};
+    for (hidden, placed, expected) in [
+        (true, None, true),
+        (false, None, false),
+        (true, Some("below"), false),
+    ] {
+        let mut bar = Stream::with_kind(StreamKind::Measure);
+        let mut voice = Stream::with_kind(StreamKind::Voice);
+        let mut note = quarter("C4");
+        let mut dot = Articulation::of_kind(ArticulationKind::Staccato);
+        dot.set_placement(placed.map(String::from));
+        note.articulations_mut().push(dot);
+        voice.insert(0., note);
+        let mut spare = Stream::with_kind(StreamKind::Voice);
+        let mut rest = Rest::new(Duration::quarter());
+        rest.set_hidden(hidden);
+        spare.insert(0., rest);
+        bar.insert(0., voice);
+        bar.insert(0., spare);
+        let text = written(&bar);
+        assert!(text.contains(r"\voiceOne") && text.contains(r"\voiceTwo"));
+        assert_eq!(
+            text.contains(r"-\tweak direction #ly:script-interface::calc-direction \staccato"),
+            expected,
+            "{text}"
+        );
+        assert_eq!(text.contains(r"_\staccato"), placed.is_some());
+    }
+}
+
+#[test]
+fn staccato_on_a_chord_keeps_polyphonic_direction_for_real_or_cross_staff_siblings() {
+    use crate::articulations::{Articulation, ArticulationKind};
+    for (real, incoming) in [(false, false), (true, false), (false, true)] {
+        let mut bar = Stream::with_kind(StreamKind::Measure);
+        bar.receives_cross_staff_notes = incoming;
+        let mut voice = Stream::with_kind(StreamKind::Voice);
+        let mut chord = Chord::new(vec![quarter("C4"), quarter("E4")]);
+        chord.set_duration(Duration::quarter());
+        chord
+            .articulations_mut()
+            .push(Articulation::of_kind(ArticulationKind::Staccato));
+        voice.insert(0., chord);
+        let mut spare = Stream::with_kind(StreamKind::Voice);
+        let mut rest = Rest::new(Duration::quarter());
+        rest.set_hidden(true);
+        spare.insert(0., rest);
+        if real {
+            spare.insert(1., quarter("G3"));
+        }
+        bar.insert(0., voice);
+        bar.insert(0., spare);
+        let text = written(&bar);
+        assert!(text.contains(r"\staccato"));
+        assert_eq!(
+            text.contains("calc-direction"),
+            !real && !incoming,
+            "{text}"
+        );
+    }
+}

@@ -15,8 +15,31 @@ fn property_command(cmd: &str) -> bool {
     )
 }
 
+pub(crate) fn dynamic_command(cmd: &str) -> bool {
+    matches!(
+        cmd,
+        "mp" | "mf"
+            | "ppppp"
+            | "pppp"
+            | "ppp"
+            | "pp"
+            | "p"
+            | "f"
+            | "ff"
+            | "fff"
+            | "ffff"
+            | "fffff"
+            | "sf"
+            | "sfz"
+            | "sffz"
+            | "rfz"
+            | "fp"
+    )
+}
+
 pub(crate) fn known_command(cmd: &str) -> bool {
     property_command(cmd)
+        || dynamic_command(cmd)
         || matches!(
             cmd,
             "drummode"
@@ -101,23 +124,6 @@ pub(crate) fn known_command(cmd: &str) -> bool {
                 | "sustainOff"
                 | "breathe"
                 | "bold"
-                | "mp"
-                | "mf"
-                | "ppppp"
-                | "pppp"
-                | "ppp"
-                | "pp"
-                | "p"
-                | "f"
-                | "ff"
-                | "fff"
-                | "ffff"
-                | "fffff"
-                | "sf"
-                | "sfz"
-                | "sffz"
-                | "rfz"
-                | "fp"
                 | "cresc"
                 | "decresc"
                 | "dim"

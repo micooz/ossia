@@ -12,8 +12,8 @@ mod names;
 #[path = "../tests/pitch.rs"]
 mod tests;
 
-pub(crate) use commands::known_command;
 pub(crate) use commands::safe_stem_direction_alias;
+pub(crate) use commands::{dynamic_command, known_command};
 pub use names::midi_pitch_name;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

@@ -6,7 +6,7 @@ use std::{collections::BTreeSet, fs};
 pub fn render_options_hash(point_and_click: bool) -> ContentHash {
     ContentHash::of(
         &serde_json::to_vec(&serde_json::json!({
-            "pointAndClick": point_and_click, "derivationVersion": 14,
+            "pointAndClick": point_and_click, "derivationVersion": 17,
             "interactionVersion": ossia_types::INTERACTION_VERSION,
         }))
         .expect("render options serialize"),

@@ -502,6 +502,7 @@ struct Converter<'a> {
     unnamed: usize,
     suppress_measure_metadata: bool,
     ignore_page_layout: bool,
+    automatic_staccato: bool,
     rest_direction_overrides: Vec<(FloatType, &'static str)>,
     rest_position_overrides: Vec<(FloatType, i32)>,
     split_rest_position: Option<i32>,
@@ -1027,6 +1028,7 @@ impl<'a> Converter<'a> {
             unnamed: 0,
             suppress_measure_metadata: false,
             ignore_page_layout: false,
+            automatic_staccato: false,
             rest_direction_overrides: Vec::new(),
             rest_position_overrides: Vec::new(),
             split_rest_position: None,
@@ -1820,6 +1822,11 @@ impl<'a> Converter<'a> {
                     self.tree.set_parent(simultaneous, grouped);
                     let mut composites = Vec::new();
                     let single = voices.len() == 1;
+                    let automatic_staccato = !single
+                        && !self.drum_kit
+                        && !stream.receives_cross_staff_notes
+                        && !has_timed_notes
+                        && marks::one_written_voice(&voices);
                     // Choose each rest against the sounding pitches and other
                     // rests at this time, relative to the active clef. Keep a
                     // deterministic distance from noteheads and rest glyphs.
@@ -1987,8 +1994,11 @@ impl<'a> Converter<'a> {
                             &mut self.rest_position_overrides,
                             std::mem::take(&mut positions[index]),
                         );
+                        let previous =
+                            std::mem::replace(&mut self.automatic_staccato, automatic_staccato);
                         let composite =
                             self.prefix_from_stream(voice, None, None, false, Some(&style));
+                        self.automatic_staccato = previous;
                         self.rest_direction_overrides = saved;
                         self.rest_position_overrides = saved_pos;
                         composites.push(composite?);
@@ -2581,7 +2591,12 @@ impl<'a> Converter<'a> {
             }
         }
         let mut post = post_events(note.tie().map(|tie| tie.tie_type()), note.expressions());
-        marks::articulations(&mut post, note.articulations(), true);
+        marks::articulations(
+            &mut post,
+            note.articulations(),
+            true,
+            self.automatic_staccato,
+        );
         self.push_simple(parts, post)?;
         Ok(())
     }
@@ -2634,7 +2649,12 @@ impl<'a> Converter<'a> {
         for note in chord.notes() {
             let mut parts = self.note_token(note)?;
             let mut techniques = Vec::new();
-            marks::articulations(&mut techniques, note.articulations(), true);
+            marks::articulations(
+                &mut techniques,
+                note.articulations(),
+                true,
+                self.automatic_staccato,
+            );
             parts.extend(techniques.into_iter().map(Item::Text));
             if note
                 .tie()
@@ -2658,7 +2678,12 @@ impl<'a> Converter<'a> {
             }
         }
         post.extend(post_events(None, chord.expressions()));
-        marks::articulations(&mut post, chord.articulations(), false);
+        marks::articulations(
+            &mut post,
+            chord.articulations(),
+            false,
+            self.automatic_staccato,
+        );
         let note_chord = self.tree.add(Kind::NoteChordElement {
             body,
             duration: length,

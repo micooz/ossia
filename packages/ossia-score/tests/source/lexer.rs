@@ -118,3 +118,19 @@ fn segmented_voice_index_refuses_sequential_voices_and_transposition() {
     } } }"#;
     assert!(build_index(transposed).measure_count().is_err());
 }
+
+#[test]
+fn staccato_prefix_does_not_extend_the_note_or_rest() {
+    let source = r#"name_with_words = "g'2_." \score { { g'2_\staccato r4_\fermata a'4_. } }"#;
+    let tokens = tokenize(source);
+    assert_eq!(serialize(&tokens), source);
+    assert_eq!(tokens[0].raw, "name_with_words");
+    assert_eq!(
+        tokens
+            .iter()
+            .filter(|t| matches!(t.kind, TokenKind::Note | TokenKind::Rest))
+            .map(|t| t.raw.as_str())
+            .collect::<Vec<_>>(),
+        ["g'2", "r4", "a'4"]
+    );
+}

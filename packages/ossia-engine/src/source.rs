@@ -115,7 +115,10 @@ impl Derived {
         for (dst, src) in &self.segments {
             if dst.contains(&derived) {
                 let src = src.as_ref()?;
-                return (dst.len() == src.len()).then_some(src.start + derived - dst.start);
+                // A directed articulation anchors on its prefix. Only its start
+                // maps to the original mark when the prefix is synthesized.
+                return (dst.len() == src.len() || derived == dst.start)
+                    .then_some(src.start + derived - dst.start);
             }
         }
         if derived == self.text.len() {
@@ -163,6 +166,13 @@ pub(crate) fn derive(
             replacement: format!("{DEFAULT_VISUAL_LAYOUT}\n"),
             maps_to_original: false,
         });
+        for at in ossia_score::automatic_staccatos(source) {
+            edits.push(Edit {
+                range: at..at,
+                replacement: r"-\tweak direction #ly:script-interface::calc-direction ".into(),
+                maps_to_original: true,
+            });
+        }
     }
     if format == RenderFormat::Svg && anchors {
         edits.extend(interaction::edits(source, preamble));

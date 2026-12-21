@@ -3,6 +3,7 @@
 #(define ossia-xml-contexts (make-hash-table))
 #(define ossia-xml-next-id 0)
 #(define ossia-xml-books 0)
+#(define ossia-xml-auto-staccatos (make-hash-table))
 
 #(define (ossia-xml-json value)
    (let ((out ossia-xml-port))
@@ -39,13 +40,21 @@
          (else "")))
 
 #(define (ossia-xml-direction ctx event grob)
-   (let ((explicit (if (ly:stream-event? event)
-                       (ly:event-property event 'direction 0)
-                       0)))
-     (if (memv explicit '(1 -1))
-         explicit
+   (let ((explicit (and (ly:stream-event? event) (ly:event-property event 'direction 0)))
+         (tweak (and (eq? grob 'Script) (ly:stream-event? event)
+                     (let ((tweaks (ly:event-property event 'tweaks '())))
+                       (or (assoc-get 'direction tweaks #f)
+                           (assoc-ref tweaks '(Script . direction)))))))
+     (cond
+       ((memv tweak '(1 -1)) tweak)
+       ((eq? tweak ly:script-interface::calc-direction) 0)
+       ((memv explicit '(1 -1)) explicit)
+       ((and (eq? grob 'Script) (ly:stream-event? event)
+             (eq? (ly:event-property event 'articulation-type) 'staccato)
+             (hash-ref ossia-xml-auto-staccatos (ossia-xml-origin event #t))) 0)
+       (else
          (let ((setting (assoc-get 'direction (ly:context-grob-definition ctx grob) 0)))
-           (if (memv setting '(1 -1)) setting 0)))))
+           (if (memv setting '(1 -1)) setting 0))))))
 
 #(define (ossia-xml-context ctx)
    (if (or (not (ly:context? ctx)) (eq? (ly:context-name ctx) 'Global))
@@ -58,14 +67,14 @@
              (ossia-xml-line 'context id parent (ly:context-name ctx) (ly:context-id ctx))
              id))))
 
-#(define (ossia-xml-origin event)
+#(define* (ossia-xml-origin event #:optional (scalar-offset? #f))
    (let ((origin (cond ((ly:stream-event? event) (ly:event-property event 'origin #f))
                        ((ly:music? event) (ly:music-property event 'origin #f))
                        (else #f))))
      (if (ly:input-location? origin)
          (let ((loc (ly:input-file-line-char-column origin)))
            (if (string=? (basename (car loc)) "score.ly")
-               (list (cadr loc) (cadddr loc)) '()))
+               (list (cadr loc) (if scalar-offset? (caddr loc) (cadddr loc))) '()))
          '())))
 
 #(define (ossia-xml-fraction n) (list (numerator n) (denominator n)))

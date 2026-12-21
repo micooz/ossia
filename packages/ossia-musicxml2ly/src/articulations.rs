@@ -166,6 +166,11 @@ impl Articulation {
         self.kind
     }
 
+    /// Explicit vertical placement from the written articulation.
+    pub(crate) fn placement(&self) -> Option<&str> {
+        self.placement.as_deref()
+    }
+
     /// Says where the mark sits.
     pub fn set_placement(&mut self, placement: Option<String>) {
         self.placement = placement;

@@ -370,6 +370,8 @@ impl StreamEvent {
 pub struct Stream {
     /// Duration shared by all staves split from the same measure.
     pub(crate) staff_duration: FloatType,
+    /// Another staff owns music printed on this staff during the measure.
+    pub(crate) receives_cross_staff_notes: bool,
     pub(crate) fine_divisions: Option<i64>,
     pub(crate) drum_kit: bool,
     kind: StreamKind,
@@ -714,6 +716,7 @@ impl Stream {
             events,
             labels: Labels::default(),
             staff_duration: 0.0,
+            receives_cross_staff_notes: false,
             fine_divisions: None,
             drum_kit: false,
         }

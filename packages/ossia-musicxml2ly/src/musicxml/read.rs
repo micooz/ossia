@@ -271,6 +271,7 @@ struct MeasureIr {
     staff_duration: FloatType,
     fine_divisions: Option<i64>,
     display_staves: std::collections::HashMap<usize, String>,
+    receives_cross_staff_notes: bool,
 }
 
 impl MeasureIr {
@@ -1514,6 +1515,7 @@ impl<'a, 'x> PartParser<'a, 'x> {
         let mut taken = std::collections::HashSet::new();
         let mut out = Vec::new();
         for key in keys {
+            let id = format!("{}-Staff{key}", self.id);
             let mut measures = Vec::new();
             for measure in &source {
                 let mut copy = MeasureIr {
@@ -1535,6 +1537,10 @@ impl<'a, 'x> PartParser<'a, 'x> {
                     staff_duration: measure.highest_time(),
                     fine_divisions: measure.fine_divisions,
                     display_staves: Default::default(),
+                    receives_cross_staff_notes: measure
+                        .display_staves
+                        .values()
+                        .any(|name| name == &id),
                 };
                 let mut seq = 0usize;
                 let mut take = |items: &[Item], into: &mut Vec<Item>, seq: &mut usize| {
@@ -1570,7 +1576,6 @@ impl<'a, 'x> PartParser<'a, 'x> {
                 copy.voices.retain(|voice| !voice.items.is_empty());
                 measures.push(copy);
             }
-            let id = format!("{}-Staff{key}", self.id);
             let (stream, uids) = self.build(StreamKind::PartStaff, Some(id.clone()), measures);
             out.push(BuiltPart {
                 key: id,
@@ -1630,6 +1635,7 @@ fn build_measure(mut measure: MeasureIr) -> (Stream, Vec<Option<usize>>) {
     }
     let mut stream = Stream::from_events(StreamKind::Measure, events);
     stream.staff_duration = measure.staff_duration;
+    stream.receives_cross_staff_notes = measure.receives_cross_staff_notes;
     stream.fine_divisions = measure.fine_divisions;
     stream.set_number(measure.number);
     stream.set_number_suffix(measure.suffix);

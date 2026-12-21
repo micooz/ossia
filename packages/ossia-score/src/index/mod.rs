@@ -6,8 +6,11 @@ use std::collections::{HashMap, HashSet};
 mod locator;
 mod rhythm;
 mod segmented;
+mod staccato;
 mod syntax;
 pub use locator::resolve_locator;
+pub use staccato::automatic_staccatos;
+pub(crate) use staccato::staccato_suffix;
 pub(crate) use syntax::{region, unsupported_token, Assignment, Syntax};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -245,7 +248,10 @@ fn literal_staff_property(
 
 /// Index a supported subset without interpreting LilyPond or rejecting legal, opaque music.
 pub fn build_index(source: &str) -> ScoreIndex {
-    let syntax = Syntax::new(source);
+    index_with_syntax(source, &Syntax::new(source))
+}
+
+fn index_with_syntax(source: &str, syntax: &Syntax) -> ScoreIndex {
     let t = &syntax.tokens;
     let mut assignments = HashMap::<String, Assignment>::new();
     let mut ordered = Vec::new();
@@ -302,7 +308,7 @@ pub fn build_index(source: &str) -> ScoreIndex {
                 a.start..a.end,
                 rhs,
                 open,
-                &syntax,
+                syntax,
                 &decorations,
             ));
         }
@@ -452,13 +458,13 @@ pub fn build_index(source: &str) -> ScoreIndex {
                                 label: label.clone(),
                                 piano_group: task.piano_group,
                                 instrument_name: literal_staff_property(
-                                    &syntax,
+                                    syntax,
                                     with_range.clone(),
                                     open..end,
                                     "instrumentName",
                                 ),
                                 midi_instrument_name: literal_staff_property(
-                                    &syntax,
+                                    syntax,
                                     with_range.clone(),
                                     open..end,
                                     "midiInstrument",
@@ -482,7 +488,7 @@ pub fn build_index(source: &str) -> ScoreIndex {
                     };
                     let segmented = if matches!(what, "Staff" | "TabStaff" | "DrumStaff") {
                         staff.and_then(|staff_index| {
-                            segmented::voices(source, &syntax, open, end, staff_index)
+                            segmented::voices(source, syntax, open, end, staff_index)
                         })
                     } else {
                         None
@@ -515,7 +521,7 @@ pub fn build_index(source: &str) -> ScoreIndex {
                             body..end,
                             body,
                             open,
-                            &syntax,
+                            syntax,
                             &decorations,
                         );
                         if let Some(staff) = staff {
@@ -608,7 +614,7 @@ pub fn build_index(source: &str) -> ScoreIndex {
             }
         }
     }
-    let display = segmented::display_spans(source, &syntax, &voices, &staves, &timing_only)
+    let display = segmented::display_spans(source, syntax, &voices, &staves, &timing_only)
         .unwrap_or_else(|| {
             reason.get_or_insert("ambiguous staff change in segmented voice".into());
             Default::default()

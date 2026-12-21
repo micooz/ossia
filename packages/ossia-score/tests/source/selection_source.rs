@@ -117,3 +117,33 @@ fn chord_names_keep_the_full_chord_expression_without_consuming_the_next_event()
         assert_eq!(map.slice(span).unwrap(), expected);
     }
 }
+
+#[test]
+fn staccato_selection_includes_its_own_prefix_and_tweaks_only() {
+    for mark in [
+        r"_\staccato",
+        r"^\staccato",
+        "_.",
+        "-.",
+        r"-\tweak direction #DOWN \staccato",
+        r"-\tweak direction #ly:script-interface::calc-direction \staccato",
+        r"-\tweak direction #UP -\tweak extra-offset #'(0 . 0) \staccato",
+        r"-\tweak color #red -\tweak direction #UP \staccato",
+    ] {
+        for pitch in ["g'2", "gih'2", "c''8."] {
+            let source = format!(r"\score {{ {{ {pitch}{mark} d'2 }} }}");
+            let map = SourceMap::new(&source);
+            let note = source.find(pitch).unwrap();
+            assert_eq!(
+                map.slice(element_source_span(&source, note, "NoteHead").unwrap())
+                    .unwrap(),
+                pitch
+            );
+            assert_eq!(
+                map.slice(element_source_span(&source, note + pitch.len(), "Script").unwrap())
+                    .unwrap(),
+                mark
+            );
+        }
+    }
+}

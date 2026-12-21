@@ -274,6 +274,10 @@ impl<'a> ElementSourceIndex<'a> {
                     break;
                 }
             }
+        } else if kind == "Script" {
+            if let Some((limit, _)) = crate::index::staccato_suffix(&syntax.tokens, position) {
+                end = limit;
+            }
         } else if kind == "ChordName" {
             end = chord_name_end(&syntax.tokens, position);
         } else if (kind == "TextScript"

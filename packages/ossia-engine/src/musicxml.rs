@@ -47,11 +47,20 @@ impl Engine {
             ossia_ly2xml::TABLATURE_ILY,
         )
         .map_err(io_error)?;
-        fs::write(
-            scratch.path().join("export.ly"),
-            "\\version \"2.26.0\"\n\\include \"extract.ily\"\n\\include \"score.ly\"\n",
-        )
-        .map_err(io_error)?;
+        // The extractor needs original source positions for warnings. Pass
+        // automatic marks as coordinates instead of rewriting the input file.
+        let mut wrapper = String::from("\\version \"2.26.0\"\n\\include \"extract.ily\"\n");
+        let map = ossia_score::SourceMap::new(original);
+        for byte in ossia_score::automatic_staccatos(original) {
+            let pos = map.position(byte)?;
+            wrapper.push_str(&format!(
+                "#(hash-set! ossia-xml-auto-staccatos '({} {}) #t)\n",
+                pos.line,
+                pos.column - 1
+            ));
+        }
+        wrapper.push_str("\\include \"score.ly\"\n");
+        fs::write(scratch.path().join("export.ly"), wrapper).map_err(io_error)?;
         let output = self.run(
             "lilypond",
             &[
