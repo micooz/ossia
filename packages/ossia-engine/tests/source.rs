@@ -179,7 +179,10 @@ fn print_derivation_hides_only_the_default_tagline() {
     let derived = source::derive(without_tagline, RenderFormat::Svg, false).unwrap();
     assert_eq!(
         derived.text,
-        format!("{without_tagline}\n\\paper {{ tagline = ##f }}\n")
+        format!(
+            "{}\n{without_tagline}\n\\paper {{ tagline = ##f }}\n",
+            source::DEFAULT_VISUAL_LAYOUT
+        )
     );
 
     let explicit =
@@ -188,9 +191,10 @@ fn print_derivation_hides_only_the_default_tagline() {
         source::derive(explicit, RenderFormat::Pdf, true)
             .unwrap()
             .text,
-        explicit
+        format!("{}\n{explicit}", source::DEFAULT_VISUAL_LAYOUT)
     );
     let midi = source::derive(without_tagline, RenderFormat::Midi, true).unwrap();
     assert!(!midi.text.contains("tagline"));
+    assert!(!midi.text.contains("TupletNumber.avoid-slur"));
     assert!(midi.text.contains("\\midi {}"));
 }

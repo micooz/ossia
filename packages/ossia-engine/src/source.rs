@@ -136,6 +136,15 @@ pub(crate) fn unchanged(source: &str) -> Derived {
     }
 }
 
+pub(crate) const DEFAULT_VISUAL_LAYOUT: &str = r#"\layout {
+  \context {
+    \Voice
+    \override TupletNumber.avoid-slur = #'outside
+    \override TupletNumber.slur-padding = #0.5
+    \override TupletNumber.whiteout = ##t
+  }
+}"#;
+
 pub(crate) fn derive(
     source: &str,
     format: RenderFormat,
@@ -148,6 +157,13 @@ pub(crate) fn derive(
         Err(_) => None,
     };
     let preamble = source.len() - source.trim_start_matches('\u{feff}').len();
+    if format != RenderFormat::Midi {
+        edits.push(Edit {
+            range: preamble..preamble,
+            replacement: format!("{DEFAULT_VISUAL_LAYOUT}\n"),
+            maps_to_original: false,
+        });
+    }
     if format == RenderFormat::Svg && anchors {
         edits.extend(interaction::edits(source, preamble));
     }
