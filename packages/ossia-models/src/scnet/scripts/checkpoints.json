@@ -1,0 +1,19 @@
+{
+  "upstream_repo": "https://github.com/starrytong/SCNet",
+  "msst_commit": "84b1eac0887756b4f1a9d7a1ff49105939749ed2",
+  "code_base_url": "https://raw.githubusercontent.com/ZFTurbo/Music-Source-Separation-Training/84b1eac0887756b4f1a9d7a1ff49105939749ed2/models/scnet",
+  "code_files": {
+    "scnet.py": "a024c6a6b3e5eda6da29f052076772c277183dc273f144b4feca1c565030e1ed",
+    "separation.py": "4fdda9982003b795c3b5d964f998ca0bc416d7c232b813706a6088b16a1a1639"
+  },
+  "config": {
+    "file": "config_musdb18_scnet.yaml",
+    "url": "https://github.com/ZFTurbo/Music-Source-Separation-Training/releases/download/v.1.0.6/config_musdb18_scnet.yaml",
+    "sha256": "19103def86d549701f824804fc5f3d244e8e8ccd4032da6ee9d5b4f2a5f2da16"
+  },
+  "checkpoint": {
+    "file": "scnet_checkpoint_musdb18.ckpt",
+    "url": "https://github.com/ZFTurbo/Music-Source-Separation-Training/releases/download/v.1.0.6/scnet_checkpoint_musdb18.ckpt",
+    "sha256": "1bc0d1abb20bfdf966dcd07637bafd03e4bc13653d09ef18bc9b3e342eafe2aa"
+  }
+}

@@ -1,14 +1,14 @@
 //! Installed SCNet ONNX release metadata.
 use std::path::{Path, PathBuf};
 
-pub const REVISION: &str = "2ae8b2eb35e442bafc84b5d0eb5121e2d0557107";
+pub const REVISION: &str = "71f2e6075190fa6649ed64452e02a0806ca986e7";
 pub const REPOSITORY: &str = "ossia-music/scnet-onnx";
-pub const FILENAME: &str = "scnet.int8.onnx";
+pub const FILENAME: &str = "scnet.onnx";
 pub const ADAPTER_VERSION: &str = "1";
 pub const FILES: [(&str, u64, &str); 1] = [(
     FILENAME,
-    12_900_277,
-    "98228931494151762a1c4ab1ec7899a894b1f81fd4a509921a9d2f9bacc50845",
+    42_826_832,
+    "e4f1dfaa55ff228381e1d6278488c00683d5268efbda2bf4f084c88ffb9f3656",
 )];
 
 pub use super::audio_models::Release;

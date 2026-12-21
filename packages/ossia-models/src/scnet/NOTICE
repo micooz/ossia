@@ -5,14 +5,14 @@ This product includes an inference adapter for SCNet
 (https://github.com/starrytong/SCNet, arXiv:2401.13276), licensed under the
 MIT License; see LICENSE.upstream.
 
-The separately downloaded ONNX model weights (`scnet.int8.onnx`) are produced
-by the MIT-licensed `@audio/neural-separate` project
-(https://huggingface.co/audiojs/scnet, https://github.com/audiojs/neural) from
-the author's MUSDB18-HQ checkpoint distributed via
+The separately downloaded FP32 ONNX model weights (`scnet.onnx`) are exported
+by Ossia (https://huggingface.co/ossia-music/scnet-onnx) using the scripts in
+`packages/ossia-models/src/scnet/scripts/` directly from the official
+MUSDB18-HQ checkpoint (`scnet_checkpoint_musdb18.ckpt`) distributed via
 ZFTurbo/Music-Source-Separation-Training (MIT). The SCNet authors confirmed
 that both the source code and pretrained weights are distributed under the MIT
 License (starrytong/SCNet#35).
 
 The Rust preprocessing and segment overlap-add pipeline follows the
-MIT-licensed `@audio/neural-separate` complex-spectrogram pipeline and
-ZFTurbo/Music-Source-Separation-Training `demix()` algorithm.
+MIT-licensed ZFTurbo/Music-Source-Separation-Training `demix()` algorithm and
+`@audio/neural-separate` complex-spectrogram graph convention.
