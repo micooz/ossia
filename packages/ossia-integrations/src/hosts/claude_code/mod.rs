@@ -255,14 +255,17 @@ fn plugin_files(ctx: &AgentContext) -> Result<(String, Vec<FilePlan>), AppError>
         "args": ctx.mcp_command(),
         "env": ctx.integrator.launch_env(),
     });
-    let version = plugin_version(
-        skill.as_bytes(),
-        &piano,
-        &single_staff,
-        &guitar_tab,
-        &jianpu,
-        &chinese_ensemble,
-        &icon,
+    let version = super::plugin_version(
+        MARKETPLACE,
+        &[
+            skill.as_bytes(),
+            &piano,
+            &single_staff,
+            &guitar_tab,
+            &jianpu,
+            &chinese_ensemble,
+            &icon,
+        ],
         &server,
     );
     let manifest = json!({
@@ -337,36 +340,6 @@ fn plugin_files(ctx: &AgentContext) -> Result<(String, Vec<FilePlan>), AppError>
         },
     ];
     Ok((version, files))
-}
-
-fn plugin_version(
-    skill: &[u8],
-    piano: &[u8],
-    single_staff: &[u8],
-    guitar_tab: &[u8],
-    jianpu: &[u8],
-    chinese_ensemble: &[u8],
-    icon: &[u8],
-    server: &Value,
-) -> String {
-    let mut identity = Vec::new();
-    identity.extend_from_slice(b"ossia-claude\0");
-    identity.extend_from_slice(&TEMPLATE_VERSION.to_be_bytes());
-    for bytes in [
-        skill,
-        piano,
-        single_staff,
-        guitar_tab,
-        jianpu,
-        chinese_ensemble,
-        icon,
-    ] {
-        identity.extend_from_slice(&(bytes.len() as u64).to_be_bytes());
-        identity.extend_from_slice(bytes);
-    }
-    identity.extend_from_slice(server.to_string().as_bytes());
-    let hash = ContentHash::of(&identity).to_string();
-    format!("{}+ossia.{}", env!("CARGO_PKG_VERSION"), &hash[..12])
 }
 
 fn delete_entries(entries: &[ManagedEntry]) -> Result<(), AppError> {

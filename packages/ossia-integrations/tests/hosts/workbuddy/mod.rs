@@ -124,24 +124,17 @@ fn plugin_version_is_stable_and_binding_sensitive() {
         plugin_files(&ctx).unwrap().0
     };
     assert_eq!(first, second);
-    let changed = plugin_version(
-        b"skill",
-        b"piano",
-        b"single",
-        b"guitar",
-        b"jianpu",
-        b"chinese",
-        b"icon",
+    let resources: &[&[u8]] = &[
+        b"skill", b"piano", b"single", b"guitar", b"jianpu", b"chinese", b"icon",
+    ];
+    let changed = crate::hosts::plugin_version(
+        MARKETPLACE,
+        resources,
         &json!({"command": "/different/ossia"}),
     );
-    let unchanged = plugin_version(
-        b"skill",
-        b"piano",
-        b"single",
-        b"guitar",
-        b"jianpu",
-        b"chinese",
-        b"icon",
+    let unchanged = crate::hosts::plugin_version(
+        MARKETPLACE,
+        resources,
         &json!({"command": "/original/ossia"}),
     );
     assert_ne!(unchanged, changed);
