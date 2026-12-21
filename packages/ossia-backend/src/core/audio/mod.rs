@@ -40,12 +40,14 @@ pub(super) fn transcribe(
     context: &RunContext,
 ) -> Result<Transcription> {
     match context.model_service.as_deref() {
-        Some(service @ ("mobimml-piano" | "dettato")) if format == InputFormat::Wav => {
+        Some(service @ ("mobimml-piano" | "dettato" | "transkun"))
+            if format == InputFormat::Wav =>
+        {
             let _lease = crate::model_lease::shared(home, service).map_err(crate::storage)?;
-            let model = if service == "dettato" {
-                local::Model::Dettato(crate::dettato::active(home))
-            } else {
-                local::Model::Piano(crate::mobimml_piano::active(home))
+            let model = match service {
+                "dettato" => local::Model::Dettato(crate::dettato::active(home)),
+                "transkun" => local::Model::Transkun(crate::transkun::active(home)),
+                _ => local::Model::Piano(crate::mobimml_piano::active(home)),
             };
             let (bytes, retained, original, model) =
                 local::transcribe(home, model, input, confirmation, context)?;

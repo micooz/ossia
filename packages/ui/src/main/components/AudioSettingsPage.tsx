@@ -49,6 +49,7 @@ export function AudioSettingsPage({
   duet,
   dettato,
   scnet,
+  transkun,
   beatThis,
 }: {
   native: boolean;
@@ -58,6 +59,7 @@ export function AudioSettingsPage({
   duet: ModelControl<AudioBundleStatus>;
   dettato: ModelControl<AudioBundleStatus>;
   scnet: ModelControl<AudioBundleStatus>;
+  transkun: ModelControl<AudioBundleStatus>;
   beatThis: ModelControl<BeatThisStatus>;
 }) {
   const { t } = useI18n();
@@ -281,14 +283,15 @@ export function AudioSettingsPage({
               })}
           </div>
         </section>
+        <AudioBundleSettings model="transkun" native={native} notify={notify} control={transkun} />
         <MobimmlPianoSettings native={native} notify={notify} control={piano} />
         <h2 className="settings-divider">
           <Puzzle aria-hidden="true" />
           {t('audioAuxiliaryModels')}
         </h2>
         <AudioBundleSettings model="duet" native={native} notify={notify} control={duet} />
-        <BeatThisSettings native={native} notify={notify} control={beatThis} />
         <AudioBundleSettings model="scnet" native={native} notify={notify} control={scnet} />
+        <BeatThisSettings native={native} notify={notify} control={beatThis} />
       </div>
     </section>
   );

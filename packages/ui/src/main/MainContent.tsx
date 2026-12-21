@@ -94,6 +94,11 @@ export function MainContent({ native, preferences, setPreferences, notify }: Mai
     notify,
   );
   const scnet = useModelStatus<AudioBundleStatus>(audioActive, 'management_scnet_status', notify);
+  const transkun = useModelStatus<AudioBundleStatus>(
+    audioActive,
+    'management_transkun_status',
+    notify,
+  );
   const muscriptor = useModelStatus<MuscriptorInstallStatus>(
     audioActive,
     'management_muscriptor_status',
@@ -914,6 +919,7 @@ export function MainContent({ native, preferences, setPreferences, notify }: Mai
               duet={duet}
               dettato={dettato}
               scnet={scnet}
+              transkun={transkun}
               beatThis={beatThis}
             />
           )}

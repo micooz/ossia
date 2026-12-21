@@ -1,6 +1,6 @@
 use ossia_backend::{
     audiveris, beat_this, copisteria, dettato, duet, homr, mobimml_piano, muscriptor, ocr_data,
-    realesrgan, scnet,
+    realesrgan, scnet, transkun,
 };
 use ossia_types::{AudiverisLanguage, RealEsrganVariant};
 use serde_json::{json, Value};
@@ -36,6 +36,10 @@ fn main() {
     let scnet_target = scnet::target();
     for &(name, size, sha256) in scnet_target.files {
         entries.push(json!({"group":"scnet", "path":format!("scnet/{}/{}/{}",scnet_target.repository,scnet_target.revision,name), "url":format!("https://huggingface.co/{}/resolve/{}/{}",scnet_target.repository,scnet_target.revision,name), "size":size,"sha256":sha256}));
+    }
+    let transkun_target = transkun::target();
+    for &(name, size, sha256) in transkun_target.files {
+        entries.push(json!({"group":"transkun", "path":format!("transkun/{}/{}/{}",transkun_target.repository,transkun_target.revision,name), "url":format!("https://huggingface.co/{}/resolve/{}/{}",transkun_target.repository,transkun_target.revision,name), "size":size,"sha256":sha256}));
     }
     let piano = mobimml_piano::target();
     entries.push(json!({"group":"mobimml-piano", "path":format!("mobimml-piano/{}/{}/{}", piano.repository, piano.revision, piano.filename), "url":format!("https://huggingface.co/{}/resolve/{}/{}", piano.repository, piano.revision, piano.filename), "size":piano.size, "sha256":piano.sha256}));

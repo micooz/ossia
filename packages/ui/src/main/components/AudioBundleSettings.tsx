@@ -28,6 +28,12 @@ const models = {
     license: 'MIT',
     defaultSource: 'ossia-music/scnet-onnx',
   },
+  transkun: {
+    name: 'Transkun',
+    projectUrl: 'https://github.com/Yujia-Yan/Transkun',
+    license: 'MIT',
+    defaultSource: 'ossia-music/transkun-onnx',
+  },
 } as const;
 
 export function AudioBundleSettings({

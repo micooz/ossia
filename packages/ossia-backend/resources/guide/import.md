@@ -102,7 +102,8 @@ another.
 Dettato assigns instruments automatically. Check the track labels and drum hits
 before extracting a part. Sources below 40 kHz skip drum detection, and
 upsampling cannot recover the missing frequencies. For a known ensemble,
-MuScriptor accepts instrument hints.
+MuScriptor accepts instrument hints. For solo piano recordings, prefer
+`transkun` (or `mobimml-piano`) when ready.
 
 For mixed vocal or multi-instrument recordings where isolating vocals or
 accompaniment helps transcription or verification, check `ossia_model_services`

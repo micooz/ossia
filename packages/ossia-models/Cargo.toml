@@ -78,3 +78,8 @@ required-features = ["local-audio"]
 name = "scnet_native"
 path = "tests/scnet/native.rs"
 required-features = ["local-audio"]
+
+[[test]]
+name = "transkun_native"
+path = "tests/transkun/native.rs"
+required-features = ["local-audio"]

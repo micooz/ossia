@@ -8,6 +8,7 @@ Model conversion and validation tools are organized by model:
 - [Copisteria](src/copisteria/scripts/README.md)
 - [DuET](src/duet/scripts/README.md)
 - [SCNet](src/scnet/scripts/README.md)
+- [Transkun](src/transkun/scripts/README.md)
 - Real-ESRGAN: `src/realesrgan/scripts/export.py` and `src/realesrgan/scripts/validate.py`
 
 Run the commands from the repository root. Keep intermediate experiment results

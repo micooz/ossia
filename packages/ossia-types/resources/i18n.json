@@ -11,6 +11,10 @@
     "zh-CN": "多轨声音分离模型，可将音频分离为人声、伴奏、鼓、贝斯与其他乐器 WAV 文件。",
     "en-US": "A multi-stem audio separation model that isolates vocals, accompaniment, drums, bass and other instruments as WAV files."
   },
+  "transkunDescription": {
+    "zh-CN": "高精度钢琴独奏音频转写模型，支持力度、延音与弱音踏板识别。",
+    "en-US": "A high-accuracy solo piano audio transcription model with velocity, sustain and soft pedal detection."
+  },
   "duetDescription": {
     "zh-CN": "钢琴 MIDI 转写模型，用于将钢琴 MIDI 转写为可读 MusicXML 乐谱。",
     "en-US": "A piano MIDI transcription model that converts piano MIDI into readable MusicXML scores."

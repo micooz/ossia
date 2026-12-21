@@ -67,6 +67,7 @@ for (const [name, statusCommand, retryCommand] of [
   ['DuET', 'management_duet_status', 'management_duet_set_enabled'],
   ['Dettato', 'management_dettato_status', 'management_dettato_set_enabled'],
   ['SCNet', 'management_scnet_status', 'management_scnet_set_enabled'],
+  ['Transkun', 'management_transkun_status', 'management_transkun_set_enabled'],
   ['Beat This!', 'management_beat_this_status', 'management_beat_this_set_enabled'],
   [
     'Piano Transcription (ByteDance)',

@@ -54,3 +54,7 @@ pub mod duet;
 /// Local SCNet 4-stem music source separation adapter.
 #[cfg(feature = "local-audio")]
 pub mod scnet;
+
+/// Local Transkun v2 piano audio transcription adapter.
+#[cfg(feature = "local-audio")]
+pub mod transkun;

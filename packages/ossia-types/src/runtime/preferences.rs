@@ -135,6 +135,9 @@ pub struct UiPreferences {
     /// Enable local 4-stem audio source separation with SCNet.
     #[serde(default)]
     pub scnet_enabled: bool,
+    /// Enable local solo piano transcription with Transkun v2.
+    #[serde(default)]
+    pub transkun_enabled: bool,
     #[serde(default)]
     pub audiveris_languages: Vec<AudiverisLanguage>,
     /// None denotes preferences saved before the explicit OMR switch existed.
@@ -193,6 +196,7 @@ impl Default for UiPreferences {
             duet_enabled: false,
             dettato_enabled: false,
             scnet_enabled: false,
+            transkun_enabled: false,
             audiveris_languages: Vec::new(),
             ossia_omr_enabled: Some(false),
             ossia_omr_url: None,

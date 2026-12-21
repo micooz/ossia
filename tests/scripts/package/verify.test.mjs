@@ -148,6 +148,8 @@ test('installed materials identify the matching source and build', () => {
       'dettato-NOTICE.txt',
       'scnet-MIT.txt',
       'scnet-NOTICE.txt',
+      'transkun-MIT.txt',
+      'transkun-NOTICE.txt',
     ]) {
       fs.writeFileSync(path.join(licenses, file), 'notice');
     }

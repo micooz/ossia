@@ -371,6 +371,8 @@ export function verifyMaterials(resources, entry, commit) {
     'dettato-NOTICE.txt',
     'scnet-MIT.txt',
     'scnet-NOTICE.txt',
+    'transkun-MIT.txt',
+    'transkun-NOTICE.txt',
   ]) {
     if (!fs.existsSync(path.join(licenses, relative))) {
       throw new Error(`packaged license materials are missing ${relative}`);

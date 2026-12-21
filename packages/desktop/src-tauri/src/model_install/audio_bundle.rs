@@ -14,6 +14,7 @@ pub(crate) enum Model {
     Duet,
     Dettato,
     Scnet,
+    Transkun,
 }
 
 impl Model {
@@ -22,6 +23,7 @@ impl Model {
             Self::Duet => ossia_backend::duet::BUNDLE,
             Self::Dettato => ossia_backend::dettato::BUNDLE,
             Self::Scnet => ossia_backend::scnet::BUNDLE,
+            Self::Transkun => ossia_backend::transkun::BUNDLE,
         }
     }
 
@@ -30,6 +32,7 @@ impl Model {
             Self::Duet => &mut prefs.duet_enabled,
             Self::Dettato => &mut prefs.dettato_enabled,
             Self::Scnet => &mut prefs.scnet_enabled,
+            Self::Transkun => &mut prefs.transkun_enabled,
         }
     }
 
@@ -38,6 +41,7 @@ impl Model {
             Self::Duet => DependencyDescriptionKey::DuetDescription,
             Self::Dettato => DependencyDescriptionKey::DettatoDescription,
             Self::Scnet => DependencyDescriptionKey::ScnetDescription,
+            Self::Transkun => DependencyDescriptionKey::TranskunDescription,
         }
     }
 
@@ -45,10 +49,12 @@ impl Model {
         static DUET: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
         static DETTATO: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
         static SCNET: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+        static TRANSKUN: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
         match self {
             Self::Duet => &DUET,
             Self::Dettato => &DETTATO,
             Self::Scnet => &SCNET,
+            Self::Transkun => &TRANSKUN,
         }
     }
 }
@@ -110,7 +116,7 @@ impl Manager {
         let state = self.state.lock().unwrap_or_else(|e| e.into_inner());
         Ok(ossia_types::AudioBundleStatus {
             description_key: self.model.description(),
-            recommended: matches!(self.model, Model::Dettato),
+            recommended: matches!(self.model, Model::Dettato | Model::Transkun),
             supported: ossia_backend::audio_models::supported(),
             enabled: *self.model.enabled(&mut preferences),
             size_bytes: target.files.iter().map(|f| f.1).sum::<u64>() as u32,

@@ -102,6 +102,7 @@ pub(crate) async fn management_preferences_change(
         duet_enabled: previous.duet_enabled,
         dettato_enabled: previous.dettato_enabled,
         scnet_enabled: previous.scnet_enabled,
+        transkun_enabled: previous.transkun_enabled,
         audiveris_languages: previous.audiveris_languages.clone(),
         ossia_omr_enabled: previous.ossia_omr_enabled,
         ossia_omr_url: previous.ossia_omr_url.clone(),

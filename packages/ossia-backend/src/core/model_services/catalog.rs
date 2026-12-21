@@ -53,6 +53,7 @@ pub(crate) fn catalog(home: &Path, args: CatalogArgs) -> Result<Vec<Value>> {
     all.mobimml_piano_enabled = true;
     all.dettato_enabled = true;
     all.scnet_enabled = true;
+    all.transkun_enabled = true;
     all.ossia_omr_enabled = Some(true);
     all.ossia_omr_provider = OssiaOmrProvider::Ossia;
     let mut services = list_with_preferences(home, None, None, &all)?;
@@ -127,7 +128,10 @@ pub(crate) fn catalog(home: &Path, args: CatalogArgs) -> Result<Vec<Value>> {
             _ => crate::audio_models::supported(),
         };
         let settings = if id.starts_with("muscriptor-")
-            || matches!(id, "mobimml-piano" | "dettato" | "scnet" | "beat-this" | "duet")
+            || matches!(
+                id,
+                "mobimml-piano" | "transkun" | "dettato" | "scnet" | "beat-this" | "duet"
+            )
         {
             "audio"
         } else {
@@ -211,6 +215,7 @@ fn has_installation_directory(home: &Path, id: &str) -> bool {
         "duet" => home.join("models/audio/duet"),
         "dettato" => home.join("models/audio/dettato"),
         "scnet" => home.join("models/audio/scnet"),
+        "transkun" => home.join("models/audio/transkun"),
         "mobimml-piano" => home.join("models/audio/mobimml-piano"),
         _ if id.starts_with("muscriptor-") => {
             return muscriptor_variant(id).is_some_and(|v| {
@@ -239,6 +244,7 @@ fn has_complete_files(home: &Path, id: &str) -> bool {
         "duet" => crate::duet::installed_release(home).is_some(),
         "dettato" => crate::dettato::installed_release(home).is_some(),
         "scnet" => crate::scnet::installed_release(home).is_some(),
+        "transkun" => crate::transkun::installed_release(home).is_some(),
         "mobimml-piano" => crate::mobimml_piano::installed_release(home).is_some(),
         "realesrgan-x2-fp32" => {
             crate::realesrgan::installed_release(home, ossia_types::RealEsrganVariant::Fp32)
@@ -308,6 +314,13 @@ fn details(home: &Path, id: &str, verified: Option<bool>) -> Value {
             Some("The checkpoint is marked CC BY 4.0; its training data includes MAESTRO, licensed CC BY-NC-SA 4.0."),
             Some("https://doi.org/10.5281/zenodo.4034264"),
         ),
+        "transkun" => (
+            "Transcribes solo piano audio to expressive MIDI notes, velocity, sustain and soft pedal events using a Neural Semi-CRF.",
+            "Designed for solo piano; accompaniment or vocals can cause false notes (separate stems first with SCNet for mixed recordings). Ossia accepts WAV up to 128 MiB and 30 minutes.",
+            "MIT code and weights",
+            Some("Trained on the MAESTRO dataset (CC BY-NC-SA 4.0); review upstream terms when evaluating commercial use."),
+            Some("https://github.com/Yujia-Yan/Transkun"),
+        ),
         "ossia" | "custom" => (
             "Sends score images or PDFs to a remote service for transcription.",
             "Configuration does not establish connectivity or recognition quality. The source file is sent to the service; custom service capabilities depend on its provider.",
@@ -364,6 +377,11 @@ fn details(home: &Path, id: &str, verified: Option<bool>) -> Value {
             crate::scnet::installed_release(home).map(|r| r.revision),
             Some(crate::scnet::target().revision),
             Some(crate::scnet::target().files.iter().map(|f| f.1).sum()),
+        ),
+        "transkun" => (
+            crate::transkun::installed_release(home).map(|r| r.revision),
+            Some(crate::transkun::target().revision),
+            Some(crate::transkun::target().files.iter().map(|f| f.1).sum()),
         ),
         "mobimml-piano" => (
             crate::mobimml_piano::installed_release(home).map(|r| r.revision),

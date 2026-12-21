@@ -140,7 +140,10 @@ test('audio models can be enabled independently and download automatically', asy
   await expect(page.getByRole('switch', { name: 'Medium FP16' })).not.toHaveAccessibleDescription(
     /推荐/,
   );
-  await expect(page.getByText('推荐', { exact: true })).toHaveCount(3);
+  await expect(
+    page.getByRole('switch', { name: '启用 Transkun 钢琴转写模型' }),
+  ).toHaveAccessibleDescription(/推荐/);
+  await expect(page.getByText('推荐', { exact: true })).toHaveCount(4);
   await expect(
     page.getByRole('switch', { name: '启用 DuET 钢琴 MIDI 转写模型' }),
   ).not.toHaveAccessibleDescription(/推荐/);
@@ -221,7 +224,7 @@ test('model recommendations follow backend status', async ({ page }) => {
   await expect(
     page.getByRole('switch', { name: '启用 Beat This! 拍点检测模型' }),
   ).toHaveAccessibleDescription(/推荐/);
-  await expect(page.getByText('推荐', { exact: true })).toHaveCount(3);
+  await expect(page.getByText('推荐', { exact: true })).toHaveCount(4);
 });
 
 test('audio model description follows platform support and service state', async ({ page }) => {
@@ -468,6 +471,7 @@ test('background checks leave room for other IPC and skip queued reads on a hidd
         'management_mobimml_piano_status',
         'management_dettato_status',
         'management_scnet_status',
+        'management_transkun_status',
         'management_duet_status',
         'management_beat_this_status',
       ].includes(name),

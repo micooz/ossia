@@ -35,6 +35,7 @@ pub(crate) struct Installers {
     pub(crate) duet: audio_bundle::Manager,
     pub(crate) dettato: audio_bundle::Manager,
     pub(crate) scnet: audio_bundle::Manager,
+    pub(crate) transkun: audio_bundle::Manager,
     pub(crate) copisteria: copisteria_install::Manager,
     pub(crate) homr: homr_install::Manager,
 }
@@ -51,6 +52,7 @@ impl Default for Installers {
             duet: audio_bundle::Manager::new(audio_bundle::Model::Duet),
             dettato: audio_bundle::Manager::new(audio_bundle::Model::Dettato),
             scnet: audio_bundle::Manager::new(audio_bundle::Model::Scnet),
+            transkun: audio_bundle::Manager::new(audio_bundle::Model::Transkun),
             copisteria: copisteria_install::Manager::default(),
             homr: homr_install::Manager::default(),
         }
@@ -126,6 +128,13 @@ impl Installers {
             self.scnet.install(home.to_path_buf());
         }
         self.scnet.cleanup(home.to_path_buf());
+        if preferences.transkun_enabled
+            && ossia_backend::audio_models::supported()
+            && !ossia_backend::transkun::installed(home)
+        {
+            self.transkun.install(home.to_path_buf());
+        }
+        self.transkun.cleanup(home.to_path_buf());
         if preferences.copisteria_enabled
             && ossia_backend::copisteria::supported()
             && !ossia_backend::copisteria::installed(home)

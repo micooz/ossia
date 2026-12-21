@@ -13,3 +13,4 @@ pub mod muscriptor;
 pub mod ocr_data;
 pub mod realesrgan;
 pub mod scnet;
+pub mod transkun;

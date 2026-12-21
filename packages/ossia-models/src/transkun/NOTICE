@@ -1,0 +1,15 @@
+Transkun (Event-Based Piano Transcription with Neural Semi-CRFs)
+Copyright (c) 2021 Yujia Yan, Frank Cwitkowitz, Zhiyao Duan
+
+This product includes an inference adapter and Neural Semi-CRF decoder for
+Transkun v2 (https://github.com/Yujia-Yan/Transkun, NeurIPS 2021 / ISMIR 2024),
+licensed under the MIT License; see LICENSE.upstream.
+
+The separately downloaded ONNX graphs (`transkun.onnx`, `transkun-heads.onnx`)
+and frozen front-end tables (`freq2mels.f32`, `windows.f32`, `symbols.i32`)
+are exported by Ossia (https://huggingface.co/ossia-music/transkun-onnx) using
+the scripts in `packages/ossia-models/src/transkun/scripts/` directly from the
+official `transkun` 2.0.1 `2.0.pt` checkpoint (MIT).
+
+The model was trained on the MAESTRO dataset (CC BY-NC-SA 4.0). Review the
+upstream model and dataset terms when evaluating commercial use.

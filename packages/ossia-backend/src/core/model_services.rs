@@ -205,6 +205,30 @@ fn list_with_preferences(
             });
         }
     }
+    if audio && preferences.transkun_enabled {
+        let installed = requested_audio.is_none_or(|requested| requested == "transkun")
+            && crate::transkun::installed_release(home).is_some_and(|release| {
+                crate::dependency_updates::transkun_error(home, release).is_none()
+            });
+        services.push(ModelService {
+            id: "transkun",
+            name: "Transkun",
+            location: "local",
+            capabilities: vec![ModelCapability {
+                id: "audio_transcription",
+                formats: vec!["wav"],
+                languages: None,
+                audio_options: Some(vec![]),
+                instruments: None,
+            }],
+            ready: installed,
+            status: if installed {
+                "installed"
+            } else {
+                "not-installed"
+            },
+        });
+    }
     if audio && preferences.mobimml_piano_enabled {
         let installed = requested_audio.is_none_or(|requested| requested == "mobimml-piano")
             && crate::mobimml_piano::installed_release(home).is_some_and(|release| {
@@ -470,6 +494,11 @@ pub(crate) fn fingerprint(home: &Path, service: &str) -> Result<Option<ossia_typ
     }
     if service == "dettato" {
         return Ok(Some(crate::dettato::fingerprint(crate::dettato::active(
+            home,
+        ))));
+    }
+    if service == "transkun" {
+        return Ok(Some(crate::transkun::fingerprint(crate::transkun::active(
             home,
         ))));
     }

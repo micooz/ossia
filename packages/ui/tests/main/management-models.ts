@@ -72,8 +72,15 @@ export function createModelBridge(preferences: ManagementPreferences) {
     ...duet,
     recommended: false,
     descriptionKey: 'scnetDescription',
-    sizeBytes: 12900277,
+    sizeBytes: 42826832,
     targetSource: 'ossia-music/scnet-onnx',
+  };
+  const transkun = {
+    ...duet,
+    recommended: true,
+    descriptionKey: 'transkunDescription',
+    sizeBytes: 58166356,
+    targetSource: 'ossia-music/transkun-onnx',
   };
   const copisteria = {
     descriptionKey: 'copisteriaDescription',
@@ -227,6 +234,18 @@ export function createModelBridge(preferences: ManagementPreferences) {
       if (command === 'management_scnet_delete') {
         scnet.enabled = false;
         scnet.installed = false;
+        return null;
+      }
+      if (command === 'management_transkun_status') return { ...transkun };
+      if (command === 'management_transkun_set_enabled') {
+        transkun.enabled = Boolean(args?.enabled);
+        transkun.downloading = transkun.enabled && !transkun.installed;
+        transkun.progress = transkun.downloading ? 40 : 0;
+        return null;
+      }
+      if (command === 'management_transkun_delete') {
+        transkun.enabled = false;
+        transkun.installed = false;
         return null;
       }
       if (command === 'management_beat_this_set_enabled') {

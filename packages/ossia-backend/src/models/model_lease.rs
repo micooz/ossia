@@ -73,6 +73,11 @@ pub fn capability_name() -> String {
         crate::scnet::REVISION,
         crate::scnet::FILES
     ));
+    identity.push_str(&format!(
+        "transkun:{}:{:?}",
+        crate::transkun::REVISION,
+        crate::transkun::FILES
+    ));
     for release in crate::homr::RELEASES {
         identity.push_str(&format!("homr:{}:{}", release.revision, release.version));
         for model in release.models {

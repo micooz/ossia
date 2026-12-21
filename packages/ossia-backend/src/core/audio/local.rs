@@ -13,6 +13,7 @@ use std::{
 pub(super) enum Model {
     Piano(&'static crate::mobimml_piano::Release),
     Dettato(&'static crate::dettato::Release),
+    Transkun(&'static crate::transkun::Release),
 }
 
 impl Model {
@@ -20,6 +21,7 @@ impl Model {
         match self {
             Self::Piano(_) => "mobimml-piano",
             Self::Dettato(_) => "dettato",
+            Self::Transkun(_) => "transkun",
         }
     }
 
@@ -27,6 +29,7 @@ impl Model {
         let (repository, revision, adapter_version) = match self {
             Self::Piano(r) => (r.repository, r.revision, r.adapter_version),
             Self::Dettato(r) => (r.repository, r.revision, crate::dettato::ADAPTER_VERSION),
+            Self::Transkun(r) => (r.repository, r.revision, crate::transkun::ADAPTER_VERSION),
         };
         ossia_types::AudioTranscriptionModel {
             model: repository.into(),
@@ -42,6 +45,7 @@ impl Model {
         match self {
             Self::Piano(r) => super::super::model_services::mobimml_piano_release_fingerprint(r),
             Self::Dettato(r) => crate::dettato::fingerprint(r),
+            Self::Transkun(r) => crate::transkun::fingerprint(r),
         }
     }
 
@@ -49,6 +53,7 @@ impl Model {
         match self {
             Self::Piano(r) => crate::mobimml_piano::release_dir(home, r).join(r.filename),
             Self::Dettato(r) => crate::dettato::release_dir(home, r),
+            Self::Transkun(r) => crate::transkun::release_dir(home, r),
         }
     }
 
@@ -56,7 +61,7 @@ impl Model {
         let path = self.path(home);
         match self {
             Self::Piano(r) => verify_file(&path, r.size, r.sha256, context)?,
-            Self::Dettato(r) => {
+            Self::Dettato(r) | Self::Transkun(r) => {
                 for (name, size, sha) in r.files {
                     verify_file(&path.join(name), *size, sha, context)?;
                 }
@@ -76,6 +81,12 @@ fn cache(model: Model, root: &Path, hash: &ContentHash) -> PathBuf {
             "{hash}-{}-{}-{}",
             r.revision,
             crate::dettato::ADAPTER_VERSION,
+            model.fingerprint()
+        )),
+        Model::Transkun(r) => root.join(format!(
+            "{hash}-{}-{}-{}",
+            r.revision,
+            crate::transkun::ADAPTER_VERSION,
             model.fingerprint()
         )),
     }
@@ -99,6 +110,7 @@ fn confirmed_cache(
         .rev()
         .map(Model::Piano)
         .chain(crate::dettato::RELEASES.iter().rev().map(Model::Dettato))
+        .chain(crate::transkun::RELEASES.iter().rev().map(Model::Transkun))
         .find_map(|model| {
             let root = home.join("imports/audio").join(model.id());
             let path = cache(model, &root, hash);
@@ -119,6 +131,7 @@ pub(super) fn transcribe(
     let enabled = match model {
         Model::Piano(_) => preferences.mobimml_piano_enabled,
         Model::Dettato(_) => preferences.dettato_enabled,
+        Model::Transkun(_) => preferences.transkun_enabled,
     };
     if !enabled || (confirmation.is_none() && !model.path(home).exists()) {
         return Err(AppError::new(
