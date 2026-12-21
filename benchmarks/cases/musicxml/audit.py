@@ -86,7 +86,7 @@ def parse_ly(path, *, resolve_grace_ties=False):
         e=json.loads(line)
         if e[0]=='context': contexts[e[1]]=(e[2],e[3],e[4]); continue
         if e[0] == 'slur-event':
-            direction, number = e[4]
+            direction, number = e[4][:2]
             slurs.append(((e[1], number), 'start' if direction == -1 else 'stop', 4*F(*e[2][0])))
         if e[0]=='clef':
             glyph,line,trans=e[4];clefs[e[1]][4*F(*e[2][0])]=(glyph.removesuffix('_change'),line,trans)
@@ -135,8 +135,142 @@ def purify(clefs, mapped=None):
                 out.append((staff,pos,clef));prev=clef
     return Counter(out)
 
+def xml_hygiene(path):
+    """Inspect structural and notation fidelity details of a MusicXML file."""
+    root = ET.parse(path).getroot()
+    rest_stems = 0
+    empty_voice_forwards = 0
+    dynamics = Counter()
+    meter_vis = defaultdict(set)
+    rest_positions = Counter()
+    for part in root.findall('part'):
+        origin = F(0)
+        div = 1
+        nstaff = 1
+        clefs = defaultdict(dict)
+        positioned_rests = []
+        for bar in part.findall('measure'):
+            cur = high = chord = F(0)
+            children = list(bar)
+            for idx, el in enumerate(children):
+                duration = F(int(el.findtext('duration', '0')), div)
+                if el.tag == 'attributes':
+                    div = int(el.findtext('divisions', str(div)))
+                    nstaff = int(el.findtext('staves', str(nstaff)))
+                    for t in el.findall('time'):
+                        meter_vis[origin + cur].add(t.get('print-object') != 'no')
+                    for c in el.findall('clef'):
+                        sign = c.findtext('sign')
+                        line = int(c.findtext('line', {'G': '2', 'F': '4', 'C': '3'}.get(sign, '3')))
+                        base = {'G': 4 * 7 + 4, 'F': 3 * 7 + 3, 'C': 4 * 7}.get(sign)
+                        clef_pos = 2 * (line - 3)
+                        for sid in ([c.get('number')] if c.get('number') else map(str, range(1, nstaff + 1))):
+                            clefs[sid][origin + cur] = (base, clef_pos) if base is not None else None
+                elif el.tag == 'direction':
+                    off = F(int(el.findtext('offset', '0')), div)
+                    for dyn in el.findall('direction-type/dynamics/*'):
+                        name = dyn.text if dyn.tag == 'other-dynamics' else dyn.tag
+                        if name:
+                            dynamics[(origin + cur + off, name)] += 1
+                elif el.tag == 'note':
+                    grace = el.find('grace') is not None
+                    if grace:
+                        duration = F(0)
+                    if el.find('chord') is None:
+                        chord = cur
+                        cur += duration
+                    high = max(high, chord + duration)
+                    rest = el.find('rest')
+                    if rest is not None:
+                        if el.find('stem') is not None:
+                            rest_stems += 1
+                        dstep = rest.findtext('display-step')
+                        doct = rest.findtext('display-octave')
+                        if dstep and doct and dstep in 'CDEFGAB':
+                            positioned_rests.append((el.findtext('staff', '1'), origin + chord, dstep, int(doct)))
+                elif el.tag == 'backup':
+                    cur -= duration
+                    j = idx + 1
+                    while j < len(children) and children[j].tag == 'forward' and children[j].find('voice') is not None:
+                        j += 1
+                    if j > idx + 1 and (j >= len(children) or children[j].tag in ('backup', 'barline')):
+                        empty_voice_forwards += 1
+                elif el.tag == 'forward':
+                    cur += duration
+                    high = max(high, cur)
+            origin += high
+        for sid, pos, dstep, doct in positioned_rests:
+            timeline = clefs.get(sid, {})
+            active = None
+            for t in sorted(timeline):
+                if t <= pos:
+                    active = timeline[t]
+            if active is not None:
+                base, clef_pos = active
+                diatonic = doct * 7 + 'CDEFGAB'.index(dstep)
+                rest_positions[(pos, diatonic - (base - clef_pos))] += 1
+    return {
+        'rest_stems': rest_stems,
+        'empty_voice_forwards': empty_voice_forwards,
+        'dynamics': dynamics,
+        'all_meters': set(meter_vis),
+        'hidden_meters': {t for t, vis in meter_vis.items() if vis == {False}},
+        'rest_positions': rest_positions,
+    }
+
+
+def ly_hygiene(path):
+    """Extract visible dynamics, meter visibility and positioned rests from notation.jsonl."""
+    contexts = {}
+    clefs = defaultdict(dict)
+    time_sig_vis = defaultdict(set)
+    visible_dynamics = Counter()
+    last_dyn_by_voice = {}
+    rest_positions = []
+    for line in path.read_text().splitlines():
+        e = json.loads(line)
+        kind = e[0]
+        if kind == 'context':
+            contexts[e[1]] = (e[2], e[3], e[4])
+            continue
+        if kind == 'clef':
+            glyph, _, _ = e[4]
+            clefs[e[1]][4 * F(*e[2][0])] = glyph.removesuffix('_change')
+        elif kind == 'time-signature-visible':
+            time_sig_vis[4 * F(*e[2][0])].add(bool(e[4][0]))
+        elif kind == 'dynamic':
+            pos = 4 * F(*e[2][0])
+            text = e[4][0]
+            visible = e[4][1] if len(e[4]) > 1 else True
+            if visible and last_dyn_by_voice.get(e[1]) != pos:
+                last_dyn_by_voice[e[1]] = pos
+                visible_dynamics[(pos, text)] += 1
+        elif kind == 'rest-position':
+            pos = 4 * F(*e[2][0])
+            parent = e[1]
+            while parent in contexts and contexts[parent][1] not in ('Staff', 'TabStaff', 'DrumStaff', 'RhythmicStaff'):
+                parent = contexts[parent][0]
+            rest_positions.append((parent, pos, e[4][0]))
+    pitched_rest_positions = Counter()
+    for staff, pos, staff_pos in rest_positions:
+        timeline = clefs.get(staff, {})
+        active = None
+        for t in sorted(timeline):
+            if t <= pos:
+                active = timeline[t]
+        if active in ('clefs.G', 'clefs.F', 'clefs.C'):
+            pitched_rest_positions[(pos, staff_pos)] += 1
+    return {
+        'visible_dynamics': visible_dynamics,
+        'hidden_meters': {t for t, vis in time_sig_vis.items() if vis == {False}},
+        'visible_meters': {t for t, vis in time_sig_vis.items() if True in vis},
+        'rest_positions': pitched_rest_positions,
+    }
+
+
 def evaluate(d):
     a,ac,boundaries,source_slurs=parse_xml(d/'input.musicxml'); b,bc,contexts,dest_slurs=parse_ly(d/'notation.jsonl')
+    xh = xml_hygiene(d/'input.musicxml'); lh = ly_hygiene(d/'notation.jsonl')
     aa=Counter(n[:2] for n in a);bb=Counter(n[:2] for n in b)
     al=Counter(n[:3] for n in a);bl=Counter(n[:3] for n in b)
     at=Counter(n[:3] for n in a if n[5]);bt=Counter(n[:3] for n in b if n[5])
@@ -157,4 +291,12 @@ def evaluate(d):
     unmapped = sorted(set(bc)-set(inv)) if a or b or ac else []
     cs=purify(ac);cd=purify(bc,inv)
     return {'source_notes':len(a),'dest_notes':len(b),'onset_match':sum((aa&bb).values()),'duration_and_onset_match':sum((al&bl).values()),'ties_source':sum(at.values()),'ties_dest':sum(bt.values()),'ties_matched':sum((at&bt).values()),'voice_matched_notes_global_context':vscore if len(set(n[3] for n in b))<=18 else None,'voice_matched_notes_per_measure':local_voice,'voice_unchecked_measures':local_unchecked,'source_voices':len(set(n[3] for n in a)),'dest_voices':len(set(n[3] for n in b)),'voice_map':vm,'staff_map':sm,'source_clefs_including_initial':sum(cs.values()),'dest_clefs_including_initial_mapped':sum(cd.values()),'clefs_matched':sum((cs&cd).values()),'unmapped_dest_clef_staffs':unmapped,
-            'slurs_matched':source_slurs is not None and source_slurs == dest_slurs}
+            'slurs_matched':source_slurs is not None and source_slurs == dest_slurs,
+            'source_hidden_meters':len(xh['hidden_meters']),
+            'hidden_meters_matched':xh['hidden_meters'] <= lh['hidden_meters'],
+            'source_visible_dynamics':sum(xh['dynamics'].values()),
+            'dest_visible_dynamics':sum(lh['visible_dynamics'].values()),
+            'source_rest_stems':xh['rest_stems'],
+            'source_empty_voice_forwards':xh['empty_voice_forwards'],
+            'source_rest_positions':sum(xh['rest_positions'].values()),
+            'dest_rest_positions':sum(lh['rest_positions'].values())}

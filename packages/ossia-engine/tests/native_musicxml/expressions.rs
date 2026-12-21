@@ -93,7 +93,23 @@ fn expressions_survive_extraction_without_changing_notes() {
             "rehearsal" => assert_eq!(texts("rehearsal"), ["A", "Trio"]),
             "ottava" => {
                 assert_eq!(kinds("octave-shift"), ["down", "stop"]);
-                assert_eq!(value(all("forward")[0], "duration"), "2");
+                let measure = all("measure")[0];
+                let sequence: Vec<_> = measure
+                    .children()
+                    .filter(|n| n.is_element())
+                    .filter_map(|n| {
+                        if n.has_tag_name("note") {
+                            Some(value(named(n, "pitch")[0], "step"))
+                        } else if n.has_tag_name("direction") {
+                            n.descendants()
+                                .find(|d| d.has_tag_name("octave-shift"))
+                                .and_then(|d| d.attribute("type"))
+                        } else {
+                            None
+                        }
+                    })
+                    .collect();
+                assert_eq!(sequence, ["down", "C", "D", "stop", "E", "F"]);
             }
             "glissando" => assert_eq!(kinds("glissando"), ["start", "stop", "start", "stop"]),
             "trill-line" => assert_eq!(kinds("wavy-line"), ["start", "stop"]),
@@ -339,4 +355,117 @@ fn chord_extensions_and_parallel_glissandi_survive_extraction() {
             ("7", "0", "add")
         ]
     );
+}
+
+#[test]
+#[ignore = "requires native LilyPond 2.26.0"]
+fn omitted_marks_positioned_rests_and_empty_voices_export_cleanly() {
+    let root = PathBuf::from(std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").unwrap());
+    let work = tempfile::tempdir().unwrap();
+    let run = RunContext::default();
+    let engine = Engine::verify(&root, &work.path().join("scratch"), &run).unwrap();
+    let source = r#"\version "2.26.0"
+\score {
+  \new PianoStaff <<
+    \new Staff {
+      << {
+        << \context Voice = "v1" {
+             \voiceOne
+             \once \omit DynamicText <>\f
+             \once \omit DynamicText <>\f
+             \once \override Rest.staff-position = #4 r4
+             \tuplet 3/2 { e'8( c' a) }
+             \once \override Rest.staff-position = #4 r2
+           }
+           \context Voice = "v2" { \voiceTwo \once \omit DynamicText <>\f s1 } >>
+      } \new Voice { \clef treble \time 4/4 <>\f <>\f } >>
+      << {
+        << \context Voice = "v1" { \oneVoice <d'' g''>4 <d'' b'' e''>2.\fermata } >>
+      } \new Voice { \time 4/4 \once \omit Staff.TimeSignature \time 5/4 s1*5/4 } >>
+      << {
+        << \context Voice = "v3" {
+             \voiceTwo
+             \once \override Rest.staff-position = #-4 r4
+             \tuplet 3/2 { f'8( d' b) }
+             c''4\staccato
+             \once \override Rest.staff-position = #-4 r4
+           }
+           \context Voice = "v4" { \voiceOne s1 } >>
+      } \new Voice { \time 4/4 \once \omit Staff.TimeSignature \time 4/4 <>\mf <>\mf } >>
+    }
+    \new Staff {
+      << {
+        << \context Voice = "b1" { \voiceOne <a, e>4\staccato \once \override Rest.staff-position = #4 r4 r2 }
+           \context Voice = "b2" { \voiceTwo s1 } >>
+      } \new Voice { \clef bass \time 4/4 } >>
+      << {
+        << \context Voice = "b3" { \oneVoice e2.\fermata r4 } >>
+      } \new Voice { \time 4/4 \once \omit Staff.TimeSignature \time 5/4 s1*5/4 } >>
+      << {
+        << \context Voice = "b1" { \voiceOne a,1 }
+           \context Voice = "b2" { \voiceTwo s1 } >>
+      } \new Voice { \time 4/4 \once \omit Staff.TimeSignature \time 4/4 } >>
+    }
+  >>
+}
+"#;
+    let bytes = export(&engine, source, &run);
+    validate_schema(&bytes, work.path(), "omitted-and-empty-voices");
+    let doc = Document::parse(std::str::from_utf8(&bytes).unwrap()).unwrap();
+    validate_measure_timing(doc.root_element(), "omitted-and-empty-voices");
+
+    let all = |tag: &str| {
+        doc.descendants()
+            .filter(|n| n.has_tag_name(tag))
+            .collect::<Vec<_>>()
+    };
+    let bars = all("measure");
+    assert_eq!(bars.len(), 3);
+    // Omitted and duplicated dynamics collapse to one visible dynamic per marking.
+    assert_eq!(all("f").len(), 1);
+    assert_eq!(all("mf").len(), 1);
+    assert_eq!(value(all("direction")[0], "voice"), "1");
+    assert_eq!(value(all("direction")[1], "voice"), "2");
+    // Omitted meter changes carry print-object="no".
+    let times = all("time");
+    assert_eq!(times.len(), 3);
+    assert_eq!(times[0].attribute("print-object"), None);
+    assert_eq!(times[1].attribute("print-object"), Some("no"));
+    assert_eq!(times[2].attribute("print-object"), Some("no"));
+    // Empty and inactive voices produce no redundant backup blocks (exactly one per bar between RH and LH).
+    assert_eq!(all("backup").len(), 3);
+    // Rests never carry <stem> and retain explicit staff-positions.
+    for note in all("note") {
+        if !named(note, "rest").is_empty() {
+            assert!(named(note, "stem").is_empty(), "rest must not carry <stem>");
+        }
+    }
+    let display_positions: Vec<_> = all("rest")
+        .into_iter()
+        .filter_map(|rest| {
+            let step = named(rest, "display-step").first()?.text()?;
+            let octave = named(rest, "display-octave").first()?.text()?;
+            Some((step, octave))
+        })
+        .collect();
+    assert_eq!(
+        display_positions,
+        [("F", "5"), ("F", "5"), ("A", "3"), ("E", "4"), ("E", "4")]
+    );
+    // VoiceTwo marks in measure 3 keep below placement.
+    let m3_slurs: Vec<_> = bars[2]
+        .descendants()
+        .filter(|n| n.has_tag_name("slur"))
+        .collect();
+    assert_eq!(m3_slurs[0].attribute("placement"), Some("below"));
+    let m3_tuplets: Vec<_> = bars[2]
+        .descendants()
+        .filter(|n| n.has_tag_name("tuplet"))
+        .collect();
+    assert_eq!(m3_tuplets[0].attribute("placement"), Some("below"));
+    let m3_staccatos: Vec<_> = bars[2]
+        .descendants()
+        .filter(|n| n.has_tag_name("staccato"))
+        .collect();
+    assert_eq!(m3_staccatos[0].attribute("placement"), Some("below"));
 }

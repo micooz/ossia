@@ -22,6 +22,13 @@ pub(super) enum Direction {
     Wedge(&'static str),
 }
 
+fn default_true() -> bool {
+    true
+}
+
+#[derive(serde::Deserialize)]
+struct RawDynamic(String, #[serde(default = "default_true")] bool);
+
 pub(super) fn directions(
     events: &[&Event],
     end: Tick,
@@ -29,6 +36,7 @@ pub(super) fn directions(
 ) -> Result<Vec<(Tick, Direction)>> {
     let mut result = Vec::new();
     let mut active = false;
+    let mut last_dynamic = None;
     for event in events {
         match event.kind.as_str() {
             "words" => {
@@ -55,12 +63,15 @@ pub(super) fn directions(
                 ));
             }
             "dynamic" => {
-                let (value,): (String,) = event.fields()?;
+                let RawDynamic(value, visible) = event.fields()?;
                 if active {
                     result.push((event.time, Direction::Wedge("stop")));
                     active = false;
                 }
-                result.push((event.time, Direction::Dynamic(value)));
+                if visible && last_dynamic != Some(event.time) {
+                    last_dynamic = Some(event.time);
+                    result.push((event.time, Direction::Dynamic(value)));
+                }
             }
             "crescendo-event" | "decrescendo-event" => {
                 let (side,): (i8,) = event.fields()?;
@@ -178,9 +189,8 @@ impl Octaves {
         Ok(result)
     }
 
-    // Use actual cursor positions for readers that ignore direction offsets.
     // Releases belong to the preceding bar, attacks to the next one.
-    pub fn write(&self, xml: &mut Xml, bar: &Measure, staff: usize) -> Result<()> {
+    pub fn changes(&self, bar: &Measure) -> Vec<(Tick, bool, i8)> {
         let mut changes: Vec<_> = self
             .stops
             .range((Excluded(bar.from), Included(bar.to)))
@@ -192,33 +202,48 @@ impl Octaves {
             )
             .collect();
         changes.sort_unstable();
+        changes
+    }
+
+    pub fn write_change(xml: &mut Xml, start: bool, shift: i8, staff: usize) -> Result<()> {
+        let kind = if !start {
+            "stop"
+        } else if shift > 0 {
+            "down"
+        } else {
+            "up"
+        };
+        xml.start(
+            "direction",
+            &[("placement", if shift > 0 { "above" } else { "below" })],
+        )?;
+        xml.start("direction-type", &[])?;
+        xml.empty(
+            "octave-shift",
+            &[
+                ("type", kind),
+                ("number", &staff.to_string()),
+                ("size", &(1 + 7 * shift.abs()).to_string()),
+            ],
+        )?;
+        xml.end("direction-type")?;
+        xml.value("staff", staff)?;
+        xml.end("direction")
+    }
+
+    // Use actual cursor positions for readers that ignore direction offsets
+    // when an octave boundary does not align with a voice's note cursor.
+    pub fn write_fallback(
+        xml: &mut Xml,
+        bar: &Measure,
+        staff: usize,
+        changes: &[(Tick, bool, i8)],
+    ) -> Result<()> {
         let mut cursor = bar.from;
-        for (time, start, shift) in changes {
+        for &(time, start, shift) in changes {
             seek(xml, "forward", time - cursor, None)?;
             cursor = time;
-            let kind = if !start {
-                "stop"
-            } else if shift > 0 {
-                "down"
-            } else {
-                "up"
-            };
-            xml.start(
-                "direction",
-                &[("placement", if shift > 0 { "above" } else { "below" })],
-            )?;
-            xml.start("direction-type", &[])?;
-            xml.empty(
-                "octave-shift",
-                &[
-                    ("type", kind),
-                    ("number", &staff.to_string()),
-                    ("size", &(1 + 7 * shift.abs()).to_string()),
-                ],
-            )?;
-            xml.end("direction-type")?;
-            xml.value("staff", staff)?;
-            xml.end("direction")?;
+            Self::write_change(xml, start, shift, staff)?;
         }
         seek(xml, "backup", cursor - bar.from, None)
     }
@@ -260,7 +285,7 @@ pub(super) fn write_direction(
     direction: &Direction,
     offset: Tick,
     staff: usize,
-    voice: usize,
+    voice: Option<usize>,
 ) -> Result<()> {
     let placement = match direction {
         Direction::Words(_, v) if *v >= 0 => "above",
@@ -304,12 +329,13 @@ pub(super) fn write_direction(
             xml.end("dynamics")?;
         }
         Direction::Wedge(kind) => {
-            if voice > 16 {
+            let number = voice.unwrap_or(1);
+            if number > 16 {
                 return Err(AppError::unsupported(
                     "MusicXML export does not support this many hairpin voices",
                 ));
             }
-            xml.empty("wedge", &[("type", kind), ("number", &voice.to_string())])?;
+            xml.empty("wedge", &[("type", kind), ("number", &number.to_string())])?;
         }
     }
     xml.end("direction-type")?;
@@ -317,7 +343,9 @@ pub(super) fn write_direction(
         playback_offset(xml, offset)?;
     } else {
         emit_offset(xml, offset)?;
-        xml.value("voice", voice)?;
+        if let Some(voice) = voice {
+            xml.value("voice", voice)?;
+        }
     }
     xml.value("staff", staff)?;
     if let Direction::Pedal(pedal, down) = direction {

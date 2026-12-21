@@ -25,9 +25,16 @@ pub(super) struct Lyric {
     pub extend: Option<&'static str>,
 }
 
+#[derive(serde::Deserialize)]
+struct RawSlur(i8, String, #[serde(default)] i8);
+
+#[derive(serde::Deserialize)]
+struct RawArticulation(String, #[serde(default)] i8);
+
 #[derive(Debug)]
 pub(super) struct Note {
     pub stem: Option<i8>,
+    pub rest_position: Option<i8>,
     pub duration: Tick,
     pub written: Duration,
     pub heads: Vec<Head>,
@@ -35,7 +42,7 @@ pub(super) struct Note {
     pub hidden_rest: bool,
     pub grace: Option<bool>,
     pub steal_previous: Option<f64>,
-    pub slurs: Vec<(u8, &'static str)>,
+    pub slurs: Vec<(u8, &'static str, i8)>,
     pub tuplet: Option<(u32, u32)>,
     pub tuplet_start: Vec<crate::tuplets::Bracket>,
     pub tuplet_stop: Vec<crate::tuplets::Bracket>,
@@ -74,6 +81,7 @@ impl Note {
     pub(super) fn new(duration: Tick, written: Duration, measure_rest: bool) -> Self {
         Self {
             stem: None,
+            rest_position: None,
             duration,
             written,
             heads: Vec::new(),
@@ -114,7 +122,8 @@ impl Voice {
             if let Some((_, note)) = previous
                 .filter(|(start, note)| event.grace == 0 && event.time - **start == note.duration)
             {
-                note.articulations.push(Mark::Articulation("breath-mark"));
+                note.articulations
+                    .push(Mark::Articulation("breath-mark", 0));
             } else {
                 warnings.omit(event, "a breath without a preceding note");
             }
@@ -227,13 +236,19 @@ pub(super) fn build_voice(
                     for art in articulations {
                         match art.0.as_str() {
                             "articulation-event" => {
-                                add_articulation(&mut head.articulations, &art.2, event, warnings);
+                                add_articulation(
+                                    &mut head.articulations,
+                                    &art.2,
+                                    art.4,
+                                    event,
+                                    warnings,
+                                );
                             }
                             "laissez-vibrer-event" => head.articulations.push(Mark::LetRing),
                             "repeat-tie-event" => head.articulations.push(Mark::RepeatTie),
                             "fingering-event" => head.articulations.push(Mark::finger(&art.2)?),
                             "slur-event" | "phrasing-slur-event" => {
-                                slurs.apply(note, event, &art.0, art.1, art.3)?
+                                slurs.apply(note, event, &art.0, art.1, art.3, art.4)?
                             }
                             _ => {}
                         }
@@ -321,12 +336,25 @@ pub(super) fn build_voice(
             for annotation in &frame {
                 match annotation.kind.as_str() {
                     "slur-event" | "phrasing-slur-event" => {
-                        let (direction, id): (i8, String) = annotation.fields()?;
-                        slurs.apply(note, annotation, &annotation.kind, direction, id)?;
+                        let RawSlur(direction, id, placement) = annotation.fields()?;
+                        slurs.apply(
+                            note,
+                            annotation,
+                            &annotation.kind,
+                            direction,
+                            id,
+                            placement,
+                        )?;
                     }
                     "articulation-event" => {
-                        let (name,): (String,) = annotation.fields()?;
-                        add_articulation(&mut note.articulations, &name, annotation, warnings);
+                        let RawArticulation(name, placement) = annotation.fields()?;
+                        add_articulation(
+                            &mut note.articulations,
+                            &name,
+                            placement,
+                            annotation,
+                            warnings,
+                        );
                     }
                     "fingering-event" => {
                         let (digit,): (u8,) = annotation.fields()?;
@@ -353,7 +381,15 @@ pub(super) fn build_voice(
                     }
                     "stem-direction" => {
                         let (direction,): (i8,) = annotation.fields()?;
-                        note.stem = Some(direction);
+                        if !note.heads.is_empty() {
+                            note.stem = Some(direction);
+                        }
+                    }
+                    "rest-position" => {
+                        let (position,): (i8,) = annotation.fields()?;
+                        if note.heads.is_empty() && !note.measure_rest {
+                            note.rest_position = Some(position);
+                        }
                     }
                     "beam" => {
                         let (beams,): (Vec<Beam>,) = annotation.fields()?;

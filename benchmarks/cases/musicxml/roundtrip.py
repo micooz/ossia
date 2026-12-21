@@ -6,7 +6,7 @@ from pathlib import Path
 import shutil
 import subprocess
 
-from audit import parse_ly, parse_xml
+from audit import ly_hygiene, parse_ly, parse_xml, xml_hygiene
 from metrics import compare_pedal, read_midi
 
 PROBE = Path(__file__).resolve().parents[3] / "packages/ossia-ly2xml/resources"
@@ -59,15 +59,45 @@ def compare(source, xml, imported, before, after):
     original, _, _, slurs = parse_ly(source, resolve_grace_ties=True)
     exported, _, _, xml_slurs = parse_xml(xml, qualify_voices=True, resolve_grace_ties=True)
     recovered, _, _, recovered_slurs = parse_ly(imported, resolve_grace_ties=True)
+    src_h = ly_hygiene(source)
+    xml_h = xml_hygiene(xml)
     notes = sounding_notes(original)
+    hidden_meters_ok = (
+        src_h["hidden_meters"] <= xml_h["hidden_meters"]
+        and not (src_h["visible_meters"] & xml_h["hidden_meters"])
+    )
+    rest_positions_ok = all(
+        xml_h["rest_positions"][key] >= count
+        for key, count in src_h["rest_positions"].items()
+    )
     checks = {
         "xml_notes": notes == sounding_notes(exported),
         "reimport_notes": notes == sounding_notes(recovered),
         "midi_notes": bool(before["notes"]) and Counter(before["notes"]) == Counter(after["notes"]),
         "measure_grid": grid(source) == grid(imported),
         "slur_endpoints": slurs is not None and slurs == xml_slurs == recovered_slurs,
+        "rest_stems_absent": xml_h["rest_stems"] == 0,
+        "empty_voice_forwards_absent": xml_h["empty_voice_forwards"] == 0,
+        "visible_dynamics": src_h["visible_dynamics"] == xml_h["dynamics"],
+        "hidden_meters": hidden_meters_ok,
+        "rest_positions": rest_positions_ok,
     }
-    result = {"checks": checks, "notes": sum(notes.values()), "playback_notes": len(before["notes"])}
+    result = {
+        "checks": checks,
+        "notes": sum(notes.values()),
+        "playback_notes": len(before["notes"]),
+        "export_hygiene": {
+            "xml_bytes": Path(xml).stat().st_size,
+            "rest_stems": xml_h["rest_stems"],
+            "empty_voice_forwards": xml_h["empty_voice_forwards"],
+            "source_visible_dynamics": sum(src_h["visible_dynamics"].values()),
+            "xml_dynamics": sum(xml_h["dynamics"].values()),
+            "hidden_meters_source": len(src_h["hidden_meters"]),
+            "hidden_meters_xml": len(xml_h["hidden_meters"]),
+            "rest_positions_source": sum(src_h["rest_positions"].values()),
+            "rest_positions_xml": sum(xml_h["rest_positions"].values()),
+        },
+    }
     if before["pedal"] or after["pedal"]:
         result["pedal_roundtrip"] = compare_pedal(before["pedal"], after["pedal"])
         checks["pedal"] = result["pedal_roundtrip"]["exact"]

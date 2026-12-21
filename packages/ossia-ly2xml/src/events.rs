@@ -49,7 +49,16 @@ impl Pitch {
 pub(super) struct Duration(pub Fraction, pub i8, pub u8);
 
 #[derive(Debug, Deserialize)]
-pub(super) struct Articulation(pub String, pub i8, pub String, pub String);
+pub(super) struct Articulation(
+    pub String,
+    pub i8,
+    pub String,
+    pub String,
+    #[serde(default)] pub i8,
+);
+
+#[derive(Debug, Deserialize)]
+pub(super) struct RawTuplet(pub u32, pub u32, pub Fraction, #[serde(default)] pub i8);
 
 #[derive(Debug, Deserialize, PartialEq, Eq, Hash)]
 #[serde(untagged)]
@@ -248,7 +257,7 @@ impl Notation {
                             accumulate_scale(&mut scale, len, source, &event.3)?;
                         }
                         "tuplet" => {
-                            let (_, _, len): (u32, u32, Fraction) = decode(&event.4)?;
+                            let RawTuplet(_, _, len, _) = decode(&event.4)?;
                             accumulate_scale(&mut scale, len, source, &event.3)?;
                         }
                         _ => {}

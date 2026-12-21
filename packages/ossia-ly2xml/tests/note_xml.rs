@@ -115,3 +115,44 @@ fn explicit_quarter_tones_keep_the_accidental_and_exact_pitch() {
         assert_eq!(texts(doc.root(), "accidental"), [name]);
     }
 }
+
+#[test]
+fn rests_omit_stems_and_preserve_staff_position_and_mark_placement() {
+    let data = xml(
+        [
+            event("clef", 2, [0, 1], json!(["clefs.G", -2, 0])),
+            event("rest", 3, [0, 1], json!([[[1, 4], 2, 0]])),
+            event("stem-direction", 3, [0, 1], json!([1])),
+            event("rest-position", 3, [0, 1], json!([4])),
+            event("rest", 3, [1, 4], json!([[[1, 4], 2, 0]])),
+            event("rest-position", 3, [1, 4], json!([-4])),
+            event("tuplet", 3, [1, 2], json!([2, 3, [1, 4], -1])),
+            note(3, [1, 2], 0, [1, 12], 3),
+            event("slur-event", 3, [1, 2], json!([-1, "", -1])),
+            event("articulation-event", 3, [1, 2], json!(["staccato", -1])),
+            note(3, [7, 12], 1, [1, 12], 3),
+            note(3, [2, 3], 2, [1, 12], 3),
+            event("slur-event", 3, [2, 3], json!([1, "", -1])),
+            event("tuplet-end", 3, [3, 4], json!([])),
+            event("clef", 2, [3, 4], json!(["clefs.F_change", 2, 0])),
+            event("rest", 3, [3, 4], json!([[[1, 4], 2, 0]])),
+            event("rest-position", 3, [3, 4], json!([4])),
+        ],
+        [1, 1],
+    );
+    let doc = Document::parse(&data).unwrap();
+    let root = doc.root();
+    assert!(nodes(root, "stem").is_empty());
+    assert_eq!(texts(root, "display-step"), ["F", "E", "A"]);
+    assert_eq!(texts(root, "display-octave"), ["5", "4", "3"]);
+    assert_eq!(nodes(root, "slur")[0].attribute("placement"), Some("below"));
+    assert_eq!(nodes(root, "slur")[1].attribute("placement"), None);
+    assert_eq!(
+        nodes(root, "tuplet")[0].attribute("placement"),
+        Some("below")
+    );
+    assert_eq!(
+        nodes(root, "staccato")[0].attribute("placement"),
+        Some("below")
+    );
+}

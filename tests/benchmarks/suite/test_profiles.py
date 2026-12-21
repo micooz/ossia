@@ -55,12 +55,12 @@ class ProfileTests(unittest.TestCase):
         suite = profiles.compile_suite("daily", None, "musicxml", Path("unused"))
         context = dict.fromkeys("python cli engine static".split(), "/unused")
         report = profiles.inventory(suite, context, run)
-        self.assertEqual(report["routes"], {"musicxml": 18})
+        self.assertEqual(report["routes"], {"musicxml": 20})
         self.assertEqual(report["checks"], 1)
 
     def test_local_profiles_expand_to_unique_nested_cases(self):
         context = dict.fromkeys("python cli models port engine static".split(), "/unused")
-        for name, count in [("daily", 36), ("full", 75)]:
+        for name, count in [("daily", 38), ("full", 77)]:
             try:
                 suite = profiles.compile_suite(name, None, None, Path("unused"))
             except FileNotFoundError:

@@ -38,6 +38,15 @@
          ((and (markup? value) (not (null? value))) (markup->string value))
          (else "")))
 
+#(define (ossia-xml-direction ctx event grob)
+   (let ((explicit (if (ly:stream-event? event)
+                       (ly:event-property event 'direction 0)
+                       0)))
+     (if (memv explicit '(1 -1))
+         explicit
+         (let ((setting (assoc-get 'direction (ly:context-grob-definition ctx grob) 0)))
+           (if (memv setting '(1 -1)) setting 0)))))
+
 #(define (ossia-xml-context ctx)
    (if (or (not (ly:context? ctx)) (eq? (ly:context-name ctx) 'Global))
        0
@@ -133,12 +142,17 @@
           (ly:event-property event 'force-accidental #f)
           (ly:event-property event 'cautionary #f)
           (map (lambda (art)
-                 (list (car (ly:event-property art 'class))
-                       (ly:event-property art 'span-direction 0)
-                       (if (ly:in-event-class? art 'fingering-event)
-                           (number->string (ossia-xml-digit ctx art))
-                           (ly:event-property art 'articulation-type ""))
-                       (format #f "~a" (ly:event-property art 'spanner-id ""))))
+                 (let* ((class (car (ly:event-property art 'class)))
+                        (grob (cond ((eq? class 'phrasing-slur-event) 'PhrasingSlur)
+                                    ((eq? class 'slur-event) 'Slur)
+                                    (else 'Script))))
+                   (list class
+                         (ly:event-property art 'span-direction 0)
+                         (if (ly:in-event-class? art 'fingering-event)
+                             (number->string (ossia-xml-digit ctx art))
+                             (ly:event-property art 'articulation-type ""))
+                         (format #f "~a" (ly:event-property art 'spanner-id ""))
+                         (ossia-xml-direction ctx art grob))))
                (filter ly:stream-event? (ly:event-property event 'articulations '())))
           (and drums? (eq? #t (assoc-get 'parenthesized (ly:event-property event 'tweaks '()))))
           (if drums? (ossia-xml-drum-style ctx event sound) '()))))))
@@ -155,9 +169,13 @@
                      (ly:event-property event 'span-direction 0))))
 
 #(define (ossia-xml-slur e event)
-   (ossia-xml-emit (car (ly:event-property event 'class)) (ly:translator-context e) event
-                   (ly:event-property event 'span-direction 0)
-                   (format #f "~a" (ly:event-property event 'spanner-id ""))))
+   (let* ((ctx (ly:translator-context e))
+          (class (car (ly:event-property event 'class)))
+          (grob (if (eq? class 'phrasing-slur-event) 'PhrasingSlur 'Slur)))
+     (ossia-xml-emit class ctx event
+                     (ly:event-property event 'span-direction 0)
+                     (format #f "~a" (ly:event-property event 'spanner-id ""))
+                     (ossia-xml-direction ctx event grob))))
 
 #(define (ossia-xml-tuplet e event)
    (let ((ctx (ly:translator-context e)))
@@ -165,12 +183,18 @@
          (ossia-xml-emit 'tuplet ctx event
                          (ly:event-property event 'numerator)
                          (ly:event-property event 'denominator)
-                         (ossia-xml-fraction (ly:moment-main (ly:event-property event 'length))))
+                         (ossia-xml-fraction (ly:moment-main (ly:event-property event 'length)))
+                         (ossia-xml-direction ctx event 'TupletBracket))
          (ossia-xml-emit 'tuplet-end ctx event))))
 
 #(define (ossia-xml-dynamic e event)
-   (ossia-xml-emit 'dynamic (ly:translator-context e) event
-                   (ossia-xml-text (ly:event-property event 'text))))
+   (let* ((ctx (ly:translator-context e))
+          (stencil (assoc-get 'stencil (ly:context-grob-definition ctx 'DynamicText) #t))
+          (tweak (assoc-get 'stencil (ly:event-property event 'tweaks '()) #t))
+          (visible (and (not (eq? #f stencil)) (not (eq? #f tweak)))))
+     (ossia-xml-emit 'dynamic ctx event
+                     (ossia-xml-text (ly:event-property event 'text))
+                     visible)))
 
 #(define ((ossia-xml-reject what) e event)
    (ossia-xml-unsupported (ly:translator-context e) event what))
@@ -307,10 +331,12 @@
      (phrasing-slur-event . ossia-xml-slur)
      ((articulation-event e event)
       (ossia-xml-emit 'articulation-event ctx event
-                      (ly:event-property event 'articulation-type "")))
+                      (ly:event-property event 'articulation-type "")
+                      (ossia-xml-direction ctx event 'Script)))
      ((multi-measure-articulation-event e event)
       (ossia-xml-emit 'articulation-event ctx event
-                      (ly:event-property event 'articulation-type "")))
+                      (ly:event-property event 'articulation-type "")
+                      (ossia-xml-direction ctx event 'Script)))
      ((text-script-event e event)
       (ossia-xml-emit 'words ctx event (ossia-xml-text (ly:event-property event 'text ""))
                       (ly:event-property event 'direction 0)))
@@ -339,6 +365,10 @@
      ((note-head-interface e head source)
       (hashq-set! ossia-xml-tie-heads head
                   (list (ossia-xml-context ctx) (ossia-xml-moment ctx) (ly:context-current-moment ctx))))
+     ((rest-interface e rest source)
+      (let ((position (ly:grob-property-data rest 'staff-position)))
+        (when (integer? position)
+          (ossia-xml-emit 'rest-position ctx #f position))))
      ((glissando-interface e line source)
       (set! ossia-xml-glissandi (cons line ossia-xml-glissandi)))
      ((tie-interface e tie source)
@@ -429,6 +459,10 @@
    (let ((clef #f) (name #f) (transposition #f))
      (make-engraver
       (listeners (key-change-event . ossia-xml-key))
+      (acknowledgers
+       ((time-signature-interface e grob source)
+        (ossia-xml-emit 'time-signature-visible ctx #f
+                        (not (eq? #f (ly:grob-property-data grob 'stencil))))))
       ((initialize e)
        (ossia-xml-context ctx)
        (when (eq? (ly:context-name ctx) 'DrumStaff)

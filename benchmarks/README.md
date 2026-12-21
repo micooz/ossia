@@ -44,8 +44,8 @@ contain private material. Keep them local.
 
 | Profile | OMR | MIDI | Audio | MusicXML | Cases | Additional checks | Target |
 | ------- | --: | ---: | ----: | -------: | ----: | ----------------: | ------ |
-| daily   |   6 |    6 |     6 |       18 |    36 |        1 playback | 10 min |
-| full    |  19 |   14 |    24 |       18 |    75 |        1 playback | 60 min |
+| daily   |   6 |    6 |     6 |       20 |    38 |        1 playback | 10 min |
+| full    |  19 |   14 |    24 |       20 |    77 |        1 playback | 60 min |
 
 ```sh
 python benchmarks/dataset/fetch.py --profile daily

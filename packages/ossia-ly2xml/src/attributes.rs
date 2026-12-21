@@ -69,7 +69,21 @@ pub(super) fn write_attributes(
         }
     }
     if let Some(signature) = meter {
-        xml.start("time", &[])?;
+        let hidden = !part.staves.is_empty()
+            && part
+                .staves
+                .iter()
+                .any(|staff| staff.time_signature_visibility.contains_key(&time))
+            && part
+                .staves
+                .iter()
+                .all(|staff| staff.time_signature_visibility.get(&time) != Some(&true));
+        let attrs: &[(&str, &str)] = if hidden {
+            &[("print-object", "no")]
+        } else {
+            &[]
+        };
+        xml.start("time", attrs)?;
         for (beats, unit) in signature {
             xml.value(
                 "beats",

@@ -2946,6 +2946,11 @@ fn time_scheme(meter: &TimeSignature) -> String {
         return format!("\\cadenzaOn \\omit Staff.TimeSignature {mark}");
     }
     let ratio = meter.ratio_string();
+    let prefix = if meter.hidden() {
+        "\\once \\omit Staff.TimeSignature "
+    } else {
+        ""
+    };
     if ratio.contains('+') {
         let parts = ratio
             .split('+')
@@ -2957,9 +2962,9 @@ fn time_scheme(meter: &TimeSignature) -> String {
             })
             .collect::<Vec<_>>()
             .join(" ");
-        format!("\\time #'({parts})\n")
+        format!("{prefix}\\time #'({parts})\n")
     } else {
-        format!("\\time {ratio}\n")
+        format!("{prefix}\\time {ratio}\n")
     }
 }
 

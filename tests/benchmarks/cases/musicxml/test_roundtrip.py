@@ -66,12 +66,77 @@ class RoundtripTest(unittest.TestCase):
             self.assertEqual(compare(source, xml, imported, midi, midi)["status"], "ok")
             xml.write_text(xml.read_text().replace(">C<", ">D<"))
             imported.write_text(note.replace("[0,4,", "[1,4,") + "\n" + grid.replace("4,4", "3,4")
-                                + '\n["slur-event",1,[[0,1],[0,1]],[],[-1,1]]')
+                                + '\n["slur-event",1,[[0,1],[0,1]],[],[-1,1,0]]')
             result = compare(source, xml, imported, midi, dict(midi, notes=midi["notes"] * 2))
             self.assertEqual(result["status"], "mismatch")
-            self.assertEqual(set(result["checks"]), {"xml_notes", "reimport_notes", "midi_notes",
-                                                     "measure_grid", "slur_endpoints"})
-            self.assertFalse(any(result["checks"].values()))
+            self.assertEqual(set(result["checks"]), {
+                "xml_notes", "reimport_notes", "midi_notes", "measure_grid", "slur_endpoints",
+                "rest_stems_absent", "empty_voice_forwards_absent", "visible_dynamics",
+                "hidden_meters", "rest_positions",
+            })
+            for key in ("xml_notes", "reimport_notes", "midi_notes", "measure_grid", "slur_endpoints"):
+                self.assertFalse(result["checks"][key])
+
+    def test_hygiene_and_fidelity_checks(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            source, xml, imported = (Path(tmp) / name for name in ("before", "score.musicxml", "after"))
+            source_lines = "\n".join([
+                '["context",1,0,"Staff",""]',
+                '["context",2,1,"Voice",""]',
+                '["clef",1,[[0,1],[0,1]],[],["clefs.G",-2,0]]',
+                '["time-signature-visible",1,[[0,1],[0,1]],[],[false]]',
+                '["dynamic",2,[[0,1],[0,1]],[],["f",true]]',
+                '["dynamic",2,[[1,4],[0,1]],[],["p",false]]',
+                '["note",2,[[0,1],[0,1]],[],[[0,4,[0,1]],[[1,4]]]]',
+                '["rest-position",2,[[1,4],[0,1]],[],[4]]',
+                '["grid",1,[[0,1],[0,1]],[],[4,4]]',
+            ])
+            source.write_text(source_lines)
+            imported.write_text(source_lines)
+            clean_xml = """<score-partwise><part id="P1"><measure number="1">
+                <attributes><divisions>1</divisions>
+                  <time print-object="no"><beats>4</beats><beat-type>4</beat-type></time>
+                  <clef><sign>G</sign><line>2</line></clef>
+                </attributes>
+                <direction><direction-type><dynamics><f/></dynamics></direction-type></direction>
+                <note><pitch><step>C</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice></note>
+                <note><rest><display-step>F</display-step><display-octave>5</display-octave></rest><duration>1</duration><voice>1</voice></note>
+            </measure></part></score-partwise>"""
+            midi = {"notes": [(60, 0, 1)], "pedal": []}
+
+            xml.write_text(clean_xml)
+            clean = compare(source, xml, imported, midi, midi)
+            self.assertEqual(clean["status"], "ok")
+            self.assertTrue(all(clean["checks"].values()))
+            self.assertEqual(clean["export_hygiene"]["rest_stems"], 0)
+            self.assertEqual(clean["export_hygiene"]["empty_voice_forwards"], 0)
+            self.assertEqual(clean["export_hygiene"]["xml_dynamics"], 1)
+            self.assertEqual(clean["export_hygiene"]["hidden_meters_xml"], 1)
+            self.assertEqual(clean["export_hygiene"]["rest_positions_xml"], 1)
+
+            dirty_xml = clean_xml.replace(
+                'print-object="no"', ""
+            ).replace(
+                "<dynamics><f/></dynamics>", "<dynamics><f/></dynamics></direction-type></direction>"
+                "<direction><direction-type><dynamics><p/></dynamics>"
+            ).replace(
+                "<rest><display-step>F</display-step><display-octave>5</display-octave></rest><duration>1</duration><voice>1</voice>",
+                "<rest/><duration>1</duration><voice>1</voice><stem>up</stem>",
+            ).replace(
+                "</measure>",
+                "<backup><duration>2</duration></backup><forward><duration>2</duration><voice>2</voice></forward></measure>",
+            )
+            xml.write_text(dirty_xml)
+            dirty = compare(source, xml, imported, midi, midi)
+            self.assertEqual(dirty["status"], "mismatch")
+            for key in ("rest_stems_absent", "empty_voice_forwards_absent",
+                        "visible_dynamics", "hidden_meters", "rest_positions"):
+                self.assertFalse(dirty["checks"][key], key)
+            self.assertEqual(dirty["export_hygiene"]["rest_stems"], 1)
+            self.assertEqual(dirty["export_hygiene"]["empty_voice_forwards"], 1)
+            self.assertEqual(dirty["export_hygiene"]["xml_dynamics"], 2)
+            self.assertEqual(dirty["export_hygiene"]["hidden_meters_xml"], 0)
+            self.assertEqual(dirty["export_hygiene"]["rest_positions_xml"], 0)
 
 
 if __name__ == "__main__":

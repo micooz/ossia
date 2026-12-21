@@ -5,7 +5,7 @@ use super::note_xml::{write_note_group, NoteTrack};
 use super::score::{Part, Score};
 use super::{invalid_events, Result};
 use crate::attributes::write_attributes;
-use crate::directions::{write_direction, write_tempo, ScoreMark};
+use crate::directions::{write_direction, write_tempo, Octaves, ScoreMark};
 use crate::{failure, io_error, Check};
 use ossia_types::AppError;
 use quick_xml::events::{BytesDecl, BytesEnd, BytesStart, BytesText, Event};
@@ -99,7 +99,7 @@ pub(super) fn encode(score: &Score, check: &Check<'_>) -> Result<Vec<u8>> {
                                 .map(|(_, _, note)| note),
                         )
                         .flat_map(|note| &note.slurs)
-                        .map(|(number, _)| *number)
+                        .map(|(number, _, _)| *number)
                         .max()
                         .unwrap_or(0),
                 );
@@ -198,8 +198,37 @@ pub(super) fn encode(score: &Score, check: &Check<'_>) -> Result<Vec<u8>> {
                     write_tempo(&mut xml, tempo, time - measure.from)?;
                 }
             }
+            let active_tracks: Vec<_> = tracks
+                .iter()
+                .copied()
+                .filter(|&(.., voice)| voice.notes.range(measure.from..measure.to).next().is_some())
+                .collect();
+            let mut inline_octaves = vec![Vec::new(); active_tracks.len()];
             for (staff_index, staff) in part.staves.iter().enumerate() {
-                staff.octaves.write(&mut xml, measure, staff_index + 1)?;
+                let staff_number = staff_index + 1;
+                let changes = staff.octaves.changes(measure);
+                if !changes.is_empty() {
+                    let carrier = active_tracks
+                        .iter()
+                        .position(|&(home_staff, ..)| home_staff == staff_number);
+                    let mut fallback = Vec::new();
+                    for change in changes {
+                        let fits_carrier = carrier.is_some_and(|idx| {
+                            let voice = active_tracks[idx].3;
+                            !voice.notes.range(..change.0).next_back().is_some_and(
+                                |(&start, note)| {
+                                    start < change.0 && change.0 < start + note.duration
+                                },
+                            )
+                        });
+                        if fits_carrier {
+                            inline_octaves[carrier.unwrap()].push(change);
+                        } else {
+                            fallback.push(change);
+                        }
+                    }
+                    Octaves::write_fallback(&mut xml, measure, staff_number, &fallback)?;
+                }
                 for (time, voice, target, direction) in
                     staff.directions.iter().filter(|(time, _, _, _)| {
                         (measure.from..measure.to).contains(time)
@@ -211,7 +240,7 @@ pub(super) fn encode(score: &Score, check: &Check<'_>) -> Result<Vec<u8>> {
                         direction,
                         time - measure.from,
                         *target,
-                        voice_bases[staff_index] + voice,
+                        voice.map(|voice| voice_bases[staff_index] + voice),
                     )?;
                 }
             }
@@ -221,11 +250,11 @@ pub(super) fn encode(score: &Score, check: &Check<'_>) -> Result<Vec<u8>> {
                 }
             }
 
-            if tracks.is_empty() {
+            if active_tracks.is_empty() {
                 seek(&mut xml, "forward", measure.to - measure.from, None)?;
             }
             for (track_index, &(home_staff, voice_number, slur_base, voice)) in
-                tracks.iter().enumerate()
+                active_tracks.iter().enumerate()
             {
                 let track = NoteTrack {
                     part: i + 1,
@@ -233,10 +262,24 @@ pub(super) fn encode(score: &Score, check: &Check<'_>) -> Result<Vec<u8>> {
                     slur_base,
                 };
                 let mut cursor = measure.from;
+                let mut octaves = inline_octaves[track_index].iter().copied().peekable();
                 if track_index > 0 {
                     seek(&mut xml, "backup", measure.to - measure.from, None)?;
                 }
                 for (&time, note) in voice.notes.range(measure.from..measure.to) {
+                    while let Some(&(oct_time, start, shift)) =
+                        octaves.peek().filter(|&&(t, _, _)| t <= time)
+                    {
+                        octaves.next();
+                        seek(
+                            &mut xml,
+                            "forward",
+                            oct_time - cursor,
+                            Some((voice_number, voice.staff_at(cursor, 0, home_staff))),
+                        )?;
+                        cursor = oct_time;
+                        Octaves::write_change(&mut xml, start, shift, home_staff)?;
+                    }
                     seek(
                         &mut xml,
                         "forward",
@@ -246,18 +289,43 @@ pub(super) fn encode(score: &Score, check: &Check<'_>) -> Result<Vec<u8>> {
                     if let Some(group) = voice.graces.get(&time) {
                         for (grace, note) in group {
                             let staff = voice.staff_at(time, *grace, home_staff);
-                            write_note_group(&mut xml, note, track, staff)?;
+                            let clef = part.staves[staff - 1]
+                                .clefs
+                                .range(..=time)
+                                .next_back()
+                                .map(|(_, clef)| clef);
+                            write_note_group(&mut xml, note, track, staff, clef)?;
                         }
                     }
                     let staff = voice.staff_at(time, 0, home_staff);
-                    write_note_group(&mut xml, note, track, staff)?;
+                    let clef = part.staves[staff - 1]
+                        .clefs
+                        .range(..=time)
+                        .next_back()
+                        .map(|(_, clef)| clef);
+                    write_note_group(&mut xml, note, track, staff, clef)?;
                     cursor = time + note.duration;
                     if let Some(group) = voice.after_graces.get(&cursor) {
                         for (at, grace, ornament) in group {
                             let staff = voice.staff_at(*at, *grace, home_staff);
-                            write_note_group(&mut xml, ornament, track, staff)?;
+                            let clef = part.staves[staff - 1]
+                                .clefs
+                                .range(..=*at)
+                                .next_back()
+                                .map(|(_, clef)| clef);
+                            write_note_group(&mut xml, ornament, track, staff, clef)?;
                         }
                     }
+                }
+                for (oct_time, start, shift) in octaves {
+                    seek(
+                        &mut xml,
+                        "forward",
+                        oct_time - cursor,
+                        Some((voice_number, voice.staff_at(cursor, 0, home_staff))),
+                    )?;
+                    cursor = oct_time;
+                    Octaves::write_change(&mut xml, start, shift, home_staff)?;
                 }
                 seek(
                     &mut xml,
@@ -271,12 +339,13 @@ pub(super) fn encode(score: &Score, check: &Check<'_>) -> Result<Vec<u8>> {
             if index + 1 == score.measures.len()
                 && measure.right.repeat.is_none()
                 && measure.right.ending.is_none()
-                && tracks.last().is_some_and(|(.., voice)| {
-                    voice
-                        .notes
-                        .last_key_value()
-                        .is_none_or(|(start, note)| start + note.duration < measure.to)
-                })
+                && (active_tracks.is_empty()
+                    || active_tracks.last().is_some_and(|(.., voice)| {
+                        voice
+                            .notes
+                            .last_key_value()
+                            .is_none_or(|(start, note)| start + note.duration < measure.to)
+                    }))
             {
                 xml.start("barline", &[("location", "right")])?;
                 xml.value("bar-style", "regular")?;

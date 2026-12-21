@@ -55,7 +55,11 @@ def feature_markers(xml, events, text):
         checks["staccato"] = any(e[0] == "articulation-event" and e[4][0] == "staccato" for e in events)
     dynamics = {el.tag for el in xml.findall(".//direction-type/dynamics/*")}
     if dynamics:
-        checks["dynamics"] = dynamics <= {e[4][0] for e in events if e[0] == "dynamic"}
+        checks["dynamics"] = dynamics <= {
+            e[4][0] for e in events if e[0] == "dynamic" and (len(e[4]) < 2 or e[4][1])
+        }
+    if xml.find('.//octave-shift[@type="down"]') is not None or xml.find('.//octave-shift[@type="up"]') is not None:
+        checks["ottava"] = any(e[0] == "ottava" and e[4][0] != 0 for e in events)
     return checks
 
 
@@ -76,6 +80,7 @@ def checks_pass(results):
             or audit["unmapped_dest_clef_staffs"]
             or ("forward" in row and not row["forward"]["preserved"])
             or not audit["slurs_matched"]
+            or not audit.get("hidden_meters_matched", True)
             or not all(row.get("feature_markers", {}).values())):
             return False
     return True

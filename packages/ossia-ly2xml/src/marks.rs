@@ -9,7 +9,7 @@ use std::collections::HashMap;
 pub(super) enum Mark {
     LetRing,
     RepeatTie,
-    Articulation(&'static str),
+    Articulation(&'static str, i8),
     Ornament(&'static str),
     Technical(&'static str),
     Fermata(&'static str),
@@ -23,16 +23,16 @@ pub(super) enum Mark {
 }
 
 impl Mark {
-    pub fn articulation(name: &str) -> Option<Self> {
+    pub fn articulation(name: &str, placement: i8) -> Option<Self> {
         use Mark::*;
         Some(match name {
-            "staccato" => Articulation("staccato"),
-            "staccatissimo" => Articulation("staccatissimo"),
-            "tenuto" => Articulation("tenuto"),
-            "espressivo" => Articulation("soft-accent"),
-            "accent" => Articulation("accent"),
-            "marcato" => Articulation("strong-accent"),
-            "portato" => Articulation("detached-legato"),
+            "staccato" => Articulation("staccato", placement),
+            "staccatissimo" => Articulation("staccatissimo", placement),
+            "tenuto" => Articulation("tenuto", placement),
+            "espressivo" => Articulation("soft-accent", placement),
+            "accent" => Articulation("accent", placement),
+            "marcato" => Articulation("strong-accent", placement),
+            "portato" => Articulation("detached-legato", placement),
             "trill" => Ornament("trill-mark"),
             "turn" => Ornament("turn"),
             "reverseturn" => Ornament("inverted-turn"),
@@ -64,7 +64,7 @@ pub(super) fn write_marks(xml: &mut Xml, marks: BTreeSet<Mark>) -> Result<()> {
     let mut group = None;
     for mark in marks {
         let next = match mark {
-            Articulation(_) => Some("articulations"),
+            Articulation(..) => Some("articulations"),
             Ornament(_) | TrillStop | TrillStart | TrillSingle => Some("ornaments"),
             Technical(_) | Finger(_) => Some("technical"),
             _ => None,
@@ -79,7 +79,15 @@ pub(super) fn write_marks(xml: &mut Xml, marks: BTreeSet<Mark>) -> Result<()> {
             group = next;
         }
         match mark {
-            Articulation(tag) | Ornament(tag) | Technical(tag) => xml.empty(tag, &[])?,
+            Articulation(tag, placement) => {
+                let attrs: &[(&str, &str)] = match placement {
+                    1 => &[("placement", "above")],
+                    -1 => &[("placement", "below")],
+                    _ => &[],
+                };
+                xml.empty(tag, attrs)?;
+            }
+            Ornament(tag) | Technical(tag) => xml.empty(tag, &[])?,
             LetRing => xml.empty("tied", &[("type", "let-ring")])?,
             RepeatTie => {
                 // An incoming printed tie has both ends on this head.
@@ -120,10 +128,11 @@ pub(super) fn write_marks(xml: &mut Xml, marks: BTreeSet<Mark>) -> Result<()> {
 pub(super) fn add_articulation(
     marks: &mut Vec<Mark>,
     name: &str,
+    placement: i8,
     event: &Event,
     warnings: &mut crate::Warnings<'_>,
 ) {
-    if let Some(mark) = Mark::articulation(name) {
+    if let Some(mark) = Mark::articulation(name, placement) {
         marks.push(mark);
     } else {
         warnings.omit(event, &format!("unsupported articulation {name}"));

@@ -1,4 +1,4 @@
-use crate::events::{ticks, Event, Fraction, Tick};
+use crate::events::{ticks, Event, RawTuplet, Tick};
 use crate::notes::Voice;
 use crate::write::Xml;
 use crate::{invalid_events, Result};
@@ -10,22 +10,33 @@ pub(super) enum Bracket {
         level: usize,
         actual: u32,
         normal: u32,
+        placement: i8,
     },
     Stop(usize),
 }
 
 impl Bracket {
     pub fn write(self, xml: &mut Xml) -> Result<()> {
-        let (kind, level) = match self {
-            Self::Start { level, .. } => ("start", level),
-            Self::Stop(level) => ("stop", level),
+        let (kind, level, placement) = match self {
+            Self::Start {
+                level, placement, ..
+            } => ("start", level, placement),
+            Self::Stop(level) => ("stop", level, 0),
         };
-        if level == 0 {
-            return xml.empty("tuplet", &[("type", kind)]);
-        }
         let number = level.to_string();
-        let attrs = [("type", kind), ("number", &number)];
+        let mut attrs = vec![("type", kind)];
+        if level != 0 {
+            attrs.push(("number", &number));
+        }
+        if placement == 1 {
+            attrs.push(("placement", "above"));
+        } else if placement == -1 {
+            attrs.push(("placement", "below"));
+        }
         if let Self::Start { actual, normal, .. } = self {
+            if level == 0 {
+                return xml.empty("tuplet", &attrs);
+            }
             xml.start("tuplet", &attrs)?;
             for (tag, value) in [("tuplet-actual", actual), ("tuplet-normal", normal)] {
                 xml.start(tag, &[])?;
@@ -53,13 +64,13 @@ pub(super) fn attach(
     for &e in events {
         match e.kind.as_str() {
             "tuplet" => {
-                let (normal, actual, length): (u32, u32, Fraction) = e.fields()?;
+                let RawTuplet(normal, actual, length, placement) = e.fields()?;
                 let length = ticks(length, scale)?;
                 if normal == 0 || actual == 0 || length <= 0 {
                     return Err(invalid_events());
                 }
                 let end = e.time.checked_add(length).ok_or_else(invalid_events)?;
-                spans.push((e, end, actual, normal));
+                spans.push((e, end, actual, normal, placement));
             }
             "tuplet-end" => ends.push(e.time),
             _ => {}
@@ -80,7 +91,7 @@ pub(super) fn attach(
     }
     spans.sort_by_key(|(e, end, ..)| (e.time, Reverse(*end)));
     let mut stack = Vec::new();
-    for (i, &(event, end, actual, normal)) in spans.iter().enumerate() {
+    for (i, &(event, end, actual, normal, placement)) in spans.iter().enumerate() {
         while stack.last().is_some_and(|&until| until <= event.time) {
             stack.pop();
         }
@@ -111,6 +122,7 @@ pub(super) fn attach(
                     level,
                     actual,
                     normal,
+                    placement,
                 });
                 first = false;
             }

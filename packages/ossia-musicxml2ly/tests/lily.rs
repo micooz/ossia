@@ -1560,3 +1560,29 @@ fn sustain_uses_one_continuous_voice_and_the_original_direction_grid() {
         ],
     );
 }
+
+#[test]
+fn hidden_time_signatures_emit_once_omit() {
+    let xml = r#"<score-partwise version="4.0">
+      <part-list><score-part id="P1"><part-name>Piano</part-name></score-part></part-list>
+      <part id="P1"><measure number="1">
+        <attributes><divisions>1</divisions><time><beats>4</beats><beat-type>4</beat-type></time></attributes>
+        <note><pitch><step>C</step><octave>4</octave></pitch><duration>4</duration><type>whole</type></note>
+      </measure><measure number="2">
+        <attributes><time print-object="no"><beats>5</beats><beat-type>4</beat-type></time></attributes>
+        <note><pitch><step>D</step><octave>4</octave></pitch><duration>4</duration><type>whole</type></note>
+        <forward><duration>1</duration></forward>
+      </measure><measure number="3">
+        <attributes><time print-object="no"><beats>4</beats><beat-type>4</beat-type></time></attributes>
+        <note><pitch><step>E</step><octave>4</octave></pitch><duration>4</duration><type>whole</type></note>
+      </measure></part></score-partwise>"#;
+    let text = crate::convert(xml, crate::Options::default()).unwrap();
+    assert_in_order(
+        &text,
+        &[
+            r"\time 4/4",
+            r"\once \omit Staff.TimeSignature \time 5/4",
+            r"\once \omit Staff.TimeSignature \time 4/4",
+        ],
+    );
+}

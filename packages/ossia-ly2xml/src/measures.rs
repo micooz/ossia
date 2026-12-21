@@ -249,6 +249,7 @@ fn continuation(note: &mut Note, duration: Tick) -> Note {
     let mut next = Note::new(duration, note.written, note.measure_rest);
     next.hidden_rest = note.hidden_rest;
     next.stem = note.stem;
+    next.rest_position = note.rest_position;
     next.tremolo = note.tremolo;
     next.tuplet = note.tuplet;
     next.tuplet_stop = std::mem::take(&mut note.tuplet_stop);

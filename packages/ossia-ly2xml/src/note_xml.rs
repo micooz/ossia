@@ -1,4 +1,4 @@
-use super::events::{Fraction, Sound};
+use super::events::{Clef, Fraction, Sound};
 use super::notes::{Head, Note};
 use super::write::Xml;
 use super::{invalid_events, Result};
@@ -17,12 +17,13 @@ pub(super) fn write_note_group(
     note: &Note,
     track: NoteTrack,
     staff: usize,
+    clef: Option<&Clef>,
 ) -> Result<()> {
     if note.heads.is_empty() {
-        return write_note(xml, note, None, false, track, staff);
+        return write_note(xml, note, None, false, track, staff, clef);
     }
     for (index, head) in note.heads.iter().enumerate() {
-        write_note(xml, note, Some(head), index != 0, track, staff)?;
+        write_note(xml, note, Some(head), index != 0, track, staff, clef)?;
     }
     Ok(())
 }
@@ -34,6 +35,7 @@ fn write_note(
     chord: bool,
     track: NoteTrack,
     staff: usize,
+    clef: Option<&Clef>,
 ) -> Result<()> {
     if note.hidden_rest {
         xml.start("note", &[("print-object", "no")])?;
@@ -74,7 +76,19 @@ fn write_note(
         }
         Some(Sound::Unpitched(sound)) => sound.write_display(xml)?,
         None if note.measure_rest => xml.empty("rest", &[("measure", "yes")])?,
-        None => xml.empty("rest", &[])?,
+        None => {
+            if let Some((step, octave)) = note
+                .rest_position
+                .and_then(|position| rest_display(position, clef))
+            {
+                xml.start("rest", &[])?;
+                xml.value("display-step", step)?;
+                xml.value("display-octave", octave)?;
+                xml.end("rest")?;
+            } else {
+                xml.empty("rest", &[])?;
+            }
+        }
     }
     if note.grace.is_none() {
         xml.value("duration", note.duration)?;
@@ -128,7 +142,10 @@ fn write_note(
         xml.value("normal-notes", normal)?;
         xml.end("time-modification")?;
     }
-    if let Some(stem) = note.stem.filter(|_| note.written.1 > 0) {
+    if let Some(stem) = note
+        .stem
+        .filter(|_| !note.heads.is_empty() && note.written.1 > 0)
+    {
         xml.value("stem", if stem > 0 { "up" } else { "down" })?;
     }
     let technique = if let Some(Head {
@@ -183,17 +200,17 @@ fn write_note(
         xml.start("notations", &[])?;
         ties(xml, "tied", tie_start, tie_stop)?;
         if !chord {
-            for &(number, kind) in &note.slurs {
-                xml.empty(
-                    "slur",
-                    &[
-                        ("type", kind),
-                        (
-                            "number",
-                            &(track.slur_base + usize::from(number)).to_string(),
-                        ),
-                    ],
-                )?;
+            for &(number, kind, placement) in &note.slurs {
+                let num = (track.slur_base + usize::from(number)).to_string();
+                let mut attrs = vec![("type", kind), ("number", num.as_str())];
+                if kind == "start" {
+                    if placement == 1 {
+                        attrs.push(("placement", "above"));
+                    } else if placement == -1 {
+                        attrs.push(("placement", "below"));
+                    }
+                }
+                xml.empty("slur", &attrs)?;
             }
             for bracket in note
                 .tuplet_start
@@ -257,6 +274,22 @@ pub(super) fn duration_type(log: i8) -> Option<&'static str> {
     ]
     .get(index)
     .copied()
+}
+
+fn rest_display(position: i8, clef: Option<&Clef>) -> Option<(&'static str, i32)> {
+    let (glyph, clef_position, _) = clef?;
+    let base = match glyph.as_str() {
+        "clefs.G" | "clefs.G_change" => 4 * 7 + 4,
+        "clefs.F" | "clefs.F_change" => 3 * 7 + 3,
+        "clefs.C" | "clefs.C_change" => 4 * 7,
+        _ => return None,
+    };
+    let diatonic = base - i32::from(*clef_position) + i32::from(position);
+    let octave = diatonic.div_euclid(7);
+    let step = diatonic.rem_euclid(7) as usize;
+    (0..=9)
+        .contains(&octave)
+        .then(|| (["C", "D", "E", "F", "G", "A", "B"][step], octave))
 }
 
 fn ties(xml: &mut Xml, element: &str, start: bool, stop: bool) -> Result<()> {

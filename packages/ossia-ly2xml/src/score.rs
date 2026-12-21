@@ -46,9 +46,10 @@ pub(super) struct Staff {
     pub tablature: BTreeMap<Tick, Vec<Pitch>>,
     pub clefs: BTreeMap<Tick, Clef>,
     pub keys: BTreeMap<Tick, Key>,
+    pub time_signature_visibility: BTreeMap<Tick, bool>,
     pub transpositions: BTreeMap<Tick, (i64, i64)>,
     pub voices: Vec<Voice>,
-    pub directions: Vec<(Tick, usize, usize, Direction)>,
+    pub directions: Vec<(Tick, Option<usize>, usize, Direction)>,
 }
 
 impl Score {
@@ -222,6 +223,10 @@ impl Score {
                             }
                             staff.keys.insert(event.time, key);
                         }
+                        "time-signature-visible" => {
+                            let (visible,): (bool,) = event.fields()?;
+                            staff.time_signature_visibility.insert(event.time, visible);
+                        }
                         "transpose" => {
                             let (diatonic, chromatic): (i64, Fraction) = event.fields()?;
                             let chromatic = chromatic.integer().ok_or_else(|| {
@@ -253,9 +258,9 @@ impl Score {
                         "a tablature staff without initial tuning",
                     ));
                 }
+                let mut detached_directions = Vec::new();
                 for context in contexts.values().filter(|c| c.parent == staff_id) {
                     if let Some(mut voice) = voices.remove(&context.id) {
-                        let number = staff.voices.len() + 1;
                         let context_events =
                             streams.get(&context.id).map(Vec::as_slice).unwrap_or(&[]);
                         // Missing or unknown settings count too. Every sounding
@@ -279,26 +284,46 @@ impl Score {
                                 .staff_changes
                                 .insert((event.time, event.grace), index + 1);
                         }
-                        staff.directions.extend(
-                            directions(context_events, end.time, &mut warnings)?
-                                .into_iter()
-                                .map(|(time, direction)| {
+                        let voice_directions = directions(context_events, end.time, &mut warnings)?;
+                        let has_written = !voice.notes.is_empty()
+                            || !voice.graces.is_empty()
+                            || !voice.after_graces.is_empty();
+                        if has_written {
+                            let number = staff.voices.len() + 1;
+                            staff.directions.extend(voice_directions.into_iter().map(
+                                |(time, direction)| {
                                     (
                                         time,
-                                        number,
+                                        Some(number),
                                         voice.staff_at(time, 0, staff_index + 1),
                                         direction,
                                     )
-                                }),
-                        );
-                        if !voice.notes.is_empty() || !context_events.is_empty() {
+                                },
+                            ));
                             split_notes(scale, &measures, &mut voice, source, context_events)?;
                             voice.attach_breaths(context_events, &mut warnings);
                             crate::marks::trill_lines(&mut voice, context_events, &mut warnings)?;
                             has_notation |= !voice.notes.is_empty();
                             staff.voices.push(voice);
+                        } else if !voice_directions.is_empty() {
+                            detached_directions.push(
+                                voice_directions
+                                    .into_iter()
+                                    .map(|(time, direction)| {
+                                        (time, voice.staff_at(time, 0, staff_index + 1), direction)
+                                    })
+                                    .collect::<Vec<_>>(),
+                            );
                         }
                     }
+                }
+                for group_directions in detached_directions {
+                    attach_detached_directions(
+                        &mut staff.directions,
+                        &staff.voices,
+                        &measures,
+                        group_directions,
+                    );
                 }
                 staves.push(staff);
             }
@@ -308,14 +333,20 @@ impl Score {
                 .values()
                 .filter(|c| c.parent == group && c.kind == "Dynamics")
             {
-                staves[0].directions.extend(
-                    directions(
-                        streams.get(&ctx.id).map(Vec::as_slice).unwrap_or(&[]),
-                        end.time,
-                        &mut warnings,
-                    )?
-                    .into_iter()
-                    .map(|(time, direction)| (time, 1, 1, direction)),
+                let group_directions = directions(
+                    streams.get(&ctx.id).map(Vec::as_slice).unwrap_or(&[]),
+                    end.time,
+                    &mut warnings,
+                )?
+                .into_iter()
+                .map(|(time, direction)| (time, 1, direction))
+                .collect();
+                let first = &mut staves[0];
+                attach_detached_directions(
+                    &mut first.directions,
+                    &first.voices,
+                    &measures,
+                    group_directions,
                 );
             }
             parts.push(Part {
@@ -373,6 +404,47 @@ impl Score {
             parts,
             tempo,
         })
+    }
+}
+
+fn active_voice_at(voices: &[Voice], measures: &[Measure], time: Tick) -> Option<usize> {
+    if voices.is_empty() {
+        return None;
+    }
+    let bar = measures
+        .get(measures.partition_point(|m| m.to <= time))
+        .or_else(|| measures.last());
+    if let Some(bar) = bar {
+        if let Some(index) = voices
+            .iter()
+            .position(|voice| voice.notes.range(bar.from..bar.to).next().is_some())
+        {
+            return Some(index + 1);
+        }
+    }
+    Some(1)
+}
+
+fn attach_detached_directions(
+    target: &mut Vec<(Tick, Option<usize>, usize, Direction)>,
+    voices: &[Voice],
+    measures: &[Measure],
+    detached: Vec<(Tick, usize, Direction)>,
+) {
+    let mut open_wedge = None;
+    for (time, staff, direction) in detached {
+        let voice = match direction {
+            Direction::Wedge("stop") => open_wedge
+                .take()
+                .unwrap_or_else(|| active_voice_at(voices, measures, time)),
+            Direction::Wedge(_) => {
+                let chosen = active_voice_at(voices, measures, time);
+                open_wedge = Some(chosen);
+                chosen
+            }
+            _ => active_voice_at(voices, measures, time),
+        };
+        target.push((time, voice, staff, direction));
     }
 }
 

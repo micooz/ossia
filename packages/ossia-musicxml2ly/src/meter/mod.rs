@@ -97,6 +97,11 @@ impl TimeSignature {
         self.color.0 = color;
     }
 
+    /// Returns whether the signature is left off the page.
+    pub fn hidden(&self) -> bool {
+        self.hidden.0
+    }
+
     /// Says whether the signature is left off the page.
     pub fn set_hidden(&mut self, hidden: bool) {
         self.hidden.0 = hidden;

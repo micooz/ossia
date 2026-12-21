@@ -119,3 +119,59 @@ fn dynamics_end_wedges_and_close_trailing_hairpins() {
     assert_eq!(nodes(doc.root(), "ff").len(), 1);
     assert_eq!(texts(doc.root(), "offset"), ["1", "1", "2", "4"]);
 }
+
+#[test]
+fn hidden_time_signatures_emit_print_object_no() {
+    let data = xml(
+        [
+            event("time-signature-visible", 2, [0, 1], json!([true])),
+            note(3, [0, 1], 0, [1, 1], 0),
+            event("grid", 1, [1, 1], json!([[0, 1], [5, 4], 5, 4])),
+            event("time-signature-visible", 2, [1, 1], json!([false])),
+            note(3, [1, 1], 1, [1, 1], 0),
+            event("grid", 1, [9, 4], json!([[0, 1], [1, 1], 4, 4])),
+            event("time-signature-visible", 2, [9, 4], json!([false])),
+            note(3, [9, 4], 2, [1, 1], 0),
+        ],
+        [13, 4],
+    );
+    let doc = Document::parse(&data).unwrap();
+    let times = nodes(doc.root(), "time");
+    assert_eq!(times.len(), 3);
+    assert_eq!(times[0].attribute("print-object"), None);
+    assert_eq!(times[1].attribute("print-object"), Some("no"));
+    assert_eq!(times[2].attribute("print-object"), Some("no"));
+}
+
+#[test]
+fn skip_only_and_inactive_voices_are_omitted_while_reattaching_directions() {
+    let stream = with_contexts(
+        [
+            json!(["context", 2, 1, "Staff", ""]),
+            json!(["context", 3, 2, "Voice", "first"]),
+            json!(["context", 4, 2, "Voice", "second"]),
+            json!(["context", 5, 2, "Voice", "carrier"]),
+            json!(["context", 6, 2, "Voice", "empty"]),
+        ],
+        [
+            note(3, [0, 1], 0, [1, 1], 0),
+            note(4, [1, 1], 2, [1, 1], 0),
+            event("skip", 5, [0, 1], json!([[[2, 1], 0, 0]])),
+            event("skip", 6, [0, 1], json!([[[2, 1], 0, 0]])),
+            event("crescendo-event", 5, [0, 1], json!([-1])),
+            event("crescendo-event", 5, [3, 2], json!([1])),
+            event("dynamic", 5, [1, 1], json!(["f", true])),
+            event("dynamic", 6, [0, 1], json!(["f", false])),
+        ],
+        [2, 1],
+    );
+    let result = convert("", &stream, ExportOptions::default()).unwrap();
+    let doc = Document::parse(std::str::from_utf8(&result.musicxml).unwrap()).unwrap();
+    let root = doc.root();
+    assert!(nodes(root, "backup").is_empty());
+    assert!(nodes(root, "forward").is_empty());
+    let bars = nodes(root, "measure");
+    assert_eq!(texts(bars[0], "voice"), ["1", "1"]);
+    assert_eq!(texts(bars[1], "voice"), ["1", "2", "2"]);
+    assert_eq!(attrs(root, "wedge", "number"), ["1", "1"]);
+}

@@ -46,7 +46,7 @@ impl<'a, 'b> Slurs<'a, 'b> {
             .ok_or_else(invalid_events)?;
             anchor
                 .slurs
-                .retain(|entry| *entry != (start.number, "start"));
+                .retain(|&(number, kind, _)| number != start.number || kind != "start");
         }
         for (event, reason) in self.omitted {
             warnings.report(
@@ -73,6 +73,7 @@ impl<'a, 'b> Slurs<'a, 'b> {
         kind: &str,
         direction: i8,
         id: String,
+        placement: i8,
     ) -> Result<()> {
         let phrasing = kind == "phrasing-slur-event";
         let open = self
@@ -90,11 +91,11 @@ impl<'a, 'b> Slurs<'a, 'b> {
                     number,
                     event,
                 });
-                note.slurs.push((number, "start"));
+                note.slurs.push((number, "start", placement));
             }
             (1, Some(index)) => {
                 let start = self.open.swap_remove(index);
-                note.slurs.push((start.number, "stop"));
+                note.slurs.push((start.number, "stop", 0));
             }
             (-1, Some(_)) => self.omit(event, "a duplicate slur start")?,
             (1, None) => self.omit(event, "an unmatched slur stop")?,

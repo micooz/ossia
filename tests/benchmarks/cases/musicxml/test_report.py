@@ -8,8 +8,8 @@ import tempfile
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-from run import report_cases, checks_pass, write_report, forward_audit
-from audit import evaluate, parse_xml, slur_pairs
+from run import report_cases, checks_pass, write_report, forward_audit, feature_markers
+from audit import evaluate, parse_xml, slur_pairs, xml_hygiene, ly_hygiene
 
 
 class ReportTest(unittest.TestCase):
@@ -77,6 +77,67 @@ class ReportTest(unittest.TestCase):
             with self.assertRaises(TypeError):
                 write_report(path, {"bad": object()})
             self.assertEqual(path.read_text(), "existing")
+
+    def test_hidden_meter_visibility_gates_checks_pass(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory)
+            (path / "input.musicxml").write_text("""<score-partwise><part><measure>
+              <attributes><divisions>1</divisions>
+                <time print-object="no"><beats>5</beats><beat-type>4</beat-type></time>
+              </attributes>
+            </measure></part></score-partwise>""")
+            (path / "notation.jsonl").write_text('["time-signature-visible",1,[[0,1],[0,1]],[],[true]]\n')
+            audit = evaluate(path)
+            self.assertEqual(audit["source_hidden_meters"], 1)
+            self.assertFalse(audit["hidden_meters_matched"])
+            self.assertFalse(checks_pass([{"convert_exit": 0, "probe_exit": 0, "audit": audit}]))
+            (path / "notation.jsonl").write_text('["time-signature-visible",1,[[0,1],[0,1]],[],[false]]\n')
+            audit = evaluate(path)
+            self.assertTrue(audit["hidden_meters_matched"])
+            self.assertTrue(checks_pass([{"convert_exit": 0, "probe_exit": 0, "audit": audit}]))
+
+    def test_feature_markers_require_visible_dynamics_and_detect_ottava(self):
+        xml = ET.fromstring("""<score-partwise><part><measure>
+          <direction><direction-type><dynamics><f/></dynamics></direction-type></direction>
+          <direction><direction-type><octave-shift type="down" size="8"/></direction-type></direction>
+        </measure></part></score-partwise>""")
+        hidden_only = [["dynamic", 1, [[0, 1], [0, 1]], [], ["f", False]]]
+        self.assertEqual(feature_markers(xml, hidden_only, ""), {"dynamics": False, "ottava": False})
+        visible_and_ottava = [
+            ["dynamic", 1, [[0, 1], [0, 1]], [], ["f", True]],
+            ["ottava", 1, [[0, 1], [0, 1]], [], [1]],
+        ]
+        self.assertEqual(feature_markers(xml, visible_and_ottava, ""), {"dynamics": True, "ottava": True})
+
+    def test_xml_and_ly_hygiene_detect_structural_bloat_and_rest_positions(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory)
+            xml_path = path / "score.musicxml"
+            xml_path.write_text("""<score-partwise><part><measure>
+              <attributes><divisions>1</divisions><clef><sign>G</sign><line>2</line></clef></attributes>
+              <note><pitch><step>C</step><octave>5</octave></pitch><duration>1</duration><voice>1</voice></note>
+              <attributes><clef><sign>F</sign><line>4</line></clef></attributes>
+              <note><pitch><step>C</step><octave>3</octave></pitch><duration>1</duration><voice>1</voice></note>
+              <backup><duration>2</duration></backup>
+              <note><rest><display-step>F</display-step><display-octave>5</display-octave></rest>
+                <duration>2</duration><voice>2</voice><stem>up</stem></note>
+              <backup><duration>2</duration></backup>
+              <forward><duration>2</duration><voice>3</voice></forward>
+            </measure></part></score-partwise>""")
+            xh = xml_hygiene(xml_path)
+            self.assertEqual(xh["rest_stems"], 1)
+            self.assertEqual(xh["empty_voice_forwards"], 1)
+            self.assertEqual(xh["rest_positions"][(0, 4)], 1)
+            ly_path = path / "notation.jsonl"
+            ly_path.write_text(
+                '["header",0,"title","Demo"]\n'
+                '["context",1,0,"Staff",""]\n'
+                '["context",2,1,"Voice",""]\n'
+                '["clef",1,[[0,1],[0,1]],[],["clefs.G",-2,0]]\n'
+                '["rest-position",2,[[0,1],[0,1]],[],[4]]\n'
+            )
+            lh = ly_hygiene(ly_path)
+            self.assertEqual(lh["rest_positions"][(0, 4)], 1)
 
 
 if __name__ == "__main__":

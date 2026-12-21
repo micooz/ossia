@@ -6,8 +6,6 @@ from dataclasses import dataclass, replace
 from fractions import Fraction
 from pathlib import Path
 
-import mido
-
 
 @dataclass(frozen=True)
 class Note:
@@ -18,6 +16,7 @@ class Note:
 
 
 def read_midi(path: Path) -> dict:
+    import mido
     midi = mido.MidiFile(path)
     if midi.type == 2 or midi.ticks_per_beat <= 0:
         raise ValueError("only MIDI format 0/1 with metrical ticks is supported")
