@@ -34,7 +34,12 @@ import {
   simultaneousGroups,
 } from '../utils/playbackTimeline.ts';
 import { loadScorePlayback, peekScorePlayback } from '../utils/renderCache.ts';
-import { readTempo, rememberTempo, type TempoPreferences } from '../utils/tempoMemory.ts';
+import {
+  defaultTempo,
+  readTempo,
+  rememberTempo,
+  type TempoPreferences,
+} from '../utils/tempoMemory.ts';
 import { usePlaybackLoop } from './usePlaybackLoop.ts';
 
 export type PlaybackPhase = 'idle' | 'loading' | 'playing' | 'paused' | 'unavailable';
@@ -960,11 +965,17 @@ export function useScorePlayback(
       visual: preferences.visual,
       toggleVisual: () => adjustPreferences({ visual: !preferences.visual }),
       scoreVolume: preferences.scoreVolume,
+      scoreVolumeBeforeMute: preferences.scoreVolumeBeforeMute ?? defaultTempo.scoreVolume,
       changeScoreVolume: (value: number) => {
-        adjustPreferences({ scoreVolume: value });
+        if (value === preferences.scoreVolume) return;
+        adjustPreferences({
+          scoreVolume: value,
+          scoreVolumeBeforeMute: value === 0 ? preferences.scoreVolume : undefined,
+        });
         scoreAudio.setVolume(value);
       },
       volume,
+      volumeBeforeMute: preferences.volumeBeforeMute ?? defaultTempo.volume,
       clicking,
       swing,
       toggleClick,
@@ -978,7 +989,8 @@ export function useScorePlayback(
       },
       changeRate,
       changeVolume: (value: number) => {
-        adjustPreferences({ volume: value });
+        if (value === volume) return;
+        adjustPreferences({ volume: value, volumeBeforeMute: value === 0 ? volume : undefined });
         click.current?.volume(value);
       },
     },

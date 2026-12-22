@@ -294,6 +294,38 @@ test('tempo preferences survive reload and version changes without starting the 
   await expect(bpm).toHaveValue('90');
 });
 
+test('mute buttons restore each level after reopening the panel or reloading', async ({
+  context,
+}) => {
+  const { page } = await pageWithPlayback(context, practiceScore());
+  const trigger = page.locator('.tempo-trigger');
+  const score = page.getByRole('slider', { name: '乐谱音量' });
+  const click = page.getByRole('slider', { name: '节拍器音量' });
+  await trigger.click();
+  await score.press('ArrowLeft');
+  await click.press('ArrowRight');
+  await page.getByRole('button', { name: '将乐谱静音' }).click();
+  await expect(score).toHaveAttribute('aria-valuenow', '0');
+  await expect(click).toHaveAttribute('aria-valuenow', '51');
+  await page.getByRole('button', { name: '将节拍器静音' }).press('Space');
+  await expect(click).toHaveAttribute('aria-valuenow', '0');
+  await page.reload();
+  await trigger.click();
+  await page.getByRole('button', { name: '取消乐谱静音' }).click();
+  await expect(score).toHaveAttribute('aria-valuenow', '99');
+  await expect(click).toHaveAttribute('aria-valuenow', '0');
+  await page.getByRole('button', { name: '取消节拍器静音' }).press('Enter');
+  await expect(click).toHaveAttribute('aria-valuenow', '51');
+  await page.getByRole('button', { name: '将节拍器静音' }).click();
+  await click.press('ArrowRight');
+  await expect(click).toHaveAttribute('aria-valuenow', '1');
+  await page.getByRole('button', { name: '将节拍器静音' }).click();
+  await page.keyboard.press('Escape');
+  await trigger.click();
+  await page.getByRole('button', { name: '取消节拍器静音' }).click();
+  await expect(click).toHaveAttribute('aria-valuenow', '1');
+});
+
 test('score volume changes a sustained note independently of the metronome', async ({
   context,
 }) => {
@@ -325,13 +357,13 @@ test('score volume changes a sustained note independently of the metronome', asy
     });
   expect(await output.evaluate(({ master }) => master.gain.value)).toBe(0);
   await trigger.click();
-  await scoreVolume.press('End');
+  await page.getByRole('button', { name: '取消乐谱静音' }).click();
   await expect.poll(audible).toBe(true);
   await expect(clickVolume).toHaveAttribute('aria-valuetext', '50%');
-  await clickVolume.press('Home');
+  await page.getByRole('button', { name: '将节拍器静音' }).click();
   expect(await output.evaluate(({ master }) => master.gain.value)).toBe(1);
   await clickVolume.press('End');
-  await scoreVolume.press('Home');
+  await page.getByRole('button', { name: '将乐谱静音' }).click();
   await expect.poll(audible).toBe(false);
   await expect(trigger).toHaveAttribute('data-clicking', 'true');
   await expect(clickVolume).toHaveAttribute('aria-valuetext', '100%');
@@ -670,6 +702,12 @@ test.describe('tablet tempo panel', () => {
     await expect(percent).toHaveValue('113');
     const volume = (await page.locator('.tempo-volume .tempo-rail').first().boundingBox())!;
     await page.touchscreen.tap(volume.x + volume.width / 2, volume.y + 2);
+    await page.getByRole('button', { name: '将乐谱静音' }).tap();
+    await expect(page.getByRole('slider', { name: '乐谱音量' })).toHaveAttribute(
+      'aria-valuetext',
+      '0%',
+    );
+    await page.getByRole('button', { name: '取消乐谱静音' }).tap();
     await expect(page.getByRole('slider', { name: '乐谱音量' })).toHaveAttribute(
       'aria-valuetext',
       '50%',

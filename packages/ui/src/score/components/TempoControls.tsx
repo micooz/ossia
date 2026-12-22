@@ -10,17 +10,28 @@ type Tempo = ReturnType<typeof useScorePlayback>['tempo'];
 
 function VolumeControl({
   label,
+  action,
   value,
+  restoreValue,
   change,
 }: {
   label: string;
+  action: string;
   value: number;
+  restoreValue: number;
   change: (value: number) => void;
 }) {
   const Icon = value === 0 ? VolumeX : value > 50 ? Volume2 : Volume1;
   return (
     <div className="tempo-volume">
-      <Icon size={16} aria-hidden="true" />
+      <button
+        type="button"
+        aria-label={action}
+        title={action}
+        onClick={() => change(value === 0 ? restoreValue : 0)}
+      >
+        <Icon size={16} aria-hidden="true" />
+      </button>
       <Slider.Root
         className="tempo-rail"
         value={[value]}
@@ -52,7 +63,9 @@ function SpeedPanel({ tempo }: { tempo: Tempo }) {
       </div>
       <VolumeControl
         label={t('scoreVolume')}
+        action={t(tempo.scoreVolume === 0 ? 'unmuteScore' : 'muteScore')}
         value={tempo.scoreVolume}
+        restoreValue={tempo.scoreVolumeBeforeMute}
         change={tempo.changeScoreVolume}
       />
     </>
@@ -109,7 +122,13 @@ function ClickPanel({ tempo }: { tempo: Tempo }) {
         {t('tempoVisual')}
         <span aria-hidden="true" />
       </button>
-      <VolumeControl label={t('metronomeVolume')} value={volume} change={tempo.changeVolume} />
+      <VolumeControl
+        label={t('metronomeVolume')}
+        action={t(volume === 0 ? 'unmuteMetronome' : 'muteMetronome')}
+        value={volume}
+        restoreValue={tempo.volumeBeforeMute}
+        change={tempo.changeVolume}
+      />
     </>
   );
 }

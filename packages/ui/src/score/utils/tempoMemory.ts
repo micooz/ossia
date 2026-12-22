@@ -3,12 +3,15 @@ export interface TempoPreferences {
   rate: number;
   scoreVolume: number;
   volume: number;
+  scoreVolumeBeforeMute?: number;
+  volumeBeforeMute?: number;
   bpm: number | null;
   accents: number[];
   visual: boolean;
 }
 
-const defaultTempo: TempoPreferences = {
+/** Practice levels used for new scores and muted scores without a previous level. */
+export const defaultTempo: TempoPreferences = {
   rate: 1,
   scoreVolume: 100,
   volume: 50,
@@ -41,6 +44,10 @@ export function readTempo(documentId: string | undefined): TempoPreferences {
       scoreVolume:
         readVolume('scoreVolume' in data && data.scoreVolume) ?? defaultTempo.scoreVolume,
       volume: readVolume('volume' in data && data.volume) ?? defaultTempo.volume,
+      scoreVolumeBeforeMute:
+        readVolume('scoreVolumeBeforeMute' in data && data.scoreVolumeBeforeMute) || undefined,
+      volumeBeforeMute:
+        readVolume('volumeBeforeMute' in data && data.volumeBeforeMute) || undefined,
       bpm: typeof bpm === 'number' && Number.isSafeInteger(bpm) && bpm > 0 ? bpm : null,
     };
   } catch {

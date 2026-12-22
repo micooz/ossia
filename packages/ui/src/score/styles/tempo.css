@@ -321,9 +321,23 @@
 }
 .tempo-volume {
   gap: 12px;
-  color: var(--topbar-muted);
   padding: 0 2px;
   margin-top: 2px;
+}
+.tempo-volume button {
+  background: transparent;
+  padding: 0;
+  margin-inline: -8px;
+  inline-size: 32px;
+  block-size: 32px;
+  border-radius: 50%;
+}
+@media (pointer: coarse) {
+  .tempo-volume button {
+    margin-inline: -12px;
+    inline-size: 40px;
+    block-size: 40px;
+  }
 }
 .tempo-panel .tempo-start {
   background: var(--accent);
