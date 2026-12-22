@@ -125,9 +125,17 @@ test('pen and eraser sizes stay independent across tool changes and reloads', as
   await mockScoreRuntime(context);
   await page.goto(`/scores?documentId=${firstId}`);
   await page.getByRole('button', { name: '画笔', exact: true }).click();
+  await expect(page.getByRole('button', { name: '画笔大小 1' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
   await page.getByRole('button', { name: '画笔大小 3' }).click();
   await page.getByRole('button', { name: '橡皮擦', exact: true }).click();
-  await page.getByRole('button', { name: '橡皮擦大小 4' }).click();
+  await expect(page.getByRole('button', { name: '橡皮擦大小 4' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await page.getByRole('button', { name: '橡皮擦大小 2' }).click();
   await page.getByRole('button', { name: '画笔', exact: true }).click();
   await expect(page.getByRole('button', { name: '画笔大小 3' })).toHaveAttribute(
     'aria-pressed',
@@ -135,7 +143,7 @@ test('pen and eraser sizes stay independent across tool changes and reloads', as
   );
   await page.reload();
   await page.getByRole('button', { name: '橡皮擦', exact: true }).click();
-  await expect(page.getByRole('button', { name: '橡皮擦大小 4' })).toHaveAttribute(
+  await expect(page.getByRole('button', { name: '橡皮擦大小 2' })).toHaveAttribute(
     'aria-pressed',
     'true',
   );

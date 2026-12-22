@@ -30,7 +30,14 @@ import { useVersionRender } from './hooks/useVersionRender.ts';
 import { isEditableKeyboardTarget } from './utils/annotationInput.ts';
 import { makeApi } from './utils/api.ts';
 import { readComparison, rememberComparison } from './utils/comparisonMemory.ts';
-import { DEFAULT_PEN_COLOR, DRAWING_PALETTE, ERASER_SIZES, PEN_SIZES } from './utils/drawing.ts';
+import {
+  DEFAULT_ERASER_SIZE,
+  DEFAULT_PEN_COLOR,
+  DEFAULT_PEN_SIZE,
+  DRAWING_PALETTE,
+  ERASER_SIZES,
+  PEN_SIZES,
+} from './utils/drawing.ts';
 import {
   documentIdFromLocation,
   pushDocumentIdToLocation,
@@ -125,9 +132,11 @@ function ScoreApp({
       return false;
     }
   });
-  const [penSize, setPenSize] = useState(() => savedDrawingSize('ossia:pen-size', PEN_SIZES, 4));
+  const [penSize, setPenSize] = useState(() =>
+    savedDrawingSize('ossia:pen-size', PEN_SIZES, DEFAULT_PEN_SIZE),
+  );
   const [eraserSize, setEraserSize] = useState(() =>
-    savedDrawingSize('ossia:eraser-size', ERASER_SIZES, 20),
+    savedDrawingSize('ossia:eraser-size', ERASER_SIZES, DEFAULT_ERASER_SIZE),
   );
   const [penColor, setPenColor] = useState<DrawingColor>(() => {
     try {

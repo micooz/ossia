@@ -48,26 +48,28 @@ test('a delayed capture release does not interrupt the next pen or eraser stroke
   await page.mouse.down();
   await page.mouse.move(x + 100, y);
   await page.mouse.up();
-  await page.mouse.move(x, y + 40);
+  // Keep each eraser pass clear of the other line, even at the largest size.
+  const secondY = y + 96;
+  await page.mouse.move(x, secondY);
   await page.mouse.down();
   await page
     .locator('.score-scroll')
     .dispatchEvent('lostpointercapture', { pointerId: 1, pointerType: 'mouse', bubbles: true });
-  await page.mouse.move(x + 100, y + 40);
+  await page.mouse.move(x + 100, secondY);
   await page.mouse.up();
   await expect.poll(() => runtime.drawings.get(firstId)?.strokes.length).toBe(2);
   expect(runtime.drawings.get(firstId)!.strokes[1]!.points.length).toBeGreaterThan(1);
   await page.getByRole('button', { name: '橡皮擦', exact: true }).click();
-  await page.mouse.move(x + 30, y - 20);
+  await page.mouse.move(x + 30, y - 32);
   await page.mouse.down();
-  await page.mouse.move(x + 30, y + 20);
+  await page.mouse.move(x + 30, y + 32);
   await page.mouse.up();
-  await page.mouse.move(x + 70, y + 20);
+  await page.mouse.move(x + 70, secondY - 32);
   await page.mouse.down();
   await page
     .locator('.score-scroll')
     .dispatchEvent('lostpointercapture', { pointerId: 1, pointerType: 'mouse', bubbles: true });
-  await page.mouse.move(x + 70, y + 60);
+  await page.mouse.move(x + 70, secondY + 32);
   await page.mouse.up();
   await expect.poll(() => runtime.drawings.get(firstId)?.strokes.length).toBe(4);
 });

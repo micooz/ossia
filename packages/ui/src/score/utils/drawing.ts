@@ -2,6 +2,8 @@ import type { DrawingColor, DrawingPoint, DrawingStroke } from '../../generated/
 
 export const PEN_SIZES = [2, 4, 7, 12];
 export const ERASER_SIZES = [12, 20, 32, 48];
+export const DEFAULT_PEN_SIZE = Math.min(...PEN_SIZES);
+export const DEFAULT_ERASER_SIZE = Math.max(...ERASER_SIZES);
 export const DEFAULT_PEN_COLOR: DrawingColor = 'yellow';
 export const DRAWING_COLORS: Record<DrawingColor, string> = {
   black: '#000000',

@@ -31,7 +31,12 @@ import { annotationGraphicColors } from '../utils/annotationColors.ts';
 import { isAnnotationModifierPressed } from '../utils/annotationInput.ts';
 import { selectionKey } from '../utils/api.ts';
 import type { Api } from '../utils/api.ts';
-import { DEFAULT_PEN_COLOR, DRAWING_COLORS } from '../utils/drawing.ts';
+import {
+  DEFAULT_ERASER_SIZE,
+  DEFAULT_PEN_COLOR,
+  DEFAULT_PEN_SIZE,
+  DRAWING_COLORS,
+} from '../utils/drawing.ts';
 import { mergeEditTargets } from '../utils/editFocus.ts';
 import {
   BASE_PAGE_WIDTH,
@@ -130,8 +135,8 @@ export function ScoreView({
   drawing,
   drawingMode = null,
   stylusOnly = false,
-  penSize = 4,
-  eraserSize = 20,
+  penSize = DEFAULT_PEN_SIZE,
+  eraserSize = DEFAULT_ERASER_SIZE,
   penColor = DEFAULT_PEN_COLOR,
 }: Props) {
   const { t } = useI18n();
