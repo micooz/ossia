@@ -38,14 +38,15 @@ pub(super) async fn serve(State(proxy): State<Proxy>, request: Request, next: Ne
                 .and_then(|v| v.to_str().ok()),
             Some("vite-hmr" | "vite-ping")
         );
+    // Both browser entry points must load the same live modules, even when
+    // dist still contains a library built before the current backend.
+    let page = !hmr && matches!(path, "/" | "/index.html" | "/scores");
     let module = path == "/@react-refresh"
         || (path.starts_with("/@fs/") && path.contains("/node_modules/"))
         || ["/@vite/", "/@id/", "/src/", "/node_modules/"]
             .iter()
             .any(|prefix| path.starts_with(prefix));
-    if !matches!(*request.method(), Method::GET | Method::HEAD)
-        || !(path == "/scores" || module || hmr)
-    {
+    if !matches!(*request.method(), Method::GET | Method::HEAD) || !(page || module || hmr) {
         return next.run(request).await;
     }
 
@@ -63,10 +64,10 @@ pub(super) async fn serve(State(proxy): State<Proxy>, request: Request, next: Ne
         .is_some_and(|(name, _)| is_loopback_name(&name));
     let route = request.uri().path_and_query().unwrap();
     if local {
-        if path != "/scores" {
+        if !page {
             return next.run(request).await;
         }
-        // Resolve at navigation time so a network change also updates newly opened scores.
+        // Resolve at navigation time so newly opened pages follow network changes.
         let access = proxy.runtime.web_access();
         let origin = if origin_host_port(&access.base_url)
             .is_some_and(|(host, _)| !is_loopback_name(&host))

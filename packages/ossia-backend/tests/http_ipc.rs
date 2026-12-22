@@ -891,7 +891,7 @@ async fn http_boundary_accepts_configured_lan_hosts_and_origins() {
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-async fn dev_scores_without_lan_redirect_to_vite() {
+async fn dev_pages_without_lan_redirect_to_vite() {
     let root = tempfile::tempdir().unwrap();
     let library = Library::open(root.path()).unwrap();
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
@@ -904,27 +904,30 @@ async fn dev_scores_without_lan_redirect_to_vite() {
     let origin = "http://127.0.0.1:5173";
     let app = http::router(runtime, Some(root.path().join("dist")), Some(origin.into()));
     let server = tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
-    let route = "/scores?documentId=missing&view=page";
-    let response = reqwest::Client::builder()
+    let client = reqwest::Client::builder()
         .redirect(reqwest::redirect::Policy::none())
         .build()
-        .unwrap()
-        .get(format!("http://127.0.0.1:{port}{route}"))
-        .send()
-        .await
         .unwrap();
-    assert_eq!(response.status(), 307);
-    assert_eq!(response.headers()["location"], format!("{origin}{route}"));
+    for route in ["/", "/index.html", "/scores?documentId=missing&view=page"] {
+        let response = client
+            .get(format!("http://127.0.0.1:{port}{route}"))
+            .send()
+            .await
+            .unwrap();
+        assert_eq!(response.status(), 307);
+        assert_eq!(response.headers()["location"], format!("{origin}{route}"));
+    }
     server.abort();
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-async fn dev_routes_redirect_loopback_to_lan_and_proxy_scores_to_vite() {
+async fn dev_routes_redirect_loopback_to_lan_and_proxy_pages_to_vite() {
     let root = tempfile::tempdir().unwrap();
     let web = tempfile::tempdir().unwrap();
     let dist = web.path().join("ui/dist");
     let audio = web.path().join("ui/public/audio");
     std::fs::create_dir_all(&dist).unwrap();
+    std::fs::write(dist.join("index.html"), "stale library").unwrap();
     std::fs::create_dir_all(audio.join("salamander")).unwrap();
     std::fs::write(audio.join("salamander/test.ogg"), b"public sample").unwrap();
     std::fs::write(
@@ -947,7 +950,7 @@ async fn dev_routes_redirect_loopback_to_lan_and_proxy_scores_to_vite() {
     let vite = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let origin = format!("http://{}", vite.local_addr().unwrap());
     let upstream = axum::Router::new()
-        .route("/", axum::routing::get(mock_vite_upgrade))
+        .route("/", axum::routing::get(mock_vite_root))
         .fallback(|uri: axum::http::Uri| async move { format!("vite {uri}") });
     let vite_server = tokio::spawn(async move { axum::serve(vite, upstream).await.unwrap() });
     let app = http::router(runtime.clone(), Some(dist), Some(origin));
@@ -968,6 +971,9 @@ async fn dev_routes_redirect_loopback_to_lan_and_proxy_scores_to_vite() {
         format!("http://192.168.1.20:{port}/scores?documentId=missing")
     );
     for path in [
+        "/",
+        "/index.html",
+        "/src/library/index.tsx",
         "/scores?documentId=missing",
         "/@vite/client",
         "/src/score/index.tsx?t=42",
@@ -1034,10 +1040,12 @@ async fn dev_routes_redirect_loopback_to_lan_and_proxy_scores_to_vite() {
     server.abort();
 }
 
-async fn mock_vite_upgrade(
-    mut request: axum::extract::Request,
-) -> impl axum::response::IntoResponse {
+async fn mock_vite_root(mut request: axum::extract::Request) -> axum::response::Response {
+    use axum::response::IntoResponse;
     use tokio::io::{AsyncReadExt, AsyncWriteExt};
+    if !request.headers().contains_key("upgrade") {
+        return format!("vite {}", request.uri()).into_response();
+    }
     assert_eq!(request.uri().query(), Some("token=test"));
     assert_eq!(request.headers()["sec-websocket-protocol"], "vite-hmr");
     assert!(request.headers().contains_key("origin"));
@@ -1057,6 +1065,7 @@ async fn mock_vite_upgrade(
             ("sec-websocket-protocol", "vite-hmr"),
         ],
     )
+        .into_response()
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
