@@ -69,10 +69,10 @@ pub(super) async fn api(
     {
         let read = parts.len() == 3;
         if !request.headers().contains_key(header::ORIGIN)
-            || !request
+            || request
                 .headers()
                 .get(header::CONTENT_TYPE)
-                .is_some_and(|v| v == "application/json")
+                .is_none_or(|v| v != "application/json")
         {
             return Err(AppError::new(
                 ErrorCode::Forbidden,

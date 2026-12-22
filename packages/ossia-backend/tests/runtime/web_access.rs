@@ -1,7 +1,5 @@
 use super::*;
-
-#[path = "../common/mod.rs"]
-mod common;
+use crate::common;
 
 #[test]
 fn lan_access_prefers_the_first_private_address() {

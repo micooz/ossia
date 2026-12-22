@@ -1,8 +1,6 @@
 use super::*;
+use crate::common;
 use uuid::Uuid;
-
-#[path = "../../common/mod.rs"]
-mod common;
 
 #[tokio::test]
 async fn different_local_backends_exchange_scores_with_lan_off() {

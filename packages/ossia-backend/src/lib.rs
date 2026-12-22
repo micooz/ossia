@@ -1,6 +1,10 @@
 #[cfg(test)]
 extern crate self as ossia_backend;
 
+#[cfg(test)]
+#[path = "../tests/common/mod.rs"]
+mod common;
+
 mod models;
 pub mod sounds;
 pub use models::{
