@@ -77,17 +77,37 @@ ossia-models = { path = "../../ossia-models", features = [
 block2 = { version = "0.6", optional = true }
 objc2 = { version = "0.6", optional = true }
 objc2-app-kit = { version = "0.3", default-features = false, features = [
-  "NSWindow", "NSDragging", "NSDraggingItem", "NSImage", "NSImageView", "NSControl", "block2",
-  "NSPasteboard", "NSView", "NSResponder", "objc2-core-foundation",
+  "NSWindow",
+  "NSDragging",
+  "NSDraggingItem",
+  "NSImage",
+  "NSImageView",
+  "NSControl",
+  "block2",
+  "NSPasteboard",
+  "NSView",
+  "NSResponder",
+  "objc2-core-foundation",
 ], optional = true }
 objc2-foundation = { version = "0.3", default-features = false, features = [
-  "NSArray", "NSString", "NSGeometry", "NSData", "NSDictionary", "NSRunLoop", "NSTimer", "NSDate", "block2",
+  "NSArray",
+  "NSString",
+  "NSGeometry",
+  "NSData",
+  "NSDictionary",
+  "NSRunLoop",
+  "NSTimer",
+  "NSDate",
+  "block2",
 ], optional = true }
 
 [target.'cfg(windows)'.dependencies]
 dunce = "1"
 windows-sys = { version = "0.101", optional = true, features = [
-  "Win32_Foundation", "Win32_System_Registry", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging",
+  "Win32_Foundation",
+  "Win32_System_Registry",
+  "Win32_UI_Shell",
+  "Win32_UI_WindowsAndMessaging",
 ] }
 
 [dev-dependencies]
