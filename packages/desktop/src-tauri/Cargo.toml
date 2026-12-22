@@ -30,6 +30,7 @@ gui = [
   "dep:objc2",
   "dep:objc2-app-kit",
   "dep:objc2-foundation",
+  "dep:windows-sys",
 ]
 
 [build-dependencies]
@@ -85,6 +86,9 @@ objc2-foundation = { version = "0.3", default-features = false, features = [
 
 [target.'cfg(windows)'.dependencies]
 dunce = "1"
+windows-sys = { version = "0.101", optional = true, features = [
+  "Win32_Foundation", "Win32_System_Registry", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging",
+] }
 
 [dev-dependencies]
 tempfile.workspace = true
