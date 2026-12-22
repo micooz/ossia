@@ -334,6 +334,7 @@ export const enUS = {
   metronome: 'Metronome',
   scoreVolume: 'Score volume',
   metronomeVolume: 'Metronome volume',
+  tempoAdjust: 'Drag left or right to adjust, or click to type',
   tempoDown: 'Slower',
   tempoUp: 'Faster',
   tempoPercent: 'Speed percentage',

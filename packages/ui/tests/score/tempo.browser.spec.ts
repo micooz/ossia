@@ -131,7 +131,7 @@ test('playback speed stays independent when BPM is changed manually', async ({ c
   await expect(percent).toHaveValue('60');
   await page.getByLabel('速度百分比 · 加快', { exact: true }).click();
   await expect(percent).toHaveValue('65');
-  await page.getByRole('slider', { name: '速度百分比' }).press('ArrowLeft');
+  await percent.press('ArrowLeft');
   await expect(percent).toHaveValue('64');
   await page.getByRole('button', { name: '原速', exact: true }).click();
   await expect(percent).toHaveValue('100');
@@ -141,6 +141,97 @@ test('playback speed stays independent when BPM is changed manually', async ({ c
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.setViewportSize({ width: 320, height: 640 });
   await expect(page.locator('.tempo-panel')).toBeInViewport({ ratio: 1 });
+});
+
+test('dragging the tempo adjusts live, snaps at original speed and releases without editing', async ({
+  context,
+}) => {
+  const { page } = await pageWithPlayback(context, practiceScore());
+  await page.locator('.tempo-trigger').click();
+  await expect(page.getByRole('slider')).toHaveCount(2);
+  await page.getByRole('button', { name: '75%' }).click();
+  const percent = page.getByRole('textbox', { name: '速度百分比' });
+  const bpm = page.getByRole('textbox', { name: '每分钟拍数' });
+  const linked = page.getByRole('switch', { name: '跟随乐谱速度' });
+  const box = (await percent.boundingBox())!;
+  const x = box.x + box.width / 2,
+    y = box.y + box.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 3, y);
+  await expect(percent).toHaveValue('75');
+  await page.mouse.move(x + 52, y);
+  await expect(percent).toHaveValue('100');
+  await expect(bpm).toHaveValue('120');
+  await expect(page.locator('.tempo-value i')).toBeVisible();
+  await page.mouse.move(x + 84, y);
+  await page.mouse.up();
+  await expect(percent).toHaveValue('115');
+  await expect(bpm).toHaveValue('138');
+  await expect(percent).not.toBeFocused();
+  await expect(page.locator('.tempo-value i')).toHaveCount(0);
+  const beat = (await bpm.boundingBox())!;
+  await page.mouse.move(beat.x + 10, beat.y + 10);
+  await page.mouse.down();
+  await page.mouse.move(beat.x - 30, beat.y + 10);
+  await page.mouse.up();
+  await expect(bpm).toHaveValue('120');
+  await expect(linked).not.toBeChecked();
+  await expect(percent).toHaveValue('115');
+});
+
+test('click selects the number, Escape discards edits, arrows step by one and typing respects limits', async ({
+  context,
+}) => {
+  const { page } = await pageWithPlayback(context, practiceScore());
+  await page.locator('.tempo-trigger').click();
+  const percent = page.getByRole('textbox', { name: '速度百分比' });
+  const bpm = page.getByRole('textbox', { name: '每分钟拍数' });
+  await percent.click();
+  await expect(percent).toBeFocused();
+  await page.keyboard.type('82');
+  await expect(percent).toHaveValue('82');
+  await page.keyboard.press('Escape');
+  await expect(percent).toHaveValue('100');
+  await expect(percent).not.toBeFocused();
+  await percent.press('ArrowUp');
+  await expect(percent).toHaveValue('101');
+  await percent.fill('210');
+  await percent.press('Enter');
+  await expect(percent).toHaveValue('200');
+  await expect(page.getByLabel('速度百分比 · 加快')).toBeDisabled();
+  await bpm.fill('1');
+  await bpm.press('Enter');
+  await expect(bpm).toHaveValue('20');
+  await expect(page.getByLabel('每分钟拍数 · 减慢')).toBeDisabled();
+  await bpm.press('ArrowRight');
+  await expect(bpm).toHaveValue('21');
+  await bpm.press('ArrowDown');
+  await expect(bpm).toHaveValue('20');
+});
+
+test('holding a step button accelerates and stops on release without an extra step', async ({
+  context,
+}) => {
+  const { page } = await pageWithPlayback(context, practiceScore());
+  await page.locator('.tempo-trigger').click();
+  const bpm = page.getByRole('textbox', { name: '每分钟拍数' });
+  const plus = page.getByLabel('每分钟拍数 · 加快');
+  await plus.hover();
+  await page.clock.install();
+  await page.clock.pauseAt(new Date(Date.now() + 1000));
+  await page.mouse.down();
+  await page.clock.runFor(600);
+  await expect(bpm).toHaveValue('122');
+  await page.clock.runFor(600);
+  const held = Number(await bpm.inputValue());
+  expect(held).toBeGreaterThan(126);
+  await page.mouse.up();
+  await page.clock.runFor(600);
+  await expect(bpm).toHaveValue(String(held));
+  await page.clock.resume();
+  await plus.click();
+  await expect(bpm).toHaveValue(String(held + 1));
 });
 
 test('tempo preferences survive reload and version changes without starting the click', async ({
@@ -460,9 +551,33 @@ test.describe('touch visual beats', () => {
 test.describe('tablet tempo panel', () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 820, height: 1180 } });
 
-  test('compact controls accept taps outside their visible edges without overlapping the slider', async ({
+  test('touch drags avoid text editing and a cancelled BPM drag restores follow mode', async ({
     context,
   }) => {
+    const { page } = await pageWithPlayback(context, practiceScore());
+    await page.locator('.tempo-trigger').tap();
+    const bpm = page.getByRole('textbox', { name: '每分钟拍数' });
+    const follow = page.getByRole('switch', { name: '跟随乐谱速度' });
+    const box = (await bpm.boundingBox())!;
+    const x = box.x + box.width / 2;
+    const y = box.y + box.height / 2;
+    const cdp = await context.newCDPSession(page);
+    for (const type of ['touchCancel', 'touchEnd'] as const) {
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+      await cdp.send('Input.dispatchTouchEvent', {
+        type: 'touchMove',
+        touchPoints: [{ x: x + 44, y }],
+      });
+      await expect(bpm).toHaveValue('140');
+      await expect(follow).not.toBeChecked();
+      await cdp.send('Input.dispatchTouchEvent', { type, touchPoints: [] });
+      await expect(bpm).not.toBeFocused();
+      await expect(bpm).toHaveValue(type === 'touchCancel' ? '120' : '140');
+      await expect(follow).toBeChecked({ checked: type === 'touchCancel' });
+    }
+  });
+
+  test('touch targets separate tempo steps, presets and score volume', async ({ context }) => {
     const { page } = await pageWithPlayback(context, practiceScore());
     const trigger = page.locator('.tempo-trigger');
     await trigger.tap();
@@ -473,13 +588,15 @@ test.describe('tablet tempo panel', () => {
     const p = (await preset.boundingBox())!;
     const b = (await plus.boundingBox())!;
     expect(p.height).toBeLessThanOrEqual(30);
-    expect(b.height).toBe(32);
+    expect(b.height).toBeGreaterThanOrEqual(44);
     await page.touchscreen.tap(p.x + p.width / 2, p.y - 6);
     await expect(percent).toHaveValue('75');
-    await page.touchscreen.tap(b.x + b.width + 4, b.y + b.height / 2);
+    await page.touchscreen.tap(b.x + b.width - 4, b.y + b.height / 2);
     await expect(percent).toHaveValue('80');
-    const rail = (await page.locator('.tempo-rail').first().boundingBox())!;
-    await page.touchscreen.tap(rail.x + rail.width / 2, rail.y + rail.height / 2);
+    await percent.tap();
+    await expect(percent).toBeFocused();
+    await percent.fill('113');
+    await percent.press('Enter');
     await expect(percent).toHaveValue('113');
     const volume = (await page.locator('.tempo-volume .tempo-rail').first().boundingBox())!;
     await page.touchscreen.tap(volume.x + volume.width / 2, volume.y + 2);

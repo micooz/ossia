@@ -48,6 +48,9 @@
   max-block-size: var(--radix-popover-content-available-height);
   overflow: auto;
 }
+.tempo-panel:lang(en) {
+  inline-size: min(308px, calc(100vw - 20px));
+}
 .tempo-panel button {
   border: 0;
   min-block-size: 29px;
@@ -82,7 +85,7 @@
 }
 .tempo-transport {
   gap: 12px;
-  margin: 2px 0 7px;
+  margin: 10px 0 7px;
 }
 .tempo-transport > span {
   font-weight: 600;
@@ -91,21 +94,39 @@
 .tempo-missing {
   color: var(--topbar-muted);
 }
-.tempo-stepper button {
-  border-radius: 50%;
+.tempo-adjust {
+  display: grid;
+  flex: none;
+  grid-template-columns: 36px 1fr 36px;
+  inline-size: 158px;
   background: var(--page);
-  inline-size: 32px;
-  block-size: 32px;
+  border-radius: 12px;
+}
+.tempo-adjust button {
+  background: transparent;
+  border-radius: 12px;
+  block-size: 36px;
   color: var(--ink);
+  touch-action: none;
+  -webkit-touch-callout: none;
 }
 .tempo-value {
   display: flex;
+  position: relative;
   align-items: center;
   justify-content: center;
   font-size: 0.8rem;
-  width: 88px;
+  min-width: 0;
+  border-radius: 8px;
   color: var(--topbar-muted);
-  gap: 0;
+  touch-action: pan-y;
+  cursor: ew-resize;
+  -webkit-touch-callout: none;
+}
+@media (hover: hover) {
+  .tempo-value:hover {
+    background: var(--topbar-hover);
+  }
 }
 .tempo-value input {
   width: 3.3ch;
@@ -114,12 +135,30 @@
   font-size: 1.25rem;
   font-weight: 600;
   color: var(--ink);
+  cursor: inherit;
   background: none;
   border: none;
-  border-radius: 6px;
   padding: 0;
 }
+.tempo-value:focus-within {
+  background: var(--paper);
+  box-shadow: inset 0 0 0 2px var(--accent);
+  cursor: text;
+}
+.tempo-value[data-dragging='true'] {
+  background: var(--feature-active-bg);
+  color: var(--feature-active-fg);
+}
+.tempo-value i {
+  position: absolute;
+  inset-inline-start: 0;
+  bottom: 0;
+  height: 3px;
+  border-radius: 3px;
+  background: var(--accent);
+}
 .tempo-rail {
+  flex: 1;
   position: relative;
   display: flex;
   align-items: center;
@@ -138,14 +177,7 @@
   position: absolute;
   height: 100%;
   border-radius: 4px;
-  background: var(--accent);
-}
-.tempo-track i {
-  position: absolute;
-  left: calc(42.857% + 1px);
-  height: 8px;
-  top: -2px;
-  border-left: 1px solid var(--ink-soft);
+  background: var(--topbar-muted);
 }
 .tempo-thumb {
   display: block;
@@ -159,7 +191,7 @@
 }
 .tempo-presets {
   gap: 3px;
-  margin-bottom: 8px;
+  margin: 12px 0 8px;
 }
 .tempo-presets button {
   flex: 1;
@@ -182,25 +214,23 @@
   .tempo-pulses button {
     min-height: 44px;
   }
-  /* Reserve space for the invisible tap targets on either side of the slider. */
-  .tempo-stepper {
-    margin-bottom: 6px;
+  .tempo-adjust {
+    grid-template-columns: 44px 1fr 44px;
+    inline-size: 166px;
+  }
+  .tempo-adjust button {
+    block-size: 44px;
   }
   .tempo-presets {
     /* Touch browsers can redirect taps near the volume rail to a preset. */
-    margin-block: 8px 16px;
+    margin-block: 16px;
   }
-  .tempo-stepper button,
   .tempo-presets button {
     position: relative;
   }
-  .tempo-stepper button::after,
   .tempo-presets button::after {
     content: '';
     position: absolute;
-    inset: -6px;
-  }
-  .tempo-presets button::after {
     inset: -8px 0 -7px;
   }
 }
@@ -295,12 +325,6 @@
   padding: 0 2px;
   margin-top: 2px;
 }
-.tempo-volume .tempo-rail {
-  flex: 1;
-}
-.tempo-volume .tempo-track span {
-  background: var(--topbar-muted);
-}
 .tempo-panel .tempo-start {
   background: var(--accent);
   color: var(--accent-contrast);
@@ -316,6 +340,9 @@
   filter: brightness(0.95);
 }
 @media (pointer: coarse) and (max-width: 350px) {
+  .tempo-panel:lang(en) {
+    padding-inline: 12px;
+  }
   .score-feature-toolbar {
     gap: 0;
     padding-inline: 0;

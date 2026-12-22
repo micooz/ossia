@@ -1,108 +1,12 @@
 import * as Popover from '@radix-ui/react-popover';
 import * as Slider from '@radix-ui/react-slider';
-import { Metronome, Minus, Plus, Play, Square, Volume1, Volume2, VolumeX } from 'lucide-react';
-import { useState } from 'react';
+import { Metronome, Play, Square, Volume1, Volume2, VolumeX } from 'lucide-react';
 
 import { useI18n } from '../../i18n.tsx';
 import type { useScorePlayback } from '../hooks/useScorePlayback.ts';
+import { TempoStepper } from './TempoStepper.tsx';
 
 type Tempo = ReturnType<typeof useScorePlayback>['tempo'];
-
-function Rail({
-  bpm = false,
-  label,
-  value,
-  min,
-  max,
-  change,
-}: {
-  bpm?: boolean;
-  label: string;
-  value: number;
-  min: number;
-  max: number;
-  change: (value: number) => void;
-}) {
-  return (
-    <Slider.Root
-      className="tempo-rail"
-      min={min}
-      max={max}
-      value={[value]}
-      onValueChange={([next]) => {
-        if (next !== undefined) change(next);
-      }}
-    >
-      <Slider.Track className="tempo-track">
-        <Slider.Range />
-        {min === 25 && !bpm && <i aria-hidden="true" />}
-      </Slider.Track>
-      <Slider.Thumb
-        aria-label={label}
-        aria-valuetext={value + (bpm ? ' BPM' : '%')}
-        className="tempo-thumb"
-      />
-    </Slider.Root>
-  );
-}
-
-function Adjust({
-  bpm = false,
-  value,
-  change,
-}: {
-  bpm?: boolean;
-  value: number;
-  change: (next: number) => void;
-}) {
-  const { t } = useI18n();
-  const [draft, setDraft] = useState<string | null>(null);
-  const min = bpm ? Math.min(20, value) : 25;
-  const max = bpm ? Math.max(300, value) : 200;
-  const step = bpm ? 1 : 5;
-  const label = t(bpm ? 'tempoBpm' : 'tempoPercent');
-  const update = (n: number) => change(Math.max(min, Math.min(max, n)));
-  return (
-    <>
-      <div className="tempo-stepper">
-        <strong>{t(bpm ? 'metronome' : 'tempoTitle')}</strong>
-        <button
-          aria-label={label + ' · ' + t('tempoDown')}
-          disabled={value <= min}
-          onClick={() => update(value - step)}
-        >
-          <Minus size={16} />
-        </button>
-        <label className="tempo-value">
-          <input
-            inputMode="numeric"
-            aria-label={label}
-            value={draft ?? value}
-            onFocus={(e) => e.target.select()}
-            onChange={(e) => setDraft(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') e.currentTarget.blur();
-              if (e.key === 'Escape') setDraft(null);
-            }}
-            onBlur={() => {
-              if (draft && /^\d+$/.test(draft) && Number(draft) !== value) update(Number(draft));
-              setDraft(null);
-            }}
-          />
-          <span>{bpm ? 'BPM' : '%'}</span>
-        </label>
-        <button
-          aria-label={label + ' · ' + t('tempoUp')}
-          disabled={value >= max}
-          onClick={() => update(value + step)}
-        >
-          <Plus size={16} />
-        </button>
-      </div>
-      <Rail bpm={bpm} label={label} min={min} max={max} value={value} change={change} />
-    </>
-  );
-}
 
 function VolumeControl({
   label,
@@ -117,7 +21,18 @@ function VolumeControl({
   return (
     <div className="tempo-volume">
       <Icon size={16} aria-hidden="true" />
-      <Rail label={label} value={value} min={0} max={100} change={change} />
+      <Slider.Root
+        className="tempo-rail"
+        value={[value]}
+        onValueChange={([next]) => {
+          if (next !== undefined) change(next);
+        }}
+      >
+        <Slider.Track className="tempo-track">
+          <Slider.Range />
+        </Slider.Track>
+        <Slider.Thumb aria-label={label} aria-valuetext={value + '%'} className="tempo-thumb" />
+      </Slider.Root>
     </div>
   );
 }
@@ -127,7 +42,7 @@ function SpeedPanel({ tempo }: { tempo: Tempo }) {
   const percent = Math.round(tempo.rate * 100);
   return (
     <>
-      <Adjust value={percent} change={(n) => tempo.changeRate(n / 100)} />
+      <TempoStepper value={percent} change={(n) => tempo.changeRate(n / 100)} />
       <div className="tempo-presets">
         {[50, 75, 100, 125].map((n) => (
           <button key={n} aria-pressed={percent === n} onClick={() => tempo.changeRate(n / 100)}>
@@ -151,7 +66,7 @@ function ClickPanel({ tempo }: { tempo: Tempo }) {
   const meter = beat.dotted ? beat.count * 3 + '/8' : beat.count + '/' + beat.denominator;
   return (
     <>
-      <Adjust bpm value={bpm} change={tempo.changeBpm} />
+      <TempoStepper bpm value={bpm} change={tempo.changeBpm} linked={linked} />
       <div className="tempo-transport">
         <span>{meter}</span>
         <div className="tempo-pulses">
@@ -234,6 +149,10 @@ export function TempoControls({
             sideOffset={6}
             collisionPadding={10}
             aria-label={title}
+            onEscapeKeyDown={(e) => {
+              // Let the focused editor discard its draft before dismissing the panel.
+              if (e.target instanceof HTMLInputElement) e.preventDefault();
+            }}
             onKeyDown={(e) => {
               if (e.key !== 'Escape' && e.key.toLowerCase() !== 'm') e.stopPropagation();
             }}
