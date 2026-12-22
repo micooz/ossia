@@ -326,14 +326,19 @@
 }
 .tempo-volume button {
   background: transparent;
-  padding: 0;
+  padding: 3px;
   margin-inline: -8px;
   inline-size: 32px;
   block-size: 32px;
   border-radius: 50%;
 }
+.tempo-volume button:hover:not(:disabled) {
+  /* Keep the highlight at 26px even when the touch target grows. */
+  background-clip: content-box;
+}
 @media (pointer: coarse) {
   .tempo-volume button {
+    padding: 7px;
     margin-inline: -12px;
     inline-size: 40px;
     block-size: 40px;
