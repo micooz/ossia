@@ -119,11 +119,13 @@ test('playback speed stays independent when BPM is changed manually', async ({ c
   const trigger = page.locator('.tempo-trigger');
   await trigger.click();
   const percent = page.getByRole('textbox', { name: '速度百分比' });
+  await percent.click();
   await percent.fill('60');
   await percent.press('Enter');
   const linked = page.getByRole('switch', { name: '跟随乐谱速度' });
   const bpm = page.getByRole('textbox', { name: '每分钟拍数' });
   await expect(bpm).toHaveValue('72');
+  await bpm.click();
   await bpm.fill('80');
   await bpm.press('Enter');
   await expect(linked).not.toBeChecked();
@@ -200,6 +202,7 @@ test('click selects the number, Escape discards edits, arrows step by one and ty
   await percent.press('Enter');
   await expect(percent).toHaveValue('200');
   await expect(page.getByLabel('速度百分比 · 加快')).toBeDisabled();
+  await bpm.click();
   await bpm.fill('1');
   await bpm.press('Enter');
   await expect(bpm).toHaveValue('20');
@@ -249,6 +252,7 @@ test('tempo preferences survive reload and version changes without starting the 
   await expect(visual).not.toBeChecked();
   await visual.click();
   await page.getByRole('button', { name: '75%' }).click();
+  await bpm.click();
   await bpm.fill('83');
   await bpm.press('Enter');
   await volume.press('ArrowRight');
@@ -397,6 +401,7 @@ test('manual pulse spacing survives starting and slowing playback until linked a
   const click = page.getByRole('button', { name: '速度与节拍器' });
   await click.click();
   const bpm = page.getByRole('textbox', { name: '每分钟拍数' });
+  await bpm.click();
   await bpm.fill('80');
   await bpm.press('Enter');
   await page.locator('.tempo-start').click();
@@ -536,6 +541,7 @@ test.describe('touch visual beats', () => {
     await expect.poll(sample, { intervals: [40] }).toBeGreaterThan(0.5);
     await page.locator('.tempo-start').tap();
     const bpm = page.getByRole('textbox', { name: '每分钟拍数' });
+    await bpm.click();
     await bpm.fill('300');
     await bpm.press('Enter');
     await page.locator('.tempo-start').tap();
@@ -550,6 +556,70 @@ test.describe('touch visual beats', () => {
 
 test.describe('tablet tempo panel', () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 820, height: 1180 } });
+
+  test('only the active editor accepts native stylus handwriting', async ({ context }) => {
+    const { page } = await pageWithPlayback(context, practiceScore());
+    await page.locator('.tempo-trigger').tap();
+    const bpm = page.getByRole('textbox', { name: '每分钟拍数' });
+    const nativeTouch = (name: string, touchType = 'stylus') =>
+      page.getByRole('textbox', { name }).evaluate((target, type) => {
+        const event = new Event('touchstart', { bubbles: true, cancelable: true });
+        Object.defineProperty(event, 'changedTouches', { value: [{ touchType: type }] });
+        return target.dispatchEvent(event);
+      }, touchType);
+    expect(await nativeTouch('每分钟拍数', 'direct')).toBe(true);
+    expect(await nativeTouch('每分钟拍数')).toBe(false);
+    await bpm.tap();
+    expect(await nativeTouch('每分钟拍数')).toBe(true);
+    expect(await nativeTouch('速度百分比')).toBe(false);
+    await bpm.press('Escape');
+    expect(await nativeTouch('每分钟拍数')).toBe(false);
+  });
+
+  test('pen strokes edit only after a tap, never while adjusting the tempo', async ({
+    context,
+  }) => {
+    const { page } = await pageWithPlayback(context, practiceScore());
+    await page.locator('.tempo-trigger').tap();
+    const cdp = await context.newCDPSession(page);
+    const percent = page.getByRole('textbox', { name: '速度百分比' });
+    const box = (await percent.boundingBox())!;
+    const pen = (type: 'mousePressed' | 'mouseMoved' | 'mouseReleased', dx = 0) =>
+      cdp.send('Input.dispatchMouseEvent', {
+        type,
+        pointerType: 'pen',
+        button: 'left',
+        buttons: type === 'mouseReleased' ? 0 : 1,
+        clickCount: 1,
+        x: box.x + box.width / 2 + dx,
+        y: box.y + box.height / 2,
+      });
+
+    await pen('mousePressed');
+    await pen('mouseReleased');
+    await expect(percent).toBeFocused();
+    await expect(percent).toBeEditable();
+    // The first handwriting stroke can arrive before the system inserts any text.
+    await pen('mousePressed');
+    await pen('mouseMoved', 14);
+    await pen('mouseReleased', 14);
+    await expect(percent).toHaveValue('100');
+    await expect(percent).toBeFocused();
+    await percent.fill('90');
+    await percent.press('Enter');
+
+    await expect(percent).not.toBeEditable();
+    await pen('mousePressed');
+    await pen('mouseMoved', -44);
+    await expect(percent).not.toBeEditable();
+    await expect(percent).toHaveValue('70');
+    await pen('mouseReleased', -44);
+    await expect(percent).not.toBeFocused();
+    await pen('mousePressed');
+    await pen('mouseReleased', 24);
+    await expect(percent).toHaveValue('80');
+    await expect(percent).not.toBeEditable();
+  });
 
   test('touch drags avoid text editing and a cancelled BPM drag restores follow mode', async ({
     context,
@@ -640,6 +710,7 @@ test('manual BPM follows meter changes and restarts the accent cycle without ret
   const { page } = await pageWithPlayback(context, timeline);
   await page.locator('.tempo-trigger').click();
   const bpm = page.getByRole('textbox', { name: '每分钟拍数' });
+  await bpm.click();
   await bpm.fill('150');
   await bpm.press('Enter');
   await page.keyboard.press('Escape');

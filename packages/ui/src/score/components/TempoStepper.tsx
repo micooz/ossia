@@ -1,7 +1,9 @@
 import { Minus, Plus } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 
 import { useI18n } from '../../i18n.tsx';
+import { usePreventStylusHandwriting } from '../hooks/usePreventStylusHandwriting.ts';
 
 function StepButton({
   delta,
@@ -78,6 +80,7 @@ type TempoStepperProps = { value: number } & (
 interface Drag {
   id: number;
   x: number;
+  y: number;
   start: number;
   linked: boolean;
   moved: boolean;
@@ -88,9 +91,12 @@ export function TempoStepper(props: TempoStepperProps) {
   const { bpm, value, change } = props;
   const { t } = useI18n();
   const [draft, setDraft] = useState<string | null>(null);
+  const [editing, setEditing] = useState(false);
   const [dragging, setDragging] = useState(false);
+  const surface = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const drag = useRef<Drag | null>(null);
+  usePreventStylusHandwriting(surface, !editing);
   const min = bpm ? Math.min(20, value) : 25;
   const max = bpm ? Math.max(300, value) : 200;
   const step = bpm ? 1 : 5;
@@ -134,12 +140,12 @@ export function TempoStepper(props: TempoStepperProps) {
           update={update}
         />
         <div
+          ref={surface}
           className="tempo-value"
           data-dragging={dragging}
           title={t('tempoAdjust')}
           onPointerDown={(event) => {
-            if (!event.isPrimary || event.button !== 0 || drag.current) return;
-            if (document.activeElement === input.current && draft !== null) return;
+            if (editing || !event.isPrimary || event.button !== 0 || drag.current) return;
             // Defer focus until release so scrubbing never opens the touch keyboard.
             event.preventDefault();
             if (document.activeElement instanceof HTMLInputElement) document.activeElement.blur();
@@ -147,6 +153,7 @@ export function TempoStepper(props: TempoStepperProps) {
             drag.current = {
               id: event.pointerId,
               x: event.clientX,
+              y: event.clientY,
               start: value,
               linked: props.bpm ? props.linked : false,
               moved: false,
@@ -163,18 +170,32 @@ export function TempoStepper(props: TempoStepperProps) {
             if (!gesture || gesture.id !== event.pointerId) return;
             drag.current = null;
             setDragging(false);
-            if (!gesture.moved) input.current?.focus();
+            // A quick pen stroke can end without an intervening pointermove.
+            scrub(gesture, event.clientX);
+            if (!gesture.moved && Math.abs(event.clientY - gesture.y) < 5) {
+              // Make the field writable before requesting the touch keyboard.
+              flushSync(() => setEditing(true));
+              input.current?.focus();
+            }
           }}
           onLostPointerCapture={cancelDrag}
           onPointerCancel={cancelDrag}
         >
           <input
             ref={input}
+            readOnly={!editing}
             inputMode="numeric"
             aria-label={label}
             aria-description={t('tempoAdjust')}
             value={draft ?? value}
-            onFocus={(e) => e.currentTarget.select()}
+            onFocus={(e) => {
+              if (drag.current) {
+                e.currentTarget.blur();
+                return;
+              }
+              setEditing(true);
+              e.currentTarget.select();
+            }}
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === 'Escape') e.currentTarget.value = String(value);
@@ -189,6 +210,7 @@ export function TempoStepper(props: TempoStepperProps) {
               }
             }}
             onBlur={(e) => {
+              setEditing(false);
               if (/^\d+$/.test(e.currentTarget.value)) update(Number(e.currentTarget.value));
               setDraft(null);
             }}

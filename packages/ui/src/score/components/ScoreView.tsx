@@ -21,6 +21,7 @@ import type { DrawingMode } from '../hooks/useDrawingInput.ts';
 import { useLoopGesture } from '../hooks/useLoopGesture.ts';
 import type { LoopController } from '../hooks/usePlaybackLoop.ts';
 import { usePlayheadPosition } from '../hooks/usePlayheadPosition.ts';
+import { usePreventStylusHandwriting } from '../hooks/usePreventStylusHandwriting.ts';
 import { useScoreAnnotations } from '../hooks/useScoreAnnotations.ts';
 import type { ScoreViewPan } from '../hooks/useScoreViewMemory.ts';
 import { useScoreViewport } from '../hooks/useScoreViewport.ts';
@@ -197,28 +198,7 @@ export function ScoreView({
     twoFingerPanOnly: !!drawingMode && stylusOnly,
     drawingActive: active,
   });
-  useEffect(() => {
-    const node = viewport.current;
-    if (!node || !drawingMode) return;
-    const preventStylusGesture = (event: TouchEvent) => {
-      if (
-        event.cancelable &&
-        Array.from(event.changedTouches).some(
-          (touch) => 'touchType' in touch && touch.touchType === 'stylus',
-        )
-      )
-        event.preventDefault();
-    };
-    // iPadOS may intercept consecutive Pencil strokes for handwriting recognition.
-    node.addEventListener('touchstart', preventStylusGesture, { passive: false });
-    node.addEventListener('touchmove', preventStylusGesture, { passive: false });
-    node.addEventListener('touchend', preventStylusGesture, { passive: false });
-    return () => {
-      node.removeEventListener('touchstart', preventStylusGesture);
-      node.removeEventListener('touchmove', preventStylusGesture);
-      node.removeEventListener('touchend', preventStylusGesture);
-    };
-  }, [drawingMode, viewport]);
+  usePreventStylusHandwriting(viewport, !!drawingMode);
   useEffect(() => {
     onPanChange?.(pan.x, pan.y);
   }, [onPanChange, pan.x, pan.y]);
