@@ -255,7 +255,7 @@ test('tempo preferences survive reload and version changes without starting the 
   await bpm.click();
   await bpm.fill('83');
   await bpm.press('Enter');
-  await volume.press('ArrowRight');
+  await volume.press('ArrowLeft');
   await scoreVolume.press('Home');
   await page.locator('.tempo-start').click();
   await expect(trigger).toHaveAttribute('data-clicking', 'true');
@@ -265,7 +265,7 @@ test('tempo preferences survive reload and version changes without starting the 
     await expect(percent).toHaveValue('75');
     await expect(bpm).toHaveValue('83');
     await expect(follow).not.toBeChecked();
-    await expect(volume).toHaveAttribute('aria-valuenow', '51');
+    await expect(volume).toHaveAttribute('aria-valuenow', '99');
     await expect(scoreVolume).toHaveAttribute('aria-valuetext', '0%');
     await expect(visual).toBeChecked();
   };
@@ -280,7 +280,7 @@ test('tempo preferences survive reload and version changes without starting the 
   await trigger.click();
   await expect(percent).toHaveValue('100');
   await expect(follow).toBeChecked();
-  await expect(volume).toHaveAttribute('aria-valuenow', '50');
+  await expect(volume).toHaveAttribute('aria-valuenow', '100');
   await expect(scoreVolume).toHaveAttribute('aria-valuetext', '100%');
   await scoreVolume.press('ArrowLeft');
   await expect(visual).not.toBeChecked();
@@ -303,10 +303,10 @@ test('mute buttons restore each level after reopening the panel or reloading', a
   const click = page.getByRole('slider', { name: '节拍器音量' });
   await trigger.click();
   await score.press('ArrowLeft');
-  await click.press('ArrowRight');
+  await click.press('PageDown');
   await page.getByRole('button', { name: '将乐谱静音' }).click();
   await expect(score).toHaveAttribute('aria-valuenow', '0');
-  await expect(click).toHaveAttribute('aria-valuenow', '51');
+  await expect(click).toHaveAttribute('aria-valuenow', '90');
   await page.getByRole('button', { name: '将节拍器静音' }).press('Space');
   await expect(click).toHaveAttribute('aria-valuenow', '0');
   await page.reload();
@@ -315,7 +315,7 @@ test('mute buttons restore each level after reopening the panel or reloading', a
   await expect(score).toHaveAttribute('aria-valuenow', '99');
   await expect(click).toHaveAttribute('aria-valuenow', '0');
   await page.getByRole('button', { name: '取消节拍器静音' }).press('Enter');
-  await expect(click).toHaveAttribute('aria-valuenow', '51');
+  await expect(click).toHaveAttribute('aria-valuenow', '90');
   await page.getByRole('button', { name: '将节拍器静音' }).click();
   await click.press('ArrowRight');
   await expect(click).toHaveAttribute('aria-valuenow', '1');
@@ -359,7 +359,7 @@ test('score volume changes a sustained note independently of the metronome', asy
   await trigger.click();
   await page.getByRole('button', { name: '取消乐谱静音' }).click();
   await expect.poll(audible).toBe(true);
-  await expect(clickVolume).toHaveAttribute('aria-valuetext', '50%');
+  await expect(clickVolume).toHaveAttribute('aria-valuetext', '100%');
   await page.getByRole('button', { name: '将节拍器静音' }).click();
   expect(await output.evaluate(({ master }) => master.gain.value)).toBe(1);
   await clickVolume.press('End');

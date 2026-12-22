@@ -14,7 +14,7 @@ export interface TempoPreferences {
 export const defaultTempo: TempoPreferences = {
   rate: 1,
   scoreVolume: 100,
-  volume: 50,
+  volume: 100,
   bpm: null,
   accents: [0],
   visual: false,
