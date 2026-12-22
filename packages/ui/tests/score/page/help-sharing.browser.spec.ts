@@ -165,12 +165,16 @@ test('right header icon buttons expose custom tooltips', async ({ context, page 
     const button = page.locator(selector);
     await expect(button).toHaveAttribute('data-tooltip', tooltip);
     await button.hover();
-    await expect
-      .poll(() => button.evaluate((node) => getComputedStyle(node, '::after').opacity))
-      .toBe('1');
-    await expect
-      .poll(() => button.evaluate((node) => getComputedStyle(node, '::after').content))
-      .toBe(`"${tooltip}"`);
+    const hint = page.getByRole('tooltip', { name: tooltip, exact: true });
+    await expect(hint).toBeVisible();
+    await expect(hint).toHaveAttribute('data-side', 'bottom');
+    await expect(hint).toHaveCSS('padding', '6px 10px');
+    await expect(hint).toHaveCSS('font-weight', '500');
+    await expect(hint).toHaveCSS('opacity', '1');
+    const anchor = (await button.boundingBox())!;
+    const arrow = (await hint.locator('.ui-tooltip-arrow').boundingBox())!;
+    expect(Math.abs(arrow.x + arrow.width / 2 - anchor.x - anchor.width / 2)).toBeLessThan(1);
+    expect((await hint.boundingBox())!.height).toBeCloseTo(28, 0);
   }
 });
 
@@ -212,9 +216,8 @@ test('touch-only input hides tooltips and shows touch gestures in help', async (
 
     const exportButton = page.locator('.topbar-export');
     await expect(exportButton).toHaveAttribute('data-tooltip', '导出');
-    expect(await exportButton.evaluate((node) => getComputedStyle(node, '::after').display)).toBe(
-      'none',
-    );
+    await exportButton.focus();
+    await expect(page.locator('.ui-tooltip-content')).toBeHidden();
     const header = await page.locator('.score-topbar').evaluate((node) => {
       const style = getComputedStyle(node);
       return { touchAction: style.touchAction, userSelect: style.userSelect };
@@ -290,10 +293,14 @@ test('the open QR panel follows LAN address changes and reconnects', async ({ co
   const code = page.locator('[data-qr-url]');
   await expect(code).toBeVisible();
   const exportButton = page.locator('.topbar-export');
+  await page.clock.install();
   await exportButton.hover();
-  expect(await exportButton.evaluate((button) => getComputedStyle(button, '::after').display)).toBe(
-    'none',
-  );
+  await page.clock.runFor(300);
+  await expect(page.getByRole('tooltip', { name: '导出' })).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(code).toBeHidden();
+  await trigger.click();
+  await expect(code).toBeVisible();
   const checkUrl = () =>
     expect(code).toHaveAttribute(
       'data-qr-url',

@@ -443,39 +443,6 @@
 .topbar-action > svg {
   color: var(--topbar-fg);
 }
-.score-topbar .topbar-action[data-tooltip] {
-  position: relative;
-}
-.topbar-right:has([aria-expanded='true']) .topbar-action[data-tooltip]::after {
-  display: none;
-}
-.score-topbar .topbar-action[data-tooltip]::after {
-  content: attr(data-tooltip);
-  position: absolute;
-  inset-block-start: calc(100% + 8px);
-  inset-inline-end: 0;
-  z-index: 70;
-  inline-size: max-content;
-  max-inline-size: min(16rem, calc(100vw - 1rem));
-  padding: 0.36rem 0.58rem;
-  border-radius: 7px;
-  background: rgb(15 15 19 / 92%);
-  color: rgb(255 255 255 / 95%);
-  font: 500 0.74rem/1.35 var(--sans);
-  text-align: start;
-  white-space: normal;
-  opacity: 0;
-  pointer-events: none;
-  transform: translateY(-3px);
-  transition:
-    opacity 120ms ease,
-    transform 120ms ease;
-}
-.score-topbar .topbar-action[data-tooltip]:hover::after,
-.score-topbar .topbar-action[data-tooltip]:focus-visible::after {
-  opacity: 1;
-  transform: translateY(0);
-}
 .score-topbar .topbar-help {
   inline-size: 2rem;
   block-size: 2rem;
@@ -493,40 +460,6 @@
   block-size: 2rem;
   min-block-size: 2rem;
   padding: 0;
-}
-.score-qr-panel {
-  z-index: 60;
-  inline-size: min(17rem, calc(100vw - 1.5rem));
-  display: grid;
-  gap: 0.8rem;
-  padding: 1rem;
-  border: 0;
-  border-radius: 14px;
-  background: var(--paper);
-  color: var(--ink);
-  box-shadow: 0 20px 52px rgb(15 18 28 / 22%);
-  outline: none;
-  transform-origin: var(--radix-popover-content-transform-origin);
-}
-.score-qr-panel p {
-  margin: 0;
-  color: var(--ink-soft);
-  font-size: 0.8rem;
-  line-height: 1.5;
-  text-align: center;
-}
-.score-qr-panel-code {
-  display: grid;
-  place-items: center;
-  padding: 0.8rem;
-  border-radius: 10px;
-  background: #fff;
-}
-.score-qr-panel-code svg {
-  display: block;
-  inline-size: 100%;
-  max-inline-size: 192px;
-  block-size: auto;
 }
 .score-topbar .ui-button[data-variant='ghost']:hover:not(:disabled),
 .score-topbar .ui-button[data-variant='ghost']:focus-visible,

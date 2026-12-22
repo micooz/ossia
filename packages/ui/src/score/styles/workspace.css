@@ -231,36 +231,25 @@
   background: rgb(255 255 255 / 12%);
   color: #fff;
 }
-.score-annotation-badge-action::after,
 .score-annotation-copy-status {
-  content: attr(data-tooltip);
   position: absolute;
   inset-inline-start: 50%;
-  inset-block-end: calc(100% + 8px);
-  z-index: 10;
+  inset-block-end: calc(100% + 9px);
   inline-size: max-content;
-  padding: 0.35rem 0.55rem;
-  border-radius: 7px;
-  background: rgb(12 12 15 / 94%);
-  box-shadow: 0 6px 18px rgb(0 0 0 / 24%);
-  color: rgb(255 255 255 / 95%);
-  font: 500 0.72rem/1.35 var(--sans);
-  opacity: 0;
   pointer-events: none;
-  transform: translate(-50%, 3px);
-  transition:
-    opacity 120ms ease,
-    transform 120ms ease;
+  transform: translateX(-50%);
 }
-.score-annotation-badge-action:hover::after,
-.score-annotation-badge-action:focus-visible::after,
-.score-annotation-copy-status:not(:empty) {
-  opacity: 1;
-  transform: translate(-50%, 0);
+.score-annotation-copy-status:empty {
+  display: none;
 }
-.score-annotation-badge-copy-wrap:has(.score-annotation-copy-status:not(:empty))
-  .score-annotation-badge-action::after {
-  opacity: 0;
+.score-annotation-copy-status::after {
+  content: '';
+  position: absolute;
+  inset-inline-start: 50%;
+  inset-block-start: 100%;
+  border-block-start: 5px solid var(--ink);
+  border-inline: 5px solid transparent;
+  transform: translateX(-50%);
 }
 .score-feature-toggle {
   position: relative;
@@ -297,36 +286,6 @@
   color: var(--topbar-muted);
   opacity: 0.52;
   cursor: default;
-}
-.score-feature-toolbar[data-panel-open='true'] .score-feature-toggle[data-tooltip]::after {
-  display: none;
-}
-.score-feature-toggle[data-tooltip]::after {
-  content: attr(data-tooltip);
-  position: absolute;
-  inset-block-start: calc(100% + 10px);
-  inset-inline-start: 50%;
-  z-index: 10;
-  inline-size: max-content;
-  max-inline-size: min(22rem, calc(100vw - 2rem));
-  padding: 0.4rem 0.65rem;
-  border-radius: 8px;
-  background: rgb(15 15 19 / 90%);
-  color: rgb(255 255 255 / 95%);
-  font: 500 0.76rem/1.45 var(--sans);
-  text-align: center;
-  white-space: normal;
-  opacity: 0;
-  pointer-events: none;
-  transform: translate(-50%, -3px);
-  transition:
-    opacity 120ms ease,
-    transform 120ms ease;
-}
-.score-feature-toggle[data-tooltip]:hover::after,
-.score-feature-toggle[data-tooltip]:focus-visible::after {
-  opacity: 1;
-  transform: translate(-50%, 0);
 }
 .score-playback-spinner {
   animation: score-playback-spin 0.9s linear infinite;

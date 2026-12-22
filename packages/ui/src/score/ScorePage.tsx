@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { ToastRegion, useToasts } from '../components/Toast.tsx';
+import { TooltipProvider } from '../components/ui/tooltip.tsx';
 import { describe } from '../errors.ts';
 import type {
   DocumentState,
@@ -55,7 +56,9 @@ export function ScorePage({ fallbackLanguage }: { fallbackLanguage: UiLanguage }
   }, [language]);
   return (
     <I18nProvider language={language}>
-      <ScoreApp language={language} onLanguage={setLanguage} />
+      <TooltipProvider delayDuration={150}>
+        <ScoreApp language={language} onLanguage={setLanguage} />
+      </TooltipProvider>
     </I18nProvider>
   );
 }

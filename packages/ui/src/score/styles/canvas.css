@@ -145,43 +145,9 @@
 .score-annotation-pin.is-draft {
   pointer-events: none;
 }
-.score-annotation-pin-tooltip {
-  --annotation-tooltip-bg: rgb(15 15 19 / 90%);
-  position: absolute;
-  inset-block-end: calc(100% + 10px);
-  inset-inline-start: 50%;
-  inline-size: max-content;
-  max-inline-size: 17rem;
-  padding: 0.38rem 0.58rem;
-  border-radius: 8px;
-  background: var(--annotation-tooltip-bg);
-  box-shadow: 0 8px 22px rgb(0 0 0 / 24%);
-  color: rgb(255 255 255 / 95%);
-  font: 500 0.74rem/1.45 var(--sans);
-  overflow-wrap: anywhere;
+.ui-tooltip-content.score-annotation-pin-tooltip {
+  max-inline-size: min(17rem, var(--radix-tooltip-content-available-width));
   white-space: pre-wrap;
-  opacity: 0;
-  pointer-events: none;
-  transform: translate(-50%, -3px);
-  transition:
-    opacity 120ms ease,
-    transform 120ms ease;
-}
-.score-annotation-pin-tooltip::after {
-  content: '';
-  position: absolute;
-  inset-block-start: 100%;
-  inset-inline-start: 50%;
-  inline-size: 0;
-  block-size: 0;
-  border-block-start: 6px solid var(--annotation-tooltip-bg);
-  border-inline: 6px solid transparent;
-  transform: translateX(-50%);
-}
-.score-annotation-pin:hover .score-annotation-pin-tooltip,
-.score-annotation-pin:focus-visible .score-annotation-pin-tooltip {
-  opacity: 1;
-  transform: translate(-50%, 0);
 }
 .score-annotation-editor {
   position: fixed;

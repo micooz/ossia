@@ -2,6 +2,7 @@ import { Download } from 'lucide-react';
 import { useState } from 'react';
 
 import { Button } from '../../components/ui/button.tsx';
+import { TooltipHint } from '../../components/ui/tooltip.tsx';
 import type { RenderReference, Version } from '../../generated/protocol.ts';
 import { useI18n } from '../../i18n.tsx';
 import type { DrawingController } from '../hooks/useDrawing.ts';
@@ -33,18 +34,19 @@ export function ScoreToolbar({
   return (
     <>
       <div className="score-actions">
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          className="topbar-action topbar-export"
-          aria-label={t('exportAction')}
-          data-tooltip={t('exportAction')}
-          disabled={!exportVersionId}
-          onClick={() => setExportOpen(true)}
-        >
-          <Download aria-hidden="true" size={17} />
-        </Button>
+        <TooltipHint label={t('exportAction')} side="bottom">
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="topbar-action topbar-export"
+            aria-label={t('exportAction')}
+            disabled={!exportVersionId}
+            onClick={() => setExportOpen(true)}
+          >
+            <Download aria-hidden="true" size={17} />
+          </Button>
+        </TooltipHint>
       </div>
       <ExportDialog
         api={api}

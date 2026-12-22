@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react';
 
+import { TooltipHint } from '../../components/ui/tooltip.tsx';
 import type {
   AnnotationBox,
   GeometryBounds,
@@ -109,27 +110,29 @@ export function ScoreAnnotationLayer({
         />
       ))}
       {occurrences.map(({ annotation, bounds, index, pin }, occurrence) => (
-        <button
+        <TooltipHint
           key={`${annotation.id}:pin:${occurrence}`}
-          type="button"
-          className="score-annotation-pin"
-          aria-label={`${index + 1}. ${annotation.text}`}
-          style={
-            {
-              ...stackedPosition(pin),
-              '--annotation-color': annotationColor(index),
-            } as CSSProperties
-          }
-          onClick={(event) => {
-            event.stopPropagation();
-            onOpen(annotation, bounds);
-          }}
+          label={annotation.text}
+          contentClassName="score-annotation-pin-tooltip"
         >
-          {index + 1}
-          <span role="tooltip" className="score-annotation-pin-tooltip">
-            {annotation.text}
-          </span>
-        </button>
+          <button
+            type="button"
+            className="score-annotation-pin"
+            aria-label={`${index + 1}. ${annotation.text}`}
+            style={
+              {
+                ...stackedPosition(pin),
+                '--annotation-color': annotationColor(index),
+              } as CSSProperties
+            }
+            onClick={(event) => {
+              event.stopPropagation();
+              onOpen(annotation, bounds);
+            }}
+          >
+            {index + 1}
+          </button>
+        </TooltipHint>
       ))}
       {drafts.map(({ index, pin }, occurrence) => (
         <span

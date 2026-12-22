@@ -207,9 +207,7 @@ test('drawing cursor remains stable and eraser shows its selected circular range
   await expect(pen).not.toHaveAttribute('data-tooltip');
   await expect(eraser).not.toHaveAttribute('data-tooltip');
   await eraser.hover();
-  expect(await eraser.evaluate((element) => getComputedStyle(element, '::after').content)).toBe(
-    'none',
-  );
+  await expect(page.getByRole('tooltip')).toBeHidden();
   const host = page.locator('.page-host').first();
   const scroll = page.locator('.score-scroll');
   const box = (await host.boundingBox())!;

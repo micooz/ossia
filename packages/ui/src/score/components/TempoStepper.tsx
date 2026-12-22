@@ -2,6 +2,7 @@ import { Minus, Plus } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 
+import { TooltipHint } from '../../components/ui/tooltip.tsx';
 import { useI18n } from '../../i18n.tsx';
 import { usePreventStylusHandwriting } from '../hooks/usePreventStylusHandwriting.ts';
 
@@ -139,85 +140,86 @@ export function TempoStepper(props: TempoStepperProps) {
           disabled={value <= min}
           update={update}
         />
-        <div
-          ref={surface}
-          className="tempo-value"
-          data-dragging={dragging}
-          title={t('tempoAdjust')}
-          onPointerDown={(event) => {
-            if (editing || !event.isPrimary || event.button !== 0 || drag.current) return;
-            // Defer focus until release so scrubbing never opens the touch keyboard.
-            event.preventDefault();
-            if (document.activeElement instanceof HTMLInputElement) document.activeElement.blur();
-            event.currentTarget.setPointerCapture(event.pointerId);
-            drag.current = {
-              id: event.pointerId,
-              x: event.clientX,
-              y: event.clientY,
-              start: value,
-              linked: props.bpm ? props.linked : false,
-              moved: false,
-            };
-          }}
-          onPointerMove={(event) => {
-            const gesture = drag.current;
-            if (!gesture || gesture.id !== event.pointerId) return;
-            scrub(gesture, event.clientX);
-            if (gesture.moved) setDragging(true);
-          }}
-          onPointerUp={(event) => {
-            const gesture = drag.current;
-            if (!gesture || gesture.id !== event.pointerId) return;
-            drag.current = null;
-            setDragging(false);
-            // A quick pen stroke can end without an intervening pointermove.
-            scrub(gesture, event.clientX);
-            if (!gesture.moved && Math.abs(event.clientY - gesture.y) < 5) {
-              // Make the field writable before requesting the touch keyboard.
-              flushSync(() => setEditing(true));
-              input.current?.focus();
-            }
-          }}
-          onLostPointerCapture={cancelDrag}
-          onPointerCancel={cancelDrag}
-        >
-          <input
-            ref={input}
-            readOnly={!editing}
-            inputMode="numeric"
-            aria-label={label}
-            aria-description={t('tempoAdjust')}
-            value={draft ?? value}
-            onFocus={(e) => {
-              if (drag.current) {
-                e.currentTarget.blur();
-                return;
-              }
-              setEditing(true);
-              e.currentTarget.select();
+        <TooltipHint label={t('tempoAdjust')} suppressed={dragging || editing}>
+          <div
+            ref={surface}
+            className="tempo-value"
+            data-dragging={dragging}
+            onPointerDown={(event) => {
+              if (editing || !event.isPrimary || event.button !== 0 || drag.current) return;
+              // Defer focus until release so scrubbing never opens the touch keyboard.
+              event.preventDefault();
+              if (document.activeElement instanceof HTMLInputElement) document.activeElement.blur();
+              event.currentTarget.setPointerCapture(event.pointerId);
+              drag.current = {
+                id: event.pointerId,
+                x: event.clientX,
+                y: event.clientY,
+                start: value,
+                linked: props.bpm ? props.linked : false,
+                moved: false,
+              };
             }}
-            onChange={(e) => setDraft(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Escape') e.currentTarget.value = String(value);
-              if (e.key === 'Enter' || e.key === 'Escape') e.currentTarget.blur();
-              if (['ArrowLeft', 'ArrowDown', 'ArrowRight', 'ArrowUp'].includes(e.key)) {
-                e.preventDefault();
-                const n = /^\d+$/.test(e.currentTarget.value)
-                  ? Number(e.currentTarget.value)
-                  : value;
+            onPointerMove={(event) => {
+              const gesture = drag.current;
+              if (!gesture || gesture.id !== event.pointerId) return;
+              scrub(gesture, event.clientX);
+              if (gesture.moved) setDragging(true);
+            }}
+            onPointerUp={(event) => {
+              const gesture = drag.current;
+              if (!gesture || gesture.id !== event.pointerId) return;
+              drag.current = null;
+              setDragging(false);
+              // A quick pen stroke can end without an intervening pointermove.
+              scrub(gesture, event.clientX);
+              if (!gesture.moved && Math.abs(event.clientY - gesture.y) < 5) {
+                // Make the field writable before requesting the touch keyboard.
+                flushSync(() => setEditing(true));
+                input.current?.focus();
+              }
+            }}
+            onLostPointerCapture={cancelDrag}
+            onPointerCancel={cancelDrag}
+          >
+            <input
+              ref={input}
+              readOnly={!editing}
+              inputMode="numeric"
+              aria-label={label}
+              aria-description={t('tempoAdjust')}
+              value={draft ?? value}
+              onFocus={(e) => {
+                if (drag.current) {
+                  e.currentTarget.blur();
+                  return;
+                }
+                setEditing(true);
+                e.currentTarget.select();
+              }}
+              onChange={(e) => setDraft(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Escape') e.currentTarget.value = String(value);
+                if (e.key === 'Enter' || e.key === 'Escape') e.currentTarget.blur();
+                if (['ArrowLeft', 'ArrowDown', 'ArrowRight', 'ArrowUp'].includes(e.key)) {
+                  e.preventDefault();
+                  const n = /^\d+$/.test(e.currentTarget.value)
+                    ? Number(e.currentTarget.value)
+                    : value;
+                  setDraft(null);
+                  update(n + (e.key === 'ArrowLeft' || e.key === 'ArrowDown' ? -1 : 1));
+                }
+              }}
+              onBlur={(e) => {
+                setEditing(false);
+                if (/^\d+$/.test(e.currentTarget.value)) update(Number(e.currentTarget.value));
                 setDraft(null);
-                update(n + (e.key === 'ArrowLeft' || e.key === 'ArrowDown' ? -1 : 1));
-              }
-            }}
-            onBlur={(e) => {
-              setEditing(false);
-              if (/^\d+$/.test(e.currentTarget.value)) update(Number(e.currentTarget.value));
-              setDraft(null);
-            }}
-          />
-          <span>{bpm ? 'BPM' : '%'}</span>
-          {dragging && <i style={{ width: ((value - min) / (max - min)) * 100 + '%' }} />}
-        </div>
+              }}
+            />
+            <span>{bpm ? 'BPM' : '%'}</span>
+            {dragging && <i style={{ width: ((value - min) / (max - min)) * 100 + '%' }} />}
+          </div>
+        </TooltipHint>
         <StepButton
           delta={step}
           value={value}

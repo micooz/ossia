@@ -10,6 +10,7 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from '../../components/ui/dropdown-menu.tsx';
+import { TooltipHint } from '../../components/ui/tooltip.tsx';
 import type { Version } from '../../generated/protocol.ts';
 import { useI18n } from '../../i18n.tsx';
 import { registerDialogFallback } from '../../polyfills.ts';
@@ -131,22 +132,23 @@ export function ScoreVersionMenu({
         }}
       >
         <DropdownMenuTrigger asChild>
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            className="score-version-trigger score-selector-trigger"
-            aria-label={versionLabel}
-            title={versionLabel}
-          >
-            <History
-              className="score-version-menu-icon score-selector-menu-icon"
-              aria-hidden="true"
-              size={17}
-            />
-            <span className="score-selector-label">{versionLabel}</span>
-            <ChevronDown className="score-selector-chevron" aria-hidden="true" size={15} />
-          </Button>
+          <TooltipHint label={versionLabel} side="bottom" suppressed={open}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="score-version-trigger score-selector-trigger"
+              aria-label={versionLabel}
+            >
+              <History
+                className="score-version-menu-icon score-selector-menu-icon"
+                aria-hidden="true"
+                size={17}
+              />
+              <span className="score-selector-label">{versionLabel}</span>
+              <ChevronDown className="score-selector-chevron" aria-hidden="true" size={15} />
+            </Button>
+          </TooltipHint>
         </DropdownMenuTrigger>
         <DropdownMenuContent
           align="start"

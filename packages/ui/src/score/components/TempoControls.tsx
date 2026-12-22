@@ -2,6 +2,7 @@ import * as Popover from '@radix-ui/react-popover';
 import * as Slider from '@radix-ui/react-slider';
 import { Metronome, Play, Square, Volume1, Volume2, VolumeX } from 'lucide-react';
 
+import { TooltipHint } from '../../components/ui/tooltip.tsx';
 import { useI18n } from '../../i18n.tsx';
 import type { useScorePlayback } from '../hooks/useScorePlayback.ts';
 import { TempoStepper } from './TempoStepper.tsx';
@@ -24,14 +25,15 @@ function VolumeControl({
   const Icon = value === 0 ? VolumeX : value > 50 ? Volume2 : Volume1;
   return (
     <div className="tempo-volume">
-      <button
-        type="button"
-        aria-label={action}
-        title={action}
-        onClick={() => change(value === 0 ? restoreValue : 0)}
-      >
-        <Icon size={16} aria-hidden="true" />
-      </button>
+      <TooltipHint label={action}>
+        <button
+          type="button"
+          aria-label={action}
+          onClick={() => change(value === 0 ? restoreValue : 0)}
+        >
+          <Icon size={16} aria-hidden="true" />
+        </button>
+      </TooltipHint>
       <Slider.Root
         className="tempo-rail"
         value={[value]}
@@ -84,15 +86,18 @@ function ClickPanel({ tempo }: { tempo: Tempo }) {
         <span>{meter}</span>
         <div className="tempo-pulses">
           {Array.from({ length: beat.count }, (_, index) => (
-            <button
+            <TooltipHint
               key={index}
-              type="button"
-              aria-label={t('tempoAccent', { beat: index + 1 })}
-              aria-pressed={tempo.accents.includes(index)}
-              title={t(tempo.accents.includes(index) ? 'tempoAccentOff' : 'tempoAccentOn')}
-              data-active={clicking && tempo.pulse === index}
-              onClick={() => tempo.toggleAccent(index)}
-            />
+              label={t(tempo.accents.includes(index) ? 'tempoAccentOff' : 'tempoAccentOn')}
+            >
+              <button
+                type="button"
+                aria-label={t('tempoAccent', { beat: index + 1 })}
+                aria-pressed={tempo.accents.includes(index)}
+                data-active={clicking && tempo.pulse === index}
+                onClick={() => tempo.toggleAccent(index)}
+              />
+            </TooltipHint>
           ))}
         </div>
         <button className="tempo-start" onClick={tempo.toggleClick} aria-keyshortcuts="M">
@@ -138,10 +143,12 @@ export function TempoControls({
   disabled,
   open,
   onOpenChange,
+  suppressTooltip,
 }: {
   tempo: Tempo;
   disabled: boolean;
   open: boolean;
+  suppressTooltip: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
   const { t } = useI18n();
@@ -150,17 +157,22 @@ export function TempoControls({
     <>
       <Popover.Root open={open && !disabled} onOpenChange={onOpenChange}>
         <Popover.Trigger asChild>
-          <button
-            type="button"
-            className="score-feature-toggle tempo-trigger"
-            aria-label={title}
-            disabled={disabled}
-            data-clicking={tempo.clicking}
-            data-swing={tempo.clicking && tempo.swing}
-            data-tooltip={tempo.beat ? t('tempoTooltip') : title}
+          <TooltipHint
+            label={tempo.beat ? t('tempoTooltip') : title}
+            side="bottom"
+            suppressed={suppressTooltip}
           >
-            <Metronome size={18} aria-hidden="true" />
-          </button>
+            <button
+              type="button"
+              className="score-feature-toggle tempo-trigger"
+              aria-label={title}
+              disabled={disabled}
+              data-clicking={tempo.clicking}
+              data-swing={tempo.clicking && tempo.swing}
+            >
+              <Metronome size={18} aria-hidden="true" />
+            </button>
+          </TooltipHint>
         </Popover.Trigger>
         <Popover.Portal>
           <Popover.Content

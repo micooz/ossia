@@ -5,6 +5,10 @@ import { isEditableKeyboardTarget, isInteractiveKeyboardTarget } from '../utils/
 import { focusScorePage } from '../utils/scoreFocus.ts';
 import type { DrawingMode } from './useDrawingInput.ts';
 
+// Menus and popovers own keyboard input. An open tooltip still allows score shortcuts.
+const interactivePopup =
+  '[data-radix-popper-content-wrapper] > :not([data-slot="tooltip-content"])';
+
 interface ScoreShortcutOptions {
   annotationAvailable: boolean;
   annotationMode: boolean;
@@ -54,7 +58,7 @@ export function useScoreShortcuts({
         e.altKey ||
         e.shiftKey ||
         isEditableKeyboardTarget(e.target) ||
-        document.querySelector('dialog[open], [data-radix-popper-content-wrapper]')
+        document.querySelector(`dialog[open], ${interactivePopup}`)
       )
         return;
       const action =
@@ -96,7 +100,7 @@ export function useScoreShortcuts({
     if (!annotationMode && !drawingMode) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (
-        document.querySelector('dialog[open], [data-radix-popper-content-wrapper]') ||
+        document.querySelector(`dialog[open], ${interactivePopup}`) ||
         event.defaultPrevented ||
         event.isComposing ||
         event.repeat ||
@@ -158,10 +162,7 @@ export function useScoreShortcuts({
       )
         return;
       if (event.key.toLowerCase() === 'm') {
-        if (
-          document.querySelector('[data-radix-popper-content-wrapper]') &&
-          !document.querySelector('.tempo-panel')
-        )
+        if (document.querySelector(interactivePopup) && !document.querySelector('.tempo-panel'))
           return;
         event.preventDefault();
         toggleMetronome();

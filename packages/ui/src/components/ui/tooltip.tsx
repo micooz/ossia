@@ -1,5 +1,5 @@
 import * as TooltipPrimitive from '@radix-ui/react-tooltip';
-import type { ComponentProps } from 'react';
+import { type ComponentProps, createContext, useContext, useState } from 'react';
 
 import { cn } from '../../lib/utils.ts';
 
@@ -45,4 +45,55 @@ function TooltipContent({
   );
 }
 
-export { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger };
+const TooltipHintsDisabled = createContext(false);
+
+/** A short text hint anchored to a single control, including a menu or popover trigger. */
+function TooltipHint({
+  label,
+  side = 'top',
+  suppressed,
+  contentClassName,
+  children,
+  ...trigger
+}: ComponentProps<typeof TooltipTrigger> & {
+  label: string | undefined;
+  side?: ComponentProps<typeof TooltipContent>['side'];
+  suppressed?: boolean;
+  contentClassName?: string;
+}) {
+  const disabled = useContext(TooltipHintsDisabled) || suppressed || !label;
+  const [open, setOpen] = useState(false);
+  // A shortcut can open a panel without moving the pointer off the trigger.
+  if (open && disabled) setOpen(false);
+  return (
+    <Tooltip
+      disableHoverableContent
+      open={open}
+      onOpenChange={(next) =>
+        setOpen(next && !disabled && !matchMedia('(hover: none), (pointer: coarse)').matches)
+      }
+    >
+      <TooltipTrigger asChild data-tooltip={label} {...trigger}>
+        {children}
+      </TooltipTrigger>
+      {label && (
+        <TooltipContent
+          className={cn('ui-tooltip-hint', contentClassName)}
+          side={side}
+          collisionPadding={8}
+        >
+          {label}
+        </TooltipContent>
+      )}
+    </Tooltip>
+  );
+}
+
+export {
+  Tooltip,
+  TooltipContent,
+  TooltipHint,
+  TooltipHintsDisabled,
+  TooltipProvider,
+  TooltipTrigger,
+};

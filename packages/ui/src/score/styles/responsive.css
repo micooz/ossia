@@ -87,14 +87,6 @@
     transform: none;
   }
 }
-@media (hover: none), (pointer: coarse) {
-  .score-topbar .topbar-action[data-tooltip]::after,
-  .score-annotation-badge-action[data-tooltip]::after,
-  .score-feature-toggle[data-tooltip]::after,
-  .score-annotation-pin-tooltip {
-    display: none;
-  }
-}
 @media (pointer: coarse) {
   .score-feature-toggle {
     min-inline-size: 44px;

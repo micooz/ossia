@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 
+import { TooltipHint } from '../../components/ui/tooltip.tsx';
 import type { DrawingColor } from '../../generated/protocol.ts';
 import { useI18n } from '../../i18n.tsx';
 import type { MessageKey } from '../../i18n.tsx';
@@ -180,56 +181,62 @@ export function ScoreFeatureToolbar({
     };
   }, [sizingMode, tempoOpen, drawingAvailable, floating]);
 
+  const panelOpen = tempoOpen
+    ? !editing && playbackAvailable
+    : (!!sizingMode && drawingAvailable) || (choosing && hintVisible);
   const playbackDisabled = editing || !playbackAvailable || loading;
   return (
     <div
       className={`score-feature-toolbar${floating ? ' is-floating' : ''}`}
       aria-label={t('scoreTools')}
-      data-panel-open={
-        tempoOpen
-          ? !editing && playbackAvailable
-          : (!!sizingMode && drawingAvailable) || (choosing && hintVisible)
-      }
     >
-      <button
-        type="button"
-        className="score-feature-toggle score-playback-toggle"
-        aria-label={playbackDisabled ? playbackTooltip : playbackLabel}
-        aria-pressed={playing}
-        aria-disabled={playbackDisabled}
-        data-tooltip={
-          !playing && !playbackDisabled && range ? t('loopPlayTooltip') : playbackTooltip
-        }
-        onClick={() => {
-          if (!playbackDisabled) onTogglePlayback();
-        }}
+      <TooltipHint
+        label={!playing && !playbackDisabled && range ? t('loopPlayTooltip') : playbackTooltip}
+        side="bottom"
+        suppressed={panelOpen}
       >
-        {loading ? (
-          <LoaderCircle className="score-playback-spinner" aria-hidden="true" size={17} />
-        ) : playing ? (
-          <Pause aria-hidden="true" size={17} fill="currentColor" strokeWidth={1.8} />
-        ) : (
-          <Play aria-hidden="true" size={17} fill="currentColor" strokeWidth={1.8} />
-        )}
-      </button>
-      <button
-        type="button"
-        className="score-feature-toggle score-loop-toggle"
-        aria-label={loopLabel}
-        aria-keyshortcuts="L"
-        aria-pressed={loop.active}
-        aria-disabled={!loop.enabled}
-        data-tooltip={
+        <button
+          type="button"
+          className="score-feature-toggle score-playback-toggle"
+          aria-label={playbackDisabled ? playbackTooltip : playbackLabel}
+          aria-pressed={playing}
+          aria-disabled={playbackDisabled}
+          onClick={() => {
+            if (!playbackDisabled) onTogglePlayback();
+          }}
+        >
+          {loading ? (
+            <LoaderCircle className="score-playback-spinner" aria-hidden="true" size={17} />
+          ) : playing ? (
+            <Pause aria-hidden="true" size={17} fill="currentColor" strokeWidth={1.8} />
+          ) : (
+            <Play aria-hidden="true" size={17} fill="currentColor" strokeWidth={1.8} />
+          )}
+        </button>
+      </TooltipHint>
+      <TooltipHint
+        label={
           loop.enabled
             ? loopStatus + ' (L)'
             : playbackDisabled
               ? playbackTooltip
               : t('measureRangeUnavailable')
         }
-        onClick={onToggleLoop}
+        side="bottom"
+        suppressed={panelOpen}
       >
-        <Repeat size={17} aria-hidden="true" />
-      </button>
+        <button
+          type="button"
+          className="score-feature-toggle score-loop-toggle"
+          aria-label={loopLabel}
+          aria-keyshortcuts="L"
+          aria-pressed={loop.active}
+          aria-disabled={!loop.enabled}
+          onClick={onToggleLoop}
+        >
+          <Repeat size={17} aria-hidden="true" />
+        </button>
+      </TooltipHint>
       <span role="status" className="score-loop-status">
         {loop.active ? (loop.anchor || !range ? loopHint : loopStatus) : ''}
       </span>
@@ -241,74 +248,87 @@ export function ScoreFeatureToolbar({
       <TempoControls
         tempo={tempo}
         disabled={editing || !playbackAvailable}
+        suppressTooltip={panelOpen}
         open={tempoOpen}
         onOpenChange={setTempoOpen}
       />
       {(annotationAvailable || editing) && (
-        <button
-          type="button"
-          className="score-feature-toggle score-annotation-toggle"
-          aria-label={label}
-          aria-pressed={annotationEnabled}
-          aria-disabled={editing}
-          data-tooltip={lockedTooltip ?? tooltip}
-          onClick={() => {
-            if (!editing) onToggleAnnotation();
-          }}
-        >
-          <SquareDashedMousePointer aria-hidden="true" size={17} strokeWidth={2.1} />
-        </button>
+        <TooltipHint label={lockedTooltip ?? tooltip} side="bottom" suppressed={panelOpen}>
+          <button
+            type="button"
+            className="score-feature-toggle score-annotation-toggle"
+            aria-label={label}
+            aria-pressed={annotationEnabled}
+            aria-disabled={editing}
+            onClick={() => {
+              if (!editing) onToggleAnnotation();
+            }}
+          >
+            <SquareDashedMousePointer aria-hidden="true" size={17} strokeWidth={2.1} />
+          </button>
+        </TooltipHint>
       )}
       {(drawingAvailable || editing) &&
         (['pen', 'eraser'] as const).map((mode) => {
           const Icon = mode === 'pen' ? Pencil : Eraser;
           const label = mode === 'pen' ? t('drawingPen') : t('drawingEraser');
           return (
-            <button
+            <TooltipHint
               key={mode}
-              ref={sizingMode === mode ? activeTool : undefined}
-              type="button"
-              className="score-feature-toggle"
-              aria-label={label}
-              aria-pressed={sizingMode === mode}
-              aria-disabled={editing}
-              data-tooltip={
+              label={
                 lockedTooltip ??
                 (sizingMode ? undefined : `${label} (${mode === 'pen' ? 'D' : 'R'})`)
               }
-              onClick={() => {
-                if (!editing) onDrawingMode(drawingMode === mode ? null : mode);
-              }}
+              side="bottom"
+              suppressed={panelOpen}
             >
-              <Icon aria-hidden="true" size={17} />
-            </button>
+              <button
+                ref={sizingMode === mode ? activeTool : undefined}
+                type="button"
+                className="score-feature-toggle"
+                aria-label={label}
+                aria-pressed={sizingMode === mode}
+                aria-disabled={editing}
+                onClick={() => {
+                  if (!editing) onDrawingMode(drawingMode === mode ? null : mode);
+                }}
+              >
+                <Icon aria-hidden="true" size={17} />
+              </button>
+            </TooltipHint>
           );
         })}
-      <button
-        ref={fullscreenButtonRef}
-        type="button"
-        className="score-feature-toggle score-fullscreen-toggle"
-        aria-label={fullscreen ? t('exitFullscreen') : t('fullscreenAction')}
-        aria-pressed={fullscreen}
-        data-tooltip={fullscreen ? t('exitFullscreen') : t('fullscreenAction')}
-        onClick={onToggleFullscreen}
+      <TooltipHint
+        label={fullscreen ? t('exitFullscreen') : t('fullscreenAction')}
+        side="bottom"
+        suppressed={panelOpen}
       >
-        {fullscreen ? (
-          <Minimize2 aria-hidden="true" size={17} strokeWidth={2.1} />
-        ) : (
-          <Maximize2 aria-hidden="true" size={17} strokeWidth={2.1} />
-        )}
-      </button>
-      {onRestoreVersion && (
         <button
+          ref={fullscreenButtonRef}
           type="button"
-          className="score-feature-toggle score-restore-toggle"
-          aria-label={t('restoreVersion')}
-          data-tooltip={t('restoreVersion')}
-          onClick={onRestoreVersion}
+          className="score-feature-toggle score-fullscreen-toggle"
+          aria-label={fullscreen ? t('exitFullscreen') : t('fullscreenAction')}
+          aria-pressed={fullscreen}
+          onClick={onToggleFullscreen}
         >
-          <RotateCcw aria-hidden="true" size={17} strokeWidth={2.1} />
+          {fullscreen ? (
+            <Minimize2 aria-hidden="true" size={17} strokeWidth={2.1} />
+          ) : (
+            <Maximize2 aria-hidden="true" size={17} strokeWidth={2.1} />
+          )}
         </button>
+      </TooltipHint>
+      {onRestoreVersion && (
+        <TooltipHint label={t('restoreVersion')} side="bottom" suppressed={panelOpen}>
+          <button
+            type="button"
+            className="score-feature-toggle score-restore-toggle"
+            aria-label={t('restoreVersion')}
+            onClick={onRestoreVersion}
+          >
+            <RotateCcw aria-hidden="true" size={17} strokeWidth={2.1} />
+          </button>
+        </TooltipHint>
       )}
       {!tempoOpen && sizingMode && drawingAvailable && (
         <div ref={drawingPanel} className="score-drawing-options">
@@ -332,18 +352,19 @@ export function ScoreFeatureToolbar({
               ))}
             </div>
             {sizingMode === 'pen' && showStylusOnly && (
-              <button
-                type="button"
-                className="score-stylus-only"
-                aria-label={t('drawingStylusOnly')}
-                title={t('drawingStylusOnly')}
-                aria-pressed={stylusOnly}
-                onClick={() => onStylusOnly(!stylusOnly)}
-              >
-                <Hand aria-hidden="true" size={18}>
-                  {stylusOnly && <path d="M2 2l20 20" />}
-                </Hand>
-              </button>
+              <TooltipHint label={t('drawingStylusOnly')} side="bottom">
+                <button
+                  type="button"
+                  className="score-stylus-only"
+                  aria-label={t('drawingStylusOnly')}
+                  aria-pressed={stylusOnly}
+                  onClick={() => onStylusOnly(!stylusOnly)}
+                >
+                  <Hand aria-hidden="true" size={18}>
+                    {stylusOnly && <path d="M2 2l20 20" />}
+                  </Hand>
+                </button>
+              </TooltipHint>
             )}
           </div>
           {sizingMode === 'pen' && (

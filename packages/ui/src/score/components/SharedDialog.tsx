@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { useId, useRef } from 'react';
 
 import { Button } from '../../components/ui/button.tsx';
+import { TooltipHint } from '../../components/ui/tooltip.tsx';
 import { useI18n } from '../../i18n.tsx';
 import { cancelDialog, closeDialog } from '../../lib/dialog.ts';
 import { registerDialogFallback } from '../../polyfills.ts';
@@ -31,23 +32,24 @@ export function SharedDialog({
 
   return (
     <>
-      <Button
-        type="button"
-        variant="ghost"
-        size="icon"
-        className={triggerClassName}
-        aria-label={triggerLabel}
-        data-tooltip={triggerLabel}
-        onClick={() => {
-          const element = dialog.current;
-          if (!element || element.open) return;
-          registerDialogFallback(element);
-          element.showModal();
-          onOpen?.();
-        }}
-      >
-        {triggerIcon}
-      </Button>
+      <TooltipHint label={triggerLabel} side="bottom">
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          className={triggerClassName}
+          aria-label={triggerLabel}
+          onClick={() => {
+            const element = dialog.current;
+            if (!element || element.open) return;
+            registerDialogFallback(element);
+            element.showModal();
+            onOpen?.();
+          }}
+        >
+          {triggerIcon}
+        </Button>
+      </TooltipHint>
       <dialog
         ref={dialog}
         className={['shared-dialog', className].filter(Boolean).join(' ')}

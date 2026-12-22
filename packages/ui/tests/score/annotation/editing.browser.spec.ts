@@ -257,21 +257,16 @@ test('annotation mode draws a single group and supports hover, edit and delete',
   expect(runtime.selections.get(firstId)?.targets).toEqual([]);
 
   await pin.hover();
-  const tooltip = page.getByRole('tooltip');
+  const tooltip = page.locator('.ui-tooltip-content.score-annotation-pin-tooltip');
+  await expect(tooltip).toHaveRole('tooltip');
+  await expect(tooltip).toHaveText('这里要改弱一点');
   await expect(tooltip).toHaveCSS('opacity', '1');
-  const arrow = await tooltip.evaluate((node) => {
-    const tooltipStyle = getComputedStyle(node);
-    const arrowStyle = getComputedStyle(node, '::after');
-    return {
-      backgroundColor: tooltipStyle.backgroundColor,
-      borderTopColor: arrowStyle.borderTopColor,
-      borderTopWidth: arrowStyle.borderTopWidth,
-      content: arrowStyle.content,
-    };
-  });
-  expect(arrow.content).toBe('""');
-  expect(arrow.borderTopWidth).toBe('6px');
-  expect(arrow.borderTopColor).toBe(arrow.backgroundColor);
+  const arrow = tooltip.locator('.ui-tooltip-arrow');
+  await expect(arrow).toBeVisible();
+  await expect(arrow).toHaveCSS(
+    'fill',
+    await tooltip.evaluate((node) => getComputedStyle(node).backgroundColor),
+  );
   await pin.click();
   await expect(page.getByRole('textbox', { name: '标注' })).toHaveValue('这里要改弱一点');
   await page.getByRole('textbox', { name: '标注' }).fill('改成渐弱');
@@ -396,9 +391,7 @@ test('the bottom badge summarizes annotations and clears them', async ({ context
   const clear = page.getByRole('button', { name: '清除标注' });
   await expect(clear).toHaveAttribute('data-tooltip', '清除标注');
   await clear.hover();
-  await expect
-    .poll(() => clear.evaluate((node) => getComputedStyle(node, '::after').opacity))
-    .toBe('1');
+  await expect(page.getByRole('tooltip', { name: '清除标注' })).toBeVisible();
   await clear.click();
   await expect(badge).toHaveCount(0);
   await expect(page.locator('.annotation-box')).toHaveCount(0);

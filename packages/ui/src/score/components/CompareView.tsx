@@ -3,6 +3,7 @@ import { ChevronDown, ChevronLeft, ChevronRight, RotateCcw } from 'lucide-react'
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 
 import { Button } from '../../components/ui/button.tsx';
+import { TooltipHint } from '../../components/ui/tooltip.tsx';
 import type { RenderReference } from '../../generated/protocol.ts';
 import { useI18n, type MessageKey } from '../../i18n.tsx';
 import { messages } from '../../i18n/messages.ts';
@@ -257,45 +258,46 @@ export function ComparisonNavigation({ session }: { session: ComparisonSession }
     .join(' · ');
   return (
     <div className="comparison-actions" role="group" aria-label={t('compareTitle')}>
-      <Button
-        variant="ghost"
-        size="icon"
-        aria-label={t('previousChange')}
-        title={t('previousChange')}
-        disabled={!active}
-        onClick={() => setPosition(active - 1)}
-      >
-        <ChevronLeft size={18} />
-      </Button>
-      <span
-        className="change-progress"
-        style={{ inlineSize: `calc(${String(count).length * 2}ch + 1.25em)` }}
-        aria-live="polite"
-        title={t('changeCount', { count })}
-      >
-        {active + 1} / {count}
-      </span>
-      <Button
-        variant="ghost"
-        size="icon"
-        aria-label={t('nextChange')}
-        title={t('nextChange')}
-        disabled={active + 1 >= count}
-        onClick={() => setPosition(active + 1)}
-      >
-        <ChevronRight size={18} />
-      </Button>
-      <Button
-        variant="ghost"
-        size="icon"
-        aria-label={t('realignScores')}
-        title={t('realignScores')}
-        onClick={reset}
-      >
-        <RotateCcw size={16} />
-      </Button>
+      <TooltipHint label={t('previousChange')} side="bottom">
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label={t('previousChange')}
+          disabled={!active}
+          onClick={() => setPosition(active - 1)}
+        >
+          <ChevronLeft size={18} />
+        </Button>
+      </TooltipHint>
+      <TooltipHint label={t('changeCount', { count })} side="bottom">
+        <span
+          className="change-progress"
+          style={{ inlineSize: `calc(${String(count).length * 2}ch + 1.25em)` }}
+          aria-live="polite"
+        >
+          {active + 1} / {count}
+        </span>
+      </TooltipHint>
+      <TooltipHint label={t('nextChange')} side="bottom">
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label={t('nextChange')}
+          disabled={active + 1 >= count}
+          onClick={() => setPosition(active + 1)}
+        >
+          <ChevronRight size={18} />
+        </Button>
+      </TooltipHint>
+      <TooltipHint label={t('realignScores')} side="bottom">
+        <Button variant="ghost" size="icon" aria-label={t('realignScores')} onClick={reset}>
+          <RotateCcw size={16} />
+        </Button>
+      </TooltipHint>
       <span className="change-location" data-kind={target.kind} aria-live="polite">
-        <span title={description}>{description}</span>
+        <TooltipHint label={description} side="bottom">
+          <span>{description}</span>
+        </TooltipHint>
       </span>
     </div>
   );

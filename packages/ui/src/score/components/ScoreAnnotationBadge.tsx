@@ -1,6 +1,7 @@
 import { Check, Copy, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
+import { TooltipHint } from '../../components/ui/tooltip.tsx';
 import { useI18n } from '../../i18n.tsx';
 import { copyText } from '../utils/clipboard.ts';
 
@@ -28,27 +29,28 @@ export function ScoreAnnotationBadge({
     <div className="score-annotation-badge" role="status" aria-live="polite">
       <span className="score-annotation-badge-text">{summary}</span>
       <span className="score-annotation-badge-copy-wrap">
-        <button
-          type="button"
-          className="score-annotation-badge-action"
-          aria-label={t('copyAnnotationCommand')}
-          data-tooltip={t('copyAnnotationCommand')}
-          onClick={async () => {
-            try {
-              await copyText(t('annotationCommand', { title: documentTitle }));
-              setCopyStatus({ kind: 'success' });
-            } catch {
-              setCopyStatus({ kind: 'error' });
-            }
-          }}
-        >
-          {copyStatus?.kind === 'success' ? (
-            <Check aria-hidden="true" size={14} strokeWidth={2.3} />
-          ) : (
-            <Copy aria-hidden="true" size={14} strokeWidth={2.3} />
-          )}
-        </button>
-        <span className="score-annotation-copy-status" role="status">
+        <TooltipHint label={t('copyAnnotationCommand')} suppressed={!!copyStatus}>
+          <button
+            type="button"
+            className="score-annotation-badge-action"
+            aria-label={t('copyAnnotationCommand')}
+            onClick={async () => {
+              try {
+                await copyText(t('annotationCommand', { title: documentTitle }));
+                setCopyStatus({ kind: 'success' });
+              } catch {
+                setCopyStatus({ kind: 'error' });
+              }
+            }}
+          >
+            {copyStatus?.kind === 'success' ? (
+              <Check aria-hidden="true" size={14} strokeWidth={2.3} />
+            ) : (
+              <Copy aria-hidden="true" size={14} strokeWidth={2.3} />
+            )}
+          </button>
+        </TooltipHint>
+        <span className="ui-tooltip-content score-annotation-copy-status" role="status">
           {copyStatus?.kind === 'success'
             ? t('annotationCommandCopied')
             : copyStatus?.kind === 'error'
@@ -56,15 +58,16 @@ export function ScoreAnnotationBadge({
               : ''}
         </span>
       </span>
-      <button
-        type="button"
-        className="score-annotation-badge-action score-annotation-badge-clear"
-        aria-label={t('clearAnnotations')}
-        data-tooltip={t('clearAnnotations')}
-        onClick={onClear}
-      >
-        <X aria-hidden="true" size={14} strokeWidth={2.3} />
-      </button>
+      <TooltipHint label={t('clearAnnotations')}>
+        <button
+          type="button"
+          className="score-annotation-badge-action score-annotation-badge-clear"
+          aria-label={t('clearAnnotations')}
+          onClick={onClear}
+        >
+          <X aria-hidden="true" size={14} strokeWidth={2.3} />
+        </button>
+      </TooltipHint>
     </div>
   );
 }

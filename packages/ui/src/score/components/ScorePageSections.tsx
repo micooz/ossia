@@ -3,7 +3,9 @@ import { FileMusic, MoreHorizontal, X } from 'lucide-react';
 import { useLayoutEffect, useRef, useState } from 'react';
 import type { ReactNode, RefObject } from 'react';
 
+import { lanScoreUrl } from '../../components/ScoreQrPanel.tsx';
 import { Button } from '../../components/ui/button.tsx';
+import { TooltipHint, TooltipHintsDisabled } from '../../components/ui/tooltip.tsx';
 import type {
   DocumentState,
   EditFocus,
@@ -115,6 +117,14 @@ export function ScorePageHeader({
     };
   }, []);
   const [overflowOpen, setOverflowOpen] = useState(false);
+  const [qrOpen, setQrOpen] = useState(false);
+  const qrUrl = lanScoreUrl(
+    webBaseUrl,
+    doc && !notFound && !compareVersion ? doc.documentId : null,
+  );
+  useLayoutEffect(() => {
+    if (!qrUrl) setQrOpen(false);
+  }, [qrUrl]);
   const compactVersion = rightWidth < 72;
   const versionLabelWidth = 104;
   const actionWidth = 36;
@@ -163,7 +173,7 @@ export function ScorePageHeader({
             drawing={drawing}
             documentId={doc.documentId}
           />,
-          <ScoreQrCode key="qr" webBaseUrl={webBaseUrl} documentId={doc.documentId} />,
+          <ScoreQrCode key="qr" url={qrUrl} open={qrOpen} onOpenChange={setQrOpen} />,
           <ScoreSettingsDialog
             key="settings"
             api={api}
@@ -187,10 +197,7 @@ export function ScorePageHeader({
             onSelect={onSelectDocument}
           />
         ) : (
-          <span
-            className="topbar-title topbar-title-static"
-            title={notFound ? undefined : doc?.title}
-          >
+          <span className="topbar-title topbar-title-static">
             {notFound ? t('scoreNotFoundTitle') : (doc?.title ?? '')}
           </span>
         )}
@@ -208,24 +215,27 @@ export function ScorePageHeader({
         {compareVersion ? (
           <>
             {comparison.data?.partial && comparison.count > 0 && (
-              <span role="status" className="comparison-partial" title={t('partialComparison')}>
-                {t('partialComparison')}
-              </span>
+              <TooltipHint label={t('partialComparison')} side="bottom">
+                <span role="status" className="comparison-partial">
+                  {t('partialComparison')}
+                </span>
+              </TooltipHint>
             )}
-            <Button
-              variant="ghost"
-              size="sm"
-              className="exit-comparison"
-              aria-label={t('exitCompare')}
-              title={t('exitCompare')}
-              onClick={() => onCompare(null)}
-            >
-              <X size={16} />
-              <span>{t('exitCompare')}</span>
-            </Button>
+            <TooltipHint label={t('exitCompare')} side="bottom">
+              <Button
+                variant="ghost"
+                size="sm"
+                className="exit-comparison"
+                aria-label={t('exitCompare')}
+                onClick={() => onCompare(null)}
+              >
+                <X size={16} />
+                <span>{t('exitCompare')}</span>
+              </Button>
+            </TooltipHint>
           </>
         ) : (
-          <>
+          <TooltipHintsDisabled value={qrOpen || (hasOverflow && overflowOpen)}>
             {!compactVersion && versionControl}
             {actions.slice(0, visibleActions)}
             {hasOverflow && (
@@ -260,7 +270,7 @@ export function ScorePageHeader({
                 </Popover.Portal>
               </Popover.Root>
             )}
-          </>
+          </TooltipHintsDisabled>
         )}
       </div>
     </header>

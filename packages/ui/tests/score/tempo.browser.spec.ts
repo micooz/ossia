@@ -33,20 +33,41 @@ test('tempo controls keep keyboard focus without outlines', async ({ context }) 
   await expect(trigger).toHaveCSS('outline-style', 'none');
 });
 
+test('toolbar tips leave metronome and loop shortcuts available', async ({ context }) => {
+  const { page } = await pageWithPlayback(context, practiceScore());
+  const tempo = page.locator('.tempo-trigger');
+  await tempo.hover();
+  await expect(page.getByRole('tooltip', { name: '速度与节拍器（M）' })).toBeVisible();
+  await page.keyboard.press('m');
+  await expect(tempo).toHaveAttribute('data-clicking', 'true');
+  const loop = page.locator('.score-loop-toggle');
+  await loop.hover();
+  await expect(page.getByRole('tooltip', { name: /循环播放/ })).toBeVisible();
+  await page.keyboard.press('l');
+  await expect(loop).toHaveAttribute('aria-pressed', 'true');
+  await page.mouse.move(10, 100);
+  await page.keyboard.press('Escape');
+  await expect(loop).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.getByRole('tooltip')).toBeHidden();
+});
+
 test('toolbar hints stay hidden until the tempo panel closes', async ({ context }) => {
   const { page } = await pageWithPlayback(context, practiceScore());
   const play = page.locator('.score-playback-toggle');
-  const hint = () => play.evaluate((button) => getComputedStyle(button, '::after').display);
+  const hint = page.getByRole('tooltip');
   const trigger = page.locator('.tempo-trigger');
   await trigger.hover();
   await expect(trigger).toHaveAttribute('data-tooltip', '速度与节拍器（M）');
   await trigger.click();
   await play.hover();
   await expect(page.locator('.tempo-panel')).toBeVisible();
-  expect(await hint()).toBe('none');
+  await expect(hint).toBeHidden();
   await page.keyboard.press('Escape');
   await expect(page.locator('.tempo-panel')).toBeHidden();
-  expect(await hint()).not.toBe('none');
+  await play.hover();
+  await expect(
+    page.getByRole('tooltip', { name: (await play.getAttribute('data-tooltip'))! }),
+  ).toBeVisible();
 });
 
 test('drawing panels suppress neighboring hints and tempo switches have hover padding', async ({
@@ -58,9 +79,7 @@ test('drawing panels suppress neighboring hints and tempo switches have hover pa
     await page.getByRole('button', { name, exact: true }).click();
     await expect(page.locator('.score-drawing-options')).toBeVisible();
     await play.hover();
-    expect(await play.evaluate((button) => getComputedStyle(button, '::after').display)).toBe(
-      'none',
-    );
+    await expect(page.getByRole('tooltip')).toBeHidden();
   }
   await page.keyboard.press('Escape');
   await page.locator('.tempo-trigger').click();

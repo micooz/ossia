@@ -11,6 +11,7 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from '../../components/ui/dropdown-menu.tsx';
+import { TooltipHint } from '../../components/ui/tooltip.tsx';
 import { describe } from '../../errors.ts';
 import type { DocumentSummary } from '../../generated/protocol.ts';
 import { useI18n } from '../../i18n.tsx';
@@ -98,26 +99,27 @@ export function ScoreTitleMenu({
         }}
       >
         <DropdownMenuTrigger asChild>
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            className="score-title-trigger score-selector-trigger"
-            aria-label={`${t('chooseScore')}: ${title}`}
-            title={title}
-          >
-            <ScrollText
-              className="score-title-menu-icon score-selector-menu-icon"
-              aria-hidden="true"
-              size={17}
-            />
-            <span className="topbar-title score-title-label score-selector-label">{title}</span>
-            <ChevronDown
-              className="score-title-chevron score-selector-chevron"
-              aria-hidden="true"
-              size={15}
-            />
-          </Button>
+          <TooltipHint label={title} side="bottom" suppressed={open}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="score-title-trigger score-selector-trigger"
+              aria-label={`${t('chooseScore')}: ${title}`}
+            >
+              <ScrollText
+                className="score-title-menu-icon score-selector-menu-icon"
+                aria-hidden="true"
+                size={17}
+              />
+              <span className="topbar-title score-title-label score-selector-label">{title}</span>
+              <ChevronDown
+                className="score-title-chevron score-selector-chevron"
+                aria-hidden="true"
+                size={15}
+              />
+            </Button>
+          </TooltipHint>
         </DropdownMenuTrigger>
         <DropdownMenuContent
           align="start"
@@ -176,9 +178,10 @@ export function ScoreTitleMenu({
                   key={document.documentId}
                   ref={document.documentId === documentId ? selectedItemRef : undefined}
                   value={document.documentId}
-                  title={document.title}
                 >
-                  <span className="ui-menu-item-title">{document.title}</span>
+                  <TooltipHint label={document.title} side="right">
+                    <span className="ui-menu-item-title">{document.title}</span>
+                  </TooltipHint>
                 </DropdownMenuRadioItem>
               ))}
             </DropdownMenuRadioGroup>
