@@ -67,7 +67,7 @@
 .tempo-transport,
 .tempo-stepper,
 .tempo-presets,
-.tempo-click {
+.tempo-volume {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -159,6 +159,7 @@
 }
 .tempo-presets {
   gap: 3px;
+  margin-bottom: 8px;
 }
 .tempo-presets button {
   flex: 1;
@@ -186,7 +187,8 @@
     margin-bottom: 6px;
   }
   .tempo-presets {
-    margin-top: 8px;
+    /* Touch browsers can redirect taps near the volume rail to a preset. */
+    margin-block: 8px 16px;
   }
   .tempo-stepper button,
   .tempo-presets button {
@@ -287,16 +289,16 @@
   color: var(--ink);
   min-block-size: 32px;
 }
-.tempo-click {
+.tempo-volume {
   gap: 12px;
   color: var(--topbar-muted);
   padding: 0 2px;
   margin-top: 2px;
 }
-.tempo-click .tempo-rail {
+.tempo-volume .tempo-rail {
   flex: 1;
 }
-.tempo-click .tempo-track span {
+.tempo-volume .tempo-track span {
   background: var(--topbar-muted);
 }
 .tempo-panel .tempo-start {

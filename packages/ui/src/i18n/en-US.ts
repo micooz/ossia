@@ -332,6 +332,7 @@ export const enUS = {
   tempoTitle: 'Playback speed',
   tempoOriginal: 'Original',
   metronome: 'Metronome',
+  scoreVolume: 'Score volume',
   metronomeVolume: 'Metronome volume',
   tempoDown: 'Slower',
   tempoUp: 'Faster',

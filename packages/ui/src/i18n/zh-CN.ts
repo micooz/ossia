@@ -313,6 +313,7 @@ export const zhCN: Record<MessageKey, string> = {
   tempoTitle: '播放速度',
   tempoOriginal: '原速',
   metronome: '节拍器',
+  scoreVolume: '乐谱音量',
   metronomeVolume: '节拍器音量',
   tempoDown: '减慢',
   tempoUp: '加快',

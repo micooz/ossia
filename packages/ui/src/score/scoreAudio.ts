@@ -123,6 +123,7 @@ function contextConstructor() {
 export class ScoreAudio {
   private loaded: AudioState | null = null;
   private loading: Promise<AudioState> | null = null;
+  private volumeGain = 1;
   private banks = new Map<SampleInstrument, Bank>();
   private buffers = new LruCache<string, AudioBuffer>(
     256,
@@ -137,6 +138,24 @@ export class ScoreAudio {
   // Lookahead visits attacks in score order without consuming sounding takes.
   private upcoming: Rotations = new Map();
   private generation = 0;
+
+  /** Apply the score's volume to playback and auditions without touching the click. */
+  setVolume(percent: number) {
+    this.volumeGain = percent / 100;
+    if (!this.loaded) return;
+    const { master, context } = this.loaded;
+    const gain = master.gain;
+    const now = context.currentTime;
+    const current = gain.value;
+    gain.cancelScheduledValues(now);
+    // Smooth live changes, but start the next note at the selected level when idle.
+    if (this.voices.size && context.state === 'running') {
+      gain.setValueAtTime(current, now);
+      gain.linearRampToValueAtTime(this.volumeGain, now + 0.005);
+    } else {
+      gain.setValueAtTime(this.volumeGain, now);
+    }
+  }
 
   /** The desktop may have installed, disabled or removed a sound while away. */
   invalidateCatalog() {
@@ -154,6 +173,7 @@ export class ScoreAudio {
         this.loading = null;
       });
       this.loaded = await this.loading;
+      this.loaded.master.gain.value = this.volumeGain;
     } else if (
       language &&
       instruments.some((id) => id !== 'piano') &&

@@ -104,6 +104,24 @@ function Adjust({
   );
 }
 
+function VolumeControl({
+  label,
+  value,
+  change,
+}: {
+  label: string;
+  value: number;
+  change: (value: number) => void;
+}) {
+  const Icon = value === 0 ? VolumeX : value > 50 ? Volume2 : Volume1;
+  return (
+    <div className="tempo-volume">
+      <Icon size={16} aria-hidden="true" />
+      <Rail label={label} value={value} min={0} max={100} change={change} />
+    </div>
+  );
+}
+
 function SpeedPanel({ tempo }: { tempo: Tempo }) {
   const { t } = useI18n();
   const percent = Math.round(tempo.rate * 100);
@@ -117,6 +135,11 @@ function SpeedPanel({ tempo }: { tempo: Tempo }) {
           </button>
         ))}
       </div>
+      <VolumeControl
+        label={t('scoreVolume')}
+        value={tempo.scoreVolume}
+        change={tempo.changeScoreVolume}
+      />
     </>
   );
 }
@@ -125,7 +148,6 @@ function ClickPanel({ tempo }: { tempo: Tempo }) {
   const { t } = useI18n();
   const { beat, clicking, volume, linked, bpm } = tempo;
   if (!beat) return <div className="tempo-missing">{t('tempoMissing')}</div>;
-  const Volume = volume === 0 ? VolumeX : volume > 50 ? Volume2 : Volume1;
   const meter = beat.dotted ? beat.count * 3 + '/8' : beat.count + '/' + beat.denominator;
   return (
     <>
@@ -172,16 +194,7 @@ function ClickPanel({ tempo }: { tempo: Tempo }) {
         {t('tempoVisual')}
         <span aria-hidden="true" />
       </button>
-      <div className="tempo-click">
-        <Volume size={16} aria-hidden="true" />
-        <Rail
-          label={t('metronomeVolume')}
-          value={volume}
-          min={0}
-          max={100}
-          change={tempo.changeVolume}
-        />
-      </div>
+      <VolumeControl label={t('metronomeVolume')} value={volume} change={tempo.changeVolume} />
     </>
   );
 }

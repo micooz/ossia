@@ -149,6 +149,7 @@ test('tempo preferences survive reload and version changes without starting the 
   const { page } = await pageWithPlayback(context, practiceScore());
   const trigger = page.getByRole('button', { name: '速度与节拍器' });
   const volume = page.getByRole('slider', { name: '节拍器音量' });
+  const scoreVolume = page.getByRole('slider', { name: '乐谱音量' });
   const percent = page.getByRole('textbox', { name: '速度百分比' });
   const bpm = page.getByRole('textbox', { name: '每分钟拍数' });
   const follow = page.getByRole('switch', { name: '跟随乐谱速度' });
@@ -160,6 +161,7 @@ test('tempo preferences survive reload and version changes without starting the 
   await bpm.fill('83');
   await bpm.press('Enter');
   await volume.press('ArrowRight');
+  await scoreVolume.press('Home');
   await page.locator('.tempo-start').click();
   await expect(trigger).toHaveAttribute('data-clicking', 'true');
   const checkSaved = async () => {
@@ -169,6 +171,7 @@ test('tempo preferences survive reload and version changes without starting the 
     await expect(bpm).toHaveValue('83');
     await expect(follow).not.toBeChecked();
     await expect(volume).toHaveAttribute('aria-valuenow', '51');
+    await expect(scoreVolume).toHaveAttribute('aria-valuetext', '0%');
     await expect(visual).toBeChecked();
   };
   await page.reload();
@@ -183,6 +186,8 @@ test('tempo preferences survive reload and version changes without starting the 
   await expect(percent).toHaveValue('100');
   await expect(follow).toBeChecked();
   await expect(volume).toHaveAttribute('aria-valuenow', '50');
+  await expect(scoreVolume).toHaveAttribute('aria-valuetext', '100%');
+  await scoreVolume.press('ArrowLeft');
   await expect(visual).not.toBeChecked();
   await page.getByRole('button', { name: '50%' }).click();
   await page.goto('/scores?documentId=' + firstId);
@@ -192,6 +197,50 @@ test('tempo preferences survive reload and version changes without starting the 
   await trigger.click();
   await expect(follow).toBeChecked();
   await expect(bpm).toHaveValue('90');
+});
+
+test('score volume changes a sustained note independently of the metronome', async ({
+  context,
+}) => {
+  const timeline = practiceScore();
+  timeline.notes = [{ ...timeline.notes[0]!, durationSeconds: 8 }];
+  const { page } = await pageWithPlayback(context, timeline);
+  const trigger = page.locator('.tempo-trigger');
+  const scoreVolume = page.getByRole('slider', { name: '乐谱音量' });
+  const clickVolume = page.getByRole('slider', { name: '节拍器音量' });
+  await trigger.click();
+  await scoreVolume.press('Home');
+  await page.locator('.tempo-start').click();
+  await page.keyboard.press('Escape');
+  await page.locator('.score-playback-toggle').click();
+  await expect(page.getByRole('button', { name: '暂停', exact: true })).toBeVisible();
+
+  const output = await page.evaluateHandle(async (path) => {
+    const { scoreAudio }: typeof import('../../src/score/scoreAudio.ts') = await import(path);
+    const { master, context } = await scoreAudio.load();
+    const analyser = context.createAnalyser();
+    master.connect(analyser);
+    return { master, analyser };
+  }, '/src/score/scoreAudio.ts');
+  const audible = () =>
+    output.evaluate(({ analyser }) => {
+      const samples = new Float32Array(analyser.fftSize);
+      analyser.getFloatTimeDomainData(samples);
+      return samples.some((sample) => sample !== 0);
+    });
+  expect(await output.evaluate(({ master }) => master.gain.value)).toBe(0);
+  await trigger.click();
+  await scoreVolume.press('End');
+  await expect.poll(audible).toBe(true);
+  await expect(clickVolume).toHaveAttribute('aria-valuetext', '50%');
+  await clickVolume.press('Home');
+  expect(await output.evaluate(({ master }) => master.gain.value)).toBe(1);
+  await clickVolume.press('End');
+  await scoreVolume.press('Home');
+  await expect.poll(audible).toBe(false);
+  await expect(trigger).toHaveAttribute('data-clicking', 'true');
+  await expect(clickVolume).toHaveAttribute('aria-valuetext', '100%');
+  await expect(page.getByRole('button', { name: '暂停', exact: true })).toBeVisible();
 });
 
 test('half speed keeps samples in tune and both clocks agree on attacks', async ({ context }) => {
@@ -431,6 +480,13 @@ test.describe('tablet tempo panel', () => {
     await expect(percent).toHaveValue('80');
     const rail = (await page.locator('.tempo-rail').first().boundingBox())!;
     await page.touchscreen.tap(rail.x + rail.width / 2, rail.y + rail.height / 2);
+    await expect(percent).toHaveValue('113');
+    const volume = (await page.locator('.tempo-volume .tempo-rail').first().boundingBox())!;
+    await page.touchscreen.tap(volume.x + volume.width / 2, volume.y + 2);
+    await expect(page.getByRole('slider', { name: '乐谱音量' })).toHaveAttribute(
+      'aria-valuetext',
+      '50%',
+    );
     await expect(percent).toHaveValue('113');
   });
 });

@@ -1,23 +1,34 @@
 /** Practice preferences shared by the versions of a score. Null BPM follows playback. */
 export interface TempoPreferences {
   rate: number;
+  scoreVolume: number;
   volume: number;
   bpm: number | null;
   accents: number[];
   visual: boolean;
 }
 
-const defaults: TempoPreferences = { rate: 1, volume: 50, bpm: null, accents: [0], visual: false };
+const defaultTempo: TempoPreferences = {
+  rate: 1,
+  scoreVolume: 100,
+  volume: 50,
+  bpm: null,
+  accents: [0],
+  visual: false,
+};
 const key = (documentId: string) => `ossia:tempo:v1:${documentId}`;
+
+function readVolume(value: unknown) {
+  return typeof value === 'number' && value >= 0 && value <= 100 ? value : undefined;
+}
 
 /** Keep transport state and score-derived meter out of persistent storage. */
 export function readTempo(documentId: string | undefined): TempoPreferences {
-  if (!documentId) return defaults;
+  if (!documentId) return defaultTempo;
   try {
     const data: unknown = JSON.parse(localStorage.getItem(key(documentId)) ?? 'null');
-    if (!data || typeof data !== 'object') return defaults;
+    if (!data || typeof data !== 'object') return defaultTempo;
     const rate = 'rate' in data ? data.rate : null;
-    const volume = 'volume' in data ? data.volume : null;
     const bpm = 'bpm' in data ? data.bpm : null;
     const accents = 'accents' in data ? data.accents : null;
     return {
@@ -25,13 +36,15 @@ export function readTempo(documentId: string | undefined): TempoPreferences {
       accents:
         Array.isArray(accents) && accents.every((n) => Number.isInteger(n) && n >= 0 && n < 255)
           ? accents
-          : defaults.accents,
-      rate: typeof rate === 'number' && rate >= 0.25 && rate <= 2 ? rate : defaults.rate,
-      volume: typeof volume === 'number' && volume >= 0 && volume <= 100 ? volume : defaults.volume,
+          : defaultTempo.accents,
+      rate: typeof rate === 'number' && rate >= 0.25 && rate <= 2 ? rate : defaultTempo.rate,
+      scoreVolume:
+        readVolume('scoreVolume' in data && data.scoreVolume) ?? defaultTempo.scoreVolume,
+      volume: readVolume('volume' in data && data.volume) ?? defaultTempo.volume,
       bpm: typeof bpm === 'number' && Number.isSafeInteger(bpm) && bpm > 0 ? bpm : null,
     };
   } catch {
-    return defaults;
+    return defaultTempo;
   }
 }
 

@@ -107,6 +107,7 @@ export function useScorePlayback(
   useEffect(() => {
     const saved = readTempo(documentId);
     rateRef.current = saved.rate;
+    scoreAudio.setVolume(saved.scoreVolume);
     setPreferences(saved);
   }, [documentId]);
 
@@ -958,6 +959,11 @@ export function useScorePlayback(
       pulse,
       visual: preferences.visual,
       toggleVisual: () => adjustPreferences({ visual: !preferences.visual }),
+      scoreVolume: preferences.scoreVolume,
+      changeScoreVolume: (value: number) => {
+        adjustPreferences({ scoreVolume: value });
+        scoreAudio.setVolume(value);
+      },
       volume,
       clicking,
       swing,
