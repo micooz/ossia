@@ -61,6 +61,40 @@ async function setScores(page: Page, next: ManagementScoreSummary[]) {
   }, scoresJson);
 }
 
+test('grid titles use the full row until actions appear on hover or keyboard focus', async ({
+  page,
+}) => {
+  await mockManagement(page, {
+    initialRuntime: true,
+    scores: [{ ...scores[0]!, title: 'Nocturne '.repeat(12) }],
+  });
+  await openScores(page);
+  const card = page.locator('.score-card');
+  const actions = card.locator('.score-card-actions');
+  const title = card.locator('.score-card-title');
+  await expect(actions).toHaveCSS('opacity', '0');
+  await expect(actions).toHaveCSS('pointer-events', 'none');
+  const before = (await title.boundingBox())!;
+  const row = (await card.locator('.score-card-info').boundingBox())!;
+  expect(before.width).toBeCloseTo(row.width - 2 * (before.x - row.x), 0);
+  await card.hover();
+  await expect(actions).toHaveCSS('opacity', '1');
+  await expect(actions.getByRole('button')).toHaveCount(1);
+  const hovered = (await title.boundingBox())!;
+  expect(hovered).toMatchObject({ x: before.x, y: before.y, height: before.height });
+  expect(hovered.width).toBeLessThan(before.width);
+  expect(hovered.x + hovered.width).toBeLessThan((await actions.boundingBox())!.x);
+  await title.click();
+  await page.mouse.move(0, 0);
+  await expect(actions).toHaveCSS('opacity', '0');
+  expect(await title.boundingBox()).toEqual(before);
+  await title.focus();
+  await page.keyboard.press('Tab');
+  await expect(actions.getByRole('button')).toBeFocused();
+  await expect(actions).toHaveCSS('opacity', '1');
+  expect(await title.boundingBox()).toEqual(hovered);
+});
+
 test('score state descriptions keep a consistent maximum width across fonts', async ({ page }) => {
   await page.setViewportSize({ width: 1600, height: 720 });
   await mockManagement(page, { initialRuntime: true });
@@ -349,31 +383,51 @@ test('archived scores restore or require a second click before permanent deletio
   await mockManagement(page, { initialRuntime: true, scores: scores.slice(0, 2) });
   await openScores(page);
 
+  const card = page.locator(`[data-score-id="${ALPHA}"]`);
+  const actions = card.locator('.score-card-actions');
   const archive = page.getByRole('button', { name: '归档 Nocturne A' });
-  await expect(archive).toHaveAttribute('data-tooltip', '归档');
+  await card.hover();
+  await archive.hover();
+  await expect(page.getByRole('tooltip', { name: '归档', exact: true })).toBeVisible();
+  const tip = page.locator('.ui-tooltip-content');
+  const arrow = tip.locator('.ui-tooltip-arrow');
+  await expect(arrow).toBeVisible();
+  await expect(tip).toHaveCSS('opacity', '1');
+  expect((await tip.boundingBox())!.height).toBeCloseTo(28, 0);
+  const buttonBox = (await archive.boundingBox())!;
+  for (const part of [tip, arrow]) {
+    const box = (await part.boundingBox())!;
+    expect(box.x + box.width / 2).toBeCloseTo(buttonBox.x + buttonBox.width / 2, 0);
+  }
   await archive.click();
   await expect(page.locator('.score-card-title')).toHaveText(['Nocturne B']);
   await page.getByRole('button', { name: '已归档' }).click();
   await expect(page.locator('.score-card-title')).toHaveText(['Nocturne A']);
   const restore = page.getByRole('button', { name: '恢复 Nocturne A' });
   await expect(restore).toHaveAttribute('data-tooltip', '恢复');
+  await expect(actions).toHaveCSS('opacity', '0');
+  await card.hover();
+  await expect(actions).toHaveCSS('opacity', '1');
+  await restore.hover();
+  await expect(page.getByRole('tooltip', { name: '恢复' })).toBeVisible();
   await restore.click();
   await expect(page.getByRole('heading', { name: '没有已归档的乐谱' })).toBeVisible();
 
   await page.getByRole('button', { name: '已归档' }).click();
-  await page.getByRole('button', { name: '归档 Nocturne A' }).click();
+  await card.hover();
+  await archive.click();
   await page.getByRole('button', { name: '已归档' }).click();
   const remove = page.getByRole('button', { name: '永久删除' });
   await expect(remove).toHaveAttribute('data-tooltip', '永久删除');
+  await card.hover();
   await remove.click();
   const confirm = page.getByRole('button', { name: '确认删除' });
   await expect(confirm).toBeVisible();
+  await card.hover();
   const color = await confirm.evaluate((element) => getComputedStyle(element).color);
   await confirm.hover();
   expect(await confirm.evaluate((element) => getComputedStyle(element).color)).toBe(color);
-  await expect
-    .poll(() => confirm.evaluate((element) => getComputedStyle(element, '::after').opacity))
-    .toBe('1');
+  await expect(page.getByRole('tooltip', { name: '永久删除' })).toBeVisible();
   await page.clock.fastForward(3_000);
   await expect(confirm).toBeVisible();
   await confirm.evaluate((button) => {
@@ -381,9 +435,12 @@ test('archived scores restore or require a second click before permanent deletio
     button.addEventListener('pointerdown', (event) => event.preventDefault(), { once: true });
   });
   await remove.click();
+  await page.mouse.move(0, 0);
+  await expect(actions).toHaveCSS('opacity', '1');
   await page.getByRole('heading', { name: '我的乐谱', exact: true }).click();
-  await expect(page.getByRole('button', { name: '永久删除' })).toBeVisible();
-  await page.getByRole('button', { name: '永久删除' }).click();
+  await expect(actions).toHaveCSS('opacity', '0');
+  await card.hover();
+  await remove.click();
   await page.evaluate(() =>
     (window as Window & { emitLanguage?: (language: string) => void }).emitLanguage?.('en-US'),
   );

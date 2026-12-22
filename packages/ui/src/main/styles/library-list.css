@@ -125,7 +125,7 @@
 
 .score-collection.is-list .score-card:hover .score-icon-button,
 .score-collection.is-list .score-card:focus-within .score-icon-button,
-.score-collection.is-list .score-delete-button.is-confirming {
+.score-collection.is-list .score-card-actions.is-active .score-icon-button {
   opacity: 1;
 }
 

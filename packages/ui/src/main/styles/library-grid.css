@@ -339,7 +339,29 @@ button.score-card-title:hover {
   display: flex;
   flex: none;
   align-items: center;
-  gap: 2px;
+}
+
+@media (hover: hover) {
+  .score-collection.is-grid .score-card-info {
+    position: relative;
+  }
+
+  /* Older WebKit ignores the :has() branch and keeps all focused cards accessible. */
+  .score-collection.is-grid
+    .score-card:not(:hover):is(:not(:focus-within), :not(:has(:focus-visible)))
+    .score-card-actions:not(.is-active) {
+    position: absolute;
+    inset-inline-end: 2px;
+    opacity: 0;
+    pointer-events: none;
+    transition: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .score-collection.is-grid .score-card-actions {
+    transition: opacity 120ms ease;
+  }
 }
 
 .score-icon-button {
@@ -359,37 +381,6 @@ button.score-card-title:hover {
   transition:
     background-color 120ms ease,
     border-color 120ms ease;
-}
-
-.score-icon-button[data-tooltip]::after {
-  content: attr(data-tooltip);
-  position: absolute;
-  inset-block-end: calc(100% + 8px);
-  inset-inline-end: 0;
-  z-index: 20;
-  inline-size: max-content;
-  padding: 6px 10px;
-  border-radius: 6px;
-  background: var(--text);
-  color: var(--surface);
-  font:
-    500 12px/1.35 -apple-system,
-    BlinkMacSystemFont,
-    'Segoe UI',
-    'PingFang SC',
-    sans-serif;
-  opacity: 0;
-  pointer-events: none;
-  transform: translateY(3px);
-  transition:
-    opacity 120ms ease,
-    transform 120ms ease;
-}
-
-.score-icon-button[data-tooltip]:hover::after,
-.score-icon-button[data-tooltip]:focus-visible::after {
-  opacity: 1;
-  transform: translateY(0);
 }
 
 .score-icon-button:hover:not(:disabled) {

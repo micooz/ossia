@@ -13,6 +13,7 @@ import {
 import { useEffect, useState } from 'react';
 
 import type { ToastKind } from '../../components/Toast.tsx';
+import { TooltipProvider } from '../../components/ui/tooltip.tsx';
 import { describe } from '../../errors.ts';
 import type { ManagementScorePage, ManagementScoreSummary } from '../../generated/protocol.ts';
 import { useI18n } from '../../i18n.tsx';
@@ -471,26 +472,28 @@ export function MyScoresPage({
         </div>
       ) : (
         <div className={`score-collection is-${layout}`}>
-          {visibleScores.map((score) => (
-            <ScoreCard
-              key={score.documentId}
-              score={score}
-              highlighted={highlight === score.documentId}
-              navigableOnly={browser}
-              archived={archived}
-              timeMetric={sort.metric}
-              preview={previews.view(score)}
-              busy={busyIds.has(score.documentId) || openingId === score.documentId}
-              confirmingDelete={confirmingDelete === score.documentId}
-              onVisible={previews.request}
-              onOpen={(item) => void openScore(item)}
-              onArchive={(item) => void archiveScore(item)}
-              onRestore={(item) => void restoreScore(item)}
-              onDelete={(item) => void deleteScore(item)}
-              onCancelDelete={() => setConfirmingDelete(null)}
-              onRetryPreview={previews.retry}
-            />
-          ))}
+          <TooltipProvider delayDuration={150}>
+            {visibleScores.map((score) => (
+              <ScoreCard
+                key={score.documentId}
+                score={score}
+                highlighted={highlight === score.documentId}
+                navigableOnly={browser}
+                archived={archived}
+                timeMetric={sort.metric}
+                preview={previews.view(score)}
+                busy={busyIds.has(score.documentId) || openingId === score.documentId}
+                confirmingDelete={confirmingDelete === score.documentId}
+                onVisible={previews.request}
+                onOpen={(item) => void openScore(item)}
+                onArchive={(item) => void archiveScore(item)}
+                onRestore={(item) => void restoreScore(item)}
+                onDelete={(item) => void deleteScore(item)}
+                onCancelDelete={() => setConfirmingDelete(null)}
+                onRetryPreview={previews.retry}
+              />
+            ))}
+          </TooltipProvider>
         </div>
       )}
     </section>

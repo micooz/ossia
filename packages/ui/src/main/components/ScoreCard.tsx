@@ -1,6 +1,7 @@
 import { Archive, FileMusic, LoaderCircle, RotateCcw, Trash2 } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 
+import { TooltipHint } from '../../components/ui/tooltip.tsx';
 import type { ManagementScoreSummary } from '../../generated/protocol.ts';
 import { useI18n } from '../../i18n.tsx';
 import type { ScorePreviewView } from '../hooks/useScorePreviews.ts';
@@ -194,58 +195,61 @@ export function ScoreCard({
           <p className="score-card-time">{timeText}</p>
         </div>
         {!navigableOnly && (
-          <div className="score-card-actions">
+          <div className={`score-card-actions${confirmingDelete ? ' is-active' : ''}`}>
             {archived ? (
               <>
+                <TooltipHint label={t('restore')}>
+                  <button
+                    className="score-icon-button"
+                    type="button"
+                    aria-label={t('restoreScore', { title })}
+                    disabled={busy}
+                    onClick={() => onRestore(score)}
+                  >
+                    {busy ? (
+                      <LoaderCircle className="spinner" aria-hidden="true" />
+                    ) : (
+                      <RotateCcw aria-hidden="true" />
+                    )}
+                  </button>
+                </TooltipHint>
+                <TooltipHint label={t('deletePermanently')}>
+                  <button
+                    ref={deleteButton}
+                    className={`score-icon-button score-delete-button${confirmingDelete ? ' is-confirming' : ''}`}
+                    type="button"
+                    aria-label={t(confirmingDelete ? 'confirmDelete' : 'deletePermanently', {
+                      title,
+                    })}
+                    disabled={busy}
+                    onBlur={onCancelDelete}
+                    onClick={() => onDelete(score)}
+                  >
+                    {busy ? (
+                      <LoaderCircle className="spinner" aria-hidden="true" />
+                    ) : (
+                      <Trash2 aria-hidden="true" />
+                    )}
+                    {confirmingDelete && <span>{t('confirmShort')}</span>}
+                  </button>
+                </TooltipHint>
+              </>
+            ) : (
+              <TooltipHint label={t('archive')}>
                 <button
                   className="score-icon-button"
                   type="button"
-                  aria-label={t('restoreScore', { title })}
-                  data-tooltip={t('restore')}
+                  aria-label={t('archiveScore', { title })}
                   disabled={busy}
-                  onClick={() => onRestore(score)}
+                  onClick={() => onArchive(score)}
                 >
                   {busy ? (
                     <LoaderCircle className="spinner" aria-hidden="true" />
                   ) : (
-                    <RotateCcw aria-hidden="true" />
+                    <Archive aria-hidden="true" />
                   )}
                 </button>
-                <button
-                  ref={deleteButton}
-                  className={`score-icon-button score-delete-button${confirmingDelete ? ' is-confirming' : ''}`}
-                  type="button"
-                  aria-label={t(confirmingDelete ? 'confirmDelete' : 'deletePermanently', {
-                    title,
-                  })}
-                  data-tooltip={t('deletePermanently')}
-                  disabled={busy}
-                  onBlur={onCancelDelete}
-                  onClick={() => onDelete(score)}
-                >
-                  {busy ? (
-                    <LoaderCircle className="spinner" aria-hidden="true" />
-                  ) : (
-                    <Trash2 aria-hidden="true" />
-                  )}
-                  {confirmingDelete && <span>{t('confirmShort')}</span>}
-                </button>
-              </>
-            ) : (
-              <button
-                className="score-icon-button"
-                type="button"
-                aria-label={t('archiveScore', { title })}
-                data-tooltip={t('archive')}
-                disabled={busy}
-                onClick={() => onArchive(score)}
-              >
-                {busy ? (
-                  <LoaderCircle className="spinner" aria-hidden="true" />
-                ) : (
-                  <Archive aria-hidden="true" />
-                )}
-              </button>
+              </TooltipHint>
             )}
           </div>
         )}
