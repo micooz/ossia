@@ -29,7 +29,7 @@ interface ScoreCardProps {
   onDelete: (score: ManagementScoreSummary) => void;
   onCancelDelete: () => void;
   onRetryPreview: (score: ManagementScoreSummary) => void;
-  navigableOnly?: boolean;
+  canManage: boolean;
   highlighted?: boolean;
 }
 
@@ -48,13 +48,13 @@ export function ScoreCard({
   onDelete,
   onCancelDelete,
   onRetryPreview,
-  navigableOnly = false,
+  canManage,
   highlighted = false,
 }: ScoreCardProps) {
   const { language, t } = useI18n();
   const root = useRef<HTMLElement>(null);
   const deleteButton = useRef<HTMLButtonElement>(null);
-  const qrUrl = archived || navigableOnly ? null : lanScoreUrl(lanBaseUrl, score.documentId);
+  const qrUrl = archived ? null : lanScoreUrl(lanBaseUrl, score.documentId);
   const [qrOpen, setQrOpen] = useState(false);
 
   useEffect(() => {
@@ -209,7 +209,7 @@ export function ScoreCard({
           )}
           <p className="score-card-time">{timeText}</p>
         </div>
-        {!navigableOnly && (
+        {(canManage || qrUrl) && (
           <div className={`score-card-actions${confirmingDelete || qrOpen ? ' is-active' : ''}`}>
             {qrUrl && (
               // Keep the QR hover grace area from suppressing the adjacent archive tooltip.
@@ -246,7 +246,7 @@ export function ScoreCard({
                 </Tooltip>
               </TooltipProvider>
             )}
-            {archived ? (
+            {!canManage ? null : archived ? (
               <>
                 <TooltipHint label={t('restore')}>
                   <button

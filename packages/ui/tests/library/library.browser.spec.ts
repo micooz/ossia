@@ -19,6 +19,92 @@ const scores = [
   },
 ];
 
+test.beforeEach(async ({ page }) => {
+  await page.route('**/api/v1/library/instance', (route) =>
+    route.fulfill({ json: { instanceId: 'local', webBaseUrl: 'http://localhost:3212' } }),
+  );
+});
+
+test.describe('library QR previews', () => {
+  const origin = 'http://192.168.1.20:3212';
+  test.beforeEach(async ({ page }) => {
+    await page.route('**/api/v1/library/instance', (route) =>
+      route.fulfill({ json: { instanceId: 'local', webBaseUrl: origin } }),
+    );
+    await page.route('**/api/v1/library/scores?*', (route) =>
+      route.fulfill({ json: { items: scores, total: 2, offset: 0, nextOffset: null } }),
+    );
+    await page.route('**/api/v1/library/scores/*/preview', (route) =>
+      route.fulfill({ json: { state: 'missing' } }),
+    );
+    await page.goto('/');
+  });
+
+  test('only QR actions appear and link to the selected score in both layouts', async ({
+    page,
+  }) => {
+    const cards = page.locator('.score-card');
+    const triggers = page.getByRole('button', { name: '二维码' });
+    const code = page.locator('[data-qr-url]');
+    await expect(triggers).toHaveCount(2);
+    await expect(page.locator('.score-card-actions button')).toHaveCount(2);
+    await cards.first().hover();
+    await triggers.first().hover();
+    await expect(code).toHaveAttribute('data-qr-url', `${origin}/scores?documentId=${second}`);
+    await code.click();
+    await expect(page).toHaveURL('/');
+    await page.mouse.move(0, 0, { steps: 12 });
+    await expect(code).toHaveCount(0);
+    await page.getByRole('button', { name: '列表' }).click();
+    await triggers.last().focus();
+    await expect(code).toHaveAttribute('data-qr-url', `${origin}/scores?documentId=${first}`);
+    await page.keyboard.press('Escape');
+    await expect(code).toHaveCount(0);
+  });
+
+  test('an open QR follows address changes and closes on loopback', async ({ page }) => {
+    await page.locator('.score-card').first().hover();
+    await page.getByRole('button', { name: '二维码' }).first().hover();
+    const code = page.locator('[data-qr-url]');
+    await expect(code).toBeVisible();
+    let webBaseUrl = 'http://10.0.0.4:3212';
+    await page.route('**/api/v1/library/instance', (route) =>
+      route.fulfill({ json: { instanceId: 'local', webBaseUrl } }),
+    );
+    await expect(code).toHaveAttribute('data-qr-url', `${webBaseUrl}/scores?documentId=${second}`);
+    webBaseUrl = 'http://127.0.0.1:3212';
+    await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+    await expect(code).toHaveCount(0);
+    await expect(page.locator('.score-card-actions')).toHaveCount(0);
+  });
+
+  test('an unavailable instance hides stale QR links without blocking navigation', async ({
+    page,
+  }) => {
+    await expect(page.getByRole('button', { name: '二维码' })).toHaveCount(2);
+    await page.route('**/api/v1/library/instance', (route) => route.fulfill({ status: 503 }));
+    await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+    await expect(page.locator('.score-card-actions')).toHaveCount(0);
+    await page.route('**/scores?*', (route) => route.fulfill({ body: 'score destination' }));
+    await page.getByRole('button', { name: '打开 Alpha' }).first().click();
+    await expect(page).toHaveURL(`/scores?documentId=${first}`);
+  });
+
+  test.describe('touch screens', () => {
+    test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
+    test('QR is visible without hovering and dismisses on an outside tap', async ({ page }) => {
+      const card = page.locator('.score-card').first();
+      const code = page.locator('[data-qr-url]');
+      await expect(card.locator('.score-card-actions')).toHaveCSS('opacity', '1');
+      await card.getByRole('button', { name: '二维码' }).tap();
+      await expect(code).toBeInViewport({ ratio: 1 });
+      await page.getByRole('heading', { name: '我的乐谱' }).tap();
+      await expect(code).toHaveCount(0);
+      await expect(page).toHaveURL('/');
+    });
+  });
+});
+
 test('library browses paginated scores with previews, search, sorting and layout', async ({
   page,
 }) => {
@@ -107,14 +193,14 @@ test('library grid fits more scores on wider screens and keeps filtered cards th
 });
 
 test('library shows errors and retries, including empty results', async ({ page }) => {
-  let attempts = 0;
+  let available = false;
   await page.route('**/api/v1/library/scores?*', async (route) => {
-    attempts += 1;
-    if (attempts === 1) await route.fulfill({ status: 500 });
+    if (!available) await route.fulfill({ status: 500 });
     else await route.fulfill({ json: { items: [], total: 0, offset: 0, nextOffset: null } });
   });
   await page.goto('/');
   await expect(page.getByText('无法读取乐谱列表')).toBeVisible();
+  available = true;
   await page.getByRole('button', { name: '重试' }).click();
   await expect(page.getByText('还没有乐谱')).toBeVisible();
 });

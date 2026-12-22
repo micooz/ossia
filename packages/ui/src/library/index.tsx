@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 
 import { ToastRegion, useToasts } from '../components/Toast.tsx';
+import type { RuntimeInfo } from '../generated/protocol.ts';
 import '../polyfills.ts';
 import { I18nProvider, matchSystemLanguage, translate } from '../i18n.tsx';
 import { MyScoresPage } from '../main/components/MyScoresPage.tsx';
@@ -18,18 +19,39 @@ document.title = `${translate(language, 'myScores')} - ${translate(language, 'ap
 
 function Library() {
   const [instance, setInstance] = useState<string | null>(null);
+  const [lanBaseUrl, setLanBaseUrl] = useState<string | null>(null);
   const { toasts, show, dismiss } = useToasts();
   const copy = useScoreCopy(false, instance, window.location.origin, show);
   useEffect(() => {
-    const refresh = () =>
-      void fetch('/api/v1/library/instance', { cache: 'no-store' })
-        .then(async (response) => {
-          if (response.ok) setInstance((await response.json()).instanceId);
-        })
-        .catch(() => setInstance(null));
-    refresh();
+    const controller = new AbortController();
+    let pending = false;
+    async function refresh() {
+      if (pending || document.hidden) return;
+      pending = true;
+      try {
+        const response = await fetch('/api/v1/library/instance', {
+          cache: 'no-store',
+          signal: controller.signal,
+        });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const info: Pick<RuntimeInfo, 'instanceId' | 'webBaseUrl'> = await response.json();
+        setInstance(info.instanceId);
+        setLanBaseUrl(info.webBaseUrl);
+      } catch {
+        // Hide stale links without interrupting a score copy on a transient failure.
+        setLanBaseUrl(null);
+      } finally {
+        pending = false;
+      }
+    }
+    void refresh();
+    const timer = window.setInterval(refresh, 2000);
     window.addEventListener('focus', refresh);
-    return () => window.removeEventListener('focus', refresh);
+    return () => {
+      controller.abort();
+      window.clearInterval(timer);
+      window.removeEventListener('focus', refresh);
+    };
   }, []);
   return (
     <>
@@ -39,6 +61,7 @@ function Library() {
           native={false}
           runtimeRunning
           runtimeInstanceId={instance}
+          lanBaseUrl={lanBaseUrl}
           copiedId={copy.copied}
           startingService={false}
           notify={show}

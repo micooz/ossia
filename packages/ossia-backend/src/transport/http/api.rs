@@ -262,7 +262,10 @@ pub(super) async fn api(
             }
 
             ("GET", ["library", "instance"]) => {
-                json!({"instanceId":runtime.local_info.instance_id})
+                json!({
+                    "instanceId": runtime.local_info.instance_id,
+                    "webBaseUrl": runtime.web_access().base_url,
+                })
             }
             ("GET", ["library", "scores"]) => {
                 value(runtime.management_scores(pagination.clone())?)?

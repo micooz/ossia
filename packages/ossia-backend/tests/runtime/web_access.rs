@@ -134,6 +134,18 @@ async fn lan_change_updates_running_server() {
     let app = http::router(runtime.clone(), None, None);
     let server = tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
     let client = reqwest::Client::new();
+    let library_instance = || async {
+        client
+            .get(format!("http://127.0.0.1:{port}/api/v1/library/instance"))
+            .send()
+            .await
+            .unwrap()
+            .error_for_status()
+            .unwrap()
+            .json::<serde_json::Value>()
+            .await
+            .unwrap()
+    };
     let request = |host, origin| {
         client
             .get(format!("http://127.0.0.1:{port}/api/v1/status"))
@@ -178,6 +190,10 @@ async fn lan_change_updates_running_server() {
         .await
         .unwrap();
     assert_eq!(status.runtime.web_base_url, updated.web_base_url);
+    assert_eq!(
+        library_instance().await,
+        json!({"instanceId": instance, "webBaseUrl": updated.web_base_url})
+    );
     assert_eq!(request(old, new).await.unwrap().status(), 403);
     assert_eq!(request(new, old).await.unwrap().status(), 403);
     refresh_lan(&runtime, &mut discovery, port, None, &[])
@@ -186,6 +202,10 @@ async fn lan_change_updates_running_server() {
     assert_eq!(
         runtime.info().web_base_url,
         format!("http://localhost:{port}")
+    );
+    assert_eq!(
+        library_instance().await["webBaseUrl"],
+        runtime.info().web_base_url
     );
     assert_eq!(request(new, new).await.unwrap().status(), 403);
     assert_eq!(

@@ -480,7 +480,7 @@ export function MyScoresPage({
                 key={score.documentId}
                 score={score}
                 highlighted={highlight === score.documentId}
-                navigableOnly={browser}
+                canManage={!browser}
                 lanBaseUrl={lanBaseUrl}
                 archived={archived}
                 timeMetric={sort.metric}
