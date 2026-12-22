@@ -1,5 +1,19 @@
 [
   {
+    "id": "ledger-unisons",
+    "source": "ledger-unisons.ly",
+    "origin": "Piano voices with ledger lines and tied and untied unisons",
+    "selection": { "measures": 9, "staves": 2 },
+    "checks": [
+      { "kind": "mapped", "time": 2, "pitch": 83, "needle": "b'1", "continuation": "b4", "duration": 2.5 },
+      { "kind": "mapped", "time": 6, "pitch": 36, "needle": "bis,,2" },
+      { "kind": "playhead", "time": 10.5, "pitch": 37, "needle": "cis8" },
+      { "kind": "mapped", "time": 13, "pitch": 64, "needle": "e ~", "continuation": "e2", "duration": 2 },
+      { "kind": "mapped", "time": 13, "pitch": 64, "needle": "c''2 e", "offset": 5, "duration": 1 },
+      { "kind": "forward", "from": 0, "to": 18 }
+    ]
+  },
+  {
     "id": "hidden-staves",
     "source": "hidden-staves.ly",
     "origin": "Ensemble with silent staves hidden after the first system",

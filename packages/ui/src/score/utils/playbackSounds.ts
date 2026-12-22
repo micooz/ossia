@@ -1,5 +1,6 @@
 import { sampleOverrides } from '../../generated/protocol.ts';
 import type {
+  PlaybackNote,
   PlaybackNoteGroup,
   SampleInstrument,
   ScorePlayback,
@@ -22,6 +23,35 @@ export function playbackInstrument(
   return override && compatibleBanks(instrument).includes(override) ? override : instrument;
 }
 
+function auditionNote(timeline: ScorePlayback, member: PlaybackNoteGroup, pitch: number) {
+  const { startSeconds: start, durationSeconds: duration } = member;
+  if (start === null) return;
+  let first: PlaybackNote | undefined;
+  for (const note of timeline.notes) {
+    if (note.partId !== member.partId) continue;
+    if (note.ornamentAnchor) {
+      if (
+        member.elementIds.includes(note.ornamentAnchor) &&
+        note.startSeconds >= start - SIMULTANEOUS_ONSET_SECONDS &&
+        note.startSeconds <= start + (duration ?? 0) + SIMULTANEOUS_ONSET_SECONDS
+      )
+        return note;
+      continue;
+    }
+    if (note.pitch !== pitch || Math.abs(note.startSeconds - start) > SIMULTANEOUS_ONSET_SECONDS)
+      continue;
+    // Same-part unisons can have different releases and velocities.
+    if (
+      duration === null ||
+      Math.abs(note.durationSeconds - duration) <= SIMULTANEOUS_ONSET_SECONDS
+    )
+      return note;
+    // Sustain can extend the performed duration beyond the written release.
+    first ??= note;
+  }
+  return first;
+}
+
 /** Match each printed note to its own attack, including velocity and sound identity. */
 export function auditionAttacks(
   timeline: ScorePlayback | null,
@@ -30,21 +60,7 @@ export function auditionAttacks(
 ) {
   return auditionSounds(members).flatMap((member) =>
     member.pitches.map((pitch) => {
-      const note = timeline?.notes.find((candidate) => {
-        const start = member.startSeconds;
-        if (candidate.partId !== member.partId || start === null) return false;
-        if (candidate.ornamentAnchor) {
-          return (
-            member.elementIds.includes(candidate.ornamentAnchor) &&
-            candidate.startSeconds >= start - 0.001 &&
-            candidate.startSeconds <= start + (member.durationSeconds ?? 0) + 0.001
-          );
-        }
-        return (
-          candidate.pitch === pitch &&
-          Math.abs(candidate.startSeconds - start) <= SIMULTANEOUS_ONSET_SECONDS
-        );
-      });
+      const note = timeline ? auditionNote(timeline, member, pitch) : undefined;
       const instrument =
         note?.instrument ??
         timeline?.parts.find((part) => part.id === member.partId)?.instrument ??

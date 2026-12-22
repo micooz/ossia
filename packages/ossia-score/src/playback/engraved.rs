@@ -6,6 +6,7 @@ use std::collections::{HashMap, HashSet};
 struct Head<'a> {
     id: &'a str,
     note: &'a EngravedNote,
+    written_ticks: Option<u64>,
     staff: Option<usize>,
     voice: Option<&'a str>,
 }
@@ -189,7 +190,21 @@ pub(super) fn note_groups(
         .iter()
         .flat_map(|page| &page.objects)
         .filter(|object| !object.hit_only)
-        .filter_map(|object| Some((object.graphic_id.as_deref()?, object.note.as_ref()?)))
+        .filter_map(|object| {
+            let note = object.note.as_ref()?;
+            let length = object.timing.and_then(|timing| {
+                if note.grace_numerator != 0 {
+                    return None;
+                }
+                moment_ticks(
+                    timing.duration_numerator.into(),
+                    timing.duration_denominator,
+                    ppqn,
+                )
+                .filter(|&ticks| ticks > 0)
+            });
+            Some((object.graphic_id.as_deref()?, (note, length)))
+        })
         .collect::<HashMap<_, _>>();
     let heads = pages
         .iter()
@@ -212,8 +227,8 @@ pub(super) fn note_groups(
                 .iter()
                 .filter_map(|id| objects.get(id.as_str()))
                 .collect::<Vec<_>>();
-            let note = **notes.first()?;
-            if notes.iter().any(|other| {
+            let (note, length) = **notes.first()?;
+            if notes.iter().any(|(other, _)| {
                 other.pitch != note.pitch
                     || tick(other, ppqn, midi_origin) != tick(note, ppqn, midi_origin)
             }) {
@@ -222,6 +237,7 @@ pub(super) fn note_groups(
             Some(Head {
                 id: element_id,
                 note,
+                written_ticks: length.filter(|_| notes.iter().all(|(_, ticks)| *ticks == length)),
                 staff: element.region.staff_index,
                 voice: element.region.voice.as_deref(),
             })
@@ -250,11 +266,27 @@ pub(super) fn note_groups(
         .map(|head| (head.id, head))
         .collect::<HashMap<_, _>>();
     let mut continuations = HashSet::new();
+    let mut tied_lengths = HashMap::new();
     for mut chain in super::groups::tied_note_chains(pages) {
         if chain.iter().any(|id| !by_id.contains_key(id.as_str())) {
+            tied_lengths.extend(chain.into_iter().map(|id| (id, None)));
             continue;
         }
         chain.sort_by_key(|id| tick(by_id[id.as_str()].note, ppqn, midi_origin));
+        // A tied attack lasts through its last head. Never match just the
+        // first segment to a shorter unison if the chain is incomplete.
+        let first = &chain[0];
+        let start = tick(by_id[first.as_str()].note, ppqn, midi_origin);
+        let length = start.and_then(|start| {
+            chain.iter().try_fold(0u64, |elapsed, id| {
+                let head = by_id[id.as_str()];
+                if tick(head.note, ppqn, midi_origin)? != start.checked_add(elapsed)? {
+                    return None;
+                }
+                elapsed.checked_add(head.written_ticks?)
+            })
+        });
+        tied_lengths.insert(first.clone(), length);
         continuations.extend(chain.into_iter().skip(1));
     }
     let mut offsets = HashMap::<(Option<usize>, Option<&str>), HashSet<i16>>::new();
@@ -325,14 +357,24 @@ pub(super) fn note_groups(
             continue;
         };
         let start = seconds_at(note.time, ppqn, midi);
-        // Unison performers can have different releases; their shared pitch and
-        // attack are certain even when this head's performer is unresolved.
+        // Distinguish simultaneous releases only when MIDI confirms the
+        // complete written duration. Keep an unresolved performer anonymous.
         let duration_seconds = note
             .playback_duration()
             .filter(|duration| {
                 matching
                     .iter()
                     .all(|(_, other)| other.playback_duration() == Some(*duration))
+            })
+            .or_else(|| {
+                let written = tied_lengths
+                    .get(head.id)
+                    .copied()
+                    .unwrap_or(head.written_ticks)?;
+                matching
+                    .iter()
+                    .any(|(_, other)| other.playback_duration() == Some(written))
+                    .then_some(written)
             })
             .map(|duration| seconds_at(note.time + duration, ppqn, midi) - start);
         // Accurate groups can already join notation and TAB for one source note.

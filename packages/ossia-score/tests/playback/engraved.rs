@@ -327,3 +327,90 @@ fn silent_lead_in_offsets_heads_without_adding_written_beats() {
     );
     assert_eq!(midi_origin(&index, &layout, 384), 480);
 }
+
+#[test]
+fn same_part_unisons_use_only_confirmed_engraved_releases() {
+    let (index, mut layout, pages, mut midi) = fixture(&[60, 62, 60, 62]);
+    for note in midi.tracks[0].notes.iter_mut().skip(2) {
+        note.duration = Some(240);
+    }
+    for (i, object) in layout.pages[0].objects.iter_mut().enumerate() {
+        object.timing = Some(crate::EngravedTiming {
+            numerator: i as i64,
+            denominator: 4,
+            duration_numerator: 1,
+            duration_denominator: if i == 0 { 8 } else { 16 },
+            dots: 0,
+        });
+    }
+    let mut groups = Vec::new();
+    note_groups(
+        &index,
+        &layout,
+        &pages,
+        &midi,
+        480,
+        &HashMap::new(),
+        &mut groups,
+    );
+    groups.sort_by_key(|g| g.pitches[0]);
+    assert_eq!(groups[0].duration_seconds, Some(0.25));
+    assert_eq!(groups[1].duration_seconds, None);
+}
+
+#[test]
+fn a_tied_unison_never_uses_just_the_first_segments_release() {
+    let (index, mut layout, mut pages, mut midi) = fixture(&[60, 62, 60]);
+    midi.tracks[0].notes.remove(1);
+    midi.tracks[0].notes[1].duration = Some(960);
+    midi.tempos.push(crate::MidiTempo {
+        tick: 480,
+        microseconds_per_quarter: 1_000_000,
+    });
+    let objects = &mut layout.pages[0].objects;
+    objects[1].note.as_mut().unwrap().pitch = 72.;
+    for (i, object) in objects.iter_mut().enumerate() {
+        object.timing = Some(crate::EngravedTiming {
+            numerator: i as i64,
+            denominator: 4,
+            duration_numerator: 1,
+            duration_denominator: 4,
+            dots: 0,
+        });
+    }
+    let elements = &mut pages[0].elements;
+    let mut tie = elements[0].clone();
+    tie.region.target = SelectionTarget::Element {
+        element_id: "tie".into(),
+    };
+    tie.region.element_kind = Some("Tie".into());
+    let targets = vec![
+        elements[0].region.target.clone(),
+        elements[1].region.target.clone(),
+        tie.region.target.clone(),
+    ];
+    for head in elements.iter_mut() {
+        head.linked_targets.clone_from(&targets);
+    }
+    elements.push(tie);
+    for (missing, expected) in [("none", Some(1.5)), ("timing", None), ("head", None)] {
+        if missing == "timing" {
+            layout.pages[0].objects[1].timing = None;
+        }
+        if missing == "head" {
+            layout.pages[0].objects[1].note = None;
+        }
+        let mut groups = Vec::new();
+        note_groups(
+            &index,
+            &layout,
+            &pages,
+            &midi,
+            480,
+            &HashMap::new(),
+            &mut groups,
+        );
+        assert_eq!(groups.len(), 1);
+        assert_eq!(groups[0].duration_seconds, expected, "{missing}");
+    }
+}

@@ -1,5 +1,10 @@
 [
   {
+    "id": "ledger-unisons",
+    "reason": "Ledger lines above and below the grand staff and independent unison releases",
+    "ranges": [[0, 18]]
+  },
+  {
     "id": "hidden-staves",
     "reason": "Follow the original voices across systems with different visible staves",
     "ranges": [[0, 12]]
