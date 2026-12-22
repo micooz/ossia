@@ -1,4 +1,5 @@
-.score-qr-panel {
+.score-qr-panel,
+.ui-tooltip-content.score-qr-panel {
   z-index: 60;
   inline-size: min(17rem, calc(100vw - 1.5rem));
   display: grid;
@@ -6,15 +7,34 @@
   padding: 1rem;
   border: 0;
   border-radius: 14px;
-  background: var(--paper);
-  color: var(--ink);
+  background: var(--paper, var(--surface));
+  color: var(--ink, var(--text));
   box-shadow: 0 20px 52px rgb(15 18 28 / 22%);
   outline: none;
-  transform-origin: var(--radix-popover-content-transform-origin);
+  transform-origin: var(
+    --radix-popover-content-transform-origin,
+    var(--radix-tooltip-content-transform-origin)
+  );
+}
+.ui-tooltip-content.score-qr-panel {
+  inline-size: min(216px, calc(100vw - 1.5rem));
+  gap: 4px;
+  padding: 8px 8px 12px;
+  border-radius: 12px;
+}
+.ui-tooltip-content.score-qr-panel .score-qr-panel-code {
+  margin: 14px 14px 0;
+  overflow: hidden;
+  padding: 2px;
+}
+.ui-tooltip-content.score-qr-panel p {
+  font-size: 11px;
+  font-weight: 400;
+  text-wrap: balance;
 }
 .score-qr-panel p {
   margin: 0;
-  color: var(--ink-soft);
+  color: var(--ink-soft, var(--muted));
   font-size: 0.8rem;
   line-height: 1.5;
   text-align: center;
@@ -31,4 +51,7 @@
   inline-size: 100%;
   max-inline-size: 192px;
   block-size: auto;
+}
+.score-qr-panel .ui-tooltip-arrow {
+  fill: var(--surface);
 }

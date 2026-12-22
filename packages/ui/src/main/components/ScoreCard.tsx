@@ -1,7 +1,14 @@
-import { Archive, FileMusic, LoaderCircle, RotateCcw, Trash2 } from 'lucide-react';
-import { useEffect, useRef } from 'react';
+import { Archive, FileMusic, LoaderCircle, QrCode, RotateCcw, Trash2 } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 
-import { TooltipHint } from '../../components/ui/tooltip.tsx';
+import { lanScoreUrl, ScoreQrPanel } from '../../components/ScoreQrPanel.tsx';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipHint,
+  TooltipProvider,
+  TooltipTrigger,
+} from '../../components/ui/tooltip.tsx';
 import type { ManagementScoreSummary } from '../../generated/protocol.ts';
 import { useI18n } from '../../i18n.tsx';
 import type { ScorePreviewView } from '../hooks/useScorePreviews.ts';
@@ -9,6 +16,7 @@ import { friendlyScoreTime, type ScoreSortMetric } from '../utils/scoreLibrary.t
 
 interface ScoreCardProps {
   score: ManagementScoreSummary;
+  lanBaseUrl: string | null;
   archived: boolean;
   timeMetric: ScoreSortMetric;
   preview: ScorePreviewView;
@@ -27,6 +35,7 @@ interface ScoreCardProps {
 
 export function ScoreCard({
   score,
+  lanBaseUrl,
   archived,
   timeMetric,
   preview,
@@ -45,6 +54,12 @@ export function ScoreCard({
   const { language, t } = useI18n();
   const root = useRef<HTMLElement>(null);
   const deleteButton = useRef<HTMLButtonElement>(null);
+  const qrUrl = archived || navigableOnly ? null : lanScoreUrl(lanBaseUrl, score.documentId);
+  const [qrOpen, setQrOpen] = useState(false);
+
+  useEffect(() => {
+    if (!qrUrl) setQrOpen(false);
+  }, [qrUrl]);
 
   useEffect(() => {
     if (!confirmingDelete) return;
@@ -195,7 +210,42 @@ export function ScoreCard({
           <p className="score-card-time">{timeText}</p>
         </div>
         {!navigableOnly && (
-          <div className={`score-card-actions${confirmingDelete ? ' is-active' : ''}`}>
+          <div className={`score-card-actions${confirmingDelete || qrOpen ? ' is-active' : ''}`}>
+            {qrUrl && (
+              // Keep the QR hover grace area from suppressing the adjacent archive tooltip.
+              <TooltipProvider delayDuration={150}>
+                <Tooltip open={qrOpen} onOpenChange={setQrOpen}>
+                  <TooltipTrigger asChild>
+                    <button
+                      type="button"
+                      className="score-icon-button"
+                      aria-label={t('qrCodeAction')}
+                      disabled={busy}
+                      onPointerDown={(event) => {
+                        // Keep the hover preview open without moving keyboard focus.
+                        if (event.pointerType === 'mouse') event.preventDefault();
+                      }}
+                      onClick={(event) => {
+                        // Touch devices open the same preview without a hover event.
+                        event.preventDefault();
+                        setQrOpen(true);
+                      }}
+                    >
+                      <QrCode aria-hidden="true" />
+                    </button>
+                  </TooltipTrigger>
+                  <TooltipContent
+                    className="score-qr-panel"
+                    aria-label={t('qrCodeLabel', { url: qrUrl })}
+                    collisionPadding={12}
+                    onMouseDown={(event) => event.stopPropagation()}
+                    onClick={(event) => event.stopPropagation()}
+                  >
+                    <ScoreQrPanel url={qrUrl} />
+                  </TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
+            )}
             {archived ? (
               <>
                 <TooltipHint label={t('restore')}>
@@ -241,6 +291,7 @@ export function ScoreCard({
                   type="button"
                   aria-label={t('archiveScore', { title })}
                   disabled={busy}
+                  onPointerEnter={() => setQrOpen(false)}
                   onClick={() => onArchive(score)}
                 >
                   {busy ? (

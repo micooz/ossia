@@ -343,6 +343,7 @@ export function installManagementBridge(raw: string, createModels: typeof create
     openedLinks?: string[];
     emitLanguage?: (language: string) => void;
     emitRuntimeStarted?: () => Promise<void>;
+    setWebBaseUrl?: (url: string) => void;
     setScores?: (scores: ManagementScoreSummary[]) => void;
     setScorePreview?: (documentId: string, outcome: ManagementScorePreview) => void;
     finishAgentDetection?: () => void;
@@ -373,6 +374,9 @@ export function installManagementBridge(raw: string, createModels: typeof create
     const snapshot = await internals.invoke('management_start');
     const handler = eventHandlers.get('runtime-started');
     if (handler) callbacks.get(handler)?.({ event: 'runtime-started', id: 1, payload: snapshot });
+  };
+  ownWindow.setWebBaseUrl = (url) => {
+    if (status.runtime) status.runtime.webBaseUrl = url;
   };
   ownWindow.managementCommands = commands;
   ownWindow.confirmedVersions = confirmedVersions;

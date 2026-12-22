@@ -25,6 +25,7 @@ export function managementData({
   opencode = false,
   pi = false,
   initialRuntime = false,
+  lanAccess = false,
   scores = [],
   archivedScores = [],
   previewStates = {},
@@ -61,6 +62,7 @@ export function managementData({
     version?: string;
   }>;
   initialRuntime?: boolean;
+  lanAccess?: boolean;
   scores?: ManagementScoreSummary[];
   archivedScores?: ManagementScoreSummary[];
   previewStates?: Record<string, ManagementScorePreview>;
@@ -83,7 +85,7 @@ export function managementData({
     trayClickActionEditable: true,
     storageCacheLimit: 'gib1',
     storageAutoCleanup: true,
-    lanAccess: false,
+    lanAccess,
     allowLanScoreCopy: false,
     autoDownload: true,
     updateChannel: 'stable',

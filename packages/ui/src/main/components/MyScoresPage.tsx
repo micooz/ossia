@@ -37,6 +37,7 @@ import '../../components/ui/ui.css';
 interface MyScoresPageProps {
   browser?: boolean;
   copiedId?: string | null;
+  lanBaseUrl?: string | null;
   native: boolean;
   runtimeRunning: boolean;
   runtimeInstanceId: string | null;
@@ -110,6 +111,7 @@ function SortArrows({ direction }: { direction: ScoreSort['direction'] | null })
 export function MyScoresPage({
   browser = false,
   copiedId,
+  lanBaseUrl = null,
   native,
   runtimeRunning,
   runtimeInstanceId,
@@ -479,6 +481,7 @@ export function MyScoresPage({
                 score={score}
                 highlighted={highlight === score.documentId}
                 navigableOnly={browser}
+                lanBaseUrl={lanBaseUrl}
                 archived={archived}
                 timeMetric={sort.metric}
                 preview={previews.view(score)}

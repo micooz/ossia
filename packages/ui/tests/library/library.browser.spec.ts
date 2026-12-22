@@ -46,6 +46,7 @@ test('library browses paginated scores with previews, search, sorting and layout
   await expect(page.locator('.score-card-title')).toHaveText(['Beta', 'Alpha']);
   await expect(page.locator('.score-preview-image')).toHaveCount(2);
   await expect(page.getByRole('button', { name: '已归档' })).toHaveCount(0);
+  await expect(page.locator('.score-card-actions')).toHaveCount(0);
   await page.getByRole('button', { name: '列表' }).click();
   await page.getByRole('button', { name: '按创建时间排序' }).click();
   await page.getByRole('button', { name: '创建时间：从新到旧' }).click();

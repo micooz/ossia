@@ -903,6 +903,7 @@ export function MainContent({ native, preferences, setPreferences, notify }: Mai
           {page === 'scores' && (
             <MyScoresPage
               copiedId={copy.copied}
+              lanBaseUrl={preferences?.lanAccess ? state?.runtime?.webBaseUrl : null}
               native={native}
               runtimeRunning={!!state?.runtime}
               runtimeInstanceId={state?.runtime?.instanceId ?? null}

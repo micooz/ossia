@@ -95,6 +95,130 @@ test('grid titles use the full row until actions appear on hover or keyboard foc
   expect(await title.boundingBox()).toEqual(hovered);
 });
 
+test('LAN QR previews stay open over the panel and follow the hovered score in both layouts', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 860, height: 560 });
+  await mockManagement(page, { initialRuntime: true, lanAccess: true, scores });
+  await openScores(page);
+  const first = page.locator('.score-card').first();
+  const trigger = first.getByRole('button', { name: '二维码' });
+  const code = page.locator('[data-qr-url]');
+  await first.hover();
+  await expect(first.locator('.score-card-actions button').first()).toHaveAttribute(
+    'aria-label',
+    '二维码',
+  );
+  await trigger.hover();
+  await expect(code).toHaveAttribute(
+    'data-qr-url',
+    `http://192.168.1.20:3212/scores?documentId=${BETA}`,
+  );
+  await code.hover();
+  await expect(first.locator('.score-card-actions')).toHaveCSS('opacity', '1');
+  await code.click();
+  expect(
+    await page.evaluate(() => (window as Window & { openedScores?: string[] }).openedScores),
+  ).toEqual([]);
+  await page.mouse.move(0, 0, { steps: 12 });
+  await expect(code).toHaveCount(0);
+  await first.hover();
+  await trigger.click();
+  await expect(code).toBeVisible();
+  await page.mouse.move(0, 0, { steps: 12 });
+  await expect(code).toHaveCount(0);
+  await expect(first.locator('.score-card-actions')).toHaveCSS('opacity', '0');
+  await trigger.focus();
+  await expect(code).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(code).toHaveCount(0);
+
+  await page.getByRole('button', { name: '列表' }).click();
+  await expect(trigger).toHaveCSS('opacity', '0.62');
+  const next = page.locator('.score-card').nth(1).getByRole('button', { name: '二维码' });
+  await next.hover();
+  await expect(next).toHaveCSS('opacity', '1');
+  await expect(code).toHaveAttribute(
+    'data-qr-url',
+    `http://192.168.1.20:3212/scores?documentId=${ALPHA}`,
+  );
+  const archive = page.getByRole('button', { name: '归档 Nocturne A' });
+  const qrBox = (await next.boundingBox())!;
+  expect((await archive.boundingBox())!.x).toBeCloseTo(qrBox.x + qrBox.width, 0);
+  await archive.hover();
+  await expect(code).toHaveCount(0);
+  await expect(page.getByRole('tooltip', { name: '归档', exact: true })).toBeVisible();
+  await next.hover();
+  await expect(code).toBeVisible();
+  await expect(page.getByRole('tooltip', { name: '归档', exact: true })).toHaveCount(0);
+});
+
+for (const language of ['en-US', 'zh-CN']) {
+  test(`library QR keeps a compact, balanced layout in ${language}`, async ({ page }) => {
+    await mockManagement(page, { initialRuntime: true, lanAccess: true, scores: [scores[0]!] });
+    await openScores(page);
+    await page.evaluate((lang) => {
+      (window as Window & { emitLanguage?: (language: string) => void }).emitLanguage?.(lang);
+    }, language);
+    await page.locator('.score-card').hover();
+    await page.getByRole('button', { name: language === 'en-US' ? 'QR code' : '二维码' }).hover();
+    const panel = page.locator('.score-qr-panel');
+    await expect(panel).toBeVisible();
+    await panel.hover();
+    const frame = (await panel.boundingBox())!;
+    const svg = (await panel.locator('.score-qr-panel-code svg').boundingBox())!;
+    const hint = (await panel.locator('p').boundingBox())!;
+    expect(frame.width).toBeLessThanOrEqual(216);
+    expect(svg.width).toBeLessThanOrEqual(172);
+    expect(svg.height).toBeCloseTo(svg.width, 0);
+    expect(hint.height).toBeLessThanOrEqual(language === 'zh-CN' ? 18 : 36);
+    const top = svg.y - frame.y;
+    expect(top).toBeCloseTo(svg.x - frame.x, 0);
+    expect(top).toBeCloseTo(frame.x + frame.width - svg.x - svg.width, 0);
+    const gap = hint.y - svg.y - svg.height;
+    expect(gap).toBeGreaterThanOrEqual(0);
+    expect(gap).toBeLessThanOrEqual(6);
+  });
+}
+
+test('library QR follows the running service and disappears on a loopback address', async ({
+  page,
+}) => {
+  await mockManagement(page, { initialRuntime: true, lanAccess: true, scores: [scores[0]!] });
+  await openScores(page);
+  const setUrl = (url: string) =>
+    page.evaluate((value) => {
+      (window as Window & { setWebBaseUrl?: (url: string) => void }).setWebBaseUrl?.(value);
+    }, url);
+  const trigger = page.getByRole('button', { name: '二维码' });
+  const code = page.locator('[data-qr-url]');
+  await page.locator('.score-card').hover();
+  await trigger.hover();
+  await expect(code).toBeVisible();
+  await setUrl('http://10.0.0.4:3211');
+  await expect(code).toHaveAttribute(
+    'data-qr-url',
+    `http://10.0.0.4:3211/scores?documentId=${ALPHA}`,
+  );
+  await setUrl('http://127.0.0.1:3211');
+  await expect(trigger).toHaveCount(0);
+  await expect(code).toHaveCount(0);
+  await expect(page.getByRole('button', { name: '归档 Nocturne A' })).toBeEnabled();
+});
+
+test.describe('touch library', () => {
+  test.use({ hasTouch: true });
+  test('grid actions are available without hover and QR opens on tap', async ({ page }) => {
+    await mockManagement(page, { initialRuntime: true, lanAccess: true, scores: [scores[0]!] });
+    await openScores(page);
+    await expect(page.locator('.score-card-actions')).toHaveCSS('opacity', '1');
+    await page.getByRole('button', { name: '二维码' }).tap();
+    await expect(page.locator('[data-qr-url]')).toBeVisible();
+    await page.locator('.scores-heading').tap();
+    await expect(page.locator('[data-qr-url]')).toHaveCount(0);
+  });
+});
+
 test('score state descriptions keep a consistent maximum width across fonts', async ({ page }) => {
   await page.setViewportSize({ width: 1600, height: 720 });
   await mockManagement(page, { initialRuntime: true });
@@ -380,7 +504,7 @@ test('archived scores restore or require a second click before permanent deletio
   page,
 }) => {
   await page.clock.install();
-  await mockManagement(page, { initialRuntime: true, scores: scores.slice(0, 2) });
+  await mockManagement(page, { initialRuntime: true, lanAccess: true, scores: scores.slice(0, 2) });
   await openScores(page);
 
   const card = page.locator(`[data-score-id="${ALPHA}"]`);
@@ -408,6 +532,7 @@ test('archived scores restore or require a second click before permanent deletio
   await expect(actions).toHaveCSS('opacity', '0');
   await card.hover();
   await expect(actions).toHaveCSS('opacity', '1');
+  await expect(card.getByRole('button', { name: '二维码' })).toHaveCount(0);
   await restore.hover();
   await expect(page.getByRole('tooltip', { name: '恢复' })).toBeVisible();
   await restore.click();
