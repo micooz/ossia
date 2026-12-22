@@ -40,8 +40,7 @@ fn unindexed_measures_require_ordered_engraving_with_source_origins() {
     assert!(tied[0].regions.is_empty());
 }
 
-#[test]
-fn noteheads_outside_system_bounds_keep_their_source_measure_system() {
+fn ledger_layout() -> (ScoreIndex, ScoreLayout) {
     let source = "Music = { c'1 | d'1 | } \\score { \\new Staff \\Music }";
     let first = source.find("c'1").unwrap();
     let second = source.find("d'1").unwrap();
@@ -65,6 +64,13 @@ fn noteheads_outside_system_bounds_keep_their_source_measure_system() {
     );
     let index = build_index(source);
     let layout = build_layout(&index, &[SvgPage { page: 1, svg: &svg }]).unwrap();
+    (index, layout)
+}
+
+#[test]
+fn noteheads_outside_system_bounds_keep_their_source_measure_system() {
+    let (index, layout) = ledger_layout();
+    let first = index.source().find("c'1").unwrap();
     let geometry = selection_geometry(&index, &layout).unwrap();
     let note = |text: &str| {
         geometry[0]
@@ -106,15 +112,9 @@ fn noteheads_outside_system_bounds_keep_their_source_measure_system() {
         .unwrap();
     assert_eq!(high.system_index, None);
 
-    let inside_svg = svg.replace("20 10 22 12", "20 21 22 23");
-    let mut no_measures = build_layout(
-        &index,
-        &[SvgPage {
-            page: 1,
-            svg: &inside_svg,
-        }],
-    )
-    .unwrap();
+    let mut no_measures = layout.clone();
+    no_measures.pages[0].objects[0].bbox.y0 = 21.;
+    no_measures.pages[0].objects[0].bbox.y1 = 23.;
     no_measures.columns.clear();
     let geometry = selection_geometry(&index, &no_measures).unwrap();
     let high = geometry[0]
@@ -401,4 +401,30 @@ fn opening_repeat_barline_keeps_engraved_measure_regions_and_anchor_only_staves(
     assert_eq!(staves[0].staff_index, 0);
     assert_eq!(staves[0].bounds.y0, 20.);
     assert_eq!(staves[0].bounds.y1, 24.);
+}
+
+#[test]
+fn anonymous_ledger_heads_require_a_unique_engraved_staff_position() {
+    let (index, mut layout) = ledger_layout();
+    layout.columns.clear();
+    for (x, y, staff, expected) in [
+        (21., 11., Some(0), Some(0)),
+        (21., 71., Some(0), Some(1)),
+        (21., 42., Some(0), None),
+        (95., 11., Some(0), None),
+        (21., 11., None, None),
+        (21., 11., Some(1), None),
+    ] {
+        let object = &mut layout.pages[0].objects[0];
+        object.bbox.x0 = x - 1.;
+        object.bbox.x1 = x + 1.;
+        object.bbox.y0 = y - 1.;
+        object.bbox.y1 = y + 1.;
+        object.staff_index = staff;
+        object.span = None;
+        let pages = selection_geometry(&index, &layout).unwrap();
+        let head = &pages[0].elements[0];
+        assert!(head.region.voice.is_none());
+        assert_eq!(head.system_index, expected, "{x} {y} {staff:?}");
+    }
 }

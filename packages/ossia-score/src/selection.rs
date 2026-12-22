@@ -162,8 +162,9 @@ fn element_system(
             return Some(system_index);
         }
     }
-    // A note inside its uniquely identified source staff needs no measure estimate.
-    if let Some(voice) = region.voice.as_deref() {
+    // A head may have an engraved staff even without an indexed source voice.
+    // Do not use region.staff_index here: it can itself be a geometric estimate.
+    let staff_index = if let Some(voice) = region.voice.as_deref() {
         let mut staves = index.staves.iter().enumerate().filter(|(_, staff)| {
             staff.voices.iter().any(|name| name == voice)
                 && match object.kind.as_str() {
@@ -175,34 +176,39 @@ fn element_system(
                     _ => true,
                 }
         });
-        if let Some((staff_index, _)) = staves.next() {
-            if staves.next().is_none() {
-                let (x, y) = object.bbox.center();
-                // Ledger-line notes can lie beyond the staff's ink bounds. Compare
-                // only the same source staff in each system, retaining ambiguous ties.
-                let mut systems = page
-                    .systems
-                    .iter()
-                    .enumerate()
-                    .filter_map(|(i, system)| {
-                        let staff = system.staff(staff_index)?;
-                        if x < staff.x0 || x > staff.x1 {
-                            return None;
-                        }
-                        Some((i, (staff.top - y).max(y - staff.bot).max(0.)))
-                    })
-                    .collect::<Vec<_>>();
-                systems.sort_by(|left, right| left.1.total_cmp(&right.1));
-                if let Some((system_index, distance)) = systems.first() {
-                    if systems
-                        .get(1)
-                        .is_none_or(|(_, other)| *other > distance + 1e-6)
-                    {
-                        return Some(*system_index);
-                    }
+        staves
+            .next()
+            .filter(|_| staves.next().is_none())
+            .map(|(i, _)| i)
+    } else if matches!(object.kind.as_str(), "NoteHead" | "TabNoteHead") {
+        object.staff_index
+    } else {
+        None
+    };
+    if let Some(staff_index) = staff_index {
+        // Ledger-line notes can lie beyond the staff's ink bounds. Compare
+        // only the same source staff in each system, retaining ambiguous ties.
+        let mut systems = page
+            .systems
+            .iter()
+            .enumerate()
+            .filter_map(|(i, system)| {
+                let staff = system.staff(staff_index)?;
+                if x < staff.x0 || x > staff.x1 {
                     return None;
                 }
+                Some((i, (staff.top - y).max(y - staff.bot).max(0.)))
+            })
+            .collect::<Vec<_>>();
+        systems.sort_by(|left, right| left.1.total_cmp(&right.1));
+        if let Some((system_index, distance)) = systems.first() {
+            if systems
+                .get(1)
+                .is_none_or(|(_, other)| *other > distance + 1e-6)
+            {
+                return Some(*system_index);
             }
+            return None;
         }
     }
     let [_system] = page.systems.as_slice() else {
