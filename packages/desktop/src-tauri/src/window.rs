@@ -20,6 +20,7 @@ pub fn create(
     language: UiLanguage,
 ) -> Result<tauri::WebviewWindow> {
     let mut builder = WebviewWindowBuilder::new(app, LABEL, WebviewUrl::App("main.html".into()))
+        .disable_drag_drop_handler()
         .title(title(language))
         .inner_size(1080.0, 720.0)
         .min_inner_size(860.0, 560.0)
@@ -28,7 +29,9 @@ pub fn create(
         .focused(visible);
     #[cfg(target_os = "macos")]
     {
+        // Let the first press start the next score drag after a drop in another app.
         builder = builder
+            .accept_first_mouse(true)
             .title_bar_style(tauri::TitleBarStyle::Overlay)
             .hidden_title(true)
             .traffic_light_position(tauri::LogicalPosition::new(24.0, 26.0));

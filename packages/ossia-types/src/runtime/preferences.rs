@@ -83,6 +83,9 @@ pub struct UiPreferences {
     pub storage_auto_cleanup: bool,
     #[serde(default)]
     pub lan_access: bool,
+    /// Permit sending and receiving full score copies across devices.
+    #[serde(default)]
+    pub allow_lan_score_copy: bool,
     #[serde(default = "default_auto_download")]
     pub auto_download: bool,
     #[serde(default = "legacy_update_source")]
@@ -184,6 +187,7 @@ impl Default for UiPreferences {
             storage_cache_limit: StorageCacheLimit::Gib1,
             storage_auto_cleanup: true,
             lan_access: false,
+            allow_lan_score_copy: false,
             auto_download: true,
             update_source: UpdateSource::Github,
             update_channel: UpdateChannelPreference::Auto,
@@ -244,6 +248,9 @@ pub struct ManagementPreferences {
     pub storage_cache_limit: StorageCacheLimit,
     pub storage_auto_cleanup: bool,
     pub lan_access: bool,
+    /// Permit sending and receiving full score copies across devices.
+    #[serde(default)]
+    pub allow_lan_score_copy: bool,
     pub auto_download: bool,
     pub update_channel: UpdateChannel,
     pub update_channel_preference: UpdateChannelPreference,
@@ -286,6 +293,9 @@ pub struct ManagementPreferencesChange {
     #[serde(default)]
     #[ts(optional)]
     pub lan_access: Option<bool>,
+    #[serde(default)]
+    #[ts(optional)]
+    pub allow_lan_score_copy: Option<bool>,
     #[serde(default)]
     #[ts(optional)]
     pub auto_download: Option<bool>,

@@ -4,6 +4,8 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::{fmt, fmt::Write as _, str::FromStr};
 use uuid::Uuid;
+mod score_copy;
+pub use score_copy::*;
 
 pub const PROTOCOL_VERSION: u32 = 17;
 /// Version of interactive SVG metadata and derived render caches.

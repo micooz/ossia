@@ -127,7 +127,9 @@ impl Runtime {
     }
 }
 
-fn validate_annotations(annotations: &mut Vec<SelectionAnnotation>) -> Result<()> {
+pub(in crate::core) fn validate_annotations(
+    annotations: &mut Vec<SelectionAnnotation>,
+) -> Result<()> {
     let mut normalized = Vec::with_capacity(annotations.len());
     let mut ids = Vec::new();
     for annotation in std::mem::take(annotations) {

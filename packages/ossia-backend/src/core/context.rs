@@ -2,6 +2,7 @@ use super::*;
 use serde_json::json;
 
 mod selection;
+pub(super) use selection::validate_annotations;
 
 impl Runtime {
     pub(crate) fn document_url(&self, document: DocumentId) -> String {

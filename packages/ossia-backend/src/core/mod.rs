@@ -26,6 +26,7 @@ mod jobs;
 mod management;
 mod metadata;
 mod omr;
+mod score_copy;
 mod storage;
 mod trash;
 mod watch;
@@ -68,6 +69,7 @@ pub struct Runtime {
     pub(crate) local_info: RuntimeInfo,
     web_access: std::sync::RwLock<Arc<WebAccess>>,
     state: Mutex<State>,
+    copies: score_copy::Copies,
     analysis: Mutex<analysis::AnalysisCache>,
     ui_language: std::sync::RwLock<Option<UiLanguage>>,
     parent_pid: Mutex<Option<u32>>,
@@ -167,6 +169,7 @@ impl Runtime {
             library: Arc::new(library),
             engine,
             analysis: Mutex::new(analysis::AnalysisCache::default()),
+            copies: Default::default(),
             state: Mutex::new(State {
                 selections: HashMap::new(),
                 seq: 0,

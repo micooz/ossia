@@ -61,6 +61,37 @@ pub(super) async fn api(
         );
         return Ok(StatusCode::NO_CONTENT.into_response());
     }
+    if method == "POST"
+        && matches!(
+            parts.as_slice(),
+            ["library", "score-copy"] | ["library", "score-copy", "read"]
+        )
+    {
+        let read = parts.len() == 3;
+        if !request.headers().contains_key(header::ORIGIN)
+            || !request
+                .headers()
+                .get(header::CONTENT_TYPE)
+                .is_some_and(|v| v == "application/json")
+        {
+            return Err(AppError::new(
+                ErrorCode::Forbidden,
+                "score copy requires an origin and JSON",
+            )
+            .into());
+        }
+        let data = body(request, if read { 4096 } else { 1024 * 1024 }).await?;
+        let result = tokio::task::spawn_blocking(move || {
+            if read {
+                value(state.runtime.read_copy(decode(data)?, true)?)
+            } else {
+                value(state.runtime.score_copy(decode(data)?)?)
+            }
+        })
+        .await
+        .map_err(storage)??;
+        return Ok(([(header::CACHE_CONTROL, "no-store")], axum::Json(result)).into_response());
+    }
     let pagination = page_args(request.uri().query().unwrap_or(""))?;
     let client_id = request
         .headers()
@@ -230,6 +261,9 @@ pub(super) async fn api(
                 value(change.language)?
             }
 
+            ("GET", ["library", "instance"]) => {
+                json!({"instanceId":runtime.local_info.instance_id})
+            }
             ("GET", ["library", "scores"]) => {
                 value(runtime.management_scores(pagination.clone())?)?
             }

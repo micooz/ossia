@@ -185,6 +185,7 @@ pub async fn serve(config: Config) -> Result<()> {
     let endpoint =
         ipc::endpoint(runtime.library.home()).map_err(|error| startup_error("ipc", error))?;
     let ipc_listener = ipc::listen(&endpoint).map_err(|error| startup_error("ipc", error))?;
+    let copies = ipc::score_copy_listener(&runtime).map_err(|e| startup_error("ipc", e))?;
     let discovery = ipc::Discovery {
         runtime: runtime.info(),
         endpoint: endpoint.to_string_lossy().into_owned(),
@@ -214,6 +215,7 @@ pub async fn serve(config: Config) -> Result<()> {
             watch_runtime.emit("watch-error", None, None, json!({"error":error}));
         }
     });
+    let copy_task = tokio::spawn(ipc::serve_score_copies(runtime.clone(), copies));
     let ipc_runtime = runtime.clone();
     let ipc_task = tokio::spawn(async move { ipc::serve(ipc_runtime, ipc_listener).await });
     let web = crate::http::router(runtime.clone(), config.static_dir, config.dev_origin);
@@ -279,6 +281,7 @@ pub async fn serve(config: Config) -> Result<()> {
     let _ = scheduler.await;
     let _ = maintenance.await;
     let _ = watcher.await;
+    copy_task.await.map_err(storage)??;
     let ipc_result = ipc_task.await.map_err(storage)?;
     if ipc::read_discovery(runtime.library.home())
         .is_ok_and(|d| d.runtime.instance_id == runtime.local_info.instance_id)

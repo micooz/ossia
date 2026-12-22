@@ -200,7 +200,7 @@ pub async fn call(endpoint: &str, method: &str, params: Value) -> Result<Value> 
         | "delete"
         | "purge"
         | "management-archive-score" => Duration::from_secs(45),
-        "storage-cleanup" => Duration::from_secs(120),
+        "management-score-copy" | "storage-cleanup" => Duration::from_secs(120),
         _ => Duration::from_secs(15),
     };
     let bytes = tokio::time::timeout(response_timeout, read_frame(&mut stream))
@@ -213,6 +213,9 @@ pub async fn call(endpoint: &str, method: &str, params: Value) -> Result<Value> 
         _ => Err(storage("invalid IPC response")),
     }
 }
+
+mod score_copy;
+pub(crate) use score_copy::{read_score_copy, score_copy_listener, serve_score_copies};
 
 pub async fn serve(runtime: Arc<Runtime>, listener: Listener) -> Result<()> {
     loop {
@@ -309,6 +312,7 @@ pub fn dispatch(runtime: &Runtime, method: &str, params: Value) -> Result<Value>
             let _: EmptyArgs = decode(params)?;
             value(runtime.storage_cleanup()?)
         }
+        "management-score-copy" => value(runtime.score_copy(decode(params)?)?),
         "management-scores" => value(runtime.management_scores(decode(params)?)?),
         "management-archived-scores" => value(runtime.management_archived_scores(decode(params)?)?),
         "management-score-preview" => value(runtime.management_score_preview(decode(params)?)?),

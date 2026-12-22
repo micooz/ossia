@@ -264,3 +264,25 @@ test('LAN access requires confirmation and shows the restarted service address',
   await disable.getByRole('button', { name: '取消' }).click();
   await expect(lan).toBeChecked();
 });
+
+test('LAN score copying defaults off and does not change the listening address', async ({
+  page,
+}, testInfo) => {
+  await page.setViewportSize({ width: 1080, height: 800 });
+  await mockManagement(page, { initialRuntime: true });
+  await page.goto('/main.html');
+  await page.getByRole('button', { name: '常规', exact: true }).click();
+  const copy = page.getByRole('switch', { name: '允许局域网复制乐谱' });
+  const access = page.getByRole('switch', { name: '局域网访问', exact: true });
+  await expect(copy).not.toBeChecked();
+  await copy.scrollIntoViewIfNeeded();
+  await page.screenshot({ animations: 'disabled', path: testInfo.outputPath('lan-copy-off.png') });
+  await copy.click();
+  await expect(copy).toBeChecked();
+  await expect(access).not.toBeChecked();
+  await expect(page.getByRole('alertdialog')).toHaveCount(0);
+  await page.mouse.move(10, 10);
+  await page.screenshot({ animations: 'disabled', path: testInfo.outputPath('lan-copy-on.png') });
+  await copy.click();
+  await expect(copy).not.toBeChecked();
+});

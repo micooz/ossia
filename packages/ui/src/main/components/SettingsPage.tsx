@@ -28,6 +28,7 @@ export function SettingsPage({
   onExportLogs,
   onAutoCleanup,
   onLanAccess,
+  onLanScoreCopy,
   pendingLanAccess,
   onConfirmLanAccess,
   onCancelLanAccess,
@@ -52,6 +53,7 @@ export function SettingsPage({
   exportingLogs: boolean;
   onExportLogs: () => void;
   onAutoCleanup: (enabled: boolean) => void;
+  onLanScoreCopy: (enabled: boolean) => void;
   onLanAccess: (enabled: boolean) => void;
   pendingLanAccess: boolean | null;
   onConfirmLanAccess: () => void;
@@ -180,6 +182,23 @@ export function SettingsPage({
                 aria-checked={preferences?.lanAccess ?? false}
                 disabled={disabled}
                 onClick={() => onLanAccess(!(preferences?.lanAccess ?? false))}
+              >
+                <span />
+              </button>
+            </div>
+            <div className="settings-row">
+              <div className="setting-copy">
+                <span className="setting-label">{t('allowLanScoreCopy')}</span>
+                <span className="setting-note">{t('allowLanScoreCopyNote')}</span>
+              </div>
+              <button
+                className="switch"
+                type="button"
+                role="switch"
+                aria-label={t('allowLanScoreCopy')}
+                aria-checked={preferences?.allowLanScoreCopy ?? false}
+                disabled={disabled}
+                onClick={() => onLanScoreCopy(!preferences?.allowLanScoreCopy)}
               >
                 <span />
               </button>

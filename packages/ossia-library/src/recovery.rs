@@ -359,6 +359,7 @@ impl Library {
 
     pub(crate) fn recover(&self) -> Result<()> {
         self.recover_purges()?;
+        self.recover_score_copies()?;
         {
             let mut conn = self.db()?;
             let tx = conn.transaction().map_err(storage_error)?;

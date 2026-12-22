@@ -60,6 +60,7 @@ import { SoundsPage } from './components/SoundsPage.tsx';
 import { NavItem, formatBytes } from './components/ui.tsx';
 import { UpdateNotesDialog } from './components/UpdateNotesDialog.tsx';
 import { useModelStatus } from './hooks/useModelStatus.ts';
+import { useScoreCopy } from './hooks/useScoreCopy.tsx';
 import { useUpdate } from './hooks/useUpdate.ts';
 import { platformName } from './types.ts';
 import type { Page } from './types.ts';
@@ -87,6 +88,13 @@ export function MainContent({ native, preferences, setPreferences, notify }: Mai
       : 'agents';
   });
   const [state, setState] = useState<ManagementSnapshot | null>(null);
+  const copy = useScoreCopy(
+    native,
+    state?.runtime?.instanceId ?? null,
+    state?.runtime?.webBaseUrl ?? '',
+    notify,
+    () => setPage('scores'),
+  );
   const audioActive = native && page === 'audio';
   const dettato = useModelStatus<AudioBundleStatus>(
     audioActive,
@@ -377,6 +385,9 @@ export function MainContent({ native, preferences, setPreferences, notify }: Mai
           }),
           ...(previous.storageAutoCleanup !== next.storageAutoCleanup && {
             storageAutoCleanup: next.storageAutoCleanup,
+          }),
+          ...(previous.allowLanScoreCopy !== next.allowLanScoreCopy && {
+            allowLanScoreCopy: next.allowLanScoreCopy,
           }),
           ...(previous.lanAccess !== next.lanAccess && { lanAccess: next.lanAccess }),
           ...(previous.autoDownload !== next.autoDownload && { autoDownload: next.autoDownload }),
@@ -737,6 +748,7 @@ export function MainContent({ native, preferences, setPreferences, notify }: Mai
 
   return (
     <div className="app-shell">
+      {copy.overlay}
       <aside className="sidebar">
         <div className="brand-bar" data-tauri-drag-region="deep">
           <img className="brand-icon" src={icon} alt="" />
@@ -890,6 +902,7 @@ export function MainContent({ native, preferences, setPreferences, notify }: Mai
           )}
           {page === 'scores' && (
             <MyScoresPage
+              copiedId={copy.copied}
               native={native}
               runtimeRunning={!!state?.runtime}
               runtimeInstanceId={state?.runtime?.instanceId ?? null}
@@ -953,6 +966,9 @@ export function MainContent({ native, preferences, setPreferences, notify }: Mai
               }}
               onAutoCleanup={(enabled) => void setAutoCleanup(enabled)}
               onLanAccess={setPendingLanAccess}
+              onLanScoreCopy={(allowLanScoreCopy) => {
+                if (preferences) void savePreferences({ ...preferences, allowLanScoreCopy });
+              }}
               pendingLanAccess={pendingLanAccess}
               onConfirmLanAccess={() => void applyLanAccess()}
               onCancelLanAccess={() => setPendingLanAccess(null)}

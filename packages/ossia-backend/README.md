@@ -8,6 +8,14 @@ The backend coordinates a single local library, its engine and its clients. Brow
 
 The browser API is served by [`src/http.rs`](src/http.rs). HTTP defaults to loopback; LAN listening is configurable. Host and Origin validation restrict browser access, but LAN access is not authenticated with a bearer token: a device on the trusted network that knows a document ID can access that document. IPC uses platform-specific local access controls.
 
+## Score copies
+
+A drag carries the source instance ID, an ephemeral ticket and a web origin. The [copy session](src/core/score_copy.rs) captures a snapshot at drag start. The first reader claims the ticket for a single target and read position. The receiver rejects its own instance ID, including requests through another hostname. Same-user local backends use a [read-only IPC listener](src/transport/ipc/score_copy.rs) named from the source instance ID. The payload never selects a local path or an IPC method.
+
+If the local listener is unavailable, the receiving UI relays 512 KiB blocks via HTTP. Both backends enforce the independent LAN copy preference. Only the read route accepts cross-origin requests from loopback or private LAN pages. The ticket authorizes one transfer, without device authentication or encryption. A receiver accepts up to 2 GiB per copy. Sessions expire after 90 seconds of inactivity.
+
+The [snapshot format](../ossia-library/src/snapshot.rs) preserves source history, workspace and original bytes, with a checksum for corruption detection. The receiver stages files, checks source hashes and publishes fresh document and version IDs in one transaction. A recovery marker covers the gap between the directory rename and commit. Runtime jobs, edit ownership, render caches and output paths stay on the source.
+
 ## Jobs and immutable inputs
 
 [`src/core/jobs.rs`](src/core/jobs.rs) queues imports, checks, restores, version renders and outputs. The library persists job state and captured source snapshots; the runtime schedules work and propagates cancellation to the engine. Job results describe the captured input, which may no longer be the current source when work completes.

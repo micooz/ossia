@@ -84,6 +84,9 @@ pub(crate) async fn management_preferences_change(
             .storage_auto_cleanup
             .unwrap_or(previous.storage_auto_cleanup),
         lan_access: change.lan_access.unwrap_or(previous.lan_access),
+        allow_lan_score_copy: change
+            .allow_lan_score_copy
+            .unwrap_or(previous.allow_lan_score_copy),
         auto_download: change.auto_download.unwrap_or(previous.auto_download),
         update_channel: change.update_channel.unwrap_or(previous.update_channel),
         update_source: change.update_source.unwrap_or(previous.update_source),

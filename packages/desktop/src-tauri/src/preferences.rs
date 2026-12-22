@@ -40,6 +40,7 @@ pub fn rollback(
         storage_cache_limit,
         storage_auto_cleanup,
         lan_access,
+        allow_lan_score_copy,
         auto_download,
         update_channel,
         update_source,
@@ -98,6 +99,7 @@ pub fn snapshot<R: tauri::Runtime>(
         storage_cache_limit: preferences.storage_cache_limit,
         storage_auto_cleanup: preferences.storage_auto_cleanup,
         lan_access: preferences.lan_access,
+        allow_lan_score_copy: preferences.allow_lan_score_copy,
         auto_download: preferences.auto_download,
         update_channel: crate::update::version::effective_channel(
             preferences.update_channel,

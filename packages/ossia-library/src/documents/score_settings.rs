@@ -26,14 +26,7 @@ impl Library {
         document: DocumentId,
         mut settings: ScoreSettings,
     ) -> Result<ScoreSettings> {
-        if settings.instruments.len() > 1024
-            || settings
-                .instruments
-                .keys()
-                .any(|key| key.is_empty() || key.len() > 1024)
-        {
-            return Err(AppError::invalid("invalid score instrument settings"));
-        }
+        validate(&settings)?;
         let mut conn = self.db()?;
         let tx = conn.transaction().map_err(storage_error)?;
         db::document(&tx, document)?;
@@ -62,4 +55,16 @@ impl Library {
         tx.commit().map_err(storage_error)?;
         Ok(settings)
     }
+}
+
+pub(crate) fn validate(settings: &ScoreSettings) -> Result<()> {
+    if settings.instruments.len() > 1024
+        || settings
+            .instruments
+            .keys()
+            .any(|key| key.is_empty() || key.len() > 1024)
+    {
+        return Err(AppError::invalid("invalid score instrument settings"));
+    }
+    Ok(())
 }

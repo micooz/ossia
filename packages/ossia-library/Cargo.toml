@@ -11,6 +11,7 @@ tracing = "0.1"
 ossia-types = { path = "../ossia-types" }
 ossia-score = { path = "../ossia-score" }
 ossia-engine = { path = "../ossia-engine" }
+sha2.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 regex.workspace = true

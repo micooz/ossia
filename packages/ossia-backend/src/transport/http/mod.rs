@@ -159,6 +159,13 @@ async fn boundary(State(state): State<WebState>, mut request: Request, next: Nex
         let allowed = origin.to_str().ok().is_some_and(|s| {
             state.dev_origin.as_deref() == Some(s)
                 || allowed_origin(s, expected_port, &access.allowed_hosts)
+                || (request.uri().path() == "/api/v1/library/score-copy/read"
+                    && origin_host_port(s).is_some_and(|(host, _)| {
+                        is_loopback_name(&host)
+                            || host
+                                .parse::<std::net::Ipv4Addr>()
+                                .is_ok_and(|ip| ip.is_private() || ip.is_link_local())
+                    }))
         });
         if !allowed {
             return rejected_request(&request_id, "origin");

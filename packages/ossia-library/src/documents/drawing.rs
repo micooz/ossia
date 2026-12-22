@@ -51,24 +51,7 @@ impl Library {
 
     /// Atomically replace a drawing if its expected revision is current.
     pub fn save_drawing(&self, document: DocumentId, mut drawing: Drawing) -> Result<Drawing> {
-        if drawing.strokes.len() > 100_000
-            || drawing.strokes.iter().any(|stroke| {
-                stroke.page == 0
-                    || !stroke.width.is_finite()
-                    || stroke.width <= 0.0
-                    || stroke.width > 1.0
-                    || stroke.points.is_empty()
-                    || stroke.points.len() > 100_000
-                    || stroke.points.iter().any(|point| {
-                        !point.x.is_finite()
-                            || !point.y.is_finite()
-                            || !(0.0..=1.0).contains(&point.x)
-                            || !(0.0..=1.0).contains(&point.y)
-                    })
-            })
-        {
-            return Err(AppError::invalid("invalid drawing"));
-        }
+        validate(&drawing)?;
         let mut conn = self.db()?;
         let tx = conn.transaction().map_err(storage_error)?;
         db::document(&tx, document)?;
@@ -95,4 +78,26 @@ impl Library {
         tx.commit().map_err(storage_error)?;
         Ok(drawing)
     }
+}
+
+pub(crate) fn validate(drawing: &Drawing) -> Result<()> {
+    if drawing.strokes.len() > 100_000
+        || drawing.strokes.iter().any(|stroke| {
+            stroke.page == 0
+                || !stroke.width.is_finite()
+                || stroke.width <= 0.0
+                || stroke.width > 1.0
+                || stroke.points.is_empty()
+                || stroke.points.len() > 100_000
+                || stroke.points.iter().any(|point| {
+                    !point.x.is_finite()
+                        || !point.y.is_finite()
+                        || !(0.0..=1.0).contains(&point.x)
+                        || !(0.0..=1.0).contains(&point.y)
+                })
+        })
+    {
+        return Err(AppError::invalid("invalid drawing"));
+    }
+    Ok(())
 }

@@ -102,6 +102,8 @@
     "allow-management-autostart-set",
     "allow-management-storage-status",
     "allow-management-storage-cleanup",
+    "allow-management-score-copy",
+    "allow-management-read-score-chunk",
     "allow-management-scores",
     "allow-management-archived-scores",
     "allow-management-score-preview",

@@ -14,6 +14,8 @@ mod management;
 mod music;
 mod output;
 mod recovery;
+mod snapshot;
+pub use snapshot::CopiedScore;
 mod storage;
 mod storage_manager;
 #[cfg(test)]

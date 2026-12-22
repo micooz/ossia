@@ -21,6 +21,7 @@ interface ScoreCardProps {
   onCancelDelete: () => void;
   onRetryPreview: (score: ManagementScoreSummary) => void;
   navigableOnly?: boolean;
+  highlighted?: boolean;
 }
 
 export function ScoreCard({
@@ -38,6 +39,7 @@ export function ScoreCard({
   onCancelDelete,
   onRetryPreview,
   navigableOnly = false,
+  highlighted = false,
 }: ScoreCardProps) {
   const { language, t } = useI18n();
   const root = useRef<HTMLElement>(null);
@@ -98,6 +100,7 @@ export function ScoreCard({
       return (
         <img
           className="score-preview-image"
+          draggable={false}
           src={preview.dataUrl}
           alt={t('scorePreviewAlt', { title })}
         />
@@ -136,7 +139,15 @@ export function ScoreCard({
   return (
     <article
       ref={root}
-      className={`score-card${archived ? ' is-archived' : ''}`}
+      className={`score-card${archived ? ' is-archived' : ''}${highlighted ? ' is-copied' : ''}`}
+      draggable={!archived && !busy}
+      onMouseDownCapture={(event) => {
+        if (event.target instanceof Element)
+          event.currentTarget.draggable =
+            !archived &&
+            !busy &&
+            !event.target.closest('.score-card-actions,.score-preview-message.is-action');
+      }}
       data-score-id={score.documentId}
       onClick={(event) => {
         if (archived) return;
@@ -147,6 +158,7 @@ export function ScoreCard({
     >
       {!archived && (preview.state === 'ready' || preview.state === 'missing') ? (
         <button
+          draggable={!busy}
           className={`score-preview${preview.state === 'ready' && preview.dataUrl ? ' has-image' : ''}`}
           type="button"
           aria-label={t('openScore', { title })}
@@ -169,6 +181,7 @@ export function ScoreCard({
             </span>
           ) : (
             <button
+              draggable={!busy}
               className="score-card-title"
               type="button"
               title={title}

@@ -220,6 +220,7 @@ MIDI imports keep all parts by default and support all 128 melodic GM programs. 
 - Use keyboard shortcuts on the desktop score page to work faster.
 - Annotations and drawings sync in real time to other devices viewing the same score.
 - You can also export a score through your agent conversation.
+- Drag a score from one Ossia window to another to copy it. To copy scores across devices, enable **Allow score copying over LAN** on both devices.
 - Closing the main window normally leaves Ossia running in the system tray. Choose **Quit Ossia** from the tray to stop it completely. The agent integration is unavailable while Ossia is stopped.
 
 ## Q&A

@@ -1134,3 +1134,6 @@ fn ipc_handshake_rejects_wrong_home_schema_and_protocol() {
     info.schema_version = SCHEMA_VERSION + 1;
     assert!(ipc::verify_handshake(&home, &info).is_err());
 }
+
+#[path = "transport/http/score_copy.rs"]
+mod score_copy;

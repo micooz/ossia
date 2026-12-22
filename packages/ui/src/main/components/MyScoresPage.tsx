@@ -35,6 +35,7 @@ import '../../components/ui/ui.css';
 
 interface MyScoresPageProps {
   browser?: boolean;
+  copiedId?: string | null;
   native: boolean;
   runtimeRunning: boolean;
   runtimeInstanceId: string | null;
@@ -107,6 +108,7 @@ function SortArrows({ direction }: { direction: ScoreSort['direction'] | null })
 
 export function MyScoresPage({
   browser = false,
+  copiedId,
   native,
   runtimeRunning,
   runtimeInstanceId,
@@ -132,6 +134,21 @@ export function MyScoresPage({
   const [busyIds, setBusyIds] = useState<Set<string>>(() => new Set());
   const [openingId, setOpeningId] = useState<string | null>(null);
   const [confirmingDelete, setConfirmingDelete] = useState<string | null>(null);
+
+  const [highlight, setHighlight] = useState<string | null>(null);
+  useEffect(() => {
+    if (!copiedId) return;
+    setQuery('');
+    setArchived(false);
+    setReloadToken((n) => n + 1);
+    setHighlight(copiedId);
+  }, [copiedId]);
+  useEffect(() => {
+    if (!highlight || !scores?.some((score) => score.documentId === highlight)) return;
+    document.querySelector('.score-card.is-copied')?.scrollIntoView({ block: 'nearest' });
+    const timer = window.setTimeout(() => setHighlight(null), 2400);
+    return () => window.clearTimeout(timer);
+  }, [highlight, scores]);
 
   useEffect(() => {
     localStorage.setItem(SCORE_LAYOUT_KEY, layout);
@@ -458,6 +475,7 @@ export function MyScoresPage({
             <ScoreCard
               key={score.documentId}
               score={score}
+              highlighted={highlight === score.documentId}
               navigableOnly={browser}
               archived={archived}
               timeMetric={sort.metric}

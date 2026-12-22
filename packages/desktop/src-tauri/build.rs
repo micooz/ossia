@@ -147,6 +147,8 @@ fn main() {
             "management_autostart_set",
             "management_storage_status",
             "management_storage_cleanup",
+            "management_score_copy",
+            "management_read_score_chunk",
             "management_scores",
             "management_archived_scores",
             "management_score_preview",
