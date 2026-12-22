@@ -8,11 +8,11 @@ import { formatBytes } from '../components/ui.tsx';
 import { platformName } from '../types.ts';
 import {
   addMacScorePreview,
-  canDropScore,
   offerScore,
   readScoreOffer,
   receiveScore,
   scoreDragPreview,
+  scoreDropKind,
 } from '../utils/scoreCopy.ts';
 
 export function useScoreCopy(
@@ -35,8 +35,6 @@ export function useScoreCopy(
     return () => window.clearTimeout(timer);
   }, [copied]);
   useEffect(() => {
-    if (!instance) return;
-    const target = instance;
     function failure(error: unknown) {
       const message = describe(error);
       const label =
@@ -57,8 +55,12 @@ export function useScoreCopy(
       if (!(event.target instanceof Element) || !event.dataTransfer) return;
       const card = event.target.closest<HTMLElement>('.score-card[draggable=true]');
       if (!card?.dataset.scoreId) return;
+      if (!instance) {
+        event.preventDefault();
+        return;
+      }
       dragging.current = true;
-      void offerScore(event.dataTransfer, native, target, origin, card.dataset.scoreId).catch(
+      void offerScore(event.dataTransfer, native, instance, origin, card.dataset.scoreId).catch(
         failure,
       );
       const bounds = card.getBoundingClientRect();
@@ -78,15 +80,11 @@ export function useScoreCopy(
       }
     }
     function over(event: DragEvent) {
-      if (!event.dataTransfer || !canDropScore(event.dataTransfer)) return;
-      if (
-        !event.dataTransfer.types.includes('application/x-ossia-score-transfer') &&
-        event.target instanceof Element &&
-        event.target.closest('input,textarea,[contenteditable]')
-      )
-        return;
+      if (!event.dataTransfer) return;
+      const kind = scoreDropKind(event.dataTransfer, event.target);
+      if (kind === 'text') return;
       event.preventDefault();
-      const allowed = !active.current && !dragging.current;
+      const allowed = kind === 'score' && instance && !active.current && !dragging.current;
       event.dataTransfer.dropEffect = allowed ? 'copy' : 'none';
       setDropTarget(allowed ? event.target : null);
     }
@@ -102,11 +100,12 @@ export function useScoreCopy(
     function drop(event: DragEvent) {
       setDropTarget(null);
       if (!event.dataTransfer) return;
+      // Even an unrecognized drop can navigate the WebView to an image or URL.
       const offer = readScoreOffer(event.dataTransfer);
-      if (!offer) return;
+      if (!offer && scoreDropKind(event.dataTransfer, event.target) === 'text') return;
       event.preventDefault();
-      if (active.current) return;
-      if (offer.source === target) {
+      if (!offer || !instance || active.current) return;
+      if (offer.source === instance) {
         failure('score-copy-self');
         return;
       }
@@ -118,7 +117,7 @@ export function useScoreCopy(
         visible = true;
         setProgress(current);
       }, 350);
-      void receiveScore(native, offer, target, controller.signal, (offset, total) => {
+      void receiveScore(native, offer, instance, controller.signal, (offset, total) => {
         current = { offset, total };
         if (visible) setProgress(current);
       })

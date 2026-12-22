@@ -1,10 +1,23 @@
 use ossia_backend::{AppError, ErrorCode, Result, UiLanguage};
-use tauri::{webview::WebviewWindowBuilder, Manager, WebviewUrl, WindowEvent};
+use tauri::{webview::WebviewWindowBuilder, Manager, Url, WebviewUrl, WindowEvent};
 
 #[cfg(target_os = "macos")]
 mod score_drop;
 
 pub const LABEL: &str = "management";
+
+// WebViews can navigate on a native image drop before any DOM listener runs.
+fn management_navigation(url: &Url, dev_url: Option<&Url>) -> bool {
+    if let Some(dev_url) = dev_url {
+        return url == dev_url;
+    }
+    matches!(
+        url.as_str(),
+        "tauri://localhost/main.html"
+            | "http://tauri.localhost/main.html"
+            | "https://tauri.localhost/main.html"
+    )
+}
 
 fn title(language: UiLanguage) -> &'static str {
     match language {
@@ -22,8 +35,15 @@ pub fn create(
     visible: bool,
     language: UiLanguage,
 ) -> Result<tauri::WebviewWindow> {
+    let dev_url = app
+        .config()
+        .build
+        .dev_url
+        .clone()
+        .filter(|_| tauri::is_dev());
     let mut builder = WebviewWindowBuilder::new(app, LABEL, WebviewUrl::App("main.html".into()))
         .disable_drag_drop_handler()
+        .on_navigation(move |url| management_navigation(url, dev_url.as_ref()))
         .title(title(language))
         .inner_size(1080.0, 720.0)
         .min_inner_size(860.0, 560.0)
@@ -124,3 +144,7 @@ pub fn set_language(app: &tauri::AppHandle, language: UiLanguage) -> Result<()> 
         .ok_or_else(|| AppError::new(ErrorCode::NotFound, "management window is missing"))?;
     window.set_title(title(language)).map_err(storage)
 }
+
+#[cfg(test)]
+#[path = "../tests/window.rs"]
+mod tests;

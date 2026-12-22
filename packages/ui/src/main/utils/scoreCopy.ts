@@ -38,11 +38,19 @@ function localNetworkOrigin(origin: string) {
   }
 }
 
-export function canDropScore(data: DataTransfer) {
-  return (
-    data.types.includes(MIME) ||
-    (data.types.includes('text/plain') && !data.types.includes('Files'))
-  );
+// During dragover only the types are readable. WebKit may strip our custom
+// type but keep the plain ticket alongside Chrome's HTML preview.
+export function scoreDropKind(data: DataTransfer, target: EventTarget | null) {
+  if (data.types.includes(MIME)) return 'score';
+  if (
+    data.types.includes('Files') ||
+    data.types.includes('text/uri-list') ||
+    !data.types.includes('text/plain')
+  )
+    return 'reject';
+  if (target instanceof Element && target.closest('input,textarea,[contenteditable]'))
+    return 'text';
+  return 'score';
 }
 
 export function readScoreOffer(data: DataTransfer): ScoreOffer | null {
