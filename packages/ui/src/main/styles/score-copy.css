@@ -44,7 +44,6 @@
   display: grid;
   place-items: center;
   background: rgb(16 16 20 / 36%);
-  pointer-events: none;
 }
 .score-copy-drop::before {
   content: '';
@@ -63,6 +62,8 @@
   font-size: 14px;
 }
 .score-copy-drop > div {
+  /* The whole overlay is one drop target, including the prompt. */
+  pointer-events: none;
   display: flex;
   padding: 18px 24px;
   align-items: center;

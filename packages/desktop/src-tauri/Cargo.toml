@@ -26,6 +26,10 @@ gui = [
   "dep:fs2",
   "dep:futures-util",
   "dep:interprocess",
+  "dep:block2",
+  "dep:objc2",
+  "dep:objc2-app-kit",
+  "dep:objc2-foundation",
 ]
 
 [build-dependencies]
@@ -67,6 +71,17 @@ ossia-models = { path = "../../ossia-models", features = [
   "copisteria",
   "homr",
 ] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+block2 = { version = "0.6", optional = true }
+objc2 = { version = "0.6", optional = true }
+objc2-app-kit = { version = "0.3", default-features = false, features = [
+  "NSWindow", "NSDragging", "NSDraggingItem", "NSImage", "NSImageView", "NSControl", "block2",
+  "NSPasteboard", "NSView", "NSResponder", "objc2-core-foundation",
+], optional = true }
+objc2-foundation = { version = "0.3", default-features = false, features = [
+  "NSArray", "NSString", "NSGeometry", "NSData", "NSDictionary", "NSRunLoop", "NSTimer", "NSDate", "block2",
+], optional = true }
 
 [target.'cfg(windows)'.dependencies]
 dunce = "1"

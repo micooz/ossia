@@ -1,6 +1,9 @@
 use ossia_backend::{AppError, ErrorCode, Result, UiLanguage};
 use tauri::{webview::WebviewWindowBuilder, Manager, WebviewUrl, WindowEvent};
 
+#[cfg(target_os = "macos")]
+mod score_drop;
+
 pub const LABEL: &str = "management";
 
 fn title(language: UiLanguage) -> &'static str {
@@ -41,6 +44,8 @@ pub fn create(
         builder = builder.decorations(false);
     }
     let window = builder.build().map_err(storage)?;
+    #[cfg(target_os = "macos")]
+    score_drop::install(&window).map_err(storage)?;
     #[cfg(all(debug_assertions, any(target_os = "macos", target_os = "windows")))]
     {
         use tauri::menu::{Menu, MenuItem, Submenu};

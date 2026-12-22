@@ -5,7 +5,9 @@ import type { useToasts } from '../../components/Toast.tsx';
 import { describe } from '../../errors.ts';
 import { useI18n } from '../../i18n.tsx';
 import { formatBytes } from '../components/ui.tsx';
+import { platformName } from '../types.ts';
 import {
+  addMacScorePreview,
   canDropScore,
   offerScore,
   readScoreOffer,
@@ -21,7 +23,7 @@ export function useScoreCopy(
   openLibrary?: () => void,
 ) {
   const { t } = useI18n();
-  const [hover, setHover] = useState(false);
+  const [dropTarget, setDropTarget] = useState<EventTarget | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
   const [progress, setProgress] = useState<{ offset: number; total: number } | null>(null);
   const active = useRef<AbortController | null>(null);
@@ -59,10 +61,21 @@ export function useScoreCopy(
       void offerScore(event.dataTransfer, native, target, origin, card.dataset.scoreId).catch(
         failure,
       );
+      const bounds = card.getBoundingClientRect();
       const preview = scoreDragPreview(card);
       document.body.append(preview);
       requestAnimationFrame(() => preview.remove());
-      event.dataTransfer.setDragImage(preview, preview.offsetWidth / 2, preview.offsetHeight / 2);
+      // Preserve the grab point when scaling the card to the smaller native drag image.
+      const fraction = (distance: number, size: number) =>
+        size > 0 ? Math.max(0, Math.min(1, distance / size)) : 0.5;
+      event.dataTransfer.setDragImage(
+        preview,
+        Math.round(fraction(event.clientX - bounds.left, bounds.width) * preview.offsetWidth),
+        Math.round(fraction(event.clientY - bounds.top, bounds.height) * preview.offsetHeight),
+      );
+      if (!native && platformName() === 'macos' && /Chrome\//.test(navigator.userAgent)) {
+        addMacScorePreview(event.dataTransfer, preview);
+      }
     }
     function over(event: DragEvent) {
       if (!event.dataTransfer || !canDropScore(event.dataTransfer)) return;
@@ -75,17 +88,19 @@ export function useScoreCopy(
       event.preventDefault();
       const allowed = !active.current && !dragging.current;
       event.dataTransfer.dropEffect = allowed ? 'copy' : 'none';
-      setHover(allowed);
+      setDropTarget(allowed ? event.target : null);
     }
     function leave(event: DragEvent) {
-      if (!event.relatedTarget) setHover(false);
+      // Entering the overlay also fires dragleave on the element underneath it.
+      if (!event.relatedTarget)
+        setDropTarget((current) => (current === event.target ? null : current));
     }
     function end() {
       dragging.current = false;
-      setHover(false);
+      setDropTarget(null);
     }
     function drop(event: DragEvent) {
-      setHover(false);
+      setDropTarget(null);
       if (!event.dataTransfer) return;
       const offer = readScoreOffer(event.dataTransfer);
       if (!offer) return;
@@ -126,6 +141,7 @@ export function useScoreCopy(
     window.addEventListener('dragover', over, true);
     window.addEventListener('dragleave', leave, true);
     window.addEventListener('dragend', end, true);
+    window.addEventListener('pointerdown', end, true);
     window.addEventListener('drop', drop, true);
     return () => {
       window.removeEventListener('dragstart', start, true);
@@ -133,6 +149,7 @@ export function useScoreCopy(
       window.removeEventListener('dragover', over, true);
       window.removeEventListener('dragleave', leave, true);
       window.removeEventListener('dragend', end, true);
+      window.removeEventListener('pointerdown', end, true);
       window.removeEventListener('drop', drop, true);
     };
   }, [native, instance, origin, t, notify, openLibrary]);
@@ -140,7 +157,7 @@ export function useScoreCopy(
     copied,
     overlay: (
       <>
-        {hover && (
+        {dropTarget && (
           <div className="score-copy-drop" role="status">
             <div>
               <Copy aria-hidden="true" />

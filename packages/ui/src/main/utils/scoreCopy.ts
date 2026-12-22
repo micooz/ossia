@@ -103,6 +103,46 @@ export function scoreDragPreview(card: HTMLElement) {
   return preview;
 }
 
+// Chrome's cross-process drag image is opaque to AppKit. Supply a bounded
+// raster of the visible thumbnail so the destination can draw it independently.
+export function addMacScorePreview(data: DataTransfer, preview: HTMLElement) {
+  const image = preview.querySelector('img');
+  const title = preview.querySelector('span');
+  if (!image?.naturalWidth || !title) return;
+  const canvas = document.createElement('canvas');
+  canvas.width = 360;
+  canvas.height = 292;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  ctx.scale(2, 2);
+  ctx.beginPath();
+  ctx.roundRect(0, 0, 180, 146, 10);
+  ctx.clip();
+  const style = getComputedStyle(preview);
+  ctx.fillStyle = style.backgroundColor;
+  ctx.fillRect(0, 0, 180, 146);
+  ctx.save();
+  ctx.fillStyle = 'white';
+  ctx.fillRect(0, 0, 180, 113);
+  ctx.beginPath();
+  ctx.rect(9, 9, 162, 104);
+  ctx.clip();
+  const scale = Math.max(162 / image.naturalWidth, 104 / image.naturalHeight);
+  const width = image.naturalWidth * scale;
+  ctx.drawImage(image, (180 - width) / 2, 9, width, image.naturalHeight * scale);
+  ctx.restore();
+  ctx.fillStyle = style.color;
+  ctx.font = getComputedStyle(title).font;
+  const text = Array.from(title.textContent ?? '').slice(0, 80);
+  let label = text.join('');
+  while (text.length && ctx.measureText(label).width > 160) {
+    text.pop();
+    label = text.join('') + '…';
+  }
+  ctx.fillText(label, 10, 133);
+  data.setData('text/html', `<span data-ossia-preview="${canvas.toDataURL()}"></span>`);
+}
+
 export function offerScore(
   data: DataTransfer,
   native: boolean,

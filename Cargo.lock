@@ -3833,10 +3833,14 @@ dependencies = [
 name = "ossia-desktop"
 version = "0.1.0"
 dependencies = [
+ "block2",
  "dunce",
  "fs2",
  "futures-util",
  "interprocess",
+ "objc2",
+ "objc2-app-kit",
+ "objc2-foundation",
  "ossia-backend",
  "ossia-engine",
  "ossia-integrations",
