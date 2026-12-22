@@ -30,7 +30,6 @@ interface ScoreCardProps {
   onCancelDelete: () => void;
   onRetryPreview: (score: ManagementScoreSummary) => void;
   canManage: boolean;
-  highlighted?: boolean;
 }
 
 export function ScoreCard({
@@ -49,7 +48,6 @@ export function ScoreCard({
   onCancelDelete,
   onRetryPreview,
   canManage,
-  highlighted = false,
 }: ScoreCardProps) {
   const { language, t } = useI18n();
   const root = useRef<HTMLElement>(null);
@@ -155,7 +153,7 @@ export function ScoreCard({
   return (
     <article
       ref={root}
-      className={`score-card${archived ? ' is-archived' : ''}${highlighted ? ' is-copied' : ''}`}
+      className={`score-card${archived ? ' is-archived' : ''}`}
       draggable={!archived && !busy}
       onMouseDownCapture={(event) => {
         if (event.target instanceof Element)

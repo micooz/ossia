@@ -10,7 +10,7 @@ import {
   Search,
   X,
 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import type { ToastKind } from '../../components/Toast.tsx';
 import { TooltipProvider } from '../../components/ui/tooltip.tsx';
@@ -138,20 +138,22 @@ export function MyScoresPage({
   const [openingId, setOpeningId] = useState<string | null>(null);
   const [confirmingDelete, setConfirmingDelete] = useState<string | null>(null);
 
-  const [highlight, setHighlight] = useState<string | null>(null);
+  const pendingScroll = useRef<string | null>(null);
   useEffect(() => {
     if (!copiedId) return;
     setQuery('');
     setArchived(false);
     setReloadToken((n) => n + 1);
-    setHighlight(copiedId);
+    pendingScroll.current = copiedId;
   }, [copiedId]);
   useEffect(() => {
-    if (!highlight || !scores?.some((score) => score.documentId === highlight)) return;
-    document.querySelector('.score-card.is-copied')?.scrollIntoView({ block: 'nearest' });
-    const timer = window.setTimeout(() => setHighlight(null), 2400);
-    return () => window.clearTimeout(timer);
-  }, [highlight, scores]);
+    const id = pendingScroll.current;
+    if (!id || !scores?.some((score) => score.documentId === id)) return;
+    document
+      .querySelector(`.score-card[data-score-id="${CSS.escape(id)}"]`)
+      ?.scrollIntoView({ block: 'nearest' });
+    pendingScroll.current = null;
+  }, [scores]);
 
   useEffect(() => {
     localStorage.setItem(SCORE_LAYOUT_KEY, layout);
@@ -479,7 +481,6 @@ export function MyScoresPage({
               <ScoreCard
                 key={score.documentId}
                 score={score}
-                highlighted={highlight === score.documentId}
                 canManage={!browser}
                 lanBaseUrl={lanBaseUrl}
                 archived={archived}

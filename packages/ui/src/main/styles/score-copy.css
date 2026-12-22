@@ -37,11 +37,6 @@
   font-weight: 600;
   line-height: 16px;
 }
-.score-card.is-copied {
-  outline: 2px solid var(--accent-border);
-  outline-offset: 4px;
-  border-radius: 12px;
-}
 .score-copy-drop {
   position: fixed;
   inset: 0;
