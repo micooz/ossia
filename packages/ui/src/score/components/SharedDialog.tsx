@@ -1,6 +1,6 @@
 import { X } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { useId, useRef } from 'react';
+import { useId, useRef, useState } from 'react';
 
 import { Button } from '../../components/ui/button.tsx';
 import { TooltipHint } from '../../components/ui/tooltip.tsx';
@@ -28,11 +28,12 @@ export function SharedDialog({
 }) {
   const { t } = useI18n();
   const dialog = useRef<HTMLDialogElement>(null);
+  const [open, setOpen] = useState(false);
   const titleId = useId();
 
   return (
     <>
-      <TooltipHint label={triggerLabel} side="bottom">
+      <TooltipHint label={triggerLabel} side="bottom" suppressed={open}>
         <Button
           type="button"
           variant="ghost"
@@ -44,6 +45,7 @@ export function SharedDialog({
             if (!element || element.open) return;
             registerDialogFallback(element);
             element.showModal();
+            setOpen(true);
             onOpen?.();
           }}
         >
@@ -55,6 +57,7 @@ export function SharedDialog({
         className={['shared-dialog', className].filter(Boolean).join(' ')}
         aria-labelledby={titleId}
         onCancel={cancelDialog}
+        onClose={(event) => setOpen(event.currentTarget.open)}
       >
         <div className="shared-dialog-header">
           <h2 id={titleId} tabIndex={-1} autoFocus>

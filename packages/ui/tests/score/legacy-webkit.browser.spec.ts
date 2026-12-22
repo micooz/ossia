@@ -156,3 +156,23 @@ for (const name of ['导出', '乐谱设置', '帮助']) {
     await expect(dialog).toBeHidden();
   });
 }
+
+test('a late hover on the help trigger cannot intercept Escape', async ({ context, page }) => {
+  await mockScoreRuntime(context);
+  await page.goto(`/scores?documentId=${firstId}`);
+  const trigger = page.getByRole('button', { name: '帮助', exact: true });
+  await trigger.hover();
+  await expect(page.getByRole('tooltip')).toBeVisible();
+  await trigger.click();
+  const dialog = page.getByRole('dialog', { name: '帮助' });
+  await expect(dialog).toBeVisible();
+  // Replay a pointer move delivered to the trigger after the modal opened.
+  await trigger.dispatchEvent('pointerout', { pointerType: 'mouse' });
+  await trigger.dispatchEvent('pointermove', { pointerType: 'mouse' });
+  await expect(page.getByRole('tooltip')).toBeHidden();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await page.mouse.move(0, 0);
+  await trigger.hover();
+  await expect(page.getByRole('tooltip')).toBeVisible();
+});
