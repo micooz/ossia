@@ -798,3 +798,28 @@ fn malformed_and_unsupported_svg_are_distinct_structured_errors() {
 
 #[path = "layout/comparison.rs"]
 mod comparison;
+
+#[test]
+fn unsupported_subtrees_keep_sibling_anchors_without_inventing_measures() {
+    let svg = r#"<svg viewBox="0 0 100 140">
+        <g transform="translate(10 20)">
+            <g transform="skewX(10)"><g><rect width="50" height="50"/></g></g>
+            <path d="M0 0 A 5 5 0 0 0 10 10"/>
+            <use href='#shape'/>
+            <a href="textedit:///score.ly:1:2:3"><rect width="3" height="4"/></a>
+        </g>
+    </svg>"#;
+    let (_, layout) = layout("{ c'1 }", &[svg.into()]);
+    let page = &layout.pages[0];
+    assert_eq!(page.view_box.unwrap().y1, 140.);
+    assert_eq!(page.capability, LocationCapability::AnchorOnly);
+    assert_eq!(page.elements.len(), 1);
+    assert_eq!(page.elements[0].bbox.x0, 10.);
+    assert_eq!(page.elements[0].anchor.as_ref().unwrap().byte, Some(2));
+    assert!(page
+        .reason
+        .as_ref()
+        .unwrap()
+        .contains("unsupported SVG transform"));
+    assert!(layout.columns.is_empty());
+}

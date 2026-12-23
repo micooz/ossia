@@ -79,9 +79,155 @@ pub(super) struct TextRun {
     pub size: f64,
 }
 
-type ParsedPage = (BBox, Vec<SvgElement>, Vec<SvgObject>, PrintedContent);
+struct ElementGeometry {
+    frame: Frame,
+    object: Option<SvgObject>,
+    bbox: Option<BBox>,
+    link_local: Option<BBox>,
+}
+
+fn element_geometry(
+    mut frame: Frame,
+    tag: &str,
+    attrs: &HashMap<String, String>,
+    map: &SourceMap<'_>,
+) -> Result<ElementGeometry, AppError> {
+    let mut object = None;
+    frame.matrix = frame.matrix.then(transform(
+        attrs.get("transform").map_or("", String::as_str),
+    )?);
+    frame.hidden |= matches!(tag, "defs" | "clipPath" | "symbol")
+        || attrs.get("display").is_some_and(|v| v == "none");
+    if let Some(id) = attrs.get("data-ossia-graphic") {
+        frame.graphic = Some(id.clone());
+    }
+    if tag == "a" {
+        frame.anchor = attrs.get("href").and_then(|s| anchor(s, map));
+    }
+    if let Some((origin, value)) = objects::read(attrs, map, frame.matrix)? {
+        frame.object = Some(origin);
+        frame.link_rect = !attrs.contains_key("data-ossia-bounds");
+        object = value;
+    }
+    let num = |key: &str, default: f64| -> Result<f64, AppError> {
+        match attrs.get(key) {
+            Some(s) => {
+                let n = s
+                    .parse::<f64>()
+                    .map_err(|_| AppError::invalid("bad SVG coordinate"))?;
+                if !n.is_finite() {
+                    return Err(AppError::invalid("non-finite SVG coordinate"));
+                }
+                Ok(n)
+            }
+            None => Ok(default),
+        }
+    };
+    let mut link_local = None;
+    let bbox = match tag {
+        "line" => {
+            let p = frame.matrix.point(num("x1", 0.)?, num("y1", 0.)?);
+            let q = frame.matrix.point(num("x2", 0.)?, num("y2", 0.)?);
+            Some(BBox::points(&[p, q])?)
+        }
+        "rect" => {
+            let x = num("x", 0.)?;
+            let y = num("y", 0.)?;
+            let w = num("width", 0.)?;
+            let h = num("height", 0.)?;
+            if w < 0. || h < 0. {
+                // SVG renderers ignore rectangles with negative dimensions.
+                None
+            } else {
+                let local = BBox {
+                    x0: x,
+                    y0: y,
+                    x1: x + w,
+                    y1: y + h,
+                };
+                if frame.link_rect {
+                    link_local = Some(local);
+                }
+                Some(frame.matrix.bbox(local)?)
+            }
+        }
+        "polygon" | "polyline" => {
+            let points = numbers(
+                attrs
+                    .get("points")
+                    .ok_or_else(|| AppError::invalid("SVG polygon has no points"))?,
+            )?;
+            if points.len() < 4 || points.len() % 2 != 0 {
+                return Err(AppError::invalid("invalid SVG polygon points"));
+            }
+            let transformed: Vec<_> = points
+                .as_chunks::<2>()
+                .0
+                .iter()
+                .map(|p| frame.matrix.point(p[0], p[1]))
+                .collect();
+            Some(BBox::points(&transformed)?)
+        }
+        "circle" => {
+            let radius = num("r", 0.)?;
+            if radius < 0. {
+                return Err(AppError::invalid("negative SVG radius"));
+            }
+            Some(
+                frame
+                    .matrix
+                    .ellipse_bbox(num("cx", 0.)?, num("cy", 0.)?, radius, radius)?,
+            )
+        }
+        "ellipse" => {
+            let rx = num("rx", 0.)?;
+            let ry = num("ry", 0.)?;
+            if rx < 0. || ry < 0. {
+                return Err(AppError::invalid("negative SVG radius"));
+            }
+            Some(
+                frame
+                    .matrix
+                    .ellipse_bbox(num("cx", 0.)?, num("cy", 0.)?, rx, ry)?,
+            )
+        }
+        "path" => Some(
+            frame.matrix.bbox(path_bbox(
+                attrs
+                    .get("d")
+                    .ok_or_else(|| AppError::invalid("SVG path has no data"))?,
+            )?)?,
+        ),
+        "text" => {
+            let p = frame.matrix.point(num("x", 0.)?, num("y", 0.)?);
+            Some(BBox::points(&[p])?)
+        }
+        "svg" | "g" | "a" | "style" | "tspan" | "defs" | "clipPath" | "symbol" | "title"
+        | "desc" | "metadata" => None,
+        _ => {
+            return Err(AppError::unsupported(format!(
+                "unsupported SVG element: {tag}"
+            )))
+        }
+    };
+    Ok(ElementGeometry {
+        frame,
+        object,
+        bbox,
+        link_local,
+    })
+}
+
+pub(super) struct ParsedPage {
+    pub view_box: BBox,
+    pub elements: Vec<SvgElement>,
+    pub objects: Vec<SvgObject>,
+    pub printed: PrintedContent,
+    pub issue: Option<AppError>,
+}
 
 pub(super) fn read_svg(svg: &str, map: &SourceMap<'_>) -> Result<ParsedPage, AppError> {
+    let mut issue = None;
     let mut printed = PrintedContent::default();
     let mut reader = Reader::from_str(svg);
     let mut stack = vec![Frame {
@@ -136,125 +282,27 @@ pub(super) fn read_svg(svg: &str, map: &SourceMap<'_>) -> Result<ParsedPage, App
                 } else if closed_root || tag == "svg" {
                     return Err(AppError::unsupported("multiple or nested SVG roots"));
                 }
-                let mut frame = stack.last().unwrap().clone();
-                frame.matrix = frame.matrix.then(transform(
-                    attrs.get("transform").map_or("", String::as_str),
-                )?);
-                frame.hidden |= matches!(tag.as_str(), "defs" | "clipPath" | "symbol")
-                    || attrs.get("display").is_some_and(|v| v == "none");
-                if let Some(id) = attrs.get("data-ossia-graphic") {
-                    frame.graphic = Some(id.clone());
-                }
-                if tag == "a" {
-                    frame.anchor = attrs.get("href").and_then(|s| anchor(s, map));
-                }
-                if let Some((origin, object)) = objects::read(&attrs, map, frame.matrix)? {
-                    frame.object = Some(origin);
-                    frame.link_rect = !attrs.contains_key("data-ossia-bounds");
-                    objects.extend(object);
-                }
-                let num = |key: &str, default: f64| -> Result<f64, AppError> {
-                    match attrs.get(key) {
-                        Some(s) => {
-                            let n = s
-                                .parse::<f64>()
-                                .map_err(|_| AppError::invalid("bad SVG coordinate"))?;
-                            if !n.is_finite() {
-                                return Err(AppError::invalid("non-finite SVG coordinate"));
-                            }
-                            Ok(n)
+                let ElementGeometry {
+                    mut frame,
+                    object,
+                    bbox,
+                    link_local,
+                } = match element_geometry(stack.last().unwrap().clone(), &tag, &attrs, map) {
+                    Ok(element) => element,
+                    Err(error) if tag != "svg" => {
+                        // Descendants inherit the broken coordinate system. Resume only
+                        // at a sibling, keeping the parent's transform and source anchor.
+                        issue.get_or_insert(error);
+                        if !empty {
+                            reader
+                                .read_to_end(e.name())
+                                .map_err(|_| AppError::invalid("malformed SVG XML"))?;
                         }
-                        None => Ok(default),
+                        continue;
                     }
+                    Err(error) => return Err(error),
                 };
-                let mut link_local = None;
-                let bbox = match tag.as_str() {
-                    "line" => {
-                        let p = frame.matrix.point(num("x1", 0.)?, num("y1", 0.)?);
-                        let q = frame.matrix.point(num("x2", 0.)?, num("y2", 0.)?);
-                        Some(BBox::points(&[p, q])?)
-                    }
-                    "rect" => {
-                        let x = num("x", 0.)?;
-                        let y = num("y", 0.)?;
-                        let w = num("width", 0.)?;
-                        let h = num("height", 0.)?;
-                        if w < 0. || h < 0. {
-                            // SVG renderers ignore rectangles with negative dimensions.
-                            None
-                        } else {
-                            let local = BBox {
-                                x0: x,
-                                y0: y,
-                                x1: x + w,
-                                y1: y + h,
-                            };
-                            if frame.link_rect {
-                                link_local = Some(local);
-                            }
-                            Some(frame.matrix.bbox(local)?)
-                        }
-                    }
-                    "polygon" | "polyline" => {
-                        let points = numbers(
-                            attrs
-                                .get("points")
-                                .ok_or_else(|| AppError::invalid("SVG polygon has no points"))?,
-                        )?;
-                        if points.len() < 4 || points.len() % 2 != 0 {
-                            return Err(AppError::invalid("invalid SVG polygon points"));
-                        }
-                        let transformed: Vec<_> = points
-                            .as_chunks::<2>()
-                            .0
-                            .iter()
-                            .map(|p| frame.matrix.point(p[0], p[1]))
-                            .collect();
-                        Some(BBox::points(&transformed)?)
-                    }
-                    "circle" => {
-                        let radius = num("r", 0.)?;
-                        if radius < 0. {
-                            return Err(AppError::invalid("negative SVG radius"));
-                        }
-                        Some(frame.matrix.ellipse_bbox(
-                            num("cx", 0.)?,
-                            num("cy", 0.)?,
-                            radius,
-                            radius,
-                        )?)
-                    }
-                    "ellipse" => {
-                        let rx = num("rx", 0.)?;
-                        let ry = num("ry", 0.)?;
-                        if rx < 0. || ry < 0. {
-                            return Err(AppError::invalid("negative SVG radius"));
-                        }
-                        Some(
-                            frame
-                                .matrix
-                                .ellipse_bbox(num("cx", 0.)?, num("cy", 0.)?, rx, ry)?,
-                        )
-                    }
-                    "path" => Some(
-                        frame.matrix.bbox(path_bbox(
-                            attrs
-                                .get("d")
-                                .ok_or_else(|| AppError::invalid("SVG path has no data"))?,
-                        )?)?,
-                    ),
-                    "text" => {
-                        let p = frame.matrix.point(num("x", 0.)?, num("y", 0.)?);
-                        Some(BBox::points(&[p])?)
-                    }
-                    "svg" | "g" | "a" | "style" | "tspan" | "defs" | "clipPath" | "symbol"
-                    | "title" | "desc" | "metadata" => None,
-                    _ => {
-                        return Err(AppError::unsupported(format!(
-                            "unsupported SVG element: {tag}"
-                        )))
-                    }
-                };
+                objects.extend(object);
                 if !frame.hidden {
                     if let Some(bbox) = bbox {
                         if tag == "text" && !empty {
@@ -406,10 +454,11 @@ pub(super) fn read_svg(svg: &str, map: &SourceMap<'_>) -> Result<ParsedPage, App
             .as_deref()
             .is_none_or(|id| retained.contains(id))
     });
-    Ok((
-        view_box.ok_or_else(|| AppError::invalid("empty SVG"))?,
+    Ok(ParsedPage {
+        issue,
+        view_box: view_box.ok_or_else(|| AppError::invalid("empty SVG"))?,
         elements,
         objects,
         printed,
-    ))
+    })
 }

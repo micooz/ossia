@@ -428,3 +428,36 @@ fn anonymous_ledger_heads_require_a_unique_engraved_staff_position() {
         assert_eq!(head.system_index, expected, "{x} {y} {staff:?}");
     }
 }
+
+#[test]
+fn a_partial_page_only_selects_objects_with_known_coordinates() {
+    let source = "Music = { c'1 | d'1 | } \\score { \\new Staff \\Music }";
+    let index = build_index(source);
+    let first = source.find("c'1").unwrap();
+    let second = source.find("d'1").unwrap();
+    let svg = format!(
+        r#"<svg viewBox="0 0 100 140">
+            <g transform="skewY(10)">
+                <g data-ossia-kind="NoteHead" data-ossia-bounds="10 20 14 24" data-ossia-source="{first}:{}"/>
+            </g>
+            <g data-ossia-kind="NoteHead" data-ossia-bounds="60 20 64 24" data-ossia-source="{second}:{}"/>
+        </svg>"#,
+        first + 3,
+        second + 3
+    );
+    let layout = build_layout(&index, &[SvgPage { page: 1, svg: &svg }]).unwrap();
+    let geometry = selection_geometry(&index, &layout).unwrap();
+    assert_eq!(
+        layout.capability,
+        ossia_types::LocationCapability::AnchorOnly
+    );
+    assert_eq!(geometry[0].elements.len(), 1);
+    assert!(geometry[0].regions.is_empty());
+    assert!(hit_selection(&index, &geometry, 1, 12., 22.)
+        .unwrap()
+        .is_none());
+    let selected = hit_selection(&index, &geometry, 1, 62., 22.)
+        .unwrap()
+        .unwrap();
+    assert_eq!(selected.spans[0].byte_start, second);
+}

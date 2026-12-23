@@ -81,7 +81,7 @@ pub fn build_layout(index: &ScoreIndex, pages: &[SvgPage<'_>]) -> Result<ScoreLa
         parsed.iter_mut().filter_map(|page| {
             page.as_mut()
                 .ok()
-                .map(|(_, _, objects, _)| objects.as_mut_slice())
+                .map(|parsed| parsed.objects.as_mut_slice())
         }),
         staff_kinds.len(),
     );
@@ -103,11 +103,28 @@ pub fn build_layout(index: &ScoreIndex, pages: &[SvgPage<'_>]) -> Result<ScoreLa
                 page.reason = Some(error.to_string());
                 page.error = Some(error);
             }
-            Ok((view_box, elements, objects, printed)) => {
+            Ok(svg::ParsedPage {
+                view_box,
+                elements,
+                objects,
+                printed,
+                issue,
+            }) => {
                 page.printed = printed;
                 page.view_box = Some(view_box);
                 page.elements = elements;
                 page.objects = objects;
+                // Missing lines or barlines make a reconstructed measure grid unreliable.
+                if let Some(error) = issue {
+                    if !page.objects.is_empty() || page.elements.iter().any(|e| e.anchor.is_some())
+                    {
+                        page.capability = LocationCapability::AnchorOnly;
+                    }
+                    page.reason = Some(error.to_string());
+                    page.error = Some(error);
+                    result.push(page);
+                    continue;
+                }
                 match systems(&page.elements, &page.objects, &staff_kinds, jianpu) {
                     Err(error) => {
                         page.capability = LocationCapability::AnchorOnly;
@@ -325,7 +342,10 @@ pub fn build_layout(index: &ScoreIndex, pages: &[SvgPage<'_>]) -> Result<ScoreLa
     }
     let capability = if columns.iter().any(|c| c.measure_start.is_some()) {
         LocationCapability::Measure
-    } else if result.iter().any(|p| !p.elements.is_empty()) {
+    } else if result
+        .iter()
+        .any(|p| p.capability == LocationCapability::AnchorOnly || !p.elements.is_empty())
+    {
         LocationCapability::AnchorOnly
     } else {
         LocationCapability::None
