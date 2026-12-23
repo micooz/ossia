@@ -332,7 +332,7 @@ fn native_midi_preserves_scaled_skip_timing() {
 
 #[test]
 #[ignore = "requires native LilyPond 2.26.0"]
-fn native_playback_records_folded_volta_repeat_once() {
+fn native_playback_expands_folded_volta_on_the_same_printed_notes() {
     let root = PathBuf::from(std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").unwrap());
     let work = tempfile::tempdir().unwrap();
     let context = RunContext::new(Duration::from_secs(180));
@@ -394,8 +394,19 @@ fn native_playback_records_folded_volta_repeat_once() {
             .iter()
             .map(|note| note.pitch)
             .collect::<Vec<_>>(),
-        [60, 62, 64]
+        [60, 62, 64, 60, 62, 64]
     );
+    assert_eq!(playback.systems.len(), 2);
+    for (i, span) in playback.systems.iter().enumerate() {
+        assert_eq!((span.measure_start, span.measure_end), (1, 1));
+        assert_eq!(span.repeat_passes.as_ref().unwrap()[0].pass, i + 1);
+    }
+    assert_eq!(playback.groups.len(), 6);
+    for (first, second) in playback.groups[..3].iter().zip(&playback.groups[3..]) {
+        assert!(!first.element_ids.is_empty());
+        assert_eq!(first.element_ids, second.element_ids);
+        assert!(first.start_seconds.unwrap() < second.start_seconds.unwrap());
+    }
 }
 
 #[test]

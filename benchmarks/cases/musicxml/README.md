@@ -127,8 +127,9 @@ python3 benchmarks/cases/musicxml/check_playback.py \
   --lilypond-bin vendor/lilypond/2.26.0-darwin-arm64/bin
 ```
 
-The repeat check explicitly unfolds it. Ossia's ordinary MIDI playback plays
-the folded score once, as verified by `native_playback_records_folded_volta_repeat_once`.
+The repeat check explicitly unfolds the MIDI. For folded MIDI, Ossia expands
+written repeats on the playback timeline and reuses the printed noteheads
+on each pass. See `native_playback_expands_folded_volta_on_the_same_printed_notes`.
 
 See [audit.py](audit.py) for event checks and [check_playback.py](check_playback.py)
 for MIDI checks. The event audit targets single-part fixtures. Inspect layout
