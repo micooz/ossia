@@ -204,6 +204,7 @@ export const zhCN: Record<MessageKey, string> = {
   currentScore: '当前乐谱',
   currentDraft: '当前草稿',
   editingDraft: '正在编辑',
+  openScoreInNewTab: '在新标签页中打开',
   chooseScore: '选择乐谱',
   copyScoreName: '复制乐谱名称',
   scoreNameCopied: '已复制乐谱名称',

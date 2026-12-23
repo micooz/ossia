@@ -31,6 +31,29 @@ test('score title menu refreshes every time and keeps cached scores when refresh
   await expect(page.getByRole('menuitemradio', { name: '合成钢琴练习' })).toBeVisible();
 });
 
+test('opens the hovered score in a new tab without switching the current score', async ({
+  context,
+  page,
+}) => {
+  await mockScoreRuntime(context);
+  await page.goto(`/scores?documentId=${firstId}`);
+  await page.getByRole('button', { name: /选择乐谱/ }).click();
+  const other = page.getByRole('menuitemradio', { name: '另一份乐谱' });
+  const link = page.getByRole('link', { name: /在新标签页中打开.*另一份乐谱/ });
+  await other.hover();
+  await expect(link).toBeVisible();
+  await page.getByRole('menuitemradio', { name: '合成钢琴练习' }).hover();
+  await expect(link).toBeHidden();
+  await other.hover();
+  const opened = page.waitForEvent('popup');
+  await link.click();
+  const tab = await opened;
+  await expect(tab).toHaveURL(`/scores?documentId=${secondId}`);
+  await expect(tab.locator('.score-title-trigger')).toHaveText('另一份乐谱');
+  await expect(page).toHaveURL(`/scores?documentId=${firstId}`);
+  await expect(page.locator('.score-title-trigger')).toHaveText('合成钢琴练习');
+});
+
 test('score title menu sorts documents by modified time descending', async ({ context, page }) => {
   await mockScoreRuntime(context);
   await page.goto(`/scores?documentId=${firstId}`);
@@ -164,4 +187,32 @@ test('score title menu switches documents and follows browser history', async ({
   await page.goForward();
   await expect(page.locator('.topbar-title')).toHaveText('另一份乐谱');
   await expect(page).toHaveURL(new RegExp(`documentId=${secondId}`));
+});
+
+test.describe('touch score selector', () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+
+  test('offers separate tap targets for opening and switching scores', async ({
+    context,
+    page,
+  }) => {
+    await mockScoreRuntime(context);
+    await page.goto(`/scores?documentId=${firstId}`);
+    await page.locator('.score-title-trigger').tap();
+    const menu = page.getByRole('menu');
+    await expect(menu.getByRole('menuitemradio')).toHaveCount(2);
+    await expect(menu.getByRole('link')).toHaveCount(2);
+    const link = menu.getByRole('link', { name: /另一份乐谱/ });
+    const box = (await link.boundingBox())!;
+    expect(box.width).toBeGreaterThanOrEqual(44);
+    expect(box.height).toBeGreaterThanOrEqual(44);
+    const opened = page.waitForEvent('popup');
+    await link.tap();
+    const tab = await opened;
+    await expect(tab).toHaveURL(`/scores?documentId=${secondId}`);
+    await expect(page).toHaveURL(`/scores?documentId=${firstId}`);
+    await tab.close();
+    await menu.getByRole('menuitemradio', { name: '另一份乐谱' }).tap();
+    await expect(page).toHaveURL(`/scores?documentId=${secondId}`);
+  });
 });

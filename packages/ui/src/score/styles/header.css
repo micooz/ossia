@@ -175,6 +175,50 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+.score-title-open {
+  display: grid;
+  place-items: center;
+  border-radius: 5px;
+  color: var(--ink-soft);
+}
+@media (hover: hover) and (pointer: fine) {
+  .score-title-row {
+    position: relative;
+  }
+  .score-title-row:is(:hover, :focus-within) .ui-menu-item-title {
+    padding-inline-end: 1.6rem;
+  }
+  .score-title-open {
+    position: absolute;
+    inset-inline-end: 0.25rem;
+    inset-block-start: 50%;
+    transform: translateY(-50%);
+    inline-size: 1.75rem;
+    block-size: 1.75rem;
+    visibility: hidden;
+  }
+  .score-title-row:is(:hover, :focus-within) .score-title-open {
+    visibility: visible;
+  }
+}
+@media (hover: none), (pointer: coarse) {
+  .score-title-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 44px;
+    min-block-size: 44px;
+  }
+  .score-title-row .ui-menu-item {
+    align-items: center;
+  }
+  .score-title-open svg {
+    inline-size: 18px;
+    block-size: 18px;
+  }
+}
+.score-title-open:is(:hover, :focus-visible) {
+  color: var(--accent-text);
+  background: var(--topbar-hover);
+}
 .score-title-menu .score-title-loading-item {
   display: flex;
   align-items: center;

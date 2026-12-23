@@ -218,6 +218,7 @@ export const enUS = {
   currentScore: 'Current score',
   currentDraft: 'Current draft',
   editingDraft: 'Editing',
+  openScoreInNewTab: 'Open in new tab',
   chooseScore: 'Choose a score',
   copyScoreName: 'Copy score name',
   scoreNameCopied: 'Score name copied',

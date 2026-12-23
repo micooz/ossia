@@ -1,4 +1,4 @@
-import { Check, ChevronDown, Copy, LoaderCircle, ScrollText } from 'lucide-react';
+import { Check, ChevronDown, Copy, ExternalLink, LoaderCircle, ScrollText } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { Button } from '../../components/ui/button.tsx';
@@ -17,6 +17,7 @@ import type { DocumentSummary } from '../../generated/protocol.ts';
 import { useI18n } from '../../i18n.tsx';
 import type { Api } from '../utils/api.ts';
 import { copyText } from '../utils/clipboard.ts';
+import { scoreHref } from '../utils/endpoint.ts';
 
 function byUpdatedAtDescending(left: DocumentSummary, right: DocumentSummary) {
   return Date.parse(right.updatedAt) - Date.parse(left.updatedAt);
@@ -174,15 +175,27 @@ export function ScoreTitleMenu({
               }}
             >
               {documents.map((document) => (
-                <DropdownMenuRadioItem
-                  key={document.documentId}
-                  ref={document.documentId === documentId ? selectedItemRef : undefined}
-                  value={document.documentId}
-                >
-                  <TooltipHint label={document.title} side="right">
-                    <span className="ui-menu-item-title">{document.title}</span>
+                <div className="score-title-row" key={document.documentId}>
+                  <DropdownMenuRadioItem
+                    ref={document.documentId === documentId ? selectedItemRef : undefined}
+                    value={document.documentId}
+                  >
+                    <TooltipHint label={document.title} side="right">
+                      <span className="ui-menu-item-title">{document.title}</span>
+                    </TooltipHint>
+                  </DropdownMenuRadioItem>
+                  <TooltipHint label={t('openScoreInNewTab')} side="right">
+                    <a
+                      className="score-title-open"
+                      href={scoreHref(document.documentId)}
+                      target="_blank"
+                      rel="noopener"
+                      aria-label={`${t('openScoreInNewTab')}: ${document.title}`}
+                    >
+                      <ExternalLink size={15} aria-hidden="true" />
+                    </a>
                   </TooltipHint>
-                </DropdownMenuRadioItem>
+                </div>
               ))}
             </DropdownMenuRadioGroup>
           ) : loading ? (
