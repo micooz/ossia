@@ -1704,7 +1704,7 @@ impl<'a> Converter<'a> {
     fn append_stream(&mut self, stream: &'a Stream) -> Result<()> {
         let events = stream.events();
         let mut start = 0;
-        let graces = grace::after_graces(stream);
+        let graces = grace::roles(stream);
         let mut display_staff = None;
         let mut dynamic_index = 0;
         let mut cursor: FloatType = 0.0;
@@ -2055,16 +2055,8 @@ impl<'a> Converter<'a> {
         if self.suppress_measure_metadata && measure_metadata(element) {
             return Ok(());
         }
-        if let Some(grace) = element.duration().and_then(Duration::grace) {
-            let open = self.embedded(if grace.slash() {
-                "\\acciaccatura { "
-            } else {
-                "\\grace { "
-            });
-            self.append_to_context(open)?;
-            self.append_grace(element)?;
-            let close = self.embedded("} ");
-            return self.append_to_context(close);
+        if element.duration().is_some_and(Duration::is_grace) {
+            return self.append_before_grace(element, None);
         }
         let marks = self
             .marks

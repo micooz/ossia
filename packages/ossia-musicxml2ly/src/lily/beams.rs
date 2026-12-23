@@ -57,7 +57,7 @@ fn collect<'a>(
     }
 }
 
-fn beams(element: &StreamElement) -> Option<&Beams> {
+pub(super) fn beams(element: &StreamElement) -> Option<&Beams> {
     match element {
         StreamElement::Note(n) => Some(n.beams()),
         StreamElement::Chord(c) => Some(c.beams()),

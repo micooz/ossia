@@ -3,10 +3,11 @@ use super::*;
 
 pub(super) enum Role {
     Anchor,
-    After { last: bool },
+    After { last: bool, beamed: bool },
+    BeforeBeam(Beam),
 }
 
-pub(super) fn after_graces(stream: &Stream) -> HashMap<usize, Role> {
+pub(super) fn roles(stream: &Stream) -> HashMap<usize, Role> {
     let mut roles = HashMap::new();
     let end = stream.end_offset();
     let mut anchor = None;
@@ -32,9 +33,21 @@ pub(super) fn after_graces(stream: &Stream) -> HashMap<usize, Role> {
             {
                 roles.insert(main, Role::Anchor);
                 if let Some(previous) = last.replace(key) {
-                    roles.insert(previous, Role::After { last: false });
+                    roles.insert(
+                        previous,
+                        Role::After {
+                            last: false,
+                            beamed: false,
+                        },
+                    );
                 }
-                roles.insert(key, Role::After { last: true });
+                roles.insert(
+                    key,
+                    Role::After {
+                        last: true,
+                        beamed: false,
+                    },
+                );
             } else {
                 anchor = None;
             }
@@ -43,7 +56,50 @@ pub(super) fn after_graces(stream: &Stream) -> HashMap<usize, Role> {
             last = None;
         }
     }
+    mark_beams(stream, &mut roles);
     roles
+}
+
+// Only a complete primary beam binds grace notes. Leave unmatched marks
+// isolated so a bracket cannot extend into the main note or another voice.
+fn mark_beams(stream: &Stream, roles: &mut HashMap<usize, Role>) {
+    let mut run = Vec::new();
+    let mut onset = None;
+    for event in stream.events() {
+        let element = event.element();
+        let key = element as *const StreamElement as usize;
+        let primary = beams::beams(element)
+            .and_then(|b| b.beams().first())
+            .copied();
+        let Some(beam) = primary.filter(|_| element.duration().is_some_and(Duration::is_grace))
+        else {
+            run.clear();
+            continue;
+        };
+        let after = matches!(roles.get(&key), Some(Role::After { .. }));
+        let group = (event.offset(), after);
+        match beam {
+            Beam::Start => {
+                run.clear();
+                onset = Some(group);
+            }
+            Beam::Continue | Beam::Stop if !run.is_empty() && onset == Some(group) => {}
+            _ => {
+                run.clear();
+                continue;
+            }
+        }
+        run.push((key, beam));
+        if beam == Beam::Stop {
+            for (id, position) in run.drain(..) {
+                if let Some(Role::After { beamed, .. }) = roles.get_mut(&id) {
+                    *beamed = true;
+                } else {
+                    roles.insert(id, Role::BeforeBeam(position));
+                }
+            }
+        }
+    }
 }
 
 impl<'a> Converter<'a> {
@@ -60,8 +116,9 @@ impl<'a> Converter<'a> {
                 let next = self.embedded("} { ");
                 self.append_to_context(next)
             }
-            Some(Role::After { last }) => {
-                self.append_grace(element)?;
+            Some(Role::BeforeBeam(beam)) => self.append_before_grace(element, Some(*beam)),
+            Some(Role::After { last, beamed }) => {
+                self.append_grace(element, *beamed)?;
                 if *last {
                     let close = self.embedded("} ");
                     self.append_to_context(close)?;
@@ -72,7 +129,32 @@ impl<'a> Converter<'a> {
         }
     }
 
-    pub(super) fn append_grace(&mut self, element: &StreamElement) -> Result<()> {
+    pub(super) fn append_before_grace(
+        &mut self,
+        element: &StreamElement,
+        beam: Option<Beam>,
+    ) -> Result<()> {
+        if matches!(beam, None | Some(Beam::Start)) {
+            let slash = element
+                .duration()
+                .and_then(Duration::grace)
+                .is_some_and(|g| g.slash());
+            let open = self.embedded(if slash {
+                "\\acciaccatura { "
+            } else {
+                "\\grace { "
+            });
+            self.append_to_context(open)?;
+        }
+        self.append_grace(element, beam.is_some())?;
+        if matches!(beam, None | Some(Beam::Stop)) {
+            let close = self.embedded("} ");
+            self.append_to_context(close)?;
+        }
+        Ok(())
+    }
+
+    fn append_grace(&mut self, element: &StreamElement, beamed: bool) -> Result<()> {
         let (kind, dots) = element
             .duration()
             .and_then(Duration::type_and_dots)
@@ -82,19 +164,27 @@ impl<'a> Converter<'a> {
         match &mut written {
             StreamElement::Note(note) => {
                 note.set_duration(duration);
-                note.set_beams(Beams::default());
+                if !beamed {
+                    note.set_beams(Beams::default());
+                }
             }
             StreamElement::Chord(chord) => {
                 chord.set_duration(duration);
-                chord.set_beams(Beams::default());
+                if !beamed {
+                    chord.set_beams(Beams::default());
+                }
             }
             StreamElement::Unpitched(note) => {
                 note.written_mut().set_duration(duration);
-                note.written_mut().set_beams(Beams::default());
+                if !beamed {
+                    note.written_mut().set_beams(Beams::default());
+                }
             }
             StreamElement::PercussionChord(chord) => {
                 chord.written_mut().set_duration(duration);
-                chord.written_mut().set_beams(Beams::default());
+                if !beamed {
+                    chord.written_mut().set_beams(Beams::default());
+                }
             }
             StreamElement::Rest(rest) => rest.set_duration(duration),
             _ => return Ok(()),

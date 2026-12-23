@@ -1438,3 +1438,60 @@ fn optional_slur_recovery_keeps_pairs_and_reports_omissions() {
 
 #[path = "native_musicxml/expressions.rs"]
 mod expressions;
+
+#[test]
+#[ignore = "requires native LilyPond 2.26.0"]
+fn native_musicxml_import_preserves_beamed_grace_attacks() {
+    use ossia_engine::{CompileOptions, RenderFormat};
+    let root = PathBuf::from(std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").unwrap());
+    let work = tempfile::tempdir().unwrap();
+    let run = RunContext::default();
+    let engine = Engine::verify(&root, &work.path().join("scratch"), &run).unwrap();
+    let source = r#"\version "2.26.0"
+        \score { \new Staff { c'4 \acciaccatura { d'32[ e'32] } f'2. } \layout {} \midi {} }"#;
+    let xml = export(&engine, source, &run);
+    let converted =
+        ossia_musicxml2ly::convert(std::str::from_utf8(&xml).unwrap(), Default::default()).unwrap();
+    let roundtrip = export(&engine, &converted, &run);
+    let doc = Document::parse(std::str::from_utf8(&roundtrip).unwrap()).unwrap();
+    let notes = doc
+        .descendants()
+        .filter(|n| n.has_tag_name("note"))
+        .collect::<Vec<_>>();
+    assert_eq!(notes.len(), 4);
+    for (note, edge) in [(notes[1], "begin"), (notes[2], "end")] {
+        assert_eq!(value(note, "type"), "32nd");
+        assert_eq!(named(note, "grace").len(), 1);
+        let beams = named(note, "beam");
+        assert_eq!(beams.len(), 3);
+        assert!(beams.iter().all(|b| b.text() == Some(edge)));
+    }
+    let playback = |ly: &str, name: &str| {
+        let assets = work.path().join(name);
+        let snapshot = SourceSnapshot::new(DocumentId::new(), ly.as_bytes().to_vec()).unwrap();
+        let render = engine
+            .compile(
+                &snapshot,
+                &CompileOptions {
+                    formats: vec![RenderFormat::Svg, RenderFormat::Midi],
+                    point_and_click: false,
+                },
+                &assets,
+                &run,
+            )
+            .unwrap();
+        assert!(!render.pages.is_empty());
+        let bytes = std::fs::read(assets.join(render.midi.unwrap().path)).unwrap();
+        let midi = ossia_score::parse_midi(&bytes).unwrap();
+        let notes = midi
+            .tracks
+            .iter()
+            .flat_map(|t| &t.notes)
+            .map(|n| (n.note, n.time, n.duration))
+            .collect::<Vec<_>>();
+        (midi.division, notes)
+    };
+    let original = playback(source, "original");
+    assert_eq!(original.1.len(), 4);
+    assert_eq!(playback(&converted, "converted"), original);
+}

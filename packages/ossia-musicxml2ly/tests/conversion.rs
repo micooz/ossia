@@ -1317,3 +1317,61 @@ fn incoming_cross_staff_notes_protect_only_their_destination_measure() {
         .collect();
     assert_eq!(marks, [false, true], "{text}");
 }
+
+#[test]
+fn beamed_graces_share_one_command_and_keep_all_three_beam_levels() {
+    let text = convert_part(
+        r#"<measure><attributes><divisions>1</divisions></attributes>
+        <note><grace slash="yes"/><pitch><step>D</step><octave>5</octave></pitch><type>32nd</type>
+          <beam number="1">begin</beam><beam number="2">begin</beam><beam number="3">begin</beam></note>
+        <note><grace slash="yes"/><pitch><step>E</step><octave>5</octave></pitch><type>32nd</type>
+          <beam number="1">end</beam><beam number="2">end</beam><beam number="3">end</beam></note>
+        <note><pitch><step>F</step><octave>5</octave></pitch><duration>1</duration></note>
+        </measure>"#,
+    );
+    assert!(text.contains(r"\acciaccatura { \set stemRightBeamCount = #3 d'' 32 [ \set stemLeftBeamCount = #3 e'' 32 ] } f'' 4"), "{text}");
+}
+
+#[test]
+fn beamed_graces_keep_chords_mixed_lengths_and_hooks() {
+    let text = convert_part(
+        r#"<measure><attributes><divisions>1</divisions></attributes>
+        <note><grace slash="no"/><pitch><step>C</step><octave>4</octave></pitch><type>eighth</type><beam>begin</beam></note>
+        <note><grace slash="no"/><chord/><pitch><step>E</step><octave>4</octave></pitch><type>eighth</type></note>
+        <note><grace slash="no"/><pitch><step>D</step><octave>4</octave></pitch><type>16th</type><beam>continue</beam><beam number="2">begin</beam></note>
+        <note><grace slash="no"/><pitch><step>F</step><octave>4</octave></pitch><type>32nd</type><beam>end</beam><beam number="2">end</beam><beam number="3">backward hook</beam></note>
+        <note><pitch><step>G</step><octave>4</octave></pitch><duration>1</duration></note>
+        </measure>"#,
+    );
+    assert!(text.contains(r"\grace { \set stemRightBeamCount = #1 < c' e' > 8 [ \set stemLeftBeamCount = #1 \set stemRightBeamCount = #2 d' 16 \set stemLeftBeamCount = #3 f' 32 ] } g' 4"), "{text}");
+}
+
+#[test]
+fn incomplete_grace_beams_do_not_cross_unmarked_notes_or_attacks() {
+    let text = convert_part(
+        r#"<measure><attributes><divisions>1</divisions></attributes>
+        <note><grace/><pitch><step>C</step><octave>4</octave></pitch><type>16th</type><beam>begin</beam></note>
+        <note><grace/><pitch><step>D</step><octave>4</octave></pitch><type>16th</type></note>
+        <note><grace/><pitch><step>E</step><octave>4</octave></pitch><type>16th</type><beam>end</beam></note>
+        <note><grace/><pitch><step>F</step><octave>4</octave></pitch><type>16th</type><beam>begin</beam></note>
+        <note><pitch><step>G</step><octave>4</octave></pitch><duration>1</duration></note>
+        <note><grace/><pitch><step>A</step><octave>4</octave></pitch><type>16th</type><beam>end</beam></note>
+        <note><pitch><step>B</step><octave>4</octave></pitch><duration>1</duration></note>
+        </measure>"#,
+    );
+    assert!(text.contains(r"\acciaccatura { c' 16 } \acciaccatura { d' 16 } \acciaccatura { e' 16 } \acciaccatura { f' 16 } g' 4 \acciaccatura { a' 16 } b' 4"), "{text}");
+}
+
+#[test]
+fn after_grace_beams_stay_inside_their_own_anchor() {
+    let text = convert_part(
+        r#"<measure><attributes><divisions>1</divisions></attributes>
+        <note><pitch><step>C</step><octave>4</octave></pitch><duration>1</duration></note>
+        <note><grace steal-time-previous="20"/><pitch><step>D</step><octave>4</octave></pitch><type>eighth</type><beam>begin</beam></note>
+        <note><grace steal-time-previous="20"/><pitch><step>E</step><octave>4</octave></pitch><type>eighth</type><beam>end</beam></note>
+        <note><grace steal-time-following="20"/><pitch><step>F</step><octave>4</octave></pitch><type>eighth</type></note>
+        <note><pitch><step>G</step><octave>4</octave></pitch><duration>1</duration></note>
+        </measure>"#,
+    );
+    assert!(text.contains(r"\afterGrace { c' 4 } { \set stemRightBeamCount = #1 d' 8 [ \set stemLeftBeamCount = #1 e' 8 ] } \acciaccatura { f' 8 } g' 4"), "{text}");
+}
