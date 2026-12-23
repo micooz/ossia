@@ -78,7 +78,11 @@
   cursor: pointer;
 }
 .minimap-page button:hover:not(:disabled) {
-  background: transparent;
+  border-radius: inherit;
+  background: rgb(249 191 32 / 9%);
+}
+.minimap-page button:hover img {
+  mix-blend-mode: multiply;
 }
 .minimap-page img {
   width: 100%;

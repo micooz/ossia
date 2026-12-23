@@ -595,7 +595,7 @@ for (const vertical of [true, false]) {
   );
 }
 
-test('minimap keeps sheets white on hover and uses the default cursor in empty space', async ({
+test('minimap highlights only the hovered sheet and uses the default cursor in empty space', async ({
   page,
   context,
 }) => {
@@ -605,9 +605,14 @@ test('minimap keeps sheets white on hover and uses the default cursor in empty s
   const map = page.locator('.score-minimap');
   const sheet = map.locator('.minimap-page button').nth(1);
   await sheet.hover();
-  await expect(sheet).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await expect(sheet).toHaveCSS('background-color', 'rgba(249, 191, 32, 0.09)');
+  await expect(map.locator('.minimap-page button').nth(2)).toHaveCSS(
+    'background-color',
+    'rgba(0, 0, 0, 0)',
+  );
   await expect(sheet).toHaveCSS('cursor', 'pointer');
   await map.hover({ position: { x: 5, y: 140 } });
+  await expect(sheet).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
   await expect(map.locator('.minimap-plane:hover')).toHaveCSS('cursor', 'default');
   await expect(map.locator('.minimap-frame')).toHaveCSS('cursor', 'grab');
 });
