@@ -22,7 +22,6 @@ jobs:
       tag: ${{ steps.release.outputs.tag }}
       version: ${{ steps.release.outputs.version }}
       prerelease: ${{ steps.release.outputs.prerelease }}
-      previous_tag: ${{ steps.release.outputs.previous_tag }}
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -62,10 +61,18 @@ jobs:
 
           if LATEST=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name 2>/dev/null); then
             node scripts/release/version.mjs newer "$TAG" "$LATEST"
-          else
-            LATEST=''
           fi
-          echo "previous_tag=$LATEST" >> "$GITHUB_OUTPUT"
+      - name: Validate and assemble annotated release notes
+        if: steps.current.outputs.current == 'true'
+        env:
+          TAG: ${{ github.ref_name }}
+        run: node scripts/release/notes.mjs "$TAG" > release-notes.md
+      - uses: actions/upload-artifact@v7.0.2
+        if: steps.current.outputs.current == 'true'
+        with:
+          name: release-notes
+          if-no-files-found: error
+          path: release-notes.md
       - name: Cancel older releases
         if: steps.current.outputs.current == 'true'
         env:
@@ -90,31 +97,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: node scripts/release/check-gate.mjs
-
-  notes:
-    needs: metadata
-    if: needs.metadata.outputs.current == 'true'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@v7.0.1
-        with:
-          fetch-depth: 0
-      - uses: actions/setup-node@v7.1.0
-        with:
-          node-version: 24
-      - name: Generate bilingual release notes
-        env:
-          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
-          RELEASE_TAG: ${{ needs.metadata.outputs.tag }}
-          PREVIOUS_RELEASE_TAG: ${{ needs.metadata.outputs.previous_tag }}
-        run: node scripts/release/notes.mjs --out release-notes.md
-      - uses: actions/upload-artifact@v7.0.2
-        with:
-          name: release-notes
-          if-no-files-found: error
-          path: release-notes.md
 
   documentation:
     needs: metadata
@@ -228,7 +210,7 @@ jobs:
           path: artifacts/${{ matrix.name }}
 
   sounds:
-    needs: [metadata, verify, build, notes]
+    needs: [metadata, verify, build]
     uses: ./.github/workflows/publish-mirror.yml
     with:
       sounds_tag: ${{ needs.metadata.outputs.tag }}

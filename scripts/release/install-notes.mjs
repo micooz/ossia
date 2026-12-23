@@ -1,4 +1,4 @@
-/** Fixed installation instructions appended to every generated changelog. */
+/** Fixed installation instructions appended to each language section. */
 export function installationNotes(language) {
   if (language === 'en') {
     return `### Installation

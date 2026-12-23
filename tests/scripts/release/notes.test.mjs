@@ -1,29 +1,91 @@
 import assert from 'node:assert/strict';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
 import { test } from 'vite-plus/test';
 
-import { CHINESE_MARKER, splitBilingualNotes } from '../../../scripts/release/notes.mjs';
+import { runGit } from '../../../scripts/release/git.mjs';
+import { installationNotes } from '../../../scripts/release/install-notes.mjs';
+import {
+  CHINESE_MARKER,
+  INTERNAL_ONLY_MARKER,
+  releaseNotes,
+  splitBilingualNotes,
+} from '../../../scripts/release/notes.mjs';
 
-test('bilingual DeepSeek notes require matching category order', () => {
-  const notes = `## Features
-- Add a workflow
+const english =
+  '## New features\n\n- Copy scores\n  between libraries.\n\n## Bug fixes\n\n- Fix a crash.';
+const chinese = '## 新功能\n\n- 支持跨乐谱库复制乐谱。\n\n## 错误修复\n\n- 修复崩溃。';
+const body = [english, CHINESE_MARKER, chinese].join('\n\n');
 
-## Bug Fixes
-- Fix a crash
-
-${CHINESE_MARKER}
-
-## 新功能
-- 新增工作流
-
-## 错误修复
-- 修复崩溃`;
-  assert.deepEqual(splitBilingualNotes(notes), [
-    '## Features\n- Add a workflow\n\n## Bug Fixes\n- Fix a crash',
-    '## 新功能\n- 新增工作流\n\n## 错误修复\n- 修复崩溃',
+test('bilingual notes support optional categories, wrapped bullets and CRLF', () => {
+  assert.deepEqual(splitBilingualNotes(body.replaceAll('\n', '\r\n')), [english, chinese]);
+  assert.deepEqual(splitBilingualNotes(`## Improvements\n- x\n${CHINESE_MARKER}\n## 改进\n- y`), [
+    '## Improvements\n- x',
+    '## 改进\n- y',
   ]);
-  assert.throws(
-    () => splitBilingualNotes(`## Features\n- x\n\n${CHINESE_MARKER}\n\n## 改进\n- y`),
-    /categories must correspond/,
-  );
+});
+
+test('reject incomplete, duplicated or inconsistent notes and embedded installation sections', () => {
+  for (const invalid of [
+    '',
+    english,
+    `${english}\n${CHINESE_MARKER}`,
+    `${body}\n${CHINESE_MARKER}`,
+    body.replace(CHINESE_MARKER, `inline ${CHINESE_MARKER}`),
+    body.replace('新功能', '改进'),
+    body.replace('New features', 'Features'),
+    body.replace('Bug fixes', 'New features'),
+    body.replace(english, '## Bug fixes\n- x\n## New features\n- y'),
+    body.replace('- Fix a crash.', ''),
+    body.replace('- Fix a crash.', '- '),
+    body.replace('## 新功能', '# 新功能'),
+    `${body}\n### 安装说明\n- x`,
+    `${INTERNAL_ONLY_MARKER}\n${body}`,
+  ]) {
+    assert.throws(
+      () => splitBilingualNotes(invalid),
+      /release notes|heading|separator|own line|categories|tag body/,
+      invalid,
+    );
+  }
+});
+
+test('read annotated stable and beta tags and reject missing, lightweight or malformed tags', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'ossia-tag-notes-'));
+  const git = (...args) => runGit(args, root);
+  try {
+    await git('init', '--quiet');
+    await git('config', 'user.name', 'Release Test');
+    await git('config', 'user.email', 'test@example.com');
+    await git('config', 'tag.gpgSign', 'false');
+    await git('commit', '--allow-empty', '--no-gpg-sign', '-m', `Ossia v1.0.0\n\n${body}`);
+    await assert.rejects(releaseNotes('v1.0.0', root), /annotated tag/);
+    await git('tag', 'v1.0.0');
+    await assert.rejects(releaseNotes('v1.0.0', root), /annotated tag/);
+
+    const annotate = (tag, message) => git('tag', '-a', tag, '--cleanup=whitespace', '-m', message);
+    await annotate('v1.0.1', 'Ossia v1.0.1');
+    await assert.rejects(releaseNotes('v1.0.1', root), /must include release notes/);
+    await annotate('v1.0.2', `Ossia v1.0.3\n\n${body}`);
+    await assert.rejects(releaseNotes('v1.0.2', root), /Ossia v1.0.2/);
+    await annotate('v1.1.0-beta.1', `Ossia v1.1.0-beta.1\n\n${body}`);
+    assert.equal(
+      await releaseNotes('v1.1.0-beta.1', root),
+      [english, installationNotes('en'), CHINESE_MARKER, chinese, installationNotes('zh')].join(
+        '\n\n',
+      ) + '\n',
+    );
+    await annotate('v1.1.0', `Ossia v1.1.0\n\n${INTERNAL_ONLY_MARKER}`);
+    const maintenance = await releaseNotes('v1.1.0', root);
+    assert.ok(maintenance.startsWith(INTERNAL_ONLY_MARKER));
+    assert.match(maintenance, /internal maintenance only/);
+    assert.ok(
+      maintenance.includes(`${installationNotes('en')}\n\n${CHINESE_MARKER}\n\n本次更新仅内部维护`),
+    );
+    assert.ok(maintenance.endsWith(installationNotes('zh') + '\n'));
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
 });

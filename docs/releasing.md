@@ -2,25 +2,17 @@
 
 ## GitHub setup
 
-The release workflows expect the repository `micooz/ossia`, with `main` as the release branch. Configure:
+The release workflows expect `micooz/ossia` with `main` as the release branch.
+Configure the mirror repository secrets `OSSIA_RELEASES_URL`,
+`OSSIA_RELEASES_BUCKET`, `OSSIA_RELEASES_REGION`, `OSSIA_RELEASES_SECRET_ID` and
+`OSSIA_RELEASES_SECRET_KEY`. The prefix, temporary token and access settings
+`OSSIA_RELEASES_PREFIX`, `OSSIA_RELEASES_SECURITY_TOKEN` and `OSSIA_RELEASES_ACL`
+are optional.
 
-- `DEEPSEEK_API_KEY` repository secret for bilingual release notes.
-- `OSSIA_RELEASES_URL`, `OSSIA_RELEASES_BUCKET`, `OSSIA_RELEASES_REGION`,
-  `OSSIA_RELEASES_SECRET_ID` and `OSSIA_RELEASES_SECRET_KEY` repository secrets for
-  the Ossia release mirror. `OSSIA_RELEASES_PREFIX`, `OSSIA_RELEASES_SECURITY_TOKEN`
-  and `OSSIA_RELEASES_ACL` are optional secrets.
-
-Set the DeepSeek key without putting it in shell history:
-
-```sh
-gh secret set DEEPSEEK_API_KEY --repo micooz/ossia
-```
-
-`Check` runs on pull requests and `main` pushes. Include `[skip ci]` in a
-commit message to skip workflows triggered by that push or pull request,
-including `Check` and website deployment. A release requires a successful
-`Check` for the tagged commit. Manually dispatched workflows are unaffected.
-Skipped required checks can remain pending and block pull request merges.
+The [Check workflow](../.github/workflows/check.yml) runs on pull requests
+and pushes to `main`. Avoid `[skip ci]` on a release commit. The release
+requires the latest `Check` run triggered by a push to `main` for that exact
+commit to pass. A pull request check alone cannot satisfy this requirement.
 
 ## Tag format
 
@@ -38,40 +30,53 @@ Never move a tag after its release or pre-release is public.
 Before retrying, confirm that the release is absent or still a draft,
 the tag is still the highest release tag and the previous run has stopped.
 For a transient failure, rerun the failed jobs on the same commit. If a fix
-is needed, push it to `main` and wait for the full `Check` to pass. Move the
-annotated tag to that commit and push it with an explicit lease against the
-previously verified remote tag object ID. This starts a new `Release` run.
+changes the release commit, push it to `main` and wait for the full `Check`
+to pass. For a message-only correction, keep the checked commit. In either
+case, recreate the annotated tag with the reviewed message, preview it and
+push with an explicit lease against the previously verified remote tag
+object ID. This starts a new `Release` run.
 
 ## Release flow
 
-1. Push to `main`. `Check` validates on macOS arm64 and Windows x86_64,
-   including browser regression tests on both platforms. Create and push an
-   annotated tag for the commit to release:
+1. Push to `main`. `Check` runs on Linux, macOS and Windows. Linux runs the
+   browser regression suite, audition tests and native browser workflows.
+   macOS and Windows run platform-specific keyboard tests.
+2. Choose a version above all existing release tags. Prepare and review the
+   [tag message](#tag-message) for the target commit. Wait for the complete
+   `Check` workflow to pass on that commit before tagging. Substitute the
+   checked SHA and the path to your approved message file below.
 
    ```sh
-   git tag -a v0.1.0 -m "Ossia v0.1.0" <commit>
-   git push origin v0.1.0
+   git tag -a v0.1.0 --cleanup=whitespace -F /path/to/message.md <commit>
+   node scripts/release/notes.mjs v0.1.0
    ```
 
-   For a new release, choose a version above all existing release tags.
-   The tagged commit must be an ancestor of `main`.
+   Inspect the complete bilingual preview. Push only after validation succeeds.
 
-2. `Release` validates the annotated tag. Each package build temporarily injects
-   the tag version into the manifests and lockfile.
-3. Release waits for the latest successful `main` Check for the exact tagged
-   commit. DeepSeek notes and offline documentation generation run in parallel;
-   all platform builds use the generated documentation artifact.
-4. Each build installs or extracts its installable artifacts and runs the same
-   packaged smoke check.
-5. `Release` calls `Publish mirror` with `sounds_tag` to stage and verify
-   sound packs for the checked tag. This step leaves installer manifests untouched.
-6. The publish job creates a draft, verifies its exact asset set, publishes it
-   as a Pre-release or Latest release and checks both public sound sources.
-7. After `Release` succeeds, `Publish mirror` verifies the published release and
-   uploads versioned assets for all targets, including the macOS DMG downloads.
-   Each target directory contains the release's original `SHA256SUMS` at
-   `<target>/<version>/SHA256SUMS` alongside its installers. The mirror checks
-   all five installers against that file before uploading any target.
+   ```sh
+   git push origin refs/tags/v0.1.0
+   ```
+
+3. [Release](../.github/workflows/release.yml) verifies the highest release
+   tag and its commit on `main`, validates the annotation and uploads the
+   assembled `release-notes.md` artifact before cancelling older runs.
+4. The workflow waits up to 45 minutes for `Check` in parallel with offline
+   documentation generation. Once the documentation is ready, each platform
+   packages it and verifies the installed payload.
+5. After `Check` and all builds succeed, `Release` calls
+   [Publish mirror](../.github/workflows/publish-mirror.yml) with `sounds_tag`
+   to stage and verify sound packs. Installer manifests stay unchanged.
+6. The publish job checks the availability and size of model dependencies
+   on the Ossia mirror, collects the release assets and replaces any draft
+   for this tag. It verifies the draft's asset list, publishes the release
+   and checks both public sound sources.
+7. After `Release` succeeds, `Publish mirror` downloads the published assets
+   and verifies all five installers against `SHA256SUMS` before uploading any
+   target. Each `<target>/<version>/` directory contains the installers and
+   the original `SHA256SUMS`.
+8. Compare the published GitHub body and all three update manifests with
+   the approved preview. [Synchronize revisions](#synchronize-approved-revisions)
+   only if the published notes need changes.
 
 Packaging requires a clean Git working tree. The workflow passes
 `--release-tag` to `pnpm package`. The script temporarily updates the manifests
@@ -127,6 +132,38 @@ Show the complete bilingual draft for each version in the review conversation
 before tagging or editing a release unless immediate publication is explicitly
 authorized. Prior approvals stand. Submit only new or materially changed drafts
 for further review.
+
+### Tag message
+
+Start the file with `Ossia <tag>` and a blank line. Use the exact tag,
+including the leading `v` and any beta suffix. Write English first, then
+Simplified Chinese, separated by one `<!-- lang:zh -->` on its own line.
+Use matching level-two headings in the order above, each with at least one
+`- ` bullet. Indent continuation lines by two spaces. Keep the message file
+in a temporary directory outside the checkout.
+
+```markdown
+Ossia v0.1.0
+
+## New features
+
+- Copy scores between libraries and across devices.
+
+<!-- lang:zh -->
+
+## 新功能
+
+- 支持跨乐谱库、跨设备复制乐谱。
+```
+
+For a maintenance-only release, use the same title and blank line followed
+by just `<!-- ossia:internal-only -->`. The [formatter](../scripts/release/notes.mjs)
+supplies the bilingual maintenance notice. See the
+[desktop display rules](self-update.md#release-notes).
+
+Use `--cleanup=whitespace` to preserve Markdown headings. The formatter
+omits the tag title and appends the [installation instructions](../scripts/release/install-notes.mjs)
+to each language. Leave those instructions out of the tag message.
 
 ### Synchronize approved revisions
 
