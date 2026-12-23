@@ -335,6 +335,16 @@ jobs:
           cargo test -p ossia-library --test native_library native_import -- --ignored --test-threads=1
         env:
           OSSIA_TEST_LILYPOND_ROOT: ${{ github.workspace }}/vendor/lilypond/2.26.0-linux-x86_64
+      - name: Verify native compilation, repeats and long-score selection
+        run: |
+          cargo test -p ossia-engine --lib compile::tests:: -- --ignored --test-threads=1
+          cargo test -p ossia-engine --test native_engine -- --ignored --exact --test-threads=1 \
+            native_playback_expands_folded_volta_on_the_same_printed_notes \
+            native_ossia_converter_lyrics_render_and_measures_are_locatable
+          cargo test -p ossia-engine --test native_selection -- --ignored --exact \
+            long_score_preserves_dot_and_accidental_owners_across_pages
+        env:
+          OSSIA_TEST_LILYPOND_ROOT: ${{ github.workspace }}/vendor/lilypond/2.26.0-linux-x86_64
       - name: Verify native playback ornaments
         run: cargo test -p ossia-engine --test native_playback_ornaments -- --ignored --test-threads=1
         env:
