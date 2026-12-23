@@ -17,7 +17,7 @@ fn lilypond_whiteout_color_rasterizes_without_a_black_block() {
     let original = "\\score { { c'1 } }\n";
     let derived = crate::source::derive(original, RenderFormat::Svg, true).unwrap();
     let svg = r#"<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><g color="rgba(100%, 100%, 100%, 100.0000%)"><rect width="40" height="40" fill="currentColor"/></g></svg>"#;
-    let normalized = crate::source::normalize_svg(svg, &derived, original).unwrap();
+    let normalized = crate::source::svg_normalizer(&derived, original)(svg).unwrap();
     let tree = usvg::Tree::from_str(&normalized, &usvg::Options::default()).unwrap();
     let mut pixmap = tiny_skia::Pixmap::new(40, 40).unwrap();
     pixmap.fill(tiny_skia::Color::BLACK);

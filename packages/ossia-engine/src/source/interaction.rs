@@ -103,7 +103,7 @@ pub(super) fn edits(source: &str, preamble: usize) -> Vec<Edit> {
 pub(super) fn attributes(
     value: &str,
     derived: &super::Derived,
-    original: &str,
+    original_map: &ossia_score::SourceMap<'_>,
     derived_map: &ossia_score::SourceMap<'_>,
     source_index: &ossia_score::ElementSourceIndex<'_>,
 ) -> Option<Vec<(String, String)>> {
@@ -151,7 +151,7 @@ pub(super) fn attributes(
     let span = if let Some(start) = fields[2].strip_prefix('s') {
         let start = start.parse::<usize>().ok()?;
         let end = fields[3].parse::<usize>().ok()?;
-        ossia_score::SourceMap::new(original).span(start, end).ok()
+        original_map.span(start, end).ok()
     } else if let (Ok(line), Ok(char_offset)) = (fields[2].parse(), fields[3].parse()) {
         derived_map
             .anchor_byte(line, char_offset)

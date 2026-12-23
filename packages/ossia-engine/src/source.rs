@@ -19,7 +19,7 @@ mod scores;
 mod svg;
 mod version;
 use scanner::scan;
-pub(crate) use svg::{normalize_svg, normalize_svg_colors};
+pub(crate) use svg::{normalize_svg_colors, svg_normalizer};
 pub(crate) use version::check_version;
 
 /// Static single-file validation is a dependency boundary, not a Scheme sandbox.

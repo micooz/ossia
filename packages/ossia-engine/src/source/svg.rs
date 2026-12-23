@@ -3,128 +3,135 @@ use crate::io_error;
 use ossia_score::SourceMap;
 use ossia_types::{AppError, ErrorCode};
 
-pub(crate) fn normalize_svg(
-    svg: &str,
-    derived: &Derived,
-    original: &str,
-) -> Result<String, AppError> {
-    let input = normalize_svg_colors(svg)?;
-    use quick_xml::{
-        events::{BytesStart, Event},
-        Reader, Writer,
-    };
-    let mut reader = Reader::from_str(&input);
-    let mut writer = Writer::new(Vec::new());
+/// Share source indexes across all pages of one render.
+pub(crate) fn svg_normalizer<'a>(
+    derived: &'a Derived,
+    original: &'a str,
+) -> impl Fn(&str) -> Result<String, AppError> + 'a {
     let links = regex::Regex::new(r"^textedit://(.+):([0-9]+):([0-9]+):([0-9]+)$").unwrap();
     let derived_map = SourceMap::new(&derived.text);
     let original_map = SourceMap::new(original);
     let source_index = ossia_score::ElementSourceIndex::new(original);
-    loop {
-        let event = match reader.read_event() {
-            Ok(event) => event,
-            Err(error) => {
-                return Err(AppError {
-                    code: ErrorCode::InvalidInput,
-                    message: "engine produced malformed SVG".into(),
-                    detail: Some(serde_json::json!({
-                        "error": error.to_string(),
-                        "position": reader.buffer_position(),
-                    })),
-                });
-            }
+    move |svg| {
+        let input = normalize_svg_colors(svg)?;
+        use quick_xml::{
+            events::{BytesStart, Event},
+            Reader, Writer,
         };
-        match event {
-            Event::Start(e) | Event::Empty(e) => {
-                let empty = input
-                    .as_bytes()
-                    .get(reader.buffer_position().saturating_sub(2) as usize)
-                    == Some(&b'/');
-                let name = e.name().as_ref().to_owned();
-                let mut node = BytesStart::new(name);
-                let mut attrs = Vec::new();
-                for attr in e.attributes() {
-                    let attr = attr.map_err(|_| AppError::invalid("malformed SVG attribute"))?;
-                    let key = attr.key.as_ref().to_owned();
-                    let mut value = attr
-                        .normalized_value(quick_xml::XmlVersion::Implicit1_0)
-                        .map_err(|_| AppError::invalid("malformed SVG attribute"))?
-                        .into_owned();
-                    if matches!(key.as_str(), "href" | "xlink:href")
-                        && (value.starts_with("ossia:") || value.starts_with("ossia-hit:"))
-                    {
-                        attrs.extend(
-                            interaction::attributes(
-                                &value,
-                                derived,
-                                original,
-                                &derived_map,
-                                &source_index,
-                            )
-                            .ok_or_else(|| AppError::invalid("invalid interactive SVG origin"))?,
-                        );
-                        continue;
-                    }
-                    if matches!(key.as_str(), "href" | "xlink:href")
-                        && value.starts_with("textedit://")
-                    {
-                        let mut normalized = None;
-                        if let Some(c) = links.captures(&value) {
-                            let file = c[1].replace('\\', "/");
-                            if file.rsplit('/').next() == Some("score.ly") {
-                                if let (Ok(line), Ok(char_offset)) = (c[2].parse(), c[3].parse()) {
-                                    if let Some(byte) = derived_map
-                                        .anchor_byte(line, char_offset)
-                                        .and_then(|b| derived.original_byte(b))
+        let mut reader = Reader::from_str(&input);
+        let mut writer = Writer::new(Vec::new());
+        loop {
+            let event = match reader.read_event() {
+                Ok(event) => event,
+                Err(error) => {
+                    return Err(AppError {
+                        code: ErrorCode::InvalidInput,
+                        message: "engine produced malformed SVG".into(),
+                        detail: Some(serde_json::json!({
+                            "error": error.to_string(),
+                            "position": reader.buffer_position(),
+                        })),
+                    });
+                }
+            };
+            match event {
+                Event::Start(e) | Event::Empty(e) => {
+                    let empty = input
+                        .as_bytes()
+                        .get(reader.buffer_position().saturating_sub(2) as usize)
+                        == Some(&b'/');
+                    let name = e.name().as_ref().to_owned();
+                    let mut node = BytesStart::new(name);
+                    let mut attrs = Vec::new();
+                    for attr in e.attributes() {
+                        let attr =
+                            attr.map_err(|_| AppError::invalid("malformed SVG attribute"))?;
+                        let key = attr.key.as_ref().to_owned();
+                        let mut value = attr
+                            .normalized_value(quick_xml::XmlVersion::Implicit1_0)
+                            .map_err(|_| AppError::invalid("malformed SVG attribute"))?
+                            .into_owned();
+                        if matches!(key.as_str(), "href" | "xlink:href")
+                            && (value.starts_with("ossia:") || value.starts_with("ossia-hit:"))
+                        {
+                            attrs.extend(
+                                interaction::attributes(
+                                    &value,
+                                    derived,
+                                    &original_map,
+                                    &derived_map,
+                                    &source_index,
+                                )
+                                .ok_or_else(|| {
+                                    AppError::invalid("invalid interactive SVG origin")
+                                })?,
+                            );
+                            continue;
+                        }
+                        if matches!(key.as_str(), "href" | "xlink:href")
+                            && value.starts_with("textedit://")
+                        {
+                            let mut normalized = None;
+                            if let Some(c) = links.captures(&value) {
+                                let file = c[1].replace('\\', "/");
+                                if file.rsplit('/').next() == Some("score.ly") {
+                                    if let (Ok(line), Ok(char_offset)) =
+                                        (c[2].parse(), c[3].parse())
                                     {
-                                        if let Ok(p) = original_map.position(byte) {
-                                            let line_start =
-                                                original[..byte].rfind('\n').map_or(0, |b| b + 1);
-                                            let display = original[line_start..byte].chars().fold(
-                                                1,
-                                                |n, c| {
-                                                    if c == '\t' {
-                                                        n + 8 - (n - 1) % 8
-                                                    } else {
-                                                        n + 1
-                                                    }
-                                                },
-                                            );
-                                            normalized = Some(format!(
-                                                "textedit://score.ly:{}:{}:{}",
-                                                p.line,
-                                                p.column - 1,
-                                                display
-                                            ));
+                                        if let Some(byte) = derived_map
+                                            .anchor_byte(line, char_offset)
+                                            .and_then(|b| derived.original_byte(b))
+                                        {
+                                            if let Ok(p) = original_map.position(byte) {
+                                                let line_start = original[..byte]
+                                                    .rfind('\n')
+                                                    .map_or(0, |b| b + 1);
+                                                let display = original[line_start..byte]
+                                                    .chars()
+                                                    .fold(1, |n, c| {
+                                                        if c == '\t' {
+                                                            n + 8 - (n - 1) % 8
+                                                        } else {
+                                                            n + 1
+                                                        }
+                                                    });
+                                                normalized = Some(format!(
+                                                    "textedit://score.ly:{}:{}:{}",
+                                                    p.line,
+                                                    p.column - 1,
+                                                    display
+                                                ));
+                                            }
                                         }
                                     }
                                 }
                             }
+                            // Standard-library and inserted-text anchors must not point into user source.
+                            let Some(link) = normalized else {
+                                continue;
+                            };
+                            value = link;
                         }
-                        // Standard-library and inserted-text anchors must not point into user source.
-                        let Some(link) = normalized else {
-                            continue;
-                        };
-                        value = link;
+                        attrs.push((key, value));
                     }
-                    attrs.push((key, value));
+                    for (key, value) in &attrs {
+                        node.push_attribute((key.as_str(), value.as_str()));
+                    }
+                    writer
+                        .write_event(if empty {
+                            Event::Empty(node)
+                        } else {
+                            Event::Start(node)
+                        })
+                        .map_err(io_error)?;
                 }
-                for (key, value) in &attrs {
-                    node.push_attribute((key.as_str(), value.as_str()));
-                }
-                writer
-                    .write_event(if empty {
-                        Event::Empty(node)
-                    } else {
-                        Event::Start(node)
-                    })
-                    .map_err(io_error)?;
+                Event::Eof => break,
+                other => writer.write_event(other).map_err(io_error)?,
             }
-            Event::Eof => break,
-            other => writer.write_event(other).map_err(io_error)?,
         }
+        String::from_utf8(writer.into_inner())
+            .map_err(|_| AppError::new(ErrorCode::InvalidEncoding, "SVG is not UTF-8"))
     }
-    String::from_utf8(writer.into_inner())
-        .map_err(|_| AppError::new(ErrorCode::InvalidEncoding, "SVG is not UTF-8"))
 }
 
 /// Rewrite CSS color functions that SVG rasterizers reject, such as LilyPond's

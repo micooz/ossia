@@ -180,6 +180,7 @@ impl Engine {
             diagnostics,
             format_errors: Vec::new(),
         };
+        let normalize = std::cell::LazyCell::new(|| source::svg_normalizer(&derived, original));
         for (page, path) in files {
             let mut bytes = fs::read(path).map_err(io_error)?;
             if bytes.is_empty() {
@@ -192,7 +193,7 @@ impl Engine {
                 RenderFormat::Svg => {
                     let svg = std::str::from_utf8(&bytes)
                         .map_err(|_| AppError::invalid("SVG is not UTF-8"))?;
-                    let svg = source::normalize_svg(svg, &derived, original)?;
+                    let svg = normalize(svg)?;
                     if options.point_and_click
                         && jianpu
                         && !svg.contains("data-ossia-kind=\"JianpuStaff\"")

@@ -17,7 +17,7 @@ fn svg_links_map_original_unicode_and_never_map_library_files() {
         }
     });
     let svg = format!("<svg xmlns:xlink='http://www.w3.org/1999/xlink'><a xlink:href='textedit:///private/tmp/job/score.ly:{}:{}:{}'><text>A &amp; B</text></a><a xlink:href='textedit:///engine/english.ly:1:0:1'/></svg>",p.line,p.column-1,column);
-    let normalized = source::normalize_svg(&svg, &derived, original).unwrap();
+    let normalized = source::svg_normalizer(&derived, original)(&svg).unwrap();
     assert!(normalized.contains(&format!(
         "textedit://score.ly:{}:{}:{}",
         p.line,
@@ -32,7 +32,7 @@ fn svg_percentage_alpha_is_normalized_without_rewriting_other_content() {
     let original = "\\score { { c'1 } }\n";
     let derived = source::derive(original, RenderFormat::Svg, true).unwrap();
     let svg = r#"<svg><g color="rgba(100%, 100%, 100%, 100.0000%)"><rect fill="rgb(100% 100% 100% / 50%)"/><rect fill="rgba(255, 255, 255, 1)"/></g><text>rgba(1, 2, 3, 50%)</text></svg>"#;
-    let normalized = source::normalize_svg(svg, &derived, original).unwrap();
+    let normalized = source::svg_normalizer(&derived, original)(svg).unwrap();
     assert!(normalized.contains(r#"color="rgba(100%, 100%, 100%, 1)""#));
     assert!(normalized.contains(r#"fill="rgba(100%, 100%, 100%, 0.5)""#));
     assert!(normalized.contains(r#"fill="rgba(255, 255, 255, 1)""#));
@@ -43,7 +43,7 @@ fn svg_percentage_alpha_is_normalized_without_rewriting_other_content() {
 fn malformed_svg_reports_parser_position() {
     let original = "\\score { { c'1 } }\n";
     let derived = source::derive(original, RenderFormat::Svg, true).unwrap();
-    let error = source::normalize_svg("<svg><g></a></svg>", &derived, original).unwrap_err();
+    let error = source::svg_normalizer(&derived, original)("<svg><g></a></svg>").unwrap_err();
     assert_eq!(error.code, ErrorCode::InvalidInput);
     assert_eq!(error.message, "engine produced malformed SVG");
     let detail = error.detail.unwrap();
@@ -58,7 +58,7 @@ fn interactive_note_metadata_preserves_pitch_and_musical_moments() {
     let original = "\\score { { c'4 } }\n";
     let derived = source::derive(original, RenderFormat::Svg, true).unwrap();
     let svg = r#"<svg><a href="ossia:NoteHead:0:-1:-1:head::related:60.5,3,16,-1,8"><path d="M0 0h1v1h-1z"/></a></svg>"#;
-    let normalized = source::normalize_svg(svg, &derived, original).unwrap();
+    let normalized = source::svg_normalizer(&derived, original)(svg).unwrap();
     assert!(normalized.contains(r#"data-ossia-note="60.5,3,16,-1,8""#));
     assert!(normalized.contains(r#"data-ossia-id="head""#));
     assert!(normalized.contains(r#"data-ossia-related="related""#));
@@ -70,7 +70,7 @@ fn interactive_rest_metadata_preserves_start_and_duration() {
     let derived = source::derive(original, RenderFormat::Svg, true).unwrap();
     let svg =
         r#"<svg><a href="ossia:Rest:0:-1:-1:rest::::5,1,1,1"><path d="M0 0h1v1h-1z"/></a></svg>"#;
-    let normalized = source::normalize_svg(svg, &derived, original).unwrap();
+    let normalized = source::svg_normalizer(&derived, original)(svg).unwrap();
     assert!(normalized.contains(r#"data-ossia-timing="5,1,1,1""#));
     assert!(!normalized.contains("data-ossia-note="));
 }
