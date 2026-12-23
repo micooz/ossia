@@ -125,22 +125,55 @@ pub fn expand_midi_repeats(
     let midi = crate::parse_midi(&bytes)?;
     let ppqn = ppqn(&midi)?;
     let timing = PerformanceTiming::new(index, layout, &midi, ppqn);
-    if timing.visits.is_some() || timing.times.is_empty() {
+    if timing.visits.is_some() {
         return Ok(bytes);
     }
-    let times = &timing.times;
-    let spans = system_spans(
+    let irregular = timing.times.is_empty();
+    let (spans, times) = if irregular {
+        let geometry = crate::selection_geometry(index, layout)?;
+        let Some((spans, mut times)) =
+            repeats::practice_grid(index, layout, &geometry.pages, &midi, ppqn, None)
+        else {
+            return Ok(bytes);
+        };
+        merge_meter_changes(&mut times);
+        (spans, times)
+    } else {
+        let spans = system_spans(
+            layout,
+            &midi,
+            ppqn,
+            timing.last_tick,
+            &timing.times,
+            crate::is_jianpu_source(index.source()),
+        );
+        (spans, timing.times)
+    };
+    let Some(runs) = repeats::tick_runs(
+        index,
         layout,
-        &midi,
+        &times,
         ppqn,
-        timing.last_tick,
-        times,
-        crate::is_jianpu_source(index.source()),
-    );
-    let Some(runs) = repeats::tick_runs(index, layout, times, ppqn, &spans, midi.end_tick) else {
+        &spans,
+        midi.end_tick,
+        irregular,
+    ) else {
         return Ok(bytes);
     };
     crate::midi::repeat_runs(&bytes, &runs)
+}
+
+// Meter changes within a printed bar split beat timing but do not create
+// new repeat boundaries.
+fn merge_meter_changes(times: &mut Vec<MeasureTime>) {
+    times.dedup_by(|later, first| {
+        if later.measure != first.measure {
+            return false;
+        }
+        first.end_tick = later.end_tick;
+        first.end_seconds = later.end_seconds;
+        true
+    });
 }
 
 /// Resolve MIDI measure boundaries in the expressive playback timeline.
@@ -269,7 +302,7 @@ fn build_timeline(
         muted_notes,
         ..
     } = build;
-    let practice_times;
+    let mut practice_times = Vec::new();
     let beat_times = if timeline.times.is_empty() {
         (systems, practice_times) =
             repeats::practice_grid(index, layout, pages, midi, ppqn, timeline.visits.as_ref())
@@ -373,18 +406,22 @@ fn build_timeline(
         groups,
         systems,
     };
-    if expand_repeats
-        && timeline.visits.is_none()
-        && index.source().contains(r"\repeat")
-        && !timeline.times.is_empty()
-    {
+    if expand_repeats && timeline.visits.is_none() && index.source().contains(r"\repeat") {
+        let irregular = timeline.times.is_empty();
+        let times = if irregular {
+            merge_meter_changes(&mut practice_times);
+            &practice_times
+        } else {
+            &timeline.times
+        };
         repeats::expand(
             index,
             layout,
-            &timeline.times,
+            times,
             ppqn,
             &timeline.fermatas,
             &mut playback,
+            irregular,
         );
     }
     Ok(playback)

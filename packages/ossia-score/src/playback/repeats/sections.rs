@@ -3,8 +3,13 @@ use crate::{index::Syntax, ScoreIndex, ScoreLayout};
 use std::{collections::BTreeMap, ops::Range};
 
 /// Resolve explicit repeat bodies and endings independently of measure numbers.
-/// Parallel staves must agree on their boundaries and performed order.
-pub(super) fn plan(index: &ScoreIndex, layout: &ScoreLayout, ppqn: u64, end: u64) -> Option<Plan> {
+pub(super) fn plan(
+    index: &ScoreIndex,
+    layout: &ScoreLayout,
+    ppqn: u64,
+    end: u64,
+    mode: order::MidiOrder,
+) -> Option<Plan> {
     let syntax = Syntax::new(index.source());
     if syntax.malformed {
         return None;
@@ -68,11 +73,13 @@ pub(super) fn plan(index: &ScoreIndex, layout: &ScoreLayout, ppqn: u64, end: u64
             .collect::<Option<Vec<_>>>()?;
         let start = ranges.first()?.start;
         let entry = (ranges, order);
-        if repeats
-            .get(&start)
-            .is_some_and(|previous| previous != &entry)
-        {
-            return None;
+        if let Some(previous) = repeats.get(&start) {
+            if previous == &entry || shares_first_pass(&entry, previous) {
+                continue;
+            }
+            if !shares_first_pass(previous, &entry) {
+                return None;
+            }
         }
         repeats.insert(start, entry);
     }
@@ -109,7 +116,10 @@ pub(super) fn plan(index: &ScoreIndex, layout: &ScoreLayout, ppqn: u64, end: u64
         let range = &plan.printed[visit.bar];
         sum.checked_add(range.end - range.start)
     })?;
-    let tail = end.checked_sub(performed)?;
+    let tail = end.checked_sub(match mode {
+        order::MidiOrder::Folded => cursor,
+        order::MidiOrder::Unfolded => performed,
+    })?;
     let printed_end = cursor.checked_add(tail)?;
     // Matching attacks may simply be two consecutive identical written phrases.
     if events.values().any(|event| event.end > printed_end) {
@@ -119,6 +129,22 @@ pub(super) fn plan(index: &ScoreIndex, layout: &ScoreLayout, ppqn: u64, end: u64
         plan.once(cursor..printed_end);
     }
     Some(plan)
+}
+
+type Repeat = (Vec<Range<u64>>, Vec<order::Visit>);
+
+/// MusicXML may put ending brackets on only one staff. A plain repeat
+/// on another staff must span exactly the body and the first ending.
+fn shares_first_pass(plain: &Repeat, bracketed: &Repeat) -> bool {
+    let ([whole], [body, first, second]) = (plain.0.as_slice(), bracketed.0.as_slice()) else {
+        return false;
+    };
+    plain.1.len() == 2
+        && bracketed.1.iter().map(|visit| visit.bar).eq([0, 1, 0, 2])
+        && whole.start == body.start
+        && body.end == first.start
+        && whole.end == first.end
+        && first.end == second.start
 }
 
 #[cfg(test)]

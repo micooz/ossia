@@ -1,4 +1,4 @@
-use super::{engraved, seconds_at, MeasureTime, Visits};
+use super::{engraved, order, seconds_at, MeasureTime, Plan, Visits};
 use crate::{MidiFile, ScoreIndex, ScoreLayout};
 use ossia_types::{GeometryPage, PlaybackSystemSpan};
 use std::collections::{HashMap, HashSet};
@@ -118,6 +118,35 @@ fn printed_bars(
     Some(bars)
 }
 
+impl Plan {
+    /// Lift section visits to printed bars. Reject any jump inside a bar.
+    pub(super) fn bar_order(&self, starts: &[u64]) -> Option<Vec<order::Visit>> {
+        let mut boundaries = self
+            .printed
+            .iter()
+            .map(|section| starts.binary_search(&section.start).ok())
+            .collect::<Option<Vec<_>>>()?;
+        boundaries.push(starts.len());
+        let mut result = Vec::new();
+        for visit in &self.order {
+            let mut passes = visit.passes.clone();
+            for pass in &mut passes {
+                let first = *boundaries.get(pass.start_measure.checked_sub(1)? as usize)?;
+                pass.start_measure = u32::try_from(first + 1).ok()?;
+            }
+            let bars = boundaries[visit.bar]..boundaries[visit.bar + 1];
+            if result.len().checked_add(bars.len())? > 65_536 {
+                return None;
+            }
+            result.extend(bars.map(|bar| order::Visit {
+                bar,
+                passes: passes.clone(),
+            }));
+        }
+        Some(result)
+    }
+}
+
 /// Project printed bars through verified repeat visits, including separate endings.
 /// Never split a loop at an unverified mid-bar jump.
 pub(in crate::playback) fn practice_grid(
@@ -137,30 +166,20 @@ pub(in crate::playback) fn practice_grid(
     }
     let bars = printed_bars(index, layout, pages, ppqn, origin)?;
     let performed = if let Some(visits) = visits {
-        let mut result = Vec::new();
-        let mut boundaries = visits
-            .plan
-            .printed
-            .iter()
-            .map(|r| bars.binary_search_by_key(&r.start, |b| b.0).ok())
-            .collect::<Option<Vec<_>>>()?;
-        boundaries.push(bars.len());
-        for (visit, start) in visits.plan.order.iter().zip(&visits.starts) {
-            let section = &visits.plan.printed[visit.bar];
-            let mut passes = visit.passes.clone();
-            for pass in &mut passes {
-                let first = *boundaries.get(pass.start_measure.checked_sub(1)? as usize)?;
-                pass.start_measure = bars.get(first)?.1.measure_start;
-            }
-            let section_bars = &bars[boundaries[visit.bar]..boundaries[visit.bar + 1]];
-            if result.len().checked_add(section_bars.len())? > 65_536 {
-                return None;
-            }
-            for (tick, span) in section_bars {
-                let mut span = span.clone();
-                span.repeat_passes = (!passes.is_empty()).then(|| passes.clone());
-                result.push((start.checked_add(tick.checked_sub(section.start)?)?, span));
-            }
+        let starts = bars.iter().map(|b| b.0).collect::<Vec<_>>();
+        let order = visits.plan.bar_order(&starts)?;
+        let mut result = Vec::with_capacity(order.len());
+        let mut tick = 0u64;
+        for visit in order {
+            let (start, span) = &bars[visit.bar];
+            let end = starts
+                .get(visit.bar + 1)
+                .copied()
+                .unwrap_or(visits.midi.end_tick);
+            let mut span = span.clone();
+            span.repeat_passes = (!visit.passes.is_empty()).then_some(visit.passes);
+            result.push((tick, span));
+            tick = tick.checked_add(end.checked_sub(*start)?)?;
         }
         result
     } else {

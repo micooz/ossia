@@ -109,7 +109,13 @@ impl Visits {
             return None;
         }
         if times.is_empty() {
-            let plan = sections::plan(index, layout, ppqn, midi.end_tick)?;
+            let plan = sections::plan(
+                index,
+                layout,
+                ppqn,
+                midi.end_tick,
+                order::MidiOrder::Unfolded,
+            )?;
             return Self::fold(midi, plan);
         }
         let order =

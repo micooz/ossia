@@ -1,4 +1,4 @@
-use super::order;
+use super::{order, sections};
 use crate::playback::{Fermatas, MeasureTime};
 use crate::{ScoreIndex, ScoreLayout};
 use ossia_types::ScorePlayback;
@@ -9,6 +9,7 @@ fn sequence(
     times: &[MeasureTime],
     ppqn: u64,
     systems: &[ossia_types::PlaybackSystemSpan],
+    irregular: bool,
 ) -> Option<Vec<order::Visit>> {
     if systems.len() != times.len()
         || systems
@@ -17,6 +18,17 @@ fn sequence(
             .any(|(s, t)| s.measure_start != t.measure || s.measure_end != t.measure)
     {
         return None;
+    }
+    if irregular {
+        let plan = sections::plan(
+            index,
+            layout,
+            ppqn,
+            times.last()?.end_tick,
+            order::MidiOrder::Folded,
+        )?;
+        let starts = times.iter().map(|time| time.start_tick).collect::<Vec<_>>();
+        return plan.bar_order(&starts);
     }
     let onsets = super::printed_onsets(index, layout, times, ppqn)?;
     order::parse(index, times.len(), order::MidiOrder::Folded, Some(&onsets))
@@ -30,8 +42,9 @@ pub(in crate::playback) fn tick_runs(
     ppqn: u64,
     spans: &[ossia_types::PlaybackSystemSpan],
     end_tick: u64,
+    irregular: bool,
 ) -> Option<Vec<std::ops::Range<u64>>> {
-    let order = sequence(index, layout, times, ppqn, spans)?;
+    let order = sequence(index, layout, times, ppqn, spans, irregular)?;
     let runs = order
         .chunk_by(|a, b| a.bar + 1 == b.bar)
         .map(|run| {
@@ -54,8 +67,9 @@ pub(in crate::playback) fn expand(
     ppqn: u64,
     fermatas: &Fermatas,
     playback: &mut ScorePlayback,
+    irregular: bool,
 ) {
-    let Some(order) = sequence(index, layout, times, ppqn, &playback.systems) else {
+    let Some(order) = sequence(index, layout, times, ppqn, &playback.systems, irregular) else {
         return;
     };
     let mut systems = Vec::with_capacity(order.len());

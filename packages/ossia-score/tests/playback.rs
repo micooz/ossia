@@ -1625,15 +1625,19 @@ fn folded_repeats_keep_practice_timing_only_for_verified_written_attacks() {
         })
     };
     let playback = play(|_| {});
-    assert_eq!(playback.systems.len(), 2);
-    assert_eq!(playback.systems[1].start_seconds, 2.);
-    assert_eq!(playback.systems[1].end_seconds, 4.);
-    assert_eq!(playback.notes.len(), 8);
-    let beats = playback.beats.unwrap();
-    assert_eq!(beats.len(), 8);
+    assert_eq!(playback.systems.len(), 3);
     assert_eq!(
-        (beats[6].start_seconds, beats[6].count, beats[6].index),
-        (3., 2, 0)
+        playback.systems[1].repeat_passes.as_ref().unwrap()[0].pass,
+        2
+    );
+    assert_eq!(playback.systems[2].start_seconds, 4.);
+    assert_eq!(playback.systems[2].end_seconds, 6.);
+    assert_eq!(playback.notes.len(), 12);
+    let beats = playback.beats.unwrap();
+    assert_eq!(beats.len(), 12);
+    assert_eq!(
+        (beats[10].start_seconds, beats[10].count, beats[10].index),
+        (5., 2, 0)
     );
 
     for mismatched in [
