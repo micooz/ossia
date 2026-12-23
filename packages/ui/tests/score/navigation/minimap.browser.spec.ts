@@ -5,6 +5,7 @@ import { doneJob, geometry } from '../score-runtime-data.ts';
 import {
   hash,
   firstId,
+  secondId,
   mockScoreRuntime,
   newer,
   olderVersionId,
@@ -71,6 +72,30 @@ test('browse a long score without moving the canvas, jump and drag at the curren
   await expect(page.locator('.score-minimap.horizontal')).toBeVisible();
   await toggle(page);
   await expect(strip).toHaveCount(0);
+});
+
+test('document preference survives global control visibility and reloads', async ({
+  page,
+  context,
+}) => {
+  await mockScoreRuntime(context);
+  await page.goto('/scores?documentId=' + firstId);
+  await toggle(page);
+  await page.reload();
+  await expect(page.locator('.score-minimap')).toBeVisible();
+  const other = await context.newPage();
+  await other.goto('/scores?documentId=' + secondId);
+  await expect(other.locator('.score-controls')).toHaveCount(1);
+  await expect(other.locator('.score-minimap')).toHaveCount(0);
+  await other.getByRole('button', { name: '乐谱设置' }).click();
+  const control = other.getByRole('switch', { name: '显示右下角控件' });
+  await control.click();
+  await expect(page.locator('.score-controls,.score-minimap')).toHaveCount(0);
+  await page.reload();
+  await expect(page.locator('.page-host').first()).toBeVisible();
+  await expect(page.locator('.score-controls')).toHaveCount(0);
+  await control.click();
+  await expect(page.locator('.score-minimap')).toBeVisible();
 });
 
 test('comparison minimaps inherit the preference and navigate independently', async ({
@@ -308,6 +333,28 @@ test('directional strip has one freely movable viewport across pages and empty m
   expect(horizontal.width).toBeGreaterThan(horizontal.height * 1.5);
 });
 
+test('both appearance controls have descriptions and hovering does not tint the row', async ({
+  page,
+  context,
+}) => {
+  await mockScoreRuntime(context);
+  await page.goto('/scores?documentId=' + firstId);
+  await page.getByRole('button', { name: '乐谱设置' }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.getByLabel('界面语言')).toHaveAccessibleDescription(/菜单/);
+  const control = dialog.getByRole('switch', { name: '显示右下角控件' });
+  await expect(control).toHaveAccessibleDescription(/缩放/);
+  const track = control.locator('.switch');
+  await expect(track).toHaveCSS('width', '38px');
+  await expect(track).toHaveCSS('height', '22px');
+  await expect(track).toHaveCSS('background-color', 'rgb(36, 36, 42)');
+  await control.hover();
+  await expect(control).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await dialog.getByText('显示右下角控件', { exact: true }).click();
+  await expect(control).not.toBeChecked();
+  await expect(track).toHaveCSS('background-color', 'rgb(179, 179, 188)');
+});
+
 test('dragging from blank map space centers immediately and follows the mouse', async ({
   page,
   context,
@@ -328,6 +375,24 @@ test('dragging from blank map space centers immediately and follows the mouse', 
   const actual = (await frame.boundingBox())!;
   expect(Math.abs(actual.x + actual.width / 2 - (box.x + box.width / 2))).toBeLessThan(1);
   expect(Math.abs(actual.y + actual.height / 2 - (y - 14))).toBeLessThan(1);
+});
+
+test('English appearance labels, descriptions and controls fit on a narrow screen', async ({
+  page,
+  context,
+}) => {
+  await mockScoreRuntime(context, { language: 'en-US' });
+  await page.goto('/scores?documentId=' + firstId);
+  await page.getByRole('button', { name: 'Score settings' }).click();
+  await page.setViewportSize({ width: 360, height: 740 });
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.getByLabel('Interface language')).toHaveAccessibleDescription(/menus/);
+  await expect(dialog.getByRole('switch')).toHaveAccessibleDescription(/minimap/);
+  const rows = dialog.locator('.score-appearance-row');
+  await expect(rows).toHaveCount(2);
+  expect(
+    await rows.evaluateAll((nodes) => nodes.every((row) => row.scrollWidth <= row.clientWidth)),
+  ).toBe(true);
 });
 
 for (const direction of ['vertical', 'horizontal'] as const) {

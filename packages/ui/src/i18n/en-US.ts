@@ -291,6 +291,10 @@ export const enUS = {
   wavDescription: 'Lossless audio',
   exportFailed: 'Could not export: {error}',
   scoreMinimap: 'Score minimap',
+  scoreLanguageHint: 'Choose the language for Ossia menus, buttons and dialogs.',
+  showScoreControls: 'Show controls in the bottom right',
+  showScoreControlsHint:
+    'Show layout, zoom and minimap controls in the bottom-right corner of the score.',
   thumbnailError: 'Failed to load thumbnail',
   viewControls: 'Score view controls',
   helpAction: 'Help',

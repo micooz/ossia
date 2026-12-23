@@ -4,6 +4,7 @@ import { useId, useState, useEffect } from 'react';
 import type { PlaybackPart, SampleInstrument, UiLanguage } from '../../generated/protocol.ts';
 import { useI18n } from '../../i18n.tsx';
 import { soundNames as names, soundReasons } from '../../sounds.ts';
+import { useScoreAppearance } from '../hooks/ScoreAppearance.tsx';
 import type { useScoreSettings } from '../hooks/useScoreSettings.ts';
 import { soundCatalog } from '../scoreAudio.ts';
 import type { Api } from '../utils/api.ts';
@@ -25,6 +26,9 @@ export function ScoreSettingsDialog({
   onError: (error: unknown) => void;
 }) {
   const { t, language } = useI18n();
+  const {
+    controls: [shown, setShown],
+  } = useScoreAppearance();
   const controlsId = useId();
   const [saving, setSaving] = useState(false);
   const [savingLanguage, setSavingLanguage] = useState(false);
@@ -59,9 +63,13 @@ export function ScoreSettingsDialog({
     >
       <section className="shared-dialog-group">
         <h3>{t('appearance')}</h3>
-        <div className="score-settings-language">
-          <label htmlFor={`${controlsId}-language`}>{t('interfaceLanguage')}</label>
+        <div className="score-appearance-row">
+          <div>
+            <label htmlFor={`${controlsId}-language`}>{t('interfaceLanguage')}</label>
+            <p id={`${controlsId}-language-hint`}>{t('scoreLanguageHint')}</p>
+          </div>
           <select
+            aria-describedby={`${controlsId}-language-hint`}
             className="settings-select"
             id={`${controlsId}-language`}
             value={language}
@@ -78,6 +86,25 @@ export function ScoreSettingsDialog({
             <option value="en-US">English</option>
             <option value="zh-CN">简体中文</option>
           </select>
+        </div>
+        <div className="score-appearance-row">
+          <div>
+            <label htmlFor={`${controlsId}-controls`}>{t('showScoreControls')}</label>
+            <p id={controlsId}>{t('showScoreControlsHint')}</p>
+          </div>
+          <button
+            type="button"
+            id={`${controlsId}-controls`}
+            role="switch"
+            aria-checked={shown}
+            className="score-settings-controls"
+            aria-describedby={controlsId}
+            onClick={() => setShown(!shown)}
+          >
+            <span className="switch" aria-hidden="true">
+              <span />
+            </span>
+          </button>
         </div>
       </section>
       <section className="shared-dialog-group">

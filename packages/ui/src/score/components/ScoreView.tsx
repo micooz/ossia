@@ -143,6 +143,7 @@ export function ScoreView({
 }: Props) {
   const { t } = useI18n();
   const {
+    controls: [showControls],
     minimap: [mapOpen, setMapOpen],
   } = useScoreAppearance();
   const { geometry, error, layouts, missingGeometry, ready } = useScoreViewResources(api, render);
@@ -706,7 +707,7 @@ export function ScoreView({
           </div>
         )}
       </div>
-      {ready && mapOpen && geometry && (
+      {ready && showControls && mapOpen && geometry && (
         <ScoreMinimap
           key={geometry.renderKey + layout}
           api={api}
@@ -721,7 +722,7 @@ export function ScoreView({
           pagesRef={pagesRef}
         />
       )}
-      {ready && (
+      {ready && showControls && (
         <ScoreControls
           minimap={mapOpen}
           onToggleMinimap={() => setMapOpen(!mapOpen)}
