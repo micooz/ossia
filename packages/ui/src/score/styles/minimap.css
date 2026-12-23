@@ -1,5 +1,15 @@
-.score-controls > .ui-button[aria-pressed='true'],
-.score-controls > .ui-button[aria-pressed='true']:hover {
+.score-controls .score-minimap-toggle {
+  inline-size: 2rem;
+  block-size: 2rem;
+  min-block-size: 2rem;
+}
+.score-controls .score-minimap-toggle:hover:not(:disabled) {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+}
+.score-controls .score-minimap-toggle[aria-pressed='true'],
+.score-controls .score-minimap-toggle[aria-pressed='true']:hover:not(:disabled) {
+  border-color: transparent;
   background: var(--accent);
   color: var(--accent-contrast);
 }

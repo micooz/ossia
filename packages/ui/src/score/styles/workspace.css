@@ -355,8 +355,8 @@
   inline-size: 1.9rem;
   block-size: 1.9rem;
 }
-.score-zoom-trigger {
-  min-inline-size: 4.25rem;
+.score-controls .score-zoom-trigger {
+  min-inline-size: 3.6rem;
   padding-inline: 0.4rem;
   font-variant-numeric: tabular-nums;
 }

@@ -141,6 +141,7 @@ export function ScoreControls({
         type="button"
         variant="ghost"
         size="icon"
+        className="score-minimap-toggle"
         aria-pressed={minimap}
         title={t('scoreMinimap')}
         aria-label={t('scoreMinimap')}

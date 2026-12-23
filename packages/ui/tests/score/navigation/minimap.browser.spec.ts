@@ -611,3 +611,28 @@ test('minimap keeps sheets white on hover and uses the default cursor in empty s
   await expect(map.locator('.minimap-plane:hover')).toHaveCSS('cursor', 'default');
   await expect(map.locator('.minimap-frame')).toHaveCSS('cursor', 'grab');
 });
+
+test('compact zoom fits three digits and minimap hover keeps the active color', async ({
+  page,
+  context,
+}) => {
+  await mockScoreRuntime(context);
+  await page.goto('/scores?documentId=' + firstId);
+  await page.locator('.score-scroll').hover();
+  const button = page.getByRole('button', { name: '乐谱小地图' });
+  const zoom = page.locator('.score-zoom-trigger');
+  await zoom.click();
+  await page.getByRole('menuitemradio', { name: '400%', exact: true }).click();
+  await expect(zoom).toHaveText('400%');
+  expect(await zoom.evaluate((el) => el.scrollWidth <= el.clientWidth && el.clientWidth < 60)).toBe(
+    true,
+  );
+  await button.hover();
+  await expect(button).toHaveCSS('border-color', 'rgba(0, 0, 0, 0)');
+  await button.click();
+  await zoom.hover();
+  const color = await button.evaluate((el) => getComputedStyle(el).backgroundColor);
+  await button.hover();
+  await expect(button).toHaveCSS('background-color', color);
+  await expect(button).toHaveCSS('border-color', 'rgba(0, 0, 0, 0)');
+});
