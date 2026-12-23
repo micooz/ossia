@@ -27,7 +27,7 @@ impl Engine {
     ) -> Result<RenderManifest, AppError> {
         context.check()?;
         source::validate(snapshot.source(), &self.root, &self.version)?;
-        let formats: BTreeSet<_> = options.formats.iter().copied().collect();
+        let mut formats: BTreeSet<_> = options.formats.iter().copied().collect();
         if formats.is_empty() {
             return Err(AppError::new(
                 ErrorCode::InvalidRequest,
@@ -35,7 +35,7 @@ impl Engine {
             ));
         }
         let options_hash = render_options_hash(options.point_and_click);
-        let mut result = RenderManifest {
+        let template = RenderManifest {
             source_hash: snapshot.source_hash().clone(),
             engine_build_id: self.build_id().into(),
             options_hash,
@@ -46,31 +46,24 @@ impl Engine {
             format_errors: Vec::new(),
         };
         let cache = Cache::new(artifact_root)?;
-        for format in formats {
+        let render = |format| {
             context.check()?;
             let key = Cache::key(
                 snapshot.source_hash(),
                 self.build_id(),
-                &result.options_hash,
+                &template.options_hash,
                 format,
             );
             let _lock = cache.lock(&key, context)?;
-            let one = match cache.read(&key, &result, format)? {
-                Some(one) => Ok(one),
-                None => self.compile_format(snapshot, options, format, &cache, &result, context),
-            };
-            match one {
+            if let Some(hit) = cache.read(&key, &template, format)? {
+                return Ok(hit);
+            }
+            let pass = self.compile_format(snapshot, options, format, &cache, &template, context);
+            context.check()?;
+            match pass {
                 Ok(one) => {
-                    context.check()?;
                     cache.publish(&key, &one)?;
-                    result.pages.extend(one.pages);
-                    if one.pdf.is_some() {
-                        result.pdf = one.pdf;
-                    }
-                    if one.midi.is_some() {
-                        result.midi = one.midi;
-                    }
-                    result.diagnostics.extend(one.diagnostics);
+                    Ok(one)
                 }
                 Err(error)
                     if error.code == ErrorCode::Cancelled
@@ -81,17 +74,55 @@ impl Engine {
                             .and_then(|r| r.as_str())
                             == Some("timeout") =>
                 {
-                    return Err(error)
+                    Err(error)
                 }
                 Err(error) => {
+                    let mut failed = template.clone();
                     if let Some(ds) = error.detail.as_ref().and_then(|v| v.get("diagnostics")) {
                         if let Ok(ds) = serde_json::from_value::<Vec<Diagnostic>>(ds.clone()) {
-                            result.diagnostics.extend(ds);
+                            failed.diagnostics = ds;
                         }
                     }
-                    result.format_errors.push(FormatError { format, error });
+                    failed.format_errors.push(FormatError { format, error });
+                    Ok(failed)
                 }
             }
+        };
+
+        // Only MIDI overlaps the visual passes. Join it last to keep diagnostics
+        // in format order, regardless of cache hits or subprocess completion order.
+        let passes = std::thread::scope(|scope| {
+            let midi =
+                if formats.contains(&RenderFormat::Svg) && formats.remove(&RenderFormat::Midi) {
+                    Some(
+                        std::thread::Builder::new()
+                            .spawn_scoped(scope, || render(RenderFormat::Midi))
+                            .map_err(io_error)?,
+                    )
+                } else {
+                    None
+                };
+            let mut passes = formats
+                .into_iter()
+                .map(render)
+                .collect::<Result<Vec<_>, _>>()?;
+            if let Some(worker) = midi {
+                passes.push(
+                    worker
+                        .join()
+                        .unwrap_or_else(|panic| std::panic::resume_unwind(panic))?,
+                );
+            }
+            Ok::<_, AppError>(passes)
+        })?;
+        context.check()?;
+        let mut result = template;
+        for pass in passes {
+            result.pages.extend(pass.pages);
+            result.pdf = result.pdf.or(pass.pdf);
+            result.midi = result.midi.or(pass.midi);
+            result.diagnostics.extend(pass.diagnostics);
+            result.format_errors.extend(pass.format_errors);
         }
         // Preserve order without duplicating the same source diagnostic across passes.
         let mut unique = Vec::new();

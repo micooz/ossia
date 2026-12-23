@@ -62,3 +62,91 @@ fn svg_glyph_cache_distinguishes_fonts_sizes_and_names() {
         assert_eq!(render.pages.len(), 1);
     }
 }
+
+#[test]
+#[ignore = "requires native LilyPond 2.26.0"]
+fn midi_finishes_while_svg_is_locked_and_cancellation_releases_the_job() {
+    use std::time::{Duration, Instant};
+    let root = PathBuf::from(std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").unwrap());
+    let work = tempfile::tempdir().unwrap();
+    let context = RunContext::default();
+    let engine = Engine::verify(&root, &work.path().join("scratch"), &context).unwrap();
+    let snapshot = SourceSnapshot::new(
+        DocumentId::new(),
+        br#"\version "2.26.0"
+\score { { c'1 } \layout {} }"#
+            .to_vec(),
+    )
+    .unwrap();
+    let assets = work.path().join("assets");
+    let cache = Cache::new(&assets).unwrap();
+    let key = |format| {
+        Cache::key(
+            snapshot.source_hash(),
+            engine.build_id(),
+            &render_options_hash(true),
+            format,
+        )
+    };
+    let _lock = cache.lock(&key(RenderFormat::Svg), &context).unwrap();
+    let midi = assets
+        .join("renders")
+        .join(format!("{}.json", key(RenderFormat::Midi)));
+    let options = CompileOptions {
+        formats: vec![RenderFormat::Midi, RenderFormat::Svg, RenderFormat::Midi],
+        point_and_click: true,
+    };
+    std::thread::scope(|scope| {
+        let job = scope.spawn(|| engine.compile(&snapshot, &options, &assets, &context));
+        let deadline = Instant::now() + Duration::from_secs(6);
+        while !midi.exists() && !job.is_finished() && Instant::now() < deadline {
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        context.cancellation.cancel();
+        assert_eq!(job.join().unwrap().unwrap_err().code, ErrorCode::Cancelled);
+        assert!(midi.exists(), "MIDI was blocked by the SVG cache lock");
+    });
+    // A cached MIDI pass must not turn an expired SVG wait into partial success.
+    let deadline = RunContext::new(Duration::from_millis(100));
+    let error = engine
+        .compile(&snapshot, &options, &assets, &deadline)
+        .unwrap_err();
+    assert_eq!(error.detail.unwrap()["reason"], "timeout");
+}
+
+#[test]
+#[ignore = "requires native LilyPond 2.26.0"]
+fn svg_survives_unsupported_midi_on_cold_and_cached_passes() {
+    let root = PathBuf::from(std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").unwrap());
+    let work = tempfile::tempdir().unwrap();
+    let context = RunContext::default();
+    let engine = Engine::verify(&root, &work.path().join("scratch"), &context).unwrap();
+    // An implicit score is printable but cannot be unambiguously derived for MIDI.
+    let snapshot = SourceSnapshot::new(
+        DocumentId::new(),
+        br#"\version "2.26.0"
+{ c'1 }"#
+            .to_vec(),
+    )
+    .unwrap();
+    let options = CompileOptions {
+        formats: vec![RenderFormat::Midi, RenderFormat::Svg, RenderFormat::Midi],
+        point_and_click: true,
+    };
+    let assets = work.path().join("assets");
+    let render = || {
+        engine
+            .compile(&snapshot, &options, &assets, &context)
+            .unwrap()
+    };
+    let cold = render();
+    assert_eq!(cold.pages.len(), 1);
+    assert!(cold.midi.is_none());
+    assert_eq!(cold.format_errors.len(), 1);
+    assert_eq!(cold.format_errors[0].format, RenderFormat::Midi);
+    assert_eq!(
+        cold.format_errors[0].error.code,
+        ErrorCode::UnsupportedSource
+    );
+    assert_eq!(render(), cold);
+}
