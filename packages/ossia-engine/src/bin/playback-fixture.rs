@@ -162,6 +162,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let pages = read_pages(&assets, &render)?;
     let index = ossia_score::build_index(&source);
     let layout = ossia_score::build_layout(&index, &svg_pages(&pages))?;
+    let selection_geometry = ossia_score::selection_geometry(&index, &layout)?;
     let key = ContentHash::of(source.as_bytes());
     let mut jianpu_checks = None;
     let mut performance = None;
@@ -171,7 +172,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         if check_selection && !jianpu {
             performance = Some(ossia_score::analyze_performance(&midi));
         }
-        let playback = ossia_score::build_playback(&index, &layout, &midi, key.clone())?;
+        let playback = ossia_score::build_playback_with_geometry(
+            &index,
+            &layout,
+            &selection_geometry,
+            &midi,
+            key.clone(),
+        )?;
         if jianpu {
             let baseline_source = if marked {
                 let (_, music) = body.split_once('\n').unwrap_or((body, ""));
@@ -239,7 +246,6 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     } else {
         (None, None)
     };
-    let selection_geometry = ossia_score::selection_geometry(&index, &layout)?;
     let selection = check_selection
         .then(|| {
             let engraved = selection_geometry.has_engraved_measures();

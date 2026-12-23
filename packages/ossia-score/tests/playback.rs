@@ -379,6 +379,19 @@ chords = \chordmode { c1 | }
 }
 
 #[test]
+fn playback_rejects_geometry_from_another_source() {
+    let midi = parse_midi(&fs::read(root().join("rendered/absolute/score.midi")).unwrap()).unwrap();
+    let index = build_index("{ c'1 }");
+    let layout = build_layout(&index, &[]).unwrap();
+    let other = build_index("{ d'1 }");
+    let geometry = selection_geometry(&other, &build_layout(&other, &[]).unwrap()).unwrap();
+    let error =
+        build_playback_with_geometry(&index, &layout, &geometry, &midi, ContentHash::of(b"stale"))
+            .unwrap_err();
+    assert_eq!(error.code, ossia_types::ErrorCode::StaleSelection);
+}
+
+#[test]
 fn absolute_fixture_has_playback_groups_and_system_measure_spans() {
     let source = text("rendered/absolute/score.ly");
     let svg = text("rendered/absolute/score.svg");
@@ -428,7 +441,14 @@ fn chord_noteheads_keep_one_midi_cluster_but_split_audition_groups_by_pitch() {
     let midi = parse_midi(&smf(480, &track)).unwrap();
     let index = build_index(source);
     let layout = build_layout(&index, &[SvgPage { page: 1, svg: &svg }]).unwrap();
-    let playback = build_playback(&index, &layout, &midi, ContentHash::of(b"chord")).unwrap();
+    let key = ContentHash::of(b"chord");
+    let geometry = selection_geometry(&index, &layout).unwrap();
+    let playback =
+        build_playback_with_geometry(&index, &layout, &geometry, &midi, key.clone()).unwrap();
+    assert_eq!(
+        playback,
+        build_playback(&index, &layout, &midi, key).unwrap()
+    );
     assert_eq!(playback.groups.len(), 2);
     let mut pitches = playback
         .groups

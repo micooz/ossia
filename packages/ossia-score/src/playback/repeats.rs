@@ -226,12 +226,21 @@ impl Visits {
         &self,
         index: &ScoreIndex,
         layout: &ScoreLayout,
+        pages: &[ossia_types::GeometryPage],
         midi: &MidiFile,
         times: &[MeasureTime],
         ppqn: u64,
     ) -> Result<(NoteGroupBuild, Vec<PlaybackSystemSpan>), AppError> {
         let programs = crate::ProgramTimeline::new(&self.midi);
-        let mut build = note_groups(index, layout, &self.midi, &programs, ppqn, &self.spans)?;
+        let mut build = note_groups(
+            index,
+            layout,
+            pages,
+            &self.midi,
+            &programs,
+            ppqn,
+            &self.spans,
+        )?;
         let groups = std::mem::take(&mut build.groups);
         let muted = std::mem::take(&mut build.muted_notes);
         let mut systems = Vec::with_capacity(times.len());

@@ -1,4 +1,4 @@
-use crate::{MidiFile, ScoreIndex, ScoreLayout};
+use crate::{MidiFile, ScoreIndex, ScoreLayout, SelectionGeometry};
 use ossia_types::{AppError, ContentHash, ErrorCode, MeasureRange, PlaybackNote, ScorePlayback};
 use std::ops::Range;
 
@@ -175,7 +175,19 @@ pub fn build_playback(
     midi: &MidiFile,
     render_key: ContentHash,
 ) -> Result<ScorePlayback, AppError> {
-    build_timeline(index, layout, midi, render_key, true)
+    let geometry = crate::selection_geometry(index, layout)?;
+    build_playback_with_geometry(index, layout, &geometry, midi, render_key)
+}
+
+/// Reuse selection geometry computed from this same immutable layout.
+pub fn build_playback_with_geometry(
+    index: &ScoreIndex,
+    layout: &ScoreLayout,
+    geometry: &SelectionGeometry,
+    midi: &MidiFile,
+    render_key: ContentHash,
+) -> Result<ScorePlayback, AppError> {
+    build_timeline(index, layout, geometry, midi, render_key, true)
 }
 
 /// Keep the original MIDI clock when clipping a printed measure range.
@@ -185,20 +197,22 @@ pub fn build_excerpt_playback(
     midi: &MidiFile,
     render_key: ContentHash,
 ) -> Result<ScorePlayback, AppError> {
-    build_timeline(index, layout, midi, render_key, false)
+    let geometry = crate::selection_geometry(index, layout)?;
+    build_timeline(index, layout, &geometry, midi, render_key, false)
 }
 
 fn build_timeline(
     index: &ScoreIndex,
     layout: &ScoreLayout,
+    geometry: &SelectionGeometry,
     midi: &MidiFile,
     render_key: ContentHash,
     expand_repeats: bool,
 ) -> Result<ScorePlayback, AppError> {
-    if index.source_hash != layout.source_hash {
+    if index.source_hash != layout.source_hash || index.source_hash != geometry.source_hash {
         return Err(AppError::new(
             ErrorCode::StaleSelection,
-            "playback layout belongs to another source",
+            "playback layout or geometry belongs to another source",
         ));
     }
     let ppqn = ppqn(midi)?;
@@ -233,8 +247,9 @@ fn build_timeline(
     }
     // Keep source order for simultaneous program changes until part metadata is assigned.
     notes.sort_by_key(|(_, tick, ..)| *tick);
-    let (groups_and_pages, mut systems) = if let Some(visits) = &timeline.visits {
-        visits.map(index, layout, midi, &timeline.times, ppqn)?
+    let pages = &geometry.pages;
+    let (build, mut systems) = if let Some(visits) = &timeline.visits {
+        visits.map(index, layout, pages, midi, &timeline.times, ppqn)?
     } else {
         let systems = system_spans(
             layout,
@@ -244,7 +259,7 @@ fn build_timeline(
             &timeline.times,
             crate::is_jianpu_source(index.source()),
         );
-        let build = note_groups(index, layout, midi, &programs, ppqn, &systems)?;
+        let build = note_groups(index, layout, pages, midi, &programs, ppqn, &systems)?;
         let systems =
             systems::refine_system_spans(layout, &build.groups, &build.element_positions, systems);
         (build, systems)
@@ -252,9 +267,8 @@ fn build_timeline(
     let NoteGroupBuild {
         mut groups,
         muted_notes,
-        pages,
         ..
-    } = groups_and_pages;
+    } = build;
     let mut beats = timing::beats(
         &timeline.times,
         midi,
@@ -289,7 +303,7 @@ fn build_timeline(
             .map_or(&identity, |visits| &visits.offsets);
         let mut attacks = matching::head_attacks(
             layout,
-            &pages,
+            pages,
             &groups,
             &notes,
             ppqn,

@@ -3,7 +3,7 @@ use super::geometry::measure_position;
 use super::source::{event_element_kind, overlaps, source_events};
 use super::timing::{measure_times, midi_clusters, seconds_at};
 use super::SourcePlaybackEvent;
-use crate::{selection_geometry, ScoreIndex, ScoreLayout};
+use crate::{ScoreIndex, ScoreLayout};
 use ossia_types::{AppError, GeometryPage, PlaybackNoteGroup, PlaybackSystemSpan, SelectionTarget};
 use std::collections::{BTreeMap, HashMap, HashSet};
 
@@ -14,11 +14,6 @@ struct PlayableElement {
     measure: Option<u32>,
     within: Option<f64>,
     staff_index: usize,
-}
-
-struct PlayableEvents {
-    pages: Vec<GeometryPage>,
-    elements: BTreeMap<usize, Vec<PlayableElement>>,
 }
 
 pub(super) struct MutedNote {
@@ -32,7 +27,6 @@ pub(super) struct NoteGroupBuild {
     pub(super) groups: Vec<PlaybackNoteGroup>,
     pub(super) muted_notes: Vec<MutedNote>,
     pub(super) element_positions: HashMap<String, ElementPosition>,
-    pub(super) pages: Vec<GeometryPage>,
 }
 
 pub(super) struct ElementPosition {
@@ -44,9 +38,9 @@ pub(super) struct ElementPosition {
 fn playable_events(
     index: &ScoreIndex,
     layout: &ScoreLayout,
+    pages: &[GeometryPage],
     events: &[SourcePlaybackEvent],
-) -> Result<PlayableEvents, AppError> {
-    let pages = selection_geometry(index, layout)?.pages;
+) -> BTreeMap<usize, Vec<PlayableElement>> {
     let tie_ids = pages
         .iter()
         .flat_map(|page| &page.elements)
@@ -78,7 +72,7 @@ fn playable_events(
     }
     let mut tied_events = HashMap::<Vec<String>, usize>::new();
     let mut result: BTreeMap<usize, Vec<PlayableElement>> = BTreeMap::new();
-    for page in &pages {
+    for page in pages {
         for element in &page.elements {
             let Some(element_kind) = element.region.element_kind.as_deref() else {
                 continue;
@@ -204,10 +198,7 @@ fn playable_events(
         elements.sort_by(|a, b| a.element_id.cmp(&b.element_id));
         elements.dedup_by(|a, b| a.element_id == b.element_id);
     }
-    Ok(PlayableEvents {
-        pages,
-        elements: merged,
-    })
+    merged
 }
 
 pub(super) fn tied_note_chains(pages: &[GeometryPage]) -> Vec<Vec<String>> {
@@ -356,13 +347,14 @@ fn merge_tied_groups(groups: &mut Vec<PlaybackNoteGroup>, pages: &[GeometryPage]
 pub(super) fn note_groups(
     index: &ScoreIndex,
     layout: &ScoreLayout,
+    pages: &[GeometryPage],
     midi: &crate::MidiFile,
     programs: &crate::ProgramTimeline,
     ppqn: u64,
     systems: &[PlaybackSystemSpan],
 ) -> Result<NoteGroupBuild, AppError> {
     let events = source_events(index);
-    let PlayableEvents { pages, elements } = playable_events(index, layout, &events)?;
+    let elements = playable_events(index, layout, pages, &events);
     let pickup = super::timing::first_measure(index.source(), midi, ppqn);
     let clusters = midi_clusters(midi, ppqn, pickup)?;
     let measured_layout = !layout.columns.is_empty()
@@ -821,7 +813,7 @@ pub(super) fn note_groups(
     if measured_layout {
         super::fallback::fallback_note_groups(
             layout,
-            &pages,
+            pages,
             midi,
             (ppqn, pickup),
             &mut groups,
@@ -830,14 +822,7 @@ pub(super) fn note_groups(
         );
     } else {
         let mut visual_groups = Vec::new();
-        super::fallback::visual_note_groups(
-            &pages,
-            midi,
-            ppqn,
-            &mut visual_groups,
-            &hints,
-            systems,
-        );
+        super::fallback::visual_note_groups(pages, midi, ppqn, &mut visual_groups, &hints, systems);
         if visual_groups
             .iter()
             .any(|group| !group.element_ids.is_empty())
@@ -848,13 +833,13 @@ pub(super) fn note_groups(
     super::engraved::note_groups(
         index,
         layout,
-        &pages,
+        pages,
         midi,
         ppqn,
         &element_pitches,
         &mut groups,
     );
-    merge_tied_groups(&mut groups, &pages);
+    merge_tied_groups(&mut groups, pages);
     groups.retain(|group| group.start_seconds.is_some());
     groups.sort_by(|a, b| {
         a.start_seconds
@@ -921,7 +906,6 @@ pub(super) fn note_groups(
         groups,
         muted_notes,
         element_positions,
-        pages,
     })
 }
 

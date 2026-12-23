@@ -11,7 +11,7 @@ pub(crate) mod engraved;
 #[derive(Debug)]
 pub struct SelectionGeometry {
     pub pages: Vec<GeometryPage>,
-    source_hash: ContentHash,
+    pub(crate) source_hash: ContentHash,
     engraved: engraved::EngravedMeasures,
 }
 
