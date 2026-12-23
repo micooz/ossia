@@ -412,13 +412,21 @@ test('comparison restores the change and independent viewports per document unti
   await left.getByRole('button', { name: '横向' }).click();
   await left.getByRole('button', { name: '放大', exact: true }).click();
   const zoom = await page.getByLabel('谱面缩放').first().innerText();
+  const offsets = () =>
+    page.locator('.compare-pane .score-pages').evaluateAll((nodes) =>
+      nodes.map((el) => {
+        const { e, f } = new DOMMatrixReadOnly(getComputedStyle(el).transform);
+        return { x: e, y: f };
+      }),
+    );
+  const initial = await offsets();
   await left.locator('.score-scroll').dispatchEvent('wheel', { deltaX: 137 });
   await panes.last().locator('.score-scroll').dispatchEvent('wheel', { deltaY: 68 });
-  const offsets = () =>
-    page
-      .locator('.compare-pane .score-pages')
-      .evaluateAll((nodes) => nodes.map((el) => getComputedStyle(el).transform));
-  await expect.poll(offsets).toHaveLength(2);
+  // Both wheel events can be batched into the next render. Save only the applied offsets.
+  await expect.poll(offsets).toEqual([
+    { x: expect.closeTo(initial[0]!.x - 137, 1), y: initial[0]!.y },
+    { x: initial[1]!.x, y: expect.closeTo(initial[1]!.y - 68, 1) },
+  ]);
   const before = await offsets();
   const verify = async () => {
     await expect(page.locator('.change-progress')).toHaveText('2 / 2');
