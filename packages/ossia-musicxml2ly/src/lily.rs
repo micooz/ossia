@@ -5,6 +5,7 @@
 //! that do not already have one.
 
 mod beams;
+mod boundaries;
 mod duration;
 mod figures;
 mod grace;
@@ -518,6 +519,8 @@ struct Converter<'a> {
     grace_padding: HashMap<usize, GracePadding>,
     cross_voice_slurs: Vec<CrossVoiceSlur>,
     beam_repairs: HashMap<usize, Beams>,
+    automatic_bars: std::collections::HashSet<usize>,
+    opening_skips: HashMap<usize, String>,
     repeat_starts: HashMap<usize, u32>,
     open_repeat_barlines: std::collections::HashSet<usize>,
     alternative_starts: HashMap<usize, (bool, Vec<u32>)>,
@@ -1044,6 +1047,8 @@ impl<'a> Converter<'a> {
             grace_padding: HashMap::new(),
             cross_voice_slurs: Vec::new(),
             beam_repairs: HashMap::new(),
+            automatic_bars: Default::default(),
+            opening_skips: HashMap::new(),
             repeat_starts: HashMap::new(),
             open_repeat_barlines: std::collections::HashSet::new(),
             alternative_starts: HashMap::new(),
@@ -1082,6 +1087,7 @@ impl<'a> Converter<'a> {
         collect_grace_padding(score, &mut self.grace_padding)?;
         self.prepare_spanners(score)?;
         self.prepare_repeats(score)?;
+        self.prepare_boundaries(score)?;
         let version = self.embedded(format!(
             "\\version {}",
             quote(&format!("{}.{}", options.version.0, options.version.1))
@@ -2204,12 +2210,26 @@ impl<'a> Converter<'a> {
                 });
                 self.append_to_context(next)?;
                 let mut at = 0.0;
+                let opening = self
+                    .opening_skips
+                    .remove(&(measure.as_ref() as *const Stream as usize));
+                let moved_break = opening.is_some();
+                if let Some(skip) = opening {
+                    let grace = self.embedded(skip);
+                    self.append_to_context(grace)?;
+                }
                 let mut rehearsal_at = None;
                 let mut timing_change = self
                     .irregular_measures
                     .get(&(measure.as_ref() as *const Stream as usize))
                     .and_then(|(signature, _)| signature.clone());
                 for event in measure.events() {
+                    if moved_break
+                        && event.offset() == 0.0
+                        && boundaries::opening_break(event.element()).is_some()
+                    {
+                        continue;
+                    }
                     if !measure_metadata(event.element())
                         && !matches!(
                             event.element(),
@@ -2459,13 +2479,11 @@ impl<'a> Converter<'a> {
                 let scheme = self.embedded(value);
                 self.append_to_context(scheme)?;
             }
-            StreamElement::Layout(crate::layout::Layout::System(_)) if !self.ignore_page_layout => {
-                let scheme = self.embedded("\\break");
-                self.append_to_context(scheme)?;
-            }
-            StreamElement::Layout(crate::layout::Layout::Page(_)) if !self.ignore_page_layout => {
-                let scheme = self.embedded("\\pageBreak");
-                self.append_to_context(scheme)?;
+            StreamElement::Layout(_) if !self.ignore_page_layout => {
+                if let Some(command) = boundaries::opening_break(&element) {
+                    let scheme = self.embedded(command);
+                    self.append_to_context(scheme)?;
+                }
             }
             _ => {}
         }
@@ -2760,6 +2778,13 @@ impl<'a> Converter<'a> {
             match measure.right_barline() {
                 Some(barline) if barline.repeat_direction() == Some(RepeatDirection::End) => {
                     "} ".to_string()
+                }
+                bar if bar.is_none_or(|b| b.bar_type() == BarlineType::Regular)
+                    && self
+                        .automatic_bars
+                        .contains(&(measure as *const Stream as usize)) =>
+                {
+                    "| ".to_string()
                 }
                 None => format!("\\bar {}", quote("|")),
                 Some(barline) => format!("\\bar {}", quote(barline_sign(barline.bar_type()))),

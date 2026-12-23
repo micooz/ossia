@@ -1375,3 +1375,71 @@ fn after_grace_beams_stay_inside_their_own_anchor() {
     );
     assert!(text.contains(r"\afterGrace { c' 4 } { \set stemRightBeamCount = #1 d' 8 [ \set stemLeftBeamCount = #1 e' 8 ] } \acciaccatura { f' 8 } g' 4"), "{text}");
 }
+
+#[test]
+fn shared_repeats_keep_one_boundary_at_leading_graces() {
+    let part = |id: &str, endings: bool, grace: &str| {
+        let ending = |number, kind| {
+            if endings {
+                format!(r#"<ending number="{number}" type="{kind}"/>"#)
+            } else {
+                String::new()
+            }
+        };
+        let note = "<note><pitch><step>C</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>";
+        format!(
+            r#"<part id="{id}">
+        <measure number="1"><attributes><divisions>1</divisions><time><beats>1</beats><beat-type>4</beat-type></time></attributes>{note}</measure>
+        <measure number="2"><barline location="left">{}</barline>{note}
+        <barline location="right">{}<repeat direction="backward"/></barline></measure>
+        <measure number="3"><barline location="left">{}</barline>{note}
+        <barline location="right">{}</barline></measure>
+        <measure number="4">{grace}{note}</measure>
+        <measure number="5"><barline location="left"><repeat direction="forward"/></barline>{grace}{note}</measure>
+        <measure number="6">{note}<barline location="right"><repeat direction="backward"/></barline></measure>
+        </part>"#,
+            ending(1, "start"),
+            ending(1, "stop"),
+            ending(2, "start"),
+            ending(2, "stop")
+        )
+    };
+    let grace = r#"<note><grace slash="yes"/><pitch><step>D</step><octave>4</octave></pitch><type>32nd</type></note>"#;
+    for (upper, lower) in [(grace, ""), ("", grace), ("", ""), (grace, grace)] {
+        let xml = format!(
+            r#"<score-partwise><part-list>
+        <score-part id="P1"><part-name>Upper</part-name></score-part>
+        <score-part id="P2"><part-name>Lower</part-name></score-part></part-list>{}{}</score-partwise>"#,
+            part("P1", true, upper),
+            part("P2", false, lower)
+        );
+        let text = convert(&xml, Options::default()).unwrap();
+        assert!(!text.contains(r#"\bar "|"  %{ end measure 4"#));
+        assert_eq!(text.matches(r"\repeat volta 2").count(), 4);
+        assert_eq!(
+            text.matches(r"\grace { s").count(),
+            usize::from(upper != lower)
+        );
+    }
+}
+
+#[test]
+fn forced_breaks_precede_the_whole_grace_group() {
+    for (attribute, command) in [("new-system", r"\break"), ("new-page", r"\pageBreak")] {
+        let text = convert_part(&format!(
+            r#"
+        <measure number="1"><attributes><divisions>1</divisions><time><beats>1</beats><beat-type>4</beat-type></time></attributes>
+        <note><rest/><duration>1</duration></note></measure>
+        <measure number="2"><print {attribute}="yes"/>
+        <note><grace/><pitch><step>D</step><octave>4</octave></pitch><type>16th</type></note>
+        <note><grace/><pitch><step>E</step><octave>4</octave></pitch><type>16th</type></note>
+        <note><pitch><step>F</step><octave>4</octave></pitch><duration>1</duration></note></measure>"#
+        ));
+        assert!(
+            text.contains(&format!(r"\grace {{ {command} s1*32768/262144 }}")),
+            "{text}"
+        );
+        assert_eq!(text.matches(command).count(), 1);
+        assert!(!text.contains(r#"\bar "|" %{ end measure 1"#));
+    }
+}
