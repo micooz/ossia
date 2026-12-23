@@ -1,6 +1,7 @@
 @import '../agent-edit-frame.css';
 @import './styles/theme.css';
 @import '../components/settings-select.css';
+@import '../components/switch.css';
 @import './styles/header.css';
 @import './styles/workspace.css';
 @import './styles/canvas.css';

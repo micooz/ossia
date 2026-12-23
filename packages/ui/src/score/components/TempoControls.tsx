@@ -116,7 +116,9 @@ function ClickPanel({ tempo }: { tempo: Tempo }) {
         onClick={() => tempo.changeBpm(linked ? bpm : null)}
       >
         {t('tempoFollow')}
-        <span aria-hidden="true" />
+        <span className="switch" aria-hidden="true">
+          <span />
+        </span>
       </button>
       <button
         role="switch"
@@ -125,7 +127,9 @@ function ClickPanel({ tempo }: { tempo: Tempo }) {
         onClick={tempo.toggleVisual}
       >
         {t('tempoVisual')}
-        <span aria-hidden="true" />
+        <span className="switch" aria-hidden="true">
+          <span />
+        </span>
       </button>
       <VolumeControl
         label={t('metronomeVolume')}

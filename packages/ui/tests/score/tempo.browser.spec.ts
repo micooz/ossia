@@ -84,6 +84,8 @@ test('drawing panels suppress neighboring hints and tempo switches have hover pa
   await page.keyboard.press('Escape');
   await page.locator('.tempo-trigger').click();
   for (const row of await page.locator('.tempo-switch').all()) {
+    await expect(row.locator('.switch')).toHaveCSS('width', '38px');
+    await expect(row.locator('.switch')).toHaveCSS('height', '22px');
     await row.hover();
     const padding = await row.evaluate((element) => {
       const style = getComputedStyle(element);

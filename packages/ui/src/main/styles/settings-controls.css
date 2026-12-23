@@ -256,53 +256,6 @@ code.setting-value {
   opacity: 1;
 }
 
-.switch {
-  position: relative;
-  width: 38px;
-  height: 22px;
-  flex: none;
-  padding: 0;
-  border: 0;
-  border-radius: 999px;
-  background: var(--switch-off);
-  box-shadow: var(--switch-ring);
-  transition: background-color 140ms ease;
-}
-
-.switch:hover:not(:disabled) {
-  filter: brightness(0.95);
-}
-
-.switch[aria-checked='true'] {
-  background: var(--switch-on);
-}
-
-:root[data-theme='dark'] .switch[aria-checked='true'] span {
-  background: var(--accent-contrast);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) .switch[aria-checked='true'] span {
-    background: var(--accent-contrast);
-  }
-}
-
-.switch span {
-  position: absolute;
-  inset-block-start: 3px;
-  inset-inline-start: 3px;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: var(--switch-thumb);
-  box-shadow: var(--switch-thumb-shadow);
-  transition: transform 160ms ease;
-}
-
-.switch[aria-checked='true'] span {
-  transform: translateX(16px);
-}
-
 .action-row {
   display: flex;
   flex-wrap: wrap;

@@ -243,28 +243,6 @@
     grid-row: 1;
   }
 }
-.tempo-switch span {
-  margin-inline-start: auto;
-  width: 27px;
-  border-radius: 10px;
-  padding: 2px;
-  background: var(--ink-soft);
-}
-.tempo-switch span::before {
-  content: '';
-  display: block;
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: white;
-}
-.tempo-switch[aria-checked='true'] span {
-  background: var(--accent);
-}
-.tempo-switch[aria-checked='true'] span::before {
-  background: var(--accent-contrast);
-  transform: translateX(11px);
-}
 @media (prefers-reduced-motion: no-preference) {
   .tempo-trigger svg {
     transform-origin: 50% 75%;

@@ -21,11 +21,6 @@
   --demo-link: #1559b6;
   --shadow: 0 1px 2px rgb(20 20 30 / 8%), 0 4px 12px rgb(20 20 30 / 3.5%);
   --hover-surface: color-mix(in srgb, var(--text) 7%, var(--surface));
-  --switch-off: #b3b3bc;
-  --switch-on: #24242a;
-  --switch-thumb: #fff;
-  --switch-ring: inset 0 0 0 1px rgb(0 0 0 / 5%);
-  --switch-thumb-shadow: 0 1px 2px rgb(0 0 0 / 24%);
   --header-height: 50px;
   font:
     14px/1.5 -apple-system,
@@ -66,11 +61,6 @@
   --demo-link: #8abaff;
   --shadow: 0 1px 2px rgb(0 0 0 / 24%);
   --hover-surface: color-mix(in srgb, var(--text) 8%, var(--surface));
-  --switch-off: #484852;
-  --switch-on: #ffd35c;
-  --switch-thumb: #fafafd;
-  --switch-ring: inset 0 0 0 1px rgb(255 255 255 / 8%);
-  --switch-thumb-shadow: 0 1px 2px rgb(0 0 0 / 50%);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -97,11 +87,6 @@
     --demo-link: #8abaff;
     --shadow: 0 1px 2px rgb(0 0 0 / 24%);
     --hover-surface: color-mix(in srgb, var(--text) 8%, var(--surface));
-    --switch-off: #484852;
-    --switch-on: #ffd35c;
-    --switch-thumb: #fafafd;
-    --switch-ring: inset 0 0 0 1px rgb(255 255 255 / 8%);
-    --switch-thumb-shadow: 0 1px 2px rgb(0 0 0 / 50%);
   }
 }
 
