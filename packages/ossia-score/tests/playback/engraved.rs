@@ -149,7 +149,7 @@ fn muted_heads_remain_silent() {
 }
 
 #[test]
-fn moments_reject_negative_non_integral_and_zero_denominator_ticks() {
+fn attacks_truncate_fractional_ticks_but_durations_require_exact_ticks() {
     let note = EngravedNote {
         unpitched: None,
         pitch: 60.,
@@ -179,8 +179,9 @@ fn moments_reject_negative_non_integral_and_zero_denominator_ticks() {
             480,
             0
         ),
-        None
+        Some(274)
     );
+    assert_eq!(moment_ticks(1, 7, 480), None);
     assert_eq!(
         tick(
             &EngravedNote {
@@ -413,4 +414,26 @@ fn a_tied_unison_never_uses_just_the_first_segments_release() {
         assert_eq!(groups.len(), 1);
         assert_eq!(groups[0].duration_seconds, expected, "{missing}");
     }
+}
+
+#[test]
+fn quintuplets_truncate_each_absolute_attack_without_accumulating_rounding() {
+    let ticks = (0..=5)
+        .map(|n| {
+            tick(
+                &EngravedNote {
+                    unpitched: None,
+                    pitch: 60.,
+                    numerator: 40 + n,
+                    denominator: 40,
+                    grace_numerator: 0,
+                    grace_denominator: 1,
+                },
+                384,
+                7,
+            )
+            .unwrap()
+        })
+        .collect::<Vec<_>>();
+    assert_eq!(ticks, [1543, 1581, 1619, 1658, 1696, 1735]);
 }
