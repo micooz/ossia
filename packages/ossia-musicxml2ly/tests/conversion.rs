@@ -1420,7 +1420,11 @@ fn shared_repeats_keep_one_boundary_at_leading_graces() {
         assert!(!text.contains(r#"\bar "|"  %{ end measure 4"#));
         assert_eq!(text.matches(r"\repeat volta 2").count(), 4);
         assert_eq!(
-            text.matches(r"\grace { s").count(),
+            text.split_whitespace()
+                .collect::<Vec<_>>()
+                .join(" ")
+                .matches(r"\grace { s")
+                .count(),
             usize::from(upper != lower)
         );
         let mismatched = xml.replacen(
@@ -1452,4 +1456,91 @@ fn forced_breaks_precede_the_whole_grace_group() {
         assert_eq!(text.matches(command).count(), 1);
         assert!(!text.contains(r#"\bar "|" %{ end measure 1"#));
     }
+}
+
+#[test]
+fn signature_changes_precede_graces_at_repeat_starts_and_inside_bars() {
+    let note = "<note><pitch><step>C</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>";
+    let grace =
+        "<note><grace/><pitch><step>D</step><octave>4</octave></pitch><type>32nd</type></note>";
+    for (attribute, command) in [
+        (
+            "<time><beats>3</beats><beat-type>4</beat-type></time>",
+            r"\once \set Staff.timeSignature = 3/4",
+        ),
+        ("<key><fifths>1</fifths></key>", r"\key g \major"),
+        (
+            "<clef><sign>F</sign><line>4</line></clef>",
+            r#"\clef "bass""#,
+        ),
+    ] {
+        for preceding in ["", note] {
+            let text = convert_part(&format!(
+                r#"
+            <measure number="1"><attributes><divisions>1</divisions><time><beats>1</beats><beat-type>4</beat-type></time></attributes>{note}</measure>
+            <measure number="2"><barline location="left"><repeat direction="forward"/></barline>
+            {preceding}<attributes>{attribute}</attributes>{grace}{note}
+            <barline location="right"><repeat direction="backward"/></barline></measure>"#
+            ));
+            assert!(
+                text.contains(&format!(r"\grace {{ {command} s1*8192/262144 }}")),
+                "{text}"
+            );
+            assert_eq!(text.matches(command).count(), 1);
+            if attribute.starts_with("<time>") {
+                assert!(
+                    text.contains(r"} \once \omit Staff.TimeSignature \time 3/4"),
+                    "{text}"
+                );
+                assert_eq!(text.matches(r"\time 3/4").count(), 1);
+            }
+        }
+    }
+}
+
+#[test]
+fn simultaneous_signatures_use_the_longest_grace_across_staves() {
+    let part = |id, graces: &str| {
+        format!(
+            r#"<part id="{id}"><measure number="1">
+        <attributes><divisions>1</divisions><key><fifths>2</fifths></key>
+        <time><beats>1</beats><beat-type>4</beat-type></time><clef><sign>F</sign><line>4</line></clef></attributes>
+        <direction><direction-type><words>cantabile</words></direction-type></direction>
+        {graces}<note><pitch><step>A</step><octave>2</octave></pitch><duration>1</duration></note>
+        </measure></part>"#
+        )
+    };
+    let grace =
+        "<note><grace/><pitch><step>B</step><octave>2</octave></pitch><type>16th</type></note>";
+    for lower in ["", grace] {
+        let xml = format!(
+            r#"<score-partwise><part-list>
+        <score-part id="P1"><part-name>Upper</part-name></score-part>
+        <score-part id="P2"><part-name>Lower</part-name></score-part></part-list>{}{}</score-partwise>"#,
+            part("P1", &grace.repeat(2)),
+            part("P2", lower)
+        );
+        let output = convert(&xml, Options::default()).unwrap();
+        let text = output.split_whitespace().collect::<Vec<_>>().join(" ");
+        assert_eq!(
+            text.matches(r#"\grace { \clef "bass" \key d \major \once \set Staff.timeSignature = 1/4 s1*32768/262144 }"#)
+                .count(),
+            2,
+            "{text}"
+        );
+        assert_eq!(text.matches("cantabile").count(), 2);
+    }
+}
+
+#[test]
+fn after_grace_does_not_pull_a_later_clef_off_the_beat() {
+    let text = convert_part(
+        r#"<measure number="1"><attributes><divisions>1</divisions></attributes>
+        <note><pitch><step>C</step><octave>4</octave></pitch><duration>1</duration></note>
+        <note><grace steal-time-previous="20"/><pitch><step>D</step><octave>4</octave></pitch><type>16th</type></note>
+        <attributes><clef><sign>F</sign><line>4</line></clef></attributes>
+        <note><pitch><step>E</step><octave>3</octave></pitch><duration>1</duration></note></measure>"#,
+    );
+    assert!(text.contains(r"\afterGrace"), "{text}");
+    assert!(text.contains(r#"s1*65536/262144 \clef "bass""#), "{text}");
 }

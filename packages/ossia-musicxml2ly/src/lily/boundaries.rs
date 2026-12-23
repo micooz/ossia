@@ -16,8 +16,57 @@ pub(super) fn opening_break(element: &StreamElement) -> Option<&'static str> {
 
 type Row<'a> = Vec<(FloatType, &'a Stream)>;
 
-impl Converter<'_> {
-    pub(super) fn prepare_boundaries(&mut self, score: &Stream) -> Result<()> {
+pub(super) fn before_grace(element: &StreamElement) -> bool {
+    if let StreamElement::TimeSignature(meter) = element {
+        return !meter.hidden()
+            && !meter
+                .symbol()
+                .is_some_and(|symbol| symbol.starts_with("senza:"));
+    }
+    matches!(
+        element,
+        StreamElement::Clef(_) | StreamElement::Key(_) | StreamElement::KeySignature(_)
+    ) || opening_break(element).is_some()
+}
+
+impl<'a> Converter<'a> {
+    // Give the parallel directions voice the same negative grace moment as
+    // the notes. Keep expressions and dynamics on the principal attack.
+    pub(super) fn append_grace_directions(
+        &mut self,
+        bar: &'a Stream,
+        at: FloatType,
+    ) -> Result<bool> {
+        let Some(length) = self
+            .direction_graces
+            .get(&(key(bar), at.to_bits()))
+            .copied()
+        else {
+            return Ok(false);
+        };
+        let open = self.embedded("\\grace { ");
+        self.append_to_context(open)?;
+        for event in bar.events() {
+            if event.offset() == at && before_grace(event.element()) {
+                // Only the printed signature moves. Changing Timing here would
+                // put the MIDI meter event before the actual bar boundary.
+                if let StreamElement::TimeSignature(meter) = event.element() {
+                    let signature = self.embedded(format!(
+                        "\\once \\set Staff.timeSignature = {} ",
+                        meter_value(meter)
+                    ));
+                    self.append_to_context(signature)?;
+                } else {
+                    self.append_element(event.element())?;
+                }
+            }
+        }
+        let close = self.embedded(format!("s{} }} ", scaled_duration(length)?));
+        self.append_to_context(close)?;
+        Ok(true)
+    }
+
+    pub(super) fn prepare_boundaries(&mut self, score: &Stream) {
         let parts = score.parts();
         let rows: Vec<Row> = parts
             .iter()
@@ -37,61 +86,68 @@ impl Converter<'_> {
         // LilyPond schedules leading graces before the main beat. A forced
         // regular bar on that beat splits off the grace or masks a repeat.
         let mut openings = HashMap::new();
+        let mut longest = HashMap::new();
         for row in &rows {
             let mut previous = None;
             for &(offset, bar) in row {
-                let length = bar
-                    .leaves()
-                    .iter()
-                    .filter(|(at, _)| *at == 0.0)
-                    .filter_map(|(_, note)| {
-                        self.grace_padding
-                            .get(&(*note as *const StreamElement as usize))
-                    })
-                    .map(|group| group.total)
-                    .fold(0.0, FloatType::max);
+                let mut leading: FloatType = 0.0;
+                for (at, note) in bar.leaves() {
+                    let Some(group) = self
+                        .grace_padding
+                        .get(&(note as *const StreamElement as usize))
+                    else {
+                        continue;
+                    };
+                    if note
+                        .duration()
+                        .and_then(Duration::grace)
+                        .is_some_and(|grace| grace.after_previous() == Some(true))
+                    {
+                        continue;
+                    }
+                    let duration = longest
+                        .entry((offset.to_bits(), at.to_bits()))
+                        .or_insert(0.0_f64);
+                    *duration = duration.max(group.remaining);
+                    if at == 0.0 {
+                        leading = leading.max(group.remaining);
+                    }
+                }
                 openings
                     .entry(offset.to_bits())
                     .or_insert_with(Vec::new)
-                    .push((previous, bar, length));
+                    .push((previous, bar, leading));
                 previous = Some(key(bar));
             }
         }
-        for group in openings.values() {
-            let longest = group
-                .iter()
-                .map(|(_, _, length)| *length)
-                .fold(0.0, FloatType::max);
+        for (offset, group) in openings {
             let repeat = group.iter().any(|(_, bar, _)| {
                 self.repeat_starts.contains_key(&key(bar))
                     || self.open_repeat_barlines.contains(&key(bar))
             });
-            if longest == 0.0 && !repeat {
-                continue;
-            }
-            for &(previous, bar, length) in group {
-                if let Some(previous) = previous {
+            let leading = longest.get(&(offset, 0)).copied().unwrap_or_default();
+            for (previous, bar, length) in group {
+                if (repeat || leading > 0.0)
+                    && let Some(previous) = previous
+                {
                     self.automatic_bars.insert(previous);
                 }
-                // A parallel skip aligns the repeat without delaying the notes.
-                if longest == 0.0 {
-                    continue;
+                // A parallel skip aligns the repeat even on a staff without
+                // signatures or graces of its own.
+                if repeat && length < leading {
+                    self.direction_graces.insert((key(bar), 0), leading);
                 }
-                let breaks = bar
-                    .events()
-                    .iter()
-                    .filter(|event| !self.ignore_page_layout && event.offset() == 0.0)
-                    .filter_map(|event| opening_break(event.element()))
-                    .map(|command| format!("{command} "))
-                    .collect::<String>();
-                if !breaks.is_empty() || (repeat && length < longest) {
-                    let skip = scaled_duration(longest)?;
-                    self.opening_skips
-                        .insert(key(bar), format!("\\grace {{ {breaks}s{skip} }} "));
+                for event in bar.events() {
+                    let at = event.offset().to_bits();
+                    if before_grace(event.element())
+                        && !(self.ignore_page_layout && opening_break(event.element()).is_some())
+                        && let Some(&duration) = longest.get(&(offset, at))
+                    {
+                        self.direction_graces.insert((key(bar), at), duration);
+                    }
                 }
             }
         }
-        Ok(())
     }
 
     fn share_endings(&mut self, rows: &[Row<'_>]) {

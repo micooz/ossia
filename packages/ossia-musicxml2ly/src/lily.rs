@@ -520,7 +520,7 @@ struct Converter<'a> {
     cross_voice_slurs: Vec<CrossVoiceSlur>,
     beam_repairs: HashMap<usize, Beams>,
     automatic_bars: std::collections::HashSet<usize>,
-    opening_skips: HashMap<usize, String>,
+    direction_graces: HashMap<(usize, u64), FloatType>,
     repeat_starts: HashMap<usize, u32>,
     open_repeat_barlines: std::collections::HashSet<usize>,
     alternative_starts: HashMap<usize, (bool, Vec<u32>)>,
@@ -1048,7 +1048,7 @@ impl<'a> Converter<'a> {
             cross_voice_slurs: Vec::new(),
             beam_repairs: HashMap::new(),
             automatic_bars: Default::default(),
-            opening_skips: HashMap::new(),
+            direction_graces: HashMap::new(),
             repeat_starts: HashMap::new(),
             open_repeat_barlines: std::collections::HashSet::new(),
             alternative_starts: HashMap::new(),
@@ -1087,7 +1087,7 @@ impl<'a> Converter<'a> {
         collect_grace_padding(score, &mut self.grace_padding)?;
         self.prepare_spanners(score)?;
         self.prepare_repeats(score)?;
-        self.prepare_boundaries(score)?;
+        self.prepare_boundaries(score);
         let version = self.embedded(format!(
             "\\version {}",
             quote(&format!("{}.{}", options.version.0, options.version.1))
@@ -2210,26 +2210,13 @@ impl<'a> Converter<'a> {
                 });
                 self.append_to_context(next)?;
                 let mut at = 0.0;
-                let opening = self
-                    .opening_skips
-                    .remove(&(measure.as_ref() as *const Stream as usize));
-                let moved_break = opening.is_some();
-                if let Some(skip) = opening {
-                    let grace = self.embedded(skip);
-                    self.append_to_context(grace)?;
-                }
+                let mut moved = self.append_grace_directions(measure, at)?;
                 let mut rehearsal_at = None;
                 let mut timing_change = self
                     .irregular_measures
                     .get(&(measure.as_ref() as *const Stream as usize))
                     .and_then(|(signature, _)| signature.clone());
                 for event in measure.events() {
-                    if moved_break
-                        && event.offset() == 0.0
-                        && boundaries::opening_break(event.element()).is_some()
-                    {
-                        continue;
-                    }
                     if !measure_metadata(event.element())
                         && !matches!(
                             event.element(),
@@ -2254,7 +2241,17 @@ impl<'a> Converter<'a> {
                             .embedded(format!("s{} ", direction_gap(measure, at, event.offset())?));
                         self.append_to_context(skip)?;
                     }
-                    at = event.offset();
+                    if at != event.offset() {
+                        at = event.offset();
+                        moved = self.append_grace_directions(measure, at)?;
+                    }
+                    if moved && boundaries::before_grace(event.element()) {
+                        if !matches!(event.element(), StreamElement::TimeSignature(_)) {
+                            continue;
+                        }
+                        let omit = self.embedded("\\once \\omit Staff.TimeSignature ");
+                        self.append_to_context(omit)?;
+                    }
                     // LilyPond accepts only one rehearsal mark at a time.
                     if let StreamElement::RehearsalMark(mark) = event.element()
                         && rehearsal_at.replace(at) == Some(at)
@@ -2987,12 +2984,16 @@ fn time_scheme(meter: &TimeSignature) -> String {
         };
         return format!("\\cadenzaOn \\omit Staff.TimeSignature {mark}");
     }
-    let ratio = meter.ratio_string();
     let prefix = if meter.hidden() {
         "\\once \\omit Staff.TimeSignature "
     } else {
         ""
     };
+    format!("{prefix}\\time {}\n", meter_value(meter))
+}
+
+fn meter_value(meter: &TimeSignature) -> String {
+    let ratio = meter.ratio_string();
     if ratio.contains('+') {
         let parts = ratio
             .split('+')
@@ -3004,9 +3005,9 @@ fn time_scheme(meter: &TimeSignature) -> String {
             })
             .collect::<Vec<_>>()
             .join(" ");
-        format!("{prefix}\\time #'({parts})\n")
+        format!("#'({parts})")
     } else {
-        format!("{prefix}\\time {ratio}\n")
+        ratio.to_string()
     }
 }
 
