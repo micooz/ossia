@@ -43,6 +43,30 @@ fn point(index: &ScoreIndex, layout: &ScoreLayout, page: u32, x: f64, y: f64) ->
 }
 
 #[test]
+fn svg_rotations_preserve_page_geometry_and_transform_bounds() {
+    let svg = r#"<svg viewBox="0 0 100 100">
+        <g transform="rotate(-0.0000, 21.9804, 51.9275)">
+            <rect x="1" y="2" width="3" height="4"/>
+        </g>
+        <g transform="translate(10 20)">
+            <rect transform="rotate(90, 2, 3)" x="2" y="3" width="4" height="1"/>
+            <line transform="rotate(-90)" x1="1" y1="2" x2="3" y2="4"/>
+        </g>
+    </svg>"#;
+    let (_, layout) = layout("{ c'1 }", &[svg.into()]);
+    let page = &layout.pages[0];
+    assert!(page.view_box.is_some(), "{:?}", page.reason);
+    assert_eq!(page.elements.len(), 3);
+    let expected = [[1., 2., 4., 6.], [11., 23., 12., 27.], [12., 17., 14., 19.]];
+    for (element, bounds) in page.elements.iter().zip(expected) {
+        let b = element.bbox;
+        for (actual, expected) in [b.x0, b.y0, b.x1, b.y1].into_iter().zip(bounds) {
+            assert!((actual - expected).abs() < 1e-9, "{b:?}");
+        }
+    }
+}
+
+#[test]
 fn invalid_rectangle_does_not_hide_other_page_geometry() {
     let source = "Music = { c'1 | } \\score { \\new Staff \\Music }";
     let index = build_index(source);
@@ -509,7 +533,7 @@ fn xml_transforms_paths_and_anomalies_have_checked_results() {
         "",
         "<svg/>",
         "<svg viewBox='0 0 100 100'><g></svg>",
-        "<svg viewBox='0 0 100 100'><g transform='rotate(2)'/></svg>",
+        "<svg viewBox='0 0 100 100'><g transform='rotate(2, 4)'/></svg>",
         "<!DOCTYPE svg><svg viewBox='0 0 1 1'/>",
         "<svg viewBox='0 0 NaN 100'/>",
     ] {
@@ -763,7 +787,7 @@ fn malformed_and_unsupported_svg_are_distinct_structured_errors() {
     for (svg, code) in [
         ("<svg viewBox='0 0 100 100'><g>", ErrorCode::InvalidInput),
         (
-            "<svg viewBox='0 0 100 100'><g transform='rotate(3)'/></svg>",
+            "<svg viewBox='0 0 100 100'><g transform='skewX(3)'/></svg>",
             ErrorCode::UnsupportedSource,
         ),
     ] {

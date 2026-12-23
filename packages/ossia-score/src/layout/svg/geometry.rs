@@ -38,6 +38,14 @@ impl BBox {
 pub(super) struct Matrix(pub(super) [f64; 6]);
 
 impl Matrix {
+    fn rotation(degrees: f64, cx: f64, cy: f64) -> Self {
+        let (sin, cos) = degrees.to_radians().sin_cos();
+        // Keep the pivot fixed by translating it back after rotation.
+        let dx = cx - cos * cx + sin * cy;
+        let dy = cy - sin * cx - cos * cy;
+        Self([cos, sin, -sin, cos, dx, dy])
+    }
+
     pub(super) fn identity() -> Self {
         Self([1., 0., 0., 1., 0., 0.])
     }
@@ -127,6 +135,8 @@ pub(super) fn transform(mut s: &str) -> Result<Matrix, AppError> {
             ("translate", [x, y]) => Matrix([1., 0., 0., 1., *x, *y]),
             ("scale", [x]) => Matrix([*x, 0., 0., *x, 0., 0.]),
             ("scale", [x, y]) => Matrix([*x, 0., 0., *y, 0., 0.]),
+            ("rotate", [degrees]) => Matrix::rotation(*degrees, 0., 0.),
+            ("rotate", [degrees, cx, cy]) => Matrix::rotation(*degrees, *cx, *cy),
             ("matrix", [a, b, c, d, e, f]) => Matrix([*a, *b, *c, *d, *e, *f]),
             _ => return Err(AppError::unsupported("unsupported SVG transform")),
         };
