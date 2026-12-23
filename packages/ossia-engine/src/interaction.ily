@@ -40,7 +40,7 @@
 % Grob identities refer to engraving objects, including shared stems and beams.
 #(define ossia-grob-ids (make-hash-table))
 #(define ossia-next-id 0)
-#(define ossia-heads '())
+#(define ossia-mark-owners (make-hash-table))
 #(define ossia-attachments (make-hash-table))
 #(define ossia-graces (make-hash-table))
 #(define ossia-neighbors (make-hash-table))
@@ -118,10 +118,7 @@
                    (filter (lambda (g) (and (ly:grob? g) (ossia-note-head? g)))
                            (list (ly:spanner-bound grob LEFT) (ly:spanner-bound grob RIGHT)))
                    '())
-               (filter (lambda (head)
-                         (any (lambda (key) (eq? grob (ly:grob-object head key)))
-                              '(accidental-grob dot)))
-                       ossia-heads)
+               (hashq-ref ossia-mark-owners grob '())
                (append-map
                  (lambda (key)
                    (append-map (lambda (child) (ossia-owner-heads child (1+ depth)))
@@ -254,7 +251,6 @@ afterGrace =
             (when (and staff (not (memq staff staves)))
               (set! staves (append staves (list staff))))
             (set! timestep (cons (cons grob (ly:translator-context source-engraver)) timestep))
-            (when (ossia-note-head-name? kind) (set! ossia-heads (cons grob ossia-heads)))
             (when (memq kind '(Stem Beam Flag Dots Accidental AccidentalCautionary StemTremolo
                               NoteHead TabNoteHead Rest MultiMeasureRest Clef KeySignature
                               TimeSignature DynamicText TextScript TextSpanner Script MultiMeasureRestScript
@@ -320,6 +316,20 @@ afterGrace =
                            (metadata (string-append url ":" id ":" (string-join (map ossia-id owners) ",") ":" (string-join (map ossia-id related) ",") ":" note ":" timing ":" (ossia-ornament-metadata kind piece cause))))
                       (ossia-box kind (ly:unpure-call original piece) metadata id owners piece)))))))))
        ((stop-translation-timestep engraver)
+        ;; Dots and accidentals are linked after head acknowledgement. Index
+        ;; them once in creation order so shared marks keep newest owners first.
+        (for-each
+          (lambda (entry)
+            (let ((head (car entry)))
+              (when (ossia-note-head? head)
+                (for-each
+                  (lambda (key)
+                    (let ((mark (ly:grob-object head key)))
+                      (when (ly:grob? mark)
+                        (hashq-set! ossia-mark-owners mark
+                          (cons head (hashq-ref ossia-mark-owners mark '()))))))
+                  '(accidental-grob dot)))))
+          (reverse timestep))
         (let ((voices (delete-duplicates (map cdr timestep) eq?)))
           (for-each
             (lambda (voice)

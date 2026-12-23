@@ -1363,3 +1363,60 @@ fn staccato_direction_does_not_leak_across_microtones_or_chained_tweaks() {
         .collect::<Vec<_>>();
     assert_eq!(placements, [Some("above"), None, Some("above"), None, None]);
 }
+
+#[test]
+#[ignore = "requires native LilyPond 2.26.0"]
+fn long_score_preserves_dot_and_accidental_owners_across_pages() {
+    let root = PathBuf::from(std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").unwrap());
+    let work = tempfile::tempdir().unwrap();
+    let engine =
+        Engine::verify(&root, &work.path().join("scratch"), &RunContext::default()).unwrap();
+    let mut source = String::from("\\version \"2.26.0\"\n{\n");
+    for _ in 0..384 {
+        source.push_str("cis'8. d'16 <ees' g'>8. fis'16 a'8 b' c'' d'' |\n");
+    }
+    source.push('}');
+    let snapshot = SourceSnapshot::new(DocumentId::new(), source.into_bytes()).unwrap();
+    let assets = work.path().join("assets");
+    let render = engine
+        .compile(
+            &snapshot,
+            &CompileOptions {
+                formats: vec![RenderFormat::Svg],
+                point_and_click: true,
+            },
+            &assets,
+            &RunContext::default(),
+        )
+        .unwrap();
+    assert!(
+        render.format_errors.is_empty(),
+        "{:?}",
+        render.format_errors
+    );
+    assert!(render.pages.len() > 1);
+    for page in render.pages {
+        let svg = fs::read_to_string(assets.join(page.artifact.path)).unwrap();
+        let doc = roxmltree::Document::parse(&svg).unwrap();
+        let heads: std::collections::HashSet<_> = doc
+            .descendants()
+            .filter(|node| node.attribute("data-ossia-kind") == Some("NoteHead"))
+            .map(|node| node.attribute("data-ossia-id").unwrap())
+            .collect();
+        for kind in ["Dots", "Accidental"] {
+            let mut count = 0;
+            for mark in doc
+                .descendants()
+                .filter(|node| node.attribute("data-ossia-kind") == Some(kind))
+            {
+                let owners = mark.attribute("data-ossia-owners").unwrap();
+                assert!(
+                    owners.split(',').all(|id| heads.contains(id)),
+                    "{kind}: {owners}"
+                );
+                count += 1;
+            }
+            assert!(count > 0, "missing {kind} on page {}", page.page);
+        }
+    }
+}
