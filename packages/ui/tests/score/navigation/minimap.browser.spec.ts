@@ -349,9 +349,9 @@ test('both appearance controls have descriptions and hovering does not tint the 
   await page.goto('/scores?documentId=' + firstId);
   await page.getByRole('button', { name: '乐谱设置' }).click();
   const dialog = page.getByRole('dialog');
-  await expect(dialog.getByLabel('界面语言')).toHaveAccessibleDescription(/菜单/);
+  await expect(dialog.getByLabel('界面语言')).toHaveAccessibleDescription(/主窗口和乐谱页/);
   const control = dialog.getByRole('switch', { name: '显示右下角控件' });
-  await expect(control).toHaveAccessibleDescription(/缩放/);
+  await expect(control).toHaveAccessibleDescription(/乐谱页右下角显示排版、缩放和小地图/);
   const track = control.locator('.switch');
   await expect(track).toHaveCSS('width', '38px');
   await expect(track).toHaveCSS('height', '22px');
@@ -394,8 +394,10 @@ test('English appearance labels, descriptions and controls fit on a narrow scree
   await page.getByRole('button', { name: 'Score settings' }).click();
   await page.setViewportSize({ width: 360, height: 740 });
   const dialog = page.getByRole('dialog');
-  await expect(dialog.getByLabel('Interface language')).toHaveAccessibleDescription(/menus/);
-  await expect(dialog.getByRole('switch')).toHaveAccessibleDescription(/minimap/);
+  await expect(dialog.getByLabel('Interface language')).toHaveAccessibleDescription(
+    /main window and the score page/,
+  );
+  await expect(dialog.getByRole('switch')).toHaveAccessibleDescription(/minimap.*score page/);
   const rows = dialog.locator('.score-appearance-row');
   await expect(rows).toHaveCount(2);
   expect(
