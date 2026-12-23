@@ -13,6 +13,7 @@ import type {
   SelectionTarget,
 } from '../../generated/protocol.ts';
 import { useI18n } from '../../i18n.tsx';
+import { useScoreAppearance } from '../hooks/ScoreAppearance.tsx';
 import { useAnnotationMarquee } from '../hooks/useAnnotationMarquee.ts';
 import type { ComparisonOverlay } from '../hooks/useComparison.ts';
 import type { DrawingController } from '../hooks/useDrawing.ts';
@@ -51,6 +52,7 @@ import { AnnotationEditor } from './AnnotationEditor.tsx';
 import { DrawingLayer } from './DrawingLayer.tsx';
 import { ScoreControls } from './ScoreControls.tsx';
 import { ScoreLoading } from './ScoreLoading.tsx';
+import { ScoreMinimap } from './ScoreMinimap.tsx';
 import { ScoreSheet } from './ScoreSheet.tsx';
 import type { ScoreSheetActions } from './ScoreSheet.tsx';
 
@@ -140,6 +142,9 @@ export function ScoreView({
   penColor = DEFAULT_PEN_COLOR,
 }: Props) {
   const { t } = useI18n();
+  const {
+    minimap: [mapOpen, setMapOpen],
+  } = useScoreAppearance();
   const { geometry, error, layouts, missingGeometry, ready } = useScoreViewResources(api, render);
   const lastPlayhead = usePlayheadPosition(
     render.renderKey,
@@ -701,8 +706,25 @@ export function ScoreView({
           </div>
         )}
       </div>
+      {ready && mapOpen && geometry && (
+        <ScoreMinimap
+          key={geometry.renderKey + layout}
+          api={api}
+          renderKey={geometry.renderKey}
+          layouts={layouts}
+          layout={layout}
+          viewport={viewport}
+          hosts={pageHosts}
+          pan={pan}
+          zoom={zoom}
+          panBy={panBy}
+          pagesRef={pagesRef}
+        />
+      )}
       {ready && (
         <ScoreControls
+          minimap={mapOpen}
+          onToggleMinimap={() => setMapOpen(!mapOpen)}
           layout={layout}
           onLayout={onLayoutChange}
           zoom={zoom}

@@ -1,4 +1,4 @@
-import { Minus, Plus } from 'lucide-react';
+import { Map as MapIcon, Minus, Plus } from 'lucide-react';
 import { useState } from 'react';
 
 import { Segmented } from '../../components/segmented.tsx';
@@ -49,10 +49,14 @@ export function ScoreControls({
   onLayout,
   zoom,
   onZoomChange,
+  minimap,
+  onToggleMinimap,
 }: {
   layout: ScoreLayout;
   onLayout: (layout: ScoreLayout) => void;
   zoom: number;
+  minimap: boolean;
+  onToggleMinimap: () => void;
   onZoomChange: (zoom: number) => void;
 }) {
   const { t } = useI18n();
@@ -61,7 +65,7 @@ export function ScoreControls({
   const clampZoom = (value: number) => Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, Math.round(value)));
   return (
     <div
-      className={`score-controls ${zoomMenuOpen ? 'is-menu-open' : ''}`}
+      className={`score-controls ${zoomMenuOpen || minimap ? 'is-menu-open' : ''}`}
       aria-label={t('viewControls')}
     >
       <Segmented
@@ -132,6 +136,18 @@ export function ScoreControls({
           <Plus aria-hidden="true" size={15} />
         </Button>
       </div>
+      <span className="score-controls-divider" aria-hidden="true" />
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon"
+        aria-pressed={minimap}
+        title={t('scoreMinimap')}
+        aria-label={t('scoreMinimap')}
+        onClick={onToggleMinimap}
+      >
+        <MapIcon aria-hidden="true" size={16} />
+      </Button>
     </div>
   );
 }

@@ -4,6 +4,7 @@
 @import '../components/switch.css';
 @import './styles/header.css';
 @import './styles/workspace.css';
+@import './styles/minimap.css';
 @import './styles/canvas.css';
 @import './styles/feedback.css';
 @import './styles/dialogs.css';

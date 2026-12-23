@@ -290,6 +290,8 @@ export const enUS = {
     'MusicXML export is still in beta. Some notation may not convert correctly. Check the score after importing it.',
   wavDescription: 'Lossless audio',
   exportFailed: 'Could not export: {error}',
+  scoreMinimap: 'Score minimap',
+  thumbnailError: 'Failed to load thumbnail',
   viewControls: 'Score view controls',
   helpAction: 'Help',
   moreActions: 'More actions',

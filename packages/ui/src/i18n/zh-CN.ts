@@ -272,6 +272,8 @@ export const zhCN: Record<MessageKey, string> = {
     'MusicXML 导出尚不稳定，部分记谱可能无法完整转换，建议在导入其他软件后核对乐谱。',
   wavDescription: '无损音频',
   exportFailed: '无法导出：{error}',
+  scoreMinimap: '乐谱小地图',
+  thumbnailError: '缩略图加载失败',
   viewControls: '谱面视图控件',
   helpAction: '帮助',
   moreActions: '更多操作',

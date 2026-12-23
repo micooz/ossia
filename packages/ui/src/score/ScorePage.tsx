@@ -16,6 +16,7 @@ import { I18nProvider, useI18n } from '../i18n.tsx';
 import { registerDialogFallback } from '../polyfills.ts';
 import { ScoreFeatureToolbar } from './components/ScoreFeatureToolbar.tsx';
 import { RestoreDialog, ScorePageHeader, ScoreWorkspace } from './components/ScorePageSections.tsx';
+import { ScoreAppearance } from './hooks/ScoreAppearance.tsx';
 import { useComparisonSession } from './hooks/useComparison.ts';
 import { useDrawing } from './hooks/useDrawing.ts';
 import type { DrawingMode } from './hooks/useDrawingInput.ts';
@@ -584,80 +585,82 @@ function ScoreApp({
       />
     ) : null;
   return (
-    <main
-      className={`app score-app${fullscreen.active ? ' is-fullscreen' : ''}`}
-      tabIndex={-1}
-      onPointerDownCapture={({ pointerType }) => {
-        if (pointerType === 'touch' || pointerType === 'pen') setShowStylusOnly(true);
-      }}
-    >
-      <ScorePageHeader
-        api={api}
-        doc={doc}
-        notFound={notFound}
-        versions={state.versions}
-        draftAvailable={draftAvailable}
-        historyVersion={historyVersion}
-        comparison={comparison}
-        compareVersion={compareVersion}
-        render={render ?? null}
-        documentHint={documentHint}
-        exportVersionId={exportVersionId}
-        onSelectDocument={selectDocument}
-        onViewVersion={selectVersion}
-        onCompare={selectComparison}
-        onClearNotice={() => setNotice('')}
-        featureToolbar={fullscreen.active ? null : featureToolbar}
-        drawing={drawing}
-        webBaseUrl={state.status?.runtime.webBaseUrl ?? null}
-        scoreSettings={scoreSettings}
-        playbackParts={settingsParts}
-        onError={onError}
-        onRefreshVersions={refresh}
-      />
-      <ScoreWorkspace
-        draftHint={documentHint}
-        api={api}
-        doc={doc}
-        notFound={notFound}
-        connected={connected}
-        stale={stale}
-        historyVersion={historyVersion}
-        comparison={comparison}
-        compareVersion={compareVersion}
-        render={render ?? null}
-        renderPending={renderPending}
-        agentEditing={agentEditing}
-        editFocus={agentEditing ? state.context?.editActivity?.focus : undefined}
-        layout={layout}
-        onLayout={setLayout}
-        zoom={zoom}
-        onZoom={setZoom}
-        selection={selection}
-        playback={playback}
-        versionRender={versionRender}
-        annotationMode={annotationActive}
-        onAnnotationMode={setAnnotationMode}
-        viewKey={viewKey}
-        initialPan={initialPan}
-        onPan={savePan}
-        showHitBoxes={showHitBoxes}
-        debugAgentRing={debugFlags.has('ring')}
-        onActivateNote={activateNote}
-        featureToolbar={fullscreen.active ? featureToolbar : null}
-        drawing={drawing}
-        drawingMode={activeDrawingMode}
-        stylusOnly={stylusOnly}
-        penSize={penSize}
-        eraserSize={eraserSize}
-        penColor={penColor}
-      />
-      <RestoreDialog
-        dialogRef={dialog}
-        onCancel={() => setConfirm(null)}
-        onConfirm={() => void restore()}
-      />
-      <ToastRegion toasts={toast.toasts} onDismiss={toast.dismiss} />
-    </main>
+    <ScoreAppearance documentId={documentId ?? null}>
+      <main
+        className={`app score-app${fullscreen.active ? ' is-fullscreen' : ''}`}
+        tabIndex={-1}
+        onPointerDownCapture={({ pointerType }) => {
+          if (pointerType === 'touch' || pointerType === 'pen') setShowStylusOnly(true);
+        }}
+      >
+        <ScorePageHeader
+          api={api}
+          doc={doc}
+          notFound={notFound}
+          versions={state.versions}
+          draftAvailable={draftAvailable}
+          historyVersion={historyVersion}
+          comparison={comparison}
+          compareVersion={compareVersion}
+          render={render ?? null}
+          documentHint={documentHint}
+          exportVersionId={exportVersionId}
+          onSelectDocument={selectDocument}
+          onViewVersion={selectVersion}
+          onCompare={selectComparison}
+          onClearNotice={() => setNotice('')}
+          featureToolbar={fullscreen.active ? null : featureToolbar}
+          drawing={drawing}
+          webBaseUrl={state.status?.runtime.webBaseUrl ?? null}
+          scoreSettings={scoreSettings}
+          playbackParts={settingsParts}
+          onError={onError}
+          onRefreshVersions={refresh}
+        />
+        <ScoreWorkspace
+          draftHint={documentHint}
+          api={api}
+          doc={doc}
+          notFound={notFound}
+          connected={connected}
+          stale={stale}
+          historyVersion={historyVersion}
+          comparison={comparison}
+          compareVersion={compareVersion}
+          render={render ?? null}
+          renderPending={renderPending}
+          agentEditing={agentEditing}
+          editFocus={agentEditing ? state.context?.editActivity?.focus : undefined}
+          layout={layout}
+          onLayout={setLayout}
+          zoom={zoom}
+          onZoom={setZoom}
+          selection={selection}
+          playback={playback}
+          versionRender={versionRender}
+          annotationMode={annotationActive}
+          onAnnotationMode={setAnnotationMode}
+          viewKey={viewKey}
+          initialPan={initialPan}
+          onPan={savePan}
+          showHitBoxes={showHitBoxes}
+          debugAgentRing={debugFlags.has('ring')}
+          onActivateNote={activateNote}
+          featureToolbar={fullscreen.active ? featureToolbar : null}
+          drawing={drawing}
+          drawingMode={activeDrawingMode}
+          stylusOnly={stylusOnly}
+          penSize={penSize}
+          eraserSize={eraserSize}
+          penColor={penColor}
+        />
+        <RestoreDialog
+          dialogRef={dialog}
+          onCancel={() => setConfirm(null)}
+          onConfirm={() => void restore()}
+        />
+        <ToastRegion toasts={toast.toasts} onDismiss={toast.dismiss} />
+      </main>
+    </ScoreAppearance>
   );
 }

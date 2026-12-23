@@ -7,6 +7,7 @@ import { TooltipHint } from '../../components/ui/tooltip.tsx';
 import type { RenderReference } from '../../generated/protocol.ts';
 import { useI18n, type MessageKey } from '../../i18n.tsx';
 import { messages } from '../../i18n/messages.ts';
+import { PaneAppearance } from '../hooks/ScoreAppearance.tsx';
 import type { ComparisonSession, ComparisonOverlay } from '../hooks/useComparison.ts';
 import { useComparisonMemory } from '../hooks/useComparisonMemory.ts';
 import type { Api } from '../utils/api.ts';
@@ -147,24 +148,26 @@ export function CompareView({ api, session, draftHint, pending, layout }: Props)
   const pane = (side: 'left' | 'right') => {
     const { render, history } = session[side];
     return (
-      <Pane
-        key={`${side}:${render?.renderKey}`}
-        label={label(session[side])}
-        api={api}
-        render={render}
-        history={history}
-        pending={pending}
-        zoom={zoom}
-        onZoomChange={changeZoom}
-        zoomAnchors={zoomAnchors}
-        side={side}
-        saveView={saveView}
-        initialPan={restoreOffsets ? resume?.[side] : undefined}
-        initialLayout={resume?.[side].layout ?? layout}
-        comparison={
-          data ? { marks: data.sides[side], focus: data.targets[active]?.[side] } : undefined
-        }
-      />
+      <PaneAppearance key={side}>
+        <Pane
+          key={`${side}:${render?.renderKey}`}
+          label={label(session[side])}
+          api={api}
+          render={render}
+          history={history}
+          pending={pending}
+          zoom={zoom}
+          onZoomChange={changeZoom}
+          zoomAnchors={zoomAnchors}
+          side={side}
+          saveView={saveView}
+          initialPan={restoreOffsets ? resume?.[side] : undefined}
+          initialLayout={resume?.[side].layout ?? layout}
+          comparison={
+            data ? { marks: data.sides[side], focus: data.targets[active]?.[side] } : undefined
+          }
+        />
+      </PaneAppearance>
     );
   };
   return (
