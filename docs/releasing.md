@@ -32,8 +32,9 @@ the tag is still the highest release tag and the previous run has stopped.
 For a transient failure, rerun the failed jobs on the same commit. If a fix
 changes the release commit, push it to `main` and wait for the full `Check`
 to pass. For a message-only correction, keep the checked commit. In either
-case, recreate the annotated tag with the reviewed message, preview it and
-push with an explicit lease against the previously verified remote tag
+case, recreate the annotated tag and preview the notes. If the notes changed,
+obtain [fresh approval](#draft-and-approve) before pushing. Push with an
+explicit lease against the previously verified remote tag
 object ID. This starts a new `Release` run.
 
 ## Release flow
@@ -44,14 +45,16 @@ object ID. This starts a new `Release` run.
 2. Choose a version above all existing release tags. Prepare and review the
    [tag message](#tag-message) for the target commit. Wait for the complete
    `Check` workflow to pass on that commit before tagging. Substitute the
-   checked SHA and the path to your approved message file below.
+   checked SHA and the path to your draft message file below.
 
    ```sh
    git tag -a v0.1.0 --cleanup=whitespace -F /path/to/message.md <commit>
    node scripts/release/notes.mjs v0.1.0
    ```
 
-   Inspect the complete bilingual preview. Push only after validation succeeds.
+   After validation succeeds, show the developer the tag and the complete
+   bilingual preview. **Wait for explicit [approval](#draft-and-approve)
+   before pushing the tag.** Pushing starts the release workflow.
 
    ```sh
    git push origin refs/tags/v0.1.0
@@ -128,10 +131,17 @@ For example, “Copy scores between libraries and across devices.” and
 “支持跨乐谱库、跨设备复制乐谱。” cover the shipped feature. A drag preview
 fixed during its development needs no separate entry.
 
-Show the complete bilingual draft for each version in the review conversation
-before tagging or editing a release unless immediate publication is explicitly
-authorized. Prior approvals stand. Submit only new or materially changed drafts
-for further review.
+For each new release, the Agent must show the developer the exact output of
+`node scripts/release/notes.mjs <tag>` in the conversation and ask whether
+to publish that version with those notes. A general request to release a
+version does not approve the wording. Wait for the developer's confirmation.
+If the notes change, recreate the local tag, run the preview again and obtain
+approval for the revised text. Approval carries over to retries of the same
+version with unchanged notes.
+
+For edits to already published releases, show each complete bilingual
+replacement for review unless immediate publication is explicitly authorized.
+Prior approvals stand for unchanged drafts.
 
 ### Tag message
 
