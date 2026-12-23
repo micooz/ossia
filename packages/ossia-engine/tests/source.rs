@@ -180,8 +180,9 @@ fn print_derivation_hides_only_the_default_tagline() {
     assert_eq!(
         derived.text,
         format!(
-            "{}\n{without_tagline}\n\\paper {{ tagline = ##f }}\n",
-            source::DEFAULT_VISUAL_LAYOUT
+            "{}\n{}{without_tagline}\n\\paper {{ tagline = ##f }}\n",
+            source::DEFAULT_VISUAL_LAYOUT,
+            include_str!("../src/svg-glyph-cache.ily")
         )
     );
 

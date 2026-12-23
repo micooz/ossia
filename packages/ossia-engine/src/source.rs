@@ -174,8 +174,15 @@ pub(crate) fn derive(
             });
         }
     }
-    if format == RenderFormat::Svg && anchors {
-        edits.extend(interaction::edits(source, preamble));
+    if format == RenderFormat::Svg {
+        edits.push(Edit {
+            range: preamble..preamble,
+            replacement: include_str!("svg-glyph-cache.ily").into(),
+            maps_to_original: false,
+        });
+        if anchors {
+            edits.extend(interaction::edits(source, preamble));
+        }
     }
     if format != RenderFormat::Midi && ossia_score::is_jianpu_source(source) {
         let tokens = tokens.as_ref().map_err(|_| {
