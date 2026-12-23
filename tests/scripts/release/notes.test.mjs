@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { execFileSync } from 'node:child_process';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 import { test } from 'vite-plus/test';
 
@@ -70,15 +72,34 @@ test('read annotated stable and beta tags and reject missing, lightweight or mal
     await assert.rejects(releaseNotes('v1.0.1', root), /must include release notes/);
     await annotate('v1.0.2', `Ossia v1.0.3\n\n${body}`);
     await assert.rejects(releaseNotes('v1.0.2', root), /Ossia v1.0.2/);
-    await annotate('v1.1.0-beta.1', `Ossia v1.1.0-beta.1\n\n${body}`);
+    const cli = fileURLToPath(new URL('../../../scripts/release/notes.mjs', import.meta.url));
+    const preview = (tag) =>
+      execFileSync(process.execPath, [cli, tag, '--message-file', 'message.md'], {
+        cwd: root,
+        encoding: 'utf8',
+        stdio: 'pipe',
+      });
+    await writeFile(join(root, 'message.md'), 'Ossia v1.1.0-beta.1\n' + body);
+    assert.throws(() => preview('v1.1.0-beta.1'), /blank line/);
+    await writeFile(
+      join(root, 'message.md'),
+      ('Ossia v1.1.0-beta.1  \n\n\n' + body).replaceAll('\n', '\r\n'),
+    );
+    const approved = preview('v1.1.0-beta.1');
+    assert.equal(await git('tag', '--list', 'v1.1.0-beta.1'), '');
+    await git('tag', '-a', 'v1.1.0-beta.1', '--cleanup=whitespace', '-F', 'message.md');
+    assert.equal(await releaseNotes('v1.1.0-beta.1', root), approved);
     assert.equal(
       await releaseNotes('v1.1.0-beta.1', root),
       [english, installationNotes('en'), CHINESE_MARKER, chinese, installationNotes('zh')].join(
         '\n\n',
       ) + '\n',
     );
+    await writeFile(join(root, 'message.md'), `Ossia v1.1.0\n\n${INTERNAL_ONLY_MARKER}`);
+    const maintenancePreview = preview('v1.1.0');
     await annotate('v1.1.0', `Ossia v1.1.0\n\n${INTERNAL_ONLY_MARKER}`);
     const maintenance = await releaseNotes('v1.1.0', root);
+    assert.equal(maintenance, maintenancePreview);
     assert.ok(maintenance.startsWith(INTERNAL_ONLY_MARKER));
     assert.match(maintenance, /internal maintenance only/);
     assert.ok(

@@ -30,31 +30,38 @@ Never move a tag after its release or pre-release is public.
 Before retrying, confirm that the release is absent or still a draft,
 the tag is still the highest release tag and the previous run has stopped.
 For a transient failure, rerun the failed jobs on the same commit. If a fix
-changes the release commit, push it to `main` and wait for the full `Check`
-to pass. For a message-only correction, keep the checked commit. In either
-case, recreate the annotated tag and preview the notes. If the notes changed,
-obtain [fresh approval](#draft-and-approve) before pushing. Push with an
-explicit lease against the previously verified remote tag
-object ID. This starts a new `Release` run.
+changes the notes, obtain [fresh approval](#draft-and-approve) before pushing
+the fix to `main`. Wait for the full `Check` on the new commit. For a
+message-only correction, get developer approval and keep the checked
+commit. Recreate the annotated tag, verify its output against the approved
+preview and push with an explicit lease against the previously verified
+remote tag object ID. This starts a new `Release` run.
 
 ## Release flow
 
-1. Push to `main`. `Check` runs on Linux, macOS and Windows. Linux runs the
-   browser regression suite, audition tests and native browser workflows.
-   macOS and Windows run platform-specific keyboard tests.
-2. Choose a version above all existing release tags. Prepare and review the
-   [tag message](#tag-message) for the target commit. Wait for the complete
-   `Check` workflow to pass on that commit before tagging. Substitute the
-   checked SHA and the path to your draft message file below.
+1. Choose a version above all existing release tags and prepare the
+   [tag message](#tag-message) for the target commit. Preview the file
+   locally before creating any tag.
+
+   ```sh
+   node scripts/release/notes.mjs v0.1.0 --message-file /path/to/message.md
+   ```
+
+   **Obtain [developer approval](#draft-and-approve) before pushing to
+   `main` to trigger `Check`.** If the commit is already on `main`, request
+   approval immediately, even if `Check` is still running.
+
+2. Push the approved changes to `main` if needed. Wait for the full `Check`
+   workflow on the target commit to pass before creating the annotated tag.
+   Use the approved message file and the checked commit SHA.
 
    ```sh
    git tag -a v0.1.0 --cleanup=whitespace -F /path/to/message.md <commit>
    node scripts/release/notes.mjs v0.1.0
    ```
 
-   After validation succeeds, show the developer the tag and the complete
-   bilingual preview. **Wait for explicit [approval](#draft-and-approve)
-   before pushing the tag.** Pushing starts the release workflow.
+   Compare the output with the approved preview. If it differs, stop and
+   resolve the discrepancy. Push the matching tag to start the release.
 
    ```sh
    git push origin refs/tags/v0.1.0
@@ -131,13 +138,14 @@ For example, “Copy scores between libraries and across devices.” and
 “支持跨乐谱库、跨设备复制乐谱。” cover the shipped feature. A drag preview
 fixed during its development needs no separate entry.
 
-For each new release, the Agent must show the developer the exact output of
-`node scripts/release/notes.mjs <tag>` in the conversation and ask whether
-to publish that version with those notes. A general request to release a
-version does not approve the wording. Wait for the developer's confirmation.
-If the notes change, recreate the local tag, run the preview again and obtain
-approval for the revised text. Approval carries over to retries of the same
-version with unchanged notes.
+Show the developer the version and complete bilingual file preview in the
+conversation. Ask whether to publish that version with those notes and wait
+for explicit confirmation before starting or waiting for `Check`. A general
+request to release a version does not approve the wording.
+
+If the version or notes change, preview the revised file and obtain fresh
+approval. The same version and unchanged notes need no second confirmation
+after `Check` or on retry.
 
 For edits to already published releases, show each complete bilingual
 replacement for review unless immediate publication is explicitly authorized.

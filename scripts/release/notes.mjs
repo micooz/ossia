@@ -1,4 +1,6 @@
+import { readFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
+import { parseArgs } from 'node:util';
 
 import { runGit } from './git.mjs';
 import { installationNotes } from './install-notes.mjs';
@@ -71,6 +73,10 @@ export async function releaseNotes(tag, root = process.cwd()) {
   );
   const [type, subject, body] = annotation.split('\0');
   if (type !== 'tag') throw new Error(`expected an annotated tag for ${tag}`);
+  return formatNotes(tag, subject, body);
+}
+
+function formatNotes(tag, subject, body) {
   if (subject !== `Ossia ${tag}`) {
     throw new Error(`expected "Ossia ${tag}" followed by a blank line`);
   }
@@ -82,8 +88,26 @@ export async function releaseNotes(tag, root = process.cwd()) {
   );
 }
 
+async function main() {
+  const { positionals, values } = parseArgs({
+    allowPositionals: true,
+    options: { 'message-file': { type: 'string' } },
+  });
+  if (positionals.length !== 1) throw new Error('usage: notes.mjs <tag> [--message-file <path>]');
+  const [tag] = positionals;
+  if (values['message-file'] === undefined) return releaseNotes(tag);
+  parseTag(tag);
+  const message = await readFile(values['message-file'], 'utf8');
+  // Match the whitespace cleanup used by git tag -F in the release guide.
+  const [subject, ...paragraphs] = message
+    .replace(/[ \t\r]+$/gm, '')
+    .replace(/^\n+/, '')
+    .split(/\n{2,}/);
+  return formatNotes(tag, subject, paragraphs.join('\n\n'));
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  releaseNotes(process.argv[2]).then(
+  main().then(
     (notes) => process.stdout.write(notes),
     (error) => {
       console.error(`release notes: ${error.message}`);
