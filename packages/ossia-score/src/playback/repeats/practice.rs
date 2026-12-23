@@ -1,7 +1,45 @@
 use super::{engraved, seconds_at, MeasureTime, Visits};
 use crate::{MidiFile, ScoreIndex, ScoreLayout};
 use ossia_types::{GeometryPage, PlaybackSystemSpan};
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
+
+/// A folded MIDI can follow the page once even when parallel staves disagree
+/// on volta endings. Verify that clock without inferring any repeat jumps.
+fn follows_printed_time(layout: &ScoreLayout, midi: &MidiFile, ppqn: u64, origin: u64) -> bool {
+    let mut attacks = HashSet::new();
+    let mut end = 0;
+    for object in layout.pages.iter().flat_map(|page| &page.objects) {
+        if object.hit_only {
+            continue;
+        }
+        if let Some(note) = &object.note {
+            if let Some(tick) = engraved::tick(note, ppqn, origin) {
+                if note.pitch.fract() == 0. && (0. ..=127.).contains(&note.pitch) {
+                    attacks.insert((tick, note.pitch as u8));
+                }
+            }
+            if note.grace_numerator != 0 {
+                continue;
+            }
+        } else if !matches!(object.kind.as_str(), "Rest" | "MultiMeasureRest") {
+            continue;
+        }
+        let Some(time) = object.timing else { continue };
+        let start = engraved::moment_ticks(time.numerator.into(), time.denominator, ppqn);
+        let duration = engraved::moment_ticks(
+            time.duration_numerator.into(),
+            time.duration_denominator,
+            ppqn,
+        );
+        if let Some((start, duration)) = start.zip(duration) {
+            end = end.max(start.saturating_add(duration));
+        }
+    }
+    let mut notes = midi.tracks.iter().flat_map(|track| &track.notes).peekable();
+    end.checked_add(origin) == Some(midi.end_tick)
+        && notes.peek().is_some()
+        && notes.all(|note| attacks.contains(&(note.time, note.note)))
+}
 
 /// Anchor barlines to rhythmic objects in the same printed column. A change of
 /// clef or key can occupy an empty column without advancing musical time.
@@ -10,8 +48,8 @@ fn printed_bars(
     layout: &ScoreLayout,
     pages: &[GeometryPage],
     ppqn: u64,
+    origin: u64,
 ) -> Option<Vec<(u64, PlaybackSystemSpan)>> {
-    let origin = engraved::midi_origin(index, layout, ppqn);
     let mut bars = Vec::new();
     let jianpu = crate::is_jianpu_source(index.source());
     for page in &layout.pages {
@@ -90,10 +128,14 @@ pub(in crate::playback) fn practice_grid(
     ppqn: u64,
     visits: Option<&Visits>,
 ) -> Option<(Vec<PlaybackSystemSpan>, Vec<MeasureTime>)> {
-    if visits.is_none() && index.source().contains(r"\repeat") {
+    let origin = engraved::midi_origin(index, layout, ppqn);
+    if visits.is_none()
+        && index.source().contains(r"\repeat")
+        && !follows_printed_time(layout, midi, ppqn, origin)
+    {
         return None;
     }
-    let bars = printed_bars(index, layout, pages, ppqn)?;
+    let bars = printed_bars(index, layout, pages, ppqn, origin)?;
     let performed = if let Some(visits) = visits {
         let mut result = Vec::new();
         let mut boundaries = visits

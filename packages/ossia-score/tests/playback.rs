@@ -1612,6 +1612,41 @@ fn engraved_bars_keep_loop_visits_and_beats_through_an_irregular_meter_change() 
 }
 
 #[test]
+fn folded_repeats_keep_practice_timing_only_for_verified_written_attacks() {
+    let source = r"music = { \repeat volta 2 { c'4 d'4 e'4 f'4 } g'4 a'4 \time 2/4 b'4 c''4 } \score { \new Staff \music }";
+    let play = |change: fn(&mut MidiFile)| {
+        two_bar_fixture(source, &[0, 1], |midi| {
+            midi.time_signatures.push(MidiTimeSignature {
+                tick: 2880,
+                numerator: 2,
+                denominator: 4,
+            });
+            change(midi);
+        })
+    };
+    let playback = play(|_| {});
+    assert_eq!(playback.systems.len(), 2);
+    assert_eq!(playback.systems[1].start_seconds, 2.);
+    assert_eq!(playback.systems[1].end_seconds, 4.);
+    assert_eq!(playback.notes.len(), 8);
+    let beats = playback.beats.unwrap();
+    assert_eq!(beats.len(), 8);
+    assert_eq!(
+        (beats[6].start_seconds, beats[6].count, beats[6].index),
+        (3., 2, 0)
+    );
+
+    for mismatched in [
+        play(|midi| midi.tracks[0].notes[4].note = 60),
+        play(|midi| midi.tracks[0].notes[4].time += 1),
+        play(|midi| midi.end_tick += 480),
+    ] {
+        assert!(mismatched.systems.is_empty());
+        assert!(mismatched.beats.is_none());
+    }
+}
+
+#[test]
 fn plain_engraved_bars_keep_loop_bounds_when_the_last_meter_is_short() {
     let source =
         r"music = { c'4 d'4 e'4 f'4 | g'4 a'4 b'4 \time 3/4 c''4 } \score { \new Staff \music }";
