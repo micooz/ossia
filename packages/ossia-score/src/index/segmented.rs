@@ -85,6 +85,7 @@ pub(super) fn voices(
         if repeats.last() == Some(&position) {
             if segment_count > 0 {
                 number = number.checked_add(1)?;
+                has_skip = false;
                 segment_count = 0;
                 context_parent = None;
                 used.clear();
@@ -137,6 +138,22 @@ pub(super) fn voices(
                 .is_some_and(|x| matches!(x.raw.as_str(), "Voice" | "DrumVoice"))
             && t.get(position + 2).is_some_and(|x| x.raw == "=")
         {
+            let label = t.get(position + 3)?.raw.trim_matches('"');
+            let body = syntax.context_body(position, end)?;
+            let (brace, limit) = syntax.expression(body, end)?;
+            if brace != body || t[brace].raw != "{" {
+                return None;
+            }
+            // The converter reuses a directions voice across bars for pedal
+            // events. Scan its contents like an anonymous metadata voice.
+            if label
+                .strip_prefix("ossia-directions-")
+                .is_some_and(|id| id.parse::<usize>().is_ok())
+            {
+                metadata_voices.push(body..limit);
+                position = body;
+                continue;
+            }
             let parent = *stack.last()?;
             if let Some(previous) = context_parent {
                 if parent != previous || t[parent].raw != "<<" {
@@ -144,13 +161,7 @@ pub(super) fn voices(
                 }
             }
             context_parent = Some(parent);
-            let label = t.get(position + 3)?.raw.trim_matches('"');
             if !label.starts_with("ossia-voice-") || !used.insert(label.to_owned()) {
-                return None;
-            }
-            let body = syntax.context_body(position, end)?;
-            let (brace, limit) = syntax.expression(body, end)?;
-            if brace != body || t[brace].raw != "{" {
                 return None;
             }
             if t[brace + 1..limit - 1].iter().any(|token| {

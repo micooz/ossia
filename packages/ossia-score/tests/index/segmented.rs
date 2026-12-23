@@ -199,3 +199,26 @@ fn a_moved_tuplet_note_can_fill_a_staff_with_only_a_timing_skip() {
         .measure_count()
         .is_err());
 }
+
+#[test]
+fn persistent_directions_keep_the_written_measures_and_voice_selection() {
+    let source = r#"\score { \new Staff {
+        \repeat volta 2 {
+            << { \context Voice = "ossia-voice-1" { g'1 } }
+               \context Voice = "ossia-directions-0" { \key g \major <>\sustainOn s1 } >>
+        }
+        << { \context Voice = "ossia-voice-1" { a'1 } }
+           \context Voice = "ossia-directions-0" { s2 <>\sustainOff s2 } >> \bar "|."
+    } }"#;
+    assert_eq!(selected(source, 0, 1), ["g'1"]);
+    assert_eq!(selected(source, 0, 2), ["a'1"]);
+    assert_eq!(build_index(source).staves[0].voices.len(), 1);
+    for invalid in [
+        source.replace("ossia-directions-0", "other"),
+        source.replace("s1", "b'1"),
+        source.replace("s1", "<c' e'>1"),
+        source.replace("s1", r"\unknown s1"),
+    ] {
+        assert!(build_index(&invalid).measure_count().is_err(), "{invalid}");
+    }
+}
