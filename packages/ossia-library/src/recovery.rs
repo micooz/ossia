@@ -20,7 +20,7 @@ struct Intent {
 impl Library {
     const MAX_EDITS: usize = 65_536;
     const MAX_EDIT_BYTES: usize = 16 * 1024 * 1024;
-    const MAX_SOURCE_BYTES: usize = 1024 * 1024;
+    const MAX_SOURCE_BYTES: usize = 16 * 1024 * 1024;
 
     /// Write an owned edit through the same durable replacement journal as restore.
     pub fn write_source(&self, args: &WriteSourceArgs) -> Result<WriteSourceOutcome> {
@@ -31,7 +31,7 @@ impl Library {
         let snapshot = match &args.change {
             SourceWriteChange::Replace { text } => {
                 if text.len() > Self::MAX_SOURCE_BYTES {
-                    return Err(AppError::invalid("source exceeds 1 MiB"));
+                    return Err(AppError::invalid("source exceeds 16 MiB"));
                 }
                 SourceSnapshot::new(document_id, text.as_bytes().to_vec())?
             }
@@ -84,7 +84,7 @@ impl Library {
                     edited.replace_range(start..end, &edit.replacement);
                 }
                 if edited.len() > Self::MAX_SOURCE_BYTES {
-                    return Err(AppError::invalid("source exceeds 1 MiB"));
+                    return Err(AppError::invalid("source exceeds 16 MiB"));
                 }
                 SourceSnapshot::new(document_id, edited.into_bytes())?
             }

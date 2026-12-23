@@ -506,7 +506,8 @@ fn source_edits_reject_stale_text_excess_ranges_and_oversized_results() {
         edits: vec![SourceEdit {
             span: ossia_score::SourceMap::new(source).span(0, 0).unwrap(),
             expected_text: String::new(),
-            replacement: "x".repeat(1024 * 1024 + 1),
+            // The insertion fits the request limit but the original byte remains.
+            replacement: "x".repeat(16 * 1024 * 1024),
         }],
     };
     assert_eq!(

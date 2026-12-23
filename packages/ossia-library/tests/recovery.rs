@@ -3,6 +3,62 @@ use crate::*;
 use ossia_score::SourceMap;
 use std::{fs, process::Command};
 
+const SOURCE_LIMIT: usize = 16 * 1024 * 1024;
+
+#[test]
+fn source_replacement_accepts_16_mib_and_rejects_one_extra_byte() {
+    let f = Fixture::new();
+    let edit = f.begin();
+    let replace = |text| {
+        f.library.write_source(&WriteSourceArgs {
+            edit_id: edit.edit_id,
+            expected_source_hash: f.doc.source_hash.clone(),
+            change: SourceWriteChange::Replace { text },
+            preview: false,
+        })
+    };
+    let mut source = "é".repeat(SOURCE_LIMIT / 2);
+    source.push('x');
+    let err = replace(source.clone()).unwrap_err();
+    assert_eq!(err.code, ErrorCode::InvalidInput);
+    assert_eq!(fs::read(&f.doc.source_path).unwrap(), b"A c'1");
+
+    source.pop();
+    let written = replace(source).unwrap();
+    assert_eq!(written.source_bytes, SOURCE_LIMIT);
+}
+
+#[test]
+fn source_edits_on_large_imports_enforce_16_mib_after_applying_changes() {
+    let source = format!("c4 %{}", "x".repeat(SOURCE_LIMIT - 5));
+    let f = Fixture::source(&source);
+    let edit = f.begin();
+    let span = SourceMap::new(&source).span(0, 1).unwrap();
+    let change_pitch = |pitch: &str| {
+        f.library.write_source(&WriteSourceArgs {
+            edit_id: edit.edit_id,
+            expected_source_hash: f.doc.source_hash.clone(),
+            change: SourceWriteChange::Edit {
+                edits: vec![SourceEdit {
+                    span,
+                    expected_text: "c".into(),
+                    replacement: pitch.into(),
+                }],
+            },
+            preview: false,
+        })
+    };
+    let err = change_pitch("cis").unwrap_err();
+    assert_eq!(err.code, ErrorCode::InvalidInput);
+    assert_eq!(fs::read(&f.doc.source_path).unwrap(), source.as_bytes());
+
+    let written = change_pitch("c'").unwrap();
+    assert_eq!(written.source_bytes, SOURCE_LIMIT);
+    f.check(&edit, &written.source_hash);
+    let version = f.commit(&edit, &written.source_hash).unwrap();
+    assert_eq!(version.source_hash, written.source_hash);
+}
+
 #[test]
 fn source_edits_accept_large_batches_and_reject_oversized_payloads() {
     let source = "a".repeat(1_000);
