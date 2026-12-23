@@ -1414,12 +1414,22 @@ fn shared_repeats_keep_one_boundary_at_leading_graces() {
             part("P2", false, lower)
         );
         let text = convert(&xml, Options::default()).unwrap();
+        assert_eq!(text.matches(r"\alternative").count(), 2, "{text}");
+        assert_eq!(text.matches(r"\volta 2").count(), 2);
+        assert_eq!(text.matches("} }  %{ end measure 3").count(), 2);
         assert!(!text.contains(r#"\bar "|"  %{ end measure 4"#));
         assert_eq!(text.matches(r"\repeat volta 2").count(), 4);
         assert_eq!(
             text.matches(r"\grace { s").count(),
             usize::from(upper != lower)
         );
+        let mismatched = xml.replacen(
+            r#"<repeat direction="backward"/>"#,
+            r#"<repeat direction="backward" times="3"/>"#,
+            1,
+        );
+        let independent = convert(&mismatched, Options::default()).unwrap();
+        assert_eq!(independent.matches(r"\alternative").count(), 1);
     }
 }
 

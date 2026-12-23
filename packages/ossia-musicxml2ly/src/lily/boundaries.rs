@@ -33,6 +33,7 @@ impl Converter<'_> {
                     .collect()
             })
             .collect();
+        self.share_endings(&rows);
         // LilyPond schedules leading graces before the main beat. A forced
         // regular bar on that beat splits off the grace or masks a repeat.
         let mut openings = HashMap::new();
@@ -91,5 +92,48 @@ impl Converter<'_> {
             }
         }
         Ok(())
+    }
+
+    fn share_endings(&mut self, rows: &[Row<'_>]) {
+        let marked: Vec<_> = rows
+            .iter()
+            .filter(|row| row.iter().any(|(_, bar)| bar.ending().is_some()))
+            .collect();
+        for row in rows {
+            // Some exporters put the endings only on the first staff.
+            // Require identical repeat boundaries, counts and measure positions.
+            if row.iter().any(|(_, bar)| bar.ending().is_some()) {
+                continue;
+            }
+            let mut donors = marked.iter().copied().filter(|other| {
+                other.len() == row.len()
+                    && row.iter().zip(*other).all(|((at, a), (bt, b))| {
+                        at == bt
+                            && a.number() == b.number()
+                            && self.repeat_starts.get(&key(a)) == self.repeat_starts.get(&key(b))
+                            && self.open_repeat_barlines.contains(&key(a))
+                                == self.open_repeat_barlines.contains(&key(b))
+                            && a.right_barline().and_then(|bar| bar.repeat_direction())
+                                == b.right_barline().and_then(|bar| bar.repeat_direction())
+                    })
+            });
+            if let Some(source) = donors.next()
+                && donors.all(|other| {
+                    other
+                        .iter()
+                        .zip(source)
+                        .all(|((_, a), (_, b))| a.ending() == b.ending())
+                })
+            {
+                for ((_, bar), (_, peer)) in row.iter().zip(source) {
+                    if let Some(start) = self.alternative_starts.get(&key(peer)).cloned() {
+                        self.alternative_starts.insert(key(bar), start);
+                    }
+                    if let Some(&last) = self.alternative_ends.get(&key(peer)) {
+                        self.alternative_ends.insert(key(bar), last);
+                    }
+                }
+            }
+        }
     }
 }
