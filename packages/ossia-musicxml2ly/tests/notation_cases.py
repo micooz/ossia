@@ -81,8 +81,16 @@ def check(converter, lilypond_root, corpus):
 def check_notation(converter, lilypond_root, corpus):
     tokens = {
         '24c': (r'\afterGrace',),
-        '24d': (r"\afterGrace { e'' 2 } { g'' 16 } \grace", r"\afterGrace { e'' 2 } { g'' 16 a'' 16 }"),
-        '24g': (r"\grace { <>_\> g'' 16 \f }", r"<>\p c'' 4"),
+        '24d': (
+            r"\afterGrace { e'' 2 } { g'' 16 } \grace",
+            r"\afterGrace { e'' 2 } { \set stemRightBeamCount = #2 g'' 16 [ "
+            r"\set stemLeftBeamCount = #2 a'' 16 ] }",
+        ),
+        '24g': (
+            r"\grace { <>_\> \set stemRightBeamCount = #2 g'' 16 [ \f",
+            r"d'' 16 ] <>\! }",
+            r"<>\p c'' 4",
+        ),
         '31d': (r'\mark \markup "12"', r'<>^\markup "bis"'),
         '32a': (r'\trill', r'\turn', r'\reverseturn', r'\prall', r'\mordent', r'\accent',
                 r'\staccatissimo', r'\tenuto', r'\upbow', r'\downbow', r'\snappizzicato'),
