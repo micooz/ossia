@@ -1,18 +1,18 @@
 <div align="center">
   <img src="website/assets/cover-zh.png" alt="Ossia：AI 原生乐谱制作软件">
-  <p><strong>体验极佳的 AI 原生乐谱制作软件</strong></p>
+  <p><strong>与 AI 一起制谱，跟着乐谱练习</strong></p>
   <p>
     <a href="https://github.com/micooz/ossia/actions/workflows/check.yml"><img src="https://img.shields.io/github/actions/workflow/status/micooz/ossia/check.yml?branch=main&amp;label=CI&amp;style=flat-square" alt="CI"></a>
     <a href="https://www.rust-lang.org/"><img src="https://img.shields.io/badge/Rust-1.92%2B-b7410e?style=flat-square&amp;logo=rust&amp;logoColor=white" alt="Rust 1.92 或更新版本"></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0--or--later-111111?style=flat-square" alt="许可证：GPL-3.0-or-later"></a>
   </p>
   <p>
-    <a href="#ossia-的功能">功能</a> | <a href="#ossia-的使用案例">案例</a> | <a href="#快速开始">快速开始</a> | <a href="#模型服务">模型服务</a> | <a href="#小贴士">小贴士</a> | <a href="#qa">Q&amp;A</a> | <a href="#开发指引">开发</a> | <a href="#许可证">许可</a><br>
+    <a href="https://ossia.apporz.com/?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=install&amp;utm_content=readme_zh#download">下载</a> | <a href="#ossia-的功能">功能</a> | <a href="#ossia-的使用案例">案例</a> | <a href="#快速开始">快速开始</a> | <a href="#模型服务">模型服务</a> | <a href="#小贴士">小贴士</a> | <a href="#qa">Q&amp;A</a> | <a href="#开发指引">开发</a> | <a href="#许可证">许可</a><br>
     <a href="README.md">English</a> · 简体中文
   </p>
 </div>
 
-Ossia 是一款体验极佳的 AI 原生乐谱制作软件，它为 AI Agent 提供恰当的工具和指引，你只需要与 Agent 对话即可轻松制作乐谱。
+Ossia 是一款开源 AI 乐谱制作软件。你可以和你熟悉的 AI Agent 一起创作、改编、练习乐谱。
 
 > Ossia 基于 [GPL-3.0-or-later](LICENSE) 开源，商业使用、销售、分发时需遵守该协议规则，包括：保留版权及许可声明、向接收者提供对应源代码、分发修改版须继续以 GPL 授权。详细条款请参阅 [许可证](LICENSE)和 [GNU GPL 常见问题](https://www.gnu.org/licenses/gpl-faq.html)。
 
@@ -28,6 +28,7 @@ Ossia 可以一键接入常见 AI Agent（完整列表见[接入 Agent](#2-接�
 - 支持导入 MusicXML、MIDI、PDF 和图片乐谱，可选用本地或在线 OMR 辅助识别。
 - 启用音频转谱模型后，可将任意音频转成乐谱草稿（扒谱）。
 - 支持导出 PDF、PNG、SVG、MusicXML、MIDI 和 WAV 格式的乐谱或音频文件。
+- 在谱面上点音试听，框选小节和谱表循环播放，调节速度或打开节拍器跟练。
 - 支持细粒度乐谱元素标注和自由绘画。
 - 支持在触控屏幕上浏览乐谱。
 - 支持局域网共享乐谱。
@@ -89,6 +90,12 @@ Ossia 可以帮你从现有乐谱或简单想法开始，一步步完成乐谱�
 分析并标记巴赫《C 大调前奏曲》BWV 846 的和声。
 
 > AI 可能出错，请仔细甄别，鼓励多轮打磨成果。
+
+### 跟着乐谱练习
+
+打开循环播放，框选第 2–3 小节。把速度调到 75%，打开节拍器，跟着蓝色播放线练习。熟练后再切回原速。
+
+<img src="website/assets/piano/practice-zh.png" alt="框选钢琴谱的第 2–3 小节，跟着节拍器循环练习" width="720">
 
 ## 快速开始
 

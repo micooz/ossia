@@ -1,18 +1,18 @@
 <div align="center">
   <img src="website/assets/cover-en.png" alt="Ossia: AI-native music notation software">
-  <p><strong>AI-native music notation software, built for a great experience.</strong></p>
+  <p><strong>Create sheet music with AI and practice right on the score.</strong></p>
   <p>
     <a href="https://github.com/micooz/ossia/actions/workflows/check.yml"><img src="https://img.shields.io/github/actions/workflow/status/micooz/ossia/check.yml?branch=main&amp;label=CI&amp;style=flat-square" alt="CI"></a>
     <a href="https://www.rust-lang.org/"><img src="https://img.shields.io/badge/Rust-1.92%2B-b7410e?style=flat-square&amp;logo=rust&amp;logoColor=white" alt="Rust 1.92 or later"></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0--or--later-111111?style=flat-square" alt="License: GPL-3.0-or-later"></a>
   </p>
   <p>
-    <a href="#features">Features</a> | <a href="#use-cases">Use cases</a> | <a href="#quick-start">Quick start</a> | <a href="#model-services">Model services</a> | <a href="#tips">Tips</a> | <a href="#qa">Q&amp;A</a> | <a href="#development">Development</a> | <a href="#license">License</a><br>
+    <a href="https://ossia.apporz.com/?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=install&amp;utm_content=readme_en#download">Download</a> | <a href="#features">Features</a> | <a href="#use-cases">Use cases</a> | <a href="#quick-start">Quick start</a> | <a href="#model-services">Model services</a> | <a href="#tips">Tips</a> | <a href="#qa">Q&amp;A</a> | <a href="#development">Development</a> | <a href="#license">License</a><br>
     English · <a href="README_zh.md">简体中文</a>
   </p>
 </div>
 
-Ossia is AI-native music notation software built for a great experience. It gives AI agents the tools and guidance they need, so you can easily create scores through conversation.
+Ossia is open-source AI music notation software. Create, arrange, and practice music with the AI agent you already use.
 
 > Ossia is open source under [GPL-3.0-or-later](LICENSE). Commercial use, sale, and distribution are subject to the license, including requirements when distributing the software to retain copyright and license notices, provide recipients with corresponding source code, and license modified versions under the GPL. See the [license](LICENSE) and the [GNU GPL FAQ](https://www.gnu.org/licenses/gpl-faq.html) for details.
 
@@ -28,6 +28,7 @@ Ossia connects to popular AI agents with one click (see [Connect an agent](#2-co
 - Import MusicXML, MIDI, PDF, and score images, with optional local or online OMR for transcription.
 - Turn any recording into a draft score with an audio transcription model enabled.
 - Export scores or audio as PDF, PNG, SVG, MusicXML, MIDI, and WAV.
+- Tap notes to hear them, loop selected measures and staves, adjust playback speed, and practice with a metronome.
 - Annotate individual score elements and draw freely.
 - Browse scores on touchscreens.
 - Share scores on your local network.
@@ -89,6 +90,12 @@ What key is <em>Hollow Knight</em> in? Transpose it to A minor.
 Analyze and mark the harmony in Bach’s Prelude in C major, BWV 846.
 
 > AI can make mistakes. Review the result carefully and refine it through follow-up requests.
+
+### Practice a passage
+
+Turn on loop playback and select measures 2–3. Set playback speed to 75%, switch on the metronome, and follow the blue playhead. Return to the original tempo when you're ready.
+
+<img src="website/assets/piano/practice-en.png" alt="Looping measures 2–3 of a piano score with the metronome on" width="720">
 
 ## Quick start
 
