@@ -77,6 +77,8 @@ Keep `ossia-integrations`, `ossia-models` and `ossia-api` independent of
   for quality comparisons. Keep all measurements, reports and run notes local
   under `.bench/`.
 - Read the [updater guide](docs/self-update.md) before changing the updater.
-  Follow the [release guide](docs/releasing.md) for releases.
+  Follow the [release guide](docs/releasing.md) for releases and its
+  [release notes procedure](docs/releasing.md#release-notes) for drafting,
+  reviewing or revising published notes.
 - Commit unrelated changes separately and follow the
   [commit message rules](.github/COMMIT_MESSAGE_INSTRUCTIONS.md).

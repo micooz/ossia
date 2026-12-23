@@ -83,6 +83,91 @@ the stamp affects updates.
 
 The release targets are macOS arm64, macOS x86_64 and Windows x86_64.
 
+## Release notes
+
+Follow the requested versions and destinations. A request to revise notes
+alone does not authorize commits, pushes, new releases, installer changes
+or deletion of stored artifacts.
+
+### Review the release range
+
+1. List published releases with `gh release list --exclude-drafts`. Look far
+   enough back to find the actual predecessor of each version. For a stable
+   release, use the previous stable release even if beta tags intervene.
+   Include prereleases in the review only when in scope. Versions can skip
+   numbers. For feed updates, also check each live `<target>/index.json`.
+2. Use the target commit before tagging and the release tag afterward.
+   Read `git log <previous-tag>..<target>` and compare the endpoints with
+   `git diff <previous-tag> <target>`. Use issue, review or task records for
+   context. Verify claims against the target source and flag uncertainty.
+3. Describe what changes for someone upgrading from the previous release.
+   Count each capability once in its shipped form. Omit reverted work,
+   intermediate iterations and regressions introduced and fixed within the
+   range. A bug fix belongs only if the previous release had the problem.
+
+### Draft and approve
+
+Write concise, natural English and Simplified Chinese with matching scope
+and limitations, including beta status. Use these headings for the reviewed
+text, omit empty groups and lead each group with its most important outcome.
+
+| English      | 简体中文 |
+| ------------ | -------- |
+| New features | 新功能   |
+| Improvements | 改进     |
+| Bug fixes    | 错误修复 |
+
+Keep unrelated changes separate. Omit setup steps, option names, internals,
+tests, CI, refactoring and documentation changes unless users need them.
+For example, “Copy scores between libraries and across devices.” and
+“支持跨乐谱库、跨设备复制乐谱。” cover the shipped feature. A drag preview
+fixed during its development needs no separate entry.
+
+Show the complete bilingual draft for each version in the review conversation
+before tagging or editing a release unless immediate publication is explicitly
+authorized. Prior approvals stand. Submit only new or materially changed drafts
+for further review.
+
+### Synchronize approved revisions
+
+Keep the published tag unchanged. For later edits, use the current GitHub
+body and preserve both installation sections and `<!-- lang:zh -->`.
+Wait for active release and mirror jobs to finish. Save the complete approved
+body for each tag in a temporary file. Keep a copy of the original GitHub
+metadata and manifests for comparison. Report missing releases, feed-only
+versions or missing targets. Never create or delete entries to reconcile
+them during a notes edit.
+
+1. Update only the GitHub release body with
+   `gh release edit <tag> --notes-file <file>`.
+2. For each [feed target](../scripts/release/update-feed.mjs) that already
+   contains the version, run the following command from the repository root.
+   Process `darwin-arm64`, `darwin-amd64` and `windows-amd64` sequentially,
+   one version at a time. Supply mirror credentials through the environment
+   or an untracked `scripts/release/.env` using the
+   [example](../scripts/release/.env.example). Never print credentials.
+
+   ```sh
+   node scripts/release/upload-update.mjs --notes-only \
+     --target <target> --tag <tag> --notes-file <file> \
+     --stage-dir <temporary-directory>
+   ```
+
+   The [uploader](../scripts/release/upload-update.mjs) reads the origin
+   manifest and updates the existing body without uploading installers.
+
+3. Fetch the GitHub body with `gh release view <tag> --json body --jq .body`
+   and read each public manifest at `<base-url>/<target>/index.json`.
+   Compare the full bodies with the approved file, including installation
+   text. Verify titles, tags, release status, assets and unrelated entries
+   are unchanged. Allow for CDN caching and distinguish origin checks from
+   public verification.
+
+After each release, share the final published notes in the requester's
+language with the published grouping. Report versions, destinations,
+verification results and any discrepancies. If synchronization fails partway
+through, identify which copies succeeded and which still need updating.
+
 ## Package verification
 
 The [package checks](../scripts/package/verify.mjs) verify the audio catalog,
