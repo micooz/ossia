@@ -1,4 +1,4 @@
-use crate::events::{Event, Tick};
+use crate::events::{Event, Id, Tick};
 use crate::measures::Measure;
 use crate::note_xml::duration_type;
 use crate::score::{Metronome, Tempo};
@@ -28,6 +28,33 @@ fn default_true() -> bool {
 
 #[derive(serde::Deserialize)]
 struct RawDynamic(String, #[serde(default = "default_true")] bool);
+
+// A detached Lyrics line with explicit dynamic markup can also carry
+// literal symbols. Keep them as text without inventing a hairpin span.
+pub(super) fn timed_lyrics(events: &[&Event], source: &str) -> Result<Vec<(Tick, Direction)>> {
+    let mut marks = Vec::new();
+    for event in events {
+        let mark = match event.kind.as_str() {
+            "dynamic" => {
+                let RawDynamic(text, visible) = event.fields()?;
+                if !visible {
+                    continue;
+                }
+                Direction::Dynamic(text)
+            }
+            "lyric-event" => {
+                let (voice, text): (Id, String) = event.fields()?;
+                if voice != 0 {
+                    return Err(event.fail(source, "mixed lyrics and detached dynamics"));
+                }
+                Direction::Words(text, -1)
+            }
+            _ => return Err(event.fail(source, "mixed lyrics and detached dynamics")),
+        };
+        marks.push((event.time, mark));
+    }
+    Ok(marks)
+}
 
 pub(super) fn directions(
     events: &[&Event],

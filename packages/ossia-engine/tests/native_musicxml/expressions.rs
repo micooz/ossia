@@ -543,3 +543,52 @@ fn scaled_skips_and_incomplete_tuplets_export_without_non_dyadic_forwards() {
         .collect();
     assert_eq!(stops, [3, 7]);
 }
+
+#[test]
+#[ignore = "requires native LilyPond 2.26.0"]
+fn timed_dynamics_in_lyrics_keep_their_staff_and_position() {
+    let root = PathBuf::from(std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").unwrap());
+    let work = tempfile::tempdir().unwrap();
+    let run = RunContext::default();
+    let engine = Engine::verify(&root, &work.path().join("scratch"), &run).unwrap();
+    let source = r#"\version "2.26.0"
+\score { \new PianoStaff <<
+  \new Staff { c''1 }
+  \new Staff <<
+    { c4 d e f }
+    \new Lyrics \lyricmode { \skip 4 \markup { \dynamic "pp" }4 "<"4 \markup \dynamic "f"4 }
+  >>
+>> }"#;
+    let xml = export(&engine, source, &run);
+    let doc = Document::parse(std::str::from_utf8(&xml).unwrap()).unwrap();
+    validate_measure_timing(doc.root(), "timed dynamics");
+    assert_eq!(
+        doc.descendants()
+            .filter(|n| n.has_tag_name("lyric"))
+            .count(),
+        0
+    );
+    let divisions = doc
+        .descendants()
+        .find(|n| n.has_tag_name("divisions"))
+        .unwrap()
+        .text()
+        .unwrap()
+        .parse::<i64>()
+        .unwrap();
+    for (tag, beat) in [("pp", 1), ("words", 2), ("f", 3)] {
+        let mark = doc.descendants().find(|n| n.has_tag_name(tag)).unwrap();
+        let direction = mark
+            .ancestors()
+            .find(|node| node.has_tag_name("direction"))
+            .unwrap();
+        assert_eq!(value(direction, "staff"), "1");
+        assert_eq!(
+            value(direction, "offset").parse::<i64>().unwrap(),
+            divisions * beat
+        );
+        if tag == "words" {
+            assert_eq!(mark.text(), Some("<"));
+        }
+    }
+}

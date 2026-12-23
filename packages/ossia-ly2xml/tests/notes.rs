@@ -89,3 +89,31 @@ fn reject_overlaps_within_one_voice_and_nonpositive_notes() {
     );
     rejected([note(3, [0, 1], 0, [0, 1], 2)], "nonpositive");
 }
+
+#[test]
+fn detached_dynamics_do_not_reclassify_unrelated_lyrics() {
+    let lyrics = json!(["context", 4, 1, "Lyrics", ""]);
+    rejected(
+        [
+            lyrics.clone(),
+            event("lyric-event", 4, [0, 1], json!([0, "p"])),
+        ],
+        "identifiable melody",
+    );
+    rejected(
+        [
+            lyrics.clone(),
+            event("dynamic", 4, [0, 1], json!(["mp", true])),
+            event("lyric-event", 4, [1, 4], json!([3, "la"])),
+        ],
+        "mixed lyrics",
+    );
+    rejected(
+        [
+            lyrics,
+            json!(["context", 5, 1, "Staff", ""]),
+            event("dynamic", 4, [0, 1], json!(["mp", true])),
+        ],
+        "identifiable part",
+    );
+}

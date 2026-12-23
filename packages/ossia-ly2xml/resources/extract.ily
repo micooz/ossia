@@ -449,10 +449,18 @@
 
 #(define (ossia-xml-lyric e event)
    (let* ((ctx (ly:translator-context e))
-          (voice (ly:context-property ctx 'associatedVoiceContext #f)))
-     (ossia-xml-emit (car (ly:event-property event 'class)) ctx event
-                      (ossia-xml-context voice)
-                      (ossia-xml-text (ly:event-property event 'text #f)))))
+          (voice (ossia-xml-context (ly:context-property ctx 'associatedVoiceContext #f)))
+          (kind (car (ly:event-property event 'class)))
+          (raw (ly:event-property event 'text #f))
+          (text (ossia-xml-text raw)))
+     ;; Preserve explicit dynamic markup before flattening a timed Lyrics line.
+     (if (and (zero? voice) (eq? kind 'lyric-event)
+              (not (string-null? text))
+              (let ((dynamic (make-dynamic-markup text)))
+                (or (equal? raw dynamic)
+                    (equal? raw (make-line-markup (list dynamic))))))
+         (ossia-xml-emit 'dynamic ctx event text #t)
+         (ossia-xml-emit kind ctx event voice text))))
 
 #(define ossia-xml-lyrics
    (make-engraver

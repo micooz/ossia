@@ -106,6 +106,7 @@ impl Score {
         let layout = Layout::read(&events, &measures, &mut warnings)?;
         let mut voices = BTreeMap::new();
         let mut lyrics = BTreeMap::new();
+        let mut timed_lines = Vec::new();
         for context in contexts.values() {
             check()?;
             let context_events = streams.get(&context.id).map(Vec::as_slice).unwrap_or(&[]);
@@ -123,6 +124,9 @@ impl Score {
                         )?,
                     );
                 }
+                "Lyrics" if context_events.iter().any(|e| e.kind == "dynamic") => {
+                    timed_lines.push((context.parent, context_events));
+                }
                 "Lyrics" => {
                     lyrics.insert(context.id, context_events.to_vec());
                 }
@@ -133,7 +137,6 @@ impl Score {
                 kind => return Err(unsupported(source, &[], format_args!("the {kind} context"))),
             }
         }
-        attach_lyrics(lyrics, &mut voices, source)?;
 
         let mut groups = BTreeMap::<Id, Vec<Id>>::new();
         for staff in contexts
@@ -156,6 +159,23 @@ impl Score {
                 &[],
                 "a score without a supported staff",
             ));
+        }
+
+        attach_lyrics(lyrics, &mut voices, source)?;
+        let mut timed_marks = BTreeMap::<Id, Vec<_>>::new();
+        for (parent, line) in timed_lines {
+            let group = if groups.contains_key(&parent) {
+                parent
+            } else if parent == score_id && groups.len() == 1 {
+                *groups.keys().next().unwrap()
+            } else {
+                return Err(line[0].fail(source, "dynamics without an identifiable part"));
+            };
+            timed_marks.entry(group).or_default().extend(
+                crate::directions::timed_lyrics(line, source)?
+                    .into_iter()
+                    .map(|(time, direction)| (time, 1, direction)),
+            );
         }
 
         let mut harmonies = build_harmonies(&contexts, &streams, &groups, end.time, source, check)?;
@@ -333,6 +353,11 @@ impl Score {
                     );
                 }
                 staves.push(staff);
+            }
+
+            if let Some(marks) = timed_marks.remove(&group) {
+                let first = &mut staves[0];
+                attach_detached_directions(&mut first.directions, &first.voices, &measures, marks);
             }
 
             // A separate Dynamics context belongs to the first staff in its group.
