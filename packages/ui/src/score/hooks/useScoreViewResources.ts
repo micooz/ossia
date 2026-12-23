@@ -1,62 +1,62 @@
 import { useEffect, useMemo, useState } from 'react';
 
-import { describe } from '../../errors.ts';
-import type { RenderGeometry, RenderReference } from '../../generated/protocol.ts';
+import type { GeometryPage, RenderGeometry, RenderReference } from '../../generated/protocol.ts';
 import type { Api } from '../utils/api.ts';
 import { reportBrowserFailure } from '../utils/diagnostics.ts';
 import { loadRenderGeometry, peekRenderGeometry } from '../utils/renderCache.ts';
 
-/** Retains the displayed geometry until its replacement has loaded and validated. */
+function resources(render: RenderReference, data?: RenderGeometry) {
+  const { renderKey, manifest } = render;
+  const { sourceHash } = manifest;
+  const matches = data?.renderKey === renderKey && data.sourceHash === sourceHash;
+  const byPage = new Map(matches ? data.pages.map((page) => [page.page, page]) : []);
+  // The manifest owns page order and identity. Never expose stale hit targets to gestures.
+  const pages = [...manifest.pages]
+    .sort((a, b) => a.page - b.page)
+    .map(({ page }): GeometryPage => {
+      const layout = byPage.get(page);
+      const box = layout?.viewBox;
+      if (box && box.x1 > box.x0 && box.y1 > box.y0 && layout.capability !== 'none') return layout;
+      return {
+        page,
+        viewBox: null,
+        capability: 'none',
+        reason: layout?.reason ?? null,
+        regions: [],
+        elements: [],
+      };
+    });
+  return { renderKey, sourceHash, pages };
+}
+
+/** Keep the previous drawing during refresh. Geometry failures only disable hit testing. */
 export function useScoreViewResources(api: Api, render: RenderReference) {
-  const [result, setResult] = useState<{
-    render: RenderReference;
-    geometry: RenderGeometry | null;
-  }>({
-    render,
-    geometry: peekRenderGeometry(render.renderKey) ?? null,
+  const [geometry, setGeometry] = useState(() => {
+    const cached = peekRenderGeometry(render.renderKey);
+    return resources(render, cached);
   });
-  const [error, setError] = useState<string | null>(null);
-  const geometry = result.geometry;
-  const pages = useMemo(
-    () => [...result.render.manifest.pages].sort((left, right) => left.page - right.page),
-    [result.render.manifest.pages],
-  );
   useEffect(() => {
     let live = true;
-    setError(null);
     loadRenderGeometry(api, render.renderKey)
-      .then((geometry) => {
+      .then((data) => {
         if (!live) return;
-        if (
-          geometry.renderKey !== render.renderKey ||
-          geometry.sourceHash !== render.manifest.sourceHash
-        ) {
-          throw new Error('Render geometry identity mismatch');
-        }
-        if (
-          render.manifest.pages.some(
-            (page) => !geometry.pages.find((layout) => layout.page === page.page)?.viewBox,
-          )
-        ) {
-          throw new Error('Missing page geometry');
-        }
-        setResult({ render, geometry });
+        const next = resources(render, data);
+        const missing = next.pages.filter((page) => !page.viewBox).length;
+        if (missing) reportBrowserFailure('resource-load', undefined, { count: missing });
+        setGeometry(next);
       })
       .catch((reason) => {
-        if (live) {
-          reportBrowserFailure('resource-load', reason);
-          setError(describe(reason));
-        }
+        if (!live) return;
+        reportBrowserFailure('resource-load', reason);
+        setGeometry(resources(render));
       });
     return () => {
       live = false;
     };
   }, [api, render.renderKey]);
-  const layouts = useMemo(() => {
-    const byPage = new Map(geometry?.pages.map((page) => [page.page, page]));
-    return pages.map((page) => ({ page: page.page, layout: byPage.get(page.page) }));
-  }, [geometry, pages]);
-  const missingGeometry = !!geometry && layouts.some((page) => !page.layout?.viewBox);
-  const ready = !!geometry && !missingGeometry && layouts.length > 0;
-  return { geometry, error, layouts, missingGeometry, ready };
+  const layouts = useMemo(
+    () => geometry.pages.map((layout) => ({ page: layout.page, layout })),
+    [geometry],
+  );
+  return { geometry, layouts, ready: layouts.length > 0 };
 }

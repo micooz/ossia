@@ -146,7 +146,7 @@ export function ScoreView({
     controls: [showControls],
     minimap: [mapOpen, setMapOpen],
   } = useScoreAppearance();
-  const { geometry, error, layouts, missingGeometry, ready } = useScoreViewResources(api, render);
+  const { geometry, layouts, ready } = useScoreViewResources(api, render);
   const lastPlayhead = usePlayheadPosition(
     render.renderKey,
     geometry?.renderKey === render.renderKey ? geometry.pages : EMPTY_PAGES,
@@ -485,14 +485,22 @@ export function ScoreView({
     [],
   );
   const pageNumbers = useMemo(() => layouts.map(({ page }) => page), [layouts]);
-  const [displayedLayouts, setDisplayedLayouts] = useState(new Map<number, GeometryPage>());
+  const [displayedLayouts, setDisplayedLayouts] = useState(
+    new Map<number, { renderKey: string; layout: GeometryPage; ratio: number }>(),
+  );
   const [paintedPages, setPaintedPages] = useState<Set<number>>(() => new Set());
-  const onPageReady = useCallback((pageLayout: GeometryPage) => {
-    setDisplayedLayouts((previous) => {
-      if (previous.get(pageLayout.page) === pageLayout) return previous;
-      return new Map(previous).set(pageLayout.page, pageLayout);
-    });
-  }, []);
+  const onPageReady = useCallback(
+    (renderKey: string, pageLayout: GeometryPage, svg: SVGSVGElement) => {
+      // Use the sanitized drawing's dimensions for display only, never for hit testing.
+      const { width, height } = svg.viewBox.baseVal;
+      const ratio = width > 0 && height > 0 ? width / height : 1 / Math.SQRT2;
+      setDisplayedLayouts((previous) => {
+        if (previous.get(pageLayout.page)?.layout === pageLayout) return previous;
+        return new Map(previous).set(pageLayout.page, { renderKey, layout: pageLayout, ratio });
+      });
+    },
+    [],
+  );
   useEffect(() => {
     if (!displayedLayouts.size) return;
     let frame = requestAnimationFrame(() => {
@@ -515,16 +523,19 @@ export function ScoreView({
     editor?.page,
   );
   useLayoutEffect(() => {
-    setDisplayedLayouts((previous) =>
-      [...previous.keys()].some((page) => !mounted.has(page))
-        ? new Map([...previous].filter(([page]) => mounted.has(page)))
-        : previous,
-    );
+    // Retain measured aspect ratios when virtualized sheets leave the viewport.
+    setDisplayedLayouts((previous) => {
+      const retained = [...previous].filter(
+        ([page, entry]) =>
+          mounted.has(page) || (entry.renderKey === geometry.renderKey && !entry.layout.viewBox),
+      );
+      return retained.length === previous.size ? previous : new Map(retained);
+    });
     setPaintedPages((previous) => {
       if (![...previous].some((page) => !mounted.has(page))) return previous;
       return new Set([...previous].filter((page) => mounted.has(page)));
     });
-  }, [mounted]);
+  }, [mounted, geometry.renderKey]);
   const pageRefs = useMemo(
     () =>
       new Map(
@@ -543,16 +554,6 @@ export function ScoreView({
       className={`score-view ${agentEditing ? 'is-agent-editing' : ''}`}
       aria-label={t('scoreLabel')}
     >
-      {error && (
-        <p className="error" role="alert">
-          {t('scoreLoadFailed', { error })}
-        </p>
-      )}
-      {missingGeometry && (
-        <p className="error" role="alert">
-          {t('scoreLoadFailed', { error: 'missing page geometry' })}
-        </p>
-      )}
       <div
         ref={viewport}
         className={`score-scroll ${dragging ? 'is-panning' : ''} ${
@@ -613,13 +614,14 @@ export function ScoreView({
               }}
             >
               {layouts.map(({ page, layout: pageLayout }) => {
-                const displayedLayout = mounted.has(page)
-                  ? (displayedLayouts.get(page) ?? pageLayout)
-                  : pageLayout;
-                const box = displayedLayout?.viewBox;
-                if (!box) return null;
-                if (!pageLayout) return null;
-                const ratio = (box.x1 - box.x0) / (box.y1 - box.y0);
+                const displayed = displayedLayouts.get(page);
+                const box =
+                  displayed && displayed.renderKey !== geometry.renderKey
+                    ? displayed.layout.viewBox
+                    : pageLayout.viewBox;
+                const ratio = box
+                  ? (box.x1 - box.x0) / (box.y1 - box.y0)
+                  : (displayed?.ratio ?? 1 / Math.SQRT2);
                 const width = (BASE_PAGE_WIDTH * zoom) / 100;
                 return (
                   <div
@@ -641,7 +643,7 @@ export function ScoreView({
                       <ScoreSheet
                         key={page}
                         api={api}
-                        geometry={geometry!}
+                        geometry={geometry}
                         pageLayout={pageLayout}
                         priority={visible.has(page) ? 0 : 1}
                         selectionKeys={selectionKeys}
@@ -662,7 +664,8 @@ export function ScoreView({
                         onPageReady={onPageReady}
                       />
                     )}
-                    {mounted.has(page) &&
+                    {box &&
+                      mounted.has(page) &&
                       comparison?.marks.get(page)?.map((mark, i) => (
                         <span
                           key={i}
@@ -680,7 +683,7 @@ export function ScoreView({
                           }}
                         />
                       ))}
-                    {drawing && paintedPages.has(page) && (
+                    {drawing && mounted.has(page) && paintedPages.has(page) && (
                       <DrawingLayer page={page} aspect={1 / ratio} strokes={drawingInput.strokes} />
                     )}
                   </div>

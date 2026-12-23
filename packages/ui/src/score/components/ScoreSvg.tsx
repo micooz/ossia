@@ -10,7 +10,7 @@ interface Props {
   annotationColors?: ReadonlyMap<string, string>;
   playbackIds?: Set<string>;
   onError: (error: unknown) => void;
-  onReady: () => void;
+  onReady: (svg: SVGSVGElement) => void;
 }
 
 /** Own the sanitized drawing DOM independently of React's selection overlay. */
@@ -69,7 +69,7 @@ export const ScoreSvg = memo(function ScoreSvg({
     const current = paint.current;
     painter.current(current.graphicIds, current.annotationColors ?? new Map(), current.playbackIds);
     // Geometry and page dimensions commit before the browser can paint this replacement.
-    onReady();
+    onReady(svg);
   }, [prepared, identity, source, onReady]);
   useLayoutEffect(
     () => () => {
