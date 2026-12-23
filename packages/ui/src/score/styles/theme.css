@@ -14,11 +14,13 @@
   --page: #f4f4f6;
   --paper: #fff;
   --ink: #25252a;
-  --ink-soft: #686872;
+  --score-paper-muted: #686872;
+  --ink-soft: var(--score-paper-muted);
   --rule: #e5e5ea;
   --accent: #f2b91e;
   --accent-border: #a06d00;
-  --accent-text: #805900;
+  --score-paper-accent: #805900;
+  --accent-text: var(--score-paper-accent);
   --accent-contrast: #242017;
   --bad: #c7473e;
   --warn: #a3650f;

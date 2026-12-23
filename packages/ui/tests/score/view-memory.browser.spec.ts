@@ -125,6 +125,11 @@ for (const { width, height, pageCount, mobile } of [
         await expectFirstPage();
         const loading = host.locator('.score-loading-state');
         expect(await loading.boundingBox()).toEqual(await host.boundingBox());
+        for (const colorScheme of ['light', 'dark'] as const) {
+          await page.emulateMedia({ colorScheme });
+          const paper = await host.evaluate((node) => getComputedStyle(node).backgroundColor);
+          await expect(loading).toHaveCSS('background-color', paper);
+        }
       } finally {
         release();
       }

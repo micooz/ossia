@@ -23,6 +23,9 @@
   min-block-size: 100%;
 }
 .page-host > .score-loading-state {
+  --ink-soft: var(--score-paper-muted);
+  --accent-text: var(--score-paper-accent);
+  background: inherit;
   min-block-size: 0;
   padding: 0.5rem;
   position: absolute;
