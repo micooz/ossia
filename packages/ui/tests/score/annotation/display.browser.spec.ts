@@ -112,7 +112,7 @@ test('non-note annotations use source coloring instead of a hit box', async ({ c
 });
 
 test('annotation pins scale with the score zoom', async ({ context, page }) => {
-  await mockScoreRuntime(context);
+  await mockScoreRuntime(context, { savedZoom: 100 });
   await page.goto(`/scores?documentId=${firstId}`);
   await enableAnnotations(page);
   await clickScore(page, 0.4, 25);

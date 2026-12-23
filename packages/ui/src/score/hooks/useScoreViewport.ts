@@ -172,7 +172,7 @@ export function useScoreViewport({
 
   const applyZoomAt = useCallback(
     (value: number, origin: ZoomOrigin, clientX: number, clientY: number) => {
-      const next = clampZoom(value);
+      const next = clampZoom(value, zoomRef.current);
       if (next === zoomRef.current) return;
       zoomRef.current = next;
       pendingAnchor.current = { ...origin, clientX, clientY };

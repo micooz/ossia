@@ -10,7 +10,7 @@ export interface ScoreViewPan {
 
 interface StoredScoreView {
   layout: ScoreLayout;
-  zoom: number;
+  zoom: number | null;
   x: number;
   y: number;
 }
@@ -24,7 +24,7 @@ const STORAGE_PREFIX = 'ossia:score-view:v2:';
 const SAVE_DELAY_MS = 150;
 const DEFAULT_VIEW: StoredScoreView = {
   layout: 'vertical',
-  zoom: 100,
+  zoom: null,
   x: 0,
   y: 0,
 };
@@ -38,7 +38,7 @@ function usableOffset(value: unknown) {
 }
 
 function usableZoom(value: unknown) {
-  return typeof value === 'number' && Number.isFinite(value) ? clampZoom(value) : DEFAULT_VIEW.zoom;
+  return typeof value === 'number' && Number.isFinite(value) ? clampZoom(value, 1) : 100;
 }
 
 function readView(key: string | null): StoredScoreView {
@@ -73,7 +73,7 @@ export function useScoreViewMemory(documentId: string | null, versionId: string 
       timer.current = null;
     }
     const storage = activeKey.current;
-    if (!storage) return;
+    if (!storage || current.current.zoom === null) return;
     try {
       localStorage.setItem(storage, JSON.stringify(current.current));
     } catch {

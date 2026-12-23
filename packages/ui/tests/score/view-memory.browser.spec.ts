@@ -60,6 +60,7 @@ test('zoom persists per version across reloads', async ({ context, page }) => {
 
   const zoom = page.getByLabel('谱面缩放');
   await page.locator('.score-view').hover();
+  const initialZoom = await zoom.textContent();
   await zoom.click();
   await page.getByRole('menuitemradio', { name: '150%', exact: true }).click();
   await expect(zoom).toHaveText('150%');
@@ -71,7 +72,7 @@ test('zoom persists per version across reloads', async ({ context, page }) => {
 
   await page.locator('.score-version-trigger').click();
   await page.getByRole('menuitemradio', { name: /版本 1/ }).click();
-  await expect(zoom).toHaveText('100%');
+  await expect(zoom).toHaveText(initialZoom!);
   await page.locator('.score-view').hover();
   await zoom.click();
   await page.getByRole('menuitemradio', { name: '75%', exact: true }).click();
@@ -87,3 +88,58 @@ test('zoom persists per version across reloads', async ({ context, page }) => {
   await page.getByRole('menuitemradio', { name: /版本 2/ }).click();
   await expect(zoom).toHaveText('150%');
 });
+
+for (const { width, height, pageCount, mobile } of [
+  { width: 390, height: 700, pageCount: 2, mobile: true },
+  { width: 844, height: 390, pageCount: 1, mobile: true },
+  { width: 1280, height: 720, pageCount: 2, mobile: false },
+]) {
+  test.describe(`initial score view at ${width}×${height}`, () => {
+    test.use({ viewport: { width, height }, hasTouch: mobile, isMobile: mobile });
+    test('fits the first sheet above the controls and keeps manual zoom', async ({
+      context,
+      page,
+    }) => {
+      await mockScoreRuntime(context, { pageCount });
+      let release!: () => void;
+      const pending = new Promise<void>((resolve) => {
+        release = resolve;
+      });
+      await page.route(/\/renders\/[^/]+\/(geometry|pages\/1)$/, async (route) => {
+        await pending;
+        await route.fallback();
+      });
+      const host = page.locator('.page-host').first();
+      const expectFirstPage = async () => {
+        const viewport = (await page.locator('.score-scroll').boundingBox())!;
+        const controls = (await page.locator('.score-controls').boundingBox())!;
+        const box = (await host.boundingBox())!;
+        expect(box.x).toBeGreaterThanOrEqual(viewport.x);
+        expect(box.y).toBeGreaterThanOrEqual(viewport.y);
+        expect(box.x + box.width).toBeLessThanOrEqual(viewport.x + viewport.width);
+        expect(box.y + box.height).toBeLessThanOrEqual(controls.y);
+      };
+      try {
+        await page.goto(`/scores?documentId=${firstId}`);
+        await expect(host.getByRole('progressbar')).toBeVisible();
+        await expectFirstPage();
+        const loading = host.locator('.score-loading-state');
+        expect(await loading.boundingBox()).toEqual(await host.boundingBox());
+      } finally {
+        release();
+      }
+      await expect(host.locator('.score-image')).toBeVisible();
+      await expectFirstPage();
+      const fitted = await page.getByLabel('谱面缩放').innerText();
+      await page.reload();
+      await expect(page.getByLabel('谱面缩放')).toHaveText(fitted);
+      await page.locator('.score-view').hover();
+      await page.getByLabel('谱面缩放').click();
+      await page.getByRole('menuitemradio', { name: '100%', exact: true }).click();
+      await expect(page.getByLabel('谱面缩放')).toHaveText('100%');
+      await page.reload();
+      await expect(page.locator('.score-image').first()).toBeVisible();
+      await expect(page.getByLabel('谱面缩放')).toHaveText('100%');
+    });
+  });
+}

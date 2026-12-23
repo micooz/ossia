@@ -42,6 +42,7 @@ export {
 export async function mockScoreRuntime(
   context: BrowserContext,
   options: {
+    savedZoom?: number;
     languageEvent?: 'en-US';
     language?: UiLanguage;
     title?: string;
@@ -56,6 +57,15 @@ export async function mockScoreRuntime(
     delays?: { status?: number; context?: number; documents?: number; versionRender?: number };
   } = {},
 ) {
+  if (options.savedZoom !== undefined) {
+    await context.addInitScript(
+      ({ id, zoom }) => {
+        const key = `ossia:score-view:v2:${id}:draft`;
+        if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify({ zoom }));
+      },
+      { id: firstId, zoom: options.savedZoom },
+    );
+  }
   let language = options.language ?? null;
   let rejectLanguage = false;
   let seq = 1;

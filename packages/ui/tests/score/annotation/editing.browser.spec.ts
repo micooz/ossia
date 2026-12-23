@@ -136,6 +136,7 @@ test('marquee target resolution spans pages in horizontal layout', async ({ cont
 
 test('marquee auto-pans to reach targets below the viewport', async ({ context, page }) => {
   const runtime = await mockScoreRuntime(context, {
+    savedZoom: 100,
     eventsDelay: 10_000,
     elementsByPage: {
       1: [],

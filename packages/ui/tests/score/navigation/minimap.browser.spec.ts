@@ -21,7 +21,7 @@ test('browse a long score without moving the canvas, jump and drag at the curren
   page,
   context,
 }) => {
-  const runtime = await mockScoreRuntime(context, { pageCount: 100 });
+  const runtime = await mockScoreRuntime(context, { savedZoom: 100, pageCount: 100 });
   await page.goto('/scores?documentId=' + firstId);
   const strip = page.locator('.score-minimap');
   await expect(strip).toHaveCount(0);
@@ -159,7 +159,7 @@ test.describe('touch navigation', () => {
     page,
     context,
   }) => {
-    await mockScoreRuntime(context, { pageCount: 30 });
+    await mockScoreRuntime(context, { savedZoom: 100, pageCount: 30 });
     await page.goto('/scores?documentId=' + firstId);
     await page.getByRole('button', { name: '乐谱小地图' }).tap();
     const host = page.locator('.page-host').first();
@@ -269,7 +269,7 @@ test('thumbnail work is lazy, reused after closing, and isolated from page failu
   page,
   context,
 }) => {
-  await mockScoreRuntime(context, { pageCount: 8 });
+  await mockScoreRuntime(context, { savedZoom: 100, pageCount: 8 });
   await page.addInitScript(() => {
     const create = URL.createObjectURL.bind(URL);
     const revoke = URL.revokeObjectURL.bind(URL);
@@ -365,7 +365,7 @@ test('directional strip has one freely movable viewport across pages and empty m
   page,
   context,
 }) => {
-  await mockScoreRuntime(context, { pageCount: 6 });
+  await mockScoreRuntime(context, { savedZoom: 100, pageCount: 6 });
   await page.goto('/scores?documentId=' + firstId);
   await toggle(page);
   const panel = page.locator('.score-minimap');
@@ -551,7 +551,7 @@ test('thumbnails and bottom-right badges leave a top inset and center the page h
   page,
   context,
 }) => {
-  await mockScoreRuntime(context, { pageCount: 100 });
+  await mockScoreRuntime(context, { savedZoom: 100, pageCount: 100 });
   await page.goto('/scores?documentId=' + firstId);
   await toggle(page);
   const panel = page.locator('.score-minimap');

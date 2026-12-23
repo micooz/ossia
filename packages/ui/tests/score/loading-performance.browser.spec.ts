@@ -58,7 +58,7 @@ test('long scores mount and request only visible pages and neighbours', async ({
   context,
   page,
 }) => {
-  const runtime = await mockScoreRuntime(context, { pageCount: 30 });
+  const runtime = await mockScoreRuntime(context, { savedZoom: 100, pageCount: 30 });
   await page.goto(`/scores?documentId=${firstId}`);
   await expect(page.locator('.page-host')).toHaveCount(30);
   await expect(page.locator('.score-image').first()).toBeVisible();
@@ -187,7 +187,7 @@ test('page requests stay bounded and discard queued pages after a distant pan', 
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 7000 });
-  await mockScoreRuntime(context, { pageCount: 30 });
+  await mockScoreRuntime(context, { savedZoom: 100, pageCount: 30 });
   let release!: () => void;
   const pending = new Promise<void>((resolve) => {
     release = resolve;
@@ -235,7 +235,7 @@ test('an annotation editor keeps its page mounted and preserves unsaved text', a
   context,
   page,
 }) => {
-  const runtime = await mockScoreRuntime(context, { pageCount: 30 });
+  const runtime = await mockScoreRuntime(context, { savedZoom: 100, pageCount: 30 });
   await page.goto(`/scores?documentId=${firstId}`);
   const first = page.locator('[data-page="1"]');
   await expect(first.locator('.overlay.interactive')).toBeVisible();
@@ -259,7 +259,7 @@ test('an annotation editor keeps its page mounted and preserves unsaved text', a
 
 test('large page text is evicted by its memory budget', async ({ context, page }) => {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 140"><!--${'x'.repeat(1024 * 1024)}--><path d="M10 20h70v10z"/></svg>`;
-  const runtime = await mockScoreRuntime(context, { pageCount: 30, svg });
+  const runtime = await mockScoreRuntime(context, { savedZoom: 100, pageCount: 30, svg });
   await page.goto(`/scores?documentId=${firstId}`);
   await expect(page.locator('[data-page="1"] .score-image')).toBeVisible();
   for (let index = 1; index <= 18; index++) {
@@ -295,6 +295,7 @@ test('playback continues offscreen without repainting the adjacent drawing', asy
     },
   }));
   await mockScoreRuntime(context, {
+    savedZoom: 100,
     pageCount: 30,
     eventsDelay: 60_000,
     elementsByPage: { 1: elements },

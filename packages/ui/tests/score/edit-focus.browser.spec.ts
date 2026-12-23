@@ -84,7 +84,7 @@ test('declared measures follow the staff across pages, tabs and changes of focus
   context,
   page,
 }) => {
-  const runtime = await mockScoreRuntime(context);
+  const runtime = await mockScoreRuntime(context, { savedZoom: 100 });
   runtime.states[0]!.editState = 'active';
   const second = await context.newPage();
   for (const tab of [page, second]) {
@@ -169,7 +169,7 @@ for (const scope of ['page', 'measure'] as const)
   });
 
 test('ring preview respects zoom, layout, and reduced motion', async ({ context, page }) => {
-  await mockScoreRuntime(context);
+  await mockScoreRuntime(context, { savedZoom: 100 });
   await page.goto(`/scores?documentId=${firstId}&debug=hitboxes,ring`);
   const ring = page.locator('.agent-edit-measure');
   await expect(ring).toHaveCount(1);

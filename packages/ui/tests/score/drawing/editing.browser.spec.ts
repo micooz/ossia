@@ -6,7 +6,7 @@ test('drawings persist, follow zoom, erase locally, and appear in export preview
   context,
   page,
 }) => {
-  const runtime = await mockScoreRuntime(context);
+  const runtime = await mockScoreRuntime(context, { savedZoom: 100 });
   await page.goto(`/scores?documentId=${firstId}`);
   const pen = page.getByRole('button', { name: '画笔', exact: true });
   await expect(pen).toBeVisible();

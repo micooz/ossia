@@ -11,7 +11,7 @@ import {
   DropdownMenuTrigger,
 } from '../../components/ui/dropdown-menu.tsx';
 import { useI18n } from '../../i18n.tsx';
-import { MAX_ZOOM, MIN_ZOOM } from '../utils/scoreLayout.ts';
+import { clampZoom, MAX_ZOOM, MIN_ZOOM } from '../utils/scoreLayout.ts';
 import type { ScoreLayout } from '../utils/scoreLayout.ts';
 
 const ZOOM_LEVELS = [25, 50, 75, 100, 125, 150, 200, 300, 400];
@@ -62,7 +62,7 @@ export function ScoreControls({
   const { t } = useI18n();
   const [zoomMenuOpen, setZoomMenuOpen] = useState(false);
   const displayedZoom = Math.round(zoom);
-  const clampZoom = (value: number) => Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, Math.round(value)));
+  const buttonZoom = (value: number) => clampZoom(Math.round(value), zoom);
   return (
     <div
       className={`score-controls ${zoomMenuOpen || minimap ? 'is-menu-open' : ''}`}
@@ -95,8 +95,8 @@ export function ScoreControls({
           variant="ghost"
           size="icon"
           aria-label={t('zoomOut')}
-          disabled={zoom <= 25}
-          onClick={() => onZoomChange(clampZoom(zoom - 10))}
+          disabled={zoom <= MIN_ZOOM}
+          onClick={() => onZoomChange(buttonZoom(zoom - 10))}
         >
           <Minus aria-hidden="true" size={15} />
         </Button>
@@ -130,8 +130,8 @@ export function ScoreControls({
           variant="ghost"
           size="icon"
           aria-label={t('zoomIn')}
-          disabled={zoom >= 400}
-          onClick={() => onZoomChange(clampZoom(zoom + 10))}
+          disabled={zoom >= MAX_ZOOM}
+          onClick={() => onZoomChange(buttonZoom(zoom + 10))}
         >
           <Plus aria-hidden="true" size={15} />
         </Button>

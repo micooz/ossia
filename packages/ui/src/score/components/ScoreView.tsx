@@ -64,7 +64,7 @@ interface Props {
   render: RenderReference;
   layout: ScoreLayout;
   onLayoutChange: (layout: ScoreLayout) => void;
-  zoom: number;
+  zoom: number | null;
   onZoomChange: (zoom: number) => void;
   selected?: SelectionTarget[];
   selectable?: boolean;
@@ -107,7 +107,7 @@ export function ScoreView({
   render,
   layout,
   onLayoutChange,
-  zoom,
+  zoom: savedZoom,
   onZoomChange,
   comparison,
   restoreComparisonPan,
@@ -142,6 +142,8 @@ export function ScoreView({
   penColor = DEFAULT_PEN_COLOR,
 }: Props) {
   const { t } = useI18n();
+  const [placeholderZoom, setPlaceholderZoom] = useState(100);
+  const zoom = savedZoom ?? placeholderZoom;
   const {
     controls: [showControls],
     minimap: [mapOpen, setMapOpen],
@@ -488,6 +490,29 @@ export function ScoreView({
   const [displayedLayouts, setDisplayedLayouts] = useState(
     new Map<number, { renderKey: string; layout: GeometryPage; ratio: number }>(),
   );
+  useLayoutEffect(() => {
+    // Fit the placeholder before paint. Only persist the fit once page one is drawn.
+    const first = layouts[0];
+    const node = viewport.current;
+    if (savedZoom !== null || !node || !first) return;
+    const sheet = pageHosts.current.get(first.page);
+    if (!sheet) return;
+    const view = node.getBoundingClientRect();
+    const page = sheet.getBoundingClientRect();
+    const controls = node.parentElement?.querySelector('.score-controls');
+    const bottom = controls
+      ? view.bottom - controls.getBoundingClientRect().top + 8
+      : CANVAS_PADDING;
+    // A single sheet is centered vertically. Multiple sheets start at the top padding.
+    const height = view.height - bottom - (layouts.length === 1 ? bottom : CANVAS_TOP_PADDING);
+    const width = view.width - 2 * CANVAS_PADDING;
+    if (width <= 0 || height <= 0) return;
+    const fittedWidth = Math.min(BASE_PAGE_WIDTH, width, height * (page.width / page.height));
+    const fittedZoom = Math.max(1, Math.floor((100 * fittedWidth) / BASE_PAGE_WIDTH));
+    if (displayedLayouts.has(first.page)) onZoomChange(fittedZoom);
+    else setPlaceholderZoom(fittedZoom);
+  }, [displayedLayouts, layouts, onZoomChange, savedZoom, viewport]);
+
   const [paintedPages, setPaintedPages] = useState<Set<number>>(() => new Set());
   const onPageReady = useCallback(
     (renderKey: string, pageLayout: GeometryPage, svg: SVGSVGElement) => {

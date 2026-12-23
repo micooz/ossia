@@ -116,7 +116,7 @@ test('new geometry and SVG replace the current drawing in place without loading'
   context,
   page,
 }) => {
-  const runtime = await mockScoreRuntime(context);
+  const runtime = await mockScoreRuntime(context, { savedZoom: 100 });
   const geometry = deferred(),
     drawing = deferred();
   await context.route(`**/api/v1/renders/${newer}/geometry`, async (route) => {

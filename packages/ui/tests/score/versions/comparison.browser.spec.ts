@@ -8,7 +8,7 @@ test('version menu compares read-only scores, navigates both and shares zoom but
   page,
   context,
 }) => {
-  await mockScoreRuntime(context);
+  await mockScoreRuntime(context, { savedZoom: 100 });
   await page.route('**/renders/*/compare/*', (route) =>
     route.fulfill({
       json: {

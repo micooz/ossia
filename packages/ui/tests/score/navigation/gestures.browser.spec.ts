@@ -53,7 +53,7 @@ test('touch drag pans the score without native page gestures', async ({ context,
 });
 
 test('two-finger touch pinch zooms around the gesture midpoint', async ({ context, page }) => {
-  await mockScoreRuntime(context);
+  await mockScoreRuntime(context, { savedZoom: 100 });
   await page.setViewportSize({ width: 1300, height: 900 });
   await page.goto(`/scores?documentId=${firstId}`);
   const scroll = page.locator('.score-scroll');
@@ -95,7 +95,7 @@ test('two-finger touch pinch zooms around the gesture midpoint', async ({ contex
 });
 
 test('Safari gesture events zoom the score', async ({ context, page }) => {
-  await mockScoreRuntime(context);
+  await mockScoreRuntime(context, { savedZoom: 100 });
   await page.setViewportSize({ width: 1300, height: 900 });
   await page.goto(`/scores?documentId=${firstId}`);
   const scroll = page.locator('.score-scroll');
@@ -126,7 +126,7 @@ test('Safari gesture events zoom the score', async ({ context, page }) => {
 });
 
 test('layout, zoom and modifier pan apply to the whole document', async ({ context, page }) => {
-  await mockScoreRuntime(context);
+  await mockScoreRuntime(context, { savedZoom: 100 });
   await page.setViewportSize({ width: 900, height: 800 });
   await page.goto(`/scores?documentId=${firstId}`);
   await expect(page.locator('.score-image')).toHaveCount(2);
@@ -201,7 +201,7 @@ test('layout, zoom and modifier pan apply to the whole document', async ({ conte
 });
 
 test('modifier wheel zoom keeps the score under the pointer', async ({ context, page }) => {
-  await mockScoreRuntime(context);
+  await mockScoreRuntime(context, { savedZoom: 100 });
   await page.setViewportSize({ width: 1300, height: 900 });
   await page.goto(`/scores?documentId=${firstId}`);
   const scroll = page.locator('.score-scroll');
@@ -238,7 +238,7 @@ test('modifier wheel zoom keeps the score under the pointer', async ({ context, 
 });
 
 test('trackpad zoom changes the score smoothly', async ({ context, page }) => {
-  await mockScoreRuntime(context);
+  await mockScoreRuntime(context, { savedZoom: 100 });
   await page.setViewportSize({ width: 1300, height: 900 });
   await page.goto(`/scores?documentId=${firstId}`);
   const scroll = page.locator('.score-scroll');
@@ -262,7 +262,7 @@ test('trackpad zoom changes the score smoothly', async ({ context, page }) => {
 });
 
 test('resizing preserves the current score position', async ({ context, page }) => {
-  await mockScoreRuntime(context);
+  await mockScoreRuntime(context, { savedZoom: 100 });
   await page.setViewportSize({ width: 1300, height: 900 });
   await page.goto(`/scores?documentId=${firstId}`);
   const scroll = page.locator('.score-scroll');
@@ -293,7 +293,7 @@ test('resizing preserves the current score position', async ({ context, page }) 
 });
 
 test('zoomed score can be panned without scrollbar bounds', async ({ context, page }) => {
-  await mockScoreRuntime(context);
+  await mockScoreRuntime(context, { savedZoom: 100 });
   await page.setViewportSize({ width: 1300, height: 900 });
   await page.goto(`/scores?documentId=${firstId}`);
   const scroll = page.locator('.score-scroll');
@@ -337,7 +337,7 @@ test('modifier drag pans the score when it fits the viewport', async ({ context,
 });
 
 test('floating controls change zoom with buttons and a menu', async ({ context, page }) => {
-  await mockScoreRuntime(context);
+  await mockScoreRuntime(context, { savedZoom: 100 });
   await page.goto(`/scores?documentId=${firstId}`);
   await expect(page.locator('.score-image')).toHaveCount(2);
   const score = page.locator('.score-view');
@@ -360,7 +360,7 @@ test('pinch outside the canvas never zooms the document and keeps ordinary scrol
   page,
   context,
 }) => {
-  await mockScoreRuntime(context, { pageCount: 60 });
+  await mockScoreRuntime(context, { savedZoom: 100, pageCount: 60 });
   await page.goto('/scores?documentId=' + firstId);
   await page.locator('.score-scroll').hover();
   await page.getByRole('button', { name: '乐谱小地图' }).click();
@@ -404,7 +404,7 @@ test.describe('native touchscreen zoom', () => {
     page,
     context,
   }) => {
-    await mockScoreRuntime(context, { pageCount: 20 });
+    await mockScoreRuntime(context, { savedZoom: 100, pageCount: 20 });
     await page.goto('/scores?documentId=' + firstId);
     await page.getByRole('button', { name: '乐谱小地图' }).tap();
     const map = page.locator('.score-minimap');
@@ -445,7 +445,7 @@ test('modifier wheel and Safari pinch on the minimap zoom the score around the r
   page,
   context,
 }) => {
-  await mockScoreRuntime(context, { pageCount: 10 });
+  await mockScoreRuntime(context, { savedZoom: 100, pageCount: 10 });
   await page.goto('/scores?documentId=' + firstId);
   await page.locator('.score-scroll').hover();
   await page.getByRole('button', { name: '乐谱小地图' }).click();

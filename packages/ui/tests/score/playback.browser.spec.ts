@@ -584,7 +584,9 @@ test('a written repeat moves the playhead back and finishes after its last pass'
   const passes = page.locator('.score-repeat-passes');
   await expect(passes).toHaveText('反复 1/2');
   await page.mouse.move(400, 350);
-  await page.mouse.wheel(0, 1500);
+  // Move the playhead out of view without unmounting the entire sheet.
+  const sheet = (await page.locator('.page-host').first().boundingBox())!;
+  await page.mouse.wheel(0, sheet.height * 0.7);
   await expect.poll(async () => (await line.boundingBox())?.y).toBeLessThan(0);
   await expect(line).toHaveAttribute('x1', '31.5');
   await expect(passes).toHaveText('反复 2/2');

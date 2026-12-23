@@ -293,7 +293,7 @@ interface ScoreWorkspaceProps {
   editFocus?: EditFocus;
   layout: ScoreLayout;
   onLayout: (layout: ScoreLayout) => void;
-  zoom: number;
+  zoom: number | null;
   onZoom: (zoom: number) => void;
   selection: SelectionController;
   playback: PlaybackController;

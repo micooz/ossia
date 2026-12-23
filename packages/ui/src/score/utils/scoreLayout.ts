@@ -10,8 +10,10 @@ export const MAX_ZOOM = 400;
 
 export type ScoreLayout = 'vertical' | 'horizontal';
 
-export function clampZoom(zoom: number) {
-  return Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, zoom));
+/** Keep fitted views below 25% usable without jumping to 25% on a zoom-out gesture. */
+export function clampZoom(zoom: number, current = MIN_ZOOM) {
+  const minimum = Math.min(MIN_ZOOM, current);
+  return Math.min(MAX_ZOOM, Math.max(minimum, zoom));
 }
 
 /** Position a page overlay relative to the displayed SVG view box. */
