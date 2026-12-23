@@ -8,7 +8,6 @@ import type {
   GeometryBounds,
   GeometryPage,
   RenderGeometry,
-  PlaybackSystemSpan,
   SelectionAnnotation,
   SelectionTarget,
 } from '../../generated/protocol.ts';
@@ -20,6 +19,7 @@ import type { Api } from '../utils/api.ts';
 import { selectionKey } from '../utils/api.ts';
 import { reportBrowserFailure } from '../utils/diagnostics.ts';
 import { coversScore, editBounds } from '../utils/editFocus.ts';
+import type { LocatedPlayhead } from '../utils/playheadPosition.ts';
 import { cachedRenderPages, loadRenderPage } from '../utils/renderCache.ts';
 import { BASE_PAGE_WIDTH, percentBounds } from '../utils/scoreLayout.ts';
 import {
@@ -47,7 +47,7 @@ interface Props {
   graphicColors: ReadonlyMap<string, string>;
   activeElementIds: Set<string>;
   loopRegions?: LoopRegions;
-  playhead: { span: PlaybackSystemSpan; x: number } | null;
+  playhead: LocatedPlayhead | null;
   annotations: SelectionAnnotation[];
   previewTargets: SelectionTarget[] | undefined;
   previewBoxes: AnnotationBox[] | undefined;

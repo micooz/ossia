@@ -3,12 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { GeometryPage, PlaybackSystemSpan } from '../../generated/protocol.ts';
 import { reportBrowserFailure } from '../utils/diagnostics.ts';
 import { documentIdFromLocation } from '../utils/endpoint.ts';
-import { locatePlayhead } from '../utils/playheadPosition.ts';
-
-interface LocatedPlayhead {
-  span: PlaybackSystemSpan;
-  x: number;
-}
+import { locatePlayhead, type LocatedPlayhead } from '../utils/playheadPosition.ts';
 
 /** Locate the current note in rendered geometry, retaining the last known position. */
 export function usePlayheadPosition(

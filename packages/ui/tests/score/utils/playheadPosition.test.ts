@@ -1,0 +1,38 @@
+import { expect, test } from 'vite-plus/test';
+
+import { locatePlayhead } from '../../../src/score/utils/playheadPosition.ts';
+import { system } from '../playback-data.ts';
+import { note } from '../playback-fixture.ts';
+import { geometry } from '../score-runtime-data.ts';
+
+function anchorPage() {
+  const page = geometry([note('a', 30, 60)], undefined, 1).pages[0]!;
+  page.capability = 'anchor-only';
+  page.regions = [];
+  page.staves = [
+    { systemIndex: 0, staffIndex: 0, bounds: { x0: 10, x1: 80, y0: 22, y1: 26 } },
+    { systemIndex: 0, staffIndex: 1, bounds: { x0: 10, x1: 80, y0: 34, y1: 38 } },
+    { systemIndex: 1, staffIndex: 0, bounds: { x0: 10, x1: 80, y0: 50, y1: 54 } },
+  ];
+  return page;
+}
+
+test('a timed note can locate its entire grand staff without a measure clock', () => {
+  const page = anchorPage();
+  const ids = new Set(['a']);
+  expect(locatePlayhead([page], [], ids)).toEqual({
+    x: 31.5,
+    span: { page: 1, systemIndex: 0, y0: 22, y1: 38 },
+  });
+  const timed = system(1, 0, 2);
+  expect(locatePlayhead([page], [timed], ids)?.span).toEqual(timed);
+});
+
+test('a missing or ambiguous printed position cannot anchor the playhead', () => {
+  const page = anchorPage();
+  const ids = new Set(['a']);
+  expect(locatePlayhead([page, { ...page, page: 2 }], [], ids)).toBeNull();
+  expect(locatePlayhead([{ ...page, staves: [] }], [], ids)).toBeNull();
+  page.elements[0]!.systemIndex = null;
+  expect(locatePlayhead([page], [], ids)).toBeNull();
+});
