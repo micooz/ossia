@@ -70,6 +70,7 @@ pub(super) fn parse(
             },
             onsets,
             printed: 0,
+            sections: None,
         };
         if named
             && !syntax.tokens[from..to].iter().any(|token| {
@@ -97,12 +98,31 @@ pub(super) fn parse(
     result
 }
 
+/// Parse a standalone volta using the same pass and ending rules as measured playback.
+pub(super) fn sections(
+    syntax: &Syntax,
+    at: usize,
+) -> Option<(Vec<std::ops::Range<usize>>, Vec<Visit>)> {
+    let mut parser = Parser {
+        syntax,
+        named: None,
+        onsets: None,
+        count: 65_536,
+        printed: 0,
+        sections: Some(Vec::new()),
+    };
+    let mut order = Vec::new();
+    parser.repeat(at, syntax.tokens.len(), 0, &mut order)?;
+    Some((parser.sections?, order))
+}
+
 struct Parser<'a> {
     syntax: &'a Syntax,
     named: Option<&'a ScoreIndex>,
     onsets: Option<&'a HashMap<usize, usize>>,
     count: usize,
     printed: usize,
+    sections: Option<Vec<std::ops::Range<usize>>>,
 }
 
 impl Parser<'_> {
@@ -290,6 +310,22 @@ impl Parser<'_> {
         }
         let t = &self.syntax.tokens;
         let mut bars = Vec::new();
+        if let Some(sections) = &mut self.sections {
+            // Without bar timing each body or ending is one contiguous interval.
+            let stop = (i..end)
+                .find(|&j| t[j].command() == Some("alternative"))
+                .unwrap_or(end);
+            if i == stop
+                || t[i..stop]
+                    .iter()
+                    .any(|token| token.command() == Some("repeat"))
+            {
+                return None;
+            }
+            sections.push(t[i].byte_start..t[stop].byte_start);
+            self.bar(&mut bars)?;
+            return Some((bars, (stop < end).then_some(stop)));
+        }
         let mut pending = false;
         while i < end {
             let token = &t[i];

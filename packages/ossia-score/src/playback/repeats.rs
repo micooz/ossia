@@ -2,9 +2,11 @@ use super::{engraved, groups::NoteGroupBuild, note_groups, seconds_at, system_sp
 use crate::{MidiFile, ScoreIndex, ScoreLayout};
 use ossia_types::{AppError, PlaybackSystemSpan};
 use std::collections::{BTreeMap, HashMap};
+use std::ops::Range;
 
 mod folded;
 mod order;
+mod sections;
 pub(super) use folded::{expand, tick_runs};
 
 /// Link source offsets to written bars without requiring bar checks in each voice.
@@ -67,16 +69,32 @@ impl TickOffsets {
     }
 }
 
-pub(super) struct Visits {
+#[derive(Default)]
+struct Plan {
     order: Vec<order::Visit>,
-    printed: Vec<MeasureTime>,
+    printed: Vec<Range<u64>>,
+}
+
+impl Plan {
+    fn once(&mut self, range: Range<u64>) {
+        self.order.push(order::Visit {
+            bar: self.printed.len(),
+            passes: Vec::new(),
+        });
+        self.printed.push(range);
+    }
+}
+
+pub(super) struct Visits {
+    plan: Plan,
+    starts: Vec<u64>,
     midi: MidiFile,
     spans: Vec<PlaybackSystemSpan>,
     pub(super) offsets: TickOffsets,
 }
 
 impl Visits {
-    /// Match the engraved score against one visit per printed bar. The audio
+    /// Match the engraved score against one visit per printed bar or section. The audio
     /// always uses the original MIDI, including its tempo and pedal events.
     pub(super) fn new(
         index: &ScoreIndex,
@@ -85,8 +103,12 @@ impl Visits {
         times: &[MeasureTime],
         ppqn: u64,
     ) -> Option<Self> {
-        if !index.source().contains(r"\repeat") || times.is_empty() {
+        if !index.source().contains(r"\repeat") {
             return None;
+        }
+        if times.is_empty() {
+            let plan = sections::plan(index, layout, ppqn, midi.end_tick)?;
+            return Self::fold(midi, plan);
         }
         let order =
             order::parse(index, times.len(), order::MidiOrder::Unfolded, None).or_else(|| {
@@ -100,10 +122,9 @@ impl Visits {
             })?;
         let bars = order.iter().map(|visit| visit.bar);
         let mut printed = Vec::<MeasureTime>::new();
-        let mut first = Vec::new();
         let mut tick = 0;
         let mut signatures = Vec::new();
-        for (visit, (bar, time)) in bars.clone().zip(times).enumerate() {
+        for (bar, time) in bars.zip(times) {
             let len = time.end_tick - time.start_tick;
             if let Some(previous) = printed.get(bar) {
                 if previous.end_tick - previous.start_tick != len {
@@ -114,7 +135,7 @@ impl Visits {
             if bar != printed.len() {
                 return None;
             }
-            first.push(visit);
+
             let mut signature = midi.time_signatures[time.signature];
             signature.tick = tick;
             signatures.push(signature);
@@ -129,39 +150,99 @@ impl Visits {
             });
             tick += len;
         }
-        // Bar counts alone cannot prove that a separate MIDI block unfolds this
+        let plan = Plan {
+            order,
+            printed: printed.iter().map(|t| t.start_tick..t.end_tick).collect(),
+        };
+        let mut visits = Self::fold(midi, plan)?;
+        visits.midi.time_signatures = signatures;
+        // A short inferred sequence must not truncate a longer printed score
+        // merely because its first bars happen to contain identical attacks.
+        if layout
+            .columns
+            .iter()
+            .filter_map(|column| column.measure_end)
+            .any(|end| end as usize > printed.len())
+        {
+            return None;
+        }
+        let spans = system_spans(
+            layout,
+            &visits.midi,
+            ppqn,
+            visits.midi.end_tick,
+            &printed,
+            crate::is_jianpu_source(index.source()),
+        );
+        if spans.len() != printed.len()
+            || spans
+                .iter()
+                .zip(&printed)
+                .any(|(s, t)| s.measure_start != t.measure)
+        {
+            return None;
+        }
+        visits.spans = spans;
+        Some(visits)
+    }
+
+    fn fold(midi: &MidiFile, plan: Plan) -> Option<Self> {
+        let mut offsets = TickOffsets::default();
+        let mut starts = Vec::new();
+        let mut first = Vec::new();
+        let mut tick = 0u64;
+        for (visit, item) in plan.order.iter().enumerate() {
+            if item.bar == first.len() {
+                first.push(visit);
+            } else if item.bar > first.len() {
+                return None;
+            }
+            let range = plan.printed.get(item.bar)?;
+            starts.push(tick);
+            offsets
+                .0
+                .entry(range.start)
+                .or_default()
+                .push(tick.checked_sub(range.start)?);
+            tick = tick.checked_add(range.end - range.start)?;
+        }
+        if first.len() != plan.printed.len() {
+            return None;
+        }
+        let visit_at =
+            |time| (time < tick).then(|| starts.partition_point(|&start| start <= time) - 1);
+        // Durations alone cannot prove that a separate MIDI block unfolds this
         // layout. Check attacks, allowing tempo and dynamics to change per pass.
-        let mut attacks = vec![Vec::new(); times.len()];
+        let mut attacks = vec![Vec::new(); starts.len()];
         for track in &midi.tracks {
             for note in &track.notes {
-                let visit = times.partition_point(|t| t.end_tick <= note.time);
+                let visit = visit_at(note.time)?;
                 attacks.get_mut(visit)?.push((
-                    note.time - times[visit].start_tick,
+                    note.time - starts[visit],
                     track.track,
                     note.channel,
                     note.note,
                 ));
             }
         }
-        for (visit, bar) in bars.enumerate() {
+        for (visit, bar) in plan.order.iter().map(|item| item.bar).enumerate() {
             if attacks[visit] != attacks[first[bar]] {
                 return None;
             }
         }
         let mut folded = midi.clone();
-        folded.time_signatures = signatures;
+        folded.time_signatures.clear();
         folded.tempos = vec![crate::MidiTempo {
             tick: 0,
             microseconds_per_quarter: 1_000_000,
         }];
-        folded.end_tick = tick;
+        folded.end_tick = plan.printed.last()?.end;
         folded.sustain.clear();
         for track in &mut folded.tracks {
             let project = |tick: u64| {
-                let visit = times.partition_point(|t| t.end_tick <= tick);
-                let bar = order.get(visit)?.bar;
-                (first[bar] == visit)
-                    .then(|| printed[bar].start_tick + (tick - times[visit].start_tick))
+                let visit = visit_at(tick)?;
+                let bar = plan.order.get(visit)?.bar;
+                (first[bar] == visit).then(|| plan.printed[bar].start + (tick - starts[visit]))
             };
             track.notes.retain_mut(|note| {
                 let Some(time) = project(note.time) else {
@@ -178,46 +259,11 @@ impl Visits {
                 true
             });
         }
-        // A short inferred sequence must not truncate a longer printed score
-        // merely because its first bars happen to contain identical attacks.
-        if layout
-            .columns
-            .iter()
-            .filter_map(|column| column.measure_end)
-            .any(|end| end as usize > printed.len())
-        {
-            return None;
-        }
-        let spans = system_spans(
-            layout,
-            &folded,
-            ppqn,
-            folded.end_tick,
-            &printed,
-            crate::is_jianpu_source(index.source()),
-        );
-        if spans.len() != printed.len()
-            || spans
-                .iter()
-                .zip(&printed)
-                .any(|(s, t)| s.measure_start != t.measure)
-        {
-            return None;
-        }
-        let mut offsets = TickOffsets::default();
-        for (visit, time) in order.iter().zip(times) {
-            let start = printed[visit.bar].start_tick;
-            offsets
-                .0
-                .entry(start)
-                .or_default()
-                .push(time.start_tick - start);
-        }
         Some(Self {
             offsets,
-            spans,
-            order,
-            printed,
+            spans: Vec::new(),
+            plan,
+            starts,
             midi: folded,
         })
     }
@@ -244,24 +290,26 @@ impl Visits {
         let groups = std::mem::take(&mut build.groups);
         let muted = std::mem::take(&mut build.muted_notes);
         let mut systems = Vec::with_capacity(times.len());
-        for (visit, time) in self.order.iter().zip(times) {
+        for (i, visit) in self.plan.order.iter().enumerate() {
             let bar = visit.bar;
-            let mut span = self.spans[bar].clone();
-            span.repeat_passes = Some(visit.passes.clone()).filter(|passes| !passes.is_empty());
-            span.start_seconds = time.start_seconds;
-            span.end_seconds = time.end_seconds;
-            systems.push(span);
-            let source = self.printed[bar];
-            let shift = |tick: u64| time.start_tick + (tick - source.start_tick);
+            if let Some(mut span) = self.spans.get(bar).cloned() {
+                let time = &times[i];
+                span.repeat_passes = Some(visit.passes.clone()).filter(|passes| !passes.is_empty());
+                span.start_seconds = time.start_seconds;
+                span.end_seconds = time.end_seconds;
+                systems.push(span);
+            }
+            let source = &self.plan.printed[bar];
+            let shift = |tick: u64| self.starts[i] + (tick - source.start);
             let to_tick = |s: f64| (s * ppqn as f64).round() as u64;
             let start =
-                groups.partition_point(|g| g.start_seconds.map(to_tick) < Some(source.start_tick));
+                groups.partition_point(|g| g.start_seconds.map(to_tick) < Some(source.start));
             for group in &groups[start..] {
                 let Some(onset) = group.start_seconds else {
                     continue;
                 };
                 let tick = to_tick(onset);
-                if tick >= source.end_tick {
+                if tick >= source.end {
                     break;
                 }
                 let at = shift(tick);
@@ -281,7 +329,7 @@ impl Visits {
                 build.groups.push(group);
             }
             for note in &muted {
-                if (source.start_tick..source.end_tick).contains(&note.tick) {
+                if source.contains(&note.tick) {
                     build.muted_notes.push(super::groups::MutedNote {
                         tick: shift(note.tick),
                         ..*note

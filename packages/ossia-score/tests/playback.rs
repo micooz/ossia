@@ -1546,3 +1546,37 @@ fn playback_follows_intra_tick_program_order_even_when_pitches_sort_differently(
         ]
     );
 }
+
+#[test]
+fn unfolded_sections_follow_engraved_ticks_without_a_measure_grid() {
+    let source = r"music = { c'4 \repeat volta 2 { d'4 e'4 } \alternative { \volta 1 { f'4 } \volta 2 { g'4 } } a'4 b'4 c''4 } \score { \new Staff \music }";
+    let playback = two_bar_fixture(source, &[0, 1, 1], |midi| {
+        midi.time_signatures.push(MidiTimeSignature {
+            tick: 9 * 480,
+            numerator: 3,
+            denominator: 4,
+        });
+        let track = &mut midi.tracks[0];
+        track.notes.drain(4..6);
+        for (i, (note, pitch)) in track
+            .notes
+            .iter_mut()
+            .zip([60, 62, 64, 65, 62, 64, 67, 69, 71, 72])
+            .enumerate()
+        {
+            note.note = pitch;
+            note.time = i as u64 * 480;
+        }
+        midi.end_tick = 4800;
+    });
+    assert!(playback.systems.is_empty());
+    assert_eq!(playback.groups.len(), 10);
+    assert_eq!(
+        playback.groups[1].element_ids,
+        playback.groups[4].element_ids
+    );
+    for (group, note) in playback.groups.iter().zip(&playback.notes) {
+        assert_eq!(group.start_seconds, Some(note.start_seconds));
+        assert_eq!(group.pitches, [note.pitch]);
+    }
+}
