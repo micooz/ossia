@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 
 const GESTURE_EVENTS = [
+  'wheel',
   'gesturestart',
   'gesturechange',
   'gestureend',
@@ -42,7 +43,7 @@ function scrollableAncestor(target: EventTarget | null, dialog: HTMLDialogElemen
   return null;
 }
 
-/** Prevents Safari page gestures while a modal dialog is open. */
+/** Keep browser zoom out of the score UI and restrict modal scrolling to the dialog. */
 export function useModalGestureLock() {
   useEffect(() => {
     let scrollGesture: {
@@ -51,8 +52,15 @@ export function useModalGestureLock() {
       startScrollTop: number;
     } | null = null;
     const preventPageGesture = (event: Event) => {
+      if (event.type === 'wheel') {
+        const wheel = event as WheelEvent;
+        if (wheel.cancelable && (wheel.ctrlKey || wheel.metaKey)) wheel.preventDefault();
+        return;
+      }
       const dialog = document.querySelector<HTMLDialogElement>('dialog[open]');
-      if (!dialog) return;
+      // The canvas handles its own pointer pinch and Safari gestures.
+      if (!dialog && event.target instanceof Element && event.target.closest('.score-scroll'))
+        return;
       if (!event.type.startsWith('touch')) {
         if (event.cancelable) event.preventDefault();
         return;
@@ -62,6 +70,7 @@ export function useModalGestureLock() {
         if (event.type === 'touchend' || event.type === 'touchcancel') scrollGesture = null;
         return;
       }
+      if (!dialog) return;
       const touch = (event as TouchEvent).touches[0] ?? (event as TouchEvent).changedTouches[0];
       if (!touch) return;
       if (event.type === 'touchstart') {

@@ -355,3 +355,87 @@ test('floating controls change zoom with buttons and a menu', async ({ context, 
   await page.getByRole('menuitemradio', { name: '200%' }).click();
   await expect(zoom).toHaveText('200%');
 });
+
+test('pinch outside the canvas never zooms the document or scrolls the minimap', async ({
+  page,
+  context,
+}) => {
+  await mockScoreRuntime(context, { pageCount: 60 });
+  await page.goto('/scores?documentId=' + firstId);
+  await page.locator('.score-scroll').hover();
+  await page.getByRole('button', { name: '乐谱小地图' }).click();
+  await page.getByRole('button', { name: '横向' }).click();
+  const map = page.locator('.score-minimap.horizontal');
+  await expect(map).toBeVisible();
+  const before = await map.evaluate((el) => el.scrollLeft);
+  for (const target of [
+    map,
+    page.locator('.score-controls'),
+    page.getByRole('button', { name: '乐谱设置' }),
+  ]) {
+    expect(
+      await target.evaluate((el) => {
+        const send = (event: Event) => el.dispatchEvent(event);
+        const init = { bubbles: true, cancelable: true };
+        const touch = (count: number) =>
+          send(
+            Object.assign(new Event('touchmove', init), {
+              touches: Array(count),
+              changedTouches: [{}],
+            }),
+          );
+        return [
+          send(new WheelEvent('wheel', { ...init, ctrlKey: true, deltaY: 100 })),
+          send(new Event('gesturestart', init)),
+          send(new Event('gesturechange', init)),
+          touch(2),
+          touch(1),
+        ];
+      }),
+    ).toEqual([false, false, false, false, true]);
+  }
+  expect(await map.evaluate((el) => el.scrollLeft)).toBe(before);
+  await expect(page.getByLabel('谱面缩放')).toHaveText('100%');
+  await map.dispatchEvent('wheel', { deltaY: 80 });
+  await expect.poll(() => map.evaluate((el) => el.scrollLeft)).toBeGreaterThan(before);
+});
+
+test.describe('native touchscreen zoom', () => {
+  test.use({ isMobile: true, hasTouch: true, viewport: { width: 390, height: 800 } });
+  test('a pinch on the minimap leaves browser scale unchanged and the canvas still zooms', async ({
+    page,
+    context,
+  }) => {
+    await mockScoreRuntime(context, { pageCount: 20 });
+    await page.goto('/scores?documentId=' + firstId);
+    await page.getByRole('button', { name: '乐谱小地图' }).tap();
+    const map = page.locator('.score-minimap');
+    const rect = (await map.boundingBox())!;
+    const session = await context.newCDPSession(page);
+    async function pinch(x: number, y: number) {
+      for (let r = 25; r <= 55; r += 5) {
+        await session.send('Input.dispatchTouchEvent', {
+          type: r === 25 ? 'touchStart' : 'touchMove',
+          touchPoints: [
+            { id: 1, x: x - r, y },
+            { id: 2, x: x + r, y },
+          ],
+        });
+      }
+      await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    }
+    const scale = () => page.evaluate(() => window.visualViewport!.scale);
+    const initial = await scale();
+    const host = page.locator('.page-host').first();
+    const before = (await host.boundingBox())!;
+    const frame = (await map.locator('.minimap-frame').boundingBox())!;
+    await pinch(rect.x + rect.width / 2, frame.y + frame.height / 2);
+    expect(await scale()).toBe(initial);
+    expect(await host.boundingBox()).toEqual(before);
+    await pinch(120, 240);
+    await expect
+      .poll(async () => (await host.boundingBox())!.width)
+      .toBeGreaterThan(before.width * 1.5);
+    expect(await scale()).toBe(initial);
+  });
+});

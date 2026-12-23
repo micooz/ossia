@@ -135,7 +135,8 @@ test('open dialogs block page gestures and scroll dialog content without page mo
 
   await dialog.getByRole('button', { name: '关闭' }).click();
   await expect(dialog).toBeHidden();
-  expect(await dispatch('gesturestart', 2)).toBe(false);
+  expect(await dispatch('gesturestart', 2)).toBe(true);
+  expect(await dispatch('touchmove', 1)).toBe(false);
 });
 
 test('QR code button is disabled until LAN access is enabled', async ({ context, page }) => {
