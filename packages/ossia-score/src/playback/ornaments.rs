@@ -152,7 +152,7 @@ pub(super) fn collect<'a>(
     for object in layout.pages.iter().flat_map(|page| &page.objects) {
         has_graces = has_graces || super::graces::is_marked(object);
         if !object.hit_only
-            && matches!(object.kind.as_str(), "Script" | "Arpeggio")
+            && matches!(object.kind.as_str(), "Script" | "TrillSpanner" | "Arpeggio")
             && object.ornament.is_some()
             && !super::fermatas::is_fermata(object)
             && object

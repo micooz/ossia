@@ -85,6 +85,9 @@
         (cond (ornament (symbol->string ornament))
               ((ossia-fermata? cause) "fermata")
               (else ""))))
+     ;; A broken span has one printed piece per system but only one attack.
+     ((eq? kind 'TrillSpanner)
+      (if (unbroken-or-first-broken-spanner? grob) "trill" ""))
      ((eq? kind 'Arpeggio)
       (if (eqv? (ly:grob-property grob 'arpeggio-direction) DOWN) "down" "up"))
      (else "")))
@@ -253,7 +256,7 @@ afterGrace =
             (set! timestep (cons (cons grob (ly:translator-context source-engraver)) timestep))
             (when (memq kind '(Stem Beam Flag Dots Accidental AccidentalCautionary StemTremolo
                               NoteHead TabNoteHead Rest MultiMeasureRest Clef KeySignature
-                              TimeSignature DynamicText TextScript TextSpanner Script MultiMeasureRestScript
+                              TimeSignature DynamicText TextScript TextSpanner TrillSpanner Script MultiMeasureRestScript
                               Fingering Arpeggio RehearsalMark MetronomeMark Slur PhrasingSlur
                               Hairpin Tie TextMark SectionLabel BarLine ChordName
                               InstrumentName ShortInstrumentName))
@@ -296,6 +299,8 @@ afterGrace =
                                            (else "-1:-1")))
                            (url (format #f "ossia:~a:~a:~a" piece-kind staff-index location))
                            (owners (cond
+                                     ((eq? kind 'TrillSpanner)
+                                      (hashq-ref ossia-attachments grob '()))
                                      ((eq? kind 'Tie)
                                       (filter ly:grob? (list (ly:spanner-bound grob LEFT) (ly:spanner-bound grob RIGHT))))
                                      ((eq? kind 'MultiMeasureRestScript)
@@ -354,8 +359,11 @@ afterGrace =
                         (hashq-set! ossia-last-main-heads voice heads))))
                 (for-each
                   (lambda (grob)
-                    (when (memq (grob::name grob) '(Script Fingering TextScript))
+                    (when (memq (grob::name grob) '(Script Fingering TextScript TrillSpanner))
                       (let* ((event (ly:grob-property grob 'cause))
+                             (trill? (eq? (grob::name grob) 'TrillSpanner))
+                             (auxiliary (and trill? (ly:stream-event? event)
+                                             (ly:event-property event 'pitch #f)))
                              (rhythmic (if (ossia-fermata? event)
                                            (append heads (filter
                                              (lambda (item) (memq (grob::name item) '(Rest MultiMeasureRest)))
@@ -369,7 +377,7 @@ afterGrace =
                                rhythmic))
                              (owners (if (pair? specific) specific rhythmic)))
                         (hashq-set! ossia-attachments grob owners)
-                        (when (and (not grace?) (ossia-ornament event))
+                        (when (and (not grace?) (or trill? (ossia-ornament event)))
                           (for-each
                             (lambda (head)
                               (let* ((pitch (ly:event-property (ly:grob-property head 'cause) 'pitch #f))
@@ -378,7 +386,10 @@ afterGrace =
                                   (hashq-set! ossia-neighbors head
                                     (format #f "~a,~a"
                                       (exact->inexact (ossia-neighbor-context staff pitch -1))
-                                      (exact->inexact (ossia-neighbor-context staff pitch 1)))))))
+                                      (exact->inexact
+                                        (if (ly:pitch? auxiliary)
+                                            (* 2 (- (ly:pitch-tones auxiliary) (ly:pitch-tones pitch)))
+                                            (ossia-neighbor-context staff pitch 1))))))))
                             owners)))))
                   items)))
             voices))

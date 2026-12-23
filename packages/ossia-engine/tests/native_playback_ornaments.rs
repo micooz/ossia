@@ -403,3 +403,71 @@ theme = { \time 4/4 \repeat volta 2 { c'4\trill d'4 e'4 f'4\fermata | } g'1 | }
         5. ..10.
     );
 }
+
+#[test]
+#[ignore = "requires native LilyPond 2.26.0"]
+fn native_trill_spans_follow_the_key_and_stop_before_the_tied_tail() {
+    let source = r#"\version "2.26.0"
+\score {
+  \new Staff {
+    \key aes \major \time 3/4 \tempo 4 = 60
+    <g bes ees'>4 f4\startTrillSpan <>\stopTrillSpan ees4\startTrillSpan <>\stopTrillSpan |
+    d4\startTrillSpan <>\stopTrillSpan c4\startTrillSpan <>\stopTrillSpan bes,4\startTrillSpan <>\stopTrillSpan |
+    aes,2~\startTrillSpan <>\stopTrillSpan aes,16 g,32 aes, bes, aes, g, f, |
+  }
+  \layout {} \midi {}
+}
+"#;
+    let (_, _, playback, baseline) = compile_playback(source);
+    assert_eq!(playback.groups, baseline.groups);
+    assert_eq!(playback.duration_seconds, baseline.duration_seconds);
+    let pitches = playback
+        .notes
+        .iter()
+        .filter(|n| n.ornament_anchor.is_some())
+        .map(|n| n.pitch)
+        .collect::<Vec<_>>();
+    let mut expected = Vec::new();
+    for pair in [[55, 53], [53, 51], [51, 50], [50, 48], [48, 46]] {
+        expected.extend(pair.repeat(7));
+    }
+    expected.extend([46, 44].repeat(15));
+    assert_eq!(pitches, expected);
+    let last = playback
+        .notes
+        .iter()
+        .rfind(|n| n.ornament_anchor.is_some())
+        .unwrap();
+    assert!((last.start_seconds + last.duration_seconds - 8.25).abs() < 1e-6);
+    assert_eq!(
+        playback
+            .notes
+            .iter()
+            .filter(|n| n.start_seconds >= 8.25)
+            .map(|n| n.pitch)
+            .collect::<Vec<_>>(),
+        [43, 44, 46, 44, 43, 41]
+    );
+}
+
+#[test]
+#[ignore = "requires native LilyPond 2.26.0"]
+fn native_trill_span_respects_explicit_pitch_and_voice() {
+    let source = r#"\version "2.26.0"
+\score {
+  \new Staff <<
+    { \tempo 4 = 60 \pitchedTrill c''4\startTrillSpan fis'' d''4\stopTrillSpan e''2 }
+    \\ { c'1 }
+  >>
+  \layout {} \midi {}
+}
+"#;
+    let (_, _, playback, _) = compile_playback(source);
+    let pitches = playback
+        .notes
+        .iter()
+        .filter(|n| n.ornament_anchor.is_some())
+        .map(|n| n.pitch)
+        .collect::<Vec<_>>();
+    assert_eq!(pitches, [78, 72].repeat(7));
+}
