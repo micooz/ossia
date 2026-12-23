@@ -471,3 +471,31 @@ fn native_trill_span_respects_explicit_pitch_and_voice() {
         .collect::<Vec<_>>();
     assert_eq!(pitches, [78, 72].repeat(7));
 }
+
+#[test]
+#[ignore = "requires native LilyPond 2.26.0"]
+fn native_trill_on_skip_requires_a_unique_note_on_the_same_staff() {
+    let source = r#"\version "2.26.0"
+\score {
+  <<
+    \new Staff <<
+      { \key aes \major \time 3/4 \tempo 4 = 60 <ees' bes' des''>4 s2\trill | s4\trill r4\trill s4\trill }
+      \\ { s4 bes'4. b'8 | <c' e'>4 f'4 s4 }
+    >>
+    \new Staff { c4 d4 e4 | f4 g4 a4 }
+  >>
+  \layout {} \midi {}
+}
+"#;
+    let (_, _, playback, _) = compile_playback(source);
+    let pitches = playback
+        .notes
+        .iter()
+        .filter(|n| n.ornament_anchor.is_some())
+        .map(|n| n.pitch)
+        .collect::<Vec<_>>();
+    assert_eq!(pitches, [72, 70].repeat(11));
+    assert!(playback.notes.iter().any(|n| n.pitch == 71
+        && (n.start_seconds - 2.5).abs() < 0.001
+        && n.ornament_anchor.is_none()));
+}

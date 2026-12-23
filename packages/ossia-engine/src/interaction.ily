@@ -244,6 +244,16 @@ afterGrace =
 #(define (ossia-header-value kind source value)
    (if (markup? value) (make-ossiaHeader-markup kind source value) value))
 
+% Imported scores can put an ornament on a spacer in a parallel voice.
+% Only a single simultaneous head on this staff is unambiguous.
+#(define (ossia-parallel-head voice timestep)
+   (let* ((staff (ly:context-find voice 'Staff))
+          (matches (filter (lambda (entry)
+                             (and staff (ossia-note-head? (car entry))
+                                  (eq? staff (ly:context-find (cdr entry) 'Staff))))
+                           timestep)))
+     (if (= (length matches) 1) (list (caar matches)) '())))
+
 #(define (ossia-engraver context)
    (let ((staves '()) (timestep '()))
      (make-engraver
@@ -375,7 +385,16 @@ afterGrace =
                                    (and (ly:stream-event? cause)
                                         (memq event (ly:event-property cause 'articulations '())))))
                                rhythmic))
-                             (owners (if (pair? specific) specific rhythmic)))
+                             (owners
+                               (cond
+                                 ((pair? specific) specific)
+                                 ((pair? rhythmic) rhythmic)
+                                 ((and (not grace?) (or trill? (ossia-ornament event))
+                                       (not (any (lambda (item)
+                                                   (memq (grob::name item) '(Rest MultiMeasureRest)))
+                                                 items)))
+                                  (ossia-parallel-head voice timestep))
+                                 (else '()))))
                         (hashq-set! ossia-attachments grob owners)
                         (when (and (not grace?) (or trill? (ossia-ornament event)))
                           (for-each
