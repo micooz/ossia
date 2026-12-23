@@ -3,8 +3,23 @@ import { LruCache } from './cache.ts';
 import { loadRenderPage } from './renderCache.ts';
 import { parseScoreSvg } from './scoreSvg.ts';
 
-const thumbnails = new LruCache<string, string>(96, 12 * 1024 * 1024, (value) => value.length * 2);
+const thumbnails = new LruCache<string, Blob>(96, 12 * 1024 * 1024, (value) => value.size);
 let pending = Promise.resolve();
+
+// Chromium may delay PNG callbacks during scrolling, blocking the serial queue.
+// Request high-quality WebP and accept the browser’s PNG fallback.
+export function encodeThumbnail(canvas: Pick<HTMLCanvasElement, 'toBlob'>) {
+  return new Promise<Blob>((resolve, reject) =>
+    canvas.toBlob(
+      (blob) => {
+        if (blob) resolve(blob);
+        else reject(new Error('Cannot encode score thumbnail'));
+      },
+      'image/webp',
+      1,
+    ),
+  );
+}
 
 /** Serialize background rasterization across both comparison panes, leaving capacity for the score. */
 export function loadThumbnail(api: Api, renderKey: string, page: number, signal: AbortSignal) {
@@ -35,7 +50,8 @@ export function loadThumbnail(api: Api, renderKey: string, page: number, signal:
       const context = canvas.getContext('2d');
       if (!context) throw new Error('Cannot render score thumbnail');
       context.drawImage(image, 0, 0);
-      const data = canvas.toDataURL();
+      const data = await encodeThumbnail(canvas);
+      if (signal.aborted) return;
       thumbnails.set(key, data);
       return data;
     } finally {

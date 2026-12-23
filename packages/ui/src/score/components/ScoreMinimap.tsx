@@ -33,14 +33,20 @@ function Thumbnail({ api, renderKey, page }: Resource & { page: number }) {
   const [src, setSrc] = useState<string | null>();
   useEffect(() => {
     const controller = new AbortController();
+    let url: string | undefined;
     loadThumbnail(api, renderKey, page, controller.signal)
       .then((value) => {
-        if (!controller.signal.aborted) setSrc(value);
+        if (controller.signal.aborted || !value) return;
+        url = URL.createObjectURL(value);
+        setSrc(url);
       })
       .catch(() => {
         if (!controller.signal.aborted) setSrc(null);
       });
-    return () => controller.abort();
+    return () => {
+      controller.abort();
+      if (url) URL.revokeObjectURL(url);
+    };
   }, [api, renderKey, page]);
   if (src === null) return <ImageOff size={16} aria-label={t('thumbnailError')} />;
   return src ? <img src={src} draggable={false} alt="" /> : null;

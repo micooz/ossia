@@ -228,8 +228,13 @@ test('thumbnail work is lazy, reused after closing, and isolated from page failu
     const create = URL.createObjectURL.bind(URL);
     const revoke = URL.revokeObjectURL.bind(URL);
     const pending = new Set<string>();
+    const raster = new Set<string>();
     URL.createObjectURL = (blob) => {
       const url = create(blob);
+      if (blob instanceof Blob && ['image/png', 'image/webp'].includes(blob.type)) {
+        raster.add(url);
+        document.body.dataset.live = String(raster.size);
+      }
       if (blob instanceof Blob && blob.type === 'image/svg+xml') {
         pending.add(url);
         document.body.dataset.encodes = String(Number(document.body.dataset.encodes ?? 0) + 1);
@@ -237,6 +242,7 @@ test('thumbnail work is lazy, reused after closing, and isolated from page failu
       return url;
     };
     URL.revokeObjectURL = (url) => {
+      if (raster.delete(url)) document.body.dataset.live = String(raster.size);
       pending.delete(url);
       document.body.dataset.pending = String(pending.size);
       revoke(url);
@@ -255,10 +261,26 @@ test('thumbnail work is lazy, reused after closing, and isolated from page failu
   await expect(strip.locator('img')).toHaveCount(5);
   const encoded = await count();
   expect(encoded).toBe('5');
+  await expect(page.locator('body')).toHaveAttribute('data-live', '5');
   await toggle(page);
+  await expect(page.locator('body')).toHaveAttribute('data-live', '0');
   await toggle(page);
   await expect(strip.locator('img')).toHaveCount(5);
+  await expect
+    .poll(() =>
+      strip
+        .locator('img')
+        .evaluateAll(
+          (images) =>
+            images.filter(
+              (img) => img instanceof HTMLImageElement && img.complete && img.naturalWidth > 0,
+            ).length,
+        ),
+    )
+    .toBe(5);
   expect(await count()).toEqual(encoded);
+  await toggle(page);
+  await expect(page.locator('body')).toHaveAttribute('data-live', '0');
   await expect(page.locator('body')).toHaveAttribute('data-pending', '0');
   await expect(page.locator('.score-image').first()).toBeVisible();
 });
