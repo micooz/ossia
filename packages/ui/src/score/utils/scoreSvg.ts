@@ -97,7 +97,7 @@ interface BrowserScheduler {
   yield?: () => Promise<void>;
   postTask?: <T>(
     callback: () => T,
-    options: { priority: 'background'; signal: AbortSignal },
+    options: { priority: 'background' | 'user-visible'; signal: AbortSignal },
   ) => Promise<Awaited<T>>;
 }
 
@@ -106,13 +106,16 @@ function throwIfAborted(signal: AbortSignal) {
 }
 
 /** Import inert drawing primitives only, with page-instance-local references. */
-export function parseScoreSvg(source: string, prefix: string, signal: AbortSignal) {
+export function parseScoreSvg(
+  source: string,
+  prefix: string,
+  signal: AbortSignal,
+  priority: 'background' | 'user-visible' = 'background',
+) {
   const scheduler = (globalThis as typeof globalThis & { scheduler?: BrowserScheduler }).scheduler;
   const parse = () => importDrawing(source, prefix, signal, scheduler);
-  // Yield continuations inherit background priority so page preparation does not outrank input.
-  return scheduler?.postTask
-    ? scheduler.postTask(parse, { priority: 'background', signal })
-    : parse();
+  // Yield continuations inherit the task priority. Only visible thumbnails opt out of background work.
+  return scheduler?.postTask ? scheduler.postTask(parse, { priority, signal }) : parse();
 }
 
 async function importDrawing(

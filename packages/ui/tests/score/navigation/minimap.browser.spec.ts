@@ -219,6 +219,52 @@ test('dragging between pages maps both gutters and keeps the grab point under th
     .toBeLessThan(2);
 });
 
+test('continuous minimap scrolling defers rasterization until the destination is visible', async ({
+  page,
+  context,
+}) => {
+  await mockScoreRuntime(context, { pageCount: 100 });
+  await page.goto('/scores?documentId=' + firstId);
+  await toggle(page);
+  const strip = page.locator('.score-minimap');
+  await expect(strip.locator('img').first()).toBeVisible();
+  const encodes = await strip.evaluate(async (node) => {
+    let count = 0;
+    const create = URL.createObjectURL.bind(URL);
+    URL.createObjectURL = (blob) => {
+      if (blob instanceof Blob && blob.type === 'image/svg+xml') count++;
+      return create(blob);
+    };
+    try {
+      for (let i = 0; i < 24; i++) {
+        node.dispatchEvent(new WheelEvent('wheel', { bubbles: true, deltaY: 80 }));
+        node.scrollTop += 80;
+        await new Promise(requestAnimationFrame);
+      }
+      return count;
+    } finally {
+      URL.createObjectURL = create;
+    }
+  });
+  expect(encodes).toBe(0);
+  await expect
+    .poll(() =>
+      strip.evaluate((node) => {
+        const bounds = node.getBoundingClientRect();
+        const visible = [...node.querySelectorAll('.minimap-page')].filter((tile) => {
+          const rect = tile.getBoundingClientRect();
+          return rect.bottom > bounds.top + 1 && rect.top < bounds.bottom - 1;
+        });
+        return (
+          node.scrollTop > 1000 &&
+          visible.length > 0 &&
+          visible.every((tile) => tile.querySelector('img')?.naturalWidth)
+        );
+      }),
+    )
+    .toBe(true);
+});
+
 test('thumbnail work is lazy, reused after closing, and isolated from page failures', async ({
   page,
   context,

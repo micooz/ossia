@@ -18,7 +18,7 @@ import {
   minimapPan,
 } from '../utils/minimapGeometry.ts';
 import { startMinimapGesture, moveMinimapGesture } from '../utils/minimapGesture.ts';
-import { loadThumbnail } from '../utils/minimapThumbnail.ts';
+import { loadThumbnail, pauseThumbnails } from '../utils/minimapThumbnail.ts';
 import type { ScoreLayout } from '../utils/scoreLayout.ts';
 
 const JUMP_TOP_INSET = 16;
@@ -28,15 +28,24 @@ interface Resource {
   renderKey: string;
 }
 
-function Thumbnail({ api, renderKey, page }: Resource & { page: number }) {
+function Thumbnail({
+  api,
+  renderKey,
+  page,
+  visible,
+}: Resource & { page: number; visible: boolean }) {
   const { t } = useI18n();
+  const priority = useRef(visible);
+  useLayoutEffect(() => {
+    priority.current = visible;
+  }, [visible]);
   const [src, setSrc] = useState<string | null>();
   useEffect(() => {
     const controller = new AbortController();
     let url: string | undefined;
-    loadThumbnail(api, renderKey, page, controller.signal)
+    loadThumbnail(api, renderKey, page, controller.signal, () => priority.current)
       .then((value) => {
-        if (controller.signal.aborted || !value) return;
+        if (controller.signal.aborted) return;
         url = URL.createObjectURL(value);
         setSrc(url);
       })
@@ -89,12 +98,22 @@ export function ScoreMinimap({
     map: ReturnType<typeof minimapLayout>;
     pages: { page: number; rect: ReturnType<typeof minimapRect> }[];
   }>();
-  const { mounted } = useVisibleScorePages(panel, tiles, numbers, renderKey, !!geometry, undefined);
+  const { mounted, visible } = useVisibleScorePages(
+    panel,
+    tiles,
+    numbers,
+    renderKey,
+    !!geometry,
+    undefined,
+  );
   const grab = useRef({ x: 0, y: 0 });
   const scroll = useMinimapScroll(panel, layout, move);
   const jumping = useRef(false);
   const browsing = useRef(false);
   const drag = useRef<ReturnType<typeof startMinimapGesture> | null>(null);
+
+  // Opening often immediately precedes a scroll. Cached pages bypass this delay.
+  useLayoutEffect(pauseThumbnails, [pan.x, pan.y, zoom]);
 
   useMinimapZoom(panel, zoom, (value) => {
     if (drag.current) return;
@@ -175,7 +194,8 @@ export function ScoreMinimap({
   useLayoutEffect(sync, [sync, pan]);
   useEffect(() => {
     const node = viewport.current!;
-    function follow() {
+    function follow(event: Event) {
+      if (event.type === 'wheel') pauseThumbnails();
       browsing.current = false;
       sync();
     }
@@ -233,12 +253,14 @@ export function ScoreMinimap({
           }}
         >
           <button type="button" data-page={page} aria-label={t('scoreAlt', { page })}>
-            {mounted.has(page) && <Thumbnail api={api} renderKey={renderKey} page={page} />}
+            {mounted.has(page) && (
+              <Thumbnail api={api} renderKey={renderKey} page={page} visible={visible.has(page)} />
+            )}
             <span className="minimap-number">{page}</span>
           </button>
         </div>
       )),
-    [geometry, mounted, t, api, renderKey],
+    [geometry, mounted, visible, t, api, renderKey],
   );
 
   const count = minimapPageCount(numbers.length);
@@ -258,7 +280,11 @@ export function ScoreMinimap({
         ref={panel}
         role="region"
         aria-label={t('scoreMinimap')}
+        onScroll={() => {
+          if (browsing.current) pauseThumbnails();
+        }}
         onWheel={(event) => {
+          pauseThumbnails();
           if (event.ctrlKey || event.metaKey) return;
           scroll.stop();
           browsing.current = true;
