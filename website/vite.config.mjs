@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { parse, serialize } from 'parse5';
@@ -46,10 +47,15 @@ function websiteHtml() {
       },
     },
     generateBundle(_, bundle) {
-      const page = bundle['index.html'];
-      if (!page || page.type !== 'asset') throw new Error('Missing built website index.html');
-      const document = parse(String(page.source));
+      const score = 'assets/piano/paper-boats.ly';
+      this.addWatchFile(join(root, score));
+      this.emitFile({ type: 'asset', fileName: score, source: readFileSync(join(root, score)) });
       function visit(node) {
+        // Social previews need the public URL of the final hashed image.
+        if (node.tagName === 'meta' && node.attrs.some((attr) => attr.value === 'og:image')) {
+          const image = node.attrs.find((attr) => attr.name === 'content');
+          image.value = new URL(image.value, 'https://ossia.apporz.com/').href;
+        }
         if (node.tagName === 'a' && node.attrs.some((attr) => attr.name === 'data-lightbox')) {
           const image = node.childNodes?.find((child) => child.tagName === 'img');
           const src = image?.attrs.find((attr) => attr.name === 'src')?.value;
@@ -59,11 +65,18 @@ function websiteHtml() {
         }
         for (const child of node.childNodes ?? []) visit(child);
       }
-      visit(document);
-      page.source = serialize(document);
+      for (const filename of pages) {
+        const page = bundle[filename];
+        if (!page || page.type !== 'asset') throw new Error('Missing built website ' + filename);
+        const document = parse(String(page.source));
+        visit(document);
+        page.source = serialize(document);
+      }
     },
   };
 }
+
+const pages = ['index.html', 'piano.html', 'piano-zh.html'];
 
 export default {
   root,
@@ -74,6 +87,7 @@ export default {
     emptyOutDir: true,
     assetsInlineLimit: 0,
     rolldownOptions: {
+      input: pages.map((page) => join(root, page)),
       output: {
         assetFileNames: 'assets/[name]-[hash:16][extname]',
         chunkFileNames: 'assets/[name]-[hash:16].js',

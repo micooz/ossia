@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Piano accompaniment for a simple melody | Ossia</title>
+    <meta
+      name="description"
+      content="Hear the same eight bars with and without a waltz accompaniment. Download the editable sheet music and try a simpler left hand with your AI agent in Ossia."
+    />
+    <link rel="canonical" href="https://ossia.apporz.com/piano.html" />
+    <link rel="alternate" hreflang="en" href="https://ossia.apporz.com/piano.html" />
+    <link rel="alternate" hreflang="zh-Hans" href="https://ossia.apporz.com/piano-zh.html" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://ossia.apporz.com/piano.html" />
+    <meta property="og:title" content="Piano accompaniment for a simple melody | Ossia" />
+    <meta
+      property="og:description"
+      content="Hear the same eight bars with and without a waltz accompaniment. Download the editable sheet music and try a simpler left hand with your AI agent in Ossia."
+    />
+    <meta property="og:image" content="./assets/piano/paper-boats.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="./assets/ossia-icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./assets/styles/piano.css" />
+  </head>
+  <body>
+    <header class="header">
+      <div class="wrap header-inner">
+        <a class="brand" href="./"
+          ><img src="./assets/ossia-icon.svg" width="30" height="30" alt="" />Ossia</a
+        >
+        <a href="https://github.com/micooz/ossia">GitHub</a>
+        <a class="language" href="./piano-zh.html" lang="zh-CN">简体中文</a>
+      </div>
+    </header>
+    <main class="wrap">
+      <section class="listening">
+        <div class="intro">
+          <h1>What would you play with your left hand?</h1>
+          <p>
+            Hear <em>Paper Boats</em> arranged in Ossia. In the first three bars, the bass walks
+            down from C to B to A under the same melody.
+          </p>
+          <div class="versions">
+            <button type="button" data-version="melody" aria-pressed="false">Melody</button>
+            <button type="button" data-version="piano" aria-pressed="true">Both hands</button>
+          </div>
+          <p hidden role="alert">Audio could not be played. Try the audio controls below.</p>
+          <audio
+            controls
+            preload="none"
+            aria-label="Melody"
+            src="./assets/piano/melody.mp3"
+          ></audio>
+          <audio
+            controls
+            preload="metadata"
+            aria-label="Both hands"
+            src="./assets/piano/paper-boats.mp3"
+          ></audio>
+        </div>
+        <div>
+          <div class="paper">
+            <img
+              src="./assets/piano/melody.png"
+              width="1600"
+              alt="The eight-bar melody of Paper Boats in C major, in 3/4 time."
+              hidden
+            />
+            <img
+              src="./assets/piano/paper-boats.png"
+              width="1600"
+              height="804"
+              alt="Paper Boats arranged for piano. The left hand plays a bass note followed by two chords."
+            />
+          </div>
+          <div class="tools share">
+            <button class="link" type="button" data-copy="link">
+              Copy link to practice on your computer</button
+            ><span role="status"></span>
+          </div>
+        </div>
+      </section>
+      <section class="edit practice">
+        <div>
+          <h2>Practice bars 2 and 3</h2>
+          <p>
+            Import the score into Ossia on your computer. Turn on loop playback and select bars 2
+            and 3 across both staves. Set the speed to 75%, turn on the metronome, and follow the
+            blue playhead. Return to full speed when you're ready.
+          </p>
+          <a class="button primary" href="./assets/piano/paper-boats.ly" download="paper-boats.ly"
+            >Download the score (.ly)</a
+          >
+          <a class="install" href="./#download">Get Ossia for macOS or Windows</a>
+        </div>
+        <img
+          src="./assets/piano/practice-en.png"
+          alt="Ossia looping bars 2 and 3 with the metronome on."
+          loading="lazy"
+          width="1650"
+          height="1030"
+        />
+      </section>
+      <section class="edit">
+        <div>
+          <h2>Try a simpler left hand</h2>
+          <p>
+            Attach the score in a chat with your <a href="./#agent">connected AI agent</a> and ask
+            for an easier version.
+          </p>
+        </div>
+        <div class="example">
+          <blockquote>
+            /ossia Import paper-boats.ly. Keep the melody and tempo. Give the left hand just one
+            bass note per bar, held for three beats. Save a new score and export a WAV file so I can
+            listen.
+          </blockquote>
+          <div class="tools">
+            <button class="button dark" type="button" data-copy="prompt">Copy prompt</button>
+          </div>
+          <span
+            role="status"
+            data-success="Copied"
+            data-failure="Couldn’t copy. Select the text manually."
+          ></span>
+        </div>
+      </section>
+    </main>
+    <footer class="wrap">
+      <span
+        >Score and audio exported from Ossia. Piano samples by Alexander Holm,
+        <a href="https://freepats.zenvoid.org/Piano/acoustic-grand-piano.html"
+          >Salamander Grand Piano V2</a
+        >
+        (<a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>).</span
+      >
+      <a href="https://github.com/micooz/ossia">☆ Star Ossia on GitHub</a>
+    </footer>
+    <script type="module" src="./assets/piano.js"></script>
+  </body>
+</html>

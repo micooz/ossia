@@ -8,8 +8,8 @@
     "zh": "用自然语言制作乐谱"
   },
   "hero.description": {
-    "en": "Create, arrange, analyze, and refine sheet music alongside your AI agent. Start with a sentence, a score file, a photo, or an audio recording.",
-    "zh": "与你的 AI Agent 一起创作、改编、分析并打磨乐谱。从一句灵感、一份乐谱、一张照片或一段音频开始。"
+    "en": "Create and arrange sheet music with your AI agent. Start with an idea, a file, a photo, or a recording. Then tap notes, mark up the score, and practice at your own tempo.",
+    "zh": "和 AI Agent 一起制谱、改编。从一句灵感、一份文件、一张照片或一段录音开始。打开乐谱，点音试听、手写标注，按自己的速度练习。"
   },
   "hero.download": {
     "en": "Download Ossia",
@@ -20,8 +20,8 @@
     "zh": "上手指南"
   },
   "features.title": {
-    "en": "Create, refine, and export in one place",
-    "zh": "从创作到导出，一站完成"
+    "en": "Write, practice, and share your music",
+    "zh": "写谱、练习与分享"
   },
   "features.conversationTitle": {
     "en": "Works with your AI agent",
@@ -32,12 +32,12 @@
     "zh": "一键接入 AI Agent，用对话创作、改编、移调和校对乐谱。支持制作多种乐器的独奏谱、合奏总谱和分谱，也支持制作和改编简谱。"
   },
   "features.refineTitle": {
-    "en": "Play, annotate, and version",
-    "zh": "试听、手绘与版本回溯"
+    "en": "Practice on the score",
+    "zh": "跟着乐谱练习"
   },
   "features.refineDescription": {
-    "en": "Click a notehead to hear it, or select measures for your agent to edit. Annotate and draw on a touchscreen, compare revisions, and restore earlier versions.",
-    "zh": "点击符头试听，选中小节请 Agent 修改。你可以在触控屏上标注和手绘，也可以对比历史版本，随时恢复到之前的版本。"
+    "en": "Tap a note to hear it. Select a passage, slow it down, and loop it with the metronome. Write fingerings directly on the score, compare edits, and restore previous versions.",
+    "zh": "点一下音符就能试听。框选难弹的乐句，放慢速度，跟着节拍器循环练习。你还可以直接在谱上写指法、对比改动，或恢复之前的版本。"
   },
   "features.importTitle": {
     "en": "Start from what you have",

@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>怎么给旋律配钢琴左手伴奏？听听这 8 小节 | Ossia</title>
+    <meta
+      name="description"
+      content="同一段旋律，加上三拍子的左手伴奏会有什么不同？在线对比试听《纸船》两个版本，下载可编辑的钢琴谱，用 Ossia 和 AI Agent 接着改。"
+    />
+    <link rel="canonical" href="https://ossia.apporz.com/piano-zh.html" />
+    <link rel="alternate" hreflang="en" href="https://ossia.apporz.com/piano.html" />
+    <link rel="alternate" hreflang="zh-Hans" href="https://ossia.apporz.com/piano-zh.html" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://ossia.apporz.com/piano-zh.html" />
+    <meta property="og:title" content="怎么给旋律配钢琴左手伴奏？听听这 8 小节 | Ossia" />
+    <meta
+      property="og:description"
+      content="同一段旋律，加上三拍子的左手伴奏会有什么不同？在线对比试听《纸船》两个版本，下载可编辑的钢琴谱，用 Ossia 和 AI Agent 接着改。"
+    />
+    <meta property="og:image" content="./assets/piano/paper-boats.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="./assets/ossia-icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./assets/styles/piano.css" />
+  </head>
+  <body>
+    <header class="header">
+      <div class="wrap header-inner">
+        <a class="brand" href="./"
+          ><img src="./assets/ossia-icon.svg" width="30" height="30" alt="" />Ossia</a
+        >
+        <a href="https://github.com/micooz/ossia">GitHub</a>
+        <a class="language" href="./piano.html" lang="en">English</a>
+      </div>
+    </header>
+    <main class="wrap">
+      <section class="listening">
+        <div class="intro">
+          <h1>右手有了旋律，左手弹什么？</h1>
+          <p>
+            用 Ossia 给《纸船》配了段三拍子的伴奏。听听前三小节，右手没变，左手的低音从 C 走到
+            B，再到 A。
+          </p>
+          <div class="versions">
+            <button type="button" data-version="melody" aria-pressed="false">只听旋律</button>
+            <button type="button" data-version="piano" aria-pressed="true">加上左手</button>
+          </div>
+          <p hidden role="alert">暂时无法播放，请用下方的音频控件重试。</p>
+          <audio
+            controls
+            preload="none"
+            aria-label="只听旋律"
+            src="./assets/piano/melody.mp3"
+          ></audio>
+          <audio
+            controls
+            preload="metadata"
+            aria-label="加上左手"
+            src="./assets/piano/paper-boats.mp3"
+          ></audio>
+        </div>
+        <div>
+          <div class="paper">
+            <img
+              src="./assets/piano/melody.png"
+              width="1600"
+              alt="《纸船》的 8 小节右手旋律，C 大调，四三拍。"
+              hidden
+            />
+            <img
+              src="./assets/piano/paper-boats.png"
+              width="1600"
+              height="804"
+              alt="《纸船》双手钢琴谱，左手在第一拍弹低音，后两拍弹和弦。"
+            />
+          </div>
+          <div class="tools share">
+            <button class="link" type="button" data-copy="link">复制链接，发到电脑练习</button
+            ><span role="status"></span>
+          </div>
+        </div>
+      </section>
+      <section class="edit practice">
+        <div>
+          <h2>先练第 2–3 小节</h2>
+          <p>
+            在电脑上把原谱导入 Ossia。打开循环播放，框选第 2–3 小节的两行谱表。把速度调到
+            75%，打开节拍器，跟着蓝色播放线练习。练熟后切回原速。
+          </p>
+          <a class="button primary" href="./assets/piano/paper-boats.ly" download="paper-boats.ly"
+            >下载原谱（.ly）</a
+          >
+          <a class="install" href="./#download">下载 Ossia（macOS / Windows）</a>
+        </div>
+        <img
+          src="./assets/piano/practice-zh.png"
+          alt="在 Ossia 里选择第 2–3 小节，跟着节拍器循环练习。"
+          loading="lazy"
+          width="1650"
+          height="1030"
+        />
+      </section>
+      <section class="edit">
+        <div>
+          <h2>试试让左手每小节只弹一个音</h2>
+          <p>
+            把原谱发给<a href="./#agent">接入 Ossia 的 Agent</a>，让它给你做一份更简单的练习谱。
+          </p>
+        </div>
+        <div class="example">
+          <blockquote>
+            /ossia 导入
+            paper-boats.ly，保留右手旋律和速度。左手每小节只弹第一拍的低音，保持三拍。另存为新谱，导出
+            WAV 让我试听。
+          </blockquote>
+          <div class="tools">
+            <button class="button dark" type="button" data-copy="prompt">复制提示词</button>
+          </div>
+          <span
+            role="status"
+            data-success="已复制"
+            data-failure="未能复制，请手动选择内容。"
+          ></span>
+        </div>
+      </section>
+    </main>
+    <footer class="wrap">
+      <span
+        >乐谱与音频由 Ossia 导出。钢琴采样由 Alexander Holm 制作，
+        <a href="https://freepats.zenvoid.org/Piano/acoustic-grand-piano.html"
+          >Salamander Grand Piano V2</a
+        >
+        (<a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>).</span
+      >
+      <a href="https://github.com/micooz/ossia">☆ 在 GitHub 上给 Ossia 加星</a>
+    </footer>
+    <script type="module" src="./assets/piano.js"></script>
+  </body>
+</html>

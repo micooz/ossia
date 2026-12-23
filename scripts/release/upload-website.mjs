@@ -16,6 +16,8 @@ const CONTENT_TYPES = {
   '.jpg': 'image/jpeg',
   '.js': 'text/javascript; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
+  '.ly': 'text/plain; charset=utf-8',
+  '.mp3': 'audio/mpeg',
   '.png': 'image/png',
   '.svg': 'image/svg+xml',
   '.webp': 'image/webp',
@@ -27,8 +29,13 @@ const CONTENT_TYPES = {
 export async function uploadWebsite({ directory, prefix = '', upload }) {
   const root = resolve(directory);
   const entries = await readdir(root, { withFileTypes: true });
-  if (entries.some((entry) => !['index.html', 'SETUP.md', 'assets'].includes(entry.name))) {
-    throw new Error('website may contain only index.html, SETUP.md and assets/ at its root');
+  const examples = ['piano.html', 'piano-zh.html'];
+  if (
+    entries.some((entry) => !['index.html', 'SETUP.md', 'assets', ...examples].includes(entry.name))
+  ) {
+    throw new Error(
+      'website root may contain only the homepage, piano pages, SETUP.md and assets/',
+    );
   }
   if (!entries.find((entry) => entry.name === 'index.html')?.isFile()) {
     throw new Error('missing website index');
@@ -59,6 +66,17 @@ export async function uploadWebsite({ directory, prefix = '', upload }) {
     }
   }
   await collect(join(root, 'assets'), '');
+  for (const name of examples) {
+    if (!entries.find((entry) => entry.name === name)?.isFile()) {
+      throw new Error('missing website page ' + name);
+    }
+    uploads.push({
+      file: join(root, name),
+      key: objectKey(prefix, name),
+      contentType: CONTENT_TYPES['.html'],
+      cacheControl: SHORT_CACHE,
+    });
+  }
   uploads.push({
     file: join(root, 'SETUP.md'),
     key: objectKey(prefix, 'SETUP.md'),

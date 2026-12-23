@@ -1,3 +1,4 @@
+import { track } from './analytics.js';
 import coverEn from './cover-en.png';
 import coverZh from './cover-zh.png';
 import libraryEn from './library-en.webp';
@@ -115,6 +116,14 @@ document.querySelector('.download-head').after(downloadComposer);
 
 setLanguage(document.documentElement.lang);
 renderDownloads();
+downloadLinks.forEach((link) => {
+  link.addEventListener('click', () => {
+    track('installer_click', {
+      platform_target: link.dataset.downloadTarget,
+      download_source: downloadSource,
+    });
+  });
+});
 sourceButtons.forEach((button) => {
   button.addEventListener('click', () => {
     downloadSource = button.dataset.downloadSource;
@@ -210,6 +219,9 @@ document.querySelectorAll('[data-copy]').forEach((button) => {
         if (!copied) throw new Error('copy failed');
       }
       button.classList.add('is-copied');
+      if (button.closest('.setup-composer')) {
+        track('setup_prompt_copy', { placement: button.closest('.hero') ? 'intro' : 'download' });
+      }
       label.textContent = button.closest('main').lang === 'zh' ? '已复制' : 'Copied';
     } catch {
       button.classList.remove('is-copied');

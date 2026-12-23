@@ -20,6 +20,12 @@ test('uploads assets before the index without touching release objects', async (
       /missing website setup Skill/,
     );
     await writeFile(path.join(directory, 'SETUP.md'), '# Setup');
+    await assert.rejects(
+      uploadWebsite({ directory, upload: async () => assert.fail() }),
+      /missing website page/,
+    );
+    await writeFile(path.join(directory, 'piano.html'), '<html></html>');
+    await writeFile(path.join(directory, 'piano-zh.html'), '<html></html>');
     const calls = [];
     await uploadWebsite({
       directory,
@@ -44,6 +50,11 @@ test('uploads assets before the index without touching release objects', async (
           contentType: 'text/javascript; charset=utf-8',
           cacheControl: 'public, max-age=60',
         },
+        ...['piano.html', 'piano-zh.html'].map((name) => ({
+          key: 'releases/' + name,
+          contentType: 'text/html; charset=utf-8',
+          cacheControl: 'public, max-age=60',
+        })),
         {
           key: 'releases/SETUP.md',
           contentType: 'text/markdown; charset=utf-8',
