@@ -72,55 +72,53 @@ previously verified remote tag object ID. This starts a new `Release` run.
    Each target directory contains the release's original `SHA256SUMS` at
    `<target>/<version>/SHA256SUMS` alongside its installers. The mirror checks
    all five installers against that file before uploading any target.
-   The EdgeOne function in `scripts/release/edge-latest.js` redirects each
-   platform's `latest` download URL to the newest stable version in its manifest.
-   Deploy the function to EdgeOne when its routes change.
 
-Packaging requires a clean Git working tree. Release version injection happens
-after this check and the original files are restored when packaging ends.
+Packaging requires a clean Git working tree. The workflow passes
+`--release-tag` to `pnpm package`. The script temporarily updates the manifests
+and lockfile, sets `OSSIA_BUILD_STAMP` to the tag and restores the files
+after packaging. Without `--release-tag`, the stamp defaults to the committed
+package version prefixed with `v`. Both paths record it in `BUILD-INFO.json`.
+See [build eligibility](self-update.md#channels-and-build-eligibility) for how
+the stamp affects updates.
 
 The release targets are macOS arm64, macOS x86_64 and Windows x86_64.
 
 ## Package verification
 
-Every platform uses one post-package smoke check. The script restores an
-installed payload from the final artifact, then runs the packaged executable
-with an isolated temporary `--home`:
+The [package checks](../scripts/package/verify.mjs) verify the audio catalog,
+bundled samples, licenses, source information and engine build ID for each
+payload. They run the packaged executable with an isolated temporary `--home`.
 
 - `--version` reports the packaged app version.
-- `doctor` confirms the bundled engine, converters and LilyPond can run.
+- `doctor` must report `engine.ok`.
 - `serve` starts a resident backend and `/` returns the Ossia page.
-- `status` reports a `runtime.webBaseUrl`, then the backend is stopped.
+- `status` reports `runtime.webBaseUrl`.
+- The check waits for every starter score to appear in the library and its
+  preview to reach `ready` before stopping the backend.
 
-Each target is built and checked on its native runner, so this executes the
-target platform's own binary.
-
-Payload restoration:
+Each target runs these checks on a native runner.
 
 - macOS verifies the copied `.app`, the app inside the mounted DMG and the ZIP.
 - Windows silently installs the NSIS package into a temporary directory, then
   uninstalls it.
 
-The check also verifies the installed license and source materials. It does not
-automate GUI startup, code signing or notarization.
+The smoke check does not launch the GUI.
 
 ## Release assets
-
-Release assets:
 
 - `ossia-darwin-arm64.dmg`
 - `ossia-darwin-arm64.zip`
 - `ossia-darwin-amd64.dmg`
 - `ossia-darwin-amd64.zip`
 - `ossia-windows-amd64.exe`
-- `ossia-sound-<instrument>-<revision>.zip` for each new or changed sound
+- `ossia-sound-<instrument>-<revision>.zip` for each sound pinned to this tag
 - `SHA256SUMS` including the sound archives attached to this release
 
 GitHub provides source archives for the release tag. Each installation includes
 its platform's license tree, `SOURCE-MANIFEST.json`, `THIRD-PARTY-NOTICES.md`,
 and `BUILD-INFO.json` under its resources `licenses` directory. The source
-manifest identifies the exact commit and its GitHub archive URL. Test packages
-are unsigned and not notarized.
+manifest identifies the exact commit and its GitHub archive URL.
+Release builds are unsigned. macOS builds are also unnotarized.
 
 ## Sound packs
 
@@ -138,44 +136,50 @@ call builds the pinned archives from the tagged sources, uploads new immutable
 objects to the Ossia mirror and verifies reused GitHub URLs. Only archives
 pinned to this tag are attached to the GitHub release. The workflow checks
 both public sources with HEAD requests after publication. It checks file
-sizes and availability. The build and desktop installer verify SHA-256.
+sizes and availability. The pack builder and the desktop app verify each
+archive’s SHA-256 digest.
 
-## Self-update
+## Update feed publication
 
-New desktop installations default to GitHub and can switch to the Ossia source.
-Ossia checks and downloads are anonymous. A fine-grained GitHub token
-with read-only **Contents** access to `micooz/ossia` is used only when GitHub is
-selected.
-Custom installations can host a compatible mirror as described in
-[`self-hosted-mirrors.md`](self-hosted-mirrors.md).
-
-The package script always sets `OSSIA_BUILD_STAMP` to the canonical tag derived
-from the package version. An explicitly supplied value must match that version.
-The release workflow supplies the annotated tag, while local packaging of the
-committed version needs no separate environment variable. `BUILD-INFO.json` records
-the resulting `buildStamp`. Stable releases are offered on the stable and beta
-channels; pre-releases are offered only on beta.
-
-The updater consumes the ZIP, NSIS and `SHA256SUMS` assets. DMGs are
-manual-install artifacts.
-
-For each target, include the generated release notes in the update manifest.
-The About dialog reads release content from the manifest body.
-The update feed contains installers. Corresponding source is available from the
-GitHub release, and third-party materials are included in each installation.
+The mirror copies the published GitHub release body into `releases[].body`
+for each target.
+See the [manifest format](self-hosted-mirrors.md#manifest-request) for required
+fields and the [desktop updater guide](self-update.md) for source selection,
+channels and installer verification.
 
 Feed publication runs serially across workflow runs. Each target is updated
 individually. The uploader uses the global acceleration endpoint to read the
 current manifest from object storage, upload the assets and publish the merged
-manifest last. If publication fails, rerun `Publish mirror` or start it manually
-with `gh workflow run publish-mirror.yml --ref main -f tag=<tag>`. GitHub Release
-remains available independently of the feed. An existing manifest entry cannot
-be replaced with a different installer digest under the same version.
+manifest last. An existing version cannot change its installer digest.
+
+If the GitHub release is public but the feed upload failed, rerun
+`Publish mirror` or dispatch it with the published tag. Both paths skip
+uploads if a higher release tag exists.
+
+```sh
+gh workflow run publish-mirror.yml --ref main -f tag=v0.1.0
+```
+
+## Download redirects
+
+The [website](../website/assets/site.js) and the
+[setup Skill](../skills/ossia-setup/SKILL.md) use `/<target>/latest/<asset>`
+for installer downloads from the Ossia mirror. The
+[EdgeOne function](../scripts/release/edge-latest.js) reads `/<target>/index.json`
+and returns a 302 redirect to the latest stable installer.
+
+Publishing a new manifest updates the redirect automatically. Redeploy the
+function to EdgeOne only when its routes or logic change.
+
+## Website deployment
 
 Run `pnpm dev:website` for local development, `pnpm build:website` to build into
-`dist/website/`, and `pnpm preview:website` to preview the build. The website
-workflow builds once and publishes the same output to GitHub Pages and the Ossia
+`dist/website/`, and `pnpm preview:website` to preview the build.
+
+The [website workflow](../.github/workflows/pages.yml)
+runs on pushes to `main` that match its path filters or on manual dispatch.
+It builds once and publishes the same output to GitHub Pages and the Ossia
 object store. Mirror uploads use the existing `OSSIA_RELEASES_*` secrets and retain
-old objects. HTML and fixed-path assets are cached for 60 seconds; hashed assets
+old objects. HTML and fixed-path assets are cached for 60 seconds. Hashed assets
 are cached for one year with `immutable`. GitHub Pages controls its own cache
 headers. Run `Deploy website` manually to retry either deployment.
