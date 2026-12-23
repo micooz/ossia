@@ -4,6 +4,7 @@ import type { RefObject } from 'react';
 
 import { useI18n } from '../../i18n.tsx';
 import { useMinimapScroll } from '../hooks/useMinimapScroll.ts';
+import { useMinimapZoom } from '../hooks/useMinimapZoom.ts';
 import type { useScoreViewResources } from '../hooks/useScoreViewResources.ts';
 import { useVisibleScorePages } from '../hooks/useVisibleScorePages.ts';
 import type { Api } from '../utils/api.ts';
@@ -53,6 +54,7 @@ interface Props extends Resource {
   pagesRef: RefObject<HTMLDivElement | null>;
   pan: { x: number; y: number };
   zoom: number;
+  onZoom: (value: number) => void;
   panBy: (dx: number, dy: number) => void;
 }
 
@@ -67,6 +69,7 @@ export function ScoreMinimap({
   pagesRef,
   pan,
   zoom,
+  onZoom,
   panBy,
 }: Props) {
   const { t } = useI18n();
@@ -86,6 +89,13 @@ export function ScoreMinimap({
   const jumping = useRef(false);
   const browsing = useRef(false);
   const drag = useRef<ReturnType<typeof startMinimapGesture> | null>(null);
+
+  useMinimapZoom(panel, zoom, (value) => {
+    if (drag.current) return;
+    scroll.stop();
+    browsing.current = false;
+    onZoom(value);
+  });
 
   // Read page geometry only when layout changes. Panning moves all pages together.
   useLayoutEffect(() => {

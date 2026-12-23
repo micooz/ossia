@@ -138,6 +138,14 @@ test('comparison minimaps inherit the preference and navigate independently', as
     .last()
     .click({ position: { x: 10, y: 40 } });
   expect(await other.boundingBox()).toEqual(before);
+  const zooms = page.getByLabel('谱面缩放');
+  const initial = await zooms.first().innerText();
+  await page
+    .locator('.score-minimap')
+    .first()
+    .dispatchEvent('wheel', { ctrlKey: true, deltaY: -100 });
+  await expect(zooms.first()).not.toHaveText(initial);
+  await expect(zooms.last()).toHaveText(await zooms.first().innerText());
   await toggle(page);
   await expect(page.locator('.score-minimap')).toHaveCount(1);
   await page.getByRole('button', { name: '退出对比' }).click();

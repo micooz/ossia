@@ -196,7 +196,7 @@ export function ScoreView({
         viewportBounds.top,
     });
   };
-  const { viewport, dragging, modifierDown, pan, panBy, gesture } = useScoreViewport({
+  const { viewport, dragging, modifierDown, pan, panBy, zoomAtCenter, gesture } = useScoreViewport({
     zoomAnchors,
     zoom,
     onZoomChange,
@@ -719,6 +719,7 @@ export function ScoreView({
           pan={pan}
           zoom={zoom}
           panBy={panBy}
+          onZoom={zoomAtCenter}
           pagesRef={pagesRef}
         />
       )}

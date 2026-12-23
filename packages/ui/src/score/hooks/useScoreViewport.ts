@@ -10,6 +10,16 @@ const TRACKPAD_ZOOM_SENSITIVITY = 0.01;
 const WHEEL_LINE_HEIGHT = 16;
 const TAP_PAN_THRESHOLD = 4;
 
+/** Keep trackpad sensitivity and wheel steps consistent across both surfaces. */
+export function wheelZoom(zoom: number, event: WheelEvent) {
+  const direction = event.deltaY < 0 ? 1 : event.deltaY > 0 ? -1 : 0;
+  const largeStep = event.deltaMode !== 0 || Math.abs(event.deltaY) >= 24;
+  if (!direction) return zoom;
+  return largeStep
+    ? zoom * (direction > 0 ? WHEEL_ZOOM_FACTOR : 1 / WHEEL_ZOOM_FACTOR)
+    : zoom * Math.exp(-event.deltaY * TRACKPAD_ZOOM_SENSITIVITY);
+}
+
 interface Point {
   x: number;
   y: number;
@@ -219,12 +229,7 @@ export function useScoreViewport({
         }
         return;
       }
-      const direction = event.deltaY < 0 ? 1 : event.deltaY > 0 ? -1 : 0;
-      const largeStep = event.deltaMode !== 0 || Math.abs(event.deltaY) >= 24;
-      if (!direction) return;
-      const scaled = largeStep
-        ? zoomRef.current * (direction > 0 ? WHEEL_ZOOM_FACTOR : 1 / WHEEL_ZOOM_FACTOR)
-        : zoomRef.current * Math.exp(-event.deltaY * TRACKPAD_ZOOM_SENSITIVITY);
+      const scaled = wheelZoom(zoomRef.current, event);
       applyZoomAt(
         scaled,
         zoomOriginAt(event.clientX, event.clientY, event.target),
@@ -468,6 +473,14 @@ export function useScoreViewport({
     modifierDown,
     pan,
     panBy,
+    zoomAtCenter: (value: number) => {
+      const node = viewport.current;
+      if (!node || drawingActive?.current) return;
+      const rect = node.getBoundingClientRect();
+      const x = rect.left + rect.width / 2,
+        y = rect.top + rect.height / 2;
+      applyZoomAt(value, zoomOriginAt(x, y), x, y);
+    },
     gesture: {
       resetDirectPointers: () => {
         touchPointers.current.clear();

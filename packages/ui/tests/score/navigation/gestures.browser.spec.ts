@@ -356,7 +356,7 @@ test('floating controls change zoom with buttons and a menu', async ({ context, 
   await expect(zoom).toHaveText('200%');
 });
 
-test('pinch outside the canvas never zooms the document or scrolls the minimap', async ({
+test('pinch outside the canvas never zooms the document and keeps ordinary scrolling available', async ({
   page,
   context,
 }) => {
@@ -367,9 +367,7 @@ test('pinch outside the canvas never zooms the document or scrolls the minimap',
   await page.getByRole('button', { name: '横向' }).click();
   const map = page.locator('.score-minimap.horizontal');
   await expect(map).toBeVisible();
-  const before = await map.evaluate((el) => el.scrollLeft);
   for (const target of [
-    map,
     page.locator('.score-controls'),
     page.getByRole('button', { name: '乐谱设置' }),
   ]) {
@@ -394,7 +392,7 @@ test('pinch outside the canvas never zooms the document or scrolls the minimap',
       }),
     ).toEqual([false, false, false, false, true]);
   }
-  expect(await map.evaluate((el) => el.scrollLeft)).toBe(before);
+  const before = await map.evaluate((el) => el.scrollLeft);
   await expect(page.getByLabel('谱面缩放')).toHaveText('100%');
   await map.dispatchEvent('wheel', { deltaY: 80 });
   await expect.poll(() => map.evaluate((el) => el.scrollLeft)).toBeGreaterThan(before);
@@ -402,7 +400,7 @@ test('pinch outside the canvas never zooms the document or scrolls the minimap',
 
 test.describe('native touchscreen zoom', () => {
   test.use({ isMobile: true, hasTouch: true, viewport: { width: 390, height: 800 } });
-  test('a pinch on the minimap leaves browser scale unchanged and the canvas still zooms', async ({
+  test('pinching the minimap zooms the score and leaves browser scale unchanged', async ({
     page,
     context,
   }) => {
@@ -429,13 +427,65 @@ test.describe('native touchscreen zoom', () => {
     const host = page.locator('.page-host').first();
     const before = (await host.boundingBox())!;
     const frame = (await map.locator('.minimap-frame').boundingBox())!;
+
     await pinch(rect.x + rect.width / 2, frame.y + frame.height / 2);
-    expect(await scale()).toBe(initial);
-    expect(await host.boundingBox()).toEqual(before);
-    await pinch(120, 240);
     await expect
       .poll(async () => (await host.boundingBox())!.width)
       .toBeGreaterThan(before.width * 1.5);
+    await expect(page.getByLabel('谱面缩放')).toHaveText('220%');
+    expect(await scale()).toBe(initial);
+    const after = (await host.boundingBox())!;
+    await pinch(120, 240);
+    await expect.poll(async () => (await host.boundingBox())!.width).toBeGreaterThan(after.width);
     expect(await scale()).toBe(initial);
   });
+});
+
+test('modifier wheel and Safari pinch on the minimap zoom the score around the reading position', async ({
+  page,
+  context,
+}) => {
+  await mockScoreRuntime(context, { pageCount: 10 });
+  await page.goto('/scores?documentId=' + firstId);
+  await page.locator('.score-scroll').hover();
+  await page.getByRole('button', { name: '乐谱小地图' }).click();
+  const map = page.locator('.score-minimap');
+  const frame = map.locator('.minimap-frame');
+  const initial = (await frame.boundingBox())!;
+  const host = page.locator('.page-host').first();
+  const view = (await page.locator('.score-scroll').boundingBox())!;
+  const location = async () => {
+    const box = (await host.boundingBox())!;
+    return [
+      (view.x + view.width / 2 - box.x) / box.width,
+      (view.y + view.height / 2 - box.y) / box.height,
+    ];
+  };
+  const [x, y] = await location();
+  const zoom = page.getByLabel('谱面缩放');
+  const prevented = await map.evaluate(
+    (el) =>
+      !el.dispatchEvent(
+        new WheelEvent('wheel', { bubbles: true, cancelable: true, deltaY: -100, ctrlKey: true }),
+      ),
+  );
+  expect(prevented).toBe(true);
+  await expect(zoom).toHaveText('120%');
+  await expect.poll(async () => (await frame.boundingBox())!.width).toBeLessThan(initial.width);
+  await map.dispatchEvent('wheel', { metaKey: true, deltaY: 100 });
+  await expect(zoom).toHaveText('100%');
+  await map.evaluate((el) => {
+    for (const [type, scale] of [
+      ['gesturestart', 1],
+      ['gesturechange', 1.5],
+      ['gestureend', 1.5],
+    ] as const)
+      el.dispatchEvent(
+        Object.assign(new Event(type, { bubbles: true, cancelable: true }), { scale }),
+      );
+  });
+  await expect(zoom).toHaveText('150%');
+  const [afterX, afterY] = await location();
+  expect(afterX).toBeCloseTo(x!, 3);
+  expect(afterY).toBeCloseTo(y!, 3);
 });
