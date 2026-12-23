@@ -63,9 +63,10 @@ impl Score {
         let Notation {
             metadata,
             contexts,
-            events,
+            mut events,
             scale,
         } = notation;
+        crate::marks::resolve_spacer_ornaments(&contexts, &mut events)?;
         let at_end = events
             .iter()
             .filter(|e| e.kind == "end")

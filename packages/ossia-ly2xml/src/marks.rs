@@ -1,9 +1,8 @@
-use crate::events::{Event, RawSound, Tick};
+use crate::events::{Context, Event, Id, RawSound, Tick};
 use crate::notes::Voice;
 use crate::write::Xml;
 use crate::{invalid_events, Result};
-use std::collections::BTreeSet;
-use std::collections::HashMap;
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub(super) enum Mark {
@@ -57,6 +56,66 @@ impl Mark {
     pub fn finger(value: &str) -> Result<Self> {
         Ok(Self::Finger(value.parse().map_err(|_| invalid_events())?))
     }
+}
+
+#[derive(serde::Deserialize)]
+pub(super) struct RawArticulation(pub String, #[serde(default)] pub i8);
+
+// An ornament on a spacer may be printed over another voice. Resolve only
+// a single head on the same staff, accounting for cross-staff voices.
+pub(super) fn resolve_spacer_ornaments(
+    contexts: &BTreeMap<Id, Context>,
+    events: &mut [Event],
+) -> Result<()> {
+    let mut skips = HashSet::new();
+    let mut changes = BTreeMap::new();
+    for event in events.iter() {
+        match event.kind.as_str() {
+            "skip" if event.grace == 0 => {
+                skips.insert((event.id, event.time));
+            }
+            "voice-staff" => {
+                let (target,): (Id,) = event.fields()?;
+                changes.insert((event.id, event.time, event.grace), target);
+            }
+            _ => {}
+        }
+    }
+    let staff = |e: &Event| {
+        changes
+            .range((e.id, Tick::MIN, Tick::MIN)..=(e.id, e.time, 0))
+            .next_back()
+            .map_or_else(|| contexts[&e.id].parent, |(_, &id)| id)
+    };
+    let mut pending = Vec::new();
+    let mut owners = HashMap::new();
+    for (index, e) in events.iter().enumerate() {
+        if e.kind == "articulation-event" && e.grace == 0 && skips.contains(&(e.id, e.time)) {
+            let RawArticulation(name, placement) = e.fields()?;
+            if matches!(
+                Mark::articulation(&name, placement),
+                Some(Mark::Ornament(_))
+            ) {
+                let key = (staff(e), e.time);
+                owners.insert(key, Vec::new());
+                pending.push((index, key));
+            }
+        }
+    }
+    if pending.is_empty() {
+        return Ok(());
+    }
+    for e in events.iter().filter(|e| e.kind == "note" && e.grace == 0) {
+        if let Some(heads) = owners.get_mut(&(staff(e), e.time)) {
+            heads.push(e.id);
+        }
+    }
+    for (index, key) in pending {
+        if let [voice] = owners[&key].as_slice() {
+            events[index].id = *voice;
+        }
+    }
+    Ok(())
 }
 
 pub(super) fn write_marks(xml: &mut Xml, marks: BTreeSet<Mark>) -> Result<()> {

@@ -73,3 +73,29 @@ fn restarting_a_trill_closes_the_previous_line_before_the_last_single_note_trill
         ["stop", "start", "stop"]
     );
 }
+
+#[test]
+fn ornament_on_a_spacer_follows_the_only_simultaneous_head_on_its_staff() {
+    let rows = [
+        json!(["context", 4, 2, "Voice", ""]),
+        json!(["context", 5, 1, "Staff", ""]),
+        json!(["context", 6, 5, "Voice", ""]),
+        event("skip", 4, [0, 1], json!([[[1, 1], 0, 0]])),
+        event("articulation-event", 4, [0, 1], json!(["trill", 1])),
+        note(3, [0, 1], 6, [1, 1], 0),
+        note(6, [0, 1], 0, [1, 1], 0),
+    ];
+    let data = xml(rows.clone(), [1, 1]);
+    let doc = Document::parse(&data).unwrap();
+    let notes = nodes(doc.root(), "note");
+    assert_eq!(nodes(notes[0], "trill-mark").len(), 1);
+    assert!(nodes(notes[1], "trill-mark").is_empty());
+
+    let mut chord = rows.to_vec();
+    chord.push(note(3, [0, 1], 4, [1, 1], 0));
+    let report = convert("", &stream(chord, [1, 1]), ExportOptions::default()).unwrap();
+    assert_eq!(report.warnings.len(), 1);
+    assert!(!String::from_utf8(report.musicxml)
+        .unwrap()
+        .contains("trill-mark"));
+}

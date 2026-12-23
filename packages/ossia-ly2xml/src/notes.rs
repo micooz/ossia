@@ -3,7 +3,7 @@ use super::events::{
 };
 use super::tablature::{positions, TabPosition};
 use super::{invalid_events, Result};
-use crate::marks::{add_articulation, Mark};
+use crate::marks::{add_articulation, Mark, RawArticulation};
 use crate::slurs::Slurs;
 use std::collections::{BTreeMap, HashMap};
 
@@ -29,9 +29,6 @@ pub(super) struct Lyric {
 
 #[derive(serde::Deserialize)]
 struct RawSlur(i8, String, #[serde(default)] i8);
-
-#[derive(serde::Deserialize)]
-struct RawArticulation(String, #[serde(default)] i8);
 
 #[derive(Debug)]
 pub(super) struct Note {
