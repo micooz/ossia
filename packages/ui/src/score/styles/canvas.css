@@ -48,7 +48,7 @@
   inset: -55% 0;
   opacity: 1;
   mix-blend-mode: multiply;
-  filter: blur(calc(var(--edit-glow-size) * 0.55)) saturate(1.45);
+  filter: blur(calc(var(--edit-glow-size) * 0.55));
 }
 .agent-edit-measure .agent-edit-frame-ring {
   padding: max(1.5px, var(--edit-glow-size));
@@ -57,12 +57,11 @@
 .agent-edit-measure .agent-edit-frame-ring::before {
   background: conic-gradient(
     from var(--agent-edit-angle),
-    #7654db,
-    #6585ed,
-    #53b6d0,
-    #6281df,
-    #9164d6,
-    #7654db
+    #d99008,
+    var(--accent),
+    #ffe28a,
+    var(--accent),
+    #d99008
   );
 }
 .agent-edit-measure .agent-edit-frame-ring::after {
