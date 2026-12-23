@@ -6,8 +6,10 @@ use std::ops::Range;
 
 mod folded;
 mod order;
+mod practice;
 mod sections;
 pub(super) use folded::{expand, tick_runs};
+pub(super) use practice::practice_grid;
 
 /// Link source offsets to written bars without requiring bar checks in each voice.
 /// Grace events borrow time from the surrounding notes and cannot define a bar.

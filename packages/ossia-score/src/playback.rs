@@ -269,13 +269,16 @@ fn build_timeline(
         muted_notes,
         ..
     } = build;
-    let mut beats = timing::beats(
-        &timeline.times,
-        midi,
-        ppqn,
-        timeline.pickup,
-        &timeline.fermatas,
-    );
+    let practice_times;
+    let beat_times = if timeline.times.is_empty() {
+        (systems, practice_times) =
+            repeats::practice_grid(index, layout, pages, midi, ppqn, timeline.visits.as_ref())
+                .unwrap_or_default();
+        &practice_times
+    } else {
+        &timeline.times
+    };
+    let mut beats = timing::beats(beat_times, midi, ppqn, timeline.pickup, &timeline.fermatas);
     notes.retain(|(note, tick, track, channel, _)| {
         !muted_notes.iter().any(|muted| {
             note.pitch == muted.pitch

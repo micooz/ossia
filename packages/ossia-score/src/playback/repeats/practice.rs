@@ -1,0 +1,159 @@
+use super::{engraved, seconds_at, MeasureTime, Visits};
+use crate::{MidiFile, ScoreIndex, ScoreLayout};
+use ossia_types::{GeometryPage, PlaybackSystemSpan};
+use std::collections::HashMap;
+
+/// Anchor barlines to rhythmic objects in the same printed column. A change of
+/// clef or key can occupy an empty column without advancing musical time.
+fn printed_bars(
+    index: &ScoreIndex,
+    layout: &ScoreLayout,
+    pages: &[GeometryPage],
+    ppqn: u64,
+) -> Option<Vec<(u64, PlaybackSystemSpan)>> {
+    let origin = engraved::midi_origin(index, layout, ppqn);
+    let mut bars = Vec::new();
+    let jianpu = crate::is_jianpu_source(index.source());
+    for page in &layout.pages {
+        let geometry = pages.iter().find(|p| p.page == page.page)?;
+        let systems: HashMap<_, _> = geometry
+            .elements
+            .iter()
+            .filter(|e| {
+                matches!(
+                    e.region.element_kind.as_deref(),
+                    Some("NoteHead" | "TabNoteHead" | "Rest" | "MultiMeasureRest")
+                )
+            })
+            .flat_map(|e| e.graphic_ids.iter().map(move |id| (id, e.system_index)))
+            .collect();
+        let events = page
+            .objects
+            .iter()
+            .filter_map(|object| {
+                if object.hit_only || object.note.as_ref().is_some_and(|n| n.grace_numerator != 0) {
+                    return None;
+                }
+                let system = (*systems.get(object.graphic_id.as_ref()?)?)?;
+                let time = object.timing?;
+                let tick = engraved::moment_ticks(time.numerator.into(), time.denominator, ppqn)?
+                    .checked_add(origin)?;
+                Some((system, object.bbox.center().0, tick))
+            })
+            .collect::<Vec<_>>();
+        let padding = if jianpu { 0. } else { 1.2 * page.staff_space };
+        for col in layout.columns.iter().filter(|c| c.page == page.page) {
+            let Some(&(_, x, tick)) = events
+                .iter()
+                .filter(|(system, x, _)| *system == col.system_index && *x >= col.x0 && *x < col.x1)
+                .min_by(|a, b| a.2.cmp(&b.2).then_with(|| a.1.total_cmp(&b.1)))
+            else {
+                continue;
+            };
+            if bars.last().is_some_and(|(prev, _)| *prev >= tick) {
+                return None;
+            }
+            let system = page.systems.get(col.system_index)?;
+            let measure = u32::try_from(bars.len() + 1).ok()?;
+            bars.push((
+                tick,
+                PlaybackSystemSpan {
+                    page: page.page,
+                    system_index: col.system_index,
+                    measure_start: measure,
+                    measure_end: measure,
+                    repeat_passes: None,
+                    start_seconds: 0.,
+                    end_seconds: 0.,
+                    x0: x,
+                    x1: col.x1,
+                    y0: system.top - padding,
+                    y1: system.bot + padding,
+                },
+            ));
+        }
+    }
+    if bars.first()?.0 != origin {
+        return None;
+    }
+    bars[0].0 = 0;
+    Some(bars)
+}
+
+/// Project printed bars through verified repeat visits, including separate endings.
+/// Never split a loop at an unverified mid-bar jump.
+pub(in crate::playback) fn practice_grid(
+    index: &ScoreIndex,
+    layout: &ScoreLayout,
+    pages: &[GeometryPage],
+    midi: &MidiFile,
+    ppqn: u64,
+    visits: Option<&Visits>,
+) -> Option<(Vec<PlaybackSystemSpan>, Vec<MeasureTime>)> {
+    if visits.is_none() && index.source().contains(r"\repeat") {
+        return None;
+    }
+    let bars = printed_bars(index, layout, pages, ppqn)?;
+    let performed = if let Some(visits) = visits {
+        let mut result = Vec::new();
+        let mut boundaries = visits
+            .plan
+            .printed
+            .iter()
+            .map(|r| bars.binary_search_by_key(&r.start, |b| b.0).ok())
+            .collect::<Option<Vec<_>>>()?;
+        boundaries.push(bars.len());
+        for (visit, start) in visits.plan.order.iter().zip(&visits.starts) {
+            let section = &visits.plan.printed[visit.bar];
+            let mut passes = visit.passes.clone();
+            for pass in &mut passes {
+                let first = *boundaries.get(pass.start_measure.checked_sub(1)? as usize)?;
+                pass.start_measure = bars.get(first)?.1.measure_start;
+            }
+            let section_bars = &bars[boundaries[visit.bar]..boundaries[visit.bar + 1]];
+            if result.len().checked_add(section_bars.len())? > 65_536 {
+                return None;
+            }
+            for (tick, span) in section_bars {
+                let mut span = span.clone();
+                span.repeat_passes = (!passes.is_empty()).then(|| passes.clone());
+                result.push((start.checked_add(tick.checked_sub(section.start)?)?, span));
+            }
+        }
+        result
+    } else {
+        bars
+    };
+    let mut spans = Vec::new();
+    let mut times = Vec::new();
+    for (i, (start, span)) in performed.iter().enumerate() {
+        let end = performed.get(i + 1).map_or(midi.end_tick, |b| b.0);
+        if end <= *start {
+            return None;
+        }
+        let mut span = span.clone();
+        span.start_seconds = seconds_at(*start, ppqn, midi);
+        span.end_seconds = seconds_at(end, ppqn, midi);
+        // An invisible barline can change the meter inside one selectable column.
+        let mut tick = *start;
+        while tick < end {
+            let next = midi.time_signatures.partition_point(|s| s.tick <= tick);
+            let signature = next.checked_sub(1)?;
+            let stop = midi
+                .time_signatures
+                .get(next)
+                .map_or(end, |s| end.min(s.tick));
+            times.push(MeasureTime {
+                start_tick: tick,
+                end_tick: stop,
+                signature,
+                measure: span.measure_start,
+                start_seconds: seconds_at(tick, ppqn, midi),
+                end_seconds: seconds_at(stop, ppqn, midi),
+            });
+            tick = stop;
+        }
+        spans.push(span);
+    }
+    Some((spans, times))
+}

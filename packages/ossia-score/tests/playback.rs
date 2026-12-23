@@ -1580,3 +1580,49 @@ fn unfolded_sections_follow_engraved_ticks_without_a_measure_grid() {
         assert_eq!(group.pitches, [note.pitch]);
     }
 }
+
+#[test]
+fn engraved_bars_keep_loop_visits_and_beats_through_an_irregular_meter_change() {
+    let source = r"music = { \repeat volta 2 { c'4 d'4 e'4 f'4 } g'4 a'4 \time 2/4 b'4 c''4 } \score { \new Staff \music }";
+    let playback = two_bar_fixture(source, &[0, 0, 1], |midi| {
+        midi.time_signatures.push(MidiTimeSignature {
+            tick: 4800,
+            numerator: 2,
+            denominator: 4,
+        });
+    });
+    assert_eq!(
+        playback
+            .systems
+            .iter()
+            .map(|s| (s.measure_start, s.start_seconds, s.end_seconds))
+            .collect::<Vec<_>>(),
+        [(1, 0., 2.), (1, 2., 4.), (2, 4., 6.)]
+    );
+    assert_eq!(
+        playback.systems[1].repeat_passes.as_ref().unwrap()[0].pass,
+        2
+    );
+    let beats = playback.beats.unwrap();
+    assert_eq!(beats.len(), 12);
+    assert_eq!(
+        (beats[10].start_seconds, beats[10].count, beats[10].index),
+        (5., 2, 0)
+    );
+}
+
+#[test]
+fn plain_engraved_bars_keep_loop_bounds_when_the_last_meter_is_short() {
+    let source =
+        r"music = { c'4 d'4 e'4 f'4 | g'4 a'4 b'4 \time 3/4 c''4 } \score { \new Staff \music }";
+    let playback = two_bar_fixture(source, &[0, 1], |midi| {
+        midi.time_signatures.push(MidiTimeSignature {
+            tick: 3360,
+            numerator: 3,
+            denominator: 4,
+        });
+    });
+    assert_eq!(playback.systems.len(), 2);
+    assert_eq!(playback.systems[1].end_seconds, 4.);
+    assert_eq!(playback.beats.unwrap().len(), 8);
+}
