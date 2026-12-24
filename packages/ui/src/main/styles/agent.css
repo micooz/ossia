@@ -259,6 +259,16 @@
   height: 14px;
 }
 
+.agent-details:not([open]) summary svg {
+  transform: rotate(-90deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .agent-details summary svg {
+    transition: transform 150ms ease;
+  }
+}
+
 .agent-details-card {
   overflow: hidden;
   border: 1px solid var(--line);

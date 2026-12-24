@@ -135,6 +135,22 @@ test('an older refresh cannot overwrite a completed Agent change', async ({ page
   await expect(page.getByRole('button', { name: '安装 Codex 插件' })).toBeVisible();
 });
 
+test('connection details chevron follows the disclosure state', async ({ page }) => {
+  await mockManagement(page);
+  await page.goto('/main.html');
+  const summary = page.locator('.agent-details summary');
+  const icon = summary.locator('svg');
+  const card = page.locator('.agent-details-card');
+  await expect(card).toBeVisible();
+  await expect(icon).toHaveCSS('transform', 'none');
+  await summary.click();
+  await expect(card).toBeHidden();
+  await expect(icon).toHaveCSS('transform', 'matrix(0, -1, 1, 0, 0, 0)');
+  await summary.press('Enter');
+  await expect(card).toBeVisible();
+  await expect(icon).toHaveCSS('transform', 'none');
+});
+
 test('agent detail states show all conflicts in a tooltip', async ({ page }) => {
   await mockManagement(page, {
     antigravityConflict: true,
