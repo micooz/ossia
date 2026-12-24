@@ -80,7 +80,13 @@ fn claude_combines_hosts_and_adds_new_host_on_sync() {
         .find(|a| a.id == "claude")
         .unwrap();
     assert_eq!(group.state, AgentState::Broken);
+    assert!(group.managed && group.installed && !group.enabled);
+    assert!(group.error.is_none());
     assert_eq!(group.hosts.len(), 2);
+    assert_eq!(group.hosts[0].name, "Claude Desktop");
+    assert!(group.hosts[0].error.is_none());
+    assert_eq!(group.hosts[1].name, "Claude Code");
+    assert!(group.hosts[1].error.is_some());
     assert_eq!(group.name, "Claude");
     assert_eq!(
         group

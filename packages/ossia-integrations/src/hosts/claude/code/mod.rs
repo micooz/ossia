@@ -20,9 +20,6 @@ const PLUGIN_ID: &str = "ossia@ossia-claude";
 pub(crate) struct ClaudeCode;
 
 impl AgentAdapter for ClaudeCode {
-    fn includes_future_hosts(&self) -> bool {
-        true
-    }
     fn id(&self) -> &str {
         super::GROUP.id
     }

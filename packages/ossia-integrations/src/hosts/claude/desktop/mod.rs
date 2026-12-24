@@ -52,9 +52,6 @@ fn app_version(executable: &Path) -> Option<String> {
 }
 
 impl AgentAdapter for ClaudeDesktop {
-    fn includes_future_hosts(&self) -> bool {
-        true
-    }
     fn id(&self) -> &str {
         super::GROUP.id
     }

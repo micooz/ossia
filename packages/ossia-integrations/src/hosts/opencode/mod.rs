@@ -246,6 +246,10 @@ impl Installation {
 }
 
 impl OpenCode {
+    fn clients(&self) -> &[Client] {
+        self.clients.get().map(Vec::as_slice).unwrap_or_default()
+    }
+
     fn load(
         &self,
         ctx: &AgentContext,
@@ -316,8 +320,8 @@ impl AgentAdapter for OpenCode {
         }))
     }
 
-    fn clients(&self) -> &[Client] {
-        self.clients.get().map(Vec::as_slice).unwrap_or_default()
+    fn client_policy(&self) -> ClientPolicy<'_> {
+        ClientPolicy::Shared(self.clients())
     }
 
     fn config_path(&self, ctx: &AgentContext) -> PathBuf {

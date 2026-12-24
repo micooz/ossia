@@ -47,7 +47,7 @@ impl Integrator {
             let profiles = agents
                 .extract_if(.., |a| a.id == group.id)
                 .collect::<Vec<_>>();
-            agents.extend((group.aggregate)(&profiles, &loaded.store));
+            agents.extend(group.aggregate(&profiles, &loaded.store));
         }
         agents
     }
@@ -190,7 +190,7 @@ impl Integrator {
                 })
                 .collect(),
         };
-        adapter.present(
+        adapter.client_policy().present(
             &mut agent,
             loaded
                 .store

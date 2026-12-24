@@ -3,20 +3,21 @@ use crate::agent::Client;
 
 #[derive(Default)]
 pub(super) struct Installation {
-    pub clients: Vec<Client>,
-    // One root per client for display, deduplicated when planning writes.
-    pub roots: Vec<PathBuf>,
+    pub clients: Vec<ConfiguredClient>,
 }
 
 impl Installation {
     pub fn detected(&self) -> Option<DetectedAgent> {
-        let first = self.clients.first()?;
+        let ConfiguredClient {
+            client: first,
+            root,
+        } = self.clients.first()?;
         Some(DetectedAgent {
             executable: first.executable.clone(),
             command: first.executable.clone(),
             command_args: vec![],
             version: first.version.clone(),
-            config_root: self.roots[0].clone(),
+            config_root: root.clone(),
             profile: "default",
             env: Default::default(),
         })
@@ -116,16 +117,20 @@ pub(super) fn scan(
     let mut found = Installation::default();
     let default = home.join(".qoder");
     if let Some(client) = desktop(home) {
-        found.clients.push(client);
-        found.roots.push(absolute_path(&default, "Qoder Desktop")?);
+        found.clients.push(ConfiguredClient {
+            client,
+            root: absolute_path(&default, "Qoder Desktop")?,
+        });
     }
     if let Some(client) = cli(home, resolver)? {
         let root = std::env::var_os("QODER_CONFIG_DIR")
             .filter(|v| !v.is_empty())
             .map(PathBuf::from)
             .unwrap_or(default);
-        found.clients.push(client);
-        found.roots.push(absolute_path(&root, "QODER_CONFIG_DIR")?);
+        found.clients.push(ConfiguredClient {
+            client,
+            root: absolute_path(&root, "QODER_CONFIG_DIR")?,
+        });
     }
     Ok(found)
 }

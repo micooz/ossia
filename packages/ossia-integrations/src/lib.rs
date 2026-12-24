@@ -1,4 +1,5 @@
 mod agent;
+mod aggregation;
 mod command;
 mod discovery;
 mod environment;
@@ -19,6 +20,7 @@ pub use record::{ManagedEntry, ManagedRecord, TEMPLATE_VERSION};
 use resources::{Resource, ResourceSource};
 
 use agent::{AgentAdapter, AgentContext, AgentInspection};
+use aggregation::ClientPolicy;
 use files::*;
 use ossia_types::*;
 use std::{

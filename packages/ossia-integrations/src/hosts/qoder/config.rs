@@ -75,8 +75,8 @@ pub(super) struct Plan {
 }
 
 impl Plan {
-    pub fn load(
-        roots: &[PathBuf],
+    pub fn load<'a>(
+        roots: impl Iterator<Item = &'a Path>,
         previous: Option<&ManagedRecord>,
         removing: bool,
     ) -> Result<Self, AppError> {
@@ -87,11 +87,8 @@ impl Plan {
         let entries = previous.map_or(&[][..], |r| &r.entries[..]);
         let mut paths = Vec::new();
         if !removing {
-            for (index, root) in roots.iter().enumerate() {
-                if roots[..index].contains(root) {
-                    continue;
-                }
-                paths.push((root.join("settings.json"), true));
+            for root in roots {
+                paths.push((root.join(CONFIG_FILE), true));
                 paths.push((root.join("skills/ossia/SKILL.md"), false));
             }
         } else {

@@ -1,12 +1,12 @@
 use crate::agent::AgentAdapter;
 use crate::hosts::{antigravity, claude, codex, dsh, opencode, pi, qoder, workbuddy};
-use crate::{record, AgentIntegration, HostPaths};
+use crate::HostPaths;
 
 /// A single switch controlling independently installed and recorded profiles.
 pub(crate) struct ProfileGroup {
     pub id: &'static str,
     pub profiles: fn() -> Vec<Box<dyn AgentAdapter>>,
-    pub aggregate: fn(&[AgentIntegration], &record::ManagedStore) -> Option<AgentIntegration>,
+    pub client_name: fn(&str) -> &'static str,
 }
 
 pub(crate) const GROUPS: &[ProfileGroup] = &[claude::GROUP];

@@ -45,14 +45,15 @@ impl Integrator {
         let mut persisted = false;
         for id in &change.agent_ids {
             let matching = registry::matching(&adapters, id);
-            if matching.is_empty() {
+            let Some(first) = matching.first() else {
                 problems.push(AgentProblem {
                     agent_id: id.clone(),
                     message: "unknown Agent".into(),
                 });
                 continue;
-            }
-            if registry::is_group(id) {
+            };
+            let policy = first.client_policy();
+            if policy.independent() {
                 store.enabled_groups.retain(|group| group != id);
                 if change.enabled {
                     store.enabled_groups.push(id.clone());
@@ -71,7 +72,7 @@ impl Integrator {
                     continue;
                 }
                 let Some(detected) = detection? else {
-                    if registry::is_group(id) && (change.enabled || previous.is_none()) {
+                    if policy.independent() && (change.enabled || previous.is_none()) {
                         continue;
                     }
                     problems.push(AgentProblem {
@@ -114,7 +115,7 @@ impl Integrator {
                 } else {
                     Ok(())
                 };
-                if registry::is_group(id) || (adapter.includes_future_hosts() && result.is_ok()) {
+                if policy.independent() || (policy.auto_connect() && result.is_ok()) {
                     match &result {
                         Ok(()) => {
                             store.group_problems.remove(&management_id);
@@ -169,16 +170,16 @@ impl Integrator {
             let adapters = registry::adapters(&self.paths);
             let mut pending = transaction::FileTransaction::default();
             for current in store.records.values_mut() {
-                if registry::is_group(&current.agent_id)
-                    && !store.enabled_groups.contains(&current.agent_id)
-                {
-                    continue;
-                }
                 let Some(adapter) =
                     registry::find_profile(&adapters, &current.agent_id, &current.profile)
                 else {
                     continue;
                 };
+                if adapter.client_policy().independent()
+                    && !store.enabled_groups.contains(&current.agent_id)
+                {
+                    continue;
+                }
                 let Ok(Some(detected)) = adapter.detect_with_env(&self.paths, &environment) else {
                     continue;
                 };
@@ -193,7 +194,7 @@ impl Integrator {
                         current.executable = self.executable.to_string_lossy().into_owned();
                         current.shared_root = self.shared_root.to_string_lossy().into_owned();
                     }
-                    Err(error) if adapter.includes_future_hosts() => {
+                    Err(error) if adapter.client_policy().auto_connect() => {
                         store.group_problems.insert(
                             current.management_id.clone(),
                             normalize_path(&error.message),

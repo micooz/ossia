@@ -54,8 +54,8 @@ impl AgentAdapter for Antigravity {
             self.clients.get_or_init(|| hosts(paths, resolver)),
         ))
     }
-    fn clients(&self) -> &[Host] {
-        self.clients.get().map(Vec::as_slice).unwrap_or_default()
+    fn client_policy(&self) -> ClientPolicy<'_> {
+        ClientPolicy::Shared(self.clients.get().map(Vec::as_slice).unwrap_or_default())
     }
 
     fn config_path(&self, ctx: &AgentContext) -> PathBuf {

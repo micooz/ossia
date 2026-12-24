@@ -2,8 +2,11 @@ mod config;
 mod detect;
 
 use crate::*;
+use aggregation::ConfiguredClient;
 use config::Plan;
 use std::sync::OnceLock;
+
+const CONFIG_FILE: &str = "settings.json";
 
 #[cfg(test)]
 #[path = "../../../tests/hosts/qoder/mod.rs"]
@@ -17,7 +20,9 @@ pub(crate) struct Qoder {
 impl Qoder {
     fn plan(&self, previous: Option<&ManagedRecord>, remove: bool) -> Result<Plan, AppError> {
         Plan::load(
-            &self.installation.get().expect("detected Qoder").roots,
+            ConfiguredClient::unique_roots(
+                &self.installation.get().expect("detected Qoder").clients,
+            ),
             previous,
             remove,
         )
@@ -25,8 +30,12 @@ impl Qoder {
 }
 
 impl AgentAdapter for Qoder {
-    fn includes_future_hosts(&self) -> bool {
-        true
+    fn client_policy(&self) -> ClientPolicy<'_> {
+        let installation = self.installation.get();
+        ClientPolicy::Multiple {
+            clients: installation.map_or(&[], |v| &v.clients),
+            config_file: CONFIG_FILE,
+        }
     }
     fn id(&self) -> &str {
         "qoder"
@@ -64,43 +73,8 @@ impl AgentAdapter for Qoder {
         }
         Ok(self.installation.get().unwrap().detected())
     }
-    fn present(&self, agent: &mut AgentIntegration, problem: Option<&str>) {
-        let Some(installation) = self.installation.get() else {
-            return;
-        };
-        // A failed sync is recoverable. Top-level errors offer to forget ownership.
-        if problem.is_some() && agent.state == AgentState::Installed {
-            agent.state = AgentState::Broken;
-            agent.enabled = false;
-        }
-        let error = agent.error.as_deref().or_else(|| {
-            if agent.state == AgentState::Broken {
-                problem
-            } else {
-                None
-            }
-        });
-        if let [client] = installation.clients.as_slice() {
-            agent.name = client.name.into();
-        }
-        agent.hosts = installation
-            .clients
-            .iter()
-            .zip(&installation.roots)
-            .map(|(host, root)| {
-                host.detail(
-                    agent,
-                    path_text(root.join("settings.json")),
-                    error.map(str::to_owned),
-                )
-            })
-            .collect();
-        if !agent.hosts.is_empty() {
-            agent.reload_hint = None;
-        }
-    }
     fn config_path(&self, ctx: &AgentContext) -> PathBuf {
-        ctx.detected.config_root.join("settings.json")
+        ctx.detected.config_root.join(CONFIG_FILE)
     }
     fn status(
         &self,

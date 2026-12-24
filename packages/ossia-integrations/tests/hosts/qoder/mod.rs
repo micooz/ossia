@@ -8,13 +8,15 @@ fn adapter(roots: &[&Path]) -> Qoder {
         clients: roots
             .iter()
             .enumerate()
-            .map(|(i, root)| Client {
-                name: if i == 0 { "Qoder Desktop" } else { "Qoder CLI" },
-                executable: root.join("Qoder"),
-                version: "1.0".into(),
+            .map(|(i, root)| ConfiguredClient {
+                root: root.to_path_buf(),
+                client: Client {
+                    name: if i == 0 { "Qoder Desktop" } else { "Qoder CLI" },
+                    executable: root.join("Qoder"),
+                    version: "1.0".into(),
+                },
             })
             .collect(),
-        roots: roots.iter().map(|p| p.to_path_buf()).collect(),
     };
     Qoder {
         installation: OnceLock::from(installation),
@@ -166,7 +168,7 @@ fn discovery_preserves_independent_paths_and_reports_sync_errors_without_forgett
         .unwrap();
     let loaded = record::load(host.home()).unwrap();
     assert!(loaded.store.enabled_groups.is_empty());
-    assert!(q.includes_future_hosts());
+    assert!(q.client_policy().auto_connect());
     let agents = host.inspect_agents(&command::AgentEnvironment::new(), &loaded, &[&q], false);
     assert_eq!(agents.len(), 1);
     let agent = &agents[0];
@@ -178,4 +180,31 @@ fn discovery_preserves_independent_paths_and_reports_sync_errors_without_forgett
         assert_eq!(client.state, AgentState::Broken);
         assert_eq!(client.error.as_deref(), Some("sync failed"));
     }
+}
+
+#[test]
+fn shared_root_keeps_two_clients_and_one_set_of_managed_entries() {
+    let tmp = tempfile::tempdir().unwrap();
+    let root = tmp.path();
+    let q = adapter(&[root, root]);
+    let host = fixture(root);
+    let detected = q.detect(host.paths()).unwrap();
+    let ctx = AgentContext::new(&host, &detected);
+    let entries = q.install(&ctx, None, false).unwrap();
+    assert_eq!(entries.len(), 2);
+    let mut store = record::ManagedStore::default();
+    let current = managed(entries);
+    store.records.insert(current.management_id.clone(), current);
+    ctx.files
+        .finish(record::write(host.home(), &store))
+        .unwrap();
+    let loaded = record::load(host.home()).unwrap();
+    let agents = host.inspect_agents(&command::AgentEnvironment::new(), &loaded, &[&q], false);
+    assert_eq!(agents.len(), 1);
+    let agent = &agents[0];
+    assert!(agent.enabled && agent.managed);
+    assert_eq!(agent.hosts.len(), 2);
+    assert_eq!(agent.hosts[0].config_path, agent.hosts[1].config_path);
+    assert_eq!(agent.hosts[0].name, "Qoder Desktop");
+    assert_eq!(agent.hosts[1].name, "Qoder CLI");
 }

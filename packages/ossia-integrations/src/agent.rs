@@ -86,16 +86,12 @@ pub(crate) trait AgentAdapter: Sync {
     ) -> Result<Option<DetectedAgent>, AppError> {
         Ok(self.detect(paths))
     }
-    /// Attach per-client details for hosts sharing one installation.
-    fn clients(&self) -> &[Client] {
-        &[]
-    }
-    fn present(&self, agent: &mut AgentIntegration, _problem: Option<&str>) {
-        present_hosts(agent, self.clients());
-    }
-    /// Whether a subsequent sync can connect a newly discovered client.
-    fn includes_future_hosts(&self) -> bool {
-        false
+    fn client_policy(&self) -> ClientPolicy<'_> {
+        if registry::is_group(self.id()) {
+            ClientPolicy::Independent
+        } else {
+            ClientPolicy::Single
+        }
     }
     fn default_config_root(&self, _paths: &HostPaths) -> String {
         String::new()
@@ -130,39 +126,4 @@ pub(crate) struct Client {
     pub(crate) name: &'static str,
     pub(crate) executable: PathBuf,
     pub(crate) version: String,
-}
-
-pub(crate) fn present_hosts(agent: &mut AgentIntegration, hosts: &[Client]) {
-    if let [host] = hosts {
-        agent.name = host.name.into();
-    }
-    agent.hosts = hosts
-        .iter()
-        .map(|host| host.detail(agent, agent.config_path.clone(), agent.error.clone()))
-        .collect();
-    if !agent.hosts.is_empty() {
-        agent.reload_hint = None;
-    }
-}
-
-impl Client {
-    pub fn detail(
-        &self,
-        agent: &AgentIntegration,
-        config_path: String,
-        error: Option<String>,
-    ) -> AgentHost {
-        AgentHost {
-            name: self.name.into(),
-            error,
-            method: agent.method,
-            state: agent.state,
-            version: (!self.version.is_empty()).then(|| self.version.clone()),
-            config_path,
-            reload_hint: Some(AgentNotice::RestartSession {
-                agent: self.name.into(),
-            }),
-            conflicts: agent.conflicts.clone(),
-        }
-    }
 }

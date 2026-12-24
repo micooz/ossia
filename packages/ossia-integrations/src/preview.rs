@@ -85,7 +85,7 @@ impl Integrator {
                     .collect(),
             })
             .collect();
-        let includes_future_hosts = matching.iter().any(|a| a.includes_future_hosts());
+        let includes_future_hosts = matching.iter().any(|a| a.client_policy().auto_connect());
         let requires_confirmation = includes_future_hosts
             || affected_hosts.len() > 1
             || !legacy_cleanup.is_empty()
