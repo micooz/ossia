@@ -51,18 +51,19 @@ jobs:
           key: ${{ runner.os }}-aarch64-apple-darwin-cargo-${{ hashFiles('**/Cargo.lock') }}
       - run: pnpm install --frozen-lockfile
       - name: Verify macOS disk image detach and compression
-        run: pnpm exec vp test tests/scripts/platform/macos
-      - run: pnpm build:ui
-      - run: cargo clippy --workspace --all-targets -- -D warnings
-      - run: cargo test --workspace --exclude ossia-score --exclude ossia-types --exclude ossia-api --lib --bins --tests -- --test-threads=1 --skip watcher_debounces_atomic_saves_and_recovers_deleted_file
+        run: bash scripts/ci/check-macos.sh disk
+      - name: Build UI
+        run: bash scripts/ci/check-macos.sh ui
+      - name: Clippy
+        run: bash scripts/ci/check-macos.sh lint
+      - name: Rust tests
+        run: bash scripts/ci/check-macos.sh rust
       - name: Install, audition and remove pinned sound packs
         env:
           OSSIA_TEST_SOUND_PACKS: ${{ runner.temp }}/ossia-sounds
-        run: |
-          node scripts/audio/packs.mjs "$OSSIA_TEST_SOUND_PACKS"
-          cargo test -p ossia-desktop --lib sounds::tests::verify_sound_archives -- --ignored
+        run: bash scripts/ci/check-macos.sh sounds
       - name: Native watcher isolation
-        run: cargo test --workspace --exclude ossia-score --exclude ossia-types --exclude ossia-api --lib --bins --tests -- --test-threads=1 watcher_debounces_atomic_saves_and_recovers_deleted_file
+        run: bash scripts/ci/check-macos.sh watcher
       - name: Save Rust check cache
         if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.check-cache.outputs.cache-matched-key == ''
         uses: actions/cache/save@v6.1.0
@@ -77,7 +78,7 @@ jobs:
         run: pnpm --filter @ossia/ui exec playwright install chrome
       - name: Platform keyboard regression
         id: keyboard
-        run: pnpm --filter @ossia/ui exec playwright test --project=browser tests/score/annotation-platform.browser.spec.ts
+        run: bash scripts/ci/check-macos.sh keyboard
       - name: Upload browser failure traces
         if: failure() && steps.keyboard.outcome == 'failure'
         uses: actions/upload-artifact@v7.0.2
