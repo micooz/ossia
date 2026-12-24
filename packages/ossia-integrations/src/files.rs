@@ -40,34 +40,9 @@ pub(crate) fn file_entry(path: &Path, bytes: &[u8], kind: &str) -> ManagedEntry 
     }
 }
 
-pub(crate) fn records_from_files(files: &[FilePlan]) -> Vec<ManagedEntry> {
-    files
-        .iter()
-        .map(|file| file_entry(&file.path, &file.bytes, file.kind))
-        .collect()
-}
-
 pub(crate) fn write_files(files: &[FilePlan]) -> Result<(), AppError> {
     for file in files {
         record::atomic_write(&file.path, &file.bytes)?;
-    }
-    Ok(())
-}
-
-pub(crate) fn snapshot_files(files: &[FilePlan]) -> Vec<(PathBuf, Option<Vec<u8>>)> {
-    files
-        .iter()
-        .map(|file| (file.path.clone(), fs::read(&file.path).ok()))
-        .collect()
-}
-
-pub(crate) fn restore_files(snapshot: &[(PathBuf, Option<Vec<u8>>)]) -> Result<(), AppError> {
-    for (path, bytes) in snapshot {
-        match bytes {
-            Some(bytes) => record::atomic_write(path, bytes)?,
-            None if path.exists() => fs::remove_file(path).map_err(record::storage)?,
-            None => {}
-        }
     }
     Ok(())
 }

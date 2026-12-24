@@ -1,3 +1,4 @@
+use crate::hosts::marketplace::Marketplace;
 use crate::resources::Resource;
 use crate::*;
 use ossia_types::*;
@@ -7,8 +8,23 @@ use std::{
     path::{Path, PathBuf},
 };
 
-mod lifecycle;
-mod status;
+const INSTALLER: Marketplace = Marketplace {
+    name: "Claude Code",
+    source: MARKETPLACE,
+    plugin: PLUGIN_ID,
+    root: marketplace_root,
+    files: plugin_files,
+    source_path: marketplace_path,
+    explicit_name: false,
+    notice: |state| match state {
+        AgentState::Disabled | AgentState::Broken | AgentState::Conflict => {
+            Some(AgentNotice::RestartSession {
+                agent: "Claude Code".into(),
+            })
+        }
+        _ => None,
+    },
+};
 #[cfg(test)]
 #[path = "../../../../tests/hosts/claude/code/mod.rs"]
 mod tests;
@@ -100,7 +116,7 @@ impl AgentAdapter for ClaudeCode {
         ctx: &AgentContext,
         record: Option<&ManagedRecord>,
     ) -> Result<AgentInspection, AppError> {
-        status::status(ctx, record)
+        INSTALLER.status(ctx, record)
     }
 
     fn plugin_files(&self, ctx: &AgentContext) -> Result<Vec<FilePlan>, AppError> {
@@ -113,7 +129,7 @@ impl AgentAdapter for ClaudeCode {
         previous: Option<&ManagedRecord>,
         overwrite: bool,
     ) -> Result<Vec<ManagedEntry>, AppError> {
-        lifecycle::install(ctx, previous, overwrite)
+        INSTALLER.install(ctx, previous, overwrite)
     }
 
     fn sync(
@@ -121,11 +137,14 @@ impl AgentAdapter for ClaudeCode {
         ctx: &AgentContext,
         record: &ManagedRecord,
     ) -> Result<Option<Vec<ManagedEntry>>, AppError> {
-        lifecycle::sync(ctx, record)
+        INSTALLER.sync(ctx, record)
     }
 
     fn remove(&self, ctx: &AgentContext, record: &ManagedRecord) -> Result<(), AppError> {
-        lifecycle::remove(ctx, record)
+        verify_owned_files(&record.entries)?;
+        INSTALLER.remove(ctx, record)?;
+        cleanup_shared_dir(ctx);
+        Ok(())
     }
 
     fn remove_legacy(&self, ctx: &AgentContext, record: &LegacyRecord) -> Result<(), AppError> {
@@ -159,13 +178,6 @@ fn plugin_manifest_path(ctx: &AgentContext) -> PathBuf {
     plugin_dir(ctx).join(".claude-plugin").join("plugin.json")
 }
 
-fn known_marketplaces_path(detected: &DetectedAgent) -> PathBuf {
-    detected
-        .config_root
-        .join("plugins")
-        .join("known_marketplaces.json")
-}
-
 fn installed_plugins_path(detected: &DetectedAgent) -> PathBuf {
     detected
         .config_root
@@ -173,71 +185,11 @@ fn installed_plugins_path(detected: &DetectedAgent) -> PathBuf {
         .join("installed_plugins.json")
 }
 
-fn run(ctx: &AgentContext, args: &[&str]) -> Result<String, AppError> {
-    let args = args
-        .iter()
-        .map(|value| (*value).to_string())
-        .collect::<Vec<_>>();
-    command::run_with_prefix(
-        &ctx.detected.command,
-        &ctx.detected.command_args,
-        &args,
-        &ctx.detected.env,
-    )
-}
-
-fn read_json(path: &Path) -> Result<Option<Value>, AppError> {
-    if !path.exists() {
-        return Ok(None);
-    }
-    let bytes = fs::read(path).map_err(record::storage)?;
-    serde_json::from_slice(&bytes).map(Some).map_err(|error| {
-        record::storage(format!(
-            "invalid WorkBuddy configuration {}: {error}",
-            path.display()
-        ))
-    })
-}
-
-fn plugin_entry(ctx: &AgentContext) -> Result<Option<Value>, AppError> {
-    let text = run(ctx, &["plugin", "list", "--json"])?;
-    let value: Value = serde_json::from_str(&text).map_err(|error| {
-        AppError::new(
-            ErrorCode::RuntimeUnavailable,
-            format!("WorkBuddy plugin list returned invalid JSON: {error}"),
-        )
-    })?;
-    Ok(value.as_array().and_then(|items| {
-        items
-            .iter()
-            .find(|item| item.get("id").and_then(Value::as_str) == Some(PLUGIN_ID))
-            .cloned()
-    }))
-}
-
-fn marketplace_entry(ctx: &AgentContext) -> Result<Option<Value>, AppError> {
-    let value = read_json(&known_marketplaces_path(ctx.detected))?;
-    Ok(value.and_then(|value| value.get(MARKETPLACE).cloned()))
-}
-
 fn marketplace_path(entry: &Value) -> Option<&str> {
     entry
         .pointer("/source/path")
         .and_then(Value::as_str)
         .or_else(|| entry.get("installLocation").and_then(Value::as_str))
-}
-
-fn same_path(left: &str, right: &Path) -> bool {
-    Path::new(left)
-        .canonicalize()
-        .ok()
-        .zip(right.canonicalize().ok())
-        .is_some_and(|(left, right)| left == right)
-        || normalize_path(left) == normalize_path(&path_text(right))
-}
-
-fn marketplace_matches(ctx: &AgentContext, entry: &Value) -> bool {
-    marketplace_path(entry).is_some_and(|path| same_path(path, &marketplace_root(ctx)))
 }
 
 fn plugin_files(ctx: &AgentContext) -> Result<(String, Vec<FilePlan>), AppError> {

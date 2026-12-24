@@ -29,6 +29,10 @@ case "$1 $2" in
     esac
     ;;
   "plugin install")
+    if [ -f "$root/fail-once" ]; then
+      rm "$root/fail-once"
+      exit 1
+    fi
     version="$OSSIA_TEST_CLAUDE_VERSION"
     cache="$root/plugins/cache/ossia-claude/ossia/$version"
     mkdir -p "$cache" "$root/plugins"
@@ -57,12 +61,12 @@ esac
         .env
         .insert("OSSIA_TEST_CLAUDE_VERSION".into(), version.clone());
     let ctx = AgentContext::new(&integrator, &detected);
-    let mut entries = lifecycle::install(&ctx, None, false).unwrap();
+    let mut entries = ClaudeCode.install(&ctx, None, false).unwrap();
     assert!(entries.iter().any(|entry| entry
         .path
         .ends_with("marketplace/.claude-plugin/marketplace.json")));
     let mut previous_record = managed_record(&ctx, entries.clone());
-    let installed = status::status(&ctx, Some(&previous_record)).unwrap();
+    let installed = ClaudeCode.status(&ctx, Some(&previous_record)).unwrap();
     assert_eq!(installed.state, AgentState::Installed);
     assert!(installed.enabled);
 
@@ -80,16 +84,28 @@ esac
         plugin_files(&changed_ctx).unwrap().0
     };
     assert_ne!(changed_version, version);
+    // Fail the first activation. Compensation must restore the previous files
+    // before reinstalling the previous plugin version.
+    fs::write(detected.config_root.join("fail-once"), b"").unwrap();
+    let retry = AgentContext::new(&changed_integrator, &detected);
+    assert!(ClaudeCode.sync(&retry, &previous_record).is_err());
+    let restored = ClaudeCode.status(&retry, Some(&previous_record)).unwrap();
+    assert_eq!(restored.state, AgentState::Installed);
+    assert_eq!(restored.path, installed.path);
+    verify_owned_files(&previous_record.entries).unwrap();
     detected
         .env
         .insert("OSSIA_TEST_CLAUDE_VERSION".into(), changed_version.clone());
     let changed_ctx = AgentContext::new(&changed_integrator, &detected);
-    let synced = lifecycle::sync(&changed_ctx, &previous_record)
+    let synced = ClaudeCode
+        .sync(&changed_ctx, &previous_record)
         .unwrap()
         .expect("enabled Claude Code plugin should refresh");
     entries = synced;
     previous_record = managed_record(&changed_ctx, entries.clone());
-    let installed = status::status(&changed_ctx, Some(&previous_record)).unwrap();
+    let installed = ClaudeCode
+        .status(&changed_ctx, Some(&previous_record))
+        .unwrap();
     assert_eq!(installed.state, AgentState::Installed);
     let cache_path = installed.path.clone().unwrap();
 
@@ -107,7 +123,9 @@ esac
         .unwrap(),
     )
     .unwrap();
-    let disabled = status::status(&changed_ctx, Some(&previous_record)).unwrap();
+    let disabled = ClaudeCode
+        .status(&changed_ctx, Some(&previous_record))
+        .unwrap();
     assert_eq!(disabled.state, AgentState::Disabled);
     assert_eq!(
         disabled.message,
@@ -117,7 +135,9 @@ esac
     );
 
     fs::remove_file(detected.config_root.join("plugin-list.json")).unwrap();
-    let missing = status::status(&changed_ctx, Some(&previous_record)).unwrap();
+    let missing = ClaudeCode
+        .status(&changed_ctx, Some(&previous_record))
+        .unwrap();
     assert_eq!(missing.state, AgentState::Broken);
     fs::write(
         detected.config_root.join("plugin-list.json"),
@@ -138,9 +158,14 @@ esac
         .iter()
         .map(|entry| entry.path.clone())
         .collect::<Vec<_>>();
-    lifecycle::remove(&changed_ctx, &previous_record).unwrap();
+    ClaudeCode.remove(&changed_ctx, &previous_record).unwrap();
     assert!(removed.iter().all(|path| !Path::new(path).exists()));
     let log = fs::read_to_string(log).unwrap();
+    let add = log
+        .lines()
+        .find(|line| line.starts_with("plugin marketplace add "))
+        .unwrap();
+    assert!(!add.contains(" --name "));
     assert!(log.contains("plugin install ossia@ossia-claude --scope user"));
     assert!(log.contains("plugin uninstall ossia@ossia-claude --scope user -y"));
 }
@@ -159,4 +184,15 @@ fn managed_record(ctx: &AgentContext, entries: Vec<ManagedEntry>) -> ManagedReco
         updated_at: String::new(),
         entries,
     }
+}
+
+#[cfg(unix)]
+#[test]
+fn malformed_plugin_list_identifies_claude_code() {
+    let (_tmp, integrator, mut detected) = fixture();
+    detected.command = "/bin/echo".into();
+    detected.command_args.clear();
+    let ctx = AgentContext::new(&integrator, &detected);
+    let error = ClaudeCode.status(&ctx, None).unwrap_err();
+    assert!(error.message.contains("Claude Code plugin list"));
 }

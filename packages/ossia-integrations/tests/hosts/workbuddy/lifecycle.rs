@@ -64,12 +64,21 @@ esac
         .env
         .insert("OSSIA_TEST_WORKBUDDY_VERSION".into(), version.clone());
     let ctx = AgentContext::new(&integrator, &detected);
-    let mut entries = lifecycle::install(&ctx, None, false).unwrap();
+    let adapter = WorkBuddy {
+        instance: detect::AppInstance {
+            id: "workbuddy:test".into(),
+            app_executable: detected.executable.clone(),
+            cli: detected.command.clone(),
+            config_root: detected.config_root.clone(),
+            app_version: detected.version.clone(),
+        },
+    };
+    let mut entries = adapter.install(&ctx, None, false).unwrap();
     assert!(entries.iter().any(|entry| entry
         .path
         .ends_with("marketplace/.codebuddy-plugin/marketplace.json")));
     let mut previous_record = managed_record(&ctx, entries.clone());
-    let installed = status::status(&ctx, Some(&previous_record)).unwrap();
+    let installed = adapter.status(&ctx, Some(&previous_record)).unwrap();
     assert_eq!(installed.state, AgentState::Installed);
     assert!(installed.enabled);
 
@@ -92,12 +101,15 @@ esac
         changed_version.clone(),
     );
     let changed_ctx = AgentContext::new(&changed_integrator, &detected);
-    let synced = lifecycle::sync(&changed_ctx, &previous_record)
+    let synced = adapter
+        .sync(&changed_ctx, &previous_record)
         .unwrap()
         .expect("enabled WorkBuddy plugin should refresh");
     entries = synced;
     previous_record = managed_record(&changed_ctx, entries.clone());
-    let installed = status::status(&changed_ctx, Some(&previous_record)).unwrap();
+    let installed = adapter
+        .status(&changed_ctx, Some(&previous_record))
+        .unwrap();
     assert_eq!(installed.state, AgentState::Installed);
     let cache_path = installed.path.clone().unwrap();
 
@@ -115,12 +127,16 @@ esac
         .unwrap(),
     )
     .unwrap();
-    let disabled = status::status(&changed_ctx, Some(&previous_record)).unwrap();
+    let disabled = adapter
+        .status(&changed_ctx, Some(&previous_record))
+        .unwrap();
     assert_eq!(disabled.state, AgentState::Disabled);
     assert_eq!(disabled.message, Some(AgentNotice::WorkbuddyPluginDisabled));
 
     fs::remove_file(detected.config_root.join("plugin-list.json")).unwrap();
-    let missing = status::status(&changed_ctx, Some(&previous_record)).unwrap();
+    let missing = adapter
+        .status(&changed_ctx, Some(&previous_record))
+        .unwrap();
     assert_eq!(missing.state, AgentState::Broken);
     fs::write(
         detected.config_root.join("plugin-list.json"),
@@ -141,9 +157,14 @@ esac
         .iter()
         .map(|entry| entry.path.clone())
         .collect::<Vec<_>>();
-    lifecycle::remove(&changed_ctx, &previous_record).unwrap();
+    adapter.remove(&changed_ctx, &previous_record).unwrap();
     assert!(removed.iter().all(|path| !Path::new(path).exists()));
     let log = fs::read_to_string(log).unwrap();
+    let add = log
+        .lines()
+        .find(|line| line.starts_with("plugin marketplace add "))
+        .unwrap();
+    assert!(add.ends_with(" --name ossia-workbuddy"));
     assert!(log.contains("plugin install ossia@ossia-workbuddy --scope user"));
     assert!(log.contains("plugin uninstall ossia@ossia-workbuddy --scope user -y"));
 }

@@ -2,6 +2,7 @@ pub(crate) mod antigravity;
 pub(crate) mod claude;
 pub(crate) mod codex;
 pub(crate) mod dsh;
+mod marketplace;
 mod mcp;
 pub(crate) mod opencode;
 pub(crate) mod pi;
