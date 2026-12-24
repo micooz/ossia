@@ -58,6 +58,15 @@ fn plugin_package_declares_both_halves_and_absolute_mcp_command() {
         .unwrap();
     let package: Value = serde_json::from_slice(&package.bytes).unwrap();
     assert_eq!(package["name"], PLUGIN);
+    assert_eq!(package["exports"]["./icon"], "./icon.svg");
+    assert!(package["files"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|file| file == "icon.svg"));
+    let icon = files.iter().find(|file| file.kind == "asset").unwrap();
+    assert_eq!(icon.path, bundle_dir(&ctx).join("icon.svg"));
+    assert_eq!(icon.bytes, ctx.icon().unwrap());
     assert_eq!(package["dsh"]["bundle"]["patch"], "./cordis.patch.yml");
     assert_eq!(package["dsh"]["client"]["platform"], "web");
     assert_eq!(package["engines"]["dsh"], ">=0.2.2-rc.1 <0.3.0");
