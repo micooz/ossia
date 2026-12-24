@@ -4,7 +4,7 @@ This crate detects supported Agent hosts and manages the files and host configur
 
 ## Adapters and templates
 
-[`src/registry.rs`](src/registry.rs) registers Antigravity, Claude Desktop, Claude Code, Codex, DeepSeek Harness, OpenCode, Pi, Qoder and dynamically detected WorkBuddy instances. Each implements the lifecycle in [`src/agent.rs`](src/agent.rs): detection, inspection, installation, synchronization and removal. Add a host through this boundary so host-specific behavior stays outside the backend.
+Register each host adapter in [`src/registry.rs`](src/registry.rs). Implement detection, inspection, installation, synchronization and removal through [`AgentAdapter`](src/agent.rs) to keep host-specific behavior outside the backend.
 
 [`src/resources.rs`](src/resources.rs) embeds the Skill, score templates, icon and DSH resources from `resources/`. The installed Skill contains a generated CLI guide command for the selected home; MCP launches the Ossia executable with `mcp --home <home> --port <port>`. The full Agent workflow is owned by the backend's runtime guide.
 
@@ -22,7 +22,7 @@ Desktop discovery checks per-user and system installation directories. Reading a
 
 Run `ossia integrate detect` to identify the target by its ID, profile and configuration path. Inspect `ossia integrate install <id> --dry-run` before installing. It reports the current state and conflicts under `current`, the affected clients, future group enrollment and pending legacy cleanup. It does not publish a launcher or change integration files.
 
-Review `requiresConfirmation` with the user before applying shared changes. A preview describes the current state. The install command checks for conflicts again. Check `problems` in its output and verify the connection from the target client after any required reload.
+Review `requiresConfirmation` with the user before applying shared changes. A preview describes the current state. The install command checks for conflicts again. Check `problems` in its output and verify the connection from the target client after any required reload. For example, ask the Agent to list your local Ossia scores.
 
 For other clients, `ossia integrate manual` exports the MCP launch command, arguments, environment and the path to the generated Skill. Install the entire directory containing `skillPath` to include the score templates. The command leaves client configuration to the caller.
 
@@ -41,6 +41,15 @@ Ossia uses the `dsh` CLI to add the local `ossia-dsh-plugin` bundle to the `desk
 Both clients share one MCP entry, Skill and custom `/ossia` command. Ossia looks for the configuration directory in `OPENCODE_CONFIG_DIR`, then `$XDG_CONFIG_HOME/opencode`, then `~/.config/opencode`. It edits `opencode.json` or `opencode.jsonc` in place, preserving comments and other settings. It keeps the existing MCP layout. For a new configuration, it uses `mcp.servers.ossia` when all detected clients run V2 and `mcp.ossia` otherwise.
 
 Ossia installs `skills/ossia/SKILL.md` and `commands/ossia.md`. If you explicitly overwrite a command defined in `command/ossia.md` or inline in JSON, Ossia keeps that location. Resolve duplicate definitions before connecting. Start a new session or restart OpenCode, then try `/ossia List my scores`.
+
+### Qoder CLI / Desktop
+
+One switch connects Qoder CLI and Qoder Desktop. Both use `~/.qoder` by default.
+The CLI also supports an absolute path in `QODER_CONFIG_DIR`. Ossia excludes Qoder IDE.
+
+For each distinct configuration directory, Ossia adds `mcpServers.ossia` to
+`settings.json` and installs `skills/ossia/SKILL.md`. Start a new session or
+restart Qoder after changes.
 
 ### Antigravity CLI / Desktop
 
