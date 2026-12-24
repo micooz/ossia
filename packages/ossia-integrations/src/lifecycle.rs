@@ -1,5 +1,62 @@
 use crate::*;
 
+enum Change {
+    Install { overwrite: bool },
+    Remove,
+    ConnectNewProfile,
+}
+
+impl AgentContext<'_> {
+    /// Manual changes commit per profile. Automatic additions join the sync
+    /// transaction, using the same record keys and connection ordering.
+    fn change(
+        &self,
+        store: &mut record::ManagedStore,
+        adapter: &dyn AgentAdapter,
+        key: &str,
+        change: Change,
+    ) -> Result<(), AppError> {
+        let id = adapter.id();
+        let previous = store.records.get(key);
+        if matches!(change, Change::Remove) {
+            if let Some(previous) = previous {
+                adapter.remove(self, previous)?;
+                store.records.remove(key);
+                if !store.records.values().any(|r| r.agent_id == id) {
+                    store.connection_order.retain(|agent| agent != id);
+                }
+            }
+            return Ok(());
+        }
+        let overwrite = matches!(change, Change::Install { overwrite: true });
+        let entries = adapter.install(self, previous, overwrite)?;
+        // Keep the original Windows path encoding for each record creation route.
+        let encode = |path: &Path| match change {
+            Change::ConnectNewProfile => path_text(path),
+            _ => path.to_string_lossy().into_owned(),
+        };
+        if !store.connection_order.iter().any(|agent| agent == id) {
+            store.connection_order.push(id.into());
+        }
+        store.records.insert(
+            key.into(),
+            ManagedRecord {
+                management_id: key.into(),
+                agent_id: id.into(),
+                method: adapter.method(),
+                profile: adapter.profile().into(),
+                template_version: TEMPLATE_VERSION,
+                home: encode(&self.integrator.home),
+                executable: encode(self.executable()),
+                shared_root: encode(self.shared_root()),
+                updated_at: record::now(),
+                entries,
+            },
+        );
+        Ok(())
+    }
+}
+
 impl Integrator {
     /// Forget a managed Agent whose status cannot be inspected, without changing its host files.
     pub fn forget_agent(&self, id: &str) -> Result<AgentsSnapshot, AppError> {
@@ -38,7 +95,7 @@ impl Integrator {
         let _shared = record::shared_lock(&self.shared_root)?;
         let _record = record::lock(&self.home)?;
         let loaded = record::load(&self.home)?;
-        let mut store = loaded.store.clone();
+        let mut store = loaded.store;
         let adapters = registry::adapters(&self.paths);
         self.cleanup_legacy(&adapters, &loaded.legacy, &environment)?;
         let mut problems = Vec::new();
@@ -62,7 +119,6 @@ impl Integrator {
             }
             for adapter in matching {
                 let management_id = record::management_id(adapter.id(), adapter.profile());
-                let previous = store.records.get(&management_id).cloned();
                 let detection = adapter.detect_with_env(&self.paths, &environment);
                 if let Err(error) = &detection {
                     problems.push(AgentProblem {
@@ -72,7 +128,9 @@ impl Integrator {
                     continue;
                 }
                 let Some(detected) = detection? else {
-                    if policy.independent() && (change.enabled || previous.is_none()) {
+                    if policy.independent()
+                        && (change.enabled || !store.records.contains_key(&management_id))
+                    {
                         continue;
                     }
                     problems.push(AgentProblem {
@@ -82,39 +140,14 @@ impl Integrator {
                     continue;
                 };
                 let ctx = AgentContext::new(self, &detected);
-                let result = if change.enabled {
-                    adapter
-                        .install(&ctx, previous.as_ref(), change.overwrite)
-                        .map(|entries| {
-                            if !store.connection_order.contains(id) {
-                                store.connection_order.push(id.clone());
-                            }
-                            store.records.insert(
-                                management_id.clone(),
-                                ManagedRecord {
-                                    management_id: management_id.clone(),
-                                    agent_id: adapter.id().into(),
-                                    method: adapter.method(),
-                                    profile: adapter.profile().into(),
-                                    template_version: TEMPLATE_VERSION,
-                                    home: self.home.to_string_lossy().into_owned(),
-                                    executable: self.executable.to_string_lossy().into_owned(),
-                                    shared_root: self.shared_root.to_string_lossy().into_owned(),
-                                    updated_at: record::now(),
-                                    entries,
-                                },
-                            );
-                        })
-                } else if let Some(previous) = previous.as_ref() {
-                    adapter.remove(&ctx, previous).map(|()| {
-                        store.records.remove(&management_id);
-                        if !store.records.values().any(|record| record.agent_id == *id) {
-                            store.connection_order.retain(|agent_id| agent_id != id);
-                        }
-                    })
+                let action = if change.enabled {
+                    Change::Install {
+                        overwrite: change.overwrite,
+                    }
                 } else {
-                    Ok(())
+                    Change::Remove
                 };
+                let result = ctx.change(&mut store, adapter, &management_id, action);
                 if policy.independent() || (policy.auto_connect() && result.is_ok()) {
                     match &result {
                         Ok(()) => {
@@ -166,7 +199,7 @@ impl Integrator {
             let _shared = record::shared_lock(&self.shared_root)?;
             let _record = record::lock(&self.home)?;
             let loaded = record::load(&self.home)?;
-            let mut store = loaded.store.clone();
+            let mut store = loaded.store;
             let adapters = registry::adapters(&self.paths);
             let mut pending = transaction::FileTransaction::default();
             for current in store.records.values_mut() {
@@ -219,28 +252,15 @@ impl Integrator {
                         continue;
                     };
                     let ctx = AgentContext::new(self, &detected);
-                    match adapter.install(&ctx, None, false) {
-                        Ok(entries) => {
+                    match ctx.change(
+                        &mut store,
+                        adapter,
+                        &management_id,
+                        Change::ConnectNewProfile,
+                    ) {
+                        Ok(()) => {
                             pending.append(ctx.files);
                             store.group_problems.remove(&management_id);
-                            store.records.insert(
-                                management_id.clone(),
-                                ManagedRecord {
-                                    management_id,
-                                    agent_id: adapter.id().into(),
-                                    method: adapter.method(),
-                                    profile: adapter.profile().into(),
-                                    template_version: TEMPLATE_VERSION,
-                                    home: path_text(&self.home),
-                                    executable: path_text(&self.executable),
-                                    shared_root: path_text(&self.shared_root),
-                                    updated_at: record::now(),
-                                    entries,
-                                },
-                            );
-                            if !store.connection_order.iter().any(|id| id == group.id) {
-                                store.connection_order.push(group.id.into());
-                            }
                         }
                         Err(error) => {
                             store
