@@ -202,7 +202,7 @@ elif a[:2] == ['plugin','uninstall']:
     fs::remove_file(block).unwrap();
     let snapshot = integrator.sync_managed().unwrap();
     let group = snapshot.agents.iter().find(|a| a.id == "claude").unwrap();
-    assert!(group.managed && !group.enabled);
+    assert!(group.managed && !group.enabled && group.pending_removal);
     assert_eq!(group.hosts[0].state, AgentState::Available);
     assert_eq!(group.hosts[1].state, AgentState::Installed);
     assert_eq!(fs::read(&list_path).unwrap(), retained);

@@ -91,6 +91,16 @@ pub(crate) fn delete_entries(entries: &[ManagedEntry]) -> Result<(), AppError> {
 }
 
 impl ManagedRecord {
+    /// A missing companion file is safe to recreate only at its recorded location.
+    pub(crate) fn tracked_file(&self, path: &Path, id: &str, kind: &str) -> bool {
+        self.entries.iter().any(|e| {
+            e.path == path_text(path)
+                && e.ownership_id == id
+                && e.kind == kind
+                && e.sha256.is_some()
+        })
+    }
+
     /// OpenCode distinguishes resources by kind. Older MCP records use only
     /// the path, entry id and content hash.
     pub(crate) fn owns(

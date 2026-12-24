@@ -51,7 +51,26 @@ fn connection_order_survives_sync_reopen_and_reinstallation() {
         reopened.agents().unwrap().connection_order,
         ["dsh", "codex"]
     );
+    // Interrupt removal by taking the configured executable offline.
+    let program = root.path().join("host");
+    let offline = root.path().join("offline");
+    fs::rename(&program, &offline).unwrap();
+    let failed_removal = integrator
+        .set_agents(AgentsChange {
+            agent_ids: vec!["dsh".into()],
+            enabled: false,
+            overwrite: false,
+        })
+        .unwrap();
+    assert_eq!(failed_removal.problems.len(), 1);
+    fs::rename(offline, program).unwrap();
+    let snapshot = reopened.sync_managed().unwrap();
+    let agent = snapshot.agents.iter().find(|a| a.id == "dsh").unwrap();
+    assert!(agent.pending_removal && agent.managed);
     assert_eq!(change("dsh", false), ["codex"]);
+    let stored: serde_json::Value =
+        serde_json::from_slice(&fs::read(home.join("integrations/managed.json")).unwrap()).unwrap();
+    assert!(stored.get("pendingRemovals").is_none());
     assert_eq!(change("dsh", true), ["codex", "dsh"]);
     let failed = integrator
         .set_agents(AgentsChange {

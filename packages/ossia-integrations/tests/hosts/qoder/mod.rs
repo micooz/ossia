@@ -174,6 +174,8 @@ fn discovery_preserves_independent_paths_and_reports_sync_errors_without_forgett
     let agent = &agents[0];
     assert_eq!(agent.name, "Qoder");
     assert!(agent.managed && !agent.enabled && agent.error.is_none());
+    assert_eq!(agent.sync_error.as_deref(), Some("sync failed"));
+    assert!(!agent.pending_removal);
     assert_eq!(agent.hosts.len(), 2);
     for (client, root) in agent.hosts.iter().zip([desktop, cli]) {
         assert_eq!(client.config_path, path_text(root.join("settings.json")));

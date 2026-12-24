@@ -492,3 +492,53 @@ for (const host of ['desktop', 'code'] as const) {
     await expect(page.locator('.agent-detail-head').filter({ hasText: name })).toHaveCount(1);
   });
 }
+
+for (const pendingRemoval of [false, true]) {
+  test(`retry incomplete ${pendingRemoval ? 'removal' : 'connection'} without overwriting`, async ({
+    page,
+  }, testInfo) => {
+    await page.setViewportSize({ width: 940, height: 980 });
+    await mockManagement(page, { claude: true, pendingRemoval });
+    await page.goto('/main.html');
+    const retry = page.getByRole('button', {
+      name: pendingRemoval ? '重试移除 Claude' : '重试接入 Claude Code',
+    });
+    await expect(retry).toBeEnabled();
+    await expect(page.locator('.agent-chip').filter({ hasText: 'Claude' })).toHaveAttribute(
+      'aria-pressed',
+      String(!pendingRemoval),
+    );
+    await page.screenshot({
+      path: testInfo.outputPath(pendingRemoval ? 'pending-removal.png' : 'retry-connection.png'),
+    });
+    await retry.click();
+    await expect(retry).toBeDisabled();
+    await releaseAgentChange(page);
+    await expect(retry).toHaveCount(0);
+    expect(
+      await page.evaluate(
+        () => (window as Window & { managementAgentChanges?: unknown[] }).managementAgentChanges,
+      ),
+    ).toEqual([{ agentIds: ['claude'], enabled: !pendingRemoval, overwrite: false }]);
+    await expect(page.locator('.agent-detail').filter({ hasText: 'Claude' })).toHaveCount(
+      pendingRemoval ? 0 : 2,
+    );
+  });
+}
+
+test('retry guidance is localized and avoids disabled or conflicting integrations', async ({
+  page,
+}) => {
+  await mockManagement(page, {
+    claude: true,
+    opencode: 'conflict',
+    workbuddies: [{ state: 'disabled' }],
+  });
+  await page.goto('/main.html');
+  await page.getByRole('button', { name: '常规', exact: true }).click();
+  await page.getByLabel('语言').selectOption('en-US');
+  await page.getByRole('button', { name: 'Agent', exact: true }).click();
+  await expect(page.locator('.agent-recovery')).toHaveCount(1);
+  await expect(page.locator('.agent-recovery')).not.toContainText(/[㐀-鿿]/);
+  await expect(page.getByRole('button', { name: 'Retry connection Claude Code' })).toBeEnabled();
+});

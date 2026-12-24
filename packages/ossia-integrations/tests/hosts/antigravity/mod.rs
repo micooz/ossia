@@ -224,6 +224,8 @@ fn shared_integration_presents_each_detected_host() {
         installed: true,
         enabled: true,
         managed: true,
+        pending_removal: false,
+        sync_error: None,
         version: None,
         executable: None,
         config_root: String::new(),
@@ -236,15 +238,15 @@ fn shared_integration_presents_each_detected_host() {
         conflicts: vec![],
     };
     let mut agent = integration();
-    ClientPolicy::Shared(std::slice::from_ref(&cli)).present(&mut agent, None);
+    ClientPolicy::Shared(std::slice::from_ref(&cli)).present(&mut agent);
     assert_eq!(agent.name, "Antigravity CLI");
     assert_eq!(agent.hosts[0].version.as_deref(), Some("1.5.15"));
     let mut agent = integration();
-    ClientPolicy::Shared(std::slice::from_ref(&app)).present(&mut agent, None);
+    ClientPolicy::Shared(std::slice::from_ref(&app)).present(&mut agent);
     assert_eq!(agent.name, "Antigravity Desktop");
     assert_eq!(agent.hosts[0].version.as_deref(), Some("2.34.0"));
     let mut agent = integration();
-    ClientPolicy::Shared(&[app, cli]).present(&mut agent, None);
+    ClientPolicy::Shared(&[app, cli]).present(&mut agent);
     assert_eq!(agent.name, "Antigravity");
     assert_eq!(agent.hosts.len(), 2);
     assert_eq!(agent.hosts[0].name, "Antigravity Desktop");

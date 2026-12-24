@@ -166,6 +166,15 @@ impl Integrator {
             enabled: inspection.enabled,
             // Legacy entries are shown as managed on the migration path only.
             managed: record.is_some() || (legacy.is_some() && detection_error.is_none()),
+            pending_removal: record.is_some()
+                && intent::DesiredState::resolve(
+                    &adapter.client_policy(),
+                    adapter.id(),
+                    &loaded.store.enabled_groups,
+                    &loaded.store.pending_removals,
+                    record.is_some(),
+                ) == intent::DesiredState::Disabled,
+            sync_error: None,
             version: detected
                 .as_ref()
                 .and_then(|value| (!value.version.is_empty()).then(|| value.version.clone())),
@@ -186,14 +195,19 @@ impl Integrator {
                 })
                 .collect(),
         };
-        adapter.client_policy().present(
-            &mut agent,
-            loaded
-                .store
-                .group_problems
-                .get(&management_id)
-                .map(String::as_str),
-        );
+        // A recoverable sync failure must not expose the forget-ownership action.
+        if !agent.pending_removal
+            && agent.error.is_none()
+            && agent.conflicts.is_empty()
+            && matches!(agent.state, AgentState::Installed | AgentState::Broken)
+        {
+            agent.sync_error = loaded.store.group_problems.get(&management_id).cloned();
+            if agent.sync_error.is_some() {
+                agent.state = AgentState::Broken;
+                agent.enabled = false;
+            }
+        }
+        adapter.client_policy().present(&mut agent);
         Some(agent)
     }
 }

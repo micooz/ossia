@@ -342,8 +342,26 @@ impl AgentAdapter for OpenCode {
         previous: &ManagedRecord,
     ) -> Result<Option<Vec<ManagedEntry>>, AppError> {
         let installation = self.load(ctx, Some(previous), false)?;
-        if !installation.inspect(Some(previous))?.installed {
-            return Ok(None);
+        let status = installation.inspect(Some(previous))?;
+        if !status.installed {
+            if status.state != AgentState::Broken {
+                return Ok(None);
+            }
+            // Only recreate known companion files, never a removed MCP entry
+            // or an inline command the user deleted from their configuration.
+            for entry in installation
+                .entries()?
+                .iter()
+                .filter(|e| e.sha256.is_none())
+            {
+                let path = Path::new(&entry.path);
+                if !matches!(entry.kind.as_str(), "skill" | "command")
+                    || path.is_symlink()
+                    || !previous.tracked_file(path, &entry.ownership_id, &entry.kind)
+                {
+                    return Ok(None);
+                }
+            }
         }
         installation.apply(ctx, true).map(Some)
     }

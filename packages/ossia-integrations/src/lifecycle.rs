@@ -76,6 +76,7 @@ impl Integrator {
         store.records.retain(|_, record| record.agent_id != id);
         store.connection_order.retain(|agent_id| agent_id != id);
         store.set_group_intent(id, false);
+        store.clear_removal(id);
         for adapter in registry::adapters(&self.paths)
             .iter()
             .filter(|adapter| adapter.id() == id)
@@ -110,8 +111,19 @@ impl Integrator {
                 continue;
             };
             let policy = first.client_policy();
+            let retry_group = policy.independent()
+                && change.enabled
+                && !change.overwrite
+                && store.enabled_groups.contains(id);
             if policy.independent() {
                 store.set_group_intent(id, change.enabled);
+                record::write(&self.home, &store)?;
+            } else if !change.enabled
+                && !store.pending_removals.contains(id)
+                && store.records.values().any(|r| &r.agent_id == id)
+            {
+                // Save the opt-out before detection or a possibly failing uninstall.
+                store.pending_removals.push(id.clone());
                 record::write(&self.home, &store)?;
             }
             for adapter in matching {
@@ -137,6 +149,31 @@ impl Integrator {
                     continue;
                 };
                 let ctx = AgentContext::new(self, &detected);
+                if retry_group {
+                    if let Some(previous) = store.records.get(&management_id) {
+                        match adapter.status(&ctx, Some(previous)) {
+                            Ok(status)
+                                if status.state == AgentState::Disabled
+                                    || (status.state == AgentState::Installed
+                                        && !store.group_problems.contains_key(&management_id)) =>
+                            {
+                                continue
+                            }
+                            Err(error) => {
+                                problems.push(AgentProblem {
+                                    agent_id: id.clone(),
+                                    message: format!(
+                                        "{}: {}",
+                                        adapter.profile(),
+                                        normalize_path(&error.message)
+                                    ),
+                                });
+                                continue;
+                            }
+                            _ => {}
+                        }
+                    }
+                }
                 let action = if change.enabled {
                     Change::Install {
                         overwrite: change.overwrite,
@@ -145,17 +182,17 @@ impl Integrator {
                     Change::Remove
                 };
                 let result = ctx.change(&mut store, adapter, &management_id, action);
-                if policy.independent() || (policy.auto_connect() && result.is_ok()) {
-                    match &result {
-                        Ok(()) => {
-                            store.group_problems.remove(&management_id);
-                        }
-                        Err(error) => {
-                            store
-                                .group_problems
-                                .insert(management_id.clone(), normalize_path(&error.message));
-                        }
+                match &result {
+                    Ok(()) => {
+                        store.clear_removal(id);
+                        store.group_problems.remove(&management_id);
                     }
+                    Err(error) if policy.independent() => {
+                        store
+                            .group_problems
+                            .insert(management_id.clone(), normalize_path(&error.message));
+                    }
+                    Err(_) => {}
                 }
                 if let Err(error) = result {
                     problems.push(AgentProblem {
@@ -205,8 +242,12 @@ impl Integrator {
                 else {
                     continue;
                 };
-                if SyncAction::for_profile(adapter, &store.enabled_groups, Some(current))
-                    != SyncAction::Refresh
+                if SyncAction::for_profile(
+                    adapter,
+                    &store.enabled_groups,
+                    &store.pending_removals,
+                    Some(current),
+                ) != SyncAction::Refresh
                 {
                     continue;
                 }
@@ -224,7 +265,7 @@ impl Integrator {
                         current.executable = self.executable.to_string_lossy().into_owned();
                         current.shared_root = self.shared_root.to_string_lossy().into_owned();
                     }
-                    Err(error) if adapter.client_policy().auto_connect() => {
+                    Err(error) => {
                         store.group_problems.insert(
                             current.management_id.clone(),
                             normalize_path(&error.message),
@@ -241,6 +282,7 @@ impl Integrator {
                     if SyncAction::for_profile(
                         adapter,
                         &store.enabled_groups,
+                        &store.pending_removals,
                         store.records.get(&management_id),
                     ) != SyncAction::Connect
                     {

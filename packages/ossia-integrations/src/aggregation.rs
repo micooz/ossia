@@ -45,38 +45,27 @@ impl ClientPolicy<'_> {
         matches!(self, Self::Multiple { .. } | Self::Independent)
     }
 
-    pub fn present(&self, agent: &mut AgentIntegration, problem: Option<&str>) {
+    pub fn present(&self, agent: &mut AgentIntegration) {
+        let error = agent.error.as_ref().or(agent.sync_error.as_ref());
         agent.hosts = match self {
             Self::Single | Self::Independent => return,
             Self::Shared(clients) => clients
                 .iter()
-                .map(|client| client.detail(agent, agent.config_path.clone(), agent.error.clone()))
+                .map(|client| client.detail(agent, agent.config_path.clone(), error.cloned()))
                 .collect(),
             Self::Multiple {
                 clients,
                 config_file,
-            } => {
-                // Sync failures are recoverable. A top-level error would offer
-                // to forget the existing ownership record.
-                if problem.is_some() && agent.state == AgentState::Installed {
-                    agent.state = AgentState::Broken;
-                    agent.enabled = false;
-                }
-                let error = match agent.state {
-                    AgentState::Broken => agent.error.as_deref().or(problem),
-                    _ => agent.error.as_deref(),
-                };
-                clients
-                    .iter()
-                    .map(|host| {
-                        host.client.detail(
-                            agent,
-                            path_text(host.root.join(config_file)),
-                            error.map(str::to_owned),
-                        )
-                    })
-                    .collect()
-            }
+            } => clients
+                .iter()
+                .map(|host| {
+                    host.client.detail(
+                        agent,
+                        path_text(host.root.join(config_file)),
+                        error.cloned(),
+                    )
+                })
+                .collect(),
         };
         if !agent.hosts.is_empty() {
             agent.name = display_name(&agent.name, &agent.hosts).into();
@@ -115,6 +104,10 @@ impl registry::ProfileGroup {
     ) -> Option<AgentIntegration> {
         let mut combined = profiles.first()?.clone();
         combined.profile = None;
+        combined.pending_removal = profiles.iter().any(|profile| profile.pending_removal);
+        combined.sync_error = profiles
+            .iter()
+            .find_map(|profile| profile.sync_error.clone());
         let errors: Vec<_> = profiles
             .iter()
             .filter_map(|host| host.error.as_deref())

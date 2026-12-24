@@ -47,6 +47,8 @@ pub struct ManagedStore {
     pub connection_order: Vec<String>,
     #[serde(default)]
     pub enabled_groups: Vec<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub pending_removals: Vec<String>,
     #[serde(default)]
     pub group_problems: BTreeMap<String, String>,
     #[serde(default)]
@@ -59,6 +61,7 @@ impl Default for ManagedStore {
             schema_version: SCHEMA_VERSION,
             connection_order: Vec::new(),
             enabled_groups: Vec::new(),
+            pending_removals: Vec::new(),
             group_problems: BTreeMap::new(),
             records: BTreeMap::new(),
         }

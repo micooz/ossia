@@ -129,8 +129,15 @@ fn lifecycle_tracks_all_three_resources_for_each_client_combination() {
                 adapter.status(&ctx, Some(&record)).unwrap().state,
                 AgentState::Broken
             );
-            assert!(adapter.sync(&ctx, &record).unwrap().is_none());
-            record.entries = adapter.install(&ctx, Some(&record), false).unwrap();
+            let synced = adapter.sync(&ctx, &record).unwrap();
+            if path == &config {
+                assert!(synced.is_none());
+                assert!(!path.exists());
+                record.entries = adapter.install(&ctx, Some(&record), false).unwrap();
+            } else {
+                record.entries = synced.expect("restore an owned companion file");
+                assert!(path.is_file());
+            }
         }
         adapter.remove(&ctx, &record).unwrap();
         assert!(!skill.exists() && !command.exists());

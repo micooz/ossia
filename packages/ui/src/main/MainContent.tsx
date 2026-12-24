@@ -691,6 +691,10 @@ export function MainContent({ native, preferences, setPreferences, notify }: Mai
       });
       return;
     }
+    if (agent.pendingRemoval) {
+      changeAgents([agent.id], false);
+      return;
+    }
     if (agent.state === 'conflict') {
       changeAgents([agent.id], true, true);
       return;
@@ -898,6 +902,7 @@ export function MainContent({ native, preferences, setPreferences, notify }: Mai
               selected={selected}
               problems={agentProblems}
               onToggle={toggleAgent}
+              onRetry={(agent) => changeAgents([agent.id], !agent.pendingRemoval)}
             />
           )}
           {page === 'scores' && (

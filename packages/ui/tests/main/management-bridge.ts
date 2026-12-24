@@ -225,10 +225,16 @@ export function installManagementBridge(raw: string, createModels: typeof create
         });
         for (const agent of agents.agents) {
           if (!args.change.agentIds.includes(agent.id)) continue;
+          agent.pendingRemoval = false;
+          delete agent.syncError;
           agent.installed = args.change.enabled;
           agent.enabled = args.change.enabled;
           agent.managed = args.change.enabled;
           agent.state = args.change.enabled ? 'installed' : 'available';
+          for (const host of agent.hosts) {
+            host.state = agent.state;
+            host.error = null;
+          }
           agents.connectionOrder = agents.connectionOrder.filter((id) => id !== agent.id);
           if (args.change.enabled) agents.connectionOrder.push(agent.id);
         }

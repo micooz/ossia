@@ -66,7 +66,7 @@ pub(super) fn install(
 
 pub(super) fn sync(
     ctx: &AgentContext,
-    _record: &ManagedRecord,
+    record: &ManagedRecord,
 ) -> Result<Option<Vec<ManagedEntry>>, AppError> {
     let Some(plugin) = plugin_entry(ctx)? else {
         return Ok(None);
@@ -97,6 +97,9 @@ pub(super) fn sync(
         return Ok(None);
     }
     let files = plugin_files(ctx)?;
+    if !file_conflicts(&files, Some(record)).is_empty() {
+        return Ok(None);
+    }
     PluginPlan::prepare(files)?
         .activate(|| run(ctx, &["plugin", "add", PLUGIN_ID]).map(|_| ()))
         .map(Some)

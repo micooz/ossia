@@ -79,6 +79,23 @@ impl McpFiles {
         )
     }
 
+    pub fn sync(
+        self,
+        ctx: &AgentContext,
+        previous: &ManagedRecord,
+    ) -> Result<Option<Vec<ManagedEntry>>, AppError> {
+        // A missing server may be a deliberate disconnect. Repair only its Skill.
+        if !self.conflicts.is_empty()
+            || self.settings["mcpServers"].get("ossia").is_none()
+            || (self.skill.before.is_none()
+                && (self.skill.link.is_some()
+                    || !previous.tracked_file(&self.skill.path, "skill.ossia", "skill")))
+        {
+            return Ok(None);
+        }
+        self.install(ctx, false).map(Some)
+    }
+
     pub fn install(
         mut self,
         ctx: &AgentContext,

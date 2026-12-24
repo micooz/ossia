@@ -11,13 +11,19 @@ fn independent_profiles_follow_the_switch_even_when_ownership_disagrees() {
         (false, true, SyncAction::Skip),
     ] {
         store.set_group_intent("group", enabled);
-        let desired = DesiredState::resolve(&policy, "group", &store.enabled_groups, owned);
+        let desired = DesiredState::resolve(
+            &policy,
+            "group",
+            &store.enabled_groups,
+            &store.pending_removals,
+            owned,
+        );
         assert_eq!(desired.sync_action(owned), action);
     }
 }
 
 #[test]
-fn other_policies_infer_intent_from_ownership_only() {
+fn removal_takes_precedence_over_inferred_ownership() {
     let groups = ["agent".to_string()];
     for policy in [
         ClientPolicy::Single,
@@ -28,11 +34,15 @@ fn other_policies_infer_intent_from_ownership_only() {
         },
     ] {
         assert_eq!(
-            DesiredState::resolve(&policy, "agent", &groups, false),
+            DesiredState::resolve(&policy, "agent", &[], &groups, true).sync_action(true),
+            SyncAction::Skip
+        );
+        assert_eq!(
+            DesiredState::resolve(&policy, "agent", &groups, &[], false),
             DesiredState::Disabled
         );
         assert_eq!(
-            DesiredState::resolve(&policy, "agent", &[], true),
+            DesiredState::resolve(&policy, "agent", &[], &[], true),
             DesiredState::Enabled
         );
     }

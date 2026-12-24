@@ -282,3 +282,28 @@ fn pi_keeps_original_environment_when_shell_path_does_not_help() {
         .message
         .contains("original failure"));
 }
+
+#[cfg(unix)]
+#[test]
+fn sync_restores_only_a_tracked_skill_with_an_intact_server() {
+    let tmp = tempfile::tempdir().unwrap();
+    let (integrator, detected) = fixture(tmp.path());
+    let ctx = AgentContext::new(&integrator, &detected);
+    let record = make_record(Pi.install(&ctx, None, false).unwrap());
+    let path = skill_path(&ctx);
+    let original = fs::read(&path).unwrap();
+    fs::remove_file(&path).unwrap();
+    let mut untracked = record.clone();
+    untracked.entries.retain(|e| e.kind != "skill");
+    assert!(Pi.sync(&ctx, &untracked).unwrap().is_none());
+    assert!(!path.exists());
+    assert!(Pi.sync(&ctx, &record).unwrap().is_some());
+    assert_eq!(fs::read(&path).unwrap(), original);
+    fs::write(&path, b"edited").unwrap();
+    assert!(Pi.sync(&ctx, &record).unwrap().is_none());
+    assert_eq!(fs::read(&path).unwrap(), b"edited");
+    fs::remove_file(config(&ctx)).unwrap();
+    fs::remove_file(&path).unwrap();
+    assert!(Pi.sync(&ctx, &record).unwrap().is_none());
+    assert!(!path.exists() && !config(&ctx).exists());
+}

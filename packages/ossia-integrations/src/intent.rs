@@ -28,15 +28,17 @@ impl DesiredState {
         }
     }
 
-    /// Only independent profiles have an explicit switch. Other policies
-    /// cannot distinguish an outstanding removal from a retained installation.
-    fn resolve(
+    /// Pending removals take precedence over ownership during refresh.
+    pub fn resolve(
         policy: &ClientPolicy<'_>,
         id: &str,
         enabled_groups: &[String],
+        pending_removals: &[String],
         owned: bool,
     ) -> Self {
-        if policy.independent() {
+        if pending_removals.iter().any(|pending| pending == id) {
+            Self::Disabled
+        } else if policy.independent() {
             Self::group(id, enabled_groups)
         } else if owned {
             Self::Enabled
@@ -60,15 +62,26 @@ impl SyncAction {
     pub fn for_profile(
         adapter: &dyn AgentAdapter,
         groups: &[String],
+        pending_removals: &[String],
         record: Option<&ManagedRecord>,
     ) -> Self {
         let owned = record.is_some();
-        DesiredState::resolve(&adapter.client_policy(), adapter.id(), groups, owned)
-            .sync_action(owned)
+        DesiredState::resolve(
+            &adapter.client_policy(),
+            adapter.id(),
+            groups,
+            pending_removals,
+            owned,
+        )
+        .sync_action(owned)
     }
 }
 
 impl ManagedStore {
+    pub(crate) fn clear_removal(&mut self, id: &str) {
+        self.pending_removals.retain(|pending| pending != id);
+    }
+
     pub(crate) fn set_group_intent(&mut self, id: &str, enabled: bool) {
         self.enabled_groups.retain(|group| group != id);
         if enabled {

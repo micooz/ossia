@@ -19,6 +19,7 @@ export function managementData({
   dshState = 'available',
   workbuddies = [],
   claude = false,
+  pendingRemoval = false,
   claudeHostError = '',
   claudeUnmanaged = false,
   antigravityConflict = false,
@@ -41,6 +42,7 @@ export function managementData({
   ossiaOmrCustomTokenMasked = null,
   agentPaths = {},
 }: {
+  pendingRemoval?: boolean;
   claude?: boolean | 'desktop' | 'code';
   claudeHostError?: string;
   claudeUnmanaged?: boolean;
@@ -132,6 +134,7 @@ export function managementData({
     installed: true,
     enabled: true,
     managed: true,
+    pendingRemoval: false,
     version: '0.167.0',
     executable: '/Applications/ChatGPT.app/Contents/MacOS/codex',
     configRoot: '/Users/example/.codex',
@@ -234,6 +237,7 @@ export function managementData({
   });
   const claudeAgent: AgentIntegration = {
     ...connected,
+    pendingRemoval,
     id: 'claude',
     name: 'Claude',
     icon: 'claude',
@@ -262,6 +266,11 @@ export function managementData({
       },
     ],
   };
+  if (pendingRemoval) {
+    claudeAgent.hosts[0]!.state = 'available';
+    claudeAgent.hosts[1]!.state = 'installed';
+    claudeAgent.hosts[1]!.error = 'Plugin uninstall failed';
+  }
   if (claudeHostError) claudeAgent.hosts[1]!.error = claudeHostError;
   if (claudeUnmanaged) {
     claudeAgent.managed = false;

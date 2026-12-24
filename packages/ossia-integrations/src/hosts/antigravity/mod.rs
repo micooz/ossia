@@ -76,6 +76,14 @@ impl AgentAdapter for Antigravity {
     ) -> Result<Vec<ManagedEntry>, AppError> {
         McpFiles::load(ctx, self.name(), config(ctx), previous)?.install(ctx, overwrite)
     }
+    fn sync(
+        &self,
+        ctx: &AgentContext,
+        previous: &ManagedRecord,
+    ) -> Result<Option<Vec<ManagedEntry>>, AppError> {
+        McpFiles::load(ctx, self.name(), config(ctx), Some(previous))?.sync(ctx, previous)
+    }
+
     fn remove(&self, ctx: &AgentContext, previous: &ManagedRecord) -> Result<(), AppError> {
         McpFiles::load(ctx, self.name(), config(ctx), Some(previous))?.remove(ctx)
     }

@@ -238,10 +238,11 @@ impl Marketplace {
         let Some(plugin) = self.plugin_entry(ctx)? else {
             return Ok(None);
         };
-        if !plugin
-            .get("enabled")
-            .and_then(Value::as_bool)
-            .unwrap_or(false)
+        if plugin.get("scope").and_then(Value::as_str) != Some("user")
+            || !plugin
+                .get("enabled")
+                .and_then(Value::as_bool)
+                .unwrap_or(false)
         {
             return Ok(None);
         }
@@ -255,7 +256,12 @@ impl Marketplace {
             return Ok(None);
         }
         let (version, files) = (self.files)(ctx)?;
-        if plugin.get("version").and_then(Value::as_str) == Some(version.as_str()) {
+        if !file_conflicts(&files, Some(record)).is_empty() {
+            return Ok(None);
+        }
+        if plugin.get("version").and_then(Value::as_str) == Some(version.as_str())
+            && !record_files_missing(&record.entries)
+        {
             return Ok(Some(record.entries.clone()));
         }
         let previous_version = plugin

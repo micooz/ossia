@@ -98,6 +98,13 @@ pub struct AgentIntegration {
     pub installed: bool,
     pub enabled: bool,
     pub managed: bool,
+    /// Removal was requested but ownership is still needed to finish cleanup.
+    #[serde(default)]
+    pub pending_removal: bool,
+    /// A recoverable refresh failure, distinct from inspection errors.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub sync_error: Option<String>,
     pub version: Option<String>,
     pub executable: Option<String>,
     pub config_root: String,

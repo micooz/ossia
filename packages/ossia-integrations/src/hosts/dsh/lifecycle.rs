@@ -61,7 +61,7 @@ pub(super) fn install(
 
 pub(super) fn sync(
     ctx: &AgentContext,
-    _record: &ManagedRecord,
+    record: &ManagedRecord,
 ) -> Result<Option<Vec<ManagedEntry>>, AppError> {
     let Some(profile) = read_profile(ctx)? else {
         return Ok(None);
@@ -80,6 +80,10 @@ pub(super) fn sync(
     if !dependency(&profile).is_some_and(|value| dependency_matches(value, &expected, &base)) {
         return Ok(None);
     }
+    let files = plugin_files(ctx)?;
+    if !file_conflicts(&files, Some(record)).is_empty() {
+        return Ok(None);
+    }
     if dependency(&profile).is_some_and(|value| {
         dependency_has_verbatim_prefix(value) && dependency_matches(value, &expected, &base)
     }) {
@@ -94,7 +98,6 @@ pub(super) fn sync(
             ],
         )?;
     }
-    let files = plugin_files(ctx)?;
     PluginPlan::prepare(files)?.activate(|| Ok(())).map(Some)
 }
 

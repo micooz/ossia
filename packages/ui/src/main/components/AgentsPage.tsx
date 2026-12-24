@@ -44,6 +44,7 @@ export function AgentsPage({
   pendingAgents,
   problems,
   onToggle,
+  onRetry,
 }: {
   native: boolean;
   agents: AgentsSnapshot | null;
@@ -54,6 +55,7 @@ export function AgentsPage({
   pendingAgents: string[];
   problems: AgentProblem[];
   onToggle: (agent: AgentIntegration) => void;
+  onRetry: (agent: AgentIntegration) => void;
 }) {
   const { t } = useI18n();
   function noticeText(notice: AgentNotice) {
@@ -62,6 +64,23 @@ export function AgentsPage({
       notice.kind === 'restart-session' ? { agent: notice.agent } : {},
     );
   }
+  function instanceName(agent: AgentIntegration) {
+    return list.some((item) => item.id !== agent.id && item.name === agent.name)
+      ? `${agent.name} · ${displayPath(agent.configRoot)}`
+      : agent.name;
+  }
+  const recovery = list.filter(
+    (agent) =>
+      agent.pendingRemoval ||
+      (!agent.error &&
+        !agent.conflicts.length &&
+        (agent.state === 'broken' ||
+          (agent.state === 'available' && problems.some((p) => p.agentId === agent.id))) &&
+        !agent.hosts.some((host) => host.state === 'disabled') &&
+        (!agent.hosts.length ||
+          agent.hosts.some((host) => host.state !== 'installed' || host.error) ||
+          agent.syncError)),
+  );
   const connected = list
     .filter(
       (agent) =>
@@ -99,19 +118,20 @@ export function AgentsPage({
                 {list.map((agent) => {
                   const icon = agentIcon(agent);
                   const on =
-                    agent.hosts.length > 0 ? agent.managed : agent.installed && agent.enabled;
-                  const conflict = agent.state === 'conflict';
-                  const duplicateName = list.filter((item) => item.name === agent.name).length > 1;
-                  const instanceTitle = duplicateName
-                    ? `${agent.name} · ${displayPath(agent.configRoot)}`
-                    : agent.name;
+                    !agent.pendingRemoval &&
+                    (agent.hosts.length > 0 ? agent.managed : agent.installed && agent.enabled);
+                  const conflict = !agent.pendingRemoval && agent.state === 'conflict';
+                  const status = agent.pendingRemoval
+                    ? t('agentRemovalPending')
+                    : t(stateKeys[agent.state]);
+                  const instanceTitle = instanceName(agent);
                   const chip = (
                     <button
                       key={agent.id}
                       className={[
                         'agent-chip',
                         on ? 'is-on' : '',
-                        `is-${agent.state}`,
+                        `is-${agent.pendingRemoval ? 'broken' : agent.state}`,
                         agent.conflicts.length > 0 ? 'has-conflict' : '',
                         selected === agent.id ? 'is-selected' : '',
                       ]
@@ -129,7 +149,7 @@ export function AgentsPage({
                             : agent.name
                           : conflict
                             ? t('overrideAgent', { agent: agent.name })
-                            : on
+                            : on || agent.pendingRemoval
                               ? t('removeAgent', { agent: agent.name })
                               : t('installAgent', { agent: agent.name })
                       }
@@ -138,8 +158,7 @@ export function AgentsPage({
                           ? undefined
                           : conflict
                             ? `${agent.conflicts[0]?.message ?? t('agentConflict')} · ${t('agentOverrideHint')}`
-                            : (agent.conflicts[0]?.message ??
-                              `${instanceTitle} · ${t(stateKeys[agent.state])}`)
+                            : (agent.conflicts[0]?.message ?? `${instanceTitle} · ${status}`)
                       }
                       onClick={() => {
                         if (!agent.error || agent.managed) onToggle(agent);
@@ -163,7 +182,7 @@ export function AgentsPage({
                         )}
                       </span>
                       <span className="agent-chip-name">{agent.name}</span>
-                      <span className="agent-chip-state">{t(stateKeys[agent.state])}</span>
+                      <span className="agent-chip-state">{status}</span>
                     </button>
                   );
                   return agent.error ? (
@@ -188,6 +207,37 @@ export function AgentsPage({
             {native && agents === null && !loadError ? t('agentDetecting') : t('noAgents')}
           </p>
         )}
+        {recovery.map((agent) => {
+          const retrying = pendingAgents.includes(agent.id);
+          const affected = agent.hosts.filter((host) => host.state !== 'installed' || host.error);
+          const label = agent.pendingRemoval ? t('retryAgentRemoval') : t('retryAgentConnection');
+          const target =
+            !agent.pendingRemoval && affected.length === 1
+              ? affected[0]!.name
+              : instanceName(agent);
+          return (
+            <div className="agent-recovery" key={agent.id}>
+              <div>
+                <strong>{target}</strong>
+                <span>
+                  {agent.pendingRemoval
+                    ? t('agentRemovalPaused')
+                    : agent.syncError || affected[0]?.error || t('agentRetryHint')}
+                </span>
+              </div>
+              <button
+                type="button"
+                className="secondary-button"
+                aria-label={`${label} ${target}`}
+                disabled={!native || busy || retrying}
+                onClick={() => onRetry(agent)}
+              >
+                {retrying && <LoaderCircle className="spinner" aria-hidden="true" />}
+                {label}
+              </button>
+            </div>
+          );
+        })}
         {problems.length > 0 && (
           <div className="agent-problems" role="alert">
             {problems.map((problem) => (
