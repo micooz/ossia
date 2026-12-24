@@ -26,6 +26,7 @@ export function managementData({
   opencode = false,
   qoder = false,
   pi = false,
+  localAgents = false,
   initialRuntime = false,
   lanAccess = false,
   scores = [],
@@ -50,6 +51,7 @@ export function managementData({
   opencode?: boolean | 'conflict';
   qoder?: boolean;
   pi?: boolean;
+  localAgents?: boolean;
   empty?: boolean;
   initializing?: boolean;
   agentLoadError?: string;
@@ -325,6 +327,41 @@ export function managementData({
           connected,
           available,
           ...workbuddyAgents,
+          ...(localAgents
+            ? [
+                {
+                  ...connected,
+                  id: 'kimi-code',
+                  name: 'Kimi Code',
+                  icon: 'kimi-code',
+                  method: 'mcp' as const,
+                  configRoot: '/example/.kimi-code',
+                  configPath: '/example/.kimi-code/mcp.json',
+                  hosts: ['Kimi Code Desktop', 'Kimi Code CLI'].map((name) => ({
+                    name,
+                    method: 'mcp' as const,
+                    error: null,
+                    state: 'installed' as const,
+                    version: '2.11.0',
+                    configPath: '/example/.kimi-code/mcp.json',
+                    reloadHint: { kind: 'restart-session' as const, agent: 'Kimi Code' },
+                    conflicts: [],
+                  })),
+                },
+                {
+                  ...available,
+                  id: 'zcode',
+                  name: 'ZCode',
+                  icon: 'zcode',
+                  managed: false,
+                  profile: null,
+                  version: null,
+                  reloadHint: { kind: 'restart-session' as const, agent: 'ZCode' },
+                  configRoot: '/example/.zcode',
+                  configPath: '/example/.zcode/cli/config.json',
+                },
+              ]
+            : []),
           ...(claude ? [claudeAgent] : []),
           ...(opencode ? [openCodeAgent] : []),
           ...(qoder

@@ -594,3 +594,17 @@ test('retry guidance is localized and avoids disabled or conflicting integration
   await expect(page.locator('.agent-recovery')).not.toContainText(/[㐀-鿿]/);
   await expect(page.getByRole('button', { name: 'Retry connection Claude Code' })).toBeEnabled();
 });
+
+test('Kimi Code shares one control and ZCode installs independently', async ({ page }) => {
+  await mockManagement(page, { localAgents: true });
+  await page.goto('/main.html');
+  await expect(page.getByRole('button', { name: '移除 Kimi Code 插件' })).toHaveCount(1);
+  await expect(page.getByText('/example/.kimi-code/mcp.json')).toHaveCount(2);
+  const zcode = page.getByRole('button', { name: '安装 ZCode 插件' });
+  await expect(zcode).toBeVisible();
+  await zcode.click();
+  await releaseAgentChange(page);
+  await expect(page.getByRole('button', { name: '移除 ZCode 插件' })).toBeVisible();
+  await expect(page.getByText('/example/.zcode/cli/config.json')).toBeVisible();
+  await expect(page.getByText('/example/.kimi-code/mcp.json')).toHaveCount(2);
+});

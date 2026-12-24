@@ -10,6 +10,7 @@ pub(crate) mod pi;
 pub(crate) mod qoder;
 mod registration;
 pub(crate) mod workbuddy;
+pub(crate) mod zcode;
 
 fn plugin_version(marketplace: &str, resources: &[&[u8]], server: &serde_json::Value) -> String {
     let mut identity = marketplace.as_bytes().to_vec();

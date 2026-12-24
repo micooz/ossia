@@ -130,6 +130,7 @@ Ossia can detect and connect these agents directly:
 - DeepSeek Harness
 - WorkBuddy
 - Pi
+- ZCode
 - Qoder CLI / Desktop
 - Antigravity CLI / Desktop
 - OpenCode CLI / Desktop

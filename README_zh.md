@@ -130,6 +130,7 @@ Ossia 可检测并直接接入以下 Agent：
 - DeepSeek Harness
 - WorkBuddy
 - Pi
+- ZCode
 - Qoder CLI / Desktop
 - Antigravity CLI / Desktop
 - OpenCode CLI / Desktop

@@ -9,6 +9,7 @@ import opencodeIcon from './assets/agents/opencode.svg?no-inline';
 import piIcon from './assets/agents/pi.svg?no-inline';
 import qoderIcon from './assets/agents/qoder.svg?no-inline';
 import workbuddyIcon from './assets/agents/workbuddy.svg';
+import zcodeIcon from './assets/agents/zcode.png';
 
 export type Page =
   | 'agents'
@@ -56,6 +57,7 @@ const agentIcons: Record<string, { src: string; monochrome?: boolean }> = {
   codex: { src: codexIcon },
   dsh: { src: dshIcon },
   'kimi-code': { src: kimiCodeIcon },
+  zcode: { src: zcodeIcon },
   opencode: { src: opencodeIcon, monochrome: true },
   pi: { src: piIcon, monochrome: true },
   qoder: { src: qoderIcon },

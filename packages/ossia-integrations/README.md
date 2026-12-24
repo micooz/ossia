@@ -18,6 +18,8 @@ Desktop discovery checks per-user and system installation directories. Reading a
 
 `Integrator` keeps ownership records under the selected home's `integrations/managed.json`. Its default host integration root is `<home>/integrations/hosts`; `OSSIA_HOST_INTEGRATION_ROOT` can select an absolute alternative. Shared-root and per-home locks protect mutations. File hashes and host state determine whether a managed entry can be updated or removed. Conflicts are surfaced, and a caller must explicitly request overwrite before an existing host configuration is replaced.
 
+Kimi Code and ZCode use product-specific configuration directories. Neither adapter reads or modifies `~/.agents/`.
+
 ## CLI setup
 
 Run `ossia integrate detect` to identify the target by its ID, profile and configuration path. Inspect `ossia integrate install <id> --dry-run` before installing. It reports the current state and conflicts under `current`, the affected clients, future group enrollment and pending legacy cleanup. It does not publish a launcher or change integration files.
@@ -76,6 +78,13 @@ Each WorkBuddy configuration directory has its own connection and local marketpl
 ### Pi
 
 Pi must support built-in MCP configuration through `mcp.json`. Ossia checks `pi mcp --help` before installation and reports that an update is required if the feature is missing. It adds `mcpServers.ossia` to `mcp.json` and installs `skills/ossia/SKILL.md` under `PI_CODING_AGENT_DIR` (default `~/.pi/agent`). Run `/reload` in the current session or start a new one.
+
+### ZCode
+
+The `zcode` switch adds `~/.zcode/cli/ossia-plugin` to `plugins.dirs` in
+`~/.zcode/cli/config.json`. This local plugin bundles the stdio MCP server and
+the full Skill. It leaves the native MCP server list alone so ZCode can keep
+loading user-defined services. Enable plugins in ZCode before connecting.
 
 ## Checks
 
