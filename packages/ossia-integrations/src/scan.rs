@@ -11,6 +11,18 @@ pub(crate) fn mac_app(relative: &str) -> Vec<PathBuf> {
     paths
 }
 
+pub(crate) fn cli_version(output: &str) -> String {
+    output
+        .split_whitespace()
+        .map(|word| word.trim_start_matches('v'))
+        .find(|word| {
+            word.split_once('.')
+                .is_some_and(|(major, _)| major.parse::<u32>().is_ok())
+        })
+        .unwrap_or_default()
+        .to_owned()
+}
+
 pub(crate) fn common_bin(name: &str) -> Vec<PathBuf> {
     #[cfg(windows)]
     let mut paths = Vec::new();
@@ -135,6 +147,31 @@ pub(crate) fn windows_version(executable: &Path) -> Option<String> {
         let (ms, ls) = (info.dwFileVersionMS, info.dwFileVersionLS);
         Some(format!("{}.{}.{}", ms >> 16, ms & 0xffff, ls >> 16))
     }
+}
+
+#[cfg(target_os = "macos")]
+pub(crate) fn mac_bundle(
+    root: &std::path::Path,
+    identifier: &str,
+    name: &'static str,
+) -> Option<crate::agent::Client> {
+    let plist = plist::Value::from_file(root.join("Info.plist")).ok()?;
+    let info = plist.as_dictionary()?;
+    if info.get("CFBundleIdentifier")?.as_string()? != identifier {
+        return None;
+    }
+    let executable = root
+        .join("MacOS")
+        .join(info.get("CFBundleExecutable")?.as_string()?);
+    executable.is_file().then(|| crate::agent::Client {
+        name,
+        executable,
+        version: info
+            .get("CFBundleShortVersionString")
+            .and_then(plist::Value::as_string)
+            .unwrap_or_default()
+            .to_owned(),
+    })
 }
 
 #[cfg(test)]

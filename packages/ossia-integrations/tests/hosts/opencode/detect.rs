@@ -1,12 +1,5 @@
 use super::*;
 
-#[test]
-fn cli_version_handles_both_formats() {
-    assert_eq!(version("1.19.6\n"), "1.19.6");
-    assert_eq!(version("opencode v2.6.3\n"), "2.6.3");
-    assert_eq!(version("unknown"), "");
-}
-
 #[cfg(target_os = "macos")]
 #[test]
 fn desktop_bundle_uses_its_declared_executable_without_launching_it() {

@@ -22,18 +22,6 @@ fn resolve_root(home: &Path, explicit: Option<PathBuf>, xdg: Option<PathBuf>) ->
     explicit.unwrap_or_else(|| xdg.unwrap_or_else(|| home.join(".config")).join("opencode"))
 }
 
-fn version(output: &str) -> String {
-    output
-        .split_whitespace()
-        .map(|word| word.trim_start_matches('v'))
-        .find(|word| {
-            word.split_once('.')
-                .is_some_and(|(major, _)| major.parse::<u32>().is_ok())
-        })
-        .unwrap_or_default()
-        .to_owned()
-}
-
 pub(super) fn clients(
     paths: &HostPaths,
     resolver: &command::AgentEnvironment,
@@ -62,19 +50,19 @@ pub(super) fn clients(
                 || clients.iter().any(|c| c.executable == executable)
             {
                 if let Some(desktop) = clients.first_mut() {
-                    desktop.version = version(&output);
+                    desktop.version = scan::cli_version(&output);
                 } else {
                     clients.push(Client {
                         name: "OpenCode Desktop",
                         executable,
-                        version: version(&output),
+                        version: scan::cli_version(&output),
                     });
                 }
             } else {
                 clients.push(Client {
                     name: "OpenCode CLI",
                     executable,
-                    version: version(&output),
+                    version: scan::cli_version(&output),
                 });
             }
         }

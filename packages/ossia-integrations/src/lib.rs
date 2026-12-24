@@ -136,8 +136,19 @@ impl Integrator {
     pub fn manual_integration(&self) -> Result<AgentManualIntegration, AppError> {
         let root = self.home.join("integrations/manual/skills/ossia");
         let skill_path = root.join("SKILL.md");
+        let files = self.skill_files(&root)?;
+        write_files(&files)?;
+        Ok(AgentManualIntegration {
+            command: path_text(&self.executable),
+            args: self.mcp_command(),
+            env: self.launch_env(),
+            skill_path: path_text(skill_path),
+        })
+    }
+
+    fn skill_files(&self, root: &Path) -> Result<Vec<FilePlan>, AppError> {
         let mut files = vec![FilePlan {
-            path: skill_path.clone(),
+            path: root.join("SKILL.md"),
             bytes: self.skill()?.into_bytes(),
             kind: "skill",
         }];
@@ -154,13 +165,7 @@ impl Integrator {
                 kind: "skill-reference",
             });
         }
-        write_files(&files)?;
-        Ok(AgentManualIntegration {
-            command: path_text(&self.executable),
-            args: self.mcp_command(),
-            env: self.launch_env(),
-            skill_path: path_text(skill_path),
-        })
+        Ok(files)
     }
 
     pub(crate) fn skill(&self) -> Result<String, AppError> {
