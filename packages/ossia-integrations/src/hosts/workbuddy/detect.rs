@@ -47,6 +47,15 @@ pub(super) fn app_candidates(home: &Path) -> Vec<PathBuf> {
                         .and_then(|name| name.to_str())
                         .is_some_and(|name| name.starts_with("WorkBuddy"))
                 {
+                    // Newer Windows launchers keep the app and bundled CLI under versions/<version>.
+                    if let Ok(versions) = fs::read_dir(path.join("versions")) {
+                        paths.extend(
+                            versions
+                                .flatten()
+                                .filter(|entry| entry.file_type().is_ok_and(|kind| kind.is_dir()))
+                                .map(|entry| entry.path()),
+                        );
+                    }
                     paths.push(path);
                 }
             }

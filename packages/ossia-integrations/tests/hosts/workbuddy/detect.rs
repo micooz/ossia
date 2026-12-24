@@ -42,6 +42,41 @@ fn node_executable_accepts_the_windows_flat_layout() {
 
 #[cfg(windows)]
 #[test]
+fn windows_discovers_versioned_installations_and_skips_incomplete_updates() {
+    let home = tempfile::tempdir().unwrap();
+    let root = home.path().join("AppData/Local/Programs/WorkBuddy");
+    fs::create_dir_all(root.join("versions/5.13.0")).unwrap();
+    fs::write(root.join("WorkBuddy.exe"), []).unwrap();
+    for version in ["5.9.0", "5.12.3"] {
+        let app = root.join("versions").join(version);
+        let cli = app.join("resources/app.asar.unpacked/cli");
+        fs::create_dir_all(cli.join("bin")).unwrap();
+        fs::write(app.join("WorkBuddy-app.exe"), []).unwrap();
+        fs::write(cli.join("bin/codebuddy"), []).unwrap();
+        fs::write(
+            cli.join("product.json"),
+            json!({"dataFolderName": ".workbuddy", "genieVersion": version}).to_string(),
+        )
+        .unwrap();
+    }
+    let paths = HostPaths {
+        workbuddy_home: home.path().to_owned(),
+        workbuddy_apps: app_candidates(home.path())
+            .into_iter()
+            .filter(|path| path.starts_with(&root))
+            .collect(),
+        ..HostPaths::detected()
+    };
+    let found = instances(&paths);
+    assert_eq!(found.len(), 1);
+    assert_eq!(
+        found[0].app_executable,
+        root.join("versions/5.12.3/WorkBuddy-app.exe")
+    );
+}
+
+#[cfg(windows)]
+#[test]
 fn windows_instances_keep_independent_roots_and_prefer_the_newest_shared_app() {
     let root = tempfile::tempdir().unwrap();
     let app = |name: &str, folder: &str, version: &str| {

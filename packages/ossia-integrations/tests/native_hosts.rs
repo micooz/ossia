@@ -134,14 +134,14 @@ fn dsh_plugin_install_and_remove_round_trip() {
 #[ignore = "requires a WorkBuddy app and an Ossia executable"]
 fn workbuddy_plugin_install_and_remove_round_trip() {
     let work = tempfile::tempdir().unwrap();
-    let app = std::env::var_os("OSSIA_TEST_WORKBUDDY_APP")
-        .map(PathBuf::from)
-        .unwrap_or_else(|| PathBuf::from("/Applications/WorkBuddy.app"));
+    let workbuddy_apps = std::env::var_os("OSSIA_TEST_WORKBUDDY_APP")
+        .map(|app| vec![PathBuf::from(app)])
+        .unwrap_or_else(|| HostPaths::detected().workbuddy_apps);
     let paths = HostPaths {
         codex_home: work.path().join("codex"),
         dsh_home: work.path().join("dsh"),
         workbuddy_home: work.path().join("workbuddy-home"),
-        workbuddy_apps: vec![app],
+        workbuddy_apps,
         claude_bin: None,
         codex_bin: Some(work.path().join("missing-codex")),
         dsh_bin: Some(work.path().join("missing-dsh")),
