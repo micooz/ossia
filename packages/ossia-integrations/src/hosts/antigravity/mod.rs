@@ -114,10 +114,7 @@ fn hosts(paths: &HostPaths, resolver: &command::AgentEnvironment) -> Vec<Host> {
         home.join("Applications/Antigravity.app/Contents/MacOS/Antigravity"),
     ];
     #[cfg(windows)]
-    let apps = scan::program_files("Antigravity")
-        .into_iter()
-        .map(|p| p.join("Antigravity.exe"))
-        .collect::<Vec<_>>();
+    let apps = scan::desktop_candidates("Antigravity", ["Antigravity.exe"]);
     #[cfg(all(not(windows), not(target_os = "macos")))]
     let apps = vec![
         PathBuf::from("/opt/Antigravity/Antigravity"),
@@ -140,7 +137,9 @@ fn hosts(paths: &HostPaths, resolver: &command::AgentEnvironment) -> Vec<Host> {
                     .map(str::to_owned)
             })
             .unwrap_or_default();
-        #[cfg(not(target_os = "macos"))]
+        #[cfg(windows)]
+        let version = scan::windows_version(&executable).unwrap_or_default();
+        #[cfg(not(any(windows, target_os = "macos")))]
         let version = String::new();
         found.push(Host {
             name: DESKTOP_NAME,

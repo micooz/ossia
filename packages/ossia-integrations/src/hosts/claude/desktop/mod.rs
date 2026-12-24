@@ -80,10 +80,7 @@ impl AgentAdapter for ClaudeDesktop {
             home.join("Applications/Claude.app/Contents/MacOS/Claude"),
         ];
         #[cfg(windows)]
-        let candidates = scan::program_files("Claude")
-            .into_iter()
-            .flat_map(|p| [p.join("Claude.exe"), p.join("app/Claude.exe")])
-            .collect::<Vec<_>>();
+        let candidates = scan::desktop_candidates("Claude", ["Claude.exe", "app/Claude.exe"]);
         #[cfg(all(not(windows), not(target_os = "macos")))]
         let candidates = vec![
             PathBuf::from("/usr/bin/claude-desktop"),
@@ -93,7 +90,9 @@ impl AgentAdapter for ClaudeDesktop {
         let executable = candidates.into_iter().find(|p| p.is_file())?;
         #[cfg(target_os = "macos")]
         let version = app_version(&executable).unwrap_or_default();
-        #[cfg(not(target_os = "macos"))]
+        #[cfg(windows)]
+        let version = scan::windows_version(&executable).unwrap_or_default();
+        #[cfg(not(any(windows, target_os = "macos")))]
         let version = String::new();
         #[cfg(target_os = "macos")]
         let root = home.join("Library/Application Support/Claude");

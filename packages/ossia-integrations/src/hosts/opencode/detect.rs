@@ -113,9 +113,7 @@ fn mac_bundle(dir: &Path) -> Option<Client> {
 #[cfg(not(target_os = "macos"))]
 fn desktop(_home: &Path) -> Option<Client> {
     #[cfg(windows)]
-    let candidates = scan::program_files("OpenCode")
-        .into_iter()
-        .flat_map(|root| ["opencode-desktop.exe", "OpenCode.exe"].map(|file| root.join(file)));
+    let candidates = scan::desktop_candidates("OpenCode", ["opencode-desktop.exe", "OpenCode.exe"]);
     #[cfg(not(windows))]
     let candidates = [
         "/opt/OpenCode/ai.opencode",
@@ -130,7 +128,7 @@ fn desktop(_home: &Path) -> Option<Client> {
         .filter_map(|file| file.canonicalize().ok())
         .find(|file| file.is_file())?;
     #[cfg(windows)]
-    let version = windows_version(&executable).unwrap_or_default();
+    let version = scan::windows_version(&executable).unwrap_or_default();
     #[cfg(not(windows))]
     let version = String::new();
     Some(Client {
@@ -138,41 +136,4 @@ fn desktop(_home: &Path) -> Option<Client> {
         executable,
         version,
     })
-}
-
-// Read the PE version resource without starting the GUI or its updater.
-#[cfg(windows)]
-fn windows_version(executable: &Path) -> Option<String> {
-    use std::{os::windows::ffi::OsStrExt, ptr};
-    use windows_sys::Win32::Storage::FileSystem::{
-        GetFileVersionInfoSizeW, GetFileVersionInfoW, VerQueryValueW, VS_FIXEDFILEINFO,
-    };
-    let name: Vec<_> = executable.as_os_str().encode_wide().chain([0]).collect();
-    // SAFETY: name is NUL-terminated and buf remains alive while reading the returned pointer.
-    unsafe {
-        let size = GetFileVersionInfoSizeW(name.as_ptr(), ptr::null_mut());
-        if size == 0 {
-            return None;
-        }
-        let mut buf = vec![0u8; size as usize];
-        if GetFileVersionInfoW(name.as_ptr(), 0, size, buf.as_mut_ptr().cast()) == 0 {
-            return None;
-        }
-        let mut value = ptr::null_mut();
-        let mut length = 0;
-        if VerQueryValueW(
-            buf.as_ptr().cast(),
-            [92u16, 0].as_ptr(),
-            &mut value,
-            &mut length,
-        ) == 0
-            || value.is_null()
-            || (length as usize) < size_of::<VS_FIXEDFILEINFO>()
-        {
-            return None;
-        }
-        let info = value.cast::<VS_FIXEDFILEINFO>().read_unaligned();
-        let (ms, ls) = (info.dwFileVersionMS, info.dwFileVersionLS);
-        Some(format!("{}.{}.{}", ms >> 16, ms & 0xffff, ls >> 16))
-    }
 }

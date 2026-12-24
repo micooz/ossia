@@ -35,22 +35,7 @@ pub(super) fn app_candidates(home: &Path) -> Vec<PathBuf> {
     }
     #[cfg(windows)]
     {
-        let mut roots = vec![
-            home.join("AppData/Local/Programs"),
-            home.join("AppData/Local"),
-        ];
-        for key in [
-            "LOCALAPPDATA",
-            "PROGRAMFILES",
-            "PROGRAMW6432",
-            "PROGRAMFILES(X86)",
-        ] {
-            if let Some(path) = std::env::var_os(key) {
-                roots.push(PathBuf::from(path));
-            }
-        }
-        roots.push(home.join("AppData/Local/Programs"));
-        for root in roots {
+        for root in scan::installation_roots(Some(home)) {
             let Ok(entries) = fs::read_dir(&root) else {
                 continue;
             };

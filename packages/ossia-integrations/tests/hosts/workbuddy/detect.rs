@@ -39,3 +39,42 @@ fn node_executable_accepts_the_windows_flat_layout() {
         version.join("node.exe")
     );
 }
+
+#[cfg(windows)]
+#[test]
+fn windows_instances_keep_independent_roots_and_prefer_the_newest_shared_app() {
+    let root = tempfile::tempdir().unwrap();
+    let app = |name: &str, folder: &str, version: &str| {
+        let dir = root.path().join(name);
+        let cli = dir.join("resources/app.asar.unpacked/cli");
+        fs::create_dir_all(cli.join("bin")).unwrap();
+        fs::write(dir.join(format!("{name}.exe")), []).unwrap();
+        fs::write(cli.join("bin/codebuddy"), []).unwrap();
+        fs::write(
+            cli.join("product.json"),
+            json!({
+                "dataFolderName": folder, "genieVersion": version
+            })
+            .to_string(),
+        )
+        .unwrap();
+        dir
+    };
+    let paths = HostPaths {
+        workbuddy_home: root.path().join("My Home"),
+        workbuddy_apps: vec![
+            app("WorkBuddy", ".workbuddy", "5.9"),
+            app("WorkBuddy AI", ".workbuddy", "5.10"),
+            app("WorkBuddyAI", ".workbuddy-ai", "5.11"),
+        ],
+        ..HostPaths::detected()
+    };
+    let found = instances(&paths);
+    assert_eq!(found.len(), 2);
+    assert_eq!(found[0].app_version, "5.10");
+    assert_ne!(found[0].id, found[1].id);
+    let (launcher, args, env) = launcher(&found[0]).unwrap();
+    assert_eq!(launcher, root.path().join("WorkBuddy AI/WorkBuddy AI.exe"));
+    assert_eq!(args, [path_text(&found[0].cli)]);
+    assert_eq!(env["ELECTRON_RUN_AS_NODE"], "1");
+}

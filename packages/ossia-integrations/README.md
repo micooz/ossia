@@ -8,6 +8,12 @@ This crate detects supported Agent hosts and manages the files and host configur
 
 [`src/resources.rs`](src/resources.rs) embeds the Skill, score templates, icon and DSH resources from `resources/`. The installed Skill contains a generated CLI guide command for the selected home; MCP launches the Ossia executable with `mcp --home <home> --port <port>`. The full Agent workflow is owned by the backend's runtime guide.
 
+## Windows discovery
+
+An explicit CLI path is exclusive. Otherwise Ossia searches PATH first, then known launchers, then additional executable and script candidates in host directories and the roaming npm bin directory. Bare command names resolve in `.exe`, `.com`, `.cmd`, `.bat` order. WorkBuddy uses its bundled script and runtime.
+
+Desktop discovery checks per-user and system installation directories. Reading an EXE version resource never launches the GUI. A missing version resource leaves the version unknown. Adapters retain their own product checks, including the Qoder IDE exclusion, Codex MSIX lookup and WorkBuddy configuration directory deduplication.
+
 ## Ownership and shared paths
 
 `Integrator` keeps ownership records under the selected home's `integrations/managed.json`. Its default host integration root is `<home>/integrations/hosts`; `OSSIA_HOST_INTEGRATION_ROOT` can select an absolute alternative. Shared-root and per-home locks protect mutations. File hashes and host state determine whether a managed entry can be updated or removed. Conflicts are surfaced, and a caller must explicitly request overwrite before an existing host configuration is replaced.

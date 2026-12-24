@@ -56,18 +56,24 @@ fn mac_desktop(dirs: impl IntoIterator<Item = PathBuf>) -> Option<Client> {
 
 #[cfg(windows)]
 fn desktop(_home: &Path) -> Option<Client> {
-    scan::program_files("Qoder").into_iter().find_map(|dir| {
-        let executable = dir.join("Qoder.exe");
-        // The VS Code based IDE ships resources/app/product.json instead.
-        (executable.is_file()
-            && dir.join("resources/app.asar").is_file()
-            && !dir.join("resources/app/product.json").exists())
-        .then(|| Client {
-            name: "Qoder Desktop",
-            executable,
-            version: String::new(),
-        })
+    let executable =
+        scan::desktop_candidates("Qoder", ["Qoder.exe"]).find(|file| is_windows_desktop(file))?;
+    Some(Client {
+        name: "Qoder Desktop",
+        version: scan::windows_version(&executable).unwrap_or_default(),
+        executable,
     })
+}
+
+#[cfg(any(windows, test))]
+fn is_windows_desktop(executable: &Path) -> bool {
+    let Some(dir) = executable.parent() else {
+        return false;
+    };
+    // The VS Code based IDE ships resources/app/product.json instead.
+    executable.is_file()
+        && dir.join("resources/app.asar").is_file()
+        && !dir.join("resources/app/product.json").exists()
 }
 
 #[cfg(not(any(windows, target_os = "macos")))]

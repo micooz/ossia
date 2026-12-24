@@ -60,22 +60,81 @@ pub(crate) fn windows_candidates(
 }
 
 #[cfg(windows)]
-pub(crate) fn program_files(name: &str) -> Vec<PathBuf> {
+pub(crate) fn installation_roots(home: Option<&Path>) -> Vec<PathBuf> {
+    let local = home.map(|p| p.join("AppData/Local"));
+    let system = [
+        "LOCALAPPDATA",
+        "PROGRAMFILES",
+        "PROGRAMFILES(X86)",
+        "PROGRAMW6432",
+    ]
+    .into_iter()
+    .filter_map(std::env::var_os)
+    .map(PathBuf::from);
     let mut roots = Vec::new();
-    if let Some(home) = dirs::home_dir() {
-        roots.push(home.join("AppData/Local"));
-    }
-    for key in ["LOCALAPPDATA", "PROGRAMFILES", "PROGRAMFILES(X86)"] {
-        if let Some(root) = std::env::var_os(key) {
-            roots.push(PathBuf::from(root));
+    for base in local.into_iter().chain(system).filter(|p| p.is_absolute()) {
+        for dir in [base.join("Programs"), base] {
+            if !roots.contains(&dir) {
+                roots.push(dir);
+            }
         }
     }
-    let mut paths = Vec::new();
-    for root in roots {
-        paths.push(root.join("Programs").join(name));
-        paths.push(root.join(name));
+    roots
+}
+
+#[cfg(windows)]
+pub(crate) fn program_files(name: &str) -> Vec<PathBuf> {
+    installation_roots(dirs::home_dir().as_deref())
+        .into_iter()
+        .map(|root| root.join(name))
+        .collect()
+}
+
+#[cfg(windows)]
+pub(crate) fn desktop_candidates<const N: usize>(
+    app: &str,
+    executables: [&'static str; N],
+) -> impl Iterator<Item = PathBuf> {
+    program_files(app)
+        .into_iter()
+        .flat_map(move |dir| executables.map(|exe| dir.join(exe)))
+}
+
+// Read the PE version resource without starting the GUI or its updater.
+#[cfg(windows)]
+pub(crate) fn windows_version(executable: &Path) -> Option<String> {
+    use std::{os::windows::ffi::OsStrExt, ptr};
+    use windows_sys::Win32::Storage::FileSystem::{
+        GetFileVersionInfoSizeW, GetFileVersionInfoW, VerQueryValueW, VS_FIXEDFILEINFO,
+    };
+    let name: Vec<_> = executable.as_os_str().encode_wide().chain([0]).collect();
+    // SAFETY: name is NUL-terminated and buf remains alive while reading the returned pointer.
+    unsafe {
+        let size = GetFileVersionInfoSizeW(name.as_ptr(), ptr::null_mut());
+        if size == 0 {
+            return None;
+        }
+        let mut buf = vec![0u8; size as usize];
+        if GetFileVersionInfoW(name.as_ptr(), 0, size, buf.as_mut_ptr().cast()) == 0 {
+            return None;
+        }
+        let mut value = ptr::null_mut();
+        let mut length = 0;
+        if VerQueryValueW(
+            buf.as_ptr().cast(),
+            [92u16, 0].as_ptr(),
+            &mut value,
+            &mut length,
+        ) == 0
+            || value.is_null()
+            || (length as usize) < size_of::<VS_FIXEDFILEINFO>()
+        {
+            return None;
+        }
+        let info = value.cast::<VS_FIXEDFILEINFO>().read_unaligned();
+        let (ms, ls) = (info.dwFileVersionMS, info.dwFileVersionLS);
+        Some(format!("{}.{}.{}", ms >> 16, ms & 0xffff, ls >> 16))
     }
-    paths
 }
 
 #[cfg(test)]

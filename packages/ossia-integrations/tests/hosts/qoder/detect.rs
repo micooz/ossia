@@ -36,3 +36,18 @@ fn only_desktop_bundle_is_detected() {
     assert_eq!(client.name, "Qoder Desktop");
     assert_eq!(client.version, "0.6.12");
 }
+
+#[test]
+fn windows_desktop_requires_packaged_resources_and_excludes_ide() {
+    use std::fs;
+    let root = tempfile::tempdir().unwrap();
+    let exe = root.path().join("Qoder.exe");
+    let resources = root.path().join("resources");
+    fs::create_dir_all(resources.join("app")).unwrap();
+    fs::write(&exe, []).unwrap();
+    assert!(!is_windows_desktop(&exe));
+    fs::write(resources.join("app.asar"), []).unwrap();
+    assert!(is_windows_desktop(&exe));
+    fs::write(resources.join("app/product.json"), "{}").unwrap();
+    assert!(!is_windows_desktop(&exe));
+}
