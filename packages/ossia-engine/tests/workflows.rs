@@ -45,6 +45,11 @@ fn lock() -> Value {
     serde_json::from_str(include_str!("../../../vendor/ENGINE.lock")).unwrap()
 }
 
+#[test]
+fn migration_target_matches_locked_distribution() {
+    assert_eq!(lock()["version"], LILYPOND_VERSION);
+}
+
 fn target() -> Value {
     lock()["targets"][host_target().unwrap()].clone()
 }
@@ -128,9 +133,9 @@ fn fixture() -> Fixture {
         fs::create_dir_all(&path).unwrap();
         fs::write(path.join("stub"), b"stub").unwrap();
     }
-    fs::create_dir_all(root.join("share/lilypond/2.26.0/ly")).unwrap();
+    fs::create_dir_all(root.join(format!("share/lilypond/{LILYPOND_VERSION}/ly"))).unwrap();
     fs::write(
-        root.join("share/lilypond/2.26.0/ly/english.ly"),
+        root.join(format!("share/lilypond/{LILYPOND_VERSION}/ly/english.ly")),
         "% standard",
     )
     .unwrap();
@@ -140,7 +145,7 @@ fn fixture() -> Fixture {
     let script = r#"#!/bin/sh
 root="@ROOT@"
 case "$*" in
-  *--version*) echo 'GNU LilyPond 2.26.0'; exit 0 ;;
+  *--version*) echo 'GNU LilyPond @VERSION@'; exit 0 ;;
 esac
 if test -f input.musicxml; then
   if grep -q refuse-partial input.musicxml; then
@@ -164,6 +169,7 @@ case "$*" in
   *) printf '%%PDF-1.4\n' > score.pdf; cp "$root/valid.mid" score.midi ;;
 esac
 "#
+    .replace("@VERSION@", LILYPOND_VERSION)
     .replace("@ROOT@", &root.to_string_lossy());
     for tool in target["tools"].as_object().unwrap().values() {
         let program = root.join(tool["program"].as_str().unwrap());
@@ -445,7 +451,7 @@ fn startup_reuses_only_the_verified_svg_probe_and_doctor_always_renders() {
 
     Engine::verify(&f.root, &f.scratch, &RunContext::default()).unwrap();
     fs::remove_file(&calls).unwrap();
-    let resource = f.root.join("share/lilypond/2.26.0/ly/english.ly");
+    let resource = f.root.join(format!("share/lilypond/{LILYPOND_VERSION}/ly/english.ly"));
     fs::write(&resource, "% modified").unwrap();
     assert!(start().unwrap_err().message.contains("damaged"));
     assert!(!calls.exists());
@@ -507,7 +513,7 @@ fn startup_retries_failed_svg_probes_and_always_checks_versions() {
 dir="{}"
 case "$*" in
   *--version*) test -f "$dir/bad-version" && exit 1
-               echo 'GNU LilyPond 2.26.0'; exit 0 ;;
+               echo 'GNU LilyPond {LILYPOND_VERSION}'; exit 0 ;;
 esac
 test -f "$dir/no-svg" && exit 1
 echo '<svg/>' > score.svg
@@ -541,11 +547,11 @@ fn prepared_resource_verification_checks_versions_tools_and_build_identity() {
         fs::create_dir_all(&path).unwrap();
         fs::write(path.join("stub"), b"stub").unwrap();
     }
-    let executable = "#!/bin/sh\ncase \"$*\" in *--version*) echo 'GNU LilyPond 2.26.00';; *) echo '<svg/>' > score.svg;; esac\n";
+    let executable = "#!/bin/sh\ncase \"$*\" in *--version*) echo 'GNU LilyPond @VERSION@';; *) echo '<svg/>' > score.svg;; esac\n";
     for tool in target["tools"].as_object().unwrap().values() {
         let path = root.join(tool["program"].as_str().unwrap());
         fs::create_dir_all(path.parent().unwrap()).unwrap();
-        fs::write(&path, executable).unwrap();
+        fs::write(&path, executable.replace("@VERSION@", &format!("{LILYPOND_VERSION}0"))).unwrap();
         fs::set_permissions(path, Permissions::from_mode(0o755)).unwrap();
         for arg in tool["args"].as_array().unwrap() {
             let path = root.join(arg.as_str().unwrap());
@@ -562,7 +568,7 @@ fn prepared_resource_verification_checks_versions_tools_and_build_identity() {
     );
     for tool in target["tools"].as_object().unwrap().values() {
         let path = root.join(tool["program"].as_str().unwrap());
-        fs::write(path, executable.replace("2.26.00", "2.26.0")).unwrap();
+        fs::write(path, executable.replace("@VERSION@", LILYPOND_VERSION)).unwrap();
     }
     write_inventory(root, &target);
     assert!(Engine::verify(root, &scratch, &RunContext::default()).is_ok());
@@ -596,7 +602,7 @@ fn migration_without_a_python_converter_reports_review_and_refusal() {
         .convert(input, InputFormat::Ly, None, &context)
         .unwrap();
     assert_eq!(automatic.status, ImportStatus::Clean);
-    assert_eq!(automatic.lilypond_version.as_deref(), Some("2.26.0"));
+    assert_eq!(automatic.lilypond_version.as_deref(), Some(LILYPOND_VERSION));
     let result = f.engine.migrate_lilypond(input, &context).unwrap();
     assert_eq!(result.status, ImportStatus::Clean);
     assert_eq!(automatic.source, result.source);
@@ -652,13 +658,13 @@ fn ordinary_lilypond_import_migrates_only_supported_legacy_versions() {
         let report = convert(input.as_bytes(), None).unwrap();
         assert_eq!(report.status, ImportStatus::Clean, "{version}");
         assert_eq!(
-            report.source.as_deref(),
-            Some("\\version \"2.26.0\"\n{ c'4 }")
+            report.source.unwrap(),
+            format!("\\version \"{LILYPOND_VERSION}\"\n{{ c'4 }}")
         );
         assert_eq!(report.input_hash, ContentHash::of(input.as_bytes()));
         assert_ne!(report.source_hash, Some(report.input_hash));
     }
-    for version in ["2.24.0", "2.24.4", "2.25.1", "2.26.0"] {
+    for version in ["2.24.0", "2.24.4", "2.25.1", "2.26.0", LILYPOND_VERSION] {
         let input = format!("% \\version \"2.14.0\"\r\n\\version \"{version}\"\r\n{{ \\set subdivideBeams = ##t c'4 }}");
         let report = convert(input.as_bytes(), None).unwrap();
         assert_eq!(report.status, ImportStatus::Clean);
@@ -668,7 +674,7 @@ fn ordinary_lilypond_import_migrates_only_supported_legacy_versions() {
     }
     for input in [
         "\\version \"2.13.99\"",
-        "\\version \"2.26.1\"",
+        "\\version \"999.0.0\"",
         "% \\version \"2.18.0\"",
         "\\version \"2.18.0\" \\version \"2.24.0\"",
         "\\version \"2.14.0\"\n#(ly:set-option 'old-relative)",

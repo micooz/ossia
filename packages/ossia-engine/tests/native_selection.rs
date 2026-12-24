@@ -3,7 +3,7 @@ use ossia_score::{build_index, build_layout, selection_geometry, SvgPage};
 use std::{fs, path::PathBuf};
 
 #[test]
-#[ignore = "requires native LilyPond 2.26.0"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn instrument_names_have_selectable_source_bounds() {
     let root = PathBuf::from(
         std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").expect("set OSSIA_TEST_LILYPOND_ROOT"),
@@ -94,7 +94,7 @@ fn instrument_names_have_selectable_source_bounds() {
 }
 
 #[test]
-#[ignore = "requires native LilyPond 2.26.0"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn chord_mode_symbols_are_selectable_source_elements() {
     let root = PathBuf::from(
         std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").expect("set OSSIA_TEST_LILYPOND_ROOT"),
@@ -182,7 +182,7 @@ harmonies = \chordmode {
 }
 
 #[test]
-#[ignore = "requires native LilyPond 2.26.0"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn interactive_elements_have_exact_source_bounds_without_changing_the_score() {
     let root = PathBuf::from(
         std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").expect("set OSSIA_TEST_LILYPOND_ROOT"),
@@ -359,7 +359,7 @@ Music = { \clef treble \key g \major \time 4/4 \tempo "Andante" 4 = 80
 }
 
 #[test]
-#[ignore = "requires native LilyPond 2.26.0"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn default_symbols_reused_voices_and_dynamic_headers_keep_their_source_identity() {
     let root = PathBuf::from(
         std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").expect("set OSSIA_TEST_LILYPOND_ROOT"),
@@ -482,7 +482,7 @@ Shared = { c'1( | \break d'1) \bar "|." }
 }
 
 #[test]
-#[ignore = "requires native LilyPond 2.26.0"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn native_source_selection_matches_static_render() {
     let root = PathBuf::from(
         std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").expect("set OSSIA_TEST_LILYPOND_ROOT"),
@@ -610,7 +610,7 @@ fn native_source_selection_matches_static_render() {
 }
 
 #[test]
-#[ignore = "requires native LilyPond 2.26.0"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn tab_staff_notes_are_independent_and_playable() {
     let root = PathBuf::from(
         std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").expect("set OSSIA_TEST_LILYPOND_ROOT"),
@@ -764,7 +764,7 @@ music = {
 }
 
 #[test]
-#[ignore = "requires native LilyPond 2.26.0"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn standalone_tab_staff_is_selectable_and_playable() {
     let root = PathBuf::from(
         std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").expect("set OSSIA_TEST_LILYPOND_ROOT"),
@@ -882,7 +882,7 @@ music = {
 }
 
 #[test]
-#[ignore = "requires native LilyPond 2.26.0"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn simultaneous_notes_on_multiple_staves_reach_playback() {
     let root = PathBuf::from(
         std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").expect("set OSSIA_TEST_LILYPOND_ROOT"),
@@ -1003,7 +1003,7 @@ music = { c'1 }
 }
 
 #[test]
-#[ignore = "requires native LilyPond 2.26.0"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn graphical_tempo_keeps_interactive_svg_well_formed() {
     let root = PathBuf::from(
         std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").expect("set OSSIA_TEST_LILYPOND_ROOT"),
@@ -1089,7 +1089,7 @@ fn graphical_tempo_keeps_interactive_svg_well_formed() {
 }
 
 #[test]
-#[ignore = "requires native LilyPond 2.26.0"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn printed_comparison_tracks_headers_markup_and_marks() {
     let root = PathBuf::from(std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").unwrap());
     let work = tempfile::tempdir().unwrap();
@@ -1159,7 +1159,7 @@ music = { \mark \markup "A" \tempo "Adagio" 4 = 60 c'1^"dolce" | d'1 | }
 }
 
 #[test]
-#[ignore = "requires native LilyPond 2.26.0"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn staccato_follows_the_stem_only_when_sibling_voices_are_spacers() {
     let root = PathBuf::from(std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").unwrap());
     let work = tempfile::tempdir().unwrap();
@@ -1202,7 +1202,7 @@ fn staccato_follows_the_stem_only_when_sibling_voices_are_spacers() {
 }
 
 #[test]
-#[ignore = "requires native LilyPond 2.26.0"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn staccato_tweaks_survive_musicxml_and_real_polyphony_stays_outward() {
     let root = PathBuf::from(std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").unwrap());
     let work = tempfile::tempdir().unwrap();
@@ -1299,7 +1299,7 @@ fn dot_sides(engine: &Engine, run: &RunContext, work: &std::path::Path, source: 
 }
 
 #[test]
-#[ignore = "requires native LilyPond 2.26.0"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn new_musicxml_staccato_needs_no_legacy_adjustment() {
     let root = PathBuf::from(std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").unwrap());
     let work = tempfile::tempdir().unwrap();
@@ -1334,7 +1334,7 @@ fn new_musicxml_staccato_needs_no_legacy_adjustment() {
 }
 
 #[test]
-#[ignore = "requires native LilyPond 2.26.0"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn staccato_direction_does_not_leak_across_microtones_or_chained_tweaks() {
     let root = PathBuf::from(std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").unwrap());
     let work = tempfile::tempdir().unwrap();
@@ -1365,7 +1365,7 @@ fn staccato_direction_does_not_leak_across_microtones_or_chained_tweaks() {
 }
 
 #[test]
-#[ignore = "requires native LilyPond 2.26.0"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn long_score_preserves_dot_and_accidental_owners_across_pages() {
     let root = PathBuf::from(std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").unwrap());
     let work = tempfile::tempdir().unwrap();

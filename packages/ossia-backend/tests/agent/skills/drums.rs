@@ -49,7 +49,7 @@ fn duet_distinguishes_unpitched_hits_from_piano_notes_on_the_same_key() {
 }
 
 #[test]
-#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with LilyPond 2.26.0"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn native_drum_examples_and_starter_import_with_playback() {
     let home = tempfile::tempdir().unwrap();
     let context = RunContext::default();

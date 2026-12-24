@@ -231,7 +231,7 @@ async fn wav_job_uses_settings_captured_at_submission() {
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-#[ignore = "requires native LilyPond 2.26.0"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 async fn native_wav_export_renders_the_saved_instrument_and_measure_range() {
     let root = tempfile::tempdir().unwrap();
     let lilypond = std::path::PathBuf::from(std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").unwrap());

@@ -23,5 +23,6 @@ fn exercise_each_version_step_in_order() {
         );
     }
     assert!(steps.next().is_none());
-    assert_eq!(previous, [2, 26, 0]);
+    let [major, minor, patch] = previous;
+    assert_eq!(format!("{major}.{minor}.{patch}"), TARGET);
 }

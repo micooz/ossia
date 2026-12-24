@@ -32,7 +32,7 @@ fn barlines<'a>(measures: &[Node<'a, '_>]) -> (Vec<Ending<'a>>, Vec<Repeat<'a>>)
 }
 
 #[test]
-#[ignore = "requires native LilyPond 2.26.0"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn exports_repeat() {
     check_export(
         "repeat",
@@ -42,7 +42,7 @@ fn exports_repeat() {
 }
 
 #[test]
-#[ignore = "requires native LilyPond 2.26.0"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn exports_doraemon_three_endings() {
     check_export(
         "doraemon-three-endings",
@@ -74,7 +74,7 @@ fn exports_doraemon_three_endings() {
 }
 
 #[test]
-#[ignore = "requires native LilyPond 2.26.0"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn exports_shared_endings() {
     check_export(
         "shared-endings",
@@ -115,7 +115,7 @@ fn exports_shared_endings() {
 }
 
 #[test]
-#[ignore = "requires native LilyPond 2.26.0"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn exports_implicit_final_pass() {
     check_export(
         "implicit-final-pass",
@@ -139,7 +139,7 @@ fn exports_implicit_final_pass() {
 }
 
 #[test]
-#[ignore = "requires native LilyPond 2.26.0"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn exports_mid_measure_repeat() {
     check_export(
         "mid-measure-repeat",
@@ -188,7 +188,7 @@ fn exports_mid_measure_repeat() {
 }
 
 #[test]
-#[ignore = "requires native LilyPond 2.26.0"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn exports_sor_original() {
     check_export(
         "sor-original",

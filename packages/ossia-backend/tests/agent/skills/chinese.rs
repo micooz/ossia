@@ -48,7 +48,7 @@ fn chinese_instrument_skill_is_concise_and_available_in_both_languages() {
 }
 
 #[test]
-#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with LilyPond 2.26.0"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn native_chinese_starter_and_jianpu_route_dedicated_sounds() {
     let home = tempfile::tempdir().unwrap();
     let context = RunContext::default();

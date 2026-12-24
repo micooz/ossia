@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-#[ignore = "requires native LilyPond 2.26.0"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn native_musicxml_roundtrips_plain_sustain_across_a_barline() {
     use ossia_engine::{CompileOptions, RenderFormat};
     let root = PathBuf::from(std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").unwrap());
@@ -53,7 +53,7 @@ fn native_musicxml_roundtrips_plain_sustain_across_a_barline() {
 }
 
 #[test]
-#[ignore = "requires native LilyPond 2.26.0"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn native_inferred_piano_triplets_render_and_play_at_the_written_subdivisions() {
     use ossia_engine::{CompileOptions, RenderFormat};
     use ossia_midi2xml::{
@@ -156,7 +156,7 @@ fn native_inferred_piano_triplets_render_and_play_at_the_written_subdivisions() 
 }
 
 #[test]
-#[ignore = "requires native LilyPond 2.26.0"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn silent_lead_in_keeps_pickup_separate_from_the_first_full_measure() {
     let root = PathBuf::from(std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").unwrap());
     let work = tempfile::tempdir().unwrap();
@@ -184,7 +184,7 @@ fn silent_lead_in_keeps_pickup_separate_from_the_first_full_measure() {
 }
 
 #[test]
-#[ignore = "requires native LilyPond 2.26.0"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn exports_devnull_playback_tempos_at_score_positions() {
     let root = PathBuf::from(std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").unwrap());
     let work = tempfile::tempdir().unwrap();
@@ -240,7 +240,7 @@ fn exports_devnull_playback_tempos_at_score_positions() {
 }
 
 #[test]
-#[ignore = "requires native LilyPond 2.26.0"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn exports_sustain_pedal_per_staff_with_precise_playback_offsets() {
     let root = PathBuf::from(std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").unwrap());
     let work = tempfile::tempdir().unwrap();

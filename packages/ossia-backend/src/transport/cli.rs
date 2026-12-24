@@ -181,7 +181,7 @@ impl Args {
             .docs_root
             .clone()
             .or_else(|| std::env::var_os("OSSIA_DOCS_ROOT").map(PathBuf::from))
-            .unwrap_or_else(|| resources.join("docs/lilypond/2.26.0"));
+            .unwrap_or_else(|| resources.join("docs/lilypond").join(ossia_engine::LILYPOND_VERSION));
         if !docs_root.is_absolute() {
             return Err(invalid("docs root must be absolute"));
         }
@@ -242,7 +242,7 @@ fn resource_override_args_for(config: &server::Config, resources: &std::path::Pa
         (
             "--docs-root",
             Some(&config.docs_root),
-            resources.join("docs/lilypond/2.26.0"),
+            resources.join("docs/lilypond").join(ossia_engine::LILYPOND_VERSION),
         ),
         (
             "--static-dir",

@@ -118,7 +118,7 @@ fn autostart_leaves_bundled_resources_to_the_next_executable() {
         home: root.join("data"),
         port: 3212,
         engine_root: root.join("engine"),
-        docs_root: root.join("docs/lilypond/2.26.0"),
+        docs_root: root.join("docs/lilypond").join(ossia_engine::LILYPOND_VERSION),
         static_dir: Some(root.join("ui")),
         dev_origin: None,
         listen: None,

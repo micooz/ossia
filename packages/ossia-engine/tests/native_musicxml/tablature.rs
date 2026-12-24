@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-#[ignore = "requires native LilyPond 2.26.0"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn exports_guitar_tab() {
     check_export(
         "guitar-tab",
@@ -63,7 +63,7 @@ harmony = \chordmode { f1/a b1:m }
 }
 
 #[test]
-#[ignore = "requires native LilyPond 2.26.0"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn exports_retuned_tab_and_staff() {
     check_export(
         "retuned-tab-and-staff",
@@ -99,7 +99,7 @@ fn exports_retuned_tab_and_staff() {
 }
 
 #[test]
-#[ignore = "requires native LilyPond 2.26.0"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn exports_ukulele_tab() {
     check_export(
         "ukulele-tab",

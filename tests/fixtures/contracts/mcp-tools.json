@@ -883,7 +883,7 @@
         },
         "migrateLilypond": {
           "default": false,
-          "description": "Upgrade LilyPond 2.24.0 through 2.26.0 to 2.26.0 as well.\nInputs from 2.14.0 through 2.23.x migrate automatically.",
+          "description": "Upgrade supported LilyPond sources from 2.24.0 onward to the bundled version.\nInputs from 2.14.0 through 2.23.x migrate automatically.",
           "type": "boolean"
         },
         "modelService": {

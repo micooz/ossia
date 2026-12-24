@@ -64,7 +64,7 @@ fn native_import_migrates_legacy_scores_and_preserves_original_bytes() {
         input
     );
     let source = fs::read_to_string(path).unwrap();
-    assert!(source.contains("\\version \"2.26.0\""));
+    assert!(source.contains(&format!("\\version \"{}\"", engine.lilypond_version())));
     assert!(source.contains("\\tuplet 3/2"));
     assert_eq!(source, pending.report.source.unwrap());
     let snapshot = library
@@ -80,7 +80,7 @@ fn native_import_migrates_legacy_scores_and_preserves_original_bytes() {
         "{:?}",
         clean.report.losses
     );
-    assert_eq!(clean.report.lilypond_version.as_deref(), Some("2.26.0"));
+    assert_eq!(clean.report.lilypond_version.as_deref(), Some(engine.lilypond_version()));
     let doc = clean.document.unwrap();
     let path = Path::new(&doc.source_path);
     assert_eq!(
@@ -94,7 +94,7 @@ fn native_import_migrates_legacy_scores_and_preserves_original_bytes() {
 }
 
 #[test]
-#[ignore = "requires explicit OSSIA_TEST_LILYPOND_ROOT with verified native 2.26.0 resources"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn native_import_requires_version_and_confirms_unplayable_book() {
     let root = PathBuf::from(std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").unwrap());
     let work = tempfile::tempdir().unwrap();
@@ -140,7 +140,7 @@ fn native_import_requires_version_and_confirms_unplayable_book() {
 }
 
 #[test]
-#[ignore = "requires explicit OSSIA_TEST_LILYPOND_ROOT with verified native 2.26.0 resources"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn native_visual_outputs_include_the_same_page_drawing() {
     let root = PathBuf::from(
         std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").expect("set OSSIA_TEST_LILYPOND_ROOT"),
@@ -279,7 +279,7 @@ fn native_visual_outputs_include_the_same_page_drawing() {
 }
 
 #[test]
-#[ignore = "requires explicit OSSIA_TEST_LILYPOND_ROOT with verified native 2.26.0 resources"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn native_import_edit_check_commit_restore_and_reopen() {
     let root = PathBuf::from(
         std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").expect("set OSSIA_TEST_LILYPOND_ROOT"),
@@ -542,7 +542,7 @@ fn native_import_edit_check_commit_restore_and_reopen() {
 }
 
 #[test]
-#[ignore = "requires verified native LilyPond 2.26.0"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn native_scale_expectations_gate_commit_before_output() {
     let root = PathBuf::from(std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").unwrap());
     let work = tempfile::tempdir().unwrap();
@@ -958,7 +958,7 @@ fn native_scale_expectations_gate_commit_before_output() {
 }
 
 #[test]
-#[ignore = "requires verified native LilyPond 2.26.0"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn native_silent_chord_annotation_matches_reference_and_crops() {
     let root = PathBuf::from(std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").unwrap());
     let work = tempfile::tempdir().unwrap();
@@ -1115,7 +1115,7 @@ lower = { \\time 4/4 c2 g,2 | }\n\
 }
 
 #[test]
-#[ignore = "requires verified native LilyPond 2.26.0"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn native_import_expectation_rejects_before_publishing_a_version() {
     let root = PathBuf::from(std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").unwrap());
     let work = tempfile::tempdir().unwrap();

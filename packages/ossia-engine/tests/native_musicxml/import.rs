@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-#[ignore = "requires native LilyPond 2.26.0"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn native_musicxml_import_renders_orphan_slashed_grace() {
     use ossia_engine::{CompileOptions, RenderFormat};
     let root = PathBuf::from(std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").unwrap());
@@ -41,7 +41,7 @@ fn native_musicxml_import_renders_orphan_slashed_grace() {
 }
 
 #[test]
-#[ignore = "requires native LilyPond 2.26.0"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn native_musicxml_import_keeps_inline_clef_and_tied_note() {
     use ossia_engine::{CompileOptions, RenderFormat};
     use ossia_score::{parse_midi, MidiDivision};
@@ -107,7 +107,7 @@ fn native_musicxml_import_keeps_inline_clef_and_tied_note() {
 }
 
 #[test]
-#[ignore = "requires native LilyPond 2.26.0"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn native_musicxml_import_preserves_beamed_grace_attacks() {
     use ossia_engine::{CompileOptions, RenderFormat};
     let root = PathBuf::from(std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").unwrap());
@@ -164,7 +164,7 @@ fn native_musicxml_import_preserves_beamed_grace_attacks() {
 }
 
 #[test]
-#[ignore = "requires native LilyPond 2.26.0"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn native_musicxml_import_keeps_meter_through_grace_group() {
     use ossia_engine::{CompileOptions, RenderFormat};
 
@@ -216,7 +216,7 @@ fn native_musicxml_import_keeps_meter_through_grace_group() {
 }
 
 #[test]
-#[ignore = "requires native LilyPond 2.26.0"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn native_musicxml_exports_editable_notation() {
     let root = PathBuf::from(std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").unwrap());
     let work = tempfile::tempdir().unwrap();

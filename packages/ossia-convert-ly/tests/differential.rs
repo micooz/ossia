@@ -149,7 +149,7 @@ fn historical_scores() {
 }
 
 #[test]
-#[ignore = "requires the official LilyPond 2.26.0 distribution"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn official_rules() {
     let catalog = official()
         .args(["--show-rules", "--from", "2.14.0"])

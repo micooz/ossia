@@ -3,7 +3,7 @@ use serde_json::json;
 use std::{fs, path::PathBuf, time::Duration};
 
 #[test]
-#[ignore = "requires native LilyPond 2.26.0"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn native_convert_ly_migrates_an_independent_candidate() {
     let root = PathBuf::from(std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").unwrap());
     let work = tempfile::tempdir().unwrap();
@@ -14,10 +14,10 @@ fn native_convert_ly_migrates_an_independent_candidate() {
     assert_eq!(report.status, ImportStatus::Clean, "{:?}", report.blocking);
     assert_eq!(report.input_hash, ContentHash::of(source));
     let candidate = report.source.unwrap();
-    assert!(candidate.contains("\\version \"2.26.0\""));
+    assert!(candidate.contains(&format!("\\version \"{LILYPOND_VERSION}\"")));
     assert!(candidate.contains("\\tuplet 3/2"));
     assert!(engine
-        .migrate_lilypond(b"\\version \"2.27.0\"", &context)
+        .migrate_lilypond(b"\\version \"999.0.0\"", &context)
         .is_err());
     assert!(engine.migrate_lilypond(b"{ c'1 }", &context).is_err());
     let snapshot = SourceSnapshot::new(DocumentId::new(), candidate.into_bytes()).unwrap();
@@ -61,7 +61,7 @@ fn native_convert_ly_migrates_an_independent_candidate() {
 }
 
 #[test]
-#[ignore = "requires native LilyPond 2.26.0"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn native_starter_scores_identify_solo_instruments() {
     let root = PathBuf::from(std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").unwrap());
     let work = tempfile::tempdir().unwrap();
@@ -133,7 +133,7 @@ fn native_starter_scores_identify_solo_instruments() {
 }
 
 #[test]
-#[ignore = "requires native LilyPond 2.26.0"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn native_playback_identifies_instruments_and_keeps_unison_parts() {
     let root = PathBuf::from(std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").unwrap());
     let work = tempfile::tempdir().unwrap();
@@ -217,7 +217,7 @@ fn native_playback_identifies_instruments_and_keeps_unison_parts() {
 }
 
 #[test]
-#[ignore = "requires native LilyPond 2.26.0"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn native_notation_and_tab_do_not_double_the_same_performance() {
     let root = PathBuf::from(std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").unwrap());
     let work = tempfile::tempdir().unwrap();
@@ -288,7 +288,7 @@ fn native_notation_and_tab_do_not_double_the_same_performance() {
 }
 
 #[test]
-#[ignore = "requires native LilyPond 2.26.0"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn native_midi_preserves_scaled_skip_timing() {
     let root = PathBuf::from(std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").unwrap());
     let work = tempfile::tempdir().unwrap();
@@ -331,7 +331,7 @@ fn native_midi_preserves_scaled_skip_timing() {
 }
 
 #[test]
-#[ignore = "requires native LilyPond 2.26.0"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn native_playback_expands_folded_volta_on_the_same_printed_notes() {
     let root = PathBuf::from(std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").unwrap());
     let work = tempfile::tempdir().unwrap();
@@ -410,7 +410,7 @@ fn native_playback_expands_folded_volta_on_the_same_printed_notes() {
 }
 
 #[test]
-#[ignore = "requires native LilyPond 2.26.0"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn native_ossia_converter_lyrics_render_and_measures_are_locatable() {
     let root = PathBuf::from(std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").unwrap());
     let work = tempfile::tempdir().unwrap();
@@ -468,7 +468,7 @@ fn native_ossia_converter_lyrics_render_and_measures_are_locatable() {
 }
 
 #[test]
-#[ignore = "requires native LilyPond 2.26.0"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn native_overfull_piano_keeps_measure_and_playback_boundaries_aligned() {
     let root = PathBuf::from(std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").unwrap());
     let work = tempfile::tempdir().unwrap();
@@ -548,7 +548,7 @@ fn unmatched_slur_stop_does_not_create_a_fake_slur() {
 }
 
 #[test]
-#[ignore = "requires native LilyPond 2.26.0"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn native_unmarked_tuplet_retains_musicxml_timing() {
     let root = PathBuf::from(std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").unwrap());
     let work = tempfile::tempdir().unwrap();
@@ -683,7 +683,7 @@ fn native_midi_export_from_external_sources() {
 }
 
 #[test]
-#[ignore = "requires explicit OSSIA_TEST_LILYPOND_ROOT with prepared native 2.26.0 resources"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn native_conversion_compilation_cache_and_original_mapping() {
     let root = PathBuf::from(
         std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").expect("set OSSIA_TEST_LILYPOND_ROOT"),
@@ -886,7 +886,7 @@ fn native_conversion_compilation_cache_and_original_mapping() {
 }
 
 #[test]
-#[ignore = "requires explicit OSSIA_TEST_LILYPOND_ROOT with prepared native 2.26.0 resources"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn chord_names_do_not_contribute_to_midi() {
     let root = PathBuf::from(
         std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").expect("set OSSIA_TEST_LILYPOND_ROOT"),
@@ -930,7 +930,7 @@ harmonies = \chordmode { d1 }
 }
 
 #[test]
-#[ignore = "requires explicit OSSIA_TEST_LILYPOND_ROOT with prepared native 2.26.0 resources"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn pdf_renders_with_bundled_ghostscript() {
     let root = PathBuf::from(
         std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").expect("set OSSIA_TEST_LILYPOND_ROOT"),
@@ -967,7 +967,7 @@ fn pdf_renders_with_bundled_ghostscript() {
 }
 
 #[test]
-#[ignore = "requires explicit OSSIA_TEST_LILYPOND_ROOT with prepared native 2.26.0 resources"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn omr_conversion_can_drop_musicxml_page_layout() {
     let root = PathBuf::from(
         std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").expect("set OSSIA_TEST_LILYPOND_ROOT"),
@@ -1017,7 +1017,7 @@ fn omr_conversion_can_drop_musicxml_page_layout() {
 }
 
 #[test]
-#[ignore = "requires native LilyPond 2.26.0"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn native_ossia_converter_repaired_beam_playback_is_locatable() {
     let root = PathBuf::from(std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").unwrap());
     let work = tempfile::tempdir().unwrap();
@@ -1095,7 +1095,7 @@ fn native_ossia_converter_repaired_beam_playback_is_locatable() {
 }
 
 #[test]
-#[ignore = "requires native LilyPond 2.26.0"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn native_ossia_converter_cross_staff_slurs_preserve_playback_and_location() {
     let xml = include_str!("../../../tests/fixtures/musicxml-cross-staff-slurs.musicxml");
     assert_cross_voice_slurs(xml);
@@ -1118,7 +1118,7 @@ fn native_ossia_converter_cross_staff_slurs_preserve_playback_and_location() {
 }
 
 #[test]
-#[ignore = "requires native LilyPond 2.26.0"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn native_ossia_converter_same_staff_cross_voice_slurs_preserve_playback_and_location() {
     let xml = include_str!("../../../tests/fixtures/musicxml-cross-staff-slurs.musicxml")
         .replace("<staves>2</staves>", "<staves>1</staves>")
@@ -1128,7 +1128,7 @@ fn native_ossia_converter_same_staff_cross_voice_slurs_preserve_playback_and_loc
 }
 
 #[test]
-#[ignore = "requires native LilyPond 2.26.0"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn native_ossia_converter_grace_cross_voice_slurs_preserve_playback_and_location() {
     let xml =
         include_str!("../../ossia-musicxml2ly/tests/fixtures/cross-voice-grace-slurs.musicxml");
@@ -1384,7 +1384,7 @@ fn assert_cross_voice_slurs_with_expectations(
 }
 
 #[test]
-#[ignore = "requires native LilyPond 2.26.0"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn native_fifteen_instrument_channels_remain_playable() {
     let root = PathBuf::from(std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").unwrap());
     let work = tempfile::tempdir().unwrap();
@@ -1411,7 +1411,7 @@ fn native_fifteen_instrument_channels_remain_playable() {
 }
 
 #[test]
-#[ignore = "requires native LilyPond 2.26.0"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn native_polyphonic_pedal_remains_playable() {
     let root = PathBuf::from(std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").unwrap());
     let work = tempfile::tempdir().unwrap();
@@ -1440,7 +1440,7 @@ fn native_polyphonic_pedal_remains_playable() {
 }
 
 #[test]
-#[ignore = "requires native LilyPond 2.26.0"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn native_shared_midi_channel_allows_global_instrument_change() {
     let root = PathBuf::from(std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").unwrap());
     let work = tempfile::tempdir().unwrap();

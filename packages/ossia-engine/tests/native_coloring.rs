@@ -3,7 +3,7 @@ use ossia_score::{build_index, build_layout, expand_selection, selection_geometr
 use std::{collections::BTreeSet, fs, path::PathBuf};
 
 #[test]
-#[ignore = "requires native LilyPond 2.26.0"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn note_ink_ownership_ties_graces_and_chords_are_exact() {
     let root = PathBuf::from(std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").unwrap());
     let work = tempfile::tempdir().unwrap();

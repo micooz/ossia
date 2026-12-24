@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-#[ignore = "requires native LilyPond 2.26.0"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn exports_ensemble() {
     check_export(
         "ensemble",
@@ -61,7 +61,7 @@ fn exports_ensemble() {
 }
 
 #[test]
-#[ignore = "requires native LilyPond 2.26.0"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn exports_cross_staff() {
     check_export(
         "cross-staff",
@@ -122,7 +122,7 @@ fn exports_cross_staff() {
 }
 
 #[test]
-#[ignore = "requires native LilyPond 2.26.0"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn exports_same_staff_voices() {
     check_export(
         "same-staff-voices",
@@ -137,7 +137,7 @@ fn exports_same_staff_voices() {
 }
 
 #[test]
-#[ignore = "requires native LilyPond 2.26.0"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn exports_polyphonic_pickup() {
     check_export(
         "polyphonic-pickup",
@@ -147,7 +147,7 @@ fn exports_polyphonic_pickup() {
 }
 
 #[test]
-#[ignore = "requires native LilyPond 2.26.0"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn exports_piano_harmony() {
     check_export(
         "piano-harmony",
@@ -165,7 +165,7 @@ fn exports_piano_harmony() {
 }
 
 #[test]
-#[ignore = "requires native LilyPond 2.26.0"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn exports_selective_chord_tie() {
     check_export(
         "selective-chord-tie",
@@ -183,7 +183,7 @@ fn exports_selective_chord_tie() {
 }
 
 #[test]
-#[ignore = "requires native LilyPond 2.26.0"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn exports_absolute() {
     check_export(
         "absolute",
@@ -193,7 +193,7 @@ fn exports_absolute() {
 }
 
 #[test]
-#[ignore = "requires native LilyPond 2.26.0"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn exports_compressed_rest() {
     check_export(
         "compressed-rest",
@@ -203,7 +203,7 @@ fn exports_compressed_rest() {
 }
 
 #[test]
-#[ignore = "requires native LilyPond 2.26.0"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn exports_split_score() {
     check_export(
         "split-score",
@@ -216,7 +216,7 @@ fn exports_split_score() {
 }
 
 #[test]
-#[ignore = "requires native LilyPond 2.26.0"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn exports_lead_sheet() {
     check_export("lead-sheet", LEAD_SHEET, |root, measures| {
         assert_eq!(value(named(root, "work")[0], "work-title"), "月亮 & 山");

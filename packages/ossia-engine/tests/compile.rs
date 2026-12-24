@@ -64,7 +64,7 @@ fn svg_glyph_cache_distinguishes_fonts_sizes_and_names() {
 }
 
 #[test]
-#[ignore = "requires native LilyPond 2.26.0"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn midi_finishes_while_svg_is_locked_and_cancellation_releases_the_job() {
     use std::time::{Duration, Instant};
     let root = PathBuf::from(std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").unwrap());
@@ -115,7 +115,7 @@ fn midi_finishes_while_svg_is_locked_and_cancellation_releases_the_job() {
 }
 
 #[test]
-#[ignore = "requires native LilyPond 2.26.0"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn svg_survives_unsupported_midi_on_cold_and_cached_passes() {
     let root = PathBuf::from(std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").unwrap());
     let work = tempfile::tempdir().unwrap();

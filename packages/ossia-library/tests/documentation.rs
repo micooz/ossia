@@ -14,7 +14,7 @@ fn pack(root: &Path) {
     let sha = ContentHash::of(&bytes);
     let identity = format!("{name}\0{sha}\0{}\n", bytes.len());
     let files = vec![json!({"path":name,"sha256":sha,"bytes":bytes.len()})];
-    fs::write(root.join("manifest.json"),serde_json::to_vec(&json!({"version":"2.26.0","formatVersion":1,"archiveSha256":lock().unwrap().sha256,"contentHash":ContentHash::of(identity.as_bytes()),"files":files})).unwrap()).unwrap();
+    fs::write(root.join("manifest.json"),serde_json::to_vec(&json!({"version":lock().unwrap().version,"formatVersion":1,"archiveSha256":lock().unwrap().sha256,"contentHash":ContentHash::of(identity.as_bytes()),"files":files})).unwrap()).unwrap();
 }
 fn search() -> DocsRequest {
     DocsRequest::Search {

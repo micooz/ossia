@@ -333,7 +333,7 @@ pub struct ConvertArgs {
     /// Include candidate source, including refused candidates.
     #[serde(default)]
     pub include_source: bool,
-    /// Upgrade LilyPond 2.24.0 through 2.26.0 to 2.26.0 as well.
+    /// Upgrade supported LilyPond sources from 2.24.0 onward to the bundled version.
     /// Inputs from 2.14.0 through 2.23.x migrate automatically.
     #[serde(default)]
     pub migrate_lilypond: bool,

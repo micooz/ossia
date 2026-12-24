@@ -17,7 +17,7 @@ fn drum_number<'a>(part: Node<'a, '_>, note: Node<'a, '_>) -> &'a str {
 }
 
 #[test]
-#[ignore = "requires native LilyPond 2.26.0"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn native_musicxml_exports_drum_chords() {
     let root = PathBuf::from(std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").unwrap());
     let work = tempfile::tempdir().unwrap();
@@ -79,7 +79,7 @@ fn native_musicxml_exports_drum_chords() {
 }
 
 #[test]
-#[ignore = "requires native LilyPond 2.26.0"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn native_musicxml_exports_drums_in_mixed_score() {
     let root = PathBuf::from(std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").unwrap());
     let work = tempfile::tempdir().unwrap();
@@ -153,7 +153,7 @@ fn technique<'a>(note: Node<'a, '_>) -> Option<(&'a str, &'a str)> {
 }
 
 #[test]
-#[ignore = "requires native LilyPond 2.26.0"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn native_musicxml_exports_kit_spellings_and_scopes_instruments_by_part() {
     use ossia_midi2xml::{
         write_musicxml_with_pickup, NotationInstrument, QuantizedNote, TimeSignature,
@@ -273,7 +273,7 @@ fn native_musicxml_exports_kit_spellings_and_scopes_instruments_by_part() {
 }
 
 #[test]
-#[ignore = "requires native LilyPond 2.26.0"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn native_musicxml_declares_only_explicit_stable_programs_alongside_drums() {
     let root = PathBuf::from(std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").unwrap());
     let work = tempfile::tempdir().unwrap();
@@ -330,7 +330,7 @@ fn native_musicxml_declares_only_explicit_stable_programs_alongside_drums() {
 }
 
 #[test]
-#[ignore = "requires native LilyPond 2.26.0"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn drum_styles_keep_positions_separate_from_midi_identity() {
     let root = PathBuf::from(std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").unwrap());
     let work = tempfile::tempdir().unwrap();

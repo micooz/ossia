@@ -1,17 +1,20 @@
-use ossia_convert_ly::migrate;
+use ossia_convert_ly::{migrate, TARGET};
+
+fn current(body: &str) -> String {
+    format!("\\version \"{TARGET}\"\n{body}")
+}
 
 #[test]
 fn triplet() {
     let result = migrate("\\version \"2.14.0\"\n{ \\times 2/3 { c'4 d' e' } }\n").unwrap();
     assert!(result.failure.is_none(), "{result:?}");
-    assert_eq!(
-        result.source,
-        "\\version \"2.26.0\"\n{ \\tuplet 3/2 { c'4 d' e' } }\n"
-    );
+    assert_eq!(result.source, current("{ \\tuplet 3/2 { c'4 d' e' } }\n"));
 }
 
 #[test]
 fn reads_only_consistent_top_level_versions() {
+    let (prefix, patch) = TARGET.rsplit_once('.').unwrap();
+    let next = patch.parse::<u32>().unwrap() + 1;
     for source in [
         "{ c'4 }",
         "% \\version \"2.14.0\"",
@@ -20,8 +23,7 @@ fn reads_only_consistent_top_level_versions() {
         "\\version \"2.14.0\" \\version \"2.16.0\"",
         "\\version \"2.14\"",
         "\\version \"2.13.99\"",
-        "\\version \"2.26.1\"",
-        "\\version \"2.27.0\"",
+        &format!("\\version \"{prefix}.{next}\""),
         "\\version \"2.24.0.1\"",
     ] {
         assert!(migrate(source).is_err(), "{source}");
@@ -34,10 +36,9 @@ fn reads_only_consistent_top_level_versions() {
     let migrated = migrate(input).unwrap();
     assert_eq!(
         migrated.source,
-        concat!(
-            "% \\version \"2.26.0\"\n",
-            "\\version \"2.26.0\"\n\\version \"2.26.0\"\n",
-            "{ \\tuplet 3/2 { c4 d e } }"
+        format!(
+            "% \\version \"2.26.0\"\n{}",
+            current(&current("{ \\tuplet 3/2 { c4 d e } }"))
         )
     );
     assert_eq!(migrate(&migrated.source).unwrap().source, migrated.source);
@@ -58,12 +59,13 @@ fn chains_property_and_duration_rules_in_version_order() {
     );
     assert_eq!(
         migrated.source,
-        r#"\version "2.26.0"
-\override Staff.TextScript.padding = #2
+        current(
+            r"\override Staff.TextScript.padding = #2
 \set Timing.beatBase = #4/8
 \set Timing.measureLength = #3/8
 \set gridInterval = #7/24
-\set completionUnit = 0"#
+\set completionUnit = 0"
+        )
     );
 }
 
@@ -91,7 +93,7 @@ fn warns_without_blocking_when_semantics_require_review() {
         .warnings
         .iter()
         .any(|s| s.contains("subdivideBeams") && s.contains("2.25.8")));
-    assert!(result.source.contains("2.26.0"));
+    assert!(result.source.contains(TARGET));
 }
 
 #[test]

@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-#[ignore = "requires native LilyPond 2.26.0"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn exports_grace_notes() {
     check_export(
         "grace-notes",
@@ -43,7 +43,7 @@ fn exports_grace_notes() {
 }
 
 #[test]
-#[ignore = "requires native LilyPond 2.26.0"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn exports_goldberg_aria() {
     check_export(
         "goldberg-aria",
@@ -60,7 +60,7 @@ fn exports_goldberg_aria() {
 }
 
 #[test]
-#[ignore = "requires native LilyPond 2.26.0"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn exports_grace_pickup_cross_staff() {
     check_export(
         "grace-pickup-cross-staff",
@@ -94,7 +94,7 @@ fn exports_grace_pickup_cross_staff() {
 }
 
 #[test]
-#[ignore = "requires native LilyPond 2.26.0"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn exports_grace_with_tie_and_tuplet() {
     check_export(
         "grace-with-tie-and-tuplet",

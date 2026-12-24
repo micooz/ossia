@@ -28,8 +28,8 @@ impl Drop for Scratch {
 }
 
 #[test]
-#[ignore = "requires explicit OSSIA_TEST_LILYPOND_ROOT pointing to native LilyPond 2.26.0"]
-fn native_226_cross_checks_pitch_states_and_compressed_svg() {
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
+fn native_cross_checks_pitch_states_and_compressed_svg() {
     let toolchain = PathBuf::from(
         std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").expect("set OSSIA_TEST_LILYPOND_ROOT"),
     );
@@ -41,7 +41,7 @@ fn native_226_cross_checks_pitch_states_and_compressed_svg() {
     let version = Command::new(&binary).arg("--version").output().unwrap();
     assert!(version.status.success());
     let version = String::from_utf8(version.stdout).unwrap();
-    assert!(version.lines().next().unwrap().contains("2.26.0"));
+    assert!(version.lines().next().unwrap().contains(ossia_engine::LILYPOND_VERSION));
     let fixtures =
         PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../tests/fixtures/inputs/pitch-layout");
     let mut evidence = Vec::new();

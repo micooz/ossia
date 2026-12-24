@@ -1,7 +1,7 @@
 # ossia-convert-ly
 
-`migrate(&str)` upgrades a single UTF-8 LilyPond source from 2.14.0 through
-2.26.0 to `TARGET` (2.26.0). The library runs entirely in memory. It does
+`migrate(&str)` upgrades a single UTF-8 LilyPond source from any supported
+version (2.14.0 through [`TARGET`](src/lib.rs)) to `TARGET`. The library runs entirely in memory. It does
 not follow includes, execute Scheme or invoke LilyPond. Use
 `migrate_with_cancel` to check for cancellation between version steps.
 
@@ -19,7 +19,7 @@ rewrite text inside comments and strings. Output uses LF line endings.
 ## Maintaining the rules
 
 Keep each version step in the same order as LilyPond's
-[conversion rules](https://gitlab.com/lilypond/lilypond/-/blob/v2.26.0/python/convertrules.py).
+`python/convertrules.py`.
 See [NOTICE](NOTICE) for attribution. Add one matching line to
 [the fixtures](tests/fixtures/rules.txt) with a snippet that exercises the
 step. Use the version alone for a pass-through step. The tests check the
@@ -37,7 +37,7 @@ For differential and rendering tests, point the variable at the installed
 distribution for your platform.
 
 ```sh
-export OSSIA_TEST_LILYPOND_ROOT="$PWD/vendor/lilypond/2.26.0-darwin-arm64"
+export OSSIA_TEST_LILYPOND_ROOT="$(node scripts/engine/engine.mjs path)"
 cargo test -p ossia-convert-ly --test differential official_rules -- --ignored --nocapture
 cargo test -p ossia-engine --test native_engine native_convert_ly -- --ignored
 ```

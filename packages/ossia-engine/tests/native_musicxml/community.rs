@@ -29,7 +29,7 @@ fn texts<'a>(node: Node<'a, '_>, tag: &str) -> Vec<&'a str> {
 }
 
 #[test]
-#[ignore = "requires native LilyPond 2.26.0"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn duration_shorthand_repeats_each_chord_head_without_advancing_twice() {
     check(
         "chord_duration",
@@ -58,7 +58,7 @@ fn duration_shorthand_repeats_each_chord_head_without_advancing_twice() {
 }
 
 #[test]
-#[ignore = "requires native LilyPond 2.26.0"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn modal_keys_and_meter_changes_without_bar_checks() {
     check(
         "church_modes",
@@ -81,7 +81,7 @@ fn modal_keys_and_meter_changes_without_bar_checks() {
 }
 
 #[test]
-#[ignore = "requires native LilyPond 2.26.0"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn tie_enters_a_triplet_across_the_barline() {
     check(
         "tuplet",
@@ -113,7 +113,7 @@ fn tie_enters_a_triplet_across_the_barline() {
 }
 
 #[test]
-#[ignore = "requires native LilyPond 2.26.0"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn simultaneous_slurs_remain_paired_with_their_own_voice() {
     check(
         "merge_voice_slurs",
@@ -146,7 +146,7 @@ fn simultaneous_slurs_remain_paired_with_their_own_voice() {
 }
 
 #[test]
-#[ignore = "requires native LilyPond 2.26.0"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn long_values_survive_changes_to_large_meters() {
     check(
         "export_demo",
@@ -160,7 +160,7 @@ fn long_values_survive_changes_to_large_meters() {
 }
 
 #[test]
-#[ignore = "requires native LilyPond 2.26.0"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn named_tempo_and_minor_key_keep_playback_and_spelling() {
     check(
         "minimal",
@@ -179,7 +179,7 @@ fn named_tempo_and_minor_key_keep_playback_and_spelling() {
 }
 
 #[test]
-#[ignore = "requires native LilyPond 2.26.0"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn explicit_stem_directions_stop_at_neutral() {
     check(
         "stem",
@@ -193,7 +193,7 @@ fn explicit_stem_directions_stop_at_neutral() {
 }
 
 #[test]
-#[ignore = "requires native LilyPond 2.26.0"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn breaths_follow_the_previous_note_even_at_a_barline() {
     check(
         "breathe",
@@ -209,7 +209,7 @@ fn breaths_follow_the_previous_note_even_at_a_barline() {
 }
 
 #[test]
-#[ignore = "requires native LilyPond 2.26.0"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn breath_on_a_split_note_stays_with_its_release() {
     check("split_breath", r"{ c'2 d'1 \breathe e'2 }", |part| {
         let notes = elements(part, "note");
@@ -221,7 +221,7 @@ fn breath_on_a_split_note_stays_with_its_release() {
 }
 
 #[test]
-#[ignore = "requires native LilyPond 2.26.0"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn navigation_glyphs_are_visual_marks_and_literal_names_stay_text() {
     check(
         "navigation_marks",
@@ -238,7 +238,7 @@ fn navigation_glyphs_are_visual_marks_and_literal_names_stay_text() {
 }
 
 #[test]
-#[ignore = "requires native LilyPond 2.26.0"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn parallel_nested_voltas_share_one_pair_of_repeat_signs() {
     check(
         "parallel_voltas",

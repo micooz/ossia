@@ -90,7 +90,7 @@ fn render(music: &str) -> ScorePlayback {
 }
 
 #[test]
-#[ignore = "requires native LilyPond 2.26.0"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn each_stroke_matches_lilypond_and_preserves_written_identity() {
     let mut music = String::from(r"\new DrumStaff \drummode { ");
     for (i, d) in DrumSound::ALL.iter().enumerate() {
@@ -116,7 +116,7 @@ fn each_stroke_matches_lilypond_and_preserves_written_identity() {
 }
 
 #[test]
-#[ignore = "requires native LilyPond 2.26.0"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn piano_and_kick_share_a_key_and_onset_but_not_a_part() {
     let playback = render(
         r#"<<

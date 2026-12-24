@@ -43,7 +43,7 @@ fn compile_playback(source: &str) -> (ScoreLayout, MidiFile, ScorePlayback, Scor
 }
 
 #[test]
-#[ignore = "requires native LilyPond 2.26.0"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn native_sustain_and_fermata_share_the_expressive_timeline() {
     let source = r#"\version "2.26.0"
 \score {
@@ -84,7 +84,7 @@ fn native_sustain_and_fermata_share_the_expressive_timeline() {
 }
 
 #[test]
-#[ignore = "requires native LilyPond 2.26.0"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn native_ornament_attacks_follow_sustain_pedal() {
     let source = r#"\version "2.26.0"
 \score {
@@ -105,7 +105,7 @@ fn native_ornament_attacks_follow_sustain_pedal() {
 }
 
 #[test]
-#[ignore = "requires native LilyPond 2.26.0"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn native_fermatas_hold_the_release_once_and_shift_all_voices() {
     let source = r#"\version "2.26.0"
 \score {
@@ -161,7 +161,7 @@ fn native_fermatas_hold_the_release_once_and_shift_all_voices() {
 }
 
 #[test]
-#[ignore = "requires native LilyPond 2.26.0"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn native_fermata_on_full_measure_rest_delays_the_next_attack() {
     let source = r#"\version "2.26.0"
 \score {
@@ -183,7 +183,7 @@ fn native_fermata_on_full_measure_rest_delays_the_next_attack() {
 }
 
 #[test]
-#[ignore = "requires native LilyPond 2.26.0"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn native_graces_distinguish_long_and_slashed_notation() {
     let source = r#"\version "2.26.0"
 \score {
@@ -255,7 +255,7 @@ fn native_graces_distinguish_long_and_slashed_notation() {
 }
 
 #[test]
-#[ignore = "requires native LilyPond 2.26.0"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn native_leading_appoggiatura_and_parallel_voice_share_the_beat() {
     let source = r#"\version "2.26.0"
 \score {
@@ -290,7 +290,7 @@ fn native_leading_appoggiatura_and_parallel_voice_share_the_beat() {
 }
 
 #[test]
-#[ignore = "requires native LilyPond 2.26.0"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn native_ornaments_follow_accidentals_ties_and_arpeggio_direction() {
     let source = r#"\version "2.26.0"
 \score {
@@ -342,7 +342,7 @@ fn native_ornaments_follow_accidentals_ties_and_arpeggio_direction() {
 }
 
 #[test]
-#[ignore = "requires native LilyPond 2.26.0"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn native_silent_lead_in_preserves_pickup_and_measure_times() {
     let source = r#"\version "2.26.0"
 \score {
@@ -375,7 +375,7 @@ fn native_silent_lead_in_preserves_pickup_and_measure_times() {
 }
 
 #[test]
-#[ignore = "requires native LilyPond 2.26.0"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn native_unfolded_midi_repeats_ornaments_and_expressive_measure_bounds() {
     let source = r#"\version "2.26.0"
 theme = { \time 4/4 \repeat volta 2 { c'4\trill d'4 e'4 f'4\fermata | } g'1 | }
@@ -405,7 +405,7 @@ theme = { \time 4/4 \repeat volta 2 { c'4\trill d'4 e'4 f'4\fermata | } g'1 | }
 }
 
 #[test]
-#[ignore = "requires native LilyPond 2.26.0"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn native_trill_spans_follow_the_key_and_stop_before_the_tied_tail() {
     let source = r#"\version "2.26.0"
 \score {
@@ -451,7 +451,7 @@ fn native_trill_spans_follow_the_key_and_stop_before_the_tied_tail() {
 }
 
 #[test]
-#[ignore = "requires native LilyPond 2.26.0"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn native_trill_span_respects_explicit_pitch_and_voice() {
     let source = r#"\version "2.26.0"
 \score {
@@ -473,7 +473,7 @@ fn native_trill_span_respects_explicit_pitch_and_voice() {
 }
 
 #[test]
-#[ignore = "requires native LilyPond 2.26.0"]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
 fn native_trill_on_skip_requires_a_unique_note_on_the_same_staff() {
     let source = r#"\version "2.26.0"
 \score {
