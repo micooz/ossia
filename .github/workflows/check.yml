@@ -73,6 +73,20 @@ jobs:
             target/debug
           key: ${{ steps.check-cache.outputs.cache-primary-key }}
 
+      - name: Install browser test runtime
+        run: pnpm --filter @ossia/ui exec playwright install chrome
+      - name: Platform keyboard regression
+        id: keyboard
+        run: pnpm --filter @ossia/ui exec playwright test --project=browser tests/score/annotation-platform.browser.spec.ts
+      - name: Upload browser failure traces
+        if: failure() && steps.keyboard.outcome == 'failure'
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: browser-failures-macos-latest
+          path: packages/ui/test-results/browser/
+          if-no-files-found: ignore
+          retention-days: 7
+
   check-portable:
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -223,11 +237,7 @@ jobs:
           retention-days: 7
 
   test-browser-platform-keyboard:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [macos-latest, windows-2022]
-    runs-on: ${{ matrix.os }}
+    runs-on: windows-2022
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7.0.1
@@ -246,7 +256,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v7.0.2
         with:
-          name: browser-failures-${{ matrix.os }}
+          name: browser-failures-windows-2022
           path: packages/ui/test-results/browser/
           if-no-files-found: ignore
           retention-days: 7
