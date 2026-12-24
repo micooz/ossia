@@ -56,7 +56,7 @@ pub(super) fn compile(template: &str) -> Regex {
     // Keep the same finite nesting depths as convert-ly. All templates are
     // static, and no source text is ever compiled into a regular expression.
     for (name, left, right) in [("paren", '(', ')'), ("brace", '{', '}')] {
-        for depth in [5, 10, 20, 25] {
+        for depth in [5, 10, 15, 20, 25] {
             let key = format!("@{name}{depth}@");
             if !pattern.contains(&key) {
                 continue;

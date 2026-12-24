@@ -1,33 +1,33 @@
 {
   "schemaVersion": 1,
-  "version": "2.26.0",
-  "recipeRevision": "ossia-p02-6",
+  "version": "2.27.6",
+  "recipeRevision": "ossia-p02-7",
   "patches": [
     {
-      "file": "patches/lilypond-2.26.0-inline-clefs.patch",
-      "sha256": "92ba255fa35f06b28b9bdb924d4d5dd0740c6c8a96993b9e097ded31d1849163"
+      "file": "patches/lilypond-2.27.6-inline-clefs.patch",
+      "sha256": "94baf7dc5046e53981147b746c10d3f59fc446e977e5f0b844b4088fc95978f9"
     },
     {
-      "file": "patches/lilypond-2.26.0-drum-kit.patch",
-      "sha256": "0cc2b42427808972bfc831f700587a167c9dcad0996f4ad47cbaf3d417465214"
+      "file": "patches/lilypond-2.27.6-drum-kit.patch",
+      "sha256": "d129a7cb4ef7e33421c51153567d25243139a1c3f98246cfdaa44f4e5344bbc3"
     }
   ],
   "targets": {
     "darwin-arm64": {
       "requiredDirectories": [
-        "share/lilypond/2.26.0/ly",
-        "share/lilypond/2.26.0/scm",
-        "share/lilypond/2.26.0/fonts",
+        "share/lilypond/2.27.6/ly",
+        "share/lilypond/2.27.6/scm",
+        "share/lilypond/2.27.6/fonts",
         "licenses"
       ],
-      "engineBuildId": "lilypond-2.26.0-darwin-arm64-ossia-p02-6-18ffc454fef3",
+      "engineBuildId": "lilypond-2.27.6-darwin-arm64-ossia-p02-7-34829fbc5b81",
       "status": "upstream-archive",
       "archive": {
-        "file": "lilypond-2.26.0-darwin-arm64.tar.gz",
-        "url": "https://gitlab.com/api/v4/projects/lilypond%2Flilypond/packages/generic/lilypond/2.26.0/lilypond-2.26.0-darwin-arm64.tar.gz",
-        "sha256": "18ffc454fef3753c26a015d95a3c232f89b22f052b897c046e0198740a1221be",
+        "file": "lilypond-2.27.6-darwin-arm64.tar.gz",
+        "url": "https://gitlab.com/api/v4/projects/lilypond%2Flilypond/packages/generic/lilypond/2.27.6/lilypond-2.27.6-darwin-arm64.tar.gz",
+        "sha256": "34829fbc5b819f4950da62aac19e8c1d7d87d3f00850d989a603fc8715a2d1eb",
         "format": "tar.gz",
-        "stripPrefix": "lilypond-2.26.0/"
+        "stripPrefix": "lilypond-2.27.6/"
       },
       "tools": {
         "lilypond": {
@@ -56,19 +56,19 @@
     },
     "darwin-x86_64": {
       "requiredDirectories": [
-        "share/lilypond/2.26.0/ly",
-        "share/lilypond/2.26.0/scm",
-        "share/lilypond/2.26.0/fonts",
+        "share/lilypond/2.27.6/ly",
+        "share/lilypond/2.27.6/scm",
+        "share/lilypond/2.27.6/fonts",
         "licenses"
       ],
-      "engineBuildId": "lilypond-2.26.0-darwin-x86_64-ossia-p02-6-6dcbca34b13a",
+      "engineBuildId": "lilypond-2.27.6-darwin-x86_64-ossia-p02-7-9386c3e45317",
       "status": "upstream-archive",
       "archive": {
-        "file": "lilypond-2.26.0-darwin-x86_64.tar.gz",
-        "url": "https://gitlab.com/api/v4/projects/lilypond%2Flilypond/packages/generic/lilypond/2.26.0/lilypond-2.26.0-darwin-x86_64.tar.gz",
-        "sha256": "6dcbca34b13ad6d4ba3606a0b48edd02688284fcd52e9c00141242df1996a148",
+        "file": "lilypond-2.27.6-darwin-x86_64.tar.gz",
+        "url": "https://gitlab.com/api/v4/projects/lilypond%2Flilypond/packages/generic/lilypond/2.27.6/lilypond-2.27.6-darwin-x86_64.tar.gz",
+        "sha256": "9386c3e45317d8b02a676f3651627bf4b5fa3f10099ccb8f8cf19917536e955b",
         "format": "tar.gz",
-        "stripPrefix": "lilypond-2.26.0/"
+        "stripPrefix": "lilypond-2.27.6/"
       },
       "tools": {
         "lilypond": {
@@ -97,19 +97,19 @@
     },
     "linux-x86_64": {
       "requiredDirectories": [
-        "share/lilypond/2.26.0/ly",
-        "share/lilypond/2.26.0/scm",
-        "share/lilypond/2.26.0/fonts",
+        "share/lilypond/2.27.6/ly",
+        "share/lilypond/2.27.6/scm",
+        "share/lilypond/2.27.6/fonts",
         "licenses"
       ],
-      "engineBuildId": "lilypond-2.26.0-linux-x86_64-ossia-p02-6-cd8a097a9f52",
+      "engineBuildId": "lilypond-2.27.6-linux-x86_64-ossia-p02-7-78602d5f28c6",
       "status": "upstream-archive",
       "archive": {
-        "file": "lilypond-2.26.0-linux-x86_64.tar.gz",
-        "url": "https://gitlab.com/api/v4/projects/lilypond%2Flilypond/packages/generic/lilypond/2.26.0/lilypond-2.26.0-linux-x86_64.tar.gz",
-        "sha256": "cd8a097a9f52cb2b9f4e7914774786f203f4fc61fcd299afcbb63c23fa5c6b24",
+        "file": "lilypond-2.27.6-linux-x86_64.tar.gz",
+        "url": "https://gitlab.com/api/v4/projects/lilypond%2Flilypond/packages/generic/lilypond/2.27.6/lilypond-2.27.6-linux-x86_64.tar.gz",
+        "sha256": "78602d5f28c673bb2488e8731db14b38df4206ef48e9937f141c73edd074a52c",
         "format": "tar.gz",
-        "stripPrefix": "lilypond-2.26.0/"
+        "stripPrefix": "lilypond-2.27.6/"
       },
       "tools": {
         "lilypond": {
@@ -138,19 +138,19 @@
     },
     "mingw-x86_64": {
       "requiredDirectories": [
-        "share/lilypond/2.26.0/ly",
-        "share/lilypond/2.26.0/scm",
-        "share/lilypond/2.26.0/fonts",
+        "share/lilypond/2.27.6/ly",
+        "share/lilypond/2.27.6/scm",
+        "share/lilypond/2.27.6/fonts",
         "licenses"
       ],
-      "engineBuildId": "lilypond-2.26.0-mingw-x86_64-ossia-p02-6-14ddddc233b4",
+      "engineBuildId": "lilypond-2.27.6-mingw-x86_64-ossia-p02-7-659d78fb6b89",
       "status": "upstream-archive",
       "archive": {
-        "file": "lilypond-2.26.0-mingw-x86_64.zip",
-        "url": "https://gitlab.com/api/v4/projects/lilypond%2Flilypond/packages/generic/lilypond/2.26.0/lilypond-2.26.0-mingw-x86_64.zip",
-        "sha256": "14ddddc233b469ef60d4ffc1c7f35520f15ac6b58e38cab458c60bdcc3af650c",
+        "file": "lilypond-2.27.6-mingw-x86_64.zip",
+        "url": "https://gitlab.com/api/v4/projects/lilypond%2Flilypond/packages/generic/lilypond/2.27.6/lilypond-2.27.6-mingw-x86_64.zip",
+        "sha256": "659d78fb6b8950b4fbefc64598b0fc2501ece933bfbadf6d18fdb79d8fa6a352",
         "format": "zip",
-        "stripPrefix": "lilypond-2.26.0/"
+        "stripPrefix": "lilypond-2.27.6/"
       },
       "tools": {
         "lilypond": {

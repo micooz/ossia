@@ -20,6 +20,7 @@ mod v2_19;
 mod v2_21;
 mod v2_23;
 mod v2_25;
+mod v2_27;
 mod version;
 
 pub use version::declared_version;
@@ -28,7 +29,7 @@ pub use version::declared_version;
 pub const MIN_VERSION: [u32; 3] = [2, 14, 0];
 
 /// Newest syntax supported by the rule set.
-pub const TARGET: &str = "2.26.0";
+pub const TARGET: &str = "2.27.6";
 
 /// A migration result. A stopped migration contains only the last successful
 /// revision, for diagnosis. It must never be imported as a successful result.
@@ -59,6 +60,7 @@ const RULES: &[&[Rule]] = &[
     v2_21::RULES,
     v2_23::RULES,
     v2_25::RULES,
+    v2_27::RULES,
 ];
 
 /// Migrate UTF-8 source to the bundled LilyPond syntax.
@@ -81,7 +83,8 @@ pub fn migrate_with_cancel(
         source.to_owned()
     };
     let (from, value) = declared_version(&text)?;
-    if !(MIN_VERSION..=[2, 26, 0]).contains(&from) {
+    let latest = RULES.iter().copied().flatten().next_back().unwrap().0;
+    if !(MIN_VERSION..=latest).contains(&from) {
         return Err(format!(
             "Cannot migrate LilyPond {value}. Supported versions are 2.14.0 through {TARGET}."
         ));

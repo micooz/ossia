@@ -87,3 +87,8 @@
 2.25.35 \semiGermanChords note-name->string \% = \repeat percent \etc
 2.25.80 Output_property_engraver \norwegianChords
 2.26.0
+2.27.0 \set stanza = "1."
+2.27.3 (ly:book? b)
+2.27.4 ly:chord-name::after-line-breaking
+2.27.5 ledger-positions-function = #'(1 2)
+2.27.6 (ly:stem::pure-height grob start end)

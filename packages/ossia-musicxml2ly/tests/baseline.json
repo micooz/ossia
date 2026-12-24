@@ -1,6 +1,6 @@
 {
   "corpus_revision": "0618bdee1bfcb965ffdd9f4e52271c909d744fd1",
-  "lilypond_version": "2.26.0",
+  "lilypond_version": "2.27.6",
   "results": {
     "legacy": {
       "01a-Pitches-Pitches.musicxml": { "engraving": "rendered", "midi": "matched" },

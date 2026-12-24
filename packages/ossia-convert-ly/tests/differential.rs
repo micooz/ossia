@@ -218,6 +218,15 @@ fn official_rules() {
         ),
         ("2.25.23", r"minimumBeamSubdivisionInterval = #unknown"),
         ("2.26.0", r"{ c4 }"),
+        ("2.26.0", r#"\set stanza = "1.""#),
+        ("2.27.0", r"(ly:book? b)"),
+        ("2.27.3", r"ly:chord-name::after-line-breaking"),
+        ("2.27.4", r"ledger-positions-function = #'(1 2)"),
+        ("2.27.5", r"(ly:stem::pure-height grob start end)"),
+        ("2.27.5", r"(define (ly:stem::pure-height x) x)"),
+        ("2.27.5", r"\breakAlignInsert a b c \breakAlignInsert x b z"),
+        ("2.27.5", r"\breakAlignInsert a b c / (breakAlignInsert x y z)"),
+        ("2.27.5", r"(ly:make-no-callback (foo bar))"),
     ] {
         cases.push((body.into(), format!("\\version \"{from}\"\n{body}\n")));
     }
