@@ -6,6 +6,7 @@ import codexIcon from './assets/agents/codex.svg';
 import dshIcon from './assets/agents/dsh.svg';
 import opencodeIcon from './assets/agents/opencode.svg?no-inline';
 import piIcon from './assets/agents/pi.svg?no-inline';
+import qoderIcon from './assets/agents/qoder.svg?no-inline';
 import workbuddyIcon from './assets/agents/workbuddy.svg';
 
 export type Page =
@@ -55,6 +56,7 @@ const agentIcons: Record<string, { src: string; monochrome?: boolean }> = {
   dsh: { src: dshIcon },
   opencode: { src: opencodeIcon, monochrome: true },
   pi: { src: piIcon, monochrome: true },
+  qoder: { src: qoderIcon },
   workbuddy: { src: workbuddyIcon },
 };
 

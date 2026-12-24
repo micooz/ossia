@@ -5,6 +5,7 @@ pub(crate) mod dsh;
 mod mcp;
 pub(crate) mod opencode;
 pub(crate) mod pi;
+pub(crate) mod qoder;
 pub(crate) mod workbuddy;
 
 fn plugin_version(marketplace: &str, resources: &[&[u8]], server: &serde_json::Value) -> String {

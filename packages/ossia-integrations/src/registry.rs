@@ -1,5 +1,5 @@
 use crate::agent::AgentAdapter;
-use crate::hosts::{antigravity, claude, codex, dsh, opencode, pi, workbuddy};
+use crate::hosts::{antigravity, claude, codex, dsh, opencode, pi, qoder, workbuddy};
 use crate::{record, AgentIntegration, HostPaths};
 
 /// A single switch controlling independently installed and recorded profiles.
@@ -21,6 +21,7 @@ pub(crate) fn adapters(paths: &HostPaths) -> Vec<Box<dyn AgentAdapter>> {
         Box::new(dsh::Dsh),
         Box::new(opencode::OpenCode::default()),
         Box::new(pi::Pi),
+        Box::new(qoder::Qoder::default()),
         Box::new(antigravity::Antigravity::default()),
     ];
     for group in GROUPS {

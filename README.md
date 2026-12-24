@@ -133,6 +133,7 @@ Ossia can detect and connect these agents directly:
 - Claude Code / Desktop
 - WorkBuddy
 - Pi
+- Qoder CLI / Desktop
 
 Other agents can also connect manually using the MCP configuration and Skill provided in the connection guide, according to the capabilities they support.
 

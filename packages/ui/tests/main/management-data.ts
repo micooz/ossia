@@ -23,6 +23,7 @@ export function managementData({
   claudeUnmanaged = false,
   antigravityConflict = false,
   opencode = false,
+  qoder = false,
   pi = false,
   initialRuntime = false,
   lanAccess = false,
@@ -45,6 +46,7 @@ export function managementData({
   claudeUnmanaged?: boolean;
   antigravityConflict?: boolean;
   opencode?: boolean | 'conflict';
+  qoder?: boolean;
   pi?: boolean;
   empty?: boolean;
   initializing?: boolean;
@@ -315,6 +317,30 @@ export function managementData({
           ...workbuddyAgents,
           ...(claude ? [claudeAgent] : []),
           ...(opencode ? [openCodeAgent] : []),
+          ...(qoder
+            ? [
+                {
+                  ...connected,
+                  method: 'mcp' as const,
+                  reloadHint: null,
+                  id: 'qoder',
+                  name: 'Qoder',
+                  icon: 'qoder',
+                  configRoot: '/example/.qoder',
+                  configPath: '/example/.qoder/settings.json',
+                  hosts: ['Qoder Desktop', 'Qoder CLI'].map((name, index) => ({
+                    name,
+                    method: 'mcp' as const,
+                    error: null,
+                    version: index === 0 ? '0.6.12' : '1.2.4',
+                    state: 'installed' as const,
+                    configPath: '/example/.qoder/settings.json',
+                    reloadHint: { kind: 'restart-session' as const, agent: name },
+                    conflicts: [],
+                  })),
+                },
+              ]
+            : []),
           ...(pi ? [{ ...connected, id: 'pi', name: 'Pi', icon: 'pi' }] : []),
           ...(antigravityConflict
             ? [

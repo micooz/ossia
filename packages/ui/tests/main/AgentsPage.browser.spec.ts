@@ -211,6 +211,23 @@ test('Agent changes can be queued independently', async ({ page }) => {
   ).toBe(2);
 });
 
+test('Qoder manages Desktop and CLI with one switch', async ({ page }) => {
+  await mockManagement(page, { qoder: true });
+  await page.goto('/main.html');
+  const details = page.locator('.agent-detail').filter({ hasText: 'Qoder' });
+  await expect(details.locator('.agent-detail-head strong')).toHaveText([
+    'Qoder Desktop',
+    'Qoder CLI',
+  ]);
+  await expect(details).toHaveText([/settings.json/, /settings.json/]);
+  await page.getByRole('button', { name: '移除 Qoder 插件' }).click();
+  await releaseAgentChange(page);
+  await expect(details).toHaveCount(0);
+  await page.getByRole('button', { name: '安装 Qoder 插件' }).click();
+  await releaseAgentChange(page);
+  await expect(details).toHaveCount(2);
+});
+
 test('OpenCode has one switch for two clients and keeps the connection order', async ({ page }) => {
   await mockManagement(page, { opencode: true });
   await page.goto('/main.html');
