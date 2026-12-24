@@ -16,9 +16,9 @@ export function verifyOfflinePack() {
     fs.mkdirSync(path.join(htmlRoot, 'Documentation', 'images'), { recursive: true });
     fs.writeFileSync(
       path.join(htmlRoot, 'Documentation', 'notation', 'pitches.html'),
-      `<div id="main"><div class="subsection" id="relative-octave-entry">
+      `<div id="main"><div class="subsection-level-extent" id="relative-octave-entry">
 <table class="nav_table"><tr><td>Do not index navigation</td></tr></table>
-<h4 class="subsection">Relative octave entry</h4><p>Use relative octave input.</p>
+<h4 class="subsection">Relative octave entry<a class="copiable-link" href="#relative-octave-entry"> &para;</a></h4><p>Use relative octave input.</p>
 <pre>\\relative c' {\n  c4 d e f |\n}</pre><img src="../images/notes.png">
 <h4 class="subheading">See also</h4><p>More examples.</p></div></div>
 <div id="footer">Do not index footer</div>`,
@@ -41,7 +41,7 @@ export function verifyOfflinePack() {
       });
     }
     const lock = {
-      version: '2.26.0',
+      version: '9.8.7',
       formatVersion: 1,
       archiveRoot: 'share/doc/lilypond/html',
       manuals: ['notation'],
@@ -51,8 +51,10 @@ export function verifyOfflinePack() {
     const result = prepare(archive, output, lock);
     assert.equal(result.chapters, 1);
     const database = new DatabaseSync(path.join(output, 'index.sqlite'));
-    const chapter = database.prepare('SELECT id, body FROM chapters').get();
+    const chapter = database.prepare('SELECT id, title, body FROM chapters').get();
     assert.equal(chapter.id, 'notation/pitches#relative-octave-entry');
+    assert.equal(chapter.title, 'Relative octave entry');
+    assert.doesNotMatch(chapter.body, /¶/);
     assert.match(chapter.body, /\\relative c' \{\n  c4 d e f \|\n\}/);
     assert.doesNotMatch(chapter.body, /Do not index/);
     const columns = database.prepare('PRAGMA table_info(chapters)').all();

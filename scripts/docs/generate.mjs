@@ -20,7 +20,7 @@ const SECTION_CLASSES = new Set([
   'unnumbered',
   'unnumberedsec',
 ]);
-const SKIPPED_CLASSES = new Set(['nav_table', 'menu', 'contents']);
+const SKIPPED_CLASSES = new Set(['nav_table', 'menu', 'contents', 'copiable-link']);
 
 export const sha256 = (file) =>
   crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
@@ -49,6 +49,7 @@ function firstElement(node, predicate) {
 }
 
 function rawText(node) {
+  if (node.tagName === 'a' && classes(node).has('copiable-link')) return '';
   if (node.nodeName === '#text') return node.value;
   return (node.childNodes ?? []).map(rawText).join('');
 }
@@ -93,7 +94,9 @@ function parseChapter(data) {
     (candidate) =>
       candidate.tagName === 'div' &&
       Boolean(attributes(candidate).id) &&
-      [...classes(candidate)].some((name) => SECTION_CLASSES.has(name)),
+      [...classes(candidate)].some((name) =>
+        SECTION_CLASSES.has(name.replace(/-level-extent$/, '')),
+      ),
   )) {
     const title = titleOf(node);
     if (!title) continue;
