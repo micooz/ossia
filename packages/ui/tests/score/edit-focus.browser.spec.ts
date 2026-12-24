@@ -119,8 +119,26 @@ test('declared measures follow the staff across pages, tabs and changes of focus
   await expect(second.locator('.score-version-trigger')).toHaveText('正在编辑');
 });
 
+test('whole-score focus needs only the drawing, even without interaction geometry', async ({
+  context,
+  page,
+}) => {
+  const runtime = await mockScoreRuntime(context, { pageCount: 1 });
+  runtime.states[0]!.editState = 'active';
+  runtime.setFocus({ sourceHash: hash, targetMeasures: [] });
+  await context.route('**/renders/*/geometry', (route) =>
+    route.fulfill({ json: geometry([], undefined, 0) }),
+  );
+  await page.goto(`/scores?documentId=${firstId}`);
+  await expect(page.locator('.score-image')).toBeVisible();
+  await expect(page.locator('.overlay')).toHaveCount(0);
+  await expect(page.locator('.page-host > .agent-edit-frame')).toBeVisible();
+  runtime.setFocus();
+  await expect(page.locator('.agent-edit-frame')).toHaveCount(0);
+});
+
 for (const scope of ['page', 'measure'] as const)
-  test(`a new source keeps the ${scope} ring until its SVG replaces the old drawing`, async ({
+  test(`replacing the drawing preserves only whole-score focus (${scope})`, async ({
     context,
     page,
   }) => {
@@ -145,7 +163,10 @@ for (const scope of ['page', 'measure'] as const)
     });
     await context.route(path, async (route) => {
       await gate;
-      await route.fallback();
+      await route.fulfill({
+        contentType: 'image/svg+xml',
+        body: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 140"><text x="10" y="20">Updated score</text></svg>',
+      });
     });
     const pending = page.waitForRequest(path);
     runtime.states[0]!.lastSuccessfulRender = {
@@ -159,10 +180,11 @@ for (const scope of ['page', 'measure'] as const)
     } finally {
       release();
     }
-    await expect(ring).toHaveCount(0);
+    await expect(page.locator('[data-page="1"] .score-image')).toHaveText('Updated score');
+    await expect(ring).toHaveCount(scope === 'page' ? 1 : 0);
     await expect(page.locator('.score-version-trigger')).toHaveText('正在编辑');
     runtime.setFocus({ sourceHash: newer, targetMeasures: [target(1, 1)] });
-    await expect(ring).toHaveCount(1);
+    await expect(page.locator('[data-page="1"] .agent-edit-measure')).toBeVisible();
     runtime.states[0]!.editState = 'idle';
     runtime.emit('document-changed', firstId);
     await expect(ring).toHaveCount(0);

@@ -173,11 +173,13 @@ export const ScoreSheet = memo(function ScoreSheet({
     }
     return measureBoxes;
   }, [displayLayout, annotations, previewTargets, previewIndex]);
-  // Keep the old drawing and its focus together until ScoreSvg commits the new page.
   const focusBounds = useMemo(() => {
-    if (!editFocus || displayed?.geometry.sourceHash !== editFocus.sourceHash) return [];
+    if (!editFocus || !displayed) return [];
+    // Whole-score focus follows the edit. Only measure ranges depend on a specific drawing.
     const targets = editFocus.targetMeasures;
-    if (!targets.length || coversScore(displayed.geometry.pages, targets)) return 'page';
+    if (!targets.length) return 'page';
+    if (displayed.geometry.sourceHash !== editFocus.sourceHash) return [];
+    if (coversScore(displayed.geometry.pages, targets)) return 'page';
     return editBounds(displayed.layout, targets);
   }, [displayed, editFocus]);
   const selectedRegions = useMemo(
@@ -306,30 +308,30 @@ export const ScoreSheet = memo(function ScoreSheet({
         </svg>
       )}
       {box && annotationLayer}
-      {box &&
-        (focusBounds === 'page' ? (
-          <div className="agent-edit-frame" aria-hidden="true">
-            <span className="agent-edit-frame-ring" />
-          </div>
-        ) : (
-          focusBounds.map((bounds) => (
-            <div
-              key={`${bounds.x0}:${bounds.y0}`}
-              className="agent-edit-measure"
-              aria-hidden="true"
-              style={
-                {
-                  ...percentBounds(bounds, box),
-                  '--edit-glow-size': `${(3 * zoom) / 100}px`,
-                } as CSSProperties
-              }
-            >
-              <div className="agent-edit-frame">
-                <span className="agent-edit-frame-ring" />
-              </div>
+      {focusBounds === 'page' ? (
+        <div className="agent-edit-frame" aria-hidden="true">
+          <span className="agent-edit-frame-ring" />
+        </div>
+      ) : (
+        box &&
+        focusBounds.map((bounds) => (
+          <div
+            key={`${bounds.x0}:${bounds.y0}`}
+            className="agent-edit-measure"
+            aria-hidden="true"
+            style={
+              {
+                ...percentBounds(bounds, box),
+                '--edit-glow-size': `${(3 * zoom) / 100}px`,
+              } as CSSProperties
+            }
+          >
+            <div className="agent-edit-frame">
+              <span className="agent-edit-frame-ring" />
             </div>
-          ))
-        ))}
+          </div>
+        ))
+      )}
     </>
   );
 });
