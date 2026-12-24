@@ -499,3 +499,29 @@ fn native_trill_on_skip_requires_a_unique_note_on_the_same_staff() {
         && (n.start_seconds - 2.5).abs() < 0.001
         && n.ornament_anchor.is_none()));
 }
+
+#[test]
+#[ignore = "requires native LilyPond"]
+fn native_lead_in_is_independent_of_initial_and_later_tempos() {
+    let source = r#"\version "2.26.0"
+\score {
+  <<
+    \new Devnull { \grace { s4*750/225 } s1 }
+    \new Staff { \tempo 4 = 150 c'4 d'4 \tempo 4 = 60 e'4 f'4 }
+  >>
+  \layout {} \midi {}
+}
+"#;
+    let (_, midi, playback, _) = compile_playback(source);
+    assert_eq!(playback.notes.len(), 4);
+    for (note, expected) in playback.notes.iter().zip([0.75, 1.15, 1.55, 2.55]) {
+        assert!((note.start_seconds - expected).abs() < 0.001, "{note:?}");
+    }
+    assert_eq!(
+        midi.tempos
+            .iter()
+            .map(|change| change.microseconds_per_quarter)
+            .collect::<Vec<_>>(),
+        [1_000_000, 400_000, 1_000_000]
+    );
+}

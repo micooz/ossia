@@ -150,3 +150,6 @@ fn svg_survives_unsupported_midi_on_cold_and_cached_passes() {
     );
     assert_eq!(render(), cold);
 }
+
+#[path = "compile/lead_in.rs"]
+mod lead_in_cases;

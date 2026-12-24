@@ -1,3 +1,4 @@
+mod lead_in;
 use super::*;
 use crate::cache::Cache;
 use std::{collections::BTreeSet, fs};
@@ -243,6 +244,7 @@ impl Engine {
                     "pdf"
                 }
                 RenderFormat::Midi => {
+                    lead_in::restore(&mut bytes, original)?;
                     let midi = ossia_score::parse_midi(&bytes)?;
                     if midi.tracks.iter().all(|t| t.notes.is_empty()) {
                         return Err(AppError::unsupported("MIDI output has no note events"));
