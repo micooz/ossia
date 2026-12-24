@@ -15,7 +15,19 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  check-macos:
+  route-macos:
+    if: >-
+      github.repository == 'micooz/ossia' && github.event_name == 'push' &&
+      github.ref == 'refs/heads/main' && github.ref_protected &&
+      github.workflow_ref == 'micooz/ossia/.github/workflows/check.yml@refs/heads/main' &&
+      (vars.OSSIA_MINI_MODE == 'shadow' || vars.OSSIA_MINI_MODE == 'prefer')
+    uses: ./.github/workflows/mini-controller.yml
+
+  hosted-macos:
+    needs: route-macos
+    if: >-
+      !cancelled() && needs.route-macos.outputs.route != 'passed' &&
+      needs.route-macos.outputs.route != 'failed'
     runs-on: macos-latest
     timeout-minutes: 60
     steps:
@@ -87,6 +99,23 @@ jobs:
           path: packages/ui/test-results/browser/
           if-no-files-found: ignore
           retention-days: 7
+
+  check-macos:
+    needs: [route-macos, hosted-macos]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions: {}
+    steps:
+      - name: Require a successful macOS check
+        env:
+          ROUTE: ${{ needs.route-macos.outputs.route }}
+          HOSTED: ${{ needs.hosted-macos.result }}
+        run: |
+          case "$ROUTE/$HOSTED" in
+            passed/skipped|hosted/success|/success) exit 0 ;;
+            *) echo "macOS checks failed or incomplete"; exit 1 ;;
+          esac
 
   check-portable:
     runs-on: ubuntu-latest

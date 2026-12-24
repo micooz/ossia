@@ -1,0 +1,80 @@
+name: Mac mini diagnostics
+
+on:
+  workflow_dispatch:
+  workflow_call:
+    outputs:
+      route:
+        value: ${{ jobs.route.outputs.route }}
+
+permissions:
+  contents: read
+
+jobs:
+  route:
+    if: >-
+      github.repository == 'micooz/ossia' && github.ref == 'refs/heads/main' &&
+      github.ref_protected && (
+        (github.event_name == 'push' && github.workflow_ref == 'micooz/ossia/.github/workflows/check.yml@refs/heads/main') ||
+        (github.event_name == 'workflow_dispatch' && github.workflow_ref == 'micooz/ossia/.github/workflows/mini-controller.yml@refs/heads/main')
+      )
+    runs-on: ubuntu-latest
+    environment: mini-controller
+    timeout-minutes: 28
+    continue-on-error: ${{ github.event_name == 'push' }}
+    outputs:
+      route: ${{ steps.route.outputs.route }}
+      reason: ${{ steps.route.outputs.reason }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /scripts/ci/mini.mjs
+      - id: app
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3
+        with:
+          client-id: ${{ vars.MINI_CLIENT_ID }}
+          private-key: ${{ secrets.MINI_PRIVATE_KEY }}
+          owner: micooz
+          repositories: ossia-ci
+          permission-actions: write
+          permission-administration: read
+      - id: route
+        env:
+          MINI_TOKEN: ${{ steps.app.outputs.token }}
+          MINI_MODE: ${{ vars.OSSIA_MINI_MODE }}
+          MINI_REVISION: ${{ vars.MINI_REVISION }}
+        run: node scripts/ci/mini.mjs
+
+  hosted-smoke:
+    if: github.event_name == 'workflow_dispatch' && needs.route.outputs.route == 'hosted'
+    needs: route
+    permissions: {}
+    runs-on: macos-latest
+    timeout-minutes: 3
+    steps:
+      - name: Confirm hosted macOS availability
+        run: |
+          test "${{ runner.environment }}" = github-hosted
+          test "$(uname -s)" = Darwin
+          sw_vers
+
+  diagnostics:
+    if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' }}
+    needs: [route, hosted-smoke]
+    runs-on: ubuntu-latest
+    permissions: {}
+    timeout-minutes: 2
+    steps:
+      - name: Check the selected path
+        env:
+          ROUTE: ${{ needs.route.outputs.route }}
+          REASON: ${{ needs.route.outputs.reason }}
+          HOSTED: ${{ needs.hosted-smoke.result }}
+        run: |
+          echo "$ROUTE / $REASON / $HOSTED"
+          case "$ROUTE/$REASON/$HOSTED" in
+            passed/verified/skipped|hosted/unavailable/success|hosted/queue-timeout/success|hosted/offline/success) exit 0 ;;
+            *) exit 1 ;;
+          esac
