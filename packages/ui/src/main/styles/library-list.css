@@ -108,6 +108,10 @@
   font-weight: 500;
 }
 
+.score-collection.is-list button.score-card-title.is-editable {
+  flex: 0 1 auto;
+}
+
 .score-collection.is-list .score-card-time {
   margin: 0;
   flex: none;

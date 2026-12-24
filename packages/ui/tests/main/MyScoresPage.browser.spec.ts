@@ -85,6 +85,7 @@ test('grid titles use the full row until actions appear on hover or keyboard foc
   expect(hovered.width).toBeLessThan(before.width);
   expect(hovered.x + hovered.width).toBeLessThan((await actions.boundingBox())!.x);
   await title.click();
+  await title.press('Escape');
   await page.mouse.move(0, 0);
   await expect(actions).toHaveCSS('opacity', '0');
   expect(await title.boundingBox()).toEqual(before);
@@ -387,7 +388,7 @@ test('my scores supports layouts, search, sort persistence and browser opening',
   await page
     .locator('.score-card')
     .filter({ hasText: 'Nocturne A' })
-    .locator('button.score-card-title')
+    .locator('button.score-preview')
     .click();
   await expect
     .poll(() =>
@@ -592,4 +593,70 @@ test('opens my scores in the browser', async ({ page }) => {
   await expect
     .poll(() => page.evaluate(() => (window as Window & { openedLinks?: string[] }).openedLinks))
     .toEqual(['http://127.0.0.1:3212']);
+});
+
+test('rename consecutive scores in grid and list without opening them', async ({ page }) => {
+  await page.setViewportSize({ width: 860, height: 560 });
+  await mockManagement(page, { initialRuntime: true, scores });
+  await openScores(page);
+  const a = page.locator(`[data-score-id="${ALPHA}"] .score-card-title`);
+  const b = page.locator(`[data-score-id="${BETA}"] .score-card-title`);
+  await a.click();
+  await expect(a).toBeFocused();
+  expect(await a.evaluate((el: HTMLInputElement) => [el.selectionStart, el.selectionEnd])).toEqual([
+    0, 10,
+  ]);
+  await a.fill('  夜曲  ');
+  await a.dispatchEvent('keydown', { key: 'Enter', isComposing: true });
+  await expect(a).toBeFocused();
+  await setScores(page, scores.slice(0, 2));
+  await expect(page.locator('.score-card')).toHaveCount(2);
+  await expect(a).toHaveValue('  夜曲  ');
+  await b.click({ delay: 100 });
+  await expect(a).toHaveText('夜曲');
+  await expect(b).toBeFocused();
+  await b.fill('cancel');
+  await b.press('Escape');
+  await expect(b).toHaveText('Nocturne B');
+  await page.getByRole('button', { name: '列表' }).click();
+  await b.click();
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.evaluate(() => {
+    (window as Window & { emitLanguage?: (language: string) => void }).emitLanguage?.('en-US');
+  });
+  await expect(b).toHaveAccessibleName('Rename Nocturne B');
+  await b.fill('夜曲 B');
+  await b.press('Enter');
+  await expect(b).toHaveText('夜曲 B');
+  await expect(page.locator('.score-card-title').first()).toHaveText('夜曲 B');
+  expect(
+    await page.evaluate(() => (window as Window & { openedScores?: string[] }).openedScores),
+  ).toEqual([]);
+});
+
+test('rename skips blank and unchanged titles and keeps failed drafts for retry', async ({
+  page,
+}) => {
+  await mockManagement(page, { initialRuntime: true, scores });
+  await openScores(page);
+  const title = page.locator(`[data-score-id="${ALPHA}"] .score-card-title`);
+  for (const value of ['  ', ' Nocturne A ']) {
+    await title.click();
+    await title.fill(value);
+    await title.press('Enter');
+    await expect(title).toHaveText('Nocturne A');
+  }
+  expect(
+    await page.evaluate(
+      () => (window as Window & { managementCommands?: string[] }).managementCommands,
+    ),
+  ).not.toContain('management_rename_score');
+  await title.click();
+  await title.fill('长'.repeat(201));
+  await title.press('Enter');
+  await expect(page.getByText(/无法重命名乐谱/)).toBeVisible();
+  await expect(title).toHaveValue('长'.repeat(201));
+  await title.fill('修改成功');
+  await title.press('Enter');
+  await expect(title).toHaveText('修改成功');
 });

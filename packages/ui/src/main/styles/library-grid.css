@@ -328,6 +328,27 @@ button.score-card-title:hover {
   color: var(--accent-text);
 }
 
+button.score-card-title.is-editable {
+  width: fit-content;
+  max-width: 100%;
+  cursor: text;
+}
+
+button.score-card-title.is-editable:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+input.score-card-title {
+  min-width: 0;
+  border-radius: 3px;
+  background: var(--surface);
+  box-shadow: 0 0 0 2px var(--accent-subtle-border);
+  outline: none;
+  text-overflow: clip;
+  user-select: text;
+}
+
 .score-card-time {
   margin: 4px 0 0;
   color: var(--muted);

@@ -2,7 +2,7 @@ use crate::{config, open_external, storage, Management};
 use ossia_backend::{
     ipc, server, DocumentIdArgs, DocumentSummary, ListArgs, ManagementScorePage,
     ManagementScorePreview, ManagementScorePreviewArgs, PurgedDocument, Result,
-    StorageCleanupReport, StorageStatus, TrashedDocumentSummary,
+    StorageCleanupReport, StorageStatus, TrashedDocumentSummary, UpdateMetadataArgs,
 };
 use serde::de::DeserializeOwned;
 use serde_json::json;
@@ -62,6 +62,14 @@ pub(crate) async fn management_score_preview(
     args: ManagementScorePreviewArgs,
 ) -> Result<ManagementScorePreview> {
     management_runtime_call(&config(&state)?, "management-score-preview", json!(args)).await
+}
+
+#[tauri::command]
+pub(crate) async fn management_rename_score(
+    state: tauri::State<'_, Management>,
+    args: UpdateMetadataArgs,
+) -> Result<DocumentSummary> {
+    management_runtime_call(&config(&state)?, "update_metadata", json!(args)).await
 }
 
 #[tauri::command]

@@ -107,6 +107,7 @@
     "allow-management-scores",
     "allow-management-archived-scores",
     "allow-management-score-preview",
+    "allow-management-rename-score",
     "allow-management-archive-score",
     "allow-management-restore-score",
     "allow-management-delete-score",

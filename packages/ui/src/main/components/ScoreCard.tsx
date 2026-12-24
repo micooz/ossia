@@ -24,6 +24,7 @@ interface ScoreCardProps {
   confirmingDelete: boolean;
   onVisible: (score: ManagementScoreSummary) => void;
   onOpen: (score: ManagementScoreSummary) => void;
+  onRename: (documentId: string, title: string) => Promise<boolean>;
   onArchive: (score: ManagementScoreSummary) => void;
   onRestore: (score: ManagementScoreSummary) => void;
   onDelete: (score: ManagementScoreSummary) => void;
@@ -42,6 +43,7 @@ export function ScoreCard({
   confirmingDelete,
   onVisible,
   onOpen,
+  onRename,
   onArchive,
   onRestore,
   onDelete,
@@ -109,6 +111,30 @@ export function ScoreCard({
   const timeText = t(timeMetric === 'created' ? 'createdOn' : 'updatedOn', { time });
   const title = score.title || score.documentId;
 
+  const [draft, setDraft] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  const input = useRef<HTMLInputElement>(null);
+  const editing = draft !== null;
+
+  useEffect(() => {
+    if (editing) {
+      input.current?.focus();
+      input.current?.select();
+    }
+  }, [editing]);
+
+  async function commitTitle() {
+    if (saving || draft === null) return;
+    const next = draft.trim();
+    if (!next || next === title) {
+      setDraft(null);
+      return;
+    }
+    setSaving(true);
+    if (await onRename(score.documentId, next)) setDraft(null);
+    setSaving(false);
+  }
+
   function previewContent() {
     if (preview.state === 'ready' && preview.dataUrl) {
       return (
@@ -160,13 +186,20 @@ export function ScoreCard({
           event.currentTarget.draggable =
             !archived &&
             !busy &&
-            !event.target.closest('.score-card-actions,.score-preview-message.is-action');
+            !event.target.closest('.score-card-actions,.score-preview-message.is-action,input');
+      }}
+      tabIndex={
+        canManage && !archived && !['ready', 'missing'].includes(preview.state) ? 0 : undefined
+      }
+      onKeyDown={(event) => {
+        if (event.target === event.currentTarget && event.key === 'Enter' && !archived)
+          onOpen(score);
       }}
       data-score-id={score.documentId}
       onClick={(event) => {
         if (archived) return;
         const target = event.target;
-        if (target instanceof Element && target.closest('button')) return;
+        if (target instanceof Element && target.closest('button,input')) return;
         onOpen(score);
       }}
     >
@@ -193,14 +226,38 @@ export function ScoreCard({
             <span className="score-card-title" title={title}>
               {title}
             </span>
+          ) : editing ? (
+            <input
+              ref={input}
+              className="score-card-title"
+              aria-label={t('renameScore', { title })}
+              value={draft}
+              readOnly={saving}
+              aria-busy={saving}
+              onChange={(event) => setDraft(event.target.value)}
+              onBlur={() => void commitTitle()}
+              onKeyDown={(event) => {
+                // WebKit can clear isComposing on the key that confirms a candidate.
+                if (saving || event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229)
+                  return;
+                if (event.key === 'Escape') {
+                  event.preventDefault();
+                  setDraft(null);
+                } else if (event.key === 'Enter') {
+                  event.preventDefault();
+                  event.currentTarget.blur();
+                }
+              }}
+            />
           ) : (
             <button
               draggable={!busy}
-              className="score-card-title"
+              disabled={canManage && busy}
+              className={canManage ? 'score-card-title is-editable' : 'score-card-title'}
               type="button"
               title={title}
-              aria-label={t('openScore', { title })}
-              onClick={() => onOpen(score)}
+              aria-label={t(canManage ? 'renameScore' : 'openScore', { title })}
+              onClick={() => (canManage ? setDraft(title) : onOpen(score))}
             >
               {title}
             </button>

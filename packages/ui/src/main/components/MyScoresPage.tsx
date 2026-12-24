@@ -15,7 +15,11 @@ import { useEffect, useRef, useState } from 'react';
 import type { ToastKind } from '../../components/Toast.tsx';
 import { TooltipProvider } from '../../components/ui/tooltip.tsx';
 import { describe } from '../../errors.ts';
-import type { ManagementScorePage, ManagementScoreSummary } from '../../generated/protocol.ts';
+import type {
+  DocumentSummary,
+  ManagementScorePage,
+  ManagementScoreSummary,
+} from '../../generated/protocol.ts';
 import { useI18n } from '../../i18n.tsx';
 import { useScorePreviews } from '../hooks/useScorePreviews.ts';
 import {
@@ -223,7 +227,21 @@ export function MyScoresPage({
     };
   }, [archived, browser, native, runtimeInstanceId, runtimeRunning, loading]);
 
-  const visibleScores = filterAndSortScores(scores ?? [], query, sort, language);
+  // A blur save can reorder the cards between pointerdown and click.
+  const [pressedScores, setPressedScores] = useState<ManagementScoreSummary[] | null>(null);
+  useEffect(() => {
+    if (!pressedScores) return;
+    const release = () => window.setTimeout(() => setPressedScores(null), 0);
+    window.addEventListener('pointerup', release);
+    window.addEventListener('pointercancel', release);
+    window.addEventListener('blur', release);
+    return () => {
+      window.removeEventListener('pointerup', release);
+      window.removeEventListener('pointercancel', release);
+      window.removeEventListener('blur', release);
+    };
+  }, [pressedScores]);
+  const visibleScores = pressedScores ?? filterAndSortScores(scores ?? [], query, sort, language);
 
   function setBusy(id: string, busy: boolean) {
     setBusyIds((current) => {
@@ -232,6 +250,26 @@ export function MyScoresPage({
       else next.delete(id);
       return next;
     });
+  }
+
+  async function renameScore(documentId: string, title: string) {
+    try {
+      const updated = await invoke<DocumentSummary>('management_rename_score', {
+        args: { documentId, title },
+      });
+      setScores(
+        (current) =>
+          current?.map((item) =>
+            item.documentId === documentId
+              ? { ...item, title: updated.title, updatedAt: updated.updatedAt }
+              : item,
+          ) ?? null,
+      );
+      return true;
+    } catch (caught) {
+      notify(`${t('renameScoreFailed')}: ${describe(caught)}`, 'error');
+      return false;
+    }
   }
 
   async function archiveScore(score: ManagementScoreSummary) {
@@ -475,7 +513,17 @@ export function MyScoresPage({
           </p>
         </div>
       ) : (
-        <div className={`score-collection is-${layout}`}>
+        <div
+          className={`score-collection is-${layout}`}
+          onPointerDownCapture={(event) => {
+            if (
+              event.target !== document.activeElement &&
+              document.activeElement?.matches('input.score-card-title')
+            ) {
+              setPressedScores(visibleScores);
+            }
+          }}
+        >
           <TooltipProvider delayDuration={150}>
             {visibleScores.map((score) => (
               <ScoreCard
@@ -490,6 +538,7 @@ export function MyScoresPage({
                 confirmingDelete={confirmingDelete === score.documentId}
                 onVisible={previews.request}
                 onOpen={(item) => void openScore(item)}
+                onRename={renameScore}
                 onArchive={(item) => void archiveScore(item)}
                 onRestore={(item) => void restoreScore(item)}
                 onDelete={(item) => void deleteScore(item)}

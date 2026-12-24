@@ -152,6 +152,7 @@ fn main() {
             "management_scores",
             "management_archived_scores",
             "management_score_preview",
+            "management_rename_score",
             "management_archive_score",
             "management_restore_score",
             "management_delete_score",

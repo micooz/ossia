@@ -676,6 +676,8 @@ export const enUS = {
   restoreFailed: 'Could not restore score',
   deleteFailed: 'Could not delete score',
   openScore: 'Open {title}',
+  renameScore: 'Rename {title}',
+  renameScoreFailed: 'Could not rename score',
   openScoreFailed: 'Could not open score',
   scorePreviewAlt: 'First page preview of {title}',
   previewGenerating: 'Generating preview…',

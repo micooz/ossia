@@ -91,6 +91,7 @@ export function installManagementBridge(raw: string, createModels: typeof create
           limit?: number;
           offset?: number;
           documentId?: string;
+          title?: string;
           retry?: boolean;
         };
       },
@@ -275,6 +276,14 @@ export function installManagementBridge(raw: string, createModels: typeof create
         if (!documentId) throw new Error('score preview requires documentId');
         previewCalls.push(documentId);
         return outcomes.get(documentId) ?? { state: 'missing' };
+      }
+      if (command === 'management_rename_score') {
+        const score = scores.find((item) => item.documentId === args?.args?.documentId);
+        const title = args?.args?.title;
+        if (!score || !title || Array.from(title).length > 200) throw new Error('Invalid title');
+        score.title = title;
+        score.updatedAt = new Date().toISOString();
+        return score;
       }
       if (command === 'management_archive_score') {
         const documentId = args?.args?.documentId;

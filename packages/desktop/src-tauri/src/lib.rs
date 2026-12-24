@@ -253,6 +253,7 @@ pub fn run(config: Result<server::Config>, show_main_window: bool) {
             commands::library::management_scores,
             commands::library::management_archived_scores,
             commands::library::management_score_preview,
+            commands::library::management_rename_score,
             commands::library::management_archive_score,
             commands::library::management_restore_score,
             commands::library::management_delete_score,

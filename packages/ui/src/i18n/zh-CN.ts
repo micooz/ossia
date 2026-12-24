@@ -651,6 +651,8 @@ export const zhCN: Record<MessageKey, string> = {
   restoreFailed: '无法恢复乐谱',
   deleteFailed: '无法删除乐谱',
   openScore: '打开 {title}',
+  renameScore: '重命名 {title}',
+  renameScoreFailed: '无法重命名乐谱',
   openScoreFailed: '无法打开乐谱',
   scorePreviewAlt: '{title} 首页预览',
   previewGenerating: '正在生成预览…',
