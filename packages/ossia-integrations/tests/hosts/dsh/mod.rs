@@ -43,10 +43,7 @@ fn plugin_package_declares_both_halves_and_absolute_mcp_command() {
         profile: "desktop",
         env: BTreeMap::new(),
     };
-    let ctx = AgentContext {
-        integrator: &integrator,
-        detected: &detected,
-    };
+    let ctx = AgentContext::new(&integrator, &detected);
     assert_eq!(
         Dsh.config_path(&ctx),
         integrator
@@ -126,10 +123,7 @@ fn generated_skill_loads_with_host_metadata_and_disposes_registration() {
         profile: "desktop",
         env: BTreeMap::new(),
     };
-    let ctx = AgentContext {
-        integrator: &integrator,
-        detected: &detected,
-    };
+    let ctx = AgentContext::new(&integrator, &detected);
     let files = plugin_files(&ctx).unwrap();
     let loader = files
         .iter()
@@ -183,10 +177,7 @@ fn generated_host_loads_and_parses_runtime_frames() {
         profile: "desktop",
         env: BTreeMap::new(),
     };
-    let ctx = AgentContext {
-        integrator: &integrator,
-        detected: &detected,
-    };
+    let ctx = AgentContext::new(&integrator, &detected);
     let files = plugin_files(&ctx).unwrap();
     let host = files.iter().find(|file| file.kind == "host-entry").unwrap();
     let root = tempfile::tempdir().unwrap();
@@ -285,10 +276,7 @@ fn generated_client_reconciles_the_leading_annotation_hint() {
         profile: "desktop",
         env: BTreeMap::new(),
     };
-    let ctx = AgentContext {
-        integrator: &integrator,
-        detected: &detected,
-    };
+    let ctx = AgentContext::new(&integrator, &detected);
     let files = plugin_files(&ctx).unwrap();
     let client = files
         .iter()
@@ -401,10 +389,7 @@ assert.deepEqual(reconcile('/ossia 「心湖」已添加 1 个标注。\n\nFix t
 }
 
 fn context<'a>(integrator: &'a Integrator, detected: &'a DetectedAgent) -> AgentContext<'a> {
-    AgentContext {
-        integrator,
-        detected,
-    }
+    AgentContext::new(integrator, detected)
 }
 
 #[test]
@@ -446,3 +431,21 @@ fn dependency_matches_accepts_legacy_verbatim_links() {
 
 #[path = "lifecycle.rs"]
 mod lifecycle_tests;
+
+#[test]
+fn embedded_plugin_resources_are_complete() {
+    let resources = ResourceSource::Bundled;
+    assert!(resources
+        .read_text(CLIENT)
+        .unwrap()
+        .contains("__ModuleLoader__"));
+    assert!(resources
+        .read_text(HOST)
+        .unwrap()
+        .contains("/ossia-selection"));
+    for resource in [LOCALE_EN, LOCALE_ZH] {
+        let locale: serde_json::Value =
+            serde_json::from_slice(&resources.read(resource).unwrap()).unwrap();
+        assert_eq!(locale["meta"]["title"], "Ossia");
+    }
+}

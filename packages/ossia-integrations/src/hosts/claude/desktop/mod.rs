@@ -1,24 +1,18 @@
-use crate::*;
+use crate::{transaction::File, *};
 use serde_json::{json, Value};
-use std::{
-    fs,
-    path::{Path, PathBuf},
-};
+use std::path::PathBuf;
 
 pub(crate) struct ClaudeDesktop;
 
 #[cfg(test)]
-#[path = "../../../tests/hosts/claude_desktop/mod.rs"]
+#[path = "../../../../tests/hosts/claude/desktop/mod.rs"]
 mod tests;
 
 fn config(ctx: &AgentContext) -> PathBuf {
     ctx.detected.config_root.join("claude_desktop_config.json")
 }
-fn read(path: &Path) -> Result<Value, AppError> {
-    if !path.exists() {
-        return Ok(json!({}));
-    }
-    let value: Value = parse_json_or_empty(&fs::read(path).map_err(record::storage)?)
+fn parse(file: &File) -> Result<Value, AppError> {
+    let value = parse_json_or_empty(file.before.as_deref().unwrap_or_default())
         .map_err(|e| record::storage(format!("invalid Claude Desktop configuration: {e}")))?;
     if !value.is_object() || value.get("mcpServers").is_some_and(|v| !v.is_object()) {
         return Err(record::storage(
@@ -42,11 +36,9 @@ fn owned(value: &Value, record: Option<&ManagedRecord>) -> bool {
         .and_then(|e| e.sha256.as_ref())
         .is_some_and(|hash| *hash == digest(value))
 }
-fn write(path: &Path, value: &Value) -> Result<(), AppError> {
-    record::atomic_write(
-        path,
-        &serde_json::to_vec_pretty(value).map_err(record::storage)?,
-    )
+fn write(ctx: &AgentContext, mut file: File, value: &Value) -> Result<(), AppError> {
+    file.after = Some(serde_json::to_vec_pretty(value).map_err(record::storage)?);
+    ctx.files.apply([file])
 }
 
 #[cfg(target_os = "macos")]
@@ -60,8 +52,11 @@ fn app_version(executable: &Path) -> Option<String> {
 }
 
 impl AgentAdapter for ClaudeDesktop {
+    fn includes_future_hosts(&self) -> bool {
+        true
+    }
     fn id(&self) -> &str {
-        "claude"
+        super::GROUP.id
     }
     fn name(&self) -> &str {
         "Claude"
@@ -82,7 +77,7 @@ impl AgentAdapter for ClaudeDesktop {
         AgentNotice::ClaudeDesktopRestart
     }
     fn detect(&self, paths: &HostPaths) -> Option<DetectedAgent> {
-        let home = &paths.workbuddy_home;
+        let home = paths.user_home();
         #[cfg(target_os = "macos")]
         let candidates = vec![
             PathBuf::from("/Applications/Claude.app/Contents/MacOS/Claude"),
@@ -134,7 +129,7 @@ impl AgentAdapter for ClaudeDesktop {
         ctx: &AgentContext,
         record: Option<&ManagedRecord>,
     ) -> Result<AgentInspection, AppError> {
-        let value = read(&config(ctx))?;
+        let value = parse(&File::read(config(ctx))?)?;
         let entry = server(&value);
         let conflict_found = entry.is_some_and(|v| !owned(v, record));
         let installed = entry.is_some() && !conflict_found;
@@ -171,8 +166,8 @@ impl AgentAdapter for ClaudeDesktop {
         previous: Option<&ManagedRecord>,
         overwrite: bool,
     ) -> Result<Vec<ManagedEntry>, AppError> {
-        let path = config(ctx);
-        let mut value = read(&path)?;
+        let file = File::read(config(ctx))?;
+        let mut value = parse(&file)?;
         if !overwrite && server(&value).is_some_and(|v| !owned(v, previous)) {
             return Err(AppError::new(
                 ErrorCode::Conflict,
@@ -187,10 +182,10 @@ impl AgentAdapter for ClaudeDesktop {
             .as_object_mut()
             .expect("validated object");
         servers.insert("ossia".into(), entry.clone());
-        write(&path, &value)?;
+        write(ctx, file, &value)?;
         Ok(vec![ManagedEntry {
             ownership_id: "mcpServers.ossia".into(),
-            path: path_text(path),
+            path: path_text(config(ctx)),
             kind: "json-entry".into(),
             sha256: Some(digest(&entry)),
         }])
@@ -200,15 +195,15 @@ impl AgentAdapter for ClaudeDesktop {
         ctx: &AgentContext,
         record: &ManagedRecord,
     ) -> Result<Option<Vec<ManagedEntry>>, AppError> {
-        let value = read(&config(ctx))?;
+        let value = parse(&File::read(config(ctx))?)?;
         if !server(&value).is_some_and(|v| owned(v, Some(record))) {
             return Ok(None);
         }
         self.install(ctx, Some(record), false).map(Some)
     }
     fn remove(&self, ctx: &AgentContext, record: &ManagedRecord) -> Result<(), AppError> {
-        let path = config(ctx);
-        let mut value = read(&path)?;
+        let file = File::read(config(ctx))?;
+        let mut value = parse(&file)?;
         if let Some(entry) = server(&value) {
             if !owned(entry, Some(record)) {
                 return Err(AppError::new(
@@ -221,7 +216,7 @@ impl AgentAdapter for ClaudeDesktop {
                 .and_then(Value::as_object_mut)
                 .expect("validated object")
                 .remove("ossia");
-            write(&path, &value)?;
+            write(ctx, file, &value)?;
         }
         Ok(())
     }

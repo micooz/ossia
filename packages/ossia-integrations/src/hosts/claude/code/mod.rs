@@ -10,7 +10,7 @@ use std::{
 mod lifecycle;
 mod status;
 #[cfg(test)]
-#[path = "../../../tests/hosts/claude_code/mod.rs"]
+#[path = "../../../../tests/hosts/claude/code/mod.rs"]
 mod tests;
 
 const MARKETPLACE: &str = "ossia-claude";
@@ -20,8 +20,11 @@ const PLUGIN_ID: &str = "ossia@ossia-claude";
 pub(crate) struct ClaudeCode;
 
 impl AgentAdapter for ClaudeCode {
+    fn includes_future_hosts(&self) -> bool {
+        true
+    }
     fn id(&self) -> &str {
-        "claude"
+        super::GROUP.id
     }
 
     fn name(&self) -> &str {
@@ -63,7 +66,7 @@ impl AgentAdapter for ClaudeCode {
         let root = std::env::var_os("CLAUDE_CONFIG_DIR")
             .map(PathBuf::from)
             .filter(|path| path.is_absolute())
-            .unwrap_or_else(|| paths.workbuddy_home.join(".claude"));
+            .unwrap_or_else(|| paths.user_home().join(".claude"));
         let env = command::host_env("CLAUDE_CONFIG_DIR", &root);
         let Some((executable, env, text)) = resolver.detect(
             "claude",
@@ -244,18 +247,18 @@ fn plugin_files(ctx: &AgentContext) -> Result<(String, Vec<FilePlan>), AppError>
     let root = plugin_dir(ctx);
     let skill = ctx.skill()?;
     let icon = ctx.icon()?;
-    let piano = ctx.resource(Resource::SkillPiano)?;
-    let single_staff = ctx.resource(Resource::SkillSingleStaff)?;
-    let guitar_tab = ctx.resource(Resource::SkillGuitarTab)?;
-    let jianpu = ctx.resource(Resource::SkillJianpu)?;
-    let chinese_ensemble = ctx.resource(Resource::SkillChineseEnsemble)?;
+    let piano = ctx.resource(Resource::SKILL_PIANO)?;
+    let single_staff = ctx.resource(Resource::SKILL_SINGLE_STAFF)?;
+    let guitar_tab = ctx.resource(Resource::SKILL_GUITAR_TAB)?;
+    let jianpu = ctx.resource(Resource::SKILL_JIANPU)?;
+    let chinese_ensemble = ctx.resource(Resource::SKILL_CHINESE_ENSEMBLE)?;
     let server = json!({
         "type": "stdio",
         "command": path_text(ctx.executable()),
         "args": ctx.mcp_command(),
         "env": ctx.integrator.launch_env(),
     });
-    let version = super::plugin_version(
+    let version = crate::hosts::plugin_version(
         MARKETPLACE,
         &[
             skill.as_bytes(),

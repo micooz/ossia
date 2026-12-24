@@ -1,6 +1,6 @@
+use super::mcp::McpFiles;
 use crate::*;
-use serde_json::{json, Value};
-use std::{fs, path::PathBuf};
+use std::path::PathBuf;
 
 pub(crate) struct Pi;
 
@@ -8,42 +8,11 @@ pub(crate) struct Pi;
 #[path = "../../../tests/hosts/pi/mod.rs"]
 mod tests;
 
+fn config_root(paths: &HostPaths) -> PathBuf {
+    absolute_env("PI_CODING_AGENT_DIR").unwrap_or_else(|| paths.user_home().join(".pi/agent"))
+}
 fn config(ctx: &AgentContext) -> PathBuf {
     ctx.detected.config_root.join("mcp.json")
-}
-fn skill_path(ctx: &AgentContext) -> PathBuf {
-    ctx.detected.config_root.join("skills/ossia/SKILL.md")
-}
-fn read(ctx: &AgentContext) -> Result<Value, AppError> {
-    let path = config(ctx);
-    let value: Value = if path.exists() {
-        parse_json_or_empty(&fs::read(path).map_err(record::storage)?)
-            .map_err(|e| record::storage(format!("invalid Pi MCP configuration: {e}")))?
-    } else {
-        json!({})
-    };
-    if !value.is_object() || value.get("mcpServers").is_some_and(|v| !v.is_object()) {
-        return Err(record::storage("invalid Pi mcpServers configuration"));
-    }
-    Ok(value)
-}
-fn server(value: &Value) -> Option<&Value> {
-    value.get("mcpServers").and_then(|v| v.get("ossia"))
-}
-fn digest(value: &Value) -> ContentHash {
-    ContentHash::of(value.to_string().as_bytes())
-}
-fn owned(
-    record: Option<&ManagedRecord>,
-    id: &str,
-    hash: &ContentHash,
-    path: &std::path::Path,
-) -> bool {
-    record.is_some_and(|r| {
-        r.entries.iter().any(|e| {
-            e.ownership_id == id && e.path == path_text(path) && e.sha256.as_ref() == Some(hash)
-        })
-    })
 }
 fn supported(ctx: &AgentContext) -> Result<bool, AppError> {
     command::run(
@@ -52,32 +21,6 @@ fn supported(ctx: &AgentContext) -> Result<bool, AppError> {
         &ctx.detected.env,
     )
     .map(|out| out.contains("mcp.json") && out.contains("mcp add"))
-}
-fn conflicts(
-    ctx: &AgentContext,
-    value: &Value,
-    previous: Option<&ManagedRecord>,
-) -> Vec<AgentConflict> {
-    let mut found = Vec::new();
-    if server(value).is_some_and(|v| !owned(previous, "mcpServers.ossia", &digest(v), &config(ctx)))
-    {
-        found.push(conflict(
-            "mcpServers.ossia",
-            "json-entry",
-            "Pi MCP entry is not managed or was modified",
-        ));
-    }
-    let path = skill_path(ctx);
-    if path.exists()
-        && !on_disk(&path).is_some_and(|hash| owned(previous, "skill.ossia", &hash, &path))
-    {
-        found.push(conflict(
-            path_text(&path),
-            "file",
-            "Pi Ossia skill is not managed or was modified",
-        ));
-    }
-    found
 }
 fn fail_unsupported(ctx: &AgentContext) -> Result<(), AppError> {
     if supported(ctx)? {
@@ -91,6 +34,9 @@ fn fail_unsupported(ctx: &AgentContext) -> Result<(), AppError> {
 }
 
 impl AgentAdapter for Pi {
+    fn default_config_root(&self, paths: &HostPaths) -> String {
+        path_text(config_root(paths))
+    }
     fn id(&self) -> &str {
         "pi"
     }
@@ -119,8 +65,7 @@ impl AgentAdapter for Pi {
         paths: &HostPaths,
         resolver: &command::AgentEnvironment,
     ) -> Result<Option<DetectedAgent>, AppError> {
-        let root = absolute_env("PI_CODING_AGENT_DIR")
-            .unwrap_or_else(|| paths.workbuddy_home.join(".pi/agent"));
+        let root = config_root(paths);
         let env = command::host_env("PI_CODING_AGENT_DIR", &root);
         let Some((executable, env, version)) =
             resolver.detect("pi", None, scan::common_bin("pi"), env, &["mcp", "--help"])?
@@ -162,30 +107,7 @@ impl AgentAdapter for Pi {
                 conflicts: vec![],
             });
         }
-        let value = read(ctx)?;
-        let found = conflicts(ctx, &value, previous);
-        let installed = previous.is_some()
-            && server(&value).is_some()
-            && skill_path(ctx).is_file()
-            && found.is_empty();
-        let state = if !found.is_empty() {
-            AgentState::Conflict
-        } else if installed {
-            AgentState::Installed
-        } else if previous.is_some() {
-            AgentState::Broken
-        } else {
-            AgentState::Available
-        };
-        Ok(AgentInspection {
-            state,
-            installed,
-            enabled: installed,
-            managed: previous.is_some(),
-            path: Some(path_text(skill_path(ctx))),
-            message: None,
-            conflicts: found,
-        })
+        Ok(McpFiles::load(ctx, self.name(), config(ctx), previous)?.status(previous.is_some()))
     }
     fn install(
         &self,
@@ -194,57 +116,7 @@ impl AgentAdapter for Pi {
         overwrite: bool,
     ) -> Result<Vec<ManagedEntry>, AppError> {
         fail_unsupported(ctx)?;
-        let mut value = read(ctx)?;
-        let found = conflicts(ctx, &value, previous);
-        if !overwrite && !found.is_empty() {
-            return Err(conflict_error(&found));
-        }
-        let entry = json!({"command": path_text(ctx.executable()), "args": ctx.mcp_command(), "env": ctx.integrator.launch_env()});
-        value
-            .as_object_mut()
-            .unwrap()
-            .entry("mcpServers")
-            .or_insert_with(|| json!({}))
-            .as_object_mut()
-            .unwrap()
-            .insert("ossia".into(), entry.clone());
-        let skill = ctx.skill()?.into_bytes();
-        let files = vec![
-            FilePlan {
-                path: config(ctx),
-                bytes: serde_json::to_vec_pretty(&value).map_err(record::storage)?,
-                kind: "json-entry",
-            },
-            FilePlan {
-                path: skill_path(ctx),
-                bytes: skill.clone(),
-                kind: "skill",
-            },
-        ];
-        let snapshot = snapshot_files(&files);
-        if let Err(error) = write_files(&files) {
-            return match restore_files(&snapshot) {
-                Ok(()) => Err(error),
-                Err(rollback) => Err(record::storage(format!(
-                    "{}; rollback failed: {}",
-                    error.message, rollback.message
-                ))),
-            };
-        }
-        Ok(vec![
-            ManagedEntry {
-                ownership_id: "mcpServers.ossia".into(),
-                path: path_text(config(ctx)),
-                kind: "json-entry".into(),
-                sha256: Some(digest(&entry)),
-            },
-            ManagedEntry {
-                ownership_id: "skill.ossia".into(),
-                path: path_text(skill_path(ctx)),
-                kind: "skill".into(),
-                sha256: Some(ContentHash::of(&skill)),
-            },
-        ])
+        McpFiles::load(ctx, self.name(), config(ctx), previous)?.install(ctx, overwrite)
     }
     fn sync(
         &self,
@@ -258,51 +130,7 @@ impl AgentAdapter for Pi {
         self.install(ctx, Some(previous), false).map(Some)
     }
     fn remove(&self, ctx: &AgentContext, previous: &ManagedRecord) -> Result<(), AppError> {
-        let mut value = read(ctx)?;
-        let found = conflicts(ctx, &value, Some(previous));
-        if !found.is_empty() {
-            return Err(conflict_error(&found));
-        }
-        let path = skill_path(ctx);
-        if server(&value).is_some() {
-            value
-                .get_mut("mcpServers")
-                .and_then(Value::as_object_mut)
-                .unwrap()
-                .remove("ossia");
-        }
-        let files = vec![
-            FilePlan {
-                path: config(ctx),
-                bytes: serde_json::to_vec_pretty(&value).map_err(record::storage)?,
-                kind: "json-entry",
-            },
-            FilePlan {
-                path: path.clone(),
-                bytes: vec![],
-                kind: "skill",
-            },
-        ];
-        let snapshot = snapshot_files(&files);
-        let result = (|| {
-            if config(ctx).exists() {
-                record::atomic_write(&config(ctx), &files[0].bytes)?;
-            }
-            if path.exists() {
-                fs::remove_file(path).map_err(record::storage)?;
-            }
-            Ok(())
-        })();
-        if let Err(error) = result {
-            return match restore_files(&snapshot) {
-                Ok(()) => Err(error),
-                Err(rollback) => Err(record::storage(format!(
-                    "{}; rollback failed: {}",
-                    error.message, rollback.message
-                ))),
-            };
-        }
-        Ok(())
+        McpFiles::load(ctx, self.name(), config(ctx), Some(previous))?.remove(ctx)
     }
     fn remove_legacy(&self, _: &AgentContext, _: &LegacyRecord) -> Result<(), AppError> {
         Ok(())

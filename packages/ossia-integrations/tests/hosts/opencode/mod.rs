@@ -77,10 +77,7 @@ fn lifecycle_tracks_all_three_resources_for_each_client_combination() {
         let dir = tempfile::tempdir().unwrap();
         let root = dir.path();
         let (mut integrator, detected, adapter) = fixture(root, &versions);
-        let ctx = AgentContext {
-            integrator: &integrator,
-            detected: &detected,
-        };
+        let ctx = AgentContext::new(&integrator, &detected);
         assert_eq!(
             adapter.status(&ctx, None).unwrap().state,
             AgentState::Available
@@ -123,10 +120,7 @@ fn lifecycle_tracks_all_three_resources_for_each_client_combination() {
         record.entries = adapter.install(&ctx, Some(&record), false).unwrap();
         assert_eq!(fs::read(&config).unwrap(), before);
         integrator.port = 5421;
-        let ctx = AgentContext {
-            integrator: &integrator,
-            detected: &detected,
-        };
+        let ctx = AgentContext::new(&integrator, &detected);
         record.entries = adapter.sync(&ctx, &record).unwrap().unwrap();
         assert!(fs::read_to_string(&config).unwrap().contains("5421"));
         for path in [&skill, &command, &config] {
@@ -156,10 +150,7 @@ fn modified_resources_block_sync_and_remove_and_explicit_overwrite_reuses_locati
         let dir = tempfile::tempdir().unwrap();
         let root = dir.path();
         let (integrator, detected, adapter) = fixture(root, &["2.0"]);
-        let ctx = AgentContext {
-            integrator: &integrator,
-            detected: &detected,
-        };
+        let ctx = AgentContext::new(&integrator, &detected);
         let file = root.join(target);
         fs::create_dir_all(file.parent().unwrap()).unwrap();
         let foreign = r#"{"mcp":{"ossia":{"type":"remote","url":"mine"}}}"#;
@@ -193,10 +184,7 @@ fn json_commands_share_a_document_or_use_a_separate_file() {
             let dir = tempfile::tempdir().unwrap();
             let root = dir.path();
             let (integrator, detected, adapter) = fixture(root, &["2.6"]);
-            let ctx = AgentContext {
-                integrator: &integrator,
-                detected: &detected,
-            };
+            let ctx = AgentContext::new(&integrator, &detected);
             let config = root.join("opencode.json");
             let server = if separate {
                 root.join("opencode.jsonc")
@@ -231,10 +219,7 @@ fn incompatible_clients_and_duplicate_commands_do_not_modify_configuration() {
     let dir = tempfile::tempdir().unwrap();
     let root = dir.path();
     let (integrator, detected, adapter) = fixture(root, &["2.6", "1.2"]);
-    let ctx = AgentContext {
-        integrator: &integrator,
-        detected: &detected,
-    };
+    let ctx = AgentContext::new(&integrator, &detected);
     let config = root.join("opencode.json");
     fs::write(&config, r#"{"mcp":{"servers":{}}}"#).unwrap();
     assert!(adapter
@@ -261,16 +246,10 @@ fn incompatible_clients_and_duplicate_commands_do_not_modify_configuration() {
 fn changing_config_root_does_not_orphan_original_resources() {
     let dir = tempfile::tempdir().unwrap();
     let (integrator, mut detected, adapter) = fixture(dir.path(), &["1.19"]);
-    let ctx = AgentContext {
-        integrator: &integrator,
-        detected: &detected,
-    };
+    let ctx = AgentContext::new(&integrator, &detected);
     let record = managed_record(adapter.install(&ctx, None, false).unwrap());
     detected.config_root = dir.path().join("other");
-    let ctx = AgentContext {
-        integrator: &integrator,
-        detected: &detected,
-    };
+    let ctx = AgentContext::new(&integrator, &detected);
     assert!(adapter.sync(&ctx, &record).is_err());
     assert!(adapter.remove(&ctx, &record).is_err());
     assert!(!detected.config_root.exists());
@@ -289,10 +268,7 @@ fn v2_removal_does_not_leave_a_v1_incompatible_server_map() {
         let path = root.join("opencode.json");
         fs::write(&path, original).unwrap();
         let (integrator, detected, adapter) = fixture(root, &["2.6"]);
-        let ctx = AgentContext {
-            integrator: &integrator,
-            detected: &detected,
-        };
+        let ctx = AgentContext::new(&integrator, &detected);
         let mut record = managed_record(adapter.install(&ctx, None, false).unwrap());
         record.entries = adapter.sync(&ctx, &record).unwrap().unwrap();
         adapter.remove(&ctx, &record).unwrap();
@@ -311,10 +287,7 @@ fn installing_and_removing_through_a_config_symlink_preserves_the_link() {
     fs::write(&target, "// keep\n{}").unwrap();
     std::os::unix::fs::symlink("shared.jsonc", &path).unwrap();
     let (integrator, detected, adapter) = fixture(root, &["2.6"]);
-    let ctx = AgentContext {
-        integrator: &integrator,
-        detected: &detected,
-    };
+    let ctx = AgentContext::new(&integrator, &detected);
     let record = managed_record(adapter.install(&ctx, None, false).unwrap());
     assert!(path.is_symlink());
     assert!(fs::read_to_string(&target).unwrap().contains("ossia"));

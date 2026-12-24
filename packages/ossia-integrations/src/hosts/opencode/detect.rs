@@ -12,7 +12,7 @@ pub(super) fn major(client: &Client) -> Option<u32> {
 
 pub(crate) fn config_root(paths: &HostPaths) -> PathBuf {
     resolve_root(
-        &paths.workbuddy_home,
+        paths.user_home(),
         absolute_env("OPENCODE_CONFIG_DIR"),
         absolute_env("XDG_CONFIG_HOME"),
     )
@@ -38,7 +38,7 @@ pub(super) fn clients(
     paths: &HostPaths,
     resolver: &command::AgentEnvironment,
 ) -> Result<Vec<Client>, AppError> {
-    let home = &paths.workbuddy_home;
+    let home = paths.user_home();
     let mut clients = Vec::new();
     if let Some(client) = desktop(home) {
         clients.push(client);

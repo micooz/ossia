@@ -58,10 +58,7 @@ fn status_requires_the_ossia_mcp_entry() {
             ),
         ]),
     };
-    let ctx = AgentContext {
-        integrator: &integrator,
-        detected: &detected,
-    };
+    let ctx = AgentContext::new(&integrator, &detected);
 
     let installed = status::status(&ctx, Some(&record)).unwrap();
     assert_eq!(installed.state, AgentState::Installed);
@@ -83,10 +80,7 @@ fn status_requires_the_ossia_mcp_entry() {
         ]),
         ..detected
     };
-    let ctx = AgentContext {
-        integrator: &integrator,
-        detected: &detected,
-    };
+    let ctx = AgentContext::new(&integrator, &detected);
     let missing = status::status(&ctx, Some(&record)).unwrap();
     assert_eq!(missing.state, AgentState::Broken);
 }

@@ -6,73 +6,62 @@ use std::collections::BTreeMap;
 #[test]
 fn bundled_resources_are_complete() {
     let resources = ResourceSource::Bundled;
-    let skill = resources.read_text(Resource::Skill).unwrap();
+    let skill = resources.read_text(Resource::SKILL).unwrap();
     assert!(skill.starts_with("---\nname: ossia\n"));
-    assert!(resources.read(Resource::Icon).unwrap().starts_with(b"<svg"));
-    assert!(resources
-        .read_text(Resource::DshClient)
-        .unwrap()
-        .contains("__ModuleLoader__"));
-    assert!(resources
-        .read_text(Resource::DshHost)
-        .unwrap()
-        .contains("/ossia-selection"));
+    assert!(resources.read(Resource::ICON).unwrap().starts_with(b"<svg"));
     for resource in [
-        Resource::SkillPiano,
-        Resource::SkillSingleStaff,
-        Resource::SkillGuitarTab,
-        Resource::SkillChineseEnsemble,
+        Resource::SKILL_PIANO,
+        Resource::SKILL_SINGLE_STAFF,
+        Resource::SKILL_GUITAR_TAB,
+        Resource::SKILL_CHINESE_ENSEMBLE,
     ] {
         assert!(resources
             .read_text(resource)
             .unwrap()
             .starts_with("\\version \"2.26.0\"\n"));
     }
-    let guitar_tab = resources.read_text(Resource::SkillGuitarTab).unwrap();
+    let guitar_tab = resources.read_text(Resource::SKILL_GUITAR_TAB).unwrap();
     assert!(guitar_tab.contains("\\new TabStaff"));
     assert!(!guitar_tab.contains("\\new StaffGroup"));
     assert!(guitar_tab.contains("\\set Staff.midiInstrument"));
     assert!(guitar_tab.contains("\\key c \\major"));
     assert!(guitar_tab.contains("c4\\5 d4\\5 e4\\4 f4\\4"));
     assert!(guitar_tab.contains("markup-system-spacing"));
-    let piano = resources.read_text(Resource::SkillPiano).unwrap();
+    let piano = resources.read_text(Resource::SKILL_PIANO).unwrap();
     assert!(piano.contains("\\key c \\major"));
     assert!(piano.contains("c4 d e f"));
     assert!(resources
-        .read_text(Resource::SkillJianpu)
+        .read_text(Resource::SKILL_JIANPU)
         .unwrap()
         .starts_with("% ossia:notation=jianpu\n\\version \"2.26.0\"\n"));
     for resource in [
-        Resource::SkillPiano,
-        Resource::SkillSingleStaff,
-        Resource::SkillGuitarTab,
-        Resource::SkillChineseEnsemble,
+        Resource::SKILL_PIANO,
+        Resource::SKILL_SINGLE_STAFF,
+        Resource::SKILL_GUITAR_TAB,
+        Resource::SKILL_CHINESE_ENSEMBLE,
     ] {
         assert!(resources
             .read_text(resource)
             .unwrap()
             .contains("tagline = ##f"));
     }
-    let chinese = resources.read_text(Resource::SkillChineseEnsemble).unwrap();
+    let chinese = resources
+        .read_text(Resource::SKILL_CHINESE_ENSEMBLE)
+        .unwrap();
     assert!(chinese.contains("instrumentName = \"二胡\""));
     assert!(chinese.contains("instrumentName = \"古筝\""));
     assert!(chinese.contains("tagline = ##f"));
     assert!(!resources
-        .read_text(Resource::SkillSingleStaff)
+        .read_text(Resource::SKILL_SINGLE_STAFF)
         .unwrap()
         .contains("set-paper-size"));
-    for resource in [Resource::DshLocaleEn, Resource::DshLocaleZh] {
-        let locale: serde_json::Value =
-            serde_json::from_slice(&resources.read(resource).unwrap()).unwrap();
-        assert_eq!(locale["meta"]["title"], "Ossia");
-    }
 }
 
 #[test]
 fn directory_resources_report_missing_files() {
     let root = tempfile::tempdir().unwrap();
     let resources = ResourceSource::directory(root.path()).unwrap();
-    assert!(resources.read(Resource::Skill).is_err());
+    assert!(resources.read(Resource::SKILL).is_err());
 }
 
 #[test]

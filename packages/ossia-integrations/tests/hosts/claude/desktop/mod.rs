@@ -1,5 +1,9 @@
 use super::*;
-use std::collections::BTreeMap;
+use std::{collections::BTreeMap, fs};
+
+fn read(path: &Path) -> Result<Value, AppError> {
+    parse(&File::read(path.to_owned())?)
+}
 
 #[cfg(target_os = "macos")]
 mod macos;
@@ -33,10 +37,7 @@ fn desktop_preserves_other_configuration_and_detects_modified_entry() {
         profile: "desktop",
         env: BTreeMap::new(),
     };
-    let ctx = AgentContext {
-        integrator: &integrator,
-        detected: &detected,
-    };
+    let ctx = AgentContext::new(&integrator, &detected);
     let path = config(&ctx);
     fs::create_dir_all(path.parent().unwrap()).unwrap();
     fs::write(
@@ -61,11 +62,11 @@ fn desktop_preserves_other_configuration_and_detects_modified_entry() {
     assert_eq!(value["theme"], "dark");
     assert_eq!(value["mcpServers"]["other"]["command"], "other");
     value["theme"] = json!("light");
-    write(&path, &value).unwrap();
+    fs::write(&path, value.to_string()).unwrap();
     assert!(ClaudeDesktop.sync(&ctx, &record).unwrap().is_some());
     value = read(&path).unwrap();
     value["mcpServers"]["ossia"]["command"] = json!("foreign");
-    write(&path, &value).unwrap();
+    fs::write(&path, value.to_string()).unwrap();
     assert_eq!(
         ClaudeDesktop.status(&ctx, Some(&record)).unwrap().state,
         AgentState::Conflict
@@ -114,10 +115,7 @@ fn desktop_empty_config_can_be_read_and_installed() {
         profile: "desktop",
         env: BTreeMap::new(),
     };
-    let ctx = AgentContext {
-        integrator: &integrator,
-        detected: &detected,
-    };
+    let ctx = AgentContext::new(&integrator, &detected);
     let path = config(&ctx);
     fs::create_dir_all(path.parent().unwrap()).unwrap();
     for content in ["", " \t\r\n"] {

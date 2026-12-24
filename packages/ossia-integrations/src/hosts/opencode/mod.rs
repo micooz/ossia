@@ -1,6 +1,5 @@
 mod config;
 mod detect;
-mod transaction;
 
 #[cfg(test)]
 #[path = "../../../tests/hosts/opencode/mod.rs"]
@@ -206,7 +205,12 @@ impl Installation {
         })
     }
 
-    fn apply(mut self, install: Option<&AgentContext>) -> Result<Vec<ManagedEntry>, AppError> {
+    fn apply(
+        mut self,
+        ctx: &AgentContext,
+        installing: bool,
+    ) -> Result<Vec<ManagedEntry>, AppError> {
+        let install = installing.then_some(ctx);
         let entry = self.config.server;
         let doc = &mut self.config.docs[entry.index];
         doc.edit(entry.key, install.map(|ctx| server(ctx, entry.key == V2)))?;
@@ -236,7 +240,7 @@ impl Installation {
         }
         files.push(self.skill);
         files.extend(self.command);
-        transaction::commit(files)?;
+        ctx.files.apply(files)?;
         Ok(entries)
     }
 }
@@ -265,6 +269,9 @@ impl OpenCode {
 }
 
 impl AgentAdapter for OpenCode {
+    fn default_config_root(&self, paths: &HostPaths) -> String {
+        path_text(config_root(paths))
+    }
     fn id(&self) -> &str {
         "opencode"
     }
@@ -343,7 +350,7 @@ impl AgentAdapter for OpenCode {
         if !overwrite && !status.conflicts.is_empty() {
             return Err(conflict_error(&status.conflicts));
         }
-        installation.apply(Some(ctx))
+        installation.apply(ctx, true)
     }
 
     fn sync(
@@ -355,7 +362,7 @@ impl AgentAdapter for OpenCode {
         if !installation.inspect(Some(previous))?.installed {
             return Ok(None);
         }
-        installation.apply(Some(ctx)).map(Some)
+        installation.apply(ctx, true).map(Some)
     }
 
     fn remove(&self, ctx: &AgentContext, previous: &ManagedRecord) -> Result<(), AppError> {
@@ -364,7 +371,7 @@ impl AgentAdapter for OpenCode {
         if !status.conflicts.is_empty() {
             return Err(conflict_error(&status.conflicts));
         }
-        installation.apply(None).map(|_| ())
+        installation.apply(ctx, false).map(|_| ())
     }
 
     fn remove_legacy(&self, _: &AgentContext, _: &LegacyRecord) -> Result<(), AppError> {

@@ -85,7 +85,7 @@ impl Integrator {
                     .collect(),
             })
             .collect();
-        let includes_future_hosts = registry::syncs_group(id);
+        let includes_future_hosts = matching.iter().any(|a| a.includes_future_hosts());
         let requires_confirmation = includes_future_hosts
             || affected_hosts.len() > 1
             || !legacy_cleanup.is_empty()

@@ -47,10 +47,7 @@ fn fixture() -> (tempfile::TempDir, Integrator, DetectedAgent) {
 #[test]
 fn plugin_files_include_marketplace_skill_and_mcp() {
     let (_root, integrator, detected) = fixture();
-    let ctx = AgentContext {
-        integrator: &integrator,
-        detected: &detected,
-    };
+    let ctx = AgentContext::new(&integrator, &detected);
     let (version, files) = plugin_files(&ctx).unwrap();
     assert!(version.starts_with(concat!(env!("CARGO_PKG_VERSION"), "+ossia.")));
     assert_eq!(files.len(), 10);

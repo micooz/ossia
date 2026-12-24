@@ -1,6 +1,25 @@
 #[cfg(unix)]
 use super::*;
 #[cfg(unix)]
+use serde_json::{json, Value};
+#[cfg(unix)]
+use std::fs;
+
+#[cfg(unix)]
+fn skill_path(ctx: &AgentContext) -> PathBuf {
+    ctx.detected.config_root.join("skills/ossia/SKILL.md")
+}
+
+#[cfg(unix)]
+fn read(ctx: &AgentContext) -> Result<Value, serde_json::Error> {
+    serde_json::from_slice(&fs::read(config(ctx)).unwrap())
+}
+
+#[cfg(unix)]
+fn server(value: &Value) -> Option<&Value> {
+    value["mcpServers"].get("ossia")
+}
+#[cfg(unix)]
 use std::collections::BTreeMap;
 
 #[cfg(unix)]
@@ -52,10 +71,7 @@ fn make_record(entries: Vec<ManagedEntry>) -> ManagedRecord {
 fn lifecycle_preserves_unrelated_configuration_and_checks_ownership() {
     let temp = tempfile::tempdir().unwrap();
     let (integrator, detected) = fixture(temp.path());
-    let ctx = AgentContext {
-        integrator: &integrator,
-        detected: &detected,
-    };
+    let ctx = AgentContext::new(&integrator, &detected);
     fs::create_dir_all(&detected.config_root).unwrap();
     fs::write(
         config(&ctx),
@@ -96,10 +112,7 @@ fn lifecycle_preserves_unrelated_configuration_and_checks_ownership() {
 fn empty_config_can_be_read_and_installed() {
     let temp = tempfile::tempdir().unwrap();
     let (integrator, detected) = fixture(temp.path());
-    let ctx = AgentContext {
-        integrator: &integrator,
-        detected: &detected,
-    };
+    let ctx = AgentContext::new(&integrator, &detected);
     fs::create_dir_all(&detected.config_root).unwrap();
     for content in ["", " \t\r\n"] {
         fs::write(config(&ctx), content).unwrap();
@@ -119,10 +132,7 @@ fn empty_config_can_be_read_and_installed() {
 fn invalid_conflicting_missing_and_unsupported_are_reported() {
     let temp = tempfile::tempdir().unwrap();
     let (integrator, detected) = fixture(temp.path());
-    let ctx = AgentContext {
-        integrator: &integrator,
-        detected: &detected,
-    };
+    let ctx = AgentContext::new(&integrator, &detected);
     fs::create_dir_all(&detected.config_root).unwrap();
     for content in ["{", "[]", "{\"mcpServers\":[]}", "\u{00a0}", "\u{000b}"] {
         fs::write(config(&ctx), content).unwrap();
@@ -164,10 +174,7 @@ fn invalid_conflicting_missing_and_unsupported_are_reported() {
 fn failed_skill_install_restores_the_original_mcp_configuration() {
     let temp = tempfile::tempdir().unwrap();
     let (integrator, detected) = fixture(temp.path());
-    let ctx = AgentContext {
-        integrator: &integrator,
-        detected: &detected,
-    };
+    let ctx = AgentContext::new(&integrator, &detected);
     fs::create_dir_all(&detected.config_root).unwrap();
     let original = br#"{"mcpServers":{"other":{"command":"other"}}}"#;
     fs::write(config(&ctx), original).unwrap();
@@ -190,10 +197,7 @@ fn failed_pi_command_reports_its_diagnostic() {
         "#!/bin/sh\necho 'env: node: No such file or directory' >&2\nexit 127\n",
     )
     .unwrap();
-    let ctx = AgentContext {
-        integrator: &integrator,
-        detected: &detected,
-    };
+    let ctx = AgentContext::new(&integrator, &detected);
     let error = Pi
         .status(&ctx, None)
         .expect_err("startup failure must be reported");
@@ -241,10 +245,7 @@ fn pi_recovers_node_from_the_users_shell_path() {
         .probe(&detected.command, detected.env.clone(), &[], false)
         .unwrap();
     detected.env = env;
-    let ctx = AgentContext {
-        integrator: &integrator,
-        detected: &detected,
-    };
+    let ctx = AgentContext::new(&integrator, &detected);
     assert_eq!(Pi.status(&ctx, None).unwrap().state, AgentState::Available);
     let record = make_record(Pi.install(&ctx, None, false).unwrap());
     assert_eq!(

@@ -21,7 +21,14 @@ const PLUGIN_ID: &str = "ossia@ossia-local";
 
 pub(crate) struct Codex;
 
+pub(crate) fn default_home(user: &Path) -> PathBuf {
+    absolute_env("CODEX_HOME").unwrap_or_else(|| user.join(".codex"))
+}
+
 impl AgentAdapter for Codex {
+    fn default_config_root(&self, paths: &HostPaths) -> String {
+        path_text(&paths.codex_home)
+    }
     fn id(&self) -> &'static str {
         "codex"
     }
@@ -194,27 +201,27 @@ pub(super) fn plugin_files(ctx: &AgentContext) -> Result<Vec<FilePlan>, AppError
         },
         FilePlan {
             path: root.join("skills/ossia/references/piano.ly"),
-            bytes: ctx.resource(Resource::SkillPiano)?,
+            bytes: ctx.resource(Resource::SKILL_PIANO)?,
             kind: "skill-reference",
         },
         FilePlan {
             path: root.join("skills/ossia/references/single-staff.ly"),
-            bytes: ctx.resource(Resource::SkillSingleStaff)?,
+            bytes: ctx.resource(Resource::SKILL_SINGLE_STAFF)?,
             kind: "skill-reference",
         },
         FilePlan {
             path: root.join("skills/ossia/references/guitar-tab.ly"),
-            bytes: ctx.resource(Resource::SkillGuitarTab)?,
+            bytes: ctx.resource(Resource::SKILL_GUITAR_TAB)?,
             kind: "skill-reference",
         },
         FilePlan {
             path: root.join("skills/ossia/references/jianpu.ly"),
-            bytes: ctx.resource(Resource::SkillJianpu)?,
+            bytes: ctx.resource(Resource::SKILL_JIANPU)?,
             kind: "skill-reference",
         },
         FilePlan {
             path: root.join("skills/ossia/references/chinese-ensemble.ly"),
-            bytes: ctx.resource(Resource::SkillChineseEnsemble)?,
+            bytes: ctx.resource(Resource::SKILL_CHINESE_ENSEMBLE)?,
             kind: "skill-reference",
         },
         FilePlan {

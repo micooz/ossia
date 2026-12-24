@@ -20,9 +20,18 @@ pub(crate) struct DetectedAgent {
 pub(crate) struct AgentContext<'a> {
     pub(crate) integrator: &'a Integrator,
     pub(crate) detected: &'a DetectedAgent,
+    pub(crate) files: transaction::FileTransaction,
 }
 
-impl AgentContext<'_> {
+impl<'a> AgentContext<'a> {
+    pub(crate) fn new(integrator: &'a Integrator, detected: &'a DetectedAgent) -> Self {
+        Self {
+            integrator,
+            detected,
+            files: Default::default(),
+        }
+    }
+
     pub(crate) fn executable(&self) -> &Path {
         self.integrator.executable()
     }
@@ -81,6 +90,16 @@ pub(crate) trait AgentAdapter: Sync {
     fn clients(&self) -> &[Client] {
         &[]
     }
+    fn present(&self, agent: &mut AgentIntegration, _problem: Option<&str>) {
+        present_hosts(agent, self.clients());
+    }
+    /// Whether a subsequent sync can connect a newly discovered client.
+    fn includes_future_hosts(&self) -> bool {
+        false
+    }
+    fn default_config_root(&self, _paths: &HostPaths) -> String {
+        String::new()
+    }
     fn config_path(&self, ctx: &AgentContext) -> PathBuf;
     fn status(
         &self,
@@ -119,20 +138,31 @@ pub(crate) fn present_hosts(agent: &mut AgentIntegration, hosts: &[Client]) {
     }
     agent.hosts = hosts
         .iter()
-        .map(|host| AgentHost {
-            name: host.name.into(),
-            error: agent.error.clone(),
-            method: agent.method,
-            state: agent.state,
-            version: (!host.version.is_empty()).then(|| host.version.clone()),
-            config_path: agent.config_path.clone(),
-            reload_hint: Some(AgentNotice::RestartSession {
-                agent: host.name.into(),
-            }),
-            conflicts: agent.conflicts.clone(),
-        })
+        .map(|host| host.detail(agent, agent.config_path.clone(), agent.error.clone()))
         .collect();
     if !agent.hosts.is_empty() {
         agent.reload_hint = None;
+    }
+}
+
+impl Client {
+    pub fn detail(
+        &self,
+        agent: &AgentIntegration,
+        config_path: String,
+        error: Option<String>,
+    ) -> AgentHost {
+        AgentHost {
+            name: self.name.into(),
+            error,
+            method: agent.method,
+            state: agent.state,
+            version: (!self.version.is_empty()).then(|| self.version.clone()),
+            config_path,
+            reload_hint: Some(AgentNotice::RestartSession {
+                agent: self.name.into(),
+            }),
+            conflicts: agent.conflicts.clone(),
+        }
     }
 }

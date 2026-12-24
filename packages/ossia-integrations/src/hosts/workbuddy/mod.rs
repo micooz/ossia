@@ -225,11 +225,11 @@ fn plugin_files(ctx: &AgentContext) -> Result<(String, Vec<FilePlan>), AppError>
     let root = plugin_dir(ctx);
     let skill = ctx.skill()?;
     let icon = ctx.icon()?;
-    let piano = ctx.resource(Resource::SkillPiano)?;
-    let single_staff = ctx.resource(Resource::SkillSingleStaff)?;
-    let guitar_tab = ctx.resource(Resource::SkillGuitarTab)?;
-    let jianpu = ctx.resource(Resource::SkillJianpu)?;
-    let chinese_ensemble = ctx.resource(Resource::SkillChineseEnsemble)?;
+    let piano = ctx.resource(Resource::SKILL_PIANO)?;
+    let single_staff = ctx.resource(Resource::SKILL_SINGLE_STAFF)?;
+    let guitar_tab = ctx.resource(Resource::SKILL_GUITAR_TAB)?;
+    let jianpu = ctx.resource(Resource::SKILL_JIANPU)?;
+    let chinese_ensemble = ctx.resource(Resource::SKILL_CHINESE_ENSEMBLE)?;
     let server = json!({
         "type": "stdio",
         "command": path_text(ctx.executable()),

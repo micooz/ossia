@@ -1,4 +1,24 @@
 use super::*;
+use crate::agent::present_hosts;
+#[cfg(unix)]
+use serde_json::{json, Value};
+#[cfg(unix)]
+use std::fs;
+
+#[cfg(unix)]
+fn skill_path(ctx: &AgentContext) -> PathBuf {
+    ctx.detected.config_root.join("skills/ossia/SKILL.md")
+}
+
+#[cfg(unix)]
+fn read(ctx: &AgentContext) -> Result<Value, serde_json::Error> {
+    serde_json::from_slice(&fs::read(config(ctx)).unwrap())
+}
+
+#[cfg(unix)]
+fn server(value: &Value) -> Option<&Value> {
+    value["mcpServers"].get("ossia")
+}
 #[cfg(unix)]
 use std::collections::BTreeMap;
 
@@ -52,10 +72,7 @@ fn lifecycle_preserves_unrelated_configuration_and_checks_ownership() {
     let adapter = Antigravity::default();
     let temp = tempfile::tempdir().unwrap();
     let (integrator, detected) = fixture(temp.path());
-    let ctx = AgentContext {
-        integrator: &integrator,
-        detected: &detected,
-    };
+    let ctx = AgentContext::new(&integrator, &detected);
     fs::create_dir_all(&detected.config_root).unwrap();
     fs::write(
         config(&ctx),
@@ -100,10 +117,7 @@ fn empty_config_can_be_read_and_installed() {
     let adapter = Antigravity::default();
     let temp = tempfile::tempdir().unwrap();
     let (integrator, detected) = fixture(temp.path());
-    let ctx = AgentContext {
-        integrator: &integrator,
-        detected: &detected,
-    };
+    let ctx = AgentContext::new(&integrator, &detected);
     fs::create_dir_all(&detected.config_root).unwrap();
     for content in ["", " \t\r\n"] {
         fs::write(config(&ctx), content).unwrap();
@@ -138,10 +152,7 @@ fn invalid_conflicting_and_missing_are_reported() {
     let adapter = Antigravity::default();
     let temp = tempfile::tempdir().unwrap();
     let (integrator, detected) = fixture(temp.path());
-    let ctx = AgentContext {
-        integrator: &integrator,
-        detected: &detected,
-    };
+    let ctx = AgentContext::new(&integrator, &detected);
     fs::create_dir_all(&detected.config_root).unwrap();
     for content in ["{", "[]", "{\"mcpServers\":[]}", "\u{00a0}", "\u{000b}"] {
         fs::write(config(&ctx), content).unwrap();
@@ -181,10 +192,7 @@ fn failed_skill_install_restores_the_original_mcp_configuration() {
     let adapter = Antigravity::default();
     let temp = tempfile::tempdir().unwrap();
     let (integrator, detected) = fixture(temp.path());
-    let ctx = AgentContext {
-        integrator: &integrator,
-        detected: &detected,
-    };
+    let ctx = AgentContext::new(&integrator, &detected);
     fs::create_dir_all(&detected.config_root).unwrap();
     let original = br#"{"mcpServers":{"other":{"command":"other"}}}"#;
     fs::write(config(&ctx), original).unwrap();

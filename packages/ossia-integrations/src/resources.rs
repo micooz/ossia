@@ -5,68 +5,32 @@ use std::{
     path::{Path, PathBuf},
 };
 
-const SKILL: &[u8] = include_bytes!("../resources/skill/ossia/SKILL.md");
-const SKILL_PIANO: &[u8] = include_bytes!("../resources/skill/ossia/references/piano.ly");
-const SKILL_SINGLE_STAFF: &[u8] =
-    include_bytes!("../resources/skill/ossia/references/single-staff.ly");
-const SKILL_GUITAR_TAB: &[u8] = include_bytes!("../resources/skill/ossia/references/guitar-tab.ly");
-const SKILL_JIANPU: &[u8] = include_bytes!("../resources/skill/ossia/references/jianpu.ly");
-const SKILL_CHINESE_ENSEMBLE: &[u8] =
-    include_bytes!("../resources/skill/ossia/references/chinese-ensemble.ly");
-const ICON: &[u8] = include_bytes!("../resources/assets/ossia.svg");
-const DSH_HOST: &[u8] = include_bytes!("../resources/dsh/index.js");
-const DSH_CLIENT: &[u8] = include_bytes!("../resources/dsh/client.js");
-const DSH_LOCALE_EN: &[u8] = include_bytes!("../resources/dsh/locale/en.json");
-const DSH_LOCALE_ZH: &[u8] = include_bytes!("../resources/dsh/locale/zh.json");
-
-/// A host integration template shipped with the installer.
-#[derive(Debug, Clone, Copy)]
-pub(crate) enum Resource {
-    Skill,
-    SkillPiano,
-    SkillSingleStaff,
-    SkillGuitarTab,
-    SkillJianpu,
-    SkillChineseEnsemble,
-    Icon,
-    DshHost,
-    DshClient,
-    DshLocaleEn,
-    DshLocaleZh,
+/// One relative path selects the same file from disk and the bundled resources.
+#[derive(Clone, Copy)]
+pub(crate) struct Resource {
+    pub(crate) path: &'static str,
+    pub(crate) bundled: &'static [u8],
 }
 
-impl Resource {
-    fn path(self) -> &'static str {
-        match self {
-            Self::Skill => "skill/ossia/SKILL.md",
-            Self::SkillPiano => "skill/ossia/references/piano.ly",
-            Self::SkillSingleStaff => "skill/ossia/references/single-staff.ly",
-            Self::SkillGuitarTab => "skill/ossia/references/guitar-tab.ly",
-            Self::SkillJianpu => "skill/ossia/references/jianpu.ly",
-            Self::SkillChineseEnsemble => "skill/ossia/references/chinese-ensemble.ly",
-            Self::Icon => "assets/ossia.svg",
-            Self::DshHost => "dsh/index.js",
-            Self::DshClient => "dsh/client.js",
-            Self::DshLocaleEn => "dsh/locale/en.json",
-            Self::DshLocaleZh => "dsh/locale/zh.json",
+macro_rules! resource {
+    ($path:literal) => {
+        $crate::resources::Resource {
+            path: $path,
+            bundled: include_bytes!(concat!(env!("CARGO_MANIFEST_DIR"), "/resources/", $path)),
         }
-    }
+    };
+}
+pub(crate) use resource;
 
-    fn bundled(self) -> &'static [u8] {
-        match self {
-            Self::Skill => SKILL,
-            Self::SkillPiano => SKILL_PIANO,
-            Self::SkillSingleStaff => SKILL_SINGLE_STAFF,
-            Self::SkillGuitarTab => SKILL_GUITAR_TAB,
-            Self::SkillJianpu => SKILL_JIANPU,
-            Self::SkillChineseEnsemble => SKILL_CHINESE_ENSEMBLE,
-            Self::Icon => ICON,
-            Self::DshHost => DSH_HOST,
-            Self::DshClient => DSH_CLIENT,
-            Self::DshLocaleEn => DSH_LOCALE_EN,
-            Self::DshLocaleZh => DSH_LOCALE_ZH,
-        }
-    }
+impl Resource {
+    pub(crate) const SKILL: Self = resource!("skill/ossia/SKILL.md");
+    pub(crate) const SKILL_PIANO: Self = resource!("skill/ossia/references/piano.ly");
+    pub(crate) const SKILL_SINGLE_STAFF: Self = resource!("skill/ossia/references/single-staff.ly");
+    pub(crate) const SKILL_GUITAR_TAB: Self = resource!("skill/ossia/references/guitar-tab.ly");
+    pub(crate) const SKILL_JIANPU: Self = resource!("skill/ossia/references/jianpu.ly");
+    pub(crate) const SKILL_CHINESE_ENSEMBLE: Self =
+        resource!("skill/ossia/references/chinese-ensemble.ly");
+    pub(crate) const ICON: Self = resource!("assets/ossia.svg");
 }
 
 /// Source of the host integration templates shipped with the installer.
@@ -91,9 +55,9 @@ impl ResourceSource {
 
     pub(crate) fn read(&self, resource: Resource) -> Result<Vec<u8>, AppError> {
         match self {
-            Self::Bundled => Ok(resource.bundled().to_vec()),
-            Self::Directory(root) => fs::read(root.join(resource.path()))
-                .map_err(|error| unavailable(resource.path(), error)),
+            Self::Bundled => Ok(resource.bundled.to_vec()),
+            Self::Directory(root) => fs::read(root.join(resource.path))
+                .map_err(|error| unavailable(resource.path, error)),
         }
     }
 }

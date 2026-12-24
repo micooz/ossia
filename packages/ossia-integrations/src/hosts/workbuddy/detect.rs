@@ -78,7 +78,7 @@ pub(super) fn app_candidates(home: &Path) -> Vec<PathBuf> {
 pub(super) fn instances(paths: &HostPaths) -> Vec<AppInstance> {
     let mut instances: BTreeMap<String, AppInstance> = BTreeMap::new();
     for app in &paths.workbuddy_apps {
-        let Some(instance) = discover(app, &paths.workbuddy_home) else {
+        let Some(instance) = discover(app, paths.user_home()) else {
             continue;
         };
         let key = normalize_path(&path_text(&instance.config_root));

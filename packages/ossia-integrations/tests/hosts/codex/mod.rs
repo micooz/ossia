@@ -43,10 +43,7 @@ fn plugin_files_point_to_the_absolute_runtime_and_shared_root() {
         profile: "default",
         env: BTreeMap::new(),
     };
-    let ctx = AgentContext {
-        integrator: &integrator,
-        detected: &detected,
-    };
+    let ctx = AgentContext::new(&integrator, &detected);
     assert_eq!(
         Codex.config_path(&ctx),
         integrator.paths().codex_home.join("config.toml")
@@ -155,10 +152,7 @@ fn plugin_status_only_lists_the_owned_marketplace() {
             args.to_string_lossy().into_owned(),
         )]),
     };
-    let ctx = AgentContext {
-        integrator: &integrator,
-        detected: &detected,
-    };
+    let ctx = AgentContext::new(&integrator, &detected);
 
     assert!(plugin_entry(&ctx).unwrap().is_none());
     assert_eq!(

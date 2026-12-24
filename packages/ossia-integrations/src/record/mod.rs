@@ -36,13 +36,8 @@ pub struct ManagedRecord {
     pub entries: Vec<ManagedEntry>,
 }
 
-#[derive(Debug, Clone)]
-pub struct LegacyRecord {
-    pub agent_id: String,
-    pub profile: String,
-    pub mode: String,
-    pub entries: Vec<ManagedEntry>,
-}
+mod legacy;
+pub use legacy::LegacyRecord;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -130,57 +125,13 @@ pub fn load(home: &Path) -> Result<LoadedStore, AppError> {
         }
         1 => Ok(LoadedStore {
             store: ManagedStore::default(),
-            legacy: legacy_records(&value)?,
+            legacy: legacy::records(&value)?,
         }),
         version => Err(AppError::new(
             ErrorCode::RuntimeIncompatible,
             format!("integration record schema {version} is not supported"),
         )),
     }
-}
-
-fn legacy_records(value: &Value) -> Result<Vec<LegacyRecord>, AppError> {
-    let mut records = Vec::new();
-    let Some(items) = value.get("records").and_then(Value::as_object) else {
-        return Ok(records);
-    };
-    for record in items.values() {
-        let Some(object) = record.as_object() else {
-            continue;
-        };
-        let agent_id = match object.get("host").and_then(Value::as_str) {
-            Some("codex") => "codex",
-            Some("dsh") => "dsh",
-            _ => continue,
-        };
-        let profile = object
-            .get("profile")
-            .and_then(Value::as_str)
-            .unwrap_or("default");
-        let mode = object
-            .get("mode")
-            .and_then(Value::as_str)
-            .unwrap_or("plugin");
-        let entries = object
-            .get("entries")
-            .cloned()
-            .map(serde_json::from_value::<Vec<ManagedEntry>>)
-            .transpose()
-            .map_err(|error| {
-                AppError::new(
-                    ErrorCode::StorageError,
-                    format!("invalid legacy integration entries: {error}"),
-                )
-            })?
-            .unwrap_or_default();
-        records.push(LegacyRecord {
-            agent_id: agent_id.into(),
-            profile: profile.into(),
-            mode: mode.into(),
-            entries,
-        });
-    }
-    Ok(records)
 }
 
 pub fn write(home: &Path, store: &ManagedStore) -> Result<(), AppError> {
@@ -249,5 +200,5 @@ pub fn storage(error: impl std::fmt::Display) -> AppError {
 }
 
 #[cfg(test)]
-#[path = "../tests/record.rs"]
+#[path = "../../tests/record/mod.rs"]
 mod tests;

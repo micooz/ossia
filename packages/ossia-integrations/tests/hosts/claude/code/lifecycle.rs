@@ -50,19 +50,13 @@ esac
         ("OSSIA_TEST_CLAUDE_LOG".into(), path_text(&log)),
     ]);
     let version = {
-        let ctx = AgentContext {
-            integrator: &integrator,
-            detected: &detected,
-        };
+        let ctx = AgentContext::new(&integrator, &detected);
         plugin_files(&ctx).unwrap().0
     };
     detected
         .env
         .insert("OSSIA_TEST_CLAUDE_VERSION".into(), version.clone());
-    let ctx = AgentContext {
-        integrator: &integrator,
-        detected: &detected,
-    };
+    let ctx = AgentContext::new(&integrator, &detected);
     let mut entries = lifecycle::install(&ctx, None, false).unwrap();
     assert!(entries.iter().any(|entry| entry
         .path
@@ -82,20 +76,14 @@ esac
     .with_shared_root(integrator.shared_root())
     .unwrap();
     let changed_version = {
-        let changed_ctx = AgentContext {
-            integrator: &changed_integrator,
-            detected: &detected,
-        };
+        let changed_ctx = AgentContext::new(&changed_integrator, &detected);
         plugin_files(&changed_ctx).unwrap().0
     };
     assert_ne!(changed_version, version);
     detected
         .env
         .insert("OSSIA_TEST_CLAUDE_VERSION".into(), changed_version.clone());
-    let changed_ctx = AgentContext {
-        integrator: &changed_integrator,
-        detected: &detected,
-    };
+    let changed_ctx = AgentContext::new(&changed_integrator, &detected);
     let synced = lifecycle::sync(&changed_ctx, &previous_record)
         .unwrap()
         .expect("enabled Claude Code plugin should refresh");

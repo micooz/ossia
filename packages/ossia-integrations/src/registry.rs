@@ -1,7 +1,19 @@
 use crate::agent::AgentAdapter;
-use crate::{
-    antigravity, claude_code, claude_desktop, codex, dsh, opencode, pi, workbuddy, HostPaths,
-};
+use crate::hosts::{antigravity, claude, codex, dsh, opencode, pi, workbuddy};
+use crate::{record, AgentIntegration, HostPaths};
+
+/// A single switch controlling independently installed and recorded profiles.
+pub(crate) struct ProfileGroup {
+    pub id: &'static str,
+    pub profiles: fn() -> Vec<Box<dyn AgentAdapter>>,
+    pub aggregate: fn(&[AgentIntegration], &record::ManagedStore) -> Option<AgentIntegration>,
+}
+
+pub(crate) const GROUPS: &[ProfileGroup] = &[claude::GROUP];
+
+pub(crate) fn is_group(id: &str) -> bool {
+    GROUPS.iter().any(|group| group.id == id)
+}
 
 pub(crate) fn adapters(paths: &HostPaths) -> Vec<Box<dyn AgentAdapter>> {
     let mut adapters: Vec<Box<dyn AgentAdapter>> = vec![
@@ -10,9 +22,10 @@ pub(crate) fn adapters(paths: &HostPaths) -> Vec<Box<dyn AgentAdapter>> {
         Box::new(opencode::OpenCode::default()),
         Box::new(pi::Pi),
         Box::new(antigravity::Antigravity::default()),
-        Box::new(claude_desktop::ClaudeDesktop),
-        Box::new(claude_code::ClaudeCode),
     ];
+    for group in GROUPS {
+        adapters.extend((group.profiles)());
+    }
     adapters.extend(
         workbuddy::instances(paths)
             .into_iter()
@@ -50,9 +63,4 @@ pub(crate) fn legacy_targets<'a>(
     legacy.iter().filter_map(move |item| {
         find_profile(adapters, &item.agent_id, &item.profile).map(|adapter| (adapter, item))
     })
-}
-
-/// Group installs also connect newly detected profiles on subsequent syncs.
-pub(crate) fn syncs_group(id: &str) -> bool {
-    id == "claude"
 }

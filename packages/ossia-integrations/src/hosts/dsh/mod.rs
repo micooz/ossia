@@ -14,11 +14,23 @@ mod status;
 #[path = "../../../tests/hosts/dsh/mod.rs"]
 mod tests;
 
+const HOST: Resource = crate::resources::resource!("dsh/index.js");
+const CLIENT: Resource = crate::resources::resource!("dsh/client.js");
+const LOCALE_EN: Resource = crate::resources::resource!("dsh/locale/en.json");
+const LOCALE_ZH: Resource = crate::resources::resource!("dsh/locale/zh.json");
+
 const PLUGIN: &str = "ossia-dsh-plugin";
 
 pub(crate) struct Dsh;
 
+pub(crate) fn default_home(user: &Path) -> PathBuf {
+    absolute_env("DSH_HOME").unwrap_or_else(|| user.join(".dsh"))
+}
+
 impl AgentAdapter for Dsh {
+    fn default_config_root(&self, paths: &HostPaths) -> String {
+        path_text(&paths.dsh_home)
+    }
     fn id(&self) -> &'static str {
         "dsh"
     }
@@ -194,11 +206,11 @@ pub(super) fn run(ctx: &AgentContext, args: &[&str]) -> Result<String, AppError>
 pub(super) fn plugin_files(ctx: &AgentContext) -> Result<Vec<FilePlan>, AppError> {
     let root = bundle_dir(ctx);
     let skill = ctx.skill()?;
-    let host = ctx.resource(Resource::DshHost)?;
-    let client = ctx.resource(Resource::DshClient)?;
+    let host = ctx.resource(HOST)?;
+    let client = ctx.resource(CLIENT)?;
     let icon = ctx.icon()?;
-    let locale_en = ctx.resource(Resource::DshLocaleEn)?;
-    let locale_zh = ctx.resource(Resource::DshLocaleZh)?;
+    let locale_en = ctx.resource(LOCALE_EN)?;
+    let locale_zh = ctx.resource(LOCALE_ZH)?;
     let browser = browser_enabled(ctx);
     let skill_loader = format!(
         "export const inject = ['skills']\nexport function apply(ctx) {{\n  ctx.effect(() => ctx.skills.register({{ name: 'ossia', source: 'bundled', description: 'Manage, edit, and export scores in a local Ossia library using its MCP tools.', content: {} }}), 'ossia-skill')\n}}\n",
@@ -244,27 +256,27 @@ pub(super) fn plugin_files(ctx: &AgentContext) -> Result<Vec<FilePlan>, AppError
         },
         FilePlan {
             path: root.join("skills/ossia/references/piano.ly"),
-            bytes: ctx.resource(Resource::SkillPiano)?,
+            bytes: ctx.resource(Resource::SKILL_PIANO)?,
             kind: "skill-reference",
         },
         FilePlan {
             path: root.join("skills/ossia/references/single-staff.ly"),
-            bytes: ctx.resource(Resource::SkillSingleStaff)?,
+            bytes: ctx.resource(Resource::SKILL_SINGLE_STAFF)?,
             kind: "skill-reference",
         },
         FilePlan {
             path: root.join("skills/ossia/references/guitar-tab.ly"),
-            bytes: ctx.resource(Resource::SkillGuitarTab)?,
+            bytes: ctx.resource(Resource::SKILL_GUITAR_TAB)?,
             kind: "skill-reference",
         },
         FilePlan {
             path: root.join("skills/ossia/references/jianpu.ly"),
-            bytes: ctx.resource(Resource::SkillJianpu)?,
+            bytes: ctx.resource(Resource::SKILL_JIANPU)?,
             kind: "skill-reference",
         },
         FilePlan {
             path: root.join("skills/ossia/references/chinese-ensemble.ly"),
-            bytes: ctx.resource(Resource::SkillChineseEnsemble)?,
+            bytes: ctx.resource(Resource::SKILL_CHINESE_ENSEMBLE)?,
             kind: "skill-reference",
         },
         FilePlan {
