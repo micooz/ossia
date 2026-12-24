@@ -323,16 +323,6 @@ fn plugin_files(ctx: &AgentContext) -> Result<(String, Vec<FilePlan>), AppError>
     Ok((version, files))
 }
 
-fn delete_entries(entries: &[ManagedEntry]) -> Result<(), AppError> {
-    verify_owned_files(entries)?;
-    for entry in entries.iter().filter(|entry| entry.sha256.is_some()) {
-        if let Some(hash) = entry.sha256.as_ref() {
-            delete_owned(Path::new(&entry.path), hash)?;
-        }
-    }
-    Ok(())
-}
-
 fn cleanup_shared_dir(ctx: &AgentContext) {
     let _ = fs::remove_dir_all(shared_instance_root(ctx));
 }

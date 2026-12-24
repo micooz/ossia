@@ -118,17 +118,6 @@ impl AgentAdapter for Pi {
         fail_unsupported(ctx)?;
         McpFiles::load(ctx, self.name(), config(ctx), previous)?.install(ctx, overwrite)
     }
-    fn sync(
-        &self,
-        ctx: &AgentContext,
-        previous: &ManagedRecord,
-    ) -> Result<Option<Vec<ManagedEntry>>, AppError> {
-        let status = self.status(ctx, Some(previous))?;
-        if status.state != AgentState::Installed {
-            return Ok(None);
-        }
-        self.install(ctx, Some(previous), false).map(Some)
-    }
     fn remove(&self, ctx: &AgentContext, previous: &ManagedRecord) -> Result<(), AppError> {
         McpFiles::load(ctx, self.name(), config(ctx), Some(previous))?.remove(ctx)
     }

@@ -1,4 +1,5 @@
 use super::*;
+use crate::hosts::mcp;
 use serde_json::{json, Value};
 use std::{fs, io::ErrorKind};
 
@@ -58,10 +59,7 @@ impl Target {
 
     fn hash(&self) -> Option<ContentHash> {
         match &self.settings {
-            Some(value) => value
-                .get("mcpServers")?
-                .get("ossia")
-                .map(|v| ContentHash::of(v.to_string().as_bytes())),
+            Some(value) => value.get("mcpServers")?.get("ossia").map(mcp::digest),
             None => self.before.as_deref().map(ContentHash::of),
         }
     }
@@ -99,11 +97,9 @@ impl Plan {
         for (path, mcp) in paths {
             let target = Target::load(path, mcp)?;
             if let Some(hash) = target.hash() {
-                if !entries.iter().any(|e| {
-                    e.path == path_text(&target.path)
-                        && e.ownership_id == target.id()
-                        && e.sha256.as_ref() == Some(&hash)
-                }) {
+                if !previous
+                    .is_some_and(|r| r.owns(&path_text(&target.path), target.id(), None, &hash))
+                {
                     plan.conflicts.push(conflict(
                         path_text(&target.path),
                         if mcp { "json-entry" } else { "file" },
@@ -135,11 +131,7 @@ impl Plan {
                     .join("; "),
             ));
         }
-        let server = json!({
-            "command": path_text(ctx.executable()),
-            "args": ctx.mcp_command(),
-            "env": ctx.integrator.launch_env()
-        });
+        let server = mcp::server(ctx);
         let skill = if remove {
             None
         } else {
@@ -171,7 +163,7 @@ impl Plan {
                     } else {
                         Some(serde_json::to_vec_pretty(value).map_err(record::storage)?)
                     },
-                    Some(ContentHash::of(server.to_string().as_bytes())),
+                    Some(mcp::digest(&server)),
                     "json-entry",
                 )
             } else {
@@ -197,7 +189,6 @@ impl Plan {
                 });
             }
         }
-        ctx.files.apply(changes)?;
-        Ok(entries)
+        IntegrationPlan::new(changes, entries).execute(ctx)
     }
 }

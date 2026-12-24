@@ -82,27 +82,14 @@ impl AgentAdapter for Qoder {
         previous: Option<&ManagedRecord>,
     ) -> Result<AgentInspection, AppError> {
         let plan = self.plan(previous, false)?;
-        let installed = previous.is_some() && plan.complete && plan.conflicts.is_empty();
-        let state = if !plan.conflicts.is_empty() {
-            AgentState::Conflict
-        } else if installed {
-            AgentState::Installed
-        } else if previous.is_some() {
-            AgentState::Broken
-        } else {
-            AgentState::Available
-        };
-        Ok(AgentInspection {
-            state,
-            installed,
-            enabled: installed,
-            managed: previous.is_some(),
-            path: Some(path_text(
+        Ok(AgentInspection::resources(
+            previous.is_some(),
+            plan.complete,
+            Some(path_text(
                 ctx.detected.config_root.join("skills/ossia/SKILL.md"),
             )),
-            message: None,
-            conflicts: plan.conflicts,
-        })
+            plan.conflicts,
+        ))
     }
     fn install(
         &self,

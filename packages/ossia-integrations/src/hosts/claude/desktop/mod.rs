@@ -1,4 +1,4 @@
-use crate::{transaction::File, *};
+use crate::{hosts::mcp, transaction::File, *};
 use serde_json::{json, Value};
 use std::path::PathBuf;
 
@@ -24,21 +24,20 @@ fn parse(file: &File) -> Result<Value, AppError> {
 fn server(value: &Value) -> Option<&Value> {
     value.get("mcpServers").and_then(|v| v.get("ossia"))
 }
-fn digest(value: &Value) -> ContentHash {
-    ContentHash::of(value.to_string().as_bytes())
-}
-fn expected(ctx: &AgentContext) -> Value {
-    json!({"command": path_text(ctx.executable()), "args": ctx.mcp_command(), "env": ctx.integrator.launch_env()})
-}
+// Desktop records historically identify the server by the first entry's digest.
 fn owned(value: &Value, record: Option<&ManagedRecord>) -> bool {
     record
         .and_then(|r| r.entries.first())
         .and_then(|e| e.sha256.as_ref())
-        .is_some_and(|hash| *hash == digest(value))
+        .is_some_and(|hash| *hash == mcp::digest(value))
 }
-fn write(ctx: &AgentContext, mut file: File, value: &Value) -> Result<(), AppError> {
+fn plan(
+    mut file: File,
+    value: &Value,
+    entries: Vec<ManagedEntry>,
+) -> Result<IntegrationPlan, AppError> {
     file.after = Some(serde_json::to_vec_pretty(value).map_err(record::storage)?);
-    ctx.files.apply([file])
+    Ok(IntegrationPlan::new([file], entries))
 }
 
 #[cfg(target_os = "macos")]
@@ -129,33 +128,21 @@ impl AgentAdapter for ClaudeDesktop {
         let value = parse(&File::read(config(ctx))?)?;
         let entry = server(&value);
         let conflict_found = entry.is_some_and(|v| !owned(v, record));
-        let installed = entry.is_some() && !conflict_found;
-        let state = if conflict_found {
-            AgentState::Conflict
-        } else if installed {
-            AgentState::Installed
-        } else if record.is_some() {
-            AgentState::Broken
+        let conflicts = if conflict_found {
+            vec![conflict(
+                "mcpServers.ossia",
+                "user-config",
+                "Claude Desktop MCP entry is not managed or was modified",
+            )]
         } else {
-            AgentState::Available
+            Vec::new()
         };
-        Ok(AgentInspection {
-            state,
-            installed,
-            enabled: installed,
-            managed: record.is_some(),
-            path: None,
-            message: None,
-            conflicts: if conflict_found {
-                vec![conflict(
-                    "mcpServers.ossia",
-                    "user-config",
-                    "Claude Desktop MCP entry is not managed or was modified",
-                )]
-            } else {
-                vec![]
-            },
-        })
+        Ok(AgentInspection::resources(
+            record.is_some(),
+            entry.is_some(),
+            None,
+            conflicts,
+        ))
     }
     fn install(
         &self,
@@ -171,7 +158,7 @@ impl AgentAdapter for ClaudeDesktop {
                 "Claude Desktop MCP entry is not managed or was modified",
             ));
         }
-        let entry = expected(ctx);
+        let entry = mcp::server(ctx);
         let root = value.as_object_mut().expect("validated object");
         let servers = root
             .entry("mcpServers")
@@ -179,24 +166,13 @@ impl AgentAdapter for ClaudeDesktop {
             .as_object_mut()
             .expect("validated object");
         servers.insert("ossia".into(), entry.clone());
-        write(ctx, file, &value)?;
-        Ok(vec![ManagedEntry {
+        let entries = vec![ManagedEntry {
             ownership_id: "mcpServers.ossia".into(),
             path: path_text(config(ctx)),
             kind: "json-entry".into(),
-            sha256: Some(digest(&entry)),
-        }])
-    }
-    fn sync(
-        &self,
-        ctx: &AgentContext,
-        record: &ManagedRecord,
-    ) -> Result<Option<Vec<ManagedEntry>>, AppError> {
-        let value = parse(&File::read(config(ctx))?)?;
-        if !server(&value).is_some_and(|v| owned(v, Some(record))) {
-            return Ok(None);
-        }
-        self.install(ctx, Some(record), false).map(Some)
+            sha256: Some(mcp::digest(&entry)),
+        }];
+        plan(file, &value, entries)?.execute(ctx)
     }
     fn remove(&self, ctx: &AgentContext, record: &ManagedRecord) -> Result<(), AppError> {
         let file = File::read(config(ctx))?;
@@ -213,7 +189,7 @@ impl AgentAdapter for ClaudeDesktop {
                 .and_then(Value::as_object_mut)
                 .expect("validated object")
                 .remove("ossia");
-            write(ctx, file, &value)?;
+            plan(file, &value, Vec::new())?.execute(ctx)?;
         }
         Ok(())
     }

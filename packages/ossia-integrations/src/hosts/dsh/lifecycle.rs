@@ -6,11 +6,7 @@ pub(super) fn install(
     overwrite: bool,
 ) -> Result<Vec<ManagedEntry>, AppError> {
     let files = plugin_files(ctx)?;
-    let mut conflicts = if overwrite {
-        Vec::new()
-    } else {
-        file_conflicts(&files, previous)
-    };
+    let mut plan = PluginPlan::inspect(files, previous, overwrite);
     let expected = bundle_dir(ctx);
     let base = profile_path(ctx)
         .parent()
@@ -26,7 +22,7 @@ pub(super) fn install(
         if !overwrite {
             if let Some(value) = dependency(profile) {
                 if !dependency_matches(value, &expected, &base) {
-                    conflicts.push(conflict(
+                    plan.conflicts.push(conflict(
                         PLUGIN,
                         "user-config",
                         "the managed DSH bundle link points to another location",
@@ -35,7 +31,7 @@ pub(super) fn install(
             }
         }
         if listed && previous.is_none() && expected.exists() && !overwrite {
-            conflicts.push(conflict(
+            plan.conflicts.push(conflict(
                 PLUGIN,
                 "unmanaged",
                 "the DSH bundle exists without an ownership record",
@@ -45,30 +41,22 @@ pub(super) fn install(
     } else {
         (false, false)
     };
-    if !conflicts.is_empty() {
-        return Err(conflict_error(&conflicts));
-    }
-    let snapshot = snapshot_files(&files);
-    if let Err(error) = write_files(&files) {
-        let _ = restore_files(&snapshot);
-        return Err(error);
-    }
-    if !listed || !linked {
-        if let Err(error) = run(
-            ctx,
-            &[
-                "plugin",
-                "--profile",
-                ctx.detected.profile,
-                "add",
-                &path_text(&expected),
-            ],
-        ) {
-            let _ = restore_files(&snapshot);
-            return Err(error);
+    let files = plan.checked()?;
+    PluginPlan::prepare(files)?.activate(|| {
+        if !listed || !linked {
+            run(
+                ctx,
+                &[
+                    "plugin",
+                    "--profile",
+                    ctx.detected.profile,
+                    "add",
+                    &path_text(&expected),
+                ],
+            )?;
         }
-    }
-    Ok(records_from_files(&files))
+        Ok(())
+    })
 }
 
 pub(super) fn sync(
@@ -107,12 +95,7 @@ pub(super) fn sync(
         )?;
     }
     let files = plugin_files(ctx)?;
-    let snapshot = snapshot_files(&files);
-    if let Err(error) = write_files(&files) {
-        let _ = restore_files(&snapshot);
-        return Err(error);
-    }
-    Ok(Some(records_from_files(&files)))
+    PluginPlan::prepare(files)?.activate(|| Ok(())).map(Some)
 }
 
 pub(super) fn remove(ctx: &AgentContext, record: &ManagedRecord) -> Result<(), AppError> {

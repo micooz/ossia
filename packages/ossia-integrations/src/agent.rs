@@ -68,6 +68,32 @@ pub(crate) struct AgentInspection {
     pub(crate) conflicts: Vec<AgentConflict>,
 }
 
+impl AgentInspection {
+    pub(crate) fn resources(
+        managed: bool,
+        complete: bool,
+        path: Option<String>,
+        conflicts: Vec<AgentConflict>,
+    ) -> Self {
+        let state = match (conflicts.is_empty(), managed, complete) {
+            (false, _, _) => AgentState::Conflict,
+            (_, false, _) => AgentState::Available,
+            (_, _, false) => AgentState::Broken,
+            _ => AgentState::Installed,
+        };
+        let installed = state == AgentState::Installed;
+        Self {
+            state,
+            installed,
+            enabled: installed,
+            managed,
+            path,
+            message: None,
+            conflicts,
+        }
+    }
+}
+
 pub(crate) trait AgentAdapter: Sync {
     fn id(&self) -> &str;
     fn name(&self) -> &str;
@@ -116,7 +142,14 @@ pub(crate) trait AgentAdapter: Sync {
         &self,
         ctx: &AgentContext,
         record: &ManagedRecord,
-    ) -> Result<Option<Vec<ManagedEntry>>, AppError>;
+    ) -> Result<Option<Vec<ManagedEntry>>, AppError> {
+        // Only refresh a complete installation. Hosts supporting automatic
+        // expansion or external plugin managers supply their own eligibility.
+        if self.status(ctx, Some(record))?.state != AgentState::Installed {
+            return Ok(None);
+        }
+        self.install(ctx, Some(record), false).map(Some)
+    }
     fn remove(&self, ctx: &AgentContext, record: &ManagedRecord) -> Result<(), AppError>;
     fn remove_legacy(&self, ctx: &AgentContext, record: &LegacyRecord) -> Result<(), AppError>;
 }

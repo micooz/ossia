@@ -1,4 +1,4 @@
-//! Hosts with an mcpServers.ossia entry and one user-level Skill.
+//! Shared mcpServers.ossia configuration and optional user-level Skill.
 use crate::{transaction::File, *};
 use serde_json::{json, Value};
 
@@ -9,7 +9,15 @@ pub(super) struct McpFiles {
     conflicts: Vec<AgentConflict>,
 }
 
-fn digest(value: &Value) -> ContentHash {
+pub(super) fn server(ctx: &AgentContext) -> Value {
+    json!({
+        "command": path_text(ctx.executable()),
+        "args": ctx.mcp_command(),
+        "env": ctx.integrator.launch_env()
+    })
+}
+
+pub(super) fn digest(value: &Value) -> ContentHash {
     ContentHash::of(value.to_string().as_bytes())
 }
 
@@ -30,13 +38,7 @@ impl McpFiles {
         }
         let skill = File::read(ctx.detected.config_root.join("skills/ossia/SKILL.md"))?;
         let owned = |id: &str, hash: ContentHash, path: &Path| {
-            previous.is_some_and(|r| {
-                r.entries.iter().any(|e| {
-                    e.ownership_id == id
-                        && e.path == path_text(path)
-                        && e.sha256.as_ref() == Some(&hash)
-                })
-            })
+            previous.is_some_and(|r| r.owns(&path_text(path), id, None, &hash))
         };
         let mut conflicts = Vec::new();
         if settings["mcpServers"]
@@ -69,28 +71,12 @@ impl McpFiles {
     }
 
     pub fn status(self, managed: bool) -> AgentInspection {
-        let installed = managed
-            && self.settings["mcpServers"].get("ossia").is_some()
-            && self.skill.before.is_some()
-            && self.conflicts.is_empty();
-        let state = if !self.conflicts.is_empty() {
-            AgentState::Conflict
-        } else if installed {
-            AgentState::Installed
-        } else if managed {
-            AgentState::Broken
-        } else {
-            AgentState::Available
-        };
-        AgentInspection {
-            state,
-            installed,
-            enabled: installed,
+        AgentInspection::resources(
             managed,
-            path: Some(path_text(self.skill.path)),
-            message: None,
-            conflicts: self.conflicts,
-        }
+            self.settings["mcpServers"].get("ossia").is_some() && self.skill.before.is_some(),
+            Some(path_text(self.skill.path)),
+            self.conflicts,
+        )
     }
 
     pub fn install(
@@ -101,11 +87,7 @@ impl McpFiles {
         if !overwrite && !self.conflicts.is_empty() {
             return Err(conflict_error(&self.conflicts));
         }
-        let entry = json!({
-            "command":path_text(ctx.executable()),
-            "args":ctx.mcp_command(),
-            "env":ctx.integrator.launch_env()
-        });
+        let entry = server(ctx);
         let skill = ctx.skill()?.into_bytes();
         let entries = vec![
             ManagedEntry {
@@ -125,8 +107,7 @@ impl McpFiles {
         self.config.after =
             Some(serde_json::to_vec_pretty(&self.settings).map_err(record::storage)?);
         self.skill.after = Some(skill);
-        ctx.files.apply([self.config, self.skill])?;
-        Ok(entries)
+        IntegrationPlan::new([self.config, self.skill], entries).execute(ctx)
     }
 
     pub fn remove(mut self, ctx: &AgentContext) -> Result<(), AppError> {
@@ -145,6 +126,8 @@ impl McpFiles {
                 Some(serde_json::to_vec_pretty(&self.settings).map_err(record::storage)?);
         }
         self.skill.after = None;
-        ctx.files.apply([self.config, self.skill])
+        IntegrationPlan::new([self.config, self.skill], Vec::new())
+            .execute(ctx)
+            .map(|_| ())
     }
 }

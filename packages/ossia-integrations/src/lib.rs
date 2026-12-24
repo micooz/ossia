@@ -7,6 +7,7 @@ mod files;
 mod hosts;
 pub mod launcher;
 mod lifecycle;
+mod plan;
 mod preview;
 mod record;
 mod registry;
@@ -23,6 +24,7 @@ use agent::{AgentAdapter, AgentContext, AgentInspection};
 use aggregation::ClientPolicy;
 use files::*;
 use ossia_types::*;
+use plan::{IntegrationPlan, PluginPlan};
 use std::{
     collections::BTreeMap,
     path::{Path, PathBuf},

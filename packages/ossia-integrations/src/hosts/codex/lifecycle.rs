@@ -6,11 +6,7 @@ pub(super) fn install(
     overwrite: bool,
 ) -> Result<Vec<ManagedEntry>, AppError> {
     let files = plugin_files(ctx)?;
-    let mut conflicts = if overwrite {
-        Vec::new()
-    } else {
-        file_conflicts(&files, previous)
-    };
+    let mut plan = PluginPlan::inspect(files, previous, overwrite);
     let expected_marketplace = marketplace_root(ctx.shared_root());
     let expected_plugin = plugin_dir(ctx.shared_root());
     if !overwrite {
@@ -20,7 +16,7 @@ pub(super) fn install(
                 .and_then(Value::as_str)
                 .is_some_and(|path| same_path(path, &expected_marketplace))
             {
-                conflicts.push(conflict(
+                plan.conflicts.push(conflict(
                     "codex:marketplace:ossia-local",
                     "user-config",
                     "the local marketplace name belongs to another source",
@@ -34,13 +30,13 @@ pub(super) fn install(
                 .and_then(Value::as_str)
                 .is_some_and(|path| same_path(path, &expected_plugin))
             {
-                conflicts.push(conflict(
+                plan.conflicts.push(conflict(
                     PLUGIN_ID,
                     "user-config",
                     "the installed plugin source no longer matches the managed marketplace",
                 ));
             } else if previous.is_none() {
-                conflicts.push(conflict(
+                plan.conflicts.push(conflict(
                     PLUGIN_ID,
                     "unmanaged",
                     "the plugin exists without an ownership record",
@@ -48,9 +44,7 @@ pub(super) fn install(
             }
         }
     }
-    if !conflicts.is_empty() {
-        return Err(conflict_error(&conflicts));
-    }
+    let files = plan.checked()?;
     if overwrite {
         if plugin_entry(ctx)?.is_some() {
             run(ctx, &["plugin", "remove", PLUGIN_ID])?;
@@ -64,15 +58,10 @@ pub(super) fn install(
             run(ctx, &["plugin", "marketplace", "remove", MARKETPLACE])?;
         }
     }
-    let snapshot = snapshot_files(&files);
-    if let Err(error) = write_files(&files)
-        .and_then(|()| ensure_marketplace(ctx))
-        .and_then(|()| run(ctx, &["plugin", "add", PLUGIN_ID]).map(|_| ()))
-    {
-        let _ = restore_files(&snapshot);
-        return Err(error);
-    }
-    Ok(records_from_files(&files))
+    PluginPlan::prepare(files)?.activate(|| {
+        ensure_marketplace(ctx)?;
+        run(ctx, &["plugin", "add", PLUGIN_ID]).map(|_| ())
+    })
 }
 
 pub(super) fn sync(
@@ -108,14 +97,9 @@ pub(super) fn sync(
         return Ok(None);
     }
     let files = plugin_files(ctx)?;
-    let snapshot = snapshot_files(&files);
-    if let Err(error) =
-        write_files(&files).and_then(|()| run(ctx, &["plugin", "add", PLUGIN_ID]).map(|_| ()))
-    {
-        let _ = restore_files(&snapshot);
-        return Err(error);
-    }
-    Ok(Some(records_from_files(&files)))
+    PluginPlan::prepare(files)?
+        .activate(|| run(ctx, &["plugin", "add", PLUGIN_ID]).map(|_| ()))
+        .map(Some)
 }
 
 pub(super) fn remove(ctx: &AgentContext, record: &ManagedRecord) -> Result<(), AppError> {

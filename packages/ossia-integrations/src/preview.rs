@@ -1,6 +1,6 @@
 use crate::{
-    command, file_conflicts, record, registry, AgentAdapter, AgentContext, AgentInspection,
-    Integrator, ManagedRecord,
+    command, record, registry, AgentAdapter, AgentContext, AgentInspection, Integrator,
+    ManagedRecord, PluginPlan,
 };
 use ossia_types::{AgentIntegration, AgentState, AppError, ErrorCode};
 use serde::Serialize;
@@ -43,7 +43,7 @@ pub(super) fn inspect(
     record: Option<&ManagedRecord>,
 ) -> Result<AgentInspection, AppError> {
     let mut status = adapter.status(ctx, record)?;
-    for conflict in file_conflicts(&adapter.plugin_files(ctx)?, record) {
+    for conflict in PluginPlan::inspect(adapter.plugin_files(ctx)?, record, false).conflicts {
         if !status.conflicts.iter().any(|c| c.target == conflict.target) {
             status.conflicts.push(conflict);
         }

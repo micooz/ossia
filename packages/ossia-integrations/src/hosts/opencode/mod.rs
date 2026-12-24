@@ -163,17 +163,9 @@ impl Installation {
         let entries = self.entries()?;
         let mut conflicts = Vec::new();
         for entry in &entries {
-            if entry.sha256.is_none() {
-                continue;
-            }
-            let owned = previous.is_some_and(|record| {
-                record.entries.iter().any(|old| {
-                    old.path == entry.path
-                        && old.ownership_id == entry.ownership_id
-                        && old.kind == entry.kind
-                        && old.sha256 == entry.sha256
-                })
-            });
+            let Some(hash) = &entry.sha256 else { continue };
+            let owned = previous
+                .is_some_and(|r| r.owns(&entry.path, &entry.ownership_id, Some(&entry.kind), hash));
             if !owned {
                 conflicts.push(conflict(
                     &entry.path,
@@ -185,24 +177,12 @@ impl Installation {
                 ));
             }
         }
-        let state = if !conflicts.is_empty() {
-            AgentState::Conflict
-        } else if previous.is_none() {
-            AgentState::Available
-        } else if entries.iter().any(|entry| entry.sha256.is_none()) {
-            AgentState::Broken
-        } else {
-            AgentState::Installed
-        };
-        Ok(AgentInspection {
-            state,
-            installed: state == AgentState::Installed,
-            enabled: state == AgentState::Installed,
-            managed: previous.is_some(),
-            path: Some(path_text(&self.skill.path)),
-            message: None,
+        Ok(AgentInspection::resources(
+            previous.is_some(),
+            entries.iter().all(|e| e.sha256.is_some()),
+            Some(path_text(&self.skill.path)),
             conflicts,
-        })
+        ))
     }
 
     fn apply(
@@ -240,8 +220,7 @@ impl Installation {
         }
         files.push(self.skill);
         files.extend(self.command);
-        ctx.files.apply(files)?;
-        Ok(entries)
+        IntegrationPlan::new(files, entries).execute(ctx)
     }
 }
 

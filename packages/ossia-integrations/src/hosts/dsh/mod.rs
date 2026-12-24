@@ -408,16 +408,6 @@ fn yaml_env(values: &std::collections::BTreeMap<String, String>) -> String {
     )
 }
 
-pub(super) fn delete_entries(entries: &[ManagedEntry]) -> Result<(), AppError> {
-    verify_owned_files(entries)?;
-    for entry in entries.iter().filter(|entry| entry.sha256.is_some()) {
-        if let Some(hash) = entry.sha256.as_ref() {
-            delete_owned(Path::new(&entry.path), hash)?;
-        }
-    }
-    Ok(())
-}
-
 pub(super) fn cleanup_shared_dir(shared: &Path) {
     let _ = fs::remove_dir_all(shared.join("dsh"));
 }

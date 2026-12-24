@@ -76,9 +76,9 @@ pub(crate) fn on_disk(path: &Path) -> Option<ContentHash> {
     fs::read(path).ok().map(|bytes| ContentHash::of(&bytes))
 }
 
-pub(crate) fn delete_owned(path: &Path, expected: &ContentHash) -> Result<(), AppError> {
+fn verify_file(path: &Path, expected: &ContentHash) -> Result<bool, AppError> {
     if !path.exists() {
-        return Ok(());
+        return Ok(false);
     }
     let current = on_disk(path)
         .ok_or_else(|| AppError::new(ErrorCode::StorageError, "managed file is unreadable"))?;
@@ -88,25 +88,50 @@ pub(crate) fn delete_owned(path: &Path, expected: &ContentHash) -> Result<(), Ap
             format!("managed file was modified: {}", path.display()),
         ));
     }
-    fs::remove_file(path).map_err(record::storage)
+    Ok(true)
+}
+
+fn hashed_files(entries: &[ManagedEntry]) -> impl Iterator<Item = (&Path, &ContentHash)> {
+    entries
+        .iter()
+        .filter_map(|e| Some((Path::new(&e.path), e.sha256.as_ref()?)))
 }
 
 pub(crate) fn verify_owned_files(entries: &[ManagedEntry]) -> Result<(), AppError> {
-    for entry in entries.iter().filter(|entry| entry.sha256.is_some()) {
-        let path = Path::new(&entry.path);
-        if !path.exists() {
-            continue;
-        }
-        let current = on_disk(path)
-            .ok_or_else(|| AppError::new(ErrorCode::StorageError, "managed file is unreadable"))?;
-        if entry.sha256.as_ref() != Some(&current) {
-            return Err(AppError::new(
-                ErrorCode::Conflict,
-                format!("managed file was modified: {}", path.display()),
-            ));
+    for (path, hash) in hashed_files(entries) {
+        verify_file(path, hash)?;
+    }
+    Ok(())
+}
+
+pub(crate) fn delete_entries(entries: &[ManagedEntry]) -> Result<(), AppError> {
+    // Preflight the entire set, then recheck at each deletion.
+    verify_owned_files(entries)?;
+    for (path, hash) in hashed_files(entries) {
+        if verify_file(path, hash)? {
+            fs::remove_file(path).map_err(record::storage)?;
         }
     }
     Ok(())
+}
+
+impl ManagedRecord {
+    /// OpenCode distinguishes resources by kind. Older MCP records use only
+    /// the path, entry id and content hash.
+    pub(crate) fn owns(
+        &self,
+        path: &str,
+        id: &str,
+        kind: Option<&str>,
+        hash: &ContentHash,
+    ) -> bool {
+        self.entries.iter().any(|e| {
+            e.path == path
+                && e.ownership_id == id
+                && kind.is_none_or(|k| k == e.kind)
+                && e.sha256.as_ref() == Some(hash)
+        })
+    }
 }
 
 pub(crate) fn file_conflicts(
@@ -118,18 +143,11 @@ pub(crate) fn file_conflicts(
         if !file.path.exists() {
             continue;
         }
-        let Some(previous) = previous else {
-            conflicts.push(conflict(
-                file.path.to_string_lossy(),
-                "file",
-                "an unowned file already exists at the managed target",
-            ));
-            continue;
-        };
-        let owned = previous
-            .entries
-            .iter()
-            .find(|entry| entry.path == file.path.to_string_lossy());
+        let owned = previous.and_then(|r| {
+            r.entries
+                .iter()
+                .find(|entry| entry.path == file.path.to_string_lossy())
+        });
         let Some(owned) = owned else {
             conflicts.push(conflict(
                 file.path.to_string_lossy(),
@@ -215,3 +233,7 @@ pub(crate) fn absolute_env(name: &str) -> Option<PathBuf> {
         .map(PathBuf::from)
         .filter(|path| path.is_absolute())
 }
+
+#[cfg(test)]
+#[path = "../tests/files.rs"]
+mod tests;

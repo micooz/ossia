@@ -78,10 +78,23 @@ pub(crate) struct FileTransaction(RefCell<Vec<File>>);
 
 impl FileTransaction {
     pub fn apply(&self, files: impl IntoIterator<Item = File>) -> Result<(), AppError> {
+        self.write(files, false)
+    }
+
+    /// Plugin installers republish even byte-identical files before activation.
+    pub fn publish(&self, files: Vec<File>) -> Result<(), AppError> {
+        self.write(files, true)
+    }
+
+    fn write(
+        &self,
+        files: impl IntoIterator<Item = File>,
+        republish: bool,
+    ) -> Result<(), AppError> {
         let mut written = self.0.borrow_mut();
         let start = written.len();
         for file in files {
-            if file.before == file.after {
+            if !republish && file.before == file.after {
                 continue;
             }
             if let Err(error) = file.replace(false) {
