@@ -71,6 +71,14 @@ fn plugin_files_include_marketplace_skill_and_mcp() {
     let manifest: Value = serde_json::from_slice(&manifest.bytes).unwrap();
     assert_eq!(manifest["name"], PLUGIN);
     assert_eq!(manifest["version"], version);
+    assert_eq!(manifest["icon"], "./assets/ossia.svg");
+    let icon = files.iter().find(|file| file.kind == "asset").unwrap();
+    assert_eq!(
+        icon.path,
+        plugin_dir(&ctx).join(manifest["icon"].as_str().unwrap())
+    );
+    assert_eq!(icon.bytes, ctx.icon().unwrap());
+    assert!(marketplace["plugins"][0].get("icon").is_none());
     assert_eq!(manifest["mcpServers"], "./.mcp.json");
 
     let mcp = files.iter().find(|file| file.kind == "mcp").unwrap();

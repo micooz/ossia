@@ -31,6 +31,7 @@ mod tests;
 
 const MARKETPLACE: &str = "ossia-claude";
 const PLUGIN: &str = "ossia";
+const PLUGIN_ICON: &str = "./assets/ossia.svg";
 const PLUGIN_ID: &str = "ossia@ossia-claude";
 
 pub(crate) struct ClaudeCode;
@@ -216,6 +217,7 @@ fn plugin_files(ctx: &AgentContext) -> Result<(String, Vec<FilePlan>), AppError>
             &guitar_tab,
             &jianpu,
             &chinese_ensemble,
+            PLUGIN_ICON.as_bytes(),
             &icon,
         ],
         &server,
@@ -223,6 +225,7 @@ fn plugin_files(ctx: &AgentContext) -> Result<(String, Vec<FilePlan>), AppError>
     let manifest = json!({
         "name": PLUGIN,
         "version": version,
+        "icon": PLUGIN_ICON,
         "description": "Local score creation, editing, engraving, and export through the Ossia runtime.",
         "author": {"name": "Ossia"},
         "license": "GPL-3.0-or-later",
@@ -286,7 +289,7 @@ fn plugin_files(ctx: &AgentContext) -> Result<(String, Vec<FilePlan>), AppError>
             kind: "skill-reference",
         },
         FilePlan {
-            path: root.join("assets/ossia.svg"),
+            path: root.join(PLUGIN_ICON),
             bytes: icon,
             kind: "asset",
         },
