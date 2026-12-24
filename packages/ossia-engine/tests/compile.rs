@@ -24,23 +24,27 @@ fn output_groups_require_contiguous_numeric_pages_and_unique_exports() {
 }
 
 #[test]
-#[ignore = "requires native LilyPond 2.26.0"]
-fn svg_glyph_cache_distinguishes_fonts_sizes_and_names() {
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
+fn svg_preserves_notehead_shapes_and_sizes_with_and_without_anchors() {
     let root = PathBuf::from(std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").unwrap());
     let work = tempfile::tempdir().unwrap();
     let context = RunContext::default();
     let engine = Engine::verify(&root, &work.path().join("scratch"), &context).unwrap();
     let source = br#"\version "2.26.0"
-#(let* ((lookup (module-ref (resolve-module '(lily output-svg)) 'cache-font))
-        (font (ly:find-file "emmentaler-20.svg"))
-        (head (lookup font 1 "noteheads.s2")))
-   (unless (and (eq? head (lookup font 1 "noteheads.s2"))
-                (not (equal? head (lookup font 2 "noteheads.s2")))
-                (not (equal? head (lookup font 1 "noteheads.s0")))
-                (not (equal? head (lookup (ly:find-file "emmentaler-11.svg") 1 "noteheads.s2"))))
-     (ly:error "incorrect SVG glyph reuse")))
-{ c'4 c' \tiny c' c' }
+{
+  \once \override NoteHead.output-attributes = #'((id . "regular"))
+  c'4
+  \tiny
+  \once \override NoteHead.output-attributes = #'((id . "small"))
+  c'4
+  \normalsize
+  \once \override NoteHead.output-attributes = #'((id . "restored"))
+  c'4 r4 |
+  \once \override NoteHead.output-attributes = #'((id . "whole"))
+  c'1
+}
 "#;
+    let assets = work.path().join("assets");
     let snapshot = SourceSnapshot::new(DocumentId::new(), source.to_vec()).unwrap();
     for point_and_click in [false, true] {
         let render = engine
@@ -50,7 +54,7 @@ fn svg_glyph_cache_distinguishes_fonts_sizes_and_names() {
                     point_and_click,
                     ..Default::default()
                 },
-                &work.path().join("assets"),
+                &assets,
                 &context,
             )
             .unwrap();
@@ -60,6 +64,23 @@ fn svg_glyph_cache_distinguishes_fonts_sizes_and_names() {
             render.format_errors
         );
         assert_eq!(render.pages.len(), 1);
+        let svg = fs::read_to_string(assets.join(&render.pages[0].artifact.path)).unwrap();
+        let doc = roxmltree::Document::parse(&svg).unwrap();
+        let glyph = |id: &str| {
+            let head = doc
+                .descendants()
+                .find(|n| n.attribute("id") == Some(id))
+                .unwrap();
+            let path = head.descendants().find(|n| n.has_tag_name("path")).unwrap();
+            (
+                path.attribute("d").unwrap(),
+                path.attribute("transform").unwrap(),
+            )
+        };
+        let regular = glyph("regular");
+        assert_eq!(regular, glyph("restored"));
+        assert_ne!(regular.1, glyph("small").1);
+        assert_ne!(regular.0, glyph("whole").0);
     }
 }
 
