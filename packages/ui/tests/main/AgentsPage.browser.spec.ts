@@ -408,7 +408,7 @@ test('Agent paths hide Windows verbatim prefixes', async ({ page }) => {
   await expect(detail).not.toContainText('\\\\?\\');
 });
 
-test('multiple WorkBuddy installs render and toggle independently', async ({ page }) => {
+test('multiple WorkBuddy installs render and toggle independently', async ({ page }, testInfo) => {
   await mockManagement(page, {
     workbuddies: [
       { id: 'workbuddy:one', configRoot: '/Users/example/.workbuddy' },
@@ -416,7 +416,13 @@ test('multiple WorkBuddy installs render and toggle independently', async ({ pag
     ],
   });
   await page.goto('/main.html');
-  const chips = page.getByRole('button', { name: '安装 WorkBuddy 插件' });
+  const trigger = page.locator('.agent-strip').getByRole('button', { name: /WorkBuddy/ });
+  await expect(trigger).toHaveCount(1);
+  const group = page.getByRole('dialog', { name: 'WorkBuddy' });
+  await expect(group).toBeHidden();
+  await trigger.click();
+  await expect(group.getByRole('button')).toHaveText(['.workbuddy未接入', '.workbuddy-ai未接入']);
+  const chips = page.getByRole('button', { name: /安装 WorkBuddy · .*插件/ });
   await expect(chips).toHaveCount(2);
   await expect(chips.nth(0)).toHaveAttribute('title', /\.workbuddy/);
   await expect(chips.nth(1)).toHaveAttribute('title', /\.workbuddy-ai/);
@@ -427,17 +433,52 @@ test('multiple WorkBuddy installs render and toggle independently', async ({ pag
   await expect(
     page.locator('.agent-detail').filter({ hasText: 'WorkBuddy' }).locator('code').first(),
   ).toHaveText('/Users/example/.workbuddy');
-  await expect(page.getByRole('button', { name: '移除 WorkBuddy 插件' })).toHaveCount(1);
+  await expect(page.getByRole('button', { name: /移除 WorkBuddy · .*插件/ })).toHaveCount(1);
   await expect(page.locator('.agent-detail').filter({ hasText: 'WorkBuddy' })).toContainText(
     '首次使用前请在连接器中信任 Ossia MCP',
   );
 
-  await page.getByRole('button', { name: '安装 WorkBuddy 插件' }).click();
+  await expect(trigger).toContainText('已接入 1/2');
+  await page.mouse.move(0, 0);
+  await page.screenshot({ path: testInfo.outputPath('workbuddy-open.png') });
+  await page.keyboard.press('Escape');
+  await expect(group).toBeHidden();
+  await expect(trigger).toBeFocused();
+  await page.screenshot({ path: testInfo.outputPath('workbuddy-closed.png') });
+  await trigger.click();
+  await page.getByRole('button', { name: /安装 WorkBuddy · .*插件/ }).click();
   await releaseAgentChange(page);
-  await expect(page.getByRole('button', { name: '移除 WorkBuddy 插件' })).toHaveCount(2);
-  await page.getByRole('button', { name: '移除 WorkBuddy 插件' }).nth(0).click();
+  await expect(page.getByRole('button', { name: /移除 WorkBuddy · .*插件/ })).toHaveCount(2);
+  await page
+    .getByRole('button', { name: /移除 WorkBuddy · .*插件/ })
+    .nth(0)
+    .click();
   await releaseAgentChange(page);
-  await expect(page.getByRole('button', { name: '移除 WorkBuddy 插件' })).toHaveCount(1);
+  await expect(page.getByRole('button', { name: /移除 WorkBuddy · .*插件/ })).toHaveCount(1);
+});
+
+test('WorkBuddy recovery identifies only the affected Windows directory', async ({ page }) => {
+  await mockManagement(page, {
+    workbuddies: [
+      { state: 'installed', configRoot: 'C:\\Users\\example\\.workbuddy' },
+      { state: 'broken', configRoot: 'C:\\Users\\example\\.workbuddy-ai' },
+    ],
+  });
+  await page.goto('/main.html');
+  const trigger = page.locator('.agent-strip').getByRole('button', { name: /WorkBuddy/ });
+  await expect(trigger).toHaveCount(1);
+  const group = page.getByRole('dialog', { name: 'WorkBuddy' });
+  await expect(group).toBeHidden();
+  await trigger.click();
+  await expect(group.getByRole('button').nth(1)).toHaveText('.workbuddy-ai需修复');
+  await trigger.click();
+  const retry = page.getByRole('button', { name: /重试接入 WorkBuddy · .*\.workbuddy-ai$/ });
+  await retry.click();
+  await releaseAgentChange(page);
+  await expect(retry).toHaveCount(0);
+  await expect(trigger).toContainText('已接入 2/2');
+  await trigger.click();
+  await expect(group.getByRole('button', { pressed: true })).toHaveCount(2);
 });
 
 test('Claude uses one control and shows each host separately', async ({ page }, testInfo) => {

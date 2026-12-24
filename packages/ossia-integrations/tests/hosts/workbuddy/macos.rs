@@ -22,6 +22,34 @@ fn duplicate_config_roots_select_the_newer_app() {
     assert_eq!(instances[0].instance.config_root, home.join(".workbuddy"));
 }
 
+#[test]
+fn distinct_roots_share_only_the_display_group() {
+    let (root, mut integrator, _) = fixture();
+    let paths = &mut integrator.paths;
+    paths.workbuddy_apps = vec![
+        fake_app(root.path(), "WorkBuddy.app", "5.10.0", ".workbuddy"),
+        fake_app(root.path(), "WorkBuddyAI.app", "5.11.3", ".workbuddy-ai"),
+    ];
+    let apps = instances(paths);
+    assert_eq!(apps.len(), 2);
+    let adapters: Vec<&dyn AgentAdapter> =
+        apps.iter().map(|app| app as &dyn AgentAdapter).collect();
+    let loaded = record::load(&integrator.home).unwrap();
+    let snapshot =
+        integrator.inspect_agents(&command::AgentEnvironment::new(), &loaded, &adapters, false);
+    assert_eq!(snapshot.len(), 2);
+    for (agent, app) in snapshot.iter().zip(&apps) {
+        assert_eq!(agent.instance_group.as_deref(), Some("workbuddy"));
+        assert_eq!(agent.config_root, path_text(&app.instance.config_root));
+        assert!(agent.error.is_some());
+        assert!(!app.client_policy().auto_connect());
+    }
+    assert_ne!(snapshot[0].id, snapshot[1].id);
+    assert_ne!(snapshot[0].config_root, snapshot[1].config_root);
+    integrator.paths.workbuddy_apps.reverse();
+    assert_eq!(instances(&integrator.paths)[0].id(), snapshot[0].id);
+}
+
 fn fake_app(root: &Path, name: &str, version: &str, data_folder: &str) -> PathBuf {
     let app = root.join(name);
     let cli = app.join("Contents/Resources/app.asar.unpacked/cli");

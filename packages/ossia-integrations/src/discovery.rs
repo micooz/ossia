@@ -159,6 +159,7 @@ impl Integrator {
             id: adapter.id().into(),
             name: adapter.name().into(),
             icon: adapter.icon().into(),
+            instance_group: adapter.instance_group().map(Into::into),
             method: adapter.method(),
             state: inspection.state,
             error: inspection_error,

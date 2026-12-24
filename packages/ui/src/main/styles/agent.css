@@ -34,6 +34,33 @@
   gap: 7px;
 }
 
+.agent-instances {
+  z-index: 10;
+  display: grid;
+  min-width: 200px;
+  max-width: calc(100vw - 20px);
+  max-height: var(--radix-popover-content-available-height);
+  overflow: auto;
+  gap: 2px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.agent-instances .agent-chip {
+  border-color: transparent;
+  border-radius: 6px;
+  overflow-wrap: anywhere;
+}
+
+.agent-instances .agent-chip-state {
+  flex: none;
+  margin-left: auto;
+  padding-left: 12px;
+}
+
 .agent-chip {
   display: inline-flex;
   min-height: 32px;

@@ -61,6 +61,14 @@ impl AgentAdapter for WorkBuddy {
         "workbuddy"
     }
 
+    fn instance_group(&self) -> Option<&'static str> {
+        Some("workbuddy")
+    }
+
+    fn default_config_root(&self, _: &HostPaths) -> String {
+        path_text(&self.instance.config_root)
+    }
+
     fn method(&self) -> InstallMethod {
         InstallMethod::Plugin
     }

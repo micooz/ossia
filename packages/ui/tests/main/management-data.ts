@@ -202,6 +202,7 @@ export function managementData({
       id: item.id ?? `workbuddy:${index}`,
       name: 'WorkBuddy',
       icon: 'workbuddy',
+      instanceGroup: 'workbuddy',
       state,
       installed,
       enabled: item.enabled ?? state === 'installed',

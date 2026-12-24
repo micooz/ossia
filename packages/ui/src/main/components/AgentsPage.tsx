@@ -1,3 +1,4 @@
+import * as Popover from '@radix-ui/react-popover';
 import { ChevronDown, LoaderCircle } from 'lucide-react';
 
 import {
@@ -69,6 +70,98 @@ export function AgentsPage({
       ? `${agent.name} · ${displayPath(agent.configRoot)}`
       : agent.name;
   }
+  const groups = new Map<string, AgentIntegration[]>();
+  for (const agent of list) {
+    if (!agent.instanceGroup) continue;
+    const members = groups.get(agent.instanceGroup);
+    if (members) members.push(agent);
+    else groups.set(agent.instanceGroup, [agent]);
+  }
+  function renderChip(agent: AgentIntegration, grouped: boolean) {
+    const icon = grouped ? null : agentIcon(agent);
+    const on =
+      !agent.pendingRemoval &&
+      (agent.hosts.length > 0 ? agent.managed : agent.installed && agent.enabled);
+    const conflict = !agent.pendingRemoval && agent.state === 'conflict';
+    const status = agent.pendingRemoval ? t('agentRemovalPending') : t(stateKeys[agent.state]);
+    const instanceTitle = instanceName(agent);
+    const directory = displayPath(agent.configRoot).split(/[\\/]/).pop();
+    const label = grouped ? directory || agent.id : agent.name;
+    const actionName = grouped ? instanceTitle : agent.name;
+    const chip = (
+      <button
+        key={agent.id}
+        className={[
+          'agent-chip',
+          on ? 'is-on' : '',
+          `is-${agent.pendingRemoval ? 'broken' : agent.state}`,
+          agent.conflicts.length > 0 ? 'has-conflict' : '',
+          selected === agent.id ? 'is-selected' : '',
+        ]
+          .filter(Boolean)
+          .join(' ')}
+        disabled={!native || busy || pendingAgents.includes(agent.id)}
+        type="button"
+        aria-pressed={agent.error && !agent.managed ? undefined : on}
+        aria-disabled={agent.error && !agent.managed ? true : undefined}
+        aria-busy={pendingAgents.includes(agent.id) || !!agents?.syncing}
+        aria-label={
+          agent.error
+            ? agent.managed
+              ? t('forgetAgent', { agent: actionName })
+              : actionName
+            : conflict
+              ? t('overrideAgent', { agent: actionName })
+              : on || agent.pendingRemoval
+                ? t('removeAgent', { agent: actionName })
+                : t('installAgent', { agent: actionName })
+        }
+        title={
+          agent.error
+            ? undefined
+            : conflict
+              ? `${agent.conflicts[0]?.message ?? t('agentConflict')} · ${t('agentOverrideHint')}`
+              : (agent.conflicts[0]?.message ?? `${instanceTitle} · ${status}`)
+        }
+        onClick={() => {
+          if (!agent.error || agent.managed) onToggle(agent);
+        }}
+      >
+        {(!grouped || pendingAgents.includes(agent.id) || agents?.syncing) && (
+          <span className="agent-chip-icon" aria-hidden="true">
+            {pendingAgents.includes(agent.id) || agents?.syncing ? (
+              <LoaderCircle className="spinner" />
+            ) : icon?.monochrome ? (
+              <span
+                className="agent-monochrome-icon"
+                style={{
+                  maskImage: `url("${icon.src}")`,
+                  WebkitMaskImage: `url("${icon.src}")`,
+                }}
+              />
+            ) : icon ? (
+              <img src={icon.src} alt="" draggable={false} />
+            ) : (
+              agent.name.slice(0, 1)
+            )}
+          </span>
+        )}
+        <span className="agent-chip-name">{label}</span>
+        <span className="agent-chip-state">{status}</span>
+      </button>
+    );
+    return agent.error ? (
+      <Tooltip key={agent.id}>
+        <TooltipTrigger asChild>{chip}</TooltipTrigger>
+        <TooltipContent side="bottom" align="start">
+          {agent.error}
+          {agent.managed && <> · {t('forgetAgentHint')}</>}
+        </TooltipContent>
+      </Tooltip>
+    ) : (
+      chip
+    );
+  }
   const recovery = list.filter(
     (agent) =>
       agent.pendingRemoval ||
@@ -116,85 +209,57 @@ export function AgentsPage({
             <TooltipProvider>
               <div className="agent-strip">
                 {list.map((agent) => {
+                  const members = agent.instanceGroup && groups.get(agent.instanceGroup);
+                  if (!members || members.length < 2) return renderChip(agent, false);
+                  if (members[0] !== agent) return null;
                   const icon = agentIcon(agent);
-                  const on =
-                    !agent.pendingRemoval &&
-                    (agent.hosts.length > 0 ? agent.managed : agent.installed && agent.enabled);
-                  const conflict = !agent.pendingRemoval && agent.state === 'conflict';
-                  const status = agent.pendingRemoval
-                    ? t('agentRemovalPending')
-                    : t(stateKeys[agent.state]);
-                  const instanceTitle = instanceName(agent);
-                  const chip = (
-                    <button
-                      key={agent.id}
-                      className={[
-                        'agent-chip',
-                        on ? 'is-on' : '',
-                        `is-${agent.pendingRemoval ? 'broken' : agent.state}`,
-                        agent.conflicts.length > 0 ? 'has-conflict' : '',
-                        selected === agent.id ? 'is-selected' : '',
-                      ]
-                        .filter(Boolean)
-                        .join(' ')}
-                      disabled={!native || busy || pendingAgents.includes(agent.id)}
-                      type="button"
-                      aria-pressed={agent.error && !agent.managed ? undefined : on}
-                      aria-disabled={agent.error && !agent.managed ? true : undefined}
-                      aria-busy={pendingAgents.includes(agent.id) || !!agents?.syncing}
-                      aria-label={
-                        agent.error
-                          ? agent.managed
-                            ? t('forgetAgent', { agent: agent.name })
-                            : agent.name
-                          : conflict
-                            ? t('overrideAgent', { agent: agent.name })
-                            : on || agent.pendingRemoval
-                              ? t('removeAgent', { agent: agent.name })
-                              : t('installAgent', { agent: agent.name })
-                      }
-                      title={
-                        agent.error
-                          ? undefined
-                          : conflict
-                            ? `${agent.conflicts[0]?.message ?? t('agentConflict')} · ${t('agentOverrideHint')}`
-                            : (agent.conflicts[0]?.message ?? `${instanceTitle} · ${status}`)
-                      }
-                      onClick={() => {
-                        if (!agent.error || agent.managed) onToggle(agent);
-                      }}
-                    >
-                      <span className="agent-chip-icon" aria-hidden="true">
-                        {pendingAgents.includes(agent.id) || agents?.syncing ? (
-                          <LoaderCircle className="spinner" />
-                        ) : icon?.monochrome ? (
-                          <span
-                            className="agent-monochrome-icon"
-                            style={{
-                              maskImage: `url("${icon.src}")`,
-                              WebkitMaskImage: `url("${icon.src}")`,
-                            }}
-                          />
-                        ) : icon ? (
-                          <img src={icon.src} alt="" draggable={false} />
-                        ) : (
-                          agent.name.slice(0, 1)
-                        )}
-                      </span>
-                      <span className="agent-chip-name">{agent.name}</span>
-                      <span className="agent-chip-state">{status}</span>
-                    </button>
+                  const count = members.filter(
+                    (item) => !item.pendingRemoval && item.installed && item.enabled,
+                  ).length;
+                  const problem = members.find(
+                    (item) =>
+                      item.pendingRemoval ||
+                      item.error ||
+                      !['installed', 'available'].includes(item.state),
                   );
-                  return agent.error ? (
-                    <Tooltip key={agent.id}>
-                      <TooltipTrigger asChild>{chip}</TooltipTrigger>
-                      <TooltipContent side="bottom" align="start">
-                        {agent.error}
-                        {agent.managed && <> · {t('forgetAgentHint')}</>}
-                      </TooltipContent>
-                    </Tooltip>
-                  ) : (
-                    chip
+                  const syncing =
+                    agents?.syncing || members.some((item) => pendingAgents.includes(item.id));
+                  const status = problem
+                    ? problem.pendingRemoval
+                      ? t('agentRemovalPending')
+                      : t(stateKeys[problem.state])
+                    : t(count ? 'stateInstalled' : 'stateAvailable');
+                  return (
+                    <Popover.Root key={agent.instanceGroup}>
+                      <Popover.Trigger
+                        className={`agent-chip ${problem ? 'is-broken' : count ? 'is-on' : ''}`}
+                        aria-busy={!!syncing}
+                      >
+                        <span className="agent-chip-icon" aria-hidden="true">
+                          {syncing ? (
+                            <LoaderCircle className="spinner" />
+                          ) : (
+                            icon && <img src={icon.src} alt="" />
+                          )}
+                        </span>
+                        <span className="agent-chip-name">{agent.name}</span>
+                        <span className="agent-chip-state">
+                          {status} {count}/{members.length}
+                        </span>
+                        <ChevronDown size={13} aria-hidden="true" />
+                      </Popover.Trigger>
+                      <Popover.Portal>
+                        <Popover.Content
+                          className="agent-instances"
+                          aria-label={agent.name}
+                          sideOffset={6}
+                          align="start"
+                          collisionPadding={10}
+                        >
+                          {members.map((member) => renderChip(member, true))}
+                        </Popover.Content>
+                      </Popover.Portal>
+                    </Popover.Root>
                   );
                 })}
               </div>
@@ -240,11 +305,14 @@ export function AgentsPage({
         })}
         {problems.length > 0 && (
           <div className="agent-problems" role="alert">
-            {problems.map((problem) => (
-              <p key={`${problem.agentId}:${problem.message}`}>
-                {problem.agentId}: {problem.message}
-              </p>
-            ))}
+            {problems.map((problem) => {
+              const agent = list.find((item) => item.id === problem.agentId);
+              return (
+                <p key={`${problem.agentId}:${problem.message}`}>
+                  {agent?.instanceGroup ? instanceName(agent) : problem.agentId}: {problem.message}
+                </p>
+              );
+            })}
           </div>
         )}
       </section>
@@ -298,7 +366,7 @@ export function AgentsPage({
                     key={agent.id}
                   >
                     <div className="agent-detail-head">
-                      <strong>{agent.name}</strong>
+                      <strong>{instanceName(agent)}</strong>
                       <AgentDetailStatus
                         label={t(stateKeys[agent.state])}
                         messages={agent.conflicts.map((item) => `${item.target}: ${item.message}`)}

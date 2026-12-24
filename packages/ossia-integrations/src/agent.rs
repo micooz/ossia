@@ -97,6 +97,10 @@ pub(crate) trait AgentAdapter: Sync {
     fn id(&self) -> &str;
     fn name(&self) -> &str;
     fn icon(&self) -> &str;
+    /// Group related switches without coupling their lifecycle.
+    fn instance_group(&self) -> Option<&'static str> {
+        None
+    }
     fn method(&self) -> InstallMethod;
     fn profile(&self) -> &'static str;
     fn visible_profile(&self) -> Option<&'static str> {

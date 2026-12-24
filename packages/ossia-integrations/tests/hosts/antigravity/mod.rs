@@ -218,6 +218,7 @@ fn shared_integration_presents_each_detected_host() {
         id: "antigravity".into(),
         name: adapter.name().into(),
         icon: "antigravity".into(),
+        instance_group: None,
         method: InstallMethod::Mcp,
         state: AgentState::Installed,
         error: None,

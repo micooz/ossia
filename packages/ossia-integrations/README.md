@@ -4,7 +4,7 @@ This crate detects supported Agent hosts and manages the files and host configur
 
 ## Adapters and templates
 
-[`src/registry.rs`](src/registry.rs) registers Antigravity, Claude Desktop, Claude Code, Codex, DeepSeek Harness, OpenCode, Pi and dynamically detected WorkBuddy instances. Each implements the lifecycle in [`src/agent.rs`](src/agent.rs): detection, inspection, installation, synchronization and removal. Add a host through this boundary so host-specific behavior stays outside the backend.
+[`src/registry.rs`](src/registry.rs) registers Antigravity, Claude Desktop, Claude Code, Codex, DeepSeek Harness, OpenCode, Pi, Qoder and dynamically detected WorkBuddy instances. Each implements the lifecycle in [`src/agent.rs`](src/agent.rs): detection, inspection, installation, synchronization and removal. Add a host through this boundary so host-specific behavior stays outside the backend.
 
 [`src/resources.rs`](src/resources.rs) embeds the Skill, score templates, icon and DSH resources from `resources/`. The installed Skill contains a generated CLI guide command for the selected home; MCP launches the Ossia executable with `mcp --home <home> --port <port>`. The full Agent workflow is owned by the backend's runtime guide.
 
@@ -49,7 +49,7 @@ One switch controls two separate installations. While the switch is on, `sync_ma
 
 ### WorkBuddy
 
-Each WorkBuddy configuration directory has its own connection and local marketplace. Ossia uses the bundled `codebuddy` CLI to install `ossia@ossia-workbuddy` with the MCP configuration, Skill and score templates. Restart WorkBuddy and start a new task. Approve the Ossia MCP connector before first use.
+Each WorkBuddy configuration directory has its own connection and local marketplace. The management window shows one WorkBuddy button for multiple directories. Open it to toggle each directory separately. Connecting one directory leaves other directories, including future installations, unchanged. Installations sharing a directory use the newest detected app. Ossia uses the bundled `codebuddy` CLI to install `ossia@ossia-workbuddy` with the MCP configuration, Skill and score templates. Restart WorkBuddy and start a new task. Approve the Ossia MCP connector before first use.
 
 ### Pi
 

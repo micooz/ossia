@@ -90,6 +90,10 @@ pub struct AgentIntegration {
     pub id: AgentId,
     pub name: String,
     pub icon: String,
+    /// Presentation only. Each instance retains its own ID and connection intent.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub instance_group: Option<String>,
     pub method: InstallMethod,
     pub state: AgentState,
     /// Error encountered while inspecting this Agent's configuration.
