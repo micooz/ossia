@@ -2,11 +2,13 @@ pub(crate) mod antigravity;
 pub(crate) mod claude;
 pub(crate) mod codex;
 pub(crate) mod dsh;
+pub(crate) mod kimi_code;
 mod marketplace;
 mod mcp;
 pub(crate) mod opencode;
 pub(crate) mod pi;
 pub(crate) mod qoder;
+mod registration;
 pub(crate) mod workbuddy;
 
 fn plugin_version(marketplace: &str, resources: &[&[u8]], server: &serde_json::Value) -> String {

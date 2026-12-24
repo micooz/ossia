@@ -42,6 +42,13 @@ Both clients share one MCP entry, Skill and custom `/ossia` command. Ossia looks
 
 Ossia installs `skills/ossia/SKILL.md` and `commands/ossia.md`. If you explicitly overwrite a command defined in `command/ossia.md` or inline in JSON, Ossia keeps that location. Resolve duplicate definitions before connecting. Start a new session or restart OpenCode, then try `/ossia List my scores`.
 
+### Kimi Code CLI / Desktop
+
+Both clients share the `kimi-code` switch. Ossia registers `mcpServers.ossia` in
+`$KIMI_CODE_HOME/mcp.json` and installs the Skill and templates under
+`$KIMI_CODE_HOME/skills/ossia/`. The default root is `~/.kimi-code`.
+The retired Python CLI and its `~/.kimi` directory are outside this integration.
+
 ### Qoder CLI / Desktop
 
 One switch connects Qoder CLI and Qoder Desktop. Both use `~/.qoder` by default.

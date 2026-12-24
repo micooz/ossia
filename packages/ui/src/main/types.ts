@@ -4,6 +4,7 @@ import antigravityIcon from './assets/agents/antigravity.svg';
 import claudeIcon from './assets/agents/claude.svg';
 import codexIcon from './assets/agents/codex.svg';
 import dshIcon from './assets/agents/dsh.svg';
+import kimiCodeIcon from './assets/agents/kimi-code.png';
 import opencodeIcon from './assets/agents/opencode.svg?no-inline';
 import piIcon from './assets/agents/pi.svg?no-inline';
 import qoderIcon from './assets/agents/qoder.svg?no-inline';
@@ -54,6 +55,7 @@ const agentIcons: Record<string, { src: string; monochrome?: boolean }> = {
   claude: { src: claudeIcon },
   codex: { src: codexIcon },
   dsh: { src: dshIcon },
+  'kimi-code': { src: kimiCodeIcon },
   opencode: { src: opencodeIcon, monochrome: true },
   pi: { src: piIcon, monochrome: true },
   qoder: { src: qoderIcon },
