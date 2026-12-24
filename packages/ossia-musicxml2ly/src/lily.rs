@@ -2249,7 +2249,10 @@ impl<'a> Converter<'a> {
                         if !matches!(event.element(), StreamElement::TimeSignature(_)) {
                             continue;
                         }
-                        let omit = self.embedded("\\once \\omit Staff.TimeSignature ");
+                        // Release the staff override only after the last grace note.
+                        let omit = self.embedded(
+                            "\\unset Staff.timeSignature \\once \\omit Staff.TimeSignature ",
+                        );
                         self.append_to_context(omit)?;
                     }
                     // LilyPond accepts only one rehearsal mark at a time.

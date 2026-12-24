@@ -1495,3 +1495,55 @@ fn native_musicxml_import_preserves_beamed_grace_attacks() {
     assert_eq!(original.1.len(), 4);
     assert_eq!(playback(&converted, "converted"), original);
 }
+
+#[test]
+#[ignore = "requires native LilyPond 2.26.0"]
+fn native_musicxml_import_keeps_meter_through_grace_group() {
+    use ossia_engine::{CompileOptions, RenderFormat};
+
+    let root = PathBuf::from(std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").unwrap());
+    let work = tempfile::tempdir().unwrap();
+    let run = RunContext::default();
+    let engine = Engine::verify(&root, &work.path().join("scratch"), &run).unwrap();
+    let xml = r#"<score-partwise><part-list><score-part id="P1"><part-name>Piano</part-name></score-part></part-list>
+      <part id="P1">
+      <measure number="1"><attributes><divisions>1</divisions><time><beats>2</beats><beat-type>4</beat-type></time></attributes>
+      <note><rest/><duration>2</duration><type>half</type></note></measure>
+      <measure number="2"><attributes><time><beats>3</beats><beat-type>4</beat-type></time></attributes>
+      <note><grace/><pitch><step>D</step><octave>4</octave></pitch><type>32nd</type></note>
+      <note><grace/><pitch><step>E</step><octave>4</octave></pitch><type>32nd</type></note>
+      <note><pitch><step>F</step><octave>4</octave></pitch><duration>3</duration><type>half</type><dot/></note></measure>
+      <measure number="3"><attributes><time><beats>2</beats><beat-type>4</beat-type></time></attributes>
+      <note><rest/><duration>2</duration><type>half</type></note></measure>
+      </part></score-partwise>"#;
+    let source = ossia_musicxml2ly::convert(xml, Default::default()).unwrap()
+        .replace(r"\layout {", r#"\layout { \context { \Staff \override TimeSignature.output-attributes = #'((class . "meter")) }"#);
+    let snapshot = SourceSnapshot::new(DocumentId::new(), source.as_bytes().to_vec()).unwrap();
+    let assets = work.path().join("assets");
+    let render = engine
+        .compile(
+            &snapshot,
+            &CompileOptions {
+                formats: vec![RenderFormat::Svg, RenderFormat::Midi],
+                point_and_click: false,
+            },
+            &assets,
+            &run,
+        )
+        .unwrap();
+    let svg = std::fs::read_to_string(assets.join(&render.pages[0].artifact.path)).unwrap();
+    assert_eq!(svg.matches("class=\"meter\"").count(), 3, "{source}");
+    let bytes = std::fs::read(assets.join(render.midi.unwrap().path)).unwrap();
+    let midi = ossia_score::parse_midi(&bytes).unwrap();
+    let ossia_score::MidiDivision::Ppqn { ticks_per_quarter } = midi.division else {
+        panic!()
+    };
+    let beat = u64::from(ticks_per_quarter);
+    assert_eq!(
+        midi.time_signatures
+            .iter()
+            .map(|m| (m.tick, m.numerator, m.denominator))
+            .collect::<Vec<_>>(),
+        [(0, 2, 4), (2 * beat, 3, 4), (5 * beat, 2, 4)]
+    );
+}

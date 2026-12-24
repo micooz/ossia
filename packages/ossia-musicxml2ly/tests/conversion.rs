@@ -1466,7 +1466,7 @@ fn signature_changes_precede_graces_at_repeat_starts_and_inside_bars() {
     for (attribute, command) in [
         (
             "<time><beats>3</beats><beat-type>4</beat-type></time>",
-            r"\once \set Staff.timeSignature = 3/4",
+            r"\set Staff.timeSignature = 3/4",
         ),
         ("<key><fifths>1</fifths></key>", r"\key g \major"),
         (
@@ -1489,7 +1489,9 @@ fn signature_changes_precede_graces_at_repeat_starts_and_inside_bars() {
             assert_eq!(text.matches(command).count(), 1);
             if attribute.starts_with("<time>") {
                 assert!(
-                    text.contains(r"} \once \omit Staff.TimeSignature \time 3/4"),
+                    text.contains(
+                        r"} \unset Staff.timeSignature \once \omit Staff.TimeSignature \time 3/4"
+                    ),
                     "{text}"
                 );
                 assert_eq!(text.matches(r"\time 3/4").count(), 1);
@@ -1523,7 +1525,7 @@ fn simultaneous_signatures_use_the_longest_grace_across_staves() {
         let output = convert(&xml, Options::default()).unwrap();
         let text = output.split_whitespace().collect::<Vec<_>>().join(" ");
         assert_eq!(
-            text.matches(r#"\grace { \clef "bass" \key d \major \once \set Staff.timeSignature = 1/4 s1*32768/262144 }"#)
+            text.matches(r#"\grace { \clef "bass" \key d \major \set Staff.timeSignature = 1/4 s1*32768/262144 }"#)
                 .count(),
             2,
             "{text}"
