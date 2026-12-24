@@ -135,6 +135,5 @@ fn plugin_version_is_stable_and_binding_sensitive() {
 #[cfg(target_os = "macos")]
 mod macos;
 
-#[cfg(unix)]
 #[path = "lifecycle.rs"]
 mod lifecycle_tests;

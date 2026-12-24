@@ -103,6 +103,5 @@ fn plugin_files_include_marketplace_skill_and_mcp() {
         .all(|file| file.path.starts_with(integrator.shared_root())));
 }
 
-#[cfg(unix)]
 #[path = "lifecycle.rs"]
 mod lifecycle_tests;

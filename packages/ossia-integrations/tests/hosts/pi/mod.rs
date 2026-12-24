@@ -1,33 +1,34 @@
-#[cfg(unix)]
 use super::*;
-#[cfg(unix)]
 use serde_json::{json, Value};
-#[cfg(unix)]
-use std::fs;
+use std::{collections::BTreeMap, fs};
 
-#[cfg(unix)]
 fn skill_path(ctx: &AgentContext) -> PathBuf {
     ctx.detected.config_root.join("skills/ossia/SKILL.md")
 }
 
-#[cfg(unix)]
 fn read(ctx: &AgentContext) -> Result<Value, serde_json::Error> {
     serde_json::from_slice(&fs::read(config(ctx)).unwrap())
 }
 
-#[cfg(unix)]
 fn server(value: &Value) -> Option<&Value> {
     value["mcpServers"].get("ossia")
 }
-#[cfg(unix)]
-use std::collections::BTreeMap;
 
-#[cfg(unix)]
 fn fixture(root: &std::path::Path) -> (Integrator, DetectedAgent) {
-    use std::os::unix::fs::PermissionsExt;
-    let program = root.join("pi");
-    fs::write(&program, "#!/bin/sh\nif [ \"$1\" = mcp ]; then echo 'pi mcp add reads mcp.json'; else echo 1.3.0; fi\n").unwrap();
-    fs::set_permissions(&program, fs::Permissions::from_mode(0o755)).unwrap();
+    #[cfg(unix)]
+    let program = {
+        use std::os::unix::fs::PermissionsExt;
+        let program = root.join("pi");
+        fs::write(&program, "#!/bin/sh\nif [ \"$1\" = mcp ]; then echo 'pi mcp add reads mcp.json'; else echo 1.3.0; fi\n").unwrap();
+        fs::set_permissions(&program, fs::Permissions::from_mode(0o755)).unwrap();
+        program
+    };
+    #[cfg(windows)]
+    let program = {
+        let path = root.join("Pi Agent.cmd");
+        fs::write(&path, "@echo off\r\necho pi mcp add reads mcp.json\r\n").unwrap();
+        path
+    };
     let paths = HostPaths {
         codex_home: root.join("codex"),
         dsh_home: root.join("dsh"),
@@ -51,7 +52,6 @@ fn fixture(root: &std::path::Path) -> (Integrator, DetectedAgent) {
     };
     (integrator, detected)
 }
-#[cfg(unix)]
 fn make_record(entries: Vec<ManagedEntry>) -> ManagedRecord {
     ManagedRecord {
         management_id: "ossia:pi:default".into(),
@@ -66,7 +66,6 @@ fn make_record(entries: Vec<ManagedEntry>) -> ManagedRecord {
         entries,
     }
 }
-#[cfg(unix)]
 #[test]
 fn lifecycle_preserves_unrelated_configuration_and_checks_ownership() {
     let temp = tempfile::tempdir().unwrap();
@@ -107,7 +106,6 @@ fn lifecycle_preserves_unrelated_configuration_and_checks_ownership() {
     assert!(!skill_path(&ctx).exists());
     Pi.remove(&ctx, &record).unwrap();
 }
-#[cfg(unix)]
 #[test]
 fn empty_config_can_be_read_and_installed() {
     let temp = tempfile::tempdir().unwrap();
@@ -127,7 +125,6 @@ fn empty_config_can_be_read_and_installed() {
         Pi.remove(&ctx, &record).unwrap();
     }
 }
-#[cfg(unix)]
 #[test]
 fn invalid_conflicting_missing_and_unsupported_are_reported() {
     let temp = tempfile::tempdir().unwrap();
@@ -161,6 +158,9 @@ fn invalid_conflicting_missing_and_unsupported_are_reported() {
         AgentState::Conflict
     );
     assert!(Pi.remove(&ctx, &record).is_err());
+    #[cfg(windows)]
+    fs::write(&detected.command, "@echo off\r\necho unsupported\r\n").unwrap();
+    #[cfg(unix)]
     fs::write(&detected.command, "#!/bin/sh\necho unsupported\n").unwrap();
     assert_eq!(
         Pi.status(&ctx, Some(&record)).unwrap().state,
@@ -169,7 +169,6 @@ fn invalid_conflicting_missing_and_unsupported_are_reported() {
     assert!(Pi.install(&ctx, Some(&record), true).is_err());
 }
 
-#[cfg(unix)]
 #[test]
 fn failed_skill_install_restores_the_original_mcp_configuration() {
     let temp = tempfile::tempdir().unwrap();
@@ -187,13 +186,15 @@ fn failed_skill_install_restores_the_original_mcp_configuration() {
     );
 }
 
-#[cfg(unix)]
 #[test]
 fn failed_pi_command_reports_its_diagnostic() {
     let temp = tempfile::tempdir().unwrap();
     let (integrator, detected) = fixture(temp.path());
     fs::write(
         &detected.command,
+        #[cfg(windows)]
+        "@echo off\r\necho node: No such file or directory 1>&2\r\nexit /b 1\r\n",
+        #[cfg(unix)]
         "#!/bin/sh\necho 'env: node: No such file or directory' >&2\nexit 127\n",
     )
     .unwrap();
@@ -283,7 +284,6 @@ fn pi_keeps_original_environment_when_shell_path_does_not_help() {
         .contains("original failure"));
 }
 
-#[cfg(unix)]
 #[test]
 fn sync_restores_only_a_tracked_skill_with_an_intact_server() {
     let tmp = tempfile::tempdir().unwrap();

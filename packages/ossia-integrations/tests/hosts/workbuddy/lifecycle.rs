@@ -1,13 +1,9 @@
 use super::*;
 
 #[cfg(unix)]
-#[test]
-fn install_status_sync_and_remove_round_trip() {
+fn unix_script(root: &Path) -> PathBuf {
     use std::os::unix::fs::PermissionsExt;
-
-    let (root, integrator, mut detected) = fixture();
-    let log = root.path().join("workbuddy.log");
-    let script = root.path().join("fake-workbuddy");
+    let script = root.join("fake-workbuddy");
     fs::write(
         &script,
         r#"#!/bin/sh
@@ -43,6 +39,26 @@ esac
     )
     .unwrap();
     fs::set_permissions(&script, fs::Permissions::from_mode(0o755)).unwrap();
+    script
+}
+
+#[test]
+fn install_status_sync_and_remove_round_trip() {
+    let (root, integrator, mut detected) = fixture();
+    let log = root.path().join("workbuddy.log");
+    #[cfg(windows)]
+    let script = {
+        let path = detected.config_root.join("Test Plugin.cmd");
+        let script = include_str!("../marketplace.cmd");
+        fs::write(
+            &path,
+            script.lines().collect::<Vec<_>>().join("\r\n") + "\r\n",
+        )
+        .unwrap();
+        path
+    };
+    #[cfg(unix)]
+    let script = unix_script(root.path());
     detected.command = script;
     detected.command_args.clear();
     detected.env = BTreeMap::from([
@@ -74,9 +90,10 @@ esac
         },
     };
     let mut entries = adapter.install(&ctx, None, false).unwrap();
-    assert!(entries.iter().any(|entry| entry
-        .path
-        .ends_with("marketplace/.codebuddy-plugin/marketplace.json")));
+    assert!(entries
+        .iter()
+        .any(|entry| Path::new(&entry.path)
+            .ends_with("marketplace/.codebuddy-plugin/marketplace.json")));
     let mut previous_record = managed_record(&ctx, entries.clone());
     let installed = adapter.status(&ctx, Some(&previous_record)).unwrap();
     assert_eq!(installed.state, AgentState::Installed);
@@ -159,7 +176,7 @@ esac
         .collect::<Vec<_>>();
     adapter.remove(&changed_ctx, &previous_record).unwrap();
     assert!(removed.iter().all(|path| !Path::new(path).exists()));
-    let log = fs::read_to_string(log).unwrap();
+    let log = fs::read_to_string(log).unwrap().replace('"', "");
     let add = log
         .lines()
         .find(|line| line.starts_with("plugin marketplace add "))
@@ -169,7 +186,6 @@ esac
     assert!(log.contains("plugin uninstall ossia@ossia-workbuddy --scope user -y"));
 }
 
-#[cfg(unix)]
 fn managed_record(ctx: &AgentContext, entries: Vec<ManagedEntry>) -> ManagedRecord {
     ManagedRecord {
         management_id: format!("ossia:{}:desktop", ctx.detected.config_root.display()),

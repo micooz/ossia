@@ -1,32 +1,21 @@
 use super::*;
-#[cfg(unix)]
 use serde_json::{json, Value};
-#[cfg(unix)]
-use std::fs;
+use std::{collections::BTreeMap, fs};
 
-#[cfg(unix)]
 fn skill_path(ctx: &AgentContext) -> PathBuf {
     ctx.detected.config_root.join("skills/ossia/SKILL.md")
 }
 
-#[cfg(unix)]
 fn read(ctx: &AgentContext) -> Result<Value, serde_json::Error> {
     serde_json::from_slice(&fs::read(config(ctx)).unwrap())
 }
 
-#[cfg(unix)]
 fn server(value: &Value) -> Option<&Value> {
     value["mcpServers"].get("ossia")
 }
-#[cfg(unix)]
-use std::collections::BTreeMap;
 
-#[cfg(unix)]
 fn fixture(root: &std::path::Path) -> (Integrator, DetectedAgent) {
-    use std::os::unix::fs::PermissionsExt;
-    let program = root.join("pi");
-    fs::write(&program, "#!/bin/sh\nif [ \"$1\" = mcp ]; then echo 'pi mcp add reads mcp.json'; else echo 1.3.0; fi\n").unwrap();
-    fs::set_permissions(&program, fs::Permissions::from_mode(0o755)).unwrap();
+    let program = root.join("Antigravity");
     let paths = HostPaths {
         codex_home: root.join("codex"),
         dsh_home: root.join("dsh"),
@@ -44,13 +33,12 @@ fn fixture(root: &std::path::Path) -> (Integrator, DetectedAgent) {
         command: program,
         command_args: vec![],
         version: "1.3.0".into(),
-        config_root: root.join("pi-agent"),
+        config_root: root.join(".gemini/config"),
         profile: "default",
         env: BTreeMap::new(),
     };
     (integrator, detected)
 }
-#[cfg(unix)]
 fn make_record(entries: Vec<ManagedEntry>) -> ManagedRecord {
     ManagedRecord {
         management_id: "ossia:antigravity:default".into(),
@@ -65,7 +53,6 @@ fn make_record(entries: Vec<ManagedEntry>) -> ManagedRecord {
         entries,
     }
 }
-#[cfg(unix)]
 #[test]
 fn lifecycle_preserves_unrelated_configuration_and_checks_ownership() {
     let adapter = Antigravity::default();
@@ -110,7 +97,6 @@ fn lifecycle_preserves_unrelated_configuration_and_checks_ownership() {
     assert!(!skill_path(&ctx).exists());
     adapter.remove(&ctx, &record).unwrap();
 }
-#[cfg(unix)]
 #[test]
 fn empty_config_can_be_read_and_installed() {
     let adapter = Antigravity::default();
@@ -145,7 +131,6 @@ fn empty_config_can_be_read_and_installed() {
         adapter.remove(&ctx, &record).unwrap();
     }
 }
-#[cfg(unix)]
 #[test]
 fn invalid_conflicting_and_missing_are_reported() {
     let adapter = Antigravity::default();
@@ -185,7 +170,6 @@ fn invalid_conflicting_and_missing_are_reported() {
     assert!(adapter.remove(&ctx, &record).is_err());
 }
 
-#[cfg(unix)]
 #[test]
 fn failed_skill_install_restores_the_original_mcp_configuration() {
     let adapter = Antigravity::default();
