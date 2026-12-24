@@ -14,6 +14,11 @@ and pushes to `main`. Avoid `[skip ci]` on a release commit. The release
 requires the latest `Check` run triggered by a push to `main` for that exact
 commit to pass. A pull request check alone cannot satisfy this requirement.
 
+The [Warm release cache workflow](../.github/workflows/cache-release.yml)
+runs independently on `main` when a Cargo lockfile or the workflow changes.
+Run it manually on `main` to refresh missing caches. Releases can proceed
+without waiting for it and build dependencies on a cache miss.
+
 ## Tag format
 
 Use annotated tags in one of these forms:

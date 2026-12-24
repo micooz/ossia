@@ -1,0 +1,71 @@
+name: Warm release cache
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '**/Cargo.lock'
+      - .github/workflows/cache-release.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cache-release-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  cache-release:
+    if: github.ref == 'refs/heads/main'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: macos-arm64
+            os: macos-latest
+            target: aarch64-apple-darwin
+          - name: macos-x86_64
+            os: macos-15-intel
+            target: x86_64-apple-darwin
+          - name: windows-x86_64
+            os: windows-2022
+            target: x86_64-pc-windows-msvc
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: dtolnay/rust-toolchain@1.92.0
+      - name: Install Rust target
+        run: rustup target add "${{ matrix.target }}"
+      - name: Check release dependency cache
+        id: release-cache
+        uses: actions/cache/restore@v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: ${{ runner.os }}-${{ matrix.target }}-cargo-${{ hashFiles('**/Cargo.lock') }}
+          lookup-only: true
+      - name: Restore and save release dependency cache
+        if: steps.release-cache.outputs.cache-hit != 'true'
+        uses: actions/cache@v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: ${{ runner.os }}-${{ matrix.target }}-cargo-${{ hashFiles('**/Cargo.lock') }}
+      - uses: pnpm/setup@v3.1.2
+        if: steps.release-cache.outputs.cache-hit != 'true'
+        with:
+          version: 12.4.1
+          runtime: node@24
+          cache: true
+          install: false
+      - if: steps.release-cache.outputs.cache-hit != 'true'
+        run: pnpm install --frozen-lockfile
+      - name: Warm release dependencies
+        if: steps.release-cache.outputs.cache-hit != 'true'
+        run: pnpm --filter @ossia/desktop exec tauri build --ci --no-bundle --target "${{ matrix.target }}"
