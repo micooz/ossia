@@ -26,7 +26,7 @@ from structure import compare as compare_structure
 
 sys.path.insert(0, str(ROOT / "benchmarks/pipeline"))
 from metrics import evaluate, read_midi
-from backend import start_backend, stop_backend
+from backend import default_engine, start_backend, stop_backend
 
 sys.path.insert(0, str(ROOT / "benchmarks/cases/musicxml"))
 import roundtrip
@@ -492,7 +492,7 @@ def main():
     parser.add_argument("--cases-manifest", type=Path, default=CASES, help="pinned page cases")
     parser.add_argument("--catalog", type=Path, default=ROOT / "benchmarks/dataset/manifest.json")
     parser.add_argument("--cli", type=Path, default=ROOT / "target/debug/ossia-desktop")
-    parser.add_argument("--engine", type=Path, default=ROOT / "vendor/lilypond/2.26.0-darwin-arm64")
+    parser.add_argument("--engine", type=Path, default=default_engine())
     parser.add_argument("--static", type=Path, default=ROOT / "packages/ui/dist")
     parser.add_argument("--models", type=Path, help="installed model or Audiveris revision directory")
     parser.add_argument("--service", choices=("copisteria", "homr", "audiveris", "custom"), default="copisteria")

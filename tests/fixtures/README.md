@@ -41,7 +41,7 @@ MCP schemas come from `ossia_backend::mcp::tools()`. Run
 ```sh
 cargo test -p ossia-score -p ossia-types
 pnpm check:mcp
-OSSIA_TEST_LILYPOND_ROOT="$PWD/vendor/lilypond/2.26.0-darwin-arm64" \
+OSSIA_TEST_LILYPOND_ROOT="$(node scripts/engine/engine.mjs path)" \
 OSSIA_NATIVE_EVIDENCE="$PWD/target/native-score.json" \
   cargo test -p ossia-engine --test score_native_crosscheck -- --ignored
 ```

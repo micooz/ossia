@@ -18,7 +18,7 @@ def check(converter, root, corpus):
     converter = converter.resolve(strict=True)
     run.check_corpus(corpus)
     source = corpus / 'xmlFiles' / run.ENDING_CASE
-    midi_parser = midi_check.load_parser(root / 'share/lilypond/2.26.0/python/midi.py')
+    midi_parser = midi_check.load_parser(root / f'share/lilypond/{run.LILYPOND_VERSION}/python/midi.py')
     with TemporaryDirectory(prefix='ossia-ending-order-') as temp:
         work = Path(temp)
         score = ET.parse(source)

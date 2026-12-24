@@ -9,7 +9,7 @@ cargo build -p ossia-desktop --no-default-features
 mkdir -p .bench/public/summaries/cases/musicxml/report
 python3 benchmarks/cases/musicxml/run.py \
   --desktop target/debug/ossia-desktop \
-  --lilypond-bin vendor/lilypond/2.26.0-darwin-arm64/bin \
+  --lilypond-bin "$(node scripts/engine/engine.mjs path)/bin" \
   --output .bench/musicxml-comparison.json \
   --report .bench/public/summaries/cases/musicxml/report/converter-fixtures.json --check
 ```
@@ -30,7 +30,7 @@ files with the same reference and keep the detailed results local.
 out="$(mktemp -d "$PWD/.bench/musicxml-bars.XXXXXXXX")"
 python3 benchmarks/cases/musicxml/run.py \
   --desktop target/debug/ossia-desktop \
-  --lilypond-bin vendor/lilypond/2.26.0-darwin-arm64/bin \
+  --lilypond-bin "$(node scripts/engine/engine.mjs path)/bin" \
   --only-inputs --reference original.musicxml \
   --output "$out/result.json" recognized.musicxml
 ```
@@ -62,7 +62,7 @@ out="$(mktemp -d "$PWD/.bench/musicxml-selection.XXXXXXXX")"
 score=packages/ossia-musicxml2ly/tests/fixtures/cross-staff-tuplet.musicxml
 python3 benchmarks/cases/musicxml/run.py \
   --desktop target/debug/ossia-desktop \
-  --lilypond-bin vendor/lilypond/2.26.0-darwin-arm64/bin \
+  --lilypond-bin "$(node scripts/engine/engine.mjs path)/bin" \
   --only-inputs --converter ossia --playback-fixture target/debug/playback-fixture \
   --output "$out/result.json" "$score"
 ```
@@ -95,7 +95,7 @@ cargo build --no-default-features -p ossia-desktop -p ossia-engine \
 python3 benchmarks/cases/musicxml/check_staccato.py \
   --desktop target/debug/ossia-desktop \
   --playback-fixture target/debug/playback-fixture \
-  --lilypond-bin vendor/lilypond/2.26.0-darwin-arm64/bin
+  --lilypond-bin "$(node scripts/engine/engine.mjs path)/bin"
 ```
 
 The [check](check_staccato.py) renders two generated scores. One exercises
@@ -124,7 +124,7 @@ an unfolded repeat in MIDI:
 ```sh
 python3 benchmarks/cases/musicxml/check_playback.py \
   --desktop target/debug/ossia-desktop \
-  --lilypond-bin vendor/lilypond/2.26.0-darwin-arm64/bin
+  --lilypond-bin "$(node scripts/engine/engine.mjs path)/bin"
 ```
 
 The repeat check explicitly unfolds the MIDI. For folded MIDI, Ossia expands

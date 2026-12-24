@@ -64,7 +64,7 @@ On macOS arm64, run the fixtures with the bundled engine.
 
 ```sh
 python3 benchmarks/cases/midi/run.py --desktop target/debug/ossia-desktop \
-  --engine-root vendor/lilypond/2.26.0-darwin-arm64 --output .bench/midi-notation-run
+  --engine-root "$(node scripts/engine/engine.mjs path)" --output .bench/midi-notation-run
 ```
 
 Use a new output directory. Supply `--beat-model-dir` for Beat This! and

@@ -7,7 +7,7 @@ an isolated backend using the MIDI grid.
 
 ```sh
 OSSIA_TEST_EXECUTABLE="$PWD/target/debug/ossia-desktop" \
-OSSIA_TEST_LILYPOND_ROOT="$PWD/vendor/lilypond/2.26.0-darwin-arm64" \
+OSSIA_TEST_LILYPOND_ROOT="$(node scripts/engine/engine.mjs path)" \
   cargo test -p ossia-backend --test native_runtime \
   midi_import_exports_score_and_preserves_playback_events -- --ignored
 ```

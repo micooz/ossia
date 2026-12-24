@@ -86,7 +86,7 @@ separate results; rendering success is not a fidelity score.
 ### Cross-staff and cross-voice slurs
 
 To check cross-staff and cross-voice slurs, including MIDI and note mapping,
-set `OSSIA_TEST_LILYPOND_ROOT` to the installed LilyPond 2.26.0 directory and
+set `OSSIA_TEST_LILYPOND_ROOT` to the installed LilyPond directory printed by `node scripts/engine/engine.mjs path` and
 run:
 
 ```sh
@@ -99,7 +99,7 @@ resolved locally to enable offline schema validation with `xmllint`.
 ## Instruments and drum kits
 
 Run `pnpm build:backend` and set `OSSIA_TEST_LILYPOND_ROOT` to the installed
-LilyPond 2.26.0 directory and `OSSIA_TEST_EXECUTABLE` to the absolute path of
+LilyPond directory printed by `node scripts/engine/engine.mjs path` and `OSSIA_TEST_EXECUTABLE` to the absolute path of
 the debug desktop binary. Use the same patched engine as the app.
 
 ```sh

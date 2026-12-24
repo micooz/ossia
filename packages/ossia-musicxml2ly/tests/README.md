@@ -14,8 +14,8 @@ The test files mirror `src/`. To focus on one module, append a filter such as
 
 ## Unpitched instruments
 
-LilyPond 2.26.0's `musicxml2ly` uses display positions for unpitched notes
-and loses their playback keys. The [import patch](../../../vendor/patches/lilypond-2.26.0-drum-kit.patch)
+Upstream `musicxml2ly` uses display positions for unpitched notes
+and loses their playback keys. The [drum kit patch](../../../vendor/patches/)
 resolves instrument references before writing LilyPond. A staff position
 alone cannot distinguish sounds that share it. On upgrade, run the tests
 below without the patch first. Remove it when the upstream converter preserves
@@ -27,7 +27,7 @@ After changing the shared aliases, regenerate the hunk from the repository root.
 
 ```sh
 OSSIA_UPDATE_UNPITCHED=1 cargo test --locked -p ossia-engine --lib musicxml2ly_catalog_matches_shared_sounds
-shasum -a 256 vendor/patches/lilypond-2.26.0-drum-kit.patch
+shasum -a 256 vendor/patches/lilypond-*-drum-kit.patch
 ```
 
 Update the patch SHA-256, recipe revision and target build IDs in
@@ -53,7 +53,7 @@ pixel-perfect engraving. The fetch script checks it out into the ignored
 `tests/corpus` directory.
 
 The runner compares the standalone Ossia converter and `musicxml2ly` using
-the same inputs and the same LilyPond 2.26.0 archive from
+the same inputs and the same LilyPond archive from
 `vendor/ENGINE.lock`. All **185** inputs (184 MusicXML files and one MXL) run,
 including intentionally unusual or malformed fixtures. The MXL container is
 unpacked to its root MusicXML to isolate conversion rather than test the
@@ -64,13 +64,13 @@ additional playback and Ossia-specific engraving-event assertions.
 ### Run locally
 
 Run from the Ossia repository root. Use the installed `bin/lilypond` and
-`bin/musicxml2ly` from the full LilyPond 2.26.0 archive (not isolated binaries).
+`bin/musicxml2ly` from the full LilyPond archive (not isolated binaries).
 
 ```sh
 python3 packages/ossia-musicxml2ly/tests/fetch.py
 cargo build --locked -p ossia-musicxml2ly
 PYTHONDONTWRITEBYTECODE=1 python3 packages/ossia-musicxml2ly/tests/run.py \
-  --lilypond-root /path/to/lilypond-2.26.0 \
+  --lilypond-root "$(node scripts/engine/engine.mjs path)" \
   --converter target/debug/ossia-musicxml2ly \
   --output /tmp/ossia-musicxml-results
 ```
@@ -121,10 +121,10 @@ failure, update its baseline entry as part of the fix to prevent backsliding.
 
 ### Reference results
 
-| Converter            | Conversion | Engraving | Scoped MIDI |
-| -------------------- | ---------: | --------: | ----------: |
-| `musicxml2ly` 2.26.0 |    185/185 |   185/185 |       25/25 |
-| Ossia converter      |    185/185 |   185/185 |       25/25 |
+| Converter       | Conversion | Engraving | Scoped MIDI |
+| --------------- | ---------: | --------: | ----------: |
+| `musicxml2ly`   |    185/185 |   185/185 |       25/25 |
+| Ossia converter |    185/185 |   185/185 |       25/25 |
 
 The runner also checks free-meter timing, chord names, a fret diagram,
 and open repeat barlines. The corpus cross-voice slur case is also checked

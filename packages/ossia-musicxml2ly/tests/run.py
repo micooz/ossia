@@ -18,7 +18,7 @@ import midi_check
 
 CORPUS_REV = "0618bdee1bfcb965ffdd9f4e52271c909d744fd1"
 CASE_COUNT = 185
-LILYPOND_VERSION = "2.26.0"
+LILYPOND_VERSION = json.loads((Path(__file__).resolve().parents[3] / "vendor/ENGINE.lock").read_text())["version"]
 BASELINE = Path(__file__).with_name("baseline.json")
 ENGRAVING = ("conversion_failed", "render_failed", "rendered")
 SEMANTICS = ("unavailable", "mismatch", "matched")

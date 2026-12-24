@@ -279,7 +279,10 @@ jobs:
           install: false
       - run: pnpm install --frozen-lockfile
       - name: Install locked engine
-        run: pnpm engine:install
+        run: |
+          pnpm engine:install
+          engine_root=$(node scripts/engine/engine.mjs path)
+          echo "OSSIA_TEST_LILYPOND_ROOT=$engine_root" >> "$GITHUB_ENV"
       - name: Verify Jianpu fixtures
         run: pnpm verify:jianpu
       - name: Verify MusicXML export
@@ -289,8 +292,6 @@ jobs:
           cargo test -p ossia-convert-ly --test differential official_rules -- --ignored
           cargo test -p ossia-engine --test native_engine native_convert_ly -- --ignored
           cargo test -p ossia-library --test native_library native_import -- --ignored --test-threads=1
-        env:
-          OSSIA_TEST_LILYPOND_ROOT: ${{ github.workspace }}/vendor/lilypond/2.26.0-linux-x86_64
       - name: Verify native compilation, repeats and long-score selection
         run: |
           cargo test -p ossia-engine --lib compile::tests:: -- --ignored --test-threads=1
@@ -299,25 +300,18 @@ jobs:
             native_ossia_converter_lyrics_render_and_measures_are_locatable
           cargo test -p ossia-engine --test native_selection -- --ignored --exact \
             long_score_preserves_dot_and_accidental_owners_across_pages
-        env:
-          OSSIA_TEST_LILYPOND_ROOT: ${{ github.workspace }}/vendor/lilypond/2.26.0-linux-x86_64
       - name: Verify native playback ornaments
         run: cargo test -p ossia-engine --test native_playback_ornaments -- --ignored --test-threads=1
-        env:
-          OSSIA_TEST_LILYPOND_ROOT: ${{ github.workspace }}/vendor/lilypond/2.26.0-linux-x86_64
       - name: Verify instrument playback, examples and conversion
         run: |
           cargo test -p ossia-engine --test native_drums -- --ignored --test-threads=1
           cargo test -p ossia-engine -p ossia-backend --lib -- --ignored drum native_gm_ensemble --test-threads=1
-        env:
-          OSSIA_TEST_LILYPOND_ROOT: ${{ github.workspace }}/vendor/lilypond/2.26.0-linux-x86_64
       - name: Build backend for conversion checks
         run: pnpm build:backend
       - name: Verify MIDI import and playback
         run: cargo test -p ossia-backend --test native_runtime midi_import_exports_score_and_preserves_playback_events -- --ignored
         env:
           OSSIA_TEST_EXECUTABLE: ${{ github.workspace }}/target/debug/ossia-desktop
-          OSSIA_TEST_LILYPOND_ROOT: ${{ github.workspace }}/vendor/lilypond/2.26.0-linux-x86_64
       - name: Verify MusicXML converter corpus
         id: musicxml-corpus
         env:
@@ -333,7 +327,7 @@ jobs:
           python3 packages/ossia-musicxml2ly/tests/fetch.py
           python3 packages/ossia-musicxml2ly/tests/run.py \
             --converter target/debug/ossia-musicxml2ly \
-            --lilypond-root vendor/lilypond/2.26.0-linux-x86_64 \
+            --lilypond-root "$OSSIA_TEST_LILYPOND_ROOT" \
             --output "$RUNNER_TEMP/musicxml-corpus"
       - name: Upload MusicXML regression report and logs
         if: failure() && steps.musicxml-corpus.outcome == 'failure'

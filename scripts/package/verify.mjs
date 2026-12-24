@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 
+import { readLock } from '../engine/engine.mjs';
 import {
   APP_BUNDLE,
   APP_VERSION,
@@ -171,7 +172,7 @@ export function inspectPayload(root) {
     'engine/resources.json',
     'ui/index.html',
     'ui/audio/manifest.json',
-    'docs/lilypond/2.26.0/manifest.json',
+    `docs/lilypond/${readLock().version}/manifest.json`,
   ]) {
     if (!fs.existsSync(path.join(resources, relative))) {
       throw new Error(`packaged resources are missing ${relative} under ${resources}`);

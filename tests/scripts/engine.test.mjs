@@ -39,6 +39,13 @@ test('engine lock declares actual launchers', () => {
   const lock = parseLock(
     fs.readFileSync(new URL('../../vendor/ENGINE.lock', import.meta.url), 'utf8'),
   );
+  const docs = JSON.parse(
+    fs.readFileSync(new URL('../../vendor/DOCS.lock', import.meta.url), 'utf8'),
+  );
+  assert.equal(lock.version, docs.version);
+  for (const version of ['2.27', '../engine', null]) {
+    assert.throws(() => parseLock(JSON.stringify({ ...lock, version })));
+  }
   assert.equal(Object.keys(lock.targets).length, 4);
   for (const target of Object.values(lock.targets)) {
     assert.deepEqual(Object.keys(target.tools).sort(), ['lilypond', 'musicxml2ly']);
@@ -123,7 +130,7 @@ test('preparation applies the locked patch before inventory and preserves the ol
     execFileSync('tar', ['-czf', archive, '-C', root, 'upstream']);
     const lock = {
       schemaVersion: 1,
-      version: '2.26.0',
+      version: '9.8.7',
       patches: [{ file: 'patches/fixture.patch', sha256: sha256(patch) }],
       targets: {
         'mingw-x86_64': {

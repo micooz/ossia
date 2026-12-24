@@ -1,7 +1,14 @@
 """Run an isolated benchmark backend as an owned process."""
+import json
 from pathlib import Path
 import subprocess
 import time
+
+
+def default_engine():
+    vendor = Path(__file__).resolve().parents[2] / 'vendor'
+    version = json.loads((vendor / 'ENGINE.lock').read_text(encoding='utf-8'))['version']
+    return vendor / 'lilypond' / f'{version}-darwin-arm64'
 
 
 def terminate(process):

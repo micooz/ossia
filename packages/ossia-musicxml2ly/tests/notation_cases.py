@@ -15,7 +15,7 @@ import run
 
 
 def check(converter, lilypond_root, corpus):
-    parser = midi_check.load_parser(lilypond_root / 'share/lilypond/2.26.0/python/midi.py')
+    parser = midi_check.load_parser(lilypond_root / f'share/lilypond/{run.LILYPOND_VERSION}/python/midi.py')
     check_parallel_cursors(converter, lilypond_root, parser)
     check_short_part(converter, lilypond_root, parser)
     check_notation(converter, lilypond_root, corpus)

@@ -1,6 +1,10 @@
 # Native engine resources
 
-`ENGINE.lock` is a versioned JSON lock shared by the Rust engine and the Node development installer. Runtime code does not download, unpack or repair resources. LilyPond and musicxml2ly are fixed at 2.26.0. Ossia migrates LilyPond in memory with ossia-convert-ly. The upstream convert-ly script remains in the distribution for differential testing.
+`ENGINE.lock` is a versioned JSON lock shared by the Rust engine and the Node development installer. Runtime code does not download, unpack or repair resources. Ossia migrates LilyPond in memory with ossia-convert-ly. The upstream convert-ly script remains in the distribution for differential testing.
+
+## Upgrading LilyPond
+
+Update [ENGINE.lock](ENGINE.lock) and [DOCS.lock](DOCS.lock) together. Verify each target archive and review the patches and their hashes. Keep the [migration target](../packages/ossia-convert-ly/src/lib.rs), rules, fixtures and attribution in sync with upstream. Run the [differential tests](../packages/ossia-convert-ly/README.md#testing) and review [MusicXML corpus results](../packages/ossia-musicxml2ly/tests/README.md) before updating the baseline.
 
 ## Release targets
 
@@ -17,4 +21,4 @@ The engine retains the upstream Python 3.14.3, Guile modules, Ghostscript, stand
 
 `resources.json` records the build/target/archive identity and every immutable regular file's size, digest and executable flag. Installer preparation preserves archive permissions and repairs Guile `.go` mtimes in the writable staging tree. Bytecode caches are excluded and runtime bytecode generation is disabled. Finish preparation before signing; verification does not change installed files. Resource inventories are local integrity metadata, not a substitute for package signatures.
 
-Sources: [official downloads](https://lilypond.org/download.html), [v2.26.0 native packaging](https://github.com/lilypond/lilypond/tree/v2.26.0/release/binaries), [upstream build requirements](https://lilypond.org/doc/v2.26/Documentation/contributor/requirements-for-compiling-lilypond).
+Sources: [official downloads](https://lilypond.org/download.html), [native packaging](https://github.com/lilypond/lilypond/tree/master/release/binaries), [upstream build requirements](https://lilypond.org/doc/v2.27/Documentation/contributor/requirements-for-compiling-lilypond).

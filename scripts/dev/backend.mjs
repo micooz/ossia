@@ -11,15 +11,16 @@ import { rustcDevEnvironment } from './rustc-wrapper.mjs';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const executable = path.join(root, 'target/debug', windows ? 'ossia-desktop.exe' : 'ossia-desktop');
 const tempRoot = windows ? fs.mkdtempSync(path.join(os.tmpdir(), 'ossia-backend-dev-')) : null;
+const { roots, lock } = candidateRoots(root);
 const backendArgs = [
   '--home',
   path.join(root, '.ossia'),
   '--port',
   '3211',
   '--engine-root',
-  candidateRoots(root).roots[0].dir,
+  roots[0].dir,
   '--docs-root',
-  path.join(root, 'vendor/docs/lilypond/2.26.0'),
+  path.join(root, 'vendor/docs/lilypond', lock.version),
   '--static-dir',
   path.join(root, 'packages/ui/dist'),
   '--dev-origin',

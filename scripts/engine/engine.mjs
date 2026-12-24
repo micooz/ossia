@@ -21,7 +21,8 @@ export function parseLock(text) {
   const lock = JSON.parse(text);
   if (
     lock.schemaVersion !== 1 ||
-    lock.version !== '2.26.0' ||
+    typeof lock.version !== 'string' ||
+    !/^\d+\.\d+\.\d+$/.test(lock.version) ||
     !lock.targets ||
     !Array.isArray(lock.patches)
   )
@@ -186,11 +187,11 @@ export function verifyTree(dir, lock, native = true) {
         timeout: 30000,
         stdio: ['ignore', 'pipe', 'pipe'],
       });
-      if (!/\b2\.26\.0(?:\s|$)/.test(output)) throw new Error('wrong engine tool version');
+      if (!output.split(/\s+/).includes(lock.version)) throw new Error('wrong engine tool version');
     }
     fs.writeFileSync(
       path.join(scratch, 'score.ly'),
-      '\\version "2.26.0"\n\\score { { c\'1 } \\layout {} }\n',
+      `\\version "${lock.version}"\n\\score { { c'1 } \\layout {} }\n`,
     );
     const [program, prefix] = command(dir, lock.tools.lilypond);
     execFileSync(program, [...prefix, '--svg', '-o', 'score', 'score.ly'], {

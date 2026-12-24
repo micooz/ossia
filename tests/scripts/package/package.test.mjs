@@ -101,9 +101,13 @@ test('packaging cannot bypass source consistency checks', async () => {
 test('the package overlay disables the second UI build and keeps browser resources', () => {
   const stage = temporaryRoot();
   try {
-    const { file } = packageOverlay(stage, 'darwin-arm64', { version: '2.26.0' });
+    const { file } = packageOverlay(stage, 'darwin-arm64', { version: '9.8.7' });
     const config = JSON.parse(fs.readFileSync(file, 'utf8'));
     assert.equal(config.build?.beforeBuildCommand, null);
+    assert.equal(
+      config.bundle.resources[path.resolve('vendor/docs/lilypond/9.8.7') + path.sep],
+      'docs/lilypond/9.8.7',
+    );
     assert.equal(
       config.bundle.resources[path.resolve('packages/ui/dist-browser') + path.sep],
       'ui',

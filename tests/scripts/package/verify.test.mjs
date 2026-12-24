@@ -5,6 +5,7 @@ import path from 'node:path';
 
 import { test } from 'vite-plus/test';
 
+import { readLock } from '../../../scripts/engine/engine.mjs';
 import { APP_VERSION, BUILD_STAMP, setBuildVersion } from '../../../scripts/package/common.mjs';
 import {
   inspectPayload,
@@ -31,8 +32,9 @@ function writePayload(root, executable) {
   );
   fs.writeFileSync(path.join(root, 'ui/audio/test.ogg'), 'sample');
   fs.writeFileSync(path.join(root, 'ui/audio/test.mp3'), 'sample');
-  fs.mkdirSync(path.join(root, 'docs/lilypond/2.26.0'), { recursive: true });
-  fs.writeFileSync(path.join(root, 'docs/lilypond/2.26.0/manifest.json'), '{}');
+  const docs = path.join(root, 'docs/lilypond', readLock().version);
+  fs.mkdirSync(docs, { recursive: true });
+  fs.writeFileSync(path.join(docs, 'manifest.json'), '{}');
   fs.mkdirSync(path.dirname(executable), { recursive: true });
   fs.writeFileSync(executable, '');
   fs.chmodSync(executable, 0o755);

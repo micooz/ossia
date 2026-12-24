@@ -20,7 +20,7 @@ DEFAULT_CONVERTER = "ossia"
 sys.path.insert(0, str(PIPELINE))
 from metrics import compare_pedal, evaluate, guitar_ledger_estimate, notation_complexity, pitch_retention, read_midi, read_score_midi
 from audio_metrics import notation_timing, evaluate_pedal, evaluate_pianovam_labels, evaluate_seconds, read_seconds
-from backend import start_backend, stop_backend
+from backend import default_engine, start_backend, stop_backend
 import quality
 
 
@@ -337,7 +337,7 @@ def main():
     parser.add_argument("--data-dir", type=Path, required=True)
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--cli", type=Path, default=ROOT / "target/debug/ossia-desktop")
-    parser.add_argument("--engine", type=Path, default=ROOT / "vendor/lilypond/2.26.0-darwin-arm64")
+    parser.add_argument("--engine", type=Path, default=default_engine())
     parser.add_argument("--static", type=Path, default=ROOT / "packages/ui/dist")
     parser.add_argument("--port", type=int, default=18628)
     parser.add_argument("--beat-model-dir", type=Path, help="installed Beat This! revision directory")

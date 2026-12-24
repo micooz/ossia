@@ -8,6 +8,7 @@ import { detachedChild, stopProcessTree, windows } from '../../../scripts/shared
 
 const desktop = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const root = path.resolve(desktop, '../..');
+const { roots, lock } = candidateRoots(root);
 const child = spawn(
   path.join(desktop, 'node_modules/.bin', windows ? 'tauri.cmd' : 'tauri'),
   [
@@ -21,9 +22,9 @@ const child = spawn(
     '--port',
     '3211',
     '--engine-root',
-    candidateRoots(root).roots[0].dir,
+    roots[0].dir,
     '--docs-root',
-    path.join(root, 'vendor/docs/lilypond/2.26.0'),
+    path.join(root, 'vendor/docs/lilypond', lock.version),
     '--static-dir',
     path.join(root, 'packages/ui/dist'),
     '--dev-origin',

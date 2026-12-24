@@ -6,7 +6,7 @@ from pathlib import Path
 
 from compare import load_run
 from summarize import write_report
-from run import CASES, ROOT, digest, evaluate, inputs, page_numbers, read_midi, reference_playback
+from run import CASES, ROOT, default_engine, digest, evaluate, inputs, page_numbers, read_midi, reference_playback
 
 
 def rescore(report, raw_runs, case_manifest, catalog_path, data, engine, artifacts):
@@ -81,7 +81,7 @@ def main():
     parser.add_argument("--cases-manifest", type=Path, default=CASES)
     parser.add_argument("--catalog", type=Path, default=ROOT / "benchmarks/dataset/manifest.json")
     parser.add_argument("--data", type=Path, default=ROOT / "benchmarks/dataset/data")
-    parser.add_argument("--engine", type=Path, default=ROOT / "vendor/lilypond/2.26.0-darwin-arm64")
+    parser.add_argument("--engine", type=Path, default=default_engine())
     parser.add_argument("--artifacts", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()

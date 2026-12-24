@@ -313,9 +313,8 @@ export function materials(stage, target, entry) {
   const engineLock = JSON.parse(fs.readFileSync(path.join(ROOT, 'vendor/ENGINE.lock'), 'utf8'));
   const engineSource = engineLock.targets[target]?.source ?? null;
   const documentation = JSON.parse(fs.readFileSync(path.join(ROOT, 'vendor/DOCS.lock'), 'utf8'));
-  const docsManifest = JSON.parse(
-    fs.readFileSync(path.join(ROOT, 'vendor/docs/lilypond/2.26.0/manifest.json'), 'utf8'),
-  );
+  const docsRoot = path.join(ROOT, 'vendor/docs/lilypond', entry.version);
+  const docsManifest = JSON.parse(fs.readFileSync(path.join(docsRoot, 'manifest.json'), 'utf8'));
   if (
     documentation.version !== entry.version ||
     docsManifest.archiveSha256 !== documentation.sha256
@@ -323,11 +322,8 @@ export function materials(stage, target, entry) {
     throw new Error('documentation does not match the packaged engine');
   const docsLicenses = path.join(licenses, 'documentation');
   fs.mkdirSync(docsLicenses, { recursive: true });
-  for (const file of fs.readdirSync(path.join(ROOT, 'vendor/docs/lilypond/2.26.0/notices')))
-    fs.copyFileSync(
-      path.join(ROOT, 'vendor/docs/lilypond/2.26.0/notices', file),
-      path.join(docsLicenses, file),
-    );
+  for (const file of fs.readdirSync(path.join(docsRoot, 'notices')))
+    fs.copyFileSync(path.join(docsRoot, 'notices', file), path.join(docsLicenses, file));
   const commit = run('git', ['rev-parse', 'HEAD']).trim();
   const audio = path.join(ROOT, 'packages/ui/public/audio');
   const manifest = {
@@ -353,7 +349,7 @@ export function materials(stage, target, entry) {
     rustDependencies: rust,
     npmDependencies: npm,
     sourceReferences: [
-      'LilyPond 2.26.0 engine archives are referenced by checksum in vendor/ENGINE.lock.',
+      `LilyPond ${entry.version} engine archives are referenced by checksum in vendor/ENGINE.lock.`,
       'The locked LilyPond patches are included under licenses/engine/ossia-patches/.',
       'Rust registry sources are identified by cargo metadata and copied license files where available.',
       'The MusicXML converter includes code derived from music21-rs and music21; their licenses are included with the converter.',

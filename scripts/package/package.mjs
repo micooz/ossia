@@ -33,6 +33,7 @@ function buildUI() {
 export function packageOverlay(stage, target, entry) {
   const spec = specFor(target);
   const engine = path.join(ROOT, 'vendor/lilypond', `${entry.version}-${target}`);
+  const docs = `docs/lilypond/${entry.version}`;
   const ui = path.join(ROOT, 'packages/ui/dist-browser');
   const licenses = path.join(stage, 'materials/licenses');
   const config = {
@@ -42,7 +43,7 @@ export function packageOverlay(stage, target, entry) {
       resources: {
         [`${engine}${path.sep}`]: 'engine',
         [`${ui}${path.sep}`]: 'ui',
-        [`${path.join(ROOT, 'vendor/docs/lilypond/2.26.0')}${path.sep}`]: 'docs/lilypond/2.26.0',
+        [`${path.join(ROOT, 'vendor', docs)}${path.sep}`]: docs,
         [`${licenses}${path.sep}`]: 'licenses',
       },
     },

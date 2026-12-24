@@ -15,6 +15,9 @@ import tempfile
 import time
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / 'benchmarks/pipeline'))
+from backend import default_engine
+
 TERMINAL = {'ok', 'error'}
 
 
@@ -324,7 +327,7 @@ def main():
     import profiles
     profiles.add_arguments(p)
     p.add_argument('--models', type=Path, default=ROOT / '.ossia/models')
-    p.add_argument('--engine', type=Path, default=ROOT / 'vendor/lilypond/2.26.0-darwin-arm64')
+    p.add_argument('--engine', type=Path, default=default_engine())
     p.add_argument('--static', type=Path, default=ROOT / 'packages/ui/dist')
     p.add_argument('--port', type=int, default=18840)
     args = p.parse_args()
