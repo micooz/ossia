@@ -394,17 +394,12 @@ test('conflicting DSH integration is overwritten when its chip is clicked', asyn
 
 test('Agent paths hide Windows verbatim prefixes', async ({ page }) => {
   await mockManagement(page, {
-    agentPaths: {
-      codex:
-        '\\\\?\\E:\\Projects\\ossia\\.ossia\\integrations\\hosts\\codex\\marketplace\\plugins\\ossia',
-    },
+    codexConfigPath: '\\\\?\\E:\\Users\\example\\.codex\\config.toml',
   });
   await page.goto('/main.html');
 
   const detail = page.locator('.agent-detail').filter({ hasText: 'Codex' });
-  await expect(detail.locator('code').nth(1)).toHaveText(
-    'E:\\Projects\\ossia\\.ossia\\integrations\\hosts\\codex\\marketplace\\plugins\\ossia',
-  );
+  await expect(detail.locator('code')).toHaveText('E:\\Users\\example\\.codex\\config.toml');
   await expect(detail).not.toContainText('\\\\?\\');
 });
 
@@ -431,8 +426,8 @@ test('multiple WorkBuddy installs render and toggle independently', async ({ pag
   await releaseAgentChange(page);
   await expect(page.locator('.agent-detail').filter({ hasText: 'WorkBuddy' })).toHaveCount(1);
   await expect(
-    page.locator('.agent-detail').filter({ hasText: 'WorkBuddy' }).locator('code').first(),
-  ).toHaveText('/Users/example/.workbuddy');
+    page.locator('.agent-detail').filter({ hasText: 'WorkBuddy' }).locator('code'),
+  ).toHaveText('/Users/example/.workbuddy/plugins/installed_plugins.json');
   await expect(page.getByRole('button', { name: /移除 WorkBuddy · .*插件/ })).toHaveCount(1);
   await expect(page.locator('.agent-detail').filter({ hasText: 'WorkBuddy' })).toContainText(
     '首次使用前请在连接器中信任 Ossia MCP',

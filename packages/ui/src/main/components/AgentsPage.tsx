@@ -65,9 +65,12 @@ export function AgentsPage({
       notice.kind === 'restart-session' ? { agent: notice.agent } : {},
     );
   }
+  function instanceLabel(agent: AgentIntegration) {
+    return displayPath(agent.configRoot).split(/[\\/]/).pop() || agent.id;
+  }
   function instanceName(agent: AgentIntegration) {
     return list.some((item) => item.id !== agent.id && item.name === agent.name)
-      ? `${agent.name} · ${displayPath(agent.configRoot)}`
+      ? `${agent.name} · ${instanceLabel(agent)}`
       : agent.name;
   }
   const groups = new Map<string, AgentIntegration[]>();
@@ -85,8 +88,7 @@ export function AgentsPage({
     const conflict = !agent.pendingRemoval && agent.state === 'conflict';
     const status = agent.pendingRemoval ? t('agentRemovalPending') : t(stateKeys[agent.state]);
     const instanceTitle = instanceName(agent);
-    const directory = displayPath(agent.configRoot).split(/[\\/]/).pop();
-    const label = grouped ? directory || agent.id : agent.name;
+    const label = grouped ? instanceLabel(agent) : agent.name;
     const actionName = grouped ? instanceTitle : agent.name;
     const chip = (
       <button
@@ -386,18 +388,6 @@ export function AgentsPage({
                             ? 'Skill'
                             : 'MCP'}
                       </dd>
-                      <dt>{t('agentConfigRoot')}</dt>
-                      <dd>
-                        <code>{displayPath(agent.configRoot)}</code>
-                      </dd>
-                      {agent.path && (
-                        <>
-                          <dt>{t('pluginPath')}</dt>
-                          <dd>
-                            <code>{displayPath(agent.path)}</code>
-                          </dd>
-                        </>
-                      )}
                       <dt>{t('targetConfigPath')}</dt>
                       <dd>
                         <code>{displayPath(agent.configPath)}</code>

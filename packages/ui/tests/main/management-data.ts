@@ -40,7 +40,7 @@ export function managementData({
   ossiaOmrUrl = null,
   ossiaOmrTokenMasked = null,
   ossiaOmrCustomTokenMasked = null,
-  agentPaths = {},
+  codexConfigPath = '/Users/example/.codex/config.toml',
 }: {
   pendingRemoval?: boolean;
   claude?: boolean | 'desktop' | 'code';
@@ -79,7 +79,7 @@ export function managementData({
   ossiaOmrUrl?: string | null;
   ossiaOmrTokenMasked?: string | null;
   ossiaOmrCustomTokenMasked?: string | null;
-  agentPaths?: { codex?: string; dsh?: string };
+  codexConfigPath?: string;
 } = {}) {
   const preferences: ManagementPreferences = {
     theme: 'system',
@@ -138,9 +138,9 @@ export function managementData({
     version: '0.167.0',
     executable: '/Applications/ChatGPT.app/Contents/MacOS/codex',
     configRoot: '/Users/example/.codex',
-    configPath: '/Users/example/.codex/config.toml',
+    configPath: codexConfigPath,
     profile: null,
-    path: agentPaths.codex ?? '/project/.ossia/integrations/hosts/codex/marketplace/plugins/ossia',
+    path: '/project/.ossia/integrations/hosts/codex/marketplace/plugins/ossia',
     reloadHint: { kind: 'restart-session', agent: 'Codex' },
     message: null,
     conflicts: [],
@@ -157,7 +157,7 @@ export function managementData({
     configRoot: '/Users/example/.dsh',
     configPath: '/Users/example/.dsh/profiles/desktop/package.json',
     executable: '/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh',
-    path: agentPaths.dsh ?? '/project/.ossia/integrations/hosts/dsh/ossia-dsh-plugin',
+    path: '/project/.ossia/integrations/hosts/dsh/ossia-dsh-plugin',
     profile: 'desktop',
     version: '0.2.2-rc.1',
     reloadHint: { kind: 'restart-session', agent: 'DSH' },

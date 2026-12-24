@@ -400,13 +400,7 @@ test('management shows details and target config paths only for connected agents
   await expect(page.getByText('Agent 版本')).toBeVisible();
   await expect(page.getByText('Profile', { exact: true })).toHaveCount(0);
   await expect(page.getByText('点击以下 Agent 接入或取消接入')).toBeVisible();
-  await expect(page.locator('.agent-detail dt')).toHaveText([
-    'Agent 版本',
-    '接入方式',
-    'Agent 配置目录',
-    '插件位置',
-    '接入目标',
-  ]);
+  await expect(page.locator('.agent-detail dt')).toHaveText(['Agent 版本', '接入方式', '接入目标']);
   for (const width of [800, 1600]) {
     await page.setViewportSize({ width, height: 900 });
     const content = await page.locator('.page-content').boundingBox();
