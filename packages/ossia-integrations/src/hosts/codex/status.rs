@@ -93,7 +93,6 @@ pub(super) fn status(
         state,
         installed,
         enabled,
-        managed,
         path: Some(path_text(&expected_plugin)),
         message,
         conflicts,

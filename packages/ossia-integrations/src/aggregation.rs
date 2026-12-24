@@ -143,7 +143,8 @@ impl registry::ProfileGroup {
             .collect();
         combined.name = display_name(&combined.name, &combined.hosts).into();
         combined.managed = profiles.iter().any(|host| host.managed)
-            || store.enabled_groups.iter().any(|id| id == self.id);
+            || intent::DesiredState::group(self.id, &store.enabled_groups)
+                == intent::DesiredState::Enabled;
         combined.installed = profiles.iter().any(|host| host.installed || host.managed);
         combined.enabled = profiles.iter().all(|host| host.enabled && host.installed)
             && combined.hosts.iter().all(|host| host.error.is_none());

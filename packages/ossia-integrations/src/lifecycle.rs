@@ -1,4 +1,4 @@
-use crate::*;
+use crate::{intent::SyncAction, *};
 
 enum Change {
     Install { overwrite: bool },
@@ -75,7 +75,7 @@ impl Integrator {
         let mut store = record::load(&self.home)?.store;
         store.records.retain(|_, record| record.agent_id != id);
         store.connection_order.retain(|agent_id| agent_id != id);
-        store.enabled_groups.retain(|agent_id| agent_id != id);
+        store.set_group_intent(id, false);
         for adapter in registry::adapters(&self.paths)
             .iter()
             .filter(|adapter| adapter.id() == id)
@@ -111,10 +111,7 @@ impl Integrator {
             };
             let policy = first.client_policy();
             if policy.independent() {
-                store.enabled_groups.retain(|group| group != id);
-                if change.enabled {
-                    store.enabled_groups.push(id.clone());
-                }
+                store.set_group_intent(id, change.enabled);
                 record::write(&self.home, &store)?;
             }
             for adapter in matching {
@@ -208,8 +205,8 @@ impl Integrator {
                 else {
                     continue;
                 };
-                if adapter.client_policy().independent()
-                    && !store.enabled_groups.contains(&current.agent_id)
+                if SyncAction::for_profile(adapter, &store.enabled_groups, Some(current))
+                    != SyncAction::Refresh
                 {
                     continue;
                 }
@@ -239,12 +236,14 @@ impl Integrator {
             // Each enabled group owns independent profiles. A failed profile must not
             // undo other clients or disable retries on subsequent syncs.
             for group in registry::GROUPS {
-                if !store.enabled_groups.iter().any(|id| id == group.id) {
-                    continue;
-                }
                 for adapter in registry::matching(&adapters, group.id) {
                     let management_id = record::management_id(adapter.id(), adapter.profile());
-                    if store.records.contains_key(&management_id) {
+                    if SyncAction::for_profile(
+                        adapter,
+                        &store.enabled_groups,
+                        store.records.get(&management_id),
+                    ) != SyncAction::Connect
+                    {
                         continue;
                     }
                     let Ok(Some(detected)) = adapter.detect_with_env(&self.paths, &environment)

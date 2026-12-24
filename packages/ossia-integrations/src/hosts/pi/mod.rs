@@ -101,7 +101,6 @@ impl AgentAdapter for Pi {
                 state: AgentState::UpdateRequired,
                 installed: false,
                 enabled: false,
-                managed: previous.is_some(),
                 path: None,
                 message: Some(AgentNotice::PiMcpUnsupported),
                 conflicts: vec![],

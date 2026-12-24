@@ -65,7 +65,6 @@ pub(super) fn status(
         state,
         installed,
         enabled: true,
-        managed,
         path: Some(path_text(&expected)),
         message,
         conflicts,

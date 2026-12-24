@@ -57,12 +57,12 @@ impl<'a> AgentContext<'a> {
     }
 }
 
+/// Observed host state. Ownership and intent are resolved outside the adapter.
 #[derive(Debug, Clone)]
 pub(crate) struct AgentInspection {
     pub(crate) state: AgentState,
     pub(crate) installed: bool,
     pub(crate) enabled: bool,
-    pub(crate) managed: bool,
     pub(crate) path: Option<String>,
     pub(crate) message: Option<AgentNotice>,
     pub(crate) conflicts: Vec<AgentConflict>,
@@ -86,7 +86,6 @@ impl AgentInspection {
             state,
             installed,
             enabled: installed,
-            managed,
             path,
             message: None,
             conflicts,

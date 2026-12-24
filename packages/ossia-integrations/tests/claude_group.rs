@@ -110,7 +110,9 @@ elif a[:3] == ['plugin','marketplace','remove']:
  known.unlink(missing_ok=True); installed.unlink(missing_ok=True)
 elif a[:2] == ['plugin','install']:
  p=json.loads(known.read_text())['ossia-claude']['source']['path']; manifest=json.loads((pathlib.Path(p)/'.claude-plugin/marketplace.json').read_text()); version=manifest['plugins'][0]['version']; cache=plugin/'cache'; cache.mkdir(exist_ok=True); installed.write_text(json.dumps([{'id':'ossia@ossia-claude','scope':'user','version':version,'enabled':True,'installPath':str(cache)}]))
-elif a[:2] == ['plugin','uninstall']: installed.unlink(missing_ok=True)
+elif a[:2] == ['plugin','uninstall']:
+ if (root/'block-removal').exists(): sys.exit(1)
+ installed.unlink(missing_ok=True)
 "##).unwrap();
     fs::set_permissions(&cli, fs::Permissions::from_mode(0o755)).unwrap();
     let snapshot = integrator.sync_managed().unwrap();
@@ -187,6 +189,24 @@ elif a[:2] == ['plugin','uninstall']: installed.unlink(missing_ok=True)
             ["enabled"],
         false
     );
+    // The user turns the group off, but the CLI still owns an active plugin.
+    // Neither the missing desktop profile nor the outdated plugin may be synced.
+    installed[0]["enabled"] = true.into();
+    installed[0]["version"] = "old".into();
+    let retained = serde_json::to_vec(&installed).unwrap();
+    fs::write(&list_path, &retained).unwrap();
+    let block = cli_home.join("block-removal");
+    fs::write(&block, "").unwrap();
+    let interrupted = integrator.set_agents(change(false)).unwrap();
+    assert_eq!(interrupted.problems.len(), 1);
+    fs::remove_file(block).unwrap();
+    let snapshot = integrator.sync_managed().unwrap();
+    let group = snapshot.agents.iter().find(|a| a.id == "claude").unwrap();
+    assert!(group.managed && !group.enabled);
+    assert_eq!(group.hosts[0].state, AgentState::Available);
+    assert_eq!(group.hosts[1].state, AgentState::Installed);
+    assert_eq!(fs::read(&list_path).unwrap(), retained);
+
     let removed = integrator.set_agents(change(false)).unwrap();
     assert!(removed.problems.is_empty(), "{:?}", removed.problems);
     assert_eq!(

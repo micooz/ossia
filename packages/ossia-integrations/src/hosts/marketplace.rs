@@ -195,7 +195,6 @@ impl Marketplace {
             state,
             installed,
             enabled,
-            managed,
             path: Some(path),
             message,
             conflicts,

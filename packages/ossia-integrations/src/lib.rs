@@ -5,6 +5,7 @@ mod discovery;
 mod environment;
 mod files;
 mod hosts;
+mod intent;
 pub mod launcher;
 mod lifecycle;
 mod plan;
