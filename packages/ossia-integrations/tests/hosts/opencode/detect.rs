@@ -24,6 +24,24 @@ fn desktop_bundle_uses_its_declared_executable_without_launching_it() {
     assert_eq!(major(&client), Some(2));
 }
 
+#[cfg(windows)]
+#[test]
+fn windows_desktop_prefers_the_app_version_over_the_launcher_version() {
+    let dir = tempfile::tempdir().unwrap();
+    let exe = dir.path().join("opencode-desktop.exe");
+    let dll = dir.path().join("opencode-desktop.dll");
+    let system = PathBuf::from(std::env::var_os("SystemRoot").unwrap()).join("System32");
+
+    std::fs::copy(system.join("cmd.exe"), &exe).unwrap();
+    let standalone = scan::windows_version(&exe).unwrap();
+    assert_eq!(windows_desktop_version(&exe).as_ref(), Some(&standalone));
+
+    std::fs::copy(system.join("msvcrt.dll"), &dll).unwrap();
+    let app = scan::windows_version(&dll).unwrap();
+    assert_ne!(app, standalone);
+    assert_eq!(windows_desktop_version(&exe), Some(app));
+}
+
 #[test]
 fn root_precedence_matches_opencode() {
     let home = Path::new("home");

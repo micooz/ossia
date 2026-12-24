@@ -110,6 +110,13 @@ fn mac_bundle(dir: &Path) -> Option<Client> {
     })
 }
 
+#[cfg(windows)]
+fn windows_desktop_version(executable: &Path) -> Option<String> {
+    // The thin launcher has its own version. The app DLL carries the desktop release.
+    scan::windows_version(&executable.with_file_name("opencode-desktop.dll"))
+        .or_else(|| scan::windows_version(executable))
+}
+
 #[cfg(not(target_os = "macos"))]
 fn desktop(_home: &Path) -> Option<Client> {
     #[cfg(windows)]
@@ -128,7 +135,7 @@ fn desktop(_home: &Path) -> Option<Client> {
         .filter_map(|file| file.canonicalize().ok())
         .find(|file| file.is_file())?;
     #[cfg(windows)]
-    let version = scan::windows_version(&executable).unwrap_or_default();
+    let version = windows_desktop_version(&executable).unwrap_or_default();
     #[cfg(not(windows))]
     let version = String::new();
     Some(Client {
