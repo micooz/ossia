@@ -3,7 +3,13 @@ import { defineConfig } from 'vite-plus';
 
 export default defineConfig({
   test: {
-    exclude: ['**/node_modules/**', '**/target/**', '.bench/**', 'packages/ui/tests/**/*.spec.ts'],
+    exclude: [
+      '**/node_modules/**',
+      '**/target/**',
+      '.bench/**',
+      '.docs/**',
+      'packages/ui/tests/**/*.spec.ts',
+    ],
   },
   staged: {
     '*': 'vp check --fix',
