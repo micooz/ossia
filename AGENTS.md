@@ -73,9 +73,11 @@ Keep `ossia-integrations`, `ossia-models` and `ossia-api` independent of
   with `cargo test -p <crate>`. Rebuild and restart the resident backend before
   testing Rust changes through the app or HTTP.
 - Use [score verification](docs/verify.md) for rendering, playback, selection,
-  Jianpu and MusicXML changes. Follow the [benchmark guide](benchmarks/README.md)
-  for quality comparisons. Keep all measurements, reports and run notes local
-  under `.bench/`.
+  Jianpu and MusicXML changes. Save local verification materials (reproduction
+  files, screenshots, logs and notes) in `.docs/YYYY-MM-DD/<task>/` using the
+  local date the task started. Keep follow-up checks in the same folder.
+- Follow the [benchmark guide](benchmarks/README.md) for quality comparisons.
+  Keep benchmark measurements, reports and run notes under `.bench/`.
 - Read the [updater guide](docs/self-update.md) before changing the updater.
   Follow the [release guide](docs/releasing.md) for releases and release notes.
 - Commit unrelated changes separately and follow the
