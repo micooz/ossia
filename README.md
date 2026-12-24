@@ -128,12 +128,12 @@ Ossia can detect and connect these agents directly:
 
 - Codex
 - DeepSeek Harness
-- OpenCode CLI / Desktop
-- Antigravity CLI / Desktop
-- Claude Code / Desktop
 - WorkBuddy
 - Pi
 - Qoder CLI / Desktop
+- Antigravity CLI / Desktop
+- OpenCode CLI / Desktop
+- Claude Code / Desktop
 
 Other agents can also connect manually using the MCP configuration and Skill provided in the connection guide, according to the capabilities they support.
 

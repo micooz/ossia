@@ -128,12 +128,12 @@ Ossia 可检测并直接接入以下 Agent：
 
 - Codex
 - DeepSeek Harness
-- OpenCode CLI / Desktop
-- Antigravity CLI / Desktop
-- Claude Code / Desktop
 - WorkBuddy
 - Pi
 - Qoder CLI / Desktop
+- Antigravity CLI / Desktop
+- OpenCode CLI / Desktop
+- Claude Code / Desktop
 
 其他 Agent 也可根据自身支持的能力，通过接入指引中的 MCP 配置和 Skill 手动接入。
 
