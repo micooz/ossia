@@ -6,8 +6,6 @@ on:
     paths:
       - 'website/**'
       - 'skills/ossia-setup/SKILL.md'
-      - 'scripts/release/cos.mjs'
-      - 'scripts/release/upload-website.mjs'
       - 'pnpm-lock.yaml'
       - 'package.json'
       - '.github/workflows/pages.yml'
@@ -15,8 +13,6 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: github-pages
@@ -40,12 +36,7 @@ jobs:
           install: false
       - run: pnpm install --frozen-lockfile
       - run: pnpm build:website
-      - uses: actions/upload-artifact@v4
-        with:
-          name: website-build
-          path: dist/website
-          if-no-files-found: error
-      - uses: actions/upload-pages-artifact@v4
+      - uses: actions/upload-pages-artifact@v5.0.1
         with:
           name: github-pages-${{ github.run_attempt }}
           path: dist/website
@@ -54,46 +45,15 @@ jobs:
 
   pages:
     needs: build
+    permissions:
+      pages: write
+      id-token: write
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/configure-pages@v5
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5.0.1
         with:
           artifact_name: ${{ needs.build.outputs.pages_artifact }}
-
-  cos:
-    needs: build
-    if: github.repository == 'micooz/ossia'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@v7.0.1
-      - uses: actions/setup-node@v7.1.0
-        with:
-          node-version: 24
-      - uses: pnpm/setup@v3.1.2
-        with:
-          version: 12.4.1
-          runtime: node@24
-          cache: true
-          install: false
-      - run: pnpm install --frozen-lockfile
-      - uses: actions/download-artifact@v4
-        with:
-          name: website-build
-          path: dist/website
-      - name: Publish website to object storage
-        env:
-          OSSIA_RELEASES_PREFIX: ${{ secrets.OSSIA_RELEASES_PREFIX }}
-          OSSIA_RELEASES_BUCKET: ${{ secrets.OSSIA_RELEASES_BUCKET }}
-          OSSIA_RELEASES_REGION: ${{ secrets.OSSIA_RELEASES_REGION }}
-          OSSIA_RELEASES_SECRET_ID: ${{ secrets.OSSIA_RELEASES_SECRET_ID }}
-          OSSIA_RELEASES_SECRET_KEY: ${{ secrets.OSSIA_RELEASES_SECRET_KEY }}
-          OSSIA_RELEASES_SECURITY_TOKEN: ${{ secrets.OSSIA_RELEASES_SECURITY_TOKEN }}
-          OSSIA_RELEASES_ACL: ${{ secrets.OSSIA_RELEASES_ACL }}
-        run: node scripts/release/upload-website.mjs
