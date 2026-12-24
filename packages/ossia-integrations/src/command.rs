@@ -74,6 +74,12 @@ impl AgentEnvironment {
         let mut paths = std::env::var_os("PATH")
             .map(|path| programs_on_path(name, &path))
             .unwrap_or_default();
+        #[cfg(windows)]
+        let candidates = crate::scan::windows_candidates(
+            candidates,
+            name,
+            std::env::var_os("APPDATA").map(PathBuf::from),
+        );
         paths.extend(candidates);
         if let Some(found) = try_paths(paths, false) {
             return Ok(Some(found));
@@ -440,10 +446,7 @@ fn programs_on_path(name: &str, path: &OsStr) -> Vec<PathBuf> {
 fn candidates(directory: &Path, name: &str) -> Vec<PathBuf> {
     #[cfg(windows)]
     {
-        [".exe", ".com", ".cmd", ".bat"]
-            .into_iter()
-            .map(|extension| directory.join(format!("{name}{extension}")))
-            .collect()
+        crate::scan::windows_extensions(&directory.join(name)).into()
     }
     #[cfg(not(windows))]
     {

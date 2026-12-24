@@ -39,3 +39,26 @@ fn windows_path_search_skips_extensionless_shims() {
         vec![directory.join("probe.cmd")]
     );
 }
+
+#[test]
+fn known_directories_find_command_shims_but_explicit_paths_stay_exact() {
+    let root = tempfile::tempdir().unwrap();
+    let base = root.path().join("Test CLI");
+    let script = base.with_extension("cmd");
+    std::fs::write(&script, "@echo off\r\necho 1.2.3\r\n").unwrap();
+    let detect = |explicit: Option<&Path>| {
+        AgentEnvironment::new()
+            .detect(
+                "ossia-test-no-path-cli",
+                explicit,
+                [base.clone()],
+                BTreeMap::new(),
+                &["plugin", "--help"],
+            )
+            .unwrap()
+    };
+    assert!(detect(Some(&base)).is_none());
+    let (found, _, version) = detect(None).unwrap();
+    assert_eq!(found, script);
+    assert_eq!(version.trim(), "1.2.3");
+}
