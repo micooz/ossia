@@ -84,10 +84,21 @@ export async function routeMini(env, api = request, now = Date.now, sleep = dela
         child.run_attempt !== 1 ||
         child.head_sha !== env.MINI_REVISION ||
         child.event !== 'workflow_dispatch' ||
-        child.path !== '.github/workflows/check.yml' ||
-        child.display_title !== `Ossia ${parent}.${attempt} ${sha}`
+        child.path !== '.github/workflows/check.yml'
       )
         return failed('identity');
+      // A queued dispatch initially reports the workflow name as its title.
+      if (child.display_title !== `Ossia ${parent}.${attempt} ${sha}`) {
+        if (
+          child.status === 'queued' &&
+          child.display_title === 'Mac mini' &&
+          now() - start < 15000
+        ) {
+          await sleep(2000);
+          continue;
+        }
+        return failed('identity');
+      }
       const { jobs } = await api(run + '/jobs');
       const job = jobs.find(({ name }) => name === 'mac');
       const step = (name) => job?.steps?.find((s) => s.name === name)?.conclusion;

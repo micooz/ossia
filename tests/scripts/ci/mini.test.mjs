@@ -74,7 +74,7 @@ async function simulate({
         });
         return { workflow_run_id: 4 };
       case '/runs/4':
-        return run;
+        return typeof run === 'function' ? run(clock) : run;
       case '/runs/4/jobs':
         return { jobs };
       case '/runs/4/cancel':
@@ -198,4 +198,22 @@ test('only the main diagnostics workflow can request a source-free probe while d
   assert.equal(result.route, 'passed');
   assert.equal((await simulate({ overrides, run })).route, 'failed');
   assert.equal((await simulate({ jobs: [probe] })).route, 'failed');
+});
+
+test('a queued dispatch may briefly show the workflow name but must resolve to the exact title', async () => {
+  const queued = { ...child, status: 'queued', conclusion: null, display_title: 'Mac mini' };
+  const result = await simulate({ run: (clock) => (clock < 2000 ? queued : child) });
+  assert.equal(result.route, 'passed');
+  assert.equal(result.clock, 2000);
+  assert.equal(result.calls.filter((path) => path === '/workflows/check.yml/dispatches').length, 1);
+  assert.equal((await simulate({ run: queued })).reason, 'identity');
+  for (const run of [
+    { ...queued, head_sha: env.GITHUB_SHA },
+    { ...queued, display_title: 'wrong' },
+    { ...child, display_title: 'Mac mini' },
+  ]) {
+    const rejected = await simulate({ run });
+    assert.equal(rejected.reason, 'identity');
+    assert.equal(rejected.clock, 0);
+  }
 });
