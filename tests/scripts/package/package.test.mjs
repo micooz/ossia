@@ -113,6 +113,24 @@ test('the package overlay disables the second UI build and keeps browser resourc
   }
 });
 
+test('macOS packages follow the minimum for each native engine', () => {
+  const base = JSON.parse(fs.readFileSync('packages/desktop/src-tauri/tauri.conf.json', 'utf8'));
+  const stage = temporaryRoot();
+  try {
+    for (const [target, minimum] of [
+      ['darwin-x86_64', '12.0'],
+      ['darwin-arm64', '15.0'],
+    ]) {
+      const { file } = packageOverlay(stage, target, { version: '9.8.7' });
+      const overlay = JSON.parse(fs.readFileSync(file, 'utf8'));
+      const mac = { ...base.bundle.macOS, ...overlay.bundle.macOS };
+      assert.equal(mac.minimumSystemVersion, minimum);
+    }
+  } finally {
+    fs.rmSync(stage, { recursive: true, force: true });
+  }
+});
+
 test('targets map to Rust triples and platform bundles', () => {
   assert.deepEqual(specFor('darwin-arm64'), {
     triple: 'aarch64-apple-darwin',

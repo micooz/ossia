@@ -32,7 +32,7 @@ Stop on unsupported platforms.
 
 | Platform                | Target        | Asset                   |
 | ----------------------- | ------------- | ----------------------- |
-| macOS 12+ Apple Silicon | darwin-arm64  | ossia-darwin-arm64.dmg  |
+| macOS 15+ Apple Silicon | darwin-arm64  | ossia-darwin-arm64.dmg  |
 | macOS 12+ Intel         | darwin-amd64  | ossia-darwin-amd64.dmg  |
 | Windows 10/11 x64       | windows-amd64 | ossia-windows-amd64.exe |
 

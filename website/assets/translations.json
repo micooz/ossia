@@ -116,8 +116,8 @@
     "zh": "当前"
   },
   "download.macMeta": {
-    "en": "macOS 12+ · DMG",
-    "zh": "macOS 12+ · DMG"
+    "en": "Apple Silicon 15+ · Intel 12+ · DMG",
+    "zh": "Apple Silicon 15+ · Intel 12+ · DMG"
   },
   "download.windowsTitle": {
     "en": "Download for Windows",

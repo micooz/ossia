@@ -47,6 +47,11 @@ export function packageOverlay(stage, target, entry) {
       },
     },
   };
+  // The bundled Apple Silicon engraver requires macOS 15. Intel keeps the
+  // minimum from the shared Tauri configuration.
+  if (target === 'darwin-arm64') {
+    config.bundle.macOS = { minimumSystemVersion: '15.0' };
+  }
   if (spec.platform === 'windows') {
     config.bundle.windows = { nsis: { compression: 'lzma' } };
   }
