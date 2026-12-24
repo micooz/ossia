@@ -178,11 +178,10 @@ fn shared_environment_recovers_cli_and_reports_failures() {
 
 #[test]
 fn pending_shell_lookup_does_not_delay_an_independent_detected_agent() {
-    use std::{os::unix::fs::PermissionsExt, sync::mpsc};
-    let root = tempfile::tempdir().unwrap();
-    let existing = root.path().join("existing");
-    std::fs::write(&existing, "#!/bin/sh\necho 1.0\n").unwrap();
-    std::fs::set_permissions(&existing, std::fs::Permissions::from_mode(0o755)).unwrap();
+    use std::sync::mpsc;
+    // First execution of a freshly created script can exceed the timing budget
+    // on macOS even without contention. An existing binary isolates the PATH wait.
+    let existing = PathBuf::from("/bin/echo");
     let (started, received) = mpsc::sync_channel(0);
     let resolver = AgentEnvironment::with_path_loader(move || {
         started.send(()).unwrap();
