@@ -1,4 +1,5 @@
 use crate::*;
+use base64::{engine::general_purpose::STANDARD, Engine as _};
 use rmcp::{model::*, service::RequestContext, RoleServer, ServerHandler, ServiceExt};
 
 #[derive(Clone)]
@@ -210,7 +211,15 @@ pub fn tools() -> Vec<Tool> {
 
 impl ServerHandler for Mcp {
     fn get_info(&self) -> ServerConfig {
+        let png = STANDARD.encode(include_bytes!("../../resources/ossia.png"));
+        let icon = Icon::new(format!("data:image/png;base64,{png}"))
+            .with_mime_type("image/png")
+            .with_sizes(vec!["48x48".into()]);
+        let server = Implementation::new("ossia", env!("CARGO_PKG_VERSION"))
+            .with_title("Ossia")
+            .with_icons(vec![icon]);
         ServerConfig::new(ServerCapabilities::builder().enable_tools().build())
+            .with_server_info(server)
             .with_instructions(INSTRUCTIONS)
     }
     async fn list_tools(
@@ -256,97 +265,5 @@ pub async fn serve(discovery: ipc::Discovery) -> Result<()> {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn instructions_fit_the_pi_summary_budget() {
-        assert!(!INSTRUCTIONS.contains('\n'));
-        assert!(INSTRUCTIONS.len() <= 500);
-        let head = INSTRUCTIONS.chars().take(250).collect::<String>();
-        for required in [
-            "ossia_guide",
-            "ossia_status",
-            "ossia_list",
-            "editId",
-            "score URL",
-        ] {
-            assert!(head.contains(required), "{required}");
-        }
-    }
-
-    #[test]
-    fn agent_tool_surface_is_stable() {
-        let tools = tools();
-        assert_eq!(
-            tools
-                .iter()
-                .map(|tool| tool.name.as_ref())
-                .collect::<Vec<_>>(),
-            vec![
-                "ossia_guide",
-                "ossia_status",
-                "ossia_model_services",
-                "ossia_midi_notes",
-                "ossia_utils",
-                "ossia_list",
-                "ossia_skills_list",
-                "ossia_skills_read",
-                "ossia_skills_change",
-                "ossia_update_metadata",
-                "ossia_convert",
-                "ossia_import",
-                "ossia_context",
-                "ossia_edit",
-                "ossia_write_source",
-                "ossia_read_source",
-                "ossia_read_drawing",
-                "ossia_write_drawing",
-                "ossia_layout",
-                "ossia_evidence",
-                "ossia_docs",
-                "ossia_job",
-                "ossia_check",
-                "ossia_commit",
-                "ossia_history",
-                "ossia_delete",
-                "ossia_trash",
-                "ossia_untrash",
-                "ossia_purge",
-                "ossia_restore",
-                "ossia_output",
-            ]
-        );
-        assert!(tools.iter().all(|tool| tool.output_schema.is_none()));
-        assert!(tools.iter().all(|tool| tool.annotations.is_some()));
-        assert!(tools.iter().all(|tool| {
-            tool.input_schema.get("type").and_then(Value::as_str) == Some("object")
-        }));
-        for name in ["ossia_delete", "ossia_purge", "ossia_skills_change"] {
-            let tool = tools.iter().find(|tool| tool.name == name).unwrap();
-            assert_eq!(
-                tool.annotations
-                    .as_ref()
-                    .and_then(|value| value.destructive_hint),
-                Some(true)
-            );
-        }
-    }
-
-    #[test]
-    fn import_tools_remain_concise_and_point_to_the_guide() {
-        let tools = tools();
-        for name in ["ossia_convert", "ossia_import"] {
-            let description = tools
-                .iter()
-                .find(|tool| tool.name == name)
-                .and_then(|tool| tool.description.as_deref())
-                .unwrap();
-            assert!(description.len() <= 240, "{name} description is too long");
-            assert!(
-                description.contains("guide"),
-                "{name} must point to the guide"
-            );
-        }
-    }
-}
+#[path = "../../tests/agent/mcp.rs"]
+mod tests;
