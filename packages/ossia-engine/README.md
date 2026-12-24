@@ -20,6 +20,8 @@ LilyPond imports accept 2.14.0 through the bundled LilyPond version. The engine 
 
 The default MusicXML converter runs in a supervised child of the host executable. Hosts using this route must dispatch `__musicxml_worker` to `run_musicxml_worker`, as the desktop entry point does. Set `RunContext.musicxml_converter` to `Some(MusicXmlConverter::LilyPond)` for the bundled `musicxml2ly` tool. The report records the converter used for both imported and generated MusicXML.
 
+[MusicXML preflight](src/musicxml_overlap.rs) checks for timing risks before conversion. The default converter checks for overlapping notes of the same pitch on a staff. With `musicxml2ly`, overlapping notes in a single voice can delay later notes, even across staves. The engine requests confirmation and lists up to eight affected measures. Chord members, grace notes and rests do not count as separate attacks. The check skips measures with incompatible divisions.
+
 `Engine::compile` compiles an immutable `SourceSnapshot` into requested SVG, PDF and MIDI formats. Each format can fail independently and contribute a `formatErrors` entry; cancellation and deadline failures abort the operation. `render_wav` produces WAV from a playback timeline and an explicit audio resource directory. Configure an `Engine` with `with_audio_root` before using it as a library backend for WAV export.
 
 ## Source mapping and artifact identity

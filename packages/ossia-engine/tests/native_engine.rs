@@ -750,6 +750,17 @@ fn native_conversion_compilation_cache_and_original_mapping() {
         let before = ContentHash::of(&bytes);
         let report = engine.convert(&bytes, format, None, &context).unwrap();
         assert_eq!(report.status, expected, "{file}: {report:?}");
+        if file == "xml-negative-skip.musicxml" {
+            assert!(report.confirmation.is_some());
+            assert!(report
+                .losses
+                .iter()
+                .any(|line| line.contains("overlap within one MusicXML voice (measures: 1)")));
+            assert!(!report
+                .losses
+                .iter()
+                .any(|line| line.contains("Negative skip")));
+        }
         if format == InputFormat::Midi {
             assert!(report.confirmation.is_some());
             assert!(report

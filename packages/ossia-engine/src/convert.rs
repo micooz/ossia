@@ -265,8 +265,8 @@ impl Engine {
                         "MusicXML measures exceed the time signature ({shown}); timing and page layout may be incorrect"
                     ));
                 }
+                let overlaps = musicxml_overlap::overlapping_notes(&input, converter, context)?;
                 if direct_musicxml {
-                    let overlaps = musicxml_overlap::overlapping_notes(&input, context)?;
                     if !overlaps.is_empty() {
                         losses.push(format!("Overlapping notes of the same pitch on one staff may have incorrect MIDI durations (measures: {})", overlaps.join(", ")));
                     }
@@ -280,6 +280,8 @@ impl Engine {
                             features.join(", ")
                         ));
                     }
+                } else if !overlaps.is_empty() {
+                    losses.push(format!("Notes overlap within one MusicXML voice (measures: {}). LilyPond may delay later notes. Check the rhythm in these measures.", overlaps.join(", ")));
                 }
                 let (tool, name, conversion_format) =
                     ("musicxml2ly", "input.musicxml", InputFormat::MusicXml);

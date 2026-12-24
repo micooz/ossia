@@ -492,7 +492,7 @@ fn native_import_edit_check_commit_restore_and_reopen() {
         .report
         .losses
         .iter()
-        .any(|loss| loss.contains("Negative skip")));
+        .any(|loss| loss.contains("overlap within one MusicXML voice (measures: 1)")));
     let broken = b"\\version \"2.26.0\"\n\\score { { c'1 \\unknownPThreeCommand } \\layout {} }\n";
     let import_ly = |input: &[u8]| {
         library.import(

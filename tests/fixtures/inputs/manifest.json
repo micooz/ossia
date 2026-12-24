@@ -320,11 +320,11 @@
       "kind": "xml",
       "covers": [
         "MusicXML",
-        "blocking-timeline"
+        "same-voice-overlap"
       ],
       "expected": {
-        "import": "refused",
-        "warning": "Negative skip"
+        "import": "needs-confirmation",
+        "warning": "Notes overlap within one MusicXML voice"
       }
     },
     {
