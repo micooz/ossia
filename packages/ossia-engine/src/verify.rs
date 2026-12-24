@@ -11,6 +11,12 @@ use std::{
     sync::atomic::{AtomicBool, AtomicUsize, Ordering},
 };
 
+#[derive(Clone, Copy)]
+enum Verification<'a> {
+    Full,
+    Startup { svg_marker: &'a Path },
+}
+
 impl Engine {
     /// Verifies prepared, immutable resources and runs native converter/version and SVG smoke probes.
     pub fn verify(
@@ -21,7 +27,7 @@ impl Engine {
         Self::verify_with_log_root(root, scratch_root, None, context)
     }
 
-    /// Verify resources and tool versions on every backend start. Reuse a successful
+    /// Verify resources and the LilyPond version on every backend start. Reuse a successful
     /// SVG probe in the private runtime directory while the engine stays unchanged.
     pub fn verify_for_startup(
         root: &Path,
@@ -33,7 +39,9 @@ impl Engine {
             root,
             &run_root.join("scratch"),
             log_root,
-            Some(&run_root.join("engine-svg.sha256")),
+            Verification::Startup {
+                svg_marker: &run_root.join("engine-svg.sha256"),
+            },
             context,
         )
     }
@@ -45,14 +53,14 @@ impl Engine {
         log_root: Option<PathBuf>,
         context: &RunContext,
     ) -> Result<Self, AppError> {
-        Self::verify_inner(root, scratch_root, log_root, None, context)
+        Self::verify_inner(root, scratch_root, log_root, Verification::Full, context)
     }
 
     fn verify_inner(
         root: &Path,
         scratch_root: &Path,
         log_root: Option<PathBuf>,
-        svg_marker: Option<&Path>,
+        verification: Verification<'_>,
         context: &RunContext,
     ) -> Result<Self, AppError> {
         context.check()?;
@@ -129,7 +137,7 @@ impl Engine {
             target,
             audio_root: None,
         };
-        probes(&engine, context, svg_marker, &inventory_bytes)?;
+        probes(&engine, context, verification, &inventory_bytes)?;
         Ok(engine)
     }
 }
@@ -230,13 +238,13 @@ fn tool_version(
     if !output.success || !version.is_match(&output.log) {
         return Err(AppError::new(
             ErrorCode::RuntimeIncompatible,
-            "engine tool version does not match 2.26.0",
+            format!("{name} version does not match {}", engine.version),
         ));
     }
     Ok(())
 }
 
-const SVG_SOURCE: &str = "\\version \"2.26.0\"\n\\score { { c'1 } \\layout {} }\n";
+const SVG_SOURCE: &str = "\\score { { c'1 } \\layout {} }\n";
 const SVG_ARGS: &[&str] = &["--svg", "-o", "score", "score.ly"];
 
 fn svg_probe_key(engine: &Engine, inventory: &[u8]) -> ContentHash {
@@ -256,7 +264,8 @@ fn svg_probe_key(engine: &Engine, inventory: &[u8]) -> ContentHash {
 
 fn svg_smoke(engine: &Engine, context: &RunContext) -> Result<(), AppError> {
     let scratch = Scratch::new(&engine.scratch_root)?;
-    fs::write(scratch.path().join("score.ly"), SVG_SOURCE).map_err(io_error)?;
+    let source = format!("\\version \"{}\"\n{SVG_SOURCE}", engine.version);
+    fs::write(scratch.path().join("score.ly"), source).map_err(io_error)?;
     let output = engine.run("lilypond", SVG_ARGS, &scratch, context)?;
     if !output.success || !scratch.path().join("score.svg").is_file() {
         return Err(failure("engine-smoke", "engine SVG smoke test failed"));
@@ -267,19 +276,28 @@ fn svg_smoke(engine: &Engine, context: &RunContext) -> Result<(), AppError> {
 fn probes(
     engine: &Engine,
     context: &RunContext,
-    svg_marker: Option<&Path>,
+    verification: Verification<'_>,
     inventory: &[u8],
 ) -> Result<(), AppError> {
-    let marker = svg_marker.map(|path| (path, svg_probe_key(engine, inventory)));
+    // The native worker handles default imports. Python is only needed when
+    // the caller explicitly requests musicxml2ly, or during a full check.
+    let (tools, marker): (&[&str], _) = match verification {
+        Verification::Full => (&["lilypond", "musicxml2ly"], None),
+        Verification::Startup { svg_marker } => (
+            &["lilypond"],
+            Some((svg_marker, svg_probe_key(engine, inventory))),
+        ),
+    };
     let cached = marker.as_ref().is_some_and(|(path, key)| {
         fs::symlink_metadata(path).is_ok_and(|m| m.is_file() && m.len() == 64)
             && fs::read(path).is_ok_and(|bytes| bytes == key.as_str().as_bytes())
     });
-    let version = regex::Regex::new(r"\b2\.26\.0(?:\s|$)").unwrap();
+    let version =
+        regex::Regex::new(&format!(r"\b{}(?:\s|$)", regex::escape(&engine.version))).unwrap();
     // Every probe has its own scratch directory and can fail independently.
     let first_failure = std::thread::scope(|scope| {
         let mut handles = Vec::with_capacity(3);
-        for (index, name) in ["lilypond", "musicxml2ly"].into_iter().enumerate() {
+        for (index, &name) in tools.iter().enumerate() {
             let version = &version;
             handles
                 .push(scope.spawn(move || (index, tool_version(engine, name, version, context))));

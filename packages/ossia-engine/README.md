@@ -6,7 +6,7 @@ The engine executes the prepared LilyPond toolchain and produces conversion repo
 
 `Engine::verify` checks the locked target, resource inventory and hashes, then checks tool versions and renders a small SVG. The `ossia doctor` CLI always runs this full check.
 
-The backend uses `Engine::verify_for_startup`. It checks every resource and tool version on each start. It can skip the SVG render when `run/engine-svg.sha256` matches the engine path, version, verified inventory and probe inputs. Only a successful check updates the marker. A missing or invalid marker triggers a fresh render.
+The backend uses `Engine::verify_for_startup`. It checks every resource and runs `lilypond --version` on each start. The optional Python converter runs only on explicit `musicxml2ly` requests or during full verification. It can skip the SVG render when `run/engine-svg.sha256` matches the engine path, version, verified inventory and probe inputs. Only a successful check updates the marker. A missing or invalid marker triggers a fresh render.
 
 The resource root is supplied explicitly. [`src/process.rs`](src/process.rs) runs tools in isolated scratch directories with controlled environment and process-tree cleanup. A `RunContext` supplies one operation-wide deadline and cancellation signal, including time spent waiting for a cache lock.
 

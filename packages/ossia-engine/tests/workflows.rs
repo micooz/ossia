@@ -462,6 +462,39 @@ fn startup_reuses_only_the_verified_svg_probe_and_doctor_always_renders() {
 
 #[cfg(unix)]
 #[test]
+fn startup_does_not_launch_optional_python_but_doctor_still_checks_it() {
+    let f = fixture();
+    let run = f._dir.path().join("run");
+    let target = target();
+    let python = f
+        .root
+        .join(target["tools"]["musicxml2ly"]["program"].as_str().unwrap());
+    let marker = f._dir.path().join("python-called");
+    fs::write(
+        &python,
+        format!("#!/bin/sh\ntouch '{}'\nexit 1\n", marker.display()),
+    )
+    .unwrap();
+    write_inventory(&f.root, &target);
+    let context = RunContext::default();
+    for _ in 0..2 {
+        Engine::verify_for_startup(&f.root, &run, None, &context).unwrap();
+        assert!(!marker.exists());
+        // The fixture's renderer records each SVG invocation in the engine tree.
+        let _ = fs::remove_file(f.root.join("calls"));
+    }
+    let error = Engine::verify(&f.root, &f.scratch, &context).unwrap_err();
+    assert_eq!(error.code, ErrorCode::RuntimeIncompatible);
+    assert!(marker.exists());
+    fs::remove_file(f.root.join("calls")).unwrap();
+
+    fs::write(python, "damaged").unwrap();
+    let error = Engine::verify_for_startup(&f.root, &run, None, &context).unwrap_err();
+    assert!(error.message.contains("damaged"));
+}
+
+#[cfg(unix)]
+#[test]
 fn startup_retries_failed_svg_probes_and_always_checks_versions() {
     let f = fixture();
     let run = f._dir.path().join("run");
