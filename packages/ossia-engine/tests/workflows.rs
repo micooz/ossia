@@ -451,7 +451,9 @@ fn startup_reuses_only_the_verified_svg_probe_and_doctor_always_renders() {
 
     Engine::verify(&f.root, &f.scratch, &RunContext::default()).unwrap();
     fs::remove_file(&calls).unwrap();
-    let resource = f.root.join(format!("share/lilypond/{LILYPOND_VERSION}/ly/english.ly"));
+    let resource = f
+        .root
+        .join(format!("share/lilypond/{LILYPOND_VERSION}/ly/english.ly"));
     fs::write(&resource, "% modified").unwrap();
     assert!(start().unwrap_err().message.contains("damaged"));
     assert!(!calls.exists());
@@ -551,7 +553,11 @@ fn prepared_resource_verification_checks_versions_tools_and_build_identity() {
     for tool in target["tools"].as_object().unwrap().values() {
         let path = root.join(tool["program"].as_str().unwrap());
         fs::create_dir_all(path.parent().unwrap()).unwrap();
-        fs::write(&path, executable.replace("@VERSION@", &format!("{LILYPOND_VERSION}0"))).unwrap();
+        fs::write(
+            &path,
+            executable.replace("@VERSION@", &format!("{LILYPOND_VERSION}0")),
+        )
+        .unwrap();
         fs::set_permissions(path, Permissions::from_mode(0o755)).unwrap();
         for arg in tool["args"].as_array().unwrap() {
             let path = root.join(arg.as_str().unwrap());
@@ -602,7 +608,10 @@ fn migration_without_a_python_converter_reports_review_and_refusal() {
         .convert(input, InputFormat::Ly, None, &context)
         .unwrap();
     assert_eq!(automatic.status, ImportStatus::Clean);
-    assert_eq!(automatic.lilypond_version.as_deref(), Some(LILYPOND_VERSION));
+    assert_eq!(
+        automatic.lilypond_version.as_deref(),
+        Some(LILYPOND_VERSION)
+    );
     let result = f.engine.migrate_lilypond(input, &context).unwrap();
     assert_eq!(result.status, ImportStatus::Clean);
     assert_eq!(automatic.source, result.source);

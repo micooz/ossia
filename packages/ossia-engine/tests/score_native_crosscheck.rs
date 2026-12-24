@@ -41,7 +41,11 @@ fn native_cross_checks_pitch_states_and_compressed_svg() {
     let version = Command::new(&binary).arg("--version").output().unwrap();
     assert!(version.status.success());
     let version = String::from_utf8(version.stdout).unwrap();
-    assert!(version.lines().next().unwrap().contains(ossia_engine::LILYPOND_VERSION));
+    assert!(version
+        .lines()
+        .next()
+        .unwrap()
+        .contains(ossia_engine::LILYPOND_VERSION));
     let fixtures =
         PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../tests/fixtures/inputs/pitch-layout");
     let mut evidence = Vec::new();

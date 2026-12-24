@@ -288,7 +288,10 @@ async fn migration_uses_the_engine_and_keeps_the_original_unpublished() {
     )
     .unwrap();
     assert_eq!(report.input_hash, ContentHash::of(b"old source"));
-    assert!(report.source.unwrap().contains(ossia_engine::LILYPOND_VERSION));
+    assert!(report
+        .source
+        .unwrap()
+        .contains(ossia_engine::LILYPOND_VERSION));
     assert_eq!(f.runtime.library.document_count().unwrap(), 1);
     let args = ConvertArgs {
         musicxml_converter: None,

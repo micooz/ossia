@@ -80,7 +80,10 @@ fn native_import_migrates_legacy_scores_and_preserves_original_bytes() {
         "{:?}",
         clean.report.losses
     );
-    assert_eq!(clean.report.lilypond_version.as_deref(), Some(engine.lilypond_version()));
+    assert_eq!(
+        clean.report.lilypond_version.as_deref(),
+        Some(engine.lilypond_version())
+    );
     let doc = clean.document.unwrap();
     let path = Path::new(&doc.source_path);
     assert_eq!(

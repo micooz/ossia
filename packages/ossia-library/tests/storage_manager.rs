@@ -293,7 +293,9 @@ fn stale_staging_locks_docs_and_orphan_contents_are_removed() {
     let lock = locks.join("stale.lock");
     fs::write(&lock, b"").unwrap();
     set_modified(&lock, old).unwrap();
-    let docs = home.join("docs/lilypond").join(ossia_engine::LILYPOND_VERSION);
+    let docs = home
+        .join("docs/lilypond")
+        .join(ossia_engine::LILYPOND_VERSION);
     fs::create_dir_all(docs.join("current")).unwrap();
     fs::create_dir_all(docs.join("old")).unwrap();
     fs::write(

@@ -115,7 +115,10 @@ impl EngineBackend for Engine {
 
     fn migrate_lilypond(&self, input: &[u8], context: &RunContext) -> Result<ImportReport> {
         let mut report = self.convert(input, InputFormat::Ly, None, context)?;
-        let candidate = format!("\\version \"{}\"\n{{ c'1 }}", ossia_engine::LILYPOND_VERSION);
+        let candidate = format!(
+            "\\version \"{}\"\n{{ c'1 }}",
+            ossia_engine::LILYPOND_VERSION
+        );
         report.source_hash = Some(ContentHash::of(candidate.as_bytes()));
         report.source = Some(candidate);
         Ok(report)

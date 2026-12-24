@@ -225,7 +225,10 @@ fn official_rules() {
         ("2.27.5", r"(ly:stem::pure-height grob start end)"),
         ("2.27.5", r"(define (ly:stem::pure-height x) x)"),
         ("2.27.5", r"\breakAlignInsert a b c \breakAlignInsert x b z"),
-        ("2.27.5", r"\breakAlignInsert a b c / (breakAlignInsert x y z)"),
+        (
+            "2.27.5",
+            r"\breakAlignInsert a b c / (breakAlignInsert x y z)",
+        ),
         ("2.27.5", r"(ly:make-no-callback (foo bar))"),
     ] {
         cases.push((body.into(), format!("\\version \"{from}\"\n{body}\n")));
