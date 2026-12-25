@@ -36,10 +36,8 @@ function scoreCard({ slug, categories = [], title, subtitle, source, author, rev
     zh: `${pageCount} 页`,
   });
   return `<a class="score" data-categories="${categories.join(' ')}" href="./${slug}/" target="_blank" rel="noopener">
-    <div class="score-sheet">
-      <div class="preview">
-        <img loading="lazy" src="/scores/${slug}/pages/1.svg?v=${encodeURIComponent(revision)}" alt="" />
-      </div>
+    <div class="preview">
+      <img loading="lazy" src="/scores/${slug}/pages/1.svg?v=${encodeURIComponent(revision)}" alt="" />
     </div>
     <div class="score-body">
       <div class="score-meta">
