@@ -263,26 +263,13 @@ test('focus the current step when scrolling forward and back', async ({ page }) 
   await expect(stage).toHaveCSS('position', 'static');
 });
 
-test('keep the active underline clear of the download background', async ({ page }) => {
+test('keep the header compact without an active marker', async ({ page }) => {
   await page.goto('/download/');
   for (const width of [920, 1360]) {
     await page.setViewportSize({ width, height: 850 });
     const link = page.locator('#site-navigation [aria-current=page]');
-    const { top, bottom, center, height } = await link.evaluate((el) => {
-      const marker = getComputedStyle(el, '::after');
-      const header = el.closest('header')!.getBoundingClientRect();
-      const box = el.getBoundingClientRect();
-      const top = box.top + parseFloat(marker.top);
-      return {
-        top,
-        bottom: header.bottom - top - parseFloat(marker.height),
-        center: box.top + box.height / 2,
-        height: header.height,
-      };
-    });
-    expect(height).toBeLessThanOrEqual(64);
-    expect(top - center).toBeGreaterThan(9);
-    expect(bottom).toBeGreaterThan(6);
+    expect(await link.evaluate((el) => getComputedStyle(el, '::after').content)).toBe('none');
+    expect((await page.locator('header').boundingBox())!.height).toBeLessThanOrEqual(64);
   }
 });
 

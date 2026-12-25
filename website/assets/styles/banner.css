@@ -1,6 +1,7 @@
 .banner {
   position: relative;
   overflow: clip;
+  border-top: 1px solid var(--line);
   background:
     radial-gradient(
       ellipse 58% 66% at 50% 56%,

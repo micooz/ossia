@@ -1,4 +1,5 @@
 :root {
+  --header-height: 60px;
   color-scheme: light;
   --ink: #221f18;
   --muted: #5f594c;
@@ -113,13 +114,12 @@ img {
   position: sticky;
   top: 0;
   z-index: 30;
-  height: 60px;
-  background: rgba(250, 248, 242, 0.88);
+  height: var(--header-height);
+  background: rgba(250, 248, 242, 0.96);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   display: flex;
   align-items: center;
-  border-bottom: 1px solid var(--line);
 }
 .header-inner {
   display: grid;
@@ -179,13 +179,6 @@ img {
 }
 .nav a[aria-current] {
   font-weight: 640;
-}
-.nav a[aria-current]::after {
-  content: '';
-  position: absolute;
-  inset: calc(50% + 0.9rem) 0 auto;
-  height: 2px;
-  background: var(--yellow-deep);
 }
 .header-tools,
 .language-trigger,

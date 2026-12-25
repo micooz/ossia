@@ -121,8 +121,8 @@ html:has(.lightbox[open]) {
     gap: 0.9rem;
     font-size: 0.85rem;
   }
-  .header {
-    height: 58px;
+  :root {
+    --header-height: 58px;
   }
   .hero {
     padding-block: 2.6rem 3.25rem;
@@ -280,12 +280,6 @@ html:has(.lightbox[open]) {
   }
   .nav a[aria-current] {
     font-weight: 640;
-  }
-  .nav a[aria-current]::after {
-    inset: 0.75rem auto 0.75rem 0;
-    width: 2px;
-    height: auto;
-    background: var(--yellow-deep);
   }
 }
 @media (max-width: 360px) {
