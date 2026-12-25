@@ -295,6 +295,12 @@ pub(super) fn note_groups(
         continuations.extend(chain.into_iter().skip(1));
     }
     let mut offsets = HashMap::<(Option<usize>, Option<&str>), HashSet<i16>>::new();
+    struct SourceHints {
+        offset: Option<i16>,
+        first_tick: u64,
+        multiple_onsets: bool,
+    }
+    let mut hinted_offsets = HashMap::new();
     for head in &heads {
         if head.note.grace_numerator != 0 || continuations.contains(head.id) {
             continue;
@@ -317,16 +323,35 @@ pub(super) fn note_groups(
             .iter()
             .flat_map(|track| &track.notes)
             .filter(|note| {
-                note.is_unpitched() == head.note.unpitched.is_some()
-                    && note.time == time
-                    && hints.get(head.id).is_none_or(|pitch| *pitch == note.note)
+                note.is_unpitched() == head.note.unpitched.is_some() && note.time == time
             })
             .map(|note| i16::from(note.note) - head.note.pitch as i16)
             .collect::<HashSet<_>>();
+        let key = (source_staff(head), head.voice);
+        if let Some(pitch) = hints.get(head.id) {
+            let offset = i16::from(*pitch) - head.note.pitch as i16;
+            let hints = hinted_offsets.entry(key).or_insert(SourceHints {
+                offset: Some(offset),
+                first_tick: time,
+                multiple_onsets: false,
+            });
+            hints.offset = hints.offset.filter(|v| *v == offset);
+            hints.multiple_onsets |= time != hints.first_tick;
+        }
         offsets
-            .entry((source_staff(head), head.voice))
+            .entry(key)
             .and_modify(|values| values.retain(|value| candidates.contains(value)))
             .or_insert(candidates);
+    }
+    // Instrument transposition can leave source hints at written pitch.
+    // Only override them when distinct onsets prove a unique interval.
+    // A single simultaneous attack could belong to another voice.
+    for (key, hints) in hinted_offsets {
+        if let Some(candidates) = offsets.get_mut(&key) {
+            if candidates.len() != 1 || !hints.multiple_onsets || hints.offset.is_none() {
+                candidates.retain(|candidate| Some(*candidate) == hints.offset);
+            }
+        }
     }
     let mut replacements = Vec::new();
     let mut replaced = HashSet::new();

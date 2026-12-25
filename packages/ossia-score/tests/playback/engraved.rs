@@ -437,3 +437,47 @@ fn quintuplets_truncate_each_absolute_attack_without_accumulating_rounding() {
         .collect::<Vec<_>>();
     assert_eq!(ticks, [1543, 1581, 1619, 1658, 1696, 1735]);
 }
+
+#[test]
+fn consistent_sounding_interval_overrides_untransposed_source_hints() {
+    let (index, layout, pages, midi) = fixture(&[84, 86]);
+    let hints = pages[0]
+        .elements
+        .iter()
+        .filter_map(|element| {
+            let SelectionTarget::Element { element_id } = &element.region.target else {
+                return None;
+            };
+            Some((
+                element_id.clone(),
+                if element.graphic_ids.iter().any(|id| id == "c") {
+                    72
+                } else {
+                    74
+                },
+            ))
+        })
+        .collect();
+    let mut groups = Vec::new();
+    note_groups(&index, &layout, &pages, &midi, 480, &hints, &mut groups);
+    groups.sort_by_key(|group| group.pitches[0]);
+    assert_eq!(groups.len(), 2);
+    assert_eq!(groups[0].pitches, [84]);
+    assert_eq!(groups[1].pitches, [86]);
+    assert_eq!(groups[1].start_seconds, Some(0.5));
+}
+
+#[test]
+fn one_unrelated_attack_cannot_override_a_known_source_pitch() {
+    let (index, layout, mut pages, midi) = fixture(&[84]);
+    pages[0]
+        .elements
+        .retain(|element| element.graphic_ids.iter().any(|id| id == "c"));
+    let SelectionTarget::Element { element_id } = &pages[0].elements[0].region.target else {
+        unreachable!()
+    };
+    let hints = HashMap::from([(element_id.clone(), 72)]);
+    let mut groups = Vec::new();
+    note_groups(&index, &layout, &pages, &midi, 480, &hints, &mut groups);
+    assert!(groups.is_empty());
+}
