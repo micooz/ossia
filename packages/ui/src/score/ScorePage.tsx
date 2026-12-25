@@ -2,21 +2,12 @@ import { ScoreFeatureToolbar } from '@ossia/viewer/components/ScoreFeatureToolba
 import { TooltipProvider } from '@ossia/viewer/components/ui/tooltip.tsx';
 import { describe } from '@ossia/viewer/errors.ts';
 import { ScoreAppearance } from '@ossia/viewer/hooks/ScoreAppearance.tsx';
-import type { DrawingMode } from '@ossia/viewer/hooks/useDrawingInput.ts';
+import { useDrawingTools } from '@ossia/viewer/hooks/useDrawingTools.ts';
 import { useModalGestureLock } from '@ossia/viewer/hooks/useModalGestureLock.ts';
 import { useScoreFullscreen } from '@ossia/viewer/hooks/useScoreFullscreen.ts';
 import { useScorePlayback } from '@ossia/viewer/hooks/useScorePlayback.ts';
 import { useScoreShortcuts } from '@ossia/viewer/hooks/useScoreShortcuts.ts';
 import { useScoreViewMemory } from '@ossia/viewer/hooks/useScoreViewMemory.ts';
-import { isEditableKeyboardTarget } from '@ossia/viewer/utils/annotationInput.ts';
-import {
-  DEFAULT_ERASER_SIZE,
-  DEFAULT_PEN_COLOR,
-  DEFAULT_PEN_SIZE,
-  DRAWING_PALETTE,
-  ERASER_SIZES,
-  PEN_SIZES,
-} from '@ossia/viewer/utils/drawing.ts';
 import { loadScorePlayback } from '@ossia/viewer/utils/renderCache.ts';
 import { focusScorePage } from '@ossia/viewer/utils/scoreFocus.ts';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -24,7 +15,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ToastRegion, useToasts } from '../components/Toast.tsx';
 import type {
   DocumentState,
-  DrawingColor,
   Job,
   PlaybackPart,
   UiLanguage,
@@ -67,15 +57,6 @@ type RestoreConfirmation = { version: Version; document: DocumentState };
 
 function isPendingRenderJob(job: Job) {
   return ['check', 'import'].includes(job.kind) && ['queued', 'running'].includes(job.state);
-}
-
-function savedDrawingSize(key: string, sizes: number[], fallback: number) {
-  try {
-    const value = Number(localStorage.getItem(key));
-    return sizes.includes(value) ? value : fallback;
-  } catch {
-    return fallback;
-  }
 }
 
 function ScoreApp({
@@ -122,43 +103,6 @@ function ScoreApp({
     targetId: string;
   } | null>(() => readComparison(documentIdRef.current, historyVersion));
   const [annotationMode, setAnnotationMode] = useState(false);
-  const [drawingMode, setDrawingMode] = useState<DrawingMode>(null);
-  const [drawingModifier, setDrawingModifier] = useState(false);
-  // Virtual digitizers can report touch points on mouse-only desktops.
-  const [showStylusOnly, setShowStylusOnly] = useState(
-    () => matchMedia('(pointer: coarse)').matches,
-  );
-  const [stylusOnly, setStylusOnly] = useState(() => {
-    try {
-      return localStorage.getItem('ossia:stylus-only') === 'true';
-    } catch {
-      return false;
-    }
-  });
-  const [penSize, setPenSize] = useState(() =>
-    savedDrawingSize('ossia:pen-size', PEN_SIZES, DEFAULT_PEN_SIZE),
-  );
-  const [eraserSize, setEraserSize] = useState(() =>
-    savedDrawingSize('ossia:eraser-size', ERASER_SIZES, DEFAULT_ERASER_SIZE),
-  );
-  const [penColor, setPenColor] = useState<DrawingColor>(() => {
-    try {
-      const value = localStorage.getItem('ossia:pen-color');
-      return DRAWING_PALETTE.find((color) => color === value) ?? DEFAULT_PEN_COLOR;
-    } catch {
-      return DEFAULT_PEN_COLOR;
-    }
-  });
-  useEffect(() => {
-    try {
-      localStorage.setItem('ossia:stylus-only', String(stylusOnly));
-      localStorage.setItem('ossia:pen-size', String(penSize));
-      localStorage.setItem('ossia:eraser-size', String(eraserSize));
-      localStorage.setItem('ossia:pen-color', penColor);
-    } catch {
-      // Keep the selected settings for this session when storage is unavailable.
-    }
-  }, [penSize, eraserSize, penColor, stylusOnly]);
   const [confirm, setConfirm] = useState<RestoreConfirmation | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const onError = useCallback(
@@ -377,49 +321,11 @@ function ScoreApp({
     connected && !historyVersion && !compareVersion && doc?.editState === 'active';
   const drawingAvailable =
     connected && !!activeRender && !agentEditing && !compareVersion && !working && drawing.ready;
-  useEffect(() => {
-    const update = (event: KeyboardEvent) => setDrawingModifier(event.metaKey || event.ctrlKey);
-    const clear = () => setDrawingModifier(false);
-    window.addEventListener('keydown', update);
-    window.addEventListener('keyup', update);
-    window.addEventListener('blur', clear);
-    return () => {
-      window.removeEventListener('keydown', update);
-      window.removeEventListener('keyup', update);
-      window.removeEventListener('blur', clear);
-    };
-  }, []);
-  useEffect(() => {
-    if (!drawingAvailable) setDrawingMode(null);
-  }, [drawingAvailable]);
+  const tools = useDrawingTools(drawingAvailable, setAnnotationMode);
+  const { setDrawingMode, setShowStylusOnly } = tools;
   useEffect(() => {
     if (annotationMode) setDrawingMode(null);
   }, [annotationMode]);
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (
-        !drawingAvailable ||
-        event.defaultPrevented ||
-        event.isComposing ||
-        event.repeat ||
-        event.metaKey ||
-        event.ctrlKey ||
-        event.altKey ||
-        event.shiftKey ||
-        document.querySelector('dialog[open]') ||
-        isEditableKeyboardTarget(event.target)
-      )
-        return;
-      const key = event.key.toLowerCase();
-      if (key !== 'd' && key !== 'r') return;
-      event.preventDefault();
-      setAnnotationMode(false);
-      const mode = key === 'd' ? 'pen' : 'eraser';
-      setDrawingMode((current) => (current === mode ? null : mode));
-    };
-    document.addEventListener('keydown', onKeyDown);
-    return () => document.removeEventListener('keydown', onKeyDown);
-  }, [drawingAvailable]);
   const annotationAvailable =
     connected &&
     !agentEditing &&
@@ -436,7 +342,7 @@ function ScoreApp({
     !compareVersion &&
     (historyVersion ? !!historyRender : annotationAvailable);
   const annotationActive = annotationMode && annotationAvailable;
-  const activeDrawingMode = drawingAvailable ? drawingMode : null;
+  const activeDrawingMode = tools.options.drawingMode;
   const selectedMeasure = historyVersion
     ? undefined
     : selection.selected.findLast((target) => target.kind === 'measure')?.locator.measureStart;
@@ -549,25 +455,11 @@ function ScoreApp({
         onToggleFullscreen={toggleFullscreen}
         fullscreenButtonRef={fullscreenButton}
         floating={fullscreen.active}
-        drawingMode={activeDrawingMode}
-        sizingMode={activeDrawingMode === 'pen' && drawingModifier ? 'eraser' : activeDrawingMode}
-        onDrawingMode={(mode) => {
-          setAnnotationMode(false);
-          setDrawingMode(mode);
-        }}
-        drawingAvailable={drawingAvailable}
-        showStylusOnly={showStylusOnly}
-        stylusOnly={stylusOnly}
-        penSize={penSize}
-        eraserSize={eraserSize}
-        penColor={penColor}
-        onPenColor={setPenColor}
+        {...tools.toolbar}
         onStylusOnly={(enabled) => {
-          setStylusOnly(enabled);
+          tools.toolbar.onStylusOnly(enabled);
           toast.show(enabled ? t('drawingStylusEnabled') : t('drawingTouchEnabled'));
         }}
-        onPenSize={setPenSize}
-        onEraserSize={setEraserSize}
       />
     ) : null;
   return (
@@ -633,11 +525,7 @@ function ScoreApp({
           debugAgentRing={debugFlags.has('ring')}
           featureToolbar={fullscreen.active ? featureToolbar : null}
           drawing={drawing}
-          drawingMode={activeDrawingMode}
-          stylusOnly={stylusOnly}
-          penSize={penSize}
-          eraserSize={eraserSize}
-          penColor={penColor}
+          {...tools.options}
         />
         <RestoreDialog
           dialogRef={dialog}

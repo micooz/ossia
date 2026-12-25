@@ -105,11 +105,9 @@ test('preview desktop tools without enabling writes or downloads', async ({ page
     'true',
   );
   await page.keyboard.press('Escape');
-  for (const name of ['打开标注', '画笔', '橡皮擦']) {
-    const button = page.getByRole('button', { name, exact: true });
-    await expect(button).toBeDisabled();
-    await expect(button).toHaveAttribute('data-tooltip', /安装 Ossia/);
-  }
+  const annotate = page.getByRole('button', { name: '打开标注', exact: true });
+  await expect(annotate).toBeDisabled();
+  await expect(annotate).toHaveAttribute('data-tooltip', /安装 Ossia/);
   await page.locator('.score-version-trigger').click();
   for (const name of ['对比版本', '恢复至此版本', '删除版本'])
     await expect(page.getByRole('menuitem', { name })).toBeDisabled();
@@ -189,9 +187,77 @@ test.describe('mobile catalog', () => {
     await expect(page.getByRole('button', { name: '导出' })).toBeVisible();
     await page.locator('.score-annotation-toggle').tap({ force: true });
     await expect(page.locator('.score-loop-hint')).toContainText('安装 Ossia');
-    await page.getByRole('button', { name: '画笔', exact: true }).tap({ force: true });
-    await expect(page.locator('.score-loop-hint')).toContainText('画笔');
-    await expect(page.locator('.score-drawing-options')).toHaveCount(0);
+    await page.getByRole('button', { name: '画笔', exact: true }).tap();
+    await expect(page.locator('.score-drawing-options')).toBeInViewport({ ratio: 1 });
     expect(audio).toEqual([]);
   });
+});
+
+test('draw, restore and erase local strokes', async ({ page }) => {
+  await page.goto(score);
+  const layer = page.locator('.score-freehand-layer').first();
+  await expect(layer).toBeVisible();
+  const box = (await layer.boundingBox())!;
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height / 2;
+  await page.getByRole('button', { name: '画笔', exact: true }).click();
+  await page.getByRole('button', { name: '红色' }).click();
+  await page.mouse.move(x - 50, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 50, y, { steps: 10 });
+  await page.mouse.up();
+  await expect(layer.locator('polyline')).toHaveAttribute('stroke', '#ff3b30');
+  await page.reload();
+  await expect(layer.locator('polyline')).toHaveAttribute('stroke', '#ff3b30');
+  await page.keyboard.press('r');
+  await expect(page.getByRole('button', { name: '橡皮擦', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await page.mouse.move(x - 55, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 55, y, { steps: 10 });
+  await page.mouse.up();
+  await expect(layer.locator('*')).toHaveCount(0);
+  await page.reload();
+  await expect(layer).toBeVisible();
+  await expect(layer.locator('*')).toHaveCount(0);
+});
+
+test('retry unsaved strokes on the next edit after a storage failure', async ({
+  page,
+  context,
+}) => {
+  await page.goto(score);
+  const layer = page.locator('.score-freehand-layer').first();
+  await expect(layer).toBeVisible();
+  const box = (await layer.boundingBox())!;
+  await page.keyboard.press('d');
+  await page.evaluate(() => {
+    const save = Object.getOwnPropertyDescriptor(Storage.prototype, 'setItem')!.value;
+    Storage.prototype.setItem = function (key, value) {
+      if (key.startsWith('ossia:drawing:')) {
+        Storage.prototype.setItem = save;
+        throw new DOMException('Storage full', 'QuotaExceededError');
+      }
+      save.call(this, key, value);
+    };
+  });
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height / 2;
+  await page.mouse.click(x, y);
+  await expect(page.getByRole('alert')).toContainText('无法在本地保存笔迹');
+  const other = await context.newPage();
+  await other.goto(score);
+  const dots = other.locator('.score-freehand-layer circle');
+  await expect(other.locator('.score-freehand-layer').first()).toBeVisible();
+  await other.keyboard.press('d');
+  await other.mouse.click(x - 30, y);
+  await expect(dots).toHaveCount(1);
+  await page.bringToFront();
+  await page.mouse.click(x + 30, y);
+  await expect(page.getByRole('alert')).toHaveCount(0);
+  await expect(dots).toHaveCount(3);
+  await page.reload();
+  await expect(layer.locator('circle')).toHaveCount(3);
 });

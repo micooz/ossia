@@ -287,7 +287,7 @@ export function ScoreFeatureToolbar({
           </button>
         </TooltipHint>
       )}
-      {(drawingAvailable || editing || readOnly) &&
+      {(drawingAvailable || editing) &&
         (['pen', 'eraser'] as const).map((mode) => {
           const Icon = mode === 'pen' ? Pencil : Eraser;
           const label = mode === 'pen' ? t('drawingPen') : t('drawingEraser');
@@ -295,10 +295,8 @@ export function ScoreFeatureToolbar({
             <TooltipHint
               key={mode}
               label={
-                readOnly
-                  ? label + ' · ' + t('viewerInstall')
-                  : (lockedTooltip ??
-                    (sizingMode ? undefined : `${label} (${mode === 'pen' ? 'D' : 'R'})`))
+                lockedTooltip ??
+                (sizingMode ? undefined : `${label} (${mode === 'pen' ? 'D' : 'R'})`)
               }
               side="bottom"
               suppressed={panelOpen}
@@ -309,11 +307,10 @@ export function ScoreFeatureToolbar({
                 className="score-feature-toggle"
                 aria-label={label}
                 aria-pressed={sizingMode === mode}
-                aria-disabled={editing || readOnly}
+                aria-disabled={editing}
                 onClick={() => {
-                  if (readOnly) {
-                    if (touchOnly) setToolHint({ text: label + ' · ' + t('viewerInstall') });
-                  } else if (!editing) onDrawingMode?.(drawingMode === mode ? null : mode);
+                  setToolHint(undefined);
+                  if (!editing) onDrawingMode?.(drawingMode === mode ? null : mode);
                 }}
               >
                 <Icon aria-hidden="true" size={17} />

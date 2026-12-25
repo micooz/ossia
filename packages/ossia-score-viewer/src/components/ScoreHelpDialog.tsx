@@ -107,9 +107,7 @@ export function ScoreHelpDialog({ readOnly }: { readOnly?: boolean }) {
         <section key={group.heading} className="shared-dialog-group">
           <h3>
             {t(group.heading)}
-            {readOnly &&
-              (group.heading === 'helpAnnotation' || group.heading === 'helpDrawing') &&
-              ` · ${t('helpDesktopOnly')}`}
+            {readOnly && group.heading === 'helpAnnotation' && ` · ${t('helpDesktopOnly')}`}
           </h3>
           <dl className="help-list">
             {group.rows.map((row) => (

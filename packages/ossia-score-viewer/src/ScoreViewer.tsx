@@ -8,6 +8,8 @@ import { TooltipProvider } from './components/ui/tooltip.tsx';
 import { describe } from './errors.ts';
 import type { UiLanguage } from './generated/protocol.ts';
 import { ScoreAppearance } from './hooks/ScoreAppearance.tsx';
+import { useDrawingTools } from './hooks/useDrawingTools.ts';
+import { useLocalDrawing } from './hooks/useLocalDrawing.ts';
 import { useScoreFullscreen } from './hooks/useScoreFullscreen.ts';
 import { useScorePlayback } from './hooks/useScorePlayback.ts';
 import { useScoreShortcuts } from './hooks/useScoreShortcuts.ts';
@@ -65,7 +67,7 @@ export function ScoreViewer({ source, locale, ...slots }: ScoreViewerProps) {
       <TooltipProvider>
         <ScoreAppearance documentId={loaded.score.slug}>
           <Player
-            key={loaded.score.revision}
+            key={loaded.score.slug + ':' + loaded.score.revision}
             score={loaded.score}
             locale={language}
             {...slots}
@@ -89,6 +91,9 @@ function Player({
   const onError = useCallback((reason: unknown) => setError(describe(reason)), []);
   const id = 'public:' + score.slug;
   const viewKey = id + ':' + score.revision;
+  const { controller, failed } = useLocalDrawing(viewKey);
+  const tools = useDrawingTools(controller.ready);
+  const { drawingMode } = tools.options;
   const view = useScoreViewMemory(id, score.revision);
   const fullscreen = useScoreFullscreen();
   const button = useRef<HTMLButtonElement>(null);
@@ -107,14 +112,22 @@ function Player({
   useEffect(() => () => audio.dispose(), [audio]);
   const { loop, tempo } = playback;
   function toggleLoop() {
-    if (loop.enabled) loop.toggle();
+    if (!loop.enabled) return;
+    if (!loop.active) tools.setDrawingMode(null);
+    loop.toggle();
   }
+  useEffect(() => {
+    if (!drawingMode) return;
+    if (loop.range) loop.cancel();
+    else if (loop.active) loop.toggle();
+  }, [drawingMode]);
   useScoreShortcuts({
     annotationAvailable: false,
     annotationMode: false,
-    drawingMode: null,
+    drawingMode,
+    setDrawingMode: tools.setDrawingMode,
     toggleLoop,
-    escapeLoop: loop.active ? loop.escape : undefined,
+    escapeLoop: loop.active && !drawingMode ? loop.escape : undefined,
     playbackEnabled: playback.available,
     playbackPhase: playback.phase,
     toggleMetronome: tempo.toggleClick,
@@ -127,6 +140,7 @@ function Player({
     <ScoreFeatureToolbar
       editing={false}
       readOnly
+      {...tools.toolbar}
       loop={loop}
       onToggleLoop={toggleLoop}
       tempo={tempo}
@@ -145,6 +159,9 @@ function Player({
     <main
       className={'app score-app ossia-viewer' + (fullscreen.active ? ' is-fullscreen' : '')}
       tabIndex={-1}
+      onPointerDownCapture={({ pointerType }) => {
+        if (pointerType === 'touch' || pointerType === 'pen') tools.setShowStylusOnly(true);
+      }}
     >
       <PublishedHeader
         {...controls}
@@ -161,8 +178,17 @@ function Player({
             {zh ? '加载失败' : 'Loading failed'} · {error} ×
           </button>
         )}
+        {failed && !error && (
+          <p className="viewer-error" role="alert">
+            {zh
+              ? '无法在本地保存笔迹，关闭或刷新页面后笔迹将丢失。'
+              : 'Cannot save drawings locally. Changes will be lost when you close or reload this page.'}
+          </p>
+        )}
         <PlaybackIndicators playback={playback} />
         <ScoreView
+          drawing={controller}
+          {...tools.options}
           api={score}
           render={score.render}
           layout={view.layout}
