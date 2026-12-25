@@ -1,6 +1,7 @@
 import { track } from './analytics.js';
 import libraryEn from './library-en.webp';
 import libraryZh from './library-zh.webp';
+import { setupLightbox } from './lightbox.js';
 import scoreEn from './score-en.webp';
 import scoreZh from './score-zh.webp';
 import agentEn from './screenshots/10-agent-connected-en.png';
@@ -35,7 +36,6 @@ const navToggle = document.querySelector('.nav-toggle');
 const navigation = document.querySelector('.nav');
 const meta = document.querySelector('meta[name="description"]');
 const dialog = document.querySelector('.lightbox');
-const dialogImage = dialog.querySelector('img');
 const englishTitle = document.title;
 const englishDescription = meta.content;
 const chinesePages = {
@@ -227,19 +227,7 @@ for (const option of options.querySelectorAll('button')) {
     languageButton.focus();
   });
 }
-document.querySelectorAll('[data-lightbox]').forEach((link) =>
-  link.addEventListener('click', (event) => {
-    if (typeof dialog.showModal !== 'function') return;
-    event.preventDefault();
-    dialogImage.src = link.href;
-    dialogImage.alt = link.querySelector('img')?.alt || '';
-    dialog.showModal();
-  }),
-);
-dialog.querySelector('button').addEventListener('click', () => dialog.close());
-dialog.addEventListener('click', (event) => {
-  if (event.target === dialog) dialog.close();
-});
+setupLightbox(dialog);
 document.querySelectorAll('[data-copy]').forEach((button) => {
   let resetTimer;
   button.addEventListener('click', async () => {

@@ -37,7 +37,23 @@ footer {
   color: #fff;
   text-decoration: underline;
 }
+html:has(.lightbox[open]) {
+  /* Leave the backdrop the full viewport and reserve the gutter inside the page. */
+  overflow: hidden;
+  scrollbar-gutter: auto;
+  padding-inline-end: var(--lightbox-gutter);
+}
+/* Focus the dialog on open and show the button ring only after Tab. */
+.lightbox:focus,
+.lightbox.is-closing button:focus-visible,
+[data-lightbox].lightbox-return:focus-visible {
+  outline: none;
+}
+.lightbox-source {
+  opacity: 0;
+}
 .lightbox {
+  overflow: visible;
   padding: 0;
   border: 0;
   background: transparent;
@@ -49,7 +65,7 @@ footer {
   backdrop-filter: blur(4px);
 }
 .lightbox img {
-  max-height: 82dvh;
+  max-height: min(82dvh, 94dvh - 54px);
   object-fit: contain;
   margin: auto;
   border-radius: 10px;
@@ -65,6 +81,32 @@ footer {
   border: 0;
   border-radius: 50%;
   cursor: pointer;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lightbox[open]::backdrop {
+    transition: opacity 280ms ease;
+  }
+  .lightbox[open] button {
+    transition:
+      opacity 160ms ease,
+      transform 240ms ease;
+  }
+  .lightbox.is-closing::backdrop,
+  .lightbox.is-closing button {
+    opacity: 0;
+  }
+  .lightbox.is-closing button {
+    transform: scale(0.8);
+  }
+  @starting-style {
+    .lightbox[open]::backdrop,
+    .lightbox[open] button {
+      opacity: 0;
+    }
+    .lightbox[open] button {
+      transform: scale(0.8);
+    }
+  }
 }
 .locale[hidden],
 [hidden] {

@@ -282,3 +282,59 @@ test('keep the active underline clear of the download background', async ({ page
     expect(bottom).toBeGreaterThan(6);
   }
 });
+
+test('zoom from the selected thumbnail and restore focus on dismissal', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+  const link = page.locator('.banner-center a');
+  await link.locator('img').evaluate((img) => (img as HTMLImageElement).decode());
+  await link.focus();
+  await page.keyboard.press('Enter');
+  const dialog = page.locator('.lightbox');
+  await expect(dialog).toBeVisible();
+  const opening = await dialog.locator('img').evaluate((img) => img.getAnimations().length);
+  expect(opening).toBe(1);
+  const closeButton = dialog.getByRole('button');
+  await expect(dialog).toBeFocused();
+  await expect(closeButton).toHaveCSS('outline-style', 'none');
+  await page.keyboard.press('Tab');
+  await expect(closeButton).toBeFocused();
+  await expect(closeButton).toHaveCSS('outline-style', 'solid');
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(link).toBeFocused();
+  await expect(link).toHaveCSS('outline-style', 'none');
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Shift+Tab');
+  await expect(link).toBeFocused();
+  await expect(link).toHaveCSS('outline-style', 'solid');
+  await expect(link.locator('img')).toHaveCSS('opacity', '1');
+  await link.click();
+  await page.mouse.click(3, 3);
+  await expect(dialog).toBeHidden();
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await link.click();
+  await expect(dialog).toBeVisible();
+  expect(await dialog.locator('img').evaluate((img) => img.getAnimations().length)).toBe(0);
+  await dialog.getByRole('button').click();
+  await expect(dialog).toBeHidden();
+});
+
+test('opening and dismissing the lightbox keeps the layout fixed', async ({ page }) => {
+  await page.goto('/');
+  const link = page.locator('.banner-center a');
+  const dialog = page.locator('.lightbox');
+  const offsets = () =>
+    page
+      .locator('.brand,.banner-logo,.hero')
+      .evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().left));
+  await link.locator('img').evaluate((img) => (img as HTMLImageElement).decode());
+  const before = await offsets();
+  await link.click();
+  await expect(dialog).toBeVisible();
+  expect(await offsets()).toEqual(before);
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(link).toHaveCSS('outline-style', 'none');
+  expect(await offsets()).toEqual(before);
+});
