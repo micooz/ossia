@@ -531,17 +531,15 @@ test('minimap follows successive small wheel moves without jumping at a boundary
   const canvas = page.locator('.score-scroll');
   await canvas.dispatchEvent('wheel', { deltaY: 22000 });
   await expect.poll(() => panel.evaluate((el) => el.scrollTop)).toBeGreaterThan(84);
-  const positions = await page.evaluate(async () => {
-    const view = document.querySelector('.score-scroll')!;
-    const map = document.querySelector('.score-minimap')!;
-    const offsets = [];
-    for (let n = 0; n < 16; n++) {
-      view.dispatchEvent(new WheelEvent('wheel', { deltaY: 180 }));
-      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-      offsets.push(map.scrollTop);
-    }
-    return offsets;
-  });
+  // Sample two frames per wheel event regardless of the host refresh rate.
+  await page.clock.install();
+  await page.clock.pauseAt(new Date(Date.now() + 1000));
+  const positions = [];
+  for (let n = 0; n < 16; n++) {
+    await canvas.dispatchEvent('wheel', { deltaY: 180 });
+    await page.clock.runFor(32);
+    positions.push(await panel.evaluate((el) => el.scrollTop));
+  }
   const changes = positions.slice(1).map((v, i) => v - positions[i]!);
   expect(changes.filter((v) => v > 0).length).toBeGreaterThan(11);
   expect(Math.max(...changes)).toBeLessThan(18);
