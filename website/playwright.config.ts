@@ -2,7 +2,6 @@ import { defineConfig } from '@playwright/test';
 
 export default defineConfig({
   testDir: './tests',
-  outputDir: '../dist/website-test-results',
   use: {
     channel: 'chrome',
     baseURL: 'http://127.0.0.1:5368',

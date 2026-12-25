@@ -34,6 +34,7 @@ vendor/docs/
 
 # Test output
 packages/ui/test-results/
+/website/test-results/
 packages/ui/playwright-report/
 .impeccable/review/
 
