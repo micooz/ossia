@@ -24,7 +24,7 @@ function WebsiteViewer() {
       source={source}
       scores={scores}
       locale={locale}
-      downloadHref="../../#download"
+      downloadHref="../../download/"
       navigation={
         <a className="examples-back" href="../" aria-label={back} title={back}>
           <ArrowLeft size={18} />

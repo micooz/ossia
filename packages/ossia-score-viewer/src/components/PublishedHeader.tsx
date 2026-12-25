@@ -42,7 +42,7 @@ export function PublishedHeader({
   navigation,
   scores,
   children,
-  downloadHref = 'https://ossia.apporz.com/#download',
+  downloadHref = 'https://ossia.apporz.com/download/',
   onLanguageChange,
   parts,
   onError,

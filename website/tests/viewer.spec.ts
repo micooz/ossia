@@ -120,7 +120,7 @@ test('preview desktop tools without enabling writes or downloads', async ({ page
   await page.locator('.topbar-export').click();
   const dialog = page.locator('dialog[open]');
   await expect(dialog.locator('.export-preview-page img')).toBeVisible();
-  await expect(dialog.getByRole('link')).toHaveAttribute('href', '../../#download');
+  await expect(dialog.getByRole('link')).toHaveAttribute('href', '../../download/');
   await expect(dialog.locator('.export-format')).toHaveCount(6);
   for (const format of ['png', 'midi', 'musicxml', 'wav', 'svg', 'pdf']) {
     await dialog
