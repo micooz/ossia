@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "revision": "97694f4e0d1c4f049f1f949d33663d3f1009737926e0dbc4fcb0848548fbd197",
+  "instruments": [
+    "guitar"
+  ],
+  "render": {
+    "renderKey": "fa13fbcb61695e0c20d0c57e6c59e80c01ef7ff53dc29776fdd7ea6ebf31b744",
+    "manifest": {
+      "sourceHash": "27e31a1ec42b74fa68926fd140d1df2138556f86b226b061a8ba320e8d74d18a",
+      "optionsHash": "88484793f7dc3a87a5a5bc2421e589cce501012aca80a3932bad6d0231a455be",
+      "engineBuildId": "",
+      "pages": [
+        {
+          "page": 1,
+          "path": "pages/1.svg",
+          "sha256": "9fa41ecef3e9da16c57931ad8e59f92e267a83725cb9163c0a35c924e2ed8672",
+          "bytes": 446334
+        },
+        {
+          "page": 2,
+          "path": "pages/2.svg",
+          "sha256": "b13ce0a65e726c90efd569306a1757415052c3f680c3d59e64f18e80c1d7d5cb",
+          "bytes": 473387
+        }
+      ],
+      "pdf": null,
+      "midi": null,
+      "diagnostics": [],
+      "formatErrors": []
+    }
+  },
+  "slug": "air-on-the-g-string",
+  "title": {
+    "zh": "G 弦上的咏叹调",
+    "en": "Air on the G String"
+  },
+  "subtitle": {
+    "zh": "古典吉他 · 六线谱",
+    "en": "Classical guitar · TAB"
+  },
+  "author": {
+    "zh": "约翰·塞巴斯蒂安·巴赫",
+    "en": "Johann Sebastian Bach"
+  },
+  "categories": [
+    "guitar"
+  ],
+  "order": 7
+}
