@@ -107,8 +107,6 @@ export default {
   base: './',
   plugins: [react(), websiteHtml(), scorePages(), setupSkill()],
   build: {
-    outDir: '../dist/website',
-    emptyOutDir: true,
     assetsInlineLimit: 0,
     rolldownOptions: {
       input: pages.map((page) => join(root, page)),

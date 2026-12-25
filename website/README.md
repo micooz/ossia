@@ -9,7 +9,7 @@ pnpm build:website
 pnpm preview:website
 ```
 
-The production build writes a self-contained site to `dist/website`.
+The production build writes a self-contained site to `website/dist`.
 Serve that directory with a static file server. Each score URL has its own
 `index.html` so direct links and reloads work on GitHub Pages. Building the
 website only requires Node.js and the checked-in assets and viewer protocol.

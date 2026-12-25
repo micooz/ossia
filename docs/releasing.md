@@ -319,7 +319,7 @@ function to EdgeOne only when its routes or logic change.
 ## Website deployment
 
 Run `pnpm dev:website` for local development, `pnpm build:website` to build into
-`dist/website/`, and `pnpm preview:website` to preview the build.
+`website/dist/`, and `pnpm preview:website` to preview the build.
 
 The [website workflow](../.github/workflows/pages.yml)
 runs on pushes to `main` that match its path filters or on manual dispatch.

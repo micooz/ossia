@@ -18,6 +18,7 @@ __pycache__/
 # Build and generated files
 /target/
 /dist/
+/website/dist/
 /artifacts/
 packages/*/dist/
 packages/ui/dist-tauri/
