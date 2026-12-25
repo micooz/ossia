@@ -27,6 +27,7 @@ impl EngineBackend for TestEngine {
         context.check()?;
         let source = String::from_utf8(input.to_vec())
             .map_err(|error| AppError::new(ErrorCode::InvalidEncoding, error.to_string()))?;
+        let source = source.replace(r#"\version "2.26.0""#, r#"\version "2.27.6""#);
         Ok(ImportReport {
             musicxml_converter: None,
             midi_notation: None,
@@ -42,7 +43,7 @@ impl EngineBackend for TestEngine {
             audio_model: None,
             lilypond_version: None,
             playback_error: None,
-            source_hash: Some(ContentHash::of(input)),
+            source_hash: Some(ContentHash::of(source.as_bytes())),
             source: Some(source),
             confirmation: None,
             confirmed: false,
@@ -183,7 +184,11 @@ async fn multiple_starter_scores_import_once_and_skip_existing_content() {
     let root = tempfile::tempdir().unwrap();
     let (runtime, _engine, scheduler) = runtime(root.path()).await;
     let scores = [
-        starter("first", "First starter", b"\\score { c'1 }"),
+        starter(
+            "first",
+            "First starter",
+            b"\\version \"2.26.0\"\n\\score { c'1 }",
+        ),
         starter("second", "Second starter", b"\\score { d'1 }"),
     ];
 

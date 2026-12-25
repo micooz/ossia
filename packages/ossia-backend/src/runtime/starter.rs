@@ -143,8 +143,10 @@ fn manifest() -> Result<Vec<StarterScore>> {
 async fn import_scores(runtime: &Runtime, scores: &[StarterScore]) -> Result<()> {
     // The management library defaults to most recently modified first.
     for score in scores.iter().rev() {
-        let hash = ContentHash::of(score.input);
-        if runtime.library.has_initial_content(&hash)? {
+        if runtime
+            .library
+            .has_import_input(score.format, score.input)?
+        {
             continue;
         }
         let job = runtime.import(
@@ -175,7 +177,10 @@ async fn import_scores(runtime: &Runtime, scores: &[StarterScore]) -> Result<()>
             error.message = format!("starter score {} failed: {}", score.id, error.message);
             return Err(error);
         }
-        if !runtime.library.has_initial_content(&hash)? {
+        if !runtime
+            .library
+            .has_import_input(score.format, score.input)?
+        {
             return Err(storage(format!(
                 "starter score {} finished without creating a document",
                 score.id

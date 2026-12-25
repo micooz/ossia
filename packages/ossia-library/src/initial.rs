@@ -1,5 +1,5 @@
-use crate::{storage, storage_error, Library, Result};
-use ossia_types::ContentHash;
+use crate::{db, storage, storage_error, Library, Result};
+use ossia_types::{ContentHash, InputFormat};
 use std::fs;
 
 impl Library {
@@ -42,6 +42,33 @@ impl Library {
             path.parent()
                 .ok_or_else(|| storage_error("initial-documents marker has no parent"))?,
         )
+    }
+
+    /// Match starter inputs against preserved originals, including archived scores.
+    /// The initial source may differ after conversion or LilyPond migration.
+    pub fn has_import_input(&self, format: InputFormat, input: &[u8]) -> Result<bool> {
+        let ids = self
+            .db()?
+            .prepare("SELECT document_id FROM documents WHERE input_format=?1")
+            .map_err(storage_error)?
+            .query_map([db::encode(&format)?], |row| row.get::<_, String>(0))
+            .map_err(storage_error)?
+            .collect::<rusqlite::Result<Vec<_>>>()
+            .map_err(storage_error)?;
+        for id in ids {
+            let path = self.store.path(&format!(
+                "documents/{id}/original/{}",
+                format.original_name()
+            ))?;
+            let metadata = fs::metadata(&path).map_err(storage_error)?;
+            if metadata.is_file()
+                && metadata.len() == input.len() as u64
+                && fs::read(path).map_err(storage_error)? == input
+            {
+                return Ok(true);
+            }
+        }
+        Ok(false)
     }
 
     /// Return whether any library document, active or archived, originally had this source.
