@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "revision": "5cb7716e979a7d1d39753f04249b0ff721e5c198644d81871ab89ababcb2eaa6",
+  "instruments": [
+    "piano"
+  ],
+  "render": {
+    "renderKey": "dad6c7ae3f263e5784ffac6d0e777e20ba639c1f6f51ba755975a4c6e1941f81",
+    "manifest": {
+      "sourceHash": "688475f13db6d1501da60d41568f38ed8fe2d877f2da589f937c2532ff301a1f",
+      "optionsHash": "88484793f7dc3a87a5a5bc2421e589cce501012aca80a3932bad6d0231a455be",
+      "engineBuildId": "",
+      "pages": [
+        {
+          "page": 1,
+          "path": "pages/1.svg",
+          "sha256": "a69aad96047075e5fc7f79396c5ae4aed449d6efb716b9e68c5f499a5100c457",
+          "bytes": 384793
+        }
+      ],
+      "pdf": null,
+      "midi": null,
+      "diagnostics": [],
+      "formatErrors": []
+    }
+  },
+  "slug": "pharloom-bay",
+  "category": "game",
+  "title": {
+    "zh": "Pharloom Bay",
+    "en": "Pharloom Bay"
+  },
+  "subtitle": {
+    "zh": "钢琴独奏",
+    "en": "Solo piano"
+  },
+  "author": {
+    "zh": "Christopher Larkin",
+    "en": "Christopher Larkin"
+  }
+}

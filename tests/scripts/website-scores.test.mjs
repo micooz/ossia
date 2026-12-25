@@ -24,7 +24,7 @@ test('the home page links to a catalog of self-contained scores', async () => {
   assert.ok(!files.has('scores/_viewer/index.html'));
   const catalog = html('scores/index.html');
   const cards = elements(catalog, 'a').filter((link) => link.class === 'score');
-  assert.ok(cards.some((link) => link.href === './paper-boats/'));
+  assert.ok(cards.length > 1);
   const previews = elements(catalog, 'img').filter((img) => img.loading === 'lazy');
   assert.equal(previews.length, cards.length);
   for (const [i, card] of cards.entries()) {
@@ -50,7 +50,7 @@ test('the home page links to a catalog of self-contained scores', async () => {
     }
     assert.equal(elements(entry, 'audio').length, 0);
   }
-  assert.ok(!files.has('assets/piano/paper-boats.ly'));
+  assert.ok(![...files.keys()].some((file) => file.endsWith('.ly')));
   const audio = JSON.parse(Buffer.from(files.get('audio/manifest.json').source).toString());
   assert.ok(audio.instruments.piano.samples.length);
   for (const sample of audio.instruments.piano.samples) {

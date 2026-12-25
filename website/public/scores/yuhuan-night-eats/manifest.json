@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "revision": "d2cbdd6bdf75099d1d64de950df9a9681ecb18846c7839dc28727ee8ebf138b6",
+  "instruments": [
+    "piano"
+  ],
+  "render": {
+    "renderKey": "65d5e7341568547a40dc230ca654c679dbb2d328db90c7374381e83359ec3c9c",
+    "manifest": {
+      "sourceHash": "47c0e807216c0beb6d4f23bb7be8a1173af017f5a70fcdb99224a011eeff4c4f",
+      "optionsHash": "88484793f7dc3a87a5a5bc2421e589cce501012aca80a3932bad6d0231a455be",
+      "engineBuildId": "",
+      "pages": [
+        {
+          "page": 1,
+          "path": "pages/1.svg",
+          "sha256": "3d43b28596069b6758a4616e194085fe8320064bbf1a15a9405c496f8cc831b7",
+          "bytes": 327127
+        },
+        {
+          "page": 2,
+          "path": "pages/2.svg",
+          "sha256": "01206f7c22ae9be1240328b2659f9544fdaa099eae9d726f0e1ed9ce88209d05",
+          "bytes": 340015
+        }
+      ],
+      "pdf": null,
+      "midi": null,
+      "diagnostics": [],
+      "formatErrors": []
+    }
+  },
+  "slug": "yuhuan-night-eats",
+  "title": {
+    "zh": "玉环夜食",
+    "en": "Night Eats in Yuhuan"
+  },
+  "category": "video",
+  "subtitle": {
+    "zh": "钢琴独奏",
+    "en": "Solo piano"
+  }
+}

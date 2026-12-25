@@ -120,9 +120,11 @@ test('build a deduplicated subset of audio files and preserve notices', () => {
   assert.throws(() => audioFiles([{ instruments: ['unknown'] }]), /Missing sample bank/);
 });
 
-test('the public example is complete and playable', () => {
-  const score = readScores().find((item) => item.slug === 'paper-boats');
-  assert.ok(score);
-  assert.equal(score.title.en, 'Paper Boats');
-  assert.deepEqual(score.instruments, ['piano']);
+test('the public examples are complete and playable', () => {
+  const scores = readScores();
+  assert.ok(scores.length);
+  for (const score of scores) {
+    assert.ok(score.instruments.length);
+    assert.ok(score.render.manifest.pages.length);
+  }
 });

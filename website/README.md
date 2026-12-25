@@ -33,8 +33,7 @@ The catalog uses the first engraved page as a preview. The single-score
 page loads the React viewer, score data and samples independently of the
 marketing pages. Only the audio banks used by published scores ship.
 
-`index.html` includes the direct link to the featured score.
-The original LilyPond source stays in the repository as an authoring asset.
+`index.html` links to the score collection.
 
 ## Verification
 

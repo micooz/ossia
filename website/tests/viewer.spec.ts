@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import type { RenderGeometry, ScorePlayback } from '@ossia/viewer/protocol';
 import { expect, test } from '@playwright/test';
 
-const score = '/scores/paper-boats/';
+const score = '/scores/pharloom-bay/';
 const resource = (name: string) =>
   JSON.parse(readFileSync(new URL('../public' + score + name, import.meta.url), 'utf8'));
 const geometry: RenderGeometry = resource('geometry.json');
@@ -132,7 +132,8 @@ test('try export settings without submitting or saving a password', async ({ pag
   await choose('MIDI');
   await dialog.getByLabel('展开反复记号').click();
   await dialog.getByLabel('导出指定小节').click();
-  await expect(dialog.getByLabel('结束小节')).toHaveValue('8');
+  const lastMeasure = Math.max(...timeline.systems!.map((span) => span.measureEnd));
+  await expect(dialog.getByLabel('结束小节')).toHaveValue(String(lastMeasure));
   await dialog.getByLabel('起始小节').fill('2');
   await choose('WAV');
   await expect(dialog.getByLabel('起始小节')).toHaveValue('2');
@@ -151,7 +152,7 @@ test('try export settings without submitting or saving a password', async ({ pag
 test('preview desktop tools without enabling writes or downloads', async ({ page }) => {
   await page.goto(score);
   await page.locator('.score-title-trigger').click();
-  await expect(page.getByRole('menuitemradio', { name: '纸船' })).toHaveAttribute(
+  await expect(page.getByRole('menuitemradio', { name: 'Pharloom Bay' })).toHaveAttribute(
     'aria-checked',
     'true',
   );
@@ -202,7 +203,7 @@ test('preview desktop tools without enabling writes or downloads', async ({ page
   await dialog.locator('select').first().selectOption('en-US');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await page.reload();
-  await expect(page.locator('.score-title-trigger')).toHaveText('Paper Boats');
+  await expect(page.locator('.score-title-trigger')).toHaveText('Pharloom Bay');
   await expect(page.locator('.score-controls')).toBeHidden();
 });
 
@@ -237,13 +238,13 @@ test.describe('mobile catalog', () => {
       const opened = context.waitForEvent('page');
       await catalog.getByRole('link', { name }).tap();
       const detail = await opened;
-      await expect(detail).toHaveURL(new URL(score, baseURL!).href);
+      await expect(detail).toHaveURL(new URL('/scores/goldberg-aria/', baseURL!).href);
       await expect(catalog).toHaveURL(new URL('/scores/', baseURL!).href);
       return detail;
     }
-    const page = await openScore(/Paper Boats/);
+    const page = await openScore(/Goldberg Variations/);
     await expect(page.getByRole('button', { name: 'Export' })).toBeInViewport({ ratio: 1 });
-    await expect(page.locator('.overlay.interactive')).toBeInViewport({ ratio: 0.99 });
+    await expect(page.locator('.overlay.interactive').first()).toBeInViewport({ ratio: 0.99 });
     await page.getByRole('button', { name: 'Export' }).tap();
     await expect(page.getByRole('dialog').getByRole('button', { name: 'Export' })).toBeDisabled();
     await page.getByRole('button', { name: 'Close' }).tap();
@@ -251,7 +252,7 @@ test.describe('mobile catalog', () => {
     await expect(page).toHaveURL(new URL('/scores/', baseURL!).href);
     await catalog.locator('.language-trigger').tap();
     await catalog.getByRole('button', { name: '简体中文' }).tap();
-    const chinese = await openScore(/纸船/);
+    const chinese = await openScore(/哥德堡/);
     await expect(chinese.getByRole('button', { name: '导出' })).toBeVisible();
     await chinese.locator('.score-annotation-toggle').tap({ force: true });
     await expect(chinese.locator('.score-loop-hint')).toContainText('安装 Ossia');
@@ -359,28 +360,15 @@ test('show the back arrow in place of the logo on hover', async ({ page }) => {
 });
 
 test('choosing a different score leaves the current tab open', async ({ page, context }) => {
-  // The published catalog currently contains just one example.
-  await page.route(score, async (route) => {
-    const response = await route.fetch();
-    const html = await response.text();
-    const other = {
-      slug: 'second',
-      title: { zh: '另一份乐谱', en: 'Second score' },
-      href: '../second/',
-    };
-    await route.fulfill({
-      response,
-      body: html.replace('id="score-list">[', 'id="score-list">[' + JSON.stringify(other) + ','),
-    });
-  });
-  await context.route('/scores/second/', (route) =>
-    route.fulfill({ contentType: 'text/html', body: 'Second score' }),
-  );
   await page.goto(score);
   await page.locator('.score-title-trigger').click();
   const opened = context.waitForEvent('page');
-  await page.getByRole('menuitemradio', { name: '另一份乐谱' }).click();
-  await expect(await opened).toHaveURL('/scores/second/');
+  await page.getByRole('menuitemradio', { name: '哥德堡变奏曲：咏叹调（BWV 988）' }).click();
+  const detail = await opened;
+  await expect(detail).toHaveURL('/scores/goldberg-aria/');
+  await expect(detail.locator('.score-title-trigger')).toHaveText(
+    '哥德堡变奏曲：咏叹调（BWV 988）',
+  );
   await expect(page).toHaveURL(score);
 });
 
@@ -398,13 +386,13 @@ test('copy the title and open the current score from its row action', async ({ p
   const trigger = page.locator('.score-title-trigger');
   await trigger.hover();
   await page.getByRole('button', { name: '复制乐谱名称' }).click();
-  await expect(page.locator('body')).toHaveAttribute('data-copied', '纸船');
+  await expect(page.locator('body')).toHaveAttribute('data-copied', 'Pharloom Bay');
   await expect(page.getByRole('menu')).toHaveCount(0);
   await trigger.click();
-  const current = page.getByRole('menuitemradio', { name: '纸船' });
+  const current = page.getByRole('menuitemradio', { name: 'Pharloom Bay' });
   await current.locator('.ui-menu-item-title').hover();
-  await expect(page.getByRole('tooltip')).toHaveText('纸船');
-  const link = page.getByRole('link', { name: '在新标签页中打开: 纸船' });
+  await expect(page.getByRole('tooltip')).toHaveText('Pharloom Bay');
+  const link = page.getByRole('link', { name: '在新标签页中打开: Pharloom Bay' });
   await expect(link).toBeVisible();
   const opened = context.waitForEvent('page');
   await link.click();
