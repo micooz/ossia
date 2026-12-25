@@ -101,6 +101,13 @@ const caseTabs = Array.from(document.querySelectorAll('.cases-tabs [role="tab"]'
 function activateCaseTab(panelId, { focus = false, updateHash = false } = {}) {
   const nextTab = caseTabs.find((tab) => tab.getAttribute('aria-controls') === panelId);
   if (!nextTab) return false;
+  if (updateHash) {
+    // Measure before a shorter group changes the sticky bar's position.
+    const panel = document.querySelector('.case-group:not([hidden])');
+    const tabs = nextTab.closest('[role="tablist"]');
+    const offset = panel.getBoundingClientRect().top - tabs.getBoundingClientRect().bottom;
+    if (offset < 0) window.scrollBy({ top: offset, behavior: 'instant' });
+  }
   for (const tab of caseTabs) {
     const selected = tab === nextTab;
     tab.setAttribute('aria-selected', String(selected));
@@ -108,7 +115,7 @@ function activateCaseTab(panelId, { focus = false, updateHash = false } = {}) {
     const panel = document.getElementById(tab.getAttribute('aria-controls'));
     if (panel) panel.hidden = !selected;
   }
-  if (focus) nextTab.focus();
+  if (focus) nextTab.focus({ preventScroll: true });
   if (updateHash && location.hash !== '#' + panelId) {
     history.replaceState(null, '', '#' + panelId);
   }

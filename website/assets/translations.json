@@ -643,6 +643,10 @@
     "en": "Use case categories",
     "zh": "案例分类"
   },
+  "cases.zoomHint": {
+    "en": "View full size",
+    "zh": "查看大图"
+  },
   "cases.note": {
     "en": "AI can make mistakes. Review the result carefully and refine it through follow-up requests.",
     "zh": "AI 可能出错，请仔细甄别，鼓励多轮打磨成果。"
@@ -699,6 +703,10 @@
     "en": "Transcribing audio into a score and refining its tempo and layout",
     "zh": "将音频转成乐谱并整理速度和排版"
   },
+  "cases.transcribe-audio.heading": {
+    "en": "Transcribe audio into a score",
+    "zh": "将音频转为乐谱"
+  },
   "cases.transcribe-audio.prompt": {
     "en": "Import audio, adjust the tempo, and organize the layout. The transcription still needs to be checked against the original recording.",
     "zh": "导入音频，修正速度并整理排版。转写结果仍需对照原音频校对。"
@@ -710,6 +718,10 @@
   "cases.import-pdf.title": {
     "en": "Agent transcribing and checking a PDF score in Ossia",
     "zh": "Agent 在 Ossia 中识别并校对 PDF 乐谱"
+  },
+  "cases.import-pdf.heading": {
+    "en": "Transcribe a PDF score",
+    "zh": "识别 PDF 乐谱"
   },
   "cases.import-pdf.prompt": {
     "en": "Ask an agent to transcribe a PDF score without online OMR, then check and refine the result against the original.",
@@ -775,9 +787,13 @@
     "en": "Convert Bach’s Prelude in C major, BWV 846, to numbered notation as a new score.",
     "zh": "把巴赫《C 大调前奏曲》BWV 846 转成简谱，保存为新乐谱。"
   },
+  "cases.original-piano.heading": {
+    "en": "Write an original piano piece",
+    "zh": "原创钢琴曲"
+  },
   "cases.original-piano.imageLabel": {
     "en": "View full image: Create an original piano piece",
-    "zh": "查看大图：创作原创钢琴曲"
+    "zh": "查看大图：原创钢琴曲"
   },
   "cases.original-piano.alt": {
     "en": "Creating and refining an original piano piece with an agent",
@@ -786,6 +802,10 @@
   "cases.original-piano.prompt": {
     "en": "Create a 16-bar original piano piece, then refine its melody and dynamics through conversation.",
     "zh": "创作一首 16 小节的原创钢琴曲，再通过对话打磨旋律与力度。"
+  },
+  "cases.harmony-analysis.heading": {
+    "en": "Analyze and mark harmony",
+    "zh": "分析并标记和声"
   },
   "cases.harmony-analysis.imageLabel": {
     "en": "View full image: Analyze and mark harmony",

@@ -21,6 +21,7 @@
     <link rel="icon" href="../assets/ossia-icon.svg" type="image/svg+xml" />
     <script src="../assets/language.js"></script>
     <link rel="stylesheet" href="../assets/site.css" />
+    <link rel="stylesheet" href="../assets/styles/cases.css" />
   </head>
   <body>
     <!-- header -->
@@ -87,9 +88,15 @@
           aria-labelledby="tab-cases-create"
         >
           <h2 class="sr-only" data-i18n="cases.group.create">Create</h2>
-          <div class="cases-grid">
+          <div class="cases-list">
             <article class="case">
-              <figure class="product-shot">
+              <div class="case-copy">
+                <h3 data-i18n="cases.find-score.title">Create a Bach score</h3>
+                <p data-i18n="cases.find-score.prompt">
+                  Create a score for Bach’s Sheep May Safely Graze, BWV 208.
+                </p>
+              </div>
+              <figure class="case-stage">
                 <a
                   href="../assets/case-find-score.webp"
                   data-lightbox=""
@@ -103,13 +110,18 @@
                     width="1440"
                     height="890"
                 /></a>
+                <!-- case-zoom -->
               </figure>
-              <p data-i18n="cases.find-score.prompt">
-                Create a score for Bach’s Sheep May Safely Graze, BWV 208.
-              </p>
             </article>
             <article class="case">
-              <figure class="product-shot">
+              <div class="case-copy">
+                <h3 data-i18n="cases.import-image.title">Import an image of a score</h3>
+                <p data-i18n="cases.import-image.prompt">
+                  Import this score image, check it carefully against the original, and correct any
+                  errors.
+                </p>
+              </div>
+              <figure class="case-stage">
                 <a
                   href="../assets/case-import-image.webp"
                   data-lightbox=""
@@ -123,14 +135,18 @@
                     width="1440"
                     height="890"
                 /></a>
+                <!-- case-zoom -->
               </figure>
-              <p data-i18n="cases.import-image.prompt">
-                Import this score image, check it carefully against the original, and correct any
-                errors.
-              </p>
             </article>
             <article class="case">
-              <figure class="product-shot">
+              <div class="case-copy">
+                <h3 data-i18n="cases.import-pdf.heading">Transcribe a PDF score</h3>
+                <p data-i18n="cases.import-pdf.prompt">
+                  Ask an agent to transcribe a PDF score without online OMR, then check and refine
+                  the result against the original.
+                </p>
+              </div>
+              <figure class="case-stage">
                 <a
                   href="../assets/case-import-pdf.webp"
                   data-lightbox=""
@@ -144,14 +160,18 @@
                     width="3448"
                     height="2614"
                 /></a>
+                <!-- case-zoom -->
               </figure>
-              <p data-i18n="cases.import-pdf.prompt">
-                Ask an agent to transcribe a PDF score without online OMR, then check and refine the
-                result against the original.
-              </p>
             </article>
             <article class="case">
-              <figure class="product-shot">
+              <div class="case-copy">
+                <h3 data-i18n="cases.transcribe-audio.heading">Transcribe audio into a score</h3>
+                <p data-i18n="cases.transcribe-audio.prompt">
+                  Import audio, adjust the tempo, and organize the layout. The transcription still
+                  needs to be checked against the original recording.
+                </p>
+              </div>
+              <figure class="case-stage">
                 <a
                   href="../assets/case-transcribe-audio.webp"
                   data-lightbox=""
@@ -165,11 +185,8 @@
                     width="3248"
                     height="1960"
                 /></a>
+                <!-- case-zoom -->
               </figure>
-              <p data-i18n="cases.transcribe-audio.prompt">
-                Import audio, adjust the tempo, and organize the layout. The transcription still
-                needs to be checked against the original recording.
-              </p>
             </article>
           </div>
         </section>
@@ -181,9 +198,15 @@
           hidden
         >
           <h2 class="sr-only" data-i18n="cases.group.arrange">Arrange</h2>
-          <div class="cases-grid">
+          <div class="cases-list">
             <article class="case">
-              <figure class="product-shot">
+              <div class="case-copy">
+                <h3 data-i18n="cases.arrange.title">Arrange for piano four hands</h3>
+                <p data-i18n="cases.arrange.prompt">
+                  Arrange Sheep May Safely Graze for piano four hands and save it as a new score.
+                </p>
+              </div>
+              <figure class="case-stage">
                 <a
                   href="../assets/case-arrange.webp"
                   data-lightbox=""
@@ -197,13 +220,17 @@
                     width="1440"
                     height="890"
                 /></a>
+                <!-- case-zoom -->
               </figure>
-              <p data-i18n="cases.arrange.prompt">
-                Arrange Sheep May Safely Graze for piano four hands and save it as a new score.
-              </p>
             </article>
             <article class="case">
-              <figure class="product-shot">
+              <div class="case-copy">
+                <h3 data-i18n="cases.guitar-tab.title">Arrange for guitar tablature</h3>
+                <p data-i18n="cases.guitar-tab.prompt">
+                  Arrange Hollow Knight as a new guitar tablature score and add chord diagrams.
+                </p>
+              </div>
+              <figure class="case-stage">
                 <a
                   href="../assets/case-guitar-tab.webp"
                   data-lightbox=""
@@ -217,13 +244,17 @@
                     width="1440"
                     height="890"
                 /></a>
+                <!-- case-zoom -->
               </figure>
-              <p data-i18n="cases.guitar-tab.prompt">
-                Arrange Hollow Knight as a new guitar tablature score and add chord diagrams.
-              </p>
             </article>
             <article class="case">
-              <figure class="product-shot">
+              <div class="case-copy">
+                <h3 data-i18n="cases.jianpu.title">Convert to numbered notation</h3>
+                <p data-i18n="cases.jianpu.prompt">
+                  Convert Bach’s Prelude in C major, BWV 846, to numbered notation as a new score.
+                </p>
+              </div>
+              <figure class="case-stage">
                 <a
                   href="../assets/case-jianpu.webp"
                   data-lightbox=""
@@ -237,10 +268,8 @@
                     width="1624"
                     height="1004"
                 /></a>
+                <!-- case-zoom -->
               </figure>
-              <p data-i18n="cases.jianpu.prompt">
-                Convert Bach’s Prelude in C major, BWV 846, to numbered notation as a new score.
-              </p>
             </article>
           </div>
         </section>
@@ -252,9 +281,15 @@
           hidden
         >
           <h2 class="sr-only" data-i18n="cases.group.compose">Compose</h2>
-          <div class="cases-grid">
+          <div class="cases-list">
             <article class="case">
-              <figure class="product-shot">
+              <div class="case-copy">
+                <h3 data-i18n="cases.compose.title">Compose a melody and accompaniment</h3>
+                <p data-i18n="cases.compose.prompt">
+                  Write a beautiful melody, add harmony, and create an accompaniment part.
+                </p>
+              </div>
+              <figure class="case-stage">
                 <a
                   href="../assets/case-compose.webp"
                   data-lightbox=""
@@ -268,13 +303,18 @@
                     width="1440"
                     height="890"
                 /></a>
+                <!-- case-zoom -->
               </figure>
-              <p data-i18n="cases.compose.prompt">
-                Write a beautiful melody, add harmony, and create an accompaniment part.
-              </p>
             </article>
             <article class="case">
-              <figure class="product-shot">
+              <div class="case-copy">
+                <h3 data-i18n="cases.original-piano.heading">Write an original piano piece</h3>
+                <p data-i18n="cases.original-piano.prompt">
+                  Create a 16-bar original piano piece, then refine its melody and dynamics through
+                  conversation.
+                </p>
+              </div>
+              <figure class="case-stage">
                 <a
                   href="../assets/case-original-piano.webp"
                   data-lightbox=""
@@ -288,11 +328,8 @@
                     width="1624"
                     height="1004"
                 /></a>
+                <!-- case-zoom -->
               </figure>
-              <p data-i18n="cases.original-piano.prompt">
-                Create a 16-bar original piano piece, then refine its melody and dynamics through
-                conversation.
-              </p>
             </article>
           </div>
         </section>
@@ -304,9 +341,15 @@
           hidden
         >
           <h2 class="sr-only" data-i18n="cases.group.learn">Study</h2>
-          <div class="cases-grid">
+          <div class="cases-list">
             <article class="case">
-              <figure class="product-shot">
+              <div class="case-copy">
+                <h3 data-i18n="cases.transpose.title">Analyze and transpose</h3>
+                <p data-i18n="cases.transpose.prompt">
+                  What key is Hollow Knight in? Transpose it to A minor.
+                </p>
+              </div>
+              <figure class="case-stage">
                 <a
                   href="../assets/case-transpose.webp"
                   data-lightbox=""
@@ -320,13 +363,17 @@
                     width="1440"
                     height="890"
                 /></a>
+                <!-- case-zoom -->
               </figure>
-              <p data-i18n="cases.transpose.prompt">
-                What key is Hollow Knight in? Transpose it to A minor.
-              </p>
             </article>
             <article class="case">
-              <figure class="product-shot">
+              <div class="case-copy">
+                <h3 data-i18n="cases.harmony-analysis.heading">Analyze and mark harmony</h3>
+                <p data-i18n="cases.harmony-analysis.prompt">
+                  Analyze and mark the harmony in Bach’s Prelude in C major, BWV 846.
+                </p>
+              </div>
+              <figure class="case-stage">
                 <a
                   href="../assets/case-harmony-analysis.webp"
                   data-lightbox=""
@@ -340,10 +387,8 @@
                     width="1624"
                     height="1004"
                 /></a>
+                <!-- case-zoom -->
               </figure>
-              <p data-i18n="cases.harmony-analysis.prompt">
-                Analyze and mark the harmony in Bach’s Prelude in C major, BWV 846.
-              </p>
             </article>
           </div>
         </section>

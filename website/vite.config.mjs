@@ -65,7 +65,7 @@ function websiteHtml() {
         const prefix = page === 'intro' ? './' : '../';
         return html
           .replace('<html lang="en">', '<html lang="en" data-page="' + page + '">')
-          .replace(/<!-- (header|footer|setup|guide|download-cta) -->/g, (_, name) => {
+          .replace(/<!-- (header|footer|setup|guide|download-cta|case-zoom) -->/g, (_, name) => {
             const path = name === 'guide' ? 'download/guide.html' : 'partials/' + name + '.html';
             const content = readFileSync(join(root, path), 'utf8').replaceAll('{{root}}', prefix);
             if (name !== 'header') return content;

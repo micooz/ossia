@@ -174,14 +174,6 @@ html:has(.lightbox[open]) {
     grid-row: auto;
     align-self: auto;
   }
-  .cases-tabs {
-    justify-content: space-between;
-    gap: 0.4rem;
-  }
-  .cases-tabs [role='tab'] {
-    font-size: clamp(0.82rem, 3.7vw, 0.96rem);
-    padding: 0.7rem 0.1rem;
-  }
 }
 @media (max-width: 900px) {
   .header {

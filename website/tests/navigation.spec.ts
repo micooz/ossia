@@ -310,6 +310,24 @@ test('keep both Mac installers together with the English current device label', 
   }
 });
 
+test('switch groups from the last case and start at the first example', async ({ page }) => {
+  for (const width of [1360, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto('/cases/');
+    const cases = page.getByRole('tabpanel').locator('.case');
+    await cases
+      .last()
+      .evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    const tabs = page.getByRole('tablist');
+    await expect(tabs).toBeInViewport({ ratio: 1 });
+    await page.getByRole('tab').last().click();
+    await expect(page.getByRole('tab').last()).toHaveAttribute('aria-selected', 'true');
+    await expect(cases.first().locator('h3')).toBeInViewport();
+    const bar = (await tabs.boundingBox())!;
+    expect((await cases.first().boundingBox())!.y).toBeGreaterThanOrEqual(bar.y + bar.height - 1);
+  }
+});
+
 test('offer the score collection and end both landing pages with a download link', async ({
   page,
 }) => {
