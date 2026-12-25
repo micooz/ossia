@@ -62,3 +62,29 @@ test('keep the active category across languages on mobile', async ({ page }) => 
     );
   }
 });
+
+test('keep score subtitles and page counts on one line', async ({ page }) => {
+  await page.goto('/scores/');
+  for (const language of ['zh', 'en']) {
+    await page.evaluate((lang) => {
+      document.documentElement.lang = lang;
+    }, language);
+    for (const width of [1320, 940, 320]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.evaluate(() => document.fonts.ready);
+      const wrapped = await page.locator('.score-meta').evaluateAll((rows) =>
+        rows
+          .filter((row) => {
+            const pages = row.querySelector('.score-pages')!;
+            return (
+              row.clientHeight > parseFloat(getComputedStyle(row).lineHeight) + 1 ||
+              pages.scrollWidth > pages.clientWidth ||
+              row.scrollWidth > row.clientWidth
+            );
+          })
+          .map((row) => row.closest('a')?.pathname),
+      );
+      expect(wrapped, language + ' at ' + width).toEqual([]);
+    }
+  }
+});
