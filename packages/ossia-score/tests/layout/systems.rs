@@ -322,3 +322,44 @@ fn jianpu_staff_fitting_includes_multi_measure_rests_and_scripts() {
     assert_eq!(rows.len(), 1);
     assert_eq!((rows[0].top, rows[0].bot), (10., 16.5));
 }
+
+#[test]
+fn connector_and_aligned_bars_locate_a_staff_without_rules() {
+    let mut lines = (10..=15)
+        .map(|y| SvgElement {
+            kind: "line".into(),
+            bbox: BBox {
+                x0: 10.,
+                y0: y as f64,
+                x1: 50.,
+                y1: y as f64,
+            },
+            anchor: None,
+        })
+        .collect::<Vec<_>>();
+    let mut bars = vec![object("BarLine", 0, 12.), object("BarLine", 1, 24.)];
+    for bar in &mut bars {
+        bar.bbox.x0 = 49.9;
+        bar.bbox.x1 = 50.;
+    }
+    bars.push(object("TabNoteHead", 0, 13.));
+    bars.push(object("NoteHead", 1, 24.));
+    let kinds = [StaffKind::Tablature, StaffKind::Notation];
+    let (_, separate) = systems(&lines, &bars, &kinds, false).unwrap();
+    assert_eq!(separate[0].staves.len(), 1);
+    lines.push(SvgElement {
+        kind: "rect".into(),
+        bbox: BBox {
+            x0: 10.,
+            y0: 10.,
+            x1: 10.1,
+            y1: 26.,
+        },
+        anchor: None,
+    });
+    let (_, joined) = systems(&lines, &bars, &kinds, false).unwrap();
+    assert_eq!(joined.len(), 1);
+    assert_eq!(joined[0].staves.len(), 2);
+    assert_eq!(joined[0].staff(1).unwrap().top, 24.);
+    assert_eq!(joined[0].bot, 25.);
+}

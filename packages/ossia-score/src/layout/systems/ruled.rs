@@ -165,7 +165,11 @@ pub(super) fn groups(
                 "source staff mapping does not match SVG",
             ));
         }
-        result.push(group.iter().map(|(_, staff)| staff.clone()).collect());
+        let mut rows: Vec<_> = group.iter().map(|(_, staff)| staff.clone()).collect();
+        if rows.len() < staff_kinds.len() {
+            add_unruled_staves(&mut rows, elements, objects, staff_kinds, staff_space);
+        }
+        result.push(rows);
     }
     Ok((staff_space, result))
 }
@@ -205,4 +209,61 @@ fn joined(
             && e.bbox.y0 <= top + 0.25 * space
             && e.bbox.y1 >= bot - 0.25 * space
     })
+}
+
+// A staff with an omitted StaffSymbol still has barlines. Require a shared
+// system connector and a matching right edge so cutaway staves stay absent.
+fn add_unruled_staves(
+    rows: &mut Vec<StaffGeometry>,
+    elements: &[SvgElement],
+    objects: &[SvgObject],
+    kinds: &[StaffKind],
+    space: f64,
+) {
+    let (x0, x1) = (rows[0].x0, rows[0].x1);
+    let Some(connector) = elements.iter().find(|e| {
+        e.kind == "rect"
+            && e.bbox.x1 - e.bbox.x0 <= 0.5 * space
+            && (e.bbox.x0 - x0).abs() < 0.5 * space
+            && e.bbox.y0 <= rows[0].top + 0.25 * space
+            && e.bbox.y1 >= rows.last().unwrap().bot - 0.25 * space
+    }) else {
+        return;
+    };
+    for (index, kind) in kinds.iter().enumerate() {
+        if *kind != StaffKind::Notation || rows.iter().any(|row| row.source_index == index) {
+            continue;
+        }
+        let mut bars = objects.iter().filter(|o| {
+            !o.hit_only
+                && o.kind == "BarLine"
+                && o.staff_index == Some(index)
+                && (o.bbox.x1 - x1).abs() < 0.5 * space
+                && (connector.bbox.y0..=connector.bbox.y1).contains(&o.bbox.center().1)
+        });
+        let Some(bar) = bars.next() else { continue };
+        let (top, bot) = (bar.bbox.y0, bar.bbox.y1);
+        if bars.next().is_some()
+            || rows.iter().any(|row| {
+                if row.source_index < index {
+                    row.bot >= top
+                } else {
+                    row.top <= bot
+                }
+            })
+        {
+            continue;
+        }
+        let pos = rows.partition_point(|row| row.source_index < index);
+        rows.insert(
+            pos,
+            StaffGeometry {
+                source_index: index,
+                top,
+                bot,
+                x0,
+                x1,
+            },
+        );
+    }
 }
