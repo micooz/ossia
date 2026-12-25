@@ -91,6 +91,7 @@ test('browse all case groups with the keyboard and follow a shared group link', 
     if (index) await page.keyboard.press('ArrowRight');
     const tab = tabs.nth(index);
     await expect(tab).toBeFocused();
+    await expect(tab).toHaveCSS('outline-style', 'none');
     await page.keyboard.press('Enter');
     await expect(tab).toHaveAttribute('aria-selected', 'true');
     await expect(panel).toHaveCount(1);
@@ -104,8 +105,8 @@ test('browse all case groups with the keyboard and follow a shared group link', 
   await page.locator('.language-trigger').click();
   await page.locator('[data-language=en]').click();
   await expect(tabs.nth(1)).toHaveAttribute('aria-selected', 'true');
-  await expect(panel.locator('.case')).toHaveCount(3);
   await expect(tabs).toHaveText(['Create', 'Arrange', 'Compose', 'Study']);
+  await expect(panel.locator('.case')).toHaveCount(3);
   await panel.locator('[data-lightbox]').first().click();
   await expect(page.locator('dialog img')).toBeVisible();
 });
@@ -330,7 +331,8 @@ test('zoom from the selected thumbnail and restore focus on dismissal', async ({
   await expect(closeButton).toHaveCSS('outline-style', 'none');
   await page.keyboard.press('Tab');
   await expect(closeButton).toBeFocused();
-  await expect(closeButton).toHaveCSS('outline-style', 'solid');
+  await expect(closeButton).toHaveCSS('outline-style', 'none');
+  await expect(closeButton).toHaveCSS('background-color', 'rgb(248, 191, 56)');
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
   await expect(link).toBeFocused();
@@ -338,7 +340,8 @@ test('zoom from the selected thumbnail and restore focus on dismissal', async ({
   await page.keyboard.press('Tab');
   await page.keyboard.press('Shift+Tab');
   await expect(link).toBeFocused();
-  await expect(link).toHaveCSS('outline-style', 'solid');
+  await expect(link).toHaveCSS('outline-style', 'none');
+  await expect(link.locator('img')).not.toHaveCSS('filter', 'none');
   await expect(link.locator('img')).toHaveCSS('opacity', '1');
   await link.click();
   await page.mouse.click(3, 3);

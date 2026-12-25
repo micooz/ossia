@@ -209,11 +209,6 @@
 .case-group[role='tabpanel'] {
   margin-top: 0;
 }
-.case-group[role='tabpanel']:focus-visible {
-  outline: 2px solid var(--amber-ink);
-  outline-offset: 6px;
-  border-radius: 6px;
-}
 .cases-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 28rem), 1fr));
@@ -323,8 +318,7 @@
   display: none;
 }
 .setup-prompt:focus-visible {
-  outline: 2px solid var(--amber-ink);
-  outline-offset: 3px;
+  background: var(--paper-warm);
 }
 .setup-composer button {
   flex: none;
@@ -442,13 +436,10 @@
   flex: none;
   color: var(--yellow);
 }
-.download-option:hover {
+.download-option:hover,
+.download-option:focus-visible {
   border-color: var(--yellow);
   color: var(--yellow);
-}
-.download-option:focus-visible {
-  outline: 2px solid var(--yellow);
-  outline-offset: 3px;
 }
 .current-chip {
   color: var(--yellow);

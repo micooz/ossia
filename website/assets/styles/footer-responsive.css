@@ -43,11 +43,12 @@ html:has(.lightbox[open]) {
   scrollbar-gutter: auto;
   padding-inline-end: var(--lightbox-gutter);
 }
-/* Focus the dialog on open and show the button ring only after Tab. */
-.lightbox:focus,
-.lightbox.is-closing button:focus-visible,
-[data-lightbox].lightbox-return:focus-visible {
+/* Focus the dialog on open and highlight the close button only after Tab. */
+.lightbox:focus {
   outline: none;
+}
+.lightbox:not(.is-closing) button:focus-visible {
+  background: var(--yellow);
 }
 .lightbox-source {
   opacity: 0;

@@ -52,11 +52,30 @@ button,
 a {
   touch-action: manipulation;
 }
-a:focus-visible,
-button:focus-visible,
-summary:focus-visible {
-  outline: 2.5px solid var(--amber-ink);
-  outline-offset: 3px;
+@media (forced-colors: none) {
+  :is(a, button, summary, [tabindex]):focus-visible {
+    outline: none;
+  }
+}
+:is(a, summary):focus-visible:not([data-lightbox]) {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+:is(button, .button, .github-link):focus-visible {
+  filter: brightness(0.84);
+}
+:is(
+  .nav-toggle,
+  .language-trigger,
+  .github-link,
+  #language-options button,
+  [role='tab'],
+  .feature-controls button
+):focus-visible {
+  background-color: var(--paper-warm);
+}
+[data-lightbox]:focus-visible:not(.lightbox-return) img {
+  filter: brightness(0.88);
 }
 img {
   max-width: 100%;
