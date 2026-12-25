@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "revision": "cd7dd0eda35873147426d1416beba323eec15a82a877c8a691e44ee7f8f1d1bc",
+  "instruments": [
+    "cello",
+    "viola",
+    "violin"
+  ],
+  "render": {
+    "renderKey": "be28db3e117d802894ef381cf08577ab99d38b3ca4f69715cdb0ad09ba1cafe1",
+    "manifest": {
+      "sourceHash": "a5ca2f45177897fbf9a43b42ea532bd05fe71ebbbd987e4b4a344fb05d716c3a",
+      "optionsHash": "88484793f7dc3a87a5a5bc2421e589cce501012aca80a3932bad6d0231a455be",
+      "engineBuildId": "",
+      "pages": [
+        {
+          "page": 1,
+          "path": "pages/1.svg",
+          "sha256": "ab4e4ebcab01352bff5204e963cbbc22a382c44bd33a5dc552aaa8b6b06ff415",
+          "bytes": 358006
+        }
+      ],
+      "pdf": null,
+      "midi": null,
+      "diagnostics": [],
+      "formatErrors": []
+    }
+  },
+  "slug": "wenceslas",
+  "title": {
+    "zh": "好国王温采斯拉斯",
+    "en": "Good King Wenceslas"
+  },
+  "subtitle": {
+    "zh": "弦乐三重奏",
+    "en": "String trio"
+  },
+  "author": {
+    "zh": "传统曲调",
+    "en": "Traditional"
+  },
+  "categories": [
+    "ensemble"
+  ],
+  "order": 40,
+  "source": {
+    "zh": "《Christmas Carols》",
+    "en": "Christmas Carols"
+  }
+}

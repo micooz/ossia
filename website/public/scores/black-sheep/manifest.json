@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "revision": "de60b625b61ecf147e1ec97eff3e4886b0ecaa27627dfbd02f1ce9467ce255e0",
+  "instruments": [
+    "flute"
+  ],
+  "render": {
+    "renderKey": "78d9596eeefbdd0e9ed67948996b2c990e208e5a360d1b2a4c050a37b654adc6",
+    "manifest": {
+      "sourceHash": "c8c7315586af71f5e53d0cbfa015e6a944fb624ff6d181e42d5e92bb10784a3f",
+      "optionsHash": "88484793f7dc3a87a5a5bc2421e589cce501012aca80a3932bad6d0231a455be",
+      "engineBuildId": "",
+      "pages": [
+        {
+          "page": 1,
+          "path": "pages/1.svg",
+          "sha256": "d736e8c68601aea7d7ebd220ccfa9bda539b7a11ca3e18fe428bcafa1952b98f",
+          "bytes": 43942
+        }
+      ],
+      "pdf": null,
+      "midi": null,
+      "diagnostics": [],
+      "formatErrors": []
+    }
+  },
+  "slug": "black-sheep",
+  "title": {
+    "zh": "咩咩黑绵羊",
+    "en": "Baa, Baa, Black Sheep"
+  },
+  "subtitle": {
+    "zh": "长笛独奏 · 简谱",
+    "en": "Flute solo · Jianpu"
+  },
+  "author": {
+    "zh": "传统曲调",
+    "en": "Traditional"
+  },
+  "categories": [
+    "jianpu"
+  ],
+  "order": 100,
+  "source": {
+    "zh": "《The Baby’s Opera》",
+    "en": "The Baby’s Opera"
+  }
+}

@@ -27,6 +27,7 @@ test('the home page links to a catalog of self-contained scores', async () => {
   assert.ok(cards.length > 1);
   const previews = elements(catalog, 'img').filter((img) => img.loading === 'lazy');
   assert.equal(previews.length, cards.length);
+  const instruments = new Set();
   for (const [i, card] of cards.entries()) {
     const page = new URL(card.href, new URL('scores/', site));
     const preview = new URL(previews[i].src, new URL('scores/', site));
@@ -36,6 +37,7 @@ test('the home page links to a catalog of self-contained scores', async () => {
     const manifest = JSON.parse(
       await readFile('website/public/' + directory + 'manifest.json', 'utf8'),
     );
+    for (const instrument of manifest.instruments) instruments.add(instrument);
     assert.equal(elements(entry, 'title')[0]['data-zh'], manifest.title.zh + ' · Ossia');
     assert.equal(
       elements(entry, 'link').find((link) => link.rel === 'canonical').href,
@@ -52,9 +54,13 @@ test('the home page links to a catalog of self-contained scores', async () => {
   }
   assert.ok(![...files.keys()].some((file) => file.endsWith('.ly')));
   const audio = JSON.parse(Buffer.from(files.get('audio/manifest.json').source).toString());
-  assert.ok(audio.instruments.piano.samples.length);
-  for (const sample of audio.instruments.piano.samples) {
-    assert.ok(files.has('audio/' + sample.ogg));
-    assert.ok(files.has('audio/' + sample.mp3));
+  assert.deepEqual(new Set(Object.keys(audio.instruments)), instruments);
+  for (const bank of Object.values(audio.instruments)) {
+    assert.ok(bank.samples.length);
+    if (bank.notice) assert.ok(files.has('audio/' + bank.notice));
+    for (const sample of bank.samples) {
+      assert.ok(files.has('audio/' + sample.ogg));
+      assert.ok(files.has('audio/' + sample.mp3));
+    }
   }
 });
