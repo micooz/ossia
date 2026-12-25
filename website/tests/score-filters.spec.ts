@@ -1,66 +1,64 @@
 import { expect, test } from '@playwright/test';
 
-test('show curated scores and skip empty categories during keyboard navigation', async ({
-  page,
-}) => {
+test('navigate available categories with the keyboard and browser history', async ({ page }) => {
   await page.goto('/scores/');
-  const cards = page.locator('.score:visible');
-  const total = await cards.count();
-  const all = page.getByRole('radio', { name: '全部', exact: true });
-  await expect(all).toBeChecked();
-  await expect(page.getByRole('radio', { name: '简谱' })).toHaveCount(0);
-  const featured = ['fur-elise', 'canon-in-d', 'first-noel', 'pharloom-bay'];
-  for (const [i, slug] of featured.entries()) {
-    await expect(cards.nth(i)).toHaveAttribute('href', './' + slug + '/');
+  const cards = page.locator('.score');
+  const categories = await cards.evaluateAll((rows) =>
+    rows.map((row) => row.getAttribute('data-categories')!.split(' ').filter(Boolean)),
+  );
+  const options = page.locator('.score-filters input');
+  const values = await options.evaluateAll((inputs) =>
+    inputs.map((input) => input.getAttribute('value')!),
+  );
+  expect(values.slice(1).sort()).toEqual([...new Set(categories.flat())].sort());
+  test.skip(values.length === 1, 'No categories to navigate');
+
+  async function check(index: number) {
+    const category = values[index]!;
+    await expect(options.nth(index)).toBeChecked();
+    await expect(page).toHaveURL('/scores/' + (category ? '?category=' + category : ''));
+    await expect
+      .poll(() => cards.evaluateAll((rows) => rows.map((row) => row.getClientRects().length > 0)))
+      .toEqual(categories.map((tags) => !category || tags.includes(category)));
   }
-  const pharloom = page.getByRole('link', { name: /Pharloom Bay/ });
-  await expect(pharloom).toContainText('《空洞骑士：丝之歌》');
-  await expect(pharloom).toContainText('Christopher Larkin');
-  const guitar = page.getByRole('radio', { name: '吉他谱' });
-  const noel = page.locator('a[href="./first-noel/"]');
-  const canon = page.locator('a[href="./canon-in-d/"]');
-  await guitar.check();
-  await expect(noel).toBeVisible();
-  await expect(canon).toBeHidden();
-  await page.keyboard.press('ArrowRight');
-  await expect(page).toHaveURL(/\/scores\/\?category=ensemble$/);
-  await expect(canon).toBeVisible();
-  await expect(noel).toBeHidden();
+  await check(0);
+  await options.first().focus();
+  for (let i = 1; i < values.length; i++) {
+    await page.keyboard.press('ArrowRight');
+    await check(i);
+  }
   await page.reload();
-  await expect(page.getByRole('radio', { name: '合奏谱' })).toBeChecked();
-  await expect(canon).toBeVisible();
+  await check(values.length - 1);
   await page.goBack();
-  await expect(guitar).toBeChecked();
-  await expect(noel).toBeVisible();
-  await all.check();
-  await expect(page).toHaveURL(/\/scores\/$/);
-  await expect(cards).toHaveCount(total);
+  await check(values.length - 2);
+  await options.first().check();
+  await check(0);
 });
 
 test('keep the active category across languages on mobile', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 760 });
-  await page.goto('/scores/?category=jianpu');
+  await page.goto('/scores/?category=unknown');
+  const options = page.locator('.score-filters input');
+  test.skip((await options.count()) < 2, 'No categories to switch');
   await expect(page.getByRole('radio', { name: '全部' })).toBeChecked();
-  await page.getByRole('radio', { name: '钢琴谱' }).check();
+  const category = options.nth(1);
+  await category.check();
+  const visible = () =>
+    page
+      .locator('.score:visible')
+      .evaluateAll((rows) => rows.map((row) => row.getAttribute('href')));
+  const selected = await visible();
+  expect(selected.length).toBeGreaterThan(0);
   await page.locator('.language-trigger').click();
   await page.getByRole('button', { name: 'English', exact: true }).click();
-  await expect(page.getByRole('radio', { name: 'Piano' })).toBeChecked();
-  const xinhu = page.getByRole('link', { name: /Xinhu/ });
-  await expect(xinhu.getByRole('heading')).toHaveText(/Xinhu/);
-  await expect(xinhu).toContainText('Phantom Blade Zero');
-  await expect(page.getByRole('link', { name: /Goldberg Variations/ })).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(category).toBeChecked();
+  expect(await visible()).toEqual(selected);
+  await expect(page.locator('.score:visible h2 [lang=en]').first()).toBeVisible();
   for (const width of [320, 375, 540, 821]) {
     await page.setViewportSize({ width, height: 760 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
       true,
     );
-  }
-  for (const [label, title] of [
-    ['Guitar', 'The First Noel'],
-    ['Ensemble', 'Canon in D'],
-  ] as const) {
-    await page.getByRole('radio', { name: label }).check();
-    await expect(page.getByRole('link', { name: title })).toBeVisible();
-    await expect(xinhu).toHaveCount(0);
   }
 });

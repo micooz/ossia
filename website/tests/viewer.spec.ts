@@ -1,14 +1,43 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 
+import type { ViewerScore } from '@ossia/viewer';
 import type { RenderGeometry, ScorePlayback } from '@ossia/viewer/protocol';
 import { expect, test } from '@playwright/test';
 
-const score = '/scores/pharloom-bay/';
-const resource = (name: string) =>
-  JSON.parse(readFileSync(new URL('../public' + score + name, import.meta.url), 'utf8'));
-const geometry: RenderGeometry = resource('geometry.json');
-const timeline: ScorePlayback = resource('playback.json');
+const root = new URL('../public/scores/', import.meta.url);
+function resource(slug: string, name: string) {
+  return JSON.parse(readFileSync(new URL(slug + '/' + name, root), 'utf8'));
+}
+const scores = readdirSync(root).map((slug): Pick<ViewerScore, 'slug' | 'title' | 'render'> =>
+  resource(slug, 'manifest.json'),
+);
+const currentScore = scores[0]!;
+const { title } = currentScore;
+const score = '/scores/' + currentScore.slug + '/';
 
+function loopExample() {
+  for (const { slug } of scores) {
+    const timeline: ScorePlayback = resource(slug, 'playback.json');
+    if (!timeline.groups.some((group) => group.staffIndex === 1)) continue;
+    const geometry: RenderGeometry = resource(slug, 'geometry.json');
+    const layout = geometry.pages[0]!;
+    function noteAt(measure: number, staff: number) {
+      const bar = timeline.systems?.find((span) => span.measureStart === measure);
+      const group = timeline.groups.find(
+        (g) => g.staffIndex === staff && g.startSeconds === bar?.startSeconds,
+      );
+      return layout.elements.find(
+        (e) =>
+          e.region.target?.kind === 'element' &&
+          group?.elementIds.includes(e.region.target.elementId) &&
+          e.region.elementKind === 'NoteHead',
+      )?.bounds;
+    }
+    const start = noteAt(2, 0);
+    const end = noteAt(3, 1);
+    if (start && end) return { slug, start, end };
+  }
+}
 const invalid: string[] = [];
 test.beforeEach(async ({ page, baseURL }) => {
   invalid.length = 0;
@@ -38,33 +67,28 @@ test('audition, loop both staves and restore the practice session on a direct li
       return start.apply(this, args);
     };
   });
-  await page.goto(score);
+  const example = loopExample();
+  test.skip(!example, 'Requires notes on both staves on the first page');
+  const { slug, start, end } = example!;
+  await page.goto('/scores/' + slug + '/');
   const play = page.locator('.score-playback-toggle');
   const loop = page.locator('.score-loop-toggle');
   await expect(loop).toHaveAttribute('aria-disabled', 'false');
-  const overlay = page.locator('.overlay.interactive').first();
-  await expect(overlay).toBeVisible();
-  const box = (await overlay.boundingBox())!;
-  const layout = geometry.pages[0]!;
-  const bounds = layout.viewBox!;
-  function point(measure: number, staff: number) {
-    const bar = timeline.systems!.find((span) => span.measureStart === measure)!;
-    const group = timeline.groups.find(
-      (g) => g.staffIndex === staff && g.startSeconds === bar.startSeconds,
-    )!;
-    const note = layout.elements.find(
-      (e) =>
-        e.region.target?.kind === 'element' &&
-        group.elementIds.includes(e.region.target.elementId) &&
-        e.region.elementKind === 'NoteHead',
-    )!.bounds;
-    return {
-      x: box.x + (box.width * ((note.x0 + note.x1) / 2 - bounds.x0)) / (bounds.x1 - bounds.x0),
-      y: box.y + (box.height * ((note.y0 + note.y1) / 2 - bounds.y0)) / (bounds.y1 - bounds.y0),
-    };
-  }
-  const a = point(2, 0),
-    b = point(3, 1);
+  // Later pages may become interactive before page one.
+  const overlay = page.locator('.page-host[data-page="1"] .overlay');
+  await expect(overlay).toHaveClass(/interactive/);
+  const [a, b] = await overlay.evaluate(
+    (svg, notes) => {
+      if (!(svg instanceof SVGSVGElement)) throw new Error('Expected an SVG score overlay');
+      const matrix = svg.getScreenCTM()!;
+      return notes.map(({ x0, x1, y0, y1 }) => {
+        const { x, y } = new DOMPoint((x0 + x1) / 2, (y0 + y1) / 2).matrixTransform(matrix);
+        return { x, y };
+      });
+    },
+    [start, end],
+  );
+  if (!a || !b) throw new Error('Missing loop endpoints');
   await page.mouse.click(a.x, a.y);
   await expect(page.locator('body')).toHaveAttribute('data-attacks', /^[1-9]/);
   await loop.click();
@@ -117,7 +141,9 @@ test('try export settings without submitting or saving a password', async ({ pag
   await expect(password).toHaveAttribute('type', 'text');
   await dialog.getByLabel('导出指定页面').click();
   await expect(dialog.getByLabel('起始页')).toHaveValue('1');
-  await expect(dialog.getByLabel('结束页')).toHaveValue('1');
+  await expect(dialog.getByLabel('结束页')).toHaveValue(
+    String(currentScore.render.manifest.pages.length),
+  );
   await dialog.getByLabel('包含绘画').click();
   await choose('PNG');
   await expect(file).toHaveValue('练习曲');
@@ -132,6 +158,7 @@ test('try export settings without submitting or saving a password', async ({ pag
   await choose('MIDI');
   await dialog.getByLabel('展开反复记号').click();
   await dialog.getByLabel('导出指定小节').click();
+  const timeline: ScorePlayback = resource(currentScore.slug, 'playback.json');
   const lastMeasure = Math.max(...timeline.systems!.map((span) => span.measureEnd));
   await expect(dialog.getByLabel('结束小节')).toHaveValue(String(lastMeasure));
   await dialog.getByLabel('起始小节').fill('2');
@@ -152,7 +179,7 @@ test('try export settings without submitting or saving a password', async ({ pag
 test('preview desktop tools without enabling writes or downloads', async ({ page }) => {
   await page.goto(score);
   await page.locator('.score-title-trigger').click();
-  await expect(page.getByRole('menuitemradio', { name: 'Pharloom Bay' })).toHaveAttribute(
+  await expect(page.getByRole('menuitemradio', { name: title.zh })).toHaveAttribute(
     'aria-checked',
     'true',
   );
@@ -176,7 +203,7 @@ test('preview desktop tools without enabling writes or downloads', async ({ page
   await page.locator('.topbar-export').click();
   const dialog = page.locator('dialog[open]');
   await expect(dialog).toContainText('在桌面版 Ossia 中可使用完整的导出功能。');
-  await expect(dialog.locator('.export-preview-page img')).toBeVisible();
+  await expect(dialog.locator('.export-preview-page img').first()).toBeVisible();
   await expect(dialog.getByRole('link')).toHaveAttribute('href', '../../download/');
   await expect(dialog.locator('.export-format')).toHaveCount(6);
   for (const format of ['png', 'midi', 'musicxml', 'wav', 'svg', 'pdf']) {
@@ -203,7 +230,7 @@ test('preview desktop tools without enabling writes or downloads', async ({ page
   await dialog.locator('select').first().selectOption('en-US');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await page.reload();
-  await expect(page.locator('.score-title-trigger')).toHaveText('Pharloom Bay');
+  await expect(page.locator('.score-title-trigger')).toHaveText(title.en);
   await expect(page.locator('.score-controls')).toBeHidden();
 });
 
@@ -214,7 +241,7 @@ test('load failures are local and can be retried', async ({ page }) => {
   await page.route('**/playback.json*', (route) => route.fulfill({ status: 503 }));
   await page.getByRole('button', { name: '重试' }).click();
   await expect(page.getByRole('alert')).toContainText('503');
-  await expect(page.locator('.overlay.interactive')).toBeVisible();
+  await expect(page.locator('.overlay.interactive').first()).toBeVisible();
 });
 
 test.describe('mobile catalog', () => {
@@ -234,15 +261,17 @@ test.describe('mobile catalog', () => {
       if (new URL(request.url()).pathname.startsWith('/audio/')) audio.push(request.url());
     });
     await catalog.goto('/scores/');
-    async function openScore(name: RegExp) {
+    async function openScore(language: 'zh' | 'en') {
       const opened = context.waitForEvent('page');
-      await catalog.getByRole('link', { name }).tap();
+      const card = catalog.locator('a.score[href="./' + currentScore.slug + '/"]');
+      await expect(card.getByRole('heading')).toHaveText(title[language], { useInnerText: true });
+      await card.tap();
       const detail = await opened;
-      await expect(detail).toHaveURL(new URL('/scores/goldberg-aria/', baseURL!).href);
+      await expect(detail).toHaveURL(new URL(score, baseURL!).href);
       await expect(catalog).toHaveURL(new URL('/scores/', baseURL!).href);
       return detail;
     }
-    const page = await openScore(/Goldberg Variations/);
+    const page = await openScore('en');
     await expect(page.getByRole('button', { name: 'Export' })).toBeInViewport({ ratio: 1 });
     await expect(page.locator('.overlay.interactive').first()).toBeInViewport({ ratio: 0.99 });
     await page.getByRole('button', { name: 'Export' }).tap();
@@ -252,7 +281,7 @@ test.describe('mobile catalog', () => {
     await expect(page).toHaveURL(new URL('/scores/', baseURL!).href);
     await catalog.locator('.language-trigger').tap();
     await catalog.getByRole('button', { name: '简体中文' }).tap();
-    const chinese = await openScore(/哥德堡/);
+    const chinese = await openScore('zh');
     await expect(chinese.getByRole('button', { name: '导出' })).toBeVisible();
     await chinese.locator('.score-annotation-toggle').tap({ force: true });
     await expect(chinese.locator('.score-loop-hint')).toContainText('安装 Ossia');
@@ -360,15 +389,15 @@ test('show the back arrow in place of the logo on hover', async ({ page }) => {
 });
 
 test('choosing a different score leaves the current tab open', async ({ page, context }) => {
+  test.skip(scores.length < 2, 'Requires a second score');
   await page.goto(score);
   await page.locator('.score-title-trigger').click();
   const opened = context.waitForEvent('page');
-  await page.getByRole('menuitemradio', { name: '哥德堡变奏曲：咏叹调（BWV 988）' }).click();
+  const other = scores[1]!;
+  await page.getByRole('menuitemradio', { name: other.title.zh }).click();
   const detail = await opened;
-  await expect(detail).toHaveURL('/scores/goldberg-aria/');
-  await expect(detail.locator('.score-title-trigger')).toHaveText(
-    '哥德堡变奏曲：咏叹调（BWV 988）',
-  );
+  await expect(detail).toHaveURL('/scores/' + other.slug + '/');
+  await expect(detail.locator('.score-title-trigger')).toHaveText(other.title.zh);
   await expect(page).toHaveURL(score);
 });
 
@@ -386,13 +415,13 @@ test('copy the title and open the current score from its row action', async ({ p
   const trigger = page.locator('.score-title-trigger');
   await trigger.hover();
   await page.getByRole('button', { name: '复制乐谱名称' }).click();
-  await expect(page.locator('body')).toHaveAttribute('data-copied', 'Pharloom Bay');
+  await expect(page.locator('body')).toHaveAttribute('data-copied', title.zh);
   await expect(page.getByRole('menu')).toHaveCount(0);
   await trigger.click();
-  const current = page.getByRole('menuitemradio', { name: 'Pharloom Bay' });
+  const current = page.getByRole('menuitemradio', { name: title.zh });
   await current.locator('.ui-menu-item-title').hover();
-  await expect(page.getByRole('tooltip')).toHaveText('Pharloom Bay');
-  const link = page.getByRole('link', { name: '在新标签页中打开: Pharloom Bay' });
+  await expect(page.getByRole('tooltip')).toHaveText(title.zh);
+  const link = page.getByRole('link', { name: '在新标签页中打开: ' + title.zh });
   await expect(link).toBeVisible();
   const opened = context.waitForEvent('page');
   await link.click();
