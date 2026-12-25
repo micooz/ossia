@@ -114,7 +114,20 @@ test('each published playhead visits ordered, locatable columns across repeats',
   }
 });
 
-test('order scores by rank, then by slug, with unranked scores last', async ({
+test('prepend new scores and keep updated scores in place', async ({ onTestFinished }) => {
+  const temp = mkdtempSync(join(tmpdir(), 'ossia-newest-'));
+  onTestFinished(() => rmSync(temp, { recursive: true, force: true }));
+  const root = join(temp, 'public', 'scores');
+  backend();
+  for (const slug of ['a', 'z', 'b']) await publishScore('add', { ...options, slug }, root);
+  await publishScore('update', { ...options, slug: 'a' }, root);
+  assert.deepEqual(
+    readScores(root).map((score) => score.slug),
+    ['b', 'z', 'a'],
+  );
+});
+
+test('sort by descending addition order, then slug, with unranked scores last', async ({
   onTestFinished,
 }) => {
   const temp = mkdtempSync(join(tmpdir(), 'ossia-order-'));
@@ -129,6 +142,6 @@ test('order scores by rank, then by slug, with unranked scores last', async ({
   }
   assert.deepEqual(
     readScores(root).map((score) => score.slug),
-    ['c', 'b', 'd', 'a', 'e'],
+    ['b', 'd', 'c', 'a', 'e'],
   );
 });

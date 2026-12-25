@@ -54,8 +54,7 @@ composer. Omit unknown credits. Keep the title free of repeated credits.
   "subtitle": { "zh": "钢琴独奏", "en": "Solo piano" },
   "source": { "zh": "《影之刃零》", "en": "Phantom Blade Zero" },
   "author": { "zh": "薄彩生", "en": "薄彩生" },
-  "categories": ["piano"],
-  "order": 60
+  "categories": ["piano"]
 }
 ```
 
@@ -64,9 +63,10 @@ The optional `categories` array accepts distinct keys from `piano`, `guitar`,
 `["jianpu", "ensemble"]`. It appears once in All and in both filters.
 Scores without categories appear only in All. Empty filters stay hidden.
 
-Use a nonnegative integer `order` to place a score in the catalog and
-viewer menu. Smaller values appear first. Unranked scores follow ranked
-ones. Ties sort by slug. Filtering preserves this order.
+The catalog, category filters and viewer menu show the newest additions
+first. `website:score:add` assigns the next increasing `order` number.
+`website:score:update` keeps the original number. Ties sort by slug and
+scores without a number appear last.
 
 The remaining fields are generated. Schema version 1 uses `geometry.json`,
 `playback.json` and numbered `pages/1.svg` files. The first page doubles as

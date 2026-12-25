@@ -151,9 +151,7 @@ export function readScores(root = scoreRoot) {
     throw new Error('Only public score directories are allowed');
   return entries
     .map((entry) => readScore(root, entry.name))
-    .sort(
-      (a, b) => (a.order ?? Infinity) - (b.order ?? Infinity) || a.slug.localeCompare(b.slug, 'en'),
-    );
+    .sort((a, b) => (b.order ?? -1) - (a.order ?? -1) || a.slug.localeCompare(b.slug, 'en'));
 }
 
 /** Share one copy of each required bank, its metadata and notices between all examples. */
@@ -283,6 +281,10 @@ export async function publishScore(action, options, root = scoreRoot) {
   if (!bilingual(title)) throw new Error('Both --zh and --en titles are required');
   const { files, result } = await snapshot(options);
   const manifest = { ...existing, ...result, slug, title };
+  if (action === 'add') {
+    const newest = existsSync(root) ? readScores(root)[0] : undefined;
+    manifest.order = (newest?.order ?? 0) + 1;
+  }
   files.set('manifest.json', JSON.stringify(manifest, null, 2) + '\n');
   mkdirSync(root, { recursive: true });
   // Keep temporary copies outside Vite's publicDir so they cannot be published mid-update.
