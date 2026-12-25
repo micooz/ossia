@@ -96,7 +96,7 @@ function setLanguage(lang, save = false) {
 }
 setLanguage(document.documentElement.lang);
 
-const caseTabs = Array.from(document.querySelectorAll('.cases-tabs [role="tab"]'));
+const caseTabs = Array.from(document.querySelectorAll('.cases [role="tab"]'));
 
 function activateCaseTab(panelId, { focus = false, updateHash = false } = {}) {
   const nextTab = caseTabs.find((tab) => tab.getAttribute('aria-controls') === panelId);

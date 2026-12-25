@@ -54,6 +54,11 @@ and review them after changing the music.
 }
 ```
 
+Set the optional `category` field in `manifest.json` to `game`, `classical` or `video`.
+Scores without a category appear only under All. The catalog shows categories
+with at least one score. Add new keys and both labels to `scoreCategories`
+in `scripts/website/scores.mjs`.
+
 The remaining fields are generated. Schema version 1 uses `geometry.json`,
 `playback.json` and numbered `pages/1.svg` files. The first page doubles as
 the catalog cover. The revision covers all these resources, so a label-only

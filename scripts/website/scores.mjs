@@ -16,6 +16,13 @@ import { parseArgs } from 'node:util';
 import { playbackInstrument } from '../../packages/ossia-score-viewer/src/utils/playbackSounds.ts';
 import { publicSvg } from './svg.mjs';
 
+// Catalog order and localized names for the optional manifest category.
+export const scoreCategories = {
+  game: { zh: '游戏音乐', en: 'Game music' },
+  classical: { zh: '古典音乐', en: 'Classical' },
+  video: { zh: '视频配乐', en: 'Video music' },
+};
+
 const scoreRoot = fileURLToPath(new URL('../../website/public/scores/', import.meta.url));
 const audioRoot = fileURLToPath(new URL('../../packages/ui/public/audio/', import.meta.url));
 const json = (file) => JSON.parse(readFileSync(file, 'utf8'));
@@ -81,6 +88,9 @@ function readScore(root, slug) {
     manifest.schemaVersion !== 1 ||
     manifest.slug !== slug ||
     !bilingual(manifest.title) ||
+    (manifest.category !== undefined &&
+      (typeof manifest.category !== 'string' ||
+        !Object.hasOwn(scoreCategories, manifest.category))) ||
     (manifest.subtitle !== undefined && !bilingual(manifest.subtitle)) ||
     (manifest.description !== undefined && !bilingual(manifest.description)) ||
     (manifest.author !== undefined && !bilingual(manifest.author))

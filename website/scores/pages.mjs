@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { extname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { audioFiles, readScores } from '../../scripts/website/scores.mjs';
+import { audioFiles, readScores, scoreCategories } from '../../scripts/website/scores.mjs';
 
 const template = 'scores/_viewer/index.html';
 const language = readFileSync(new URL('../assets/language.js', import.meta.url), 'utf8');
@@ -15,13 +15,26 @@ function bilingual(text) {
   return `<span lang="en">${escapeHtml(text.en)}</span><span lang="zh">${escapeHtml(text.zh)}</span>`;
 }
 
-function scoreCard({ slug, title, subtitle, author, revision, render }) {
+function categoryFilters(scores) {
+  const options = Object.entries({ '': { zh: '全部', en: 'All' }, ...scoreCategories });
+  return options
+    .map(([value, label]) => {
+      if (value && !scores.some((score) => score.category === value)) return '';
+      return `<label>
+      <input type="radio" name="category" value="${value}" ${value ? '' : 'checked'} />
+      ${bilingual(label)}
+    </label>`;
+    })
+    .join('\n');
+}
+
+function scoreCard({ slug, category, title, subtitle, author, revision, render }) {
   const pageCount = render.manifest.pages.length;
   const pages = bilingual({
     en: pageCount === 1 ? '1 page' : `${pageCount} pages`,
     zh: `${pageCount} 页`,
   });
-  return `<a class="score" href="./${slug}/" target="_blank" rel="noopener">
+  return `<a class="score" data-category="${category ?? ''}" href="./${slug}/" target="_blank" rel="noopener">
     <div class="score-sheet">
       <div class="preview">
         <img loading="lazy" src="/scores/${slug}/pages/1.svg?v=${encodeURIComponent(revision)}" alt="" />
@@ -89,6 +102,7 @@ export function scorePages() {
               ).replaceAll('<', '\\u003c') +
               '</script>',
           )
+          .replace('<!-- categories -->', () => categoryFilters(scores))
           .replace('<!-- scores -->', () => scores.map(scoreCard).join('\n'));
       },
     },
