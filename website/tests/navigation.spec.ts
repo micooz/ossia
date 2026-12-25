@@ -26,7 +26,7 @@ test('navigate the four pages and keep the selected language', async ({ page }) 
   await expect(language).toHaveText('English');
   await nav.getByText('Scores').click();
   await expect(nav.locator('[aria-current=page]')).toHaveText('Scores');
-  await expect(page.locator('h1')).toHaveAccessibleName('Sample scores');
+  await expect(page.locator('h1')).toHaveAccessibleName('Online scores');
   await nav.getByText('Download').click();
   await expect(page).toHaveURL(/\/download\/$/);
   await expect(nav.locator('[aria-current=page]')).toHaveText('Download');

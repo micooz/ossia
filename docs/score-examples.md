@@ -42,12 +42,15 @@ replace a title. Both commands stage and validate a complete directory before
 installing it. They do not commit, push or deploy.
 
 The manifest contains the bilingual title and optional `subtitle` and
-`description` fields. Each field uses the same language keys. Edit these
-labels in `manifest.json` and review them after changing the music.
+`author` fields. Use `subtitle` for the arrangement type and `author` for
+the original composer. Omit `author` if the credit is unknown. The catalog
+derives page counts from the render. Edit these labels in `manifest.json`
+and review them after changing the music.
 
 ```json
 {
-  "subtitle": { "zh": "钢琴独奏 · 8 小节", "en": "Solo piano · 8 bars" }
+  "subtitle": { "zh": "钢琴独奏", "en": "Solo piano" },
+  "author": { "zh": "原作者姓名", "en": "Composer name" }
 }
 ```
 

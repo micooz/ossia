@@ -44,7 +44,7 @@ const chinesePages = {
     'Ossia 是一款开源、本地优先的 AI 原生乐谱制作软件。用自然语言与 AI Agent 协作创作、改编、标注与打磨出版级乐谱。',
   ],
   cases: ['案例 · Ossia', '通过实际案例，了解如何用 Ossia 创作、改编和学习乐谱。'],
-  scores: ['乐谱示例 · Ossia', '在浏览器中查看、试听和练习 Ossia 乐谱。'],
+  scores: ['在线乐谱 · Ossia', '无需安装，直接在浏览器中体验 Ossia 的乐谱功能。'],
   download: ['下载 · Ossia', '下载适用于 macOS 或 Windows 的 Ossia，按上手指南完成安装和配置。'],
 };
 

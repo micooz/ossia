@@ -4,10 +4,19 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <link rel="canonical" href="https://ossia.apporz.com/scores/" />
-    <title>Sample scores · Ossia</title>
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://ossia.apporz.com/scores/" />
+    <meta property="og:title" content="Online scores · Ossia" />
+    <meta
+      property="og:description"
+      content="Read and listen to scores in your browser. Loop a passage, adjust the tempo and practice with a metronome in Ossia."
+    />
+    <meta property="og:image" content="../assets/cover-en.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <title>Online scores · Ossia</title>
     <meta
       name="description"
-      content="Read, listen to and practice scores in your browser with Ossia."
+      content="Read and listen to scores in your browser. Loop a passage, adjust the tempo and practice with a metronome in Ossia."
     />
     <link rel="icon" href="../assets/ossia-icon.svg" type="image/svg+xml" />
     <script src="../assets/language.js"></script>
@@ -16,15 +25,64 @@
   </head>
   <body>
     <!-- header -->
-    <main id="main" class="wrap catalog">
-      <h1><span lang="en">Sample scores</span><span lang="zh">乐谱示例</span></h1>
-      <p class="intro">
-        <span lang="en">Tap a note to hear it, loop a passage and practice at your own tempo.</span>
-        <span lang="zh">点音试听，框选小节循环播放，按自己的速度练习。</span>
-      </p>
-      <section class="collection">
-        <!-- scores -->
+    <main id="main" lang="en">
+      <section class="wrap catalog" aria-labelledby="catalog-title">
+        <header class="catalog-hero">
+          <h1 id="catalog-title">
+            <span lang="en">Online scores</span>
+            <span lang="zh">在线乐谱</span>
+          </h1>
+          <p class="intro">
+            <span lang="en"
+              >Try Ossia’s score features in your browser. No installation needed.</span
+            >
+            <span lang="zh">无需安装，直接在浏览器中体验 Ossia 的乐谱功能。</span>
+          </p>
+          <ul class="catalog-features">
+            <li>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M9 18V5l12-2v13" />
+                <circle cx="6" cy="18" r="3" />
+                <circle cx="18" cy="16" r="3" />
+              </svg>
+              <span lang="en">Playback</span>
+              <span lang="zh">试听播放</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M17 2l4 4-4 4" />
+                <path d="M3 11v-1a4 4 0 0 1 4-4h14" />
+                <path d="M7 22l-4-4 4-4" />
+                <path d="M21 13v1a4 4 0 0 1-4 4H3" />
+              </svg>
+              <span lang="en">Loop passages</span>
+              <span lang="zh">框选循环</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m12 14 4-4" />
+                <path d="M3.34 19a10 10 0 1 1 17.32 0" />
+              </svg>
+              <span lang="en">Adjust tempo</span>
+              <span lang="zh">调节速度</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M6 20 10 4h4l4 16Z" />
+                <path d="M12 16 17 7" />
+                <circle cx="12" cy="16" r="1.4" fill="currentColor" stroke="none" />
+              </svg>
+              <span lang="en">Metronome</span>
+              <span lang="zh">节拍器跟练</span>
+            </li>
+          </ul>
+        </header>
+
+        <div class="collection">
+          <!-- scores -->
+        </div>
       </section>
+      <!-- download-cta -->
     </main>
     <!-- footer -->
     <script type="module" src="../assets/site.js"></script>

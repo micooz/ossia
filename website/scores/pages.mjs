@@ -15,19 +15,25 @@ function bilingual(text) {
   return `<span lang="en">${escapeHtml(text.en)}</span><span lang="zh">${escapeHtml(text.zh)}</span>`;
 }
 
-function scoreCard({ slug, title, subtitle, description, revision }) {
+function scoreCard({ slug, title, subtitle, author, revision, render }) {
+  const pageCount = render.manifest.pages.length;
+  const pages = bilingual({
+    en: pageCount === 1 ? '1 page' : `${pageCount} pages`,
+    zh: `${pageCount} 页`,
+  });
   return `<a class="score" href="./${slug}/">
-    <div class="preview">
-      <img loading="lazy" src="/scores/${slug}/pages/1.svg?v=${encodeURIComponent(revision)}" alt="" />
+    <div class="score-sheet">
+      <div class="preview">
+        <img loading="lazy" src="/scores/${slug}/pages/1.svg?v=${encodeURIComponent(revision)}" alt="" />
+      </div>
     </div>
-    <div>
-      ${subtitle ? `<p class="subtitle">${bilingual(subtitle)}</p>` : ''}
+    <div class="score-body">
+      <div class="score-meta">
+        ${subtitle ? `<p class="subtitle">${bilingual(subtitle)}</p>` : ''}
+        <p class="score-pages">${pages}</p>
+      </div>
       <h2>${bilingual(title)}</h2>
-      ${description ? `<p class="description">${bilingual(description)}</p>` : ''}
-      <span class="button primary">
-        <span lang="en">Open score</span><span lang="zh">打开乐谱</span>
-        <span aria-hidden="true">→</span>
-      </span>
+      ${author ? `<p class="score-author">${bilingual(author)}</p>` : ''}
     </div>
   </a>`;
 }

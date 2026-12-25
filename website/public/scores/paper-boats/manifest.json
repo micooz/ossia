@@ -30,11 +30,11 @@
     "en": "Paper Boats"
   },
   "subtitle": {
-    "zh": "钢琴独奏 · 8 小节",
-    "en": "Solo piano · 8 bars"
+    "zh": "钢琴独奏",
+    "en": "Solo piano"
   },
-  "description": {
-    "zh": "框选第 2–3 小节，调到 75% 速度，打开节拍器循环练习。",
-    "en": "Select bars 2–3, set the speed to 75% and loop them with the metronome."
+  "author": {
+    "zh": "Ossia",
+    "en": "Ossia"
   }
 }

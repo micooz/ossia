@@ -82,7 +82,8 @@ function readScore(root, slug) {
     manifest.slug !== slug ||
     !bilingual(manifest.title) ||
     (manifest.subtitle !== undefined && !bilingual(manifest.subtitle)) ||
-    (manifest.description !== undefined && !bilingual(manifest.description))
+    (manifest.description !== undefined && !bilingual(manifest.description)) ||
+    (manifest.author !== undefined && !bilingual(manifest.author))
   ) {
     throw new Error('Invalid score manifest: ' + slug);
   }

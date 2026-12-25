@@ -82,7 +82,10 @@ test('publish two pages with compatible sound overrides, portable metadata and s
   assert.doesNotMatch(JSON.stringify(score), /private\.ly|documentId/);
   assert.doesNotMatch(readFileSync(join(root, 'duo', 'geometry.json'), 'utf8'), /source excerpt/);
   const path = join(root, 'duo', 'manifest.json');
-  score.subtitle = { zh: '两页', en: 'Two pages' };
+  score.subtitle = { zh: '二重奏', en: 'Duet' };
+  score.author = { zh: '原作者', en: 'Composer' };
+  writeFileSync(path, JSON.stringify({ ...score, author: { zh: '原作者' } }));
+  assert.throws(() => readScores(root), /Invalid score manifest/);
   writeFileSync(path, JSON.stringify(score));
   await publishScore('update', { slug: options.slug, document: id }, root);
   assert.deepEqual(readScores(root), [score]);
