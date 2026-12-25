@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "revision": "7b8648261d4b58b3969c23435af8a54fb6601d32b1bcada4fd1d54438222b9d4",
+  "instruments": [
+    "piano"
+  ],
+  "render": {
+    "renderKey": "53c5837401d5b91f197e2580f1a6b1943ca33f8c4b52fccad638eb2c9b890419",
+    "manifest": {
+      "sourceHash": "d60207379b31d5ad30ebb0fa44cd878631015bad3e101e49d44574b75de9ed77",
+      "optionsHash": "8d1bb5e24274b57c7c3fef62b2edd7f579b7bd980d61c6f16fab72a2c3b658be",
+      "engineBuildId": "",
+      "pages": [
+        {
+          "page": 1,
+          "path": "pages/1.svg",
+          "sha256": "a8c6c9dcc45eadb3ed1d1705ba03b6c25179c9b1eab5850294fdfbc210d1b052",
+          "bytes": 399283
+        },
+        {
+          "page": 2,
+          "path": "pages/2.svg",
+          "sha256": "c7e912b12ebd8dde681d0b7a7db9986894b9312010e6076d7468ec81461becdc",
+          "bytes": 548771
+        },
+        {
+          "page": 3,
+          "path": "pages/3.svg",
+          "sha256": "325c7d4219cd70ed83f10d3e5347da511709f7cb989238bde3ec0909434dd00a",
+          "bytes": 681186
+        },
+        {
+          "page": 4,
+          "path": "pages/4.svg",
+          "sha256": "ff747c2d24016726e0f4aaf6286a883c1cbe9e5c6ba38728b66ff1e222e2a2ad",
+          "bytes": 857980
+        },
+        {
+          "page": 5,
+          "path": "pages/5.svg",
+          "sha256": "615806ab42401157747d9a354fedb62dd0bfac0a880b98c1e63b88734cba000c",
+          "bytes": 599923
+        }
+      ],
+      "pdf": null,
+      "midi": null,
+      "diagnostics": [],
+      "formatErrors": []
+    }
+  },
+  "slug": "merry-christmas-mr-lawrence",
+  "title": {
+    "zh": "圣诞快乐，劳伦斯先生",
+    "en": "Merry Christmas, Mr. Lawrence"
+  },
+  "subtitle": {
+    "zh": "钢琴独奏",
+    "en": "Solo piano"
+  },
+  "author": {
+    "zh": "坂本龙一",
+    "en": "Ryuichi Sakamoto"
+  },
+  "categories": [
+    "piano"
+  ],
+  "order": 11
+}
