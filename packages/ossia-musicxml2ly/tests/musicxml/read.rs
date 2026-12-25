@@ -184,6 +184,9 @@ fn additive_meter_keeps_the_primary_groups_before_an_interchangeable_meter() {
     let meter = time_signature(&xml).unwrap().unwrap();
     assert_eq!(meter.ratio_string(), "2/4+3/8");
     assert_eq!(meter.bar_quarter_length(), 3.5);
+    let (relation, alternate) = meter.alternate.unwrap();
+    assert_eq!(relation, crate::meter::TimeRelation::Parentheses);
+    assert_eq!(alternate.ratio_string(), "7/8");
 }
 
 #[test]

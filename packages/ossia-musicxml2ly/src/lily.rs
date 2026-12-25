@@ -4,6 +4,7 @@
 //! takes the new parent, while a list gives a parent only to children
 //! that do not already have one.
 
+mod alternate_meter;
 mod beams;
 mod boundaries;
 mod duration;
@@ -2992,7 +2993,8 @@ fn time_scheme(meter: &TimeSignature) -> String {
     } else {
         ""
     };
-    format!("{prefix}\\time {}\n", meter_value(meter))
+    let display = alternate_meter::override_text(meter);
+    format!("{prefix}{display}\\time {}\n", meter_value(meter))
 }
 
 fn meter_value(meter: &TimeSignature) -> String {

@@ -10,6 +10,7 @@ from tempfile import TemporaryDirectory
 from engraving import position, render
 import hairpin_cases
 import note_line_cases
+import semantic_cases
 import midi_check
 import run
 
@@ -23,6 +24,7 @@ def check(converter, lilypond_root, corpus):
     check_octave_lines(converter, lilypond_root, corpus, parser)
     hairpin_cases.check(converter, lilypond_root, corpus, parser)
     note_line_cases.check(converter, lilypond_root, corpus, parser)
+    semantic_cases.check(converter, lilypond_root, corpus, parser)
     inputs = {
         '11h-TimeSignatures-SenzaMisura.musicxml': ('\\cadenzaOn', '\\mark \\markup "X"'),
         '71a-Chordnames.musicxml': ('Cmaj7(add♯11)', 'B7(♯5)(add♯9)'),

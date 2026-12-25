@@ -7,6 +7,16 @@ use sequence::MeterTerminal;
 use crate::defaults::{FloatType, UnsignedIntegerType};
 use crate::error::{Error, Result};
 
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) enum TimeRelation {
+    Parentheses,
+    Bracket,
+    Equals,
+    Hyphen,
+    Slash,
+    Space,
+}
+
 /// A time signature, such as `4/4` or `6/8`.
 #[derive(Clone, Debug, PartialEq)]
 #[must_use]
@@ -22,6 +32,8 @@ pub struct TimeSignature {
     symbolize_denominator: bool,
     color: crate::display::Color,
     hidden: crate::display::Drawn<bool>,
+    // Display only. The primary ratio determines the bar and beat structure.
+    pub(crate) alternate: Option<(TimeRelation, Box<TimeSignature>)>,
 }
 
 impl Default for TimeSignature {
@@ -70,6 +82,7 @@ impl TimeSignature {
             symbolize_denominator: false,
             color: crate::display::Drawn(None),
             hidden: crate::display::Drawn(false),
+            alternate: None,
         };
         signature.set_default_partitions()?;
         Ok(signature)

@@ -4492,15 +4492,35 @@ pub(super) fn time_signature(written: &Xml) -> Result<Option<TimeSignature>> {
         meter.set_symbol(Some(format!("senza:{}", senza.stripped())));
         return Ok(Some(meter));
     }
+    let mut meter = written_meter(written)?;
+    if let Some(other) = written.find("interchangeable") {
+        use crate::meter::TimeRelation;
+        let relation = match other.child_text("time-relation") {
+            "" | "parentheses" => TimeRelation::Parentheses,
+            "bracket" => TimeRelation::Bracket,
+            "equals" => TimeRelation::Equals,
+            "hyphen" => TimeRelation::Hyphen,
+            "slash" => TimeRelation::Slash,
+            "space" => TimeRelation::Space,
+            value => return Err(import_error(format!("Unknown time relation {value}"))),
+        };
+        meter.alternate = Some((relation, Box::new(written_meter(other)?)));
+    }
+    Ok(Some(meter))
+}
+
+fn written_meter(written: &Xml) -> Result<TimeSignature> {
     let mut numerators = Vec::new();
     let mut denominators = Vec::new();
     for child in &written.children {
         match child.tag.as_str() {
             "beats" => numerators.push(child.stripped()),
             "beat-type" => denominators.push(child.stripped()),
-            "interchangeable" => break,
             _ => {}
         }
+    }
+    if numerators.len() != denominators.len() || numerators.is_empty() {
+        return Err(import_error("Expected paired beats and beat-type"));
     }
     let ratio = numerators
         .iter()
@@ -4521,7 +4541,7 @@ pub(super) fn time_signature(written: &Xml) -> Result<Option<TimeSignature>> {
         Some("note") => meter.set_symbolize_denominator(true),
         _ => {}
     }
-    Ok(Some(meter))
+    Ok(meter)
 }
 
 /// music21's `xmlToClef`.

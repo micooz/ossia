@@ -52,7 +52,8 @@ impl<'a> Converter<'a> {
                 // put the MIDI meter event before the actual bar boundary.
                 if let StreamElement::TimeSignature(meter) = event.element() {
                     let signature = self.embedded(format!(
-                        "\\set Staff.timeSignature = {} ",
+                        "{}\\set Staff.timeSignature = {} ",
+                        alternate_meter::override_text(meter),
                         meter_value(meter)
                     ));
                     self.append_to_context(signature)?;
