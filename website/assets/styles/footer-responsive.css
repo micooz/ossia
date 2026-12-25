@@ -148,36 +148,31 @@ footer {
     background: var(--paper);
   }
   .header-inner {
-    gap: 0.5rem;
+    display: flex;
+    gap: 0.35rem;
   }
-  .header svg {
+  .header-tools {
+    gap: 0;
+  }
+  .github-link,
+  .language-trigger {
+    height: 44px;
+  }
+  .nav svg {
     display: block;
     width: 1.2rem;
     height: 1.2rem;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.7;
-    stroke-linecap: round;
-    stroke-linejoin: round;
   }
-  .language,
   .nav-toggle {
     display: flex;
     align-items: center;
     justify-content: center;
     height: 44px;
     padding: 0 0.5rem;
-    gap: 0.4rem;
     border: 0;
     color: var(--ink);
     background: transparent;
     cursor: pointer;
-  }
-  .language svg {
-    width: 1.05rem;
-    height: 1.05rem;
-  }
-  .nav-toggle {
     order: 1;
     flex-direction: column;
     gap: 4px;
@@ -240,19 +235,19 @@ footer {
   .nav svg {
     color: var(--muted);
   }
-  .nav .github-link {
-    position: relative;
-    margin-top: 0.5rem;
+  .nav a[aria-current] {
+    background: var(--paper-warm);
   }
-  .github-link::before {
-    content: '';
-    position: absolute;
-    inset: -0.25rem 0.85rem auto;
-    border-top: 1px solid var(--line);
+  .nav a[aria-current]::after {
+    inset: 0.85rem auto 0.85rem 0;
+    width: 3px;
+    height: auto;
+    border-radius: 3px;
   }
-  .github-link::after {
-    content: '↗';
-    margin-left: auto;
+}
+@media (max-width: 360px) {
+  .language-trigger span {
+    display: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -13,16 +13,8 @@ import audioEn from './screenshots/model-audio-en.webp';
 import audioZh from './screenshots/model-audio-zh.webp';
 import omrEn from './screenshots/model-score-en.webp';
 import omrZh from './screenshots/model-score-zh.webp';
-import { detectInstallerTarget } from './site-platform.js';
 import translations from './translations.json';
 
-const OSSIA_FEED_ORIGIN = 'https://ossia-releases.maisow.com';
-const GITHUB_RELEASES_PAGE = 'https://github.com/micooz/ossia/releases';
-const INSTALLERS = {
-  'darwin-arm64': 'ossia-darwin-arm64.dmg',
-  'darwin-amd64': 'ossia-darwin-amd64.dmg',
-  'windows-amd64': 'ossia-windows-amd64.exe',
-};
 const localeImages = {
   cover: { en: coverEn, zh: coverZh },
   library: { en: libraryEn, zh: libraryZh },
@@ -32,36 +24,26 @@ const localeImages = {
   omr: { en: omrEn, zh: omrZh },
   audio: { en: audioEn, zh: audioZh },
 };
-const languageButton = document.querySelector('.language');
+const language = document.querySelector('.language');
+const languageButton = language.querySelector('.language-trigger');
+const options = language.querySelector('#language-options');
+const page = document.documentElement.dataset.page;
 const navToggle = document.querySelector('.nav-toggle');
 const navigation = document.querySelector('.nav');
 const meta = document.querySelector('meta[name="description"]');
 const dialog = document.querySelector('.lightbox');
 const dialogImage = dialog.querySelector('img');
-const sourceButtons = [...document.querySelectorAll('[data-download-source]')];
-const downloadLinks = [...document.querySelectorAll('[data-download-target]')];
-const sourceHints = [...document.querySelectorAll('[data-source-hint]')];
-
-let downloadSource = 'github';
-
-function renderDownloads() {
-  sourceButtons.forEach((button) => {
-    const active = button.dataset.downloadSource === downloadSource;
-    button.classList.toggle('is-active', active);
-    button.setAttribute('aria-pressed', String(active));
-  });
-  sourceHints.forEach((hint) => {
-    hint.hidden = hint.dataset.sourceHint !== downloadSource;
-  });
-  downloadLinks.forEach((link) => {
-    const target = link.dataset.downloadTarget;
-    const file = INSTALLERS[target];
-    link.href =
-      downloadSource === 'ossia'
-        ? `${OSSIA_FEED_ORIGIN}/${target}/latest/${file}`
-        : `${GITHUB_RELEASES_PAGE}/latest/download/${file}`;
-  });
-}
+const englishTitle = document.title;
+const englishDescription = meta.content;
+const chinesePages = {
+  intro: [
+    'Ossia — AI 原生乐谱制作软件',
+    'Ossia 是一款开源、本地优先的 AI 原生乐谱制作软件。用自然语言与 AI Agent 协作创作、改编、标注与打磨出版级乐谱。',
+  ],
+  cases: ['案例 · Ossia', '通过实际案例，了解如何用 Ossia 创作、改编和学习乐谱。'],
+  scores: ['乐谱示例 · Ossia', '在浏览器中查看、试听和练习 Ossia 乐谱。'],
+  download: ['下载 · Ossia', '下载适用于 macOS 或 Windows 的 Ossia，按上手指南完成安装和配置。'],
+};
 
 function setLanguage(lang, save = false) {
   document.documentElement.lang = lang;
@@ -86,18 +68,19 @@ function setLanguage(lang, save = false) {
     if (link) link.href = image.src;
   });
   delete document.documentElement.dataset.translating;
-  languageButton.querySelector('span').textContent = lang === 'zh' ? 'English' : '简体中文';
+  for (const option of options.querySelectorAll('button')) {
+    const active = option.dataset.language === lang;
+    option.setAttribute('aria-pressed', String(active));
+    if (active) languageButton.querySelector('span').textContent = option.textContent;
+  }
   languageButton.setAttribute(
     'aria-label',
-    lang === 'zh' ? 'Switch language to English' : '切换语言为简体中文',
+    lang === 'zh' ? '选择语言，简体中文' : 'Language, English',
   );
   navigation.setAttribute('aria-label', lang === 'zh' ? '主导航' : 'Main navigation');
-  document.title =
-    lang === 'zh' ? 'Ossia — AI 原生乐谱制作软件' : 'Ossia — AI-native music notation';
-  meta.content =
-    lang === 'zh'
-      ? 'Ossia 是一款开源、本地优先的 AI 原生乐谱制作软件。用自然语言与 AI Agent 协作创作、改编、标注与打磨出版级乐谱。'
-      : 'Ossia is open-source, local-first, AI-native music notation software. Compose, arrange, annotate, and refine engraved scores in conversation with your AI agent.';
+  const [title, description] = chinesePages[page];
+  document.title = lang === 'zh' ? title : englishTitle;
+  meta.content = lang === 'zh' ? description : englishDescription;
   dialog.setAttribute('aria-label', lang === 'zh' ? '查看大图' : 'View image');
   dialog
     .querySelector('button')
@@ -108,83 +91,91 @@ function setLanguage(lang, save = false) {
     } catch {}
   }
 }
-// Keep the two prompts and their local copy controls in sync.
-const downloadComposer = document.querySelector('.setup-composer').cloneNode(true);
-downloadComposer.querySelector('.setup-prompt').id = 'download-setup-prompt';
-downloadComposer.querySelector('[data-copy]').dataset.copy = 'download-setup-prompt';
-document.querySelector('.download-head').after(downloadComposer);
-
 setLanguage(document.documentElement.lang);
-renderDownloads();
-downloadLinks.forEach((link) => {
-  link.addEventListener('click', () => {
-    track('installer_click', {
-      platform_target: link.dataset.downloadTarget,
-      download_source: downloadSource,
-    });
-  });
-});
-sourceButtons.forEach((button) => {
-  button.addEventListener('click', () => {
-    downloadSource = button.dataset.downloadSource;
-    renderDownloads();
-  });
-});
-void detectInstallerTarget(navigator.userAgentData).then((target) => {
-  if (target) document.querySelector(`[data-current-chip="${target}"]`).hidden = false;
-});
-const oldAnchors = {
-  download: 'download',
-  mac: 'guide',
-  macos: 'mac-install',
-  windows: 'win',
-  agent: 'agent',
-  updates: 'updates',
-  omr: 'omr',
-  faq: 'faq',
-  main: 'main',
-};
+
+// Preserve links to sections of the original single-page site.
 function resolveAnchor() {
-  const rawAnchor = location.hash.slice(1);
-  const base = rawAnchor.replace(/-(en|zh)$/, '');
-  const target = document.getElementById(oldAnchors[base] || base);
-  if (target && target.id !== rawAnchor) {
-    history.replaceState(null, '', '#' + target.id);
+  if (!location.hash) return;
+  const raw = location.hash.slice(1);
+  const base = raw.replace(/-(en|zh)$/, '');
+  const aliases = new Map([
+    ['mac', 'guide'],
+    ['macos', 'mac-install'],
+    ['windows', 'win'],
+  ]);
+  const id = aliases.get(base) ?? base;
+  if (page === 'intro') {
+    const downloadSections = [
+      'download',
+      'guide',
+      'mac-install',
+      'win',
+      'agent',
+      'updates',
+      'omr',
+      'audio-transcription',
+      'faq',
+      'check',
+      'xattr',
+    ];
+    let destination;
+    if (id === 'cases' || id.startsWith('cases-')) destination = 'cases';
+    if (downloadSections.includes(id)) destination = 'download';
+    if (destination) {
+      const url = new URL('./' + destination + '/', location.href);
+      url.search = location.search;
+      if (id !== destination) url.hash = id;
+      location.replace(url);
+      return;
+    }
+  }
+  const target = document.getElementById(id);
+  if (target && id !== raw) {
+    history.replaceState(null, '', '#' + id);
     requestAnimationFrame(() => target.scrollIntoView());
   }
 }
 resolveAnchor();
 window.addEventListener('hashchange', resolveAnchor);
 
-function closeNavigation() {
-  if (navToggle.getAttribute('aria-expanded') === 'true') {
-    navToggle.setAttribute('aria-expanded', 'false');
+function disclosure(button, panel) {
+  function setOpen(open) {
+    button.setAttribute('aria-expanded', String(open));
   }
+  button.addEventListener('click', () => setOpen(button.getAttribute('aria-expanded') !== 'true'));
+  function dismiss(event) {
+    if (!panel.contains(event.target) && !button.contains(event.target)) setOpen(false);
+  }
+  document.addEventListener('click', dismiss);
+  document.addEventListener('focusin', dismiss);
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && button.getAttribute('aria-expanded') === 'true') {
+      setOpen(false);
+      button.focus();
+    }
+  });
+  return setOpen;
 }
-
-navToggle.addEventListener('click', () => {
-  navToggle.setAttribute(
-    'aria-expanded',
-    String(navToggle.getAttribute('aria-expanded') !== 'true'),
-  );
+window.addEventListener('pageshow', (event) => {
+  if (!event.persisted) return;
+  toggleNavigation(false);
+  toggleLanguage(false);
+  try {
+    const saved = localStorage.getItem('ossia-site-language');
+    if (saved === 'zh' || saved === 'en') setLanguage(saved);
+  } catch {}
 });
-document.addEventListener('click', (event) => {
-  if (!navToggle.contains(event.target)) closeNavigation();
-});
-document.addEventListener('focusin', (event) => {
-  if (!navigation.contains(event.target) && !navToggle.contains(event.target)) closeNavigation();
-});
-document.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape' && navToggle.getAttribute('aria-expanded') === 'true') {
-    closeNavigation();
-    navToggle.focus();
-  }
-});
-window.matchMedia('(max-width: 900px)').addEventListener('change', closeNavigation);
-
-languageButton.addEventListener('click', () => {
-  setLanguage(document.documentElement.lang === 'zh' ? 'en' : 'zh', true);
-});
+const mobile = window.matchMedia('(max-width: 900px)');
+const toggleNavigation = disclosure(navToggle, navigation);
+mobile.addEventListener('change', () => toggleNavigation(false));
+const toggleLanguage = disclosure(languageButton, options);
+for (const option of options.querySelectorAll('button')) {
+  option.addEventListener('click', () => {
+    setLanguage(option.dataset.language, true);
+    toggleLanguage(false);
+    languageButton.focus();
+  });
+}
 document.querySelectorAll('[data-lightbox]').forEach((link) =>
   link.addEventListener('click', (event) => {
     if (typeof dialog.showModal !== 'function') return;
@@ -236,28 +227,3 @@ document.querySelectorAll('[data-copy]').forEach((button) => {
     }, 1400);
   });
 });
-const manualLinks = [...document.querySelectorAll('.manual-nav a[href^="#"]')];
-const manualSections = manualLinks
-  .map((link) => document.getElementById(link.getAttribute('href').slice(1)))
-  .filter(Boolean);
-if ('IntersectionObserver' in window && manualSections.length) {
-  // Highlight the current guide section in the sticky sidebar while scrolling.
-  const setActive = (id) => {
-    manualLinks.forEach((link) => {
-      const active = link.getAttribute('href') === `#${id}`;
-      link.classList.toggle('is-active', active);
-      if (active) link.setAttribute('aria-current', 'location');
-      else link.removeAttribute('aria-current');
-    });
-  };
-  const observer = new IntersectionObserver(
-    (entries) => {
-      const visible = entries
-        .filter((entry) => entry.isIntersecting)
-        .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-      if (visible[0]) setActive(visible[0].target.id);
-    },
-    { rootMargin: '-18% 0px -65% 0px' },
-  );
-  manualSections.forEach((section) => observer.observe(section));
-}

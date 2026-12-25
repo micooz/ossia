@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import react from '@vitejs/plugin-react';
@@ -32,9 +32,49 @@ function setupSkill() {
   };
 }
 
+const pages = [
+  'index.html',
+  'cases/index.html',
+  'scores/index.html',
+  'download/index.html',
+  'scores/_viewer/index.html',
+];
+
 function websiteHtml() {
   return {
     name: 'ossia-website-html',
+    configureServer(server) {
+      const directories = new Set(
+        pages
+          .filter((file) => file.endsWith('/index.html'))
+          .map((file) => '/' + file.split('/')[0]),
+      );
+      server.middlewares.use((request, response, next) => {
+        const path = request.url.split('?')[0];
+        if (!directories.has(path) || !['GET', 'HEAD'].includes(request.method)) return next();
+        response.writeHead(308, { Location: path + '/' + request.url.slice(path.length) });
+        response.end();
+      });
+    },
+    transformIndexHtml: {
+      order: 'pre',
+      handler(html, { filename }) {
+        if (!html.includes('<!-- header -->')) return html;
+        const file = relative(root, filename).replaceAll('\\', '/');
+        const page = file === 'index.html' ? 'intro' : file.split('/')[0];
+        const prefix = page === 'intro' ? './' : '../';
+        return html
+          .replace('<html lang="en">', '<html lang="en" data-page="' + page + '">')
+          .replace(/<!-- (header|footer|setup|guide) -->/g, (_, name) => {
+            const path = name === 'guide' ? 'download/guide.html' : 'partials/' + name + '.html';
+            const content = readFileSync(join(root, path), 'utf8');
+            if (name !== 'header') return content;
+            return content
+              .replace('data-nav="' + page + '"', 'aria-current="page"')
+              .replaceAll('{{root}}', prefix);
+          });
+      },
+    },
     enforce: 'post',
     generateBundle(_, bundle) {
       function visit(node) {
@@ -62,8 +102,6 @@ function websiteHtml() {
     },
   };
 }
-
-const pages = ['index.html', 'scores/index.html', 'scores/_viewer/index.html'];
 
 export default {
   root,

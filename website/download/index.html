@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="canonical" href="https://ossia.apporz.com/download/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://ossia.apporz.com/download/" />
+    <meta property="og:title" content="Download · Ossia" />
+    <meta
+      property="og:description"
+      content="Download Ossia for macOS or Windows and follow the setup guide."
+    />
+    <meta property="og:image" content="../assets/cover-en.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      name="description"
+      content="Download Ossia for macOS or Windows and follow the setup guide."
+    />
+    <title>Download · Ossia</title>
+    <link rel="icon" href="../assets/ossia-icon.svg" type="image/svg+xml" />
+    <script src="../assets/language.js"></script>
+    <link rel="stylesheet" href="../assets/site.css" />
+  </head>
+  <body>
+    <!-- header -->
+    <main id="main" class="locale" lang="en">
+      <section id="download" class="download">
+        <div class="wrap download-inner">
+          <div class="download-head">
+            <div>
+              <h1><span data-i18n="download.title">Download Ossia</span></h1>
+              <p>
+                <span data-i18n="download.releaseDescription">
+                  Ask your AI agent to install Ossia for you, or download and install it yourself.
+                </span>
+              </p>
+            </div>
+            <a class="guide-link" href="#guide"
+              ><span data-i18n="guide.title">Getting started</span> ↓</a
+            >
+          </div>
+          <!-- setup -->
+          <div class="download-source-row">
+            <div
+              class="source-switch"
+              role="group"
+              aria-label="Download source"
+              data-i18n-aria-label="download.sourceLabel"
+            >
+              <button
+                type="button"
+                class="source-option is-active"
+                data-download-source="github"
+                aria-pressed="true"
+              >
+                <span data-i18n="download.sourceGithub">GitHub</span>
+              </button>
+              <button
+                type="button"
+                class="source-option"
+                data-download-source="ossia"
+                aria-pressed="false"
+              >
+                <span data-i18n="download.sourceOssia">Ossia</span>
+              </button>
+            </div>
+            <p class="download-source-hint">
+              <span data-i18n="download.sourceHintOssia" data-source-hint="ossia" hidden>
+                Ossia source (optimized for mainland China)
+              </span>
+              <span data-i18n="download.sourceHintGithub" data-source-hint="github">
+                If the download fails or is too slow, choose the Ossia source.
+              </span>
+            </p>
+          </div>
+          <div class="download-cards">
+            <div class="download-card platform-download">
+              <span class="platform-icon" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                  <path
+                    d="M16.365 1.43c0 1.14-.493 2.27-1.177 3.08-.744.9-1.99 1.57-2.987 1.57-.12 0-.23-.02-.3-.03-.01-.06-.04-.22-.04-.39 0-1.15.572-2.27 1.206-2.98.804-.94 2.142-1.64 3.248-1.68.03.13.05.28.05.43zm4.565 15.71c-.03.07-.463 1.58-1.518 3.12-.945 1.34-1.94 2.71-3.43 2.71-1.517 0-1.9-.88-3.63-.88-1.698 0-2.302.91-3.67.91-1.377 0-2.332-1.26-3.428-2.8-1.287-1.82-2.323-4.63-2.323-7.28 0-4.28 2.797-6.55 5.552-6.55 1.448 0 2.675.95 3.6.95.865 0 2.222-1.01 3.902-1.01.613 0 2.886.06 4.374 2.19-.13.09-2.383 1.37-2.383 4.19 0 3.26 2.854 4.42 2.955 4.45z"
+                  />
+                </svg>
+              </span>
+              <span class="download-card-body">
+                <strong data-i18n="download.macTitle">Download for macOS</strong>
+                <span class="download-card-meta" data-i18n="download.macMeta"
+                  >Apple Silicon 15+ · Intel 12+ · DMG</span
+                >
+              </span>
+              <div class="download-options">
+                <a
+                  class="download-option"
+                  href="https://github.com/micooz/ossia/releases/latest/download/ossia-darwin-arm64.dmg"
+                  data-download-target="darwin-arm64"
+                >
+                  <svg
+                    class="download-option-icon"
+                    aria-hidden="true"
+                    width="15"
+                    height="15"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M12 3v12m-5-5 5 5 5-5M5 19h14" />
+                  </svg>
+                  <span>Apple Silicon</span
+                  ><span
+                    class="current-chip"
+                    data-current-chip="darwin-arm64"
+                    data-i18n="download.currentChip"
+                    hidden
+                    >Current</span
+                  >
+                </a>
+                <a
+                  class="download-option"
+                  href="https://github.com/micooz/ossia/releases/latest/download/ossia-darwin-amd64.dmg"
+                  data-download-target="darwin-amd64"
+                >
+                  <svg
+                    class="download-option-icon"
+                    aria-hidden="true"
+                    width="15"
+                    height="15"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M12 3v12m-5-5 5 5 5-5M5 19h14" />
+                  </svg>
+                  <span>Intel</span
+                  ><span
+                    class="current-chip"
+                    data-current-chip="darwin-amd64"
+                    data-i18n="download.currentChip"
+                    hidden
+                    >Current</span
+                  >
+                </a>
+              </div>
+            </div>
+            <div class="download-card platform-download">
+              <span class="platform-icon" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+                  <path
+                    d="M3 3h8.5v8.5H3V3zm9.5 0H21v8.5h-8.5V3zM3 12.5h8.5V21H3v-8.5zm9.5 0H21V21h-8.5v-8.5z"
+                  />
+                </svg>
+              </span>
+              <span class="download-card-body">
+                <strong data-i18n="download.windowsTitle">Download for Windows</strong>
+                <span class="download-card-meta" data-i18n="download.windowsMeta"
+                  >Windows 10 / 11 · EXE</span
+                >
+              </span>
+              <div class="download-options">
+                <a
+                  class="download-option"
+                  href="https://github.com/micooz/ossia/releases/latest/download/ossia-windows-amd64.exe"
+                  data-download-target="windows-amd64"
+                >
+                  <svg
+                    class="download-option-icon"
+                    aria-hidden="true"
+                    width="15"
+                    height="15"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M12 3v12m-5-5 5 5 5-5M5 19h14" />
+                  </svg>
+                  <span>x64</span
+                  ><span
+                    class="current-chip"
+                    data-current-chip="windows-amd64"
+                    data-i18n="download.currentChip"
+                    hidden
+                    >Current</span
+                  >
+                </a>
+              </div>
+            </div>
+          </div>
+          <div class="download-foot">
+            <a class="download-all" href="https://github.com/micooz/ossia/releases"
+              ><span data-i18n="download.allReleases">View all releases</span
+              ><span aria-hidden="true"> ↗</span></a
+            >
+          </div>
+        </div>
+      </section>
+      <!-- guide -->
+    </main>
+    <!-- footer -->
+    <script type="module" src="../assets/site.js"></script>
+    <script type="module" src="../assets/download.js"></script>
+  </body>
+</html>

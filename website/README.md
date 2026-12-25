@@ -14,6 +14,15 @@ Serve that directory with a static file server. Each score URL has its own
 `index.html` so direct links and reloads work on GitHub Pages. Building the
 website only requires Node.js and the checked-in assets and viewer protocol.
 
+## Navigation
+
+The overview (`/`), use cases (`/cases/`), catalog (`/scores/`) and
+downloads (`/download/`) share the header and footer in `partials/`.
+Vite inserts them before it resolves assets and marks the current link
+with `aria-current="page"`. The download page includes the installation
+guide at `/download/#guide`. The overview and download page share the
+agent prompt in `partials/setup.html`.
+
 ## Score collection
 
 Use the [score publishing guide](../docs/score-examples.md) to add a score to

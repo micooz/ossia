@@ -78,7 +78,7 @@ export function scorePages() {
         if (!['GET', 'HEAD'].includes(request.method)) return next();
         const path = request.url.split('?')[0];
         // Match a static host's directory redirects before resolving relative assets.
-        if (path === '/scores' || routes.has(path + '/')) {
+        if (routes.has(path + '/')) {
           response.writeHead(308, { Location: path + '/' + request.url.slice(path.length) });
           response.end();
           return;

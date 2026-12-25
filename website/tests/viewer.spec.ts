@@ -183,6 +183,7 @@ test.describe('mobile catalog', () => {
     await expect(page.getByRole('dialog').getByRole('button', { name: 'Export' })).toBeDisabled();
     await page.getByRole('button', { name: 'Close' }).tap();
     await page.getByRole('link', { name: 'Scores', exact: true }).tap();
+    await page.locator('.language-trigger').tap();
     await page.getByRole('button', { name: '简体中文' }).tap();
     await page.getByRole('link', { name: /纸船/ }).tap();
     await expect(page.getByRole('button', { name: '导出' })).toBeVisible();

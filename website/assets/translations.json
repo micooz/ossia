@@ -76,8 +76,8 @@
     "zh": "Ossia 浏览器乐谱页面，展示巴赫前奏曲乐谱、手绘和弦标注与绘画工具栏"
   },
   "download.title": {
-    "en": "Start your next score.",
-    "zh": "开始你的下一份乐谱"
+    "en": "Download Ossia",
+    "zh": "下载 Ossia"
   },
   "download.releaseDescription": {
     "en": "Ask your AI agent to install Ossia for you, or download and install it yourself.",
@@ -547,21 +547,17 @@
     "en": "Navigation menu",
     "zh": "导航菜单"
   },
-  "navigation.features": {
-    "en": "Features",
-    "zh": "功能"
+  "navigation.intro": {
+    "en": "Overview",
+    "zh": "介绍"
   },
   "navigation.scores": {
     "en": "Scores",
-    "zh": "乐谱示例"
+    "zh": "乐谱"
   },
   "navigation.download": {
-    "en": "Download & install",
-    "zh": "下载安装"
-  },
-  "navigation.guide": {
-    "en": "Getting started",
-    "zh": "上手指南"
+    "en": "Download",
+    "zh": "下载"
   },
   "footer.tagline": {
     "en": "Open-source AI-native music notation · GPL-3.0",
@@ -685,7 +681,7 @@
   },
   "navigation.cases": {
     "en": "Use cases",
-    "zh": "案例演示"
+    "zh": "案例"
   },
   "cases.group.create": {
     "en": "Create scores",

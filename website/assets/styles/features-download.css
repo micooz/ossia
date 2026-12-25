@@ -6,6 +6,7 @@
   padding-bottom: 1.1rem;
   margin-bottom: 3rem;
 }
+.section-heading h1,
 .section-heading h2 {
   margin-bottom: 0;
 }
@@ -77,13 +78,14 @@
   padding-block: clamp(4.5rem, 7vw, 6.5rem);
 }
 .cases {
-  padding-block: clamp(4.5rem, 8vw, 7.5rem);
+  padding-block: clamp(2.75rem, 6vw, 5rem);
   scroll-margin-top: 5.5rem;
 }
 .case-group + .case-group {
   margin-top: clamp(3rem, 6vw, 5rem);
 }
-.case-group > h3 {
+.case-group > h2 {
+  font: 680 1.3rem/1.35 var(--font-sans);
   margin: 0 0 1.5rem;
 }
 .cases-grid {
@@ -116,11 +118,24 @@
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
-  gap: 1.5rem 2.5rem;
+  gap: 0.65rem 2.5rem;
   flex-wrap: wrap;
 }
-.download h2 {
+.download h1 {
   margin-bottom: 0.75rem;
+}
+.cases h1,
+.download h1,
+.catalog h1 {
+  max-width: none;
+  font-size: clamp(2.45rem, 4.5vw, 4rem);
+}
+.guide-link {
+  display: inline-block;
+  font-weight: 600;
+}
+.case-group {
+  scroll-margin-top: 5.5rem;
 }
 .download-head p {
   max-width: 56ch;

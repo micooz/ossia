@@ -1,16 +1,11 @@
-@import './base.css';
-
-html[lang='zh'] [lang='en'],
-html[lang='en'] [lang='zh'] {
+html[lang='zh'] .catalog span[lang='en'],
+html[lang='en'] .catalog span[lang='zh'] {
   display: none;
 }
-.header-inner > a {
-  text-decoration: none;
-}
-main {
+.catalog {
   padding-block: clamp(2.75rem, 6vw, 5rem);
 }
-h1 {
+.catalog h1 {
   margin-bottom: 0.75rem;
 }
 .intro {
@@ -63,15 +58,6 @@ h1 {
   background: var(--yellow-deep);
 }
 @media (max-width: 720px) {
-  .wrap {
-    width: calc(100% - 2rem);
-  }
-  .header-inner {
-    font-size: 0.8rem;
-  }
-  .header .language {
-    padding-inline: 0.5rem;
-  }
   .score {
     grid-template-columns: 1fr;
     gap: 1.5rem;
