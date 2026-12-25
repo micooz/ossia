@@ -273,6 +273,43 @@ test('keep the header compact without an active marker', async ({ page }) => {
   }
 });
 
+test('keep both Mac installers together with the English current device label', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'userAgentData', {
+      value: {
+        platform: 'macOS',
+        getHighEntropyValues: async () => ({ architecture: 'arm', bitness: '64' }),
+      },
+    });
+  });
+  await page.goto('/download/');
+  await page.locator('.language-trigger').click();
+  await page.locator('[data-language=en]').click();
+  await expect(page.locator('[data-current-chip=darwin-arm64]')).toHaveText('Current');
+  const mac = page.locator('.download-card').first();
+  for (const width of [1333, 1100, 390, 320]) {
+    await page.setViewportSize({ width, height: 850 });
+    const [arm, intel] = await mac
+      .locator('.download-option')
+      .evaluateAll((links) => links.map((link) => link.getBoundingClientRect().top));
+    expect(arm).toBe(intel);
+    expect(
+      await mac
+        .locator('.download-card-meta')
+        .evaluate((el) => el.clientHeight / parseFloat(getComputedStyle(el).lineHeight)),
+    ).toBeLessThan(1.1);
+    expect(await mac.evaluate((el) => el.scrollWidth)).toBeLessThanOrEqual(
+      Math.ceil((await mac.boundingBox())!.width),
+    );
+    if (width === 1333)
+      expect((await mac.boundingBox())!.height).toBe(
+        (await page.locator('.download-card').last().boundingBox())!.height,
+      );
+  }
+});
+
 test('offer the score collection and end both landing pages with a download link', async ({
   page,
 }) => {
