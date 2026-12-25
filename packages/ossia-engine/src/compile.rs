@@ -7,7 +7,7 @@ use std::{collections::BTreeSet, fs};
 pub fn render_options_hash(point_and_click: bool) -> ContentHash {
     ContentHash::of(
         &serde_json::to_vec(&serde_json::json!({
-            "pointAndClick": point_and_click, "derivationVersion": 19,
+            "pointAndClick": point_and_click, "derivationVersion": 20,
             "interactionVersion": ossia_types::INTERACTION_VERSION,
         }))
         .expect("render options serialize"),
@@ -17,6 +17,29 @@ pub fn render_options_hash(point_and_click: bool) -> ContentHash {
 #[cfg(test)]
 #[path = "../tests/compile.rs"]
 mod tests;
+
+// LilyPond reports exact whole-note moments. Only validated fractions
+// from the log may be embedded in the next derived source.
+fn reflow_layout(log: &str) -> Option<String> {
+    if !log.contains("ossia-overfull ") {
+        return None;
+    }
+    let ranges = regex::Regex::new(
+        r"(?mR)^ossia-overfull (-?[0-9]+(?:/[1-9][0-9]*)?) (-?[0-9]+(?:/[1-9][0-9]*)?)$",
+    )
+    .unwrap()
+    .captures_iter(log)
+    .map(|c| format!("({} . {})", &c[1], &c[2]))
+    .collect::<BTreeSet<_>>();
+    if ranges.is_empty() {
+        return None;
+    }
+    let intervals = ranges.into_iter().collect::<String>();
+    Some(format!(
+        "#(define ossia-overfull '({intervals}))\n{}\n",
+        include_str!("reflow.ily")
+    ))
+}
 
 impl Engine {
     pub fn compile(
@@ -147,10 +170,6 @@ impl Engine {
     ) -> Result<RenderManifest, AppError> {
         let original = snapshot.source();
         let jianpu = format != RenderFormat::Midi && ossia_score::is_jianpu_source(original);
-        let derived = source::derive(original, format, options.point_and_click)?;
-        source::validate_render_structure(&derived.text)?;
-        let scratch = Scratch::new(&self.scratch_root)?;
-        fs::write(scratch.path().join("score.ly"), &derived.text).map_err(io_error)?;
         let mut args = vec!["-dno-strip-output-dir", "-o", "score"];
         if options.point_and_click {
             args.push("-dpoint-and-click=#t");
@@ -164,7 +183,31 @@ impl Engine {
             args.push("-dno-print-pages");
         }
         args.push("score.ly");
-        let output = self.run("lilypond", &args, &scratch, context)?;
+        let render = |derived: source::Derived| {
+            source::validate_render_structure(&derived.text)?;
+            let scratch = Scratch::new(&self.scratch_root)?;
+            fs::write(scratch.path().join("score.ly"), &derived.text).map_err(io_error)?;
+            let output = self.run("lilypond", &args, &scratch, context)?;
+            Ok::<_, AppError>((derived, scratch, output))
+        };
+        // A different set of line breaks can change page count and source
+        // offsets. Run at most one more visual pass in a fresh directory.
+        let first = render(source::derive(original, format, options.point_and_click)?)?;
+        let (derived, scratch, output) = match &first.2 {
+            output if output.success && format != RenderFormat::Midi && !jianpu => {
+                if let Some(layout) = reflow_layout(&output.log) {
+                    render(source::derive_layout(
+                        original,
+                        format,
+                        options.point_and_click,
+                        &layout,
+                    )?)?
+                } else {
+                    first
+                }
+            }
+            _ => first,
+        };
         let diagnostics = diagnostics::parse(
             &output.log,
             scratch.path(),

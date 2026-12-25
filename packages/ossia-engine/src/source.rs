@@ -139,7 +139,16 @@ pub(crate) fn unchanged(source: &str) -> Derived {
     }
 }
 
-pub(crate) const DEFAULT_VISUAL_LAYOUT: &str = r#"\layout {
+pub(crate) const DEFAULT_VISUAL_LAYOUT: &str = r#"#(define (ossia-check-width staff)
+   (let* ((sys (ly:grob-system staff))
+          (right (cdr (ly:grob-extent staff sys X)))
+          (width (ly:output-def-lookup (ly:grob-layout staff) 'line-width)))
+     (when (> right (+ width (ly:staff-symbol-line-thickness staff)))
+       (define (bound side)
+         (ly:moment-main (ly:grob-property (ly:spanner-bound sys side) 'when)))
+       (ly:message "ossia-overfull ~a ~a" (bound LEFT) (bound RIGHT)))))
+\layout {
+  \context { \Staff \override StaffSymbol.after-line-breaking = #ossia-check-width }
   \context {
     \Voice
     \override TupletNumber.avoid-slur = #'outside
@@ -153,6 +162,15 @@ pub(crate) fn derive(
     format: RenderFormat,
     anchors: bool,
 ) -> Result<Derived, AppError> {
+    derive_layout(source, format, anchors, "")
+}
+
+pub(crate) fn derive_layout(
+    source: &str,
+    format: RenderFormat,
+    anchors: bool,
+    reflow: &str,
+) -> Result<Derived, AppError> {
     let tokens = scan(source);
     let mut edits = Vec::new();
     let omitted_score = match &tokens {
@@ -163,7 +181,7 @@ pub(crate) fn derive(
     if format != RenderFormat::Midi {
         edits.push(Edit {
             range: preamble..preamble,
-            replacement: format!("{DEFAULT_VISUAL_LAYOUT}\n"),
+            replacement: format!("{DEFAULT_VISUAL_LAYOUT}\n{reflow}"),
             maps_to_original: false,
         });
         for at in ossia_score::automatic_staccatos(source) {

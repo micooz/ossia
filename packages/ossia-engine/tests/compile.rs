@@ -174,3 +174,57 @@ fn svg_survives_unsupported_midi_on_cold_and_cached_passes() {
 
 #[path = "compile/lead_in.rs"]
 mod lead_in_cases;
+
+#[test]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
+fn sustained_voice_does_not_force_dense_parallel_music_off_the_paper() {
+    let root = PathBuf::from(std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").unwrap());
+    let work = tempfile::tempdir().unwrap();
+    let context = RunContext::default();
+    let engine = Engine::verify(&root, &work.path().join("scratch"), &context).unwrap();
+    let source = format!(
+        r#"\version "2.27.6"
+\score {{
+  <<
+    \new Staff {{ {} }}
+    \new Staff {{ r1*12 }}
+  >>
+  \layout {{}}
+}}
+"#,
+        "c'8 d' e' f' g' a' b' c'' | ".repeat(12)
+    );
+    let assets = work.path().join("assets");
+    let snapshot = SourceSnapshot::new(DocumentId::new(), source.into_bytes()).unwrap();
+    let render = engine
+        .compile(
+            &snapshot,
+            &CompileOptions {
+                formats: vec![RenderFormat::Svg, RenderFormat::Pdf],
+                point_and_click: true,
+            },
+            &assets,
+            &context,
+        )
+        .unwrap();
+    assert!(
+        render.format_errors.is_empty(),
+        "{:?}",
+        render.format_errors
+    );
+    assert!(render.pdf.is_some());
+    assert!(!render.pages.is_empty());
+    for page in render.pages {
+        let svg = fs::read_to_string(assets.join(page.artifact.path)).unwrap();
+        assert!(svg.contains("width=\"210.00mm\""), "{}", &svg[..180]);
+    }
+}
+
+#[test]
+fn reflow_accepts_only_complete_exact_moments_and_deduplicates_staves() {
+    let malformed = "ossia-overfull 1/0 3\nossia-overfull 0 1)\nossia-overfull #f 2";
+    assert!(reflow_layout(malformed).is_none());
+    let log = "ossia-overfull 0 3/4\r\nossia-overfull 0 3/4\nossia-overfull 5/8 8";
+    let layout = reflow_layout(log).unwrap();
+    assert!(layout.starts_with("#(define ossia-overfull '((0 . 3/4)(5/8 . 8)))"));
+}
