@@ -388,13 +388,25 @@ test('show the back arrow in place of the logo on hover', async ({ page }) => {
   await expect(page).toHaveURL(/\/scores\/$/);
 });
 
-test('choosing a different score leaves the current tab open', async ({ page, context }) => {
+test('choosing a different score navigates in the current tab', async ({ page, context }) => {
   test.skip(scores.length < 2, 'Requires a second score');
   await page.goto(score);
   await page.locator('.score-title-trigger').click();
-  const opened = context.waitForEvent('page');
   const other = scores[1]!;
   await page.getByRole('menuitemradio', { name: other.title.zh }).click();
+  await expect(page).toHaveURL('/scores/' + other.slug + '/');
+  await expect(page.locator('.score-title-trigger')).toHaveText(other.title.zh);
+  expect(context.pages()).toHaveLength(1);
+});
+
+test('the row action opens a different score in a new tab', async ({ page, context }) => {
+  test.skip(scores.length < 2, 'Requires a second score');
+  await page.goto(score);
+  await page.locator('.score-title-trigger').click();
+  const other = scores[1]!;
+  await page.getByRole('menuitemradio', { name: other.title.zh }).hover();
+  const opened = context.waitForEvent('page');
+  await page.getByRole('link', { name: '在新标签页中打开: ' + other.title.zh }).click();
   const detail = await opened;
   await expect(detail).toHaveURL('/scores/' + other.slug + '/');
   await expect(detail.locator('.score-title-trigger')).toHaveText(other.title.zh);

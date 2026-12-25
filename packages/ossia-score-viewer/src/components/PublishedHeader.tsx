@@ -103,7 +103,7 @@ export function PublishedHeader({
                 href: item.href,
               }),
             )}
-            onSelect={(item) => window.open(item.href, '_blank', 'noopener')}
+            onSelect={(item) => window.location.assign(item.href)}
           />
         </div>
         <div className="score-feature-slot">{children}</div>
