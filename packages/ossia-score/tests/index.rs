@@ -457,3 +457,15 @@ fn compress_and_expand_empty_measures_keep_reliable_measure_ranges() {
         [(1, 4), (5, 6), (7, 7)]
     );
 }
+
+#[test]
+fn note_events_count_hidden_playback_but_exclude_silent_spanner_anchors() {
+    let source = r#"
+        << \new Voice { \once \hideNotes c'4 d'4 }
+           \new Voice \with { \remove "Note_performer" } {
+               \hideNotes { c'4~ c'4 }
+           }
+           \new Voice \with { \remove "Note_performer" } { e'2 }
+        >>"#;
+    assert_eq!(build_index(source).note_events, 3);
+}

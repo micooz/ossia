@@ -106,6 +106,9 @@ pub struct ScoreIndex {
     pub voices: Vec<VoiceRegion>,
     pub staves: Vec<StaffVoices>,
     pub max_measures: u32,
+    /// Source note and drum tokens excluding invisible, silent engraving voices.
+    #[serde(skip)]
+    pub note_events: usize,
     pub capability: LocationCapability,
     pub reason: Option<String>,
     #[serde(skip)]
@@ -657,6 +660,7 @@ fn index_with_syntax(source: &str, syntax: &Syntax) -> ScoreIndex {
     };
     ScoreIndex {
         source_hash: ContentHash::of(source.as_bytes()),
+        note_events: syntax.note_events(),
         voices,
         staves,
         max_measures,

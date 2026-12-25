@@ -47,6 +47,44 @@ impl Syntax {
         }
     }
 
+    // Cross-voice arcs can use a separate voice with invisible anchors.
+    // Hidden notes in a performing voice still represent real attacks.
+    pub(super) fn note_events(&self) -> usize {
+        let t = &self.tokens;
+        let mut count = 0;
+        let mut i = 0;
+        while i < t.len() {
+            if matches!(t[i].command(), Some("new" | "context"))
+                && t.get(i + 1).is_some_and(|v| v.raw == "Voice")
+            {
+                if let Some(end) = self.silent_anchor_end(i) {
+                    i = end + 1;
+                    continue;
+                }
+            }
+            if matches!(t[i].kind, TokenKind::Note | TokenKind::Drum) {
+                count += 1;
+            }
+            i += 1;
+        }
+        count
+    }
+
+    fn silent_anchor_end(&self, start: usize) -> Option<usize> {
+        let t = &self.tokens;
+        let body = self.context_body(start, t.len())?;
+        let end = self.close[body]?;
+        let removed = t[start..body].windows(2).any(|pair| {
+            pair[0].command() == Some("remove") && pair[1].raw.trim_matches('"') == "Note_performer"
+        });
+        (removed
+            && t.get(body + 1)?.command() == Some("hideNotes")
+            && !t[body..end]
+                .iter()
+                .any(|item| item.command() == Some("unHideNotes")))
+        .then_some(end)
+    }
+
     pub(crate) fn expression(&self, from: usize, limit: usize) -> Option<(usize, usize)> {
         let t = self.tokens.get(from)?;
         if t.raw == "{" || t.raw == "<<" {
