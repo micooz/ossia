@@ -1,21 +1,21 @@
 {
   "schemaVersion": 1,
-  "revision": "7bebd195409140d3616ddb8585627e2fa5776b83a9af1b2214294e5422019a3a",
+  "revision": "ec586750106eb365afe380c4dffbc483881d3f2417c13730ea03422f66996c00",
   "instruments": [
     "piano"
   ],
   "render": {
-    "renderKey": "606fcf8f6ece857b6dd0576ca5679a8df021080dbe245f12a21a021a4076d030",
+    "renderKey": "179d546e7646c0b3be5da0ee5ab7e1985cfbe9b60a7d91c38d2e640bc7715ff5",
     "manifest": {
-      "sourceHash": "7890bcca6852a3b7b4d2d0cdeabaa8803253de113890e6934d42518a64a75882",
+      "sourceHash": "050b31dab2a5036e4e08df52dfb1ea6f89b156bc1dfc5ca56974eb12f18f748f",
       "optionsHash": "88484793f7dc3a87a5a5bc2421e589cce501012aca80a3932bad6d0231a455be",
       "engineBuildId": "",
       "pages": [
         {
           "page": 1,
           "path": "pages/1.svg",
-          "sha256": "3046ce7dfe76d47b2f331405116920100c7edb819699e3189df751900d50925e",
-          "bytes": 668682
+          "sha256": "60c0409ff2e6d02879208dca64241b7a41b0b79f91c232424e218a5310af8e96",
+          "bytes": 668680
         },
         {
           "page": 2,

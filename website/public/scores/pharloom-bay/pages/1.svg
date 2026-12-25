@@ -7187,15 +7187,15 @@
 <g transform="translate(8.0205, 156.3518)">
 <path transform="scale(0.0040, -0.0040)" d="M-84 -396c0 276 -140 392 -140 396c0 20 140 104 140 396c0 272 -116 588 -116 884c0 368 196 516 200 516c8 0 16 -8 16 -16c0 -24 -140 -104 -140 -400c0 -268 108 -580 108 -872c0 -184 -40 -356 -180 -508c140 -152 180 -324 180 -508c0 -292 -108 -604 -108 -872 c0 -296 140 -376 140 -400c0 -8 -8 -16 -16 -16c-4 0 -200 148 -200 516c0 296 116 612 116 884z" fill="currentColor"></path>
 </g>
-<g transform="translate(42.5174, 169.6470)">
-<g data-ossia-kind="header-tagline" data-ossia-staff="-1" data-ossia-id="header-216-267" data-ossia-owners="">
-<rect x="0.0000" y="-0.4705" width="40.7563" height="2.3362" fill="none" stroke="none" stroke-width="0.0"></rect>
+<g transform="translate(42.1041, 169.6427)">
+<g data-ossia-kind="header-tagline" data-ossia-staff="-1" data-ossia-id="header-216-265" data-ossia-owners="">
+<rect x="0.0000" y="-0.4748" width="41.5830" height="2.0024" fill="none" stroke="none" stroke-width="0.0"></rect>
 </g>
 </g>
-<g data-ossia-graphic="header-216-267" data-ossia-owners="">
-<g transform="translate(42.5174, 169.6470)">
+<g data-ossia-graphic="header-216-265" data-ossia-owners="">
+<g transform="translate(42.1041, 169.6427)">
 <text font-family="serif" font-size="2.2001" text-anchor="start" fill="currentColor">
-<tspan>由 Ossia 完成制谱：https://ossia.apporz.com</tspan>
+<tspan>Engraved with Ossia · https://ossia.apporz.com</tspan>
 </text>
 </g>
 </g>

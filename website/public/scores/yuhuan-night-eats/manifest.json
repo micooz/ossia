@@ -1,26 +1,26 @@
 {
   "schemaVersion": 1,
-  "revision": "d2cbdd6bdf75099d1d64de950df9a9681ecb18846c7839dc28727ee8ebf138b6",
+  "revision": "5687decd5ca05a33384811e2553addb9fe731f47a679cb6fbe0398819f2df5dc",
   "instruments": [
     "piano"
   ],
   "render": {
-    "renderKey": "65d5e7341568547a40dc230ca654c679dbb2d328db90c7374381e83359ec3c9c",
+    "renderKey": "8069709249b8385f88e857d251ab031b2906495f334811729ffa06d2425259a8",
     "manifest": {
-      "sourceHash": "47c0e807216c0beb6d4f23bb7be8a1173af017f5a70fcdb99224a011eeff4c4f",
+      "sourceHash": "04fc70cc91098b0eb7bf7d911515256ce0a33305e432a2bcf326c4b8db5d53ff",
       "optionsHash": "88484793f7dc3a87a5a5bc2421e589cce501012aca80a3932bad6d0231a455be",
       "engineBuildId": "",
       "pages": [
         {
           "page": 1,
           "path": "pages/1.svg",
-          "sha256": "3d43b28596069b6758a4616e194085fe8320064bbf1a15a9405c496f8cc831b7",
-          "bytes": 327127
+          "sha256": "de79c6a263efc777967e06ec682fc14ab125f4dca8a10b459d2fab42acdef498",
+          "bytes": 327125
         },
         {
           "page": 2,
           "path": "pages/2.svg",
-          "sha256": "01206f7c22ae9be1240328b2659f9544fdaa099eae9d726f0e1ed9ce88209d05",
+          "sha256": "07a8e977a9a82519ec559484d55afbd2be387e0be02550dd16477ac3e6d0ef37",
           "bytes": 340015
         }
       ],

@@ -6,6 +6,9 @@ only music, engraving and samples cleared for public distribution. Browsers
 receive the page artwork and performance data even when the export button
 is disabled.
 
+For an Ossia engraving credit, use `Engraved with Ossia · https://ossia.apporz.com`
+on the first page. Preserve the original copyright and license notices.
+
 ## Generate a score directory
 
 Run from the repository root with Node.js 24 and dependencies installed.
