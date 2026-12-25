@@ -17,6 +17,7 @@ mod repeats;
 mod source;
 mod systems;
 mod timing;
+mod tremolo;
 
 use fermatas::Fermatas;
 use groups::{note_groups, NoteGroupBuild};
@@ -272,6 +273,7 @@ fn build_timeline(
                     duration_seconds: seconds_at(note.time + duration, ppqn, midi)
                         - seconds_at(note.time, ppqn, midi),
                     part_id: format!("{track_index}:{}", note.channel),
+                    tremolo: None,
                     ornament_anchor: None,
                     // Resolve the bank once the performer is linked to a written part.
                     instrument: Default::default(),
@@ -335,6 +337,11 @@ fn build_timeline(
         .map(|(note, tick, track, channel, _)| (note, tick, track, channel))
         .collect();
     let mut grace_times = std::collections::HashMap::new();
+    let identity = repeats::TickOffsets::default();
+    let offsets = timeline
+        .visits
+        .as_ref()
+        .map_or(&identity, |visits| &visits.offsets);
     let (ornaments, has_graces) = ornaments::collect(index, layout);
     let has_unpitched = notes.iter().any(|(note, ..)| note.unpitched.is_some());
     if !pages.is_empty()
@@ -342,11 +349,6 @@ fn build_timeline(
         && !notes.is_empty()
         && (has_unpitched || has_graces || !ornaments.is_empty())
     {
-        let identity = repeats::TickOffsets::default();
-        let offsets = timeline
-            .visits
-            .as_ref()
-            .map_or(&identity, |visits| &visits.offsets);
         let mut attacks = matching::head_attacks(
             layout,
             pages,
@@ -377,6 +379,7 @@ fn build_timeline(
         }
     }
     pedal::apply(&mut notes, midi, ppqn);
+    tremolo::apply(index, layout, midi, ppqn, offsets, &mut notes);
     let mut notes: Vec<_> = notes.into_iter().map(|(note, ..)| note).collect();
     timeline
         .fermatas

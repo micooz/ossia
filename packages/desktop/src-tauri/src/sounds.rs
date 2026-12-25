@@ -300,6 +300,7 @@ pub(crate) fn preview(config: &Config, instrument: SampleInstrument) -> Result<V
             velocity: Some(velocity),
             part_id: "preview".into(),
             instrument,
+            tremolo: None,
             ornament_anchor: None,
             unpitched: None,
         })

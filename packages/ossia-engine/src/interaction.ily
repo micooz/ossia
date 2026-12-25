@@ -88,6 +88,11 @@
      ;; A broken span has one printed piece per system but only one attack.
      ((eq? kind 'TrillSpanner)
       (if (unbroken-or-first-broken-spanner? grob) "trill" ""))
+     ((and (memq kind '(Beam StemTremolo)) (ly:stream-event? cause)
+           (or (ly:in-event-class? cause 'tremolo-span-event)
+               (ly:in-event-class? cause 'tremolo-event)))
+      (format #f "tremolo,~a,~a" (ly:event-property cause 'repeat-count 0)
+              (ly:event-property cause 'tremolo-type 0)))
      ((eq? kind 'Arpeggio)
       (if (eqv? (ly:grob-property grob 'arpeggio-direction) DOWN) "down" "up"))
      (else "")))

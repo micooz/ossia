@@ -24,6 +24,7 @@ fn note(pitch: u8, channel: u8, start: f64, duration: f64) -> Attack {
             duration_seconds: duration,
             part_id: "piano".into(),
             instrument: SampleInstrument::Piano,
+            tremolo: None,
             ornament_anchor: None,
         },
         0,

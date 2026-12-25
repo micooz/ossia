@@ -60,6 +60,7 @@ fn main() {
         PageDifference,
         PageMark,
         DifferenceKind,
+        PianoTremolo,
         PlaybackNote,
         PlaybackPart,
         PlaybackNoteGroup,

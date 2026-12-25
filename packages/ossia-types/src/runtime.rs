@@ -682,10 +682,26 @@ pub enum DifferenceKind {
     RightOnly,
 }
 
+/// Piano sample envelope for a stroke of an engraved tremolo.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize, JsonSchema, TS)]
+#[serde(rename_all = "camelCase")]
+pub struct PianoTremolo {
+    /// Linear gain relative to the MIDI velocity layer.
+    pub gain: f64,
+    /// Skip the hammer transient on resonant strokes, in playback seconds.
+    pub offset_seconds: f64,
+    /// Ramp into a sample started inside its waveform.
+    pub fade_seconds: f64,
+}
+
 /// One scheduled MIDI note in wall-clock seconds.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema, TS)]
 #[serde(rename_all = "camelCase")]
 pub struct PlaybackNote {
+    /// Present only for piano strokes matched to a LilyPond tremolo.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub tremolo: Option<PianoTremolo>,
     /// For unpitched sounds, pitch is a trigger key.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]

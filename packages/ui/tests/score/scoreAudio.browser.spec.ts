@@ -134,3 +134,41 @@ test('an imminent note is ready before the clock starts and distant notes load l
     .poll(() => requested)
     .toEqual(['/audio/salamander/C4.ogg', '/audio/salamander/Fs4.ogg']);
 });
+
+test('piano tremolo resumes the sample and fade without a second hammer attack', async ({
+  context,
+}) => {
+  const { page } = await pageWithPlayback(context, playback([system(1, 0, 2)]));
+  const levels = await page.evaluate(
+    async (path) => {
+      const { ScoreAudio }: typeof import('@ossia/viewer/scoreAudio.ts') = await import(path);
+      const clock = new OfflineAudioContext(1, 44100, 44100);
+      Object.defineProperty(window, 'AudioContext', {
+        value: function () {
+          return clock;
+        },
+      });
+      clock.decodeAudioData = async () => {
+        const sample = clock.createBuffer(1, 44100, 44100);
+        sample.getChannelData(0).fill(1, 4410);
+        return sample;
+      };
+      const audio = new ScoreAudio();
+      const attack = {
+        partId: 'solo',
+        velocity: 127,
+        tremolo: { gain: 0.5, offsetSeconds: 0.1, fadeSeconds: 0.08 },
+      };
+      await audio.play([60], 0, 0.15, 'piano', true, 0, attack);
+      await audio.play([60], 0.6, 0.15, 'piano', true, 0.04, attack);
+      const data = (await clock.startRendering()).getChannelData(0);
+      return [0, 0.04, 0.1, 0.6, 0.7].map((t) => data[Math.round(t * 44100)]);
+    },
+    await viewerModuleUrl(page, 'scoreAudio.ts'),
+  );
+  expect(levels[0]).toBe(0);
+  expect(levels[1]).toBeCloseTo(0.205, 3);
+  expect(levels[2]).toBeCloseTo(0.41, 3);
+  expect(levels[3]).toBeCloseTo(0.205, 3);
+  expect(levels[4]).toBeCloseTo(0.41, 3);
+});

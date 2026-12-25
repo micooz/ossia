@@ -75,6 +75,7 @@ fn piano_staves_share_a_setting_without_merging_other_instruments() {
                 PlaybackNote {
                     unpitched: None,
                     velocity: None,
+                    tremolo: None,
                     ornament_anchor: None,
                     pitch: 60 + track as u8,
                     start_seconds: 0.,
@@ -167,6 +168,7 @@ fn program_change_is_applied_to_later_notes_even_with_a_named_staff() {
             PlaybackNote {
                 unpitched: None,
                 velocity: None,
+                tremolo: None,
                 ornament_anchor: None,
                 pitch: 60,
                 start_seconds: 0.,
@@ -183,6 +185,7 @@ fn program_change_is_applied_to_later_notes_even_with_a_named_staff() {
             PlaybackNote {
                 unpitched: None,
                 velocity: None,
+                tremolo: None,
                 ornament_anchor: None,
                 pitch: 62,
                 start_seconds: 0.5,
@@ -252,6 +255,7 @@ fn context_identifier_does_not_override_explicit_midi_instrument() {
         PlaybackNote {
             unpitched: None,
             velocity: None,
+            tremolo: None,
             ornament_anchor: None,
             pitch: 60,
             start_seconds: 0.,
@@ -313,6 +317,7 @@ fn unique_staff_identity_survives_reordering_and_ambiguous_identity_does_not() {
                     PlaybackNote {
                         unpitched: None,
                         velocity: None,
+                        tremolo: None,
                         ornament_anchor: None,
                         pitch: 60 + track as u8,
                         start_seconds: 0.,
@@ -376,6 +381,7 @@ fn staff_label_cannot_replace_a_program_without_a_matching_bank() {
         PlaybackNote {
             unpitched: None,
             velocity: Some(80),
+            tremolo: None,
             ornament_anchor: None,
             pitch: 60,
             start_seconds: 0.,

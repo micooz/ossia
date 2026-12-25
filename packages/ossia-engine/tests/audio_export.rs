@@ -29,6 +29,7 @@ fn renders_stereo_pcm_wav_with_audible_piano_samples() {
     let timeline = playback(vec![PlaybackNote {
         unpitched: None,
         velocity: None,
+        tremolo: None,
         ornament_anchor: None,
         part_id: "part".into(),
         instrument: SampleInstrument::Piano,
@@ -70,6 +71,7 @@ fn renders_each_melodic_instrument_with_its_own_samples() {
         let timeline = playback(vec![PlaybackNote {
             unpitched: None,
             velocity: None,
+            tremolo: None,
             ornament_anchor: None,
             part_id: "part".into(),
             instrument,
@@ -114,6 +116,7 @@ fn orchestral_samples_sustain_transposed_notes_and_release_after_note_off() {
         let note = PlaybackNote {
             unpitched: None,
             velocity: Some(velocity),
+            tremolo: None,
             ornament_anchor: None,
             part_id: "solo".into(),
             instrument,
@@ -148,6 +151,7 @@ fn catalog_gain_scales_rendered_samples() {
             &playback(vec![PlaybackNote {
                 unpitched: None,
                 velocity: None,
+                tremolo: None,
                 ornament_anchor: None,
                 part_id: "part".into(),
                 instrument,
@@ -189,6 +193,7 @@ fn honours_cancellation_while_mixing() {
         &playback(vec![PlaybackNote {
             unpitched: None,
             velocity: None,
+            tremolo: None,
             ornament_anchor: None,
             part_id: "part".into(),
             instrument: SampleInstrument::Piano,
@@ -209,6 +214,7 @@ fn reports_missing_catalog_and_corrupt_sample_paths() {
     let timeline = playback(vec![PlaybackNote {
         unpitched: None,
         velocity: None,
+        tremolo: None,
         ornament_anchor: None,
         part_id: "part".into(),
         instrument: SampleInstrument::Piano,
@@ -233,6 +239,7 @@ fn stroke(pitch: u8, velocity: u8, start_seconds: f64) -> PlaybackNote {
     PlaybackNote {
         unpitched: ossia_types::DrumSound::from_midi(pitch).map(Into::into),
         velocity: Some(velocity),
+        tremolo: None,
         ornament_anchor: None,
         part_id: "kit".into(),
         instrument: SampleInstrument::Drums,
@@ -551,6 +558,7 @@ fn managed_render_lists_unavailable_banks_and_keeps_piano_independent() {
     let note = |instrument| PlaybackNote {
         unpitched: None,
         velocity: None,
+        tremolo: None,
         ornament_anchor: None,
         part_id: "test".into(),
         instrument,
@@ -616,4 +624,28 @@ fn bowed_cello_sustains_do_not_repeat_the_recorded_release() {
         swells.is_empty(),
         "repeated cello swells at MIDI keys {swells:?}"
     );
+}
+
+#[test]
+fn piano_tremolo_uses_sample_offset_and_fade_in_wav() {
+    let mut note = PlaybackNote {
+        instrument: SampleInstrument::Piano,
+        unpitched: None,
+        duration_seconds: 0.4,
+        ..stroke(69, 90, 0.)
+    };
+    let original = render_strokes(&audio_root(), vec![note.clone()]);
+    note.tremolo = Some(ossia_types::PianoTremolo {
+        gain: 0.5,
+        offset_seconds: 0.1,
+        fade_seconds: 0.05,
+    });
+    let rendered = render_strokes(&audio_root(), vec![note]);
+    assert_eq!(original.len(), rendered.len());
+    assert!(rendered.iter().any(|v| v.unsigned_abs() > 100));
+    for frame in 0..8820 {
+        let gain = 0.5 * (frame as f64 / 2205.).min(1.);
+        let expected = f64::from(original[2 * (frame + 4410)]) * gain;
+        assert!((f64::from(rendered[2 * frame]) - expected).abs() <= 1.);
+    }
 }

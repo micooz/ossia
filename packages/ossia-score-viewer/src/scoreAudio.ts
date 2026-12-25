@@ -50,7 +50,7 @@ interface Bank extends Instrument {
   gain: number;
 }
 
-type Attack = Pick<PlaybackNote, 'partId' | 'velocity'>;
+type Attack = Pick<PlaybackNote, 'partId' | 'velocity' | 'tremolo'>;
 type Rotations = Map<string, Map<Sample, number>>;
 
 /** One attack to prepare before starting the audio clock. */
@@ -290,7 +290,8 @@ export class ScoreAudio {
     const length = exactDuration ? duration : Math.max(0.05, duration);
     for (const pitch of pitches) {
       const sample = selectSample(bank, pitch, attack, this.rotations);
-      const dynamics = Math.sqrt(velocity / 127);
+      const tremolo = instrument === 'piano' ? attack?.tremolo : undefined;
+      const dynamics = Math.sqrt(velocity / 127) * (tremolo?.gain ?? 1);
       const level = MASTER_GAIN * bank.gain * dynamics;
       const buffer = await this.buffer(state, this.url(state, bank, sample));
       if (generation !== this.generation) return;
@@ -299,9 +300,14 @@ export class ScoreAudio {
       const gain = state.context.createGain();
       source.buffer = buffer;
       source.playbackRate.value = 2 ** ((pitch - sample.pitch) / 12);
-      const sampleOffset = offset * source.playbackRate.value;
+      const sampleOffset = (offset + (tremolo?.offsetSeconds ?? 0)) * source.playbackRate.value;
       if (sampleOffset >= buffer.duration) continue;
-      gain.gain.setValueAtTime(level, when);
+      // A seek into a resonant stroke resumes its fade at the elapsed level.
+      const fade = Math.min(tremolo?.fadeSeconds ?? 0, offset + length);
+      if (offset < fade) {
+        gain.gain.setValueAtTime(level * (offset / fade), when);
+        gain.gain.linearRampToValueAtTime(level, when + (fade - offset));
+      } else gain.gain.setValueAtTime(level, when);
       if (!oneShot) {
         gain.gain.setValueAtTime(level, when + length);
         gain.gain.exponentialRampToValueAtTime(

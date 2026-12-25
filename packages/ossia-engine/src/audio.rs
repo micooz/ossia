@@ -69,6 +69,8 @@ struct NotePlan {
     sample: usize,
     start_frame: usize,
     elapsed_frames: usize,
+    sample_offset: usize,
+    fade_frames: usize,
     hold_frames: usize,
     stop_frames: usize,
     pitch_step: f64,
@@ -396,10 +398,16 @@ pub(crate) fn render_wav_with_gains(
         } else {
             0
         };
+        let tremolo = note.tremolo.filter(|_| instrument == "piano");
+        let sample_offset = seconds_to_frames(tremolo.map_or(0., |t| t.offset_seconds))?;
+        let fade_frames = seconds_to_frames(tremolo.map_or(0., |t| t.fade_seconds))?
+            .min(elapsed_frames + hold_frames);
         plans.push(NotePlan {
+            sample_offset,
+            fade_frames,
             release: (!bank.one_shot).then_some(release),
             choke: None,
-            gain: bank.gain * dynamics,
+            gain: bank.gain * dynamics * tremolo.map_or(1., |t| t.gain as f32),
             sample,
             start_frame,
             elapsed_frames,

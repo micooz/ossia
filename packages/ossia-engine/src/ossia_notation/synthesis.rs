@@ -48,6 +48,7 @@ pub fn synthesize(
             instrument,
             velocity: Some(note.velocity),
             unpitched: identity.unpitched(note.pitch)?,
+            tremolo: None,
             ornament_anchor: None,
         });
     }

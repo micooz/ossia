@@ -112,6 +112,20 @@ export type PageDifference = { kind: DifferenceKind, elementKind: string, left: 
 
 export type PageMark = { page: number, bounds: GeometryBounds, };
 
+export type PianoTremolo = {
+/**
+ * Linear gain relative to the MIDI velocity layer.
+ */
+gain: number,
+/**
+ * Skip the hammer transient on resonant strokes, in playback seconds.
+ */
+offsetSeconds: number,
+/**
+ * Ramp into a sample started inside its waveform.
+ */
+fadeSeconds: number, };
+
 export type PlaybackBeat = { startSeconds: number, bpm: number,
 /**
  * Zero-based pulse within the bar, including missing beats of a pickup.
@@ -129,6 +143,10 @@ graphicId?: string,
 x?: number, startSeconds: number, elementId: string, };
 
 export type PlaybackNote = {
+/**
+ * Present only for piano strokes matched to a LilyPond tremolo.
+ */
+tremolo?: PianoTremolo,
 /**
  * For unpitched sounds, pitch is a trigger key.
  */

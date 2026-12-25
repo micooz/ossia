@@ -15,6 +15,7 @@ fn clips_playback_to_overlapping_measure_range() {
             PlaybackNote {
                 unpitched: None,
                 velocity: None,
+                tremolo: None,
                 ornament_anchor: None,
                 part_id: "a".into(),
                 instrument: SampleInstrument::Guitar,
@@ -25,6 +26,7 @@ fn clips_playback_to_overlapping_measure_range() {
             PlaybackNote {
                 unpitched: None,
                 velocity: None,
+                tremolo: None,
                 ornament_anchor: None,
                 part_id: "a".into(),
                 instrument: SampleInstrument::Guitar,
@@ -35,6 +37,7 @@ fn clips_playback_to_overlapping_measure_range() {
             PlaybackNote {
                 unpitched: None,
                 velocity: None,
+                tremolo: None,
                 ornament_anchor: None,
                 part_id: "b".into(),
                 instrument: SampleInstrument::Violin,
@@ -45,6 +48,7 @@ fn clips_playback_to_overlapping_measure_range() {
             PlaybackNote {
                 unpitched: None,
                 velocity: None,
+                tremolo: None,
                 ornament_anchor: None,
                 part_id: "a".into(),
                 instrument: SampleInstrument::Guitar,
@@ -97,6 +101,7 @@ fn excerpt_distinguishes_earlier_hits_and_preserves_compatible_settings() {
             .map(|start_seconds| PlaybackNote {
                 unpitched: DrumSound::from_midi(38).map(Into::into),
                 velocity: Some(98),
+                tremolo: None,
                 ornament_anchor: None,
                 part_id: "kit".into(),
                 instrument: SampleInstrument::Drums,

@@ -105,7 +105,8 @@ pub(super) fn render(
             let step = plan.pitch_step * f64::from(sample.rate) / f64::from(OUTPUT_RATE);
             for frame in overlap_start..overlap_end {
                 let local = frame - plan.start_frame;
-                let source_position = (local as f64 + plan.elapsed_frames as f64) * step;
+                let elapsed = local + plan.elapsed_frames;
+                let source_position = (elapsed as f64 + plan.sample_offset as f64) * step;
                 let source = source_position as usize;
                 if source >= sample_frames - 1 {
                     break;
@@ -140,6 +141,9 @@ pub(super) fn render(
                     if frame >= choke {
                         gain *= 1.0 - (frame - choke) as f32 / fade as f32;
                     }
+                }
+                if elapsed < plan.fade_frames {
+                    gain *= elapsed as f32 / plan.fade_frames as f32;
                 }
                 let gain = gain * plan.gain;
                 let offset = (frame - start) * 2;
