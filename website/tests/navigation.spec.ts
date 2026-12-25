@@ -264,23 +264,18 @@ test('focus the current step when scrolling forward and back', async ({ page }) 
 });
 
 test('mark the current page in the compact header and mobile menu', async ({ page }) => {
-  await page.goto('/download/');
   for (const width of [920, 1360, 375]) {
     await page.setViewportSize({ width, height: 850 });
-    const link = page.locator('#site-navigation [aria-current=page]');
-    if (width === 375) await page.locator('.nav-toggle').click();
-    await expect(link).toBeVisible();
-    const marker = await link.evaluate((el) => {
-      const style = getComputedStyle(el, '::after');
-      return { width: parseFloat(style.width), height: parseFloat(style.height) };
-    });
-    if (width === 375) {
-      expect(marker.width).toBe(2);
-      expect(marker.height).toBeGreaterThan(16);
-    } else {
-      expect(marker.height).toBe(2);
-      expect(marker.width).toBeGreaterThan(16);
+    const shapes = new Set<string>();
+    for (const path of ['/', '/cases/', '/scores/', '/download/']) {
+      await page.goto(path);
+      if (width === 375) await page.locator('.nav-toggle').click();
+      const mark = page.locator('#site-navigation [aria-current=page] .nav-mark');
+      await expect(mark).toBeVisible();
+      await expect(page.locator('#site-navigation .nav-mark:visible')).toHaveCount(1);
+      shapes.add((await mark.locator('path').getAttribute('d'))!);
     }
+    expect(shapes.size).toBe(4);
     const header = page.locator('.header');
     await expect(header).toHaveCSS('border-bottom-width', '1px');
     expect((await header.boundingBox())!.height).toBeLessThanOrEqual(64);

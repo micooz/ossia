@@ -117,10 +117,6 @@ html:has(.lightbox[open]) {
   .wrap {
     width: min(100% - 2rem, 1200px);
   }
-  .header-inner {
-    gap: 0.9rem;
-    font-size: 0.85rem;
-  }
   :root {
     --header-height: 58px;
   }
@@ -190,10 +186,11 @@ html:has(.lightbox[open]) {
   .language-trigger {
     height: 40px;
   }
-  .nav svg {
-    display: block;
-    width: 1.15rem;
-    height: 1.15rem;
+  .brand img:first-child {
+    width: 28px;
+  }
+  .brand img:last-child {
+    width: 54px;
   }
   .nav-toggle {
     display: flex;
@@ -244,36 +241,25 @@ html:has(.lightbox[open]) {
     max-height: calc(100dvh - 4rem);
     overflow-y: auto;
     overscroll-behavior: contain;
-    padding: 0.35rem 1rem 0.75rem;
+    padding: 0.5rem 1rem 0.85rem;
+    box-shadow: 0 14px 20px -14px #221f1830;
     background: var(--paper);
     border-bottom: 1px solid var(--line);
   }
   .nav a {
-    display: flex;
-    align-items: center;
     gap: 0.85rem;
-    min-height: 2.9rem;
-    padding: 0 0.5rem;
-    color: var(--muted);
-    font-size: 0.98rem;
-    font-weight: 540;
-    border-bottom: 1px solid rgba(34, 31, 24, 0.06);
+    min-height: 3rem;
+    padding: 0 1rem;
+    border-radius: 8px;
   }
-  .nav a:last-child {
-    border-bottom: 0;
-  }
-  .nav a:hover,
-  .nav a:focus-visible,
-  .nav a[aria-current] {
+  .nav a:is(:hover, :focus-visible, [aria-current]) {
+    background: var(--paper-warm);
     color: var(--ink);
   }
-  .nav svg {
-    color: currentColor;
-  }
-  .nav a[aria-current]::after {
-    inset: 0.75rem auto 0.75rem 0;
-    width: 2px;
-    height: auto;
+  .nav a[aria-current] .nav-mark {
+    position: static;
+    margin-left: auto;
+    width: 4rem;
   }
 }
 @media (max-width: 360px) {
