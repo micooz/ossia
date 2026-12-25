@@ -1,7 +1,6 @@
 .banner {
   position: relative;
   overflow: clip;
-  border-top: 1px solid var(--line);
   background:
     radial-gradient(
       ellipse 58% 66% at 50% 56%,
@@ -33,12 +32,33 @@
   z-index: 1;
 }
 .banner-header {
+  --art-offset: clamp(172px, 17vw, 215px);
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
   gap: clamp(0.8rem, 1.35vw, 1.1rem);
   margin-bottom: clamp(1.85rem, 3.3vw, 2.75rem);
+}
+/* The two motifs share one transparent image, with the wordmark between them. */
+.banner-header::before,
+.banner-header::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  top: 44%;
+  transform: translateY(-50%);
+  width: min(22%, 204px);
+  aspect-ratio: 1;
+  background: url('../illustrations/overview.webp') left center / 300% auto no-repeat;
+}
+.banner-header::before {
+  right: calc(50% + var(--art-offset));
+}
+.banner-header::after {
+  left: calc(50% + var(--art-offset));
+  background-position: right center;
 }
 .banner-brand {
   display: inline-flex;
@@ -174,6 +194,10 @@
   .banner {
     padding-block: 2rem 1.75rem;
   }
+  .banner-header::before,
+  .banner-header::after {
+    width: 170px;
+  }
   .banner-header {
     margin-bottom: 1.55rem;
   }
@@ -193,8 +217,14 @@
     display: none;
   }
   .banner-header {
-    gap: 0.65rem;
+    --art-offset: clamp(68px, 20vw, 130px);
+    gap: 1.35rem;
     margin-bottom: 1.45rem;
+  }
+  .banner-header::before,
+  .banner-header::after {
+    top: 14px;
+    width: min(50% - var(--art-offset), 110px);
   }
   .banner-icon {
     width: 36px;

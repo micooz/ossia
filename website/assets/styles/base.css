@@ -426,3 +426,28 @@ h3 {
 #guide {
   scroll-margin-top: 5.5rem;
 }
+
+.illustrated-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 36%;
+  align-items: center;
+  column-gap: 3%;
+}
+
+.illustrated-heading > img {
+  width: 100%;
+  height: auto;
+}
+
+@media (max-width: 680px) {
+  .illustrated-heading {
+    grid-template-columns: 1fr;
+    row-gap: 1.25rem;
+  }
+
+  .illustrated-heading > img {
+    grid-row: 1;
+    justify-self: center;
+    width: min(60%, 230px);
+  }
+}
