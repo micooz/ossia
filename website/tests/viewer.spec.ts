@@ -105,6 +105,9 @@ test('try export settings without submitting or saving a password', async ({ pag
   const choose = (name: string) =>
     dialog.locator('.export-format').filter({ hasText: name }).click();
   const file = dialog.getByLabel('文件名');
+  await file.click();
+  await expect(file).toHaveCSS('outline-style', 'none');
+  await expect(file).toHaveCSS('box-shadow', /0px 0px 0px 2px/);
   await file.fill('练习曲');
   await file.press('Enter');
   await expect(dialog).toBeVisible();
@@ -122,6 +125,8 @@ test('try export settings without submitting or saving a password', async ({ pag
   await dialog.getByLabel('像素宽度').fill('1024');
   const quality = dialog.getByRole('slider');
   await quality.press('ArrowLeft');
+  await expect(quality).toHaveCSS('outline-style', 'none');
+  await expect(quality).toHaveCSS('box-shadow', /0px 0px 0px 2px/);
   await expect(quality).toHaveAttribute('aria-valuenow', '89');
   await dialog.getByLabel('透明背景').click();
   await choose('MIDI');

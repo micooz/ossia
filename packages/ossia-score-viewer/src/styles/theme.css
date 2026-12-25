@@ -199,6 +199,14 @@ code {
 .score-app:focus {
   outline: none;
 }
+@media (forced-colors: none) {
+  .score-app :is(.ui-input, button, a, select, summary, .ui-slider-thumb):focus {
+    outline: none;
+  }
+  .score-app :is(button, a, select, summary, .ui-slider-thumb):not(.ui-input):focus-visible {
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 34%, transparent);
+  }
+}
 .score-app.is-fullscreen .score-topbar {
   display: none;
 }
