@@ -13,13 +13,6 @@
 @import './styles/tempo.css';
 @import './styles/dialog-scrollbar.css';
 
-.score-version-menu a.ui-menu-item,
-.score-title-menu a.ui-menu-item {
-  color: var(--accent-text);
-  text-decoration: none;
-  font-weight: 600;
-  font-size: 0.9rem;
-}
 .viewer-error {
   z-index: 5;
   position: absolute;

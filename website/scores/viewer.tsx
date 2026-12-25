@@ -5,6 +5,8 @@ import { ArrowLeft } from 'lucide-react';
 import { useState } from 'react';
 import { createRoot } from 'react-dom/client';
 
+import icon from '../assets/ossia-icon.svg';
+
 import './actions.css';
 
 const source = createStaticSource(new URL('./manifest.json', location.href));
@@ -27,7 +29,8 @@ function WebsiteViewer() {
       downloadHref="../../download/"
       navigation={
         <a className="examples-back" href="../" aria-label={back} title={back}>
-          <ArrowLeft size={18} />
+          <img src={icon} width={26} height={26} alt="Ossia" />
+          <ArrowLeft size={18} aria-hidden="true" />
         </a>
       }
       onLanguageChange={(next) => {

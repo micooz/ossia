@@ -104,19 +104,26 @@ test('preview desktop tools without enabling writes or downloads', async ({ page
     'aria-checked',
     'true',
   );
+  await expect(page.getByRole('menu')).not.toContainText('下载 Ossia');
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('img', { name: 'Ossia' })).toBeVisible();
+  await expect(page.locator('.score-version-trigger')).toHaveText('在线版本');
+  await page.locator('.score-version-trigger').click();
+  const menu = page.getByRole('menu');
+  await expect(menu).toHaveText('在线版本');
+  await expect(menu.getByRole('menuitemradio')).toHaveCount(1);
+  await expect(menu.getByRole('menuitemradio', { name: '在线版本' })).toHaveAttribute(
+    'aria-checked',
+    'true',
+  );
+  await expect(menu.getByRole('menuitem')).toHaveCount(0);
   await page.keyboard.press('Escape');
   const annotate = page.getByRole('button', { name: '打开标注', exact: true });
   await expect(annotate).toBeDisabled();
   await expect(annotate).toHaveAttribute('data-tooltip', /安装 Ossia/);
-  await page.locator('.score-version-trigger').click();
-  for (const name of ['对比版本', '恢复至此版本', '删除版本'])
-    await expect(page.getByRole('menuitem', { name })).toBeDisabled();
-  await expect(page.getByRole('menuitem', { name: '安装 Ossia 后使用' })).toBeInViewport({
-    ratio: 1,
-  });
-  await page.keyboard.press('Escape');
   await page.locator('.topbar-export').click();
   const dialog = page.locator('dialog[open]');
+  await expect(dialog).toContainText('在桌面版 Ossia 中可使用完整的导出功能。');
   await expect(dialog.locator('.export-preview-page img')).toBeVisible();
   await expect(dialog.getByRole('link')).toHaveAttribute('href', '../../download/');
   await expect(dialog.locator('.export-format')).toHaveCount(6);
@@ -131,6 +138,7 @@ test('preview desktop tools without enabling writes or downloads', async ({ page
   }
   await page.keyboard.press('Escape');
   await page.locator('.topbar-qr').click();
+  await expect(page.locator('.score-qr-panel')).toContainText('扫码在移动设备上打开这份乐谱。');
   await expect(page.locator('.score-qr-panel svg')).toBeVisible();
   await expect(page.locator('.score-qr-panel-code')).toHaveAttribute('data-qr-url', page.url());
   await page.keyboard.press('Escape');
@@ -165,30 +173,39 @@ test.describe('mobile catalog', () => {
     colorScheme: 'dark',
   });
   test('keep the chosen language and fit the first page without loading audio', async ({
-    page,
+    page: catalog,
+    context,
     baseURL,
   }) => {
     const audio: string[] = [];
-    page.on('request', (request) => {
+    context.on('request', (request) => {
       if (new URL(request.url()).pathname.startsWith('/audio/')) audio.push(request.url());
     });
-    await page.goto('/scores/');
-    await page.getByRole('link', { name: /Paper Boats/ }).tap();
-    await expect(page).toHaveURL(new URL(score, baseURL!).href);
+    await catalog.goto('/scores/');
+    async function openScore(name: RegExp) {
+      const opened = context.waitForEvent('page');
+      await catalog.getByRole('link', { name }).tap();
+      const detail = await opened;
+      await expect(detail).toHaveURL(new URL(score, baseURL!).href);
+      await expect(catalog).toHaveURL(new URL('/scores/', baseURL!).href);
+      return detail;
+    }
+    const page = await openScore(/Paper Boats/);
     await expect(page.getByRole('button', { name: 'Export' })).toBeInViewport({ ratio: 1 });
     await expect(page.locator('.overlay.interactive')).toBeInViewport({ ratio: 0.99 });
     await page.getByRole('button', { name: 'Export' }).tap();
     await expect(page.getByRole('dialog').getByRole('button', { name: 'Export' })).toBeDisabled();
     await page.getByRole('button', { name: 'Close' }).tap();
     await page.getByRole('link', { name: 'Scores', exact: true }).tap();
-    await page.locator('.language-trigger').tap();
-    await page.getByRole('button', { name: '简体中文' }).tap();
-    await page.getByRole('link', { name: /纸船/ }).tap();
-    await expect(page.getByRole('button', { name: '导出' })).toBeVisible();
-    await page.locator('.score-annotation-toggle').tap({ force: true });
-    await expect(page.locator('.score-loop-hint')).toContainText('安装 Ossia');
-    await page.getByRole('button', { name: '画笔', exact: true }).tap();
-    await expect(page.locator('.score-drawing-options')).toBeInViewport({ ratio: 1 });
+    await expect(page).toHaveURL(new URL('/scores/', baseURL!).href);
+    await catalog.locator('.language-trigger').tap();
+    await catalog.getByRole('button', { name: '简体中文' }).tap();
+    const chinese = await openScore(/纸船/);
+    await expect(chinese.getByRole('button', { name: '导出' })).toBeVisible();
+    await chinese.locator('.score-annotation-toggle').tap({ force: true });
+    await expect(chinese.locator('.score-loop-hint')).toContainText('安装 Ossia');
+    await chinese.getByRole('button', { name: '画笔', exact: true }).tap();
+    await expect(chinese.locator('.score-drawing-options')).toBeInViewport({ ratio: 1 });
     expect(audio).toEqual([]);
   });
 });
@@ -260,4 +277,77 @@ test('retry unsaved strokes on the next edit after a storage failure', async ({
   await expect(dots).toHaveCount(3);
   await page.reload();
   await expect(layer.locator('circle')).toHaveCount(3);
+});
+
+test('show the back arrow in place of the logo on hover', async ({ page }) => {
+  await page.goto(score);
+  await expect(page.locator('.score-title-trigger')).toBeVisible();
+  const back = page.getByRole('link', { name: '乐谱示例' });
+  const logo = back.locator('img');
+  const arrow = back.locator('svg');
+  await expect(logo).toBeVisible();
+  await expect(arrow).toBeHidden();
+  const bounds = await back.boundingBox();
+  await back.hover();
+  await expect(logo).toBeHidden();
+  await expect(arrow).toBeVisible();
+  expect(await back.boundingBox()).toEqual(bounds);
+  await page.mouse.move(500, 300);
+  await expect(logo).toBeVisible();
+  await back.click();
+  await expect(page).toHaveURL(/\/scores\/$/);
+});
+
+test('choosing a different score leaves the current tab open', async ({ page, context }) => {
+  // The published catalog currently contains just one example.
+  await page.route(score, async (route) => {
+    const response = await route.fetch();
+    const html = await response.text();
+    const other = {
+      slug: 'second',
+      title: { zh: '另一份乐谱', en: 'Second score' },
+      href: '../second/',
+    };
+    await route.fulfill({
+      response,
+      body: html.replace('id="score-list">[', 'id="score-list">[' + JSON.stringify(other) + ','),
+    });
+  });
+  await context.route('/scores/second/', (route) =>
+    route.fulfill({ contentType: 'text/html', body: 'Second score' }),
+  );
+  await page.goto(score);
+  await page.locator('.score-title-trigger').click();
+  const opened = context.waitForEvent('page');
+  await page.getByRole('menuitemradio', { name: '另一份乐谱' }).click();
+  await expect(await opened).toHaveURL('/scores/second/');
+  await expect(page).toHaveURL(score);
+});
+
+test('copy the title and open the current score from its row action', async ({ page, context }) => {
+  await page.goto(score);
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: {
+        writeText: async (text: string) => {
+          document.body.dataset.copied = text;
+        },
+      },
+    });
+  });
+  const trigger = page.locator('.score-title-trigger');
+  await trigger.hover();
+  await page.getByRole('button', { name: '复制乐谱名称' }).click();
+  await expect(page.locator('body')).toHaveAttribute('data-copied', '纸船');
+  await expect(page.getByRole('menu')).toHaveCount(0);
+  await trigger.click();
+  const current = page.getByRole('menuitemradio', { name: '纸船' });
+  await current.locator('.ui-menu-item-title').hover();
+  await expect(page.getByRole('tooltip')).toHaveText('纸船');
+  const link = page.getByRole('link', { name: '在新标签页中打开: 纸船' });
+  await expect(link).toBeVisible();
+  const opened = context.waitForEvent('page');
+  await link.click();
+  await expect(await opened).toHaveURL(score);
+  await expect(page).toHaveURL(score);
 });

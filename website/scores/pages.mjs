@@ -21,7 +21,7 @@ function scoreCard({ slug, title, subtitle, author, revision, render }) {
     en: pageCount === 1 ? '1 page' : `${pageCount} pages`,
     zh: `${pageCount} 页`,
   });
-  return `<a class="score" href="./${slug}/">
+  return `<a class="score" href="./${slug}/" target="_blank" rel="noopener">
     <div class="score-sheet">
       <div class="preview">
         <img loading="lazy" src="/scores/${slug}/pages/1.svg?v=${encodeURIComponent(revision)}" alt="" />

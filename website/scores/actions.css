@@ -1,12 +1,24 @@
 .examples-back {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 34px;
-  padding: 0 0.45rem;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
   color: var(--topbar-muted);
   border-radius: 8px;
 }
-.examples-back:hover {
+.examples-back > * {
+  grid-area: 1 / 1;
+}
+.examples-back svg {
+  visibility: hidden;
+}
+.examples-back:is(:hover, :focus-visible) {
   background: var(--topbar-hover);
+}
+.examples-back:is(:hover, :focus-visible) img {
+  visibility: hidden;
+}
+.examples-back:is(:hover, :focus-visible) svg {
+  visibility: visible;
 }
