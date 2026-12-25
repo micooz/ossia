@@ -95,7 +95,7 @@ Analyze and mark the harmony in Bach’s Prelude in C major, BWV 846.
 
 Turn on loop playback and select measures 2–3. Set playback speed to 75%, switch on the metronome, and follow the blue playhead. Return to the original tempo when you're ready.
 
-<img src="website/assets/piano/practice-en.png" alt="Looping measures 2–3 of a piano score with the metronome on" width="720">
+<img src="docs/readme-assets/practice-en.png" alt="Looping measures 2–3 of a piano score with the metronome on" width="720">
 
 ## Quick start
 

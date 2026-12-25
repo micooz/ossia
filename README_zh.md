@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="website/assets/cover-zh.png" alt="Ossia：AI 原生乐谱制作软件">
+  <img src="docs/readme-assets/cover-zh.png" alt="Ossia：AI 原生乐谱制作软件">
   <p><strong>与 AI 一起制谱，跟着乐谱练习</strong></p>
   <p>
     <a href="https://github.com/micooz/ossia/actions/workflows/check.yml"><img src="https://img.shields.io/github/actions/workflow/status/micooz/ossia/check.yml?branch=main&amp;label=CI&amp;style=flat-square" alt="CI"></a>
@@ -95,7 +95,7 @@ Ossia 可以帮你从现有乐谱或简单想法开始，一步步完成乐谱�
 
 打开循环播放，框选第 2–3 小节。把速度调到 75%，打开节拍器，跟着蓝色播放线练习。熟练后再切回原速。
 
-<img src="website/assets/piano/practice-zh.png" alt="框选钢琴谱的第 2–3 小节，跟着节拍器循环练习" width="720">
+<img src="docs/readme-assets/practice-zh.png" alt="框选钢琴谱的第 2–3 小节，跟着节拍器循环练习" width="720">
 
 ## 快速开始
 
