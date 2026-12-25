@@ -25,13 +25,13 @@ For score creation and editing, see [Create and edit](editing.md). For verificat
 
 Import the original file directly. Its top-level `\version` declarations must
 agree and specify a three-part version from 2.14.0 through the bundled LilyPond version. Ossia
-automatically migrates sources older than 2.24.0 to the bundled version and preserves the
+automatically migrates all supported sources to the bundled version and preserves the
 original file alongside the editable score. For migration warnings, review
 the losses and retry the import with the same original file after confirmation.
 
 To preview the candidate, call `ossia_convert` with `includeSource: true`.
-The preview follows the same version policy. Set `migrateLilypond: true` to
-request an upgrade even for 2.24.0 or newer sources. Review diagnostics,
+The preview follows the same version policy. With `migrateLilypond: true`, invalid
+version declarations return an error directly. Review diagnostics,
 losses and `playbackError` before using the candidate.
 
 ### MusicXML (`.musicxml`, `.xml`, `.mxl`)

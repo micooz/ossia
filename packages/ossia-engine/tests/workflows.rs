@@ -655,14 +655,16 @@ fn migration_without_a_python_converter_reports_review_and_refusal() {
 
 #[cfg(unix)]
 #[test]
-fn ordinary_lilypond_import_migrates_only_supported_legacy_versions() {
+fn ordinary_lilypond_import_migrates_all_supported_versions() {
     let f = fixture();
     let context = RunContext::default();
     let convert = |input: &[u8], confirmation: Option<&ContentHash>| {
         f.engine
             .convert(input, InputFormat::Ly, confirmation, &context)
     };
-    for version in ["2.14.0", "2.16.0", "2.22.2", "2.23.99"] {
+    for version in [
+        "2.14.0", "2.16.0", "2.22.2", "2.23.99", "2.24.0", "2.24.4", "2.25.1", "2.26.0", "2.27.5",
+    ] {
         let input = format!("\\version \"{version}\"\r\n{{ c'4 }}");
         let report = convert(input.as_bytes(), None).unwrap();
         assert_eq!(report.status, ImportStatus::Clean, "{version}");
@@ -673,14 +675,10 @@ fn ordinary_lilypond_import_migrates_only_supported_legacy_versions() {
         assert_eq!(report.input_hash, ContentHash::of(input.as_bytes()));
         assert_ne!(report.source_hash, Some(report.input_hash));
     }
-    for version in ["2.24.0", "2.24.4", "2.25.1", "2.26.0", LILYPOND_VERSION] {
-        let input = format!("% \\version \"2.14.0\"\r\n\\version \"{version}\"\r\n{{ \\set subdivideBeams = ##t c'4 }}");
-        let report = convert(input.as_bytes(), None).unwrap();
-        assert_eq!(report.status, ImportStatus::Clean);
-        assert_eq!(report.lilypond_version.as_deref(), Some(version));
-        assert_eq!(report.source.as_deref(), Some(input.as_str()));
-        assert_eq!(report.source_hash, Some(report.input_hash));
-    }
+    let current = format!("\\version \"{LILYPOND_VERSION}\"\n{{ c'4 }}");
+    let report = convert(current.as_bytes(), None).unwrap();
+    assert_eq!(report.source.as_deref(), Some(current.as_str()));
+    assert_eq!(report.source_hash, Some(report.input_hash));
     for input in [
         "\\version \"2.13.99\"",
         "\\version \"999.0.0\"",

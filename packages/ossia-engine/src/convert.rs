@@ -124,11 +124,7 @@ impl Engine {
                         blocking.push(reason);
                         source.to_owned()
                     }
-                    Ok((version, value)) if !migrate_lilypond && version >= [2, 24, 0] => {
-                        lilypond_version = Some(value);
-                        source.to_owned()
-                    }
-                    Ok(_) => {
+                    Ok(()) => {
                         // Keep the original bytes for hashing and confirmation. Only the
                         // candidate goes through validation, indexing and rendering.
                         let migration = ossia_convert_ly::migrate_with_cancel(source, || {

@@ -883,7 +883,7 @@
         },
         "migrateLilypond": {
           "default": false,
-          "description": "Upgrade supported LilyPond sources from 2.24.0 onward to the bundled version.\nInputs from 2.14.0 through 2.23.x migrate automatically.",
+          "description": "Require LilyPond input and return invalid version declarations as errors.\nAll supported LilyPond inputs migrate automatically to the bundled version.",
           "type": "boolean"
         },
         "modelService": {

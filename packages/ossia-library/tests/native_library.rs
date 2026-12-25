@@ -93,7 +93,31 @@ fn native_import_migrates_legacy_scores_and_preserves_original_bytes() {
     let source = fs::read_to_string(path).unwrap();
     assert_eq!(source.matches("\\tuplet 3/2").count(), 2);
     assert!(clean.render.unwrap().midi.is_some());
-    assert_eq!(library.document_count().unwrap(), 2);
+    let recent = b"\\version \"2.26.0\"\r\n\\score { { c'1 } \\addlyrics { \\set stanza = \"1.\" la } \\layout {} }";
+    let upgraded = import(recent, None);
+    assert_eq!(
+        upgraded.report.status,
+        ImportStatus::Clean,
+        "{:?}",
+        upgraded.report.losses
+    );
+    let doc = upgraded.document.unwrap();
+    let path = Path::new(&doc.source_path);
+    assert_eq!(
+        fs::read(path.with_file_name("original").join("input.ly")).unwrap(),
+        recent
+    );
+    let source = fs::read_to_string(path).unwrap();
+    assert!(source.contains(&format!("\\version \"{}\"", engine.lilypond_version())));
+    assert!(source.contains(r#"\stanza "1.""#));
+    assert_eq!(
+        library
+            .version_snapshot(doc.head_version_id.unwrap())
+            .unwrap()
+            .bytes(),
+        source.as_bytes()
+    );
+    assert_eq!(library.document_count().unwrap(), 3);
 }
 
 #[test]
@@ -516,7 +540,12 @@ fn native_import_edit_check_commit_restore_and_reopen() {
     assert_eq!(library.document_count().unwrap(), before);
     let detail = error.detail.unwrap();
     let candidate = detail["report"]["source"].as_str().unwrap();
-    assert_eq!(candidate.as_bytes(), broken);
+    assert_eq!(
+        candidate,
+        std::str::from_utf8(broken)
+            .unwrap()
+            .replace("2.26.0", engine.lilypond_version())
+    );
     let fixed = candidate.replace(r" \unknownPThreeCommand", "");
     let repaired = import_ly(fixed.as_bytes()).unwrap().document.unwrap();
     let fixed_version = library
@@ -553,7 +582,7 @@ fn native_scale_expectations_gate_commit_before_output() {
         .unwrap()
         .with_audio_root(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../ui/public/audio"));
     let library = Library::open(&work.path().join("library")).unwrap();
-    let source="\\version \"2.26.0\"\n\\header { title = \"Scale\" }\nMusic = { \\time 4/4 c4 d e f | g4 a b c' | }\n\\score { \\new Staff \\Music \\layout {} \\midi {} }";
+    let source = "\\version \"2.26.0\"\n\\header { title = \"Scale\" }\nMusic = { \\time 4/4 c4 d e f | g4 a b c' | }\n\\score { \\new Staff \\Music \\layout {} \\midi {} }";
     let imported = library
         .import(
             &engine,
@@ -648,7 +677,11 @@ fn native_scale_expectations_gate_commit_before_output() {
             include_line_spans: false,
         })
         .unwrap();
-    assert_eq!(page.content, source);
+    assert_eq!(
+        page.content,
+        source.replace("2.26.0", engine.lilypond_version())
+    );
+    let source = page.content.as_str();
     let original_notes = "c4 d e f | g4 a b c'";
     let start = source.find(original_notes).unwrap();
     let span = ossia_score::SourceMap::new(source)

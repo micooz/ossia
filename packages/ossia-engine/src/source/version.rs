@@ -11,10 +11,7 @@ fn parse_version(value: &str) -> Option<[u32; 3]> {
 }
 
 /// Check explicit top-level LilyPond version declarations in imported files.
-pub(crate) fn check_version(
-    source: &str,
-    engine_version: &str,
-) -> Result<([u32; 3], String), String> {
+pub(crate) fn check_version(source: &str, engine_version: &str) -> Result<(), String> {
     let (version, value) = declared_version(source)?;
     if version < ossia_convert_ly::MIN_VERSION {
         return Err(format!(
@@ -28,7 +25,7 @@ pub(crate) fn check_version(
             "LilyPond {value} is newer than the bundled engine {engine_version}."
         ));
     }
-    Ok((version, value))
+    Ok(())
 }
 
 #[cfg(test)]
