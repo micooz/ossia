@@ -370,6 +370,15 @@
 }
 
 .agent-recovery .secondary-button {
+  display: inline-flex;
   flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   font-size: 12px;
+}
+
+.agent-recovery .spinner {
+  width: 14px;
+  height: 14px;
 }

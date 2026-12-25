@@ -565,6 +565,18 @@ for (const pendingRemoval of [false, true]) {
     });
     await retry.click();
     await expect(retry).toBeDisabled();
+    await retry.locator('..').screenshot({
+      path: testInfo.outputPath('retrying.png'),
+      animations: 'disabled',
+    });
+    const centerOffset = await retry.evaluate((button) => {
+      const icon = button.querySelector('svg')!.getBoundingClientRect();
+      const range = document.createRange();
+      range.selectNodeContents(button.lastChild!);
+      const label = range.getBoundingClientRect();
+      return Math.abs(icon.top + icon.height / 2 - (label.top + label.height / 2));
+    });
+    expect(centerOffset).toBeLessThanOrEqual(2);
     await releaseAgentChange(page);
     await expect(retry).toHaveCount(0);
     expect(
