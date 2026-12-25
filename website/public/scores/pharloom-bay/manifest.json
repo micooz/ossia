@@ -25,7 +25,6 @@
     }
   },
   "slug": "pharloom-bay",
-  "category": "game",
   "title": {
     "zh": "Pharloom Bay",
     "en": "Pharloom Bay"
@@ -37,5 +36,13 @@
   "author": {
     "zh": "Christopher Larkin",
     "en": "Christopher Larkin"
+  },
+  "categories": [
+    "piano"
+  ],
+  "order": 10,
+  "source": {
+    "zh": "《空洞骑士：丝之歌》",
+    "en": "Hollow Knight: Silksong"
   }
 }

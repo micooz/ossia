@@ -82,9 +82,21 @@ test('publish two pages with compatible sound overrides, portable metadata and s
   assert.doesNotMatch(JSON.stringify(score), /private\.ly|documentId/);
   assert.doesNotMatch(readFileSync(join(root, 'duo', 'geometry.json'), 'utf8'), /source excerpt/);
   const path = join(root, 'duo', 'manifest.json');
-  writeFileSync(path, JSON.stringify({ ...score, category: 'unknown' }));
-  assert.throws(() => readScores(root), /Invalid score manifest/);
-  score.category = 'classical';
+  for (const invalid of [
+    { category: 'game' },
+    { categories: 'piano' },
+    { categories: ['ensemble', 'unknown'] },
+    { categories: ['piano', 'piano'] },
+    { source: { en: 'Collection' } },
+    { order: -1 },
+    { order: 0.5 },
+  ]) {
+    writeFileSync(path, JSON.stringify({ ...score, ...invalid }));
+    assert.throws(() => readScores(root), /Invalid score manifest/);
+  }
+  score.categories = ['piano', 'ensemble'];
+  score.order = 10;
+  score.source = { zh: '曲集', en: 'Collection' };
   score.subtitle = { zh: '二重奏', en: 'Duet' };
   score.author = { zh: '原作者', en: 'Composer' };
   writeFileSync(path, JSON.stringify({ ...score, author: { zh: '原作者' } }));
@@ -130,4 +142,23 @@ test('the public examples are complete and playable', () => {
     assert.ok(score.instruments.length);
     assert.ok(score.render.manifest.pages.length);
   }
+});
+
+test('order scores by rank, then by slug, with unranked scores last', async ({
+  onTestFinished,
+}) => {
+  const temp = mkdtempSync(join(tmpdir(), 'ossia-order-'));
+  onTestFinished(() => rmSync(temp, { recursive: true, force: true }));
+  const root = join(temp, 'public', 'scores');
+  backend();
+  for (const [slug, order] of Object.entries({ a: undefined, b: 10, c: 0, d: 10, e: undefined })) {
+    await publishScore('add', { ...options, slug }, root);
+    const file = join(root, slug, 'manifest.json');
+    const manifest = JSON.parse(readFileSync(file, 'utf8'));
+    writeFileSync(file, JSON.stringify({ ...manifest, order }));
+  }
+  assert.deepEqual(
+    readScores(root).map((score) => score.slug),
+    ['c', 'b', 'd', 'a', 'e'],
+  );
 });

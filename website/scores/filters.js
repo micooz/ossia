@@ -7,7 +7,8 @@ function applyCategory() {
   const selected = options.find((option) => option.value === category) ?? options[0];
   selected.checked = true;
   for (const score of scores) {
-    score.hidden = selected.value !== '' && score.dataset.category !== selected.value;
+    score.hidden =
+      selected.value !== '' && !score.dataset.categories.split(' ').includes(selected.value);
   }
 }
 

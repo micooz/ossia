@@ -35,9 +35,16 @@
     "zh": "玉环夜食",
     "en": "Night Eats in Yuhuan"
   },
-  "category": "video",
   "subtitle": {
     "zh": "钢琴独奏",
     "en": "Solo piano"
+  },
+  "categories": [
+    "piano"
+  ],
+  "order": 90,
+  "source": {
+    "zh": "视频配乐",
+    "en": "Video soundtrack"
   }
 }

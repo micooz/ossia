@@ -25,10 +25,9 @@
     }
   },
   "slug": "xinhu",
-  "category": "game",
   "title": {
-    "zh": "心湖（影之刃零）",
-    "en": "Xinhu (Phantom Blade Zero)"
+    "zh": "心湖",
+    "en": "Xinhu"
   },
   "subtitle": {
     "zh": "钢琴独奏",
@@ -37,5 +36,13 @@
   "author": {
     "zh": "薄彩生",
     "en": "薄彩生"
+  },
+  "categories": [
+    "piano"
+  ],
+  "order": 60,
+  "source": {
+    "zh": "《影之刃零》",
+    "en": "Phantom Blade Zero"
   }
 }

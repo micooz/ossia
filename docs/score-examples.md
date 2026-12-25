@@ -41,23 +41,29 @@ An update preserves the slug and existing labels. Use `--zh` or `--en` to
 replace a title. Both commands stage and validate a complete directory before
 installing it. They do not commit, push or deploy.
 
-The manifest contains the bilingual title and optional `subtitle` and
-`author` fields. Use `subtitle` for the arrangement type and `author` for
-the original composer. Omit `author` if the credit is unknown. The catalog
-derives page counts from the render. Edit these labels in `manifest.json`
-and review them after changing the music.
+The catalog uses the bilingual `title` and the first engraved page. Add
+optional labels in `manifest.json`. Use `subtitle` for the arrangement,
+`source` for the game, collection or other origin, and `author` for the
+composer. Omit unknown credits. Keep the title free of repeated credits.
 
 ```json
 {
   "subtitle": { "zh": "钢琴独奏", "en": "Solo piano" },
-  "author": { "zh": "原作者姓名", "en": "Composer name" }
+  "source": { "zh": "《影之刃零》", "en": "Phantom Blade Zero" },
+  "author": { "zh": "薄彩生", "en": "薄彩生" },
+  "categories": ["piano"],
+  "order": 60
 }
 ```
 
-Set the optional `category` field in `manifest.json` to `game`, `classical` or `video`.
-Scores without a category appear only under All. The catalog shows categories
-with at least one score. Add new keys and both labels to `scoreCategories`
-in `scripts/website/scores.mjs`.
+The optional `categories` array accepts distinct keys from `piano`, `guitar`,
+`jianpu` and `ensemble`. A duet in numbered notation can use
+`["jianpu", "ensemble"]`. It appears once in All and in both filters.
+Scores without categories appear only in All. Empty filters stay hidden.
+
+Use a nonnegative integer `order` to place a score in the catalog and
+viewer menu. Smaller values appear first. Unranked scores follow ranked
+ones. Ties sort by slug. Filtering preserves this order.
 
 The remaining fields are generated. Schema version 1 uses `geometry.json`,
 `playback.json` and numbered `pages/1.svg` files. The first page doubles as

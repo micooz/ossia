@@ -31,7 +31,6 @@
     }
   },
   "slug": "goldberg-aria",
-  "category": "classical",
   "title": {
     "zh": "哥德堡变奏曲：咏叹调（BWV 988）",
     "en": "Goldberg Variations: Aria (BWV 988)"
@@ -43,5 +42,9 @@
   "author": {
     "zh": "约翰·塞巴斯蒂安·巴赫",
     "en": "Johann Sebastian Bach"
-  }
+  },
+  "categories": [
+    "piano"
+  ],
+  "order": 50
 }

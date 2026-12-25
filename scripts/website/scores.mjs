@@ -16,11 +16,12 @@ import { parseArgs } from 'node:util';
 import { playbackInstrument } from '../../packages/ossia-score-viewer/src/utils/playbackSounds.ts';
 import { publicSvg } from './svg.mjs';
 
-// Catalog order and localized names for the optional manifest category.
+// Filter order and localized labels for score formats.
 export const scoreCategories = {
-  game: { zh: '游戏音乐', en: 'Game music' },
-  classical: { zh: '古典音乐', en: 'Classical' },
-  video: { zh: '视频配乐', en: 'Video music' },
+  piano: { zh: '钢琴谱', en: 'Piano' },
+  guitar: { zh: '吉他谱', en: 'Guitar' },
+  jianpu: { zh: '简谱', en: 'Jianpu' },
+  ensemble: { zh: '合奏谱', en: 'Ensemble' },
 };
 
 const scoreRoot = fileURLToPath(new URL('../../website/public/scores/', import.meta.url));
@@ -88,9 +89,16 @@ function readScore(root, slug) {
     manifest.schemaVersion !== 1 ||
     manifest.slug !== slug ||
     !bilingual(manifest.title) ||
-    (manifest.category !== undefined &&
-      (typeof manifest.category !== 'string' ||
-        !Object.hasOwn(scoreCategories, manifest.category))) ||
+    'category' in manifest ||
+    (manifest.categories !== undefined &&
+      (!Array.isArray(manifest.categories) ||
+        manifest.categories.some(
+          (key) => typeof key !== 'string' || !Object.hasOwn(scoreCategories, key),
+        ) ||
+        new Set(manifest.categories).size !== manifest.categories.length)) ||
+    (manifest.order !== undefined &&
+      (!Number.isSafeInteger(manifest.order) || manifest.order < 0)) ||
+    (manifest.source !== undefined && !bilingual(manifest.source)) ||
     (manifest.subtitle !== undefined && !bilingual(manifest.subtitle)) ||
     (manifest.description !== undefined && !bilingual(manifest.description)) ||
     (manifest.author !== undefined && !bilingual(manifest.author))
@@ -142,9 +150,10 @@ export function readScores(root = scoreRoot) {
   if (entries.some((entry) => !entry.isDirectory()))
     throw new Error('Only public score directories are allowed');
   return entries
-    .map((entry) => entry.name)
-    .sort((a, b) => a.localeCompare(b, 'en'))
-    .map((slug) => readScore(root, slug));
+    .map((entry) => readScore(root, entry.name))
+    .sort(
+      (a, b) => (a.order ?? Infinity) - (b.order ?? Infinity) || a.slug.localeCompare(b.slug, 'en'),
+    );
 }
 
 /** Share one copy of each required bank, its metadata and notices between all examples. */

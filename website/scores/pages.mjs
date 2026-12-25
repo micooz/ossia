@@ -19,7 +19,7 @@ function categoryFilters(scores) {
   const options = Object.entries({ '': { zh: '全部', en: 'All' }, ...scoreCategories });
   return options
     .map(([value, label]) => {
-      if (value && !scores.some((score) => score.category === value)) return '';
+      if (value && !scores.some((score) => score.categories?.includes(value))) return '';
       return `<label>
       <input type="radio" name="category" value="${value}" ${value ? '' : 'checked'} />
       ${bilingual(label)}
@@ -28,13 +28,14 @@ function categoryFilters(scores) {
     .join('\n');
 }
 
-function scoreCard({ slug, category, title, subtitle, author, revision, render }) {
+function scoreCard({ slug, categories = [], title, subtitle, source, author, revision, render }) {
+  const credits = [source, author].filter(Boolean).map(bilingual).join('<br>');
   const pageCount = render.manifest.pages.length;
   const pages = bilingual({
     en: pageCount === 1 ? '1 page' : `${pageCount} pages`,
     zh: `${pageCount} 页`,
   });
-  return `<a class="score" data-category="${category ?? ''}" href="./${slug}/" target="_blank" rel="noopener">
+  return `<a class="score" data-categories="${categories.join(' ')}" href="./${slug}/" target="_blank" rel="noopener">
     <div class="score-sheet">
       <div class="preview">
         <img loading="lazy" src="/scores/${slug}/pages/1.svg?v=${encodeURIComponent(revision)}" alt="" />
@@ -46,7 +47,7 @@ function scoreCard({ slug, category, title, subtitle, author, revision, render }
         <p class="score-pages">${pages}</p>
       </div>
       <h2>${bilingual(title)}</h2>
-      ${author ? `<p class="score-author">${bilingual(author)}</p>` : ''}
+      ${credits ? `<p class="score-credits">${credits}</p>` : ''}
     </div>
   </a>`;
 }
