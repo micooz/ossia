@@ -1,5 +1,4 @@
-import { createContext, useContext, useMemo } from 'react';
-import type { ReactNode } from 'react';
+import { createI18n } from '@ossia/viewer/i18n.tsx';
 
 import type { UiLanguage } from './generated/protocol.ts';
 import { messages } from './i18n/messages.ts';
@@ -7,7 +6,9 @@ import type { MessageKey } from './i18n/messages.ts';
 
 export type { MessageKey } from './i18n/messages.ts';
 
-type Variables = Record<string, string | number>;
+export { I18nProvider } from '@ossia/viewer/i18n.tsx';
+
+export const { translate, useI18n } = createI18n<MessageKey>(messages);
 
 export function matchSystemLanguage(languages: readonly string[]): UiLanguage {
   for (const language of languages) {
@@ -16,13 +17,6 @@ export function matchSystemLanguage(languages: readonly string[]): UiLanguage {
     if (primary === 'en') return 'en-US';
   }
   return 'en-US';
-}
-
-export function translate(language: UiLanguage, key: MessageKey, values: Variables = {}) {
-  return Object.entries(values).reduce(
-    (text, [name, value]) => text.replaceAll(`{${name}}`, String(value)),
-    messages[language][key] as string,
-  );
 }
 
 export function formatDate(language: UiLanguage, value: string) {
@@ -53,33 +47,4 @@ export function phaseKey(phase: string): MessageKey {
   if (phase === 'failed') return 'phaseFailed';
   if (phase === 'cancelled') return 'phaseCancelled';
   return 'phaseCompiling';
-}
-
-const Context = createContext<{
-  language: UiLanguage;
-  t: (key: MessageKey, values?: Variables) => string;
-}>({
-  language: 'en-US',
-  t: (key, values) => translate('en-US', key, values),
-});
-
-export function I18nProvider({
-  language,
-  children,
-}: {
-  language: UiLanguage;
-  children: ReactNode;
-}) {
-  const value = useMemo(
-    () => ({
-      language,
-      t: (key: MessageKey, values?: Variables) => translate(language, key, values),
-    }),
-    [language],
-  );
-  return <Context.Provider value={value}>{children}</Context.Provider>;
-}
-
-export function useI18n() {
-  return useContext(Context);
 }

@@ -1,3 +1,5 @@
+import { TooltipProvider } from '@ossia/viewer/components/ui/tooltip.tsx';
+import { describe } from '@ossia/viewer/errors.ts';
 import { invoke } from '@tauri-apps/api/core';
 import {
   Archive,
@@ -13,8 +15,6 @@ import {
 import { useEffect, useRef, useState } from 'react';
 
 import type { ToastKind } from '../../components/Toast.tsx';
-import { TooltipProvider } from '../../components/ui/tooltip.tsx';
-import { describe } from '../../errors.ts';
 import type {
   DocumentSummary,
   ManagementScorePage,
@@ -36,7 +36,7 @@ import {
 import { ScoreCard } from './ScoreCard.tsx';
 import { Segmented } from './ui.tsx';
 
-import '../../components/ui/ui.css';
+import '@ossia/viewer/components/ui/ui.css';
 
 interface MyScoresPageProps {
   browser?: boolean;

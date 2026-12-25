@@ -42,7 +42,9 @@ pub(super) async fn serve(State(proxy): State<Proxy>, request: Request, next: Ne
     // dist still contains a library built before the current backend.
     let page = !hmr && matches!(path, "/" | "/index.html" | "/scores");
     let module = path == "/@react-refresh"
-        || (path.starts_with("/@fs/") && path.contains("/node_modules/"))
+        || (path.starts_with("/@fs/")
+            && (path.contains("/node_modules/")
+                || path.contains("/packages/ossia-score-viewer/src/")))
         || ["/@vite/", "/@id/", "/src/", "/node_modules/"]
             .iter()
             .any(|prefix| path.starts_with(prefix));

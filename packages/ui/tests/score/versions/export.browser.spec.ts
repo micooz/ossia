@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
 import type { ScorePlayback } from '../../../src/generated/protocol.ts';
-import { measureSpan, playback as scorePlayback } from '../playback-data.ts';
+import { measureSpan, playback as scorePlayback } from '../playback-fixture.ts';
 import { doneJob } from '../score-runtime-data.ts';
 import { firstId, hash, mockScoreRuntime, secondId } from '../score-runtime.ts';
 

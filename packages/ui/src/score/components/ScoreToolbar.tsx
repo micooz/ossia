@@ -1,8 +1,8 @@
+import { Button } from '@ossia/viewer/components/ui/button.tsx';
+import { TooltipHint } from '@ossia/viewer/components/ui/tooltip.tsx';
 import { Download } from 'lucide-react';
 import { useState } from 'react';
 
-import { Button } from '../../components/ui/button.tsx';
-import { TooltipHint } from '../../components/ui/tooltip.tsx';
 import type { RenderReference, Version } from '../../generated/protocol.ts';
 import { useI18n } from '../../i18n.tsx';
 import type { DrawingController } from '../hooks/useDrawing.ts';

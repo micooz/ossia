@@ -1,7 +1,7 @@
+import { editBounds } from '@ossia/viewer/utils/editFocus.ts';
 import { expect, test } from '@playwright/test';
 
 import type { GeometryRegion } from '../../src/generated/protocol.ts';
-import { editBounds } from '../../src/score/utils/editFocus.ts';
 import { geometry } from './score-runtime-data.ts';
 import { firstId, hash, mockScoreRuntime, newer } from './score-runtime.ts';
 

@@ -1,4 +1,4 @@
-import { hitSelection } from '../../packages/ui/src/score/utils/hitElement.ts';
+import { hitSelection } from '../../packages/ossia-score-viewer/src/utils/hitElement.ts';
 
 const rhythmicKinds = new Set(['NoteHead', 'TabNoteHead', 'Rest', 'MultiMeasureRest']);
 const center = (a, b) => (a + b) / 2;

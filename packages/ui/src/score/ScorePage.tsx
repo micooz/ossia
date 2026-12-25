@@ -1,37 +1,14 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-
-import { ToastRegion, useToasts } from '../components/Toast.tsx';
-import { TooltipProvider } from '../components/ui/tooltip.tsx';
-import { describe } from '../errors.ts';
-import type {
-  DocumentState,
-  DrawingColor,
-  GeometryElement,
-  Job,
-  PlaybackPart,
-  UiLanguage,
-  Version,
-} from '../generated/protocol.ts';
-import { I18nProvider, useI18n } from '../i18n.tsx';
-import { registerDialogFallback } from '../polyfills.ts';
-import { ScoreFeatureToolbar } from './components/ScoreFeatureToolbar.tsx';
-import { RestoreDialog, ScorePageHeader, ScoreWorkspace } from './components/ScorePageSections.tsx';
-import { ScoreAppearance } from './hooks/ScoreAppearance.tsx';
-import { useComparisonSession } from './hooks/useComparison.ts';
-import { useDrawing } from './hooks/useDrawing.ts';
-import type { DrawingMode } from './hooks/useDrawingInput.ts';
-import { useModalGestureLock } from './hooks/useModalGestureLock.ts';
-import { useScoreFullscreen } from './hooks/useScoreFullscreen.ts';
-import { useScorePlayback } from './hooks/useScorePlayback.ts';
-import { useScoreSettings } from './hooks/useScoreSettings.ts';
-import { useScoreShortcuts } from './hooks/useScoreShortcuts.ts';
-import { useScoreSync } from './hooks/useScoreSync.ts';
-import { useScoreViewMemory } from './hooks/useScoreViewMemory.ts';
-import { useSelection } from './hooks/useSelection.ts';
-import { useVersionRender } from './hooks/useVersionRender.ts';
-import { isEditableKeyboardTarget } from './utils/annotationInput.ts';
-import { makeApi } from './utils/api.ts';
-import { readComparison, rememberComparison } from './utils/comparisonMemory.ts';
+import { ScoreFeatureToolbar } from '@ossia/viewer/components/ScoreFeatureToolbar.tsx';
+import { TooltipProvider } from '@ossia/viewer/components/ui/tooltip.tsx';
+import { describe } from '@ossia/viewer/errors.ts';
+import { ScoreAppearance } from '@ossia/viewer/hooks/ScoreAppearance.tsx';
+import type { DrawingMode } from '@ossia/viewer/hooks/useDrawingInput.ts';
+import { useModalGestureLock } from '@ossia/viewer/hooks/useModalGestureLock.ts';
+import { useScoreFullscreen } from '@ossia/viewer/hooks/useScoreFullscreen.ts';
+import { useScorePlayback } from '@ossia/viewer/hooks/useScorePlayback.ts';
+import { useScoreShortcuts } from '@ossia/viewer/hooks/useScoreShortcuts.ts';
+import { useScoreViewMemory } from '@ossia/viewer/hooks/useScoreViewMemory.ts';
+import { isEditableKeyboardTarget } from '@ossia/viewer/utils/annotationInput.ts';
 import {
   DEFAULT_ERASER_SIZE,
   DEFAULT_PEN_COLOR,
@@ -39,14 +16,36 @@ import {
   DRAWING_PALETTE,
   ERASER_SIZES,
   PEN_SIZES,
-} from './utils/drawing.ts';
+} from '@ossia/viewer/utils/drawing.ts';
+import { loadScorePlayback } from '@ossia/viewer/utils/renderCache.ts';
+import { focusScorePage } from '@ossia/viewer/utils/scoreFocus.ts';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+
+import { ToastRegion, useToasts } from '../components/Toast.tsx';
+import type {
+  DocumentState,
+  DrawingColor,
+  Job,
+  PlaybackPart,
+  UiLanguage,
+  Version,
+} from '../generated/protocol.ts';
+import { I18nProvider, useI18n } from '../i18n.tsx';
+import { registerDialogFallback } from '../polyfills.ts';
+import { RestoreDialog, ScorePageHeader, ScoreWorkspace } from './components/ScorePageSections.tsx';
+import { useComparisonSession } from './hooks/useComparison.ts';
+import { useDrawing } from './hooks/useDrawing.ts';
+import { useScoreSettings } from './hooks/useScoreSettings.ts';
+import { useScoreSync } from './hooks/useScoreSync.ts';
+import { useSelection } from './hooks/useSelection.ts';
+import { useVersionRender } from './hooks/useVersionRender.ts';
+import { makeApi } from './utils/api.ts';
+import { readComparison, rememberComparison } from './utils/comparisonMemory.ts';
 import {
   documentIdFromLocation,
   pushDocumentIdToLocation,
   scoreDebugFlagsFromLocation,
 } from './utils/endpoint.ts';
-import { loadScorePlayback } from './utils/renderCache.ts';
-import { focusScorePage } from './utils/scoreFocus.ts';
 import { formatDocumentHint } from './utils/scorePageHint.ts';
 import { readRememberedVersion, rememberVersion } from './utils/scoreVersionMemory.ts';
 
@@ -476,19 +475,6 @@ function ScoreApp({
       live = false;
     };
   }, [api, settingsRenderKey]);
-  const activateNote = useCallback(
-    (element: GeometryElement, simultaneous: boolean) => {
-      const target = element.region.target;
-      if (!target || target.kind !== 'element') return;
-      const group = playback.elementGroup(target.elementId);
-      if (group)
-        void playback.audition(group, {
-          simultaneous,
-          highlightElementId: target.elementId,
-        });
-    },
-    [playback.elementGroup, playback.audition],
-  );
   const loop = playback.loop;
   function toggleLoop() {
     if (!loop.enabled) return;
@@ -645,7 +631,6 @@ function ScoreApp({
           onPan={savePan}
           showHitBoxes={showHitBoxes}
           debugAgentRing={debugFlags.has('ring')}
-          onActivateNote={activateNote}
           featureToolbar={fullscreen.active ? featureToolbar : null}
           drawing={drawing}
           drawingMode={activeDrawingMode}

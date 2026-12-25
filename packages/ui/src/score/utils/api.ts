@@ -1,3 +1,6 @@
+import { soundJobWarning } from '@ossia/viewer/sounds.ts';
+import { createUuid } from '@ossia/viewer/utils/uuid.ts';
+
 import type {
   AgentStatus,
   DocumentPage,
@@ -10,8 +13,6 @@ import type {
   JobOutcome,
   LocateArgs,
   LocateOutcome,
-  Locator,
-  SelectionTarget,
   OutputArgs,
   RenderGeometry,
   ScoreComparison,
@@ -26,9 +27,7 @@ import type {
   UiLanguage,
 } from '../../generated/protocol.ts';
 import { jobStateKey, translate } from '../../i18n.tsx';
-import { soundJobWarning } from '../../sounds.ts';
 import type { streamDiagnostics } from './diagnostics.ts';
-import { createUuid } from './uuid.ts';
 
 export class ApiError extends Error {
   constructor(
@@ -277,12 +276,7 @@ export function makeApi(language: () => UiLanguage, signal?: AbortSignal) {
   };
 }
 export type Api = ReturnType<typeof makeApi>;
-export const locatorKey = (l: Locator) =>
-  `${l.staffIndex}:${l.measureStart}:${l.measureEnd}:${l.voice ?? ''}`;
-export const selectionKey = (target: SelectionTarget) =>
-  target.kind === 'measure'
-    ? `measure:${locatorKey(target.locator)}`
-    : `element:${target.elementId}`;
+export { locatorKey, selectionKey } from '@ossia/viewer/utils/api.ts';
 export function delay(ms: number, signal?: AbortSignal): Promise<void> {
   return new Promise((resolve, reject) => {
     if (signal?.aborted) {

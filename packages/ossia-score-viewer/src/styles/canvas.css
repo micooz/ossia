@@ -1,0 +1,286 @@
+.score-canvas {
+  position: relative;
+  display: flex;
+  min-inline-size: 100%;
+  min-block-size: 100%;
+  inline-size: max-content;
+  block-size: max-content;
+  cursor: default;
+}
+.score-marquee-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+.score-marquee {
+  position: absolute;
+  border: 1px solid var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--paper) 70%, transparent) inset;
+}
+.score-pages {
+  display: flex;
+  margin: auto;
+  flex: 0 0 auto;
+}
+.score-pages.vertical {
+  flex-direction: column;
+  align-items: center;
+}
+.score-pages.horizontal {
+  flex-direction: row;
+  align-items: center;
+}
+.page-host {
+  position: relative;
+  flex: 0 0 auto;
+  background: var(--score-paper);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 20%);
+  overflow: visible;
+  cursor: default;
+}
+.agent-edit-measure {
+  position: absolute;
+  pointer-events: none;
+}
+.agent-edit-measure .agent-edit-frame {
+  inset: -55% 0;
+  opacity: 1;
+  mix-blend-mode: multiply;
+  filter: blur(calc(var(--edit-glow-size) * 0.55));
+}
+.agent-edit-measure .agent-edit-frame-ring {
+  padding: max(1.5px, var(--edit-glow-size));
+  border-radius: calc(2 * var(--edit-glow-size));
+}
+.agent-edit-measure .agent-edit-frame-ring::before {
+  background: conic-gradient(
+    from var(--agent-edit-angle),
+    #d99008,
+    var(--accent),
+    #ffe28a,
+    var(--accent),
+    #d99008
+  );
+}
+.agent-edit-measure .agent-edit-frame-ring::after {
+  opacity: 0.65;
+}
+.score-drawing,
+.score-image {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+}
+.score-drawing {
+  pointer-events: none;
+}
+.overlay {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  pointer-events: none;
+}
+.overlay.interactive {
+  pointer-events: auto;
+  cursor: default;
+}
+.score-annotation-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  overflow: visible;
+  pointer-events: none;
+}
+.score-annotation-box {
+  position: absolute;
+  z-index: 1;
+  border: 1.5px solid var(--annotation-color, var(--annotation-color-1));
+  border-radius: 2px;
+  background: color-mix(
+    in srgb,
+    var(--annotation-color, var(--annotation-color-1)) 8%,
+    transparent
+  );
+  pointer-events: none;
+}
+.score-annotation-box.is-draft {
+  border-style: dashed;
+}
+.score-annotation-pin {
+  position: absolute;
+  z-index: 4;
+  inline-size: var(--annotation-pin-size, 20px);
+  block-size: var(--annotation-pin-size, 20px);
+  min-block-size: 0;
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+  border: var(--annotation-pin-border, 1.5px) solid #fff;
+  border-radius: 999px;
+  background: var(--annotation-color, var(--annotation-color-1));
+  box-shadow: var(--annotation-pin-shadow, 0 3px 8px rgb(0 0 0 / 28%));
+  color: #fff;
+  font-family: var(--sans);
+  font-size: var(--annotation-pin-font-size, 10px);
+  font-weight: 750;
+  line-height: 1;
+  transform: translate(
+    calc(-50% + var(--annotation-pin-offset-x, 0px)),
+    calc(-50% + var(--annotation-pin-offset-y, 0px))
+  );
+  pointer-events: auto;
+  cursor: pointer;
+}
+.score-annotation-pin:hover:not(:disabled),
+.score-annotation-pin:focus-visible {
+  border-color: #fff;
+  background: color-mix(in srgb, var(--annotation-color, var(--annotation-color-1)) 82%, black);
+  color: #fff;
+}
+.score-annotation-pin.is-draft {
+  pointer-events: none;
+}
+.ui-tooltip-content.score-annotation-pin-tooltip {
+  max-inline-size: min(17rem, var(--radix-tooltip-content-available-width));
+  white-space: pre-wrap;
+}
+.score-annotation-editor {
+  position: fixed;
+  z-index: 100;
+  block-size: 50px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px;
+  border: 1px solid color-mix(in srgb, var(--ink) 10%, var(--rule));
+  border-radius: 999px;
+  background: var(--paper);
+  box-shadow: 0 14px 38px rgb(0 0 0 / 24%);
+}
+.score-annotation-input-shell {
+  position: relative;
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+.score-annotation-input-shell input {
+  inline-size: 100%;
+  block-size: 36px;
+  min-block-size: 36px;
+  padding: 0 34px 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink) 8%, var(--paper));
+  color: var(--ink);
+  cursor: text;
+  outline: none;
+  font-size: 0.82rem;
+}
+.score-annotation-input-shell input::placeholder {
+  color: color-mix(in srgb, var(--ink-soft) 82%, transparent);
+}
+.score-annotation-voice {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-end: 4px;
+  inline-size: 27px;
+  block-size: 27px;
+  min-block-size: 27px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-soft);
+  transform: translateY(-50%);
+}
+.score-annotation-voice:hover:not(:disabled),
+.score-annotation-voice.is-listening {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+  color: #2563eb;
+}
+.score-annotation-editor-action {
+  flex: none;
+  inline-size: 36px;
+  block-size: 36px;
+  min-block-size: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+}
+.score-annotation-editor-action.is-confirm {
+  background: var(--ink);
+  color: var(--paper);
+}
+.score-annotation-editor-action.is-confirm:hover:not(:disabled) {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--ink) 82%, var(--paper));
+  color: var(--paper);
+}
+.score-annotation-editor-action.is-confirm:disabled {
+  background: color-mix(in srgb, var(--ink) 16%, var(--paper));
+  color: var(--ink-soft);
+  opacity: 1;
+}
+.score-annotation-editor-action.is-dismiss {
+  background: color-mix(in srgb, var(--ink) 7%, var(--paper));
+  color: var(--ink-soft);
+}
+.score-annotation-editor-action.is-dismiss:hover:not(:disabled) {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--bad) 12%, var(--paper));
+  color: var(--bad);
+}
+.score-scroll.can-pan .page-host,
+.score-scroll.can-pan .overlay.interactive {
+  cursor: grab;
+}
+.score-scroll.is-panning .page-host,
+.score-scroll.is-panning .overlay.interactive {
+  cursor: grabbing;
+}
+.score-scroll.is-drawing,
+.score-scroll.is-drawing .page-host,
+.score-scroll.is-drawing .overlay.interactive,
+.score-scroll.is-drawing.is-panning .page-host,
+.score-scroll.is-drawing.can-pan .page-host {
+  cursor:
+    url('../cursors/pencil.png') 4 20,
+    crosshair;
+}
+.score-scroll.is-drawing.is-erasing,
+.score-scroll.is-drawing.is-erasing .page-host,
+.score-scroll.is-drawing.is-erasing .overlay.interactive,
+.score-scroll.is-drawing.is-erasing.is-panning .page-host,
+.score-scroll.is-drawing.is-erasing.can-pan .page-host {
+  cursor:
+    url('../cursors/eraser.png') 5 19,
+    cell;
+}
+.score-scroll.is-drawing .score-annotation-pin {
+  pointer-events: none;
+}
+.selection-box {
+  fill: color-mix(in srgb, var(--sel) 20%, transparent);
+  stroke: var(--sel);
+  pointer-events: none;
+}
+.annotation-box {
+  fill: color-mix(in srgb, var(--annotation-color) 14%, transparent);
+  stroke: var(--annotation-color);
+  pointer-events: none;
+}
+.score-playhead {
+  stroke: var(--playback);
+  stroke-linecap: round;
+  pointer-events: none;
+}
+.hit-box {
+  fill: none;
+  stroke: var(--bad);
+  stroke-width: 0.25;
+  pointer-events: none;
+}

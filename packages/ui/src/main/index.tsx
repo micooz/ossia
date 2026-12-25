@@ -1,11 +1,11 @@
 import '../polyfills.ts';
+import { describe } from '@ossia/viewer/errors.ts';
 import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
 import { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 
 import { ToastRegion, useToasts } from '../components/Toast.tsx';
-import { describe } from '../errors.ts';
 import type { ManagementPreferences, UiLanguage } from '../generated/protocol.ts';
 import { I18nProvider, matchSystemLanguage } from '../i18n.tsx';
 import { MainContent } from './MainContent.tsx';

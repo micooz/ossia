@@ -4,9 +4,76 @@ use ts_rs::TS;
 
 fn main() {
     let cfg = ts_rs::Config::new().with_large_int("number");
-    let mut declarations = BTreeMap::new();
-    macro_rules! register {($($ty:ty),+ $(,)?)=>{$(declarations.insert(<$ty>::ident(&cfg),<$ty>::decl(&cfg));)+};}
+    let mut viewer = BTreeMap::new();
+    let mut ui = BTreeMap::new();
+    macro_rules! register {
+        ($target:ident, $($ty:ty),+ $(,)?) => {
+            $($target.insert(<$ty>::ident(&cfg), <$ty>::decl(&cfg));)+
+        };
+    }
+    // The checked-in viewer protocol must stand alone in a Node-only website build.
     register!(
+        viewer,
+        UnpitchedSound,
+        SampleInstrument,
+        ScoreSettings,
+        AnalysisStatus,
+        MeasureRange,
+        DocumentId,
+        ContentHash,
+        SourcePosition,
+        SourceSpan,
+        Locator,
+        LocationCapability,
+        ErrorCode,
+        AppError,
+        RenderFormat,
+        Severity,
+        EnginePosition,
+        Diagnostic,
+        ArtifactRef,
+        RenderPage,
+        FormatError,
+        RenderManifest,
+        EditFocus,
+        Drawing,
+        DrawingColor,
+        DrawingStroke,
+        DrawingPoint,
+        Selection,
+        AnnotationBox,
+        SelectionAnnotation,
+        SelectionTarget,
+        SelectionRegion,
+        SelectionOccurrence,
+        GeometryElement,
+        RenderReference,
+        UiTheme,
+        UiLanguage,
+        GeometryBounds,
+        GeometryRegion,
+        GeometryStaff,
+        GeometryPage,
+        RenderGeometry,
+        ScoreComparison,
+        MeasureDifference,
+        PageDifference,
+        PageMark,
+        DifferenceKind,
+        PlaybackNote,
+        PlaybackPart,
+        PlaybackNoteGroup,
+        PlaybackBeat,
+        PlaybackRepeatPass,
+        PlaybackSystemSpan,
+        ScorePlayback,
+        BrowserFailure,
+        SampleEncoding,
+        BrowserDiagnostic,
+        serde_json::Value,
+    );
+    register!(
+        ui,
         ScoreOffer,
         ScoreClaim,
         ScoreChunk,
@@ -18,16 +85,13 @@ fn main() {
         AgentSkillReadArgs,
         AgentSkillDetail,
         AgentSkillChange,
-        UnpitchedSound,
         InstrumentFamily,
         PartCriteria,
         PartFilter,
         PartSelection,
-        SampleInstrument,
         SoundSource,
         SoundStatus,
         SoundAction,
-        ScoreSettings,
         DocsRequest,
         DocsHit,
         DocsOutcome,
@@ -64,7 +128,6 @@ fn main() {
         ReadSourceOutcome,
         SourceEdit,
         SourceWriteChange,
-        AnalysisStatus,
         QuarterTime,
         WrittenEvent,
         SourceAnalysis,
@@ -77,7 +140,6 @@ fn main() {
         EvidenceSource,
         EvidenceSection,
         EvidenceSummary,
-        MeasureRange,
         EvidenceReport,
         EvidenceArgs,
         EvidencePage,
@@ -91,19 +153,11 @@ fn main() {
         VerificationDifference,
         Verification,
         CheckResult,
-        DocumentId,
         VersionId,
         EditId,
         JobId,
-        ContentHash,
-        SourcePosition,
-        SourceSpan,
         SourceSnapshot,
-        Locator,
-        LocationCapability,
         LocatedRegion,
-        ErrorCode,
-        AppError,
         InputFormat,
         OmrSourceFormat,
         OssiaOmrProvider,
@@ -129,16 +183,7 @@ fn main() {
         AudiverisLanguageStatus,
         ImportStatus,
         ImportReport,
-        RenderFormat,
-        Severity,
-        EnginePosition,
-        Diagnostic,
-        ArtifactRef,
-        RenderPage,
-        FormatError,
-        RenderManifest,
         EditStatus,
-        EditFocus,
         EditSession,
         DocumentEditState,
         DocumentState,
@@ -150,8 +195,6 @@ fn main() {
         CheckOutcome,
         RuntimeInfo,
         AgentUpdate,
-        Drawing,
-        DrawingColor,
         ReadDrawingArgs,
         IndexedDrawingStroke,
         ReadDrawingOutcome,
@@ -159,16 +202,6 @@ fn main() {
         DrawingChange,
         WriteDrawingArgs,
         WriteDrawingOutcome,
-        DrawingStroke,
-        DrawingPoint,
-        Selection,
-        AnnotationBox,
-        SelectionAnnotation,
-        SelectionTarget,
-        SelectionRegion,
-        SelectionOccurrence,
-        GeometryElement,
-        RenderReference,
         DocumentContext,
         EditActivity,
         EngineHealth,
@@ -184,8 +217,6 @@ fn main() {
         BuiltinSkillGroup,
         SkillsSnapshot,
         SkillsChange,
-        UiTheme,
-        UiLanguage,
         TrayClickAction,
         StartupAction,
         UiPreferences,
@@ -201,23 +232,6 @@ fn main() {
         ReleaseNote,
         UpdateNotes,
         UpdateSnapshot,
-        GeometryBounds,
-        GeometryRegion,
-        GeometryStaff,
-        GeometryPage,
-        RenderGeometry,
-        ScoreComparison,
-        MeasureDifference,
-        PageDifference,
-        PageMark,
-        DifferenceKind,
-        PlaybackNote,
-        PlaybackPart,
-        PlaybackNoteGroup,
-        PlaybackBeat,
-        PlaybackRepeatPass,
-        PlaybackSystemSpan,
-        ScorePlayback,
         LayoutStaff,
         LayoutSystem,
         LayoutPage,
@@ -258,9 +272,6 @@ fn main() {
         EmptyArgs,
         RpcRequest,
         RpcSource,
-        BrowserFailure,
-        SampleEncoding,
-        BrowserDiagnostic,
         RpcResponse,
         InstallMethod,
         AgentState,
@@ -277,15 +288,8 @@ fn main() {
         ManagementScorePage,
         ManagementScorePreviewArgs,
         ManagementScorePreview,
-        serde_json::Value
     );
-    let mut text =
-        String::from("// Generated from ossia-types by pnpm generate:types. Do not edit.\n\n");
-    for declaration in declarations.values() {
-        text.push_str("export ");
-        text.push_str(declaration);
-        text.push_str("\n\n");
-    }
+    let mut text = declarations(&viewer);
     let banks: BTreeMap<_, _> = SampleInstrument::ALL
         .iter()
         .map(|bank| {
@@ -305,11 +309,40 @@ fn main() {
     text.push_str("export const sampleOverrides = ");
     text.push_str(&serde_json::to_string(&banks).unwrap());
     text.push_str(" as const;\n\n");
+    let check = std::env::args().any(|arg| arg == "--check");
+    output("ossia-score-viewer", &text, check);
+    if std::env::args().any(|arg| arg == "--viewer-only") {
+        return;
+    }
+
+    // Preserve the existing UI imports without duplicating the public contracts.
+    let mut text = declarations(&ui);
+    for name in viewer.keys() {
+        text.push_str(&format!(
+            "export type {name} = import('@ossia/viewer/protocol').{name};\n"
+        ));
+    }
+    text.push_str("export { sampleOverrides } from '@ossia/viewer/protocol';\n\n");
     let shared_messages: serde_json::Value =
         serde_json::from_str(include_str!("../../resources/i18n.json")).unwrap();
     text.push_str("export const sharedMessages = ");
     text.push_str(&shared_messages.to_string());
     text.push_str(" as const;\n\n");
+    output("ui", &text, check);
+}
+
+fn declarations(types: &BTreeMap<String, String>) -> String {
+    let mut text =
+        String::from("// Generated from ossia-types by pnpm generate:types. Do not edit.\n\n");
+    for declaration in types.values() {
+        text.push_str("export ");
+        text.push_str(declaration);
+        text.push_str("\n\n");
+    }
+    text
+}
+
+fn output(package: &str, text: &str, check: bool) {
     let text = format!(
         "{}\n",
         text.lines()
@@ -318,15 +351,17 @@ fn main() {
             .join("\n")
             .trim_end()
     );
-    let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("../../packages/ui/src/generated/protocol.ts");
-    if std::env::args().any(|arg| arg == "--check") {
-        if std::fs::read_to_string(&path).ok().as_deref() != Some(&text) {
-            eprintln!("protocol types differ; run pnpm generate:types");
-            std::process::exit(1);
-        }
-    } else {
-        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
-        std::fs::write(path, text).unwrap();
+    let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(format!(
+        "../../packages/{package}/src/generated/protocol.ts"
+    ));
+    // Concurrent builds must not trigger a Vite reload of an unchanged module.
+    if std::fs::read_to_string(&path).ok().as_deref() == Some(&text) {
+        return;
     }
+    if check {
+        eprintln!("{package} protocol types differ; run pnpm generate:types");
+        std::process::exit(1);
+    }
+    std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+    std::fs::write(path, text).unwrap();
 }

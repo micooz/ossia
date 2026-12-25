@@ -1,10 +1,10 @@
+import { describe } from '@ossia/viewer/errors.ts';
 import { invoke } from '@tauri-apps/api/core';
 import { Box, ExternalLink, Puzzle } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
 import type { ToastKind } from '../../components/Toast.tsx';
 import { Input } from '../../components/ui/input.tsx';
-import { describe } from '../../errors.ts';
 import type {
   AudiverisInstallStatus,
   AudiverisLanguageStatus,

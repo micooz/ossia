@@ -1,14 +1,8 @@
-import type {
-  DocumentState,
-  GeometryElement,
-  Job,
-  RenderGeometry,
-  RenderReference,
-  Version,
-} from '../../src/generated/protocol.ts';
+import { hash } from '../../../ossia-score-viewer/tests/geometry-data.ts';
+import type { DocumentState, Job, RenderReference, Version } from '../../src/generated/protocol.ts';
+export { geometry, hash } from '../../../ossia-score-viewer/tests/geometry-data.ts';
 
-export const hash = 'a'.repeat(64),
-  newer = 'b'.repeat(64);
+export const newer = 'b'.repeat(64);
 export const firstId = '11111111-1111-4111-8111-111111111111';
 export const secondId = '22222222-2222-4222-8222-222222222222';
 export const versionId = '33333333-3333-4333-8333-333333333333';
@@ -79,29 +73,6 @@ export function versionList(documentId: string, count = 2): Version[] {
     });
   }
   return versions;
-}
-export function geometry(
-  elements: GeometryElement[] = [],
-  elementsByPage?: Record<number, GeometryElement[]>,
-  pageCount = 2,
-  renderKey = hash,
-): RenderGeometry {
-  return {
-    renderKey,
-    sourceHash: hash,
-    pages: Array.from({ length: pageCount }, (_, index) => index + 1).map((page) => ({
-      page,
-      viewBox: { x0: 0, y0: 0, x1: 100, y1: 140 },
-      capability: 'measure',
-      reason: null,
-      elements: elementsByPage?.[page] ?? elements,
-      regions: [0, 1].map((staffIndex) => ({
-        locator: { staffIndex, measureStart: page, measureEnd: page, voice: null },
-        systemIndex: 0,
-        bounds: { x0: 10, x1: 80, y0: 20 + staffIndex * 30, y1: 30 + staffIndex * 30 },
-      })),
-    })),
-  };
 }
 export function doneJob(id: string, result: unknown): Job {
   return {

@@ -1,3 +1,4 @@
+import { describe } from '@ossia/viewer/errors.ts';
 import { invoke } from '@tauri-apps/api/core';
 import { Check, Library, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -5,7 +6,6 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ToastKind } from '../../components/Toast.tsx';
 import { Input } from '../../components/ui/input.tsx';
 import { Textarea } from '../../components/ui/textarea.tsx';
-import { describe } from '../../errors.ts';
 import type {
   BuiltinSkillExample,
   CustomSkill,

@@ -1,6 +1,7 @@
 [workspace]
 resolver = "2"
 members = ["packages/ossia-*", "packages/desktop/src-tauri", "benchmarks"]
+exclude = ["packages/ossia-score-viewer"]
 default-members = [
   "packages/ossia-convert-ly",
   "packages/ossia-types",

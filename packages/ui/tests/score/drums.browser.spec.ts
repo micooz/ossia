@@ -1,9 +1,10 @@
+import { playbackInstrument } from '@ossia/viewer/utils/playbackSounds.ts';
 import { expect, test } from '@playwright/test';
 import type { BrowserContext, Page } from '@playwright/test';
 
 import type { PlaybackNote } from '../../src/generated/protocol.ts';
-import { playbackInstrument } from '../../src/score/utils/playbackSounds.ts';
 import { pageWithPlayback, playback, system } from './playback-fixture.ts';
+import { viewerModuleUrl } from './viewer-module.ts';
 
 function hit(pitch: number, velocity: number, startSeconds: number): PlaybackNote {
   return {
@@ -426,17 +427,20 @@ test('seek skips one-shots before rotation but resumes a gated sample at its off
 }) => {
   await observeAudio(context);
   await page.route('**/api/v1/**', (route) => route.abort());
-  await page.goto('/');
-  await page.evaluate(async (modulePath) => {
-    const { ScoreAudio }: typeof import('../../src/score/scoreAudio.ts') = await import(modulePath);
-    const audio = new ScoreAudio();
-    await audio.load(['guitar', 'piano']);
-    const at = audio.now() + 0.15;
-    await audio.play([61], at, 0.2, 'guitar', true, 0.3);
-    await audio.play([61], at, 0.2, 'guitar');
-    await audio.play([38], at, 0.2, 'piano', true, 0.3);
-    audio.stopAll();
-  }, '/src/score/scoreAudio.ts');
+  await page.goto('/scores');
+  await page.evaluate(
+    async (modulePath) => {
+      const { ScoreAudio }: typeof import('@ossia/viewer/scoreAudio.ts') = await import(modulePath);
+      const audio = new ScoreAudio();
+      await audio.load(['guitar', 'piano']);
+      const at = audio.now() + 0.15;
+      await audio.play([61], at, 0.2, 'guitar', true, 0.3);
+      await audio.play([61], at, 0.2, 'guitar');
+      await audio.play([38], at, 0.2, 'piano', true, 0.3);
+      audio.stopAll();
+    },
+    await viewerModuleUrl(page, 'scoreAudio.ts'),
+  );
   const { starts, stops } = await recordings(page);
   expect(starts).toMatchObject([
     { id: 2, offset: 0 },
@@ -483,18 +487,21 @@ test('single-note audition keeps the actual attack, velocity and held duration',
 test('retiming a pending closed hat also moves the open hat cutoff', async ({ context, page }) => {
   await observeAudio(context);
   await page.route('**/api/v1/**', (route) => route.abort());
-  await page.goto('/');
-  await page.evaluate(async (modulePath) => {
-    const { ScoreAudio }: typeof import('../../src/score/scoreAudio.ts') = await import(modulePath);
-    const audio = new ScoreAudio();
-    await audio.load(['drums']);
-    await audio.suspend();
-    const now = audio.now();
-    await audio.play([46], now, 1, 'drums');
-    await audio.play([42], now + 0.1, 1, 'drums');
-    audio.retime(now, 2);
-    await audio.play([42], now + 0.2, 1, 'drums');
-  }, '/src/score/scoreAudio.ts');
+  await page.goto('/scores');
+  await page.evaluate(
+    async (modulePath) => {
+      const { ScoreAudio }: typeof import('@ossia/viewer/scoreAudio.ts') = await import(modulePath);
+      const audio = new ScoreAudio();
+      await audio.load(['drums']);
+      await audio.suspend();
+      const now = audio.now();
+      await audio.play([46], now, 1, 'drums');
+      await audio.play([42], now + 0.1, 1, 'drums');
+      audio.retime(now, 2);
+      await audio.play([42], now + 0.2, 1, 'drums');
+    },
+    await viewerModuleUrl(page, 'scoreAudio.ts'),
+  );
   const { starts, stops } = await recordings(page);
   const lastStop = stops.findLast(({ id }: { id: number }) => id === 5);
   expect(lastStop.when - starts[0].when).toBeCloseTo(0.212, 5);

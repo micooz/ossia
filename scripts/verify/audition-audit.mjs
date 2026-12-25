@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 
-import { hitElement } from '../../packages/ui/src/score/utils/hitElement.ts';
+import { hitElement } from '../../packages/ossia-score-viewer/src/utils/hitElement.ts';
 import {
   adjacentAuditionGroup,
   auditionMembers,
@@ -9,7 +9,7 @@ import {
   sameVoice,
   sameNoteGroup,
   playbackVisit,
-} from '../../packages/ui/src/score/utils/playbackTimeline.ts';
+} from '../../packages/ossia-score-viewer/src/utils/playbackTimeline.ts';
 
 /** Notated attacks are the audition reference, even when a symbol changes the performed notes. */
 export function auditionAttacks(playback) {

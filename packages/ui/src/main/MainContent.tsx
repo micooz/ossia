@@ -1,3 +1,4 @@
+import { describe } from '@ossia/viewer/errors.ts';
 import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
 import { getCurrentWindow } from '@tauri-apps/api/window';
@@ -17,7 +18,6 @@ import { useEffect, useRef, useState } from 'react';
 import type { Dispatch, SetStateAction } from 'react';
 
 import type { useToasts } from '../components/Toast.tsx';
-import { describe } from '../errors.ts';
 import type {
   AgentIntegration,
   AgentProblem,

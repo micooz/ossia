@@ -1,12 +1,12 @@
+import { describe } from '@ossia/viewer/errors.ts';
+import { soundNames } from '@ossia/viewer/sounds.ts';
 import { invoke } from '@tauri-apps/api/core';
 import { ExternalLink, Play, Square } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
 import type { ToastKind } from '../../components/Toast.tsx';
-import { describe } from '../../errors.ts';
 import type { SampleInstrument, SoundAction, SoundStatus } from '../../generated/protocol.ts';
 import { useI18n, type MessageKey } from '../../i18n.tsx';
-import { soundNames } from '../../sounds.ts';
 import { CategoryNav } from './CategoryNav.tsx';
 import { DownloadActions } from './DownloadActions.tsx';
 import { formatBytes } from './ui.tsx';

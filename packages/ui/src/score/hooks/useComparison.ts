@@ -1,6 +1,10 @@
+import { describe } from '@ossia/viewer/errors.ts';
+import type { Mark } from '@ossia/viewer/overlays.ts';
+import { LruCache, cachedRequest } from '@ossia/viewer/utils/cache.ts';
+import { mergedMeasureBounds } from '@ossia/viewer/utils/editFocus.ts';
+import { loadRenderGeometry } from '@ossia/viewer/utils/renderCache.ts';
 import { useEffect, useLayoutEffect, useMemo, useState } from 'react';
 
-import { describe } from '../../errors.ts';
 import type {
   GeometryPage,
   RenderReference,
@@ -8,27 +12,12 @@ import type {
   MeasureDifference,
   PageDifference,
   ScoreComparison,
-  GeometryBounds,
 } from '../../generated/protocol.ts';
 import type { Api } from '../utils/api.ts';
-import { LruCache, cachedRequest } from '../utils/cache.ts';
 import { readComparison } from '../utils/comparisonMemory.ts';
-import { mergedMeasureBounds } from '../utils/editFocus.ts';
-import { loadRenderGeometry } from '../utils/renderCache.ts';
 import { useVersionRender } from './useVersionRender.ts';
 
 type Side = 'left' | 'right';
-interface Mark {
-  page: number;
-  bounds: GeometryBounds;
-  kind: MeasureDifference['kind'];
-  missing: boolean;
-  index: number;
-}
-export interface ComparisonOverlay {
-  marks: Map<number, Mark[]>;
-  focus?: Mark;
-}
 
 function locate(pages: GeometryPage[], change: MeasureDifference, side: Side, index: number) {
   const { kind, staves } = change;

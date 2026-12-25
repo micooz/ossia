@@ -1,14 +1,14 @@
-import { Archive, FileMusic, LoaderCircle, QrCode, RotateCcw, Trash2 } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
-
-import { lanScoreUrl, ScoreQrPanel } from '../../components/ScoreQrPanel.tsx';
 import {
   Tooltip,
   TooltipContent,
   TooltipHint,
   TooltipProvider,
   TooltipTrigger,
-} from '../../components/ui/tooltip.tsx';
+} from '@ossia/viewer/components/ui/tooltip.tsx';
+import { Archive, FileMusic, LoaderCircle, QrCode, RotateCcw, Trash2 } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+
+import { lanScoreUrl, ScoreQrPanel } from '../../components/ScoreQrPanel.tsx';
 import type { ManagementScoreSummary } from '../../generated/protocol.ts';
 import { useI18n } from '../../i18n.tsx';
 import type { ScorePreviewView } from '../hooks/useScorePreviews.ts';

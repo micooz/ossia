@@ -1,5 +1,5 @@
-import type { ScoreLayout } from './scoreLayout.ts';
-import { clampZoom } from './scoreLayout.ts';
+import type { ScoreLayout } from '@ossia/viewer/utils/scoreLayout.ts';
+import { clampZoom } from '@ossia/viewer/utils/scoreLayout.ts';
 
 const prefix = 'ossia:score-comparison:v1:';
 

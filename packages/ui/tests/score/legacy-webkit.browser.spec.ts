@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 import { firstId, mockScoreRuntime } from './score-runtime.ts';
+import { viewerModuleUrl } from './viewer-module.ts';
 
 test('loads and switches scores without newer array and abort APIs', async ({ context, page }) => {
   await context.addInitScript(() => {
@@ -16,20 +17,24 @@ test('loads and switches scores without newer array and abort APIs', async ({ co
   await page.getByRole('button', { name: /选择乐谱/ }).click();
   await expect(page.getByText('另一份乐谱')).toBeVisible();
   expect(await page.evaluate(() => [1, 2, 3].findLastIndex((value) => value < 3))).toBe(1);
-  const cancellation = await page.evaluate(async () => {
-    const apiPath = '/src/score/utils/api.ts';
-    const svgPath = '/src/score/utils/scoreSvg.ts';
-    const { delay } = await import(/* @vite-ignore */ apiPath);
-    const { parseScoreSvg } = await import(/* @vite-ignore */ svgPath);
-    const controller = new AbortController();
-    controller.abort();
-    return Promise.all([
-      delay(10, controller.signal).catch((error: Error) => error.name),
-      parseScoreSvg('<svg xmlns="http://www.w3.org/2000/svg"/>', 'test-', controller.signal).catch(
-        (error: Error) => error.name,
-      ),
-    ]);
-  });
+  const cancellation = await page.evaluate(
+    async (svgPath) => {
+      const apiPath = '/src/score/utils/api.ts';
+      const { delay } = await import(/* @vite-ignore */ apiPath);
+      const { parseScoreSvg } = await import(/* @vite-ignore */ svgPath);
+      const controller = new AbortController();
+      controller.abort();
+      return Promise.all([
+        delay(10, controller.signal).catch((error: Error) => error.name),
+        parseScoreSvg(
+          '<svg xmlns="http://www.w3.org/2000/svg"/>',
+          'test-',
+          controller.signal,
+        ).catch((error: Error) => error.name),
+      ]);
+    },
+    await viewerModuleUrl(page, 'utils/scoreSvg.ts'),
+  );
   expect(cancellation).toEqual(['AbortError', 'AbortError']);
 });
 

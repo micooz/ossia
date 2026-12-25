@@ -1,16 +1,25 @@
-import * as Popover from '@radix-ui/react-popover';
-import { FileMusic, MoreHorizontal, X } from 'lucide-react';
+import { PlaybackIndicators } from '@ossia/viewer/components/PlaybackIndicators.tsx';
+import { ScoreHeaderActions } from '@ossia/viewer/components/ScoreHeaderActions.tsx';
+import { ScoreHelpDialog } from '@ossia/viewer/components/ScoreHelpDialog.tsx';
+import { ScoreLoading } from '@ossia/viewer/components/ScoreLoading.tsx';
+import { ScoreQrCode } from '@ossia/viewer/components/ScoreQrCode.tsx';
+import { ScoreSettingsDialog } from '@ossia/viewer/components/ScoreSettingsDialog.tsx';
+import { ScoreView } from '@ossia/viewer/components/ScoreView.tsx';
+import { Button } from '@ossia/viewer/components/ui/button.tsx';
+import { TooltipHint } from '@ossia/viewer/components/ui/tooltip.tsx';
+import type { DrawingMode } from '@ossia/viewer/hooks/useDrawingInput.ts';
+import type { useScorePlayback } from '@ossia/viewer/hooks/useScorePlayback.ts';
+import type { ScoreViewPan } from '@ossia/viewer/hooks/useScoreViewMemory.ts';
+import type { ScoreLayout } from '@ossia/viewer/utils/scoreLayout.ts';
+import { FileMusic, X } from 'lucide-react';
 import { useLayoutEffect, useRef, useState } from 'react';
 import type { ReactNode, RefObject } from 'react';
 
 import { lanScoreUrl } from '../../components/ScoreQrPanel.tsx';
-import { Button } from '../../components/ui/button.tsx';
-import { TooltipHint, TooltipHintsDisabled } from '../../components/ui/tooltip.tsx';
 import type {
   DocumentState,
   EditFocus,
   DrawingColor,
-  GeometryElement,
   RenderReference,
   PlaybackPart,
   Version,
@@ -18,26 +27,16 @@ import type {
 import { useI18n } from '../../i18n.tsx';
 import type { ComparisonSession } from '../hooks/useComparison.ts';
 import type { DrawingController } from '../hooks/useDrawing.ts';
-import type { DrawingMode } from '../hooks/useDrawingInput.ts';
-import type { useScorePlayback } from '../hooks/useScorePlayback.ts';
 import type { useScoreSettings } from '../hooks/useScoreSettings.ts';
-import type { ScoreViewPan } from '../hooks/useScoreViewMemory.ts';
 import type { useSelection } from '../hooks/useSelection.ts';
-import { useTouchOnlyInput } from '../hooks/useTouchOnlyInput.ts';
 import type { useVersionRender } from '../hooks/useVersionRender.ts';
 import type { Api } from '../utils/api.ts';
-import type { ScoreLayout } from '../utils/scoreLayout.ts';
 import { ComparisonNavigation, CompareView } from './CompareView.tsx';
 import { ScoreAnnotationBadge } from './ScoreAnnotationBadge.tsx';
-import { ScoreHelpDialog } from './ScoreHelpDialog.tsx';
-import { ScoreLoading } from './ScoreLoading.tsx';
 import { ScoreNotFound } from './ScoreNotFound.tsx';
-import { ScoreQrCode } from './ScoreQrCode.tsx';
-import { ScoreSettingsDialog } from './ScoreSettingsDialog.tsx';
 import { ScoreTitleMenu } from './ScoreTitleMenu.tsx';
 import { ScoreToolbar } from './ScoreToolbar.tsx';
 import { ScoreVersionMenu } from './ScoreVersionMenu.tsx';
-import { ScoreView } from './ScoreView.tsx';
 
 type PlaybackController = ReturnType<typeof useScorePlayback>;
 type SelectionController = ReturnType<typeof useSelection>;
@@ -93,29 +92,6 @@ export function ScorePageHeader({
   onRefreshVersions,
 }: ScorePageHeaderProps) {
   const { t } = useI18n();
-  const rightRef = useRef<HTMLDivElement>(null);
-  const [rightWidth, setRightWidth] = useState(0);
-  useLayoutEffect(() => {
-    const element = rightRef.current;
-    if (!element) return;
-    const update = () => {
-      if (!document.querySelector('dialog[open]')) setRightWidth(element.clientWidth);
-    };
-    // Move the version menu to or from overflow outside the current resize delivery.
-    let frame = 0;
-    const observer = new ResizeObserver(() => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(update);
-    });
-    observer.observe(element);
-    document.addEventListener('close', update, true);
-    update();
-    return () => {
-      cancelAnimationFrame(frame);
-      observer.disconnect();
-      document.removeEventListener('close', update, true);
-    };
-  }, []);
   const [overflowOpen, setOverflowOpen] = useState(false);
   const [qrOpen, setQrOpen] = useState(false);
   const qrUrl = lanScoreUrl(
@@ -125,17 +101,6 @@ export function ScorePageHeader({
   useLayoutEffect(() => {
     if (!qrUrl) setQrOpen(false);
   }, [qrUrl]);
-  const compactVersion = rightWidth < 72;
-  const versionLabelWidth = 104;
-  const actionWidth = 36;
-  const touchOnly = useTouchOnlyInput();
-  const visibleActions =
-    rightWidth >= (touchOnly ? actionWidth : versionLabelWidth) + actionWidth * 4
-      ? 4
-      : Math.max(
-          0,
-          Math.min(3, Math.floor((rightWidth - versionLabelWidth - actionWidth) / actionWidth)),
-        );
   const versionControl = doc && !notFound && (
     <ScoreVersionMenu
       api={api}
@@ -176,7 +141,7 @@ export function ScorePageHeader({
           <ScoreQrCode key="qr" url={qrUrl} open={qrOpen} onOpenChange={setQrOpen} />,
           <ScoreSettingsDialog
             key="settings"
-            api={api}
+            onLanguageChange={api.setLanguage}
             settings={scoreSettings}
             parts={playbackParts}
             onError={onError}
@@ -184,8 +149,6 @@ export function ScorePageHeader({
           <ScoreHelpDialog key="help" />,
         ]
       : [<ScoreHelpDialog key="help" />];
-  const hasOverflow = compactVersion || visibleActions < actions.length;
-  const versionWidth = rightWidth - visibleActions * actionWidth - (hasOverflow ? actionWidth : 0);
   return (
     <header className="bar score-topbar" data-comparing={compareVersion ? true : undefined}>
       <div className="score-document-controls">
@@ -205,74 +168,37 @@ export function ScorePageHeader({
       <div className="score-feature-slot">
         {compareVersion ? <ComparisonNavigation session={comparison} /> : featureToolbar}
       </div>
-      <div
-        className="topbar-right"
-        ref={rightRef}
-        data-compact-version-label={
-          !compareVersion && versionWidth < versionLabelWidth ? 'true' : undefined
-        }
-      >
-        {compareVersion ? (
-          <>
-            {comparison.data?.partial && comparison.count > 0 && (
-              <TooltipHint label={t('partialComparison')} side="bottom">
-                <span role="status" className="comparison-partial">
-                  {t('partialComparison')}
-                </span>
-              </TooltipHint>
-            )}
-            <TooltipHint label={t('exitCompare')} side="bottom">
-              <Button
-                variant="ghost"
-                size="sm"
-                className="exit-comparison"
-                aria-label={t('exitCompare')}
-                onClick={() => onCompare(null)}
-              >
-                <X size={16} />
-                <span>{t('exitCompare')}</span>
-              </Button>
+      {compareVersion ? (
+        <div className="topbar-right">
+          {comparison.data?.partial && comparison.count > 0 && (
+            <TooltipHint label={t('partialComparison')} side="bottom">
+              <span role="status" className="comparison-partial">
+                {t('partialComparison')}
+              </span>
             </TooltipHint>
-          </>
-        ) : (
-          <TooltipHintsDisabled value={qrOpen || (hasOverflow && overflowOpen)}>
-            {!compactVersion && versionControl}
-            {actions.slice(0, visibleActions)}
-            {hasOverflow && (
-              <Popover.Root open={overflowOpen} onOpenChange={setOverflowOpen}>
-                <Popover.Trigger asChild>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    className="topbar-action"
-                    aria-label={t('moreActions')}
-                  >
-                    <MoreHorizontal aria-hidden="true" size={19} />
-                  </Button>
-                </Popover.Trigger>
-                <Popover.Portal>
-                  <Popover.Content
-                    className="score-header-actions-popover"
-                    align="end"
-                    sideOffset={6}
-                    onInteractOutside={(event) => {
-                      if (
-                        event.target instanceof Element &&
-                        event.target.closest('dialog, .score-qr-panel')
-                      )
-                        event.preventDefault();
-                    }}
-                  >
-                    {compactVersion && versionControl}
-                    {actions.slice(visibleActions)}
-                  </Popover.Content>
-                </Popover.Portal>
-              </Popover.Root>
-            )}
-          </TooltipHintsDisabled>
-        )}
-      </div>
+          )}
+          <TooltipHint label={t('exitCompare')} side="bottom">
+            <Button
+              variant="ghost"
+              size="sm"
+              className="exit-comparison"
+              aria-label={t('exitCompare')}
+              onClick={() => onCompare(null)}
+            >
+              <X size={16} />
+              <span>{t('exitCompare')}</span>
+            </Button>
+          </TooltipHint>
+        </div>
+      ) : (
+        <ScoreHeaderActions
+          versionControl={versionControl}
+          actions={actions}
+          qrOpen={qrOpen}
+          overflowOpen={overflowOpen}
+          setOverflowOpen={setOverflowOpen}
+        />
+      )}
     </header>
   );
 }
@@ -305,7 +231,6 @@ interface ScoreWorkspaceProps {
   onPan: (x: number, y: number) => void;
   showHitBoxes: boolean;
   debugAgentRing: boolean;
-  onActivateNote: (element: GeometryElement, simultaneous: boolean) => void;
   featureToolbar: ReactNode;
   drawing: DrawingController;
   drawingMode: DrawingMode;
@@ -343,7 +268,6 @@ export function ScoreWorkspace({
   onPan,
   showHitBoxes,
   debugAgentRing,
-  onActivateNote,
   featureToolbar,
   drawing,
   drawingMode,
@@ -352,7 +276,7 @@ export function ScoreWorkspace({
   eraserSize,
   penColor,
 }: ScoreWorkspaceProps) {
-  const { t, language } = useI18n();
+  const { t } = useI18n();
   const previous = useRef<{ documentId: string; render: RenderReference } | null>(null);
   useLayoutEffect(() => {
     if (!doc || notFound) previous.current = null;
@@ -384,28 +308,10 @@ export function ScoreWorkspace({
     <>
       <div className="score-workspace">
         {featureToolbar}
-        {playback.repeatPasses?.length ? (
-          <span role="status" className="score-repeat-passes">
-            {t('repeatPasses', {
-              passes: playback.repeatPasses
-                .map(({ pass, count }) => pass + '/' + count)
-                .join(' › '),
-            })}
-          </span>
-        ) : null}
-        {playback.tempo.visual && playback.tempo.clicking && (
-          <div ref={playback.beatFrame} className="score-beat-frame" aria-hidden="true" />
-        )}
-        {playback.activeSounds.length > 0 &&
-          playback.phase !== 'playing' &&
-          !annotationMode &&
-          !selection.annotations.length && (
-            <output className="score-sound-label">
-              {playback.activeSounds
-                .map((sound) => (language === 'zh-CN' ? (sound.nameZh ?? sound.name) : sound.name))
-                .join(' · ')}
-            </output>
-          )}
+        <PlaybackIndicators
+          playback={playback}
+          hideSounds={annotationMode || !!selection.annotations.length}
+        />
         {drawing.error && (
           <button type="button" className="score-drawing-error" onClick={drawing.retry}>
             {t('drawingSaveFailed')}
@@ -438,7 +344,7 @@ export function ScoreWorkspace({
               loop={playback.loop}
               loopPosition={playback.phase === 'playing' ? playback.position : undefined}
               playbackSystems={playback.timeline?.systems}
-              onAuditionNote={onActivateNote}
+              onAuditionNote={playback.activateNote}
               onCueMeasure={playback.cueMeasure}
               viewKey={viewKey}
               initialPan={initialPan}
@@ -477,7 +383,7 @@ export function ScoreWorkspace({
             loop={playback.loop}
             loopPosition={playback.phase === 'playing' ? playback.position : undefined}
             playbackSystems={playback.timeline?.systems}
-            onAuditionNote={render && !stale ? onActivateNote : undefined}
+            onAuditionNote={render && !stale ? playback.activateNote : undefined}
             onCueMeasure={playback.cueMeasure}
             viewKey={viewKey}
             initialPan={initialPan}

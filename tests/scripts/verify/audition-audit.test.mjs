@@ -103,7 +103,7 @@ test('rejects mixed renders and accepts independently reachable single-note grou
 
 test('simultaneous audition deduplicates notation copies but preserves independent performers', async () => {
   const { auditionSounds } =
-    await import('../../../packages/ui/src/score/utils/playbackTimeline.ts');
+    await import('../../../packages/ossia-score-viewer/src/utils/playbackTimeline.ts');
   const group = {
     partId: 'guitar',
     pitches: [60],

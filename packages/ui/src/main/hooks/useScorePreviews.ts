@@ -1,7 +1,7 @@
+import { describe } from '@ossia/viewer/errors.ts';
 import { invoke } from '@tauri-apps/api/core';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { describe } from '../../errors.ts';
 import type {
   ManagementScorePreview,
   ManagementScorePreviewArgs,

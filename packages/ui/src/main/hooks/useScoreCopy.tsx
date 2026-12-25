@@ -1,8 +1,8 @@
+import { describe } from '@ossia/viewer/errors.ts';
 import { Copy, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
 import type { useToasts } from '../../components/Toast.tsx';
-import { describe } from '../../errors.ts';
 import { useI18n } from '../../i18n.tsx';
 import { formatBytes } from '../components/ui.tsx';
 import { platformName } from '../types.ts';

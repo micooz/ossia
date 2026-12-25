@@ -1,0 +1,48 @@
+@import 'dialog-polyfill/dist/dialog-polyfill.css';
+@import './styles/theme.css';
+@import './styles/settings-select.css';
+@import './styles/switch.css';
+@import './styles/header.css';
+@import './styles/workspace.css';
+@import './styles/minimap.css';
+@import './styles/canvas.css';
+@import './styles/feedback.css';
+@import './styles/dialogs.css';
+@import './styles/export.css';
+@import './styles/responsive.css';
+@import './styles/tempo.css';
+@import './styles/dialog-scrollbar.css';
+
+.score-version-menu a.ui-menu-item,
+.score-title-menu a.ui-menu-item {
+  color: var(--accent-text);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+.viewer-error {
+  z-index: 5;
+  position: absolute;
+  inset-block-start: 1rem;
+  align-self: center;
+  max-inline-size: 92%;
+  color: var(--bad);
+  overflow-wrap: anywhere;
+}
+.viewer-message {
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+}
+@media (max-width: 800px) {
+  .ossia-viewer .score-topbar {
+    grid-template-columns: minmax(0, 1fr) min(52%, 250px);
+    padding: 0.5rem 0.75rem;
+  }
+  .ossia-viewer .topbar-right {
+    grid-column: 2;
+  }
+  .ossia-viewer .score-feature-slot {
+    grid-area: 2/1/3/-1;
+  }
+}

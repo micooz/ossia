@@ -1,7 +1,4 @@
-import { ChevronDown, History } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
-
-import { Button } from '../../components/ui/button.tsx';
+import { Button } from '@ossia/viewer/components/ui/button.tsx';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -9,8 +6,11 @@ import {
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
-} from '../../components/ui/dropdown-menu.tsx';
-import { TooltipHint } from '../../components/ui/tooltip.tsx';
+} from '@ossia/viewer/components/ui/dropdown-menu.tsx';
+import { TooltipHint } from '@ossia/viewer/components/ui/tooltip.tsx';
+import { ChevronDown, History } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+
 import type { Version } from '../../generated/protocol.ts';
 import { useI18n } from '../../i18n.tsx';
 import { registerDialogFallback } from '../../polyfills.ts';

@@ -152,6 +152,8 @@ jobs:
           cache: true
           install: false
       - run: pnpm install --frozen-lockfile
+      - name: Check committed viewer protocol before regenerating UI types
+        run: pnpm check:types --viewer-only
       - run: pnpm check
       - run: pnpm check:mcp
       - run: pnpm test:scripts:portable

@@ -1,64 +1,10 @@
 import { expect } from '@playwright/test';
 
-import type {
-  GeometryElement,
-  ScorePlayback,
-  SelectionTarget,
-} from '../../src/generated/protocol.ts';
+import { note } from '../../../ossia-score-viewer/tests/geometry-data.ts';
+import type { GeometryElement, ScorePlayback } from '../../src/generated/protocol.ts';
 import { firstId, mockScoreRuntime } from './score-runtime.ts';
-
-export { measureSpan, playback, system } from './playback-data.ts';
-
-const target = (elementId: string): SelectionTarget => ({ kind: 'element', elementId });
-
-function scoreElement(id: string, x: number, kind: string, pitch = 0): GeometryElement {
-  return {
-    systemIndex: 0,
-    bounds: {
-      x0: x,
-      x1: x + 3,
-      y0: kind === 'NoteHead' ? 24 : 20,
-      y1: kind === 'NoteHead' ? 26 : 22,
-    },
-    priority: 0,
-    hitBounds: [],
-    graphicIds: [`${id}-graphic`],
-    linkedTargets: [target(id)],
-    region: {
-      target: target(id),
-      label: `${id}: ${pitch}`,
-      elementKind: kind,
-      spans: [
-        {
-          byteStart: 0,
-          byteEnd: 1,
-          start: { byte: 0, line: 1, column: 1 },
-          end: { byte: 1, line: 1, column: 2 },
-        },
-      ],
-      occurrences: [],
-      insertionAnchor: null,
-      staffIndex: 0,
-      voice: null,
-      reason: null,
-    },
-  };
-}
-
-export function note(id: string, x: number, pitch: number): GeometryElement {
-  return scoreElement(id, x, 'NoteHead', pitch);
-}
-
-export function positionedNote(id: string, x: number, y: number, pitch: number): GeometryElement {
-  return {
-    ...note(id, x, pitch),
-    bounds: { x0: x, x1: x + 3, y0: y, y1: y + 2 },
-  };
-}
-
-export function rest(id: string, x: number): GeometryElement {
-  return scoreElement(id, x, 'Rest');
-}
+export { note, positionedNote, rest } from '../../../ossia-score-viewer/tests/geometry-data.ts';
+export { measureSpan, playback, system } from '../../../ossia-score-viewer/tests/playback-data.ts';
 
 export const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 140">
 <g data-ossia-graphic="first-graphic"><path d="M30 24h3v3h-3z" fill="black"/></g>

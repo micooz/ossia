@@ -1,7 +1,7 @@
+import { TooltipHint } from '@ossia/viewer/components/ui/tooltip.tsx';
 import { Check, Copy, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
-import { TooltipHint } from '../../components/ui/tooltip.tsx';
 import { useI18n } from '../../i18n.tsx';
 import { copyText } from '../utils/clipboard.ts';
 

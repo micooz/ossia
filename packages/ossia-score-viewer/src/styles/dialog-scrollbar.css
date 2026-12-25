@@ -1,0 +1,48 @@
+dialog,
+dialog *,
+dialog .ui-scrollbar {
+  --dialog-scrollbar-thumb: color-mix(in srgb, var(--text, var(--ink, #25252a)) 25%, transparent);
+  --dialog-scrollbar-track: transparent;
+  scrollbar-width: thin;
+  scrollbar-color: var(--dialog-scrollbar-thumb) var(--dialog-scrollbar-track);
+}
+
+dialog:focus {
+  outline: none;
+}
+
+dialog .dialog-heading > .icon-button:focus-visible,
+dialog .shared-dialog-close:focus-visible,
+dialog .export-dialog-close:focus-visible {
+  outline: none;
+  background: color-mix(in srgb, currentColor 14%, transparent);
+}
+
+@supports not (scrollbar-color: auto) {
+  dialog,
+  dialog *,
+  dialog .ui-scrollbar {
+    scrollbar-width: auto;
+  }
+
+  dialog::-webkit-scrollbar,
+  dialog *::-webkit-scrollbar,
+  dialog .ui-scrollbar::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  dialog::-webkit-scrollbar-thumb,
+  dialog *::-webkit-scrollbar-thumb,
+  dialog .ui-scrollbar::-webkit-scrollbar-thumb {
+    border: 0;
+    border-radius: 8px;
+    background: var(--dialog-scrollbar-thumb);
+  }
+
+  dialog::-webkit-scrollbar-track,
+  dialog *::-webkit-scrollbar-track,
+  dialog .ui-scrollbar::-webkit-scrollbar-track {
+    background: var(--dialog-scrollbar-track);
+  }
+}

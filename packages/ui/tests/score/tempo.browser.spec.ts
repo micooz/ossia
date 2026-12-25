@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 
 import { pageWithPlayback, playback, system } from './playback-fixture.ts';
 import { firstId, secondId } from './score-runtime.ts';
+import { viewerModuleUrl } from './viewer-module.ts';
 
 function practiceScore() {
   const timeline = playback([system(1, 0, 8)]);
@@ -363,13 +364,16 @@ test('score volume changes a sustained note independently of the metronome', asy
   await page.locator('.score-playback-toggle').click();
   await expect(page.getByRole('button', { name: '暂停', exact: true })).toBeVisible();
 
-  const output = await page.evaluateHandle(async (path) => {
-    const { scoreAudio }: typeof import('../../src/score/scoreAudio.ts') = await import(path);
-    const { master, context } = await scoreAudio.load();
-    const analyser = context.createAnalyser();
-    master.connect(analyser);
-    return { master, analyser };
-  }, '/src/score/scoreAudio.ts');
+  const output = await page.evaluateHandle(
+    async (path) => {
+      const { scoreAudio }: typeof import('@ossia/viewer/scoreAudio.ts') = await import(path);
+      const { master, context } = await scoreAudio.load();
+      const analyser = context.createAnalyser();
+      master.connect(analyser);
+      return { master, analyser };
+    },
+    await viewerModuleUrl(page, 'scoreAudio.ts'),
+  );
   const audible = () =>
     output.evaluate(({ analyser }) => {
       const samples = new Float32Array(analyser.fftSize);

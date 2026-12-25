@@ -1,7 +1,4 @@
-import { Check, ChevronDown, Copy, ExternalLink, LoaderCircle, ScrollText } from 'lucide-react';
-import { useCallback, useEffect, useRef, useState } from 'react';
-
-import { Button } from '../../components/ui/button.tsx';
+import { Button } from '@ossia/viewer/components/ui/button.tsx';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -10,9 +7,12 @@ import {
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
-} from '../../components/ui/dropdown-menu.tsx';
-import { TooltipHint } from '../../components/ui/tooltip.tsx';
-import { describe } from '../../errors.ts';
+} from '@ossia/viewer/components/ui/dropdown-menu.tsx';
+import { TooltipHint } from '@ossia/viewer/components/ui/tooltip.tsx';
+import { describe } from '@ossia/viewer/errors.ts';
+import { Check, ChevronDown, Copy, ExternalLink, LoaderCircle, ScrollText } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+
 import type { DocumentSummary } from '../../generated/protocol.ts';
 import { useI18n } from '../../i18n.tsx';
 import type { Api } from '../utils/api.ts';

@@ -1,0 +1,463 @@
+@import './dialog-base.css';
+
+.export-dialog-header {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.05rem 1.2rem 0.85rem;
+  border-block-end: 1px solid var(--rule);
+}
+.export-dialog-header h2 {
+  margin: 0;
+  outline: none;
+}
+.export-dialog-close {
+  min-block-size: 1.9rem;
+  padding: 0;
+}
+.export-dialog-close {
+  inline-size: 1.9rem;
+  border-color: transparent;
+  background: transparent;
+  color: var(--ink-soft);
+}
+.export-dialog-body {
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-columns: 13rem minmax(17rem, 0.95fr) minmax(18rem, 1.2fr);
+  min-block-size: 0;
+  overflow: hidden;
+}
+.export-formats {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 0.8rem;
+  border-inline-end: 1px solid var(--rule);
+  background: color-mix(in srgb, var(--page) 76%, var(--paper));
+}
+.export-format {
+  display: grid;
+  grid-template-columns: 1.25rem minmax(0, 1fr);
+  align-items: start;
+  justify-items: start;
+  gap: 0.55rem;
+  inline-size: 100%;
+  min-block-size: 3.8rem;
+  padding: 0.65rem;
+  border-color: transparent;
+  background: transparent;
+  text-align: start;
+}
+.export-format > svg {
+  margin-block-start: 0.08rem;
+}
+.export-format > span {
+  display: grid;
+  gap: 0.08rem;
+  justify-self: stretch;
+  min-inline-size: 0;
+}
+.export-format-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.16rem 0.3rem;
+}
+.export-format strong {
+  font-size: 0.92rem;
+  line-height: 1.3;
+}
+.export-format-badge {
+  border: 1px solid color-mix(in srgb, var(--accent) 48%, var(--rule));
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 18%, var(--paper));
+  color: var(--ink);
+  padding-inline: 0.32rem;
+  font-size: 0.65rem;
+  font-weight: 600;
+  line-height: 1.45;
+  white-space: nowrap;
+}
+.export-format small {
+  color: var(--ink-soft);
+  font-size: 0.76rem;
+  line-height: 1.35;
+}
+.export-format[aria-pressed='true'] {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--rule));
+  background: color-mix(in srgb, var(--accent) 10%, var(--paper));
+}
+.export-settings {
+  min-inline-size: 0;
+  padding: 1.1rem 1.2rem;
+  overflow: auto;
+}
+.export-settings[data-format='musicxml'] {
+  display: flex;
+  flex-direction: column;
+}
+.export-musicxml-warning:not(:empty) {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  margin-block-start: auto;
+  padding: 0.7rem;
+  border: 1px solid color-mix(in srgb, var(--warn) 32%, var(--rule));
+  border-radius: 0.5rem;
+  background: color-mix(in srgb, var(--warn) 8%, var(--paper));
+  color: var(--ink);
+  font-size: 0.82rem;
+}
+.export-musicxml-diagnostics {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.export-musicxml-diagnostics summary {
+  margin-block-start: 0.4rem;
+  cursor: pointer;
+}
+.export-musicxml-diagnostics ul {
+  max-height: 9rem;
+  overflow: auto;
+  padding-inline-start: 1.1rem;
+  margin-block: 0.4rem;
+}
+.export-musicxml-warning > svg {
+  flex: none;
+  margin-block-start: 0.05rem;
+  color: var(--warn);
+}
+.export-field {
+  display: grid;
+  gap: 0.3rem;
+  margin-block-end: 0.85rem;
+  color: var(--ink-soft);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+.export-quality-slider {
+  display: flex;
+  align-items: center;
+  inline-size: 100%;
+}
+.export-quality-disabled {
+  flex: 0 0 30%;
+  block-size: 0.375rem;
+  border-start-start-radius: 999px;
+  border-end-start-radius: 999px;
+  background-color: color-mix(in srgb, var(--ink) 7%, var(--paper));
+  background-image: repeating-linear-gradient(
+    -45deg,
+    color-mix(in srgb, var(--ink) 13%, transparent) 0 3px,
+    transparent 3px 6px
+  );
+}
+.export-quality-slider .ui-slider-track {
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+}
+.export-password {
+  position: relative;
+}
+.export-password input {
+  padding-inline-end: 2.6rem;
+}
+.export-password .export-password-toggle {
+  position: absolute;
+  inset-inline-end: 4px;
+  inset-block-start: 50%;
+  inline-size: 26px;
+  block-size: 26px;
+  min-block-size: 26px;
+  transform: translateY(-50%);
+  border-color: transparent;
+  background: transparent;
+  color: var(--ink-soft);
+}
+.export-password .export-password-toggle:hover:not(:disabled),
+.export-password .export-password-toggle[aria-pressed='true'] {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+  color: var(--ink);
+}
+/* The MIDI hint floats above the file name. Let the input receive pointer events. */
+.export-dialog > [data-radix-popper-content-wrapper] {
+  pointer-events: none;
+}
+.export-check {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-block-size: 2.75rem;
+  color: var(--ink);
+  font-size: 0.84rem;
+  cursor: pointer;
+}
+.export-repeat-option {
+  display: flex;
+  align-items: center;
+}
+.export-repeat-option .ui-checkbox:disabled {
+  border-color: var(--ink-soft);
+  background: var(--rule);
+}
+.export-repeat-option .ui-checkbox:disabled ~ span {
+  color: var(--ink-soft);
+  cursor: not-allowed;
+}
+.export-repeat-option .export-repeat-help {
+  flex: none;
+  inline-size: 1.75rem;
+  min-block-size: 1.75rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink-soft);
+  cursor: help;
+}
+.export-repeat-option .export-repeat-help:hover:not(:disabled),
+.export-repeat-option .export-repeat-help:focus-visible {
+  color: var(--ink);
+  background: transparent;
+}
+.export-measure-range {
+  display: grid;
+  gap: 0.45rem;
+  margin-block-end: 0.85rem;
+}
+.export-page-range-compact {
+  margin-block-end: 0;
+}
+.export-measure-hint {
+  margin: 0;
+}
+.export-measure-range .export-error {
+  align-items: center;
+  margin-block-end: 0;
+  padding: 0.25rem 0.65rem;
+}
+.export-measure-range .export-error button {
+  flex: none;
+  margin-block-start: 0;
+  min-block-size: 1.6rem;
+}
+.export-measure-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+.export-measure-fields .export-field {
+  margin-block-end: 0;
+}
+.export-preview {
+  position: relative;
+  min-inline-size: 0;
+  min-block-size: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 1rem;
+  border-inline-start: 1px solid var(--rule);
+  background: color-mix(in srgb, var(--score-bed) 72%, var(--paper));
+}
+.export-preview-stage {
+  --export-preview-edge-fade: 2rem;
+  --export-preview-fade-start: 0px;
+  --export-preview-fade-end: 0px;
+  flex: 1 1 auto;
+  min-block-size: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  padding: 1.5rem 2rem 2.8rem;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    #000 var(--export-preview-fade-start),
+    #000 calc(100% - var(--export-preview-fade-end)),
+    transparent
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    #000 var(--export-preview-fade-start),
+    #000 calc(100% - var(--export-preview-fade-end)),
+    transparent
+  );
+  scrollbar-width: none;
+  transition:
+    --export-preview-fade-start 140ms ease-out,
+    --export-preview-fade-end 140ms ease-out;
+}
+.export-preview-stage.has-more-start {
+  --export-preview-fade-start: var(--export-preview-edge-fade);
+}
+.export-preview-stage.has-more-end {
+  --export-preview-fade-end: var(--export-preview-edge-fade);
+}
+.export-preview-stage::-webkit-scrollbar {
+  display: none;
+}
+.export-preview-pages {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2.5rem;
+  inline-size: 100%;
+  padding-block-end: 1rem;
+}
+.export-preview-pages img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  background: var(--score-paper);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 20%);
+}
+.export-preview-page {
+  position: relative;
+  inline-size: 100%;
+}
+.export-preview-stage .score-loading {
+  min-block-size: 0;
+}
+.export-page-count {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 1.55rem;
+  inline-size: max-content;
+  margin-inline: auto;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--paper) 76%, transparent);
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 10%),
+    0 6px 18px rgb(0 0 0 / 8%);
+  color: var(--ink);
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  -webkit-backdrop-filter: blur(12px) saturate(1.2);
+  backdrop-filter: blur(12px) saturate(1.2);
+}
+.export-dialog-footer {
+  flex: 0 0 auto;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem 1rem;
+  border-block-start: 1px solid var(--rule);
+  background: var(--paper);
+}
+.export-progress {
+  flex: 1 1 15rem;
+  max-inline-size: 20rem;
+  min-inline-size: 0;
+  display: grid;
+  gap: 0.45rem;
+  color: var(--ink);
+  font-size: 0.8rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.export-progress-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.export-progress-value {
+  flex: none;
+  font-weight: 650;
+}
+.export-progress progress {
+  --export-progress-animation: none;
+  appearance: none;
+  display: block;
+  inline-size: 100%;
+  block-size: 0.5rem;
+  border: 0 solid;
+  border-radius: 999px;
+  overflow: clip;
+  background: color-mix(in srgb, var(--ink) 14%, var(--paper));
+  container-type: inline-size;
+}
+.export-progress progress:indeterminate {
+  --export-progress-animation: export-progress-indeterminate 1.5s linear infinite;
+}
+.export-progress progress:indeterminate:dir(rtl) {
+  --export-progress-animation: export-progress-indeterminate 1.5s linear infinite reverse;
+}
+.export-progress progress::-webkit-progress-bar {
+  background: transparent;
+}
+.export-progress progress::-webkit-progress-value {
+  border-radius: 999px;
+  background: var(--accent);
+  animation: var(--export-progress-animation);
+}
+.export-progress progress::-moz-progress-bar {
+  border-radius: 999px;
+  background: var(--accent);
+  animation: var(--export-progress-animation);
+}
+@keyframes export-progress-indeterminate {
+  from,
+  to {
+    inline-size: 30%;
+    margin-right: auto;
+  }
+  from {
+    translate: -100%;
+  }
+  to {
+    translate: 100cqi;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .export-progress progress:indeterminate {
+    --export-progress-animation: export-progress-indeterminate 10s linear infinite;
+  }
+  .export-progress progress:indeterminate:dir(rtl) {
+    --export-progress-animation: export-progress-indeterminate 10s linear infinite reverse;
+  }
+}
+.export-submit {
+  min-inline-size: 6rem;
+  border-color: transparent;
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font-weight: 600;
+  transition: filter 120ms ease;
+}
+.export-submit:hover:not(:disabled) {
+  border-color: transparent;
+  background: var(--accent);
+  filter: brightness(0.94);
+}
+.export-readonly .export-check,
+.export-readonly .ui-slider-thumb {
+  cursor: not-allowed;
+}
+.export-readonly .ui-slider {
+  opacity: 0.55;
+}
+.export-readonly .export-dialog-footer {
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+}
+.export-readonly .export-dialog-footer p {
+  flex: 1 1 16rem;
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.88rem;
+}
+.export-readonly .export-dialog-footer a {
+  color: var(--accent-text);
+  text-underline-offset: 0.18em;
+  font-weight: 600;
+  font-size: 0.88rem;
+}

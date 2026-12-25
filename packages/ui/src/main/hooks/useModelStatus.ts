@@ -1,8 +1,8 @@
+import { describe, describeModelError } from '@ossia/viewer/errors.ts';
 import { invoke } from '@tauri-apps/api/core';
 import { useEffect, useRef, useState } from 'react';
 
 import type { ToastKind } from '../../components/Toast.tsx';
-import { describe, describeModelError } from '../../errors.ts';
 import { useI18n } from '../../i18n.tsx';
 
 // Large checksum reads share the WebView IPC transport with interactive commands.

@@ -14,9 +14,15 @@ The constants in `src/lib.rs` have separate purposes: `PROTOCOL_VERSION` identif
 
 Rust owns the frontend contract. Add or change DTOs here, register frontend exports in [`src/bin/generate-types.rs`](src/bin/generate-types.rs), then run `pnpm generate:types` from the repository root. MCP schemas instead come from `ossia_backend::mcp::tools()`; run `pnpm generate:mcp` after changing those tool contracts. Generated files are outputs, not editing points.
 
-The frontend types are ignored by Git. `pnpm check` generates them before
-checking the UI, and `pnpm check:types` compares the local generated file with
-the current Rust definitions.
+Register each type once, in either the `viewer` or the `ui` group. Keep the viewer
+group self-contained, including the types its fields reference. Commit the
+[viewer protocol](../ossia-score-viewer/src/generated/protocol.ts) and its sample mappings
+so the website can build with Node.js alone. The Git-ignored UI protocol
+re-exports these definitions from `@ossia/viewer/protocol`.
+
+`pnpm check:types --viewer-only` checks the committed protocol on a fresh
+checkout. Run it before `pnpm check`, which regenerates both files.
+`pnpm check:types` checks both generated files without rewriting them.
 
 ## Checks
 

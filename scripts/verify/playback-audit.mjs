@@ -1,8 +1,11 @@
 import { readFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 
-import { groupAt, playheadOnset } from '../../packages/ui/src/score/utils/playbackTimeline.ts';
-import { locatePlayhead } from '../../packages/ui/src/score/utils/playheadPosition.ts';
+import {
+  groupAt,
+  playheadOnset,
+} from '../../packages/ossia-score-viewer/src/utils/playbackTimeline.ts';
+import { locatePlayhead } from '../../packages/ossia-score-viewer/src/utils/playheadPosition.ts';
 
 const EPSILON = 0.001;
 

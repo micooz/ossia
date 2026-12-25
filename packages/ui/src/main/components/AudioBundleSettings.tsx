@@ -1,9 +1,9 @@
+import { describe } from '@ossia/viewer/errors.ts';
 import { invoke } from '@tauri-apps/api/core';
 import { ExternalLink } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 
 import type { ToastKind } from '../../components/Toast.tsx';
-import { describe } from '../../errors.ts';
 import type { AudioBundleStatus } from '../../generated/protocol.ts';
 import { useI18n } from '../../i18n.tsx';
 import type { ModelControl } from '../hooks/useModelStatus.ts';

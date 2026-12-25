@@ -977,6 +977,7 @@ async fn dev_routes_redirect_loopback_to_lan_and_proxy_pages_to_vite() {
         "/scores?documentId=missing",
         "/@vite/client",
         "/src/score/index.tsx?t=42",
+        "/@fs/workspace/packages/ossia-score-viewer/src/components/ScoreView.tsx",
     ] {
         let lan = client
             .get(format!("{base}{path}"))
@@ -987,7 +988,11 @@ async fn dev_routes_redirect_loopback_to_lan_and_proxy_pages_to_vite() {
         assert_eq!(lan.status(), 200);
         assert_eq!(lan.text().await.unwrap(), format!("vite {path}"));
     }
-    for path in ["/@fs/workspace/private.txt", "/__open-in-editor"] {
+    for path in [
+        "/@fs/workspace/private.txt",
+        "/@fs/workspace/packages/ossia-score-viewer/tests/private.txt",
+        "/__open-in-editor",
+    ] {
         let response = client
             .get(format!("{base}{path}"))
             .header("Host", format!("192.168.1.20:{port}"))

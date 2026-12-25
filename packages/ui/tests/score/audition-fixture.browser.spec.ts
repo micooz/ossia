@@ -1,5 +1,7 @@
 import { readFileSync } from 'node:fs';
 
+import { hitElement } from '@ossia/viewer/utils/hitElement.ts';
+import { sameVoice } from '@ossia/viewer/utils/playbackTimeline.ts';
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
 
 import type {
@@ -7,9 +9,8 @@ import type {
   RenderGeometry,
   ScorePlayback,
 } from '../../src/generated/protocol.ts';
-import { hitElement } from '../../src/score/utils/hitElement.ts';
-import { sameVoice } from '../../src/score/utils/playbackTimeline.ts';
 import { firstId, hash, mockScoreRuntime } from './score-runtime.ts';
+import { viewerModuleUrl } from './viewer-module.ts';
 
 interface Fixture {
   id: string;
@@ -116,16 +117,6 @@ async function showPage(page: Page, number: number) {
   await expect(host.locator('.score-image')).toBeVisible();
 }
 
-async function audioModuleUrl(page: Page) {
-  return page.evaluate(() => {
-    const entry = performance
-      .getEntriesByType('resource')
-      .find(({ name }) => new URL(name).pathname === '/src/score/scoreAudio.ts');
-    if (!entry) throw new Error('Score audio module was not loaded');
-    return entry.name;
-  });
-}
-
 test.describe.configure({ mode: 'parallel' });
 // Repeated SVG snapshots dominate full-score traversal; retain actions and failure screenshots.
 test.use({
@@ -167,7 +158,7 @@ for (const fixture of fixtures) {
             }
           };
         },
-        await audioModuleUrl(page),
+        await viewerModuleUrl(page, 'scoreAudio.ts'),
       );
       await page.getByRole('button', { name: '播放', exact: true }).click();
       await expect(page.getByRole('button', { name: '暂停', exact: true })).toBeVisible();
@@ -218,7 +209,7 @@ for (const fixture of fixtures) {
       const { timeline } = await openFixture(context, page, fixture);
       await page.evaluate(
         async (modulePath) => {
-          const { scoreAudio }: typeof import('../../src/score/scoreAudio.ts') = await import(
+          const { scoreAudio }: typeof import('@ossia/viewer/scoreAudio.ts') = await import(
             modulePath
           );
           const play = scoreAudio.play.bind(scoreAudio);
@@ -229,7 +220,7 @@ for (const fixture of fixtures) {
             await play(...args);
           };
         },
-        await audioModuleUrl(page),
+        await viewerModuleUrl(page, 'scoreAudio.ts'),
       );
       {
         await showPage(page, scorePage.page);
@@ -433,7 +424,7 @@ for (const fixture of fixtures) {
         };
       },
       {
-        modulePath: await audioModuleUrl(page),
+        modulePath: await viewerModuleUrl(page, 'scoreAudio.ts'),
         firstOnset: fixture.playback.notes[0]?.startSeconds ?? 0,
       },
     );

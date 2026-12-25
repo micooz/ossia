@@ -1,9 +1,9 @@
+import { describe } from '@ossia/viewer/errors.ts';
 import { useEffect, useState } from 'react';
 
-import { describe } from '../../errors.ts';
 import type { RenderReference } from '../../generated/protocol.ts';
 import type { Api } from '../utils/api.ts';
-import { loadVersionRender, peekVersionRender } from '../utils/renderCache.ts';
+import { loadVersionRender, peekVersionRender } from '../utils/versionCache.ts';
 
 interface VersionRenderState {
   key: string | null;

@@ -52,9 +52,11 @@ Keep `ossia-integrations`, `ossia-models` and `ossia-api` independent of
   migration rules and fixtures in `ossia-convert-ly` together. Run the
   [differential tests](packages/ossia-convert-ly/README.md#testing) against
   the new distribution's `convert-ly`.
-- Never hand-edit `packages/ui/src/generated/protocol.ts`. Register new exports
+- Never hand-edit either generated `protocol.ts`. Register new exports
   in `packages/ossia-types/src/bin/generate-types.rs`. Run `pnpm generate:types`
   after changing shared types or `packages/ossia-types/resources/i18n.json`.
+  Commit `packages/ossia-score-viewer/src/generated/protocol.ts` for Node-only website
+  builds. The client protocol in `packages/ui/src/generated/` stays local.
 - After changing `ossia_backend::mcp::tools()`, regenerate
   `tests/fixtures/contracts/mcp-tools.json` with `pnpm generate:mcp`.
 - `pnpm check` rewrites generated types. Use `pnpm check:types` and

@@ -1,10 +1,9 @@
+import { cn } from '@ossia/viewer/lib/utils.ts';
 import * as CheckboxPrimitive from '@radix-ui/react-checkbox';
 import { Check } from 'lucide-react';
 import type { ComponentProps } from 'react';
 
-import { cn } from '../../lib/utils.ts';
-
-import './ui.css';
+import '@ossia/viewer/components/ui/ui.css';
 
 export function Checkbox({ className, ...props }: ComponentProps<typeof CheckboxPrimitive.Root>) {
   return (

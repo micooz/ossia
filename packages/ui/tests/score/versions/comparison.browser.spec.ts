@@ -1,6 +1,6 @@
+import { CANVAS_TOP_PADDING } from '@ossia/viewer/utils/scoreLayout.ts';
 import { expect, test } from '@playwright/test';
 
-import { CANVAS_TOP_PADDING } from '../../../src/score/utils/scoreLayout.ts';
 import { geometry, versionList } from '../score-runtime-data.ts';
 import { firstId, hash, mockScoreRuntime, newer, olderVersionId } from '../score-runtime.ts';
 

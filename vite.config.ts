@@ -22,6 +22,7 @@ export default defineConfig({
       '.docs/',
       'benchmarks/**/*.json',
       'packages/ui/src/generated/',
+      'packages/ossia-score-viewer/src/generated/',
       'tests/fixtures/',
       'vendor/',
       'packages/desktop/src-tauri/{target,gen,icons}/',
@@ -33,6 +34,7 @@ export default defineConfig({
     ignorePatterns: [
       '.docs/',
       'packages/ui/src/generated/',
+      'packages/ossia-score-viewer/src/generated/',
       'tests/fixtures/',
       'vendor/',
       'packages/desktop/src-tauri/{target,gen}/',

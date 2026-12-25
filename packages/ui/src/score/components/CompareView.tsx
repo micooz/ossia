@@ -1,25 +1,26 @@
-import * as Popover from '@radix-ui/react-popover';
-import { ChevronDown, ChevronLeft, ChevronRight, RotateCcw } from 'lucide-react';
-import { useCallback, useLayoutEffect, useRef, useState } from 'react';
-
-import { Button } from '../../components/ui/button.tsx';
-import { TooltipHint } from '../../components/ui/tooltip.tsx';
-import type { RenderReference } from '../../generated/protocol.ts';
-import { useI18n, type MessageKey } from '../../i18n.tsx';
-import { messages } from '../../i18n/messages.ts';
-import { PaneAppearance } from '../hooks/ScoreAppearance.tsx';
-import type { ComparisonSession, ComparisonOverlay } from '../hooks/useComparison.ts';
-import { useComparisonMemory } from '../hooks/useComparisonMemory.ts';
-import type { Api } from '../utils/api.ts';
-import type { ComparisonPaneView } from '../utils/comparisonMemory.ts';
+import { ScoreLoading } from '@ossia/viewer/components/ScoreLoading.tsx';
+import { ScoreView } from '@ossia/viewer/components/ScoreView.tsx';
+import { Button } from '@ossia/viewer/components/ui/button.tsx';
+import { TooltipHint } from '@ossia/viewer/components/ui/tooltip.tsx';
+import { PaneAppearance } from '@ossia/viewer/hooks/ScoreAppearance.tsx';
+import type { ComparisonOverlay } from '@ossia/viewer/overlays.ts';
 import {
   BASE_PAGE_WIDTH,
   CANVAS_PADDING,
   clampZoom,
   type ScoreLayout,
-} from '../utils/scoreLayout.ts';
-import { ScoreLoading } from './ScoreLoading.tsx';
-import { ScoreView } from './ScoreView.tsx';
+} from '@ossia/viewer/utils/scoreLayout.ts';
+import * as Popover from '@radix-ui/react-popover';
+import { ChevronDown, ChevronLeft, ChevronRight, RotateCcw } from 'lucide-react';
+import { useCallback, useLayoutEffect, useRef, useState } from 'react';
+
+import type { RenderReference } from '../../generated/protocol.ts';
+import { useI18n, type MessageKey } from '../../i18n.tsx';
+import { messages } from '../../i18n/messages.ts';
+import type { ComparisonSession } from '../hooks/useComparison.ts';
+import { useComparisonMemory } from '../hooks/useComparisonMemory.ts';
+import type { Api } from '../utils/api.ts';
+import type { ComparisonPaneView } from '../utils/comparisonMemory.ts';
 
 interface Props {
   api: Api;

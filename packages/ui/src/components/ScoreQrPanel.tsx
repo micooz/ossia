@@ -1,8 +1,4 @@
-import { QRCodeSVG } from 'qrcode.react';
-
-import { useI18n } from '../i18n.tsx';
-
-import './score-qr-panel.css';
+export { ScoreQrPanel } from '@ossia/viewer/components/ScoreQrPanel.tsx';
 
 function isLoopbackHost(hostname: string) {
   const normalized = hostname.toLowerCase().replace(/^\[|\]$/g, '');
@@ -21,29 +17,4 @@ export function lanScoreUrl(webBaseUrl: string | null, documentId: string | null
   } catch {
     return null;
   }
-}
-
-/** Shared content for the library preview and the score toolbar popover. */
-export function ScoreQrPanel({ url }: { url: string }) {
-  const { t } = useI18n();
-  return (
-    <>
-      <div
-        className="score-qr-panel-code"
-        role="img"
-        aria-label={t('qrCodeLabel', { url })}
-        data-qr-url={url}
-      >
-        <QRCodeSVG
-          value={url}
-          size={192}
-          level="M"
-          marginSize={2}
-          bgColor="#ffffff"
-          fgColor="#111111"
-        />
-      </div>
-      <p>{t('qrCodeSameNetwork')}</p>
-    </>
-  );
 }

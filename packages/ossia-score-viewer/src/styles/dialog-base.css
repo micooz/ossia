@@ -1,0 +1,95 @@
+dialog {
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 16px;
+  box-shadow: 0 24px 80px rgb(0 0 0 / 24%);
+  max-inline-size: 30rem;
+  width: calc(100% - 2rem);
+  padding: 1.5rem;
+}
+dialog:modal {
+  overscroll-behavior: contain;
+}
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: rgb(10 10 14 / 48%);
+  backdrop-filter: blur(5px);
+}
+.confirm-dialog {
+  inline-size: min(28rem, calc(100% - 2rem));
+  max-inline-size: 28rem;
+  max-block-size: calc(100dvh - 2rem);
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+  outline: none;
+  opacity: 0;
+  transform: translateY(8px) scale(0.985);
+  transition:
+    opacity 160ms ease,
+    transform 160ms ease,
+    display 160ms allow-discrete,
+    overlay 160ms allow-discrete;
+}
+.confirm-dialog:not([open]) {
+  display: none;
+}
+.confirm-dialog[open] {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+@starting-style {
+  .confirm-dialog[open] {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+}
+.confirm-dialog-header {
+  padding: 1rem 1.1rem 0.8rem;
+  border-block-end: 1px solid var(--rule);
+}
+.confirm-dialog-header h2 {
+  margin: 0;
+}
+.confirm-dialog-body {
+  padding: 1.05rem 1.1rem;
+  color: var(--ink-soft);
+}
+.confirm-dialog-body p {
+  margin: 0;
+}
+.confirm-dialog-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  padding: 0.8rem 1.1rem;
+  border-block-start: 1px solid var(--rule);
+  background: var(--paper);
+}
+.confirm-dialog-footer .ui-button[data-variant='outline'],
+.confirm-dialog-footer .ui-button[data-variant='outline']:hover:not(:disabled) {
+  border-color: transparent;
+}
+.confirm-dialog-footer .ui-button[data-variant='outline']:hover:not(:disabled) {
+  background: var(--hover-surface, var(--paper));
+  background: color-mix(in srgb, var(--ink) 6%, var(--paper));
+}
+.confirm-dialog-footer .ui-button:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--accent) 48%, transparent);
+  outline-offset: 2px;
+}
+.confirm-dialog .confirm-dialog-submit {
+  border-color: transparent;
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font-weight: 600;
+  transition: filter 120ms ease;
+}
+.confirm-dialog .confirm-dialog-submit:hover:not(:disabled) {
+  border-color: transparent;
+  background: var(--accent);
+  filter: brightness(0.94);
+}

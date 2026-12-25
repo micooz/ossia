@@ -1,12 +1,12 @@
-import * as Popover from '@radix-ui/react-popover';
-import { ChevronDown, LoaderCircle } from 'lucide-react';
-
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from '../../components/ui/tooltip.tsx';
+} from '@ossia/viewer/components/ui/tooltip.tsx';
+import * as Popover from '@radix-ui/react-popover';
+import { ChevronDown, LoaderCircle } from 'lucide-react';
+
 import type {
   AgentIntegration,
   AgentNotice,
