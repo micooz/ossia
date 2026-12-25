@@ -9,6 +9,7 @@ import { parseTag } from './version.mjs';
 export const CHINESE_MARKER = '<!-- lang:zh -->';
 export const INTERNAL_ONLY_MARKER = '<!-- ossia:internal-only -->';
 const CATEGORY_PAIRS = [
+  ['Important changes', '重要变化'],
   ['New features', '新功能'],
   ['Improvements', '改进'],
   ['Bug fixes', '错误修复'],

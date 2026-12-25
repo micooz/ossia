@@ -29,6 +29,15 @@ test('bilingual notes support optional categories, wrapped bullets and CRLF', ()
   ]);
 });
 
+test('important changes precede features in both languages', () => {
+  const en = '## Important changes\n\n- macOS 15+';
+  const zh = '## 重要变化\n\n- macOS 15 及以上版本';
+  const sections = [en + '\n\n' + english, zh + '\n\n' + chinese];
+  assert.deepEqual(splitBilingualNotes(sections.join('\n\n' + CHINESE_MARKER + '\n\n')), sections);
+  assert.throws(() => splitBilingualNotes(en + '\n\n' + body), /categories/);
+  assert.throws(() => splitBilingualNotes(body + '\n\n' + zh), /headings/);
+});
+
 test('reject incomplete, duplicated or inconsistent notes and embedded installation sections', () => {
   for (const invalid of [
     '',

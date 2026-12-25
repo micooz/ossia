@@ -131,11 +131,12 @@ Write concise, natural English and Simplified Chinese with matching scope
 and limitations, including beta status. Use these headings for the reviewed
 text, omit empty groups and lead each group with its most important outcome.
 
-| English      | 简体中文 |
-| ------------ | -------- |
-| New features | 新功能   |
-| Improvements | 改进     |
-| Bug fixes    | 错误修复 |
+| English           | 简体中文 |
+| ----------------- | -------- |
+| Important changes | 重要变化 |
+| New features      | 新功能   |
+| Improvements      | 改进     |
+| Bug fixes         | 错误修复 |
 
 Keep unrelated changes separate. Omit setup steps, option names, internals,
 tests, CI, refactoring and documentation changes unless users need them.
