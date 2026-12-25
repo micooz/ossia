@@ -76,6 +76,38 @@ test('mobile menus show the active page and dismiss one another', async ({ page 
   ).toBe(true);
 });
 
+test('browse all case groups with the keyboard and follow a shared group link', async ({
+  page,
+}) => {
+  await page.goto('/cases/');
+  const tabs = page.getByRole('tab');
+  const panel = page.getByRole('tabpanel');
+  await expect(tabs).toHaveCount(4);
+  await expect(panel).toHaveCount(1);
+  await expect(tabs.first()).toHaveAttribute('aria-selected', 'true');
+  await tabs.first().focus();
+  for (const [index, count] of [4, 3, 2, 2].entries()) {
+    if (index) await page.keyboard.press('ArrowRight');
+    const tab = tabs.nth(index);
+    await expect(tab).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(tab).toHaveAttribute('aria-selected', 'true');
+    await expect(panel).toHaveCount(1);
+    await expect(panel.locator('.case')).toHaveCount(count);
+    await expect(tab).toHaveAttribute('aria-controls', (await panel.getAttribute('id'))!);
+  }
+  await page.goto('/#cases-arrange', { waitUntil: 'commit' });
+  await expect(page).toHaveURL(/\/cases\/#cases-arrange$/);
+  await expect(tabs.nth(1)).toHaveAttribute('aria-selected', 'true');
+  await expect(panel.locator('.case')).toHaveCount(3);
+  await page.locator('.language-trigger').click();
+  await page.locator('[data-language=en]').click();
+  await expect(tabs.nth(1)).toHaveAttribute('aria-selected', 'true');
+  await expect(panel.locator('.case')).toHaveCount(3);
+  await panel.locator('[data-lightbox]').first().click();
+  await expect(page.locator('dialog img')).toBeVisible();
+});
+
 test('center the introduction and keep the page within the viewport', async ({ page }) => {
   await page.goto('/');
   for (const width of [320, 390, 1024, 1440]) {
@@ -93,6 +125,49 @@ test('center the introduction and keep the page within the viewport', async ({ p
       expect(Math.abs(box!.x + box!.width / 2 - contentWidth / 2), selector).toBeLessThan(3);
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(contentWidth);
+  }
+});
+
+test('fit all four tabs and the score screenshot on narrow screens', async ({ page }) => {
+  for (const language of ['en', 'zh']) {
+    await page.goto('/');
+    await page.locator('.language-trigger').click();
+    await page.locator('[data-language=' + language + ']').click();
+    const brand = page.locator('.banner-header');
+    await expect(brand.getByRole('img', { name: 'Ossia' })).toBeVisible();
+    await expect(brand).toHaveText(
+      language === 'zh' ? 'AI 原生乐谱制作软件' : 'AI-native music notation software',
+    );
+    const sheet = page.locator('.banner-center img');
+    await sheet.evaluate((img) => (img as HTMLImageElement).decode());
+    for (const width of [320, 390, 820, 1024, 1360]) {
+      await page.setViewportSize({ width, height: 900 });
+      const bounds = await brand.boundingBox();
+      expect(bounds!.y + bounds!.height).toBeLessThanOrEqual((await sheet.boundingBox())!.y);
+      if (width <= 820) {
+        const box = await sheet.boundingBox();
+        expect(box!.width).toBeGreaterThan(Math.min(520, width * 0.8));
+      }
+      const ratio = await sheet.evaluate((img) => {
+        const { width, height, naturalWidth, naturalHeight } = img as HTMLImageElement;
+        return width / height / (naturalWidth / naturalHeight);
+      });
+      expect(Math.abs(ratio - 1)).toBeLessThan(0.02);
+    }
+    await page.goto('/cases/');
+    const tabs = page.getByRole('tab');
+    await expect(tabs).toHaveCount(4);
+    for (const width of [320, 390, 640, 768, 820]) {
+      await page.setViewportSize({ width, height: 900 });
+      for (const tab of await tabs.all()) {
+        await expect(tab).toBeInViewport({ ratio: 0.99 });
+        expect(await tab.evaluate((item) => item.scrollWidth <= item.clientWidth + 1)).toBe(true);
+      }
+    }
+    await tabs.last().click();
+    await expect(tabs.last()).toHaveAttribute('aria-selected', 'true');
+    await page.reload();
+    await expect(tabs.last()).toHaveAttribute('aria-selected', 'true');
   }
 });
 

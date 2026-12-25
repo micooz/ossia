@@ -96,6 +96,48 @@ function setLanguage(lang, save = false) {
 }
 setLanguage(document.documentElement.lang);
 
+const caseTabs = Array.from(document.querySelectorAll('.cases-tabs [role="tab"]'));
+
+function activateCaseTab(panelId, { focus = false, updateHash = false } = {}) {
+  const nextTab = caseTabs.find((tab) => tab.getAttribute('aria-controls') === panelId);
+  if (!nextTab) return false;
+  for (const tab of caseTabs) {
+    const selected = tab === nextTab;
+    tab.setAttribute('aria-selected', String(selected));
+    tab.tabIndex = selected ? 0 : -1;
+    const panel = document.getElementById(tab.getAttribute('aria-controls'));
+    if (panel) panel.hidden = !selected;
+  }
+  if (focus) nextTab.focus();
+  if (updateHash && location.hash !== '#' + panelId) {
+    history.replaceState(null, '', '#' + panelId);
+  }
+  return true;
+}
+
+for (const [index, tab] of caseTabs.entries()) {
+  tab.addEventListener('click', () => {
+    activateCaseTab(tab.getAttribute('aria-controls'), { updateHash: true });
+  });
+  tab.addEventListener('keydown', (event) => {
+    let targetIndex;
+    if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
+      targetIndex = (index + 1) % caseTabs.length;
+    } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
+      targetIndex = (index - 1 + caseTabs.length) % caseTabs.length;
+    } else if (event.key === 'Home') {
+      targetIndex = 0;
+    } else if (event.key === 'End') {
+      targetIndex = caseTabs.length - 1;
+    } else {
+      return;
+    }
+    event.preventDefault();
+    const targetTab = caseTabs[targetIndex];
+    activateCaseTab(targetTab.getAttribute('aria-controls'), { focus: true, updateHash: true });
+  });
+}
+
 // Preserve links to sections of the original single-page site.
 function resolveAnchor() {
   if (!location.hash) return;
@@ -131,6 +173,12 @@ function resolveAnchor() {
       location.replace(url);
       return;
     }
+  }
+  if (caseTabs.length && activateCaseTab(id)) {
+    if (id !== raw) history.replaceState(null, '', '#' + id);
+    const casesSection = document.getElementById('cases');
+    if (casesSection) requestAnimationFrame(() => casesSection.scrollIntoView());
+    return;
   }
   const target = document.getElementById(id);
   if (target && id !== raw) {

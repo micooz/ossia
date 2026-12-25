@@ -26,11 +26,72 @@
     <!-- header -->
     <main id="main" class="locale" lang="en">
       <section id="cases" class="cases wrap" aria-labelledby="cases-title">
-        <div class="section-heading">
+        <div class="section-heading cases-heading">
           <h1 id="cases-title" data-i18n="cases.title">See what you can create</h1>
+          <p class="cases-lead" data-i18n="cases.subtitle">
+            From transcribing and arranging to original writing and harmony study—real ways to work
+            with your AI agent in Ossia.
+          </p>
         </div>
-        <section class="case-group" aria-labelledby="cases-create">
-          <h2 id="cases-create" data-i18n="cases.group.create">Create scores</h2>
+        <div
+          class="cases-tabs"
+          role="tablist"
+          aria-label="Use case categories"
+          data-i18n-aria-label="cases.tabsLabel"
+        >
+          <button
+            type="button"
+            role="tab"
+            id="tab-cases-create"
+            aria-selected="true"
+            aria-controls="cases-create"
+            tabindex="0"
+          >
+            <span data-i18n="cases.group.create">Create scores</span>
+            <span class="tab-count" aria-hidden="true">4</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="tab-cases-arrange"
+            aria-selected="false"
+            aria-controls="cases-arrange"
+            tabindex="-1"
+          >
+            <span data-i18n="cases.group.arrange">Arrange scores</span>
+            <span class="tab-count" aria-hidden="true">3</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="tab-cases-compose"
+            aria-selected="false"
+            aria-controls="cases-compose"
+            tabindex="-1"
+          >
+            <span data-i18n="cases.group.compose">Compose music</span>
+            <span class="tab-count" aria-hidden="true">2</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="tab-cases-learn"
+            aria-selected="false"
+            aria-controls="cases-learn"
+            tabindex="-1"
+          >
+            <span data-i18n="cases.group.learn">Study scores</span>
+            <span class="tab-count" aria-hidden="true">2</span>
+          </button>
+        </div>
+        <section
+          id="cases-create"
+          class="case-group"
+          role="tabpanel"
+          aria-labelledby="tab-cases-create"
+          tabindex="0"
+        >
+          <h2 class="sr-only" data-i18n="cases.group.create">Create scores</h2>
           <div class="cases-grid">
             <article class="case">
               <figure class="product-shot">
@@ -117,8 +178,15 @@
             </article>
           </div>
         </section>
-        <section class="case-group" aria-labelledby="cases-arrange">
-          <h2 id="cases-arrange" data-i18n="cases.group.arrange">Arrange scores</h2>
+        <section
+          id="cases-arrange"
+          class="case-group"
+          role="tabpanel"
+          aria-labelledby="tab-cases-arrange"
+          tabindex="0"
+          hidden
+        >
+          <h2 class="sr-only" data-i18n="cases.group.arrange">Arrange scores</h2>
           <div class="cases-grid">
             <article class="case">
               <figure class="product-shot">
@@ -182,8 +250,15 @@
             </article>
           </div>
         </section>
-        <section class="case-group" aria-labelledby="cases-compose">
-          <h2 id="cases-compose" data-i18n="cases.group.compose">Compose music</h2>
+        <section
+          id="cases-compose"
+          class="case-group"
+          role="tabpanel"
+          aria-labelledby="tab-cases-compose"
+          tabindex="0"
+          hidden
+        >
+          <h2 class="sr-only" data-i18n="cases.group.compose">Compose music</h2>
           <div class="cases-grid">
             <article class="case">
               <figure class="product-shot">
@@ -228,8 +303,15 @@
             </article>
           </div>
         </section>
-        <section class="case-group" aria-labelledby="cases-learn">
-          <h2 id="cases-learn" data-i18n="cases.group.learn">Study scores</h2>
+        <section
+          id="cases-learn"
+          class="case-group"
+          role="tabpanel"
+          aria-labelledby="tab-cases-learn"
+          tabindex="0"
+          hidden
+        >
+          <h2 class="sr-only" data-i18n="cases.group.learn">Study scores</h2>
           <div class="cases-grid">
             <article class="case">
               <figure class="product-shot">

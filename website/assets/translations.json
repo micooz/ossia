@@ -635,6 +635,14 @@
     "en": "See what you can create",
     "zh": "看看你可以做什么"
   },
+  "cases.subtitle": {
+    "en": "From transcribing and arranging to original writing and harmony study—real ways to work with your AI agent in Ossia.",
+    "zh": "从识谱录谱、风格改编到原创谱曲与和声研习，看看与 AI Agent 协作制谱的真实场景。"
+  },
+  "cases.tabsLabel": {
+    "en": "Use case categories",
+    "zh": "案例分类"
+  },
   "cases.note": {
     "en": "AI can make mistakes. Review the result carefully and refine it through follow-up requests.",
     "zh": "AI 可能出错，请仔细甄别，鼓励多轮打磨成果。"
