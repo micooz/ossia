@@ -10,6 +10,9 @@ leaves compilation running.
 - `packages/desktop/src-tauri` ships one executable. It dispatches CLI commands and
   internal workers without initializing the GUI. With no subcommand it starts
   the Tauri management app.
+- `packages/ossia-score-viewer` owns the React score view, playback and practice controls.
+  Keep it independent of `packages/ui`, Tauri and backend calls. The website
+  reads [published scores](docs/score-examples.md) as static assets.
 - `packages/ui` uses React and Vite for the browser library, score pages and management
   window. Only the `management` window has Tauri privileges.
 - `ossia-api` runs a standalone HTTP model service. PDF and image transcription

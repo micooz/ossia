@@ -11,6 +11,8 @@
     "dev:backend": "node scripts/dev/backend.mjs",
     "dev:desktop": "pnpm --filter @ossia/desktop dev",
     "dev:ui": "pnpm --filter @ossia/ui dev",
+    "website:score:add": "node scripts/website/scores.mjs add",
+    "website:score:update": "node scripts/website/scores.mjs update",
     "dev:website": "vp dev website",
     "check": "pnpm generate:types && vp check",
     "check:fix": "pnpm generate:types && vp check --fix",
