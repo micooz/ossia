@@ -292,6 +292,37 @@ importers:
         specifier: ^8.4.1
         version: 8.4.1(@types/node@26.6.11)
 
+  website:
+    dependencies:
+      '@ossia/viewer':
+        specifier: workspace:*
+        version: link:../packages/ossia-score-viewer
+      lucide-react:
+        specifier: ^1.86.0
+        version: 1.86.0(@types/react@19.3.3)(react@19.3.1)
+      react:
+        specifier: ^19.3.1
+        version: 19.3.1
+      react-dom:
+        specifier: ^19.3.1
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@playwright/test':
+        specifier: ^1.65.2
+        version: 1.65.2
+      '@types/node':
+        specifier: ^26.6.11
+        version: 26.6.11
+      '@types/react':
+        specifier: ^19.3.3
+        version: 19.3.3
+      '@types/react-dom':
+        specifier: ^19.3.0
+        version: 19.3.0(@types/react@19.3.3)
+      '@vitejs/plugin-react':
+        specifier: ^6.3.0
+        version: 6.3.0(vite@8.4.1(@types/node@26.6.11))
+
 packages:
 
   '@babel/code-frame@7.29.7':

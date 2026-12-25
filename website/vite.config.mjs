@@ -2,7 +2,10 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import react from '@vitejs/plugin-react';
 import { parse, serialize } from 'parse5';
+
+import { scorePages } from './scores/pages.mjs';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
 
@@ -33,23 +36,7 @@ function websiteHtml() {
   return {
     name: 'ossia-website-html',
     enforce: 'post',
-    transformIndexHtml: {
-      order: 'pre',
-      handler(html, context) {
-        if (!context.bundle && !context.server) {
-          const language = readFileSync(new URL('./assets/language.js', import.meta.url), 'utf8');
-          return html.replace(
-            '<script src="./assets/language.js"></script>',
-            `<script>\n${language}\n</script>`,
-          );
-        }
-        return html;
-      },
-    },
     generateBundle(_, bundle) {
-      const score = 'assets/piano/paper-boats.ly';
-      this.addWatchFile(join(root, score));
-      this.emitFile({ type: 'asset', fileName: score, source: readFileSync(join(root, score)) });
       function visit(node) {
         // Social previews need the public URL of the final hashed image.
         if (node.tagName === 'meta' && node.attrs.some((attr) => attr.value === 'og:image')) {
@@ -76,12 +63,13 @@ function websiteHtml() {
   };
 }
 
-const pages = ['index.html', 'piano.html', 'piano-zh.html'];
+const pages = ['index.html', 'scores/index.html', 'scores/_viewer/index.html'];
 
 export default {
   root,
+  appType: 'mpa',
   base: './',
-  plugins: [websiteHtml(), setupSkill()],
+  plugins: [react(), websiteHtml(), scorePages(), setupSkill()],
   build: {
     outDir: '../dist/website',
     emptyOutDir: true,
@@ -89,6 +77,11 @@ export default {
     rolldownOptions: {
       input: pages.map((page) => join(root, page)),
       output: {
+        codeSplitting: {
+          groups: [
+            { name: 'react', test: /[\\/]node_modules[\\/](?:react|react-dom|scheduler)[\\/]/ },
+          ],
+        },
         assetFileNames: 'assets/[name]-[hash:16][extname]',
         chunkFileNames: 'assets/[name]-[hash:16].js',
         entryFileNames: 'assets/[name]-[hash:16].js',

@@ -15,6 +15,10 @@
     "en": "Download Ossia",
     "zh": "下载 Ossia"
   },
+  "hero.try": {
+    "en": "Try online",
+    "zh": "在线体验"
+  },
   "hero.guide": {
     "en": "Getting started",
     "zh": "上手指南"
@@ -546,6 +550,10 @@
   "navigation.features": {
     "en": "Features",
     "zh": "功能"
+  },
+  "navigation.scores": {
+    "en": "Scores",
+    "zh": "乐谱示例"
   },
   "navigation.download": {
     "en": "Download & install",

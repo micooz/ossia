@@ -1,0 +1,12 @@
+.examples-back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
+  padding: 0 0.45rem;
+  color: var(--topbar-muted);
+  border-radius: 8px;
+}
+.examples-back:hover {
+  background: var(--topbar-hover);
+}

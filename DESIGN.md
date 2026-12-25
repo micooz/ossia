@@ -2,7 +2,10 @@
 
 Design primitives, visual language, and UI rules for Ossia's desktop management
 window, browser library, and score workspace. Consult this specification before
-adding or changing UI components and styles in `packages/ui`.
+adding or changing UI components and styles in `packages/ui` or `packages/ossia-score-viewer`.
+Shared buttons, menus, tooltips and segmented controls live in
+`packages/ossia-score-viewer/src/components/`. The public score page uses the application
+theme inside the viewer and the website theme on the catalog.
 
 ---
 

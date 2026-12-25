@@ -180,7 +180,7 @@ document.addEventListener('keydown', (event) => {
     navToggle.focus();
   }
 });
-window.matchMedia('(max-width: 680px)').addEventListener('change', closeNavigation);
+window.matchMedia('(max-width: 900px)').addEventListener('change', closeNavigation);
 
 languageButton.addEventListener('click', () => {
   setLanguage(document.documentElement.lang === 'zh' ? 'en' : 'zh', true);

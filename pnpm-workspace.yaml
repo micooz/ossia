@@ -1,6 +1,7 @@
 packages:
   - 'packages/ui'
   - 'packages/ossia-score-viewer'
+  - 'website'
   - 'packages/desktop'
 
 allowBuilds:

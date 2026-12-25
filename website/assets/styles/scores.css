@@ -1,0 +1,82 @@
+@import './base.css';
+
+html[lang='zh'] [lang='en'],
+html[lang='en'] [lang='zh'] {
+  display: none;
+}
+.header-inner > a {
+  text-decoration: none;
+}
+main {
+  padding-block: clamp(2.75rem, 6vw, 5rem);
+}
+h1 {
+  margin-bottom: 0.75rem;
+}
+.intro {
+  color: var(--muted);
+  font-size: clamp(1rem, 1.5vw, 1.18rem);
+  margin-bottom: clamp(2rem, 4vw, 3.25rem);
+}
+.score {
+  display: grid;
+  grid-template-columns: 55% minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(2rem, 5vw, 5rem);
+  padding-block: clamp(1.75rem, 3.5vw, 3rem);
+  text-decoration: none;
+  border-block-start: 1px solid var(--line);
+}
+.preview {
+  overflow: hidden;
+  background: var(--paper-warm);
+  padding: 7%;
+  border-radius: 12px;
+}
+.preview img {
+  width: 100%;
+  aspect-ratio: 2;
+  object-fit: cover;
+  object-position: top center;
+  background: white;
+  box-shadow:
+    0 6px 22px #4c39181a,
+    0 1px 2px #4c39181a;
+}
+.score h2 {
+  margin-bottom: 0.8rem;
+  overflow-wrap: anywhere;
+}
+.subtitle {
+  font-weight: 560;
+  color: var(--amber-ink);
+  margin-bottom: 0.75rem;
+}
+.description {
+  color: var(--muted);
+  line-height: 1.7;
+}
+.score .button {
+  margin-top: 0.65rem;
+}
+.score:hover .button {
+  background: var(--yellow-deep);
+}
+@media (max-width: 720px) {
+  .wrap {
+    width: calc(100% - 2rem);
+  }
+  .header-inner {
+    font-size: 0.8rem;
+  }
+  .header .language {
+    padding-inline: 0.5rem;
+  }
+  .score {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+  .score .button {
+    margin-top: 0.25rem;
+  }
+}

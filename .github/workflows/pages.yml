@@ -5,6 +5,10 @@ on:
     branches: [main]
     paths:
       - 'website/**'
+      - 'packages/ossia-score-viewer/**'
+      - 'packages/ui/public/audio/**'
+      - 'scripts/website/**'
+      - 'pnpm-workspace.yaml'
       - 'skills/ossia-setup/SKILL.md'
       - 'pnpm-lock.yaml'
       - 'package.json'
