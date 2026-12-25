@@ -13,15 +13,14 @@ function elements(node, tag) {
   return matches.concat((node.childNodes ?? []).flatMap((child) => elements(child, tag)));
 }
 
-test('the home page and catalog reach the same self-contained score', async () => {
+test('the home page links to a catalog of self-contained scores', async () => {
   const { output } = await build({ root: 'website', logLevel: 'silent', build: { write: false } });
   const files = new Map(output.map((file) => [file.fileName, file]));
   const html = (path) => parse(String(files.get(path).source));
   const site = new URL('https://example.org/subdirectory/');
-  const score = 'scores/paper-boats/';
-  const links = elements(html('index.html'), 'a').map((link) => link.href);
-  assert.ok(links.includes('./scores/'));
-  assert.ok(links.includes('./' + score));
+  const links = elements(html('index.html'), 'a');
+  assert.ok(links.some((link) => link['data-nav'] === 'scores' && link.href === './scores/'));
+  assert.ok(links.some((link) => link.class?.includes('button') && link.href === './scores/'));
   assert.ok(!files.has('scores/_viewer/index.html'));
   const catalog = html('scores/index.html');
   const cards = elements(catalog, 'a').filter((link) => link.class === 'score');

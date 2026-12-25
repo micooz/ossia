@@ -20,24 +20,117 @@
     <title>Ossia — AI-native music notation</title>
     <link rel="icon" href="./assets/ossia-icon.svg" type="image/svg+xml" />
     <script src="./assets/language.js"></script>
+    <link rel="stylesheet" href="./assets/styles/banner.css" />
     <link rel="stylesheet" href="./assets/site.css" />
   </head>
   <body>
     <!-- header -->
     <main id="main" class="locale" lang="en">
       <section class="banner">
-        <img
-          src="./assets/cover-en.png"
-          width="2350"
-          height="1000"
-          alt="Ossia — AI-native music notation software"
-          fetchpriority="high"
-          data-i18n-alt="hero.bannerAlt"
-          data-locale-image="cover"
-        />
+        <div class="banner-staff" aria-hidden="true">
+          <svg viewBox="0 0 1440 260" preserveAspectRatio="xMidYMid slice">
+            <g fill="none" stroke="currentColor" stroke-width="1">
+              <line x1="0" y1="62" x2="1440" y2="62" />
+              <line x1="0" y1="88" x2="1440" y2="88" />
+              <line x1="0" y1="114" x2="1440" y2="114" />
+              <line x1="0" y1="140" x2="1440" y2="140" />
+              <line x1="0" y1="166" x2="1440" y2="166" />
+              <line x1="252" y1="62" x2="252" y2="166" opacity="0.65" />
+              <line x1="1188" y1="62" x2="1188" y2="166" opacity="0.65" />
+              <line x1="1197" y1="62" x2="1197" y2="166" stroke-width="3" opacity="0.55" />
+            </g>
+            <g fill="currentColor" opacity="0.55">
+              <circle cx="241" cy="101" r="2.6" />
+              <circle cx="241" cy="127" r="2.6" />
+              <circle cx="1177" cy="101" r="2.6" />
+              <circle cx="1177" cy="127" r="2.6" />
+            </g>
+          </svg>
+        </div>
+        <div class="wrap banner-inner">
+          <div class="banner-header">
+            <div class="banner-brand">
+              <img
+                class="banner-icon"
+                src="./assets/ossia-icon.svg"
+                width="256"
+                height="256"
+                alt=""
+              />
+              <img
+                class="banner-logo"
+                src="./assets/ossia-logo.svg"
+                width="390"
+                height="256"
+                alt="Ossia"
+              />
+            </div>
+            <p class="banner-slogan">
+              <span class="banner-rule banner-rule--left" aria-hidden="true"></span>
+              <span class="banner-slogan-text" data-i18n="banner.slogan"
+                >AI-native music notation software</span
+              >
+              <span class="banner-rule banner-rule--right" aria-hidden="true"></span>
+            </p>
+          </div>
+          <div class="banner-stage">
+            <figure class="product-shot banner-wing banner-wing--left">
+              <a
+                href="./assets/library-en.webp"
+                data-lightbox=""
+                aria-label="View full image: Ossia score library"
+                data-i18n-aria-label="local.libraryLinkLabel"
+                ><img
+                  src="./assets/library-en.webp"
+                  width="2384"
+                  height="1706"
+                  alt="Ossia local score library interface"
+                  loading="lazy"
+                  decoding="async"
+                  data-i18n-alt="local.libraryImageAlt"
+                  data-locale-image="library"
+              /></a>
+            </figure>
+            <figure class="product-shot banner-center">
+              <a
+                href="./assets/agent-session-zh.webp"
+                data-lightbox=""
+                aria-label="View full image: Agent creating Bach BWV 846 score in conversation"
+                data-i18n-aria-label="features.writeLinkLabel"
+                ><img
+                  src="./assets/agent-session-zh.webp"
+                  width="1150"
+                  height="785"
+                  alt="Split view showing a user asking an AI agent to create Bach’s BWV 846 score on the left and the engraved score on the right"
+                  fetchpriority="high"
+                  data-i18n-alt="features.writeAlt"
+              /></a>
+            </figure>
+            <figure class="product-shot banner-wing banner-wing--right">
+              <a
+                href="./assets/score-en.webp"
+                data-lightbox=""
+                aria-label="View full image: Score view with annotations and drawing tools"
+                data-i18n-aria-label="hero.bannerLinkLabel"
+                ><img
+                  src="./assets/score-en.webp"
+                  width="2484"
+                  height="1940"
+                  alt="Ossia browser score page showing Bach Prelude notation, hand-drawn chord markings, and drawing tools"
+                  loading="lazy"
+                  decoding="async"
+                  data-i18n-alt="hero.bannerAlt"
+                  data-locale-image="score"
+              /></a>
+            </figure>
+          </div>
+        </div>
       </section>
       <section class="hero wrap">
         <div class="hero-copy">
+          <p class="hero-eyebrow">
+            <span data-i18n="hero.eyebrow">AI-Native · Local-First · Open Source</span>
+          </p>
           <h1><span data-i18n="hero.title">Create scores through conversation.</span></h1>
           <p class="hero-lead">
             <span data-i18n="hero.description"
@@ -51,80 +144,206 @@
             <!-- setup -->
           </section>
           <div class="actions">
-            <a class="button primary" href="./download/"
-              ><span data-i18n="hero.download">Download Ossia</span
-              ><span class="arrow" aria-hidden="true">→</span></a
-            ><a class="button secondary" href="./scores/paper-boats/">
-              <span data-i18n="hero.try">Try online</span>
-              <span class="arrow" aria-hidden="true">→</span> </a
-            ><a class="button secondary" href="./download/#guide"
-              ><span data-i18n="hero.guide">Getting started</span
-              ><span class="arrow" aria-hidden="true">→</span></a
-            >
+            <a class="button primary" href="./download/">
+              <svg
+                class="button-icon"
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M12 3v12m-5-5 5 5 5-5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
+              </svg>
+              <span data-i18n="hero.download">Download Ossia</span>
+            </a>
+            <a class="button secondary" href="./scores/">
+              <svg
+                class="button-icon"
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.9"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <rect x="4" y="2" width="16" height="20" rx="2" />
+                <path d="M13 15V7l4 2" />
+                <ellipse cx="10.5" cy="16" rx="2.5" ry="2" />
+              </svg>
+              <span data-i18n="hero.scores">Online scores</span>
+            </a>
           </div>
         </div>
       </section>
       <section id="features" class="features wrap">
-        <div class="section-heading">
+        <div class="feature-stage">
           <h2><span data-i18n="features.title">Write, practice, and share your music</span></h2>
-        </div>
-        <div class="feature-layout">
+          <div
+            class="feature-controls"
+            role="group"
+            aria-label="Feature highlights"
+            data-i18n-aria-label="features.stepsLabel"
+          >
+            <button type="button" data-i18n="features.connect">Connect</button
+            ><button type="button" data-i18n="features.import">Import</button
+            ><button type="button" data-i18n="features.write">Write</button
+            ><button type="button" data-i18n="features.practice">Practice</button
+            ><button type="button" data-i18n="features.share">Share</button>
+          </div>
           <ol class="feature-list">
             <li>
               <article>
                 <h3>
-                  <span data-i18n="features.conversationTitle">Works with your AI agent</span>
+                  <span data-i18n="features.connectTitle">Connect your AI agent</span>
                 </h3>
                 <p>
-                  <span data-i18n="features.conversationDescription">
-                    Connect your AI agent in one click. Write, arrange, transpose, and proofread
-                    solo scores, ensemble scores, and individual parts for a wide range of
-                    instruments. You can also create and arrange numbered notation.
+                  <span data-i18n="features.connectDescription">
+                    Detect installed AI agents and connect them in one click. Other MCP-compatible
+                    agents can also be linked through the manual setup guide.
                   </span>
                 </p>
               </article>
+              <figure class="product-shot">
+                <a
+                  href="./assets/screenshots/10-agent-connected-en.png"
+                  data-lightbox=""
+                  aria-label="View full image: Connected AI agent in Ossia"
+                  data-i18n-aria-label="features.connectLinkLabel"
+                  ><img
+                    src="./assets/screenshots/10-agent-connected-en.png"
+                    alt="Ossia agent integration panel showing a connected AI agent"
+                    width="2384"
+                    height="1706"
+                    loading="lazy"
+                    data-i18n-alt="features.connectAlt"
+                    data-locale-image="agent"
+                /></a>
+              </figure>
             </li>
             <li>
               <article>
-                <h3><span data-i18n="features.refineTitle">Practice on the score</span></h3>
+                <h3><span data-i18n="features.importTitle">Start with an existing score</span></h3>
                 <p>
-                  <span data-i18n="features.refineDescription"
-                    >Tap a note to hear it. Select a passage, slow it down, and loop it with the
-                    metronome. Write fingerings directly on the score, compare edits, and restore
-                    previous versions.</span
+                  <span data-i18n="features.importDescription"
+                    >Give your agent a PDF or a photo of sheet music. Check the result against the
+                    original and ask for corrections. You can also start with MusicXML, MIDI, or an
+                    audio recording.</span
                   >
                 </p>
               </article>
+              <figure class="product-shot">
+                <a
+                  href="./assets/case-import-pdf.webp"
+                  data-lightbox=""
+                  aria-label="View full image: Transcribe a PDF score"
+                  data-i18n-aria-label="cases.import-pdf.imageLabel"
+                  ><img
+                    src="./assets/case-import-pdf.webp"
+                    alt="Agent transcribing and checking a PDF score in Ossia"
+                    data-i18n-alt="cases.import-pdf.title"
+                    loading="lazy"
+                    width="3448"
+                    height="2614"
+                /></a>
+              </figure>
             </li>
             <li>
               <article>
-                <h3><span data-i18n="features.importTitle">Start from what you have</span></h3>
+                <h3>
+                  <span data-i18n="features.writeTitle"
+                    >Write and arrange through conversation</span
+                  >
+                </h3>
                 <p>
-                  <span data-i18n="features.importDescription">
-                    Import MusicXML or MIDI and extract parts from MIDI files. Enable optional
-                    services for image and PDF recognition or experimental audio transcription.
-                    Export PDF, PNG, SVG, MusicXML, MIDI, or WAV.
+                  <span data-i18n="features.writeDescription"
+                    >Describe a melody or ask your agent to arrange a passage for another
+                    instrument. Review the score as you go and refine it together.</span
+                  >
+                </p>
+              </article>
+              <figure class="product-shot">
+                <a
+                  href="./assets/agent-session-zh.webp"
+                  data-lightbox=""
+                  aria-label="View full image: Agent creating Bach BWV 846 score in conversation"
+                  data-i18n-aria-label="features.writeLinkLabel"
+                  ><img
+                    src="./assets/agent-session-zh.webp"
+                    alt="Split view showing a user asking an AI agent to create Bach’s BWV 846 score on the left and the engraved score on the right"
+                    width="1150"
+                    height="785"
+                    loading="lazy"
+                    data-i18n-alt="features.writeAlt"
+                /></a>
+              </figure>
+            </li>
+            <li>
+              <article>
+                <h3>
+                  <span data-i18n="features.practiceTitle">Slow down and loop passages</span>
+                </h3>
+                <p>
+                  <span data-i18n="features.practiceDescription">
+                    Tap any note to hear it. Select a tricky passage, adjust the tempo, turn on the
+                    metronome, and loop it while marking fingerings directly on the score.
                   </span>
                 </p>
               </article>
+              <figure class="product-shot">
+                <a
+                  href="./assets/screenshots/practice-en.webp"
+                  data-lightbox=""
+                  aria-label="View full image: Tempo and loop practice controls on a score"
+                  data-i18n-aria-label="features.practiceLinkLabel"
+                  ><img
+                    src="./assets/screenshots/practice-en.webp"
+                    alt="Ossia score workspace with passage selection, slowed tempo, and loop practice controls"
+                    width="2624"
+                    height="1944"
+                    loading="lazy"
+                    data-i18n-alt="features.practiceAlt"
+                    data-locale-image="practice"
+                /></a>
+              </figure>
+            </li>
+            <li>
+              <article>
+                <h3>
+                  <span data-i18n="features.exportTitle">Export and share your score</span>
+                </h3>
+                <p>
+                  <span data-i18n="features.exportDescription">
+                    Export print-ready PDF, PNG, SVG, MusicXML, MIDI, or WAV whenever you need, or
+                    open the score over your local network on another laptop or tablet.
+                  </span>
+                </p>
+              </article>
+              <figure class="product-shot">
+                <a
+                  href="./assets/screenshots/export-en.webp"
+                  data-lightbox=""
+                  aria-label="View full image: Score export options in Ossia"
+                  data-i18n-aria-label="features.exportLinkLabel"
+                  ><img
+                    src="./assets/screenshots/export-en.webp"
+                    alt="Ossia export dialog showing PDF, image, MusicXML, MIDI, and audio formats"
+                    width="2624"
+                    height="1944"
+                    loading="lazy"
+                    data-i18n-alt="features.exportAlt"
+                    data-locale-image="export"
+                /></a>
+              </figure>
             </li>
           </ol>
-          <figure class="product-shot sticky-shot">
-            <a
-              href="./assets/library-en.webp"
-              data-lightbox=""
-              aria-label="View full image: Ossia score library"
-              data-i18n-aria-label="features.libraryLinkLabel"
-              ><img
-                src="./assets/library-en.webp"
-                alt="Ossia score library interface"
-                width="2384"
-                height="1706"
-                loading="lazy"
-                data-i18n-alt="features.libraryAlt"
-                data-locale-image="library"
-            /></a>
-          </figure>
         </div>
       </section>
       <section class="statement">
@@ -141,18 +360,18 @@
           </div>
           <figure class="product-shot">
             <a
-              href="./assets/score-en.webp"
+              href="./assets/library-en.webp"
               data-lightbox=""
-              aria-label="View full image: Score view with annotations and drawing tools"
-              data-i18n-aria-label="local.scoreLinkLabel"
+              aria-label="View full image: Ossia score library"
+              data-i18n-aria-label="local.libraryLinkLabel"
               ><img
-                src="./assets/score-en.webp"
-                alt="Ossia browser score page showing Bach Prelude notation, hand-drawn chord markings, and drawing tools"
+                src="./assets/library-en.webp"
+                alt="Ossia local score library interface"
                 loading="lazy"
-                width="2484"
-                height="1940"
-                data-locale-image="score"
-                data-i18n-alt="local.scoreImageAlt"
+                width="2384"
+                height="1706"
+                data-locale-image="library"
+                data-i18n-alt="local.libraryImageAlt"
             /></a>
           </figure>
         </div>

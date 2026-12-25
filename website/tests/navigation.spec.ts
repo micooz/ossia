@@ -69,5 +69,141 @@ test('mobile menus show the active page and dismiss one another', async ({ page 
   await nav.getByText('下载').click();
   await expect(page.locator('.download')).toBeVisible();
   await expect(nav).toBeHidden();
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375);
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+    ),
+  ).toBe(true);
+});
+
+test('center the introduction and keep the page within the viewport', async ({ page }) => {
+  await page.goto('/');
+  for (const width of [320, 390, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expect(page.locator('.hero .actions a > svg:first-child')).toHaveCount(2);
+    await expect(page.locator('.hero .actions')).not.toContainText('→');
+    const title = page.locator('h1');
+    await expect(title).toBeVisible();
+    await expect(title).toHaveCSS('text-align', 'center');
+    const contentWidth = await page.evaluate(
+      () => document.documentElement.getBoundingClientRect().width,
+    );
+    for (const selector of ['h1', '.setup-composer', '.hero .actions']) {
+      const box = await page.locator(selector).boundingBox();
+      expect(Math.abs(box!.x + box!.width / 2 - contentWidth / 2), selector).toBeLessThan(3);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(contentWidth);
+  }
+});
+
+test('open the score and each walkthrough screenshot in both languages', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  const images = page.locator('.banner-center img, .feature-list img');
+  await expect(images).toHaveCount(6);
+  for (const lang of ['zh', 'en']) {
+    await page.setViewportSize({ width: lang === 'zh' ? 390 : 1360, height: 900 });
+    await page.locator('.language-trigger').click();
+    await page.locator('[data-language=' + lang + ']').click();
+    const sources = [
+      'agent-session-zh',
+      lang === 'zh' ? '10-agent-connected' : '10-agent-connected-en',
+      'case-import-pdf',
+      'agent-session-zh',
+      'practice-' + lang,
+      'export-' + lang,
+    ];
+    for (const [i, source] of sources.entries()) {
+      if (i)
+        await page
+          .locator('.feature-controls button')
+          .nth(i - 1)
+          .click();
+      const image = images.nth(i);
+      await image.scrollIntoViewIfNeeded();
+      await image.evaluate((img) => (img as HTMLImageElement).decode());
+      const src = await image.evaluate((img) => (img as HTMLImageElement).currentSrc);
+      expect(src).toContain(source);
+      await image.click();
+      await expect(page.locator('dialog img')).toHaveJSProperty('src', src);
+      await page.keyboard.press('Escape');
+    }
+  }
+});
+
+test('focus the current step when scrolling forward and back', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+  const steps = page.locator('.feature-list > li');
+  const stage = page.locator('.feature-stage');
+  const controls = page.locator('.feature-controls button');
+  const section = page.locator('#features');
+  const range = await section.evaluate(
+    (el) => el.clientHeight - el.firstElementChild!.clientHeight,
+  );
+  const start = (await section.evaluate((el) => el.getBoundingClientRect().top + scrollY)) - 60;
+  for (const i of [0, 1, 2, 3, 4, 3, 2, 1, 0]) {
+    const step = steps.nth(i);
+    await page.evaluate(
+      (y) => window.scrollTo({ top: y, behavior: 'instant' }),
+      start + (range * (i + 0.5)) / 5,
+    );
+    await expect(controls.nth(i)).toHaveAttribute('aria-pressed', 'true');
+    expect((await stage.boundingBox())!.y).toBeCloseTo(60, 0);
+    await expect(step.locator('a')).toBeInViewport();
+    await expect(step).toHaveClass(/is-active/);
+    await expect(step).toHaveCSS('opacity', '1');
+  }
+  // A single flick should settle on its destination without displaying each skipped step.
+  const changes = await controls.evaluateAll(
+    async (buttons, { start, range }) => {
+      const selected: number[] = [];
+      const observer = new MutationObserver(() => {
+        selected.push(
+          buttons.findIndex((button) => button.getAttribute('aria-pressed') === 'true'),
+        );
+      });
+      for (const button of buttons)
+        observer.observe(button, { attributes: true, attributeFilter: ['aria-pressed'] });
+      for (const ratio of [0.3, 0.5, 0.7, 0.9]) {
+        window.scrollTo({ top: start + range * ratio, behavior: 'instant' });
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+      }
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+      observer.disconnect();
+      return selected;
+    },
+    { start, range },
+  );
+  expect(changes).toEqual([4]);
+  await controls.first().click();
+  await expect(steps.first()).toHaveClass(/is-active/);
+  await controls.last().focus();
+  await page.keyboard.press('Enter');
+  await expect(steps.last()).toHaveClass(/is-active/);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(stage).toHaveCSS('position', 'static');
+});
+
+test('keep the active underline clear of the download background', async ({ page }) => {
+  await page.goto('/download/');
+  for (const width of [920, 1360]) {
+    await page.setViewportSize({ width, height: 850 });
+    const link = page.locator('#site-navigation [aria-current=page]');
+    const { top, bottom, center, height } = await link.evaluate((el) => {
+      const marker = getComputedStyle(el, '::after');
+      const header = el.closest('header')!.getBoundingClientRect();
+      const box = el.getBoundingClientRect();
+      const top = box.top + parseFloat(marker.top);
+      return {
+        top,
+        bottom: header.bottom - top - parseFloat(marker.height),
+        center: box.top + box.height / 2,
+        height: header.height,
+      };
+    });
+    expect(height).toBeLessThanOrEqual(64);
+    expect(top - center).toBeGreaterThan(9);
+    expect(bottom).toBeGreaterThan(6);
+  }
 });

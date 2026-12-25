@@ -1,6 +1,4 @@
 import { track } from './analytics.js';
-import coverEn from './cover-en.png';
-import coverZh from './cover-zh.png';
 import libraryEn from './library-en.webp';
 import libraryZh from './library-zh.webp';
 import scoreEn from './score-en.webp';
@@ -9,17 +7,22 @@ import agentEn from './screenshots/10-agent-connected-en.png';
 import agentZh from './screenshots/10-agent-connected.png';
 import updatesEn from './screenshots/13-update-settings-en.png';
 import updatesZh from './screenshots/13-update-settings.png';
+import exportEn from './screenshots/export-en.webp';
+import exportZh from './screenshots/export-zh.webp';
 import audioEn from './screenshots/model-audio-en.webp';
 import audioZh from './screenshots/model-audio-zh.webp';
 import omrEn from './screenshots/model-score-en.webp';
 import omrZh from './screenshots/model-score-zh.webp';
+import practiceEn from './screenshots/practice-en.webp';
+import practiceZh from './screenshots/practice-zh.webp';
 import translations from './translations.json';
 
 const localeImages = {
-  cover: { en: coverEn, zh: coverZh },
   library: { en: libraryEn, zh: libraryZh },
   score: { en: scoreEn, zh: scoreZh },
   agent: { en: agentEn, zh: agentZh },
+  practice: { en: practiceEn, zh: practiceZh },
+  export: { en: exportEn, zh: exportZh },
   updates: { en: updatesEn, zh: updatesZh },
   omr: { en: omrEn, zh: omrZh },
   audio: { en: audioEn, zh: audioZh },
@@ -227,3 +230,77 @@ document.querySelectorAll('[data-copy]').forEach((button) => {
     }, 1400);
   });
 });
+
+const features = document.querySelector('#features');
+if (features) {
+  const stage = features.querySelector('.feature-stage');
+  const steps = [...features.querySelectorAll('.feature-list > li')];
+  const controls = [...features.querySelectorAll('.feature-controls button')];
+  const motion = matchMedia(
+    '(min-width: 901px) and (min-height: 620px) and (prefers-reduced-motion: no-preference)',
+  );
+  // Keep a fast flick from starting a sequence of overlapping fades.
+  const settleMs = 150;
+  const minHoldMs = 850;
+  let pending;
+  let target = -1;
+  let lastChange = -Infinity;
+  let current = -1;
+  function select(index) {
+    clearTimeout(pending);
+    target = index;
+    if (current === index) return;
+    lastChange = performance.now();
+    current = index;
+    steps.forEach((step, i) => {
+      step.inert = i !== index;
+      step.classList.toggle('is-active', i === index);
+      controls[i].setAttribute('aria-pressed', String(i === index));
+    });
+  }
+  function sync() {
+    if (!motion.matches) return;
+    const { top, height } = features.getBoundingClientRect();
+    const range = height - stage.offsetHeight;
+    const progress = Math.max(
+      0,
+      Math.min(1, (parseFloat(getComputedStyle(stage).top) - top) / range),
+    );
+    const position = progress * steps.length;
+    const index = Math.min(steps.length - 1, Math.floor(position));
+    if (target !== index) {
+      clearTimeout(pending);
+      target = index;
+      if (current !== target) {
+        const delay = Math.max(settleMs, minHoldMs - (performance.now() - lastChange));
+        pending = setTimeout(() => select(index), delay);
+      }
+    }
+    stage.style.setProperty('--drift', (position - index - 0.5) * -24 + 'px');
+  }
+  function layout() {
+    features.classList.toggle('is-pinned', motion.matches);
+    if (motion.matches) sync();
+    else {
+      select(current);
+      stage.style.removeProperty('--drift');
+    }
+  }
+  controls.forEach((button, i) =>
+    button.addEventListener('click', () => {
+      select(i);
+      if (!motion.matches) return;
+      const range = features.offsetHeight - stage.offsetHeight;
+      const start =
+        features.getBoundingClientRect().top + scrollY - parseFloat(getComputedStyle(stage).top);
+      scrollTo({ top: start + (range * (i + 0.5)) / steps.length, behavior: 'instant' });
+      sync();
+    }),
+  );
+  features.classList.add('is-ready');
+  select(0);
+  layout();
+  motion.addEventListener('change', layout);
+  window.addEventListener('resize', sync);
+  window.addEventListener('scroll', sync, { passive: true });
+}

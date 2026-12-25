@@ -1,7 +1,19 @@
 {
+  "banner.slogan": {
+    "en": "AI-native music notation software",
+    "zh": "AI 原生乐谱制作软件"
+  },
+  "hero.bannerLinkLabel": {
+    "en": "View full image: Score view with annotations and drawing tools",
+    "zh": "查看大图：乐谱浏览与手绘标注页面"
+  },
   "hero.bannerAlt": {
-    "en": "Ossia — AI-native music notation software",
-    "zh": "Ossia — AI 原生乐谱制作软件"
+    "en": "Ossia browser score page showing Bach Prelude notation, hand-drawn chord markings, and drawing tools",
+    "zh": "Ossia 浏览器乐谱页面，展示巴赫前奏曲乐谱、手绘和弦标注与绘画工具栏"
+  },
+  "hero.eyebrow": {
+    "en": "AI-Native · Local-First · Open Source",
+    "zh": "AI 原生 · 本地优先 · 开源免费"
   },
   "hero.title": {
     "en": "Create scores through conversation.",
@@ -15,49 +27,93 @@
     "en": "Download Ossia",
     "zh": "下载 Ossia"
   },
-  "hero.try": {
-    "en": "Try online",
-    "zh": "在线体验"
-  },
-  "hero.guide": {
-    "en": "Getting started",
-    "zh": "上手指南"
+  "hero.scores": {
+    "en": "Online scores",
+    "zh": "在线乐谱"
   },
   "features.title": {
     "en": "Write, practice, and share your music",
     "zh": "写谱、练习与分享"
   },
-  "features.conversationTitle": {
-    "en": "Works with your AI agent",
-    "zh": "接入你常用的 AI Agent"
+  "features.stepsLabel": {
+    "en": "Feature highlights",
+    "zh": "功能亮点导航"
   },
-  "features.conversationDescription": {
-    "en": "Connect your AI agent in one click. Write, arrange, transpose, and proofread solo scores, ensemble scores, and individual parts for a wide range of instruments. You can also create and arrange numbered notation.",
-    "zh": "一键接入 AI Agent，用对话创作、改编、移调和校对乐谱。支持制作多种乐器的独奏谱、合奏总谱和分谱，也支持制作和改编简谱。"
+  "features.connectTitle": {
+    "en": "Connect your AI agent",
+    "zh": "连接你的 AI Agent"
   },
-  "features.refineTitle": {
-    "en": "Practice on the score",
-    "zh": "跟着乐谱练习"
+  "features.connectDescription": {
+    "en": "Detect installed AI agents and connect them in one click. Other MCP-compatible agents can also be linked through the manual setup guide.",
+    "zh": "自动检测已安装的 AI Agent，一键完成接入。其他支持 MCP 的 Agent 也可按手动接入指引快速配置。"
   },
-  "features.refineDescription": {
-    "en": "Tap a note to hear it. Select a passage, slow it down, and loop it with the metronome. Write fingerings directly on the score, compare edits, and restore previous versions.",
-    "zh": "点一下音符就能试听。框选难弹的乐句，放慢速度，跟着节拍器循环练习。你还可以直接在谱上写指法、对比改动，或恢复之前的版本。"
+  "features.connectLinkLabel": {
+    "en": "View full image: Connected AI agent in Ossia",
+    "zh": "查看大图：Ossia 中已连接的 AI Agent"
+  },
+  "features.connectAlt": {
+    "en": "Ossia agent integration panel showing a connected AI agent",
+    "zh": "Ossia Agent 接入面板，展示已连接的 AI Agent"
+  },
+  "features.writeTitle": {
+    "en": "Write and arrange through conversation",
+    "zh": "对话写谱与改编"
+  },
+  "features.import": {
+    "en": "Import",
+    "zh": "导入"
   },
   "features.importTitle": {
-    "en": "Start from what you have",
-    "zh": "从手头的素材出发"
+    "en": "Start with an existing score",
+    "zh": "从已有乐谱开始"
   },
   "features.importDescription": {
-    "en": "Import MusicXML or MIDI and extract parts from MIDI files. Enable optional services for image and PDF recognition or experimental audio transcription. Export PDF, PNG, SVG, MusicXML, MIDI, or WAV.",
-    "zh": "导入 MusicXML 或 MIDI，从 MIDI 中提取分谱。还可按需启用图片和 PDF 乐谱识别、音频转谱（实验性）。支持导出 PDF、PNG、SVG、MusicXML、MIDI 和 WAV。"
+    "en": "Give your agent a PDF or a photo of sheet music. Check the result against the original and ask for corrections. You can also start with MusicXML, MIDI, or an audio recording.",
+    "zh": "把 PDF 或乐谱照片交给 Agent，对照原谱检查并修正识别结果。也可以从 MusicXML、MIDI 文件或一段录音开始。"
   },
-  "features.libraryLinkLabel": {
-    "en": "View full image: Ossia score library",
-    "zh": "查看大图：Ossia 乐谱库"
+  "features.writeDescription": {
+    "en": "Describe a melody or ask your agent to arrange a passage for another instrument. Review the score as you go and refine it together.",
+    "zh": "描述一段旋律，或让 Agent 把某个乐段改编给另一件乐器演奏。一边看谱，一边用对话调整细节。"
   },
-  "features.libraryAlt": {
-    "en": "Ossia score library interface",
-    "zh": "Ossia 乐谱库界面"
+  "features.writeLinkLabel": {
+    "en": "View full image: Agent creating Bach BWV 846 score in conversation",
+    "zh": "查看大图：与 AI Agent 对话制作巴赫 BWV 846 乐谱"
+  },
+  "features.writeAlt": {
+    "en": "Split view showing a user asking an AI agent to create Bach’s BWV 846 score on the left and the engraved score on the right",
+    "zh": "分屏界面：左侧为用户让 AI Agent 制作巴赫 BWV 846 乐谱的对话，右侧为实时生成的乐谱"
+  },
+  "features.practiceTitle": {
+    "en": "Slow down and loop passages",
+    "zh": "放慢速度，选段循环练习"
+  },
+  "features.practiceDescription": {
+    "en": "Tap any note to hear it. Select a tricky passage, adjust the tempo, turn on the metronome, and loop it while marking fingerings directly on the score.",
+    "zh": "点一下音符即可试听。框选难弹的乐句，放慢速度并开启节拍器循环练习，还可以在谱上直接标注指法与笔记。"
+  },
+  "features.practiceLinkLabel": {
+    "en": "View full image: Tempo and loop practice controls on a score",
+    "zh": "查看大图：乐谱慢速与选段循环练习界面"
+  },
+  "features.practiceAlt": {
+    "en": "Ossia score workspace with passage selection, slowed tempo, and loop practice controls",
+    "zh": "Ossia 乐谱练习界面，展示选段循环、变速与节拍器控制"
+  },
+  "features.exportTitle": {
+    "en": "Export and share your score",
+    "zh": "导出并分享乐谱"
+  },
+  "features.exportDescription": {
+    "en": "Export print-ready PDF, PNG, SVG, MusicXML, MIDI, or WAV whenever you need, or open the score over your local network on another laptop or tablet.",
+    "zh": "随时导出出版级 PDF、PNG、SVG、MusicXML、MIDI 或 WAV；也可通过局域网在平板或另一台电脑上同步看谱与标注。"
+  },
+  "features.exportLinkLabel": {
+    "en": "View full image: Score export options in Ossia",
+    "zh": "查看大图：Ossia 乐谱导出面板"
+  },
+  "features.exportAlt": {
+    "en": "Ossia export dialog showing PDF, image, MusicXML, MIDI, and audio formats",
+    "zh": "Ossia 乐谱导出界面，支持 PDF、图片、MusicXML、MIDI 与音频格式"
   },
   "local.title": {
     "en": "Your music stays yours.",
@@ -67,13 +123,13 @@
     "en": "Your score library, source files, and complete version history live on your own device. Share scores across your local network to read, annotate, and draw in real time on another laptop or tablet.",
     "zh": "乐谱库、原始素材与完整版本历史全部保存在你的设备本地，不依赖云端。通过局域网链接，还能在电脑与平板间即时共享乐谱，手绘与标注实时同步。"
   },
-  "local.scoreLinkLabel": {
-    "en": "View full image: Score view with annotations and drawing tools",
-    "zh": "查看大图：乐谱浏览与手绘标注页面"
+  "local.libraryLinkLabel": {
+    "en": "View full image: Ossia score library",
+    "zh": "查看大图：Ossia 乐谱库"
   },
-  "local.scoreImageAlt": {
-    "en": "Ossia browser score page showing Bach Prelude notation, hand-drawn chord markings, and drawing tools",
-    "zh": "Ossia 浏览器乐谱页面，展示巴赫前奏曲乐谱、手绘和弦标注与绘画工具栏"
+  "local.libraryImageAlt": {
+    "en": "Ossia local score library interface",
+    "zh": "Ossia 本地乐谱库界面"
   },
   "download.title": {
     "en": "Download Ossia",
@@ -734,5 +790,21 @@
   "cases.harmony-analysis.prompt": {
     "en": "Analyze and mark the harmony in Bach’s Prelude in C major, BWV 846.",
     "zh": "分析并标记巴赫《C 大调前奏曲》BWV 846 的和声。"
+  },
+  "features.connect": {
+    "en": "Connect",
+    "zh": "接入"
+  },
+  "features.write": {
+    "en": "Write",
+    "zh": "写谱"
+  },
+  "features.practice": {
+    "en": "Practice",
+    "zh": "练习"
+  },
+  "features.share": {
+    "en": "Share",
+    "zh": "分享"
   }
 }
