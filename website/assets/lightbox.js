@@ -56,14 +56,10 @@ export function setupLightbox(dialog) {
       if (reducedMotion.matches || !image.animate || !image.clientWidth || !image.clientHeight)
         return;
       source.classList.add('lightbox-source');
-      animation = image.animate(
-        [
-          { transform: thumbnailTransform(), easing: 'cubic-bezier(.2,.8,.24,1)' },
-          { transform: 'scale(1.014)', offset: 0.78, easing: 'ease-out' },
-          { transform: 'none' },
-        ],
-        { duration: 480 },
-      );
+      animation = image.animate([{ transform: thumbnailTransform() }, { transform: 'none' }], {
+        duration: 400,
+        easing: 'cubic-bezier(.2,.8,.24,1)',
+      });
     });
   }
   dialog.addEventListener('cancel', (event) => {

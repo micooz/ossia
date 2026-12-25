@@ -311,8 +311,20 @@ test('zoom from the selected thumbnail and restore focus on dismissal', async ({
   await page.keyboard.press('Enter');
   const dialog = page.locator('.lightbox');
   await expect(dialog).toBeVisible();
-  const opening = await dialog.locator('img').evaluate((img) => img.getAnimations().length);
-  expect(opening).toBe(1);
+  const widths = await dialog.locator('img').evaluate((img) => {
+    const [opening] = img.getAnimations();
+    if (!opening?.effect) throw new Error('Expected the opening animation');
+    opening.pause();
+    const duration = Number(opening.effect.getTiming().duration);
+    const samples = [0, 0.25, 0.5, 0.78, 0.9, 0.95, 1].map((fraction) => {
+      opening.currentTime = duration * fraction;
+      return img.getBoundingClientRect().width;
+    });
+    opening.finish();
+    return samples;
+  });
+  expect(widths[0]).toBeLessThan(widths.at(-1)!);
+  expect(widths).toEqual([...widths].sort((a, b) => a - b));
   const closeButton = dialog.getByRole('button');
   await expect(dialog).toBeFocused();
   await expect(closeButton).toHaveCSS('outline-style', 'none');
