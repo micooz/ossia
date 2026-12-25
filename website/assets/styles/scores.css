@@ -13,6 +13,10 @@ html[lang='en'] .catalog span[lang='zh'] {
   margin-bottom: clamp(1.5rem, 2.5vw, 2rem);
 }
 
+.catalog-hero > div {
+  container-type: inline-size;
+}
+
 .catalog h1 {
   max-width: none;
   font-size: clamp(2.35rem, 4.4vw, 3.75rem);
@@ -193,11 +197,11 @@ html[lang='en'] .catalog span[lang='zh'] {
   color: var(--amber-ink);
 }
 
-@media (max-width: 820px) {
+@container (max-width: 32rem) {
   .catalog-features {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.7rem 1rem;
+    grid-template-columns: repeat(2, max-content);
+    gap: 0.7rem 1.5rem;
   }
 }
 

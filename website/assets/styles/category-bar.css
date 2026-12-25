@@ -55,8 +55,7 @@
 
 @media (max-width: 820px) {
   .category-bar {
-    justify-content: space-between;
-    gap: 0.45rem;
+    gap: clamp(0.45rem, 8vw - 1.1rem, 1.5rem);
   }
 
   .category-bar :is(button, label) {
