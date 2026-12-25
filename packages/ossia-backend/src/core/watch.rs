@@ -3,6 +3,7 @@ use notify::{RecursiveMode, Watcher};
 use serde_json::json;
 use std::{
     collections::HashMap,
+    fs, io,
     path::Path,
     time::{Duration, Instant},
 };
@@ -12,25 +13,35 @@ impl Runtime {
         let (sender, mut receiver) = tokio::sync::mpsc::unbounded_channel();
         let root = self.library.home().join("documents");
         std::fs::create_dir_all(&root).map_err(storage)?;
-        let native = self.start_native_watcher(&root, sender.clone())?;
-        // Native event streams may lose changes; a content poll also detects same-timestamp saves
-        // and rename/recreation.
-        let mut polling = notify::PollWatcher::new(
-            move |event| {
-                let _ = sender.send(event);
-            },
-            notify::Config::default()
-                .with_poll_interval(Duration::from_secs(1))
-                .with_compare_contents(true),
-        )
-        .map_err(storage)?;
-        polling
-            .watch(&root, RecursiveMode::Recursive)
-            .map_err(storage)?;
-        let _native = native;
+        let _native = self.start_native_watcher(&root, sender.clone())?;
+        // Keep polling even with native events: saves can be missed or preserve timestamps.
+        let mut poll = tokio::time::interval(Duration::from_secs(1));
+        poll.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
+        let mut previous: Option<SourceScan> = None;
         let mut saves: HashMap<DocumentId, Instant> = HashMap::new();
         loop {
             tokio::select! {
+                _ = poll.tick() => {
+                    let root = root.clone();
+                    match tokio::task::spawn_blocking(move || scan_sources(&root)).await.map_err(storage)? {
+                        Ok(current) => {
+                            if let Some(mut old) = previous.take() {
+                                let now = Instant::now();
+                                for (id, hash) in &current {
+                                    if old.remove(id).as_ref() != Some(hash) {
+                                        saves.insert(*id, now);
+                                    }
+                                }
+                                saves.extend(old.into_keys().map(|id| (id, now)));
+                            }
+                            previous = Some(current);
+                        }
+                        Err(error) => {
+                            crate::diagnostics::event("warn", "watch.error", json!({"phase":"poll"}));
+                            self.emit("watch-error", None, None, json!({"message": error.to_string()}));
+                        }
+                    }
+                }
                 event = receiver.recv() => {
                     if let Some(event) = event {
                         match event {
@@ -174,11 +185,38 @@ impl Runtime {
 
 fn watched_document(root: &Path, path: &Path) -> Option<DocumentId> {
     let relative = path.strip_prefix(root).ok()?;
-    relative
-        .components()
-        .next()?
-        .as_os_str()
-        .to_str()?
-        .parse()
-        .ok()
+    let mut parts = relative.components();
+    let id = parts.next()?.as_os_str().to_str()?.parse().ok()?;
+    let rest = parts.as_path();
+    (rest.as_os_str().is_empty() || rest == Path::new("score.ly")).then_some(id)
 }
+
+type SourceScan = HashMap<DocumentId, std::result::Result<ContentHash, io::ErrorKind>>;
+
+// Imported originals can be hundreds of MB. Never walk their directories or hash them.
+fn scan_sources(root: &Path) -> io::Result<SourceScan> {
+    let mut sources = HashMap::new();
+    for entry in fs::read_dir(root)? {
+        let entry = entry?;
+        let Some(id) = watched_document(root, &entry.path()) else {
+            continue;
+        };
+        if !entry.file_type()?.is_dir() {
+            continue;
+        }
+        let path = entry.path().join("score.ly");
+        // Track unreadable and missing sources independently so one cannot mask other edits.
+        let hash = fs::symlink_metadata(&path).and_then(|meta| {
+            if !meta.is_file() {
+                return Err(io::ErrorKind::InvalidInput.into());
+            }
+            fs::read(&path).map(|bytes| ContentHash::of(&bytes))
+        });
+        sources.insert(id, hash.map_err(|error| error.kind()));
+    }
+    Ok(sources)
+}
+
+#[cfg(test)]
+#[path = "../../tests/core/watch.rs"]
+mod tests;
