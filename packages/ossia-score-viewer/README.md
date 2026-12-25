@@ -32,9 +32,10 @@ Pass a back link as `navigation`, an array of entries with `slug`, bilingual
 The QR code shares the current page without its query or fragment.
 
 The viewer shares the editor toolbar, help, appearance settings and export
-preview. Visitors can inspect the published sounds and export formats.
-Drawing, annotation, version changes, sound edits and file export are
-disabled. The full-page stylesheet sets document sizing, theme and scrolling.
+preview. Visitors can adjust export settings in memory and preview local
+drawings. Closing the dialog clears the PDF password. Annotation, version
+changes, sound edits and file export are disabled. The full-page stylesheet
+sets document sizing, theme and scrolling.
 Shortcuts apply to the current document. Use one full-page viewer per document.
 
 The browser remembers speed and volume by slug. View position and loop

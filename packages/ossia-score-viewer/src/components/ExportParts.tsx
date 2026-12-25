@@ -88,7 +88,6 @@ export function ExportHeader({ disabled, onClose }: { disabled: boolean; onClose
   );
 }
 
-/** Omit updateSettings when these settings are for display only. */
 export function ExportPngFields({
   width,
   pngQuality,
@@ -96,7 +95,7 @@ export function ExportPngFields({
 }: {
   width: number;
   pngQuality: number;
-  updateSettings?: (changes: { width: number } | { pngQuality: number }) => void;
+  updateSettings: (changes: { width: number } | { pngQuality: number }) => void;
 }) {
   const { t } = useI18n();
   return (
@@ -106,14 +105,13 @@ export function ExportPngFields({
         <input
           className="ui-input"
           data-slot="input"
-          disabled={!updateSettings}
           id="export-width"
           type="number"
           min={1}
           max={4096}
           step={1}
           value={width}
-          onChange={(event) => updateSettings?.({ width: Number(event.target.value) })}
+          onChange={(event) => updateSettings({ width: Number(event.target.value) })}
         />
       </label>
       <div className="export-field">
@@ -123,14 +121,13 @@ export function ExportPngFields({
         <div className="export-quality-slider">
           <span className="export-quality-disabled" aria-hidden="true" />
           <Slider
-            disabled={!updateSettings}
             id="export-quality"
             aria-label={t('pngQuality')}
             min={PNG_QUALITY_MIN}
             max={PNG_QUALITY_MAX}
             step={1}
             value={[pngQuality]}
-            onValueChange={([value]) => updateSettings?.({ pngQuality: value ?? PNG_QUALITY_MIN })}
+            onValueChange={([value]) => updateSettings({ pngQuality: value ?? PNG_QUALITY_MIN })}
           />
         </div>
       </div>

@@ -166,6 +166,8 @@ function Player({
       <PublishedHeader
         {...controls}
         score={score}
+        strokes={controller.drawing.strokes}
+        systems={playback.timeline?.systems}
         parts={playback.timeline?.parts ?? (playback.phase === 'loading' ? null : [])}
         onError={onError}
       >

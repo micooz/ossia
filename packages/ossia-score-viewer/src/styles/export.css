@@ -438,13 +438,6 @@
   background: var(--accent);
   filter: brightness(0.94);
 }
-.export-readonly .export-check,
-.export-readonly .ui-slider-thumb {
-  cursor: not-allowed;
-}
-.export-readonly .ui-slider {
-  opacity: 0.55;
-}
 .export-readonly .export-dialog-footer {
   flex-wrap: wrap;
   gap: 0.5rem 1rem;

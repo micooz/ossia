@@ -97,6 +97,52 @@ test('audition, loop both staves and restore the practice session on a direct li
   await page.keyboard.press('Escape');
 });
 
+test('try export settings without submitting or saving a password', async ({ page }) => {
+  page.on('download', (download) => invalid.push(download.suggestedFilename()));
+  await page.goto(score);
+  await page.locator('.topbar-export').click();
+  const dialog = page.getByRole('dialog');
+  const choose = (name: string) =>
+    dialog.locator('.export-format').filter({ hasText: name }).click();
+  const file = dialog.getByLabel('文件名');
+  await file.fill('练习曲');
+  await file.press('Enter');
+  await expect(dialog).toBeVisible();
+  const password = dialog.getByLabel('PDF 密码');
+  await password.fill('preview');
+  await dialog.getByRole('button', { name: '显示密码' }).click();
+  await expect(password).toHaveAttribute('type', 'text');
+  await dialog.getByLabel('导出指定页面').click();
+  await expect(dialog.getByLabel('起始页')).toHaveValue('1');
+  await expect(dialog.getByLabel('结束页')).toHaveValue('1');
+  await dialog.getByLabel('包含绘画').click();
+  await choose('PNG');
+  await expect(file).toHaveValue('练习曲');
+  await expect(dialog.getByLabel('包含绘画')).not.toBeChecked();
+  await dialog.getByLabel('像素宽度').fill('1024');
+  const quality = dialog.getByRole('slider');
+  await quality.press('ArrowLeft');
+  await expect(quality).toHaveAttribute('aria-valuenow', '89');
+  await dialog.getByLabel('透明背景').click();
+  await choose('MIDI');
+  await dialog.getByLabel('展开反复记号').click();
+  await dialog.getByLabel('导出指定小节').click();
+  await expect(dialog.getByLabel('结束小节')).toHaveValue('8');
+  await dialog.getByLabel('起始小节').fill('2');
+  await choose('WAV');
+  await expect(dialog.getByLabel('起始小节')).toHaveValue('2');
+  await choose('PNG');
+  await expect(dialog.getByLabel('像素宽度')).toHaveValue('1024');
+  await expect(dialog.getByLabel('透明背景')).toBeChecked();
+  await expect(dialog.locator('.export-submit')).toBeDisabled();
+  await page.keyboard.press('Escape');
+  await expect(dialog).not.toBeVisible();
+  await page.locator('.topbar-export').click();
+  await choose('PDF');
+  await expect(password).toHaveValue('');
+  await expect(password).toHaveAttribute('type', 'password');
+});
+
 test('preview desktop tools without enabling writes or downloads', async ({ page }) => {
   await page.goto(score);
   await page.locator('.score-title-trigger').click();
@@ -133,7 +179,7 @@ test('preview desktop tools without enabling writes or downloads', async ({ page
       .filter({ hasText: new RegExp(format, 'i') })
       .click();
     await expect(dialog.locator('.export-settings')).toHaveAttribute('data-format', format);
-    await expect(dialog.locator('.export-settings input:enabled')).toHaveCount(0);
+    await expect(dialog.locator('.export-settings :disabled')).toHaveCount(0);
     await expect(dialog.locator('.export-submit')).toBeDisabled();
   }
   await page.keyboard.press('Escape');
@@ -225,6 +271,15 @@ test('draw, restore and erase local strokes', async ({ page }) => {
   await page.mouse.up();
   await expect(layer.locator('polyline')).toHaveAttribute('stroke', '#ff3b30');
   await page.reload();
+  await expect(layer.locator('polyline')).toHaveAttribute('stroke', '#ff3b30');
+  await page.locator('.topbar-export').click();
+  const dialog = page.getByRole('dialog');
+  const ink = dialog.locator('.score-freehand-layer polyline');
+  await expect(ink).toHaveAttribute('stroke', '#ff3b30');
+  await dialog.getByLabel('包含绘画').click();
+  await expect(ink).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(dialog).not.toBeVisible();
   await expect(layer.locator('polyline')).toHaveAttribute('stroke', '#ff3b30');
   await page.keyboard.press('r');
   await expect(page.getByRole('button', { name: '橡皮擦', exact: true })).toHaveAttribute(

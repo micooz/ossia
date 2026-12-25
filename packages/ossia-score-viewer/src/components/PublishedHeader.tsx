@@ -1,6 +1,11 @@
 import { useState, type ReactNode } from 'react';
 
-import type { PlaybackPart, UiLanguage } from '../generated/protocol.ts';
+import type {
+  DrawingStroke,
+  PlaybackPart,
+  ScorePlayback,
+  UiLanguage,
+} from '../generated/protocol.ts';
 import { useI18n } from '../i18n.tsx';
 import type { ViewerScore } from '../source.ts';
 import { ExportPreview } from './ExportPreview.tsx';
@@ -28,11 +33,15 @@ export function PublishedHeader({
   downloadHref = 'https://ossia.apporz.com/download/',
   onLanguageChange,
   parts,
+  strokes,
+  systems,
   onError,
 }: PublishedControls & {
   score: ViewerScore;
   children: ReactNode;
   parts: PlaybackPart[] | null;
+  strokes: DrawingStroke[];
+  systems?: ScorePlayback['systems'];
   onError: (error: unknown) => void;
   onLanguageChange: (language: UiLanguage) => void;
 }) {
@@ -109,6 +118,12 @@ export function PublishedHeader({
       <ExportPreview
         score={score}
         open={exportOpen}
+        strokes={strokes}
+        maxMeasure={
+          exportOpen
+            ? systems?.reduce((last, system) => Math.max(last, system.measureEnd), 0)
+            : undefined
+        }
         onClose={() => setExportOpen(false)}
         downloadHref={downloadHref}
       />
