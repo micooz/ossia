@@ -3,9 +3,8 @@ use crate::{SourceMap, TokenKind};
 use ossia_types::{LocationCapability, SourceSpan};
 use std::collections::{BTreeMap, HashMap, HashSet};
 
-// The Ossia converter emits one named Voice expression per measure and uses an explicit
-// staff-level bar after each parallel group. Refuse other structures rather than
-// inferring a measure timeline from an arbitrary sequence of contexts.
+// Converted measures have an explicit staff-level bar after the parallel
+// music and directions branches. MusicXML can leave a single voice unnamed.
 pub(super) fn voices(
     source: &str,
     syntax: &Syntax,
@@ -55,7 +54,9 @@ pub(super) fn voices(
     let mut stack: Vec<usize> = Vec::new();
     let mut timing_only = Vec::new();
     let mut has_skip = false;
-    let mut metadata_voices = Vec::new();
+    // The scan only moves forward. Keep the end of the current directions
+    // expression instead of searching all preceding bars for every markup.
+    let mut directions_end = 0;
     let mut repeats = Vec::new();
     let mut position = open + 1;
     while position < end - 1 {
@@ -91,6 +92,22 @@ pub(super) fn voices(
                 used.clear();
             }
             repeats.pop();
+        }
+        // A braced markup in a directions voice is display data. Its
+        // commands and quoted meter lists do not advance the music cursor.
+        if position < directions_end && t[position].command() == Some("markup") {
+            let mut body = position + 1;
+            while matches!(t.get(body)?.command(), Some("vcenter" | "line" | "concat")) {
+                body += 1;
+            }
+            if t.get(body)?.raw == "{" {
+                let close = syntax.close[body]?;
+                if close >= directions_end {
+                    return None;
+                }
+                position = close + 1;
+                continue;
+            }
         }
         if unsupported_token(&t[position]) {
             return None;
@@ -131,28 +148,39 @@ pub(super) fn voices(
         {
             let body = syntax.context_body(position, end)?;
             let (_, limit) = syntax.expression(body, end)?;
-            metadata_voices.push(body..limit);
+            directions_end = directions_end.max(limit);
         }
-        if t[position].command() == Some("context")
+        let named = t[position].command() == Some("context")
             && t.get(position + 1)
                 .is_some_and(|x| matches!(x.raw.as_str(), "Voice" | "DrumVoice"))
-            && t.get(position + 2).is_some_and(|x| x.raw == "=")
-        {
-            let label = t.get(position + 3)?.raw.trim_matches('"');
-            let body = syntax.context_body(position, end)?;
+            && t.get(position + 2).is_some_and(|x| x.raw == "=");
+        let anonymous = t[position].raw == "{"
+            && syntax.depth[position] == base + repeats.len() + 1
+            && anonymous_music(syntax, position);
+        if named || anonymous {
+            let (label, body) = if named {
+                let label = t.get(position + 3)?.raw.trim_matches('"');
+                let body = syntax.context_body(position, end)?;
+                // A directions voice can be shared across bars for pedal events.
+                if label
+                    .strip_prefix("ossia-directions-")
+                    .is_some_and(|id| id.parse::<usize>().is_ok())
+                {
+                    let (_, limit) = syntax.expression(body, end)?;
+                    directions_end = directions_end.max(limit);
+                    position = body;
+                    continue;
+                }
+                if !label.starts_with("ossia-voice-") {
+                    return None;
+                }
+                (label, body)
+            } else {
+                ("implicit", position)
+            };
             let (brace, limit) = syntax.expression(body, end)?;
             if brace != body || t[brace].raw != "{" {
                 return None;
-            }
-            // The converter reuses a directions voice across bars for pedal
-            // events. Scan its contents like an anonymous metadata voice.
-            if label
-                .strip_prefix("ossia-directions-")
-                .is_some_and(|id| id.parse::<usize>().is_ok())
-            {
-                metadata_voices.push(body..limit);
-                position = body;
-                continue;
             }
             let parent = *stack.last()?;
             if let Some(previous) = context_parent {
@@ -161,7 +189,7 @@ pub(super) fn voices(
                 }
             }
             context_parent = Some(parent);
-            if !label.starts_with("ossia-voice-") || !used.insert(label.to_owned()) {
+            if !used.insert(label.to_owned()) {
                 return None;
             }
             if t[brace + 1..limit - 1].iter().any(|token| {
@@ -192,9 +220,7 @@ pub(super) fn voices(
             continue;
         }
         if t[position].kind == TokenKind::ChordO
-            && metadata_voices
-                .iter()
-                .any(|range| range.contains(&position))
+            && position < directions_end
             && t.get(position + 1)
                 .is_some_and(|next| next.kind == TokenKind::ChordC)
         {
@@ -208,10 +234,7 @@ pub(super) fn voices(
             return None;
         }
         if t[position].kind == TokenKind::Skip || t[position].command() == Some("skip") {
-            if !metadata_voices
-                .iter()
-                .any(|range| range.contains(&position))
-            {
+            if position >= directions_end {
                 return None;
             }
             has_skip = true;
@@ -255,6 +278,34 @@ pub(super) fn voices(
             .collect(),
         timing_only,
     ))
+}
+
+// Accept only a single sequential music branch followed by a directions
+// voice. The main scan still checks that the latter contains no notes.
+fn anonymous_music(syntax: &Syntax, open: usize) -> bool {
+    let t = &syntax.tokens;
+    if t[open - 1].raw != "<<" {
+        return false;
+    }
+    let Some(close) = syntax.close[open] else {
+        return false;
+    };
+    let next = close + 1;
+    t.get(next).and_then(crate::Token::command) == Some("new")
+        && t.get(next + 1).is_some_and(|v| v.raw == "Voice")
+        && t.get(next + 2).is_some_and(|v| v.raw == "{")
+        && syntax.close[next + 2].is_some_and(|end| Some(end + 1) == syntax.close[open - 1])
+        && !t[open + 1..close].iter().any(|v| {
+            v.kind == TokenKind::Bar
+                || v.raw == "<<"
+                || matches!(v.command(), Some("context" | "new"))
+        })
+        && t[open + 1..close].iter().any(|v| {
+            matches!(
+                v.kind,
+                TokenKind::Note | TokenKind::Drum | TokenKind::Rest | TokenKind::Skip
+            )
+        })
 }
 
 // Keep a logical voice intact for pitch analysis, ties and playback. Only

@@ -222,3 +222,40 @@ fn persistent_directions_keep_the_written_measures_and_voice_selection() {
         assert!(build_index(&invalid).measure_count().is_err(), "{invalid}");
     }
 }
+
+#[test]
+fn implicit_measures_keep_directions_out_of_music_selections() {
+    let source = r#"\score { \new Staff {
+      << { \once \hideNotes c'4 s4 e'2 } \new Voice { \time 4/4 } >> \bar "|"
+      << { <f' a'>2 r2 } \new Voice { \mark \markup \line { "B" } } >> \bar "|."
+    } }"#;
+    assert_eq!(selected(source, 0, 1), [r"\once \hideNotes c'4 s4 e'2"]);
+    assert_eq!(selected(source, 0, 2), ["<f' a'>2 r2"]);
+    let analysis = analyze_source(source);
+    assert!(analysis.reasons.is_empty(), "{:?}", analysis.reasons);
+    assert_eq!(analysis.events.len(), 3);
+    assert_eq!(analysis.events[0].pitches, [60]);
+    assert_eq!(analysis.events[1].pitches, [64]);
+    assert_eq!(analysis.events[2].pitches, [65, 69]);
+    assert_eq!(analysis.events[2].measure, Some(2));
+}
+
+#[test]
+fn implicit_measures_require_one_unambiguous_music_branch_and_a_bar() {
+    let source = r#"\score { \new Staff { << { c'1 } \new Voice { \time 4/4 } >> \bar "|" } }"#;
+    for ambiguous in [
+        source.replace(r"\time 4/4", "e'1"),
+        source.replace(r"\time 4/4", r"\unknown"),
+        source.replace("c'1", r"\unknown c'1"),
+        source.replace("c'1", r"<< { c'1 } { d'1 } >>"),
+        source.replace("c'1", r#"c'2 \bar "|" d'2"#),
+        source.replace("c'1", "c'1 | d'1"),
+        source.replace("c'1", r"c'1 } { d'1"),
+        source.replace(r#"\bar "|""#, ""),
+    ] {
+        assert!(
+            build_index(&ambiguous).measure_count().is_err(),
+            "{ambiguous}"
+        );
+    }
+}

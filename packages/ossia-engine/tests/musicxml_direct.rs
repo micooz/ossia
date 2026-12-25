@@ -137,3 +137,46 @@ fn notation_counts_exclude_rests_and_do_not_sum_measures_across_parts() {
     let summary = preflight(xml, &crate::RunContext::default()).unwrap();
     assert_eq!((summary.parts, summary.measures, summary.notes), (2, 2, 2));
 }
+
+#[test]
+fn anonymous_musicxml_notes_are_editable_apart_from_staff_directions() {
+    let alternate = r#"<score-partwise><part-list><score-part id="P"><part-name>Solo</part-name></score-part></part-list>
+      <part id="P"><measure number="1"><attributes><divisions>1</divisions>
+        <key><fifths>0</fifths></key><time><beats>4</beats><beat-type>4</beat-type>
+        <interchangeable><time-relation>equals</time-relation>
+        <beats>3</beats><beat-type>4</beat-type><beats>2</beats><beat-type>8</beat-type>
+        </interchangeable></time></attributes>
+        <note><pitch><step>D</step><octave>4</octave></pitch><duration>4</duration><type>whole</type></note>
+      </measure><measure number="2">
+        <note><pitch><step>F</step><octave>4</octave></pitch><duration>4</duration><type>whole</type></note>
+      </measure></part></score-partwise>"#;
+    let hidden = include_str!("../../ossia-musicxml2ly/tests/fixtures/34e-No-Spacing.musicxml");
+    for (xml, notes) in [(hidden, &["a''"][..]), (alternate, &["d'", "f'"][..])] {
+        let source = ossia_musicxml2ly::convert(xml, Default::default()).unwrap();
+        let index = ossia_score::build_index(&source);
+        assert_eq!(index.measure_count(), Ok(notes.len() as u32), "{source}");
+        assert_eq!(index.voices.len(), 1);
+        for (i, note) in notes.iter().enumerate() {
+            let locator = ossia_types::Locator {
+                staff_index: 0,
+                voice: None,
+                measure_start: i as u32 + 1,
+                measure_end: i as u32 + 1,
+            };
+            let selection = ossia_score::measure_selection(&index, &locator).unwrap();
+            assert_eq!(selection.spans.len(), 1);
+            let span = selection.spans[0];
+            let music = &source[span.byte_start..span.byte_end];
+            assert!(music.contains(note) && !music.contains(r"\time"), "{music}");
+            let mut edited = source.clone();
+            edited.replace_range(span.byte_start..span.byte_end, &music.replace(note, "e'"));
+            let updated = ossia_score::build_index(&edited);
+            assert_eq!(updated.measure_count(), index.measure_count());
+            assert_eq!(updated.voices[0].name, index.voices[0].name);
+            assert_eq!(
+                edited.matches(r"\time").count(),
+                source.matches(r"\time").count()
+            );
+        }
+    }
+}
