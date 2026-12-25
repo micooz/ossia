@@ -316,3 +316,17 @@ test('audits printed columns even if attacks have merged or are missing', () => 
   );
   assert.equal(report.located, 3);
 });
+
+test('reports projected playheads that leave the SVG page', () => {
+  const { geometry, playback } = fixture();
+  geometry.pages[0].viewBox = { x0: 0, x1: 40, y0: 0, y1: 60 };
+  playback.columns = [
+    { startSeconds: 0, elementId: 'a', x: 40 },
+    { startSeconds: 1, elementId: 'b', x: 41 },
+  ];
+  const report = auditPlayback(playback, geometry);
+  assert.deepEqual(
+    report.issues.map(({ kind, time }) => [kind, time]),
+    [['outside-page', 1]],
+  );
+});

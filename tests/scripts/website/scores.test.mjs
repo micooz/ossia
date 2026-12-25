@@ -107,7 +107,7 @@ test('each published playhead visits ordered, locatable columns across repeats',
     const report = auditPlayback(playback, read('geometry.json'));
     assert.equal(report.located, playback.columns.length, slug);
     assert.deepEqual(
-      report.issues.filter((issue) => issue.kind === 'backward'),
+      report.issues.filter((issue) => issue.kind === 'backward' || issue.kind === 'outside-page'),
       [],
       slug,
     );

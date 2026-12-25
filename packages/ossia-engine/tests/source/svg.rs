@@ -74,3 +74,17 @@ fn interactive_rest_metadata_preserves_start_and_duration() {
     assert!(normalized.contains(r#"data-ossia-timing="5,1,1,1""#));
     assert!(!normalized.contains("data-ossia-note="));
 }
+
+#[test]
+fn overfull_staff_expands_the_svg_without_rescaling_its_coordinates() {
+    let original = "\\score { { c'1 } }";
+    let derived = source::derive(original, RenderFormat::Svg, true).unwrap();
+    let normalize = source::svg_normalizer(&derived, original);
+    let svg = r#"<svg width="200mm" height="300mm" viewBox="0 0 100 150"><g transform="translate(10, 5)"><line x1="0" x2="120" y1="0" y2="0"/><line x1="0" x2="120" y1="1" y2="1"/><line x1="0" x2="120" y1="2" y2="2"/></g></svg>"#;
+    let normal = svg.replace("120", "80");
+    assert_eq!(normalize(&normal).unwrap(), normal);
+    let wide = normalize(svg).unwrap();
+    assert!(wide.contains(r#"viewBox="0 0 131 150""#), "{wide}");
+    assert!(wide.contains(r#"width="262mm""#));
+    assert_eq!(normalize(&wide).unwrap(), wide);
+}

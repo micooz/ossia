@@ -18,6 +18,7 @@ pub(crate) fn svg_normalizer<'a>(
             events::{BytesStart, Event},
             Reader, Writer,
         };
+        let mut overflow = ossia_score::overfull_page(&input, &derived_map);
         let mut reader = Reader::from_str(&input);
         let mut writer = Writer::new(Vec::new());
         loop {
@@ -114,6 +115,11 @@ pub(crate) fn svg_normalizer<'a>(
                         }
                         attrs.push((key, value));
                     }
+                    if e.name().as_ref() == "svg" {
+                        if let Some((paper, bounds)) = overflow.take() {
+                            expand_page(&mut attrs, paper, bounds);
+                        }
+                    }
                     for (key, value) in &attrs {
                         node.push_attribute((key.as_str(), value.as_str()));
                     }
@@ -131,6 +137,33 @@ pub(crate) fn svg_normalizer<'a>(
         }
         String::from_utf8(writer.into_inner())
             .map_err(|_| AppError::new(ErrorCode::InvalidEncoding, "SVG is not UTF-8"))
+    }
+}
+
+// Preserve the physical scale of LilyPond's millimeter-sized paper as
+// well as the coordinates shared by the page, hits and playhead.
+fn expand_page(
+    attrs: &mut [(String, String)],
+    paper: ossia_score::BBox,
+    bounds: ossia_score::BBox,
+) {
+    let width = bounds.x1 - bounds.x0;
+    let height = bounds.y1 - bounds.y0;
+    for (key, value) in attrs {
+        let scale = match key.as_str() {
+            "viewBox" => {
+                *value = format!("{} {} {width} {height}", bounds.x0, bounds.y0);
+                continue;
+            }
+            "width" => width / (paper.x1 - paper.x0),
+            "height" => height / (paper.y1 - paper.y0),
+            _ => continue,
+        };
+        if scale != 1. {
+            if let Some(mm) = value.strip_suffix("mm").and_then(|v| v.parse::<f64>().ok()) {
+                *value = format!("{}mm", mm * scale);
+            }
+        }
     }
 }
 

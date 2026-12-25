@@ -56,6 +56,7 @@ export function auditPlayback(playback, geometry) {
       });
   }
   const trace = [];
+  const boxes = new Map(geometry.pages.map((page) => [page.page, page.viewBox]));
   const elements = new Map();
   const links = new Map();
   const tieIds = new Set();
@@ -106,6 +107,16 @@ export function auditPlayback(playback, geometry) {
         voice: group?.voice,
       });
       continue;
+    }
+    const box = boxes.get(position.span.page);
+    if (
+      box &&
+      (position.x < box.x0 ||
+        position.x > box.x1 ||
+        position.span.y0 < box.y0 ||
+        position.span.y1 > box.y1)
+    ) {
+      issues.push({ kind: 'outside-page', time, page: position.span.page, x: position.x });
     }
     located++;
     const current = {

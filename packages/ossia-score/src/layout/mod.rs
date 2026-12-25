@@ -13,6 +13,42 @@ pub use svg::{path_bbox, BBox, EngravedNote, EngravedTiming, SourceAnchor, SvgEl
 use systems::systems;
 pub use systems::{StaffGeometry, SystemGeometry};
 
+/// Original and expanded page rectangles when LilyPond prints an overfull
+/// system outside the paper. Leave unsupported drawings and normal pages alone.
+pub fn overfull_page(svg: &str, map: &SourceMap<'_>) -> Option<(BBox, BBox)> {
+    let page = read_svg(svg, map).ok()?;
+    let paper = page.view_box;
+    // Only a protruding staff rule warrants widening a page. Decorations
+    // and text can deliberately extend into the bleed.
+    let overflows = page.elements.iter().any(|e| {
+        let b = e.bbox;
+        e.kind == "line"
+            && b.y0 == b.y1
+            && b.x1 - b.x0 > 5.
+            && (!paper.contains(b.x0, b.y0) || !paper.contains(b.x1, b.y1))
+    });
+    if !overflows {
+        return None;
+    }
+    let mut bounds = paper;
+    for e in &page.elements {
+        let b = e.bbox;
+        if b.x0 < paper.x0 {
+            bounds.x0 = bounds.x0.min(b.x0 - 1.);
+        }
+        if b.x1 > paper.x1 {
+            bounds.x1 = bounds.x1.max(b.x1 + 1.);
+        }
+        if b.y0 < paper.y0 {
+            bounds.y0 = bounds.y0.min(b.y0 - 1.);
+        }
+        if b.y1 > paper.y1 {
+            bounds.y1 = bounds.y1.max(b.y1 + 1.);
+        }
+    }
+    Some((paper, bounds))
+}
+
 pub struct SvgPage<'a> {
     pub page: u32,
     pub svg: &'a str,
