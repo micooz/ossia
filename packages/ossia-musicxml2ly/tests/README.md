@@ -173,5 +173,14 @@ beam and tuplet, notehead positions on both staves, and playback against the
 MusicXML timeline. The lyric checks count syllables and visible extenders in
 `61b`, `61f` and `61k`, and verify syllable positions across bars in `61k`.
 
-[lilypond-tests]: https://lilypond.org/doc/v2.26/input/regression/musicxml/collated-files.html
+[Notation and playback checks](semantic_cases.py) verify the six alternate
+meter relations in `11i`, the endpoints of the cross-voice, enharmonic and
+arpeggio ties and the laissez-vibrer mark in `33k`, and hidden notes in
+[`34e`](fixtures/34e-No-Spacing.musicxml). The latter comes from
+[LilyPond's MusicXML regression suite](https://gitlab.com/lilypond/lilypond/-/blob/82dc1f58c4f2bebc46ecf61564984ea4fa9f5f5d/input/regression/musicxml/34e-No-Spacing.xml)
+under its [MIT license](fixtures/34e-No-Spacing.LICENSE). Variants compare
+spacing, mixed-visibility chords and playback with both graphic and sounding
+ties. The MIDI checks derive attacks and durations from the input XML.
+
+[lilypond-tests]: https://lilypond.org/doc/v2.27/input/regression/musicxml/collated-files.html
 [suite]: https://github.com/w3c-cg/musicxmlTestSuite/tree/0618bdee1bfcb965ffdd9f4e52271c909d744fd1

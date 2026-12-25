@@ -2259,6 +2259,24 @@ impl<'p, 'a, 'x> MeasureParser<'p, 'a, 'x> {
             && element.get("print-spacing") == Some("no")
             && element.get("print-dot") != Some("yes")
             && element.get("print-lyric") != Some("yes");
+        for tied in element
+            .find_all("notations")
+            .flat_map(|n| n.find_all("tied"))
+        {
+            let number = || tied.get("number").unwrap_or("1").to_owned();
+            let written = &mut note.written_ties;
+            match tied.get("type") {
+                Some("start") => written.start = Some(number()),
+                Some("stop") => written.stop = Some(number()),
+                Some("continue") => {
+                    written.stop = Some(number());
+                    written.start = Some(number());
+                }
+                Some("let-ring") => written.ring = true,
+                _ => continue,
+            }
+            written.placement = tie_placement(tied).or(written.placement);
+        }
         if let Some(volume) = general.volume {
             note.set_volume(Some(volume));
         }
@@ -4181,6 +4199,17 @@ pub(super) fn beams_of(written: &[&Xml]) -> Result<Beams> {
     Ok(beams)
 }
 
+fn tie_placement(tied: &Xml) -> Option<Placement> {
+    match tied.get("placement") {
+        Some(placement) => Placement::from_name(placement),
+        None => match tied.get("orientation") {
+            Some("over") => Some(Placement::Above),
+            Some("under") => Some(Placement::Below),
+            _ => None,
+        },
+    }
+}
+
 /// music21's `xmlToTie`.
 pub(super) fn tie_of(note: &Xml) -> Option<Tie> {
     let types: Vec<&str> = note
@@ -4204,14 +4233,7 @@ pub(super) fn tie_of(note: &Xml) -> Option<Tie> {
         {
             tie.set_style(style);
         }
-        match first.get("placement") {
-            Some(placement) => tie.set_placement(Placement::from_name(placement)),
-            None => match first.get("orientation") {
-                Some("over") => tie.set_placement(Some(Placement::Above)),
-                Some("under") => tie.set_placement(Some(Placement::Below)),
-                _ => {}
-            },
-        }
+        tie.set_placement(tie_placement(first));
     }
     Some(tie)
 }

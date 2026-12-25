@@ -90,6 +90,9 @@ pub(crate) fn split_element(
         let mut first = note.clone();
         let mut second = note.clone();
         second.lyrics_mut().clear();
+        first.written_ties.start = None;
+        first.written_ties.ring = false;
+        second.written_ties.stop = None;
         let (kept, moved) = share(note.articulations());
         *first.articulations_mut() = kept;
         *second.articulations_mut() = moved;

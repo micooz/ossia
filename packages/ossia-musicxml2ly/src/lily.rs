@@ -14,6 +14,7 @@ mod hairpin;
 mod lyrics;
 mod marks;
 mod note_lines;
+mod written_ties;
 use duration::{duration_dots, duration_type, python_repr, quarter_length_repr};
 
 use crate::bar::{BarlineType, RepeatDirection};
@@ -1364,10 +1365,12 @@ impl<'a> Converter<'a> {
         let mut composites = Vec::new();
         for (index, part) in parts.iter().enumerate() {
             self.staff_index = (parts.len() > 1).then_some(index);
-            composites.push(self.prefix_from_stream(part, None, None, false, None)?);
+            let prefix = self.prefix_from_stream(part, None, None, false, None)?;
+            let ties = written_ties::overlays(part, &self.staff_id, &self.note_owners)?;
+            composites.push((prefix, ties));
         }
         self.restore_context();
-        for composite in &composites {
+        for (composite, _) in &composites {
             self.tree.adopt(list, *composite);
         }
         let mut groups = Vec::new();
@@ -1410,11 +1413,12 @@ impl<'a> Converter<'a> {
                 "\\new Devnull {{ \\grace {{ s4*{ms}/225 }} s1*1/1920 }} "
             )));
         }
-        for (index, composite) in composites.into_iter().enumerate() {
+        for (index, (composite, ties)) in composites.into_iter().enumerate() {
             if groups.iter().any(|&(first, _)| first == index) {
                 items.push(Item::Text("\\new PianoStaff << ".to_string()));
             }
             items.push(Item::Node(composite));
+            items.extend(ties);
             items.extend(
                 lyrics::voice_tracks(parts[index], (parts.len() > 1).then_some(index))?
                     .into_iter()
@@ -1534,17 +1538,17 @@ impl<'a> Converter<'a> {
         start_staff: bool,
         voice_style: Option<&str>,
     ) -> Result<usize> {
+        let id_text = stream_id(stream, &mut self.unnamed);
         if is_part(stream) {
             self.drum_kit = stream.drum_kit;
             self.staff_has_pedal = stream.events().iter().any(|event| {
                 matches!(event.element(), StreamElement::Stream(bar)
                     if bar.events().iter().any(|item| matches!(item.element(), StreamElement::PedalBoundary(_))))
             });
-            self.staff_id = stream.id().map(letters_only).unwrap_or_default();
+            self.staff_id = letters_only(&id_text);
             self.staff_lowest_line = 31;
             self.measure_clefs.clear();
         }
-        let id_text = stream_id(stream, &mut self.unnamed);
         let (context, id) = match context_type {
             Some(context) => (
                 context.to_string(),
@@ -2601,6 +2605,9 @@ impl<'a> Converter<'a> {
             }
         }
         let mut post = post_events(note.tie().map(|tie| tie.tie_type()), note.expressions());
+        if note.written_ties.ring {
+            post.push(written_ties::ring(note));
+        }
         marks::articulations(
             &mut post,
             note.articulations(),
@@ -2667,6 +2674,9 @@ impl<'a> Converter<'a> {
             let mut parts = self.note_token(note)?;
             if note.hidden() && !hidden {
                 parts.insert(0, Item::Text(r"\tweak transparent ##t \tweak no-ledgers ##t \tweak Accidental.transparent ##t ".into()));
+            }
+            if note.written_ties.ring {
+                parts.push(Item::Text(written_ties::ring(note)));
             }
             let mut techniques = Vec::new();
             marks::articulations(

@@ -13,10 +13,20 @@ use std::sync::Arc;
 #[must_use]
 pub struct Note {
     pub(crate) pitch: Pitch,
+    pub(crate) written_ties: WrittenTies,
     pub(crate) no_spacing: bool,
     pub(crate) drum: Option<ossia_types::DrumSound>,
     duration: Option<Duration>,
     notation: Notation,
+}
+
+/// Graphic endpoints independent of the sounding tie on a note.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub(crate) struct WrittenTies {
+    pub start: Option<String>,
+    pub stop: Option<String>,
+    pub ring: bool,
+    pub placement: Option<crate::notation::Placement>,
 }
 
 /// The notation a note carries besides its pitch and duration: how it is
@@ -50,6 +60,7 @@ impl Note {
     pub fn from_pitch(pitch: Pitch) -> Self {
         Self {
             pitch,
+            written_ties: WrittenTies::default(),
             no_spacing: false,
             drum: None,
             duration: None,
