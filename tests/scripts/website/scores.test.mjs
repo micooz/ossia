@@ -5,6 +5,7 @@ import { join } from 'node:path';
 
 import { afterEach, test, vi } from 'vite-plus/test';
 
+import { auditPlayback } from '../../../scripts/verify/playback-audit.mjs';
 import { audioFiles, publishScore, readScores } from '../../../scripts/website/scores.mjs';
 import { backend, options } from './score-fixture.mjs';
 
@@ -86,6 +87,30 @@ test('the public examples are complete and playable', () => {
   for (const score of scores) {
     assert.ok(score.instruments.length);
     assert.ok(score.render.manifest.pages.length);
+  }
+});
+
+test('each published playhead visits ordered, locatable columns across repeats', () => {
+  for (const { slug } of readScores()) {
+    const root = new URL(`../../../website/public/scores/${slug}/`, import.meta.url);
+    const read = (file) => JSON.parse(readFileSync(new URL(file, root), 'utf8'));
+    const playback = read('playback.json');
+    assert.ok(playback.columns?.length, slug);
+    let previous = -Infinity;
+    for (const { startSeconds } of playback.columns) {
+      assert.ok(
+        startSeconds >= 0 && startSeconds < playback.durationSeconds && startSeconds > previous,
+        `${slug} at ${startSeconds}`,
+      );
+      previous = startSeconds;
+    }
+    const report = auditPlayback(playback, read('geometry.json'));
+    assert.equal(report.located, playback.columns.length, slug);
+    assert.deepEqual(
+      report.issues.filter((issue) => issue.kind === 'backward'),
+      [],
+      slug,
+    );
   }
 });
 
