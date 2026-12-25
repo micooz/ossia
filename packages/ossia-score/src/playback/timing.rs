@@ -36,9 +36,9 @@ pub(super) fn first_measure(
     source: &str,
     midi: &MidiFile,
     ppqn: u64,
+    lead_in: u64,
 ) -> Option<crate::FirstMeasure> {
     let pickup = pickup_ticks(source, ppqn);
-    let lead_in = lead_in_ticks(source, ppqn);
     if lead_in == 0 && pickup.is_none() {
         return None;
     }

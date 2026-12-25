@@ -47,7 +47,7 @@ fn ambiguous_mid_measure_meter_change_is_not_assumed_to_be_a_grace() {
 fn silent_count_in_uses_the_written_meter_at_the_first_beat() {
     let source = r"\new Devnull { \grace { s4*1250/225 } s1 }";
     let score = midi(&[(0, 4, 4), (480, 3, 4), (1632, 2, 4)]);
-    let first = first_measure(source, &score, 384);
+    let first = first_measure(source, &score, 384, lead_in_ticks(source, 384));
     let times = measure_times(&score, 384, 2400, first).unwrap();
     assert_eq!(times.len(), 2);
     assert_eq!(times[0].start_seconds, 0.);

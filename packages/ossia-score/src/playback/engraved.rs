@@ -49,28 +49,24 @@ fn grace_ticks(note: &EngravedNote, ppqn: u64) -> Option<i128> {
 /// LilyPond offsets the full MIDI score when the first grace begins before tick zero.
 pub(super) fn midi_origin(index: &ScoreIndex, layout: &ScoreLayout, ppqn: u64) -> u64 {
     let lead = super::timing::lead_in_ticks(index.source(), ppqn);
-    let leading = layout
+    // A plain grace uses the same negative clock as an acciaccatura,
+    // even without the ornament metadata used for expressive playback.
+    let offset = layout
         .pages
         .iter()
         .flat_map(|page| &page.objects)
         .filter(|object| !object.hit_only)
-        .filter_map(|object| {
-            let note = object.note.as_ref()?;
-            (note.numerator == 0 && note.grace_numerator < 0).then_some((object, note))
-        });
-    if !leading
-        .clone()
-        .any(|(object, _)| super::graces::is_marked(object))
-        || super::ornaments::midi_is_articulated(index)
-    {
-        return lead;
-    }
-    leading
-        .filter_map(|(_, note)| grace_ticks(note, ppqn))
+        .filter_map(|object| object.note.as_ref())
+        .filter(|note| note.numerator == 0 && note.grace_numerator < 0)
+        .filter_map(|note| grace_ticks(note, ppqn))
         .min()
         .and_then(|tick| (-tick).try_into().ok())
-        .unwrap_or(0u64)
-        .max(lead)
+        .unwrap_or(0u64);
+    if offset > lead && !super::ornaments::midi_is_articulated(index) {
+        offset
+    } else {
+        lead
+    }
 }
 
 pub(super) fn moment_ticks(numerator: i128, denominator: u64, ppqn: u64) -> Option<u64> {

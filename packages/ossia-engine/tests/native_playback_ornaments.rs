@@ -592,3 +592,36 @@ fn parallel_appoggiaturas_visit_the_shared_column_at_the_first_resolution() {
         .collect::<Vec<_>>();
     assert_eq!(starts, [0., 1., 1.25, 1.5, 2.]);
 }
+
+#[test]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
+fn native_plain_leading_graces_share_the_midi_origin_with_all_voices() {
+    for grace in ["d'8", "e'16 f'16 g'16"] {
+        let source = format!(
+            r#"\version "2.27.6"
+\score {{
+  \new PianoStaff <<
+    \new Staff {{ \grace {{ {grace} }} c'4 d'4 e'2 }}
+    \new Staff {{ r4 c4 d2 }}
+  >>
+  \layout {{}} \midi {{ \tempo 4 = 100 }}
+}}"#
+        );
+        let (_, _, playback, _) = compile_playback(&source);
+        let principal = playback.notes.iter().find(|n| n.pitch == 60).unwrap();
+        assert_eq!(
+            playback.beats.as_ref().unwrap()[0].start_seconds,
+            principal.start_seconds
+        );
+        let columns = playback.columns.unwrap();
+        for note in &playback.notes {
+            assert!(
+                columns
+                    .iter()
+                    .any(|column| (column.start_seconds - note.start_seconds).abs() < 0.001),
+                "{grace} at {} {columns:?}",
+                note.start_seconds
+            );
+        }
+    }
+}

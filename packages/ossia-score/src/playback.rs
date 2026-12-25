@@ -89,7 +89,12 @@ impl PerformanceTiming {
             .chain([fermatas.last_release_tick])
             .max()
             .unwrap_or(0);
-        let pickup = timing::first_measure(index.source(), midi, ppqn);
+        let pickup = timing::first_measure(
+            index.source(),
+            midi,
+            ppqn,
+            engraved::midi_origin(index, layout, ppqn),
+        );
         let times = timing::measure_times(midi, ppqn, last_tick, pickup).unwrap_or_default();
         let visits = repeats::Visits::new(index, layout, midi, &times, ppqn);
         if let Some(visits) = &visits {

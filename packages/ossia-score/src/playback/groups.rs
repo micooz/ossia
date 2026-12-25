@@ -355,7 +355,12 @@ pub(super) fn note_groups(
 ) -> Result<NoteGroupBuild, AppError> {
     let events = source_events(index);
     let elements = playable_events(index, layout, pages, &events);
-    let pickup = super::timing::first_measure(index.source(), midi, ppqn);
+    let pickup = super::timing::first_measure(
+        index.source(),
+        midi,
+        ppqn,
+        super::engraved::midi_origin(index, layout, ppqn),
+    );
     let clusters = midi_clusters(midi, ppqn, pickup)?;
     let measured_layout = !layout.columns.is_empty()
         && layout
