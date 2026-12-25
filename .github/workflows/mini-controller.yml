@@ -2,10 +2,6 @@ name: Mac mini diagnostics
 
 on:
   workflow_dispatch:
-  workflow_call:
-    outputs:
-      route:
-        value: ${{ jobs.route.outputs.route }}
 
 permissions:
   contents: read
@@ -14,14 +10,11 @@ jobs:
   route:
     if: >-
       github.repository == 'micooz/ossia' && github.ref == 'refs/heads/main' &&
-      github.ref_protected && (
-        (github.event_name == 'push' && github.workflow_ref == 'micooz/ossia/.github/workflows/check.yml@refs/heads/main') ||
-        (github.event_name == 'workflow_dispatch' && github.workflow_ref == 'micooz/ossia/.github/workflows/mini-controller.yml@refs/heads/main')
-      )
+      github.ref_protected && github.event_name == 'workflow_dispatch' &&
+      github.workflow_ref == 'micooz/ossia/.github/workflows/mini-controller.yml@refs/heads/main'
     runs-on: ubuntu-latest
     environment: mini-controller
     timeout-minutes: 28
-    continue-on-error: ${{ github.event_name == 'push' }}
     outputs:
       route: ${{ steps.route.outputs.route }}
       reason: ${{ steps.route.outputs.reason }}
@@ -30,22 +23,16 @@ jobs:
         with:
           persist-credentials: false
           sparse-checkout-cone-mode: false
-          sparse-checkout: /scripts/ci/mini.mjs
-      - id: app
-        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3
+          sparse-checkout: |
+            /scripts/ci/mini.mjs
+            /.github/actions/mini-controller/
+      - id: route
+        uses: ./.github/actions/mini-controller
         with:
           client-id: ${{ vars.MINI_CLIENT_ID }}
           private-key: ${{ secrets.MINI_PRIVATE_KEY }}
-          owner: micooz
-          repositories: ossia-ci
-          permission-actions: write
-          permission-administration: read
-      - id: route
-        env:
-          MINI_TOKEN: ${{ steps.app.outputs.token }}
-          MINI_MODE: ${{ vars.OSSIA_MINI_MODE }}
-          MINI_REVISION: ${{ vars.MINI_REVISION }}
-        run: node scripts/ci/mini.mjs
+          revision: ${{ vars.MINI_REVISION }}
+          mode: ${{ vars.OSSIA_MINI_MODE }}
 
   hosted-smoke:
     if: github.event_name == 'workflow_dispatch' && needs.route.outputs.route == 'hosted'

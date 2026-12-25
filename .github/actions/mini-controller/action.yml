@@ -1,0 +1,41 @@
+name: Route macOS checks
+description: Dispatch a trusted check or a source-free diagnostic to ossia-ci
+inputs:
+  client-id:
+    description: GitHub App client ID
+    required: true
+  private-key:
+    description: GitHub App private key from the controller environment
+    required: true
+  revision:
+    description: Expected private workflow commit
+    required: true
+  mode:
+    description: Public macOS routing mode
+    required: true
+outputs:
+  route:
+    description: Selected macOS path
+    value: ${{ steps.route.outputs.route }}
+  reason:
+    description: Reason for the routing decision
+    value: ${{ steps.route.outputs.reason }}
+runs:
+  using: composite
+  steps:
+    - id: app
+      uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3
+      with:
+        client-id: ${{ inputs.client-id }}
+        private-key: ${{ inputs.private-key }}
+        owner: micooz
+        repositories: ossia-ci
+        permission-actions: write
+        permission-administration: read
+    - id: route
+      env:
+        MINI_TOKEN: ${{ steps.app.outputs.token }}
+        MINI_MODE: ${{ inputs.mode }}
+        MINI_REVISION: ${{ inputs.revision }}
+      shell: bash
+      run: node scripts/ci/mini.mjs

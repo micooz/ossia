@@ -21,7 +21,27 @@ jobs:
       github.ref == 'refs/heads/main' && github.ref_protected &&
       github.workflow_ref == 'micooz/ossia/.github/workflows/check.yml@refs/heads/main' &&
       (vars.OSSIA_MINI_MODE == 'shadow' || vars.OSSIA_MINI_MODE == 'prefer')
-    uses: ./.github/workflows/mini-controller.yml
+    continue-on-error: true
+    runs-on: ubuntu-latest
+    environment: mini-controller
+    timeout-minutes: 28
+    outputs:
+      route: ${{ steps.route.outputs.route }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/ci/mini.mjs
+            /.github/actions/mini-controller/
+      - id: route
+        uses: ./.github/actions/mini-controller
+        with:
+          client-id: ${{ vars.MINI_CLIENT_ID }}
+          private-key: ${{ secrets.MINI_PRIVATE_KEY }}
+          revision: ${{ vars.MINI_REVISION }}
+          mode: ${{ vars.OSSIA_MINI_MODE }}
 
   hosted-macos:
     needs: route-macos
