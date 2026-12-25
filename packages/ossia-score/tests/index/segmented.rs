@@ -259,3 +259,22 @@ fn implicit_measures_require_one_unambiguous_music_branch_and_a_bar() {
         );
     }
 }
+
+#[test]
+fn staff_switch_resolves_a_local_sibling_when_pianos_reuse_staff_names() {
+    let piano = PIANO
+        .strip_prefix(r"\score { ")
+        .unwrap()
+        .strip_suffix(" }")
+        .unwrap();
+    let other = piano
+        .replace("ossia-voice-0-", "ossia-voice-2-")
+        .replace("ossia-voice-1-", "ossia-voice-3-");
+    let first = piano.replace(
+        r"c''4 \tenuto d''2",
+        r"c''4 \change Staff = Lower d'2 \change Staff = Upper",
+    );
+    let source = format!(r"\score {{ << {first} {other} >> }}");
+    assert_eq!(selected(&source, 1, 1), ["d'2", "c2."]);
+    assert_eq!(selected(&source, 3, 1), ["c2."]);
+}

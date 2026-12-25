@@ -440,9 +440,11 @@ impl DisplaySpans {
                 return None;
             }
             let label = tokens[i + 3].raw.trim_matches('"');
-            let mut targets = staves.iter().filter(|s| s.label.as_deref() == Some(label));
+            let mut targets = staves
+                .iter()
+                .filter(|s| s.piano_group == Some(group) && s.label.as_deref() == Some(label));
             staff = targets.next()?;
-            if targets.next().is_some() || staff.piano_group != Some(group) {
+            if targets.next().is_some() {
                 return None;
             }
             from = i + 4;

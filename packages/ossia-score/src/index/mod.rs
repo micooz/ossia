@@ -317,7 +317,11 @@ fn index_with_syntax(source: &str, syntax: &Syntax) -> ScoreIndex {
         }
     }
     let mut staves: Vec<StaffVoices> = Vec::new();
-    let mut by_label = HashMap::<String, usize>::new();
+    // LilyPond resolves named contexts within their enclosing group. Two
+    // instruments can both call their staves "1" and "2".
+    let mut by_label = HashMap::new();
+    let mut named_groups = HashMap::new();
+    let mut next_scope = 0;
     let mut parallel_staves = HashSet::new();
     let mut timing_only = Vec::new();
     let mut reason = syntax
@@ -331,6 +335,7 @@ fn index_with_syntax(source: &str, syntax: &Syntax) -> ScoreIndex {
         from: usize,
         end: usize,
         staff: Option<usize>,
+        scope: usize,
         piano_group: Option<usize>,
         path: Vec<String>,
     }
@@ -372,6 +377,7 @@ fn index_with_syntax(source: &str, syntax: &Syntax) -> ScoreIndex {
             from: *open,
             end: *end,
             staff: None,
+            scope: 0,
             piano_group: None,
             path: Vec::new(),
         })
@@ -384,6 +390,7 @@ fn index_with_syntax(source: &str, syntax: &Syntax) -> ScoreIndex {
             from: 0,
             end: t.len(),
             staff: None,
+            scope: 0,
             piano_group: None,
             path: Vec::new(),
         });
@@ -438,10 +445,29 @@ fn index_with_syntax(source: &str, syntax: &Syntax) -> ScoreIndex {
                         i = end;
                         continue;
                     }
+                    let key = label.as_ref().map(|name| (task.scope, what, name.clone()));
+                    let scope = if matches!(
+                        what,
+                        "PianoStaff" | "GrandStaff" | "StaffGroup" | "ChoirStaff"
+                    ) {
+                        let existing = key
+                            .as_ref()
+                            .filter(|_| cmd == Some("context"))
+                            .and_then(|key| named_groups.get(key).copied());
+                        existing.unwrap_or_else(|| {
+                            next_scope += 1;
+                            if let Some(key) = key.clone() {
+                                named_groups.insert(key, next_scope);
+                            }
+                            next_scope
+                        })
+                    } else {
+                        task.scope
+                    };
                     let staff = if matches!(what, "Staff" | "TabStaff" | "DrumStaff") {
                         if cmd == Some("context") && label.is_none() && task.staff.is_some() {
                             task.staff
-                        } else if let Some(found) = label
+                        } else if let Some(found) = key
                             .as_ref()
                             .and_then(|l| by_label.get(l))
                             .filter(|_| cmd == Some("context"))
@@ -481,8 +507,8 @@ fn index_with_syntax(source: &str, syntax: &Syntax) -> ScoreIndex {
                                     },
                                 ),
                             });
-                            if let Some(label) = label.clone() {
-                                by_label.insert(label, n);
+                            if let Some(key) = key {
+                                by_label.insert(key, n);
                             }
                             Some(n)
                         }
@@ -540,8 +566,9 @@ fn index_with_syntax(source: &str, syntax: &Syntax) -> ScoreIndex {
                             from: if cmd == Some("drums") { open } else { body },
                             end,
                             staff,
+                            scope,
                             piano_group: if what == "PianoStaff" {
-                                Some(i)
+                                Some(scope)
                             } else {
                                 task.piano_group
                             },
@@ -572,6 +599,7 @@ fn index_with_syntax(source: &str, syntax: &Syntax) -> ScoreIndex {
                         from: a.rhs,
                         end: a.end,
                         staff: task.staff,
+                        scope: task.scope,
                         piano_group: task.piano_group,
                         path,
                     });
@@ -595,6 +623,7 @@ fn index_with_syntax(source: &str, syntax: &Syntax) -> ScoreIndex {
                     from: i + 1,
                     end: end - 1,
                     staff: task.staff,
+                    scope: task.scope,
                     piano_group: task.piano_group,
                     path: task.path.clone(),
                 });

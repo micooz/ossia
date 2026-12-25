@@ -469,3 +469,39 @@ fn note_events_count_hidden_playback_but_exclude_silent_spanner_anchors() {
         >>"#;
     assert_eq!(build_index(source).note_events, 3);
 }
+
+#[test]
+fn staff_names_are_local_to_their_enclosing_groups() {
+    for kind in ["PianoStaff", "StaffGroup", "ChoirStaff", "GrandStaff"] {
+        let source = r#"\score { <<
+            \new GROUP <<
+                \context Staff = "upper" { c'1 }
+                \context Staff = "lower" { c1 }
+                \context Staff = "upper" { d'1 }
+            >>
+            \new GROUP <<
+                \context Staff = "upper" { e'1 }
+                \context Staff = "lower" { e1 }
+            >>
+        >> }"#
+            .replace("GROUP", kind);
+        let index = build_index(&source);
+        assert_eq!(index.staves.len(), 4, "{kind}");
+        assert_eq!(index.staves[0].voices.len(), 2);
+        assert_eq!(index.staves[2].voices.len(), 1);
+    }
+}
+
+#[test]
+fn reopening_a_named_group_finds_its_local_staff() {
+    let index = build_index(
+        r#"\score { <<
+        \new PianoStaff = "a" << \context Staff = "top" { c'1 } >>
+        \new PianoStaff = "b" << \context Staff = "top" { e'1 } >>
+        \context PianoStaff = "a" << \context Staff = "top" { g'1 } >>
+    >> }"#,
+    );
+    assert_eq!(index.staves.len(), 2);
+    assert_eq!(index.staves[0].voices.len(), 2);
+    assert_eq!(index.staves[1].voices.len(), 1);
+}
