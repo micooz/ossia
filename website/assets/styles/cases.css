@@ -36,7 +36,6 @@
   align-items: center;
   gap: clamp(1.25rem, 3vw, 2.5rem);
   container-type: scroll-state;
-  margin-bottom: clamp(0.75rem, 1.8vw, 1.25rem);
   max-width: 100%;
 }
 
@@ -93,19 +92,20 @@
 
 .cases-list {
   counter-reset: example;
+  display: grid;
+  gap: clamp(1rem, 2vw, 1.75rem);
+  padding-top: clamp(1rem, 2vw, 1.75rem);
 }
 
 .case {
   counter-increment: example;
   display: grid;
-  grid-template-columns: minmax(250px, 0.35fr) minmax(0, 1fr);
-  gap: clamp(1.75rem, 4.2vw, 3.75rem);
+  grid-template-columns: minmax(250px, 0.4fr) minmax(0, 1fr);
+  gap: clamp(1rem, 2.5vw, 2rem);
   align-items: center;
-  padding-block: clamp(1.5rem, 3vw, 2.5rem);
-}
-
-.case:first-child {
-  padding-top: clamp(1.25rem, 2.4vw, 2rem);
+  padding: 1rem 1rem 1rem clamp(2rem, 4vw, 3.25rem);
+  border-radius: 20px;
+  background: linear-gradient(115deg, #f5f0e6, var(--sand));
 }
 
 .case-copy {
@@ -157,14 +157,13 @@
 .case-stage {
   position: relative;
   margin: 0;
-  background: radial-gradient(ellipse, var(--paper-warm), transparent 72%);
 }
 
 .case-stage a {
   display: flex;
   align-items: center;
   justify-content: center;
-  height: clamp(340px, 40vw, 534px);
+  height: clamp(340px, 38vw, 506px);
   padding: clamp(0.75rem, 1.8vw, 1.35rem);
   cursor: zoom-in;
 }
@@ -231,16 +230,15 @@
 @media (max-width: 900px) {
   .case {
     grid-template-columns: minmax(0, 1fr);
-    gap: 1.15rem;
-    padding-block: 1.5rem;
-  }
-
-  .case:first-child {
-    padding-top: 1.15rem;
+    gap: 0.65rem;
+    padding: 1.35rem 0.5rem 0.5rem;
+    border-radius: 16px;
+    background: linear-gradient(var(--paper-warm), var(--sand));
   }
 
   .case-copy {
     gap: 0.55rem;
+    padding-inline: 0.85rem;
   }
 
   .case-copy p,
