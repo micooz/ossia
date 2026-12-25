@@ -416,7 +416,14 @@
   }
 }
 @media (max-width: 365px) {
-  .platform-icon {
+  .platform-download {
+    padding-inline: 0.65rem;
+  }
+  .download-card-meta {
+    font-size: 0.78rem;
+  }
+  .platform-icon,
+  .download-option-icon {
     display: none;
   }
 }

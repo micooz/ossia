@@ -299,6 +299,9 @@ test('keep both Mac installers together with the English current device label', 
   await expect(page.locator('[data-current-chip=darwin-arm64]')).toHaveText('Current');
   const mac = page.locator('.download-card').first();
   for (const width of [1333, 1100, 390, 320]) {
+    // Exercise wider fallback font metrics on the narrowest screen.
+    if (width === 320)
+      await page.addStyleTag({ content: '.download-card { letter-spacing: 0.04em }' });
     await page.setViewportSize({ width, height: 850 });
     const [arm, intel] = await mac
       .locator('.download-option')
