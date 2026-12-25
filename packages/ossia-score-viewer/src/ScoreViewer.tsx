@@ -1,0 +1,188 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+
+import { PlaybackIndicators } from './components/PlaybackIndicators.tsx';
+import { PublishedHeader, type PublishedControls } from './components/PublishedHeader.tsx';
+import { ScoreFeatureToolbar } from './components/ScoreFeatureToolbar.tsx';
+import { ScoreView } from './components/ScoreView.tsx';
+import { TooltipProvider } from './components/ui/tooltip.tsx';
+import { describe } from './errors.ts';
+import type { UiLanguage } from './generated/protocol.ts';
+import { ScoreAppearance } from './hooks/ScoreAppearance.tsx';
+import { useScoreFullscreen } from './hooks/useScoreFullscreen.ts';
+import { useScorePlayback } from './hooks/useScorePlayback.ts';
+import { useScoreShortcuts } from './hooks/useScoreShortcuts.ts';
+import { useScoreViewMemory } from './hooks/useScoreViewMemory.ts';
+import { I18nProvider } from './i18n.tsx';
+import { ScoreAudio } from './scoreAudio.ts';
+import type { ViewerSource, ViewerScore } from './source.ts';
+
+/** A full-page score with optional catalog navigation supplied by its host. */
+export interface ScoreViewerProps extends PublishedControls {
+  source: ViewerSource;
+  locale: UiLanguage;
+}
+
+export function ScoreViewer({ source, locale, ...slots }: ScoreViewerProps) {
+  const [localLanguage, setLocalLanguage] = useState<UiLanguage>();
+  const language = slots.onLanguageChange ? locale : (localLanguage ?? locale);
+  const [loaded, setLoaded] = useState<{
+    source: ViewerSource;
+    score?: ViewerScore;
+    error?: string;
+  }>();
+  const [attempt, retry] = useState(0);
+  useEffect(() => {
+    const controller = new AbortController();
+    setLoaded(undefined);
+    source(controller.signal)
+      .then((score) => {
+        if (!controller.signal.aborted) setLoaded({ source, score });
+      })
+      .catch((reason) => {
+        if (!controller.signal.aborted) setLoaded({ source, error: describe(reason) });
+      });
+    return () => controller.abort();
+  }, [source, attempt]);
+  const zh = language === 'zh-CN';
+  if (loaded?.source !== source || !loaded.score)
+    return (
+      <main className="score-app viewer-message">
+        {slots.navigation}
+        {loaded?.source === source && loaded.error ? (
+          <>
+            <p role="alert">
+              {zh ? '无法打开乐谱' : 'Could not open score'} · {loaded.error}
+            </p>
+            <button onClick={() => retry(attempt + 1)}>{zh ? '重试' : 'Retry'}</button>
+          </>
+        ) : (
+          <p role="status">{zh ? '正在加载乐谱…' : 'Loading score…'}</p>
+        )}
+      </main>
+    );
+  return (
+    <I18nProvider language={language}>
+      <TooltipProvider>
+        <ScoreAppearance documentId={loaded.score.slug}>
+          <Player
+            key={loaded.score.revision}
+            score={loaded.score}
+            locale={language}
+            {...slots}
+            onLanguageChange={slots.onLanguageChange ?? setLocalLanguage}
+          />
+        </ScoreAppearance>
+      </TooltipProvider>
+    </I18nProvider>
+  );
+}
+
+function Player({
+  score,
+  locale,
+  ...controls
+}: Omit<ScoreViewerProps, 'source'> & {
+  score: ViewerScore;
+  onLanguageChange: (language: UiLanguage) => void;
+}) {
+  const [error, setError] = useState('');
+  const onError = useCallback((reason: unknown) => setError(describe(reason)), []);
+  const id = 'public:' + score.slug;
+  const viewKey = id + ':' + score.revision;
+  const view = useScoreViewMemory(id, score.revision);
+  const fullscreen = useScoreFullscreen();
+  const button = useRef<HTMLButtonElement>(null);
+  const [audio] = useState(() => new ScoreAudio(score.audioBase));
+  const playback = useScorePlayback(
+    score,
+    score.render,
+    id,
+    viewKey,
+    true,
+    onError,
+    null,
+    undefined,
+    audio,
+  );
+  useEffect(() => () => audio.dispose(), [audio]);
+  const { loop, tempo } = playback;
+  function toggleLoop() {
+    if (loop.enabled) loop.toggle();
+  }
+  useScoreShortcuts({
+    annotationAvailable: false,
+    annotationMode: false,
+    drawingMode: null,
+    toggleLoop,
+    escapeLoop: loop.active ? loop.escape : undefined,
+    playbackEnabled: playback.available,
+    playbackPhase: playback.phase,
+    toggleMetronome: tempo.toggleClick,
+    togglePlayback: playback.toggle,
+    clearPlaybackHighlight: playback.clearAuditionHighlight,
+    seekMeasure: playback.seekMeasure,
+    auditionAdjacent: playback.auditionAdjacent,
+  });
+  const toolbar = (
+    <ScoreFeatureToolbar
+      editing={false}
+      readOnly
+      loop={loop}
+      onToggleLoop={toggleLoop}
+      tempo={tempo}
+      playbackPhase={playback.phase}
+      playbackAvailable={playback.available}
+      playbackUnavailableReason={playback.unavailableReason}
+      onTogglePlayback={() => void playback.toggle()}
+      fullscreen={fullscreen.active}
+      onToggleFullscreen={fullscreen.toggle}
+      fullscreenButtonRef={button}
+      floating={fullscreen.active}
+    />
+  );
+  const zh = locale === 'zh-CN';
+  return (
+    <main
+      className={'app score-app ossia-viewer' + (fullscreen.active ? ' is-fullscreen' : '')}
+      tabIndex={-1}
+    >
+      <PublishedHeader
+        {...controls}
+        score={score}
+        parts={playback.timeline?.parts ?? (playback.phase === 'loading' ? null : [])}
+        onError={onError}
+      >
+        {!fullscreen.active && toolbar}
+      </PublishedHeader>
+      <div className="score-workspace">
+        {fullscreen.active && toolbar}
+        {error && (
+          <button className="viewer-error" role="alert" onClick={() => setError('')}>
+            {zh ? '加载失败' : 'Loading failed'} · {error} ×
+          </button>
+        )}
+        <PlaybackIndicators playback={playback} />
+        <ScoreView
+          api={score}
+          render={score.render}
+          layout={view.layout}
+          onLayoutChange={view.setLayout}
+          zoom={view.zoom}
+          onZoomChange={view.setZoom}
+          viewKey={viewKey}
+          initialPan={view.initialPan}
+          onPanChange={view.savePan}
+          activeElementIds={playback.activeElementIds}
+          playheadElementIds={playback.playheadElementIds}
+          playhead={playback.playhead}
+          loop={loop}
+          loopPosition={playback.phase === 'playing' ? playback.position : undefined}
+          playbackSystems={playback.timeline?.systems}
+          onCueMeasure={playback.cueMeasure}
+          onAuditionNote={playback.activateNote}
+          onResourceError={onError}
+        />
+      </div>
+    </main>
+  );
+}
