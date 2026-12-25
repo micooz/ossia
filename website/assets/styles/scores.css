@@ -89,10 +89,10 @@ html[lang='en'] .catalog span[lang='zh'] {
   flex-direction: column;
   text-decoration: none;
   overflow: hidden;
-  box-shadow: 0 0 0 1px rgb(76 57 24 / 10%);
+  border: 1px solid rgb(76 57 24 / 10%);
   gap: 0.75rem;
   border-radius: 16px;
-  background: #fff;
+  background: #fff padding-box;
   min-width: 0;
   overflow-wrap: anywhere;
 }
