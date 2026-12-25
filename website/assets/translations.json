@@ -814,5 +814,9 @@
   "features.share": {
     "en": "Share",
     "zh": "分享"
+  },
+  "downloadCta.title": {
+    "en": "Get started with Ossia",
+    "zh": "开始使用 Ossia"
   }
 }

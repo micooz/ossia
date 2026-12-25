@@ -283,6 +283,23 @@ test('keep the active underline clear of the download background', async ({ page
   }
 });
 
+test('offer the score collection and end both landing pages with a download link', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const actions = page.locator('.hero .actions a');
+  await expect(actions).toHaveText(['下载 Ossia', '在线乐谱']);
+  await actions.last().click();
+  await expect(page).toHaveURL(/\/scores\/$/);
+  for (const path of ['/', '/cases/']) {
+    await page.goto(path);
+    const download = page.locator('main > :last-child a[href$="download/"]');
+    await expect(download).toHaveCount(1);
+    await download.click();
+    await expect(page).toHaveURL(/\/download\/$/);
+  }
+});
+
 test('zoom from the selected thumbnail and restore focus on dismissal', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/');

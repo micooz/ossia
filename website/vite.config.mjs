@@ -65,13 +65,11 @@ function websiteHtml() {
         const prefix = page === 'intro' ? './' : '../';
         return html
           .replace('<html lang="en">', '<html lang="en" data-page="' + page + '">')
-          .replace(/<!-- (header|footer|setup|guide) -->/g, (_, name) => {
+          .replace(/<!-- (header|footer|setup|guide|download-cta) -->/g, (_, name) => {
             const path = name === 'guide' ? 'download/guide.html' : 'partials/' + name + '.html';
-            const content = readFileSync(join(root, path), 'utf8');
+            const content = readFileSync(join(root, path), 'utf8').replaceAll('{{root}}', prefix);
             if (name !== 'header') return content;
-            return content
-              .replace('data-nav="' + page + '"', 'aria-current="page"')
-              .replaceAll('{{root}}', prefix);
+            return content.replace('data-nav="' + page + '"', 'aria-current="page"');
           });
       },
     },

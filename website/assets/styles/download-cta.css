@@ -1,0 +1,20 @@
+.download-cta {
+  display: grid;
+  justify-items: center;
+  gap: 1.5rem;
+  padding: clamp(2.75rem, 5.5vw, 4.75rem) 1rem;
+  text-align: center;
+  background: var(--paper);
+  border-top: 1px solid var(--line);
+}
+.statement + .download-cta {
+  border-top: 0;
+}
+.download-cta h2 {
+  font-size: clamp(1.75rem, 3vw, 2.55rem);
+  margin: 0;
+}
+.download-cta-button,
+.download-cta-button:hover {
+  box-shadow: none;
+}
