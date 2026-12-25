@@ -340,6 +340,7 @@ export function ScoreWorkspace({
               onZoomChange={onZoom}
               activeElementIds={playback.activeElementIds}
               playheadElementIds={playback.playheadElementIds}
+              playheadX={playback.playheadX}
               playhead={playback.playhead}
               loop={playback.loop}
               loopPosition={playback.phase === 'playing' ? playback.position : undefined}
@@ -379,6 +380,7 @@ export function ScoreWorkspace({
             showHitBoxes={showHitBoxes}
             activeElementIds={playback.activeElementIds}
             playheadElementIds={playback.playheadElementIds}
+            playheadX={playback.playheadX}
             playhead={playback.playhead}
             loop={playback.loop}
             loopPosition={playback.phase === 'playing' ? playback.position : undefined}

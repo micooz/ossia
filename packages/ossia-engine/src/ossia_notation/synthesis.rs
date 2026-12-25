@@ -53,6 +53,7 @@ pub fn synthesize(
     }
     let hash = ContentHash::of(midi);
     let playback = ScorePlayback {
+        columns: None,
         beats: None,
         render_key: hash.clone(),
         source_hash: hash,

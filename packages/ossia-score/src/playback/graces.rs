@@ -209,7 +209,7 @@ pub(super) fn realize(
     ppqn: u64,
     groups: &mut [PlaybackNoteGroup],
     notes: &mut [Attack],
-) {
+) -> HashMap<u64, f64> {
     let mut principals = HashMap::<_, Vec<_>>::new();
     let mut seen = HashSet::new();
     for object in layout.pages.iter().flat_map(|page| &page.objects) {
@@ -324,6 +324,27 @@ pub(super) fn realize(
         groups[head.group].duration_seconds = Some(note.duration_seconds);
     }
     schedule_playhead(&mut applied, groups);
+    // Carry expressive grace timing back to the original printed ticks,
+    // before sorting the audio groups changes their indices.
+    let mut column_times = HashMap::new();
+    for plan in applied {
+        for head in plan
+            .principal
+            .iter()
+            .copied()
+            .chain(plan.grace.iter().map(|(head, ..)| *head))
+        {
+            let group = &groups[head.group];
+            if let Some(time) = group.playhead_seconds.or(group.start_seconds) {
+                // Voices may resolve at different times on the same printed
+                // beat. Visit it once, at the earliest resolution.
+                column_times
+                    .entry(notes[head.attack].1)
+                    .and_modify(|first: &mut f64| *first = first.min(time))
+                    .or_insert(time);
+            }
+        }
+    }
     for head in attacks
         .values()
         .flat_map(|visits| visits.values())
@@ -355,4 +376,5 @@ pub(super) fn realize(
             .then_with(|| playhead_priority(a).cmp(&playhead_priority(b)))
             .then_with(|| a.element_ids.cmp(&b.element_ids))
     });
+    column_times
 }

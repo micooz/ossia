@@ -202,6 +202,7 @@ function Player({
           onPanChange={view.savePan}
           activeElementIds={playback.activeElementIds}
           playheadElementIds={playback.playheadElementIds}
+          playheadX={playback.playheadX}
           playhead={playback.playhead}
           loop={loop}
           loopPosition={playback.phase === 'playing' ? playback.position : undefined}

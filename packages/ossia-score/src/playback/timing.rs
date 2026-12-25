@@ -110,7 +110,7 @@ pub(super) fn seconds_at(tick: u64, ppqn: u64, midi: &MidiFile) -> f64 {
 }
 
 /// Return elapsed seconds and active tempo for successive nondecreasing ticks.
-fn tempo_cursor(ppqn: u64, midi: &MidiFile) -> impl FnMut(u64) -> (f64, u32) + '_ {
+pub(super) fn tempo_cursor(ppqn: u64, midi: &MidiFile) -> impl FnMut(u64) -> (f64, u32) + '_ {
     let mut cursor = 0u64;
     let mut seconds = 0.0;
     let mut tempo = 500_000u32;

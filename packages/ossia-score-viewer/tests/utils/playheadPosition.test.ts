@@ -35,3 +35,13 @@ test('a missing or ambiguous printed position cannot anchor the playhead', () =>
   page.elements[0]!.systemIndex = null;
   expect(locatePlayhead([page], [], ids)).toBeNull();
 });
+
+test('a projected column keeps the system of its printed anchor', () => {
+  const page = anchorPage();
+  const ids = new Set(['a']);
+  expect(locatePlayhead([page], [], ids, 27)).toEqual({
+    x: 27,
+    span: { page: 1, systemIndex: 0, y0: 22, y1: 38 },
+  });
+  expect(locatePlayhead([page], [], new Set(['absent']), 27)).toBeNull();
+});

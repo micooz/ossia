@@ -118,6 +118,13 @@ export type PlaybackBeat = { startSeconds: number, bpm: number,
  */
 index: number, count: number, denominator: number, dotted: boolean, };
 
+export type PlaybackColumn = {
+/**
+ * Projected horizontal position in page units when a centered rest
+ * lies outside its rhythmic neighbors. The element still identifies the system.
+ */
+x?: number, startSeconds: number, elementId: string, };
+
 export type PlaybackNote = {
 /**
  * For unpitched sounds, pitch is a trigger key.
@@ -180,7 +187,11 @@ export type SampleInstrument = "piano" | "guitar" | "ukulele" | "harp" | "violin
 
 export type ScoreComparison = { leftKey: ContentHash, rightKey: ContentHash, status: AnalysisStatus, differences: Array<MeasureDifference>, pageDifferences: Array<PageDifference>, };
 
-export type ScorePlayback = { renderKey: ContentHash, sourceHash: ContentHash, durationSeconds: number, parts: Array<PlaybackPart>, notes: Array<PlaybackNote>, groups: Array<PlaybackNoteGroup>, beats?: Array<PlaybackBeat>, systems: Array<PlaybackSystemSpan>, };
+export type ScorePlayback = { renderKey: ContentHash, sourceHash: ContentHash, durationSeconds: number, parts: Array<PlaybackPart>, notes: Array<PlaybackNote>, groups: Array<PlaybackNoteGroup>,
+/**
+ * Ordered by performance time, including repeat visits.
+ */
+columns?: Array<PlaybackColumn>, beats?: Array<PlaybackBeat>, systems: Array<PlaybackSystemSpan>, };
 
 export type ScoreSettings = { revision: number, instruments: { [key in string]: SampleInstrument }, };
 

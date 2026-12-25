@@ -570,3 +570,25 @@ theme = {
     let beats = playback.beats.unwrap();
     assert_eq!([beats[4].index, beats[5].index, beats[6].index], [0, 1, 2]);
 }
+
+#[test]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
+fn parallel_appoggiaturas_visit_the_shared_column_at_the_first_resolution() {
+    let source = r#"\version "2.27.6"
+\score {
+  \new PianoStaff <<
+    \new Staff { \tempo 4 = 60 c'4 \appoggiatura d'8 e'4 g'2 }
+    \new Staff { c4 \appoggiatura d16 e8 f8 g2 }
+  >>
+  \layout {} \midi {}
+}
+"#;
+    let (_, _, playback, _) = compile_playback(source);
+    let starts = playback
+        .columns
+        .unwrap()
+        .into_iter()
+        .map(|column| column.start_seconds)
+        .collect::<Vec<_>>();
+    assert_eq!(starts, [0., 1., 1.25, 1.5, 2.]);
+}

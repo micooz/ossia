@@ -13,17 +13,21 @@ struct Head<'a> {
 
 pub(super) fn tick(note: &EngravedNote, ppqn: u64, midi_origin: u64) -> Option<u64> {
     if note.grace_numerator == 0 {
-        // LilyPond truncates each absolute onset independently, including
-        // tuplet subdivisions that land between two MIDI ticks.
-        let scaled = u128::try_from(note.numerator)
-            .ok()?
-            .checked_mul(4 * u128::from(ppqn))?;
-        let tick = scaled.checked_div(u128::from(note.denominator))?;
-        return u64::try_from(tick).ok()?.checked_add(midi_origin);
+        return onset_tick(note.numerator, note.denominator, ppqn, midi_origin);
     }
     (grace_ticks(note, ppqn)? + i128::from(midi_origin))
         .try_into()
         .ok()
+}
+
+// LilyPond truncates each absolute onset independently, including
+// note and rest subdivisions that land between two MIDI ticks.
+pub(super) fn onset_tick(numerator: i64, denominator: u64, ppqn: u64, origin: u64) -> Option<u64> {
+    let scaled = u128::try_from(numerator)
+        .ok()?
+        .checked_mul(4 * u128::from(ppqn))?;
+    let tick = scaled.checked_div(u128::from(denominator))?;
+    u64::try_from(tick).ok()?.checked_add(origin)
 }
 
 fn grace_ticks(note: &EngravedNote, ppqn: u64) -> Option<i128> {

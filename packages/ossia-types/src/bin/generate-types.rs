@@ -63,6 +63,7 @@ fn main() {
         PlaybackNote,
         PlaybackPart,
         PlaybackNoteGroup,
+        PlaybackColumn,
         PlaybackBeat,
         PlaybackRepeatPass,
         PlaybackSystemSpan,

@@ -92,6 +92,26 @@ function playheadWindow(timeline: ScorePlayback, position: number, mode: 'latest
   return entries.slice(start, end).sort((a, b) => a.order - b.order);
 }
 
+/** Find the last visited printed column, including after a seek or repeat. */
+export function playheadColumnAt(
+  timeline: ScorePlayback,
+  position: number,
+  loop?: { start: number; end: number } | null,
+) {
+  const columns = timeline.columns;
+  if (!columns?.length) return null;
+  let low = 0;
+  let high = columns.length;
+  while (low < high) {
+    const mid = Math.floor((low + high) / 2);
+    const time = columns[mid]!.startSeconds;
+    if (time <= position + SIMULTANEOUS_ONSET_SECONDS && (!loop || time < loop.end)) low = mid + 1;
+    else high = mid;
+  }
+  const column = columns[low - 1];
+  return column && (!loop || column.startSeconds >= loop.start) ? column : null;
+}
+
 /** Prefer a sounding group at the latest printed onset, falling back to a rest. */
 export function groupAt(timeline: ScorePlayback, position: number) {
   const current = playheadWindow(timeline, position, 'latest');

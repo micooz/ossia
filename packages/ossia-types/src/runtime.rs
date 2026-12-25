@@ -785,6 +785,20 @@ pub struct PlaybackBeat {
     pub dotted: bool,
 }
 
+/// One visit to a printed rhythmic column. The anchor identifies visible
+/// geometry independently of the notes that happen to sound at this time.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema, TS)]
+#[serde(rename_all = "camelCase")]
+pub struct PlaybackColumn {
+    /// Projected horizontal position in page units when a centered rest
+    /// lies outside its rhythmic neighbors. The element still identifies the system.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub x: Option<f64>,
+    pub start_seconds: f64,
+    pub element_id: String,
+}
+
 /// Browser playback data derived from one immutable render.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema, TS)]
 #[serde(rename_all = "camelCase")]
@@ -795,6 +809,10 @@ pub struct ScorePlayback {
     pub parts: Vec<PlaybackPart>,
     pub notes: Vec<PlaybackNote>,
     pub groups: Vec<PlaybackNoteGroup>,
+    /// Ordered by performance time, including repeat visits.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub columns: Option<Vec<PlaybackColumn>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub beats: Option<Vec<PlaybackBeat>>,

@@ -301,3 +301,18 @@ test('CLI validates independent checkpoints and rejects stale or omitted expecte
     await rm(directory, { recursive: true, force: true });
   }
 });
+
+test('audits printed columns even if attacks have merged or are missing', () => {
+  const { geometry, playback } = fixture();
+  playback.groups = [playback.groups[2]];
+  playback.columns = ['a', 'b', 'c'].map((elementId, startSeconds) => ({
+    elementId,
+    startSeconds,
+  }));
+  const report = auditPlayback(playback, geometry);
+  assert.deepEqual(
+    report.trace.map((step) => step.position.x),
+    [10, 20, 30],
+  );
+  assert.equal(report.located, 3);
+});

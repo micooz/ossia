@@ -3,6 +3,7 @@ import { pathToFileURL } from 'node:url';
 
 import {
   groupAt,
+  playheadColumnAt,
   playheadOnset,
 } from '../../packages/ossia-score-viewer/src/utils/playbackTimeline.ts';
 import { locatePlayhead } from '../../packages/ossia-score-viewer/src/utils/playheadPosition.ts';
@@ -36,7 +37,9 @@ export function auditPlayback(playback, geometry) {
     throw new Error('playback and geometry are from different renders');
   }
   const groups = playback.groups.filter((group) => group.startSeconds !== null);
-  const onsets = [...new Set(groups.map(playheadOnset))].sort((a, b) => a - b);
+  const onsets = playback.columns?.length
+    ? playback.columns.map((column) => column.startSeconds)
+    : [...new Set(groups.map(playheadOnset))].sort((a, b) => a - b);
   const issues = [];
   for (const group of groups) {
     const end = group.startSeconds + (group.durationSeconds ?? 0);
@@ -83,22 +86,24 @@ export function auditPlayback(playback, geometry) {
   let previous = null;
   for (const time of onsets) {
     const group = groupAt(playback, time);
-    if (!group) continue;
-    const position = locatePlayhead(geometry.pages, playback.systems, new Set(group.elementIds));
+    const column = playheadColumnAt(playback, time);
+    const ids = column ? [column.elementId] : group?.elementIds;
+    if (!ids) continue;
+    const position = locatePlayhead(geometry.pages, playback.systems, new Set(ids), column?.x);
     if (!position) {
       issues.push({
         kind: 'unlocated',
         time,
-        pitches: group.pitches,
-        voice: group.voice,
-        elements: group.elementIds.map((id) => ({ id, matches: elements.get(id) ?? [] })),
+        pitches: group?.pitches,
+        voice: group?.voice,
+        elements: ids.map((id) => ({ id, matches: elements.get(id) ?? [] })),
       });
       trace.push({
         time,
         position: null,
         held: previous,
-        pitches: group.pitches,
-        voice: group.voice,
+        pitches: group?.pitches,
+        voice: group?.voice,
       });
       continue;
     }
@@ -108,9 +113,9 @@ export function auditPlayback(playback, geometry) {
       page: position.span.page,
       system: position.span.systemIndex,
       x: position.x,
-      voice: group.voice,
-      pitches: group.pitches,
-      elements: group.elementIds.map((id) => ({ id, matches: elements.get(id) ?? [] })),
+      voice: group?.voice,
+      pitches: group?.pitches,
+      elements: ids.map((id) => ({ id, matches: elements.get(id) ?? [] })),
     };
     trace.push({ time, position: current, held: null });
     if (

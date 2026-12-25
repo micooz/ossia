@@ -75,6 +75,7 @@ pub(in crate::playback) fn expand(
     let mut systems = Vec::with_capacity(order.len());
     let mut notes = Vec::new();
     let mut groups = Vec::new();
+    let mut columns = Vec::new();
     let mut beats = Vec::new();
     let mut cursor = 0.;
     let boundary = |bar: usize| {
@@ -120,6 +121,15 @@ pub(in crate::playback) fn expand(
             group.playhead_seconds = group.playhead_seconds.map(|s| shift(s.clamp(start, end)));
             groups.push(group);
         }
+        if let Some(source) = &playback.columns {
+            let left = source.partition_point(|c| c.start_seconds < start);
+            let right = source.partition_point(|c| c.start_seconds < end);
+            for column in &source[left..right] {
+                let mut column = column.clone();
+                column.start_seconds = shift(column.start_seconds);
+                columns.push(column);
+            }
+        }
         if let Some(source) = &playback.beats {
             let left = source.partition_point(|b| b.start_seconds < start);
             let right = source.partition_point(|b| b.start_seconds < end);
@@ -135,5 +145,6 @@ pub(in crate::playback) fn expand(
     playback.systems = systems;
     playback.notes = notes;
     playback.groups = groups;
+    playback.columns = (!columns.is_empty()).then_some(columns);
     playback.beats = (!beats.is_empty()).then_some(beats);
 }

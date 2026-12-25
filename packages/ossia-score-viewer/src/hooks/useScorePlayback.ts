@@ -4,6 +4,7 @@ import type {
   GeometryElement,
   UnpitchedSound,
   PlaybackNoteGroup,
+  PlaybackColumn,
   RenderReference,
   ScorePlayback,
   ScoreSettings,
@@ -30,6 +31,7 @@ import {
   groupAt,
   measureSpanAt,
   playbackVisit,
+  playheadColumnAt,
   playheadOnset,
   simultaneousGroups,
 } from '../utils/playbackTimeline.ts';
@@ -52,6 +54,7 @@ interface PlaybackState {
   activeGroup: PlaybackNoteGroup | null;
   activeSounds: UnpitchedSound[];
   playheadGroup: PlaybackNoteGroup | null;
+  column: PlaybackColumn | null;
   playhead: boolean;
 }
 
@@ -63,6 +66,7 @@ const EMPTY_STATE: PlaybackState = {
   activeGroup: null,
   activeSounds: [],
   playheadGroup: null,
+  column: null,
   playhead: false,
 };
 
@@ -165,6 +169,7 @@ export function useScorePlayback(
       ...current,
       position,
       playheadGroup,
+      column: playheadColumnAt(timeline, position, loop),
       playhead: true,
     }));
   }, []);
@@ -201,6 +206,7 @@ export function useScorePlayback(
         phase: 'idle',
         position,
         playheadGroup: null,
+        column: null,
         playhead: false,
       }));
       phaseRef.current = 'idle';
@@ -727,6 +733,7 @@ export function useScorePlayback(
         activeGroup: null,
         activeSounds: [],
         playheadGroup: null,
+        column: null,
         playhead: false,
       });
       return;
@@ -744,6 +751,7 @@ export function useScorePlayback(
           activeGroup: null,
           activeSounds: [],
           playheadGroup: null,
+          column: null,
           playhead: false,
         });
       })
@@ -784,9 +792,11 @@ export function useScorePlayback(
     }
     return new Set(state.activeGroup?.elementIds ?? []);
   }, [state.activeGroup, state.phase, state.timeline, state.playheadGroup, unpitchedParts]);
+  // Previously published scores have no engraved column track.
+  const legacyGroup = state.timeline?.columns?.length ? null : state.playheadGroup;
   const playheadElementIds = useMemo(
-    () => new Set(state.playheadGroup?.elementIds ?? []),
-    [state.playheadGroup],
+    () => new Set(state.column ? [state.column.elementId] : (legacyGroup?.elementIds ?? [])),
+    [state.column, legacyGroup],
   );
 
   const beats = state.timeline?.beats;
@@ -1029,5 +1039,6 @@ export function useScorePlayback(
     canToggle: state.available && enabled,
     activeElementIds,
     playheadElementIds,
+    playheadX: state.column?.x,
   };
 }

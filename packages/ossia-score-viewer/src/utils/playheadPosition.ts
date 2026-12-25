@@ -11,6 +11,7 @@ export function locatePlayhead(
   pages: GeometryPage[],
   systems: PlaybackSystemSpan[],
   elementIds: Set<string>,
+  playheadX?: number,
 ) {
   const positions: LocatedPlayhead[] = [];
   for (const elementId of elementIds) {
@@ -22,7 +23,7 @@ export function locatePlayhead(
           element.region.target.elementId !== elementId
         )
           continue;
-        const x = (element.bounds.x0 + element.bounds.x1) / 2;
+        const x = playheadX ?? (element.bounds.x0 + element.bounds.x1) / 2;
         let span: LocatedPlayhead['span'] | undefined = systems.find(
           (system) => system.page === page.page && system.systemIndex === element.systemIndex,
         );

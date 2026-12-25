@@ -5,6 +5,7 @@ import {
   auditionMembers,
   groupAt,
   playbackVisit,
+  playheadColumnAt,
   simultaneousGroups,
 } from '../../src/utils/playbackTimeline.ts';
 import { measureSpan, playback } from '../playback-data.ts';
@@ -103,4 +104,20 @@ test('a subdivided rest leads simultaneous full-bar rests until a note sounds', 
   timeline.groups = [bar, beat, next, note];
   expect(groupAt(timeline, 0)).toBe(beat);
   expect(groupAt(timeline, 0.5)).toBe(note);
+});
+
+test('printed columns advance independently of merged attacks and respect loop boundaries', () => {
+  const timeline = playback([]);
+  timeline.columns = [
+    { startSeconds: 0, elementId: 'first' },
+    { startSeconds: 0.5, elementId: 'second' },
+    { startSeconds: 1, elementId: 'third' },
+    { startSeconds: 1.5, elementId: 'first' },
+  ];
+  expect(playheadColumnAt(timeline, 0.49)?.elementId).toBe('first');
+  expect(playheadColumnAt(timeline, 0.5)?.elementId).toBe('second');
+  expect(playheadColumnAt(timeline, 0.8, { start: 0.75, end: 1.5 })).toBeNull();
+  expect(playheadColumnAt(timeline, 1.5)?.elementId).toBe('first');
+  expect(playheadColumnAt(timeline, 0.75)?.elementId).toBe('second');
+  expect(playheadColumnAt(playback([]), 0.5)).toBeNull();
 });

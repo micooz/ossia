@@ -968,6 +968,10 @@ fn repeated_heads_follow_the_tempo_of_each_visit() {
     });
     assert_eq!(playback.systems[3].start_seconds, 5.);
     assert_eq!(playback.duration_seconds, 6.);
+    let columns = playback.columns.as_ref().unwrap();
+    assert_eq!(columns.len(), 16);
+    assert_eq!(columns[15].element_id, columns[7].element_id);
+    assert_eq!(columns[15].start_seconds, 5.75);
     assert_eq!(playback.groups[15].start_seconds, Some(5.75));
     assert_eq!(playback.groups[15].duration_seconds, Some(0.25));
     assert_eq!(
@@ -1018,6 +1022,8 @@ fn folded_midi_and_unfolded_midi_play_the_same_nested_sequence() {
     let source = r"music = { \repeat volta 2 { c'4 d'4 e'4 f'4 | \repeat volta 2 { g'4 a'4 b'4 c''4 | } } } \score { \new Staff \music }";
     let folded = two_bar_playback(source, &[0, 1]);
     let unfolded = two_bar_playback(source, &[0, 1, 1, 0, 1, 1]);
+    assert_eq!(folded.columns.as_ref().unwrap().len(), 24);
+    assert_eq!(folded.columns, unfolded.columns);
     assert_eq!(folded.systems, unfolded.systems);
     assert_eq!(folded.groups, unfolded.groups);
     assert_eq!(folded.notes, unfolded.notes);
@@ -1062,6 +1068,10 @@ fn unfolded_midi_realizes_ornaments_and_holds_on_each_visit() {
     let playback = two_bar_playback(source, &[0, 0, 1]);
     assert_eq!(playback.duration_seconds, 7.);
     assert_eq!(playback.systems[2].start_seconds, 5.);
+    let columns = playback.columns.as_ref().unwrap();
+    assert_eq!(columns.len(), 12);
+    assert_eq!(columns[4].start_seconds, 2.5);
+    assert_eq!(columns[8].start_seconds, 5.);
     for start in [0., 2.5] {
         let attacks = playback
             .notes

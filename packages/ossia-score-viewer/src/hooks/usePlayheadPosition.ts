@@ -11,12 +11,13 @@ export function usePlayheadPosition(
   systems: PlaybackSystemSpan[],
   elementIds: Set<string>,
   active: boolean,
+  playheadX?: number,
 ) {
   const [last, setLast] = useState<{ renderKey: string; position: LocatedPlayhead } | null>(null);
   const located = useMemo(() => {
     if (!active || !elementIds.size) return null;
-    return locatePlayhead(pages, systems, elementIds);
-  }, [pages, systems, elementIds, active]);
+    return locatePlayhead(pages, systems, elementIds, playheadX);
+  }, [pages, systems, elementIds, active, playheadX]);
 
   const mapping = useRef({ count: 0, unmappedCount: 0 });
   useEffect(() => {

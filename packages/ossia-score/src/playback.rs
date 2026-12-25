@@ -2,6 +2,7 @@ use crate::{MidiFile, ScoreIndex, ScoreLayout, SelectionGeometry};
 use ossia_types::{AppError, ContentHash, ErrorCode, MeasureRange, PlaybackNote, ScorePlayback};
 use std::ops::Range;
 
+mod columns;
 mod engraved;
 mod fallback;
 mod fermatas;
@@ -328,6 +329,7 @@ fn build_timeline(
         .into_iter()
         .map(|(note, tick, track, channel, _)| (note, tick, track, channel))
         .collect();
+    let mut grace_times = std::collections::HashMap::new();
     let (ornaments, has_graces) = ornaments::collect(index, layout);
     let has_unpitched = notes.iter().any(|(note, ..)| note.unpitched.is_some());
     if !pages.is_empty()
@@ -363,7 +365,7 @@ fn build_timeline(
             }
         }
         if has_graces {
-            graces::realize(layout, &attacks, midi, ppqn, &mut groups, &mut notes);
+            grace_times = graces::realize(layout, &attacks, midi, ppqn, &mut groups, &mut notes);
         }
         if !ornaments.is_empty() {
             notes = ornaments::expand(ornaments, &attacks, midi, ppqn, notes);
@@ -399,7 +401,18 @@ fn build_timeline(
             .chain(timeline.fermatas.end())
             .fold(0.0, f64::max);
     beats.retain(|beat| beat.start_seconds < duration_seconds);
+    let mut columns = columns::build(
+        layout,
+        pages,
+        midi,
+        ppqn,
+        engraved::midi_origin(index, layout, ppqn),
+        &timeline,
+        &grace_times,
+    );
+    columns.retain(|column| column.start_seconds < duration_seconds);
     let mut playback = ScorePlayback {
+        columns: (!columns.is_empty()).then_some(columns),
         beats: (!beats.is_empty()).then_some(beats),
         render_key,
         source_hash: index.source_hash.clone(),
