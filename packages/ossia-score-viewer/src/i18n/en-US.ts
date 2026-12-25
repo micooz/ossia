@@ -221,6 +221,10 @@ export const enUS = {
   viewerDelete: 'Delete version',
   viewerInstall: 'Install Ossia to use this feature',
   viewerAgent: 'Install Ossia to mark selections and work with an Agent',
+  openScoreInNewTab: 'Open in new tab',
+  copyScoreName: 'Copy score name',
+  scoreNameCopied: 'Score name copied',
+  copyScoreNameFailed: 'Could not copy score name',
   chooseScore: 'Choose a score',
   moreActions: 'More actions',
 } as const;

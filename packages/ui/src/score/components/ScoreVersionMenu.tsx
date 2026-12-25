@@ -1,14 +1,10 @@
+import { ScoreVersionSelector } from '@ossia/viewer/components/ScoreVersionSelector.tsx';
 import { Button } from '@ossia/viewer/components/ui/button.tsx';
 import {
-  DropdownMenu,
-  DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
-  DropdownMenuTrigger,
 } from '@ossia/viewer/components/ui/dropdown-menu.tsx';
-import { TooltipHint } from '@ossia/viewer/components/ui/tooltip.tsx';
-import { ChevronDown, History } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
 import type { Version } from '../../generated/protocol.ts';
@@ -42,7 +38,6 @@ export function ScoreVersionMenu({
   onRefresh: () => Promise<unknown>;
 }) {
   const { t } = useI18n();
-  const pointerSelection = useRef(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const cancelButton = useRef<HTMLButtonElement>(null);
   const openingConfirmation = useRef(false);
@@ -122,125 +117,92 @@ export function ScoreVersionMenu({
       className="score-version-control"
       data-viewing-version={activeVersion ? 'true' : undefined}
     >
-      <DropdownMenu
+      <ScoreVersionSelector
+        versionLabel={versionLabel}
         open={open}
         onOpenChange={(open) => {
           setOpen(open);
-          if (open) pointerSelection.current = false;
-          else if (!openingConfirmation.current) setSelected([]);
+          if (!open && !openingConfirmation.current) setSelected([]);
           openingConfirmation.current = false;
         }}
       >
-        <DropdownMenuTrigger asChild>
-          <TooltipHint label={versionLabel} side="bottom" suppressed={open}>
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              className="score-version-trigger score-selector-trigger"
-              aria-label={versionLabel}
-            >
-              <History
-                className="score-version-menu-icon score-selector-menu-icon"
-                aria-hidden="true"
-                size={17}
-              />
-              <span className="score-selector-label">{versionLabel}</span>
-              <ChevronDown className="score-selector-chevron" aria-hidden="true" size={15} />
-            </Button>
-          </TooltipHint>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent
-          align="start"
-          collisionPadding={12}
-          className="score-version-menu"
-          onPointerDown={() => {
-            pointerSelection.current = true;
-          }}
-          onCloseAutoFocus={(event) => {
-            if (!pointerSelection.current) return;
-            event.preventDefault();
-            pointerSelection.current = false;
+        <DropdownMenuRadioGroup
+          value={selectedVersion}
+          onValueChange={(value) => {
+            if (value === 'draft') {
+              onViewVersion(null);
+            } else if (value === latestVersion?.versionId && !draftAvailable) {
+              onViewVersion(null);
+            } else {
+              onViewVersion(value);
+            }
           }}
         >
-          <DropdownMenuRadioGroup
-            value={selectedVersion}
-            onValueChange={(value) => {
-              if (value === 'draft') {
-                onViewVersion(null);
-              } else if (value === latestVersion?.versionId && !draftAvailable) {
-                onViewVersion(null);
-              } else {
-                onViewVersion(value);
-              }
-            }}
-          >
-            {draftAvailable && (
-              <div
-                className="score-version-row"
-                data-comparable={selectedVersion !== 'draft' || undefined}
-              >
-                <DropdownMenuRadioItem value="draft">
-                  <span className="ui-menu-item-title">{draftLabel}</span>
-                  <span className="ui-menu-item-description">{documentHint}</span>
-                </DropdownMenuRadioItem>
-                {compareAction('draft', draftLabel)}
-              </div>
-            )}
-            {versions.map((version) => (
-              <div
-                className="score-version-row"
-                key={version.versionId}
-                data-comparable={selectedVersion !== version.versionId || undefined}
-                data-deletable={version.versionId !== latestVersion?.versionId ? 'true' : undefined}
-                data-selected={selected.includes(version.versionId) ? 'true' : undefined}
-              >
-                <DropdownMenuRadioItem
-                  value={version.versionId}
-                  onKeyDown={(event) => {
-                    if (event.key === ' ' && version.versionId !== latestVersion?.versionId) {
-                      event.preventDefault();
-                      event.stopPropagation();
-                      toggleSelected(version.versionId);
-                    }
-                  }}
-                >
-                  <span className="ui-menu-item-title">
-                    {t('version')} {version.seq}
-                  </span>
-                  <span className="ui-menu-item-description">
-                    {version.summary || version.origin}
-                  </span>
-                </DropdownMenuRadioItem>
-                {compareAction(version.versionId, `${t('version')} ${version.seq}`)}
-                {version.versionId !== latestVersion?.versionId && (
-                  <label className="score-version-checkbox">
-                    <input
-                      type="checkbox"
-                      aria-label={t('selectVersionForDeletion', { seq: version.seq })}
-                      checked={selected.includes(version.versionId)}
-                      onChange={() => toggleSelected(version.versionId)}
-                    />
-                  </label>
-                )}
-              </div>
-            ))}
-          </DropdownMenuRadioGroup>
-          {selected.length > 0 && (
-            <div className="score-version-delete-footer">
-              <DropdownMenuItem
-                className="score-version-delete"
-                onSelect={() => {
-                  openingConfirmation.current = true;
-                  setConfirming(true);
-                }}
-              >
-                {t('deleteSelectedVersions', { count: selected.length })}
-              </DropdownMenuItem>
+          {draftAvailable && (
+            <div
+              className="score-version-row"
+              data-comparable={selectedVersion !== 'draft' || undefined}
+            >
+              <DropdownMenuRadioItem value="draft">
+                <span className="ui-menu-item-title">{draftLabel}</span>
+                <span className="ui-menu-item-description">{documentHint}</span>
+              </DropdownMenuRadioItem>
+              {compareAction('draft', draftLabel)}
             </div>
           )}
-        </DropdownMenuContent>
-      </DropdownMenu>
+          {versions.map((version) => (
+            <div
+              className="score-version-row"
+              key={version.versionId}
+              data-comparable={selectedVersion !== version.versionId || undefined}
+              data-deletable={version.versionId !== latestVersion?.versionId ? 'true' : undefined}
+              data-selected={selected.includes(version.versionId) ? 'true' : undefined}
+            >
+              <DropdownMenuRadioItem
+                value={version.versionId}
+                onKeyDown={(event) => {
+                  if (event.key === ' ' && version.versionId !== latestVersion?.versionId) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    toggleSelected(version.versionId);
+                  }
+                }}
+              >
+                <span className="ui-menu-item-title">
+                  {t('version')} {version.seq}
+                </span>
+                <span className="ui-menu-item-description">
+                  {version.summary || version.origin}
+                </span>
+              </DropdownMenuRadioItem>
+              {compareAction(version.versionId, `${t('version')} ${version.seq}`)}
+              {version.versionId !== latestVersion?.versionId && (
+                <label className="score-version-checkbox">
+                  <input
+                    type="checkbox"
+                    aria-label={t('selectVersionForDeletion', { seq: version.seq })}
+                    checked={selected.includes(version.versionId)}
+                    onChange={() => toggleSelected(version.versionId)}
+                  />
+                </label>
+              )}
+            </div>
+          ))}
+        </DropdownMenuRadioGroup>
+        {selected.length > 0 && (
+          <div className="score-version-delete-footer">
+            <DropdownMenuItem
+              className="score-version-delete"
+              onSelect={() => {
+                openingConfirmation.current = true;
+                setConfirming(true);
+              }}
+            >
+              {t('deleteSelectedVersions', { count: selected.length })}
+            </DropdownMenuItem>
+          </div>
+        )}
+      </ScoreVersionSelector>
       <dialog
         ref={dialog}
         className="confirm-dialog"

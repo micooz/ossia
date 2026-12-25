@@ -1,10 +1,10 @@
+import { copyText } from '@ossia/viewer/utils/clipboard.ts';
 import { invoke } from '@tauri-apps/api/core';
 import { Check, CircleAlert, Copy, RotateCw, X } from 'lucide-react';
 import { useRef, useState } from 'react';
 
 import type { AgentManualIntegration } from '../../generated/protocol.ts';
 import { useI18n } from '../../i18n.tsx';
-import { copyText } from '../../score/utils/clipboard.ts';
 import { cancelDialog, closeDialog, openDialog } from '../utils/dialog.ts';
 
 export function AgentGuideDialog({ native }: { native: boolean }) {

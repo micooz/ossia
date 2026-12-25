@@ -217,6 +217,10 @@ export const zhCN: Record<MessageKey, string> = {
   viewerDelete: '删除版本',
   viewerInstall: '安装 Ossia 后使用',
   viewerAgent: '安装 Ossia 后可标注选区并与 Agent 协作',
+  openScoreInNewTab: '在新标签页中打开',
+  copyScoreName: '复制乐谱名称',
+  scoreNameCopied: '已复制乐谱名称',
+  copyScoreNameFailed: '无法复制乐谱名称',
   chooseScore: '选择乐谱',
   moreActions: '更多操作',
 };
