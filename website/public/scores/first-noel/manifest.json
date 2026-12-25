@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "revision": "12bf59f30650423ce53c9f17ad9779c38c07048de45ebf5bce1b77501eb0ee99",
+  "instruments": [
+    "guitar"
+  ],
+  "render": {
+    "renderKey": "eae7903ccbf2b00ad4276c2346ead47d395df7f72184639742b0da351669dfc1",
+    "manifest": {
+      "sourceHash": "8ba0662473542b500c6b833674dd371cefc78b047fee2fcd84f977cf81b71718",
+      "optionsHash": "88484793f7dc3a87a5a5bc2421e589cce501012aca80a3932bad6d0231a455be",
+      "engineBuildId": "",
+      "pages": [
+        {
+          "page": 1,
+          "path": "pages/1.svg",
+          "sha256": "5268ddd8909c8ce470bc98b2acbb5ce0c1535a39ddd1239a0d0e531499c73e30",
+          "bytes": 272022
+        },
+        {
+          "page": 2,
+          "path": "pages/2.svg",
+          "sha256": "b15122c2115717abe280d787bcc61a81ae541f5d9c7754ba4fa52808100ae7d9",
+          "bytes": 249802
+        }
+      ],
+      "pdf": null,
+      "midi": null,
+      "diagnostics": [],
+      "formatErrors": []
+    }
+  },
+  "slug": "first-noel",
+  "title": {
+    "zh": "第一个圣诞",
+    "en": "The First Noel"
+  },
+  "subtitle": {
+    "zh": "指弹吉他 · 六线谱",
+    "en": "Fingerstyle guitar · TAB"
+  },
+  "source": {
+    "zh": "《Christmas Carols》",
+    "en": "Christmas Carols"
+  },
+  "author": {
+    "zh": "传统曲调",
+    "en": "Traditional"
+  },
+  "categories": [
+    "guitar"
+  ],
+  "order": 6
+}

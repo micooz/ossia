@@ -1,42 +1,45 @@
 import { expect, test } from '@playwright/test';
 
-test('show the curated scores and filter a duet by notation or ensemble', async ({ page }) => {
+test('show curated scores and skip empty categories during keyboard navigation', async ({
+  page,
+}) => {
   await page.goto('/scores/');
   const cards = page.locator('.score:visible');
   const total = await cards.count();
   const all = page.getByRole('radio', { name: '全部', exact: true });
   await expect(all).toBeChecked();
-  await expect(page.locator('.score-filters label')).toHaveCount(5);
-  const featured = ['pharloom-bay', 'three-ships', 'mulberry-bush', 'wenceslas'];
+  await expect(page.getByRole('radio', { name: '简谱' })).toHaveCount(0);
+  const featured = ['fur-elise', 'canon-in-d', 'first-noel', 'pharloom-bay'];
   for (const [i, slug] of featured.entries()) {
     await expect(cards.nth(i)).toHaveAttribute('href', './' + slug + '/');
   }
-  await expect(cards.first()).toContainText('《空洞骑士：丝之歌》');
-  await expect(cards.first()).toContainText('Christopher Larkin');
-  const duet = page.getByRole('link', { name: /绕着桑树丛/ });
-  await page.getByRole('radio', { name: '简谱' }).check();
-  await expect(duet).toBeVisible();
-  await expect(page.getByRole('link', { name: /咩咩黑绵羊/ })).toBeVisible();
+  const pharloom = page.getByRole('link', { name: /Pharloom Bay/ });
+  await expect(pharloom).toContainText('《空洞骑士：丝之歌》');
+  await expect(pharloom).toContainText('Christopher Larkin');
+  const guitar = page.getByRole('radio', { name: '吉他谱' });
+  const noel = page.locator('a[href="./first-noel/"]');
+  const canon = page.locator('a[href="./canon-in-d/"]');
+  await guitar.check();
+  await expect(noel).toBeVisible();
+  await expect(canon).toBeHidden();
   await page.keyboard.press('ArrowRight');
   await expect(page).toHaveURL(/\/scores\/\?category=ensemble$/);
-  await expect(duet).toBeVisible();
-  await expect(page.getByRole('link', { name: /咩咩黑绵羊/ })).toHaveCount(0);
-  await expect(cards.first()).toHaveAttribute('href', './mulberry-bush/');
+  await expect(canon).toBeVisible();
+  await expect(noel).toBeHidden();
   await page.reload();
   await expect(page.getByRole('radio', { name: '合奏谱' })).toBeChecked();
-  await expect(page.getByRole('link', { name: /好国王/ })).toBeVisible();
+  await expect(canon).toBeVisible();
   await page.goBack();
-  await expect(page.getByRole('radio', { name: '简谱' })).toBeChecked();
-  await expect(duet).toBeVisible();
+  await expect(guitar).toBeChecked();
+  await expect(noel).toBeVisible();
   await all.check();
   await expect(page).toHaveURL(/\/scores\/$/);
   await expect(cards).toHaveCount(total);
-  await expect(duet).toHaveCount(1);
 });
 
 test('keep the active category across languages on mobile', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 760 });
-  await page.goto('/scores/?category=game');
+  await page.goto('/scores/?category=jianpu');
   await expect(page.getByRole('radio', { name: '全部' })).toBeChecked();
   await page.getByRole('radio', { name: '钢琴谱' }).check();
   await page.locator('.language-trigger').click();
@@ -53,9 +56,8 @@ test('keep the active category across languages on mobile', async ({ page }) => 
     );
   }
   for (const [label, title] of [
-    ['Guitar', 'Lavender’s Blue'],
-    ['Jianpu', 'The Mulberry Bush'],
-    ['Ensemble', 'Good King Wenceslas'],
+    ['Guitar', 'The First Noel'],
+    ['Ensemble', 'Canon in D'],
   ] as const) {
     await page.getByRole('radio', { name: label }).check();
     await expect(page.getByRole('link', { name: title })).toBeVisible();

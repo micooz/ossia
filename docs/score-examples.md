@@ -71,27 +71,6 @@ the catalog cover. The revision covers all these resources, so a label-only
 change preserves the revision. Do not format or edit the generated resources
 by hand. Keep additional files outside the public score directory.
 
-## Sources for traditional melodies
-
-The guitar and Jianpu arrangements use the printed melodies in
-[The Baby’s Opera](https://www.gutenberg.org/files/25418/25418-h/25418-h.htm)
-([1877 edition](https://library.si.edu/donate/adopt-a-book/babys-opera)).
-
-| Score            | Printed melody                                                                                       |
-| ---------------- | ---------------------------------------------------------------------------------------------------- |
-| `lavenders-blue` | [Lavender’s Blue, p. 17](https://www.gutenberg.org/files/25418/25418-h/images/lavender.jpg)          |
-| `three-ships`    | [I Saw Three Ships, p. 18](https://www.gutenberg.org/files/25418/25418-h/images/threeshipsmusic.jpg) |
-| `black-sheep`    | [Baa! Baa! Black Sheep, p. 38](https://www.gutenberg.org/files/25418/25418-h/images/baabaa.jpg)      |
-| `mulberry-bush`  | [The Mulberry Bush, p. 10](https://www.gutenberg.org/files/25418/25418-h/images/mulberrymusic.jpg)   |
-
-The trios use the melodies in [Christmas Carols](https://www.gutenberg.org/files/72492/72492-h/72492-h.htm)
-(1922), edited by L. Edna Walter with harmonizations by Lucy E. Broadwood.
-
-| Score       | Printed melody                                                                                           |
-| ----------- | -------------------------------------------------------------------------------------------------------- |
-| `wenceslas` | [Good King Wenceslas](https://www.gutenberg.org/files/72492/72492-h/images/wenceslas_music.jpg)          |
-| `god-rest`  | [God Rest You Merry, Gentlemen!](https://www.gutenberg.org/files/72492/72492-h/images/godrest_music.jpg) |
-
 ## Verify the site
 
 ```sh

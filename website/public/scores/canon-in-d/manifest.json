@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "revision": "0ae7a82bc2cd696d3b8994501b042dff71ba54753b3f11e02d95b56ed40004e0",
+  "instruments": [
+    "cello",
+    "violin"
+  ],
+  "render": {
+    "renderKey": "1a6fcfe1acf7a262b06eb3cc939506bdfe4f0e40a0c4c29905c2574663b51daf",
+    "manifest": {
+      "sourceHash": "5b6df6e376678ffcce380c3be69970fb1294b766acc67ccd2241c884a188494e",
+      "optionsHash": "88484793f7dc3a87a5a5bc2421e589cce501012aca80a3932bad6d0231a455be",
+      "engineBuildId": "",
+      "pages": [
+        {
+          "page": 1,
+          "path": "pages/1.svg",
+          "sha256": "b33a99daf325236e188655930a950e548f5bffd7dcc61e9ff5d8f785d7eab3b9",
+          "bytes": 679222
+        },
+        {
+          "page": 2,
+          "path": "pages/2.svg",
+          "sha256": "cee88b0401addc171054c3338653d2b9865b8d6149fcf5865ee283b879d7b884",
+          "bytes": 809215
+        },
+        {
+          "page": 3,
+          "path": "pages/3.svg",
+          "sha256": "c02f999522a4c42f0cfce4f641c725d79ac59f7dea377bfa822374ea4ed6d327",
+          "bytes": 887151
+        },
+        {
+          "page": 4,
+          "path": "pages/4.svg",
+          "sha256": "b6d318e0eb7cba40c32f73f8f68dcc9fe4a69db453b96920d92b2b03fb08d329",
+          "bytes": 683567
+        }
+      ],
+      "pdf": null,
+      "midi": null,
+      "diagnostics": [],
+      "formatErrors": []
+    }
+  },
+  "slug": "canon-in-d",
+  "title": {
+    "zh": "D 大调卡农",
+    "en": "Canon in D"
+  },
+  "subtitle": {
+    "zh": "三把小提琴与通奏低音",
+    "en": "Three violins & continuo"
+  },
+  "author": {
+    "zh": "约翰·帕赫贝尔",
+    "en": "Johann Pachelbel"
+  },
+  "categories": [
+    "ensemble"
+  ],
+  "order": 5
+}
