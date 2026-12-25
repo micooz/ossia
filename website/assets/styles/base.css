@@ -115,6 +115,7 @@ img {
   top: 0;
   z-index: 30;
   height: var(--header-height);
+  border-bottom: 1px solid var(--line);
   background: rgba(250, 248, 242, 0.96);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
@@ -179,6 +180,13 @@ img {
 }
 .nav a[aria-current] {
   font-weight: 640;
+}
+.nav a[aria-current]::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 2px;
+  background: var(--yellow-deep);
 }
 .header-tools,
 .language-trigger,
