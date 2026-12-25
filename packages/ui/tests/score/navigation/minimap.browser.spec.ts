@@ -534,7 +534,7 @@ test('minimap follows successive small wheel moves without jumping at a boundary
   // Sample two frames per wheel event regardless of the host refresh rate.
   await page.clock.install();
   await page.clock.pauseAt(new Date(Date.now() + 1000));
-  const positions = [];
+  const positions: number[] = [];
   for (let n = 0; n < 16; n++) {
     await canvas.dispatchEvent('wheel', { deltaY: 180 });
     await page.clock.runFor(32);
