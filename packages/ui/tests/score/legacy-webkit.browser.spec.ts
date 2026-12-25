@@ -62,13 +62,16 @@ test('opens score dialogs without native dialog methods', async ({ context, page
   await page.locator('.confirm-dialog').getByRole('button', { name: '取消' }).click();
 });
 
-test('score menus keep keyboard highlighting without focus outlines', async ({ context, page }) => {
+test('score selectors show a keyboard ring and highlight menu items without outlines', async ({
+  context,
+  page,
+}) => {
   await mockScoreRuntime(context);
   await page.goto(`/scores?documentId=${firstId}`);
   const title = page.getByRole('button', { name: /选择乐谱/ });
   await title.focus();
   await expect(title).toHaveCSS('outline-style', 'none');
-  await expect(title).toHaveCSS('box-shadow', 'none');
+  await expect(title).toHaveCSS('box-shadow', /0px 0px 0px 2px/);
   await page.keyboard.press('Enter');
   await expect(page.getByRole('menuitemradio', { name: '另一份乐谱' })).toBeVisible();
   await page.keyboard.press('ArrowDown');
