@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { extname } from 'node:path';
+import { extname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { audioFiles, readScores } from '../../scripts/website/scores.mjs';
@@ -51,17 +51,30 @@ function singlePage(html, { slug, title }) {
 
 /** Emit one real HTML entry per score, so shared links need no SPA rewrite. */
 export function scorePages() {
-  const scores = readScores();
-  const audio = audioFiles(scores);
+  let root;
+  let snapshot;
+  function collection() {
+    if (!snapshot) {
+      const scores = readScores(root);
+      const audio = audioFiles(scores);
+      const routes = new Map(scores.map((score) => [`/scores/${score.slug}/`, score]));
+      snapshot = { scores, audio, routes };
+    }
+    return snapshot;
+  }
+
   const types = { '.ogg': 'audio/ogg', '.mp3': 'audio/mpeg', '.json': 'application/json' };
   const viewer = fileURLToPath(new URL('./_viewer/index.html', import.meta.url));
-  const routes = new Map(scores.map((score) => [`/scores/${score.slug}/`, score]));
   return {
     name: 'ossia-score-pages',
     enforce: 'post',
+    configResolved(config) {
+      root = join(config.publicDir, 'scores');
+    },
     transformIndexHtml: {
       order: 'pre',
       handler(html) {
+        const { scores } = collection();
         return html
           .replace(
             /<script src="(?:\.\.?\/)+assets\/language\.js"><\/script>/,
@@ -80,24 +93,33 @@ export function scorePages() {
       },
     },
     configureServer(server) {
+      // A publish can replace a whole directory. Read the complete snapshot on
+      // the next request, after the publisher finishes moving its files.
+      server.watcher.add(root);
+      server.watcher.on('all', (_, file) => {
+        const path = resolve(file);
+        if (path === root || path.startsWith(root + sep)) snapshot = undefined;
+      });
       server.middlewares.use(async (request, response, next) => {
         if (!['GET', 'HEAD'].includes(request.method)) return next();
         const path = request.url.split('?')[0];
-        // Match a static host's directory redirects before resolving relative assets.
-        if (routes.has(path + '/')) {
-          response.writeHead(308, { Location: path + '/' + request.url.slice(path.length) });
-          response.end();
-          return;
-        }
-        const file = audio.get(path.slice(1));
-        if (file) {
-          response.setHeader('Content-Type', types[extname(path)] ?? 'text/plain');
-          response.end(file);
-          return;
-        }
-        const score = routes.get(path.replace(/index\.html$/, ''));
-        if (!score) return next();
+        if (!path.startsWith('/scores/') && !path.startsWith('/audio/')) return next();
         try {
+          const { routes, audio } = collection();
+          // Match a static host's directory redirects before resolving relative assets.
+          if (routes.has(path + '/')) {
+            response.writeHead(308, { Location: path + '/' + request.url.slice(path.length) });
+            response.end();
+            return;
+          }
+          const file = audio.get(path.slice(1));
+          if (file) {
+            response.setHeader('Content-Type', types[extname(path)] ?? 'text/plain');
+            response.end(file);
+            return;
+          }
+          const score = routes.get(path.replace(/index\.html$/, ''));
+          if (!score) return next();
           const html = await server.transformIndexHtml(
             '/' + template,
             readFileSync(viewer, 'utf8'),
@@ -110,6 +132,7 @@ export function scorePages() {
       });
     },
     generateBundle(_, bundle) {
+      const { routes, audio } = collection();
       for (const [fileName, source] of audio) {
         this.emitFile({ type: 'asset', fileName, source });
       }

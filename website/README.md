@@ -26,9 +26,10 @@ agent prompt in `partials/setup.html`.
 ## Score collection
 
 Use the [score publishing guide](../docs/score-examples.md) to add a score to
-`website/public/scores/<slug>/`. Restart the development server after publishing
-to refresh the score list and audio catalog. The build creates the bilingual
-`/scores/` page and an entry for each score at `/scores/<slug>/`.
+`website/public/scores/<slug>/`. Refresh the browser after adding,
+updating or removing a score. The development server watches the score
+directory and refreshes the catalog, viewer routes and audio banks together.
+The build creates the bilingual `/scores/` page and an entry for each score at `/scores/<slug>/`.
 The catalog uses the first engraved page as a preview. The single-score
 page loads the React viewer, score data and samples independently of the
 marketing pages. Only the audio banks used by published scores ship.
