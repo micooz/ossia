@@ -13,6 +13,7 @@ use std::sync::Arc;
 #[must_use]
 pub struct Note {
     pub(crate) pitch: Pitch,
+    pub(crate) no_spacing: bool,
     pub(crate) drum: Option<ossia_types::DrumSound>,
     duration: Option<Duration>,
     notation: Notation,
@@ -49,6 +50,7 @@ impl Note {
     pub fn from_pitch(pitch: Pitch) -> Self {
         Self {
             pitch,
+            no_spacing: false,
             drum: None,
             duration: None,
             notation: Notation::default(),

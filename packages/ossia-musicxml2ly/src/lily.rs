@@ -2585,10 +2585,9 @@ impl<'a> Converter<'a> {
             parts.push(Item::Text(format!("\\override Stem.color = {color}\n")));
         }
         if note.hidden() {
-            parts.push(Item::Text("s ".to_string()));
-        } else {
-            parts.extend(self.note_token(note)?);
+            parts.push(Item::Text(hidden_note_prefix(note.no_spacing).into()));
         }
+        parts.extend(self.note_token(note)?);
         let length = self.duration_node(&element_duration(duration))?;
         parts.push(Item::Node(length));
         if let Some(tremolo) = marks::tremolo(note.expressions(), duration) {
@@ -2657,8 +2656,18 @@ impl<'a> Converter<'a> {
         self.beam_code(chord.beams())?;
         self.stem_code(chord.stem_direction())?;
         let mut elements = Vec::new();
+        let hidden = chord.notes().iter().all(Note::hidden);
+        if hidden {
+            let prefix = self.embedded(hidden_note_prefix(
+                chord.notes().iter().all(|n| n.no_spacing),
+            ));
+            self.append_to_context(prefix)?;
+        }
         for note in chord.notes() {
             let mut parts = self.note_token(note)?;
+            if note.hidden() && !hidden {
+                parts.insert(0, Item::Text(r"\tweak transparent ##t \tweak no-ledgers ##t \tweak Accidental.transparent ##t ".into()));
+            }
             let mut techniques = Vec::new();
             marks::articulations(
                 &mut techniques,
@@ -2736,7 +2745,9 @@ impl<'a> Converter<'a> {
             parts.push(Item::Text(format!(r"\tweak style #(quote {style}) ")));
         }
         parts.push(Item::Node(self.pitch_node(note.pitch())?));
-        parts.extend(accidental_marks(note.pitch()));
+        if !note.hidden() {
+            parts.extend(accidental_marks(note.pitch()));
+        }
         Ok(parts)
     }
 
@@ -2973,6 +2984,15 @@ fn clef_scheme(clef: &Clef) -> String {
 
 fn key_scheme(key: &Key) -> String {
     format!("\\key {} \\{} \n", base_name(key.tonic()), key.mode())
+}
+
+// Invisible notes still carry pitch, duration, ties and MIDI attacks.
+fn hidden_note_prefix(no_spacing: bool) -> &'static str {
+    if no_spacing {
+        r"\once \omit NoteHead \once \omit Stem \once \omit Flag \once \omit Dots \once \omit Accidental \once \override NoteColumn.ignore-collision = ##t "
+    } else {
+        r"\once \hideNotes "
+    }
 }
 
 /// `lyEmbeddedScmFromTimeSignature`.

@@ -2255,6 +2255,10 @@ impl<'p, 'a, 'x> MeasureParser<'p, 'a, 'x> {
         self.general_note(element, &mut general, note.duration().cloned(), uid, false)?;
         note.set_color(general.color);
         note.set_hidden(general.hidden);
+        note.no_spacing = general.hidden
+            && element.get("print-spacing") == Some("no")
+            && element.get("print-dot") != Some("yes")
+            && element.get("print-lyric") != Some("yes");
         if let Some(volume) = general.volume {
             note.set_volume(Some(volume));
         }

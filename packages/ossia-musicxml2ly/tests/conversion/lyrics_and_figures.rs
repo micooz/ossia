@@ -30,7 +30,7 @@ fn figured_bass_has_an_independent_rhythm_and_validated_symbols() {
 }
 
 #[test]
-fn hidden_lyric_anchors_get_a_timed_line_without_a_playback_note() {
+fn hidden_lyric_anchors_keep_playback_and_a_timed_lyric_line() {
     let text = convert_part(
         r#"<measure><attributes><divisions>1</divisions></attributes>
         <note print-object="no" print-lyric="yes"><pitch><step>D</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><lyric><text>here</text></lyric></note>
@@ -41,7 +41,9 @@ fn hidden_lyric_anchors_get_a_timed_line_without_a_playback_note() {
         "{text}"
     );
     assert!(
-        !text.contains("d' 4") && !text.contains(r"\addlyrics"),
+        text.contains(r"\hideNotes d' 4")
+            && text.contains(r"\hideNotes e' 4")
+            && !text.contains(r"\addlyrics"),
         "{text}"
     );
 }

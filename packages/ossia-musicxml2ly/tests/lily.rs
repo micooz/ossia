@@ -892,7 +892,10 @@ fn hidden_notes_keep_duration_without_leaking_color_or_accidental_marks() {
         converter.append_note(&note).unwrap();
         let text = converter.tree.str_of(converter.top);
         if hidden {
-            assert_eq!(text.split_whitespace().collect::<Vec<_>>(), ["s", "4"]);
+            assert_eq!(
+                text.split_whitespace().collect::<Vec<_>>(),
+                [r"\once", r"\hideNotes", "cih'", "4"]
+            );
         } else {
             assert_in_order(
                 &text,

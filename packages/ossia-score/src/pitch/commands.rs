@@ -7,6 +7,8 @@ fn property_command(cmd: &str) -> bool {
             | "revert"
             | "omit"
             | "hide"
+            | "hideNotes"
+            | "unHideNotes"
             | "once"
             | "temporary"
             | "permanent"

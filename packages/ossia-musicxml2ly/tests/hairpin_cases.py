@@ -33,7 +33,8 @@ LAYOUT = r"""\layout {
 
 
 def check_svg(prefix, root):
-    notes = sorted(root.findall(".//*[@class='head']"), key=source_position)
+    # Transparent playback notes produce empty SVG groups.
+    notes = sorted((n for n in root.findall(".//*[@class='head']") if len(n)), key=source_position)
     lines = sorted(root.findall(".//*[@class='hairpin']"), key=source_position)
     if len(lines) != len(SPANS[prefix]):
         raise AssertionError(f'{prefix}: expected {len(SPANS[prefix])} hairpins, got {len(lines)}')
