@@ -9,6 +9,7 @@ export default defineConfig({
       '.bench/**',
       '.docs/**',
       'packages/ui/tests/**/*.spec.ts',
+      'website/tests/**/*.spec.ts',
     ],
   },
   staged: {
