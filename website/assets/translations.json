@@ -748,20 +748,20 @@
     "zh": "案例"
   },
   "cases.group.create": {
-    "en": "Create scores",
-    "zh": "创建乐谱"
+    "en": "Create",
+    "zh": "创建"
   },
   "cases.group.arrange": {
-    "en": "Arrange scores",
-    "zh": "改编乐谱"
+    "en": "Arrange",
+    "zh": "改编"
   },
   "cases.group.compose": {
-    "en": "Compose music",
-    "zh": "创作乐谱"
+    "en": "Compose",
+    "zh": "创作"
   },
   "cases.group.learn": {
-    "en": "Study scores",
-    "zh": "学习乐谱"
+    "en": "Study",
+    "zh": "学习"
   },
   "cases.jianpu.title": {
     "en": "Convert to numbered notation",

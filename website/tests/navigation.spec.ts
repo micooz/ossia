@@ -83,6 +83,7 @@ test('browse all case groups with the keyboard and follow a shared group link', 
   const tabs = page.getByRole('tab');
   const panel = page.getByRole('tabpanel');
   await expect(tabs).toHaveCount(4);
+  await expect(tabs).toHaveText(['创建', '改编', '创作', '学习']);
   await expect(panel).toHaveCount(1);
   await expect(tabs.first()).toHaveAttribute('aria-selected', 'true');
   await tabs.first().focus();
@@ -104,6 +105,7 @@ test('browse all case groups with the keyboard and follow a shared group link', 
   await page.locator('[data-language=en]').click();
   await expect(tabs.nth(1)).toHaveAttribute('aria-selected', 'true');
   await expect(panel.locator('.case')).toHaveCount(3);
+  await expect(tabs).toHaveText(['Create', 'Arrange', 'Compose', 'Study']);
   await panel.locator('[data-lightbox]').first().click();
   await expect(page.locator('dialog img')).toBeVisible();
 });

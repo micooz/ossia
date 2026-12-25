@@ -181,9 +181,6 @@
 }
 .cases-tabs [role='tab'] {
   position: relative;
-  display: inline-flex;
-  align-items: baseline;
-  gap: 0.45rem;
   border: 0;
   background: transparent;
   color: var(--muted);
@@ -208,15 +205,6 @@
   inset: auto 0 -1px;
   height: 2px;
   background: var(--yellow-deep);
-}
-.tab-count {
-  font-size: 0.8rem;
-  font-weight: 560;
-  font-variant-numeric: tabular-nums;
-  color: var(--muted);
-}
-.cases-tabs [role='tab'][aria-selected='true'] .tab-count {
-  color: var(--amber-ink);
 }
 .case-group[role='tabpanel'] {
   margin-top: 0;
