@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 
-import type { GeometryPage, PlaybackSystemSpan } from '../generated/protocol.ts';
+import type { GeometryPage, PlaybackColumn, PlaybackSystemSpan } from '../generated/protocol.ts';
 import { reportBrowserFailure, documentIdFromLocation } from '../utils/diagnostics.ts';
 import { locatePlayhead, type LocatedPlayhead } from '../utils/playheadPosition.ts';
 
@@ -11,13 +11,13 @@ export function usePlayheadPosition(
   systems: PlaybackSystemSpan[],
   elementIds: Set<string>,
   active: boolean,
-  playheadX?: number,
+  playheadColumn?: PlaybackColumn | null,
 ) {
   const [last, setLast] = useState<{ renderKey: string; position: LocatedPlayhead } | null>(null);
   const located = useMemo(() => {
     if (!active || !elementIds.size) return null;
-    return locatePlayhead(pages, systems, elementIds, playheadX);
-  }, [pages, systems, elementIds, active, playheadX]);
+    return locatePlayhead(pages, systems, elementIds, playheadColumn);
+  }, [pages, systems, elementIds, active, playheadColumn]);
 
   const mapping = useRef({ count: 0, unmappedCount: 0 });
   useEffect(() => {

@@ -1039,6 +1039,6 @@ export function useScorePlayback(
     canToggle: state.available && enabled,
     activeElementIds,
     playheadElementIds,
-    playheadX: state.column?.x,
+    playheadColumn: state.column,
   };
 }

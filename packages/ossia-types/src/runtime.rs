@@ -790,8 +790,11 @@ pub struct PlaybackBeat {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema, TS)]
 #[serde(rename_all = "camelCase")]
 pub struct PlaybackColumn {
-    /// Projected horizontal position in page units when a centered rest
-    /// lies outside its rhythmic neighbors. The element still identifies the system.
+    /// Distinguishes multiple printed occurrences of one semantic element.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub graphic_id: Option<String>,
+    /// Horizontal position in page units for displaced or centered symbols.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub x: Option<f64>,

@@ -120,8 +120,11 @@ index: number, count: number, denominator: number, dotted: boolean, };
 
 export type PlaybackColumn = {
 /**
- * Projected horizontal position in page units when a centered rest
- * lies outside its rhythmic neighbors. The element still identifies the system.
+ * Distinguishes multiple printed occurrences of one semantic element.
+ */
+graphicId?: string,
+/**
+ * Horizontal position in page units for displaced or centered symbols.
  */
 x?: number, startSeconds: number, elementId: string, };
 

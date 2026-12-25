@@ -1,4 +1,4 @@
-import type { GeometryPage, PlaybackSystemSpan } from '../generated/protocol.ts';
+import type { GeometryPage, PlaybackColumn, PlaybackSystemSpan } from '../generated/protocol.ts';
 
 /** Printed bounds are sufficient to draw a line at an already timed note. */
 export interface LocatedPlayhead {
@@ -11,7 +11,7 @@ export function locatePlayhead(
   pages: GeometryPage[],
   systems: PlaybackSystemSpan[],
   elementIds: Set<string>,
-  playheadX?: number,
+  playheadColumn?: Pick<PlaybackColumn, 'graphicId' | 'x'> | null,
 ) {
   const positions: LocatedPlayhead[] = [];
   for (const elementId of elementIds) {
@@ -23,7 +23,9 @@ export function locatePlayhead(
           element.region.target.elementId !== elementId
         )
           continue;
-        const x = playheadX ?? (element.bounds.x0 + element.bounds.x1) / 2;
+        if (playheadColumn?.graphicId && !element.graphicIds.includes(playheadColumn.graphicId))
+          continue;
+        const x = playheadColumn?.x ?? (element.bounds.x0 + element.bounds.x1) / 2;
         let span: LocatedPlayhead['span'] | undefined = systems.find(
           (system) => system.page === page.page && system.systemIndex === element.systemIndex,
         );

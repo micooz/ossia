@@ -89,7 +89,7 @@ export function auditPlayback(playback, geometry) {
     const column = playheadColumnAt(playback, time);
     const ids = column ? [column.elementId] : group?.elementIds;
     if (!ids) continue;
-    const position = locatePlayhead(geometry.pages, playback.systems, new Set(ids), column?.x);
+    const position = locatePlayhead(geometry.pages, playback.systems, new Set(ids), column);
     if (!position) {
       issues.push({
         kind: 'unlocated',

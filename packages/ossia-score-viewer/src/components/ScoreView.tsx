@@ -7,6 +7,7 @@ import type {
   EditFocus,
   DrawingColor,
   GeometryPage,
+  PlaybackColumn,
   PlaybackSystemSpan,
   RenderReference,
   SelectionAnnotation,
@@ -79,7 +80,7 @@ interface Props {
   showHitBoxes?: boolean;
   activeElementIds?: Set<string>;
   playheadElementIds?: Set<string>;
-  playheadX?: number;
+  playheadColumn?: PlaybackColumn | null;
   playhead?: boolean;
   loop?: LoopController;
   loopPosition?: number;
@@ -128,7 +129,7 @@ export function ScoreView({
   showHitBoxes = false,
   activeElementIds = EMPTY_IDS,
   playheadElementIds = EMPTY_IDS,
-  playheadX,
+  playheadColumn,
   playhead = false,
   loop,
   loopPosition,
@@ -159,7 +160,7 @@ export function ScoreView({
     playbackSystems,
     playheadElementIds,
     playhead,
-    playheadX,
+    playheadColumn,
   );
   const pageHosts = useRef(new Map<number, HTMLDivElement>());
   const canvasRef = useRef<HTMLDivElement>(null);

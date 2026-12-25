@@ -7,6 +7,8 @@ use std::collections::{BTreeMap, HashMap};
 #[derive(Clone, Copy)]
 struct Anchor<'a> {
     id: &'a str,
+    graphic_id: Option<&'a str>,
+    half_width: f64,
     x: f64,
     rest_length: Option<f64>,
     system: Option<(u32, usize)>,
@@ -21,7 +23,7 @@ fn onset(object: &SvgObject, ppqn: u64, origin: u64) -> Option<u64> {
     engraved::onset_tick(timing.numerator, timing.denominator, ppqn, origin)
 }
 
-fn representative<'a>(anchors: &mut [Anchor<'a>]) -> Anchor<'a> {
+fn representative<'a>(anchors: &mut [Anchor<'a>], next: Option<Anchor<'a>>) -> Anchor<'a> {
     // Prefer a known system when a voice is missing layout metadata.
     // Prefer noteheads to rests and subdivisions to centered whole-bar rests.
     // The median selects actual ink even when seconds displace chord heads.
@@ -36,7 +38,21 @@ fn representative<'a>(anchors: &mut [Anchor<'a>]) -> Anchor<'a> {
     let count = anchors.partition_point(|a| {
         a.system.is_some() == anchors[0].system.is_some() && a.rest_length == anchors[0].rest_length
     });
-    anchors[(count - 1) / 2]
+    let median = anchors[(count - 1) / 2];
+    // In a displaced chord the median can already overlap the next
+    // attack. Prefer an equally ranked head to its left in that case.
+    if let Some(next) =
+        next.filter(|n| n.system.is_some() && n.system == median.system && n.x <= median.x)
+    {
+        if let Some(head) = anchors[..count]
+            .iter()
+            .rev()
+            .find(|a| a.system == next.system && a.x < next.x)
+        {
+            return *head;
+        }
+    }
+    median
 }
 
 // Multi-measure rests are centered between barlines, not aligned to the
@@ -44,34 +60,62 @@ fn representative<'a>(anchors: &mut [Anchor<'a>]) -> Anchor<'a> {
 // before expansion can put different repeat passes next to one another.
 fn projected_positions(printed: &[(u64, Anchor<'_>)]) -> Vec<Option<f64>> {
     let mut xs = vec![None; printed.len()];
-    for (end, &(right_tick, right)) in printed.iter().enumerate() {
-        if right.centered || right.system.is_none() {
+    let mut start = 0;
+    while start < printed.len() {
+        let rest = printed[start].1;
+        if !rest.centered || rest.system.is_none() {
+            start += 1;
             continue;
         }
-        // Include the whole conflicting suffix, so moving one rest cannot
-        // introduce a backwards step from an earlier centered rest.
-        let mut start = end;
-        while start > 0 {
-            let prev = printed[start - 1].1;
-            if !prev.centered || prev.system != right.system || prev.x < right.x {
-                break;
-            }
-            start -= 1;
-        }
-        if start == end {
-            continue;
+        let mut end = start + 1;
+        while end < printed.len() && printed[end].1.centered && printed[end].1.system == rest.system
+        {
+            end += 1;
         }
         let left = start
             .checked_sub(1)
             .map(|i| printed[i])
-            .filter(|(_, a)| a.system == right.system && a.x < right.x);
-        for i in start..end {
-            // With no left bound on this system, the next onset is the
-            // only known position that does not anticipate later music.
-            xs[i] = Some(left.map_or(right.x, |(left_tick, anchor)| {
-                let fraction = (printed[i].0 - left_tick) as f64 / (right_tick - left_tick) as f64;
-                anchor.x + fraction * (right.x - anchor.x)
-            }));
+            .filter(|(_, a)| a.system == rest.system);
+        let right = printed
+            .get(end)
+            .copied()
+            .filter(|(_, a)| a.system == rest.system);
+        // A centered rest can fall on either side of its actual onset.
+        // Redistribute the whole run if its centers are out of order.
+        let ordered = left
+            .iter()
+            .chain(&printed[start..end])
+            .chain(right.iter())
+            .map(|(_, a)| a.x)
+            .is_sorted();
+        if !ordered {
+            for i in start..end {
+                xs[i] = match (left, right) {
+                    (Some((lo, a)), Some((hi, b))) if a.x < b.x => {
+                        let weight = (printed[i].0 - lo) as f64 / (hi - lo) as f64;
+                        Some(a.x + weight * (b.x - a.x))
+                    }
+                    (None, Some((_, b))) => Some(printed[i].1.x.min(b.x)),
+                    (Some((_, a)), None) => Some(printed[i].1.x.max(a.x)),
+                    _ => None,
+                };
+            }
+        }
+        start = end;
+    }
+    // Staggered chord heads and different glyph widths can reverse the
+    // centers of adjacent columns. Order the centers within overlapping
+    // ink only. Never pull a column across a break or a disjoint glyph.
+    for i in 1..printed.len() {
+        let prev = printed[i - 1].1;
+        let curr = printed[i].1;
+        if curr.system.is_none() || curr.system != prev.system {
+            continue;
+        }
+        let left = xs[i - 1].unwrap_or(prev.x);
+        let right = xs[i].unwrap_or(curr.x);
+        if right < left && left <= curr.x + curr.half_width {
+            xs[i] = Some(left);
         }
     }
     xs
@@ -93,6 +137,12 @@ pub(super) fn build(
         .filter(|object| !object.hit_only)
         .filter_map(|object| Some((object.graphic_id.as_deref()?, object)))
         .collect::<HashMap<_, _>>();
+    let mut counts = HashMap::new();
+    for element in pages.iter().flat_map(|page| &page.elements) {
+        if let SelectionTarget::Element { element_id } = &element.region.target {
+            *counts.entry(element_id).or_insert(0usize) += 1;
+        }
+    }
     let mut printed = BTreeMap::<u64, Vec<Anchor<'_>>>::new();
     for (page, element) in pages
         .iter()
@@ -124,6 +174,11 @@ pub(super) fn build(
                 .map(|t| t.duration_numerator as f64 / t.duration_denominator as f64);
             printed.entry(tick).or_default().push(Anchor {
                 id: element_id,
+                graphic_id: object
+                    .graphic_id
+                    .as_deref()
+                    .filter(|_| counts[element_id] > 1),
+                half_width: (element.bounds.x1 - element.bounds.x0) / 2.,
                 system: element.system_index.map(|index| (page, index)),
                 centered: kind == "MultiMeasureRest",
                 x: (element.bounds.x0 + element.bounds.x1) / 2.,
@@ -132,10 +187,15 @@ pub(super) fn build(
         }
     }
     let mut visits = Vec::new();
-    let printed: Vec<_> = printed
-        .into_iter()
-        .map(|(tick, mut anchors)| (tick, representative(&mut anchors)))
-        .collect();
+    let mut chosen = Vec::with_capacity(printed.len());
+    let mut next = None;
+    for (tick, mut anchors) in printed.into_iter().rev() {
+        let anchor = representative(&mut anchors, next);
+        chosen.push((tick, anchor));
+        next = Some(anchor);
+    }
+    chosen.reverse();
+    let printed = chosen;
     let xs = projected_positions(&printed);
     for ((written, anchor), x) in printed.into_iter().zip(xs) {
         let offsets = timeline
@@ -146,21 +206,22 @@ pub(super) fn build(
             let Some(tick) = written.checked_add(*offset) else {
                 continue;
             };
-            visits.push((tick, anchor.id, x));
+            visits.push((tick, anchor, x));
         }
     }
     visits.sort_by_key(|&(tick, ..)| tick);
     let mut time_at = tempo_cursor(ppqn, midi);
     let mut columns = visits
         .into_iter()
-        .map(|(tick, id, x)| {
+        .map(|(tick, anchor, x)| {
             let time = grace_times
                 .get(&tick)
                 .copied()
                 .unwrap_or_else(|| time_at(tick).0);
             PlaybackColumn {
                 start_seconds: timeline.fermatas.time(time),
-                element_id: id.to_owned(),
+                element_id: anchor.id.to_owned(),
+                graphic_id: anchor.graphic_id.map(str::to_owned),
                 x,
             }
         })

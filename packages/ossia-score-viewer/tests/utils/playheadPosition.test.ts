@@ -39,9 +39,18 @@ test('a missing or ambiguous printed position cannot anchor the playhead', () =>
 test('a projected column keeps the system of its printed anchor', () => {
   const page = anchorPage();
   const ids = new Set(['a']);
-  expect(locatePlayhead([page], [], ids, 27)).toEqual({
+  expect(locatePlayhead([page], [], ids, { x: 27 })).toEqual({
     x: 27,
     span: { page: 1, systemIndex: 0, y0: 22, y1: 38 },
   });
-  expect(locatePlayhead([page], [], new Set(['absent']), 27)).toBeNull();
+  expect(locatePlayhead([page], [], new Set(['absent']), { x: 27 })).toBeNull();
+});
+
+test('a column distinguishes separate prints of one semantic element', () => {
+  const page = anchorPage();
+  const ids = new Set(['a']);
+  page.elements.push({ ...note('a', 50, 60), graphicIds: ['second'] });
+  expect(locatePlayhead([page], [], ids)).toBeNull();
+  expect(locatePlayhead([page], [], ids, { graphicId: 'second' })?.x).toBe(51.5);
+  expect(locatePlayhead([page], [], ids, { graphicId: 'stale' })).toBeNull();
 });
