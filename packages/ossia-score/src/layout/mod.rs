@@ -11,6 +11,7 @@ mod systems;
 use svg::read_svg;
 pub use svg::{path_bbox, BBox, EngravedNote, EngravedTiming, SourceAnchor, SvgElement, SvgObject};
 use systems::systems;
+pub(crate) use systems::SYSTEM_PADDING;
 pub use systems::{StaffGeometry, SystemGeometry};
 
 /// Original and expanded page rectangles when LilyPond prints an overfull

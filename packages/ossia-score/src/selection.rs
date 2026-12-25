@@ -86,8 +86,46 @@ fn element_system(
     page: &PageLayout,
     object: &SvgObject,
     region: &SelectionRegion,
+    stems: &HashMap<&str, BBox>,
 ) -> Option<usize> {
-    let (x, _) = object.bbox.center();
+    let (x, y) = object.bbox.center();
+    if page
+        .systems
+        .iter()
+        .filter(|system| {
+            system
+                .staves
+                .iter()
+                .any(|staff| x >= staff.x0 && x <= staff.x1 && y >= staff.top && y <= staff.bot)
+        })
+        .count()
+        > 1
+    {
+        return None;
+    }
+    let unique_row = |top: f64, bottom: f64| {
+        let mut rows = page.systems.iter().enumerate().filter(|(_, system)| {
+            bottom >= system.top
+                && top <= system.bot
+                && system
+                    .staves
+                    .iter()
+                    .any(|staff| x >= staff.x0 && x <= staff.x1)
+        });
+        rows.next()
+            .filter(|_| rows.next().is_none())
+            .map(|(i, _)| i)
+    };
+    let row = unique_row(y, y);
+    // Imported voices can disagree on bar counts. Prefer the unique
+    // printed row for rhythmic ink before consulting the measure index.
+    if matches!(
+        object.kind.as_str(),
+        "NoteHead" | "TabNoteHead" | "Rest" | "MultiMeasureRest"
+    ) && row.is_some()
+    {
+        return row;
+    }
     let source_measure = object
         .span
         .and_then(|span| index.measure_at(span.byte_start));
@@ -134,32 +172,24 @@ fn element_system(
             return systems.all(|system| system == first).then_some(first);
         }
     }
-    let (x, y) = object.bbox.center();
-    if page
-        .systems
-        .iter()
-        .filter(|system| {
-            system
-                .staves
-                .iter()
-                .any(|staff| x >= staff.x0 && x <= staff.x1 && y >= staff.top && y <= staff.bot)
-        })
-        .count()
-        > 1
-    {
-        return None;
+    if row.is_some() {
+        return row;
     }
-    let mut containing = page.systems.iter().enumerate().filter(|(_, system)| {
-        system
-            .staves
-            .iter()
-            .any(|staff| x >= staff.x0 && x <= staff.x1)
-            && y >= system.top
-            && y <= system.bot
-    });
-    if let Some((system_index, _)) = containing.next() {
-        if containing.next().is_none() {
-            return Some(system_index);
+    if matches!(object.kind.as_str(), "Rest" | "MultiMeasureRest") {
+        // A displaced rest can be just outside the outer staff. Use
+        // the same envelope as the viewer when only one row fits.
+        let padding = page.staff_space * crate::layout::SYSTEM_PADDING;
+        if let Some(i) = unique_row(y - padding, y + padding) {
+            return Some(i);
+        }
+    }
+    // A ledger note can be closer to the next staff. The stem is
+    // attached to its head and can reach back into the printed row.
+    if matches!(object.kind.as_str(), "NoteHead" | "TabNoteHead") {
+        if let Some(stem) = object.graphic_id.as_deref().and_then(|id| stems.get(id)) {
+            if let Some(i) = unique_row(stem.y0, stem.y1) {
+                return Some(i);
+            }
         }
     }
     // A head may have an engraved staff even without an indexed source voice.
@@ -448,6 +478,12 @@ pub fn selection_geometry(
     let jianpu = crate::is_jianpu_source(index.source());
     let mut pages = Vec::new();
     for page in &layout.pages {
+        let stems = page
+            .objects
+            .iter()
+            .filter(|o| !o.hit_only && o.kind == "Stem")
+            .flat_map(|o| o.owners.iter().map(move |id| (id.as_str(), o.bbox)))
+            .collect();
         let elements = page
             .objects
             .iter()
@@ -459,7 +495,7 @@ pub fn selection_geometry(
                 );
                 Some(GeometryElement {
                     bounds: bounds(object.bbox),
-                    system_index: element_system(index, layout, page, object, &region),
+                    system_index: element_system(index, layout, page, object, &region, &stems),
                     graphic_ids: object.graphic_id.iter().cloned().collect(),
                     linked_targets: vec![region.target.clone()],
                     priority: u8::from(matches!(

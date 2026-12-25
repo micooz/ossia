@@ -12,7 +12,7 @@ struct Anchor<'a> {
     x: f64,
     rest_length: Option<f64>,
     system: Option<(u32, usize)>,
-    centered: bool,
+    projectable: bool,
 }
 
 fn onset(object: &SvgObject, ppqn: u64, origin: u64) -> Option<u64> {
@@ -55,32 +55,33 @@ fn representative<'a>(anchors: &mut [Anchor<'a>], next: Option<Anchor<'a>>) -> A
     median
 }
 
-// Multi-measure rests are centered between barlines, not aligned to the
-// onset in other voices. Project only conflicting centers in written order,
-// before expansion can put different repeat passes next to one another.
+// A centered rest can sit beyond its onset. An anticipated grace can
+// sound before an intervening voice printed to its left. Interpolate
+// only conflicting runs between fixed attacks, before unfolding repeats.
 fn projected_positions(printed: &[(u64, Anchor<'_>)]) -> Vec<Option<f64>> {
     let mut xs = vec![None; printed.len()];
     let mut start = 0;
     while start < printed.len() {
-        let rest = printed[start].1;
-        if !rest.centered || rest.system.is_none() {
+        let first = printed[start].1;
+        if !first.projectable || first.system.is_none() {
             start += 1;
             continue;
         }
         let mut end = start + 1;
-        while end < printed.len() && printed[end].1.centered && printed[end].1.system == rest.system
+        while end < printed.len()
+            && printed[end].1.projectable
+            && printed[end].1.system == first.system
         {
             end += 1;
         }
         let left = start
             .checked_sub(1)
             .map(|i| printed[i])
-            .filter(|(_, a)| a.system == rest.system);
+            .filter(|(_, a)| a.system == first.system);
         let right = printed
             .get(end)
             .copied()
-            .filter(|(_, a)| a.system == rest.system);
-        // A centered rest can fall on either side of its actual onset.
+            .filter(|(_, a)| a.system == first.system);
         // Redistribute the whole run if its centers are out of order.
         let ordered = left
             .iter()
@@ -180,7 +181,11 @@ pub(super) fn build(
                     .filter(|_| counts[element_id] > 1),
                 half_width: (element.bounds.x1 - element.bounds.x0) / 2.,
                 system: element.system_index.map(|index| (page, index)),
-                centered: kind == "MultiMeasureRest",
+                projectable: kind == "MultiMeasureRest"
+                    || object
+                        .note
+                        .as_ref()
+                        .is_some_and(|note| note.grace_numerator < 0),
                 x: (element.bounds.x0 + element.bounds.x1) / 2.,
                 rest_length,
             });

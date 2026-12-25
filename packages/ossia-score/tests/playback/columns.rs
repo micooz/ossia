@@ -9,7 +9,7 @@ fn simultaneous_voices_choose_visible_ink_independent_of_source_order() {
         graphic_id: None,
         half_width: 0.6,
         system: Some((1, 0)),
-        centered: false,
+        projectable: false,
     };
     let mut anchors = [
         head("right", 23.),
@@ -42,7 +42,7 @@ fn silent_columns_follow_subdivisions_instead_of_the_centered_bar_rest() {
         graphic_id: None,
         half_width: 0.6,
         system: Some((1, 0)),
-        centered: false,
+        projectable: false,
     };
     let mut anchors = [rest("bar", 40., 1.), rest("beat", 12., 0.25)];
     assert_eq!(representative(&mut anchors, None).id, "beat");
@@ -55,13 +55,13 @@ fn centered_rest_uses_written_spacing_only_when_it_would_pass_the_next_column() 
         graphic_id: None,
         half_width: 0.6,
         system: Some((1, 0)),
-        centered: false,
+        projectable: false,
         x: 10.,
         rest_length: None,
     };
     let rest = Anchor {
         id: "rest",
-        centered: true,
+        projectable: true,
         x: 50.,
         rest_length: Some(1.),
         ..head
@@ -74,7 +74,7 @@ fn centered_rest_uses_written_spacing_only_when_it_would_pass_the_next_column() 
         assert_eq!(projected_positions(&columns)[1], None);
     }
     columns[2].1 = head;
-    columns[1].1.centered = false;
+    columns[1].1.projectable = false;
     assert_eq!(projected_positions(&columns)[1], None);
     columns[1].1 = rest;
     columns[2].1.x = 60.;
@@ -88,13 +88,13 @@ fn consecutive_centered_rests_do_not_move_past_a_later_subdivision() {
         graphic_id: None,
         half_width: 0.6,
         system: Some((1, 0)),
-        centered: false,
+        projectable: false,
         x: 10.,
         rest_length: None,
     };
     let rest = Anchor {
         id: "rest",
-        centered: true,
+        projectable: true,
         x: 50.,
         rest_length: Some(1.),
         ..head
@@ -118,7 +118,7 @@ fn overlapping_heads_keep_written_order_within_one_system() {
         graphic_id: None,
         half_width: 0.6,
         system: Some((1, 0)),
-        centered: false,
+        projectable: false,
         x: 11.,
         rest_length: None,
     };
@@ -140,14 +140,14 @@ fn centered_rests_displaced_in_both_directions_share_the_same_interval() {
         id: "a",
         graphic_id: None,
         system: Some((1, 0)),
-        centered: false,
+        projectable: false,
         x: 10.,
         half_width: 0.6,
         rest_length: None,
     };
     let rest = Anchor {
         x: 5.,
-        centered: true,
+        projectable: true,
         ..head
     };
     let columns = [
@@ -160,4 +160,31 @@ fn centered_rests_displaced_in_both_directions_share_the_same_interval() {
         projected_positions(&columns),
         [None, Some(12.), Some(14.), None]
     );
+}
+
+#[test]
+fn anticipated_grace_does_not_pass_an_intervening_voice() {
+    let head = Anchor {
+        id: "head",
+        graphic_id: None,
+        half_width: 0.5,
+        system: Some((1, 0)),
+        projectable: false,
+        x: 10.,
+        rest_length: None,
+    };
+    let grace = Anchor {
+        id: "grace",
+        projectable: true,
+        x: 20.,
+        ..head
+    };
+    let intervening = Anchor { x: 16., ..head };
+    let columns = [
+        (0, head),
+        (2, grace),
+        (3, intervening),
+        (4, Anchor { x: 22., ..head }),
+    ];
+    assert_eq!(projected_positions(&columns)[1], Some(14.));
 }

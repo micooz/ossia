@@ -14,7 +14,11 @@ pub(super) fn system_spans(
     jianpu: bool,
 ) -> Vec<PlaybackSystemSpan> {
     // Jianpu systems are already padded around their engraved ink.
-    let padding = if jianpu { 0. } else { 1.2 };
+    let padding = if jianpu {
+        0.
+    } else {
+        crate::layout::SYSTEM_PADDING
+    };
     if layout
         .columns
         .iter()

@@ -24,6 +24,9 @@ pub struct SystemGeometry {
     pub bar_xs: Vec<f64>,
 }
 
+/// Extra vertical reach in staff spaces for playback and displaced rests.
+pub(crate) const SYSTEM_PADDING: f64 = 1.2;
+
 fn rounded(n: f64, d: f64) -> f64 {
     (n * d).round() / d
 }

@@ -461,3 +461,49 @@ fn a_partial_page_only_selects_objects_with_known_coordinates() {
         .unwrap();
     assert_eq!(selected.spans[0].byte_start, second);
 }
+
+#[test]
+fn rhythmic_ink_inside_another_system_overrides_a_stale_source_measure() {
+    let (index, mut layout) = ledger_layout();
+    let head = layout.pages[0]
+        .objects
+        .iter_mut()
+        .find(|o| o.kind == "NoteHead")
+        .unwrap();
+    head.bbox.y0 = 61.;
+    head.bbox.y1 = 63.;
+    let pages = selection_geometry(&index, &layout).unwrap();
+    let head = pages[0]
+        .elements
+        .iter()
+        .find(|e| e.region.label.contains("c'1"))
+        .unwrap();
+    assert_eq!(head.system_index, Some(1));
+}
+
+#[test]
+fn ledger_head_between_rows_follows_its_stem_when_measures_are_unknown() {
+    let (index, mut layout) = ledger_layout();
+    layout.columns.clear();
+    let page = &mut layout.pages[0];
+    let head = page
+        .objects
+        .iter_mut()
+        .find(|o| o.kind == "NoteHead")
+        .unwrap();
+    head.bbox.y0 = 43.;
+    head.bbox.y1 = 45.;
+    let mut stem = head.clone();
+    stem.kind = "Stem".into();
+    stem.graphic_id = Some("stem".into());
+    stem.owners = vec![head.graphic_id.clone().unwrap()];
+    stem.bbox.y0 = 22.;
+    page.objects.push(stem);
+    let pages = selection_geometry(&index, &layout).unwrap();
+    let head = pages[0]
+        .elements
+        .iter()
+        .find(|e| e.region.label.contains("c'1"))
+        .unwrap();
+    assert_eq!(head.system_index, Some(0));
+}
