@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "revision": "7bebd195409140d3616ddb8585627e2fa5776b83a9af1b2214294e5422019a3a",
+  "instruments": [
+    "piano"
+  ],
+  "render": {
+    "renderKey": "606fcf8f6ece857b6dd0576ca5679a8df021080dbe245f12a21a021a4076d030",
+    "manifest": {
+      "sourceHash": "7890bcca6852a3b7b4d2d0cdeabaa8803253de113890e6934d42518a64a75882",
+      "optionsHash": "88484793f7dc3a87a5a5bc2421e589cce501012aca80a3932bad6d0231a455be",
+      "engineBuildId": "",
+      "pages": [
+        {
+          "page": 1,
+          "path": "pages/1.svg",
+          "sha256": "3046ce7dfe76d47b2f331405116920100c7edb819699e3189df751900d50925e",
+          "bytes": 668682
+        },
+        {
+          "page": 2,
+          "path": "pages/2.svg",
+          "sha256": "775c5e1e118cc9f2b4a7fc1e511dca22063f98b878e89db054f971abf07319ff",
+          "bytes": 585672
+        },
+        {
+          "page": 3,
+          "path": "pages/3.svg",
+          "sha256": "ae73690f538fa231b29818b8372b182ed15aebd030d80f176737ff994d4810eb",
+          "bytes": 555189
+        }
+      ],
+      "pdf": null,
+      "midi": null,
+      "diagnostics": [],
+      "formatErrors": []
+    }
+  },
+  "slug": "fur-elise",
+  "title": {
+    "zh": "致爱丽丝（WoO 59）",
+    "en": "Für Elise (WoO 59)"
+  },
+  "subtitle": {
+    "zh": "钢琴独奏",
+    "en": "Solo piano"
+  },
+  "author": {
+    "zh": "路德维希·范·贝多芬",
+    "en": "Ludwig van Beethoven"
+  },
+  "categories": [
+    "piano"
+  ]
+}
