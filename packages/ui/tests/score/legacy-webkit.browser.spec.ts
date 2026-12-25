@@ -82,15 +82,20 @@ test('score selectors show a keyboard ring and highlight menu items without outl
   await expect(item).toHaveCSS('box-shadow', 'none');
 });
 
-test('selects and QR panels do not show focus outlines', async ({ context, page }) => {
+test('language selection shows a keyboard ring and QR panels omit native outlines', async ({
+  context,
+  page,
+}) => {
   await mockScoreRuntime(context, { webBaseUrl: 'http://192.168.1.2:3211' });
   await page.goto(`/scores?documentId=${firstId}`);
   await page.getByRole('button', { name: '乐谱设置' }).click();
   const dialog = page.getByRole('dialog', { name: '乐谱设置' });
   const language = dialog.getByLabel('界面语言');
-  await language.focus();
+  await language.press('Shift+Tab');
+  await page.keyboard.press('Tab');
+  await expect(language).toBeFocused();
   await expect(language).toHaveCSS('outline-style', 'none');
-  await expect(language).toHaveCSS('box-shadow', 'none');
+  await expect(language).toHaveCSS('box-shadow', /0px 0px 0px 2px/);
   await dialog.getByRole('button', { name: '关闭' }).click();
   await page.locator('.topbar-qr').click();
   const panel = page.locator('.score-qr-panel');
