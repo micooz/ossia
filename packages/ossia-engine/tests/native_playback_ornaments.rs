@@ -525,3 +525,48 @@ fn native_lead_in_is_independent_of_initial_and_later_tempos() {
         [1_000_000, 400_000, 1_000_000]
     );
 }
+
+#[test]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
+fn repeated_pickup_completes_the_short_first_ending() {
+    let source = r#"\version "2.26.0"
+theme = {
+  \time 3/4
+  \repeat volta 2 {
+    \partial 4 g'4 | c'2. |
+    \alternative { { d'2 } { e'2. | } }
+  }
+  f'2. |
+}
+\score { \new Staff \theme \layout {} }
+\score { \unfoldRepeats \new Staff \theme \midi { \tempo 4 = 60 } }
+"#;
+    let (_, _, playback, _) = compile_playback(source);
+    let visits = playback
+        .systems
+        .iter()
+        .map(|s| (s.measure_start, s.start_seconds))
+        .collect::<Vec<_>>();
+    assert_eq!(
+        visits,
+        [
+            (1, 0.),
+            (2, 1.),
+            (3, 4.),
+            (1, 6.),
+            (2, 7.),
+            (4, 10.),
+            (5, 13.)
+        ]
+    );
+    let pickups = playback
+        .groups
+        .iter()
+        .filter(|g| g.pitches == [67])
+        .collect::<Vec<_>>();
+    assert_eq!(pickups.len(), 2);
+    assert_eq!(pickups[0].element_ids, pickups[1].element_ids);
+    assert_eq!(pickups[1].start_seconds, Some(6.));
+    let beats = playback.beats.unwrap();
+    assert_eq!([beats[4].index, beats[5].index, beats[6].index], [0, 1, 2]);
+}

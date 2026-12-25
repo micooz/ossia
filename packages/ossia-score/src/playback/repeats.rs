@@ -108,16 +108,31 @@ impl Visits {
         if !index.source().contains(r"\repeat") {
             return None;
         }
-        if times.is_empty() {
-            let plan = sections::plan(
-                index,
-                layout,
-                ppqn,
-                midi.end_tick,
-                order::MidiOrder::Unfolded,
-            )?;
-            return Self::fold(midi, plan);
+        if !times.is_empty() {
+            let measured = Self::measured(index, layout, midi, times, ppqn);
+            if measured.is_some() || !index.source().contains(r"\partial") {
+                return measured;
+            }
         }
+        // A short ending and a repeated pickup can share one MIDI bar.
+        // In that case only engraved section boundaries expose the jump.
+        let plan = sections::plan(
+            index,
+            layout,
+            ppqn,
+            midi.end_tick,
+            order::MidiOrder::Unfolded,
+        )?;
+        Self::fold(midi, plan)
+    }
+
+    fn measured(
+        index: &ScoreIndex,
+        layout: &ScoreLayout,
+        midi: &MidiFile,
+        times: &[MeasureTime],
+        ppqn: u64,
+    ) -> Option<Self> {
         let order =
             order::parse(index, times.len(), order::MidiOrder::Unfolded, None).or_else(|| {
                 let onsets = printed_onsets(index, layout, times, ppqn)?;

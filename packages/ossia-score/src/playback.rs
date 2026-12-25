@@ -303,10 +303,13 @@ fn build_timeline(
         ..
     } = build;
     let mut practice_times = Vec::new();
-    let beat_times = if timeline.times.is_empty() {
+    if timeline.times.is_empty() || (timeline.visits.is_some() && systems.is_empty()) {
         (systems, practice_times) =
             repeats::practice_grid(index, layout, pages, midi, ppqn, timeline.visits.as_ref())
                 .unwrap_or_default();
+    }
+    // A repeat jump can split a beat grid without resetting the meter.
+    let beat_times = if timeline.times.is_empty() {
         &practice_times
     } else {
         &timeline.times
