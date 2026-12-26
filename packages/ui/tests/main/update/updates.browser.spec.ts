@@ -37,11 +37,13 @@ test('About saves the update source and GitHub token', async ({ page }) => {
   const section = page.getByRole('region', { name: '更新与下载' });
   const source = section.getByRole('group', { name: '下载源' });
   await expect(
+    section.getByText('用于 Ossia 更新、模型和音色下载，以及加载交流渠道。'),
+  ).toBeVisible();
+  await expect(
     section.getByText(
-      '用于 Ossia 自身更新、模型和音色下载。Ossia 源为中国大陆优化，官方源为 GitHub 和 Hugging Face。',
+      'Ossia 源为中国大陆优化，官方源包括 GitHub、Hugging Face 和 Ossia 官网。无法更新或下载时尝试切换下载源。',
     ),
   ).toBeVisible();
-  await expect(section.getByText('无法更新或下载时尝试切换下载源。')).toBeVisible();
   await expect(
     section.locator('.setting-copy').filter({ hasText: '下载源' }).locator('br'),
   ).toHaveCount(1);

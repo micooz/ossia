@@ -11,6 +11,7 @@ import type {
 import { useI18n } from '../../i18n.tsx';
 import icon from '../assets/ossia-icon.svg';
 import type { useUpdate } from '../hooks/useUpdate.ts';
+import { CommunitySection } from './CommunitySection.tsx';
 import { Segmented } from './ui.tsx';
 
 const NOTICE_STATES = new Set<UpdateState>(['latest', 'no_release', 'source']);
@@ -219,21 +220,12 @@ export function AboutPage({
             {notesBusy ? t('loading') : t('updateOpenNotes')}
           </button>
         </div>
-        <div className="settings-row">
-          <span className="setting-label">{t('community')}</span>
-          <button
-            className="text-button"
-            type="button"
-            disabled={!native}
-            onClick={() => onOpenExternal('https://github.com/micooz/ossia')}
-          >
-            GitHub
-            <span className="update-action-icon" aria-hidden="true">
-              <ExternalLink />
-            </span>
-          </button>
-        </div>
       </div>
+      <CommunitySection
+        key={preferences?.updateSource}
+        source={native ? preferences?.updateSource : undefined}
+        onOpenExternal={onOpenExternal}
+      />
       <section className="settings-group" aria-labelledby="updates-downloads-title">
         <h2 className="settings-group-title" id="updates-downloads-title">
           {t('updatesAndDownloads')}
@@ -258,7 +250,7 @@ export function AboutPage({
           </div>
           {SHOW_UPDATE_FEED_SETTINGS && (
             <>
-              <div className="settings-row">
+              <div className="settings-row download-source-row">
                 <div className="setting-copy">
                   <span className="setting-label">{t('updateFeedSource')}</span>
                   <span className="setting-note">

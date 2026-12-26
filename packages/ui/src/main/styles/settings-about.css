@@ -381,3 +381,71 @@
   justify-content: flex-end;
   gap: 7px;
 }
+
+.community-qr {
+  z-index: 20;
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  width: min(224px, calc(100vw - 32px));
+  max-height: calc(100vh - 24px);
+  overflow: auto;
+  padding: 10px;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow:
+    var(--shadow),
+    0 12px 36px rgb(0 0 0 / 12%);
+  font-size: 13px;
+  text-align: center;
+}
+
+.community-qr-trigger {
+  color: var(--accent-text);
+}
+
+.community-qr-trigger[data-state='open'] {
+  background: var(--accent-subtle);
+}
+
+.community-qr img,
+.community-qr-state {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
+  border-radius: 8px;
+}
+
+.community-qr img {
+  background: white;
+}
+
+/* On white surfaces the PNG's quiet zone contributes to the space above the date. */
+:root[data-theme='light'] .community-qr img + .setting-note {
+  margin-top: -11px;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme='dark']) .community-qr img + .setting-note {
+    margin-top: -11px;
+  }
+}
+
+.community-qr-state {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 12px;
+  color: var(--muted);
+  background: var(--page);
+}
+
+.download-source-row {
+  gap: 10px;
+}
+
+.download-source-row .setting-note {
+  letter-spacing: -0.01em;
+}
