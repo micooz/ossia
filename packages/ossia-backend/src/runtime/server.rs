@@ -253,18 +253,24 @@ pub async fn serve(config: Config) -> Result<()> {
         let mut shutdown6 = shutdown_rx;
         let web = web.clone();
         tokio::spawn(async move {
-            axum::serve(listener, web)
-                .with_graceful_shutdown(async move {
-                    let _ = shutdown6.wait_for(|stopping| *stopping).await;
-                })
-                .await
+            axum::serve(
+                listener,
+                web.into_make_service_with_connect_info::<std::net::SocketAddr>(),
+            )
+            .with_graceful_shutdown(async move {
+                let _ = shutdown6.wait_for(|stopping| *stopping).await;
+            })
+            .await
         })
     });
-    let http_result = axum::serve(listener, web)
-        .with_graceful_shutdown(async move {
-            let _ = shutdown4.wait_for(|stopping| *stopping).await;
-        })
-        .await;
+    let http_result = axum::serve(
+        listener,
+        web.into_make_service_with_connect_info::<std::net::SocketAddr>(),
+    )
+    .with_graceful_shutdown(async move {
+        let _ = shutdown4.wait_for(|stopping| *stopping).await;
+    })
+    .await;
     let _ = runtime.stop();
     let reason = shutdown.await.unwrap_or("unknown");
     crate::diagnostics::event(

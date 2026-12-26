@@ -39,7 +39,7 @@ fn advertisable_lan_ipv4(address: Ipv4Addr) -> bool {
         && !address.is_multicast()
 }
 
-pub(super) fn local_ipv4_addresses() -> Result<Vec<Ipv4Addr>> {
+pub(crate) fn local_ipv4_addresses() -> Result<Vec<Ipv4Addr>> {
     let addresses = if_addrs::get_if_addrs()
         .map_err(storage)?
         .into_iter()

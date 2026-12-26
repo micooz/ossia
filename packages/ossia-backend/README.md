@@ -35,6 +35,14 @@ matching website revision. For local `.ossia` files the desktop confirms trust
 before passing the embedded source over IPC. The backend checks its size
 and snapshot digest, then compiles without fetching the website.
 
+The browser library accepts one dropped file through
+`POST /api/v1/library/score-package`. The server checks the TCP peer is
+local and requires an allowed Origin and a binary body. A first request
+returns the existing document or the score identifier and package digest.
+After the user confirms trust, the browser resends the file with
+`?confirm=<digest>`. The digest binds the two reads to the same bytes.
+The server accepts only offline packages with embedded source on this route.
+
 ## Jobs and immutable inputs
 
 [`src/core/jobs.rs`](src/core/jobs.rs) queues imports, checks, restores, version renders and outputs. The library persists job state and captured source snapshots; the runtime schedules work and propagates cancellation to the engine. Job results describe the captured input, which may no longer be the current source when work completes.

@@ -1,4 +1,4 @@
-//! Import published scores via private IPC. The browser never supplies source bytes or a URL.
+//! Import published scores from verified publications or confirmed offline packages.
 use super::*;
 use ossia_library::WebsiteImport;
 use serde::Deserialize;
@@ -19,7 +19,7 @@ pub(crate) struct Request {
     embedded: Option<Embedded>,
 }
 
-/// Supplied only after the desktop user accepts the local file.
+/// Supplied by the desktop or local library after accepting the offline file.
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Embedded {

@@ -11,6 +11,62 @@ use axum::{
 use serde_json::{json, Value};
 use std::{convert::Infallible, sync::Arc, time::Duration};
 
+// LAN access to a library does not authorize compilation of arbitrary source.
+// Check the transport peer as well as the HTTP boundary's Host and Origin.
+pub(super) async fn score_package(runtime: Arc<Runtime>, request: Request) -> Result<Response> {
+    use crate::score_package::{Package, MAX_COMPRESSED_BYTES, MAX_FILE_BYTES};
+    use axum::{extract::ConnectInfo, http::header};
+    use std::net::{IpAddr, SocketAddr};
+
+    let denied = || {
+        AppError::new(
+            ErrorCode::Forbidden,
+            "drop a score on the computer running Ossia",
+        )
+    };
+    let peer = request
+        .extensions()
+        .get::<ConnectInfo<SocketAddr>>()
+        .ok_or_else(denied)?
+        .0
+        .ip();
+    if !peer.is_loopback()
+        && !matches!(peer, IpAddr::V4(ip) if crate::runtime::web_access::local_ipv4_addresses()?.contains(&ip))
+    {
+        return Err(denied());
+    }
+    let headers = request.headers();
+    if !headers.contains_key(header::ORIGIN)
+        || headers
+            .get(header::CONTENT_TYPE)
+            .is_none_or(|v| v != "application/octet-stream")
+    {
+        return Err(denied());
+    }
+    let confirmation = request.uri().query().map(str::to_owned);
+    let bytes = axum::body::to_bytes(request.into_body(), MAX_COMPRESSED_BYTES)
+        .await
+        .map_err(|_| invalid("invalid or oversized score package"))?;
+    let result = tokio::task::spawn_blocking(move || -> Result<Value> {
+        let package = Package::decode_file(&bytes, MAX_FILE_BYTES)?;
+        let lookup = runtime.website_lookup(decode(json!({"slug":package.slug}))?)?;
+        if !lookup["documentId"].is_null() {
+            return Ok(lookup);
+        }
+        // Bind the user's confirmation to the exact file without storing a pending upload.
+        let digest = ContentHash::of(&bytes);
+        match confirmation {
+            None => return Ok(json!({"slug":package.slug,"digest":digest})),
+            Some(query) if query == format!("confirm={digest}") => (),
+            _ => return Err(invalid("score package changed before confirmation")),
+        }
+        runtime.website_import(decode(package.into_request())?)
+    })
+    .await
+    .map_err(storage)??;
+    Ok(axum::Json(result).into_response())
+}
+
 pub(super) async fn upload(
     runtime: Arc<Runtime>,
     request: Request,

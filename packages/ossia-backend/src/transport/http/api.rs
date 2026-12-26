@@ -27,6 +27,9 @@ pub(super) async fn api(
         .extensions()
         .get::<RequestId>()
         .map(|id| id.0.clone());
+    if parts == ["library", "score-package"] && method == "POST" {
+        return Ok(super::transfer::score_package(state.runtime, request).await?);
+    }
     if parts == ["diagnostics", "browser"] && method == "POST" {
         if !request.headers().contains_key(header::ORIGIN) {
             return Err(AppError::new(ErrorCode::Forbidden, "Origin is required").into());
