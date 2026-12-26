@@ -11,186 +11,216 @@
           "name": "A0",
           "pitch": 21,
           "ogg": "salamander/A0.ogg",
-          "mp3": "salamander/A0.mp3"
+          "mp3": "salamander/A0.mp3",
+          "gain": 1.0013
         },
         {
           "name": "C1",
           "pitch": 24,
           "ogg": "salamander/C1.ogg",
-          "mp3": "salamander/C1.mp3"
+          "mp3": "salamander/C1.mp3",
+          "gain": 1.03927
         },
         {
           "name": "Ds1",
           "pitch": 27,
           "ogg": "salamander/Ds1.ogg",
-          "mp3": "salamander/Ds1.mp3"
+          "mp3": "salamander/Ds1.mp3",
+          "gain": 0.94612
         },
         {
           "name": "Fs1",
           "pitch": 30,
           "ogg": "salamander/Fs1.ogg",
-          "mp3": "salamander/Fs1.mp3"
+          "mp3": "salamander/Fs1.mp3",
+          "gain": 0.99969
         },
         {
           "name": "A1",
           "pitch": 33,
           "ogg": "salamander/A1.ogg",
-          "mp3": "salamander/A1.mp3"
+          "mp3": "salamander/A1.mp3",
+          "gain": 1.03508
         },
         {
           "name": "C2",
           "pitch": 36,
           "ogg": "salamander/C2.ogg",
-          "mp3": "salamander/C2.mp3"
+          "mp3": "salamander/C2.mp3",
+          "gain": 1.00689
         },
         {
           "name": "Ds2",
           "pitch": 39,
           "ogg": "salamander/Ds2.ogg",
-          "mp3": "salamander/Ds2.mp3"
+          "mp3": "salamander/Ds2.mp3",
+          "gain": 0.98991
         },
         {
           "name": "Fs2",
           "pitch": 42,
           "ogg": "salamander/Fs2.ogg",
-          "mp3": "salamander/Fs2.mp3"
+          "mp3": "salamander/Fs2.mp3",
+          "gain": 0.88637
         },
         {
           "name": "A2",
           "pitch": 45,
           "ogg": "salamander/A2.ogg",
-          "mp3": "salamander/A2.mp3"
+          "mp3": "salamander/A2.mp3",
+          "gain": 1.1818
         },
         {
           "name": "C3",
           "pitch": 48,
           "ogg": "salamander/C3.ogg",
-          "mp3": "salamander/C3.mp3"
+          "mp3": "salamander/C3.mp3",
+          "gain": 0.92865
         },
         {
           "name": "Ds3",
           "pitch": 51,
           "ogg": "salamander/Ds3.ogg",
-          "mp3": "salamander/Ds3.mp3"
+          "mp3": "salamander/Ds3.mp3",
+          "gain": 0.96565
         },
         {
           "name": "Fs3",
           "pitch": 54,
           "ogg": "salamander/Fs3.ogg",
-          "mp3": "salamander/Fs3.mp3"
+          "mp3": "salamander/Fs3.mp3",
+          "gain": 0.98769
         },
         {
           "name": "A3",
           "pitch": 57,
           "ogg": "salamander/A3.ogg",
-          "mp3": "salamander/A3.mp3"
+          "mp3": "salamander/A3.mp3",
+          "gain": 1.19579
         },
         {
           "name": "C4",
           "pitch": 60,
           "ogg": "salamander/C4.ogg",
-          "mp3": "salamander/C4.mp3"
+          "mp3": "salamander/C4.mp3",
+          "gain": 0.83539
         },
         {
           "name": "Ds4",
           "pitch": 63,
           "ogg": "salamander/Ds4.ogg",
-          "mp3": "salamander/Ds4.mp3"
+          "mp3": "salamander/Ds4.mp3",
+          "gain": 1.05167
         },
         {
           "name": "Fs4",
           "pitch": 66,
           "ogg": "salamander/Fs4.ogg",
-          "mp3": "salamander/Fs4.mp3"
+          "mp3": "salamander/Fs4.mp3",
+          "gain": 1.04861
         },
         {
           "name": "A4",
           "pitch": 69,
           "ogg": "salamander/A4.ogg",
-          "mp3": "salamander/A4.mp3"
+          "mp3": "salamander/A4.mp3",
+          "gain": 0.94144
         },
         {
           "name": "C5",
           "pitch": 72,
           "ogg": "salamander/C5.ogg",
-          "mp3": "salamander/C5.mp3"
+          "mp3": "salamander/C5.mp3",
+          "gain": 0.97179
         },
         {
           "name": "Ds5",
           "pitch": 75,
           "ogg": "salamander/Ds5.ogg",
-          "mp3": "salamander/Ds5.mp3"
+          "mp3": "salamander/Ds5.mp3",
+          "gain": 1.12658
         },
         {
           "name": "Fs5",
           "pitch": 78,
           "ogg": "salamander/Fs5.ogg",
-          "mp3": "salamander/Fs5.mp3"
+          "mp3": "salamander/Fs5.mp3",
+          "gain": 0.82045
         },
         {
           "name": "A5",
           "pitch": 81,
           "ogg": "salamander/A5.ogg",
-          "mp3": "salamander/A5.mp3"
+          "mp3": "salamander/A5.mp3",
+          "gain": 1.0756
         },
         {
           "name": "C6",
           "pitch": 84,
           "ogg": "salamander/C6.ogg",
-          "mp3": "salamander/C6.mp3"
+          "mp3": "salamander/C6.mp3",
+          "gain": 1.21968
         },
         {
           "name": "Ds6",
           "pitch": 87,
           "ogg": "salamander/Ds6.ogg",
-          "mp3": "salamander/Ds6.mp3"
+          "mp3": "salamander/Ds6.mp3",
+          "gain": 0.79433
         },
         {
           "name": "Fs6",
           "pitch": 90,
           "ogg": "salamander/Fs6.ogg",
-          "mp3": "salamander/Fs6.mp3"
+          "mp3": "salamander/Fs6.mp3",
+          "gain": 1.16018
         },
         {
           "name": "A6",
           "pitch": 93,
           "ogg": "salamander/A6.ogg",
-          "mp3": "salamander/A6.mp3"
+          "mp3": "salamander/A6.mp3",
+          "gain": 0.97749
         },
         {
           "name": "C7",
           "pitch": 96,
           "ogg": "salamander/C7.ogg",
-          "mp3": "salamander/C7.mp3"
+          "mp3": "salamander/C7.mp3",
+          "gain": 0.92727
         },
         {
           "name": "Ds7",
           "pitch": 99,
           "ogg": "salamander/Ds7.ogg",
-          "mp3": "salamander/Ds7.mp3"
+          "mp3": "salamander/Ds7.mp3",
+          "gain": 1.12596
         },
         {
           "name": "Fs7",
           "pitch": 102,
           "ogg": "salamander/Fs7.ogg",
-          "mp3": "salamander/Fs7.mp3"
+          "mp3": "salamander/Fs7.mp3",
+          "gain": 0.8979
         },
         {
           "name": "A7",
           "pitch": 105,
           "ogg": "salamander/A7.ogg",
-          "mp3": "salamander/A7.mp3"
+          "mp3": "salamander/A7.mp3",
+          "gain": 1.17263
         },
         {
           "name": "C8",
           "pitch": 108,
           "ogg": "salamander/C8.ogg",
-          "mp3": "salamander/C8.mp3"
+          "mp3": "salamander/C8.mp3",
+          "gain": 0.94317
         }
       ],
       "author": "Alexander Holm",
       "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
-      "processing": "Selected piano notes in OGG and MP3 formats."
+      "processing": "Selected piano notes in OGG and MP3 formats. Per-sample playback gains smooth attack levels between adjacent roots by up to 2 dB per recording."
     },
     "guitar": {
       "gain": 3.0,

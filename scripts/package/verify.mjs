@@ -218,6 +218,10 @@ function verifySampler(instrument, bank) {
   for (const [pitch, samples] of roots) {
     if (!Number.isInteger(pitch) || pitch < 0 || pitch > 127)
       throw new Error(`invalid packaged ${instrument} pitch ${pitch}`);
+    for (const { gain } of samples) {
+      if (gain !== undefined && (!Number.isFinite(gain) || gain <= 0))
+        throw new Error(`invalid packaged ${instrument} sample gain at MIDI key ${pitch}`);
+    }
     const layers = Map.groupBy(samples, (sample) => sample.minVelocity);
     let next = 1;
     for (const [low, takes] of [...layers].sort(([a], [b]) => (a ?? 1) - (b ?? 1))) {

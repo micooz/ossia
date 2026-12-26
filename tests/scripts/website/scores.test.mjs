@@ -72,10 +72,13 @@ test('reject unsafe score names before reading the document', async () => {
 
 test('build a deduplicated subset of audio files and preserve notices', () => {
   const files = audioFiles([{ instruments: ['piano', 'violin'] }, { instruments: ['piano'] }]);
-  assert.deepEqual(Object.keys(JSON.parse(files.get('audio/manifest.json')).instruments), [
-    'piano',
-    'violin',
-  ]);
+  const { instruments } = JSON.parse(files.get('audio/manifest.json'));
+  assert.deepEqual(Object.keys(instruments), ['piano', 'violin']);
+  const catalog = JSON.parse(readFileSync('packages/ui/public/audio/manifest.json', 'utf8'));
+  assert.deepEqual(instruments.piano.samples, catalog.instruments.piano.samples);
+  for (const { gain } of instruments.piano.samples) {
+    assert.ok(Math.abs(20 * Math.log10(gain)) <= 2.001);
+  }
   assert.ok(files.has('audio/salamander/README'));
   assert.ok(files.has('audio/violin/LICENSE.txt'));
   assert.ok(!files.has('audio/guitar/E2.mp3'));

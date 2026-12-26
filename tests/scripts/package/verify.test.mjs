@@ -289,6 +289,24 @@ test('payload inspection validates sampler settings for arbitrary banks', () => 
     };
     inspect({});
     inspect({ mapping: 'exact', oneShot: true });
+    inspect({
+      samples: [
+        { ...sample, gain: 1.15 },
+        { ...sample, pitch: 62, gain: 0.85 },
+      ],
+    });
+    for (const gain of [0, -0.01, null, '1.1']) {
+      assert.throws(
+        () =>
+          inspect({
+            samples: [
+              { ...sample, gain },
+              { ...sample, pitch: 62 },
+            ],
+          }),
+        /strings sample gain/,
+      );
+    }
     for (const changes of [
       { mapping: 'approximate' },
       { releaseMs: -1 },
