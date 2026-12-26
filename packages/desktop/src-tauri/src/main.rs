@@ -130,6 +130,9 @@ fn main() {
         return;
     }
 
+    #[cfg(feature = "gui")]
+    let args = ossia_desktop_lib::desktop_arguments();
+    #[cfg(not(feature = "gui"))]
     let args = ossia_backend::cli::arguments();
     if let Ok(home) = ossia_backend::server::resolve_home(args.home.clone()) {
         use ossia_backend::cli::{Command, IntegrateAction};

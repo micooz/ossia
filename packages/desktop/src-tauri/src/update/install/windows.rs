@@ -24,8 +24,7 @@ pub fn installer_args(restart: bool, current_args: &[String]) -> String {
 }
 
 pub fn install(staged: &std::path::Path, restart: bool) -> Result<()> {
-    let current_args = std::env::args_os()
-        .skip(1)
+    let current_args = crate::website::relaunch_arguments()
         .map(|arg| {
             arg.into_string()
                 .map_err(|_| Error::other("update restart arguments are not UTF-8"))

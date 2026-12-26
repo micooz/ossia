@@ -9,7 +9,10 @@ mod sounds;
 mod transfer;
 mod tray;
 mod update;
+mod website;
 mod window;
+
+pub use website::desktop_arguments;
 
 use ossia_backend::{server, AppError, ErrorCode, Result, UiLanguage};
 use runtime::QuitState;
@@ -102,6 +105,7 @@ pub fn run(config: Result<server::Config>, show_main_window: bool) {
         serde_json::json!({"os":std::env::consts::OS,"arch":std::env::consts::ARCH,"mode":if cfg!(debug_assertions) {"debug"} else {"release"}}),
     );
     let started = std::time::Instant::now();
+    let activation = website::launch_argument();
     let _instance = match &config {
         Ok(config) => match single_instance::acquire(&config.home) {
             Ok(Some(owner)) => Some(owner),
@@ -110,9 +114,18 @@ pub fn run(config: Result<server::Config>, show_main_window: bool) {
                     if let Err(error) = tauri::async_runtime::block_on(single_instance::activate(
                         &config.home,
                         Duration::from_secs(30),
+                        activation.as_deref(),
                     )) {
                         startup_failed("activate", error.code);
-                        show_startup_error(&error.to_string(), None);
+                        if activation.is_some() {
+                            let hint = match preferences::system_language() {
+                                UiLanguage::ZhCn => "无法连接已运行的 Ossia。请退出 Ossia，安装或更新至最新版后重试。",
+                                UiLanguage::EnUs => "Could not reach the running copy of Ossia. Quit Ossia, install or update to the latest version, then try again.",
+                            };
+                            show_startup_error(hint, None);
+                        } else {
+                            show_startup_error(&error.to_string(), None);
+                        }
                     }
                 }
                 return;
@@ -197,6 +210,7 @@ pub fn run(config: Result<server::Config>, show_main_window: bool) {
 
     let builder = tauri::Builder::default()
         .plugin(autostart)
+        .manage(website::Bridge::default())
         .manage(management.clone());
     let app = builder
         .setup(move |app| {
@@ -212,6 +226,9 @@ pub fn run(config: Result<server::Config>, show_main_window: bool) {
             if let Ok(config) = &config {
                 let listener = single_instance::listen(&config.home).inspect_err(|e| startup_failed("listen", e.code))?;
                 single_instance::serve(listener, app.handle().clone());
+            }
+            if let Some(url) = activation {
+                website::open(app.handle(), &url);
             }
             tray::install(app.handle(), language, preferences.tray_click_action).inspect_err(|e| startup_failed("tray", e.code))?;
             if let Ok(config) = config.clone() {
@@ -229,6 +246,7 @@ pub fn run(config: Result<server::Config>, show_main_window: bool) {
         })
         .invoke_handler(tauri::generate_handler![
             commands::service::management_status,
+            commands::library::management_take_website_score,
             commands::service::management_open_data_directory,
             commands::service::management_open_log_directory,
             commands::diagnostics::management_export_diagnostics,
@@ -368,6 +386,12 @@ pub fn run(config: Result<server::Config>, show_main_window: bool) {
             let state = handle.state::<Management>();
             update::runtime::finish_update_on_quit(&state);
             state.quit.record_exit();
+        }
+        #[cfg(target_os = "macos")]
+        tauri::RunEvent::Opened { urls } => {
+            for url in urls {
+                website::open(handle, url.as_str());
+            }
         }
         #[cfg(target_os = "macos")]
         tauri::RunEvent::Reopen { .. } => {

@@ -3833,8 +3833,11 @@ dependencies = [
 name = "ossia-desktop"
 version = "0.1.0"
 dependencies = [
+ "axum",
  "block2",
+ "clap",
  "dunce",
+ "flate2",
  "fs2",
  "futures-util",
  "interprocess",

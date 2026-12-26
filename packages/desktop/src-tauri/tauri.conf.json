@@ -23,7 +23,22 @@
       }
     }
   },
+  "plugins": {
+    "deep-link": { "desktop": { "schemes": ["ossia"] } }
+  },
   "bundle": {
+    "fileAssociations": [
+      {
+        "ext": ["ossia"],
+        "name": "Ossia.Score",
+        "description": "Ossia score",
+        "role": "Viewer",
+        "exportedType": {
+          "identifier": "dev.ossia.score",
+          "conformsTo": ["public.data"]
+        }
+      }
+    ],
     "active": true,
     "targets": ["app"],
     "publisher": "Ossia",

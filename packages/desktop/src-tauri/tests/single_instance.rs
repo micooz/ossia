@@ -101,12 +101,18 @@ async fn activation_waits_for_listener_and_receives_acknowledgement() {
     let root = tempfile::tempdir().unwrap();
     let home = root.path().to_path_buf();
     let target = home.clone();
-    let request = tokio::spawn(async move { activate(&target, Duration::from_secs(3)).await });
+    let request =
+        tokio::spawn(async move { activate(&target, Duration::from_secs(3), None).await });
     tokio::time::sleep(Duration::from_millis(150)).await;
     let listener = listen(&home).unwrap();
     let received = tokio::spawn(async move {
         let mut stream = listener.accept().await.unwrap();
-        handle(&mut stream, || Ok(())).await.unwrap();
+        handle(&mut stream, |url| {
+            assert!(url.is_none());
+            Ok(())
+        })
+        .await
+        .unwrap();
     });
     request.await.unwrap().unwrap();
     received.await.unwrap();
@@ -115,7 +121,27 @@ async fn activation_waits_for_listener_and_receives_acknowledgement() {
 #[tokio::test]
 async fn activation_reports_missing_primary() {
     let root = tempfile::tempdir().unwrap();
-    assert!(activate(root.path(), Duration::from_millis(150))
+    assert!(activate(root.path(), Duration::from_millis(150), None)
         .await
         .is_err());
+}
+
+#[tokio::test]
+async fn hot_activation_forwards_the_url_to_the_primary_owner() {
+    let root = tempfile::tempdir().unwrap();
+    let listener = listen(root.path()).unwrap();
+    let link = "ossia://import/canon?v=1";
+    let (request, ()) = tokio::join!(
+        activate(root.path(), Duration::from_secs(3), Some(link)),
+        async {
+            let mut stream = listener.accept().await.unwrap();
+            handle(&mut stream, |url| {
+                assert_eq!(url.as_deref(), Some(link));
+                Ok(())
+            })
+            .await
+            .unwrap();
+        }
+    );
+    request.unwrap();
 }

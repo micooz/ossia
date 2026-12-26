@@ -7,6 +7,14 @@ use ossia_backend::{
 use serde::de::DeserializeOwned;
 use serde_json::json;
 
+/// Drain the pending selection after the management page has subscribed to notifications.
+#[tauri::command]
+pub(crate) fn management_take_website_score(
+    state: tauri::State<'_, crate::website::Bridge>,
+) -> Option<ossia_types::DocumentId> {
+    state.take_selection()
+}
+
 async fn management_runtime_call<T: DeserializeOwned>(
     config: &server::Config,
     method: &str,

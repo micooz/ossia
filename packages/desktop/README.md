@@ -30,3 +30,35 @@ pnpm build:backend
 The last command builds the UI and the non-GUI desktop binary; prepared engine resources are managed separately.
 
 On Windows, desktop and backend development builds stop MCP processes running from the executable being rebuilt. Agent connections using those processes must reconnect after a rebuild.
+
+## Opening a published score
+
+The packaged app registers `ossia://import/<slug>?v=1&revision=<hex>&session=<uuid>`
+and the `.ossia` file type. macOS delivers both through the Tauri
+`Opened` event. Windows supplies one launch argument, which a second process
+forwards over the per-library activation socket. Updates omit this transient
+argument when relaunching.
+
+An activation creates a two-minute session at
+`http://127.0.0.1:3213/v1/import/<sha256-of-uuid>`. This listener accepts only
+the official HTTPS origin and closes when idle. Debug builds also allow local
+development origins. The usual configurable library port and LAN permissions
+remain independent. The website checks the session UUID and supported protocol
+in the GET response before sending any practice data. Existing library scores
+are selected on GET. A new score consumes one JSON POST, limited to 32 MiB.
+The [loopback envelope](../../tests/fixtures/contracts/website-import.json)
+uses version 1 and rejects embedded source.
+
+An `.ossia` file contains exactly one gzip member with a UTF-8
+[version 1 JSON payload](../../tests/fixtures/contracts/website-score.json).
+It embeds LilyPond source, localized titles and instrument overrides alongside
+the snapshot. The reader rejects plain JSON, invalid checksums, additional
+members and trailing bytes. Files are limited to 57 MiB compressed and 56 MiB
+decoded to leave room for IPC framing. The app selects an existing copy without compiling. For a
+new copy, it asks the user to trust the source before offline compilation.
+Renaming an online reference cannot turn it into an offline file.
+
+The private backend IPC methods `website.lookup` and `website.import` resolve
+active scores and import [official publications](../../docs/score-examples.md).
+The management window consumes the pending document ID after subscribing to
+`website-score-ready`, including when an import completes during startup.

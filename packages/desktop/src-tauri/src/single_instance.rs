@@ -52,7 +52,7 @@ pub fn listen(home: &Path) -> Result<Listener> {
     ipc::listen(&endpoint(home)?)
 }
 
-pub async fn activate(home: &Path, timeout: Duration) -> Result<()> {
+pub async fn activate(home: &Path, timeout: Duration, url: Option<&str>) -> Result<()> {
     let path = endpoint(home)?;
     let deadline = tokio::time::Instant::now() + timeout;
     loop {
@@ -63,7 +63,13 @@ pub async fn activate(home: &Path, timeout: Duration) -> Result<()> {
         match tokio::time::timeout_at(deadline, Stream::connect(name)).await {
             Ok(Ok(mut stream)) => {
                 return tokio::time::timeout_at(deadline, async {
-                    stream.write_all(b"show\n").await.map_err(error)?;
+                    if let Some(url) = url {
+                        stream.write_all(b"open\n").await.map_err(error)?;
+                        stream.write_u32(url.len() as u32).await.map_err(error)?;
+                        stream.write_all(url.as_bytes()).await.map_err(error)?;
+                    } else {
+                        stream.write_all(b"show\n").await.map_err(error)?;
+                    }
                     let mut response = [0; 2];
                     stream.read_exact(&mut response).await.map_err(error)?;
                     if &response != b"ok" {
@@ -82,16 +88,30 @@ pub async fn activate(home: &Path, timeout: Duration) -> Result<()> {
     }
 }
 
-async fn handle(stream: &mut Stream, show: impl FnOnce() -> Result<()>) -> Result<()> {
-    let mut request = [0; 5];
-    tokio::time::timeout(Duration::from_secs(5), stream.read_exact(&mut request))
-        .await
-        .map_err(|_| error("desktop activation request timed out"))?
-        .map_err(error)?;
-    if &request != b"show\n" {
-        return Err(error("invalid desktop activation request"));
-    }
-    show()?;
+async fn handle(
+    stream: &mut Stream,
+    show: impl FnOnce(Option<String>) -> Result<()>,
+) -> Result<()> {
+    let url = tokio::time::timeout(Duration::from_secs(5), async {
+        let mut request = [0; 5];
+        stream.read_exact(&mut request).await.map_err(error)?;
+        match &request {
+            b"show\n" => Ok(None),
+            b"open\n" => {
+                let size = stream.read_u32().await.map_err(error)? as usize;
+                if size == 0 || size > 64 * 1024 {
+                    return Err(error("invalid desktop activation length"));
+                }
+                let mut bytes = vec![0; size];
+                stream.read_exact(&mut bytes).await.map_err(error)?;
+                Ok(Some(String::from_utf8(bytes).map_err(error)?))
+            }
+            _ => Err(error("invalid desktop activation request")),
+        }
+    })
+    .await
+    .map_err(|_| error("desktop activation request timed out"))??;
+    show(url)?;
     stream.write_all(b"ok").await.map_err(error)
 }
 
@@ -107,7 +127,15 @@ pub fn serve(listener: Listener, app: tauri::AppHandle) {
             };
             let app = app.clone();
             tauri::async_runtime::spawn(async move {
-                if let Err(error) = handle(&mut stream, || crate::window::show(&app)).await {
+                if let Err(error) = handle(&mut stream, |url| match url {
+                    Some(url) => {
+                        crate::website::open(&app, &url);
+                        Ok(())
+                    }
+                    None => crate::window::show(&app),
+                })
+                .await
+                {
                     eprintln!("ossia: desktop activation failed: {error}");
                 }
             });

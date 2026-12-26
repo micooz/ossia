@@ -5,7 +5,7 @@ use std::{path::Path, process::Command};
 
 pub fn relaunch(exe: &Path, home: &Path) -> Result<()> {
     let log = ossia_backend::diagnostics::prepare_relaunch_log(home)?;
-    let args = std::env::args_os().skip(1).collect::<Vec<_>>();
+    let args = crate::website::relaunch_arguments().collect::<Vec<_>>();
     let script = super::relaunch_script(exe, std::process::id(), &log, &args);
     shell(&script).spawn()?;
     Ok(())

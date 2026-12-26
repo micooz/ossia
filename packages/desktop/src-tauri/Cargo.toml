@@ -14,6 +14,8 @@ crate-type = ["staticlib", "cdylib", "rlib"]
 default = ["gui"]
 gui = [
   "dep:tauri",
+  "dep:axum",
+  "dep:clap",
   "dep:tauri-build",
   "dep:tauri-plugin-autostart",
   "dep:sys-locale",
@@ -24,6 +26,7 @@ gui = [
   "dep:uuid",
   "dep:rfd",
   "dep:fs2",
+  "dep:flate2",
   "dep:futures-util",
   "dep:interprocess",
   "dep:block2",
@@ -37,6 +40,8 @@ gui = [
 tauri-build = { version = "2", features = [], optional = true }
 
 [dependencies]
+axum = { version = "0.8", optional = true }
+clap = { version = "4", optional = true }
 tauri = { version = "2", features = ["image-png", "tray-icon"], optional = true }
 tauri-plugin-autostart = { version = "2.7.0", optional = true }
 ossia-backend = { path = "../../../packages/ossia-backend" }
@@ -50,6 +55,7 @@ tokio = { version = "1", features = ["sync", "time", "io-util"], optional = true
 futures-util = { version = "0.3.34", default-features = false, features = [
   "alloc",
 ], optional = true }
+flate2 = { version = "1", default-features = false, features = ["rust_backend"], optional = true }
 fs2 = { version = "0.4", optional = true }
 interprocess = { version = "2", features = ["tokio"], optional = true }
 reqwest = { version = "0.13", default-features = false, features = [

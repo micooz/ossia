@@ -4,6 +4,7 @@
   "windows": ["management"],
   "permissions": [
     "allow-management-status",
+    "allow-management-take-website-score",
     "allow-management-skills-state",
     "allow-management-skills-change",
     "allow-management-open-data-directory",
