@@ -1,7 +1,6 @@
 use super::engraved::{midi_origin, moment_ticks};
 use super::timing::seconds_at;
 use crate::{MidiFile, ScoreIndex, ScoreLayout, SvgObject};
-use ossia_types::{PlaybackNote, PlaybackNoteGroup, PlaybackSystemSpan};
 use std::collections::{BTreeMap, HashMap};
 use std::iter;
 
@@ -111,7 +110,7 @@ impl Fermatas {
         }
     }
 
-    fn offset_at(&self, seconds: f64) -> f64 {
+    pub(super) fn offset_at(&self, seconds: f64) -> f64 {
         let index = self
             .offsets
             .partition_point(|(release, _)| *release <= seconds + ROUNDING_EPSILON_SECONDS);
@@ -120,46 +119,7 @@ impl Fermatas {
             .map_or(0., |&(_, offset)| offset)
     }
 
-    pub(super) fn time(&self, seconds: f64) -> f64 {
-        seconds + self.offset_at(seconds)
-    }
-
-    pub(super) fn apply(
-        &self,
-        notes: &mut [PlaybackNote],
-        groups: &mut [PlaybackNoteGroup],
-        systems: &mut [PlaybackSystemSpan],
-    ) {
-        if self.offsets.is_empty() {
-            return;
-        }
-        let apply_interval = |start: &mut f64, duration: Option<&mut f64>| {
-            let offset = self.offset_at(*start);
-            if let Some(duration) = duration {
-                *duration += self.offset_at(*start + *duration) - offset;
-            }
-            *start += offset;
-        };
-        for note in notes {
-            apply_interval(&mut note.start_seconds, Some(&mut note.duration_seconds));
-        }
-        for group in groups {
-            if let Some(start) = group.start_seconds.as_mut() {
-                apply_interval(start, group.duration_seconds.as_mut());
-            }
-            if let Some(playhead) = group.playhead_seconds.as_mut() {
-                *playhead = self.time(*playhead);
-            }
-        }
-        for span in systems {
-            span.start_seconds = self.time(span.start_seconds);
-            span.end_seconds = self.time(span.end_seconds);
-        }
-    }
-
     pub(super) fn end(&self) -> Option<f64> {
-        self.offsets
-            .last()
-            .map(|(release, offset)| release + offset)
+        self.offsets.last().map(|(release, _)| *release)
     }
 }

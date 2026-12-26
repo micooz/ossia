@@ -224,7 +224,7 @@ pub(super) fn build(
                 .copied()
                 .unwrap_or_else(|| time_at(tick).0);
             PlaybackColumn {
-                start_seconds: timeline.fermatas.time(time),
+                start_seconds: timeline.clock.time(time),
                 element_id: anchor.id.to_owned(),
                 graphic_id: anchor.graphic_id.map(str::to_owned),
                 x,

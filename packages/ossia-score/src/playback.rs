@@ -4,6 +4,7 @@ use std::ops::Range;
 
 mod auto_pedal;
 mod balance;
+mod clock;
 mod columns;
 mod dynamics;
 mod engraved;
@@ -23,6 +24,7 @@ mod systems;
 mod timing;
 mod tremolo;
 
+use clock::Clock;
 use fermatas::Fermatas;
 use groups::{note_groups, NoteGroupBuild};
 use systems::system_spans;
@@ -80,7 +82,7 @@ struct PerformanceTiming {
     pickup: Option<crate::FirstMeasure>,
     times: Vec<MeasureTime>,
     visits: Option<repeats::Visits>,
-    fermatas: Fermatas,
+    clock: Clock,
 }
 
 impl PerformanceTiming {
@@ -111,8 +113,8 @@ impl PerformanceTiming {
             last_tick,
             pickup,
             times,
+            clock: Clock::new(index, layout, midi, ppqn, visits.as_ref(), fermatas),
             visits,
-            fermatas,
         }
     }
 }
@@ -199,15 +201,15 @@ pub fn playback_measure_bounds(
     let first = timeline.pickup;
     let bounds = crate::measure_bounds_with_pickup(midi, range, first)?;
     let lead = first.map_or(0, |m| m.lead_in);
-    let fermatas = timeline.fermatas;
+    let clock = timeline.clock;
     let time = |tick: u64| {
         let shifted = if tick == 0 {
             tick
         } else {
-            tick.checked_add(fermatas.origin_tick.saturating_sub(lead))
+            tick.checked_add(clock.fermatas.origin_tick.saturating_sub(lead))
                 .ok_or_else(|| unsupported("playback measure range overflow"))?
         };
-        Ok::<_, AppError>(fermatas.time(seconds_at(shifted, ppqn, midi)))
+        Ok::<_, AppError>(clock.time(seconds_at(shifted, ppqn, midi)))
     };
     Ok(time(bounds.start_tick)?..time(bounds.end_tick)?)
 }
@@ -271,6 +273,7 @@ fn build_timeline(
             notes.push((
                 PlaybackNote {
                     expression: None,
+                    piano_delay_seconds: None,
                     piano_balance_gain: None,
                     piano_sustain_seconds: None,
                     unpitched: note.unpitched(),
@@ -329,7 +332,7 @@ fn build_timeline(
     } else {
         &timeline.times
     };
-    let mut beats = timing::beats(beat_times, midi, ppqn, timeline.pickup, &timeline.fermatas);
+    let mut beats = timing::beats(beat_times, midi, ppqn, timeline.pickup, &timeline.clock);
     notes.retain(|(note, tick, track, channel, _)| {
         !muted_notes.iter().any(|muted| {
             note.pitch == muted.pitch
@@ -394,7 +397,18 @@ fn build_timeline(
             );
         }
         if expression {
-            expression::apply(index, &attacks, &groups, &mut notes, ppqn);
+            expression::apply(
+                index,
+                &attacks,
+                &groups,
+                &mut notes,
+                ppqn,
+                piano_balance
+                    && midi
+                        .tempos
+                        .windows(2)
+                        .all(|w| w[0].microseconds_per_quarter == w[1].microseconds_per_quarter),
+            );
         }
         if has_unpitched {
             // Recover the written technique, then exclude percussion from melodic ornaments.
@@ -418,10 +432,16 @@ fn build_timeline(
     }
     pedal::apply(&mut notes, midi, ppqn);
     tremolo::apply(index, layout, midi, ppqn, offsets, &mut notes);
-    let mut notes: Vec<_> = notes.into_iter().map(|(note, ..)| note).collect();
-    timeline
-        .fermatas
-        .apply(&mut notes, &mut groups, &mut systems);
+    let mut notes: Vec<_> = notes
+        .into_iter()
+        .map(|(mut note, ..)| {
+            if note.ornament_anchor.is_some() || note.tremolo.is_some() {
+                note.piano_delay_seconds = None;
+            }
+            note
+        })
+        .collect();
+    timeline.clock.apply(&mut notes, &mut groups, &mut systems);
     notes.sort_by(|a, b| {
         a.start_seconds
             .total_cmp(&b.start_seconds)
@@ -444,7 +464,7 @@ fn build_timeline(
             .chain(groups.iter().filter_map(|group| {
                 Some(group.start_seconds? + group.duration_seconds.unwrap_or(0.))
             }))
-            .chain(timeline.fermatas.end())
+            .chain(timeline.clock.end())
             .fold(0.0, f64::max);
     beats.retain(|beat| beat.start_seconds < duration_seconds);
     let mut columns = columns::build(
@@ -481,7 +501,7 @@ fn build_timeline(
             layout,
             times,
             ppqn,
-            &timeline.fermatas,
+            &timeline.clock,
             &mut playback,
             irregular,
         );

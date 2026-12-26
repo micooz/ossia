@@ -712,6 +712,10 @@ pub struct PlaybackNote {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub expression: Option<NoteExpression>,
+    /// Delay the piano attack without moving the release, except in strict practice.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub piano_delay_seconds: Option<f64>,
     /// Linear gain for piano accompaniment during score playback only.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]

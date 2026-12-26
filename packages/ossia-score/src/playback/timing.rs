@@ -195,7 +195,7 @@ pub(super) fn beats(
     midi: &MidiFile,
     ppqn: u64,
     pickup: Option<crate::FirstMeasure>,
-    fermatas: &super::Fermatas,
+    clock: &super::Clock,
 ) -> Vec<ossia_types::PlaybackBeat> {
     let mut beats = Vec::new();
     let mut time_at = tempo_cursor(ppqn, midi);
@@ -222,8 +222,9 @@ pub(super) fn beats(
             }
             let (seconds, tempo) = time_at(tick);
             beats.push(ossia_types::PlaybackBeat {
-                start_seconds: fermatas.time(seconds),
-                bpm: 60_000_000. * ppqn as f64 / (f64::from(tempo) * step as f64),
+                start_seconds: clock.time(seconds),
+                bpm: 60_000_000. / clock.stretch(seconds) * ppqn as f64
+                    / (f64::from(tempo) * step as f64),
                 index,
                 count,
                 denominator: if dotted { 4 } else { meter.denominator },

@@ -326,12 +326,20 @@ pub(crate) fn render(
             rotations.entry((part, instrument)).or_default(),
         )?;
         let sample_pitch = layers[0].0.pitch;
-        let start_frame = seconds_to_frames(note.start_seconds.max(0.0))?;
-        let hold_seconds = if note.ornament_anchor.is_some() {
-            note.sounding_duration_seconds()
+        // The excerpt duration already excludes the elapsed part of a held note.
+        let delay = if matches!(mix, Mix::Score) && instrument == "piano" {
+            note.piano_delay_seconds.unwrap_or_default()
         } else {
-            note.sounding_duration_seconds()
-                .max(f64::from(MIN_NOTE_SECONDS))
+            0.
+        };
+        let onset = note.start_seconds + delay;
+        let start_frame = seconds_to_frames(onset.max(0.0))?;
+        let duration =
+            note.sounding_duration_seconds() - (onset.max(0.) - note.start_seconds.max(0.));
+        let hold_seconds = if note.ornament_anchor.is_some() {
+            duration
+        } else {
+            duration.max(f64::from(MIN_NOTE_SECONDS))
         } as f32;
         let hold_frames = seconds_to_frames(f64::from(hold_seconds))?;
         let release = bank
@@ -358,8 +366,8 @@ pub(crate) fn render(
         let tremolo = note.tremolo.filter(|_| instrument == "piano");
         // Range exports retain the original attack time and the remaining
         // duration. Resume within a held sample as the browser does on seek.
-        let elapsed_frames = if context.audio_excerpt && note.start_seconds < 0.0 {
-            seconds_to_frames(-note.start_seconds)?
+        let elapsed_frames = if context.audio_excerpt && onset < 0.0 {
+            seconds_to_frames(-onset)?
         } else {
             0
         };

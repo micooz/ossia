@@ -1,5 +1,5 @@
 use super::{order, sections};
-use crate::playback::{Fermatas, MeasureTime};
+use crate::playback::{Clock, MeasureTime};
 use crate::{ScoreIndex, ScoreLayout};
 use ossia_types::ScorePlayback;
 
@@ -65,7 +65,7 @@ pub(in crate::playback) fn expand(
     layout: &ScoreLayout,
     times: &[MeasureTime],
     ppqn: u64,
-    fermatas: &Fermatas,
+    clock: &Clock,
     playback: &mut ScorePlayback,
     irregular: bool,
 ) {
@@ -80,7 +80,7 @@ pub(in crate::playback) fn expand(
     let mut cursor = 0.;
     let boundary = |bar: usize| {
         times.get(bar).map_or(playback.duration_seconds, |time| {
-            fermatas.time(time.start_seconds)
+            clock.time(time.start_seconds)
         })
     };
     // Keep ties and sustained notes intact within each continuous run. A jump

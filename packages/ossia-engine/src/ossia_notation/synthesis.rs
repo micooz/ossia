@@ -50,6 +50,7 @@ pub fn synthesize(
             unpitched: identity.unpitched(note.pitch)?,
             piano_sustain_seconds: None,
             expression: None,
+            piano_delay_seconds: None,
             piano_balance_gain: None,
             tremolo: None,
             ornament_anchor: None,

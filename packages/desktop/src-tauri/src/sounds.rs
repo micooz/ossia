@@ -302,6 +302,7 @@ pub(crate) fn preview(config: &Config, instrument: SampleInstrument) -> Result<V
             instrument,
             piano_sustain_seconds: None,
             expression: None,
+            piano_delay_seconds: None,
             piano_balance_gain: None,
             tremolo: None,
             ornament_anchor: None,

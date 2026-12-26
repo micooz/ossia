@@ -79,6 +79,7 @@ fn a_shared_anchor_requires_matching_piano_pitches_and_a_unique_attack() {
         (
             PlaybackNote {
                 expression: None,
+                piano_delay_seconds: None,
                 piano_balance_gain: None,
                 piano_sustain_seconds: None,
                 part_id: part.into(),

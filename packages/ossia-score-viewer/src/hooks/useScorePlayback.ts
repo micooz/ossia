@@ -23,7 +23,7 @@ import {
   loopWindow,
   type PlaybackLoop,
 } from '../utils/playbackLoop.ts';
-import { prepareWindow, scheduleWindow } from '../utils/playbackSchedule.ts';
+import { attackTiming, prepareWindow, scheduleWindow } from '../utils/playbackSchedule.ts';
 import {
   auditionAttacks,
   scorePerformance,
@@ -232,78 +232,94 @@ export function useScorePlayback(
     }));
   }, []);
 
-  const schedule = useCallback(() => {
-    const timeline = timelineRef.current;
-    if (!timeline || phaseRef.current !== 'playing') return;
-    const now = scoreAudio.now();
-    const position = (now - anchorRef.current) * rateRef.current;
-    const loop = loopRef.current;
-    if (!loop && position >= timeline.durationSeconds + 0.02) {
-      finish();
-      return;
-    }
-    const rate = rateRef.current;
-    const horizon = position + LOOKAHEAD_SECONDS * rate;
-    // Two decodes per key can evict the beginning of a long lookahead window.
-    const prefetch = scoreAudio.usesPianoLayers ? START_BUFFER_SECONDS : PREFETCH_SECONDS;
-    const until = position + prefetch * rate;
-    let upcoming;
-    if (loop) {
-      const attacks = attacksRef.current;
-      for (const {
-        event: { note, offset },
-        time,
-        end,
-      } of loopWindow(attacks, loop, Math.max(position, queuedUntil.current), horizon)) {
-        const instrument = playbackInstrument(note.instrument, note.partId, settingsRef.current);
-        void scoreAudio
-          .play(
-            [note.pitch],
-            anchorRef.current + time / rate,
-            (soundingDuration(note, instrument) - offset) / rate,
-            instrument,
-            !!offset || !!note.ornamentAnchor,
-            offset / rate,
-            note,
-            anchorRef.current + end / rate,
-            scorePerformance(note, instrument),
-          )
-          .catch(onError);
+  const schedule = useCallback(
+    (retimeAt?: number) => {
+      const timeline = timelineRef.current;
+      if (!timeline || phaseRef.current !== 'playing') return;
+      const now = scoreAudio.now();
+      const position = (now - anchorRef.current) * rateRef.current;
+      const loop = loopRef.current;
+      if (!loop && position >= timeline.durationSeconds + 0.02) {
+        finish();
+        return;
       }
-      queuedUntil.current = Math.max(queuedUntil.current, horizon);
-      upcoming = { attacks: prepareLoop(loop, Math.max(position, preparedUntil.current), until) };
-    } else {
-      const batch = scheduleWindow(timeline.notes, scheduledIndexRef.current, position, horizon);
-      for (const note of batch.notes) {
-        const instrument = playbackInstrument(note.instrument, note.partId, settingsRef.current);
-        void scoreAudio
-          .play(
-            [note.pitch],
-            anchorRef.current + note.startSeconds / rateRef.current,
-            soundingDuration(note, instrument) / rateRef.current,
-            instrument,
-            !!note.ornamentAnchor,
-            0,
-            note,
-            undefined,
-            scorePerformance(note, instrument),
-          )
-          .catch(onError);
+      const rate = rateRef.current;
+      const horizon = position + LOOKAHEAD_SECONDS * rate;
+      // Two decodes per key can evict the beginning of a long lookahead window.
+      const prefetch = scoreAudio.usesPianoLayers ? START_BUFFER_SECONDS : PREFETCH_SECONDS;
+      const until = position + prefetch * rate;
+      let upcoming;
+      if (loop) {
+        const attacks = attacksRef.current;
+        for (const {
+          event: { note, offset },
+          time,
+          end,
+        } of loopWindow(attacks, loop, Math.max(position, queuedUntil.current), horizon)) {
+          const instrument = playbackInstrument(note.instrument, note.partId, settingsRef.current);
+          void scoreAudio
+            .play(
+              [note.pitch],
+              anchorRef.current + time / rate,
+              (soundingDuration(note, instrument) - offset) / rate,
+              instrument,
+              !!offset || !!note.ornamentAnchor,
+              offset / rate,
+              note,
+              anchorRef.current + end / rate,
+              scorePerformance(note, instrument),
+            )
+            .catch(onError);
+        }
+        queuedUntil.current = Math.max(queuedUntil.current, horizon);
+        upcoming = { attacks: prepareLoop(loop, Math.max(position, preparedUntil.current), until) };
+      } else {
+        const batch = scheduleWindow(
+          timeline.notes,
+          scheduledIndexRef.current,
+          position,
+          horizon,
+          retimeAt === undefined
+            ? undefined
+            : {
+                position: retimeAt,
+                strict: !!click.current,
+                settings: settingsRef.current,
+              },
+        );
+        for (const note of batch.notes) {
+          const instrument = playbackInstrument(note.instrument, note.partId, settingsRef.current);
+          const timing = attackTiming(note, instrument, !!click.current);
+          void scoreAudio
+            .play(
+              [note.pitch],
+              anchorRef.current + timing.start / rateRef.current,
+              timing.duration / rateRef.current,
+              instrument,
+              !!note.ornamentAnchor,
+              0,
+              note,
+              undefined,
+              scorePerformance(note, instrument),
+            )
+            .catch(onError);
+        }
+        scheduledIndexRef.current = batch.nextIndex;
+        upcoming = prepareWindow(timeline, settingsRef.current, preloadIndexRef.current, until);
+        preloadIndexRef.current = upcoming.nextIndex;
       }
-      scheduledIndexRef.current = batch.nextIndex;
-      upcoming = prepareWindow(timeline, settingsRef.current, preloadIndexRef.current, until);
-      preloadIndexRef.current = upcoming.nextIndex;
-    }
-    if (upcoming.attacks.length) {
-      const run = transport.current;
-      void scoreAudio.preload(upcoming.attacks).catch((error) => {
-        if (transport.current !== run) return;
-        finish(false);
-        onError(error);
-      });
-    }
-    timerRef.current = window.setTimeout(schedule, 60);
-  }, [finish, onError, prepareLoop]);
+      if (upcoming.attacks.length) {
+        const run = transport.current;
+        void scoreAudio.preload(upcoming.attacks).catch((error) => {
+          if (transport.current !== run) return;
+          finish(false);
+          onError(error);
+        });
+      }
+      timerRef.current = window.setTimeout(schedule, 60);
+    },
+    [finish, onError, prepareLoop],
+  );
 
   const tick = useCallback(() => {
     if (phaseRef.current !== 'playing') return;
@@ -374,14 +390,15 @@ export function useScorePlayback(
       publishPosition(safeOffset);
       for (const { note, pitch, instrument, offset } of held) {
         if (!offset) break;
+        const timing = attackTiming(note, instrument, !!loop || !!click.current, offset);
         void scoreAudio
           .play(
             [pitch],
-            anchorRef.current + safeOffset / rateRef.current,
-            (soundingDuration(note, instrument) - offset) / rateRef.current,
+            anchorRef.current + timing.start / rateRef.current,
+            timing.duration / rateRef.current,
             instrument,
-            true,
-            offset / rateRef.current,
+            !!timing.offset || !!note.ornamentAnchor,
+            timing.offset / rateRef.current,
             note,
             loop ? anchorRef.current + loop.end / rateRef.current : undefined,
             scorePerformance(note, instrument),
@@ -929,13 +946,6 @@ export function useScorePlayback(
     if (loopRef.current) {
       queuedUntil.current = Math.max(positionFloorRef.current, position + 1e-8);
     }
-    // Only the lookahead window needs rewinding. Never replay a held attack.
-    while (
-      scheduledIndexRef.current > 0 &&
-      timeline.notes[scheduledIndexRef.current - 1]!.startSeconds > position
-    ) {
-      scheduledIndexRef.current--;
-    }
     if (beats?.length)
       click.current?.follow(
         beats,
@@ -945,7 +955,7 @@ export function useScorePlayback(
         loopRef.current,
       );
     window.clearTimeout(timerRef.current ?? undefined);
-    schedule();
+    schedule(position);
   }
 
   const hasMeasures = useMemo(

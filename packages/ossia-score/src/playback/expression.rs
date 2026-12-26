@@ -1,7 +1,7 @@
 use super::matching::{Attack, HeadIndex};
 use crate::{index::Syntax, ScoreIndex, Token, TokenKind};
 use ossia_types::{NoteExpression, PlaybackNoteGroup, SampleInstrument};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 // Keep unbounded text indications local to one short phrase. Native
 // hairpins take their endpoints and duration directly from the performer.
@@ -223,6 +223,7 @@ pub(super) fn apply(
     groups: &[PlaybackNoteGroup],
     notes: &mut [Attack],
     ppqn: u64,
+    solo_piano: bool,
 ) {
     let syntax = Syntax::new(index.source());
     let tokens = &syntax.tokens;
@@ -308,7 +309,82 @@ pub(super) fn apply(
             event.attacks.push(head.attack);
         }
     }
+    let mut endings = BTreeSet::new();
+    let mut printed = vec![false; notes.len()];
     for voice in voices.into_values() {
-        perform(&voice.into_values().collect::<Vec<_>>(), notes, ppqn);
+        let events = voice.into_values().collect::<Vec<_>>();
+        perform(&events, notes, ppqn);
+        if !solo_piano {
+            continue;
+        }
+        let mut decrescendo = false;
+        for (i, event) in events.iter().enumerate() {
+            let marks = event.marks;
+            if !marks.detached {
+                for &a in &event.attacks {
+                    printed[a] = true;
+                }
+            }
+            if i >= 2 && (marks.slur == Some(false) || decrescendo && marks.dynamic) {
+                endings.insert(event.tick);
+            }
+            if marks.dynamic || marks.hairpin != 0 {
+                decrescendo = marks.hairpin < 0;
+            }
+        }
+    }
+    if solo_piano && (!endings.is_empty() || notes.iter().any(|n| n.0.piano_balance_gain.is_some()))
+    {
+        piano_timing(notes, &printed, endings, ppqn);
+    }
+}
+
+// Rubato borrows a little of the closing note's key-down time. The next
+// phrase, barlines and damper releases stay on their original clock.
+fn piano_timing(notes: &mut [Attack], printed: &[bool], mut endings: BTreeSet<u64>, ppqn: u64) {
+    let Some(last) = notes.last() else { return };
+    endings.insert(last.1);
+    let mut start = 0;
+    while start < notes.len() {
+        let tick = notes[start].1;
+        let end = start + notes[start..].partition_point(|n| n.1 == tick);
+        let chord = &mut notes[start..end];
+        if printed[start..end].iter().all(|p| *p)
+            && chord.iter().all(|(n, ..)| {
+                n.instrument == SampleInstrument::Piano && n.duration_seconds >= 0.16
+            })
+        {
+            let target = *endings.range(tick..).next().unwrap();
+            let progress = (1. - (target - tick) as f64 / (2. * ppqn as f64)).max(0.);
+            let shortest = chord
+                .iter()
+                .map(|n| n.0.duration_seconds)
+                .fold(f64::INFINITY, f64::min);
+            let breath = (shortest * 0.055).min(0.028) * progress.powi(2);
+            let top = chord.iter().map(|n| n.0.pitch).max().unwrap();
+            let bottom = chord.iter().map(|n| n.0.pitch).min().unwrap();
+            // Keep the melodic attack clear. A broad chord's inner voices
+            // settle just after its outer pitches without becoming a roll.
+            for (n, ..) in chord {
+                let spread = if end - start >= 3 && top - bottom >= 12 {
+                    if n.piano_balance_gain.is_some() {
+                        0.009
+                    } else if n.pitch == top {
+                        0.
+                    } else if n.pitch == bottom {
+                        0.004
+                    } else {
+                        0.007
+                    }
+                } else {
+                    0.
+                };
+                let delay = breath + spread;
+                if delay > 0. {
+                    n.piano_delay_seconds = Some(delay);
+                }
+            }
+        }
+        start = end;
     }
 }

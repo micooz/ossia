@@ -159,6 +159,10 @@ export type PlaybackNote = {
  */
 expression?: NoteExpression,
 /**
+ * Delay the piano attack without moving the release, except in strict practice.
+ */
+pianoDelaySeconds?: number,
+/**
  * Linear gain for piano accompaniment during score playback only.
  */
 pianoBalanceGain?: number,

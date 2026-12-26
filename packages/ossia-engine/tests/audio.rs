@@ -35,6 +35,7 @@ fn piano_room_is_exclusive_to_score_playback() {
         velocity: Some(127),
         piano_sustain_seconds: None,
         expression: None,
+        piano_delay_seconds: None,
         piano_balance_gain: None,
         unpitched: None,
         ornament_anchor: None,
@@ -59,6 +60,9 @@ fn piano_room_is_exclusive_to_score_playback() {
     assert!(dry == render_sound_preview(&timeline, root.path(), &ctx).unwrap());
     assert_eq!(piano.len(), dry.len());
     assert!(piano != dry);
+    timeline.notes[0].piano_delay_seconds = Some(0.02);
+    assert!(dry == render_sound_preview(&timeline, root.path(), &ctx).unwrap());
+    assert!(dry == super::render(&timeline, root.path(), &ctx, Mix::BeatInput(&[1.])).unwrap());
     timeline.notes = vec![note(SampleInstrument::Violin)];
     assert!(render(&timeline) == dry);
     timeline.notes.push(note(SampleInstrument::Piano));

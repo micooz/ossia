@@ -748,3 +748,5 @@ mod dynamics;
 
 #[path = "native_playback_ornaments/balance.rs"]
 mod balance;
+#[path = "native_playback_ornaments/pace.rs"]
+mod pace;

@@ -31,6 +31,7 @@ fn renders_stereo_pcm_wav_with_audible_piano_samples() {
         velocity: None,
         piano_sustain_seconds: None,
         expression: None,
+        piano_delay_seconds: None,
         piano_balance_gain: None,
         tremolo: None,
         ornament_anchor: None,
@@ -76,6 +77,7 @@ fn renders_each_melodic_instrument_with_its_own_samples() {
             velocity: None,
             piano_sustain_seconds: None,
             expression: None,
+            piano_delay_seconds: None,
             piano_balance_gain: None,
             tremolo: None,
             ornament_anchor: None,
@@ -124,6 +126,7 @@ fn orchestral_samples_sustain_transposed_notes_and_release_after_note_off() {
             velocity: Some(velocity),
             piano_sustain_seconds: None,
             expression: None,
+            piano_delay_seconds: None,
             piano_balance_gain: None,
             tremolo: None,
             ornament_anchor: None,
@@ -163,6 +166,7 @@ fn catalog_gain_scales_rendered_samples() {
                 velocity: None,
                 piano_sustain_seconds: None,
                 expression: None,
+                piano_delay_seconds: None,
                 piano_balance_gain: None,
                 tremolo: None,
                 ornament_anchor: None,
@@ -250,6 +254,7 @@ fn honours_cancellation_while_mixing() {
             velocity: None,
             piano_sustain_seconds: None,
             expression: None,
+            piano_delay_seconds: None,
             piano_balance_gain: None,
             tremolo: None,
             ornament_anchor: None,
@@ -274,6 +279,7 @@ fn reports_missing_catalog_and_corrupt_sample_paths() {
         velocity: None,
         piano_sustain_seconds: None,
         expression: None,
+        piano_delay_seconds: None,
         piano_balance_gain: None,
         tremolo: None,
         ornament_anchor: None,
@@ -302,6 +308,7 @@ fn stroke(pitch: u8, velocity: u8, start_seconds: f64) -> PlaybackNote {
         velocity: Some(velocity),
         piano_sustain_seconds: None,
         expression: None,
+        piano_delay_seconds: None,
         piano_balance_gain: None,
         tremolo: None,
         ornament_anchor: None,
@@ -624,6 +631,7 @@ fn managed_render_lists_unavailable_banks_and_keeps_piano_independent() {
         velocity: None,
         piano_sustain_seconds: None,
         expression: None,
+        piano_delay_seconds: None,
         piano_balance_gain: None,
         tremolo: None,
         ornament_anchor: None,
@@ -862,4 +870,18 @@ fn sustained_expression_scales_the_waveform_through_release() {
     let guitar = render_strokes(&audio_root(), vec![note.clone()]);
     note.expression = None;
     assert_eq!(guitar, render_strokes(&audio_root(), vec![note]));
+}
+
+#[test]
+fn pace_piano_delay_shifts_the_waveform_but_keeps_the_release() {
+    let mut note = stroke(60, 80, 0.);
+    note.instrument = SampleInstrument::Piano;
+    note.duration_seconds = 0.5;
+    note.unpitched = None;
+    let plain = render_strokes(&audio_root(), vec![note.clone()]);
+    note.piano_delay_seconds = Some(0.02);
+    let shifted = render_strokes(&audio_root(), vec![note]);
+    let onset = |samples: &[i16]| samples.iter().position(|v| *v != 0).unwrap();
+    assert_eq!(onset(&shifted) - onset(&plain), 2 * 882);
+    assert!(plain.len().abs_diff(shifted.len()) <= 2);
 }

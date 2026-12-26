@@ -1,6 +1,6 @@
 import { expect, test } from 'vite-plus/test';
 
-import { prepareWindow, scheduleWindow } from '../../src/utils/playbackSchedule.ts';
+import { attackTiming, prepareWindow, scheduleWindow } from '../../src/utils/playbackSchedule.ts';
 import { playback } from '../playback-data.ts';
 
 test('the scheduler includes every note sharing an onset', () => {
@@ -78,4 +78,38 @@ test('a seek into inferred sustain resumes only the piano recording', () => {
   expect(prepareWindow(score, strings, 0, 0.9, 0.9).attacks).toEqual([]);
   expect(prepareWindow(score, null, 0, 0.99, 0.99).attacks).toEqual([]);
   expect(score.notes[0]!.durationSeconds).toBe(0.8);
+});
+
+test('only free piano playback staggers attacks, preserving pedal lifts and seek offsets', () => {
+  const note = {
+    ...playback([]).notes[0]!,
+    startSeconds: 1,
+    durationSeconds: 0.75,
+    pianoSustainSeconds: 0.25,
+    pianoDelaySeconds: 0.015,
+  };
+  expect(attackTiming(note, 'piano', false)).toEqual({ start: 1.015, duration: 0.985, offset: 0 });
+  expect(attackTiming(note, 'piano', false, 0.005)).toEqual(attackTiming(note, 'piano', false));
+  expect(attackTiming(note, 'piano', false, 0.25)).toEqual({
+    start: 1.25,
+    duration: 0.75,
+    offset: 0.235,
+  });
+  expect(attackTiming(note, 'piano', true)).toEqual({ start: 1, duration: 1, offset: 0 });
+  expect(attackTiming(note, 'violin', false)).toEqual({ start: 1, duration: 0.75, offset: 0 });
+});
+
+test('a tempo change between staggered keys requeues only the pending keys', () => {
+  const note = { ...playback([]).notes[0]!, startSeconds: 1, instrument: 'piano' as const };
+  const notes = [
+    { ...note, pianoDelaySeconds: 0.015 },
+    { ...note, pianoDelaySeconds: 0.004 },
+    note,
+    { ...note, startSeconds: 1.1 },
+  ];
+  const change = { position: 1.008, settings: null, strict: false };
+  expect(scheduleWindow(notes, 4, 1.009, 1.2, change).notes).toEqual([notes[0], notes[3]]);
+  expect(scheduleWindow(notes, 4, 1.009, 1.2, { ...change, strict: true }).notes).toEqual([
+    notes[3],
+  ]);
 });
