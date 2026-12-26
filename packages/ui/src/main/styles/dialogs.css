@@ -104,6 +104,7 @@
 
 .icon-button {
   display: grid;
+  padding: 0;
   width: 28px;
   height: 28px;
   place-items: center;
