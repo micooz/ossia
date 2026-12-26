@@ -157,11 +157,11 @@ pub(super) fn build(
         else {
             continue;
         };
-        // Shared stems, beams and scripts do not determine the head's time.
-        for object in element
+        // Only the element's own glyph has this bounding box.
+        if let Some(object) = element
             .graphic_ids
-            .iter()
-            .filter_map(|id| objects.get(id.as_str()))
+            .first()
+            .and_then(|id| objects.get(id.as_str()))
             .filter(|o| o.kind == kind)
         {
             let Some(tick) = onset(object, ppqn, origin) else {

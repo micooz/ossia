@@ -84,7 +84,8 @@ priority: number,
  */
 hitBounds: Array<GeometryBounds>,
 /**
- * Actual SVG groups colored when this source object is selected.
+ * SVG groups colored on selection. The occurrence’s own graphic comes first,
+ * followed by related graphics that may be shared with other occurrences.
  */
 graphicIds: Array<string>,
 /**

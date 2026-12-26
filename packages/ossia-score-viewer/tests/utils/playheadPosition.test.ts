@@ -54,3 +54,14 @@ test('a column distinguishes separate prints of one semantic element', () => {
   expect(locatePlayhead([page], [], ids, { graphicId: 'second' })?.x).toBe(51.5);
   expect(locatePlayhead([page], [], ids, { graphicId: 'stale' })).toBeNull();
 });
+
+test('a repeated chord anchors on the requested head even when its graphics are shared', () => {
+  const page = anchorPage();
+  const ids = new Set(['a']);
+  page.elements[0]!.graphicIds = ['lower', 'upper', 'stem'];
+  page.elements.push({ ...note('a', 33, 62), graphicIds: ['upper', 'lower', 'stem'] });
+  expect(locatePlayhead([page], [], ids, { graphicId: 'upper' })?.x).toBe(34.5);
+  expect(locatePlayhead([page], [], ids, { graphicId: 'lower' })?.x).toBe(31.5);
+  expect(locatePlayhead([page], [], ids, { graphicId: 'stem' })).toBeNull();
+  expect(locatePlayhead([page], [], ids)).toBeNull();
+});

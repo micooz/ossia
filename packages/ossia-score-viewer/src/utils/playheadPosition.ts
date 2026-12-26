@@ -23,7 +23,8 @@ export function locatePlayhead(
           element.region.target.elementId !== elementId
         )
           continue;
-        if (playheadColumn?.graphicId && !element.graphicIds.includes(playheadColumn.graphicId))
+        // Selection appends related graphics after the element’s own engraved glyph.
+        if (playheadColumn?.graphicId && element.graphicIds[0] !== playheadColumn.graphicId)
           continue;
         const x = playheadColumn?.x ?? (element.bounds.x0 + element.bounds.x1) / 2;
         let span: LocatedPlayhead['span'] | undefined = systems.find(

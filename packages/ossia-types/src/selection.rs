@@ -48,7 +48,8 @@ pub struct GeometryElement {
     pub priority: u8,
     /// Ink hit regions for curves; empty means the element's full bounds.
     pub hit_bounds: Vec<GeometryBounds>,
-    /// Actual SVG groups colored when this source object is selected.
+    /// SVG groups colored on selection. The occurrence’s own graphic comes first,
+    /// followed by related graphics that may be shared with other occurrences.
     pub graphic_ids: Vec<String>,
     /// Authoritative note-chain and attachment selection, including this target.
     pub linked_targets: Vec<SelectionTarget>,
