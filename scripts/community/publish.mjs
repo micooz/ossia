@@ -1,11 +1,12 @@
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { verify } from 'node:crypto';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 
 import { cosClient, objectKey, putObject } from '../release/cos.mjs';
 import { OSSIA_SOURCE } from '../release/download-source.mjs';
-import { compile, signed, digest } from './manifest.mjs';
+import { compile, signed, digest, png } from './manifest.mjs';
 
 const root = 'website/dist/community';
 const env = process.env;
@@ -15,20 +16,101 @@ const files = [...new Set(config.channels.flatMap((ch) => (ch.image ? [ch.image]
 const name = 'community.json';
 const official = 'https://ossia.apporz.com';
 
-function checkRevision() {
-  const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim();
+const publicKey = readFileSync('community/public.pem');
+
+function git(...args) {
+  return execFileSync('git', args, { encoding: 'utf8' }).trim();
+}
+
+function checkHead() {
   if (!env.GITHUB_ACTIONS) return;
   git('fetch', '--no-tags', 'origin', 'main');
   for (const path of ['community', 'scripts/community', '.github/workflows/pages.yml']) {
     if (git('rev-parse', 'FETCH_HEAD:' + path) !== git('rev-parse', 'HEAD:' + path))
       throw new Error('Superseded publication');
   }
-  const previous = git('log', '-2', '--format=%H', '--', 'community/community.json').split('\n')[1];
+}
+
+// Include images needed by cached directories until expiry or explicit removal.
+function retainedImages() {
+  const paths = new Set(files);
+  if (!env.GITHUB_ACTIONS && !existsSync('.git')) return paths;
+  const path = 'community/community.json';
+  // Draft revisions before the publisher existed were never release candidates.
+  const [beforePublisher] = git(
+    'log',
+    '--first-parent',
+    '--reverse',
+    '--diff-filter=A',
+    '--format=%P',
+    '--',
+    'scripts/community/publish.mjs',
+  ).split(/\s/);
+  const commits = git(
+    'log',
+    '--first-parent',
+    '--diff-filter=AM',
+    '--format=%H',
+    beforePublisher ? beforePublisher + '..HEAD' : 'HEAD',
+    '--',
+    path,
+  ).split('\n');
+  for (const commit of commits.filter(Boolean)) {
+    const bytes = git('show', commit + ':' + path);
+    let previous;
+    try {
+      previous = JSON.parse(bytes);
+    } catch {
+      // A malformed intermediate commit could never have been published.
+      continue;
+    }
+    if (!Number.isSafeInteger(previous?.revision)) continue;
+    if (
+      previous.revision > config.revision ||
+      (previous.revision === config.revision && JSON.stringify(previous) !== JSON.stringify(config))
+    ) {
+      throw new Error('Increase the community revision beyond ' + previous.revision);
+    }
+    if (!Array.isArray(previous.channels)) continue;
+    for (const channel of previous.channels) {
+      if (
+        channel?.type !== 'qrcode' ||
+        typeof channel.image !== 'string' ||
+        !/^images\/[a-f0-9]{64}\.png$/.test(channel.image)
+      )
+        continue;
+      if (channel.expiresAt !== undefined && !(Date.parse(channel.expiresAt) > Date.now()))
+        continue;
+      if (existsSync(join('community', channel.image))) paths.add(channel.image);
+    }
+  }
+  return paths;
+}
+
+async function checkPublished(origin) {
+  const response = await fetch(origin + '/community/' + name, {
+    cache: 'no-store',
+    signal: AbortSignal.timeout(15000),
+  });
+  if (response.status === 404) return;
+  if (!response.ok) throw new Error(origin + ': HTTP ' + response.status);
+  const envelope = await response.json();
+  const bytes = Buffer.from(envelope.payload, 'base64');
+  if (!verify(null, bytes, publicKey, Buffer.from(envelope.signature, 'base64')))
+    throw new Error('Invalid community signature at ' + origin);
+  const { revision } = JSON.parse(bytes.toString('utf8'));
   if (
-    previous &&
-    config.revision <= JSON.parse(git('show', previous + ':community/community.json')).revision
+    !Number.isSafeInteger(revision) ||
+    revision < 1 ||
+    revision > config.revision ||
+    (revision === config.revision && !bytes.equals(Buffer.from(payload)))
   )
-    throw new Error('Increase the community revision');
+    throw new Error('Conflicting community revision ' + revision + ' at ' + origin);
+}
+
+async function checkPublication() {
+  checkHead();
+  await Promise.all([official, OSSIA_SOURCE].map(checkPublished));
 }
 
 async function check(origin, path, sha) {
@@ -58,6 +140,7 @@ async function mirror() {
     securityToken: env.OSSIA_RELEASES_SECURITY_TOKEN,
   });
   for (const path of [...files, name]) {
+    if (path === name) await checkPublication();
     const body = readFileSync(join(root, path));
     await putObject({
       client,
@@ -75,24 +158,23 @@ async function mirror() {
 
 switch (process.argv[2]) {
   case 'build': {
-    checkRevision();
-    const envelope = signed(
-      payload,
-      env.OSSIA_COMMUNITY_SIGNING_KEY,
-      readFileSync('community/public.pem'),
-    );
+    const paths = retainedImages();
+    if (env.GITHUB_ACTIONS) await checkPublication();
+    const envelope = signed(payload, env.OSSIA_COMMUNITY_SIGNING_KEY, publicKey);
     mkdirSync(join(root, 'images'), { recursive: true });
-    for (const path of files)
-      writeFileSync(join(root, path), readFileSync(join('community', path)));
+    for (const path of paths) {
+      const bytes = readFileSync(join('community', path));
+      if (png(bytes) !== path) throw new Error('Invalid image: ' + path);
+      writeFileSync(join(root, path), bytes);
+    }
     writeFileSync(join(root, name), envelope);
     break;
   }
   case 'mirror':
-    checkRevision();
     await mirror();
     break;
   case 'stage': {
-    checkRevision();
+    checkHead();
     mkdirSync(join(root, 'images'), { recursive: true });
     for (const path of files) {
       const bytes = await check(official, path, digest(readFileSync(join('community', path))));

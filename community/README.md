@@ -6,13 +6,14 @@ Ossia shows the built-in website and GitHub links.
 
 Ossia refreshes the list every five minutes while About is visible.
 Minimizing or hiding the window pauses refreshes. When the window returns,
-Ossia refreshes once if the previous interval has elapsed. Reopening About within that interval reuses the list for the selected
-source. Each QR code loads on first use. The window reuses the verified image
+Ossia refreshes once if the previous interval has elapsed. Reopening About
+within that interval reuses the list for the selected source.
+Each QR code loads on first use. The window reuses the verified image
 until its content hash changes or the channel disappears. Expiry still hides
 the channel immediately.
 
-A newer, verified list replaces
-the entire previous list. If the request fails, Ossia keeps the current list.
+A newer, verified list replaces the entire previous list. If the request
+fails, Ossia keeps the current list.
 Changing the download source loads that source's list. Ossia never switches
 sources automatically.
 
@@ -40,6 +41,16 @@ To change a link, pass the channel ID and its new HTTPS URL.
 pnpm community update website --url https://ossia.apporz.com/
 ```
 
+Omit `label` to display the URL without the trailing slash on a bare domain.
+The build supplies this label to clients. The update command also converts
+labels matching the old address to automatic labels. Custom labels such as
+`GitHub` stay unchanged.
+
+Keep previous PNGs in `community/images/` until their original expiry. Each
+Pages build includes those files for users with cached lists. An old image
+without an expiry stays available until you remove the file. Removing a
+file early can break a cached invitation.
+
 Review the configuration and new images together before committing them.
 **Published images are public.** Expiry hides the channel in Ossia. Copies
 can remain in Git history, on mirrors and in local caches.
@@ -52,12 +63,14 @@ check that the revision still exceeds the previous revision on `main`.
 
 The list supports up to 64 channels in display order. Give each channel a
 unique `id`, a `type` and a `title`. Supply both `zh-CN` and `en-US` for
-the title and any optional `description`, `name` or `hint`.
+the title and any optional `description`, `name` or `hint`. IDs must match
+`^[a-z][a-z0-9-]{0,63}$`. Each text field accepts up to 512 UTF-16 code units
+and must contain a non-whitespace character.
 
-| Type     | Required fields                                         | Display                                                                                                                           |
-| -------- | ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `link`   | `label` and an HTTPS `url` without embedded credentials | Opens the link in the default browser.                                                                                            |
-| `qrcode` | `image`                                                 | Loads the image when the user opens the popover. Optional `name` and `hint` provide an accessible dialog name and image alt text. |
+| Type     | Required fields                                    | Display                                                                                                                           |
+| -------- | -------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `link`   | An HTTPS `url` string without embedded credentials | Opens the link in the default browser.                                                                                            |
+| `qrcode` | `image`                                            | Loads the image when the user opens the popover. Optional `name` and `hint` provide an accessible dialog name and image alt text. |
 
 For a new QR channel, add its other fields first. Run `pnpm community update`
 with the new ID and `--image` to generate the image path.
@@ -72,6 +85,14 @@ will expire within 48 hours. These warnings do not block publication.
 On `main`, [Deploy website](../.github/workflows/pages.yml) signs the directory
 with Ed25519 and verifies the signature before packaging the directory and
 its images in the same GitHub Pages deployment.
+
+The build checks configuration changes on the first-parent history of
+`main` starting with the commit that introduced the publishing script.
+Before signing and before updating the mirror, CI verifies the signed lists
+on both sources. A higher published revision or a different payload at the
+same revision blocks publication. An identical retry is safe. HTTP 404
+allows an initial deployment. Other fetch errors or invalid signatures
+stop publication.
 
 1. After deployment, the workflow downloads the images and signed directory
    from the official source at `https://ossia.apporz.com` and checks their

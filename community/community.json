@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "revision": 3,
+  "revision": 1,
   "channels": [
     {
       "id": "website",
@@ -9,7 +9,6 @@
         "zh-CN": "官网",
         "en-US": "Website"
       },
-      "label": "https://ossia.apporz.com",
       "url": "https://ossia.apporz.com/"
     },
     {
