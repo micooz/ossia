@@ -84,7 +84,7 @@ export function PublishedHeader({
       parts={parts}
       onError={onError}
     />,
-    <ScoreHelpDialog key="help" readOnly />,
+    <ScoreHelpDialog key="help" localAnnotations />,
   ];
   return (
     <>

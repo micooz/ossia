@@ -4,6 +4,11 @@
   flex-wrap: wrap;
   gap: 0.6rem;
 }
+@media (max-width: 800px) {
+  .ossia-viewer .score-annotation-badge {
+    inset-block-end: 64px;
+  }
+}
 @media (max-width: 900px) {
   .export-dialog-body {
     grid-template-columns: minmax(0, 1fr);

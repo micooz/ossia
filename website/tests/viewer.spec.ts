@@ -1,8 +1,8 @@
 import { readdirSync, readFileSync } from 'node:fs';
 
 import type { ViewerScore } from '@ossia/viewer';
-import type { RenderGeometry, ScorePlayback } from '@ossia/viewer/protocol';
-import { expect, test } from '@playwright/test';
+import type { GeometryBounds, RenderGeometry, ScorePlayback } from '@ossia/viewer/protocol';
+import { expect, test, type Page } from '@playwright/test';
 
 const root = new URL('../public/scores/', import.meta.url);
 function resource(slug: string, name: string) {
@@ -38,6 +38,41 @@ function loopExample() {
     if (start && end) return { slug, start, end };
   }
 }
+
+async function notePositions(
+  page: Page,
+  { start, end }: { start: GeometryBounds; end: GeometryBounds },
+) {
+  // Later pages may become interactive before page one.
+  const overlay = page.locator('.page-host[data-page="1"] .overlay');
+  await expect(overlay).toHaveClass(/interactive/);
+  const [a, b] = await overlay.evaluate(
+    (svg, notes) => {
+      if (!(svg instanceof SVGSVGElement)) throw new Error('Expected an SVG score overlay');
+      const matrix = svg.getScreenCTM()!;
+      return notes.map(({ x0, x1, y0, y1 }) => {
+        const { x, y } = new DOMPoint((x0 + x1) / 2, (y0 + y1) / 2).matrixTransform(matrix);
+        return { x, y };
+      });
+    },
+    [start, end],
+  );
+  if (!a || !b) throw new Error('Missing note positions');
+  return { a, b };
+}
+
+async function captureClipboard(page: Page) {
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: {
+        writeText: async (text: string) => {
+          document.body.dataset.copied = text;
+        },
+      },
+    });
+  });
+}
+
 const invalid: string[] = [];
 test.beforeEach(async ({ page, baseURL }) => {
   invalid.length = 0;
@@ -74,21 +109,7 @@ test('audition, loop both staves and restore the practice session on a direct li
   const play = page.locator('.score-playback-toggle');
   const loop = page.locator('.score-loop-toggle');
   await expect(loop).toHaveAttribute('aria-disabled', 'false');
-  // Later pages may become interactive before page one.
-  const overlay = page.locator('.page-host[data-page="1"] .overlay');
-  await expect(overlay).toHaveClass(/interactive/);
-  const [a, b] = await overlay.evaluate(
-    (svg, notes) => {
-      if (!(svg instanceof SVGSVGElement)) throw new Error('Expected an SVG score overlay');
-      const matrix = svg.getScreenCTM()!;
-      return notes.map(({ x0, x1, y0, y1 }) => {
-        const { x, y } = new DOMPoint((x0 + x1) / 2, (y0 + y1) / 2).matrixTransform(matrix);
-        return { x, y };
-      });
-    },
-    [start, end],
-  );
-  if (!a || !b) throw new Error('Missing loop endpoints');
+  const { a, b } = await notePositions(page, { start, end });
   await page.mouse.click(a.x, a.y);
   await expect(page.locator('body')).toHaveAttribute('data-attacks', /^[1-9]/);
   await loop.click();
@@ -176,6 +197,125 @@ test('try export settings without submitting or saving a password', async ({ pag
   await expect(password).toHaveAttribute('type', 'password');
 });
 
+test('save, reopen, edit and delete local annotations', async ({ page }) => {
+  const example = loopExample()!;
+  const url = '/scores/' + example.slug + '/';
+  await page.goto(url);
+  const { a, b } = await notePositions(page, example);
+  const toggle = page.locator('.score-annotation-toggle');
+  await page.keyboard.press('e');
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  await page.mouse.click(a.x, a.y);
+  const input = page.getByRole('textbox', { name: '标注' });
+  await input.fill('这里放慢一点');
+  await expect(page.getByRole('button', { name: '语音输入' })).toBeVisible();
+  await input.press('Enter');
+  const pin = page.getByRole('button', { name: '1. 这里放慢一点' }).first();
+  await expect(pin).toBeVisible();
+  const badge = page.locator('.score-annotation-badge');
+  await expect(badge).toContainText('已添加 1 个标注');
+  await page.mouse.move(b.x - 25, b.y - 15);
+  await page.mouse.down();
+  await page.mouse.move(b.x + 25, b.y + 15, { steps: 8 });
+  await page.mouse.up();
+  await input.fill('注意左手力度');
+  await input.press('Enter');
+  await expect(page.locator('.score-annotation-box').first()).toBeVisible();
+  await page.reload();
+  await expect(pin).toBeVisible();
+  await expect(page.getByRole('button', { name: '2. 注意左手力度' })).toBeVisible();
+  await expect(badge).toContainText('已添加 2 个标注');
+  await captureClipboard(page);
+  await badge.getByRole('button', { name: '复制指令' }).click();
+  await expect(page.locator('body')).toHaveAttribute(
+    'data-copied',
+    `/ossia 查看我在《${resource(example.slug, 'manifest.json').title.zh}》中的标注`,
+  );
+  await expect(badge).toContainText('指令已复制');
+  await page.locator('.score-view').hover();
+  await page.getByRole('button', { name: '横向', exact: true }).click();
+  await page.getByRole('button', { name: '放大', exact: true }).click();
+  await page.getByRole('button', { name: '全屏', exact: true }).click();
+  await toggle.click();
+  await pin.click();
+  await expect(input).toHaveValue('这里放慢一点');
+  await input.fill('放慢');
+  await input.press('Enter');
+  const edited = page.getByRole('button', { name: '1. 放慢' }).first();
+  await page.mouse.move(20, 20);
+  await edited.hover();
+  await expect(page.locator('.score-annotation-pin-tooltip').first()).toBeVisible();
+  await expect(badge).toBeInViewport();
+  await edited.click();
+  await page.getByRole('button', { name: '删除这组标注' }).click();
+  await page.reload();
+  await expect(page.getByRole('button', { name: '1. 注意左手力度' })).toBeVisible();
+  await expect(edited).toHaveCount(0);
+  await expect(badge).toContainText('已添加 1 个标注');
+  await page.route('**/' + example.slug + '/manifest.json', (route) =>
+    route.fulfill({
+      json: { ...resource(example.slug, 'manifest.json'), revision: 'republished' },
+    }),
+  );
+  await page.reload();
+  await expect(page.locator('.overlay.interactive').first()).toBeVisible();
+  await expect(page.locator('.score-annotation-pin')).toHaveCount(0);
+  await page.goto('/scores/' + scores.find((item) => item.slug !== example.slug)!.slug + '/');
+  await expect(page.locator('.overlay.interactive').first()).toBeVisible();
+  await expect(page.locator('.score-annotation-pin')).toHaveCount(0);
+});
+
+test('retry a grouped annotation after local storage recovers', async ({ page }) => {
+  await page.addInitScript(() => {
+    const write = Object.getOwnPropertyDescriptor(Storage.prototype, 'setItem')!.value;
+    Storage.prototype.setItem = function (key, value) {
+      if (key.startsWith('ossia:annotations:')) {
+        Storage.prototype.setItem = write;
+        throw new DOMException('Storage full', 'QuotaExceededError');
+      }
+      write.call(this, key, value);
+    };
+  });
+  const example = loopExample()!;
+  await page.goto('/scores/' + example.slug + '/');
+  const { a, b } = await notePositions(page, example);
+  const toggle = page.locator('.score-annotation-toggle');
+  const loop = page.locator('.score-loop-toggle');
+  await loop.click();
+  await toggle.click();
+  await expect(loop).toHaveAttribute('aria-pressed', 'false');
+  await page.keyboard.down('ControlOrMeta');
+  await page.mouse.click(a.x, a.y);
+  await page.mouse.click(b.x, b.y);
+  await page.keyboard.up('ControlOrMeta');
+  const input = page.locator('.score-annotation-editor input');
+  await input.fill('双手同步');
+  await input.press('Enter');
+  await expect(page.getByRole('alert')).toContainText('无法在本地保存标注');
+  const pins = page.locator('button.score-annotation-pin');
+  await expect(pins).toHaveCount(2);
+  await expect(page.locator('.score-annotation-badge')).toContainText('已添加 1 个标注');
+  const other = await page.context().newPage();
+  await other.goto(page.url());
+  const { b: note } = await notePositions(other, example);
+  await other.locator('.score-annotation-toggle').click();
+  await other.mouse.click(note.x, note.y);
+  const otherInput = other.locator('.score-annotation-editor input');
+  await otherInput.fill('注意节奏');
+  await otherInput.press('Enter');
+  await expect(other.getByRole('button', { name: '1. 注意节奏' }).first()).toBeVisible();
+  await page.bringToFront();
+  await pins.first().click();
+  await input.fill('双手对齐');
+  await input.press('Enter');
+  await expect(page.getByRole('alert')).toHaveCount(0);
+  await loop.click();
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  await page.reload();
+  await expect(page.getByRole('button', { name: '1. 注意节奏' }).first()).toBeVisible();
+  await expect(page.getByRole('button', { name: '2. 双手对齐' })).toHaveCount(2);
+});
+
 test('preview desktop tools without enabling writes or downloads', async ({ page }) => {
   await page.goto(score);
   await page.locator('.score-title-trigger').click();
@@ -198,8 +338,7 @@ test('preview desktop tools without enabling writes or downloads', async ({ page
   await expect(menu.getByRole('menuitem')).toHaveCount(0);
   await page.keyboard.press('Escape');
   const annotate = page.getByRole('button', { name: '打开标注', exact: true });
-  await expect(annotate).toBeDisabled();
-  await expect(annotate).toHaveAttribute('data-tooltip', /安装 Ossia/);
+  await expect(annotate).toBeEnabled();
   await page.locator('.topbar-export').click();
   const dialog = page.locator('dialog[open]');
   await expect(dialog).toContainText('在桌面版 Ossia 中可使用完整的导出功能。');
@@ -222,7 +361,7 @@ test('preview desktop tools without enabling writes or downloads', async ({ page
   await expect(page.locator('.score-qr-panel-code')).toHaveAttribute('data-qr-url', page.url());
   await page.keyboard.press('Escape');
   await page.locator('.topbar-help').click();
-  await expect(dialog).toContainText('仅限桌面版');
+  await expect(dialog).toContainText('仅保存在当前浏览器');
   await page.keyboard.press('Escape');
   await page.getByRole('button', { name: '乐谱设置' }).click();
   await expect(dialog.locator('select').last()).toBeDisabled();
@@ -250,6 +389,37 @@ test.describe('mobile catalog', () => {
     viewport: { width: 375, height: 760 },
     hasTouch: true,
     colorScheme: 'dark',
+  });
+  test('annotate a note by touch', async ({ page }) => {
+    const example = loopExample()!;
+    await page.goto('/scores/' + example.slug + '/');
+    const { a } = await notePositions(page, example);
+    await page.locator('.score-annotation-toggle').tap();
+    await page.touchscreen.tap(a.x, a.y);
+    const input = page.locator('.score-annotation-editor input');
+    await input.fill('Play softly');
+    await page.locator('.score-annotation-editor-action.is-confirm').tap();
+    const badge = page.locator('.score-annotation-badge');
+    await expect(badge).toBeInViewport();
+    const box = (await badge.boundingBox())!;
+    expect(box.y + box.height).toBeLessThan(
+      (await page.locator('.score-controls').boundingBox())!.y,
+    );
+    await captureClipboard(page);
+    await badge.getByRole('button', { name: 'Copy command' }).tap();
+    await expect(page.locator('body')).toHaveAttribute(
+      'data-copied',
+      `/ossia Review my annotations in “${resource(example.slug, 'manifest.json').title.en}”`,
+    );
+    await expect(badge).toContainText('Command copied');
+    await page.locator('button.score-annotation-pin').first().tap();
+    await expect(input).toHaveValue('Play softly');
+    await badge.getByRole('button', { name: 'Clear annotations' }).tap();
+    await expect(badge).toHaveCount(0);
+    await expect(input).toHaveCount(0);
+    await page.reload();
+    await notePositions(page, example);
+    await expect(page.locator('.score-annotation-pin')).toHaveCount(0);
   });
   test('keep the chosen language and fit the first page without loading audio', async ({
     page: catalog,
@@ -283,9 +453,11 @@ test.describe('mobile catalog', () => {
     await catalog.getByRole('button', { name: '简体中文' }).tap();
     const chinese = await openScore('zh');
     await expect(chinese.getByRole('button', { name: '导出' })).toBeVisible();
-    await chinese.locator('.score-annotation-toggle').tap({ force: true });
-    await expect(chinese.locator('.score-loop-hint')).toContainText('安装 Ossia');
+    const annotate = chinese.locator('.score-annotation-toggle');
+    await annotate.tap();
+    await expect(annotate).toHaveAttribute('aria-pressed', 'true');
     await chinese.getByRole('button', { name: '画笔', exact: true }).tap();
+    await expect(annotate).toHaveAttribute('aria-pressed', 'false');
     await expect(chinese.locator('.score-drawing-options')).toBeInViewport({ ratio: 1 });
     expect(audio).toEqual([]);
   });
@@ -415,15 +587,7 @@ test('the row action opens a different score in a new tab', async ({ page, conte
 
 test('copy the title and open the current score from its row action', async ({ page, context }) => {
   await page.goto(score);
-  await page.evaluate(() => {
-    Object.defineProperty(navigator, 'clipboard', {
-      value: {
-        writeText: async (text: string) => {
-          document.body.dataset.copied = text;
-        },
-      },
-    });
-  });
+  await captureClipboard(page);
   const trigger = page.locator('.score-title-trigger');
   await trigger.hover();
   await page.getByRole('button', { name: '复制乐谱名称' }).click();

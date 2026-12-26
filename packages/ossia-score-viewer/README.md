@@ -33,10 +33,16 @@ The QR code shares the current page without its query or fragment.
 
 The viewer shares the editor toolbar, help, appearance settings and export
 preview. Visitors can adjust export settings in memory and preview local
-drawings. Closing the dialog clears the PDF password. Annotation, version
-changes, sound edits and file export are disabled. The full-page stylesheet
+drawings. Closing the dialog clears the PDF password. Version changes,
+sound edits and file export are disabled. The full-page stylesheet
 sets document sizing, theme and scrolling.
 Shortcuts apply to the current document. Use one full-page viewer per document.
+
+Visitors can annotate individual elements and groups without an Ossia
+server. Speech input uses the browser's speech recognition service when
+available. The browser saves annotations and drawings locally by score slug
+and public revision. If saving fails, edits remain in memory until the page
+closes or reloads. The next edit retries saving.
 
 The browser remembers speed and volume by slug. View position and loop
 selection also use the public revision so that republished music cannot

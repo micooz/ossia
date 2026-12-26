@@ -19,7 +19,7 @@ interface HelpGroup {
 }
 
 /** Opens the score page's read-only help reference. */
-export function ScoreHelpDialog({ readOnly }: { readOnly?: boolean }) {
+export function ScoreHelpDialog({ localAnnotations }: { localAnnotations?: boolean }) {
   const { t } = useI18n();
   const modifier = resolveAnnotationModifier();
   const touchOnly = useTouchOnlyInput();
@@ -107,7 +107,9 @@ export function ScoreHelpDialog({ readOnly }: { readOnly?: boolean }) {
         <section key={group.heading} className="shared-dialog-group">
           <h3>
             {t(group.heading)}
-            {readOnly && group.heading === 'helpAnnotation' && ` · ${t('helpDesktopOnly')}`}
+            {localAnnotations &&
+              group.heading === 'helpAnnotation' &&
+              ` · ${t('helpLocalAnnotations')}`}
           </h3>
           <dl className="help-list">
             {group.rows.map((row) => (

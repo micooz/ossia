@@ -34,7 +34,6 @@ const COLOR_LABELS: Record<DrawingColor, MessageKey> = {
 
 export function ScoreFeatureToolbar({
   editing,
-  readOnly = false,
   annotationEnabled,
   annotationAvailable,
   onToggleAnnotation,
@@ -65,7 +64,6 @@ export function ScoreFeatureToolbar({
   onPenColor,
 }: {
   editing: boolean;
-  readOnly?: boolean;
   annotationEnabled?: boolean;
   annotationAvailable?: boolean;
   onToggleAnnotation?: () => void;
@@ -142,12 +140,6 @@ export function ScoreFeatureToolbar({
       })
     : loopLabel;
   const touchOnly = useTouchOnlyInput();
-  const [toolHint, setToolHint] = useState<{ text: string }>();
-  useEffect(() => {
-    if (!toolHint) return;
-    const timeout = window.setTimeout(() => setToolHint(undefined), 3000);
-    return () => window.clearTimeout(timeout);
-  }, [toolHint]);
   const loopHint =
     loop.staves.size > 1 && !loop.anchor
       ? t('loopStaffHint')
@@ -248,12 +240,7 @@ export function ScoreFeatureToolbar({
       <span role="status" className="score-loop-status">
         {loop.active ? (loop.anchor || !range ? loopHint : loopStatus) : ''}
       </span>
-      {toolHint && !tempoOpen && (
-        <span className="score-loop-hint" role="status" key={toolHint.text}>
-          {toolHint.text}
-        </span>
-      )}
-      {!toolHint && choosing && hintVisible && !tempoOpen && (
+      {choosing && hintVisible && !tempoOpen && (
         <span key={loop.anchor ? 'end' : 'start'} className="score-loop-hint" aria-hidden="true">
           {loopHint}
         </span>
@@ -265,22 +252,16 @@ export function ScoreFeatureToolbar({
         open={tempoOpen}
         onOpenChange={setTempoOpen}
       />
-      {(annotationAvailable || editing || readOnly) && (
-        <TooltipHint
-          label={readOnly ? t('viewerAgent') : (lockedTooltip ?? tooltip)}
-          side="bottom"
-          suppressed={panelOpen}
-        >
+      {(annotationAvailable || editing) && (
+        <TooltipHint label={lockedTooltip ?? tooltip} side="bottom" suppressed={panelOpen}>
           <button
             type="button"
             className="score-feature-toggle score-annotation-toggle"
             aria-label={label}
             aria-pressed={annotationEnabled}
-            aria-disabled={editing || readOnly}
+            aria-disabled={editing}
             onClick={() => {
-              if (readOnly) {
-                if (touchOnly) setToolHint({ text: t('viewerAgent') });
-              } else if (!editing) onToggleAnnotation?.();
+              if (!editing) onToggleAnnotation?.();
             }}
           >
             <SquareDashedMousePointer aria-hidden="true" size={17} strokeWidth={2.1} />
@@ -309,7 +290,6 @@ export function ScoreFeatureToolbar({
                 aria-pressed={sizingMode === mode}
                 aria-disabled={editing}
                 onClick={() => {
-                  setToolHint(undefined);
                   if (!editing) onDrawingMode?.(drawingMode === mode ? null : mode);
                 }}
               >

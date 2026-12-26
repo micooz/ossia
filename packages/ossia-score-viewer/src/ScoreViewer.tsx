@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { PlaybackIndicators } from './components/PlaybackIndicators.tsx';
 import { PublishedHeader, type PublishedControls } from './components/PublishedHeader.tsx';
+import { ScoreAnnotationBadge } from './components/ScoreAnnotationBadge.tsx';
 import { ScoreFeatureToolbar } from './components/ScoreFeatureToolbar.tsx';
 import { ScoreView } from './components/ScoreView.tsx';
 import { TooltipProvider } from './components/ui/tooltip.tsx';
@@ -9,6 +10,7 @@ import { describe } from './errors.ts';
 import type { UiLanguage } from './generated/protocol.ts';
 import { ScoreAppearance } from './hooks/ScoreAppearance.tsx';
 import { useDrawingTools } from './hooks/useDrawingTools.ts';
+import { useLocalAnnotations } from './hooks/useLocalAnnotations.ts';
 import { useLocalDrawing } from './hooks/useLocalDrawing.ts';
 import { useScoreFullscreen } from './hooks/useScoreFullscreen.ts';
 import { useScorePlayback } from './hooks/useScorePlayback.ts';
@@ -92,7 +94,9 @@ function Player({
   const id = 'public:' + score.slug;
   const viewKey = id + ':' + score.revision;
   const { controller, failed } = useLocalDrawing(viewKey);
-  const tools = useDrawingTools(controller.ready);
+  const local = useLocalAnnotations(viewKey);
+  const [annotationMode, setAnnotationMode] = useState(false);
+  const tools = useDrawingTools(controller.ready, setAnnotationMode);
   const { drawingMode } = tools.options;
   const view = useScoreViewMemory(id, score.revision);
   const fullscreen = useScoreFullscreen();
@@ -113,21 +117,26 @@ function Player({
   const { loop, tempo } = playback;
   function toggleLoop() {
     if (!loop.enabled) return;
-    if (!loop.active) tools.setDrawingMode(null);
+    if (!loop.active) {
+      setAnnotationMode(false);
+      tools.setDrawingMode(null);
+    }
     loop.toggle();
   }
   useEffect(() => {
-    if (!drawingMode) return;
+    if (annotationMode) tools.setDrawingMode(null);
+    if (!drawingMode && !annotationMode) return;
     if (loop.range) loop.cancel();
     else if (loop.active) loop.toggle();
-  }, [drawingMode]);
+  }, [drawingMode, annotationMode]);
   useScoreShortcuts({
-    annotationAvailable: false,
-    annotationMode: false,
+    annotationAvailable: true,
+    annotationMode,
+    setAnnotationMode,
     drawingMode,
     setDrawingMode: tools.setDrawingMode,
     toggleLoop,
-    escapeLoop: loop.active && !drawingMode ? loop.escape : undefined,
+    escapeLoop: loop.active && !annotationMode && !drawingMode ? loop.escape : undefined,
     playbackEnabled: playback.available,
     playbackPhase: playback.phase,
     toggleMetronome: tempo.toggleClick,
@@ -139,7 +148,9 @@ function Player({
   const toolbar = (
     <ScoreFeatureToolbar
       editing={false}
-      readOnly
+      annotationAvailable
+      annotationEnabled={annotationMode}
+      onToggleAnnotation={() => setAnnotationMode(!annotationMode)}
       {...tools.toolbar}
       loop={loop}
       onToggleLoop={toggleLoop}
@@ -180,15 +191,29 @@ function Player({
             {zh ? '加载失败' : 'Loading failed'} · {error} ×
           </button>
         )}
-        {failed && !error && (
+        {(failed || local.failed) && !error && (
           <p className="viewer-error" role="alert">
+            {failed && (zh ? '无法在本地保存笔迹。' : 'Cannot save drawings locally. ')}
+            {local.failed && (zh ? '无法在本地保存标注。' : 'Cannot save annotations locally. ')}
             {zh
-              ? '无法在本地保存笔迹，关闭或刷新页面后笔迹将丢失。'
-              : 'Cannot save drawings locally. Changes will be lost when you close or reload this page.'}
+              ? '关闭或刷新页面后，未保存的更改将丢失。'
+              : 'Unsaved changes will be lost when you close or reload this page.'}
           </p>
         )}
-        <PlaybackIndicators playback={playback} />
+        <PlaybackIndicators
+          playback={playback}
+          hideSounds={annotationMode || local.annotations.length > 0}
+        />
+        <ScoreAnnotationBadge
+          annotationCount={local.annotations.length}
+          documentTitle={score.title[zh ? 'zh' : 'en']}
+          onClear={() => local.save([])}
+        />
         <ScoreView
+          annotate={annotationMode}
+          onAnnotationClose={() => setAnnotationMode(false)}
+          annotations={local.annotations}
+          onAnnotationsChange={local.save}
           drawing={controller}
           {...tools.options}
           api={score}
