@@ -353,3 +353,27 @@ and run on each supported CI platform.
 CI runs portable script tests and Unix-specific tests on Linux, and
 Windows-specific tests on Windows. Put native script tests under
 `tests/scripts/platform/unix/` or `tests/scripts/platform/windows/`.
+
+## Open in Ossia
+
+Use an isolated library and a self-contained test score cleared for source
+distribution. Follow [the publisher instructions](score-examples.md#allow-importing-an-editable-score).
+The native tests use `tests/fixtures/contracts/website-import.json` for direct
+opens and `tests/fixtures/contracts/website-score.json` for the decoded offline payload.
+Both compile the same two-bar score and reopen a temporary library. The
+offline case fails on any attempt to fetch a publication. The desktop tests
+wrap the offline payload in gzip and check that raw JSON is rejected.
+
+```sh
+pnpm test:website
+cargo test -p ossia-desktop website
+OSSIA_TEST_LILYPOND_ROOT=/path/to/locked/distribution cargo test -p ossia-backend --lib website -- --include-ignored
+```
+
+Before release, test the installed macOS and Windows builds with a reviewed
+publication on the official origin. Check cold start and an already running
+app, then block loopback access and open the downloaded package. Verify that
+the library selects one copy and retains its local edits on subsequent opens.
+Move that copy to the trash, disconnect from the network, cancel the file trust prompt, then reopen the file and confirm. Verify that both copies remain
+recoverable. Try an older installation and a machine without Ossia. Both
+should offer installation or update without a minimum version number.

@@ -1,11 +1,17 @@
-import { createStaticSource, ScoreViewer, type ScoreViewerProps } from '@ossia/viewer';
+import {
+  createStaticSource,
+  ScoreViewer,
+  type ScoreMemorySnapshot,
+  type ScoreViewerProps,
+} from '@ossia/viewer';
 
 import '@ossia/viewer/style.css';
 import { ArrowLeft } from 'lucide-react';
-import { useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 
 import icon from '../assets/ossia-icon.svg';
+import { OpenInOssia } from './OpenInOssia.tsx';
 
 import './actions.css';
 
@@ -20,6 +26,10 @@ if (initialLanguage === 'zh-CN') document.title = chineseTitle;
 
 function WebsiteViewer() {
   const [locale, setLocale] = useState<ScoreViewerProps['locale']>(initialLanguage);
+  const snapshot = useRef<(() => Promise<ScoreMemorySnapshot>) | null>(null);
+  const onSnapshotReady = useCallback((read: typeof snapshot.current) => {
+    snapshot.current = read;
+  }, []);
   const back = locale === 'zh-CN' ? '乐谱示例' : 'Scores';
   return (
     <ScoreViewer
@@ -27,6 +37,19 @@ function WebsiteViewer() {
       scores={scores}
       locale={locale}
       downloadHref="../../download/"
+      onSnapshotReady={onSnapshotReady}
+      renderAction={(score) =>
+        score.editableSource && (
+          <OpenInOssia
+            score={score}
+            zh={locale === 'zh-CN'}
+            read={async () => {
+              if (!snapshot.current) throw new Error('Score is still loading');
+              return snapshot.current();
+            }}
+          />
+        )
+      }
       navigation={
         <a className="examples-back" href="../" aria-label={back} title={back}>
           <img src={icon} width={26} height={26} alt="Ossia" />

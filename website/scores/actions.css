@@ -22,3 +22,123 @@
 .examples-back:is(:hover, :focus-visible) svg {
   visibility: visible;
 }
+
+.open-in-ossia {
+  position: absolute;
+  inset-inline-start: 50%;
+  inset-block-end: max(16px, env(safe-area-inset-bottom));
+  z-index: 6;
+  transform: translateX(-50%);
+  min-block-size: 44px;
+  padding: 8px 16px 8px 12px;
+  border-radius: 999px;
+  border-color: var(--topbar-border);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 14%);
+  font: 600 14px/1.5 var(--sans);
+  white-space: nowrap;
+}
+.open-in-ossia > span {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.open-in-ossia > [aria-hidden='true'] {
+  visibility: hidden;
+}
+.open-in-ossia:disabled {
+  opacity: 1;
+  cursor: progress;
+}
+.open-in-ossia:active:not(:disabled) {
+  transform: translateX(-50%) scale(0.98);
+}
+:is(.score-annotation-badge, .score-sound-label) ~ .open-in-ossia {
+  inset-block-end: max(60px, env(safe-area-inset-bottom));
+}
+@media (max-width: 800px) {
+  /* Keep the touch zoom strip and annotation badge fully interactive. */
+  .open-in-ossia {
+    inset-block-end: calc(60px + env(safe-area-inset-bottom));
+  }
+  :is(.score-annotation-badge, .score-sound-label) ~ .open-in-ossia {
+    inset-block-end: calc(108px + env(safe-area-inset-bottom));
+  }
+}
+.import-dialog {
+  max-inline-size: 360px;
+  padding: 32px 24px 20px;
+  text-align: center;
+}
+.import-dialog[open] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.import-dialog .shared-dialog-close {
+  position: absolute;
+  inset-block-start: 12px;
+  inset-inline-end: 12px;
+}
+.import-dialog h2 {
+  margin: 12px 0 4px;
+  font: 600 18px/1.35 var(--sans);
+}
+.import-dialog p {
+  margin: 0 0 16px;
+  color: var(--ink-soft);
+  font-size: 14px;
+  text-wrap: balance;
+}
+.import-dialog p[role='alert'] {
+  color: var(--bad);
+  margin: 0;
+}
+.import-dialog :is(.import-primary, .import-link) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 40px;
+  gap: 8px;
+  padding: 8px 16px;
+  text-decoration: none;
+  border: 0;
+  border-radius: 8px;
+  color: var(--ink-soft);
+  background: transparent;
+  font: 500 14px/1.5 var(--sans);
+}
+.import-dialog .import-primary,
+.import-dialog .import-primary:hover:not(:disabled) {
+  inline-size: 100%;
+  color: var(--accent-contrast);
+  background: var(--accent);
+  font-weight: 600;
+}
+.import-dialog .import-primary:hover:not(:disabled) {
+  filter: brightness(0.94);
+}
+.import-dialog .import-link:hover:not(:disabled) {
+  color: var(--ink);
+  background: var(--topbar-hover);
+}
+.import-dialog :is(a, button):active {
+  transform: scale(0.98);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .open-in-ossia svg {
+    animation: score-playback-spin 0.9s linear infinite;
+  }
+  .open-in-ossia,
+  .import-dialog :is(a, button) {
+    transition:
+      background-color 120ms ease,
+      color 120ms ease,
+      border-color 120ms ease,
+      filter 120ms ease,
+      transform 100ms ease;
+  }
+}
