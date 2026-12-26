@@ -1,27 +1,27 @@
 {
   "schemaVersion": 1,
-  "revision": "0cb3f49227bcdbcbe2fdec27feeea90676936b979f003f01d42b7ef20326f1cb",
+  "revision": "c1686acaf87231d2263fe0b24bb43e9c5dcc3f1e10b5c8b9bf57728a57fb0001",
   "instruments": [
     "piano"
   ],
   "render": {
-    "renderKey": "561670680efa49e260a108e9cbe89fceeddd6c0d949d8cd6491b17b9a1e0b9ec",
+    "renderKey": "7ea3e7a9f4ae32e723a73b29f9f5af50262c6310b7397bbdafa07635888f58fb",
     "manifest": {
-      "sourceHash": "1bb75f210734d2916fcbd634647af38f150a33223e1c86965a6f8baedf29e725",
-      "optionsHash": "88484793f7dc3a87a5a5bc2421e589cce501012aca80a3932bad6d0231a455be",
+      "sourceHash": "e4a27c1ee59943a4455deb0cd3ec8c917c333a921b90e0f91fa77af4c8316537",
+      "optionsHash": "8d1bb5e24274b57c7c3fef62b2edd7f579b7bd980d61c6f16fab72a2c3b658be",
       "engineBuildId": "",
       "pages": [
         {
           "page": 1,
           "path": "pages/1.svg",
-          "sha256": "835953a36dd72dfafd9c57466247f660e17b04125bb6dbc22f12e7a428c866f3",
-          "bytes": 742077
+          "sha256": "e632bf5f3a0aa49b83db0421947f5efe22ab20704dbac595549cc6fbe113a174",
+          "bytes": 554634
         },
         {
           "page": 2,
           "path": "pages/2.svg",
-          "sha256": "f97be9cbc345b466a2a971171d8839739c55a2ad9f441f65117688e5fd735cdb",
-          "bytes": 339985
+          "sha256": "a6ab29357564e8cf4496bc42726710c702f6bfd6d6587f0b0635bda340561063",
+          "bytes": 560187
         }
       ],
       "pdf": null,
@@ -49,7 +49,21 @@
   "order": 3,
   "import": {
     "source": "score.ly",
-    "sourceHash": "1bb75f210734d2916fcbd634647af38f150a33223e1c86965a6f8baedf29e725",
+    "sourceHash": "e4a27c1ee59943a4455deb0cd3ec8c917c333a921b90e0f91fa77af4c8316537",
     "instruments": {}
+  },
+  "rights": {
+    "composition": "public-domain",
+    "edition": "Mutopia No. 979, based on the Bach-Gesellschaft edition",
+    "sourceUrl": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=979",
+    "adaptation": {
+      "zh": "Ossia 将 LilyPond 语法从 2.16.1 更新至 2.27.6，并调整了两页的排版。原版和本版均适用上述许可协议。",
+      "en": "Ossia updated the LilyPond syntax from 2.16.1 to 2.27.6 and balanced the two-page layout. The license covers both editions."
+    },
+    "license": {
+      "credit": "© 2013 JD Erickson · The Mutopia Project",
+      "name": "CC BY-SA 3.0 Unported",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/"
+    }
   }
 }

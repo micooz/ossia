@@ -1,4 +1,10 @@
-\version "2.26.0"
+% Goldberg Variations - Aria, J. S. Bach, BWV 988.
+% Original typesetting (c) 2013 JD Erickson, The Mutopia Project.
+% https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=979
+% Ossia updated the LilyPond syntax from 2.16.1 and balanced the page layout.
+% This adapted edition remains licensed under CC BY-SA 3.0 Unported.
+% https://creativecommons.org/licenses/by-sa/3.0/
+\version "2.27.6"
 
 % Uncomment paper block below for fewer pages.
 %\paper {
@@ -21,6 +27,11 @@
 %#(set-default-paper-size "letter")
 
 #(set-global-staff-size 19)
+\paper {
+  ragged-last-bottom = ##f
+  ragged-bottom = ##f
+  page-count = 2
+}
 
 \header {
         title = "Aria con 30 Variazioni"
