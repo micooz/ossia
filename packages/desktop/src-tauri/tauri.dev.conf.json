@@ -6,5 +6,7 @@
   "build": {
     "additionalWatchFolders": ["../../ossia-backend/resources/skills"]
   },
+  "plugins": { "deep-link": { "desktop": { "schemes": ["ossia-dev"] } } },
+  "bundle": { "fileAssociations": [] },
   "app": {}
 }

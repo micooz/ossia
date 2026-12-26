@@ -40,7 +40,9 @@ export async function openScore(
   const params = new URLSearchParams({ v: '1', session, revision: score.revision });
   // Keep this navigation synchronous with the click, including on a cold start.
   const link = document.createElement('a');
-  link.href = 'ossia://import/' + encodeURIComponent(score.slug) + '?' + params;
+  const scheme =
+    import.meta.env.DEV && navigator.platform.startsWith('Mac') ? 'ossia-dev' : 'ossia';
+  link.href = scheme + '://import/' + encodeURIComponent(score.slug) + '?' + params;
   link.click();
   const snapshot = read().catch(() => null);
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(session));

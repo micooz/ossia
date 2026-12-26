@@ -5,10 +5,18 @@ import { fileURLToPath } from 'node:url';
 import { rustcDevEnvironment } from '../../../scripts/dev/rustc-wrapper.mjs';
 import { candidateRoots } from '../../../scripts/engine/engine.mjs';
 import { detachedChild, stopProcessTree, windows } from '../../../scripts/shared/process-tree.mjs';
+import { registerDevelopmentHandler } from './dev-activation.mjs';
 
 const desktop = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const root = path.resolve(desktop, '../..');
 const { roots, lock } = candidateRoots(root);
+if (process.platform === 'darwin') {
+  try {
+    registerDevelopmentHandler();
+  } catch (error) {
+    console.warn('Cannot register ossia-dev links:', error.message);
+  }
+}
 const child = spawn(
   path.join(desktop, 'node_modules/.bin', windows ? 'tauri.cmd' : 'tauri'),
   [

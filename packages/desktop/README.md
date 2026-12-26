@@ -31,6 +31,21 @@ The last command builds the UI and the non-GUI desktop binary; prepared engine r
 
 On Windows, desktop and backend development builds stop MCP processes running from the executable being rebuilt. Agent connections using those processes must reconnect after a rebuild.
 
+### Test macOS file and URL activation
+
+Run `pnpm dev:desktop` and wait for the management window. In a second
+terminal run `pnpm dev:website`. On macOS the development website uses
+`ossia-dev://`. A temporary helper forwards these links to the running
+desktop process for this checkout's `.ossia` library on port 3211.
+The helper is unregistered when the development command exits.
+
+To test a downloaded file, use the `open -a` command printed by
+`pnpm dev:desktop`, replacing `<file.ossia>` with the quoted file path.
+Finder double-clicks and `ossia://` links keep their normal system handlers.
+The macOS debug backend for the project library reads publications from
+`website/public/scores` with the same manifest, revision and source checks
+as the official site.
+
 ## Opening a published score
 
 The packaged app registers `ossia://import/<slug>?v=1&revision=<hex>&session=<uuid>`
