@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "revision": "2908bd33d8f6e2e3f692611e7e87dccf1faa39dfc15eec357ff050f61142cc4c",
+  "instruments": [
+    "flute",
+    "guitar"
+  ],
+  "render": {
+    "renderKey": "f374a4c4899c99692c245de4395d64cae710089ee26aeb4afa41f860ce208528",
+    "manifest": {
+      "sourceHash": "5f2f408635f171ab796b48512c679a1c5196194ffad97da381651e78f560b598",
+      "optionsHash": "8d1bb5e24274b57c7c3fef62b2edd7f579b7bd980d61c6f16fab72a2c3b658be",
+      "engineBuildId": "",
+      "pages": [
+        {
+          "page": 1,
+          "path": "pages/1.svg",
+          "sha256": "4a48894faa6c9085b12d2ea5a00c547d9634512e4f8dbfbd6b5e3f58fedbef60",
+          "bytes": 267629
+        }
+      ],
+      "pdf": null,
+      "midi": null,
+      "diagnostics": [],
+      "formatErrors": []
+    }
+  },
+  "slug": "auld-lang-syne",
+  "title": {
+    "zh": "友谊地久天长",
+    "en": "Auld Lang Syne"
+  },
+  "order": 10,
+  "subtitle": {
+    "zh": "吉他弹唱 · 六线谱",
+    "en": "Voice & guitar · TAB"
+  },
+  "author": {
+    "zh": "苏格兰民歌",
+    "en": "Scottish traditional"
+  },
+  "source": {
+    "zh": "威利格刊本 · 1820 年前",
+    "en": "G. Willig · before 1820"
+  },
+  "categories": [
+    "guitar"
+  ],
+  "import": {
+    "source": "score.ly",
+    "sourceHash": "5f2f408635f171ab796b48512c679a1c5196194ffad97da381651e78f560b598",
+    "instruments": {}
+  }
+}

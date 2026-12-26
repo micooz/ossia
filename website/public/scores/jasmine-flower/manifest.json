@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "revision": "0995ff8f6104dbf1d685fdd07de2e5a5b5ecc7ee696d17292db21a1b0c40e137",
+  "instruments": [
+    "flute"
+  ],
+  "render": {
+    "renderKey": "c89bb60c4a5a3f98cfab60a6223dffe39f80c1e331f3c2bb19520acd79560eda",
+    "manifest": {
+      "sourceHash": "d28e036cd23d9179edc3ba3e424f1b2bd47f869d63bf6754d6459d85587e265f",
+      "optionsHash": "8d1bb5e24274b57c7c3fef62b2edd7f579b7bd980d61c6f16fab72a2c3b658be",
+      "engineBuildId": "",
+      "pages": [
+        {
+          "page": 1,
+          "path": "pages/1.svg",
+          "sha256": "1ce0f1172005abf6f13a67719ca36a29cf55f952b1813f356199969899c40f47",
+          "bytes": 63158
+        }
+      ],
+      "pdf": null,
+      "midi": null,
+      "diagnostics": [],
+      "formatErrors": []
+    }
+  },
+  "slug": "jasmine-flower",
+  "title": {
+    "zh": "茉莉花",
+    "en": "Jasmine Flower"
+  },
+  "order": 9,
+  "subtitle": {
+    "zh": "竹笛独奏 · 简谱",
+    "en": "Dizi solo · Jianpu"
+  },
+  "author": {
+    "zh": "中国民歌",
+    "en": "Chinese traditional"
+  },
+  "source": {
+    "zh": "《中国旅行记》· 1804",
+    "en": "Travels in China · 1804"
+  },
+  "categories": [
+    "jianpu"
+  ],
+  "import": {
+    "source": "score.ly",
+    "sourceHash": "d28e036cd23d9179edc3ba3e424f1b2bd47f869d63bf6754d6459d85587e265f",
+    "instruments": {}
+  }
+}
