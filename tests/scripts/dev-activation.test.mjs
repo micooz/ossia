@@ -10,6 +10,7 @@ import {
   desktopEndpoint,
   windowsHandlerCommand,
 } from '../../packages/desktop/scripts/dev-activation.mjs';
+import { scoreScheme } from '../../website/scores/import.ts';
 import { verifyDevelopmentRelay } from './helpers/dev-activation.mjs';
 
 test('development imports preserve the handshake and reject production URLs', () => {
@@ -43,6 +44,14 @@ test('only the packaged app declares production associations', () => {
   assert.deepEqual(dev.plugins['deep-link'].desktop.schemes, ['ossia-dev']);
   assert.ok(release.bundle.fileAssociations.some(({ ext }) => ext.includes('ossia')));
   assert.deepEqual(release.plugins['deep-link'].desktop.schemes, ['ossia']);
+});
+
+test('Windows and Mac dev sites use an isolated scheme and release sites keep ossia', () => {
+  for (const platform of ['Win32', 'Win64', 'MacIntel']) {
+    assert.equal(scoreScheme(true, platform), 'ossia-dev');
+    assert.equal(scoreScheme(false, platform), 'ossia');
+  }
+  assert.equal(scoreScheme(true, 'Linux x86_64'), 'ossia');
 });
 
 test('Windows relay quotes the Node executable, checkout and URL without a command shell', () => {

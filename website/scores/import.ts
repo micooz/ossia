@@ -29,6 +29,11 @@ function scorePackage({ slug, revision }: Score, snapshot: ScoreMemorySnapshot) 
   });
 }
 
+/** Only development sites with a local relay use the isolated scheme. */
+export function scoreScheme(development: boolean, platform: string) {
+  return development && /^(Mac|Win)/.test(platform) ? 'ossia-dev' : 'ossia';
+}
+
 /** Deliver private practice data only to the app that received the deep link. */
 export async function openScore(
   score: Score,
@@ -40,8 +45,7 @@ export async function openScore(
   const params = new URLSearchParams({ v: '1', session, revision: score.revision });
   // Keep this navigation synchronous with the click, including on a cold start.
   const link = document.createElement('a');
-  const scheme =
-    import.meta.env.DEV && navigator.platform.startsWith('Mac') ? 'ossia-dev' : 'ossia';
+  const scheme = scoreScheme(import.meta.env.DEV, navigator.platform);
   link.href = scheme + '://import/' + encodeURIComponent(score.slug) + '?' + params;
   link.click();
   const snapshot = read().catch(() => null);
