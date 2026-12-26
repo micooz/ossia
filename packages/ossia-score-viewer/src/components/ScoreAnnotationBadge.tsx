@@ -1,10 +1,11 @@
-import { TooltipHint } from '@ossia/viewer/components/ui/tooltip.tsx';
-import { copyText } from '@ossia/viewer/utils/clipboard.ts';
 import { Check, Copy, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
-import { useI18n } from '../../i18n.tsx';
+import { useI18n } from '../i18n.tsx';
+import { copyText } from '../utils/clipboard.ts';
+import { TooltipHint } from './ui/tooltip.tsx';
 
+/** Summarize saved groups and copy the localized Ossia command for the current score. */
 export function ScoreAnnotationBadge({
   documentTitle,
   annotationCount,
@@ -24,7 +25,9 @@ export function ScoreAnnotationBadge({
   if (annotationCount === 0) {
     return null;
   }
-  const summary = t('annotationBadge', { annotations: annotationCount });
+  const summary = t(annotationCount === 1 ? 'annotationBadgeSingle' : 'annotationBadge', {
+    annotations: annotationCount,
+  });
   return (
     <div className="score-annotation-badge" role="status" aria-live="polite">
       <span className="score-annotation-badge-text">{summary}</span>

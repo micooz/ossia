@@ -99,6 +99,13 @@ export const enUS = {
   annotationOpenTooltip:
     'Open annotation (E). Click or box-select elements; hold {modifier} to annotate multiple groups.',
   annotationCloseTooltip: 'Close annotation (E)',
+  annotationBadge: 'Added {annotations} annotations',
+  clearAnnotations: 'Clear annotations',
+  annotationBadgeSingle: 'Added 1 annotation',
+  annotationCommand: '/ossia Review my annotations in “{title}”',
+  copyAnnotationCommand: 'Copy command',
+  annotationCommandCopied: 'Command copied',
+  copyAnnotationCommandFailed: 'Could not copy command',
   annotationInput: 'Annotation',
   annotationPlaceholder: 'Describe what to change here',
   annotationConfirm: 'Submit annotation',

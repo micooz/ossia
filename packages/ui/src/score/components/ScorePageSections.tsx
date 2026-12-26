@@ -1,4 +1,5 @@
 import { PlaybackIndicators } from '@ossia/viewer/components/PlaybackIndicators.tsx';
+import { ScoreAnnotationBadge } from '@ossia/viewer/components/ScoreAnnotationBadge.tsx';
 import { ScoreHeaderActions } from '@ossia/viewer/components/ScoreHeaderActions.tsx';
 import { ScoreHelpDialog } from '@ossia/viewer/components/ScoreHelpDialog.tsx';
 import { ScoreLoading } from '@ossia/viewer/components/ScoreLoading.tsx';
@@ -32,7 +33,6 @@ import type { useSelection } from '../hooks/useSelection.ts';
 import type { useVersionRender } from '../hooks/useVersionRender.ts';
 import type { Api } from '../utils/api.ts';
 import { ComparisonNavigation, CompareView } from './CompareView.tsx';
-import { ScoreAnnotationBadge } from './ScoreAnnotationBadge.tsx';
 import { ScoreNotFound } from './ScoreNotFound.tsx';
 import { ScoreTitleMenu } from './ScoreTitleMenu.tsx';
 import { ScoreToolbar } from './ScoreToolbar.tsx';
