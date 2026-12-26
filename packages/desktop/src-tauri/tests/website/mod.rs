@@ -1,4 +1,5 @@
 use super::*;
+use serde_json::Value;
 
 #[test]
 fn an_os_open_is_exactly_one_argument() {
@@ -21,12 +22,12 @@ fn files_require_embedded_source_and_http_rejects_it() {
     let mut package =
         json!({"v":1,"slug":"canon-in-d","revision":"a".repeat(64),"snapshot":{"zoom":2}});
     std::fs::write(&path, gzip(package.to_string().as_bytes())).unwrap();
-    assert!(Package::read(path.clone()).is_err());
+    assert!(read_package(path.clone()).is_err());
     let offline = include_bytes!("../../../../../tests/fixtures/contracts/website-score.json");
     std::fs::write(&path, offline).unwrap();
-    assert!(Package::read(path.clone()).is_err());
+    assert!(read_package(path.clone()).is_err());
     std::fs::write(&path, gzip(offline)).unwrap();
-    assert!(Package::read(path).is_ok());
+    assert!(read_package(path).is_ok());
     assert!(Package::decode(offline).is_err());
     let mut forged: Value = serde_json::from_slice(offline).unwrap();
     forged["v"] = json!(2);
@@ -71,7 +72,7 @@ fn gzip_offline_score_preserves_data_and_rejects_invalid_streams() {
     let compressed = gzip(bytes);
     let read = |data: &[u8]| {
         std::fs::write(&path, data).unwrap();
-        Package::read(path.clone())
+        read_package(path.clone())
     };
     assert!(Package::decode_file(&compressed, bytes.len() - 1).is_err());
     assert!(Package::decode_file(&compressed, bytes.len()).is_ok());

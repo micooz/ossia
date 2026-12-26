@@ -266,6 +266,7 @@ pub fn run(config: Result<server::Config>, show_main_window: bool) {
             commands::library::management_open_service,
             commands::library::management_storage_status,
             commands::library::management_storage_cleanup,
+            website::management_drop_score,
             commands::library::management_score_copy,
             commands::library::management_read_score_chunk,
             commands::library::management_scores,

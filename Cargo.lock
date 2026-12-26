@@ -3766,6 +3766,7 @@ dependencies = [
  "chrono",
  "clap",
  "dirs 7.0.0",
+ "flate2",
  "fs2",
  "hayro",
  "hound",

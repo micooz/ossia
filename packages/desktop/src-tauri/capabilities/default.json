@@ -103,6 +103,7 @@
     "allow-management-autostart-set",
     "allow-management-storage-status",
     "allow-management-storage-cleanup",
+    "allow-management-drop-score",
     "allow-management-score-copy",
     "allow-management-read-score-chunk",
     "allow-management-scores",

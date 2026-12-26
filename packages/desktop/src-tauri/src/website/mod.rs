@@ -3,9 +3,9 @@ mod receiver;
 
 use crate::{config, preferences, storage, window, Management};
 use clap::Parser;
+use ossia_backend::score_package::{valid_score, Package, MAX_COMPRESSED_BYTES, MAX_FILE_BYTES};
 use ossia_backend::{cli, ipc, server, AppError, DocumentId, ErrorCode, Result, UiLanguage};
-use serde::Deserialize;
-use serde_json::{json, Value};
+use serde_json::json;
 use std::{
     ffi::OsString,
     io::Read,
@@ -15,10 +15,6 @@ use std::{
 use tauri::{Emitter, Manager, Url};
 
 const MAX_BYTES: usize = 32 * 1024 * 1024;
-// Leave room for IPC framing below the 64 MiB frame limit.
-const MAX_FILE_BYTES: usize = 56 * 1024 * 1024;
-// Deflate can add framing overhead to incompressible inputs.
-const MAX_COMPRESSED_BYTES: usize = MAX_FILE_BYTES + 1024 * 1024;
 const EXTENSION: &str = "ossia";
 
 #[derive(Default)]
@@ -71,87 +67,20 @@ pub(crate) fn relaunch_arguments() -> impl Iterator<Item = OsString> {
     std::env::args_os().skip(if launch_argument().is_some() { 2 } else { 1 })
 }
 
-#[derive(Deserialize)]
-#[serde(deny_unknown_fields)]
-struct Package {
-    v: u32,
-    slug: String,
-    revision: String,
-    snapshot: Value,
-    embedded: Option<Value>,
-}
-
-fn valid_score(slug: &str, revision: &str) -> bool {
-    slug.len() <= 128
-        && slug.split('-').all(|s| {
-            !s.is_empty()
-                && s.bytes()
-                    .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit())
-        })
-        && revision.len() == 64
-        && revision
-            .bytes()
-            .all(|c| c.is_ascii_hexdigit() && !c.is_ascii_uppercase())
-}
-
-impl Package {
-    // The browser must never be able to submit code through the loopback listener.
-    fn decode(bytes: &[u8]) -> Result<Self> {
-        Self::decode_payload(bytes, false)
+fn read_package(path: PathBuf) -> Result<Package> {
+    if !package_path(&path) || !path.symlink_metadata().map_err(storage)?.is_file() {
+        return Err(AppError::invalid("expected an .ossia file"));
     }
-
-    // Accept one complete gzip member only. Bound expansion independently of the trailer.
-    fn decode_file(bytes: &[u8], limit: usize) -> Result<Self> {
-        let mut decoder = flate2::bufread::GzDecoder::new(bytes);
-        let mut payload = Vec::new();
-        decoder
-            .by_ref()
-            .take(limit as u64 + 1)
-            .read_to_end(&mut payload)
-            .map_err(|_| AppError::invalid("invalid compressed Ossia file"))?;
-        if payload.len() > limit || !decoder.into_inner().is_empty() {
-            return Err(AppError::invalid(
-                "oversized Ossia file or unexpected trailing data",
-            ));
-        }
-        Self::decode_payload(&payload, true)
+    let mut bytes = Vec::new();
+    std::fs::File::open(path)
+        .map_err(storage)?
+        .take((MAX_COMPRESSED_BYTES + 1) as u64)
+        .read_to_end(&mut bytes)
+        .map_err(storage)?;
+    if bytes.len() > MAX_COMPRESSED_BYTES {
+        return Err(AppError::invalid("compressed Ossia file exceeds 57 MiB"));
     }
-
-    fn decode_payload(bytes: &[u8], offline: bool) -> Result<Self> {
-        let package: Self = serde_json::from_slice(bytes)
-            .map_err(|_| AppError::invalid("invalid Ossia import package"))?;
-        if package.v != 1 {
-            return Err(AppError::unsupported("unsupported Ossia import version"));
-        }
-        if !valid_score(&package.slug, &package.revision)
-            || !package.snapshot.is_object()
-            || (!offline && package.embedded.is_some())
-            || (offline
-                && !package
-                    .embedded
-                    .as_ref()
-                    .is_some_and(|file| file["ly"].is_string()))
-        {
-            return Err(AppError::invalid("invalid Ossia import data"));
-        }
-        Ok(package)
-    }
-
-    fn read(path: PathBuf) -> Result<Self> {
-        if !package_path(&path) || !path.symlink_metadata().map_err(storage)?.is_file() {
-            return Err(AppError::invalid("expected an .ossia file"));
-        }
-        let mut bytes = Vec::new();
-        std::fs::File::open(path)
-            .map_err(storage)?
-            .take((MAX_COMPRESSED_BYTES + 1) as u64)
-            .read_to_end(&mut bytes)
-            .map_err(storage)?;
-        if bytes.len() > MAX_COMPRESSED_BYTES {
-            return Err(AppError::invalid("compressed Ossia file exceeds 57 MiB"));
-        }
-        Self::decode_file(&bytes, MAX_FILE_BYTES)
-    }
+    Package::decode_file(&bytes, MAX_FILE_BYTES)
 }
 
 async fn backend(app: &tauri::AppHandle) -> Result<String> {
@@ -175,14 +104,7 @@ fn reveal(app: &tauri::AppHandle, document: DocumentId) -> Result<()> {
 }
 
 async fn import(app: &tauri::AppHandle, endpoint: &str, package: Package) -> Result<()> {
-    let result = ipc::call(
-        endpoint,
-        "website.import",
-        json!({
-            "slug":package.slug, "revision":package.revision, "snapshot":package.snapshot, "embedded":package.embedded
-        }),
-    )
-    .await?;
+    let result = ipc::call(endpoint, "website.import", package.into_request()).await?;
     reveal(
         app,
         serde_json::from_value(result["documentId"].clone()).map_err(storage)?,
@@ -212,6 +134,40 @@ async fn confirm_source(lang: UiLanguage, slug: &str) -> bool {
         == rfd::MessageDialogResult::Ok
 }
 
+/// Drops carry file bytes only. Never grant the webview access to arbitrary paths.
+#[tauri::command]
+pub(crate) async fn management_drop_score(
+    app: tauri::AppHandle,
+    request: tauri::ipc::Request<'_>,
+) -> Result<()> {
+    let tauri::ipc::InvokeBody::Raw(bytes) = request.body() else {
+        return Err(AppError::invalid("expected a binary Ossia file"));
+    };
+    if bytes.len() > MAX_COMPRESSED_BYTES {
+        return Err(AppError::invalid("oversized Ossia file"));
+    }
+    let bytes = bytes.clone();
+    let package =
+        tauri::async_runtime::spawn_blocking(move || Package::decode_file(&bytes, MAX_FILE_BYTES))
+            .await
+            .map_err(storage)??;
+    import_local(&app, package).await
+}
+
+async fn import_local(app: &tauri::AppHandle, package: Package) -> Result<()> {
+    let endpoint = backend(app).await?;
+    let lookup = ipc::call(&endpoint, "website.lookup", json!({"slug":package.slug})).await?;
+    let existing: Option<DocumentId> =
+        serde_json::from_value(lookup["documentId"].clone()).map_err(storage)?;
+    if let Some(id) = existing {
+        return reveal(app, id);
+    }
+    if !confirm_source(language(app), &package.slug).await {
+        return Ok(());
+    }
+    import(app, &endpoint, package).await
+}
+
 async fn handle(app: &tauri::AppHandle, url: Url) -> Result<()> {
     if url.scheme() == "file" {
         if url.host_str().is_some() || url.query().is_some() || url.fragment().is_some() {
@@ -220,20 +176,10 @@ async fn handle(app: &tauri::AppHandle, url: Url) -> Result<()> {
         let path = url
             .to_file_path()
             .map_err(|_| AppError::invalid("invalid import path"))?;
-        let package = tauri::async_runtime::spawn_blocking(move || Package::read(path))
+        let package = tauri::async_runtime::spawn_blocking(move || read_package(path))
             .await
             .map_err(storage)??;
-        let endpoint = backend(app).await?;
-        let lookup = ipc::call(&endpoint, "website.lookup", json!({"slug":package.slug})).await?;
-        let existing: Option<DocumentId> =
-            serde_json::from_value(lookup["documentId"].clone()).map_err(storage)?;
-        if let Some(id) = existing {
-            return reveal(app, id);
-        }
-        if !confirm_source(language(app), &package.slug).await {
-            return Ok(());
-        }
-        return import(app, &endpoint, package).await;
+        return import_local(app, package).await;
     }
     let link = receiver::Link::parse(url)?;
     let endpoint = backend(app).await?;

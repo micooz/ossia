@@ -6,6 +6,7 @@ extern crate self as ossia_backend;
 mod common;
 
 mod models;
+pub mod score_package;
 pub mod sounds;
 pub use models::{
     audio_models, audiveris, basic_pitch, beat_this, copisteria, dependency_updates, dettato, duet,
