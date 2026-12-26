@@ -1,11 +1,16 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { test } from 'vite-plus/test';
 
-import { activationUrl } from '../../packages/desktop/scripts/dev-activation.mjs';
+import {
+  activationUrl,
+  desktopEndpoint,
+  windowsHandlerCommand,
+} from '../../packages/desktop/scripts/dev-activation.mjs';
+import { verifyDevelopmentRelay } from './helpers/dev-activation.mjs';
 
 test('development imports preserve the handshake and reject production URLs', () => {
   const suffix = '//import/example?v=1&session=abc&revision=123';
@@ -39,3 +44,36 @@ test('only the packaged app declares production associations', () => {
   assert.ok(release.bundle.fileAssociations.some(({ ext }) => ext.includes('ossia')));
   assert.deepEqual(release.plugins['deep-link'].desktop.schemes, ['ossia']);
 });
+
+test('Windows relay quotes the Node executable, checkout and URL without a command shell', () => {
+  const [exe, , options] = windowsHandlerCommand();
+  assert.equal(exe, 'powershell.exe');
+  assert.equal(options.env.OSSIA_DEV_CLASSES, 'Software\\Classes');
+  assert.equal(
+    options.env.OSSIA_DEV_OPEN_COMMAND,
+    `"${process.execPath}" "${fileURLToPath(new URL('../../packages/desktop/scripts/dev-activation.mjs', import.meta.url))}" --url "%1"`,
+  );
+});
+
+test('Windows relay rejects other homes, remote pipes and malformed endpoints', () => {
+  const home = 'C:\\文档\\Ossia Dev\\.ossia';
+  const endpoint = '\\\\.\\pipe\\ossia-' + '1'.repeat(64);
+  const runtime = { home: home.toLowerCase() };
+  assert.equal(desktopEndpoint(home, { runtime, endpoint }, 'win32'), endpoint + '.desktop');
+  for (const bad of ['C:\\Users\\test\\.ossia', '.ossia', home + '-other']) {
+    assert.throws(() => desktopEndpoint(home, { runtime: { home: bad }, endpoint }, 'win32'));
+  }
+  for (const bad of [
+    endpoint + '.desktop',
+    endpoint.slice(1),
+    endpoint.replace('.', 'host'),
+    'other',
+  ]) {
+    assert.throws(() => desktopEndpoint(home, { runtime, endpoint: bad }, 'win32'));
+  }
+});
+
+test.skipIf(process.platform === 'win32')(
+  'development links reach the checkout desktop socket',
+  verifyDevelopmentRelay,
+);

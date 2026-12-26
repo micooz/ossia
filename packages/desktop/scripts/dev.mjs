@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { rustcDevEnvironment } from '../../../scripts/dev/rustc-wrapper.mjs';
 import { candidateRoots } from '../../../scripts/engine/engine.mjs';
 import { detachedChild, stopProcessTree, windows } from '../../../scripts/shared/process-tree.mjs';
-import { registerDevelopmentHandler } from './dev-activation.mjs';
+import { registerDevelopmentHandler, windowsHandlerCommand } from './dev-activation.mjs';
 
 const desktop = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const root = path.resolve(desktop, '../..');
@@ -47,6 +47,15 @@ const child = spawn(
     env: windows ? rustcDevEnvironment(root) : process.env,
   },
 );
+if (windows) {
+  const helper = spawn(...windowsHandlerCommand());
+  helper.stdout.pipe(process.stdout, { end: false });
+  helper.stderr.pipe(process.stderr, { end: false });
+  helper.on('error', (error) => console.warn('Cannot register ossia-dev links:', error.message));
+  const release = () => helper.stdin.end();
+  child.once('exit', release);
+  child.once('error', release);
+}
 let stopping = false;
 
 function stop(signal = 'SIGTERM') {
