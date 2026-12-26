@@ -6,6 +6,7 @@ import { reportBrowserFailure, documentIdFromLocation } from './utils/diagnostic
 interface Sample {
   name: string;
   pitch: number;
+  gain?: number;
   minVelocity?: number;
   maxVelocity?: number;
   ogg: string;
@@ -64,6 +65,10 @@ export interface SampleRequest {
 const CACHE_BYTES = 96 * 1024 * 1024;
 const AUDITION_CATALOG_MS = 3000;
 const MASTER_GAIN = 0.82;
+// Match ossia-engine/audio.rs. Halve amplitude every 32 velocity steps below
+// forte on plain piano recordings, leaving the loudest attacks unchanged.
+const PIANO_FORTE = 96;
+const PIANO_HALF_GAIN_STEPS = 32;
 
 interface Voice {
   source: AudioBufferSourceNode;
@@ -291,8 +296,21 @@ export class ScoreAudio {
     for (const pitch of pitches) {
       const sample = selectSample(bank, pitch, attack, this.rotations);
       const tremolo = instrument === 'piano' ? attack?.tremolo : undefined;
-      const dynamics = Math.sqrt(velocity / 127) * (tremolo?.gain ?? 1);
-      const level = MASTER_GAIN * bank.gain * dynamics;
+      const { gain: sampleGain = 1 } = sample;
+      if (!Number.isFinite(sampleGain) || sampleGain <= 0)
+        throw new Error(`invalid ${instrument} sample gain`);
+      let dynamics = Math.sqrt(velocity / 127);
+      // Tremolo already compensates for the square-root curve. Keep the
+      // default level for layered recordings and auditions without velocity.
+      if (tremolo) dynamics *= tremolo.gain;
+      else if (
+        instrument === 'piano' &&
+        sample.minVelocity === undefined &&
+        attack?.velocity !== undefined
+      ) {
+        dynamics *= 2 ** (Math.min(velocity - PIANO_FORTE, 0) / PIANO_HALF_GAIN_STEPS);
+      }
+      const level = MASTER_GAIN * bank.gain * sampleGain * dynamics;
       const buffer = await this.buffer(state, this.url(state, bank, sample));
       if (generation !== this.generation) return;
       const when = Math.max(start, state.context.currentTime);
@@ -311,7 +329,7 @@ export class ScoreAudio {
       if (!oneShot) {
         gain.gain.setValueAtTime(level, when + length);
         gain.gain.exponentialRampToValueAtTime(
-          0.001 * bank.gain * dynamics,
+          (0.001 * level) / MASTER_GAIN,
           when + length + release,
         );
       }

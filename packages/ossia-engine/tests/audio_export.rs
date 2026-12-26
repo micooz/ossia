@@ -179,6 +179,48 @@ fn catalog_gain_scales_rendered_samples() {
 }
 
 #[test]
+fn plain_piano_expands_soft_dynamics_without_boosting_peaks_or_layered_samples() {
+    let root = drum_catalog();
+    // Two roots of the same piano use identical recordings, one with velocity layers.
+    std::fs::write(
+        root.path().join("manifest.json"),
+        r#"{"instruments":{"piano":{"samples":[
+            {"pitch":48,"gain":0,"ogg":"A4.ogg"},
+            {"pitch":60,"gain":0.8,"ogg":"A4.ogg"},
+            {"pitch":72,"minVelocity":1,"maxVelocity":64,"ogg":"A4.ogg"},
+            {"pitch":72,"minVelocity":65,"maxVelocity":127,"ogg":"A4.ogg"}
+        ]}}}"#,
+    )
+    .unwrap();
+    let note = |pitch, velocity| PlaybackNote {
+        instrument: SampleInstrument::Piano,
+        unpitched: None,
+        duration_seconds: 0.2,
+        ..stroke(pitch, velocity, 0.)
+    };
+    let peak = |pitch, velocity| {
+        let samples = render_strokes(root.path(), vec![note(pitch, velocity)]);
+        f64::from(samples.iter().map(|v| v.unsigned_abs()).max().unwrap())
+    };
+    let full = peak(72, 127);
+    assert!(full > 1000.);
+    for (velocity, factor) in [
+        (32, 0.25),
+        (64, 0.5),
+        (80, 0.5_f64.sqrt()),
+        (96, 1.),
+        (127, 1.),
+    ] {
+        let base = full * (f64::from(velocity) / 127.).sqrt();
+        assert!((peak(72, velocity) - base).abs() <= 1.);
+        assert!((peak(60, velocity) - 0.8 * base * factor).abs() <= 1.);
+    }
+    let invalid = playback(vec![note(48, 90)]);
+    let error = render_wav(&invalid, root.path(), &RunContext::default()).unwrap_err();
+    assert!(error.message.contains("gain"));
+}
+
+#[test]
 fn rejects_silent_timelines() {
     let error =
         render_wav(&playback(Vec::new()), &audio_root(), &RunContext::default()).unwrap_err();
@@ -632,9 +674,10 @@ fn piano_tremolo_uses_sample_offset_and_fade_in_wav() {
         instrument: SampleInstrument::Piano,
         unpitched: None,
         duration_seconds: 0.4,
-        ..stroke(69, 90, 0.)
+        ..stroke(69, 127, 0.)
     };
     let original = render_strokes(&audio_root(), vec![note.clone()]);
+    note.velocity = Some(32);
     note.tremolo = Some(ossia_types::PianoTremolo {
         gain: 0.5,
         offset_seconds: 0.1,
@@ -644,7 +687,7 @@ fn piano_tremolo_uses_sample_offset_and_fade_in_wav() {
     assert_eq!(original.len(), rendered.len());
     assert!(rendered.iter().any(|v| v.unsigned_abs() > 100));
     for frame in 0..8820 {
-        let gain = 0.5 * (frame as f64 / 2205.).min(1.);
+        let gain = 0.5 * (32.0_f64 / 127.).sqrt() * (frame as f64 / 2205.).min(1.);
         let expected = f64::from(original[2 * (frame + 4410)]) * gain;
         assert!((f64::from(rendered[2 * frame]) - expected).abs() <= 1.);
     }

@@ -12,7 +12,17 @@ fn energy(wav: Vec<u8>) -> f64 {
 
 #[test]
 fn synthesized_piano_uses_midi_velocity() {
-    let samples = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../ui/public/audio");
+    let samples = tempfile::tempdir().unwrap();
+    let path = samples.path();
+    let sample =
+        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../ui/public/audio/salamander/C4.ogg");
+    std::fs::copy(sample, path.join("key.ogg")).unwrap();
+    let manifest = path.join("manifest.json");
+    std::fs::write(
+        &manifest,
+        r#"{"instruments":{"piano":{"samples":[{"pitch":60,"ogg":"key.ogg"}]}}}"#,
+    )
+    .unwrap();
     let make = |velocity| Performance {
         notes: vec![PerformanceNote {
             pitch: 60,
@@ -29,9 +39,19 @@ fn synthesized_piano_uses_midi_velocity() {
             program: Some(0),
         }],
     };
-    let loud = synthesize(&make(127), b"test", Some(&samples), &RunContext::default()).unwrap();
-    let soft = synthesize(&make(32), b"test", Some(&samples), &RunContext::default()).unwrap();
-    assert!(energy(loud) > 8.0 * energy(soft));
+    let render = |velocity| {
+        synthesize(&make(velocity), b"test", Some(path), &RunContext::default()).unwrap()
+    };
+    let soft = render(32);
+    // Playback-only recording calibration must not change the input to beat detection.
+    std::fs::write(
+        manifest,
+        r#"{"instruments":{"piano":{"samples":[{"pitch":60,"ogg":"key.ogg","gain":0.8}]}}}"#,
+    )
+    .unwrap();
+    assert!(soft == render(32));
+    let ratio = energy(render(96)) / energy(soft);
+    assert!((ratio - 9.0).abs() < 0.01);
 }
 
 #[test]

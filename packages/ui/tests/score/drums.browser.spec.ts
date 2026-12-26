@@ -365,7 +365,7 @@ test('melodic banks combine root-based choking, transposed one-shots and layered
   for (const stop of stops) expect(stop.when - starts[3].when).toBeCloseTo(0.04, 5);
 });
 
-test('gated exact and plain nearest banks use the same velocity curve and their own release', async ({
+test('gated violin and plain piano use their own velocity curves and releases', async ({
   context,
 }) => {
   await observeAudio(context);
@@ -397,7 +397,7 @@ test('gated exact and plain nearest banks use the same velocity curve and their 
   expect(stops[0].when - starts[0].when).toBeCloseTo(0.26, 5);
   expect(stops[1].when - starts[1].when).toBeCloseTo(0.57, 5);
   expect(levels[0]).toBeCloseTo(0.82 * Math.sqrt(20 / 127), 5);
-  expect(levels[2]).toBeCloseTo(0.82 * Math.sqrt(20 / 127), 5);
+  expect(levels[2]).toBeCloseTo(0.82 * Math.sqrt(20 / 127) * 2 ** (-76 / 32), 5);
 });
 
 test('a choke during release cannot extend a gated voice beyond its scheduled stop', async ({
@@ -481,7 +481,7 @@ test('single-note audition keeps the actual attack, velocity and held duration',
   await expect.poll(async () => (await recordings(page)).starts).toHaveLength(1);
   const { starts, stops, levels } = await recordings(page);
   expect(stops[0].when - starts[0].when).toBeCloseTo(2.02, 5);
-  expect(levels[0]).toBeCloseTo(0.82 * Math.sqrt(32 / 127), 5);
+  expect(levels[0]).toBeCloseTo(0.82 * Math.sqrt(32 / 127) * 0.25, 5);
 });
 
 test('retiming a pending closed hat also moves the open hat cutoff', async ({ context, page }) => {

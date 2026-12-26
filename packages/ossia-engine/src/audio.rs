@@ -14,6 +14,10 @@ const OUTPUT_RATE: u32 = 44_100;
 const RELEASE_SECONDS: f32 = 0.35;
 const STOP_TAIL_SECONDS: f32 = 0.02;
 const MIN_NOTE_SECONDS: f32 = 0.05;
+// Match scoreAudio.ts. Halve amplitude every 32 velocity steps below forte
+// on plain piano recordings, leaving the loudest attacks unchanged.
+const PIANO_FORTE: u8 = 96;
+const PIANO_HALF_GAIN_STEPS: f32 = 32.0;
 
 #[derive(Deserialize)]
 struct Catalog {
@@ -52,6 +56,8 @@ struct Instrument {
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct Sample {
+    #[serde(default = "default_gain")]
+    gain: f32,
     min_velocity: Option<u8>,
     max_velocity: Option<u8>,
     pitch: u8,
@@ -385,11 +391,26 @@ pub(crate) fn render_wav_with_gains(
                 ringing.entry(key).or_default().push(plans.len());
             }
         }
-        // Ordinary playback uses the same curve for every bank. Beat analysis
-        // supplies its own gain for plain recordings and must apply it only once.
-        let dynamics = match (velocity_gains, entry.min_velocity) {
-            (Some(gains), None) => gains[index],
-            _ => (f32::from(velocity) / 127.0).sqrt(),
+        // Beat analysis supplies its own gain and consumes the raw recordings.
+        let sample_gain = if velocity_gains.is_some() {
+            1.0
+        } else {
+            entry.gain
+        };
+        if !sample_gain.is_finite() || sample_gain <= 0.0 {
+            return Err(audio_error(format!("invalid {instrument} sample gain")));
+        }
+        // Tremolo already compensates for the square-root curve. Keep the
+        // default level for layered recordings and notes without velocity.
+        let tremolo = note.tremolo.filter(|_| instrument == "piano");
+        let base_gain = (f32::from(velocity) / 127.0).sqrt();
+        let dynamics = match (velocity_gains, entry.min_velocity, tremolo) {
+            (Some(gains), None, _) => gains[index],
+            (None, None, None) if instrument == "piano" && note.velocity.is_some() => {
+                let steps = f32::from(PIANO_FORTE.saturating_sub(velocity));
+                base_gain * (-steps / PIANO_HALF_GAIN_STEPS).exp2()
+            }
+            _ => base_gain,
         };
         // Range exports retain the original attack time and the remaining
         // duration. Resume within a held sample as the browser does on seek.
@@ -398,7 +419,6 @@ pub(crate) fn render_wav_with_gains(
         } else {
             0
         };
-        let tremolo = note.tremolo.filter(|_| instrument == "piano");
         let sample_offset = seconds_to_frames(tremolo.map_or(0., |t| t.offset_seconds))?;
         let fade_frames = seconds_to_frames(tremolo.map_or(0., |t| t.fade_seconds))?
             .min(elapsed_frames + hold_frames);
@@ -407,7 +427,7 @@ pub(crate) fn render_wav_with_gains(
             fade_frames,
             release: (!bank.one_shot).then_some(release),
             choke: None,
-            gain: bank.gain * dynamics * tremolo.map_or(1., |t| t.gain as f32),
+            gain: bank.gain * sample_gain * dynamics * tremolo.map_or(1., |t| t.gain as f32),
             sample,
             start_frame,
             elapsed_frames,

@@ -135,9 +135,78 @@ test('an imminent note is ready before the clock starts and distant notes load l
     .toEqual(['/audio/salamander/C4.ogg', '/audio/salamander/Fs4.ogg']);
 });
 
+test('piano calibrates individual recordings and only expands plain attacks with velocity', async ({
+  context,
+}) => {
+  const sample = { name: 'root', ogg: 'salamander/C4.ogg', mp3: 'salamander/C4.mp3' };
+  await context.route('**/audio/manifest.json', (route) =>
+    route.fulfill({
+      json: {
+        instruments: {
+          piano: {
+            gain: 0.5,
+            samples: [
+              { ...sample, pitch: 60, gain: 0.8 },
+              { ...sample, pitch: 72, minVelocity: 1, maxVelocity: 64 },
+              { ...sample, pitch: 72, minVelocity: 65, maxVelocity: 127 },
+              { ...sample, pitch: 84, gain: null },
+            ],
+          },
+        },
+      },
+    }),
+  );
+  const { page } = await pageWithPlayback(context, playback([system(1, 0, 2)]));
+  const levels = await page.evaluate(
+    async (path) => {
+      const { ScoreAudio }: typeof import('@ossia/viewer/scoreAudio.ts') = await import(path);
+      const clock = new OfflineAudioContext(1, 44100, 44100);
+      Object.defineProperty(window, 'AudioContext', {
+        value: function () {
+          return clock;
+        },
+      });
+      clock.decodeAudioData = async () => {
+        const sample = clock.createBuffer(1, 4410, 44100);
+        sample.getChannelData(0).fill(1);
+        return sample;
+      };
+      const audio = new ScoreAudio();
+      await audio.play([60], 0, 0.2, 'piano');
+      await audio.play([61], 0.2, 0.2, 'piano', false, 0, { partId: 'p', velocity: 64 });
+      await audio.play([60], 0.4, 0.2, 'piano', false, 0, { partId: 'p', velocity: 127 });
+      await audio.play([72], 0.6, 0.2, 'piano', false, 0, { partId: 'p', velocity: 64 });
+      const invalid = await audio
+        .play([84], 0.8, 0.2, 'piano')
+        .catch((error: Error) => error.message);
+      const data = (await clock.startRendering()).getChannelData(0);
+      return {
+        invalid,
+        peaks: [0, 0.2, 0.4, 0.6].map((t) => data[Math.round((t + 0.05) * 44100)]),
+      };
+    },
+    await viewerModuleUrl(page, 'scoreAudio.ts'),
+  );
+  expect(levels.peaks[0]).toBeCloseTo(0.41 * 0.8 * Math.sqrt(80 / 127), 5);
+  expect(levels.peaks[1]).toBeCloseTo(0.41 * 0.8 * Math.sqrt(64 / 127) * 0.5, 5);
+  expect(levels.peaks[2]).toBeCloseTo(0.41 * 0.8, 5);
+  expect(levels.peaks[3]).toBeCloseTo(0.41 * Math.sqrt(64 / 127), 5);
+  expect(levels.invalid).toContain('gain');
+});
+
 test('piano tremolo resumes the sample and fade without a second hammer attack', async ({
   context,
 }) => {
+  const sample = {
+    name: 'C4',
+    pitch: 60,
+    ogg: 'salamander/C4.ogg',
+    mp3: 'salamander/C4.mp3',
+    gain: 1.1,
+  };
+  await context.route('**/audio/manifest.json', (route) =>
+    route.fulfill({ json: { instruments: { piano: { samples: [sample] } } } }),
+  );
   const { page } = await pageWithPlayback(context, playback([system(1, 0, 2)]));
   const levels = await page.evaluate(
     async (path) => {
@@ -156,7 +225,7 @@ test('piano tremolo resumes the sample and fade without a second hammer attack',
       const audio = new ScoreAudio();
       const attack = {
         partId: 'solo',
-        velocity: 127,
+        velocity: 32,
         tremolo: { gain: 0.5, offsetSeconds: 0.1, fadeSeconds: 0.08 },
       };
       await audio.play([60], 0, 0.15, 'piano', true, 0, attack);
@@ -167,8 +236,9 @@ test('piano tremolo resumes the sample and fade without a second hammer attack',
     await viewerModuleUrl(page, 'scoreAudio.ts'),
   );
   expect(levels[0]).toBe(0);
-  expect(levels[1]).toBeCloseTo(0.205, 3);
-  expect(levels[2]).toBeCloseTo(0.41, 3);
-  expect(levels[3]).toBeCloseTo(0.205, 3);
-  expect(levels[4]).toBeCloseTo(0.41, 3);
+  const peak = 0.41 * 1.1 * Math.sqrt(32 / 127);
+  expect(levels[1]).toBeCloseTo(peak / 2, 3);
+  expect(levels[2]).toBeCloseTo(peak, 3);
+  expect(levels[3]).toBeCloseTo(peak / 2, 3);
+  expect(levels[4]).toBeCloseTo(peak, 3);
 });
