@@ -25,13 +25,13 @@ pub(super) fn arrange(
     excerpt: bool,
 ) -> Vec<Stage> {
     let seated = |n: &PlaybackNote| {
-        !n.instrument.is_keyed()
-            && !(excerpt
+        !(n.instrument.is_keyed()
+            || (excerpt
                 && n.start_seconds < 0.
                 && catalog
                     .instruments
                     .get(n.instrument.catalog_key())
-                    .is_some_and(|bank| bank.one_shot))
+                    .is_some_and(|bank| bank.one_shot)))
     };
     let players: BTreeSet<_> = notes.iter().filter(|n| seated(n)).map(seat).collect();
     let count = players.len();

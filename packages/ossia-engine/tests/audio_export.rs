@@ -913,7 +913,7 @@ fn held_piano_string_responds_to_an_octave_only_while_open() {
     for (i, &value) in duet.iter().enumerate() {
         let difference =
             (i32::from(value) - i32::from(*bass.get(i).unwrap_or(&0)) - i32::from(top[i])).abs();
-        if i < 8820 * 2 || i > 24000 * 2 {
+        if !(8820 * 2..=24000 * 2).contains(&i) {
             assert!(difference <= 1);
         }
         peak = peak.max(difference);
