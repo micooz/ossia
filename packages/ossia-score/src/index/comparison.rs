@@ -372,3 +372,31 @@ pub fn compare_measures(
         differences,
     )
 }
+
+/// Map only unambiguous, unchanged printed bars. An identical score may contain repeats,
+/// but when material changes a duplicate motif alone is not a reliable anchor.
+pub fn matching_measures(left: &ScoreIndex, right: &ScoreIndex) -> HashMap<u32, u32> {
+    let (a, complete_a) = bars(left);
+    let (b, complete_b) = bars(right);
+    if !complete_a || !complete_b {
+        return HashMap::new();
+    }
+    if a == b {
+        return (1..=a.len() as u32).map(|n| (n, n)).collect();
+    }
+    let unique = |bars: Vec<Bar>| {
+        let mut by_contents = HashMap::new();
+        for (i, bar) in bars.into_iter().enumerate() {
+            by_contents
+                .entry(bar)
+                .and_modify(|entry| *entry = None)
+                .or_insert(Some(i as u32 + 1));
+        }
+        by_contents
+    };
+    let new = unique(b);
+    unique(a)
+        .into_iter()
+        .filter_map(|(bar, old)| Some((old?, (*new.get(&bar)?)?)))
+        .collect()
+}

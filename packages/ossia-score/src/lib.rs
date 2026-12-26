@@ -42,3 +42,6 @@ pub fn is_jianpu_source(source: &str) -> bool {
         .next()
         .is_some_and(|line| line.trim_end() == "% ossia:notation=jianpu")
 }
+
+mod memory;
+pub use memory::*;

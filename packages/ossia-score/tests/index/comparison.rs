@@ -277,3 +277,19 @@ fn implicit_parallel_branches_preserve_event_ownership() {
     );
     assert_eq!(single[0].left.start, 1);
 }
+
+#[test]
+fn practice_anchors_skip_ambiguous_and_modified_material() {
+    let index = |s: &str| {
+        build_index(&format!(
+            r"music = {{ {s} }} \score {{ \new Staff \music \layout {{}} }}"
+        ))
+    };
+    let a = index("c1 | d1 | c1 | e1 |");
+    let b = index("g1 | c1 | d1 | c1 | a1 |");
+    assert_eq!(
+        ossia_score::matching_measures(&a, &b),
+        [(2, 3)].into_iter().collect()
+    );
+    assert_eq!(ossia_score::matching_measures(&a, &a).len(), 4);
+}

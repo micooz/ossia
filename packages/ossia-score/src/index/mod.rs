@@ -804,4 +804,4 @@ fn decoration_assignments(
 mod tests;
 
 mod comparison;
-pub use comparison::compare_measures;
+pub use comparison::{compare_measures, matching_measures};
