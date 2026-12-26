@@ -37,6 +37,21 @@ html[lang='en'] .catalog span[lang='zh'] {
   line-height: 1.8;
 }
 
+.catalog-notice {
+  margin: 1rem 0 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+
+.catalog-notice a {
+  color: var(--amber-ink);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  white-space: nowrap;
+}
+
 /* Capability strip */
 .catalog-features {
   list-style: none;
