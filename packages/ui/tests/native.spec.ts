@@ -228,16 +228,15 @@ test('@ci-native real score drawing persists and exports with the score', async 
   );
   const docs = await cli<DocumentPage>('list');
   const score = docs.items.find((doc) => doc.title === '自由绘画回归')!;
+  const origin = new URL(score.url!).origin;
+  const documentUrl = `${origin}/api/v1/documents/${score.documentId}`;
+  const context: DocumentContext = await (await page.request.get(`${documentUrl}/context`)).json();
+  const drawingUrl = `${documentUrl}/drawing/${context.render!.renderKey}`;
   let drawingReads = 0;
   page.on('request', (request) => {
-    if (
-      request.method() === 'GET' &&
-      request.url().endsWith(`/documents/${score.documentId}/drawing`)
-    )
-      drawingReads++;
+    if (request.method() === 'GET' && request.url() === drawingUrl) drawingReads++;
   });
   await page.goto(score.url!);
-  const origin = new URL(score.url!).origin;
   const host = page.locator('.page-host').first();
   await expect(host.locator('.score-image')).toBeVisible();
   await expect(page.getByRole('button', { name: '画笔', exact: true })).toBeVisible();
@@ -254,14 +253,7 @@ test('@ci-native real score drawing persists and exports with the score', async 
   });
   await page.mouse.up();
   await expect
-    .poll(
-      async () =>
-        (
-          await (
-            await page.request.get(`${origin}/api/v1/documents/${score.documentId}/drawing`)
-          ).json()
-        ).strokes.length,
-    )
+    .poll(async () => (await (await page.request.get(drawingUrl)).json()).strokes.length)
     .toBe(1);
   await page.reload();
   await expect(host.locator('.score-freehand-layer polyline')).toHaveCount(1);
