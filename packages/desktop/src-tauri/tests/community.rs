@@ -64,3 +64,33 @@ fn cache_is_separated_by_source_and_corruption_is_detected() {
     assert!(matches_image(path, b"abc"));
     assert!(!matches_image(path, b"abd"));
 }
+
+#[test]
+fn shared_link_contract() {
+    use ring::signature::{Ed25519KeyPair, KeyPair};
+    let signer = Ed25519KeyPair::from_seed_unchecked(&[9; 32]).unwrap();
+    let cases: Value = serde_json::from_str(include_str!(
+        "../../../../tests/fixtures/contracts/community.json"
+    ))
+    .unwrap();
+    for kind in ["valid", "invalid"] {
+        for patch in cases[kind].as_array().unwrap() {
+            let mut channel = cases["base"].clone();
+            channel
+                .as_object_mut()
+                .unwrap()
+                .extend(patch.as_object().unwrap().clone());
+            let payload = json!({"schemaVersion":1,"revision":1,"channels":[channel]}).to_string();
+            let bytes = serde_json::to_vec(&json!({
+                "payload":STANDARD.encode(&payload),
+                "signature":STANDARD.encode(signer.sign(payload.as_bytes()).as_ref())
+            }))
+            .unwrap();
+            assert_eq!(
+                decode(&bytes, signer.public_key().as_ref()).is_ok(),
+                kind == "valid",
+                "{patch}"
+            );
+        }
+    }
+}

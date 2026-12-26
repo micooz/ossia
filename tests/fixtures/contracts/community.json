@@ -1,0 +1,23 @@
+{
+  "base": {
+    "type": "link",
+    "id": "site",
+    "title": { "zh-CN": "官网", "en-US": "Website" },
+    "url": "https://example.org/",
+    "label": "Website"
+  },
+  "valid": [
+    {},
+    { "id": "a-1", "url": "https://example.org/path?q=1" }
+  ],
+  "invalid": [
+    { "url": ["https://example.org"] },
+    { "url": "file:///tmp" },
+    { "url": "https://user@example.org" },
+    { "label": " " },
+    { "id": "Uppercase" },
+    { "id": "a/b" },
+    { "title": { "zh-CN": "官网", "en-US": "" } },
+    { "description": { "en-US": "Incomplete" } }
+  ]
+}

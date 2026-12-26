@@ -48,3 +48,19 @@ test('community signing pins the key and covers the complete payload', () => {
   );
   expect(() => signed(data, generateKeyPairSync('ed25519').privateKey, pem)).toThrow();
 });
+
+test('publisher and desktop use the same link contract', () => {
+  const { base, valid, invalid } = JSON.parse(
+    readFileSync('tests/fixtures/contracts/community.json'),
+  );
+  for (const patch of valid) expect(() => compile(directory({ ...base, ...patch }))).not.toThrow();
+  for (const patch of invalid)
+    expect(() => compile(directory({ ...base, ...patch })), JSON.stringify(patch)).toThrow();
+});
+test('links without an explicit label follow the URL and keep custom labels', () => {
+  const { label, ...unlabelled } = link;
+  const links = JSON.parse(
+    compile(directory({ ...unlabelled, url: 'https://example.org/' }, { ...link, id: 'custom' })),
+  ).channels;
+  expect(links.map((c) => c.label)).toEqual(['https://example.org', label]);
+});

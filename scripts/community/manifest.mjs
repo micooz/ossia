@@ -38,6 +38,12 @@ function text(value) {
   return typeof value === 'string' && value.trim() && value.length <= 512;
 }
 
+/** Keep the URL intact except for the slash on a bare origin. */
+export function addressLabel(url) {
+  const parsed = new URL(url);
+  return parsed.href === parsed.origin + '/' ? parsed.origin : url;
+}
+
 export function compile(manifest, root = 'community', pending = new Map()) {
   const { schemaVersion, revision, channels } = structuredClone(manifest);
   if (
@@ -72,11 +78,14 @@ export function compile(manifest, root = 'community', pending = new Map()) {
     for (const key of ['startsAt', 'expiresAt']) if (key in ch) ch[key] = timestamp(ch[key]);
     if (ch.startsAt >= ch.expiresAt) throw new Error('Invalid time range: ' + ch.id);
     if (ch.type === 'link') {
+      if (!text(ch.url)) throw new Error('Invalid HTTPS link: ' + ch.id);
       const url = new URL(ch.url);
+      if (ch.label === undefined) ch.label = addressLabel(ch.url);
       if (!text(ch.label) || url.protocol !== 'https:' || url.username || url.password)
         throw new Error('Invalid HTTPS link: ' + ch.id);
     } else if (ch.type === 'qrcode') {
       if (
+        typeof ch.image !== 'string' ||
         !/^images\/[0-9a-f]{64}\.png$/.test(ch.image) ||
         png(pending.get(ch.image) ?? readFileSync(join(root, ch.image))) !== ch.image
       )

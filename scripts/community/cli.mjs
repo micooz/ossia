@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 
-import { compile, png, timestamp } from './manifest.mjs';
+import { addressLabel, compile, png, timestamp } from './manifest.mjs';
 
 const {
   positionals: [action, id, ...extra],
@@ -27,7 +27,12 @@ if (action === 'update' && !extra.length && Object.keys(values).length) {
     channel.image = png(bytes);
     pending.set(channel.image, bytes);
   }
-  if (values.url !== undefined) channel.url = values.url;
+  if (values.url !== undefined) {
+    if (channel.type !== 'link') throw new Error('Expected a link channel: ' + id);
+    if (channel.label === channel.url || channel.label === addressLabel(channel.url))
+      delete channel.label;
+    channel.url = values.url;
+  }
   if (values['expires-at'] !== undefined) channel.expiresAt = values['expires-at'];
   if (values['expires-in'] !== undefined) {
     const match = /^([1-9]\d*)([dh])$/.exec(values['expires-in']);

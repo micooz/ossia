@@ -34,6 +34,24 @@ struct Directory {
     channels: Vec<Value>,
 }
 
+fn text(value: &Value) -> bool {
+    value
+        .as_str()
+        .is_some_and(|s| !s.trim().is_empty() && s.encode_utf16().count() <= 512)
+}
+
+fn translated(value: &Value) -> bool {
+    text(&value["zh-CN"]) && text(&value["en-US"])
+}
+
+fn valid_id(id: &str) -> bool {
+    id.len() <= 64
+        && id.as_bytes().first().is_some_and(u8::is_ascii_lowercase)
+        && id
+            .bytes()
+            .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
+}
+
 fn decode(bytes: &[u8], key: &[u8]) -> io::Result<Directory> {
     let envelope: Envelope = serde_json::from_slice(bytes)?;
     let payload = STANDARD
@@ -46,7 +64,10 @@ fn decode(bytes: &[u8], key: &[u8]) -> io::Result<Directory> {
         .verify(&payload, &signature)
         .map_err(|_| io::Error::other("Invalid community signature"))?;
     let mut directory: Directory = serde_json::from_slice(&payload)?;
-    if directory.schema_version != 1 || directory.revision == 0 || directory.channels.len() > 64 {
+    if directory.schema_version != 1
+        || !(1..=(1_u64 << 53) - 1).contains(&directory.revision)
+        || directory.channels.len() > 64
+    {
         return Err(io::Error::other("Invalid community directory"));
     }
     directory
@@ -54,22 +75,23 @@ fn decode(bytes: &[u8], key: &[u8]) -> io::Result<Directory> {
         .retain(|c| matches!(c["type"].as_str(), Some("link" | "qrcode")));
     let mut ids = std::collections::HashSet::new();
     for c in &directory.channels {
-        if !c["id"].is_string()
-            || !ids.insert(c["id"].as_str())
-            || !c["title"]["zh-CN"].is_string()
-            || !c["title"]["en-US"].is_string()
-            || ["description", "name", "hint"].iter().any(|k| {
-                c.get(k)
-                    .is_some_and(|v| !v["zh-CN"].is_string() || !v["en-US"].is_string())
-            })
-            || ["startsAt", "expiresAt"]
+        let id = c["id"].as_str().unwrap_or_default();
+        if !valid_id(id)
+            || !ids.insert(id)
+            || !translated(&c["title"])
+            || ["description", "name", "hint"]
                 .iter()
-                .any(|k| c.get(k).is_some_and(|v| !v.is_u64()))
+                .any(|k| c.get(k).is_some_and(|v| !translated(v)))
+            || ["startsAt", "expiresAt"].iter().any(|k| {
+                c.get(k)
+                    .is_some_and(|v| v.as_u64().is_none_or(|t| t > 8_640_000_000_000_000))
+            })
+            || matches!((c["startsAt"].as_u64(),c["expiresAt"].as_u64()),(Some(start),Some(end)) if start >= end)
         {
             return Err(io::Error::other("Invalid channel"));
         }
         if c["type"] == "link" {
-            if !c["label"].is_string() {
+            if !text(&c["label"]) || !text(&c["url"]) {
                 return Err(io::Error::other("Invalid channel label"));
             }
             fetch::ensure_public_https(c["url"].as_str().unwrap_or_default())
@@ -98,7 +120,11 @@ fn image_path(channel: &Value) -> io::Result<&str> {
     if !path
         .strip_prefix("images/")
         .and_then(|s| s.strip_suffix(".png"))
-        .is_some_and(|s| s.len() == 64 && s.bytes().all(|b| b.is_ascii_hexdigit()))
+        .is_some_and(|s| {
+            s.len() == 64
+                && s.bytes()
+                    .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+        })
     {
         return Err(io::Error::other("Invalid QR path"));
     }
