@@ -70,3 +70,42 @@ fn drum_spelling_and_melodic_ornaments_share_one_head_index() {
     );
     assert_eq!(BUILDS.get(), 1);
 }
+
+#[test]
+fn a_shared_anchor_requires_matching_piano_pitches_and_a_unique_attack() {
+    use ossia_types::{PlaybackNote, SampleInstrument};
+
+    let attack = |pitch, instrument, part: &str| {
+        (
+            PlaybackNote {
+                part_id: part.into(),
+                pitch,
+                instrument,
+                start_seconds: 0.,
+                duration_seconds: 1.,
+                velocity: Some(90),
+                tremolo: None,
+                unpitched: None,
+                ornament_anchor: None,
+            },
+            0,
+            1,
+            0,
+        )
+    };
+    let piano = SampleInstrument::Piano;
+    let printed = [60, 64, 67].into_iter().collect();
+    let resolve = |second| {
+        super::chord_attack(
+            [(0, 3), (1, 4)].into_iter(),
+            &[attack(60, piano, "a"), second],
+            &printed,
+            60,
+        )
+    };
+    assert_eq!(resolve(attack(64, piano, "a")), Some((0, 3)));
+    assert_eq!(resolve(attack(64, piano, "b")), None);
+    assert_eq!(resolve(attack(64, SampleInstrument::Clarinet, "a")), None);
+    assert_eq!(resolve(attack(60, piano, "a")), None);
+    assert_eq!(resolve(attack(63, piano, "a")), None);
+}

@@ -218,3 +218,19 @@ fn rational_times_reduce_and_compare_without_float_rounding() {
     }));
     assert!(QuarterTime::new(1, 0).is_err());
 }
+
+#[test]
+fn fixed_pitch_assignments_keep_their_staff_identity() {
+    let source = r"upper = \fixed c' { c4\pp }
+lower = \fixed c { c4 }
+\score { \new PianoStaff << \new Staff \upper \new Staff \lower >> }";
+    let index = build_index(source);
+    assert_eq!(index.staves[0].voices, ["upper"]);
+    assert_eq!(index.staves[1].voices, ["lower"]);
+    let analysis = analyze_source(source);
+    assert!(analysis.events.is_empty());
+    assert!(analysis
+        .reasons
+        .iter()
+        .any(|reason| reason.contains(r"\fixed")));
+}

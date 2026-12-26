@@ -3,6 +3,7 @@ use ossia_types::{AppError, ContentHash, ErrorCode, MeasureRange, PlaybackNote, 
 use std::ops::Range;
 
 mod columns;
+mod dynamics;
 mod engraved;
 mod fallback;
 mod fermatas;
@@ -343,11 +344,17 @@ fn build_timeline(
         .as_ref()
         .map_or(&identity, |visits| &visits.offsets);
     let (ornaments, has_graces) = ornaments::collect(index, layout);
+    let piano_dynamics = index.staves.iter().any(|s| s.piano_group.is_some())
+        && layout
+            .pages
+            .iter()
+            .flat_map(|p| &p.objects)
+            .any(|o| o.kind == "DynamicText");
     let has_unpitched = notes.iter().any(|(note, ..)| note.unpitched.is_some());
     if !pages.is_empty()
         && !groups.is_empty()
         && !notes.is_empty()
-        && (has_unpitched || has_graces || !ornaments.is_empty())
+        && (piano_dynamics || has_unpitched || has_graces || !ornaments.is_empty())
     {
         let mut attacks = matching::head_attacks(
             layout,
@@ -358,6 +365,9 @@ fn build_timeline(
             engraved::midi_origin(index, layout, ppqn),
             offsets,
         );
+        if piano_dynamics {
+            dynamics::apply(index, &attacks, &mut notes);
+        }
         if has_unpitched {
             // Recover the written technique, then exclude percussion from melodic ornaments.
             for visits in attacks.values_mut() {

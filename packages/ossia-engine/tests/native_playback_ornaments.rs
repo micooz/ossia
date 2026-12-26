@@ -742,3 +742,6 @@ music = \new Staff \with { midiInstrument = "violin" } { \repeat tremolo 8 { a'3
     assert_eq!(playback.notes.len(), 16);
     assert_eq!(playback.notes, baseline.notes);
 }
+
+#[path = "native_playback_ornaments/dynamics.rs"]
+mod dynamics;

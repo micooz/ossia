@@ -1,7 +1,9 @@
 use super::{engraved::tick, ONSET_EPSILON_SECONDS};
 use crate::{ScoreLayout, SvgObject};
-use ossia_types::{GeometryPage, PlaybackNote, PlaybackNoteGroup, SelectionTarget};
-use std::collections::{BTreeMap, HashMap};
+use ossia_types::{
+    GeometryPage, PlaybackNote, PlaybackNoteGroup, SampleInstrument, SelectionTarget,
+};
+use std::collections::{BTreeMap, HashMap, HashSet};
 
 pub(super) type Attack = (PlaybackNote, u64, usize, u8);
 
@@ -15,6 +17,38 @@ pub(super) struct HeadAttack<'a> {
 /// A printed graphic may sound once per pass. Group related heads by the
 /// same tick displacement so ornaments never join different visits.
 pub(super) type HeadIndex<'a> = HashMap<&'a str, BTreeMap<u64, HeadAttack<'a>>>;
+
+// Repeated piano chords (q) can share a single source anchor across
+// separate pitch groups. A merged unison may have no separate attack, but
+// every candidate must belong to this piano and the same printed chord.
+fn chord_attack(
+    candidates: impl Iterator<Item = (usize, usize)>,
+    notes: &[Attack],
+    printed: &HashSet<u8>,
+    pitch: u8,
+) -> Option<(usize, usize)> {
+    let mut exact = None;
+    let mut part = None;
+    for (i, group) in candidates {
+        let note = &notes[i].0;
+        if note.instrument != SampleInstrument::Piano
+            || !printed.contains(&note.pitch)
+            || part
+                .replace(&note.part_id)
+                .is_some_and(|other| other != &note.part_id)
+        {
+            return None;
+        }
+        if note.pitch == pitch
+            && exact
+                .replace((i, group))
+                .is_some_and(|(other, _)| other != i)
+        {
+            return None;
+        }
+    }
+    exact
+}
 
 /// Index engraved heads only when their group and MIDI attack agree.
 pub(super) fn head_attacks<'a>(
@@ -53,15 +87,17 @@ pub(super) fn head_attacks<'a>(
                 return None;
             };
             let groups_for_head = groups_by_anchor.get(element_id.as_str())?;
-            Some(
-                element
-                    .graphic_ids
-                    .iter()
-                    .map(move |id| (id.as_str(), element_id.as_str(), groups_for_head)),
-            )
+            Some(element.graphic_ids.iter().map(move |id| {
+                (
+                    id.as_str(),
+                    element_id.as_str(),
+                    groups_for_head,
+                    &element.graphic_ids,
+                )
+            }))
         })
         .flatten()
-        .filter_map(|(id, anchor, groups_for_head)| {
+        .filter_map(|(id, anchor, groups_for_head, graphics)| {
             let &head = heads.get(id)?;
             let engraved = head.note.as_ref()?;
             if engraved.pitch.fract() != 0. || !(0. ..=127.).contains(&engraved.pitch) {
@@ -96,10 +132,29 @@ pub(super) fn head_attacks<'a>(
                             })
                             .map(move |attack| (attack, i))
                     });
-                    let (attack, group) = matching.next()?;
-                    if matching.any(|(other, _)| attack != other) {
-                        return None;
-                    }
+                    let first = matching.next()?;
+                    let (attack, group) = if matching.clone().any(|(other, _)| other != first.0) {
+                        let printed = graphics
+                            .iter()
+                            .filter_map(|id| {
+                                let h = heads.get(id.as_str())?;
+                                let n = h.note.as_ref()?;
+                                (h.staff_index == head.staff_index
+                                    && n.pitch.fract() == 0.
+                                    && (0. ..=127.).contains(&n.pitch)
+                                    && tick(n, ppqn, midi_origin) == Some(written))
+                                .then_some(n.pitch as u8)
+                            })
+                            .collect();
+                        chord_attack(
+                            std::iter::once(first).chain(matching),
+                            notes,
+                            &printed,
+                            engraved.pitch as u8,
+                        )?
+                    } else {
+                        first
+                    };
                     Some((
                         offset,
                         HeadAttack {

@@ -153,7 +153,7 @@ tremolo?: PianoTremolo,
  */
 unpitched?: UnpitchedSound,
 /**
- * Original MIDI attack velocity for sampled dynamics.
+ * Playback velocity including shared piano dynamics. The source MIDI remains unchanged.
  */
 velocity?: number, pitch: number, startSeconds: number, durationSeconds: number, partId: string, instrument: SampleInstrument,
 /**

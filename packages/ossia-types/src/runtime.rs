@@ -706,7 +706,7 @@ pub struct PlaybackNote {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub unpitched: Option<UnpitchedSound>,
-    /// Original MIDI attack velocity for sampled dynamics.
+    /// Playback velocity including shared piano dynamics. The source MIDI remains unchanged.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub velocity: Option<u8>,

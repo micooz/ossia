@@ -100,6 +100,7 @@ impl Syntax {
             t.command(),
             Some(
                 "relative"
+                    | "fixed"
                     | "absolute"
                     | "transpose"
                     | "chordmode"
