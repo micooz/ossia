@@ -27,6 +27,7 @@ import type {
   UiLanguage,
 } from '../../generated/protocol.ts';
 import { jobStateKey, translate } from '../../i18n.tsx';
+import type { LibraryMemory } from '../hooks/useLibraryMemory.ts';
 import type { streamDiagnostics } from './diagnostics.ts';
 
 export class ApiError extends Error {
@@ -80,7 +81,17 @@ export function makeApi(language: () => UiLanguage, signal?: AbortSignal) {
   return {
     clientId,
     context: (documentId: string) => json<DocumentContext>(`/documents/${documentId}/context`),
-    drawing: (documentId: string) => json<Drawing>(`/documents/${documentId}/drawing`),
+    memory: (id: string, render: string) =>
+      json<LibraryMemory>(`/documents/${id}/memory/${render}`),
+    saveMemory: (id: string, render: string, values: LibraryMemory, seed = false) =>
+      json<LibraryMemory>(`/documents/${id}/memory/${render}`, {
+        method: seed ? 'POST' : 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ values, clientId }),
+        keepalive: true,
+      }),
+    drawing: (documentId: string, renderKey: string) =>
+      json<Drawing>(`/documents/${documentId}/drawing/${renderKey}`),
     scoreSettings: (documentId: string) => json<ScoreSettings>(`/documents/${documentId}/settings`),
     saveScoreSettings: (documentId: string, settings: ScoreSettings) =>
       json<ScoreSettings>(`/documents/${documentId}/settings`, {
@@ -88,8 +99,8 @@ export function makeApi(language: () => UiLanguage, signal?: AbortSignal) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(settings),
       }),
-    saveDrawing: (documentId: string, drawing: Drawing) =>
-      json<Drawing>(`/documents/${documentId}/drawing`, {
+    saveDrawing: (documentId: string, drawing: Drawing, renderKey: string) =>
+      json<Drawing>(`/documents/${documentId}/drawing/${renderKey}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(drawing),

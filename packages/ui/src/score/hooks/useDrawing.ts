@@ -7,7 +7,11 @@ import type { Api } from '../utils/api.ts';
 type Edit = (strokes: DrawingStroke[]) => DrawingStroke[];
 
 /** Keeps local edits visible until the backend has acknowledged them. */
-export function useDrawing(api: Api, documentId: string | undefined) {
+export function useDrawing(
+  api: Api,
+  documentId: string | undefined,
+  targetRender: string | undefined,
+) {
   const [drawing, setDrawing] = useState<Drawing>({ revision: 0, strokes: [] });
   const [error, setError] = useState(false);
   const [ready, setReady] = useState(false);
@@ -17,12 +21,15 @@ export function useDrawing(api: Api, documentId: string | undefined) {
   const drainRefresh = useRef<() => void>(() => {});
   const state = useRef({
     documentId,
+    renderKey: targetRender,
     base: drawing,
     pending: [] as Edit[],
     running: false,
     generation: 0,
   });
 
+  // Pin unsaved edits to their original engraving, including retries after a recompile.
+  const renderKey = dirty ? state.current.renderKey : targetRender;
   const publish = useCallback(() => {
     const current = state.current;
     setDrawing({
@@ -32,7 +39,8 @@ export function useDrawing(api: Api, documentId: string | undefined) {
   }, []);
   const flush = useCallback(async () => {
     const current = state.current;
-    if (current.running || !current.documentId || !current.pending.length) return;
+    if (current.running || !current.documentId || !current.renderKey || !current.pending.length)
+      return;
     current.running = true;
     const generation = current.generation;
     try {
@@ -42,10 +50,14 @@ export function useDrawing(api: Api, documentId: string | undefined) {
           .slice(0, count)
           .reduce((items, edit) => edit(items), current.base.strokes);
         try {
-          const saved = await api.saveDrawing(current.documentId, {
-            revision: current.base.revision,
-            strokes,
-          });
+          const saved = await api.saveDrawing(
+            current.documentId,
+            {
+              revision: current.base.revision,
+              strokes,
+            },
+            current.renderKey,
+          );
           if (current.generation !== generation) return;
           current.base = saved;
           current.pending.splice(0, count);
@@ -54,7 +66,7 @@ export function useDrawing(api: Api, documentId: string | undefined) {
           publish();
         } catch (reason) {
           if (reason instanceof ApiError && reason.code === 'conflict') {
-            const latest = await api.drawing(current.documentId);
+            const latest = await api.drawing(current.documentId, current.renderKey);
             if (current.generation !== generation) return;
             current.base = latest;
             publish();
@@ -79,6 +91,7 @@ export function useDrawing(api: Api, documentId: string | undefined) {
     current.generation++;
     const generation = current.generation;
     current.documentId = documentId;
+    current.renderKey = renderKey;
     current.base = { revision: 0, strokes: [] };
     current.pending = [];
     current.running = false;
@@ -87,7 +100,7 @@ export function useDrawing(api: Api, documentId: string | undefined) {
     setDirty(false);
     setError(false);
     publish();
-    if (!documentId) return;
+    if (!documentId || !renderKey) return;
     let reading = false;
     let needed = false;
     let forced = false;
@@ -102,7 +115,7 @@ export function useDrawing(api: Api, documentId: string | undefined) {
       forced = false;
       reading = true;
       try {
-        const latest = await api.drawing(documentId);
+        const latest = await api.drawing(documentId, renderKey);
         if (current.generation !== generation) return;
         if (current.running || current.pending.length) {
           needed = true;
@@ -140,7 +153,7 @@ export function useDrawing(api: Api, documentId: string | undefined) {
       drainRefresh.current = () => {};
       current.generation++;
     };
-  }, [api, documentId, publish]);
+  }, [api, documentId, publish, renderKey]);
 
   const edit = useCallback(
     (change: Edit) => {
@@ -171,7 +184,7 @@ export function useDrawing(api: Api, documentId: string | undefined) {
     return () => window.removeEventListener('beforeunload', beforeUnload);
   }, [dirty]);
 
-  return { drawing, ready, error, saving, dirty, edit, retry };
+  return { drawing, renderKey, ready, error, saving, dirty, edit, retry };
 }
 
 export type DrawingController = ReturnType<typeof useDrawing>;

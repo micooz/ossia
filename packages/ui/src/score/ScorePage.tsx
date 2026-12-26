@@ -10,7 +10,7 @@ import { useScoreShortcuts } from '@ossia/viewer/hooks/useScoreShortcuts.ts';
 import { useScoreViewMemory } from '@ossia/viewer/hooks/useScoreViewMemory.ts';
 import { loadScorePlayback } from '@ossia/viewer/utils/renderCache.ts';
 import { focusScorePage } from '@ossia/viewer/utils/scoreFocus.ts';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import { ToastRegion, useToasts } from '../components/Toast.tsx';
 import type {
@@ -25,6 +25,7 @@ import { registerDialogFallback } from '../polyfills.ts';
 import { RestoreDialog, ScorePageHeader, ScoreWorkspace } from './components/ScorePageSections.tsx';
 import { useComparisonSession } from './hooks/useComparison.ts';
 import { useDrawing } from './hooks/useDrawing.ts';
+import { useLibraryMemory } from './hooks/useLibraryMemory.ts';
 import { useScoreSettings } from './hooks/useScoreSettings.ts';
 import { useScoreSync } from './hooks/useScoreSync.ts';
 import { useSelection } from './hooks/useSelection.ts';
@@ -119,9 +120,7 @@ function ScoreApp({
     onLanguage,
     onError,
   );
-  const drawing = useDrawing(api, state.context?.document.documentId);
-  const drawingDirty = useRef(drawing.dirty);
-  drawingDirty.current = drawing.dirty;
+  const drawingDirty = useRef(false);
   const resetDocumentView = useCallback(() => {
     const viewed = readRememberedVersion(documentIdRef.current);
     setHistoryVersion(viewed);
@@ -130,10 +129,17 @@ function ScoreApp({
     setNotice('');
     setAnnotationMode(false);
   }, []);
-  const selectVersion = useCallback((versionId: string | null) => {
-    setHistoryVersion(versionId);
-    rememberVersion(documentIdRef.current, versionId);
-  }, []);
+  const selectVersion = useCallback(
+    (versionId: string | null) => {
+      if (drawingDirty.current) {
+        setNotice(t('drawingUnsaved'));
+        return;
+      }
+      setHistoryVersion(versionId);
+      rememberVersion(documentIdRef.current, versionId);
+    },
+    [t],
+  );
   const selection = useSelection(api, state.context, contextRef, applyContext, refresh, onError);
   const selectDocument = useCallback(
     (next: string) => {
@@ -288,8 +294,6 @@ function ScoreApp({
   const render = state.context?.render;
   const stale = !!doc && !!render && doc.sourceHash !== render.manifest.sourceHash;
   const viewKey = `${documentId ?? 'none'}:${historyVersion ?? 'draft'}`;
-  const viewMemory = useScoreViewMemory(documentId ?? null, historyVersion);
-  const { layout, zoom, initialPan, setLayout, setZoom, savePan } = viewMemory;
   // A previously current version can become historical while the score is closed.
   const pinnedBase = comparisonSelection?.baseId;
   const comparisonHistory = !comparisonSelection
@@ -299,7 +303,38 @@ function ScoreApp({
       : comparisonSelection.baseId;
   const versionRender = useVersionRender(api, documentId ?? null, comparisonHistory);
   const historyRender = historyVersion ? versionRender.render : null;
-  const activeRender = historyVersion ? historyRender : (render ?? null);
+  const targetRender = historyVersion ? historyRender : (render ?? null);
+  const drawing = useDrawing(api, documentId, targetRender?.renderKey);
+  drawingDirty.current = drawing.dirty;
+  const nextMemory = useLibraryMemory(
+    api,
+    documentId,
+    historyVersion,
+    targetRender?.renderKey,
+    targetRender?.manifest.sourceHash,
+    onError,
+  );
+  const loadedMemory = drawing.renderKey === targetRender?.renderKey ? nextMemory : null;
+  // Keep the canvas and playback together while the next render's memory loads.
+  const previous = useRef<{
+    key: string;
+    memory: typeof loadedMemory;
+    render: typeof targetRender;
+  } | null>(null);
+  useLayoutEffect(() => {
+    if (loadedMemory)
+      previous.current = { key: viewKey, memory: loadedMemory, render: targetRender };
+    else if (previous.current?.key !== viewKey) previous.current = null;
+  }, [loadedMemory, viewKey, targetRender]);
+  const prior = previous.current?.key === viewKey ? previous.current : null;
+  const memory = loadedMemory ?? prior?.memory;
+  const activeRender = loadedMemory ? targetRender : (prior?.render ?? null);
+  const viewMemory = useScoreViewMemory(
+    memory ? (documentId ?? null) : null,
+    historyVersion,
+    memory?.store,
+  );
+  const { layout, zoom, initialPan, setLayout, setZoom, savePan } = viewMemory;
   const comparison = useComparisonSession(api, documentId ?? null, {
     viewedId: historyVersion,
     baseHistoryId: comparisonHistory,
@@ -320,7 +355,13 @@ function ScoreApp({
   const agentEditing =
     connected && !historyVersion && !compareVersion && doc?.editState === 'active';
   const drawingAvailable =
-    connected && !!activeRender && !agentEditing && !compareVersion && !working && drawing.ready;
+    connected &&
+    !!activeRender &&
+    !!loadedMemory &&
+    !agentEditing &&
+    !compareVersion &&
+    !working &&
+    drawing.ready;
   const tools = useDrawingTools(drawingAvailable, setAnnotationMode);
   const { setDrawingMode, setShowStylusOnly } = tools;
   useEffect(() => {
@@ -349,12 +390,14 @@ function ScoreApp({
   const playback = useScorePlayback(
     api,
     activeRender,
-    documentId,
+    memory ? documentId : undefined,
     viewKey,
     playbackEnabled && !!scoreSettings.settings,
     onError,
     scoreSettings.settings,
     selectedMeasure,
+    undefined,
+    memory?.store,
   );
   const [loadedParts, setLoadedParts] = useState<{ key: string; parts: PlaybackPart[] } | null>(
     null,
@@ -463,7 +506,7 @@ function ScoreApp({
       />
     ) : null;
   return (
-    <ScoreAppearance documentId={documentId ?? null}>
+    <ScoreAppearance documentId={memory ? (documentId ?? null) : null} store={memory?.store}>
       <main
         className={`app score-app${fullscreen.active ? ' is-fullscreen' : ''}`}
         tabIndex={-1}
@@ -513,7 +556,11 @@ function ScoreApp({
           onLayout={setLayout}
           zoom={zoom}
           onZoom={setZoom}
-          selection={selection}
+          selection={
+            historyVersion
+              ? { ...selection, annotations: memory?.memory.annotations ?? [] }
+              : selection
+          }
           playback={playback}
           versionRender={versionRender}
           annotationMode={annotationActive}

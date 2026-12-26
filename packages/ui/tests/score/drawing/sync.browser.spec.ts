@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 import type { Drawing, DrawingStroke } from '../../../src/generated/protocol.ts';
-import { firstId, hash, mockScoreRuntime } from '../score-runtime.ts';
+import { firstId, hash, mockScoreRuntime, newer } from '../score-runtime.ts';
 
 test('an existing drawing waits until its page score has painted', async ({ context, page }) => {
   const runtime = await mockScoreRuntime(context);
@@ -25,7 +25,7 @@ test('an existing drawing waits until its page score has painted', async ({ cont
   });
   const drawingRead = page.waitForResponse(
     (response) =>
-      response.url().endsWith(`/documents/${firstId}/drawing`) &&
+      response.url().endsWith(`/documents/${firstId}/drawing/${hash}`) &&
       response.request().method() === 'GET',
   );
   await page.goto(`/scores?documentId=${firstId}`, { waitUntil: 'commit' });
@@ -63,7 +63,7 @@ test('drawing remains idle without polling while the event stream is connected',
 }) => {
   await mockScoreRuntime(context, { eventsDelay: 30_000 });
   let reads = 0;
-  await context.route(`**/api/v1/documents/${firstId}/drawing`, async (route) => {
+  await context.route(`**/api/v1/documents/${firstId}/drawing/${hash}`, async (route) => {
     if (route.request().method() === 'GET') reads++;
     await route.fallback();
   });
@@ -83,7 +83,7 @@ test('drawing refreshes again when a change arrives during an in-flight read', a
     release = resolve;
   });
   let reads = 0;
-  await context.route(`**/api/v1/documents/${firstId}/drawing`, async (route) => {
+  await context.route(`**/api/v1/documents/${firstId}/drawing/${hash}`, async (route) => {
     if (route.request().method() !== 'GET') return route.fallback();
     reads++;
     if (reads === 2) {
@@ -161,7 +161,7 @@ test('drawing catches up after the event stream reconnects', async ({ context, p
 test('an initial drawing read can be retried after failure', async ({ context, page }) => {
   await mockScoreRuntime(context, { eventsDelay: 30_000 });
   let fail = true;
-  await context.route(`**/api/v1/documents/${firstId}/drawing`, async (route) => {
+  await context.route(`**/api/v1/documents/${firstId}/drawing/${hash}`, async (route) => {
     if (route.request().method() === 'GET' && fail) {
       fail = false;
       return route.fulfill({
@@ -186,7 +186,7 @@ test('a remote drawing change during a save is fetched after the save finishes',
     release = resolve;
   });
   let saved: Drawing | undefined;
-  await context.route(`**/api/v1/documents/${firstId}/drawing`, async (route) => {
+  await context.route(`**/api/v1/documents/${firstId}/drawing/${hash}`, async (route) => {
     if (route.request().method() !== 'PUT') return route.fallback();
     saved = { ...route.request().postDataJSON(), revision: 1 };
     await blocked;
@@ -252,7 +252,7 @@ test('concurrent drawing edits are merged across pages after a revision conflict
   await expect.poll(() => runtime.drawings.get(firstId)?.strokes.length).toBe(1);
   const conflict = other.waitForResponse(
     (response) =>
-      response.url().endsWith(`/documents/${firstId}/drawing`) && response.status() === 409,
+      response.url().endsWith(`/documents/${firstId}/drawing/${hash}`) && response.status() === 409,
   );
   await draw(other, 0.35);
   await conflict;
@@ -269,7 +269,7 @@ test('concurrent drawing edits are merged across pages after a revision conflict
 test('failed saves retain the local stroke and can be retried', async ({ context, page }) => {
   const runtime = await mockScoreRuntime(context);
   let fail = true;
-  await context.route(`**/api/v1/documents/${firstId}/drawing`, async (route) => {
+  await context.route(`**/api/v1/documents/${firstId}/drawing/${hash}`, async (route) => {
     if (route.request().method() === 'PUT' && fail) {
       fail = false;
       return route.fulfill({
@@ -295,7 +295,48 @@ test('failed saves retain the local stroke and can be retried', async ({ context
   await page.getByRole('menuitemradio', { name: '另一份乐谱' }).click();
   await expect(page).toHaveURL(new RegExp(`documentId=${firstId}`));
   await expect(page.getByText('请先保存绘画后再切换乐谱。')).toBeVisible();
+  await page.locator('.score-version-trigger').click();
+  await page.getByRole('menuitemradio', { name: /版本 1/ }).click();
+  await expect(page.locator('.score-version-control')).not.toHaveAttribute('data-viewing-version');
+  await expect(retry).toBeVisible();
+  await expect(host.locator('.score-freehand-layer polyline')).toHaveCount(1);
   await retry.click();
   await expect(retry).toBeHidden();
   await expect.poll(() => runtime.drawings.get(firstId)?.strokes.length).toBe(1);
+});
+
+test('retry after a recompile saves the stroke to the original engraving', async ({
+  context,
+  page,
+}) => {
+  const runtime = await mockScoreRuntime(context);
+  const writes: string[] = [];
+  await context.route('**/documents/*/drawing/*', async (route) => {
+    const request = route.request();
+    if (request.method() === 'PUT') {
+      writes.push(new URL(request.url()).pathname.split('/').at(-1)!);
+      if (writes.length === 1) return route.abort();
+      return route.fulfill({ json: { ...request.postDataJSON(), revision: 1 } });
+    }
+    return route.fallback();
+  });
+  await page.goto('/scores?documentId=' + firstId);
+  await page.getByRole('button', { name: '画笔', exact: true }).click();
+  const box = (await page.locator('.page-host').first().boundingBox())!;
+  await page.mouse.move(box.x + box.width * 0.2, box.y + box.height * 0.3);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * 0.6, box.y + box.height * 0.3);
+  await page.mouse.up();
+  const retry = page.locator('.score-drawing-error');
+  await expect(retry).toBeVisible();
+  const updated = page.waitForResponse('**/memory/' + newer);
+  runtime.rerender(newer);
+  await updated;
+  await expect(page.locator('.score-freehand-layer polyline')).toHaveCount(1);
+  const read = page.waitForResponse('**/drawing/' + newer);
+  await retry.click();
+  await read;
+  await expect(retry).toBeHidden();
+  expect(writes).toEqual([hash, hash]);
+  await expect(page.locator('.score-freehand-layer polyline')).toHaveCount(0);
 });

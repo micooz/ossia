@@ -10,7 +10,7 @@ import {
   svg,
 } from './playback-fixture.ts';
 import { geometry } from './score-runtime-data.ts';
-import { firstId, secondId, mockScoreRuntime } from './score-runtime.ts';
+import { firstId, hash, secondId, mockScoreRuntime } from './score-runtime.ts';
 
 function score() {
   return playback([measureSpan(1, 0, 1, 10, 50), measureSpan(2, 1, 2, 50, 80)]);
@@ -227,7 +227,7 @@ test('reload restores the confirmed loop without starting audio, and remembers d
 test('loop memory is scoped to the document and rejects changed source or invalid endpoints', async ({
   context,
 }) => {
-  const { page } = await pageWithPlayback(context, score());
+  const { page, runtime } = await pageWithPlayback(context, score());
   const toggle = page.locator('.score-loop-toggle');
   await toggle.click();
   const first = await point(page, 31);
@@ -238,17 +238,14 @@ test('loop memory is scoped to the document and rejects changed source or invali
   await expect(toggle).toHaveAttribute('aria-pressed', 'false');
   await page.goto('/scores?documentId=' + firstId);
   await expect(toggle).toHaveAttribute('aria-pressed', 'true');
-  const key = 'ossia:loop:v1:' + firstId + ':draft';
-  const saved = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)!), key);
+  const memory = runtime.memories.get(firstId + ':' + runtime.states[0]!.sourceHash)!;
+  const saved = memory.loop as object;
   for (const invalid of [
     { ...saved, sourceHash: 'other' },
     { ...saved, first: [999, 1, 1] },
     { ...saved, last: [0, 2, 2] },
   ]) {
-    await page.evaluate(({ key, invalid }) => localStorage.setItem(key, JSON.stringify(invalid)), {
-      key,
-      invalid,
-    });
+    memory.loop = invalid;
     await page.reload();
     await expect(toggle).toBeEnabled();
     await expect(toggle).toHaveAttribute('aria-pressed', 'false');
@@ -620,17 +617,36 @@ test('a manual loop uses each printed bar once across repeated visits', async ({
     })),
   );
   timeline.durationSeconds = 4;
-  const { page } = await pageWithPlayback(context, timeline);
+  const { page, runtime } = await pageWithPlayback(context, timeline);
   await page.keyboard.press('l');
   const a = await point(page, 31);
   const b = await point(page, 61);
   await page.mouse.click(a.x, a.y);
   await page.mouse.click(b.x, b.y);
   await expect(page.locator('.score-loop rect')).toHaveCount(1);
-  const saved = await page.evaluate(() => {
-    const key = Object.keys(localStorage).find((key) => key.startsWith('ossia:loop:v1:'));
-    return key && JSON.parse(localStorage.getItem(key)!);
-  });
-  expect(saved.first).toEqual([0, 1, 1]);
-  expect(saved.last).toEqual([1, 2, 2]);
+  await expect
+    .poll(() => runtime.memories.get(firstId + ':' + runtime.states[0]!.sourceHash)?.loop)
+    .toMatchObject({ first: [0, 1, 1], last: [1, 2, 2] });
+});
+
+test('remote loop off stops audio repetition', async ({ context }) => {
+  const { runtime, page } = await pageWithPlayback(context, score());
+  const button = page.locator('.score-loop-toggle');
+  await button.click();
+  const a = await point(page, 31);
+  await page.mouse.click(a.x, a.y);
+  await page.mouse.click(a.x, a.y);
+  await expect(page.locator('.score-loop')).toHaveCount(1);
+  const key = firstId + ':' + hash;
+  await expect.poll(() => !!runtime.memories.get(key)?.loop).toBe(true);
+  const memory = runtime.memories.get(key)!;
+  const loop = memory.loop;
+  if (!loop || typeof loop !== 'object') throw new Error('Expected a saved loop');
+  memory.loop = { ...loop, active: false };
+  runtime.emit('score-memory-changed', firstId, { clientId: 'other' });
+  await expect(button).toHaveAttribute('aria-pressed', 'false');
+  await page.keyboard.press('Space');
+  const play = page.locator('.score-playback-toggle');
+  await expect(play).toHaveAttribute('aria-pressed', 'true');
+  await expect(play).toHaveAttribute('aria-pressed', 'false', { timeout: 4000 });
 });

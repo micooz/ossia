@@ -91,6 +91,7 @@ export async function mockScoreRuntime(
   const updatedRenders = new Map<string, string>();
   const selections = new Map<string, Selection | null>();
   const drawings = new Map<string, Drawing>();
+  const memories = new Map<string, Record<string, unknown>>();
   const scoreSettings = new Map<string, ScoreSettings>();
   const points: { page: number; x: number; y: number }[] = [];
   const restores: unknown[] = [];
@@ -371,6 +372,21 @@ export async function mockScoreRuntime(
     const parts = path.split('/').filter(Boolean);
     const documentId = parts[0] === 'documents' ? (parts[1] ?? '') : '';
     if (!contextFor(documentId)) return reply({ error: { code: 'not-found', message: path } }, 404);
+    if (parts[2] === 'memory') {
+      const key = documentId + ':' + parts[3] + url.search;
+      const prefs = memories.get(documentId) ?? {};
+      const memory = memories.get(key) ?? {};
+      if (req.method() !== 'GET') {
+        for (const [name, value] of Object.entries(payload.values)) {
+          const target = ['tempo', 'minimap'].includes(name) ? prefs : memory;
+          if (req.method() === 'PUT' || !(name in target)) target[name] = value;
+        }
+        memories.set(documentId, prefs);
+        memories.set(key, memory);
+        emit('score-memory-changed', documentId, { clientId: payload.clientId });
+      }
+      return reply({ ...prefs, ...memory });
+    }
     if (parts[2] === 'settings') {
       const current = scoreSettings.get(documentId) ?? { revision: 0, instruments: {} };
       if (req.method() === 'GET') return reply(current);
@@ -471,6 +487,7 @@ export async function mockScoreRuntime(
     },
     selections,
     drawings,
+    memories,
     scoreSettings,
     rejectLanguage: (reject: boolean) => {
       rejectLanguage = reject;

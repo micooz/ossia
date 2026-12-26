@@ -13,7 +13,7 @@ import type { useScorePlayback } from '@ossia/viewer/hooks/useScorePlayback.ts';
 import type { ScoreViewPan } from '@ossia/viewer/hooks/useScoreViewMemory.ts';
 import type { ScoreLayout } from '@ossia/viewer/utils/scoreLayout.ts';
 import { FileMusic, X } from 'lucide-react';
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useState } from 'react';
 import type { ReactNode, RefObject } from 'react';
 
 import { lanScoreUrl } from '../../components/ScoreQrPanel.tsx';
@@ -277,14 +277,7 @@ export function ScoreWorkspace({
   penColor,
 }: ScoreWorkspaceProps) {
   const { t } = useI18n();
-  const previous = useRef<{ documentId: string; render: RenderReference } | null>(null);
-  useLayoutEffect(() => {
-    if (!doc || notFound) previous.current = null;
-    else if (render) previous.current = { documentId: doc.documentId, render };
-  }, [doc?.documentId, notFound, render]);
-  const draftRender =
-    playback.render ??
-    (previous.current?.documentId === doc?.documentId ? previous.current?.render : null);
+  const draftRender = playback.render;
   if (notFound) return <ScoreNotFound />;
   if (!doc) {
     return (
@@ -350,6 +343,7 @@ export function ScoreWorkspace({
               viewKey={viewKey}
               initialPan={initialPan}
               onPanChange={onPan}
+              annotations={selection.annotations}
               drawing={drawing}
               drawingMode={drawingMode}
               stylusOnly={stylusOnly}
@@ -397,7 +391,7 @@ export function ScoreWorkspace({
             eraserSize={eraserSize}
             penColor={penColor}
           />
-        ) : renderPending ? (
+        ) : renderPending || render ? (
           <ScoreLoading label={t('loadingLatestDraft')} />
         ) : (
           <section className="score-empty">

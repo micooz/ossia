@@ -145,6 +145,11 @@ export function useScoreSync(
           }
           if (subscribed && documentIdRef.current) {
             window.dispatchEvent(
+              new CustomEvent('ossia-memory-changed', {
+                detail: { documentId: documentIdRef.current },
+              }),
+            );
+            window.dispatchEvent(
               new CustomEvent('ossia-score-settings-changed', {
                 detail: { documentId: documentIdRef.current },
               }),
@@ -172,6 +177,17 @@ export function useScoreSync(
                 window.dispatchEvent(
                   new CustomEvent('ossia-score-settings-changed', {
                     detail: { documentId: event.documentId },
+                  }),
+                );
+                return;
+              }
+              if (event.type === 'score-memory-changed' && event.documentId) {
+                window.dispatchEvent(
+                  new CustomEvent('ossia-memory-changed', {
+                    detail: {
+                      documentId: event.documentId,
+                      clientId: (event.payload as { clientId?: string }).clientId,
+                    },
                   }),
                 );
                 return;

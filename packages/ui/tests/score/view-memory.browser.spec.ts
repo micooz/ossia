@@ -148,3 +148,81 @@ for (const { width, height, pageCount, mobile } of [
     });
   });
 }
+
+test('migration seeds missing library fields and respects another browser’s preferences', async ({
+  context,
+  page,
+}) => {
+  const runtime = await mockScoreRuntime(context, { savedZoom: 150 });
+  runtime.memories.set(firstId, { minimap: false, tempo: { rate: 0.75 } });
+  await page.addInitScript((id) => {
+    localStorage.setItem('ossia:tempo:v1:' + id, JSON.stringify({ rate: 0.5 }));
+    localStorage.setItem('ossia:minimap:' + id, 'true');
+  }, firstId);
+  await page.goto('/scores?documentId=' + firstId);
+  await expect(page.getByLabel('谱面缩放')).toHaveText('150%');
+  const scope = firstId + ':' + runtime.states[0]!.sourceHash;
+  await expect.poll(() => runtime.memories.get(scope)?.view).toMatchObject({ zoom: 150 });
+  expect(runtime.memories.get(firstId)).toMatchObject({ minimap: false, tempo: { rate: 0.75 } });
+  runtime.memories.get(scope)!.view = { layout: 'vertical', zoom: 120, x: 0, y: 0 };
+  await page.reload();
+  await expect(page.getByLabel('谱面缩放')).toHaveText('120%');
+});
+
+test('foreign render change during first read does not stall the canvas', async ({
+  context,
+  page,
+}) => {
+  await mockScoreRuntime(context);
+  let n = 0;
+  let release!: () => void;
+  const hold = new Promise<void>((resolve) => (release = resolve));
+  await context.route('**/documents/*/memory/*', async (route) => {
+    if (++n === 1) await hold;
+    await route.fallback();
+  });
+  await page.goto('/scores?documentId=' + firstId);
+  await expect.poll(() => n).toBe(1);
+  await page.evaluate(
+    (id) =>
+      window.dispatchEvent(
+        new CustomEvent('ossia-memory-changed', {
+          detail: { documentId: id, clientId: 'elsewhere' },
+        }),
+      ),
+    firstId,
+  );
+  await expect.poll(() => n).toBe(2);
+  release();
+  await expect(page.locator('.score-image').first()).toBeVisible({ timeout: 2500 });
+});
+
+test('invalid legacy fields do not block migration of a valid view', async ({ context, page }) => {
+  const runtime = await mockScoreRuntime(context, { savedZoom: 150 });
+  await page.addInitScript(
+    (id) => localStorage.setItem('ossia:tempo:v1:' + id, JSON.stringify({ rate: 1, bpm: 10001 })),
+    firstId,
+  );
+  await page.goto('/scores?documentId=' + firstId);
+  await expect(page.getByLabel('谱面缩放')).toHaveText('150%');
+  expect(runtime.memories.get(firstId)?.tempo).toBeUndefined();
+  expect(runtime.memories.get(firstId + ':' + runtime.states[0]!.sourceHash)?.view).toMatchObject({
+    zoom: 150,
+  });
+});
+
+test('failed migration retains preferences already saved in the library', async ({
+  context,
+  page,
+}) => {
+  const runtime = await mockScoreRuntime(context);
+  runtime.memories.set(firstId + ':' + runtime.states[0]!.sourceHash, {
+    view: { layout: 'vertical', zoom: 135, x: 0, y: 0 },
+  });
+  await page.addInitScript((id) => localStorage.setItem('ossia:minimap:' + id, 'true'), firstId);
+  await context.route('**/documents/*/memory/*', (route) =>
+    route.request().method() === 'POST' ? route.abort() : route.fallback(),
+  );
+  await page.goto('/scores?documentId=' + firstId);
+  await expect(page.getByLabel('谱面缩放')).toHaveText('135%');
+});
