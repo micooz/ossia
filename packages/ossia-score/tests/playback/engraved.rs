@@ -481,3 +481,30 @@ fn one_unrelated_attack_cannot_override_a_known_source_pitch() {
     note_groups(&index, &layout, &pages, &midi, 480, &hints, &mut groups);
     assert!(groups.is_empty());
 }
+
+#[test]
+fn shared_selection_graphics_preserve_each_chord_pitch() {
+    let (index, mut layout, mut pages, mut midi) = fixture(&[60, 62]);
+    midi.tracks[0].notes[1].time = 0;
+    layout.pages[0].objects[1].note.as_mut().unwrap().numerator = 0;
+    let elements = &mut pages[0].elements;
+    elements[1].region.target = elements[0].region.target.clone();
+    elements[0].graphic_ids.push("d".into());
+    elements[1].graphic_ids.push("c".into());
+    let mut groups = Vec::new();
+    note_groups(
+        &index,
+        &layout,
+        &pages,
+        &midi,
+        480,
+        &HashMap::new(),
+        &mut groups,
+    );
+    let mut pitches = groups
+        .iter()
+        .flat_map(|g| g.pitches.iter().copied())
+        .collect::<Vec<_>>();
+    pitches.sort_unstable();
+    assert_eq!(pitches, [60, 62]);
+}

@@ -227,22 +227,12 @@ pub(super) fn note_groups(
             if muted.contains(element_id.as_str()) {
                 return None;
             }
-            let notes = element
-                .graphic_ids
-                .iter()
-                .filter_map(|id| objects.get(id.as_str()))
-                .collect::<Vec<_>>();
-            let (note, length) = **notes.first()?;
-            if notes.iter().any(|(other, _)| {
-                other.pitch != note.pitch
-                    || tick(other, ppqn, midi_origin) != tick(note, ppqn, midi_origin)
-            }) {
-                return None;
-            }
+            // Related chord heads share selection graphics but have distinct pitches.
+            let &(note, written_ticks) = objects.get(element.graphic_ids.first()?.as_str())?;
             Some(Head {
                 id: element_id,
                 note,
-                written_ticks: length.filter(|_| notes.iter().all(|(_, ticks)| *ticks == length)),
+                written_ticks,
                 staff: element.region.staff_index,
                 voice: element.region.voice.as_deref(),
             })
