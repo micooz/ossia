@@ -71,6 +71,32 @@ fn unavailable(error: impl std::fmt::Display) -> AppError {
     AppError::new(ErrorCode::RuntimeUnavailable, error.to_string())
 }
 
+#[cfg(all(debug_assertions, target_os = "macos"))]
+fn development_root(home: &Path) -> Option<&'static Path> {
+    // The same backend may be started by the CLI, dev server or Finder.
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).ancestors().nth(2)?;
+    (home == root.join(".ossia")).then_some(root)
+}
+
+#[cfg(all(debug_assertions, target_os = "macos"))]
+fn development_file(root: &Path, slug: &str, file: &str, max: u64) -> Result<Vec<u8>> {
+    check_slug(slug)?;
+    if !matches!(file, "manifest.json" | "score.ly") {
+        return Err(invalid("invalid publication asset"));
+    }
+    let path = root.join("website/public/scores").join(slug).join(file);
+    let mut bytes = Vec::new();
+    std::fs::File::open(path)
+        .map_err(unavailable)?
+        .take(max + 1)
+        .read_to_end(&mut bytes)
+        .map_err(unavailable)?;
+    if bytes.is_empty() || bytes.len() as u64 > max {
+        return Err(invalid("invalid published score size"));
+    }
+    Ok(bytes)
+}
+
 fn download(
     client: &reqwest::blocking::Client,
     slug: &str,
@@ -145,6 +171,11 @@ impl Runtime {
 
     pub(crate) fn website_import(&self, request: Request) -> Result<Value> {
         self.import_published(request, |slug, file, limit| {
+            // Never accept a source path or server from a link or browser.
+            #[cfg(all(debug_assertions, target_os = "macos"))]
+            if let Some(root) = development_root(self.library.home()) {
+                return development_file(root, slug, file, limit);
+            }
             let client = reqwest::blocking::Client::builder()
                 .https_only(true)
                 .redirect(reqwest::redirect::Policy::none())

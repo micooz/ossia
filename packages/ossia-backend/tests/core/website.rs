@@ -231,3 +231,33 @@ async fn verify_reopened_import(offline: bool) {
         .pending
         .is_none());
 }
+
+#[cfg(all(debug_assertions, target_os = "macos"))]
+#[test]
+fn local_publications_are_exclusive_to_the_project_library() {
+    let project = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .ancestors()
+        .nth(2)
+        .unwrap();
+    assert_eq!(development_root(&project.join(".ossia")), Some(project));
+    let other = tempfile::tempdir().unwrap();
+    assert!(development_root(&other.path().join(".ossia")).is_none());
+}
+
+#[cfg(all(debug_assertions, target_os = "macos"))]
+#[test]
+fn development_publications_only_read_bounded_local_score_assets() {
+    let root = tempfile::tempdir().unwrap();
+    let dir = root.path().join("website/public/scores/air-1");
+    std::fs::create_dir_all(&dir).unwrap();
+    std::fs::write(dir.join("score.ly"), SOURCE).unwrap();
+    std::fs::write(dir.join("private.ly"), SOURCE).unwrap();
+    let read = |slug, file, limit| development_file(root.path(), slug, file, limit);
+    assert_eq!(
+        read("air-1", "score.ly", SOURCE.len() as u64).unwrap(),
+        SOURCE
+    );
+    assert!(read("air-1", "score.ly", 1).is_err());
+    assert!(read("air-1", "private.ly", 65536).is_err());
+    assert!(read("../scores/air-1", "score.ly", 65536).is_err());
+}
