@@ -50,7 +50,12 @@ jobs:
           install: false
       - run: pnpm install --frozen-lockfile
       - run: pnpm community validate
-      - run: pnpm build:website
+      - name: Test website scripts
+        run: pnpm exec vp test run tests/scripts/website/ tests/scripts/website-*.test.mjs
+      - name: Install Chrome for website tests
+        run: pnpm --filter @ossia/website exec playwright install --with-deps chrome
+      - name: Build website and test the static score viewer
+        run: pnpm test:website
       - name: Identify the last successful Pages deployment
         id: previous
         env:

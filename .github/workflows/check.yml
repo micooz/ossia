@@ -3,6 +3,9 @@ name: Check
 on:
   push:
     branches: [main]
+    # Deploy website tests published scores before uploading the site.
+    paths-ignore:
+      - 'website/public/scores/**'
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
   workflow_call:
