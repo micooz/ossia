@@ -24,7 +24,7 @@ import {
   type PlaybackLoop,
 } from '../utils/playbackLoop.ts';
 import { prepareWindow, scheduleWindow } from '../utils/playbackSchedule.ts';
-import { auditionAttacks, playbackInstrument } from '../utils/playbackSounds.ts';
+import { auditionAttacks, playbackInstrument, soundingDuration } from '../utils/playbackSounds.ts';
 import {
   adjacentAuditionGroup,
   auditionMembers,
@@ -250,12 +250,13 @@ export function useScorePlayback(
         time,
         end,
       } of loopWindow(attacks, loop, Math.max(position, queuedUntil.current), horizon)) {
+        const instrument = playbackInstrument(note.instrument, note.partId, settingsRef.current);
         void scoreAudio
           .play(
             [note.pitch],
             anchorRef.current + time / rate,
-            (note.durationSeconds - offset) / rate,
-            playbackInstrument(note.instrument, note.partId, settingsRef.current),
+            (soundingDuration(note, instrument) - offset) / rate,
+            instrument,
             !!offset || !!note.ornamentAnchor,
             offset / rate,
             note,
@@ -268,12 +269,13 @@ export function useScorePlayback(
     } else {
       const batch = scheduleWindow(timeline.notes, scheduledIndexRef.current, position, horizon);
       for (const note of batch.notes) {
+        const instrument = playbackInstrument(note.instrument, note.partId, settingsRef.current);
         void scoreAudio
           .play(
             [note.pitch],
             anchorRef.current + note.startSeconds / rateRef.current,
-            note.durationSeconds / rateRef.current,
-            playbackInstrument(note.instrument, note.partId, settingsRef.current),
+            soundingDuration(note, instrument) / rateRef.current,
+            instrument,
             !!note.ornamentAnchor,
             0,
             note,
@@ -368,7 +370,7 @@ export function useScorePlayback(
           .play(
             [pitch],
             anchorRef.current + safeOffset / rateRef.current,
-            (note.durationSeconds - offset) / rateRef.current,
+            (soundingDuration(note, instrument) - offset) / rateRef.current,
             instrument,
             true,
             offset / rateRef.current,

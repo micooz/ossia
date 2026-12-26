@@ -67,3 +67,15 @@ test('a late scheduler skips expired onsets and advances past the final chord', 
   expect(result).toEqual({ notes: [score.notes[1]], nextIndex: 2 });
   expect(scheduleWindow(score.notes, result.nextIndex, 1, 3).notes).toEqual([]);
 });
+
+test('a seek into inferred sustain resumes only the piano recording', () => {
+  const score = playback([]);
+  score.notes[0]!.pianoSustainSeconds = 0.18;
+  const held = prepareWindow(score, null, 0, 0.9, 0.9);
+  expect(held.attacks.map((a) => a.offset)).toEqual([0.9]);
+  expect(held.firstOnset).toBe(1);
+  const strings = { revision: 1, instruments: { part: 'violin' as const } };
+  expect(prepareWindow(score, strings, 0, 0.9, 0.9).attacks).toEqual([]);
+  expect(prepareWindow(score, null, 0, 0.99, 0.99).attacks).toEqual([]);
+  expect(score.notes[0]!.durationSeconds).toBe(0.8);
+});

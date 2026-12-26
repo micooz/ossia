@@ -62,10 +62,7 @@ impl Library {
         settings: Option<&ScoreSettings>,
         context: &RunContext,
     ) -> Result<Vec<u8>> {
-        let mut playback = self.audio_playback(snapshot, render, range)?;
-        if let Some(settings) = settings {
-            apply_instruments(&mut playback.notes, settings);
-        }
+        let playback = self.audio_playback(snapshot, render, range, settings)?;
         let mut context = context.clone();
         context.audio_excerpt = range.is_some();
         engine.render_wav(&playback, &context)
@@ -97,6 +94,7 @@ impl Library {
         snapshot: &SourceSnapshot,
         render: &RenderManifest,
         range: Option<MeasureRange>,
+        settings: Option<&ScoreSettings>,
     ) -> Result<ScorePlayback> {
         let (index, layout) = self.audio_layout(snapshot, render)?;
         let midi_asset = render
@@ -109,12 +107,17 @@ impl Library {
         } else {
             ossia_score::build_playback
         };
-        let playback = build(
+        let mut playback = build(
             &index,
             &layout,
             &midi,
             render_key(snapshot.document_id(), render),
         )?;
+        // The selected bank determines whether an inferred pedal tail
+        // reaches into the excerpt. Resolve it before dropping earlier notes.
+        if let Some(settings) = settings {
+            apply_instruments(&mut playback.notes, settings);
+        }
         let Some(range) = range else {
             return Ok(playback);
         };
@@ -144,12 +147,13 @@ fn clip_playback(
         .into_iter()
         .filter_map(|note| {
             let start = note.start_seconds.max(bounds.start);
-            let end = (note.start_seconds + note.duration_seconds).min(bounds.end);
+            let end = (note.start_seconds + note.sounding_duration_seconds()).min(bounds.end);
             (start < end).then_some(PlaybackNote {
                 // Preserve an earlier onset so the renderer can suppress one-shot
                 // attacks after applying the user's actual sample-bank overrides.
                 start_seconds: note.start_seconds - bounds.start,
                 duration_seconds: end - start,
+                piano_sustain_seconds: None,
                 ..note
             })
         })

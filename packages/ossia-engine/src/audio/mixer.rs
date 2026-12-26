@@ -32,7 +32,7 @@ pub(super) fn render(
     let note_end_seconds = playback
         .notes
         .iter()
-        .map(|note| note.start_seconds.max(0.0) + note.duration_seconds.max(0.0))
+        .map(|note| note.start_seconds.max(0.0) + note.sounding_duration_seconds().max(0.0))
         .fold(0.0f64, f64::max);
     let duration = playback.duration_seconds.max(note_end_seconds).max(0.0)
         + f64::from(RELEASE_SECONDS + STOP_TAIL_SECONDS);

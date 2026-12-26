@@ -306,9 +306,10 @@ pub(crate) fn render_wav_with_gains(
         let sample_pitch = layers[0].0.pitch;
         let start_frame = seconds_to_frames(note.start_seconds.max(0.0))?;
         let hold_seconds = if note.ornament_anchor.is_some() {
-            note.duration_seconds
+            note.sounding_duration_seconds()
         } else {
-            note.duration_seconds.max(f64::from(MIN_NOTE_SECONDS))
+            note.sounding_duration_seconds()
+                .max(f64::from(MIN_NOTE_SECONDS))
         } as f32;
         let hold_frames = seconds_to_frames(f64::from(hold_seconds))?;
         let release = bank

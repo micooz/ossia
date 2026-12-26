@@ -698,6 +698,10 @@ pub struct PianoTremolo {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema, TS)]
 #[serde(rename_all = "camelCase")]
 pub struct PlaybackNote {
+    /// Extra seconds of inferred damper sustain for piano playback only.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub piano_sustain_seconds: Option<f64>,
     /// Present only for piano strokes matched to a LilyPond tremolo.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
@@ -719,6 +723,17 @@ pub struct PlaybackNote {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub ornament_anchor: Option<String>,
+}
+
+impl PlaybackNote {
+    /// Resolve inferred sustain after the user selects the sample bank.
+    pub fn sounding_duration_seconds(&self) -> f64 {
+        if self.instrument == SampleInstrument::Piano {
+            self.duration_seconds + self.piano_sustain_seconds.unwrap_or_default()
+        } else {
+            self.duration_seconds
+        }
+    }
 }
 
 /// One independently assignable sounding part in a score render.

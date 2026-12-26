@@ -29,3 +29,9 @@ test('a single pedal-extended attack retains its performed duration', () => {
   timeline.notes[0]!.durationSeconds = 3;
   expect(auditionAttacks(timeline, [timeline.groups[0]!], null)[0]?.duration).toBe(3);
 });
+
+test('a single-key audition omits the inferred pedal tail', () => {
+  const timeline = playback([]);
+  timeline.notes[0]!.pianoSustainSeconds = 0.18;
+  expect(auditionAttacks(timeline, [timeline.groups[0]!], null)[0]?.duration).toBe(0.8);
+});

@@ -23,6 +23,11 @@ export function playbackInstrument(
   return override && compatibleBanks(instrument).includes(override) ? override : instrument;
 }
 
+/** Only score playback on the selected piano bank uses inferred pedal tails. */
+export function soundingDuration(note: PlaybackNote, instrument: SampleInstrument) {
+  return note.durationSeconds + (instrument === 'piano' ? (note.pianoSustainSeconds ?? 0) : 0);
+}
+
 function auditionNote(timeline: ScorePlayback, member: PlaybackNoteGroup, pitch: number) {
   const { startSeconds: start, durationSeconds: duration } = member;
   if (start === null) return;
