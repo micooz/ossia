@@ -1,27 +1,27 @@
 {
   "schemaVersion": 1,
-  "revision": "f48bfacf5095067e9ba4a2bf408b45ee0e99fc5ec3f47c5ac62ca6920d272832",
+  "revision": "6b4aaaea3240ff9557007217be78f260597cb996ddad5604b91170184554391d",
   "instruments": [
     "guitar"
   ],
   "render": {
-    "renderKey": "3047ee125710bae94a59503c42fe614696b53002f3cf81717e58263fd31c89e8",
+    "renderKey": "c776de9b42eb2f763769aed177ffc4f363a5386d26b4950105e166ef3f7ba4cb",
     "manifest": {
-      "sourceHash": "a7bc75c25dd07a8e7aec2fa3ffb96b18410a2afc8cff5cd53829c475a81c69df",
+      "sourceHash": "4717572de9f9ad792391f5475cb160f72046fb939a168c193092dbb2af05e26d",
       "optionsHash": "8d1bb5e24274b57c7c3fef62b2edd7f579b7bd980d61c6f16fab72a2c3b658be",
       "engineBuildId": "",
       "pages": [
         {
           "page": 1,
           "path": "pages/1.svg",
-          "sha256": "56e58f4eaaf5c20246a4288249debf4bac8eee6cafb672a6906835838b8e81aa",
-          "bytes": 446334
+          "sha256": "6239285f3d19275ff2f3f45d1b86a43262f4dc224832cb91b5f06f7a53e060e8",
+          "bytes": 486682
         },
         {
           "page": 2,
           "path": "pages/2.svg",
-          "sha256": "3d08df91399ac9a2c7f17aa63783ef86a524ab7d5158c1ae11736c426c3d13ae",
-          "bytes": 473387
+          "sha256": "34fa6c1302c33899e7c5c34a13bf7aaa0ca6dc5b0849af40ad28e6d699444b3a",
+          "bytes": 463006
         }
       ],
       "pdf": null,
@@ -49,7 +49,16 @@
   "order": 8,
   "import": {
     "source": "score.ly",
-    "sourceHash": "a7bc75c25dd07a8e7aec2fa3ffb96b18410a2afc8cff5cd53829c475a81c69df",
+    "sourceHash": "4717572de9f9ad792391f5475cb160f72046fb939a168c193092dbb2af05e26d",
     "instruments": {}
+  },
+  "rights": {
+    "composition": "public-domain",
+    "edition": "Bach-Gesellschaft, vol. 31 (1885), pp. 54–55",
+    "sourceUrl": "https://imslp.org/wiki/File:BWV1068.pdf",
+    "adaptation": {
+      "zh": "本版为 D 大调吉他独奏谱，采用标准调弦。第一小提琴声部降低八度，通奏低音作了简化。",
+      "en": "Solo guitar in D major, standard tuning. The first violin part is lowered an octave and the continuo is simplified."
+    }
   }
 }
