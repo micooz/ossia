@@ -239,7 +239,9 @@ export function useScorePlayback(
     }
     const rate = rateRef.current;
     const horizon = position + LOOKAHEAD_SECONDS * rate;
-    const until = position + PREFETCH_SECONDS * rate;
+    // Two decodes per key can evict the beginning of a long lookahead window.
+    const prefetch = scoreAudio.usesPianoLayers ? START_BUFFER_SECONDS : PREFETCH_SECONDS;
+    const until = position + prefetch * rate;
     let upcoming;
     if (loop) {
       const attacks = attacksRef.current;

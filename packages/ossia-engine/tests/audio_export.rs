@@ -670,25 +670,86 @@ fn bowed_cello_sustains_do_not_repeat_the_recorded_release() {
 
 #[test]
 fn piano_tremolo_uses_sample_offset_and_fade_in_wav() {
+    // Compare both velocities on the same recording, independent of installed layers.
+    let root = drum_catalog();
+    std::fs::write(
+        root.path().join("manifest.json"),
+        r#"{"instruments":{"piano":{"samples":[{"pitch":69,"ogg":"A4.ogg"}]}}}"#,
+    )
+    .unwrap();
     let mut note = PlaybackNote {
         instrument: SampleInstrument::Piano,
         unpitched: None,
         duration_seconds: 0.4,
         ..stroke(69, 127, 0.)
     };
-    let original = render_strokes(&audio_root(), vec![note.clone()]);
+    let original = render_strokes(root.path(), vec![note.clone()]);
     note.velocity = Some(32);
     note.tremolo = Some(ossia_types::PianoTremolo {
         gain: 0.5,
         offset_seconds: 0.1,
         fade_seconds: 0.05,
     });
-    let rendered = render_strokes(&audio_root(), vec![note]);
+    let rendered = render_strokes(root.path(), vec![note]);
     assert_eq!(original.len(), rendered.len());
     assert!(rendered.iter().any(|v| v.unsigned_abs() > 100));
     for frame in 0..8820 {
         let gain = 0.5 * (32.0_f64 / 127.).sqrt() * (frame as f64 / 2205.).min(1.);
         let expected = f64::from(original[2 * (frame + 4410)]) * gain;
         assert!((f64::from(rendered[2 * frame]) - expected).abs() <= 1.);
+    }
+}
+
+#[test]
+fn calibrated_piano_blends_adjacent_layers_at_the_same_transposed_frame() {
+    let root = drum_catalog();
+    let note = |velocity| PlaybackNote {
+        instrument: SampleInstrument::Piano,
+        unpitched: None,
+        duration_seconds: 0.12,
+        ..stroke(61, velocity, 0.)
+    };
+    let manifest = root.path().join("manifest.json");
+    let recording = |name| {
+        let catalog =
+            serde_json::json!({"instruments":{"piano":{"samples":[{"pitch":60,"ogg":name}]}}});
+        std::fs::write(&manifest, catalog.to_string()).unwrap();
+        render_strokes(root.path(), vec![note(127)])
+    };
+    let soft = recording("A3.ogg");
+    let middle = recording("A4.ogg");
+    let loud = recording("A5.ogg");
+    std::fs::write(
+        &manifest,
+        r#"{"instruments":{"piano":{"pianoVelocities":[48,80,112],"samples":[
+      {"pitch":60,"minVelocity":64,"maxVelocity":95,"ogg":"A4.ogg","correlationToNext":0.5},
+      {"pitch":60,"minVelocity":1,"maxVelocity":63,"ogg":"A3.ogg","correlationToNext":1.0},
+      {"pitch":60,"minVelocity":96,"maxVelocity":127,"ogg":"A5.ogg"}
+    ]}}}"#,
+    )
+    .unwrap();
+    let third = 1.0 / 3.0_f64.sqrt();
+    for (velocity, weights) in [
+        (1, [1., 0., 0.]),
+        (48, [1., 0., 0.]),
+        (64, [0.5, 0.5, 0.]),
+        (80, [0., 1., 0.]),
+        (96, [0., third, third]),
+        (112, [0., 0., 1.]),
+        (127, [0., 0., 1.]),
+    ] {
+        let actual = render_strokes(root.path(), vec![note(velocity)]);
+        let gain = (f64::from(velocity) / 127.).sqrt()
+            * 2.0_f64.powf(f64::from(velocity.min(96)) / 32. - 3.);
+        for (frame, &value) in actual.iter().enumerate() {
+            let expected = gain
+                * (weights[0] * f64::from(soft[frame])
+                    + weights[1] * f64::from(middle[frame])
+                    + weights[2] * f64::from(loud[frame]));
+            assert!(
+                (f64::from(value) - expected).abs() < 1.5,
+                "velocity {velocity} frame {frame}"
+            );
+        }
     }
 }

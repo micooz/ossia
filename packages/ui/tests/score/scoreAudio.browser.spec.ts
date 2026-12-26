@@ -129,7 +129,7 @@ test('an imminent note is ready before the clock starts and distant notes load l
   await page.getByRole('button', { name: '播放', exact: true }).click();
   await expect(page.getByRole('button', { name: '暂停', exact: true })).toBeVisible();
   expect(requested).toEqual(['/audio/salamander/C4.ogg']);
-  await page.evaluate(() => Reflect.set(window, 'clockSeconds', 8));
+  await page.evaluate(() => Reflect.set(window, 'clockSeconds', 9));
   await expect
     .poll(() => requested)
     .toEqual(['/audio/salamander/C4.ogg', '/audio/salamander/Fs4.ogg']);
@@ -241,4 +241,94 @@ test('piano tremolo resumes the sample and fade without a second hammer attack',
   expect(levels[2]).toBeCloseTo(peak, 3);
   expect(levels[3]).toBeCloseTo(peak / 2, 3);
   expect(levels[4]).toBeCloseTo(peak, 3);
+});
+
+test('calibrated piano preloads just the adjacent layers and blends from the same clock', async ({
+  context,
+}) => {
+  const layer = (
+    name: string,
+    minVelocity: number,
+    maxVelocity: number,
+    correlationToNext?: number,
+  ) => ({
+    name,
+    minVelocity,
+    maxVelocity,
+    pitch: 60,
+    correlationToNext,
+    ogg: `test/${name}.ogg`,
+    mp3: `test/${name}.mp3`,
+  });
+  const piano = {
+    pianoVelocities: [48, 80, 112],
+    samples: [layer('middle', 64, 95, 0.5), layer('soft', 1, 63, 1), layer('loud', 96, 127)],
+  };
+  const requests: string[] = [];
+  await context.route('**/audio/manifest.json', (route) =>
+    route.fulfill({ json: { instruments: { piano } } }),
+  );
+  await context.route('**/audio/test/*', (route) => {
+    const name = new URL(route.request().url()).pathname;
+    requests.push(name);
+    return route.fulfill({
+      body: Buffer.from([name.includes('soft') ? 1 : name.includes('middle') ? 2 : 4]),
+    });
+  });
+  const { page } = await pageWithPlayback(context, playback([system(1, 0, 2)]));
+  const result = await page.evaluate(
+    async (path) => {
+      const { ScoreAudio }: typeof import('@ossia/viewer/scoreAudio.ts') = await import(path);
+      const clock = new OfflineAudioContext(1, 44100, 44100);
+      Object.defineProperty(window, 'AudioContext', {
+        value: function () {
+          return clock;
+        },
+      });
+      clock.decodeAudioData = async (bytes) => {
+        const sample = clock.createBuffer(1, 2205, 44100);
+        sample.getChannelData(0).fill(new Uint8Array(bytes)[0]! / 4);
+        return sample;
+      };
+      const audio = new ScoreAudio();
+      await audio.load(['piano']);
+      const attack = {
+        pitch: 61,
+        instrument: 'piano',
+        note: { velocity: 64, partId: 'p' },
+      } as const;
+      const first = await audio.preload([attack, attack]);
+      const next = await audio.preload([{ ...attack, note: { velocity: 96, partId: 'p' } }]);
+      const velocities = [undefined, 1, 48, 64, 80, 96, 112, 127];
+      for (const [i, velocity] of velocities.entries()) {
+        await audio.play(
+          [61],
+          i / 10,
+          0.1,
+          'piano',
+          false,
+          0,
+          velocity ? { partId: 'p', velocity } : undefined,
+        );
+      }
+      const data = (await clock.startRendering()).getChannelData(0);
+      return { first, next, levels: velocities.map((_, i) => data[i * 4410 + 220]) };
+    },
+    await viewerModuleUrl(page, 'scoreAudio.ts'),
+  );
+  expect(result.first).toEqual({ count: 2, cachedCount: 0 });
+  expect(result.next).toEqual({ count: 2, cachedCount: 1 });
+  expect(requests).toHaveLength(3);
+  const base = (v: number) => 0.82 * Math.sqrt(v / 127);
+  const expected = [
+    base(80) * 0.5,
+    base(1) * 0.25 * 2 ** (-95 / 32),
+    base(48) * 0.25 * 2 ** (-48 / 32),
+    base(64) * 0.375 * 0.5,
+    base(80) * 0.5 * Math.SQRT1_2,
+    (base(96) * 1.5) / Math.sqrt(3),
+    base(112),
+    base(127),
+  ];
+  expected.forEach((value, i) => expect(result.levels[i]).toBeCloseTo(value, 5));
 });

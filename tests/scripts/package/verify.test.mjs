@@ -371,3 +371,37 @@ test('packaged sample banks preserve the source recordings, settings, credits an
     fs.rmSync(root, { recursive: true, force: true });
   }
 });
+
+test('packaged piano blends require aligned velocity centers and correlations', () => {
+  const root = temporaryRoot();
+  try {
+    writePayload(root, path.join(root, 'ossia'));
+    const samples = [1, 64, 96].map((minVelocity, i) => ({
+      pitch: 60,
+      minVelocity,
+      maxVelocity: [63, 95, 127][i],
+      correlationToNext: i < 2 ? 0.35 : undefined,
+      ogg: 'test.ogg',
+      mp3: 'test.mp3',
+    }));
+    const inspect = (pianoVelocities, layers = samples) => {
+      fs.writeFileSync(
+        path.join(root, 'ui/audio/manifest.json'),
+        JSON.stringify({ instruments: { piano: { pianoVelocities, samples: layers } } }),
+      );
+      inspectPayload(root);
+    };
+    inspect([48, 80, 112], [samples[1], samples[0], samples[2]]);
+    for (const centers of [null, [], [48, 80], [48, 63, 112], [48, 80, 128]]) {
+      assert.throws(() => inspect(centers), /piano blend/);
+    }
+    for (const correlationToNext of [undefined, null, 1.1, -0.1]) {
+      assert.throws(
+        () => inspect([48, 80, 112], [{ ...samples[0], correlationToNext }, ...samples.slice(1)]),
+        /piano blend/,
+      );
+    }
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});

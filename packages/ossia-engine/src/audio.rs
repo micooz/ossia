@@ -1,3 +1,4 @@
+mod layers;
 mod mixer;
 
 use super::RunContext;
@@ -14,10 +15,6 @@ const OUTPUT_RATE: u32 = 44_100;
 const RELEASE_SECONDS: f32 = 0.35;
 const STOP_TAIL_SECONDS: f32 = 0.02;
 const MIN_NOTE_SECONDS: f32 = 0.05;
-// Match scoreAudio.ts. Halve amplitude every 32 velocity steps below forte
-// on plain piano recordings, leaving the loudest attacks unchanged.
-const PIANO_FORTE: u8 = 96;
-const PIANO_HALF_GAIN_STEPS: f32 = 32.0;
 
 #[derive(Deserialize)]
 struct Catalog {
@@ -42,6 +39,7 @@ struct ChokeGroup {
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct Instrument {
+    piano_velocities: Option<[u8; 3]>,
     #[serde(default)]
     mapping: Mapping,
     #[serde(default)]
@@ -56,6 +54,7 @@ struct Instrument {
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct Sample {
+    correlation_to_next: Option<f32>,
     #[serde(default = "default_gain")]
     gain: f32,
     min_velocity: Option<u8>,
@@ -82,55 +81,6 @@ struct NotePlan {
     pitch_step: f64,
     release: Option<f32>,
     choke: Option<(usize, usize)>,
-}
-
-impl Instrument {
-    // Choose the root first. An absent layer must not redirect a note to a
-    // different root. Equal-distance ties and repeated takes use catalog order.
-    fn select(
-        &self,
-        pitch: u8,
-        velocity: u8,
-        rotations: &mut HashMap<usize, usize>,
-    ) -> Result<&Sample, AppError> {
-        let root = match self.mapping {
-            Mapping::Exact => pitch,
-            Mapping::Nearest => {
-                self.samples
-                    .iter()
-                    .min_by_key(|s| pitch.abs_diff(s.pitch))
-                    .unwrap()
-                    .pitch
-            }
-        };
-        let matches = self
-            .samples
-            .iter()
-            .enumerate()
-            .filter(|(_, sample)| {
-                sample.pitch == root
-                    && match (sample.min_velocity, sample.max_velocity) {
-                        (None, None) => true,
-                        (Some(low), Some(high)) => {
-                            low > 0 && high <= 127 && (low..=high).contains(&velocity)
-                        }
-                        _ => false,
-                    }
-            })
-            .collect::<Vec<_>>();
-        let Some(&(first, _)) = matches.first() else {
-            return Err(audio_error(format!(
-                "missing sample for MIDI key {pitch}, velocity {velocity}"
-            )));
-        };
-        if matches.len() == 1 {
-            return Ok(&self.samples[first]);
-        }
-        let counter = rotations.entry(first).or_default();
-        let take = matches[*counter % matches.len()].1;
-        *counter += 1;
-        Ok(take)
-    }
 }
 
 fn read_catalog(audio_root: &Path) -> Result<Catalog, AppError> {
@@ -347,25 +297,13 @@ pub(crate) fn render_wav_with_gains(
         if context.audio_excerpt && note.start_seconds < 0.0 && bank.one_shot {
             continue;
         }
-        let velocity = note.velocity.unwrap_or(80);
-        if !(1..=127).contains(&velocity) {
-            return Err(audio_error(format!("invalid velocity {velocity}")));
-        }
         let part = note.part_id.as_str();
-        let entry = bank.select(
-            note.pitch,
-            velocity,
+        let layers = bank.layers(
+            note,
+            velocity_gains.map(|g| g[index]),
             rotations.entry((part, instrument)).or_default(),
         )?;
-        let name = entry.ogg.as_str();
-        let sample_pitch = entry.pitch;
-        let sample =
-            if let Some(index) = sample_names.iter().position(|candidate| *candidate == name) {
-                index
-            } else {
-                sample_names.push(name);
-                sample_names.len() - 1
-            };
+        let sample_pitch = layers[0].0.pitch;
         let start_frame = seconds_to_frames(note.start_seconds.max(0.0))?;
         let hold_seconds = if note.ornament_anchor.is_some() {
             note.duration_seconds
@@ -388,30 +326,13 @@ pub(crate) fn render_wav_with_gains(
                 }
             }
             if group.targets.contains(&sample_pitch) {
-                ringing.entry(key).or_default().push(plans.len());
+                ringing
+                    .entry(key)
+                    .or_default()
+                    .extend(plans.len()..plans.len() + layers.len());
             }
         }
-        // Beat analysis supplies its own gain and consumes the raw recordings.
-        let sample_gain = if velocity_gains.is_some() {
-            1.0
-        } else {
-            entry.gain
-        };
-        if !sample_gain.is_finite() || sample_gain <= 0.0 {
-            return Err(audio_error(format!("invalid {instrument} sample gain")));
-        }
-        // Tremolo already compensates for the square-root curve. Keep the
-        // default level for layered recordings and notes without velocity.
         let tremolo = note.tremolo.filter(|_| instrument == "piano");
-        let base_gain = (f32::from(velocity) / 127.0).sqrt();
-        let dynamics = match (velocity_gains, entry.min_velocity, tremolo) {
-            (Some(gains), None, _) => gains[index],
-            (None, None, None) if instrument == "piano" && note.velocity.is_some() => {
-                let steps = f32::from(PIANO_FORTE.saturating_sub(velocity));
-                base_gain * (-steps / PIANO_HALF_GAIN_STEPS).exp2()
-            }
-            _ => base_gain,
-        };
         // Range exports retain the original attack time and the remaining
         // duration. Resume within a held sample as the browser does on seek.
         let elapsed_frames = if context.audio_excerpt && note.start_seconds < 0.0 {
@@ -422,19 +343,29 @@ pub(crate) fn render_wav_with_gains(
         let sample_offset = seconds_to_frames(tremolo.map_or(0., |t| t.offset_seconds))?;
         let fade_frames = seconds_to_frames(tremolo.map_or(0., |t| t.fade_seconds))?
             .min(elapsed_frames + hold_frames);
-        plans.push(NotePlan {
-            sample_offset,
-            fade_frames,
-            release: (!bank.one_shot).then_some(release),
-            choke: None,
-            gain: bank.gain * sample_gain * dynamics * tremolo.map_or(1., |t| t.gain as f32),
-            sample,
-            start_frame,
-            elapsed_frames,
-            hold_frames,
-            stop_frames,
-            pitch_step: pitch_step(note.pitch, sample_pitch),
-        });
+        for (entry, gain) in layers {
+            let name = entry.ogg.as_str();
+            let sample =
+                if let Some(index) = sample_names.iter().position(|candidate| *candidate == name) {
+                    index
+                } else {
+                    sample_names.push(name);
+                    sample_names.len() - 1
+                };
+            plans.push(NotePlan {
+                sample_offset,
+                fade_frames,
+                release: (!bank.one_shot).then_some(release),
+                choke: None,
+                gain: bank.gain * gain * tremolo.map_or(1., |t| t.gain as f32),
+                sample,
+                start_frame,
+                elapsed_frames,
+                hold_frames,
+                stop_frames,
+                pitch_step: pitch_step(note.pitch, sample_pitch),
+            });
+        }
     }
 
     let mut samples = Vec::with_capacity(sample_names.len());

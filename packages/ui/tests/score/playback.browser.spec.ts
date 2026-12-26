@@ -213,6 +213,30 @@ for (const format of ['ogg', 'mp3'] as const) {
     );
   });
 
+  test(`piano ${format} blends soft and loud strikes with the center recordings`, async ({
+    context,
+  }) => {
+    await context.addInitScript((selected) => {
+      HTMLMediaElement.prototype.canPlayType = () => (selected === 'ogg' ? 'probably' : '');
+    }, format);
+    const timeline = playback([system(1, 0, 2)]);
+    timeline.notes[0]!.velocity = 62;
+    timeline.notes[1]!.velocity = 96;
+    const loaded = new Set<string>();
+    context.on('response', (response) => {
+      const path = new URL(response.url()).pathname;
+      if (path.startsWith('/audio/salamander/') && response.ok()) loaded.add(path);
+    });
+    const { page } = await pageWithPlayback(context, timeline);
+    await page.getByRole('button', { name: '播放', exact: true }).click();
+    await expect(page.getByRole('button', { name: '暂停', exact: true })).toBeVisible();
+    expect(loaded).toEqual(
+      new Set(
+        ['C4', 'C4-soft', 'Fs4', 'Fs4-loud'].map((name) => `/audio/salamander/${name}.${format}`),
+      ),
+    );
+  });
+
   test(`loads and decodes piano ${format} samples from the catalog`, async ({ context }) => {
     await context.addInitScript((selected) => {
       HTMLMediaElement.prototype.canPlayType = () => (selected === 'ogg' ? 'probably' : '');

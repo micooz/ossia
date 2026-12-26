@@ -1,3 +1,19 @@
+Ossia piano recordings
+-----------------------
+Salamander Grand Piano by Alexander Holm, licensed under CC BY 3.0
+https://creativecommons.org/licenses/by/3.0/
+https://freepats.zenvoid.org/Piano/acoustic-grand-piano.html#SalamanderGrandPiano
+
+The center layer uses the existing V2 recordings. Soft and loud strikes use
+layers 3 and 15 of Salamander Grand Piano V3+20161209 (44.1 kHz, 16 bit).
+Ossia aligns their attacks to the center layer, matches levels, limits the
+outer recordings to ten seconds with a fade when shortened, and encodes
+them as Ogg Vorbis and MP3. The playback manifest lists source files and
+gain adjustments for each key.
+
+Original notes
+--------------
+
 Salamander Grand Piano V2
 Yamaha C5
 

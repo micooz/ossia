@@ -50,6 +50,17 @@ fn synthesized_piano_uses_midi_velocity() {
     )
     .unwrap();
     assert!(soft == render(32));
+    // Even extreme velocities must keep using the original unscaled center.
+    std::fs::write(
+        path.join("manifest.json"),
+        r#"{"instruments":{"piano":{"pianoVelocities":[48,80,112],"samples":[
+          {"pitch":60,"minVelocity":1,"maxVelocity":63,"ogg":"missing-soft.ogg","correlationToNext":0.7},
+          {"pitch":60,"minVelocity":64,"maxVelocity":95,"ogg":"key.ogg","gain":0.8,"correlationToNext":0.6},
+          {"pitch":60,"minVelocity":96,"maxVelocity":127,"ogg":"missing-loud.ogg"}
+        ]}}}"#,
+    )
+    .unwrap();
+    assert!(soft == render(32));
     let ratio = energy(render(96)) / energy(soft);
     assert!((ratio - 9.0).abs() < 0.01);
 }

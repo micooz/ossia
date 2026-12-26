@@ -17,6 +17,17 @@ test('the LRU evicts the least recently accessed entry by size and count', () =>
   expect(cache.get('c')).toBe(1);
 });
 
+test('consuming a prefetched value preserves upcoming entries when the budget shrinks', () => {
+  const cache = new LruCache<string, number>(3, 4, (bytes) => bytes);
+  cache.setByteLimit(8);
+  cache.set('playing', 4);
+  cache.set('next', 4);
+  expect(cache.peek('playing')).toBe(4);
+  cache.setByteLimit(4);
+  expect(cache.has('playing')).toBe(false);
+  expect(cache.get('next')).toBe(4);
+});
+
 test('concurrent loads share one request and failures allow a retry', async () => {
   const requests = new Map<string, Promise<number>>();
   const first = cachedRequest(requests, 'timeline', () => Promise.reject(new Error('offline')));

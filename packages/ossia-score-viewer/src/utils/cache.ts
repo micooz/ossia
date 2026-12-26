@@ -3,7 +3,7 @@ export class LruCache<K, V> {
   private readonly values = new Map<K, V>();
   private readonly limit: number;
   private size = 0;
-  private readonly byteLimit: number;
+  private byteLimit: number;
   private readonly bytes: (value: V) => number;
 
   constructor(limit: number, byteLimit = Infinity, bytes: (value: V) => number = () => 0) {
@@ -14,6 +14,17 @@ export class LruCache<K, V> {
 
   has(key: K) {
     return this.values.has(key);
+  }
+
+  /** Read a prefetched value without changing its eviction order. */
+  peek(key: K) {
+    return this.values.get(key);
+  }
+
+  /** Apply a new storage budget immediately, retaining the most recent entries. */
+  setByteLimit(limit: number) {
+    this.byteLimit = limit;
+    this.trim();
   }
 
   get(key: K) {
@@ -30,6 +41,10 @@ export class LruCache<K, V> {
     this.values.delete(key);
     this.values.set(key, value);
     this.size += this.bytes(value);
+    this.trim();
+  }
+
+  private trim() {
     while (this.values.size > this.limit || this.size > this.byteLimit) {
       const oldest = this.values.keys().next();
       if (oldest.done) break;

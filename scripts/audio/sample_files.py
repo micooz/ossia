@@ -19,7 +19,7 @@ def fetch(path, url, sha256):
     return path
 
 
-def write_sample(data, destination):
+def write_sample(data, destination, *, ogg_quality=8, mp3_quality=0):
     # Use one PCM input for both codecs and fixed Ogg serials on repeated runs.
     subprocess.run(
         [
@@ -38,13 +38,13 @@ def write_sample(data, destination):
             "-c:a",
             "libvorbis",
             "-q:a",
-            "8",
+            str(ogg_quality),
             destination.with_suffix(".ogg"),
             "-bitexact",
             "-c:a",
             "libmp3lame",
             "-q:a",
-            "0",
+            str(mp3_quality),
             destination.with_suffix(".mp3"),
         ],
         input=data.astype("<f4").tobytes(),

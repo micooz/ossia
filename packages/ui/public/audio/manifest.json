@@ -2,7 +2,7 @@
   "version": 1,
   "instruments": {
     "piano": {
-      "name": "Salamander Grand Piano V2",
+      "name": "Salamander Grand Piano V2 & V3",
       "source": "https://freepats.zenvoid.org/Piano/acoustic-grand-piano.html",
       "license": "CC-BY-3.0",
       "range": [21, 108],
@@ -12,215 +12,966 @@
           "pitch": 21,
           "ogg": "salamander/A0.ogg",
           "mp3": "salamander/A0.mp3",
-          "gain": 1.0013
+          "minVelocity": 64,
+          "maxVelocity": 95,
+          "sourceFile": "A0v8.wav",
+          "gain": 1.0013,
+          "correlationToNext": 0.98317
         },
         {
           "name": "C1",
           "pitch": 24,
           "ogg": "salamander/C1.ogg",
           "mp3": "salamander/C1.mp3",
-          "gain": 1.03927
+          "minVelocity": 64,
+          "maxVelocity": 95,
+          "sourceFile": "C1v8.wav",
+          "gain": 1.03927,
+          "correlationToNext": 0.97825
         },
         {
           "name": "Ds1",
           "pitch": 27,
           "ogg": "salamander/Ds1.ogg",
           "mp3": "salamander/Ds1.mp3",
-          "gain": 0.94612
+          "minVelocity": 64,
+          "maxVelocity": 95,
+          "sourceFile": "D#1v8.wav",
+          "gain": 0.94612,
+          "correlationToNext": 0.97644
         },
         {
           "name": "Fs1",
           "pitch": 30,
           "ogg": "salamander/Fs1.ogg",
           "mp3": "salamander/Fs1.mp3",
-          "gain": 0.99969
+          "minVelocity": 64,
+          "maxVelocity": 95,
+          "sourceFile": "F#1v8.wav",
+          "gain": 0.99969,
+          "correlationToNext": 0.98966
         },
         {
           "name": "A1",
           "pitch": 33,
           "ogg": "salamander/A1.ogg",
           "mp3": "salamander/A1.mp3",
-          "gain": 1.03508
+          "minVelocity": 64,
+          "maxVelocity": 95,
+          "sourceFile": "A1v8.wav",
+          "gain": 1.03508,
+          "correlationToNext": 0.98285
         },
         {
           "name": "C2",
           "pitch": 36,
           "ogg": "salamander/C2.ogg",
           "mp3": "salamander/C2.mp3",
-          "gain": 1.00689
+          "minVelocity": 64,
+          "maxVelocity": 95,
+          "sourceFile": "C2v8.wav",
+          "gain": 1.00689,
+          "correlationToNext": 0.98722
         },
         {
           "name": "Ds2",
           "pitch": 39,
           "ogg": "salamander/Ds2.ogg",
           "mp3": "salamander/Ds2.mp3",
-          "gain": 0.98991
+          "minVelocity": 64,
+          "maxVelocity": 95,
+          "sourceFile": "D#2v8.wav",
+          "gain": 0.98991,
+          "correlationToNext": 0.98803
         },
         {
           "name": "Fs2",
           "pitch": 42,
           "ogg": "salamander/Fs2.ogg",
           "mp3": "salamander/Fs2.mp3",
-          "gain": 0.88637
+          "minVelocity": 64,
+          "maxVelocity": 95,
+          "sourceFile": "F#2v8.wav",
+          "gain": 0.88637,
+          "correlationToNext": 0.95475
         },
         {
           "name": "A2",
           "pitch": 45,
           "ogg": "salamander/A2.ogg",
           "mp3": "salamander/A2.mp3",
-          "gain": 1.1818
+          "minVelocity": 64,
+          "maxVelocity": 95,
+          "sourceFile": "A2v8.wav",
+          "gain": 1.1818,
+          "correlationToNext": 0.97477
         },
         {
           "name": "C3",
           "pitch": 48,
           "ogg": "salamander/C3.ogg",
           "mp3": "salamander/C3.mp3",
-          "gain": 0.92865
+          "minVelocity": 64,
+          "maxVelocity": 95,
+          "sourceFile": "C3v8.wav",
+          "gain": 0.92865,
+          "correlationToNext": 0.99172
         },
         {
           "name": "Ds3",
           "pitch": 51,
           "ogg": "salamander/Ds3.ogg",
           "mp3": "salamander/Ds3.mp3",
-          "gain": 0.96565
+          "minVelocity": 64,
+          "maxVelocity": 95,
+          "sourceFile": "D#3v8.wav",
+          "gain": 0.96565,
+          "correlationToNext": 0.99247
         },
         {
           "name": "Fs3",
           "pitch": 54,
           "ogg": "salamander/Fs3.ogg",
           "mp3": "salamander/Fs3.mp3",
-          "gain": 0.98769
+          "minVelocity": 64,
+          "maxVelocity": 95,
+          "sourceFile": "F#3v8.wav",
+          "gain": 0.98769,
+          "correlationToNext": 0.98663
         },
         {
           "name": "A3",
           "pitch": 57,
           "ogg": "salamander/A3.ogg",
           "mp3": "salamander/A3.mp3",
-          "gain": 1.19579
+          "minVelocity": 64,
+          "maxVelocity": 95,
+          "sourceFile": "A3v8.wav",
+          "gain": 1.19579,
+          "correlationToNext": 0.96885
         },
         {
           "name": "C4",
           "pitch": 60,
           "ogg": "salamander/C4.ogg",
           "mp3": "salamander/C4.mp3",
-          "gain": 0.83539
+          "minVelocity": 64,
+          "maxVelocity": 95,
+          "sourceFile": "C4v8.wav",
+          "gain": 0.83539,
+          "correlationToNext": 0.9875
         },
         {
           "name": "Ds4",
           "pitch": 63,
           "ogg": "salamander/Ds4.ogg",
           "mp3": "salamander/Ds4.mp3",
-          "gain": 1.05167
+          "minVelocity": 64,
+          "maxVelocity": 95,
+          "sourceFile": "D#4v8.wav",
+          "gain": 1.05167,
+          "correlationToNext": 0.99351
         },
         {
           "name": "Fs4",
           "pitch": 66,
           "ogg": "salamander/Fs4.ogg",
           "mp3": "salamander/Fs4.mp3",
-          "gain": 1.04861
+          "minVelocity": 64,
+          "maxVelocity": 95,
+          "sourceFile": "F#4v8.wav",
+          "gain": 1.04861,
+          "correlationToNext": 0.99071
         },
         {
           "name": "A4",
           "pitch": 69,
           "ogg": "salamander/A4.ogg",
           "mp3": "salamander/A4.mp3",
-          "gain": 0.94144
+          "minVelocity": 64,
+          "maxVelocity": 95,
+          "sourceFile": "A4v8.wav",
+          "gain": 0.94144,
+          "correlationToNext": 0.99356
         },
         {
           "name": "C5",
           "pitch": 72,
           "ogg": "salamander/C5.ogg",
           "mp3": "salamander/C5.mp3",
-          "gain": 0.97179
+          "minVelocity": 64,
+          "maxVelocity": 95,
+          "sourceFile": "C5v8.wav",
+          "gain": 0.97179,
+          "correlationToNext": 0.99007
         },
         {
           "name": "Ds5",
           "pitch": 75,
           "ogg": "salamander/Ds5.ogg",
           "mp3": "salamander/Ds5.mp3",
-          "gain": 1.12658
+          "minVelocity": 64,
+          "maxVelocity": 95,
+          "sourceFile": "D#5v8.wav",
+          "gain": 1.12658,
+          "correlationToNext": 0.98333
         },
         {
           "name": "Fs5",
           "pitch": 78,
           "ogg": "salamander/Fs5.ogg",
           "mp3": "salamander/Fs5.mp3",
-          "gain": 0.82045
+          "minVelocity": 64,
+          "maxVelocity": 95,
+          "sourceFile": "F#5v8.wav",
+          "gain": 0.82045,
+          "correlationToNext": 0.99644
         },
         {
           "name": "A5",
           "pitch": 81,
           "ogg": "salamander/A5.ogg",
           "mp3": "salamander/A5.mp3",
-          "gain": 1.0756
+          "minVelocity": 64,
+          "maxVelocity": 95,
+          "sourceFile": "A5v8.wav",
+          "gain": 1.0756,
+          "correlationToNext": 0.97555
         },
         {
           "name": "C6",
           "pitch": 84,
           "ogg": "salamander/C6.ogg",
           "mp3": "salamander/C6.mp3",
-          "gain": 1.21968
+          "minVelocity": 64,
+          "maxVelocity": 95,
+          "sourceFile": "C6v8.wav",
+          "gain": 1.21968,
+          "correlationToNext": 0.91483
         },
         {
           "name": "Ds6",
           "pitch": 87,
           "ogg": "salamander/Ds6.ogg",
           "mp3": "salamander/Ds6.mp3",
-          "gain": 0.79433
+          "minVelocity": 64,
+          "maxVelocity": 95,
+          "sourceFile": "D#6v8.wav",
+          "gain": 0.79433,
+          "correlationToNext": 0.97806
         },
         {
           "name": "Fs6",
           "pitch": 90,
           "ogg": "salamander/Fs6.ogg",
           "mp3": "salamander/Fs6.mp3",
-          "gain": 1.16018
+          "minVelocity": 64,
+          "maxVelocity": 95,
+          "sourceFile": "F#6v8.wav",
+          "gain": 1.16018,
+          "correlationToNext": 0.95389
         },
         {
           "name": "A6",
           "pitch": 93,
           "ogg": "salamander/A6.ogg",
           "mp3": "salamander/A6.mp3",
-          "gain": 0.97749
+          "minVelocity": 64,
+          "maxVelocity": 95,
+          "sourceFile": "A6v8.wav",
+          "gain": 0.97749,
+          "correlationToNext": 0.97642
         },
         {
           "name": "C7",
           "pitch": 96,
           "ogg": "salamander/C7.ogg",
           "mp3": "salamander/C7.mp3",
-          "gain": 0.92727
+          "minVelocity": 64,
+          "maxVelocity": 95,
+          "sourceFile": "C7v8.wav",
+          "gain": 0.92727,
+          "correlationToNext": 0.97182
         },
         {
           "name": "Ds7",
           "pitch": 99,
           "ogg": "salamander/Ds7.ogg",
           "mp3": "salamander/Ds7.mp3",
-          "gain": 1.12596
+          "minVelocity": 64,
+          "maxVelocity": 95,
+          "sourceFile": "D#7v8.wav",
+          "gain": 1.12596,
+          "correlationToNext": 0.92944
         },
         {
           "name": "Fs7",
           "pitch": 102,
           "ogg": "salamander/Fs7.ogg",
           "mp3": "salamander/Fs7.mp3",
-          "gain": 0.8979
+          "minVelocity": 64,
+          "maxVelocity": 95,
+          "sourceFile": "F#7v8.wav",
+          "gain": 0.8979,
+          "correlationToNext": 0.86443
         },
         {
           "name": "A7",
           "pitch": 105,
           "ogg": "salamander/A7.ogg",
           "mp3": "salamander/A7.mp3",
-          "gain": 1.17263
+          "minVelocity": 64,
+          "maxVelocity": 95,
+          "sourceFile": "A7v8.wav",
+          "gain": 1.17263,
+          "correlationToNext": 0.85152
         },
         {
           "name": "C8",
           "pitch": 108,
           "ogg": "salamander/C8.ogg",
           "mp3": "salamander/C8.mp3",
+          "minVelocity": 64,
+          "maxVelocity": 95,
+          "sourceFile": "C8v8.wav",
+          "gain": 0.94317,
+          "correlationToNext": 0.56507
+        },
+        {
+          "name": "A0-soft",
+          "pitch": 21,
+          "ogg": "salamander/A0-soft.ogg",
+          "mp3": "salamander/A0-soft.mp3",
+          "minVelocity": 1,
+          "maxVelocity": 63,
+          "sourceFile": "A0v3.wav",
+          "gain": 1.0013,
+          "correlationToNext": 0.98171
+        },
+        {
+          "name": "C1-soft",
+          "pitch": 24,
+          "ogg": "salamander/C1-soft.ogg",
+          "mp3": "salamander/C1-soft.mp3",
+          "minVelocity": 1,
+          "maxVelocity": 63,
+          "sourceFile": "C1v3.wav",
+          "gain": 1.03927,
+          "correlationToNext": 0.97937
+        },
+        {
+          "name": "Ds1-soft",
+          "pitch": 27,
+          "ogg": "salamander/Ds1-soft.ogg",
+          "mp3": "salamander/Ds1-soft.mp3",
+          "minVelocity": 1,
+          "maxVelocity": 63,
+          "sourceFile": "D#1v3.wav",
+          "gain": 0.94612,
+          "correlationToNext": 0.98128
+        },
+        {
+          "name": "Fs1-soft",
+          "pitch": 30,
+          "ogg": "salamander/Fs1-soft.ogg",
+          "mp3": "salamander/Fs1-soft.mp3",
+          "minVelocity": 1,
+          "maxVelocity": 63,
+          "sourceFile": "F#1v3.wav",
+          "gain": 0.99969,
+          "correlationToNext": 0.98665
+        },
+        {
+          "name": "A1-soft",
+          "pitch": 33,
+          "ogg": "salamander/A1-soft.ogg",
+          "mp3": "salamander/A1-soft.mp3",
+          "minVelocity": 1,
+          "maxVelocity": 63,
+          "sourceFile": "A1v3.wav",
+          "gain": 1.03508,
+          "correlationToNext": 0.98985
+        },
+        {
+          "name": "C2-soft",
+          "pitch": 36,
+          "ogg": "salamander/C2-soft.ogg",
+          "mp3": "salamander/C2-soft.mp3",
+          "minVelocity": 1,
+          "maxVelocity": 63,
+          "sourceFile": "C2v3.wav",
+          "gain": 1.00689,
+          "correlationToNext": 0.99091
+        },
+        {
+          "name": "Ds2-soft",
+          "pitch": 39,
+          "ogg": "salamander/Ds2-soft.ogg",
+          "mp3": "salamander/Ds2-soft.mp3",
+          "minVelocity": 1,
+          "maxVelocity": 63,
+          "sourceFile": "D#2v3.wav",
+          "gain": 0.98991,
+          "correlationToNext": 0.99007
+        },
+        {
+          "name": "Fs2-soft",
+          "pitch": 42,
+          "ogg": "salamander/Fs2-soft.ogg",
+          "mp3": "salamander/Fs2-soft.mp3",
+          "minVelocity": 1,
+          "maxVelocity": 63,
+          "sourceFile": "F#2v3.wav",
+          "gain": 0.88637,
+          "correlationToNext": 0.99121
+        },
+        {
+          "name": "A2-soft",
+          "pitch": 45,
+          "ogg": "salamander/A2-soft.ogg",
+          "mp3": "salamander/A2-soft.mp3",
+          "minVelocity": 1,
+          "maxVelocity": 63,
+          "sourceFile": "A2v3.wav",
+          "gain": 1.1818,
+          "correlationToNext": 0.98568
+        },
+        {
+          "name": "C3-soft",
+          "pitch": 48,
+          "ogg": "salamander/C3-soft.ogg",
+          "mp3": "salamander/C3-soft.mp3",
+          "minVelocity": 1,
+          "maxVelocity": 63,
+          "sourceFile": "C3v3.wav",
+          "gain": 0.92865,
+          "correlationToNext": 0.99457
+        },
+        {
+          "name": "Ds3-soft",
+          "pitch": 51,
+          "ogg": "salamander/Ds3-soft.ogg",
+          "mp3": "salamander/Ds3-soft.mp3",
+          "minVelocity": 1,
+          "maxVelocity": 63,
+          "sourceFile": "D#3v3.wav",
+          "gain": 0.96565,
+          "correlationToNext": 0.9934
+        },
+        {
+          "name": "Fs3-soft",
+          "pitch": 54,
+          "ogg": "salamander/Fs3-soft.ogg",
+          "mp3": "salamander/Fs3-soft.mp3",
+          "minVelocity": 1,
+          "maxVelocity": 63,
+          "sourceFile": "F#3v3.wav",
+          "gain": 0.98769,
+          "correlationToNext": 0.97828
+        },
+        {
+          "name": "A3-soft",
+          "pitch": 57,
+          "ogg": "salamander/A3-soft.ogg",
+          "mp3": "salamander/A3-soft.mp3",
+          "minVelocity": 1,
+          "maxVelocity": 63,
+          "sourceFile": "A3v3.wav",
+          "gain": 1.19579,
+          "correlationToNext": 0.96976
+        },
+        {
+          "name": "C4-soft",
+          "pitch": 60,
+          "ogg": "salamander/C4-soft.ogg",
+          "mp3": "salamander/C4-soft.mp3",
+          "minVelocity": 1,
+          "maxVelocity": 63,
+          "sourceFile": "C4v3.wav",
+          "gain": 0.83539,
+          "correlationToNext": 0.99111
+        },
+        {
+          "name": "Ds4-soft",
+          "pitch": 63,
+          "ogg": "salamander/Ds4-soft.ogg",
+          "mp3": "salamander/Ds4-soft.mp3",
+          "minVelocity": 1,
+          "maxVelocity": 63,
+          "sourceFile": "D#4v3.wav",
+          "gain": 1.05167,
+          "correlationToNext": 0.99066
+        },
+        {
+          "name": "Fs4-soft",
+          "pitch": 66,
+          "ogg": "salamander/Fs4-soft.ogg",
+          "mp3": "salamander/Fs4-soft.mp3",
+          "minVelocity": 1,
+          "maxVelocity": 63,
+          "sourceFile": "F#4v3.wav",
+          "gain": 1.04861,
+          "correlationToNext": 0.98829
+        },
+        {
+          "name": "A4-soft",
+          "pitch": 69,
+          "ogg": "salamander/A4-soft.ogg",
+          "mp3": "salamander/A4-soft.mp3",
+          "minVelocity": 1,
+          "maxVelocity": 63,
+          "sourceFile": "A4v3.wav",
+          "gain": 0.94144,
+          "correlationToNext": 0.99031
+        },
+        {
+          "name": "C5-soft",
+          "pitch": 72,
+          "ogg": "salamander/C5-soft.ogg",
+          "mp3": "salamander/C5-soft.mp3",
+          "minVelocity": 1,
+          "maxVelocity": 63,
+          "sourceFile": "C5v3.wav",
+          "gain": 0.97179,
+          "correlationToNext": 0.99585
+        },
+        {
+          "name": "Ds5-soft",
+          "pitch": 75,
+          "ogg": "salamander/Ds5-soft.ogg",
+          "mp3": "salamander/Ds5-soft.mp3",
+          "minVelocity": 1,
+          "maxVelocity": 63,
+          "sourceFile": "D#5v3.wav",
+          "gain": 1.12658,
+          "correlationToNext": 0.99603
+        },
+        {
+          "name": "Fs5-soft",
+          "pitch": 78,
+          "ogg": "salamander/Fs5-soft.ogg",
+          "mp3": "salamander/Fs5-soft.mp3",
+          "minVelocity": 1,
+          "maxVelocity": 63,
+          "sourceFile": "F#5v3.wav",
+          "gain": 0.82045,
+          "correlationToNext": 0.99803
+        },
+        {
+          "name": "A5-soft",
+          "pitch": 81,
+          "ogg": "salamander/A5-soft.ogg",
+          "mp3": "salamander/A5-soft.mp3",
+          "minVelocity": 1,
+          "maxVelocity": 63,
+          "sourceFile": "A5v3.wav",
+          "gain": 1.0756,
+          "correlationToNext": 0.9459
+        },
+        {
+          "name": "C6-soft",
+          "pitch": 84,
+          "ogg": "salamander/C6-soft.ogg",
+          "mp3": "salamander/C6-soft.mp3",
+          "minVelocity": 1,
+          "maxVelocity": 63,
+          "sourceFile": "C6v3.wav",
+          "gain": 1.21968,
+          "correlationToNext": 0.77757
+        },
+        {
+          "name": "Ds6-soft",
+          "pitch": 87,
+          "ogg": "salamander/Ds6-soft.ogg",
+          "mp3": "salamander/Ds6-soft.mp3",
+          "minVelocity": 1,
+          "maxVelocity": 63,
+          "sourceFile": "D#6v3.wav",
+          "gain": 0.79433,
+          "correlationToNext": 0.9702
+        },
+        {
+          "name": "Fs6-soft",
+          "pitch": 90,
+          "ogg": "salamander/Fs6-soft.ogg",
+          "mp3": "salamander/Fs6-soft.mp3",
+          "minVelocity": 1,
+          "maxVelocity": 63,
+          "sourceFile": "F#6v3.wav",
+          "gain": 1.16018,
+          "correlationToNext": 0.95964
+        },
+        {
+          "name": "A6-soft",
+          "pitch": 93,
+          "ogg": "salamander/A6-soft.ogg",
+          "mp3": "salamander/A6-soft.mp3",
+          "minVelocity": 1,
+          "maxVelocity": 63,
+          "sourceFile": "A6v3.wav",
+          "gain": 0.97749,
+          "correlationToNext": 0.97231
+        },
+        {
+          "name": "C7-soft",
+          "pitch": 96,
+          "ogg": "salamander/C7-soft.ogg",
+          "mp3": "salamander/C7-soft.mp3",
+          "minVelocity": 1,
+          "maxVelocity": 63,
+          "sourceFile": "C7v3.wav",
+          "gain": 0.92727,
+          "correlationToNext": 0.94951
+        },
+        {
+          "name": "Ds7-soft",
+          "pitch": 99,
+          "ogg": "salamander/Ds7-soft.ogg",
+          "mp3": "salamander/Ds7-soft.mp3",
+          "minVelocity": 1,
+          "maxVelocity": 63,
+          "sourceFile": "D#7v3.wav",
+          "gain": 1.12596,
+          "correlationToNext": 0.91837
+        },
+        {
+          "name": "Fs7-soft",
+          "pitch": 102,
+          "ogg": "salamander/Fs7-soft.ogg",
+          "mp3": "salamander/Fs7-soft.mp3",
+          "minVelocity": 1,
+          "maxVelocity": 63,
+          "sourceFile": "F#7v3.wav",
+          "gain": 0.8979,
+          "correlationToNext": 0.88424
+        },
+        {
+          "name": "A7-soft",
+          "pitch": 105,
+          "ogg": "salamander/A7-soft.ogg",
+          "mp3": "salamander/A7-soft.mp3",
+          "minVelocity": 1,
+          "maxVelocity": 63,
+          "sourceFile": "A7v3.wav",
+          "gain": 1.17263,
+          "correlationToNext": 0.77464
+        },
+        {
+          "name": "C8-soft",
+          "pitch": 108,
+          "ogg": "salamander/C8-soft.ogg",
+          "mp3": "salamander/C8-soft.mp3",
+          "minVelocity": 1,
+          "maxVelocity": 63,
+          "sourceFile": "C8v3.wav",
+          "gain": 0.94317,
+          "correlationToNext": 0.71285
+        },
+        {
+          "name": "A0-loud",
+          "pitch": 21,
+          "ogg": "salamander/A0-loud.ogg",
+          "mp3": "salamander/A0-loud.mp3",
+          "minVelocity": 96,
+          "maxVelocity": 127,
+          "sourceFile": "A0v15.wav",
+          "gain": 1.0013
+        },
+        {
+          "name": "C1-loud",
+          "pitch": 24,
+          "ogg": "salamander/C1-loud.ogg",
+          "mp3": "salamander/C1-loud.mp3",
+          "minVelocity": 96,
+          "maxVelocity": 127,
+          "sourceFile": "C1v15.wav",
+          "gain": 1.03927
+        },
+        {
+          "name": "Ds1-loud",
+          "pitch": 27,
+          "ogg": "salamander/Ds1-loud.ogg",
+          "mp3": "salamander/Ds1-loud.mp3",
+          "minVelocity": 96,
+          "maxVelocity": 127,
+          "sourceFile": "D#1v15.wav",
+          "gain": 0.94612
+        },
+        {
+          "name": "Fs1-loud",
+          "pitch": 30,
+          "ogg": "salamander/Fs1-loud.ogg",
+          "mp3": "salamander/Fs1-loud.mp3",
+          "minVelocity": 96,
+          "maxVelocity": 127,
+          "sourceFile": "F#1v15.wav",
+          "gain": 0.99969
+        },
+        {
+          "name": "A1-loud",
+          "pitch": 33,
+          "ogg": "salamander/A1-loud.ogg",
+          "mp3": "salamander/A1-loud.mp3",
+          "minVelocity": 96,
+          "maxVelocity": 127,
+          "sourceFile": "A1v15.wav",
+          "gain": 1.03508
+        },
+        {
+          "name": "C2-loud",
+          "pitch": 36,
+          "ogg": "salamander/C2-loud.ogg",
+          "mp3": "salamander/C2-loud.mp3",
+          "minVelocity": 96,
+          "maxVelocity": 127,
+          "sourceFile": "C2v15.wav",
+          "gain": 1.00689
+        },
+        {
+          "name": "Ds2-loud",
+          "pitch": 39,
+          "ogg": "salamander/Ds2-loud.ogg",
+          "mp3": "salamander/Ds2-loud.mp3",
+          "minVelocity": 96,
+          "maxVelocity": 127,
+          "sourceFile": "D#2v15.wav",
+          "gain": 0.98991
+        },
+        {
+          "name": "Fs2-loud",
+          "pitch": 42,
+          "ogg": "salamander/Fs2-loud.ogg",
+          "mp3": "salamander/Fs2-loud.mp3",
+          "minVelocity": 96,
+          "maxVelocity": 127,
+          "sourceFile": "F#2v15.wav",
+          "gain": 0.88637
+        },
+        {
+          "name": "A2-loud",
+          "pitch": 45,
+          "ogg": "salamander/A2-loud.ogg",
+          "mp3": "salamander/A2-loud.mp3",
+          "minVelocity": 96,
+          "maxVelocity": 127,
+          "sourceFile": "A2v15.wav",
+          "gain": 1.1818
+        },
+        {
+          "name": "C3-loud",
+          "pitch": 48,
+          "ogg": "salamander/C3-loud.ogg",
+          "mp3": "salamander/C3-loud.mp3",
+          "minVelocity": 96,
+          "maxVelocity": 127,
+          "sourceFile": "C3v15.wav",
+          "gain": 0.92865
+        },
+        {
+          "name": "Ds3-loud",
+          "pitch": 51,
+          "ogg": "salamander/Ds3-loud.ogg",
+          "mp3": "salamander/Ds3-loud.mp3",
+          "minVelocity": 96,
+          "maxVelocity": 127,
+          "sourceFile": "D#3v15.wav",
+          "gain": 0.96565
+        },
+        {
+          "name": "Fs3-loud",
+          "pitch": 54,
+          "ogg": "salamander/Fs3-loud.ogg",
+          "mp3": "salamander/Fs3-loud.mp3",
+          "minVelocity": 96,
+          "maxVelocity": 127,
+          "sourceFile": "F#3v15.wav",
+          "gain": 0.98769
+        },
+        {
+          "name": "A3-loud",
+          "pitch": 57,
+          "ogg": "salamander/A3-loud.ogg",
+          "mp3": "salamander/A3-loud.mp3",
+          "minVelocity": 96,
+          "maxVelocity": 127,
+          "sourceFile": "A3v15.wav",
+          "gain": 1.19579
+        },
+        {
+          "name": "C4-loud",
+          "pitch": 60,
+          "ogg": "salamander/C4-loud.ogg",
+          "mp3": "salamander/C4-loud.mp3",
+          "minVelocity": 96,
+          "maxVelocity": 127,
+          "sourceFile": "C4v15.wav",
+          "gain": 0.83539
+        },
+        {
+          "name": "Ds4-loud",
+          "pitch": 63,
+          "ogg": "salamander/Ds4-loud.ogg",
+          "mp3": "salamander/Ds4-loud.mp3",
+          "minVelocity": 96,
+          "maxVelocity": 127,
+          "sourceFile": "D#4v15.wav",
+          "gain": 1.05167
+        },
+        {
+          "name": "Fs4-loud",
+          "pitch": 66,
+          "ogg": "salamander/Fs4-loud.ogg",
+          "mp3": "salamander/Fs4-loud.mp3",
+          "minVelocity": 96,
+          "maxVelocity": 127,
+          "sourceFile": "F#4v15.wav",
+          "gain": 1.04861
+        },
+        {
+          "name": "A4-loud",
+          "pitch": 69,
+          "ogg": "salamander/A4-loud.ogg",
+          "mp3": "salamander/A4-loud.mp3",
+          "minVelocity": 96,
+          "maxVelocity": 127,
+          "sourceFile": "A4v15.wav",
+          "gain": 0.94144
+        },
+        {
+          "name": "C5-loud",
+          "pitch": 72,
+          "ogg": "salamander/C5-loud.ogg",
+          "mp3": "salamander/C5-loud.mp3",
+          "minVelocity": 96,
+          "maxVelocity": 127,
+          "sourceFile": "C5v15.wav",
+          "gain": 0.97179
+        },
+        {
+          "name": "Ds5-loud",
+          "pitch": 75,
+          "ogg": "salamander/Ds5-loud.ogg",
+          "mp3": "salamander/Ds5-loud.mp3",
+          "minVelocity": 96,
+          "maxVelocity": 127,
+          "sourceFile": "D#5v15.wav",
+          "gain": 1.12658
+        },
+        {
+          "name": "Fs5-loud",
+          "pitch": 78,
+          "ogg": "salamander/Fs5-loud.ogg",
+          "mp3": "salamander/Fs5-loud.mp3",
+          "minVelocity": 96,
+          "maxVelocity": 127,
+          "sourceFile": "F#5v15.wav",
+          "gain": 0.82045
+        },
+        {
+          "name": "A5-loud",
+          "pitch": 81,
+          "ogg": "salamander/A5-loud.ogg",
+          "mp3": "salamander/A5-loud.mp3",
+          "minVelocity": 96,
+          "maxVelocity": 127,
+          "sourceFile": "A5v15.wav",
+          "gain": 1.0756
+        },
+        {
+          "name": "C6-loud",
+          "pitch": 84,
+          "ogg": "salamander/C6-loud.ogg",
+          "mp3": "salamander/C6-loud.mp3",
+          "minVelocity": 96,
+          "maxVelocity": 127,
+          "sourceFile": "C6v15.wav",
+          "gain": 1.21968
+        },
+        {
+          "name": "Ds6-loud",
+          "pitch": 87,
+          "ogg": "salamander/Ds6-loud.ogg",
+          "mp3": "salamander/Ds6-loud.mp3",
+          "minVelocity": 96,
+          "maxVelocity": 127,
+          "sourceFile": "D#6v15.wav",
+          "gain": 0.79433
+        },
+        {
+          "name": "Fs6-loud",
+          "pitch": 90,
+          "ogg": "salamander/Fs6-loud.ogg",
+          "mp3": "salamander/Fs6-loud.mp3",
+          "minVelocity": 96,
+          "maxVelocity": 127,
+          "sourceFile": "F#6v15.wav",
+          "gain": 1.16018
+        },
+        {
+          "name": "A6-loud",
+          "pitch": 93,
+          "ogg": "salamander/A6-loud.ogg",
+          "mp3": "salamander/A6-loud.mp3",
+          "minVelocity": 96,
+          "maxVelocity": 127,
+          "sourceFile": "A6v15.wav",
+          "gain": 0.97749
+        },
+        {
+          "name": "C7-loud",
+          "pitch": 96,
+          "ogg": "salamander/C7-loud.ogg",
+          "mp3": "salamander/C7-loud.mp3",
+          "minVelocity": 96,
+          "maxVelocity": 127,
+          "sourceFile": "C7v15.wav",
+          "gain": 0.92727
+        },
+        {
+          "name": "Ds7-loud",
+          "pitch": 99,
+          "ogg": "salamander/Ds7-loud.ogg",
+          "mp3": "salamander/Ds7-loud.mp3",
+          "minVelocity": 96,
+          "maxVelocity": 127,
+          "sourceFile": "D#7v15.wav",
+          "gain": 1.12596
+        },
+        {
+          "name": "Fs7-loud",
+          "pitch": 102,
+          "ogg": "salamander/Fs7-loud.ogg",
+          "mp3": "salamander/Fs7-loud.mp3",
+          "minVelocity": 96,
+          "maxVelocity": 127,
+          "sourceFile": "F#7v15.wav",
+          "gain": 0.8979
+        },
+        {
+          "name": "A7-loud",
+          "pitch": 105,
+          "ogg": "salamander/A7-loud.ogg",
+          "mp3": "salamander/A7-loud.mp3",
+          "minVelocity": 96,
+          "maxVelocity": 127,
+          "sourceFile": "A7v15.wav",
+          "gain": 1.17263
+        },
+        {
+          "name": "C8-loud",
+          "pitch": 108,
+          "ogg": "salamander/C8-loud.ogg",
+          "mp3": "salamander/C8-loud.mp3",
+          "minVelocity": 96,
+          "maxVelocity": 127,
+          "sourceFile": "C8v15.wav",
           "gain": 0.94317
         }
       ],
       "author": "Alexander Holm",
       "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
-      "processing": "Selected piano notes in OGG and MP3 formats. Per-sample playback gains smooth attack levels between adjacent roots by up to 2 dB per recording."
+      "processing": "Original center recordings with soft and loud strikes from Salamander V3 (20161209, 44.1 kHz). Outer layers aligned, level matched, limited to 10 s with a tail fade when shortened, and encoded as OGG and MP3. Playback gains smooth attack levels between neighboring keys by up to 2 dB per root.",
+      "pianoVelocities": [48, 80, 112]
     },
     "guitar": {
       "gain": 3.0,

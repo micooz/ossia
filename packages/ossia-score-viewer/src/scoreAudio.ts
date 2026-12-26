@@ -1,32 +1,16 @@
-import type { PlaybackNote, SampleInstrument, UiLanguage } from './generated/protocol.ts';
+import type { SampleInstrument, UiLanguage } from './generated/protocol.ts';
 import { type soundReasons, soundWarning } from './sounds.ts';
 import { cachedRequest, LruCache } from './utils/cache.ts';
 import { reportBrowserFailure, documentIdFromLocation } from './utils/diagnostics.ts';
+import {
+  sampleLayers,
+  type Sample,
+  type ChokeGroup,
+  type Instrument,
+  type Attack,
+  type Rotations,
+} from './utils/sampleLayers.ts';
 
-interface Sample {
-  name: string;
-  pitch: number;
-  gain?: number;
-  minVelocity?: number;
-  maxVelocity?: number;
-  ogg: string;
-  mp3: string;
-}
-interface ChokeGroup {
-  targets: number[];
-  triggers: number[];
-  fadeMs: number;
-}
-interface Instrument {
-  revision?: string;
-  unavailable?: keyof typeof soundReasons;
-  samples: Sample[];
-  gain?: number;
-  mapping?: 'nearest' | 'exact';
-  oneShot?: boolean;
-  releaseMs?: number;
-  chokeGroups?: ChokeGroup[];
-}
 interface AudioCatalog {
   instruments: Record<string, Instrument>;
 }
@@ -51,9 +35,6 @@ interface Bank extends Instrument {
   gain: number;
 }
 
-type Attack = Pick<PlaybackNote, 'partId' | 'velocity' | 'tremolo'>;
-type Rotations = Map<string, Map<Sample, number>>;
-
 /** One attack to prepare before starting the audio clock. */
 export interface SampleRequest {
   instrument: SampleInstrument;
@@ -63,13 +44,9 @@ export interface SampleRequest {
 }
 
 const CACHE_BYTES = 96 * 1024 * 1024;
+const LAYERED_CACHE_BYTES = 128 * 1024 * 1024;
 const AUDITION_CATALOG_MS = 3000;
 const MASTER_GAIN = 0.82;
-// Match ossia-engine/audio.rs. Halve amplitude every 32 velocity steps below
-// forte on plain piano recordings, leaving the loudest attacks unchanged.
-const PIANO_FORTE = 96;
-const PIANO_HALF_GAIN_STEPS = 32;
-
 interface Voice {
   source: AudioBufferSourceNode;
   gain: GainNode;
@@ -78,44 +55,6 @@ interface Voice {
   stopAt?: number;
   boundary?: { fade: GainNode; time: number };
   choke?: { group: ChokeGroup; part: string; fade: GainNode; start?: number };
-}
-
-// Resolve one root before filtering velocity. Equal-distance ties and takes
-// within one layer use catalog order, matching the WAV renderer.
-function selectSample(bank: Bank, pitch: number, attack: Attack | undefined, counters: Rotations) {
-  const part = attack?.partId ?? '';
-  const velocity = attack?.velocity ?? 80;
-  if (!(velocity >= 1 && velocity <= 127)) throw new Error(`invalid velocity ${velocity}`);
-  const root =
-    bank.mapping === 'exact'
-      ? pitch
-      : bank.samples.reduce((best, candidate) =>
-          Math.abs(candidate.pitch - pitch) < Math.abs(best.pitch - pitch) ? candidate : best,
-        ).pitch;
-  const matches = bank.samples.filter((sample) => {
-    if (sample.pitch !== root) return false;
-    const { minVelocity: low, maxVelocity: high } = sample;
-    if (low === undefined && high === undefined) return true;
-    return (
-      low !== undefined &&
-      high !== undefined &&
-      low >= 1 &&
-      high <= 127 &&
-      low <= velocity &&
-      velocity <= high
-    );
-  });
-  const first = matches[0];
-  if (!first) throw new Error(`missing sample for MIDI key ${pitch}, velocity ${velocity}`);
-  if (matches.length === 1) return first;
-  let rotations = counters.get(part);
-  if (!rotations) {
-    rotations = new Map();
-    counters.set(part, rotations);
-  }
-  const index = rotations.get(first) ?? 0;
-  rotations.set(first, index + 1);
-  return matches[index % matches.length]!;
 }
 
 function contextConstructor() {
@@ -159,6 +98,12 @@ export class ScoreAudio {
   // Lookahead visits attacks in score order without consuming sounding takes.
   private upcoming: Rotations = new Map();
   private generation = 0;
+  private layeredPiano = false;
+
+  /** Limit lookahead when a single piano attack can decode two long recordings. */
+  get usesPianoLayers() {
+    return this.layeredPiano;
+  }
 
   /** Apply the score's volume to playback and auditions without touching the click. */
   setVolume(percent: number) {
@@ -229,6 +174,10 @@ export class ScoreAudio {
       throw new Error(warning);
     }
     for (const id of unique) this.bank(state, id);
+    if (!audition) {
+      this.layeredPiano = unique.includes('piano') && !!this.banks.get('piano')?.pianoVelocities;
+      this.buffers.setByteLimit(this.layeredPiano ? LAYERED_CACHE_BYTES : CACHE_BYTES);
+    }
     return state;
   }
 
@@ -240,8 +189,8 @@ export class ScoreAudio {
     for (const { instrument, pitch, note, offset } of attacks) {
       const bank = this.bank(state, instrument);
       if (bank.oneShot && offset) continue;
-      const sample = selectSample(bank, pitch, note, this.upcoming);
-      files.add(this.url(state, bank, sample));
+      for (const { sample } of sampleLayers(bank, instrument, pitch, note, this.upcoming))
+        files.add(this.url(state, bank, sample));
     }
     let cachedCount = 0;
     await Promise.all(
@@ -289,82 +238,77 @@ export class ScoreAudio {
     const oneShot = bank.oneShot ?? false;
     if (oneShot && offset > 0) return;
     const part = attack?.partId ?? '';
-    const velocity = attack?.velocity ?? 80;
     const release = (bank.releaseMs ?? 350) / 1000;
 
     const length = exactDuration ? duration : Math.max(0.05, duration);
     for (const pitch of pitches) {
-      const sample = selectSample(bank, pitch, attack, this.rotations);
       const tremolo = instrument === 'piano' ? attack?.tremolo : undefined;
-      const { gain: sampleGain = 1 } = sample;
-      if (!Number.isFinite(sampleGain) || sampleGain <= 0)
-        throw new Error(`invalid ${instrument} sample gain`);
-      let dynamics = Math.sqrt(velocity / 127);
-      // Tremolo already compensates for the square-root curve. Keep the
-      // default level for layered recordings and auditions without velocity.
-      if (tremolo) dynamics *= tremolo.gain;
-      else if (
-        instrument === 'piano' &&
-        sample.minVelocity === undefined &&
-        attack?.velocity !== undefined
-      ) {
-        dynamics *= 2 ** (Math.min(velocity - PIANO_FORTE, 0) / PIANO_HALF_GAIN_STEPS);
-      }
-      const level = MASTER_GAIN * bank.gain * sampleGain * dynamics;
-      const buffer = await this.buffer(state, this.url(state, bank, sample));
+      const layers = sampleLayers(bank, instrument, pitch, attack, this.rotations);
+      // Decode both layers before touching the clock, even for an unprepared audition.
+      const ready = await Promise.all(
+        layers.map(async ({ sample, gain }) => ({
+          sample,
+          level: MASTER_GAIN * bank.gain * gain * (tremolo?.gain ?? 1),
+          buffer: await this.buffer(state, this.url(state, bank, sample), !!bank.pianoVelocities),
+        })),
+      );
       if (generation !== this.generation) return;
       const when = Math.max(start, state.context.currentTime);
-      const source = state.context.createBufferSource();
-      const gain = state.context.createGain();
-      source.buffer = buffer;
-      source.playbackRate.value = 2 ** ((pitch - sample.pitch) / 12);
-      const sampleOffset = (offset + (tremolo?.offsetSeconds ?? 0)) * source.playbackRate.value;
-      if (sampleOffset >= buffer.duration) continue;
-      // A seek into a resonant stroke resumes its fade at the elapsed level.
-      const fade = Math.min(tremolo?.fadeSeconds ?? 0, offset + length);
-      if (offset < fade) {
-        gain.gain.setValueAtTime(level * (offset / fade), when);
-        gain.gain.linearRampToValueAtTime(level, when + (fade - offset));
-      } else gain.gain.setValueAtTime(level, when);
-      if (!oneShot) {
-        gain.gain.setValueAtTime(level, when + length);
-        gain.gain.exponentialRampToValueAtTime(
-          (0.001 * level) / MASTER_GAIN,
-          when + length + release,
-        );
-      }
-      source.connect(gain);
-      const voice: Voice = { source, gain, when };
       for (const group of bank.chokeGroups ?? []) {
-        if (group.triggers.includes(sample.pitch)) this.choke(group, part, when);
-        if (group.targets.includes(sample.pitch)) {
-          // Keep the choke independent of a gated sample's release envelope.
-          voice.choke = { group, part, fade: state.context.createGain() };
+        if (group.triggers.includes(ready[0]!.sample.pitch)) this.choke(group, part, when);
+      }
+      for (const { sample, level, buffer } of ready) {
+        const source = state.context.createBufferSource();
+        const gain = state.context.createGain();
+        source.buffer = buffer;
+        source.playbackRate.value = 2 ** ((pitch - sample.pitch) / 12);
+        const sampleOffset = (offset + (tremolo?.offsetSeconds ?? 0)) * source.playbackRate.value;
+        if (sampleOffset >= buffer.duration) continue;
+        // A seek into a resonant stroke resumes its fade at the elapsed level.
+        const fade = Math.min(tremolo?.fadeSeconds ?? 0, offset + length);
+        if (offset < fade) {
+          gain.gain.setValueAtTime(level * (offset / fade), when);
+          gain.gain.linearRampToValueAtTime(level, when + (fade - offset));
+        } else gain.gain.setValueAtTime(level, when);
+        if (!oneShot) {
+          gain.gain.setValueAtTime(level, when + length);
+          gain.gain.exponentialRampToValueAtTime(
+            (0.001 * level) / MASTER_GAIN,
+            when + length + release,
+          );
         }
+        source.connect(gain);
+        const voice: Voice = { source, gain, when };
+        for (const group of bank.chokeGroups ?? []) {
+          if (group.targets.includes(sample.pitch)) {
+            // Keep the choke independent of a gated sample's release envelope.
+            voice.choke = { group, part, fade: state.context.createGain() };
+          }
+        }
+        let output: AudioNode = gain;
+        if (voice.choke) output = gain.connect(voice.choke.fade);
+        if (boundary !== undefined) {
+          const fade = state.context.createGain();
+          output = output.connect(fade);
+          voice.boundary = { fade, time: boundary };
+          this.fadeBoundary(voice, when);
+        }
+        output.connect(state.master);
+        source.start(when, sampleOffset);
+        if (!oneShot) {
+          voice.envelope = { end: when + length, release, level };
+          voice.stopAt = when + length + release + 0.02;
+          source.stop(voice.stopAt);
+        }
+        this.voices.add(voice);
+        source.onended = () => {
+          this.voices.delete(voice);
+          source.disconnect();
+          gain.disconnect();
+          voice.choke?.fade.disconnect();
+          voice.boundary?.fade.disconnect();
+        };
       }
-      let output: AudioNode = gain;
-      if (voice.choke) output = gain.connect(voice.choke.fade);
-      if (boundary !== undefined) {
-        const fade = state.context.createGain();
-        output = output.connect(fade);
-        voice.boundary = { fade, time: boundary };
-        this.fadeBoundary(voice, when);
-      }
-      output.connect(state.master);
-      source.start(when, sampleOffset);
-      if (!oneShot) {
-        voice.envelope = { end: when + length, release, level };
-        voice.stopAt = when + length + release + 0.02;
-        source.stop(voice.stopAt);
-      }
-      this.voices.add(voice);
-      source.onended = () => {
-        this.voices.delete(voice);
-        source.disconnect();
-        gain.disconnect();
-        voice.choke?.fade.disconnect();
-        voice.boundary?.fade.disconnect();
-      };
     }
   }
 
@@ -499,8 +443,10 @@ export class ScoreAudio {
     return url.href;
   }
 
-  private buffer(state: AudioState, url: string) {
-    const cached = this.buffers.get(url);
+  private buffer(state: AudioState, url: string, consumeLayer = false) {
+    // Preload promotes the next recordings. Promoting a sounding pair again
+    // can evict its successors before a wide run reaches them.
+    const cached = consumeLayer ? this.buffers.peek(url) : this.buffers.get(url);
     if (cached) return Promise.resolve(cached);
     return cachedRequest(this.requests, url, async () => {
       const documentId = documentIdFromLocation();

@@ -222,6 +222,27 @@ function verifySampler(instrument, bank) {
       if (gain !== undefined && (!Number.isFinite(gain) || gain <= 0))
         throw new Error(`invalid packaged ${instrument} sample gain at MIDI key ${pitch}`);
     }
+    if (bank.pianoVelocities !== undefined) {
+      const centers = bank.pianoVelocities;
+      const ordered = samples.toSorted((a, b) => a.minVelocity - b.minVelocity);
+      if (
+        instrument !== 'piano' ||
+        !Array.isArray(centers) ||
+        centers.length !== 3 ||
+        ordered.length !== centers.length ||
+        ordered.some(
+          ({ minVelocity, maxVelocity, correlationToNext }, i) =>
+            !Number.isInteger(centers[i]) ||
+            !(minVelocity <= centers[i] && centers[i] <= maxVelocity) ||
+            (i === ordered.length - 1
+              ? correlationToNext !== undefined
+              : !Number.isFinite(correlationToNext) ||
+                correlationToNext < 0 ||
+                correlationToNext > 1),
+        )
+      )
+        throw new Error(`invalid packaged piano blend at MIDI key ${pitch}`);
+    }
     const layers = Map.groupBy(samples, (sample) => sample.minVelocity);
     let next = 1;
     for (const [low, takes] of [...layers].sort(([a], [b]) => (a ?? 1) - (b ?? 1))) {
