@@ -7,6 +7,17 @@ import { APP_BUNDLE, ROOT, run } from './common.mjs';
 const DMG_BACKGROUND = path.join(ROOT, 'packages/desktop/src-tauri/dmg/background.png');
 const DMG_VOLUME_ICON = path.join(ROOT, 'packages/desktop/src-tauri/icons/icon.icns');
 
+const layout = {
+  iconSize: 96,
+  textSize: 13,
+  positions: {
+    [APP_BUNDLE]: [150, 150],
+    Applications: [465, 150],
+    '.background': [700, 1000],
+    '.VolumeIcon.icns': [800, 1000],
+  },
+};
+
 function finderDmgLayoutScript() {
   return `on run argv
   set diskName to item 1 of argv
@@ -24,14 +35,13 @@ function finderDmgLayoutScript() {
       set options to the icon view options of containerWindow
       tell options
         set arrangement to not arranged
-        set icon size to 96
-        set text size to 13
+        set icon size to ${layout.iconSize}
+        set text size to ${layout.textSize}
         set background picture to POSIX file (mountDir & "/.background/background.tiff")
       end tell
-      set position of item "${APP_BUNDLE}" to {150, 150}
-      set position of item "Applications" to {465, 150}
-      set position of item ".background" to {700, 1000}
-      set position of item ".VolumeIcon.icns" to {800, 1000}
+      ${Object.entries(layout.positions)
+        .map(([name, point]) => `set position of item "${name}" to {${point.join(', ')}}`)
+        .join('\n      ')}
       close
       open
       delay 1
@@ -183,11 +193,19 @@ export function createDmg(root, app, destination, { volumeName = 'Ossia' } = {})
         .find((part) => part.startsWith('/Volumes/'));
       if (!mounted) throw new Error('hdiutil did not report a DMG mount point');
       run('SetFile', ['-a', 'C', mounted]);
-      fs.writeFileSync(script, finderDmgLayoutScript());
-      run('osascript', [script, path.basename(mounted), mounted]);
-      for (let attempt = 0; attempt < 50; attempt += 1) {
-        if (fs.existsSync(path.join(mounted, '.DS_Store'))) break;
-        spawnSync('sleep', ['0.1']);
+      if (process.env.OSSIA_DMG_PYTHON) {
+        run(process.env.OSSIA_DMG_PYTHON, [
+          'scripts/package/dmg-layout.py',
+          mounted,
+          JSON.stringify(layout),
+        ]);
+      } else {
+        fs.writeFileSync(script, finderDmgLayoutScript());
+        run('osascript', [script, path.basename(mounted), mounted]);
+        for (let attempt = 0; attempt < 50; attempt += 1) {
+          if (fs.existsSync(path.join(mounted, '.DS_Store'))) break;
+          spawnSync('sleep', ['0.1']);
+        }
       }
       if (!fs.existsSync(path.join(mounted, '.DS_Store'))) {
         throw new Error('Finder did not persist the DMG window layout');

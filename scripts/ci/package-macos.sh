@@ -8,6 +8,12 @@ export CARGO_PROFILE_RELEASE_BUILD_OVERRIDE_STRIP=none
 pnpm install --frozen-lockfile
 pnpm --dir .github/actions/mini-artifact install --frozen-lockfile --ignore-scripts
 pnpm generate:docs
+# The service account cannot automate Finder. Install the layout writer
+# outside the source tree and keep Python dependencies local to this job.
+/usr/bin/python3 -m venv "$RUNNER_TEMP/layout"
+export OSSIA_DMG_PYTHON="$RUNNER_TEMP/layout/bin/python"
+"$OSSIA_DMG_PYTHON" -m pip install --disable-pip-version-check --only-binary=:all: \
+  --require-hashes -r scripts/ci/dmg-requirements.txt
 mkdir -p artifacts/candidates
 
 # Only promote a complete pair after package has run every installed-payload test.

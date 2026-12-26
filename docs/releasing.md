@@ -33,10 +33,11 @@ its App key. Keep MINI_REVISION pinned to the reviewed private main
 commit. The worker accepts only the checked public main tip. The tag
 supplies the version. If main has advanced, use hosted builders.
 
-The dedicated account needs a logged-in Finder session, Finder automation
-permission, Node 24.22.2, pnpm 12.4.1, Rust 1.92.0 and Rosetta for Intel.
+The dedicated account needs the Xcode command line tools, Python 3.9 or
+later, Node 24.22.2, pnpm 12.4.1, Rust 1.92.0 and Rosetta for Intel.
 Keep the Node version used to generate release documentation in sync with
-the worker so the bundled SQLite versions match.
+the worker so the bundled SQLite versions match. The worker writes the
+DMG layout directly without requiring Finder automation permission.
 
 The mini packages ARM64 and Intel serially, running the installed app,
 DMG and ZIP checks for each. It uploads candidate files to the private
